@@ -147,6 +147,9 @@ api_non_get_limit_proc = proc do |req|
   next 30 if req.post? && req.routed_to == 'api/events#create'
   # A moderator who is working through the queue makes one decision every few seconds.
   next 60 if req.routed_to.to_s.starts_with?('api/moderation/')
+  # Signed-out forum readers send one of these per thread they open, keyed by
+  # IP, so people on a shared network share this limit.
+  next 30 if req.post? && req.routed_to == 'api/forum/threads/views#create'
 
   5
 end

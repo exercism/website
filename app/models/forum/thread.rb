@@ -12,6 +12,7 @@ class Forum::Thread < ApplicationRecord
   has_many :thread_tags, class_name: "Forum::ThreadTag", dependent: :destroy
   has_many :tags, -> { order(:name) }, through: :thread_tags
   has_many :readings, class_name: "Forum::ThreadReading", dependent: :destroy
+  has_many :anonymous_views, class_name: "Forum::ThreadAnonymousView", dependent: :delete_all
 
   scope :public_only, -> { where(category_id: Forum::Category.public_only.select(:id)) }
   scope :latest_first, -> { order(Arel.sql("pinned_at IS NULL, pinned_at DESC, last_posted_at DESC, id DESC")) }

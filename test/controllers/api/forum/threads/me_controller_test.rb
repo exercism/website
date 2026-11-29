@@ -32,4 +32,13 @@ class API::Forum::Threads::MeControllerTest < API::BaseTestCase
 
     assert_response :not_found
   end
+
+  test "a user who hasn't onboarded can read their view of a thread" do
+    setup_user(create(:user, :not_onboarded))
+    thread = create :forum_thread
+
+    get api_forum_thread_me_path(thread), headers: @headers, as: :json
+
+    assert_response :ok
+  end
 end

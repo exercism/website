@@ -10,6 +10,12 @@ class ApplicationController < ActionController::Base
   include InertiaConcern
   include UserRateLimitConcern
   include LocaleRouting
+  include Devise::Controllers::Rememberable
+
+  # The presence cookie. It tells Cloudflare, the forum's front-end and our
+  # own caching that a visitor may be signed in. It carries no secret, and
+  # nothing trusts its value.
+  USER_ID_COOKIE = :_exercism_user_id
 
   # around_action :set_log_level
   before_action :store_session_variables
@@ -20,6 +26,7 @@ class ApplicationController < ActionController::Base
   around_action :mark_notifications_as_read!
   before_action :set_request_context
   after_action :set_user_id_cookie
+  after_action :extend_remember_cookie!
   after_action :skip_empty_session_cookie
   after_action :disable_cache_for_redirects
   after_action :set_body_class_header
@@ -236,17 +243,47 @@ class ApplicationController < ActionController::Base
   # publically signed-out cached content to a signed-in user.
   # If this cookie is set then they should only receive privately
   # cached versions of pages.
+  #
+  # Once the session has gone, the cookie goes too. Otherwise the forum's
+  # front-end would keep treating the visitor as signed in, and send them
+  # back and forth between its pages and the login page.
   def set_user_id_cookie
-    return unless user_signed_in?
-
-    cookies.signed[:_exercism_user_id] = {
-      value: current_user.id,
-      domain: :all,
-      expires: 10.years
-    }
+    if user_signed_in?
+      cookies.signed[USER_ID_COOKIE] = {
+        value: current_user.id,
+        domain: :all,
+        expires: 10.years
+      }
+    else
+      delete_user_id_cookie!
+    end
   rescue StandardError
     # This blows some tests up that catch edge cases,
     # so I'm just rescuing to be safe.
+  end
+
+  # We only delete the cookie if the request sent it. An anonymous request
+  # without it then gets no Set-Cookie header, so its response stays cacheable.
+  def delete_user_id_cookie!
+    return unless request.cookies.key?(USER_ID_COOKIE.to_s)
+
+    cookies.delete(USER_ID_COOKIE, domain: :all)
+  end
+
+  # The session cookie lasts until the browser closes, and the remember-me
+  # cookie lasts for Devise's remember_for from when it was set. Someone who
+  # keeps using the site would still be signed out once that ran out, so we
+  # set the remember-me cookie again, at most once a day, while they are active.
+  def extend_remember_cookie!
+    return unless user_signed_in?
+    return if request.session_options[:skip]
+    return unless request.cookies.key?(Rails.application.config.session_options[:key].to_s)
+    return if session[:remember_extended_on] == Date.current.iso8601
+
+    remember_me(current_user)
+    session[:remember_extended_on] = Date.current.iso8601
+  rescue StandardError => e
+    Sentry.capture_exception(e)
   end
 
   # rubocop:disable Lint/PercentStringArray
@@ -365,7 +402,11 @@ class ApplicationController < ActionController::Base
 
     # A location stored while signed out may carry a locale prefix, which a
     # signed-in user no longer uses.
-    stored ? Locale::SwapInPath.(stored, I18n.default_locale) : super
+    return super unless stored
+
+    # A full URL can only be the forum's front-end on another port in
+    # development (see User::DetermineAuthReturnLocation).
+    stored.start_with?("/") ? Locale::SwapInPath.(stored, I18n.default_locale) : stored
   end
 
   # The first-touch attribution cookie is written by

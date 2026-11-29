@@ -1,8 +1,10 @@
 class API::Forum::DraftsController < API::Forum::BaseController
   # The composer saves drafts as the user types, so saving has its own allowance
-  # in place of the site-wide one.
-  skip_before_action :rate_limit_for_user!, only: :update
+  # in place of the site-wide one. Reading a draft shares the allowance that the
+  # forum's other reads have.
+  skip_before_action :rate_limit_for_user!, only: %i[show update]
   rate_limit_for_user :forum_drafts, max: 120, within: 1.minute, only: :update
+  rate_limit_for_user :forum_reads, max: 300, within: 1.minute, only: :show
   before_action :ensure_valid_key!
 
   def show

@@ -5,11 +5,12 @@ class Forum::Post::RenderMarkdown
 
   initialize_with :markdown
 
-  # Posts are written by anyone, so their links get rel="nofollow".
-  MARKDOWN_OPTIONS = { strip_h1: false, lower_heading_levels_by: 1, nofollow_links: true }.freeze
+  # Posts are written by anyone, so their links get rel="nofollow", and video
+  # links stay links, without the site's embedded players.
+  MARKDOWN_OPTIONS = { strip_h1: false, lower_heading_levels_by: 1, nofollow_links: true, heading_ids: false, embeds: false }.freeze
 
   def call
     html = Markdown::Parse.(markdown.to_s, **MARKDOWN_OPTIONS)
-    Forum::Post::RenderMentions.(html)
+    Forum::Post::RenderMentions.(Forum::Post::ScrubHTML.(html))
   end
 end

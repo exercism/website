@@ -326,6 +326,21 @@ class RackAttackTest < Webhooks::BaseTestCase
     end
   end
 
+  test "throttle_key uses CF-Connecting-IP and falls back to ip" do
+    env = { "REMOTE_ADDR" => "10.0.0.1", "HTTP_X_FORWARDED_FOR" => "10.0.0.2", "PATH_INFO" => "/api/v2/markdown/parse" }
+    key = lambda do |cf_ip|
+      env_with_cf = cf_ip ? env.merge("HTTP_CF_CONNECTING_IP" => cf_ip) : env
+      Rack::Attack::Request.new(Rack::MockRequest.env_for("/api/v2/markdown/parse", env_with_cf.merge(method: "POST"))).throttle_key
+    end
+
+    assert_includes key.("1.2.3.4"), "1.2.3.4"
+    refute_equal key.("1.2.3.4"), key.("1.2.3.5")
+
+    request = Rack::Attack::Request.new(Rack::MockRequest.env_for("/", env))
+    assert_equal request.ip, request.client_ip
+    assert_includes key.(nil), request.ip
+  end
+
   test "normalised_path treats repeated slashes as one" do
     env = Rack::MockRequest.env_for("/")
     env["PATH_INFO"] = "//api//v2/solutions"

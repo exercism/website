@@ -135,7 +135,7 @@ class ForumDevSeed
           If anything looks broken, post in *Exercism Support*.
         MD
         replies: [
-          ["erikSchierboom", "This looks great. Nice to have everything in one place."],
+          ["erikSchierboom", "This looks great, @ihid. Nice to have everything in one place."],
           ["alice", "Love that my flair shows up here now :tada:"],
           ["bob", "Is there a way to follow a category? I mostly read the Rust one."],
           ["iHiD", "@bob Not yet. Notifications are coming in a later release."]

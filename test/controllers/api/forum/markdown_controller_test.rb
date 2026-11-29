@@ -10,7 +10,17 @@ class API::Forum::MarkdownControllerTest < API::BaseTestCase
       headers: @headers, as: :json
 
     assert_response :ok
-    assert_equal Forum::Post.render_markdown("# Title\n\n[x](https://example.com)"), response.parsed_body["html"]
+    assert_equal Forum::Post::RenderMarkdown.("# Title\n\n[x](https://example.com)"), response.parsed_body["html"]
     assert_includes response.parsed_body["html"], "nofollow"
+  end
+
+  test "renders mentions like a saved post" do
+    setup_user
+    create :user, handle: "mentioned"
+
+    post api_forum_markdown_preview_path, params: { content_markdown: "Hi @mentioned" }, headers: @headers, as: :json
+
+    assert_response :ok
+    assert_includes response.parsed_body["html"], '<strong class="mention">@mentioned</strong>'
   end
 end

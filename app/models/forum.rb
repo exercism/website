@@ -1,0 +1,15 @@
+module Forum
+  class ThreadClosedError < RuntimeError; end
+  class PostNotInThreadError < RuntimeError; end
+
+  def self.table_name_prefix = 'forum_'
+
+  # A thread is "new" to a signed-in user for this long after it was created,
+  # until they first read it.
+  NEW_THREAD_PERIOD = 14.days
+
+  # The forum's staff can see staff-only categories and mark any thread's
+  # solution. This is access, so it comes from a role (see User::Roles), and
+  # is kept in this one place so that it is easy to change.
+  def self.staff?(user) = !!user&.maintainer_admin?
+end

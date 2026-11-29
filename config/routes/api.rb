@@ -38,6 +38,33 @@ namespace :api do
     # Analytics events reported by the browser.
     resources :events, only: [:create]
 
+    # Exercism's forum. The front-end at /forum renders its pages from these.
+    # The categories, tags, search, thread list and thread endpoints are
+    # public and cacheable. Everything else needs a signed-in user.
+    namespace :forum do
+      resources :categories, only: [:index]
+      resources :tags, only: [:index]
+      get "search" => "search#index"
+
+      resources :threads, only: %i[index show create] do
+        resource :me, only: [:show], controller: "threads/me"
+        resources :posts, only: [:create], controller: "threads/posts"
+        resource :solution, only: %i[update destroy], controller: "threads/solutions"
+        resource :reading, only: [:update], controller: "threads/readings"
+      end
+
+      resources :posts, only: [:update] do
+        resources :revisions, only: [:index], controller: "posts/revisions"
+        resource :like, only: %i[create destroy], controller: "posts/likes"
+      end
+
+      get "me/thread_states" => "me/thread_states#index"
+      resources :drafts, only: %i[show update destroy], param: :key
+      resources :uploads, only: [:create]
+      post "markdown/preview" => "markdown#preview"
+      get "users/autocomplete" => "users#autocomplete"
+    end
+
     namespace :payments do
       # resources :payments, only: [:create]
       resources :payment_intents, only: [:create] do

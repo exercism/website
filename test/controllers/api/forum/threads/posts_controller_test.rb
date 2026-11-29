@@ -25,4 +25,14 @@ class API::Forum::Threads::PostsControllerTest < API::BaseTestCase
     assert_response :forbidden
     assert_equal "forum_thread_closed", response.parsed_body["error"]["type"]
   end
+
+  test "a user who hasn't onboarded is told to onboard before posting" do
+    setup_user(create(:user, :not_onboarded))
+    thread = create :forum_thread
+
+    post api_forum_thread_posts_path(thread), params: { content_markdown: "Hello there" }, headers: @headers, as: :json
+
+    assert_response :forbidden
+    assert_equal "not_onboarded", response.parsed_body.dig("error", "type")
+  end
 end

@@ -16,6 +16,7 @@ en:
       forum_thread_closed: "This thread is closed to new replies"
       forum_thread_not_found: "This thread could not be found"
       forum_upload_missing: "Please attach a file to upload"
+      forum_upload_invalid: "The upload must be a file"
       not_supermentor: "You do not have supermentor permissions"
       not_automator: "You do not have automator permissions for this track"
       not_maintainer: "You do not have maintainer permissions"

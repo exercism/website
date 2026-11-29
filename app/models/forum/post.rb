@@ -10,12 +10,16 @@ class Forum::Post < ApplicationRecord
 
   validates :content_markdown, presence: true, length: { maximum: 100_000 }
 
-  # Posts are written by anyone, so their links get rel="nofollow".
-  MARKDOWN_OPTIONS = { strip_h1: false, lower_heading_levels_by: 1, nofollow_links: true }.freeze
-  has_markdown_field :content, MARKDOWN_OPTIONS
+  before_save :render_content_html, if: :content_markdown_changed?
 
-  def self.render_markdown(markdown) = Markdown::Parse.(markdown.to_s, **MARKDOWN_OPTIONS)
+  # Used by forum:rerender_posts. It leaves updated_at alone, so the post doesn't look edited.
+  def render_content_html! = update_column(:content_html, Forum::Post::RenderMarkdown.(content_markdown))
 
   def editable_by?(user) = user.present? && user.id == user_id
   def solution? = thread.solution_post_id == id
+
+  private
+  def render_content_html
+    self.content_html = Forum::Post::RenderMarkdown.(content_markdown)
+  end
 end

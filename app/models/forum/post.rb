@@ -15,7 +15,7 @@ class Forum::Post < ApplicationRecord
   # Used by forum:rerender_posts. It leaves updated_at alone, so the post doesn't look edited.
   def render_content_html! = update_column(:content_html, Forum::Post::RenderMarkdown.(content_markdown))
 
-  def editable_by?(user) = user.present? && user.id == user_id
+  def editable_by?(user) = user.present? && user.id == user_id && thread.accepts_edits_from?(user)
   def solution? = thread.solution_post_id == id
 
   private

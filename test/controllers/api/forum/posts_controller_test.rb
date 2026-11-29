@@ -23,4 +23,14 @@ class API::Forum::PostsControllerTest < API::BaseTestCase
     assert_response :forbidden
     assert_equal "Old", post_record.reload.content_markdown
   end
+
+  test "an author can't edit a post in a closed thread" do
+    setup_user
+    post_record = create :forum_post, user: @current_user, thread: create(:forum_thread, closed_at: Time.current)
+
+    patch api_forum_post_path(post_record), params: { content_markdown: "Changed" }, headers: @headers, as: :json
+
+    assert_response :forbidden
+    assert_equal "forum_post_not_editable", response.parsed_body.dig("error", "type")
+  end
 end

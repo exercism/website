@@ -10,7 +10,7 @@ class API::Forum::Threads::MeController < API::Forum::BaseController
 
     render json: {
       liked_post_ids: ::Forum::Like.where(user: current_user, post_id: post_ids).pluck(:post_id),
-      editable_post_ids: @thread.posts.where(user: current_user).pluck(:id),
+      editable_post_ids: @thread.accepts_edits_from?(current_user) ? @thread.posts.where(user: current_user).pluck(:id) : [],
       can_mark_solution: @thread.solution_markable_by?(current_user),
       can_reply: !@thread.closed?,
       last_read_post_number: reading&.last_read_post_number

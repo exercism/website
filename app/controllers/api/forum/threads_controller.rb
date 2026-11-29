@@ -1,6 +1,8 @@
 # GET /threads is public, unless it has ?filter=unread|new, which lists one
 # user's threads. That URL is only ever answered privately.
 class API::Forum::ThreadsController < API::Forum::PublicBaseController
+  # Prepended so that a 401 from creating a thread isn't cacheable either.
+  prepend_before_action :disable_caching!, only: :create
   before_action :authenticate_user!, only: :create
   before_action :ensure_onboarded!, only: :create
   rate_limit_for_user :forum_threads, max: 5, within: 10.minutes, only: :create
@@ -48,7 +50,6 @@ class API::Forum::ThreadsController < API::Forum::PublicBaseController
   end
 
   def create
-    disable_caching!
     category = ::Forum::Category.find_by(id: params[:category_id])
     return render_404(:forum_category_not_found) unless category&.visible_to?(current_user)
 

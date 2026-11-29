@@ -62,4 +62,13 @@ class Forum::PostTest < ActiveSupport::TestCase
     refute post.editable_by?(create(:user))
     refute post.editable_by?(nil)
   end
+
+  test "editable_by? the author of a post in a closed thread only if they are staff" do
+    author = create :user
+    staff = create :user, :maintainer_admin
+    thread = create :forum_thread, closed_at: Time.current
+
+    refute create(:forum_post, thread:, user: author).editable_by?(author)
+    assert create(:forum_post, thread:, user: staff).editable_by?(staff)
+  end
 end

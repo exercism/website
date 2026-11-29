@@ -54,6 +54,7 @@ namespace :api do
         resources :posts, only: [:create], controller: "threads/posts"
         resource :solution, only: %i[update destroy], controller: "threads/solutions"
         resource :reading, only: [:update], controller: "threads/readings"
+        resources :views, only: [:create], controller: "threads/views"
       end
 
       resources :posts, only: [:update] do

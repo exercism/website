@@ -63,6 +63,7 @@ namespace :api do
       end
 
       get "me/thread_states" => "me/thread_states#index"
+      get "me/categories" => "me/categories#index"
       resources :drafts, only: %i[show update destroy], param: :key
       resources :uploads, only: [:create]
       post "markdown/preview" => "markdown#preview"

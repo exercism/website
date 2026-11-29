@@ -39,6 +39,22 @@ class Forum::PostTest < ActiveSupport::TestCase
     assert_includes post.content_html, "<h3"
   end
 
+  test "renders mentions when saved" do
+    create :user, handle: "mentioned"
+    post = create :forum_post, content_markdown: "Hi @mentioned"
+
+    assert_includes post.content_html, '<strong class="mention">@mentioned</strong>'
+  end
+
+  test "render_content_html! re-renders from the markdown" do
+    post = create :forum_post, content_markdown: "Hi @later"
+    create :user, handle: "later"
+
+    post.render_content_html!
+
+    assert_includes post.reload.content_html, '<strong class="mention">@later</strong>'
+  end
+
   test "editable_by? only the author" do
     post = create :forum_post
 

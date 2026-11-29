@@ -51,4 +51,37 @@ class UserOnboardingControllerTest < ActionDispatch::IntegrationTest
 
     assert_equal :senior, user.data.reload.seniority
   end
+
+  test "sends the user back to auth_return_to once they have onboarded" do
+    user = create :user, :not_onboarded
+
+    sign_in!(user)
+    get user_onboarding_path, params: { auth_return_to: "/forum/t/hello/12?page=2" }
+    post user_onboarding_path, params: { user_onboarding_form: { terms_of_service: "1", privacy_policy: "1" } }
+
+    assert_redirected_to "/forum/t/hello/12?page=2"
+  end
+
+  test "keeps auth_return_to through the sign-up questions" do
+    user = create :user, :not_onboarded, seniority: nil
+    create :track, slug: "go"
+
+    sign_in!(user)
+    get user_onboarding_path, params: { auth_return_to: "/forum/t/hello/12" }
+    patch user_onboarding_path, params: { seniority: "junior", sign_up_track_slug: "go" }
+    get user_onboarding_path
+    post user_onboarding_path, params: { user_onboarding_form: { terms_of_service: "1", privacy_policy: "1" } }
+
+    assert_redirected_to "/forum/t/hello/12"
+  end
+
+  test "ignores an auth_return_to outside Exercism" do
+    user = create :user, :not_onboarded
+
+    sign_in!(user)
+    get user_onboarding_path, params: { auth_return_to: "https://evil.example/forum" }
+    post user_onboarding_path, params: { user_onboarding_form: { terms_of_service: "1", privacy_policy: "1" } }
+
+    assert_redirected_to root_path
+  end
 end

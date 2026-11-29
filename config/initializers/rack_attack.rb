@@ -152,6 +152,14 @@ api_non_get_limit_proc = proc do |req|
   # Someone may paste several images into a forum post at once. Each user
   # also has a limit over 10 minutes (see API::Forum::UploadsController).
   next 20 if req.post? && req.routed_to == 'api/forum/uploads#create'
+  # The forum's composer sends these as the user types.
+  next 120 if req.post? && req.routed_to == 'api/forum/markdown#preview'
+  next 120 if (req.put? || req.patch?) && req.routed_to == 'api/forum/drafts#update'
+  # A forum reader saves how far they have read every two seconds while
+  # scrolling, and may like several posts in a row.
+  next 60 if req.patch? && req.routed_to == 'api/forum/threads/readings#update'
+  next 30 if req.post? && req.routed_to == 'api/forum/posts/likes#create'
+  next 30 if req.delete? && req.routed_to == 'api/forum/posts/likes#destroy'
 
   5
 end

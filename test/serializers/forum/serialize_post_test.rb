@@ -13,7 +13,7 @@ class Forum::SerializePostTest < ActiveSupport::TestCase
         id: post.id,
         thread_id: thread.id,
         number: 2,
-        author: { handle: "bob", avatar_url: user.avatar_url, flair: nil },
+        author: { handle: "bob", avatar_url: user.avatar_url, flair: nil, reputation: "0", profile_url: nil },
         reply_to_post_number: 1,
         content_markdown: "Thanks *a lot*",
         content_html: "<p>Thanks <em>a lot</em></p>\n",

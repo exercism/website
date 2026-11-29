@@ -26,7 +26,8 @@ class API::Forum::ThreadsController < API::Forum::PublicBaseController
   end
 
   def show
-    thread = ::Forum::Thread.includes(:category, :user, :last_post_user, :tags, :solution_post).find_by(id: params[:id])
+    thread = ::Forum::Thread.includes(:category, :tags, :solution_post, user: :profile,
+      last_post_user: :profile).find_by(id: params[:id])
     return render_thread_not_found! if thread.nil?
 
     unless thread.category.public?

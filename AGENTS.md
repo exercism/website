@@ -119,6 +119,15 @@ rm -rf .built-assets/              # Clear asset cache if needed
 - `/spi` routes for internal AWS Lambda services
 - Always use Bearer token authentication for API
 - Delegate business logic to commands, keep controllers thin
+- The `_exercism_user_id` presence cookie follows the session. `set_user_id_cookie` sets it whenever a user is signed in, and deletes it if the request sent it and nobody is signed in. API 401s, logout and Warden's failure app (`lib/auth_failure_app.rb`) delete it too, because they stop the `after_action`. Caches and the forum's front-end only check that it exists.
+- A public, cacheable API endpoint (such as `API::Users::PublicController` or the forum's `API::Forum::PublicBaseController`) returns the same body to every visitor, skips the session and `set_user_id_cookie`, and sets `expires_in ..., public: true, "s-maxage": ...`. Anything that differs per user goes in a separate signed-in endpoint that sends `Cache-Control: private, no-store`.
+
+**Forum:**
+
+- Exercism's forum lives in the `Forum` namespace (`app/models/forum/`, `app/commands/forum/`, `app/serializers/forum/`, `app/controllers/api/forum/`) with `forum_` tables. Inside that namespace `Thread` means `Forum::Thread`, so write `::Thread` for Ruby's. `Discourse::RetrieveThreads` still reads the old Discourse forum.
+- `Forum.staff?(user)` decides who counts as forum staff (staff-only categories, marking any thread's solution).
+- Search uses MySQL `FULLTEXT` indexes. InnoDB indexes rows only when their transaction commits, so search tests set `self.use_transactional_tests = false` and clean up after themselves.
+- `bin/rails forum:seed_dev` replaces the forum's development data with sample threads.
 
 **Access levels:**
 

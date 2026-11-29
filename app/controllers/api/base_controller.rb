@@ -81,7 +81,10 @@ module API
       render_error(400, type, data)
     end
 
+    # A failed before_action stops the after_actions, including the one
+    # that deletes the presence cookie, so the 401 deletes it here.
     def render_401
+      delete_user_id_cookie!
       render_error(401, :invalid_auth_token)
     end
 

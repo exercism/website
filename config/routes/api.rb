@@ -29,6 +29,9 @@ namespace :api do
     get "validate_token" => "validate_token#index"
     get "hiring/testimonials" => "hiring#testimonials"
 
+    # The signed-in user, read from the session. Never cached.
+    get "user/current" => "users/current#show", as: :current_user
+
     # Public, anonymous, CDN-cacheable user identity data.
     get "users/:handle" => "users/public#show", as: :public_user
 

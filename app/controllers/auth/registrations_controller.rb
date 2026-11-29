@@ -2,6 +2,9 @@ module Auth
   class RegistrationsController < Devise::RegistrationsController
     skip_before_action :authenticate_user!
     before_action :configure_permitted_parameters
+    before_action :store_referer!, only: [:new]
+
+    include AuthReturnTo
     before_action :verify_turnstile!, only: [:create]
 
     rescue_from ActionController::InvalidAuthenticityToken, with: :handle_csrf_failure

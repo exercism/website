@@ -33,6 +33,9 @@ class Forum::Thread < ApplicationRecord
 
   delegate :visible_to?, to: :category
 
+  # Once a thread is closed, only staff can edit their posts in it.
+  def accepts_edits_from?(user) = !closed? || Forum.staff?(user)
+
   def solution_markable_by?(user)
     return false if user.nil?
 

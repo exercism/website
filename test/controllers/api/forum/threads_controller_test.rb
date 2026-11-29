@@ -86,4 +86,11 @@ class API::Forum::ThreadsControllerTest < API::BaseTestCase
     assert_response :too_many_requests
     assert_equal 0, Forum::Thread.count
   end
+
+  test "create answers a signed-out request privately" do
+    post api_forum_threads_path, params: { category_id: create(:forum_category).id }, as: :json
+
+    assert_response :unauthorized
+    assert_equal "private, no-store", response.headers["Cache-Control"]
+  end
 end

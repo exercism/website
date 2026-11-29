@@ -12,4 +12,16 @@ class API::Forum::UsersControllerTest < API::BaseTestCase
     assert_response :ok
     assert_equal [{ "handle" => "rubyfan", "avatar_url" => match.avatar_url, "flair" => nil }], response.parsed_body["users"]
   end
+
+  test "has its own allowance, apart from the site-wide limit" do
+    setup_user
+    Rails.cache.write("rate-limit:#{@current_user.id}", 60)
+
+    get api_forum_users_autocomplete_path(q: "ruby"), headers: @headers, as: :json
+    assert_response :ok
+
+    Rails.cache.write("rate-limit:forum_autocomplete:#{@current_user.id}", 120)
+    get api_forum_users_autocomplete_path(q: "ruby"), headers: @headers, as: :json
+    assert_response :too_many_requests
+  end
 end

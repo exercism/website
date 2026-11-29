@@ -38,4 +38,16 @@ class API::Forum::DraftsControllerTest < API::BaseTestCase
 
     assert_response :bad_request
   end
+
+  test "saving has its own allowance, apart from the site-wide limit" do
+    setup_user
+    Rails.cache.write("rate-limit:#{@current_user.id}", 60)
+
+    put api_forum_draft_path("new-thread"), params: { content_markdown: "x" }, headers: @headers, as: :json
+    assert_response :ok
+
+    Rails.cache.write("rate-limit:forum_drafts:#{@current_user.id}", 120)
+    put api_forum_draft_path("new-thread"), params: { content_markdown: "x" }, headers: @headers, as: :json
+    assert_response :too_many_requests
+  end
 end

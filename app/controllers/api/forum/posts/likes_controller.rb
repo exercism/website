@@ -1,4 +1,6 @@
 class API::Forum::Posts::LikesController < API::Forum::BaseController
+  # Users who haven't onboarded can read the forum and like posts.
+  skip_before_action :ensure_onboarded!
   before_action :use_post!
 
   def create

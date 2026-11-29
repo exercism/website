@@ -35,6 +35,14 @@ module Auth
       assert_redirected_to "/forum/t/hello/12?page=2"
     end
 
+    test "a signed-in visitor on the sign-in page goes to the return path" do
+      sign_in! create(:user)
+
+      get new_user_session_path, params: { auth_return_to: "/forum/t/hello/12" }
+
+      assert_redirected_to "/forum/t/hello/12"
+    end
+
     test "signing in ignores a return path on another site" do
       create :user, email: "user@exercism.org", password: "password", confirmed_at: Time.current
 

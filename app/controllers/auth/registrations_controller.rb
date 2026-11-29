@@ -2,7 +2,9 @@ module Auth
   class RegistrationsController < Devise::RegistrationsController
     skip_before_action :authenticate_user!
     before_action :configure_permitted_parameters
-    before_action :store_referer!, only: [:new]
+    # Prepended so that Devise sends a visitor who is already signed in to
+    # the stored location (see require_no_authentication).
+    prepend_before_action :store_referer!, only: [:new]
 
     include AuthReturnTo
     before_action :verify_turnstile!, only: [:create]

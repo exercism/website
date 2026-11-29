@@ -1,0 +1,75 @@
+require "test_helper"
+
+class Forum::Post::ScrubHTMLTest < ActiveSupport::TestCase
+  test "keeps what posts use" do
+    markdown = <<~MD
+      ## Heading
+
+      Some `code`, **bold** and a [link](https://example.com).
+
+      ```ruby
+      puts 1
+      ```
+
+      <details><summary>Spoiler</summary>
+
+      Hidden
+
+      </details>
+
+      ![A cat](https://example.com/cat.png)
+    MD
+
+    html = Forum::Post::RenderMarkdown.(markdown)
+
+    assert_includes html, "<h3>Heading</h3>"
+    assert_includes html, %(<code class="language-ruby">)
+    assert_includes html, "<details><summary>Spoiler</summary>"
+    assert_includes html, %(<img src="https://example.com/cat.png" alt="A cat">)
+    assert_includes html, %(<a href="https://example.com" target="_blank" rel="noreferrer nofollow">link</a>)
+  end
+
+  test "keeps mentions" do
+    create :user, handle: "someone"
+
+    assert_includes Forum::Post::RenderMarkdown.("Hi @someone"), %(class="mention">@someone</strong>)
+  end
+
+  {
+    "a borrowed class" => %(<a href="/x" class="btn-primary">Click</a>),
+    "a fake mention" => %(<a href="/x" class="mention">@iHiD</a>),
+    "a class on code that isn't a language" => %(<code class="btn-primary">x</code>),
+    "an id" => %(<p id="site-header">x</p>),
+    "a style" => %(<a href="/x" style="position:fixed;top:0">x</a>),
+    "a data attribute" => %(<a href="/x" data-endpoint="/api/v2/x" data-turbo="true">x</a>),
+    "an event handler" => %(<img src="x" onerror="alert(1)">),
+    "a javascript link" => %(<a href="javascript:alert(1)">x</a>),
+    "a form" => %(<form action="/users/sign_out" method="post"><input type="submit" value="Go"><button>Go</button></form>),
+    "a text area" => %(<textarea>x</textarea><select><option>x</option></select>),
+    "an iframe" => %(<iframe src="https://evil.example"></iframe>),
+    "a script" => %(<script>alert(1)</script>),
+    "an object" => %(<object data="x"></object><embed src="x">),
+    "a style element" => %(<style>body { display: none }</style>)
+  }.each do |name, input|
+    test "strips #{name}" do
+      html = Forum::Post::RenderMarkdown.(input)
+
+      refute_match(/class=|id=|style=|data-|onerror|javascript:/i, html)
+      refute_match(/<(form|input|button|textarea|select|iframe|script|object|embed|style)/i, html)
+    end
+  end
+
+  test "leaves video links as links" do
+    %w[
+      https://player.vimeo.com/video/12345
+      https://www.youtube.com/embed/abc
+      https://www.youtube.com/watch?v=abc
+      https://www.loom.com/share/abc
+    ].each do |url|
+      html = Forum::Post::RenderMarkdown.("[video](#{url})")
+
+      refute_match(/<iframe|<script|style=/, html)
+      assert_includes html, %(href="#{url}")
+    end
+  end
+end

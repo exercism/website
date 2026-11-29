@@ -30,6 +30,9 @@ namespace :api do
     get "hiring/testimonials" => "hiring#testimonials"
     post "unsubscribe" => "unsubscribe#create", as: :unsubscribe
 
+    # The signed-in user, read from the session. Never cached.
+    get "user/current" => "users/current#show", as: :current_user
+
     # Public, anonymous, CDN-cacheable user identity data.
     get "users/:handle" => "users/public#show", as: :public_user
 

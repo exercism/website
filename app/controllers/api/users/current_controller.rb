@@ -4,6 +4,10 @@
 # It skips the onboarding check, so a user who has not onboarded gets their
 # details with onboarded: false and can be sent to the onboarding page.
 class API::Users::CurrentController < API::BaseController
+  # The forum's front-end makes several of these reads on every page, so they
+  # share one allowance in place of the site-wide one.
+  skip_before_action :rate_limit_for_user!
+  rate_limit_for_user :forum_reads, max: 300, within: 1.minute
   skip_before_action :authenticate_user!
   skip_before_action :ensure_onboarded!
   prepend_before_action :disable_caching!

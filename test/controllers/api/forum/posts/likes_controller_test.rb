@@ -24,4 +24,13 @@ class API::Forum::Posts::LikesControllerTest < API::BaseTestCase
 
     assert_response :forbidden
   end
+
+  test "a user who hasn't onboarded can like a post" do
+    setup_user(create(:user, :not_onboarded))
+    post_record = create :forum_post
+
+    post api_forum_post_like_path(post_record), headers: @headers, as: :json
+
+    assert_response :ok
+  end
 end

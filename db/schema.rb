@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.1].define(version: 2026_11_29_164221) do
+ActiveRecord::Schema[7.1].define(version: 2026_11_29_194923) do
   create_table "active_storage_attachments", charset: "utf8mb4", collation: "utf8mb4_unicode_ci", force: :cascade do |t|
     t.string "name", null: false
     t.string "record_type", null: false
@@ -628,6 +628,14 @@ ActiveRecord::Schema[7.1].define(version: 2026_11_29_164221) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["name"], name: "index_forum_tags_on_name", unique: true
+  end
+
+  create_table "forum_thread_anonymous_views", charset: "utf8mb4", collation: "utf8mb4_unicode_ci", force: :cascade do |t|
+    t.bigint "thread_id", null: false
+    t.string "visitor_hash", limit: 64, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["thread_id", "visitor_hash"], name: "idx_on_thread_id_visitor_hash_f3f6788578", unique: true
   end
 
   create_table "forum_thread_readings", charset: "utf8mb4", collation: "utf8mb4_unicode_ci", force: :cascade do |t|
@@ -2020,6 +2028,7 @@ ActiveRecord::Schema[7.1].define(version: 2026_11_29_164221) do
   add_foreign_key "forum_posts", "forum_posts", column: "reply_to_post_id"
   add_foreign_key "forum_posts", "forum_threads", column: "thread_id"
   add_foreign_key "forum_posts", "users"
+  add_foreign_key "forum_thread_anonymous_views", "forum_threads", column: "thread_id"
   add_foreign_key "forum_thread_readings", "forum_threads", column: "thread_id"
   add_foreign_key "forum_thread_readings", "users"
   add_foreign_key "forum_thread_tags", "forum_tags", column: "tag_id"

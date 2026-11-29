@@ -32,6 +32,7 @@ class API::Users::CurrentControllerTest < ActionDispatch::IntegrationTest
       reputation: 1234,
       formatted_reputation: "1,234",
       locale: nil,
+      theme: "light",
       insiders_status: user.insiders_status.to_s,
       is_insider: false,
       onboarded: true,
@@ -57,6 +58,16 @@ class API::Users::CurrentControllerTest < ActionDispatch::IntegrationTest
     get api_current_user_path, as: :json
 
     assert_equal "hu", response.parsed_body["user"]["locale"]
+  end
+
+  test "returns the user's saved theme" do
+    user = create :user
+    user.preferences.update!(theme: "dark")
+    sign_in!(user)
+
+    get api_current_user_path, as: :json
+
+    assert_equal "dark", response.parsed_body["user"]["theme"]
   end
 
   test "returns a user who has not onboarded" do

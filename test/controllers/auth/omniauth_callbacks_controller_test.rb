@@ -34,6 +34,17 @@ class Auth::OmniauthCallbacksControllerTest < ActionDispatch::IntegrationTest
     assert_nil user.data.sign_up_track
   end
 
+  test "logging in with GitHub returns to a forum page" do
+    get new_user_session_path, params: { auth_return_to: "/forum/t/hello/12" }
+    post user_github_omniauth_authorize_path
+    state = Rack::Utils.parse_query(URI.parse(response.location).query)["state"]
+    stub_github_oauth!
+
+    get user_github_omniauth_callback_path, params: { code: "the-code", state: }
+
+    assert_redirected_to "/forum/t/hello/12"
+  end
+
   test "linking GitHub from the GitHub Syncer page returns to that page" do
     user = create :user
     sign_in!(user)

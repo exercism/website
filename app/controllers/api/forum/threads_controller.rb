@@ -3,6 +3,7 @@
 class API::Forum::ThreadsController < API::Forum::PublicBaseController
   before_action :authenticate_user!, only: :create
   before_action :ensure_onboarded!, only: :create
+  rate_limit_for_user :forum_threads, max: 5, within: 10.minutes, only: :create
   before_action :use_category!, only: :index
   before_action :use_tag!, only: :index
 

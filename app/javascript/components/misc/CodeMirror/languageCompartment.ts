@@ -72,7 +72,7 @@ export const loadLanguageCompartment = async (
     }
     case 'sqlite': {
       const { sql, SQLite } = await import('@codemirror/lang-sql')
-      return compartment.of(sql({ dialect: SQLite }))
+      return compartment.of(sql({ dialect: SQLite, upperCaseKeywords: true }))
     }
     case 'uiua': {
       const { uiua } = await import('@exercism/codemirror-lang-uiua')

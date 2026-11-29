@@ -93,7 +93,7 @@ test('sqlite suggests keywords', async () => {
   const options = await completionsAt(await sqliteState(doc), doc.length)
 
   expect(options).toContainEqual(
-    expect.objectContaining({ label: 'where', type: 'keyword' })
+    expect.objectContaining({ label: 'WHERE', type: 'keyword' })
   )
 })
 

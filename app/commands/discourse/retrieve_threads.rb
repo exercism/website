@@ -1,4 +1,4 @@
-class Forum::RetrieveThreads
+class Discourse::RetrieveThreads
   include Mandate
 
   initialize_with track: nil, count: 5, type: :latest do

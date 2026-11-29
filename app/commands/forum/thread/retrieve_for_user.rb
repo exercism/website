@@ -6,7 +6,7 @@ class Forum::Thread::RetrieveForUser
   initialize_with :user, :filter, page: 1, per: Forum::Thread::PER_PAGE
 
   def call
-    threads = visible_threads.includes(:category, :user, :last_post_user, :tags)
+    threads = visible_threads.includes(:category, :tags, user: :profile, last_post_user: :profile)
     threads = filter.to_s == "new" ? new_threads(threads) : unread_threads(threads)
     threads.latest_first.page(page).per(per)
   end

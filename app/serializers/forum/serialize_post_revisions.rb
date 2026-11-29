@@ -4,7 +4,7 @@ class Forum::SerializePostRevisions
   initialize_with :revisions
 
   def call
-    revisions.includes(:user).map do |revision|
+    revisions.includes(user: :profile).map do |revision|
       {
         number: revision.number,
         content_markdown: revision.content_markdown,

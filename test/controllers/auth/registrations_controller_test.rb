@@ -54,6 +54,14 @@ module Auth
       assert_redirected_to "/forum/t/hello/12"
     end
 
+    test "a signed-in visitor on the sign-up page goes to the return path" do
+      sign_in! create(:user)
+
+      get new_user_registration_path, params: { auth_return_to: "/forum/t/hello/12" }
+
+      assert_redirected_to "/forum/t/hello/12"
+    end
+
     test "seeds the locale from a prefixed signup page" do
       stub_turnstile!
 

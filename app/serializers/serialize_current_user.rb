@@ -14,6 +14,7 @@ class SerializeCurrentUser
       reputation: user.reputation,
       formatted_reputation: user.formatted_reputation,
       locale: user.locale,
+      theme: user.preferences&.theme || "light",
       insiders_status: user.insiders_status,
       is_insider: user.insider?,
       onboarded: user.onboarded?,

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.1].define(version: 2026_11_27_160003) do
+ActiveRecord::Schema[7.1].define(version: 2026_11_29_164221) do
   create_table "active_storage_attachments", charset: "utf8mb4", collation: "utf8mb4_unicode_ci", force: :cascade do |t|
     t.string "name", null: false
     t.string "record_type", null: false
@@ -553,6 +553,132 @@ ActiveRecord::Schema[7.1].define(version: 2026_11_27_160003) do
     t.index ["track_id", "slug"], name: "index_exercises_on_track_id_and_slug"
     t.index ["track_id", "uuid"], name: "index_exercises_on_track_id_and_uuid", unique: true
     t.index ["track_id"], name: "fk_rails_a796d89c21"
+  end
+
+  create_table "forum_categories", charset: "utf8mb4", collation: "utf8mb4_unicode_ci", force: :cascade do |t|
+    t.bigint "parent_id"
+    t.string "slug", null: false
+    t.string "name", null: false
+    t.text "description"
+    t.integer "position", default: 0, null: false
+    t.boolean "staff_only", default: false, null: false
+    t.integer "threads_count", default: 0, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["parent_id", "slug"], name: "index_forum_categories_on_parent_id_and_slug", unique: true
+    t.index ["parent_id"], name: "index_forum_categories_on_parent_id"
+  end
+
+  create_table "forum_drafts", charset: "utf8mb4", collation: "utf8mb4_unicode_ci", force: :cascade do |t|
+    t.bigint "user_id", null: false
+    t.string "key", null: false
+    t.string "title"
+    t.bigint "category_id"
+    t.json "tag_names"
+    t.text "content_markdown", size: :medium
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["category_id"], name: "index_forum_drafts_on_category_id"
+    t.index ["user_id", "key"], name: "index_forum_drafts_on_user_id_and_key", unique: true
+  end
+
+  create_table "forum_likes", charset: "utf8mb4", collation: "utf8mb4_unicode_ci", force: :cascade do |t|
+    t.bigint "user_id", null: false
+    t.bigint "post_id", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["post_id"], name: "index_forum_likes_on_post_id"
+    t.index ["user_id", "post_id"], name: "index_forum_likes_on_user_id_and_post_id", unique: true
+  end
+
+  create_table "forum_post_revisions", charset: "utf8mb4", collation: "utf8mb4_unicode_ci", force: :cascade do |t|
+    t.bigint "post_id", null: false
+    t.bigint "user_id", null: false
+    t.integer "number", null: false
+    t.text "content_markdown", size: :medium, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["post_id", "number"], name: "index_forum_post_revisions_on_post_id_and_number", unique: true
+    t.index ["post_id"], name: "index_forum_post_revisions_on_post_id"
+    t.index ["user_id"], name: "index_forum_post_revisions_on_user_id"
+  end
+
+  create_table "forum_posts", charset: "utf8mb4", collation: "utf8mb4_unicode_ci", force: :cascade do |t|
+    t.bigint "thread_id", null: false
+    t.bigint "user_id", null: false
+    t.integer "number", null: false
+    t.bigint "reply_to_post_id"
+    t.text "content_markdown", size: :medium, null: false
+    t.text "content_html", size: :medium, null: false
+    t.integer "likes_count", default: 0, null: false
+    t.datetime "edited_at"
+    t.integer "revisions_count", default: 0, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["content_markdown"], name: "index_forum_posts_on_content_markdown", type: :fulltext
+    t.index ["reply_to_post_id"], name: "fk_rails_8201044925"
+    t.index ["thread_id", "number"], name: "index_forum_posts_on_thread_id_and_number", unique: true
+    t.index ["thread_id"], name: "index_forum_posts_on_thread_id"
+    t.index ["user_id"], name: "index_forum_posts_on_user_id"
+  end
+
+  create_table "forum_tags", charset: "utf8mb4", collation: "utf8mb4_unicode_ci", force: :cascade do |t|
+    t.string "name", null: false
+    t.integer "threads_count", default: 0, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["name"], name: "index_forum_tags_on_name", unique: true
+  end
+
+  create_table "forum_thread_readings", charset: "utf8mb4", collation: "utf8mb4_unicode_ci", force: :cascade do |t|
+    t.bigint "user_id", null: false
+    t.bigint "thread_id", null: false
+    t.integer "last_read_post_number", default: 0, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["thread_id"], name: "index_forum_thread_readings_on_thread_id"
+    t.index ["user_id", "thread_id"], name: "index_forum_thread_readings_on_user_id_and_thread_id", unique: true
+  end
+
+  create_table "forum_thread_tags", charset: "utf8mb4", collation: "utf8mb4_unicode_ci", force: :cascade do |t|
+    t.bigint "thread_id", null: false
+    t.bigint "tag_id", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["tag_id"], name: "index_forum_thread_tags_on_tag_id"
+    t.index ["thread_id", "tag_id"], name: "index_forum_thread_tags_on_thread_id_and_tag_id", unique: true
+  end
+
+  create_table "forum_threads", charset: "utf8mb4", collation: "utf8mb4_unicode_ci", force: :cascade do |t|
+    t.bigint "category_id", null: false
+    t.bigint "user_id", null: false
+    t.string "title", null: false
+    t.string "slug", null: false
+    t.integer "posts_count", default: 0, null: false
+    t.integer "likes_count", default: 0, null: false
+    t.integer "views_count", default: 0, null: false
+    t.datetime "last_posted_at", null: false
+    t.bigint "last_post_user_id"
+    t.bigint "solution_post_id"
+    t.datetime "pinned_at"
+    t.datetime "closed_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["category_id", "last_posted_at"], name: "index_forum_threads_on_category_id_and_last_posted_at"
+    t.index ["category_id"], name: "index_forum_threads_on_category_id"
+    t.index ["last_post_user_id"], name: "index_forum_threads_on_last_post_user_id"
+    t.index ["last_posted_at"], name: "index_forum_threads_on_last_posted_at"
+    t.index ["likes_count", "posts_count"], name: "index_forum_threads_on_likes_count_and_posts_count"
+    t.index ["solution_post_id"], name: "fk_rails_09286ba0e6"
+    t.index ["title"], name: "index_forum_threads_on_title", type: :fulltext
+    t.index ["user_id"], name: "index_forum_threads_on_user_id"
+  end
+
+  create_table "forum_uploads", charset: "utf8mb4", collation: "utf8mb4_unicode_ci", force: :cascade do |t|
+    t.bigint "user_id", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["user_id"], name: "index_forum_uploads_on_user_id"
   end
 
   create_table "friendly_id_slugs", charset: "utf8mb4", collation: "utf8mb4_unicode_ci", force: :cascade do |t|
@@ -1884,6 +2010,25 @@ ActiveRecord::Schema[7.1].define(version: 2026_11_27_160003) do
   add_foreign_key "exercise_taught_concepts", "exercises"
   add_foreign_key "exercise_taught_concepts", "track_concepts"
   add_foreign_key "exercises", "tracks"
+  add_foreign_key "forum_categories", "forum_categories", column: "parent_id"
+  add_foreign_key "forum_drafts", "forum_categories", column: "category_id", on_delete: :nullify
+  add_foreign_key "forum_drafts", "users"
+  add_foreign_key "forum_likes", "forum_posts", column: "post_id"
+  add_foreign_key "forum_likes", "users"
+  add_foreign_key "forum_post_revisions", "forum_posts", column: "post_id"
+  add_foreign_key "forum_post_revisions", "users"
+  add_foreign_key "forum_posts", "forum_posts", column: "reply_to_post_id"
+  add_foreign_key "forum_posts", "forum_threads", column: "thread_id"
+  add_foreign_key "forum_posts", "users"
+  add_foreign_key "forum_thread_readings", "forum_threads", column: "thread_id"
+  add_foreign_key "forum_thread_readings", "users"
+  add_foreign_key "forum_thread_tags", "forum_tags", column: "tag_id"
+  add_foreign_key "forum_thread_tags", "forum_threads", column: "thread_id"
+  add_foreign_key "forum_threads", "forum_categories", column: "category_id"
+  add_foreign_key "forum_threads", "forum_posts", column: "solution_post_id"
+  add_foreign_key "forum_threads", "users"
+  add_foreign_key "forum_threads", "users", column: "last_post_user_id"
+  add_foreign_key "forum_uploads", "users"
   add_foreign_key "github_issue_labels", "github_issues"
   add_foreign_key "github_pull_request_reviews", "github_pull_requests"
   add_foreign_key "github_tasks", "tracks"

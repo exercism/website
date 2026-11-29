@@ -70,6 +70,10 @@ export const loadLanguageCompartment = async (
       const { rust: reasonml } = await import('@codemirror/lang-rust')
       return compartment.of(reasonml())
     }
+    case 'sqlite': {
+      const { sql, SQLite } = await import('@codemirror/lang-sql')
+      return compartment.of(sql({ dialect: SQLite }))
+    }
     case 'uiua': {
       const { uiua } = await import('@exercism/codemirror-lang-uiua')
       return compartment.of(uiua())
@@ -251,10 +255,6 @@ export const loadLanguageCompartment = async (
     case 'sml': {
       const { sml } = await import('@codemirror/legacy-modes/mode/mllike')
       return compartment.of(StreamLanguage.define(sml))
-    }
-    case 'sqlite': {
-      const { sqlite } = await import('@codemirror/legacy-modes/mode/sql')
-      return compartment.of(StreamLanguage.define(sqlite))
     }
     case 'swift': {
       const { swift } = await import('@codemirror/legacy-modes/mode/swift')

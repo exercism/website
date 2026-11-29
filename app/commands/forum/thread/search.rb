@@ -1,0 +1,44 @@
+# Searches thread titles and post content with MySQL FULLTEXT indexes.
+# A thread matches if its title or any of its posts matches. Title matches
+# count double. Staff-only categories are never searched, so the result is
+# the same for every visitor.
+#
+# MySQL ignores words shorter than innodb_ft_min_token_size (3 by default)
+# and the words in its stopword list, so a query made only of those finds
+# nothing.
+class Forum::Thread::Search
+  include Mandate
+
+  initialize_with :query, category: nil, tag: nil, solved: nil, page: 1, per: Forum::Thread::PER_PAGE
+
+  def call
+    return Forum::Thread.none.page(page).per(per) if terms.blank?
+
+    threads = Forum::Thread.public_only.
+      joins(Arel.sql("INNER JOIN (#{hits_sql}) forum_search_hits ON forum_search_hits.thread_id = forum_threads.id")).
+      select("forum_threads.*, forum_search_hits.score AS search_score").
+      includes(:category, :user, :last_post_user, :tags)
+    threads = threads.where(category_id: [category.id, *category.subcategories.pluck(:id)]) if category
+    threads = threads.where(id: tag.thread_tags.select(:thread_id)) if tag
+    threads = threads.solved if solved == true
+    threads = threads.unsolved if solved == false
+    threads.order("search_score DESC, forum_threads.last_posted_at DESC").page(page).per(per)
+  end
+
+  private
+  def hits_sql
+    match_title = ApplicationRecord.sanitize_sql_array(["MATCH(title) AGAINST(? IN NATURAL LANGUAGE MODE)", terms])
+    match_post = ApplicationRecord.sanitize_sql_array(["MATCH(content_markdown) AGAINST(? IN NATURAL LANGUAGE MODE)", terms])
+
+    <<~SQL.squish
+      SELECT thread_id, SUM(score) AS score FROM (
+        SELECT id AS thread_id, #{match_title} * 2 AS score FROM forum_threads WHERE #{match_title}
+        UNION ALL
+        SELECT thread_id, #{match_post} AS score FROM forum_posts WHERE #{match_post}
+      ) forum_search_scores GROUP BY thread_id
+    SQL
+  end
+
+  memoize
+  def terms = query.to_s.squish.first(200)
+end

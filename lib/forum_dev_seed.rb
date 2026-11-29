@@ -1,0 +1,537 @@
+# Builds the sample forum used by the front-end in development. Running it
+# again deletes every forum row and starts afresh.
+class ForumDevSeed
+  HANDLES = %w[iHiD erikSchierboom dem4ron alice bob ihid-42].freeze
+
+  # Returns a summary of what it created.
+  def run
+    clear!
+    create_categories!
+    create_threads!
+    add_likes!
+    add_readings!
+    "Created #{Forum::Category.count} categories, #{Forum::Thread.count} threads, " \
+         "#{Forum::Post.count} posts, #{Forum::Like.count} likes and #{Forum::Tag.count} tags."
+  end
+
+  private
+  def users
+    @users ||= User.where(handle: HANDLES).index_by(&:handle).tap do |found|
+      missing = HANDLES - found.keys
+      raise "forum:seed_dev needs these dev users: #{missing.join(', ')}" if missing.any?
+    end
+  end
+
+  def user(handle) = users.fetch(handle)
+
+  def clear!
+    Forum::Thread.update_all(solution_post_id: nil)
+    [Forum::ThreadReading, Forum::Like, Forum::PostRevision, Forum::Draft, Forum::ThreadTag].each(&:delete_all)
+    Forum::Post.update_all(reply_to_post_id: nil)
+    Forum::Post.delete_all
+    Forum::Thread.delete_all
+    Forum::Tag.delete_all
+    Forum::Category.where.not(parent_id: nil).delete_all
+    Forum::Category.delete_all
+    Forum::Upload.find_each { |u| u.file.purge && u.destroy }
+  end
+
+  def create_categories!
+    @categories = {}
+    [
+      ["general", "General", "Anything about learning and practising programming.", 0],
+      ["programming", "Programming", "Questions and discussion about specific languages.", 1],
+      ["exercism-support", "Exercism Support", "Problems with the website, the CLI or your account.", 2],
+      ["mentoring", "Mentoring", "For mentors and the people they mentor.", 3],
+      ["staff", "Staff", "Private discussion for Exercism's staff.", 4, true]
+    ].each do |slug, name, description, position, staff_only|
+      @categories[slug] = Forum::Category.create!(slug:, name:, description:, position:, staff_only: !!staff_only)
+    end
+
+    programming = @categories["programming"]
+    [
+      ["ruby", "Ruby", "Ruby and its track on Exercism.", 0],
+      ["python", "Python", "Python and its track on Exercism.", 1],
+      ["rust", "Rust", "Rust and its track on Exercism.", 2]
+    ].each do |slug, name, description, position|
+      @categories["programming/#{slug}"] = Forum::Category.create!(parent: programming, slug:, name:, description:, position:)
+    end
+  end
+
+  def create_threads!
+    upload = Forum::Upload.create!(
+      user: user("alice"),
+      file: { io: File.open(Rails.root.join("app", "images", "favicon.png")), filename: "test-output.png", content_type: "image/png" }
+    )
+
+    threads = thread_specs(upload.url)
+    threads.each_with_index do |spec, idx|
+      # Spread the threads over the last six weeks, oldest first, so that the
+      # most recent few count as "new".
+      started_at = (42 - (idx * 1.4)).days.ago.change(hour: 9 + (idx % 10))
+      thread = Forum::Thread::Create.(
+        user(spec[:by]), @categories.fetch(spec[:category]), spec[:title], spec[:body], tag_names: spec[:tags] || []
+      )
+      thread.update_columns(created_at: started_at, updated_at: started_at, last_posted_at: started_at)
+      thread.first_post.update_columns(created_at: started_at, updated_at: started_at)
+
+      posts = (spec[:replies] || []).each_with_index.map do |(handle, body), reply_idx|
+        posted_at = started_at + ((reply_idx + 1) * 5).hours
+        post = Forum::Post::Create.(thread.reload, user(handle), body)
+        post.update_columns(created_at: posted_at, updated_at: posted_at)
+        thread.update_columns(last_posted_at: posted_at)
+        post
+      end
+
+      thread.update_columns(pinned_at: started_at) if spec[:pinned]
+      Forum::Thread::MarkSolution.(thread, posts[spec[:solution] - 1]) if spec[:solution]
+      if spec[:edit]
+        post = thread.first_post
+        Forum::Post::Update.(post, post.user, "#{post.content_markdown}\n\n**Edit:** #{spec[:edit]}")
+      end
+    end
+  end
+
+  # Everyone except the author likes a few posts.
+  def add_likes!
+    random = Random.new(42)
+    Forum::Post.includes(:thread).find_each do |post|
+      users.values.reject { |u| u.id == post.user_id }.each do |liker|
+        Forum::Post::Like.(post, liker) if random.rand < 0.3
+      end
+    end
+  end
+
+  # iHiD has read some threads fully and some partly, and has never opened
+  # the newest ones, so the unread and new lists have something in them.
+  def add_readings!
+    ihid = user("iHiD")
+    Forum::Thread.order(:created_at).each_with_index do |thread, idx|
+      next if thread.created_at > 10.days.ago && idx.even?
+
+      last_read = (idx % 3).zero? ? [thread.posts_count - 1, 1].max : thread.posts_count
+      Forum::Thread::UpdateReading.(thread, ihid, last_read)
+    end
+  end
+
+  def thread_specs(image_url)
+    [
+      {
+        category: "general", by: "iHiD", pinned: true, tags: %w[announcements],
+        title: "Welcome to Exercism's new forum",
+        body: <<~MD,
+          Hello everyone, and welcome to the new forum!
+
+          We've moved the forum into Exercism itself, so you sign in with your normal Exercism account and your profile, reputation and flair come with you.
+
+          A few things to know:
+
+          - **Categories** group threads by topic. Language questions live under *Programming*.
+          - **Tags** help people find threads across categories.
+          - If someone answers your question, mark their reply as the **solution** so others can find it.
+
+          > Be kind, be curious, and assume good intent.
+
+          If anything looks broken, post in *Exercism Support*.
+        MD
+        replies: [
+          ["erikSchierboom", "This looks great. Nice to have everything in one place."],
+          ["alice", "Love that my flair shows up here now :tada:"],
+          ["bob", "Is there a way to follow a category? I mostly read the Rust one."],
+          ["iHiD", "@bob Not yet. Notifications are coming in a later release."]
+        ]
+      },
+      {
+        category: "programming/ruby", by: "alice", tags: %w[ruby help], solution: 2,
+        title: "Why does my Ruby hash lose its default value after dup?",
+        body: <<~MD,
+          I'm working on the *Word Count* exercise and noticed something odd. I create a hash with a default, then `dup` it:
+
+          ```ruby
+          counts = Hash.new(0)
+          copy = counts.dup
+          copy["hello"] += 1
+          puts copy["missing"]
+          ```
+
+          That prints `0` as I'd expect. But when I build the copy with `to_h` the default disappears:
+
+          ```ruby
+          copy = counts.to_h
+          puts copy["missing"].inspect # => nil
+          ```
+
+          Is this a bug or am I misunderstanding something?
+        MD
+        replies: [
+          ["bob", "I think `to_h` returns a plain hash, but I'm not sure why."],
+          ["dem4ron", <<~MD],
+            It's expected behaviour. `Hash#dup` copies the default value along with the contents, but `Hash#to_h` on a plain `Hash` returns `self`... unless you pass a block. With a block it builds a **new** hash, and new hashes have no default.
+
+            ```ruby
+            h = Hash.new(0)
+            h.to_h.equal?(h)            # => true
+            h.to_h { |k, v| [k, v] }.default # => nil
+            ```
+
+            So check whether your code is going through the block form somewhere.
+          MD
+          ["alice", "That was it, I had a `to_h { ... }` further up. Thanks!"]
+        ]
+      },
+      {
+        category: "programming/python", by: "bob", tags: %w[python performance],
+        title: "List comprehension or generator expression for large inputs?",
+        body: <<~MD,
+          For the *Sieve* exercise I wrote:
+
+          ```python
+          primes = [n for n in range(2, limit + 1) if is_prime(n)]
+          ```
+
+          A mentor suggested a generator instead. When does that actually matter?
+        MD
+        replies: [
+          ["erikSchierboom", <<~MD],
+            A list comprehension builds the whole list in memory straight away. A generator expression produces values one at a time:
+
+            ```python
+            primes = (n for n in range(2, limit + 1) if is_prime(n))
+            ```
+
+            For a sieve you return the full list anyway, so the difference is small. It matters when you only need the first few values or you stream them somewhere.
+          MD
+          ["bob", "Makes sense. I'll keep the list since the tests want one."]
+        ]
+      },
+      {
+        category: "exercism-support", by: "ihid-42", tags: %w[cli bug],
+        title: "CLI says my token is invalid after I reset my password",
+        body: <<~MD,
+          After resetting my password, `exercism submit` fails with:
+
+          ```
+          Error: the token you provided is invalid
+          ```
+
+          I tried `exercism configure` again but it still fails. Any ideas?
+        MD
+        replies: [
+          ["iHiD", "Resetting your password doesn't change your CLI token. " \
+                   "Could you check the token in your settings matches the one in `~/.config/exercism/user.json`?"],
+          ["ihid-42", "They were different! I must have copied an old one. Working now."]
+        ]
+      },
+      {
+        category: "mentoring", by: "erikSchierboom", tags: %w[mentoring],
+        title: "How do you give feedback on code that already passes every test?",
+        body: <<~MD,
+          I often get solutions that are correct but hard to read. I never know how hard to push.
+
+          What do other mentors do? Do you suggest a full rewrite, or pick one thing?
+        MD
+        replies: [
+          ["dem4ron", "I pick the one change that teaches the most, and mention the rest briefly at the end."],
+          ["alice", <<~MD],
+            I ask a question first, like:
+
+            > What would happen to this method if we added a fourth case?
+
+            People learn more when they spot it themselves.
+          MD
+          ["iHiD", "Both great approaches. Starting with something positive also helps a lot."]
+        ]
+      },
+      {
+        category: "programming/rust", by: "dem4ron", tags: %w[rust ownership], solution: 1,
+        title: "Borrow checker error when returning a reference from a loop",
+        body: <<~MD,
+          This function won't compile, and I don't understand the error:
+
+          ```rust
+          fn longest<'a>(words: &'a [String]) -> &'a str {
+              let mut best = String::new();
+              for w in words {
+                  if w.len() > best.len() {
+                      best = w.clone();
+                  }
+              }
+              &best
+          }
+          ```
+
+          ```
+          error[E0515]: cannot return reference to local variable `best`
+          ```
+        MD
+        replies: [
+          ["bob", <<~MD],
+            `best` is a new `String` owned by the function, so it's dropped when the function returns. Keep a reference into `words` instead:
+
+            ```rust
+            fn longest<'a>(words: &'a [String]) -> &'a str {
+                let mut best: &str = "";
+                for w in words {
+                    if w.len() > best.len() {
+                        best = w;
+                    }
+                }
+                best
+            }
+            ```
+          MD
+          ["dem4ron", "Of course. No clone needed either. Thank you!"]
+        ]
+      },
+      {
+        category: "general", by: "alice", tags: %w[learning],
+        title: "Which language did you learn second, and why?",
+        body: "I started with Python and I'm deciding between Go and Rust next. " \
+              "What did you pick as your second language, and would you choose it again?",
+        replies: [
+          ["bob", "Ruby, because of Rails. I'd pick it again."],
+          ["erikSchierboom", "C#, for work. Later F#, which changed how I think about code."],
+          ["dem4ron", "JavaScript, because I wanted to build things in the browser."],
+          ["ihid-42", "Go. It's small enough to learn in a week."]
+        ]
+      },
+      {
+        category: "exercism-support", by: "bob", tags: %w[website],
+        title: "Test output screenshot looks cut off on mobile",
+        body: <<~MD,
+          When I run the tests in the online editor on my phone, the output panel cuts off the last line. Here's a screenshot:
+
+          ![The test output panel](#{image_url})
+
+          This is Safari on iOS.
+        MD
+        replies: [
+          ["dem4ron", "Thanks for the screenshot. I can reproduce it on a small screen and will look into it."]
+        ]
+      },
+      {
+        category: "programming/python", by: "ihid-42", tags: %w[python exercises],
+        title: "Hint wanted for Wordy (no full answers please)",
+        body: <<~MD,
+          I'm stuck on *Wordy*. I can parse "What is 5 plus 3?" but chaining operations breaks.
+
+          Please put any answers in a spoiler so I can try first.
+        MD
+        replies: [
+          ["alice", <<~MD],
+            Here's a nudge. Think about how you'd do it on paper, left to right.
+
+            <details><summary>Bigger hint</summary>
+
+            Keep a running total. Read one operator and one number at a time, apply it to the total, and repeat until the words run out.
+
+            </details>
+          MD
+          ["ihid-42", "The running total did it. Thanks for not spoiling it!"]
+        ]
+      },
+      {
+        category: "mentoring", by: "iHiD", tags: %w[mentoring announcements],
+        title: "Mentoring testimonials are now shown on profiles",
+        body: "When a student leaves you a testimonial, it now appears on your public profile. " \
+              "You can hide any testimonial from your mentoring settings.",
+        edit: "You can also reveal hidden testimonials again later.",
+        replies: [
+          ["erikSchierboom", "Lovely. Some of these are really heartwarming to read."]
+        ]
+      },
+      {
+        category: "programming/ruby", by: "bob", tags: %w[ruby style],
+        title: "Is `unless ... else` ever acceptable in Ruby?",
+        body: "The Ruby style guide says to avoid `unless` with `else`. Are there cases where you think it reads better?",
+        replies: [
+          ["alice", "I've never seen one where flipping it to `if` didn't read better."],
+          ["iHiD", "Same. If you need an `else`, start with the positive case."]
+        ]
+      },
+      {
+        category: "staff", by: "iHiD", tags: %w[planning],
+        title: "Plan for moving the forum off Discourse",
+        body: <<~MD,
+          This category is only visible to staff.
+
+          Steps:
+
+          1. Build the forum API in the website.
+          2. Build the front-end at `/forum`.
+          3. Import Discourse's threads, keeping their ids.
+          4. Redirect the old URLs.
+        MD
+        replies: [
+          ["erikSchierboom", "Sounds good. Should we freeze Discourse during the import?"],
+          ["iHiD", "Yes, read-only for a day."]
+        ]
+      },
+      {
+        category: "general", by: "dem4ron", tags: %w[tools],
+        title: "What's your editor setup for practising exercises locally?",
+        body: "I use VS Code with the Exercism CLI and a terminal split. Do you have a setup that makes the test loop faster?",
+        replies: [
+          ["bob", "Neovim, plus a file watcher that reruns the tests on save:\n\n```bash\nls *.rb | entr -c ruby *_test.rb\n```"],
+          ["alice", "`entr` is brilliant, thanks for sharing."]
+        ]
+      },
+      {
+        category: "programming/rust", by: "alice", tags: %w[rust testing],
+        title: "How do I run only the ignored tests in Rust?",
+        body: "The Rust track marks most tests with `#[ignore]`. Is there a way to run only those, without editing the file?",
+        replies: [
+          ["dem4ron", "Yes:\n\n```bash\ncargo test -- --ignored\n```\n\nOr `--include-ignored` to run everything."]
+        ],
+        solution: 1
+      },
+      {
+        category: "exercism-support", by: "alice", tags: %w[account],
+        title: "Can I change my handle?",
+        body: "I signed up with a handle I no longer like. Is it possible to change it without losing my solutions?",
+        replies: [
+          ["iHiD", "Yes, in your account settings. Your solutions and reputation stay with you, " \
+                   "and old profile links will stop working."]
+        ]
+      },
+      {
+        category: "programming/python", by: "erikSchierboom", tags: %w[python typing],
+        title: "Do you use type hints in your Exercism solutions?",
+        body: "Python's type hints are optional. Do you add them to exercise solutions, and do mentors comment on them?",
+        replies: [
+          ["bob", "I add them to function signatures only."],
+          ["ihid-42", "I've started adding them, and running `mypy` caught a real bug in *Grade School*."]
+        ]
+      },
+      {
+        category: "general", by: "bob", tags: %w[learning],
+        title: "Tips for keeping a daily practice habit",
+        body: "I keep starting streaks and dropping them after a week. How do you keep going?",
+        replies: [
+          ["alice", "Make the daily goal tiny. One test passing counts."],
+          ["erikSchierboom", "I practise at the same time every morning, before email."],
+          ["dem4ron", "Pair with a friend and check in with each other."]
+        ]
+      },
+      {
+        category: "mentoring", by: "alice", tags: %w[mentoring],
+        title: "First mentoring session done!",
+        body: "I just finished my first mentoring discussion. The student was lovely. Any tips for the next ones?",
+        replies: [
+          ["iHiD", "Congratulations! Read the exercise's mentor notes first. They save a lot of time."],
+          ["erikSchierboom", "And it's fine to say \"I'm not sure, let me check\"."]
+        ]
+      },
+      {
+        category: "programming/ruby", by: "ihid-42", tags: %w[ruby help],
+        title: "Struct vs Data in Ruby 3.2",
+        body: "When should I use `Data.define` instead of `Struct.new`?",
+        replies: [
+          ["dem4ron", <<~MD]
+            `Data` objects are immutable and have no setters:
+
+            ```ruby
+            Point = Data.define(:x, :y)
+            p = Point.new(x: 1, y: 2)
+            p.with(x: 3) # => #<data Point x=3, y=2>
+            ```
+
+            Use `Data` for value objects, and `Struct` when you need to change fields.
+          MD
+        ]
+      },
+      {
+        category: "exercism-support", by: "erikSchierboom", tags: %w[website],
+        title: "Dark mode code theme resets after signing out",
+        body: "If I sign out and back in, the editor goes back to the light theme. Is the setting stored per device?",
+        replies: [
+          ["dem4ron", "It's stored on your account, so it should survive. Could you tell me which browser you use?"]
+        ]
+      },
+      {
+        category: "programming/rust", by: "bob", tags: %w[rust],
+        title: "Iterator chains are hard to debug",
+        body: "Long iterator chains in Rust read nicely but I can't see what's happening in the middle. Any tricks?",
+        replies: [
+          ["alice", "`.inspect(|x| dbg!(x))` between steps prints each value without changing the chain."]
+        ]
+      },
+      {
+        category: "general", by: "erikSchierboom", tags: %w[events],
+        title: "48in24 retrospective: what did you learn?",
+        body: "48in24 is over. Which exercise taught you the most, and in which language?",
+        replies: [
+          ["bob", "Zipper in Haskell. I finally understood why people like it."],
+          ["alice", "Bowling in Prolog. Hard, but it rewired my brain."]
+        ]
+      },
+      {
+        category: "programming/python", by: "alice", tags: %w[python exercises],
+        title: "Why does my Bank Account solution fail the concurrency test?",
+        body: <<~MD,
+          My deposits look right, but the concurrency test sometimes fails:
+
+          ```python
+          def deposit(self, amount):
+              self.balance = self.balance + amount
+          ```
+        MD
+        replies: [
+          ["erikSchierboom", "Two threads can read the same balance before either writes it. Wrap the update in a `threading.Lock`."],
+          ["alice", "Added a lock and it passes every time now."]
+        ],
+        solution: 1
+      },
+      {
+        category: "mentoring", by: "dem4ron", tags: %w[mentoring tools],
+        title: "Snippets you reuse when mentoring",
+        body: "Do you keep a set of explanations you paste often? I'd love to see what others reuse.",
+        replies: [
+          ["erikSchierboom", "I keep one on guard clauses and one on naming. I always tweak them for the student."]
+        ]
+      },
+      {
+        category: "staff", by: "erikSchierboom", tags: %w[planning],
+        title: "Moderation tools we need before launch",
+        body: "We'll need at least hiding a post, closing a thread and a report button. Anything else?",
+        replies: [
+          ["dem4ron", "Moving a thread to another category."]
+        ]
+      },
+      {
+        category: "programming/ruby", by: "erikSchierboom", tags: %w[ruby performance],
+        title: "Frozen string literals: still worth the magic comment?",
+        body: "With Ruby 3.4 warning on mutation of literal strings, do you still add `# frozen_string_literal: true`?",
+        replies: [
+          ["bob", "I still add it. It makes the intent obvious."]
+        ]
+      },
+      {
+        category: "exercism-support", by: "dem4ron", tags: %w[cli],
+        title: "CLI download fails behind a corporate proxy",
+        body: "`exercism download` times out at work. Does the CLI respect `HTTPS_PROXY`?",
+        replies: [
+          ["iHiD", "It does. Make sure the variable is exported in the shell where you run the CLI."]
+        ]
+      },
+      {
+        category: "general", by: "ihid-42", tags: %w[learning],
+        title: "Reading other people's solutions: when is it helpful?",
+        body: "Is it better to look at community solutions straight after finishing, or wait a few days?",
+        replies: [
+          ["alice", "Straight after, while the problem is still in your head."]
+        ]
+      },
+      {
+        category: "programming/rust", by: "erikSchierboom", tags: %w[rust testing],
+        title: "Property-based testing for Rust exercises",
+        body: "Has anyone used `proptest` while solving exercises? It found an overflow in my *Collatz* solution."
+      },
+      {
+        category: "programming/python", by: "dem4ron", tags: %w[python],
+        title: "Walrus operator: readable or too clever?",
+        body: "```python\nif (n := len(items)) > 10:\n    print(f\"{n} items is too many\")\n```\n\nDo you use `:=` in your solutions?"
+      }
+    ]
+  end
+end

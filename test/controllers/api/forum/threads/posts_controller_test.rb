@@ -35,4 +35,14 @@ class API::Forum::Threads::PostsControllerTest < API::BaseTestCase
     assert_response :forbidden
     assert_equal "not_onboarded", response.parsed_body.dig("error", "type")
   end
+
+  test "is limited to 20 posts in 10 minutes" do
+    setup_user
+    thread = create :forum_thread
+    Rails.cache.write("rate-limit:forum_posts:#{@current_user.id}", 20)
+
+    post api_forum_thread_posts_path(thread), params: { content_markdown: "A reply" }, headers: @headers, as: :json
+
+    assert_response :too_many_requests
+  end
 end

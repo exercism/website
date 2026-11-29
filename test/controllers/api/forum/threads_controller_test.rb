@@ -74,4 +74,16 @@ class API::Forum::ThreadsControllerTest < API::BaseTestCase
 
     assert_response :not_found
   end
+
+  test "create is limited to 5 threads in 10 minutes" do
+    setup_user
+    Rails.cache.write("rate-limit:forum_threads:#{@current_user.id}", 5)
+
+    post api_forum_threads_path, params: {
+      category_id: create(:forum_category).id, title: "One too many", content_markdown: "x"
+    }, headers: @headers, as: :json
+
+    assert_response :too_many_requests
+    assert_equal 0, Forum::Thread.count
+  end
 end

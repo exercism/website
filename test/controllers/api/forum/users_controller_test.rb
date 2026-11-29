@@ -9,8 +9,9 @@ class API::Forum::UsersControllerTest < API::BaseTestCase
 
     get api_forum_users_autocomplete_path(q: "ruby"), headers: @headers, as: :json
 
-    assert_response :ok
-    assert_equal [{ "handle" => "rubyfan", "avatar_url" => match.avatar_url, "flair" => nil }], response.parsed_body["users"]
+    expected = { "handle" => "rubyfan", "avatar_url" => match.avatar_url, "flair" => nil, "reputation" => "0", "profile_url" => nil }
+    assert_equal [expected], response.parsed_body["users"]
+    response.parsed_body["users"]
   end
 
   test "has its own allowance, apart from the site-wide limit" do

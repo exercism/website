@@ -7,11 +7,16 @@ class Forum::Thread::SearchTest < ActiveSupport::TestCase
   self.use_transactional_tests = false
 
   setup do
+    # Deleted rows stay in a FULLTEXT index until the table is rebuilt, and
+    # they still change the relevance scores. Rebuilding gives every test the
+    # same scores, whichever tests ran before it.
+    %w[forum_threads forum_posts].each { |table| ActiveRecord::Base.connection.execute("OPTIMIZE TABLE #{table}") }
+
     @user = create :user
     @ruby = create :forum_category, slug: "ruby-#{SecureRandom.hex(3)}"
     @staff = create :forum_category, :staff_only
 
-    @title_match = create_thread("Borrow checker trouble", "My code fails.")
+    @title_match = create_thread("Borrow checker trouble", "The borrow checker stops my code compiling.")
     @post_match = create_thread("Help with lifetimes", "The borrow checker rejects my function.")
     @solved = create_thread("Concurrency in bank accounts", "Add a lock around the balance.")
     @solved.update!(solution_post: create(:forum_post, thread: @solved, user: @user, content_markdown: "Use a mutex lock."))
@@ -28,7 +33,7 @@ class Forum::Thread::SearchTest < ActiveSupport::TestCase
     @user.destroy!
   end
 
-  test "matches titles and posts, titles first" do
+  test "matches titles and posts, and ranks a match in both above a post-only match" do
     results = Forum::Thread::Search.("borrow checker")
 
     assert_equal [@title_match, @post_match], results.to_a

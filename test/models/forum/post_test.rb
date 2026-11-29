@@ -1,0 +1,49 @@
+require "test_helper"
+
+class Forum::PostTest < ActiveSupport::TestCase
+  test "renders markdown to html when saved" do
+    post = create :forum_post, content_markdown: "Hello **there**"
+
+    assert_equal "<p>Hello <strong>there</strong></p>\n", post.content_html
+  end
+
+  test "marks code blocks with their language for highlighting" do
+    post = create :forum_post, content_markdown: "```ruby\nputs 1\n```"
+
+    assert_includes post.content_html, '<code class="language-ruby">'
+  end
+
+  test "keeps details blocks for spoilers" do
+    post = create :forum_post, content_markdown: "<details><summary>Spoiler</summary>\n\nThe answer\n\n</details>"
+
+    assert_includes post.content_html, "<details><summary>Spoiler</summary>"
+    assert_includes post.content_html, "<p>The answer</p>"
+  end
+
+  test "adds nofollow to links" do
+    post = create :forum_post, content_markdown: "[site](https://example.com)"
+
+    assert_includes post.content_html, 'rel="noreferrer nofollow"'
+  end
+
+  test "strips scripts" do
+    post = create :forum_post, content_markdown: "<script>alert(1)</script>"
+
+    refute_includes post.content_html, "<script>"
+  end
+
+  test "keeps headings below the thread title" do
+    post = create :forum_post, content_markdown: "# Big\n\n## Smaller"
+
+    assert_includes post.content_html, "<h2"
+    assert_includes post.content_html, "<h3"
+  end
+
+  test "editable_by? only the author" do
+    post = create :forum_post
+
+    assert post.editable_by?(post.user)
+    refute post.editable_by?(create(:user))
+    refute post.editable_by?(nil)
+  end
+end

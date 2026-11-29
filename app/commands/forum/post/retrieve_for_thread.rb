@@ -6,7 +6,7 @@ class Forum::Post::RetrieveForThread
   initialize_with :thread, page: nil, post_number: nil, per: Forum::Post::PER_PAGE
 
   def call
-    thread.posts.includes(:user, :reply_to_post).page(page_number).per(per)
+    thread.posts.includes(:reply_to_post, user: :profile).page(page_number).per(per)
   end
 
   private

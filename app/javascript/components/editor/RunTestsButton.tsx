@@ -3,6 +3,7 @@ import { GraphicalIcon } from '../common/GraphicalIcon'
 import { GenericTooltip } from '../misc/ExercismTippy'
 import { useAppTranslation } from '@/i18n/useAppTranslation'
 import { isApplePlatform, runTestsAriaKeyShortcuts } from './runTestsShortcut'
+import { RunTestsShortcutKeys } from './RunTestsShortcutKeys'
 
 type Props = {
   haveFilesChanged: boolean
@@ -36,6 +37,7 @@ export const RunTestsButton = forwardRef<HTMLButtonElement, Props>(
           >
             <GraphicalIcon icon="run-tests" />
             <span>{t('runTestsButton.runTests')}</span>
+            <RunTestsShortcutKeys className="kb-shortcut" />
           </button>
         </div>
       </GenericTooltip>

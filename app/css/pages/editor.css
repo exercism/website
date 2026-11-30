@@ -240,6 +240,12 @@ body:has(.c-react-wrapper-editor) {
     & .run-tests-btn {
         @apply relative;
 
+        /* The Ctrl/Cmd+Enter keys, quieter than the label */
+        & .kb-shortcut {
+            @apply ms-12;
+            opacity: 0.6;
+        }
+
         & .disabled-wrapper {
             @apply hidden absolute;
             top: 0;
@@ -250,6 +256,23 @@ body:has(.c-react-wrapper-editor) {
         & button[disabled] + .disabled-wrapper {
             @apply block;
             cursor: not-allowed;
+        }
+    }
+
+    /* Ctrl/Cmd and the return arrow, centred against each other. The system
+     * font has a ⌘, which the site's fonts lack. */
+    & .c-shortcut-keys {
+        @apply inline-flex items-center;
+        gap: 3px;
+        line-height: 1;
+
+        & .--modifier {
+            font-family: system-ui, -apple-system, sans-serif;
+            @apply font-medium;
+        }
+        & svg {
+            width: 0.9em;
+            height: 0.9em;
         }
     }
 
@@ -600,7 +623,12 @@ body:has(.c-react-wrapper-editor) {
                         }
                         & .--kb {
                             padding-top: 3px;
-                            padding-bottom: 2px;
+                            padding-bottom: 3px;
+
+                            /* Undo the label's spacing above for the keys */
+                            & :first-child {
+                                @apply me-0;
+                            }
                         }
                     }
                 }

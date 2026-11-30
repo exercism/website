@@ -49,6 +49,7 @@ import componentsEditorLegacyFileBanner from './components-editor-legacy-file-ba
 import componentsEditorLegacyFileBannerTsx from './components-editor-LegacyFileBanner.tsx'
 import componentsEditorPanels from './components-editor-panels'
 import componentsEditorRunTestsButtonTsx from './components-editor-RunTestsButton.tsx'
+import componentsEditorRunTestsShortcutKeysTsx from './components-editor-RunTestsShortcutKeys.tsx'
 import componentsEditorSubmitButtonTsx from './components-editor-SubmitButton.tsx'
 import componentsEditorTabs from './components-editor-tabs'
 import componentsEditorTestComponents from './components-editor-testComponents'
@@ -295,6 +296,8 @@ export default {
   'components/editor/LegacyFileBanner.tsx': componentsEditorLegacyFileBannerTsx,
   'components/editor/panels': componentsEditorPanels,
   'components/editor/RunTestsButton.tsx': componentsEditorRunTestsButtonTsx,
+  'components/editor/RunTestsShortcutKeys.tsx':
+    componentsEditorRunTestsShortcutKeysTsx,
   'components/editor/SubmitButton.tsx': componentsEditorSubmitButtonTsx,
   'components/editor/tabs': componentsEditorTabs,
   'components/editor/testComponents': componentsEditorTestComponents,

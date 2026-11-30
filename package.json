@@ -39,7 +39,7 @@
     "@exercism/highlightjs-lfe": "^1.0.0",
     "@exercism/highlightjs-odin": "^1.0.0",
     "@exercism/highlightjs-purescript": "^1.0.0",
-    "@exercism/highlightjs-pyret": "^1.0.0",
+    "@exercism/highlightjs-pyret": "^1.0.2",
     "@exercism/highlightjs-racket": "^1.0.0",
     "@exercism/highlightjs-raku": "^1.0.0",
     "@exercism/highlightjs-roc": "^1.0.0",

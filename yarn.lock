@@ -1552,10 +1552,10 @@
   resolved "https://registry.yarnpkg.com/@exercism/highlightjs-purescript/-/highlightjs-purescript-1.0.0.tgz#1e9ce9f1eac11f11cf476afa4c28c95060e2d147"
   integrity sha512-i5r4zBnJXgHiNvP59aUarHsnQie/nd8sFwSHlgo2OI7yCEQei2c6CNPvPa0IrMsZKwJRaNmx2yW+lF/DbsTKWA==
 
-"@exercism/highlightjs-pyret@^1.0.0":
-  version "1.0.0"
-  resolved "https://registry.yarnpkg.com/@exercism/highlightjs-pyret/-/highlightjs-pyret-1.0.0.tgz#3a556a0a3be9a35321f1c60cbfc507471944e720"
-  integrity sha512-0cYyRBiUjEdxSSqppABzsFwEzDqKScUs2Q1wpTq82/x6Hlev75Y6Xmx2nGfd35baM+llHV5wV6XkRpa9D1uaDw==
+"@exercism/highlightjs-pyret@^1.0.2":
+  version "1.0.2"
+  resolved "https://registry.yarnpkg.com/@exercism/highlightjs-pyret/-/highlightjs-pyret-1.0.2.tgz#8df2092a52548c2a2c4bba06ef421454310ed636"
+  integrity sha512-pjEETZpkpBOJwEMxTBlz4GGbX+CX10ijjRnk0CKisnYUuVNTzJlEiqrp4T3kSQ5RQqtI9peE9giXlFaOUGT+MQ==
 
 "@exercism/highlightjs-racket@^1.0.0":
   version "1.0.0"

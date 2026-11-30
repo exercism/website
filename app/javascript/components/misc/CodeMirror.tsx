@@ -113,8 +113,8 @@ export default function CodeMirror({
     [keybindings, t]
   )
 
-  const indentChar = Array.from({ length: tabSize }, () => ' ').join('')
-  const tabBinding = useTabBinding(indentChar, useSoftTabs)
+  const indent = useSoftTabs ? ' '.repeat(tabSize) : '\t'
+  const tabBinding = useTabBinding(indent)
 
   useEffect(() => {
     if (!textarea) {
@@ -145,7 +145,8 @@ export default function CodeMirror({
           tabCaptureCompartment.of(
             keymap.of(isTabCaptured ? [tabBinding] : [])
           ),
-          indentUnit.of(indentChar),
+          indentUnit.of(indent),
+          EditorState.tabSize.of(tabSize),
           themeCompartment.of(
             theme !== Themes.LIGHT
               ? oneDark

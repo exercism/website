@@ -40,6 +40,10 @@ export const loadLanguageCompartment = async (
       const { javascript } = await import('@codemirror/lang-javascript')
       return compartment.of(javascript())
     }
+    case 'lean': {
+      const { lean } = await import('@exercism/codemirror-lang-lean')
+      return compartment.of(lean())
+    }
     case 'jq': {
       const { jq } = await import('codemirror-lang-jq')
       return compartment.of(jq())
@@ -177,7 +181,6 @@ export const loadLanguageCompartment = async (
       return compartment.of(StreamLanguage.define(groovy))
     }
     case 'haskell':
-    case 'lean':
     case 'purescript':
     case 'unison': {
       const { haskell } = await import('@codemirror/legacy-modes/mode/haskell')

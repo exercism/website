@@ -9,6 +9,11 @@ import '@testing-library/jest-dom/extend-expect'
 import Editor from '../../../../../app/javascript/components/Editor'
 import { buildEditor } from './buildEditor'
 import userEvent from '@testing-library/user-event'
+import { EDITOR_SETTINGS_STORAGE_KEY } from '../../../../../app/javascript/components/editor/useDefaultSettings'
+
+beforeEach(() => {
+  localStorage.clear()
+})
 
 test('change theme', async () => {
   render(<Editor {...buildEditor()} />)
@@ -53,4 +58,34 @@ test('change "Tab mode"', async () => {
   await waitFor(() => {
     expect(screen.queryByText('Tab behavior: captured')).toBeInTheDocument()
   })
+})
+
+test('remembers the chosen settings after a reload', async () => {
+  const { unmount } = render(<Editor {...buildEditor()} />)
+
+  userEvent.click(screen.getByAltText('Settings'))
+  userEvent.click(screen.getAllByLabelText('Off')[0])
+  userEvent.click(screen.getByLabelText('Accessibility'))
+
+  await waitFor(() => {
+    expect(screen.queryByText('Tab behavior: default')).toBeInTheDocument()
+  })
+
+  unmount()
+  render(<Editor {...buildEditor()} />)
+
+  expect(screen.getByText('Wrap: off')).toBeInTheDocument()
+  expect(screen.getByText('Tab behavior: default')).toBeInTheDocument()
+  expect(
+    JSON.parse(localStorage.getItem(EDITOR_SETTINGS_STORAGE_KEY) as string)
+  ).toEqual({ wrap: 'off', tabBehavior: 'default', keybindings: 'default' })
+})
+
+test('falls back to the defaults when the saved settings are corrupt', () => {
+  localStorage.setItem(EDITOR_SETTINGS_STORAGE_KEY, '{not json')
+
+  render(<Editor {...buildEditor()} />)
+
+  expect(screen.getByText('Wrap: on')).toBeInTheDocument()
+  expect(screen.getByText('Tab behavior: captured')).toBeInTheDocument()
 })

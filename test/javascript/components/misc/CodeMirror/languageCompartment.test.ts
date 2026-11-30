@@ -1,7 +1,7 @@
 import { EditorState } from '@codemirror/state'
 import type { CompletionSource } from '@codemirror/autocomplete'
 import { CompletionContext } from '@codemirror/autocomplete'
-import { syntaxTree } from '@codemirror/language'
+import { language, syntaxTree } from '@codemirror/language'
 import { loadLanguageCompartment } from '@/components/misc/CodeMirror/languageCompartment'
 
 const GO_EXERCISE = [
@@ -52,5 +52,22 @@ test('go parses without errors', async () => {
     },
   })
 
+  expect(errors).toEqual([])
+})
+
+test('lean uses its own grammar and parses without errors', async () => {
+  const state = EditorState.create({
+    doc: 'def add (a b : Nat) : Nat :=\n  a + b\n',
+    extensions: [await loadLanguageCompartment('lean')],
+  })
+  const errors: string[] = []
+
+  syntaxTree(state).iterate({
+    enter: (node) => {
+      if (node.type.isError) errors.push(node.name)
+    },
+  })
+
+  expect(state.facet(language)?.name).toBe('lean')
   expect(errors).toEqual([])
 })

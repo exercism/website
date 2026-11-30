@@ -1450,6 +1450,18 @@
     "@lezer/lr" "^1.4.0"
     tslib "^2.8.1"
 
+"@exercism/codemirror-lang-lean@^1.0.1":
+  version "1.0.1"
+  resolved "https://registry.yarnpkg.com/@exercism/codemirror-lang-lean/-/codemirror-lang-lean-1.0.1.tgz#d1cec123db682a53547feaa608ff82f64a518b92"
+  integrity sha512-JfLsiMrjpakCTjk0LvOm00JHBkJycSoLnBhbpCldtUGyxjhYyv+kfdwpaElIBnGsoJ67TcJn7iPXbL0lSGk/NA==
+  dependencies:
+    "@codemirror/language" "^6.10.1"
+    "@codemirror/state" "^6.0.0"
+    "@codemirror/view" "^6.0.0"
+    "@leanprover/unicode-input" "^0.1.13"
+    "@lezer/highlight" "^1.2.0"
+    "@lezer/lr" "^1.4.0"
+
 "@exercism/codemirror-lang-moonscript@^1.0.0":
   version "1.0.0"
   resolved "https://registry.yarnpkg.com/@exercism/codemirror-lang-moonscript/-/codemirror-lang-moonscript-1.0.0.tgz#baa3b38e9f256d8d965c876e164b0494d2b6a680"
@@ -1999,6 +2011,11 @@
   dependencies:
     "@jridgewell/resolve-uri" "^3.1.0"
     "@jridgewell/sourcemap-codec" "^1.4.14"
+
+"@leanprover/unicode-input@^0.1.13":
+  version "0.1.13"
+  resolved "https://registry.yarnpkg.com/@leanprover/unicode-input/-/unicode-input-0.1.13.tgz#fb4e5d4102cd3f08be41e72828f8964fa5077200"
+  integrity sha512-MzE7MoYAuBsHlvilu+GYMo7XW/5aICqH3l2f80WgYfxO6sptQ3L7wgCeqghnPtd4flncAPYXx0duE+BYu6lROw==
 
 "@lezer/common@^1.0.0", "@lezer/common@^1.0.2", "@lezer/common@^1.1.0", "@lezer/common@^1.2.0", "@lezer/common@^1.2.1", "@lezer/common@^1.3.0", "@lezer/common@^1.5.0":
   version "1.5.2"

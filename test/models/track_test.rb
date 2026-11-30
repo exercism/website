@@ -228,6 +228,7 @@ class TrackTest < ActiveSupport::TestCase
     ["exercism/codemirror-lang-moonscript", "moonscript"],
     ["exercism/codemirror-lang-phix", "phix"],
     ["exercism/codemirror-lang-gleam", "gleam"],
+    ["exercism/codemirror-lang-lean", "lean"],
     ["exercism/codemirror-lang-wren", "wren"],
     ["exercism/codemirror-lang-elixir", "elixir"],
     ["exercism/highlightjs-arturo", "arturo"],

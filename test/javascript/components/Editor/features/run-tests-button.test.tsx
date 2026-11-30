@@ -16,3 +16,15 @@ test('run tests is enabled if initial submission is null', async () => {
 
   localStorage.clear()
 })
+
+test('run tests button announces its keyboard shortcut', async () => {
+  render(<Editor {...buildEditor()} />)
+
+  // jsdom isn't an Apple platform, so the shortcut uses Ctrl.
+  expect(screen.getByRole('button', { name: 'Run Tests' })).toHaveAttribute(
+    'aria-keyshortcuts',
+    'Control+Enter'
+  )
+
+  localStorage.clear()
+})

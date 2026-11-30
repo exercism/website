@@ -21,8 +21,10 @@ export function FileEditorCodeMirror({
   files: defaultFiles,
   settings,
   readonly,
+  onRunTests,
 }: {
   editorDidMount: (editor: FileEditorHandle) => void
+  onRunTests?: () => void
   language: string
   settings: EditorSettings
   files: File[]
@@ -49,6 +51,10 @@ export function FileEditorCodeMirror({
       <p>Wrap: {settings.wrap}</p>
       <p>Tab behavior: {settings.tabBehavior}</p>
       <p>Readonly: {readonly.toString()}</p>
+      {/* Stands in for pressing the run tests shortcut in CodeMirror */}
+      <button type="button" onClick={() => onRunTests?.()}>
+        Press Mod-Enter
+      </button>
       {files.map((file) => (
         <div key={file.filename}>
           <p>Value: {file.content}</p>

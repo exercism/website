@@ -244,6 +244,10 @@ body:has(.c-react-wrapper-editor) {
         & .kb-shortcut {
             @apply ms-12;
             opacity: 0.6;
+
+            & .c-icon {
+                filter: var(--textColor2-filter);
+            }
         }
 
         & .disabled-wrapper {
@@ -270,7 +274,7 @@ body:has(.c-react-wrapper-editor) {
             font-family: system-ui, -apple-system, sans-serif;
             @apply font-medium;
         }
-        & svg {
+        & .c-icon {
             width: 0.9em;
             height: 0.9em;
         }

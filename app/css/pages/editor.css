@@ -323,6 +323,10 @@ body:has(.c-react-wrapper-editor) {
                     }
                 } */
             }
+            /* Vim's status bar already separates the code from the buttons */
+            &:has(.cm-vim-panel) footer.lhs-footer {
+                @apply pt-8;
+            }
         }
         & .--split-rhs {
             @apply bg-backgroundColorA;

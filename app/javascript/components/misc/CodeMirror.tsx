@@ -19,6 +19,7 @@ import {
   keybindingsCompartment,
   loadKeybindings,
   reconfigureKeybindings,
+  vimModeLabels,
 } from './CodeMirror/keybindingsCompartment'
 import { useTabBinding } from './CodeMirror/use-tab-binding'
 import { useAppTranslation } from '@/i18n/useAppTranslation'
@@ -133,6 +134,14 @@ export default function CodeMirror({
           basicSetup,
           a11yTabBindingPanel(),
           a11yExitPromptsCompartment.of(a11yExitPrompts.of(exitPrompts)),
+          vimModeLabels.of({
+            normal: t('vimModes.normal'),
+            insert: t('vimModes.insert'),
+            visual: t('vimModes.visual'),
+            visualLine: t('vimModes.visualLine'),
+            visualBlock: t('vimModes.visualBlock'),
+            replace: t('vimModes.replace'),
+          }),
           tabCaptureCompartment.of(
             keymap.of(isTabCaptured ? [tabBinding] : [])
           ),

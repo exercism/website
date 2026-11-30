@@ -637,6 +637,19 @@ body:has(.c-react-wrapper-editor) {
             @apply border-0;
         }
 
+        /* Vim's status bar: the mode, keys typed so far and the : command line */
+        & .cm-panels-bottom {
+            @apply bg-backgroundColorB border-t-1 border-borderColor7;
+        }
+        & .cm-vim-panel {
+            @apply text-13 leading-160 font-mono text-textColor6;
+            @apply py-4;
+
+            & input {
+                @apply text-textColor2;
+            }
+        }
+
         & .cm-scroller {
             @apply text-15 font-mono leading-160;
         }

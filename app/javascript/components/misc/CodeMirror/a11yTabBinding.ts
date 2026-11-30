@@ -7,19 +7,21 @@ import { Facet, StateField } from '@codemirror/state'
 // import { StateCommand } from '@codemirror/state'
 
 // This is taken from Tailwind's `sr-only` class.
-// It hides the panel from view on visual devices
+// It hides an element from view on visual devices
+export const srOnly = {
+  position: 'absolute',
+  width: '1px',
+  height: '1px',
+  padding: '0',
+  margin: '-1px',
+  overflow: 'hidden',
+  clip: 'rect(0, 0, 0, 0)',
+  whiteSpace: 'nowrap',
+  borderWidth: '0',
+}
+
 export const a11yTabBindingPanelTheme = EditorView.baseTheme({
-  '.cm-a11y-panel': {
-    position: 'absolute',
-    width: '1px',
-    height: '1px',
-    padding: '0',
-    margin: '-1px',
-    overflow: 'hidden',
-    clip: 'rect(0, 0, 0, 0)',
-    whiteSpace: 'nowrap',
-    borderWidth: '0',
-  },
+  '.cm-a11y-panel': srOnly,
 })
 
 // The typing for this seems to be wrong in CodeMirror.

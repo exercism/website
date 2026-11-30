@@ -16,4 +16,12 @@ export default {
       fifth: 'In order to exit the editor, press Escape twice then Tab',
     },
   },
+  vimModes: {
+    normal: 'Normal mode',
+    insert: 'Insert mode',
+    visual: 'Visual mode',
+    visualLine: 'Visual line mode',
+    visualBlock: 'Visual block mode',
+    replace: 'Replace mode',
+  },
 }

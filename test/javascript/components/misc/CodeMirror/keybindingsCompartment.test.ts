@@ -7,6 +7,8 @@ import {
   keybindingsCompartment,
   loadKeybindings,
   reconfigureKeybindings,
+  vimModeLabel,
+  vimModeLabels,
 } from '@/components/misc/CodeMirror/keybindingsCompartment'
 import { Keybindings } from '@/components/editor/types'
 
@@ -17,6 +19,15 @@ import { Keybindings } from '@/components/editor/types'
 // the editor's Tab binding inserts a tab and prevents the default.
 
 const views: EditorView[] = []
+
+const MODE_LABELS = {
+  normal: 'Normal mode',
+  insert: 'Insert mode',
+  visual: 'Visual mode',
+  visualLine: 'Visual line mode',
+  visualBlock: 'Visual block mode',
+  replace: 'Replace mode',
+}
 
 // jsdom has no layout, so give CodeMirror's measuring something to read.
 beforeAll(() => {
@@ -46,6 +57,7 @@ async function editor(keybindings: Keybindings, override?: Extension) {
       doc: 'hello',
       extensions: [
         keybindingsCompartment(),
+        vimModeLabels.of(MODE_LABELS),
         basicSetup,
         // The editor captures Tab by default, so Tab indents.
         keymap.of([{ key: 'Tab', run: insertTab }]),
@@ -183,6 +195,81 @@ describe('vim keybindings', () => {
     press(view, 'w')
 
     expect(view.state.doc.toString()).toBe('hello')
+  })
+})
+
+describe('vim status bar', () => {
+  const statusBar = (view: EditorView) =>
+    view.dom.querySelector('.cm-vim-panel')?.textContent
+  const announcement = (view: EditorView) =>
+    view.dom.querySelector('.cm-vim-mode-announcer')?.textContent
+
+  test('shows the current mode', async () => {
+    const view = await editor(Keybindings.VIM)
+    expect(statusBar(view)).toContain('--NORMAL--')
+
+    press(view, 'i')
+    expect(statusBar(view)).toContain('--INSERT--')
+
+    press(view, 'Escape')
+    expect(statusBar(view)).toContain('--NORMAL--')
+  })
+
+  test('shows the keys of a command typed so far', async () => {
+    const view = await editor(Keybindings.VIM)
+
+    press(view, 'd')
+
+    expect(statusBar(view)).toContain('d')
+  })
+
+  test('announces mode changes to screen readers', async () => {
+    const view = await editor(Keybindings.VIM)
+    const region = view.dom.querySelector('.cm-vim-mode-announcer')!
+    expect(region.getAttribute('aria-live')).toBe('polite')
+    expect(announcement(view)).toBe('')
+
+    press(view, 'i')
+    expect(announcement(view)).toBe('Insert mode')
+
+    press(view, 'Escape')
+    expect(announcement(view)).toBe('Normal mode')
+
+    press(view, 'v')
+    expect(announcement(view)).toBe('Visual mode')
+  })
+
+  test('names each mode', () => {
+    expect(vimModeLabel({ mode: 'normal' }, MODE_LABELS)).toBe('Normal mode')
+    expect(vimModeLabel({ mode: 'insert' }, MODE_LABELS)).toBe('Insert mode')
+    expect(vimModeLabel({ mode: 'replace' }, MODE_LABELS)).toBe('Replace mode')
+    expect(vimModeLabel({ mode: 'visual' }, MODE_LABELS)).toBe('Visual mode')
+    expect(
+      vimModeLabel({ mode: 'visual', subMode: 'linewise' }, MODE_LABELS)
+    ).toBe('Visual line mode')
+    expect(
+      vimModeLabel({ mode: 'visual', subMode: 'blockwise' }, MODE_LABELS)
+    ).toBe('Visual block mode')
+  })
+
+  test('is not shown for emacs', async () => {
+    const view = await editor(Keybindings.EMACS)
+
+    expect(statusBar(view)).toBeUndefined()
+    expect(announcement(view)).toBeUndefined()
+  })
+
+  test('goes away when vim is switched off', async () => {
+    const view = await editor(Keybindings.VIM)
+
+    view.dispatch({
+      effects: reconfigureKeybindings(
+        await loadKeybindings(Keybindings.DEFAULT)
+      ),
+    })
+
+    expect(statusBar(view)).toBeUndefined()
+    expect(announcement(view)).toBeUndefined()
   })
 })
 

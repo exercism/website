@@ -20,7 +20,7 @@
     "@codemirror/theme-one-dark": "^6.1.2",
     "@codemirror/view": "^6.24.0",
     "@exercism/codemirror-lang-arturo": "^1.0.0",
-    "@exercism/codemirror-lang-awk": "^2.1.1",
+    "@exercism/codemirror-lang-awk": "^3.0.0",
     "@exercism/codemirror-lang-gleam": "^2.0.1",
     "@exercism/codemirror-lang-jikiscript": "0.0.22",
     "@exercism/codemirror-lang-lean": "^1.0.1",

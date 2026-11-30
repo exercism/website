@@ -71,3 +71,40 @@ test('lean uses its own grammar and parses without errors', async () => {
   expect(state.facet(language)?.name).toBe('lean')
   expect(errors).toEqual([])
 })
+
+const SQLITE_EXERCISE = [
+  'UPDATE twofer',
+  'SET',
+  "  response = 'One for ' || CASE",
+  "    WHEN input = '' THEN 'you'",
+  '    ELSE input',
+  "  END || ', one for me.';",
+].join('\n')
+
+async function sqliteState(doc: string) {
+  return EditorState.create({
+    doc,
+    extensions: [await loadLanguageCompartment('sqlite')],
+  })
+}
+
+test('sqlite suggests keywords', async () => {
+  const doc = 'SELECT * FROM twofer WHE'
+  const options = await completionsAt(await sqliteState(doc), doc.length)
+
+  expect(options).toContainEqual(
+    expect.objectContaining({ label: 'WHERE', type: 'keyword' })
+  )
+})
+
+test('sqlite parses without errors', async () => {
+  const errors: string[] = []
+
+  syntaxTree(await sqliteState(SQLITE_EXERCISE)).iterate({
+    enter: (node) => {
+      if (node.type.isError) errors.push(node.name)
+    },
+  })
+
+  expect(errors).toEqual([])
+})

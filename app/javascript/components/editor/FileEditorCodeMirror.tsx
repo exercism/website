@@ -167,6 +167,7 @@ export function FileEditorCodeMirror({
                 wrap={settings.wrap !== 'off'}
                 isTabCaptured={settings.tabBehavior === 'captured'}
                 theme={settings.theme || 'light'}
+                keybindings={settings.keybindings}
                 readonly={
                   readonly || file.type === 'legacy' || file.type === 'readonly'
                 }

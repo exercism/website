@@ -110,6 +110,7 @@ import componentsMentoringTestimonialsList from './components-mentoring-testimon
 import componentsMentoringTestimonialsListRevealedTestimonial from './components-mentoring-testimonials-list-revealed-testimonial'
 import componentsMentoringTestimonialsListTsx from './components-mentoring-TestimonialsList.tsx'
 import componentsMentoringTrackSelector from './components-mentoring-track-selector'
+import componentsMiscCodeMirrorTsx from './components-misc-CodeMirror.tsx'
 import componentsModalsBadgeModalTsx from './components-modals-BadgeModal.tsx'
 import componentsModalsBegModalTsx from './components-modals-BegModal.tsx'
 import componentsModalsBugReportModalTsx from './components-modals-BugReportModal.tsx'
@@ -395,6 +396,7 @@ export default {
   'components/mentoring/TestimonialsList.tsx':
     componentsMentoringTestimonialsListTsx,
   'components/mentoring/track-selector': componentsMentoringTrackSelector,
+  'components/misc/CodeMirror.tsx': componentsMiscCodeMirrorTsx,
   'components/modals/BadgeModal.tsx': componentsModalsBadgeModalTsx,
   'components/modals/BegModal.tsx': componentsModalsBegModalTsx,
   'components/modals/BugReportModal.tsx': componentsModalsBugReportModalTsx,

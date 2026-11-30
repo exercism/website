@@ -3,6 +3,7 @@ import React, {
   useRef,
   useState,
   useEffect,
+  useMemo,
   createContext,
   Suspense,
 } from 'react'
@@ -14,6 +15,7 @@ import { EditorSettings } from '../editor/types'
 import { LegacyFileBanner } from './LegacyFileBanner'
 import { RenderLoader } from '@/components/common'
 import { useDeepMemo } from '@/hooks/use-deep-memo'
+import { runTestsKeyBinding } from './runTestsShortcut'
 const CodeMirror = lazy(() => import('../misc/CodeMirror'))
 
 export type FileEditorHandle = {
@@ -33,6 +35,7 @@ export function FileEditorCodeMirror({
   files: defaultFiles,
   settings,
   readonly,
+  onRunTests,
 }: {
   editorDidMount: (editor: FileEditorHandle) => void
   language: string
@@ -50,6 +53,15 @@ export function FileEditorCodeMirror({
   const [tab, setTab] = useState(files[0].filename)
   const containerRef = useRef<HTMLDivElement>(null)
   const editorRefs = useRef<Record<string, Handler>>({})
+
+  // Read the latest handler through a ref so the keymap stays the same
+  // object and CodeMirror isn't reconfigured on every render.
+  const onRunTestsRef = useRef(onRunTests)
+  onRunTestsRef.current = onRunTests
+  const commands = useMemo(
+    () => [runTestsKeyBinding(() => onRunTestsRef.current())],
+    []
+  )
 
   const cachedFiles = useDeepMemo(files)
   useEffect(() => {
@@ -170,7 +182,7 @@ export function FileEditorCodeMirror({
                 readonly={
                   readonly || file.type === 'legacy' || file.type === 'readonly'
                 }
-                commands={[]}
+                commands={commands}
               />
             </Suspense>
           </Tab.Panel>

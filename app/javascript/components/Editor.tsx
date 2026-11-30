@@ -164,7 +164,7 @@ export default ({
     defaultFiles,
     editorRef,
   })
-  const [files] = useSaveFiles({ getFiles, ...autosave })
+  const [files, saveFiles] = useSaveFiles({ getFiles, ...autosave })
   const testRunStatus = useEditorTestRunStatus(submission)
   const isSubmitDisabled =
     testRunStatus !== TestRunStatus.PASS || !filesEqual(submissionFiles, files)
@@ -289,6 +289,24 @@ export default ({
       }
     )
   }, [beginSubmission, createSubmission, dispatch, runsClientSide, files])
+
+  // The keyboard shortcut goes through the Run Tests button, so it is ignored
+  // whenever the button is disabled (nothing changed, or a run in progress).
+  // The files are only synced from the editor every few hundred ms, so pick up
+  // what was just typed first and click once that has rendered: the button's
+  // state and the files sent then both reflect the latest code.
+  const [runTestsRequested, setRunTestsRequested] = useState(false)
+  const requestRunTests = useCallback(() => {
+    saveFiles()
+    setRunTestsRequested(true)
+  }, [saveFiles])
+
+  useEffect(() => {
+    if (!runTestsRequested) return
+
+    setRunTestsRequested(false)
+    runTestsButtonRef.current?.click()
+  }, [runTestsRequested])
 
   const showFeedbackModal = useCallback(() => {
     setFeedbackModalOpen(true)
@@ -525,10 +543,7 @@ export default ({
                   files={files}
                   language={track.slug}
                   settings={settings}
-                  onRunTests={() => {
-                    runTestsButtonRef.current?.focus()
-                    runTestsButtonRef.current?.click()
-                  }}
+                  onRunTests={requestRunTests}
                   onSubmit={() => {
                     submitButtonRef.current?.focus()
                     submitButtonRef.current?.click()

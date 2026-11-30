@@ -1429,17 +1429,19 @@
     "@lezer/highlight" "^1.2.0"
     "@lezer/lr" "^1.4.0"
 
-"@exercism/codemirror-lang-awk@^2.0.1":
-  version "2.0.1"
-  resolved "https://registry.yarnpkg.com/@exercism/codemirror-lang-awk/-/codemirror-lang-awk-2.0.1.tgz#8d7cce6562313fe4f868bbf9dc578a55e5d998de"
-  integrity sha512-7WNvxRCBoepVGFzjzilSqoQwDvXWBpGH1lkvzgQHAmpIjUmin9jFJQ/gESRa1F8JFbBJdpAoO159rmoD+9645w==
+"@exercism/codemirror-lang-awk@^2.1.1":
+  version "2.1.1"
+  resolved "https://registry.yarnpkg.com/@exercism/codemirror-lang-awk/-/codemirror-lang-awk-2.1.1.tgz#119c5147fdb351f62c4b1461e0125f77905a96bf"
+  integrity sha512-xICbeaMEd51DMJK/Q4OL+1KdWJ1RJ+RxMrGTamQXzw8kkHdwUdrRSTr7CY0X+9Wiqj+m4W9c7sl65fj5GAOwGg==
   dependencies:
     "@codemirror/autocomplete" "^6.18.0"
     "@codemirror/language" "^6.10.1"
     "@codemirror/lint" "^6.8.0"
     "@codemirror/state" "^6.4.0"
     "@codemirror/view" "^6.33.0"
+    "@lezer/common" "^1.2.0"
     "@lezer/highlight" "^1.2.0"
+    "@lezer/lr" "^1.4.0"
     codemirror "^6.0.1"
 
 "@exercism/codemirror-lang-gleam@^2.0.1":

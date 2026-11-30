@@ -11,6 +11,7 @@ import { oneDark } from '@codemirror/theme-one-dark'
 
 import { Keybindings, Themes } from '../editor/types'
 import { loadLanguageCompartment } from './CodeMirror/languageCompartment'
+import { newlineAfterCompletedWord } from './CodeMirror/enterKeymap'
 import {
   a11yExitPrompts,
   a11yTabBindingPanel,
@@ -131,6 +132,7 @@ export default function CodeMirror({
         extensions: [
           keybindingsCompartment(),
           keymapCompartment.of(keymap.of(commands)),
+          newlineAfterCompletedWord(),
           basicSetup,
           a11yTabBindingPanel(),
           a11yExitPromptsCompartment.of(a11yExitPrompts.of(exitPrompts)),

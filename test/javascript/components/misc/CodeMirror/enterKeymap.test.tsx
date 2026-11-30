@@ -1,0 +1,197 @@
+import React from 'react'
+import {
+  Completion,
+  completionStatus,
+  snippetCompletion,
+  startCompletion,
+} from '@codemirror/autocomplete'
+import { language } from '@codemirror/language'
+import { EditorState, Extension } from '@codemirror/state'
+import { EditorView, keymap } from '@codemirror/view'
+import { basicSetup } from 'codemirror'
+import { render, waitFor } from '@testing-library/react'
+import CodeMirror from '@/components/misc/CodeMirror'
+import { newlineAfterCompletedWord } from '@/components/misc/CodeMirror/enterKeymap'
+import { Themes } from '@/components/editor/types'
+
+// jsdom has no layout, so give CodeMirror's measuring something to read.
+beforeAll(() => {
+  Range.prototype.getClientRects = () =>
+    [] as unknown as ReturnType<Range['getClientRects']>
+})
+
+const OPTIONS: Completion[] = [
+  { label: 'end', type: 'keyword' },
+  { label: 'ensure', type: 'keyword' },
+  { label: 'Integer', type: 'class' },
+  { label: 'puts', type: 'function', apply: 'puts()' },
+  {
+    label: 'greet',
+    type: 'function',
+    apply: (view, _completion, from, to) => {
+      view.dispatch({
+        changes: { from, to, insert: 'greet("name")' },
+        selection: { anchor: from + 'greet('.length },
+      })
+    },
+  },
+  snippetCompletion('while ${condition}\n\t${}\nend', {
+    label: 'while',
+    type: 'keyword',
+  }),
+]
+
+async function pressEnterOnSuggestion(view: EditorView) {
+  startCompletion(view)
+  await waitFor(() => {
+    expect(completionStatus(view.state)).toBe('active')
+  })
+  // CodeMirror ignores Enter for 75ms after the suggestions open.
+  await new Promise((resolve) => setTimeout(resolve, 100))
+
+  view.contentDOM.dispatchEvent(
+    new KeyboardEvent('keydown', {
+      key: 'Enter',
+      bubbles: true,
+      cancelable: true,
+    })
+  )
+}
+
+async function pressEnterAfterTyping(
+  typed: string,
+  beforeCursor = 'x = 1\n',
+  afterCursor = '',
+  languageExtension: Extension = []
+) {
+  const cursor = beforeCursor.length + typed.length
+  const languageData = [
+    {
+      autocomplete: () => ({ from: beforeCursor.length, options: OPTIONS }),
+    },
+  ]
+  const view = new EditorView({
+    parent: document.body,
+    state: EditorState.create({
+      doc: beforeCursor + typed + afterCursor,
+      selection: { anchor: cursor },
+      extensions: [
+        newlineAfterCompletedWord(),
+        languageExtension,
+        basicSetup,
+        EditorState.languageData.of(() => languageData),
+      ],
+    }),
+  })
+
+  await pressEnterOnSuggestion(view)
+
+  return {
+    doc: view.state.doc.toString(),
+    cursor: view.state.selection.main.head,
+    status: completionStatus(view.state),
+  }
+}
+
+test('Enter starts a new line after a completed word', async () => {
+  expect(await pressEnterAfterTyping('end')).toEqual({
+    doc: 'x = 1\nend\n',
+    cursor: 'x = 1\nend\n'.length,
+    status: null,
+  })
+})
+
+test('Enter keeps the indentation after a completed word', async () => {
+  const { doc } = await pressEnterAfterTyping('end', '  ')
+
+  expect(doc).toBe('  end\n  ')
+})
+
+test('Enter moves the rest of the line to the new line', async () => {
+  const { doc } = await pressEnterAfterTyping('end', '', ' # done')
+
+  expect(doc).toBe('end\n# done')
+})
+
+test("Enter runs the language's own binding after a completed word", async () => {
+  const addEnd = keymap.of([
+    {
+      key: 'Enter',
+      run: (view) => {
+        view.dispatch(view.state.replaceSelection('\nend'))
+        return true
+      },
+    },
+  ])
+
+  const { doc } = await pressEnterAfterTyping('end', '', '', addEnd)
+
+  expect(doc).toBe('end\nend')
+})
+
+test('Enter accepts the suggestion for a partial word', async () => {
+  const { doc, status } = await pressEnterAfterTyping('ens')
+
+  expect(doc).toBe('x = 1\nensure')
+  expect(status).toBeNull()
+})
+
+test('Enter accepts a suggestion with different capitals', async () => {
+  const { doc } = await pressEnterAfterTyping('integer')
+
+  expect(doc).toBe('x = 1\nInteger')
+})
+
+test('Enter expands a snippet', async () => {
+  const { doc } = await pressEnterAfterTyping('whi')
+
+  expect(doc).toBe('x = 1\nwhile condition\n  \nend')
+})
+
+test('Enter expands a snippet after its whole word', async () => {
+  const { doc } = await pressEnterAfterTyping('while')
+
+  expect(doc).toBe('x = 1\nwhile condition\n  \nend')
+})
+
+test('Enter inserts text that is longer than the completed word', async () => {
+  const { doc } = await pressEnterAfterTyping('puts')
+
+  expect(doc).toBe('x = 1\nputs()')
+})
+
+test.each(['gre', 'greet'])(
+  'Enter runs the apply function after %s',
+  async (typed) => {
+    const { doc, cursor } = await pressEnterAfterTyping(typed)
+
+    expect(doc).toBe('x = 1\ngreet("name")')
+    expect(cursor).toBe('x = 1\ngreet('.length)
+  }
+)
+
+test('the exercise editor starts a new line after a completed word', async () => {
+  const { container } = render(
+    <CodeMirror
+      value="x = None"
+      language="python"
+      theme={Themes.LIGHT}
+      commands={[]}
+      wrap
+      useSoftTabs
+      isTabCaptured
+      tabSize={4}
+      editorDidMount={() => null}
+    />
+  )
+  const view = EditorView.findFromDOM(container.querySelector('.cm-editor')!)!
+  // The language is loaded after the editor is shown.
+  await waitFor(() => {
+    expect(view.state.facet(language)).not.toBeNull()
+  })
+  view.dispatch({ selection: { anchor: view.state.doc.length } })
+
+  await pressEnterOnSuggestion(view)
+
+  expect(view.state.doc.toString()).toBe('x = None\n')
+})

@@ -1474,16 +1474,17 @@
     "@lezer/highlight" "^1.2.0"
     "@lezer/lr" "^1.4.0"
 
-"@exercism/codemirror-lang-moonscript@^1.0.1":
-  version "1.0.1"
-  resolved "https://registry.yarnpkg.com/@exercism/codemirror-lang-moonscript/-/codemirror-lang-moonscript-1.0.1.tgz#c65283805ac8ba86e40f84940bbbaa00b58dfd55"
-  integrity sha512-hemtf7ra4mU/paVwkkQMMJHNjjCYv/gIvy+P4JsmC1+0xlAfELCedUIOlpe+ESBYznqBs74H6kENIXrRqVZ+Tg==
+"@exercism/codemirror-lang-moonscript@^1.1.0":
+  version "1.1.0"
+  resolved "https://registry.yarnpkg.com/@exercism/codemirror-lang-moonscript/-/codemirror-lang-moonscript-1.1.0.tgz#7a32e20b74fe9fdf175289222a127cb5df0d9761"
+  integrity sha512-g3luKdEPVR2yjLZVt+Uv21Au5DPnKuxSvTzJSBeZEc6vHHXLzHoF0gEaJ1S/TiFPmPAeDwAGYkGbxlu8ETmnQA==
   dependencies:
     "@codemirror/autocomplete" "^6.18.0"
     "@codemirror/language" "^6.10.1"
     "@codemirror/lint" "^6.8.0"
     "@codemirror/state" "^6.4.0"
     "@codemirror/view" "^6.33.0"
+    "@lezer/common" "^1.2.0"
     "@lezer/highlight" "^1.2.0"
     "@lezer/lr" "^1.4.0"
     codemirror "^6.0.1"

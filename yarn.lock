@@ -1429,10 +1429,10 @@
     "@lezer/highlight" "^1.2.0"
     "@lezer/lr" "^1.4.0"
 
-"@exercism/codemirror-lang-awk@^2.1.1":
-  version "2.1.1"
-  resolved "https://registry.yarnpkg.com/@exercism/codemirror-lang-awk/-/codemirror-lang-awk-2.1.1.tgz#119c5147fdb351f62c4b1461e0125f77905a96bf"
-  integrity sha512-xICbeaMEd51DMJK/Q4OL+1KdWJ1RJ+RxMrGTamQXzw8kkHdwUdrRSTr7CY0X+9Wiqj+m4W9c7sl65fj5GAOwGg==
+"@exercism/codemirror-lang-awk@^3.0.0":
+  version "3.0.0"
+  resolved "https://registry.yarnpkg.com/@exercism/codemirror-lang-awk/-/codemirror-lang-awk-3.0.0.tgz#8a0ff4bed6713b01f8c04bc0fc6c1f60afaa6b5e"
+  integrity sha512-doUc4KbIXwQwyH90nqH+IUTskWj2fm2eyPIlql+/VE9YbHXGwKk1m5nxVv0VGN6OfYVIDFRm+0lP4bktyDVxHw==
   dependencies:
     "@codemirror/autocomplete" "^6.18.0"
     "@codemirror/language" "^6.10.1"

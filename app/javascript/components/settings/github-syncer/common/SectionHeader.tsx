@@ -5,7 +5,7 @@ import { InsiderBubble } from './InsiderBubble'
 
 export function SectionHeader({ title }: { title: string }) {
   return (
-    <div className="!mb-6 flex justify-start items-center gap-12">
+    <div className="!mb-6 flex flex-wrap justify-start items-center gap-x-12 gap-y-8">
       <h2 className="!mb-0">{title}</h2>
       <InsiderBubble />
     </div>

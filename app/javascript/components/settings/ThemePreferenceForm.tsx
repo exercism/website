@@ -48,7 +48,7 @@ export default function ThemePreferenceForm({
         insidersPath={links.insidersPath}
       />
 
-      <div className="flex gap-32">
+      <div className="flex flex-wrap gap-16 md:gap-32">
         {THEMES.map((t: Theme) => (
           <ThemeButton
             key={t.label}

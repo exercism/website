@@ -67,7 +67,7 @@ export function ProcessingMethodSection() {
           <p className="text-16 leading-150 mb-16">
             {t('processingMethodSection.ourBot')}
           </p>
-          <div className="flex gap-8 mb-16">
+          <div className="flex flex-wrap gap-8 mb-16">
             <button
               onClick={() => setSelectedProcessingMethod('commit')}
               className={assembleClassNames(
@@ -115,7 +115,7 @@ export function ProcessingMethodSection() {
         <GraphicalIcon
           icon="github-syncer-pr-vs-commit"
           category="graphics"
-          className="w-[200px] opacity-[0.5]"
+          className="hidden md:block w-[200px] opacity-[0.5]"
         />
       </div>
     </section>

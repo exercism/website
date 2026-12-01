@@ -1,0 +1,74 @@
+# The forum
+
+Exercism's forum is at `/forum`. Rails controllers serve its pages as Inertia pages: each action names a React component and passes it the page's data as props. The forum is in English only, so its routes are in `config/routes/website_en.rb`.
+
+## Where things are
+
+| What                          | Where                                                                      |
+| ----------------------------- | -------------------------------------------------------------------------- |
+| Page controllers              | `app/controllers/forum/`                                                   |
+| JSON endpoints                | `app/controllers/api/forum/`, under `/api/v2/forum`                        |
+| Commands, models, serializers | `app/commands/forum/`, `app/models/forum/`, `app/serializers/forum/`       |
+| Assemblers                    | `app/assemblers/forum/`                                                    |
+| Pages                         | `app/javascript/pages/Forum/`                                              |
+| Components and their types    | `app/javascript/components/forum/`, with CSS modules beside the components |
+| Hooks and helpers             | `app/javascript/hooks/forum/`, `app/javascript/utils/forum/`               |
+
+## Pages
+
+| URL                                                      | Action                             | Component               |
+| -------------------------------------------------------- | ---------------------------------- | ----------------------- |
+| `/forum` (`?order=top`, `?filter=unread\|new`, `?page=`) | `Forum::HomeController#index`      | `Forum/Home/Index`      |
+| `/forum/c/<slug>` and `/forum/c/<parent>/<slug>`         | `Forum::CategoriesController#show` | `Forum/Categories/Show` |
+| `/forum/tag/<tag>`                                       | `Forum::TagsController#show`       | `Forum/Tags/Show`       |
+| `/forum/search?q=`                                       | `Forum::SearchController#index`    | `Forum/Search/Index`    |
+| `/forum/t/<slug>/<id>` and `/<post number>`              | `Forum::ThreadsController#show`    | `Forum/Threads/Show`    |
+| `/forum/new` (`?category=<id>`)                          | `Forum::ThreadsController#new`     | `Forum/Threads/New`     |
+| `/forum/t/<slug>/<id>/reply` (`?to=<post number>`)       | `Forum::PostsController#new`       | `Forum/Posts/New`       |
+
+A thread URL with the wrong slug redirects permanently to the right one. A URL with a post number shows the page that holds that post and scrolls to it.
+
+The forms are normal Inertia visits: `POST /forum/threads`, `POST /forum/threads/:id/posts`, `PATCH /forum/posts/:id`, and `PATCH` and `DELETE /forum/threads/:id/solution`. Each one redirects, with `inertia: { errors: }` if something is wrong.
+
+## Who can see and do what
+
+- Anyone can read the forum, and so can users who haven't onboarded. `Forum::BaseController` skips both checks, and a controller that needs a user calls `authenticate_user!` and `ensure_onboarded!`. Both remember where the user was.
+- `Forum.staff?` decides who counts as forum staff. Staff-only categories and threads are a 404 for everyone else.
+- `viewer` is shared with every page: the signed-in user, or null. Read it with `useViewer()`. A page's other per-user props (`thread_states`, `viewer_state`) are empty or null for a signed-out visitor.
+- A link that opens a composer only does so for a user who can post. Anyone else follows the link, and the page sends them to sign in or to onboarding. A signed-out visitor who presses Like goes to `/users/sign_in?auth_return_to=` and comes back.
+- Each user's writes are limited with `rate_limit_for_user` in the controllers. `config/initializers/rack_attack.rb` has the limits for the JSON endpoints.
+
+## Inertia requests that can't be answered with a page
+
+Inertia can't show Devise's 401, a Rails error page or a page that isn't Inertia's. For an Inertia request, `Forum::BaseController` answers with `inertia_location`, so the browser loads the sign-in page, the onboarding page or the 404 in full. A write that fails sends the user back with an error.
+
+## Caching
+
+Signed-out page loads of the home, category, tag and thread pages are cached by Cloudflare for ten minutes. Nothing purges them. Search isn't cached, because its URLs hold whatever a visitor typed. An Inertia request gets JSON from the same URL as the page, and Cloudflare can't tell the two apart, so every Inertia response is `private, no-store`.
+
+Because the HTML is cached, `ThreadViewBeacon` tells the server when someone views a thread. The server counts only signed-out visitors there. A signed-in visitor's view is counted when `ReadingTracker` saves how far they have read.
+
+## JSON endpoints
+
+Some things aren't a page visit, so they have endpoints under `/api/v2/forum`: likes, saving and deleting drafts, uploads, the markdown preview, mention autocomplete, revisions, the reading position and the view beacon. `app/javascript/utils/forum/api.ts` has one function for each.
+
+## The layout
+
+Every page sets `layout = forumLayout`. Inertia keeps `ForumLayout` mounted between pages. It holds the forum bar, the reply dock, the new-thread modal and the toasts.
+
+## The composer
+
+`components/forum/composer/Composer.tsx` writes new threads, replies and edits. Its `target` says which.
+
+- **Replies** open in `ReplyDock`, docked to the bottom of the screen, when someone clicks Reply. It stays open across forum pages, and its height is kept in `localStorage`. `hooks/forum/use-reply-dock.ts` holds which thread and post it replies to, and loads the draft with a partial reload of the thread page's optional `reply_draft` prop. After a reply, only the thread page's posts are sent again, and the page scrolls to the new post.
+- **New threads** open in a full-screen modal over the current page, without changing the URL. `hooks/forum/use-new-thread-modal.ts` loads the categories, tags and draft with a partial reload of the optional `new_thread` prop, which every forum page has.
+- **Edits** open in a full-screen modal from the post's Edit button, and have no draft.
+- **As a page**, at `/forum/new` and the reply URL, for a direct visit or a link opened in a new tab.
+
+`useDraft` saves what is typed a second after typing stops, and sends any unsaved change when the page closes. Publishing deletes the draft on the server.
+
+`MarkdownEditor` is a textarea with a toolbar, image uploads and @mention autocomplete. Its text operations are pure functions in `utils/forum/markdown-editing.ts`. `MarkdownPreview` asks the server for the preview, so it matches the saved post.
+
+## Development data
+
+`bin/rails forum:seed_dev` replaces the forum's development data with sample threads.

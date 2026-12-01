@@ -4,6 +4,8 @@ class Forum::SerializeDraft
   initialize_with :draft
 
   def call
+    return nil if draft.nil?
+
     {
       key: draft.key,
       title: draft.title,

@@ -1,0 +1,87 @@
+# The base for the forum's pages. Anyone can read them, so a controller that
+# needs a user asks for one with authenticate_user! and ensure_onboarded!.
+class Forum::BaseController < ApplicationController
+  skip_before_action :authenticate_user!
+  skip_before_action :ensure_onboarded!
+  before_action :keep_inertia_response_private!
+
+  inertia_share do
+    {
+      viewer: Forum::SerializeViewer.(current_user),
+      new_thread: InertiaRails.optional { Forum::AssembleNewThread.(current_user) }
+    }
+  end
+
+  rescue_from ActiveRecord::RecordInvalid do |e|
+    redirect_back_with_errors!(e.record.errors.to_hash(true).transform_values(&:first))
+  end
+  rescue_from Forum::ThreadClosedError, with: -> { redirect_back_with_error!(:thread_closed) }
+  rescue_from Forum::PostNotInThreadError, with: -> { redirect_back_with_error!(:post_not_in_thread) }
+
+  # Devise answers an XHR with a 401, which Inertia has no page for.
+  def authenticate_user!(opts = {})
+    return super if user_signed_in? || !request.inertia?
+
+    store_return_location!
+    inertia_location new_user_session_path
+  end
+
+  def ensure_onboarded!
+    return if current_user.onboarded?
+
+    store_return_location!
+    inertia_location user_onboarding_path
+  end
+
+  private
+  # A write can't be returned to, so the user comes back to the page they sent it from.
+  def store_return_location! = store_location_for(:user, request.get? ? request.fullpath : request.referer)
+
+  # An Inertia visit to a page's URL gets JSON, and Cloudflare doesn't vary on
+  # its headers. If the JSON were cached, it could be served as the page.
+  def keep_inertia_response_private!
+    response.headers["Cache-Control"] = "private, no-store" if request.inertia?
+  end
+
+  # Nothing purges these pages, so a signed-out visitor's copy can be this old.
+  # cache_public_action! does nothing for a signed-in user, so pages with their
+  # data, or with staff-only content, are never public.
+  def cache_public_page!
+    cache_public_action!(edge_ttl: 10.minutes) unless request.inertia?
+  end
+
+  # A thread in a staff-only category is reported as missing to everyone
+  # else, so that its existence stays private.
+  def use_thread!(id = params[:thread_id])
+    @thread = Forum::Thread.includes(:category, :tags, :solution_post, user: :profile, last_post_user: :profile).find_by(id:)
+    render_404 unless @thread&.visible_to?(current_user)
+  end
+
+  def visible_categories = Forum::SerializeCategories.(Forum::Category.visible_to(current_user))
+  def popular_tags = Forum::SerializeTags.(Forum::Tag.most_used.limit(20))
+
+  def reply_draft = Forum::SerializeDraft.(Forum::Draft.find_by(user: current_user, key: Forum::Draft.reply_key(@thread)))
+
+  def thread_order = params[:order] == "top" ? :top : :latest
+
+  # The browser loads the URL in full, because Inertia can't show our error page.
+  def render_404
+    return super unless request.inertia?
+    return inertia_location(request.fullpath) if request.get?
+
+    redirect_back_with_error!(:not_found)
+  end
+
+  def render_rate_limited!
+    return super unless request.inertia?
+    return inertia_location(request.fullpath) if request.get?
+
+    redirect_back_with_error!(:rate_limited)
+  end
+
+  def redirect_back_with_error!(type) = redirect_back_with_errors!({ base: t("forum.errors.#{type}") })
+
+  def redirect_back_with_errors!(errors)
+    redirect_back_or_to forum_root_path, inertia: { errors: }
+  end
+end

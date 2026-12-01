@@ -9,7 +9,6 @@ Exercism's forum is at `/forum`. Rails controllers serve its pages as Inertia pa
 | Page controllers              | `app/controllers/forum/`                                                   |
 | JSON endpoints                | `app/controllers/api/forum/`, under `/api/v2/forum`                        |
 | Commands, models, serializers | `app/commands/forum/`, `app/models/forum/`, `app/serializers/forum/`       |
-| Assemblers                    | `app/assemblers/forum/`                                                    |
 | Pages                         | `app/javascript/pages/Forum/`                                              |
 | Components and their types    | `app/javascript/components/forum/`, with CSS modules beside the components |
 | Hooks and helpers             | `app/javascript/hooks/forum/`, `app/javascript/utils/forum/`               |

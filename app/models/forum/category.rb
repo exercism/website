@@ -14,6 +14,8 @@ class Forum::Category < ApplicationRecord
       where("parents_forum_categories.id IS NULL OR parents_forum_categories.staff_only = FALSE")
   }
 
+  scope :visible_to, ->(user) { Forum.staff?(user) ? all : public_only }
+
   validates :name, presence: true
   validates :slug, presence: true, format: { with: /\A[a-z0-9-]+\z/ }
   validate :slug_unique_within_parent

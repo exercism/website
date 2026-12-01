@@ -2,18 +2,21 @@
     & article {
         @apply rounded-8 shadow-lg bg-backgroundColorA;
 
+        /* On small screens, the sort order drops onto its own row. */
         & .c-search-bar {
-            @apply py-16 px-24;
+            @apply py-16 px-16 md:px-24;
+            @apply flex-wrap gap-y-12 md:flex-nowrap;
 
             & .c-single-select {
-                @apply ms-auto;
+                @apply w-full md:w-auto md:ms-auto;
             }
             & .c-track-select {
-                @apply ms-0 me-24;
+                @apply w-auto ms-0 me-12 md:me-24;
             }
             & .--search {
                 width: 100%;
                 max-width: 450px;
+                @apply min-w-0 basis-0 me-0 md:basis-auto md:me-24;
             }
         }
 
@@ -39,7 +42,7 @@
             }
         }
         & .unrevealed-testimonial {
-            @apply py-12 px-24;
+            @apply py-12 px-16 md:px-24;
             @apply flex items-center;
             @apply bg-backgroundColorF;
             @apply border-b-1 border-gradient;
@@ -53,8 +56,10 @@
             }
 
             & time {
-                width: 120px;
                 @apply text-textColor2 text-end;
+                @screen md {
+                    width: 120px;
+                }
             }
         }
 
@@ -63,48 +68,66 @@
             @apply flex items-center;
 
             & a {
-                @apply flex-grow;
-                @apply py-12 px-24;
+                @apply flex-grow min-w-0;
+                @apply py-12 px-16 md:px-24;
                 @apply flex items-center;
             }
             & .options-button {
-                @apply py-12 px-24;
+                @apply py-12 px-16 md:px-24;
                 @apply border-s-1 border-borderColor6;
 
                 .c-icon {
                     @apply filter-textColor6;
                 }
             }
+
+            /* On phones, the date is left to the testimonial's modal. */
+            & time {
+                @apply hidden sm:block;
+            }
+            & .info .student {
+                @apply overflow-hidden md:overflow-visible;
+            }
         }
+        /* On small screens, the rows drop the testimonial preview and the modal
+           icon, and the student's details are cut short to fit. */
         & .testimonial,
         & .unrevealed-testimonial {
             @apply flex-grow;
 
             & .c-track-icon {
-                width: 32px;
-                height: 32px;
-                @apply me-24;
+                @apply flex-shrink-0 me-12 md:me-24;
+                width: 24px;
+                height: 24px;
+                @screen md {
+                    width: 32px;
+                    height: 32px;
+                }
             }
             & .c-avatar {
-                height: 42px;
-                width: 42px;
-                @apply me-16;
+                @apply flex-shrink-0 me-12 md:me-16;
+                height: 32px;
+                width: 32px;
+                @screen md {
+                    height: 42px;
+                    width: 42px;
+                }
             }
 
             & .info {
-                @apply flex flex-col me-auto;
+                @apply flex flex-col me-auto min-w-0 md:flex-shrink-0;
                 & .student {
                     @apply text-16 text-textColor2 font-medium leading-170;
                 }
                 & .exercise {
                     @apply text-14 text-textColor6 leading-150;
-                    white-space: nowrap;
+                    @apply truncate md:overflow-visible;
                 }
             }
             & .new {
                 background: var(--backgroundColorMentorTestimonialsNew);
                 color: var(--textColorMentorTestimonialsNew);
-                @apply ms-24;
+                @apply ms-12 md:ms-24 flex-shrink-0;
                 @apply rounded-3;
                 @apply text-12 leading-140 font-mono font-bold uppercase;
                 @apply py-4 px-8;
@@ -112,16 +135,19 @@
             & .content {
                 @apply text-15 leading-170 text-textColor6;
                 @apply truncate;
+                @apply hidden lg:block;
                 @apply ms-48 me-40;
                 width: 520px;
             }
             & time {
                 @apply text-textColor6 leading-140 font-medium;
-                @apply ms-96;
+                @apply whitespace-nowrap flex-shrink-0;
+                @apply ms-12 md:ms-96;
             }
             & .c-icon.action-icon {
                 height: 16px;
                 width: 16px;
+                @apply hidden md:block flex-shrink-0;
                 @apply ms-56;
                 @apply filter-textColor6;
             }

@@ -24,16 +24,32 @@ class AboutControllerTest < ActionDispatch::IntegrationTest
           individualSupporters: individual_supporters_about_path,
           partners: about_partners_path
         }
+      },
+      meta: {
+        title: "About Exercism",
+        description: "Learn about Exercism: our vision, mission, and strategy.",
+        url: about_url,
+        imageUrl: "#{Exercism.config.website_icons_host}/meta/og.png",
+        canonicalUrl: about_url,
+        alternates: Locale::Alternates.(about_url).map { |hreflang, href| { hreflang:, href: } }
       }
     )
   end
 
-  test "show renders the meta tags, stylesheet and Inertia root in the site layout" do
+  test "show leaves the page's own head tags to PageHead" do
     get about_path
 
-    assert_select "title", "About Exercism"
-    assert_select "meta[name=description][content=?]", "Learn about Exercism: our vision, mission, and strategy."
-    assert_select "link[rel=canonical][href=?]", about_url
+    assert_select "title", count: 0
+    assert_select "meta[name=description]", count: 0
+    assert_select "link[rel=canonical]", count: 0
+    assert_select "meta[property='og:title']", count: 0
+    assert_select "meta[name='twitter:title']", count: 0
+    assert_select "meta[property='og:site_name'][content=Exercism]"
+  end
+
+  test "show renders the stylesheet and Inertia root in the site layout" do
+    get about_path
+
     assert_select "link[rel=stylesheet][href*=about]"
     assert_select "meta[name=turbo-visit-control][content=reload]"
     assert_select "body[data-turbo=false]"

@@ -45,10 +45,27 @@ module InertiaConcern
   def forgery_protection_header_only? = true
 
   # Renders a React page from app/javascript/pages inside the full site layout.
-  # The head options are the ones a HAML view would set with content_for and
-  # require_stylesheet: meta_title, meta_description, canonical_url and stylesheets.
-  def render_inertia(component, props: {}, **head)
-    render inertia: component, props:, layout: "inertia", view_data: { head: }
+  # stylesheets are the ones a HAML view would load with require_stylesheet.
+  # The page sets its own head tags with PageHead, from a prop built by page_meta.
+  def render_inertia(component, props: {}, stylesheets: [])
+    render inertia: component, props:, layout: "inertia", view_data: { stylesheets: }
+  end
+
+  # The values for a page's head tags (see app/javascript/inertia/PageHead.tsx),
+  # worked out by the same helpers as layouts/_page_meta_tags.html.haml. Each
+  # argument matches a content_for a HAML view would set, and defaults to what
+  # the helper uses when the view sets nothing.
+  def page_meta(title: nil, description: nil, canonical_url: nil, image_url: nil)
+    canonical_url = helpers.canonical_url_for(canonical_url)
+
+    {
+      title: title || helpers.meta_title,
+      description: description || helpers.meta_description,
+      url: helpers.meta_url,
+      image_url: image_url || helpers.meta_image_url,
+      canonical_url:,
+      alternates: helpers.hreflang_alternates_for(canonical_url).map { |hreflang, href| { hreflang:, href: } }
+    }
   end
 
   # Every string under a locale scope, as a hash for props. Each string goes

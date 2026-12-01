@@ -12,7 +12,7 @@ class InertiaCsrfTest < ActionController::TestCase
   include Devise::Test::ControllerHelpers
 
   class TestController < ApplicationController
-    def show = render_inertia("About/Show", meta_title: "Test")
+    def show = render_inertia("About/Show")
     def create = head(:ok)
 
     # Devise does the same when someone signs in.

@@ -1,0 +1,73 @@
+import React from 'react'
+import { Head } from '@inertiajs/react'
+
+// Built by InertiaConcern#page_meta, with the same Rails helpers that fill
+// layouts/_page_meta_tags.html.haml on HAML pages.
+export type PageMeta = {
+  title: string
+  description: string
+  url: string
+  imageUrl: string
+  canonicalUrl: string | null
+  alternates: { hreflang: string; href: string }[]
+}
+
+// Sets the head tags that change from page to page. Every Inertia page renders
+// it with the meta prop from its controller. Each tag has a head-key, so on a
+// visit to another page Inertia replaces the tag instead of adding a second one.
+export function PageHead({ meta }: { meta: PageMeta }): JSX.Element {
+  return (
+    <Head>
+      <title>{escapeHtml(meta.title)}</title>
+      <meta
+        head-key="description"
+        name="description"
+        content={meta.description}
+      />
+      {meta.canonicalUrl ? (
+        <link head-key="canonical" rel="canonical" href={meta.canonicalUrl} />
+      ) : null}
+      {meta.alternates.map(({ hreflang, href }) => (
+        <link
+          key={hreflang}
+          head-key={`alternate-${hreflang}`}
+          rel="alternate"
+          hrefLang={hreflang}
+          href={href}
+        />
+      ))}
+
+      <meta head-key="twitter:url" name="twitter:url" content={meta.url} />
+      <meta
+        head-key="twitter:title"
+        name="twitter:title"
+        content={meta.title}
+      />
+      <meta
+        head-key="twitter:description"
+        name="twitter:description"
+        content={meta.description}
+      />
+      <meta
+        head-key="twitter:image"
+        name="twitter:image"
+        content={meta.imageUrl}
+      />
+
+      <meta head-key="og:title" property="og:title" content={meta.title} />
+      <meta head-key="og:url" property="og:url" content={meta.url} />
+      <meta head-key="og:image" property="og:image" content={meta.imageUrl} />
+      <meta
+        head-key="og:description"
+        property="og:description"
+        content={meta.description}
+      />
+    </Head>
+  )
+}
+
+// Head escapes attribute values, but writes a title's text into the page as
+// HTML, so "Tom & Jerry" has to arrive as "Tom &amp; Jerry".
+function escapeHtml(text: string): string {
+  return text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+}

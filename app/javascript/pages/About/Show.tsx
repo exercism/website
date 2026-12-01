@@ -1,6 +1,7 @@
 import React from 'react'
 import { GraphicalIcon } from '@/components/common/GraphicalIcon'
 import { AboutNav, type AboutNavProps } from '@/components/about/AboutNav'
+import { PageHead, type PageMeta } from '@/inertia/PageHead'
 
 type Text = { title: string; description: string }
 
@@ -25,9 +26,15 @@ type Props = {
   }
   links: { donate: string; contributingTasks: string }
   aboutNav: AboutNavProps
+  meta: PageMeta
 }
 
-export default function Show({ copy, links, aboutNav }: Props): JSX.Element {
+export default function Show({
+  copy,
+  links,
+  aboutNav,
+  meta,
+}: Props): JSX.Element {
   const { goalsSection, principlesSection, leadershipSection } = copy
   const goals = [goalsSection.goal1, goalsSection.goal2, goalsSection.goal3]
   const principles = [
@@ -39,6 +46,7 @@ export default function Show({ copy, links, aboutNav }: Props): JSX.Element {
 
   return (
     <>
+      <PageHead meta={meta} />
       <AboutNav {...aboutNav} selected="about" />
 
       <div id="page-about">

@@ -7,11 +7,9 @@ class AboutController < ApplicationController
       props: {
         copy: inertia_translations("about.show"),
         links: { donate: donate_path, contributing_tasks: contributing_tasks_path },
-        about_nav: about_nav_props
+        about_nav: about_nav_props,
+        meta: page_meta(title: t(".meta_title"), description: t(".meta_description"), canonical_url: about_url)
       },
-      meta_title: t(".meta_title"),
-      meta_description: t(".meta_description"),
-      canonical_url: about_url,
       stylesheets: %w[about]
   end
 

@@ -278,7 +278,7 @@
     "eslint-plugin-jest": "^24.1.0",
     "eslint-plugin-react": "^7.21.3",
     "eslint-plugin-react-hooks": "^4.1.2",
-    "eslint-plugin-testing-library": "^4.1.2",
+    "eslint-plugin-testing-library": "^5.11.1",
     "flush-promises": "^1.0.2",
     "husky": "^8.0.0",
     "identity-obj-proxy": "^3.0.0",

@@ -18,14 +18,7 @@ export default function ShareLink({
   const { t } = useAppTranslation('components/common/ShareLink.tsx')
   const { open, setOpen, buttonAttributes, panelAttributes } = usePanel({
     placement: 'bottom-end',
-    modifiers: [
-      {
-        name: 'offset',
-        options: {
-          offset: [0, 6],
-        },
-      },
-    ],
+    offset: 6,
   })
 
   return (

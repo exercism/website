@@ -17,14 +17,7 @@ export const ComboButton = forwardRef<HTMLDivElement, Props>(
     const { t } = useAppTranslation('components/common/ComboButton.tsx')
     const { open, setOpen, buttonAttributes, panelAttributes } = usePanel({
       placement: 'bottom-end',
-      modifiers: [
-        {
-          name: 'offset',
-          options: {
-            offset: [0, 14],
-          },
-        },
-      ],
+      offset: 14,
     })
 
     const classNames = [

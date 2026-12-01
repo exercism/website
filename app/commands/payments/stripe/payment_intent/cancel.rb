@@ -14,7 +14,8 @@ class Payments::Stripe::PaymentIntent::Cancel
   end
 
   def void_invoice!
-    delete_subscription!(invoice.subscription) if invoice.subscription.present?
+    subscription_id = invoice.parent&.subscription_details&.subscription
+    delete_subscription!(subscription_id) if subscription_id.present?
     Stripe::Invoice.void_invoice(invoice.id) if invoice.status == "open"
   rescue StandardError => e
     Rails.logger.error(e)
@@ -34,9 +35,5 @@ class Payments::Stripe::PaymentIntent::Cancel
   def payment_intent = Stripe::PaymentIntent.retrieve(id)
 
   memoize
-  def invoice
-    return nil unless payment_intent.invoice
-
-    Stripe::Invoice.retrieve(payment_intent.invoice)
-  end
+  def invoice = Payments::Stripe::PaymentIntent::RetrieveInvoice.(id)
 end

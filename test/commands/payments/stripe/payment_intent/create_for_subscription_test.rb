@@ -5,8 +5,9 @@ class Payments::Stripe::PaymentIntent::CreateForSubscriptionTest < Payments::Tes
     customer_id = SecureRandom.uuid
     amount_in_cents = 1500
 
-    payment_intent = mock
-    stripe_subscription = mock_stripe_subscription(nil, nil, payment_intent:)
+    payment_intent_id = SecureRandom.uuid
+    client_secret = SecureRandom.uuid
+    stripe_subscription = mock_stripe_subscription_with_invoice(payment_intent_id, client_secret)
 
     Stripe::Subscription.expects(:create).with(
       customer: customer_id,
@@ -21,22 +22,24 @@ class Payments::Stripe::PaymentIntent::CreateForSubscriptionTest < Payments::Tes
         }
       }],
       payment_behavior: 'default_incomplete',
-      expand: ['latest_invoice.payment_intent']
+      expand: ['latest_invoice.confirmation_secret', 'latest_invoice.payments']
     ).returns(stripe_subscription)
 
     actual = Payments::Stripe::PaymentIntent::CreateForSubscription.(customer_id, amount_in_cents)
-    assert_equal payment_intent, actual
+    assert_equal payment_intent_id, actual.id
+    assert_equal client_secret, actual.client_secret
   end
 
   test "stores the trigger in the subscription's metadata" do
-    payment_intent = mock
-    stripe_subscription = mock_stripe_subscription(nil, nil, payment_intent:)
+    payment_intent_id = SecureRandom.uuid
+    client_secret = SecureRandom.uuid
+    stripe_subscription = mock_stripe_subscription_with_invoice(payment_intent_id, client_secret)
 
     Stripe::Subscription.expects(:create).with do |options|
       options[:metadata] == { trigger: "insiders_page" }
     end.returns(stripe_subscription)
 
     actual = Payments::Stripe::PaymentIntent::CreateForSubscription.(SecureRandom.uuid, 1500, trigger: "insiders_page")
-    assert_equal payment_intent, actual
+    assert_equal payment_intent_id, actual.id
   end
 end

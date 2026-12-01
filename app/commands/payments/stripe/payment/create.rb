@@ -31,13 +31,12 @@ class Payments::Stripe::Payment::Create
   def subscription
     return @subscription if @subscription
 
-    return nil unless stripe_data.invoice
-
-    invoice = Stripe::Invoice.retrieve(stripe_data.invoice)
-    return nil unless invoice.subscription
+    invoice = Payments::Stripe::PaymentIntent::RetrieveInvoice.(stripe_data.id)
+    subscription_id = invoice&.parent&.subscription_details&.subscription
+    return nil unless subscription_id
 
     begin
-      user.subscriptions.find_by!(external_id: invoice.subscription, provider: :stripe)
+      user.subscriptions.find_by!(external_id: subscription_id, provider: :stripe)
     rescue ActiveRecord::RecordNotFound
       raise SubscriptionNotCreatedError
     end

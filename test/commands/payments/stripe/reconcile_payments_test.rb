@@ -93,7 +93,11 @@ class Payments::Stripe::ReconcilePaymentsTest < Payments::TestBase
       stub_request(:get, "https://api.stripe.com/v1/invoices/#{invoice_id}").
         to_return(
           status: 200,
-          body: { id: invoice_id, object: "invoice", subscription: "sub_abc" }.to_json,
+          body: {
+            id: invoice_id,
+            object: "invoice",
+            parent: { type: "subscription_details", subscription_details: { subscription: "sub_abc" } }
+          }.to_json,
           headers: { 'Content-Type': 'application/json' }
         )
 
@@ -243,9 +247,21 @@ class Payments::Stripe::ReconcilePaymentsTest < Payments::TestBase
       )
   end
 
+  def stub_invoice_payment(payment_intent_id, invoice_id)
+    data = invoice_id ? [{ id: "inpay_#{SecureRandom.hex(8)}", object: "invoice_payment", invoice: invoice_id }] : []
+    stub_request(:get, "https://api.stripe.com/v1/invoice_payments").
+      with(query: { limit: "1", payment: { type: "payment_intent", payment_intent: payment_intent_id } }).
+      to_return(
+        status: 200,
+        body: { object: "list", data:, has_more: false, url: "/v1/invoice_payments" }.to_json,
+        headers: { 'Content-Type': 'application/json' }
+      )
+  end
+
   def build_payment_intent(id, customer:, amount:, receipt_url: nil,
                            invoice: nil, created: Time.current.to_i)
     stub_checkout_session(id, exists: false)
+    stub_invoice_payment(id, invoice)
 
     {
       id:,
@@ -254,7 +270,6 @@ class Payments::Stripe::ReconcilePaymentsTest < Payments::TestBase
       customer:,
       status: "succeeded",
       created:,
-      invoice:,
       latest_charge: {
         id: "ch_#{SecureRandom.hex(8)}",
         object: "charge",

@@ -5,7 +5,7 @@ class User::GenerateBootcampAffiliateCouponCodeTest < ActiveSupport::TestCase
     user = create :user
     code = SecureRandom.hex(6)
     Stripe::PromotionCode.expects(:create).with(
-      coupon: "NRp5SOVV", metadata: { user_id: user.id }
+      promotion: { type: 'coupon', coupon: "NRp5SOVV" }, metadata: { user_id: user.id }
     ).returns(OpenStruct.new(code:))
 
     assert_equal code, User::GenerateBootcampAffiliateCouponCode.(user)

@@ -56,4 +56,13 @@ class Forum::CategoriesControllerTest < ActionDispatch::IntegrationTest
     assert_equal([thread.id], inertia.props[:threads][:results].map { |t| t[:id] })
     refute_includes response.headers["Cache-Control"].to_s, "public"
   end
+
+  test "retrieves the threads once for a page, and not for a visit that doesn't ask for them" do
+    create :forum_category, slug: "general"
+    sign_in!
+    Forum::Thread::Retrieve.expects(:call).once.returns(Forum::Thread.page(1))
+
+    get forum_category_path("general")
+    inertia_reload_only :new_thread
+  end
 end

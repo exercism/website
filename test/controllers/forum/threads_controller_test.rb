@@ -102,6 +102,7 @@ class Forum::ThreadsControllerTest < ActionDispatch::IntegrationTest
     assert_response :ok
     assert_inertia_component "Forum/Threads/New"
     assert_inertia_props(initial_category_id: category.id, tag_suggestions: [])
+    assert_equal([category.id], inertia.props[:categories].map { |c| c[:id] })
     assert_equal "Half a title", inertia.props[:draft][:title]
   end
 

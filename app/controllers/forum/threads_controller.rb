@@ -20,7 +20,7 @@ class Forum::ThreadsController < Forum::BaseController
 
   def new
     render inertia: "Forum/Threads/New", props: {
-      **Forum::AssembleNewThread.(current_user),
+      **new_thread_props,
       initial_category_id: params[:category].presence&.to_i
     }
   end

@@ -6,9 +6,20 @@ module InertiaConcern
     # something (see app/javascript/inertia/csrf.ts). Signing in or out changes
     # it, so every Inertia response carries the current one.
     inertia_share csrf_token: -> { form_authenticity_token }
+
+    after_action :never_cache_inertia_responses!
   end
 
   private
+  # An Inertia visit gets JSON from the same URL as the HTML page, and carries
+  # the user's CSRF token. No cache may keep one, whatever the action asked for
+  # (such as cache_public_action!).
+  def never_cache_inertia_responses!
+    return unless request.inertia?
+
+    response.cache_control.replace(private: true, no_store: true)
+  end
+
   # inertia_rails sets an XSRF-TOKEN cookie on every HTML response unless this
   # returns true. A Set-Cookie header stops Cloudflare caching a page, so the
   # site never sets the cookie, and Inertia sends the token from the

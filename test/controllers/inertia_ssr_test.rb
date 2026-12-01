@@ -99,10 +99,17 @@ class InertiaAboutSsrTest < ActionDispatch::IntegrationTest
     assert_includes response.body, "Rendered on the server"
   end
 
-  test "/about falls back to the browser and reports the error if the SSR server is down" do
+  test "/about falls back to the browser and sends the error to Sentry if the SSR server is down" do
     stub_request(:post, SSR_URL).to_raise(Errno::ECONNREFUSED)
 
-    assert_error_reported(InertiaRails::SSRError) { get about_path }
+    Sentry.expects(:capture_exception).with do |error, options|
+      error.is_a?(InertiaRails::SSRError) &&
+        error.cause.is_a?(Errno::ECONNREFUSED) &&
+        options[:tags] == { inertia_component: "About/Show", inertia_ssr_error_type: "connection" } &&
+        options.dig(:contexts, :inertia_ssr, :component) == "About/Show"
+    end
+
+    assert_no_error_reported { get about_path }
 
     assert_response :ok
     assert_includes response.body, '<div id="app"></div>'

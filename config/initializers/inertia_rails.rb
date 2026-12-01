@@ -18,9 +18,28 @@ InertiaRails.configure do |config|
   config.ssr_bundle = Rails.env.test? ? [] : Rails.root.join("vite-ssr", "ssr.mjs").to_s
 
   # A render takes a few milliseconds. If the SSR server is stuck or down, the
-  # page falls back to rendering in the browser after a second, and the failure
-  # goes to the Rails error reporter.
+  # page falls back to rendering in the browser after a second.
   config.ssr_timeout = 1
+
+  # The gem logs each SSR failure, then calls this in place of reporting it to
+  # Rails.error, which nothing here sends on to Sentry. Sentry records the
+  # error's cause (such as the timeout) along with it.
+  config.on_ssr_error = lambda do |error, page|
+    Sentry.capture_exception(
+      error,
+      tags: { inertia_component: page[:component], inertia_ssr_error_type: error.type }.compact,
+      contexts: {
+        inertia_ssr: {
+          component: page[:component],
+          type: error.type,
+          hint: error.hint,
+          browser_api: error.browser_api,
+          stack: error.stack,
+          source_location: error.source_location
+        }.compact
+      }
+    )
+  end
 
   # Props reach React with camelCase keys, as the esbuild islands do via humps.
   config.prop_transformer = lambda do |props:|

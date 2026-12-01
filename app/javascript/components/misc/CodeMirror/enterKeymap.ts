@@ -1,7 +1,7 @@
 import {
   closeCompletion,
   currentCompletions,
-  selectedCompletion,
+  selectedCompletionIndex,
 } from '@codemirror/autocomplete'
 import { CharCategory, EditorState, Extension, Prec } from '@codemirror/state'
 import { keymap } from '@codemirror/view'
@@ -11,13 +11,14 @@ import { keymap } from '@codemirror/view'
 // a new line, not the suggestion: accepting it would change nothing, swap in a
 // longer word (`EndsStr` for Delphi's `End`), change its capitals (Fortran's
 // `END`) or expand a snippet (Ruby's `do |item| ... end` after `do`).
+// A suggestion the student has moved to with the arrow keys is still accepted.
 export function newlineAfterCompletedWord(): Extension {
   return Prec.highest(
     keymap.of([
       {
         key: 'Enter',
         run: (view) => {
-          if (!selectedCompletion(view.state)) {
+          if (selectedCompletionIndex(view.state) !== 0) {
             return false
           }
 

@@ -42,13 +42,23 @@ const OPTIONS: Completion[] = [
   }),
 ]
 
-async function pressEnterOnSuggestion(view: EditorView) {
+function pressKey(view: EditorView, key: string) {
+  view.contentDOM.dispatchEvent(
+    new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true })
+  )
+}
+
+async function pressEnterOnSuggestion(
+  view: EditorView,
+  keysFirst: string[] = []
+) {
   startCompletion(view)
   await waitFor(() => {
     expect(completionStatus(view.state)).toBe('active')
   })
   // CodeMirror ignores Enter for 75ms after the suggestions open.
   await new Promise((resolve) => setTimeout(resolve, 100))
+  keysFirst.forEach((key) => pressKey(view, key))
 
   view.contentDOM.dispatchEvent(
     new KeyboardEvent('keydown', {
@@ -63,7 +73,8 @@ async function pressEnterAfterTyping(
   typed: string,
   beforeCursor = 'x = 1\n',
   afterCursor = '',
-  languageExtension: Extension = []
+  languageExtension: Extension = [],
+  keysFirst: string[] = []
 ) {
   const cursor = beforeCursor.length + typed.length
   const languageData = [
@@ -85,7 +96,7 @@ async function pressEnterAfterTyping(
     }),
   })
 
-  await pressEnterOnSuggestion(view)
+  await pressEnterOnSuggestion(view, keysFirst)
 
   return {
     doc: view.state.doc.toString(),
@@ -180,6 +191,19 @@ test('Enter runs the apply function for a partial word', async () => {
 
   expect(doc).toBe('x = 1\ngreet("name")')
   expect(cursor).toBe('x = 1\ngreet('.length)
+})
+
+test('Enter accepts a suggestion chosen with the arrow keys after a whole word', async () => {
+  // The suggestions for `end` are end, EndsStr.
+  const { doc } = await pressEnterAfterTyping(
+    'end',
+    'x = 1\n',
+    '',
+    [],
+    ['ArrowDown']
+  )
+
+  expect(doc).toBe('x = 1\nEndsStr')
 })
 
 // A whole word is what the student meant, so Enter starts a new line even when

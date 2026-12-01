@@ -3,10 +3,7 @@
   the application layout, with the Inertia root where the tf-main turbo frame
   would be.
 
-- head = local_assigns.fetch(:head, {})
-- head.slice(:meta_title, :meta_description, :canonical_url).each do |key, value|
-  - content_for key, value
-- Array(head[:stylesheets]).each do |stylesheet|
+- Array(local_assigns[:stylesheets]).each do |stylesheet|
   - require_stylesheet stylesheet
 
 -#
@@ -26,6 +23,7 @@
 
     %meta{ name: "viewport", content: "width=device-width, initial-scale=1" }
 
+    -# The page sets its own title, description, canonical and social tags with PageHead.
     = render "layouts/meta_tags"
 
     = vite_client_tag

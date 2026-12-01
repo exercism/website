@@ -20,6 +20,7 @@ export default function Considerations({
         ns="components/mentoring/representation/right-pane"
         components={[
           <a
+            key="link"
             href={guidance.links.representationFeedbackGuide}
             target="_blank"
             rel="noreferrer"

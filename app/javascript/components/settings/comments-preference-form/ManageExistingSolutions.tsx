@@ -32,7 +32,7 @@ export function ManageExistingSolution({
             ns="components/settings/comments-preference-form"
             i18nKey="manageExistingSolutions.canCommentOnPublishedSolutions"
             values={{ commentStatusPhrase }}
-            components={[<span className="font-medium" />]}
+            components={[<span key="span" className="font-medium" />]}
           />
         </p>
         <div className="flex flex-wrap gap-12">

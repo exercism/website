@@ -6,8 +6,6 @@ import { Icon } from '../../../../app/javascript/components/common/Icon'
 test('icon renders correctly', async () => {
   render(<Icon icon="reputation" alt="Reputation" />)
 
-  await waitFor(() => expect(screen.queryByRole('img')).toBeInTheDocument())
-  await waitFor(() =>
-    expect(screen.queryByAltText('Reputation')).toBeInTheDocument()
-  )
+  await screen.findByRole('img')
+  await screen.findByAltText('Reputation')
 })

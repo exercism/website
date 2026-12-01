@@ -3,9 +3,8 @@ import * as Jiki from '@/interpreter/jikiObjects'
 import BreakoutExercise from './BreakoutExercise'
 import { guardValidHex } from '../house/helpers'
 
-export type RoundedRectangleInstance = Jiki.Instance & {}
-function fn(this: BreakoutExercise) {
-  const exercise = this
+export type RoundedRectangleInstance = Jiki.Instance
+function fn(exercise: BreakoutExercise) {
   const drawRectangle = (
     executionCtx: ExecutionContext,
     rectangle: Jiki.Instance
@@ -20,17 +19,17 @@ function fn(this: BreakoutExercise) {
     div.style.backgroundColor = rectangle.getUnwrappedField('fill_color_hex')
     div.style.borderRadius = `${rectangle.getUnwrappedField('corner_radius')}px`
     div.style.opacity = '0'
-    this.container.appendChild(div)
-    this.animateIntoView(
+    exercise.container.appendChild(div)
+    exercise.animateIntoView(
       executionCtx,
-      `#${this.view.id} #rect-${rectangle.objectId}`
+      `#${exercise.view.id} #rect-${rectangle.objectId}`
     )
 
     exercise.roundedRectangles.push(rectangle as RoundedRectangleInstance)
   }
   const move = (executionCtx: ExecutionContext, rectangle: Jiki.Instance) => {
-    this.addAnimation({
-      targets: `#${this.view.id} #rect-${rectangle.objectId}`,
+    exercise.addAnimation({
+      targets: `#${exercise.view.id} #rect-${rectangle.objectId}`,
       duration: 1,
       transformations: {
         left: `${rectangle.getUnwrappedField('left')}%`,
@@ -44,8 +43,8 @@ function fn(this: BreakoutExercise) {
     executionCtx: ExecutionContext,
     rectangle: Jiki.Instance
   ) => {
-    this.addAnimation({
-      targets: `#${this.view.id} #rect-${rectangle.objectId}`,
+    exercise.addAnimation({
+      targets: `#${exercise.view.id} #rect-${rectangle.objectId}`,
       duration: 100,
       transformations: {
         opacity: `${rectangle.getUnwrappedField('opacity')}`,
@@ -134,5 +133,5 @@ function fn(this: BreakoutExercise) {
 }
 
 export function buildRectangle(binder: any) {
-  return fn.bind(binder)()
+  return fn(binder)
 }

@@ -64,16 +64,21 @@ test.each([
 // grammar has to get the fork. If one kept the original @lezer/lr, it would be
 // parsed by a different copy of the runtime from the others.
 const lezerOverride = overrideOf('@lezer/lr')
-const testIfOverridden = lezerOverride ? test : test.skip
 
-testIfOverridden('every grammar gets the @lezer/lr override', () => {
-  const references = [
-    ...section('snapshots').matchAll(/^ {6}'@lezer\/lr': (\S+)$/gm),
-  ].map((match) => match[1])
+// A describe block rather than a conditional test, so that lint can see the
+// expectations are inside a test.
+const describeIfOverridden = lezerOverride ? describe : describe.skip
 
-  expect(versionsOf('@lezer/lr')).toEqual([])
-  expect(references.length).toBeGreaterThan(0)
-  references.forEach((reference) => {
-    expect(reference).toBe(`'${lezerOverride}'`)
+describeIfOverridden('the @lezer/lr override', () => {
+  test('every grammar gets the @lezer/lr override', () => {
+    const references = [
+      ...section('snapshots').matchAll(/^ {6}'@lezer\/lr': (\S+)$/gm),
+    ].map((match) => match[1])
+
+    expect(versionsOf('@lezer/lr')).toEqual([])
+    expect(references.length).toBeGreaterThan(0)
+    references.forEach((reference) => {
+      expect(reference).toBe(`'${lezerOverride}'`)
+    })
   })
 })

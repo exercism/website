@@ -1,5 +1,5 @@
 import React from 'react'
-import { render } from '@testing-library/react'
+import { render, screen } from '@testing-library/react'
 import FormWithModal from '@/components/donations/FormWithModal'
 import { useTrackPaymentPrompt } from '@/hooks/use-track-payment-prompt'
 
@@ -12,7 +12,7 @@ jest.mock('@/hooks/use-track-payment-prompt', () => ({
 }))
 
 test('renders and records the payment prompt', () => {
-  const { getByTestId } = render(
+  render(
     <FormWithModal
       request={{ endpoint: '/api/v2/payments/subscriptions/current' }}
       links={{
@@ -25,6 +25,6 @@ test('renders and records the payment prompt', () => {
     />
   )
 
-  expect(getByTestId('donation-form')).toBeTruthy()
+  expect(screen.getByTestId('donation-form')).toBeTruthy()
   expect(useTrackPaymentPrompt).toHaveBeenCalledWith('donations_page')
 })

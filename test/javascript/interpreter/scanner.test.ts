@@ -21,7 +21,7 @@ describe('single-character', () => {
     const tokens = scan(source)
     expect(tokens[0].type).toBe(expectedType as TokenType)
     expect(tokens[0].lexeme).toBe(source)
-    expect(tokens[0].literal).toBeNull
+    expect(tokens[0].literal).toBeNull()
   })
 })
 
@@ -37,7 +37,7 @@ describe('one, two or three characters', () => {
     const tokens = scan(source)
     expect(tokens[0].type).toBe(expectedType as TokenType)
     expect(tokens[0].lexeme).toBe(source)
-    expect(tokens[0].literal).toBeNull
+    expect(tokens[0].literal).toBeNull()
   })
 })
 
@@ -70,7 +70,7 @@ describe('keyword', () => {
     const tokens = scan(source)
     expect(tokens[0].type).toBe(expectedType as TokenType)
     expect(tokens[0].lexeme).toBe(source)
-    expect(tokens[0].literal).toBeNull
+    expect(tokens[0].literal).toBeNull()
   })
 })
 
@@ -305,21 +305,21 @@ describe('identifier', () => {
     const tokens = scan('name')
     expect(tokens[0].type).toBe('IDENTIFIER')
     expect(tokens[0].lexeme).toBe('name')
-    expect(tokens[0].literal).toBeNull
+    expect(tokens[0].literal).toBeNull()
   })
 
   test('start with upper letter', () => {
     const tokens = scan('Name')
     expect(tokens[0].type).toBe('IDENTIFIER')
     expect(tokens[0].lexeme).toBe('Name')
-    expect(tokens[0].literal).toBeNull
+    expect(tokens[0].literal).toBeNull()
   })
 
   test('start with underscore', () => {
     const tokens = scan('_name')
     expect(tokens[0].type).toBe('IDENTIFIER')
     expect(tokens[0].lexeme).toBe('_name')
-    expect(tokens[0].literal).toBeNull
+    expect(tokens[0].literal).toBeNull()
   })
 })
 

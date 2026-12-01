@@ -15,7 +15,7 @@ export abstract class Exercise {
   protected container!: HTMLElement
   public static hasView = true
 
-  public constructor(private slug?: String) {
+  public constructor(private slug?: string) {
     if (slug) {
       this.createView()
     }
@@ -59,10 +59,7 @@ export abstract class Exercise {
     return checkers.numTimesStatementUsed(result, type)
   }
 
-  public numLinesOfCode(
-    result: InterpretResult,
-    numStubLines: number = 0
-  ): number {
+  public numLinesOfCode(result: InterpretResult, numStubLines = 0): number {
     return checkers.numLinesOfCode(result, numStubLines)
   }
 

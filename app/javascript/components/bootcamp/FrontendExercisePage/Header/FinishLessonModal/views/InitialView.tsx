@@ -16,9 +16,9 @@ export function InitialView() {
       </h2>
 
       <p className="text-18 leading-150 mb-20">
-        In this exercise, you decide when you're happy to finish the exercise.
-        Your aim is to have it look and function the same as the example
-        solution.
+        In this exercise, you decide when you&apos;re happy to finish the
+        exercise. Your aim is to have it look and function the same as the
+        example solution.
       </p>
       <p className="text-18 leading-140 mb-20 font-medium">
         Is your solution ready to mark as completed?

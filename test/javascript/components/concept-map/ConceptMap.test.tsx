@@ -3,7 +3,7 @@ import React from 'react'
 import '@testing-library/jest-dom'
 
 // Test deps
-import { act, render, waitFor, screen } from '@testing-library/react'
+import { render, screen } from '@testing-library/react'
 import '@testing-library/jest-dom/extend-expect'
 
 // Component
@@ -20,9 +20,9 @@ describe('<ConceptMap />', () => {
       exercisesData: [],
     }
 
-    await renderConceptMap(config)
-    const map = document.querySelector('.c-concepts-map')
-    expect(map).not.toBeNull()
+    renderConceptMap(config)
+
+    expect(screen.getByRole('figure')).toBeInTheDocument()
   })
 
   test('renders single incomplete concept', async () => {
@@ -37,9 +37,9 @@ describe('<ConceptMap />', () => {
       },
     }
 
-    await renderConceptMap(config)
+    renderConceptMap(config)
 
-    expect(screen.queryByText('Test')).toBeInTheDocument()
+    expect(screen.getByText('Test')).toBeInTheDocument()
     expect(
       screen.queryByAltText('You have mastered this concept')
     ).not.toBeInTheDocument()
@@ -58,10 +58,10 @@ describe('<ConceptMap />', () => {
       },
     }
 
-    await renderConceptMap(config)
+    renderConceptMap(config)
 
-    expect(screen.queryByText('Test')).toBeInTheDocument()
-    expect(screen.queryByLabelText('Mastered Concept:')).toBeInTheDocument()
+    expect(screen.getByText('Test')).toBeInTheDocument()
+    expect(screen.getByLabelText('Mastered Concept:')).toBeInTheDocument()
   })
 
   test('renders single multi-word concept', async () => {
@@ -77,9 +77,9 @@ describe('<ConceptMap />', () => {
       },
     }
 
-    await renderConceptMap(config)
+    renderConceptMap(config)
 
-    expect(screen.queryByText('Test Test')).toBeInTheDocument()
+    expect(screen.getByText('Test Test')).toBeInTheDocument()
   })
 
   test('renders a path between concepts', async () => {
@@ -102,26 +102,24 @@ describe('<ConceptMap />', () => {
       },
     }
 
-    await renderConceptMap(config)
+    renderConceptMap(config)
 
-    expect(screen.queryByText('Test A')).toBeInTheDocument()
-    expect(screen.queryByText('Test B')).toBeInTheDocument()
-    expect(screen.queryByTestId('path-test-a-test-b')).toBeInTheDocument()
+    expect(screen.getByText('Test A')).toBeInTheDocument()
+    expect(screen.getByText('Test B')).toBeInTheDocument()
+    expect(screen.getByTestId('path-test-a-test-b')).toBeInTheDocument()
   })
 })
 
-const renderConceptMap = async (config: IConceptMap) =>
-  await act(async () => {
-    render(
-      <ConceptMap
-        concepts={config.concepts}
-        levels={config.levels}
-        connections={config.connections}
-        status={config.status}
-        exercisesData={config.exercisesData}
-      />
-    )
-  })
+const renderConceptMap = (config: IConceptMap) =>
+  render(
+    <ConceptMap
+      concepts={config.concepts}
+      levels={config.levels}
+      connections={config.connections}
+      status={config.status}
+      exercisesData={config.exercisesData}
+    />
+  )
 
 const concept = (conceptSlug: string) => {
   return {

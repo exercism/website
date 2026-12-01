@@ -72,7 +72,12 @@ export const ResultsPanel = ({
             <Trans
               ns="components/editor/panels"
               i18nKey="resultsPanel.runTestsToCheckYourCode"
-              components={[<RunTestsPromptButton onClick={onRunTests} />]}
+              components={[
+                <RunTestsPromptButton
+                  key="runTestsButton"
+                  onClick={onRunTests}
+                />,
+              ]}
             />
           </h2>
           <p>{t('resultsPanel.wellRunYourCode')}</p>

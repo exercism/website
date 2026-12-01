@@ -1,6 +1,6 @@
 import useTaskStore from './taskStore'
 
-export const generateUnfoldableFunctioNames = (): string[] => {
+export const useUnfoldableFunctionNames = (): string[] => {
   const { tasks } = useTaskStore()
   if (tasks === null) return []
 

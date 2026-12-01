@@ -9,7 +9,7 @@ import { language } from '@codemirror/language'
 import { EditorState, Extension } from '@codemirror/state'
 import { EditorView, keymap } from '@codemirror/view'
 import { basicSetup } from 'codemirror'
-import { render, waitFor } from '@testing-library/react'
+import { render, waitFor, within } from '@testing-library/react'
 import CodeMirror from '@/components/misc/CodeMirror'
 import { newlineAfterCompletedWord } from '@/components/misc/CodeMirror/enterKeymap'
 import { Themes } from '@/components/editor/types'
@@ -271,7 +271,10 @@ test('the exercise editor starts a new line after a completed word', async () =>
       editorDidMount={() => null}
     />
   )
-  const view = EditorView.findFromDOM(container.querySelector('.cm-editor')!)!
+  const view = EditorView.findFromDOM(
+    // Other tests here leave their editors in the document.
+    within(container).getByRole('textbox')
+  )!
   // The language is loaded after the editor is shown.
   await waitFor(() => {
     expect(view.state.facet(language)).not.toBeNull()

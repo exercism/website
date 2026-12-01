@@ -75,7 +75,11 @@ export function ExternalDonationManagement({
         ns="components/donations"
         values={{ displayName }}
         components={[
-          <a className="text-prominentLinkColor" href={updateLink} />,
+          <a
+            key="link"
+            className="text-prominentLinkColor"
+            href={updateLink}
+          />,
         ]}
       />
     </p>

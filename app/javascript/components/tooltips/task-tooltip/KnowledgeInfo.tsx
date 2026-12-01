@@ -1,7 +1,7 @@
 import React from 'react'
 import { KnowledgeTag } from '../../contributing/tasks-list/task/KnowledgeTag'
 import { TaskKnowledge, TaskModule } from '../../types'
-import { descriptionForModule } from './Summary'
+import { useDescriptionForModule } from './Summary'
 import { useAppTranslation } from '@/i18n/useAppTranslation'
 import { Trans } from 'react-i18next'
 
@@ -32,7 +32,7 @@ const KnowledgeDetails = ({
   module?: TaskModule
 }): JSX.Element => {
   const { t } = useAppTranslation('components/tooltips/task-tooltip')
-  const desc = descriptionForModule(module)
+  const desc = useDescriptionForModule(module)
 
   const transComponents = { strong: <strong /> }
   const transNs = 'components/tooltips/task-tooltip'

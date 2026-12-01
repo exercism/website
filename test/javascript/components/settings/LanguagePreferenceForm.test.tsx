@@ -60,13 +60,19 @@ const renderForm = (defaultLocale = 'en') =>
     />
   )
 
+// The flags are decorative, with an empty alt and aria-hidden, so no
+// accessible query can find them.
+const flags = (selector: string) =>
+  // eslint-disable-next-line testing-library/no-node-access -- the flags are decorative images that accessible queries skip
+  document.querySelectorAll(`${selector} img.flag`)
+
 test('renders the current language with its flag', () => {
   renderForm()
 
   expect(screen.getByRole('heading', { name: 'Language' })).toBeInTheDocument()
   expect(screen.getByText('English')).toBeInTheDocument()
   expect(screen.getByText('(English)')).toBeInTheDocument()
-  expect(document.querySelector('.current img.flag')).toHaveAttribute(
+  expect(flags('.current')[0]).toHaveAttribute(
     'src',
     '/assets/flags/3x2/gb.svg'
   )
@@ -77,7 +83,7 @@ test('the current language is the one saved on the account', () => {
 
   expect(screen.getByText('magyar')).toBeInTheDocument()
   expect(screen.getByText('(Hungarian)')).toBeInTheDocument()
-  expect(document.querySelector('.current img.flag')).toHaveAttribute(
+  expect(flags('.current')[0]).toHaveAttribute(
     'src',
     '/assets/flags/3x2/hu.svg'
   )
@@ -92,7 +98,7 @@ test('renders an option for each language, and the ones coming soon', () => {
   expect(screen.getByText('Hungarian')).toBeInTheDocument()
   expect(screen.getByText('français')).toBeInTheDocument()
   expect(screen.getByText('Coming soon')).toBeInTheDocument()
-  expect(document.querySelectorAll('.option img.flag')).toHaveLength(3)
+  expect(flags('.option')).toHaveLength(3)
 })
 
 test('filters the list as you search', () => {

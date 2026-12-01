@@ -60,7 +60,7 @@ import { unwrapJikiObject } from './jikiObjects'
 
 export class Parser {
   private readonly scanner: Scanner
-  private current: number = 0
+  private current = 0
   private tokens: Token[] = []
 
   constructor(
@@ -744,6 +744,7 @@ export class Parser {
 
   private callStatement(): Statement {
     let expression = this.expression()
+    // eslint-disable-next-line no-constant-condition -- unwraps groupings until it returns or errors
     while (true) {
       if (expression instanceof FunctionCallExpression) {
         this.consumeEndOfLine()
@@ -815,7 +816,7 @@ export class Parser {
     let expr = this.and()
 
     while (this.match('OR')) {
-      let operator = this.previous()
+      const operator = this.previous()
       operator.type = 'OR'
 
       // Guard against someone writing if x and if y do
@@ -839,7 +840,7 @@ export class Parser {
     let expr = this.equality()
 
     while (this.match('AND')) {
-      let operator = this.previous()
+      const operator = this.previous()
       operator.type = 'AND'
 
       // Guard against someone writing if x and if y do

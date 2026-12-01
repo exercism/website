@@ -7,5 +7,6 @@ import { waitFor } from '@testing-library/react'
 // await awaitPopper()
 // should fix it
 export function awaitPopper() {
+  // eslint-disable-next-line testing-library/no-wait-for-empty-callback -- the empty callback is the point: waitFor runs inside act, which flushes Floating UI's pending position update
   return waitFor(() => {})
 }

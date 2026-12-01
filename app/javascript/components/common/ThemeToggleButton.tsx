@@ -83,6 +83,7 @@ export function DisabledThemeSelectorTooltip({
         ns="components/common/ThemeToggleButton.tsx"
         components={[
           <a
+            key="link"
             className="text-14 text-[#F7B000] underline"
             href={insidersLink}
           />,

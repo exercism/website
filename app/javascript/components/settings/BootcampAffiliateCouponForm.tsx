@@ -150,8 +150,8 @@ export function InfoMessage({
             ns="components/settings/BootcampAffiliateCouponForm.tsx"
             i18nKey="bootcampAffiliateCouponForm.thankYouForBeingInsider"
             components={[
-              <a href={jikiUrl}></a>,
-              <strong className="font-semibold" />,
+              <a key="link" href={jikiUrl}></a>,
+              <strong key="strong" className="font-semibold" />,
             ]}
           />
         </p>

@@ -57,7 +57,9 @@ export async function handleSync({ sync }: { sync: SyncObj }) {
         try {
           const data = JSON.parse(text)
           errorMessage = data.error?.message || errorMessage
-        } catch {}
+        } catch {
+          // Not JSON, so keep the generic error message
+        }
       }
 
       toast.error(

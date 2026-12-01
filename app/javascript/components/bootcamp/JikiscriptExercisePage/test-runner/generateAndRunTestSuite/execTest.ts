@@ -199,12 +199,13 @@ const runSetupFunctions = (
   if (!exercise) return
 
   setupFunctions.forEach((functionData) => {
-    let [functionName, args] = functionData
-    if (!args) {
-      args = []
-    }
+    const [functionName, maybeArgs] = functionData
+    const args = maybeArgs || []
     if (typeof exercise[functionName] === 'function') {
-      ;(exercise[functionName] as Function)(null, ...args)
+      ;(exercise[functionName] as (...args: unknown[]) => unknown)(
+        null,
+        ...args
+      )
     }
   })
 }

@@ -3,11 +3,9 @@ import * as Jiki from '@/interpreter/jikiObjects'
 import BreakoutExercise from './BreakoutExercise'
 import { guardValidHex } from '../house/helpers'
 
-export type CircleInstance = Jiki.Instance & {}
+export type CircleInstance = Jiki.Instance
 
-function fn(this: BreakoutExercise) {
-  const exercise = this
-
+function fn(exercise: BreakoutExercise) {
   const drawCircle = (
     executionCtx: ExecutionContext,
     circle: Jiki.Instance
@@ -21,17 +19,17 @@ function fn(this: BreakoutExercise) {
     div.style.height = `${circle.getUnwrappedField('radius') * 2}%`
     div.style.backgroundColor = circle.getUnwrappedField('fill_color_hex')
     div.style.opacity = '0'
-    this.container.appendChild(div)
-    this.animateIntoView(
+    exercise.container.appendChild(div)
+    exercise.animateIntoView(
       executionCtx,
-      `#${this.view.id} #circle-${circle.objectId}`
+      `#${exercise.view.id} #circle-${circle.objectId}`
     )
 
     exercise.circles.push(circle as CircleInstance)
   }
   const move = (executionCtx: ExecutionContext, circle: Jiki.Instance) => {
-    this.addAnimation({
-      targets: `#${this.view.id} #circle-${circle.objectId}`,
+    exercise.addAnimation({
+      targets: `#${exercise.view.id} #circle-${circle.objectId}`,
       duration: 1,
       transformations: {
         left: `${circle.getUnwrappedField('cx')}%`,
@@ -113,5 +111,5 @@ function fn(this: BreakoutExercise) {
 }
 
 export function buildCircle(binder: any) {
-  return fn.bind(binder)()
+  return fn(binder)
 }

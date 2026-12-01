@@ -45,7 +45,7 @@ test('shows stale data while fetching', async () => {
 
   expect(screen.getByText('Ruby')).toBeInTheDocument()
 
-  await waitForElementToBeRemoved(() => screen.getByText('Ruby'))
+  await waitForElementToBeRemoved(() => screen.queryByText('Ruby'))
 })
 
 test('hides reset filter button when no filters are selected', async () => {

@@ -5,9 +5,9 @@ import {
 import { onlyPropertyGroupsUsed } from './css/onlyPropertyGroupsUsed'
 import { onlyPropertiesUsed } from './css/onlyPropertiesUsed'
 import { illegalPropertiesUsed } from './css/illegalPropertiesUsed'
-import { Check, ChecksResult, runChecks } from './runChecks'
+import { Check, CheckFunction, ChecksResult, runChecks } from './runChecks'
 
-const cssCheckFunctions: Record<string, Function> = {
+const cssCheckFunctions: Record<string, CheckFunction> = {
   elementHasProperty,
   elementHasPropertyValue,
   onlyPropertyGroupsUsed,

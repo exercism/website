@@ -2,14 +2,14 @@
 import React from 'react'
 
 // Test deps
-import { render } from '@testing-library/react'
+import { render, screen } from '@testing-library/react'
 import '@testing-library/jest-dom/extend-expect'
 
 // Component
 import { SubmissionsSummaryTable } from '../../../../app/javascript/components/maintaining/SubmissionsSummaryTable'
 
 test('renders component', () => {
-  const { container, getByText } = render(
+  const { container } = render(
     <SubmissionsSummaryTable
       submissions={[
         {
@@ -22,7 +22,7 @@ test('renders component', () => {
     />
   )
 
-  expect(getByText('passed')).toBeInTheDocument()
-  expect(getByText('queued')).toBeInTheDocument()
-  expect(getByText('approved')).toBeInTheDocument()
+  expect(screen.getByText('passed')).toBeInTheDocument()
+  expect(screen.getByText('queued')).toBeInTheDocument()
+  expect(screen.getByText('approved')).toBeInTheDocument()
 })

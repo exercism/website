@@ -73,7 +73,7 @@ export class Confetti {
       })
     })
 
-    let confettiRibbonCount =
+    const confettiRibbonCount =
       options?.confettiRibbonCount ?? DEFAULT_CONFETTI_RIBBONS
 
     this.confettiRibbons = [...new Array(confettiRibbonCount)].map(() => {

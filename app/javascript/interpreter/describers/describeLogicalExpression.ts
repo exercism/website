@@ -42,7 +42,7 @@ function describeFullExpression(
   if (result.right == null) {
     return []
   }
-  let inBetweenSteps: string[] = []
+  const inBetweenSteps: string[] = []
   if (expression.left.type === 'LiteralExpression') {
     inBetweenSteps.push(
       `<li>Jiki saw the left side of the ${codeTag(

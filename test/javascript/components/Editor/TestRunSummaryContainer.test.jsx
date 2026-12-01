@@ -45,7 +45,7 @@ test('show header when all tests pass', async () => {
     />
   )
 
-  expect(screen.queryByText('All tests passed')).toBeInTheDocument()
+  expect(screen.getByText('All tests passed')).toBeInTheDocument()
 })
 
 test('show header when test run fails', async () => {
@@ -74,7 +74,7 @@ test('show header when test run fails', async () => {
     />
   )
 
-  expect(screen.queryByText('Tests failed')).toBeInTheDocument()
+  expect(screen.getByText('Tests failed')).toBeInTheDocument()
   expect(screen.queryByText('All tests passed')).not.toBeInTheDocument()
 })
 

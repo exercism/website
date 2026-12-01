@@ -114,8 +114,6 @@ export function useConstructRunCode({
         }
       }
 
-      let testResults
-
       const customFns = Object.values(customFunctionsForInterpreter).map(
         (cfn) => {
           return {
@@ -125,7 +123,7 @@ export function useConstructRunCode({
           }
         }
       )
-      testResults = await generateAndRunTestSuite(
+      const testResults = await generateAndRunTestSuite(
         {
           studentCode,
           tasks,

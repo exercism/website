@@ -26,7 +26,7 @@ export function generateExpects(
 
     // If it's a function call, we split out any params and then call the function
     // on the exercise with those params passed in.
-    if (check.hasOwnProperty('function')) {
+    if (Object.prototype.hasOwnProperty.call(check, 'function')) {
       check = check as ExpectCheckFunction
 
       let fnName
@@ -55,7 +55,7 @@ export function generateExpects(
 
     // Our normal state is much easier! We just check the state object that
     // we've retrieved above via getState() for the variable in question.
-    else if (check.hasOwnProperty('property')) {
+    else if (Object.prototype.hasOwnProperty.call(check, 'property')) {
       check = check as ExpectCheckProperty
       checkActual = state[check.property]
       codeRun = check.codeRun ? check.codeRun : undefined

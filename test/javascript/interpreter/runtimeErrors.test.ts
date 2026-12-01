@@ -689,7 +689,7 @@ describe('OperandMustBeString', () => {
   })
 })
 
-describe('OperandMustBeNumber', () => {
+describe('OperandMustBeNumber for list indexes', () => {
   test('list get', () => {
     const code = `log [1]["a"]`
     const { frames } = interpret(code)
@@ -714,7 +714,7 @@ describe('OperandMustBeNumber', () => {
 describe('NoneJikiObjectDetected', () => {
   test('with args', () => {
     const Person = new Jiki.Class('Person')
-    // @ts-ignore
+    // @ts-ignore: returns a raw number on purpose to trigger NoneJikiObjectDetected
     Person.addMethod('num', '', 'public', function (_ex, _in) {
       return 5
     })
@@ -737,19 +737,6 @@ test('CouldNotFindGetter', () => {
   )
 
   expect(frames[1].error!.message).toBe('CouldNotFindGetter: name: foo')
-})
-
-test('CouldNotFindSetter', () => {
-  const Person = new Jiki.Class('Person')
-
-  const context: EvaluationContext = { classes: [Person] }
-  const { frames, error } = interpret(
-    `set person to new Person()
-      change person.foo to 5`,
-    context
-  )
-
-  expect(frames[1].error!.message).toBe('CouldNotFindSetter: name: foo')
 })
 
 test('CouldNotFindSetter', () => {
@@ -1124,20 +1111,6 @@ test('AttemptedToAccessPrivateSetter', () => {
         constructor do
           set this.foo to 5
         end
-    end
-    set x to new Foobar()
-    change x.foo to 5
-  `)
-
-  expect(frames.at(-1)?.error!.message).toBe('AttemptedToAccessPrivateSetter')
-})
-test('AttemptedToAccessPrivateSetter', () => {
-  const { frames, error } = interpret(`
-    class Foobar do
-      private property foo
-      constructor do
-        set this.foo to 5
-      end
     end
     set x to new Foobar()
     change x.foo to 5

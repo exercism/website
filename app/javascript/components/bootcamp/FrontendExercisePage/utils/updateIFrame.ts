@@ -76,7 +76,7 @@ export const jsLineOffset = jsPreludeLines.length + 1
 
 export function updateIFrame(
   iframeRef:
-    | React.RefObject<HTMLIFrameElement>
+    | React.RefObject<HTMLIFrameElement | null>
     | React.ForwardedRef<HTMLIFrameElement>,
   { html, css, script }: { html?: string; css?: string; script?: string },
   code: FrontendExercisePageCode

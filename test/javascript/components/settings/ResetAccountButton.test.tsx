@@ -3,7 +3,7 @@ import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import '@testing-library/jest-dom/extend-expect'
 import { default as ResetAccountButton } from '@/components/settings/ResetAccountButton'
-import { act } from 'react-dom/test-utils'
+import { act } from 'react'
 import { TestQueryCache } from '../../support/TestQueryCache'
 import { queryClient } from '../../setupTests'
 

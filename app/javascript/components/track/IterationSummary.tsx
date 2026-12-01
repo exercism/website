@@ -30,7 +30,7 @@ export default function IterationSummaryWithWebsockets({
   ...props
 }: IterationSummaryProps): JSX.Element {
   const [iteration, setIteration] = useState(initialIteration)
-  const channel = useRef<IterationChannel | undefined>()
+  const channel = useRef<IterationChannel | undefined>(undefined)
 
   useEffect(() => {
     const iterationChannel = new IterationChannel(

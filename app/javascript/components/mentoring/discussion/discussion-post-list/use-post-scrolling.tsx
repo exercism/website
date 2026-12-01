@@ -7,7 +7,7 @@ type IntersectionStatus = {
 }
 
 export type IterationWithRef = Iteration & {
-  ref: React.RefObject<HTMLDivElement>
+  ref: React.RefObject<HTMLDivElement | null>
 }
 
 export const usePostScrolling = ({

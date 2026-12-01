@@ -75,7 +75,10 @@ export function SelectedLocalMachineStep({
         <StepButton onClick={onContinueToLocalMachine} className="btn-primary">
           {t('selectedLocalMachineStep.continue')}
         </StepButton>
-        <StepButton onClick={() => send('RESET')} className="btn-secondary">
+        <StepButton
+          onClick={() => send({ type: 'RESET' })}
+          className="btn-secondary"
+        >
           {t('selectedLocalMachineStep.reset')}
         </StepButton>
       </div>

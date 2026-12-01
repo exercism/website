@@ -2,7 +2,7 @@
 import { toCanvas, toSvg } from '@exercism/html-to-image'
 
 export async function getIframePixels(
-  iframeRef: React.RefObject<HTMLIFrameElement>
+  iframeRef: React.RefObject<HTMLIFrameElement | null>
 ): Promise<Uint8ClampedArray | null> {
   const iframe = iframeRef.current
   if (!iframe) {

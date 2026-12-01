@@ -7,12 +7,10 @@ export const usePostHighlighting = (
   userHandle: string
 ) => {
   const prevLastPost = useRef<DiscussionPostProps | null>(null)
-  const [
-    highlightedPost,
-    setHighlightedPost,
-  ] = useState<DiscussionPostProps | null>(null)
+  const [highlightedPost, setHighlightedPost] =
+    useState<DiscussionPostProps | null>(null)
   const { setHasNewMessages, highlightedPostRef } = useContext(PostsContext)
-  const observer = useRef<IntersectionObserver | null>()
+  const observer = useRef<IntersectionObserver | null>(undefined)
 
   useEffect(() => {
     if (!highlightedPost || highlightedPost.authorHandle === userHandle) {

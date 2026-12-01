@@ -197,6 +197,7 @@ GEM
     doorkeeper (5.9.9)
       railties (>= 5)
     drb (2.2.3)
+    dry-cli (1.4.1)
     erb (6.0.7)
     erubi (1.13.1)
     et-orbi (1.4.2)
@@ -294,6 +295,8 @@ GEM
     image_processing (1.14.0)
       mini_magick (>= 4.9.5, < 6)
       ruby-vips (>= 2.0.17, < 3)
+    inertia_rails (3.24.0)
+      railties (>= 6)
     io-console (0.9.5)
     irb (1.18.0)
       pp (>= 0.6.0)
@@ -360,6 +363,7 @@ GEM
     multi_xml (0.9.1)
       bigdecimal (>= 3.1, < 5)
     multipart-post (2.4.1)
+    mutex_m (0.3.0)
     mysql2 (0.5.7)
       bigdecimal
     net-imap (0.6.8)
@@ -457,6 +461,8 @@ GEM
       base64 (>= 0.1.0)
       logger (>= 1.6.0)
       rack (>= 3.0.0, < 4)
+    rack-proxy (2.0.2)
+      rack (>= 2.0, < 4)
     rack-session (2.1.2)
       base64 (>= 0.1.0)
       rack (>= 3.0.0)
@@ -683,6 +689,15 @@ GEM
     uniform_notifier (1.18.1)
     useragent (0.16.11)
     version_gem (1.1.17)
+    vite_rails (3.11.1)
+      railties (>= 5.1, < 9)
+      vite_ruby (~> 3.0, >= 3.2.2)
+    vite_ruby (3.11.1)
+      dry-cli (>= 0.7, < 2)
+      logger (~> 1.6)
+      mutex_m
+      rack-proxy (>= 0.6.1)
+      zeitwerk (~> 2.2)
     warden (1.2.9)
       rack (>= 2.0.9)
     web-console (4.2.1)
@@ -744,6 +759,7 @@ DEPENDENCIES
   hamlit
   humanize
   image_processing (~> 1.2)
+  inertia_rails
   jsbundling-rails
   json (< 3)
   kaminari
@@ -793,6 +809,7 @@ DEPENDENCIES
   toml (~> 0.3.0)
   turbo-rails
   tzinfo-data
+  vite_rails
   web-console (>= 3.3.0)
   webmock
 

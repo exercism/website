@@ -11,7 +11,8 @@ runs:
         path: |
           .built-assets
           app/javascript/.config
-        key: built-assets-v1-${{ hashFiles('app/javascript/**', 'app/css/**', 'app/images/**', 'app/fonts/**', 'app/views/**/*.haml', 'app/helpers/**', 'package.json', 'pnpm-lock.yaml', 'pnpm-workspace.yaml', 'tailwind.config.js', 'postcss.config.js', 'Gemfile.lock') }}
+          public/assets/vite-test
+        key: built-assets-v1-${{ hashFiles('app/javascript/**', 'app/css/**', 'app/images/**', 'app/fonts/**', 'app/views/**/*.haml', 'app/helpers/**', 'package.json', 'pnpm-lock.yaml', 'pnpm-workspace.yaml', 'tailwind.config.js', 'postcss.config.js', 'vite.config.mts', 'config/vite.json', 'Gemfile.lock') }}
 
     # Installs the pnpm version pinned in package.json, restores pnpm's store
     # from the cache and runs `pnpm install --frozen-lockfile`.
@@ -33,3 +34,4 @@ runs:
         bundle exec rails r bin/monitor-manifest
         pnpm build
         pnpm build:css
+        bin/vite build

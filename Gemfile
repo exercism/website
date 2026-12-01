@@ -6,6 +6,8 @@ ruby '4.0.7'
 gem 'rails', '~> 7.2.0'
 gem 'cssbundling-rails'
 gem 'jsbundling-rails'
+gem 'vite_rails'
+gem 'inertia_rails'
 gem 'turbo-rails'
 gem 'propshaft', '0.4.0' # Changing this will break stuff. Work needed.
 gem 'base64'

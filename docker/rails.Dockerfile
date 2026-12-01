@@ -64,7 +64,15 @@ RUN bundle exec bootsnap precompile --gemfile app/ lib/
 ARG WEBSITE_ASSETS_HOST
 ARG SENTRY_JS_DSN
 RUN EXERCISM_IMAGE_BUILD=1 bundle exec rails r bin/monitor-manifest
-RUN EXERCISM_IMAGE_BUILD=1 bundle exec rails assets:precompile
+#
+# assets:precompile also runs the Vite build (vite_rails hooks into it), which
+# writes the Inertia bundle to public/assets/vite, so it goes to S3 with the
+# rest. VITE_RUBY_ASSET_HOST makes the bundle load its chunks from the CDN.
+# The yarn install above already has Vite, so vite_rails needn't run its own.
+RUN EXERCISM_IMAGE_BUILD=1 \
+    VITE_RUBY_ASSET_HOST=$WEBSITE_ASSETS_HOST \
+    VITE_RUBY_SKIP_ASSETS_PRECOMPILE_INSTALL=true \
+    bundle exec rails assets:precompile
 RUN bin/cleanup-css
 
 # Deployment uploads the compiled assets to S3. They come out of here as a

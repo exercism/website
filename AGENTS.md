@@ -138,6 +138,16 @@ Hardcoded UI strings are being extracted into i18n. Two parallel systems:
 - **Deploying a new locale takes two changes, in this order.** (1) `exercism/i18n`: the locale is in `targets` and, once complete, `productionTargets` in `locales.json`, so the checker and completeness gate hold it. (2) This repo: add it to `served` in `config/i18n.json` and a name to `Locale::Name::NAMES`.
 - `config/i18n.json` is the one list of the locales the site serves, along with the public paths a first-time visitor may be moved between and the region/script variants of the multi-variant languages. Rails and the Cloudflare Worker in `cloudflare/locale-redirect/` both read it, and the Worker deploys in the same GitHub Actions run as the site. The Worker's Cloudflare routes live in `exercism/terraform` (`terraform/cloudflare/workers.tf`).
 
+**Inertia pages, active work:**
+
+The site is moving from Turbo, HAML and React islands to Inertia.js, one page at a time. The about page (`AboutController#show`) is the first.
+
+- Vite builds the Inertia bundle, alongside esbuild, which still builds everything else. Its entrypoint is `app/javascript/entrypoints/inertia.tsx`, and `bin/dev` runs its dev server (`bin/vite dev`, port 3036). Tailwind CSS still comes from `yarn build:css`.
+- To render a page with Inertia, the controller calls `render_inertia "Area/Name", props: {...}` (from `InertiaConcern`), with the meta title, description, canonical URL and stylesheets that the HAML view would have set. The React page lives in `app/javascript/pages/Area/Name.tsx`.
+- Props reach React with camelCase keys. For translated text, pass `inertia_translations("locale.scope")`, which translates each string under the scope with Rails `t()`. Pass links from Rails route helpers.
+- Every Inertia page uses `layouts/inertia.html.haml` (the site header and footer, with the Inertia root in place of the `tf-main` frame) and `PageProvider`, which gives each page the React Query client and error boundary. The layout turns Turbo off for the whole page, so every link on it does a full page load, and arriving from a Turbo page reloads the page in full.
+- The esbuild packs still load on Inertia pages for the header's React widgets, so these pages carry two copies of React.
+
 ## Git Usage
 
 - **Do not use `git -C <path>`**. Instead, `cd` to the correct directory before running git commands. This avoids issues with worktrees and ensures hooks run in the right context.

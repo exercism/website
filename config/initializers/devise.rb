@@ -286,10 +286,6 @@ Devise.setup do |config|
   # manager.default_strategies(scope: :user).unshift :some_external_strategy
   # manager.failure_app = TurboFailureApp
   # end
-  config.warden do |manager|
-    require Rails.root.join("lib", "auth_failure_app").to_s
-    manager.failure_app = AuthFailureApp
-  end
 
   # ==> Mountable engine configurations
   # When using Devise inside an engine, let's call it `MyEngine`, and this engine

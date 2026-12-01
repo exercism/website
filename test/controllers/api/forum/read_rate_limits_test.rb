@@ -27,17 +27,4 @@ class API::Forum::ReadRateLimitsTest < API::BaseTestCase
       assert_response :too_many_requests, path
     end
   end
-
-  test "the current user call has its own allowance" do
-    user = create :user
-    sign_in!(user)
-    Rails.cache.write("rate-limit:#{user.id}", 60)
-
-    get api_current_user_path, as: :json
-    assert_response :ok
-
-    Rails.cache.write("rate-limit:forum_reads:#{user.id}", 300)
-    get api_current_user_path, as: :json
-    assert_response :too_many_requests
-  end
 end

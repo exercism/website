@@ -1,0 +1,10 @@
+.note {
+    font-size: 13px;
+    color: var(--textColor6);
+    text-decoration: underline dotted;
+    text-underline-offset: 3px;
+
+    &:hover {
+        color: var(--textColor1);
+    }
+}

@@ -1,0 +1,50 @@
+.modal {
+    width: 1040px;
+    max-width: calc(100% - 32px);
+}
+
+.container {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.title {
+    font-size: 20px;
+    font-weight: 600;
+    padding-inline-end: 32px;
+}
+
+.empty {
+    color: var(--textColor6);
+}
+
+.header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.byline {
+    font-size: 14px;
+    color: var(--textColor6);
+
+    strong {
+        font-weight: 600;
+        color: var(--textColor1);
+    }
+}
+
+.stepper {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.position {
+    font-size: 13px;
+    color: var(--textColor5);
+    white-space: nowrap;
+}

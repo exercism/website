@@ -19,6 +19,15 @@ const menuItems = [
   { html: 'Item 2', className: 'item' },
 ]
 
+// The page renders every component in StrictMode, so the tests do too.
+function renderDropdown() {
+  render(
+    <React.StrictMode>
+      <LazyDropdown menuButton={menuButton} menuItems={menuItems} />
+    </React.StrictMode>
+  )
+}
+
 // The real button has aria-controls; the stand-in shown while Dropdown loads
 // does not.
 function standInButton() {
@@ -39,7 +48,7 @@ async function realButton() {
 }
 
 test('a click while the menu loads opens it once loaded', async () => {
-  render(<LazyDropdown menuButton={menuButton} menuItems={menuItems} />)
+  renderDropdown()
 
   fireEvent.click(standInButton())
 
@@ -49,7 +58,7 @@ test('a click while the menu loads opens it once loaded', async () => {
 })
 
 test('a down arrow while the menu loads opens it on the first item', async () => {
-  render(<LazyDropdown menuButton={menuButton} menuItems={menuItems} />)
+  renderDropdown()
 
   const button = standInButton()
   act(() => button.focus())
@@ -59,7 +68,7 @@ test('a down arrow while the menu loads opens it on the first item', async () =>
 })
 
 test('focus moves to the real button once the menu loads', async () => {
-  render(<LazyDropdown menuButton={menuButton} menuItems={menuItems} />)
+  renderDropdown()
 
   const button = standInButton()
   act(() => button.focus())
@@ -68,4 +77,19 @@ test('focus moves to the real button once the menu loads', async () => {
   expect(loaded).not.toBe(button)
   expect(loaded).toHaveFocus()
   expect(screen.queryByRole('menu')).not.toBeInTheDocument()
+})
+
+test('a click just after the menu has loaded, before it shows, is kept', async () => {
+  renderDropdown()
+
+  // Let Dropdown load. React holds the stand-in on screen for a moment after.
+  await new Promise((resolve) => setTimeout(resolve, 0))
+  const button = standInButton()
+
+  act(() => button.focus())
+  fireEvent.click(button)
+
+  expect(
+    await screen.findByRole('menuitem', { name: 'Item 1' })
+  ).toBeInTheDocument()
 })

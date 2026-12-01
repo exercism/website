@@ -1,4 +1,4 @@
-import React, { lazy, Suspense, useState } from 'react'
+import React, { lazy, Suspense, useLayoutEffect, useRef, useState } from 'react'
 import { DropdownButton } from './DropdownButton'
 import type { MenuButton } from './DropdownButton'
 import type { MenuItem, PendingAction } from './Dropdown'
@@ -16,34 +16,64 @@ export function LazyDropdown({
   menuItems: MenuItem[]
 }): JSX.Element {
   const [pendingAction, setPendingAction] = useState<PendingAction | null>(null)
-  const [focused, setFocused] = useState(false)
-
-  const fallback = (
-    <DropdownButton
-      menuButton={menuButton}
-      aria-haspopup
-      onClick={() =>
-        setPendingAction((action) => (action === 'click' ? null : 'click'))
-      }
-      onKeyDown={(e) => {
-        if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
-          e.preventDefault()
-          setPendingAction(e.key)
-        }
-      }}
-      onFocus={() => setFocused(true)}
-      onBlur={() => setFocused(false)}
-    />
-  )
+  const standInHadFocus = useRef(false)
 
   return (
-    <Suspense fallback={fallback}>
+    <Suspense
+      fallback={
+        <StandInButton
+          menuButton={menuButton}
+          onAction={setPendingAction}
+          hadFocus={standInHadFocus}
+        />
+      }
+    >
       <Dropdown
         menuButton={menuButton}
         menuItems={menuItems}
         pendingAction={pendingAction}
-        autoFocus={focused}
+        standInHadFocus={standInHadFocus}
       />
     </Suspense>
+  )
+}
+
+function StandInButton({
+  menuButton,
+  onAction,
+  hadFocus,
+}: {
+  menuButton: MenuButton
+  onAction: React.Dispatch<React.SetStateAction<PendingAction | null>>
+  hadFocus: React.MutableRefObject<boolean>
+}): JSX.Element {
+  const ref = useRef<HTMLButtonElement>(null)
+
+  // Focus is read as the button goes, rather than tracked with state, because
+  // a re-render on focus could swap in the real button between the mousedown
+  // and the click, and the click would then be lost.
+  useLayoutEffect(() => {
+    const button = ref.current
+
+    return () => {
+      hadFocus.current = document.activeElement === button
+    }
+  }, [hadFocus])
+
+  return (
+    <DropdownButton
+      ref={ref}
+      menuButton={menuButton}
+      aria-haspopup
+      onClick={() =>
+        onAction((action) => (action === 'click' ? null : 'click'))
+      }
+      onKeyDown={(e) => {
+        if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+          e.preventDefault()
+          onAction(e.key)
+        }
+      }}
+    />
   )
 }

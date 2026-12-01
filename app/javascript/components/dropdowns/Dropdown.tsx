@@ -1,4 +1,4 @@
-import React, { useLayoutEffect } from 'react'
+import React, { useCallback, useLayoutEffect, useRef } from 'react'
 import { useDropdown } from './useDropdown'
 import { DropdownButton } from './DropdownButton'
 import type { MenuButton } from './DropdownButton'
@@ -16,12 +16,12 @@ export default function Dropdown({
   menuButton,
   menuItems,
   pendingAction,
-  autoFocus,
+  standInHadFocus,
 }: {
   menuButton: MenuButton
   menuItems: MenuItem[]
   pendingAction?: PendingAction | null
-  autoFocus?: boolean
+  standInHadFocus?: React.RefObject<boolean>
 }): JSX.Element {
   const {
     buttonAttributes,
@@ -34,9 +34,24 @@ export default function Dropdown({
     offset: 8,
   })
 
-  // Replay the pending action on mount, before the first paint, so the menu
-  // opens as if the user had pressed the real button.
+  const buttonRef = useRef<HTMLButtonElement | null>(null)
+  const setButtonElement = buttonAttributes.ref
+  const buttonRefCallback = useCallback(
+    (element: HTMLButtonElement) => {
+      buttonRef.current = element
+      setButtonElement(element)
+    },
+    [setButtonElement]
+  )
+
+  // Take over from the stand-in on mount, before the first paint: keep its
+  // focus and replay what the user did to it, so the menu opens as if they
+  // had pressed the real button.
   useLayoutEffect(() => {
+    if (standInHadFocus?.current) {
+      buttonRef.current?.focus()
+    }
+
     if (pendingAction === 'click') {
       buttonAttributes.onClick()
     } else if (pendingAction) {
@@ -52,8 +67,8 @@ export default function Dropdown({
     <React.Fragment>
       <DropdownButton
         menuButton={menuButton}
-        autoFocus={autoFocus}
         {...buttonAttributes}
+        ref={buttonRefCallback}
       />
       {open ? (
         <div {...panelAttributes}>

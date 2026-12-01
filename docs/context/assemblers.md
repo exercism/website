@@ -1,145 +1,125 @@
 # Assemblers
 
-> **Related Documentation**: See [`commands.md`](./commands.md) for the Mandate pattern used in assemblers and [`serializers.md`](./serializers.md) for the underlying serialization pattern.
+> **Related Documentation**: See [`serializers.md`](./serializers.md) for shaping objects, [`commands.md`](./commands.md) for business logic and retrieval, and [`forum.md`](./forum.md) for Inertia pages that have no assemblers.
 
-Assemblers provide a common interface for searching and serializing data that can be used to write initial data to a page and then guarantee the same results via API calls. They combine data retrieval logic with serialization, ensuring consistency between server-side rendered pages and client-side API responses.
+An assembler builds data that is needed in two places. A page includes the data in its first render, and an API endpoint returns the same data again later, when someone pages, filters or refetches. Both call the same assembler, so they always return the same shape.
 
-## Architecture
+## When to write one
 
-Assemblers are located in `app/assemblers/` and inherit from the base `Assembler` class:
+Write an assembler when a page and an API endpoint both need the same data. The page can be a ViewComponent, a `ReactComponents` helper or an Inertia controller's props.
 
+- If only a page uses the data, build it in the controller with serializers.
+- If only an API endpoint uses the data, build it in that endpoint.
+- If several page controllers share a piece of data, use a private method in a shared base controller, a serializer or a command. Sharing between pages is not a reason for an assembler.
+
+An assembler has a narrow job next to its neighbours:
+
+- A **serializer** (`app/serializers/`) decides the shape of one kind of object, such as a solution or a list of solutions.
+- A **command** (`app/commands/`) holds business logic, and retrieves or changes records.
+- An **assembler** (`app/assemblers/`) calls commands and serializers to build the whole response that a page and an endpoint share.
+
+## Example
+
+The solutions on a profile are in the page's first render. The React component then calls the API to page and filter them.
+
+The assembler (`app/assemblers/assemble_profile_solutions_list.rb`) retrieves the solutions with a command and shapes them with a serializer:
+
+<!-- prettier-ignore -->
 ```ruby
-class AssembleExerciseWidget < Assembler
+class AssembleProfileSolutionsList
   include Mandate
 
-  def initialize(exercise, user_track,
-                 with_tooltip:, render_blurb:, render_track:, recommended:, skinny:, solution: nil)
-    super()
+  initialize_with :user, :params
 
-    @exercise = exercise
-    @user_track = user_track
-    @solution = solution
-    @with_tooltip = with_tooltip
-    @render_blurb = render_blurb
-    @render_track = render_track
-    @recommended = recommended
-    @skinny = skinny
+  def self.keys
+    %i[criteria order track_slug page]
   end
 
   def call
-    {
-      exercise: SerializeExercise.(exercise, user_track:, recommended:),
-      track: render_track ? SerializeTrack.(exercise.track, user_track) : nil,
-      solution: solution ? SerializeSolution.(solution, user_track:) : nil,
-      links: links,
-      render_blurb:,
-      skinny:
-    }
+    SerializePaginatedCollection.(
+      solutions,
+      serializer: SerializeCommunitySolutions,
+      meta: {
+        unscoped_total: user.num_published_solutions
+      }
+    )
   end
 
-  private
-  attr_reader :exercise, :user_track, :solution, :with_tooltip, :render_blurb, :render_track,
-    :recommended, :skinny
-
-  def links
-    {
-      tooltip: with_tooltip ? Exercism::Routes.tooltip_track_exercise_path(exercise.track, exercise) : nil
-    }.compact
-  end
-end
-```
-
-## Base Assembler Class
-
-The `Assembler` base class provides common functionality:
-
-```ruby
-class Assembler
-  protected
-
-  def sideload?(item)
-    return false unless params[:sideload]
-
-    params[:sideload].include?(item.to_s)
+  memoize
+  def solutions
+    Solution::SearchUserSolutions.(
+      user,
+      status: :published,
+      criteria: params[:criteria],
+      track_slug: params[:track_slug],
+      order: params[:order],
+      page: params[:page]
+    )
   end
 end
 ```
 
-## Key Responsibilities
+The page (`app/helpers/react_components/profile/community_solutions_list.rb`) gives the component its first data, and the endpoint to call afterwards:
 
-**Data Aggregation**: Assemblers combine multiple serializers and data sources:
-
-- Primary entity serialization (e.g., exercise)
-- Related entity serialization (e.g., track, solution)
-- Additional metadata and links
-- Configuration flags for rendering options
-
-**Consistency Guarantee**: The same assembler used for:
-
-1. **Initial page render**: Server-side data injection into HTML
-2. **API responses**: Client-side data fetching and updates
-
-## Usage Patterns
-
-**In Controllers**: Assemblers are called using the `.()` syntax:
-
+<!-- prettier-ignore -->
 ```ruby
-class API::ExercisesController < API::BaseController
-  def widget_data
-    render json:
-             AssembleExerciseWidget.call(
-               exercise,
-               current_user_track,
-               with_tooltip: true,
-               render_blurb: params[:show_blurb],
-               render_track: params[:include_track],
-               recommended: false,
-               skinny: params[:compact]
-             )
-  end
-end
-```
-
-**In Views**: For initial page data:
-
-```ruby
-# In a view file
-<div data-react-data="<%= AssembleExerciseWidget.(exercise, user_track, options).to_json %>">
-```
-
-## Common Assembler Patterns
-
-**Configuration via parameters**: Use keyword arguments for rendering options:
-
-```ruby
-def initialize(entity, user_context, with_tooltip:, render_detail:, skinny: false)
-```
-
-**Conditional serialization**: Include related data based on flags:
-
-```ruby
-def call
+def request
   {
-    primary_data: SerializePrimary.call(entity),
-    related_data: render_detail ? SerializeRelated.call(entity.related) : nil,
-    metadata: build_metadata
-  }.compact
+    endpoint: Exercism::Routes.api_profile_solutions_url(user),
+    query: params.slice(*AssembleProfileSolutionsList.keys),
+    options: { initial_data: AssembleProfileSolutionsList.(user, params) }
+  }
 end
 ```
 
-**Links and navigation**: Provide URLs for client-side navigation:
+The endpoint (`app/controllers/api/profiles/solutions_controller.rb`) returns the same data:
 
+<!-- prettier-ignore -->
 ```ruby
-def links
-  {
-    api_endpoint: api_path, tooltip: with_tooltip? ? tooltip_path : nil
-  }.compact
+def index
+  render json: AssembleProfileSolutionsList.(@user, list_params)
+end
+
+private
+def list_params
+  params.permit(AssembleProfileSolutionsList.keys)
 end
 ```
 
-## Benefits
+## Conventions
 
-- **Consistency**: Same data format for SSR and API responses
-- **Performance**: Can optimize queries for initial page loads vs. API calls
-- **Maintainability**: Single source of truth for complex data assemblies
-- **Flexibility**: Configurable output based on context and requirements
+- Name the class `AssembleX`, in `app/assemblers/assemble_x.rb`. It does `include Mandate`, and is called with `.()`.
+- Pass the records it needs first, and `params` last if the data can be paged or filtered: `initialize_with :user, :params`.
+- If it takes `params`, list the ones it reads in `self.keys`. The page uses the list to build the component's query, and the endpoint uses it to permit params.
+- For a paged list, return `SerializePaginatedCollection.(...)`. Put extra values, such as `unscoped_total`, in its `meta`.
+- `memoize` methods that run a query.
+- Leave the page size to the command or model, and pass `params[:per_page]` on if the caller can choose it. If the assembler pages the records itself, define a class method for the default, such as `AssembleStreamingEvents.events_per_page`, so tests can stub it.
+- Inherit from `Assembler` only to use `sideload?(:item)`, which checks `params[:sideload]`. `AssembleExerciseList` uses it to add the user's solutions when the caller asks for them.
+- Test it in `test/assemblers/`.
+
+## Inertia pages
+
+An Inertia page's controller passes its props directly. Each prop that runs a query is a lambda, so a partial reload that doesn't ask for it skips the query. Inertia sends later pages and filters of a list as visits to the same controller action, so most Inertia pages have no API endpoint to share data with, and need no assembler.
+
+An assembler that returns several props in one hash would run before Inertia could skip any of them:
+
+<!-- prettier-ignore -->
+```ruby
+# Runs the thread query on every visit, even one that asks for neither prop.
+render inertia: "Forum/Home/Index", props: {
+  **AssembleThreadList.(threads, current_user),
+  categories: -> { visible_categories }
+}
+```
+
+`Forum::HomeController` passes each one as a lambda over a memoized method. The query runs once when both props are needed, and not at all when neither is:
+
+<!-- prettier-ignore -->
+```ruby
+render inertia: "Forum/Home/Index", props: {
+  threads: -> { SerializePaginatedCollection.(threads, serializer: Forum::SerializeThreads) },
+  thread_states: -> { thread_states },
+  categories: -> { visible_categories },
+  # ...
+}
+```

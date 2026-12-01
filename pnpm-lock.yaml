@@ -201,9 +201,6 @@ importers:
       '@codemirror/commands':
         specifier: ^6.7.1
         version: 6.11.1
-      '@codemirror/lang-cpp':
-        specifier: ^6.0.2
-        version: 6.0.3
       '@codemirror/lang-css':
         specifier: ^6.3.1
         version: 6.3.1
@@ -213,27 +210,15 @@ importers:
       '@codemirror/lang-html':
         specifier: ^6.4.12
         version: 6.4.12
-      '@codemirror/lang-java':
-        specifier: ^6.0.1
-        version: 6.0.2
       '@codemirror/lang-javascript':
         specifier: ^6.2.1
         version: 6.2.5
-      '@codemirror/lang-php':
-        specifier: ^6.0.1
-        version: 6.0.2
       '@codemirror/lang-python':
         specifier: ^6.1.5
         version: 6.2.1
-      '@codemirror/lang-rust':
-        specifier: ^6.0.1
-        version: 6.0.2
       '@codemirror/lang-sql':
         specifier: ^6.10.0
         version: 6.10.0
-      '@codemirror/lang-yaml':
-        specifier: ^6.1.1
-        version: 6.1.3
       '@codemirror/language':
         specifier: ^6.12.4
         version: 6.12.4
@@ -258,27 +243,174 @@ importers:
       '@exercism/codemirror-lang-arturo':
         specifier: ^1.0.0
         version: 1.0.0
+      '@exercism/codemirror-lang-assembly':
+        specifier: ^1.0.1
+        version: 1.0.1
       '@exercism/codemirror-lang-awk':
         specifier: ^3.0.0
         version: 3.0.0
+      '@exercism/codemirror-lang-cfml':
+        specifier: ^1.0.2
+        version: 1.0.2
+      '@exercism/codemirror-lang-clojure':
+        specifier: ^1.0.1
+        version: 1.0.1
+      '@exercism/codemirror-lang-cobol':
+        specifier: ^1.0.3
+        version: 1.0.3
+      '@exercism/codemirror-lang-coffeescript':
+        specifier: ^1.0.2
+        version: 1.0.2
+      '@exercism/codemirror-lang-cpp':
+        specifier: ^1.0.2
+        version: 1.0.2
+      '@exercism/codemirror-lang-crystal':
+        specifier: ^1.0.2
+        version: 1.0.2
+      '@exercism/codemirror-lang-csharp':
+        specifier: ^1.0.2
+        version: 1.0.2
+      '@exercism/codemirror-lang-d':
+        specifier: ^1.0.2
+        version: 1.0.2
+      '@exercism/codemirror-lang-dart':
+        specifier: ^1.0.1
+        version: 1.0.1
+      '@exercism/codemirror-lang-elixir':
+        specifier: ^1.0.2
+        version: 1.0.2
+      '@exercism/codemirror-lang-elm':
+        specifier: ^1.0.2
+        version: 1.0.2
+      '@exercism/codemirror-lang-erlang':
+        specifier: ^1.0.2
+        version: 1.0.2
+      '@exercism/codemirror-lang-factor':
+        specifier: ^1.0.1
+        version: 1.0.1
+      '@exercism/codemirror-lang-fortran':
+        specifier: ^1.0.1
+        version: 1.0.1
+      '@exercism/codemirror-lang-fsharp':
+        specifier: ^1.0.3
+        version: 1.0.3
       '@exercism/codemirror-lang-gleam':
         specifier: ^2.0.1
         version: 2.0.1
+      '@exercism/codemirror-lang-groovy':
+        specifier: ^1.0.1
+        version: 1.0.1
+      '@exercism/codemirror-lang-haskell':
+        specifier: ^1.0.2
+        version: 1.0.2
+      '@exercism/codemirror-lang-java':
+        specifier: ^1.0.1
+        version: 1.0.1
       '@exercism/codemirror-lang-jikiscript':
         specifier: 0.0.22
         version: 0.0.22
+      '@exercism/codemirror-lang-jq':
+        specifier: ^1.0.1
+        version: 1.0.1
+      '@exercism/codemirror-lang-julia':
+        specifier: ^1.0.2
+        version: 1.0.2
+      '@exercism/codemirror-lang-kotlin':
+        specifier: ^1.0.2
+        version: 1.0.2
       '@exercism/codemirror-lang-lean':
         specifier: ^1.0.1
         version: 1.0.1
+      '@exercism/codemirror-lang-lisp':
+        specifier: ^1.0.1
+        version: 1.0.1
+      '@exercism/codemirror-lang-lua':
+        specifier: ^1.0.2
+        version: 1.0.2
       '@exercism/codemirror-lang-moonscript':
         specifier: ^2.0.0
         version: 2.0.0
+      '@exercism/codemirror-lang-nim':
+        specifier: ^1.0.1
+        version: 1.0.1
+      '@exercism/codemirror-lang-ocaml':
+        specifier: ^1.0.2
+        version: 1.0.2
+      '@exercism/codemirror-lang-pascal':
+        specifier: ^1.0.2
+        version: 1.0.2
+      '@exercism/codemirror-lang-perl':
+        specifier: ^1.0.3
+        version: 1.0.3
+      '@exercism/codemirror-lang-pharo-smalltalk':
+        specifier: ^1.0.1
+        version: 1.0.1
+      '@exercism/codemirror-lang-php':
+        specifier: ^1.0.1
+        version: 1.0.1
+      '@exercism/codemirror-lang-powershell':
+        specifier: ^1.0.2
+        version: 1.0.2
+      '@exercism/codemirror-lang-purescript':
+        specifier: ^1.0.2
+        version: 1.0.2
+      '@exercism/codemirror-lang-r':
+        specifier: ^1.0.2
+        version: 1.0.2
+      '@exercism/codemirror-lang-raku':
+        specifier: ^1.0.1
+        version: 1.0.1
+      '@exercism/codemirror-lang-reasonml':
+        specifier: ^1.0.2
+        version: 1.0.2
+      '@exercism/codemirror-lang-roc':
+        specifier: ^1.0.1
+        version: 1.0.1
+      '@exercism/codemirror-lang-ruby':
+        specifier: ^1.0.2
+        version: 1.0.2
+      '@exercism/codemirror-lang-rust':
+        specifier: ^1.0.2
+        version: 1.0.2
+      '@exercism/codemirror-lang-scala':
+        specifier: ^1.0.2
+        version: 1.0.2
+      '@exercism/codemirror-lang-scheme':
+        specifier: ^1.0.1
+        version: 1.0.1
+      '@exercism/codemirror-lang-shell':
+        specifier: ^1.0.1
+        version: 1.0.1
+      '@exercism/codemirror-lang-sml':
+        specifier: ^1.0.2
+        version: 1.0.2
+      '@exercism/codemirror-lang-swift':
+        specifier: ^1.0.2
+        version: 1.0.2
+      '@exercism/codemirror-lang-tcl':
+        specifier: ^1.0.1
+        version: 1.0.1
       '@exercism/codemirror-lang-uiua':
         specifier: ^1.0.0
         version: 1.0.0
+      '@exercism/codemirror-lang-unison':
+        specifier: ^1.0.2
+        version: 1.0.2
+      '@exercism/codemirror-lang-vbnet':
+        specifier: ^1.0.2
+        version: 1.0.2
+      '@exercism/codemirror-lang-wast':
+        specifier: ^1.0.2
+        version: 1.0.2
       '@exercism/codemirror-lang-wren':
         specifier: https://github.com/exercism/codemirror-lang-wren
         version: https://codeload.github.com/exercism/codemirror-lang-wren/tar.gz/e20b07b350e800d3bd6bd0fbd2f54f16c83fc3b6
+      '@exercism/codemirror-lang-yamlscript':
+        specifier: ^1.0.2
+        version: 1.0.2
+      '@exercism/codemirror-lang-zig':
+        specifier: ^1.0.3
+        version: 1.0.3
       '@exercism/highlightjs-8th':
         specifier: ^1.0.0
         version: 1.0.0(typescript@4.9.5)
@@ -373,17 +505,14 @@ importers:
         specifier: ^7.3.0
         version: 7.3.0
       '@lezer/common':
-        specifier: ^1.5.2
-        version: 1.5.2
+        specifier: ^1.5.7
+        version: 1.5.7
       '@lezer/highlight':
-        specifier: ^1.2.3
-        version: 1.2.3
+        specifier: ^1.2.5
+        version: 1.2.5
       '@mux/mux-player-react':
         specifier: ^3.13.3
         version: 3.13.4(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      '@plutojl/lang-julia':
-        specifier: ^0.12.1
-        version: 0.12.2
       '@popperjs/core':
         specifier: ^2.11.8
         version: 2.11.8
@@ -470,16 +599,10 @@ importers:
         version: 3.9.1
       cm6-theme-basic-light:
         specifier: ^0.2.0
-        version: 0.2.0(@codemirror/language@6.12.4)(@codemirror/state@6.7.5)(@codemirror/view@6.43.15)(@lezer/highlight@1.2.3)
+        version: 0.2.0(@codemirror/language@6.12.4)(@codemirror/state@6.7.5)(@codemirror/view@6.43.15)(@lezer/highlight@1.2.5)
       codemirror:
         specifier: ^6.0.1
         version: 6.0.2
-      codemirror-lang-elixir:
-        specifier: https://github.com/sachinraja/codemirror-lang-elixir
-        version: https://codeload.github.com/sachinraja/codemirror-lang-elixir/tar.gz/bc0e5af9a57aa5b4cff33bd83aea753106079354(@codemirror/language@6.12.4)
-      codemirror-lang-jq:
-        specifier: ^1.0.0
-        version: 1.0.0
       codemirror-readonly-ranges:
         specifier: ^0.1.0-alpha.2
         version: 0.1.0-alpha.2(@codemirror/state@6.7.5)(@codemirror/view@6.43.15)
@@ -612,9 +735,6 @@ importers:
       mousetrap:
         specifier: ^1.6.5
         version: 1.6.5
-      nim-codemirror-mode:
-        specifier: ^0.3.0
-        version: 0.3.0(codemirror@6.0.2)
       pluralize:
         specifier: ^8.0.0
         version: 8.0.0
@@ -1619,9 +1739,6 @@ packages:
   '@codemirror/commands@6.11.1':
     resolution: {integrity: sha512-O/4hG3SC1YwcmQ0d2UVNDs+AsaNWd1iHVxbTeEBuqH+6bExAiPK3iS/BvpY6rZGURALv4ZD3sIgcCmRvw3ehBg==}
 
-  '@codemirror/lang-cpp@6.0.3':
-    resolution: {integrity: sha512-URM26M3vunFFn9/sm6rzqrBzDgfWuDixp85uTY49wKudToc2jTHUrKIGGKs+QWND+YLofNNZpxcNGRynFJfvgA==}
-
   '@codemirror/lang-css@6.3.1':
     resolution: {integrity: sha512-kr5fwBGiGtmz6l0LSJIbno9QrifNMUusivHbnA1H6Dmqy4HZFte3UAICix1VuKo0lMPKQr2rqB+0BkKi/S3Ejg==}
 
@@ -1631,26 +1748,14 @@ packages:
   '@codemirror/lang-html@6.4.12':
     resolution: {integrity: sha512-pw2ReWKUqSkbvh76RAT4NYxiogRu+PWkR2ukAwO9uOgrm8uipkzjtKKtNpyeAQwHOqxEeSvAXZ6vr3AfyB9y/w==}
 
-  '@codemirror/lang-java@6.0.2':
-    resolution: {integrity: sha512-m5Nt1mQ/cznJY7tMfQTJchmrjdjQ71IDs+55d1GAa8DGaB8JXWsVCkVT284C3RTASaY43YknrK2X3hPO/J3MOQ==}
-
   '@codemirror/lang-javascript@6.2.5':
     resolution: {integrity: sha512-zD4e5mS+50htS7F+TYjBPsiIFGanfVqg4HyUz6WNFikgOPf2BgKlx+TQedI1w6n/IqRBVBbBWmGFdLB/7uxO4A==}
-
-  '@codemirror/lang-php@6.0.2':
-    resolution: {integrity: sha512-ZKy2v1n8Fc8oEXj0Th0PUMXzQJ0AIR6TaZU+PbDHExFwdu+guzOA4jmCHS1Nz4vbFezwD7LyBdDnddSJeScMCA==}
 
   '@codemirror/lang-python@6.2.1':
     resolution: {integrity: sha512-IRjC8RUBhn9mGR9ywecNhB51yePWCGgvHfY1lWN/Mrp3cKuHr0isDKia+9HnvhiWNnMpbGhWrkhuWOc09exRyw==}
 
-  '@codemirror/lang-rust@6.0.2':
-    resolution: {integrity: sha512-EZaGjCUegtiU7kSMvOfEZpaCReowEf3yNidYu7+vfuGTm9ow4mthAparY5hisJqOHmJowVH3Upu+eJlUji6qqA==}
-
   '@codemirror/lang-sql@6.10.0':
     resolution: {integrity: sha512-6ayPkEd/yRw0XKBx5uAiToSgGECo/GY2NoJIHXIIQh1EVwLuKoU8BP/qK0qH5NLXAbtJRLuT73hx7P9X34iO4w==}
-
-  '@codemirror/lang-yaml@6.1.3':
-    resolution: {integrity: sha512-AZ8DJBuXGVHybpBQhmZtgew5//4hv3tdkXnr3vDmOUMJRuB6vn/uuwtmTOTlqEaQFg3hQSVeA90NmvIQyUV6FQ==}
 
   '@codemirror/language@6.12.4':
     resolution: {integrity: sha512-1q4PaT+o6PbgpkJt4Q8Fv5XJxTy4FUZ4MWETtyiDw3J0Pyr9E2vqcKL+k9wcvjNTIsauxvE7OfmWj3FRPHQ76A==}
@@ -1733,27 +1838,174 @@ packages:
   '@exercism/codemirror-lang-arturo@1.0.0':
     resolution: {integrity: sha512-yBDaHHzQ2UiRcWGDpLbX5lXz6iuqYXuZI0aRK4Gt2HFdutqTRWgV1Pius922fLXTKwNiCH4Cv6Gsr/S1ILqrQw==}
 
+  '@exercism/codemirror-lang-assembly@1.0.1':
+    resolution: {integrity: sha512-j5DE99Dvhfk1867GES7FDgyVIWrKUVKgT291rC90ZT2uFv8kLFdNWoOR5NWw2XZ1sTeN+tlQKfqeTtw9K5LPtQ==}
+
   '@exercism/codemirror-lang-awk@3.0.0':
     resolution: {integrity: sha512-doUc4KbIXwQwyH90nqH+IUTskWj2fm2eyPIlql+/VE9YbHXGwKk1m5nxVv0VGN6OfYVIDFRm+0lP4bktyDVxHw==}
+
+  '@exercism/codemirror-lang-cfml@1.0.2':
+    resolution: {integrity: sha512-dEjk2+f+4D0pF4a6Bm6onpP9e3815eS7KbkVv2gdZ9PrPdpX/1BfIjcB78k1h4kM8S8KjQ8p5/sWHgnKxOd/Vw==}
+
+  '@exercism/codemirror-lang-clojure@1.0.1':
+    resolution: {integrity: sha512-4PfmckzcvQVhgb5yuLjInRf6zN3tJhfjphJr1fkIV9ObeOFReDmWQvQo+dZBDUMA6SJ2KVfjSdorLY28Apt5ig==}
+
+  '@exercism/codemirror-lang-cobol@1.0.3':
+    resolution: {integrity: sha512-LYG8loQQbo7EAflykbRkSWwogwPIr+ftU8PMvHu3OUArIrp88xPyILy1yaKhbE3Fkc7ETy9gQqHxRq6NXu6RGw==}
+
+  '@exercism/codemirror-lang-coffeescript@1.0.2':
+    resolution: {integrity: sha512-L4S/a3FmWgoaLjYdvaD06v0H2uiOP0u5jST5+5toXRj3aareMAM7f4Q2bVCdJKRpXynjt538Kig6F28La34IKg==}
+
+  '@exercism/codemirror-lang-cpp@1.0.2':
+    resolution: {integrity: sha512-l6TBg5QusYQX7ef2zFqNWvEX1cyMtTwUF8caW9E0C1bN0ffvAPQ5W0TP9V3xhmoPWF+FF11MXYmkZ2f75vn83Q==}
+
+  '@exercism/codemirror-lang-crystal@1.0.2':
+    resolution: {integrity: sha512-MSUpezZQRMV7RGvxo6Jea0JPNGIEdjWjBD8PAgHCNhS6U+07CZlIMV8k7SCkl4nO5Jjuxbt3oHxBJ1V3nHr2uw==}
+
+  '@exercism/codemirror-lang-csharp@1.0.2':
+    resolution: {integrity: sha512-/RlkosuwHqO++nGvoVuPsyLP0kmaj2rRAvtnDep3XVZ7Ph2T0P3FJAqbfLC5gJrm9wdD4vpEKo7qBMD3FshkQQ==}
+
+  '@exercism/codemirror-lang-d@1.0.2':
+    resolution: {integrity: sha512-uZ3uunGKaRiB4NwCpp4Vm0MMEdKWF7GvOM9U0SaEB4u3BKT33HR7W6+Z8c4vJs2TrH14IbbhTXsWSXJVHwSl0Q==}
+
+  '@exercism/codemirror-lang-dart@1.0.1':
+    resolution: {integrity: sha512-YBP221Uhdd+KcouAEhwFYQeywWy/VbZLz4qzO46WU5Ku2CXeqdDXHAGBuCu0rPsgVeNqsH+IIKwfcHLMz/p0NQ==}
+
+  '@exercism/codemirror-lang-elixir@1.0.2':
+    resolution: {integrity: sha512-SiVTcyWNL5Vlh7UePyuo9rZm93zJrWq25Rn4y4xzM+e42sZUjcVWE2dU7uoS2hcvZWsiUzdxQ4vUi3r4/oy0Pw==}
+
+  '@exercism/codemirror-lang-elm@1.0.2':
+    resolution: {integrity: sha512-2Bx8sB0A6Q2kYj3LOr+5ZNQ6+8q96qk3vKRv1KO7zcvEbHxqAUTBIsK9/8lZAKm4ck+JTJHn07K5ImKgNkGApw==}
+
+  '@exercism/codemirror-lang-erlang@1.0.2':
+    resolution: {integrity: sha512-F2Ipn5zysByc3OW+X/1nDQU7MmRyjGE8u7Exc/yE/D1jjaRqTb/8YRsJEuWl2IUf5GCvlNfLmi/9J4KdbXs8jw==}
+
+  '@exercism/codemirror-lang-factor@1.0.1':
+    resolution: {integrity: sha512-4+EH978pPEchV/SZHnKjiIAl3Ey5VQ6uxIkSC4NshORLvVrcaa8vTjPSYSIJeKSrx8CSg34WXz4gw7JmZOzmkA==}
+
+  '@exercism/codemirror-lang-fortran@1.0.1':
+    resolution: {integrity: sha512-98hneDfJK3E32HObhHQym3Kn7FZabzTJMMwHp0Oh6erX+GiaBxsaigwdjAu5NwPwakMcFutAgbEJQYgfW5k5JQ==}
+
+  '@exercism/codemirror-lang-fsharp@1.0.3':
+    resolution: {integrity: sha512-iNZq9EH+r6GrlhhtcOjBgFEeFcRXIi2DB+2gT3JbB795ROUKTJ189PQD+r3yqekz40eMQ2goF5qo/4227+UNRg==}
 
   '@exercism/codemirror-lang-gleam@2.0.1':
     resolution: {integrity: sha512-vl4wJ7ayMb71PBJKkA8dQev0KLTWazTIKs/zM3xQWaBQhGu9loyca9nQqpfmWAyxvkph0X/a8AJBF5C6w/8EGw==}
 
+  '@exercism/codemirror-lang-groovy@1.0.1':
+    resolution: {integrity: sha512-DrIQys8YrxNzMSsA42an5ocQ2FkGUIM8y0rChijOf2UPCprqL/nXJwBcpPyrRkOkhkFejAqa81iNl6/XbDkoCQ==}
+
+  '@exercism/codemirror-lang-haskell@1.0.2':
+    resolution: {integrity: sha512-kHN+3acGF5SIItHfgE05wPDYNQj3Y7e7MEUxma9eoaMv32uUpcsx1QSBwYyDm/LwFfHzNt0m00tzGRCk3QfkJw==}
+
+  '@exercism/codemirror-lang-java@1.0.1':
+    resolution: {integrity: sha512-aLsJmaKOizwn5UCyvV+1DCGBj56NjVMtl63sf9XJcHl6ADcfKch8t6wWgRprYmpHRB0BLFXuSYahwu83csSp+A==}
+
   '@exercism/codemirror-lang-jikiscript@0.0.22':
     resolution: {integrity: sha512-Ta0/us3XHg/7gemaEClnjIowQtOGjBzRRct3zoC9b5HORZdIb56LXRpP2S8v04D/u3ovdc2OC/1VcherHG0Uug==}
+
+  '@exercism/codemirror-lang-jq@1.0.1':
+    resolution: {integrity: sha512-rCrTw+tEmzDSaOhOC/JNV61/0Oqg6TMZYA7VcynqXMjdwQUTZtYdC4YO1unK27HxO4AL97/C3gjf5bz2K5+4sg==}
+
+  '@exercism/codemirror-lang-julia@1.0.2':
+    resolution: {integrity: sha512-6hNq+NzKCWya4ohtUX2KACo2/Dzd4iRozHsFK1EUjUUkk2UIo0LYQISOAHpIs8x3vVYRnfRBCqxfrxQcvm+lQw==}
+
+  '@exercism/codemirror-lang-kotlin@1.0.2':
+    resolution: {integrity: sha512-9EdQ/ue9iNQ/qjynzcnNpBIViweSaKXEiXSTrfoDYBmwq7JnIq3oabMq/ohEWw1oJg38e6p9YyJmQ39NxmnUVA==}
 
   '@exercism/codemirror-lang-lean@1.0.1':
     resolution: {integrity: sha512-JfLsiMrjpakCTjk0LvOm00JHBkJycSoLnBhbpCldtUGyxjhYyv+kfdwpaElIBnGsoJ67TcJn7iPXbL0lSGk/NA==}
 
+  '@exercism/codemirror-lang-lisp@1.0.1':
+    resolution: {integrity: sha512-gJkYDmOv+sdTCuqhtTb5oKPd0XueyaWQPLxrGaPJLFPsy+3cUG+Ss7Kr77oMzTwXEPzMlKKTpT/3IIT2AZhv9w==}
+
+  '@exercism/codemirror-lang-lua@1.0.2':
+    resolution: {integrity: sha512-ZfzDBo8RE/pw7KYuUs6d1I1Hn896/4U+UXI6MRQ1WjgigHfBXHUS2xNKdieiWM9dd0zKZdO0REAxEDIwiohXqQ==}
+
   '@exercism/codemirror-lang-moonscript@2.0.0':
     resolution: {integrity: sha512-oTqpmEYM6U2Zi5j/Xa+vCC2xNJ8wYiYmqxVVQwI8Epjy4DfvkH5lEgAR97leejtrhQwPf4wSSeiwEk4o8LXlnw==}
+
+  '@exercism/codemirror-lang-nim@1.0.1':
+    resolution: {integrity: sha512-lbM1kX1U/+pttkUbPlDTZ1JiAEXBPJuyNXBd5i1IJ8mENycD8F2RWGtcZ9NJeKdaUPu9dUhnI1IphyJjK385gA==}
+
+  '@exercism/codemirror-lang-ocaml@1.0.2':
+    resolution: {integrity: sha512-5HDEtQ11/p+13qV/brBMxzUc1x6ICLbbuFT0yPo1Mc/P1ztBeJVqA68lSaYep0Cyj6iYIOd/5SWgHvcYTOGXWg==}
+
+  '@exercism/codemirror-lang-pascal@1.0.2':
+    resolution: {integrity: sha512-KrfxTB5aQ96O+mpULoUo3c58n+7wFfaYbAKhIGKlTT4DeyjE1lVeKPkT6eZ6SM+WxMe5gDo/LnRsAkg3C9y2mQ==}
+
+  '@exercism/codemirror-lang-perl@1.0.3':
+    resolution: {integrity: sha512-w2tXpYmADM6gmNivTZxG2jNijU3AP5EVWzzhhzaE+qTNUAcvnoIbhA5yiO8uZMZg/BuUkoC6lrRdi+C6ktcDqQ==}
+
+  '@exercism/codemirror-lang-pharo-smalltalk@1.0.1':
+    resolution: {integrity: sha512-D012MMRPFkkNshP8qFZ2Q4rMZH6+etmbv8YCGedptibGvwHK4/E/luukBK8xvKxILkY81PcgCRzl9J0zTpR80g==}
+
+  '@exercism/codemirror-lang-php@1.0.1':
+    resolution: {integrity: sha512-8CnhsdXwScVEVP81UNJTC6As8U+AYwJt68hwy5y56wwCmuaV9hz53gAlrPhHCXY5JJ0yxPQXOjb5QdOTeyx4Aw==}
+
+  '@exercism/codemirror-lang-powershell@1.0.2':
+    resolution: {integrity: sha512-lKSFprqOGDK4ZgO6MNUO5iJo8fjDkynNIyK9ZodxWjE54epV8GZ80kq27/uKJgCRaKoODn3neuItvm8U3SjYlw==}
+
+  '@exercism/codemirror-lang-purescript@1.0.2':
+    resolution: {integrity: sha512-PMBStmvEDhTBI66u8rorjbtfBWd5tCj13zudwE0oFmFkToTzPWxOph81FTiywGCU6vYK+mlbo3MoW7JOcgaH+Q==}
+
+  '@exercism/codemirror-lang-r@1.0.2':
+    resolution: {integrity: sha512-mNGke38rMcppblF7Od/RVxEW8fZ2AX32tmnze3AJUWc1sId1kM6tDWaeEBGUCp+7U4k6PWRSbg4KjjWLblHMHw==}
+
+  '@exercism/codemirror-lang-raku@1.0.1':
+    resolution: {integrity: sha512-n0LGwdRKQVFtS60+RReVpL28W6pJqMy/vfwJLFBCGVVS4Gqxsc7uOpdfDphjQY7Y2vq8i4M3aZ21sfbq1LnX1A==}
+
+  '@exercism/codemirror-lang-reasonml@1.0.2':
+    resolution: {integrity: sha512-zojntV673nhrry8Hi2ob0NCP5f25NUG6bt7I5LsCMAvEB+hFDhLmmeIxsI3jWsa++SOAbV8gozgCzaCiDoBZCg==}
+
+  '@exercism/codemirror-lang-roc@1.0.1':
+    resolution: {integrity: sha512-ZTX6vqKRSr9nvhNe6lHfrdU2slE+06HDPklplC2QvK03LZvKDcIbMsXhqGAooNeFHmhCuTnuO+aS9SyDUzU0ug==}
+
+  '@exercism/codemirror-lang-ruby@1.0.2':
+    resolution: {integrity: sha512-V7ItdQBQ0xlA8O0qMgynJbGNBE/vzSvtHyr6MgzSshT58/lUjlLhGTuxhMHWMmMIJ791j2lnyskySEClQkfoDg==}
+
+  '@exercism/codemirror-lang-rust@1.0.2':
+    resolution: {integrity: sha512-fUEviZvrjwv5vPnnOkD2hcJEwdWo7Z0k2hsOG7K7cejuuU9zeb1hPZgYeVLcSaTfnp38HkS12eoKCkY5rut6WA==}
+
+  '@exercism/codemirror-lang-scala@1.0.2':
+    resolution: {integrity: sha512-V2jub5iffLEd63B3uxOmOp1bUKlj21Anl+Cho+Al8kjZLbtHqGDbpA0pISJKD+6nXwWy81REq95ChJ9V2CVK6A==}
+
+  '@exercism/codemirror-lang-scheme@1.0.1':
+    resolution: {integrity: sha512-hpsDMuIFVODBkj7la74PLx2uNs49QAD6BkHwalFLd5yQBZlWjYGpinZHUaZMDCTCyCoLP7zizKMccrC0GWgWZw==}
+
+  '@exercism/codemirror-lang-shell@1.0.1':
+    resolution: {integrity: sha512-NmxPoQkkXeWFBpOG0zwJ1FS+D8tEWT7vKU80Wo7P1UdLAHP0DCU79yG9VM92oifpYRFfTFXyle0aw7S7Wyk82A==}
+
+  '@exercism/codemirror-lang-sml@1.0.2':
+    resolution: {integrity: sha512-rbUxGE9Evef7dntfHPCwbINUAympsGCGrj98hDXeC4/TX/KZbxk4Dq+UdN3r9/GnGBt+r7pCqh2HanPDvpeGmw==}
+
+  '@exercism/codemirror-lang-swift@1.0.2':
+    resolution: {integrity: sha512-HNqXQmj1X1nuFyRa9YWykbNbI4DgzrUwbD0vujZpU7dLMeYbyw1Kpjxp++HAMWLxiWJQY5zG+HfxHORlm2bQJA==}
+
+  '@exercism/codemirror-lang-tcl@1.0.1':
+    resolution: {integrity: sha512-AHzdHr5Vx8eLD0tqseoWuBQwWwNa/sraQN7YII10EfS1CUrfYUHwzjpgUi35q2FnunFwmZ51CwYouUCYXDVtug==}
 
   '@exercism/codemirror-lang-uiua@1.0.0':
     resolution: {integrity: sha512-Hc/Ppb7Z6MQKgq0rEIPcqtpCNZtY8pROUFRY0ijErB68dXVQeFAXSJci8dqk7qt0jt+22RtEvFy4rfEmS7lmuA==}
 
+  '@exercism/codemirror-lang-unison@1.0.2':
+    resolution: {integrity: sha512-6qgxWnC3jj8qLIoB9fdsWIhbqbK6V+jJvQ1goxq6eyEzsfnyapOVS9tpkwt0rUBMUd3OZXyUNziVTwp4IFeOrw==}
+
+  '@exercism/codemirror-lang-vbnet@1.0.2':
+    resolution: {integrity: sha512-GlGoMyGUlE3OpKYRRjrLsTqTi+OsdAddMhDbV/6qvWZyGKVh/ezzlYfh2vG3RSRdjYok6tXvVV16nnkTDLR2gQ==}
+
+  '@exercism/codemirror-lang-wast@1.0.2':
+    resolution: {integrity: sha512-RVgRx8jppnm67CqU2n/dgJNDpjVkjIUH04BvT1qT7+9aY3Zv/6iEBraY94B1Y93eosqRk027lKLhk8tywitQsg==}
+
   '@exercism/codemirror-lang-wren@https://codeload.github.com/exercism/codemirror-lang-wren/tar.gz/e20b07b350e800d3bd6bd0fbd2f54f16c83fc3b6':
     resolution: {gitHosted: true, integrity: sha512-5rGOKQGhu1Gy8b2xmt5PIjw8nNt1uh5q3Pejsn1lXK163Zt0KC96mM44ZS7LtSt4NULfjVa3nIk2JCmIiQ7TOg==, tarball: https://codeload.github.com/exercism/codemirror-lang-wren/tar.gz/e20b07b350e800d3bd6bd0fbd2f54f16c83fc3b6}
     version: 1.0.0
+
+  '@exercism/codemirror-lang-yamlscript@1.0.2':
+    resolution: {integrity: sha512-uMBb5wmYxw6fS15Y1KIDYVCITiBPhUY70vmdGR8kR1aJjDCiKZdLBwxVP043AbWOfUulgtfewqldvYyMq4CbUA==}
+
+  '@exercism/codemirror-lang-zig@1.0.3':
+    resolution: {integrity: sha512-NPniYEfum6cbSs4lx+wQk7T+GePxhWf8x8XSI/u6c66VWc8D+SUsLJPi759wEHcXODRPm2ifrhPspjM+HdKSHQ==}
 
   '@exercism/highlightjs-8th@1.0.0':
     resolution: {integrity: sha512-trmIV73YNgdBGYDRwT9HOfwiomBELPqDGD73tXsxMXGlPGLWUSNCPIBUlTKp9Y1FDRV4kOoewYEMt32R4hPglw==}
@@ -1868,6 +2120,21 @@ packages:
 
   '@exercism/javascript-browser-test-runner@3.0.0':
     resolution: {integrity: sha512-c7+ixtrp8Iq6bOf7rYPfa2024KR7CI447fKVBL9+AWFn/J5cge/DrlOY5TGixuJf5rV92u//ePSlY/zoCmHHGQ==}
+
+  '@exercism/lezer-cpp@1.0.1':
+    resolution: {integrity: sha512-zYaJIuWzQhAH6E9pBai3LMiUkJBeH/Faob7Xb6hpe25IGQ0BQVJ60EPQ5x2Fbc+JSlQtunPFzSAu/arwh3QOjw==}
+
+  '@exercism/lezer-java@1.0.1':
+    resolution: {integrity: sha512-W+MBgYE5Vap6W8+zoHp2rzc1v+KD+CT0C0OAgDEk7Irizu8/oJygY0j2VJBM9OD6AUtaWbpB2xSMzErSgV5YrA==}
+
+  '@exercism/lezer-julia@1.0.1':
+    resolution: {integrity: sha512-oA82dUNbF0/nmv5jlXHHHXZC+zjgsEXsAvkoPl9krvFQSTR7m49Y1Ed+UEyJB3oe+C5gvstmJ584/2l9ecE9dw==}
+
+  '@exercism/lezer-php@1.0.1':
+    resolution: {integrity: sha512-7pryNfXFFqDGdi6BvyhECPDaJ+rkwCgPL4HK0XV+7neTiBUWwU1IQU7qgAqnM0xoda3tIH8MKy5PjgJGi2gT7Q==}
+
+  '@exercism/lezer-zig@1.0.2':
+    resolution: {integrity: sha512-+6GjwleUCr86uRqPcrz41FHIIfQ/J+R3lTgdQHm3GVemanaXYeJJEAqlWg/brTJ8a9JdQZaSGXdQD3IdLXiW9Q==}
 
   '@exercism/twine2-story-format@https://codeload.github.com/exercism/twine2-story-format/tar.gz/32d6be1cb5a271ec4b61c3fe55b27e2f7df36255':
     resolution: {gitHosted: true, integrity: sha512-kDgUcPhS/4coJ867LvTFHYc0QFtzL8kyWed6USSQIJG9lwGQdLMy+Q3gPCYnM1Y40vyg7wueKc0ls4IzwJaTpg==, tarball: https://codeload.github.com/exercism/twine2-story-format/tar.gz/32d6be1cb5a271ec4b61c3fe55b27e2f7df36255}
@@ -2031,11 +2298,8 @@ packages:
   '@leanprover/unicode-input@0.1.13':
     resolution: {integrity: sha512-MzE7MoYAuBsHlvilu+GYMo7XW/5aICqH3l2f80WgYfxO6sptQ3L7wgCeqghnPtd4flncAPYXx0duE+BYu6lROw==}
 
-  '@lezer/common@1.5.2':
-    resolution: {integrity: sha512-sxQE460fPZyU3sdc8lafxiPwJHBzZRy/udNFynGQky1SePYBdhkBl1kOagA9uT3pxR8K09bOrmTUqA9wb/PjSQ==}
-
-  '@lezer/cpp@1.1.6':
-    resolution: {integrity: sha512-vh9gWWJOXFVY8HBHK3Twzq8MgwG2iN4GSyzBP9sCGTe37P15x2R14VaBQk0VA0ezTRN1KHYBBsHhvpGZ2Xy/pA==}
+  '@lezer/common@1.5.7':
+    resolution: {integrity: sha512-3+3PN+M/3xSjrlQz8/wBPOl+JYGJ+G37ZszHfnhphFwj41qPUPxsz4WEic3ZyVpL23rX1qefaGqz0lA7jGUqwg==}
 
   '@lezer/css@1.3.7':
     resolution: {integrity: sha512-ZuliDOBDNr/WPUL87qyN1BOeAv/ZuF2UxG8xJnlTp+R6ltQo/ybXyIqMK4j3H9bhOCq56mD+yL+dwWdrNOp+oA==}
@@ -2043,32 +2307,23 @@ packages:
   '@lezer/go@1.0.1':
     resolution: {integrity: sha512-xToRsYxwsgJNHTgNdStpcvmbVuKxTapV0dM0wey1geMMRc9aggoVyKgzYp41D2/vVOx+Ii4hmE206kvxIXBVXQ==}
 
-  '@lezer/highlight@1.2.3':
-    resolution: {integrity: sha512-qXdH7UqTvGfdVBINrgKhDsVTJTxactNNxLk7+UMwZhU13lMHaOBlJe9Vqp907ya56Y3+ed2tlqzys7jDkTmW0g==}
+  '@lezer/highlight@1.2.5':
+    resolution: {integrity: sha512-O1GMVKgtf5YspFaRzpmqkVgMtIk2HG9uMAbH6wdAIdNh3TVzCsch/+cRi+6l2//UGDKe6NB9BW3cvuR5ezMQ0w==}
 
   '@lezer/html@1.3.13':
     resolution: {integrity: sha512-oI7n6NJml729m7pjm9lvLvmXbdoMoi2f+1pwSDJkl9d68zGr7a9Btz8NdHTGQZtW2DA25ybeuv/SyDb9D5tseg==}
 
-  '@lezer/java@1.1.4':
-    resolution: {integrity: sha512-gQylJ2xHV2xXsVqtnAcJrcROvLZJaQiC0tR//+q0k961BxqvyYttusPkJ8d9T1fPDJKHJW2etUH8XbIn9jhVUg==}
-
   '@lezer/javascript@1.5.5':
     resolution: {integrity: sha512-sWg4yX1J6XW67AaAynVt0iwF0M5c+np36TEu+P2ifAJ8haRYvHnWDV28r1jdwnJehWCwXECutAUy56K4RBZIyg==}
 
-  '@lezer/lr@1.4.10':
-    resolution: {integrity: sha512-rnCpTIBafOx4mRp43xOxDJbFipJm/c0cia/V5TiGlhmMa+wsSdoGmUN3w5Bqrks/09Q/D4tNAmWaT8p6NRi77A==}
-
-  '@lezer/php@1.0.6':
-    resolution: {integrity: sha512-QJ2xNXPmsm/Z3IpThq8fnJrEIVpxhsIoj6GZBW0JYEd/l9zxpJZW216X4fzqQY4vgpdGIumypvI4uQjd4tnYtw==}
+  '@lezer/lr@1.4.13':
+    resolution: {integrity: sha512-Ez6qF9rXdnR/7hTcA6kHq1uTcPV+17hyUFjiHBVYNi0a81TgbkC0SwiNvxcuUMkvX7phuhTHo+QAXh9L2kjGdg==}
 
   '@lezer/python@1.1.19':
     resolution: {integrity: sha512-MhQIURHRytsNzP/YXnqpYKW6la6voAH3kyplTOOiCdjyFY6cWWGFVmYVdHIPrElqSDf4iCDktQCockB9FxuhzQ==}
 
   '@lezer/rust@1.0.3':
     resolution: {integrity: sha512-XxErOjZzQ7yJt1agUT4fu9qQvESZ3acgoxpPaPTPOiUx+duCjaVAtZGFIgphkHxlN05djdVAIOy/wItShMEjqQ==}
-
-  '@lezer/yaml@1.0.4':
-    resolution: {integrity: sha512-2lrrHqxalACEbxIbsjhqGpSW8kWpUKuY6RHgnSAFZa6qK62wvnPxA8hGOwOoDbwHcOFs5M4o27mjGu+P7TvBmw==}
 
   '@marijn/find-cluster-break@1.0.4':
     resolution: {integrity: sha512-Wy0V7+SGUjnF9/TkiM1hKVDPj7jKXduPNboMVtHTA8dySMURWqfg/JZ9E2Sq8JgSJmkl7k7Qe9FLeMSrSraWmQ==}
@@ -2115,12 +2370,6 @@ packages:
 
   '@open-draft/until@1.0.3':
     resolution: {integrity: sha512-Aq58f5HiWdyDlFffbbSjAlv596h/cOnt2DO1w3DOC7OJ5EHs0hd/nycJfiu9RJbT6Yk6F1knnRRXNSpxoIVZ9Q==}
-
-  '@plutojl/lang-julia@0.12.2':
-    resolution: {integrity: sha512-eDrLq9d4TRem7H+VIogxBOrrw2j8xq51gpvigAPod6hGVpXVPmgiIW4RTKFxm5QVzBOHbIOiOTMrA5NtU9M7ow==}
-
-  '@plutojl/lezer-julia@0.12.7':
-    resolution: {integrity: sha512-SoekvJsVY/vTIQKRgHamRJG9PSeQacXG48tqsYzemBT921Vfh/WjU5Ck+T+K7dtR6Td5/11WakxXl9+dpLGh7w==}
 
   '@popperjs/core@2.11.8':
     resolution: {integrity: sha512-P1st0aksCrn9sGZhp8GMYwBnQsbvAWsZAX44oXNNvLHGqAOcoVxmjZiohstwQ7SqKnbR47akdNi+uleWD8+g6A==}
@@ -2977,15 +3226,6 @@ packages:
   co@4.6.0:
     resolution: {integrity: sha512-QVb0dM5HvG+uaxitm8wONl7jltx8dqhfU33DcqtOZcLSVIKSDDLDi7+0LbAKiyI8hD9u42m2YxXSkMGWThaecQ==}
     engines: {iojs: '>= 1.0.0', node: '>= 0.12.0'}
-
-  codemirror-lang-elixir@https://codeload.github.com/sachinraja/codemirror-lang-elixir/tar.gz/bc0e5af9a57aa5b4cff33bd83aea753106079354:
-    resolution: {gitHosted: true, integrity: sha512-XkCuKKj5sI1r3clYD+7a+wOj3eIlmJb16dLA7MNB932pJCTz7RUW/ijhPqwyo5YoaM6FYYdZZbYlM3fi98tgQg==, tarball: https://codeload.github.com/sachinraja/codemirror-lang-elixir/tar.gz/bc0e5af9a57aa5b4cff33bd83aea753106079354}
-    version: 3.0.1
-    peerDependencies:
-      '@codemirror/language': ^6.2.1
-
-  codemirror-lang-jq@1.0.0:
-    resolution: {integrity: sha512-oE0kFbhPQekIykUMty9gN9SoijER5gScGbX+b1GYAUp+XtAekP/NPyUHNiFG3OeqGK/B3NWO0di2CYij9Pf48A==}
 
   codemirror-readonly-ranges@0.1.0-alpha.2:
     resolution: {integrity: sha512-PjT/gDAn9cm7wN/YigxgBMsxYbO52bvPQLbN8dXG9seHNANNE9KELteFaS00/+1UR4fAnCq7Ueh+KmRTlPgFTw==}
@@ -4607,6 +4847,9 @@ packages:
     resolution: {integrity: sha512-+bT2uH4E5LGE7h/n3evcS/sQlJXCpIp6ym8OWJ5eV6+67Dsql/LaaT7qJBAt2rzfoa/5QBGBhxDix1dMt2kQKQ==}
     engines: {node: '>= 0.8.0'}
 
+  lezer-elixir@1.1.4:
+    resolution: {integrity: sha512-Gld+o5Lh0+vQ5OzIxWnDhsdUdCqQcZ1Zsh+B/jySTuQYVnLXE+r/WgWa/CpOw4lz4nIznVptsIrLNIL29t0cGg==}
+
   lie@3.1.1:
     resolution: {integrity: sha512-RiNhHysUjhrDQntfYSfY4MU24coXXdEOgw9WGcKHNeEwffDYbF//u87M1EWaMGzuFoSbqW0C9C6lEEhDOAswfw==}
 
@@ -4822,11 +5065,6 @@ packages:
 
   nice-try@1.0.5:
     resolution: {integrity: sha512-1nh45deeb5olNY7eX82BkPO7SSxR5SSYJiPTrTdFUVYwAl8CKMA5N9PjTYkHiRjisVcxcQ1HXdLhx2qxxJzLNQ==}
-
-  nim-codemirror-mode@0.3.0:
-    resolution: {integrity: sha512-I023hB2XIX58MrO6WsQGZrXbWb5MURJT0jeSqdhQgtO95YzzRAtNQiudugkFiWu+E3xHBLosw4BxIoMs7wyD7g==}
-    peerDependencies:
-      codemirror: ^5.56.0
 
   node-exports-info@1.6.2:
     resolution: {integrity: sha512-kXs9Go0cah0qHVV2v389IXQLdLCeE1xfFtjOAF+iobu0OIoG1pje8At2vMHyaPMiPMnG/LWP50twML21eMcAag==}
@@ -7340,26 +7578,21 @@ snapshots:
       '@codemirror/language': 6.12.4
       '@codemirror/state': 6.7.5
       '@codemirror/view': 6.43.15
-      '@lezer/common': 1.5.2
+      '@lezer/common': 1.5.7
 
   '@codemirror/commands@6.11.1':
     dependencies:
       '@codemirror/language': 6.12.4
       '@codemirror/state': 6.7.5
       '@codemirror/view': 6.43.15
-      '@lezer/common': 1.5.2
-
-  '@codemirror/lang-cpp@6.0.3':
-    dependencies:
-      '@codemirror/language': 6.12.4
-      '@lezer/cpp': 1.1.6
+      '@lezer/common': 1.5.7
 
   '@codemirror/lang-css@6.3.1':
     dependencies:
       '@codemirror/autocomplete': 6.20.4
       '@codemirror/language': 6.12.4
       '@codemirror/state': 6.7.5
-      '@lezer/common': 1.5.2
+      '@lezer/common': 1.5.7
       '@lezer/css': 1.3.7
 
   '@codemirror/lang-go@6.0.1':
@@ -7367,7 +7600,7 @@ snapshots:
       '@codemirror/autocomplete': 6.20.4
       '@codemirror/language': 6.12.4
       '@codemirror/state': 6.7.5
-      '@lezer/common': 1.5.2
+      '@lezer/common': 1.5.7
       '@lezer/go': 1.0.1
 
   '@codemirror/lang-html@6.4.12':
@@ -7378,14 +7611,9 @@ snapshots:
       '@codemirror/language': 6.12.4
       '@codemirror/state': 6.7.5
       '@codemirror/view': 6.43.15
-      '@lezer/common': 1.5.2
+      '@lezer/common': 1.5.7
       '@lezer/css': 1.3.7
       '@lezer/html': 1.3.13
-
-  '@codemirror/lang-java@6.0.2':
-    dependencies:
-      '@codemirror/language': 6.12.4
-      '@lezer/java': 1.1.4
 
   '@codemirror/lang-javascript@6.2.5':
     dependencies:
@@ -7394,56 +7622,33 @@ snapshots:
       '@codemirror/lint': 6.9.8
       '@codemirror/state': 6.7.5
       '@codemirror/view': 6.43.15
-      '@lezer/common': 1.5.2
+      '@lezer/common': 1.5.7
       '@lezer/javascript': 1.5.5
-
-  '@codemirror/lang-php@6.0.2':
-    dependencies:
-      '@codemirror/lang-html': 6.4.12
-      '@codemirror/language': 6.12.4
-      '@codemirror/state': 6.7.5
-      '@lezer/common': 1.5.2
-      '@lezer/php': 1.0.6
 
   '@codemirror/lang-python@6.2.1':
     dependencies:
       '@codemirror/autocomplete': 6.20.4
       '@codemirror/language': 6.12.4
       '@codemirror/state': 6.7.5
-      '@lezer/common': 1.5.2
+      '@lezer/common': 1.5.7
       '@lezer/python': 1.1.19
-
-  '@codemirror/lang-rust@6.0.2':
-    dependencies:
-      '@codemirror/language': 6.12.4
-      '@lezer/rust': 1.0.3
 
   '@codemirror/lang-sql@6.10.0':
     dependencies:
       '@codemirror/autocomplete': 6.20.4
       '@codemirror/language': 6.12.4
       '@codemirror/state': 6.7.5
-      '@lezer/common': 1.5.2
-      '@lezer/highlight': 1.2.3
-      '@lezer/lr': 1.4.10
-
-  '@codemirror/lang-yaml@6.1.3':
-    dependencies:
-      '@codemirror/autocomplete': 6.20.4
-      '@codemirror/language': 6.12.4
-      '@codemirror/state': 6.7.5
-      '@lezer/common': 1.5.2
-      '@lezer/highlight': 1.2.3
-      '@lezer/lr': 1.4.10
-      '@lezer/yaml': 1.0.4
+      '@lezer/common': 1.5.7
+      '@lezer/highlight': 1.2.5
+      '@lezer/lr': 1.4.13
 
   '@codemirror/language@6.12.4':
     dependencies:
       '@codemirror/state': 6.7.5
       '@codemirror/view': 6.43.15
-      '@lezer/common': 1.5.2
-      '@lezer/highlight': 1.2.3
-      '@lezer/lr': 1.4.10
+      '@lezer/common': 1.5.7
+      '@lezer/highlight': 1.2.5
+      '@lezer/lr': 1.4.13
       style-mod: 4.1.4
 
   '@codemirror/legacy-modes@6.5.4':
@@ -7471,7 +7676,7 @@ snapshots:
       '@codemirror/language': 6.12.4
       '@codemirror/state': 6.7.5
       '@codemirror/view': 6.43.15
-      '@lezer/highlight': 1.2.3
+      '@lezer/highlight': 1.2.5
 
   '@codemirror/view@6.43.15':
     dependencies:
@@ -7568,8 +7773,16 @@ snapshots:
   '@exercism/codemirror-lang-arturo@1.0.0':
     dependencies:
       '@codemirror/language': 6.12.4
-      '@lezer/highlight': 1.2.3
-      '@lezer/lr': 1.4.10
+      '@lezer/highlight': 1.2.5
+      '@lezer/lr': 1.4.13
+
+  '@exercism/codemirror-lang-assembly@1.0.1':
+    dependencies:
+      '@codemirror/autocomplete': 6.20.4
+      '@codemirror/language': 6.12.4
+      '@lezer/common': 1.5.7
+      '@lezer/highlight': 1.2.5
+      '@lezer/lr': 1.4.13
 
   '@exercism/codemirror-lang-awk@3.0.0':
     dependencies:
@@ -7578,24 +7791,201 @@ snapshots:
       '@codemirror/lint': 6.9.8
       '@codemirror/state': 6.7.5
       '@codemirror/view': 6.43.15
-      '@lezer/common': 1.5.2
-      '@lezer/highlight': 1.2.3
-      '@lezer/lr': 1.4.10
+      '@lezer/common': 1.5.7
+      '@lezer/highlight': 1.2.5
+      '@lezer/lr': 1.4.13
       codemirror: 6.0.2
+
+  '@exercism/codemirror-lang-cfml@1.0.2':
+    dependencies:
+      '@codemirror/autocomplete': 6.20.4
+      '@codemirror/language': 6.12.4
+      '@lezer/highlight': 1.2.5
+      '@lezer/lr': 1.4.13
+
+  '@exercism/codemirror-lang-clojure@1.0.1':
+    dependencies:
+      '@codemirror/autocomplete': 6.20.4
+      '@codemirror/language': 6.12.4
+      '@codemirror/state': 6.7.5
+      '@lezer/common': 1.5.7
+      '@lezer/highlight': 1.2.5
+      '@lezer/lr': 1.4.13
+
+  '@exercism/codemirror-lang-cobol@1.0.3':
+    dependencies:
+      '@codemirror/autocomplete': 6.20.4
+      '@codemirror/language': 6.12.4
+      '@codemirror/state': 6.7.5
+      '@lezer/common': 1.5.7
+      '@lezer/highlight': 1.2.5
+      '@lezer/lr': 1.4.13
+
+  '@exercism/codemirror-lang-coffeescript@1.0.2':
+    dependencies:
+      '@codemirror/autocomplete': 6.20.4
+      '@codemirror/language': 6.12.4
+      '@lezer/highlight': 1.2.5
+      '@lezer/lr': 1.4.13
+
+  '@exercism/codemirror-lang-cpp@1.0.2':
+    dependencies:
+      '@codemirror/autocomplete': 6.20.4
+      '@codemirror/language': 6.12.4
+      '@codemirror/state': 6.7.5
+      '@exercism/lezer-cpp': 1.0.1
+      '@lezer/common': 1.5.7
+
+  '@exercism/codemirror-lang-crystal@1.0.2':
+    dependencies:
+      '@codemirror/autocomplete': 6.20.4
+      '@codemirror/language': 6.12.4
+      '@lezer/common': 1.5.7
+      '@lezer/highlight': 1.2.5
+      '@lezer/lr': 1.4.13
+
+  '@exercism/codemirror-lang-csharp@1.0.2':
+    dependencies:
+      '@codemirror/autocomplete': 6.20.4
+      '@codemirror/language': 6.12.4
+      '@lezer/common': 1.5.7
+      '@lezer/highlight': 1.2.5
+      '@lezer/lr': 1.4.13
+
+  '@exercism/codemirror-lang-d@1.0.2':
+    dependencies:
+      '@codemirror/autocomplete': 6.20.4
+      '@codemirror/language': 6.12.4
+      '@codemirror/state': 6.7.5
+      '@lezer/common': 1.5.7
+      '@lezer/highlight': 1.2.5
+      '@lezer/lr': 1.4.13
+
+  '@exercism/codemirror-lang-dart@1.0.1':
+    dependencies:
+      '@codemirror/autocomplete': 6.20.4
+      '@codemirror/language': 6.12.4
+      '@lezer/common': 1.5.7
+      '@lezer/highlight': 1.2.5
+      '@lezer/lr': 1.4.13
+
+  '@exercism/codemirror-lang-elixir@1.0.2':
+    dependencies:
+      '@codemirror/autocomplete': 6.20.4
+      '@codemirror/language': 6.12.4
+      '@codemirror/state': 6.7.5
+      '@codemirror/view': 6.43.15
+      '@lezer/common': 1.5.7
+      lezer-elixir: 1.1.4
+
+  '@exercism/codemirror-lang-elm@1.0.2':
+    dependencies:
+      '@codemirror/autocomplete': 6.20.4
+      '@codemirror/language': 6.12.4
+      '@codemirror/state': 6.7.5
+      '@lezer/common': 1.5.7
+      '@lezer/highlight': 1.2.5
+      '@lezer/lr': 1.4.13
+
+  '@exercism/codemirror-lang-erlang@1.0.2':
+    dependencies:
+      '@codemirror/autocomplete': 6.20.4
+      '@codemirror/language': 6.12.4
+      '@codemirror/state': 6.7.5
+      '@lezer/common': 1.5.7
+      '@lezer/highlight': 1.2.5
+      '@lezer/lr': 1.4.13
+
+  '@exercism/codemirror-lang-factor@1.0.1':
+    dependencies:
+      '@codemirror/autocomplete': 6.20.4
+      '@codemirror/language': 6.12.4
+      '@codemirror/state': 6.7.5
+      '@lezer/common': 1.5.7
+      '@lezer/highlight': 1.2.5
+      '@lezer/lr': 1.4.13
+
+  '@exercism/codemirror-lang-fortran@1.0.1':
+    dependencies:
+      '@codemirror/autocomplete': 6.20.4
+      '@codemirror/language': 6.12.4
+      '@lezer/common': 1.5.7
+      '@lezer/highlight': 1.2.5
+      '@lezer/lr': 1.4.13
+
+  '@exercism/codemirror-lang-fsharp@1.0.3':
+    dependencies:
+      '@codemirror/autocomplete': 6.20.4
+      '@codemirror/language': 6.12.4
+      '@codemirror/state': 6.7.5
+      '@lezer/common': 1.5.7
+      '@lezer/highlight': 1.2.5
+      '@lezer/lr': 1.4.13
 
   '@exercism/codemirror-lang-gleam@2.0.1':
     dependencies:
       '@codemirror/autocomplete': 6.20.4
       '@codemirror/language': 6.12.4
-      '@lezer/highlight': 1.2.3
-      '@lezer/lr': 1.4.10
+      '@lezer/highlight': 1.2.5
+      '@lezer/lr': 1.4.13
+
+  '@exercism/codemirror-lang-groovy@1.0.1':
+    dependencies:
+      '@codemirror/autocomplete': 6.20.4
+      '@codemirror/language': 6.12.4
+      '@lezer/common': 1.5.7
+      '@lezer/highlight': 1.2.5
+      '@lezer/lr': 1.4.13
+
+  '@exercism/codemirror-lang-haskell@1.0.2':
+    dependencies:
+      '@codemirror/autocomplete': 6.20.4
+      '@codemirror/language': 6.12.4
+      '@codemirror/state': 6.7.5
+      '@lezer/common': 1.5.7
+      '@lezer/highlight': 1.2.5
+      '@lezer/lr': 1.4.13
+
+  '@exercism/codemirror-lang-java@1.0.1':
+    dependencies:
+      '@codemirror/autocomplete': 6.20.4
+      '@codemirror/language': 6.12.4
+      '@codemirror/state': 6.7.5
+      '@exercism/lezer-java': 1.0.1
+      '@lezer/common': 1.5.7
 
   '@exercism/codemirror-lang-jikiscript@0.0.22':
     dependencies:
       '@codemirror/language': 6.12.4
-      '@lezer/highlight': 1.2.3
-      '@lezer/lr': 1.4.10
+      '@lezer/highlight': 1.2.5
+      '@lezer/lr': 1.4.13
       tslib: 2.8.1
+
+  '@exercism/codemirror-lang-jq@1.0.1':
+    dependencies:
+      '@codemirror/autocomplete': 6.20.4
+      '@codemirror/language': 6.12.4
+      '@codemirror/state': 6.7.5
+      '@lezer/common': 1.5.7
+      '@lezer/highlight': 1.2.5
+      '@lezer/lr': 1.4.13
+
+  '@exercism/codemirror-lang-julia@1.0.2':
+    dependencies:
+      '@codemirror/autocomplete': 6.20.4
+      '@codemirror/language': 6.12.4
+      '@codemirror/state': 6.7.5
+      '@exercism/lezer-julia': 1.0.1
+      '@lezer/common': 1.5.7
+
+  '@exercism/codemirror-lang-kotlin@1.0.2':
+    dependencies:
+      '@codemirror/autocomplete': 6.20.4
+      '@codemirror/language': 6.12.4
+      '@codemirror/state': 6.7.5
+      '@lezer/common': 1.5.7
+      '@lezer/highlight': 1.2.5
+      '@lezer/lr': 1.4.13
 
   '@exercism/codemirror-lang-lean@1.0.1':
     dependencies:
@@ -7603,8 +7993,25 @@ snapshots:
       '@codemirror/state': 6.7.5
       '@codemirror/view': 6.43.15
       '@leanprover/unicode-input': 0.1.13
-      '@lezer/highlight': 1.2.3
-      '@lezer/lr': 1.4.10
+      '@lezer/highlight': 1.2.5
+      '@lezer/lr': 1.4.13
+
+  '@exercism/codemirror-lang-lisp@1.0.1':
+    dependencies:
+      '@codemirror/autocomplete': 6.20.4
+      '@codemirror/language': 6.12.4
+      '@lezer/common': 1.5.7
+      '@lezer/highlight': 1.2.5
+      '@lezer/lr': 1.4.13
+
+  '@exercism/codemirror-lang-lua@1.0.2':
+    dependencies:
+      '@codemirror/autocomplete': 6.20.4
+      '@codemirror/language': 6.12.4
+      '@codemirror/state': 6.7.5
+      '@lezer/common': 1.5.7
+      '@lezer/highlight': 1.2.5
+      '@lezer/lr': 1.4.13
 
   '@exercism/codemirror-lang-moonscript@2.0.0':
     dependencies:
@@ -7613,23 +8020,239 @@ snapshots:
       '@codemirror/lint': 6.9.8
       '@codemirror/state': 6.7.5
       '@codemirror/view': 6.43.15
-      '@lezer/common': 1.5.2
-      '@lezer/highlight': 1.2.3
-      '@lezer/lr': 1.4.10
+      '@lezer/common': 1.5.7
+      '@lezer/highlight': 1.2.5
+      '@lezer/lr': 1.4.13
       codemirror: 6.0.2
+
+  '@exercism/codemirror-lang-nim@1.0.1':
+    dependencies:
+      '@codemirror/autocomplete': 6.20.4
+      '@codemirror/language': 6.12.4
+      '@lezer/highlight': 1.2.5
+      '@lezer/lr': 1.4.13
+
+  '@exercism/codemirror-lang-ocaml@1.0.2':
+    dependencies:
+      '@codemirror/autocomplete': 6.20.4
+      '@codemirror/language': 6.12.4
+      '@codemirror/state': 6.7.5
+      '@lezer/common': 1.5.7
+      '@lezer/highlight': 1.2.5
+      '@lezer/lr': 1.4.13
+
+  '@exercism/codemirror-lang-pascal@1.0.2':
+    dependencies:
+      '@codemirror/autocomplete': 6.20.4
+      '@codemirror/language': 6.12.4
+      '@codemirror/state': 6.7.5
+      '@lezer/common': 1.5.7
+      '@lezer/highlight': 1.2.5
+      '@lezer/lr': 1.4.13
+
+  '@exercism/codemirror-lang-perl@1.0.3':
+    dependencies:
+      '@codemirror/autocomplete': 6.20.4
+      '@codemirror/language': 6.12.4
+      '@lezer/common': 1.5.7
+      '@lezer/highlight': 1.2.5
+      '@lezer/lr': 1.4.13
+
+  '@exercism/codemirror-lang-pharo-smalltalk@1.0.1':
+    dependencies:
+      '@codemirror/autocomplete': 6.20.4
+      '@codemirror/language': 6.12.4
+      '@codemirror/state': 6.7.5
+      '@lezer/common': 1.5.7
+      '@lezer/highlight': 1.2.5
+      '@lezer/lr': 1.4.13
+
+  '@exercism/codemirror-lang-php@1.0.1':
+    dependencies:
+      '@codemirror/autocomplete': 6.20.4
+      '@codemirror/lang-html': 6.4.12
+      '@codemirror/language': 6.12.4
+      '@codemirror/state': 6.7.5
+      '@exercism/lezer-php': 1.0.1
+      '@lezer/common': 1.5.7
+
+  '@exercism/codemirror-lang-powershell@1.0.2':
+    dependencies:
+      '@codemirror/language': 6.12.4
+      '@lezer/highlight': 1.2.5
+      '@lezer/lr': 1.4.13
+
+  '@exercism/codemirror-lang-purescript@1.0.2':
+    dependencies:
+      '@codemirror/autocomplete': 6.20.4
+      '@codemirror/language': 6.12.4
+      '@codemirror/state': 6.7.5
+      '@lezer/common': 1.5.7
+      '@lezer/highlight': 1.2.5
+      '@lezer/lr': 1.4.13
+
+  '@exercism/codemirror-lang-r@1.0.2':
+    dependencies:
+      '@codemirror/autocomplete': 6.20.4
+      '@codemirror/language': 6.12.4
+      '@codemirror/state': 6.7.5
+      '@lezer/common': 1.5.7
+      '@lezer/highlight': 1.2.5
+      '@lezer/lr': 1.4.13
+
+  '@exercism/codemirror-lang-raku@1.0.1':
+    dependencies:
+      '@codemirror/autocomplete': 6.20.4
+      '@codemirror/language': 6.12.4
+      '@codemirror/state': 6.7.5
+      '@lezer/common': 1.5.7
+      '@lezer/highlight': 1.2.5
+      '@lezer/lr': 1.4.13
+
+  '@exercism/codemirror-lang-reasonml@1.0.2':
+    dependencies:
+      '@codemirror/autocomplete': 6.20.4
+      '@codemirror/language': 6.12.4
+      '@codemirror/state': 6.7.5
+      '@lezer/common': 1.5.7
+      '@lezer/highlight': 1.2.5
+      '@lezer/lr': 1.4.13
+
+  '@exercism/codemirror-lang-roc@1.0.1':
+    dependencies:
+      '@codemirror/autocomplete': 6.20.4
+      '@codemirror/language': 6.12.4
+      '@codemirror/state': 6.7.5
+      '@lezer/common': 1.5.7
+      '@lezer/highlight': 1.2.5
+      '@lezer/lr': 1.4.13
+
+  '@exercism/codemirror-lang-ruby@1.0.2':
+    dependencies:
+      '@codemirror/autocomplete': 6.20.4
+      '@codemirror/language': 6.12.4
+      '@codemirror/state': 6.7.5
+      '@lezer/common': 1.5.7
+      '@lezer/highlight': 1.2.5
+      '@lezer/lr': 1.4.13
+
+  '@exercism/codemirror-lang-rust@1.0.2':
+    dependencies:
+      '@codemirror/autocomplete': 6.20.4
+      '@codemirror/language': 6.12.4
+      '@codemirror/state': 6.7.5
+      '@lezer/common': 1.5.7
+      '@lezer/rust': 1.0.3
+
+  '@exercism/codemirror-lang-scala@1.0.2':
+    dependencies:
+      '@codemirror/autocomplete': 6.20.4
+      '@codemirror/language': 6.12.4
+      '@codemirror/state': 6.7.5
+      '@lezer/common': 1.5.7
+      '@lezer/highlight': 1.2.5
+      '@lezer/lr': 1.4.13
+
+  '@exercism/codemirror-lang-scheme@1.0.1':
+    dependencies:
+      '@codemirror/autocomplete': 6.20.4
+      '@codemirror/language': 6.12.4
+      '@codemirror/state': 6.7.5
+      '@lezer/common': 1.5.7
+      '@lezer/highlight': 1.2.5
+      '@lezer/lr': 1.4.13
+
+  '@exercism/codemirror-lang-shell@1.0.1':
+    dependencies:
+      '@codemirror/autocomplete': 6.20.4
+      '@codemirror/language': 6.12.4
+      '@lezer/common': 1.5.7
+      '@lezer/highlight': 1.2.5
+      '@lezer/lr': 1.4.13
+
+  '@exercism/codemirror-lang-sml@1.0.2':
+    dependencies:
+      '@codemirror/autocomplete': 6.20.4
+      '@codemirror/language': 6.12.4
+      '@codemirror/state': 6.7.5
+      '@lezer/common': 1.5.7
+      '@lezer/highlight': 1.2.5
+      '@lezer/lr': 1.4.13
+
+  '@exercism/codemirror-lang-swift@1.0.2':
+    dependencies:
+      '@codemirror/autocomplete': 6.20.4
+      '@codemirror/language': 6.12.4
+      '@codemirror/state': 6.7.5
+      '@lezer/common': 1.5.7
+      '@lezer/highlight': 1.2.5
+      '@lezer/lr': 1.4.13
+
+  '@exercism/codemirror-lang-tcl@1.0.1':
+    dependencies:
+      '@codemirror/autocomplete': 6.20.4
+      '@codemirror/language': 6.12.4
+      '@codemirror/state': 6.7.5
+      '@lezer/common': 1.5.7
+      '@lezer/highlight': 1.2.5
+      '@lezer/lr': 1.4.13
 
   '@exercism/codemirror-lang-uiua@1.0.0':
     dependencies:
       '@codemirror/language': 6.12.4
-      '@lezer/highlight': 1.2.3
-      '@lezer/lr': 1.4.10
+      '@lezer/highlight': 1.2.5
+      '@lezer/lr': 1.4.13
+
+  '@exercism/codemirror-lang-unison@1.0.2':
+    dependencies:
+      '@codemirror/autocomplete': 6.20.4
+      '@codemirror/language': 6.12.4
+      '@codemirror/state': 6.7.5
+      '@lezer/common': 1.5.7
+      '@lezer/highlight': 1.2.5
+      '@lezer/lr': 1.4.13
+
+  '@exercism/codemirror-lang-vbnet@1.0.2':
+    dependencies:
+      '@codemirror/autocomplete': 6.20.4
+      '@codemirror/language': 6.12.4
+      '@codemirror/state': 6.7.5
+      '@lezer/common': 1.5.7
+      '@lezer/highlight': 1.2.5
+      '@lezer/lr': 1.4.13
+
+  '@exercism/codemirror-lang-wast@1.0.2':
+    dependencies:
+      '@codemirror/autocomplete': 6.20.4
+      '@codemirror/language': 6.12.4
+      '@codemirror/state': 6.7.5
+      '@lezer/common': 1.5.7
+      '@lezer/highlight': 1.2.5
+      '@lezer/lr': 1.4.13
 
   '@exercism/codemirror-lang-wren@https://codeload.github.com/exercism/codemirror-lang-wren/tar.gz/e20b07b350e800d3bd6bd0fbd2f54f16c83fc3b6':
     dependencies:
       '@codemirror/autocomplete': 6.20.4
       '@codemirror/language': 6.12.4
-      '@lezer/highlight': 1.2.3
-      '@lezer/lr': 1.4.10
+      '@lezer/highlight': 1.2.5
+      '@lezer/lr': 1.4.13
+
+  '@exercism/codemirror-lang-yamlscript@1.0.2':
+    dependencies:
+      '@codemirror/autocomplete': 6.20.4
+      '@codemirror/language': 6.12.4
+      '@codemirror/state': 6.7.5
+      '@lezer/common': 1.5.7
+      '@lezer/highlight': 1.2.5
+      '@lezer/lr': 1.4.13
+
+  '@exercism/codemirror-lang-zig@1.0.3':
+    dependencies:
+      '@codemirror/autocomplete': 6.20.4
+      '@codemirror/language': 6.12.4
+      '@codemirror/state': 6.7.5
+      '@exercism/lezer-zig': 1.0.2
+      '@lezer/common': 1.5.7
 
   '@exercism/highlightjs-8th@1.0.0(typescript@4.9.5)':
     dependencies:
@@ -7720,6 +8343,36 @@ snapshots:
   '@exercism/html-to-image@1.11.17': {}
 
   '@exercism/javascript-browser-test-runner@3.0.0': {}
+
+  '@exercism/lezer-cpp@1.0.1':
+    dependencies:
+      '@lezer/common': 1.5.7
+      '@lezer/highlight': 1.2.5
+      '@lezer/lr': 1.4.13
+
+  '@exercism/lezer-java@1.0.1':
+    dependencies:
+      '@lezer/common': 1.5.7
+      '@lezer/highlight': 1.2.5
+      '@lezer/lr': 1.4.13
+
+  '@exercism/lezer-julia@1.0.1':
+    dependencies:
+      '@lezer/common': 1.5.7
+      '@lezer/highlight': 1.2.5
+      '@lezer/lr': 1.4.13
+
+  '@exercism/lezer-php@1.0.1':
+    dependencies:
+      '@lezer/common': 1.5.7
+      '@lezer/highlight': 1.2.5
+      '@lezer/lr': 1.4.13
+
+  '@exercism/lezer-zig@1.0.2':
+    dependencies:
+      '@lezer/common': 1.5.7
+      '@lezer/highlight': 1.2.5
+      '@lezer/lr': 1.4.13
 
   '@exercism/twine2-story-format@https://codeload.github.com/exercism/twine2-story-format/tar.gz/32d6be1cb5a271ec4b61c3fe55b27e2f7df36255':
     dependencies:
@@ -8012,75 +8665,51 @@ snapshots:
 
   '@leanprover/unicode-input@0.1.13': {}
 
-  '@lezer/common@1.5.2': {}
-
-  '@lezer/cpp@1.1.6':
-    dependencies:
-      '@lezer/common': 1.5.2
-      '@lezer/highlight': 1.2.3
-      '@lezer/lr': 1.4.10
+  '@lezer/common@1.5.7': {}
 
   '@lezer/css@1.3.7':
     dependencies:
-      '@lezer/common': 1.5.2
-      '@lezer/highlight': 1.2.3
-      '@lezer/lr': 1.4.10
+      '@lezer/common': 1.5.7
+      '@lezer/highlight': 1.2.5
+      '@lezer/lr': 1.4.13
 
   '@lezer/go@1.0.1':
     dependencies:
-      '@lezer/common': 1.5.2
-      '@lezer/highlight': 1.2.3
-      '@lezer/lr': 1.4.10
+      '@lezer/common': 1.5.7
+      '@lezer/highlight': 1.2.5
+      '@lezer/lr': 1.4.13
 
-  '@lezer/highlight@1.2.3':
+  '@lezer/highlight@1.2.5':
     dependencies:
-      '@lezer/common': 1.5.2
+      '@lezer/common': 1.5.7
 
   '@lezer/html@1.3.13':
     dependencies:
-      '@lezer/common': 1.5.2
-      '@lezer/highlight': 1.2.3
-      '@lezer/lr': 1.4.10
-
-  '@lezer/java@1.1.4':
-    dependencies:
-      '@lezer/common': 1.5.2
-      '@lezer/highlight': 1.2.3
-      '@lezer/lr': 1.4.10
+      '@lezer/common': 1.5.7
+      '@lezer/highlight': 1.2.5
+      '@lezer/lr': 1.4.13
 
   '@lezer/javascript@1.5.5':
     dependencies:
-      '@lezer/common': 1.5.2
-      '@lezer/highlight': 1.2.3
-      '@lezer/lr': 1.4.10
+      '@lezer/common': 1.5.7
+      '@lezer/highlight': 1.2.5
+      '@lezer/lr': 1.4.13
 
-  '@lezer/lr@1.4.10':
+  '@lezer/lr@1.4.13':
     dependencies:
-      '@lezer/common': 1.5.2
-
-  '@lezer/php@1.0.6':
-    dependencies:
-      '@lezer/common': 1.5.2
-      '@lezer/highlight': 1.2.3
-      '@lezer/lr': 1.4.10
+      '@lezer/common': 1.5.7
 
   '@lezer/python@1.1.19':
     dependencies:
-      '@lezer/common': 1.5.2
-      '@lezer/highlight': 1.2.3
-      '@lezer/lr': 1.4.10
+      '@lezer/common': 1.5.7
+      '@lezer/highlight': 1.2.5
+      '@lezer/lr': 1.4.13
 
   '@lezer/rust@1.0.3':
     dependencies:
-      '@lezer/common': 1.5.2
-      '@lezer/highlight': 1.2.3
-      '@lezer/lr': 1.4.10
-
-  '@lezer/yaml@1.0.4':
-    dependencies:
-      '@lezer/common': 1.5.2
-      '@lezer/highlight': 1.2.3
-      '@lezer/lr': 1.4.10
+      '@lezer/common': 1.5.7
+      '@lezer/highlight': 1.2.5
+      '@lezer/lr': 1.4.13
 
   '@marijn/find-cluster-break@1.0.4': {}
 
@@ -8138,19 +8767,6 @@ snapshots:
       fastq: 1.20.3
 
   '@open-draft/until@1.0.3': {}
-
-  '@plutojl/lang-julia@0.12.2':
-    dependencies:
-      '@codemirror/autocomplete': 6.20.4
-      '@codemirror/language': 6.12.4
-      '@lezer/common': 1.5.2
-      '@plutojl/lezer-julia': 0.12.7
-
-  '@plutojl/lezer-julia@0.12.7':
-    dependencies:
-      '@lezer/common': 1.5.2
-      '@lezer/highlight': 1.2.3
-      '@lezer/lr': 1.4.10
 
   '@popperjs/core@2.11.8': {}
 
@@ -9090,24 +9706,14 @@ snapshots:
 
   clsx@1.2.1: {}
 
-  cm6-theme-basic-light@0.2.0(@codemirror/language@6.12.4)(@codemirror/state@6.7.5)(@codemirror/view@6.43.15)(@lezer/highlight@1.2.3):
+  cm6-theme-basic-light@0.2.0(@codemirror/language@6.12.4)(@codemirror/state@6.7.5)(@codemirror/view@6.43.15)(@lezer/highlight@1.2.5):
     dependencies:
       '@codemirror/language': 6.12.4
       '@codemirror/state': 6.7.5
       '@codemirror/view': 6.43.15
-      '@lezer/highlight': 1.2.3
+      '@lezer/highlight': 1.2.5
 
   co@4.6.0: {}
-
-  codemirror-lang-elixir@https://codeload.github.com/sachinraja/codemirror-lang-elixir/tar.gz/bc0e5af9a57aa5b4cff33bd83aea753106079354(@codemirror/language@6.12.4):
-    dependencies:
-      '@codemirror/language': 6.12.4
-
-  codemirror-lang-jq@1.0.0:
-    dependencies:
-      '@codemirror/language': 6.12.4
-      '@lezer/highlight': 1.2.3
-      '@lezer/lr': 1.4.10
 
   codemirror-readonly-ranges@0.1.0-alpha.2(@codemirror/state@6.7.5)(@codemirror/view@6.43.15):
     dependencies:
@@ -11149,6 +11755,11 @@ snapshots:
       prelude-ls: 1.2.1
       type-check: 0.4.0
 
+  lezer-elixir@1.1.4:
+    dependencies:
+      '@lezer/highlight': 1.2.5
+      '@lezer/lr': 1.4.13
+
   lie@3.1.1:
     dependencies:
       immediate: 3.0.6
@@ -11361,10 +11972,6 @@ snapshots:
   natural-compare@1.4.0: {}
 
   nice-try@1.0.5: {}
-
-  nim-codemirror-mode@0.3.0(codemirror@6.0.2):
-    dependencies:
-      codemirror: 6.0.2
 
   node-exports-info@1.6.2:
     dependencies:

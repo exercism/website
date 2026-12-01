@@ -13,19 +13,92 @@ export const loadLanguageCompartment = async (
     }
     case 'awk': {
       const { awk } = await import('@exercism/codemirror-lang-awk')
-      return compartment.of(awk())
+      // 3.0.0's linter marks valid code in 12 of the track's 93 example
+      // solutions. Turn it back on with the release of
+      // https://github.com/exercism/codemirror-lang-awk/pull/10.
+      return compartment.of(awk({ lint: false }))
     }
-    case 'cpp': {
-      const { cpp } = await import('@codemirror/lang-cpp')
-      return compartment.of(cpp())
+    case 'bash': {
+      const { bash } = await import('@exercism/codemirror-lang-shell')
+      return compartment.of(bash())
     }
-    case 'java': {
-      const { java } = await import('@codemirror/lang-java')
-      return compartment.of(java())
+    case 'c': {
+      const { c } = await import('@exercism/codemirror-lang-cpp')
+      return compartment.of(c())
     }
     case 'cfml': {
-      const { javascript: cfml } = await import('@codemirror/lang-javascript')
+      const { cfml } = await import('@exercism/codemirror-lang-cfml')
       return compartment.of(cfml())
+    }
+    case 'clojure': {
+      const { clojure } = await import('@exercism/codemirror-lang-clojure')
+      return compartment.of(clojure())
+    }
+    case 'cobol': {
+      const { cobol } = await import('@exercism/codemirror-lang-cobol')
+      return compartment.of(cobol())
+    }
+    case 'coffeescript': {
+      const { coffeescript } = await import(
+        '@exercism/codemirror-lang-coffeescript'
+      )
+      return compartment.of(coffeescript())
+    }
+    case 'common-lisp': {
+      const { commonLisp } = await import('@exercism/codemirror-lang-lisp')
+      return compartment.of(commonLisp())
+    }
+    case 'cpp': {
+      const { cpp } = await import('@exercism/codemirror-lang-cpp')
+      return compartment.of(cpp())
+    }
+    case 'crystal': {
+      const { crystal } = await import('@exercism/codemirror-lang-crystal')
+      return compartment.of(crystal())
+    }
+    case 'csharp': {
+      const { csharp } = await import('@exercism/codemirror-lang-csharp')
+      return compartment.of(csharp())
+    }
+    case 'd': {
+      const { d } = await import('@exercism/codemirror-lang-d')
+      return compartment.of(d())
+    }
+    case 'dart': {
+      const { dart } = await import('@exercism/codemirror-lang-dart')
+      return compartment.of(dart())
+    }
+    case 'delphi': {
+      const { pascal } = await import('@exercism/codemirror-lang-pascal')
+      return compartment.of(pascal())
+    }
+    case 'elixir': {
+      const { elixir } = await import('@exercism/codemirror-lang-elixir')
+      return compartment.of(elixir())
+    }
+    case 'elm': {
+      const { elm } = await import('@exercism/codemirror-lang-elm')
+      return compartment.of(elm())
+    }
+    case 'emacs-lisp': {
+      const { emacsLisp } = await import('@exercism/codemirror-lang-lisp')
+      return compartment.of(emacsLisp())
+    }
+    case 'erlang': {
+      const { erlang } = await import('@exercism/codemirror-lang-erlang')
+      return compartment.of(erlang())
+    }
+    case 'factor': {
+      const { factor } = await import('@exercism/codemirror-lang-factor')
+      return compartment.of(factor())
+    }
+    case 'fortran': {
+      const { fortran } = await import('@exercism/codemirror-lang-fortran')
+      return compartment.of(fortran())
+    }
+    case 'fsharp': {
+      const { fsharp } = await import('@exercism/codemirror-lang-fsharp')
+      return compartment.of(fsharp())
     }
     case 'gleam': {
       const { gleam } = await import('@exercism/codemirror-lang-gleam')
@@ -35,18 +108,46 @@ export const loadLanguageCompartment = async (
       const { go } = await import('@codemirror/lang-go')
       return compartment.of(go())
     }
+    case 'groovy': {
+      const { groovy } = await import('@exercism/codemirror-lang-groovy')
+      return compartment.of(groovy())
+    }
+    case 'haskell': {
+      const { haskell } = await import('@exercism/codemirror-lang-haskell')
+      return compartment.of(haskell())
+    }
+    case 'java': {
+      const { java } = await import('@exercism/codemirror-lang-java')
+      return compartment.of(java())
+    }
     case 'javascript':
     case 'typescript': {
       const { javascript } = await import('@codemirror/lang-javascript')
       return compartment.of(javascript())
     }
+    case 'jq': {
+      const { jq } = await import('@exercism/codemirror-lang-jq')
+      return compartment.of(jq())
+    }
+    case 'julia': {
+      const { julia } = await import('@exercism/codemirror-lang-julia')
+      return compartment.of(julia())
+    }
+    case 'kotlin': {
+      const { kotlin } = await import('@exercism/codemirror-lang-kotlin')
+      return compartment.of(kotlin())
+    }
     case 'lean': {
       const { lean } = await import('@exercism/codemirror-lang-lean')
       return compartment.of(lean())
     }
-    case 'jq': {
-      const { jq } = await import('codemirror-lang-jq')
-      return compartment.of(jq())
+    case 'lfe': {
+      const { lfe } = await import('@exercism/codemirror-lang-lisp')
+      return compartment.of(lfe())
+    }
+    case 'lua': {
+      const { lua } = await import('@exercism/codemirror-lang-lua')
+      return compartment.of(lua())
     }
     case 'moonscript': {
       const { moonscript } = await import(
@@ -54,40 +155,134 @@ export const loadLanguageCompartment = async (
       )
       return compartment.of(moonscript())
     }
+    case 'nim': {
+      const { nim } = await import('@exercism/codemirror-lang-nim')
+      return compartment.of(nim())
+    }
+    case 'objective-c': {
+      const { objc } = await import('@exercism/codemirror-lang-cpp')
+      return compartment.of(objc())
+    }
+    case 'ocaml': {
+      const { ocaml } = await import('@exercism/codemirror-lang-ocaml')
+      return compartment.of(ocaml())
+    }
+    case 'perl5': {
+      const { perl } = await import('@exercism/codemirror-lang-perl')
+      return compartment.of(perl())
+    }
+    case 'pharo-smalltalk': {
+      const { pharoSmalltalk } = await import(
+        '@exercism/codemirror-lang-pharo-smalltalk'
+      )
+      return compartment.of(pharoSmalltalk())
+    }
     case 'php': {
-      const { php } = await import('@codemirror/lang-php')
+      const { php } = await import('@exercism/codemirror-lang-php')
       return compartment.of(php())
+    }
+    case 'powershell': {
+      const { powershell } = await import(
+        '@exercism/codemirror-lang-powershell'
+      )
+      return compartment.of(powershell())
+    }
+    case 'purescript': {
+      const { purescript } = await import(
+        '@exercism/codemirror-lang-purescript'
+      )
+      return compartment.of(purescript())
     }
     case 'python': {
       const { python } = await import('@codemirror/lang-python')
       return compartment.of(python())
     }
-    case 'rust': {
-      const { rust } = await import('@codemirror/lang-rust')
-      return compartment.of(rust())
+    case 'r': {
+      const { r } = await import('@exercism/codemirror-lang-r')
+      return compartment.of(r())
+    }
+    case 'racket': {
+      const { racket } = await import('@exercism/codemirror-lang-scheme')
+      return compartment.of(racket())
+    }
+    case 'raku': {
+      const { raku } = await import('@exercism/codemirror-lang-raku')
+      return compartment.of(raku())
     }
     case 'reasonml': {
-      const { rust: reasonml } = await import('@codemirror/lang-rust')
+      const { reasonml } = await import('@exercism/codemirror-lang-reasonml')
       return compartment.of(reasonml())
+    }
+    case 'roc': {
+      const { roc } = await import('@exercism/codemirror-lang-roc')
+      return compartment.of(roc())
+    }
+    case 'ruby': {
+      const { ruby } = await import('@exercism/codemirror-lang-ruby')
+      return compartment.of(ruby())
+    }
+    case 'rust': {
+      const { rust } = await import('@exercism/codemirror-lang-rust')
+      return compartment.of(rust())
+    }
+    case 'scala': {
+      const { scala } = await import('@exercism/codemirror-lang-scala')
+      return compartment.of(scala())
+    }
+    case 'scheme': {
+      const { scheme } = await import('@exercism/codemirror-lang-scheme')
+      return compartment.of(scheme())
+    }
+    case 'sml': {
+      const { sml } = await import('@exercism/codemirror-lang-sml')
+      return compartment.of(sml())
     }
     case 'sqlite': {
       const { sql, SQLite } = await import('@codemirror/lang-sql')
       return compartment.of(sql({ dialect: SQLite, upperCaseKeywords: true }))
     }
+    case 'swift': {
+      const { swift } = await import('@exercism/codemirror-lang-swift')
+      return compartment.of(swift())
+    }
+    case 'tcl': {
+      const { tcl } = await import('@exercism/codemirror-lang-tcl')
+      return compartment.of(tcl())
+    }
     case 'uiua': {
       const { uiua } = await import('@exercism/codemirror-lang-uiua')
       return compartment.of(uiua())
+    }
+    case 'unison': {
+      const { unison } = await import('@exercism/codemirror-lang-unison')
+      return compartment.of(unison())
+    }
+    case 'vbnet': {
+      const { vbnet } = await import('@exercism/codemirror-lang-vbnet')
+      return compartment.of(vbnet())
+    }
+    case 'wasm': {
+      const { wast } = await import('@exercism/codemirror-lang-wast')
+      return compartment.of(wast())
     }
     case 'wren': {
       const { wren } = await import('@exercism/codemirror-lang-wren')
       return compartment.of(wren())
     }
+    case 'x86-64-assembly': {
+      const { x86_64Assembly } = await import(
+        '@exercism/codemirror-lang-assembly'
+      )
+      return compartment.of(x86_64Assembly())
+    }
     case 'yamlscript': {
-      const { yaml } = await import('@codemirror/lang-yaml')
-      return compartment.of(yaml())
+      const { yamlscript } = await import(
+        '@exercism/codemirror-lang-yamlscript'
+      )
+      return compartment.of(yamlscript())
     }
     case 'zig': {
-      const { rust: zig } = await import('@codemirror/lang-rust')
+      const { zig } = await import('@exercism/codemirror-lang-zig')
       return compartment.of(zig())
     }
 
@@ -97,202 +292,33 @@ export const loadLanguageCompartment = async (
     //   // @ts-ignore
     //   return compartment.of(StreamLanguage.define(abapMode))
     // }
-    case 'bash': {
-      const { shell } = await import('@codemirror/legacy-modes/mode/shell')
-      return compartment.of(StreamLanguage.define(shell))
-    }
-    case 'c': {
-      const { c } = await import('@codemirror/legacy-modes/mode/clike')
-      return compartment.of(StreamLanguage.define(c))
-    }
     case 'ceylon': {
       const { ceylon } = await import('@codemirror/legacy-modes/mode/clike')
       return compartment.of(StreamLanguage.define(ceylon))
     }
-    case 'clojure':
     case 'clojurescript': {
       const { clojure } = await import('@codemirror/legacy-modes/mode/clojure')
       return compartment.of(StreamLanguage.define(clojure))
-    }
-    case 'cobol': {
-      const { cobol } = await import('@codemirror/legacy-modes/mode/cobol')
-      return compartment.of(StreamLanguage.define(cobol))
-    }
-    case 'coffeescript': {
-      const { coffeeScript } = await import(
-        '@codemirror/legacy-modes/mode/coffeescript'
-      )
-      return compartment.of(StreamLanguage.define(coffeeScript))
-    }
-    case 'common-lisp':
-    case 'emacs-lisp':
-    case 'lfe': {
-      const { commonLisp } = await import(
-        '@codemirror/legacy-modes/mode/commonlisp'
-      )
-      return compartment.of(StreamLanguage.define(commonLisp))
-    }
-    case 'crystal': {
-      const { crystal } = await import('@codemirror/legacy-modes/mode/crystal')
-      return compartment.of(StreamLanguage.define(crystal))
-    }
-    case 'csharp': {
-      const { csharp } = await import('@codemirror/legacy-modes/mode/clike')
-      return compartment.of(StreamLanguage.define(csharp))
-    }
-    case 'd': {
-      const { d } = await import('@codemirror/legacy-modes/mode/d')
-      return compartment.of(StreamLanguage.define(d))
-    }
-    case 'dart': {
-      const { dart } = await import('@codemirror/legacy-modes/mode/clike')
-      return compartment.of(StreamLanguage.define(dart))
-    }
-    case 'delphi': {
-      const { pascal } = await import('@codemirror/legacy-modes/mode/pascal')
-      return compartment.of(StreamLanguage.define(pascal))
-    }
-    case 'elm': {
-      const { elm } = await import('@codemirror/legacy-modes/mode/elm')
-      return compartment.of(StreamLanguage.define(elm))
-    }
-    case 'erlang': {
-      const { erlang } = await import('@codemirror/legacy-modes/mode/erlang')
-      return compartment.of(StreamLanguage.define(erlang))
-    }
-    case 'factor': {
-      const { factor } = await import('@codemirror/legacy-modes/mode/factor')
-      return compartment.of(StreamLanguage.define(factor))
     }
     case 'forth': {
       const { forth } = await import('@codemirror/legacy-modes/mode/forth')
       return compartment.of(StreamLanguage.define(forth))
     }
-    case 'fortran': {
-      const { fortran } = await import('@codemirror/legacy-modes/mode/fortran')
-      return compartment.of(StreamLanguage.define(fortran))
-    }
-    case 'fsharp': {
-      const { fSharp } = await import('@codemirror/legacy-modes/mode/mllike')
-      return compartment.of(StreamLanguage.define(fSharp))
-    }
     case 'gnu-apl': {
       const { apl } = await import('@codemirror/legacy-modes/mode/apl')
       return compartment.of(StreamLanguage.define(apl))
-    }
-    case 'groovy': {
-      const { groovy } = await import('@codemirror/legacy-modes/mode/groovy')
-      return compartment.of(StreamLanguage.define(groovy))
-    }
-    case 'haskell':
-    case 'purescript':
-    case 'unison': {
-      const { haskell } = await import('@codemirror/legacy-modes/mode/haskell')
-      return compartment.of(StreamLanguage.define(haskell))
     }
     case 'haxe': {
       const { haxe } = await import('@codemirror/legacy-modes/mode/haxe')
       return compartment.of(StreamLanguage.define(haxe))
     }
-    case 'kotlin': {
-      const { kotlin } = await import('@codemirror/legacy-modes/mode/clike')
-      return compartment.of(StreamLanguage.define(kotlin))
-    }
-    case 'lua': {
-      const { lua } = await import('@codemirror/legacy-modes/mode/lua')
-      return compartment.of(StreamLanguage.define(lua))
-    }
-    case 'objective-c': {
-      const { objectiveC } = await import('@codemirror/legacy-modes/mode/clike')
-      return compartment.of(StreamLanguage.define(objectiveC))
-    }
-    case 'ocaml': {
-      const { oCaml } = await import('@codemirror/legacy-modes/mode/mllike')
-      return compartment.of(StreamLanguage.define(oCaml))
-    }
-    case 'perl5':
-    case 'raku': {
-      const { perl } = await import('@codemirror/legacy-modes/mode/perl')
-      return compartment.of(StreamLanguage.define(perl))
-    }
-    case 'pharo-smalltalk': {
-      const { smalltalk } = await import(
-        '@codemirror/legacy-modes/mode/smalltalk'
-      )
-      return compartment.of(StreamLanguage.define(smalltalk))
-    }
     case 'plsql': {
       const { plSQL } = await import('@codemirror/legacy-modes/mode/sql')
       return compartment.of(StreamLanguage.define(plSQL))
     }
-    case 'powershell': {
-      const { powerShell } = await import(
-        '@codemirror/legacy-modes/mode/powershell'
-      )
-      return compartment.of(StreamLanguage.define(powerShell))
-    }
-    case 'r': {
-      const { r } = await import('@codemirror/legacy-modes/mode/r')
-      return compartment.of(StreamLanguage.define(r))
-    }
-    case 'roc': {
-      const { elm } = await import('@codemirror/legacy-modes/mode/elm')
-      return compartment.of(StreamLanguage.define(elm))
-    }
-    case 'ruby': {
-      const { ruby } = await import('@codemirror/legacy-modes/mode/ruby')
-      return compartment.of(StreamLanguage.define(ruby))
-    }
-    case 'scala': {
-      const { scala } = await import('@codemirror/legacy-modes/mode/clike')
-      return compartment.of(StreamLanguage.define(scala))
-    }
-    case 'racket':
-    case 'scheme': {
-      const { scheme } = await import('@codemirror/legacy-modes/mode/scheme')
-      return compartment.of(StreamLanguage.define(scheme))
-    }
-    case 'sml': {
-      const { sml } = await import('@codemirror/legacy-modes/mode/mllike')
-      return compartment.of(StreamLanguage.define(sml))
-    }
-    case 'swift': {
-      const { swift } = await import('@codemirror/legacy-modes/mode/swift')
-      return compartment.of(StreamLanguage.define(swift))
-    }
     case 'system-verilog': {
       const { verilog } = await import('@codemirror/legacy-modes/mode/verilog')
       return compartment.of(StreamLanguage.define(verilog))
-    }
-    case 'tcl': {
-      const { tcl } = await import('@codemirror/legacy-modes/mode/tcl')
-      return compartment.of(StreamLanguage.define(tcl))
-    }
-    case 'vbnet': {
-      const { vb } = await import('@codemirror/legacy-modes/mode/vb')
-      return compartment.of(StreamLanguage.define(vb))
-    }
-    case 'wasm': {
-      const { wast } = await import('@codemirror/legacy-modes/mode/wast')
-      return compartment.of(StreamLanguage.define(wast))
-    }
-    case 'x86-64-assembly': {
-      const { gas } = await import('@codemirror/legacy-modes/mode/gas')
-      return compartment.of(StreamLanguage.define(gas))
-    }
-    // Custom
-    case 'elixir': {
-      const { elixir } = await import('codemirror-lang-elixir')
-      // @ts-ignore
-      return compartment.of(StreamLanguage.define(elixir))
-    }
-    case 'nim': {
-      const { nim } = await require('nim-codemirror-mode')
-      return compartment.of(StreamLanguage.define(nim({}, {})))
-    }
-    case 'julia': {
-      const { julia } = await import('@plutojl/lang-julia')
-      return compartment.of(julia())
     }
     default:
       return []

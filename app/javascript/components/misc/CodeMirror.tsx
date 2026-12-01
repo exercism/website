@@ -11,6 +11,7 @@ import { oneDark } from '@codemirror/theme-one-dark'
 
 import { Keybindings, Themes } from '../editor/types'
 import { loadLanguageCompartment } from './CodeMirror/languageCompartment'
+import { newlineAfterCompletedWord } from './CodeMirror/enterKeymap'
 import {
   a11yExitPrompts,
   a11yTabBindingPanel,
@@ -113,8 +114,8 @@ export default function CodeMirror({
     [keybindings, t]
   )
 
-  const indentChar = Array.from({ length: tabSize }, () => ' ').join('')
-  const tabBinding = useTabBinding(indentChar, useSoftTabs)
+  const indent = useSoftTabs ? ' '.repeat(tabSize) : '\t'
+  const tabBinding = useTabBinding(indent)
 
   useEffect(() => {
     if (!textarea) {
@@ -131,6 +132,7 @@ export default function CodeMirror({
         extensions: [
           keybindingsCompartment(),
           keymapCompartment.of(keymap.of(commands)),
+          newlineAfterCompletedWord(),
           basicSetup,
           a11yTabBindingPanel(),
           a11yExitPromptsCompartment.of(a11yExitPrompts.of(exitPrompts)),
@@ -145,7 +147,8 @@ export default function CodeMirror({
           tabCaptureCompartment.of(
             keymap.of(isTabCaptured ? [tabBinding] : [])
           ),
-          indentUnit.of(indentChar),
+          indentUnit.of(indent),
+          EditorState.tabSize.of(tabSize),
           themeCompartment.of(
             theme !== Themes.LIGHT
               ? oneDark

@@ -115,6 +115,43 @@ class Forum::HomeControllerTest < ActionDispatch::IntegrationTest
     assert_equal "Half a title", new_thread[:draft][:title]
   end
 
+  test "only suggests tags that are in use, most used first" do
+    create :forum_tag, name: "ruby", threads_count: 2
+    create :forum_tag, name: "go", threads_count: 5
+    create :forum_tag, name: "unused"
+    create :forum_category, :staff_only
+    create :forum_draft
+    sign_in!
+
+    get forum_root_path
+    inertia_reload_only :new_thread
+
+    assert_equal({ "categories" => [], "tag_suggestions" => %w[go ruby], "draft" => nil }, inertia.props[:new_thread])
+  end
+
+  test "retrieves the threads once for a page, and not for a visit that doesn't ask for them" do
+    sign_in!
+    Forum::Thread::Retrieve.expects(:call).once.returns(Forum::Thread.page(1))
+
+    get forum_root_path
+    inertia_reload_only :new_thread
+  end
+
+  test "a page of the list keeps its order and filter" do
+    sign_in!
+
+    get forum_root_path(filter: "new", page: 2)
+    inertia_reload_only :threads, :thread_states, :order, :filter
+
+    assert_inertia_props(order: "latest", filter: "new")
+    assert_equal 2, inertia.props[:threads][:meta][:current_page]
+
+    get forum_root_path(order: "top", page: 2)
+    inertia_reload_only :threads, :thread_states, :order, :filter
+
+    assert_inertia_props(order: "top", filter: nil)
+  end
+
   test "an Inertia response is never public" do
     Forum::HomeController.any_instance.expects(:cache_public_action!).never
 

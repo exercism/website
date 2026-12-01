@@ -27,4 +27,13 @@ class Forum::TagsControllerTest < ActionDispatch::IntegrationTest
 
     assert_response :not_found
   end
+
+  test "retrieves the threads once for a page, and not for a visit that doesn't ask for them" do
+    create :forum_tag, name: "ruby"
+    sign_in!
+    Forum::Thread::Retrieve.expects(:call).once.returns(Forum::Thread.page(1))
+
+    get forum_tag_path("ruby")
+    inertia_reload_only :new_thread
+  end
 end

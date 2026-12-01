@@ -4,7 +4,8 @@ class Forum::HomeController < Forum::BaseController
 
   def index
     render inertia: "Forum/Home/Index", props: {
-      **Forum::AssembleThreadList.(threads, current_user),
+      threads: -> { SerializePaginatedCollection.(threads, serializer: Forum::SerializeThreads) },
+      thread_states: -> { thread_states },
       categories: -> { visible_categories },
       tags: -> { popular_tags },
       order: thread_order,
@@ -13,6 +14,7 @@ class Forum::HomeController < Forum::BaseController
   end
 
   private
+  memoize
   def threads
     return Forum::Thread::RetrieveForUser.(current_user, filter, page: params[:page]) if filter
 

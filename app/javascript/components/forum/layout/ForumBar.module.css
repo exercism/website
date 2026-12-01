@@ -1,0 +1,33 @@
+.bar {
+    background: var(--backgroundColorA);
+    border-bottom: 1px solid var(--borderColor7);
+}
+
+.inner {
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: 8px 16px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+}
+
+.title {
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--textColor1);
+}
+
+.search {
+    flex: 1 1 160px;
+    max-width: 420px;
+    margin-inline-start: auto;
+
+    input[type="search"] {
+        width: 100%;
+        padding-top: 6px;
+        padding-bottom: 6px;
+        background: var(--backgroundColorD);
+        border-color: transparent;
+    }
+}

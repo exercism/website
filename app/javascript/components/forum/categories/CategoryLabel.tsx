@@ -1,0 +1,13 @@
+import React from 'react'
+import { Link } from '@inertiajs/react'
+import type { ForumCategoryRef } from '@/components/forum/types'
+import { categoryPath } from '@/utils/forum/urls'
+import styles from './CategoryLabel.module.css'
+
+export function CategoryLabel({ category }: { category: ForumCategoryRef }) {
+  return (
+    <Link href={categoryPath(category)} className={styles.label}>
+      {category.name}
+    </Link>
+  )
+}

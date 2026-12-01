@@ -1,0 +1,17 @@
+/* A mention is an @handle: a link for a user with a public profile, and bold
+   text for anyone else. */
+.content {
+    overflow-wrap: anywhere;
+
+    & :global(.mention) {
+        font-weight: 600;
+    }
+
+    & a:global(.mention) {
+        text-decoration: none;
+
+        &:hover {
+            text-decoration: underline;
+        }
+    }
+}

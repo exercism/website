@@ -1,0 +1,58 @@
+.spacer {
+    height: var(--dock-height);
+
+    @media (max-width: 640px) {
+        display: none;
+    }
+}
+
+.dock {
+    position: fixed;
+    inset-block-end: 0;
+    inset-inline: 0;
+    z-index: 50;
+    height: var(--dock-height);
+    display: flex;
+    flex-direction: column;
+    background: var(--backgroundColorA);
+    border-top: 1px solid var(--borderColor6);
+    box-shadow: 0 -8px 24px rgba(var(--shadowColorMain), 0.15);
+
+    /* On phones the dock takes the whole screen, so it ignores the dragged height. */
+    @media (max-width: 640px) {
+        inset-block-start: 0;
+        height: auto;
+        border-top: 0;
+    }
+}
+
+.handle {
+    flex-shrink: 0;
+    display: flex;
+    justify-content: center;
+    padding: 6px 0;
+    cursor: ns-resize;
+    touch-action: none;
+
+    &:focus-visible {
+        outline: 2px solid var(--colorPurpleToBrightPurple);
+        outline-offset: -2px;
+    }
+
+    @media (max-width: 640px) {
+        display: none;
+    }
+}
+
+.grip {
+    width: 40px;
+    height: 4px;
+    border-radius: 9999px;
+    background: var(--borderColor6);
+}
+
+.body {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+}

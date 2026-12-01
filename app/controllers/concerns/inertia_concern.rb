@@ -1,13 +1,19 @@
 module InertiaConcern
   extend ActiveSupport::Concern
 
-  private
-  # inertia_rails sets an XSRF-TOKEN cookie on every HTML response when this
-  # returns false. A Set-Cookie header stops Cloudflare caching public pages,
-  # and only Inertia pages need the cookie, so other pages skip it.
-  def forgery_protection_header_only?
-    super || !@_inertia_rendering
+  included do
+    # Inertia sends this token back as X-CSRF-Token on requests that change
+    # something (see app/javascript/inertia/csrf.ts). Signing in or out changes
+    # it, so every Inertia response carries the current one.
+    inertia_share csrf_token: -> { form_authenticity_token }
   end
+
+  private
+  # inertia_rails sets an XSRF-TOKEN cookie on every HTML response unless this
+  # returns true. A Set-Cookie header stops Cloudflare caching a page, so the
+  # site never sets the cookie, and Inertia sends the token from the
+  # csrf-token meta tag instead.
+  def forgery_protection_header_only? = true
 
   # Renders a React page from app/javascript/pages inside the full site layout.
   # The head options are the ones a HAML view would set with content_for and

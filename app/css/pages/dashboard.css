@@ -48,6 +48,7 @@
 
     @media screen and (max-width: 768px) {
         & .summary-bar .journey,
+        & .header-intro p.welcome,
         & .where-to-start,
         & article section.actions-section {
             display: none;

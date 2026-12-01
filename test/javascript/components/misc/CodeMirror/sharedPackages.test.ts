@@ -2,15 +2,44 @@ import { readFileSync } from 'fs'
 import { join } from 'path'
 
 const lockfile = readFileSync(
-  join(__dirname, '../../../../../yarn.lock'),
+  join(__dirname, '../../../../../pnpm-lock.yaml'),
   'utf8'
 )
 
+// pnpm-lock.yaml can hold two YAML documents, and the project's own sections
+// are in the last one.
+function section(name: string): string {
+  const start = lockfile.lastIndexOf(`\n${name}:\n`)
+  if (start === -1) return ''
+  const end = lockfile.slice(start + 1).search(/\n\S/)
+  return end === -1
+    ? lockfile.slice(start)
+    : lockfile.slice(start, start + 1 + end)
+}
+
+function escape(text: string): string {
+  return text.replace(/[.*+?^${}()|[\]\\/]/g, '\\$&')
+}
+
+// The versions of a package that pnpm installs.
+function versionsOf(name: string): string[] {
+  const pattern = new RegExp(`^  '?${escape(name)}@([^':(]+)'?:`, 'gm')
+  return [...section('packages').matchAll(pattern)].map((match) => match[1])
+}
+
+// What an override in pnpm-workspace.yaml replaces a package with, as
+// `name@version`, when it points at another package (`npm:name@version`).
+function overrideOf(name: string): string | undefined {
+  const pattern = new RegExp(`^  '?${escape(name)}'?: npm:(\\S+)$`, 'm')
+  return section('overrides').match(pattern)?.[1]
+}
+
 // With two copies of @lezer/highlight a language silently loses its
 // highlighting, and with two copies of state or view an extension is ignored.
-// Yarn adds a second copy when a package asks for a range that isn't in the
-// lockfile yet. To fix it, keep the entry with a version that satisfies all the
-// ranges, move the other entry's ranges onto it, and run `yarn install`.
+// pnpm adds a second copy when a range in package.json, or one a grammar asks
+// for, doesn't include the version that is already installed. To fix it, raise
+// the range in package.json to a version that satisfies them all and run
+// `pnpm dedupe`.
 test.each([
   '@codemirror/autocomplete',
   '@codemirror/commands',
@@ -22,28 +51,29 @@ test.each([
   '@lezer/common',
   '@lezer/highlight',
   '@lezer/lr',
-])('the lockfile has one copy of %s', (name) => {
-  const entries = lockfile
-    .split('\n')
-    .filter((line) => line.startsWith(`"${name}@`))
+])('pnpm installs one copy of %s', (name) => {
+  const override = overrideOf(name)
+  const installed = override
+    ? versionsOf(override.slice(0, override.lastIndexOf('@')))
+    : versionsOf(name)
 
-  expect(entries).toHaveLength(1)
+  expect(installed).toHaveLength(1)
 })
 
-// Once package.json has a resolution for @lezer/lr, every range of it has to
-// install that package. If a range kept the original @lezer/lr, a grammar
-// could be parsed by a different copy of the runtime from the others.
-const resolution: string | undefined = JSON.parse(
-  readFileSync(join(__dirname, '../../../../../package.json'), 'utf8')
-).resolutions?.['@lezer/lr']
-const testIfResolved = resolution ? test : test.skip
+// Once pnpm-workspace.yaml overrides @lezer/lr with Exercism's fork, every
+// grammar has to get the fork. If one kept the original @lezer/lr, it would be
+// parsed by a different copy of the runtime from the others.
+const lezerOverride = overrideOf('@lezer/lr')
+const testIfOverridden = lezerOverride ? test : test.skip
 
-testIfResolved('every @lezer/lr range installs the resolution', () => {
-  const lines = lockfile.split('\n')
-  const entry = lines.findIndex((line) => line.startsWith('"@lezer/lr@'))
+testIfOverridden('every grammar gets the @lezer/lr override', () => {
+  const references = [
+    ...section('snapshots').matchAll(/^ {6}'@lezer\/lr': (\S+)$/gm),
+  ].map((match) => match[1])
 
-  expect(lines[entry]).toContain(resolution)
-  expect(lines[entry + 2]).toMatch(
-    /resolved "(file:|.*\/@exercism\/lezer-lr\/)/
-  )
+  expect(versionsOf('@lezer/lr')).toEqual([])
+  expect(references.length).toBeGreaterThan(0)
+  references.forEach((reference) => {
+    expect(reference).toBe(`'${lezerOverride}'`)
+  })
 })

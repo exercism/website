@@ -1,0 +1,54 @@
+.field {
+    width: 100%;
+}
+
+.box {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    min-height: 40px;
+    padding: 4px 8px;
+    background: var(--backgroundColorA);
+    border: 1px solid var(--borderColor6);
+    border-radius: 8px;
+
+    &:focus-within {
+        border-color: var(--colorPurpleToBrightPurple);
+        box-shadow: 0 0 0 3px var(--c-prominent-link-bg);
+    }
+}
+
+.tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 0 4px 0 8px;
+    border-radius: 4px;
+    background: var(--backgroundColorBtnSecondaryHover);
+    color: var(--colorPurpleToBrightPurple);
+    font-size: 14px;
+    line-height: 26px;
+}
+
+.remove {
+    width: 20px;
+    height: 20px;
+    border-radius: 4px;
+    line-height: 1;
+
+    &:hover {
+        background: var(--borderColor5);
+    }
+}
+
+/* .box is here to override the site's styles for inputs. */
+.box .input {
+    flex: 1;
+    min-width: 120px;
+    padding: 4px;
+    border: 0;
+    box-shadow: none;
+    background: transparent;
+    font-size: 15px;
+}

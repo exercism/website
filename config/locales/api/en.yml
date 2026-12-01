@@ -2,18 +2,9 @@ en:
   api:
     errors:
       not_onboarded: "You have not yet onboarded on the website"
-      forum_category_not_found: "This forum category could not be found"
-      forum_draft_not_found: "There is no saved draft"
       forum_invalid_draft_key: "The draft key must be new-thread or reply-<thread id>"
-      forum_invalid_filter: "The filter must be unread or new"
       forum_own_post_not_likeable: "You cannot like your own post"
-      forum_post_not_editable: "You can only edit your own posts"
       forum_post_not_found: "This post could not be found"
-      forum_post_not_in_thread: "That post is not a reply in this thread"
-      forum_search_query_missing: "Please enter something to search for"
-      forum_solution_not_markable: "Only the thread's author or staff can mark a solution"
-      forum_tag_not_found: "This tag could not be found"
-      forum_thread_closed: "This thread is closed to new replies"
       forum_thread_not_found: "This thread could not be found"
       forum_upload_missing: "Please attach a file to upload"
       forum_upload_invalid: "The upload must be a file"

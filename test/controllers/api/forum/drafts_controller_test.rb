@@ -1,19 +1,14 @@
 require_relative "../base_test_case"
 
 class API::Forum::DraftsControllerTest < API::BaseTestCase
-  guard_incorrect_token! :api_forum_draft_path, args: 1
+  guard_incorrect_token! :api_forum_draft_path, args: 1, method: :put
 
-  test "saves, returns and deletes a draft" do
+  test "saves and deletes a draft" do
     setup_user
-
-    get api_forum_draft_path("new-thread"), headers: @headers, as: :json
-    assert_response :not_found
 
     put api_forum_draft_path("new-thread"), params: { title: "Draft", tag_names: ["ruby"], content_markdown: "Hi" },
       headers: @headers, as: :json
     assert_response :ok
-
-    get api_forum_draft_path("new-thread"), headers: @headers, as: :json
     draft = response.parsed_body["draft"]
     assert_equal ["new-thread", "Draft", ["ruby"], "Hi"], draft.values_at("key", "title", "tag_names", "content_markdown")
 
@@ -22,13 +17,14 @@ class API::Forum::DraftsControllerTest < API::BaseTestCase
     refute Forum::Draft.exists?
   end
 
-  test "users only see their own drafts" do
+  test "deleting leaves other users' drafts alone" do
     create :forum_draft, key: "new-thread"
     setup_user
 
-    get api_forum_draft_path("new-thread"), headers: @headers, as: :json
+    delete api_forum_draft_path("new-thread"), headers: @headers, as: :json
 
-    assert_response :not_found
+    assert_response :ok
+    assert Forum::Draft.exists?
   end
 
   test "rejects unknown keys" do

@@ -1,24 +1,31 @@
-import { closeCompletion, selectedCompletion } from '@codemirror/autocomplete'
-import { Extension, Prec } from '@codemirror/state'
+import {
+  closeCompletion,
+  currentCompletions,
+  selectedCompletion,
+} from '@codemirror/autocomplete'
+import { CharCategory, EditorState, Extension, Prec } from '@codemirror/state'
 import { keymap } from '@codemirror/view'
 
-// Enter accepts the selected completion. When that is the word already typed
-// (such as `end` in Ruby), accepting it changes nothing, so the student would
-// have to press Enter twice to get a new line.
+// Enter accepts the selected completion. When the student has already typed a
+// whole word that is one of the suggestions (such as `end` in Ruby), they want
+// a new line, not the suggestion: accepting it would change nothing, swap in a
+// longer word (`EndsStr` for Delphi's `End`), change its capitals (Fortran's
+// `END`) or expand a snippet (Ruby's `do |item| ... end` after `do`).
 export function newlineAfterCompletedWord(): Extension {
   return Prec.highest(
     keymap.of([
       {
         key: 'Enter',
         run: (view) => {
-          const completion = selectedCompletion(view.state)
-          if (!completion || typeof completion.apply === 'function') {
+          if (!selectedCompletion(view.state)) {
             return false
           }
 
-          const text = completion.apply ?? completion.label
-          const { head } = view.state.selection.main
-          if (view.state.sliceDoc(head - text.length, head) !== text) {
+          const head = view.state.selection.main.head
+          const typedWholeWord = currentCompletions(view.state).some(
+            (completion) => endsWithWord(view.state, head, completion.label)
+          )
+          if (!typedWholeWord) {
             return false
           }
 
@@ -30,5 +37,22 @@ export function newlineAfterCompletedWord(): Extension {
         },
       },
     ])
+  )
+}
+
+// Whether the text before `pos` is `word`, ignoring case, and starts a word.
+function endsWithWord(state: EditorState, pos: number, word: string): boolean {
+  const from = pos - word.length
+  if (word.length === 0 || from < 0) {
+    return false
+  }
+  if (state.sliceDoc(from, pos).toLowerCase() !== word.toLowerCase()) {
+    return false
+  }
+
+  const charBefore = state.sliceDoc(Math.max(0, from - 1), from)
+  return (
+    charBefore === '' ||
+    state.charCategorizer(from)(charBefore) !== CharCategory.Word
   )
 }

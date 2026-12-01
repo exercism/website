@@ -23,6 +23,7 @@ beforeAll(() => {
 const OPTIONS: Completion[] = [
   { label: 'end', type: 'keyword' },
   { label: 'ensure', type: 'keyword' },
+  { label: 'EndsStr', type: 'function' },
   { label: 'Integer', type: 'class' },
   { label: 'puts', type: 'function', apply: 'puts()' },
   {
@@ -136,10 +137,30 @@ test('Enter accepts the suggestion for a partial word', async () => {
   expect(status).toBeNull()
 })
 
-test('Enter accepts a suggestion with different capitals', async () => {
-  const { doc } = await pressEnterAfterTyping('integer')
+test('Enter accepts a suggestion with different capitals for a partial word', async () => {
+  const { doc } = await pressEnterAfterTyping('integ')
 
   expect(doc).toBe('x = 1\nInteger')
+})
+
+test('Enter keeps the capitals of a whole word', async () => {
+  const { doc, status } = await pressEnterAfterTyping('INTEGER')
+
+  expect(doc).toBe('x = 1\nINTEGER\n')
+  expect(status).toBeNull()
+})
+
+test('Enter starts a new line when a longer suggestion is selected', async () => {
+  // EndsStr comes before end for `End`, as it does in Delphi.
+  const { doc } = await pressEnterAfterTyping('End')
+
+  expect(doc).toBe('x = 1\nEnd\n')
+})
+
+test('Enter accepts a suggestion when the typed text is the end of a longer word', async () => {
+  const { doc } = await pressEnterAfterTyping('end', 'x = 1\nbl')
+
+  expect(doc).toBe('x = 1\nblend')
 })
 
 test('Enter expands a snippet', async () => {
@@ -148,25 +169,28 @@ test('Enter expands a snippet', async () => {
   expect(doc).toBe('x = 1\nwhile condition\n  \nend')
 })
 
-test('Enter expands a snippet after its whole word', async () => {
-  const { doc } = await pressEnterAfterTyping('while')
-
-  expect(doc).toBe('x = 1\nwhile condition\n  \nend')
-})
-
-test('Enter inserts text that is longer than the completed word', async () => {
-  const { doc } = await pressEnterAfterTyping('puts')
+test('Enter inserts text that is longer than the partial word', async () => {
+  const { doc } = await pressEnterAfterTyping('pu')
 
   expect(doc).toBe('x = 1\nputs()')
 })
 
-test.each(['gre', 'greet'])(
-  'Enter runs the apply function after %s',
-  async (typed) => {
-    const { doc, cursor } = await pressEnterAfterTyping(typed)
+test('Enter runs the apply function for a partial word', async () => {
+  const { doc, cursor } = await pressEnterAfterTyping('gre')
 
-    expect(doc).toBe('x = 1\ngreet("name")')
-    expect(cursor).toBe('x = 1\ngreet('.length)
+  expect(doc).toBe('x = 1\ngreet("name")')
+  expect(cursor).toBe('x = 1\ngreet('.length)
+})
+
+// A whole word is what the student meant, so Enter starts a new line even when
+// the suggestion would expand a snippet (Ruby's `do`) or insert more text.
+test.each(['while', 'puts', 'greet'])(
+  'Enter starts a new line after the whole word %s',
+  async (typed) => {
+    const { doc, status } = await pressEnterAfterTyping(typed)
+
+    expect(doc).toBe(`x = 1\n${typed}\n`)
+    expect(status).toBeNull()
   }
 )
 

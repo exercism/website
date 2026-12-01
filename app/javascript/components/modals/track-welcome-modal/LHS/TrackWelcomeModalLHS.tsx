@@ -20,39 +20,43 @@ function Steps() {
     case 'hasLearningMode':
       return (
         <STEPS.HasLearningModeStep
-          onSelectLearningMode={() => send('SELECT_LEARNING_MODE')}
-          onSelectPracticeMode={() => send('SELECT_PRACTICE_MODE')}
+          onSelectLearningMode={() => send({ type: 'SELECT_LEARNING_MODE' })}
+          onSelectPracticeMode={() => send({ type: 'SELECT_PRACTICE_MODE' })}
         />
       )
     case 'hasNoLearningMode':
-      return <STEPS.HasNoLearningModeStep onContinue={() => send('CONTINUE')} />
+      return (
+        <STEPS.HasNoLearningModeStep
+          onContinue={() => send({ type: 'CONTINUE' })}
+        />
+      )
 
     case 'learningEnvironmentSelector':
       return (
         <STEPS.LearningEnvironmentSelectorStep
-          onSelectLocalMachine={() => send('SELECT_LOCAL_MACHINE')}
-          onSelectOnlineEditor={() => send('SELECT_ONLINE_EDITOR')}
+          onSelectLocalMachine={() => send({ type: 'SELECT_LOCAL_MACHINE' })}
+          onSelectOnlineEditor={() => send({ type: 'SELECT_ONLINE_EDITOR' })}
         />
       )
 
     case 'selectedLocalMachine':
       return (
         <STEPS.SelectedLocalMachineStep
-          onContinueToLocalMachine={() => send('CONTINUE')}
+          onContinueToLocalMachine={() => send({ type: 'CONTINUE' })}
         />
       )
     case 'selectedOnlineEditor':
       return (
         <STEPS.SelectedOnlineEdiorStep
-          onContinueToOnlineEditor={() => send('CONTINUE')}
+          onContinueToOnlineEditor={() => send({ type: 'CONTINUE' })}
         />
       )
 
     default:
       return (
         <STEPS.OpenModalStep
-          onHasLearningMode={() => send('HAS_LEARNING_MODE')}
-          onHasNoLearningMode={() => send('HAS_NO_LEARNING_MODE')}
+          onHasLearningMode={() => send({ type: 'HAS_LEARNING_MODE' })}
+          onHasNoLearningMode={() => send({ type: 'HAS_NO_LEARNING_MODE' })}
         />
       )
   }

@@ -133,11 +133,11 @@ export default ({
   // The experimental editor runs everything in the browser; the student
   // editor only does so on the tracks the server has opted in.
   const runsClientSide = experimental || clientSideTests
-  const editorRef = useRef<FileEditorHandle>()
+  const editorRef = useRef<FileEditorHandle>(undefined)
   const runTestsButtonRef = useRef<HTMLButtonElement>(null)
   const submitButtonRef = useRef<HTMLButtonElement>(null)
   // Lets Cancel stop a client-side run; server-side runs cancel via the API.
-  const clientSideRun = useRef<AbortController | undefined>()
+  const clientSideRun = useRef<AbortController | undefined>(undefined)
 
   const [hasCancelled, setHasCancelled] = useSubmissionCancelling()
   const [tab, setTab] = useState<TabIndex>(initialTab)

@@ -47,7 +47,7 @@ export const ComboButton = forwardRef<HTMLDivElement, Props>(
 )
 
 export const PrimarySegment = ({ children }: React.PropsWithChildren<{}>) => {
-  if (!children || !React.isValidElement(children)) {
+  if (!children || !React.isValidElement<{ className?: string }>(children)) {
     return null
   }
 

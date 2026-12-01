@@ -65,7 +65,7 @@ const Inner = ({
   // React 18 renders components async, we need to wait for report to arrive,
   // otherwise it will start rendering `unhappy` step before report arrives from mutation in ReportStep.tsx
   useEffect(() => {
-    if (report) send('SUBMIT')
+    if (report) send({ type: 'SUBMIT' })
   }, [report])
 
   switch (currentStep.value) {
@@ -73,17 +73,17 @@ const Inner = ({
       return (
         <Step.RateMentorStep
           discussion={discussion}
-          onHappy={() => send('HAPPY')}
-          onSatisfied={() => send('SATISFIED')}
-          onUnhappy={() => send('UNHAPPY')}
+          onHappy={() => send({ type: 'HAPPY' })}
+          onSatisfied={() => send({ type: 'SATISFIED' })}
+          onUnhappy={() => send({ type: 'UNHAPPY' })}
         />
       )
     case 'addTestimonial':
       return (
         <Step.AddTestimonialStep
-          onSubmit={() => send('SUBMIT')}
+          onSubmit={() => send({ type: 'SUBMIT' })}
           onSkip={() => redirectTo(links.exercise)}
-          onBack={() => send('BACK')}
+          onBack={() => send({ type: 'BACK' })}
           discussion={discussion}
         />
       )
@@ -95,7 +95,7 @@ const Inner = ({
             links={links}
             onSuccessfulDonation={(_, amount) => {
               setDonatedAmount(amount)
-              send('SUCCESSFUL_DONATION')
+              send({ type: 'SUCCESSFUL_DONATION' })
             }}
           />
         )
@@ -110,8 +110,8 @@ const Inner = ({
       return (
         <Step.SatisfiedStep
           discussion={discussion}
-          onRequeued={() => send('REQUEUED')}
-          onBack={() => send('BACK')}
+          onRequeued={() => send({ type: 'REQUEUED' })}
+          onBack={() => send({ type: 'BACK' })}
           onNotRequeued={() => {
             redirectTo(links.exercise)
           }}
@@ -123,9 +123,8 @@ const Inner = ({
       return (
         <Step.ReportStep
           discussion={discussion}
-          send={send}
           onSubmit={setReport}
-          onBack={() => send('BACK')}
+          onBack={() => send({ type: 'BACK' })}
         />
       )
     case 'successfulDonation':

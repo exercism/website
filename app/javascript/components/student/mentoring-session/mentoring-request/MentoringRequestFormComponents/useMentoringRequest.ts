@@ -9,8 +9,8 @@ export function useMentoringRequest(
   onSuccess: (mentorRequest: MentorSessionRequest) => void
 ): {
   handleSubmit: (e: React.FormEvent<HTMLFormElement>) => void
-  trackObjectivesRef: React.RefObject<HTMLTextAreaElement>
-  solutionCommentRef: React.RefObject<HTMLTextAreaElement>
+  trackObjectivesRef: React.RefObject<HTMLTextAreaElement | null>
+  solutionCommentRef: React.RefObject<HTMLTextAreaElement | null>
   status: MutationStatus
   error: unknown
 } {

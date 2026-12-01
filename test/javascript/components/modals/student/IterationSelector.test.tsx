@@ -4,7 +4,7 @@ import '@testing-library/jest-dom/extend-expect'
 import { IterationSelector } from '../../../../../app/javascript/components/modals/student/IterationSelector'
 import { createIteration } from '../../../factories/IterationFactory'
 import userEvent from '@testing-library/user-event'
-import { act } from 'react-dom/test-utils'
+import { act } from 'react'
 
 test('passing in a null iteration idx selects "All iterations"', async () => {
   render(

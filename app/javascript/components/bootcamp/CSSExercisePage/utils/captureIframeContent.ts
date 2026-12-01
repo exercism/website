@@ -1,7 +1,7 @@
 import { toPixelData } from '@exercism/html-to-image'
 
 export async function captureIframeContent(
-  iframeRef: React.RefObject<HTMLIFrameElement>
+  iframeRef: React.RefObject<HTMLIFrameElement | null>
 ): Promise<Uint8ClampedArray | null> {
   if (!iframeRef.current) return null
 

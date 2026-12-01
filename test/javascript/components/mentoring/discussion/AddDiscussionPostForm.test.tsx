@@ -7,7 +7,7 @@ import '@testing-library/jest-dom/extend-expect'
 import { AddDiscussionPostForm } from '../../../../../app/javascript/components/mentoring/discussion/AddDiscussionPostForm'
 import userEvent from '@testing-library/user-event'
 import { stubRange } from '../../../support/code-mirror-helpers'
-import { act } from 'react-dom/test-utils'
+import { act } from 'react'
 import { createMentorDiscussion } from '../../../factories/MentorDiscussionFactory'
 
 stubRange()

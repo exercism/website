@@ -27,7 +27,10 @@ export function SelectedOnlineEdiorStep({
         <StepButton onClick={onContinueToOnlineEditor} className="btn-primary">
           {t('selectedOnlineEditorStep.continueToOnlineEditor')}
         </StepButton>
-        <StepButton onClick={() => send('RESET')} className="btn-secondary">
+        <StepButton
+          onClick={() => send({ type: 'RESET' })}
+          className="btn-secondary"
+        >
           {t('selectedOnlineEditorStep.resetChoices')}
         </StepButton>
       </div>

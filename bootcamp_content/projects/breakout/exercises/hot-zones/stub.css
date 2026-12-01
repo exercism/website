@@ -1,1 +1,0 @@
-{{EXERCISE:breakout/take-control}}

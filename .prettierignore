@@ -8,3 +8,6 @@ test/visual/*
 
 # Prettier 2 cannot parse the Worker's `with { type: "json" }` import.
 cloudflare/
+
+# pnpm writes its own lockfile format.
+pnpm-lock.yaml

@@ -3,17 +3,17 @@
 ## Prerequisites and Environment Setup
 
 - Install Ruby 3.4.4 (REQUIRED - other versions will cause dependency conflicts)
-- Install Node.js (validated with v20.19.4) and Yarn (validated with v1.22.22)
+- Install Node.js (validated with v20.19.4) and pnpm 12 or later (`package.json` pins the exact version)
 - Install MySQL 5.7, Redis, and Docker
-- macOS: `brew install libgit2 cmake pkg-config anycable-go hivemind node yarn mysql redis docker`
-- Ubuntu: `sudo apt-get install software-properties-common libmariadb-dev cmake ruby-dev ruby-bundler ruby-railties libvips nodejs yarn mysql-server redis-server docker.io`
+- macOS: `brew install libgit2 cmake pkg-config anycable-go hivemind node pnpm mysql redis docker`
+- Ubuntu: `sudo apt-get install software-properties-common libmariadb-dev cmake ruby-dev ruby-bundler ruby-railties libvips nodejs mysql-server redis-server docker.io`, then install pnpm (https://pnpm.io/installation)
 
 ## Bootstrap Dependencies
 
 - Install Ruby dependencies: `bundle config set --local path 'vendor/bundle' && bundle install`
   - **TIMING: Takes 15-20 minutes due to native extensions (grpc, skylight, etc.). NEVER CANCEL.**
   - **WARNING: Requires Ruby 3.4.4 exactly - will fail with version mismatch**
-- Install JavaScript dependencies: `yarn install`
+- Install JavaScript dependencies: `pnpm install`
   - **LIMITATION: Requires NPM_TOKEN for private packages (@juliangarnierorg/anime-beta)**
   - **WORKAROUND: In CI, the token is provided via secrets.NPM_TOKEN**
   - If authentication fails, document this limitation - some JS builds may not work
@@ -48,9 +48,9 @@
 
 ## Build Assets
 
-- Build CSS: `yarn build:css`
+- Build CSS: `pnpm build:css`
   - **TIMING: Initial build ~2-3 minutes, watch mode for development**
-- Build JavaScript: `yarn build`
+- Build JavaScript: `pnpm build`
   - **TIMING: Initial build ~3-5 minutes, watch mode for development**
 - Rails asset compilation: `bundle exec rails assets:precompile` (production)
 
@@ -59,7 +59,7 @@
 - Ruby tests: `bundle exec rails test`
   - **TIMING: Takes 10-15 minutes for full suite. NEVER CANCEL.**
   - **CI runs tests in parallel batches of 50 files each**
-- JavaScript tests: `yarn test`
+- JavaScript tests: `pnpm test`
   - **TIMING: Takes 2-3 minutes**
 - System tests: `bundle exec rails test test/system`
   - **TIMING: Takes 15-20 minutes with browser automation. NEVER CANCEL.**
@@ -106,8 +106,8 @@ bundle exec sidekiq
 anycable-go --host='local.exercism.io' --rpc_host='local.exercism.io:50051' --port=3334
 
 # Terminal 5: CSS build (watch mode)
-yarn build:css --watch
+pnpm build:css --watch
 
 # Terminal 6: JavaScript build (watch mode)
-yarn build --watch
+pnpm build --watch
 ```

@@ -1,0 +1,28 @@
+# pnpm reads its settings from this file. The site is a single package, so
+# there is no `packages` list.
+
+# Pins carried over from the old Yarn `resolutions`. `a>b` means package b
+# wherever it is a dependency of package a.
+overrides:
+  "@codemirror/state": 6.7.5
+  "@jackfranklin/test-data-bot>lodash": ^4.18.1
+  "@sector-labs/postcss-inline-class>postcss": ^8.5.32
+  "http-proxy-agent>@tootallnate/once": ^2.0.1
+  "msw>cookie": ^0.7.2
+
+# Dependencies allowed to run install or prepare scripts. pnpm refuses to
+# install while any dependency with a build script is missing from here.
+# Git-hosted packages are approved by their exact commit, so updating one
+# means updating its line here too (the install error prints the new line).
+allowBuilds:
+  # Sets up its native binary.
+  esbuild: true
+  # Only prints a funding message.
+  core-js: false
+  "@exercism/codemirror-lang-wren@https://codeload.github.com/exercism/codemirror-lang-wren/tar.gz/e20b07b350e800d3bd6bd0fbd2f54f16c83fc3b6": true
+  "@exercism/twine2-story-format@https://codeload.github.com/exercism/twine2-story-format/tar.gz/32d6be1cb5a271ec4b61c3fe55b27e2f7df36255": true
+  "codemirror-lang-elixir@https://codeload.github.com/sachinraja/codemirror-lang-elixir/tar.gz/bc0e5af9a57aa5b4cff33bd83aea753106079354": true
+
+minimumReleaseAgeExclude:
+  - "@exercism/codemirror-lang-awk@3.0.0"
+  - "@exercism/codemirror-lang-moonscript@2.0.0"

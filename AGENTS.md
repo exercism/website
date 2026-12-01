@@ -38,7 +38,7 @@ For comprehensive documentation about the application architecture, setup, and p
 - **Linting**: `bin/rubocop -a` (auto-fixes issues)
 - **Security**: `bin/brakeman`
 
-**IMPORTANT:** Linting and security checks are run automatically by the git pre-commit hook. For basic changes, you don't need to run these yourself - just let the git hook handle it when you commit. For more complex changes, run tests manually during development, but leave rubocop and brakeman to the git hook. If making front-end changes, run `yarn test` before committing.
+**IMPORTANT:** Linting and security checks are run automatically by the git pre-commit hook. For basic changes, you don't need to run these yourself - just let the git hook handle it when you commit. For more complex changes, run tests manually during development, but leave rubocop and brakeman to the git hook. If making front-end changes, run `pnpm test` before committing.
 
 **Development server:**
 
@@ -51,7 +51,7 @@ For comprehensive documentation about the application architecture, setup, and p
 ```bash
 bundle exec rails test              # Ruby tests (10-15 min)
 bundle exec rails test test/system  # System tests (15-20 min)
-yarn test                          # JavaScript tests (2-3 min)
+pnpm test                          # JavaScript tests (2-3 min)
 ```
 
 **Running a single test (fast feedback loop, preferred over the full suite while iterating):**
@@ -59,8 +59,8 @@ yarn test                          # JavaScript tests (2-3 min)
 ```bash
 bin/rails test test/commands/user/update_test.rb         # one file
 bin/rails test test/commands/user/update_test.rb:42      # one test by line number
-yarn test path/to/Component.test.tsx                     # one JS test file (jest)
-yarn test -t "renders the label"                         # JS tests matching a name
+pnpm test path/to/Component.test.tsx                     # one JS test file (jest)
+pnpm test -t "renders the label"                         # JS tests matching a name
 ```
 
 You do NOT need to run lint or rubocop on files before committing. These will AUTOMATICALLY happen via a git hook. Running before this just wastes time.
@@ -68,9 +68,15 @@ You do NOT need to run lint or rubocop on files before committing. These will AU
 **Asset builds:**
 
 ```bash
-yarn build:css && yarn build       # Build all assets
+pnpm build:css && pnpm build       # Build all assets
 rm -rf .built-assets/              # Clear asset cache if needed
 ```
+
+**JavaScript dependencies (pnpm):**
+
+- The repo uses pnpm. `package.json` pins its version, and its settings (overrides, approved build scripts) live in `pnpm-workspace.yaml`. A new worktree needs only `pnpm install`, which takes seconds because pnpm links packages from its shared store.
+- pnpm only lets code import packages that `package.json` declares. If you import a package that is only a dependency of another package, add it with `pnpm add`. A worktree inside the main checkout can still find the main checkout's `node_modules`, which hides a missing declaration until CI.
+- pnpm refuses to install a dependency whose install or build script hasn't been approved. Add it to `allowBuilds` in `pnpm-workspace.yaml`. Git-hosted packages are approved by their exact commit, so updating one means updating its line too.
 
 ## Code Patterns & Conventions
 
@@ -160,6 +166,7 @@ Hardcoded UI strings are being extracted into i18n. Two parallel systems:
 
 - Ruby 3.4.4 (will fail with other versions)
 - Node.js 20+
+- pnpm 12+ (`package.json` pins the exact version)
 - MySQL 5.7
 
 **Required services:**

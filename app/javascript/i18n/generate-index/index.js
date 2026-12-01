@@ -16,7 +16,7 @@
  *    every line Prettier wraps flipping between two forms.
  *
  * Together these make the diff for adding a namespace exactly the two lines
- * that namespace owns. `yarn i18n-generate` is idempotent: running it when
+ * that namespace owns. `pnpm i18n-generate` is idempotent: running it when
  * nothing changed leaves the file byte-identical.
  */
 

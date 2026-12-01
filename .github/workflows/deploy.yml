@@ -110,7 +110,7 @@ jobs:
           } >> "$GITHUB_OUTPUT"
 
       # mode=max so the build stage is cached too. Everything slow (bundle
-      # install, yarn install, assets:precompile) happens there, and a cache of
+      # install, pnpm install, assets:precompile) happens there, and a cache of
       # the shipped image alone would still have to rebuild all of it.
       #
       # provenance is off so ECR keeps receiving a plain image manifest, which

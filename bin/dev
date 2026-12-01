@@ -9,5 +9,5 @@ docker run -dp 9200:9200 -e "discovery.type=single-node" $(jq -r '.opensearch' .
 # internally until localstack is accepting connections.
 EXERCISM_ENV=development bundle exec setup_exercism_local_aws
 
-yarn install
+pnpm install
 hivemind Procfile.dev

@@ -7,7 +7,7 @@ export type MenuButton = {
   html: string
 }
 
-// This file is kept separate from the lazy-loaded Dropdown so the main pack can
+// This file is kept separate from the lazy-loaded Dropdown so LazyDropdown can
 // show the same button while Dropdown loads, without layout jumps.
 export const DropdownButton = forwardRef<
   HTMLButtonElement,

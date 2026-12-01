@@ -10,6 +10,24 @@ module InertiaConcern
     after_action :never_cache_inertia_responses!
   end
 
+  class_methods do
+    # Turns on server-side rendering for this controller's Inertia pages.
+    # only: and except: name actions, and if: is a condition evaluated in the
+    # controller, for example `inertia_ssr! only: :show, if: -> { !user_signed_in? }`.
+    def inertia_ssr!(only: nil, except: nil, if: nil)
+      only = Array(only).map(&:to_s)
+      except = Array(except).map(&:to_s)
+      condition = binding.local_variable_get(:if)
+
+      inertia_config(ssr_enabled: lambda {
+        next false if only.any? && only.exclude?(action_name)
+        next false if except.include?(action_name)
+
+        condition ? instance_exec(&condition) : true
+      })
+    end
+  end
+
   private
   # An Inertia visit gets JSON from the same URL as the HTML page, and carries
   # the user's CSRF token. No cache may keep one, whatever the action asked for

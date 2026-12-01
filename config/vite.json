@@ -3,7 +3,10 @@
     "sourceCodeDir": "app/javascript",
     "entrypointsDir": "entrypoints",
     "publicOutputDir": "assets/vite",
-    "watchAdditionalPaths": []
+    "watchAdditionalPaths": [],
+    "ssrBuildEnabled": true,
+    "ssrEntrypoint": "~/entrypoints/inertia.tsx",
+    "ssrOutputDir": "vite-ssr"
   },
   "development": {
     "autoBuild": true,

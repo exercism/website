@@ -10,6 +10,18 @@ InertiaRails.configure do |config|
   # because ViteRuby.digest reads every file under app/javascript.
   config.version = ViteRuby.digest
 
+  # Server-side rendering is off unless a controller turns it on with
+  # inertia_ssr! (see InertiaConcern). The Puma plugin in config/puma.rb runs
+  # the SSR server, built into vite-ssr by bin/vite build --ssr.
+  # Tests never render on the server: an empty list means no bundle is found.
+  # The tests that check SSR stand in for the server themselves.
+  config.ssr_bundle = Rails.env.test? ? [] : Rails.root.join("vite-ssr", "ssr.mjs").to_s
+
+  # A render takes a few milliseconds. If the SSR server is stuck or down, the
+  # page falls back to rendering in the browser after a second, and the failure
+  # goes to the Rails error reporter.
+  config.ssr_timeout = 1
+
   # Props reach React with camelCase keys, as the esbuild islands do via humps.
   config.prop_transformer = lambda do |props:|
     props.deep_transform_keys { |key| key.to_s.camelize(:lower) }

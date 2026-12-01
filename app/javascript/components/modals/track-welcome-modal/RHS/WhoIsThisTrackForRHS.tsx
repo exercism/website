@@ -25,25 +25,25 @@ export function WhoIsThisTrackForRHS(): JSX.Element {
 
         <div className="grid grid-cols-4 gap-4">
           <Icon
-            category="bootcamp"
+            category="jiki"
             alt={t('whoIsThisTrackFor.gameAlt.spaceInvaders')}
             icon="space-invaders.gif"
             className="w-full border-1 border-bootcamp-purple"
           />
           <Icon
-            category="bootcamp"
+            category="jiki"
             alt={t('whoIsThisTrackFor.gameAlt.ticTacToe')}
             icon="tic-tac-toe.gif"
             className="w-full border-1 border-bootcamp-purple"
           />
           <Icon
-            category="bootcamp"
+            category="jiki"
             alt={t('whoIsThisTrackFor.gameAlt.breakout')}
             icon="breakout.gif"
             className="w-full border-1 border-bootcamp-purple"
           />
           <Icon
-            category="bootcamp"
+            category="jiki"
             alt={t('whoIsThisTrackFor.gameAlt.maze')}
             icon="maze.gif"
             className="w-full border-1 border-bootcamp-purple"

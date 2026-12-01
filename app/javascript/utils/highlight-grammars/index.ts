@@ -331,7 +331,6 @@ export const grammars: Record<string, Grammar> = {
   gdscript: { load: () => import('@exercism/highlightjs-gdscript') },
   jq: { load: () => import('highlightjs-jq') },
   uiua: { load: () => import('@exercism/highlightjs-uiua') },
-  jikiscript: { load: () => import('@exercism/highlightjs-jikiscript') },
   futhark: { load: () => import('@exercism/highlightjs-futhark') },
   odin: { load: () => import('@exercism/highlightjs-odin') },
   sqlite: { load: () => import('@exercism/highlightjs-sqlite') },

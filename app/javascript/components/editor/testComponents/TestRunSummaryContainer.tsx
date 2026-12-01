@@ -43,8 +43,8 @@ export const TestRunSummaryContainer = ({
     },
     [onUpdate]
   )
-  const channel = useRef<TestRunChannel | undefined>()
-  const timer = useRef<number | undefined>()
+  const channel = useRef<TestRunChannel | undefined>(undefined)
+  const timer = useRef<number | undefined>(undefined)
   const handleQueued = useCallback(() => {
     clearTimeout(timer.current)
 

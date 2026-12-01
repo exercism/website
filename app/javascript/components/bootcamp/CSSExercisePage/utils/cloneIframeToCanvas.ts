@@ -2,7 +2,7 @@ import { toCanvas } from '@exercism/html-to-image'
 
 // this is a good debugging util to see output of the pixel-data gained from the iframe
 export async function cloneIframeToCanvas(
-  iframeRef: React.RefObject<HTMLIFrameElement>
+  iframeRef: React.RefObject<HTMLIFrameElement | null>
 ): Promise<HTMLCanvasElement | null> {
   const iframe = iframeRef.current
   if (!iframe) {

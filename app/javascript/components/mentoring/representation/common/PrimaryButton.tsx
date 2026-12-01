@@ -7,7 +7,7 @@ export function PrimaryButton({
   disabled,
 }: {
   onClick: () => void
-  children: React.ReactChild
+  children: React.ReactElement | string | number
   className?: string
   disabled?: boolean
 }): JSX.Element {

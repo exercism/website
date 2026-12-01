@@ -52,7 +52,9 @@ test('changes text to copied temporarily', async () => {
   fireEvent.keyDown(copyButton, { code: 'KeyC', ctrlKey: true })
 
   await waitFor(() => expect(screen.queryByText('Copied')).toBeInTheDocument())
-  await waitFor(() =>
-    expect(screen.queryByText('Copied')).not.toBeInTheDocument()
+  // The message stays for one second, which is also waitFor's default timeout
+  await waitFor(
+    () => expect(screen.queryByText('Copied')).not.toBeInTheDocument(),
+    { timeout: 2000 }
   )
 })

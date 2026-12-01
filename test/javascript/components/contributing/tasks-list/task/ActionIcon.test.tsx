@@ -12,7 +12,7 @@ describe('ActionIcon tests', () => {
   test('renders a GraphicalIcon if action is not specified', () => {
     render(<ActionIcon />)
 
-    const img = screen.queryByRole('img')
+    const img = screen.queryByRole('presentation')
     expect(img).toBeInTheDocument()
 
     const altAttribute = img?.getAttribute('alt')

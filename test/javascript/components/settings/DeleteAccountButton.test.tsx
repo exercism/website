@@ -4,7 +4,7 @@ import { render } from '../../test-utils'
 import userEvent from '@testing-library/user-event'
 import '@testing-library/jest-dom/extend-expect'
 import { DeleteAccountButton } from '@/components/settings'
-import { act } from 'react-dom/test-utils'
+import { act } from 'react'
 
 test('closes modal when clicking on cancel', async () => {
   render(

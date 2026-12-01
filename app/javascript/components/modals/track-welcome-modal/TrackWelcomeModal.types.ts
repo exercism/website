@@ -1,6 +1,5 @@
-import { State, ResolveTypegenMeta, BaseActionObject, ServiceMap } from 'xstate'
-import { StateEvent } from './LHS/TrackWelcomeModal.machine'
-import { Typegen0 } from './LHS/TrackWelcomeModal.machine.typegen'
+import { SnapshotFrom } from 'xstate'
+import { machine } from './LHS/TrackWelcomeModal.machine'
 import { Track } from '@/components/types'
 import { SeniorityLevel } from '../welcome-modal/WelcomeModal'
 
@@ -23,32 +22,4 @@ export type TrackWelcomeModalLinks = Record<
   string
 >
 
-export type CurrentState = State<
-  {
-    choices: {
-      Mode: string
-      Interface: string
-    }
-  },
-  {
-    type: StateEvent
-  },
-  any,
-  {
-    value: any
-    context: {
-      choices: {
-        Mode: string
-        Interface: string
-      }
-    }
-  },
-  ResolveTypegenMeta<
-    Typegen0,
-    {
-      type: StateEvent
-    },
-    BaseActionObject,
-    ServiceMap
-  >
->
+export type CurrentState = SnapshotFrom<typeof machine>

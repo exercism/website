@@ -22,7 +22,7 @@ export type FrontendEditorCode = {
 export function useSetupEditors(
   slug: string,
   code: FrontendExercisePageCode,
-  actualIFrameRef: RefObject<HTMLIFrameElement>
+  actualIFrameRef: RefObject<HTMLIFrameElement | null>
 ) {
   const [editorCode, setEditorCode] = useLocalStorage<FrontendEditorCode>(
     `frontend-editor-code-${slug}`,

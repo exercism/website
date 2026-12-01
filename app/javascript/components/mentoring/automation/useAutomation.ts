@@ -121,7 +121,7 @@ export function useAutomation(
   )
 
   // timeout is stored in a useRef, so it can be cancelled
-  const timer = useRef<number>()
+  const timer = useRef<number>(undefined)
 
   const handlePageResetOnInputChange = useCallback(
     (input: string) => {

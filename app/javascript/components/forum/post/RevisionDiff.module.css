@@ -1,0 +1,97 @@
+.diff {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    column-gap: 12px;
+    max-height: 60vh;
+    overflow: auto;
+    font-family: "Source Code Pro", monospace;
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+/* On a wide screen the sides' lines sit directly in the grid. */
+.side {
+    display: contents;
+}
+
+.beforeSide > * {
+    grid-column: 1;
+}
+
+.afterSide > * {
+    grid-column: 2;
+}
+
+.side > :last-child {
+    padding-block-end: 6px;
+    border-radius: 0 0 6px 6px;
+}
+
+.label {
+    grid-row: 1;
+    position: sticky;
+    top: 0;
+    padding: 6px 12px;
+    background: var(--backgroundColorD);
+    border-radius: 6px 6px 0 0;
+    font-family: var(--body-font);
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--textColor5);
+}
+
+.line,
+.filler {
+    min-block-size: calc(1em * 1.5);
+    padding-inline: 12px;
+}
+
+.line {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    background: var(--backgroundColorI);
+}
+
+.filler {
+    background: var(--backgroundColorD);
+}
+
+.removed {
+    background: var(--diffLightRed);
+}
+
+.added {
+    background: var(--diffLightGreen);
+}
+
+.removedText,
+.addedText {
+    text-decoration: none;
+    border-radius: 4px;
+}
+
+.removedText {
+    background: var(--diffDarkRed);
+}
+
+.addedText {
+    background: var(--diffDarkGreen);
+}
+
+@media (max-width: 640px) {
+    .diff {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        max-height: none;
+        overflow: visible;
+    }
+
+    .side {
+        display: block;
+    }
+
+    .filler {
+        display: none;
+    }
+}

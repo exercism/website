@@ -1,0 +1,21 @@
+.breadcrumbs {
+    font-size: 14px;
+    color: var(--textColor6);
+    margin-bottom: 8px;
+
+    ol {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+    }
+
+    li + li::before {
+        content: "/";
+        margin-inline-end: 6px;
+        color: var(--borderColor6);
+    }
+
+    a:hover {
+        color: var(--colorPurpleToBrightPurple);
+    }
+}

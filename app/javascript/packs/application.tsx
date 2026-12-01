@@ -608,7 +608,7 @@ export const mappings = {
     </Suspense>
   ),
   'dropdowns-dropdown': (data: any): JSX.Element => (
-    <Suspense fallback={<UserMenuDropdownSkeleton />}>
+    <Suspense fallback={<DropdownButton menuButton={data.menu_button} />}>
       <Dropdown menuButton={data.menu_button} menuItems={data.menu_items} />
     </Suspense>
   ),
@@ -888,7 +888,7 @@ import { ExerciseListSkeleton } from '@/components/common/skeleton/skeletons/Exe
 import { ExerciseStatusChartSkeleton } from '@/components/common/skeleton/skeletons/ExerciseStatusChartSkeleton'
 import { TracksListSkeleton } from '@/components/common/skeleton/skeletons/TracksListSkeleton'
 import { ThemeToggleButtonSkeleton } from '@/components/common/skeleton/skeletons/ThemeToggleButtonSkeleton'
-import { UserMenuDropdownSkeleton } from '@/components/common/skeleton/skeletons/UserMenuDropdownSkeleton'
+import { DropdownButton } from '@/components/dropdowns/DropdownButton'
 import { initializeFullscreenChangeListeners } from '@/utils/handle-accessibility-fullscreen'
 import { NOTIFICATIONS_CACHE_KEY } from '@/components/dropdowns/Notifications'
 import { REPUTATION_CACHE_KEY } from '@/components/dropdowns/Reputation'

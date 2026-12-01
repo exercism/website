@@ -1,12 +1,7 @@
 import React from 'react'
 import { useDropdown } from './useDropdown'
-
-type MenuButton = {
-  label: string
-  className: string
-  extraClassNames?: string[]
-  html: string
-}
+import { DropdownButton } from './DropdownButton'
+import type { MenuButton } from './DropdownButton'
 
 type MenuItem = {
   html: string
@@ -33,14 +28,7 @@ export default function Dropdown({
 
   return (
     <React.Fragment>
-      <button
-        className={`${menuButton.className} ${
-          menuButton.extraClassNames ? menuButton.extraClassNames.join(' ') : ''
-        }`}
-        dangerouslySetInnerHTML={{ __html: menuButton.html }}
-        aria-label={menuButton.label}
-        {...buttonAttributes}
-      />
+      <DropdownButton menuButton={menuButton} {...buttonAttributes} />
       {open ? (
         <div {...panelAttributes}>
           <ul

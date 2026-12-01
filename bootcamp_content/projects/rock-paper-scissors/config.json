@@ -1,6 +1,0 @@
-{
-  "slug": "rock-paper-scissors",
-  "title": "Rock, Paper, Scissors",
-  "description": "Implement the classic game",
-  "exercises": ["determine-winner"]
-}

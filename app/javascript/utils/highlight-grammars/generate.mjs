@@ -34,7 +34,6 @@ const EXTRA_GRAMMARS = [
   ["gdscript", "@exercism/highlightjs-gdscript"],
   ["jq", "highlightjs-jq"],
   ["uiua", "@exercism/highlightjs-uiua"],
-  ["jikiscript", "@exercism/highlightjs-jikiscript"],
   ["futhark", "@exercism/highlightjs-futhark"],
   ["odin", "@exercism/highlightjs-odin"],
   ["sqlite", "@exercism/highlightjs-sqlite"],

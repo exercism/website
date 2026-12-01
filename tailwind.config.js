@@ -88,15 +88,8 @@ module.exports = {
       navDropdown: '0px 6px 28px 4px rgba(var(--shadowColorMain), 0.5)',
     },
     colors: {
-      'bootcamp-success-light': '#edfff6',
-      'bootcamp-success-dark': '#00bf63',
-      'bootcamp-success-text': '#006032',
-      'bootcamp-fail-light': '#fff7f7',
-      'bootcamp-fail-dark': '#ff5757',
-      'bootcamp-fail-text': '#ff5757',
       'bootcamp-purple': '#7029f5',
       'bootcamp-light-purple': '#EFEDFF',
-      'bootcamp-very-light-purple': '#f6f5ff',
 
       /* REPLACE */
       'gray-200': 'rgb(229 231 235)',

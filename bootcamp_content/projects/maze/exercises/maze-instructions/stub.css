@@ -1,1 +1,0 @@
-{{EXERCISE:maze/maze-promises}}

@@ -133,9 +133,6 @@ const InsiderBenefitsForm = lazy(
 const GitHubSyncerForm = lazy(
   () => import('@/components/settings/github-syncer/GitHubSyncerForm')
 )
-const BootcampAffiliateCouponForm = lazy(
-  () => import('@/components/settings/BootcampAffiliateCouponForm')
-)
 const TokenForm = lazy(() => import('@/components/settings/TokenForm'))
 const LanguagePreferenceForm = lazy(
   () => import('@/components/settings/LanguagePreferenceForm')
@@ -517,21 +514,6 @@ initReact({
       />
     </Suspense>
   ),
-  'settings-bootcamp-affiliate-coupon-form': (data: any) => (
-    <Suspense fallback={RenderLoader()}>
-      <BootcampAffiliateCouponForm
-        context={data.context}
-        insidersStatus={data.insiders_status}
-        bootcampAffiliateCouponCode={data.bootcamp_affiliate_coupon_code}
-        links={camelizeKeysAs<{
-          insidersPath: string
-          bootcampAffiliateCouponCode: string
-          jiki: string
-        }>(data.links)}
-      />
-    </Suspense>
-  ),
-
   'settings-github-syncer-form': (data: GitHubSyncerFormProps) => (
     <Suspense fallback={RenderLoader()}>
       <GitHubSyncerForm {...camelizeKeysAs<GitHubSyncerFormProps>(data)} />

@@ -10,40 +10,19 @@ View components are located in `app/helpers/view_components/` and inherit from t
 
 ```ruby
 module ViewComponents
-  class Bootcamp::ExerciseWidget < ViewComponent
-    initialize_with :exercise, solution: nil, user_project: nil, size: nil
+  class BlogPost < ViewComponent
+    extend Mandate::Memoize
+
+    initialize_with :post
 
     def to_s
-      render template: "components/bootcamp/exercise_widget", locals: {
-        exercise:,
-        project: exercise.project,
-        solution:,
-        status:,
-        size:
-      }
-    end
-
-    private
-    def status
-      s = user_project&.exercise_status(exercise, solution) ||
-          (::Bootcamp::Exercise::AvailableForUser.(exercise, current_user) ? :available : :locked)
-
-      s = 'completed-bonus' if s == :completed && (solution.passed_bonus_tests? || !exercise.has_bonus_tasks?)
-      s
-    end
-
-    memoize
-    def solution
-      @solution || current_user.bootcamp_solutions.find_by(exercise:)
-    end
-
-    memoize
-    def user_project
-      @user_project || ::Bootcamp::UserProject.for(current_user, exercise.project)
+      render template: 'components/blog_post', locals: { post: }
     end
   end
 end
 ```
+
+Components that only build a little markup can return it from `to_s` with `tag` helpers instead of a template (see `ViewComponents::Track::ExerciseStatusTag`).
 
 ## Base ViewComponent Class
 
@@ -130,21 +109,21 @@ def expensive_calculation; end # Complex logic here
 View components are rendered using the standard Rails `render` method:
 
 ```haml
-= render ViewComponents::Bootcamp::ExerciseWidget.new(exercise, solution: current_solution, size: :small)
+= render ViewComponents::BlogPost.new(post)
 ```
 
 Or in ERB:
 
 ```erb
-<%= render ViewComponents::Bootcamp::ExerciseWidget.new(exercise, solution: current_solution, size: :small) %>
+<%= render ViewComponents::BlogPost.new(post) %>
 ```
 
 ## Template Organization
 
 Component templates are stored in `app/views/components/` following the namespace:
 
-- Component: `ViewComponents::Bootcamp::ExerciseWidget`
-- Template: `app/views/components/bootcamp/exercise_widget.html.haml`
+- Component: `ViewComponents::BlogPost`
+- Template: `app/views/components/blog_post.html.haml`
 
 ## Benefits
 
@@ -158,17 +137,11 @@ Component templates are stored in `app/views/components/` following the namespac
 View components are tested in `test/helpers/view_components/`:
 
 ```ruby
-class ViewComponents::Bootcamp::ExerciseWidgetTest < ActionView::TestCase
-  test 'renders exercise widget with solution' do
-    exercise = create :bootcamp_exercise
-    solution = create :bootcamp_solution, exercise: exercise
-
-    component =
-      ViewComponents::Bootcamp::ExerciseWidget.new(exercise, solution: solution)
-    rendered = render component
-
-    assert_includes rendered, exercise.title
-    assert_includes rendered, 'completed'
+class ViewComponents::Track::ExerciseStatusTagTest < ActionView::TestCase
+  test "wip" do
+    exercise = create :practice_exercise, status: :wip
+    expected = tag.div("Work In Progress", class: "c-exercise-status-tag --wip")
+    assert_equal expected, render(ViewComponents::Track::ExerciseStatusTag.new(exercise, nil))
   end
 end
 ```

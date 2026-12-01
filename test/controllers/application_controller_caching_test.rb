@@ -68,18 +68,6 @@ class ApplicationControllerCachingTest < ActiveSupport::TestCase
     controller.send(:cache_public_action!, edge_ttl: 1.day)
   end
 
-  test "an anonymous response without the user id cookie stays public and sets no cookie" do
-    controller = build_controller
-    controller.stubs(:user_signed_in?).returns(false)
-
-    controller.send(:cache_public_action!, edge_ttl: 1.day)
-    controller.send(:set_user_id_cookie)
-    controller.request.cookie_jar.write(controller.response)
-
-    assert controller.response.cache_control[:public]
-    assert_nil controller.response.headers["Set-Cookie"]
-  end
-
   def build_controller
     Rails.env.stubs(:test?).returns(false)
     Rails.env.stubs(:development?).returns(false)

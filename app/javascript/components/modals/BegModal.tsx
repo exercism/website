@@ -110,7 +110,6 @@ export default function ({
                 allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
                 allowFullScreen
               />
-              <script src="https://player.vimeo.com/api/player.js" />
             </div>
           </div>
           <div className="flex flex-col items-end bg-transparent">

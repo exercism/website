@@ -24,7 +24,6 @@ export default function VimeoEmbed({
         allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
         allowFullScreen
       />
-      <script src="https://player.vimeo.com/api/player.js"></script>
     </div>
   )
 }

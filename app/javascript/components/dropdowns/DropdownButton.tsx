@@ -1,4 +1,4 @@
-import React from 'react'
+import React, { forwardRef } from 'react'
 
 export type MenuButton = {
   label: string
@@ -9,12 +9,13 @@ export type MenuButton = {
 
 // This file is kept separate from the lazy-loaded Dropdown so the main pack can
 // show the same button while Dropdown loads, without layout jumps.
-export function DropdownButton({
-  menuButton,
-  ...props
-}: { menuButton: MenuButton } & React.ComponentPropsWithRef<'button'>) {
+export const DropdownButton = forwardRef<
+  HTMLButtonElement,
+  { menuButton: MenuButton } & React.ComponentPropsWithoutRef<'button'>
+>(function DropdownButton({ menuButton, ...props }, ref) {
   return (
     <button
+      ref={ref}
       className={`${menuButton.className} ${
         menuButton.extraClassNames ? menuButton.extraClassNames.join(' ') : ''
       }`}
@@ -23,4 +24,4 @@ export function DropdownButton({
       {...props}
     />
   )
-}
+})

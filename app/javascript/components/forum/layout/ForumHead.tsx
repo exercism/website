@@ -15,8 +15,7 @@ export function ForumHead({
   noIndex = false,
 }: ForumHeadProps) {
   return (
-    <Head>
-      <title>{`${title} | Exercism`}</title>
+    <Head title={`${title} | Exercism`}>
       {description && <meta name="description" content={description} />}
       {canonicalPath && <link rel="canonical" href={canonicalPath} />}
       {noIndex && <meta name="robots" content="noindex" />}

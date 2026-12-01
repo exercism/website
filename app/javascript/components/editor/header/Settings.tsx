@@ -169,8 +169,6 @@ export function Settings({
     switch (option.title) {
       case t('settings.theme'):
         return features.theme
-      case t('settings.keybindings'):
-        return features.keybindings
       default:
         return true
     }

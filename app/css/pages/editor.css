@@ -353,6 +353,10 @@ body:has(.c-react-wrapper-editor) {
                     }
                 } */
             }
+            /* Vim's status bar already separates the code from the buttons */
+            &:has(.cm-vim-panel) footer.lhs-footer {
+                @apply pt-8;
+            }
         }
         & .--split-rhs {
             @apply bg-backgroundColorA;
@@ -670,6 +674,19 @@ body:has(.c-react-wrapper-editor) {
         }
         & .cm-panels-top {
             @apply border-0;
+        }
+
+        /* Vim's status bar: the mode, keys typed so far and the : command line */
+        & .cm-panels-bottom {
+            @apply bg-backgroundColorB border-t-1 border-borderColor7;
+        }
+        & .cm-vim-panel {
+            @apply text-13 leading-160 font-mono text-textColor6;
+            @apply py-4;
+
+            & input {
+                @apply text-textColor2;
+            }
         }
 
         & .cm-scroller {

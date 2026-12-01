@@ -38,6 +38,34 @@ test('change keybindings', async () => {
   })
 })
 
+test('shows the keybindings option without a feature flag', async () => {
+  render(
+    <Editor {...buildEditor({ overrides: { features: { theme: false } } })} />
+  )
+
+  userEvent.click(screen.getByAltText('Settings'))
+
+  expect(await screen.findByLabelText('Vim')).toBeInTheDocument()
+  expect(screen.getByLabelText('Emacs')).toBeInTheDocument()
+})
+
+test('remembers the chosen keybindings', async () => {
+  const { unmount } = render(<Editor {...buildEditor()} />)
+
+  userEvent.click(screen.getByAltText('Settings'))
+  userEvent.click(await screen.findByLabelText('Vim'))
+  act(() => userEvent.click(document.body))
+
+  await waitFor(() => {
+    expect(screen.getByText('Keybindings: vim')).toBeInTheDocument()
+  })
+
+  unmount()
+  render(<Editor {...buildEditor()} />)
+
+  expect(screen.getByText('Keybindings: vim')).toBeInTheDocument()
+})
+
 test('change wrapping', async () => {
   render(<Editor {...buildEditor()} />)
 

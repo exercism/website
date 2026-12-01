@@ -95,7 +95,6 @@ export const TabsContext = createContext<TabContext>({
 
 export const FeaturesContext = createContext<EditorFeatures>({
   theme: false,
-  keybindings: false,
 })
 
 export const TasksContext = createContext<TaskContext>({
@@ -125,7 +124,7 @@ export default ({
   trackObjectives,
   showDeepDiveVideo,
   hasAvailableMentoringSlot,
-  features = { theme: false, keybindings: false },
+  features = { theme: false },
   localTestRunner,
   experimental = false,
   clientSideTests = false,

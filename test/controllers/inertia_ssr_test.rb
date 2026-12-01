@@ -72,3 +72,46 @@ class InertiaSsrTest < ActionController::TestCase
     assert_includes response.body, '<div id="app"></div>'
   end
 end
+
+class InertiaAboutSsrTest < ActionDispatch::IntegrationTest
+  SSR_URL = "http://localhost:13714/render".freeze
+
+  setup do
+    InertiaRails::Configuration.any_instance.stubs(:ssr_bundle).returns(nil)
+  end
+
+  test "/about renders on the server for visitors who are signed out" do
+    stub_ssr
+
+    get about_path
+
+    assert_requested :post, SSR_URL
+    assert_includes response.body, "Rendered on the server"
+  end
+
+  test "/about renders on the server for visitors who are signed in" do
+    stub_ssr
+    sign_in!
+
+    get about_path
+
+    assert_requested :post, SSR_URL
+    assert_includes response.body, "Rendered on the server"
+  end
+
+  test "/about falls back to the browser and reports the error if the SSR server is down" do
+    stub_request(:post, SSR_URL).to_raise(Errno::ECONNREFUSED)
+
+    assert_error_reported(InertiaRails::SSRError) { get about_path }
+
+    assert_response :ok
+    assert_includes response.body, '<div id="app"></div>'
+  end
+
+  private
+  def stub_ssr
+    stub_request(:post, SSR_URL).to_return(
+      body: { head: [], body: '<div data-server-rendered="true" id="app">Rendered on the server</div>' }.to_json
+    )
+  end
+end

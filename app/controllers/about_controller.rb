@@ -1,5 +1,6 @@
 class AboutController < ApplicationController
   skip_before_action :authenticate_user!
+  inertia_ssr! only: :show
 
   def show
     render_inertia "About/Show",

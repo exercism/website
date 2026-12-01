@@ -25,6 +25,10 @@ module UserRateLimitConcern
     count = Rails.cache.increment(key, 1, expires_in: within)
     return unless count && count > max
 
+    render_rate_limited!
+  end
+
+  def render_rate_limited!
     if (request.xhr? && !turbo_frame_request?) || controller_path.starts_with?("api/")
       head :too_many_requests
     else

@@ -51,4 +51,13 @@ class Forum::CategoryTest < ActiveSupport::TestCase
     assert staff_category.visible_to?(create(:user, roles: [:maintainer_admin]))
     assert create(:forum_category).visible_to?(nil)
   end
+
+  test "visible_to leaves out staff-only categories for everyone but staff" do
+    public_category = create :forum_category
+    staff_category = create :forum_category, :staff_only
+
+    assert_equal [public_category], Forum::Category.visible_to(nil)
+    assert_equal [public_category], Forum::Category.visible_to(create(:user))
+    assert_equal [public_category, staff_category], Forum::Category.visible_to(create(:user, roles: [:maintainer_admin]))
+  end
 end

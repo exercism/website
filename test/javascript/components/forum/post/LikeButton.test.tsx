@@ -1,0 +1,89 @@
+import React from 'react'
+import { fireEvent, render, screen, waitFor } from '@testing-library/react'
+import toast from 'react-hot-toast'
+import { LikeButton } from '@/components/forum/post/LikeButton'
+import type { ForumPost } from '@/components/forum/types'
+import { useViewer } from '@/hooks/forum/use-viewer'
+import { likePost, unlikePost } from '@/utils/forum/api'
+import { goToSignIn } from '@/utils/forum/sign-in'
+
+jest.mock('react-hot-toast', () => ({
+  __esModule: true,
+  default: { error: jest.fn() },
+}))
+jest.mock('@/hooks/forum/use-viewer', () => ({ useViewer: jest.fn() }))
+jest.mock('@/utils/forum/api', () => ({
+  likePost: jest.fn(),
+  unlikePost: jest.fn(),
+}))
+jest.mock('@/utils/forum/report-error', () => ({ reportError: jest.fn() }))
+jest.mock('@/utils/forum/sign-in', () => ({ goToSignIn: jest.fn() }))
+
+const mockUseViewer = useViewer as jest.MockedFunction<typeof useViewer>
+const mockLikePost = likePost as jest.MockedFunction<typeof likePost>
+const mockUnlikePost = unlikePost as jest.MockedFunction<typeof unlikePost>
+
+function postBy(handle: string): ForumPost {
+  return { id: 200, number: 5, author: { handle }, likes_count: 2 } as ForumPost
+}
+
+const likeButton = () => screen.getByRole('button', { name: 'Like this post' })
+
+describe('LikeButton', () => {
+  beforeEach(() => {
+    jest.clearAllMocks()
+    mockUseViewer.mockReturnValue({ handle: 'iHiD', is_onboarded: true })
+  })
+
+  it("shows the count without a button on the user's own post", () => {
+    render(<LikeButton post={postBy('ihid')} isLiked={false} />)
+
+    expect(screen.queryByRole('button')).not.toBeInTheDocument()
+    expect(screen.getByLabelText('2 likes')).toBeInTheDocument()
+  })
+
+  it('likes the post at once, then shows the count from the server', async () => {
+    mockLikePost.mockResolvedValue(7)
+    render(<LikeButton post={postBy('alice')} isLiked={false} />)
+
+    fireEvent.click(likeButton())
+
+    const button = screen.getByRole('button', { name: 'Unlike this post' })
+    expect(button).toHaveTextContent('3')
+    await waitFor(() => expect(button).toHaveTextContent('7'))
+  })
+
+  it('unlikes a liked post', async () => {
+    mockUnlikePost.mockResolvedValue(1)
+    render(<LikeButton post={postBy('alice')} isLiked />)
+
+    fireEvent.click(screen.getByRole('button', { name: 'Unlike this post' }))
+
+    await waitFor(() => expect(mockUnlikePost).toHaveBeenCalledWith(200))
+    expect(likeButton()).toHaveTextContent('1')
+  })
+
+  it('rolls back and shows a toast when the like fails', async () => {
+    mockLikePost.mockRejectedValue({ status: 403 })
+    render(<LikeButton post={postBy('alice')} isLiked={false} />)
+
+    fireEvent.click(likeButton())
+    await waitFor(() =>
+      expect(toast.error).toHaveBeenCalledWith(
+        "We couldn't save your like. Please try again."
+      )
+    )
+
+    expect(likeButton()).toHaveTextContent('2')
+  })
+
+  it('sends a signed-out visitor to sign in', () => {
+    mockUseViewer.mockReturnValue(null)
+    render(<LikeButton post={postBy('alice')} isLiked={false} />)
+
+    fireEvent.click(likeButton())
+
+    expect(goToSignIn).toHaveBeenCalled()
+    expect(mockLikePost).not.toHaveBeenCalled()
+  })
+})

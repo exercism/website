@@ -12,8 +12,10 @@ module InertiaConcern
 
   class_methods do
     # Turns on server-side rendering for this controller's Inertia pages.
-    # only: and except: name actions, and if: is a condition evaluated in the
-    # controller, for example `inertia_ssr! only: :show, if: -> { !user_signed_in? }`.
+    # only: and except: name actions. A public page (one a signed-out visitor
+    # can reach) calls this with no condition, so it renders on the server for
+    # every visitor. if: is a condition evaluated in the controller, and is only
+    # for pages that are not public.
     def inertia_ssr!(only: nil, except: nil, if: nil)
       only = Array(only).map(&:to_s)
       except = Array(except).map(&:to_s)

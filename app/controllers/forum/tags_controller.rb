@@ -3,10 +3,9 @@ class Forum::TagsController < Forum::BaseController
   before_action :cache_public_page!
 
   def show
-    threads = Forum::Thread::Retrieve.(tag: @tag, order: thread_order, page: params[:page])
-
     render inertia: "Forum/Tags/Show", props: {
-      **Forum::AssembleThreadList.(threads, current_user),
+      threads: -> { SerializePaginatedCollection.(threads, serializer: Forum::SerializeThreads) },
+      thread_states: -> { thread_states },
       tag: @tag.name,
       categories: -> { visible_categories },
       tags: -> { popular_tags },
@@ -19,4 +18,7 @@ class Forum::TagsController < Forum::BaseController
     @tag = Forum::Tag.find_by(name: params[:tag])
     render_404 unless @tag
   end
+
+  memoize
+  def threads = Forum::Thread::Retrieve.(tag: @tag, order: thread_order, page: params[:page])
 end

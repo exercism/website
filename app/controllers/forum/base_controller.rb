@@ -8,7 +8,7 @@ class Forum::BaseController < ApplicationController
   inertia_share do
     {
       viewer: Forum::SerializeViewer.(current_user),
-      new_thread: InertiaRails.optional { Forum::AssembleNewThread.(current_user) }
+      new_thread: InertiaRails.optional { new_thread_props }
     }
   end
 
@@ -55,6 +55,22 @@ class Forum::BaseController < ApplicationController
   def use_thread!(id = params[:thread_id])
     @thread = Forum::Thread.includes(:category, :tags, :solution_post, user: :profile, last_post_user: :profile).find_by(id:)
     render_404 unless @thread&.visible_to?(current_user)
+  end
+
+  # The user's unread and new markers for the page's threads.
+  def thread_states
+    return {} unless user_signed_in?
+
+    Forum::Thread::RetrieveStatesForUser.(current_user, threads.map(&:id))
+  end
+
+  # What the composer needs to write a new thread.
+  def new_thread_props
+    {
+      categories: -> { visible_categories },
+      tag_suggestions: -> { Forum::Tag.most_used.pluck(:name) },
+      draft: -> { Forum::SerializeDraft.(Forum::Draft.find_by(user: current_user, key: Forum::Draft::NEW_THREAD_KEY)) }
+    }
   end
 
   def visible_categories = Forum::SerializeCategories.(Forum::Category.visible_to(current_user))

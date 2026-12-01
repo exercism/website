@@ -24,6 +24,7 @@ For comprehensive documentation about the application architecture, setup, and p
 - `commands.md` - Mandate command pattern documentation
 - `API.md` - API architecture and authentication patterns
 - `SPI.md` - Internal service endpoints
+- `forum.md` - Exercism's forum and its Inertia pages
 - `testing/` - Comprehensive testing patterns and examples
   - `testing/screenshots.md` - Screenshot generation and visual testing with AI analysis
 - And more component-specific documentation
@@ -113,7 +114,7 @@ rm -rf .built-assets/              # Clear asset cache if needed
 
 **Forum:**
 
-- Exercism's forum lives in the `Forum` namespace (`app/models/forum/`, `app/commands/forum/`, `app/serializers/forum/`, `app/controllers/api/forum/`) with `forum_` tables. Inside that namespace `Thread` means `Forum::Thread`, so write `::Thread` for Ruby's. `Discourse::RetrieveThreads` still reads the old Discourse forum.
+- Exercism's forum lives in the `Forum` namespace with `forum_` tables, and its pages are Inertia pages. `docs/context/forum.md` describes how it is laid out. Inside that namespace `Thread` means `Forum::Thread`, so write `::Thread` for Ruby's. `Discourse::RetrieveThreads` still reads the old Discourse forum.
 - `Forum.staff?(user)` decides who counts as forum staff (staff-only categories, marking any thread's solution).
 - Search uses MySQL `FULLTEXT` indexes. InnoDB indexes rows only when their transaction commits, so search tests set `self.use_transactional_tests = false` and clean up after themselves.
 - `bin/rails forum:seed_dev` replaces the forum's development data with sample threads.

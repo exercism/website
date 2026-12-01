@@ -39,14 +39,7 @@ export const PublishSettings = ({
     open,
   } = useDropdown(2, undefined, {
     placement: 'top-end',
-    modifiers: [
-      {
-        name: 'offset',
-        options: {
-          offset: [10, 8],
-        },
-      },
-    ],
+    offset: { mainAxis: 8, crossAxis: 10 },
   })
 
   return (

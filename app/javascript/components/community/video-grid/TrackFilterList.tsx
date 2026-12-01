@@ -88,14 +88,7 @@ const Component = ({
     open,
   } = useDropdown((tracks?.length || 0) + 1, (i) => handleItemSelect(i), {
     placement: 'bottom',
-    modifiers: [
-      {
-        name: 'offset',
-        options: {
-          offset: [0, 8],
-        },
-      },
-    ],
+    offset: 8,
   })
   const handleItemSelect = useCallback(
     (index) => {

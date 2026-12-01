@@ -6,13 +6,6 @@ export const useNotificationDropdown = (data: APIResponse | undefined) => {
 
   return useDropdown(dropdownLength, undefined, {
     placement: 'bottom-end',
-    modifiers: [
-      {
-        name: 'offset',
-        options: {
-          offset: [0, 8],
-        },
-      },
-    ],
+    offset: 8,
   })
 }

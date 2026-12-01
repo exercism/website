@@ -1,27 +1,47 @@
 import { useEffect, useState, useCallback } from 'react'
-import { usePopper } from 'react-popper'
+import {
+  useFloating,
+  autoUpdate,
+  offset,
+  flip,
+  shift,
+  limitShift,
+  platform,
+} from '@floating-ui/react-dom'
+import type { Placement, OffsetOptions } from '@floating-ui/react-dom'
 
-export function usePanel(options?: any) {
-  let modifiers = [
-    {
-      name: 'offset',
-      options: {
-        offset: [0, 2],
-      },
-    },
-  ]
+export type PanelOptions = {
+  placement?: Placement
+  offset?: OffsetOptions
+}
+
+const DEFAULT_OPTIONS: PanelOptions = {
+  placement: 'bottom-end',
+  offset: 2,
+}
+
+// Popper, which we used before, ignored the text direction. Keeping that means
+// `bottom-end` still lines a panel up with the button's right edge on
+// right-to-left pages, so panels stay where they were.
+const leftToRightPlatform = { ...platform, isRTL: () => false }
+
+export function usePanel(options: PanelOptions = DEFAULT_OPTIONS) {
+  const { placement = 'bottom', offset: offsetOptions = 0 } = options
 
   const [open, setOpen] = useState(false)
   const [buttonElement, setButtonElement] = useState<HTMLElement | null>(null)
   const [panelElement, setPanelElement] = useState<HTMLDivElement | null>(null)
-  const { styles, attributes, update } = usePopper(
-    buttonElement,
-    panelElement,
-    options || {
-      placement: options?.placement || 'bottom-end',
-      modifiers: modifiers,
-    }
-  )
+  const { floatingStyles, update } = useFloating({
+    placement,
+    middleware: [
+      offset(offsetOptions),
+      flip(),
+      shift({ limiter: limitShift() }),
+    ],
+    platform: leftToRightPlatform,
+    elements: { reference: buttonElement, floating: panelElement },
+    whileElementsMounted: autoUpdate,
+  })
 
   const handleMouseDown = useCallback(
     (e) => {
@@ -50,10 +70,6 @@ export function usePanel(options?: any) {
   }, [handleMouseDown])
 
   useEffect(() => {
-    if (!update) {
-      return
-    }
-
     if (open) {
       update()
     }
@@ -68,8 +84,7 @@ export function usePanel(options?: any) {
     },
     panelAttributes: {
       ref: setPanelElement,
-      style: { ...styles.popper, zIndex: 100 },
-      ...attributes.popper,
+      style: { ...floatingStyles, zIndex: 100 },
     },
   }
 }

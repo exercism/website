@@ -184,14 +184,7 @@ export function Settings({
     open,
   } = useDropdown(optionsToShow.length, undefined, {
     placement: 'bottom-end',
-    modifiers: [
-      {
-        name: 'offset',
-        options: {
-          offset: [-8, 8],
-        },
-      },
-    ],
+    offset: { mainAxis: 8, crossAxis: -8 },
   })
 
   useEffect(() => {

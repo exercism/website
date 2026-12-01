@@ -131,14 +131,7 @@ export default function Reputation({
     open,
   } = useDropdown((resolvedData?.results.length || 0) + 1, undefined, {
     placement: 'bottom-start',
-    modifiers: [
-      {
-        name: 'offset',
-        options: {
-          offset: [0, 8],
-        },
-      },
-    ],
+    offset: 8,
   })
 
   useEffect(() => {

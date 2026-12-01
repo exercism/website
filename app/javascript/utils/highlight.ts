@@ -174,7 +174,8 @@ const pendingRequests = new WeakMap<HTMLElement, symbol>()
 
 // Highlights the block straight away if its grammar is already loaded.
 // Otherwise it loads the grammar first. If the grammar fails to load, the
-// block stays as plain text.
+// block is still processed, so it keeps its line numbers and is coloured with
+// whatever grammars did load. With none, it stays as plain text.
 function highlightWhenReady(block: HTMLElement, force: boolean): Promise<void> {
   const request = Symbol()
   pendingRequests.set(block, request)
@@ -197,9 +198,7 @@ function highlightWhenReady(block: HTMLElement, force: boolean): Promise<void> {
     return Promise.resolve()
   }
 
-  return loadLanguage(language).then(run, () => {
-    if (pendingRequests.get(block) === request) pendingRequests.delete(block)
-  })
+  return loadLanguage(language).then(run, run)
 }
 
 // Both functions highlight synchronously when every grammar they need is

@@ -255,6 +255,30 @@ test('highlightAllAlways() highlights a block again', async () => {
   )
 })
 
+test('highlightAll() keeps line numbers when a grammar fails to load', async () => {
+  const load = jest
+    .spyOn(grammars.kotlin, 'load')
+    .mockRejectedValueOnce(new Error('Failed to fetch'))
+  const log = jest.spyOn(console, 'log').mockImplementation(() => {})
+
+  const failed = codeBlock('kotlin', 'fun main() {}\nval x = 1')
+  failed.querySelector('code').dataset.highlightLineNumbers = 'true'
+  await highlightAll(failed)
+
+  const code = failed.querySelector('code')
+  expect(code.querySelectorAll('li')).toHaveLength(2)
+  expect(code.innerHTML).not.toContain('hljs-')
+  expect(code.dataset.highlighted).toEqual('true')
+  log.mockRestore()
+
+  // The next block to need the grammar tries to load it again.
+  const retried = codeBlock('kotlin', 'fun main() {}')
+  await highlightAll(retried)
+
+  expect(load).toHaveBeenCalledTimes(2)
+  expect(retried.querySelector('code').innerHTML).toContain('hljs-keyword')
+})
+
 test('every grammar shipped with highlight.js can be loaded', () => {
   const builtIn = fs
     .readdirSync(

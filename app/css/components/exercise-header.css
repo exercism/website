@@ -14,7 +14,13 @@
         @apply mb-24;
     }
 
+    /* The "This exercise has been updated" bar is too long for phones,
+       where it wraps to a word per line, so we hide it there. */
     & .c-react-wrapper-student-update-exercise-notice {
+        display: none;
+        @screen md {
+            display: block;
+        }
         min-height: 49px;
 
         /* Override the bottom border from the header */
@@ -64,7 +70,7 @@
             }
         }
         & .tags {
-            @apply flex items-center;
+            @apply flex flex-wrap items-center gap-y-8;
 
             & .c-exercise-status-tag {
                 @apply me-12;

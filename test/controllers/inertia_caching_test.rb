@@ -10,7 +10,7 @@ class InertiaCachingTest < ActionController::TestCase
 
     def show
       expires_in 1.hour, public: true, "s-maxage": 1.day
-      render_inertia "About/Show", meta_title: "Test"
+      render_inertia "About/Show"
     end
   end
 

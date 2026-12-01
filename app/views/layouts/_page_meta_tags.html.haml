@@ -1,0 +1,19 @@
+-#
+  The head tags that change from page to page. Inertia pages set the same tags
+  with app/javascript/inertia/PageHead.tsx, from InertiaConcern#page_meta.
+%title= meta_title
+%meta{ name: "description", content: meta_description }
+- if canonical_url.present?
+  %link{ rel: "canonical", href: canonical_url }
+- hreflang_alternates.each do |hreflang, href|
+  %link{ rel: "alternate", hreflang: hreflang, href: href }
+
+%meta{ name: "twitter:url", content: meta_url }
+%meta{ name: "twitter:title", content: meta_title }
+%meta{ name: "twitter:description", content: meta_description }
+%meta{ name: "twitter:image", content: meta_image_url }
+
+%meta{ property: "og:title", content: meta_title }
+%meta{ property: "og:url", content: meta_url }
+%meta{ property: "og:image", content: meta_image_url }
+%meta{ property: "og:description", content: meta_description }

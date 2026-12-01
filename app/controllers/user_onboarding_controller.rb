@@ -1,10 +1,5 @@
 class UserOnboardingController < ApplicationController
-  include AuthReturnTo
-
   skip_before_action :ensure_onboarded!
-  # The forum's front-end sends people here with auth_return_to, so they come
-  # back to the forum when they finish.
-  before_action :store_referer!, only: :show
 
   def show
     return redirect_to dashboard_path if user_signed_in? && current_user.onboarded?

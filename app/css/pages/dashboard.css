@@ -52,6 +52,11 @@
         & article section.actions-section {
             display: none;
         }
+        /* Order 2 puts the posts after tracks and mentoring, and before
+           "New on Exercism", which shares order 2 but comes later in the page. */
+        & article section.posts-section {
+            order: 2;
+        }
         & article section.posts-section .posts {
             grid-template-columns: 1fr;
         }

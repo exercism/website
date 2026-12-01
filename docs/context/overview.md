@@ -42,7 +42,7 @@ ALWAYS run before committing (for changed files only):
 
 ```bash
 bundle exec rubocop --except Metrics
-yarn test
+pnpm test
 bundle exec rails test:zeitwerk
 ```
 
@@ -150,7 +150,7 @@ Regular Rails routes for user-facing web pages, authentication flows, webhooks, 
 ### Asset Issues
 
 - Clear assets: `rm -rf .built-assets/`
-- Rebuild: `yarn build:css && yarn build`
+- Rebuild: `pnpm build:css && pnpm build`
 
 ### Service Issues
 
@@ -163,7 +163,7 @@ Regular Rails routes for user-facing web pages, authentication flows, webhooks, 
 - "Ruby version mismatch": Install Ruby 3.4.4 exactly
 - "NPM authentication failed": Need NPM_TOKEN for private packages
 - "Database connection failed": Check MySQL service and credentials
-- "Asset compilation failed": Ensure Node.js and Yarn versions are compatible
+- "Asset compilation failed": Ensure Node.js and pnpm versions are compatible
 
 This setup is complex but necessary for the full Exercism platform. When in doubt, refer to the CI configuration in `.github/workflows/tests.yml` for authoritative build commands and timing expectations.
 

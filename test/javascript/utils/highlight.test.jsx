@@ -287,7 +287,7 @@ test('every grammar shipped with highlight.js can be loaded', () => {
     .filter((file) => file.endsWith('.js') && !file.endsWith('.js.js'))
     .map((file) => file.replace(/\.js$/, ''))
 
-  // If this fails after upgrading highlight.js, run `yarn highlight-grammars`.
+  // If this fails after upgrading highlight.js, run `pnpm highlight-grammars`.
   expect(builtIn.filter((name) => !(name in grammars))).toEqual([])
 })
 

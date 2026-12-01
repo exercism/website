@@ -22,7 +22,7 @@ FileUtils.chdir APP_ROOT do
   system! 'EXERCISM_ENV=development bundle exec setup_exercism_local_aws'
 
   # Install JavaScript dependencies
-  # system('bin/yarn')
+  # system('pnpm install')
 
   # puts "\n== Copying sample files =="
   # unless File.exist?('config/database.yml')

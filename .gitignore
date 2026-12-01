@@ -29,10 +29,7 @@
 /public/packs-test
 /node_modules
 .husky/_
-/yarn-error.log
-yarn-debug.log*
-.yarn-integrity
-.yarn/
+pnpm-debug.log*
 bun.lock
 bun.lockb
 

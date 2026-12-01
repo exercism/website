@@ -5,7 +5,7 @@ module InertiaConcern
     # Inertia sends this token back as X-CSRF-Token on requests that change
     # something (see app/javascript/inertia/csrf.ts). Signing in or out changes
     # it, so every Inertia response carries the current one.
-    inertia_share csrf_token: -> { form_authenticity_token }
+    inertia_share csrfToken: -> { form_authenticity_token }
 
     after_action :never_cache_inertia_responses!
   end

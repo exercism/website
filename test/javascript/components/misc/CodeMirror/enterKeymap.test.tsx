@@ -50,7 +50,8 @@ function pressKey(view: EditorView, key: string) {
 
 async function pressEnterOnSuggestion(
   view: EditorView,
-  keysFirst: string[] = []
+  keysFirst: string[] = [],
+  typedAfterKeys = ''
 ) {
   startCompletion(view)
   await waitFor(() => {
@@ -59,6 +60,18 @@ async function pressEnterOnSuggestion(
   // CodeMirror ignores Enter for 75ms after the suggestions open.
   await new Promise((resolve) => setTimeout(resolve, 100))
   keysFirst.forEach((key) => pressKey(view, key))
+  if (typedAfterKeys) {
+    const { head } = view.state.selection.main
+    view.dispatch({
+      changes: { from: head, insert: typedAfterKeys },
+      selection: { anchor: head + typedAfterKeys.length },
+      userEvent: 'input.type',
+    })
+    await waitFor(() => {
+      expect(completionStatus(view.state)).toBe('active')
+    })
+    await new Promise((resolve) => setTimeout(resolve, 100))
+  }
 
   view.contentDOM.dispatchEvent(
     new KeyboardEvent('keydown', {
@@ -74,7 +87,8 @@ async function pressEnterAfterTyping(
   beforeCursor = 'x = 1\n',
   afterCursor = '',
   languageExtension: Extension = [],
-  keysFirst: string[] = []
+  keysFirst: string[] = [],
+  typedAfterKeys = ''
 ) {
   const cursor = beforeCursor.length + typed.length
   const languageData = [
@@ -96,7 +110,7 @@ async function pressEnterAfterTyping(
     }),
   })
 
-  await pressEnterOnSuggestion(view, keysFirst)
+  await pressEnterOnSuggestion(view, keysFirst, typedAfterKeys)
 
   return {
     doc: view.state.doc.toString(),
@@ -204,6 +218,31 @@ test('Enter accepts a suggestion chosen with the arrow keys after a whole word',
   )
 
   expect(doc).toBe('x = 1\nEndsStr')
+})
+
+test('Enter expands a first snippet the student has moved back to', async () => {
+  const { doc } = await pressEnterAfterTyping(
+    'while',
+    'x = 1\n',
+    '',
+    [],
+    ['ArrowDown', 'ArrowUp']
+  )
+
+  expect(doc).toBe('x = 1\nwhile condition\n  \nend')
+})
+
+test('Enter starts a new line again once the student types after moving', async () => {
+  const { doc } = await pressEnterAfterTyping(
+    'en',
+    'x = 1\n',
+    '',
+    [],
+    ['ArrowDown'],
+    'd'
+  )
+
+  expect(doc).toBe('x = 1\nend\n')
 })
 
 // A whole word is what the student meant, so Enter starts a new line even when

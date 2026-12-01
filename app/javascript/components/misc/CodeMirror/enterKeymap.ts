@@ -1,10 +1,18 @@
 import {
   closeCompletion,
+  completionStatus,
   currentCompletions,
-  selectedCompletionIndex,
+  selectedCompletion,
 } from '@codemirror/autocomplete'
-import { CharCategory, EditorState, Extension, Prec } from '@codemirror/state'
-import { keymap } from '@codemirror/view'
+import {
+  CharCategory,
+  EditorState,
+  Extension,
+  Prec,
+  StateEffect,
+  StateField,
+} from '@codemirror/state'
+import { EditorView, keymap } from '@codemirror/view'
 
 // Enter accepts the selected completion. When the student has already typed a
 // whole word that is one of the suggestions (such as `end` in Ruby), they want
@@ -13,32 +21,65 @@ import { keymap } from '@codemirror/view'
 // `END`) or expand a snippet (Ruby's `do |item| ... end` after `do`).
 // A suggestion the student has moved to with the arrow keys is still accepted.
 export function newlineAfterCompletedWord(): Extension {
-  return Prec.highest(
-    keymap.of([
-      {
-        key: 'Enter',
-        run: (view) => {
-          if (selectedCompletionIndex(view.state) !== 0) {
-            return false
-          }
+  return [
+    movedThroughSuggestions,
+    Prec.highest(
+      keymap.of([
+        {
+          key: 'Enter',
+          run: (view) => {
+            if (
+              !selectedCompletion(view.state) ||
+              view.state.field(movedThroughSuggestions)
+            ) {
+              return false
+            }
 
-          const head = view.state.selection.main.head
-          const typedWholeWord = currentCompletions(view.state).some(
-            (completion) => endsWithWord(view.state, head, completion.label)
-          )
-          if (!typedWholeWord) {
-            return false
-          }
+            const head = view.state.selection.main.head
+            const typedWholeWord = currentCompletions(view.state).some(
+              (completion) => endsWithWord(view.state, head, completion.label)
+            )
+            if (!typedWholeWord) {
+              return false
+            }
 
-          // With no completion left to accept, Enter falls through to the
-          // language's own binding (Elixir adds the `end` for a `do`), or to
-          // a new line.
-          closeCompletion(view)
-          return false
+            // With no completion left to accept, Enter falls through to the
+            // language's own binding (Elixir adds the `end` for a `do`), or to
+            // a new line.
+            closeCompletion(view)
+            return false
+          },
         },
-      },
-    ])
-  )
+        ...MOVE_KEYS.map((key) => ({ key, run: noteMove })),
+      ])
+    ),
+  ]
+}
+
+const MOVE_KEYS = ['ArrowDown', 'ArrowUp', 'PageDown', 'PageUp']
+
+const moved = StateEffect.define<null>()
+
+// Whether the student has moved through the suggestions since they last typed.
+const movedThroughSuggestions = StateField.define<boolean>({
+  create: () => false,
+  update(value, transaction) {
+    if (transaction.effects.some((effect) => effect.is(moved))) {
+      return true
+    }
+    if (transaction.docChanged || !completionStatus(transaction.state)) {
+      return false
+    }
+    return value
+  },
+})
+
+// Notes the move and lets the autocomplete keymap move the selection.
+function noteMove(view: EditorView): boolean {
+  if (completionStatus(view.state) === 'active') {
+    view.dispatch({ effects: moved.of(null) })
+  }
+  return false
 }
 
 // Whether the text before `pos` is `word`, ignoring case, and starts a word.

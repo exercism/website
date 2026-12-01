@@ -70,7 +70,7 @@
           - boxes << render("tracks/show/stats_box_locked_exercises", track:, user_track:)
 
       - boxes = boxes.first(3)
-      .grid.gap-24{ class: "grid-cols-#{boxes.size}" }
+      .stats-boxes
         - boxes.each do |box|
           = raw box
 

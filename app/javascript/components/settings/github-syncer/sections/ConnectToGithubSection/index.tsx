@@ -83,7 +83,11 @@ export function ConnectToGithubSection() {
                 <p className="text-16 leading-140 mb-12">
                   {t('index.accountMustBeLinked')}
                 </p>
-                <form method="post" action={links.linkGithub}>
+                <form
+                  method="post"
+                  action={links.linkGithub}
+                  data-turbo="false"
+                >
                   <input
                     type="hidden"
                     name="authenticity_token"

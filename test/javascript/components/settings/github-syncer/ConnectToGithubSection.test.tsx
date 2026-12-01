@@ -33,11 +33,11 @@ test('asks the user to link GitHub first and disables the backup step', () => {
     screen.getByRole('button', { name: 'Link your GitHub account' })
   ).toBeEnabled()
   expect(screen.getByRole('button', { name: 'Setup Backup' })).toBeDisabled()
-  expect(
-    screen
-      .getByRole('button', { name: 'Link your GitHub account' })
-      .closest('form')
-  ).toHaveAttribute('action', props.links.linkGithub)
+  const linkForm = screen
+    .getByRole('button', { name: 'Link your GitHub account' })
+    .closest('form')
+  expect(linkForm).toHaveAttribute('action', props.links.linkGithub)
+  expect(linkForm).toHaveAttribute('data-turbo', 'false')
 })
 
 test('shows the linked username and enables the backup step', () => {

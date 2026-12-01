@@ -22,15 +22,35 @@
         @apply flex-grow-0 flex-shrink-0 ms-60;
     }
 
+    /* Once the columns stack, the tracks and mentoring sections move up
+       to sit between the community posts and "New on Exercism". Both
+       columns are flattened into the article so that `order` can mix
+       their sections. */
     @media screen and (max-width: 1100px) {
         & article.flex {
             flex-direction: column;
         }
+        & .lhs,
         & .rhs {
-            min-width: 0;
-            max-width: none;
-            margin-inline-start: 0;
-            margin-top: 32px;
+            display: contents;
+        }
+        & .rhs > section {
+            order: 1;
+        }
+        & section.activity-section {
+            order: 2;
+            @apply mb-48;
+        }
+        & .rhs > div {
+            order: 3;
+        }
+    }
+
+    @media screen and (max-width: 768px) {
+        & .summary-bar .journey,
+        & .where-to-start,
+        & .actions-section {
+            display: none;
         }
     }
     & .summary-bar {

@@ -19,4 +19,20 @@ class API::Forum::Threads::ViewsControllerTest < API::BaseTestCase
     assert_response :no_content
     assert_equal 1, thread.reload.views_count
   end
+
+  test "doesn't count a signed-in visitor" do
+    thread = create :forum_thread
+    sign_in!
+
+    post api_forum_thread_views_path(thread)
+
+    assert_response :no_content
+    assert_equal 0, thread.reload.views_count
+  end
+
+  test "404s for a staff-only thread" do
+    post api_forum_thread_views_path(create(:forum_thread, category: create(:forum_category, :staff_only)))
+
+    assert_response :not_found
+  end
 end

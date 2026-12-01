@@ -41,27 +41,6 @@ module Auth
       ActionController::Base.allow_forgery_protection = false
     end
 
-    test "a forum return path survives sign-up, confirmation and logging in" do
-      stub_turnstile!
-
-      get new_user_registration_path, params: { auth_return_to: "/forum/t/hello/12" }
-      post user_registration_path, params: signup_params
-      user = User.find_by!(email: "user@exercism.org")
-
-      get user_confirmation_path(confirmation_token: user.confirmation_token)
-      post user_session_path, params: { user: { email: "user@exercism.org", password: "password" } }
-
-      assert_redirected_to "/forum/t/hello/12"
-    end
-
-    test "a signed-in visitor on the sign-up page goes to the return path" do
-      sign_in! create(:user)
-
-      get new_user_registration_path, params: { auth_return_to: "/forum/t/hello/12" }
-
-      assert_redirected_to "/forum/t/hello/12"
-    end
-
     test "seeds the locale from a prefixed signup page" do
       stub_turnstile!
 

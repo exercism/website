@@ -1,0 +1,20 @@
+.columns {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 24px;
+
+    @media (min-width: 960px) {
+        grid-template-columns: minmax(0, 1fr) 260px;
+        gap: 32px;
+    }
+}
+
+.main {
+    min-width: 0;
+}
+
+.sidebar {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}

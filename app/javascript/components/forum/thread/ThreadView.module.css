@@ -1,0 +1,12 @@
+.page {
+    max-width: 760px;
+    margin: 0 auto;
+}
+
+.replyBar {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 24px;
+    padding-top: 16px;
+    border-top: 1px solid var(--borderColor7);
+}

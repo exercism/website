@@ -2,10 +2,22 @@ import React from 'react'
 import { render } from '@testing-library/react'
 import { PageHead, type PageMeta } from '@/inertia/PageHead'
 
-// Inertia's Head needs a running Inertia app, so this renders its children in
-// place to check the tags PageHead hands it. React puts them in document.head.
+// Inertia's Head needs a running Inertia app, so this renders its title and
+// children in place to check the tags PageHead hands it. React puts them in
+// document.head. Head itself escapes the title.
 jest.mock('@inertiajs/react', () => ({
-  Head: ({ children }: { children: React.ReactNode }) => <>{children}</>,
+  Head: ({
+    title,
+    children,
+  }: {
+    title?: string
+    children: React.ReactNode
+  }) => (
+    <>
+      {title ? <title>{title}</title> : null}
+      {children}
+    </>
+  ),
 }))
 
 const meta: PageMeta = {
@@ -36,7 +48,7 @@ test('sets every page-specific tag, each with its own head-key', () => {
   render(<PageHead meta={meta} />)
 
   expect(tags(document.head)).toEqual([
-    { tag: 'title', key: null, name: null, value: 'Tom &amp; Jerry' },
+    { tag: 'title', key: null, name: null, value: 'Tom & Jerry' },
     {
       tag: 'meta',
       key: 'description',
@@ -93,4 +105,13 @@ test('leaves out the canonical link when the page has none', () => {
   expect(document.head.querySelector('meta[name=description]')).not.toBeNull()
   expect(document.head.querySelector('link[rel=canonical]')).toBeNull()
   expect(document.head.querySelector('link[rel=alternate]')).toBeNull()
+})
+
+test('writes hreflang in lower case, as the HAML layout does', () => {
+  render(<PageHead meta={meta} />)
+
+  const alternates = document.head.querySelectorAll('link[rel="alternate"]')
+  expect(
+    Array.from(alternates).map((link) => link.getAttribute('hreflang'))
+  ).toEqual(['x-default', 'de'])
 })

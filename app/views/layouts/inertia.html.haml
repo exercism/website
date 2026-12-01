@@ -23,8 +23,12 @@
 
     %meta{ name: "viewport", content: "width=device-width, initial-scale=1" }
 
-    -# The page sets its own title, description, canonical and social tags with PageHead.
     = render "layouts/meta_tags"
+
+    -#
+      The page sets its own title, description, canonical and social tags with
+      PageHead. On a page rendered on the server, these are those tags.
+    = inertia_ssr_head
 
     = vite_client_tag
     = vite_react_refresh_tag

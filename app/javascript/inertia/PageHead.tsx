@@ -17,8 +17,7 @@ export type PageMeta = {
 // visit to another page Inertia replaces the tag instead of adding a second one.
 export function PageHead({ meta }: { meta: PageMeta }): JSX.Element {
   return (
-    <Head>
-      <title>{escapeHtml(meta.title)}</title>
+    <Head title={meta.title}>
       <meta
         head-key="description"
         name="description"
@@ -32,7 +31,9 @@ export function PageHead({ meta }: { meta: PageMeta }): JSX.Element {
           key={hreflang}
           head-key={`alternate-${hreflang}`}
           rel="alternate"
-          hrefLang={hreflang}
+          // Head writes props out as attributes, by their own names. A spread
+          // gives the lower-case hreflang that the HAML layout writes.
+          {...{ hreflang }}
           href={href}
         />
       ))}
@@ -64,10 +65,4 @@ export function PageHead({ meta }: { meta: PageMeta }): JSX.Element {
       />
     </Head>
   )
-}
-
-// Head escapes attribute values, but writes a title's text into the page as
-// HTML, so "Tom & Jerry" has to arrive as "Tom &amp; Jerry".
-function escapeHtml(text: string): string {
-  return text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
 }

@@ -115,10 +115,20 @@ class InertiaAboutSsrTest < ActionDispatch::IntegrationTest
     assert_includes response.body, '<div id="app"></div>'
   end
 
+  test "/about puts the head tags from the SSR server into the page's head, once" do
+    stub_ssr(head: ['<title data-inertia="">About Exercism</title>',
+                    '<meta data-inertia="description" name="description" content="About">'])
+
+    get about_path
+
+    assert_select "head title", count: 1, text: "About Exercism"
+    assert_select "head meta[name=description]", count: 1
+  end
+
   private
-  def stub_ssr
+  def stub_ssr(head: [])
     stub_request(:post, SSR_URL).to_return(
-      body: { head: [], body: '<div data-server-rendered="true" id="app">Rendered on the server</div>' }.to_json
+      body: { head:, body: '<div data-server-rendered="true" id="app">Rendered on the server</div>' }.to_json
     )
   end
 end

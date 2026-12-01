@@ -7,6 +7,7 @@ class ApplicationController < ActionController::Base
   include Turbo::Redirection
   include Turbo::CustomFrameRequest
   include BodyClassConcern
+  include InertiaConcern
   include UserRateLimitConcern
   include LocaleRouting
 

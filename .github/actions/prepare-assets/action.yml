@@ -11,7 +11,8 @@ runs:
         path: |
           .built-assets
           app/javascript/.config
-        key: built-assets-v1-${{ hashFiles('app/javascript/**', 'app/css/**', 'app/images/**', 'app/fonts/**', 'app/views/**/*.haml', 'app/helpers/**', 'package.json', 'yarn.lock', 'tailwind.config.js', 'postcss.config.js', 'Gemfile.lock') }}
+          public/assets/vite-test
+        key: built-assets-v1-${{ hashFiles('app/javascript/**', 'app/css/**', 'app/images/**', 'app/fonts/**', 'app/views/**/*.haml', 'app/helpers/**', 'package.json', 'yarn.lock', 'tailwind.config.js', 'postcss.config.js', 'vite.config.mts', 'config/vite.json', 'Gemfile.lock') }}
 
     - name: Get yarn cache directory path
       if: steps.built-assets.outputs.cache-hit != 'true'
@@ -40,3 +41,4 @@ runs:
         bundle exec rails r bin/monitor-manifest
         yarn build
         yarn build:css
+        bin/vite build

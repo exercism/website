@@ -4,4 +4,5 @@ sidekiq: bundle exec sidekiq
 ws: anycable-go --host='local.exercism.io' --rpc_host='local.exercism.io:50051' --port=3334
 css: yarn build:css --watch
 js: yarn build --watch
+vite: bin/vite dev
 manifest: bin/rails r bin/monitor-manifest

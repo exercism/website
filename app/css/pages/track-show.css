@@ -165,7 +165,7 @@
             & .exercises {
                 @apply grid gap-12;
                 grid-template-columns: repeat(auto-fit, minmax(24px, 1fr));
-                @apply mb-24;
+                @apply mb-0 md:mb-24;
             }
             & .key {
                 @apply hidden md:flex flex-wrap lg:flex-nowrap items-center gap-y-8;

@@ -168,11 +168,11 @@
                 @apply mb-24;
             }
             & .key {
-                @apply flex flex-wrap lg:flex-nowrap items-center gap-y-8;
+                @apply hidden md:flex flex-wrap lg:flex-nowrap items-center gap-y-8;
 
                 & .item {
                     @apply flex items-center;
-                    @apply me-16 md:me-32;
+                    @apply me-32;
 
                     & .c-ed {
                         height: 16px;
@@ -201,7 +201,7 @@
         & section.trophy-cabinet {
             @apply shadow-lg bg-backgroundColorA rounded-8 pt-24 pb-28 px-16 md:px-32;
             .trophies {
-                @apply grid grid-cols-3 md:grid-cols-6 gap-16;
+                @apply grid grid-cols-2 md:grid-cols-6 gap-16;
             }
             .trophy {
                 @apply border-1 border-borderColor7 rounded-8 bg-backgroundColorA overflow-hidden;
@@ -653,7 +653,7 @@
                 }
                 & .max {
                     @apply text-15 text-textColor7 font-semibold leading-160;
-                    @apply mb-12 py-12 text-center;
+                    @apply mb-12 py-12 px-16 md:px-0 text-center;
                     background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg'%3e%3crect width='100%25' height='100%25' fill='none' rx='8' ry='8' stroke='%23C8D5EF' stroke-width='3' stroke-dasharray='16%2c16' stroke-dashoffset='4' stroke-linecap='round'/%3e%3c/svg%3e");
                 }
                 & .c-progress {

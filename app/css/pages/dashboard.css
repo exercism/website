@@ -49,8 +49,11 @@
     @media screen and (max-width: 768px) {
         & .summary-bar .journey,
         & .where-to-start,
-        & .actions-section {
+        & article section.actions-section {
             display: none;
+        }
+        & article section.posts-section .posts {
+            grid-template-columns: 1fr;
         }
     }
     & .summary-bar {

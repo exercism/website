@@ -382,6 +382,18 @@ body.keyboard-navigation .nav-element:hover .arrow {
                 padding-top: 0;
                 padding-bottom: 20px;
                 margin-bottom: 20px;
+
+                /* The switcher now sits at the top of the menu, which is a
+                 * scroll container, so a panel opening upwards would poke out
+                 * above it. Content above a scroll container can't be scrolled
+                 * to, which cut off the first rows (the current language and
+                 * English) with no way to reach them. Open downwards instead. */
+                & .language-switcher[open] > .language-panel {
+                    top: 100%;
+                    bottom: auto;
+                    margin-top: 6px;
+                    margin-bottom: 0;
+                }
             }
         }
     }

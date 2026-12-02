@@ -26,7 +26,7 @@ test('EmailForm renders the validation title', () => {
 })
 
 test('HandleForm renders the validation title', () => {
-  render(<HandleForm defaultHandle="jane" links={LINKS} numHandleChanges={0} />)
+  render(<HandleForm defaultHandle="jane" links={LINKS} />)
 
   expect(screen.getByLabelText('Your handle')).toHaveAttribute(
     'title',

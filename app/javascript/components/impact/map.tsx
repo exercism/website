@@ -115,16 +115,16 @@ const MetricPointInner = ({ metric }: { metric: Metric }): JSX.Element => {
     case 'start_solution_metric':
       return (
         <TrackIcon
-          iconUrl={metric.track.iconUrl}
-          title={metric.track.title}
+          iconUrl={metric.track!.iconUrl}
+          title={metric.track!.title}
           className="w-[32px] h-[32px] translate-y-[-50%] translate-x-[-50%]"
         />
       )
     case 'submit_submission_metric':
       return (
         <TrackIcon
-          iconUrl={metric.track.iconUrl}
-          title={metric.track.title}
+          iconUrl={metric.track!.iconUrl}
+          title={metric.track!.title}
           className="w-[24px] h-[24px] translate-y-[-50%] translate-x-[-50%]"
         />
       )

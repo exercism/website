@@ -2,6 +2,7 @@ import React, { forwardRef } from 'react'
 import { DiscussionPostView } from './discussion-post/DiscussionPostView'
 import { DiscussionPostEdit } from './discussion-post/DiscussionPostEdit'
 import { ListItem, ListItemAction, ListItemProps } from '../../common/ListItem'
+import type { Flair } from '@/components/common/HandleWithFlair'
 
 type DiscussionPostLinks = {
   edit?: string
@@ -13,7 +14,7 @@ export type DiscussionPostProps = {
   iterationIdx: number
   links: DiscussionPostLinks
   authorHandle: string
-  authorFlair: string
+  authorFlair: Flair
   authorAvatarUrl: string
   byStudent: boolean
   contentMarkdown: string

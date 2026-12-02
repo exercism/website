@@ -53,6 +53,7 @@ export type Mentor = {
 
 export default function MentoringSession({
   userHandle,
+  studentSolutionUuid,
   discussion,
   mentor,
   iterations: initialIterations,
@@ -66,6 +67,7 @@ export default function MentoringSession({
   donation,
 }: {
   userHandle: string
+  studentSolutionUuid: string
   discussion?: MentorDiscussion
   mentor?: Mentor
   iterations: readonly Iteration[]
@@ -87,9 +89,10 @@ export default function MentoringSession({
     []
   )
 
-  const { iterations, status } = useDiscussionIterations({
+  const { iterations, setIterations, status } = useDiscussionIterations({
     discussion: discussion,
     iterations: initialIterations,
+    studentSolutionUuid,
   })
 
   const [isLinked, setIsLinked] = useState(false)
@@ -97,6 +100,7 @@ export default function MentoringSession({
     useIterationScrolling({
       iterations: iterations,
       on: isLinked,
+      setIterations,
     })
 
   return (

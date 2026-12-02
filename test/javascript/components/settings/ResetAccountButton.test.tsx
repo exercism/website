@@ -10,7 +10,7 @@ import { queryClient } from '../../setupTests'
 test('closes modal when clicking on cancel', async () => {
   render(
     <TestQueryCache queryClient={queryClient}>
-      <ResetAccountButton handle="" links={{ reset: '' }} ariaHideApp={false} />
+      <ResetAccountButton handle="" links={{ reset: '' }} />
     </TestQueryCache>
   )
 

@@ -12,13 +12,17 @@ test('prefills form with previous value', async () => {
   render(
     <DiscussionPostEdit
       item={createDiscussionPost({ contentMarkdown: '# Hello' })}
-      onSuccess={jest.fn()}
+      onUpdate={jest.fn()}
       onCancel={jest.fn()}
     />
   )
 
   await waitFor(() => {
-    const editor = document.querySelector('.CodeMirror').CodeMirror
+    // CodeMirror 5 keeps its editor instance on its wrapper element
+    const wrapper = document.querySelector('.CodeMirror') as HTMLElement & {
+      CodeMirror: { getValue: () => string }
+    }
+    const editor = wrapper.CodeMirror
     expect(editor.getValue()).toEqual('# Hello')
   })
 })

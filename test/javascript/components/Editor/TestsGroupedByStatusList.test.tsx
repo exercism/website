@@ -27,7 +27,7 @@ test('shows passed tests', async () => {
     },
   ]
 
-  render(<TestsGroupedByStatusList tests={tests} />)
+  render(<TestsGroupedByStatusList tests={tests} language="javascript" />)
   userEvent.click(screen.getByText('2 tests passed'))
 
   expect(screen.getByText('first test')).toBeInTheDocument()
@@ -65,7 +65,7 @@ test('shows all failed tests', async () => {
     },
   ]
 
-  render(<TestsGroupedByStatusList tests={tests} />)
+  render(<TestsGroupedByStatusList tests={tests} language="javascript" />)
 
   expect(screen.getByText('second test')).toBeInTheDocument()
   expect(screen.getByText('third test')).toBeInTheDocument()
@@ -93,7 +93,7 @@ test('opens first failing test by default', async () => {
     },
   ]
 
-  render(<TestsGroupedByStatusList tests={tests} />)
+  render(<TestsGroupedByStatusList tests={tests} language="javascript" />)
 
   expect(screen.getByText('second test message')).toBeInTheDocument()
   expect(screen.queryByText('third test message')).not.toBeVisible()

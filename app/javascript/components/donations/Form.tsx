@@ -16,7 +16,7 @@ import type { PaymentTrigger } from '@/utils/analytics'
 export type StripeFormLinks = {
   success: string
   settings: string
-  updateCard: string
+  updateCard?: string
 }
 const TabsContext = createContext<TabContext>({
   current: 'subscription',
@@ -207,7 +207,7 @@ export const Form = ({
                 onSuccess={handleSuccess}
                 onProcessing={onProcessing}
                 onSettled={onSettled}
-                submitButtonDisabled={status === 'loading'}
+                submitButtonDisabled={status === 'pending'}
                 trigger={trigger}
               />
             </ExercismStripeElements>
@@ -238,7 +238,7 @@ export const Form = ({
                 onSuccess={handleSuccess}
                 onProcessing={onProcessing}
                 onSettled={onSettled}
-                submitButtonDisabled={status === 'loading'}
+                submitButtonDisabled={status === 'pending'}
                 trigger={trigger}
               />
             </ExercismStripeElements>

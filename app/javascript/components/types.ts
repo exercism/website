@@ -826,6 +826,7 @@ export type MetricUser = {
   links: { self: string | null }
 }
 export type Metric = {
+  id: number
   type: string
   coordinates: number[]
   user?: MetricUser

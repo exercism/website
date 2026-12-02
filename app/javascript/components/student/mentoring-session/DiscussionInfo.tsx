@@ -12,6 +12,7 @@ import {
 import { Mentor } from '../MentoringSession'
 import { GraphicalIcon } from '../../common'
 import { FinishButton } from './FinishButton'
+import type { DiscussionActionsLinks } from './DiscussionActions'
 import { QueryStatus } from '@tanstack/react-query'
 import { useAppTranslation } from '@/i18n/useAppTranslation'
 

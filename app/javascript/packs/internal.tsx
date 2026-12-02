@@ -410,6 +410,7 @@ initReact({
     <Suspense fallback={RenderLoader()}>
       <StudentMentoringSession
         userHandle={data.user_handle}
+        studentSolutionUuid={data.student_solution_uuid}
         discussion={camelizeKeysAs<MentorDiscussion>(data.discussion)}
         iterations={camelizeKeysAs<Iteration[]>(data.iterations)}
         mentor={camelizeKeysAs<StudentMentoringSessionMentor>(data.mentor)}

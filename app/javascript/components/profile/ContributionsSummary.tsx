@@ -5,6 +5,7 @@ import React, {
   forwardRef,
   createRef,
 } from 'react'
+import type { RadialLinearScale } from 'chart.js'
 import { GraphicalIcon, ProminentLink } from '../common'
 import { useChart } from './contributions-summary/use-chart'
 import { TotalReputation } from './contributions-summary/TotalReputation'
@@ -76,8 +77,9 @@ export default function ContributionsSummary({
     }
     const timeout = setTimeout(() => {
       const containerHeight = (canvas.parentNode as HTMLElement).offsetHeight
+      const scale = chart.getDatasetMeta(0).iScale as RadialLinearScale
 
-      const point0 = chart.getDatasetMeta(0).iScale.getPointLabelPosition(0)
+      const point0 = scale.getPointLabelPosition(0)
       const label0 = labelRefs.current[0].current
       if (!label0) {
         return
@@ -87,7 +89,7 @@ export default function ContributionsSummary({
       label0.style.bottom = `${containerHeight - point0.bottom + topMargin}px`
       label0.style.visibility = 'visible'
 
-      const point1 = chart.getDatasetMeta(0).iScale.getPointLabelPosition(1)
+      const point1 = scale.getPointLabelPosition(1)
       const label1 = labelRefs.current[1].current
       if (!label1) {
         return
@@ -98,7 +100,7 @@ export default function ContributionsSummary({
       }px`
       label1.style.visibility = 'visible'
 
-      const point2 = chart.getDatasetMeta(0).iScale.getPointLabelPosition(2)
+      const point2 = scale.getPointLabelPosition(2)
       const label2 = labelRefs.current[2].current
       if (!label2) {
         return
@@ -109,7 +111,7 @@ export default function ContributionsSummary({
       }px`
       label2.style.visibility = 'visible'
 
-      const point3 = chart.getDatasetMeta(0).iScale.getPointLabelPosition(3)
+      const point3 = scale.getPointLabelPosition(3)
       const label3 = labelRefs.current[3].current
       if (!label3) {
         return
@@ -121,7 +123,7 @@ export default function ContributionsSummary({
       }px`
       label3.style.visibility = 'visible'
 
-      const point4 = chart.getDatasetMeta(0).iScale.getPointLabelPosition(4)
+      const point4 = scale.getPointLabelPosition(4)
       const label4 = labelRefs.current[4].current
       if (!label4) {
         return
@@ -134,7 +136,7 @@ export default function ContributionsSummary({
       }px`
       label4.style.visibility = 'visible'
 
-      const point5 = chart.getDatasetMeta(0).iScale.getPointLabelPosition(5)
+      const point5 = scale.getPointLabelPosition(5)
       const label5 = labelRefs.current[5].current
       if (!label5) {
         return

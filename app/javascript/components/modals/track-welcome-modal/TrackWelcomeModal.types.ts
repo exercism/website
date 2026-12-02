@@ -18,6 +18,7 @@ export type TrackWelcomeModalLinks = Record<
   | 'cliWalkthrough'
   | 'trackTooling'
   | 'learningResources'
+  | 'downloadCmd'
   | 'jiki',
   string
 >

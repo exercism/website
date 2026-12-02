@@ -1,5 +1,6 @@
 /* A mention is an @handle: a link for a user with a public profile, and bold
-   text for anyone else. */
+   text for anyone else. A date or time is underlined, because its title shows
+   the UTC time it was written in. */
 .content {
     overflow-wrap: anywhere;
 
@@ -13,5 +14,10 @@
         &:hover {
             text-decoration: underline;
         }
+    }
+
+    & time[datetime] {
+        text-decoration: underline dotted;
+        text-underline-offset: 3px;
     }
 }

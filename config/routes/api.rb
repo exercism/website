@@ -38,14 +38,17 @@ namespace :api do
     # Analytics events reported by the browser.
     resources :events, only: [:create]
 
-    # What the forum's pages (see routes/website_en.rb) need that isn't a page visit.
+    # Every write the forum's pages (see routes/website_en.rb) make, and what
+    # else they need that isn't a page visit.
     namespace :forum do
-      resources :threads, only: [] do
+      resources :threads, only: %i[create destroy] do
+        resources :posts, only: [:create], controller: "threads/posts"
+        resource :solution, only: %i[update destroy], controller: "threads/solutions"
         resource :reading, only: [:update], controller: "threads/readings"
         resources :views, only: [:create], controller: "threads/views"
       end
 
-      resources :posts, only: [] do
+      resources :posts, only: %i[update destroy] do
         resources :revisions, only: [:index], controller: "posts/revisions"
         resource :like, only: %i[create destroy], controller: "posts/likes"
       end

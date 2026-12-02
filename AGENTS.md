@@ -8,7 +8,7 @@ When you learn something new about working in this repo, record it here if it is
 
 ## Big Picture
 
-Exercism Website is a Ruby on Rails app (Ruby 3.4.4) with a React/TypeScript frontend. The two halves meet through server-rendered HAML views that mount React components and pass props as JSON:
+Exercism Website is a Ruby on Rails app (Ruby 4.0.7) with a React/TypeScript frontend. The two halves meet through server-rendered HAML views that mount React components and pass props as JSON:
 
 - **Backend**: Rails controllers stay thin and delegate business logic to Mandate **commands** in `app/commands/`. Data leaving the app is shaped by **serializers** (`docs/context/serializers.md`) and **assemblers** (`docs/context/assemblers.md`) so API and SSR responses stay consistent.
 - **View layer**: HAML templates in `app/views/` render **ViewComponents** (server-side, encapsulated logic, see `docs/context/view-components.md`) and mount **React components** (`app/javascript/components/`, `docs/context/react-components.md`).
@@ -164,7 +164,7 @@ Hardcoded UI strings are being extracted into i18n. Two parallel systems:
 
 **Version requirements (exact):**
 
-- Ruby 3.4.4 (will fail with other versions)
+- Ruby 4.0.7 (will fail with other versions)
 - Node.js 20+
 - pnpm 12+ (`package.json` pins the exact version)
 - MySQL 5.7

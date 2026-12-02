@@ -1,4 +1,4 @@
-FROM ruby:3.4.4-bookworm AS build
+FROM ruby:4.0.7-bookworm AS build
 
 ARG BUNDLER_VERSION
 ENV RAILS_ENV=production
@@ -32,7 +32,7 @@ RUN gem install anycable -v 1.6.0 --no-document --install-dir=$BUNDLE_PATH
 RUN gem install oj -v 3.14.3 --no-document --install-dir=$BUNDLE_PATH
 RUN gem install rugged -v 1.9.0 --no-document --install-dir=$BUNDLE_PATH
 RUN gem install mysql2 -v 0.5.6 --no-document --install-dir=$BUNDLE_PATH
-RUN gem install commonmarker -v 0.23.8 --no-document --install-dir=$BUNDLE_PATH
+RUN gem install commonmarker -v 3.0.0 --no-document --install-dir=$BUNDLE_PATH
 RUN gem install grpc -v 1.73.0 --no-document --install-dir=$BUNDLE_PATH
 RUN gem install devise -v 4.9.4 --no-document --install-dir=$BUNDLE_PATH
 
@@ -74,7 +74,7 @@ RUN bin/cleanup-css
 FROM scratch AS assets
 COPY --from=build /opt/exercism/website/public/assets /
 
-FROM ruby:3.4.4-bookworm AS runtime
+FROM ruby:4.0.7-bookworm AS runtime
 
 ENV RAILS_ENV=production
 ENV NODE_ENV=production

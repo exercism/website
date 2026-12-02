@@ -1,6 +1,6 @@
 source 'https://rubygems.org'
 
-ruby '3.4.4'
+ruby '4.0.7'
 
 # Service/framework dependencies
 gem 'rails', '~> 7.2.0'
@@ -53,7 +53,7 @@ gem 'sidekiq-scheduler'
 
 # View-level Dependencies
 gem 'hamlit'
-gem 'commonmarker', '0.23.12'
+gem 'commonmarker', '3.0.0'
 gem 'ansi-to-html'
 gem 'public_suffix'
 gem 'humanize'

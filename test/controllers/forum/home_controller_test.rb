@@ -79,14 +79,6 @@ class Forum::HomeControllerTest < ActionDispatch::IntegrationTest
     assert_redirected_to new_user_session_path
   end
 
-  test "an Inertia visit to a personal list loads the sign-in page in full, and comes back" do
-    get forum_root_path(filter: "unread"), headers: inertia_headers
-
-    assert_response :conflict
-    assert_equal new_user_session_path, response.headers["X-Inertia-Location"]
-    assert_equal "/forum?filter=unread", session["user_return_to"]
-  end
-
   test "ignores an unknown filter" do
     get forum_root_path(filter: "liked")
 

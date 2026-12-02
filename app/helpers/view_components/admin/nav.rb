@@ -49,13 +49,19 @@ module ViewComponents
               visible: ->(user) { Rails.env.development? || user.id == User::IHID_USER_ID }
             ),
             Item.new(
+              title: "Sidekiq", icon: "queue", path: "/sidekiq", controllers: [], external: true,
+              description: "Watch the background job queues. This opens Sidekiq's own dashboard."
+            )
+          ]
+        ),
+        Group.new(
+          title: "Moderator",
+          level: :moderator,
+          items: [
+            Item.new(
               title: "Shadow bans", icon: "warning", path: :moderation_shadow_banned_users_path,
               controllers: %w[moderation/shadow_banned_users],
               description: "Stop people from mentoring without them knowing."
-            ),
-            Item.new(
-              title: "Sidekiq", icon: "queue", path: "/sidekiq", controllers: [], external: true,
-              description: "Watch the background job queues. This opens Sidekiq's own dashboard."
             )
           ]
         ),

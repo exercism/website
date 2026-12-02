@@ -31,6 +31,17 @@ class ViewComponents::Admin::NavTest < ActionView::TestCase
     assert_includes html, "Partners"
   end
 
+  test "moderators see only the moderator group" do
+    sign_in!(create(:user, roles: [:moderator]))
+
+    html = render(ViewComponents::Admin::Nav.new("moderation/shadow_banned_users"))
+
+    assert_includes html, "Moderator"
+    assert_includes html, "Shadow bans"
+    refute_includes html, "Site updates"
+    refute_includes html, "Partners"
+  end
+
   test "marks the current page" do
     sign_in!(create(:user, :admin))
 

@@ -1,12 +1,17 @@
 import React, { useState } from 'react'
 import toast from 'react-hot-toast'
-import { router } from '@inertiajs/react'
 import type {
   ForumPost,
   ForumThread,
   ThreadViewerState,
 } from '@/components/forum/types'
-import { threadSolutionPath } from '@/utils/forum/urls'
+import { useThreadPageUpdates } from '@/hooks/forum/thread-page-updates'
+import {
+  ForumRequestError,
+  markSolution,
+  unmarkSolution,
+} from '@/utils/forum/api'
+import { reportError } from '@/utils/forum/report-error'
 import { userOrDeleted } from '@/utils/forum/users'
 import { EditPostModal } from '../composer/EditPostModal'
 import { CheckIcon, PencilIcon, ReplyIcon } from '../icons'
@@ -24,6 +29,7 @@ interface PostActionsProps {
 export function PostActions({ post, thread, viewerState }: PostActionsProps) {
   const [busy, setBusy] = useState(false)
   const [editing, setEditing] = useState(false)
+  const threadPage = useThreadPageUpdates()
 
   const isOpeningPost = post.number === 1
   const canEdit = viewerState?.editable_post_ids.includes(post.id) ?? false
@@ -35,26 +41,23 @@ export function PostActions({ post, thread, viewerState }: PostActionsProps) {
     !thread.is_deleted
   const canReply = !thread.is_closed && !thread.is_deleted && !post.is_deleted
 
-  const toggleSolution = () => {
-    const showError = () => {
-      toast.error("We couldn't update the solution. Please try again.")
-      return false
-    }
-    const options = {
-      preserveScroll: true,
-      only: ['thread', 'posts'],
-      onStart: () => setBusy(true),
-      onFinish: () => setBusy(false),
-      onError: (errors: Record<string, string>) => {
-        toast.error(Object.values(errors)[0])
-      },
-      onHttpException: showError,
-      onNetworkError: showError,
-    }
-    if (post.is_solution) {
-      router.delete(threadSolutionPath(thread), options)
-    } else {
-      router.patch(threadSolutionPath(thread), { post_id: post.id }, options)
+  const toggleSolution = async () => {
+    setBusy(true)
+    try {
+      threadPage.solutionChanged(
+        post.is_solution
+          ? await unmarkSolution(thread.id)
+          : await markSolution(thread.id, post.id)
+      )
+    } catch (error) {
+      if (error instanceof ForumRequestError) {
+        toast.error(error.message)
+      } else {
+        reportError(error)
+        toast.error("We couldn't update the solution. Please try again.")
+      }
+    } finally {
+      setBusy(false)
     }
   }
 

@@ -1,21 +1,31 @@
 import React, { useEffect, useRef, useState, type FormEvent } from 'react'
-import { useForm, usePage } from '@inertiajs/react'
+import { router } from '@inertiajs/react'
 import type {
   DraftKey,
   ForumCategory,
   ForumDraft,
   ForumThreadRef,
   ReplyTo,
-  ThreadsShowProps,
 } from '@/components/forum/types'
 import { useDraft, type DraftStatus } from '@/hooks/forum/use-draft'
+import {
+  useThreadPageUpdates,
+  type ThreadPageUpdates,
+} from '@/hooks/forum/thread-page-updates'
 import type { DockQuote } from '@/hooks/forum/use-reply-dock'
 import {
   addQuote,
   replyMention,
   swapReplyMention,
 } from '@/utils/forum/markdown-editing'
-import { postPath, threadPostsPath, threadsPath } from '@/utils/forum/urls'
+import {
+  createPost,
+  createThread,
+  ForumRequestError,
+  updatePost,
+} from '@/utils/forum/api'
+import { reportError } from '@/utils/forum/report-error'
+import { threadPath } from '@/utils/forum/urls'
 import { CategorySelect } from './CategorySelect'
 import { MarkdownEditor } from './MarkdownEditor'
 import { MarkdownPreview } from './MarkdownPreview'
@@ -69,22 +79,29 @@ export function Composer({
   onClose,
   onPublished,
 }: ComposerProps) {
-  const form = useForm<ComposerData>(() => initialData(target, savedDraft))
+  const [data, setData] = useState<ComposerData>(() =>
+    initialData(target, savedDraft)
+  )
+  const [processing, setProcessing] = useState(false)
   const [showPreview, setShowPreview] = useState(false)
   const [problem, setProblem] = useState<string | null>(null)
   const draft = useDraft(draftKeyFor(target))
-  const propsToReload = usePropsToReload(target)
+  const threadPage = useThreadPageUpdates()
 
   const {
     title,
     category_id: categoryId,
     tag_names: tags,
     content_markdown: content,
-  } = form.data
+  } = data
+  const setField = <K extends keyof ComposerData>(
+    field: K,
+    value: ComposerData[K]
+  ) => setData((current) => ({ ...current, [field]: value }))
   const setContent = (update: (current: string) => string) =>
-    form.setData((data) => ({
-      ...data,
-      content_markdown: update(data.content_markdown),
+    setData((current) => ({
+      ...current,
+      content_markdown: update(current.content_markdown),
     }))
 
   // Quotes arrive from the thread page's Quote button while the dock is open.
@@ -115,51 +132,50 @@ export function Composer({
 
   // Any change to what the composer opened with (typing, a quote,
   // an upload) is saved to the draft.
-  const lastContent = useRef(JSON.stringify(form.data))
-  const serialized = JSON.stringify(form.data)
+  const lastContent = useRef(JSON.stringify(data))
+  const serialized = JSON.stringify(data)
   useEffect(() => {
     if (serialized !== lastContent.current) {
       lastContent.current = serialized
-      draft.update(form.data)
+      draft.update(data)
     }
     // draft.update is a new function on every render. The fields are what matter.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [serialized])
 
-  const handleSubmit = (event?: FormEvent) => {
+  const handleSubmit = async (event?: FormEvent) => {
     event?.preventDefault()
-    if (form.processing) {
+    if (processing) {
       return
     }
-    const invalid = validate(target, form.data)
+    const invalid = validate(target, data)
     setProblem(invalid)
     if (invalid) {
       return
     }
 
-    const handleFailure = () => {
-      setProblem(PUBLISH_FAILED)
-      draft.release()
-      return false
-    }
-
+    setProcessing(true)
     draft.hold()
-    const { method, url, data } = submissionFor(target, form.data)
-    form.transform(() => data)
-    form.submit(method, url, {
-      preserveScroll: target.kind !== 'new-thread',
-      only: propsToReload,
-      onSuccess: () => {
-        draft.discard()
-        onPublished?.()
-      },
-      onError: () => draft.release(),
-      onHttpException: handleFailure,
-      onNetworkError: handleFailure,
-    })
+    try {
+      await publish(target, data, threadPage)
+    } catch (error) {
+      // The draft is kept, so the user can try again.
+      setProcessing(false)
+      draft.release()
+      if (error instanceof ForumRequestError) {
+        setProblem(error.message)
+      } else {
+        reportError(error)
+        setProblem(PUBLISH_FAILED)
+      }
+      return
+    }
+    setProcessing(false)
+    draft.discard()
+    onPublished?.()
   }
 
-  const error = problem ?? Object.values(form.errors)[0] ?? null
+  const error = problem
 
   return (
     <form
@@ -183,9 +199,9 @@ export function Composer({
           <button
             type="submit"
             className="btn-primary btn-s"
-            disabled={form.processing}
+            disabled={processing}
           >
-            {submitButtonLabel(target, form.processing)}
+            {submitButtonLabel(target, processing)}
           </button>
         </div>
       </header>
@@ -208,7 +224,7 @@ export function Composer({
               maxLength={255}
               placeholder="What's your thread about?"
               autoFocus
-              onChange={(event) => form.setData('title', event.target.value)}
+              onChange={(event) => setField('title', event.target.value)}
             />
           </div>
           <div>
@@ -218,7 +234,7 @@ export function Composer({
             <CategorySelect
               categories={target.categories}
               value={categoryId}
-              onChange={(id) => form.setData('category_id', id)}
+              onChange={(id) => setField('category_id', id)}
             />
           </div>
           <div>
@@ -228,7 +244,7 @@ export function Composer({
             <TagInput
               value={tags}
               suggestions={target.tagSuggestions}
-              onChange={(names) => form.setData('tag_names', names)}
+              onChange={(names) => setField('tag_names', names)}
             />
           </div>
         </div>
@@ -263,7 +279,7 @@ export function Composer({
             value={content}
             autoFocus={target.kind !== 'new-thread'}
             placeholder="Write in markdown. Paste or drop images to upload them, and type @ to mention someone."
-            onChange={(value) => form.setData('content_markdown', value)}
+            onChange={(value) => setField('content_markdown', value)}
             onSubmit={() => handleSubmit()}
           />
         </div>
@@ -386,43 +402,38 @@ function validate(
   return null
 }
 
-function submissionFor(target: ComposerTarget, data: ComposerData) {
+// Sends the post to the API and updates the page it was written on. A new
+// thread is shown by visiting it.
+async function publish(
+  target: ComposerTarget,
+  data: ComposerData,
+  threadPage: ThreadPageUpdates
+): Promise<void> {
   const { content_markdown } = data
   switch (target.kind) {
-    case 'new-thread':
-      return {
-        method: 'post',
-        url: threadsPath(),
-        data: { ...data, title: (data.title ?? '').trim() },
-      } as const
+    case 'new-thread': {
+      const { thread } = await createThread({
+        title: (data.title ?? '').trim(),
+        category_id: data.category_id,
+        tag_names: data.tag_names,
+        content_markdown,
+      })
+      router.visit(threadPath(thread))
+      return
+    }
     case 'reply':
-      return {
-        method: 'post',
-        url: threadPostsPath(target.thread),
-        data: {
+      threadPage.postAdded(
+        await createPost(
+          target.thread.id,
           content_markdown,
-          reply_to_post_id: target.replyTo?.id ?? null,
-        },
-      } as const
+          target.replyTo?.id ?? null
+        )
+      )
+      return
     case 'edit':
-      return {
-        method: 'patch',
-        url: postPath(target.post),
-        data: { content_markdown },
-      } as const
+      threadPage.postChanged(
+        (await updatePost(target.post.id, content_markdown)).post
+      )
+      return
   }
-}
-
-// A reply or an edit comes back to its thread. If that is the page already on
-// screen, only the posts need to be sent again.
-function usePropsToReload(target: ComposerTarget): string[] {
-  const page = usePage<Partial<ThreadsShowProps> & Record<string, unknown>>()
-  if (
-    target.kind === 'new-thread' ||
-    page.component !== 'Forum/Threads/Show' ||
-    page.props.thread?.id !== target.thread.id
-  ) {
-    return []
-  }
-  return ['thread', 'posts', 'viewer_state', 'post_number']
 }

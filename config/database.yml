@@ -1,3 +1,43 @@
+<%
+  # The database is chosen by the DATABASE_ADAPTER env var or the
+  # `database_adapter` key in Exercism.config. Its value is "mysql" or
+  # "postgresql". Without either, the app uses MySQL.
+  # The config's keys are read through `to_h` because Exercism.config
+  # raises for keys that aren't set.
+  config = Exercism.config.to_h
+  choice = ENV["DATABASE_ADAPTER"].presence || config[:database_adapter].presence || "mysql"
+  postgres = %w[postgres postgresql pg].include?(choice.to_s.downcase)
+%>
+<% if postgres %>
+default: &default
+  adapter: postgresql
+  encoding: unicode
+  pool: 50
+  username: <%= ENV["POSTGRES_USER"].presence || config[:postgres_username].presence || "exercism" %>
+  password: <%= ENV["POSTGRES_PASSWORD"].presence || config[:postgres_password].presence || "exercism" %>
+  connect_timeout: 5
+
+  host: <%= ENV["POSTGRES_HOST"].presence || config[:postgres_master_endpoint].presence || "localhost" %>
+  port: <%= ENV["POSTGRES_PORT"].presence || config[:postgres_port].presence || 5432 %>
+
+  # Postgres has no equivalent of MySQL's "traditional" sql_mode. Its
+  # defaults are already strict (no silent truncation or zero dates).
+
+development:
+  primary:
+    <<: *default
+    database: exercism_pg_development
+
+test:
+  primary:
+    <<: *default
+    database: exercism_pg_test<%= ENV["TEST_ENV_NUMBER"] %>
+
+production:
+  primary:
+    <<: *default
+    database: exercism
+<% else %>
 default: &default
   adapter: mysql2
   encoding: utf8mb4
@@ -7,8 +47,8 @@ default: &default
   password: exercism
   timeout: 5000
 
-  host: <%= Exercism.config.mysql_master_endpoint %>
-  port: <%= Exercism.config.mysql_port %>
+  host: <%= config[:mysql_master_endpoint] %>
+  port: <%= config[:mysql_port] %>
 
   variables:
     sql_mode: traditional
@@ -21,9 +61,10 @@ development:
 test:
   primary:
     <<: *default
-    database: <%= TestSuffix.database_name %>
+    database: <%= ENV["MYSQL_TEST_DATABASE"].presence || "exercism_test" %>
 
 production:
   primary:
     <<: *default
     database: exercism
+<% end %>

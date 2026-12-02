@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.1].define(version: 2026_12_05_124403) do
+ActiveRecord::Schema[7.1].define(version: 2026_12_02_223835) do
   create_table "active_storage_attachments", charset: "utf8mb4", collation: "utf8mb4_unicode_ci", force: :cascade do |t|
     t.string "name", null: false
     t.string "record_type", null: false
@@ -358,7 +358,7 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_05_124403) do
     t.datetime "updated_at", null: false
     t.index ["exercise_id", "user_id"], name: "index_exercise_approach_intro_contris_on_exercise_and_user", unique: true
     t.index ["exercise_id"], name: "index_exercise_approach_intro_contributorships_on_exercise_id"
-    t.index ["user_id"], name: "index_exercise_approach_introduction_contributorships_on_user_id"
+    t.index ["user_id"], name: "index_exercise_approach_intro_contributorships_on_user_id"
   end
 
   create_table "exercise_approaches", charset: "utf8mb4", collation: "utf8mb4_unicode_ci", force: :cascade do |t|
@@ -440,7 +440,7 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_05_124403) do
     t.bigint "track_concept_id", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
-    t.index ["exercise_id", "track_concept_id"], name: "uniq", unique: true
+    t.index ["exercise_id", "track_concept_id"], name: "index_exercise_practiced_concepts_uniq", unique: true
     t.index ["exercise_id"], name: "index_exercise_practiced_concepts_on_exercise_id"
     t.index ["track_concept_id"], name: "index_exercise_practiced_concepts_on_track_concept_id"
   end
@@ -450,7 +450,7 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_05_124403) do
     t.bigint "track_concept_id", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
-    t.index ["exercise_id", "track_concept_id"], name: "uniq", unique: true
+    t.index ["exercise_id", "track_concept_id"], name: "index_exercise_prerequisites_uniq", unique: true
     t.index ["exercise_id"], name: "index_exercise_prerequisites_on_exercise_id"
     t.index ["track_concept_id"], name: "index_exercise_prerequisites_on_track_concept_id"
   end
@@ -524,7 +524,7 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_05_124403) do
     t.bigint "track_concept_id", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
-    t.index ["exercise_id", "track_concept_id"], name: "uniq", unique: true
+    t.index ["exercise_id", "track_concept_id"], name: "index_exercise_taught_concepts_uniq", unique: true
     t.index ["exercise_id"], name: "index_exercise_taught_concepts_on_exercise_id"
     t.index ["track_concept_id"], name: "index_exercise_taught_concepts_on_track_concept_id"
   end
@@ -1210,7 +1210,7 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_05_124403) do
     t.index ["exercise_id_and_ast_digest_idx_cache"], name: "index_ex_rep"
     t.index ["mentor_id"], name: "index_submission_representations_on_mentor_id"
     t.index ["mentored_by_id"], name: "index_submission_representations_on_mentored_by_id"
-    t.index ["submission_id", "ast_digest"], name: "index_submission_representations_on_submission_id_and_ast_digest"
+    t.index ["submission_id", "ast_digest"], name: "index_submission_representations_on_submission_id_ast_digest"
     t.index ["submission_id"], name: "index_submission_representations_on_submission_id"
     t.index ["tooling_job_id"], name: "index_submission_representations_on_tooling_job_id", unique: true
     t.index ["track_id"], name: "index_submission_representations_on_track_id"
@@ -1664,7 +1664,7 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_05_124403) do
     t.string "user_handle"
     t.boolean "dirty", default: true, null: false
     t.integer "num_tokens", default: 0, null: false
-    t.index ["dirty"], name: "sweeper"
+    t.index ["dirty"], name: "index_user_reputation_periods_sweeper"
     t.index ["period", "category", "about", "reputation"], name: "search-2-desc", order: { reputation: :desc }
     t.index ["period", "category", "about", "track_id", "reputation", "id"], name: "search-5-desc", order: { reputation: :desc }
     t.index ["period", "category", "about", "track_id", "reputation"], name: "search-1"
@@ -1696,7 +1696,7 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_05_124403) do
     t.date "earned_on", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
-    t.index ["earned_on"], name: "sweeper"
+    t.index ["earned_on"], name: "index_user_reputation_tokens_sweeper"
     t.index ["exercise_id"], name: "index_user_reputation_tokens_on_exercise_id"
     t.index ["track_id", "category", "external_url"], name: "index_user_reputation_tokens_on_track_id_category_external_url"
     t.index ["track_id"], name: "index_user_reputation_tokens_on_track_id"

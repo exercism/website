@@ -432,7 +432,10 @@ GEM
       ast (~> 2.4.1)
       racc
     parslet (2.0.0)
-    posthog-ruby (3.43.0)
+    pg (1.7.0)
+    pg (1.7.0-arm64-darwin)
+    pg (1.7.0-x86_64-linux)
+    posthog-ruby (3.32.1)
       concurrent-ruby (~> 1)
     pp (0.6.4)
       prettyprint
@@ -779,7 +782,7 @@ DEPENDENCIES
   omniauth-github
   omniauth-rails_csrf_protection
   opensearch-ruby
-  ostruct
+  pg (~> 1.5)
   posthog-ruby
   propshaft (= 0.4.0)
   public_suffix

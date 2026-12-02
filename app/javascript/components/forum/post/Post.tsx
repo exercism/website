@@ -32,13 +32,13 @@ export function Post({ post, thread, viewerState, replyToHandle }: PostProps) {
     return <DeletedPostPlaceholder post={post} />
   }
 
-  const isSolution = post.is_solution
+  const isResolution = post.is_resolution
   const author = userOrDeleted(post.author)
 
   return (
     <article
       id={`post-${post.number}`}
-      className={`${styles.post} ${isSolution ? styles.solution : ''} ${
+      className={`${styles.post} ${isResolution ? styles.resolution : ''} ${
         post.is_deleted ? styles.deleted : ''
       }`}
       data-post-number={post.number}
@@ -68,7 +68,9 @@ export function Post({ post, thread, viewerState, replyToHandle }: PostProps) {
             </Link>
           )}
           <span className={styles.spacer} />
-          {isSolution && <span className={styles.solutionBadge}>Solution</span>}
+          {isResolution && (
+            <span className={styles.resolutionBadge}>Resolution</span>
+          )}
           <Link
             href={threadPath(thread, post.number)}
             only={THREAD_POSTS_PROPS}

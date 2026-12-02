@@ -33,8 +33,10 @@ export function ThreadRow({ thread, state, showCategory }: ThreadRowProps) {
         <div className={styles.text}>
           <div className={styles.titleLine}>
             {thread.is_pinned && <span className={styles.flag}>Pinned</span>}
-            {thread.is_solved && (
-              <span className={`${styles.flag} ${styles.solved}`}>Solved</span>
+            {thread.is_resolved && (
+              <span className={`${styles.flag} ${styles.resolved}`}>
+                Resolved
+              </span>
             )}
             {thread.is_closed && <span className={styles.flag}>Closed</span>}
             <Link href={threadPath(thread)} className={styles.title}>

@@ -1,4 +1,4 @@
-class Forum::Thread::MarkSolution
+class Forum::Thread::MarkResolution
   include Mandate
 
   initialize_with :thread, :post
@@ -9,6 +9,6 @@ class Forum::Thread::MarkSolution
     raise Forum::PostNotInThreadError if post.number == 1
     raise Forum::PostDeletedError if post.deleted?
 
-    thread.update!(solution_post: post)
+    thread.update!(resolution_post: post)
   end
 end

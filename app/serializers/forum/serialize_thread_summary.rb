@@ -21,7 +21,7 @@ class Forum::SerializeThreadSummary
       posts_count: thread.posts_count,
       likes_count: thread.likes_count,
       views_count: thread.views_count,
-      is_solved: thread.solved?,
+      is_resolved: thread.resolved?,
       is_pinned: thread.pinned?,
       is_closed: thread.closed?,
       created_at: thread.created_at.iso8601,

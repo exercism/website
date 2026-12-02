@@ -4,7 +4,7 @@ import {
   withPostAdded,
   withPostChanged,
   withPostDeleted,
-  withSolutionChanged,
+  withResolutionChanged,
 } from '@/hooks/forum/thread-page-updates'
 import type {
   ForumPost,
@@ -15,15 +15,21 @@ import type {
 jest.mock('@inertiajs/react', () => ({ router: {}, usePage: jest.fn() }))
 
 const post = (id: number, extra: Partial<ForumPost> = {}) =>
-  ({ id, number: id, thread_id: 7, is_solution: false, ...extra } as ForumPost)
+  ({
+    id,
+    number: id,
+    thread_id: 7,
+    is_resolution: false,
+    ...extra,
+  } as ForumPost)
 
 const thread = (extra: Partial<ForumThread> = {}) =>
   ({
     id: 7,
     slug: 'hello',
     posts_count: 2,
-    is_solved: false,
-    solution_post: null,
+    is_resolved: false,
+    resolution_post: null,
     ...extra,
   } as ForumThread)
 
@@ -38,7 +44,7 @@ function props(extra: Partial<ThreadsShowProps> = {}) {
       liked_post_ids: [],
       editable_post_ids: [1],
       deletable_post_ids: [1],
-      can_mark_solution: true,
+      can_mark_resolution: true,
     },
     parent_category: null,
     post_number: null,
@@ -87,7 +93,7 @@ describe('withPostAdded', () => {
       liked_post_ids: [],
       editable_post_ids: [3],
       deletable_post_ids: [3],
-      can_mark_solution: true,
+      can_mark_resolution: true,
     },
   }
 
@@ -136,7 +142,7 @@ describe('withPostDeleted', () => {
         liked_post_ids: [],
         editable_post_ids: [1, 2],
         deletable_post_ids: [1, 2],
-        can_mark_solution: true,
+        can_mark_resolution: true,
       },
     })
     const placeholder = post(2, { is_deleted: true, author: null })
@@ -155,19 +161,25 @@ describe('withPostDeleted', () => {
   })
 })
 
-describe('withSolutionChanged', () => {
-  it('moves the solution flag between posts and updates the thread', () => {
+describe('withResolutionChanged', () => {
+  it('moves the resolution flag between posts and updates the thread', () => {
     const before = props()
-    before.posts.results[0] = post(1, { is_solution: true })
-    const updated = withSolutionChanged(before, {
-      thread: thread({ is_solved: true, solution_post: { id: 2, number: 2 } }),
-      posts: [post(1, { is_solution: false }), post(2, { is_solution: true })],
+    before.posts.results[0] = post(1, { is_resolution: true })
+    const updated = withResolutionChanged(before, {
+      thread: thread({
+        is_resolved: true,
+        resolution_post: { id: 2, number: 2 },
+      }),
+      posts: [
+        post(1, { is_resolution: false }),
+        post(2, { is_resolution: true }),
+      ],
     })
 
-    expect(updated.posts.results.map((p) => p.is_solution)).toEqual([
+    expect(updated.posts.results.map((p) => p.is_resolution)).toEqual([
       false,
       true,
     ])
-    expect(updated.thread.is_solved).toBe(true)
+    expect(updated.thread.is_resolved).toBe(true)
   })
 })

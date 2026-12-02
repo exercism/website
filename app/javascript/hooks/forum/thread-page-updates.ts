@@ -5,7 +5,7 @@ import type {
   ForumThread,
   ThreadsShowProps,
 } from '@/components/forum/types'
-import type { ReplyResult, SolutionResult } from '@/utils/forum/api'
+import type { ReplyResult, ResolutionResult } from '@/utils/forum/api'
 import { categoryPath, threadPath } from '@/utils/forum/urls'
 
 /**
@@ -19,9 +19,9 @@ import { categoryPath, threadPath } from '@/utils/forum/urls'
  *   it. If the post doesn't fit on the page, the browser visits the post's URL.
  * - postChanged: the post's content, edit time and revision count.
  * - postDeleted: the post becomes a placeholder, the writer can no longer edit
- *   or delete it, and the thread's counts, last poster and solution change.
- * - solutionChanged: the thread's solution, and the posts that were or are
- *   now the solution.
+ *   or delete it, and the thread's counts, last poster and resolution change.
+ * - resolutionChanged: the thread's resolution, and the posts that were or are
+ *   now the resolution.
  * - threadDeleted: the browser visits the thread's category.
  *
  * Each update is made in one step, with the props the page has at that moment.
@@ -106,9 +106,9 @@ export function withPostDeleted(
   }
 }
 
-export function withSolutionChanged(
+export function withResolutionChanged(
   props: PageProps,
-  { thread, posts }: SolutionResult
+  { thread, posts }: ResolutionResult
 ): PageProps {
   return { ...props, thread, posts: replacePosts(props.posts, posts) }
 }
@@ -148,7 +148,7 @@ export interface ThreadPageUpdates {
   postAdded: (result: ReplyResult) => void
   postChanged: (post: ForumPost) => void
   postDeleted: (result: { post: ForumPost; thread: ForumThread }) => void
-  solutionChanged: (result: SolutionResult) => void
+  resolutionChanged: (result: ResolutionResult) => void
   threadDeleted: (thread: ForumThread) => void
 }
 
@@ -176,9 +176,9 @@ export function useThreadPageUpdates(): ThreadPageUpdates {
       updateThreadPage(result.thread.id, (props) =>
         withPostDeleted(props, result)
       ),
-    solutionChanged: (result) =>
+    resolutionChanged: (result) =>
       updateThreadPage(result.thread.id, (props) =>
-        withSolutionChanged(props, result)
+        withResolutionChanged(props, result)
       ),
     threadDeleted: (thread) => router.visit(categoryPath(thread.category)),
   }

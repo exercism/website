@@ -35,7 +35,7 @@ class Forum::Post < ApplicationRecord
     author?(user) && !deleted? && !thread.deleted?
   end
 
-  def solution? = thread.solution_post_id == id
+  def resolution? = thread.resolution_post_id == id
 
   private
   def render_content_html

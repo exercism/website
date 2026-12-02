@@ -44,7 +44,7 @@ namespace :api do
     namespace :forum do
       resources :threads, only: %i[create destroy] do
         resources :posts, only: [:create], controller: "threads/posts"
-        resource :solution, only: %i[update destroy], controller: "threads/solutions"
+        resource :resolution, only: %i[update destroy], controller: "threads/resolutions"
         resource :reading, only: [:update], controller: "threads/readings"
         resources :views, only: [:create], controller: "threads/views"
       end

@@ -6,16 +6,16 @@ class Forum::SerializeThread
 
   def call
     Forum::SerializeThreadSummary.(thread).merge(
-      solution_post: solution_post,
+      resolution_post: resolution_post,
       # Only staff can see a deleted thread.
       is_deleted: thread.deleted?
     )
   end
 
   private
-  def solution_post
-    return nil unless thread.solved?
+  def resolution_post
+    return nil unless thread.resolved?
 
-    { id: thread.solution_post.id, number: thread.solution_post.number }
+    { id: thread.resolution_post.id, number: thread.resolution_post.number }
   end
 end

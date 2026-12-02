@@ -54,6 +54,19 @@ class InertiaSsrTest < ActionController::TestCase
     assert_includes response.body, SSR_BODY
   end
 
+  test "inertia_ssr! renders in the browser, without trying the SSR server, when DISABLE_INERTIA_SSR is set" do
+    ENV["DISABLE_INERTIA_SSR"] = "true"
+    InertiaRails::Configuration.any_instance.expects(:ssr_bundle).never
+    @controller = ConditionalController.new
+    get :show, params: { ssr: "yes" }
+
+    assert_response :ok
+    assert_not_requested :post, SSR_URL
+    assert_includes response.body, '<div id="app"></div>'
+  ensure
+    ENV.delete("DISABLE_INERTIA_SSR")
+  end
+
   test "inertia_ssr! leaves the page to the browser when its condition fails" do
     InertiaRails::Configuration.any_instance.expects(:ssr_bundle).never
     @controller = ConditionalController.new

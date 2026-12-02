@@ -47,6 +47,7 @@ end
 - Use `tap` to always return the created object when appropriate
 - Use bang methods (`foobar!`) for anything that performs actions
 - Use normal methods for memoized computed values
+- Lock records with a `with_lock` block (`thread.with_lock do ... end`), which opens the transaction and returns the block's value. Don't call `lock!` inside `ActiveRecord::Base.transaction`. Keep each lock as short as possible: lock only the record being checked or changed, and do the rest (such as atomic `update_all` counters, or changes that only affect the user) after the block.
 - Only the `call` method should be public
 
 ## Writing `call`

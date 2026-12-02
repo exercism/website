@@ -9,14 +9,15 @@ class Forum::Post::Delete
   def call
     return Forum::Thread::Delete.(post.thread) if post.number == 1
 
-    ActiveRecord::Base.transaction do
-      thread.lock!
-      post.lock!
-      next if post.deleted?
+    deleted = post.with_lock do
+      next false if post.deleted?
 
       post.update!(deleted_at: Time.current)
-      thread.update!(thread_changes)
+      true
     end
+    return unless deleted
+
+    thread.with_lock { thread.update!(thread_changes) }
   end
 
   private

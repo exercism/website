@@ -1,6 +1,6 @@
-# Deletes a post by hiding it. The row stays, so its number stays taken and
-# links to later posts keep working, and its author can still see it.
-# Deleting a thread's opening post deletes the whole thread, as in Discourse.
+# Deletes a reply, as on Discourse. The row stays, and everyone but staff sees
+# it as a placeholder in its place, so post numbers and links keep working.
+# Deleting a thread's opening post deletes the whole thread.
 class Forum::Post::Delete
   include Mandate
 

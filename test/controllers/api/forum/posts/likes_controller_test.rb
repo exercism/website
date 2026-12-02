@@ -44,9 +44,9 @@ class API::Forum::Posts::LikesControllerTest < API::BaseTestCase
     assert_equal 0, post_record.reload.likes_count
   end
 
-  test "a post in a deleted thread can't be liked, even by the thread's author" do
+  test "a post in a deleted thread can't be liked, even by staff" do
     thread = create :forum_thread, deleted_at: Time.current
-    setup_user(thread.user)
+    setup_user(create(:user, roles: [:maintainer_admin]))
     post_record = create(:forum_post, thread:)
 
     post api_forum_post_like_path(post_record), headers: @headers, as: :json

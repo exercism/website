@@ -40,29 +40,30 @@ class API::Forum::Posts::RevisionsControllerTest < API::BaseTestCase
     assert_response :ok
   end
 
-  test "a deleted post is a 404 for everyone but its author" do
+  test "a deleted post's history is a 404 for everyone but staff, its author included" do
     post_record = create :forum_post, deleted_at: Time.current
 
     get api_forum_post_revisions_path(post_record), as: :json
     assert_response :not_found
 
-    setup_user
+    setup_user(post_record.user)
     get api_forum_post_revisions_path(post_record), headers: @headers, as: :json
     assert_response :not_found
 
-    setup_user(post_record.user)
+    setup_user(create(:user, roles: [:maintainer_admin]))
     get api_forum_post_revisions_path(post_record), headers: @headers, as: :json
     assert_response :ok
   end
 
-  test "a post in a deleted thread is a 404 for everyone but the thread's author" do
+  test "a post in a deleted thread is a 404 for everyone but staff" do
     thread = create :forum_thread, deleted_at: Time.current
-    post_record = create(:forum_post, thread:)
-
-    get api_forum_post_revisions_path(post_record), as: :json
-    assert_response :not_found
+    post_record = create(:forum_post, thread:, user: thread.user)
 
     setup_user(thread.user)
+    get api_forum_post_revisions_path(post_record), headers: @headers, as: :json
+    assert_response :not_found
+
+    setup_user(create(:user, roles: [:maintainer_admin]))
     get api_forum_post_revisions_path(post_record), headers: @headers, as: :json
     assert_response :ok
   end

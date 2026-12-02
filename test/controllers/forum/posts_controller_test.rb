@@ -137,9 +137,18 @@ class Forum::PostsControllerTest < ActionDispatch::IntegrationTest
     assert_equal "Old", forum_post.reload.content_markdown
   end
 
-  test "create sends the user back if the thread is deleted" do
+  test "create 404s for a deleted thread, even to its author" do
     sign_in!
     thread = create :forum_thread, user: @current_user, deleted_at: Time.current
+
+    post forum_thread_posts_path(thread), params: { content_markdown: "A reply" }
+
+    assert_response :not_found
+  end
+
+  test "create sends staff back if the thread is deleted" do
+    sign_in! create(:user, roles: [:maintainer_admin])
+    thread = create :forum_thread, deleted_at: Time.current
 
     post forum_thread_posts_path(thread), params: { content_markdown: "A reply" }
 
@@ -172,42 +181,59 @@ class Forum::PostsControllerTest < ActionDispatch::IntegrationTest
     refute thread.reload.deleted?
   end
 
-  test "deleting the opening post deletes the thread" do
+  test "the author can delete a reply in a closed thread" do
+    sign_in!
+    thread = create :forum_thread, closed_at: Time.current
+    create(:forum_post, thread:)
+    reply = create :forum_post, thread:, user: @current_user
+
+    delete forum_post_path(reply)
+
+    assert reply.reload.deleted?
+  end
+
+  test "deleting the opening post deletes the thread, and goes to its category" do
     sign_in!
     thread = create :forum_thread, user: @current_user
     first = create :forum_post, thread:, user: @current_user
 
     delete forum_post_path(first)
 
+    assert_redirected_to forum_category_path(thread.category.slug)
     assert thread.reload.deleted?
+  end
+
+  test "the opening post can't be deleted once someone else has replied" do
+    sign_in!
+    thread = create :forum_thread, user: @current_user
+    first = create :forum_post, thread:, user: @current_user
+    create(:forum_post, thread:)
+
+    delete forum_post_path(first)
+
+    assert_equal I18n.t("forum.errors.thread_has_replies"), inertia_errors[:base]
+    refute thread.reload.deleted?
   end
 
   test "other users can't delete a post" do
     sign_in! create(:user, roles: [:maintainer_admin])
-    forum_post = create :forum_post
+    thread = create :forum_thread
+    create(:forum_post, thread:)
+    reply = create(:forum_post, thread:)
 
-    delete forum_post_path(forum_post)
+    delete forum_post_path(reply)
 
     assert_equal I18n.t("forum.errors.post_not_deletable"), inertia_errors[:base]
-    refute forum_post.reload.deleted?
+    refute reply.reload.deleted?
   end
 
-  test "a deleted post is a 404 to everyone but its author" do
-    sign_in!
-    forum_post = create :forum_post, deleted_at: Time.current
-
-    patch forum_post_path(forum_post), params: { content_markdown: "New" }
-
-    assert_response :not_found
-  end
-
-  test "an author can't edit a deleted post" do
+  test "a deleted post is a 404, even to its author" do
     sign_in!
     forum_post = create :forum_post, user: @current_user, content_markdown: "Old", deleted_at: Time.current
 
     patch forum_post_path(forum_post), params: { content_markdown: "New" }
 
-    assert_equal I18n.t("forum.errors.post_not_editable"), inertia_errors[:base]
+    assert_response :not_found
     assert_equal "Old", forum_post.reload.content_markdown
   end
 

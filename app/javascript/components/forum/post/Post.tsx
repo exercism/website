@@ -27,6 +27,11 @@ interface PostProps {
 }
 
 export function Post({ post, thread, viewerState, replyToHandle }: PostProps) {
+  // Only staff get a deleted post's content and author.
+  if (post.is_deleted && !post.author) {
+    return <DeletedPostPlaceholder post={post} />
+  }
+
   const isSolution = post.is_solution
   const author = userOrDeleted(post.author)
 
@@ -74,15 +79,38 @@ export function Post({ post, thread, viewerState, replyToHandle }: PostProps) {
         </header>
         {post.is_deleted && (
           <p className={styles.deletedNote}>
-            You deleted this post. Only you can see it.
+            This post was deleted by its author. Only staff can see it.
           </p>
         )}
         <MarkdownContent html={post.content_html} />
         <footer className={styles.footer}>
           <PostEditedNote post={post} />
-          <PostActions post={post} thread={thread} viewerState={viewerState} />
+          {!post.is_deleted && (
+            <PostActions
+              post={post}
+              thread={thread}
+              viewerState={viewerState}
+            />
+          )}
         </footer>
       </div>
+    </article>
+  )
+}
+
+// A deleted reply keeps its place, so post numbers and links to it still work.
+function DeletedPostPlaceholder({ post }: { post: ForumPost }) {
+  return (
+    <article
+      id={`post-${post.number}`}
+      className={`${styles.post} ${styles.placeholder}`}
+      data-post-number={post.number}
+      data-post-id={post.id}
+    >
+      <span className={styles.avatar} aria-hidden="true" />
+      <p className={styles.placeholderText}>
+        This post was deleted by its author
+      </p>
     </article>
   )
 }

@@ -79,23 +79,31 @@ class Forum::PostTest < ActiveSupport::TestCase
     refute post.deletable_by?(post.user)
   end
 
-  test "visible_to? hides a deleted post from everyone but its author" do
-    post = create :forum_post, deleted_at: Time.current
+  test "deletable_by? the author of a reply, even in a closed thread" do
+    thread = create :forum_thread, closed_at: Time.current
+    create(:forum_post, thread:, user: thread.user)
+    reply = create(:forum_post, thread:)
 
-    assert post.visible_to?(post.user)
-    refute post.visible_to?(create(:user))
-    refute post.visible_to?(create(:user, :maintainer_admin))
-    refute post.visible_to?(nil)
+    assert reply.deletable_by?(reply.user)
+    refute reply.deletable_by?(create(:user))
+    refute reply.deletable_by?(create(:user, :maintainer_admin))
   end
 
-  test "visible_to scope shows the user their own deleted posts" do
+  test "deletable_by? the opening post follows the thread's rule" do
     thread = create :forum_thread
-    author = create :user
-    shown = create(:forum_post, thread:)
-    deleted = create(:forum_post, thread:, user: author, deleted_at: Time.current)
+    first = create(:forum_post, thread:, user: thread.user)
 
-    assert_equal [shown], thread.posts.visible_to(nil).to_a
-    assert_equal [shown], thread.posts.visible_to(create(:user)).to_a
-    assert_equal [shown, deleted], thread.posts.visible_to(author).to_a
+    assert first.deletable_by?(thread.user)
+    create(:forum_post, thread:)
+    refute first.deletable_by?(thread.user)
+  end
+
+  test "content_visible_to? shows a deleted post's content to staff only" do
+    post = create :forum_post, deleted_at: Time.current
+
+    assert post.content_visible_to?(create(:user, :maintainer_admin))
+    refute post.content_visible_to?(post.user)
+    refute post.content_visible_to?(create(:user))
+    refute post.content_visible_to?(nil)
   end
 end

@@ -54,10 +54,26 @@ class Forum::BaseController < ApplicationController
 
   # A thread in a staff-only category is reported as missing to everyone
   # else, so that its existence stays private. So is a deleted thread, to
-  # everyone but its author.
+  # everyone but staff.
   def use_thread!(id = params[:thread_id])
     @thread = Forum::Thread.includes(:category, :tags, :solution_post, user: :profile, last_post_user: :profile).find_by(id:)
     render_404 unless @thread&.visible_to?(current_user)
+  end
+
+  # Deleting the opening post deletes the thread, so both delete routes come
+  # here. The author can no longer see the thread, so they go to its category.
+  def delete_thread!(thread)
+    return redirect_back_with_error!(:thread_has_replies) if thread.user_id == current_user.id && thread.replied_to_by_others?
+    return redirect_back_with_error!(:thread_not_deletable) unless thread.deletable_by?(current_user)
+
+    Forum::Thread::Delete.(thread)
+    redirect_to category_page_path(thread.category)
+  end
+
+  def category_page_path(category)
+    return forum_category_path(category.slug) unless category.parent
+
+    forum_subcategory_path(category.parent.slug, category.slug)
   end
 
   # The user's unread and new markers for the page's threads.

@@ -65,9 +65,11 @@ module InertiaConcern
     }
   end
 
-  # Every string under a locale scope, as a hash for props. Each string goes
-  # through t() on its own, so a key missing from a translation falls back to
-  # English just as it would in a HAML view.
+  # Every string under a locale scope, as a hash for props. The English strings
+  # give the list of keys, and each one goes through t() on its own in the
+  # current locale. A key missing from a translation behaves as it does in a
+  # HAML view: it isn't replaced with English, and the backend reports it to
+  # Sentry.
   def inertia_translations(scope)
     translate_tree = lambda do |tree, path|
       tree.to_h do |key, value|

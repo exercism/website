@@ -63,6 +63,10 @@ Because the HTML is cached, `ThreadViewBeacon` tells the server when someone vie
 
 Some things aren't a page visit, so they have endpoints under `/api/v2/forum`: likes, saving and deleting drafts, uploads, the markdown preview, mention autocomplete, revisions, the reading position and the view beacon. `app/javascript/utils/forum/api.ts` has one function for each.
 
+These endpoints need a signed-in user, apart from two. Anyone who can read a post can read its edit history (`GET /api/v2/forum/posts/:id/revisions`), signed out included, as on Discourse. The view beacon counts signed-out visitors. Both return a 404 for staff-only threads to everyone but staff, and for deleted posts and threads to everyone but their authors. Like every forum endpoint, they are never cached.
+
+A post with earlier versions shows "Edited" and when, from its `edited_at`, with the exact time on hover. Clicking it opens `PostRevisionsModal`, which steps through the edits with the two versions side by side, or one above the other on a phone.
+
 ## The layout
 
 Every page sets `layout = forumLayout`. Inertia keeps `ForumLayout` mounted between pages. It holds the forum bar, the reply dock, the new-thread modal and the toasts.

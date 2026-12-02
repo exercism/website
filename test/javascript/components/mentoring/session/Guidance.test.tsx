@@ -59,7 +59,11 @@ test('displays notes', async () => {
   const guidance: SessionGuidance = {
     exercise: '<h2>Notes</h2>',
     track: '',
-    links: { improveExerciseGuidance: '', improveTrackGuidance: '' },
+    links: {
+      improveExerciseGuidance: '',
+      improveTrackGuidance: '',
+      representationFeedbackGuide: '',
+    },
   }
   render(<Guidance {...buildProps()} guidance={guidance} />)
 
@@ -70,7 +74,11 @@ test('hides how you solved the solution if mentor solution is null', async () =>
   const guidance: SessionGuidance = {
     exercise: '<h2>Notes</h2>',
     track: '',
-    links: { improveExerciseGuidance: '', improveTrackGuidance: '' },
+    links: {
+      improveExerciseGuidance: '',
+      improveTrackGuidance: '',
+      representationFeedbackGuide: '',
+    },
   }
   render(<Guidance {...buildProps()} guidance={guidance} />)
 

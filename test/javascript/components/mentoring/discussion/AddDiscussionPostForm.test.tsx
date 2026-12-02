@@ -54,6 +54,7 @@ test('when request succeeds, form is compressed', async () => {
       markAsNothingToDo:
         'https://exercism.test/discussions/1/mark_as_nothing_to_do',
       finish: 'https://exercism.test/discussions/1/finish',
+      tooltipUrl: 'https://exercism.test/discussions/1/tooltip',
     },
   })
   render(

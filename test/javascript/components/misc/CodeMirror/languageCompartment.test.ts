@@ -1,5 +1,5 @@
 import { EditorState } from '@codemirror/state'
-import type { CompletionSource } from '@codemirror/autocomplete'
+import type { Completion, CompletionSource } from '@codemirror/autocomplete'
 import { CompletionContext } from '@codemirror/autocomplete'
 import { language, syntaxTree } from '@codemirror/language'
 import { loadLanguageCompartment } from '@/components/misc/CodeMirror/languageCompartment'
@@ -23,7 +23,7 @@ async function goState() {
 // language data, which is what the legacy Go stream mode was missing.
 async function completionsAt(state: EditorState, pos: number) {
   const sources = state.languageDataAt<CompletionSource>('autocomplete', pos)
-  const options = []
+  const options: Completion[] = []
 
   for (const source of sources) {
     const result = await source(new CompletionContext(state, pos, false))

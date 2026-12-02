@@ -6,9 +6,7 @@ import '@testing-library/jest-dom/extend-expect'
 import { DeleteAccountButton } from '@/components/settings'
 
 test('closes modal when clicking on cancel', async () => {
-  render(
-    <DeleteAccountButton handle="" links={{ delete: '' }} ariaHideApp={false} />
-  )
+  render(<DeleteAccountButton handle="" links={{ delete: '' }} />)
 
   userEvent.click(screen.getByRole('button', { name: 'Delete account' }))
   userEvent.click(screen.getByRole('button', { name: 'Cancel' }))

@@ -5,8 +5,8 @@ export const TestQueryCache = ({
   children,
   queryClient,
 }: {
-  children?: React.ReactElement
-  queryClient: any
+  children?: React.ReactNode
+  queryClient?: QueryClient
 }): JSX.Element => {
   const localQueryClient = new QueryClient({
     defaultOptions: {

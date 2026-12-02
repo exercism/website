@@ -17,8 +17,11 @@ const exercise = {
   iconUrl: 'https://example.com/lasagna.svg',
 }
 
+let nextMetricId = 1
+
 function metric(overrides: Partial<Metric>): Metric {
   return {
+    id: nextMetricId++,
     type: 'start_solution_metric',
     coordinates: [0, 0],
     user: { handle: 'iHiD', avatarUrl: '', links: { self: null } },

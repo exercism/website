@@ -34,10 +34,13 @@ test('clicking cancel closes the delete modal', async () => {
       request={request}
       exercise={{
         title: 'Lasagna',
+        slug: 'lasagna',
         downloadCmd: 'exercism download lasagna',
+        hasTestRunner: false,
       }}
       track={{
         title: 'Ruby',
+        slug: 'ruby',
         iconUrl: 'https://exercism.test/ruby.png',
         highlightjsLanguage: 'ruby',
         indentSize: 2,
@@ -48,7 +51,11 @@ test('clicking cancel closes the delete modal', async () => {
         startExercise: 'https://exercism.test/start_exercise',
         solvingExercisesLocally:
           'https://exercism.test/solving_exercises_locally',
+        toolingHelp: 'https://exercism.test/tooling_help',
+        githubSyncerSettings: 'https://exercism.test/github_syncer_settings',
+        syncIteration: 'https://exercism.test/sync_iteration',
       }}
+      syncer={null}
     />
   )
 

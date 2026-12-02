@@ -38,6 +38,7 @@ test('disables buttons when submitting', async () => {
       files: 'https://exercism.test/files',
       testRun: 'https://exercism.test/test_run',
       delete: 'https://exercism.test/delete',
+      automatedFeedback: 'https://exercism.test/automated_feedback',
     },
   })
 
@@ -77,6 +78,7 @@ test('unable to close modal when submitting', async () => {
       files: 'https://exercism.test/files',
       testRun: 'https://exercism.test/test_run',
       delete: 'https://exercism.test/delete',
+      automatedFeedback: 'https://exercism.test/automated_feedback',
     },
   })
   const handleClose = jest.fn()
@@ -118,6 +120,7 @@ test('shows api errors', async () => {
         files: 'https://exercism.test/files',
         testRun: 'https://exercism.test/test_run',
         delete: 'https://exercism.test/delete',
+        automatedFeedback: 'https://exercism.test/automated_feedback',
       },
     })
 
@@ -146,6 +149,7 @@ test('shows unexpected errors', async () => {
         files: 'https://exercism.test/files',
         testRun: 'https://exercism.test/test_run',
         delete: 'https://exercism.test/delete',
+        automatedFeedback: 'https://exercism.test/automated_feedback',
       },
     })
 

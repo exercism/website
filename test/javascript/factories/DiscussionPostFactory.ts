@@ -12,9 +12,8 @@ export const createDiscussionPost = (
     contentMarkdown: '# Hello',
     contentHtml: '<p>Hello</p>',
     updatedAt: new Date().toISOString(),
-    links: {
-      update: 'https://exercism.test/links/1',
-    },
+    authorFlair: 'insider',
+    links: {},
     ...props,
   }
 }

@@ -12,10 +12,12 @@ export const createMentorDiscussion = (
       avatarUrl: 'https://exercism.test/users/student.jpg',
       handle: 'student',
       isFavorited: false,
+      flair: 'insider',
     },
     mentor: {
       avatarUrl: 'https://exercism.test/users/mentor.jpg',
       handle: 'mentor',
+      flair: 'insider',
     },
     track: {
       title: 'Ruby',
@@ -38,6 +40,7 @@ export const createMentorDiscussion = (
       markAsNothingToDo:
         'https://exercism.test/discussions/1/mark_as_nothing_to_do',
       finish: 'https://exercism.test/discussions/1/finish',
+      tooltipUrl: 'https://exercism.test/discussions/1/tooltip',
     },
     ...props,
   }

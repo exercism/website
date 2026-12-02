@@ -37,7 +37,7 @@ function postBy(author: Partial<ForumUser>): ForumPost {
     reply_to_post_number: null,
     content_html: '',
     created_at: '2026-11-01T00:00:00Z',
-    is_solution: false,
+    is_resolution: false,
   }
   return post as ForumPost
 }

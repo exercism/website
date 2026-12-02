@@ -23,13 +23,13 @@ export function ThreadHeader({ thread }: { thread: ForumThread }) {
           {pluralize(thread.likes_count, 'like')}
         </span>
       </div>
-      {thread.solution_post && (
+      {thread.resolution_post && (
         <Link
-          href={threadPath(thread, thread.solution_post.number)}
+          href={threadPath(thread, thread.resolution_post.number)}
           only={THREAD_POSTS_PROPS}
-          className={styles.solved}
+          className={styles.resolved}
         >
-          Solved: jump to the solution
+          Resolved: jump to the resolution
         </Link>
       )}
       {thread.is_closed && (

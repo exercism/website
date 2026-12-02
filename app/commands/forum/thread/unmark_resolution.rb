@@ -1,0 +1,7 @@
+class Forum::Thread::UnmarkResolution
+  include Mandate
+
+  initialize_with :thread
+
+  def call = thread.update!(resolution_post: nil)
+end

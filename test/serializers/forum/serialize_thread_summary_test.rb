@@ -22,7 +22,7 @@ class Forum::SerializeThreadSummaryTest < ActiveSupport::TestCase
         posts_count: 3,
         likes_count: 2,
         views_count: 7,
-        is_solved: false,
+        is_resolved: false,
         is_pinned: true,
         is_closed: false,
         created_at: Time.current.iso8601,

@@ -37,7 +37,7 @@ export function searchPath(
     q?: string
     category?: string | null
     tag?: string | null
-    solved?: boolean
+    resolved?: boolean
   } = {}
 ): string {
   const query = new URLSearchParams()
@@ -50,8 +50,8 @@ export function searchPath(
   if (params.tag) {
     query.set('tag', params.tag)
   }
-  if (params.solved) {
-    query.set('solved', '1')
+  if (params.resolved) {
+    query.set('resolved', '1')
   }
   const qs = query.toString()
   return qs ? `/forum/search?${qs}` : '/forum/search'

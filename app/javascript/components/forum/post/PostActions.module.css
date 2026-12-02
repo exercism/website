@@ -48,6 +48,6 @@
     }
 }
 
-.solutionActive {
+.resolutionActive {
     color: var(--textColorProgressTextCompleted);
 }

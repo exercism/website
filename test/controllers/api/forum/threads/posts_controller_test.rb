@@ -31,7 +31,7 @@ class API::Forum::Threads::PostsControllerTest < API::BaseTestCase
     reply = Forum::Post.last
     assert_equal [reply.id], response.parsed_body.dig("viewer_state", "editable_post_ids")
     assert_equal [reply.id], response.parsed_body.dig("viewer_state", "deletable_post_ids")
-    refute response.parsed_body.dig("viewer_state", "can_mark_solution")
+    refute response.parsed_body.dig("viewer_state", "can_mark_resolution")
   end
 
   test "create marks the new post as read by the writer" do

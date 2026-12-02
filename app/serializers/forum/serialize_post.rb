@@ -18,7 +18,7 @@ class Forum::SerializePost
       content_html: post.content_html,
       likes_count: post.likes_count,
       revisions_count: post.revisions_count,
-      is_solution: post.solution?,
+      is_resolution: post.resolution?,
       created_at: post.created_at.iso8601,
       edited_at: post.edited_at&.iso8601,
       is_deleted: post.deleted?
@@ -37,7 +37,7 @@ class Forum::SerializePost
       content_html: "",
       likes_count: 0,
       revisions_count: 0,
-      is_solution: false,
+      is_resolution: false,
       created_at: post.created_at.iso8601,
       edited_at: nil,
       is_deleted: true

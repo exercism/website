@@ -31,15 +31,15 @@ class Forum::Post::DeleteTest < ActiveSupport::TestCase
     assert_in_delta first.created_at, thread.last_posted_at, 1
   end
 
-  test "unmarks the solution" do
+  test "unmarks the resolution" do
     thread = create :forum_thread
     create(:forum_post, thread:)
     reply = create(:forum_post, thread:)
-    thread.update!(solution_post: reply)
+    thread.update!(resolution_post: reply)
 
     Forum::Post::Delete.(reply)
 
-    refute thread.reload.solved?
+    refute thread.reload.resolved?
   end
 
   test "deleting the opening post deletes the thread" do

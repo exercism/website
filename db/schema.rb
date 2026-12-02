@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.1].define(version: 2026_12_02_105409) do
+ActiveRecord::Schema[7.1].define(version: 2026_12_02_130010) do
   create_table "active_storage_attachments", charset: "utf8mb4", collation: "utf8mb4_unicode_ci", force: :cascade do |t|
     t.string "name", null: false
     t.string "record_type", null: false
@@ -668,7 +668,7 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_02_105409) do
     t.integer "views_count", default: 0, null: false
     t.datetime "last_posted_at", null: false
     t.bigint "last_post_user_id"
-    t.bigint "solution_post_id"
+    t.bigint "resolution_post_id"
     t.datetime "pinned_at"
     t.datetime "closed_at"
     t.datetime "created_at", null: false
@@ -679,7 +679,7 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_02_105409) do
     t.index ["last_post_user_id"], name: "index_forum_threads_on_last_post_user_id"
     t.index ["last_posted_at"], name: "index_forum_threads_on_last_posted_at"
     t.index ["likes_count", "posts_count"], name: "index_forum_threads_on_likes_count_and_posts_count"
-    t.index ["solution_post_id"], name: "fk_rails_09286ba0e6"
+    t.index ["resolution_post_id"], name: "fk_rails_09286ba0e6"
     t.index ["title"], name: "index_forum_threads_on_title", type: :fulltext
     t.index ["user_id"], name: "index_forum_threads_on_user_id"
   end
@@ -2036,7 +2036,7 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_02_105409) do
   add_foreign_key "forum_thread_tags", "forum_tags", column: "tag_id"
   add_foreign_key "forum_thread_tags", "forum_threads", column: "thread_id"
   add_foreign_key "forum_threads", "forum_categories", column: "category_id"
-  add_foreign_key "forum_threads", "forum_posts", column: "solution_post_id"
+  add_foreign_key "forum_threads", "forum_posts", column: "resolution_post_id"
   add_foreign_key "forum_threads", "users"
   add_foreign_key "forum_threads", "users", column: "last_post_user_id"
   add_foreign_key "forum_uploads", "users"

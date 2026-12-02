@@ -1,5 +1,17 @@
 class AboutController < ApplicationController
   skip_before_action :authenticate_user!
+  inertia_ssr! only: :show
+
+  def show
+    render_inertia "About/Show",
+      props: {
+        copy: inertia_translations("about.show"),
+        links: { donate: donate_path, contributing_tasks: contributing_tasks_path },
+        about_nav: about_nav_props,
+        meta: page_meta(title: t(".meta_title"), description: t(".meta_description"), canonical_url: about_url)
+      },
+      stylesheets: %w[about]
+  end
 
   def individual_supporters
     @num_individual_supporters = User::Data.donors.count
@@ -129,5 +141,19 @@ class AboutController < ApplicationController
       https://avatars2.githubusercontent.com/u/583354
       https://avatars1.githubusercontent.com/u/22666187
     ]
+  end
+
+  private
+  def about_nav_props
+    {
+      copy: inertia_translations("components.about_nav"),
+      links: {
+        about: about_path,
+        impact: impact_about_path,
+        team: team_about_path,
+        individual_supporters: individual_supporters_about_path,
+        partners: about_partners_path
+      }
+    }
   end
 end

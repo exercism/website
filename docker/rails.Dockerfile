@@ -64,7 +64,16 @@ RUN bundle exec bootsnap precompile --gemfile app/ lib/
 ARG WEBSITE_ASSETS_HOST
 ARG SENTRY_JS_DSN
 RUN EXERCISM_IMAGE_BUILD=1 bundle exec rails r bin/monitor-manifest
-RUN EXERCISM_IMAGE_BUILD=1 bundle exec rails assets:precompile
+#
+# assets:precompile also runs the Vite builds (vite_rails hooks into it). The
+# browser bundle goes to public/assets/vite, so it goes to S3 with the rest,
+# and VITE_RUBY_ASSET_HOST makes it load its chunks from the CDN. The SSR
+# bundle goes to vite-ssr, which stays in the image for Puma's SSR plugin.
+# The pnpm install above already has Vite, so vite_rails needn't run its own.
+RUN EXERCISM_IMAGE_BUILD=1 \
+    VITE_RUBY_ASSET_HOST=$WEBSITE_ASSETS_HOST \
+    VITE_RUBY_SKIP_ASSETS_PRECOMPILE_INSTALL=true \
+    bundle exec rails assets:precompile
 RUN bin/cleanup-css
 
 # Deployment uploads the compiled assets to S3. They come out of here as a
@@ -86,6 +95,10 @@ RUN groupadd -g 2222 exercism-git
 RUN usermod -a -G exercism-git root
 
 COPY --from=build /usr/local/bundle /usr/local/bundle
+
+# Puma's Inertia SSR plugin runs vite-ssr/ssr.mjs with Node. The bundle
+# includes its dependencies, so Node itself is all it needs.
+COPY --from=build /usr/bin/node /usr/bin/node
 COPY --from=build /opt/exercism/website /opt/exercism/website
 
 WORKDIR /opt/exercism/website

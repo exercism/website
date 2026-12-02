@@ -130,3 +130,10 @@ declare module 'highlightjs-jq' {
 
   export default setup
 }
+
+// CSS modules, which Vite builds for Inertia pages. Each class name maps to
+// the scoped name Vite gives it.
+declare module '*.module.css' {
+  const classes: { readonly [className: string]: string }
+  export default classes
+}

@@ -1,0 +1,76 @@
+import i18nConfig from '../../../config/i18n.json'
+
+// Turbo can't swap in a page rendered with Inertia: it would leave the
+// Inertia React app running in the background. So a link from a Turbo page to
+// one of these pages is a full page load, with no Turbo fetch first.
+//
+// Add a page's path here when it moves to Inertia. The list needn't be exact.
+// A page missing from it costs one extra request, because Turbo fetches the
+// page and then loads it again in full (Inertia pages carry a
+// turbo-visit-control reload tag). A wrong entry costs a full page load where
+// Turbo would have swapped the page in.
+//
+// Each entry matches a URL's pathname, without any locale prefix.
+export const INERTIA_PATHS: RegExp[] = [/^\/about$/]
+
+// The prefixes that Rails puts on localized paths, such as /de/about.
+const LOCALES: string[] = i18nConfig.served.filter(
+  (locale) => locale !== i18nConfig.default
+)
+
+// True if the URL is a different page from the current one, on this site, and
+// that page renders with Inertia. A locale prefix (/de/about), a query string
+// and a trailing slash don't stop a path matching.
+export function isInertiaUrl(
+  url: string,
+  current: Location | URL = window.location,
+  paths: RegExp[] = INERTIA_PATHS
+): boolean {
+  const target = new URL(url, current.href)
+  if (target.origin !== current.origin) return false
+
+  // Only the hash differs, so this isn't a visit to another page.
+  if (target.pathname === current.pathname && target.search === current.search)
+    return false
+
+  const pathname = removeTrailingSlash(removeLocale(target.pathname))
+
+  return paths.some((path) => path.test(pathname))
+}
+
+function removeLocale(pathname: string): string {
+  const [, first, ...rest] = pathname.split('/')
+
+  return LOCALES.includes(first) ? `/${rest.join('/')}` : pathname
+}
+
+function removeTrailingSlash(pathname: string): string {
+  return pathname.length > 1 ? pathname.replace(/\/$/, '') : pathname
+}
+
+// A visit that Turbo starts itself, such as Turbo.visit() or a redirect after
+// a form.
+export function handleBeforeVisit(event: Event): void {
+  const { url } = (event as CustomEvent<{ url: string }>).detail
+  if (!isInertiaUrl(url)) return
+
+  event.preventDefault()
+  window.location.assign(url)
+}
+
+// A click on a link, including one that would load a turbo frame. Turbo
+// leaves the click alone if this cancels the event, so the browser follows the
+// link itself. Stopping the event also keeps the frame from loading the page.
+export function handleLinkClick(event: Event): void {
+  const { url } = (event as CustomEvent<{ url: string }>).detail
+  if (!isInertiaUrl(url)) return
+
+  event.preventDefault()
+  event.stopImmediatePropagation()
+}
+
+export function initInertiaPaths(): void {
+  document.addEventListener('turbo:before-visit', handleBeforeVisit)
+  // In the capture phase, to run before the listener that loads frames.
+  document.addEventListener('turbo:click', handleLinkClick, true)
+}

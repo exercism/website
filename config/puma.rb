@@ -36,3 +36,8 @@ pidfile ENV.fetch("PIDFILE") { "tmp/pids/server.pid" }
 
 # Allow puma to be restarted by `rails restart` command.
 plugin :tmp_restart
+
+# Runs the Inertia SSR server (vite-ssr/ssr.mjs) alongside Puma, and restarts
+# it if it dies. With the Vite dev server running, Vite renders instead, so in
+# development this does nothing.
+plugin :inertia_ssr

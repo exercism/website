@@ -94,7 +94,7 @@ class RackAttackTest < Webhooks::BaseTestCase
     end
   end
 
-  test "the forum's deletes and solution changes allow 10 requests a minute" do
+  test "the forum's deletes and resolution changes allow 10 requests a minute" do
     freeze_time do
       setup_user
 
@@ -104,11 +104,11 @@ class RackAttackTest < Webhooks::BaseTestCase
       end
 
       10.times do
-        patch api_forum_thread_solution_path(0), headers: @headers, as: :json
+        patch api_forum_thread_resolution_path(0), headers: @headers, as: :json
         assert_response :not_found
       end
 
-      patch api_forum_thread_solution_path(0), headers: @headers, as: :json
+      patch api_forum_thread_resolution_path(0), headers: @headers, as: :json
       assert_response :too_many_requests
     end
   end

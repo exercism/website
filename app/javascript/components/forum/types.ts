@@ -45,7 +45,7 @@ export interface ForumThreadSummary {
   posts_count: number
   likes_count: number
   views_count: number
-  is_solved: boolean
+  is_resolved: boolean
   is_pinned: boolean
   is_closed: boolean
   created_at: string
@@ -54,7 +54,7 @@ export interface ForumThreadSummary {
 }
 
 export interface ForumThread extends ForumThreadSummary {
-  solution_post: { id: number; number: number } | null
+  resolution_post: { id: number; number: number } | null
   // Only staff can see a deleted thread.
   is_deleted: boolean
 }
@@ -72,7 +72,7 @@ export interface ForumPost {
   content_html: string
   likes_count: number
   revisions_count: number
-  is_solution: boolean
+  is_resolution: boolean
   created_at: string
   edited_at: string | null
   // Everyone but staff gets a deleted post as a placeholder, with no author
@@ -109,7 +109,7 @@ export interface SearchQuery {
   q: string
   category: string | null
   tag: string | null
-  solved: boolean
+  resolved: boolean
 }
 
 export type ThreadOrder = 'latest' | 'top'
@@ -128,7 +128,7 @@ export interface ThreadViewerState {
   liked_post_ids: number[]
   editable_post_ids: number[]
   deletable_post_ids: number[]
-  can_mark_solution: boolean
+  can_mark_resolution: boolean
 }
 
 export interface PostRevision {

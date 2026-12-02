@@ -4,8 +4,8 @@ import { PostActions } from '@/components/forum/post/PostActions'
 import {
   deletePost,
   deleteThread,
-  markSolution,
-  unmarkSolution,
+  markResolution,
+  unmarkResolution,
 } from '@/utils/forum/api'
 import type {
   ForumPost,
@@ -17,7 +17,7 @@ const mockThreadPage = {
   postAdded: jest.fn(),
   postChanged: jest.fn(),
   postDeleted: jest.fn(),
-  solutionChanged: jest.fn(),
+  resolutionChanged: jest.fn(),
   threadDeleted: jest.fn(),
 }
 jest.mock('@/hooks/forum/thread-page-updates', () => ({
@@ -25,8 +25,8 @@ jest.mock('@/hooks/forum/thread-page-updates', () => ({
 }))
 jest.mock('@/utils/forum/api', () => ({
   ForumRequestError: class extends Error {},
-  markSolution: jest.fn(),
-  unmarkSolution: jest.fn(),
+  markResolution: jest.fn(),
+  unmarkResolution: jest.fn(),
   deletePost: jest.fn(),
   deleteThread: jest.fn(),
 }))
@@ -54,49 +54,49 @@ const post = {
   id: 200,
   number: 5,
   author: { handle: 'alice' },
-  is_solution: false,
+  is_resolution: false,
 } as ForumPost
 const viewerState: ThreadViewerState = {
   liked_post_ids: [],
   editable_post_ids: [200],
   deletable_post_ids: [],
-  can_mark_solution: true,
+  can_mark_resolution: true,
 }
 
 describe('PostActions', () => {
   beforeEach(() => jest.clearAllMocks())
 
-  it('marks a post as the solution and updates the page', async () => {
+  it('marks a post as the resolution and updates the page', async () => {
     const result = { thread, posts: [post] }
-    ;(markSolution as jest.Mock).mockResolvedValue(result)
+    ;(markResolution as jest.Mock).mockResolvedValue(result)
     render(
       <PostActions post={post} thread={thread} viewerState={viewerState} />
     )
 
-    fireEvent.click(screen.getByRole('button', { name: 'Mark as solution' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Mark as resolution' }))
 
-    expect(markSolution).toHaveBeenCalledWith(71, 200)
+    expect(markResolution).toHaveBeenCalledWith(71, 200)
     await waitFor(() =>
-      expect(mockThreadPage.solutionChanged).toHaveBeenCalledWith(result)
+      expect(mockThreadPage.resolutionChanged).toHaveBeenCalledWith(result)
     )
   })
 
-  it('unmarks the solution and updates the page', async () => {
+  it('unmarks the resolution and updates the page', async () => {
     const result = { thread, posts: [post] }
-    ;(unmarkSolution as jest.Mock).mockResolvedValue(result)
+    ;(unmarkResolution as jest.Mock).mockResolvedValue(result)
     render(
       <PostActions
-        post={{ ...post, is_solution: true }}
+        post={{ ...post, is_resolution: true }}
         thread={thread}
         viewerState={viewerState}
       />
     )
 
-    fireEvent.click(screen.getByRole('button', { name: 'Unmark solution' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Unmark resolution' }))
 
-    expect(unmarkSolution).toHaveBeenCalledWith(71)
+    expect(unmarkResolution).toHaveBeenCalledWith(71)
     await waitFor(() =>
-      expect(mockThreadPage.solutionChanged).toHaveBeenCalledWith(result)
+      expect(mockThreadPage.resolutionChanged).toHaveBeenCalledWith(result)
     )
   })
 

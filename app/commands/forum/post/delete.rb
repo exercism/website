@@ -28,12 +28,12 @@ class Forum::Post::Delete
     {
       posts_count: [thread.posts_count - 1, 0].max,
       likes_count: [thread.likes_count - post.likes_count, 0].max,
-      **solution_changes,
+      **resolution_changes,
       **last_post_changes
     }
   end
 
-  def solution_changes = thread.solution_post_id == post.id ? { solution_post_id: nil } : {}
+  def resolution_changes = thread.resolution_post_id == post.id ? { resolution_post_id: nil } : {}
 
   # The thread's last post is now the latest one that hasn't been deleted.
   def last_post_changes

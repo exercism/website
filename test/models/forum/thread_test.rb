@@ -7,14 +7,12 @@ class Forum::ThreadTest < ActiveSupport::TestCase
     assert_equal "why-won-t-my-ruby-code-compile", thread.slug
   end
 
-  test "unread_count_for" do
+  test "last_post_number counts deleted posts" do
     thread = create :forum_thread
-    3.times { create :forum_post, thread: }
-    thread.reload
+    create(:forum_post, thread:)
+    create :forum_post, thread:, deleted_at: Time.current
 
-    assert_equal 0, thread.unread_count_for(nil)
-    assert_equal 2, thread.unread_count_for(build(:forum_thread_reading, last_read_post_number: 1))
-    assert_equal 0, thread.unread_count_for(build(:forum_thread_reading, last_read_post_number: 3))
+    assert_equal 2, thread.last_post_number
   end
 
   test "new_for_user? holds for recent threads without a reading" do
@@ -26,14 +24,30 @@ class Forum::ThreadTest < ActiveSupport::TestCase
     refute old_thread.new_for_user?(nil)
   end
 
-  test "page_for_post_number" do
-    thread = create :forum_thread, posts_count: 45
+  test "visible_to? hides a deleted thread from everyone but its author" do
+    thread = create :forum_thread, deleted_at: Time.current
 
-    assert_equal 1, thread.page_for_post_number(1, per: 20)
-    assert_equal 1, thread.page_for_post_number(20, per: 20)
-    assert_equal 2, thread.page_for_post_number(21, per: 20)
-    assert_equal 3, thread.page_for_post_number(99, per: 20)
-    assert_equal 1, thread.page_for_post_number(0, per: 20)
+    assert thread.visible_to?(thread.user)
+    refute thread.visible_to?(create(:user))
+    refute thread.visible_to?(create(:user, :maintainer_admin))
+    refute thread.visible_to?(nil)
+  end
+
+  test "deletable_by? only the author of a thread that isn't deleted" do
+    thread = create :forum_thread
+
+    assert thread.deletable_by?(thread.user)
+    refute thread.deletable_by?(create(:user))
+    refute thread.deletable_by?(nil)
+    thread.update!(deleted_at: Time.current)
+    refute thread.deletable_by?(thread.user)
+  end
+
+  test "not_deleted leaves out deleted threads" do
+    thread = create :forum_thread
+    create :forum_thread, deleted_at: Time.current
+
+    assert_equal [thread], Forum::Thread.not_deleted.to_a
   end
 
   test "solution_markable_by? the author and staff" do

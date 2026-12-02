@@ -18,5 +18,5 @@ class Forum::Thread::UpdateReading
   end
 
   private
-  def number = post_number.to_i.clamp(0, thread.posts_count)
+  def number = post_number.to_i.clamp(0, thread.last_post_number)
 end

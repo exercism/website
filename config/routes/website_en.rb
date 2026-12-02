@@ -24,7 +24,9 @@ namespace :forum do
     resources :posts, only: [:create]
     resource :solution, only: %i[update destroy], controller: "threads/solutions"
   end
-  resources :posts, only: [:update]
+  # forum_thread is the thread page's name, so this route needs its own.
+  delete "threads/:id" => "threads#destroy", as: :destroy_thread
+  resources :posts, only: %i[update destroy]
 
   # The ids are numeric, so a post number never matches "reply".
   scope "t/:slug/:id", constraints: { id: /\d+/, post_number: /\d+/ } do

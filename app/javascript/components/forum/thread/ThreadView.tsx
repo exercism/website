@@ -41,6 +41,11 @@ export function ThreadView({
     <div className={styles.page}>
       <Breadcrumbs crumbs={crumbsFor(thread, parent_category)} />
       <ThreadHeader thread={thread} />
+      {thread.is_deleted && (
+        <p className={styles.deletedNotice} role="status">
+          You deleted this thread. Only you can see it.
+        </p>
+      )}
       <section aria-label="Posts">
         {posts.results.map((post) => (
           <Post
@@ -61,7 +66,7 @@ export function ThreadView({
         hrefFor={(page) => withPage(threadPath(thread), page)}
         only={THREAD_POSTS_PROPS}
       />
-      {!thread.is_closed && (
+      {!thread.is_closed && !thread.is_deleted && (
         <div className={styles.replyBar}>
           <ReplyLink
             target={{

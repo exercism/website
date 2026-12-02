@@ -7,9 +7,7 @@ import { DeleteAccountButton } from '@/components/settings'
 import { act } from 'react'
 
 test('closes modal when clicking on cancel', async () => {
-  render(
-    <DeleteAccountButton handle="" links={{ delete: '' }} ariaHideApp={false} />
-  )
+  render(<DeleteAccountButton handle="" links={{ delete: '' }} />)
 
   act(() =>
     userEvent.click(screen.getByRole('button', { name: 'Delete account' }))

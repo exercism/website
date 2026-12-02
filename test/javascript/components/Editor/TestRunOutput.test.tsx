@@ -10,7 +10,10 @@ import {
 
 test('shows test run output for version 1 test runner', async () => {
   const testRun: TestRun = {
-    id: null,
+    uuid: null,
+    highlightjsLanguage: 'javascript',
+    tasks: [],
+    links: { self: '' },
     submissionUuid: '123',
     status: TestRunStatus.FAIL,
     tests: [],
@@ -28,7 +31,10 @@ test('shows test run output for version 1 test runner', async () => {
 
 test('shows tests for version 2 test runner', async () => {
   const testRun: TestRun = {
-    id: null,
+    uuid: null,
+    highlightjsLanguage: 'javascript',
+    tasks: [],
+    links: { self: '' },
     submissionUuid: '123',
     status: TestRunStatus.FAIL,
     message: '',
@@ -38,7 +44,9 @@ test('shows tests for version 2 test runner', async () => {
         status: TestStatus.FAIL,
         testCode: '212',
         message: 'Failed test',
+        messageHtml: 'Failed test',
         output: '',
+        outputHtml: '',
       },
     ],
     version: 2,

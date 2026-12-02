@@ -16,8 +16,10 @@ test('shows test details', async () => {
     index: 2,
   }
 
-  const { queryByText } = render(<TestSummary test={test} />)
-  fireEvent.click(queryByText('first test'))
+  const { getByText, queryByText } = render(
+    <TestSummary test={test} defaultOpen={false} language="javascript" />
+  )
+  fireEvent.click(getByText('first test'))
 
   expect(queryByText('Test 2')).toBeVisible()
   expect(queryByText('debug')).toBeVisible()
@@ -35,8 +37,10 @@ test('hides output', async () => {
     outputHtml: '',
   }
 
-  const { queryByText } = render(<TestSummary test={test} />)
-  fireEvent.click(queryByText('first test'))
+  const { getByText, queryByText } = render(
+    <TestSummary test={test} defaultOpen={false} language="javascript" />
+  )
+  fireEvent.click(getByText('first test'))
 
   expect(queryByText('Your Output')).not.toBeInTheDocument()
 })
@@ -52,8 +56,10 @@ test('hides message', async () => {
     messageHtml: '',
   }
 
-  const { queryByText } = render(<TestSummary test={test} />)
-  fireEvent.click(queryByText('first test'))
+  const { getByText, queryByText } = render(
+    <TestSummary test={test} defaultOpen={false} language="javascript" />
+  )
+  fireEvent.click(getByText('first test'))
 
   expect(queryByText('Test Error')).not.toBeInTheDocument()
 })
@@ -69,8 +75,10 @@ test('shows Test Error header for message when tests errored', async () => {
     messageHtml: 'Unable to run code',
   }
 
-  const { queryByText } = render(<TestSummary test={test} />)
-  fireEvent.click(queryByText('first test'))
+  const { getByText, queryByText } = render(
+    <TestSummary test={test} defaultOpen={false} language="javascript" />
+  )
+  fireEvent.click(getByText('first test'))
 
   expect(queryByText('Test Error')).toBeInTheDocument()
 })
@@ -86,8 +94,10 @@ test('shows Test Failure header for message when tests failed', async () => {
     messageHtml: 'expected 2',
   }
 
-  const { queryByText } = render(<TestSummary test={test} />)
-  fireEvent.click(queryByText('first test'))
+  const { getByText, queryByText } = render(
+    <TestSummary test={test} defaultOpen={false} language="javascript" />
+  )
+  fireEvent.click(getByText('first test'))
 
   expect(queryByText('Test Failure')).toBeInTheDocument()
 })
@@ -103,8 +113,10 @@ test('shows message without a header when tests passed', async () => {
     messageHtml: 'all good',
   }
 
-  const { container, queryByText } = render(<TestSummary test={test} />)
-  fireEvent.click(queryByText('first test'))
+  const { container, getByText, queryByText } = render(
+    <TestSummary test={test} defaultOpen={false} language="javascript" />
+  )
+  fireEvent.click(getByText('first test'))
 
   expect(queryByText('all good')).toBeInTheDocument()
   expect(container.querySelector('h3')).not.toBeInTheDocument()

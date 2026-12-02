@@ -1,6 +1,7 @@
 import { Task } from '../../../app/javascript/components/types'
 
 export const createTask = (props: Partial<Task>): Task => ({
+  uuid: 'uuid',
   title: 'Fix bugs',
   isNew: true,
   track: {

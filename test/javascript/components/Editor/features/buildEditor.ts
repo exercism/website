@@ -1,4 +1,4 @@
-import { build } from '@jackfranklin/test-data-bot'
+import { build, type FieldsConfiguration } from '@jackfranklin/test-data-bot'
 import { Props } from '../../../../../app/javascript/components/editor/Props'
 
 const RequestOptions = {
@@ -94,13 +94,13 @@ const RequestOptions = {
   initialDataUpdatedAt: 1679927498,
 }
 
+// The editor tests only need some of the props, so the fields are partial
 export const buildEditor = build<Props>({
   fields: {
     timeout: 60000,
     solution: { uuid: '263a24259fa74f9db60f01c193008276' },
     defaultSubmissions: [],
     defaultFiles: [{ filename: 'lasagna.rb', content: 'class Lasagna' }],
-    insidersStatus: 'active',
     assistantChat: {
       chatUrl: 'https://chat.exercism.test',
       turnstileSiteKey: 'test-site-key',
@@ -165,5 +165,5 @@ export const buildEditor = build<Props>({
         },
       },
     },
-  },
+  } as unknown as FieldsConfiguration<Props>,
 })

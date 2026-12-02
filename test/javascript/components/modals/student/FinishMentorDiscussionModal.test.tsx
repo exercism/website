@@ -6,22 +6,41 @@ import '@testing-library/jest-dom/extend-expect'
 import { FinishMentorDiscussionModal } from '@/components/modals/student/FinishMentorDiscussionModal'
 import { rest } from 'msw'
 import { setupServer } from 'msw/node'
+import type {
+  MentorDiscussion,
+  MentoringSessionDonation,
+} from '@/components/types'
+import type { DiscussionActionsLinks } from '@/components/student/mentoring-session/DiscussionActions'
+
+// The modal only reads a few fields, so these fixtures are partial
+
+const donation: MentoringSessionDonation = {
+  showDonationModal: false,
+  previousDonor: false,
+  request: {
+    endpoint: 'https://exercism.test/donations',
+    options: { initialData: {} },
+  },
+}
 
 test('has back button in add testimonial step', async () => {
   const links = {
     exercise: '',
     finish: '',
-  }
+  } as unknown as DiscussionActionsLinks
   const discussion = {
     finishedBy: 'mentor',
     mentor: {
       handle: 'mentor',
     },
-  }
+  } as unknown as MentorDiscussion
 
   render(
     <FinishMentorDiscussionModal
       open
+      onClose={jest.fn()}
+      onCancel={jest.fn()}
+      donation={donation}
       links={links}
       discussion={discussion}
       ariaHideApp={false}
@@ -39,17 +58,20 @@ test('has back button in satisfied step', async () => {
   const links = {
     exercise: '',
     finish: '',
-  }
+  } as unknown as DiscussionActionsLinks
   const discussion = {
     finishedBy: 'mentor',
     mentor: {
       handle: 'mentor',
     },
-  }
+  } as unknown as MentorDiscussion
 
   render(
     <FinishMentorDiscussionModal
       open
+      onClose={jest.fn()}
+      onCancel={jest.fn()}
+      donation={donation}
       links={links}
       discussion={discussion}
       ariaHideApp={false}
@@ -67,17 +89,20 @@ test('has back button in report step', async () => {
   const links = {
     exercise: '',
     finish: '',
-  }
+  } as unknown as DiscussionActionsLinks
   const discussion = {
     finishedBy: 'mentor',
     mentor: {
       handle: 'mentor',
     },
-  }
+  } as unknown as MentorDiscussion
 
   render(
     <FinishMentorDiscussionModal
       open
+      onClose={jest.fn()}
+      onCancel={jest.fn()}
+      donation={donation}
       links={links}
       discussion={discussion}
       ariaHideApp={false}
@@ -100,7 +125,7 @@ test('shows summary of report', async () => {
     links: {
       finish: 'https://exercism.test/discussions/1/finish',
     },
-  }
+  } as unknown as MentorDiscussion
   const server = setupServer(
     rest.patch(
       'https://exercism.test/discussions/1/finish',
@@ -114,8 +139,11 @@ test('shows summary of report', async () => {
   render(
     <FinishMentorDiscussionModal
       open
+      onClose={jest.fn()}
+      onCancel={jest.fn()}
+      donation={donation}
       discussion={discussion}
-      links={{}}
+      links={{} as DiscussionActionsLinks}
       ariaHideApp={false}
     />
   )

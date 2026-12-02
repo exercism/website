@@ -8,6 +8,12 @@ export const createTestimonial = build<Testimonial>({
     student: {
       avatarUrl: 'https://exercism.test/avatar.jpg',
       handle: 'student',
+      flair: 'insider',
+    },
+    mentor: {
+      avatarUrl: 'https://exercism.test/mentor.jpg',
+      handle: 'mentor',
+      flair: 'insider',
     },
     exercise: {
       iconUrl: 'https://exercism.test/lasagna.jpg',

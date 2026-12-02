@@ -6,6 +6,7 @@ export function stubIntersectionObserver(): void {
     takeRecords: jest.fn(),
     root: null,
     rootMargin: '0px',
+    scrollMargin: '0px',
     thresholds: [1],
   }))
 }

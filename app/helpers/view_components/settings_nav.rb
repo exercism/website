@@ -16,11 +16,14 @@ module ViewComponents
         item_for(I18n.t("components.settings_nav.donations"), :donations_settings, :donations),
         item_for(I18n.t("components.settings_nav.insiders"), :insiders_settings, :insiders)
       ]
+      items << your_data_item if current_user&.bootcamp_attendee?
 
       tag.nav(class: "settings-nav") do
         tag.ul safe_join(items)
       end
     end
+
+    def your_data_item = item_for(I18n.t("components.settings_nav.your_data"), :your_data_settings, :your_data)
 
     def item_for(text, route, key)
       tag.li do

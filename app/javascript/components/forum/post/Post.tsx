@@ -33,7 +33,9 @@ export function Post({ post, thread, viewerState, replyToHandle }: PostProps) {
   return (
     <article
       id={`post-${post.number}`}
-      className={`${styles.post} ${isSolution ? styles.solution : ''}`}
+      className={`${styles.post} ${isSolution ? styles.solution : ''} ${
+        post.is_deleted ? styles.deleted : ''
+      }`}
       data-post-number={post.number}
       data-post-id={post.id}
       data-post-handle={author.handle}
@@ -70,6 +72,11 @@ export function Post({ post, thread, viewerState, replyToHandle }: PostProps) {
             <RelativeTime iso={post.created_at} />
           </Link>
         </header>
+        {post.is_deleted && (
+          <p className={styles.deletedNote}>
+            You deleted this post. Only you can see it.
+          </p>
+        )}
         <MarkdownContent html={post.content_html} />
         <footer className={styles.footer}>
           <PostEditedNote post={post} />

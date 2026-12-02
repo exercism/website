@@ -103,3 +103,19 @@ describe('Post author', () => {
     expect(container.querySelector('a[href*="profiles"]')).toBeNull()
   })
 })
+
+describe('Deleted post', () => {
+  it('tells the author that only they can see it', () => {
+    render(
+      <Post
+        post={{ ...postBy({}), is_deleted: true }}
+        thread={thread}
+        viewerState={null}
+      />
+    )
+
+    expect(
+      screen.getByText('You deleted this post. Only you can see it.')
+    ).toBeInTheDocument()
+  })
+})

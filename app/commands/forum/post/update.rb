@@ -5,6 +5,7 @@ class Forum::Post::Update
   initialize_with :post, :user, :content_markdown
 
   def call
+    raise Forum::PostDeletedError if post.deleted?
     return post if content_markdown == post.content_markdown
 
     ActiveRecord::Base.transaction do

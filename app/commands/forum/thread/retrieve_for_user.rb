@@ -12,12 +12,21 @@ class Forum::Thread::RetrieveForUser
   end
 
   private
-  def visible_threads = Forum.staff?(user) ? Forum::Thread.all : Forum::Thread.public_only
+  def visible_threads = (Forum.staff?(user) ? Forum::Thread.all : Forum::Thread.public_only).not_deleted
 
+  # Deleted posts leave gaps in the numbers, so this looks for a post that
+  # hasn't been deleted after the last one read.
   def unread_threads(threads)
     threads.joins(:readings).
       where(forum_thread_readings: { user_id: user.id }).
-      where("forum_threads.posts_count > forum_thread_readings.last_read_post_number")
+      where(<<~SQL.squish)
+        EXISTS (
+          SELECT 1 FROM forum_posts
+          WHERE forum_posts.thread_id = forum_threads.id
+            AND forum_posts.deleted_at IS NULL
+            AND forum_posts.number > forum_thread_readings.last_read_post_number
+        )
+      SQL
   end
 
   def new_threads(threads)

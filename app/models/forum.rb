@@ -1,6 +1,8 @@
 module Forum
   class ThreadClosedError < RuntimeError; end
   class PostNotInThreadError < RuntimeError; end
+  class ThreadDeletedError < RuntimeError; end
+  class PostDeletedError < RuntimeError; end
 
   def self.table_name_prefix = 'forum_'
 

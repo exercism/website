@@ -71,6 +71,10 @@ export function threadsPath(): string {
   return '/forum/threads'
 }
 
+export function deleteThreadPath(thread: { id: number }): string {
+  return `/forum/threads/${thread.id}`
+}
+
 export function threadPostsPath(thread: { id: number }): string {
   return `/forum/threads/${thread.id}/posts`
 }

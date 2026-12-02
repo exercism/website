@@ -1,5 +1,5 @@
 import React from 'react'
-import { render } from '@testing-library/react'
+import { render, screen } from '@testing-library/react'
 import '@testing-library/jest-dom/extend-expect'
 import { SiteUpdate } from '@/components/common/site-updates-list/SiteUpdate'
 
@@ -15,19 +15,15 @@ const buildUpdate = (numMakers: number) => ({
 })
 
 test('shows every maker when there are 8 or fewer', () => {
-  const { container } = render(
-    <SiteUpdate update={buildUpdate(8)} context="track" />
-  )
+  render(<SiteUpdate update={buildUpdate(8)} context="track" />)
 
-  expect(container.querySelectorAll('.c-faces .face')).toHaveLength(8)
-  expect(container.querySelector('.c-faces .counter')).toBeNull()
+  expect(screen.getAllByAltText(/^Uploaded avatar of maker-/)).toHaveLength(8)
+  expect(screen.queryByText(/^\+\d+$/)).not.toBeInTheDocument()
 })
 
 test('shows 7 makers and a count of the rest when there are more than 8', () => {
-  const { container } = render(
-    <SiteUpdate update={buildUpdate(18)} context="track" />
-  )
+  render(<SiteUpdate update={buildUpdate(18)} context="track" />)
 
-  expect(container.querySelectorAll('.c-faces .face')).toHaveLength(7)
-  expect(container.querySelector('.c-faces .counter')).toHaveTextContent('+11')
+  expect(screen.getAllByAltText(/^Uploaded avatar of maker-/)).toHaveLength(7)
+  expect(screen.getByText('+11')).toBeInTheDocument()
 })

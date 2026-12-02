@@ -15,9 +15,13 @@ export const TrackInfo = ({ track }: Pick<Task, 'track'>): JSX.Element => {
         i18nKey="trackInfo.for"
         values={{ trackTitle: track.title }}
         components={[
-          <div className="for" />,
-          <div className="title" />,
-          <TrackIcon iconUrl={track.iconUrl} title={track.title} />,
+          <div key="for" className="for" />,
+          <div key="title" className="title" />,
+          <TrackIcon
+            key="trackIcon"
+            iconUrl={track.iconUrl}
+            title={track.title}
+          />,
         ]}
       />
     </div>

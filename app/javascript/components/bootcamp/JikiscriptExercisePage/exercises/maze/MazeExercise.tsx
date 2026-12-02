@@ -16,13 +16,13 @@ export default class MazeExercise extends Exercise {
   private Square = buildSquare(this)
 
   private mazeLayout: SquareInstance[][] = []
-  private gridSize: number = 0
+  private gridSize = 0
   protected characterPosition: { x: number; y: number } = { x: 0, y: 0 }
-  private direction: string = 'down'
-  private angle: number = 180
-  private duration: number = 200
+  private direction = 'down'
+  private angle = 180
+  private duration = 200
   private characterSelector: string
-  private squareSize: number = 0
+  private squareSize = 0
   private character: HTMLElement
   private cells: HTMLElement
 
@@ -500,7 +500,7 @@ export default class MazeExercise extends Exercise {
       square = this.lookAhead()
     } else {
       return executionCtx.logicError(
-        `You asked the blob to look in a direction it doesn't know about. It can only look \"left\", \"right\", or \"ahead\". You asked it to look \"${direction}\".`
+        `You asked the blob to look in a direction it doesn't know about. It can only look "left", "right", or "ahead". You asked it to look "${direction}".`
       )
     }
     return this.describeSquare(executionCtx, square)

@@ -49,7 +49,9 @@ export const TutorialCompletedModal = ({
             trackTitle: completion.track.title,
             conceptCount: completion.track.numConcepts,
           }}
-          components={[<a href={completion.track.links.exercises} />]}
+          components={[
+            <a key="link" href={completion.track.links.exercises} />,
+          ]}
         />
       </p>
 

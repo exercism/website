@@ -8,16 +8,14 @@ export type BlockInstance = Jiki.Instance & {
   smashed: Jiki.Boolean
 }
 
-function fn(this: BreakoutExercise) {
-  const exercise = this
-
+function fn(exercise: BreakoutExercise) {
   const hideBlock = (
     executionCtx: ExecutionContext,
     block: Jiki.JikiObject
   ) => {
-    this.animateOutOfView(
+    exercise.animateOutOfView(
       executionCtx,
-      `#${this.view.id} #block-${block.objectId}`,
+      `#${exercise.view.id} #block-${block.objectId}`,
       { duration: 150, offset: 0 }
     )
   }
@@ -68,5 +66,5 @@ function fn(this: BreakoutExercise) {
 }
 
 export function buildBlock(binder: any) {
-  return fn.bind(binder)()
+  return fn(binder)
 }

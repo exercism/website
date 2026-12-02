@@ -20,10 +20,9 @@ import { KernelManifestEntry } from '@/components/editor/ClientSideTestRunner/ty
 
 // jsdom has no TextDecoder, and Kernel.ts makes one as it loads.
 Object.assign(globalThis, { TextDecoder })
-// eslint-disable-next-line @typescript-eslint/no-var-requires
-const {
-  Kernel,
-} = require('@/components/editor/ClientSideTestRunner/kernel/Kernel')
+const { Kernel } =
+  // eslint-disable-next-line @typescript-eslint/no-var-requires -- Kernel.ts has to load after the TextDecoder polyfill above, and imports are hoisted above it
+  require('@/components/editor/ClientSideTestRunner/kernel/Kernel')
 
 const entry: KernelManifestEntry = {
   type: 'kernel',

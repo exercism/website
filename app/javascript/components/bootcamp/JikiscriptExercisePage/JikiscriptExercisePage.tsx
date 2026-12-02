@@ -12,7 +12,7 @@ import { useLocalStorage } from '@uidotdev/usehooks'
 import { ResultsPanel } from './ResultsPanel'
 import useTestStore from './store/testStore'
 import useTaskStore from './store/taskStore/taskStore'
-import { generateUnfoldableFunctioNames as generateUnfoldableFunctionNames } from './store/taskStore/generateUnfoldableFunctionNames'
+import { useUnfoldableFunctionNames } from './store/taskStore/generateUnfoldableFunctionNames'
 import exerciseMap from './utils/exerciseMap'
 import { Project } from './utils/exerciseMap'
 import JikiscriptExercisePageContextWrapper, {
@@ -51,6 +51,8 @@ export default function JikiscriptExercisePage({
       migrateToLatestCodeStorageData(code, oldEditorLocalStorageValue)
     )
 
+  const unfoldableFunctionNames = useUnfoldableFunctionNames()
+
   const {
     handleEditorDidMount,
     handleRunCode,
@@ -62,7 +64,7 @@ export default function JikiscriptExercisePage({
     code,
     exerciseLocalStorageData,
     setExerciseLocalStorageData,
-    unfoldableFunctionNames: generateUnfoldableFunctionNames(),
+    unfoldableFunctionNames,
   })
 
   useSetupStores({

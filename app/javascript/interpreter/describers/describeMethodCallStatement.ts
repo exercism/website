@@ -35,7 +35,7 @@ export function describeMethodCallStatement(
   const argsDesc = args.length > 0 ? ` with the inputs ${args}` : ''
   const result = `<p>This used the ${instanceDesc} ${methodCallCodeTag} method${argsDesc}.</p>`
 
-  let steps = describeExpression(
+  const steps = describeExpression(
     frameContext.expression,
     frameResult.expression,
     context

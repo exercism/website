@@ -128,22 +128,6 @@ export default class DataExercise extends Exercise {
         dayOfWeek: 'Monday',
         dstActive: false,
       })
-    } else if (city.value == 'Amsterdam') {
-      return Jiki.wrapJSToJikiObject({
-        year: 2025,
-        month: 3,
-        day: 3,
-        hour: 8,
-        minute: 39,
-        seconds: 6,
-        milliSeconds: 766,
-        dateTime: '2025-03-03T08:39:06.7669212',
-        date: '03/03/2025',
-        time: '08:39',
-        city: 'Asia/Tokyo',
-        dayOfWeek: 'Monday',
-        dstActive: false,
-      })
     } else if (city.value == 'Tokyo') {
       return Jiki.wrapJSToJikiObject({
         year: 2025,

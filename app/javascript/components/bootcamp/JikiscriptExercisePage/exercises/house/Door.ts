@@ -18,11 +18,11 @@ function fn(this: HouseExercise) {
     this.fillColorHex(executionCtx, new Jiki.String('#FFDF00'))
     this.circle(
       executionCtx,
-      //@ts-ignore
+      // @ts-ignore: getUnwrappedField returns untyped values
       new Jiki.Number(
         door.getUnwrappedField('left') + door.getUnwrappedField('width') - 2
       ),
-      //@ts-ignore
+      // @ts-ignore: getUnwrappedField returns untyped values
       new Jiki.Number(
         door.getUnwrappedField('top') + door.getUnwrappedField('height') / 2
       ),

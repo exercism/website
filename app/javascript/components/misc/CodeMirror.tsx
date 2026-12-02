@@ -68,10 +68,6 @@ export default function CodeMirror({
   const [textarea, setTextarea] = useState<HTMLDivElement | null>(null)
   const viewRef = useRef<EditorView | null>(null)
 
-  if (value === undefined || value === null) {
-    return <div className="editor" />
-  }
-
   const setValue = (text: string) => {
     if (!viewRef.current) {
       return
@@ -272,6 +268,10 @@ export default function CodeMirror({
       ]),
     })
   }, [readonly])
+
+  if (value === undefined || value === null) {
+    return <div className="editor" />
+  }
 
   return <div className="editor" ref={setTextarea} />
 }

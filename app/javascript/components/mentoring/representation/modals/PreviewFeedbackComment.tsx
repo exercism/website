@@ -30,7 +30,7 @@ export function PreviewFeedbackComment({
             i18nKey="previewFeedbackComment.gaveThisFeedback"
             ns="components/mentoring/representation/modals"
             values={{ mentorName: mentor.name }}
-            components={[<span className="text-textColor1" />]}
+            components={[<span key="span" className="text-textColor1" />]}
           />
         </div>{' '}
       </div>

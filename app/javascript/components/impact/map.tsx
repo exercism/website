@@ -95,7 +95,7 @@ const MetricPointInner = ({ metric }: { metric: Metric }): JSX.Element => {
   if (userMetricTypes.includes(metric.type) && !metric.user) return <></>
 
   switch (metric.type) {
-    case 'sign_up_metric':
+    case 'sign_up_metric': {
       const content = (
         <div className="relative border-2 border-gradient rounded-circle translate-y-[-50%] translate-x-[-50%]">
           <GraphicalIcon
@@ -112,6 +112,7 @@ const MetricPointInner = ({ metric }: { metric: Metric }): JSX.Element => {
           content={content}
         />
       )
+    }
     case 'start_solution_metric':
       return (
         <TrackIcon

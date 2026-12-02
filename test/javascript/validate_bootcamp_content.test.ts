@@ -35,13 +35,8 @@ describe('Exercise Tests', () => {
       const exerciseDir = path.join(projectDir, exercise)
       const config = camelizeKeysAs<any>(getConfig(exerciseDir))
 
-      if (config.language === 'javascript') {
-        // we need at least one test
-        expect('no validation for javascript').toBe(
-          'no validation for javascript'
-        )
-        return
-      }
+      // JavaScript exercises have no example solution to validate here
+      if (config.language === 'javascript') return
 
       const exampleScript = getExampleScript(exerciseDir)
 

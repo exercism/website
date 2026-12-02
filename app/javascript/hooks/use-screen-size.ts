@@ -3,9 +3,9 @@ import { debounce } from '@/utils/debounce'
 import resolveConfig from 'tailwindcss/resolveConfig'
 import tailwindConfig from '../../../tailwind.config'
 
-// @ts-ignore
+// @ts-ignore: tailwind.config.js has no type declarations
 const twConfig = resolveConfig(tailwindConfig)
-// @ts-ignore
+// @ts-ignore: the resolved theme types screens.lg loosely, not as a string
 const lgBreakpoint = Number(twConfig?.theme?.screens?.lg.replace('px', ''))
 
 export type UseWindowSizeResult = {

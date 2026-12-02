@@ -12,7 +12,7 @@ export function CompletedBonusTasksModal() {
   )
 
   return (
-    // @ts-ignore
+    // @ts-ignore: react-modal's types don't match our React JSX types
     <Modal
       isOpen={isCompletedBonusTasksModalOpen}
       className="solve-exercise-page-react-modal-content flex flex-col items-center justify-center text-center max-w-[540px]"

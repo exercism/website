@@ -56,8 +56,8 @@ test('with function', () => {
     actual,
     `<p>This returned <code>"Jeremy"</code> and ended the function. No further code was run in the function.</p>`,
     [
-      `<li>Jiki used the<code>get_name()</code>function, which always returns the string Jeremy. It returned<code>\"Jeremy\"</code>.</li>`,
-      `<li>Jiki put<code>\"Jeremy\"</code>in the return chute.</li>`,
+      `<li>Jiki used the<code>get_name()</code>function, which always returns the string Jeremy. It returned<code>"Jeremy"</code>.</li>`,
+      `<li>Jiki put<code>"Jeremy"</code>in the return chute.</li>`,
       `<li>Jiki cleared up and left the function.</li>`,
     ]
   )

@@ -69,9 +69,7 @@ test('user sees error messages', async () => {
 
     userEvent.click(screen.getByRole('button', { name: 'Leave track' }))
 
-    await waitFor(() =>
-      expect(screen.getByText('Unable to leave')).toBeInTheDocument()
-    )
+    await screen.findByText('Unable to leave')
   })
 })
 
@@ -87,10 +85,6 @@ test('user sees generic error message', async () => {
 
     userEvent.click(screen.getByRole('button', { name: 'Leave track' }))
 
-    await waitFor(() =>
-      expect(
-        screen.getByText('Something went wrong. Please try again.')
-      ).toBeInTheDocument()
-    )
+    await screen.findByText('Something went wrong. Please try again.')
   })
 })

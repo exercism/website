@@ -5,11 +5,24 @@ import { CSSExercisePageContext } from './CSSExercisePageContext'
 import { getDiffCanvasFromIframes } from './utils/getDiffCanvasFromIframes'
 import { debounce } from 'lodash'
 
+type CSSExercisePageContextValue = React.ContextType<
+  typeof CSSExercisePageContext
+>
+
 export function ActualOutput() {
   const context = React.useContext(CSSExercisePageContext)
   if (!context) {
     return null
   }
+
+  return <ActualOutputContent context={context} />
+}
+
+function ActualOutputContent({
+  context,
+}: {
+  context: CSSExercisePageContextValue
+}) {
   const { actualIFrameRef, expectedReferenceIFrameRef, expectedIFrameRef } =
     context
   const {

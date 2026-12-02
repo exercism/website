@@ -33,7 +33,7 @@ export function ResetButton() {
         Reset
       </button>
 
-      {/* @ts-ignore */}
+      {/* @ts-ignore: react-modal's types don't match our React JSX types */}
       <Modal
         ariaHideApp={false}
         isOpen={shouldOpenConfirmationModal}
@@ -44,8 +44,8 @@ export function ResetButton() {
           Are you sure?
         </h2>
         <p className="text-18 leading-140 mb-16">
-          Are you sure you want to reset to the starting code? You'll lose your
-          progress on this exercise.
+          Are you sure you want to reset to the starting code? You&apos;ll lose
+          your progress on this exercise.
         </p>
 
         <div className="flex items-center gap-8 self-stretch">

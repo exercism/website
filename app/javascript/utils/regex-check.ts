@@ -41,49 +41,37 @@ export function isLookbehindSupported(): boolean {
 
   const parser = new UAParser().getBrowser()
 
+  // A browser that reports no version is assumed to support lookbehind
   switch (parser.name) {
     case 'IE':
     case 'Opera mini':
       return false
-    case 'Chrome': {
-      if (parser.version) return compareVersions(parser.version, '62') >= 0
-    }
-    case 'Edge': {
-      if (parser.version) return compareVersions(parser.version, '79') >= 0
-    }
-    case 'Firefox': {
-      if (parser.version) return compareVersions(parser.version, '78') >= 0
-    }
-    case 'Safari': {
-      if (parser.version) return compareVersions(parser.version, '16.4') >= 0
-    }
-    case 'Mobile Safari': {
-      if (parser.version) return compareVersions(parser.version, '16.4') >= 0
-    }
-    case 'Opera': {
-      if (parser.version) return compareVersions(parser.version, '49') >= 0
-    }
-    case 'Opera Mobile': {
-      if (parser.version) return compareVersions(parser.version, '80') >= 0
-    }
-    case 'Samsung Internet': {
-      if (parser.version) return compareVersions(parser.version, '8.2') >= 0
-    }
-    case 'UCBrowser': {
-      if (parser.version) return compareVersions(parser.version, '15.5') >= 0
-    }
-    case 'Android Browser': {
-      if (parser.version) return compareVersions(parser.version, '124') >= 0
-    }
-    case 'QQ Browser': {
-      if (parser.version) return compareVersions(parser.version, '14.9') >= 0
-    }
-    case 'Baidu Browser': {
-      if (parser.version) return compareVersions(parser.version, '13.52') >= 0
-    }
-    case 'KaiOS Browser': {
-      if (parser.version) return compareVersions(parser.version, '3.1') >= 0
-    }
+    case 'Chrome':
+      return !parser.version || compareVersions(parser.version, '62') >= 0
+    case 'Edge':
+      return !parser.version || compareVersions(parser.version, '79') >= 0
+    case 'Firefox':
+      return !parser.version || compareVersions(parser.version, '78') >= 0
+    case 'Safari':
+      return !parser.version || compareVersions(parser.version, '16.4') >= 0
+    case 'Mobile Safari':
+      return !parser.version || compareVersions(parser.version, '16.4') >= 0
+    case 'Opera':
+      return !parser.version || compareVersions(parser.version, '49') >= 0
+    case 'Opera Mobile':
+      return !parser.version || compareVersions(parser.version, '80') >= 0
+    case 'Samsung Internet':
+      return !parser.version || compareVersions(parser.version, '8.2') >= 0
+    case 'UCBrowser':
+      return !parser.version || compareVersions(parser.version, '15.5') >= 0
+    case 'Android Browser':
+      return !parser.version || compareVersions(parser.version, '124') >= 0
+    case 'QQ Browser':
+      return !parser.version || compareVersions(parser.version, '14.9') >= 0
+    case 'Baidu Browser':
+      return !parser.version || compareVersions(parser.version, '13.52') >= 0
+    case 'KaiOS Browser':
+      return !parser.version || compareVersions(parser.version, '3.1') >= 0
     default:
       return true
   }

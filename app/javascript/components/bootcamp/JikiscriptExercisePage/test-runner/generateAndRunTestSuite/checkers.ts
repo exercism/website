@@ -36,10 +36,7 @@ function wasFunctionCalled(
   return numFunctionCalls(result, name, args, times) >= 1
 }
 
-function numLinesOfCode(
-  result: InterpretResult,
-  numStubLines: number = 0
-): number {
+function numLinesOfCode(result: InterpretResult, numStubLines = 0): number {
   const lines = result.meta.sourceCode
     .split('\n')
     .filter((l) => l.trim() !== '' && !l.startsWith('//'))

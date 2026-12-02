@@ -103,7 +103,7 @@ export function useCustomFunctionEditorHandler({
       setArity(fnStatement.parameters.length)
 
       const results = {}
-      let errorOccurred: boolean = false
+      let errorOccurred = false
       for (const test of tests) {
         const args = test.args
         const safe_eval = eval

@@ -5,7 +5,7 @@ import { SomethingWithLocation } from './interpreter'
 import { formatJikiObject } from './helpers'
 
 export abstract class Expression implements SomethingWithLocation {
-  constructor(public type: String) {}
+  constructor(public type: string) {}
   abstract location: Location
   abstract children(): Expression[]
 }

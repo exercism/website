@@ -135,6 +135,7 @@ export const Scratchpad = ({
               i18nKey="scratchpad.markdownSupportedPlace"
               components={[
                 <a
+                  key="link"
                   target="_blank"
                   rel="noreferrer"
                   href={scratchpad.links.markdown}
@@ -154,8 +155,12 @@ export const Scratchpad = ({
               trackTitle: track.title,
             }}
             components={[
-              <strong />,
-              <TrackIcon iconUrl={track.iconUrl} title={track.title} />,
+              <strong key="strong" />,
+              <TrackIcon
+                key="trackIcon"
+                iconUrl={track.iconUrl}
+                title={track.title}
+              />,
             ]}
           />
         </div>

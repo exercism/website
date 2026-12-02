@@ -161,6 +161,7 @@ export function InfoMessage({
               i18nKey="insiderBenefits.donateToExercism"
               components={[
                 <a
+                  key="link"
                   className="text-prominentLinkColor font-semibold"
                   href={insidersPath}
                 />,

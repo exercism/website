@@ -104,7 +104,7 @@ export function useScrubber({
       // If we've not started playing yet, return the first frame
       if (timelineTime < 0) return 0
 
-      let idx = frames.findIndex((frame) => {
+      const idx = frames.findIndex((frame) => {
         return (
           frame.timelineTime >= timelineTime &&
           !foldedLines.includes(frame.line)
@@ -189,7 +189,7 @@ export function useScrubber({
       animationTimeline: AnimationTimeline,
       newFrame: Frame,
       newTimelineTime?: number,
-      pause: boolean = true
+      pause = true
     ) => {
       const isLastFrame = newFrame.timelineTime == lastFrame.timelineTime
       newTimelineTime = newTimelineTime || newFrame.timelineTime
@@ -502,10 +502,10 @@ export function useScrubber({
     (direction: 'previous' | 'next', animationTimeline: AnimationTimeline) => {
       if (breakpoints.length === 0) return
 
-      let currentFrameIdx = findFrameIdxNearestTimelineTime(timelineValue)
+      const currentFrameIdx = findFrameIdxNearestTimelineTime(timelineValue)
       if (currentFrameIdx === undefined) return
 
-      let newFrame =
+      const newFrame =
         direction == 'previous'
           ? findPrevBreakpointFrame(currentFrameIdx)
           : findNextBreakpointFrame(currentFrameIdx)
@@ -533,7 +533,7 @@ export function useScrubber({
 
   const handleGoToPreviousFrame = useCallback(
     (animationTimeline: AnimationTimeline, frames: Frame[]) => {
-      let currentFrameIdx = findFrameIdxNearestTimelineTime(timelineValue)
+      const currentFrameIdx = findFrameIdxNearestTimelineTime(timelineValue)
 
       // If there's no frame for this, then we've got no-where to go
       // And if we're at the start (or before!) there's also nothing to do

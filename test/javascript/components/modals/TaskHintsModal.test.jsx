@@ -1,10 +1,10 @@
 import React from 'react'
-import { fireEvent, render } from '@testing-library/react'
+import { fireEvent, render, screen } from '@testing-library/react'
 import '@testing-library/jest-dom/extend-expect'
 import { TaskHintsModal } from '../../../../app/javascript/components/modals/TaskHintsModal'
 
 test('task hints are shown', async () => {
-  const { getByText } = render(
+  render(
     <div>
       <TaskHintsModal
         task={{
@@ -17,6 +17,6 @@ test('task hints are shown', async () => {
     </div>
   )
 
-  expect(getByText('Really you should!')).toBeVisible()
-  expect(getByText('I am sure')).toBeVisible()
+  expect(screen.getByText('Really you should!')).toBeVisible()
+  expect(screen.getByText('I am sure')).toBeVisible()
 })

@@ -36,7 +36,7 @@ export function describeFunctionCallStatement(
     expression.callee.location
   )} function${argsDesc}.</p>`
 
-  let steps = describeExpression(
+  const steps = describeExpression(
     frameContext.expression,
     frameResult.expression,
     context

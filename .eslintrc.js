@@ -5,12 +5,10 @@ module.exports = {
   },
   extends: [
     'eslint:recommended',
-    'plugin:jest/recommended',
     'plugin:react/recommended',
     'plugin:react-hooks/recommended',
     'plugin:@typescript-eslint/eslint-recommended',
     'plugin:@typescript-eslint/recommended',
-    'plugin:testing-library/react',
     'prettier',
     'prettier/@typescript-eslint',
   ],
@@ -23,7 +21,17 @@ module.exports = {
     sourceType: 'module',
   },
   plugins: ['jest', 'react', '@typescript-eslint', 'testing-library'],
-  rules: {},
+  rules: {
+    // Empty callbacks are deliberate no-ops (default context values,
+    // swallowed promise rejections), not unfinished code.
+    '@typescript-eslint/no-empty-function': 'off',
+    // We can't run tsc to prove an @ts-expect-error still has an error to
+    // expect, so @ts-ignore stays allowed as long as it says why.
+    '@typescript-eslint/ban-ts-comment': [
+      'error',
+      { 'ts-ignore': 'allow-with-description' },
+    ],
+  },
   settings: {
     react: {
       version: 'detect',
@@ -37,12 +45,37 @@ module.exports = {
         'react/prop-types': 'off',
         'no-console': ['warn'],
         'react/display-name': 'off',
+        // TypeScript already reports undefined names, and this rule doesn't
+        // understand types or globals declared in .d.ts files.
+        'no-undef': 'off',
       },
+    },
+    {
+      // Build scripts, mocks and test setup run in Node, not the browser.
+      files: [
+        'app/javascript/esbuild.js',
+        'app/javascript/i18n/**/*.js',
+        'app/javascript/__mocks__/*.js',
+        'test/javascript/**/*.js',
+        'test/javascript/**/*.jsx',
+      ],
+      env: {
+        node: true,
+        jest: true,
+      },
+      rules: {
+        '@typescript-eslint/no-var-requires': 'off',
+      },
+    },
+    {
+      // Jest and testing-library rules only make sense for tests. On app
+      // code they misfire, e.g. on the bootcamp test runner's own describe().
+      files: ['test/javascript/**'],
+      extends: ['plugin:jest/recommended', 'plugin:testing-library/react'],
     },
     {
       files: ['*.test.ts', '*.test.tsx'],
       rules: {
-        '@typescript-eslint/no-empty-function': 'off',
         '@typescript-eslint/no-unused-vars': 'off',
         'testing-library/no-node-access': [
           'error',

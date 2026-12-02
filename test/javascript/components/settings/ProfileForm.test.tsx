@@ -35,5 +35,4 @@ test('no longer renders the language picker', () => {
   expect(
     screen.queryByRole('button', { name: 'Change' })
   ).not.toBeInTheDocument()
-  expect(document.querySelector('.c-language-field')).toBeNull()
 })

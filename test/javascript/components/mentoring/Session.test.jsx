@@ -3,7 +3,6 @@ import React from 'react'
 import userEvent from '@testing-library/user-event'
 import {
   screen,
-  act,
   waitForElementToBeRemoved,
   waitFor,
 } from '@testing-library/react'
@@ -219,9 +218,7 @@ test('hides latest label if on old iteration', async () => {
     />
   )
   await awaitPopper()
-  act(() => {
-    userEvent.click(screen.getByRole('button', { name: 'Go to iteration 1' }))
-  })
+  userEvent.click(screen.getByRole('button', { name: 'Go to iteration 1' }))
 
   expect(
     await screen.findByRole('button', { name: 'Go to iteration 1' })
@@ -291,15 +288,7 @@ test('switches to posts tab when comment success', async () => {
 
   userEvent.click(screen.getByRole('tab', { name: 'Scratchpad' }))
   userEvent.click(screen.getByTestId('markdown-editor'))
-  // TODO: Replace this with findByUndefined, don't use DOM selectors in test
-  await waitFor(() =>
-    expect(document.querySelector('.comment-section .CodeMirror')).toBeDefined()
-  )
-  act(() =>
-    document
-      .querySelector('.comment-section .CodeMirror')
-      .CodeMirror.setValue('#Hello')
-  )
+  await userEvent.type(await screen.findByRole('textbox'), 'Hello')
   const button = screen.getByRole('button', { name: 'Send' })
   userEvent.click(button)
 
@@ -309,7 +298,7 @@ test('switches to posts tab when comment success', async () => {
     await screen.findByRole('tab', { name: 'Discussion' })
   ).toHaveAttribute('aria-selected', 'true')
   expect(
-    screen.queryByRole('tabpanel', { name: 'Discussion' })
+    screen.getByRole('tabpanel', { name: 'Discussion' })
   ).toBeInTheDocument()
 
   server.close()
@@ -429,28 +418,24 @@ test('go to previous iteration', async () => {
     },
   ]
 
-  act(() => {
-    render(
-      <Session
-        exercise={exercise}
-        links={links}
-        track={track}
-        student={student}
-        iterations={iterations}
-        discussion={discussion}
-        scratchpad={scratchpad}
-        exemplarFiles={[]}
-        guidance={guidance}
-        request={{ isLocked: true }}
-      />
-    )
-  })
+  render(
+    <Session
+      exercise={exercise}
+      links={links}
+      track={track}
+      student={student}
+      iterations={iterations}
+      discussion={discussion}
+      scratchpad={scratchpad}
+      exemplarFiles={[]}
+      guidance={guidance}
+      request={{ isLocked: true }}
+    />
+  )
   await awaitPopper()
-  act(() => {
-    userEvent.click(
-      screen.getByRole('button', { name: 'Go to previous iteration' })
-    )
-  })
+  userEvent.click(
+    screen.getByRole('button', { name: 'Go to previous iteration' })
+  )
 
   expect(
     await screen.findByRole('heading', { name: 'Iteration 1' })

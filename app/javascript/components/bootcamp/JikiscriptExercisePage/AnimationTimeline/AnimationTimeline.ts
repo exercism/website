@@ -19,11 +19,11 @@ export type Animation =
 
 export class AnimationTimeline {
   private animationTimeline: Timeline
-  private currentIndex: number = 0
+  private currentIndex = 0
   public currentFrame?: Frame
   public previousFrame?: Frame | null
   public nextFrame?: Frame | null
-  public progress: number = 0
+  public progress = 0
   private updateCallbacks: ((anim: Timeline) => void)[] = []
   private playCallbacks: ((anim: Timeline) => void)[] = []
   private stopCallbacks: ((anim: Timeline) => void)[] = []
@@ -55,7 +55,7 @@ export class AnimationTimeline {
 
   public destroy() {
     this.animationTimeline.pause()
-    // @ts-ignore
+    // @ts-ignore: the field is non-nullable but is cleared on destroy
     this.animationTimeline = null
   }
 

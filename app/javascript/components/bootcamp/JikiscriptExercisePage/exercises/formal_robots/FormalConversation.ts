@@ -3,10 +3,9 @@ import * as Jiki from '@/interpreter/jikiObjects'
 import FormalRobotsExercise from './FormalRobotsExercise'
 import { RobotInstance } from './Robot'
 
-type FormalConversationInstance = Jiki.Instance & {}
+type FormalConversationInstance = Jiki.Instance
 
-function fn(this: FormalRobotsExercise) {
-  const exercise = this
+function fn(exercise: FormalRobotsExercise) {
   const FormalConversation = new Jiki.Class('FormalConversation')
   FormalConversation.addConstructor(function (
     executionCtx: ExecutionContext,
@@ -77,5 +76,5 @@ function fn(this: FormalRobotsExercise) {
 }
 
 export function buildFormalConversation(binder: any) {
-  return fn.bind(binder)()
+  return fn(binder)
 }

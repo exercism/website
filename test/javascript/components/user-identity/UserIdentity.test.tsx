@@ -33,7 +33,7 @@ test('renders the total reputation', async () => {
 
   render(<UserReputation handle="iHiD" />)
 
-  await waitFor(() => expect(screen.getByText('12.4k')).toBeInTheDocument())
+  await screen.findByText('12.4k')
 })
 
 test('renders track-scoped reputation, with slugs left un-camelized', async () => {
@@ -41,7 +41,7 @@ test('renders track-scoped reputation, with slugs left un-camelized', async () =
 
   render(<UserReputation handle="iHiD" track="c-sharp" plain />)
 
-  await waitFor(() => expect(screen.getByText('12')).toBeInTheDocument())
+  await screen.findByText('12')
 })
 
 test('links to the profile when the user has one', async () => {

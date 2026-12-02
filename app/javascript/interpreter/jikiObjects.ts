@@ -245,7 +245,7 @@ export class Number extends Literal {
   constructor(value: number) {
     super('number', value)
   }
-  public toArg(): Number {
+  public toArg(): number {
     return new Number(this.value)
   }
 }
@@ -254,7 +254,7 @@ export class String extends Literal {
   constructor(value: string) {
     super('string', value)
   }
-  public toArg(): String {
+  public toArg(): string {
     return new String(this.value)
   }
 }
@@ -263,7 +263,7 @@ export class Boolean extends Literal {
   constructor(value: boolean) {
     super('boolean', value)
   }
-  public toArg(): Boolean {
+  public toArg(): boolean {
     return new Boolean(this.value)
   }
 }

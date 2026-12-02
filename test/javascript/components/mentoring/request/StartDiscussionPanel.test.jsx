@@ -1,5 +1,5 @@
 import React from 'react'
-import { render, screen, waitFor, act } from '@testing-library/react'
+import { render, screen, waitFor } from '@testing-library/react'
 import { rest } from 'msw'
 import { setupServer } from 'msw/node'
 import '@testing-library/jest-dom/extend-expect'
@@ -37,12 +37,10 @@ test('disables button while locking mentoring request', async () => {
       />
     </TestQueryCache>
   )
-  await act(async () => userEvent.click(screen.getByTestId('markdown-editor')))
+  userEvent.click(screen.getByTestId('markdown-editor'))
   const textarea = screen.getByRole('textbox')
-  await act(async () => userEvent.type(textarea, 'Hello'))
-  await act(async () =>
-    userEvent.click(screen.getByRole('button', { name: 'Send' }))
-  )
+  await userEvent.type(textarea, 'Hello')
+  userEvent.click(screen.getByRole('button', { name: 'Send' }))
 
   await waitFor(() =>
     expect(screen.getByRole('button', { name: 'Send' })).toBeDisabled()
@@ -85,12 +83,10 @@ test('shows API errors', async () => {
       />
     </TestQueryCache>
   )
-  await act(async () => userEvent.click(screen.getByTestId('markdown-editor')))
+  userEvent.click(screen.getByTestId('markdown-editor'))
   const textarea = screen.getByRole('textbox')
-  await act(async () => userEvent.type(textarea, 'Hello'))
-  await act(async () =>
-    userEvent.click(screen.getByRole('button', { name: 'Send' }))
-  )
+  await userEvent.type(textarea, 'Hello')
+  userEvent.click(screen.getByRole('button', { name: 'Send' }))
 
   expect(
     await screen.findByText('Unable to start discussion')
@@ -120,12 +116,10 @@ test('shows generic errors', async () => {
       />
     </TestQueryCache>
   )
-  await act(async () => userEvent.click(screen.getByTestId('markdown-editor')))
+  userEvent.click(screen.getByTestId('markdown-editor'))
   const textarea = screen.getByRole('textbox')
-  await act(async () => userEvent.type(textarea, 'Hello'))
-  await act(async () =>
-    userEvent.click(screen.getByRole('button', { name: 'Send' }))
-  )
+  await userEvent.type(textarea, 'Hello')
+  userEvent.click(screen.getByRole('button', { name: 'Send' }))
 
   expect(
     await screen.findByText('Unable to start discussion')

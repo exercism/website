@@ -27,16 +27,6 @@ let server = setupServer(
             track: {
               title: 'Ruby',
             },
-            exercise: {
-              title: 'Lasagna',
-            },
-            student: {
-              avatarUrl: 'http://exercism.org/avatar',
-            },
-            isStarred: false,
-            isNewSubmission: false,
-            haveMentoredPreviously: false,
-            links: {},
             student: {
               avatarUrl: '',
             },

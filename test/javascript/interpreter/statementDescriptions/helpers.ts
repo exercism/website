@@ -13,7 +13,7 @@ export const assertHTML = (actual, result, steps) => {
       .join('\n')
       .replaceAll(/>\s+/g, '>')
       .replaceAll(/\s+</g, '<')
-      .replace(/ data-hl-from=\"\d+\" data-hl-to=\"\d+\"/g, '')
+      .replace(/ data-hl-from="\d+" data-hl-to="\d+"/g, '')
 
   const expected = `<h3>What happened</h3>
        ${result}

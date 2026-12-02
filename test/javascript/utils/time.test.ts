@@ -16,7 +16,7 @@ afterEach(() => {
 })
 
 test('fromNow follows the page locale', () => {
-  var time = new Date()
+  const time = new Date()
   time.setDate(time.getDate() - 800)
 
   setPageLocale('hu')
@@ -24,7 +24,7 @@ test('fromNow follows the page locale', () => {
 })
 
 test('shortFromNow follows the page locale', () => {
-  var time = new Date()
+  const time = new Date()
   time.setDate(time.getDate() - 2)
 
   setPageLocale('hu')
@@ -37,7 +37,7 @@ test('shortFromNow uses numerals for singular units in Hungarian', () => {
   setPageLocale('hu')
 
   const daysAgo = (days: number) => {
-    var time = new Date()
+    const time = new Date()
     time.setDate(time.getDate() - days)
     return shortFromNow(time)
   }
@@ -50,7 +50,7 @@ test('shortFromNow uses numerals for singular units in Hungarian', () => {
 
 // German's plural is dative ("1 Jahren"), so it keeps dayjs's own singular.
 test('shortFromNow keeps the reviewed wording for other locales', () => {
-  var time = new Date()
+  const time = new Date()
   time.setDate(time.getDate() - 365)
 
   setPageLocale('de')
@@ -64,7 +64,7 @@ test('shortFromNow keeps the reviewed wording for other locales', () => {
 // and the region variants are spelled differently here than dayjs registers
 // them, so every served locale is exercised.
 test('shortFromNow localises every served locale', () => {
-  var time = new Date()
+  const time = new Date()
   time.setDate(time.getDate() - 2)
 
   const served = [
@@ -101,7 +101,7 @@ test('shortFromNow localises every served locale', () => {
 })
 
 test('shortFromNow stays compact in English', () => {
-  var time = new Date()
+  const time = new Date()
   time.setDate(time.getDate() - 2)
 
   setPageLocale('en')
@@ -109,49 +109,49 @@ test('shortFromNow stays compact in English', () => {
 })
 
 test('fromNow', () => {
-  var time = new Date()
+  const time = new Date()
   time.setDate(time.getDate() - 2)
   expect(fromNow(time)).toEqual('2 days ago')
 })
 
 test('shortFromNow for now future', () => {
-  var time = new Date()
+  const time = new Date()
   time.setTime(time.getTime() + 1)
   expect(shortFromNow(time)).toEqual('now')
 })
 
 test('shortFromNow for minute future', () => {
-  var time = new Date()
+  const time = new Date()
   time.setTime(time.getTime() + 1 * 60 * 1000)
   expect(shortFromNow(time)).toEqual('in 1m')
 })
 
 test('shortFromNow for now', () => {
-  var time = new Date()
+  const time = new Date()
   time.setDate(time.getDate())
   expect(shortFromNow(time)).toEqual('now')
 })
 
 test('shortFromNow for 1hr', () => {
-  var time = new Date()
+  const time = new Date()
   time.setTime(time.getTime() - 60 * 60 * 1000)
   expect(shortFromNow(time)).toEqual('1h ago')
 })
 
 test('shortFromNow for 1d', () => {
-  var time = new Date()
+  const time = new Date()
   time.setDate(time.getDate() - 0.001)
   expect(shortFromNow(time)).toEqual('1d ago')
 })
 
 test('shortFromNow for 2d', () => {
-  var time = new Date()
+  const time = new Date()
   time.setDate(time.getDate() - 2)
   expect(shortFromNow(time)).toEqual('2d ago')
 })
 
 test('shortFromNow for 2 months', () => {
-  var time = new Date()
+  const time = new Date()
   time.setDate(time.getDate() - 60)
   expect(shortFromNow(time)).toEqual('2mo ago')
 })
@@ -208,7 +208,7 @@ test('durationTimeElementFromSeconds for 1 hour', () => {
   expect(durationTimeElementFromSeconds(60 * 60)).toEqual('P 0D 1H 0M 0S')
 })
 
-test('durationTimeElementFromSeconds for 1 hour', () => {
+test('durationTimeElementFromSeconds for 2 hours', () => {
   expect(durationTimeElementFromSeconds(60 * 60 * 2)).toEqual('P 0D 2H 0M 0S')
 })
 

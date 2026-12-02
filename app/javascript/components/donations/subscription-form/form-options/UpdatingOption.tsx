@@ -6,6 +6,7 @@ import { sendRequest } from '@/utils/send-request'
 import { FormButton } from '@/components/common/FormButton'
 import { ErrorBoundary, ErrorMessage } from '@/components/ErrorBoundary'
 import { useAppTranslation } from '@/i18n/useAppTranslation'
+import { Trans } from 'react-i18next'
 
 type APIResponse = {
   links: {
@@ -98,12 +99,20 @@ export const UpdatingOption = ({
         {amount !== '' ? (
           <React.Fragment>
             <p className="footnote">
-              {t('formOptions.updatingOption.chargedPerMonth', {
-                amount: amount.format(),
-              })}
-              {amount.value > currentAmount.value
-                ? t('formOptions.updatingOption.thankYouForIncreasingDonation')
-                : null}
+              <Trans
+                t={t}
+                i18nKey="formOptions.updatingOption.chargedPerMonth"
+                values={{ amount: amount.format() }}
+                components={{ strong: <strong /> }}
+              />
+              {amount.value > currentAmount.value ? (
+                <>
+                  {' '}
+                  {t(
+                    'formOptions.updatingOption.thankYouForIncreasingDonation'
+                  )}
+                </>
+              ) : null}
             </p>
           </React.Fragment>
         ) : null}

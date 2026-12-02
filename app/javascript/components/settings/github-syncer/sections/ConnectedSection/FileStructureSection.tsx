@@ -162,7 +162,11 @@ export function FileStructureSection() {
 
       {isTemplateInvalid && (
         <div className="text-orange font-semibold mb-16">
-          {t('fileStructureSection.pathTemplateMustInclude')}
+          <Trans
+            i18nKey="fileStructureSection.pathTemplateMustInclude"
+            ns="components/settings/github-syncer/sections/ConnectedSection"
+            components={{ code: <code /> }}
+          />
         </div>
       )}
 

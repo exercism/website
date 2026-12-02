@@ -18,6 +18,7 @@ import {
   insertAt,
   prefixLines,
   uploadPlaceholder,
+  wrapInDetails,
   wrapSelection,
   type EditResult,
   type MentionQuery,
@@ -71,6 +72,7 @@ const TOOLBAR: ToolbarAction[] = [
   },
   { label: 'Quote', apply: (t, s, e) => prefixLines(t, s, e, '> ') },
   { label: 'List', apply: (t, s, e) => prefixLines(t, s, e, '- ') },
+  { label: 'Details', apply: wrapInDetails },
 ]
 
 /**

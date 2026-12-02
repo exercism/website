@@ -1,6 +1,13 @@
 require_relative "../../base_test_case"
 
 class API::Forum::Posts::RevisionsControllerTest < API::BaseTestCase
+  # The first request signs the user in with a session cookie, and a signed-in
+  # session wins over a token. Each user needs a new session.
+  def setup_user(user = nil)
+    reset!
+    super
+  end
+
   test "lists earlier versions" do
     setup_user
     post_record = create :forum_post, user: @current_user, content_markdown: "First"

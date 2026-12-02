@@ -18,14 +18,14 @@ class Forum::Thread::SearchTest < ActiveSupport::TestCase
 
     @title_match = create_thread("Borrow checker trouble", "The borrow checker stops my code compiling.")
     @post_match = create_thread("Help with lifetimes", "The borrow checker rejects my function.")
-    @solved = create_thread("Concurrency in bank accounts", "Add a lock around the balance.")
-    @solved.update!(solution_post: create(:forum_post, thread: @solved, user: @user, content_markdown: "Use a mutex lock."))
+    @resolved = create_thread("Concurrency in bank accounts", "Add a lock around the balance.")
+    @resolved.update!(resolution_post: create(:forum_post, thread: @resolved, user: @user, content_markdown: "Use a mutex lock."))
     create_thread("Borrow checker for staff", "Secret plans", category: @staff)
     create_thread("Something unrelated", "Nothing to see here.")
   end
 
   teardown do
-    Forum::Thread.update_all(solution_post_id: nil)
+    Forum::Thread.update_all(resolution_post_id: nil)
     [Forum::ThreadReading, Forum::Like, Forum::PostRevision, Forum::ThreadTag, Forum::Post, Forum::Thread, Forum::Tag].each(&:delete_all)
     Forum::Category.where.not(parent_id: nil).delete_all
     Forum::Category.delete_all
@@ -45,21 +45,21 @@ class Forum::Thread::SearchTest < ActiveSupport::TestCase
 
   test "leaves out deleted threads and posts" do
     Forum::Thread::Delete.(@title_match)
-    Forum::Post::Delete.(@solved.posts.find_by(number: 2))
+    Forum::Post::Delete.(@resolved.posts.find_by(number: 2))
 
     assert_equal [@post_match], Forum::Thread::Search.("borrow checker").to_a
     assert_empty Forum::Thread::Search.("mutex").to_a
   end
 
-  test "filters by category, tag and solved" do
+  test "filters by category, tag and resolved" do
     tag = create :forum_tag, name: "concurrency-#{SecureRandom.hex(3)}"
-    @solved.thread_tags.create!(tag:)
+    @resolved.thread_tags.create!(tag:)
 
-    assert_equal [@solved], Forum::Thread::Search.("lock", category: @ruby).to_a
+    assert_equal [@resolved], Forum::Thread::Search.("lock", category: @ruby).to_a
     assert_empty Forum::Thread::Search.("lock", category: create(:forum_category)).to_a
-    assert_equal [@solved], Forum::Thread::Search.("lock", tag:).to_a
-    assert_equal [@solved], Forum::Thread::Search.("lock", solved: true).to_a
-    assert_empty Forum::Thread::Search.("lock", solved: false).to_a
+    assert_equal [@resolved], Forum::Thread::Search.("lock", tag:).to_a
+    assert_equal [@resolved], Forum::Thread::Search.("lock", resolved: true).to_a
+    assert_empty Forum::Thread::Search.("lock", resolved: false).to_a
   end
 
   test "finds nothing for words MySQL ignores" do
@@ -69,9 +69,9 @@ class Forum::Thread::SearchTest < ActiveSupport::TestCase
   end
 
   test "picks the best matching post for each result" do
-    matches = Forum::Thread::RetrieveSearchMatches.([@solved.id, @title_match.id], "mutex")
+    matches = Forum::Thread::RetrieveSearchMatches.([@resolved.id, @title_match.id], "mutex")
 
-    assert_equal 2, matches[@solved.id].number
+    assert_equal 2, matches[@resolved.id].number
     assert_equal 1, matches[@title_match.id].number
   end
 

@@ -29,23 +29,23 @@ A thread URL with the wrong slug redirects permanently to the right one. A URL w
 
 ## Writes
 
-Creating threads, replying, editing, deleting and marking solutions all go to the JSON API, as the rest of the website does. The pages don't reload afterwards. Each endpoint returns the resources it created or changed, and the page updates itself from them.
+Creating threads, replying, editing, deleting and marking resolutions all go to the JSON API, as the rest of the website does. The pages don't reload afterwards. Each endpoint returns the resources it created or changed, and the page updates itself from them.
 
-| Write           | Endpoint                                               | Response                                                                                                           |
-| --------------- | ------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------ |
-| New thread      | `POST /api/v2/forum/threads`                           | `{ thread }`, and the client visits the thread                                                                     |
-| Delete thread   | `DELETE /api/v2/forum/threads/:id`                     | `{ thread }`, and the client visits `thread.category`                                                              |
-| Reply           | `POST /api/v2/forum/threads/:id/posts`                 | `{ post, thread, viewer_state }`                                                                                   |
-| Edit post       | `PATCH /api/v2/forum/posts/:id`                        | `{ post }`                                                                                                         |
-| Delete post     | `DELETE /api/v2/forum/posts/:id`                       | `{ post, thread }`, with `post` as the placeholder, or `{ thread }` for the opening post, which deletes the thread |
-| Mark solution   | `PATCH /api/v2/forum/threads/:id/solution` (`post_id`) | `{ thread, posts }`                                                                                                |
-| Unmark solution | `DELETE /api/v2/forum/threads/:id/solution`            | `{ thread, posts }`                                                                                                |
+| Write             | Endpoint                                                 | Response                                                                                                           |
+| ----------------- | -------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| New thread        | `POST /api/v2/forum/threads`                             | `{ thread }`, and the client visits the thread                                                                     |
+| Delete thread     | `DELETE /api/v2/forum/threads/:id`                       | `{ thread }`, and the client visits `thread.category`                                                              |
+| Reply             | `POST /api/v2/forum/threads/:id/posts`                   | `{ post, thread, viewer_state }`                                                                                   |
+| Edit post         | `PATCH /api/v2/forum/posts/:id`                          | `{ post }`                                                                                                         |
+| Delete post       | `DELETE /api/v2/forum/posts/:id`                         | `{ post, thread }`, with `post` as the placeholder, or `{ thread }` for the opening post, which deletes the thread |
+| Mark resolution   | `PATCH /api/v2/forum/threads/:id/resolution` (`post_id`) | `{ thread, posts }`                                                                                                |
+| Unmark resolution | `DELETE /api/v2/forum/threads/:id/resolution`            | `{ thread, posts }`                                                                                                |
 
-Posts are serialized for the signed-in user, so a deleted post is the same placeholder that the thread page shows. `posts` in a solution response are the posts whose `is_solution` changed. `viewer_state` in a reply has the new post in `editable_post_ids` and `deletable_post_ids`. Each write keeps the permission, onboarding, staff-only, closed-thread and deleted-content checks of the page it came from.
+Posts are serialized for the signed-in user, so a deleted post is the same placeholder that the thread page shows. `posts` in a resolution response are the posts whose `is_resolution` changed. `viewer_state` in a reply has the new post in `editable_post_ids` and `deletable_post_ids`. Each write keeps the permission, onboarding, staff-only, closed-thread and deleted-content checks of the page it came from.
 
 Failures use the API's normal error JSON. A validation failure is a 400 with `error.errors`, a list of messages for each field. A refused action has an error `type` such as `forum_thread_closed` and its `message`. A rate limit is a bare 429. `ForumRequestError` in `utils/forum/api.ts` carries the message to show.
 
-Each user's writes are limited with `rate_limit_for_user` in the API controllers. `config/initializers/rack_attack.rb` raises the per-IP limit of the delete and solution endpoints to 10 a minute. The other writes use its default of 5.
+Each user's writes are limited with `rate_limit_for_user` in the API controllers. `config/initializers/rack_attack.rb` raises the per-IP limit of the delete and resolution endpoints to 10 a minute. The other writes use its default of 5.
 
 ### Updating the thread page
 
@@ -53,8 +53,8 @@ Each user's writes are limited with `rate_limit_for_user` in the API controllers
 
 - `postAdded` adds the reply to the page, replaces the thread (counts, last poster), adds the post to the writer's `editable_post_ids` and `deletable_post_ids`, and sets `post_number` so the page scrolls to it. It clears the page's `reply_draft`, because the server deletes the draft. If the reader isn't on the thread's last page, or that page is full (`posts.meta.per_page`), it visits the post's URL instead.
 - `postChanged` replaces the edited post.
-- `postDeleted` replaces the post with its placeholder, replaces the thread (counts, last poster, solution), and takes the post out of `editable_post_ids` and `deletable_post_ids`.
-- `solutionChanged` replaces the thread and the posts whose flag changed.
+- `postDeleted` replaces the post with its placeholder, replaces the thread (counts, last poster, resolution), and takes the post out of `editable_post_ids` and `deletable_post_ids`.
+- `resolutionChanged` replaces the thread and the posts whose flag changed.
 - `threadDeleted` visits the thread's category.
 
 The thread's `last_read_post_number` is not on the page. The server marks the writer's new reply as read.
@@ -70,10 +70,10 @@ The thread's `last_read_post_number` is not on the page. The server marks the wr
 
 Deleting works as it does on Discourse. Deleting sets `deleted_at`, which is never cleared, and keeps the row. Use the `not_deleted` scope, `Forum::Thread#visible_to?` and `Forum::Post#content_visible_to?`. There is no `default_scope`.
 
-- **Replies.** Authors can delete their own replies at any time, in closed threads too. A deleted reply stays in its place for everyone, as "This post was deleted by its author". For everyone but staff, the author included, the server sends no content, author, likes or actions for it, and its edit history is a 404. Staff see what it said, marked as deleted. Nobody can edit, like, reply to or mark as the solution a deleted post, but replies to it still link to its placeholder.
+- **Replies.** Authors can delete their own replies at any time, in closed threads too. A deleted reply stays in its place for everyone, as "This post was deleted by its author". For everyone but staff, the author included, the server sends no content, author, likes or actions for it, and its edit history is a 404. Staff see what it said, marked as deleted. Nobody can edit, like, reply to or mark as the resolution a deleted post, but replies to it still link to its placeholder.
 - **Threads.** Authors can delete their own thread while nobody else has replied: it has no posts by other users that aren't deleted. Deleting the opening post deletes the thread, so the same rule applies, and the Delete action is hidden when it isn't allowed. A deleted thread is a 404 for everyone but staff, its author included, and the author goes to its category after deleting it. Staff see it with a notice, and nobody can reply in it. It is in no list, search or count, for anyone.
 - **Counts.** `posts_count` and unread markers count only the posts that aren't deleted, so a placeholder never makes a thread look unread. Post numbers are never reused, so new posts take the number after `Forum::Thread#last_post_number`, which includes deleted posts, and unread counts compare post numbers with the reading.
-- `Forum::Post::Delete` takes the post off the thread's `posts_count` and `likes_count`, moves `last_posted_at` and `last_post_user` back to the latest post left, and unmarks it if it was the solution. `Forum::Thread::Delete` takes the thread off its category's and tags' `threads_count`.
+- `Forum::Post::Delete` takes the post off the thread's `posts_count` and `likes_count`, moves `last_posted_at` and `last_post_user` back to the latest post left, and unmarks it if it was the resolution. `Forum::Thread::Delete` takes the thread off its category's and tags' `threads_count`.
 - Cloudflare can keep serving a signed-out visitor's copy of a thread for up to ten minutes after something in it is deleted (see Caching).
 
 ## Caching

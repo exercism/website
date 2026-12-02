@@ -76,7 +76,7 @@
     line-height: 20px;
 }
 
-.solved {
+.resolved {
     background: var(--backgroundColorConceptMastered);
     color: var(--textColorProgressTextCompleted);
 }

@@ -7,7 +7,7 @@ class Forum::SearchController < Forum::BaseController
     render inertia: "Forum/Search/Index", props: {
       results: -> { results },
       categories: -> { Forum::SerializeCategories.(Forum::Category.public_only) },
-      query: { q: query, category: params[:category].presence, tag: params[:tag].presence, solved: solved? }
+      query: { q: query, category: params[:category].presence, tag: params[:tag].presence, resolved: resolved? }
     }
   end
 
@@ -33,9 +33,9 @@ class Forum::SearchController < Forum::BaseController
     # The tag is typed in, so one that doesn't exist matches nothing.
     return Forum::Thread.none.page(1) if params[:tag].present? && tag.nil?
 
-    Forum::Thread::Search.(query, category: @category, tag:, solved: solved? || nil, page: params[:page])
+    Forum::Thread::Search.(query, category: @category, tag:, resolved: resolved? || nil, page: params[:page])
   end
 
   def query = params[:q].to_s.strip
-  def solved? = !!ActiveModel::Type::Boolean.new.cast(params[:solved])
+  def resolved? = !!ActiveModel::Type::Boolean.new.cast(params[:resolved])
 end

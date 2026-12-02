@@ -61,11 +61,11 @@ class Forum::ThreadTest < ActiveSupport::TestCase
     refute thread.deletable_by?(thread.user)
   end
 
-  test "solution_markable_by? nobody once it is deleted" do
+  test "resolution_markable_by? nobody once it is deleted" do
     thread = create :forum_thread, deleted_at: Time.current
 
-    refute thread.solution_markable_by?(thread.user)
-    refute thread.solution_markable_by?(create(:user, :maintainer_admin))
+    refute thread.resolution_markable_by?(thread.user)
+    refute thread.resolution_markable_by?(create(:user, :maintainer_admin))
   end
 
   test "not_deleted leaves out deleted threads" do
@@ -75,14 +75,14 @@ class Forum::ThreadTest < ActiveSupport::TestCase
     assert_equal [thread], Forum::Thread.not_deleted.to_a
   end
 
-  test "solution_markable_by? the author and staff" do
+  test "resolution_markable_by? the author and staff" do
     author = create :user
     thread = create :forum_thread, user: author
 
-    assert thread.solution_markable_by?(author)
-    assert thread.solution_markable_by?(create(:user, roles: [:admin]))
-    refute thread.solution_markable_by?(create(:user))
-    refute thread.solution_markable_by?(nil)
+    assert thread.resolution_markable_by?(author)
+    assert thread.resolution_markable_by?(create(:user, roles: [:admin]))
+    refute thread.resolution_markable_by?(create(:user))
+    refute thread.resolution_markable_by?(nil)
   end
 
   test "latest_first puts pinned threads first" do

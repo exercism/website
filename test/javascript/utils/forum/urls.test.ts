@@ -29,8 +29,8 @@ describe('forum URLs', () => {
 
   it('encodes tags and search queries', () => {
     expect(tagPath('c#')).toBe('/forum/tag/c%23')
-    expect(searchPath({ q: 'a b', solved: true })).toBe(
-      '/forum/search?q=a+b&solved=1'
+    expect(searchPath({ q: 'a b', resolved: true })).toBe(
+      '/forum/search?q=a+b&resolved=1'
     )
   })
 

@@ -34,7 +34,7 @@
     gap: 8px;
 }
 
-.solved {
+.resolved {
     font-size: 12px;
     font-weight: 600;
     color: var(--textColorProgressTextCompleted);

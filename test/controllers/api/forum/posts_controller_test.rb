@@ -101,19 +101,19 @@ class API::Forum::PostsControllerTest < API::BaseTestCase
     assert response.parsed_body.dig("post", "is_deleted")
   end
 
-  test "deleting the solution takes it off the thread" do
+  test "deleting the resolution takes it off the thread" do
     setup_user
     thread = create :forum_thread
     create(:forum_post, thread:)
     reply = create :forum_post, thread:, user: @current_user
-    thread.update!(solution_post: reply)
+    thread.update!(resolution_post: reply)
 
     delete api_forum_post_path(reply), headers: @headers, as: :json
 
     assert_response :ok
-    refute response.parsed_body.dig("thread", "is_solved")
-    assert_nil response.parsed_body.dig("thread", "solution_post")
-    refute response.parsed_body.dig("post", "is_solution")
+    refute response.parsed_body.dig("thread", "is_resolved")
+    assert_nil response.parsed_body.dig("thread", "resolution_post")
+    refute response.parsed_body.dig("post", "is_resolution")
   end
 
   test "the author can delete a reply in a closed thread" do

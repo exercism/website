@@ -1,3 +1,9 @@
+// Inertia is only for GET page visits, so these rules reject its ways of making
+// a write: router.post and its siblings, a non-GET method on a visit or a Link,
+// useForm and Form. A write is a call to the API instead.
+const INERTIA_WRITES_MESSAGE =
+  "Inertia is for GET page visits only. Writes always go to the API, so use the site's own API helpers (fetchJSON, or the React Query mutation helpers). See the comment in app/javascript/entrypoints/inertia.tsx."
+
 module.exports = {
   env: {
     browser: true,
@@ -31,8 +37,34 @@ module.exports = {
       'error',
       { 'ts-ignore': 'allow-with-description' },
     ],
+    'no-restricted-imports': [
+      'error',
+      ...['@inertiajs/react', '@inertiajs/core'].map((name) => ({
+        name,
+        importNames: ['useForm', 'Form'],
+        message: INERTIA_WRITES_MESSAGE,
+      })),
+    ],
+    'no-restricted-properties': [
+      'error',
+      ...['post', 'put', 'patch', 'delete'].map((property) => ({
+        object: 'router',
+        property,
+        message: INERTIA_WRITES_MESSAGE,
+      })),
+    ],
     'no-restricted-syntax': [
       'error',
+      {
+        selector:
+          "CallExpression[callee.object.name='router'][callee.property.name=/^(visit|reload)$/] > ObjectExpression > Property[key.name='method'][value.type='Literal']:not([value.value=/^get$/i])",
+        message: INERTIA_WRITES_MESSAGE,
+      },
+      {
+        selector:
+          "JSXOpeningElement[name.name='Link'] > JSXAttribute[name.name='method']:not([value.value=/^get$/i])",
+        message: INERTIA_WRITES_MESSAGE,
+      },
       {
         selector:
           "JSXOpeningElement[name.name='Link'] > JSXAttribute[name.name='prefetch']",

@@ -1,3 +1,4 @@
+/* eslint-disable react/no-unknown-property -- head-key is Inertia's own prop for Head's children. */
 import React from 'react'
 import { Head } from '@inertiajs/react'
 

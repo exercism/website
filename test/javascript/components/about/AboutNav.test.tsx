@@ -1,5 +1,5 @@
 import React from 'react'
-import { render, screen } from '@testing-library/react'
+import { render, screen, within } from '@testing-library/react'
 import '@testing-library/jest-dom/extend-expect'
 import { AboutNav } from '@/components/about/AboutNav'
 
@@ -36,13 +36,15 @@ test('links to every about page', () => {
 test('marks the selected page and scrolls it into view', () => {
   render(<AboutNav {...props} selected="team" />)
 
-  const selected = screen.getByRole('link', { name: 'Team' }).closest('li')
+  const items = screen.getAllByRole('listitem')
+  const itemFor = (name: string) =>
+    items.find((item) => within(item).queryByRole('link', { name }))
+
+  const selected = itemFor('Team')
   expect(selected).toHaveClass('selected')
   expect(selected).toHaveAttribute('data-scroll-into-view', 'X')
 
-  const other = screen
-    .getByRole('link', { name: 'About Exercism' })
-    .closest('li')
+  const other = itemFor('About Exercism')
   expect(other).not.toHaveClass('selected')
   expect(other).not.toHaveAttribute('data-scroll-into-view')
 })

@@ -1,3 +1,4 @@
+/* eslint-disable testing-library/no-node-access -- Testing Library can't query document.head. */
 import React from 'react'
 import { render } from '@testing-library/react'
 import { PageHead, type PageMeta } from '@/inertia/PageHead'

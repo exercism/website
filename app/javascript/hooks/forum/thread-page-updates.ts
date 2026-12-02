@@ -16,7 +16,8 @@ import { categoryPath, threadPath } from '@/utils/forum/urls'
  *
  * - postAdded: the post joins the page, the thread's counts and last poster
  *   change, the writer can edit and delete the post, and the page scrolls to
- *   it. If the post doesn't fit on the page, the browser visits the post's URL.
+ *   it. The URL becomes the post's URL. If the post doesn't fit on the page,
+ *   the browser visits the post's URL instead.
  * - postChanged: the post's content, edit time and revision count.
  * - postDeleted: the post becomes a placeholder, the writer can no longer edit
  *   or delete it, and the thread's counts, last poster and resolution change.
@@ -131,14 +132,18 @@ const without = (ids: number[], id: number) => ids.filter((i) => i !== id)
 
 // Applies a change to the thread page's props, if the browser is still on that
 // thread's page when the change comes to be made. No other prop changes, and
-// the scroll position and the page's state stay as they are.
+// the scroll position and the page's state stay as they are. With a url, it
+// also changes the URL of the history entry that Inertia manages, so Back and
+// Forward keep working and no request is made.
 function updateThreadPage(
   threadId: number,
-  change: (props: PageProps) => PageProps
+  change: (props: PageProps) => PageProps,
+  url?: string
 ): void {
   router.replace({
     preserveScroll: true,
     preserveState: true,
+    ...(url ? { url } : {}),
     props: (current: Record<string, unknown>) =>
       isThreadPage(current, threadId) ? change(current) : current,
   })
@@ -165,7 +170,11 @@ export function useThreadPageUpdates(): ThreadPageUpdates {
     postAdded: (result) => {
       const { props } = current.current
       if (isThreadPage(props, result.thread.id) && hasRoomForReply(props)) {
-        updateThreadPage(result.thread.id, (p) => withPostAdded(p, result))
+        updateThreadPage(
+          result.thread.id,
+          (p) => withPostAdded(p, result),
+          threadPath(result.thread, result.post.number)
+        )
       } else {
         router.visit(threadPath(result.thread, result.post.number))
       }

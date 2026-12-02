@@ -31,6 +31,15 @@ module.exports = {
       'error',
       { 'ts-ignore': 'allow-with-description' },
     ],
+    'no-restricted-syntax': [
+      'error',
+      {
+        selector:
+          "JSXOpeningElement[name.name='Link'] > JSXAttribute[name.name='prefetch']",
+        message:
+          'Link prefetching is deliberately off. Every prefetched visit counts toward the 60-requests-a-minute-per-user limit in UserRateLimitConcern, so turning it on needs a decision. See the comment in app/javascript/entrypoints/inertia.tsx.',
+      },
+    ],
   },
   settings: {
     react: {

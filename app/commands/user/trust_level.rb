@@ -5,8 +5,11 @@ class User::TrustLevel
 
   TRUSTED_REPUTATION = 200
   MATURING_REPUTATION = 10
-  TRUSTED_COUNT = 20
-  MATURING_COUNT = 5
+  TRUSTED_FORUM_POSTS = 20
+  MATURING_FORUM_POSTS = 10
+  TRUSTED_GOOD_DISCUSSIONS = 20
+  MATURING_GOOD_DISCUSSIONS = 3
+  MATURING_DISCUSSIONS_WITH_TRUSTED_MENTORS = 3
 
   initialize_with :user
 
@@ -17,23 +20,26 @@ class User::TrustLevel
     :untrusted
   end
 
-  private
-  # Roles are checked before the counts because they need no queries.
+  # Public so that the check on a student's mentors does not work out their
+  # full level, which would send it round in circles.
+  # Roles and counts are checked in order of cost, cheapest first.
   # The mentor role is left out, as anyone can become a mentor.
   def trusted?
     user.moderation_approved? || trusted_role? ||
       enough_reputation?(TRUSTED_REPUTATION) ||
-      num_forum_posts >= TRUSTED_COUNT ||
-      num_finished_mentoring_sessions >= TRUSTED_COUNT
+      num_forum_posts >= TRUSTED_FORUM_POSTS ||
+      num_good_discussions_as_mentor(TRUSTED_GOOD_DISCUSSIONS) >= TRUSTED_GOOD_DISCUSSIONS
   end
 
+  private
   def trusted_role? = user.staff? || user.maintainer? || user.moderator? || user.supermentor?
 
   def maturing?
     user.insider? ||
       enough_reputation?(MATURING_REPUTATION) ||
-      num_forum_posts >= MATURING_COUNT ||
-      num_finished_mentoring_sessions >= MATURING_COUNT
+      num_forum_posts >= MATURING_FORUM_POSTS ||
+      num_good_discussions_as_mentor(MATURING_GOOD_DISCUSSIONS) >= MATURING_GOOD_DISCUSSIONS ||
+      enough_discussions_with_trusted_mentors?
   end
 
   # users.reputation includes publishing, so it can rule a user out without a query.
@@ -48,12 +54,26 @@ class User::TrustLevel
     User::ReputationToken.where(user_id: user.id).where.not(category: :publishing).sum(:value)
   end
 
-  # Counts sessions where the user was the mentor.
-  memoize
-  def num_finished_mentoring_sessions
-    user.track_mentorships.sum(:num_finished_discussions)
+  # Counts up to the limit, so a mentor with thousands of discussions costs no more.
+  def num_good_discussions_as_mentor(limit)
+    Mentor::Discussion.finished_normally.where(mentor_id: user.id, rating: %i[good great]).limit(limit).count
   end
 
-  # The forum will fill this in.
+  # Stops at the third discussion with a trusted mentor.
+  def enough_discussions_with_trusted_mentors?
+    count = 0
+    discussions_as_student.each do |discussion|
+      count += 1 if self.class.new(discussion.mentor).trusted?
+      return true if count >= MATURING_DISCUSSIONS_WITH_TRUSTED_MENTORS
+    end
+    false
+  end
+
+  def discussions_as_student
+    Mentor::Discussion.finished_normally.joins(:solution).where(solutions: { user_id: user.id }).includes(:mentor)
+  end
+
+  # The forum is not on main yet. Once it is, this counts the user's posts
+  # that are not deleted and whose moderation status is none or approved.
   def num_forum_posts = 0
 end

@@ -66,4 +66,19 @@ class User::DestroyAccountTest < ActiveSupport::TestCase
     perform_enqueued_jobs
     assert_nil get_opensearch_doc(Solution::OPENSEARCH_INDEX, solution.id)
   end
+
+  test "deletes the moderation records about the user and keeps the reports they made" do
+    create :user, :system
+    user = create :user, roles: []
+    Moderation::FlagUser.(user, source: :jev, reason: "Spam")
+    reporter = create :user, roles: [:staff]
+    item = Moderation::CreateItem.(create(:solution_comment), create(:user), :report, reporter:, reason: "Rude")
+
+    User::DestroyAccount.(user)
+    User::DestroyAccount.(reporter)
+
+    refute User.exists?(user.id)
+    assert_equal 0, ModerationItem.where(user_id: user.id).count
+    assert_nil item.reload.reporter_id
+  end
 end

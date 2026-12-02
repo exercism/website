@@ -273,4 +273,19 @@ class API::Mentoring::DiscussionsControllerTest < API::BaseTestCase
     discussion.reload
     refute discussion.awaiting_mentor?
   end
+
+  test "create should 400 with a moderator's review message if the first post is flagged" do
+    create :user, :system
+    setup_user
+    solution = create :concept_solution
+    create :iteration, solution:, idx: 1
+    mentor_request = create(:mentor_request, solution:)
+    Moderation::AskJev.expects(:call).returns(Moderation::AskJev::Result.new({ spam: 0.9 }, :spam))
+
+    post api_mentoring_discussions_path, params: { mentor_request_uuid: mentor_request.uuid, iteration_idx: 1, content: "Buy" },
+      headers: @headers, as: :json
+
+    assert_response :bad_request
+    assert_equal "This needs a moderator's review", JSON.parse(response.body)["error"]["message"]
+  end
 end

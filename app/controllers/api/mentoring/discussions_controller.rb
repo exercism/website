@@ -67,6 +67,8 @@ class API::Mentoring::DiscussionsController < API::BaseController
       return render_400(:student_cannot_mentor_themselves)
     rescue SolutionLockedByAnotherMentorError
       return render_400(:mentor_request_locked)
+    rescue MentorFirstPostFlaggedError
+      return render_400(:mentor_first_post_flagged)
     end
 
     render json: {

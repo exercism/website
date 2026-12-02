@@ -35,6 +35,13 @@ namespace :moderation do
   root to: redirect('/moderation/users')
   get "shadow_banned_users", to: redirect('/moderation/users')
   resources :blocked_domains, only: %i[index create destroy]
+  resources :items, only: [] do
+    member do
+      post :approve
+      post :reject
+      post :dismiss
+    end
+  end
   resources :users, only: %i[index create], param: :handle do
     member do
       post :approve

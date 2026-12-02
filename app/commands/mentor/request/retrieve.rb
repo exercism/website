@@ -45,6 +45,7 @@ class Mentor::Request::Retrieve
   def setup!
     @requests = Mentor::Request.
       pending.
+      where(moderation_status: %i[none approved]).
       unlocked_for(mentor)
 
     # Mentors in purgatory see empty queues
@@ -63,8 +64,8 @@ class Mentor::Request::Retrieve
         select(:student_id)
     )
 
-    # Do not show requests from students in purgatory
-    @requests = @requests.where.not(student_id: User.in_purgatory.select(:id))
+    # Do not show requests from students in purgatory or disabled
+    @requests = @requests.where.not(student_id: User.in_purgatory_or_disabled.select(:id))
 
     if exercise_slug.present?
       filter_exercises!

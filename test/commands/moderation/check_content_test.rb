@@ -1,46 +1,78 @@
 require "test_helper"
 
 class Moderation::CheckContentTest < ActiveSupport::TestCase
-  test "does not ask Jev about trusted, approved or disabled authors" do
-    Moderation::AskJev.expects(:call).never
+  def flagged_result = Moderation::AskJev::Result.new({ spam: 0.9, abuse: 0.0, inappropriate: 0.0 }, :spam)
 
-    authors = [
-      create(:user, roles: [:staff]),
-      create(:user, moderation_status: :approved),
-      create(:user, moderation_status: :disabled)
-    ]
-    authors.each { |author| Moderation::CheckContent.(author, create(:user)) }
+  def passed_result = Moderation::AskJev::Result.new({ spam: 0.0, abuse: 0.0, inappropriate: 0.0 }, nil)
+
+  test "an untrusted author's checking content becomes none when Jev passes it" do
+    create :user, :system
+    comment = create :solution_comment, author: create(:user, roles: []), moderation_status: :checking
+    Moderation::AskJev.expects(:call).with(comment.content_markdown).returns(passed_result)
+
+    Moderation::CheckContent.(comment)
+
+    assert comment.reload.moderation_none?
   end
 
-  test "does nothing when Jev does not flag the content" do
+  test "flags the content and puts an untrusted author in purgatory when Jev flags it" do
+    create :user, :system
     author = create :user, roles: []
+    comment = create :solution_comment, author:, moderation_status: :checking
+    Moderation::AskJev.expects(:call).returns(flagged_result)
 
-    Moderation::CheckContent.(author, create(:user))
+    Moderation::CheckContent.(comment)
 
-    assert author.reload.moderation_none?
-  end
-
-  test "puts an untrusted author in purgatory when Jev flags the content" do
-    system_user = create :user, :system
-    author = create :user, roles: []
-    Moderation::AskJev.expects(:call).returns(Moderation::AskJev::Result.new(true, "Links to a casino"))
-
-    Moderation::CheckContent.(author, create(:user))
-
+    assert comment.reload.moderation_flagged?
     assert author.reload.in_purgatory?
-    action = ModerationAction.last
-    assert_equal [system_user, "Flagged by Jev: Links to a casino"], [action.actor, action.reason]
+    item = ModerationItem.find_by(subject: comment)
+    assert_equal ["jev", "spam", comment.content_markdown], [item.source, item.flagged_question, item.content_snapshot]
   end
 
-  test "holds only the content when Jev flags a maturing author" do
+  test "flags only the content when Jev flags a maturing author" do
+    create :user, :system
     author = create :user, roles: []
     author.data.update!(insiders_status: :active)
-    content = mock
-    content.expects(:hold!)
-    Moderation::AskJev.expects(:call).returns(Moderation::AskJev::Result.new(true, "Spam"))
+    comment = create :solution_comment, author: author.reload
+    Moderation::AskJev.expects(:call).returns(flagged_result)
 
-    Moderation::CheckContent.(author.reload, content)
+    Moderation::CheckContent.(comment)
 
+    assert comment.reload.moderation_flagged?
     assert author.reload.moderation_none?
+  end
+
+  test "a trusted author's content is not checked and is cleared" do
+    comment = create :solution_comment, author: create(:user, roles: [:staff]), moderation_status: :checking
+    Moderation::AskJev.expects(:call).never
+
+    Moderation::CheckContent.(comment)
+
+    assert comment.reload.moderation_none?
+  end
+
+  test "content that a moderator has already decided is left alone" do
+    Moderation::AskJev.expects(:call).never
+
+    %i[approved rejected flagged].each do |status|
+      comment = create :solution_comment, author: create(:user, roles: []), moderation_status: status
+
+      Moderation::CheckContent.(comment)
+
+      assert_equal status.to_s, comment.reload.moderation_status
+    end
+  end
+
+  test "sends the notifications held back while the content was checking" do
+    create :user, :system
+    post = create :mentor_discussion_post, author: create(:user, roles: []), moderation_status: :checking
+    notification = create(:mentor_replied_to_discussion_notification, user: post.discussion.student, params: { discussion_post: post })
+    User::Notification::Activate.(notification)
+    assert notification.reload.pending?
+
+    Moderation::AskJev.expects(:call).returns(passed_result)
+    Moderation::CheckContent.(post)
+
+    assert notification.reload.unread?
   end
 end

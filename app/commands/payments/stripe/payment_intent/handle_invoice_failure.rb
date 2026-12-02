@@ -12,7 +12,7 @@ class Payments::Stripe::PaymentIntent::HandleInvoiceFailure
 
     return unless too_many_failed_invoices_in_last_24_hours?
 
-    User::SetModerationStatus.(user, :disabled, User.find(User::SYSTEM_USER_ID), reason: "Too many failed invoices in 24 hours")
+    User::SetModerationStatus.(user, :disabled, User.system_user, reason: "Too many failed invoices in 24 hours")
   end
 
   private

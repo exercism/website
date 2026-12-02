@@ -395,4 +395,22 @@ class API::CommunitySolutionCommentsControllerTest < API::BaseTestCase
     assert_equal expected, JSON.parse(response.body, symbolize_names: true)
     assert solution.reload.allow_comments
   end
+
+  test "index leaves out comments that are checking, rejected or by disabled users" do
+    setup_user
+    solution = create :concept_solution, :published, allow_comments: true
+    shown = create :solution_comment, solution:, content_markdown: "Shown"
+    pending = create :solution_comment, solution:, moderation_status: :flagged
+    create :solution_comment, solution:, moderation_status: :checking
+    create :solution_comment, solution:, moderation_status: :rejected
+    create :solution_comment, solution:, author: create(:user, moderation_status: :disabled)
+
+    get api_track_exercise_community_solution_comments_path(
+      solution.track, solution.exercise, solution.user.handle
+    ), headers: @headers, as: :json
+
+    items = JSON.parse(response.body)["items"]
+    assert_equal([shown.uuid, pending.uuid], items.map { |i| i["uuid"] })
+    assert_equal Moderatable::PENDING_HTML, items.last["content_html"]
+  end
 end

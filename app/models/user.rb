@@ -113,6 +113,12 @@ class User < ApplicationRecord
   has_many :scratchpad_pages, dependent: :destroy
 
   has_many :solution_comments, dependent: :destroy, class_name: "Solution::Comment", inverse_of: :author
+  has_many :moderation_items, dependent: :destroy
+  has_many :moderation_actions, dependent: :destroy
+  has_many :reported_moderation_items, class_name: "ModerationItem", foreign_key: :reporter_id, dependent: :nullify,
+    inverse_of: :reporter
+  has_many :resolved_moderation_items, class_name: "ModerationItem", foreign_key: :resolved_by_id, dependent: :nullify,
+    inverse_of: :resolved_by
   has_many :solution_stars, dependent: :destroy, class_name: "Solution::Star"
   has_many :starred_solutions, through: :solution_stars, source: :solution
 
@@ -151,6 +157,7 @@ class User < ApplicationRecord
   scope :with_data, -> { joins(:data) }
   scope :insiders, -> { with_data.where(user_data: { insiders_status: %i[active active_lifetime] }) }
   scope :in_purgatory, -> { where(moderation_status: :purgatory) }
+  scope :in_purgatory_or_disabled, -> { where(moderation_status: %i[purgatory disabled]) }
 
   # TODO: Validate presence of name
   validates :handle, uniqueness: { case_sensitive: false }, handle_format: true, length: { maximum: 190 }
@@ -332,6 +339,8 @@ class User < ApplicationRecord
   def languages_spoken
     %w[english spanish]
   end
+
+  def self.system_user = find(SYSTEM_USER_ID)
 
   def system? = id == SYSTEM_USER_ID
   def ghost? = id == GHOST_USER_ID

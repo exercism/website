@@ -88,4 +88,31 @@ class User::Notifications::ActivateTest < ActiveSupport::TestCase
     User::Notification::Activate.(notification)
     assert_equal :read, notification.status
   end
+
+  test "skips a notification about a post that is checking or flagged, or by a user in purgatory" do
+    create :user, :system
+    [
+      create(:mentor_discussion_post, moderation_status: :checking),
+      create(:mentor_discussion_post, moderation_status: :flagged),
+      create(:mentor_discussion_post, author: create(:user, moderation_status: :purgatory))
+    ].each do |post|
+      notification = create :mentor_replied_to_discussion_notification, params: { discussion_post: post }
+
+      NotificationsChannel.expects(:broadcast_changed!).never
+      User::Notification::Activate.(notification)
+
+      assert notification.reload.pending?
+    end
+  end
+
+  test "activates a notification about a post that is none or approved" do
+    %i[none approved].each do |status|
+      post = create :mentor_discussion_post, moderation_status: status
+      notification = create :mentor_replied_to_discussion_notification, params: { discussion_post: post }
+
+      User::Notification::Activate.(notification)
+
+      assert notification.reload.unread?
+    end
+  end
 end

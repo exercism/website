@@ -39,6 +39,7 @@ class Mentor::Discussion < ApplicationRecord
   scope :in_progress_for_student, -> { where(status: %i[awaiting_student awaiting_mentor mentor_finished]) }
   scope :finished_for_student, -> { where(status: :finished) }
   scope :finished_for_mentor, -> { where(status: %i[mentor_finished finished student_timed_out mentor_timed_out]) }
+  scope :finished_normally, -> { where(status: %i[mentor_finished finished]) }
   scope :not_negatively_rated, -> { where(rating: [nil, :acceptable, :good, :great]) }
 
   def self.between(mentor:, student:)

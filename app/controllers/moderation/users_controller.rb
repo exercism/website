@@ -4,6 +4,7 @@ class Moderation::UsersController < Moderation::BaseController
 
   def index
     load_purgatory_users
+    load_open_items
     @users = User::RetrieveRestrictedUsers.(page: params[:page], sort: params[:sort], dir: params[:dir])
     @recent_actions = ModerationAction.includes(:actor, :user).order(id: :desc).limit(20)
   end
@@ -17,15 +18,21 @@ class Moderation::UsersController < Moderation::BaseController
   end
 
   def approve
-    set_status :approved, "#{@user.handle} is approved."
+    decide "#{@user.handle} is approved." do
+      Moderation::ApproveUser.(@user, current_user, reason: params[:reason])
+    end
   end
 
   def disable
-    set_status :disabled, "#{@user.handle} is now disabled."
+    decide "#{@user.handle} is now disabled." do
+      Moderation::DisableUser.(@user, current_user, reason: params[:reason])
+    end
   end
 
   def reverse
-    set_status :none, "#{@user.handle} is back to normal."
+    decide "#{@user.handle} is back to normal." do
+      User::SetModerationStatus.(@user, :none, current_user, reason: params[:reason])
+    end
   end
 
   private
@@ -33,6 +40,21 @@ class Moderation::UsersController < Moderation::BaseController
     @purgatory_users = User::RetrieveUsersInPurgatory.().to_a
     @actions_by_user = ModerationAction.where(user_id: @purgatory_users.map(&:id)).
       includes(:actor).order(id: :desc).group_by(&:user_id)
+  end
+
+  def load_open_items
+    items = ModerationItem.open_items.includes(:subject, :user, :reporter).order(:id).limit(200).to_a
+    user_items, @content_items = items.partition(&:user_item?)
+    @user_items_by_user = user_items.group_by(&:user_id)
+    @flagged_users = user_items.reject { |item| item.user.in_purgatory? }
+    load_reporter_history(items)
+  end
+
+  def load_reporter_history(items)
+    reporter_ids = items.filter_map(&:reporter_id).uniq
+    reports = ModerationItem.where(reporter_id: reporter_ids, source: :report)
+    @reports_made = reports.group(:reporter_id).count
+    @reports_dismissed = reports.where(state: :dismissed).group(:reporter_id).count
   end
 
   # The value for a column header's aria-sort attribute.
@@ -53,8 +75,8 @@ class Moderation::UsersController < Moderation::BaseController
     redirect_to_list alert: "Could not find a user with the handle \"#{handle}\"." unless @user
   end
 
-  def set_status(status, notice)
-    User::SetModerationStatus.(@user, status, current_user, reason: params[:reason])
+  def decide(notice)
+    yield
     redirect_to_list notice:
   rescue User::CannotBeRestrictedError => e
     redirect_to_list alert: e.message

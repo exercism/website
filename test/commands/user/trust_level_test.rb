@@ -49,17 +49,49 @@ class User::TrustLevelTest < ActiveSupport::TestCase
     assert_equal :trusted, User::TrustLevel.(user)
   end
 
-  test "finished mentoring sessions as the mentor count" do
+  test "discussions as the mentor rated good or great count" do
     user = create :user, roles: []
-    mentorship = create(:user_track_mentorship, user:)
-
-    mentorship.update!(num_finished_discussions: 4)
+    create(:mentor_discussion, :student_finished, mentor: user, rating: :acceptable)
+    create(:mentor_discussion, :student_finished, mentor: user, rating: :problematic)
+    create(:mentor_discussion, :student_finished, mentor: user, rating: nil)
+    create(:mentor_discussion, :student_timed_out, mentor: user, rating: :great)
+    create(:mentor_discussion, :mentor_timed_out, mentor: user, rating: :good)
     assert_equal :untrusted, User::TrustLevel.(user)
 
-    mentorship.update!(num_finished_discussions: 5)
+    create_list(:mentor_discussion, 2, :student_finished, mentor: user, rating: :good)
+    assert_equal :untrusted, User::TrustLevel.(user)
+
+    create(:mentor_discussion, :mentor_finished, mentor: user, rating: :great)
     assert_equal :maturing, User::TrustLevel.(user)
 
-    mentorship.update!(num_finished_discussions: 20)
+    create_list(:mentor_discussion, 16, :student_finished, mentor: user, rating: :great)
+    assert_equal :maturing, User::TrustLevel.(user)
+
+    create(:mentor_discussion, :student_finished, mentor: user, rating: :great)
     assert_equal :trusted, User::TrustLevel.(user)
+  end
+
+  test "three finished discussions as a student with a trusted mentor make a user maturing" do
+    student = create :user, roles: []
+    trusted_mentor = create :user, roles: [:staff]
+    untrusted_mentor = create :user, roles: []
+    solution = create :practice_solution, user: student
+
+    2.times { create :mentor_discussion, :student_finished, solution:, mentor: trusted_mentor }
+    create :mentor_discussion, :student_finished, solution:, mentor: untrusted_mentor
+    create :mentor_discussion, :student_timed_out, solution:, mentor: trusted_mentor
+    assert_equal :untrusted, User::TrustLevel.(student)
+
+    create :mentor_discussion, :mentor_finished, solution:, mentor: trusted_mentor
+    assert_equal :maturing, User::TrustLevel.(student)
+  end
+
+  test "mentors who mentor each other do not send the check round in circles" do
+    first = create :user, roles: []
+    second = create :user, roles: []
+    create :mentor_discussion, :student_finished, mentor: first, solution: create(:practice_solution, user: second)
+    create :mentor_discussion, :student_finished, mentor: second, solution: create(:practice_solution, user: first)
+
+    assert_equal :untrusted, User::TrustLevel.(first)
   end
 end

@@ -171,4 +171,61 @@ class Moderation::UsersControllerTest < ActionDispatch::IntegrationTest
     get "/admin/disabled_users"
     assert_redirected_to "/moderation/users"
   end
+
+  test "approving a user goes through Moderation::ApproveUser and approves their flagged content" do
+    create :user, :system
+    sign_in!(create(:user, roles: [:moderator]))
+    user = create :user, handle: "flagged-one", roles: []
+    comment = create :solution_comment, author: user
+    Moderation::FlagSolutionComment.(comment, source: :jev, reason: "Spam")
+
+    post approve_moderation_user_path("flagged-one")
+
+    assert user.reload.moderation_approved?
+    assert comment.reload.moderation_approved?
+    assert_empty ModerationItem.open_items
+  end
+
+  test "disabling a user goes through Moderation::DisableUser and resolves their items" do
+    create :user, :system
+    sign_in!(create(:user, roles: [:moderator]))
+    user = create :user, handle: "flagged-one", roles: []
+    Moderation::FlagUser.(user, source: :jev, reason: "Spam")
+
+    post disable_moderation_user_path("flagged-one")
+
+    assert user.reload.disabled?
+    assert_empty ModerationItem.open_items
+  end
+
+  test "index lists open items with reasons, snapshots, reporter history and decision buttons" do
+    create :user, :system
+    sign_in!(create(:user, roles: [:moderator]))
+    reporter = create :user, handle: "the-reporter", roles: [:staff]
+    author = create :user, handle: "the-author", roles: [:staff]
+    comment = create :solution_comment, author:, content_markdown: "Offensive words"
+    Moderation::ReportSolutionComment.(comment, reporter, "Rude")
+    dismissed = Moderation::CreateItem.(create(:solution_comment, author:), author, :report, reporter:, reason: "Wrong")
+    dismissed.close!(state: :dismissed, actor: reporter)
+    mentor = create :user, handle: "maturing-mentor", roles: []
+    mentor.data.update!(insiders_status: :active)
+    Moderation::CreateItem.(mentor, mentor, :jev, reason: "Jev flagged this", flagged_question: :spam, text: "Mentor's first reply")
+    purgatory = create :user, handle: "in-purgatory", roles: []
+    Moderation::FlagUser.(purgatory, source: :jev, reason: "Casino links", text: "Play now")
+
+    get moderation_users_path
+
+    assert_response :success
+    assert_select "pre", text: "Offensive words"
+    assert_select "td", text: /Rude/
+    assert_select "td", text: /2 reports, 1 dismissed/
+    item = ModerationItem.find_by(subject: comment)
+    assert_select "form[action='#{approve_moderation_item_path(item)}']"
+    assert_select "form[action='#{reject_moderation_item_path(item)}']"
+    assert_select "form[action='#{dismiss_moderation_item_path(item)}']"
+    assert_select "pre", text: "Mentor's first reply"
+    assert_select "td a", text: "maturing-mentor"
+    assert_select "td", text: /Casino links/
+    assert_select "pre", text: "Play now"
+  end
 end

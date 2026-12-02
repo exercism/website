@@ -4,6 +4,8 @@ class Mentor::Discussion::Create
   initialize_with :mentor, :request, :iteration_idx, :content_markdown
 
   def call
+    check_first_post!
+
     discussion = ActiveRecord::Base.transaction do
       request.lock!
 
@@ -39,6 +41,7 @@ class Mentor::Discussion::Create
       author: mentor,
       content_markdown:
     )
+    Moderation::QueueCheck.(discussion_post) unless passed_inline_check?
 
     User::Notification::Create.(
       student,
@@ -46,6 +49,38 @@ class Mentor::Discussion::Create
       discussion:,
       discussion_post:
     )
+  end
+
+  # A mentor below trusted has their first post checked before the discussion exists.
+  # If Jev flags it, the request goes back into the queue and the mentor gets a moderator's review instead.
+  # If Jev is down, the discussion is created and the post goes through the normal check.
+  def check_first_post!
+    return unless verdict&.flagged?
+
+    request.locks.where(locked_by: mentor).destroy_all
+    flag_mentor!
+    raise MentorFirstPostFlaggedError
+  end
+
+  def flag_mentor!
+    options = { reason: verdict.reason, flagged_question: verdict.flagged_question, text: content_markdown }
+
+    if mentor.untrusted?
+      Moderation::FlagUser.(mentor, source: :jev, **options)
+    else
+      Moderation::CreateItem.(mentor, mentor, :jev, **options)
+    end
+  end
+
+  def passed_inline_check? = verdict.present? && !verdict.flagged?
+
+  memoize
+  def verdict
+    return if mentor.trusted?
+
+    Moderation::AskJev.(content_markdown)
+  rescue Moderation::AskJev::Unavailable
+    nil
   end
 
   memoize

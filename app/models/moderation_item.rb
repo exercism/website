@@ -1,0 +1,20 @@
+# One reason a moderator needs to look at a user or at something the user wrote.
+class ModerationItem < ApplicationRecord
+  enum :source, { jev: 0, report: 1, system: 2 }, prefix: :from
+  enum :state, { open: 0, resolved: 1, dismissed: 2 }, prefix: :state
+
+  belongs_to :subject, polymorphic: true
+  belongs_to :user
+  belongs_to :reporter, class_name: "User", optional: true
+  belongs_to :resolved_by, class_name: "User", optional: true
+
+  scope :open_items, -> { where(state: :open) }
+  scope :for_users, -> { where(subject_type: "User") }
+  scope :for_content, -> { where.not(subject_type: "User") }
+
+  def user_item? = subject_type == "User"
+
+  def close!(state:, actor:, resolution: nil)
+    update!(state:, resolution:, resolved_by: actor, resolved_at: Time.current)
+  end
+end

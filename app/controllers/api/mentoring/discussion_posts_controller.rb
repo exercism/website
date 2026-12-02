@@ -3,7 +3,7 @@ class API::Mentoring::DiscussionPostsController < API::BaseController
 
   def index
     mentor_request_comment = @discussion.request_comment
-    posts = @discussion.posts.includes(
+    posts = @discussion.posts.visible_to(current_user).includes(
       :iteration,
       :author
     )
@@ -11,6 +11,7 @@ class API::Mentoring::DiscussionPostsController < API::BaseController
     serialized_posts = [mentor_request_comment, posts].
       flatten.
       compact.
+      select { |post| post.visible_to?(current_user) }.
       map { |post| SerializeMentorDiscussionPost.(post, current_user) }
 
     render json: { items: serialized_posts }
@@ -34,7 +35,7 @@ class API::Mentoring::DiscussionPostsController < API::BaseController
     return render_404(:mentor_discussion_post_not_found) if post.blank?
     return render_403(:mentor_discussion_post_not_accessible) unless post.author == current_user
 
-    if post.update(content_markdown: params[:content])
+    if Mentor::DiscussionPost::Update.(post, params[:content])
       DiscussionPostListChannel.notify!(post.discussion)
       render json: { item: SerializeMentorDiscussionPost.(post, current_user) }
     else

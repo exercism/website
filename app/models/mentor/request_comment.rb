@@ -37,6 +37,8 @@ class Mentor::RequestComment
 
   def by_student? = by_student
 
+  delegate :moderation_visibility_for, :visible_to?, :pending_for?, to: :request
+
   def links
     {
       edit: Exercism::Routes.api_solution_mentor_request_url(request.solution.uuid, request)

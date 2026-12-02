@@ -1,0 +1,17 @@
+require "test_helper"
+
+class Mentor::Request::UpdateCommentTest < ActiveJob::TestCase
+  test "updates the comment and queues a check for an untrusted student" do
+    request = create :mentor_request
+
+    assert_enqueued_with(job: CheckContentJob, args: [request]) { assert Mentor::Request::UpdateComment.(request, "New text") }
+
+    request.reload
+    assert_equal "New text", request.comment_markdown
+    assert request.moderation_checking?
+  end
+
+  test "returns false for an empty comment" do
+    refute Mentor::Request::UpdateComment.(create(:mentor_request), "")
+  end
+end

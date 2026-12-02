@@ -2,11 +2,10 @@ require "test_helper"
 
 class CheckContentJobTest < ActiveJob::TestCase
   test "checks the content" do
-    author = create :user
-    content = create :user
+    content = create :solution_comment
 
-    Moderation::CheckContent.expects(:call).with(author, content)
+    Moderation::CheckContent.expects(:call).with(content)
 
-    CheckContentJob.perform_now(author, content)
+    CheckContentJob.perform_now(content)
   end
 end

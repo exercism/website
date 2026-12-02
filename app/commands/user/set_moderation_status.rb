@@ -15,7 +15,6 @@ class User::SetModerationStatus
     ActiveRecord::Base.transaction do
       user.update!(moderation_status: status, **legacy_columns(status))
       ModerationAction.create!(actor:, user:, action: status, reason: reason.presence)
-      # TODO: Delete the user's held content here once content types use Moderatable.
     end
   end
 

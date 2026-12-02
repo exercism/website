@@ -1,0 +1,11 @@
+- items.each do |item|
+  %p
+    %strong= item.source.humanize
+    - if item.reporter && item.user_item?
+      by #{item.reporter.handle}
+    - if item.reason.present?
+      \: #{item.reason}
+    - if item.flagged_question.present?
+      (#{item.flagged_question})
+  - if item.user_item? && item.content_snapshot.present?
+    %pre.whitespace-pre-wrap= item.content_snapshot

@@ -202,4 +202,29 @@ class Mentor::Request::RetrieveTest < ActiveSupport::TestCase
 
     assert_empty Mentor::Request::Retrieve.(mentor:)
   end
+
+  test "only retrieves requests whose text is none or approved" do
+    mentored_track = create :track
+    mentor = create :user
+    create :user_track_mentorship, user: mentor, track: mentored_track
+
+    visible = %i[none approved].map do |status|
+      create :mentor_request, moderation_status: status, solution: create(:concept_solution, track: mentored_track)
+    end
+    %i[checking flagged rejected].each do |status|
+      create :mentor_request, moderation_status: status, solution: create(:concept_solution, track: mentored_track)
+    end
+
+    assert_equal visible.sort_by(&:id), Mentor::Request::Retrieve.(mentor:).sort_by(&:id)
+  end
+
+  test "does not retrieve disabled students' requests" do
+    mentored_track = create :track
+    mentor = create :user
+    create :user_track_mentorship, user: mentor, track: mentored_track
+    solution = create :concept_solution, track: mentored_track, user: create(:user, moderation_status: :disabled)
+    create :mentor_request, solution: solution
+
+    assert_empty Mentor::Request::Retrieve.(mentor:)
+  end
 end

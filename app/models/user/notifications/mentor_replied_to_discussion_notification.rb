@@ -18,6 +18,7 @@ class User::Notifications::MentorRepliedToDiscussionNotification < User::Notific
 
   def image_type = :avatar
   def image_url = mentor.avatar_url
+  def moderated_content = discussion_post
   def guard_params = "DiscussionPost##{discussion_post.id}"
 
   delegate :discussion, to: :discussion_post

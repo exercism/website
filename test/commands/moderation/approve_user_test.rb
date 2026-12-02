@@ -1,0 +1,62 @@
+require "test_helper"
+
+class Moderation::ApproveUserTest < ActiveSupport::TestCase
+  setup do
+    @system_user = create :user, :system
+    @moderator = create :user, roles: [:moderator]
+  end
+
+  test "approves the user, their flagged content and their open items" do
+    user = create :user, roles: []
+    flagged = create :solution_comment, author: user
+    fine = create :solution_comment, author: user
+    Moderation::FlagSolutionComment.(flagged, source: :jev, reason: "Spam")
+    assert user.reload.in_purgatory?
+    notification = create :mentor_replied_to_discussion_notification, user: create(:user),
+      params: { discussion_post: create(:mentor_discussion_post, author: user) }
+    User::Notification::Activate.(notification)
+    assert notification.reload.pending?
+
+    Moderation::ApproveUser.(user, @moderator, reason: "Genuine")
+
+    assert user.reload.moderation_approved?
+    assert flagged.reload.moderation_approved?
+    assert fine.reload.moderation_none?
+    assert_empty ModerationItem.open_items.where(user:)
+    assert_equal %w[approved resolved], [ModerationItem.where(user:).last.resolution, ModerationItem.where(user:).last.state]
+    assert_includes ModerationAction.pluck(:action), "approved"
+    assert_includes ModerationAction.pluck(:action), "content_approved"
+  end
+
+  test "only the actor and iHiD rules protect users when disabling" do
+    user = create :user, roles: []
+
+    assert_raises(User::CannotBeRestrictedError) { Moderation::DisableUser.(@moderator, @moderator) }
+    assert_raises(User::CannotBeRestrictedError) { Moderation::DisableUser.(@system_user, @moderator) }
+    assert_raises(User::CannotBeRestrictedError) { Moderation::DisableUser.(create(:user, id: User::IHID_USER_ID), @moderator) }
+    assert user.reload.moderation_none?
+  end
+
+  test "disabling resolves open items and hides their content from others" do
+    user = create :user, roles: []
+    comment = create :solution_comment, author: user
+    Moderation::FlagSolutionComment.(comment, source: :jev)
+
+    Moderation::DisableUser.(user, @moderator, reason: "Spam")
+
+    assert user.reload.disabled?
+    assert_equal %w[resolved disabled], [ModerationItem.where(user:).last.state, ModerationItem.where(user:).last.resolution]
+    assert comment.reload.moderation_flagged?
+    refute comment.visible_to?(create(:user))
+    assert comment.visible_to?(user)
+  end
+
+  test "reversing a disabled or approved user sets them back to none" do
+    user = create :user, moderation_status: :disabled
+
+    User::SetModerationStatus.(user, :none, @moderator)
+
+    assert user.reload.moderation_none?
+    assert_equal "none", ModerationAction.last.action
+  end
+end

@@ -12,6 +12,8 @@ class Mentor::Discussion::ReplyByStudent
       seen_by_student: true
     )
 
+    Moderation::QueueCheck.(discussion_post)
+
     Mentor::Discussion::AwaitingMentor.(discussion)
 
     User::Notification::Create.(

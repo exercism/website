@@ -59,7 +59,7 @@ class Mentor::Discussion::Retrieve
   end
 
   def filter_in_purgatory!
-    @discussions = @discussions.joins(:solution).where.not(solutions: { user_id: User.in_purgatory.select(:id) })
+    @discussions = @discussions.joins(:solution).where.not(solutions: { user_id: User.in_purgatory_or_disabled.select(:id) })
   end
 
   def filter_status!

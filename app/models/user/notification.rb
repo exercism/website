@@ -38,6 +38,14 @@ class User::Notification < ApplicationRecord
 
   def status = super.to_sym
 
+  # Notifications about content that a moderator may still reject wait until it is cleared.
+  def moderated_content = nil
+
+  def held_for_moderation?
+    content = moderated_content
+    content.respond_to?(:holds_notifications?) && content.holds_notifications?
+  end
+
   def read!
     update_columns(
       status: :read,

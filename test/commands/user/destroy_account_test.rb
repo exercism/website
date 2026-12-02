@@ -25,6 +25,16 @@ class User::DestroyAccountTest < ActiveSupport::TestCase
     assert_nothing_raised { rel_3.reload }
   end
 
+  test "moves a moderator's actions to the ghost user" do
+    ghost = create :user, :ghost
+    moderator = create :user
+    action = ModerationAction.create!(actor: moderator, user: create(:user), action: "approved")
+
+    User::DestroyAccount.(moderator)
+
+    assert_equal ghost.id, action.reload.actor_id
+  end
+
   test "test works without user track" do
     create :user, :ghost
 

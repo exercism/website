@@ -8,7 +8,11 @@
     & .track {
         @apply px-8;
         @apply pb-56;
-        width: 20%;
+        /* Below lg each track sits in a grid cell, so let it fill the cell */
+        width: 100%;
+        @screen lg {
+            width: 20%;
+        }
         @apply flex flex-col items-center;
 
         & .c-track-icon {
@@ -20,7 +24,14 @@
         & .title {
             @apply mb-4;
             @apply text-20 leading-140 font-mono font-bold;
-            @apply truncate;
+            /* Wrap long names (e.g. Lisp Flavoured Erlang) on small screens
+               so they don't push the page wider than the viewport */
+            @apply text-center;
+            max-width: 100%;
+            @screen lg {
+                @apply truncate;
+                max-width: none;
+            }
         }
         & .count {
             @apply text-16 leading-170 font-mono font-medium;

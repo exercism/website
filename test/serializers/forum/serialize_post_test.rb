@@ -25,16 +25,38 @@ class Forum::SerializePostTest < ActiveSupport::TestCase
         is_deleted: false
       }
 
-      assert_equal expected, Forum::SerializePost.(post.reload)
+      assert_equal expected, Forum::SerializePost.(post.reload, nil)
     end
   end
 
-  test "shows no reply link to a deleted post" do
+  test "a deleted post is a placeholder for everyone but staff" do
+    thread = create :forum_thread
+    create(:forum_post, thread:)
+    deleted = create :forum_post, thread:, content_markdown: "Secret", likes_count: 3, deleted_at: Time.current
+
+    [nil, deleted.user, create(:user)].each do |viewer|
+      data = Forum::SerializePost.(deleted, viewer)
+
+      assert data[:is_deleted]
+      assert_equal 2, data[:number]
+      assert_nil data[:author]
+      assert_equal "", data[:content_markdown]
+      assert_equal "", data[:content_html]
+      assert_equal 0, data[:likes_count]
+    end
+
+    staff_view = Forum::SerializePost.(deleted, create(:user, :maintainer_admin))
+    assert staff_view[:is_deleted]
+    assert_equal "Secret", staff_view[:content_markdown]
+    assert_equal deleted.user.handle, staff_view[:author][:handle]
+  end
+
+  test "a reply to a deleted post still links to it" do
     thread = create :forum_thread
     create(:forum_post, thread:)
     deleted = create :forum_post, thread:, deleted_at: Time.current
     reply = create :forum_post, thread:, reply_to_post: deleted
 
-    assert_nil Forum::SerializePost.(reply.reload)[:reply_to_post_number]
+    assert_equal 2, Forum::SerializePost.(reply.reload, nil)[:reply_to_post_number]
   end
 end

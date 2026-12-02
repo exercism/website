@@ -69,6 +69,8 @@ A post with earlier versions shows "Edited" and when, from its `edited_at`, with
 
 ## The layout
 
+Every forum page and component must work at phone, tablet and desktop widths. Check new UI at each width before it ships: nothing may overflow the screen, and side-by-side layouts stack on a phone.
+
 Every page sets `layout = forumLayout`. Inertia keeps `ForumLayout` mounted between pages. It holds the forum bar, the reply dock, the new-thread modal and the toasts.
 
 ## The composer

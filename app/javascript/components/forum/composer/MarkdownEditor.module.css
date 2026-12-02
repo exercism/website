@@ -14,7 +14,9 @@
     }
 }
 
+/* The date picker opens under the toolbar. */
 .toolbar {
+    position: relative;
     display: flex;
     flex-wrap: wrap;
     gap: 2px;

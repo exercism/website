@@ -71,6 +71,7 @@ class Markdown::Parse
       next if attr_node.node_name == 'data-tooltip-type' && ALLOWED_TOOLTIP_TYPES.include?(attr_node.value)
       next if attr_node.node_name == 'data-endpoint' && attr_node.value.match?(%r{\A/[^/\\]})
       next if attr_node.node_name == 'data-turbo'
+      next if attr_node.node_name == 'datetime' && node.name == 'time'
 
       attr_node.remove
     end

@@ -1,4 +1,5 @@
 import React, {
+  useCallback,
   useEffect,
   useRef,
   useState,
@@ -21,7 +22,8 @@ import {
   type EditResult,
   type MentionQuery,
 } from '@/utils/forum/markdown-editing'
-import { ImageIcon } from '@/components/forum/icons'
+import { CalendarIcon, ImageIcon } from '@/components/forum/icons'
+import { DatePicker } from './DatePicker'
 import { MentionMenu } from './MentionMenu'
 import styles from './MarkdownEditor.module.css'
 
@@ -91,6 +93,12 @@ export function MarkdownEditor({
   const [mentionUsers, setMentionUsers] = useState<ForumUser[]>([])
   const [activeMention, setActiveMention] = useState(0)
   const [mentionPosition, setMentionPosition] = useState({ top: 0, left: 0 })
+  // Where the date goes. The picker takes the focus, so the textarea's
+  // selection is kept from when it opened.
+  const [dateSelection, setDateSelection] = useState<{
+    start: number
+    end: number
+  } | null>(null)
 
   useEffect(() => {
     if (!mention || mention.query.length === 0) {
@@ -133,6 +141,30 @@ export function MarkdownEditor({
     applyEdit(
       action.apply(value, textarea.selectionStart, textarea.selectionEnd)
     )
+  }
+
+  const openDatePicker = () => {
+    const textarea = textareaRef.current
+    if (!textarea) {
+      return
+    }
+    setDateSelection({
+      start: textarea.selectionStart,
+      end: textarea.selectionEnd,
+    })
+  }
+
+  const closeDatePicker = useCallback(() => {
+    setDateSelection(null)
+    textareaRef.current?.focus()
+  }, [])
+
+  const insertDate = (html: string) => {
+    if (!dateSelection) {
+      return
+    }
+    setDateSelection(null)
+    applyEdit(insertAt(value, dateSelection.start, dateSelection.end, html))
   }
 
   const updateMention = () => {
@@ -281,6 +313,17 @@ export function MarkdownEditor({
           <ImageIcon className={styles.toolIcon} />
           Image
         </button>
+        <button
+          type="button"
+          className={styles.toolButton}
+          onClick={dateSelection ? closeDatePicker : openDatePicker}
+          data-date-picker-toggle
+          title="Insert a date, shown in each reader's time zone"
+          aria-expanded={dateSelection !== null}
+        >
+          <CalendarIcon className={styles.toolIcon} />
+          Date
+        </button>
         <input
           ref={fileInputRef}
           type="file"
@@ -292,6 +335,9 @@ export function MarkdownEditor({
             event.target.value = ''
           }}
         />
+        {dateSelection && (
+          <DatePicker onInsert={insertDate} onClose={closeDatePicker} />
+        )}
       </div>
       <div className={styles.inputWrap}>
         <textarea

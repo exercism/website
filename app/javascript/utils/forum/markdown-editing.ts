@@ -50,6 +50,38 @@ export function prefixLines(
   }
 }
 
+const DETAILS_SUMMARY = 'Summary'
+const DETAILS_PLACEHOLDER = 'Hidden content'
+
+// Wraps the selection, or a placeholder, in a collapsible <details> block, and
+// selects the summary so the author can type over it. The blank lines inside
+// let the markdown in the block still render. The block starts on its own
+// line, and a blank line ends it, because markdown treats every line up to the
+// next blank one as part of the HTML.
+export function wrapInDetails(
+  text: string,
+  start: number,
+  end: number
+): EditResult {
+  const body = text.slice(start, end).trim() || DETAILS_PLACEHOLDER
+  const rest = text.slice(end)
+  const leading = start === 0 || text[start - 1] === '\n' ? '' : '\n'
+  const trailing =
+    rest === '' || rest.startsWith('\n\n')
+      ? ''
+      : rest.startsWith('\n')
+      ? '\n'
+      : '\n\n'
+  const opening = `<details><summary>`
+  const block = `${opening}${DETAILS_SUMMARY}</summary>\n\n${body}\n\n</details>`
+  const summaryStart = start + leading.length + opening.length
+  return {
+    text: text.slice(0, start) + leading + block + trailing + rest,
+    selectionStart: summaryStart,
+    selectionEnd: summaryStart + DETAILS_SUMMARY.length,
+  }
+}
+
 // Inserts `insertion` at the cursor, replacing any selection.
 export function insertAt(
   text: string,

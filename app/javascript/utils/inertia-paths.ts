@@ -1,29 +1,22 @@
-// Turbo can't swap in a page rendered with Inertia: it would leave the Inertia
-// React app running in the background. So when a Turbo page links to one,
-// this sends the browser there with a normal page load, with no Turbo fetch
-// first. The paths come from the routes: a route marked `inertia: true`
-// appears in the inertia-paths meta tag (see Inertia::ListRoutePaths).
+import i18nConfig from '../../../config/i18n.json'
+
+// Turbo can't swap in a page rendered with Inertia: it would leave the
+// Inertia React app running in the background. So a link from a Turbo page to
+// one of these pages is a full page load, with no Turbo fetch first.
 //
-// If the list is out of date, Turbo fetches the page and then loads it in
-// full, because Inertia pages carry a turbo-visit-control "reload" meta tag.
+// Add a page's path here when it moves to Inertia. The list needn't be exact.
+// A page missing from it costs one extra request, because Turbo fetches the
+// page and then loads it again in full (Inertia pages carry a
+// turbo-visit-control reload tag). A wrong entry costs a full page load where
+// Turbo would have swapped the page in.
+//
+// Each entry matches a URL's pathname, without any locale prefix.
+export const INERTIA_PATHS: RegExp[] = [/^\/about$/]
 
-type InertiaPaths = {
-  locales: string[]
-  paths: { pattern: string; localized: boolean }[]
-}
-
-export function readInertiaPaths(): InertiaPaths | null {
-  const content = document
-    .querySelector<HTMLMetaElement>('meta[name="inertia-paths"]')
-    ?.getAttribute('content')
-  if (!content) return null
-
-  try {
-    return JSON.parse(content)
-  } catch {
-    return null
-  }
-}
+// The prefixes that Rails puts on localized paths, such as /de/about.
+const LOCALES: string[] = i18nConfig.served.filter(
+  (locale) => locale !== i18nConfig.default
+)
 
 // True if the URL is a different page from the current one, on this site, and
 // that page renders with Inertia. A locale prefix (/de/about), a query string
@@ -31,10 +24,8 @@ export function readInertiaPaths(): InertiaPaths | null {
 export function isInertiaUrl(
   url: string,
   current: Location | URL = window.location,
-  inertiaPaths: InertiaPaths | null = readInertiaPaths()
+  paths: RegExp[] = INERTIA_PATHS
 ): boolean {
-  if (!inertiaPaths) return false
-
   const target = new URL(url, current.href)
   if (target.origin !== current.origin) return false
 
@@ -42,19 +33,19 @@ export function isInertiaUrl(
   if (target.pathname === current.pathname && target.search === current.search)
     return false
 
-  const withoutLocale = removeLocale(target.pathname, inertiaPaths.locales)
+  const pathname = removeTrailingSlash(removeLocale(target.pathname))
 
-  return inertiaPaths.paths.some(
-    ({ pattern, localized }) =>
-      new RegExp(pattern).test(target.pathname) ||
-      (localized && new RegExp(pattern).test(withoutLocale))
-  )
+  return paths.some((path) => path.test(pathname))
 }
 
-function removeLocale(pathname: string, locales: string[]): string {
+function removeLocale(pathname: string): string {
   const [, first, ...rest] = pathname.split('/')
 
-  return locales.includes(first) ? `/${rest.join('/')}` : pathname
+  return LOCALES.includes(first) ? `/${rest.join('/')}` : pathname
+}
+
+function removeTrailingSlash(pathname: string): string {
+  return pathname.length > 1 ? pathname.replace(/\/$/, '') : pathname
 }
 
 // A visit that Turbo starts itself, such as Turbo.visit() or a redirect after

@@ -72,13 +72,4 @@ class AboutControllerTest < ActionDispatch::IntegrationTest
     assert_equal "true", response.headers["X-Inertia"]
     assert_equal "About/Show", response.parsed_body["component"]
   end
-
-  test "a HAML page's head lists the Inertia pages, so Turbo can load them with a full page load" do
-    get team_about_path
-
-    assert_select "meta[name=inertia-paths]" do |elements|
-      paths = JSON.parse(elements.first["content"])["paths"]
-      assert(paths.any? { |path| Regexp.new(path["pattern"]).match?("/about") })
-    end
-  end
 end

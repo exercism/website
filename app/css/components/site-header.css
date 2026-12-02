@@ -482,6 +482,18 @@ body.keyboard-navigation .nav-element:hover .arrow {
         & .user-menu-dropdown li.profile a {
             padding-inline-end: 52px;
         }
+
+        /* The bell, avatar and menu dots form one group at the end of the
+         * bar. The bell's wide desktop margin keeps it clear of the
+         * reputation badge, which phones don't show, and here it left the
+         * bell floating halfway along. The dots sit closer to the avatar
+         * than the bell does, since the two are one button. */
+        & .user-section .c-notification {
+            @apply me-20;
+        }
+        & .user-menu .c-avatar {
+            @apply me-8;
+        }
     }
     @media screen and (max-width: 410px) {
         & .user-menu,
@@ -495,6 +507,10 @@ body.keyboard-navigation .nav-element:hover .arrow {
         & .user-menu,
         & .explore-menu {
             @apply ms-12;
+        }
+        /* The menu button's own margin and padding now make the gap. */
+        & .user-section .c-notification {
+            @apply me-0;
         }
     }
     @media screen and (max-width: 340px) {

@@ -12,7 +12,7 @@ class Forum::UploadTest < ActiveSupport::TestCase
     upload = Forum::Upload.new(user: create(:user), file:)
 
     refute upload.valid?
-    assert_includes upload.errors[:file], "must be a PNG, JPEG, GIF or WebP image"
+    assert_includes upload.errors[:file], "must be a PNG, JPEG, GIF, WebP or SVG image"
   end
 
   private

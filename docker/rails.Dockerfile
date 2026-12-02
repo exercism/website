@@ -88,8 +88,9 @@ FROM ruby:4.0.7-bookworm AS runtime
 ENV RAILS_ENV=production
 ENV NODE_ENV=production
 
+# librsvg2-bin provides rsvg-convert, which turns forum SVG uploads into PNGs.
 RUN apt-get update && \
-    apt-get install -y graphicsmagick libvips42
+    apt-get install -y graphicsmagick libvips42 librsvg2-bin
 
 RUN groupadd -g 2222 exercism-git
 RUN usermod -a -G exercism-git root

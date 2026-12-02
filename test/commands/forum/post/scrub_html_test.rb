@@ -59,6 +59,32 @@ class Forum::Post::ScrubHTMLTest < ActiveSupport::TestCase
     end
   end
 
+  test "keeps a time's date and date-time" do
+    assert_includes Forum::Post::RenderMarkdown.(%(<time datetime="2026-12-02T10:00:00Z">2 Dec 2026, 10:00 UTC</time>)),
+      %(<time datetime="2026-12-02T10:00:00Z">2 Dec 2026, 10:00 UTC</time>)
+    assert_includes Forum::Post::RenderMarkdown.(%(<time datetime="2026-12-02">2 Dec 2026</time>)),
+      %(<time datetime="2026-12-02">2 Dec 2026</time>)
+    assert_includes Forum::Post::RenderMarkdown.(%(<time datetime="2026-12-02T19:00:00+09:00">x</time>)),
+      %(<time datetime="2026-12-02T19:00:00+09:00">x</time>)
+  end
+
+  [
+    "next tuesday", "2026-02-30", "2026-13-01", "2026-12-02T25:00:00Z", "2026-12-02T10:00:00",
+    "javascript:alert(1)", " 2026-12-02"
+  ].each do |value|
+    test "strips the datetime #{value.inspect}" do
+      html = Forum::Post::RenderMarkdown.(%(<time datetime="#{value}">x</time>))
+
+      assert_includes html, "<time>x</time>"
+    end
+  end
+
+  test "strips a datetime that isn't on a time" do
+    html = Forum::Post::RenderMarkdown.(%(<span datetime="2026-12-02">x</span>))
+
+    refute_includes html, "datetime"
+  end
+
   test "leaves video links as links" do
     %w[
       https://player.vimeo.com/video/12345

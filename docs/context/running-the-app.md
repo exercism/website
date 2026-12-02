@@ -5,8 +5,8 @@
 - Install Ruby 4.0.7 (REQUIRED - other versions will cause dependency conflicts)
 - Install Node.js (validated with v20.19.4) and pnpm 12 or later (`package.json` pins the exact version)
 - Install PostgreSQL 18, Redis, and Docker
-- macOS: `brew install libgit2 cmake pkg-config anycable-go hivemind node pnpm postgresql@18 redis docker`
-- Ubuntu: `sudo apt-get install software-properties-common libpq-dev cmake ruby-dev ruby-bundler ruby-railties libvips nodejs postgresql redis-server docker.io`, then install pnpm (https://pnpm.io/installation)
+- macOS: `brew install libgit2 cmake pkg-config anycable-go hivemind node pnpm postgresql@18 redis docker librsvg`
+- Ubuntu: `sudo apt-get install software-properties-common libpq-dev cmake ruby-dev ruby-bundler ruby-railties libvips librsvg2-bin nodejs postgresql redis-server docker.io`, then install pnpm (https://pnpm.io/installation)
 
 ## Bootstrap Dependencies
 

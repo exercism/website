@@ -15,18 +15,21 @@ class CommunityControllerTest < ActionDispatch::IntegrationTest
     assert_response :ok
   end
 
-  test "lists the top public forum threads" do
+  test "lists the two latest public forum threads, by their most recent post" do
     poster = create :user, handle: "poster"
-    top = create :forum_thread, title: "The most liked thread", likes_count: 5
-    create :forum_thread, title: "A staff thread", likes_count: 9, category: create(:forum_category, :staff_only)
-    create :forum_thread, title: "A deleted thread", likes_count: 9, deleted_at: Time.current
-    top.update!(last_post_user: poster)
+    latest = create :forum_thread, title: "The latest thread", last_posted_at: 1.hour.ago, last_post_user: poster
+    recent = create :forum_thread, title: "A recent thread", last_posted_at: 2.hours.ago
+    create :forum_thread, title: "An older but popular thread", last_posted_at: 3.days.ago, likes_count: 9
+    create :forum_thread, title: "A staff thread", last_posted_at: 1.minute.ago, category: create(:forum_category, :staff_only)
+    create :forum_thread, title: "A deleted thread", last_posted_at: 1.minute.ago, deleted_at: Time.current
 
     get community_path
 
     assert_response :ok
-    assert_select "a[href='#{forum_thread_path(top.slug, top)}']", text: /The most liked thread/
+    assert_select "a[href='#{forum_thread_path(latest.slug, latest)}']", text: /The latest thread/
+    assert_select "a[href='#{forum_thread_path(recent.slug, recent)}']", text: /A recent thread/
     assert_select "a", text: /Latest post by poster/
+    assert_select "a", text: /An older but popular thread/, count: 0
     assert_select "a", text: /A staff thread/, count: 0
     assert_select "a", text: /A deleted thread/, count: 0
   end

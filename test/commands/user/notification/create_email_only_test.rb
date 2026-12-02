@@ -53,4 +53,16 @@ class User::Notifications::CreateEmailOnlyTest < ActiveSupport::TestCase
 
     assert_equal n_1, User::Notification::CreateEmailOnly.(user, type, **params)
   end
+
+  test "sends the email immediately without a delay" do
+    user = create :user
+    discussion = create(:mentor_discussion)
+
+    notification = nil
+    assert_no_enqueued_jobs(only: MandateJob) do
+      notification = User::Notification::CreateEmailOnly.(user, :mentor_started_discussion, discussion:)
+    end
+
+    assert_equal "sent", notification.reload.email_status
+  end
 end

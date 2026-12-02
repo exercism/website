@@ -33,6 +33,20 @@
   GRANT ALL PRIVILEGES ON `exercism\_test\_%`.* TO 'exercism'@'localhost';
   ```
 
+- `MYSQL_TEST_DATABASE` sets the name of the MySQL test database (default `exercism_test`), for running the suite against a database that other checkouts don't use.
+
+- To run on Postgres instead of MySQL, set `DATABASE_ADAPTER=postgresql` (or `database_adapter: postgresql` in `Exercism.config`). Without either, the app uses MySQL. The Postgres databases are `exercism_pg_development` and `exercism_pg_test`, so they never clash with the MySQL ones:
+
+  ```sql
+  CREATE ROLE exercism LOGIN CREATEDB PASSWORD 'exercism';
+  ```
+
+  ```bash
+  DATABASE_ADAPTER=postgresql bin/rails db:create db:schema:load
+  ```
+
+  `POSTGRES_HOST`, `POSTGRES_PORT`, `POSTGRES_USER` and `POSTGRES_PASSWORD` override the defaults (or set `postgres_master_endpoint`, `postgres_port`, `postgres_username` and `postgres_password` in the config). `db/schema.rb` is dumped from MySQL and loads on Postgres through `lib/postgres_schema_compat.rb`. Code that needs different SQL on each database goes through `lib/database_adapter.rb`.
+
 - Start required Docker services:
 
   ```bash

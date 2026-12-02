@@ -24,9 +24,9 @@ module DatabaseAdapter
     postgres? ? "json_array_length(#{column})" : "JSON_LENGTH(#{column})"
   end
 
-  # The number of seconds from one datetime column to another.
+  # The whole number of seconds from one datetime column to another.
   def seconds_between(from, to)
-    postgres? ? "EXTRACT(EPOCH FROM (#{to} - #{from}))" : "TIMESTAMPDIFF(SECOND, #{from}, #{to})"
+    postgres? ? "TRUNC(EXTRACT(EPOCH FROM (#{to} - #{from})))::bigint" : "TIMESTAMPDIFF(SECOND, #{from}, #{to})"
   end
 
   # A datetime column as "YYYY-MM-DD".

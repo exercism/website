@@ -8,8 +8,8 @@ import { deleteThreadPath, postPath } from '@/utils/forum/urls'
 import { TrashIcon } from '../icons'
 import styles from './PostActions.module.css'
 
-// Deleting the opening post deletes the thread. The server sends the author
-// back to the thread, which then shows what they deleted as deleted.
+// Deleting a reply leaves a placeholder in its place. Deleting the opening
+// post deletes the thread, and the server sends the author to its category.
 export function DeletePostButton({
   post,
   thread,
@@ -28,7 +28,6 @@ export function DeletePostButton({
       return false
     }
     const options = {
-      preserveScroll: true,
       onStart: () => setBusy(true),
       onFinish: () => setBusy(false),
       onError: (errors: Record<string, string>) => {
@@ -42,6 +41,7 @@ export function DeletePostButton({
     } else {
       router.delete(postPath(post), {
         ...options,
+        preserveScroll: true,
         only: [...THREAD_POSTS_PROPS, 'thread'],
       })
     }
@@ -65,8 +65,8 @@ export function DeletePostButton({
         title={isOpeningPost ? 'Delete this thread?' : 'Delete this post?'}
         description={
           isOpeningPost
-            ? "Deleting the opening post deletes the whole thread, with everyone's replies. Only you will still be able to see it. You can't undo this."
-            : "Only you will still be able to see it. You can't undo this."
+            ? "Deleting the opening post deletes the whole thread. You can't undo this."
+            : "It will show as deleted by its author. You can't undo this."
         }
         confirmLabel={isOpeningPost ? 'Delete thread' : 'Delete post'}
         confirmButtonClass="btn-alert"

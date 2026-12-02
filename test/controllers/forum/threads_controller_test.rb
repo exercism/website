@@ -31,44 +31,51 @@ class Forum::ThreadsControllerTest < ActionDispatch::IntegrationTest
   test "has what the signed-in user can do" do
     sign_in!
     thread = create :forum_thread, user: @current_user
-    mine = create :forum_post, thread:, user: @current_user
+    first = create :forum_post, thread:, user: @current_user
     theirs = create(:forum_post, thread:)
+    reply = create :forum_post, thread:, user: @current_user
     Forum::Post::Like.(theirs, @current_user)
 
     get forum_thread_path(thread.slug, thread)
 
     assert_inertia_props(
       viewer_state: {
-        liked_post_ids: [theirs.id], editable_post_ids: [mine.id], deletable_post_ids: [mine.id], can_mark_solution: true
+        liked_post_ids: [theirs.id], editable_post_ids: [first.id, reply.id], deletable_post_ids: [reply.id],
+        can_mark_solution: true
       }
     )
   end
 
-  test "hides deleted posts from everyone but their author, who sees them marked" do
+  test "a deleted reply is a placeholder for everyone but staff, its author included" do
     thread = create :forum_thread
     create(:forum_post, thread:)
-    deleted = create :forum_post, thread:, deleted_at: Time.current
+    deleted = create :forum_post, thread:, content_markdown: "Secret", deleted_at: Time.current
 
-    get forum_thread_path(thread.slug, thread)
-    assert_equal([1], inertia.props[:posts][:results].map { |p| p[:number] })
+    [nil, deleted.user].each do |user|
+      sign_in!(user) if user
+      get forum_thread_path(thread.slug, thread)
 
-    sign_in! deleted.user
+      placeholder = inertia.props[:posts][:results].second
+      assert_equal [2, true, nil, ""], placeholder.values_at(:number, :is_deleted, :author, :content_markdown)
+    end
+
+    sign_in! create(:user, roles: [:maintainer_admin])
     get forum_thread_path(thread.slug, thread)
-    assert_equal([[1, false], [2, true]], inertia.props[:posts][:results].map { |p| [p[:number], p[:is_deleted]] })
+    assert_equal "Secret", inertia.props[:posts][:results].second[:content_markdown]
   end
 
-  test "a deleted thread is a 404 for everyone but its author" do
+  test "a deleted thread is a 404 for everyone but staff, its author included" do
     thread = create :forum_thread, deleted_at: Time.current
     create(:forum_post, thread:, user: thread.user)
 
     get forum_thread_path(thread.slug, thread)
     assert_response :not_found
 
-    sign_in! create(:user, roles: [:maintainer_admin])
+    sign_in! thread.user
     get forum_thread_path(thread.slug, thread)
     assert_response :not_found
 
-    sign_in! thread.user
+    sign_in! create(:user, roles: [:maintainer_admin])
     get forum_thread_path(thread.slug, thread)
     assert_response :ok
     assert inertia.props[:thread][:is_deleted]
@@ -216,8 +223,20 @@ class Forum::ThreadsControllerTest < ActionDispatch::IntegrationTest
 
     delete forum_destroy_thread_path(thread), headers: { "X-Inertia" => "true" }
 
-    assert_redirected_to forum_thread_path(thread.slug, thread)
+    assert_redirected_to forum_category_path(thread.category.slug)
     assert thread.reload.deleted?
+  end
+
+  test "the author can't delete a thread once someone else has replied" do
+    sign_in!
+    thread = create :forum_thread, user: @current_user
+    create(:forum_post, thread:, user: @current_user)
+    create(:forum_post, thread:)
+
+    delete forum_destroy_thread_path(thread), headers: { "X-Inertia" => "true" }
+
+    assert_equal I18n.t("forum.errors.thread_has_replies"), inertia_errors[:base]
+    refute thread.reload.deleted?
   end
 
   test "other users can't delete a thread" do

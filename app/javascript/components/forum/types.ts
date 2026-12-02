@@ -55,7 +55,7 @@ export interface ForumThreadSummary {
 
 export interface ForumThread extends ForumThreadSummary {
   solution_post: { id: number; number: number } | null
-  // Only the thread's author can see a deleted thread.
+  // Only staff can see a deleted thread.
   is_deleted: boolean
 }
 
@@ -75,7 +75,8 @@ export interface ForumPost {
   is_solution: boolean
   created_at: string
   edited_at: string | null
-  // Only the post's author can see a deleted post.
+  // Everyone but staff gets a deleted post as a placeholder, with no author
+  // or content.
   is_deleted: boolean
 }
 

@@ -38,4 +38,28 @@ class Forum::Post::CreateTest < ActiveSupport::TestCase
 
     assert_raises(Forum::ThreadClosedError) { Forum::Post::Create.(thread, create(:user), "Hi") }
   end
+
+  test "numbers the post after a deleted one" do
+    thread = create :forum_thread
+    create(:forum_post, thread:)
+    Forum::Post::Delete.(create(:forum_post, thread:))
+
+    post = Forum::Post::Create.(thread.reload, create(:user), "A reply")
+
+    assert_equal 3, post.number
+    assert_equal 2, thread.reload.posts_count
+  end
+
+  test "rejects replies to deleted threads" do
+    thread = create :forum_thread, deleted_at: Time.current
+
+    assert_raises(Forum::ThreadDeletedError) { Forum::Post::Create.(thread, thread.user, "Hi") }
+  end
+
+  test "rejects a reply to a deleted post" do
+    thread = create :forum_thread
+    deleted = create :forum_post, thread:, deleted_at: Time.current
+
+    assert_raises(Forum::PostDeletedError) { Forum::Post::Create.(thread, create(:user), "Hi", reply_to_post: deleted) }
+  end
 end

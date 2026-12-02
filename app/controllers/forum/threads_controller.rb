@@ -1,9 +1,10 @@
 class Forum::ThreadsController < Forum::BaseController
-  before_action :authenticate_user!, only: %i[new create]
-  before_action :ensure_onboarded!, only: %i[new create]
+  before_action :authenticate_user!, only: %i[new create destroy]
+  before_action :ensure_onboarded!, only: %i[new create destroy]
   rate_limit_for_user :forum_threads, max: 5, within: 10.minutes, only: :create
+  rate_limit_for_user :forum_deletes, max: 10, within: 1.minute, only: :destroy
 
-  before_action -> { use_thread!(params[:id]) }, only: :show
+  before_action -> { use_thread!(params[:id]) }, only: %i[show destroy]
   before_action :redirect_to_canonical_slug!, only: :show
   before_action :cache_public_page!, only: :show
 
@@ -36,6 +37,14 @@ class Forum::ThreadsController < Forum::BaseController
     redirect_to forum_thread_path(thread.slug, thread)
   end
 
+  # The author goes back to the thread, which now says it has been deleted.
+  def destroy
+    return redirect_back_with_error!(:thread_not_deletable) unless @thread.deletable_by?(current_user)
+
+    Forum::Thread::Delete.(@thread)
+    redirect_to forum_thread_path(@thread.slug, @thread)
+  end
+
   private
   # The slug is only there for people. Old and mistyped ones go to the real one.
   def redirect_to_canonical_slug!
@@ -45,5 +54,5 @@ class Forum::ThreadsController < Forum::BaseController
   end
 
   memoize
-  def posts = Forum::Post::RetrieveForThread.(@thread, page: params[:page], post_number: params[:post_number])
+  def posts = Forum::Post::RetrieveForThread.(@thread, current_user, page: params[:page], post_number: params[:post_number])
 end

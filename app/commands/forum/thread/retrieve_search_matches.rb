@@ -16,6 +16,6 @@ class Forum::Thread::RetrieveSearchMatches
   private
   def matching_posts
     match = ApplicationRecord.sanitize_sql_array(["MATCH(content_markdown) AGAINST(? IN NATURAL LANGUAGE MODE)", query.to_s.squish])
-    Forum::Post.where(thread_id: thread_ids).where(Arel.sql(match)).select("forum_posts.*, #{match} AS score").to_a
+    Forum::Post.not_deleted.where(thread_id: thread_ids).where(Arel.sql(match)).select("forum_posts.*, #{match} AS score").to_a
   end
 end

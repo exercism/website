@@ -110,7 +110,9 @@ class ApplicationController < ActionController::Base
     return yield unless user_signed_in?
     return yield unless request.get?
     return yield unless is_navigational_format?
-    return yield if request.xhr?
+    # An Inertia visit is an XHR, but it is a navigation to a page, so it
+    # marks that page's notifications as read like a full page load does.
+    return yield if request.xhr? && !request.inertia?
 
     begin
       future = Concurrent::Promises.future do

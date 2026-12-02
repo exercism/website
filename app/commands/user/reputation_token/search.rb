@@ -46,7 +46,7 @@ class User::ReputationToken::Search
     @tokens = @tokens.joins(:exercise, :track)
     criteria.strip.split(" ").each do |crit|
       @tokens = @tokens.where(
-        "exercises.title LIKE ? OR tracks.title LIKE ?",
+        "exercises.title #{DatabaseAdapter.like} ? OR tracks.title #{DatabaseAdapter.like} ?",
         "#{crit}%",
         "#{crit}%"
       )

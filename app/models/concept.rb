@@ -54,7 +54,7 @@ class Concept < ApplicationRecord
   }
 
   after_destroy do
-    SiteUpdates::NewConceptUpdate.where(%(params LIKE "%gid://website/Concept/#{id}%")).destroy_all
+    SiteUpdates::NewConceptUpdate.where("params #{DatabaseAdapter.like} ?", "%gid://website/Concept/#{id}%").destroy_all
   end
 
   delegate :about, :introduction, :links, to: :git

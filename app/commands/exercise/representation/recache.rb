@@ -73,8 +73,7 @@ class Exercise::Representation::Recache
   # exit. Forcing the ranking index restores materialise-then-reverse-scan,
   # which stops at the first match: 22.08s -> 0.09s.
   def prestigious_solution
-    user_id = UserTrack.
-      from('user_tracks FORCE INDEX (index_user_tracks_track_reputation_user)').
+    user_id = ranked_user_tracks.
       where(track_id: exercise.track_id).
       # This condition is load-bearing for *performance*, not just for the
       # oldest_solution fallback below. Without it the optimiser abandons
@@ -88,6 +87,13 @@ class Exercise::Representation::Recache
     return oldest_solution unless user_id
 
     representation.published_solutions.find_by!(user_id:)
+  end
+
+  # Postgres has no index hints, so it relies on its own planner here.
+  def ranked_user_tracks
+    return UserTrack if DatabaseAdapter.postgres?
+
+    UserTrack.from('user_tracks FORCE INDEX (index_user_tracks_track_reputation_user)')
   end
 
   memoize

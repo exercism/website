@@ -47,8 +47,8 @@ class User::ReputationPeriod::UpdateReputation
       User::ReputationPeriod.where(id: period.id).
         update_all(%{
           dirty = false,
-          reputation = IFNULL((#{update_reputation_sql}), 0),
-          num_tokens = IFNULL((#{update_num_tokens_sql}), 0)
+          reputation = COALESCE((#{update_reputation_sql}), 0),
+          num_tokens = COALESCE((#{update_num_tokens_sql}), 0)
         })
     end
 

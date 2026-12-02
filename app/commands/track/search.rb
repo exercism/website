@@ -34,7 +34,7 @@ class Track::Search
     tags.each do |tag|
       # The correct SQL for this is:
       # JSON_CONTAINS(tags, '"tag"', '$')
-      @tracks = @tracks.where("JSON_CONTAINS(tags, ?, '$')", %("#{tag}"))
+      @tracks = @tracks.where(DatabaseAdapter.json_contains("tags"), %("#{tag}"))
     end
   end
 

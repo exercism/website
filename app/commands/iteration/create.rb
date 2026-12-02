@@ -7,7 +7,7 @@ class Iteration::Create
     time = Time.now.utc.to_formatted_s(:db)
     id = Iteration.connection.insert(%{
       INSERT INTO iterations (uuid, solution_id, submission_id, idx, created_at, updated_at)
-      SELECT "#{SecureRandom.compact_uuid}", #{solution.id}, #{submission.id}, (COUNT(*) + 1), "#{time}", "#{time}"
+      SELECT '#{SecureRandom.compact_uuid}', #{solution.id}, #{submission.id}, (COUNT(*) + 1), '#{time}', '#{time}'
       FROM iterations where solution_id = #{solution.id}
     })
 

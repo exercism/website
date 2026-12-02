@@ -48,7 +48,7 @@ class Solution::SearchFavorites
   def filter_criteria!
     return if @criteria.blank?
 
-    @favorites = @favorites.joins(solution: :user).where("users.handle LIKE ?", "%#{criteria}%")
+    @favorites = @favorites.joins(solution: :user).where("users.handle #{DatabaseAdapter.like} ?", "%#{criteria}%")
   end
 
   memoize

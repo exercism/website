@@ -78,7 +78,13 @@ end
 # database (as in CI), the first user built by a factory would get id 1 and
 # silently become the system user. We start the ids after it so that only
 # `create :user, :system` creates the system user.
-ActiveRecord::Base.connection.execute("ALTER TABLE users AUTO_INCREMENT = #{User::SYSTEM_USER_ID + 1}")
+if /postg/i.match?(ActiveRecord::Base.connection.adapter_name)
+  ActiveRecord::Base.connection.execute(
+    "SELECT setval(pg_get_serial_sequence('users', 'id'), #{User::SYSTEM_USER_ID + 1}, false)"
+  )
+else
+  ActiveRecord::Base.connection.execute("ALTER TABLE users AUTO_INCREMENT = #{User::SYSTEM_USER_ID + 1}")
+end
 
 # Require the support helper files
 Dir.foreach(Rails.root / "test" / "support") do |path|

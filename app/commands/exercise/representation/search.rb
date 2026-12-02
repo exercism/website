@@ -84,8 +84,8 @@ class Exercise::Representation::Search
 
   memoize
   def exercise_ids
-    relation = Exercise.where('title LIKE ?', "%#{criteria}%").
-      or(Exercise.where('slug LIKE ?', "%#{criteria}%"))
+    relation = Exercise.where("title #{DatabaseAdapter.like} ?", "%#{criteria}%").
+      or(Exercise.where("slug #{DatabaseAdapter.like} ?", "%#{criteria}%"))
     relation = relation.where(track_id: track) if track
     relation.pluck(:id)
   end

@@ -11,7 +11,7 @@ module Badges
 
     def award_to?(user)
       user.iterations.
-        where('DAYOFYEAR(iterations.created_at) IN (1, 2, 365, 366)').
+        where("#{DatabaseAdapter.day_of_year('iterations.created_at')} IN (1, 2, 365, 366)").
         exists?
     end
 

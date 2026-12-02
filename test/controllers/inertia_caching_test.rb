@@ -39,3 +39,26 @@ class InertiaAboutCachingTest < ActionDispatch::IntegrationTest
     assert_equal "private, no-store", response.headers["Cache-Control"]
   end
 end
+
+# inertia_rails would set an XSRF-TOKEN cookie on HTML responses, and a cookie
+# stops Cloudflare caching a page.
+class InertiaXsrfCookieTest < ActionDispatch::IntegrationTest
+  setup do
+    @forgery_protection = ActionController::Base.allow_forgery_protection
+    ActionController::Base.allow_forgery_protection = true
+  end
+
+  teardown do
+    ActionController::Base.allow_forgery_protection = @forgery_protection
+  end
+
+  test "no page sets an XSRF-TOKEN cookie" do
+    get about_path, headers: { "Accept" => "text/html" }
+    assert_response :ok
+    refute_includes response.headers["Set-Cookie"].to_s, "XSRF-TOKEN"
+
+    get team_about_path, headers: { "Accept" => "text/html" }
+    assert_response :ok
+    refute_includes response.headers["Set-Cookie"].to_s, "XSRF-TOKEN"
+  end
+end

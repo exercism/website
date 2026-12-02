@@ -1,14 +1,11 @@
 import React from 'react'
-import { createInertiaApp, http, router } from '@inertiajs/react'
+import { createInertiaApp } from '@inertiajs/react'
 import { initSentry } from '@/utils/sentry'
 import { PageProvider } from '@/inertia/PageProvider'
-import { updateCsrfMetaTag, withCsrfToken } from '@/inertia/csrf'
 import { initPageLoadFallback } from '@/inertia/page-load-fallback'
 
 if (typeof window !== 'undefined') {
   initSentry()
-  http.onRequest(withCsrfToken)
-  router.on('navigate', (event) => updateCsrfMetaTag(event.detail.page))
   initPageLoadFallback()
 }
 

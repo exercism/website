@@ -24,7 +24,9 @@ export default function PaymentPending({
     return response.json()
   }
 
-  const { data } = useQuery(['paypalStatus'], fetchPaymentPending, {
+  const { data } = useQuery({
+    queryKey: ['paypalStatus'],
+    queryFn: fetchPaymentPending,
     refetchInterval: 1000,
   })
 

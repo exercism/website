@@ -26,7 +26,7 @@ export function useTimeout(
   const [startTimer, setStartTimer] = useState(false)
 
   useEffect(() => {
-    let intervalId: NodeJS.Timer | null = null
+    let intervalId: ReturnType<typeof setInterval> | null = null
 
     if (!timeoutReached && startTimer) {
       intervalId = setInterval(() => {

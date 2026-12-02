@@ -43,7 +43,7 @@ export default function LanguagePreferenceForm({
         languages={languages}
         comingSoonLanguages={comingSoonLanguages}
         locale={locale}
-        saving={status === 'loading'}
+        saving={status === 'pending'}
         onSelect={select}
       />
     </form>

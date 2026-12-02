@@ -430,10 +430,6 @@
     --c-concept-map-line-available: #dce3ef;
     --c-concept-map-line-locked: #c9c8d7;
     --c-concept-map-line-faded: #d2ddf3;
-
-    img.c-img-dark-theme {
-        display: none;
-    }
 }
 
 body.namespace-.controller-insiders.theme-light,
@@ -719,13 +715,6 @@ body.namespace-.controller-insiders.theme-light,
     --c-concept-map-line-faded: #d2ddf3;
 
     --lockedColor: var(--backgroundColorEDAvailable);
-
-    img.c-img-invertible {
-        filter: invert(100%);
-    }
-    img.c-img-light-theme {
-        display: none;
-    }
 }
 
 /* =============== SYSTEM =============== */
@@ -784,7 +773,7 @@ html {
     /* negate the filter */
     /* img:not(#site-header .c-icon):not(.theme-preference-form-button
             .c-icon):not(#page-insiders .feature .c-icon), */
-    img:not(.c-icon):not(.logo):not(.c-icon.graphic):not(.c-icon.--hex img):not(#page-journey .c-track-icon),
+    img:not(.c-icon):not(.logo):not(.c-icon.graphic):not(.c-icon.--hex img):not(#page-journey .c-track-icon):not(.c-img-invertible),
     /* .c-icon.graphic, */
     img[src*="/assets/graphics"],
     .img,
@@ -933,5 +922,60 @@ html {
 
     .nav-dropdown-track-list {
         @apply gap-8;
+    }
+}
+
+/* =============== THEMED IMAGES =============== */
+
+/*
+ * Markdown images can come in a light and a dark variant, or as one
+ * "invertible" image that dark themes invert (see Markdown::RenderHTML).
+ *
+ * These rules select the light and dark themes with [class~="..."] instead of
+ * a class selector on purpose. @inline copies every rule whose selector
+ * contains ".theme-light" or ".theme-dark" for each theme that inlines it,
+ * and puts the copies outside the media queries in SYSTEM. The system theme
+ * then got the light and the dark rules at once, which hid both variants.
+ *
+ * Accessibility dark inverts the whole page and then inverts most images back,
+ * so it shows the dark variant as it is, and leaves invertible images inverted
+ * (see the "negate the filter" rule above).
+ */
+[class~="theme-light"],
+.theme-sepia {
+    img.c-img-dark-theme {
+        display: none;
+    }
+}
+
+body.namespace-.controller-insiders[class~="theme-light"],
+[class~="theme-dark"],
+.theme-accessibility-dark {
+    img.c-img-light-theme {
+        display: none;
+    }
+}
+
+body.namespace-.controller-insiders[class~="theme-light"],
+[class~="theme-dark"] {
+    img.c-img-invertible {
+        filter: invert(100%);
+    }
+}
+
+@media (prefers-color-scheme: light) {
+    .theme-system img.c-img-dark-theme {
+        display: none;
+    }
+}
+
+@media (prefers-color-scheme: dark) {
+    .theme-system {
+        img.c-img-light-theme {
+            display: none;
+        }
+        img.c-img-invertible {
+            filter: invert(100%);
+        }
     }
 }

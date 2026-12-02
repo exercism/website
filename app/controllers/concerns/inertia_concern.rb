@@ -17,6 +17,9 @@ module InertiaConcern
       condition = binding.local_variable_get(:if)
 
       inertia_config(ssr_enabled: lambda {
+        # A process without an SSR server (see config/puma.rb) renders in the
+        # browser at once, and doesn't try a connection and report an error.
+        next false if ENV["DISABLE_INERTIA_SSR"] == "true"
         next false if only.any? && only.exclude?(action_name)
         next false if except.include?(action_name)
 

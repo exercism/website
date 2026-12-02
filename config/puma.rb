@@ -40,4 +40,9 @@ plugin :tmp_restart
 # Runs the Inertia SSR server (vite-ssr/ssr.mjs) alongside Puma, and restarts
 # it if it dies. With the Vite dev server running, Vite renders instead, so in
 # development this does nothing.
-plugin :inertia_ssr
+#
+# Only the website service needs it. The API service uses the same image and
+# the same Puma config, and has no use for SSR, so its task definition sets
+# DISABLE_INERTIA_SSR=true to stop it starting a Node process. This file loads
+# before Rails does in some setups, so it uses plain Ruby.
+plugin :inertia_ssr unless ENV["DISABLE_INERTIA_SSR"] == "true"

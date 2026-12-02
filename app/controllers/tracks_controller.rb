@@ -48,7 +48,7 @@ class TracksController < ApplicationController
 
     @recent_solutions = UserTrack::RetrieveRecentlyActiveSolutions.(@user_track)
     @updates = SiteUpdate.published.for_track(@track).sorted.limit(10).includes(:author)
-    @forum_threads = Discourse::RetrieveThreads.(track: @track, count: 3)
+    @forum_threads = Forum::Thread::RetrieveForTrack.(@track, count: 3)
     @docs = Document.where(track_id: @track.id)
   end
 

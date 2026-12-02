@@ -38,11 +38,41 @@ class TracksControllerTest < ActionDispatch::IntegrationTest
     create(:hello_world_exercise, track:)
     create(:user_track, user:, track:)
 
-    stub_latest_track_forum_threads(track)
+    get track_url(track)
+
+    assert_response :ok
+  end
+
+  test "show: lists the track's forum threads and links to its category" do
+    track = create :track, active: true, slug: "ruby"
+    create(:hello_world_exercise, track:)
+    category = create :forum_category, slug: "ruby", parent: create(:forum_category, slug: "programming")
+    thread = create(:forum_thread, category:, title: "Help with Ruby blocks")
+    create :forum_thread, title: "Unrelated thread"
+    user = create :user
+    create(:user_track, user:, track:)
+    sign_in!(user)
 
     get track_url(track)
 
     assert_response :ok
+    assert_select "a[href='#{forum_thread_path(thread.slug, thread)}']", text: /Help with Ruby blocks/
+    assert_select "a[href='#{forum_subcategory_path('programming', 'ruby')}']"
+    assert_select "a", text: /Unrelated thread/, count: 0
+  end
+
+  test "show: has no forum section if the track has no forum category" do
+    track = create :track, active: true
+    create(:hello_world_exercise, track:)
+    create :forum_thread
+    user = create :user
+    create(:user_track, user:, track:)
+    sign_in!(user)
+
+    get track_url(track)
+
+    assert_response :ok
+    assert_select "section h3", text: "From the Forum…", count: 0
   end
 
   test "show: 404s silently for inactive track and user is not a maintainer" do
@@ -65,7 +95,6 @@ class TracksControllerTest < ActionDispatch::IntegrationTest
     create(:hello_world_exercise, track:)
     create(:user_track, user:, track:)
 
-    stub_latest_track_forum_threads(track)
     sign_in!(user)
 
     with_caching do

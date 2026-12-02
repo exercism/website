@@ -100,13 +100,14 @@
           %h3.text-h4.mb-12= t('.forum_section.title')
           .flex.flex-col.gap-8.mb-20
             - forum_threads.each do |thread|
-              = link_to thread.url, class: 'flex items-start bg-backgroundColorA px-16 py-12 shadow-base hover:shadow-smZ1 rounded-5 mb-8' do
-                = image_tag thread.poster_avatar_url, alt: "", class: 'me-8 h-[32px] w-[32px] rounded-circle'
+              - poster = thread.last_post_user || thread.user
+              = link_to forum_thread_path(thread.slug, thread), class: 'flex items-start bg-backgroundColorA px-16 py-12 shadow-base hover:shadow-smZ1 rounded-5 mb-8' do
+                = image_tag poster.avatar_url, alt: "", class: 'me-8 h-[32px] w-[32px] rounded-circle'
                 .flex.flex-col.mr-auto
                   %h5.text-h6= thread.title
                   .text-textColor6.leading-150
-                    = t('.forum_section.latest_by', poster_username: thread.poster_username)
-          = render ViewComponents::ProminentLink.new(t('.forum_section.explore_forum_link', track_title: track.title), "https://forum.exercism.org/c/programming/#{track.slug}", with_bg: true, external: true, css_class: 'mb-12')
+                    = t('.forum_section.latest_by', poster_username: poster.handle)
+          = render ViewComponents::ProminentLink.new(t('.forum_section.explore_forum_link', track_title: track.title), forum_subcategory_path("programming", track.slug), with_bg: true, css_class: 'mb-12')
 
       - if docs.present?
         %section

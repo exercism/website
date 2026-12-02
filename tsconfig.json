@@ -11,6 +11,7 @@
     "noImplicitAny": false,
     "noEmit": true,
     "skipLibCheck": true,
+    "types": ["jest", "testing-library__jest-dom"],
     "paths": {
       "@/*": ["./app/javascript/*"]
     }

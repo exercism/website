@@ -68,17 +68,14 @@ class Payments::Stripe::PaymentIntent::HandleSuccess
   end
 
   memoize
-  def invoice
-    return unless payment_intent.invoice
-
-    Stripe::Invoice.retrieve(payment_intent.invoice)
-  end
+  def invoice = Payments::Stripe::PaymentIntent::RetrieveInvoice.(payment_intent.id)
 
   memoize
   def subscription_data
-    return unless invoice&.subscription
+    subscription_id = invoice&.parent&.subscription_details&.subscription
+    return unless subscription_id
 
-    Stripe::Subscription.retrieve(invoice.subscription)
+    Stripe::Subscription.retrieve(subscription_id)
   end
 
   memoize

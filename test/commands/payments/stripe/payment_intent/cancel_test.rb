@@ -11,11 +11,8 @@ class Payments::Stripe::PaymentIntent::CancelTest < Payments::TestBase
     subscription_id = SecureRandom.uuid
     invoice_id = SecureRandom.uuid
     invoice = mock_stripe_invoice(invoice_id, subscription_id)
-    payment_intent = mock_stripe_payment_intent(
-      payment_intent_id,
-      invoice_id:,
-      customer: @customer_id
-    )
+    payment_intent = mock_stripe_payment_intent(payment_intent_id, customer: @customer_id)
+    stub_stripe_invoice_payment(payment_intent_id, invoice_id)
 
     Stripe::PaymentIntent.expects(:retrieve).with(payment_intent_id).returns(payment_intent)
     Stripe::Invoice.expects(:retrieve).with(invoice_id).returns(invoice)
@@ -30,11 +27,8 @@ class Payments::Stripe::PaymentIntent::CancelTest < Payments::TestBase
     subscription_id = SecureRandom.uuid
     invoice_id = SecureRandom.uuid
     invoice = mock_stripe_invoice(invoice_id, subscription_id, status: 'closed')
-    payment_intent = mock_stripe_payment_intent(
-      payment_intent_id,
-      invoice_id:,
-      customer: @customer_id
-    )
+    payment_intent = mock_stripe_payment_intent(payment_intent_id, customer: @customer_id)
+    stub_stripe_invoice_payment(payment_intent_id, invoice_id)
 
     Stripe::PaymentIntent.expects(:retrieve).with(payment_intent_id).returns(payment_intent)
     Stripe::Invoice.expects(:retrieve).with(invoice_id).returns(invoice)
@@ -46,10 +40,8 @@ class Payments::Stripe::PaymentIntent::CancelTest < Payments::TestBase
 
   test "cancels payments" do
     payment_intent_id = SecureRandom.uuid
-    payment_intent = mock_stripe_payment_intent(
-      payment_intent_id,
-      customer: @customer_id
-    )
+    payment_intent = mock_stripe_payment_intent(payment_intent_id, customer: @customer_id)
+    stub_stripe_invoice_payment(payment_intent_id, nil)
 
     Stripe::PaymentIntent.expects(:retrieve).with(payment_intent_id).returns(payment_intent)
     Stripe::PaymentIntent.expects(:cancel).with(payment_intent_id)
@@ -59,11 +51,8 @@ class Payments::Stripe::PaymentIntent::CancelTest < Payments::TestBase
 
   test "does nothing for another customer's payment intent" do
     payment_intent_id = SecureRandom.uuid
-    payment_intent = mock_stripe_payment_intent(
-      payment_intent_id,
-      invoice_id: SecureRandom.uuid,
-      customer: SecureRandom.uuid
-    )
+    payment_intent = mock_stripe_payment_intent(payment_intent_id, customer: SecureRandom.uuid)
+    Stripe::InvoicePayment.expects(:list).never
 
     Stripe::PaymentIntent.expects(:retrieve).with(payment_intent_id).returns(payment_intent)
     Stripe::Invoice.expects(:retrieve).never

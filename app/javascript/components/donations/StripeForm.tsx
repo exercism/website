@@ -2,6 +2,7 @@ import React from 'react'
 import ReCAPTCHA from 'react-google-recaptcha'
 import currency from 'currency.js'
 import { PaymentElement } from '@stripe/react-stripe-js'
+import type { StripePaymentElementOptions } from '@stripe/stripe-js'
 import { Icon } from '@/components/common'
 import { PaymentIntentType, useStripeForm } from './stripe-form/useStripeForm'
 import { generateStripeButtonText } from './stripe-form/utils'
@@ -57,11 +58,11 @@ export function StripeForm({
     trigger,
   })
 
-  const paymentElementOptions = {
+  const paymentElementOptions: StripePaymentElementOptions = {
     layout: {
       type: 'accordion',
       defaultCollapsed: false,
-      radios: true,
+      radios: 'always',
       spacedAccordionItems: false,
     },
   }
@@ -96,8 +97,6 @@ export function StripeForm({
       ) : null}
 
       <PaymentElement
-        // eslint-disable-next-line @typescript-eslint/ban-ts-comment
-        // @ts-ignore
         options={paymentElementOptions}
         onChange={handlePaymentElementChange}
       />

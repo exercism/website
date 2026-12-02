@@ -8,6 +8,7 @@ class Payments::Stripe::PaymentIntent::HandleSuccessTest < Payments::TestBase
 
   test "records a succeeded payment" do
     payment_intent = mock_stripe_payment_intent(SecureRandom.uuid, customer: @customer_id, status: "succeeded")
+    stub_stripe_invoice_payment(payment_intent.id, nil)
     Stripe::Checkout::Session.expects(:list).with({ payment_intent: payment_intent.id }).returns(OpenStruct.new(data: []))
 
     Payments::Stripe::Subscription::Create.expects(:call).never
@@ -18,6 +19,7 @@ class Payments::Stripe::PaymentIntent::HandleSuccessTest < Payments::TestBase
 
   test "retrieves the payment intent by id" do
     payment_intent = mock_stripe_payment_intent(SecureRandom.uuid, customer: @customer_id, status: "succeeded")
+    stub_stripe_invoice_payment(payment_intent.id, nil)
     Stripe::PaymentIntent.expects(:retrieve).with(payment_intent.id).returns(payment_intent)
     Stripe::Checkout::Session.expects(:list).returns(OpenStruct.new(data: []))
 
@@ -40,9 +42,8 @@ class Payments::Stripe::PaymentIntent::HandleSuccessTest < Payments::TestBase
   test "records a subscription and payment once the invoice is paid" do
     invoice_id = SecureRandom.uuid
     subscription_id = SecureRandom.uuid
-    payment_intent = mock_stripe_payment_intent(
-      SecureRandom.uuid, invoice_id:, customer: @customer_id, status: "succeeded"
-    )
+    payment_intent = mock_stripe_payment_intent(SecureRandom.uuid, customer: @customer_id, status: "succeeded")
+    stub_stripe_invoice_payment(payment_intent.id, invoice_id)
     invoice = mock_stripe_invoice(invoice_id, subscription_id, status: "paid")
     subscription_data = mock_stripe_subscription(subscription_id, 1500, status: "incomplete")
     Stripe::Invoice.expects(:retrieve).with(invoice_id).returns(invoice)
@@ -58,9 +59,8 @@ class Payments::Stripe::PaymentIntent::HandleSuccessTest < Payments::TestBase
   test "records a subscription and payment once the subscription is active" do
     invoice_id = SecureRandom.uuid
     subscription_id = SecureRandom.uuid
-    payment_intent = mock_stripe_payment_intent(
-      SecureRandom.uuid, invoice_id:, customer: @customer_id, status: "succeeded"
-    )
+    payment_intent = mock_stripe_payment_intent(SecureRandom.uuid, customer: @customer_id, status: "succeeded")
+    stub_stripe_invoice_payment(payment_intent.id, invoice_id)
     invoice = mock_stripe_invoice(invoice_id, subscription_id, status: "open")
     subscription_data = mock_stripe_subscription(subscription_id, 1500, status: "active")
     Stripe::Invoice.expects(:retrieve).with(invoice_id).returns(invoice)
@@ -75,9 +75,8 @@ class Payments::Stripe::PaymentIntent::HandleSuccessTest < Payments::TestBase
   test "does not record an unpaid subscription" do
     invoice_id = SecureRandom.uuid
     subscription_id = SecureRandom.uuid
-    payment_intent = mock_stripe_payment_intent(
-      SecureRandom.uuid, invoice_id:, customer: @customer_id, status: "succeeded"
-    )
+    payment_intent = mock_stripe_payment_intent(SecureRandom.uuid, customer: @customer_id, status: "succeeded")
+    stub_stripe_invoice_payment(payment_intent.id, invoice_id)
     invoice = mock_stripe_invoice(invoice_id, subscription_id, status: "open")
     subscription_data = mock_stripe_subscription(subscription_id, 1500, status: "incomplete")
     Stripe::Invoice.expects(:retrieve).with(invoice_id).returns(invoice)
@@ -99,6 +98,7 @@ class Payments::Stripe::PaymentIntent::HandleSuccessTest < Payments::TestBase
 
   test "tracks checkout_succeeded for a new one-off payment" do
     payment_intent = mock_stripe_payment_intent(SecureRandom.uuid, customer: @customer_id, status: "succeeded")
+    stub_stripe_invoice_payment(payment_intent.id, nil)
     payment_intent.amount = 1600
     payment_intent.metadata = { trigger: "beg_modal" }
     Stripe::Checkout::Session.expects(:list).returns(OpenStruct.new(data: []))
@@ -129,9 +129,8 @@ class Payments::Stripe::PaymentIntent::HandleSuccessTest < Payments::TestBase
     invoice_id = SecureRandom.uuid
     subscription_id = SecureRandom.uuid
     @user.data.update!(insiders_status: :active)
-    payment_intent = mock_stripe_payment_intent(
-      SecureRandom.uuid, invoice_id:, customer: @customer_id, status: "succeeded"
-    )
+    payment_intent = mock_stripe_payment_intent(SecureRandom.uuid, customer: @customer_id, status: "succeeded")
+    stub_stripe_invoice_payment(payment_intent.id, invoice_id)
     payment_intent.amount = 1000
     invoice = mock_stripe_invoice(invoice_id, subscription_id, status: "paid")
     invoice.billing_reason = "subscription_create"
@@ -164,9 +163,8 @@ class Payments::Stripe::PaymentIntent::HandleSuccessTest < Payments::TestBase
   test "does not track a subscription renewal" do
     invoice_id = SecureRandom.uuid
     subscription_id = SecureRandom.uuid
-    payment_intent = mock_stripe_payment_intent(
-      SecureRandom.uuid, invoice_id:, customer: @customer_id, status: "succeeded"
-    )
+    payment_intent = mock_stripe_payment_intent(SecureRandom.uuid, customer: @customer_id, status: "succeeded")
+    stub_stripe_invoice_payment(payment_intent.id, invoice_id)
     invoice = mock_stripe_invoice(invoice_id, subscription_id, status: "paid")
     invoice.billing_reason = "subscription_cycle"
     subscription_data = mock_stripe_subscription(subscription_id, 1000, status: "active")
@@ -183,6 +181,7 @@ class Payments::Stripe::PaymentIntent::HandleSuccessTest < Payments::TestBase
 
   test "does not track a payment that was already recorded" do
     payment_intent = mock_stripe_payment_intent(SecureRandom.uuid, customer: @customer_id, status: "succeeded")
+    stub_stripe_invoice_payment(payment_intent.id, nil)
     Stripe::Checkout::Session.expects(:list).returns(OpenStruct.new(data: []))
 
     existing = create(:payments_payment, user: @user)

@@ -23,7 +23,7 @@ class User::GenerateBootcampAffiliateCouponCode
   memoize
   def generate_coupon_code
     promo_code = Stripe::PromotionCode.create(
-      coupon: COUPON_ID,
+      promotion: { type: 'coupon', coupon: COUPON_ID },
       metadata: {
         user_id: user.id
       }

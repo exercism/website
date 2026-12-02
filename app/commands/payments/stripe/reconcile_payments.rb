@@ -21,12 +21,13 @@ class Payments::Stripe::ReconcilePayments
 
   private
   def sync_payment_intent(payment_intent)
-    return unless should_record_payment?(payment_intent)
-
     user = find_user(payment_intent)
     return unless user
 
-    subscription = find_subscription(user, payment_intent)
+    invoice = Payments::Stripe::PaymentIntent::RetrieveInvoice.(payment_intent.id)
+    return unless should_record_payment?(payment_intent, invoice)
+
+    subscription = find_subscription(user, invoice)
     receipt_url = payment_intent.latest_charge&.receipt_url
 
     Payments::Payment::Create.(
@@ -38,8 +39,8 @@ class Payments::Stripe::ReconcilePayments
     )
   end
 
-  def should_record_payment?(payment_intent)
-    return true if payment_intent.invoice
+  def should_record_payment?(payment_intent, invoice)
+    return true if invoice
 
     # Bootcamp payments were created via Checkout Sessions; donations are not.
     Stripe::Checkout::Session.list({ payment_intent: payment_intent.id }).data.empty?
@@ -51,13 +52,11 @@ class Payments::Stripe::ReconcilePayments
     User.with_data.find_by(data: { stripe_customer_id: payment_intent.customer })
   end
 
-  def find_subscription(user, payment_intent)
-    return nil unless payment_intent.invoice
+  def find_subscription(user, invoice)
+    subscription_id = invoice&.parent&.subscription_details&.subscription
+    return nil unless subscription_id
 
-    invoice = Stripe::Invoice.retrieve(payment_intent.invoice)
-    return nil unless invoice.subscription
-
-    user.subscriptions.find_by(external_id: invoice.subscription, provider: :stripe)
+    user.subscriptions.find_by(external_id: subscription_id, provider: :stripe)
   end
 
   memoize

@@ -8,7 +8,8 @@ class Payments::Stripe::Payment::CreateTest < Payments::TestBase
       user = create :user
       amount = 1500
       receipt_url = SecureRandom.uuid
-      data = mock_stripe_payment(id, amount, receipt_url, invoice_id:)
+      data = mock_stripe_payment(id, amount, receipt_url)
+      stub_stripe_invoice_payment(id, invoice_id)
 
       invoice = mock_stripe_invoice(nil, nil)
       Stripe::Invoice.expects(:retrieve).with(invoice_id).returns(invoice)
@@ -33,11 +34,10 @@ class Payments::Stripe::Payment::CreateTest < Payments::TestBase
   test "creates payment" do
     freeze_time do
       id = SecureRandom.uuid
-      invoice_id = SecureRandom.uuid
       user = create :user
       amount = 1500
       receipt_url = SecureRandom.uuid
-      data = mock_stripe_payment(id, amount, receipt_url, invoice_id:)
+      data = mock_stripe_payment(id, amount, receipt_url)
       subscription = create :payments_subscription
 
       Payments::Stripe::Payment::Create.(user, data, subscription:)
@@ -60,6 +60,7 @@ class Payments::Stripe::Payment::CreateTest < Payments::TestBase
   test "awards supporter badge" do
     user = create :user
     refute user.reload.badges.present?
+    stub_stripe_invoice_payment(1, nil)
 
     assert_enqueued_with(job: AwardBadgeJob) do
       Payments::Stripe::Payment::Create.(user, mock_stripe_payment(1, 1, ""))
@@ -71,6 +72,7 @@ class Payments::Stripe::Payment::CreateTest < Payments::TestBase
 
   test "sends email" do
     user = create :user
+    stub_stripe_invoice_payment(1, nil)
 
     perform_enqueued_jobs do
       Payments::Stripe::Payment::Create.(user, mock_stripe_payment(1, 1, ""))
@@ -98,7 +100,8 @@ class Payments::Stripe::Payment::CreateTest < Payments::TestBase
     stripe_subscription_id = SecureRandom.uuid
     user = create :user
     subscription = create :payments_subscription, user:, external_id: stripe_subscription_id
-    data = mock_stripe_payment(5, 1500, "", invoice_id:)
+    data = mock_stripe_payment(5, 1500, "")
+    stub_stripe_invoice_payment(5, invoice_id)
 
     invoice = mock_stripe_invoice(nil, stripe_subscription_id)
     Stripe::Invoice.expects(:retrieve).with(invoice_id).returns(invoice)
@@ -114,7 +117,8 @@ class Payments::Stripe::Payment::CreateTest < Payments::TestBase
   test "raises if subscription isn't set up yet" do
     invoice_id = SecureRandom.uuid
     user = create :user
-    data = mock_stripe_payment(5, 1500, "", invoice_id:)
+    data = mock_stripe_payment(5, 1500, "")
+    stub_stripe_invoice_payment(5, invoice_id)
 
     invoice = mock_stripe_invoice(nil, SecureRandom.uuid)
     Stripe::Invoice.expects(:retrieve).with(invoice_id).returns(invoice)
@@ -129,6 +133,7 @@ class Payments::Stripe::Payment::CreateTest < Payments::TestBase
     id = SecureRandom.uuid
     amount = 1500
     data = mock_stripe_payment(id, amount, "")
+    stub_stripe_invoice_payment(id, nil)
 
     payment_1 = Payments::Stripe::Payment::Create.(user, data)
     payment_2 = Payments::Stripe::Payment::Create.(user, data)

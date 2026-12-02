@@ -665,7 +665,7 @@ GEM
       sorbet-runtime
       yard
     stringio (3.2.0)
-    stripe (20.0.1)
+    stripe (21.1.0)
       bigdecimal
       logger
     sysexits (1.2.0)

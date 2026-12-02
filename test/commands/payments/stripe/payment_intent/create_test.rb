@@ -27,8 +27,9 @@ class Payments::Stripe::PaymentIntent::CreateTest < Payments::TestBase
     user = create :user, stripe_customer_id: customer_id
     type = 'subscription'
     amount_in_cents = '1200'
-    payment_intent = mock
-    stripe_subscription = mock_stripe_subscription(nil, nil, payment_intent:)
+    payment_intent_id = SecureRandom.uuid
+    client_secret = SecureRandom.uuid
+    stripe_subscription = mock_stripe_subscription_with_invoice(payment_intent_id, client_secret)
 
     Stripe::Customer.expects(:retrieve).with(customer_id).once
     Stripe::Subscription.expects(:create).with(
@@ -44,11 +45,12 @@ class Payments::Stripe::PaymentIntent::CreateTest < Payments::TestBase
         }
       }],
       payment_behavior: 'default_incomplete',
-      expand: ['latest_invoice.payment_intent']
+      expand: ['latest_invoice.confirmation_secret', 'latest_invoice.payments']
     ).returns(stripe_subscription)
 
     actual = Payments::Stripe::PaymentIntent::Create.(user, type, amount_in_cents)
-    assert_equal payment_intent, actual
+    assert_equal payment_intent_id, actual.id
+    assert_equal client_secret, actual.client_secret
   end
 
   test "don't create Stripe payment intent when user's email uses blocked domain" do

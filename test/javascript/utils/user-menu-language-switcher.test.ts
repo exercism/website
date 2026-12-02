@@ -96,3 +96,20 @@ test('Escape closes the list, returns focus to it and stops there', () => {
 
   document.body.removeEventListener('keydown', keydownBelow)
 })
+
+test("a tap on the phone menu's close button goes through", () => {
+  const { details } = render()
+  const close = document.createElement('button')
+  close.className = 'dropdown-close'
+  document.body.prepend(close)
+  const mousedownBelow = jest.fn()
+  document.body.addEventListener('mousedown', mousedownBelow)
+
+  const click = tap(close)
+
+  expect(details.open).toBe(false)
+  expect(click.defaultPrevented).toBe(false)
+  expect(mousedownBelow).toHaveBeenCalled()
+
+  document.body.removeEventListener('mousedown', mousedownBelow)
+})

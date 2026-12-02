@@ -2,6 +2,8 @@ import React, { useCallback, useLayoutEffect, useRef } from 'react'
 import { useDropdown } from './useDropdown'
 import { DropdownButton } from './DropdownButton'
 import type { MenuButton } from './DropdownButton'
+import { Icon } from '@/components/common'
+import { useAppTranslation } from '@/i18n/useAppTranslation'
 
 export type MenuItem = {
   html: string
@@ -23,6 +25,7 @@ export default function Dropdown({
   pendingAction?: PendingAction | null
   standInHadFocus?: React.RefObject<boolean>
 }): JSX.Element {
+  const { t } = useAppTranslation('components/dropdowns')
   const {
     buttonAttributes,
     panelAttributes,
@@ -72,18 +75,20 @@ export default function Dropdown({
         ref={buttonRefCallback}
       />
       {open ? (
-        // On a phone the header's menus stretch this panel over the whole
-        // screen (site-header.css), so its empty part is a backdrop and a tap
-        // there closes the menu. Closing on the click, not the mousedown,
-        // keeps the panel in place until the click has landed on it, so the
-        // tap can't also follow a link underneath. Elsewhere the panel is
-        // the size of the list, so the list is always the target.
-        <div
-          {...panelAttributes}
-          onClick={(e) => {
-            if (e.target === e.currentTarget) setOpen(false)
-          }}
-        >
+        <div {...panelAttributes}>
+          {/* On a phone the menu fills the screen and covers the button that
+              opened it, so it needs its own way out. site-header.css shows
+              this only there. */}
+          <button
+            type="button"
+            className="dropdown-close"
+            onClick={() => {
+              setOpen(false)
+              buttonRef.current?.focus()
+            }}
+          >
+            <Icon icon="close" alt={t('dropdown.closeMenu')} />
+          </button>
           <ul
             className={`${menuButton.className}-dropdown`}
             {...listAttributes}

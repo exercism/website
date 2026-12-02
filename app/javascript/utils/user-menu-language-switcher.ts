@@ -1,4 +1,5 @@
 const SELECTOR = 'details.language-switcher[open]'
+const CLOSE = '.dropdown-close'
 
 /**
  * The user menu's language list is a <details>, which only closes when its
@@ -26,6 +27,12 @@ export function initUserMenuLanguageSwitcher(): void {
       if (!open || isInside(open, event.target)) return
 
       open.open = false
+
+      // The phone menu's close button closes everything in one tap.
+      if (event.target instanceof Element && event.target.closest(CLOSE)) {
+        return
+      }
+
       swallowNextClick = true
       event.stopPropagation()
     },

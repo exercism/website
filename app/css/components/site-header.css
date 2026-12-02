@@ -163,6 +163,10 @@ body.keyboard-navigation .nav-element:hover .arrow {
             @apply filter-textColor6;
         }
     }
+    /* Only the phone layout shows it, further down. */
+    & .dropdown-close {
+        @apply hidden;
+    }
     & .user-menu-dropdown,
     & .explore-menu-dropdown {
         @apply bg-backgroundColorA shadow-lg rounded-8;
@@ -431,20 +435,43 @@ body.keyboard-navigation .nav-element:hover .arrow {
         & .user-menu,
         & .explore-menu {
             /* This is the Popper dropdown, which doesn't have a class. On a
-             * phone it covers the whole screen, header and menu button
-             * included, so its empty part is a backdrop: a tap there closes
-             * the menu (see Dropdown.tsx). */
+             * phone the menu takes the whole screen, covering the header and
+             * the button that opened it, so it carries its own close button,
+             * fixed in the corner while the list scrolls under it. */
             & + * {
                 position: fixed !important;
                 transform: none !important;
                 inset: 0px !important;
-                @apply flex justify-end;
-                background: var(--modalBackgroundColor);
+                @apply flex;
+
                 & > ul {
+                    @apply w-100 h-100 overflow-y-auto;
+                    min-width: 0;
+                    max-height: none;
                     border-radius: 0px !important;
-                    @apply shadow-lgZ1 !important;
+                    box-shadow: none !important;
+                    /* Scrolling to the end of the menu mustn't carry on
+                     * into the page behind it. */
+                    overscroll-behavior: contain;
+                }
+
+                & > .dropdown-close {
+                    @apply flex items-center justify-center;
+                    @apply absolute top-12 end-16 z-overlay;
+                    @apply w-[44px] h-[44px] rounded-8;
+                    @apply bg-backgroundColorA border-1 border-borderColor6;
+
+                    & .c-icon {
+                        @apply w-[16px] h-[16px];
+                        @apply filter-textColor6;
+                    }
                 }
             }
+        }
+
+        /* Leave room for the close button beside the name. */
+        & .user-menu-dropdown li.profile a {
+            padding-inline-end: 52px;
         }
     }
     @media screen and (max-width: 410px) {

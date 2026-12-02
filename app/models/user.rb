@@ -9,6 +9,9 @@ class User < ApplicationRecord
   # The image formats we accept for uploaded avatars.
   AVATAR_CONTENT_TYPES = %w[image/png image/jpeg image/gif image/webp].freeze
 
+  # Pending users were flagged for a moderator to check. They behave like shadow banned users until then.
+  enum :moderation_status, { none: 0, pending: 1, shadow_banned: 2, disabled: 3 }, prefix: :moderation
+
   enum flair: {
     founder: 0,
     staff: 1,
@@ -147,7 +150,7 @@ class User < ApplicationRecord
 
   scope :with_data, -> { joins(:data) }
   scope :insiders, -> { with_data.where(user_data: { insiders_status: %i[active active_lifetime] }) }
-  scope :shadow_banned, -> { where.not(shadow_banned_at: nil) }
+  scope :shadow_banned, -> { where(moderation_status: %i[pending shadow_banned]) }
 
   # TODO: Validate presence of name
   validates :handle, uniqueness: { case_sensitive: false }, handle_format: true, length: { maximum: 190 }
@@ -349,12 +352,11 @@ class User < ApplicationRecord
   def profile? = profile.present?
   def may_create_profile? = reputation >= User::Profile::MIN_REPUTATION
 
-  belongs_to :shadow_banned_by, class_name: "User", optional: true
-
   def confirmed? = super && !disabled? && !blocked?
-  def disabled? = !!disabled_at
+  def disabled? = moderation_disabled?
   def blocked? = User::BlockDomain.blocked?(user: self)
-  def shadow_banned? = !!shadow_banned_at
+  def shadow_banned? = moderation_shadow_banned? || moderation_pending?
+  def pending_moderation? = moderation_pending?
 
   def github_auth? = uid.present?
   def captcha_required? = !github_auth? && Time.current - created_at < 2.days

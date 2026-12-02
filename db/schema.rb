@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.1].define(version: 2026_12_02_030000) do
+ActiveRecord::Schema[7.1].define(version: 2026_12_02_040000) do
   create_table "active_storage_attachments", charset: "utf8mb4", collation: "utf8mb4_unicode_ci", force: :cascade do |t|
     t.string "name", null: false
     t.string "record_type", null: false
@@ -832,6 +832,7 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_02_030000) do
     t.bigint "actor_id", null: false
     t.bigint "user_id", null: false
     t.string "action", null: false
+    t.text "reason"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["actor_id"], name: "index_moderation_actions_on_actor_id"
@@ -1835,10 +1836,12 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_02_030000) do
     t.integer "version", limit: 2, default: 0, null: false
     t.datetime "shadow_banned_at"
     t.bigint "shadow_banned_by_id"
+    t.integer "moderation_status", limit: 1, default: 0, null: false
     t.index ["confirmation_token"], name: "index_users_on_confirmation_token", unique: true
     t.index ["created_at"], name: "index_users_on_created_at"
     t.index ["email"], name: "index_users_on_email", unique: true
     t.index ["handle"], name: "index_users_on_handle", unique: true
+    t.index ["moderation_status"], name: "index_users_on_moderation_status"
     t.index ["provider", "uid"], name: "index_users_on_provider_and_uid", unique: true
     t.index ["reputation"], name: "index_users_on_reputation"
     t.index ["reset_password_token"], name: "index_users_on_reset_password_token", unique: true

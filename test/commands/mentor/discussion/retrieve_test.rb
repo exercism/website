@@ -195,7 +195,7 @@ class Mentor::Discussion::RetrieveTest < ActiveSupport::TestCase
 
     shadow_banned_discussion = create :mentor_discussion, :awaiting_mentor, mentor: mentor
     shadow_banned_student = shadow_banned_discussion.solution.user
-    shadow_banned_student.update!(shadow_banned_at: Time.current)
+    shadow_banned_student.update!(moderation_status: :pending)
 
     assert_equal [normal_discussion], Mentor::Discussion::Retrieve.(mentor, :awaiting_mentor, page: 1)
   end

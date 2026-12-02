@@ -37,6 +37,7 @@ namespace :moderation do
   resources :blocked_domains, only: %i[index create destroy]
   resources :users, only: %i[index create], param: :handle do
     member do
+      post :approve
       post :disable
       post :enable
       post :shadow_ban

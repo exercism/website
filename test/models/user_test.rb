@@ -319,7 +319,7 @@ class UserTest < ActiveSupport::TestCase
   end
 
   test "confirmed?" do
-    user = create :user, email: 'test@invalid.org', confirmed_at: nil, disabled_at: nil
+    user = create :user, email: 'test@invalid.org', confirmed_at: nil
     refute user.confirmed?
 
     user.update(confirmed_at: Time.current)
@@ -331,7 +331,7 @@ class UserTest < ActiveSupport::TestCase
     block_domain.delete
     assert user.confirmed?
 
-    user.update(disabled_at: Time.current)
+    user.update(moderation_status: :disabled)
     refute user.confirmed?
   end
 
@@ -343,11 +343,32 @@ class UserTest < ActiveSupport::TestCase
     assert user.blocked?
   end
 
+  test "shadow_banned? is true for shadow banned and pending users" do
+    refute create(:user).shadow_banned?
+    assert create(:user, moderation_status: :shadow_banned).shadow_banned?
+    assert create(:user, moderation_status: :pending).shadow_banned?
+    refute create(:user, moderation_status: :disabled).shadow_banned?
+  end
+
+  test "pending_moderation?" do
+    assert create(:user, moderation_status: :pending).pending_moderation?
+    refute create(:user, moderation_status: :shadow_banned).pending_moderation?
+  end
+
+  test "shadow_banned scope includes pending users" do
+    banned = create :user, moderation_status: :shadow_banned
+    pending = create :user, moderation_status: :pending
+    create :user, moderation_status: :disabled
+    create :user
+
+    assert_equal [banned, pending], User.shadow_banned.order(:id)
+  end
+
   test "disabled?" do
-    user = create :user, disabled_at: nil
+    user = create :user
     refute user.disabled?
 
-    user.update(disabled_at: Time.current)
+    user.update(moderation_status: :disabled)
     assert user.disabled?
   end
 
@@ -449,7 +470,7 @@ class UserTest < ActiveSupport::TestCase
   end
 
   test "refute may receive email for disabled" do
-    user = create :user, disabled_at: Time.current
+    user = create :user, moderation_status: :disabled
     refute user.may_receive_emails?
   end
 

@@ -1,6 +1,6 @@
 class Moderation::UsersController < Moderation::BaseController
   helper_method :sort_state, :next_dir
-  before_action :use_user, only: %i[create disable enable shadow_ban unshadow_ban]
+  before_action :use_user, only: %i[create approve disable enable shadow_ban unshadow_ban]
 
   def index
     @users = User::RetrieveRestrictedUsers.(page: params[:page], sort: params[:sort], dir: params[:dir])
@@ -15,24 +15,24 @@ class Moderation::UsersController < Moderation::BaseController
     end
   end
 
+  def approve
+    set_status :none, "#{@user.handle} is approved."
+  end
+
   def disable
-    restrict { User::Disable.(@user, current_user) }
-    flash_done "#{@user.handle} is now disabled."
+    set_status :disabled, "#{@user.handle} is now disabled."
   end
 
   def enable
-    User::Enable.(@user, current_user)
-    flash_done "#{@user.handle} is enabled again."
+    set_status :none, "#{@user.handle} is enabled again."
   end
 
   def shadow_ban
-    restrict { User::ShadowBan.(@user, current_user) }
-    flash_done "#{@user.handle} is now shadow banned."
+    set_status :shadow_banned, "#{@user.handle} is now shadow banned."
   end
 
   def unshadow_ban
-    User::RemoveShadowBan.(@user, current_user)
-    flash_done "The shadow ban on #{@user.handle} is removed."
+    set_status :none, "The shadow ban on #{@user.handle} is removed."
   end
 
   private
@@ -54,14 +54,11 @@ class Moderation::UsersController < Moderation::BaseController
     redirect_to_list alert: "Could not find a user with the handle \"#{handle}\"." unless @user
   end
 
-  def restrict
-    yield
+  def set_status(status, notice)
+    User::SetModerationStatus.(@user, status, current_user, reason: params[:reason])
+    redirect_to_list notice:
   rescue User::CannotBeRestrictedError => e
-    @error = e.message
-  end
-
-  def flash_done(notice)
-    @error ? redirect_to_list(alert: @error) : redirect_to_list(notice:)
+    redirect_to_list alert: e.message
   end
 
   def redirect_to_list(**flash)

@@ -1,9 +1,11 @@
 %h1 Restricted users
 
+- status_labels = { "pending" => "Pending", "shadow_banned" => "Shadow banned", "disabled" => "Disabled" }
 - keep = { page: params[:page], sort: params[:sort], dir: params[:dir] }
 
 %p.mb-24
   Disabled users can't sign in. Shadow banned users always see an empty mentor queue, and their forum posts are hidden for others.
+  Pending users were flagged automatically and are shadow banned until a moderator checks them.
   Stripe automatically disables accounts that attempt
   #{link_to "card testing", "https://stripe.com/en-jp/resources/more/what-is-card-testing-fraud-heres-how-you-can-protect-your-business", target: "_blank", rel: "noopener"}.
 
@@ -20,6 +22,9 @@
       = label_tag :restriction, "Restriction"
       .c-select
         = select_tag :restriction, options_for_select([["Disable", "disable"], ["Shadow ban", "shadow_ban"]])
+    .field
+      = label_tag :reason, "Reason (optional)"
+      = text_field_tag :reason, nil, id: "restrict_reason", autocomplete: "off"
     = form.submit "Restrict", class: "btn-primary btn-m", data: { turbo_confirm: "Restrict this user?" }
 
 - if @users.empty?
@@ -33,7 +38,7 @@
         %th Name
         %th{ "aria-sort": sort_state("status") }
           = link_to "Status", moderation_users_path(sort: "status", dir: next_dir("status")), class: "sort"
-        %th Applied
+        %th Last action
         %th
     %tbody
       - @users.each do |user|
@@ -42,29 +47,27 @@
           %td= user.name
           %td
             .badges
-              - if user.disabled?
-                %span.c-admin-badge Disabled
-              - if user.shadow_banned?
-                %span.c-admin-badge Shadow banned
+              %span.c-admin-badge= status_labels.fetch(user.moderation_status)
           %td
-            .badges
-              - if user.disabled?
-                %span= user.disabled_at.to_date.to_fs(:db)
-              - if user.shadow_banned?
-                %span= user.shadow_banned_at.to_date.to_fs(:db)
+            - latest = user[:latest_action_at]
+            - if latest
+              %span= latest.to_date.to_fs(:db)
           %td.actions
-            - if user.disabled?
+            - if user.moderation_pending?
+              = button_to "Approve", approve_moderation_user_path(user.handle), params: keep,
+                class: "btn-default btn-xs", form: { data: { turbo_confirm: "Approve #{user.handle}?" } }
+            - if user.moderation_disabled?
               = button_to "Enable", enable_moderation_user_path(user.handle), params: keep,
                 class: "btn-default btn-xs", form: { data: { turbo_confirm: "Enable #{user.handle}?" } }
-            - else
-              = button_to "Disable", disable_moderation_user_path(user.handle), params: keep,
-                class: "btn-default btn-xs", form: { data: { turbo_confirm: "Disable #{user.handle}?" } }
-            - if user.shadow_banned?
+            - if user.moderation_shadow_banned?
               = button_to "Remove ban", unshadow_ban_moderation_user_path(user.handle), params: keep,
                 class: "btn-default btn-xs", form: { data: { turbo_confirm: "Remove the shadow ban on #{user.handle}?" } }
-            - else
+            - unless user.moderation_shadow_banned?
               = button_to "Shadow ban", shadow_ban_moderation_user_path(user.handle), params: keep,
                 class: "btn-default btn-xs", form: { data: { turbo_confirm: "Shadow ban #{user.handle}?" } }
+            - unless user.moderation_disabled?
+              = button_to "Disable", disable_moderation_user_path(user.handle), params: keep,
+                class: "btn-default btn-xs", form: { data: { turbo_confirm: "Disable #{user.handle}?" } }
 
   = paginate @users
 
@@ -80,10 +83,12 @@
           %th By
           %th Action
           %th User
+          %th Reason
       %tbody
         - @recent_actions.each do |action|
           %tr
             %td= action.created_at.to_fs(:db)
             %td= action.actor.handle
-            %td= action.action.humanize
+            %td= action.description
             %td= action.user.handle
+            %td= action.reason

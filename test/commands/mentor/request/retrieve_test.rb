@@ -180,7 +180,7 @@ class Mentor::Request::RetrieveTest < ActiveSupport::TestCase
     create :user_track_mentorship, user: mentor, track: mentored_track
 
     normal_student = create :user
-    banned_student = create :user, shadow_banned_at: Time.current
+    banned_student = create :user, moderation_status: :shadow_banned
 
     normal_solution = create :concept_solution, track: mentored_track, user: normal_student
     banned_solution = create :concept_solution, track: mentored_track, user: banned_student
@@ -193,7 +193,7 @@ class Mentor::Request::RetrieveTest < ActiveSupport::TestCase
 
   test "shadow-banned mentor sees empty queue" do
     mentored_track = create :track
-    mentor = create :user, shadow_banned_at: Time.current
+    mentor = create :user, moderation_status: :shadow_banned
     create :user_track_mentorship, user: mentor, track: mentored_track
 
     student = create :user

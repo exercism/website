@@ -1,12 +1,9 @@
 %h1 Restricted users
 
-%p.mb-8
-  A disabled user can't sign in and doesn't receive emails.
-%p.mb-8
-  A shadow banned user can't mentor, and isn't told.
 %p.mb-24
-  Stripe also disables an account when the user has too many failed invoices in 24 hours,
-  so this list can include people nobody disabled by hand.
+  Disabled users can't sign in. Shadow banned users always see an empty mentor queue, and their forum posts are hidden for others.
+  Stripe automatically disables accounts that attempt
+  #{link_to "card testing", "https://stripe.com/en-jp/resources/more/what-is-card-testing-fraud-heres-how-you-can-protect-your-business", target: "_blank", rel: "noopener"}.
 
 %section.c-admin-restrict-user.mb-32
   %h2 Restrict a user
@@ -29,7 +26,6 @@
       %tr
         %th Handle
         %th Name
-        %th Email
         %th Status
         %th Applied
         %th
@@ -38,7 +34,6 @@
         %tr
           %td= link_to user.handle, Exercism::Routes.profile_path(user.handle)
           %td= user.name
-          %td= user.email
           %td
             .badges
               - if user.disabled?
@@ -48,9 +43,9 @@
           %td
             .badges
               - if user.disabled?
-                %span= user.disabled_at.to_fs(:db)
+                %span= user.disabled_at.to_date.to_fs(:db)
               - if user.shadow_banned?
-                %span= user.shadow_banned_at.to_fs(:db)
+                %span= user.shadow_banned_at.to_date.to_fs(:db)
           %td.actions
             - if user.disabled?
               = button_to "Enable", enable_moderation_user_path(user.handle), params: { page: params[:page] },

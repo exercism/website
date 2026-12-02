@@ -285,7 +285,7 @@ table.c-admin-blocked-domains {
     }
 
     & td.actions {
-        @apply text-end;
+        @apply text-end whitespace-nowrap;
 
         & form {
             @apply inline-block ms-8;

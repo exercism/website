@@ -1,27 +1,37 @@
 require "test_helper"
 
-class Admin::BlockedDomainsControllerTest < ActionDispatch::IntegrationTest
+class Moderation::BlockedDomainsControllerTest < ActionDispatch::IntegrationTest
   test "index: redirects maintainer admins" do
     sign_in!(create(:user, :maintainer_admin))
 
-    get admin_blocked_domains_path
+    get moderation_blocked_domains_path
 
-    assert_redirected_to admin_root_path
+    assert_redirected_to root_path
   end
 
   test "index: redirects maintainers" do
     sign_in!(create(:user, :maintainer))
 
-    get admin_blocked_domains_path
+    get moderation_blocked_domains_path
 
-    assert_redirected_to admin_root_path
+    assert_redirected_to root_path
+  end
+
+  test "index: moderators can see it" do
+    sign_in!(create(:user, roles: [:moderator]))
+    create :user_block_domain, domain: "spam.example"
+
+    get moderation_blocked_domains_path
+
+    assert_response :success
+    assert_select "td", text: "spam.example"
   end
 
   test "index: lists blocked domains" do
     sign_in!(create(:user, :admin))
     create :user_block_domain, domain: "spam.example"
 
-    get admin_blocked_domains_path
+    get moderation_blocked_domains_path
 
     assert_response :success
     assert_select "td", text: "spam.example"
@@ -30,9 +40,9 @@ class Admin::BlockedDomainsControllerTest < ActionDispatch::IntegrationTest
   test "create: blocks a normalised domain" do
     sign_in!(create(:user, :admin))
 
-    post admin_blocked_domains_path, params: { domain: " @Spam.Example " }
+    post moderation_blocked_domains_path, params: { domain: " @Spam.Example " }
 
-    assert_redirected_to admin_blocked_domains_path
+    assert_redirected_to moderation_blocked_domains_path
     assert User::BlockDomain.exists?(domain: "spam.example")
     assert_equal "spam.example is now blocked.", flash[:notice]
   end
@@ -41,9 +51,9 @@ class Admin::BlockedDomainsControllerTest < ActionDispatch::IntegrationTest
     sign_in!(create(:user, :admin))
     create :user_block_domain, domain: "spam.example"
 
-    post admin_blocked_domains_path, params: { domain: "spam.example" }
+    post moderation_blocked_domains_path, params: { domain: "spam.example" }
 
-    assert_redirected_to admin_blocked_domains_path
+    assert_redirected_to moderation_blocked_domains_path
     assert_equal "spam.example is already blocked.", flash[:alert]
     assert_equal 1, User::BlockDomain.count
   end
@@ -51,9 +61,9 @@ class Admin::BlockedDomainsControllerTest < ActionDispatch::IntegrationTest
   test "create: rejects an invalid domain" do
     sign_in!(create(:user, :admin))
 
-    post admin_blocked_domains_path, params: { domain: "no dot" }
+    post moderation_blocked_domains_path, params: { domain: "no dot" }
 
-    assert_redirected_to admin_blocked_domains_path
+    assert_redirected_to moderation_blocked_domains_path
     assert flash[:alert].present?
     assert_equal 0, User::BlockDomain.count
   end
@@ -61,9 +71,9 @@ class Admin::BlockedDomainsControllerTest < ActionDispatch::IntegrationTest
   test "create: redirects maintainer admins without changing anything" do
     sign_in!(create(:user, :maintainer_admin))
 
-    post admin_blocked_domains_path, params: { domain: "spam.example" }
+    post moderation_blocked_domains_path, params: { domain: "spam.example" }
 
-    assert_redirected_to admin_root_path
+    assert_redirected_to root_path
     assert_equal 0, User::BlockDomain.count
   end
 
@@ -71,9 +81,9 @@ class Admin::BlockedDomainsControllerTest < ActionDispatch::IntegrationTest
     sign_in!(create(:user, :admin))
     block_domain = create :user_block_domain, domain: "spam.example"
 
-    delete admin_blocked_domain_path(block_domain)
+    delete moderation_blocked_domain_path(block_domain)
 
-    assert_redirected_to admin_blocked_domains_path
+    assert_redirected_to moderation_blocked_domains_path
     refute User::BlockDomain.exists?(block_domain.id)
   end
 
@@ -81,9 +91,9 @@ class Admin::BlockedDomainsControllerTest < ActionDispatch::IntegrationTest
     sign_in!(create(:user, :maintainer_admin))
     block_domain = create :user_block_domain, domain: "spam.example"
 
-    delete admin_blocked_domain_path(block_domain)
+    delete moderation_blocked_domain_path(block_domain)
 
-    assert_redirected_to admin_root_path
+    assert_redirected_to root_path
     assert User::BlockDomain.exists?(block_domain.id)
   end
 end

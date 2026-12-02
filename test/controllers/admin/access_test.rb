@@ -4,7 +4,7 @@ class Admin::AccessTest < ActionDispatch::IntegrationTest
   ADMIN_ROUTES = %i[
     admin_users_url search_admin_users_url
     admin_partners_url
-    admin_roles_url admin_blocked_domains_url
+    admin_roles_url
   ].freeze
 
   MAINTAINER_ADMIN_ROUTES = %i[

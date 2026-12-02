@@ -34,6 +34,7 @@ end
 namespace :moderation do
   root to: redirect('/moderation/users')
   get "shadow_banned_users", to: redirect('/moderation/users')
+  resources :blocked_domains, only: %i[index create destroy]
   resources :users, only: %i[index create], param: :handle do
     member do
       post :disable
@@ -64,7 +65,7 @@ namespace :admin do
   resources :streaming_events
   resources :roles, only: %i[index create destroy], param: :handle
   get "disabled_users", to: redirect('/moderation/users')
-  resources :blocked_domains, only: %i[index create destroy]
+  get "blocked_domains", to: redirect('/moderation/blocked_domains')
   resources :users, only: %i[index] do
     collection do
       get :search

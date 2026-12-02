@@ -76,4 +76,46 @@
             @apply px-16 py-8;
         }
     }
+
+    /* On phones, the toolbar wraps under the heading and the
+       notification rows use tighter spacing so their text can wrap. */
+    @media screen and (max-width: 768px) {
+        & header.notifications-header {
+            @apply flex-wrap gap-16;
+
+            & .actions {
+                @apply ms-0 flex-wrap gap-8;
+
+                & button {
+                    @apply ms-0;
+                }
+            }
+        }
+        & .notifications {
+            & .notification-row .c-checkbox {
+                @apply me-8;
+            }
+            & .notification {
+                @apply px-12;
+                min-width: 0;
+
+                & .c-avatar,
+                & .icon {
+                    @apply flex-shrink-0 me-12;
+                }
+                & .content {
+                    @apply me-12;
+                    min-width: 0;
+                    overflow-wrap: anywhere;
+                }
+                & .read,
+                & .unread {
+                    @apply me-12;
+                }
+                & .action-icon {
+                    @apply flex-shrink-0;
+                }
+            }
+        }
+    }
 }

@@ -1,41 +1,19 @@
 {
   "compilerOptions": {
-    "baseUrl": "app/javascript",
-    "allowJs": true,
-    "declaration": false,
-    "emitDecoratorMetadata": true,
-    "experimentalDecorators": true,
-    "lib": [
-      "es6",
-      "dom",
-      "DOM.Iterable",
-      "es2018.promise",
-      "es2017",
-      "es2021",
-      "es2022",
-      "es2023"
-    ],
-    "module": "es2020",
-    "moduleResolution": "node",
-    "sourceMap": true,
     "target": "es2022",
+    "lib": ["es2023", "dom", "dom.iterable"],
+    "module": "esnext",
+    "moduleResolution": "bundler",
     "jsx": "react",
-    "strict": true,
-    "noEmit": true,
-    "allowSyntheticDefaultImports": true,
+    "allowJs": true,
     "resolveJsonModule": true,
+    "strict": true,
     "noImplicitAny": false,
-    "types": ["./app/javascript/declarations"],
+    "noEmit": true,
+    "skipLibCheck": true,
     "paths": {
-      "@/*": ["./*"]
+      "@/*": ["./app/javascript/*"]
     }
   },
-  "exclude": [
-    "**/*.spec.ts",
-    "**/*.spec.tsx",
-    "node_modules",
-    "vendor",
-    "public"
-  ],
-  "compileOnSave": false
+  "include": ["app/javascript", "test/javascript"]
 }

@@ -68,6 +68,9 @@ jobs:
           cache: true
           require-lockfile: true
 
+      - name: Check types
+        run: pnpm typecheck
+
       ###
       # Run the tests
       - name: Run JS tests

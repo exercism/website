@@ -77,6 +77,7 @@ rm -rf .built-assets/              # Clear asset cache if needed
 - The repo uses pnpm. `package.json` pins its version, and its settings (overrides, approved build scripts) live in `pnpm-workspace.yaml`. A new worktree needs only `pnpm install`, which takes seconds because pnpm links packages from its shared store.
 - pnpm only lets code import packages that `package.json` declares. If you import a package that is only a dependency of another package, add it with `pnpm add`. A worktree inside the main checkout can still find the main checkout's `node_modules`, which hides a missing declaration until CI.
 - pnpm refuses to install a dependency whose install or build script hasn't been approved. Add it to `allowBuilds` in `pnpm-workspace.yaml`. Git-hosted packages are approved by their exact commit, so updating one means updating its line too.
+- TypeScript is installed twice. `tsc` is TypeScript 7, installed as `@typescript/native`. TypeScript 7 has no JavaScript API, and typescript-eslint needs one, so the `typescript` package is an alias for `@typescript/typescript6`. Keep both until typescript-eslint supports TypeScript 7. Run `pnpm typecheck` to check types. CI runs it, so it must stay at zero errors.
 
 ## Code Patterns & Conventions
 

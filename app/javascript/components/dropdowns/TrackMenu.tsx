@@ -12,6 +12,7 @@ import { Trans } from 'react-i18next'
 export type Links = {
   repo: string
   documentation: string
+  buildStatus: string
   activatePracticeMode?: string
   activateLearningMode?: string
   reset?: string

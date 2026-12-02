@@ -9,6 +9,7 @@ import type {
   MentorSessionTrack as Track,
   MentorSessionExercise as Exercise,
   MentorSessionRequest as Request,
+  MentoringSessionLinks,
 } from '@/components/types'
 import {
   TrackObjectivesTextArea,
@@ -29,7 +30,7 @@ export const MentoringRequestForm = ({
   trackObjectives: string
   track: Track
   exercise: Exercise
-  links: DiscussionLinks
+  links: MentoringSessionLinks
   onSuccess: (mentorRequest: Request) => void
 }): JSX.Element => {
   const { t } = useAppTranslation(

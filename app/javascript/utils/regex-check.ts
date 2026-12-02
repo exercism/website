@@ -1,11 +1,5 @@
 import UAParser from 'ua-parser-js'
 
-declare global {
-  interface RegExpMatchArray {
-    indices?: number[][]
-  }
-}
-
 export function areAllRegExpFeaturesSupported(): boolean {
   try {
     const lookbehindAssertionsTest = new RegExp('(?<=a)b')

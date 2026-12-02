@@ -3,7 +3,7 @@ import Chart from 'chart.js/auto'
 import { ChartConfiguration, ChartDataset } from 'chart.js'
 
 const createBluePurpleGradient = (
-  chart: Chart<'radar'>,
+  chart: Chart,
   opacity: number
 ): CanvasGradient | string => {
   const { ctx, chartArea } = chart
@@ -34,9 +34,8 @@ const padReputation = (reputation: number[]): number[] => {
 const generateConfig = (
   canvas: HTMLCanvasElement
 ): ChartConfiguration<'radar'> => {
-  const borderColor = getComputedStyle(canvas).getPropertyValue(
-    '--chartBorderColor'
-  )
+  const borderColor =
+    getComputedStyle(canvas).getPropertyValue('--chartBorderColor')
 
   return {
     type: 'radar',
@@ -69,7 +68,7 @@ export const useChart = (
   canvas: HTMLCanvasElement | null,
   reputation: number[],
   trackColor?: string
-): Chart<'radar'> => {
+): { chart: Chart<'radar'> | null } => {
   const [chart, setChart] = useState<Chart<'radar'> | null>(null)
   const paddedReputation = padReputation(reputation)
 

@@ -13,6 +13,7 @@ module ReactComponents
       def to_h
         {
           user_handle: student.handle,
+          student_solution_uuid: solution.uuid,
           request: SerializeMentorSessionRequest.(request, student),
           discussion: discussion ? SerializeMentorDiscussionForStudent.(discussion) : nil,
           track: SerializeMentorSessionTrack.(track),

@@ -28,6 +28,7 @@ class ReactComponents::Student::MentoringSessionTest < ReactComponentTestCase
       "student-mentoring-session",
       {
         user_handle: student.handle,
+        student_solution_uuid: solution.uuid,
         request: SerializeMentorSessionRequest.(mentor_request, student),
         discussion: SerializeMentorDiscussionForStudent.(discussion),
         track: SerializeMentorSessionTrack.(track),
@@ -93,6 +94,7 @@ class ReactComponents::Student::MentoringSessionTest < ReactComponentTestCase
       "student-mentoring-session",
       {
         user_handle: student.handle,
+        student_solution_uuid: solution.uuid,
         request: SerializeMentorSessionRequest.(mentor_request, student),
         discussion: nil,
         track: SerializeMentorSessionTrack.(track),

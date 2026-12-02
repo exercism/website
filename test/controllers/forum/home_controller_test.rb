@@ -28,7 +28,8 @@ class Forum::HomeControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "has the signed-in user's markers" do
-    thread = create :forum_thread, posts_count: 3
+    thread = create :forum_thread
+    3.times { create :forum_post, thread: }
     sign_in!
     create :forum_thread_reading, user: @current_user, thread:, last_read_post_number: 1
 
@@ -42,7 +43,8 @@ class Forum::HomeControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "lists unread threads" do
-    thread = create :forum_thread, posts_count: 3
+    thread = create :forum_thread
+    3.times { create :forum_post, thread: }
     create :forum_thread
     sign_in!
     create :forum_thread_reading, user: @current_user, thread:, last_read_post_number: 1
@@ -50,6 +52,15 @@ class Forum::HomeControllerTest < ActionDispatch::IntegrationTest
     get forum_root_path(filter: "unread")
 
     assert_inertia_props(filter: "unread")
+    assert_equal([thread.id], inertia.props[:threads][:results].map { |t| t[:id] })
+  end
+
+  test "leaves out deleted threads" do
+    thread = create :forum_thread
+    create :forum_thread, deleted_at: Time.current
+
+    get forum_root_path
+
     assert_equal([thread.id], inertia.props[:threads][:results].map { |t| t[:id] })
   end
 

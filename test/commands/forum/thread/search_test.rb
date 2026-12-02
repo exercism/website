@@ -43,6 +43,14 @@ class Forum::Thread::SearchTest < ActiveSupport::TestCase
     refute_includes Forum::Thread::Search.("secret plans").to_a.map(&:title), "Borrow checker for staff"
   end
 
+  test "leaves out deleted threads and posts" do
+    Forum::Thread::Delete.(@title_match)
+    Forum::Post::Delete.(@solved.posts.find_by(number: 2))
+
+    assert_equal [@post_match], Forum::Thread::Search.("borrow checker").to_a
+    assert_empty Forum::Thread::Search.("mutex").to_a
+  end
+
   test "filters by category, tag and solved" do
     tag = create :forum_tag, name: "concurrency-#{SecureRandom.hex(3)}"
     @solved.thread_tags.create!(tag:)

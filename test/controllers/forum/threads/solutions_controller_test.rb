@@ -54,4 +54,13 @@ class Forum::Threads::SolutionsControllerTest < ActionDispatch::IntegrationTest
 
   private
   def inertia_errors = session[:inertia_errors].with_indifferent_access
+
+  test "a deleted post can't be marked as the solution" do
+    sign_in!(@author)
+    @reply.update!(deleted_at: Time.current)
+
+    patch forum_thread_solution_path(@thread), params: { post_id: @reply.id }
+
+    refute @thread.reload.solved?
+  end
 end

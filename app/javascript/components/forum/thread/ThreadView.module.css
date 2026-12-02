@@ -10,3 +10,11 @@
     padding-top: 16px;
     border-top: 1px solid var(--borderColor7);
 }
+
+.deletedNotice {
+    margin-bottom: 16px;
+    padding: 12px 16px;
+    border-radius: 8px;
+    background: var(--backgroundColorD);
+    color: var(--textColor2);
+}

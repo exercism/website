@@ -71,4 +71,31 @@ class Forum::PostTest < ActiveSupport::TestCase
     refute create(:forum_post, thread:, user: author).editable_by?(author)
     assert create(:forum_post, thread:, user: staff).editable_by?(staff)
   end
+
+  test "editable_by? and deletable_by? nobody once it is deleted" do
+    post = create :forum_post, deleted_at: Time.current
+
+    refute post.editable_by?(post.user)
+    refute post.deletable_by?(post.user)
+  end
+
+  test "visible_to? hides a deleted post from everyone but its author" do
+    post = create :forum_post, deleted_at: Time.current
+
+    assert post.visible_to?(post.user)
+    refute post.visible_to?(create(:user))
+    refute post.visible_to?(create(:user, :maintainer_admin))
+    refute post.visible_to?(nil)
+  end
+
+  test "visible_to scope shows the user their own deleted posts" do
+    thread = create :forum_thread
+    author = create :user
+    shown = create(:forum_post, thread:)
+    deleted = create(:forum_post, thread:, user: author, deleted_at: Time.current)
+
+    assert_equal [shown], thread.posts.visible_to(nil).to_a
+    assert_equal [shown], thread.posts.visible_to(create(:user)).to_a
+    assert_equal [shown, deleted], thread.posts.visible_to(author).to_a
+  end
 end

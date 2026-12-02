@@ -12,8 +12,9 @@ class Forum::SerializeThreadViewerStateTest < ActiveSupport::TestCase
     assert_equal({
       liked_post_ids: [theirs.id],
       editable_post_ids: [mine.id],
+      deletable_post_ids: [mine.id],
       can_mark_solution: true
-    }, Forum::SerializeThreadViewerState.(thread, Forum::Post::RetrieveForThread.(thread), user))
+    }, Forum::SerializeThreadViewerState.(thread, Forum::Post::RetrieveForThread.(thread, user), user))
   end
 
   test "nothing can be edited in a closed thread" do
@@ -21,9 +22,10 @@ class Forum::SerializeThreadViewerStateTest < ActiveSupport::TestCase
     thread = create :forum_thread, closed_at: Time.current
     create(:forum_post, thread:, user:)
 
-    actual = Forum::SerializeThreadViewerState.(thread, Forum::Post::RetrieveForThread.(thread), user)
+    actual = Forum::SerializeThreadViewerState.(thread, Forum::Post::RetrieveForThread.(thread, user), user)
 
     assert_empty actual[:editable_post_ids]
+    assert_empty actual[:deletable_post_ids]
     refute actual[:can_mark_solution]
   end
 

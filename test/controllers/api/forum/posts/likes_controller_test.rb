@@ -33,4 +33,24 @@ class API::Forum::Posts::LikesControllerTest < API::BaseTestCase
 
     assert_response :ok
   end
+
+  test "a deleted post is a 404" do
+    setup_user
+    post_record = create :forum_post, deleted_at: Time.current
+
+    post api_forum_post_like_path(post_record), headers: @headers, as: :json
+
+    assert_response :not_found
+    assert_equal 0, post_record.reload.likes_count
+  end
+
+  test "a post in a deleted thread can't be liked, even by the thread's author" do
+    thread = create :forum_thread, deleted_at: Time.current
+    setup_user(thread.user)
+    post_record = create(:forum_post, thread:)
+
+    post api_forum_post_like_path(post_record), headers: @headers, as: :json
+
+    assert_response :not_found
+  end
 end

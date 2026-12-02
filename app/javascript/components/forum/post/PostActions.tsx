@@ -11,6 +11,7 @@ import { userOrDeleted } from '@/utils/forum/users'
 import { EditPostModal } from '../composer/EditPostModal'
 import { CheckIcon, PencilIcon, ReplyIcon } from '../icons'
 import { ReplyLink } from '../thread/ReplyLink'
+import { DeletePostButton } from './DeletePostButton'
 import { LikeButton } from './LikeButton'
 import styles from './PostActions.module.css'
 
@@ -26,8 +27,13 @@ export function PostActions({ post, thread, viewerState }: PostActionsProps) {
 
   const isOpeningPost = post.number === 1
   const canEdit = viewerState?.editable_post_ids.includes(post.id) ?? false
+  const canDelete = viewerState?.deletable_post_ids.includes(post.id) ?? false
   const canMarkSolution =
-    (viewerState?.can_mark_solution ?? false) && !isOpeningPost
+    (viewerState?.can_mark_solution ?? false) &&
+    !isOpeningPost &&
+    !post.is_deleted &&
+    !thread.is_deleted
+  const canReply = !thread.is_closed && !thread.is_deleted && !post.is_deleted
 
   const toggleSolution = () => {
     const showError = () => {
@@ -85,11 +91,12 @@ export function PostActions({ post, thread, viewerState }: PostActionsProps) {
           />
         </>
       )}
+      {canDelete && <DeletePostButton post={post} thread={thread} />}
       <LikeButton
         post={post}
         isLiked={viewerState?.liked_post_ids.includes(post.id) ?? false}
       />
-      {!thread.is_closed && (
+      {canReply && (
         <ReplyLink
           target={{
             thread: { id: thread.id, slug: thread.slug, title: thread.title },

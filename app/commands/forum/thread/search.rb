@@ -1,7 +1,7 @@
 # Searches thread titles and post content with MySQL FULLTEXT indexes.
 # A thread matches if its title or any of its posts matches. Title matches
-# count double. Staff-only categories are never searched, so the result is
-# the same for every visitor.
+# count double. Staff-only categories and deleted threads and posts are never
+# searched, so the result is the same for every visitor.
 #
 # MySQL ignores words shorter than innodb_ft_min_token_size (3 by default)
 # and the words in its stopword list, so a query made only of those finds
@@ -14,7 +14,7 @@ class Forum::Thread::Search
   def call
     return Forum::Thread.none.page(page).per(per) if terms.blank?
 
-    threads = Forum::Thread.public_only.
+    threads = Forum::Thread.public_only.not_deleted.
       joins(Arel.sql("INNER JOIN (#{hits_sql}) forum_search_hits ON forum_search_hits.thread_id = forum_threads.id")).
       select("forum_threads.*, forum_search_hits.score AS search_score").
       includes(:category, :tags, user: :profile, last_post_user: :profile)
@@ -34,7 +34,7 @@ class Forum::Thread::Search
       SELECT thread_id, SUM(score) AS score FROM (
         SELECT id AS thread_id, #{match_title} * 2 AS score FROM forum_threads WHERE #{match_title}
         UNION ALL
-        SELECT thread_id, #{match_post} AS score FROM forum_posts WHERE #{match_post}
+        SELECT thread_id, #{match_post} AS score FROM forum_posts WHERE deleted_at IS NULL AND #{match_post}
       ) forum_search_scores GROUP BY thread_id
     SQL
   end

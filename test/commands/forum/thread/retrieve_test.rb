@@ -49,4 +49,11 @@ class Forum::Thread::RetrieveTest < ActiveSupport::TestCase
     assert_equal 1, threads.size
     assert_equal 3, threads.total_count
   end
+
+  test "leaves out deleted threads" do
+    thread = create :forum_thread
+    create :forum_thread, deleted_at: Time.current
+
+    assert_equal [thread], Forum::Thread::Retrieve.().to_a
+  end
 end

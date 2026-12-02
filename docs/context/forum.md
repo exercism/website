@@ -68,7 +68,7 @@ Every page sets `layout = forumLayout`. Inertia keeps `ForumLayout` mounted betw
 
 `MarkdownEditor` is a textarea with a toolbar, image uploads and @mention autocomplete. Its text operations are pure functions in `utils/forum/markdown-editing.ts`. `MarkdownPreview` asks the server for the preview, so it matches the saved post.
 
-The toolbar's Date button inserts a `<time datetime>` in UTC, with readable UTC text inside (`utils/forum/local-time.ts`). `Forum::Post::ScrubHTML` keeps the `datetime` if it is a valid ISO 8601 date or date-time. The server renders the UTC text, and `MarkdownContent` rewrites it in the reader's locale and time zone in an effect, after hydration.
+The toolbar's Details button wraps the selection in a collapsible `<details>` block. Its Date button inserts a `<time datetime>` in UTC, with readable UTC text inside (`utils/forum/local-time.ts`). `Forum::Post::ScrubHTML` keeps the `datetime` if it is a valid ISO 8601 date or date-time. The server renders the UTC text, and `MarkdownContent` rewrites it in the reader's locale and time zone in an effect, after hydration.
 
 ## Development data
 

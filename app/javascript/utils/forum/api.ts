@@ -3,8 +3,11 @@ import { sendRequest } from '@/utils/send-request'
 import type {
   DraftKey,
   ForumDraft,
+  ForumPost,
+  ForumThread,
   ForumUser,
   PostRevision,
+  ThreadViewerState,
 } from '@/components/forum/types'
 
 // The forum's JSON endpoints, for things that aren't a page visit.
@@ -137,4 +140,122 @@ export async function autocompleteUsers(query: string): Promise<ForumUser[]> {
     `/users/autocomplete?q=${encodeURIComponent(query)}`
   )
   return users
+}
+
+// Thrown when a write is refused, with the reason to show the user, such as
+// "Title is too short (minimum is 5 characters)".
+export class ForumRequestError extends Error {}
+
+const TOO_FAST = "You've gone too fast. Please wait a little and try again."
+
+// Turns a refused write into a ForumRequestError. Failures with no reason to
+// show, such as a network error or a 500, are thrown as they are.
+async function write<T>(
+  method: string,
+  path: string,
+  body: unknown = null
+): Promise<T> {
+  try {
+    return await request<T>(method, path, body)
+  } catch (error) {
+    throw (await refusalFrom(error)) ?? error
+  }
+}
+
+async function refusalFrom(error: unknown): Promise<ForumRequestError | null> {
+  if (!(error instanceof Response)) {
+    return null
+  }
+  if (error.status === 429) {
+    return new ForumRequestError(TOO_FAST)
+  }
+  try {
+    const { error: reason } = await error.clone().json()
+    const [field, messages] =
+      Object.entries<string[]>(reason.errors ?? {})[0] ?? []
+    if (field) {
+      return new ForumRequestError(`${humanize(field)} ${messages[0]}`)
+    }
+    return reason.message ? new ForumRequestError(reason.message) : null
+  } catch {
+    return null
+  }
+}
+
+// "content_markdown" is shown as "Content markdown".
+function humanize(field: string): string {
+  const words = field.replace(/_/g, ' ')
+  return words.charAt(0).toUpperCase() + words.slice(1)
+}
+
+export interface NewThreadData {
+  title: string
+  category_id: number | null
+  tag_names: string[]
+  content_markdown: string
+}
+
+export function createThread(data: NewThreadData): Promise<{
+  thread: ForumThread
+}> {
+  return write('POST', '/threads', data)
+}
+
+// A thread can only be deleted by its author, until someone else replies.
+// Deleting the opening post is the same thing.
+export function deleteThread(threadId: number): Promise<{
+  thread: ForumThread
+}> {
+  return write('DELETE', `/threads/${threadId}`)
+}
+
+export interface ReplyResult {
+  post: ForumPost
+  thread: ForumThread
+  // What the writer can do with the new post.
+  viewer_state: ThreadViewerState
+}
+
+export function createPost(
+  threadId: number,
+  content_markdown: string,
+  replyToPostId: number | null
+): Promise<ReplyResult> {
+  return write('POST', `/threads/${threadId}/posts`, {
+    content_markdown,
+    reply_to_post_id: replyToPostId,
+  })
+}
+
+export function updatePost(
+  postId: number,
+  content_markdown: string
+): Promise<{ post: ForumPost }> {
+  return write('PATCH', `/posts/${postId}`, { content_markdown })
+}
+
+// The post comes back as the placeholder that the thread page shows. This is
+// for replies. The opening post is deleted with deleteThread.
+export function deletePost(postId: number): Promise<{
+  post: ForumPost
+  thread: ForumThread
+}> {
+  return write('DELETE', `/posts/${postId}`)
+}
+
+export interface SolutionResult {
+  thread: ForumThread
+  // The posts whose is_solution changed.
+  posts: ForumPost[]
+}
+
+export function markSolution(
+  threadId: number,
+  postId: number
+): Promise<SolutionResult> {
+  return write('PATCH', `/threads/${threadId}/solution`, { post_id: postId })
+}
+
+export function unmarkSolution(threadId: number): Promise<SolutionResult> {
+  return write('DELETE', `/threads/${threadId}/solution`)
 }

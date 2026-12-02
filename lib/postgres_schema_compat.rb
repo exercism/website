@@ -10,14 +10,43 @@
 #    On Postgres it becomes a stored generated column. (Postgres can only
 #    index stored generated columns.)
 #
+# 3. Case-insensitive matching. MySQL compares strings without regard to case
+#    (utf8mb4_unicode_ci), and Postgres does not. The columns listed in
+#    CASE_INSENSITIVE_COLUMNS become `citext`, so that lookups, LIKE searches
+#    and unique indexes on them keep ignoring case.
+#
 # `charset:` and `collation:` on create_table are already ignored by the
 # Postgres adapter.
 module PostgresSchemaCompat
   MYSQL_JSON_LENGTH = /json_length\(`(\w+)`\)/
 
+  # Columns where people type values, or where a URL can arrive in the wrong
+  # case. Every other string column compares case-sensitively on Postgres.
+  CASE_INSENSITIVE_COLUMNS = {
+    "users" => %w[handle email unconfirmed_email],
+    "user_data" => %w[github_username],
+    "github_organization_members" => %w[username],
+    "team_invitations" => %w[email],
+    "user_block_domains" => %w[domain],
+    "friendly_id_slugs" => %w[slug],
+    "tracks" => %w[slug],
+    "exercises" => %w[slug],
+    "track_concepts" => %w[slug],
+    "teams" => %w[slug],
+    "blog_posts" => %w[slug],
+    "partners" => %w[slug],
+    "mailshots" => %w[slug],
+    "generic_exercises" => %w[slug]
+  }.freeze
+
   module TableDefinition
     def new_column_definition(name, type, **options)
       options = options.except(:size)
+
+      if type == :string && PostgresSchemaCompat::CASE_INSENSITIVE_COLUMNS.fetch(self.name.to_s, []).include?(name.to_s)
+        type = :citext
+        options = options.except(:limit)
+      end
 
       if options[:as].to_s.match?(MYSQL_JSON_LENGTH)
         options[:as] = options[:as].gsub(MYSQL_JSON_LENGTH) do
@@ -32,6 +61,14 @@ module PostgresSchemaCompat
   end
 
   module SchemaStatements
+    def create_table(table_name, **options, &block)
+      if PostgresSchemaCompat::CASE_INSENSITIVE_COLUMNS.key?(table_name.to_s) && !extension_enabled?("citext")
+        enable_extension "citext"
+      end
+
+      super
+    end
+
     def add_column(table_name, column_name, type, **options)
       super(table_name, column_name, type, **options.except(:size))
     end

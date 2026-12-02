@@ -933,9 +933,9 @@ html {
  *
  * These rules select the light and dark themes with [class~="..."] instead of
  * a class selector on purpose. @inline copies every rule whose selector
- * contains ".theme-light" or ".theme-dark" for each theme that inlines it,
- * and puts the copies outside the media queries in SYSTEM. The system theme
- * then got the light and the dark rules at once, which hid both variants.
+ * contains ".theme-light" or ".theme-dark" into each theme that inlines it.
+ * Accessibility dark inlines the light theme, so it would hide the dark
+ * variant too. Each theme gets its own rules here instead.
  *
  * Accessibility dark inverts the whole page and then inverts most images back,
  * so it shows the dark variant as it is, and leaves invertible images inverted

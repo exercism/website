@@ -1,0 +1,19 @@
+# Deletes a thread by hiding it. Its posts stay as they are, so the thread's
+# author can still open it. Its category and tags stop counting it.
+class Forum::Thread::Delete
+  include Mandate
+
+  initialize_with :thread
+
+  def call
+    ActiveRecord::Base.transaction do
+      thread.lock!
+      next if thread.deleted?
+
+      thread.update!(deleted_at: Time.current)
+      Forum::Category.where(id: thread.category_id).where("threads_count > 0").update_all("threads_count = threads_count - 1")
+      Forum::Tag.where(id: thread.thread_tags.select(:tag_id)).where("threads_count > 0").
+        update_all("threads_count = threads_count - 1")
+    end
+  end
+end

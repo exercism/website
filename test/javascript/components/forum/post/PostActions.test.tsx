@@ -39,6 +39,7 @@ const post = {
 const viewerState: ThreadViewerState = {
   liked_post_ids: [],
   editable_post_ids: [200],
+  deletable_post_ids: [],
   can_mark_solution: true,
 }
 
@@ -105,6 +106,66 @@ describe('PostActions', () => {
       />
     )
 
+    expect(screen.queryByRole('link')).not.toBeInTheDocument()
+  })
+
+  it('deletes a reply after confirming', () => {
+    render(
+      <PostActions
+        post={post}
+        thread={thread}
+        viewerState={{ ...viewerState, deletable_post_ids: [200] }}
+      />
+    )
+
+    fireEvent.click(screen.getByRole('button', { name: 'Delete' }))
+    expect(router.delete).not.toHaveBeenCalled()
+    fireEvent.click(screen.getByRole('button', { name: 'Delete post' }))
+
+    expect(router.delete).toHaveBeenCalledWith(
+      '/forum/posts/200',
+      expect.objectContaining({ preserveScroll: true })
+    )
+  })
+
+  it('deletes the thread from its opening post', () => {
+    render(
+      <PostActions
+        post={{ ...post, number: 1 }}
+        thread={thread}
+        viewerState={{ ...viewerState, deletable_post_ids: [200] }}
+      />
+    )
+
+    fireEvent.click(screen.getByRole('button', { name: 'Delete' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Delete thread' }))
+
+    expect(router.delete).toHaveBeenCalledWith(
+      '/forum/threads/71',
+      expect.anything()
+    )
+  })
+
+  it('has no delete button on posts the viewer can not delete', () => {
+    render(
+      <PostActions post={post} thread={thread} viewerState={viewerState} />
+    )
+
+    expect(
+      screen.queryByRole('button', { name: 'Delete' })
+    ).not.toBeInTheDocument()
+  })
+
+  it('has no actions on a deleted post', () => {
+    render(
+      <PostActions
+        post={{ ...post, is_deleted: true }}
+        thread={thread}
+        viewerState={{ ...viewerState, editable_post_ids: [] }}
+      />
+    )
+
+    expect(screen.queryByRole('button')).not.toBeInTheDocument()
     expect(screen.queryByRole('link')).not.toBeInTheDocument()
   })
 })

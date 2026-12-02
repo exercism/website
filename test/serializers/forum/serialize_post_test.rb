@@ -21,10 +21,20 @@ class Forum::SerializePostTest < ActiveSupport::TestCase
         revisions_count: 0,
         is_solution: true,
         created_at: Time.current.iso8601,
-        edited_at: nil
+        edited_at: nil,
+        is_deleted: false
       }
 
       assert_equal expected, Forum::SerializePost.(post.reload)
     end
+  end
+
+  test "shows no reply link to a deleted post" do
+    thread = create :forum_thread
+    create(:forum_post, thread:)
+    deleted = create :forum_post, thread:, deleted_at: Time.current
+    reply = create :forum_post, thread:, reply_to_post: deleted
+
+    assert_nil Forum::SerializePost.(reply.reload)[:reply_to_post_number]
   end
 end

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.1].define(version: 2026_11_29_194923) do
+ActiveRecord::Schema[7.1].define(version: 2026_12_02_105409) do
   create_table "active_storage_attachments", charset: "utf8mb4", collation: "utf8mb4_unicode_ci", force: :cascade do |t|
     t.string "name", null: false
     t.string "record_type", null: false
@@ -615,6 +615,7 @@ ActiveRecord::Schema[7.1].define(version: 2026_11_29_194923) do
     t.integer "revisions_count", default: 0, null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.datetime "deleted_at"
     t.index ["content_markdown"], name: "index_forum_posts_on_content_markdown", type: :fulltext
     t.index ["reply_to_post_id"], name: "fk_rails_8201044925"
     t.index ["thread_id", "number"], name: "index_forum_posts_on_thread_id_and_number", unique: true
@@ -672,6 +673,7 @@ ActiveRecord::Schema[7.1].define(version: 2026_11_29_194923) do
     t.datetime "closed_at"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.datetime "deleted_at"
     t.index ["category_id", "last_posted_at"], name: "index_forum_threads_on_category_id_and_last_posted_at"
     t.index ["category_id"], name: "index_forum_threads_on_category_id"
     t.index ["last_post_user_id"], name: "index_forum_threads_on_last_post_user_id"

@@ -27,7 +27,7 @@ Exercism's forum is at `/forum`. Rails controllers serve its pages as Inertia pa
 
 A thread URL with the wrong slug redirects permanently to the right one. A URL with a post number shows the page that holds that post and scrolls to it.
 
-The forms are normal Inertia visits: `POST /forum/threads`, `POST /forum/threads/:id/posts`, `PATCH /forum/posts/:id`, and `PATCH` and `DELETE /forum/threads/:id/solution`. Each one redirects, with `inertia: { errors: }` if something is wrong.
+The forms are normal Inertia visits: `POST /forum/threads`, `POST /forum/threads/:id/posts`, `PATCH` and `DELETE /forum/posts/:id`, `DELETE /forum/threads/:id`, and `PATCH` and `DELETE /forum/threads/:id/solution`. Each one redirects, with `inertia: { errors: }` if something is wrong.
 
 ## Who can see and do what
 
@@ -36,6 +36,18 @@ The forms are normal Inertia visits: `POST /forum/threads`, `POST /forum/threads
 - `viewer` is shared with every page: the signed-in user, or null. Read it with `useViewer()`. A page's other per-user props (`thread_states`, `viewer_state`) are empty or null for a signed-out visitor.
 - A link that opens a composer only does so for a user who can post. Anyone else follows the link, and the page sends them to sign in or to onboarding. A signed-out visitor who presses Like goes to `/users/sign_in?auth_return_to=` and comes back.
 - Each user's writes are limited with `rate_limit_for_user` in the controllers. `config/initializers/rack_attack.rb` has the limits for the JSON endpoints.
+
+## Deleting posts and threads
+
+Users can delete their own posts and threads, whenever they could edit them. Deleting sets `deleted_at`, which is never cleared, and keeps the row. Deleting a thread's opening post deletes the thread, as in Discourse, and the thread's replies go with it, whoever wrote them.
+
+- Everyone except the author, staff included, sees a deleted post or thread as though it doesn't exist. A deleted thread is a 404 for them, and so is a deleted post at every endpoint (editing, likes, revisions).
+- The author still sees their own deleted post, marked as deleted, and their own deleted thread, with a notice. Nobody can edit, reply to, like or mark as the solution anything deleted. Deleted threads are in no list, search or count, even for their author.
+- Post numbers are never reused, so links to later posts keep working. A reply to a deleted post shows no "replying to" link.
+- `posts_count` counts the posts that aren't deleted. New posts take the number after `Forum::Thread#last_post_number`, which includes deleted posts, and unread counts compare post numbers with the reading.
+- `Forum::Post::Delete` takes the post off the thread's `posts_count` and `likes_count`, moves `last_posted_at` and `last_post_user` back to the latest post left, and unmarks it if it was the solution. `Forum::Thread::Delete` takes the thread off its category's and tags' `threads_count`.
+- Use the `not_deleted` and `visible_to(user)` scopes and `visible_to?(user)`. There is no `default_scope`.
+- Cloudflare can keep serving a signed-out visitor's copy of a deleted thread for up to ten minutes (see Caching).
 
 ## Inertia requests that can't be answered with a page
 

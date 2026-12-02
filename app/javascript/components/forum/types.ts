@@ -55,6 +55,8 @@ export interface ForumThreadSummary {
 
 export interface ForumThread extends ForumThreadSummary {
   solution_post: { id: number; number: number } | null
+  // Only the thread's author can see a deleted thread.
+  is_deleted: boolean
 }
 
 // Enough of a thread to link to it and to name it.
@@ -73,6 +75,8 @@ export interface ForumPost {
   is_solution: boolean
   created_at: string
   edited_at: string | null
+  // Only the post's author can see a deleted post.
+  is_deleted: boolean
 }
 
 export interface PaginationMeta {
@@ -119,6 +123,7 @@ export type ThreadStates = Record<string, ThreadState>
 export interface ThreadViewerState {
   liked_post_ids: number[]
   editable_post_ids: number[]
+  deletable_post_ids: number[]
   can_mark_solution: boolean
 }
 

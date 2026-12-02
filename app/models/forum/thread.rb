@@ -15,6 +15,8 @@ class Forum::Thread < ApplicationRecord
   has_many :anonymous_views, class_name: "Forum::ThreadAnonymousView", dependent: :delete_all
 
   scope :public_only, -> { where(category_id: Forum::Category.public_only.select(:id)) }
+  # A deleted thread is in no list. Its author can still open it by its URL.
+  scope :not_deleted, -> { where(deleted_at: nil) }
   scope :latest_first, -> { order(Arel.sql("pinned_at IS NULL, pinned_at DESC, last_posted_at DESC, id DESC")) }
   scope :top_first, -> { order(likes_count: :desc, posts_count: :desc, id: :desc) }
   scope :solved, -> { where.not(solution_post_id: nil) }
@@ -30,11 +32,16 @@ class Forum::Thread < ApplicationRecord
   def solved? = solution_post_id.present?
   def pinned? = pinned_at.present?
   def closed? = closed_at.present?
+  def deleted? = deleted_at.present?
 
-  delegate :visible_to?, to: :category
+  # A deleted thread is a 404 for everyone but its author.
+  def visible_to?(user) = category.visible_to?(user) && (!deleted? || user&.id == user_id)
 
   # Once a thread is closed, only staff can edit their posts in it.
   def accepts_edits_from?(user) = !closed? || Forum.staff?(user)
+
+  # Deleting a thread follows the same rule as editing its posts.
+  def deletable_by?(user) = user.present? && user.id == user_id && !deleted? && accepts_edits_from?(user)
 
   def solution_markable_by?(user)
     return false if user.nil?
@@ -46,13 +53,7 @@ class Forum::Thread < ApplicationRecord
     reading.nil? && created_at > Forum::NEW_THREAD_PERIOD.ago
   end
 
-  def unread_count_for(reading)
-    return 0 if reading.nil?
-
-    [posts_count - reading.last_read_post_number, 0].max
-  end
-
-  def page_for_post_number(post_number, per:)
-    ((post_number.to_i.clamp(1, [posts_count, 1].max) - 1) / per) + 1
-  end
+  # Post numbers are never reused, so this can be higher than posts_count,
+  # which counts the posts that haven't been deleted.
+  def last_post_number = Forum::Post.where(thread_id: id).maximum(:number).to_i
 end

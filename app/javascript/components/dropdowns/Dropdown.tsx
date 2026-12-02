@@ -2,6 +2,8 @@ import React, { useCallback, useLayoutEffect, useRef } from 'react'
 import { useDropdown } from './useDropdown'
 import { DropdownButton } from './DropdownButton'
 import type { MenuButton } from './DropdownButton'
+import { Icon } from '@/components/common'
+import { useAppTranslation } from '@/i18n/useAppTranslation'
 
 export type MenuItem = {
   html: string
@@ -23,12 +25,14 @@ export default function Dropdown({
   pendingAction?: PendingAction | null
   standInHadFocus?: React.RefObject<boolean>
 }): JSX.Element {
+  const { t } = useAppTranslation('components/dropdowns')
   const {
     buttonAttributes,
     panelAttributes,
     listAttributes,
     itemAttributes,
     open,
+    setOpen,
   } = useDropdown(menuItems.length, undefined, {
     placement: 'bottom-start',
     offset: 8,
@@ -72,6 +76,19 @@ export default function Dropdown({
       />
       {open ? (
         <div {...panelAttributes}>
+          {/* On a phone the menu fills the screen and covers the button that
+              opened it, so it needs its own way out. site-header.css shows
+              this only there. */}
+          <button
+            type="button"
+            className="dropdown-close"
+            onClick={() => {
+              setOpen(false)
+              buttonRef.current?.focus()
+            }}
+          >
+            <Icon icon="close" alt={t('dropdown.closeMenu')} />
+          </button>
           <ul
             className={`${menuButton.className}-dropdown`}
             {...listAttributes}

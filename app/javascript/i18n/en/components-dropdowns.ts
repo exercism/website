@@ -12,4 +12,5 @@ export default {
   'notifications.openNotifications': 'Open notifications',
   'reputation.unableToRetrieve': 'Unable to retrieve reputation tokens',
   'trackMenu.trackOptions': 'Track options',
+  'dropdown.closeMenu': 'Close menu',
 }

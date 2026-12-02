@@ -13,6 +13,9 @@ import { initLocaleBanner } from '@/utils/locale-banner'
 initLocalePrefLinks()
 initLocaleBanner()
 
+import { initUserMenuLanguageSwitcher } from '@/utils/user-menu-language-switcher'
+initUserMenuLanguageSwitcher()
+
 import { captureSignupAttribution } from '@/utils/signup-attribution'
 captureSignupAttribution()
 

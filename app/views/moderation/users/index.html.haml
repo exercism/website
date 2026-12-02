@@ -1,5 +1,7 @@
 %h1 Restricted users
 
+- keep = { page: params[:page], sort: params[:sort], dir: params[:dir] }
+
 %p.mb-24
   Disabled users can't sign in. Shadow banned users always see an empty mentor queue, and their forum posts are hidden for others.
   Stripe automatically disables accounts that attempt
@@ -9,6 +11,8 @@
   %h2 Restrict a user
   = form_with url: moderation_users_path, method: :post do |form|
     = hidden_field_tag :page, params[:page]
+    = hidden_field_tag :sort, params[:sort]
+    = hidden_field_tag :dir, params[:dir]
     .field
       = label_tag :restrict_handle, "Handle"
       = text_field_tag :handle, nil, id: "restrict_handle", placeholder: "Their Exercism handle", required: true, autocomplete: "off", spellcheck: false
@@ -24,9 +28,11 @@
   %table.c-admin-table.c-admin-restricted-users
     %thead
       %tr
-        %th Handle
+        %th{ "aria-sort": sort_state("handle") }
+          = link_to "Handle", moderation_users_path(sort: "handle", dir: next_dir("handle")), class: "sort"
         %th Name
-        %th Status
+        %th{ "aria-sort": sort_state("status") }
+          = link_to "Status", moderation_users_path(sort: "status", dir: next_dir("status")), class: "sort"
         %th Applied
         %th
     %tbody
@@ -48,16 +54,16 @@
                 %span= user.shadow_banned_at.to_date.to_fs(:db)
           %td.actions
             - if user.disabled?
-              = button_to "Enable", enable_moderation_user_path(user.handle), params: { page: params[:page] },
+              = button_to "Enable", enable_moderation_user_path(user.handle), params: keep,
                 class: "btn-default btn-xs", form: { data: { turbo_confirm: "Enable #{user.handle}?" } }
             - else
-              = button_to "Disable", disable_moderation_user_path(user.handle), params: { page: params[:page] },
+              = button_to "Disable", disable_moderation_user_path(user.handle), params: keep,
                 class: "btn-default btn-xs", form: { data: { turbo_confirm: "Disable #{user.handle}?" } }
             - if user.shadow_banned?
-              = button_to "Remove shadow ban", unshadow_ban_moderation_user_path(user.handle), params: { page: params[:page] },
+              = button_to "Remove shadow ban", unshadow_ban_moderation_user_path(user.handle), params: keep,
                 class: "btn-default btn-xs", form: { data: { turbo_confirm: "Remove the shadow ban on #{user.handle}?" } }
             - else
-              = button_to "Shadow ban", shadow_ban_moderation_user_path(user.handle), params: { page: params[:page] },
+              = button_to "Shadow ban", shadow_ban_moderation_user_path(user.handle), params: keep,
                 class: "btn-default btn-xs", form: { data: { turbo_confirm: "Shadow ban #{user.handle}?" } }
 
   = paginate @users

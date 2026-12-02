@@ -204,7 +204,9 @@ table.c-admin-roles {
 }
 
 /* The form above the roles table, for someone who has no role yet. */
-.c-admin-give-role {
+.c-admin-give-role,
+.c-admin-restrict-user,
+.c-admin-block-domain {
     @apply bg-backgroundColorA shadow-sm rounded-8;
     @apply border-1 border-borderColor6;
     @apply py-16 px-20;
@@ -243,41 +245,6 @@ table.c-admin-roles {
     }
 }
 
-/* The forms above the restricted users and blocked domains tables. */
-.c-admin-restrict-user,
-.c-admin-block-domain {
-    @apply bg-backgroundColorA shadow-sm rounded-8;
-    @apply border-1 border-borderColor6;
-    @apply py-16 px-20;
-
-    & form {
-        @apply flex flex-wrap items-end gap-12;
-    }
-
-    & .field {
-        @apply flex flex-col;
-
-        & label {
-            @apply mb-8 font-semibold text-textColor2;
-        }
-    }
-
-    & input[type="text"] {
-        width: 280px;
-        height: 48px;
-        @apply py-0;
-    }
-
-    & .c-select {
-        width: 200px;
-        height: 48px;
-    }
-
-    & input[type="submit"] {
-        height: 48px;
-    }
-}
-
 table.c-admin-restricted-users,
 table.c-admin-blocked-domains {
     & td {
@@ -290,6 +257,19 @@ table.c-admin-blocked-domains {
         & form {
             @apply inline-block ms-8;
         }
+    }
+
+    & th a.sort {
+        color: inherit;
+        text-decoration: none;
+    }
+
+    & th[aria-sort="ascending"] a.sort::after {
+        content: " \2191";
+    }
+
+    & th[aria-sort="descending"] a.sort::after {
+        content: " \2193";
     }
 
     & .badges {

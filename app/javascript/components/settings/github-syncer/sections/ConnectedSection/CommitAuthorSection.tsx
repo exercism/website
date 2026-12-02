@@ -41,7 +41,7 @@ export function CommitAuthorSection() {
       <p className="text-16 leading-150 mb-16">
         {t('commitAuthorSection.description')}
       </p>
-      <div className="flex gap-8 mb-16">
+      <div className="flex flex-wrap gap-8 mb-16">
         <button
           onClick={() => setCommitAsUser(true)}
           className={assembleClassNames(

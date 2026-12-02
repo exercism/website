@@ -42,11 +42,6 @@ interface Window {
   turboLoaded: boolean
 }
 
-declare module 'codemirror6-abap' {
-  import { StreamParser } from '@codemirror/stream-parser'
-  export const abapMode: StreamParser<unknown>
-}
-
 declare module '@exercism/twine2-story-format/src/story' {
   export default class Story {
     constructor(params: any)

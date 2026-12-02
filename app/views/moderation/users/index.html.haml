@@ -60,7 +60,7 @@
               = button_to "Disable", disable_moderation_user_path(user.handle), params: keep,
                 class: "btn-default btn-xs", form: { data: { turbo_confirm: "Disable #{user.handle}?" } }
             - if user.shadow_banned?
-              = button_to "Remove shadow ban", unshadow_ban_moderation_user_path(user.handle), params: keep,
+              = button_to "Remove ban", unshadow_ban_moderation_user_path(user.handle), params: keep,
                 class: "btn-default btn-xs", form: { data: { turbo_confirm: "Remove the shadow ban on #{user.handle}?" } }
             - else
               = button_to "Shadow ban", shadow_ban_moderation_user_path(user.handle), params: keep,

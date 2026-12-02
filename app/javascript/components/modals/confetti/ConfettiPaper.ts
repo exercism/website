@@ -10,8 +10,13 @@ const DEG_360_IN_RAD = 2 * Math.PI
 const DEG_90_IN_RAD = Math.PI / 2
 const DEG_45_IN_RAD = Math.PI / 4
 
-const ROTATION_SPEED_VARIANCE = 600
-const ROTATION_SPEED_MINIMUM = 800
+// Each turn shows a paper's light front and then its dark back, so every turn
+// is one flash. ConfettiBackground's speed of 30 runs the animation at twice
+// real time, so 360 at most is two turns, and two flashes, a second. WCAG
+// 2.3.1 allows no more than three, and faster spins made the confetti
+// flicker.
+const ROTATION_SPEED_VARIANCE = 180
+const ROTATION_SPEED_MINIMUM = 180
 const OSCILLATION_SPEED_VARIANCE = 1.5
 const OSCILLATION_SPEED_MINIMUM = 0.5
 const X_VELOCITY = 40

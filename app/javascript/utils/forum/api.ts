@@ -89,6 +89,10 @@ export interface Upload {
   markdown: string
 }
 
+// Thrown when the server refuses a file, with the reason to show, such as
+// "must be a valid SVG image".
+export class UploadRejectedError extends Error {}
+
 // sendRequest always sends JSON, so this doesn't use it.
 export async function uploadImage(file: File): Promise<Upload> {
   const body = new FormData()
@@ -99,10 +103,23 @@ export async function uploadImage(file: File): Promise<Upload> {
     headers: { accept: 'application/json' },
   })
   if (!response.ok) {
-    throw response
+    const reason = await uploadRejection(response)
+    throw reason ? new UploadRejectedError(reason) : response
   }
   const { upload } = await response.json()
   return upload
+}
+
+async function uploadRejection(response: Response): Promise<string | null> {
+  if (response.status !== 400) {
+    return null
+  }
+  try {
+    const { error } = await response.json()
+    return error?.errors?.file?.[0] ?? null
+  } catch {
+    return null
+  }
 }
 
 export async function previewMarkdown(markdown: string): Promise<string> {

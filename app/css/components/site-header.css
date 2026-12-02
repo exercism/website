@@ -430,12 +430,16 @@ body.keyboard-navigation .nav-element:hover .arrow {
     @media screen and (max-width: 500px) {
         & .user-menu,
         & .explore-menu {
-            /* This is the Popper dropdown, which doesn't have a class */
+            /* This is the Popper dropdown, which doesn't have a class. On a
+             * phone it covers the whole screen, header and menu button
+             * included, so its empty part is a backdrop: a tap there closes
+             * the menu (see Dropdown.tsx). */
             & + * {
                 position: fixed !important;
                 transform: none !important;
-                inset: 0px 0px 0px auto !important;
-                @apply flex;
+                inset: 0px !important;
+                @apply flex justify-end;
+                background: var(--modalBackgroundColor);
                 & > ul {
                     border-radius: 0px !important;
                     @apply shadow-lgZ1 !important;

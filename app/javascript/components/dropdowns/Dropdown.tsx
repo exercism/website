@@ -29,6 +29,7 @@ export default function Dropdown({
     listAttributes,
     itemAttributes,
     open,
+    setOpen,
   } = useDropdown(menuItems.length, undefined, {
     placement: 'bottom-start',
     offset: 8,
@@ -71,7 +72,18 @@ export default function Dropdown({
         ref={buttonRefCallback}
       />
       {open ? (
-        <div {...panelAttributes}>
+        // On a phone the header's menus stretch this panel over the whole
+        // screen (site-header.css), so its empty part is a backdrop and a tap
+        // there closes the menu. Closing on the click, not the mousedown,
+        // keeps the panel in place until the click has landed on it, so the
+        // tap can't also follow a link underneath. Elsewhere the panel is
+        // the size of the list, so the list is always the target.
+        <div
+          {...panelAttributes}
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setOpen(false)
+          }}
+        >
           <ul
             className={`${menuButton.className}-dropdown`}
             {...listAttributes}

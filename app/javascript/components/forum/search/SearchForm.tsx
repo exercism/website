@@ -20,7 +20,7 @@ export function SearchForm({ categories, query }: SearchFormProps) {
         q: field('q'),
         category: field('category'),
         tag: field('tag'),
-        solved: data.has('solved'),
+        resolved: data.has('resolved'),
       }),
       { only: ['results', 'query'], preserveState: true }
     )
@@ -87,11 +87,11 @@ export function SearchForm({ categories, query }: SearchFormProps) {
         <label className={styles.checkbox}>
           <input
             type="checkbox"
-            name="solved"
+            name="resolved"
             value="1"
-            defaultChecked={query.solved}
+            defaultChecked={query.resolved}
           />
-          Solved threads only
+          Resolved threads only
         </label>
       </div>
     </form>

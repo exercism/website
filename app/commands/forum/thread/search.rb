@@ -9,7 +9,7 @@
 class Forum::Thread::Search
   include Mandate
 
-  initialize_with :query, category: nil, tag: nil, solved: nil, page: 1, per: Forum::Thread::PER_PAGE
+  initialize_with :query, category: nil, tag: nil, resolved: nil, page: 1, per: Forum::Thread::PER_PAGE
 
   def call
     return Forum::Thread.none.page(page).per(per) if terms.blank?
@@ -20,8 +20,8 @@ class Forum::Thread::Search
       includes(:category, :tags, user: :profile, last_post_user: :profile)
     threads = threads.where(category_id: [category.id, *category.subcategories.pluck(:id)]) if category
     threads = threads.where(id: tag.thread_tags.select(:thread_id)) if tag
-    threads = threads.solved if solved == true
-    threads = threads.unsolved if solved == false
+    threads = threads.resolved if resolved == true
+    threads = threads.unresolved if resolved == false
     threads.order("search_score DESC, forum_threads.last_posted_at DESC").page(page).per(per)
   end
 

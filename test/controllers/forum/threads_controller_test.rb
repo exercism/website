@@ -41,7 +41,7 @@ class Forum::ThreadsControllerTest < ActionDispatch::IntegrationTest
     assert_inertia_props(
       viewer_state: {
         liked_post_ids: [theirs.id], editable_post_ids: [first.id, reply.id], deletable_post_ids: [reply.id],
-        can_mark_solution: true
+        can_mark_resolution: true
       }
     )
   end

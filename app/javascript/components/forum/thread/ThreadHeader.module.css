@@ -23,7 +23,7 @@
     color: var(--textColor6);
 }
 
-.solved {
+.resolved {
     display: inline-block;
     margin-top: 12px;
     padding: 4px 12px;

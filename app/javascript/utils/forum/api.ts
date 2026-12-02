@@ -243,19 +243,19 @@ export function deletePost(postId: number): Promise<{
   return write('DELETE', `/posts/${postId}`)
 }
 
-export interface SolutionResult {
+export interface ResolutionResult {
   thread: ForumThread
-  // The posts whose is_solution changed.
+  // The posts whose is_resolution changed.
   posts: ForumPost[]
 }
 
-export function markSolution(
+export function markResolution(
   threadId: number,
   postId: number
-): Promise<SolutionResult> {
-  return write('PATCH', `/threads/${threadId}/solution`, { post_id: postId })
+): Promise<ResolutionResult> {
+  return write('PATCH', `/threads/${threadId}/resolution`, { post_id: postId })
 }
 
-export function unmarkSolution(threadId: number): Promise<SolutionResult> {
-  return write('DELETE', `/threads/${threadId}/solution`)
+export function unmarkResolution(threadId: number): Promise<ResolutionResult> {
+  return write('DELETE', `/threads/${threadId}/resolution`)
 }

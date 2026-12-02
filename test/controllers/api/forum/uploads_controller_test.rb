@@ -16,6 +16,27 @@ class API::Forum::UploadsControllerTest < API::BaseTestCase
     assert_equal @current_user, Forum::Upload.last.user
   end
 
+  test "stores an SVG as a PNG" do
+    setup_user
+    file = fixture_file_upload("forum/diagram.svg", "image/svg+xml")
+
+    post api_forum_uploads_path, params: { file: }, headers: @headers
+
+    assert_response :created
+    assert_equal "![diagram.png](#{response.parsed_body.dig('upload', 'url')})", response.parsed_body.dig("upload", "markdown")
+  end
+
+  test "says why an SVG was rejected" do
+    setup_user
+    file = fixture_file_upload("forum/malformed.svg", "image/svg+xml")
+
+    post api_forum_uploads_path, params: { file: }, headers: @headers
+
+    assert_response :bad_request
+    assert_equal ["must be a valid SVG image"], response.parsed_body.dig("error", "errors", "file")
+    assert_equal 0, Forum::Upload.count
+  end
+
   test "rejects a missing file" do
     setup_user
 

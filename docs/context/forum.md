@@ -86,6 +86,8 @@ Every page sets `layout = forumLayout`. Inertia keeps `ForumLayout` mounted betw
 
 `MarkdownEditor` is a textarea with a toolbar, image uploads and @mention autocomplete. Its text operations are pure functions in `utils/forum/markdown-editing.ts`. `MarkdownPreview` asks the server for the preview, so it matches the saved post.
 
+Uploads can be PNG, JPEG, GIF, WebP or SVG. An SVG can hold script, so `Forum::Upload::Create` turns every SVG into a PNG and stores only the PNG. It treats a file as an SVG if its type or name says so, or if its content starts with `<`. `Forum::Upload::ConvertSVG` does the conversion by running `rsvg-convert` as a child process, because Active Storage blocks libvips' SVG loader in the Rails process. It passes the SVG on stdin, so librsvg loads only `data:` URLs and ignores every other image or file reference. If the SVG is malformed, or rsvg-convert takes over 10 seconds or makes a PNG over 5MB, the upload fails, and the composer shows the reason. Production installs `rsvg-convert` from `librsvg2-bin`, and on macOS it comes from `brew install librsvg`.
+
 The toolbar's Details button wraps the selection in a collapsible `<details>` block. Its Date button inserts a `<time datetime>` in UTC, with readable UTC text inside (`utils/forum/local-time.ts`). `Forum::Post::ScrubHTML` keeps the `datetime` if it is a valid ISO 8601 date or date-time. The server renders the UTC text, and `MarkdownContent` rewrites it in the reader's locale and time zone in an effect, after hydration.
 
 ## Development data

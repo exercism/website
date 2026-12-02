@@ -72,3 +72,7 @@ class InvalidDiscussionStatusError < RuntimeError; end
 class NoPublishedSolutionForReputationTokenError < RuntimeError; end
 
 class GithubSolutionSyncerCreationError < RuntimeError; end
+
+class InvalidSVGError < RuntimeError; end
+
+class SVGTooComplexError < RuntimeError; end

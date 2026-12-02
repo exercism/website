@@ -26,6 +26,16 @@
     opacity: 0.7;
 }
 
+.placeholder {
+    padding: 12px 0;
+}
+
+.placeholderText {
+    font-size: 14px;
+    font-style: italic;
+    color: var(--textColor6);
+}
+
 .deletedNote {
     margin-bottom: 8px;
     padding: 6px 12px;

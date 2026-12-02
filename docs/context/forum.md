@@ -39,15 +39,13 @@ The forms are normal Inertia visits: `POST /forum/threads`, `POST /forum/threads
 
 ## Deleting posts and threads
 
-Users can delete their own posts and threads, whenever they could edit them. Deleting sets `deleted_at`, which is never cleared, and keeps the row. Deleting a thread's opening post deletes the thread, as in Discourse, and the thread's replies go with it, whoever wrote them.
+Deleting works as it does on Discourse. Deleting sets `deleted_at`, which is never cleared, and keeps the row. Use the `not_deleted` scope, `Forum::Thread#visible_to?` and `Forum::Post#content_visible_to?`. There is no `default_scope`.
 
-- Everyone except the author, staff included, sees a deleted post or thread as though it doesn't exist. A deleted thread is a 404 for them, and so is a deleted post at every endpoint (editing, likes, revisions).
-- The author still sees their own deleted post, marked as deleted, and their own deleted thread, with a notice. Nobody can edit, reply to, like or mark as the solution anything deleted. Deleted threads are in no list, search or count, even for their author.
-- Post numbers are never reused, so links to later posts keep working. A reply to a deleted post shows no "replying to" link.
-- `posts_count` counts the posts that aren't deleted. New posts take the number after `Forum::Thread#last_post_number`, which includes deleted posts, and unread counts compare post numbers with the reading.
+- **Replies.** Authors can delete their own replies at any time, in closed threads too. A deleted reply stays in its place for everyone, as "This post was deleted by its author". For everyone but staff, the author included, the server sends no content, author, likes or actions for it, and its edit history is a 404. Staff see what it said, marked as deleted. Nobody can edit, like, reply to or mark as the solution a deleted post, but replies to it still link to its placeholder.
+- **Threads.** Authors can delete their own thread while nobody else has replied: it has no posts by other users that aren't deleted. Deleting the opening post deletes the thread, so the same rule applies, and the Delete action is hidden when it isn't allowed. A deleted thread is a 404 for everyone but staff, its author included, and the author goes to its category after deleting it. Staff see it with a notice, and nobody can reply in it. It is in no list, search or count, for anyone.
+- **Counts.** `posts_count` and unread markers count only the posts that aren't deleted, so a placeholder never makes a thread look unread. Post numbers are never reused, so new posts take the number after `Forum::Thread#last_post_number`, which includes deleted posts, and unread counts compare post numbers with the reading.
 - `Forum::Post::Delete` takes the post off the thread's `posts_count` and `likes_count`, moves `last_posted_at` and `last_post_user` back to the latest post left, and unmarks it if it was the solution. `Forum::Thread::Delete` takes the thread off its category's and tags' `threads_count`.
-- Use the `not_deleted` and `visible_to(user)` scopes and `visible_to?(user)`. There is no `default_scope`.
-- Cloudflare can keep serving a signed-out visitor's copy of a deleted thread for up to ten minutes (see Caching).
+- Cloudflare can keep serving a signed-out visitor's copy of a thread for up to ten minutes after something in it is deleted (see Caching).
 
 ## Inertia requests that can't be answered with a page
 
@@ -63,7 +61,7 @@ Because the HTML is cached, `ThreadViewBeacon` tells the server when someone vie
 
 Some things aren't a page visit, so they have endpoints under `/api/v2/forum`: likes, saving and deleting drafts, uploads, the markdown preview, mention autocomplete, revisions, the reading position and the view beacon. `app/javascript/utils/forum/api.ts` has one function for each.
 
-These endpoints need a signed-in user, apart from two. Anyone who can read a post can read its edit history (`GET /api/v2/forum/posts/:id/revisions`), signed out included, as on Discourse. The view beacon counts signed-out visitors. Both return a 404 for staff-only threads to everyone but staff, and for deleted posts and threads to everyone but their authors. Like every forum endpoint, they are never cached.
+These endpoints need a signed-in user, apart from two. Anyone who can read a post can read its edit history (`GET /api/v2/forum/posts/:id/revisions`), signed out included, as on Discourse. The view beacon counts signed-out visitors. Both return a 404 for staff-only threads to everyone but staff, and for deleted posts and threads to everyone but staff. Like every forum endpoint, they are never cached.
 
 A post with earlier versions shows "Edited" and when, from its `edited_at`, with the exact time on hover. Clicking it opens `PostRevisionsModal`, which steps through the edits with the two versions side by side, or one above the other on a phone.
 

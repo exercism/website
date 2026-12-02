@@ -15,7 +15,7 @@ class Forum::Thread < ApplicationRecord
   has_many :anonymous_views, class_name: "Forum::ThreadAnonymousView", dependent: :delete_all
 
   scope :public_only, -> { where(category_id: Forum::Category.public_only.select(:id)) }
-  # A deleted thread is in no list. Its author can still open it by its URL.
+  # A deleted thread is in no list, for anyone.
   scope :not_deleted, -> { where(deleted_at: nil) }
   scope :latest_first, -> { order(Arel.sql("pinned_at IS NULL, pinned_at DESC, last_posted_at DESC, id DESC")) }
   scope :top_first, -> { order(likes_count: :desc, posts_count: :desc, id: :desc) }
@@ -34,17 +34,19 @@ class Forum::Thread < ApplicationRecord
   def closed? = closed_at.present?
   def deleted? = deleted_at.present?
 
-  # A deleted thread is a 404 for everyone but its author.
-  def visible_to?(user) = category.visible_to?(user) && (!deleted? || user&.id == user_id)
+  # A deleted thread is a 404 for everyone but staff, its author included.
+  def visible_to?(user) = category.visible_to?(user) && (!deleted? || Forum.staff?(user))
 
   # Once a thread is closed, only staff can edit their posts in it.
   def accepts_edits_from?(user) = !closed? || Forum.staff?(user)
 
-  # Deleting a thread follows the same rule as editing its posts.
-  def deletable_by?(user) = user.present? && user.id == user_id && !deleted? && accepts_edits_from?(user)
+  # As on Discourse, authors can delete their thread until someone else replies.
+  def deletable_by?(user) = user.present? && user.id == user_id && !deleted? && !replied_to_by_others?
+
+  def replied_to_by_others? = posts.not_deleted.where.not(user_id:).exists?
 
   def solution_markable_by?(user)
-    return false if user.nil?
+    return false if user.nil? || deleted?
 
     user.id == user_id || Forum.staff?(user)
   end

@@ -105,7 +105,22 @@ describe('Post author', () => {
 })
 
 describe('Deleted post', () => {
-  it('tells the author that only they can see it', () => {
+  it('shows a placeholder in its place, keeping its number', () => {
+    const { container } = render(
+      <Post
+        post={{ ...postBy({}), author: null, is_deleted: true }}
+        thread={thread}
+        viewerState={null}
+      />
+    )
+
+    expect(
+      screen.getByText('This post was deleted by its author')
+    ).toBeInTheDocument()
+    expect(container.querySelector('#post-2')).toBeInTheDocument()
+  })
+
+  it('shows staff what it said, marked as deleted', () => {
     render(
       <Post
         post={{ ...postBy({}), is_deleted: true }}
@@ -115,7 +130,10 @@ describe('Deleted post', () => {
     )
 
     expect(
-      screen.getByText('You deleted this post. Only you can see it.')
+      screen.getByText(
+        'This post was deleted by its author. Only staff can see it.'
+      )
     ).toBeInTheDocument()
+    expect(screen.getByText('alice')).toBeInTheDocument()
   })
 })

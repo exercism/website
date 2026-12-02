@@ -24,23 +24,48 @@ class Forum::ThreadTest < ActiveSupport::TestCase
     refute old_thread.new_for_user?(nil)
   end
 
-  test "visible_to? hides a deleted thread from everyone but its author" do
+  test "visible_to? hides a deleted thread from everyone but staff" do
     thread = create :forum_thread, deleted_at: Time.current
 
-    assert thread.visible_to?(thread.user)
+    assert thread.visible_to?(create(:user, :maintainer_admin))
+    refute thread.visible_to?(thread.user)
     refute thread.visible_to?(create(:user))
-    refute thread.visible_to?(create(:user, :maintainer_admin))
     refute thread.visible_to?(nil)
   end
 
-  test "deletable_by? only the author of a thread that isn't deleted" do
+  test "deletable_by? the author until someone else replies" do
     thread = create :forum_thread
+    create(:forum_post, thread:, user: thread.user)
+    create(:forum_post, thread:, user: thread.user)
 
     assert thread.deletable_by?(thread.user)
     refute thread.deletable_by?(create(:user))
     refute thread.deletable_by?(nil)
-    thread.update!(deleted_at: Time.current)
+
+    reply = create(:forum_post, thread:)
     refute thread.deletable_by?(thread.user)
+
+    reply.update!(deleted_at: Time.current)
+    assert thread.deletable_by?(thread.user)
+  end
+
+  test "deletable_by? the author of a closed thread" do
+    thread = create :forum_thread, closed_at: Time.current
+
+    assert thread.deletable_by?(thread.user)
+  end
+
+  test "deletable_by? nobody once it is deleted" do
+    thread = create :forum_thread, deleted_at: Time.current
+
+    refute thread.deletable_by?(thread.user)
+  end
+
+  test "solution_markable_by? nobody once it is deleted" do
+    thread = create :forum_thread, deleted_at: Time.current
+
+    refute thread.solution_markable_by?(thread.user)
+    refute thread.solution_markable_by?(create(:user, :maintainer_admin))
   end
 
   test "not_deleted leaves out deleted threads" do

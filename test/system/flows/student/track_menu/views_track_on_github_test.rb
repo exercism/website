@@ -14,8 +14,6 @@ module Flows
           create(:concept_exercise, track:)
           create(:user_track, user:, track:)
 
-          stub_latest_track_forum_threads(track)
-
           use_capybara_host do
             sign_in!(user)
             visit track_url(track)

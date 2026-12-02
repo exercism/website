@@ -5,7 +5,7 @@ class CommunityController < ApplicationController
   def show
     @supporter_avatar_urls = AVATAR_URLS
     @community_stories = CommunityStory.published.includes(:interviewee).ordered_by_recency.first(3)
-    @forum_threads = Discourse::RetrieveThreads.(type: :top, count: 2)
+    @forum_threads = Forum::Thread::Retrieve.(order: :top, per: 2)
   end
 
   # TODO: Let's cache this daily instead.

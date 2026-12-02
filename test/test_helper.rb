@@ -553,10 +553,6 @@ class ActiveSupport::TestCase
     ActionController::Base.perform_caching = original
   end
 
-  def stub_latest_track_forum_threads(track)
-    stub_request(:get, "https://forum.exercism.org/c/programming/#{track.slug}/l/latest.json")
-  end
-
   def generate_reputation_periods!
     # We use reputation periods for the calculation
     # This command should generate them all.

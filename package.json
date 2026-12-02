@@ -236,6 +236,7 @@
     "@types/xxhashjs": "^0.2.4",
     "@typescript-eslint/eslint-plugin": "^4.4.0",
     "@typescript-eslint/parser": "^4.4.0",
+    "@typescript/native": "npm:typescript@^7.0.2",
     "babel-jest": "^26.5.0",
     "babel-plugin-macros": "^3.1.0",
     "babel-plugin-transform-react-remove-prop-types": "^0.4.24",
@@ -255,11 +256,12 @@
     "msw": "^0.21.2",
     "prettier": "^2.0.5",
     "pretty-quick": "^2.0.1",
-    "typescript": "^4.0.3"
+    "typescript": "npm:@typescript/typescript6@^6.0.2"
   },
   "scripts": {
     "test-debug": "node --unhandled-rejections=strict --trace-warnings node_modules/.bin/jest",
     "test": "jest",
+    "typecheck": "tsc",
     "i18n-check": "node app/javascript/i18n/check-namespaces",
     "i18n-generate": "node app/javascript/i18n/generate-index",
     "highlight-grammars": "node app/javascript/utils/highlight-grammars/generate.mjs",

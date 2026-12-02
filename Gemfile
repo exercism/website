@@ -128,7 +128,7 @@ group :test do
   gem 'recursive-open-struct'
 end
 
-gem 'addressable', '~> 2.7'
+gem 'addressable', '~> 2.10'
 gem 'mini_magick'
 
 gem 'opensearch-ruby'

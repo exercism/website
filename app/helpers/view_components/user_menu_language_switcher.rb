@@ -4,7 +4,8 @@ module ViewComponents
   # lives on their account, so each row posts to SettingsController instead.
   #
   # A <details> rather than a <select>: the rows carry a flag and both names,
-  # and it opens, closes and handles Escape without JavaScript of its own.
+  # and it opens and closes without JavaScript of its own. Closing it with a
+  # tap outside or Escape lives in utils/user-menu-language-switcher.ts.
   #
   # Only served languages appear; the "coming soon" list stays on
   # /settings/user_preferences.

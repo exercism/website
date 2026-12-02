@@ -152,7 +152,7 @@
     "diff": "^8.0.3",
     "diff2html": "^3.4.5",
     "easymde": "^2.15.0",
-    "esbuild": "^0.14.5",
+    "esbuild": "^0.28.2",
     "esbuild-plugin-alias": "^0.2.1",
     "esbuild-plugin-import-glob": "^0.1.1",
     "eslint-linter-browserify": "^9.23.0",

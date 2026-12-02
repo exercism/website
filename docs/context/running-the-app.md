@@ -5,8 +5,8 @@
 - Install Ruby 4.0.7 (REQUIRED - other versions will cause dependency conflicts)
 - Install Node.js (validated with v20.19.4) and pnpm 12 or later (`package.json` pins the exact version)
 - Install MySQL 5.7, Redis, and Docker
-- macOS: `brew install libgit2 cmake pkg-config anycable-go hivemind node pnpm mysql redis docker`
-- Ubuntu: `sudo apt-get install software-properties-common libmariadb-dev cmake ruby-dev ruby-bundler ruby-railties libvips nodejs mysql-server redis-server docker.io`, then install pnpm (https://pnpm.io/installation)
+- macOS: `brew install libgit2 cmake pkg-config anycable-go hivemind node pnpm mysql redis docker librsvg`
+- Ubuntu: `sudo apt-get install software-properties-common libmariadb-dev cmake ruby-dev ruby-bundler ruby-railties libvips librsvg2-bin nodejs mysql-server redis-server docker.io`, then install pnpm (https://pnpm.io/installation)
 
 ## Bootstrap Dependencies
 

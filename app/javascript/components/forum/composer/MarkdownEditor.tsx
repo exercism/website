@@ -8,7 +8,11 @@ import React, {
   type KeyboardEvent,
 } from 'react'
 import toast from 'react-hot-toast'
-import { autocompleteUsers, uploadImage } from '@/utils/forum/api'
+import {
+  autocompleteUsers,
+  uploadImage,
+  UploadRejectedError,
+} from '@/utils/forum/api'
 import { reportError } from '@/utils/forum/report-error'
 import type { ForumUser } from '@/components/forum/types'
 import { getCaretCoordinates } from '@/utils/forum/caret-coordinates'
@@ -262,8 +266,12 @@ export function MarkdownEditor({
       uploadImage(file)
         .then((upload) => replacePlaceholder(placeholder, upload.markdown))
         .catch((error: unknown) => {
-          reportError(error)
           replacePlaceholder(placeholder, '')
+          if (error instanceof UploadRejectedError) {
+            toast.error(`We couldn't upload ${file.name}. It ${error.message}.`)
+            return
+          }
+          reportError(error)
           toast.error(`We couldn't upload ${file.name}.`)
         })
     })

@@ -25,7 +25,7 @@ class ForumDevSeed
   def user(handle) = users.fetch(handle)
 
   def clear!
-    Forum::Thread.update_all(solution_post_id: nil)
+    Forum::Thread.update_all(resolution_post_id: nil)
     [Forum::ThreadReading, Forum::Like, Forum::PostRevision, Forum::Draft, Forum::ThreadTag].each(&:delete_all)
     Forum::Post.update_all(reply_to_post_id: nil)
     Forum::Post.delete_all
@@ -84,7 +84,7 @@ class ForumDevSeed
       end
 
       thread.update_columns(pinned_at: started_at) if spec[:pinned]
-      Forum::Thread::MarkSolution.(thread, posts[spec[:solution] - 1]) if spec[:solution]
+      Forum::Thread::MarkResolution.(thread, posts[spec[:resolution] - 1]) if spec[:resolution]
       if spec[:edit]
         post = thread.first_post
         Forum::Post::Update.(post, post.user, "#{post.content_markdown}\n\n**Edit:** #{spec[:edit]}")
@@ -128,7 +128,7 @@ class ForumDevSeed
 
           - **Categories** group threads by topic. Language questions live under *Programming*.
           - **Tags** help people find threads across categories.
-          - If someone answers your question, mark their reply as the **solution** so others can find it.
+          - If someone answers your question, mark their reply as the **resolution** so others can find it.
 
           > Be kind, be curious, and assume good intent.
 
@@ -142,7 +142,7 @@ class ForumDevSeed
         ]
       },
       {
-        category: "programming/ruby", by: "alice", tags: %w[ruby help], solution: 2,
+        category: "programming/ruby", by: "alice", tags: %w[ruby help], resolution: 2,
         title: "Why does my Ruby hash lose its default value after dup?",
         body: <<~MD,
           I'm working on the *Word Count* exercise and noticed something odd. I create a hash with a default, then `dup` it:
@@ -243,7 +243,7 @@ class ForumDevSeed
         ]
       },
       {
-        category: "programming/rust", by: "dem4ron", tags: %w[rust ownership], solution: 1,
+        category: "programming/rust", by: "dem4ron", tags: %w[rust ownership], resolution: 1,
         title: "Borrow checker error when returning a reference from a loop",
         body: <<~MD,
           This function won't compile, and I don't understand the error:
@@ -383,7 +383,7 @@ class ForumDevSeed
         replies: [
           ["dem4ron", "Yes:\n\n```bash\ncargo test -- --ignored\n```\n\nOr `--include-ignored` to run everything."]
         ],
-        solution: 1
+        resolution: 1
       },
       {
         category: "exercism-support", by: "alice", tags: %w[account],
@@ -480,7 +480,7 @@ class ForumDevSeed
           ["erikSchierboom", "Two threads can read the same balance before either writes it. Wrap the update in a `threading.Lock`."],
           ["alice", "Added a lock and it passes every time now."]
         ],
-        solution: 1
+        resolution: 1
       },
       {
         category: "mentoring", by: "dem4ron", tags: %w[mentoring tools],

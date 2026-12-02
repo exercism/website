@@ -5,7 +5,7 @@ class Forum::Thread < ApplicationRecord
   belongs_to :category, class_name: "Forum::Category", counter_cache: :threads_count
   belongs_to :user
   belongs_to :last_post_user, class_name: "User", optional: true
-  belongs_to :solution_post, class_name: "Forum::Post", optional: true
+  belongs_to :resolution_post, class_name: "Forum::Post", optional: true
 
   has_many :posts, -> { order(:number) }, class_name: "Forum::Post", inverse_of: :thread, dependent: :destroy
   has_one :first_post, -> { where(number: 1) }, class_name: "Forum::Post", inverse_of: :thread, dependent: nil
@@ -19,8 +19,8 @@ class Forum::Thread < ApplicationRecord
   scope :not_deleted, -> { where(deleted_at: nil) }
   scope :latest_first, -> { order(Arel.sql("pinned_at IS NULL, pinned_at DESC, last_posted_at DESC, id DESC")) }
   scope :top_first, -> { order(likes_count: :desc, posts_count: :desc, id: :desc) }
-  scope :solved, -> { where.not(solution_post_id: nil) }
-  scope :unsolved, -> { where(solution_post_id: nil) }
+  scope :resolved, -> { where.not(resolution_post_id: nil) }
+  scope :unresolved, -> { where(resolution_post_id: nil) }
 
   validates :title, presence: true, length: { minimum: 5, maximum: 255 }
 
@@ -29,7 +29,7 @@ class Forum::Thread < ApplicationRecord
     self.last_posted_at ||= Time.current
   end
 
-  def solved? = solution_post_id.present?
+  def resolved? = resolution_post_id.present?
   def pinned? = pinned_at.present?
   def closed? = closed_at.present?
   def deleted? = deleted_at.present?
@@ -45,7 +45,7 @@ class Forum::Thread < ApplicationRecord
 
   def replied_to_by_others? = posts.not_deleted.where.not(user_id:).exists?
 
-  def solution_markable_by?(user)
+  def resolution_markable_by?(user)
     return false if user.nil? || deleted?
 
     user.id == user_id || Forum.staff?(user)

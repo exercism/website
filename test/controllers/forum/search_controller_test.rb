@@ -6,7 +6,7 @@ class Forum::SearchControllerTest < ActionDispatch::IntegrationTest
 
     assert_response :ok
     assert_inertia_component "Forum/Search/Index"
-    assert_inertia_props(results: nil, query: { q: "", category: nil, tag: nil, solved: false })
+    assert_inertia_props(results: nil, query: { q: "", category: nil, tag: nil, resolved: false })
   end
 
   test "searches with the filters" do
@@ -15,12 +15,12 @@ class Forum::SearchControllerTest < ActionDispatch::IntegrationTest
     thread = create :forum_thread, title: "Hello forum"
     create(:forum_post, thread:)
     Forum::Thread::Search.expects(:call).
-      with("hello", category:, tag:, solved: true, page: "2").
+      with("hello", category:, tag:, resolved: true, page: "2").
       returns(Forum::Thread.where(id: thread.id).page(1))
 
-    get forum_search_path(q: " hello ", category: "general", tag: "ruby", solved: "1", page: 2)
+    get forum_search_path(q: " hello ", category: "general", tag: "ruby", resolved: "1", page: 2)
 
-    assert_inertia_props(query: { q: "hello", category: "general", tag: "ruby", solved: true })
+    assert_inertia_props(query: { q: "hello", category: "general", tag: "ruby", resolved: true })
     assert_equal([thread.id], inertia.props[:results][:results].map { |r| r[:thread][:id] })
   end
 

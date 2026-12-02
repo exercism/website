@@ -73,6 +73,30 @@ jobs:
       - name: Run JS tests
         run: pnpm test
 
+  ####################
+  ##### ESLINT #######
+  ####################
+  eslint:
+    if: github.repository == 'exercism/website'
+
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@8e5e7e5ab8b370d6c329ec480221332ada57f0ab
+
+      # Installs the pnpm version pinned in package.json, restores pnpm's
+      # store from the cache and runs `pnpm install --frozen-lockfile`.
+      - name: Install JS dependencies
+        uses: pnpm/setup@731dfb6463bbd11c11fd0ee11fe00ed0e36d48a1 # v3.2.0
+        with:
+          cache: true
+          require-lockfile: true
+
+      # Covers the same folders as the pre-commit hook (bin/eslint-quick).
+      # ESLint only fails on errors, so existing warnings don't block a PR.
+      - name: Run ESLint
+        run: pnpm exec eslint app/javascript test/javascript --ext .js,.jsx,.ts,.tsx
+
   ########################
   ##### I18N NAMESPACES ##
   ########################

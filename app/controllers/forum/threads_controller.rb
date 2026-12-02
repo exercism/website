@@ -11,7 +11,7 @@ class Forum::ThreadsController < Forum::BaseController
   def show
     render inertia: "Forum/Threads/Show", props: {
       thread: -> { Forum::SerializeThread.(@thread) },
-      posts: -> { SerializePaginatedCollection.(posts, serializer: Forum::SerializePosts) },
+      posts: -> { SerializePaginatedCollection.(posts, serializer: Forum::SerializePosts, serializer_args: [current_user]) },
       viewer_state: -> { Forum::SerializeThreadViewerState.(@thread, posts, current_user) },
       parent_category: -> { @thread.category.parent && Forum::SerializeCategory.(@thread.category.parent) },
       post_number: params[:post_number]&.to_i,
@@ -37,13 +37,7 @@ class Forum::ThreadsController < Forum::BaseController
     redirect_to forum_thread_path(thread.slug, thread)
   end
 
-  # The author goes back to the thread, which now says it has been deleted.
-  def destroy
-    return redirect_back_with_error!(:thread_not_deletable) unless @thread.deletable_by?(current_user)
-
-    Forum::Thread::Delete.(@thread)
-    redirect_to forum_thread_path(@thread.slug, @thread)
-  end
+  def destroy = delete_thread!(@thread)
 
   private
   # The slug is only there for people. Old and mistyped ones go to the real one.
@@ -54,5 +48,5 @@ class Forum::ThreadsController < Forum::BaseController
   end
 
   memoize
-  def posts = Forum::Post::RetrieveForThread.(@thread, current_user, page: params[:page], post_number: params[:post_number])
+  def posts = Forum::Post::RetrieveForThread.(@thread, page: params[:page], post_number: params[:post_number])
 end

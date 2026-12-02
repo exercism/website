@@ -33,7 +33,9 @@ export function ThreadView({
   const handlesByNumber = new Map(
     posts.results.map((post) => [
       post.number,
-      userOrDeleted(post.author).handle,
+      post.is_deleted && !post.author
+        ? 'a deleted post'
+        : userOrDeleted(post.author).handle,
     ])
   )
 
@@ -43,7 +45,7 @@ export function ThreadView({
       <ThreadHeader thread={thread} />
       {thread.is_deleted && (
         <p className={styles.deletedNotice} role="status">
-          You deleted this thread. Only you can see it.
+          This thread was deleted by its author. Only staff can see it.
         </p>
       )}
       <section aria-label="Posts">

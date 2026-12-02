@@ -33,9 +33,9 @@ class Forum::PostsController < Forum::BaseController
     redirect_back_or_to forum_thread_post_path(@post.thread.slug, @post.thread, @post.number)
   end
 
-  # Deleting the opening post deletes the thread. Either way, the author
-  # goes back to the thread, which now shows what they deleted as deleted.
+  # A deleted reply stays in its place, so the author goes back to it.
   def destroy
+    return delete_thread!(@post.thread) if @post.number == 1
     return redirect_back_with_error!(:post_not_deletable) unless @post.deletable_by?(current_user)
 
     Forum::Post::Delete.(@post)
@@ -43,8 +43,9 @@ class Forum::PostsController < Forum::BaseController
   end
 
   private
+  # Nobody but staff can see what a deleted post said, so it can't be changed.
   def use_post!
     @post = Forum::Post.includes(thread: :category).find_by(id: params[:id])
-    render_404 unless @post&.visible_to?(current_user)
+    render_404 unless @post&.content_visible_to?(current_user)
   end
 end

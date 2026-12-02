@@ -1,15 +1,19 @@
+# A deleted reply stays in its place as a placeholder. Only staff get what it
+# said, and who wrote it.
 class Forum::SerializePost
   include Mandate
 
-  initialize_with :post
+  initialize_with :post, :viewer
 
   def call
+    return placeholder if post.deleted? && !Forum.staff?(viewer)
+
     {
       id: post.id,
       thread_id: post.thread_id,
       number: post.number,
       author: Forum::SerializeAuthor.(post.user),
-      reply_to_post_number: reply_to_post_number,
+      reply_to_post_number: post.reply_to_post&.number,
       content_markdown: post.content_markdown,
       content_html: post.content_html,
       likes_count: post.likes_count,
@@ -22,9 +26,21 @@ class Forum::SerializePost
   end
 
   private
-  # A reply to a deleted post shows no link to it.
-  def reply_to_post_number
-    reply_to = post.reply_to_post
-    reply_to&.deleted? ? nil : reply_to&.number
+  def placeholder
+    {
+      id: post.id,
+      thread_id: post.thread_id,
+      number: post.number,
+      author: nil,
+      reply_to_post_number: nil,
+      content_markdown: "",
+      content_html: "",
+      likes_count: 0,
+      revisions_count: 0,
+      is_solution: false,
+      created_at: post.created_at.iso8601,
+      edited_at: nil,
+      is_deleted: true
+    }
   end
 end

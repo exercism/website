@@ -17,6 +17,8 @@ class Forum::BaseController < ApplicationController
   end
   rescue_from Forum::ThreadClosedError, with: -> { redirect_back_with_error!(:thread_closed) }
   rescue_from Forum::PostNotInThreadError, with: -> { redirect_back_with_error!(:post_not_in_thread) }
+  rescue_from Forum::ThreadDeletedError, with: -> { redirect_back_with_error!(:thread_deleted) }
+  rescue_from Forum::PostDeletedError, with: -> { redirect_back_with_error!(:post_deleted) }
 
   # Devise answers an XHR with a 401, which Inertia has no page for.
   def authenticate_user!(opts = {})
@@ -51,7 +53,8 @@ class Forum::BaseController < ApplicationController
   end
 
   # A thread in a staff-only category is reported as missing to everyone
-  # else, so that its existence stays private.
+  # else, so that its existence stays private. So is a deleted thread, to
+  # everyone but its author.
   def use_thread!(id = params[:thread_id])
     @thread = Forum::Thread.includes(:category, :tags, :solution_post, user: :profile, last_post_user: :profile).find_by(id:)
     render_404 unless @thread&.visible_to?(current_user)

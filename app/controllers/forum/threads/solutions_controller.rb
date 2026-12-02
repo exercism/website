@@ -6,7 +6,7 @@ class Forum::Threads::SolutionsController < Forum::BaseController
   rate_limit_for_user :forum_solutions, max: 10, within: 1.minute
 
   def update
-    post = @thread.posts.find_by(id: params[:post_id])
+    post = @thread.posts.not_deleted.find_by(id: params[:post_id])
     return redirect_back_with_error!(:post_not_in_thread) if post.nil?
 
     Forum::Thread::MarkSolution.(@thread, post)

@@ -21,4 +21,12 @@ class Forum::Thread::MarkSolutionTest < ActiveSupport::TestCase
     assert_raises(Forum::PostNotInThreadError) { Forum::Thread::MarkSolution.(thread, opening) }
     assert_raises(Forum::PostNotInThreadError) { Forum::Thread::MarkSolution.(thread, create(:forum_post, number: 2)) }
   end
+
+  test "rejects a deleted post" do
+    thread = create :forum_thread
+    create(:forum_post, thread:)
+    reply = create :forum_post, thread:, deleted_at: Time.current
+
+    assert_raises(Forum::PostDeletedError) { Forum::Thread::MarkSolution.(thread, reply) }
+  end
 end

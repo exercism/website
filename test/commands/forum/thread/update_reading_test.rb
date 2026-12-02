@@ -2,7 +2,7 @@ require "test_helper"
 
 class Forum::Thread::UpdateReadingTest < ActiveSupport::TestCase
   test "creates a reading and counts a view" do
-    thread = create :forum_thread, posts_count: 5
+    thread = thread_with_posts(5)
     user = create :user
 
     reading = Forum::Thread::UpdateReading.(thread, user, 3)
@@ -12,7 +12,7 @@ class Forum::Thread::UpdateReadingTest < ActiveSupport::TestCase
   end
 
   test "only moves forwards, and counts one view per user" do
-    thread = create :forum_thread, posts_count: 5
+    thread = thread_with_posts(5)
     user = create :user
     Forum::Thread::UpdateReading.(thread, user, 4)
 
@@ -22,8 +22,20 @@ class Forum::Thread::UpdateReadingTest < ActiveSupport::TestCase
   end
 
   test "clamps to the thread's posts" do
-    thread = create :forum_thread, posts_count: 2
+    thread = thread_with_posts(2)
 
     assert_equal 2, Forum::Thread::UpdateReading.(thread, create(:user), 99).last_read_post_number
+  end
+
+  test "clamps to the last post number, counting deleted posts" do
+    thread = thread_with_posts(3)
+    thread.posts.last.update!(deleted_at: Time.current)
+
+    assert_equal 3, Forum::Thread::UpdateReading.(thread, create(:user), 99).last_read_post_number
+  end
+
+  private
+  def thread_with_posts(count)
+    create(:forum_thread).tap { |thread| count.times { create :forum_post, thread: } }
   end
 end

@@ -6,7 +6,9 @@ class Forum::SerializeThread
 
   def call
     Forum::SerializeThreadSummary.(thread).merge(
-      solution_post: solution_post
+      solution_post: solution_post,
+      # Only the author can see a deleted thread.
+      is_deleted: thread.deleted?
     )
   end
 

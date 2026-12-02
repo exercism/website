@@ -38,8 +38,40 @@ class Forum::ThreadsControllerTest < ActionDispatch::IntegrationTest
     get forum_thread_path(thread.slug, thread)
 
     assert_inertia_props(
-      viewer_state: { liked_post_ids: [theirs.id], editable_post_ids: [mine.id], can_mark_solution: true }
+      viewer_state: {
+        liked_post_ids: [theirs.id], editable_post_ids: [mine.id], deletable_post_ids: [mine.id], can_mark_solution: true
+      }
     )
+  end
+
+  test "hides deleted posts from everyone but their author, who sees them marked" do
+    thread = create :forum_thread
+    create(:forum_post, thread:)
+    deleted = create :forum_post, thread:, deleted_at: Time.current
+
+    get forum_thread_path(thread.slug, thread)
+    assert_equal([1], inertia.props[:posts][:results].map { |p| p[:number] })
+
+    sign_in! deleted.user
+    get forum_thread_path(thread.slug, thread)
+    assert_equal([[1, false], [2, true]], inertia.props[:posts][:results].map { |p| [p[:number], p[:is_deleted]] })
+  end
+
+  test "a deleted thread is a 404 for everyone but its author" do
+    thread = create :forum_thread, deleted_at: Time.current
+    create(:forum_post, thread:, user: thread.user)
+
+    get forum_thread_path(thread.slug, thread)
+    assert_response :not_found
+
+    sign_in! create(:user, roles: [:maintainer_admin])
+    get forum_thread_path(thread.slug, thread)
+    assert_response :not_found
+
+    sign_in! thread.user
+    get forum_thread_path(thread.slug, thread)
+    assert_response :ok
+    assert inertia.props[:thread][:is_deleted]
   end
 
   test "loads the reply's draft when the dock asks for it" do
@@ -175,6 +207,48 @@ class Forum::ThreadsControllerTest < ActionDispatch::IntegrationTest
 
     assert_response :conflict
     assert_equal 0, Forum::Thread.count
+  end
+
+  test "the author can delete their thread" do
+    sign_in!
+    thread = create :forum_thread, user: @current_user
+    create(:forum_post, thread:, user: @current_user)
+
+    delete forum_destroy_thread_path(thread), headers: { "X-Inertia" => "true" }
+
+    assert_redirected_to forum_thread_path(thread.slug, thread)
+    assert thread.reload.deleted?
+  end
+
+  test "other users can't delete a thread" do
+    sign_in!
+    thread = create :forum_thread
+    create(:forum_post, thread:, user: thread.user)
+
+    delete forum_destroy_thread_path(thread), headers: { "X-Inertia" => "true" }
+
+    assert_equal I18n.t("forum.errors.thread_not_deletable"), inertia_errors[:base]
+    refute thread.reload.deleted?
+  end
+
+  test "delete needs a signed-in user" do
+    thread = create :forum_thread
+
+    delete forum_destroy_thread_path(thread), headers: { "X-Inertia" => "true" }
+
+    assert_response :conflict
+    refute thread.reload.deleted?
+  end
+
+  test "delete is limited to 10 a minute" do
+    sign_in!
+    thread = create :forum_thread, user: @current_user
+    Rails.cache.write("rate-limit:forum_deletes:#{@current_user.id}", 10)
+
+    delete forum_destroy_thread_path(thread), headers: { "X-Inertia" => "true" }
+
+    assert_equal I18n.t("forum.errors.rate_limited"), inertia_errors[:base]
+    refute thread.reload.deleted?
   end
 
   private

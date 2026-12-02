@@ -1,12 +1,17 @@
-# The base for the forum's JSON endpoints, which its pages call for things that
-# aren't a page visit. They are never cached, and they need a signed-in user,
-# apart from a post's edit history and the view beacon.
+# The base for the forum's JSON endpoints. Every write the forum's pages make
+# goes through them, and so do the things that aren't a page visit. They are
+# never cached, and they need a signed-in user, apart from a post's edit history
+# and the view beacon.
 class API::Forum::BaseController < API::BaseController
   prepend_before_action :disable_caching!
 
   rescue_from ActiveRecord::RecordInvalid do |e|
     render_400(:failed_validations, errors: e.record.errors.as_json)
   end
+  rescue_from ::Forum::ThreadClosedError, with: -> { render_403(:forum_thread_closed) }
+  rescue_from ::Forum::ThreadDeletedError, with: -> { render_403(:forum_thread_deleted) }
+  rescue_from ::Forum::PostNotInThreadError, with: -> { render_400(:forum_post_not_in_thread) }
+  rescue_from ::Forum::PostDeletedError, with: -> { render_400(:forum_post_deleted) }
 
   private
   def disable_caching!
@@ -16,13 +21,24 @@ class API::Forum::BaseController < API::BaseController
   # A thread in a staff-only category is reported as missing to everyone
   # else, so that its existence stays private. So are deleted threads, and
   # what deleted posts said, to everyone but staff.
-  def use_thread!
-    @thread = ::Forum::Thread.includes(:category).find_by(id: params[:thread_id])
+  def use_thread!(id = params[:thread_id])
+    @thread = ::Forum::Thread.includes(:category).find_by(id:)
     render_404(:forum_thread_not_found) unless @thread&.visible_to?(current_user)
   end
 
   def use_post!
-    @post = ::Forum::Post.includes(thread: :category).find_by(id: params[:post_id])
+    @post = ::Forum::Post.includes(thread: :category).find_by(id: params[:post_id] || params[:id])
     render_404(:forum_post_not_found) unless @post&.content_visible_to?(current_user)
+  end
+
+  # Deleting the opening post deletes the thread, so both delete endpoints come
+  # here. The response has the thread, and the client takes its author to the
+  # thread's category, because the author can no longer see the thread.
+  def delete_thread!(thread)
+    return render_403(:forum_thread_has_replies) if thread.user_id == current_user.id && thread.replied_to_by_others?
+    return render_403(:forum_thread_not_deletable) unless thread.deletable_by?(current_user)
+
+    ::Forum::Thread::Delete.(thread)
+    render json: { thread: ::Forum::SerializeThread.(thread.reload) }
   end
 end

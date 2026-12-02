@@ -21,6 +21,14 @@ const DEFAULT_CONFETTI_PAPERS = 50
 const DEFAULT_CONFETTI_RIBBONS = 10
 const DEFAULT_SCALE_CONFETTI_COUNT = true
 
+// The animation was tuned to advance one `duration` step per frame at 60
+// frames a second. Steps follow the real time between frames instead, so it
+// runs at that speed on any display rather than twice as fast at 120Hz.
+const REFERENCE_FRAME_RATE = 60
+// Caps the step after a long pause (such as a background tab), so the pieces
+// don't jump and the ribbon physics stay stable.
+const MAX_FRAME_SECONDS = 0.1
+
 const COLORS: ColorPair[] = [
   ['#df0049', '#660671'],
   ['#00e857', '#005291'],
@@ -43,6 +51,7 @@ export class Confetti {
   private readonly colorPairs: ColorPair[]
 
   private animationFrameRequestId: number | null
+  private lastFrameTime: number | null
 
   constructor(canvas: HTMLCanvasElement, options: ConfettiOptions = {}) {
     this.canvas = canvas
@@ -84,6 +93,7 @@ export class Confetti {
     })
 
     this.animationFrameRequestId = null
+    this.lastFrameTime = null
   }
 
   public start(): void {
@@ -96,20 +106,27 @@ export class Confetti {
     }
   }
 
-  public render(): void {
+  public render(time: DOMHighResTimeStamp): void {
     if (!this.context) {
       return
     }
 
+    const frameSeconds =
+      this.lastFrameTime === null
+        ? 1 / REFERENCE_FRAME_RATE
+        : Math.min((time - this.lastFrameTime) / 1000, MAX_FRAME_SECONDS)
+    this.lastFrameTime = time
+    const dt = frameSeconds * REFERENCE_FRAME_RATE * this.duration
+
     this.context.clearRect(0, 0, this.canvas.width, this.canvas.height)
 
     for (const confettiPaper of this.confettiPapers) {
-      confettiPaper.update(this.duration)
+      confettiPaper.update(dt)
       confettiPaper.draw(this.context)
     }
 
     for (const confettiRibbon of this.confettiRibbons) {
-      confettiRibbon.update(this.duration)
+      confettiRibbon.update(dt)
       confettiRibbon.draw(this.context)
     }
 

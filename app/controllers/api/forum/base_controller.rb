@@ -1,5 +1,6 @@
 # The base for the forum's JSON endpoints, which its pages call for things that
-# aren't a page visit. These need a signed-in user and are never cached.
+# aren't a page visit. They are never cached, and they need a signed-in user,
+# apart from a post's edit history and the view beacon.
 class API::Forum::BaseController < API::BaseController
   prepend_before_action :disable_caching!
 

@@ -51,7 +51,7 @@ Each user's writes are limited with `rate_limit_for_user` in the API controllers
 
 `hooks/forum/thread-page-updates.ts` makes every change to the thread page's props after a write. A component calls the API and then one named update, and never changes props itself. Each update is made in one step with `router.replace`, using the props the page has at that moment. If the browser has moved to another page by then, it changes nothing.
 
-- `postAdded` adds the reply to the page, replaces the thread (counts, last poster), adds the post to the writer's `editable_post_ids` and `deletable_post_ids`, and sets `post_number` so the page scrolls to it. It clears the page's `reply_draft`, because the server deletes the draft. If the reader isn't on the thread's last page, or that page is full (`posts.meta.per_page`), it visits the post's URL instead.
+- `postAdded` adds the reply to the page, replaces the thread (counts, last poster), adds the post to the writer's `editable_post_ids` and `deletable_post_ids`, and sets `post_number` so the page scrolls to it. It changes the URL to the post's URL in the history entry Inertia manages, without a request, so Back and Forward still work. It clears the page's `reply_draft`, because the server deletes the draft. If the reader isn't on the thread's last page, or that page is full (`posts.meta.per_page`), it visits the post's URL instead.
 - `postChanged` replaces the edited post.
 - `postDeleted` replaces the post with its placeholder, replaces the thread (counts, last poster, resolution), and takes the post out of `editable_post_ids` and `deletable_post_ids`.
 - `resolutionChanged` replaces the thread and the posts whose flag changed.

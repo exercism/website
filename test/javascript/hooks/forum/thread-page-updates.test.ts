@@ -1,4 +1,6 @@
+import { renderHook } from '@testing-library/react'
 import {
+  useThreadPageUpdates,
   hasRoomForReply,
   isThreadPage,
   withPostAdded,
@@ -12,7 +14,16 @@ import type {
   ThreadsShowProps,
 } from '@/components/forum/types'
 
-jest.mock('@inertiajs/react', () => ({ router: {}, usePage: jest.fn() }))
+const mockReplace = jest.fn()
+const mockVisit = jest.fn()
+const mockUsePage = jest.fn()
+jest.mock('@inertiajs/react', () => ({
+  router: {
+    replace: (...args: unknown[]) => mockReplace(...args),
+    visit: (...args: unknown[]) => mockVisit(...args),
+  },
+  usePage: () => mockUsePage(),
+}))
 
 const post = (id: number, extra: Partial<ForumPost> = {}) =>
   ({
@@ -181,5 +192,52 @@ describe('withResolutionChanged', () => {
       true,
     ])
     expect(updated.thread.is_resolved).toBe(true)
+  })
+})
+
+describe('useThreadPageUpdates postAdded', () => {
+  const reply = post(3)
+  const result = {
+    post: reply,
+    thread: thread({ posts_count: 3 }),
+    viewer_state: {
+      liked_post_ids: [],
+      editable_post_ids: [3],
+      deletable_post_ids: [3],
+      can_mark_resolution: true,
+    },
+  }
+
+  beforeEach(() => {
+    mockReplace.mockClear()
+    mockVisit.mockClear()
+  })
+
+  it("replaces the page's props and URL if the reply fits on the page", () => {
+    mockUsePage.mockReturnValue({ props: props() })
+    const { result: hook } = renderHook(() => useThreadPageUpdates())
+
+    hook.current.postAdded(result)
+
+    expect(mockVisit).not.toHaveBeenCalled()
+    expect(mockReplace).toHaveBeenCalledWith(
+      expect.objectContaining({
+        url: '/forum/t/hello/7/3',
+        preserveScroll: true,
+        preserveState: true,
+      })
+    )
+  })
+
+  it('visits the post if the page is full', () => {
+    const full = props()
+    full.posts.meta.per_page = 2
+    mockUsePage.mockReturnValue({ props: full })
+    const { result: hook } = renderHook(() => useThreadPageUpdates())
+
+    hook.current.postAdded(result)
+
+    expect(mockReplace).not.toHaveBeenCalled()
+    expect(mockVisit).toHaveBeenCalledWith('/forum/t/hello/7/3')
   })
 })

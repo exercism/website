@@ -69,7 +69,7 @@ RUN EXERCISM_IMAGE_BUILD=1 bundle exec rails r bin/monitor-manifest
 # browser bundle goes to public/assets/vite, so it goes to S3 with the rest,
 # and VITE_RUBY_ASSET_HOST makes it load its chunks from the CDN. The SSR
 # bundle goes to vite-ssr, which stays in the image for Puma's SSR plugin.
-# The yarn install above already has Vite, so vite_rails needn't run its own.
+# The pnpm install above already has Vite, so vite_rails needn't run its own.
 RUN EXERCISM_IMAGE_BUILD=1 \
     VITE_RUBY_ASSET_HOST=$WEBSITE_ASSETS_HOST \
     VITE_RUBY_SKIP_ASSETS_PRECOMPILE_INSTALL=true \

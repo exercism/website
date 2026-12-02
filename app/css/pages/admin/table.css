@@ -242,3 +242,44 @@ table.c-admin-roles {
         height: 48px;
     }
 }
+
+/* The forms above the disabled accounts and blocked domains tables. */
+.c-admin-disable-user,
+.c-admin-block-domain {
+    @apply bg-backgroundColorA shadow-sm rounded-8;
+    @apply border-1 border-borderColor6;
+    @apply py-16 px-20;
+
+    & form {
+        @apply flex flex-wrap items-end gap-12;
+    }
+
+    & .field {
+        @apply flex flex-col;
+
+        & label {
+            @apply mb-8 font-semibold text-textColor2;
+        }
+    }
+
+    & input[type="text"] {
+        width: 280px;
+        height: 48px;
+        @apply py-0;
+    }
+
+    & input[type="submit"] {
+        height: 48px;
+    }
+}
+
+table.c-admin-disabled-users,
+table.c-admin-blocked-domains {
+    & td {
+        @apply align-middle;
+    }
+
+    & td.actions {
+        @apply text-end;
+    }
+}

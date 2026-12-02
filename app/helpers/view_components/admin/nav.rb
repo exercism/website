@@ -28,6 +28,16 @@ module ViewComponents
               description: "See who has each role, and give or take away roles."
             ),
             Item.new(
+              title: "Disabled accounts", icon: "lock", path: :admin_disabled_users_path,
+              controllers: %w[admin/disabled_users],
+              description: "See disabled accounts, and disable or enable a user."
+            ),
+            Item.new(
+              title: "Blocked domains", icon: "warning", path: :admin_blocked_domains_path,
+              controllers: %w[admin/blocked_domains],
+              description: "Block email domains from signing in and donating."
+            ),
+            Item.new(
               title: "Partners", icon: "supporters", path: :admin_partners_path,
               controllers: %w[admin/partners admin/adverts admin/perks],
               description: "Manage partners, and their adverts and perks."

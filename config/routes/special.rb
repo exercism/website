@@ -55,6 +55,8 @@ namespace :admin do
   end
   resources :streaming_events
   resources :roles, only: %i[index create destroy], param: :handle
+  resources :disabled_users, only: %i[index create destroy], param: :handle
+  resources :blocked_domains, only: %i[index create destroy]
   resources :users, only: %i[index] do
     collection do
       get :search

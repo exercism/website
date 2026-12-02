@@ -19,12 +19,58 @@ class User::Notifications::ActivateTest < ActiveSupport::TestCase
     User::Notification::Activate.(notification)
   end
 
-  test "sends email" do
+  test "defers the email by the delay instead of sending it at once" do
+    freeze_time do
+      notification = create(:mentor_started_discussion_notification)
+      User::Notification::SendEmail.expects(:call).never
+
+      args_matcher = ->(job_args) { job_args[0] == User::Notification::SendEmail.name }
+      assert_enqueued_with job: MandateJob, at: Time.current + 10.minutes, args: args_matcher do
+        User::Notification::Activate.(notification)
+      end
+    end
+  end
+
+  test "email delay is 10 minutes" do
+    assert_equal 10.minutes, User::Notification::Activate::EMAIL_DELAY
+  end
+
+  test "does not email a notification that is read during the delay" do
     user = create :user
-    notification = create(:notification, user:)
-    User::Notification::SendEmail.expects(:call).with(notification)
+    notification = create(:mentor_started_discussion_notification, user:)
 
     User::Notification::Activate.(notification)
+    notification.reload.update!(status: :read)
+
+    assert_no_enqueued_jobs(only: ActionMailer::MailDeliveryJob) do
+      perform_enqueued_jobs(only: MandateJob)
+    end
+    assert_equal "skipped", notification.reload.email_status
+  end
+
+  test "emails a notification that is still unread after the delay" do
+    user = create :user
+    notification = create(:mentor_started_discussion_notification, user:)
+
+    User::Notification::Activate.(notification)
+
+    assert_enqueued_jobs 1, only: ActionMailer::MailDeliveryJob do
+      perform_enqueued_jobs(only: MandateJob)
+    end
+    assert_equal "sent", notification.reload.email_status
+  end
+
+  test "does not email if the user turns the email preference off during the delay" do
+    user = create :user
+    notification = create(:mentor_started_discussion_notification, user:)
+
+    User::Notification::Activate.(notification)
+    user.communication_preferences.update!(notification.email_communication_preferences_key => false)
+
+    assert_no_enqueued_jobs(only: ActionMailer::MailDeliveryJob) do
+      perform_enqueued_jobs(only: MandateJob)
+    end
+    assert_equal "skipped", notification.reload.email_status
   end
 
   test "does not update or publish if already unread" do

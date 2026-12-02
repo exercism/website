@@ -7,6 +7,7 @@ ActiveSupport::Inflector.inflections(:en) do |inflect|
   inflect.acronym 'STI'
   inflect.acronym 'HTML'
   inflect.acronym 'CSS'
+  inflect.acronym 'SVG'
 
   inflect.acronym 'EFS'
 

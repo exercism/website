@@ -221,19 +221,21 @@ body.keyboard-navigation .nav-element:hover .arrow {
                         rgba(var(--shadowColorMain), 0.3);
                 }
                 & .info {
-                    @apply flex-grow;
+                    @apply flex-grow min-w-0;
 
                     & .name {
                         @apply text-18 leading-tight font-semibold text-textColor1;
+                        overflow-wrap: break-word;
                     }
                     & .handle {
                         @apply text-16 leading-tight font-medium text-textColor6;
                     }
                 }
+                /* Inline after the name, which is what the row opens, so a
+                 * long name wraps and the icon follows its last word. */
                 & .c-icon {
-                    height: 16px;
-                    width: 16px;
-                    @apply ms-32 filter-textColor6;
+                    @apply inline-block w-[14px] h-[14px] ms-6;
+                    @apply filter-textColor6;
                 }
             }
         }
@@ -455,14 +457,21 @@ body.keyboard-navigation .nav-element:hover .arrow {
                     overscroll-behavior: contain;
                 }
 
+                /* A plain icon button like the site's other close buttons,
+                 * with the menu rows' hover tint. The solid fill keeps it
+                 * legible as the list scrolls under it. */
                 & > .dropdown-close {
                     @apply flex items-center justify-center;
-                    @apply absolute top-12 end-16 z-overlay;
+                    @apply absolute top-12 end-12 z-overlay;
                     @apply w-[44px] h-[44px] rounded-8;
-                    @apply bg-backgroundColorA border-1 border-borderColor6;
+                    @apply bg-backgroundColorA;
+
+                    &:hover {
+                        @apply bg-backgroundColorD;
+                    }
 
                     & .c-icon {
-                        @apply w-[16px] h-[16px];
+                        @apply w-[18px] h-[18px];
                         @apply filter-textColor6;
                     }
                 }

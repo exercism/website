@@ -47,8 +47,8 @@ class Mentor::Request::Retrieve
       pending.
       unlocked_for(mentor)
 
-    # Shadow-banned mentors see empty queues
-    @requests = @requests.none if mentor&.shadow_banned?
+    # Mentors in purgatory see empty queues
+    @requests = @requests.none if mentor&.in_purgatory?
   end
 
   def filter!
@@ -63,8 +63,8 @@ class Mentor::Request::Retrieve
         select(:student_id)
     )
 
-    # Don't show shadow-banned students' requests
-    @requests = @requests.where.not(student_id: User.shadow_banned.select(:id))
+    # Do not show requests from students in purgatory
+    @requests = @requests.where.not(student_id: User.in_purgatory.select(:id))
 
     if exercise_slug.present?
       filter_exercises!

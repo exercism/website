@@ -27,40 +27,35 @@ class Moderation::UsersControllerTest < ActionDispatch::IntegrationTest
     end
   end
 
-  test "index lists restricted users with a badge and the buttons for their status" do
+  test "index lists users in purgatory with their activity and the approved and disabled users with their buttons" do
     sign_in!(create(:user, roles: [:moderator]))
     create :user, handle: "disabled-one", moderation_status: :disabled
-    create :user, handle: "banned-one", moderation_status: :shadow_banned
-    create :user, handle: "pending-one", moderation_status: :pending
+    create :user, handle: "approved-one", moderation_status: :approved
+    purgatory = create :user, handle: "purgatory-one", moderation_status: :purgatory
     create :user, handle: "active-one"
+    ModerationAction.create!(actor: create(:user, :system), user: purgatory, action: "purgatory", reason: "Casino links")
 
     get moderation_users_path
 
     assert_response :success
-    assert_select "td a", text: "disabled-one"
-    assert_select "td a", text: "banned-one"
-    assert_select "td a", text: "pending-one"
+    %w[disabled-one approved-one purgatory-one].each { |handle| assert_select "td a", text: handle }
     assert_select "td a", text: "active-one", count: 0
-    assert_select "span.c-admin-badge", text: "Pending", count: 1
-    assert_select "span.c-admin-badge", text: "Shadow banned", count: 1
+    assert_select "td li", text: /Casino links/
+    assert_select "span.c-admin-badge", text: "Approved", count: 1
     assert_select "span.c-admin-badge", text: "Disabled", count: 1
-    assert_select "form[action='/moderation/users/pending-one/approve']", count: 1
-    assert_select "form[action='/moderation/users/pending-one/shadow_ban']", count: 1
-    assert_select "form[action='/moderation/users/pending-one/disable']", count: 1
-    assert_select "form[action='/moderation/users/pending-one/enable']", count: 0
-    assert_select "form[action='/moderation/users/banned-one/unshadow_ban']", count: 1
-    assert_select "form[action='/moderation/users/banned-one/disable']", count: 1
-    assert_select "form[action='/moderation/users/banned-one/shadow_ban']", count: 0
-    assert_select "form[action='/moderation/users/disabled-one/enable']", count: 1
-    assert_select "form[action='/moderation/users/disabled-one/shadow_ban']", count: 1
-    assert_select "form[action='/moderation/users/disabled-one/disable']", count: 0
+    assert_select "form[action='/moderation/users/purgatory-one/approve']", count: 1
+    assert_select "form[action='/moderation/users/purgatory-one/disable']", count: 1
+    assert_select "form[action='/moderation/users/approved-one/reverse']", count: 1
+    assert_select "form[action='/moderation/users/approved-one/disable']", count: 1
+    assert_select "form[action='/moderation/users/disabled-one/reverse']", count: 1
+    assert_select "form[action='/moderation/users/disabled-one/approve']", count: 1
   end
 
   test "index shows the reason of recent actions" do
     moderator = create :user, roles: [:moderator]
     sign_in!(moderator)
     user = create :user, handle: "target"
-    ModerationAction.create!(actor: moderator, user:, action: "pending", reason: "Spam links")
+    ModerationAction.create!(actor: moderator, user:, action: "purgatory", reason: "Spam links")
 
     get moderation_users_path
 
@@ -84,7 +79,7 @@ class Moderation::UsersControllerTest < ActionDispatch::IntegrationTest
     sign_in!(moderator)
     user = create :user, handle: "someone"
 
-    post moderation_users_path, params: { handle: " someone ", restriction: "disable" }
+    post moderation_users_path, params: { handle: " someone ", decision: "disable" }
 
     assert_redirected_to moderation_users_path
     assert user.reload.disabled?
@@ -92,37 +87,32 @@ class Moderation::UsersControllerTest < ActionDispatch::IntegrationTest
     assert_equal moderator, ModerationAction.last.actor
   end
 
-  test "create shadow bans a user" do
-    moderator = create :user, roles: [:moderator]
-    sign_in!(moderator)
+  test "create approves a user" do
+    sign_in!(create(:user, roles: [:moderator]))
     user = create :user, handle: "someone"
 
-    post moderation_users_path, params: { handle: "someone", restriction: "shadow_ban", reason: "Abuse" }
+    post moderation_users_path, params: { handle: "someone", decision: "approve", reason: "Known" }
 
     assert_redirected_to moderation_users_path
-    assert user.reload.shadow_banned?
-    assert user.moderation_shadow_banned?
-    assert_equal "Abuse", ModerationAction.last.reason
+    assert user.reload.moderation_approved?
+    assert_equal "Known", ModerationAction.last.reason
   end
 
   test "create refuses iHiD" do
     sign_in!(create(:user, roles: [:moderator]))
     ihid = create :user, id: User::IHID_USER_ID, handle: "ihid"
 
-    post moderation_users_path, params: { handle: "ihid", restriction: "disable" }
-    assert_equal "That user cannot be restricted.", flash[:alert]
-    post moderation_users_path, params: { handle: "ihid", restriction: "shadow_ban" }
+    post moderation_users_path, params: { handle: "ihid", decision: "disable" }
     assert_equal "That user cannot be restricted.", flash[:alert]
 
     refute ihid.reload.disabled?
-    refute ihid.shadow_banned?
   end
 
   test "create refuses restricting yourself" do
     moderator = create :user, roles: [:moderator]
     sign_in!(moderator)
 
-    post moderation_users_path, params: { handle: moderator.handle, restriction: "disable" }
+    post moderation_users_path, params: { handle: moderator.handle, decision: "disable" }
 
     assert_redirected_to moderation_users_path
     assert_equal "That user cannot be restricted.", flash[:alert]
@@ -132,37 +122,35 @@ class Moderation::UsersControllerTest < ActionDispatch::IntegrationTest
   test "create handles an unknown handle" do
     sign_in!(create(:user, roles: [:moderator]))
 
-    post moderation_users_path, params: { handle: "nobody", restriction: "disable" }
+    post moderation_users_path, params: { handle: "nobody", decision: "disable" }
 
     assert_redirected_to moderation_users_path
     assert_equal 'Could not find a user with the handle "nobody".', flash[:alert]
   end
 
-  test "create needs a restriction" do
+  test "create needs a decision" do
     sign_in!(create(:user, roles: [:moderator]))
     user = create :user, handle: "someone"
 
     post moderation_users_path, params: { handle: "someone" }
 
-    assert_equal "Choose a restriction.", flash[:alert]
+    assert_equal "Choose approve or disable.", flash[:alert]
     refute user.reload.disabled?
   end
 
-  test "approve, enable, disable, shadow_ban and unshadow_ban change the status" do
+  test "approve, disable and reverse change the status" do
     sign_in!(create(:user, roles: [:moderator]))
-    user = create :user, handle: "someone", moderation_status: :pending
+    user = create :user, handle: "someone", moderation_status: :purgatory
 
     post approve_moderation_user_path("someone")
+    assert user.reload.moderation_approved?
+    post reverse_moderation_user_path("someone")
     assert user.reload.moderation_none?
     post disable_moderation_user_path("someone")
     assert user.reload.disabled?
-    post enable_moderation_user_path("someone")
+    post reverse_moderation_user_path("someone")
     assert user.reload.moderation_none?
-    post shadow_ban_moderation_user_path("someone")
-    assert user.reload.moderation_shadow_banned?
-    post unshadow_ban_moderation_user_path("someone")
-    assert user.reload.moderation_none?
-    assert_equal %w[none disabled none shadow_banned none], ModerationAction.order(:id).pluck(:action)
+    assert_equal %w[approved none disabled none], ModerationAction.order(:id).pluck(:action)
   end
 
   test "actions redirect maintainer admins without changing anything" do

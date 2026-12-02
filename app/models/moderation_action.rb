@@ -7,8 +7,8 @@ class ModerationAction < ApplicationRecord
   def description
     {
       "none" => "Removed restrictions",
-      "pending" => "Flagged for checking",
-      "shadow_banned" => "Shadow banned",
+      "purgatory" => "Put in purgatory",
+      "approved" => "Approved",
       "disabled" => "Disabled"
     }.fetch(action)
   end

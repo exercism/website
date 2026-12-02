@@ -188,14 +188,14 @@ class Mentor::Discussion::RetrieveTest < ActiveSupport::TestCase
     end
   end
 
-  test "does not retrieve shadow-banned students' discussions" do
+  test "does not retrieve students' discussions in purgatory" do
     mentor = create :user
 
     normal_discussion = create :mentor_discussion, :awaiting_mentor, mentor: mentor
 
-    shadow_banned_discussion = create :mentor_discussion, :awaiting_mentor, mentor: mentor
-    shadow_banned_student = shadow_banned_discussion.solution.user
-    shadow_banned_student.update!(moderation_status: :pending)
+    purgatory_discussion = create :mentor_discussion, :awaiting_mentor, mentor: mentor
+    purgatory_student = purgatory_discussion.solution.user
+    purgatory_student.update!(moderation_status: :purgatory)
 
     assert_equal [normal_discussion], Mentor::Discussion::Retrieve.(mentor, :awaiting_mentor, page: 1)
   end

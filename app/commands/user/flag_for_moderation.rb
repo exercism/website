@@ -6,6 +6,6 @@ class User::FlagForModeration
   def call
     return unless user.moderation_none?
 
-    User::SetModerationStatus.(user, :pending, User.find(User::SYSTEM_USER_ID), reason:)
+    User::SetModerationStatus.(user, :purgatory, User.find(User::SYSTEM_USER_ID), reason:)
   end
 end

@@ -49,9 +49,9 @@ module ViewComponents
           level: :moderator,
           items: [
             Item.new(
-              title: "Restricted users", icon: "lock", path: :moderation_users_path,
+              title: "Users", icon: "lock", path: :moderation_users_path,
               controllers: %w[moderation/users],
-              description: "Disable accounts, shadow ban users, and see who did what."
+              description: "Review users in purgatory, approve or disable accounts, and see who did what."
             ),
             Item.new(
               title: "Blocked domains", icon: "warning", path: :moderation_blocked_domains_path,

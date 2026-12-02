@@ -9,8 +9,8 @@ class User < ApplicationRecord
   # The image formats we accept for uploaded avatars.
   AVATAR_CONTENT_TYPES = %w[image/png image/jpeg image/gif image/webp].freeze
 
-  # Pending users were flagged for a moderator to check. They behave like shadow banned users until then.
-  enum :moderation_status, { none: 0, pending: 1, shadow_banned: 2, disabled: 3 }, prefix: :moderation
+  # Only the system puts a user in purgatory. Moderators set approved or disabled.
+  enum :moderation_status, { none: 0, purgatory: 1, approved: 2, disabled: 3 }, prefix: :moderation
 
   enum flair: {
     founder: 0,
@@ -150,7 +150,7 @@ class User < ApplicationRecord
 
   scope :with_data, -> { joins(:data) }
   scope :insiders, -> { with_data.where(user_data: { insiders_status: %i[active active_lifetime] }) }
-  scope :shadow_banned, -> { where(moderation_status: %i[pending shadow_banned]) }
+  scope :in_purgatory, -> { where(moderation_status: :purgatory) }
 
   # TODO: Validate presence of name
   validates :handle, uniqueness: { case_sensitive: false }, handle_format: true, length: { maximum: 190 }
@@ -355,8 +355,12 @@ class User < ApplicationRecord
   def confirmed? = super && !disabled? && !blocked?
   def disabled? = moderation_disabled?
   def blocked? = User::BlockDomain.blocked?(user: self)
-  def shadow_banned? = moderation_shadow_banned? || moderation_pending?
-  def pending_moderation? = moderation_pending?
+  def in_purgatory? = moderation_purgatory?
+
+  def trust_level = User::TrustLevel.(self)
+  def untrusted? = trust_level == :untrusted
+  def maturing? = trust_level == :maturing
+  def trusted? = trust_level == :trusted
 
   def github_auth? = uid.present?
   def captcha_required? = !github_auth? && Time.current - created_at < 2.days

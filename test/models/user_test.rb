@@ -343,25 +343,20 @@ class UserTest < ActiveSupport::TestCase
     assert user.blocked?
   end
 
-  test "shadow_banned? is true for shadow banned and pending users" do
-    refute create(:user).shadow_banned?
-    assert create(:user, moderation_status: :shadow_banned).shadow_banned?
-    assert create(:user, moderation_status: :pending).shadow_banned?
-    refute create(:user, moderation_status: :disabled).shadow_banned?
+  test "in_purgatory?" do
+    refute create(:user).in_purgatory?
+    assert create(:user, moderation_status: :purgatory).in_purgatory?
+    refute create(:user, moderation_status: :approved).in_purgatory?
+    refute create(:user, moderation_status: :disabled).in_purgatory?
   end
 
-  test "pending_moderation?" do
-    assert create(:user, moderation_status: :pending).pending_moderation?
-    refute create(:user, moderation_status: :shadow_banned).pending_moderation?
-  end
-
-  test "shadow_banned scope includes pending users" do
-    banned = create :user, moderation_status: :shadow_banned
-    pending = create :user, moderation_status: :pending
+  test "in_purgatory scope only includes users in purgatory" do
+    purgatory = create :user, moderation_status: :purgatory
+    create :user, moderation_status: :approved
     create :user, moderation_status: :disabled
     create :user
 
-    assert_equal [banned, pending], User.shadow_banned.order(:id)
+    assert_equal [purgatory], User.in_purgatory
   end
 
   test "disabled?" do

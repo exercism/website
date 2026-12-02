@@ -39,9 +39,7 @@ namespace :moderation do
     member do
       post :approve
       post :disable
-      post :enable
-      post :shadow_ban
-      post :unshadow_ban
+      post :reverse
     end
   end
 end

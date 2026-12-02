@@ -1,17 +1,16 @@
 require "test_helper"
 
 class User::RetrieveRestrictedUsersTest < ActiveSupport::TestCase
-  test "lists users with a status, pending first and then by latest action" do
+  test "lists approved and disabled users by latest action" do
     actor = create :user
     older = create :user, moderation_status: :disabled
-    newer = create :user, moderation_status: :shadow_banned
-    pending = create :user, moderation_status: :pending
+    newer = create :user, moderation_status: :approved
+    create :user, moderation_status: :purgatory
     create :user
     ModerationAction.create!(actor:, user: older, action: "disabled", created_at: 3.days.ago)
-    ModerationAction.create!(actor:, user: newer, action: "shadow_banned", created_at: 1.day.ago)
-    ModerationAction.create!(actor:, user: pending, action: "pending", created_at: 5.days.ago)
+    ModerationAction.create!(actor:, user: newer, action: "approved", created_at: 1.day.ago)
 
-    assert_equal [pending, newer, older], User::RetrieveRestrictedUsers.()
+    assert_equal [newer, older], User::RetrieveRestrictedUsers.()
   end
 
   test "exposes the latest action date, which is empty without actions" do
@@ -27,18 +26,17 @@ class User::RetrieveRestrictedUsersTest < ActiveSupport::TestCase
     end
   end
 
-  test "sorts by status from pending to disabled" do
-    disabled = create :user, handle: "aaa", moderation_status: :disabled
-    banned = create :user, handle: "bbb", moderation_status: :shadow_banned
-    pending = create :user, handle: "ccc", moderation_status: :pending
+  test "sorts by status" do
+    approved = create :user, handle: "aaa", moderation_status: :approved
+    disabled = create :user, handle: "bbb", moderation_status: :disabled
 
-    assert_equal [pending, banned, disabled], User::RetrieveRestrictedUsers.(sort: "status")
-    assert_equal [disabled, banned, pending], User::RetrieveRestrictedUsers.(sort: "status", dir: "desc")
+    assert_equal [approved, disabled], User::RetrieveRestrictedUsers.(sort: "status")
+    assert_equal [disabled, approved], User::RetrieveRestrictedUsers.(sort: "status", dir: "desc")
   end
 
   test "sorts by handle" do
     b = create :user, handle: "bbb", moderation_status: :disabled
-    a = create :user, handle: "aaa", moderation_status: :pending
+    a = create :user, handle: "aaa", moderation_status: :approved
 
     assert_equal [a, b], User::RetrieveRestrictedUsers.(sort: "handle")
     assert_equal [b, a], User::RetrieveRestrictedUsers.(sort: "handle", dir: "desc")

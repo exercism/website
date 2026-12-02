@@ -1,41 +1,40 @@
 class Moderation::UsersController < Moderation::BaseController
   helper_method :sort_state, :next_dir
-  before_action :use_user, only: %i[create approve disable enable shadow_ban unshadow_ban]
+  before_action :use_user, only: %i[create approve disable reverse]
 
   def index
+    load_purgatory_users
     @users = User::RetrieveRestrictedUsers.(page: params[:page], sort: params[:sort], dir: params[:dir])
     @recent_actions = ModerationAction.includes(:actor, :user).order(id: :desc).limit(20)
   end
 
   def create
-    case params[:restriction]
+    case params[:decision]
+    when "approve" then approve
     when "disable" then disable
-    when "shadow_ban" then shadow_ban
-    else redirect_to_list alert: "Choose a restriction."
+    else redirect_to_list alert: "Choose approve or disable."
     end
   end
 
   def approve
-    set_status :none, "#{@user.handle} is approved."
+    set_status :approved, "#{@user.handle} is approved."
   end
 
   def disable
     set_status :disabled, "#{@user.handle} is now disabled."
   end
 
-  def enable
-    set_status :none, "#{@user.handle} is enabled again."
-  end
-
-  def shadow_ban
-    set_status :shadow_banned, "#{@user.handle} is now shadow banned."
-  end
-
-  def unshadow_ban
-    set_status :none, "The shadow ban on #{@user.handle} is removed."
+  def reverse
+    set_status :none, "#{@user.handle} is back to normal."
   end
 
   private
+  def load_purgatory_users
+    @purgatory_users = User::RetrieveUsersInPurgatory.().to_a
+    @actions_by_user = ModerationAction.where(user_id: @purgatory_users.map(&:id)).
+      includes(:actor).order(id: :desc).group_by(&:user_id)
+  end
+
   # The value for a column header's aria-sort attribute.
   def sort_state(column)
     return "none" unless params[:sort] == column

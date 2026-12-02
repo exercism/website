@@ -16,20 +16,50 @@ class User::SetModerationStatusTest < ActiveSupport::TestCase
     end
   end
 
-  test "shadow bans a user and keeps the old columns in step" do
+  test "the system user puts a user in purgatory and the old columns follow" do
     freeze_time do
       user = create :user
-      actor = create :user
+      system_user = create :user, :system
 
-      User::SetModerationStatus.(user, :shadow_banned, actor)
+      User::SetModerationStatus.(user, :purgatory, system_user, reason: "Spam")
 
       user.reload
-      assert user.moderation_shadow_banned?
+      assert user.in_purgatory?
       assert_equal Time.current, user.shadow_banned_at
-      assert_equal actor.id, user.shadow_banned_by_id
+      assert_equal system_user.id, user.shadow_banned_by_id
       assert_nil user.disabled_at
-      assert_nil ModerationAction.last.reason
     end
+  end
+
+  test "moderators cannot put a user in purgatory" do
+    user = create :user
+
+    assert_raises(User::CannotBeRestrictedError) { User::SetModerationStatus.(user, :purgatory, create(:user, roles: [:moderator])) }
+
+    assert user.reload.moderation_none?
+    assert_equal 0, ModerationAction.count
+  end
+
+  test "purgatory never applies to approved or disabled users" do
+    system_user = create :user, :system
+    approved = create :user, moderation_status: :approved
+    disabled = create :user, moderation_status: :disabled
+
+    [approved, disabled].each { |user| User::SetModerationStatus.(user, :purgatory, system_user) }
+
+    assert approved.reload.moderation_approved?
+    assert disabled.reload.disabled?
+    assert_equal 0, ModerationAction.count
+  end
+
+  test "approves a user" do
+    user = create :user, moderation_status: :purgatory
+
+    User::SetModerationStatus.(user, :approved, create(:user), reason: "Known person")
+
+    assert user.reload.moderation_approved?
+    assert_nil user.shadow_banned_at
+    assert_equal "approved", ModerationAction.last.action
   end
 
   test "clears the old columns when the status goes back to none" do
@@ -44,16 +74,6 @@ class User::SetModerationStatusTest < ActiveSupport::TestCase
     assert_equal "none", ModerationAction.last.action
   end
 
-  test "disabling a shadow banned user replaces the ban" do
-    user = create :user, moderation_status: :shadow_banned, shadow_banned_at: Time.current
-
-    User::SetModerationStatus.(user, :disabled, create(:user))
-
-    user.reload
-    assert user.moderation_disabled?
-    assert_nil user.shadow_banned_at
-  end
-
   test "writes nothing when the status is unchanged" do
     user = create :user, moderation_status: :disabled
 
@@ -62,15 +82,15 @@ class User::SetModerationStatusTest < ActiveSupport::TestCase
     assert_equal 0, ModerationAction.count
   end
 
-  test "refuses iHiD, the system user and the actor" do
+  test "refuses to disable or put in purgatory iHiD, the system user and the actor" do
     actor = create :user
     ihid = create :user, id: User::IHID_USER_ID
     system_user = create :user, :system
 
     [ihid, system_user, actor].each do |user|
-      assert_raises(User::CannotBeRestrictedError) { User::SetModerationStatus.(user, :pending, actor) }
       assert_raises(User::CannotBeRestrictedError) { User::SetModerationStatus.(user, :disabled, actor) }
     end
+    assert_raises(User::CannotBeRestrictedError) { User::SetModerationStatus.(ihid, :purgatory, system_user) }
     assert_equal 0, ModerationAction.count
     assert ihid.reload.moderation_none?
   end

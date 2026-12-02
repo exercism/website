@@ -5,12 +5,12 @@ namespace :moderation do
   desc "Backfill users.moderation_status from disabled_at and shadow_banned_at"
   task backfill_status: :environment do
     disabled_ids = User.where.not(disabled_at: nil).pluck(:id)
-    shadow_banned_ids = User.where.not(shadow_banned_at: nil).pluck(:id) - disabled_ids
+    purgatory_ids = User.where.not(shadow_banned_at: nil).pluck(:id) - disabled_ids
 
-    { disabled: disabled_ids, shadow_banned: shadow_banned_ids }.each do |status, all_ids|
+    { disabled: disabled_ids, purgatory: purgatory_ids }.each do |status, all_ids|
       all_ids.each_slice(500) { |ids| User.where(id: ids).update_all(moderation_status: User.moderation_statuses.fetch(status.to_s)) }
     end
 
-    puts "Disabled: #{disabled_ids.size}, shadow banned: #{shadow_banned_ids.size}"
+    puts "Disabled: #{disabled_ids.size}, purgatory: #{purgatory_ids.size}"
   end
 end

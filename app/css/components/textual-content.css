@@ -227,9 +227,13 @@
             @apply mb-24;
             @apply text-16;
             @apply overflow-hidden;
+            /* The site sets every code element to pre-wrap, which would
+             * wrap long lines (breaking ASCII diagrams) before they could
+             * overflow. Keep lines whole and scroll sideways instead. */
             & code {
                 @apply block;
                 @apply py-12 px-20 overflow-auto;
+                white-space: pre;
             }
         }
         /* Inline code blocks */

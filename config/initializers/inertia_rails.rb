@@ -46,3 +46,15 @@ InertiaRails.configure do |config|
     props.deep_transform_keys { |key| key.to_s.camelize(:lower) }
   end
 end
+
+# inertia_rails adds an after_action to every ActionController::Base
+# controller, such as AvatarsController and ActiveStorage's, not only to
+# ApplicationController's. It sets an XSRF-TOKEN cookie (and so the session
+# cookie) on any response that Rails treats as HTML, which includes an image
+# requested with Accept: */* or with no Accept header. A Set-Cookie header
+# stops Cloudflare caching a response, and nothing on the site reads the
+# cookie, so no controller sets it. A method on the class takes precedence over
+# the gem's module, whatever order they load in.
+ActiveSupport.on_load(:action_controller_base) do
+  private def forgery_protection_header_only? = true
+end

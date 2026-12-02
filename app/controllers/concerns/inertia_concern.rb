@@ -35,12 +35,6 @@ module InertiaConcern
     response.cache_control.replace(private: true, no_store: true)
   end
 
-  # inertia_rails sets an XSRF-TOKEN cookie on every HTML response unless this
-  # returns true. A Set-Cookie header stops Cloudflare caching a page, so the
-  # site never sets the cookie. Inertia visits are GET requests, and writes go
-  # to the API, so nothing on an Inertia page needs it.
-  def forgery_protection_header_only? = true
-
   # Renders a React page from app/javascript/pages inside the full site layout.
   # stylesheets are the ones a HAML view would load with require_stylesheet.
   # The page sets its own head tags with PageHead, from a prop built by page_meta.

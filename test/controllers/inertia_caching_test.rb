@@ -40,9 +40,14 @@ class InertiaAboutCachingTest < ActionDispatch::IntegrationTest
   end
 end
 
-# inertia_rails would set an XSRF-TOKEN cookie on HTML responses, and a cookie
-# stops Cloudflare caching a page.
+# inertia_rails would set an XSRF-TOKEN cookie, and with it a session cookie,
+# on any response that Rails treats as HTML, from every controller that
+# inherits from ActionController::Base. A cookie stops Cloudflare caching a
+# response, so no response sets one. Forgery protection is off in the test
+# environment, so these tests turn it on.
 class InertiaXsrfCookieTest < ActionDispatch::IntegrationTest
+  BROWSER_IMAGE_ACCEPT = "image/avif,image/webp,image/apng,image/svg+xml,image/*,*/*;q=0.8".freeze
+
   setup do
     @forgery_protection = ActionController::Base.allow_forgery_protection
     ActionController::Base.allow_forgery_protection = true
@@ -60,5 +65,37 @@ class InertiaXsrfCookieTest < ActionDispatch::IntegrationTest
     get team_about_path, headers: { "Accept" => "text/html" }
     assert_response :ok
     refute_includes response.headers["Set-Cookie"].to_s, "XSRF-TOKEN"
+  end
+
+  test "an avatar requested with a browser's image Accept header sets no cookie" do
+    user = create :user
+
+    get "/avatars/#{user.id}/#{user.version}", headers: { "Accept" => BROWSER_IMAGE_ACCEPT }
+
+    assert_response :ok
+    assert_nil response.headers["Set-Cookie"]
+  end
+
+  test "an avatar requested with no Accept header sets no cookie" do
+    user = create :user
+
+    get "/avatars/#{user.id}/#{user.version}"
+
+    assert_response :ok
+    assert_nil response.headers["Set-Cookie"]
+  end
+
+  test "an ActiveStorage attachment sets no cookie" do
+    partner = create :partner
+    partner.light_logo.attach(
+      io: File.open(Rails.root.join("test", "fixtures", "test.jpg")),
+      filename: "test.jpg",
+      content_type: "image/jpeg"
+    )
+
+    get Rails.application.routes.url_helpers.url_for(partner.light_logo), headers: { "Accept" => BROWSER_IMAGE_ACCEPT }
+
+    assert_response :ok
+    assert_nil response.headers["Set-Cookie"]
   end
 end

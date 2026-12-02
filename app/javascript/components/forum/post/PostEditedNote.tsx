@@ -1,14 +1,13 @@
 import React, { useState } from 'react'
+import { RelativeTime } from '@/components/forum/common/RelativeTime'
 import type { ForumPost } from '@/components/forum/types'
-import { useViewer } from '@/hooks/forum/use-viewer'
-import { goToSignIn } from '@/utils/forum/sign-in'
 import { PostRevisionsModal } from './PostRevisionsModal'
 import styles from './PostEditedNote.module.css'
 
-// "Edited", for a post with earlier versions. Opens the list of versions. The
-// revisions endpoint needs a session, so a signed-out visitor signs in first.
+// "Edited 3h ago", for a post with earlier versions. Hovering over the time
+// shows the exact time. Clicking opens the list of versions, which anyone
+// who can read the post can see.
 export function PostEditedNote({ post }: { post: ForumPost }) {
-  const viewer = useViewer()
   const [open, setOpen] = useState(false)
 
   if (!post.edited_at || post.revisions_count === 0) {
@@ -19,10 +18,10 @@ export function PostEditedNote({ post }: { post: ForumPost }) {
       <button
         type="button"
         className={styles.note}
-        onClick={() => (viewer ? setOpen(true) : goToSignIn())}
+        onClick={() => setOpen(true)}
+        aria-haspopup="dialog"
       >
-        Edited · {post.revisions_count} earlier{' '}
-        {post.revisions_count === 1 ? 'version' : 'versions'}
+        Edited <RelativeTime iso={post.edited_at} />
       </button>
       {open && (
         <PostRevisionsModal post={post} onClose={() => setOpen(false)} />

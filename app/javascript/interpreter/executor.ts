@@ -110,25 +110,25 @@ import { executeClassStatement } from './executor/executeClassStatement'
 
 export type ExecutionContext = {
   state: Record<string, any>
-  getCurrentTime: Function
-  fastForward: Function
-  evaluate: Function
-  executeBlock: Function
-  updateState: Function
-  logicError: Function
-  withThis: Function
+  getCurrentTime: () => number
+  fastForward: (n: number) => void
+  evaluate: (expression: Expression) => EvaluationResultExpression
+  executeBlock: (statements: Statement[], blockEnvironment: Environment) => void
+  updateState: (name: string, value: any) => void
+  logicError: (message: string) => never
+  withThis: (newThis: Jiki.Instance | null, fn: () => any) => any
   contextualThis: Jiki.Instance | null
 }
 
 export type ExternalFunction = {
   name: string
-  func: Function
+  func: (executionCtx: ExecutionContext, ...args: any[]) => any
   description: string
   arity?: Arity
 }
 
 class ContinueFlowControlError extends Error {
-  constructor(public location: Location, public lexeme: String) {
+  constructor(public location: Location, public lexeme: string) {
     super()
   }
 }
@@ -141,7 +141,7 @@ class BreakFlowControlError extends Error {
 export class Executor {
   private frames: Frame[] = []
   private location: Location | null = null
-  private time: number = 0
+  private time = 0
   private timePerFrame: number
   private totalLoopIterations = 0
   private maxTotalLoopIterations = 0
@@ -157,7 +157,7 @@ export class Executor {
   // This tracks variables for each statement, so we can output
   // the changes in the frame descriptions
   protected functionCallLog: Record<string, Record<any, number>> = {}
-  protected functionCallStack: String[] = []
+  protected functionCallStack: string[] = []
   private contextualThis: Jiki.Instance | null = null
 
   constructor(
@@ -168,7 +168,7 @@ export class Executor {
     private classes: Jiki.Class[],
     private externalState: Record<string, any> = {}
   ) {
-    for (let externalFunction of externalFunctions) {
+    for (const externalFunction of externalFunctions) {
       const func = externalFunction.func
 
       // The first value passed to the function is the interpreter
@@ -186,7 +186,7 @@ export class Executor {
       this.globals.define(externalFunction.name, callable)
     }
 
-    for (let customFunction of customFunctions) {
+    for (const customFunction of customFunctions) {
       this.globals.define(customFunction.name, customFunction)
     }
 
@@ -197,7 +197,7 @@ export class Executor {
       }, {}),
     }
 
-    for (let jikiClass of classes) {
+    for (const jikiClass of classes) {
       this.globals.define(jikiClass.name, jikiClass)
     }
 
@@ -217,13 +217,13 @@ export class Executor {
     this.externalState[name] = value
   }
 
-  public logicError(message: string) {
+  public logicError(message: string): never {
     throw new LogicError(message)
   }
 
   // The Return boolean represents whether this has been successful
   // or created an error frame.
-  private withExecutionContext(fn: Function): boolean {
+  private withExecutionContext(fn: () => void): boolean {
     try {
       fn()
     } catch (error) {
@@ -810,7 +810,7 @@ export class Executor {
   visitDictionaryExpression(
     expression: DictionaryExpression
   ): EvaluationResultDictionaryExpression {
-    let records: Map<string, any> = new Map()
+    const records: Map<string, any> = new Map()
 
     for (const [key, value] of expression.elements.entries()) {
       const evalRes = this.evaluate(value)
@@ -948,13 +948,9 @@ export class Executor {
     try {
       body.call(this)
     } catch (e) {
-      // If we've got a control flow error, don't do anything.
-      if (e instanceof BreakFlowControlError) {
-      }
-
-      // Otherwise we have some error that shouldn't be handled here,
-      // so get out of dodge!
-      else {
+      // A break is a control flow error, so it just ends the loop. Any
+      // other error shouldn't be handled here, so get out of dodge!
+      if (!(e instanceof BreakFlowControlError)) {
         throw e
       }
     }
@@ -973,13 +969,9 @@ export class Executor {
     try {
       this.executeBlock(body, this.environment)
     } catch (e) {
-      // If we've got a control flow error, don't do anything.
-      if (e instanceof ContinueFlowControlError) {
-      }
-
-      // Otherwise we have some error that shouldn't be handled here,
-      // so get out of dodge!
-      else {
+      // A continue is a control flow error, so it just ends this iteration.
+      // Any other error shouldn't be handled here, so get out of dodge!
+      if (!(e instanceof ContinueFlowControlError)) {
         throw e
       }
     } finally {
@@ -1088,11 +1080,12 @@ export class Executor {
     })
   }
   public visitRepeatForeverStatement(statement: RepeatForeverStatement): void {
-    var iteration = 0 // Count is a guard against infinite looping
+    let iteration = 0 // Count is a guard against infinite looping
     const counterVariableName =
       this.retrieveCounterVariableNameForLoop(statement)
 
     this.executeLoop(() => {
+      // eslint-disable-next-line no-constant-condition -- repeat forever ends only via break, return or the infinite-loop guard
       while (true) {
         iteration++
         if (iteration >= this.maxTotalLoopIterations) {
@@ -1583,7 +1576,7 @@ export class Executor {
   }
 
   private lookupVariable(name: Token): any {
-    let variable = this.environment.get(name)
+    const variable = this.environment.get(name)
     if (variable !== undefined) {
       return variable
     }

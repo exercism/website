@@ -1,5 +1,5 @@
 import React from 'react'
-import { screen, waitFor, act } from '@testing-library/react'
+import { screen, waitFor } from '@testing-library/react'
 import { render } from '../../test-utils'
 import '@testing-library/jest-dom/extend-expect'
 import { default as TrackMenu } from '@/components/dropdowns/TrackMenu'
@@ -23,13 +23,9 @@ test('closes reset button modal when clicking on cancel', async () => {
   )
 
   const menuButton = screen.getByRole('button')
-  act(() => userEvent.click(menuButton))
-  await act(async () =>
-    userEvent.click(await screen.findByRole('button', { name: 'Reset track…' }))
-  )
-  await act(async () =>
-    userEvent.click(await screen.findByRole('button', { name: 'Cancel' }))
-  )
+  userEvent.click(menuButton)
+  userEvent.click(await screen.findByRole('button', { name: 'Reset track…' }))
+  userEvent.click(await screen.findByRole('button', { name: 'Cancel' }))
 
   await waitFor(() =>
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
@@ -53,13 +49,9 @@ test('closes leave modal when clicking on cancel', async () => {
   )
 
   const menuButton = screen.getByRole('button')
-  act(() => userEvent.click(menuButton))
-  await act(async () =>
-    userEvent.click(await screen.findByRole('button', { name: /Leave track…/ }))
-  )
-  await act(async () =>
-    userEvent.click(await screen.findByRole('button', { name: 'Cancel' }))
-  )
+  userEvent.click(menuButton)
+  userEvent.click(await screen.findByRole('button', { name: /Leave track…/ }))
+  userEvent.click(await screen.findByRole('button', { name: 'Cancel' }))
 
   await waitFor(() =>
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
@@ -82,16 +74,10 @@ test('closes leave modal when clicking on cancel in the leave + reset form', asy
   )
 
   const menuButton = screen.getByRole('button')
-  act(() => userEvent.click(menuButton))
-  await act(async () =>
-    userEvent.click(await screen.findByRole('button', { name: /Leave track…/ }))
-  )
-  await act(async () =>
-    userEvent.click(await screen.findByRole('tab', { name: 'Leave + Reset' }))
-  )
-  await act(async () =>
-    userEvent.click(await screen.findByRole('button', { name: 'Cancel' }))
-  )
+  userEvent.click(menuButton)
+  userEvent.click(await screen.findByRole('button', { name: /Leave track…/ }))
+  userEvent.click(await screen.findByRole('tab', { name: 'Leave + Reset' }))
+  userEvent.click(await screen.findByRole('button', { name: 'Cancel' }))
 
   await waitFor(() =>
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument()

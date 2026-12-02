@@ -166,7 +166,7 @@ export function FileStructureSection() {
         </div>
       )}
 
-      <div className="flex gap-8">
+      <div className="flex flex-wrap gap-8">
         <button
           disabled={!isUserInsider}
           className="btn btn-primary"

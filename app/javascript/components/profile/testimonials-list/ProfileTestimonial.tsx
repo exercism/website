@@ -38,12 +38,15 @@ const ProfileTestimonial = ({
               trackTitle: testimonial.track.title,
             }}
             components={[
-              <strong />,
+              <strong key="strong" />,
               <TrackIcon
+                key="trackIcon"
                 iconUrl={testimonial.track.iconUrl}
                 title={testimonial.track.title}
               />,
-              <div className="track-title">{testimonial.track.title}</div>,
+              <div key="trackTitle" className="track-title">
+                {testimonial.track.title}
+              </div>,
             ]}
           />
         </div>

@@ -101,11 +101,13 @@ export const MentoringRequestInfo = ({
               i18nKey="mentoringRequestInfo.readOurGuide"
               components={[
                 <a
+                  key="link"
                   href={links.mentoringGuide}
                   target="_blank"
                   rel="noreferrer"
                 />,
                 <Icon
+                  key="icon"
                   icon="external-link"
                   alt={t('mentoringRequestInfo.opensInANewWindowOrTab')}
                 />,

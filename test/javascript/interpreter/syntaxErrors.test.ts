@@ -147,7 +147,7 @@ test('MissingParameterName', () => {
   ).toThrow('MissingParameterName')
 })
 
-test('MissingWithBeforeParameters', () => {
+test('MissingWithBeforeParameters with parenthesised parameters', () => {
   expect(() =>
     parse(`
       function move unexpected (x, y) do
@@ -173,7 +173,7 @@ describe('MissingEndOfLine', () => {
   })
 })
 
-test('NumberContainsAlpha', () => {
+test('NumberContainsAlpha in a parameter name', () => {
   expect(() =>
     parse(`
       function move with 1x, y do
@@ -203,17 +203,7 @@ test('DuplicateParameterName', () => {
   ).toThrow('DuplicateParameterName: parameter: x')
 })
 
-test('MissingParameterName', () => {
-  expect(() =>
-    parse(`
-      function move with do
-        set result to 10
-      end
-    `)
-  ).toThrow('MissingParameterName')
-})
-
-test('MissingCommaBetweenParameters', () => {
+test('MissingCommaBetweenParameters after a comma', () => {
   expect(() =>
     parse(`
       function move with x, unexpected y do
@@ -243,7 +233,7 @@ describe('MissingRightParenthesisAfterFunctionCall', () => {
   })
 })
 
-test('UnexpectedEqualsForAssignment', () => {
+test('UnexpectedEqualsForAssignment with a single-letter name', () => {
   expect(() => parse('set x = "value"')).toThrow(
     'UnexpectedEqualsForAssignment'
   )
@@ -735,7 +725,7 @@ describe('UnexpectedKeyword', () => {
       'UnexpectedKeyword: lexeme: class'
     )
   })
-  test('set', () => {
+  test('change', () => {
     expect(() => parse(`change class to 5`)).toThrow(
       'UnexpectedKeyword: lexeme: class'
     )

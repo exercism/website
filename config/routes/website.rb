@@ -26,6 +26,8 @@ resource :settings, only: %i[show] do
   get :donations
   get :integrations
   get :insiders
+  get :your_data
+  get :download_bootcamp_data
   patch :reset_account
   delete :destroy_account
   delete :disconnect_discord

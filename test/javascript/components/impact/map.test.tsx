@@ -15,6 +15,7 @@ test('renders an open issue metric that has no user', () => {
 
   const { container } = render(<ImpactMap initialMetrics={[metric]} />)
 
+  // eslint-disable-next-line testing-library/no-container, testing-library/no-node-access -- the point is an empty, positioned div with no role, label or text to query by
   const point = container.querySelector('.metric-open_issue_metric')
   expect(point).toBeInTheDocument()
   expect(point).toBeEmptyDOMElement()

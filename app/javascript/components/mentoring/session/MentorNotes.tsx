@@ -20,7 +20,7 @@ export const MentorNotes = ({
           ns="session-batch-3"
           i18nKey="components.mentoring.session.mentorNotes.noNotesYet"
           components={[
-            <a href={improveUrl} target="_blank" rel="noreferrer" />,
+            <a key="link" href={improveUrl} target="_blank" rel="noreferrer" />,
           ]}
           values={{ guidanceType }}
         />
@@ -43,7 +43,7 @@ export const MentorNotes = ({
           ns="session-batch-3"
           i18nKey="components.mentoring.session.mentorNotes.communityNotes"
           components={[
-            <a href={improveUrl} target="_blank" rel="noreferrer" />,
+            <a key="link" href={improveUrl} target="_blank" rel="noreferrer" />,
           ]}
         />
       </p>

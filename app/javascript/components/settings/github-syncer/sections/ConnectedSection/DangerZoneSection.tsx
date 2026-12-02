@@ -140,7 +140,7 @@ export function DangerZoneSection() {
         <GraphicalIcon
           icon="github-syncer-danger"
           category="graphics"
-          className="w-[200px] opacity-[0.5]"
+          className="hidden md:block w-[200px] opacity-[0.5]"
         />
       </div>
     </section>

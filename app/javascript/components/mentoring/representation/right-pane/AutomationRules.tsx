@@ -18,6 +18,7 @@ export default function AutomationRules({
           i18nKey="automationRules.noGuidance"
           components={[
             <a
+              key="link"
               href={guidance.links.improveRepresenterGuidance}
               target="_blank"
               rel="noreferrer"

@@ -418,7 +418,7 @@ Done')
   end
 
   test "render footnote" do
-    expected = %(<p>Hello<sup class=\"footnote-ref\"><a href=\"#fn1\" id=\"fnref1\">1</a></sup>.</p>\n<section class=\"footnotes\">\n<ol>\n<li id=\"fn1\">\n<p>Hey! <a href=\"#fnref1\" class=\"footnote-backref\">↩</a></p>\n</li>\n</ol>\n</section>\n) # rubocop:disable Layout/LineLength
+    expected = %(<p>Hello<sup class=\"footnote-ref\"><a href=\"#fn-hi\" id=\"fnref-hi\">1</a></sup>.</p>\n<section class=\"footnotes\">\n<ol>\n<li id=\"fn-hi\">\n<p>Hey! <a href=\"#fnref-hi\" class=\"footnote-backref\">↩</a></p>\n</li>\n</ol>\n</section>\n) # rubocop:disable Layout/LineLength
     assert_equal expected,
       Markdown::Parse.("Hello[^hi].\n\n[^hi]: Hey!\n")
   end

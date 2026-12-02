@@ -37,6 +37,7 @@ export function HasNoLearningModeStep({
           values={{ trackTitle: track.title }}
           components={[
             <a
+              key="link"
               className="font-semibold text-prominentLinkColor"
               href={links.learningResources}
               target="_blank"

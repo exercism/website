@@ -8,7 +8,7 @@ When you learn something new about working in this repo, record it here if it is
 
 ## Big Picture
 
-Exercism Website is a Ruby on Rails app (Ruby 3.4.4) with a React/TypeScript frontend. The two halves meet through server-rendered HAML views that mount React components and pass props as JSON:
+Exercism Website is a Ruby on Rails app (Ruby 4.0.7) with a React/TypeScript frontend. The two halves meet through server-rendered HAML views that mount React components and pass props as JSON:
 
 - **Backend**: Rails controllers stay thin and delegate business logic to Mandate **commands** in `app/commands/`. Data leaving the app is shaped by **serializers** (`docs/context/serializers.md`) and **assemblers** (`docs/context/assemblers.md`) so API and SSR responses stay consistent.
 - **View layer**: HAML templates in `app/views/` render **ViewComponents** (server-side, encapsulated logic, see `docs/context/view-components.md`) and mount **React components** (`app/javascript/components/`, `docs/context/react-components.md`).
@@ -138,6 +138,24 @@ Hardcoded UI strings are being extracted into i18n. Two parallel systems:
 - **Deploying a new locale takes two changes, in this order.** (1) `exercism/i18n`: the locale is in `targets` and, once complete, `productionTargets` in `locales.json`, so the checker and completeness gate hold it. (2) This repo: add it to `served` in `config/i18n.json` and a name to `Locale::Name::NAMES`.
 - `config/i18n.json` is the one list of the locales the site serves, along with the public paths a first-time visitor may be moved between and the region/script variants of the multi-variant languages. Rails and the Cloudflare Worker in `cloudflare/locale-redirect/` both read it, and the Worker deploys in the same GitHub Actions run as the site. The Worker's Cloudflare routes live in `exercism/terraform` (`terraform/cloudflare/workers.tf`).
 
+**Inertia pages, active work:**
+
+The site is moving from Turbo, HAML and React islands to Inertia.js, one page at a time. The about page (`AboutController#show`) is the first.
+
+- Vite builds the Inertia bundle, alongside esbuild, which still builds everything else. Its entrypoint is `app/javascript/entrypoints/inertia.tsx`, and `bin/dev` runs its dev server (`bin/vite dev`, port 3036). Tailwind CSS still comes from `pnpm build:css`.
+- To render a page with Inertia, the controller calls `render_inertia "Area/Name", props: {...}` (from `InertiaConcern`), with the stylesheets that the HAML view would have loaded. The React page lives in `app/javascript/pages/Area/Name.tsx`.
+- To move a page to Inertia, also add its path to `INERTIA_PATHS` in `app/javascript/utils/inertia-paths.ts`, a list of regular expressions for pathnames without a locale prefix (for example `/^\/forum\/threads\/[^/]+$/`). Turbo can't swap in an Inertia page, so a link from a Turbo page to a path in the list is a full page load. The list doesn't need to be perfect. A page missing from it only costs one extra request, because Turbo fetches the page and then reloads it in full, and a wrong entry only costs a full page load where Turbo would have swapped the page in.
+- Each page sets its own head tags (title, description, canonical, hreflang alternates, Twitter and Open Graph) by rendering `<PageHead meta={meta} />` from `app/javascript/inertia/PageHead.tsx`. The controller passes `meta: page_meta(title: t(".meta_title"), description: t(".meta_description"), canonical_url: ...)`, which works out the URLs with the same helpers as `layouts/_page_meta_tags.html.haml`. The Inertia layout renders only the tags every page shares, plus the page's own tags when it renders on the server (`inertia_ssr_head`). Without SSR, a page's head tags only appear once its JavaScript runs.
+- Props reach React with camelCase keys. For translated text, pass `inertia_translations("locale.scope")`, which translates each string under the scope with Rails `t()`. Pass links from Rails route helpers.
+- Every Inertia page uses `layouts/inertia.html.haml` (the site header and footer, with the Inertia root in place of the `tf-main` frame) and `PageProvider`, which gives each page the React Query client and error boundary. The layout turns Turbo off for the whole page, so every link on it does a full page load. If a page isn't in `INERTIA_PATHS`, Turbo fetches it and then reloads it in full, because the layout adds a `turbo-visit-control` reload tag.
+- The esbuild packs still load on Inertia pages for the header's React widgets, so these pages carry two copies of React.
+- Every public page (any page a signed-out visitor can reach) is rendered on the server (SSR) for every visitor, signed in or out. Its controller calls `inertia_ssr!` with no condition, naming the public actions with `only:` or `except:` (for example `inertia_ssr! only: :show`). SSR is off for pages that don't call it. The `if:` option takes a condition evaluated in the controller, and is only for pages that are not public. Code in a page or anything it imports must not touch `window` or `document` when the module loads, only inside effects or event handlers.
+- Writes always go to the API. Inertia is only for GET page visits, so every post, patch, put or delete is a call to `/api/v2` from React, and never `router.post`, `router.patch`, `router.delete` or `useForm` submitting to a Rails page controller. The API already authenticates the user, applies the rate limit and returns errors as JSON, so there is one path for writes. A write through a page controller would need its own handling of Inertia redirects, validation errors and non-Inertia responses, and a failed write can't safely be repeated as a page load the way a failed GET can. ESLint enforces this in `.eslintrc.js`: it rejects `router.post`, `router.put`, `router.patch`, `router.delete`, a non-GET `method` on a visit or a `Link`, and importing `useForm` or `Form` from Inertia. `useHttp` is allowed.
+- If an Inertia visit gets a response that isn't an Inertia response (a sign-in redirect, a 404, a 429 or a 5xx), `app/javascript/inertia/page-load-fallback.ts` does a normal page load of the visited URL, so Rails renders the page it would render for that URL. A page doesn't handle these itself.
+- Don't set `prefetch` on an Inertia `<Link>` without deciding to. Prefetching is off unless a link sets it, and every prefetched visit counts toward the 60-requests-a-minute-per-user limit in `UserRateLimitConcern`. ESLint enforces this with a `no-restricted-syntax` rule in `.eslintrc.js` that rejects `prefetch` on a `Link`.
+- SSR runs in the website service only. The API service uses the same image and `config/puma.rb`, so its task definition sets `DISABLE_INERTIA_SSR=true`. With that variable set, Puma doesn't start the SSR server, and `inertia_ssr!` pages render in the browser without trying to reach it.
+- In development the Vite dev server renders SSR pages. In production, Puma's `inertia_ssr` plugin (`config/puma.rb`) runs the Node SSR server built into `vite-ssr/` and restarts it if it dies. If the SSR server fails or takes longer than a second, the page renders in the browser and the failure goes to Sentry.
+
 ## Git Usage
 
 - **Do not use `git -C <path>`**. Instead, `cd` to the correct directory before running git commands. This avoids issues with worktrees and ensures hooks run in the right context.
@@ -164,7 +182,7 @@ Hardcoded UI strings are being extracted into i18n. Two parallel systems:
 
 **Version requirements (exact):**
 
-- Ruby 3.4.4 (will fail with other versions)
+- Ruby 4.0.7 (will fail with other versions)
 - Node.js 20+
 - pnpm 12+ (`package.json` pins the exact version)
 - MySQL 5.7

@@ -11,7 +11,7 @@ export const Header = ({
   children: React.ReactNode
 }): JSX.Element => <div className="header">{children}</div>
 
-Header.Back = ({ exercisePath }: { exercisePath: string }) => {
+const HeaderBack = ({ exercisePath }: { exercisePath: string }) => {
   const { t } = useAppTranslation('components/editor/header')
   return (
     <a href={exercisePath} className="close-btn">
@@ -20,6 +20,7 @@ Header.Back = ({ exercisePath }: { exercisePath: string }) => {
     </a>
   )
 }
+Header.Back = HeaderBack
 
 Header.Title = ({
   trackTitle,

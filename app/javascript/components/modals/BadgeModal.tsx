@@ -43,7 +43,7 @@ export const BadgeModal = ({
           ns="components/modals/BadgeModal.tsx"
           values={{ count: badge.numAwardees }}
           i18nKey="badgeModal.membersHaveEarned"
-          components={[<strong />]}
+          components={[<strong key="strong" />]}
         />
       </div>
       <div className="percentage-awardees">

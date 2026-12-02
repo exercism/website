@@ -119,7 +119,7 @@ export function LHS() {
 
     const result = parseJS(jsView.state.doc.toString())
     switch (result.status) {
-      case 'success':
+      case 'success': {
         setLogs([])
 
         jsCodeRunId.current = (jsCodeRunId.current || 0) + 1
@@ -162,6 +162,7 @@ export function LHS() {
           setRHSActiveTab('output')
         }
         break
+      }
       case 'error':
         setTab('javascript')
         showJsError(jsView, result.error)

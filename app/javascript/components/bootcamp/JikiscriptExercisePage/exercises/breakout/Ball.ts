@@ -3,10 +3,9 @@ import * as Jiki from '@/interpreter/jikiObjects'
 import BreakoutExercise from './BreakoutExercise'
 import { moveCursorByPasteLength } from '../../CodeMirror/extensions/move-cursor-by-paste-length'
 
-export type BallInstance = Jiki.Instance & {}
+export type BallInstance = Jiki.Instance
 
-function fn(this: BreakoutExercise) {
-  const exercise = this
+function fn(exercise: BreakoutExercise) {
   const createBall = (executionCtx: ExecutionContext, ball: BallInstance) => {
     const div = document.createElement('div')
     div.classList.add('ball')
@@ -16,10 +15,10 @@ function fn(this: BreakoutExercise) {
     div.style.width = `${ball.getUnwrappedField('radius') * 2}%`
     div.style.height = `${ball.getUnwrappedField('radius') * 2}%`
     div.style.opacity = '0'
-    this.container.appendChild(div)
-    this.animateIntoView(
+    exercise.container.appendChild(div)
+    exercise.animateIntoView(
       executionCtx,
-      `#${this.view.id} #ball-${ball.objectId}`
+      `#${exercise.view.id} #ball-${ball.objectId}`
     )
   }
 
@@ -105,5 +104,5 @@ function fn(this: BreakoutExercise) {
 }
 
 export function buildBall(binder: any) {
-  return fn.bind(binder)()
+  return fn(binder)
 }

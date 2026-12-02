@@ -1,0 +1,21 @@
+{
+  "all": {
+    "sourceCodeDir": "app/javascript",
+    "entrypointsDir": "entrypoints",
+    "publicOutputDir": "assets/vite",
+    "watchAdditionalPaths": [],
+    "ssrBuildEnabled": true,
+    "ssrEntrypoint": "~/entrypoints/inertia.tsx",
+    "ssrOutputDir": "vite-ssr"
+  },
+  "development": {
+    "autoBuild": true,
+    "publicOutputDir": "assets/vite-dev",
+    "port": 3036
+  },
+  "test": {
+    "autoBuild": false,
+    "publicOutputDir": "assets/vite-test",
+    "port": 3037
+  }
+}

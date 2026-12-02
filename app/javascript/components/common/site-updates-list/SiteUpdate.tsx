@@ -33,18 +33,7 @@ export const SiteUpdate = ({
               {fromNow(update.publishedAt, true)}
             </time>
           </div>
-          {!update.expanded && (
-            <div className="c-faces --static">
-              {update.makers.map((maker) => (
-                <Avatar
-                  key={maker.handle}
-                  src={maker.avatarUrl}
-                  handle={maker.handle}
-                  className="face"
-                />
-              ))}
-            </div>
-          )}
+          {!update.expanded && <Makers makers={update.makers} />}
         </div>
         {update.expanded ? (
           <ExpandedInfo
@@ -57,6 +46,34 @@ export const SiteUpdate = ({
           />
         ) : null}
       </div>
+    </div>
+  )
+}
+
+/* Past this many circles the row is too wide for a phone, so the last
+   circle becomes a count of the makers who aren't shown. */
+const MAX_FACES = 8
+
+const Makers = ({
+  makers,
+}: {
+  makers: SiteUpdateProps['makers']
+}): JSX.Element => {
+  const shown =
+    makers.length > MAX_FACES ? makers.slice(0, MAX_FACES - 1) : makers
+  const hidden = makers.length - shown.length
+
+  return (
+    <div className="c-faces --static">
+      {shown.map((maker) => (
+        <Avatar
+          key={maker.handle}
+          src={maker.avatarUrl}
+          handle={maker.handle}
+          className="face"
+        />
+      ))}
+      {hidden > 0 && <div className="counter">+{hidden}</div>}
     </div>
   )
 }

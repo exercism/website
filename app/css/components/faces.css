@@ -1,6 +1,8 @@
 .c-faces {
     @apply relative flex;
     height: 32px;
+    /* Keeps the faces' z-indexes from stacking against anything outside the row. */
+    isolation: isolate;
 
     & .face {
         &:not(:first-child) {
@@ -14,14 +16,31 @@
             height: 32px;
             width: 32px;
         }
-        /* leftmose face on top */
+        /* Each face sits on top of the one to its right. Without a z-index,
+           later faces would sit on top instead, so a long row would flip its
+           overlap partway along. Site updates show at most 8 faces. */
         &:nth-child(1) {
-            z-index: 3;
+            z-index: 8;
         }
         &:nth-child(2) {
-            z-index: 2;
+            z-index: 7;
         }
         &:nth-child(3) {
+            z-index: 6;
+        }
+        &:nth-child(4) {
+            z-index: 5;
+        }
+        &:nth-child(5) {
+            z-index: 4;
+        }
+        &:nth-child(6) {
+            z-index: 3;
+        }
+        &:nth-child(7) {
+            z-index: 2;
+        }
+        &:nth-child(8) {
             z-index: 1;
         }
     }

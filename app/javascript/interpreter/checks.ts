@@ -14,6 +14,6 @@ export function isArray(obj: any): obj is Array<unknown> {
   return obj instanceof Array
 }
 
-export function isObject(obj: any): obj is Object {
+export function isObject(obj: any): obj is Record<PropertyKey, unknown> {
   return obj instanceof Object
 }

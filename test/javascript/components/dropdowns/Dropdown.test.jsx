@@ -217,3 +217,22 @@ test('space closes menu', async () => {
   )
   expect(screen.getByRole('button', { name: 'Open menu' })).toHaveFocus()
 })
+
+test('the close button closes the menu and returns focus to the menu button', async () => {
+  const menuButton = {
+    label: 'Open menu',
+    html: 'Open',
+  }
+  const menuItems = [{ html: 'Item 1' }, { html: 'Item 2' }]
+
+  render(<Dropdown menuButton={menuButton} menuItems={menuItems} />)
+  await awaitPopper()
+
+  userEvent.click(screen.getByRole('button', { name: 'Open menu' }))
+  userEvent.click(screen.getByRole('button', { name: 'Close menu' }))
+
+  await waitFor(() =>
+    expect(screen.queryByRole('menu')).not.toBeInTheDocument()
+  )
+  expect(screen.getByRole('button', { name: 'Open menu' })).toHaveFocus()
+})

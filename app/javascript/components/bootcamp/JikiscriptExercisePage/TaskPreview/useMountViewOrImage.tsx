@@ -13,11 +13,12 @@ export function useMountViewOrImage({
   testSuiteResult: TestSuiteResult<any> | null
   inspectedPreviewTaskTest: TaskTest | null
 }) {
-  if (!taskTest) return
-
   const viewContainerRef = useRef<HTMLDivElement | null>(null)
 
   useEffect(() => {
+    if (!taskTest) {
+      return
+    }
     if (!viewContainerRef.current) {
       return
     }
@@ -29,15 +30,16 @@ export function useMountViewOrImage({
       const setupFns = taskTest.setupFunctions || []
 
       setupFns.forEach((functionData) => {
-        let [functionName, params] = functionData
-        if (!params) {
-          params = []
-        }
+        const [functionName, maybeParams] = functionData
+        const params = maybeParams || []
         if (!exercise) {
           return
         }
         if (typeof exercise[functionName] === 'function') {
-          ;(exercise[functionName] as Function)(null, ...params)
+          ;(exercise[functionName] as (...args: unknown[]) => unknown)(
+            null,
+            ...params
+          )
         }
       })
     }

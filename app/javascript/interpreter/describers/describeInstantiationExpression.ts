@@ -23,7 +23,7 @@ export function describeInstantiationExpression(
     ]
   }
 
-  let steps = expression.args
+  const steps = expression.args
     .map((arg, idx) => describeExpression(arg, result.args[idx], context))
     .flat()
 

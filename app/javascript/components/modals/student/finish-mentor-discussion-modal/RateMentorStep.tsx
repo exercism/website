@@ -54,7 +54,7 @@ export const RateMentorStep = ({
                       exercise: discussion.exercise.title,
                       track: discussion.track.title,
                     }}
-                    components={[<strong />]}
+                    components={[<strong key="strong" />]}
                   />
                 </div>
               </div>

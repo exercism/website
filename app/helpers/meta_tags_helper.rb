@@ -22,10 +22,13 @@ module MetaTagsHelper
     content_for?(:meta_url) ? content_for(:meta_url) : request.original_url.gsub(%r{/$}, "")
   end
 
-  def canonical_url
-    if content_for?(:canonical_url)
-      url = content_for(:canonical_url)
-    else
+  def canonical_url = canonical_url_for(content_for?(:canonical_url) ? content_for(:canonical_url) : nil)
+
+  # The canonical URL for this request, given the one the page names. On a
+  # page that names none, a locale-scoped route uses its own URL. Inertia
+  # pages call this through InertiaConcern#page_meta.
+  def canonical_url_for(url)
+    if url.nil?
       return unless locale_scoped_route?
 
       url = "#{request.base_url}#{request.path}"
@@ -34,7 +37,9 @@ module MetaTagsHelper
     locale_scoped_route? ? Locale::SwapInUrl.(url, canonical_locale) : url
   end
 
-  def hreflang_alternates
+  def hreflang_alternates = hreflang_alternates_for(canonical_url)
+
+  def hreflang_alternates_for(canonical_url)
     return {} unless canonical_url.present? && locale_scoped_route?
     return {} if content_for?(:english_canonical)
 

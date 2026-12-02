@@ -108,7 +108,7 @@ const setupMocks = ({
 
 test('renders solutions and pagination from initial data', () => {
   setupMocks({
-    // @ts-ignore
+    // @ts-ignore: setupMocks types data as an array of pages, but the fixture is a single page
     data: initialRequest.options.initialData,
   })
 
@@ -149,7 +149,7 @@ test('shows NoFavoritesYet if unscopedTotal is 0 and no results', () => {
   }
 
   setupMocks({
-    // @ts-ignore
+    // @ts-ignore: setupMocks types data as an array of pages, but the fixture is a single page
     data: requestWith0Total.options.initialData,
     isFetching: false,
   })
@@ -168,7 +168,7 @@ test('shows NoFavoritesYet if unscopedTotal is 0 and no results', () => {
 test('shows NoResults when no results returned from API', () => {
   setupMocks({
     data: {
-      // @ts-ignore
+      // @ts-ignore: setupMocks types data as an array of pages, but this is one page
       results: [],
       meta: { totalPages: 0 },
     },

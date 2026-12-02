@@ -46,7 +46,11 @@ export const ComboButton = forwardRef<HTMLDivElement, Props>(
   }
 )
 
-export const PrimarySegment = ({ children }: React.PropsWithChildren<{}>) => {
+export const PrimarySegment = ({
+  children,
+}: {
+  children?: React.ReactNode
+}) => {
   if (!children || !React.isValidElement<{ className?: string }>(children)) {
     return null
   }
@@ -58,7 +62,11 @@ export const PrimarySegment = ({ children }: React.PropsWithChildren<{}>) => {
   )
 }
 
-export const DropdownSegment = ({ children }: React.PropsWithChildren<{}>) => {
+export const DropdownSegment = ({
+  children,
+}: {
+  children?: React.ReactNode
+}) => {
   const { open, panelAttributes } = useContext(ComboButtonContext)
   return (
     <React.Fragment>

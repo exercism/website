@@ -29,7 +29,7 @@ test('variable', () => {
     `)
   const actual = describeFrame(frames[1])
   assertHTML(actual, `<p>This logged <code>"Jeremy"</code>.</p>`, [
-    `<li>Jiki got the box called <code data-hl-from=\"35\" data-hl-to=\"39\">name</code> off the shelves and took <code data-hl-from=\"35\" data-hl-to=\"39\">"Jeremy"</code> out of it.</li>`,
+    `<li>Jiki got the box called <code data-hl-from="35" data-hl-to="39">name</code> off the shelves and took <code data-hl-from="35" data-hl-to="39">"Jeremy"</code> out of it.</li>`,
     `<li>Jiki wrote <code>"Jeremy"</code> here for you!</li>`,
   ])
 })
@@ -199,7 +199,7 @@ describe('binary comaprisons', () => {
 
 describe('logical expression', () => {
   describe('short circuit', () => {
-    test('false and true', () => {
+    test('true or false', () => {
       const { frames } = interpret('log true or false', {})
       const actual = describeFrame(frames[0], [])
       assertHTML(actual, `<p>This logged <code>true</code>.</p>`, [
@@ -207,7 +207,7 @@ describe('logical expression', () => {
         `<li>Jiki wrote <code>true</code> here for you!</li>`,
       ])
     })
-    test('false and true', () => {
+    test('false and false', () => {
       const { frames } = interpret('log false and false', {})
       const actual = describeFrame(frames[0], [])
       assertHTML(actual, `<p>This logged <code>false</code>.</p>`, [
@@ -216,7 +216,7 @@ describe('logical expression', () => {
       ])
     })
 
-    test('false and true functions', () => {
+    test('true or false functions', () => {
       const context = { externalFunctions: [getTrueFunction, getFalseFunction] }
       const { frames } = interpret('log get_true() or get_false()', context)
       const actual = describeFrame(frames[0], [])
@@ -295,8 +295,7 @@ describe('logical expression', () => {
         `<li>Jiki wrote <code>true</code> here for you!</li>`,
       ])
     })
-  })
-  describe('chained', () => {
+
     test('complex statement with and/or comparisons', () => {
       const context = { externalFunctions: [getTrueFunction, getFalseFunction] }
       const { frames } = interpret(

@@ -17,6 +17,7 @@ export function PublishedSolutionLink({
         i18nKey="publishedSolutionLink.newSolution"
         components={[
           <a
+            key="link"
             href={publishedSolutionUrl}
             className="flex flex-row items-center font-semibold text-prominentLinkColor"
           />,

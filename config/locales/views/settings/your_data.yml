@@ -1,0 +1,8 @@
+en:
+  settings:
+    your_data:
+      your_data:
+        heading: Your Data
+        bootcamp_heading: Bootcamp Data
+        bootcamp_description: Download the code you have submitted for each bootcamp exercise.
+        download_bootcamp_data: Download Bootcamp Data

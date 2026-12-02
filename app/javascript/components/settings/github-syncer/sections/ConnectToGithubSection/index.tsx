@@ -24,28 +24,28 @@ export function ConnectToGithubSection() {
             icon="exercism-face"
             category="icons"
             alt={t('index.exercismAlt')}
-            className="mb-16 h-[128px]"
+            className="mb-16 h-[64px] md:h-[128px]"
           />
           <Icon
             icon="sync"
             category="graphics"
             alt={t('index.syncWithAlt')}
-            className="mb-16 h-[90px]"
+            className="mb-16 h-[45px] md:h-[90px]"
           />
           <Icon
             icon="external-site-github"
             category="icons"
             alt={t('index.githubAlt')}
-            className="mb-16 h-[128px]"
+            className="mb-16 h-[64px] md:h-[128px]"
           />
         </div>
-        <h2 className="!text-[30px] !mb-4">
+        <h2 className="!text-[30px] !mb-4 text-center">
           {t('index.backupYourSolutionsToGithub')}
         </h2>
         <p className="text-[19px] leading-140 mb-16 text-balance text-center">
           {t('index.automatedBackupDescription')}
         </p>
-        <div className="flex gap-10 text-15 font-semibold">
+        <div className="flex flex-wrap justify-center gap-10 text-15 font-semibold">
           <div className="flex items-center rounded-100 font-medium bg-bootcamp-light-purple text-purple border-1 border-purple py-6 px-12 gap-6">
             <GraphicalIcon icon="safe-duo" className="h-[20px]" />
             {t('index.safeBackup')}

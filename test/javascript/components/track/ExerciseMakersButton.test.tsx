@@ -17,8 +17,8 @@ test('shows correctly', async () => {
     </TestQueryCache>
   )
 
-  expect(screen.queryByText('1 author')).toBeInTheDocument()
-  expect(screen.queryByText('2 contributors')).toBeInTheDocument()
+  expect(screen.getByText('1 author')).toBeInTheDocument()
+  expect(screen.getByText('2 contributors')).toBeInTheDocument()
 })
 
 test('hides contributors stats is numContributors is 0', async () => {

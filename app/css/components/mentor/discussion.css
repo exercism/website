@@ -335,16 +335,17 @@
                     }
                 }
                 & .options {
-                    @apply flex items-center mt-20;
+                    @apply flex flex-wrap items-center gap-x-24 gap-y-12 mt-20;
 
+                    /* min-width rather than width, so a longer translated label
+                       widens the button instead of spilling over its neighbour */
                     & .button-wrapper {
-                        @apply flex;
-                        width: 173px;
+                        @apply flex flex-shrink-0;
+                        min-width: 173px;
                         height: 36px;
-                        @apply me-24;
 
                         & button {
-                            @apply flex-grow text-textColor6;
+                            @apply flex-grow text-textColor6 whitespace-nowrap;
                         }
 
                         & button.unfavorite-button {
@@ -362,7 +363,7 @@
                         }
                     }
                     & .previous-sessions {
-                        @apply flex items-center;
+                        @apply flex items-center text-start;
                         @apply font-semibold text-textColor6 leading-huge;
                         & .c-icon {
                             height: 14px;

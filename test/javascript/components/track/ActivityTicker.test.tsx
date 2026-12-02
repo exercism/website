@@ -30,6 +30,10 @@ function metric(overrides: Partial<Metric>): Metric {
   }
 }
 
+// Matches the element whose text, including its links, is exactly `text`.
+const wholeText = (text: string) => (_: string, element: Element | null) =>
+  element?.textContent === text
+
 describe('ActivityTicker', () => {
   test('ExerciseWidget renders only the exercise link, with no full stop', () => {
     const { container } = render(<ExerciseWidget exercise={exercise} />)
@@ -44,9 +48,7 @@ describe('ActivityTicker', () => {
   ])('the English %s sentence ends with a full stop', (type, sentence) => {
     render(<ActivityTicker trackTitle="Ruby" initialData={metric({ type })} />)
 
-    expect(screen.getByText('Lasagna').closest('div')!.textContent).toBe(
-      sentence
-    )
+    expect(screen.getByText(wholeText(sentence))).toBeInTheDocument()
   })
 
   test('the English publish sentence ends with a full stop', () => {
@@ -60,8 +62,8 @@ describe('ActivityTicker', () => {
       />
     )
 
-    expect(screen.getByText('Lasagna').closest('div')!.textContent).toBe(
-      'iHiD published a new solution for Lasagna.'
-    )
+    expect(
+      screen.getByText(wholeText('iHiD published a new solution for Lasagna.'))
+    ).toBeInTheDocument()
   })
 })

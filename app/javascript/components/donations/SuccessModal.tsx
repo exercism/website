@@ -41,7 +41,7 @@ export default function ({
           <Trans
             ns="components/donations"
             i18nKey="formWithModal.youVeEarnedTheBadge"
-            components={[<strong className="font-medium" />]}
+            components={[<strong key="strong" className="font-medium" />]}
           />
         </div>
       </div>

@@ -46,7 +46,7 @@ describe('comments', () => {
     expect(varStmt.value).toBeInstanceOf(LiteralExpression)
     expect((varStmt.value as LiteralExpression).value).toBe(5)
   })
-  test('text with symbols', () => {
+  test('multi-line comments before a statement', () => {
     const stmts = parse(`
     // You can use move(), turn_left() and turn_right()
     // Use the functions in the order you want your character

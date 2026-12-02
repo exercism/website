@@ -1,5 +1,5 @@
 import React from 'react'
-import { render, waitFor } from '@testing-library/react'
+import { render, screen, waitFor } from '@testing-library/react'
 import { EditorView } from '@codemirror/view'
 import CodeMirror, {
   type Handler,
@@ -18,7 +18,7 @@ beforeAll(() => {
 const renderEditor = (onRunTests?: () => void) => {
   let handler: Handler | undefined
 
-  const { container } = render(
+  render(
     <CodeMirror
       value="hello"
       language="plaintext"
@@ -32,7 +32,7 @@ const renderEditor = (onRunTests?: () => void) => {
     />
   )
 
-  const content = container.querySelector('.cm-content') as HTMLElement
+  const content = screen.getByRole('textbox')
   const view = EditorView.findFromDOM(content)!
 
   return { content, view, getValue: () => handler!.getValue() }

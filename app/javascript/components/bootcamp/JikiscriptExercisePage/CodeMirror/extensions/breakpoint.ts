@@ -16,7 +16,7 @@ export const breakpointState = StateField.define<RangeSet<GutterMarker>>({
   },
   update(set, transaction) {
     set = set.map(transaction.changes)
-    for (let e of transaction.effects) {
+    for (const e of transaction.effects) {
       if (e.is(breakpointEffect)) {
         if (e.value.on) {
           set = set.update({ add: [breakpointMarker.range(e.value.pos)] })
@@ -30,7 +30,7 @@ export const breakpointState = StateField.define<RangeSet<GutterMarker>>({
 })
 
 function toggleBreakpoint(view: EditorView, pos: number) {
-  let breakpoints = view.state.field(breakpointState)
+  const breakpoints = view.state.field(breakpointState)
   let hasBreakpoint = false
 
   breakpoints.between(pos, pos, () => {

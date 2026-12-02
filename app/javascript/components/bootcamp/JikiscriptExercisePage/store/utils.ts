@@ -28,7 +28,7 @@ export function createSetter<State, Key extends keyof State>(
     set(
       (state) => {
         if (typeof input === 'function') {
-          state[key] = (input as Function)(state[key])
+          state[key] = (input as (draft: State[Key]) => State[Key])(state[key])
         } else {
           state[key] = input
         }

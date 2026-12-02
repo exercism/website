@@ -11,9 +11,7 @@ stubRange()
 test('editing action shows editor', async () => {
   render(<DiscussionPost post={createDiscussionPost({})} action="editing" />)
 
-  await waitFor(() =>
-    expect(screen.getByTestId('markdown-editor')).toBeInTheDocument()
-  )
+  await screen.findByTestId('markdown-editor')
 })
 
 test('viewing action does not show editor', async () => {

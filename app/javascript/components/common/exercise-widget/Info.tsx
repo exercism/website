@@ -37,8 +37,14 @@ export const Info = ({
               i18nKey="info.titleInTrack"
               values={{ trackTitle: track.title }}
               components={[
-                <TrackIcon iconUrl={track.iconUrl} title={track.title} />,
-                <div className="--track-title">{track.title}</div>,
+                <TrackIcon
+                  key="trackIcon"
+                  iconUrl={track.iconUrl}
+                  title={track.title}
+                />,
+                <div key="trackTitle" className="--track-title">
+                  {track.title}
+                </div>,
               ]}
             />
           </div>

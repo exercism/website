@@ -28,7 +28,7 @@ export const IterationMarker = forwardRef<HTMLDivElement, Props>(
                 ns="session-batch-2"
                 i18nKey="components.mentoring.session.iterationMarker.iterationWasSubmitted"
                 values={{ idx: iteration.idx }}
-                components={[<strong />]}
+                components={[<strong key="strong" />]}
               />
             </div>
             <time>{shortFromNow(iteration.createdAt)}</time>

@@ -5,10 +5,8 @@ import { MOCK_DATA } from './mockdata'
 import { TabsContext } from '@/components/Editor'
 
 describe('GetHelpPanel tests', () => {
-  let renderedComponent: RenderResult
-
-  beforeEach(() => {
-    renderedComponent = render(
+  const renderPanel = (): RenderResult =>
+    render(
       <TabsContext.Provider
         value={{
           current: 'get-help',
@@ -36,15 +34,16 @@ describe('GetHelpPanel tests', () => {
         />
       </TabsContext.Provider>
     )
-  })
 
   test('Component snapshot test', () => {
-    const { asFragment } = renderedComponent
+    const { asFragment } = renderPanel()
 
     expect(asFragment()).toMatchSnapshot()
   })
 
   test('Component renders hints, track help and community help', () => {
+    renderPanel()
+
     const hint = screen.getByText(/Define the expected oven time in minutes/)
     const help = screen.getByText(/To get help if you're having trouble/)
     const communityHelp = screen.getByText('Community help')

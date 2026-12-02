@@ -29,8 +29,9 @@ beforeEach(() => {
   jest.resetModules()
   pool = require('@/components/editor/ClientSideTestRunner/kernel/pool')
   errors = require('@/components/editor/ClientSideTestRunner/kernel/errors')
-  boot = require('@/components/editor/ClientSideTestRunner/kernel/Kernel')
-    .Kernel.boot
+  boot = jest.requireMock(
+    '@/components/editor/ClientSideTestRunner/kernel/Kernel'
+  ).Kernel.boot
   boot.mockReset()
 })
 

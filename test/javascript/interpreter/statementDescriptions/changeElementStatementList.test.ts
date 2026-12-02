@@ -34,7 +34,7 @@ describe('variable list', () => {
       actual,
       `<p>This changed the value in the 1st element of the <code>my_list</code> list to <code>"Jeremy"</code>.</p>`,
       [
-        `<li>Jiki used the<code>get_name()</code>function, which returned<code>\"Jeremy\"</code>.</li>`,
+        `<li>Jiki used the<code>get_name()</code>function, which returned<code>"Jeremy"</code>.</li>`,
         `<li>Jiki found the<code>my_list</code>box.</li>`,
         `<li>Jiki removed the existing contents (<code>""</code>) from the 1st slot of the list.</li>`,
         `<li>Jiki put <code>"Jeremy"</code> in the 1st slot of the list.</li>`,

@@ -29,11 +29,11 @@ import { translate } from './translator'
 
 export class Scanner {
   private tokens: Token[] = []
-  private start: number = 0
-  private current: number = 0
-  private line: number = 1
-  private lineOffset: number = 0
-  private sourceCode: string = ''
+  private start = 0
+  private current = 0
+  private line = 1
+  private lineOffset = 0
+  private sourceCode = ''
 
   private static readonly keywords: Record<string, TokenType> = {
     and: 'AND',
@@ -77,7 +77,7 @@ export class Scanner {
     with: 'WITH',
   }
 
-  private readonly tokenizers: Record<string, Function> = {
+  private readonly tokenizers: Record<string, () => void> = {
     '(': this.tokenizeLeftParanthesis,
     ')': this.tokenizeRightParanthesis,
     '{': this.tokenizeLeftBrace,

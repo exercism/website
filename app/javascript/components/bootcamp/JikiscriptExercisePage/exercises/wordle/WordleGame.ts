@@ -2,8 +2,7 @@ import { ExecutionContext } from '@/interpreter/executor'
 import * as Jiki from '@/interpreter/jikiObjects'
 import WordleExercise from './WordleExercise'
 
-function fn(this: WordleExercise) {
-  const exercise = this
+function fn(exercise: WordleExercise) {
   const WordleGame = new Jiki.Class('WordleGame')
 
   WordleGame.addGetter(
@@ -54,5 +53,5 @@ function fn(this: WordleExercise) {
 }
 
 export function buildWordleGame(binder: any) {
-  return fn.bind(binder)()
+  return fn(binder)
 }

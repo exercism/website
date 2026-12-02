@@ -21,7 +21,7 @@ class TracksController < ApplicationController
     @num_tracks = Track.num_active
 
     # TODO: (Optional) Change this to only select the fields needed for an icon
-    @track_icon_urls = Track.active.order('rand()').limit(8).map(&:icon_url)
+    @track_icon_urls = Track.active.order(DatabaseAdapter.random).limit(8).map(&:icon_url)
   end
 
   def about

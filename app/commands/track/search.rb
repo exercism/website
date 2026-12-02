@@ -24,8 +24,8 @@ class Track::Search
   def filter_criteria!
     return if criteria.blank?
 
-    @tracks = tracks.where("title like ?", "%#{criteria}%").
-      or(tracks.where("slug like ?", "%#{criteria}%"))
+    @tracks = tracks.where("title #{DatabaseAdapter.like} ?", "%#{criteria}%").
+      or(tracks.where("slug #{DatabaseAdapter.like} ?", "%#{criteria}%"))
   end
 
   def filter_tags!

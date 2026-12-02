@@ -2,7 +2,7 @@
 
 ## Prerequisites and Environment Setup
 
-- Install Ruby 3.4.4 (REQUIRED - other versions will cause dependency conflicts)
+- Install Ruby 4.0.7 (REQUIRED - other versions will cause dependency conflicts)
 - Install Node.js (validated with v20.19.4) and pnpm 12 or later (`package.json` pins the exact version)
 - Install MySQL 5.7, Redis, and Docker
 - macOS: `brew install libgit2 cmake pkg-config anycable-go hivemind node pnpm mysql redis docker`
@@ -12,7 +12,7 @@
 
 - Install Ruby dependencies: `bundle config set --local path 'vendor/bundle' && bundle install`
   - **TIMING: Takes 15-20 minutes due to native extensions (grpc, skylight, etc.). NEVER CANCEL.**
-  - **WARNING: Requires Ruby 3.4.4 exactly - will fail with version mismatch**
+  - **WARNING: Requires Ruby 4.0.7 exactly - will fail with version mismatch**
 - Install JavaScript dependencies: `pnpm install`
   - **LIMITATION: Requires NPM_TOKEN for private packages (@juliangarnierorg/anime-beta)**
   - **WORKAROUND: In CI, the token is provided via secrets.NPM_TOKEN**

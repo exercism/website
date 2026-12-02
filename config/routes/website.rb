@@ -218,7 +218,12 @@ resources :perks, only: %i[index]
 ###############
 # About Pages #
 ###############
-resource :about, controller: 'about', only: [:show] do
+# The about page renders with Inertia (see AGENTS.md), so its route says so.
+defaults inertia: true do
+  get "about", to: "about#show", as: :about
+end
+
+resource :about, controller: 'about', only: [] do
   resources :partners, only: %i[index show], path: "supporters/organisations", controller: "about/partners"
 
   get :impact

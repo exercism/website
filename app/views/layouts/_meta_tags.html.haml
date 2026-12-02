@@ -14,6 +14,8 @@
 = action_cable_meta_tag
 
 %meta{ name: "turbo-cache-control", content: "no-cache" }
+-# Pages that Turbo must load with a full page load, because they render with Inertia.
+%meta{ name: "inertia-paths", content: inertia_paths_json }
 
 %meta{ name: "bug-reports-url", content: Exercism::Routes.api_bug_reports_url }
 %meta{ name: "parse-markdown-url", content: Exercism::Routes.api_parse_markdown_url }

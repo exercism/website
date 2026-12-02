@@ -14,13 +14,13 @@ class InertiaSsrTest < ActionController::TestCase
   class PlainController < ApplicationController
     skip_before_action :authenticate_user!
 
-    def show = render_inertia("About/Show", meta_title: "Test")
+    def show = render_inertia("About/Show")
   end
 
   class ConditionalController < PlainController
     inertia_ssr! only: :show, if: -> { params[:ssr] == "yes" }
 
-    def index = render_inertia("About/Show", meta_title: "Test")
+    def index = render_inertia("About/Show")
   end
 
   setup do

@@ -28,11 +28,6 @@ module ViewComponents
               description: "See who has each role, and give or take away roles."
             ),
             Item.new(
-              title: "Disabled accounts", icon: "lock", path: :admin_disabled_users_path,
-              controllers: %w[admin/disabled_users],
-              description: "See disabled accounts, and disable or enable a user."
-            ),
-            Item.new(
               title: "Blocked domains", icon: "warning", path: :admin_blocked_domains_path,
               controllers: %w[admin/blocked_domains],
               description: "Block email domains from signing in and donating."
@@ -59,9 +54,9 @@ module ViewComponents
           level: :moderator,
           items: [
             Item.new(
-              title: "Shadow bans", icon: "warning", path: :moderation_shadow_banned_users_path,
-              controllers: %w[moderation/shadow_banned_users],
-              description: "Stop people from mentoring without them knowing."
+              title: "Restricted users", icon: "lock", path: :moderation_users_path,
+              controllers: %w[moderation/users],
+              description: "Disable accounts, shadow ban users, and see who did what."
             )
           ]
         ),

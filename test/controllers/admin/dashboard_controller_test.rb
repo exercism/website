@@ -42,6 +42,6 @@ class Admin::DashboardControllerTest < ActionDispatch::IntegrationTest
     get admin_root_path
 
     assert_response :success
-    assert_select ".c-admin-dashboard-group h2", count: 3
+    assert_select ".c-admin-dashboard-group h2", count: 4
   end
 end

@@ -243,8 +243,8 @@ table.c-admin-roles {
     }
 }
 
-/* The forms above the disabled accounts and blocked domains tables. */
-.c-admin-disable-user,
+/* The forms above the restricted users and blocked domains tables. */
+.c-admin-restrict-user,
 .c-admin-block-domain {
     @apply bg-backgroundColorA shadow-sm rounded-8;
     @apply border-1 border-borderColor6;
@@ -268,12 +268,17 @@ table.c-admin-roles {
         @apply py-0;
     }
 
+    & .c-select {
+        width: 200px;
+        height: 48px;
+    }
+
     & input[type="submit"] {
         height: 48px;
     }
 }
 
-table.c-admin-disabled-users,
+table.c-admin-restricted-users,
 table.c-admin-blocked-domains {
     & td {
         @apply align-middle;
@@ -281,5 +286,20 @@ table.c-admin-blocked-domains {
 
     & td.actions {
         @apply text-end;
+
+        & form {
+            @apply inline-block ms-8;
+        }
     }
+
+    & .badges {
+        @apply flex flex-col gap-4;
+    }
+}
+
+.c-admin-badge {
+    @apply inline-block py-2 px-8 rounded-8 self-start;
+    @apply font-mono font-bold text-13 leading-150 uppercase;
+    @apply bg-backgroundColorD text-textColor6;
+    @apply border-1 border-borderColor6;
 }

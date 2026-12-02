@@ -10,7 +10,7 @@ class Payments::Stripe::PaymentIntent::HandleInvoiceFailure
     return unless user
     return if user.uid # Return if the user has auth'd via GitHub
 
-    user.update!(disabled_at: Time.current) if too_many_failed_invoices_in_last_24_hours?
+    User::Disable.(user, User.find(User::SYSTEM_USER_ID)) if too_many_failed_invoices_in_last_24_hours?
   end
 
   private

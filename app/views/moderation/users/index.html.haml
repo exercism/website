@@ -1,0 +1,88 @@
+%h1 Restricted users
+
+%p.mb-8
+  A disabled user can't sign in and doesn't receive emails.
+%p.mb-8
+  A shadow banned user can't mentor, and isn't told.
+%p.mb-24
+  Stripe also disables an account when the user has too many failed invoices in 24 hours,
+  so this list can include people nobody disabled by hand.
+
+%section.c-admin-restrict-user.mb-32
+  %h2 Restrict a user
+  = form_with url: moderation_users_path, method: :post do |form|
+    = hidden_field_tag :page, params[:page]
+    .field
+      = label_tag :restrict_handle, "Handle"
+      = text_field_tag :handle, nil, id: "restrict_handle", placeholder: "Their Exercism handle", required: true, autocomplete: "off", spellcheck: false
+    .field
+      = label_tag :restriction, "Restriction"
+      .c-select
+        = select_tag :restriction, options_for_select([["Disable", "disable"], ["Shadow ban", "shadow_ban"]])
+    = form.submit "Restrict", class: "btn-primary btn-m", data: { turbo_confirm: "Restrict this user?" }
+
+- if @users.empty?
+  .c-admin-empty Nobody is restricted.
+- else
+  %table.c-admin-table.c-admin-restricted-users
+    %thead
+      %tr
+        %th Handle
+        %th Name
+        %th Email
+        %th Status
+        %th Applied
+        %th
+    %tbody
+      - @users.each do |user|
+        %tr
+          %td= link_to user.handle, Exercism::Routes.profile_path(user.handle)
+          %td= user.name
+          %td= user.email
+          %td
+            .badges
+              - if user.disabled?
+                %span.c-admin-badge Disabled
+              - if user.shadow_banned?
+                %span.c-admin-badge Shadow banned
+          %td
+            .badges
+              - if user.disabled?
+                %span= user.disabled_at.to_fs(:db)
+              - if user.shadow_banned?
+                %span= user.shadow_banned_at.to_fs(:db)
+          %td.actions
+            - if user.disabled?
+              = button_to "Enable", enable_moderation_user_path(user.handle), params: { page: params[:page] },
+                class: "btn-default btn-xs", form: { data: { turbo_confirm: "Enable #{user.handle}?" } }
+            - else
+              = button_to "Disable", disable_moderation_user_path(user.handle), params: { page: params[:page] },
+                class: "btn-default btn-xs", form: { data: { turbo_confirm: "Disable #{user.handle}?" } }
+            - if user.shadow_banned?
+              = button_to "Remove shadow ban", unshadow_ban_moderation_user_path(user.handle), params: { page: params[:page] },
+                class: "btn-default btn-xs", form: { data: { turbo_confirm: "Remove the shadow ban on #{user.handle}?" } }
+            - else
+              = button_to "Shadow ban", shadow_ban_moderation_user_path(user.handle), params: { page: params[:page] },
+                class: "btn-default btn-xs", form: { data: { turbo_confirm: "Shadow ban #{user.handle}?" } }
+
+  = paginate @users
+
+%section.mt-32
+  %h2 Recent actions
+  - if @recent_actions.empty?
+    .c-admin-empty No actions yet.
+  - else
+    %table.c-admin-table
+      %thead
+        %tr
+          %th When
+          %th By
+          %th Action
+          %th User
+      %tbody
+        - @recent_actions.each do |action|
+          %tr
+            %td= action.created_at.to_fs(:db)
+            %td= action.actor.handle
+            %td= action.action.humanize
+            %td= action.user.handle

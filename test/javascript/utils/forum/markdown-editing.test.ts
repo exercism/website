@@ -6,6 +6,7 @@ import {
   completeMention,
   findMentionQuery,
   prefixLines,
+  wrapInDetails,
   wrapSelection,
 } from '@/utils/forum/markdown-editing'
 
@@ -31,6 +32,35 @@ describe('prefixLines', () => {
   it('prefixes every selected line, from the start of the first one', () => {
     expect(prefixLines('one\ntwo\nthree', 5, 13, '> ').text).toBe(
       'one\n> two\n> three'
+    )
+  })
+})
+
+describe('wrapInDetails', () => {
+  it('wraps the selection and selects the summary', () => {
+    const result = wrapInDetails('The answer is 42', 14, 16)
+    expect(result.text).toBe(
+      'The answer is \n<details><summary>Summary</summary>\n\n42\n\n</details>'
+    )
+    expect(result.text.slice(result.selectionStart, result.selectionEnd)).toBe(
+      'Summary'
+    )
+  })
+
+  it('uses a placeholder when nothing is selected', () => {
+    expect(wrapInDetails('', 0, 0)).toEqual({
+      text: '<details><summary>Summary</summary>\n\nHidden content\n\n</details>',
+      selectionStart: 18,
+      selectionEnd: 25,
+    })
+  })
+
+  it('ends the block with a blank line before any text after it', () => {
+    expect(wrapInDetails('a\nb\nc', 2, 3).text).toBe(
+      'a\n<details><summary>Summary</summary>\n\nb\n\n</details>\n\nc'
+    )
+    expect(wrapInDetails('a\n\nb', 0, 1).text).toBe(
+      '<details><summary>Summary</summary>\n\na\n\n</details>\n\nb'
     )
   })
 })

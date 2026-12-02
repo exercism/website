@@ -1,16 +1,36 @@
 import React from 'react'
-import { fireEvent, render, screen } from '@testing-library/react'
-import { router } from '@inertiajs/react'
+import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { PostActions } from '@/components/forum/post/PostActions'
+import {
+  deletePost,
+  deleteThread,
+  markSolution,
+  unmarkSolution,
+} from '@/utils/forum/api'
 import type {
   ForumPost,
   ForumThread,
   ThreadViewerState,
 } from '@/components/forum/types'
 
-jest.mock('@inertiajs/react', () => ({
-  router: { patch: jest.fn(), delete: jest.fn() },
+const mockThreadPage = {
+  postAdded: jest.fn(),
+  postChanged: jest.fn(),
+  postDeleted: jest.fn(),
+  solutionChanged: jest.fn(),
+  threadDeleted: jest.fn(),
+}
+jest.mock('@/hooks/forum/thread-page-updates', () => ({
+  useThreadPageUpdates: () => mockThreadPage,
 }))
+jest.mock('@/utils/forum/api', () => ({
+  ForumRequestError: class extends Error {},
+  markSolution: jest.fn(),
+  unmarkSolution: jest.fn(),
+  deletePost: jest.fn(),
+  deleteThread: jest.fn(),
+}))
+jest.mock('@/utils/forum/report-error', () => ({ reportError: jest.fn() }))
 jest.mock('@/components/forum/composer/EditPostModal', () => ({
   EditPostModal: ({ open }: { open: boolean }) =>
     open ? <p>Editing</p> : null,
@@ -46,24 +66,24 @@ const viewerState: ThreadViewerState = {
 describe('PostActions', () => {
   beforeEach(() => jest.clearAllMocks())
 
-  it('marks a post as the solution', () => {
+  it('marks a post as the solution and updates the page', async () => {
+    const result = { thread, posts: [post] }
+    ;(markSolution as jest.Mock).mockResolvedValue(result)
     render(
       <PostActions post={post} thread={thread} viewerState={viewerState} />
     )
 
     fireEvent.click(screen.getByRole('button', { name: 'Mark as solution' }))
 
-    expect(router.patch).toHaveBeenCalledWith(
-      '/forum/threads/71/solution',
-      { post_id: 200 },
-      expect.objectContaining({
-        only: ['thread', 'posts'],
-        preserveScroll: true,
-      })
+    expect(markSolution).toHaveBeenCalledWith(71, 200)
+    await waitFor(() =>
+      expect(mockThreadPage.solutionChanged).toHaveBeenCalledWith(result)
     )
   })
 
-  it('unmarks the solution', () => {
+  it('unmarks the solution and updates the page', async () => {
+    const result = { thread, posts: [post] }
+    ;(unmarkSolution as jest.Mock).mockResolvedValue(result)
     render(
       <PostActions
         post={{ ...post, is_solution: true }}
@@ -74,9 +94,9 @@ describe('PostActions', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'Unmark solution' }))
 
-    expect(router.delete).toHaveBeenCalledWith(
-      '/forum/threads/71/solution',
-      expect.anything()
+    expect(unmarkSolution).toHaveBeenCalledWith(71)
+    await waitFor(() =>
+      expect(mockThreadPage.solutionChanged).toHaveBeenCalledWith(result)
     )
   })
 
@@ -109,7 +129,9 @@ describe('PostActions', () => {
     expect(screen.queryByRole('link')).not.toBeInTheDocument()
   })
 
-  it('deletes a reply after confirming', () => {
+  it('deletes a reply after confirming', async () => {
+    const result = { post: { ...post, is_deleted: true }, thread }
+    ;(deletePost as jest.Mock).mockResolvedValue(result)
     render(
       <PostActions
         post={post}
@@ -119,16 +141,17 @@ describe('PostActions', () => {
     )
 
     fireEvent.click(screen.getByRole('button', { name: 'Delete' }))
-    expect(router.delete).not.toHaveBeenCalled()
+    expect(deletePost).not.toHaveBeenCalled()
     fireEvent.click(screen.getByRole('button', { name: 'Delete post' }))
 
-    expect(router.delete).toHaveBeenCalledWith(
-      '/forum/posts/200',
-      expect.objectContaining({ preserveScroll: true })
+    expect(deletePost).toHaveBeenCalledWith(200)
+    await waitFor(() =>
+      expect(mockThreadPage.postDeleted).toHaveBeenCalledWith(result)
     )
   })
 
-  it('deletes the thread from its opening post', () => {
+  it('deletes the thread from its opening post', async () => {
+    ;(deleteThread as jest.Mock).mockResolvedValue({ thread })
     render(
       <PostActions
         post={{ ...post, number: 1 }}
@@ -140,9 +163,9 @@ describe('PostActions', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Delete' }))
     fireEvent.click(screen.getByRole('button', { name: 'Delete thread' }))
 
-    expect(router.delete).toHaveBeenCalledWith(
-      '/forum/threads/71',
-      expect.anything()
+    expect(deleteThread).toHaveBeenCalledWith(71)
+    await waitFor(() =>
+      expect(mockThreadPage.threadDeleted).toHaveBeenCalledWith(thread)
     )
   })
 

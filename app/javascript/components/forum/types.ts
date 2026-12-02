@@ -84,6 +84,9 @@ export interface PaginationMeta {
   current_page: number
   total_count: number
   total_pages: number
+  // Only on a thread's posts, which the thread page needs to know whether a
+  // new reply fits on the page.
+  per_page?: number
 }
 
 export interface Paginated<T> {

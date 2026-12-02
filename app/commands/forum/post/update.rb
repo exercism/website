@@ -8,8 +8,7 @@ class Forum::Post::Update
     raise Forum::PostDeletedError if post.deleted?
     return post if content_markdown == post.content_markdown
 
-    ActiveRecord::Base.transaction do
-      post.lock!
+    post.with_lock do
       post.revisions.create!(user:, number: post.revisions_count + 1, content_markdown: post.content_markdown)
       post.update!(content_markdown:, edited_at: Time.current, revisions_count: post.revisions_count + 1)
       post

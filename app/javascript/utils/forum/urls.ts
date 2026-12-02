@@ -64,25 +64,3 @@ export function withPage(path: string, page: number): string {
   }
   return `${path}${path.includes('?') ? '&' : '?'}page=${page}`
 }
-
-// Where the forum's forms are sent.
-
-export function threadsPath(): string {
-  return '/forum/threads'
-}
-
-export function deleteThreadPath(thread: { id: number }): string {
-  return `/forum/threads/${thread.id}`
-}
-
-export function threadPostsPath(thread: { id: number }): string {
-  return `/forum/threads/${thread.id}/posts`
-}
-
-export function threadSolutionPath(thread: { id: number }): string {
-  return `/forum/threads/${thread.id}/solution`
-}
-
-export function postPath(post: { id: number }): string {
-  return `/forum/posts/${post.id}`
-}

@@ -6,7 +6,6 @@ import {
   flip,
   shift,
   limitShift,
-  platform,
 } from '@floating-ui/react-dom'
 import type { Placement, OffsetOptions } from '@floating-ui/react-dom'
 
@@ -19,11 +18,6 @@ const DEFAULT_OPTIONS: PanelOptions = {
   placement: 'bottom-end',
   offset: 2,
 }
-
-// Popper, which we used before, ignored the text direction. Keeping that means
-// `bottom-end` still lines a panel up with the button's right edge on
-// right-to-left pages, so panels stay where they were.
-const leftToRightPlatform = { ...platform, isRTL: () => false }
 
 export function usePanel(options: PanelOptions = DEFAULT_OPTIONS) {
   const { placement = 'bottom', offset: offsetOptions = 0 } = options
@@ -38,7 +32,6 @@ export function usePanel(options: PanelOptions = DEFAULT_OPTIONS) {
       flip(),
       shift({ limiter: limitShift() }),
     ],
-    platform: leftToRightPlatform,
     elements: { reference: buttonElement, floating: panelElement },
     whileElementsMounted: autoUpdate,
   })

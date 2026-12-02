@@ -1874,11 +1874,8 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_06_235900) do
     t.string "location", limit: 255
     t.string "pronouns", limit: 255
     t.integer "reputation", default: 0, null: false
-    t.datetime "disabled_at"
     t.integer "flair", limit: 2
     t.integer "version", limit: 2, default: 0, null: false
-    t.datetime "shadow_banned_at"
-    t.bigint "shadow_banned_by_id"
     t.integer "moderation_status", limit: 2, default: 0, null: false
     t.index "lower((handle)::text) text_pattern_ops", name: "index_users_on_lower_handle_pattern", include: ["id", "handle"]
     t.index ["confirmation_token"], name: "index_users_on_confirmation_token", unique: true

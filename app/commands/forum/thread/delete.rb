@@ -6,14 +6,16 @@ class Forum::Thread::Delete
   initialize_with :thread
 
   def call
-    ActiveRecord::Base.transaction do
-      thread.lock!
-      next if thread.deleted?
+    deleted = thread.with_lock do
+      next false if thread.deleted?
 
       thread.update!(deleted_at: Time.current)
-      Forum::Category.where(id: thread.category_id).where("threads_count > 0").update_all("threads_count = threads_count - 1")
-      Forum::Tag.where(id: thread.thread_tags.select(:tag_id)).where("threads_count > 0").
-        update_all("threads_count = threads_count - 1")
+      true
     end
+    return unless deleted
+
+    Forum::Category.where(id: thread.category_id).where("threads_count > 0").update_all("threads_count = threads_count - 1")
+    Forum::Tag.where(id: thread.thread_tags.select(:tag_id)).where("threads_count > 0").
+      update_all("threads_count = threads_count - 1")
   end
 end

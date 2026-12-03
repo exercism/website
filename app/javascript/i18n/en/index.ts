@@ -41,6 +41,8 @@ import componentsDropdownsTrackMenu from './components-dropdowns-track-menu'
 import componentsEditorTsx from './components-Editor.tsx'
 import componentsEditorAssistantChat from './components-editor-AssistantChat'
 import componentsEditorAssistantChatUseTurnstileTs from './components-editor-AssistantChat-useTurnstile.ts'
+import componentsEditorEditorSheetTsx from './components-editor-EditorSheet.tsx'
+import componentsEditorEditorSheetStatusTsx from './components-editor-EditorSheetStatus.tsx'
 import componentsEditorEditorStatusSummaryTsx from './components-editor-EditorStatusSummary.tsx'
 import componentsEditorFeedbackPanel from './components-editor-FeedbackPanel'
 import componentsEditorGetHelp from './components-editor-GetHelp'
@@ -288,6 +290,9 @@ export default {
   'components/editor/AssistantChat': componentsEditorAssistantChat,
   'components/editor/AssistantChat/useTurnstile.ts':
     componentsEditorAssistantChatUseTurnstileTs,
+  'components/editor/EditorSheet.tsx': componentsEditorEditorSheetTsx,
+  'components/editor/EditorSheetStatus.tsx':
+    componentsEditorEditorSheetStatusTsx,
   'components/editor/EditorStatusSummary.tsx':
     componentsEditorEditorStatusSummaryTsx,
   'components/editor/FeedbackPanel': componentsEditorFeedbackPanel,

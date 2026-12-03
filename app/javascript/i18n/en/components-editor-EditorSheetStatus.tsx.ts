@@ -1,0 +1,26 @@
+// namespace: components/editor/EditorSheetStatus.tsx
+export default {
+  'editorSheetStatus.testsNotRunYet': 'Tests not run yet',
+  'editorSheetStatus.runThemToCheckYourCode': 'See if your code works',
+  'editorSheetStatus.runningTests': 'Running tests…',
+  'editorSheetStatus.thisTakesAFewSeconds': 'This takes a few seconds',
+  'editorSheetStatus.thisTakesAMoment': 'This takes a moment',
+  'editorSheetStatus.allTestsPassed': 'All tests passed',
+  'editorSheetStatus.readyToSubmit': 'Ready to submit',
+  'editorSheetStatus.codeChangedSince': 'Your code has changed',
+  'editorSheetStatus.testsFailing_one': '{{count}} of {{total}} tests failing',
+  'editorSheetStatus.testsFailing_other':
+    '{{count}} of {{total}} tests failing',
+  'editorSheetStatus.testsFailed': 'Some tests failed',
+  'editorSheetStatus.tapToSeeWhy': 'Tap to see why',
+  'editorSheetStatus.codeDidNotRun': "Your code didn't run",
+  'editorSheetStatus.tapToSeeTheError': 'Tap to see the error',
+  'editorSheetStatus.testsTimedOut': 'The tests timed out',
+  'editorSheetStatus.tapForDetails': 'Tap for details',
+  'editorSheetStatus.testRunCancelled': 'Test run cancelled',
+  'editorSheetStatus.testsCouldNotRun': "The tests couldn't run",
+  'editorSheetStatus.tryAgain': 'Please try again',
+  'editorSheetStatus.somethingWentWrong': 'Something went wrong',
+  'editorSheetStatus.revertingFiles': 'Reverting files…',
+  'editorSheetStatus.submitting': 'Submitting…',
+}

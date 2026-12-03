@@ -1,4 +1,4 @@
-# A deleted reply stays in its place as a placeholder. Only staff get what it
+# A deleted reply stays in its place as a placeholder. Only moderators get what it
 # said, and who wrote it.
 class Forum::SerializePost
   include Mandate
@@ -6,7 +6,7 @@ class Forum::SerializePost
   initialize_with :post, :viewer
 
   def call
-    return placeholder if post.deleted? && !Forum.staff?(viewer)
+    return placeholder if post.deleted? && !Forum.moderator?(viewer)
 
     {
       id: post.id,

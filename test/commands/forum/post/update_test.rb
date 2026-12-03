@@ -17,6 +17,16 @@ class Forum::Post::UpdateTest < ActiveSupport::TestCase
     end
   end
 
+  test "records a moderator as the editor of someone else's post" do
+    post = create :forum_post, content_markdown: "First version"
+    moderator = create :user, roles: [:moderator]
+
+    Forum::Post::Update.(post, moderator, "Second version")
+
+    assert_equal moderator, post.revisions.last.user
+    refute_equal moderator, post.user
+  end
+
   test "does nothing if the content is unchanged" do
     post = create :forum_post, content_markdown: "Same"
 

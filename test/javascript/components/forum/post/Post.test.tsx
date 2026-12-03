@@ -121,7 +121,7 @@ describe('Deleted post', () => {
     expect(container.querySelector('#post-2')).toBeInTheDocument()
   })
 
-  it('shows staff what it said, marked as deleted', () => {
+  it('shows moderators what it said, marked as deleted', () => {
     render(
       <Post
         post={{ ...postBy({}), isDeleted: true }}
@@ -132,7 +132,7 @@ describe('Deleted post', () => {
 
     expect(
       screen.getByText(
-        'This post was deleted by its author. Only staff can see it.'
+        'This post was deleted by its author. Only moderators can see it.'
       )
     ).toBeInTheDocument()
     expect(screen.getByText('alice')).toBeInTheDocument()

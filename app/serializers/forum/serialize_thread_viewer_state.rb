@@ -11,7 +11,8 @@ class Forum::SerializeThreadViewerState
       liked_post_ids: Forum::Like.where(user:, post_id: posts.map(&:id)).pluck(:post_id),
       editable_post_ids: posts.select { |post| post.editable_by?(user) }.map(&:id),
       deletable_post_ids: posts.select { |post| post.deletable_by?(user) }.map(&:id),
-      can_mark_resolution: thread.resolution_markable_by?(user)
+      can_mark_resolution: thread.resolution_markable_by?(user),
+      can_reply: !thread.deleted? && (!thread.closed? || Forum.moderator?(user))
     }
   end
 end

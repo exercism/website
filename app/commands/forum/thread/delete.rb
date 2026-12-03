@@ -1,5 +1,5 @@
-# Deletes a thread by hiding it from everyone but staff. Its posts stay as
-# they are, so staff can still read it. Its category and tags stop counting it.
+# Deletes a thread by hiding it from everyone but moderators. Its posts stay as
+# they are, so moderators can still read it. Its category and tags stop counting it.
 class Forum::Thread::Delete
   include Mandate
 

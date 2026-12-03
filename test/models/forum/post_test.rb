@@ -55,21 +55,23 @@ class Forum::PostTest < ActiveSupport::TestCase
     assert_includes post.reload.content_html, '<strong class="mention">@later</strong>'
   end
 
-  test "editable_by? only the author" do
+  test "editable_by? the author and moderators" do
     post = create :forum_post
 
     assert post.editable_by?(post.user)
+    assert post.editable_by?(create(:user, roles: [:moderator]))
     refute post.editable_by?(create(:user))
     refute post.editable_by?(nil)
   end
 
-  test "editable_by? the author of a post in a closed thread only if they are staff" do
+  test "editable_by? in a closed thread only moderators" do
     author = create :user
-    staff = create :user, :maintainer_admin
+    moderator = create :user, roles: [:moderator]
     thread = create :forum_thread, closed_at: Time.current
+    post = create(:forum_post, thread:, user: author)
 
-    refute create(:forum_post, thread:, user: author).editable_by?(author)
-    assert create(:forum_post, thread:, user: staff).editable_by?(staff)
+    refute post.editable_by?(author)
+    assert post.editable_by?(moderator)
   end
 
   test "editable_by? and deletable_by? nobody once it is deleted" do
@@ -79,14 +81,14 @@ class Forum::PostTest < ActiveSupport::TestCase
     refute post.deletable_by?(post.user)
   end
 
-  test "deletable_by? the author of a reply, even in a closed thread" do
+  test "deletable_by? the author of a reply, even in a closed thread, and moderators" do
     thread = create :forum_thread, closed_at: Time.current
     create(:forum_post, thread:, user: thread.user)
     reply = create(:forum_post, thread:)
 
     assert reply.deletable_by?(reply.user)
     refute reply.deletable_by?(create(:user))
-    refute reply.deletable_by?(create(:user, :maintainer_admin))
+    assert reply.deletable_by?(create(:user, roles: [:moderator]))
   end
 
   test "deletable_by? the opening post follows the thread's rule" do
@@ -98,10 +100,10 @@ class Forum::PostTest < ActiveSupport::TestCase
     refute first.deletable_by?(thread.user)
   end
 
-  test "content_visible_to? shows a deleted post's content to staff only" do
+  test "content_visible_to? shows a deleted post's content to moderators only" do
     post = create :forum_post, deleted_at: Time.current
 
-    assert post.content_visible_to?(create(:user, :maintainer_admin))
+    assert post.content_visible_to?(create(:user, roles: [:moderator]))
     refute post.content_visible_to?(post.user)
     refute post.content_visible_to?(create(:user))
     refute post.content_visible_to?(nil)

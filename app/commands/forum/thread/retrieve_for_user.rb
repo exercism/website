@@ -12,7 +12,7 @@ class Forum::Thread::RetrieveForUser
   end
 
   private
-  def visible_threads = (Forum.staff?(user) ? Forum::Thread.all : Forum::Thread.public_only).not_deleted
+  def visible_threads = (Forum.moderator?(user) ? Forum::Thread.all : Forum::Thread.public_only).not_deleted
 
   # Deleted posts leave gaps in the numbers, so this looks for a post that
   # hasn't been deleted after the last one read.

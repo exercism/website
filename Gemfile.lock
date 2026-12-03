@@ -777,6 +777,7 @@ DEPENDENCIES
   omniauth-github
   omniauth-rails_csrf_protection
   opensearch-ruby
+  ostruct
   posthog-ruby
   propshaft (= 0.4.0)
   public_suffix

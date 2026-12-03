@@ -357,3 +357,34 @@ jobs:
         run: |
           bundle exec rails r bin/monitor-manifest
           bundle exec rails test:prepare
+
+  #########################
+  ##### PRODUCTION BOOT ###
+  #########################
+  # The other jobs install the development and test gems too, which can hide a
+  # missing production gem. This boots the app the way the Docker build does.
+  production-boot:
+    if: github.repository == 'exercism/website'
+
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      BUNDLE_WITHOUT: development:test
+    steps:
+      - uses: actions/checkout@8e5e7e5ab8b370d6c329ec480221332ada57f0ab
+
+      # setup-ruby includes BUNDLE_WITHOUT in its cache key, so this cache
+      # holds only the production gems.
+      - name: Set up Ruby
+        uses: ruby/setup-ruby@13841a643d859a0b8166ebb0211afbf488121be4
+        with:
+          ruby-version: .ruby-version
+          bundler-cache: true
+
+      - name: Boot the app in production
+        env:
+          RAILS_ENV: production
+          EXERCISM_IMAGE_BUILD: 1
+          WEBSITE_ASSETS_HOST: https://assets.exercism.org
+          SENTRY_JS_DSN: https://public@sentry.invalid/1
+        run: bundle exec rails r bin/monitor-manifest

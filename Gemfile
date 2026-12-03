@@ -45,6 +45,8 @@ gem 'oj', '~> 3.17'
 # Setup dependencies
 gem 'exercism-config', '>= 0.138.0'
 # gem 'exercism-config', path: '../config'
+# exercism-config requires ostruct but doesn't declare it, and Ruby 4 no longer ships it by default.
+gem 'ostruct'
 
 # Model-level dependencies
 gem 'image_processing', '~> 1.2'

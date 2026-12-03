@@ -8,7 +8,11 @@ import {
   placeholder as placeholderExtension,
 } from '@codemirror/view'
 import { defaultKeymap, history, historyKeymap } from '@codemirror/commands'
-import { syntaxHighlighting, syntaxTree } from '@codemirror/language'
+import {
+  ensureSyntaxTree,
+  syntaxHighlighting,
+  syntaxTree,
+} from '@codemirror/language'
 import { markdown } from '@codemirror/lang-markdown'
 import {
   autocompleteUsers,
@@ -19,13 +23,16 @@ import { reportError } from '@/utils/forum/report-error'
 import type { ForumUser } from '@/components/forum/types'
 import {
   completeMention,
+  findDetailsBlock,
   findMentionQuery,
   insertAt,
+  toggleDetails,
   toggleLink,
   togglePrefix,
   toggleWrap,
+  unwrap,
   uploadPlaceholder,
-  wrapInDetails,
+  wrapInCodeBlock,
   type EditResult,
   type MentionQuery,
 } from '@/utils/forum/markdown-editing'
@@ -54,11 +61,11 @@ const APPLY: Record<Format, Apply> = {
   bold: (t, s, e) => toggleWrap(t, s, e, '**'),
   italic: (t, s, e) => toggleWrap(t, s, e, '_'),
   code: (t, s, e) => toggleWrap(t, s, e, '`'),
-  codeBlock: (t, s, e) => toggleWrap(t, s, e, '\n```\n', '\n```\n'),
+  codeBlock: wrapInCodeBlock,
   link: toggleLink,
   quote: (t, s, e) => togglePrefix(t, s, e, '> '),
   list: (t, s, e) => togglePrefix(t, s, e, '- '),
-  details: wrapInDetails,
+  details: toggleDetails,
 }
 
 const SHORTCUTS: Partial<Record<Format, string>> = {
@@ -145,7 +152,10 @@ export default function CodeMirrorEditor({
         return false
       }
       const { from, to } = view.state.selection.main
-      applyResult(APPLY[format](view.state.doc.toString(), from, to))
+      applyResult(
+        removeFormat(view.state, format) ??
+          APPLY[format](view.state.doc.toString(), from, to)
+      )
       return true
     },
     [applyResult]
@@ -467,6 +477,80 @@ export default function CodeMirrorEditor({
   )
 }
 
+// A format whose button shows as on is turned off by a click, wherever the
+// cursor is inside it: in a bold word, in a link's URL. The syntax tree says
+// where the format starts and ends, and which part of it is the text to keep.
+// The markers each node keeps its text between.
+const REMOVABLE: Partial<Record<Format, { node: string; mark: string }>> = {
+  bold: { node: 'StrongEmphasis', mark: 'EmphasisMark' },
+  italic: { node: 'Emphasis', mark: 'EmphasisMark' },
+  code: { node: 'InlineCode', mark: 'CodeMark' },
+  link: { node: 'Link', mark: 'LinkMark' },
+  codeBlock: { node: 'FencedCode', mark: 'CodeMark' },
+}
+
+function removeFormat(state: EditorState, format: Format): EditResult | null {
+  const removable = REMOVABLE[format]
+  if (!removable) {
+    return null
+  }
+  const { from, to } = state.selection.main
+  const node = enclosingNode(state, removable.node, from, to)
+  if (!node) {
+    return null
+  }
+  // A code block keeps its code, without the fences and the language.
+  const keep =
+    format === 'codeBlock'
+      ? node.getChild('CodeText') ?? { from: node.from, to: node.from }
+      : keptBetweenMarks(node.getChildren(removable.mark))
+  if (!keep) {
+    return null
+  }
+  return unwrap(
+    state.doc.toString(),
+    { from: node.from, to: node.to },
+    { from: keep.from, to: keep.to },
+    from,
+    to
+  )
+}
+
+// The text between the first two markers: "**" and "**", or a link's "["
+// and "]" (its URL comes after, and goes).
+function keptBetweenMarks(marks: { from: number; to: number }[]) {
+  if (marks.length < 2) {
+    return null
+  }
+  return { from: marks[0].to, to: marks[1].from }
+}
+
+// The innermost node of that type holding the whole selection.
+function enclosingNode(
+  state: EditorState,
+  name: string,
+  from: number,
+  to: number
+) {
+  const tree =
+    ensureSyntaxTree(state, state.doc.length, 50) ?? syntaxTree(state)
+  for (const side of [1, -1] as const) {
+    for (
+      let node: ReturnType<typeof tree.resolveInner> | null = tree.resolveInner(
+        from,
+        side
+      );
+      node;
+      node = node.parent
+    ) {
+      if (node.name === name && node.from <= from && node.to >= to) {
+        return node
+      }
+    }
+  }
+  return null
+}
+
 // The formats the cursor or selection is inside, for the toolbar to show.
 function activeFormats(state: EditorState): Format[] {
   const found = new Set<Format>()
@@ -481,6 +565,11 @@ function activeFormats(state: EditorState): Format[] {
     if (format) {
       found.add(format)
     }
+  }
+  // The parser sees <details> and </details> as separate blocks, so the
+  // text says whether the cursor is between them.
+  if (findDetailsBlock(state.doc.toString(), head, head)) {
+    found.add('details')
   }
   return [...found].sort()
 }

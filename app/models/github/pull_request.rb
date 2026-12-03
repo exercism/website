@@ -3,7 +3,7 @@ class Github::PullRequest < ApplicationRecord
 
   serialize :data, coder: JSON
 
-  enum state: {
+  enum :state, {
     open: 0,
     closed: 1,
     merged: 2

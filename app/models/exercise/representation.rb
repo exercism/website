@@ -13,8 +13,8 @@ class Exercise::Representation < ApplicationRecord
   belongs_to :track, optional: true
   has_one :solution, through: :source_submission
 
-  enum feedback_type: { essential: 0, actionable: 1, non_actionable: 2, celebratory: 3 }, _prefix: :feedback
-  enum draft_feedback_type: { essential: 0, actionable: 1, non_actionable: 2, celebratory: 3 }, _prefix: :draft_feedback
+  enum :feedback_type, { essential: 0, actionable: 1, non_actionable: 2, celebratory: 3 }, prefix: :feedback
+  enum :draft_feedback_type, { essential: 0, actionable: 1, non_actionable: 2, celebratory: 3 }, prefix: :draft_feedback
 
   has_many :submission_representations,
     foreign_key: :exercise_id_and_ast_digest_idx_cache,

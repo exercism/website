@@ -7,7 +7,7 @@ class Exercise < ApplicationRecord
 
   friendly_id :slug, use: [:history]
 
-  enum status: {
+  enum :status, {
     wip: 0,
     beta: 1,
     active: 2,

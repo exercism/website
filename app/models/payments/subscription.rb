@@ -3,9 +3,9 @@ class Payments::Subscription < ApplicationRecord
 
   has_many :payments, dependent: :destroy
 
-  enum status: { canceled: 0, overdue: 1, active: 2, pending: 3 }
-  enum provider: { stripe: 0, github: 1, paypal: 2 }
-  enum interval: { month: 0, year: 1 }
+  enum :status, { canceled: 0, overdue: 1, active: 2, pending: 3 }
+  enum :provider, { stripe: 0, github: 1, paypal: 2 }
+  enum :interval, { month: 0, year: 1 }
 
   def amount_in_dollars = amount_in_cents / BigDecimal(100)
   def self.active_total_per_month_in_dollars = active.month.sum(:amount_in_cents) / BigDecimal(100)

@@ -3,22 +3,22 @@ class Github::Task < ApplicationRecord
 
   belongs_to :track, optional: true
 
-  enum action: {
+  enum :action, {
     create: 0,
     fix: 1,
     improve: 2,
     proofread: 3,
     sync: 4
-  }, _suffix: true
+  }, suffix: true
 
-  enum knowledge: {
+  enum :knowledge, {
     none: 0,
     elementary: 1,
     intermediate: 2,
     advanced: 3
-  }, _prefix: true
+  }, prefix: true
 
-  enum area: {
+  enum :area, {
     analyzer: 0,
     "concept-exercise": 1,
     concept: 2,
@@ -26,23 +26,23 @@ class Github::Task < ApplicationRecord
     "practice-exercise": 4,
     representer: 5,
     "test-runner": 6
-  }, _suffix: true
+  }, suffix: true
 
-  enum size: {
+  enum :size, {
     tiny: 0,
     small: 1,
     medium: 2,
     large: 3,
     massive: 4
-  }, _prefix: true
+  }, prefix: true
 
-  enum type: {
+  enum :type, {
     ci: 0,
     coding: 1,
     content: 2,
     docker: 3,
     docs: 4
-  }, _suffix: true
+  }, suffix: true
 
   before_validation do
     self.track = Track.for_repo(repo) unless track

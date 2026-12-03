@@ -9,12 +9,12 @@ class User < ApplicationRecord
   # The image formats we accept for uploaded avatars.
   AVATAR_CONTENT_TYPES = %w[image/png image/jpeg image/gif image/webp].freeze
 
-  enum flair: {
+  enum :flair, {
     founder: 0,
     staff: 1,
     insider: 2,
     lifetime_insider: 3
-  }, _prefix: "show", _suffix: "flair"
+  }, prefix: "show", suffix: "flair"
 
   # Include default devise modules. Others available are:
   # :lockable, :timeoutable

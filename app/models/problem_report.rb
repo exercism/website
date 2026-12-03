@@ -1,7 +1,7 @@
 class ProblemReport < ApplicationRecord
   disable_sti!
 
-  enum type: {
+  enum :type, {
     other: 0,
     bug: 1,
     coc: 2,

@@ -14,7 +14,7 @@ class User::Notification < ApplicationRecord
   belongs_to :track, optional: true
   belongs_to :exercise, optional: true
 
-  enum status: { pending: 0, unread: 1, read: 2, email_only: 3 }
+  enum :status, { pending: 0, unread: 1, read: 2, email_only: 3 }
 
   scope :pending_or_unread, -> { where(status: %i[pending unread]) }
   scope :visible, -> { where(status: %i[unread read]) }

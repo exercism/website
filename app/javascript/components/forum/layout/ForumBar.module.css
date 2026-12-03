@@ -8,7 +8,7 @@
     padding-top: 8px;
     padding-bottom: 8px;
     display: grid;
-    grid-template-columns: auto 1fr;
+    grid-template-columns: minmax(0, 1fr) auto;
     grid-template-areas:
         "title action"
         "search search";
@@ -16,16 +16,13 @@
     gap: 8px 16px;
 
     @media (min-width: 640px) {
-        grid-template-columns: auto 1fr auto;
+        grid-template-columns: minmax(0, 1fr) minmax(200px, 420px) auto;
         grid-template-areas: "title search action";
     }
 }
 
-.title {
+.crumbs {
     grid-area: title;
-    font-size: 16px;
-    font-weight: 600;
-    color: var(--textColor1);
 }
 
 .action {

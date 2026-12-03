@@ -6,7 +6,10 @@ import type {
   SearchQuery,
 } from '@/components/forum/types'
 import { TrackPicker } from '@/components/forum/common/TrackPicker'
-import fields from '@/components/forum/common/Fields.module.css'
+import {
+  ForumSelect,
+  categoryChoices,
+} from '@/components/forum/common/ForumSelect'
 import { searchPath } from '@/utils/forum/urls'
 import styles from './SearchForm.module.css'
 
@@ -18,6 +21,7 @@ interface SearchFormProps {
 
 // It is also a plain GET form, so search works before any JavaScript has loaded.
 export function SearchForm({ categories, tracks, query }: SearchFormProps) {
+  const [category, setCategory] = useState(query.category ?? '')
   const [track, setTrack] = useState(query.track ?? '')
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
@@ -59,29 +63,20 @@ export function SearchForm({ categories, tracks, query }: SearchFormProps) {
         </button>
       </div>
       <div className={styles.filters}>
-        <div className={fields.select}>
-          <label htmlFor="search-category" className={styles.label}>
+        <div>
+          <div className={styles.label} aria-hidden="true">
             Category
-          </label>
-          <div className="c-select">
-            <select
-              id="search-category"
-              name="category"
-              defaultValue={query.category ?? ''}
-            >
-              <option value="">All categories</option>
-              {categories.map((category) => (
-                <optgroup key={category.id} label={category.name}>
-                  <option value={category.path}>{category.name}</option>
-                  {(category.subcategories ?? []).map((child) => (
-                    <option key={child.id} value={child.path}>
-                      {child.name}
-                    </option>
-                  ))}
-                </optgroup>
-              ))}
-            </select>
           </div>
+          <ForumSelect<string>
+            ariaLabel="Category"
+            choices={[
+              { value: '', label: 'All categories' },
+              ...categoryChoices(categories, (category) => category.path),
+            ]}
+            value={category}
+            onChange={setCategory}
+          />
+          <input type="hidden" name="category" value={category} />
         </div>
         <div>
           <div className={styles.label} aria-hidden="true">

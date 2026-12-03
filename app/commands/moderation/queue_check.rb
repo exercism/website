@@ -9,15 +9,16 @@ class Moderation::QueueCheck
     change_status(:none) if edited && content.moderation_approved?
     return if content.moderation_flagged? || content.moderation_rejected?
 
-    return if author.trusted?
+    return if trust_level == :trusted
 
-    change_status(:checking) if author.untrusted?
+    change_status(:checking) if trust_level == :untrusted
     Moderation::CheckContent.defer(content)
   end
 
   private
+  # Working out the trust level runs several queries, so it is done once.
   memoize
-  def author = content.moderation_author
+  def trust_level = content.moderation_author.trust_level
 
   def change_status(status) = Moderation::SetContentStatus.(content, status, nil)
 end

@@ -53,6 +53,12 @@
     :global(.cm-content) {
         padding: 12px 16px;
         caret-color: var(--colorPurpleToBrightPurple);
+
+        /* The box around the editor shows the focus, so no second ring. */
+        &:focus,
+        &:focus-visible {
+            outline: none;
+        }
     }
 
     :global(.cm-line) {
@@ -60,7 +66,7 @@
     }
 
     :global(.cm-cursor) {
-        border-left-color: var(--colorPurpleToBrightPurple);
+        border-left: 2px solid var(--colorPurpleToBrightPurple);
     }
 
     :global(.cm-selectionBackground),
@@ -69,7 +75,11 @@
         background: color-mix(in srgb, #604fcd 22%, transparent) !important;
     }
 
+    /* CodeMirror makes the placeholder an inline-block, so when it wraps
+       the caret beside it grows to the height of every line. Inline keeps
+       the caret one line tall. */
     :global(.cm-placeholder) {
+        display: inline;
         color: var(--textColor6);
     }
 }

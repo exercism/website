@@ -19,6 +19,15 @@ class Forum::Post < ApplicationRecord
   # Used by forum:rerender_posts. It leaves updated_at alone, so the post doesn't look edited.
   def render_content_html! = update_column(:content_html, Forum::Post::RenderMarkdown.(content_markdown))
 
+  # Copies the images from other sites into our uploads, in a job (see
+  # Forum::Post::CopyRemoteImages). A post with no image syntax skips the job.
+  # The job waits for the transaction that saved the post, if there is one.
+  def copy_remote_images_later
+    return unless content_markdown.match?(/!\[|<img/i)
+
+    ActiveRecord.after_all_transactions_commit { Forum::Post::CopyRemoteImages.defer(self) }
+  end
+
   def deleted? = deleted_at.present?
   def author?(user) = user.present? && user.id == user_id
 

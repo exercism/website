@@ -17,7 +17,7 @@ class Forum::Post::ScrubHTMLTest < ActiveSupport::TestCase
 
       </details>
 
-      ![A cat](https://example.com/cat.png)
+      ![A cat](/cat.png)
     MD
 
     html = Forum::Post::RenderMarkdown.(markdown)
@@ -25,7 +25,7 @@ class Forum::Post::ScrubHTMLTest < ActiveSupport::TestCase
     assert_includes html, "<h3>Heading</h3>"
     assert_includes html, %(<code class="language-ruby">)
     assert_includes html, "<details><summary>Spoiler</summary>"
-    assert_includes html, %(<img src="https://example.com/cat.png" alt="A cat">)
+    assert_includes html, %(<img src="/cat.png" alt="A cat">)
     assert_includes html, %(<a href="https://example.com" target="_blank" rel="noreferrer nofollow">link</a>)
   end
 

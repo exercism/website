@@ -11,19 +11,30 @@
         display: flex;
         align-items: center;
         min-width: 0;
+        overflow: hidden;
     }
 
     li {
         display: flex;
         align-items: center;
         min-width: 0;
-        flex-shrink: 1;
         white-space: nowrap;
     }
 
-    /* Ancestors give way before the current page does. */
+    /* The current page (a long thread title) gives way first, down to
+       8em. Then the ancestors shorten. */
     li:not(:last-child) {
-        flex-shrink: 3;
+        flex-shrink: 1;
+        max-width: 16em;
+    }
+
+    li:last-child {
+        flex-shrink: 6;
+        min-width: min(8em, 100%);
+    }
+
+    li.short:not(:last-child) {
+        flex-shrink: 0;
     }
 
     li + li::before {
@@ -33,9 +44,9 @@
         color: var(--borderColor6);
     }
 
-    /* On a phone the page's title is just below, so the trail is a link
-       back to the page above this one. */
-    @media (max-width: 639px) {
+    /* On a phone or a small tablet the page's title is just below, so the
+       trail is a link back to the page above this one. */
+    @media (max-width: 899px) {
         li:not(:nth-last-child(2)):not(:only-child) {
             display: none;
         }

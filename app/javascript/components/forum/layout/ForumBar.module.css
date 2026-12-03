@@ -16,8 +16,12 @@
     gap: 8px 16px;
 
     @media (min-width: 640px) {
-        grid-template-columns: minmax(0, 1fr) minmax(200px, 420px) auto;
+        grid-template-columns: minmax(0, 1fr) minmax(180px, 280px) auto;
         grid-template-areas: "title search action";
+    }
+
+    @media (min-width: 1200px) {
+        grid-template-columns: minmax(0, 1fr) minmax(200px, 420px) auto;
     }
 }
 

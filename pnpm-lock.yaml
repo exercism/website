@@ -557,8 +557,8 @@ importers:
         specifier: ^3.2.2
         version: 3.2.2
       '@hotwired/turbo':
-        specifier: 7.3.0
-        version: 7.3.0
+        specifier: 8.0.21
+        version: 8.0.21
       '@hotwired/turbo-rails':
         specifier: 7.3.0
         version: 7.3.0
@@ -2498,6 +2498,10 @@ packages:
   '@hotwired/turbo@7.3.0':
     resolution: {integrity: sha512-Dcu+NaSvHLT7EjrDrkEmH4qET2ZJZ5IcCWmNXxNQTBwlnE5tBZfN6WxZ842n5cHV52DH/AKNirbPBtcEXDLW4g==}
     engines: {node: '>= 14'}
+
+  '@hotwired/turbo@8.0.21':
+    resolution: {integrity: sha512-fJTv3JnzFHeDxBb23esZSOhT4r142xf5o3lKMFMvzPC6AllkqbBKk5Yb31UZhtIsKQCwmO/pUQrtTUlYl5CHAQ==}
+    engines: {node: '>= 18'}
 
   '@humanwhocodes/config-array@0.5.0':
     resolution: {integrity: sha512-FagtKFz74XrTl7y6HCzQpwDfXP0yhxe9lHLD1UZxjvZIcbyRz8zTFF/yYNfSfzU414eDwZ1SrO0Qvtyf+wFMQg==}
@@ -9322,6 +9326,8 @@ snapshots:
       '@rails/actioncable': 7.2.302
 
   '@hotwired/turbo@7.3.0': {}
+
+  '@hotwired/turbo@8.0.21': {}
 
   '@humanwhocodes/config-array@0.5.0(supports-color@8.1.1)':
     dependencies:

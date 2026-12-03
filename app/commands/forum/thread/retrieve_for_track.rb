@@ -1,17 +1,9 @@
-# The latest public threads in a track's forum category, for the track page.
-# A track with no category has no threads.
+# The latest public threads about a track, for the track page. A thread is about
+# a track when its track key is set. A track with no threads gets an empty list.
 class Forum::Thread::RetrieveForTrack
   include Mandate
 
   initialize_with :track, count: 3
 
-  def call
-    return Forum::Thread.none unless category
-
-    Forum::Thread::Retrieve.(category:, per: count)
-  end
-
-  private
-  memoize
-  def category = Forum::Category.from_path("programming/#{track.slug}")
+  def call = Forum::Thread::Retrieve.(track:, per: count)
 end

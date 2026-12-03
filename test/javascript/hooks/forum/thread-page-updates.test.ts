@@ -56,6 +56,7 @@ function props(extra: Partial<ThreadsShowProps> = {}) {
       editablePostIds: [1],
       deletablePostIds: [1],
       canMarkResolution: true,
+      canReply: true,
     },
     parentCategory: null,
     postNumber: null,
@@ -105,6 +106,7 @@ describe('withPostAdded', () => {
       editablePostIds: [3],
       deletablePostIds: [3],
       canMarkResolution: true,
+      canReply: true,
     },
   }
 
@@ -154,6 +156,7 @@ describe('withPostDeleted', () => {
         editablePostIds: [1, 2],
         deletablePostIds: [1, 2],
         canMarkResolution: true,
+        canReply: true,
       },
     })
     const placeholder = post(2, { isDeleted: true, author: null })
@@ -205,6 +208,7 @@ describe('useThreadPageUpdates postAdded', () => {
       editablePostIds: [3],
       deletablePostIds: [3],
       canMarkResolution: true,
+      canReply: true,
     },
   }
 

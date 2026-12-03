@@ -14,8 +14,10 @@ module Forum
   # hashed with this salt, so the raw IP is never stored.
   ANONYMOUS_VIEW_SALT = "forum-thread-anonymous-view-6f1c9a2e".freeze
 
-  # The forum's staff can see staff-only categories and mark any thread's
-  # solution. This is access, so it comes from a role (see User::Roles), and
-  # is kept in this one place so that it is easy to change.
-  def self.staff?(user) = !!user&.maintainer_admin?
+  # The forum's moderators can see deleted content and staff-only categories,
+  # edit and delete anyone's posts, post and edit in closed threads, and mark
+  # any thread's resolution. This is access, so it comes from the moderator
+  # role (see User::Roles), and is kept in this one place so that it is easy to
+  # change.
+  def self.moderator?(user) = !!user&.moderator?
 end

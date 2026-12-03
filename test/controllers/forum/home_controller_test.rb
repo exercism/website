@@ -97,7 +97,7 @@ class Forum::HomeControllerTest < ActionDispatch::IntegrationTest
 
   test "lists the staff-only categories for staff" do
     create :forum_category, :staff_only, name: "Moderation"
-    sign_in! create(:user, roles: [:maintainer_admin])
+    sign_in! create(:user, roles: [:moderator])
 
     get forum_root_path
 

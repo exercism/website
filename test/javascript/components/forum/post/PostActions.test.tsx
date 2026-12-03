@@ -61,6 +61,7 @@ const viewerState: ThreadViewerState = {
   editablePostIds: [200],
   deletablePostIds: [],
   canMarkResolution: true,
+  canReply: true,
 }
 
 describe('PostActions', () => {
@@ -122,11 +123,23 @@ describe('PostActions', () => {
       <PostActions
         post={post}
         thread={{ ...thread, isClosed: true }}
-        viewerState={viewerState}
+        viewerState={{ ...viewerState, canReply: false }}
       />
     )
 
     expect(screen.queryByRole('link')).not.toBeInTheDocument()
+  })
+
+  it('has a reply link in a closed thread for a moderator', () => {
+    render(
+      <PostActions
+        post={post}
+        thread={{ ...thread, isClosed: true }}
+        viewerState={viewerState}
+      />
+    )
+
+    expect(screen.getByRole('link', { name: /Reply/ })).toBeInTheDocument()
   })
 
   it('deletes a reply after confirming', async () => {

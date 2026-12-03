@@ -18,6 +18,17 @@ class API::Forum::PostsControllerTest < API::BaseTestCase
     assert response.parsed_body.dig("post", "edited_at")
   end
 
+  test "a moderator can edit someone else's post in a closed thread, and the revision records them" do
+    setup_user create(:user, roles: [:moderator])
+    forum_post = create :forum_post, content_markdown: "Old", thread: create(:forum_thread, closed_at: Time.current)
+
+    patch api_forum_post_path(forum_post), params: { content_markdown: "New" }, headers: @headers, as: :json
+
+    assert_response :ok
+    assert_equal "New", forum_post.reload.content_markdown
+    assert_equal @current_user, forum_post.revisions.last.user
+  end
+
   test "other users can't edit a post" do
     setup_user
     forum_post = create :forum_post, content_markdown: "Old"
@@ -89,7 +100,7 @@ class API::Forum::PostsControllerTest < API::BaseTestCase
   end
 
   test "staff get what their own deleted reply said" do
-    setup_user create(:user, roles: [:maintainer_admin])
+    setup_user create(:user, roles: [:moderator])
     thread = create :forum_thread
     create(:forum_post, thread:)
     reply = create :forum_post, thread:, user: @current_user, content_markdown: "Secret"
@@ -154,8 +165,20 @@ class API::Forum::PostsControllerTest < API::BaseTestCase
     refute thread.reload.deleted?
   end
 
+  test "moderators can delete someone else's reply" do
+    setup_user create(:user, roles: [:moderator])
+    thread = create :forum_thread
+    create(:forum_post, thread:)
+    reply = create(:forum_post, thread:)
+
+    delete api_forum_post_path(reply), headers: @headers, as: :json
+
+    assert_response :ok
+    assert reply.reload.deleted?
+  end
+
   test "other users can't delete a post" do
-    setup_user create(:user, roles: [:maintainer_admin])
+    setup_user
     thread = create :forum_thread
     create(:forum_post, thread:)
     reply = create(:forum_post, thread:)

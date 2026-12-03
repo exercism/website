@@ -44,12 +44,13 @@ class Forum::ThreadsControllerTest < ActionDispatch::IntegrationTest
     assert_inertia_props(
       viewerState: {
         likedPostIds: [theirs.id], editablePostIds: [first.id, reply.id], deletablePostIds: [reply.id],
-        canMarkResolution: true
+        canMarkResolution: true,
+        canReply: true
       }
     )
   end
 
-  test "a deleted reply is a placeholder for everyone but staff, its author included" do
+  test "a deleted reply is a placeholder for everyone but moderators, its author included" do
     thread = create :forum_thread
     create(:forum_post, thread:)
     deleted = create :forum_post, thread:, content_markdown: "Secret", deleted_at: Time.current
@@ -62,12 +63,12 @@ class Forum::ThreadsControllerTest < ActionDispatch::IntegrationTest
       assert_equal [2, true, nil, ""], placeholder.values_at(:number, :isDeleted, :author, :contentMarkdown)
     end
 
-    sign_in! create(:user, roles: [:maintainer_admin])
+    sign_in! create(:user, roles: [:moderator])
     get forum_thread_path(thread.slug, thread)
     assert_equal "Secret", inertia.props[:posts][:results].second[:contentMarkdown]
   end
 
-  test "a deleted thread is a 404 for everyone but staff, its author included" do
+  test "a deleted thread is a 404 for everyone but moderators, its author included" do
     thread = create :forum_thread, deleted_at: Time.current
     create(:forum_post, thread:, user: thread.user)
 
@@ -78,7 +79,7 @@ class Forum::ThreadsControllerTest < ActionDispatch::IntegrationTest
     get forum_thread_path(thread.slug, thread)
     assert_response :not_found
 
-    sign_in! create(:user, roles: [:maintainer_admin])
+    sign_in! create(:user, roles: [:moderator])
     get forum_thread_path(thread.slug, thread)
     assert_response :ok
     assert inertia.props[:thread][:isDeleted]
@@ -119,7 +120,7 @@ class Forum::ThreadsControllerTest < ActionDispatch::IntegrationTest
 
   test "staff can see a staff-only thread" do
     thread = create :forum_thread, category: create(:forum_category, :staff_only)
-    sign_in! create(:user, roles: [:maintainer_admin])
+    sign_in! create(:user, roles: [:moderator])
 
     get forum_thread_path(thread.slug, thread)
 

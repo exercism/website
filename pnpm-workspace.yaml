@@ -39,7 +39,7 @@ minimumReleaseAgeExclude:
   - "@exercism/codemirror-lang-haskell@1.0.2"
   - "@exercism/codemirror-lang-julia@1.0.2"
   - "@exercism/codemirror-lang-kotlin@1.0.2"
-  - "@exercism/codemirror-lang-lean@1.1.0"
+  - "@exercism/codemirror-lang-lean@1.1.1"
   - "@exercism/codemirror-lang-lua@1.0.2"
   - "@exercism/codemirror-lang-ocaml@1.0.2"
   - "@exercism/codemirror-lang-pascal@1.0.2"

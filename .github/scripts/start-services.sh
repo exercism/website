@@ -13,10 +13,10 @@ start() {
 }
 
 # The data lives in memory and skips durability, as it's thrown away with the job
-start postgres -p 5432:5432 --tmpfs /var/lib/postgresql/data \
+start postgres -p 5432:5432 --tmpfs /var/lib/postgresql \
   -e POSTGRES_USER=exercism -e POSTGRES_PASSWORD=exercism \
   -e POSTGRES_DB=exercism_pg_test \
-  postgres:17 \
+  postgres:18 \
   -c fsync=off -c synchronous_commit=off -c full_page_writes=off
 start redis -p 6379:6379 redis
 start aws -p 4566:4566 "$localstack"

@@ -6,9 +6,13 @@ import {
   completeMention,
   findMentionQuery,
   prefixLines,
+  findDetailsBlock,
+  toggleDetails,
   toggleLink,
   togglePrefix,
   toggleWrap,
+  unwrap,
+  wrapInCodeBlock,
   wrapInDetails,
   wrapSelection,
 } from '@/utils/forum/markdown-editing'
@@ -216,5 +220,90 @@ describe('togglePrefix', () => {
 
   it('adds it to the lines that lack it when only some have it', () => {
     expect(togglePrefix('- a\nb', 0, 5, '- ').text).toBe('- a\n- b')
+  })
+})
+
+describe('unwrap', () => {
+  it('keeps the text between the markers, and the selection on it', () => {
+    // "**bold**" with the cursor after the "o".
+    expect(
+      unwrap('a **bold** b', { from: 2, to: 10 }, { from: 4, to: 8 }, 6, 6)
+    ).toEqual({ text: 'a bold b', selectionStart: 4, selectionEnd: 4 })
+  })
+
+  it('selects the kept text when the selection was on a part that went', () => {
+    // A link with its URL selected, as Link leaves it.
+    const text = 'see [docs](https://) now'
+    expect(
+      unwrap(text, { from: 4, to: 20 }, { from: 5, to: 9 }, 11, 19)
+    ).toEqual({ text: 'see docs now', selectionStart: 4, selectionEnd: 8 })
+  })
+})
+
+describe('findDetailsBlock', () => {
+  const block =
+    'Intro\n\n<details><summary>Spoiler</summary>\n\nThe answer\n\n</details>\n\nAfter'
+
+  it('finds the block around the cursor, with its summary and body', () => {
+    expect(findDetailsBlock(block, 40, 40)).toEqual({
+      start: 7,
+      end: 66,
+      summary: 'Spoiler',
+      body: 'The answer',
+    })
+  })
+
+  it('finds nothing outside a block', () => {
+    expect(findDetailsBlock(block, 2, 2)).toBeNull()
+    expect(findDetailsBlock(block, block.length, block.length)).toBeNull()
+  })
+
+  it('finds the innermost of nested blocks', () => {
+    const nested =
+      '<details><summary>Out</summary>\n\n<details><summary>In</summary>\n\nx\n\n</details>\n\n</details>'
+    expect(
+      findDetailsBlock(nested, nested.indexOf('x'), nested.indexOf('x'))
+        ?.summary
+    ).toBe('In')
+  })
+})
+
+describe('toggleDetails', () => {
+  it('turns off again, giving back the text it started with', () => {
+    // Details on "Hello", then Details again with "Summary" selected.
+    const on = toggleDetails('Hello', 0, 5)
+    expect(on.text).toBe(
+      '<details><summary>Summary</summary>\n\nHello\n\n</details>'
+    )
+    expect(toggleDetails(on.text, on.selectionStart, on.selectionEnd)).toEqual({
+      text: 'Hello',
+      selectionStart: 0,
+      selectionEnd: 5,
+    })
+  })
+
+  it('keeps a summary the author wrote, as a paragraph', () => {
+    const text =
+      'A\n\n<details><summary>Why?</summary>\n\nBecause\n\n</details>\n\nB'
+    expect(toggleDetails(text, 30, 30).text).toBe('A\n\nWhy?\n\nBecause\n\nB')
+  })
+
+  it('removes an untouched block entirely', () => {
+    const on = toggleDetails('', 0, 0)
+    expect(
+      toggleDetails(on.text, on.selectionStart, on.selectionEnd).text
+    ).toBe('')
+  })
+})
+
+describe('wrapInCodeBlock', () => {
+  it('adds no blank lines when the selection is whole lines', () => {
+    expect(wrapInCodeBlock('x = 1', 0, 5).text).toBe('```\nx = 1\n```')
+  })
+
+  it('puts the fences on their own lines inside a line', () => {
+    expect(wrapInCodeBlock('run x now', 4, 5).text).toBe(
+      'run \n```\nx\n```\n now'
+    )
   })
 })

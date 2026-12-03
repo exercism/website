@@ -23,6 +23,9 @@ import { categoryPath, threadPath } from '@/utils/forum/urls'
  *   or delete it, and the thread's counts, last poster and resolution change.
  * - resolutionChanged: the thread's resolution, and the posts that were or are
  *   now the resolution.
+ * - threadChanged: the thread, after a moderator changed its category, track
+ *   or exercise.
+ * - watchChanged: whether the user is watching the thread.
  * - threadDeleted: the browser visits the thread's category.
  *
  * Each update is made in one step, with the props the page has at that moment.
@@ -67,6 +70,8 @@ export function withPostAdded(
       props.viewerState.deletablePostIds,
       writerState.deletablePostIds
     ),
+    // Replying watches the thread, unless the user muted it.
+    isWatching: writerState.isWatching,
   }
   return {
     ...props,
@@ -114,6 +119,23 @@ export function withResolutionChanged(
   return { ...props, thread, posts: replacePosts(props.posts, posts) }
 }
 
+export function withThreadChanged(
+  props: PageProps,
+  thread: ForumThread
+): PageProps {
+  return { ...props, thread }
+}
+
+export function withWatchChanged(
+  props: PageProps,
+  isWatching: boolean
+): PageProps {
+  return {
+    ...props,
+    viewerState: props.viewerState && { ...props.viewerState, isWatching },
+  }
+}
+
 function replacePosts(
   posts: ThreadsShowProps['posts'],
   changed: ForumPost[]
@@ -154,6 +176,8 @@ export interface ThreadPageUpdates {
   postChanged: (post: ForumPost) => void
   postDeleted: (result: { post: ForumPost; thread: ForumThread }) => void
   resolutionChanged: (result: ResolutionResult) => void
+  threadChanged: (thread: ForumThread) => void
+  watchChanged: (threadId: number, isWatching: boolean) => void
   threadDeleted: (thread: ForumThread) => void
 }
 
@@ -188,6 +212,12 @@ export function useThreadPageUpdates(): ThreadPageUpdates {
     resolutionChanged: (result) =>
       updateThreadPage(result.thread.id, (props) =>
         withResolutionChanged(props, result)
+      ),
+    threadChanged: (thread) =>
+      updateThreadPage(thread.id, (props) => withThreadChanged(props, thread)),
+    watchChanged: (threadId, isWatching) =>
+      updateThreadPage(threadId, (props) =>
+        withWatchChanged(props, isWatching)
       ),
     threadDeleted: (thread) => router.visit(categoryPath(thread.category)),
   }

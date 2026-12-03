@@ -6,12 +6,12 @@ import type { PageMeta } from '@/inertia/PageHead'
 
 export interface ForumUser {
   handle: string
-  avatar_url: string
+  avatarUrl: string
   flair: Flair | null
   // Formatted for display, such as "1.2k".
   reputation: string
   // The user's public profile, or null if they haven't made one.
-  profile_url: string | null
+  profileUrl: string | null
 }
 
 export interface ForumCategory {
@@ -22,9 +22,9 @@ export interface ForumCategory {
   path: string
   name: string
   description: string | null
-  parent_id: number | null
-  threads_count: number
-  is_staff_only: boolean
+  parentId: number | null
+  threadsCount: number
+  isStaffOnly: boolean
   // Present on top-level categories.
   subcategories?: ForumCategory[]
 }
@@ -42,22 +42,22 @@ export interface ForumThreadSummary {
   category: ForumCategoryRef
   tags: string[]
   author: ForumUser | null
-  last_poster: ForumUser | null
-  posts_count: number
-  likes_count: number
-  views_count: number
-  is_resolved: boolean
-  is_pinned: boolean
-  is_closed: boolean
-  created_at: string
-  last_posted_at: string
+  lastPoster: ForumUser | null
+  postsCount: number
+  likesCount: number
+  viewsCount: number
+  isResolved: boolean
+  isPinned: boolean
+  isClosed: boolean
+  createdAt: string
+  lastPostedAt: string
   links: { self: string }
 }
 
 export interface ForumThread extends ForumThreadSummary {
-  resolution_post: { id: number; number: number } | null
+  resolutionPost: { id: number; number: number } | null
   // Only staff can see a deleted thread.
-  is_deleted: boolean
+  isDeleted: boolean
 }
 
 // Enough of a thread to link to it and to name it.
@@ -65,29 +65,29 @@ export type ForumThreadRef = Pick<ForumThread, 'id' | 'slug' | 'title'>
 
 export interface ForumPost {
   id: number
-  thread_id: number
+  threadId: number
   number: number
   author: ForumUser | null
-  reply_to_post_number: number | null
-  content_markdown: string
-  content_html: string
-  likes_count: number
-  revisions_count: number
-  is_resolution: boolean
-  created_at: string
-  edited_at: string | null
+  replyToPostNumber: number | null
+  contentMarkdown: string
+  contentHTML: string
+  likesCount: number
+  revisionsCount: number
+  isResolution: boolean
+  createdAt: string
+  editedAt: string | null
   // Everyone but staff gets a deleted post as a placeholder, with no author
   // or content.
-  is_deleted: boolean
+  isDeleted: boolean
 }
 
 export interface PaginationMeta {
-  current_page: number
-  total_count: number
-  total_pages: number
+  currentPage: number
+  totalCount: number
+  totalPages: number
   // Only on a thread's posts, which the thread page needs to know whether a
   // new reply fits on the page.
-  per_page?: number
+  perPage?: number
 }
 
 export interface Paginated<T> {
@@ -97,7 +97,7 @@ export interface Paginated<T> {
 
 export interface ForumTag {
   name: string
-  threads_count: number
+  threadsCount: number
 }
 
 export interface ForumSearchResult {
@@ -117,33 +117,33 @@ export type ThreadOrder = 'latest' | 'top'
 export type PersonalThreadFilter = 'unread' | 'new'
 
 export interface ThreadState {
-  unread_count: number
-  last_read_post_number: number | null
-  is_new: boolean
+  unreadCount: number
+  lastReadPostNumber: number | null
+  isNew: boolean
 }
 
 // Keyed by thread id.
 export type ThreadStates = Record<string, ThreadState>
 
 export interface ThreadViewerState {
-  liked_post_ids: number[]
-  editable_post_ids: number[]
-  deletable_post_ids: number[]
-  can_mark_resolution: boolean
+  likedPostIds: number[]
+  editablePostIds: number[]
+  deletablePostIds: number[]
+  canMarkResolution: boolean
 }
 
 export interface PostRevision {
   number: number
   author: ForumUser | null
-  content_markdown: string
-  created_at: string
+  contentMarkdown: string
+  createdAt: string
 }
 
 export interface ForumDraft {
   title?: string | null
-  category_id?: number | null
-  tag_names?: string[]
-  content_markdown: string
+  categoryId?: number | null
+  tagNames?: string[]
+  contentMarkdown: string
 }
 
 // "new-thread", or "reply-<thread id>".
@@ -162,17 +162,17 @@ export interface ForumSharedProps {
   viewer: ForumViewer | null
   errors: Record<string, string>
   // Only sent to a partial reload that asks for it.
-  new_thread?: NewThread
+  newThread?: NewThread
 }
 
 export interface ForumViewer {
   handle: string
-  is_onboarded: boolean
+  isOnboarded: boolean
 }
 
 export interface NewThread {
   categories: ForumCategory[]
-  tag_suggestions: string[]
+  tagSuggestions: string[]
   draft: ForumDraft | null
 }
 
@@ -185,7 +185,7 @@ export interface ForumPageProps {
 export interface ThreadListProps extends ForumPageProps {
   threads: Paginated<ForumThreadSummary>
   // Empty for a signed-out visitor.
-  thread_states: ThreadStates
+  threadStates: ThreadStates
   order: ThreadOrder
 }
 
@@ -218,20 +218,20 @@ export interface ThreadsShowProps extends ForumPageProps {
   thread: ForumThread
   posts: Paginated<ForumPost>
   // Null for a signed-out visitor.
-  viewer_state: ThreadViewerState | null
-  parent_category: ForumCategory | null
+  viewerState: ThreadViewerState | null
+  parentCategory: ForumCategory | null
   // Set for /forum/t/<slug>/<id>/<post number>.
-  post_number: number | null
+  postNumber: number | null
   // Only sent to a partial reload that asks for it.
-  reply_draft?: ForumDraft | null
+  replyDraft?: ForumDraft | null
 }
 
 export interface ThreadsNewProps extends NewThread, ForumPageProps {
-  initial_category_id: number | null
+  initialCategoryId: number | null
 }
 
 export interface PostsNewProps extends ForumPageProps {
   thread: ForumThread
-  reply_to: ReplyTo | null
+  replyTo: ReplyTo | null
   draft: ForumDraft | null
 }

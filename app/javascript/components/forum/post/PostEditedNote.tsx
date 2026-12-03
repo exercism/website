@@ -10,7 +10,7 @@ import styles from './PostEditedNote.module.css'
 export function PostEditedNote({ post }: { post: ForumPost }) {
   const [open, setOpen] = useState(false)
 
-  if (!post.edited_at || post.revisions_count === 0) {
+  if (!post.editedAt || post.revisionsCount === 0) {
     return <span />
   }
   return (
@@ -21,7 +21,7 @@ export function PostEditedNote({ post }: { post: ForumPost }) {
         onClick={() => setOpen(true)}
         aria-haspopup="dialog"
       >
-        Edited <RelativeTime iso={post.edited_at} />
+        Edited <RelativeTime iso={post.editedAt} />
       </button>
       {open && (
         <PostRevisionsModal post={post} onClose={() => setOpen(false)} />

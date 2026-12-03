@@ -39,11 +39,11 @@ export function buildPostEdits(
   return ordered.map((revision, index) => ({
     number: revision.number,
     editor: revision.author,
-    editedAt: revision.created_at,
-    before: revision.content_markdown,
+    editedAt: revision.createdAt,
+    before: revision.contentMarkdown,
     after:
       index + 1 < ordered.length
-        ? ordered[index + 1].content_markdown
+        ? ordered[index + 1].contentMarkdown
         : currentMarkdown,
   }))
 }

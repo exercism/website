@@ -29,8 +29,8 @@ const post = (id: number, extra: Partial<ForumPost> = {}) =>
   ({
     id,
     number: id,
-    thread_id: 7,
-    is_resolution: false,
+    threadId: 7,
+    isResolution: false,
     ...extra,
   } as ForumPost)
 
@@ -38,9 +38,9 @@ const thread = (extra: Partial<ForumThread> = {}) =>
   ({
     id: 7,
     slug: 'hello',
-    posts_count: 2,
-    is_resolved: false,
-    resolution_post: null,
+    postsCount: 2,
+    isResolved: false,
+    resolutionPost: null,
     ...extra,
   } as ForumThread)
 
@@ -49,16 +49,16 @@ function props(extra: Partial<ThreadsShowProps> = {}) {
     thread: thread(),
     posts: {
       results: [post(1), post(2)],
-      meta: { current_page: 1, total_count: 2, total_pages: 1, per_page: 20 },
+      meta: { currentPage: 1, totalCount: 2, totalPages: 1, perPage: 20 },
     },
-    viewer_state: {
-      liked_post_ids: [],
-      editable_post_ids: [1],
-      deletable_post_ids: [1],
-      can_mark_resolution: true,
+    viewerState: {
+      likedPostIds: [],
+      editablePostIds: [1],
+      deletablePostIds: [1],
+      canMarkResolution: true,
     },
-    parent_category: null,
-    post_number: null,
+    parentCategory: null,
+    postNumber: null,
     ...extra,
   } as ThreadsShowProps & Record<string, unknown>
 }
@@ -78,19 +78,19 @@ describe('hasRoomForReply', () => {
 
   it('is false when the page is full', () => {
     const full = props()
-    full.posts.meta.per_page = 2
+    full.posts.meta.perPage = 2
     expect(hasRoomForReply(full)).toBe(false)
   })
 
   it('is false when this is not the last page', () => {
     const first = props()
-    first.posts.meta.total_pages = 2
+    first.posts.meta.totalPages = 2
     expect(hasRoomForReply(first)).toBe(false)
   })
 
   it('is false if the page size is not known', () => {
     const unknown = props()
-    delete unknown.posts.meta.per_page
+    delete unknown.posts.meta.perPage
     expect(hasRoomForReply(unknown)).toBe(false)
   })
 })
@@ -99,44 +99,44 @@ describe('withPostAdded', () => {
   const reply = post(3)
   const result = {
     post: reply,
-    thread: thread({ posts_count: 3 }),
-    viewer_state: {
-      liked_post_ids: [],
-      editable_post_ids: [3],
-      deletable_post_ids: [3],
-      can_mark_resolution: true,
+    thread: thread({ postsCount: 3 }),
+    viewerState: {
+      likedPostIds: [],
+      editablePostIds: [3],
+      deletablePostIds: [3],
+      canMarkResolution: true,
     },
   }
 
   it('adds the post, the thread and what the writer can do with it', () => {
     const updated = withPostAdded(
-      { ...props(), reply_draft: { content_markdown: 'x' } },
+      { ...props(), replyDraft: { contentMarkdown: 'x' } },
       result
     )
 
     expect(updated.posts.results.map((p) => p.id)).toEqual([1, 2, 3])
-    expect(updated.posts.meta.total_count).toBe(3)
-    expect(updated.thread.posts_count).toBe(3)
-    expect(updated.viewer_state?.editable_post_ids).toEqual([1, 3])
-    expect(updated.viewer_state?.deletable_post_ids).toEqual([1, 3])
-    expect(updated.post_number).toBe(3)
-    expect(updated.reply_draft).toBeNull()
+    expect(updated.posts.meta.totalCount).toBe(3)
+    expect(updated.thread.postsCount).toBe(3)
+    expect(updated.viewerState?.editablePostIds).toEqual([1, 3])
+    expect(updated.viewerState?.deletablePostIds).toEqual([1, 3])
+    expect(updated.postNumber).toBe(3)
+    expect(updated.replyDraft).toBeNull()
   })
 
   it('leaves out the reply draft if the page has none', () => {
-    expect('reply_draft' in withPostAdded(props(), result)).toBe(false)
+    expect('replyDraft' in withPostAdded(props(), result)).toBe(false)
   })
 
   it('keeps a signed-out visitor’s null viewer state', () => {
     expect(
-      withPostAdded(props({ viewer_state: null }), result).viewer_state
+      withPostAdded(props({ viewerState: null }), result).viewerState
     ).toBeNull()
   })
 })
 
 describe('withPostChanged', () => {
   it('replaces the post and leaves the rest', () => {
-    const edited = post(2, { content_markdown: 'New', revisions_count: 1 })
+    const edited = post(2, { contentMarkdown: 'New', revisionsCount: 1 })
     const before = props()
     const updated = withPostChanged(before, edited)
 
@@ -149,15 +149,15 @@ describe('withPostChanged', () => {
 describe('withPostDeleted', () => {
   it('shows the placeholder and takes away what the writer could do with the post', () => {
     const before = props({
-      viewer_state: {
-        liked_post_ids: [],
-        editable_post_ids: [1, 2],
-        deletable_post_ids: [1, 2],
-        can_mark_resolution: true,
+      viewerState: {
+        likedPostIds: [],
+        editablePostIds: [1, 2],
+        deletablePostIds: [1, 2],
+        canMarkResolution: true,
       },
     })
-    const placeholder = post(2, { is_deleted: true, author: null })
-    const newThread = thread({ posts_count: 1 })
+    const placeholder = post(2, { isDeleted: true, author: null })
+    const newThread = thread({ postsCount: 1 })
 
     const updated = withPostDeleted(before, {
       post: placeholder,
@@ -166,32 +166,32 @@ describe('withPostDeleted', () => {
 
     expect(updated.posts.results[1]).toBe(placeholder)
     expect(updated.thread).toBe(newThread)
-    expect(updated.viewer_state?.editable_post_ids).toEqual([1])
-    expect(updated.viewer_state?.deletable_post_ids).toEqual([1])
-    expect(updated.posts.meta.total_count).toBe(2)
+    expect(updated.viewerState?.editablePostIds).toEqual([1])
+    expect(updated.viewerState?.deletablePostIds).toEqual([1])
+    expect(updated.posts.meta.totalCount).toBe(2)
   })
 })
 
 describe('withResolutionChanged', () => {
   it('moves the resolution flag between posts and updates the thread', () => {
     const before = props()
-    before.posts.results[0] = post(1, { is_resolution: true })
+    before.posts.results[0] = post(1, { isResolution: true })
     const updated = withResolutionChanged(before, {
       thread: thread({
-        is_resolved: true,
-        resolution_post: { id: 2, number: 2 },
+        isResolved: true,
+        resolutionPost: { id: 2, number: 2 },
       }),
       posts: [
-        post(1, { is_resolution: false }),
-        post(2, { is_resolution: true }),
+        post(1, { isResolution: false }),
+        post(2, { isResolution: true }),
       ],
     })
 
-    expect(updated.posts.results.map((p) => p.is_resolution)).toEqual([
+    expect(updated.posts.results.map((p) => p.isResolution)).toEqual([
       false,
       true,
     ])
-    expect(updated.thread.is_resolved).toBe(true)
+    expect(updated.thread.isResolved).toBe(true)
   })
 })
 
@@ -199,12 +199,12 @@ describe('useThreadPageUpdates postAdded', () => {
   const reply = post(3)
   const result = {
     post: reply,
-    thread: thread({ posts_count: 3 }),
-    viewer_state: {
-      liked_post_ids: [],
-      editable_post_ids: [3],
-      deletable_post_ids: [3],
-      can_mark_resolution: true,
+    thread: thread({ postsCount: 3 }),
+    viewerState: {
+      likedPostIds: [],
+      editablePostIds: [3],
+      deletablePostIds: [3],
+      canMarkResolution: true,
     },
   }
 
@@ -231,7 +231,7 @@ describe('useThreadPageUpdates postAdded', () => {
 
   it('visits the post if the page is full', () => {
     const full = props()
-    full.posts.meta.per_page = 2
+    full.posts.meta.perPage = 2
     mockUsePage.mockReturnValue({ props: full })
     const { result: hook } = renderHook(() => useThreadPageUpdates())
 

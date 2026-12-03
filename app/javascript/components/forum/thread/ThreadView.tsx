@@ -26,14 +26,14 @@ import styles from './ThreadView.module.css'
 export function ThreadView({
   thread,
   posts,
-  viewer_state,
-  parent_category,
-  post_number,
+  viewerState,
+  parentCategory,
+  postNumber,
 }: ThreadsShowProps) {
   const handlesByNumber = new Map(
     posts.results.map((post) => [
       post.number,
-      post.is_deleted && !post.author
+      post.isDeleted && !post.author
         ? 'a deleted post'
         : userOrDeleted(post.author).handle,
     ])
@@ -41,9 +41,9 @@ export function ThreadView({
 
   return (
     <div className={styles.page}>
-      <Breadcrumbs crumbs={crumbsFor(thread, parent_category)} />
+      <Breadcrumbs crumbs={crumbsFor(thread, parentCategory)} />
       <ThreadHeader thread={thread} />
-      {thread.is_deleted && (
+      {thread.isDeleted && (
         <p className={styles.deletedNotice} role="status">
           This thread was deleted by its author. Only staff can see it.
         </p>
@@ -54,10 +54,10 @@ export function ThreadView({
             key={post.id}
             post={post}
             thread={thread}
-            viewerState={viewer_state}
+            viewerState={viewerState}
             replyToHandle={
-              post.reply_to_post_number
-                ? handlesByNumber.get(post.reply_to_post_number)
+              post.replyToPostNumber
+                ? handlesByNumber.get(post.replyToPostNumber)
                 : undefined
             }
           />
@@ -68,7 +68,7 @@ export function ThreadView({
         hrefFor={(page) => withPage(threadPath(thread), page)}
         only={THREAD_POSTS_PROPS}
       />
-      {!thread.is_closed && !thread.is_deleted && (
+      {!thread.isClosed && !thread.isDeleted && (
         <div className={styles.replyBar}>
           <ReplyLink
             target={{
@@ -83,7 +83,7 @@ export function ThreadView({
       <ReadingTracker threadId={thread.id} posts={posts.results} />
       <ThreadViewBeacon threadId={thread.id} />
       <QuoteSelection thread={thread} />
-      {post_number && <ScrollToPost postNumber={post_number} />}
+      {postNumber && <ScrollToPost postNumber={postNumber} />}
     </div>
   )
 }

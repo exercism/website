@@ -28,7 +28,7 @@ export function EditPostModal({
           kind: 'edit',
           thread,
           post: { id: post.id, number: post.number },
-          initialMarkdown: post.content_markdown,
+          initialMarkdown: post.contentMarkdown,
         }}
         onClose={onClose}
         onPublished={onClose}

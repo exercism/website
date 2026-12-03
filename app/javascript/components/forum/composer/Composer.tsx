@@ -90,9 +90,9 @@ export function Composer({
 
   const {
     title,
-    category_id: categoryId,
-    tag_names: tags,
-    content_markdown: content,
+    categoryId: categoryId,
+    tagNames: tags,
+    contentMarkdown: content,
   } = data
   const setField = <K extends keyof ComposerData>(
     field: K,
@@ -101,7 +101,7 @@ export function Composer({
   const setContent = (update: (current: string) => string) =>
     setData((current) => ({
       ...current,
-      content_markdown: update(current.content_markdown),
+      contentMarkdown: update(current.contentMarkdown),
     }))
 
   // Quotes arrive from the thread page's Quote button while the dock is open.
@@ -234,7 +234,7 @@ export function Composer({
             <CategorySelect
               categories={target.categories}
               value={categoryId}
-              onChange={(id) => setField('category_id', id)}
+              onChange={(id) => setField('categoryId', id)}
             />
           </div>
           <div>
@@ -244,7 +244,7 @@ export function Composer({
             <TagInput
               value={tags}
               suggestions={target.tagSuggestions}
-              onChange={(names) => setField('tag_names', names)}
+              onChange={(names) => setField('tagNames', names)}
             />
           </div>
         </div>
@@ -279,7 +279,7 @@ export function Composer({
             value={content}
             autoFocus={target.kind !== 'new-thread'}
             placeholder="Write in markdown. Paste or drop images to upload them, and type @ to mention someone."
-            onChange={(value) => setField('content_markdown', value)}
+            onChange={(value) => setField('contentMarkdown', value)}
             onSubmit={() => handleSubmit()}
           />
         </div>
@@ -359,17 +359,17 @@ function initialData(
   if (draft) {
     return {
       title: draft.title ?? '',
-      category_id: draft.category_id ?? null,
-      tag_names: draft.tag_names ?? [],
-      content_markdown: draft.content_markdown ?? '',
+      categoryId: draft.categoryId ?? null,
+      tagNames: draft.tagNames ?? [],
+      contentMarkdown: draft.contentMarkdown ?? '',
     }
   }
   return {
     title: '',
-    category_id:
+    categoryId:
       target.kind === 'new-thread' ? target.initialCategoryId ?? null : null,
-    tag_names: [],
-    content_markdown: initialContent(target),
+    tagNames: [],
+    contentMarkdown: initialContent(target),
   }
 }
 
@@ -386,17 +386,17 @@ function initialContent(target: ComposerTarget): string {
 
 function validate(
   target: ComposerTarget,
-  { title, category_id, content_markdown }: ComposerData
+  { title, categoryId, contentMarkdown }: ComposerData
 ): string | null {
   if (target.kind === 'new-thread') {
     if ((title ?? '').trim().length < 5) {
       return 'Give your thread a title of at least 5 characters.'
     }
-    if (category_id === null) {
+    if (categoryId === null) {
       return 'Choose a category for your thread.'
     }
   }
-  if (content_markdown.trim() === '') {
+  if (contentMarkdown.trim() === '') {
     return 'Write something before posting.'
   }
   return null
@@ -409,14 +409,14 @@ async function publish(
   data: ComposerData,
   threadPage: ThreadPageUpdates
 ): Promise<void> {
-  const { content_markdown } = data
+  const { contentMarkdown } = data
   switch (target.kind) {
     case 'new-thread': {
       const { thread } = await createThread({
         title: (data.title ?? '').trim(),
-        category_id: data.category_id,
-        tag_names: data.tag_names,
-        content_markdown,
+        categoryId: data.categoryId,
+        tagNames: data.tagNames,
+        contentMarkdown,
       })
       router.visit(threadPath(thread))
       return
@@ -425,14 +425,14 @@ async function publish(
       threadPage.postAdded(
         await createPost(
           target.thread.id,
-          content_markdown,
+          contentMarkdown,
           target.replyTo?.id ?? null
         )
       )
       return
     case 'edit':
       threadPage.postChanged(
-        (await updatePost(target.post.id, content_markdown)).post
+        (await updatePost(target.post.id, contentMarkdown)).post
       )
       return
   }

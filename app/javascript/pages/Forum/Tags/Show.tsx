@@ -3,7 +3,6 @@ import { CategorySidebar } from '@/components/forum/categories/CategorySidebar'
 import { Pagination } from '@/components/forum/common/Pagination'
 import { Breadcrumbs } from '@/components/forum/layout/Breadcrumbs'
 import { ForumColumns } from '@/components/forum/layout/ForumColumns'
-import { ForumHead } from '@/components/forum/layout/ForumHead'
 import { forumLayout } from '@/components/forum/layout/ForumLayout'
 import { PageHeading } from '@/components/forum/layout/PageHeading'
 import { PopularTags } from '@/components/forum/tags/PopularTags'
@@ -12,6 +11,7 @@ import { ThreadListTabs } from '@/components/forum/threads/ThreadListTabs'
 import type { TagsShowProps } from '@/components/forum/types'
 import { THREAD_LIST_PROPS } from '@/utils/forum/partial-reloads'
 import { forumPath, tagPath, withPage } from '@/utils/forum/urls'
+import { PageHead } from '@/inertia/PageHead'
 
 export default function Show({
   threads,
@@ -20,13 +20,14 @@ export default function Show({
   categories,
   tags,
   order,
+  meta,
 }: TagsShowProps) {
   const path = tagPath(tag)
   const basePath = order === 'top' ? `${path}?order=top` : path
 
   return (
     <>
-      <ForumHead title={`Threads tagged ${tag}`} />
+      <PageHead meta={meta} />
       <ForumColumns
         sidebar={
           <>

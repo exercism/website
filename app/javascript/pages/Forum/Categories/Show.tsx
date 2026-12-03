@@ -4,7 +4,6 @@ import { SubcategoryList } from '@/components/forum/categories/SubcategoryList'
 import { Pagination } from '@/components/forum/common/Pagination'
 import { Breadcrumbs } from '@/components/forum/layout/Breadcrumbs'
 import { ForumColumns } from '@/components/forum/layout/ForumColumns'
-import { ForumHead } from '@/components/forum/layout/ForumHead'
 import { forumLayout } from '@/components/forum/layout/ForumLayout'
 import { NewThreadLink } from '@/components/forum/layout/NewThreadLink'
 import { PageHeading } from '@/components/forum/layout/PageHeading'
@@ -13,6 +12,7 @@ import { ThreadListTabs } from '@/components/forum/threads/ThreadListTabs'
 import type { CategoriesShowProps } from '@/components/forum/types'
 import { THREAD_LIST_PROPS } from '@/utils/forum/partial-reloads'
 import { categoryPath, forumPath, withPage } from '@/utils/forum/urls'
+import { PageHead } from '@/inertia/PageHead'
 
 export default function Show({
   threads,
@@ -21,6 +21,7 @@ export default function Show({
   parent,
   categories,
   order,
+  meta,
 }: CategoriesShowProps) {
   const path = categoryPath(category)
   const basePath = order === 'top' ? `${path}?order=top` : path
@@ -33,7 +34,7 @@ export default function Show({
 
   return (
     <>
-      <ForumHead title={category.name} description={category.description} />
+      <PageHead meta={meta} />
       <ForumColumns
         sidebar={
           <CategorySidebar categories={categories} activePath={category.path} />

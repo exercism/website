@@ -1,4 +1,5 @@
 import type { Flair } from '@/components/common/HandleWithFlair'
+import type { PageMeta } from '@/inertia/PageHead'
 
 // These match the serializers in app/serializers/forum/ and the props that the
 // controllers in app/controllers/forum/ pass to each page.
@@ -175,7 +176,13 @@ export interface NewThread {
   draft: ForumDraft | null
 }
 
-export interface ThreadListProps {
+// The props that every forum page gets from its controller, apart from the
+// shared props. The page's head tags are in meta.
+export interface ForumPageProps {
+  meta: PageMeta
+}
+
+export interface ThreadListProps extends ForumPageProps {
   threads: Paginated<ForumThreadSummary>
   // Empty for a signed-out visitor.
   thread_states: ThreadStates
@@ -200,14 +207,14 @@ export interface TagsShowProps extends ThreadListProps {
   tags: ForumTag[]
 }
 
-export interface SearchIndexProps {
+export interface SearchIndexProps extends ForumPageProps {
   // Null when nothing has been searched for.
   results: Paginated<ForumSearchResult> | null
   categories: ForumCategory[]
   query: SearchQuery
 }
 
-export interface ThreadsShowProps {
+export interface ThreadsShowProps extends ForumPageProps {
   thread: ForumThread
   posts: Paginated<ForumPost>
   // Null for a signed-out visitor.
@@ -219,11 +226,11 @@ export interface ThreadsShowProps {
   reply_draft?: ForumDraft | null
 }
 
-export interface ThreadsNewProps extends NewThread {
+export interface ThreadsNewProps extends NewThread, ForumPageProps {
   initial_category_id: number | null
 }
 
-export interface PostsNewProps {
+export interface PostsNewProps extends ForumPageProps {
   thread: ForumThread
   reply_to: ReplyTo | null
   draft: ForumDraft | null

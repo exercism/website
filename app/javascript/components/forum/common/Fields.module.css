@@ -14,9 +14,12 @@
         flex-shrink: 1;
     }
 
+    /* Flat like the selects beside it: the site's version has a shadow. */
     :global(.c-single-select) > button {
         min-width: 0;
+        height: 48px;
         padding-inline: 16px;
+        box-shadow: none;
     }
 
     :global(.c-single-select) > button > :global(.value) {
@@ -33,6 +36,8 @@
 
     :global(.c-single-select) > button > :global(.action-icon) {
         flex-shrink: 0;
+        width: 13px;
+        height: 13px;
         margin-inline-start: 12px;
     }
 
@@ -53,7 +58,8 @@
     :global(.c-select) select {
         width: 100%;
         min-width: 0;
-        height: 48px;
+        /* 48px with the wrapper's border, the same as the track dropdown. */
+        height: 46px;
         padding-block: 0;
         padding-inline: 16px 44px;
         line-height: 1.5;

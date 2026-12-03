@@ -1,8 +1,6 @@
 require "test_helper"
 
 class Solution::Comment::UpdateTest < ActiveSupport::TestCase
-  setup { create :user, :system }
-
   test "updates the content and returns true" do
     comment = create :solution_comment, content_markdown: "old"
 

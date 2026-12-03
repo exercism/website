@@ -1,8 +1,6 @@
 require "test_helper"
 
 class Mentor::DiscussionPost::UpdateTest < ActiveJob::TestCase
-  setup { create :user, :system }
-
   test "updates the post and queues a check for an untrusted author" do
     post = create :mentor_discussion_post, author: create(:user, roles: []), moderation_status: :approved
 

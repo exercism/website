@@ -1,6 +1,6 @@
 # Moderation::Moderate is the normal entry point into moderation.
 # Every command that creates or edits content a user wrote calls it after saving.
-# It sets how the content shows while it waits, and schedules the check.
+# It sets how the record shows while it waits, and schedules the check.
 #
 # Untrusted authors' content is hidden until Jev passes it, maturing authors' content
 # stays visible while Jev checks it, and trusted authors' content is not checked.
@@ -11,9 +11,8 @@ class Moderation::Moderate
 
   def call
     return if already_decided?
-    return skip_record! if trusted_author?
 
-    hold_record!
+    set_provisional_status!
     check_later!
   end
 
@@ -27,17 +26,13 @@ class Moderation::Moderate
     record.moderation_checked? || record.moderation_skipped?
   end
 
-  def hold_record!
-    change_status!(untrusted_author? ? :unchecked_presume_unsafe : :unchecked_presume_safe)
+  def set_provisional_status!
+    Moderation::UpdateContentStatus.(record, record.moderation_author.provisional_content_status)
   end
 
-  def trusted_author? = author_trust_level == :trusted
-  def untrusted_author? = author_trust_level == :untrusted
-  def skip_record! = change_status!(:skipped)
-  def check_later! = Moderation::CheckContent.defer(record:)
+  def check_later!
+    return unless record.awaiting_check?
 
-  def change_status!(status) = Moderation::UpdateContentStatus.(record, status, User.system_user)
-
-  memoize
-  def author_trust_level = record.moderation_author.trust_level
+    Moderation::CheckContent.defer(record:)
+  end
 end

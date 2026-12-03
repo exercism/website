@@ -3,19 +3,11 @@ class Moderation::UsersController < Moderation::BaseController
   before_action :use_user, only: %i[create approve disable reverse]
 
   def index
-    load_purgatory_users
-    load_open_items
-    @users = Moderation::RetrieveRestrictedUsers.(page: params[:page], sort: params[:sort], dir: params[:dir])
+    @users = Moderation::RetrieveDisabledUsers.(page: params[:page], sort: params[:sort], dir: params[:dir])
     @recent_actions = ModerationAction.includes(:actor, :user).order(id: :desc).limit(20)
   end
 
-  def create
-    case params[:decision]
-    when "approve" then approve
-    when "disable" then disable
-    else redirect_to_list alert: "Choose approve or disable."
-    end
-  end
+  def create = disable
 
   def approve
     decide "#{@user.handle} is approved." do
@@ -36,27 +28,6 @@ class Moderation::UsersController < Moderation::BaseController
   end
 
   private
-  def load_purgatory_users
-    @purgatory_users = Moderation::RetrieveUsersInPurgatory.().to_a
-    @actions_by_user = ModerationAction.where(user_id: @purgatory_users.map(&:id)).
-      includes(:actor).order(id: :desc).group_by(&:user_id)
-  end
-
-  def load_open_items
-    items = ModerationItem.open_items.includes(:subject, :user, :reporter).order(:id).limit(200).to_a
-    user_items, @content_items = items.partition(&:user_item?)
-    @user_items_by_user = user_items.group_by(&:user_id)
-    @flagged_users = user_items.reject { |item| item.user.in_purgatory? }
-    load_reporter_history(items)
-  end
-
-  def load_reporter_history(items)
-    reporter_ids = items.filter_map(&:reporter_id).uniq
-    reports = ModerationItem.where(reporter_id: reporter_ids, source: :report)
-    @reports_made = reports.group(:reporter_id).count
-    @reports_dismissed = reports.where(state: :dismissed).group(:reporter_id).count
-  end
-
   # The value for a column header's aria-sort attribute.
   def sort_state(column)
     return "none" unless params[:sort] == column
@@ -83,6 +54,6 @@ class Moderation::UsersController < Moderation::BaseController
   end
 
   def redirect_to_list(**flash)
-    redirect_to moderation_users_path(page: params[:page].presence, sort: params[:sort].presence, dir: params[:dir].presence), **flash
+    return_to_page moderation_users_path, **flash
   end
 end

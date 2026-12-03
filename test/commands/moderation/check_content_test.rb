@@ -46,7 +46,18 @@ class Moderation::CheckContentTest < ActiveSupport::TestCase
 
     assert_equal :skipped, Moderation::CheckContent.(record: comment)
 
+    assert comment.reload.moderation_skipped?
     assert_equal 0, ModerationCheck.count
+  end
+
+  test "a record whose author is approved while it waits becomes visible" do
+    author = create :user, roles: []
+    comment = create :solution_comment, author:, moderation_status: :unchecked_presume_unsafe
+    Moderation::UpdateUserStatus.(author, :approved, create(:user, roles: [:moderator]))
+
+    Moderation::CheckContent.(record: comment)
+
+    assert comment.reload.visible_to?(create(:user))
   end
 
   test "a record that a moderator has already decided on is left alone" do

@@ -1,8 +1,6 @@
 require "test_helper"
 
 class Moderation::ModerateTest < ActiveJob::TestCase
-  setup { create :user, :system }
-
   def maturing_author
     create(:user, roles: []).tap { |author| author.data.update!(insiders_status: :active) }.reload
   end

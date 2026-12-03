@@ -1,0 +1,66 @@
+-# One user who waits for a decision. A card for a flagged user is about one review item, and can be dismissed.
+- dismissable_item = local_assigns[:dismissable_item]
+- flagged_records = items.index_with { |item| Moderation::FindFlaggedRecord.(item) }
+- recent_content = Moderation::RetrieveRecentContent.(user) - flagged_records.values
+%article.c-admin-moderation-card
+  %header
+    %h3
+      = link_to user.handle, Exercism::Routes.profile_path(user.handle)
+      = dismissable_item ? "was flagged" : "is in purgatory"
+    - if since
+      %span.state Since #{since.to_date.to_fs(:db)}
+
+  %h4 About #{user.handle}
+  %ul.facts
+    %li Joined on #{user.created_at.to_date.to_fs(:db)}
+    %li= trust_level_description(user)
+    %li Reputation: #{number_with_delimiter(user.reputation)}
+    %li Has written #{content_counts_sentence(Moderation::CountContentByType.(user))}
+
+  - if items.any?
+    %h4 Why #{user.handle} is here
+    - items.each do |item|
+      - record = flagged_records[item]
+      - text = item.content_snapshot.presence || record&.moderation_text
+      .reason
+        %p= user_item_reason(item, record)
+        - if item.reporter && reporter_histories[item.reporter_id]
+          %p.history= reporter_history(item.reporter, **reporter_histories[item.reporter_id])
+        - if text.present?
+          .label
+            = flagged_text_label(item, record)
+            - if record&.moderation_url
+              = link_to "View in context", record.moderation_url, target: "_blank", rel: "noopener"
+          %pre.content= text
+
+  - if actions.any?
+    %h4 Moderation history
+    %ul.activity
+      - actions.each do |action|
+        %li
+          #{action.created_at.to_date.to_fs(:db)}: #{action.description} by #{action.actor.handle}#{action.reason.present? ? " (#{action.reason})" : ""}
+
+  - if recent_content.any?
+    %h4 Other recent writing
+    %ul.recent
+      - recent_content.each do |record|
+        %li
+          .label
+            #{record.moderation_label}, #{record.created_at.to_date.to_fs(:db)}
+            - if record.moderation_url
+              = link_to "View in context", record.moderation_url, target: "_blank", rel: "noopener"
+          %p= truncate(record.moderation_text, length: 240)
+
+  %footer
+    .action
+      = button_to "Approve", approve_moderation_user_path(user.handle), class: "btn-primary btn-s",
+        form: { data: { turbo_confirm: "Approve #{user.handle}?" } }
+      %p Approve: #{user.handle} is trusted from now on, skips checks and won't go into purgatory again. Their pending posts become visible.
+    .action
+      = button_to "Disable", disable_moderation_user_path(user.handle), class: "btn-default btn-s",
+        form: { data: { turbo_confirm: "Disable #{user.handle}?" } }
+      %p Disable: #{user.handle} can't sign in, and everything they wrote is hidden.
+    - if dismissable_item
+      .action
+        = button_to "Dismiss", dismiss_moderation_item_path(dismissable_item), class: "btn-default btn-s"
+        %p Dismiss: close this without changing anything for #{user.handle}.

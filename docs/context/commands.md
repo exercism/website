@@ -49,6 +49,67 @@ end
 - Use normal methods for memoized computed values
 - Only the `call` method should be public
 
+## Writing `call`
+
+`call` should read as the list of things the command does. It can start with guard clauses, which return early. After those, each line is a plain call to a step, with no `if`, `unless` or `case`. Each step decides for itself whether to act, by returning early at its top.
+
+```ruby
+def call
+  return :skipped if author.trusted?
+
+  record_check!
+  flag_if_needed!
+  update_record!
+  retry_later!
+
+  status
+end
+
+private
+def flag_if_needed!
+  return unless status == :flagged
+
+  Moderation::Flag.(content, author, jev_result, record:)
+end
+```
+
+Avoid `flag! if status == :flagged` or `update_record! if record` inside `call`.
+
+## Private methods
+
+- **Bang methods do things.** A method that writes, creates, sends, defers or flags ends in `!` (`close_open_items!`, `log_action!`). A method that only returns a value has no bang.
+- **Memoize values, don't store them in locals.** If a value comes from a method, or is used more than once, make it a `memoize`d method. Don't assign it to a local first (`scores = request_scores`).
+- **Read old values before you change them.** `memoize` is lazy, so a memoized value is worked out the first time it's used. If it must be read before the command changes it (such as a user's previous status), use it in a guard at the top of `call`.
+- **Name your conditions.** Replace comparisons such as `new_status == "purgatory"` with a predicate method such as `entering_purgatory?`, so the code says what it means.
+- **Group the one-line methods at the bottom.** Put multi-line methods first. Then put every one-line method (`def x = ...`) together at the end, with memoized one-liners last. Mixing the two is hard to read.
+
+## Initializer blocks
+
+`initialize_with` takes a block that runs at the end of the constructor. Use it only to set up arguments that depend on each other. For example, a command can take either a record, or an author and some text:
+
+```ruby
+initialize_with record: nil, author: nil, content: nil do
+  if record
+    @author ||= record.moderation_author
+    @content ||= record.moderation_text
+  end
+
+  raise ArgumentError, "Pass a record, or an author and content" unless author && content
+end
+```
+
+Don't use the block to capture state for later. Use a memoized method instead.
+
+## Calling other areas
+
+When a command uses another area of the app (such as moderation, notifications or payments), it makes one call to that area's entry point and uses the answer. The details stay inside that area's own commands. For example, `Mentor::Discussion::Create` only calls `Moderation::CheckContent.(author: mentor, content: content_markdown)` and creates the post with the status it returns. Everything else in that file is about mentoring.
+
+An entry point always returns a value. It never returns `nil`, so that callers don't need nil checks.
+
+## Namespaces
+
+A command's namespace is whoever does the action, not the thing it acts on. Moderation disables users and flags posts, so those commands are `Moderation::UpdateUserStatus` and `Moderation::Flag`, not `User::...` or `Mentor::DiscussionPost::...`.
+
 ## Calling Commands
 
 Commands are invoked using the `.()` syntax:

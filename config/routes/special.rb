@@ -32,8 +32,11 @@ end
 # Moderation #
 # ########## #
 namespace :moderation do
-  root to: redirect('/moderation/users')
+  root to: redirect('/moderation/review/users')
   get "shadow_banned_users", to: redirect('/moderation/users')
+  get "review", to: redirect('/moderation/review/users')
+  get "review/users", to: "review_users#index", as: :review_users
+  get "review/posts", to: "review_posts#index", as: :review_posts
   resources :blocked_domains, only: %i[index create destroy]
   resources :items, only: [] do
     member do

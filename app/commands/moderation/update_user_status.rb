@@ -9,7 +9,10 @@ class Moderation::UpdateUserStatus
 
   def call
     raise ArgumentError, "Unknown moderation status: #{new_status}" unless User.moderation_statuses.key?(new_status)
-    return unless allowed?
+    raise User::CannotBeRestrictedError, "Only the system can put a user in purgatory." if purgatory_by_moderator?
+    return if overruling_moderator?
+
+    guard_restrictable!
     return if previous_status == new_status
 
     ActiveRecord::Base.transaction do
@@ -22,10 +25,22 @@ class Moderation::UpdateUserStatus
   end
 
   private
+  def guard_restrictable!
+    return unless entering_purgatory? || disabling?
+
+    Moderation::EnsureRestrictable.(user, actor)
+  end
+
+  # The user's trust level depends on their status, so it is worked out again after the change.
+  def change_status!
+    user.update_columns(moderation_status: new_status, **legacy_columns)
+    user.clear_trust_level!
+  end
+
   def close_open_items!
     return unless new_status.in?(DECISIONS)
 
-    ModerationItem.open_items.where(user:).includes(:subject, :user).find_each do |item|
+    ModerationItem.open_items.where(user:).find_each do |item|
       item.close!(state: :resolved, actor:, resolution: new_status)
     end
   end
@@ -35,17 +50,6 @@ class Moderation::UpdateUserStatus
     return unless leaving_purgatory?
 
     Moderation::ReleaseNotifications.(user)
-  end
-
-  # Returns false when the change should be skipped, and raises when it is forbidden.
-  def allowed?
-    if entering_purgatory?
-      raise User::CannotBeRestrictedError, "Only the system can put a user in purgatory." unless actor.id == User::SYSTEM_USER_ID
-      return false if user.moderation_decided?
-    end
-
-    Moderation::EnsureRestrictable.(user, actor) if entering_purgatory? || disabling?
-    true
   end
 
   # The old columns stay in step until a later release removes them,
@@ -58,8 +62,12 @@ class Moderation::UpdateUserStatus
     }
   end
 
-  def change_status! = user.update_columns(moderation_status: new_status, **legacy_columns)
   def log_action! = ModerationAction.create!(actor:, user:, action: new_status, reason: reason.presence)
+
+  def purgatory_by_moderator? = entering_purgatory? && actor.id != User::SYSTEM_USER_ID
+
+  # A moderator has approved or disabled the user, so the system doesn't put them in purgatory.
+  def overruling_moderator? = entering_purgatory? && user.moderation_decided?
 
   def entering_purgatory? = new_status == "purgatory"
   def disabling? = new_status == "disabled"

@@ -63,9 +63,10 @@ class Mentor::Discussion::Create
     raise MentorFirstPostFlaggedError
   end
 
+  # A missing post is checked as empty text, and the post's own validation rejects it later.
   memoize
   def content_moderation_status
-    Moderation::CheckContent.(author: mentor, content: content_markdown)
+    Moderation::CheckContent.(author: mentor, content: content_markdown.to_s)
   end
 
   memoize

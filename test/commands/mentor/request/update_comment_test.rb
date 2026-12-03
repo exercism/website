@@ -1,8 +1,6 @@
 require "test_helper"
 
 class Mentor::Request::UpdateCommentTest < ActiveJob::TestCase
-  setup { create :user, :system }
-
   test "updates the comment and queues a check for an untrusted student" do
     request = create :mentor_request
 

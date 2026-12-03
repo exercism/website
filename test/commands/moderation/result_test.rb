@@ -11,10 +11,9 @@ class Moderation::ResultTest < ActiveSupport::TestCase
     assert_nil result.reason
   end
 
-  test "skipped and unavailable are neither passed nor flagged" do
-    assert Moderation::Result.skipped.skipped?
+  test "unavailable is neither passed nor flagged" do
     assert Moderation::Result.unavailable.unavailable?
-    refute Moderation::Result.skipped.passed?
+    refute Moderation::Result.unavailable.passed?
     refute Moderation::Result.unavailable.flagged?
   end
 

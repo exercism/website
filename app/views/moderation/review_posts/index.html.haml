@@ -1,0 +1,34 @@
+%h1 Posts to check
+
+%p.mb-24
+  Each card is a post that Jev flagged or that someone reported.
+  Read the post and why it was flagged.
+  Then approve it if it is fine, or reject it if it breaks the rules.
+
+- if @items_by_record.empty?
+  .c-admin-empty No posts are waiting for a decision.
+- else
+  - @items_by_record.each do |record, items|
+    - item = items.first
+    %article.c-admin-moderation-card
+      %header
+        %h2
+          #{record.moderation_label} by
+          = link_to item.user.handle, Exercism::Routes.profile_path(item.user.handle)
+        - if record.moderation_url
+          = link_to "View in context", record.moderation_url, target: "_blank", rel: "noopener"
+
+      %h3 The post as it was when flagged
+      %pre.content= item.content_snapshot
+
+      %h3 Why it was flagged
+      = render "moderation/items/reasons", items:, reporter_histories: @reporter_histories
+
+      %footer
+        .action
+          = button_to "Approve", approve_moderation_item_path(item), class: "btn-primary btn-s"
+          %p Approve: the post stays visible and its reports are dismissed.
+        .action
+          = button_to "Reject", reject_moderation_item_path(item), class: "btn-default btn-s",
+            form: { data: { turbo_confirm: "Reject this post?" } }
+          %p Reject: the post is hidden from everyone except staff.

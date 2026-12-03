@@ -16,6 +16,9 @@ class Moderation::CheckWithJev
   # Raised when Jev does not answer in time or answers with an error.
   class Unavailable < RuntimeError; end
 
+  # Jev usually answers in about 0.2 seconds, and a mentor's first post waits for it.
+  TIMEOUT_SECONDS = 2
+
   initialize_with :text
 
   def call
@@ -24,12 +27,45 @@ class Moderation::CheckWithJev
     Moderation::Result.flagged(question: flagged_question, scores:)
   end
 
+  private
   memoize
   def flagged_question
     QUESTIONS.keys.find { |question| scores.fetch(question) >= QUESTIONS.fetch(question)[:threshold] }
   end
 
-  # The HTTP call to Jev comes next. Until then every score is 0, so nothing is flagged.
+  # Jev answers each question with a score from 0 to 1.
   memoize
-  def scores = QUESTIONS.keys.index_with { 0.0 }
+  def scores
+    QUESTIONS.keys.index_with { |question| answers.fetch(question.to_s).fetch("noul").to_f }
+  rescue KeyError, TypeError => e
+    raise Unavailable, "Jev sent an answer we couldn't read: #{e.message}"
+  end
+
+  memoize
+  def answers
+    JSON.parse(response.body).fetch("answers")
+  rescue JSON::ParserError, KeyError, TypeError => e
+    raise Unavailable, "Jev sent an answer we couldn't read: #{e.message}"
+  end
+
+  memoize
+  def response
+    RestClient::Request.execute(
+      method: :post,
+      url: Exercism.config.jev_api_url,
+      payload: request_body.to_json,
+      headers: { authorization: "Bearer #{Exercism.secrets.jev_api_key}", content_type: :json },
+      timeout: TIMEOUT_SECONDS
+    )
+  rescue RestClient::Exception, SystemCallError, SocketError => e
+    raise Unavailable, "Jev didn't answer: #{e.message}"
+  end
+
+  def request_body
+    {
+      model: Exercism.config.jev_model,
+      state: text,
+      questions: QUESTIONS.transform_values { |question| { type: "noul", instructions: question[:text] } }
+    }
+  end
 end

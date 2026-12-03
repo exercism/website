@@ -253,7 +253,7 @@ class ModerationPipelinesTest < ActionDispatch::IntegrationTest
     comment, reporters = make_flagged_comment_with_reports(maturing_user)
     assert comment.reload.moderation_flagged?
 
-    Moderation::UpdateContentStatus.(comment, :approved, create(:user, roles: [:moderator]))
+    Moderation::UpdateContentStatus.(comment, :approved, actor: create(:user, roles: [:moderator]))
 
     assert comment.reload.moderation_approved?
     assert_equal %w[dismissed dismissed], comment.moderation_items.map(&:state)
@@ -263,7 +263,7 @@ class ModerationPipelinesTest < ActionDispatch::IntegrationTest
   test "rejecting a flagged post hides it from other people" do
     comment, = make_flagged_comment_with_reports(maturing_user)
 
-    Moderation::UpdateContentStatus.(comment, :rejected, create(:user, roles: [:moderator]))
+    Moderation::UpdateContentStatus.(comment, :rejected, actor: create(:user, roles: [:moderator]))
 
     assert comment.reload.moderation_rejected?
     refute comment.visible_to?(create(:user))
@@ -281,7 +281,7 @@ class ModerationPipelinesTest < ActionDispatch::IntegrationTest
     assert post.reload.moderation_flagged?
     assert notification.reload.pending?
 
-    Moderation::UpdateContentStatus.(post, :approved, create(:user, roles: [:moderator]))
+    Moderation::UpdateContentStatus.(post, :approved, actor: create(:user, roles: [:moderator]))
 
     assert notification.reload.unread?
   end

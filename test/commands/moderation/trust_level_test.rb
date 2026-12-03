@@ -14,6 +14,11 @@ class Moderation::TrustLevelTest < ActiveSupport::TestCase
     assert_equal :trusted, Moderation::TrustLevel.(create(:user, moderation_status: :approved))
   end
 
+  test "iHiD and the system user are trusted" do
+    assert_equal :trusted, Moderation::TrustLevel.(create(:user, :system, roles: []))
+    assert_equal :trusted, Moderation::TrustLevel.(create(:user, id: User::IHID_USER_ID, roles: []))
+  end
+
   test "staff, maintainer, moderator and supermentor roles are trusted" do
     %i[staff maintainer moderator supermentor].each do |role|
       assert_equal :trusted, Moderation::TrustLevel.(create(:user, roles: [role])), role

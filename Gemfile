@@ -43,7 +43,7 @@ gem 'kaminari'
 gem 'oj', '~> 3.17'
 
 # Setup dependencies
-gem 'exercism-config', '>= 0.138.0'
+gem 'exercism-config', '>= 0.139.0'
 # gem 'exercism-config', path: '../config'
 
 # Model-level dependencies

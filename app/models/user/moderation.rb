@@ -11,28 +11,18 @@ module User::Moderation
     scope :in_purgatory_or_disabled, -> { where(moderation_status: %i[purgatory disabled]) }
   end
 
-  def disabled? = moderation_disabled?
-  def in_purgatory? = moderation_purgatory?
-  def moderation_exempt? = id.in?([User::IHID_USER_ID, User::SYSTEM_USER_ID])
+  # Working out the trust level takes several queries, so each user object works it out once.
+  # Reloading the user, or changing their moderation status, clears it.
+  def trust_level = @trust_level ||= Moderation::TrustLevel.(self)
 
-  # A moderator has set this status, so the system never overrides it.
-  def moderation_decided? = moderation_approved? || moderation_disabled?
+  def clear_trust_level!
+    @trust_level = nil
+  end
 
-  def trust_level = Moderation::TrustLevel.(self)
-  def untrusted? = trust_level == :untrusted
-  def maturing? = trust_level == :maturing
-  def trusted? = trust_level == :trusted
-
-  # Disabled users and the exempt users are never flagged.
-  def moderation_ignored? = disabled? || moderation_exempt?
-
-  # Jev checks content from authors below trusted.
-  def content_needs_checking? = !moderation_ignored? && !trusted?
-
-  def can_report? = !disabled? && !untrusted?
-
-  # Reports are still recorded for users who are already in purgatory, but they do not enter it again.
-  def can_enter_purgatory? = moderation_none? && !moderation_exempt?
+  def reload(*)
+    clear_trust_level!
+    super
+  end
 
   # What happens when this user's content is flagged, by Jev or by a report.
   # Returns :ignore, :purgatory, :flag_content or :review_only.
@@ -45,4 +35,35 @@ module User::Moderation
     else :review_only
     end
   end
+
+  # The status this user's new or edited content has until Jev has checked it.
+  # A trusted author's content is not checked, an untrusted author's content is hidden
+  # while it waits, and a maturing author's content shows while it waits.
+  def provisional_content_status
+    return :skipped if trusted?
+    return :unchecked_presume_unsafe if untrusted?
+
+    :unchecked_presume_safe
+  end
+
+  def disabled? = moderation_disabled?
+  def in_purgatory? = moderation_purgatory?
+
+  # iHiD and the system user are never restricted, and count as trusted.
+  def moderation_exempt? = id.in?([User::IHID_USER_ID, User::SYSTEM_USER_ID])
+
+  # A moderator has set this status, so the system never overrides it.
+  def moderation_decided? = moderation_approved? || moderation_disabled?
+
+  def untrusted? = trust_level == :untrusted
+  def maturing? = trust_level == :maturing
+  def trusted? = trust_level == :trusted
+
+  # Disabled users and the exempt users are never flagged.
+  def moderation_ignored? = disabled? || moderation_exempt?
+
+  def can_report? = !disabled? && !untrusted?
+
+  # Reports are still recorded for users who are already in purgatory, but they do not enter it again.
+  def can_enter_purgatory? = moderation_none? && !moderation_exempt?
 end

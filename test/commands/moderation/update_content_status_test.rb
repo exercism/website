@@ -14,7 +14,7 @@ class Moderation::UpdateContentStatusTest < ActiveSupport::TestCase
     User::Notification::Activate.(notification)
     assert notification.reload.pending?
 
-    Moderation::UpdateContentStatus.(@post, :approved, @moderator, reason: "Fine")
+    Moderation::UpdateContentStatus.(@post, :approved, actor: @moderator, reason: "Fine")
 
     assert @post.reload.moderation_approved?
     item = ModerationItem.where(subject: @post).first
@@ -30,7 +30,7 @@ class Moderation::UpdateContentStatusTest < ActiveSupport::TestCase
     User::Notification::Activate.(notification)
     assert notification.reload.pending?
 
-    Moderation::UpdateContentStatus.(post, :approved, @moderator)
+    Moderation::UpdateContentStatus.(post, :approved, actor: @moderator)
 
     assert notification.reload.unread?
   end
@@ -38,7 +38,7 @@ class Moderation::UpdateContentStatusTest < ActiveSupport::TestCase
   test "rejecting keeps the post, resolves the items and keeps notifications held" do
     notification = create :mentor_replied_to_discussion_notification, params: { discussion_post: @post }
 
-    Moderation::UpdateContentStatus.(@post, :rejected, @moderator)
+    Moderation::UpdateContentStatus.(@post, :rejected, actor: @moderator)
 
     assert @post.reload.moderation_rejected?
     assert_equal "rejected", ModerationItem.where(subject: @post).first.resolution
@@ -50,7 +50,7 @@ class Moderation::UpdateContentStatusTest < ActiveSupport::TestCase
   test "writes the status without changing updated_at" do
     updated_at = @post.reload.updated_at
 
-    travel_to(1.hour.from_now) { Moderation::UpdateContentStatus.(@post, :approved, @moderator) }
+    travel_to(1.hour.from_now) { Moderation::UpdateContentStatus.(@post, :approved, actor: @moderator) }
 
     assert_equal updated_at, @post.reload.updated_at
     assert @post.moderation_approved?
@@ -63,21 +63,38 @@ class Moderation::UpdateContentStatusTest < ActiveSupport::TestCase
     assert notification.reload.pending?
 
     assert_no_difference -> { ModerationAction.count } do
-      Moderation::UpdateContentStatus.(post, :checked, @moderator)
+      Moderation::UpdateContentStatus.(post, :checked, actor: @moderator)
     end
 
     assert post.reload.moderation_checked?
     assert notification.reload.unread?
   end
 
+  test "a status that is not logged needs no actor and no system user" do
+    post = create :mentor_discussion_post, moderation_status: :unclassified
+    User.expects(:system_user).never
+
+    Moderation::UpdateContentStatus.(post, :unchecked_presume_safe)
+
+    assert post.reload.moderation_unchecked_presume_safe?
+  end
+
+  test "logs the system user when no actor is given" do
+    post = create :mentor_discussion_post, moderation_status: :unchecked_presume_safe
+
+    Moderation::UpdateContentStatus.(post, :flagged)
+
+    assert_equal [User.system_user, "content_flagged"], [ModerationAction.last.actor, ModerationAction.last.action]
+  end
+
   test "rejects an unknown status" do
-    assert_raises(ArgumentError) { Moderation::UpdateContentStatus.(@post, :banned, @moderator) }
+    assert_raises(ArgumentError) { Moderation::UpdateContentStatus.(@post, :banned, actor: @moderator) }
   end
 
   test "approving dismisses every open item" do
     Moderation::CreateReviewItem.(@post, @post.author, report_cause)
 
-    Moderation::UpdateContentStatus.(@post, :approved, @moderator)
+    Moderation::UpdateContentStatus.(@post, :approved, actor: @moderator)
 
     assert_equal %w[dismissed dismissed], ModerationItem.where(subject: @post).map(&:state)
     assert @post.reload.moderation_approved?

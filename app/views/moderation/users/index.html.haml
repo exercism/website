@@ -1,126 +1,26 @@
-%h1 Moderation
-
-- status_labels = { "approved" => "Approved", "disabled" => "Disabled" }
-- keep = { page: params[:page], sort: params[:sort], dir: params[:dir] }
+%h1 Naughty Users
 
 %p.mb-24
-  Users in purgatory were flagged automatically or reported, and their posts show as pending moderation until a moderator approves or disables them.
-  Approved users skip automatic checks. Disabled users can't sign in.
+  Disabled users can't sign in, and everything they wrote is hidden from others.
+  A moderator disables a user here or on the pages of users and posts to check.
   Stripe automatically disables accounts that attempt
   #{link_to "card testing", "https://stripe.com/en-jp/resources/more/what-is-card-testing-fraud-heres-how-you-can-protect-your-business", target: "_blank", rel: "noopener"}.
 
-%section.mb-32
-  %h2 In purgatory
-  - if @purgatory_users.empty?
-    .c-admin-empty Nobody is in purgatory.
-  - else
-    %table.c-admin-table.c-admin-restricted-users
-      %thead
-        %tr
-          %th Handle
-          %th Name
-          %th In purgatory since
-          %th Why
-          %th Recent activity
-          %th
-      %tbody
-        - @purgatory_users.each do |user|
-          %tr
-            %td= link_to user.handle, Exercism::Routes.profile_path(user.handle)
-            %td= user.name
-            %td
-              - entered = user[:entered_at]
-              - if entered
-                %span= entered.to_date.to_fs(:db)
-            %td
-              = render "moderation/users/item_list", items: @user_items_by_user[user.id] || []
-            %td
-              %ul
-                - (@actions_by_user[user.id] || []).first(5).each do |action|
-                  %li
-                    #{action.created_at.to_date.to_fs(:db)}: #{action.description} by #{action.actor.handle}#{action.reason.present? ? " (#{action.reason})" : ""}
-            %td.actions
-              = button_to "Approve", approve_moderation_user_path(user.handle), params: keep,
-                class: "btn-default btn-xs", form: { data: { turbo_confirm: "Approve #{user.handle}?" } }
-              = button_to "Disable", disable_moderation_user_path(user.handle), params: keep,
-                class: "btn-default btn-xs", form: { data: { turbo_confirm: "Disable #{user.handle}?" } }
-
-%section.mb-32
-  %h2 Flagged users
-  - if @flagged_users.empty?
-    .c-admin-empty No other users are flagged.
-  - else
-    %table.c-admin-table
-      %thead
-        %tr
-          %th Handle
-          %th Why
-          %th
-      %tbody
-        - @flagged_users.each do |item|
-          %tr
-            %td= link_to item.user.handle, Exercism::Routes.profile_path(item.user.handle)
-            %td= render "moderation/users/item_list", items: [item]
-            %td.actions
-              = button_to "Approve", approve_moderation_user_path(item.user.handle), class: "btn-default btn-xs",
-                form: { data: { turbo_confirm: "Approve #{item.user.handle}?" } }
-              = button_to "Disable", disable_moderation_user_path(item.user.handle), class: "btn-default btn-xs",
-                form: { data: { turbo_confirm: "Disable #{item.user.handle}?" } }
-              = button_to "Dismiss", dismiss_moderation_item_path(item), class: "btn-default btn-xs"
-
-%section.mb-32
-  %h2 Flagged posts
-  - if @content_items.empty?
-    .c-admin-empty No posts are waiting for a decision.
-  - else
-    %table.c-admin-table
-      %thead
-        %tr
-          %th Author
-          %th Post
-          %th Why
-          %th Reported by
-          %th
-      %tbody
-        - @content_items.each do |item|
-          %tr
-            %td= link_to item.user.handle, Exercism::Routes.profile_path(item.user.handle)
-            %td
-              %em= item.subject_type
-              %pre.whitespace-pre-wrap= item.content_snapshot
-            %td= render "moderation/users/item_list", items: [item]
-            %td
-              - if item.reporter
-                = link_to item.reporter.handle, Exercism::Routes.profile_path(item.reporter.handle)
-                %br
-                #{@reports_made[item.reporter_id].to_i} reports, #{@reports_dismissed[item.reporter_id].to_i} dismissed
-            %td.actions
-              = button_to "Approve", approve_moderation_item_path(item), class: "btn-default btn-xs"
-              = button_to "Reject", reject_moderation_item_path(item), class: "btn-default btn-xs",
-                form: { data: { turbo_confirm: "Reject this post?" } }
-
 %section.c-admin-restrict-user.mb-32
-  %h2 Approve or disable a user
+  %h2 Disable a user
   = form_with url: moderation_users_path, method: :post do |form|
-    = hidden_field_tag :page, params[:page]
-    = hidden_field_tag :sort, params[:sort]
-    = hidden_field_tag :dir, params[:dir]
     .field
       = label_tag :restrict_handle, "Handle"
       = text_field_tag :handle, nil, id: "restrict_handle", placeholder: "Their Exercism handle", required: true, autocomplete: "off", spellcheck: false
     .field
-      = label_tag :decision, "Decision"
-      .c-select
-        = select_tag :decision, options_for_select({ "Approve" => "approve", "Disable" => "disable" })
-    .field
-      = label_tag :reason, "Reason (optional)"
+      = label_tag :restrict_reason, "Reason (optional)"
       = text_field_tag :reason, nil, id: "restrict_reason", autocomplete: "off"
-    = form.submit "Save", class: "btn-primary btn-m", data: { turbo_confirm: "Change this user?" }
+    = form.submit "Disable", class: "btn-primary btn-m", data: { turbo_confirm: "Disable this user?" }
 
 %section.mb-32
-  %h2 Approved and disabled users
+  %h2 Disabled users
   - if @users.empty?
-    .c-admin-empty Nobody is approved or disabled.
+    .c-admin-empty Nobody is disabled.
   - else
     %table.c-admin-table.c-admin-restricted-users
       %thead
@@ -128,9 +28,8 @@
           %th{ "aria-sort": sort_state("handle") }
             = link_to "Handle", moderation_users_path(sort: "handle", dir: next_dir("handle")), class: "sort"
           %th Name
-          %th{ "aria-sort": sort_state("status") }
-            = link_to "Status", moderation_users_path(sort: "status", dir: next_dir("status")), class: "sort"
-          %th Last action
+          %th{ "aria-sort": sort_state("date") }
+            = link_to "Last action", moderation_users_path(sort: "date", dir: next_dir("date")), class: "sort"
           %th
       %tbody
         - @users.each do |user|
@@ -138,23 +37,11 @@
             %td= link_to user.handle, Exercism::Routes.profile_path(user.handle)
             %td= user.name
             %td
-              .badges
-                %span.c-admin-badge= status_labels.fetch(user.moderation_status)
-            %td
               - latest = user[:latest_action_at]
               - if latest
                 %span= latest.to_date.to_fs(:db)
             %td.actions
-              - if user.moderation_approved?
-                = button_to "Remove approval", reverse_moderation_user_path(user.handle), params: keep,
-                  class: "btn-default btn-xs", form: { data: { turbo_confirm: "Remove the approval of #{user.handle}?" } }
-                = button_to "Disable", disable_moderation_user_path(user.handle), params: keep,
-                  class: "btn-default btn-xs", form: { data: { turbo_confirm: "Disable #{user.handle}?" } }
-              - else
-                = button_to "Enable", reverse_moderation_user_path(user.handle), params: keep,
-                  class: "btn-default btn-xs", form: { data: { turbo_confirm: "Enable #{user.handle}?" } }
-                = button_to "Approve", approve_moderation_user_path(user.handle), params: keep,
-                  class: "btn-default btn-xs", form: { data: { turbo_confirm: "Approve #{user.handle}?" } }
+              = button_to "Enable", reverse_moderation_user_path(user.handle), class: "btn-default btn-xs", form: { data: { turbo_confirm: "Enable #{user.handle}?" } }
 
     = paginate @users
 

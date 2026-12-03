@@ -1,6 +1,8 @@
 class Mentor::DiscussionPost < ApplicationRecord
   include Moderatable
 
+  self.moderation_label = "Mentoring post"
+
   belongs_to :discussion, counter_cache: :num_posts
 
   belongs_to :author, # rubocop:disable Rails/InverseOf

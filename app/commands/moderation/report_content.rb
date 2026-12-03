@@ -1,4 +1,4 @@
-# A maturing or trusted user reports a piece of content.
+# A maturing or trusted user reports a record written by someone else.
 class Moderation::ReportContent
   include Mandate
 
@@ -8,14 +8,14 @@ class Moderation::ReportContent
   class NotAllowed < RuntimeError; end
   class DailyLimitReached < RuntimeError; end
 
-  initialize_with :content, :reporter, :reason
+  initialize_with :record, :reporter, :reason
 
   def call
     raise NotAllowed, error_message(:own_post) if author.id == reporter.id
     raise NotAllowed, error_message(:not_allowed_yet) unless reporter.can_report?
     raise DailyLimitReached, error_message(:daily_limit_reached, limit: DAILY_LIMIT) if reports_today >= DAILY_LIMIT
 
-    Moderation::Flag.(content.moderation_text, author, Moderation::Report.new(reporter:, reason:), record: content)
+    Moderation::Flag.(record.moderation_text, author, Moderation::Report.new(reporter:, reason:), record:)
   end
 
   private
@@ -26,5 +26,5 @@ class Moderation::ReportContent
   def error_message(key, **) = I18n.t("#{I18N_SCOPE}.#{key}", **)
 
   memoize
-  def author = content.moderation_author
+  def author = record.moderation_author
 end

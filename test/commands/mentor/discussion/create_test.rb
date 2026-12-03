@@ -1,8 +1,6 @@
 require "test_helper"
 
 class Mentor::Discussion::CreateTest < ActiveSupport::TestCase
-  setup { create :user, :system }
-
   test "creates discussion" do
     freeze_time do
       mentor = create :user
@@ -165,6 +163,7 @@ class Mentor::Discussion::CreateTest < ActiveSupport::TestCase
   end
 
   test "a flagged first post from an untrusted mentor creates no discussion, frees the request and sends the mentor to purgatory" do
+    create :user, :system
     mentor = create :user, roles: []
     request, iteration = setup_request
     create :mentor_request_lock, request:, locked_by: mentor

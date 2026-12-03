@@ -6,7 +6,7 @@ class Moderation::FlagUser
   initialize_with :user, :cause, text: nil
 
   def call
-    return unless user.can_enter_purgatory? || (user.in_purgatory? && cause.report?)
+    return unless user.can_enter_purgatory? || reported_in_purgatory?
 
     ActiveRecord::Base.transaction do
       create_review_item!
@@ -15,11 +15,12 @@ class Moderation::FlagUser
   end
 
   private
-  def create_review_item! = Moderation::CreateReviewItem.(user, user, cause, text:)
-
   def enter_purgatory!
-    return unless user.moderation_none?
+    return unless user.can_enter_purgatory?
 
     Moderation::UpdateUserStatus.(user, :purgatory, User.system_user, reason: cause.reason)
   end
+
+  def create_review_item! = Moderation::CreateReviewItem.(user, user, cause, text:)
+  def reported_in_purgatory? = user.in_purgatory? && cause.report?
 end

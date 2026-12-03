@@ -5,6 +5,7 @@ class Mentor::Request < ApplicationRecord
 
   self.moderation_author_column = :student_id
   self.moderation_text_column = :comment_markdown
+  self.moderation_label = "Mentoring request"
 
   enum status: { pending: 0, fulfilled: 1, cancelled: 2 }
 

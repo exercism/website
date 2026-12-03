@@ -15,11 +15,11 @@ class Moderation::CheckContent
   end
 
   def call
-    return :skipped if author.trusted?
     return record.moderation_status.to_sym if record_no_longer_waiting?
+    return skip! if author.trusted?
 
     record_check!
-    flag_if_needed!
+    flag!
     update_record!
     retry_later!
 
@@ -27,23 +27,26 @@ class Moderation::CheckContent
   end
 
   private
-  def record_check!
-    Moderation::RecordCheck.(author, jev_result, record:)
+  # An author can become trusted while their record waits, such as when a moderator approves them.
+  def skip!
+    Moderation::UpdateContentStatus.(record, :skipped) if record
+
+    :skipped
   end
 
-  def flag_if_needed!
+  def flag!
     return unless jev_result.flagged?
 
     flag_result
   end
 
-  # Moderation::Flag flags the record itself, so only a result that isn't flagged is saved here.
+  # Moderation::Flag flags the record itself, so only a status that isn't flagged is saved here.
   # If Jev didn't answer, the record keeps its status until the later check.
   def update_record!
     return unless record
     return if jev_result.flagged? || jev_result.unavailable?
 
-    Moderation::UpdateContentStatus.(record, status, User.system_user)
+    Moderation::UpdateContentStatus.(record, status)
   end
 
   def retry_later!
@@ -62,19 +65,15 @@ class Moderation::CheckContent
   end
 
   # If Jev flagged the content, Moderation::Flag says which status the content gets.
-  memoize
+  # If Jev doesn't answer, the content waits for a later check with its provisional status.
   def status
     return flag_result if jev_result.flagged?
     return :checked if jev_result.passed?
 
-    unchecked_status
+    author.provisional_content_status
   end
 
-  # If Jev doesn't answer, the content waits for a later check.
-  # Until then, an untrusted author's content is hidden and a maturing author's content shows.
-  def unchecked_status
-    author.untrusted? ? :unchecked_presume_unsafe : :unchecked_presume_safe
-  end
+  def record_check! = Moderation::RecordCheck.(author, jev_result, record:)
 
   memoize
   def jev_result

@@ -27,28 +27,21 @@ class Moderation::UsersControllerTest < ActionDispatch::IntegrationTest
     end
   end
 
-  test "index lists users in purgatory with their activity and the approved and disabled users with their buttons" do
+  test "index lists disabled users with an Enable button" do
     sign_in!(create(:user, roles: [:moderator]))
     create :user, handle: "disabled-one", moderation_status: :disabled
     create :user, handle: "approved-one", moderation_status: :approved
-    purgatory = create :user, handle: "purgatory-one", moderation_status: :purgatory
+    create :user, handle: "purgatory-one", moderation_status: :purgatory
     create :user, handle: "active-one"
-    ModerationAction.create!(actor: create(:user, :system), user: purgatory, action: "purgatory", reason: "Casino links")
 
     get moderation_users_path
 
     assert_response :success
-    %w[disabled-one approved-one purgatory-one].each { |handle| assert_select "td a", text: handle }
-    assert_select "td a", text: "active-one", count: 0
-    assert_select "td li", text: /Casino links/
-    assert_select "span.c-admin-badge", text: "Approved", count: 1
-    assert_select "span.c-admin-badge", text: "Disabled", count: 1
-    assert_select "form[action='/moderation/users/purgatory-one/approve']", count: 1
-    assert_select "form[action='/moderation/users/purgatory-one/disable']", count: 1
-    assert_select "form[action='/moderation/users/approved-one/reverse']", count: 1
-    assert_select "form[action='/moderation/users/approved-one/disable']", count: 1
+    assert_select "h1", text: "Naughty Users"
+    assert_select "td a", text: "disabled-one"
+    %w[approved-one purgatory-one active-one].each { |handle| assert_select "td a", text: handle, count: 0 }
     assert_select "form[action='/moderation/users/disabled-one/reverse']", count: 1
-    assert_select "form[action='/moderation/users/disabled-one/approve']", count: 1
+    assert_select "form[action='/moderation/users/disabled-one/approve']", count: 0
   end
 
   test "index shows the reason of recent actions" do
@@ -79,7 +72,7 @@ class Moderation::UsersControllerTest < ActionDispatch::IntegrationTest
     sign_in!(moderator)
     user = create :user, handle: "someone"
 
-    post moderation_users_path, params: { handle: " someone ", decision: "disable" }
+    post moderation_users_path, params: { handle: " someone " }
 
     assert_redirected_to moderation_users_path
     assert user.reload.disabled?
@@ -87,22 +80,21 @@ class Moderation::UsersControllerTest < ActionDispatch::IntegrationTest
     assert_equal moderator, ModerationAction.last.actor
   end
 
-  test "create approves a user" do
+  test "create records the reason" do
     sign_in!(create(:user, roles: [:moderator]))
     user = create :user, handle: "someone"
 
-    post moderation_users_path, params: { handle: "someone", decision: "approve", reason: "Known" }
+    post moderation_users_path, params: { handle: "someone", reason: "Spam" }
 
-    assert_redirected_to moderation_users_path
-    assert user.reload.moderation_approved?
-    assert_equal "Known", ModerationAction.last.reason
+    assert user.reload.disabled?
+    assert_equal "Spam", ModerationAction.last.reason
   end
 
   test "create refuses iHiD" do
     sign_in!(create(:user, roles: [:moderator]))
     ihid = create :user, id: User::IHID_USER_ID, handle: "ihid"
 
-    post moderation_users_path, params: { handle: "ihid", decision: "disable" }
+    post moderation_users_path, params: { handle: "ihid" }
     assert_equal "That user cannot be restricted.", flash[:alert]
 
     refute ihid.reload.disabled?
@@ -112,7 +104,7 @@ class Moderation::UsersControllerTest < ActionDispatch::IntegrationTest
     moderator = create :user, roles: [:moderator]
     sign_in!(moderator)
 
-    post moderation_users_path, params: { handle: moderator.handle, decision: "disable" }
+    post moderation_users_path, params: { handle: moderator.handle }
 
     assert_redirected_to moderation_users_path
     assert_equal "That user cannot be restricted.", flash[:alert]
@@ -122,20 +114,10 @@ class Moderation::UsersControllerTest < ActionDispatch::IntegrationTest
   test "create handles an unknown handle" do
     sign_in!(create(:user, roles: [:moderator]))
 
-    post moderation_users_path, params: { handle: "nobody", decision: "disable" }
+    post moderation_users_path, params: { handle: "nobody" }
 
     assert_redirected_to moderation_users_path
     assert_equal 'Could not find a user with the handle "nobody".', flash[:alert]
-  end
-
-  test "create needs a decision" do
-    sign_in!(create(:user, roles: [:moderator]))
-    user = create :user, handle: "someone"
-
-    post moderation_users_path, params: { handle: "someone" }
-
-    assert_equal "Choose approve or disable.", flash[:alert]
-    refute user.reload.disabled?
   end
 
   test "approve, disable and reverse change the status" do
@@ -163,13 +145,35 @@ class Moderation::UsersControllerTest < ActionDispatch::IntegrationTest
     refute user.reload.disabled?
   end
 
-  test "the old urls redirect to the new page" do
+  test "actions return to the page they were made from" do
+    sign_in!(create(:user, roles: [:moderator]))
+    create :user, handle: "someone"
+
+    post disable_moderation_user_path("someone"), headers: { "HTTP_REFERER" => "http://test.exercism.org/moderation/review/users" }
+
+    assert_redirected_to "http://test.exercism.org/moderation/review/users"
+  end
+
+  test "actions ignore a referer on another site" do
+    sign_in!(create(:user, roles: [:moderator]))
+    create :user, handle: "someone"
+
+    post approve_moderation_user_path("someone"), headers: { "HTTP_REFERER" => "http://evil.example/page" }
+
+    assert_redirected_to moderation_users_path
+  end
+
+  test "the old urls redirect to the new pages" do
     sign_in!(create(:user, roles: [:moderator]))
 
     get "/moderation/shadow_banned_users"
     assert_redirected_to "/moderation/users"
     get "/admin/disabled_users"
     assert_redirected_to "/moderation/users"
+    get "/moderation"
+    assert_redirected_to "/moderation/review/users"
+    get "/moderation/review"
+    assert_redirected_to "/moderation/review/users"
   end
 
   test "approving a user goes through Moderation::ApproveUser and approves their flagged content" do
@@ -196,37 +200,5 @@ class Moderation::UsersControllerTest < ActionDispatch::IntegrationTest
 
     assert user.reload.disabled?
     assert_empty ModerationItem.open_items
-  end
-
-  test "index lists open items with reasons, snapshots, reporter history and decision buttons" do
-    create :user, :system
-    sign_in!(create(:user, roles: [:moderator]))
-    reporter = create :user, handle: "the-reporter", roles: [:staff]
-    author = create :user, handle: "the-author", roles: [:staff]
-    comment = create :solution_comment, author:, content_markdown: "Offensive words"
-    Moderation::ReportContent.(comment, reporter, "Rude")
-    dismissed = Moderation::CreateReviewItem.(create(:solution_comment, author:), author, report_cause(reporter:, reason: "Wrong"))
-    dismissed.close!(state: :dismissed, actor: reporter)
-    mentor = create :user, handle: "maturing-mentor", roles: []
-    mentor.data.update!(insiders_status: :active)
-    Moderation::CreateReviewItem.(mentor, mentor, jev_flagged, text: "Mentor's first reply")
-    purgatory = create :user, handle: "in-purgatory", roles: []
-    Moderation::FlagUser.(purgatory, jev_flagged(:inappropriate), text: "Play now")
-
-    get moderation_users_path
-
-    assert_response :success
-    assert_select "pre", text: "Offensive words"
-    assert_select "td", text: /Rude/
-    assert_select "td", text: /2 reports, 1 dismissed/
-    item = ModerationItem.find_by(subject: comment)
-    assert_select "form[action='#{approve_moderation_item_path(item)}']"
-    assert_select "form[action='#{reject_moderation_item_path(item)}']"
-    assert_select "form[action='#{dismiss_moderation_item_path(item)}']", count: 0
-    assert_select "form[action='#{dismiss_moderation_item_path(ModerationItem.find_by(subject: mentor))}']"
-    assert_select "pre", text: "Mentor's first reply"
-    assert_select "td a", text: "maturing-mentor"
-    assert_select "td", text: /otherwise inappropriate/
-    assert_select "pre", text: "Play now"
   end
 end

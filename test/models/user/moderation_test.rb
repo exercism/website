@@ -5,16 +5,36 @@ class User::ModerationTest < ActiveSupport::TestCase
   def maturing(**attrs) = create(:user, roles: [], **attrs).tap { |user| user.data.update!(insiders_status: :active) }.reload
   def trusted(**attrs) = create(:user, roles: [:staff], **attrs)
 
-  test "content_needs_checking? is true below trusted" do
-    assert untrusted.content_needs_checking?
-    assert maturing.content_needs_checking?
-    refute trusted.content_needs_checking?
+  test "provisional_content_status follows trust level" do
+    assert_equal :unchecked_presume_unsafe, untrusted.provisional_content_status
+    assert_equal :unchecked_presume_safe, maturing.provisional_content_status
+    assert_equal :skipped, trusted.provisional_content_status
   end
 
-  test "content_needs_checking? is false for disabled and exempt users" do
-    refute untrusted(moderation_status: :disabled).content_needs_checking?
-    refute create(:user, :system).content_needs_checking?
-    refute create(:user, id: User::IHID_USER_ID, roles: []).content_needs_checking?
+  test "exempt users are trusted" do
+    assert create(:user, :system, roles: []).trusted?
+    assert create(:user, id: User::IHID_USER_ID, roles: []).trusted?
+  end
+
+  test "trust_level is worked out once, until the user is reloaded" do
+    user = untrusted
+    assert_equal :untrusted, user.trust_level
+
+    user.update!(roles: [:staff])
+    Moderation::TrustLevel.expects(:call).never
+    assert_equal :untrusted, user.trust_level
+
+    Moderation::TrustLevel.unstub(:call)
+    assert_equal :trusted, user.reload.trust_level
+  end
+
+  test "trust_level is worked out again when the moderation status changes" do
+    user = untrusted
+    assert user.untrusted?
+
+    Moderation::UpdateUserStatus.(user, :approved, create(:user, roles: [:moderator]))
+
+    assert user.trusted?
   end
 
   test "can_report? needs maturing or trusted and not disabled" do

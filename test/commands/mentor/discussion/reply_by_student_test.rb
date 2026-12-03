@@ -1,8 +1,6 @@
 require 'test_helper'
 
 class Mentor::Discussion::ReplyByStudentTest < ActiveSupport::TestCase
-  setup { create :user, :system }
-
   test "creates discussion post" do
     freeze_time do
       iteration = create :iteration

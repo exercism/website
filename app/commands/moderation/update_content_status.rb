@@ -1,5 +1,6 @@
-# The one place that changes the moderation status of a piece of content.
+# The one place that changes the moderation status of a record.
 # It uses update_column so that moderating never bumps updated_at.
+# A moderator's decision names the moderator as the actor. Without an actor, the system user is logged.
 class Moderation::UpdateContentStatus
   include Mandate
 
@@ -7,11 +8,13 @@ class Moderation::UpdateContentStatus
   DECISIONS = %w[approved rejected].freeze
   RELEASING = %w[skipped checked approved].freeze
 
-  initialize_with :content, :status, :actor, reason: nil
+  initialize_with :record, :status, actor: nil, reason: nil
 
   def call
+    raise ArgumentError, "Unknown moderation status: #{new_status}" unless record.class.moderation_statuses.key?(new_status)
+
     ActiveRecord::Base.transaction do
-      write_status!
+      change_status!
       log_action!
       close_open_items!
     end
@@ -20,43 +23,48 @@ class Moderation::UpdateContentStatus
   end
 
   private
-  def write_status!
-    return if content.moderation_status == new_status
+  def change_status!
+    return if record.moderation_status == new_status
 
-    content.update_column(:moderation_status, new_status)
-  end
-
-  memoize
-  def new_status
-    status.to_s.tap do |value|
-      raise ArgumentError, "Unknown moderation status: #{value}" unless content.class.moderation_statuses.key?(value)
-    end
+    record.update_column(:moderation_status, new_status)
   end
 
   def log_action!
     return unless new_status.in?(LOGGED)
 
-    ModerationAction.create!(actor:, user: content.moderation_author, subject: content, action: "content_#{new_status}", reason:)
+    ModerationAction.create!(
+      actor: acting_user,
+      user: record.moderation_author,
+      subject: record,
+      action: "content_#{new_status}",
+      reason:
+    )
   end
 
-  # Approving dismisses the reports, so each reporter's history counts them as dismissed.
   def close_open_items!
     return unless new_status.in?(DECISIONS)
 
-    content.moderation_items.open_items.find_each do |item|
-      if approving?
-        item.close!(state: :dismissed, actor:)
-      else
-        item.close!(state: :resolved, actor:, resolution: new_status)
-      end
-    end
+    record.moderation_items.open_items.find_each { |item| item.close!(actor: acting_user, **item_outcome) }
   end
 
   def release_notifications!
     return unless new_status.in?(RELEASING)
 
-    Moderation::ReleaseNotifications.(content)
+    Moderation::ReleaseNotifications.(record)
+  end
+
+  # Approving dismisses the reports, so each reporter's history counts them as dismissed.
+  def item_outcome
+    return { state: :dismissed } if approving?
+
+    { state: :resolved, resolution: new_status }
   end
 
   def approving? = new_status == "approved"
+
+  memoize
+  def new_status = status.to_s
+
+  memoize
+  def acting_user = actor || User.system_user
 end

@@ -1,4 +1,4 @@
-# Builds the causes that Moderation::Flag and Moderation::CreateReviewItem take.
+# Builds the causes that Moderation::Flag and Moderation::CreateReviewItem take, and stubs Jev's API.
 module ModerationHelpers
   JEV_SCORES = { spam: 0.0, abuse: 0.0, inappropriate: 0.0 }.freeze
 
@@ -7,6 +7,16 @@ module ModerationHelpers
   def jev_flagged(question = :spam) = Moderation::Result.flagged(question:, scores: JEV_SCORES.merge(question => 0.9))
 
   def report_cause(reporter: create(:user, roles: [:staff]), reason: "Rude") = Moderation::Report.new(reporter:, reason:)
+
+  # Makes Jev's API answer with these scores, so no test calls the real API.
+  def stub_jev_scores!(scores)
+    answers = scores.transform_keys(&:to_s).transform_values { |score| { type: "noul", noul: score } }
+    stub_request(:post, Exercism.config.jev_api_url).to_return(
+      status: 200,
+      headers: { "Content-Type" => "application/json" },
+      body: { answers: }.to_json
+    )
+  end
 
   def maturing_user
     create(:user, roles: []).tap { |user| user.data.update!(insiders_status: :active) }.reload

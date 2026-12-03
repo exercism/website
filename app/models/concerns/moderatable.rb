@@ -4,6 +4,9 @@
 # The model can set these class attributes:
 # - moderation_author_column: the foreign key of the person who wrote it (default user_id)
 # - moderation_text_column: the column that holds the text (default content_markdown)
+# - moderation_label: what moderators see this kind of record called (default "Post")
+#
+# The model can also define moderation_url, which links a moderator to the record where it is shown.
 module Moderatable
   extend ActiveSupport::Concern
 
@@ -39,10 +42,9 @@ module Moderatable
 
     class_attribute :moderation_author_column, default: :user_id
     class_attribute :moderation_text_column, default: :content_markdown
+    class_attribute :moderation_label, default: "Post"
 
     has_many :moderation_items, as: :subject, dependent: :destroy
-
-    scope :awaiting_moderator, -> { where(moderation_status: UNCHECKED_STATUSES + %i[flagged]) }
 
     # The records that this person may see. Their own records always show.
     # Records of users in purgatory show too, as pending, so they are not filtered out here.
@@ -60,6 +62,8 @@ module Moderatable
   def moderation_author = author
 
   def moderation_text = public_send(moderation_text_column)
+
+  def moderation_url = nil
 
   # What another person sees. The author's state wins over the record's state.
   def moderation_visibility_for(viewer)

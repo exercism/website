@@ -23,7 +23,7 @@ class Moderation::ItemsControllerTest < ActionDispatch::IntegrationTest
 
     post approve_moderation_item_path(@item)
 
-    assert_redirected_to moderation_users_path
+    assert_redirected_to moderation_review_posts_path
     assert @comment.reload.moderation_approved?
     assert @item.reload.state_dismissed?
   end
@@ -43,6 +43,7 @@ class Moderation::ItemsControllerTest < ActionDispatch::IntegrationTest
 
     post dismiss_moderation_item_path(item)
 
+    assert_redirected_to moderation_review_users_path
     assert item.reload.state_dismissed?
     assert user.reload.moderation_none?
   end
@@ -59,11 +60,11 @@ class Moderation::ItemsControllerTest < ActionDispatch::IntegrationTest
 
   test "an item that is already decided cannot be decided again" do
     sign_in!(@moderator)
-    Moderation::UpdateContentStatus.(@comment, :approved, @moderator)
+    Moderation::UpdateContentStatus.(@comment, :approved, actor: @moderator)
 
     post reject_moderation_item_path(@item)
 
-    assert_redirected_to moderation_users_path
+    assert_redirected_to moderation_review_posts_path
     assert_equal "That item is already decided.", flash[:alert]
     assert @comment.reload.moderation_approved?
   end

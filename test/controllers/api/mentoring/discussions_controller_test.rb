@@ -280,7 +280,7 @@ class API::Mentoring::DiscussionsControllerTest < API::BaseTestCase
     solution = create :concept_solution
     create :iteration, solution:, idx: 1
     mentor_request = create(:mentor_request, solution:)
-    Moderation::CheckWithJev.expects(:call).returns(Moderation::CheckWithJev::Result.new({ spam: 0.9 }, :spam))
+    Moderation::CheckWithJev.expects(:call).returns(jev_flagged)
 
     post api_mentoring_discussions_path, params: { mentor_request_uuid: mentor_request.uuid, iteration_idx: 1, content: "Buy" },
       headers: @headers, as: :json

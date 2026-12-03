@@ -1,4 +1,4 @@
-class User::EnsureRestrictable
+class Moderation::EnsureRestrictable
   include Mandate
 
   initialize_with :user, :actor

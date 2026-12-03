@@ -1,6 +1,6 @@
 # Works out how far Exercism trusts a user. Nothing is stored, so the answer
 # always reflects the user's current activity.
-class User::TrustLevel
+class Moderation::TrustLevel
   include Mandate
 
   TRUSTED_REPUTATION = 200
@@ -32,8 +32,6 @@ class User::TrustLevel
   end
 
   private
-  def trusted_role? = user.staff? || user.maintainer? || user.moderator? || user.supermentor?
-
   def maturing?
     user.insider? ||
       enough_reputation?(MATURING_REPUTATION) ||
@@ -61,18 +59,15 @@ class User::TrustLevel
 
   # Stops at the third discussion with a trusted mentor.
   def enough_discussions_with_trusted_mentors?
-    count = 0
-    discussions_as_student.each do |discussion|
-      count += 1 if self.class.new(discussion.mentor).trusted?
-      return true if count >= MATURING_DISCUSSIONS_WITH_TRUSTED_MENTORS
-    end
-    false
+    trusted_mentor_discussions = discussions_as_student.lazy.select { |discussion| self.class.new(discussion.mentor).trusted? }
+    trusted_mentor_discussions.first(MATURING_DISCUSSIONS_WITH_TRUSTED_MENTORS).size >= MATURING_DISCUSSIONS_WITH_TRUSTED_MENTORS
   end
 
   def discussions_as_student
     Mentor::Discussion.finished_normally.joins(:solution).where(solutions: { user_id: user.id }).includes(:mentor)
   end
 
+  def trusted_role? = user.staff? || user.maintainer? || user.moderator? || user.supermentor?
   # The forum is not on main yet. Once it is, this counts the user's posts
   # that are not deleted and whose moderation status is none or approved.
   def num_forum_posts = 0

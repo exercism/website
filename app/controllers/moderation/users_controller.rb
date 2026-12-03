@@ -5,7 +5,7 @@ class Moderation::UsersController < Moderation::BaseController
   def index
     load_purgatory_users
     load_open_items
-    @users = User::RetrieveRestrictedUsers.(page: params[:page], sort: params[:sort], dir: params[:dir])
+    @users = Moderation::RetrieveRestrictedUsers.(page: params[:page], sort: params[:sort], dir: params[:dir])
     @recent_actions = ModerationAction.includes(:actor, :user).order(id: :desc).limit(20)
   end
 
@@ -25,19 +25,19 @@ class Moderation::UsersController < Moderation::BaseController
 
   def disable
     decide "#{@user.handle} is now disabled." do
-      User::SetModerationStatus.(@user, :disabled, current_user, reason: params[:reason])
+      Moderation::UpdateUserStatus.(@user, :disabled, current_user, reason: params[:reason])
     end
   end
 
   def reverse
     decide "#{@user.handle} is back to normal." do
-      User::SetModerationStatus.(@user, :none, current_user, reason: params[:reason])
+      Moderation::UpdateUserStatus.(@user, :none, current_user, reason: params[:reason])
     end
   end
 
   private
   def load_purgatory_users
-    @purgatory_users = User::RetrieveUsersInPurgatory.().to_a
+    @purgatory_users = Moderation::RetrieveUsersInPurgatory.().to_a
     @actions_by_user = ModerationAction.where(user_id: @purgatory_users.map(&:id)).
       includes(:actor).order(id: :desc).group_by(&:user_id)
   end

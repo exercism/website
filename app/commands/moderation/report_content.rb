@@ -19,12 +19,12 @@ class Moderation::ReportContent
   end
 
   private
+  def reports_today
+    ModerationItem.where(reporter:, source: :report).where(created_at: 24.hours.ago..).count
+  end
+
   def error_message(key, **) = I18n.t("#{I18N_SCOPE}.#{key}", **)
 
   memoize
   def author = content.moderation_author
-
-  def reports_today
-    ModerationItem.where(reporter:, source: :report).where(created_at: 24.hours.ago..).count
-  end
 end

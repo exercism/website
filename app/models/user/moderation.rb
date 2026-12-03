@@ -18,7 +18,7 @@ module User::Moderation
   # A moderator has set this status, so the system never overrides it.
   def moderation_decided? = moderation_approved? || moderation_disabled?
 
-  def trust_level = User::TrustLevel.(self)
+  def trust_level = Moderation::TrustLevel.(self)
   def untrusted? = trust_level == :untrusted
   def maturing? = trust_level == :maturing
   def trusted? = trust_level == :trusted

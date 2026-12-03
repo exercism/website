@@ -1,12 +1,12 @@
 require "test_helper"
 
-class User::SetModerationStatusTest < ActiveSupport::TestCase
+class Moderation::UpdateUserStatusTest < ActiveSupport::TestCase
   test "disables a user and records the action with its reason" do
     freeze_time do
       user = create :user
       actor = create :user
 
-      User::SetModerationStatus.(user, :disabled, actor, reason: "Card testing")
+      Moderation::UpdateUserStatus.(user, :disabled, actor, reason: "Card testing")
 
       user.reload
       assert user.disabled?
@@ -21,7 +21,7 @@ class User::SetModerationStatusTest < ActiveSupport::TestCase
       user = create :user
       system_user = create :user, :system
 
-      User::SetModerationStatus.(user, :purgatory, system_user, reason: "Spam")
+      Moderation::UpdateUserStatus.(user, :purgatory, system_user, reason: "Spam")
 
       user.reload
       assert user.in_purgatory?
@@ -34,7 +34,7 @@ class User::SetModerationStatusTest < ActiveSupport::TestCase
   test "moderators cannot put a user in purgatory" do
     user = create :user
 
-    assert_raises(User::CannotBeRestrictedError) { User::SetModerationStatus.(user, :purgatory, create(:user, roles: [:moderator])) }
+    assert_raises(User::CannotBeRestrictedError) { Moderation::UpdateUserStatus.(user, :purgatory, create(:user, roles: [:moderator])) }
 
     assert user.reload.moderation_none?
     assert_equal 0, ModerationAction.count
@@ -45,7 +45,7 @@ class User::SetModerationStatusTest < ActiveSupport::TestCase
     approved = create :user, moderation_status: :approved
     disabled = create :user, moderation_status: :disabled
 
-    [approved, disabled].each { |user| User::SetModerationStatus.(user, :purgatory, system_user) }
+    [approved, disabled].each { |user| Moderation::UpdateUserStatus.(user, :purgatory, system_user) }
 
     assert approved.reload.moderation_approved?
     assert disabled.reload.disabled?
@@ -55,7 +55,7 @@ class User::SetModerationStatusTest < ActiveSupport::TestCase
   test "approves a user" do
     user = create :user, moderation_status: :purgatory
 
-    User::SetModerationStatus.(user, :approved, create(:user), reason: "Known person")
+    Moderation::UpdateUserStatus.(user, :approved, create(:user), reason: "Known person")
 
     assert user.reload.moderation_approved?
     assert_nil user.shadow_banned_at
@@ -65,7 +65,7 @@ class User::SetModerationStatusTest < ActiveSupport::TestCase
   test "clears the old columns when the status goes back to none" do
     user = create :user, moderation_status: :disabled, disabled_at: Time.current
 
-    User::SetModerationStatus.(user, :none, create(:user))
+    Moderation::UpdateUserStatus.(user, :none, create(:user))
 
     user.reload
     assert user.moderation_none?
@@ -77,7 +77,7 @@ class User::SetModerationStatusTest < ActiveSupport::TestCase
   test "writes nothing when the status is unchanged" do
     user = create :user, moderation_status: :disabled
 
-    User::SetModerationStatus.(user, :disabled, create(:user))
+    Moderation::UpdateUserStatus.(user, :disabled, create(:user))
 
     assert_equal 0, ModerationAction.count
   end
@@ -88,15 +88,15 @@ class User::SetModerationStatusTest < ActiveSupport::TestCase
     system_user = create :user, :system
 
     [ihid, system_user, actor].each do |user|
-      assert_raises(User::CannotBeRestrictedError) { User::SetModerationStatus.(user, :disabled, actor) }
+      assert_raises(User::CannotBeRestrictedError) { Moderation::UpdateUserStatus.(user, :disabled, actor) }
     end
-    assert_raises(User::CannotBeRestrictedError) { User::SetModerationStatus.(ihid, :purgatory, system_user) }
+    assert_raises(User::CannotBeRestrictedError) { Moderation::UpdateUserStatus.(ihid, :purgatory, system_user) }
     assert_equal 0, ModerationAction.count
     assert ihid.reload.moderation_none?
   end
 
   test "rejects an unknown status" do
-    assert_raises(ArgumentError) { User::SetModerationStatus.(create(:user), :banned, create(:user)) }
+    assert_raises(ArgumentError) { Moderation::UpdateUserStatus.(create(:user), :banned, create(:user)) }
   end
 
   test "releases the notifications held while the user was in purgatory when they are approved" do
@@ -108,7 +108,7 @@ class User::SetModerationStatusTest < ActiveSupport::TestCase
     other_notification = create :mentor_replied_to_discussion_notification, params: { discussion_post: other_post }
     [notification, other_notification].each { |n| User::Notification::Activate.(n) }
 
-    User::SetModerationStatus.(author, :approved, create(:user))
+    Moderation::UpdateUserStatus.(author, :approved, create(:user))
 
     assert notification.reload.unread?
     assert other_notification.reload.pending?
@@ -122,7 +122,7 @@ class User::SetModerationStatusTest < ActiveSupport::TestCase
         params: { discussion_post: create(:mentor_discussion_post, author:) }
       User::Notification::Activate.(notification)
 
-      User::SetModerationStatus.(author, status, create(:user))
+      Moderation::UpdateUserStatus.(author, status, create(:user))
 
       assert_equal expected, notification.reload.status
     end
@@ -134,7 +134,7 @@ class User::SetModerationStatusTest < ActiveSupport::TestCase
       user = create :user
       item = Moderation::CreateReviewItem.(user, user, jev_flagged)
 
-      User::SetModerationStatus.(user, status, create(:user))
+      Moderation::UpdateUserStatus.(user, status, create(:user))
 
       assert_equal(resolution ? "resolved" : "open", item.reload.state)
       assert_equal resolution, item.resolution
@@ -145,7 +145,7 @@ class User::SetModerationStatusTest < ActiveSupport::TestCase
     user = create :user
     updated_at = user.reload.updated_at
 
-    travel_to(1.hour.from_now) { User::SetModerationStatus.(user, :approved, create(:user)) }
+    travel_to(1.hour.from_now) { Moderation::UpdateUserStatus.(user, :approved, create(:user)) }
 
     assert_equal updated_at, user.reload.updated_at
   end

@@ -2,12 +2,12 @@ class Moderation::ItemsController < Moderation::BaseController
   before_action :use_item
 
   def approve
-    Moderation::SetContentStatus.(@item.subject, :approved, current_user, reason: params[:reason])
+    Moderation::UpdateContentStatus.(@item.subject, :approved, current_user, reason: params[:reason])
     redirect_to moderation_users_path, notice: "Approved that post."
   end
 
   def reject
-    Moderation::SetContentStatus.(@item.subject, :rejected, current_user, reason: params[:reason])
+    Moderation::UpdateContentStatus.(@item.subject, :rejected, current_user, reason: params[:reason])
     redirect_to moderation_users_path, notice: "Rejected that post."
   end
 

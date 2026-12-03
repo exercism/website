@@ -31,9 +31,9 @@ class Moderation::ApproveUserTest < ActiveSupport::TestCase
   test "only the actor and iHiD rules protect users when disabling" do
     user = create :user, roles: []
 
-    assert_raises(User::CannotBeRestrictedError) { User::SetModerationStatus.(@moderator, :disabled, @moderator) }
-    assert_raises(User::CannotBeRestrictedError) { User::SetModerationStatus.(@system_user, :disabled, @moderator) }
-    assert_raises(User::CannotBeRestrictedError) { User::SetModerationStatus.(create(:user, id: User::IHID_USER_ID), :disabled, @moderator) }
+    assert_raises(User::CannotBeRestrictedError) { Moderation::UpdateUserStatus.(@moderator, :disabled, @moderator) }
+    assert_raises(User::CannotBeRestrictedError) { Moderation::UpdateUserStatus.(@system_user, :disabled, @moderator) }
+    assert_raises(User::CannotBeRestrictedError) { Moderation::UpdateUserStatus.(create(:user, id: User::IHID_USER_ID), :disabled, @moderator) }
     assert user.reload.moderation_none?
   end
 
@@ -42,7 +42,7 @@ class Moderation::ApproveUserTest < ActiveSupport::TestCase
     comment = create :solution_comment, author: user
     Moderation::Flag.(comment.content_markdown, user, jev_flagged, record: comment)
 
-    User::SetModerationStatus.(user, :disabled, @moderator, reason: "Spam")
+    Moderation::UpdateUserStatus.(user, :disabled, @moderator, reason: "Spam")
 
     assert user.reload.disabled?
     assert_equal %w[resolved disabled], [ModerationItem.where(user:).last.state, ModerationItem.where(user:).last.resolution]
@@ -54,7 +54,7 @@ class Moderation::ApproveUserTest < ActiveSupport::TestCase
   test "reversing a disabled or approved user sets them back to none" do
     user = create :user, moderation_status: :disabled
 
-    User::SetModerationStatus.(user, :none, @moderator)
+    Moderation::UpdateUserStatus.(user, :none, @moderator)
 
     assert user.reload.moderation_none?
     assert_equal "none", ModerationAction.last.action

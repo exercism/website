@@ -1,5 +1,5 @@
 # Users in purgatory, with the longest-waiting first.
-class User::RetrieveUsersInPurgatory
+class Moderation::RetrieveUsersInPurgatory
   include Mandate
 
   DEFAULT_LIMIT = 50

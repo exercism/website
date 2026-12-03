@@ -4,9 +4,9 @@ class Moderation::ApproveUser
   initialize_with :user, :actor, reason: nil
 
   def call
-    User::SetModerationStatus.(user, :approved, actor, reason:)
+    Moderation::UpdateUserStatus.(user, :approved, actor, reason:)
 
-    flagged_content.each { |content| Moderation::SetContentStatus.(content, :approved, actor) }
+    flagged_content.each { |content| Moderation::UpdateContentStatus.(content, :approved, actor) }
   end
 
   private

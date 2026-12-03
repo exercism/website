@@ -11,7 +11,7 @@ class Moderation::Moderate
 
   def call
     return if already_decided?
-    return skip_record! if author_trust_level == :trusted
+    return skip_record! if trusted_author?
 
     hold_record!
     check_later!
@@ -28,13 +28,15 @@ class Moderation::Moderate
   end
 
   def hold_record!
-    change_status(author_trust_level == :untrusted ? :unchecked_presume_unsafe : :unchecked_presume_safe)
+    change_status!(untrusted_author? ? :unchecked_presume_unsafe : :unchecked_presume_safe)
   end
 
-  def skip_record! = change_status(:skipped)
+  def trusted_author? = author_trust_level == :trusted
+  def untrusted_author? = author_trust_level == :untrusted
+  def skip_record! = change_status!(:skipped)
   def check_later! = Moderation::CheckContent.defer(record:)
 
-  def change_status(status) = Moderation::SetContentStatus.(record, status, User.system_user)
+  def change_status!(status) = Moderation::UpdateContentStatus.(record, status, User.system_user)
 
   memoize
   def author_trust_level = record.moderation_author.trust_level

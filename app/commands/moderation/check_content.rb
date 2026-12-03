@@ -43,7 +43,7 @@ class Moderation::CheckContent
     return unless record
     return if jev_result.flagged? || jev_result.unavailable?
 
-    Moderation::SetContentStatus.(record, status, User.system_user)
+    Moderation::UpdateContentStatus.(record, status, User.system_user)
   end
 
   def retry_later!
@@ -70,9 +70,6 @@ class Moderation::CheckContent
     unchecked_status
   end
 
-  memoize
-  def flag_result = Moderation::Flag.(content, author, jev_result, record:)
-
   # If Jev doesn't answer, the content waits for a later check.
   # Until then, an untrusted author's content is hidden and a maturing author's content shows.
   def unchecked_status
@@ -85,4 +82,7 @@ class Moderation::CheckContent
   rescue Moderation::CheckWithJev::Unavailable
     Moderation::Result.unavailable
   end
+
+  memoize
+  def flag_result = Moderation::Flag.(content, author, jev_result, record:)
 end

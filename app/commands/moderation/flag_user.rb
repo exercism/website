@@ -9,8 +9,17 @@ class Moderation::FlagUser
     return unless user.can_enter_purgatory? || (user.in_purgatory? && cause.report?)
 
     ActiveRecord::Base.transaction do
-      Moderation::CreateReviewItem.(user, user, cause, text:)
-      User::SetModerationStatus.(user, :purgatory, User.system_user, reason: cause.reason) if user.moderation_none?
+      create_review_item!
+      enter_purgatory!
     end
+  end
+
+  private
+  def create_review_item! = Moderation::CreateReviewItem.(user, user, cause, text:)
+
+  def enter_purgatory!
+    return unless user.moderation_none?
+
+    Moderation::UpdateUserStatus.(user, :purgatory, User.system_user, reason: cause.reason)
   end
 end

@@ -34,7 +34,7 @@ class Moderation::Flag
 
   # If the record was flagged, its review item already shows the text.
   def flag_author!
-    return unless outcome == :purgatory
+    return unless purgatory?
 
     Moderation::FlagUser.(author, cause, text: (content unless flag_record?))
   end
@@ -55,11 +55,11 @@ class Moderation::Flag
   def flag_record?
     return false unless record
 
-    outcome == :flag_content || (outcome == :purgatory && !cause.report?)
+    flag_content? || (purgatory? && !cause.report?)
   end
 
   def review_item?
-    outcome == :review_only || (outcome == :flag_content && record.nil?)
+    review_only? || (flag_content? && record.nil?)
   end
 
   def status
@@ -67,6 +67,10 @@ class Moderation::Flag
 
     record.moderation_status.to_sym
   end
+
+  def purgatory? = outcome == :purgatory
+  def flag_content? = outcome == :flag_content
+  def review_only? = outcome == :review_only
 
   memoize
   def outcome = author.moderation_flag_outcome

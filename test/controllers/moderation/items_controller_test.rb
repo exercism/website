@@ -59,7 +59,7 @@ class Moderation::ItemsControllerTest < ActionDispatch::IntegrationTest
 
   test "an item that is already decided cannot be decided again" do
     sign_in!(@moderator)
-    Moderation::SetContentStatus.(@comment, :approved, @moderator)
+    Moderation::UpdateContentStatus.(@comment, :approved, @moderator)
 
     post reject_moderation_item_path(@item)
 

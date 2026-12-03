@@ -45,6 +45,12 @@
         outline-offset: 1px;
     }
 
+    &:disabled {
+        cursor: default;
+        opacity: 0.5;
+        background: none;
+    }
+
     /* On: the cursor is inside this format. */
     &[aria-pressed="true"] {
         background: color-mix(in srgb, #604fcd 14%, transparent);

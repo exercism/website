@@ -54,6 +54,8 @@ interface EditorToolbarProps {
   onImage: () => void
   onDate: () => void
   dateOpen: boolean
+  // While the editor loads, the tools show but do nothing.
+  disabled?: boolean
   // The file input and the date picker, which open from here.
   children?: ReactNode
 }
@@ -71,6 +73,7 @@ export function EditorToolbar({
   onImage,
   onDate,
   dateOpen,
+  disabled = false,
   children,
 }: EditorToolbarProps) {
   return (
@@ -81,6 +84,7 @@ export function EditorToolbar({
             <button
               key={format}
               type="button"
+              disabled={disabled}
               className={styles.button}
               aria-pressed={active.includes(format)}
               aria-label={label}
@@ -97,6 +101,7 @@ export function EditorToolbar({
       <div className={styles.group}>
         <button
           type="button"
+          disabled={disabled}
           className={styles.button}
           aria-label="Image"
           title="Upload an image"
@@ -107,6 +112,7 @@ export function EditorToolbar({
         </button>
         <button
           type="button"
+          disabled={disabled}
           className={styles.button}
           aria-label="Date"
           title="Insert a date, shown in each reader's time zone"

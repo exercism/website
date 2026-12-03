@@ -12,7 +12,8 @@ class Forum::SerializeThreadViewerState
       editable_post_ids: posts.select { |post| post.editable_by?(user) }.map(&:id),
       deletable_post_ids: posts.select { |post| post.deletable_by?(user) }.map(&:id),
       can_mark_resolution: thread.resolution_markable_by?(user),
-      can_reply: !thread.deleted? && (!thread.closed? || Forum.moderator?(user))
+      can_reply: !thread.deleted? && (!thread.closed? || Forum.moderator?(user)),
+      is_watching: Forum::ThreadWatch.watching.exists?(user:, thread:)
     }
   end
 end

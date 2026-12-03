@@ -2,6 +2,7 @@ en:
   api:
     errors:
       not_onboarded: "You have not yet onboarded on the website"
+      forum_category_moderators_only: "Only moderators can start threads in this category."
       forum_category_not_found: "Choose a category for your thread."
       forum_invalid_draft_key: "The draft key must be new-thread or reply-<thread id>"
       forum_own_post_not_likeable: "You cannot like your own post"
@@ -10,6 +11,7 @@ en:
       forum_post_not_editable: "You can only edit your own posts."
       forum_post_not_found: "This post could not be found"
       forum_post_not_in_thread: "That post is not a reply in this thread."
+      forum_moderator_required: "Only moderators can do this."
       forum_resolution_not_markable: "Only the thread's author or staff can mark a resolution."
       forum_thread_closed: "This thread is closed, so it can't take new replies."
       forum_thread_deleted: "This thread has been deleted."

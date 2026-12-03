@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.1].define(version: 2026_12_02_130010) do
+ActiveRecord::Schema[7.1].define(version: 2026_12_03_210219) do
   create_table "active_storage_attachments", charset: "utf8mb4", collation: "utf8mb4_unicode_ci", force: :cascade do |t|
     t.string "name", null: false
     t.string "record_type", null: false
@@ -565,6 +565,8 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_02_130010) do
     t.integer "threads_count", default: 0, null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.boolean "moderators_only_threads", default: false, null: false
+    t.boolean "track_specific", default: false, null: false
     t.index ["parent_id", "slug"], name: "index_forum_categories_on_parent_id_and_slug", unique: true
     t.index ["parent_id"], name: "index_forum_categories_on_parent_id"
   end
@@ -574,10 +576,11 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_02_130010) do
     t.string "key", null: false
     t.string "title"
     t.bigint "category_id"
-    t.json "tag_names"
     t.text "content_markdown", size: :medium
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.string "track_slug"
+    t.string "exercise_slug"
     t.index ["category_id"], name: "index_forum_drafts_on_category_id"
     t.index ["user_id", "key"], name: "index_forum_drafts_on_user_id_and_key", unique: true
   end
@@ -623,14 +626,6 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_02_130010) do
     t.index ["user_id"], name: "index_forum_posts_on_user_id"
   end
 
-  create_table "forum_tags", charset: "utf8mb4", collation: "utf8mb4_unicode_ci", force: :cascade do |t|
-    t.string "name", null: false
-    t.integer "threads_count", default: 0, null: false
-    t.datetime "created_at", null: false
-    t.datetime "updated_at", null: false
-    t.index ["name"], name: "index_forum_tags_on_name", unique: true
-  end
-
   create_table "forum_thread_anonymous_views", charset: "utf8mb4", collation: "utf8mb4_unicode_ci", force: :cascade do |t|
     t.bigint "thread_id", null: false
     t.string "visitor_hash", limit: 64, null: false
@@ -649,13 +644,15 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_02_130010) do
     t.index ["user_id", "thread_id"], name: "index_forum_thread_readings_on_user_id_and_thread_id", unique: true
   end
 
-  create_table "forum_thread_tags", charset: "utf8mb4", collation: "utf8mb4_unicode_ci", force: :cascade do |t|
+  create_table "forum_thread_watches", charset: "utf8mb4", collation: "utf8mb4_unicode_ci", force: :cascade do |t|
+    t.bigint "user_id", null: false
     t.bigint "thread_id", null: false
-    t.bigint "tag_id", null: false
+    t.boolean "watching", default: true, null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
-    t.index ["tag_id"], name: "index_forum_thread_tags_on_tag_id"
-    t.index ["thread_id", "tag_id"], name: "index_forum_thread_tags_on_thread_id_and_tag_id", unique: true
+    t.index ["thread_id"], name: "index_forum_thread_watches_on_thread_id"
+    t.index ["user_id", "thread_id"], name: "index_forum_thread_watches_on_user_id_and_thread_id", unique: true
+    t.index ["user_id"], name: "index_forum_thread_watches_on_user_id"
   end
 
   create_table "forum_threads", charset: "utf8mb4", collation: "utf8mb4_unicode_ci", force: :cascade do |t|
@@ -674,13 +671,17 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_02_130010) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.datetime "deleted_at"
+    t.bigint "track_id"
+    t.bigint "exercise_id"
     t.index ["category_id", "last_posted_at"], name: "index_forum_threads_on_category_id_and_last_posted_at"
     t.index ["category_id"], name: "index_forum_threads_on_category_id"
+    t.index ["exercise_id"], name: "index_forum_threads_on_exercise_id"
     t.index ["last_post_user_id"], name: "index_forum_threads_on_last_post_user_id"
     t.index ["last_posted_at"], name: "index_forum_threads_on_last_posted_at"
     t.index ["likes_count", "posts_count"], name: "index_forum_threads_on_likes_count_and_posts_count"
     t.index ["resolution_post_id"], name: "fk_rails_09286ba0e6"
     t.index ["title"], name: "index_forum_threads_on_title", type: :fulltext
+    t.index ["track_id"], name: "index_forum_threads_on_track_id"
     t.index ["user_id"], name: "index_forum_threads_on_user_id"
   end
 
@@ -2033,10 +2034,12 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_02_130010) do
   add_foreign_key "forum_thread_anonymous_views", "forum_threads", column: "thread_id"
   add_foreign_key "forum_thread_readings", "forum_threads", column: "thread_id"
   add_foreign_key "forum_thread_readings", "users"
-  add_foreign_key "forum_thread_tags", "forum_tags", column: "tag_id"
-  add_foreign_key "forum_thread_tags", "forum_threads", column: "thread_id"
+  add_foreign_key "forum_thread_watches", "forum_threads", column: "thread_id"
+  add_foreign_key "forum_thread_watches", "users"
+  add_foreign_key "forum_threads", "exercises"
   add_foreign_key "forum_threads", "forum_categories", column: "category_id"
   add_foreign_key "forum_threads", "forum_posts", column: "resolution_post_id"
+  add_foreign_key "forum_threads", "tracks"
   add_foreign_key "forum_threads", "users"
   add_foreign_key "forum_threads", "users", column: "last_post_user_id"
   add_foreign_key "forum_uploads", "users"

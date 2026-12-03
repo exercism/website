@@ -10,7 +10,8 @@ class Forum::SerializeDraft
       key: draft.key,
       title: draft.title,
       category_id: draft.category_id,
-      tag_names: draft.tag_names || [],
+      track_slug: draft.track_slug,
+      exercise_slug: draft.exercise_slug,
       content_markdown: draft.content_markdown,
       updated_at: draft.updated_at.iso8601
     }

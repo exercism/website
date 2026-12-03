@@ -6,12 +6,13 @@ class Forum::Thread < ApplicationRecord
   belongs_to :user
   belongs_to :last_post_user, class_name: "User", optional: true
   belongs_to :resolution_post, class_name: "Forum::Post", optional: true
+  belongs_to :track, optional: true
+  belongs_to :exercise, optional: true
 
   has_many :posts, -> { order(:number) }, class_name: "Forum::Post", inverse_of: :thread, dependent: :destroy
   has_one :first_post, -> { where(number: 1) }, class_name: "Forum::Post", inverse_of: :thread, dependent: nil
-  has_many :thread_tags, class_name: "Forum::ThreadTag", dependent: :destroy
-  has_many :tags, -> { order(:name) }, through: :thread_tags
   has_many :readings, class_name: "Forum::ThreadReading", dependent: :destroy
+  has_many :watches, class_name: "Forum::ThreadWatch", dependent: :delete_all
   has_many :anonymous_views, class_name: "Forum::ThreadAnonymousView", dependent: :delete_all
 
   scope :public_only, -> { where(category_id: Forum::Category.public_only.select(:id)) }
@@ -23,6 +24,7 @@ class Forum::Thread < ApplicationRecord
   scope :unresolved, -> { where(resolution_post_id: nil) }
 
   validates :title, presence: true, length: { minimum: 5, maximum: 255 }
+  validate :exercise_belongs_to_track
 
   before_validation do
     self.slug = title.to_s.parameterize.first(100).presence || "thread" if title_changed? || slug.blank?
@@ -63,4 +65,12 @@ class Forum::Thread < ApplicationRecord
   # Post numbers are never reused, so this can be higher than posts_count,
   # which counts the posts that haven't been deleted.
   def last_post_number = Forum::Post.where(thread_id: id).maximum(:number).to_i
+
+  private
+  # A thread about an exercise is also about that exercise's track.
+  def exercise_belongs_to_track
+    return if exercise.nil? || exercise.track_id == track_id
+
+    errors.add(:exercise, "must belong to the thread's track")
+  end
 end

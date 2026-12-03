@@ -11,6 +11,7 @@ class API::Forum::BaseController < API::BaseController
   rescue_from ::Forum::ThreadClosedError, with: -> { render_403(:forum_thread_closed) }
   rescue_from ::Forum::ThreadDeletedError, with: -> { render_403(:forum_thread_deleted) }
   rescue_from ::Forum::PostNotInThreadError, with: -> { render_400(:forum_post_not_in_thread) }
+  rescue_from ::Forum::CategoryModeratorsOnlyError, with: -> { render_403(:forum_category_moderators_only) }
   rescue_from ::Forum::PostDeletedError, with: -> { render_400(:forum_post_deleted) }
 
   private

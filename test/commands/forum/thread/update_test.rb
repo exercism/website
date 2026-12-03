@@ -1,0 +1,58 @@
+require "test_helper"
+
+class Forum::Thread::UpdateTest < ActiveSupport::TestCase
+  test "moves the thread and keeps the categories' counts right" do
+    thread = create :forum_thread
+    from = thread.category
+    to = create :forum_category
+
+    Forum::Thread::Update.(thread, category: to)
+
+    assert_equal to, thread.reload.category
+    assert_equal 0, from.reload.threads_count
+    assert_equal 1, to.reload.threads_count
+  end
+
+  test "sets the track and exercise" do
+    exercise = create :practice_exercise
+    thread = create :forum_thread
+
+    Forum::Thread::Update.(thread, track: exercise.track, exercise:)
+
+    assert_equal exercise.track, thread.reload.track
+    assert_equal exercise, thread.exercise
+  end
+
+  test "changing the track clears the exercise" do
+    exercise = create :practice_exercise
+    thread = create :forum_thread, track: exercise.track, exercise: exercise
+    other = create :track, :random_slug
+
+    Forum::Thread::Update.(thread, track: other)
+
+    assert_equal other, thread.reload.track
+    assert_nil thread.exercise
+  end
+
+  test "leaves what isn't given alone" do
+    exercise = create :practice_exercise
+    thread = create :forum_thread, track: exercise.track, exercise: exercise
+    category = create :forum_category
+
+    Forum::Thread::Update.(thread, category:)
+
+    assert_equal exercise, thread.reload.exercise
+  end
+
+  test "refuses an exercise from another track" do
+    thread = create :forum_thread, track: create(:track, :random_slug)
+
+    assert_raises(ActiveRecord::RecordInvalid) { Forum::Thread::Update.(thread, exercise: create(:practice_exercise)) }
+  end
+
+  test "refuses a deleted thread" do
+    thread = create :forum_thread, deleted_at: Time.current
+
+    assert_raises(Forum::ThreadDeletedError) { Forum::Thread::Update.(thread, category: create(:forum_category)) }
+  end
+end

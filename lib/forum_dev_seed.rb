@@ -29,11 +29,15 @@ class ForumDevSeed
   # moderator features: deleting and editing anyone's posts, and replying in
   # closed threads.
   def create_moderator!
-    return if User.exists?(handle: MODERATOR)
+    user = User.find_by(handle: MODERATOR)
+    unless user
+      user = User.create!(handle: MODERATOR, email: "#{MODERATOR}@exercism.org", name: "iHiD 42", password: "password")
+      user.confirm
+      user.update!(accepted_privacy_policy_at: Time.current, accepted_terms_at: Time.current)
+    end
 
-    user = User.create!(handle: MODERATOR, email: "#{MODERATOR}@exercism.org", name: "iHiD 42", password: "password")
-    user.confirm
-    user.update!(roles: [:moderator], accepted_privacy_policy_at: Time.current, accepted_terms_at: Time.current)
+    # The user may already exist from an earlier run or db:seed without the role.
+    user.update!(roles: (user.roles.to_a + [:moderator]).uniq) unless user.moderator?
   end
 
   def find_users

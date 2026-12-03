@@ -86,6 +86,10 @@ function chooseTrack(name: RegExp) {
   fireEvent.click(within(trackPicker()).getByRole('radio', { name }))
 }
 
+function exercisePicker() {
+  return screen.getByRole('group', { name: 'Exercise (optional)' })
+}
+
 function renderComposer(
   extra: Partial<{
     initialTrackSlug: string | null
@@ -113,25 +117,26 @@ describe('Composer track and exercise', () => {
     renderComposer({ initialTrackSlug: 'python', initialExerciseSlug: 'bob' })
 
     expect(trackPicker()).toHaveTextContent('Python')
-    expect(screen.getByLabelText('Exercise (optional)')).toHaveValue('bob')
+    expect(exercisePicker()).toHaveTextContent('Bob')
   })
 
   it('starts with no track when the link names one that is not offered', () => {
     renderComposer({ initialTrackSlug: 'nope', initialExerciseSlug: 'bob' })
 
     expect(trackPicker()).toHaveTextContent('General (no track)')
-    expect(screen.getByLabelText('Exercise (optional)')).toBeDisabled()
+    expect(within(exercisePicker()).getByRole('button')).toBeDisabled()
   })
 
   it('offers only the track’s exercises, and clears the exercise when the track changes', () => {
     renderComposer({ initialTrackSlug: 'python', initialExerciseSlug: 'bob' })
 
-    expect(screen.getByLabelText('Exercise (optional)')).toHaveTextContent(
-      'Sieve'
-    )
+    fireEvent.click(within(exercisePicker()).getByRole('button'))
+    expect(
+      within(exercisePicker()).getByRole('radio', { name: 'Sieve' })
+    ).toBeInTheDocument()
     chooseTrack(/Ruby/)
 
-    expect(screen.getByLabelText('Exercise (optional)')).toHaveValue('')
+    expect(exercisePicker()).toHaveTextContent('No exercise')
   })
 
   it('sends the track and exercise when the thread is created', async () => {

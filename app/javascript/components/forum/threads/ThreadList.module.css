@@ -1,7 +1,5 @@
+/* The list panel around it has the border and the background. */
 .table {
-    background: var(--backgroundColorA);
-    border: 1px solid var(--borderColor7);
-    border-radius: 12px;
     overflow: hidden;
 }
 
@@ -28,7 +26,4 @@
     padding: 40px 16px;
     text-align: center;
     color: var(--textColor6);
-    background: var(--backgroundColorA);
-    border: 1px dashed var(--borderColor6);
-    border-radius: 12px;
 }

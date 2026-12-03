@@ -23,7 +23,7 @@ class API::Forum::BaseController < API::BaseController
   # else, so that its existence stays private. So are deleted threads, and
   # what deleted posts said, to everyone but moderators.
   def use_thread!(id = params[:thread_id])
-    @thread = ::Forum::Thread.includes(:category).find_by(id:)
+    @thread = ::Forum::Thread.includes({ category: :parent }, :track, :exercise).find_by(id:)
     render_404(:forum_thread_not_found) unless @thread&.visible_to?(current_user)
   end
 

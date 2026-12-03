@@ -24,7 +24,7 @@ const mockLikePost = likePost as jest.MockedFunction<typeof likePost>
 const mockUnlikePost = unlikePost as jest.MockedFunction<typeof unlikePost>
 
 function postBy(handle: string): ForumPost {
-  return { id: 200, number: 5, author: { handle }, likes_count: 2 } as ForumPost
+  return { id: 200, number: 5, author: { handle }, likesCount: 2 } as ForumPost
 }
 
 const likeButton = () => screen.getByRole('button', { name: 'Like this post' })
@@ -32,7 +32,7 @@ const likeButton = () => screen.getByRole('button', { name: 'Like this post' })
 describe('LikeButton', () => {
   beforeEach(() => {
     jest.clearAllMocks()
-    mockUseViewer.mockReturnValue({ handle: 'iHiD', is_onboarded: true })
+    mockUseViewer.mockReturnValue({ handle: 'iHiD', isOnboarded: true })
   })
 
   it("shows the count without a button on the user's own post", () => {

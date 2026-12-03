@@ -26,7 +26,7 @@ const EMPTY_MESSAGES: Record<PersonalThreadFilter, string> = {
 
 export default function Index({
   threads,
-  thread_states,
+  threadStates,
   categories,
   tags,
   order,
@@ -52,7 +52,7 @@ export default function Index({
         />
         <ThreadList
           threads={threads.results}
-          states={thread_states}
+          states={threadStates}
           emptyMessage={filter ? EMPTY_MESSAGES[filter] : undefined}
         />
         <Pagination

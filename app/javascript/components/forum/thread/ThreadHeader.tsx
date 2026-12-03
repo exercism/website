@@ -18,21 +18,21 @@ export function ThreadHeader({ thread }: { thread: ForumThread }) {
           <TagPill key={tag} tag={tag} />
         ))}
         <span className={styles.stats}>
-          {pluralize(Math.max(thread.posts_count - 1, 0), 'reply', 'replies')} ·{' '}
-          {pluralize(thread.views_count, 'view')} ·{' '}
-          {pluralize(thread.likes_count, 'like')}
+          {pluralize(Math.max(thread.postsCount - 1, 0), 'reply', 'replies')} ·{' '}
+          {pluralize(thread.viewsCount, 'view')} ·{' '}
+          {pluralize(thread.likesCount, 'like')}
         </span>
       </div>
-      {thread.resolution_post && (
+      {thread.resolutionPost && (
         <Link
-          href={threadPath(thread, thread.resolution_post.number)}
+          href={threadPath(thread, thread.resolutionPost.number)}
           only={THREAD_POSTS_PROPS}
           className={styles.resolved}
         >
           Resolved: jump to the resolution
         </Link>
       )}
-      {thread.is_closed && (
+      {thread.isClosed && (
         <p className={styles.closed}>
           This thread is closed. New replies are not allowed.
         </p>

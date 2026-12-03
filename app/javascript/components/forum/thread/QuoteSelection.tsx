@@ -45,7 +45,7 @@ export function QuoteSelection({ thread }: { thread: ForumThreadRef }) {
           }
         : undefined
     // The reply page sends a visitor who can't post yet to sign in or onboard.
-    if (!viewer?.is_onboarded) {
+    if (!viewer?.isOnboarded) {
       window.location.assign(replyPath(thread, replyTo?.number))
       return
     }

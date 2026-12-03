@@ -1,3 +1,4 @@
+/* eslint-disable testing-library/no-node-access -- The time element inside the button has no accessible query. */
 import React from 'react'
 import { fireEvent, render, screen } from '@testing-library/react'
 import { PostEditedNote } from '@/components/forum/post/PostEditedNote'
@@ -10,8 +11,8 @@ jest.mock('@/components/forum/post/PostRevisionsModal', () => ({
 const post = {
   id: 9,
   number: 6,
-  edited_at: '2026-11-01T00:00:00Z',
-  revisions_count: 1,
+  editedAt: '2026-11-01T00:00:00Z',
+  revisionsCount: 1,
 } as ForumPost
 
 describe('PostEditedNote', () => {
@@ -34,7 +35,7 @@ describe('PostEditedNote', () => {
   })
 
   it('shows nothing for a post that has not been edited', () => {
-    render(<PostEditedNote post={{ ...post, revisions_count: 0 }} />)
+    render(<PostEditedNote post={{ ...post, revisionsCount: 0 }} />)
 
     expect(screen.queryByRole('button')).not.toBeInTheDocument()
   })

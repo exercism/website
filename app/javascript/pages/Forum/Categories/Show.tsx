@@ -16,7 +16,7 @@ import { PageHead } from '@/inertia/PageHead'
 
 export default function Show({
   threads,
-  thread_states,
+  threadStates,
   category,
   parent,
   categories,
@@ -45,7 +45,7 @@ export default function Show({
           title={category.name}
           description={category.description}
           actions={
-            category.is_staff_only ? undefined : (
+            category.isStaffOnly ? undefined : (
               <NewThreadLink categoryId={category.id} />
             )
           }
@@ -54,7 +54,7 @@ export default function Show({
         <ThreadListTabs basePath={path} active={order} />
         <ThreadList
           threads={threads.results}
-          states={thread_states}
+          states={threadStates}
           showCategory={subcategories.length > 0}
           emptyMessage="There are no threads in this category yet."
         />

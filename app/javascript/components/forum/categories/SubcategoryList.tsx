@@ -23,7 +23,7 @@ export function SubcategoryList({
               <span className={styles.description}>{category.description}</span>
             )}
             <span className={styles.count}>
-              {pluralize(category.threads_count, 'thread')}
+              {pluralize(category.threadsCount, 'thread')}
             </span>
           </Link>
         </li>

@@ -14,7 +14,7 @@ export function NewThreadModal() {
           target={{
             kind: 'new-thread',
             categories: newThread.categories,
-            tagSuggestions: newThread.tag_suggestions,
+            tagSuggestions: newThread.tagSuggestions,
             initialCategoryId: categoryId,
           }}
           draft={newThread.draft}

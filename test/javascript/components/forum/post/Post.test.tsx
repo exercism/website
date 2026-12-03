@@ -1,3 +1,4 @@
+/* eslint-disable testing-library/no-container, testing-library/no-node-access, testing-library/prefer-presence-queries -- These tests check markup that has no accessible role, such as which links point to a profile and the anchor id of a post. */
 import React from 'react'
 import { render, screen } from '@testing-library/react'
 import { Post } from '@/components/forum/post/Post'
@@ -28,16 +29,16 @@ function postBy(author: Partial<ForumUser>): ForumPost {
     number: 2,
     author: {
       handle: 'alice',
-      avatar_url: '/avatars/1/1',
+      avatarUrl: '/avatars/1/1',
       flair: null,
       reputation: '16',
-      profile_url: null,
+      profileUrl: null,
       ...author,
     },
-    reply_to_post_number: null,
-    content_html: '',
-    created_at: '2026-11-01T00:00:00Z',
-    is_resolution: false,
+    replyToPostNumber: null,
+    contentHTML: '',
+    createdAt: '2026-11-01T00:00:00Z',
+    isResolution: false,
   }
   return post as ForumPost
 }
@@ -74,7 +75,7 @@ describe('Post author', () => {
       <Post
         post={postBy({
           handle: 'iHiD',
-          profile_url: 'https://exercism.org/profiles/iHiD',
+          profileUrl: 'https://exercism.org/profiles/iHiD',
         })}
         thread={thread}
         viewerState={null}
@@ -108,7 +109,7 @@ describe('Deleted post', () => {
   it('shows a placeholder in its place, keeping its number', () => {
     const { container } = render(
       <Post
-        post={{ ...postBy({}), author: null, is_deleted: true }}
+        post={{ ...postBy({}), author: null, isDeleted: true }}
         thread={thread}
         viewerState={null}
       />
@@ -123,7 +124,7 @@ describe('Deleted post', () => {
   it('shows staff what it said, marked as deleted', () => {
     render(
       <Post
-        post={{ ...postBy({}), is_deleted: true }}
+        post={{ ...postBy({}), isDeleted: true }}
         thread={thread}
         viewerState={null}
       />

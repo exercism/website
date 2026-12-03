@@ -13,3 +13,11 @@ export function pluralize(
 ): string {
   return `${formatCount(count)} ${count === 1 ? singular : plural}`
 }
+
+// ["Maria"] -> "Maria", ["Maria", "Tomás", "Kenji"] -> "Maria, Tomás and Kenji"
+export function joinNames(names: string[]): string {
+  if (names.length <= 1) {
+    return names.join('')
+  }
+  return `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}`
+}

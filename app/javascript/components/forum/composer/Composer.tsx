@@ -5,6 +5,7 @@ import type {
   ForumCategory,
   ForumDraft,
   ForumThreadRef,
+  ForumTrack,
   ReplyTo,
 } from '@/components/forum/types'
 import { useDraft, type DraftStatus } from '@/hooks/forum/use-draft'
@@ -29,15 +30,18 @@ import { threadPath } from '@/utils/forum/urls'
 import { CategorySelect } from './CategorySelect'
 import { MarkdownEditor } from './MarkdownEditor'
 import { MarkdownPreview } from './MarkdownPreview'
-import { TagInput } from './TagInput'
+import { ExerciseSelect } from './ExerciseSelect'
+import { TrackSelect } from './TrackSelect'
 import styles from './Composer.module.css'
 
 export type ComposerTarget =
   | {
       kind: 'new-thread'
       categories: ForumCategory[]
-      tagSuggestions: string[]
+      tracks: ForumTrack[]
       initialCategoryId?: number
+      initialTrackSlug?: string | null
+      initialExerciseSlug?: string | null
     }
   | { kind: 'reply'; thread: ForumThreadRef; replyTo?: ReplyTo }
   | {
@@ -91,7 +95,8 @@ export function Composer({
   const {
     title,
     categoryId: categoryId,
-    tagNames: tags,
+    trackSlug,
+    exerciseSlug,
     contentMarkdown: content,
   } = data
   const setField = <K extends keyof ComposerData>(
@@ -238,13 +243,32 @@ export function Composer({
             />
           </div>
           <div>
-            <label htmlFor="composer-tags" className={styles.label}>
-              Tags
+            <label htmlFor="composer-track" className={styles.label}>
+              Track (optional)
             </label>
-            <TagInput
-              value={tags}
-              suggestions={target.tagSuggestions}
-              onChange={(names) => setField('tagNames', names)}
+            <TrackSelect
+              id="composer-track"
+              tracks={target.tracks}
+              value={trackSlug}
+              onChange={(slug) =>
+                setData((current) => ({
+                  ...current,
+                  trackSlug: slug,
+                  // An exercise belongs to one track.
+                  exerciseSlug: null,
+                }))
+              }
+            />
+          </div>
+          <div>
+            <label htmlFor="composer-exercise" className={styles.label}>
+              Exercise (optional)
+            </label>
+            <ExerciseSelect
+              id="composer-exercise"
+              trackSlug={trackSlug}
+              value={exerciseSlug}
+              onChange={(slug) => setField('exerciseSlug', slug)}
             />
           </div>
         </div>
@@ -360,7 +384,10 @@ function initialData(
     return {
       title: draft.title ?? '',
       categoryId: draft.categoryId ?? null,
-      tagNames: draft.tagNames ?? [],
+      trackSlug: knownTrack(target, draft.trackSlug),
+      exerciseSlug: knownTrack(target, draft.trackSlug)
+        ? draft.exerciseSlug ?? null
+        : null,
       contentMarkdown: draft.contentMarkdown ?? '',
     }
   }
@@ -368,9 +395,29 @@ function initialData(
     title: '',
     categoryId:
       target.kind === 'new-thread' ? target.initialCategoryId ?? null : null,
-    tagNames: [],
+    trackSlug:
+      target.kind === 'new-thread'
+        ? knownTrack(target, target.initialTrackSlug)
+        : null,
+    exerciseSlug:
+      target.kind === 'new-thread' &&
+      knownTrack(target, target.initialTrackSlug)
+        ? target.initialExerciseSlug ?? null
+        : null,
     contentMarkdown: initialContent(target),
   }
+}
+
+// A track slug from a link or an old draft is only used if the track is one the
+// composer offers.
+function knownTrack(
+  target: ComposerTarget,
+  slug: string | null | undefined
+): string | null {
+  if (target.kind !== 'new-thread' || !slug) {
+    return null
+  }
+  return target.tracks.some((track) => track.slug === slug) ? slug : null
 }
 
 function initialContent(target: ComposerTarget): string {
@@ -415,7 +462,8 @@ async function publish(
       const { thread } = await createThread({
         title: (data.title ?? '').trim(),
         categoryId: data.categoryId,
-        tagNames: data.tagNames,
+        trackSlug: data.trackSlug,
+        exerciseSlug: data.exerciseSlug,
         contentMarkdown,
       })
       router.visit(threadPath(thread))

@@ -84,7 +84,7 @@ The forum bar starts with a trail from the forum's front page to the page being 
 | A reply     | Forum › the thread's title › Reply                   |
 | Search, new | Forum › Search, Forum › New thread                   |
 
-On a phone the page's title is just below, so the trail shows only a link back to the page above (‹ C#).
+On a phone or a small tablet (under 900px) the page's title is just below, so the trail shows only a link back to the page above (‹ C#).
 
 ## Writes
 

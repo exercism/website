@@ -72,6 +72,25 @@ export function toggleWrap(
   return wrapSelection(text, start, end, before, after)
 }
 
+// Puts the selection in a fenced code block, with each fence on its own
+// line. It only adds the line breaks the fences need, so turning the block off
+// again gives back the text it started with.
+export function wrapInCodeBlock(
+  text: string,
+  start: number,
+  end: number
+): EditResult {
+  const atLineStart = start === 0 || text[start - 1] === '\n'
+  const atLineEnd = end === text.length || text[end] === '\n'
+  return wrapSelection(
+    text,
+    start,
+    end,
+    `${atLineStart ? '' : '\n'}\`\`\`\n`,
+    `\n\`\`\`${atLineEnd ? '' : '\n'}`
+  )
+}
+
 // Turns a link on or off. On: [text](https://) with "https://" selected, ready
 // to type over. Off: a selection inside [text](url) goes back to its text.
 export function toggleLink(
@@ -163,6 +182,114 @@ export function prefixLines(
 
 const DETAILS_SUMMARY = 'Summary'
 const DETAILS_PLACEHOLDER = 'Hidden content'
+
+export interface Range {
+  from: number
+  to: number
+}
+
+// Removes a format around the selection: everything in `outer` goes except
+// `keep`. For **bold** the outer range is the whole thing and `keep` the text
+// between the markers. For a link, `keep` is its text and the URL goes too.
+// The selection stays on the same text, or covers all of it if it was on a
+// part that went (a link's URL).
+export function unwrap(
+  text: string,
+  outer: Range,
+  keep: Range,
+  start: number,
+  end: number
+): EditResult {
+  const kept = text.slice(keep.from, keep.to)
+  const newText = text.slice(0, outer.from) + kept + text.slice(outer.to)
+  const inside = start >= keep.from && end <= keep.to
+  const shift = keep.from - outer.from
+  return {
+    text: newText,
+    selectionStart: inside ? start - shift : outer.from,
+    selectionEnd: inside ? end - shift : outer.from + kept.length,
+  }
+}
+
+export interface DetailsBlock {
+  // From "<details>" to the end of "</details>".
+  start: number
+  end: number
+  summary: string
+  body: string
+}
+
+const DETAILS_TAG = /<details\b[^>]*>|<\/details>/gi
+const SUMMARY = /^\s*<summary\b[^>]*>([\s\S]*?)<\/summary>/i
+
+// The innermost <details> block around the selection, if there is one. The
+// markdown parser sees its opening and closing tags as separate HTML blocks,
+// so the pairs are matched here.
+export function findDetailsBlock(
+  text: string,
+  start: number,
+  end: number
+): DetailsBlock | null {
+  const open: { start: number; end: number }[] = []
+  let found: DetailsBlock | null = null
+  for (const match of text.matchAll(DETAILS_TAG)) {
+    const at = match.index ?? 0
+    if (!match[0].startsWith('</')) {
+      open.push({ start: at, end: at + match[0].length })
+      continue
+    }
+    const opening = open.pop()
+    if (!opening || opening.start > start || at + match[0].length < end) {
+      continue
+    }
+    // Later pairs that hold the selection are outer ones, so the first wins.
+    if (!found) {
+      const inner = text.slice(opening.end, at)
+      const summary = SUMMARY.exec(inner)
+      found = {
+        start: opening.start,
+        end: at + match[0].length,
+        summary: summary ? summary[1].trim() : '',
+        body: (summary ? inner.slice(summary[0].length) : inner).trim(),
+      }
+    }
+  }
+  return found
+}
+
+// Turns Details on or off. Off keeps the summary and the body as plain
+// paragraphs, except the placeholders that Details on put there, so on then
+// off gives back the text it started with.
+export function toggleDetails(
+  text: string,
+  start: number,
+  end: number
+): EditResult {
+  const block = findDetailsBlock(text, start, end)
+  if (!block) {
+    return wrapInDetails(text, start, end)
+  }
+  const kept = [block.summary, block.body]
+    .filter(
+      (part) =>
+        part !== '' && part !== DETAILS_SUMMARY && part !== DETAILS_PLACEHOLDER
+    )
+    .join('\n\n')
+  const before = text.slice(0, block.start).replace(/\n+$/, '')
+  const after = text.slice(block.end).replace(/^\n+/, '')
+  const joined = [before, kept, after].filter((part) => part !== '')
+  const newText = joined.join('\n\n')
+  const keptStart = before === '' ? 0 : before.length + 2
+  return {
+    text: newText,
+    selectionStart:
+      kept === '' ? Math.min(keptStart, newText.length) : keptStart,
+    selectionEnd:
+      kept === ''
+        ? Math.min(keptStart, newText.length)
+        : keptStart + kept.length,
+  }
+}
 
 // Wraps the selection, or a placeholder, in a collapsible <details> block, and
 // selects the summary so the author can type over it. The blank lines inside

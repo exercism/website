@@ -4,8 +4,9 @@ const ImportGlobPlugin = require('esbuild-plugin-import-glob')
 
 function build() {
   const env = require('./.config/env.json')
-  require('esbuild')
-    .build({
+  const esbuild = require('esbuild')
+  esbuild
+    .context({
       entryPoints: [
         './app/javascript/packs/application.tsx',
         './app/javascript/packs/core.tsx',
@@ -22,7 +23,6 @@ function build() {
       // chunkNames: '[name]-[hash]-1',
       splitting: true,
       minify: process.env.NODE_ENV === 'production',
-      watch: process.argv.includes('--watch'),
       outdir: '.built-assets',
       tsconfig: './tsconfig.json',
       target: 'es2022',
@@ -37,6 +37,14 @@ function build() {
         }"`,
       },
       plugins: [ImportGlobPlugin.default()],
+    })
+    .then(async (ctx) => {
+      if (process.argv.includes('--watch')) {
+        await ctx.watch()
+      } else {
+        await ctx.rebuild()
+        await ctx.dispose()
+      }
     })
     .catch(() => process.exit(1))
 }

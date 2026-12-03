@@ -12,11 +12,11 @@ class Forum::HomeControllerTest < ActionDispatch::IntegrationTest
 
     assert_response :ok
     assert_inertia_component "Forum/Home/Index"
-    assert_inertia_props(viewer: nil, thread_states: {}, order: "latest", filter: nil)
+    assert_inertia_props(viewer: nil, threadStates: {}, order: "latest", filter: nil)
     assert_equal([thread.id], inertia.props[:threads][:results].map { |t| t[:id] })
     assert_equal(["General"], inertia.props[:categories].map { |c| c[:name] })
     assert_equal(["ruby"], inertia.props[:tags].map { |t| t[:name] })
-    assert_no_inertia_prop :new_thread
+    assert_no_inertia_prop :newThread
   end
 
   test "orders by top and pages" do
@@ -35,10 +35,10 @@ class Forum::HomeControllerTest < ActionDispatch::IntegrationTest
 
     get forum_root_path
 
-    assert_inertia_props(viewer: { handle: @current_user.handle, is_onboarded: true })
+    assert_inertia_props(viewer: { handle: @current_user.handle, isOnboarded: true })
     assert_equal(
-      { "last_read_post_number" => 1, "unread_count" => 2, "is_new" => false },
-      inertia.props[:thread_states][thread.id.to_s]
+      { "lastReadPostNumber" => 1, "unreadCount" => 2, "isNew" => false },
+      inertia.props[:threadStates][thread.id.to_s]
     )
   end
 
@@ -92,7 +92,7 @@ class Forum::HomeControllerTest < ActionDispatch::IntegrationTest
     get forum_root_path
 
     assert_response :ok
-    assert_inertia_props(viewer: { handle: @current_user.handle, is_onboarded: false })
+    assert_inertia_props(viewer: { handle: @current_user.handle, isOnboarded: false })
   end
 
   test "lists the staff-only categories for staff" do
@@ -112,9 +112,9 @@ class Forum::HomeControllerTest < ActionDispatch::IntegrationTest
     get forum_root_path
     inertia_reload_only :new_thread
 
-    new_thread = inertia.props[:new_thread]
+    new_thread = inertia.props[:newThread]
     assert_equal([category.id], new_thread[:categories].map { |c| c[:id] })
-    assert_equal [], new_thread[:tag_suggestions]
+    assert_equal [], new_thread[:tagSuggestions]
     assert_equal "Half a title", new_thread[:draft][:title]
   end
 
@@ -129,7 +129,7 @@ class Forum::HomeControllerTest < ActionDispatch::IntegrationTest
     get forum_root_path
     inertia_reload_only :new_thread
 
-    assert_equal({ "categories" => [], "tag_suggestions" => %w[go ruby], "draft" => nil }, inertia.props[:new_thread])
+    assert_equal({ "categories" => [], "tagSuggestions" => %w[go ruby], "draft" => nil }, inertia.props[:newThread])
   end
 
   test "retrieves the threads once for a page, and not for a visit that doesn't ask for them" do
@@ -147,7 +147,7 @@ class Forum::HomeControllerTest < ActionDispatch::IntegrationTest
     inertia_reload_only :threads, :thread_states, :order, :filter
 
     assert_inertia_props(order: "latest", filter: "new")
-    assert_equal 2, inertia.props[:threads][:meta][:current_page]
+    assert_equal 2, inertia.props[:threads][:meta][:currentPage]
 
     get forum_root_path(order: "top", page: 2)
     inertia_reload_only :threads, :thread_states, :order, :filter
@@ -172,5 +172,7 @@ class Forum::HomeControllerTest < ActionDispatch::IntegrationTest
   end
 
   private
-  def inertia_headers = { "X-Inertia" => "true", "X-Requested-With" => "XMLHttpRequest" }
+  def inertia_headers
+    { "X-Inertia" => "true", "X-Inertia-Version" => InertiaRails.configuration.version, "X-Requested-With" => "XMLHttpRequest" }
+  end
 end

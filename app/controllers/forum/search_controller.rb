@@ -2,9 +2,11 @@
 # cached. Otherwise anyone could fill the cache.
 class Forum::SearchController < Forum::BaseController
   before_action :use_category!
+  inertia_ssr!
 
   def index
-    render inertia: "Forum/Search/Index", props: {
+    render_inertia "Forum/Search/Index", props: {
+      meta: forum_meta("Search the forum", canonical_path: nil),
       results: -> { results },
       categories: -> { Forum::SerializeCategories.(Forum::Category.public_only) },
       query: { q: query, category: params[:category].presence, tag: params[:tag].presence, resolved: resolved? }

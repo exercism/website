@@ -15,7 +15,7 @@ import { PageHead } from '@/inertia/PageHead'
 
 export default function Show({
   threads,
-  thread_states,
+  threadStates,
   tag,
   categories,
   tags,
@@ -41,7 +41,7 @@ export default function Show({
         <ThreadListTabs basePath={path} active={order} />
         <ThreadList
           threads={threads.results}
-          states={thread_states}
+          states={threadStates}
           emptyMessage="There are no threads with this tag yet."
         />
         <Pagination

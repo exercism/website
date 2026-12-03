@@ -16,18 +16,18 @@ export function ThreadStateMarker({
   if (!state) {
     return null
   }
-  if (state.is_new) {
+  if (state.isNew) {
     return <span className={styles.new}>New</span>
   }
-  if (state.unread_count > 0) {
-    const firstUnread = (state.last_read_post_number ?? 0) + 1
+  if (state.unreadCount > 0) {
+    const firstUnread = (state.lastReadPostNumber ?? 0) + 1
     return (
       <Link
         href={threadPath(thread, firstUnread)}
         className={styles.unread}
-        aria-label={`${state.unread_count} unread posts`}
+        aria-label={`${state.unreadCount} unread posts`}
       >
-        {state.unread_count}
+        {state.unreadCount}
       </Link>
     )
   }

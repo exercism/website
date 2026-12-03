@@ -28,18 +28,18 @@ interface PostProps {
 
 export function Post({ post, thread, viewerState, replyToHandle }: PostProps) {
   // Only staff get a deleted post's content and author.
-  if (post.is_deleted && !post.author) {
+  if (post.isDeleted && !post.author) {
     return <DeletedPostPlaceholder post={post} />
   }
 
-  const isResolution = post.is_resolution
+  const isResolution = post.isResolution
   const author = userOrDeleted(post.author)
 
   return (
     <article
       id={`post-${post.number}`}
       className={`${styles.post} ${isResolution ? styles.resolution : ''} ${
-        post.is_deleted ? styles.deleted : ''
+        post.isDeleted ? styles.deleted : ''
       }`}
       data-post-number={post.number}
       data-post-id={post.id}
@@ -48,8 +48,8 @@ export function Post({ post, thread, viewerState, replyToHandle }: PostProps) {
       <AuthorAvatar author={author} />
       <div className={styles.body}>
         <header className={styles.header}>
-          {author.profile_url ? (
-            <a href={author.profile_url} className={styles.handle}>
+          {author.profileUrl ? (
+            <a href={author.profileUrl} className={styles.handle}>
               <AuthorHandle author={author} />
             </a>
           ) : (
@@ -58,13 +58,13 @@ export function Post({ post, thread, viewerState, replyToHandle }: PostProps) {
             </span>
           )}
           {post.author && <Reputation value={post.author.reputation} />}
-          {post.reply_to_post_number && post.reply_to_post_number > 1 && (
+          {post.replyToPostNumber && post.replyToPostNumber > 1 && (
             <Link
-              href={threadPath(thread, post.reply_to_post_number)}
+              href={threadPath(thread, post.replyToPostNumber)}
               only={THREAD_POSTS_PROPS}
               className={styles.replyTo}
             >
-              replying to {replyToHandle ?? `#${post.reply_to_post_number}`}
+              replying to {replyToHandle ?? `#${post.replyToPostNumber}`}
             </Link>
           )}
           <span className={styles.spacer} />
@@ -76,18 +76,18 @@ export function Post({ post, thread, viewerState, replyToHandle }: PostProps) {
             only={THREAD_POSTS_PROPS}
             className={styles.timestamp}
           >
-            <RelativeTime iso={post.created_at} />
+            <RelativeTime iso={post.createdAt} />
           </Link>
         </header>
-        {post.is_deleted && (
+        {post.isDeleted && (
           <p className={styles.deletedNote}>
             This post was deleted by its author. Only staff can see it.
           </p>
         )}
-        <MarkdownContent html={post.content_html} />
+        <MarkdownContent html={post.contentHTML} />
         <footer className={styles.footer}>
           <PostEditedNote post={post} />
-          {!post.is_deleted && (
+          {!post.isDeleted && (
             <PostActions
               post={post}
               thread={thread}
@@ -128,15 +128,13 @@ function AuthorHandle({ author }: { author: ForumUser }) {
 
 // Users without a public profile have no page to link to.
 function AuthorAvatar({ author }: { author: ForumUser }) {
-  const avatar = (
-    <Avatar src={author.avatar_url} className="w-[44px] h-[44px]" />
-  )
-  if (!author.profile_url) {
+  const avatar = <Avatar src={author.avatarUrl} className="w-[44px] h-[44px]" />
+  if (!author.profileUrl) {
     return <span className={styles.avatar}>{avatar}</span>
   }
   return (
     <a
-      href={author.profile_url}
+      href={author.profileUrl}
       className={styles.avatar}
       aria-hidden="true"
       tabIndex={-1}

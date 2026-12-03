@@ -17,7 +17,7 @@ const target = {
 describe('ReplyLink', () => {
   beforeEach(() => {
     jest.clearAllMocks()
-    mockUseViewer.mockReturnValue({ handle: 'iHiD', is_onboarded: true })
+    mockUseViewer.mockReturnValue({ handle: 'iHiD', isOnboarded: true })
   })
 
   it('links to the standalone reply page', () => {
@@ -52,7 +52,7 @@ describe('ReplyLink', () => {
     expect(openReplyDock).not.toHaveBeenCalled()
   })
 
-  it.each([null, { handle: 'new', is_onboarded: false }])(
+  it.each([null, { handle: 'new', isOnboarded: false }])(
     "follows the link for a visitor who can't post (%o)",
     (viewer) => {
       mockUseViewer.mockReturnValue(viewer)

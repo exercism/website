@@ -24,7 +24,7 @@ export function ReplyLink({ target, className, children }: ReplyLinkProps) {
   const viewer = useViewer()
 
   const handleClick = (event: MouseEvent<HTMLAnchorElement>) => {
-    if (!viewer?.is_onboarded || !isPlainLeftClick(event)) {
+    if (!viewer?.isOnboarded || !isPlainLeftClick(event)) {
       return
     }
     event.preventDefault()

@@ -48,19 +48,19 @@ const thread = {
   id: 71,
   slug: 'welcome',
   title: 'Welcome',
-  is_closed: false,
+  isClosed: false,
 } as ForumThread
 const post = {
   id: 200,
   number: 5,
   author: { handle: 'alice' },
-  is_resolution: false,
+  isResolution: false,
 } as ForumPost
 const viewerState: ThreadViewerState = {
-  liked_post_ids: [],
-  editable_post_ids: [200],
-  deletable_post_ids: [],
-  can_mark_resolution: true,
+  likedPostIds: [],
+  editablePostIds: [200],
+  deletablePostIds: [],
+  canMarkResolution: true,
 }
 
 describe('PostActions', () => {
@@ -86,7 +86,7 @@ describe('PostActions', () => {
     ;(unmarkResolution as jest.Mock).mockResolvedValue(result)
     render(
       <PostActions
-        post={{ ...post, is_resolution: true }}
+        post={{ ...post, isResolution: true }}
         thread={thread}
         viewerState={viewerState}
       />
@@ -121,7 +121,7 @@ describe('PostActions', () => {
     render(
       <PostActions
         post={post}
-        thread={{ ...thread, is_closed: true }}
+        thread={{ ...thread, isClosed: true }}
         viewerState={viewerState}
       />
     )
@@ -130,13 +130,13 @@ describe('PostActions', () => {
   })
 
   it('deletes a reply after confirming', async () => {
-    const result = { post: { ...post, is_deleted: true }, thread }
+    const result = { post: { ...post, isDeleted: true }, thread }
     ;(deletePost as jest.Mock).mockResolvedValue(result)
     render(
       <PostActions
         post={post}
         thread={thread}
-        viewerState={{ ...viewerState, deletable_post_ids: [200] }}
+        viewerState={{ ...viewerState, deletablePostIds: [200] }}
       />
     )
 
@@ -156,7 +156,7 @@ describe('PostActions', () => {
       <PostActions
         post={{ ...post, number: 1 }}
         thread={thread}
-        viewerState={{ ...viewerState, deletable_post_ids: [200] }}
+        viewerState={{ ...viewerState, deletablePostIds: [200] }}
       />
     )
 
@@ -182,9 +182,9 @@ describe('PostActions', () => {
   it('has no actions on a deleted post', () => {
     render(
       <PostActions
-        post={{ ...post, is_deleted: true }}
+        post={{ ...post, isDeleted: true }}
         thread={thread}
-        viewerState={{ ...viewerState, editable_post_ids: [] }}
+        viewerState={{ ...viewerState, editablePostIds: [] }}
       />
     )
 

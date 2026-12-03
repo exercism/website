@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useRef, useState } from 'react'
 import toast from 'react-hot-toast'
 import { Annotation, EditorState, Prec } from '@codemirror/state'
 import {
+  drawSelection,
   EditorView,
   keymap,
   placeholder as placeholderExtension,
@@ -270,6 +271,9 @@ export function MarkdownEditor({
             ])
           ),
           history(),
+          // CodeMirror draws the cursor and the selection itself, so they
+          // look the same in every browser and the cursor is one line tall.
+          drawSelection(),
           keymap.of([...defaultKeymap, ...historyKeymap]),
           // Lists and quotes carry on when Enter is pressed in them.
           markdown(),

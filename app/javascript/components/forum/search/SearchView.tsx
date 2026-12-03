@@ -1,9 +1,8 @@
 import React from 'react'
 import type { SearchIndexProps } from '@/components/forum/types'
 import { pluralize } from '@/utils/forum/format'
-import { forumPath, searchPath, withPage } from '@/utils/forum/urls'
+import { searchPath, withPage } from '@/utils/forum/urls'
 import { Pagination } from '../common/Pagination'
-import { Breadcrumbs } from '../layout/Breadcrumbs'
 import { PageHeading } from '../layout/PageHeading'
 import { SearchForm } from './SearchForm'
 import { SearchResults } from './SearchResults'
@@ -17,7 +16,6 @@ export function SearchView({
 }: SearchIndexProps) {
   return (
     <div className={styles.page}>
-      <Breadcrumbs crumbs={[{ label: 'Forum', href: forumPath() }]} />
       <PageHeading title="Search the forum" />
       <SearchForm categories={categories} tracks={tracks} query={query} />
       {results === null && (

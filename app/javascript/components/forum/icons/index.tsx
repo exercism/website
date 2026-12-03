@@ -66,6 +66,14 @@ export function ChevronDownIcon({ className }: IconProps) {
   )
 }
 
+export function ChevronLeftIcon({ className }: IconProps) {
+  return (
+    <StrokeIcon className={className}>
+      <path d="m15 18-6-6 6-6" />
+    </StrokeIcon>
+  )
+}
+
 export function CheckIcon({ className }: IconProps) {
   return (
     <StrokeIcon className={className}>

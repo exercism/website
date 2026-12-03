@@ -53,6 +53,10 @@ A thread can name the website's `Track` (`track_id`) and an `Exercise` (`exercis
 
 The cards on the left are "All threads" and each category, with its description and a count of the threads that match the `mine` filter (`Forum::Thread::CountByCategory`). When Building Exercism is selected, its areas show as chips in its card, and "All areas" is the parent. When the selected category is `track_specific`, a track dropdown shows in its card. Choosing a category resets the track, and keeps `mine`, the order and the personal list. On a phone the cards fold behind a "Categories and filters" button.
 
+Each top-level category has its own colour and icon, set by its slug in `components/forum/categories/category-tone.ts`, and an area takes its parent's. The colour shows on the category's card and as the dot before its name on each thread. The colours are mid-tones that read on both the light and the dark theme, so they have no per-theme values. A thread row shows its track as a label, and shows nothing for a thread with no track.
+
+The forum bar's New thread button is the only one on the list page. On a list of one category it starts the thread in that category and track, unless only moderators can start threads there.
+
 `Forum::Thread::Filter` makes the query for all the filters, `Retrieve` orders and pages it, and `CountByCategory` counts. A signed-out visitor's list has no `mine` or personal list, so it is public and cached.
 
 The Latest, Top, Unread and New options are a small control in the list's header.
@@ -65,7 +69,9 @@ The Latest, Top, Unread and New options are a small control in the list's header
 
 The box beside the thread (`ThreadGlance`) shows where the thread belongs (category, track and exercise), its status with a link to the resolution, who started it and when, its posts, views and likes, the last poster, the first few people who posted (the `participants` prop, from `Forum::SerializeThreadParticipants`) and the Watch button. On a phone it is a compact block above the first post. The breadcrumb above the title is Forum, the category, its area, then the track. Each breadcrumb links to the list filtered that way.
 
-For moderators the box has dropdowns in place of the links. `moderation` has the categories and tracks they offer, and is null for everyone else. Each change goes to `PATCH /api/v2/forum/threads/:id` and the page shows the thread that comes back (`threadChanged`). The exercise dropdown lists the exercises of the thread's track, from `GET /api/v2/forum/tracks/:slug/exercises`.
+For moderators the box has dropdowns in place of the links. `moderation` has the categories and tracks they offer, and is null for everyone else. Each change goes to `PATCH /api/v2/forum/threads/:id` and the page shows the thread that comes back (`threadChanged`). The exercise dropdown lists the exercises of the thread's track, from `GET /api/v2/forum/tracks/:slug/exercises`. Each dropdown sits under its label at the box's full width.
+
+The forum's dropdowns (the website's track dropdown and native selects in `.c-select`) use `components/forum/common/Fields.module.css`. It keeps them inside narrow columns, cuts long names with an ellipsis, and gives them all the same 48px height.
 
 ## Writes
 

@@ -35,8 +35,12 @@
 }
 
 .resolved {
+    padding: 0 6px;
+    border-radius: 4px;
+    background: var(--backgroundColorConceptMastered);
     font-size: 12px;
     font-weight: 600;
+    line-height: 20px;
     color: var(--textColorProgressTextCompleted);
 }
 
@@ -46,7 +50,13 @@
 }
 
 .excerpt {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
+    max-width: 80ch;
     font-size: 15px;
+    line-height: 1.55;
     color: var(--textColor5);
 
     mark {

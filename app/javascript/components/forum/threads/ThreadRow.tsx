@@ -7,7 +7,7 @@ import { formatCount } from '@/utils/forum/format'
 import { threadPath } from '@/utils/forum/urls'
 import { userOrDeleted } from '@/utils/forum/users'
 import { CategoryLabel } from '../categories/CategoryLabel'
-import { TagPill } from '../tags/TagPill'
+import { TrackLabel } from './TrackLabel'
 import { ThreadStateMarker } from './ThreadStateMarker'
 import styles from './ThreadRow.module.css'
 
@@ -46,9 +46,8 @@ export function ThreadRow({ thread, state, showCategory }: ThreadRowProps) {
           </div>
           <div className={styles.meta}>
             {showCategory && <CategoryLabel category={thread.category} />}
-            {thread.tags.map((tag) => (
-              <TagPill key={tag} tag={tag} />
-            ))}
+            <TrackLabel track={thread.track} />
+            <span className={styles.author}>Started by {author.handle}</span>
           </div>
         </div>
       </div>

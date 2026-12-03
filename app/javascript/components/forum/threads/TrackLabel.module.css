@@ -1,0 +1,8 @@
+.label {
+    padding: 0 8px;
+    border-radius: 999px;
+    background: var(--backgroundColorD);
+    font-size: 13px;
+    line-height: 20px;
+    color: var(--textColor5);
+}

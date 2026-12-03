@@ -15,7 +15,7 @@ export function ForumBar() {
 
   return (
     <div className={styles.bar}>
-      <div className={styles.inner}>
+      <div className={`lg-container ${styles.inner}`}>
         <Link href={forumPath()} className={styles.title}>
           Forum
         </Link>

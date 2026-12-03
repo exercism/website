@@ -1,5 +1,11 @@
 import React from 'react'
-import { fireEvent, render, screen, waitFor } from '@testing-library/react'
+import {
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from '@testing-library/react'
 import { Composer } from '@/components/forum/composer/Composer'
 import type { ForumCategory } from '@/components/forum/types'
 import { createThread } from '@/utils/forum/api'
@@ -63,9 +69,22 @@ const category = (id: number, name: string): ForumCategory => ({
 })
 
 const tracks = [
-  { slug: 'python', title: 'Python' },
-  { slug: 'ruby', title: 'Ruby' },
+  {
+    slug: 'python',
+    title: 'Python',
+    iconUrl: 'https://example.test/python.svg',
+  },
+  { slug: 'ruby', title: 'Ruby', iconUrl: 'https://example.test/ruby.svg' },
 ]
+
+function trackPicker() {
+  return screen.getByRole('group', { name: 'Track (optional)' })
+}
+
+function chooseTrack(name: RegExp) {
+  fireEvent.click(within(trackPicker()).getByRole('button'))
+  fireEvent.click(within(trackPicker()).getByRole('radio', { name }))
+}
 
 function renderComposer(
   extra: Partial<{
@@ -93,14 +112,14 @@ describe('Composer track and exercise', () => {
   it('starts with the track and exercise from the link', () => {
     renderComposer({ initialTrackSlug: 'python', initialExerciseSlug: 'bob' })
 
-    expect(screen.getByLabelText('Track (optional)')).toHaveValue('python')
+    expect(trackPicker()).toHaveTextContent('Python')
     expect(screen.getByLabelText('Exercise (optional)')).toHaveValue('bob')
   })
 
   it('starts with no track when the link names one that is not offered', () => {
     renderComposer({ initialTrackSlug: 'nope', initialExerciseSlug: 'bob' })
 
-    expect(screen.getByLabelText('Track (optional)')).toHaveValue('')
+    expect(trackPicker()).toHaveTextContent('General (no track)')
     expect(screen.getByLabelText('Exercise (optional)')).toBeDisabled()
   })
 
@@ -110,9 +129,7 @@ describe('Composer track and exercise', () => {
     expect(screen.getByLabelText('Exercise (optional)')).toHaveTextContent(
       'Sieve'
     )
-    fireEvent.change(screen.getByLabelText('Track (optional)'), {
-      target: { value: 'ruby' },
-    })
+    chooseTrack(/Ruby/)
 
     expect(screen.getByLabelText('Exercise (optional)')).toHaveValue('')
   })

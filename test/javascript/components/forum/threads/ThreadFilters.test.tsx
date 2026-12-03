@@ -54,8 +54,12 @@ const building = category(4, 'Building', {
 })
 const categories = [category(1, 'Using', { isTrackSpecific: true }), building]
 const tracks = [
-  { slug: 'python', title: 'Python' },
-  { slug: 'ruby', title: 'Ruby' },
+  {
+    slug: 'python',
+    title: 'Python',
+    iconUrl: 'https://example.test/python.svg',
+  },
+  { slug: 'ruby', title: 'Ruby', iconUrl: 'https://example.test/ruby.svg' },
 ]
 
 function renderFilters(
@@ -123,7 +127,7 @@ describe('ThreadFilters', () => {
     renderFilters({ category: categories[0] })
 
     expect(screen.queryByRole('group', { name: /Areas/ })).toBeNull()
-    expect(screen.getAllByRole('combobox')).toHaveLength(1)
+    expect(screen.getAllByRole('group', { name: 'Track' })).toHaveLength(1)
   })
 
   it('shows no track filter when the category is not about tracks', () => {
@@ -132,15 +136,16 @@ describe('ThreadFilters', () => {
       category: category(1, 'Off-topic'),
     })
 
-    expect(screen.queryByRole('combobox')).toBeNull()
+    expect(screen.queryByRole('group', { name: 'Track' })).toBeNull()
   })
 
   it('changes the track with a partial reload of the list', () => {
     renderFilters({ category: categories[0] })
 
-    fireEvent.change(screen.getByRole('combobox'), {
-      target: { value: 'general' },
-    })
+    const picker = screen.getByRole('group', { name: 'Track' })
+    expect(picker).toHaveTextContent('Any track')
+    fireEvent.click(within(picker).getByRole('button'))
+    fireEvent.click(within(picker).getByRole('radio', { name: /General/ }))
 
     expect(router.get).toHaveBeenCalledWith(
       '/forum/c/using?track=general',

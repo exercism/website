@@ -109,6 +109,12 @@ Every forum page and component must work at phone, tablet and desktop widths. Ch
 
 Every page sets `layout = forumLayout`. Inertia keeps `ForumLayout` mounted between pages. It holds the forum bar, the reply dock, the new-thread modal and the toasts.
 
+## Images from other sites
+
+A post can take an image from another site (`![](https://elsewhere/x.png)` or an `<img src>`). Until we have a copy, the post shows that image as a link, so the reader's browser never calls the other site (`Forum::Post::LinkRemoteImages`, run by `RenderMarkdown`). After a post is created or edited, `Forum::Post::CopyRemoteImages` runs in a Sidekiq job on the `background` queue. It downloads each image (up to 10 a post) with `Forum::Upload::FetchRemoteImage`, saves it with `Forum::Upload::Create` (so SVGs become PNGs and the usual size and type limits apply), and rewrites the post's markdown and HTML to the upload's URL. The rewrite makes no revision and leaves `edited_at` alone. If an image can't be copied, the markdown keeps the original address and the post keeps showing a link.
+
+`FetchRemoteImage` guards against server-side request forgery. It allows only http and https on ports 80 and 443. It resolves the host and refuses any address that isn't public (private, loopback, link-local such as the cloud metadata address, shared, multicast and reserved ranges, and IPv4 addresses written inside IPv6). It connects to the address it checked, and applies the same checks to each of at most 3 redirects. It has timeouts, a size cap while the body streams in, and a content type check.
+
 ## The composer
 
 `components/forum/composer/Composer.tsx` writes new threads, replies and edits. Its `target` says which.

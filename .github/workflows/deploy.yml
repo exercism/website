@@ -71,7 +71,7 @@ jobs:
       ###############
       ###############
       - name: Checkout
-        uses: actions/checkout@8e5e7e5ab8b370d6c329ec480221332ada57f0ab
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       # The gha cache backend below is unavailable to the default docker
       # driver, so the builds run on a docker-container builder.
@@ -79,7 +79,7 @@ jobs:
         uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069
 
       - name: Configure AWS credentials
-        uses: aws-actions/configure-aws-credentials@e1e17a757e536f70e52b5a12b2e8d1d1c60e04ef
+        uses: aws-actions/configure-aws-credentials@dc15517bef6b1d2dbba9c6871a971c61ecfbc08e # v6.3.2
         with:
           aws-access-key-id: ${{ secrets.AWS_DEPLOY_ACCESS_KEY_ID }}
           aws-secret-access-key: ${{ secrets.AWS_DEPLOY_SECRET_ACCESS_KEY }}
@@ -87,7 +87,7 @@ jobs:
 
       - name: Login to Amazon ECR
         id: login_to_ecr
-        uses: aws-actions/amazon-ecr-login@2f9f10ea3fa2eed41ac443fee8bfbd059af2d0a4
+        uses: aws-actions/amazon-ecr-login@7290e214a610b32bc0eef81748948b6d466a8783 # v2.2.0
 
       #########################
       #########################
@@ -195,7 +195,7 @@ jobs:
 
       - name: Update website | puma container
         id: update_definition_for_website_puma
-        uses: aws-actions/amazon-ecs-render-task-definition@61b0c00c3743b70987a73a1faf577f0d167d1574
+        uses: aws-actions/amazon-ecs-render-task-definition@8d79160660ad39c402a16e5fc7cd2a32e8f7d6b7 # v1.9.1
         with:
           task-definition: website-task-definition.json
           container-name: puma
@@ -203,7 +203,7 @@ jobs:
 
       - name: Update website | nginx container
         id: update_definition_for_website_nginx
-        uses: aws-actions/amazon-ecs-render-task-definition@61b0c00c3743b70987a73a1faf577f0d167d1574
+        uses: aws-actions/amazon-ecs-render-task-definition@8d79160660ad39c402a16e5fc7cd2a32e8f7d6b7 # v1.9.1
         with:
           task-definition: ${{ steps.update_definition_for_website_puma.outputs.task-definition }}
           container-name: nginx
@@ -212,7 +212,7 @@ jobs:
       # Push the new definition up to ECS and deploy the new service from it
       - name: Deploy Website
         id: deploy_website
-        uses: aws-actions/amazon-ecs-deploy-task-definition@df9643053eda01f169e64a0e60233aacca83799a
+        uses: aws-actions/amazon-ecs-deploy-task-definition@a00d4d57ac0de1a99b39fe469f3d898d38717c2b # v2.6.4
         with:
           task-definition: ${{ steps.update_definition_for_website_nginx.outputs.task-definition }}
           service: ${{ env.website_service_name }}
@@ -234,7 +234,7 @@ jobs:
 
       - name: Update api | puma container
         id: update_definition_for_api_puma
-        uses: aws-actions/amazon-ecs-render-task-definition@61b0c00c3743b70987a73a1faf577f0d167d1574
+        uses: aws-actions/amazon-ecs-render-task-definition@8d79160660ad39c402a16e5fc7cd2a32e8f7d6b7 # v1.9.1
         with:
           task-definition: api-task-definition.json
           container-name: puma
@@ -242,7 +242,7 @@ jobs:
 
       - name: Update api | nginx container
         id: update_definition_for_api_nginx
-        uses: aws-actions/amazon-ecs-render-task-definition@61b0c00c3743b70987a73a1faf577f0d167d1574
+        uses: aws-actions/amazon-ecs-render-task-definition@8d79160660ad39c402a16e5fc7cd2a32e8f7d6b7 # v1.9.1
         with:
           task-definition: ${{ steps.update_definition_for_api_puma.outputs.task-definition }}
           container-name: nginx
@@ -251,7 +251,7 @@ jobs:
       # Push the new definition up to ECS and deploy the new service from it
       - name: Deploy API
         id: deploy_api
-        uses: aws-actions/amazon-ecs-deploy-task-definition@df9643053eda01f169e64a0e60233aacca83799a
+        uses: aws-actions/amazon-ecs-deploy-task-definition@a00d4d57ac0de1a99b39fe469f3d898d38717c2b # v2.6.4
         with:
           task-definition: ${{ steps.update_definition_for_api_nginx.outputs.task-definition }}
           service: ${{ env.api_service_name }}
@@ -273,7 +273,7 @@ jobs:
 
       - name: Update anycable | anycable_ruby container
         id: update_definition_for_anycable_ruby
-        uses: aws-actions/amazon-ecs-render-task-definition@61b0c00c3743b70987a73a1faf577f0d167d1574
+        uses: aws-actions/amazon-ecs-render-task-definition@8d79160660ad39c402a16e5fc7cd2a32e8f7d6b7 # v1.9.1
         with:
           task-definition: anycable-task-definition.json
           container-name: anycable_ruby
@@ -281,7 +281,7 @@ jobs:
 
       - name: Update anycable | anycable_go container
         id: update_definition_for_anycable_go
-        uses: aws-actions/amazon-ecs-render-task-definition@61b0c00c3743b70987a73a1faf577f0d167d1574
+        uses: aws-actions/amazon-ecs-render-task-definition@8d79160660ad39c402a16e5fc7cd2a32e8f7d6b7 # v1.9.1
         with:
           task-definition: ${{ steps.update_definition_for_anycable_ruby.outputs.task-definition }}
           container-name: anycable_go
@@ -289,7 +289,7 @@ jobs:
 
       - name: Update anycable | nginx container
         id: update_definition_for_anycable_nginx
-        uses: aws-actions/amazon-ecs-render-task-definition@61b0c00c3743b70987a73a1faf577f0d167d1574
+        uses: aws-actions/amazon-ecs-render-task-definition@8d79160660ad39c402a16e5fc7cd2a32e8f7d6b7 # v1.9.1
         with:
           task-definition: ${{ steps.update_definition_for_anycable_go.outputs.task-definition }}
           container-name: nginx
@@ -298,7 +298,7 @@ jobs:
       # Push the new definition up to ECS and deploy the new service from it
       - name: Deploy Anycable
         id: deploy_anycable
-        uses: aws-actions/amazon-ecs-deploy-task-definition@df9643053eda01f169e64a0e60233aacca83799a
+        uses: aws-actions/amazon-ecs-deploy-task-definition@a00d4d57ac0de1a99b39fe469f3d898d38717c2b # v2.6.4
         with:
           task-definition: ${{ steps.update_definition_for_anycable_nginx.outputs.task-definition }}
           service: ${{ env.anycable_service_name }}
@@ -410,7 +410,7 @@ jobs:
       # Set puma to rails
       - name: Update the sidekiq definition
         id: update_definition_for_sidekiq
-        uses: aws-actions/amazon-ecs-render-task-definition@61b0c00c3743b70987a73a1faf577f0d167d1574
+        uses: aws-actions/amazon-ecs-render-task-definition@8d79160660ad39c402a16e5fc7cd2a32e8f7d6b7 # v1.9.1
         with:
           task-definition: sidekiq-task-definition.json
           container-name: sidekiq
@@ -418,7 +418,7 @@ jobs:
 
       # Push the new definition up to ECS and deploy a new service from it.
       - name: Deploy Sidekiq
-        uses: aws-actions/amazon-ecs-deploy-task-definition@df9643053eda01f169e64a0e60233aacca83799a
+        uses: aws-actions/amazon-ecs-deploy-task-definition@a00d4d57ac0de1a99b39fe469f3d898d38717c2b # v2.6.4
         with:
           # Ensure this is the final step in the daisy-chain above
           task-definition: ${{ steps.update_definition_for_sidekiq.outputs.task-definition }}

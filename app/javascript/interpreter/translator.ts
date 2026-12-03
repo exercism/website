@@ -12,7 +12,7 @@ import systemLangPack from './locales/system/translation.json'
 i18n.init({
   debug: DEBUG,
   lng: DEFAULT_LANGUAGE,
-  initImmediate: false,
+  initAsync: false,
 })
 i18next.addResourceBundle('system', 'translation', systemLangPack)
 i18next.addResourceBundle('en', 'translation', enLangPack)

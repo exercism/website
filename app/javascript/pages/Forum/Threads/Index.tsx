@@ -5,10 +5,7 @@ import { ForumColumns } from '@/components/forum/layout/ForumColumns'
 import { MineFilter } from '@/components/forum/threads/MineFilter'
 import { ThreadFilters } from '@/components/forum/threads/ThreadFilters'
 import { ThreadList } from '@/components/forum/threads/ThreadList'
-import {
-  ThreadListTabs,
-  type ThreadListTab,
-} from '@/components/forum/threads/ThreadListTabs'
+import { ThreadListTabs } from '@/components/forum/threads/ThreadListTabs'
 import type {
   ForumCategory,
   ForumTrack,
@@ -17,7 +14,7 @@ import type {
 } from '@/components/forum/types'
 import { useViewer } from '@/hooks/forum/use-viewer'
 import { THREAD_LIST_PROPS } from '@/utils/forum/partial-reloads'
-import { threadListPath } from '@/utils/forum/urls'
+import { threadListPath, threadListTabPath } from '@/utils/forum/urls'
 import { PageHead } from '@/inertia/PageHead'
 import styles from './Index.module.css'
 
@@ -74,7 +71,7 @@ export default function Index({
             <ThreadListTabs
               active={filter ?? order}
               includePersonal={viewer !== null}
-              hrefFor={(tab) => tabPath(tab, current)}
+              hrefFor={(tab) => threadListTabPath(tab, current)}
             />
           </div>
           {viewer && (
@@ -103,17 +100,6 @@ export default function Index({
       </ForumColumns>
     </>
   )
-}
-
-// Sorting and the personal lists replace each other.
-function tabPath(
-  tab: ThreadListTab,
-  current: Pick<ThreadsIndexProps, 'category' | 'track' | 'mine'>
-): string {
-  if (tab === 'unread' || tab === 'new') {
-    return threadListPath({ ...current, filter: tab })
-  }
-  return threadListPath({ ...current, order: tab })
 }
 
 // "Building Exercism › Website › Ruby", for the list as filtered.

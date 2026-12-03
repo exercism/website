@@ -14,7 +14,11 @@ import type {
 } from '@/components/forum/types'
 import { ExerciseSelect } from '../composer/ExerciseSelect'
 import { TrackPicker } from '../common/TrackPicker'
-import fields from '../common/Fields.module.css'
+import {
+  ForumSelect,
+  categoryChoices,
+  type SelectChoice,
+} from '../common/ForumSelect'
 
 type Moderation = NonNullable<ThreadsShowProps['moderation']>
 
@@ -53,23 +57,17 @@ export function ThreadKeysEditor({
   return (
     <>
       <dt>Category</dt>
-      <dd className={fields.select}>
-        <div className="c-select">
-          <select
-            aria-label="Category"
-            value={thread.category.id}
-            disabled={busy}
-            onChange={(event) =>
-              save({ categoryId: Number(event.target.value) })
-            }
-          >
-            <CategoryOptions
-              categories={moderation.categories}
-              current={thread.category.id}
-              currentName={thread.category.name}
-            />
-          </select>
-        </div>
+      <dd>
+        <ForumSelect<number>
+          ariaLabel="Category"
+          choices={categoryChoicesWithCurrent(
+            moderation.categories,
+            thread.category
+          )}
+          value={thread.category.id}
+          disabled={busy}
+          onChange={(categoryId) => save({ categoryId })}
+        />
       </dd>
       <dt>Track</dt>
       <dd>
@@ -86,7 +84,6 @@ export function ThreadKeysEditor({
       <dt>Exercise</dt>
       <dd>
         <ExerciseSelect
-          id="thread-exercise"
           ariaLabel="Exercise"
           trackSlug={thread.track?.slug ?? null}
           value={thread.exercise?.slug ?? null}
@@ -99,40 +96,15 @@ export function ThreadKeysEditor({
   )
 }
 
-// Subcategories are listed in a group under their parent.
-function CategoryOptions({
-  categories,
-  current,
-  currentName,
-}: {
-  categories: ForumCategory[]
-  current: number
-  currentName: string
-}) {
-  const listed = categories.some(
-    (category) =>
-      category.id === current ||
-      (category.subcategories ?? []).some((child) => child.id === current)
-  )
-  return (
-    <>
-      {!listed && <option value={current}>{currentName}</option>}
-      {categories.map((category) =>
-        (category.subcategories ?? []).length > 0 ? (
-          <optgroup key={category.id} label={category.name}>
-            <option value={category.id}>{category.name}</option>
-            {(category.subcategories ?? []).map((child) => (
-              <option key={child.id} value={child.id}>
-                {child.name}
-              </option>
-            ))}
-          </optgroup>
-        ) : (
-          <option key={category.id} value={category.id}>
-            {category.name}
-          </option>
-        )
-      )}
-    </>
-  )
+// The categories moderators can move a thread to, and the thread's own
+// category if it isn't one of them.
+function categoryChoicesWithCurrent(
+  categories: ForumCategory[],
+  current: ForumThread['category']
+): SelectChoice<number>[] {
+  const choices = categoryChoices(categories, (category) => category.id)
+  if (!choices.some((choice) => choice.value === current.id)) {
+    choices.unshift({ value: current.id, label: current.name })
+  }
+  return choices
 }

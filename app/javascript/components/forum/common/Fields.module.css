@@ -1,9 +1,8 @@
 /*
- * The forum's dropdowns: the website's track dropdown and native selects in
- * .c-select. Both size themselves to their text by default, which pushes a
- * long category or track name out of a narrow column (the moderators' box on
- * the thread page, a phone). These keep them inside their column, cut long
- * text with an ellipsis, and give both the same 48px height so a row of
+ * The forum's dropdowns: the website's single-select (.c-single-select), for
+ * tracks (TrackPicker) and plain lists (ForumSelect). By default it sizes
+ * itself to its text and has a shadow. In the forum it fills its column,
+ * cuts long text with an ellipsis, is flat, and is 48px tall, so a row of
  * fields lines up.
  */
 .picker {
@@ -14,12 +13,18 @@
         flex-shrink: 1;
     }
 
-    /* Flat like the selects beside it: the site's version has a shadow. */
     :global(.c-single-select) > button {
         min-width: 0;
         height: 48px;
         padding-inline: 16px;
         box-shadow: none;
+    }
+
+    /* The site blurs a disabled dropdown. Here it is greyed out instead. */
+    :global(.c-single-select) > button:disabled {
+        filter: none;
+        background: var(--backgroundColorD);
+        color: var(--textColor6);
     }
 
     :global(.c-single-select) > button > :global(.value) {
@@ -32,6 +37,7 @@
         min-width: 0;
         overflow: hidden;
         text-overflow: ellipsis;
+        white-space: nowrap;
     }
 
     :global(.c-single-select) > button > :global(.action-icon) {
@@ -41,43 +47,13 @@
         margin-inline-start: 12px;
     }
 
-    /* The options list can be wider than the button. */
+    /* The list opens at least as wide as the field, and at most 360px. */
     :global(.--options) {
         max-width: min(360px, 90vw);
     }
 }
 
-.select {
-    min-width: 0;
-
-    :global(.c-select) {
-        min-width: 0;
-        border-radius: 8px;
-    }
-
-    :global(.c-select) select {
-        width: 100%;
-        min-width: 0;
-        /* 48px with the wrapper's border, the same as the track dropdown. */
-        height: 46px;
-        padding-block: 0;
-        padding-inline: 16px 44px;
-        line-height: 1.5;
-        overflow: hidden;
-        text-overflow: ellipsis;
-        white-space: nowrap;
-    }
-
-    :global(.c-select)::after {
-        margin-inline-end: 16px;
-    }
-
-    :global(.c-select):has(select:disabled) {
-        cursor: not-allowed;
-        background: var(--backgroundColorD);
-    }
-
-    :global(.c-select) select:disabled {
-        color: var(--textColor6);
-    }
+/* An area, under its category. */
+.nested {
+    padding-inline-start: 20px;
 }

@@ -1,13 +1,15 @@
 import React from 'react'
-import { ForumHead } from '@/components/forum/layout/ForumHead'
 import { forumLayout } from '@/components/forum/layout/ForumLayout'
 import { SearchView } from '@/components/forum/search/SearchView'
 import type { SearchIndexProps } from '@/components/forum/types'
+import { PageHead } from '@/inertia/PageHead'
 
 export default function Index(props: SearchIndexProps) {
+  const { meta } = props
+
   return (
     <>
-      <ForumHead title="Search the forum" />
+      <PageHead meta={meta} />
       <SearchView {...props} />
     </>
   )

@@ -45,27 +45,27 @@ export function isThreadPage(
 // A new reply is at the end of the thread. It can be added to this page if
 // this is the last page and the page isn't full.
 export function hasRoomForReply({ posts }: ThreadsShowProps): boolean {
-  const { current_page, total_pages, per_page } = posts.meta
+  const { currentPage, totalPages, perPage } = posts.meta
   return (
-    per_page !== undefined &&
-    current_page === total_pages &&
-    posts.results.length < per_page
+    perPage !== undefined &&
+    currentPage === totalPages &&
+    posts.results.length < perPage
   )
 }
 
 export function withPostAdded(
   props: PageProps,
-  { post, thread, viewer_state: writerState }: ReplyResult
+  { post, thread, viewerState: writerState }: ReplyResult
 ): PageProps {
-  const viewerState = props.viewer_state && {
-    ...props.viewer_state,
-    editable_post_ids: union(
-      props.viewer_state.editable_post_ids,
-      writerState.editable_post_ids
+  const viewerState = props.viewerState && {
+    ...props.viewerState,
+    editablePostIds: union(
+      props.viewerState.editablePostIds,
+      writerState.editablePostIds
     ),
-    deletable_post_ids: union(
-      props.viewer_state.deletable_post_ids,
-      writerState.deletable_post_ids
+    deletablePostIds: union(
+      props.viewerState.deletablePostIds,
+      writerState.deletablePostIds
     ),
   }
   return {
@@ -75,14 +75,14 @@ export function withPostAdded(
       results: [...props.posts.results, post],
       meta: {
         ...props.posts.meta,
-        total_count: props.posts.meta.total_count + 1,
+        totalCount: props.posts.meta.totalCount + 1,
       },
     },
-    viewer_state: viewerState,
-    // The page scrolls to the post in post_number.
-    post_number: post.number,
+    viewerState: viewerState,
+    // The page scrolls to the post in postNumber.
+    postNumber: post.number,
     // The server deleted the draft when it saved the reply.
-    ...('reply_draft' in props ? { reply_draft: null } : {}),
+    ...('replyDraft' in props ? { replyDraft: null } : {}),
   }
 }
 
@@ -94,16 +94,16 @@ export function withPostDeleted(
   props: PageProps,
   { post, thread }: { post: ForumPost; thread: ForumThread }
 ): PageProps {
-  const viewerState = props.viewer_state && {
-    ...props.viewer_state,
-    editable_post_ids: without(props.viewer_state.editable_post_ids, post.id),
-    deletable_post_ids: without(props.viewer_state.deletable_post_ids, post.id),
+  const viewerState = props.viewerState && {
+    ...props.viewerState,
+    editablePostIds: without(props.viewerState.editablePostIds, post.id),
+    deletablePostIds: without(props.viewerState.deletablePostIds, post.id),
   }
   return {
     ...props,
     thread,
     posts: replacePosts(props.posts, [post]),
-    viewer_state: viewerState,
+    viewerState: viewerState,
   }
 }
 
@@ -180,7 +180,7 @@ export function useThreadPageUpdates(): ThreadPageUpdates {
       }
     },
     postChanged: (post) =>
-      updateThreadPage(post.thread_id, (props) => withPostChanged(props, post)),
+      updateThreadPage(post.threadId, (props) => withPostChanged(props, post)),
     postDeleted: (result) =>
       updateThreadPage(result.thread.id, (props) =>
         withPostDeleted(props, result)

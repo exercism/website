@@ -8,9 +8,9 @@ function revision(
 ): PostRevision {
   return {
     number,
-    content_markdown: content,
+    contentMarkdown: content,
     author: { handle } as PostRevision['author'],
-    created_at: `2026-11-0${number}T10:00:00Z`,
+    createdAt: `2026-11-0${number}T10:00:00Z`,
   }
 }
 

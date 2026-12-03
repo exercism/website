@@ -28,7 +28,7 @@ export function SearchView({ results, categories, query }: SearchIndexProps) {
       {results && results.results.length > 0 && (
         <>
           <p className={styles.count}>
-            {pluralize(results.meta.total_count, 'result')}
+            {pluralize(results.meta.totalCount, 'result')}
           </p>
           <SearchResults results={results.results} />
           <Pagination

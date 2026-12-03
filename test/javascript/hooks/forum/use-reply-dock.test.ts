@@ -7,7 +7,7 @@ const mockReload = router.reload as jest.MockedFunction<typeof router.reload>
 const thread = { id: 71, slug: 'welcome', title: 'Welcome' }
 const toAlice = { thread, replyTo: { id: 9, number: 6, handle: 'alice' } }
 const toBob = { thread, replyTo: { id: 4, number: 4, handle: 'bob' } }
-const draft = { content_markdown: 'Half written' }
+const draft = { contentMarkdown: 'Half written' }
 
 // Answers the request for the draft.
 function answer(props: Record<string, unknown>) {
@@ -50,7 +50,7 @@ describe('openReplyDock', () => {
     openReplyDock(toAlice)
     expect(useReplyDock.getState().draft).toBeUndefined()
 
-    answer({ reply_draft: draft })
+    answer({ replyDraft: draft })
     openReplyDock(toBob)
 
     expect(mockReload).toHaveBeenCalledTimes(1)
@@ -62,7 +62,7 @@ describe('openReplyDock', () => {
 
   it('has no draft when there is none, or when it fails to load', () => {
     openReplyDock(toAlice)
-    answer({ reply_draft: null })
+    answer({ replyDraft: null })
     expect(useReplyDock.getState().draft).toBeNull()
 
     useReplyDock.getState().close()
@@ -75,7 +75,7 @@ describe('openReplyDock', () => {
     openReplyDock(toAlice)
     openReplyDock({ thread: { ...thread, id: 72 } })
     mockReload.mock.calls[0][0]?.onSuccess?.({
-      props: { reply_draft: draft },
+      props: { replyDraft: draft },
     } as never)
 
     expect(useReplyDock.getState().draft).toBeUndefined()

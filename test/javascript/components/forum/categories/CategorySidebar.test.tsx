@@ -18,9 +18,9 @@ function category(
     path: name.toLowerCase(),
     name,
     description: null,
-    parent_id: null,
-    threads_count: 1,
-    is_staff_only: isStaffOnly,
+    parentId: null,
+    threadsCount: 1,
+    isStaffOnly: isStaffOnly,
     subcategories: [],
   }
 }

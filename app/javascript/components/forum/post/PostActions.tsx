@@ -32,20 +32,20 @@ export function PostActions({ post, thread, viewerState }: PostActionsProps) {
   const threadPage = useThreadPageUpdates()
 
   const isOpeningPost = post.number === 1
-  const canEdit = viewerState?.editable_post_ids.includes(post.id) ?? false
-  const canDelete = viewerState?.deletable_post_ids.includes(post.id) ?? false
+  const canEdit = viewerState?.editablePostIds.includes(post.id) ?? false
+  const canDelete = viewerState?.deletablePostIds.includes(post.id) ?? false
   const canMarkResolution =
-    (viewerState?.can_mark_resolution ?? false) &&
+    (viewerState?.canMarkResolution ?? false) &&
     !isOpeningPost &&
-    !post.is_deleted &&
-    !thread.is_deleted
-  const canReply = !thread.is_closed && !thread.is_deleted && !post.is_deleted
+    !post.isDeleted &&
+    !thread.isDeleted
+  const canReply = !thread.isClosed && !thread.isDeleted && !post.isDeleted
 
   const toggleResolution = async () => {
     setBusy(true)
     try {
       threadPage.resolutionChanged(
-        post.is_resolution
+        post.isResolution
           ? await unmarkResolution(thread.id)
           : await markResolution(thread.id, post.id)
       )
@@ -67,13 +67,13 @@ export function PostActions({ post, thread, viewerState }: PostActionsProps) {
         <button
           type="button"
           className={`${styles.action} ${
-            post.is_resolution ? styles.resolutionActive : ''
+            post.isResolution ? styles.resolutionActive : ''
           }`}
           onClick={toggleResolution}
           disabled={busy}
         >
           <CheckIcon className={styles.icon} />
-          {post.is_resolution ? 'Unmark resolution' : 'Mark as resolution'}
+          {post.isResolution ? 'Unmark resolution' : 'Mark as resolution'}
         </button>
       )}
       {canEdit && (
@@ -97,7 +97,7 @@ export function PostActions({ post, thread, viewerState }: PostActionsProps) {
       {canDelete && <DeletePostButton post={post} thread={thread} />}
       <LikeButton
         post={post}
-        isLiked={viewerState?.liked_post_ids.includes(post.id) ?? false}
+        isLiked={viewerState?.likedPostIds.includes(post.id) ?? false}
       />
       {canReply && (
         <ReplyLink

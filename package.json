@@ -89,7 +89,7 @@
     "@exercism/codemirror-lang-vimscript": "^1.0.2",
     "@exercism/codemirror-lang-vlang": "^1.0.2",
     "@exercism/codemirror-lang-wast": "^1.0.2",
-    "@exercism/codemirror-lang-wren": "https://github.com/exercism/codemirror-lang-wren",
+    "@exercism/codemirror-lang-wren": "^1.0.0",
     "@exercism/codemirror-lang-yamlscript": "^1.0.2",
     "@exercism/codemirror-lang-zig": "^1.0.3",
     "@exercism/highlightjs-8th": "^1.0.0",

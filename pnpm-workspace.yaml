@@ -22,10 +22,10 @@ allowBuilds:
   esbuild: true
   # Only prints a funding message.
   core-js: false
-  "@exercism/codemirror-lang-wren@https://codeload.github.com/exercism/codemirror-lang-wren/tar.gz/e20b07b350e800d3bd6bd0fbd2f54f16c83fc3b6": true
   "@exercism/twine2-story-format@https://codeload.github.com/exercism/twine2-story-format/tar.gz/32d6be1cb5a271ec4b61c3fe55b27e2f7df36255": true
 
 minimumReleaseAgeExclude:
+  - "@exercism/codemirror-lang-wren@1.0.0"
   - "@exercism/lezer-lr@1.4.1301"
   - "@exercism/codemirror-lang-awk@3.0.1"
   - "@exercism/codemirror-lang-moonscript@2.0.0"

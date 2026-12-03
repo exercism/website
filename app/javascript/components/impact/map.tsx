@@ -1,6 +1,6 @@
-import React, { useEffect, useState, useRef } from 'react'
+import React, { useEffect, useState } from 'react'
 import { GraphicalIcon, TrackIcon, Avatar } from '../../components/common'
-import { GenericTooltip } from '../../components/misc/ExercismTippy'
+import { GenericTooltip } from '../../components/misc/Tooltip'
 import { MetricsChannel } from '../../channels/metricsChannel'
 import { Metric } from '../types'
 import { useAppTranslation } from '@/i18n/useAppTranslation'
@@ -32,21 +32,21 @@ const MetricPointWithTooltip = ({
   duration: number
   content: JSX.Element
 }): JSX.Element => {
-  const avatarRef = useRef(null)
+  const [open, setOpen] = useState(true)
+
+  useEffect(() => {
+    // Make sure this aligns to the CSS animation.
+    const timeout = setTimeout(() => setOpen(false), duration - 50)
+
+    return () => clearTimeout(timeout)
+  }, [duration])
+
   return (
     <GenericTooltip
       content={<strong className="font-semibold">{text}</strong>}
       placement="top"
-      showOnCreate={true}
       followCursor={false}
-      hideOnClick={false}
-      trigger="manual"
-      delay={[0, 0]}
-      onShow={(i) => {
-        setTimeout(() => {
-          i.hide()
-        }, duration - 50) // Make sure this aligns to the CSS animation.
-      }}
+      open={open}
     >
       {content}
     </GenericTooltip>

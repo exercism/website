@@ -1,6 +1,6 @@
 import React from 'react'
 import { GraphicalIcon } from '@/components/common'
-import { GenericTooltip } from '@/components/misc/ExercismTippy'
+import { GenericTooltip } from '@/components/misc/Tooltip'
 import { isButtonDisabled } from './utils'
 import type { Theme, ThemePreferenceLinks } from '../ThemePreferenceForm'
 import { DisabledThemeSelectorTooltip } from '@/components/common/ThemeToggleButton'

@@ -1,5 +1,5 @@
 import React from 'react'
-import { GenericTooltip } from '../misc/ExercismTippy'
+import { GenericTooltip } from '../misc/Tooltip'
 import GraphicalIcon from './GraphicalIcon'
 import { useAppTranslation } from '@/i18n/useAppTranslation'
 

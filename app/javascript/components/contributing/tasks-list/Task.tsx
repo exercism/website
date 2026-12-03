@@ -7,12 +7,12 @@ import { KnowledgeTag } from './task/KnowledgeTag'
 import { SizeTag } from './task/SizeTag'
 import { ModuleTag } from './task/ModuleTag'
 import { GraphicalIcon } from '../../common'
-import { ExercismTippy } from '../../misc/ExercismTippy'
+import { Tooltip } from '../../misc/Tooltip'
 import { TaskTooltip } from '../../tooltips/TaskTooltip'
 
 export const Task = ({ task }: { task: TaskProps }): JSX.Element => {
   return (
-    <ExercismTippy content={<TaskTooltip task={task} />}>
+    <Tooltip content={<TaskTooltip task={task} />}>
       <a
         href={task.links.githubUrl}
         className="task block md:flex"
@@ -39,6 +39,6 @@ export const Task = ({ task }: { task: TaskProps }): JSX.Element => {
           className="external-link hidden lg:block"
         />
       </a>
-    </ExercismTippy>
+    </Tooltip>
   )
 }

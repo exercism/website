@@ -1,7 +1,7 @@
 import React from 'react'
 import { fromNow } from '../../utils/time'
 import { GraphicalIcon, TrackIcon, ExerciseIcon, Icon } from '../common'
-import { GenericTooltip } from '../misc/ExercismTippy'
+import { GenericTooltip } from '../misc/Tooltip'
 import { useAppTranslation } from '@/i18n/useAppTranslation'
 import { Trans } from 'react-i18next'
 

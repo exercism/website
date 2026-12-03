@@ -1,7 +1,7 @@
 // i18n-key-prefix: iterationHeader.downloadButton
 // i18n-namespace: components/mentoring/session/iteration-view
-import React, { useState, useCallback } from 'react'
-import { LazyTippy } from '@/components/misc/LazyTippy'
+import React from 'react'
+import { usePanel } from '@/hooks/use-panel'
 import { Icon } from '@/components/common'
 import CopyToClipboardButton from '@/components/common/CopyToClipboardButton'
 import { useAppTranslation } from '@/i18n/useAppTranslation'
@@ -12,35 +12,30 @@ export const DownloadButton = ({
   command: string
 }): JSX.Element => {
   const { t } = useAppTranslation('components/mentoring/session/iteration-view')
-  const [isPanelOpen, setIsPanelOpen] = useState(false)
-
-  const handlePanelToggle = useCallback(() => {
-    setIsPanelOpen(!isPanelOpen)
-  }, [isPanelOpen])
-
-  const handlePanelClose = useCallback(() => {
-    setIsPanelOpen(false)
-  }, [])
+  const { open, setOpen, buttonAttributes, panelAttributes } = usePanel({
+    placement: 'top',
+    offset: 10,
+  })
 
   return (
-    <LazyTippy
-      content={<DownloadPanel command={command} />}
-      interactive={true}
-      visible={isPanelOpen}
-      maxWidth="none"
-      onClickOutside={handlePanelClose}
-    >
+    <>
       <button
         className="btn-s btn-default download-btn"
         type="button"
-        onClick={handlePanelToggle}
+        onClick={() => setOpen(!open)}
+        {...buttonAttributes}
       >
         <Icon
           icon="download"
           alt={t('iterationHeader.downloadButton.downloadSolution')}
         />
       </button>
-    </LazyTippy>
+      {open ? (
+        <div {...panelAttributes}>
+          <DownloadPanel command={command} />
+        </div>
+      ) : null}
+    </>
   )
 }
 

@@ -1,5 +1,11 @@
 import React from 'react'
-import { fireEvent, render, screen, waitFor } from '@testing-library/react'
+import {
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from '@testing-library/react'
 import { ThreadGlance } from '@/components/forum/thread/ThreadGlance'
 import type { ForumThread, ForumUser } from '@/components/forum/types'
 import { useViewer } from '@/hooks/forum/use-viewer'
@@ -107,9 +113,19 @@ const moderation = {
     },
   ],
   tracks: [
-    { slug: 'python', title: 'Python' },
-    { slug: 'ruby', title: 'Ruby' },
+    {
+      slug: 'python',
+      title: 'Python',
+      iconUrl: 'https://example.test/python.svg',
+    },
+    { slug: 'ruby', title: 'Ruby', iconUrl: 'https://example.test/ruby.svg' },
   ],
+}
+
+function chooseTrack(name: RegExp) {
+  const picker = screen.getByRole('group', { name: 'Track' })
+  fireEvent.click(within(picker).getByRole('button'))
+  fireEvent.click(within(picker).getByRole('radio', { name }))
 }
 
 describe('ThreadGlance', () => {
@@ -266,8 +282,8 @@ describe('ThreadGlance', () => {
       expect(screen.getByRole('combobox', { name: 'Category' })).toHaveValue(
         '2'
       )
-      expect(screen.getByRole('combobox', { name: 'Track' })).toHaveValue(
-        'python'
+      expect(screen.getByRole('group', { name: 'Track' })).toHaveTextContent(
+        'Python'
       )
       const exercise = screen.getByRole('combobox', { name: 'Exercise' })
       expect(exercise).toHaveValue('bob')
@@ -279,9 +295,7 @@ describe('ThreadGlance', () => {
       ;(updateThreadKeys as jest.Mock).mockResolvedValue({ thread: changed })
       renderModerator()
 
-      fireEvent.change(screen.getByRole('combobox', { name: 'Track' }), {
-        target: { value: 'ruby' },
-      })
+      chooseTrack(/Ruby/)
 
       await waitFor(() =>
         expect(mockPageUpdates.threadChanged).toHaveBeenCalledWith(changed)
@@ -293,9 +307,7 @@ describe('ThreadGlance', () => {
       ;(updateThreadKeys as jest.Mock).mockResolvedValue({ thread: thread() })
       renderModerator()
 
-      fireEvent.change(screen.getByRole('combobox', { name: 'Track' }), {
-        target: { value: '' },
-      })
+      chooseTrack(/General/)
 
       await waitFor(() =>
         expect(updateThreadKeys).toHaveBeenCalledWith(7, { trackSlug: null })

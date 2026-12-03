@@ -11,7 +11,7 @@ export function ForumLayout({ children }: { children: ReactNode }) {
   return (
     <>
       <ForumBar />
-      <div className={styles.main}>{children}</div>
+      <div className={`lg-container ${styles.main}`}>{children}</div>
       <ReplyDock />
       <NewThreadModal />
       <Toaster position="top-center" toastOptions={{ duration: 4000 }} />

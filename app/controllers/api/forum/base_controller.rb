@@ -20,7 +20,7 @@ class API::Forum::BaseController < API::BaseController
 
   # A thread in a staff-only category is reported as missing to everyone
   # else, so that its existence stays private. So are deleted threads, and
-  # what deleted posts said, to everyone but staff.
+  # what deleted posts said, to everyone but moderators.
   def use_thread!(id = params[:thread_id])
     @thread = ::Forum::Thread.includes(:category).find_by(id:)
     render_404(:forum_thread_not_found) unless @thread&.visible_to?(current_user)
@@ -35,10 +35,14 @@ class API::Forum::BaseController < API::BaseController
   # here. The response has the thread, and the client takes its author to the
   # thread's category, because the author can no longer see the thread.
   def delete_thread!(thread)
-    return render_403(:forum_thread_has_replies) if thread.user_id == current_user.id && thread.replied_to_by_others?
+    return render_403(:forum_thread_has_replies) if author_blocked_by_replies?(thread)
     return render_403(:forum_thread_not_deletable) unless thread.deletable_by?(current_user)
 
     ::Forum::Thread::Delete.(thread)
     render json: { thread: ::Forum::SerializeThread.(thread.reload) }
+  end
+
+  def author_blocked_by_replies?(thread)
+    thread.user_id == current_user.id && thread.replied_to_by_others? && !::Forum.moderator?(current_user)
   end
 end

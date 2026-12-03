@@ -5,7 +5,7 @@ class Forum::Post::Create
 
   def call
     raise Forum::ThreadDeletedError if thread.deleted?
-    raise Forum::ThreadClosedError if thread.closed?
+    raise Forum::ThreadClosedError if thread.closed? && !Forum.moderator?(user)
     raise Forum::PostNotInThreadError if reply_to_post && reply_to_post.thread_id != thread.id
     raise Forum::PostDeletedError if reply_to_post&.deleted?
 

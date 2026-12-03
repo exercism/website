@@ -27,7 +27,7 @@ interface PostProps {
 }
 
 export function Post({ post, thread, viewerState, replyToHandle }: PostProps) {
-  // Only staff get a deleted post's content and author.
+  // Only moderators get a deleted post's content and author.
   if (post.isDeleted && !post.author) {
     return <DeletedPostPlaceholder post={post} />
   }
@@ -81,7 +81,7 @@ export function Post({ post, thread, viewerState, replyToHandle }: PostProps) {
         </header>
         {post.isDeleted && (
           <p className={styles.deletedNote}>
-            This post was deleted by its author. Only staff can see it.
+            This post was deleted by its author. Only moderators can see it.
           </p>
         )}
         <MarkdownContent html={post.contentHTML} />

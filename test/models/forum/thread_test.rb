@@ -27,7 +27,7 @@ class Forum::ThreadTest < ActiveSupport::TestCase
   test "visible_to? hides a deleted thread from everyone but staff" do
     thread = create :forum_thread, deleted_at: Time.current
 
-    assert thread.visible_to?(create(:user, :maintainer_admin))
+    assert thread.visible_to?(create(:user, roles: [:moderator]))
     refute thread.visible_to?(thread.user)
     refute thread.visible_to?(create(:user))
     refute thread.visible_to?(nil)
@@ -49,6 +49,13 @@ class Forum::ThreadTest < ActiveSupport::TestCase
     assert thread.deletable_by?(thread.user)
   end
 
+  test "deletable_by? moderators, even after someone else replies" do
+    thread = create :forum_thread
+    create(:forum_post, thread:)
+
+    assert thread.deletable_by?(create(:user, roles: [:moderator]))
+  end
+
   test "deletable_by? the author of a closed thread" do
     thread = create :forum_thread, closed_at: Time.current
 
@@ -65,7 +72,7 @@ class Forum::ThreadTest < ActiveSupport::TestCase
     thread = create :forum_thread, deleted_at: Time.current
 
     refute thread.resolution_markable_by?(thread.user)
-    refute thread.resolution_markable_by?(create(:user, :maintainer_admin))
+    refute thread.resolution_markable_by?(create(:user, roles: [:moderator]))
   end
 
   test "not_deleted leaves out deleted threads" do
@@ -80,7 +87,7 @@ class Forum::ThreadTest < ActiveSupport::TestCase
     thread = create :forum_thread, user: author
 
     assert thread.resolution_markable_by?(author)
-    assert thread.resolution_markable_by?(create(:user, roles: [:admin]))
+    assert thread.resolution_markable_by?(create(:user, roles: [:moderator]))
     refute thread.resolution_markable_by?(create(:user))
     refute thread.resolution_markable_by?(nil)
   end

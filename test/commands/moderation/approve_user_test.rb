@@ -10,7 +10,7 @@ class Moderation::ApproveUserTest < ActiveSupport::TestCase
     user = create :user, roles: []
     flagged = create :solution_comment, author: user
     fine = create :solution_comment, author: user
-    Moderation::FlagContent.(flagged, source: :jev, reason: "Spam")
+    Moderation::Flag.(flagged, source: :jev, reason: "Spam")
     assert user.reload.in_purgatory?
     notification = create :mentor_replied_to_discussion_notification, user: create(:user),
       params: { discussion_post: create(:mentor_discussion_post, author: user) }
@@ -40,7 +40,7 @@ class Moderation::ApproveUserTest < ActiveSupport::TestCase
   test "disabling resolves open items and hides their content from others" do
     user = create :user, roles: []
     comment = create :solution_comment, author: user
-    Moderation::FlagContent.(comment, source: :jev)
+    Moderation::Flag.(comment, source: :jev)
 
     User::SetModerationStatus.(user, :disabled, @moderator, reason: "Spam")
 

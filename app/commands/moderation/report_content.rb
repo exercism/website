@@ -15,7 +15,7 @@ class Moderation::ReportContent
     raise NotAllowed, error_message(:not_allowed_yet) unless reporter.can_report?
     raise DailyLimitReached, error_message(:daily_limit_reached, limit: DAILY_LIMIT) if reports_today >= DAILY_LIMIT
 
-    Moderation::FlagContent.(content, source: :report, reason:, reporter:)
+    Moderation::Flag.(content, source: :report, reason:, reporter:)
   end
 
   private

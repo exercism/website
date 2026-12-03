@@ -5,7 +5,7 @@ class Moderation::SetContentStatusTest < ActiveSupport::TestCase
     create :user, :system
     @moderator = create :user, roles: [:moderator]
     @post = create :mentor_discussion_post, author: create(:user, roles: [])
-    Moderation::FlagContent.(@post, source: :jev, reason: "Spam")
+    Moderation::Flag.(@post, source: :jev, reason: "Spam")
   end
 
   test "approving dismisses the items, logs the action and keeps notifications held while the author is in purgatory" do

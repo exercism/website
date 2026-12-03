@@ -114,6 +114,7 @@ class User < ApplicationRecord
   has_many :solution_comments, dependent: :destroy, class_name: "Solution::Comment", inverse_of: :author
   has_many :moderation_items, dependent: :destroy
   has_many :moderation_actions, dependent: :destroy
+  has_many :moderation_checks, dependent: :destroy
   has_many :reported_moderation_items, class_name: "ModerationItem", foreign_key: :reporter_id, dependent: :nullify,
     inverse_of: :reporter
   has_many :resolved_moderation_items, class_name: "ModerationItem", foreign_key: :resolved_by_id, dependent: :nullify,

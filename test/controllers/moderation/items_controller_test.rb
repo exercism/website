@@ -5,7 +5,7 @@ class Moderation::ItemsControllerTest < ActionDispatch::IntegrationTest
     create :user, :system
     @moderator = create :user, roles: [:moderator]
     @comment = create :solution_comment, author: create(:user, roles: [])
-    Moderation::FlagContent.(@comment, source: :jev, reason: "Spam")
+    Moderation::Flag.(@comment, source: :jev, reason: "Spam")
     @item = ModerationItem.find_by(subject: @comment)
   end
 

@@ -24,5 +24,5 @@ class Moderation::HandleContent
   memoize
   def author_trust_level = content.moderation_author.trust_level
 
-  def change_status(status) = Moderation::SetContentStatus.(content, status, nil)
+  def change_status(status) = Moderation::SetContentStatus.(content, status, User.system_user)
 end

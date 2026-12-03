@@ -35,16 +35,15 @@ class Mentor::Discussion::Create
   end
 
   def process_discussion!(discussion)
-    # A first post that Jev passed inline is already checked, and a trusted mentor's is skipped.
-    # HandleContent leaves both alone. If Jev was unavailable, HandleContent classifies the post and checks it later.
     discussion_post = Mentor::DiscussionPost.create!(
       iteration:,
       discussion:,
       author: mentor,
       content_markdown:,
-      moderation_status: content_safety_assessment.initial_status
+      moderation_status: content_moderation_status
     )
-    Moderation::RecordCheck.(discussion_post, content_safety_assessment) unless content_safety_assessment.skipped?
+
+    # If Jev was unavailable, the post is unclassified, and HandleContent queues the normal check.
     Moderation::HandleContent.(discussion_post)
 
     User::Notification::Create.(
@@ -55,47 +54,21 @@ class Mentor::Discussion::Create
     )
   end
 
-  # A mentor below trusted has their first post checked before the discussion exists.
-  # If Jev flags it, the request goes back into the queue and the mentor gets a moderator's review instead.
-  # If Jev is down, the discussion is created and the post goes through the normal check.
+  # We check a new mentor's first post before the discussion exists. If Jev flags it,
+  # we release the lock, so the request goes back into the queue, and a moderator reviews the post.
   def guard_unsafe_content!
-    return unless content_safety_assessment.flagged?
+    return unless content_moderation_status == :flagged
 
     request.locks.where(locked_by: mentor).destroy_all
-    flag_mentor!
     raise MentorFirstPostFlaggedError
   end
 
-  def flag_mentor!
-    options = {
-      reason: content_safety_assessment.reason,
-      flagged_question: content_safety_assessment.flagged_question,
-      text: content_markdown
-    }
-
-    if mentor.untrusted?
-      Moderation::FlagUser.(mentor, source: :jev, **options)
-    else
-      Moderation::CreateItem.(mentor, mentor, :jev, **options)
-    end
-  end
+  memoize
+  def content_moderation_status = Moderation::CheckContent.(content_markdown, author: mentor)
 
   memoize
-  def content_safety_assessment
-    return Moderation::Result.skipped unless mentor.content_needs_checking?
-
-    Moderation::CheckWithJev.(content_markdown)
-  rescue Moderation::CheckWithJev::Unavailable
-    Moderation::Result.unavailable
-  end
+  def iteration = request.solution.iterations.find_by!(idx: iteration_idx)
 
   memoize
-  def iteration
-    request.solution.iterations.find_by!(idx: iteration_idx)
-  end
-
-  memoize
-  def student
-    request.solution.user
-  end
+  def student = request.solution.user
 end

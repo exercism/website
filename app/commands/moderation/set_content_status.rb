@@ -1,6 +1,5 @@
 # The one place that changes the moderation status of a piece of content.
 # It uses update_column so that moderating never bumps updated_at.
-# The actor is only needed for flagged, approved and rejected, which are logged. Other statuses accept nil.
 class Moderation::SetContentStatus
   include Mandate
 

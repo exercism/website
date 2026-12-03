@@ -845,13 +845,15 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_03_010000) do
   end
 
   create_table "moderation_checks", charset: "utf8mb4", collation: "utf8mb4_unicode_ci", force: :cascade do |t|
-    t.string "content_type", null: false
-    t.bigint "content_id", null: false
+    t.bigint "user_id", null: false
+    t.string "content_type"
+    t.bigint "content_id"
     t.integer "result_status", limit: 1, null: false
     t.json "scores", null: false
     t.string "flagged_question"
     t.datetime "created_at", null: false
     t.index ["content_type", "content_id"], name: "index_moderation_checks_on_content"
+    t.index ["user_id"], name: "index_moderation_checks_on_user_id"
   end
 
   create_table "moderation_items", charset: "utf8mb4", collation: "utf8mb4_unicode_ci", force: :cascade do |t|
@@ -1959,6 +1961,7 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_03_010000) do
   add_foreign_key "mentor_testimonials", "users", column: "student_id"
   add_foreign_key "moderation_actions", "users"
   add_foreign_key "moderation_actions", "users", column: "actor_id"
+  add_foreign_key "moderation_checks", "users"
   add_foreign_key "moderation_items", "users"
   add_foreign_key "moderation_items", "users", column: "reporter_id"
   add_foreign_key "moderation_items", "users", column: "resolved_by_id"

@@ -26,15 +26,6 @@ class Moderation::Result
     define_method("#{name}?") { status == name }
   end
 
-  # The status that the first post of a mentor gets when this is the result of its inline check.
-  def initial_status
-    case status
-    when :passed then :checked
-    when :skipped then :skipped
-    else :unclassified
-    end
-  end
-
   def reason
     return unless flagged?
 

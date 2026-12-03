@@ -177,7 +177,7 @@ class Moderation::UsersControllerTest < ActionDispatch::IntegrationTest
     sign_in!(create(:user, roles: [:moderator]))
     user = create :user, handle: "flagged-one", roles: []
     comment = create :solution_comment, author: user
-    Moderation::FlagContent.(comment, source: :jev, reason: "Spam")
+    Moderation::Flag.(comment, source: :jev, reason: "Spam")
 
     post approve_moderation_user_path("flagged-one")
 
@@ -222,7 +222,8 @@ class Moderation::UsersControllerTest < ActionDispatch::IntegrationTest
     item = ModerationItem.find_by(subject: comment)
     assert_select "form[action='#{approve_moderation_item_path(item)}']"
     assert_select "form[action='#{reject_moderation_item_path(item)}']"
-    assert_select "form[action='#{dismiss_moderation_item_path(item)}']"
+    assert_select "form[action='#{dismiss_moderation_item_path(item)}']", count: 0
+    assert_select "form[action='#{dismiss_moderation_item_path(ModerationItem.find_by(subject: mentor))}']"
     assert_select "pre", text: "Mentor's first reply"
     assert_select "td a", text: "maturing-mentor"
     assert_select "td", text: /Casino links/

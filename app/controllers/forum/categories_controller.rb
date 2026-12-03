@@ -1,9 +1,11 @@
 class Forum::CategoriesController < Forum::BaseController
   before_action :use_category!
   before_action :cache_public_page!
+  inertia_ssr!
 
   def show
-    render inertia: "Forum/Categories/Show", props: {
+    render_inertia "Forum/Categories/Show", props: {
+      meta: forum_meta(@category.name, description: @category.description),
       threads: -> { SerializePaginatedCollection.(threads, serializer: Forum::SerializeThreads) },
       thread_states: -> { thread_states },
       category: -> { Forum::SerializeCategory.(@category, subcategories: visible_subcategories) },

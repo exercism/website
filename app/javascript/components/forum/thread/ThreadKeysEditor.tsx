@@ -13,7 +13,7 @@ import type {
   ThreadsShowProps,
 } from '@/components/forum/types'
 import { ExerciseSelect } from '../composer/ExerciseSelect'
-import { TrackSelect } from '../composer/TrackSelect'
+import { TrackPicker } from '../common/TrackPicker'
 
 type Moderation = NonNullable<ThreadsShowProps['moderation']>
 
@@ -72,9 +72,9 @@ export function ThreadKeysEditor({
       </dd>
       <dt>Track</dt>
       <dd>
-        <TrackSelect
-          id="thread-track"
+        <TrackPicker
           ariaLabel="Track"
+          generalLabel="General (no track)"
           tracks={moderation.tracks}
           value={thread.track?.slug ?? null}
           currentTitle={thread.track?.title}

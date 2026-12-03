@@ -1,12 +1,15 @@
 import { useState, useEffect } from 'react'
 import { debounce } from '@/utils/debounce'
-import resolveConfig from 'tailwindcss/resolveConfig'
-import tailwindConfig from '../../../tailwind.config'
 
-// @ts-ignore: tailwind.config.js has no type declarations
-const twConfig = resolveConfig(tailwindConfig)
-// @ts-ignore: the resolved theme types screens.lg loosely, not as a string
-const lgBreakpoint = Number(twConfig?.theme?.screens?.lg.replace('px', ''))
+// Tailwind's default `lg` breakpoint, which tailwind.config.js doesn't override.
+// tailwind.config.js is CommonJS, which Vite's dev server can't import, so the
+// value is repeated here.
+const lgBreakpoint = 1024
+
+const currentSize = () => ({
+  width: typeof window === 'undefined' ? 0 : window.innerWidth,
+  height: typeof window === 'undefined' ? 0 : window.innerHeight,
+})
 
 export type UseWindowSizeResult = {
   isBelowLgWidth: boolean
@@ -14,18 +17,12 @@ export type UseWindowSizeResult = {
 }
 
 export function useWindowSize(): UseWindowSizeResult {
-  const [windowSize, setWindowSize] = useState({
-    width: window.innerWidth,
-    height: window.innerHeight,
-  })
+  const [windowSize, setWindowSize] = useState(currentSize)
 
   useEffect(() => {
-    const handleResize = debounce(() => {
-      setWindowSize({
-        width: window.innerWidth,
-        height: window.innerHeight,
-      })
-    }, 300)
+    // The server renders with a size of 0, so read the real size once mounted.
+    setWindowSize(currentSize())
+    const handleResize = debounce(() => setWindowSize(currentSize()), 300)
 
     window.addEventListener('resize', handleResize)
 

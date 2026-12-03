@@ -31,7 +31,7 @@ import { CategorySelect } from './CategorySelect'
 import { MarkdownEditor } from './MarkdownEditor'
 import { MarkdownPreview } from './MarkdownPreview'
 import { ExerciseSelect } from './ExerciseSelect'
-import { TrackSelect } from './TrackSelect'
+import { TrackPicker } from '../common/TrackPicker'
 import styles from './Composer.module.css'
 
 export type ComposerTarget =
@@ -243,11 +243,12 @@ export function Composer({
             />
           </div>
           <div>
-            <label htmlFor="composer-track" className={styles.label}>
+            <div className={styles.label} aria-hidden="true">
               Track (optional)
-            </label>
-            <TrackSelect
-              id="composer-track"
+            </div>
+            <TrackPicker
+              ariaLabel="Track (optional)"
+              generalLabel="General (no track)"
               tracks={target.tracks}
               value={trackSlug}
               onChange={(slug) =>

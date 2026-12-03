@@ -1,21 +1,23 @@
-import React, { type FormEvent } from 'react'
+import React, { useState, type FormEvent } from 'react'
 import { router } from '@inertiajs/react'
 import type {
   ForumCategory,
-  ForumTrack,
+  ForumTrackOption,
   SearchQuery,
 } from '@/components/forum/types'
+import { TrackPicker } from '@/components/forum/common/TrackPicker'
 import { searchPath } from '@/utils/forum/urls'
 import styles from './SearchForm.module.css'
 
 interface SearchFormProps {
   categories: ForumCategory[]
-  tracks: ForumTrack[]
+  tracks: ForumTrackOption[]
   query: SearchQuery
 }
 
 // It is also a plain GET form, so search works before any JavaScript has loaded.
 export function SearchForm({ categories, tracks, query }: SearchFormProps) {
+  const [track, setTrack] = useState(query.track ?? '')
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
     const data = new FormData(event.currentTarget)
@@ -79,21 +81,17 @@ export function SearchForm({ categories, tracks, query }: SearchFormProps) {
           </select>
         </div>
         <div>
-          <label htmlFor="search-track" className={styles.label}>
+          <div className={styles.label} aria-hidden="true">
             Track
-          </label>
-          <select
-            id="search-track"
-            name="track"
-            defaultValue={query.track ?? ''}
-          >
-            <option value="">Any track</option>
-            {tracks.map((track) => (
-              <option key={track.slug} value={track.slug}>
-                {track.title}
-              </option>
-            ))}
-          </select>
+          </div>
+          <TrackPicker
+            ariaLabel="Track"
+            anyLabel="Any track"
+            tracks={tracks}
+            value={track || null}
+            onChange={(slug) => setTrack(slug ?? '')}
+          />
+          <input type="hidden" name="track" value={track} />
         </div>
         <label className={styles.checkbox}>
           <input

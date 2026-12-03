@@ -139,7 +139,13 @@ export const Tooltip = ({
     isMounted && hasContent ? (
       <div
         ref={refs.setFloating}
-        style={{ ...floatingStyles, zIndex: 9999 }}
+        style={{
+          ...floatingStyles,
+          zIndex: 9999,
+          // Clicks pass through a tooltip unless it is interactive and open,
+          // so it never covers the element underneath, even while fading out.
+          pointerEvents: interactive && open ? undefined : 'none',
+        }}
         {...getFloatingProps()}
       >
         <div style={transitionStyles}>

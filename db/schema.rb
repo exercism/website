@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.1].define(version: 2026_12_03_000000) do
+ActiveRecord::Schema[7.1].define(version: 2026_12_03_010000) do
   create_table "active_storage_attachments", charset: "utf8mb4", collation: "utf8mb4_unicode_ci", force: :cascade do |t|
     t.string "name", null: false
     t.string "record_type", null: false
@@ -716,7 +716,7 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_03_000000) do
     t.boolean "seen_by_mentor", default: false, null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
-    t.integer "moderation_status", limit: 1, default: 0, null: false
+    t.integer "moderation_status", limit: 1, default: 1, null: false
     t.index ["discussion_id"], name: "index_mentor_discussion_posts_on_discussion_id"
     t.index ["iteration_id"], name: "index_mentor_discussion_posts_on_iteration_id"
     t.index ["user_id"], name: "index_mentor_discussion_posts_on_user_id"
@@ -768,7 +768,7 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_03_000000) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.boolean "external", default: false, null: false
-    t.integer "moderation_status", limit: 1, default: 0, null: false
+    t.integer "moderation_status", limit: 1, default: 1, null: false
     t.index ["exercise_id", "status"], name: "index_mentor_requests_on_exercise_id_and_status"
     t.index ["exercise_id"], name: "index_mentor_requests_on_exercise_id"
     t.index ["solution_id"], name: "index_mentor_requests_on_solution_id"
@@ -842,6 +842,16 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_03_000000) do
     t.index ["actor_id"], name: "index_moderation_actions_on_actor_id"
     t.index ["subject_type", "subject_id"], name: "index_moderation_actions_on_subject"
     t.index ["user_id"], name: "index_moderation_actions_on_user_id"
+  end
+
+  create_table "moderation_checks", charset: "utf8mb4", collation: "utf8mb4_unicode_ci", force: :cascade do |t|
+    t.string "content_type", null: false
+    t.bigint "content_id", null: false
+    t.integer "result_status", limit: 1, null: false
+    t.json "scores", null: false
+    t.string "flagged_question"
+    t.datetime "created_at", null: false
+    t.index ["content_type", "content_id"], name: "index_moderation_checks_on_content"
   end
 
   create_table "moderation_items", charset: "utf8mb4", collation: "utf8mb4_unicode_ci", force: :cascade do |t|
@@ -1084,7 +1094,7 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_03_000000) do
     t.datetime "created_at", precision: nil, null: false
     t.datetime "updated_at", precision: nil, null: false
     t.string "uuid", null: false
-    t.integer "moderation_status", limit: 1, default: 0, null: false
+    t.integer "moderation_status", limit: 1, default: 1, null: false
     t.index ["solution_id"], name: "fk_rails_f34a457d42"
     t.index ["user_id"], name: "index_solution_comments_on_user_id"
     t.index ["uuid"], name: "index_solution_comments_on_uuid", unique: true

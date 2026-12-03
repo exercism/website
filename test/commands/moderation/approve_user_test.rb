@@ -21,7 +21,7 @@ class Moderation::ApproveUserTest < ActiveSupport::TestCase
 
     assert user.reload.moderation_approved?
     assert flagged.reload.moderation_approved?
-    assert fine.reload.moderation_none?
+    assert fine.reload.moderation_skipped?
     assert_empty ModerationItem.open_items.where(user:)
     assert_equal %w[approved resolved], [ModerationItem.where(user:).last.resolution, ModerationItem.where(user:).last.state]
     assert_includes ModerationAction.pluck(:action), "approved"

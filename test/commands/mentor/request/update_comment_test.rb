@@ -8,7 +8,7 @@ class Mentor::Request::UpdateCommentTest < ActiveJob::TestCase
 
     request.reload
     assert_equal "New text", request.comment_markdown
-    assert request.moderation_checking?
+    assert request.moderation_unchecked_presume_unsafe?
   end
 
   test "returns false for an empty comment" do

@@ -5,20 +5,22 @@ class Moderation::CheckContentTest < ActiveSupport::TestCase
 
   def passed_result = Moderation::Result.passed(scores: { spam: 0.0, abuse: 0.0, inappropriate: 0.0 })
 
-  test "an untrusted author's checking content becomes none when Jev passes it" do
+  test "an untrusted author's unchecked content becomes checked when Jev passes it" do
     create :user, :system
-    comment = create :solution_comment, author: create(:user, roles: []), moderation_status: :checking
+    comment = create :solution_comment, author: create(:user, roles: []), moderation_status: :unchecked_presume_unsafe
     Moderation::CheckWithJev.expects(:call).with(comment.content_markdown).returns(passed_result)
 
     Moderation::CheckContent.(comment)
 
-    assert comment.reload.moderation_none?
+    assert comment.reload.moderation_checked?
+    check = ModerationCheck.find_by(content: comment)
+    assert_equal ["passed", nil], [check.result_status, check.flagged_question]
   end
 
   test "flags the content and puts an untrusted author in purgatory when Jev flags it" do
     create :user, :system
     author = create :user, roles: []
-    comment = create :solution_comment, author:, moderation_status: :checking
+    comment = create :solution_comment, author:, moderation_status: :unchecked_presume_unsafe
     Moderation::CheckWithJev.expects(:call).returns(flagged_result)
 
     Moderation::CheckContent.(comment)
@@ -27,13 +29,15 @@ class Moderation::CheckContentTest < ActiveSupport::TestCase
     assert author.reload.in_purgatory?
     item = ModerationItem.find_by(subject: comment)
     assert_equal ["jev", "spam", comment.content_markdown], [item.source, item.flagged_question, item.content_snapshot]
+    check = ModerationCheck.find_by(content: comment)
+    assert_equal %w[flagged spam], [check.result_status, check.flagged_question]
   end
 
   test "flags only the content when Jev flags a maturing author" do
     create :user, :system
     author = create :user, roles: []
     author.data.update!(insiders_status: :active)
-    comment = create :solution_comment, author: author.reload
+    comment = create :solution_comment, author: author.reload, moderation_status: :unchecked_presume_safe
     Moderation::CheckWithJev.expects(:call).returns(flagged_result)
 
     Moderation::CheckContent.(comment)
@@ -42,13 +46,14 @@ class Moderation::CheckContentTest < ActiveSupport::TestCase
     assert author.reload.moderation_none?
   end
 
-  test "a trusted author's content is not checked and is cleared" do
-    comment = create :solution_comment, author: create(:user, roles: [:staff]), moderation_status: :checking
+  test "a trusted author's content is not checked with Jev and is marked checked" do
+    comment = create :solution_comment, author: create(:user, roles: [:staff]), moderation_status: :unchecked_presume_unsafe
     Moderation::CheckWithJev.expects(:call).never
 
     Moderation::CheckContent.(comment)
 
-    assert comment.reload.moderation_none?
+    assert comment.reload.moderation_checked?
+    assert_equal 0, ModerationCheck.count
   end
 
   test "content that a moderator has already decided is left alone" do
@@ -63,9 +68,9 @@ class Moderation::CheckContentTest < ActiveSupport::TestCase
     end
   end
 
-  test "sends the notifications held back while the content was checking" do
+  test "sends the notifications held back while the content was unchecked" do
     create :user, :system
-    post = create :mentor_discussion_post, author: create(:user, roles: []), moderation_status: :checking
+    post = create :mentor_discussion_post, author: create(:user, roles: []), moderation_status: :unchecked_presume_unsafe
     notification = create(:mentor_replied_to_discussion_notification, user: post.discussion.student, params: { discussion_post: post })
     User::Notification::Activate.(notification)
     assert notification.reload.pending?

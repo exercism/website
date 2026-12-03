@@ -49,6 +49,6 @@ class Moderation::FlagContentTest < ActiveSupport::TestCase
     [approved, rejected, disabled, ihid].each { |comment| Moderation::FlagContent.(comment, source: :jev) }
 
     assert_equal 0, ModerationItem.count
-    assert_equal(%w[approved rejected none none], [approved, rejected, disabled, ihid].map { |c| c.reload.moderation_status })
+    assert_equal(%w[approved rejected skipped skipped], [approved, rejected, disabled, ihid].map { |c| c.reload.moderation_status })
   end
 end

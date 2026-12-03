@@ -6,7 +6,7 @@ class Mentor::Request::UpdateComment
   def call
     return false unless request.update(comment_markdown:)
 
-    Moderation::QueueCheck.(request, edited: true) if request.saved_change_to_comment_markdown?
+    Moderation::HandleContent.(request, edited: true) if request.saved_change_to_comment_markdown?
     true
   end
 end

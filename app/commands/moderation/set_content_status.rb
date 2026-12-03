@@ -6,7 +6,7 @@ class Moderation::SetContentStatus
 
   LOGGED = %w[flagged approved rejected].freeze
   DECISIONS = %w[approved rejected].freeze
-  RELEASING = %w[none approved].freeze
+  RELEASING = %w[skipped checked approved].freeze
 
   initialize_with :content, :status, :actor, reason: nil
 

@@ -10,7 +10,7 @@ class Solution::Comment::Create
         author:,
         content_markdown:
       ).tap do |comment|
-        Moderation::QueueCheck.(comment)
+        Moderation::HandleContent.(comment)
 
         Solution::InvalidateCloudflareCache.defer(solution)
 

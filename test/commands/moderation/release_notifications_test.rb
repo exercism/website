@@ -8,11 +8,11 @@ class Moderation::ReleaseNotificationsTest < ActiveSupport::TestCase
   end
 
   test "sends the pending notifications for one piece of content that no longer holds them" do
-    post = create :mentor_discussion_post, moderation_status: :checking
-    other = create :mentor_discussion_post, moderation_status: :checking
+    post = create :mentor_discussion_post, moderation_status: :unchecked_presume_unsafe
+    other = create :mentor_discussion_post, moderation_status: :unchecked_presume_unsafe
     notification = pending_notification_for(post)
     other_notification = pending_notification_for(other)
-    post.update_column(:moderation_status, :none)
+    post.update_column(:moderation_status, :checked)
 
     Moderation::ReleaseNotifications.(post)
 

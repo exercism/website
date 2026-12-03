@@ -194,7 +194,7 @@ class Mentor::Discussion::CreateTest < ActiveSupport::TestCase
     assert_equal [mentor, "Buy my course"], [ModerationItem.last.subject, ModerationItem.last.content_snapshot]
   end
 
-  test "a first post that passes is saved as none and not checked again" do
+  test "a first post that passes is saved as checked and not checked again" do
     mentor = create :user, roles: []
     request, iteration = setup_request
     Moderation::CheckWithJev.expects(:call).once.returns(Moderation::Result.passed(scores: {}))
@@ -203,7 +203,8 @@ class Mentor::Discussion::CreateTest < ActiveSupport::TestCase
 
     refute(enqueued_jobs.any? { |job| job["arguments"].first == Moderation::CheckContent.name })
 
-    assert Mentor::DiscussionPost.last.moderation_none?
+    assert Mentor::DiscussionPost.last.moderation_checked?
+    assert_equal ["passed"], ModerationCheck.pluck(:result_status)
   end
 
   test "carries on and queues the normal check when Jev is down" do
@@ -214,7 +215,8 @@ class Mentor::Discussion::CreateTest < ActiveSupport::TestCase
     assert_enqueued_with(job: MandateJob, args: ->(args) { args[0] == Moderation::CheckContent.name }) { Mentor::Discussion::Create.(mentor, request, iteration.idx, "Hello") }
 
     assert_equal 1, Mentor::Discussion.count
-    assert Mentor::DiscussionPost.last.moderation_checking?
+    assert Mentor::DiscussionPost.last.moderation_unchecked_presume_unsafe?
+    assert_equal ["unavailable"], ModerationCheck.pluck(:result_status)
   end
 
   test "does not ask Jev about a trusted mentor" do
@@ -224,5 +226,7 @@ class Mentor::Discussion::CreateTest < ActiveSupport::TestCase
     Mentor::Discussion::Create.(create(:user, roles: [:staff]), request, iteration.idx, "Hello")
 
     assert_equal 1, Mentor::Discussion.count
+    assert Mentor::DiscussionPost.last.moderation_skipped?
+    assert_equal 0, ModerationCheck.count
   end
 end

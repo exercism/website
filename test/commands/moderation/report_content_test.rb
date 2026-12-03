@@ -11,7 +11,7 @@ class Moderation::ReportContentTest < ActiveSupport::TestCase
 
     Moderation::ReportContent.(comment, @reporter, "Rude")
 
-    assert comment.reload.moderation_none?
+    assert comment.reload.moderation_skipped?
     item = ModerationItem.last
     assert_equal ["report", @reporter, "Rude", comment], [item.source, item.reporter, item.reason, item.subject]
   end

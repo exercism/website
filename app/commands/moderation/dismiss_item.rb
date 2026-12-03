@@ -11,7 +11,7 @@ class Moderation::DismissItem
       ModerationAction.create!(actor:, user: item.user, subject: item, action: "dismissed", reason:)
     end
 
-    Moderation::SetContentStatus.(content, :none, actor) if clearable?
+    Moderation::SetContentStatus.(content, :checked, actor) if clearable?
   end
 
   private

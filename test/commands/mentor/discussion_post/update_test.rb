@@ -8,7 +8,7 @@ class Mentor::DiscussionPost::UpdateTest < ActiveJob::TestCase
 
     post.reload
     assert_equal "New text", post.content_markdown
-    assert post.moderation_checking?
+    assert post.moderation_unchecked_presume_unsafe?
   end
 
   test "does not check a post whose text did not change" do

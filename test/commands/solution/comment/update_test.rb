@@ -33,6 +33,6 @@ class Solution::Comment::UpdateTest < ActiveSupport::TestCase
 
     Solution::Comment::Update.(comment, "Changed")
 
-    assert comment.reload.moderation_checking?
+    assert comment.reload.moderation_unchecked_presume_unsafe?
   end
 end

@@ -1,7 +1,7 @@
 require "test_helper"
 
 class ModeratableTest < ActiveSupport::TestCase
-  def comment_by(author = create(:user), status = :none) = create(:solution_comment, author:, moderation_status: status)
+  def comment_by(author = create(:user), status = :skipped) = create(:solution_comment, author:, moderation_status: status)
 
   test "visibility to others follows the content state" do
     viewer = create :user
@@ -9,18 +9,25 @@ class ModeratableTest < ActiveSupport::TestCase
     assert_equal :visible, comment_by.moderation_visibility_for(viewer)
     assert_equal :visible, comment_by(create(:user), :approved).moderation_visibility_for(viewer)
     assert_equal :pending, comment_by(create(:user), :flagged).moderation_visibility_for(viewer)
-    assert_equal :hidden, comment_by(create(:user), :checking).moderation_visibility_for(viewer)
+    assert_equal :visible, comment_by(create(:user), :checked).moderation_visibility_for(viewer)
+    assert_equal :visible, comment_by(create(:user), :unchecked_presume_safe).moderation_visibility_for(viewer)
+    assert_equal :hidden, comment_by(create(:user), :unchecked_presume_unsafe).moderation_visibility_for(viewer)
+    assert_equal :hidden, comment_by(create(:user), :unclassified).moderation_visibility_for(viewer)
     assert_equal :hidden, comment_by(create(:user), :rejected).moderation_visibility_for(viewer)
   end
 
   test "open_to_flagging? is false once a moderator has approved or rejected it" do
-    %i[none checking flagged].each { |status| assert comment_by(create(:user), status).open_to_flagging? }
+    %i[skipped unclassified unchecked_presume_unsafe unchecked_presume_safe checked flagged].each do |status|
+      assert comment_by(create(:user), status).open_to_flagging?
+    end
     %i[approved rejected].each { |status| refute comment_by(create(:user), status).open_to_flagging? }
   end
 
-  test "awaiting_check? is true for checking and none" do
-    %i[none checking].each { |status| assert comment_by(create(:user), status).awaiting_check? }
-    %i[flagged approved rejected].each { |status| refute comment_by(create(:user), status).awaiting_check? }
+  test "awaiting_check? is true for the two unchecked states only" do
+    %i[unchecked_presume_unsafe unchecked_presume_safe].each { |status| assert comment_by(create(:user), status).awaiting_check? }
+    %i[skipped unclassified checked flagged approved rejected].each do |status|
+      refute comment_by(create(:user), status).awaiting_check?
+    end
   end
 
   test "the author's state wins over the content's state" do
@@ -44,15 +51,25 @@ class ModeratableTest < ActiveSupport::TestCase
     viewer = create :user
     author = create :user
     shown = [comment_by, comment_by(create(:user), :approved), comment_by(create(:user), :flagged),
+             comment_by(create(:user), :checked), comment_by(create(:user), :unchecked_presume_safe),
              comment_by(create(:user, moderation_status: :purgatory)), comment_by(viewer, :rejected)]
-    comment_by(create(:user), :checking)
+    comment_by(create(:user), :unchecked_presume_unsafe)
     comment_by(create(:user), :rejected)
     comment_by(create(:user, moderation_status: :disabled))
-    comment_by(author, :checking)
+    comment_by(author, :unchecked_presume_unsafe)
 
     assert_equal shown.map(&:id).sort, Solution::Comment.visible_to(viewer).pluck(:id).sort
     assert_equal Solution::Comment.count, Solution::Comment.visible_to(create(:user, roles: [:moderator])).count
     assert_equal shown.size - 1, Solution::Comment.visible_to(nil).count
+  end
+
+  test "notifications are held for unsafe, flagged or purgatory content only" do
+    assert comment_by(create(:user), :unchecked_presume_unsafe).holds_notifications?
+    assert comment_by(create(:user), :flagged).holds_notifications?
+    assert comment_by(create(:user, moderation_status: :purgatory)).holds_notifications?
+    assert comment_by(create(:user), :unclassified).holds_notifications?
+    refute comment_by(create(:user), :unchecked_presume_safe).holds_notifications?
+    refute comment_by(create(:user), :checked).holds_notifications?
   end
 
   test "mentor requests use the student as the author" do

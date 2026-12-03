@@ -203,15 +203,15 @@ class Mentor::Request::RetrieveTest < ActiveSupport::TestCase
     assert_empty Mentor::Request::Retrieve.(mentor:)
   end
 
-  test "only retrieves requests whose text is none or approved" do
+  test "only retrieves requests whose text is visible" do
     mentored_track = create :track
     mentor = create :user
     create :user_track_mentorship, user: mentor, track: mentored_track
 
-    visible = %i[none approved].map do |status|
+    visible = %i[skipped unchecked_presume_safe checked approved].map do |status|
       create :mentor_request, moderation_status: status, solution: create(:concept_solution, track: mentored_track)
     end
-    %i[checking flagged rejected].each do |status|
+    %i[unchecked_presume_unsafe flagged rejected].each do |status|
       create :mentor_request, moderation_status: status, solution: create(:concept_solution, track: mentored_track)
     end
 

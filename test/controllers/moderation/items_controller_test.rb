@@ -42,7 +42,7 @@ class Moderation::ItemsControllerTest < ActionDispatch::IntegrationTest
     post dismiss_moderation_item_path(@item)
 
     assert @item.reload.state_dismissed?
-    assert @comment.reload.moderation_none?
+    assert @comment.reload.moderation_checked?
   end
 
   test "an item that is already decided cannot be decided again" do
@@ -53,7 +53,7 @@ class Moderation::ItemsControllerTest < ActionDispatch::IntegrationTest
 
     assert_redirected_to moderation_users_path
     assert_equal "That item is already decided.", flash[:alert]
-    assert @comment.reload.moderation_none?
+    assert @comment.reload.moderation_checked?
   end
 
   test "a user item cannot be approved or rejected as content" do

@@ -6,7 +6,7 @@ class Mentor::DiscussionPost::Update
   def call
     return false unless post.update(content_markdown:)
 
-    Moderation::QueueCheck.(post, edited: true) if post.saved_change_to_content_markdown?
+    Moderation::HandleContent.(post, edited: true) if post.saved_change_to_content_markdown?
     true
   end
 end

@@ -1,4 +1,6 @@
-# Runs in a Sidekiq job after content is saved as checking, or saved as none by a maturing author.
+# Runs in a Sidekiq job after content is saved as unchecked_presume_unsafe or unchecked_presume_safe.
+# If Jev is unavailable, the job raises and Sidekiq retries it. Nothing sweeps up content
+# that is still unchecked after the retries run out.
 class Moderation::CheckContent
   include Mandate
 
@@ -8,6 +10,7 @@ class Moderation::CheckContent
     return unless content.awaiting_check?
     return if author.disabled?
 
+    Moderation::RecordCheck.(content, result) unless result.skipped?
     result.flagged? ? flag! : clear!
   end
 
@@ -16,7 +19,7 @@ class Moderation::CheckContent
     Moderation::FlagContent.(content, source: :jev, reason: result.reason, flagged_question: result.flagged_question)
   end
 
-  def clear! = Moderation::SetContentStatus.(content, :none, nil)
+  def clear! = Moderation::SetContentStatus.(content, :checked, nil)
 
   memoize
   def author = content.moderation_author

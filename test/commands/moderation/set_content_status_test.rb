@@ -56,17 +56,17 @@ class Moderation::SetContentStatusTest < ActiveSupport::TestCase
     assert @post.moderation_approved?
   end
 
-  test "setting none sends held notifications without logging an action" do
-    post = create :mentor_discussion_post, moderation_status: :checking
+  test "setting checked sends held notifications without logging an action" do
+    post = create :mentor_discussion_post, moderation_status: :unchecked_presume_unsafe
     notification = create :mentor_replied_to_discussion_notification, params: { discussion_post: post }
     User::Notification::Activate.(notification)
     assert notification.reload.pending?
 
     assert_no_difference -> { ModerationAction.count } do
-      Moderation::SetContentStatus.(post, :none, @moderator)
+      Moderation::SetContentStatus.(post, :checked, @moderator)
     end
 
-    assert post.reload.moderation_none?
+    assert post.reload.moderation_checked?
     assert notification.reload.unread?
   end
 
@@ -74,12 +74,12 @@ class Moderation::SetContentStatusTest < ActiveSupport::TestCase
     assert_raises(ArgumentError) { Moderation::SetContentStatus.(@post, :banned, @moderator) }
   end
 
-  test "dismissing the only item puts the content back to none" do
+  test "dismissing the only item marks the content as checked" do
     item = ModerationItem.where(subject: @post).first
 
     Moderation::DismissItem.(item, @moderator)
 
-    assert @post.reload.moderation_none?
+    assert @post.reload.moderation_checked?
     assert_equal ["dismissed", @moderator], [item.reload.state, item.resolved_by]
     assert_equal "dismissed", ModerationAction.last.action
   end

@@ -26,4 +26,10 @@ class Moderation::ResultTest < ActiveSupport::TestCase
     assert_equal({ spam: 0.9 }, result.scores)
     assert_equal "Jev flagged this: Is this spam or self-promotion? (score 0.9)", result.reason
   end
+
+  test "initial_status gives the status of a first post" do
+    assert_equal :checked, Moderation::Result.passed(scores: {}).initial_status
+    assert_equal :skipped, Moderation::Result.skipped.initial_status
+    assert_equal :unclassified, Moderation::Result.unavailable.initial_status
+  end
 end

@@ -45,7 +45,7 @@ class Mentor::Request::Retrieve
   def setup!
     @requests = Mentor::Request.
       pending.
-      where(moderation_status: %i[none approved]).
+      where(moderation_status: Moderatable::VISIBLE_STATUSES).
       unlocked_for(mentor)
 
     # Mentors in purgatory see empty queues

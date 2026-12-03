@@ -9,19 +9,40 @@ module Moderatable
 
   PENDING_HTML = "<p>This post is pending moderation.</p>".freeze
 
+  # skipped: the author is trusted, or the post existed before moderation. Visible.
+  # unclassified: Moderation::HandleContent has not run yet. Hidden from others. The default for new rows.
+  # unchecked_presume_unsafe: waiting for Jev, hidden from others. Untrusted authors.
+  # unchecked_presume_safe: waiting for Jev, visible. Maturing authors.
+  # checked: Jev passed it. Visible.
+  # flagged: shown to others as pending moderation.
+  # approved: a moderator cleared it. Visible.
+  # rejected: hidden from others. Staff see it.
+  MODERATION_STATUSES = {
+    skipped: 0,
+    unclassified: 1,
+    unchecked_presume_unsafe: 2,
+    unchecked_presume_safe: 3,
+    checked: 4,
+    flagged: 5,
+    approved: 6,
+    rejected: 7
+  }.freeze
+  UNCHECKED_STATUSES = %i[unchecked_presume_unsafe unchecked_presume_safe].freeze
+  VISIBLE_STATUSES = %i[skipped unchecked_presume_safe checked approved].freeze
+
   VISIBLE = :visible
   PENDING = :pending
   HIDDEN = :hidden
 
   included do
-    enum :moderation_status, { none: 0, checking: 1, flagged: 2, approved: 3, rejected: 4 }, prefix: :moderation
+    enum :moderation_status, MODERATION_STATUSES, prefix: :moderation
 
     class_attribute :moderation_author_column, default: :user_id
     class_attribute :moderation_text_column, default: :content_markdown
 
     has_many :moderation_items, as: :subject, dependent: :destroy
 
-    scope :awaiting_moderator, -> { where(moderation_status: %i[checking flagged]) }
+    scope :awaiting_moderator, -> { where(moderation_status: UNCHECKED_STATUSES + %i[flagged]) }
 
     # The records that this person may see. Their own records always show.
     # Records of users in purgatory show too, as pending, so they are not filtered out here.
@@ -29,7 +50,7 @@ module Moderatable
       next all if viewer&.moderator?
 
       column = moderation_author_column
-      shown = where(moderation_status: %i[none approved flagged]).
+      shown = where(moderation_status: VISIBLE_STATUSES + %i[flagged]).
         where.not(column => User.where(moderation_status: :disabled).select(:id))
       shown = shown.or(where(column => viewer.id)) if viewer
       shown
@@ -54,17 +75,20 @@ module Moderatable
   def open_to_flagging? = !moderation_approved? && !moderation_rejected?
 
   # Jev has not looked at it yet.
-  def awaiting_check? = moderation_checking? || moderation_none?
+  def awaiting_check? = moderation_status.to_sym.in?(UNCHECKED_STATUSES)
 
   def visible_to?(viewer) = moderation_visibility_for(viewer) != HIDDEN
   def pending_for?(viewer) = moderation_visibility_for(viewer) == PENDING
 
   # Notifications about this record wait until it is cleared.
   def holds_notifications?
-    moderation_checking? || moderation_flagged? || moderation_author.in_purgatory?
+    moderation_unclassified? || moderation_unchecked_presume_unsafe? || moderation_flagged? || moderation_author.in_purgatory?
   end
 
   private
-  def hidden_from_others? = moderation_author.disabled? || moderation_rejected? || moderation_checking?
+  def hidden_from_others?
+    moderation_author.disabled? || moderation_rejected? || moderation_unclassified? || moderation_unchecked_presume_unsafe?
+  end
+
   def pending_for_others? = moderation_author.in_purgatory? || moderation_flagged?
 end

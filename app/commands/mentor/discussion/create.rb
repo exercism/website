@@ -35,13 +35,17 @@ class Mentor::Discussion::Create
   end
 
   def process_discussion!(discussion)
+    # A first post that Jev passed inline is already checked, and a trusted mentor's is skipped.
+    # HandleContent leaves both alone. If Jev was unavailable, HandleContent classifies the post and checks it later.
     discussion_post = Mentor::DiscussionPost.create!(
       iteration:,
       discussion:,
       author: mentor,
-      content_markdown:
+      content_markdown:,
+      moderation_status: content_safety_assessment.initial_status
     )
-    Moderation::QueueCheck.(discussion_post) unless content_safe?
+    Moderation::RecordCheck.(discussion_post, content_safety_assessment) unless content_safety_assessment.skipped?
+    Moderation::HandleContent.(discussion_post)
 
     User::Notification::Create.(
       student,
@@ -75,8 +79,6 @@ class Mentor::Discussion::Create
       Moderation::CreateItem.(mentor, mentor, :jev, **options)
     end
   end
-
-  def content_safe? = content_safety_assessment.passed?
 
   memoize
   def content_safety_assessment

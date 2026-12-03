@@ -16,7 +16,8 @@ class Forum::SerializeThreadViewerStateTest < ActiveSupport::TestCase
       editable_post_ids: [first.id, reply.id],
       deletable_post_ids: [reply.id],
       can_mark_resolution: true,
-      can_reply: true
+      can_reply: true,
+      is_watching: false
     }, Forum::SerializeThreadViewerState.(thread, Forum::Post::RetrieveForThread.(thread), user))
   end
 

@@ -6,11 +6,13 @@ class API::Forum::DraftsControllerTest < API::BaseTestCase
   test "saves and deletes a draft" do
     setup_user
 
-    put api_forum_draft_path("new-thread"), params: { title: "Draft", tag_names: ["ruby"], content_markdown: "Hi" },
+    put api_forum_draft_path("new-thread"),
+      params: { title: "Draft", track_slug: "ruby", exercise_slug: "bob", content_markdown: "Hi" },
       headers: @headers, as: :json
     assert_response :ok
     draft = response.parsed_body["draft"]
-    assert_equal ["new-thread", "Draft", ["ruby"], "Hi"], draft.values_at("key", "title", "tag_names", "content_markdown")
+    assert_equal %w[new-thread Draft ruby bob Hi],
+      draft.values_at("key", "title", "track_slug", "exercise_slug", "content_markdown")
 
     delete api_forum_draft_path("new-thread"), headers: @headers, as: :json
     assert_response :ok

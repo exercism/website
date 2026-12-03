@@ -34,7 +34,8 @@ class Forum::BaseController < ApplicationController
   # else, so that its existence stays private. So is a deleted thread, to
   # everyone but moderators.
   def use_thread!(id = params[:thread_id])
-    @thread = Forum::Thread.includes(:category, :tags, :resolution_post, user: :profile, last_post_user: :profile).find_by(id:)
+    @thread = Forum::Thread.includes(:category, :track, :exercise, :resolution_post, user: :profile,
+      last_post_user: :profile).find_by(id:)
     render_404 unless @thread&.visible_to?(current_user)
   end
 
@@ -48,14 +49,14 @@ class Forum::BaseController < ApplicationController
   # What the composer needs to write a new thread.
   def new_thread_props
     {
-      categories: -> { visible_categories },
-      tag_suggestions: -> { Forum::Tag.most_used.pluck(:name) },
+      categories: -> { Forum::SerializeCategories.(Forum::Category.visible_to(current_user).accepting_threads_from(current_user)) },
+      tracks: -> { serialize_tracks },
       draft: -> { Forum::SerializeDraft.(Forum::Draft.find_by(user: current_user, key: Forum::Draft::NEW_THREAD_KEY)) }
     }
   end
 
   def visible_categories = Forum::SerializeCategories.(Forum::Category.visible_to(current_user))
-  def popular_tags = Forum::SerializeTags.(Forum::Tag.most_used.limit(20))
+  def serialize_tracks = Forum::SerializeTracks.(Track.active.order(:title))
 
   def reply_draft = Forum::SerializeDraft.(Forum::Draft.find_by(user: current_user, key: Forum::Draft.reply_key(@thread)))
 

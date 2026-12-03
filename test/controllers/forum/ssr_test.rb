@@ -16,12 +16,10 @@ class Forum::SsrTest < ActionDispatch::IntegrationTest
     stub_ssr
     category = create :forum_category
     thread = create(:forum_thread, category: category)
-    create(:forum_tag, name: "ruby")
 
     [
       forum_root_path,
       forum_category_path(category.slug),
-      forum_tag_path("ruby"),
       forum_search_path(q: "hello"),
       forum_thread_path(thread.slug, thread)
     ].each do |path|

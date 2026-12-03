@@ -40,7 +40,24 @@ module PostgresSchemaCompat
     "blog_posts" => %w[slug],
     "partners" => %w[slug],
     "mailshots" => %w[slug],
-    "generic_exercises" => %w[slug]
+    "generic_exercises" => %w[slug],
+    "documents" => %w[slug],
+    "exercise_approaches" => %w[slug],
+    "exercise_articles" => %w[slug],
+    "community_stories" => %w[slug],
+    "bootcamp_projects" => %w[slug],
+    "bootcamp_concepts" => %w[slug],
+    "bootcamp_exercises" => %w[slug],
+    "bootcamp_custom_functions" => %w[name],
+    "badges" => %w[name],
+    "github_team_members" => %w[team_name],
+    "github_issue_labels" => %w[name],
+    "exercise_tags" => %w[tag],
+    "solution_tags" => %w[tag],
+    "site_tags" => %w[tag],
+    "track_tags" => %w[tag],
+    "user_reputation_periods" => %w[user_handle],
+    "course_enrollments" => %w[email access_code]
   }.freeze
 
   module TableDefinition

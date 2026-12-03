@@ -12,13 +12,39 @@ class Forum::ThreadsControllerTest < ActionDispatch::IntegrationTest
     assert_inertia_component "Forum/Threads/Show"
     assert_inertia_props(viewerState: nil, postNumber: nil)
     assert_equal "Hello forum", inertia.props[:thread][:title]
-    assert_equal parent.id, inertia.props[:parentCategory][:id]
+    assert_equal parent.id, inertia.props[:thread][:category][:parent][:id]
     assert_equal([1], inertia.props[:posts][:results].map { |p| p[:number] })
     assert_equal(
       { "currentPage" => 1, "totalCount" => 1, "totalPages" => 1, "perPage" => Forum::Post::PER_PAGE },
       inertia.props[:posts][:meta]
     )
     assert_no_inertia_prop :replyDraft
+  end
+
+  test "a thread has its participants, in the order they first posted" do
+    thread = create :forum_thread
+    first = create :user
+    second = create :user
+    create :forum_post, thread:, user: first
+    create :forum_post, thread:, user: second
+    create :forum_post, thread:, user: first
+
+    get forum_thread_path(thread.slug, thread)
+
+    assert_equal([first.handle, second.handle], inertia.props[:participants].map { |p| p[:handle] })
+    assert_nil inertia.props[:moderation]
+  end
+
+  test "a moderator gets what the thread's dropdowns need" do
+    category = create :forum_category
+    track = create :track, :random_slug, active: true
+    thread = create :forum_thread, category: category
+    sign_in! create(:user, roles: [:moderator])
+
+    get forum_thread_path(thread.slug, thread)
+
+    assert_includes inertia.props[:moderation][:categories].map { |c| c[:id] }, category.id
+    assert_includes inertia.props[:moderation][:tracks].map { |t| t[:slug] }, track.slug
   end
 
   test "a post's URL shows the page that holds it" do
@@ -208,7 +234,7 @@ class Forum::ThreadsControllerTest < ActionDispatch::IntegrationTest
 
     get forum_root_path
 
-    assert_inertia_props(viewer: { handle: @current_user.handle, isOnboarded: true })
+    assert_inertia_props(viewer: { handle: @current_user.handle, isOnboarded: true, isModerator: false })
     assert_equal(
       { "lastReadPostNumber" => 1, "unreadCount" => 2, "isNew" => false },
       inertia.props[:threadStates][thread.id.to_s]
@@ -260,7 +286,7 @@ class Forum::ThreadsControllerTest < ActionDispatch::IntegrationTest
     get forum_root_path
 
     assert_response :ok
-    assert_inertia_props(viewer: { handle: @current_user.handle, isOnboarded: false })
+    assert_inertia_props(viewer: { handle: @current_user.handle, isOnboarded: false, isModerator: false })
   end
 
   test "the list shows staff-only categories to moderators" do

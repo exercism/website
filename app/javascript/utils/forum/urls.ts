@@ -85,6 +85,19 @@ export function threadListPath(choices: ThreadListChoices = {}): string {
   return qs ? `${base}?${qs}` : base
 }
 
+// The list's header tabs: Latest and Top sort it, and Unread and New are the
+// personal lists. They replace each other, so a sort leaves a personal list,
+// and the category, track and "mine" choices stay.
+export function threadListTabPath(
+  tab: ThreadOrder | PersonalThreadFilter,
+  current: Pick<ThreadListChoices, 'category' | 'track' | 'mine'>
+): string {
+  if (tab === 'unread' || tab === 'new') {
+    return threadListPath({ ...current, filter: tab })
+  }
+  return threadListPath({ ...current, order: tab, filter: null })
+}
+
 export function searchPath(
   params: {
     q?: string

@@ -115,4 +115,12 @@ class User::Notifications::ActivateTest < ActiveSupport::TestCase
       assert notification.reload.unread?
     end
   end
+
+  test "records the moderated content when a notification is created" do
+    post = create :mentor_discussion_post
+    notification = create :mentor_replied_to_discussion_notification, params: { discussion_post: post }
+
+    assert_equal ["Mentor::DiscussionPost", post.id], [notification.moderated_content_type, notification.moderated_content_id]
+    assert_nil create(:notification).moderated_content_type
+  end
 end

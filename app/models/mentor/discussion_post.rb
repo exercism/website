@@ -1,8 +1,6 @@
 class Mentor::DiscussionPost < ApplicationRecord
   include Moderatable
 
-  self.moderation_name = "DiscussionPost"
-
   belongs_to :discussion, counter_cache: :num_posts
 
   belongs_to :author, # rubocop:disable Rails/InverseOf
@@ -26,8 +24,6 @@ class Mentor::DiscussionPost < ApplicationRecord
   end
 
   def to_param = uuid
-
-  def moderation_notification_user_ids = [discussion.mentor_id, discussion.student.id]
 
   delegate :idx, to: :iteration, prefix: true
 end

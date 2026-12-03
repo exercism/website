@@ -4,7 +4,7 @@ class Mentor::DiscussionPost::UpdateTest < ActiveJob::TestCase
   test "updates the post and queues a check for an untrusted author" do
     post = create :mentor_discussion_post, author: create(:user, roles: []), moderation_status: :approved
 
-    assert_enqueued_with(job: CheckContentJob, args: [post]) { assert Mentor::DiscussionPost::Update.(post, "New text") }
+    assert_enqueued_with(job: MandateJob, args: [Moderation::CheckContent.name, post]) { assert Mentor::DiscussionPost::Update.(post, "New text") }
 
     post.reload
     assert_equal "New text", post.content_markdown

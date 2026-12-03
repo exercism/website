@@ -9,7 +9,7 @@ class Moderation::ReportContentTest < ActiveSupport::TestCase
   test "a trusted author's post stays visible and gets an item" do
     comment = create :solution_comment, author: create(:user, roles: [:staff])
 
-    Moderation::ReportSolutionComment.(comment, @reporter, "Rude")
+    Moderation::ReportContent.(comment, @reporter, "Rude")
 
     assert comment.reload.moderation_none?
     item = ModerationItem.last
@@ -21,7 +21,7 @@ class Moderation::ReportContentTest < ActiveSupport::TestCase
     author.data.update!(insiders_status: :active)
     comment = create :solution_comment, author: author.reload
 
-    Moderation::ReportSolutionComment.(comment, @reporter, "Rude")
+    Moderation::ReportContent.(comment, @reporter, "Rude")
 
     assert comment.reload.moderation_flagged?
     assert_equal @reporter, ModerationItem.last.reporter
@@ -31,7 +31,7 @@ class Moderation::ReportContentTest < ActiveSupport::TestCase
     author = create :user, roles: []
     comment = create :solution_comment, author:, content_markdown: "Spammy"
 
-    Moderation::ReportSolutionComment.(comment, @reporter, "Spam")
+    Moderation::ReportContent.(comment, @reporter, "Spam")
 
     assert author.reload.in_purgatory?
     item = ModerationItem.last
@@ -41,30 +41,30 @@ class Moderation::ReportContentTest < ActiveSupport::TestCase
   test "untrusted users cannot report" do
     comment = create :solution_comment
 
-    assert_raises(Moderation::ReportContent::NotAllowed) { Moderation::ReportSolutionComment.(comment, create(:user, roles: []), "Spam") }
-    assert_raises(Moderation::ReportContent::NotAllowed) { Moderation::ReportSolutionComment.(comment, comment.author, "Spam") }
+    assert_raises(Moderation::ReportContent::NotAllowed) { Moderation::ReportContent.(comment, create(:user, roles: []), "Spam") }
+    assert_raises(Moderation::ReportContent::NotAllowed) { Moderation::ReportContent.(comment, comment.author, "Spam") }
     assert_equal 0, ModerationItem.count
   end
 
   test "stops at the daily limit" do
     author = create :user, roles: [:staff]
     Moderation::ReportContent::DAILY_LIMIT.times do
-      Moderation::ReportSolutionComment.(create(:solution_comment, author:), @reporter, "Rude")
+      Moderation::ReportContent.(create(:solution_comment, author:), @reporter, "Rude")
     end
 
     assert_raises(Moderation::ReportContent::DailyLimitReached) do
-      Moderation::ReportSolutionComment.(create(:solution_comment, author:), @reporter, "Rude")
+      Moderation::ReportContent.(create(:solution_comment, author:), @reporter, "Rude")
     end
 
     travel 25.hours do
-      Moderation::ReportSolutionComment.(create(:solution_comment, author:), @reporter, "Rude")
+      Moderation::ReportContent.(create(:solution_comment, author:), @reporter, "Rude")
     end
   end
 
   test "reports on approved content are ignored" do
     comment = create :solution_comment, moderation_status: :approved
 
-    Moderation::ReportSolutionComment.(comment, @reporter, "Rude")
+    Moderation::ReportContent.(comment, @reporter, "Rude")
 
     assert_equal 0, ModerationItem.count
   end

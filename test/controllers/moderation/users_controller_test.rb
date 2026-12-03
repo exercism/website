@@ -177,7 +177,7 @@ class Moderation::UsersControllerTest < ActionDispatch::IntegrationTest
     sign_in!(create(:user, roles: [:moderator]))
     user = create :user, handle: "flagged-one", roles: []
     comment = create :solution_comment, author: user
-    Moderation::FlagSolutionComment.(comment, source: :jev, reason: "Spam")
+    Moderation::FlagContent.(comment, source: :jev, reason: "Spam")
 
     post approve_moderation_user_path("flagged-one")
 
@@ -186,7 +186,7 @@ class Moderation::UsersControllerTest < ActionDispatch::IntegrationTest
     assert_empty ModerationItem.open_items
   end
 
-  test "disabling a user goes through Moderation::DisableUser and resolves their items" do
+  test "disabling a user disables them and resolves their items" do
     create :user, :system
     sign_in!(create(:user, roles: [:moderator]))
     user = create :user, handle: "flagged-one", roles: []
@@ -204,7 +204,7 @@ class Moderation::UsersControllerTest < ActionDispatch::IntegrationTest
     reporter = create :user, handle: "the-reporter", roles: [:staff]
     author = create :user, handle: "the-author", roles: [:staff]
     comment = create :solution_comment, author:, content_markdown: "Offensive words"
-    Moderation::ReportSolutionComment.(comment, reporter, "Rude")
+    Moderation::ReportContent.(comment, reporter, "Rude")
     dismissed = Moderation::CreateItem.(create(:solution_comment, author:), author, :report, reporter:, reason: "Wrong")
     dismissed.close!(state: :dismissed, actor: reporter)
     mentor = create :user, handle: "maturing-mentor", roles: []

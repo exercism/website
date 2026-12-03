@@ -1,8 +1,6 @@
 class Solution::Comment < ApplicationRecord
   include Moderatable
 
-  self.moderation_name = "SolutionComment"
-
   belongs_to :solution, counter_cache: :num_comments
   belongs_to :author, class_name: "User", foreign_key: :user_id, inverse_of: :solution_comments
 
@@ -14,6 +12,4 @@ class Solution::Comment < ApplicationRecord
   end
 
   def to_param = uuid
-
-  def moderation_notification_user_ids = [solution.user_id]
 end

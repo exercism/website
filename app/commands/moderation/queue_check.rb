@@ -6,13 +6,16 @@ class Moderation::QueueCheck
   initialize_with :content, edited: false
 
   def call
-    content.update!(moderation_status: :none) if edited && content.moderation_approved?
+    change_status(:none) if edited && content.moderation_approved?
     return if content.moderation_flagged? || content.moderation_rejected?
 
     level = content.moderation_author.trust_level
     return if level == :trusted
 
-    content.update!(moderation_status: :checking) if level == :untrusted
-    CheckContentJob.perform_later(content)
+    change_status(:checking) if level == :untrusted
+    Moderation::CheckContent.defer(content)
   end
+
+  private
+  def change_status(status) = Moderation::SetContentStatus.(content, status, nil)
 end

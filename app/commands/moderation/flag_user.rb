@@ -5,8 +5,7 @@ class Moderation::FlagUser
   initialize_with :user, source: :system, reason: nil, reporter: nil, flagged_question: nil, text: nil
 
   def call
-    return if user.moderation_approved? || user.disabled?
-    return if [User::IHID_USER_ID, User::SYSTEM_USER_ID].include?(user.id)
+    return if user.moderation_approved? || user.disabled? || user.moderation_exempt?
     return if user.in_purgatory? && source.to_s != "report"
 
     ActiveRecord::Base.transaction do

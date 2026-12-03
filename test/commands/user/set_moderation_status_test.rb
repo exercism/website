@@ -98,4 +98,55 @@ class User::SetModerationStatusTest < ActiveSupport::TestCase
   test "rejects an unknown status" do
     assert_raises(ArgumentError) { User::SetModerationStatus.(create(:user), :banned, create(:user)) }
   end
+
+  test "releases the notifications held while the user was in purgatory when they are approved" do
+    create :user, :system
+    author = create :user, moderation_status: :purgatory
+    post = create(:mentor_discussion_post, author:)
+    other_post = create :mentor_discussion_post, author: create(:user, moderation_status: :purgatory)
+    notification = create :mentor_replied_to_discussion_notification, params: { discussion_post: post }
+    other_notification = create :mentor_replied_to_discussion_notification, params: { discussion_post: other_post }
+    [notification, other_notification].each { |n| User::Notification::Activate.(n) }
+
+    User::SetModerationStatus.(author, :approved, create(:user))
+
+    assert notification.reload.unread?
+    assert other_notification.reload.pending?
+  end
+
+  test "releases held notifications when the user goes from purgatory to none, but not when disabled" do
+    create :user, :system
+    [%i[none unread], %i[disabled pending]].each do |status, expected|
+      author = create :user, moderation_status: :purgatory
+      notification = create :mentor_replied_to_discussion_notification,
+        params: { discussion_post: create(:mentor_discussion_post, author:) }
+      User::Notification::Activate.(notification)
+
+      User::SetModerationStatus.(author, status, create(:user))
+
+      assert_equal expected, notification.reload.status
+    end
+  end
+
+  test "closes the open items when a moderator approves or disables, but not when reversing" do
+    create :user, :system
+    { approved: "approved", disabled: "disabled", none: nil }.each do |status, resolution|
+      user = create :user
+      item = Moderation::CreateItem.(user, user, :jev, reason: "Odd")
+
+      User::SetModerationStatus.(user, status, create(:user))
+
+      assert_equal(resolution ? "resolved" : "open", item.reload.state)
+      assert_equal resolution, item.resolution
+    end
+  end
+
+  test "writes the status without changing updated_at" do
+    user = create :user
+    updated_at = user.reload.updated_at
+
+    travel_to(1.hour.from_now) { User::SetModerationStatus.(user, :approved, create(:user)) }
+
+    assert_equal updated_at, user.reload.updated_at
+  end
 end

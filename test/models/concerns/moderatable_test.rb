@@ -53,10 +53,4 @@ class ModeratableTest < ActiveSupport::TestCase
     assert_equal :pending, request.moderation_visibility_for(create(:user))
     assert_equal request.comment_markdown, request.moderation_text
   end
-
-  test "finds the command for the content type" do
-    assert_equal Moderation::ApproveDiscussionPost, build(:mentor_discussion_post).moderation_command(:approve)
-    assert_equal Moderation::FlagMentorRequest, build(:mentor_request).moderation_command(:flag)
-    assert_equal Moderation::RejectSolutionComment, build(:solution_comment).moderation_command(:reject)
-  end
 end

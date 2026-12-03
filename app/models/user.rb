@@ -343,6 +343,7 @@ class User < ApplicationRecord
   def self.system_user = find(SYSTEM_USER_ID)
 
   def system? = id == SYSTEM_USER_ID
+  def moderation_exempt? = id.in?([IHID_USER_ID, SYSTEM_USER_ID])
   def ghost? = id == GHOST_USER_ID
 
   def dismiss_introducer!(slug)

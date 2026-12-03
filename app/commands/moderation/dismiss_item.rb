@@ -6,14 +6,17 @@ class Moderation::DismissItem
   initialize_with :item, :actor, reason: nil
 
   def call
-    content = item.subject unless item.user_item?
-
     ActiveRecord::Base.transaction do
       item.close!(state: :dismissed, actor:)
       ModerationAction.create!(actor:, user: item.user, subject: item, action: "dismissed", reason:)
-      content.update!(moderation_status: :none) if content&.moderation_flagged? && content.moderation_items.open_items.none?
     end
 
-    Moderation::ReleaseNotifications.(content) if content&.moderation_none?
+    Moderation::SetContentStatus.(content, :none, actor) if clearable?
   end
+
+  private
+  memoize
+  def content = item.user_item? ? nil : item.subject
+
+  def clearable? = content&.moderation_flagged? && content.moderation_items.open_items.none?
 end

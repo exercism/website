@@ -156,7 +156,7 @@ class Mentor::Discussion::CreateTest < ActiveSupport::TestCase
     assert_empty Mentor::RequestLock.where(request:)
   end
 
-  def flagged_result = Moderation::AskJev::Result.new({ spam: 0.9, abuse: 0.0, inappropriate: 0.0 }, :spam)
+  def flagged_result = Moderation::CheckWithJev::Result.new({ spam: 0.9, abuse: 0.0, inappropriate: 0.0 }, :spam)
 
   def setup_request
     request = create :mentor_request
@@ -169,7 +169,7 @@ class Mentor::Discussion::CreateTest < ActiveSupport::TestCase
     mentor = create :user, roles: []
     request, iteration = setup_request
     create :mentor_request_lock, request:, locked_by: mentor
-    Moderation::AskJev.expects(:call).with("Buy my course").returns(flagged_result)
+    Moderation::CheckWithJev.expects(:call).with("Buy my course").returns(flagged_result)
 
     assert_raises(MentorFirstPostFlaggedError) { Mentor::Discussion::Create.(mentor, request, iteration.idx, "Buy my course") }
 
@@ -186,7 +186,7 @@ class Mentor::Discussion::CreateTest < ActiveSupport::TestCase
     mentor = create :user, roles: []
     mentor.data.update!(insiders_status: :active)
     request, iteration = setup_request
-    Moderation::AskJev.expects(:call).returns(flagged_result)
+    Moderation::CheckWithJev.expects(:call).returns(flagged_result)
 
     assert_raises(MentorFirstPostFlaggedError) { Mentor::Discussion::Create.(mentor.reload, request, iteration.idx, "Buy my course") }
 
@@ -197,9 +197,11 @@ class Mentor::Discussion::CreateTest < ActiveSupport::TestCase
   test "a first post that passes is saved as none and not checked again" do
     mentor = create :user, roles: []
     request, iteration = setup_request
-    Moderation::AskJev.expects(:call).once.returns(Moderation::AskJev::Result.new({}, nil))
+    Moderation::CheckWithJev.expects(:call).once.returns(Moderation::CheckWithJev::Result.new({}, nil))
 
-    assert_no_enqueued_jobs(only: CheckContentJob) { Mentor::Discussion::Create.(mentor, request, iteration.idx, "Hello") }
+    Mentor::Discussion::Create.(mentor, request, iteration.idx, "Hello")
+
+    refute(enqueued_jobs.any? { |job| job["arguments"].first == Moderation::CheckContent.name })
 
     assert Mentor::DiscussionPost.last.moderation_none?
   end
@@ -207,9 +209,9 @@ class Mentor::Discussion::CreateTest < ActiveSupport::TestCase
   test "carries on and queues the normal check when Jev is down" do
     mentor = create :user, roles: []
     request, iteration = setup_request
-    Moderation::AskJev.expects(:call).raises(Moderation::AskJev::Unavailable)
+    Moderation::CheckWithJev.expects(:call).raises(Moderation::CheckWithJev::Unavailable)
 
-    assert_enqueued_with(job: CheckContentJob) { Mentor::Discussion::Create.(mentor, request, iteration.idx, "Hello") }
+    assert_enqueued_with(job: MandateJob, args: ->(args) { args[0] == Moderation::CheckContent.name }) { Mentor::Discussion::Create.(mentor, request, iteration.idx, "Hello") }
 
     assert_equal 1, Mentor::Discussion.count
     assert Mentor::DiscussionPost.last.moderation_checking?
@@ -217,7 +219,7 @@ class Mentor::Discussion::CreateTest < ActiveSupport::TestCase
 
   test "does not ask Jev about a trusted mentor" do
     request, iteration = setup_request
-    Moderation::AskJev.expects(:call).never
+    Moderation::CheckWithJev.expects(:call).never
 
     Mentor::Discussion::Create.(create(:user, roles: [:staff]), request, iteration.idx, "Hello")
 

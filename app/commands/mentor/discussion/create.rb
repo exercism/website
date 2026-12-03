@@ -55,7 +55,7 @@ class Mentor::Discussion::Create
   # If Jev flags it, the request goes back into the queue and the mentor gets a moderator's review instead.
   # If Jev is down, the discussion is created and the post goes through the normal check.
   def check_first_post!
-    return unless verdict&.flagged?
+    return unless post_moderation_check&.flagged?
 
     request.locks.where(locked_by: mentor).destroy_all
     flag_mentor!
@@ -63,7 +63,11 @@ class Mentor::Discussion::Create
   end
 
   def flag_mentor!
-    options = { reason: verdict.reason, flagged_question: verdict.flagged_question, text: content_markdown }
+    options = {
+      reason: post_moderation_check.reason,
+      flagged_question: post_moderation_check.flagged_question,
+      text: content_markdown
+    }
 
     if mentor.untrusted?
       Moderation::FlagUser.(mentor, source: :jev, **options)
@@ -72,14 +76,14 @@ class Mentor::Discussion::Create
     end
   end
 
-  def passed_inline_check? = verdict.present? && !verdict.flagged?
+  def passed_inline_check? = post_moderation_check.present? && !post_moderation_check.flagged?
 
   memoize
-  def verdict
+  def post_moderation_check
     return if mentor.trusted?
 
-    Moderation::AskJev.(content_markdown)
-  rescue Moderation::AskJev::Unavailable
+    Moderation::CheckWithJev.(content_markdown)
+  rescue Moderation::CheckWithJev::Unavailable
     nil
   end
 

@@ -7,7 +7,7 @@ class Moderation::FlagContentTest < ActiveSupport::TestCase
     author.data.update!(insiders_status: :active)
     comment = create :solution_comment, author: author.reload, content_markdown: "Visit my site"
 
-    Moderation::FlagSolutionComment.(comment, source: :jev, reason: "Spam", flagged_question: :spam)
+    Moderation::FlagContent.(comment, source: :jev, reason: "Spam", flagged_question: :spam)
 
     assert comment.reload.moderation_flagged?
     comment.update!(content_markdown: "Changed")
@@ -23,7 +23,7 @@ class Moderation::FlagContentTest < ActiveSupport::TestCase
     author = create :user, roles: []
     post = create :mentor_discussion_post, author: author
 
-    Moderation::FlagDiscussionPost.(post, source: :jev)
+    Moderation::FlagContent.(post, source: :jev)
 
     assert post.reload.moderation_flagged?
     assert author.reload.in_purgatory?
@@ -33,7 +33,7 @@ class Moderation::FlagContentTest < ActiveSupport::TestCase
     create :user, :system
     request = create :mentor_request
 
-    Moderation::FlagMentorRequest.(request, source: :system, reason: "Odd")
+    Moderation::FlagContent.(request, source: :system, reason: "Odd")
 
     assert request.reload.moderation_flagged?
     assert_equal request.student, ModerationItem.last.user
@@ -46,7 +46,7 @@ class Moderation::FlagContentTest < ActiveSupport::TestCase
     disabled = create :solution_comment, author: create(:user, moderation_status: :disabled)
     ihid = create :solution_comment, author: create(:user, id: User::IHID_USER_ID)
 
-    [approved, rejected, disabled, ihid].each { |comment| Moderation::FlagSolutionComment.(comment, source: :jev) }
+    [approved, rejected, disabled, ihid].each { |comment| Moderation::FlagContent.(comment, source: :jev) }
 
     assert_equal 0, ModerationItem.count
     assert_equal(%w[approved rejected none none], [approved, rejected, disabled, ihid].map { |c| c.reload.moderation_status })

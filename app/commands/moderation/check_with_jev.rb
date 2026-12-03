@@ -1,5 +1,5 @@
 # Asks Jev three questions about a piece of text in one request.
-class Moderation::AskJev
+class Moderation::CheckWithJev
   include Mandate
 
   SPAM_THRESHOLD = 0.8
@@ -28,15 +28,14 @@ class Moderation::AskJev
 
   initialize_with :text
 
-  def call
-    scores = request_scores
-    flagged_question = QUESTIONS.keys.find { |question| scores.fetch(question) >= QUESTIONS.fetch(question)[:threshold] }
+  def call = Result.new(scores, flagged_question)
 
-    Result.new(scores, flagged_question)
+  memoize
+  def flagged_question
+    QUESTIONS.keys.find { |question| scores.fetch(question) >= QUESTIONS.fetch(question)[:threshold] }
   end
 
   # The HTTP call to Jev comes next. Until then every score is 0, so nothing is flagged.
-  def request_scores
-    QUESTIONS.keys.index_with { 0.0 }
-  end
+  memoize
+  def scores = QUESTIONS.keys.index_with { 0.0 }
 end

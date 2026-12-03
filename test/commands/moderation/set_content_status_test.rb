@@ -1,20 +1,20 @@
 require "test_helper"
 
-class Moderation::DecideContentTest < ActiveSupport::TestCase
+class Moderation::SetContentStatusTest < ActiveSupport::TestCase
   setup do
     create :user, :system
     @moderator = create :user, roles: [:moderator]
     @post = create :mentor_discussion_post, author: create(:user, roles: [])
-    Moderation::FlagDiscussionPost.(@post, source: :jev, reason: "Spam")
+    Moderation::FlagContent.(@post, source: :jev, reason: "Spam")
   end
 
-  test "approving resolves the items, logs the action and sends held notifications" do
+  test "approving resolves the items, logs the action and keeps notifications held while the author is in purgatory" do
     notification = create :mentor_replied_to_discussion_notification, user: @post.discussion.student,
       params: { discussion_post: @post }
     User::Notification::Activate.(notification)
     assert notification.reload.pending?
 
-    Moderation::ApproveDiscussionPost.(@post, @moderator, reason: "Fine")
+    Moderation::SetContentStatus.(@post, :approved, @moderator, reason: "Fine")
 
     assert @post.reload.moderation_approved?
     item = ModerationItem.where(subject: @post).first
@@ -24,13 +24,54 @@ class Moderation::DecideContentTest < ActiveSupport::TestCase
     assert notification.reload.pending?, "the author is still in purgatory"
   end
 
-  test "rejecting keeps the post and resolves the items" do
-    Moderation::RejectDiscussionPost.(@post, @moderator)
+  test "approving sends held notifications when the author is not in purgatory" do
+    post = create :mentor_discussion_post, moderation_status: :flagged
+    notification = create :mentor_replied_to_discussion_notification, params: { discussion_post: post }
+    User::Notification::Activate.(notification)
+    assert notification.reload.pending?
+
+    Moderation::SetContentStatus.(post, :approved, @moderator)
+
+    assert notification.reload.unread?
+  end
+
+  test "rejecting keeps the post, resolves the items and keeps notifications held" do
+    notification = create :mentor_replied_to_discussion_notification, params: { discussion_post: @post }
+
+    Moderation::SetContentStatus.(@post, :rejected, @moderator)
 
     assert @post.reload.moderation_rejected?
     assert_equal "rejected", ModerationItem.where(subject: @post).first.resolution
     assert_equal "content_rejected", ModerationAction.last.action
+    assert notification.reload.pending?
     refute @post.visible_to?(create(:user))
+  end
+
+  test "writes the status without changing updated_at" do
+    updated_at = @post.reload.updated_at
+
+    travel_to(1.hour.from_now) { Moderation::SetContentStatus.(@post, :approved, @moderator) }
+
+    assert_equal updated_at, @post.reload.updated_at
+    assert @post.moderation_approved?
+  end
+
+  test "setting none sends held notifications without logging an action" do
+    post = create :mentor_discussion_post, moderation_status: :checking
+    notification = create :mentor_replied_to_discussion_notification, params: { discussion_post: post }
+    User::Notification::Activate.(notification)
+    assert notification.reload.pending?
+
+    assert_no_difference -> { ModerationAction.count } do
+      Moderation::SetContentStatus.(post, :none, @moderator)
+    end
+
+    assert post.reload.moderation_none?
+    assert notification.reload.unread?
+  end
+
+  test "rejects an unknown status" do
+    assert_raises(ArgumentError) { Moderation::SetContentStatus.(@post, :banned, @moderator) }
   end
 
   test "dismissing the only item puts the content back to none" do

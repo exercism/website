@@ -5,6 +5,6 @@ class User::EnsureRestrictable
 
   def call
     raise User::CannotBeRestrictedError if user.id == actor.id
-    raise User::CannotBeRestrictedError if [User::IHID_USER_ID, User::SYSTEM_USER_ID].include?(user.id)
+    raise User::CannotBeRestrictedError if user.moderation_exempt?
   end
 end

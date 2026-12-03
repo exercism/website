@@ -10,7 +10,7 @@ class Moderation::ApproveUserTest < ActiveSupport::TestCase
     user = create :user, roles: []
     flagged = create :solution_comment, author: user
     fine = create :solution_comment, author: user
-    Moderation::FlagSolutionComment.(flagged, source: :jev, reason: "Spam")
+    Moderation::FlagContent.(flagged, source: :jev, reason: "Spam")
     assert user.reload.in_purgatory?
     notification = create :mentor_replied_to_discussion_notification, user: create(:user),
       params: { discussion_post: create(:mentor_discussion_post, author: user) }
@@ -31,18 +31,18 @@ class Moderation::ApproveUserTest < ActiveSupport::TestCase
   test "only the actor and iHiD rules protect users when disabling" do
     user = create :user, roles: []
 
-    assert_raises(User::CannotBeRestrictedError) { Moderation::DisableUser.(@moderator, @moderator) }
-    assert_raises(User::CannotBeRestrictedError) { Moderation::DisableUser.(@system_user, @moderator) }
-    assert_raises(User::CannotBeRestrictedError) { Moderation::DisableUser.(create(:user, id: User::IHID_USER_ID), @moderator) }
+    assert_raises(User::CannotBeRestrictedError) { User::SetModerationStatus.(@moderator, :disabled, @moderator) }
+    assert_raises(User::CannotBeRestrictedError) { User::SetModerationStatus.(@system_user, :disabled, @moderator) }
+    assert_raises(User::CannotBeRestrictedError) { User::SetModerationStatus.(create(:user, id: User::IHID_USER_ID), :disabled, @moderator) }
     assert user.reload.moderation_none?
   end
 
   test "disabling resolves open items and hides their content from others" do
     user = create :user, roles: []
     comment = create :solution_comment, author: user
-    Moderation::FlagSolutionComment.(comment, source: :jev)
+    Moderation::FlagContent.(comment, source: :jev)
 
-    Moderation::DisableUser.(user, @moderator, reason: "Spam")
+    User::SetModerationStatus.(user, :disabled, @moderator, reason: "Spam")
 
     assert user.reload.disabled?
     assert_equal %w[resolved disabled], [ModerationItem.where(user:).last.state, ModerationItem.where(user:).last.resolution]

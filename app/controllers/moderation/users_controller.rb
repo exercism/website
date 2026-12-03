@@ -25,7 +25,7 @@ class Moderation::UsersController < Moderation::BaseController
 
   def disable
     decide "#{@user.handle} is now disabled." do
-      Moderation::DisableUser.(@user, current_user, reason: params[:reason])
+      User::SetModerationStatus.(@user, :disabled, current_user, reason: params[:reason])
     end
   end
 

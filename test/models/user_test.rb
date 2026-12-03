@@ -617,4 +617,10 @@ class UserTest < ActiveSupport::TestCase
 
     assert user.update(name: "New name")
   end
+
+  test "moderation_exempt? is true for iHiD and the system user" do
+    assert create(:user, id: User::IHID_USER_ID).moderation_exempt?
+    assert create(:user, :system).moderation_exempt?
+    refute create(:user).moderation_exempt?
+  end
 end

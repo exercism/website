@@ -6,20 +6,23 @@ class Moderation::CheckContent
 
   def call
     return unless content.moderation_checking? || content.moderation_none?
-
-    author = content.moderation_author
     return if author.disabled?
-    return clear! if author.trusted?
 
-    verdict = Moderation::AskJev.(content.moderation_text)
-    return clear! unless verdict.flagged?
-
-    Moderation::FlagContent.(content, source: :jev, reason: verdict.reason, flagged_question: verdict.flagged_question)
+    flagged? ? flag! : clear!
   end
 
   private
-  def clear!
-    content.update!(moderation_status: :none) if content.moderation_checking?
-    Moderation::ReleaseNotifications.(content)
+  def flagged? = !author.trusted? && verdict.flagged?
+
+  def flag!
+    Moderation::FlagContent.(content, source: :jev, reason: verdict.reason, flagged_question: verdict.flagged_question)
   end
+
+  def clear! = Moderation::SetContentStatus.(content, :none, nil)
+
+  memoize
+  def author = content.moderation_author
+
+  memoize
+  def verdict = Moderation::CheckWithJev.(content.moderation_text)
 end

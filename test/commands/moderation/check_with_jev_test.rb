@@ -1,8 +1,8 @@
 require "test_helper"
 
-class Moderation::AskJevTest < ActiveSupport::TestCase
+class Moderation::CheckWithJevTest < ActiveSupport::TestCase
   test "scores every question and flags nothing until the call to Jev is built" do
-    result = Moderation::AskJev.("Hello")
+    result = Moderation::CheckWithJev.("Hello")
 
     assert_equal %i[spam abuse inappropriate], result.scores.keys
     refute result.flagged?
@@ -10,9 +10,9 @@ class Moderation::AskJevTest < ActiveSupport::TestCase
   end
 
   test "flags the first question over its own threshold" do
-    Moderation::AskJev.any_instance.stubs(:request_scores).returns(spam: 0.79, abuse: 0.8, inappropriate: 0.95)
+    Moderation::CheckWithJev.any_instance.stubs(:scores).returns(spam: 0.79, abuse: 0.8, inappropriate: 0.95)
 
-    result = Moderation::AskJev.("Hello")
+    result = Moderation::CheckWithJev.("Hello")
 
     assert result.flagged?
     assert_equal :abuse, result.flagged_question
@@ -20,8 +20,8 @@ class Moderation::AskJevTest < ActiveSupport::TestCase
   end
 
   test "does not flag scores under their thresholds" do
-    Moderation::AskJev.any_instance.stubs(:request_scores).returns(spam: 0.79, abuse: 0.5, inappropriate: 0.0)
+    Moderation::CheckWithJev.any_instance.stubs(:scores).returns(spam: 0.79, abuse: 0.5, inappropriate: 0.0)
 
-    refute Moderation::AskJev.("Hello").flagged?
+    refute Moderation::CheckWithJev.("Hello").flagged?
   end
 end

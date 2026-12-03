@@ -1,14 +1,14 @@
 require "test_helper"
 
 class Moderation::CheckContentTest < ActiveSupport::TestCase
-  def flagged_result = Moderation::AskJev::Result.new({ spam: 0.9, abuse: 0.0, inappropriate: 0.0 }, :spam)
+  def flagged_result = Moderation::CheckWithJev::Result.new({ spam: 0.9, abuse: 0.0, inappropriate: 0.0 }, :spam)
 
-  def passed_result = Moderation::AskJev::Result.new({ spam: 0.0, abuse: 0.0, inappropriate: 0.0 }, nil)
+  def passed_result = Moderation::CheckWithJev::Result.new({ spam: 0.0, abuse: 0.0, inappropriate: 0.0 }, nil)
 
   test "an untrusted author's checking content becomes none when Jev passes it" do
     create :user, :system
     comment = create :solution_comment, author: create(:user, roles: []), moderation_status: :checking
-    Moderation::AskJev.expects(:call).with(comment.content_markdown).returns(passed_result)
+    Moderation::CheckWithJev.expects(:call).with(comment.content_markdown).returns(passed_result)
 
     Moderation::CheckContent.(comment)
 
@@ -19,7 +19,7 @@ class Moderation::CheckContentTest < ActiveSupport::TestCase
     create :user, :system
     author = create :user, roles: []
     comment = create :solution_comment, author:, moderation_status: :checking
-    Moderation::AskJev.expects(:call).returns(flagged_result)
+    Moderation::CheckWithJev.expects(:call).returns(flagged_result)
 
     Moderation::CheckContent.(comment)
 
@@ -34,7 +34,7 @@ class Moderation::CheckContentTest < ActiveSupport::TestCase
     author = create :user, roles: []
     author.data.update!(insiders_status: :active)
     comment = create :solution_comment, author: author.reload
-    Moderation::AskJev.expects(:call).returns(flagged_result)
+    Moderation::CheckWithJev.expects(:call).returns(flagged_result)
 
     Moderation::CheckContent.(comment)
 
@@ -44,7 +44,7 @@ class Moderation::CheckContentTest < ActiveSupport::TestCase
 
   test "a trusted author's content is not checked and is cleared" do
     comment = create :solution_comment, author: create(:user, roles: [:staff]), moderation_status: :checking
-    Moderation::AskJev.expects(:call).never
+    Moderation::CheckWithJev.expects(:call).never
 
     Moderation::CheckContent.(comment)
 
@@ -52,7 +52,7 @@ class Moderation::CheckContentTest < ActiveSupport::TestCase
   end
 
   test "content that a moderator has already decided is left alone" do
-    Moderation::AskJev.expects(:call).never
+    Moderation::CheckWithJev.expects(:call).never
 
     %i[approved rejected flagged].each do |status|
       comment = create :solution_comment, author: create(:user, roles: []), moderation_status: status
@@ -70,7 +70,7 @@ class Moderation::CheckContentTest < ActiveSupport::TestCase
     User::Notification::Activate.(notification)
     assert notification.reload.pending?
 
-    Moderation::AskJev.expects(:call).returns(passed_result)
+    Moderation::CheckWithJev.expects(:call).returns(passed_result)
     Moderation::CheckContent.(post)
 
     assert notification.reload.unread?

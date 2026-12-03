@@ -4,8 +4,6 @@
 # The model can set these class attributes:
 # - moderation_author_column: the foreign key of the person who wrote it (default user_id)
 # - moderation_text_column: the column that holds the text (default content_markdown)
-# - moderation_name: the suffix of its moderation commands, such as "DiscussionPost" for
-#   Moderation::ApproveDiscussionPost
 module Moderatable
   extend ActiveSupport::Concern
 
@@ -20,7 +18,6 @@ module Moderatable
 
     class_attribute :moderation_author_column, default: :user_id
     class_attribute :moderation_text_column, default: :content_markdown
-    class_attribute :moderation_name
 
     has_many :moderation_items, as: :subject, dependent: :destroy
 
@@ -43,9 +40,6 @@ module Moderatable
 
   def moderation_text = public_send(moderation_text_column)
 
-  # For example, :approve gives Moderation::ApproveDiscussionPost.
-  def moderation_command(verb) = "Moderation::#{verb.to_s.camelize}#{moderation_name}".constantize
-
   # What another person sees. The author's state wins over the record's state.
   def moderation_visibility_for(viewer)
     return VISIBLE if viewer&.moderator?
@@ -63,7 +57,4 @@ module Moderatable
   def holds_notifications?
     moderation_checking? || moderation_flagged? || moderation_author.in_purgatory?
   end
-
-  # The users who may have been notified about this record.
-  def moderation_notification_user_ids = []
 end

@@ -3,7 +3,6 @@ class Mentor::Request < ApplicationRecord
 
   disable_sti!
 
-  self.moderation_name = "MentorRequest"
   self.moderation_author_column = :student_id
   self.moderation_text_column = :comment_markdown
 

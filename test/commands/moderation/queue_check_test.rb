@@ -4,7 +4,7 @@ class Moderation::QueueCheckTest < ActiveJob::TestCase
   test "an untrusted author's content is saved as checking and checked in a job" do
     comment = create :solution_comment, author: create(:user, roles: [])
 
-    assert_enqueued_with(job: CheckContentJob, args: [comment]) { Moderation::QueueCheck.(comment) }
+    assert_enqueued_with(job: MandateJob, args: [Moderation::CheckContent.name, comment]) { Moderation::QueueCheck.(comment) }
 
     assert comment.reload.moderation_checking?
   end
@@ -14,7 +14,7 @@ class Moderation::QueueCheckTest < ActiveJob::TestCase
     author.data.update!(insiders_status: :active)
     comment = create :solution_comment, author: author.reload
 
-    assert_enqueued_with(job: CheckContentJob, args: [comment]) { Moderation::QueueCheck.(comment) }
+    assert_enqueued_with(job: MandateJob, args: [Moderation::CheckContent.name, comment]) { Moderation::QueueCheck.(comment) }
 
     assert comment.reload.moderation_none?
   end
@@ -61,7 +61,7 @@ class Moderation::QueueCheckTest < ActiveJob::TestCase
     author = create :user, roles: []
     solution = create :practice_solution
 
-    assert_enqueued_with(job: CheckContentJob) do
+    assert_enqueued_with(job: MandateJob, args: ->(args) { args[0] == Moderation::CheckContent.name }) do
       comment = Solution::Comment::Create.(author, solution, "Nice")
       assert comment.moderation_checking?
     end

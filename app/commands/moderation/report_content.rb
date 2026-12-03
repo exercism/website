@@ -1,5 +1,4 @@
 # A maturing or trusted user reports a piece of content.
-# Each content type has a thin subclass, such as Moderation::ReportDiscussionPost.
 class Moderation::ReportContent
   include Mandate
 

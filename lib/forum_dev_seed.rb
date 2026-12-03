@@ -47,7 +47,7 @@ class ForumDevSeed
 
   def clear!
     Forum::Thread.update_all(resolution_post_id: nil)
-    [Forum::ThreadReading, Forum::ThreadWatch, Forum::Like, Forum::PostRevision, Forum::Draft].each(&:delete_all)
+    [Forum::ThreadAnonymousView, Forum::ThreadReading, Forum::ThreadWatch, Forum::Like, Forum::PostRevision, Forum::Draft].each(&:delete_all)
     Forum::Post.update_all(reply_to_post_id: nil)
     Forum::Post.delete_all
     Forum::Thread.delete_all
@@ -150,7 +150,7 @@ class ForumDevSeed
 
           A few things to know:
 
-          - **Categories** group threads by topic. Language questions live under *Programming*.
+          - **Categories** group threads by topic. Language questions live under *Using Exercism*.
           - **Tags** help people find threads across categories.
           - If someone answers your question, mark their reply as the **resolution** so others can find it.
 

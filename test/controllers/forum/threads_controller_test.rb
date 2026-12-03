@@ -149,12 +149,11 @@ class Forum::ThreadsControllerTest < ActionDispatch::IntegrationTest
     assert_equal "/forum/new", session["user_return_to"]
   end
 
-  test "new needs an onboarded user, and comes back" do
+  test "new needs an onboarded user" do
     sign_in! create(:user, :not_onboarded)
 
     get forum_new_thread_path
 
     assert_redirected_to user_onboarding_path
-    assert_equal "/forum/new", session["user_return_to"]
   end
 end

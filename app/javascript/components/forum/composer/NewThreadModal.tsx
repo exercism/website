@@ -5,7 +5,7 @@ import { Composer } from './Composer'
 import { ComposerModal } from './ComposerModal'
 
 export function NewThreadModal() {
-  const { isOpen, categoryId, newThread, close } = useNewThreadModal()
+  const { isOpen, defaults, newThread, close } = useNewThreadModal()
 
   return (
     <ComposerModal label="New thread" open={isOpen} onClose={close}>
@@ -14,8 +14,10 @@ export function NewThreadModal() {
           target={{
             kind: 'new-thread',
             categories: newThread.categories,
-            tagSuggestions: newThread.tagSuggestions,
-            initialCategoryId: categoryId,
+            tracks: newThread.tracks,
+            initialCategoryId: defaults.categoryId,
+            initialTrackSlug: defaults.trackSlug,
+            initialExerciseSlug: defaults.exerciseSlug,
           }}
           draft={newThread.draft}
           onClose={close}

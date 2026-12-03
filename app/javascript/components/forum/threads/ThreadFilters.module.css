@@ -1,0 +1,133 @@
+.filters {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+/* On a phone the cards fold behind this button. */
+.toggle {
+    min-height: 44px;
+    padding: 0 16px;
+    border: 1px solid var(--borderColor6);
+    border-radius: 8px;
+    background: var(--backgroundColorA);
+    font-size: 15px;
+    font-weight: 500;
+    color: var(--textColor1);
+    text-align: start;
+    cursor: pointer;
+
+    @media (min-width: 960px) {
+        display: none;
+    }
+}
+
+.cards {
+    display: none;
+    flex-direction: column;
+    gap: 10px;
+
+    @media (min-width: 960px) {
+        display: flex;
+    }
+}
+
+.open {
+    display: flex;
+}
+
+.card {
+    background: var(--backgroundColorA);
+    border: 1px solid var(--borderColor7);
+    border-radius: 12px;
+}
+
+.current {
+    border-color: var(--colorPurpleToBrightPurple);
+    box-shadow: 0 0 0 2px var(--backgroundColorBtnSecondaryHover);
+}
+
+.cardLink {
+    display: block;
+    padding: 14px 16px;
+    color: var(--textColor1);
+}
+
+.cardText {
+    display: block;
+    min-width: 0;
+}
+
+.cardHead {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+}
+
+.name {
+    flex: 1;
+    font-size: 15px;
+    font-weight: 600;
+}
+
+.count {
+    font-size: 13px;
+    color: var(--textColor6);
+}
+
+.description {
+    display: block;
+    margin-top: 2px;
+    font-size: 13px;
+    line-height: 1.45;
+    color: var(--textColor6);
+}
+
+.moderators {
+    margin-inline-start: 6px;
+    padding: 0 6px;
+    border-radius: 4px;
+    background: var(--backgroundColorD);
+    font-size: 12px;
+    font-weight: 400;
+    color: var(--textColor6);
+}
+
+.areas {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    padding: 0 16px 14px;
+}
+
+.area {
+    display: inline-flex;
+    align-items: center;
+    min-height: 32px;
+    padding: 0 12px;
+    border: 1px solid var(--borderColor6);
+    border-radius: 999px;
+    font-size: 13px;
+    color: var(--textColor1);
+}
+
+.areaOn {
+    border-color: var(--colorPurpleToBrightPurple);
+    background: var(--colorPurpleToBrightPurple);
+    color: #fff;
+}
+
+.track {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 0 16px 14px;
+    font-size: 13px;
+    color: var(--textColor6);
+
+    select {
+        flex: 1;
+        min-width: 0;
+        min-height: 40px;
+    }
+}

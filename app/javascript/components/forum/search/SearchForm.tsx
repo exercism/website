@@ -1,16 +1,21 @@
 import React, { type FormEvent } from 'react'
 import { router } from '@inertiajs/react'
-import type { ForumCategory, SearchQuery } from '@/components/forum/types'
+import type {
+  ForumCategory,
+  ForumTrack,
+  SearchQuery,
+} from '@/components/forum/types'
 import { searchPath } from '@/utils/forum/urls'
 import styles from './SearchForm.module.css'
 
 interface SearchFormProps {
   categories: ForumCategory[]
+  tracks: ForumTrack[]
   query: SearchQuery
 }
 
 // It is also a plain GET form, so search works before any JavaScript has loaded.
-export function SearchForm({ categories, query }: SearchFormProps) {
+export function SearchForm({ categories, tracks, query }: SearchFormProps) {
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
     const data = new FormData(event.currentTarget)
@@ -19,7 +24,7 @@ export function SearchForm({ categories, query }: SearchFormProps) {
       searchPath({
         q: field('q'),
         category: field('category'),
-        tag: field('tag'),
+        track: field('track'),
         resolved: data.has('resolved'),
       }),
       { only: ['results', 'query'], preserveState: true }
@@ -74,15 +79,21 @@ export function SearchForm({ categories, query }: SearchFormProps) {
           </select>
         </div>
         <div>
-          <label htmlFor="search-tag" className={styles.label}>
-            Tag
+          <label htmlFor="search-track" className={styles.label}>
+            Track
           </label>
-          <input
-            id="search-tag"
-            name="tag"
-            defaultValue={query.tag ?? ''}
-            placeholder="Any tag"
-          />
+          <select
+            id="search-track"
+            name="track"
+            defaultValue={query.track ?? ''}
+          >
+            <option value="">Any track</option>
+            {tracks.map((track) => (
+              <option key={track.slug} value={track.slug}>
+                {track.title}
+              </option>
+            ))}
+          </select>
         </div>
         <label className={styles.checkbox}>
           <input

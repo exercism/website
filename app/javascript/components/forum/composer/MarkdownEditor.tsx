@@ -7,6 +7,7 @@ import React, {
 } from 'react'
 import type { MarkdownEditorProps } from './CodeMirrorEditor'
 import { EditorToolbar } from './EditorToolbar'
+import { loadPreviewRenderer } from './MarkdownPreview'
 import styles from './MarkdownEditor.module.css'
 
 export type { MarkdownEditorProps }
@@ -52,6 +53,8 @@ function loadEditor() {
 // Starts loading the editor before a composer opens, such as when the pointer
 // reaches a Reply or New thread link. Loading it twice costs nothing.
 export function preloadMarkdownEditor(): void {
+  // The preview's renderer comes too.
+  loadPreviewRenderer().catch(() => {})
   loadEditor().catch(() => {
     // A failed preload is retried when the composer opens.
     editorModule = null

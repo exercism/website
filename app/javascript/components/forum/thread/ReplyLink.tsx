@@ -7,6 +7,7 @@ import {
 import { useViewer } from '@/hooks/forum/use-viewer'
 import { isPlainLeftClick } from '@/utils/forum/plain-click'
 import { replyPath } from '@/utils/forum/urls'
+import { preloadMarkdownEditor } from '../composer/MarkdownEditor'
 
 interface ReplyLinkProps {
   target: ReplyDockTarget
@@ -36,6 +37,9 @@ export function ReplyLink({ target, className, children }: ReplyLinkProps) {
       href={replyPath(target.thread, target.replyTo?.number)}
       className={className}
       onClick={handleClick}
+      // The composer's editor loads while the pointer is on its way.
+      onPointerEnter={viewer?.isOnboarded ? preloadMarkdownEditor : undefined}
+      onFocus={viewer?.isOnboarded ? preloadMarkdownEditor : undefined}
     >
       {children}
     </a>

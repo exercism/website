@@ -3,9 +3,7 @@
     flex-direction: column;
     gap: 16px;
     width: 100%;
-    max-width: 1120px;
     min-height: 100%;
-    margin: 0 auto;
     padding: 16px;
 
     @media (min-width: 960px) {

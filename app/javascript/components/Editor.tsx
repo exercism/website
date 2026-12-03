@@ -52,6 +52,10 @@ import {
 } from './editor/index'
 import { RealtimeFeedbackModal } from './modals'
 import { AssistantChatTab, AssistantChatPanel } from './editor/AssistantChat'
+import { EditorSheet, type SheetDetent } from './editor/EditorSheet'
+import { EditorSheetStatus } from './editor/EditorSheetStatus'
+import { useMediaQuery } from '@/hooks/use-media-query'
+import { useFitToVisualViewport } from '@/hooks/use-fit-to-visual-viewport'
 
 export type TabIndex =
   | 'instructions'
@@ -76,6 +80,12 @@ const initialTab = (): TabIndex => {
   const requested = window.location.hash.slice(1) as TabIndex
   return TAB_IDS.includes(requested) ? requested : 'instructions'
 }
+
+// Phones get the code full screen with the panels in a sheet below it. That
+// covers narrow screens, and phones on their side, which are wide but short.
+// Tablets and desktops keep the side-by-side split.
+const PHONE_LAYOUT_QUERY =
+  '(max-width: 767px), (max-height: 500px) and (pointer: coarse)'
 
 const filesEqual = (files: File[], other: File[]) => {
   if (!files || !other) return false
@@ -148,6 +158,15 @@ export default ({
   const [feedbackModalOpen, setFeedbackModalOpen] = useState(false)
   const [redirectLink, setRedirectLink] = useState('')
   const [hasLatestIteration, setHasLatestIteration] = useState(false)
+  const pageRef = useRef<HTMLDivElement>(null)
+  const isPhone = useMediaQuery(PHONE_LAYOUT_QUERY)
+  const [sheetDetent, setSheetDetent] = useState<SheetDetent>('peek')
+  // Raise the sheet to show a panel, but don't shrink it if it's already up.
+  const revealPanels = useCallback(
+    () => setSheetDetent((detent) => (detent === 'peek' ? 'half' : detent)),
+    []
+  )
+  useFitToVisualViewport(pageRef, isPhone)
   const {
     create: createSubmission,
     begin: beginSubmission,
@@ -496,17 +515,138 @@ export default ({
     }
   }, [handleCancelled, submission])
 
-  useEditorFocus({ editor: editorRef.current, isProcessing })
+  useEditorFocus({
+    editor: editorRef.current,
+    isProcessing,
+    enabled: !isPhone,
+  })
+
+  const runTestsFromSheet = useCallback(() => {
+    revealPanels()
+    runTests()
+  }, [revealPanels, runTests])
+
+  const codeEditor = (
+    <FileEditorCodeMirror
+      editorDidMount={editorDidMount}
+      files={files}
+      language={track.slug}
+      settings={settings}
+      onRunTests={requestRunTests}
+      onSubmit={() => {
+        submitButtonRef.current?.focus()
+        submitButtonRef.current?.click()
+      }}
+      readonly={isProcessing}
+    />
+  )
+
+  const tasks = {
+    current: task,
+    switchToTask: (id: number) => {
+      setTask(id)
+      setTab('instructions')
+      revealPanels()
+    },
+    showJumpToInstructionButton: true,
+  }
+
+  const tabs = (
+    <div className="tabs">
+      <InstructionsTab />
+      {panels.tests ? <TestsTab /> : null}
+      <ResultsTab />
+      {iteration ? <FeedbackTab /> : null}
+      <AssistantChatTab />
+      <GetHelpTab />
+    </div>
+  )
+
+  const tabPanels = (
+    <TasksContext.Provider value={tasks}>
+      <InstructionsPanel
+        {...panels.instructions}
+        tutorial={exercise.slug === 'hello-world'}
+      />
+      {panels.tests ? (
+        <TestsPanel context={TabsContext}>
+          <TestContentWrapper
+            testTabGroupCss="border-t-1 border-borderColor6"
+            tabContext={TabsContext}
+            testFiles={panels.tests.testFiles}
+          >
+            <TestPanel {...panels.tests} />
+          </TestContentWrapper>
+        </TestsPanel>
+      ) : null}
+      <ResultsPanel
+        submission={submission}
+        timeout={timeout}
+        onUpdate={updateSubmission}
+        onRunTests={runTests}
+        onSubmit={submit}
+        isSubmitDisabled={isSubmitDisabled}
+        hasCancelled={hasCancelled}
+        isCancellable={runsClientSide}
+        {...panels.results}
+      />
+      {iteration ? (
+        <FeedbackPanel
+          exercise={exercise}
+          track={track}
+          iteration={iteration}
+          discussion={discussion}
+          requestedMentoring={mentoringStatus === 'requested'}
+          mentoringRequestLink={links.mentoringRequest}
+          automatedFeedbackInfoLink={links.automatedFeedbackInfo}
+          mentorDiscussionsLink={links.mentorDiscussions}
+        />
+      ) : null}
+      <AssistantChatPanel
+        config={assistantChat}
+        solutionUuid={solution.uuid}
+        insider={insider}
+        getFiles={getFiles}
+      />
+      <GetHelpPanel
+        assignment={panels.instructions.assignment}
+        helpHtml={help.html}
+        links={links}
+        track={track}
+      />
+    </TasksContext.Provider>
+  )
+
+  // On a phone the status bar has room for one action: Submit once the
+  // tests pass on the current code, Run Tests until then.
+  const sheetAction = isSubmitDisabled ? (
+    <RunTestsButton
+      onClick={runTestsFromSheet}
+      haveFilesChanged={haveFilesChanged}
+      isProcessing={isProcessing}
+      className="btn-primary btn-s"
+      ref={runTestsButtonRef}
+    />
+  ) : (
+    <SubmitButton onClick={submit} disabled={false} ref={submitButtonRef} />
+  )
 
   return (
     <FeaturesContext.Provider value={features}>
       <TabsContext.Provider
         value={{
           current: tab,
-          switchToTab: (id: string) => setTab(id as TabIndex),
+          switchToTab: (id: string) => {
+            setTab(id as TabIndex)
+            revealPanels()
+          },
         }}
       >
-        <div id="page-editor">
+        <div
+          id="page-editor"
+          ref={pageRef}
+          className={isPhone ? '--phone' : undefined}
+        >
           <div className="header">
             <Header.Back exercisePath={links.back} />
             <Header.Title
@@ -527,118 +667,83 @@ export default ({
             </div>
           </div>
 
-          <SplitPane
-            id="editor"
-            // Below this the right-hand panels stop being usable. The
-            // binding constraint is the feedback panel: its illustration is a
-            // fixed 110px plus a 48px margin and doesn't shrink, so the prose
-            // beside it gets `width - 209px`. 400 keeps that column around
-            // 190px; much less and it wraps to a couple of words a line.
-            rightMinWidth={400}
-            left={
-              <>
-                <FileEditorCodeMirror
-                  editorDidMount={editorDidMount}
-                  files={files}
-                  language={track.slug}
-                  settings={settings}
-                  onRunTests={requestRunTests}
-                  onSubmit={() => {
-                    submitButtonRef.current?.focus()
-                    submitButtonRef.current?.click()
-                  }}
-                  readonly={isProcessing}
-                />
-
-                <footer className="lhs-footer">
-                  <EditorStatusSummary status={status} error={error?.message} />
-                  <StuckButton insider={insider} tab={tab} setTab={setTab} />
-                  <RunTestsButton
-                    onClick={runTests}
-                    haveFilesChanged={haveFilesChanged}
-                    isProcessing={isProcessing}
-                    ref={runTestsButtonRef}
-                  />
-                  <SubmitButton
-                    onClick={submit}
-                    disabled={isSubmitDisabled}
-                    ref={submitButtonRef}
-                  />
-                </footer>
-              </>
-            }
-            right={
-              <TasksContext.Provider
-                value={{
-                  current: task,
-                  switchToTask: (id) => {
-                    setTask(id)
-                    setTab('instructions')
-                  },
-                  showJumpToInstructionButton: true,
-                }}
+          {isPhone ? (
+            // The classes match the split pane's, so the code and the
+            // panels keep the styles they have on larger screens.
+            <div className="c-split-pane --phone">
+              <div
+                className="--split-lhs"
+                // Typing needs the room: lower the sheet out of the way.
+                onFocus={() => setSheetDetent('peek')}
               >
-                <div className="tabs">
-                  <InstructionsTab />
-                  {panels.tests ? <TestsTab /> : null}
-                  <ResultsTab />
-                  {iteration ? <FeedbackTab /> : null}
-                  <AssistantChatTab />
-                  <GetHelpTab />
-                </div>
-                <InstructionsPanel
-                  {...panels.instructions}
-                  tutorial={exercise.slug === 'hello-world'}
-                />
-                {panels.tests ? (
-                  <TestsPanel context={TabsContext}>
-                    <TestContentWrapper
-                      testTabGroupCss="border-t-1 border-borderColor6"
-                      tabContext={TabsContext}
-                      testFiles={panels.tests.testFiles}
-                    >
-                      <TestPanel {...panels.tests} />
-                    </TestContentWrapper>
-                  </TestsPanel>
-                ) : null}
-                <ResultsPanel
-                  submission={submission}
-                  timeout={timeout}
-                  onUpdate={updateSubmission}
-                  onRunTests={runTests}
-                  onSubmit={submit}
-                  isSubmitDisabled={isSubmitDisabled}
-                  hasCancelled={hasCancelled}
-                  isCancellable={runsClientSide}
-                  {...panels.results}
-                />
-                {iteration ? (
-                  <FeedbackPanel
-                    exercise={exercise}
-                    track={track}
-                    iteration={iteration}
-                    discussion={discussion}
-                    requestedMentoring={mentoringStatus === 'requested'}
-                    mentoringRequestLink={links.mentoringRequest}
-                    automatedFeedbackInfoLink={links.automatedFeedbackInfo}
-                    mentorDiscussionsLink={links.mentorDiscussions}
-                  />
-                ) : null}
-                <AssistantChatPanel
-                  config={assistantChat}
-                  solutionUuid={solution.uuid}
-                  insider={insider}
-                  getFiles={getFiles}
-                />
-                <GetHelpPanel
-                  assignment={panels.instructions.assignment}
-                  helpHtml={help.html}
-                  links={links}
-                  track={track}
-                />
-              </TasksContext.Provider>
-            }
-          />
+                {codeEditor}
+              </div>
+              <EditorSheet
+                className="--split-rhs"
+                detent={sheetDetent}
+                onDetentChange={setSheetDetent}
+                peek={
+                  <>
+                    <EditorSheetStatus
+                      status={status}
+                      error={error?.message}
+                      testRun={submission?.testRun}
+                      isProcessing={isProcessing}
+                      haveFilesChanged={haveFilesChanged}
+                      onClick={() => {
+                        if (submission) setTab('results')
+                        revealPanels()
+                      }}
+                    />
+                    {sheetAction}
+                  </>
+                }
+                tabs={tabs}
+              >
+                {tabPanels}
+              </EditorSheet>
+            </div>
+          ) : (
+            <SplitPane
+              id="editor"
+              // Below this the right-hand panels stop being usable. The
+              // binding constraint is the feedback panel: its illustration is a
+              // fixed 110px plus a 48px margin and doesn't shrink, so the prose
+              // beside it gets `width - 209px`. 400 keeps that column around
+              // 190px; much less and it wraps to a couple of words a line.
+              rightMinWidth={400}
+              left={
+                <>
+                  {codeEditor}
+
+                  <footer className="lhs-footer">
+                    <EditorStatusSummary
+                      status={status}
+                      error={error?.message}
+                    />
+                    <StuckButton insider={insider} tab={tab} setTab={setTab} />
+                    <RunTestsButton
+                      onClick={runTests}
+                      haveFilesChanged={haveFilesChanged}
+                      isProcessing={isProcessing}
+                      ref={runTestsButtonRef}
+                    />
+                    <SubmitButton
+                      onClick={submit}
+                      disabled={isSubmitDisabled}
+                      ref={submitButtonRef}
+                    />
+                  </footer>
+                </>
+              }
+              right={
+                <>
+                  {tabs}
+                  {tabPanels}
+                </>
+              }
+            />
+          )}
           <RealtimeFeedbackModal
             open={feedbackModalOpen}
             onClose={hideFeedbackModal}

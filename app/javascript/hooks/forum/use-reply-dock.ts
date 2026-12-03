@@ -77,7 +77,7 @@ function loadDraft(threadId: number): void {
   router.reload({
     only: ['reply_draft'],
     onSuccess: (page) =>
-      setDraft((page.props as unknown as ThreadsShowProps).reply_draft ?? null),
+      setDraft((page.props as unknown as ThreadsShowProps).replyDraft ?? null),
     onHttpException: () => false,
     onNetworkError: () => false,
     onFinish: () => setDraft(null),

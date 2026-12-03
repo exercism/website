@@ -13,7 +13,7 @@ interface PaginationProps {
 // The site's own Pagination uses buttons. These are links, so that search
 // engines can follow them.
 export function Pagination({
-  meta: { current_page: current, total_pages: total },
+  meta: { currentPage: current, totalPages: total },
   hrefFor,
   only,
 }: PaginationProps) {

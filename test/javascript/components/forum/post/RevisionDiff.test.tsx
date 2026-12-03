@@ -1,3 +1,4 @@
+/* eslint-disable testing-library/no-container, testing-library/no-node-access -- The diff marks words with del and ins elements, which have no accessible query. */
 import React from 'react'
 import { render, screen } from '@testing-library/react'
 import { RevisionDiff } from '@/components/forum/post/RevisionDiff'

@@ -19,26 +19,26 @@ interface ThreadRowProps {
 }
 
 export function ThreadRow({ thread, state, showCategory }: ThreadRowProps) {
-  const replies = Math.max(thread.posts_count - 1, 0)
+  const replies = Math.max(thread.postsCount - 1, 0)
   const author = userOrDeleted(thread.author)
-  const lastPoster = thread.last_poster ?? author
+  const lastPoster = thread.lastPoster ?? author
 
   return (
     <div className={styles.row} role="row" data-thread-id={thread.id}>
       <div className={styles.main} role="cell">
         <Avatar
-          src={author.avatar_url}
+          src={author.avatarUrl}
           className="w-[36px] h-[36px] flex-shrink-0"
         />
         <div className={styles.text}>
           <div className={styles.titleLine}>
-            {thread.is_pinned && <span className={styles.flag}>Pinned</span>}
-            {thread.is_resolved && (
+            {thread.isPinned && <span className={styles.flag}>Pinned</span>}
+            {thread.isResolved && (
               <span className={`${styles.flag} ${styles.resolved}`}>
                 Resolved
               </span>
             )}
-            {thread.is_closed && <span className={styles.flag}>Closed</span>}
+            {thread.isClosed && <span className={styles.flag}>Closed</span>}
             <Link href={threadPath(thread)} className={styles.title}>
               {thread.title}
             </Link>
@@ -61,11 +61,11 @@ export function ThreadRow({ thread, state, showCategory }: ThreadRowProps) {
       </div>
       <div className={styles.stat} role="cell">
         <span className={styles.statValue}>
-          {formatCount(thread.views_count)}
+          {formatCount(thread.viewsCount)}
         </span>
         <span className={styles.statLabel}>
           {' '}
-          {thread.views_count === 1 ? 'view' : 'views'}
+          {thread.viewsCount === 1 ? 'view' : 'views'}
         </span>
       </div>
       <div
@@ -73,7 +73,7 @@ export function ThreadRow({ thread, state, showCategory }: ThreadRowProps) {
         role="cell"
         title={`Last post by ${lastPoster.handle}`}
       >
-        <RelativeTime iso={thread.last_posted_at} />
+        <RelativeTime iso={thread.lastPostedAt} />
       </div>
     </div>
   )

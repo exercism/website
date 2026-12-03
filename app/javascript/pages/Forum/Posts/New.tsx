@@ -6,12 +6,12 @@ import type { PostsNewProps } from '@/components/forum/types'
 import { threadPath } from '@/utils/forum/urls'
 import { PageHead } from '@/inertia/PageHead'
 
-export default function New({ thread, reply_to, draft, meta }: PostsNewProps) {
+export default function New({ thread, replyTo, draft, meta }: PostsNewProps) {
   return (
     <>
       <PageHead meta={meta} />
       <Composer
-        target={{ kind: 'reply', thread, replyTo: reply_to ?? undefined }}
+        target={{ kind: 'reply', thread, replyTo: replyTo ?? undefined }}
         draft={draft}
         variant="standalone"
         onClose={() => router.visit(threadPath(thread))}

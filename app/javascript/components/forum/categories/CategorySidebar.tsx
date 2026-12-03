@@ -58,11 +58,11 @@ function CategoryLink({
     >
       <span>
         {category.name}
-        {category.is_staff_only && (
+        {category.isStaffOnly && (
           <span className={styles.staffOnly}>Staff</span>
         )}
       </span>
-      <span className={styles.count}>{category.threads_count}</span>
+      <span className={styles.count}>{category.threadsCount}</span>
     </Link>
   )
 }

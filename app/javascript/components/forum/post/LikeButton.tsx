@@ -18,14 +18,14 @@ export function LikeButton({
 }) {
   const viewer = useViewer()
   const [liked, setLiked] = useState(isLiked)
-  const [count, setCount] = useState(post.likes_count)
+  const [count, setCount] = useState(post.likesCount)
   const [busy, setBusy] = useState(false)
 
   // A partial reload brings newer values.
   useEffect(() => {
     setLiked(isLiked)
-    setCount(post.likes_count)
-  }, [isLiked, post.likes_count])
+    setCount(post.likesCount)
+  }, [isLiked, post.likesCount])
 
   if (
     viewer &&

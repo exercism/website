@@ -14,7 +14,7 @@ const mockUseViewer = useViewer as jest.MockedFunction<typeof useViewer>
 describe('NewThreadLink', () => {
   beforeEach(() => {
     jest.clearAllMocks()
-    mockUseViewer.mockReturnValue({ handle: 'iHiD', is_onboarded: true })
+    mockUseViewer.mockReturnValue({ handle: 'iHiD', isOnboarded: true })
   })
 
   it('opens the composer on a plain click', () => {

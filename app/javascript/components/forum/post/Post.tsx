@@ -34,13 +34,15 @@ export function Post({ post, thread, viewerState, replyToHandle }: PostProps) {
 
   const isResolution = post.isResolution
   const author = userOrDeleted(post.author)
+  // The post that started the thread.
+  const isOriginal = post.number === 1
 
   return (
     <article
       id={`post-${post.number}`}
-      className={`${styles.post} ${isResolution ? styles.resolution : ''} ${
-        post.isDeleted ? styles.deleted : ''
-      }`}
+      className={`${styles.post} ${isOriginal ? styles.original : ''} ${
+        isResolution ? styles.resolution : ''
+      } ${post.isDeleted ? styles.deleted : ''}`}
       data-post-number={post.number}
       data-post-id={post.id}
       data-post-handle={author.handle}
@@ -58,6 +60,9 @@ export function Post({ post, thread, viewerState, replyToHandle }: PostProps) {
             </span>
           )}
           {post.author && <Reputation value={post.author.reputation} />}
+          {isOriginal && (
+            <span className={styles.originalLabel}>Original post</span>
+          )}
           {post.replyToPostNumber && post.replyToPostNumber > 1 && (
             <Link
               href={threadPath(thread, post.replyToPostNumber)}

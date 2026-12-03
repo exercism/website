@@ -259,8 +259,8 @@ importers:
         specifier: ^1.0.1
         version: 1.0.1
       '@exercism/codemirror-lang-awk':
-        specifier: ^3.0.0
-        version: 3.0.0
+        specifier: ^3.0.1
+        version: 3.0.1
       '@exercism/codemirror-lang-ballerina':
         specifier: ^1.0.1
         version: 1.0.1
@@ -1919,8 +1919,8 @@ packages:
   '@exercism/codemirror-lang-assembly@1.0.1':
     resolution: {integrity: sha512-j5DE99Dvhfk1867GES7FDgyVIWrKUVKgT291rC90ZT2uFv8kLFdNWoOR5NWw2XZ1sTeN+tlQKfqeTtw9K5LPtQ==}
 
-  '@exercism/codemirror-lang-awk@3.0.0':
-    resolution: {integrity: sha512-doUc4KbIXwQwyH90nqH+IUTskWj2fm2eyPIlql+/VE9YbHXGwKk1m5nxVv0VGN6OfYVIDFRm+0lP4bktyDVxHw==}
+  '@exercism/codemirror-lang-awk@3.0.1':
+    resolution: {integrity: sha512-R1vLAVNUi3RSyTpc/oPTo36lDhr48Nu2cZKRKPddFxuVy+/Egl3IXjtnIMTArV4yBXCVuSXoOQmBWhlOia7idg==}
 
   '@exercism/codemirror-lang-ballerina@1.0.1':
     resolution: {integrity: sha512-sZYFY3nH245ZlqTu9KalKo7agJrwfkuNLgcR9AR52O5DEvusvpTYn6k6LY9YAu+kvueUoByjHNn5dhGZhbEp7Q==}
@@ -8276,7 +8276,7 @@ snapshots:
       '@lezer/highlight': 1.2.5
       '@lezer/lr': 1.4.13
 
-  '@exercism/codemirror-lang-awk@3.0.0':
+  '@exercism/codemirror-lang-awk@3.0.1':
     dependencies:
       '@codemirror/autocomplete': 6.20.4
       '@codemirror/language': 6.12.4

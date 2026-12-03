@@ -27,10 +27,7 @@ export const loadLanguageCompartment = async (
     }
     case 'awk': {
       const { awk } = await import('@exercism/codemirror-lang-awk')
-      // 3.0.0's linter marks valid code in 12 of the track's 93 example
-      // solutions. Turn it back on with the release of
-      // https://github.com/exercism/codemirror-lang-awk/pull/10.
-      return compartment.of(awk({ lint: false }))
+      return compartment.of(awk())
     }
     case 'ballerina': {
       const { ballerina } = await import('@exercism/codemirror-lang-ballerina')

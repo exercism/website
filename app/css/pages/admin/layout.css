@@ -75,6 +75,12 @@
             filter: var(--textColor6-filter);
         }
 
+        & .count {
+            @apply ml-auto flex-shrink-0;
+            @apply py-2 px-8 rounded-circle;
+            @apply bg-red text-white font-mono font-bold text-13 leading-150;
+        }
+
         &:hover {
             @apply bg-backgroundColorD;
         }

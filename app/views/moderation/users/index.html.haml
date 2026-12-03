@@ -1,0 +1,68 @@
+%h1 Naughty Users
+
+%p.mb-24
+  Disabled users can't sign in, and everything they wrote is hidden from others.
+  A moderator disables a user here or on the pages of users and posts to check.
+  Stripe automatically disables accounts that attempt
+  #{link_to "card testing", "https://stripe.com/en-jp/resources/more/what-is-card-testing-fraud-heres-how-you-can-protect-your-business", target: "_blank", rel: "noopener"}.
+
+%section.c-admin-restrict-user.mb-32
+  %h2 Disable a user
+  = form_with url: moderation_users_path, method: :post do |form|
+    .field
+      = label_tag :restrict_handle, "Handle"
+      = text_field_tag :handle, nil, id: "restrict_handle", placeholder: "Their Exercism handle", required: true, autocomplete: "off", spellcheck: false
+    .field
+      = label_tag :restrict_reason, "Reason (optional)"
+      = text_field_tag :reason, nil, id: "restrict_reason", autocomplete: "off"
+    = form.submit "Disable", class: "btn-primary btn-m", data: { turbo_confirm: "Disable this user?" }
+
+%section.mb-32
+  %h2 Disabled users
+  - if @users.empty?
+    .c-admin-empty Nobody is disabled.
+  - else
+    %table.c-admin-table.c-admin-restricted-users
+      %thead
+        %tr
+          %th{ "aria-sort": sort_state("handle") }
+            = link_to "Handle", moderation_users_path(sort: "handle", dir: next_dir("handle")), class: "sort"
+          %th Name
+          %th{ "aria-sort": sort_state("date") }
+            = link_to "Last action", moderation_users_path(sort: "date", dir: next_dir("date")), class: "sort"
+          %th
+      %tbody
+        - @users.each do |user|
+          %tr
+            %td= link_to user.handle, Exercism::Routes.profile_path(user.handle)
+            %td= user.name
+            %td
+              - latest = user[:latest_action_at]
+              - if latest
+                %span= latest.to_date.to_fs(:db)
+            %td.actions
+              = button_to "Enable", reverse_moderation_user_path(user.handle), class: "btn-default btn-xs", form: { data: { turbo_confirm: "Enable #{user.handle}?" } }
+
+    = paginate @users
+
+%section.mt-32
+  %h2 Recent actions
+  - if @recent_actions.empty?
+    .c-admin-empty No actions yet.
+  - else
+    %table.c-admin-table
+      %thead
+        %tr
+          %th When
+          %th By
+          %th Action
+          %th User
+          %th Reason
+      %tbody
+        - @recent_actions.each do |action|
+          %tr
+            %td= action.created_at.to_fs(:db)
+            %td= action.actor.handle
+            %td= action.description
+            %td= action.user.handle
+            %td= action.reason

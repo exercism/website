@@ -27,4 +27,12 @@ class SerializeSolutionCommentTest < ActiveSupport::TestCase
     actual = SerializeSolutionComment.(create(:solution_comment), create(:user))
     assert_empty actual[:links]
   end
+
+  test "shows a flagged comment as pending to others" do
+    author = create :user
+    comment = create :solution_comment, author:, moderation_status: :flagged
+
+    assert_equal Moderatable::PENDING_HTML, SerializeSolutionComment.(comment, create(:user))[:content_html]
+    assert_equal comment.content_html, SerializeSolutionComment.(comment, author)[:content_html]
+  end
 end

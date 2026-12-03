@@ -451,4 +451,23 @@ class API::Mentoring::DiscussionPostsControllerTest < API::BaseTestCase
     assert_equal expected, JSON.parse(response.body, symbolize_names: true)
     refute Mentor::DiscussionPost.exists?(discussion_post.id)
   end
+
+  test "index leaves out hidden posts and shows pending ones as pending" do
+    mentor = create :user
+    setup_user(mentor)
+    solution = create :concept_solution
+    discussion = create :mentor_discussion, solution:, mentor:, request: create(:mentor_request, solution:)
+    iteration = create(:iteration, solution:)
+    create(:mentor_discussion_post, discussion:, iteration:, author: mentor, content_markdown: "Shown")
+    flagged = create(:mentor_discussion_post, discussion:, iteration:, author: solution.user, content_markdown: "Pending",
+      moderation_status: :flagged)
+    create(:mentor_discussion_post, discussion:, iteration:, author: solution.user, content_markdown: "Hidden",
+      moderation_status: :rejected)
+
+    get api_mentoring_discussion_posts_path(discussion), headers: @headers, as: :json
+
+    items = JSON.parse(response.body)["items"]
+    assert_equal(["request-comment", discussion.posts.first.uuid, flagged.uuid], items.map { |i| i["uuid"] })
+    assert_equal Moderatable::PENDING_HTML, items.last["content_html"]
+  end
 end

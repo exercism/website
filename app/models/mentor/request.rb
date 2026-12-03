@@ -1,5 +1,11 @@
 class Mentor::Request < ApplicationRecord
+  include Moderatable
+
   disable_sti!
+
+  self.moderation_author_column = :student_id
+  self.moderation_text_column = :comment_markdown
+  self.moderation_label = "Mentoring request"
 
   enum status: { pending: 0, fulfilled: 1, cancelled: 2 }
 
@@ -61,6 +67,7 @@ class Mentor::Request < ApplicationRecord
   end
 
   def to_param = uuid
+  def moderation_author = student
   def status = super.to_sym
   def type = super.to_sym
 

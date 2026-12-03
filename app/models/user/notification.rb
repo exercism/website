@@ -22,6 +22,8 @@ class User::Notification < ApplicationRecord
   before_validation on: :create do
     self.uuid = SecureRandom.compact_uuid
     self.path = "/#{url.split('/')[3..].join('/')}"
+    self.moderated_content_type = moderated_content&.class&.polymorphic_name
+    self.moderated_content_id = moderated_content&.id
   end
 
   memoize
@@ -37,6 +39,14 @@ class User::Notification < ApplicationRecord
   end
 
   def status = super.to_sym
+
+  # Subclasses return the content that a moderator may still reject. The notification waits until it is cleared.
+  def moderated_content = nil
+
+  def held_for_moderation?
+    content = moderated_content
+    content.respond_to?(:holds_notifications?) && content.holds_notifications?
+  end
 
   def read!
     update_columns(

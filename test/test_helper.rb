@@ -159,6 +159,7 @@ end
 class ActiveSupport::TestCase
   include FactoryBot::Syntax::Methods
   include ActiveJob::TestHelper
+  include ModerationHelpers
 
   # Run tests in parallel with specified workers
   # parallelize(workers: :number_of_processors)
@@ -175,6 +176,9 @@ class ActiveSupport::TestCase
 
     # Every controller request overwrites this global, so reset it per test.
     Exercism.request_context = { country_code: 'US', coordinates: [37.751, -97.822] }
+
+    # Jev is an outside API, so every test gets an answer that flags nothing unless it stubs its own.
+    stub_jev_scores!(spam: 0.0, abuse: 0.0, inappropriate: 0.0)
 
     # We do it like this (rather than stub/unstub) so that we
     # can have this method globally without disabling mocha's

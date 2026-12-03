@@ -155,4 +155,75 @@ class Mentor::Discussion::CreateTest < ActiveSupport::TestCase
 
     assert_empty Mentor::RequestLock.where(request:)
   end
+
+  def setup_request
+    request = create :mentor_request
+    iteration = create :iteration, submission: create(:submission, solution: request.solution)
+    [request, iteration]
+  end
+
+  test "a flagged first post from an untrusted mentor creates no discussion, frees the request and sends the mentor to purgatory" do
+    create :user, :system
+    mentor = create :user, roles: []
+    request, iteration = setup_request
+    create :mentor_request_lock, request:, locked_by: mentor
+    Moderation::CheckWithJev.expects(:call).with("Buy my course").returns(jev_flagged)
+
+    assert_raises(MentorFirstPostFlaggedError) { Mentor::Discussion::Create.(mentor, request, iteration.idx, "Buy my course") }
+
+    assert_equal 0, Mentor::Discussion.count
+    assert request.reload.pending?
+    refute request.locked?
+    assert mentor.reload.in_purgatory?
+    item = ModerationItem.last
+    assert_equal [mentor, "jev", "spam", "Buy my course"], [item.subject, item.source, item.flagged_question, item.content_snapshot]
+  end
+
+  test "a flagged first post from a maturing mentor makes an item and leaves the mentor as they are" do
+    mentor = create :user, roles: []
+    mentor.data.update!(insiders_status: :active)
+    request, iteration = setup_request
+    Moderation::CheckWithJev.expects(:call).returns(jev_flagged)
+
+    assert_raises(MentorFirstPostFlaggedError) { Mentor::Discussion::Create.(mentor.reload, request, iteration.idx, "Buy my course") }
+
+    assert mentor.reload.moderation_none?
+    assert_equal [mentor, "Buy my course"], [ModerationItem.last.subject, ModerationItem.last.content_snapshot]
+  end
+
+  test "a first post that passes is saved as checked and not checked again" do
+    mentor = create :user, roles: []
+    request, iteration = setup_request
+    Moderation::CheckWithJev.expects(:call).once.returns(jev_passed)
+
+    Mentor::Discussion::Create.(mentor, request, iteration.idx, "Hello")
+
+    refute(enqueued_jobs.any? { |job| job["arguments"].first == Moderation::CheckContent.name })
+
+    assert Mentor::DiscussionPost.last.moderation_checked?
+    assert_equal ["passed"], ModerationCheck.pluck(:result_status)
+  end
+
+  test "carries on and queues the normal check when Jev is down" do
+    mentor = create :user, roles: []
+    request, iteration = setup_request
+    Moderation::CheckWithJev.expects(:call).raises(Moderation::CheckWithJev::Unavailable)
+
+    assert_enqueued_with(job: MandateJob, args: ->(args) { args[0] == Moderation::CheckContent.name }) { Mentor::Discussion::Create.(mentor, request, iteration.idx, "Hello") }
+
+    assert_equal 1, Mentor::Discussion.count
+    assert Mentor::DiscussionPost.last.moderation_unchecked_presume_unsafe?
+    assert_equal ["unavailable"], ModerationCheck.pluck(:result_status)
+  end
+
+  test "does not ask Jev about a trusted mentor" do
+    request, iteration = setup_request
+    Moderation::CheckWithJev.expects(:call).never
+
+    Mentor::Discussion::Create.(create(:user, roles: [:staff]), request, iteration.idx, "Hello")
+
+    assert_equal 1, Mentor::Discussion.count
+    assert Mentor::DiscussionPost.last.moderation_skipped?
+    assert_equal 0, ModerationCheck.count
+  end
 end

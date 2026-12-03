@@ -33,7 +33,7 @@ class Mentor::Discussion::Retrieve
 
   def call
     setup!
-    filter_shadow_banned!
+    filter_in_purgatory!
     filter_status!
     filter_track!
     filter_student!
@@ -58,8 +58,8 @@ class Mentor::Discussion::Retrieve
       where(mentor:)
   end
 
-  def filter_shadow_banned!
-    @discussions = @discussions.joins(:solution).where.not(solutions: { user_id: User.shadow_banned.select(:id) })
+  def filter_in_purgatory!
+    @discussions = @discussions.joins(:solution).where.not(solutions: { user_id: User.in_purgatory_or_disabled.select(:id) })
   end
 
   def filter_status!

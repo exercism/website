@@ -174,30 +174,55 @@ class Mentor::Request::RetrieveTest < ActiveSupport::TestCase
     refute_respond_to requests, :current_page
   end
 
-  test "does not retrieve shadow-banned students' requests" do
+  test "does not retrieve students' requests in purgatory" do
     mentored_track = create :track
     mentor = create :user
     create :user_track_mentorship, user: mentor, track: mentored_track
 
     normal_student = create :user
-    banned_student = create :user, shadow_banned_at: Time.current
+    purgatory_student = create :user, moderation_status: :purgatory
 
     normal_solution = create :concept_solution, track: mentored_track, user: normal_student
-    banned_solution = create :concept_solution, track: mentored_track, user: banned_student
+    purgatory_solution = create :concept_solution, track: mentored_track, user: purgatory_student
 
     normal_request = create :mentor_request, solution: normal_solution
-    create :mentor_request, solution: banned_solution
+    create :mentor_request, solution: purgatory_solution
 
     assert_equal [normal_request], Mentor::Request::Retrieve.(mentor:)
   end
 
-  test "shadow-banned mentor sees empty queue" do
+  test "mentor in purgatory sees empty queue" do
     mentored_track = create :track
-    mentor = create :user, shadow_banned_at: Time.current
+    mentor = create :user, moderation_status: :purgatory
     create :user_track_mentorship, user: mentor, track: mentored_track
 
     student = create :user
     solution = create :concept_solution, track: mentored_track, user: student
+    create :mentor_request, solution: solution
+
+    assert_empty Mentor::Request::Retrieve.(mentor:)
+  end
+
+  test "only retrieves requests whose text is visible" do
+    mentored_track = create :track
+    mentor = create :user
+    create :user_track_mentorship, user: mentor, track: mentored_track
+
+    visible = %i[skipped unchecked_presume_safe checked approved].map do |status|
+      create :mentor_request, moderation_status: status, solution: create(:concept_solution, track: mentored_track)
+    end
+    %i[unchecked_presume_unsafe flagged rejected].each do |status|
+      create :mentor_request, moderation_status: status, solution: create(:concept_solution, track: mentored_track)
+    end
+
+    assert_equal visible.sort_by(&:id), Mentor::Request::Retrieve.(mentor:).sort_by(&:id)
+  end
+
+  test "does not retrieve disabled students' requests" do
+    mentored_track = create :track
+    mentor = create :user
+    create :user_track_mentorship, user: mentor, track: mentored_track
+    solution = create :concept_solution, track: mentored_track, user: create(:user, moderation_status: :disabled)
     create :mentor_request, solution: solution
 
     assert_empty Mentor::Request::Retrieve.(mentor:)

@@ -217,7 +217,8 @@ import { createSyncStoragePersister } from '@tanstack/query-sync-storage-persist
 
 declare global {
   interface Window {
-    Turbo: typeof import('@hotwired/turbo/dist/types/core/index')
+    // Turbo 8 ships no type declarations, so only the call we use is typed.
+    Turbo: { visit: (url: string) => void }
     queryClient: QueryClient
   }
 }

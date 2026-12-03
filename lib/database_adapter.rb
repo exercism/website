@@ -2,6 +2,8 @@
 # This module holds the few places where the two databases need different SQL,
 # so that callers don't each check the adapter themselves.
 module DatabaseAdapter
+  SMALL_TABLE_ROWS = 10_000
+
   module_function
 
   def postgres? = ActiveRecord::Base.connection.adapter_name.match?(/postg/i)
@@ -49,6 +51,28 @@ module DatabaseAdapter
       "FLOOR((EXTRACT(DOY FROM #{column}) + 6 - EXTRACT(DOW FROM #{column})) / 7)::int"
     else
       "WEEK(#{column})"
+    end
+  end
+
+  # The approximate number of rows in a table, from the database's statistics.
+  # Postgres has no statistics for a table that was never analysed (reltuples
+  # is -1) and its estimate for a small table can be stale, so for small tables
+  # it counts the rows.
+  def estimated_row_count(table)
+    connection = ActiveRecord::Base.connection
+
+    if postgres?
+      estimate = connection.select_value(
+        "SELECT reltuples::bigint FROM pg_class WHERE oid = '#{connection.quote_table_name(table)}'::regclass"
+      ).to_i
+      return estimate if estimate >= SMALL_TABLE_ROWS
+
+      connection.select_value("SELECT COUNT(*) FROM #{connection.quote_table_name(table)}")
+    else
+      connection.select_value(
+        "SELECT TABLE_ROWS FROM INFORMATION_SCHEMA.TABLES " \
+        "WHERE TABLE_NAME = '#{table}' AND TABLE_SCHEMA = '#{connection.current_database}' LIMIT 1"
+      )
     end
   end
 

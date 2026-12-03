@@ -14,6 +14,10 @@
 #    (utf8mb4_unicode_ci), and Postgres does not. The columns listed in
 #    CASE_INSENSITIVE_COLUMNS become `citext`, so that lookups, LIKE searches
 #    and unique indexes on them keep ignoring case.
+# 4. String length. MySQL's `t.string` is varchar(255) and rejects longer
+#    values. Postgres has no limit by default, so each string column gets 255.
+# 5. Datetime precision and defaults. `precision: nil` becomes timestamp(0), as
+#    in MySQL, and CURRENT_TIMESTAMP defaults become statement_timestamp().
 #
 # `charset:` and `collation:` on create_table are already ignored by the
 # Postgres adapter.
@@ -70,6 +74,24 @@ module PostgresSchemaCompat
       if type == :string && PostgresSchemaCompat::CASE_INSENSITIVE_COLUMNS.fetch(self.name.to_s, []).include?(name.to_s)
         type = :citext
         options = options.except(:limit)
+      end
+
+      # MySQL's `t.string` is varchar(255) and rejects longer values. Postgres
+      # has no limit unless asked, so ask for the same one.
+      options = { limit: 255, **options } if type == :string
+
+      # `precision: nil` in a MySQL dump is a datetime without fractional
+      # seconds. On Postgres it would be a timestamp with microseconds, and then
+      # a value in memory (which Rails rounds to the column's precision) would
+      # differ from the stored one.
+      options = options.merge(precision: 0) if type == :datetime && options.key?(:precision) && options[:precision].nil?
+
+      # MySQL's CURRENT_TIMESTAMP is the time of the statement, but Postgres's
+      # is the time the transaction started, so rows inserted by one test or
+      # one request would all get the same default.
+      default = options[:default]
+      if default.respond_to?(:call) && default.().to_s.match?(/\ACURRENT_TIMESTAMP(\(\d\))?\z/)
+        options = options.merge(default: -> { "statement_timestamp()" })
       end
 
       if options[:as].to_s.match?(MYSQL_JSON_LENGTH)

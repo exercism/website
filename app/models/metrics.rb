@@ -27,18 +27,7 @@ module Metrics
         return if send("num_#{key}").to_i > 350_000
 
         # This is an estimate from the table's statistics, not an exact count.
-        count = ActiveRecord::Base.connection.select_value(
-          if DatabaseAdapter.postgres?
-            "SELECT reltuples::bigint FROM pg_class WHERE relname = '#{klass.table_name}' AND relkind = 'r';"
-          else
-            "
-              SELECT table_rows
-              FROM information_schema.tables
-              WHERE table_schema = '#{ActiveRecord::Base.connection.current_database}'
-                AND table_name = '#{klass.table_name}';
-            "
-          end
-        )
+        count = DatabaseAdapter.estimated_row_count(klass.table_name)
         Exercism.redis_cache_client.set(redis_key, count)
       end
     end

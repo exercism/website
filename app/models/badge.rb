@@ -66,14 +66,6 @@ class Badge < ApplicationRecord
   end
 
   def num_users
-    query = <<~QUERY
-      SELECT TABLE_ROWS
-      FROM INFORMATION_SCHEMA.TABLES
-      WHERE TABLE_NAME='#{User.table_name}'
-      AND TABLE_SCHEMA='#{ActiveRecord::Base.connection.current_database}'
-      LIMIT 1;
-    QUERY
-
-    ActiveRecord::Base.connection.select_value(query)
+    DatabaseAdapter.estimated_row_count(User.table_name)
   end
 end

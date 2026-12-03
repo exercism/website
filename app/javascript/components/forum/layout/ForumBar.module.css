@@ -3,30 +3,70 @@
     border-bottom: 1px solid var(--borderColor7);
 }
 
+/* On a phone the search box has a row of its own, under the title and button. */
 .inner {
     padding-top: 8px;
     padding-bottom: 8px;
-    display: flex;
+    display: grid;
+    grid-template-columns: auto 1fr;
+    grid-template-areas:
+        "title action"
+        "search search";
     align-items: center;
-    gap: 16px;
+    gap: 8px 16px;
+
+    @media (min-width: 640px) {
+        grid-template-columns: auto 1fr auto;
+        grid-template-areas: "title search action";
+    }
 }
 
 .title {
+    grid-area: title;
     font-size: 16px;
     font-weight: 600;
     color: var(--textColor1);
 }
 
+.action {
+    grid-area: action;
+    justify-self: end;
+}
+
 .search {
-    flex: 1 1 160px;
-    max-width: 420px;
-    margin-inline-start: auto;
+    grid-area: search;
+    position: relative;
+    width: 100%;
+
+    @media (min-width: 640px) {
+        justify-self: end;
+        max-width: 420px;
+    }
 
     input[type="search"] {
         width: 100%;
-        padding-top: 6px;
-        padding-bottom: 6px;
+        height: 36px;
+        padding-block: 0;
+        padding-inline: 36px 12px;
         background: var(--backgroundColorD);
         border-color: transparent;
+        border-radius: 8px;
+        font-size: 15px;
+
+        &:focus {
+            background: var(--backgroundColorA);
+            border-color: var(--colorPurpleToBrightPurple);
+        }
     }
+}
+
+.searchIcon {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: 12px;
+    width: 16px;
+    height: 16px;
+    margin-block: auto;
+    color: var(--textColor6);
+    pointer-events: none;
 }

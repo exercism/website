@@ -307,3 +307,28 @@ describe('wrapInCodeBlock', () => {
     )
   })
 })
+
+describe('inline formats and the spaces around a selection', () => {
+  it('leaves a trailing space outside the bold markers', () => {
+    // A double-click or drag often takes in the space after the word.
+    expect(toggleWrap('moved into Exercism itself', 0, 20, '**')).toEqual({
+      text: '**moved into Exercism** itself',
+      selectionStart: 2,
+      selectionEnd: 21,
+    })
+  })
+
+  it('leaves a leading space outside too', () => {
+    expect(toggleWrap('say hello', 3, 9, '_').text).toBe('say _hello_')
+  })
+
+  it('wraps a selection of only spaces as it is', () => {
+    expect(toggleWrap('a  b', 1, 3, '`').text).toBe('a`  `b')
+  })
+
+  it('leaves the spaces outside a link too', () => {
+    expect(toggleLink('see docs now', 3, 9).text).toBe(
+      'see [docs](https://) now'
+    )
+  })
+})

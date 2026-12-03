@@ -69,7 +69,24 @@ export function toggleWrap(
     }
   }
 
-  return wrapSelection(text, start, end, before, after)
+  const trimmed = trimSelection(text, start, end)
+  return wrapSelection(text, trimmed.start, trimmed.end, before, after)
+}
+
+// Markdown doesn't count "**" as closing bold after a space, so "**word **"
+// isn't bold. A double-click or a drag often takes in the space after a word,
+// so inline formats leave the spaces at either end of the selection outside
+// their markers: "**word** ". A selection of only spaces stays as it is.
+export function trimSelection(
+  text: string,
+  start: number,
+  end: number
+): { start: number; end: number } {
+  let from = start
+  let to = end
+  while (from < to && /\s/.test(text[from])) from++
+  while (to > from && /\s/.test(text[to - 1])) to--
+  return from === to ? { start, end } : { start: from, end: to }
 }
 
 // Puts the selection in a fenced code block, with each fence on its own
@@ -110,6 +127,7 @@ export function toggleLink(
     }
   }
   const url = 'https://'
+  ;({ start, end } = trimSelection(text, start, end))
   const label = text.slice(start, end)
   const link = `[${label}](${url})`
   const urlStart = start + label.length + 3

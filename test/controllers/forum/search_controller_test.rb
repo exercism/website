@@ -28,7 +28,7 @@ class Forum::SearchControllerTest < ActionDispatch::IntegrationTest
     get forum_search_path(q: "hello", tag: "nope")
 
     assert_response :ok
-    assert_equal 0, inertia.props[:results][:meta][:total_count]
+    assert_equal 0, inertia.props[:results][:meta][:totalCount]
   end
 
   test "will not search a staff-only category" do

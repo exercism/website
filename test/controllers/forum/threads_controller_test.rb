@@ -10,12 +10,15 @@ class Forum::ThreadsControllerTest < ActionDispatch::IntegrationTest
 
     assert_response :ok
     assert_inertia_component "Forum/Threads/Show"
-    assert_inertia_props(viewer_state: nil, post_number: nil)
+    assert_inertia_props(viewerState: nil, postNumber: nil)
     assert_equal "Hello forum", inertia.props[:thread][:title]
-    assert_equal parent.id, inertia.props[:parent_category][:id]
+    assert_equal parent.id, inertia.props[:parentCategory][:id]
     assert_equal([1], inertia.props[:posts][:results].map { |p| p[:number] })
-    assert_equal({ "current_page" => 1, "total_count" => 1, "total_pages" => 1 }, inertia.props[:posts][:meta])
-    assert_no_inertia_prop :reply_draft
+    assert_equal(
+      { "currentPage" => 1, "totalCount" => 1, "totalPages" => 1, "perPage" => Forum::Post::PER_PAGE },
+      inertia.props[:posts][:meta]
+    )
+    assert_no_inertia_prop :replyDraft
   end
 
   test "a post's URL shows the page that holds it" do
@@ -24,7 +27,7 @@ class Forum::ThreadsControllerTest < ActionDispatch::IntegrationTest
 
     get forum_thread_post_path(thread.slug, thread, 22)
 
-    assert_inertia_props(post_number: 22)
+    assert_inertia_props(postNumber: 22)
     assert_equal([21, 22], inertia.props[:posts][:results].map { |p| p[:number] })
   end
 
@@ -39,9 +42,9 @@ class Forum::ThreadsControllerTest < ActionDispatch::IntegrationTest
     get forum_thread_path(thread.slug, thread)
 
     assert_inertia_props(
-      viewer_state: {
-        liked_post_ids: [theirs.id], editable_post_ids: [first.id, reply.id], deletable_post_ids: [reply.id],
-        can_mark_resolution: true
+      viewerState: {
+        likedPostIds: [theirs.id], editablePostIds: [first.id, reply.id], deletablePostIds: [reply.id],
+        canMarkResolution: true
       }
     )
   end
@@ -56,12 +59,12 @@ class Forum::ThreadsControllerTest < ActionDispatch::IntegrationTest
       get forum_thread_path(thread.slug, thread)
 
       placeholder = inertia.props[:posts][:results].second
-      assert_equal [2, true, nil, ""], placeholder.values_at(:number, :is_deleted, :author, :content_markdown)
+      assert_equal [2, true, nil, ""], placeholder.values_at(:number, :isDeleted, :author, :contentMarkdown)
     end
 
     sign_in! create(:user, roles: [:maintainer_admin])
     get forum_thread_path(thread.slug, thread)
-    assert_equal "Secret", inertia.props[:posts][:results].second[:content_markdown]
+    assert_equal "Secret", inertia.props[:posts][:results].second[:contentMarkdown]
   end
 
   test "a deleted thread is a 404 for everyone but staff, its author included" do
@@ -78,7 +81,7 @@ class Forum::ThreadsControllerTest < ActionDispatch::IntegrationTest
     sign_in! create(:user, roles: [:maintainer_admin])
     get forum_thread_path(thread.slug, thread)
     assert_response :ok
-    assert inertia.props[:thread][:is_deleted]
+    assert inertia.props[:thread][:isDeleted]
   end
 
   test "loads the reply's draft when the dock asks for it" do
@@ -89,7 +92,7 @@ class Forum::ThreadsControllerTest < ActionDispatch::IntegrationTest
     get forum_thread_path(thread.slug, thread)
     inertia_reload_only :reply_draft
 
-    assert_equal "Half a reply", inertia.props[:reply_draft][:content_markdown]
+    assert_equal "Half a reply", inertia.props[:replyDraft][:contentMarkdown]
   end
 
   test "redirects a wrong slug permanently" do
@@ -133,7 +136,7 @@ class Forum::ThreadsControllerTest < ActionDispatch::IntegrationTest
 
     assert_response :ok
     assert_inertia_component "Forum/Threads/New"
-    assert_inertia_props(initial_category_id: category.id, tag_suggestions: [])
+    assert_inertia_props(initialCategoryId: category.id, tagSuggestions: [])
     assert_equal([category.id], inertia.props[:categories].map { |c| c[:id] })
     assert_equal "Half a title", inertia.props[:draft][:title]
   end

@@ -1,9 +1,13 @@
 class Forum::HomeController < Forum::BaseController
+  DESCRIPTION = "Ask questions, share what you're learning and talk with the Exercism community.".freeze
+
   before_action :authenticate_user!, if: :filter
   before_action :cache_public_page!
+  inertia_ssr!
 
   def index
-    render inertia: "Forum/Home/Index", props: {
+    render_inertia "Forum/Home/Index", props: {
+      meta: forum_meta("Forum", description: DESCRIPTION),
       threads: -> { SerializePaginatedCollection.(threads, serializer: Forum::SerializeThreads) },
       thread_states: -> { thread_states },
       categories: -> { visible_categories },

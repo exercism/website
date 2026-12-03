@@ -1,5 +1,6 @@
 import React from 'react'
-import { TrackIcon, GraphicalIcon } from '.'
+import { TrackIcon } from './TrackIcon'
+import { GraphicalIcon } from './GraphicalIcon'
 import { SingleSelect } from './SingleSelect'
 
 type Size = 'inline' | 'single' | 'multi' | 'large'

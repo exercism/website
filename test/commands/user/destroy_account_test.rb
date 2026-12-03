@@ -80,9 +80,9 @@ class User::DestroyAccountTest < ActiveSupport::TestCase
   test "deletes the moderation records about the user and keeps the reports they made" do
     create :user, :system
     user = create :user, roles: []
-    Moderation::FlagUser.(user, source: :jev, reason: "Spam")
+    Moderation::FlagUser.(user, jev_flagged)
     reporter = create :user, roles: [:staff]
-    item = Moderation::CreateReviewItem.(create(:solution_comment), create(:user), :report, reporter:, reason: "Rude")
+    item = Moderation::CreateReviewItem.(create(:solution_comment), create(:user), report_cause(reporter:))
 
     User::DestroyAccount.(user)
     User::DestroyAccount.(reporter)

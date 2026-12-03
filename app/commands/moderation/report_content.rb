@@ -15,12 +15,13 @@ class Moderation::ReportContent
     raise NotAllowed, error_message(:not_allowed_yet) unless reporter.can_report?
     raise DailyLimitReached, error_message(:daily_limit_reached, limit: DAILY_LIMIT) if reports_today >= DAILY_LIMIT
 
-    Moderation::Flag.(content, source: :report, reason:, reporter:)
+    Moderation::Flag.(content.moderation_text, author, Moderation::Report.new(reporter:, reason:), record: content)
   end
 
   private
   def error_message(key, **) = I18n.t("#{I18N_SCOPE}.#{key}", **)
 
+  memoize
   def author = content.moderation_author
 
   def reports_today

@@ -5,7 +5,7 @@ class Moderation::SetContentStatusTest < ActiveSupport::TestCase
     create :user, :system
     @moderator = create :user, roles: [:moderator]
     @post = create :mentor_discussion_post, author: create(:user, roles: [])
-    Moderation::Flag.(@post, source: :jev, reason: "Spam")
+    Moderation::Flag.(@post.content_markdown, @post.author, jev_flagged, record: @post)
   end
 
   test "approving dismisses the items, logs the action and keeps notifications held while the author is in purgatory" do
@@ -75,7 +75,7 @@ class Moderation::SetContentStatusTest < ActiveSupport::TestCase
   end
 
   test "approving dismisses every open item" do
-    Moderation::CreateReviewItem.(@post, @post.author, :report, reason: "Rude", reporter: create(:user))
+    Moderation::CreateReviewItem.(@post, @post.author, report_cause)
 
     Moderation::SetContentStatus.(@post, :approved, @moderator)
 
@@ -85,7 +85,7 @@ class Moderation::SetContentStatusTest < ActiveSupport::TestCase
 
   test "dismissing a user item leaves the user as they are" do
     user = create :user, roles: []
-    item = Moderation::CreateReviewItem.(user, user, :jev, reason: "Odd")
+    item = Moderation::CreateReviewItem.(user, user, jev_flagged)
 
     Moderation::DismissItem.(item, @moderator)
 

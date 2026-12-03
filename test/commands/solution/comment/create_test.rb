@@ -1,6 +1,8 @@
 require "test_helper"
 
 class Solution::Comment::CreateTest < ActiveSupport::TestCase
+  setup { create :user, :system }
+
   test "creates normally" do
     user = create :user
     solution = create :practice_solution

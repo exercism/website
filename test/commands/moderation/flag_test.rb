@@ -1,102 +1,113 @@
 require "test_helper"
 
 class Moderation::FlagTest < ActiveSupport::TestCase
-  test "flags a maturing author's content and creates an item with a copy of the text" do
-    system_user = create :user, :system
-    author = create :user, roles: []
-    author.data.update!(insiders_status: :active)
-    comment = create :solution_comment, author: author.reload, content_markdown: "Visit my site"
+  setup { @system_user = create :user, :system }
 
-    Moderation::Flag.(comment, source: :jev, reason: "Spam", flagged_question: :spam)
+  test "flags a maturing author's record and returns flagged" do
+    author = maturing_user
+    comment = create :solution_comment, author:, content_markdown: "Visit my site"
 
+    status = Moderation::Flag.("Visit my site", author, jev_flagged, record: comment)
+
+    assert_equal :flagged, status
     assert comment.reload.moderation_flagged?
     comment.update!(content_markdown: "Changed")
     item = ModerationItem.last
     assert_equal [comment, author, "Visit my site", "open"], [item.subject, item.user, item.content_snapshot, item.state]
     assert author.reload.moderation_none?
     action = ModerationAction.last
-    assert_equal [system_user, "content_flagged", comment], [action.actor, action.action, action.subject]
+    assert_equal [@system_user, "content_flagged", comment], [action.actor, action.action, action.subject]
   end
 
-  test "also puts an untrusted author in purgatory" do
-    create :user, :system
+  test "flags an untrusted author's record when Jev flags it, and puts them in purgatory" do
     author = create :user, roles: []
     post = create :mentor_discussion_post, author: author
 
-    Moderation::Flag.(post, source: :jev)
+    status = Moderation::Flag.(post.content_markdown, author, jev_flagged, record: post)
 
+    assert_equal :flagged, status
     assert post.reload.moderation_flagged?
     assert author.reload.in_purgatory?
   end
 
   test "flags a student's request text" do
-    create :user, :system
     request = create :mentor_request
 
-    Moderation::Flag.(request, source: :system, reason: "Odd")
+    Moderation::Flag.(request.moderation_text, request.student, jev_flagged, record: request)
 
     assert request.reload.moderation_flagged?
     assert_equal request.student, ModerationItem.last.user
   end
 
-  test "ignores approved and rejected content, disabled authors and protected users" do
-    create :user, :system
-    approved = create :solution_comment, moderation_status: :approved
-    rejected = create :solution_comment, moderation_status: :rejected
+  test "returns the record's status for approved and rejected records, and creates nothing" do
+    %i[approved rejected].each do |status|
+      comment = create :solution_comment, moderation_status: status
+
+      assert_equal status, Moderation::Flag.("Text", comment.author, jev_flagged, record: comment)
+    end
+
+    assert_equal 0, ModerationItem.count
+  end
+
+  test "ignores disabled authors and protected users, and returns the record's status" do
     disabled = create :solution_comment, author: create(:user, moderation_status: :disabled)
     ihid = create :solution_comment, author: create(:user, id: User::IHID_USER_ID)
 
-    [approved, rejected, disabled, ihid].each { |comment| Moderation::Flag.(comment, source: :jev) }
+    [disabled, ihid].each do |comment|
+      assert_equal :skipped, Moderation::Flag.("Text", comment.author, jev_flagged, record: comment)
+    end
 
     assert_equal 0, ModerationItem.count
-    assert_equal(%w[approved rejected skipped skipped], [approved, rejected, disabled, ihid].map { |c| c.reload.moderation_status })
   end
 
   test "a report on an untrusted author's record puts them in purgatory with the text, and leaves the record" do
-    create :user, :system
     author = create :user, roles: []
     comment = create :solution_comment, author:, content_markdown: "Spammy"
 
-    Moderation::Flag.(comment, source: :report, reason: "Spam", reporter: create(:user, roles: [:staff]))
+    status = Moderation::Flag.("Spammy", author, report_cause, record: comment)
 
+    assert_equal :skipped, status
     assert author.reload.in_purgatory?
     assert comment.reload.moderation_skipped?
     assert_equal [author, "Spammy"], [ModerationItem.last.subject, ModerationItem.last.content_snapshot]
   end
 
-  test "a trusted author's record gets an item and stays visible" do
-    create :user, :system
+  test "a trusted author's record gets an item and keeps its status" do
     comment = create :solution_comment, author: create(:user, roles: [:staff])
 
-    Moderation::Flag.(comment, source: :report, reason: "Rude", reporter: create(:user, roles: [:staff]))
+    status = Moderation::Flag.("Text", comment.author, report_cause, record: comment)
 
+    assert_equal :skipped, status
     assert comment.reload.moderation_skipped?
     assert_equal comment, ModerationItem.last.subject
   end
 
-  test "a flagged string from an untrusted author puts them in purgatory with the text" do
-    create :user, :system
+  test "text with no record from an untrusted author puts them in purgatory with the text, and returns flagged" do
     author = create :user, roles: []
 
-    Moderation::Flag.("Buy my course", author:, source: :jev, reason: "Spam", flagged_question: :spam)
+    status = Moderation::Flag.("Buy my course", author, jev_flagged)
 
+    assert_equal :flagged, status
     assert author.reload.in_purgatory?
     item = ModerationItem.last
     assert_equal [author, "Buy my course", "spam"], [item.subject, item.content_snapshot, item.flagged_question]
   end
 
-  test "a flagged string from a maturing author makes an item about them" do
-    create :user, :system
-    author = create :user, roles: []
-    author.data.update!(insiders_status: :active)
+  test "text with no record from a maturing author makes an item about them, and returns flagged" do
+    author = maturing_user
 
-    Moderation::Flag.("Buy my course", author: author.reload, source: :jev, reason: "Spam")
+    status = Moderation::Flag.("Buy my course", author, jev_flagged)
 
+    assert_equal :flagged, status
     assert author.reload.moderation_none?
     assert_equal [author, "Buy my course"], [ModerationItem.last.subject, ModerationItem.last.content_snapshot]
   end
 
-  test "a string needs an author" do
-    assert_raises(ArgumentError) { Moderation::Flag.("Text", source: :jev) }
+  test "text with no record from a trusted author makes an item about them" do
+    author = create :user, roles: [:staff]
+
+    assert_equal :flagged, Moderation::Flag.("Buy my course", author, jev_flagged)
+
+    assert_equal [author, "Buy my course"], [ModerationItem.last.subject, ModerationItem.last.content_snapshot]
   end
 end

@@ -1,19 +1,16 @@
-# Puts an untrusted user in purgatory and records why, so a moderator can decide.
+# Moderation::Flag calls this to put an untrusted user in purgatory, so a moderator can decide on them.
+# If a user is already in purgatory, a new report still reaches the moderator as another review item.
 class Moderation::FlagUser
   include Mandate
 
-  initialize_with :user, source: :system, reason: nil, reporter: nil, flagged_question: nil, text: nil
+  initialize_with :user, :cause, text: nil
 
   def call
-    return unless user.can_enter_purgatory? || (user.in_purgatory? && report?)
+    return unless user.can_enter_purgatory? || (user.in_purgatory? && cause.report?)
 
     ActiveRecord::Base.transaction do
-      item = Moderation::CreateReviewItem.(user, user, source, reason:, reporter:, flagged_question:, text:)
-      User::SetModerationStatus.(user, :purgatory, User.system_user, reason:) if user.moderation_none?
-      item
+      Moderation::CreateReviewItem.(user, user, cause, text:)
+      User::SetModerationStatus.(user, :purgatory, User.system_user, reason: cause.reason) if user.moderation_none?
     end
   end
-
-  private
-  def report? = source.to_s == "report"
 end

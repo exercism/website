@@ -10,7 +10,7 @@ module Moderatable
   PENDING_HTML = "<p>This post is pending moderation.</p>".freeze
 
   # skipped: the author is trusted, or the post existed before moderation. Visible.
-  # unclassified: Moderation::HandleContent has not run yet. Hidden from others. The default for new rows.
+  # unclassified: Moderation::Moderate has not run yet. Hidden from others. The default for new rows.
   # unchecked_presume_unsafe: waiting for Jev, hidden from others. Untrusted authors.
   # unchecked_presume_safe: waiting for Jev, visible. Maturing authors.
   # checked: Jev passed it. Visible.

@@ -1,6 +1,8 @@
 require "test_helper"
 
 class Mentor::Request::CreateTest < ActiveSupport::TestCase
+  setup { create :user, :system }
+
   test "creates request" do
     user = create :user
     solution = create(:practice_solution, user:)

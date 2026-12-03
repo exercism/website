@@ -2,12 +2,12 @@
 class Moderation::FlagContent
   include Mandate
 
-  initialize_with :content, source: :system, reason: nil, reporter: nil, flagged_question: nil
+  initialize_with :record, :cause
 
   def call
     ActiveRecord::Base.transaction do
-      Moderation::SetContentStatus.(content, :flagged, reporter || User.system_user, reason:)
-      Moderation::CreateReviewItem.(content, content.moderation_author, source, reason:, reporter:, flagged_question:)
+      Moderation::SetContentStatus.(record, :flagged, cause.reporter || User.system_user, reason: cause.reason)
+      Moderation::CreateReviewItem.(record, record.moderation_author, cause)
     end
   end
 end

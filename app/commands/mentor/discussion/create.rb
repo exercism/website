@@ -43,8 +43,8 @@ class Mentor::Discussion::Create
       moderation_status: content_moderation_status
     )
 
-    # If Jev was unavailable, the post is unclassified, and HandleContent queues the normal check.
-    Moderation::HandleContent.(discussion_post)
+    # If Jev was unavailable, the post is unchecked, and Moderate queues a later check.
+    Moderation::Moderate.(discussion_post)
 
     User::Notification::Create.(
       student,
@@ -64,7 +64,9 @@ class Mentor::Discussion::Create
   end
 
   memoize
-  def content_moderation_status = Moderation::CheckContent.(content_markdown, author: mentor)
+  def content_moderation_status
+    Moderation::CheckContent.(author: mentor, content: content_markdown)
+  end
 
   memoize
   def iteration = request.solution.iterations.find_by!(idx: iteration_idx)

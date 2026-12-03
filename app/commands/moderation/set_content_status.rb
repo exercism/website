@@ -12,16 +12,18 @@ class Moderation::SetContentStatus
   def call
     ActiveRecord::Base.transaction do
       write_status
-      log_action if new_status.in?(LOGGED)
-      close_open_items if new_status.in?(DECISIONS)
+      log_action
+      close_open_items
     end
 
-    Moderation::ReleaseNotifications.(content) if new_status.in?(RELEASING)
+    release_notifications
   end
 
   private
   def write_status
-    content.update_column(:moderation_status, new_status) unless content.moderation_status == new_status
+    return if content.moderation_status == new_status
+
+    content.update_column(:moderation_status, new_status)
   end
 
   memoize
@@ -32,11 +34,15 @@ class Moderation::SetContentStatus
   end
 
   def log_action
+    return unless new_status.in?(LOGGED)
+
     ModerationAction.create!(actor:, user: content.moderation_author, subject: content, action: "content_#{new_status}", reason:)
   end
 
   # Approving dismisses the reports, so each reporter's history counts them as dismissed.
   def close_open_items
+    return unless new_status.in?(DECISIONS)
+
     content.moderation_items.open_items.find_each do |item|
       if new_status == "approved"
         item.close!(state: :dismissed, actor:)
@@ -44,5 +50,11 @@ class Moderation::SetContentStatus
         item.close!(state: :resolved, actor:, resolution: new_status)
       end
     end
+  end
+
+  def release_notifications
+    return unless new_status.in?(RELEASING)
+
+    Moderation::ReleaseNotifications.(content)
   end
 end

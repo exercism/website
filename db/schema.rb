@@ -846,13 +846,13 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_03_010000) do
 
   create_table "moderation_checks", charset: "utf8mb4", collation: "utf8mb4_unicode_ci", force: :cascade do |t|
     t.bigint "user_id", null: false
-    t.string "content_type"
-    t.bigint "content_id"
+    t.string "record_type"
+    t.bigint "record_id"
     t.integer "result_status", limit: 1, null: false
     t.json "scores", null: false
     t.string "flagged_question"
     t.datetime "created_at", null: false
-    t.index ["content_type", "content_id"], name: "index_moderation_checks_on_content"
+    t.index ["record_type", "record_id"], name: "index_moderation_checks_on_record"
     t.index ["user_id"], name: "index_moderation_checks_on_user_id"
   end
 

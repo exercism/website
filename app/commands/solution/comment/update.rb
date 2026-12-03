@@ -6,7 +6,7 @@ class Solution::Comment::Update
   def call
     return false unless comment.update(content_markdown:)
 
-    Moderation::HandleContent.(comment, edited: true) if comment.saved_change_to_content_markdown?
+    Moderation::Moderate.(comment, edited: true) if comment.saved_change_to_content_markdown?
 
     Solution::InvalidateCloudflareCache.defer(comment.solution)
 

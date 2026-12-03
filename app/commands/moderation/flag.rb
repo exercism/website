@@ -1,49 +1,73 @@
-# Jev, reports and the system all use this command to ask a moderator to look at some content.
-# The content can be a saved record or a string. If Jev flags a mentor's first post,
-# no record exists, so the caller passes the text and its author.
+# Jev and reports use this command to ask a moderator to look at some content.
+# The content is the text. If the text is already saved, the caller also passes its record.
+# The cause is a Jev result or a Moderation::Report, and says why the content needs a moderator.
 #
 # The author's trust level decides what happens:
 # - If the author is untrusted, they go into purgatory. If Jev flagged a record, the record is flagged too.
-# - If the author is maturing, the record is flagged. A string has no record, so the author gets an item instead.
-# - If the author is trusted, the record stays visible, and a moderator gets an item to review.
+# - If the author is maturing, the record is flagged. Without a record, the author gets a review item instead.
+# - If the author is trusted, the record stays visible, and a moderator gets a review item.
+#
+# It returns the status the content should have. That is :flagged if we flagged the record,
+# or if there is no record, so the caller must not create the content.
+# Otherwise it is the record's current status.
 class Moderation::Flag
   include Mandate
 
-  initialize_with :content, author: nil, source: :system, reason: nil, reporter: nil, flagged_question: nil
+  initialize_with :content, :author, :cause, record: nil
 
   def call
-    raise ArgumentError, "A string needs an author" if content.is_a?(String) && @author.nil?
-    return if record? && !content.open_to_flagging?
+    return record.moderation_status.to_sym if record && !record.open_to_flagging?
 
-    case author.moderation_flag_outcome
-    when :purgatory then purgatory!
-    when :flag_content then record? ? flag_content! : create_author_review_item!
-    when :review_only then record? ? create_content_review_item! : create_author_review_item!
-    end
+    flag_record!
+    flag_author!
+    create_review_item!
+
+    status
   end
 
   private
+  def flag_record!
+    return unless flag_record?
+
+    Moderation::FlagContent.(record, cause)
+  end
+
+  # If the record was flagged, its review item already shows the text.
+  def flag_author!
+    return unless outcome == :purgatory
+
+    Moderation::FlagUser.(author, cause, text: (content unless flag_record?))
+  end
+
+  def create_review_item!
+    return unless review_item?
+
+    if record
+      Moderation::CreateReviewItem.(record, author, cause)
+    else
+      Moderation::CreateReviewItem.(author, author, cause, text: content)
+    end
+  end
+
   # Purgatory already shows all the author's content as pending, so a report doesn't flag the record.
   # If Jev flagged a record, we flag it as well, so the moderator can see which post caused it.
-  def purgatory!
-    flag_content! if record? && !report?
-    Moderation::FlagUser.(author, source:, reason:, reporter:, flagged_question:, text: (text unless record? && !report?))
+  memoize
+  def flag_record?
+    return false unless record
+
+    outcome == :flag_content || (outcome == :purgatory && !cause.report?)
   end
 
-  def flag_content!
-    Moderation::FlagContent.(content, source:, reason:, reporter:, flagged_question:)
+  def review_item?
+    outcome == :review_only || (outcome == :flag_content && record.nil?)
   end
 
-  def create_content_review_item! = Moderation::CreateReviewItem.(content, author, source, reason:, reporter:, flagged_question:)
+  def status
+    return :flagged if record.nil? || flag_record?
 
-  def create_author_review_item! = Moderation::CreateReviewItem.(author, author, source, reason:, reporter:, flagged_question:, text:)
-
-  def text = record? ? content.moderation_text : content
-
-  def record? = !content.is_a?(String)
-
-  def report? = source.to_s == "report"
+    record.moderation_status.to_sym
+  end
 
   memoize
-  def author = @author || content.moderation_author
+  def outcome = author.moderation_flag_outcome
 end

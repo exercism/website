@@ -26,6 +26,11 @@ class Moderation::Result
     define_method("#{name}?") { status == name }
   end
 
+  # A Jev result says why content needs a moderator, in the same way as a Moderation::Report.
+  def source = :jev
+  def report? = false
+  def reporter = nil
+
   def reason
     return unless flagged?
 

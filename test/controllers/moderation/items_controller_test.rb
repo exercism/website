@@ -5,7 +5,7 @@ class Moderation::ItemsControllerTest < ActionDispatch::IntegrationTest
     create :user, :system
     @moderator = create :user, roles: [:moderator]
     @comment = create :solution_comment, author: create(:user, roles: [])
-    Moderation::Flag.(@comment, source: :jev, reason: "Spam")
+    Moderation::Flag.(@comment.content_markdown, @comment.author, jev_flagged, record: @comment)
     @item = ModerationItem.find_by(subject: @comment)
   end
 
@@ -39,7 +39,7 @@ class Moderation::ItemsControllerTest < ActionDispatch::IntegrationTest
   test "dismiss dismisses an item about a user" do
     sign_in!(@moderator)
     user = create :user
-    item = Moderation::CreateReviewItem.(user, user, :jev, reason: "Odd")
+    item = Moderation::CreateReviewItem.(user, user, jev_flagged)
 
     post dismiss_moderation_item_path(item)
 
@@ -71,7 +71,7 @@ class Moderation::ItemsControllerTest < ActionDispatch::IntegrationTest
   test "a user item cannot be approved or rejected as content" do
     sign_in!(@moderator)
     user = create :user
-    item = Moderation::CreateReviewItem.(user, user, :jev, reason: "Odd")
+    item = Moderation::CreateReviewItem.(user, user, jev_flagged)
 
     post approve_moderation_item_path(item)
 

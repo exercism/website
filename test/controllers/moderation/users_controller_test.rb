@@ -177,7 +177,7 @@ class Moderation::UsersControllerTest < ActionDispatch::IntegrationTest
     sign_in!(create(:user, roles: [:moderator]))
     user = create :user, handle: "flagged-one", roles: []
     comment = create :solution_comment, author: user
-    Moderation::Flag.(comment, source: :jev, reason: "Spam")
+    Moderation::Flag.(comment.content_markdown, user, jev_flagged, record: comment)
 
     post approve_moderation_user_path("flagged-one")
 
@@ -190,7 +190,7 @@ class Moderation::UsersControllerTest < ActionDispatch::IntegrationTest
     create :user, :system
     sign_in!(create(:user, roles: [:moderator]))
     user = create :user, handle: "flagged-one", roles: []
-    Moderation::FlagUser.(user, source: :jev, reason: "Spam")
+    Moderation::FlagUser.(user, jev_flagged)
 
     post disable_moderation_user_path("flagged-one")
 
@@ -205,14 +205,13 @@ class Moderation::UsersControllerTest < ActionDispatch::IntegrationTest
     author = create :user, handle: "the-author", roles: [:staff]
     comment = create :solution_comment, author:, content_markdown: "Offensive words"
     Moderation::ReportContent.(comment, reporter, "Rude")
-    dismissed = Moderation::CreateReviewItem.(create(:solution_comment, author:), author, :report, reporter:, reason: "Wrong")
+    dismissed = Moderation::CreateReviewItem.(create(:solution_comment, author:), author, report_cause(reporter:, reason: "Wrong"))
     dismissed.close!(state: :dismissed, actor: reporter)
     mentor = create :user, handle: "maturing-mentor", roles: []
     mentor.data.update!(insiders_status: :active)
-    Moderation::CreateReviewItem.(mentor, mentor, :jev, reason: "Jev flagged this", flagged_question: :spam,
-      text: "Mentor's first reply")
+    Moderation::CreateReviewItem.(mentor, mentor, jev_flagged, text: "Mentor's first reply")
     purgatory = create :user, handle: "in-purgatory", roles: []
-    Moderation::FlagUser.(purgatory, source: :jev, reason: "Casino links", text: "Play now")
+    Moderation::FlagUser.(purgatory, jev_flagged(:inappropriate), text: "Play now")
 
     get moderation_users_path
 
@@ -227,7 +226,7 @@ class Moderation::UsersControllerTest < ActionDispatch::IntegrationTest
     assert_select "form[action='#{dismiss_moderation_item_path(ModerationItem.find_by(subject: mentor))}']"
     assert_select "pre", text: "Mentor's first reply"
     assert_select "td a", text: "maturing-mentor"
-    assert_select "td", text: /Casino links/
+    assert_select "td", text: /otherwise inappropriate/
     assert_select "pre", text: "Play now"
   end
 end

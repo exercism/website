@@ -1,6 +1,8 @@
 require "test_helper"
 
-class Moderation::HandleContentTest < ActiveJob::TestCase
+class Moderation::ModerateTest < ActiveJob::TestCase
+  setup { create :user, :system }
+
   def maturing_author
     create(:user, roles: []).tap { |author| author.data.update!(insiders_status: :active) }.reload
   end
@@ -8,7 +10,7 @@ class Moderation::HandleContentTest < ActiveJob::TestCase
   test "an untrusted author's content is hidden and checked in a job" do
     comment = create :solution_comment, author: create(:user, roles: []), moderation_status: :unclassified
 
-    assert_enqueued_with(job: MandateJob, args: [Moderation::CheckContent.name, comment]) { Moderation::HandleContent.(comment) }
+    assert_enqueued_with(job: MandateJob, args: [Moderation::CheckContent.name, { record: comment }]) { Moderation::Moderate.(comment) }
 
     assert comment.reload.moderation_unchecked_presume_unsafe?
   end
@@ -16,7 +18,7 @@ class Moderation::HandleContentTest < ActiveJob::TestCase
   test "a maturing author's content stays visible and is checked in a job" do
     comment = create :solution_comment, author: maturing_author, moderation_status: :unclassified
 
-    assert_enqueued_with(job: MandateJob, args: [Moderation::CheckContent.name, comment]) { Moderation::HandleContent.(comment) }
+    assert_enqueued_with(job: MandateJob, args: [Moderation::CheckContent.name, { record: comment }]) { Moderation::Moderate.(comment) }
 
     assert comment.reload.moderation_unchecked_presume_safe?
   end
@@ -24,7 +26,7 @@ class Moderation::HandleContentTest < ActiveJob::TestCase
   test "a trusted author's content is skipped and not checked" do
     comment = create :solution_comment, author: create(:user, roles: [:staff]), moderation_status: :unclassified
 
-    assert_no_enqueued_jobs { Moderation::HandleContent.(comment) }
+    assert_no_enqueued_jobs { Moderation::Moderate.(comment) }
 
     assert comment.reload.moderation_skipped?
   end
@@ -35,7 +37,7 @@ class Moderation::HandleContentTest < ActiveJob::TestCase
     %i[checked skipped].each do |status|
       comment = create :solution_comment, author:, moderation_status: status
 
-      assert_no_enqueued_jobs { Moderation::HandleContent.(comment) }
+      assert_no_enqueued_jobs { Moderation::Moderate.(comment) }
 
       assert_equal status.to_s, comment.reload.moderation_status
     end
@@ -47,7 +49,7 @@ class Moderation::HandleContentTest < ActiveJob::TestCase
     %i[approved checked].each do |status|
       comment = create :solution_comment, author:, moderation_status: status
 
-      assert_enqueued_jobs(1) { Moderation::HandleContent.(comment, edited: true) }
+      assert_enqueued_jobs(1) { Moderation::Moderate.(comment, edited: true) }
 
       assert comment.reload.moderation_unchecked_presume_unsafe?
     end
@@ -56,7 +58,7 @@ class Moderation::HandleContentTest < ActiveJob::TestCase
   test "editing approved content by a maturing author checks it again and keeps it visible" do
     comment = create :solution_comment, author: maturing_author, moderation_status: :approved
 
-    assert_enqueued_jobs(1) { Moderation::HandleContent.(comment, edited: true) }
+    assert_enqueued_jobs(1) { Moderation::Moderate.(comment, edited: true) }
 
     assert comment.reload.moderation_unchecked_presume_safe?
   end
@@ -64,7 +66,7 @@ class Moderation::HandleContentTest < ActiveJob::TestCase
   test "editing approved content by a trusted author skips the check" do
     comment = create :solution_comment, author: create(:user, roles: [:staff]), moderation_status: :approved
 
-    assert_no_enqueued_jobs { Moderation::HandleContent.(comment, edited: true) }
+    assert_no_enqueued_jobs { Moderation::Moderate.(comment, edited: true) }
 
     assert comment.reload.moderation_skipped?
   end
@@ -75,7 +77,7 @@ class Moderation::HandleContentTest < ActiveJob::TestCase
     %i[flagged rejected].each do |status|
       comment = create :solution_comment, author:, moderation_status: status
 
-      assert_no_enqueued_jobs { Moderation::HandleContent.(comment, edited: true) }
+      assert_no_enqueued_jobs { Moderation::Moderate.(comment, edited: true) }
 
       assert_equal status.to_s, comment.reload.moderation_status
     end

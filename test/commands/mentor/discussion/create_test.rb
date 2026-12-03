@@ -1,6 +1,8 @@
 require "test_helper"
 
 class Mentor::Discussion::CreateTest < ActiveSupport::TestCase
+  setup { create :user, :system }
+
   test "creates discussion" do
     freeze_time do
       mentor = create :user
@@ -156,8 +158,6 @@ class Mentor::Discussion::CreateTest < ActiveSupport::TestCase
     assert_empty Mentor::RequestLock.where(request:)
   end
 
-  def flagged_result = Moderation::Result.flagged(question: :spam, scores: { spam: 0.9, abuse: 0.0, inappropriate: 0.0 })
-
   def setup_request
     request = create :mentor_request
     iteration = create :iteration, submission: create(:submission, solution: request.solution)
@@ -165,11 +165,10 @@ class Mentor::Discussion::CreateTest < ActiveSupport::TestCase
   end
 
   test "a flagged first post from an untrusted mentor creates no discussion, frees the request and sends the mentor to purgatory" do
-    create :user, :system
     mentor = create :user, roles: []
     request, iteration = setup_request
     create :mentor_request_lock, request:, locked_by: mentor
-    Moderation::CheckWithJev.expects(:call).with("Buy my course").returns(flagged_result)
+    Moderation::CheckWithJev.expects(:call).with("Buy my course").returns(jev_flagged)
 
     assert_raises(MentorFirstPostFlaggedError) { Mentor::Discussion::Create.(mentor, request, iteration.idx, "Buy my course") }
 
@@ -182,11 +181,10 @@ class Mentor::Discussion::CreateTest < ActiveSupport::TestCase
   end
 
   test "a flagged first post from a maturing mentor makes an item and leaves the mentor as they are" do
-    create :user, :system
     mentor = create :user, roles: []
     mentor.data.update!(insiders_status: :active)
     request, iteration = setup_request
-    Moderation::CheckWithJev.expects(:call).returns(flagged_result)
+    Moderation::CheckWithJev.expects(:call).returns(jev_flagged)
 
     assert_raises(MentorFirstPostFlaggedError) { Mentor::Discussion::Create.(mentor.reload, request, iteration.idx, "Buy my course") }
 
@@ -197,7 +195,7 @@ class Mentor::Discussion::CreateTest < ActiveSupport::TestCase
   test "a first post that passes is saved as checked and not checked again" do
     mentor = create :user, roles: []
     request, iteration = setup_request
-    Moderation::CheckWithJev.expects(:call).once.returns(Moderation::Result.passed(scores: {}))
+    Moderation::CheckWithJev.expects(:call).once.returns(jev_passed)
 
     Mentor::Discussion::Create.(mentor, request, iteration.idx, "Hello")
 

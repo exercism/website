@@ -5,11 +5,13 @@ class Moderation::FlagUserTest < ActiveSupport::TestCase
     system_user = create :user, :system
     user = create :user, roles: []
 
-    item = Moderation::FlagUser.(user, source: :jev, reason: "Spam", flagged_question: :spam, text: "Buy now")
+    Moderation::FlagUser.(user, jev_flagged, text: "Buy now")
 
     assert user.reload.in_purgatory?
-    assert_equal [user, user, "jev", "spam", "Spam", "Buy now", "open"],
-      [item.subject, item.user, item.source, item.flagged_question, item.reason, item.content_snapshot, item.state]
+    item = ModerationItem.last
+    assert_equal [user, user, "jev", "spam", "Buy now", "open"],
+      [item.subject, item.user, item.source, item.flagged_question, item.content_snapshot, item.state]
+    assert_match(/spam/i, item.reason)
     assert_equal [system_user, "purgatory"], [ModerationAction.last.actor, ModerationAction.last.action]
   end
 
@@ -22,7 +24,7 @@ class Moderation::FlagUserTest < ActiveSupport::TestCase
       User.system_user
     ]
 
-    users.each { |user| assert_nil Moderation::FlagUser.(user, source: :jev) }
+    users.each { |user| assert_nil Moderation::FlagUser.(user, jev_flagged) }
 
     assert_equal 0, ModerationItem.count
   end
@@ -31,8 +33,8 @@ class Moderation::FlagUserTest < ActiveSupport::TestCase
     create :user, :system
     user = create :user, moderation_status: :purgatory
 
-    assert_nil Moderation::FlagUser.(user, source: :jev)
-    assert Moderation::FlagUser.(user, source: :report, reporter: create(:user), reason: "Spam")
+    assert_nil Moderation::FlagUser.(user, jev_flagged)
+    Moderation::FlagUser.(user, report_cause(reason: "Spam"))
 
     assert_equal 1, ModerationItem.count
   end

@@ -12,7 +12,7 @@ class Mentor::Discussion::ReplyByStudent
       seen_by_student: true
     )
 
-    Moderation::HandleContent.(discussion_post)
+    Moderation::Moderate.(discussion_post)
 
     Mentor::Discussion::AwaitingMentor.(discussion)
 

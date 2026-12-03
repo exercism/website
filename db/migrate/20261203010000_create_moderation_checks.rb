@@ -4,7 +4,7 @@ class CreateModerationChecks < ActiveRecord::Migration[7.1]
 
     create_table :moderation_checks do |t|
       t.references :user, null: false, foreign_key: true
-      t.references :content, polymorphic: true, null: true
+      t.references :record, polymorphic: true, null: true
       t.integer :result_status, limit: 1, null: false
       t.json :scores, null: false
       t.string :flagged_question

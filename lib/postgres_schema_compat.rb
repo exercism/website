@@ -24,7 +24,7 @@ module PostgresSchemaCompat
   # case. Every other string column compares case-sensitively on Postgres.
   CASE_INSENSITIVE_COLUMNS = {
     "users" => %w[handle email unconfirmed_email],
-    "user_data" => %w[github_username],
+    "user_data" => %w[github_username bootcamp_affiliate_coupon_code bootcamp_free_coupon_code],
     "github_organization_members" => %w[username],
     "github_issues" => %w[opened_by_username],
     "github_pull_requests" => %w[author_username merged_by_username],
@@ -57,7 +57,10 @@ module PostgresSchemaCompat
     "site_tags" => %w[tag],
     "track_tags" => %w[tag],
     "user_reputation_periods" => %w[user_handle],
-    "course_enrollments" => %w[email access_code]
+    "course_enrollments" => %w[email access_code],
+    "user_bootcamp_data" => %w[email access_code],
+    "partner_perks" => %w[general_voucher_code insiders_voucher_code],
+    "research_experiments" => %w[slug]
   }.freeze
 
   module TableDefinition

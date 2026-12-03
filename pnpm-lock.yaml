@@ -183,6 +183,7 @@ settings:
 
 overrides:
   '@codemirror/state': 6.7.5
+  '@lezer/lr': npm:@exercism/lezer-lr@1.4.1301
   '@jackfranklin/test-data-bot>lodash': ^4.18.1
   '@sector-labs/postcss-inline-class>postcss': ^8.5.32
   http-proxy-agent>@tootallnate/once: ^2.0.1
@@ -2250,6 +2251,9 @@ packages:
   '@exercism/lezer-julia@1.0.1':
     resolution: {integrity: sha512-oA82dUNbF0/nmv5jlXHHHXZC+zjgsEXsAvkoPl9krvFQSTR7m49Y1Ed+UEyJB3oe+C5gvstmJ584/2l9ecE9dw==}
 
+  '@exercism/lezer-lr@1.4.1301':
+    resolution: {integrity: sha512-9dSrqHS+5UCbE/3QOP5Wrzq7IHHNJ53dnhIJACWBgd5jCuS3v5QMCBGjDzC0az4x8Nz5Vwwl4BMF9SmUSJa/GQ==}
+
   '@exercism/lezer-php@1.0.1':
     resolution: {integrity: sha512-7pryNfXFFqDGdi6BvyhECPDaJ+rkwCgPL4HK0XV+7neTiBUWwU1IQU7qgAqnM0xoda3tIH8MKy5PjgJGi2gT7Q==}
 
@@ -2464,9 +2468,6 @@ packages:
 
   '@lezer/javascript@1.5.5':
     resolution: {integrity: sha512-sWg4yX1J6XW67AaAynVt0iwF0M5c+np36TEu+P2ifAJ8haRYvHnWDV28r1jdwnJehWCwXECutAUy56K4RBZIyg==}
-
-  '@lezer/lr@1.4.13':
-    resolution: {integrity: sha512-Ez6qF9rXdnR/7hTcA6kHq1uTcPV+17hyUFjiHBVYNi0a81TgbkC0SwiNvxcuUMkvX7phuhTHo+QAXh9L2kjGdg==}
 
   '@lezer/python@1.1.19':
     resolution: {integrity: sha512-MhQIURHRytsNzP/YXnqpYKW6la6voAH3kyplTOOiCdjyFY6cWWGFVmYVdHIPrElqSDf4iCDktQCockB9FxuhzQ==}
@@ -8109,7 +8110,7 @@ snapshots:
       '@codemirror/state': 6.7.5
       '@lezer/common': 1.5.7
       '@lezer/highlight': 1.2.5
-      '@lezer/lr': 1.4.13
+      '@lezer/lr': '@exercism/lezer-lr@1.4.1301'
 
   '@codemirror/language@6.12.4':
     dependencies:
@@ -8117,7 +8118,7 @@ snapshots:
       '@codemirror/view': 6.43.15
       '@lezer/common': 1.5.7
       '@lezer/highlight': 1.2.5
-      '@lezer/lr': 1.4.13
+      '@lezer/lr': '@exercism/lezer-lr@1.4.1301'
       style-mod: 4.1.4
 
   '@codemirror/legacy-modes@6.5.4':
@@ -8251,7 +8252,7 @@ snapshots:
       '@codemirror/state': 6.7.5
       '@lezer/common': 1.5.7
       '@lezer/highlight': 1.2.5
-      '@lezer/lr': 1.4.13
+      '@lezer/lr': '@exercism/lezer-lr@1.4.1301'
 
   '@exercism/codemirror-lang-abap@1.0.1':
     dependencies:
@@ -8260,13 +8261,13 @@ snapshots:
       '@codemirror/state': 6.7.5
       '@lezer/common': 1.5.7
       '@lezer/highlight': 1.2.5
-      '@lezer/lr': 1.4.13
+      '@lezer/lr': '@exercism/lezer-lr@1.4.1301'
 
   '@exercism/codemirror-lang-arturo@1.0.0':
     dependencies:
       '@codemirror/language': 6.12.4
       '@lezer/highlight': 1.2.5
-      '@lezer/lr': 1.4.13
+      '@lezer/lr': '@exercism/lezer-lr@1.4.1301'
 
   '@exercism/codemirror-lang-assembly@1.0.1':
     dependencies:
@@ -8274,7 +8275,7 @@ snapshots:
       '@codemirror/language': 6.12.4
       '@lezer/common': 1.5.7
       '@lezer/highlight': 1.2.5
-      '@lezer/lr': 1.4.13
+      '@lezer/lr': '@exercism/lezer-lr@1.4.1301'
 
   '@exercism/codemirror-lang-awk@3.0.1':
     dependencies:
@@ -8285,7 +8286,7 @@ snapshots:
       '@codemirror/view': 6.43.15
       '@lezer/common': 1.5.7
       '@lezer/highlight': 1.2.5
-      '@lezer/lr': 1.4.13
+      '@lezer/lr': '@exercism/lezer-lr@1.4.1301'
       codemirror: 6.0.2
 
   '@exercism/codemirror-lang-ballerina@1.0.1':
@@ -8293,7 +8294,7 @@ snapshots:
       '@codemirror/autocomplete': 6.20.4
       '@codemirror/language': 6.12.4
       '@lezer/highlight': 1.2.5
-      '@lezer/lr': 1.4.13
+      '@lezer/lr': '@exercism/lezer-lr@1.4.1301'
 
   '@exercism/codemirror-lang-batch@1.0.1':
     dependencies:
@@ -8302,7 +8303,7 @@ snapshots:
       '@codemirror/state': 6.7.5
       '@lezer/common': 1.5.7
       '@lezer/highlight': 1.2.5
-      '@lezer/lr': 1.4.13
+      '@lezer/lr': '@exercism/lezer-lr@1.4.1301'
 
   '@exercism/codemirror-lang-cairo@1.0.2':
     dependencies:
@@ -8311,14 +8312,14 @@ snapshots:
       '@codemirror/state': 6.7.5
       '@lezer/common': 1.5.7
       '@lezer/highlight': 1.2.5
-      '@lezer/lr': 1.4.13
+      '@lezer/lr': '@exercism/lezer-lr@1.4.1301'
 
   '@exercism/codemirror-lang-cfml@1.0.2':
     dependencies:
       '@codemirror/autocomplete': 6.20.4
       '@codemirror/language': 6.12.4
       '@lezer/highlight': 1.2.5
-      '@lezer/lr': 1.4.13
+      '@lezer/lr': '@exercism/lezer-lr@1.4.1301'
 
   '@exercism/codemirror-lang-clojure@1.0.1':
     dependencies:
@@ -8327,7 +8328,7 @@ snapshots:
       '@codemirror/state': 6.7.5
       '@lezer/common': 1.5.7
       '@lezer/highlight': 1.2.5
-      '@lezer/lr': 1.4.13
+      '@lezer/lr': '@exercism/lezer-lr@1.4.1301'
 
   '@exercism/codemirror-lang-cobol@1.0.3':
     dependencies:
@@ -8336,14 +8337,14 @@ snapshots:
       '@codemirror/state': 6.7.5
       '@lezer/common': 1.5.7
       '@lezer/highlight': 1.2.5
-      '@lezer/lr': 1.4.13
+      '@lezer/lr': '@exercism/lezer-lr@1.4.1301'
 
   '@exercism/codemirror-lang-coffeescript@1.0.2':
     dependencies:
       '@codemirror/autocomplete': 6.20.4
       '@codemirror/language': 6.12.4
       '@lezer/highlight': 1.2.5
-      '@lezer/lr': 1.4.13
+      '@lezer/lr': '@exercism/lezer-lr@1.4.1301'
 
   '@exercism/codemirror-lang-cpp@1.0.2':
     dependencies:
@@ -8359,7 +8360,7 @@ snapshots:
       '@codemirror/language': 6.12.4
       '@lezer/common': 1.5.7
       '@lezer/highlight': 1.2.5
-      '@lezer/lr': 1.4.13
+      '@lezer/lr': '@exercism/lezer-lr@1.4.1301'
 
   '@exercism/codemirror-lang-csharp@1.0.2':
     dependencies:
@@ -8367,7 +8368,7 @@ snapshots:
       '@codemirror/language': 6.12.4
       '@lezer/common': 1.5.7
       '@lezer/highlight': 1.2.5
-      '@lezer/lr': 1.4.13
+      '@lezer/lr': '@exercism/lezer-lr@1.4.1301'
 
   '@exercism/codemirror-lang-d@1.0.2':
     dependencies:
@@ -8376,7 +8377,7 @@ snapshots:
       '@codemirror/state': 6.7.5
       '@lezer/common': 1.5.7
       '@lezer/highlight': 1.2.5
-      '@lezer/lr': 1.4.13
+      '@lezer/lr': '@exercism/lezer-lr@1.4.1301'
 
   '@exercism/codemirror-lang-dart@1.0.1':
     dependencies:
@@ -8384,7 +8385,7 @@ snapshots:
       '@codemirror/language': 6.12.4
       '@lezer/common': 1.5.7
       '@lezer/highlight': 1.2.5
-      '@lezer/lr': 1.4.13
+      '@lezer/lr': '@exercism/lezer-lr@1.4.1301'
 
   '@exercism/codemirror-lang-elixir@1.0.2':
     dependencies:
@@ -8402,7 +8403,7 @@ snapshots:
       '@codemirror/state': 6.7.5
       '@lezer/common': 1.5.7
       '@lezer/highlight': 1.2.5
-      '@lezer/lr': 1.4.13
+      '@lezer/lr': '@exercism/lezer-lr@1.4.1301'
 
   '@exercism/codemirror-lang-erlang@1.0.2':
     dependencies:
@@ -8411,7 +8412,7 @@ snapshots:
       '@codemirror/state': 6.7.5
       '@lezer/common': 1.5.7
       '@lezer/highlight': 1.2.5
-      '@lezer/lr': 1.4.13
+      '@lezer/lr': '@exercism/lezer-lr@1.4.1301'
 
   '@exercism/codemirror-lang-euphoria@1.0.1':
     dependencies:
@@ -8420,7 +8421,7 @@ snapshots:
       '@codemirror/state': 6.7.5
       '@lezer/common': 1.5.7
       '@lezer/highlight': 1.2.5
-      '@lezer/lr': 1.4.13
+      '@lezer/lr': '@exercism/lezer-lr@1.4.1301'
 
   '@exercism/codemirror-lang-factor@1.0.1':
     dependencies:
@@ -8429,7 +8430,7 @@ snapshots:
       '@codemirror/state': 6.7.5
       '@lezer/common': 1.5.7
       '@lezer/highlight': 1.2.5
-      '@lezer/lr': 1.4.13
+      '@lezer/lr': '@exercism/lezer-lr@1.4.1301'
 
   '@exercism/codemirror-lang-fortran@1.0.1':
     dependencies:
@@ -8437,7 +8438,7 @@ snapshots:
       '@codemirror/language': 6.12.4
       '@lezer/common': 1.5.7
       '@lezer/highlight': 1.2.5
-      '@lezer/lr': 1.4.13
+      '@lezer/lr': '@exercism/lezer-lr@1.4.1301'
 
   '@exercism/codemirror-lang-fsharp@1.0.3':
     dependencies:
@@ -8446,7 +8447,7 @@ snapshots:
       '@codemirror/state': 6.7.5
       '@lezer/common': 1.5.7
       '@lezer/highlight': 1.2.5
-      '@lezer/lr': 1.4.13
+      '@lezer/lr': '@exercism/lezer-lr@1.4.1301'
 
   '@exercism/codemirror-lang-futhark@1.0.1':
     dependencies:
@@ -8455,7 +8456,7 @@ snapshots:
       '@codemirror/state': 6.7.5
       '@lezer/common': 1.5.7
       '@lezer/highlight': 1.2.5
-      '@lezer/lr': 1.4.13
+      '@lezer/lr': '@exercism/lezer-lr@1.4.1301'
 
   '@exercism/codemirror-lang-gdscript@1.0.2':
     dependencies:
@@ -8464,14 +8465,14 @@ snapshots:
       '@codemirror/state': 6.7.5
       '@lezer/common': 1.5.7
       '@lezer/highlight': 1.2.5
-      '@lezer/lr': 1.4.13
+      '@lezer/lr': '@exercism/lezer-lr@1.4.1301'
 
   '@exercism/codemirror-lang-gleam@2.0.1':
     dependencies:
       '@codemirror/autocomplete': 6.20.4
       '@codemirror/language': 6.12.4
       '@lezer/highlight': 1.2.5
-      '@lezer/lr': 1.4.13
+      '@lezer/lr': '@exercism/lezer-lr@1.4.1301'
 
   '@exercism/codemirror-lang-groovy@1.0.1':
     dependencies:
@@ -8479,7 +8480,7 @@ snapshots:
       '@codemirror/language': 6.12.4
       '@lezer/common': 1.5.7
       '@lezer/highlight': 1.2.5
-      '@lezer/lr': 1.4.13
+      '@lezer/lr': '@exercism/lezer-lr@1.4.1301'
 
   '@exercism/codemirror-lang-haskell@1.0.2':
     dependencies:
@@ -8488,7 +8489,7 @@ snapshots:
       '@codemirror/state': 6.7.5
       '@lezer/common': 1.5.7
       '@lezer/highlight': 1.2.5
-      '@lezer/lr': 1.4.13
+      '@lezer/lr': '@exercism/lezer-lr@1.4.1301'
 
   '@exercism/codemirror-lang-idris@1.0.2':
     dependencies:
@@ -8497,7 +8498,7 @@ snapshots:
       '@codemirror/state': 6.7.5
       '@lezer/common': 1.5.7
       '@lezer/highlight': 1.2.5
-      '@lezer/lr': 1.4.13
+      '@lezer/lr': '@exercism/lezer-lr@1.4.1301'
 
   '@exercism/codemirror-lang-java@1.0.1':
     dependencies:
@@ -8511,7 +8512,7 @@ snapshots:
     dependencies:
       '@codemirror/language': 6.12.4
       '@lezer/highlight': 1.2.5
-      '@lezer/lr': 1.4.13
+      '@lezer/lr': '@exercism/lezer-lr@1.4.1301'
       tslib: 2.8.1
 
   '@exercism/codemirror-lang-jq@1.0.1':
@@ -8521,7 +8522,7 @@ snapshots:
       '@codemirror/state': 6.7.5
       '@lezer/common': 1.5.7
       '@lezer/highlight': 1.2.5
-      '@lezer/lr': 1.4.13
+      '@lezer/lr': '@exercism/lezer-lr@1.4.1301'
 
   '@exercism/codemirror-lang-julia@1.0.2':
     dependencies:
@@ -8538,7 +8539,7 @@ snapshots:
       '@codemirror/state': 6.7.5
       '@lezer/common': 1.5.7
       '@lezer/highlight': 1.2.5
-      '@lezer/lr': 1.4.13
+      '@lezer/lr': '@exercism/lezer-lr@1.4.1301'
 
   '@exercism/codemirror-lang-lean@1.0.1':
     dependencies:
@@ -8547,7 +8548,7 @@ snapshots:
       '@codemirror/view': 6.43.15
       '@leanprover/unicode-input': 0.1.13
       '@lezer/highlight': 1.2.5
-      '@lezer/lr': 1.4.13
+      '@lezer/lr': '@exercism/lezer-lr@1.4.1301'
 
   '@exercism/codemirror-lang-lisp@1.0.1':
     dependencies:
@@ -8555,7 +8556,7 @@ snapshots:
       '@codemirror/language': 6.12.4
       '@lezer/common': 1.5.7
       '@lezer/highlight': 1.2.5
-      '@lezer/lr': 1.4.13
+      '@lezer/lr': '@exercism/lezer-lr@1.4.1301'
 
   '@exercism/codemirror-lang-lua@1.0.2':
     dependencies:
@@ -8564,7 +8565,7 @@ snapshots:
       '@codemirror/state': 6.7.5
       '@lezer/common': 1.5.7
       '@lezer/highlight': 1.2.5
-      '@lezer/lr': 1.4.13
+      '@lezer/lr': '@exercism/lezer-lr@1.4.1301'
 
   '@exercism/codemirror-lang-moonscript@2.0.0':
     dependencies:
@@ -8575,7 +8576,7 @@ snapshots:
       '@codemirror/view': 6.43.15
       '@lezer/common': 1.5.7
       '@lezer/highlight': 1.2.5
-      '@lezer/lr': 1.4.13
+      '@lezer/lr': '@exercism/lezer-lr@1.4.1301'
       codemirror: 6.0.2
 
   '@exercism/codemirror-lang-nim@1.0.1':
@@ -8583,7 +8584,7 @@ snapshots:
       '@codemirror/autocomplete': 6.20.4
       '@codemirror/language': 6.12.4
       '@lezer/highlight': 1.2.5
-      '@lezer/lr': 1.4.13
+      '@lezer/lr': '@exercism/lezer-lr@1.4.1301'
 
   '@exercism/codemirror-lang-ocaml@1.0.2':
     dependencies:
@@ -8592,7 +8593,7 @@ snapshots:
       '@codemirror/state': 6.7.5
       '@lezer/common': 1.5.7
       '@lezer/highlight': 1.2.5
-      '@lezer/lr': 1.4.13
+      '@lezer/lr': '@exercism/lezer-lr@1.4.1301'
 
   '@exercism/codemirror-lang-odin@1.0.1':
     dependencies:
@@ -8600,7 +8601,7 @@ snapshots:
       '@codemirror/language': 6.12.4
       '@lezer/common': 1.5.7
       '@lezer/highlight': 1.2.5
-      '@lezer/lr': 1.4.13
+      '@lezer/lr': '@exercism/lezer-lr@1.4.1301'
 
   '@exercism/codemirror-lang-pascal@1.0.2':
     dependencies:
@@ -8609,7 +8610,7 @@ snapshots:
       '@codemirror/state': 6.7.5
       '@lezer/common': 1.5.7
       '@lezer/highlight': 1.2.5
-      '@lezer/lr': 1.4.13
+      '@lezer/lr': '@exercism/lezer-lr@1.4.1301'
 
   '@exercism/codemirror-lang-perl@1.0.3':
     dependencies:
@@ -8617,7 +8618,7 @@ snapshots:
       '@codemirror/language': 6.12.4
       '@lezer/common': 1.5.7
       '@lezer/highlight': 1.2.5
-      '@lezer/lr': 1.4.13
+      '@lezer/lr': '@exercism/lezer-lr@1.4.1301'
 
   '@exercism/codemirror-lang-pharo-smalltalk@1.0.1':
     dependencies:
@@ -8626,7 +8627,7 @@ snapshots:
       '@codemirror/state': 6.7.5
       '@lezer/common': 1.5.7
       '@lezer/highlight': 1.2.5
-      '@lezer/lr': 1.4.13
+      '@lezer/lr': '@exercism/lezer-lr@1.4.1301'
 
   '@exercism/codemirror-lang-php@1.0.1':
     dependencies:
@@ -8641,7 +8642,7 @@ snapshots:
     dependencies:
       '@codemirror/language': 6.12.4
       '@lezer/highlight': 1.2.5
-      '@lezer/lr': 1.4.13
+      '@lezer/lr': '@exercism/lezer-lr@1.4.1301'
 
   '@exercism/codemirror-lang-prolog@1.0.1':
     dependencies:
@@ -8649,7 +8650,7 @@ snapshots:
       '@codemirror/language': 6.12.4
       '@lezer/common': 1.5.7
       '@lezer/highlight': 1.2.5
-      '@lezer/lr': 1.4.13
+      '@lezer/lr': '@exercism/lezer-lr@1.4.1301'
 
   '@exercism/codemirror-lang-purescript@1.0.2':
     dependencies:
@@ -8658,7 +8659,7 @@ snapshots:
       '@codemirror/state': 6.7.5
       '@lezer/common': 1.5.7
       '@lezer/highlight': 1.2.5
-      '@lezer/lr': 1.4.13
+      '@lezer/lr': '@exercism/lezer-lr@1.4.1301'
 
   '@exercism/codemirror-lang-pyret@1.0.2':
     dependencies:
@@ -8667,7 +8668,7 @@ snapshots:
       '@codemirror/state': 6.7.5
       '@lezer/common': 1.5.7
       '@lezer/highlight': 1.2.5
-      '@lezer/lr': 1.4.13
+      '@lezer/lr': '@exercism/lezer-lr@1.4.1301'
 
   '@exercism/codemirror-lang-r@1.0.2':
     dependencies:
@@ -8676,7 +8677,7 @@ snapshots:
       '@codemirror/state': 6.7.5
       '@lezer/common': 1.5.7
       '@lezer/highlight': 1.2.5
-      '@lezer/lr': 1.4.13
+      '@lezer/lr': '@exercism/lezer-lr@1.4.1301'
 
   '@exercism/codemirror-lang-raku@1.0.1':
     dependencies:
@@ -8685,7 +8686,7 @@ snapshots:
       '@codemirror/state': 6.7.5
       '@lezer/common': 1.5.7
       '@lezer/highlight': 1.2.5
-      '@lezer/lr': 1.4.13
+      '@lezer/lr': '@exercism/lezer-lr@1.4.1301'
 
   '@exercism/codemirror-lang-reasonml@1.0.2':
     dependencies:
@@ -8694,7 +8695,7 @@ snapshots:
       '@codemirror/state': 6.7.5
       '@lezer/common': 1.5.7
       '@lezer/highlight': 1.2.5
-      '@lezer/lr': 1.4.13
+      '@lezer/lr': '@exercism/lezer-lr@1.4.1301'
 
   '@exercism/codemirror-lang-red@1.0.2':
     dependencies:
@@ -8702,7 +8703,7 @@ snapshots:
       '@codemirror/language': 6.12.4
       '@lezer/common': 1.5.7
       '@lezer/highlight': 1.2.5
-      '@lezer/lr': 1.4.13
+      '@lezer/lr': '@exercism/lezer-lr@1.4.1301'
 
   '@exercism/codemirror-lang-rescript@1.0.2':
     dependencies:
@@ -8711,7 +8712,7 @@ snapshots:
       '@codemirror/state': 6.7.5
       '@lezer/common': 1.5.7
       '@lezer/highlight': 1.2.5
-      '@lezer/lr': 1.4.13
+      '@lezer/lr': '@exercism/lezer-lr@1.4.1301'
 
   '@exercism/codemirror-lang-roc@1.0.1':
     dependencies:
@@ -8720,7 +8721,7 @@ snapshots:
       '@codemirror/state': 6.7.5
       '@lezer/common': 1.5.7
       '@lezer/highlight': 1.2.5
-      '@lezer/lr': 1.4.13
+      '@lezer/lr': '@exercism/lezer-lr@1.4.1301'
 
   '@exercism/codemirror-lang-ruby@1.0.2':
     dependencies:
@@ -8729,7 +8730,7 @@ snapshots:
       '@codemirror/state': 6.7.5
       '@lezer/common': 1.5.7
       '@lezer/highlight': 1.2.5
-      '@lezer/lr': 1.4.13
+      '@lezer/lr': '@exercism/lezer-lr@1.4.1301'
 
   '@exercism/codemirror-lang-rust@1.0.2':
     dependencies:
@@ -8746,7 +8747,7 @@ snapshots:
       '@codemirror/state': 6.7.5
       '@lezer/common': 1.5.7
       '@lezer/highlight': 1.2.5
-      '@lezer/lr': 1.4.13
+      '@lezer/lr': '@exercism/lezer-lr@1.4.1301'
 
   '@exercism/codemirror-lang-scheme@1.0.1':
     dependencies:
@@ -8755,7 +8756,7 @@ snapshots:
       '@codemirror/state': 6.7.5
       '@lezer/common': 1.5.7
       '@lezer/highlight': 1.2.5
-      '@lezer/lr': 1.4.13
+      '@lezer/lr': '@exercism/lezer-lr@1.4.1301'
 
   '@exercism/codemirror-lang-shell@1.0.1':
     dependencies:
@@ -8763,7 +8764,7 @@ snapshots:
       '@codemirror/language': 6.12.4
       '@lezer/common': 1.5.7
       '@lezer/highlight': 1.2.5
-      '@lezer/lr': 1.4.13
+      '@lezer/lr': '@exercism/lezer-lr@1.4.1301'
 
   '@exercism/codemirror-lang-sml@1.0.2':
     dependencies:
@@ -8772,7 +8773,7 @@ snapshots:
       '@codemirror/state': 6.7.5
       '@lezer/common': 1.5.7
       '@lezer/highlight': 1.2.5
-      '@lezer/lr': 1.4.13
+      '@lezer/lr': '@exercism/lezer-lr@1.4.1301'
 
   '@exercism/codemirror-lang-swift@1.0.2':
     dependencies:
@@ -8781,7 +8782,7 @@ snapshots:
       '@codemirror/state': 6.7.5
       '@lezer/common': 1.5.7
       '@lezer/highlight': 1.2.5
-      '@lezer/lr': 1.4.13
+      '@lezer/lr': '@exercism/lezer-lr@1.4.1301'
 
   '@exercism/codemirror-lang-tcl@1.0.1':
     dependencies:
@@ -8790,13 +8791,13 @@ snapshots:
       '@codemirror/state': 6.7.5
       '@lezer/common': 1.5.7
       '@lezer/highlight': 1.2.5
-      '@lezer/lr': 1.4.13
+      '@lezer/lr': '@exercism/lezer-lr@1.4.1301'
 
   '@exercism/codemirror-lang-uiua@1.0.0':
     dependencies:
       '@codemirror/language': 6.12.4
       '@lezer/highlight': 1.2.5
-      '@lezer/lr': 1.4.13
+      '@lezer/lr': '@exercism/lezer-lr@1.4.1301'
 
   '@exercism/codemirror-lang-unison@1.0.2':
     dependencies:
@@ -8805,7 +8806,7 @@ snapshots:
       '@codemirror/state': 6.7.5
       '@lezer/common': 1.5.7
       '@lezer/highlight': 1.2.5
-      '@lezer/lr': 1.4.13
+      '@lezer/lr': '@exercism/lezer-lr@1.4.1301'
 
   '@exercism/codemirror-lang-vbnet@1.0.2':
     dependencies:
@@ -8814,7 +8815,7 @@ snapshots:
       '@codemirror/state': 6.7.5
       '@lezer/common': 1.5.7
       '@lezer/highlight': 1.2.5
-      '@lezer/lr': 1.4.13
+      '@lezer/lr': '@exercism/lezer-lr@1.4.1301'
 
   '@exercism/codemirror-lang-vimscript@1.0.2':
     dependencies:
@@ -8823,7 +8824,7 @@ snapshots:
       '@codemirror/state': 6.7.5
       '@lezer/common': 1.5.7
       '@lezer/highlight': 1.2.5
-      '@lezer/lr': 1.4.13
+      '@lezer/lr': '@exercism/lezer-lr@1.4.1301'
 
   '@exercism/codemirror-lang-vlang@1.0.2':
     dependencies:
@@ -8832,7 +8833,7 @@ snapshots:
       '@codemirror/state': 6.7.5
       '@lezer/common': 1.5.7
       '@lezer/highlight': 1.2.5
-      '@lezer/lr': 1.4.13
+      '@lezer/lr': '@exercism/lezer-lr@1.4.1301'
 
   '@exercism/codemirror-lang-wast@1.0.2':
     dependencies:
@@ -8841,14 +8842,14 @@ snapshots:
       '@codemirror/state': 6.7.5
       '@lezer/common': 1.5.7
       '@lezer/highlight': 1.2.5
-      '@lezer/lr': 1.4.13
+      '@lezer/lr': '@exercism/lezer-lr@1.4.1301'
 
   '@exercism/codemirror-lang-wren@https://codeload.github.com/exercism/codemirror-lang-wren/tar.gz/e20b07b350e800d3bd6bd0fbd2f54f16c83fc3b6':
     dependencies:
       '@codemirror/autocomplete': 6.20.4
       '@codemirror/language': 6.12.4
       '@lezer/highlight': 1.2.5
-      '@lezer/lr': 1.4.13
+      '@lezer/lr': '@exercism/lezer-lr@1.4.1301'
 
   '@exercism/codemirror-lang-yamlscript@1.0.2':
     dependencies:
@@ -8857,7 +8858,7 @@ snapshots:
       '@codemirror/state': 6.7.5
       '@lezer/common': 1.5.7
       '@lezer/highlight': 1.2.5
-      '@lezer/lr': 1.4.13
+      '@lezer/lr': '@exercism/lezer-lr@1.4.1301'
 
   '@exercism/codemirror-lang-zig@1.0.3':
     dependencies:
@@ -8961,31 +8962,35 @@ snapshots:
     dependencies:
       '@lezer/common': 1.5.7
       '@lezer/highlight': 1.2.5
-      '@lezer/lr': 1.4.13
+      '@lezer/lr': '@exercism/lezer-lr@1.4.1301'
 
   '@exercism/lezer-java@1.0.1':
     dependencies:
       '@lezer/common': 1.5.7
       '@lezer/highlight': 1.2.5
-      '@lezer/lr': 1.4.13
+      '@lezer/lr': '@exercism/lezer-lr@1.4.1301'
 
   '@exercism/lezer-julia@1.0.1':
     dependencies:
       '@lezer/common': 1.5.7
       '@lezer/highlight': 1.2.5
-      '@lezer/lr': 1.4.13
+      '@lezer/lr': '@exercism/lezer-lr@1.4.1301'
+
+  '@exercism/lezer-lr@1.4.1301':
+    dependencies:
+      '@lezer/common': 1.5.7
 
   '@exercism/lezer-php@1.0.1':
     dependencies:
       '@lezer/common': 1.5.7
       '@lezer/highlight': 1.2.5
-      '@lezer/lr': 1.4.13
+      '@lezer/lr': '@exercism/lezer-lr@1.4.1301'
 
   '@exercism/lezer-zig@1.0.2':
     dependencies:
       '@lezer/common': 1.5.7
       '@lezer/highlight': 1.2.5
-      '@lezer/lr': 1.4.13
+      '@lezer/lr': '@exercism/lezer-lr@1.4.1301'
 
   '@exercism/twine2-story-format@https://codeload.github.com/exercism/twine2-story-format/tar.gz/32d6be1cb5a271ec4b61c3fe55b27e2f7df36255':
     dependencies:
@@ -9313,13 +9318,13 @@ snapshots:
     dependencies:
       '@lezer/common': 1.5.7
       '@lezer/highlight': 1.2.5
-      '@lezer/lr': 1.4.13
+      '@lezer/lr': '@exercism/lezer-lr@1.4.1301'
 
   '@lezer/go@1.0.1':
     dependencies:
       '@lezer/common': 1.5.7
       '@lezer/highlight': 1.2.5
-      '@lezer/lr': 1.4.13
+      '@lezer/lr': '@exercism/lezer-lr@1.4.1301'
 
   '@lezer/highlight@1.2.5':
     dependencies:
@@ -9329,29 +9334,25 @@ snapshots:
     dependencies:
       '@lezer/common': 1.5.7
       '@lezer/highlight': 1.2.5
-      '@lezer/lr': 1.4.13
+      '@lezer/lr': '@exercism/lezer-lr@1.4.1301'
 
   '@lezer/javascript@1.5.5':
     dependencies:
       '@lezer/common': 1.5.7
       '@lezer/highlight': 1.2.5
-      '@lezer/lr': 1.4.13
-
-  '@lezer/lr@1.4.13':
-    dependencies:
-      '@lezer/common': 1.5.7
+      '@lezer/lr': '@exercism/lezer-lr@1.4.1301'
 
   '@lezer/python@1.1.19':
     dependencies:
       '@lezer/common': 1.5.7
       '@lezer/highlight': 1.2.5
-      '@lezer/lr': 1.4.13
+      '@lezer/lr': '@exercism/lezer-lr@1.4.1301'
 
   '@lezer/rust@1.0.3':
     dependencies:
       '@lezer/common': 1.5.7
       '@lezer/highlight': 1.2.5
-      '@lezer/lr': 1.4.13
+      '@lezer/lr': '@exercism/lezer-lr@1.4.1301'
 
   '@marijn/find-cluster-break@1.0.4': {}
 
@@ -12512,7 +12513,7 @@ snapshots:
   lezer-elixir@1.1.4:
     dependencies:
       '@lezer/highlight': 1.2.5
-      '@lezer/lr': 1.4.13
+      '@lezer/lr': '@exercism/lezer-lr@1.4.1301'
 
   lie@3.1.1:
     dependencies:

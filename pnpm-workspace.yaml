@@ -5,6 +5,9 @@
 # wherever it is a dependency of package a.
 overrides:
   "@codemirror/state": 6.7.5
+  # Exercism's fork of @lezer/lr. It stops some unfinished code from freezing
+  # the editor (https://github.com/exercism/lezer-lr).
+  "@lezer/lr": npm:@exercism/lezer-lr@1.4.1301
   "@jackfranklin/test-data-bot>lodash": ^4.18.1
   "@sector-labs/postcss-inline-class>postcss": ^8.5.32
   "http-proxy-agent>@tootallnate/once": ^2.0.1
@@ -23,6 +26,7 @@ allowBuilds:
   "@exercism/twine2-story-format@https://codeload.github.com/exercism/twine2-story-format/tar.gz/32d6be1cb5a271ec4b61c3fe55b27e2f7df36255": true
 
 minimumReleaseAgeExclude:
+  - "@exercism/lezer-lr@1.4.1301"
   - "@exercism/codemirror-lang-awk@3.0.1"
   - "@exercism/codemirror-lang-moonscript@2.0.0"
   - "@exercism/codemirror-lang-cfml@1.0.2"

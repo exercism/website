@@ -197,7 +197,7 @@ class Mentor::Discussion::CreateTest < ActiveSupport::TestCase
   test "a first post that passes is saved as none and not checked again" do
     mentor = create :user, roles: []
     request, iteration = setup_request
-    Moderation::CheckWithJev.expects(:call).once.returns(Moderation::Result.not_flagged)
+    Moderation::CheckWithJev.expects(:call).once.returns(Moderation::Result.passed(scores: {}))
 
     Mentor::Discussion::Create.(mentor, request, iteration.idx, "Hello")
 

@@ -3,6 +3,7 @@ class Moderation::ReportContent
   include Mandate
 
   DAILY_LIMIT = 10
+  I18N_SCOPE = "commands.moderation_report_content.errors".freeze
 
   class NotAllowed < RuntimeError; end
   class DailyLimitReached < RuntimeError; end
@@ -10,14 +11,16 @@ class Moderation::ReportContent
   initialize_with :content, :reporter, :reason
 
   def call
-    raise NotAllowed, "You cannot report your own post." if author.id == reporter.id
-    raise NotAllowed, "You cannot report posts yet." unless reporter.can_report?
-    raise DailyLimitReached, "You have reached today's limit of #{DAILY_LIMIT} reports." if reports_today >= DAILY_LIMIT
+    raise NotAllowed, error_message(:own_post) if author.id == reporter.id
+    raise NotAllowed, error_message(:not_allowed_yet) unless reporter.can_report?
+    raise DailyLimitReached, error_message(:daily_limit_reached, limit: DAILY_LIMIT) if reports_today >= DAILY_LIMIT
 
     Moderation::FlagContent.(content, source: :report, reason:, reporter:)
   end
 
   private
+  def error_message(key, **) = I18n.t("#{I18N_SCOPE}.#{key}", **)
+
   def author = content.moderation_author
 
   def reports_today

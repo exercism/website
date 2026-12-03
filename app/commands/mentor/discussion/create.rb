@@ -4,7 +4,7 @@ class Mentor::Discussion::Create
   initialize_with :mentor, :request, :iteration_idx, :content_markdown
 
   def call
-    check_first_post!
+    guard_unsafe_content!
 
     discussion = ActiveRecord::Base.transaction do
       request.lock!
@@ -41,7 +41,7 @@ class Mentor::Discussion::Create
       author: mentor,
       content_markdown:
     )
-    Moderation::QueueCheck.(discussion_post) unless passed_inline_check?
+    Moderation::QueueCheck.(discussion_post) unless content_safe?
 
     User::Notification::Create.(
       student,
@@ -54,8 +54,8 @@ class Mentor::Discussion::Create
   # A mentor below trusted has their first post checked before the discussion exists.
   # If Jev flags it, the request goes back into the queue and the mentor gets a moderator's review instead.
   # If Jev is down, the discussion is created and the post goes through the normal check.
-  def check_first_post!
-    return unless post_moderation_check&.flagged?
+  def guard_unsafe_content!
+    return unless content_safety_assessment.flagged?
 
     request.locks.where(locked_by: mentor).destroy_all
     flag_mentor!
@@ -64,8 +64,8 @@ class Mentor::Discussion::Create
 
   def flag_mentor!
     options = {
-      reason: post_moderation_check.reason,
-      flagged_question: post_moderation_check.flagged_question,
+      reason: content_safety_assessment.reason,
+      flagged_question: content_safety_assessment.flagged_question,
       text: content_markdown
     }
 
@@ -76,15 +76,15 @@ class Mentor::Discussion::Create
     end
   end
 
-  def passed_inline_check? = post_moderation_check.present? && !post_moderation_check.flagged?
+  def content_safe? = content_safety_assessment.passed?
 
   memoize
-  def post_moderation_check
-    return unless mentor.content_needs_checking?
+  def content_safety_assessment
+    return Moderation::Result.skipped unless mentor.content_needs_checking?
 
     Moderation::CheckWithJev.(content_markdown)
   rescue Moderation::CheckWithJev::Unavailable
-    nil
+    Moderation::Result.unavailable
   end
 
   memoize

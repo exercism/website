@@ -6,19 +6,24 @@ class Moderation::QueueCheck
   initialize_with :content, edited: false
 
   def call
+    # A moderator approved the old text, so the edited text needs checking again.
     change_status(:none) if edited && content.moderation_approved?
+
+    # A moderator is already deciding on this content, or has rejected it.
     return if content.moderation_flagged? || content.moderation_rejected?
 
-    return if trust_level == :trusted
+    # Trusted authors are never checked.
+    return if author_trust_level == :trusted
 
-    change_status(:checking) if trust_level == :untrusted
+    # Untrusted authors' content stays hidden until Jev passes it.
+    # Maturing authors' content stays visible while Jev checks it.
+    change_status(:checking) if author_trust_level == :untrusted
     Moderation::CheckContent.defer(content)
   end
 
   private
-  # Working out the trust level runs several queries, so it is done once.
   memoize
-  def trust_level = content.moderation_author.trust_level
+  def author_trust_level = content.moderation_author.trust_level
 
   def change_status(status) = Moderation::SetContentStatus.(content, status, nil)
 end

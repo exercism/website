@@ -1,17 +1,30 @@
-# The answer from a Jev check. scores maps each question to a score from 0 to 1.
-# flagged_question is the key of the first question over its threshold.
+# The outcome of checking a piece of text.
+# - passed: Jev checked it and found nothing.
+# - flagged: Jev scored one question over its threshold.
+# - skipped: the author doesn't need checking.
+# - unavailable: Jev didn't answer, so the text goes through the normal check later.
+# scores maps each question to a score from 0 to 1.
 class Moderation::Result
-  attr_reader :scores, :flagged_question
+  STATUSES = %i[passed flagged skipped unavailable].freeze
 
-  def self.not_flagged(scores: {}) = new(scores:, flagged_question: nil)
-  def self.flagged(question:, scores:) = new(scores:, flagged_question: question)
+  attr_reader :status, :scores, :flagged_question
 
-  def initialize(scores:, flagged_question:)
+  def self.passed(scores:) = new(:passed, scores:)
+  def self.flagged(question:, scores:) = new(:flagged, scores:, flagged_question: question)
+  def self.skipped = new(:skipped)
+  def self.unavailable = new(:unavailable)
+
+  def initialize(status, scores: {}, flagged_question: nil)
+    raise ArgumentError, "Unknown status: #{status}" unless STATUSES.include?(status)
+
+    @status = status
     @scores = scores
     @flagged_question = flagged_question
   end
 
-  def flagged? = flagged_question.present?
+  STATUSES.each do |name|
+    define_method("#{name}?") { status == name }
+  end
 
   def reason
     return unless flagged?

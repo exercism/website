@@ -1,12 +1,21 @@
 require "test_helper"
 
 class Moderation::ResultTest < ActiveSupport::TestCase
-  test "not_flagged has no question and no reason" do
-    result = Moderation::Result.not_flagged
+  test "passed keeps the scores and has no question or reason" do
+    result = Moderation::Result.passed(scores: { spam: 0.1 })
 
+    assert result.passed?
     refute result.flagged?
+    assert_equal({ spam: 0.1 }, result.scores)
     assert_nil result.flagged_question
     assert_nil result.reason
+  end
+
+  test "skipped and unavailable are neither passed nor flagged" do
+    assert Moderation::Result.skipped.skipped?
+    assert Moderation::Result.unavailable.unavailable?
+    refute Moderation::Result.skipped.passed?
+    refute Moderation::Result.unavailable.flagged?
   end
 
   test "flagged has the question, the scores and a reason" do

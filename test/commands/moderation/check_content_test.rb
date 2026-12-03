@@ -3,7 +3,7 @@ require "test_helper"
 class Moderation::CheckContentTest < ActiveSupport::TestCase
   def flagged_result = Moderation::Result.flagged(question: :spam, scores: { spam: 0.9, abuse: 0.0, inappropriate: 0.0 })
 
-  def passed_result = Moderation::Result.not_flagged(scores: { spam: 0.0, abuse: 0.0, inappropriate: 0.0 })
+  def passed_result = Moderation::Result.passed(scores: { spam: 0.0, abuse: 0.0, inappropriate: 0.0 })
 
   test "an untrusted author's checking content becomes none when Jev passes it" do
     create :user, :system

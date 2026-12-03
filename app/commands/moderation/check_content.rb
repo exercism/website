@@ -23,7 +23,7 @@ class Moderation::CheckContent
 
   memoize
   def result
-    return Moderation::Result.not_flagged unless author.content_needs_checking?
+    return Moderation::Result.skipped unless author.content_needs_checking?
 
     Moderation::CheckWithJev.(content.moderation_text)
   end

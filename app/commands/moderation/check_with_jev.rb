@@ -19,7 +19,7 @@ class Moderation::CheckWithJev
   initialize_with :text
 
   def call
-    return Moderation::Result.not_flagged(scores:) unless flagged_question
+    return Moderation::Result.passed(scores:) unless flagged_question
 
     Moderation::Result.flagged(question: flagged_question, scores:)
   end

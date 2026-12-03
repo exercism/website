@@ -8,13 +8,14 @@ class Moderation::ReleaseNotifications
   initialize_with :subject
 
   def call
-    pending_notifications.each do |notifications|
+    scopes_to_release.each do |notifications|
       notifications.find_each { |notification| User::Notification::Activate.(notification) }
     end
   end
 
   private
-  def pending_notifications = subject.is_a?(User) ? notifications_for_user : [notifications_for_content]
+  # One scope for a piece of content, or one for each content type a user can write.
+  def scopes_to_release = subject.is_a?(User) ? notifications_for_user : [notifications_for_content]
 
   def notifications_for_content
     pending.where(moderated_content_type: subject.class.polymorphic_name, moderated_content_id: subject.id)
@@ -27,5 +28,6 @@ class Moderation::ReleaseNotifications
     end
   end
 
+  memoize
   def pending = User::Notification.pending
 end

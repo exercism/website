@@ -1,0 +1,7 @@
+en:
+  commands:
+    moderation_report_content:
+      errors:
+        own_post: "You can't report your own post."
+        not_allowed_yet: "You can't report posts yet."
+        daily_limit_reached: "You have reached today's limit of %{limit} reports."

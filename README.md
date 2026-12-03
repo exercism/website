@@ -31,7 +31,7 @@ You need the following installed:
 
 The main dependencies can be installed via homebrew
 
-- `brew install libgit2 cmake pkg-config anycable-go hivemind node pnpm`
+- `brew install libgit2 cmake pkg-config anycable-go hivemind node pnpm librsvg`
 
 #### Unix-specific
 
@@ -39,7 +39,7 @@ What dependencies you need to install depends on your Unix distribution.
 
 For example, for Ubuntu you'll need to install:
 
-`sudo apt-get install software-properties-common libmariadb-dev cmake ruby-dev ruby-bundler ruby-railties`
+`sudo apt-get install software-properties-common libmariadb-dev cmake ruby-dev ruby-bundler ruby-railties librsvg2-bin`
 
 You'll also need to install [nodejs](https://nodejs.org/en/download/) and [pnpm](https://pnpm.io/installation) (version 12 or later). `package.json` pins the exact pnpm version the project uses.
 

@@ -1,0 +1,68 @@
+.results {
+    display: flex;
+    flex-direction: column;
+    background: var(--backgroundColorA);
+    border: 1px solid var(--borderColor7);
+    border-radius: 12px;
+}
+
+.result {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 16px;
+    border-bottom: 1px solid var(--borderColor7);
+
+    &:last-child {
+        border-bottom: 0;
+    }
+}
+
+.title {
+    overflow-wrap: anywhere;
+    font-weight: 600;
+    font-size: 16px;
+
+    &:hover {
+        color: var(--colorPurpleToBrightPurple);
+    }
+}
+
+.meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+}
+
+.resolved {
+    padding: 0 6px;
+    border-radius: 4px;
+    background: var(--backgroundColorConceptMastered);
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 20px;
+    color: var(--textColorProgressTextCompleted);
+}
+
+.date {
+    font-size: 13px;
+    color: var(--textColor6);
+}
+
+.excerpt {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
+    max-width: 80ch;
+    font-size: 15px;
+    line-height: 1.55;
+    color: var(--textColor5);
+
+    mark {
+        background: var(--backgroundColorTracksListState);
+        color: inherit;
+        border-radius: 2px;
+    }
+}

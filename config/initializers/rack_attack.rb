@@ -96,6 +96,8 @@ Rack::Attack.throttle("Unauthenticated crawling of expensive endpoints", limit: 
   "unauthenticated-crawl|#{req.client_ip}"
 end
 
+FORUM_DELETE_ROUTES = %w[api/forum/threads#destroy api/forum/posts#destroy api/forum/threads/resolutions#destroy].freeze
+
 api_non_get_limit_proc = proc do |req|
   next 4 if req.post? && req.routed_to == 'api/iterations#create'
   next 12 if req.post? && req.routed_to == 'api/solutions/submissions#create'
@@ -110,6 +112,25 @@ api_non_get_limit_proc = proc do |req|
   # Browser analytics events are keyed by IP, so people on a shared network
   # share this limit, and one checkout can send several events.
   next 30 if req.post? && req.routed_to == 'api/events#create'
+  # Signed-out forum readers send one of these per thread they open, keyed by
+  # IP, so people on a shared network share this limit.
+  next 30 if req.post? && req.routed_to == 'api/forum/threads/views#create'
+  # Someone may paste several images into a forum post at once. Each user
+  # also has a limit over 10 minutes (see API::Forum::UploadsController).
+  next 20 if req.post? && req.routed_to == 'api/forum/uploads#create'
+  # The forum's composer sends these as the user types.
+  next 120 if req.post? && req.routed_to == 'api/forum/markdown#preview'
+  next 120 if (req.put? || req.patch?) && req.routed_to == 'api/forum/drafts#update'
+  # A forum reader saves how far they have read every two seconds while
+  # scrolling, and may like several posts in a row.
+  next 60 if req.patch? && req.routed_to == 'api/forum/threads/readings#update'
+  # The forum's writes have their own per-user limits too (see
+  # API::Forum::ThreadsController and the controllers beside it). Creating
+  # threads and replies and editing posts stay at the default of 5.
+  next 10 if req.delete? && FORUM_DELETE_ROUTES.include?(req.routed_to)
+  next 10 if req.patch? && req.routed_to == 'api/forum/threads/resolutions#update'
+  next 30 if req.post? && req.routed_to == 'api/forum/posts/likes#create'
+  next 30 if req.delete? && req.routed_to == 'api/forum/posts/likes#destroy'
 
   5
 end

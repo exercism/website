@@ -1,0 +1,70 @@
+.form {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    padding: 16px;
+    margin-bottom: 24px;
+    background: var(--backgroundColorA);
+    border: 1px solid var(--borderColor7);
+    border-radius: 12px;
+}
+
+.queryRow {
+    display: flex;
+    gap: 8px;
+}
+
+.queryInput {
+    flex: 1;
+    min-width: 0;
+    height: 48px;
+}
+
+.queryRow button {
+    flex-shrink: 0;
+    height: 48px;
+    padding-inline: 24px;
+}
+
+.label {
+    display: block;
+    margin-bottom: 6px;
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--textColor5);
+}
+
+.filters {
+    display: grid;
+    grid-template-columns: 1fr;
+    align-items: start;
+    gap: 12px;
+
+    @media (min-width: 720px) {
+        grid-template-columns: 1fr 1fr auto;
+    }
+}
+
+.checkbox {
+    align-self: end;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 48px;
+    font-size: 15px;
+    color: var(--textColor2);
+    white-space: nowrap;
+    cursor: pointer;
+
+    input {
+        width: 18px;
+        height: 18px;
+        accent-color: var(--colorPurpleToBrightPurple);
+        cursor: pointer;
+    }
+}
+
+.filters input:not([type="checkbox"]),
+.filters select {
+    width: 100%;
+}

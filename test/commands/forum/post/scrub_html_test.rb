@@ -1,0 +1,138 @@
+require "test_helper"
+
+class Forum::Post::ScrubHTMLTest < ActiveSupport::TestCase
+  test "keeps what posts use" do
+    markdown = <<~MD
+      ## Heading
+
+      Some `code`, **bold** and a [link](https://example.com).
+
+      ```ruby
+      puts 1
+      ```
+
+      <details><summary>Spoiler</summary>
+
+      Hidden
+
+      </details>
+
+      ![A cat](/cat.png)
+    MD
+
+    html = Forum::Post::RenderMarkdown.(markdown)
+
+    assert_includes html, "<h3>Heading</h3>"
+    assert_includes html, %(<code class="language-ruby">)
+    assert_includes html, "<details><summary>Spoiler</summary>"
+    assert_includes html, %(<img src="/cat.png" alt="A cat">)
+    assert_includes html, %(<a href="https://example.com" target="_blank" rel="noreferrer nofollow">link</a>)
+  end
+
+  test "keeps mentions" do
+    create :user, handle: "someone"
+
+    assert_includes Forum::Post::RenderMarkdown.("Hi @someone"), %(class="mention">@someone</strong>)
+  end
+
+  {
+    "a borrowed class" => %(<a href="/x" class="btn-primary">Click</a>),
+    "a fake mention" => %(<a href="/x" class="mention">@iHiD</a>),
+    "a class on code that isn't a language" => %(<code class="btn-primary">x</code>),
+    "an id" => %(<p id="site-header">x</p>),
+    "a style" => %(<a href="/x" style="position:fixed;top:0">x</a>),
+    "a data attribute" => %(<a href="/x" data-endpoint="/api/v2/x" data-turbo="true">x</a>),
+    "an event handler" => %(<img src="x" onerror="alert(1)">),
+    "a javascript link" => %(<a href="javascript:alert(1)">x</a>),
+    "a form" => %(<form action="/users/sign_out" method="post"><input type="submit" value="Go"><button>Go</button></form>),
+    "a text area" => %(<textarea>x</textarea><select><option>x</option></select>),
+    "an iframe" => %(<iframe src="https://evil.example"></iframe>),
+    "a script" => %(<script>alert(1)</script>),
+    "an object" => %(<object data="x"></object><embed src="x">),
+    "a style element" => %(<style>body { display: none }</style>)
+  }.each do |name, input|
+    test "strips #{name}" do
+      html = Forum::Post::RenderMarkdown.(input)
+
+      refute_match(/class=|id=|style=|data-|onerror|javascript:/i, html)
+      refute_match(/<(form|input|button|textarea|select|iframe|script|object|embed|style)/i, html)
+    end
+  end
+
+  test "keeps footnote links working, with prefixed ids" do
+    html = Forum::Post::RenderMarkdown.("Text[^1] and more[^note].\n\n[^1]: First.\n[^note]: Second.\n")
+
+    assert_includes html, %(<a href="#user-content-fn-1" id="user-content-fnref-1">1</a>)
+    assert_includes html, %(<a href="#user-content-fn-note" id="user-content-fnref-note">2</a>)
+    assert_includes html, %(<li id="user-content-fn-1">)
+    assert_includes html, %(<li id="user-content-fn-note">)
+    assert_includes html, %(<a href="#user-content-fnref-1">)
+    assert_includes html, %(<a href="#user-content-fnref-note">)
+  end
+
+  test "keeps an id only on footnote elements" do
+    html = Forum::Post::ScrubHTML.(<<~HTML)
+      <p id="site-header">x</p>
+      <li id="main">y</li>
+      <a id="fn-1" href="/x">z</a>
+      <li id="fnref-1">w</li>
+      <div id="fn-2">v</div>
+      <li id="fn-3 onclick=alert(1)">u</li>
+      <a id="fnref-4&quot;">t</a>
+      <li id="fn-5">ok</li>
+    HTML
+
+    assert_equal(["user-content-fn-5"], Nokogiri::HTML.fragment(html).css("[id]").map { |node| node["id"] })
+  end
+
+  test "prefixes only links to footnotes" do
+    html = Forum::Post::ScrubHTML.(
+      %(<a href="#fn-1">a</a><a href="#site-header">b</a><a href="https://example.com/#fn-1">c</a><a href="#fnref-x y">d</a>)
+    )
+
+    assert_includes html, %(<a href="#user-content-fn-1">a</a>)
+    assert_includes html, %(<a href="#site-header">b</a>)
+    assert_includes html, %(<a href="https://example.com/#fn-1">c</a>)
+    assert_includes html, %(<a href="#fnref-x%20y">d</a>)
+  end
+
+  test "keeps a time's date and date-time" do
+    assert_includes Forum::Post::RenderMarkdown.(%(<time datetime="2026-12-02T10:00:00Z">2 Dec 2026, 10:00 UTC</time>)),
+      %(<time datetime="2026-12-02T10:00:00Z">2 Dec 2026, 10:00 UTC</time>)
+    assert_includes Forum::Post::RenderMarkdown.(%(<time datetime="2026-12-02">2 Dec 2026</time>)),
+      %(<time datetime="2026-12-02">2 Dec 2026</time>)
+    assert_includes Forum::Post::RenderMarkdown.(%(<time datetime="2026-12-02T19:00:00+09:00">x</time>)),
+      %(<time datetime="2026-12-02T19:00:00+09:00">x</time>)
+  end
+
+  [
+    "next tuesday", "2026-02-30", "2026-13-01", "2026-12-02T25:00:00Z", "2026-12-02T10:00:00",
+    "javascript:alert(1)", " 2026-12-02"
+  ].each do |value|
+    test "strips the datetime #{value.inspect}" do
+      html = Forum::Post::RenderMarkdown.(%(<time datetime="#{value}">x</time>))
+
+      assert_includes html, "<time>x</time>"
+    end
+  end
+
+  test "strips a datetime that isn't on a time" do
+    html = Forum::Post::RenderMarkdown.(%(<span datetime="2026-12-02">x</span>))
+
+    refute_includes html, "datetime"
+  end
+
+  test "leaves video links as links" do
+    %w[
+      https://player.vimeo.com/video/12345
+      https://www.youtube.com/embed/abc
+      https://www.youtube.com/watch?v=abc
+      https://www.loom.com/share/abc
+    ].each do |url|
+      html = Forum::Post::RenderMarkdown.("[video](#{url})")
+
+      refute_match(/<iframe|<script|style=/, html)
+      assert_includes html, %(href="#{url}")
+    end
+  end
+end

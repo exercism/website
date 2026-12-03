@@ -1,0 +1,277 @@
+import { renderHook } from '@testing-library/react'
+import {
+  useThreadPageUpdates,
+  hasRoomForReply,
+  isThreadPage,
+  withPostAdded,
+  withPostChanged,
+  withPostDeleted,
+  withResolutionChanged,
+  withThreadChanged,
+  withWatchChanged,
+} from '@/hooks/forum/thread-page-updates'
+import type {
+  ForumPost,
+  ForumThread,
+  ThreadsShowProps,
+} from '@/components/forum/types'
+
+const mockReplace = jest.fn()
+const mockVisit = jest.fn()
+const mockUsePage = jest.fn()
+jest.mock('@inertiajs/react', () => ({
+  router: {
+    replace: (...args: unknown[]) => mockReplace(...args),
+    visit: (...args: unknown[]) => mockVisit(...args),
+  },
+  usePage: () => mockUsePage(),
+}))
+
+const post = (id: number, extra: Partial<ForumPost> = {}) =>
+  ({
+    id,
+    number: id,
+    threadId: 7,
+    isResolution: false,
+    ...extra,
+  } as ForumPost)
+
+const thread = (extra: Partial<ForumThread> = {}) =>
+  ({
+    id: 7,
+    slug: 'hello',
+    postsCount: 2,
+    isResolved: false,
+    resolutionPost: null,
+    ...extra,
+  } as ForumThread)
+
+function props(extra: Partial<ThreadsShowProps> = {}) {
+  return {
+    thread: thread(),
+    posts: {
+      results: [post(1), post(2)],
+      meta: { currentPage: 1, totalCount: 2, totalPages: 1, perPage: 20 },
+    },
+    viewerState: {
+      likedPostIds: [],
+      editablePostIds: [1],
+      deletablePostIds: [1],
+      canMarkResolution: true,
+      canReply: true,
+      isWatching: false,
+    },
+    postNumber: null,
+    ...extra,
+  } as ThreadsShowProps & Record<string, unknown>
+}
+
+describe('isThreadPage', () => {
+  it('is true for the thread page of that thread only', () => {
+    expect(isThreadPage(props(), 7)).toBe(true)
+    expect(isThreadPage(props(), 8)).toBe(false)
+    expect(isThreadPage({ thread: thread() }, 7)).toBe(false)
+  })
+})
+
+describe('hasRoomForReply', () => {
+  it('is true on the last page when it is not full', () => {
+    expect(hasRoomForReply(props())).toBe(true)
+  })
+
+  it('is false when the page is full', () => {
+    const full = props()
+    full.posts.meta.perPage = 2
+    expect(hasRoomForReply(full)).toBe(false)
+  })
+
+  it('is false when this is not the last page', () => {
+    const first = props()
+    first.posts.meta.totalPages = 2
+    expect(hasRoomForReply(first)).toBe(false)
+  })
+
+  it('is false if the page size is not known', () => {
+    const unknown = props()
+    delete unknown.posts.meta.perPage
+    expect(hasRoomForReply(unknown)).toBe(false)
+  })
+})
+
+describe('withPostAdded', () => {
+  const reply = post(3)
+  const result = {
+    post: reply,
+    thread: thread({ postsCount: 3 }),
+    viewerState: {
+      likedPostIds: [],
+      editablePostIds: [3],
+      deletablePostIds: [3],
+      canMarkResolution: true,
+      canReply: true,
+      isWatching: true,
+    },
+  }
+
+  it('adds the post, the thread and what the writer can do with it', () => {
+    const updated = withPostAdded(
+      { ...props(), replyDraft: { contentMarkdown: 'x' } },
+      result
+    )
+
+    expect(updated.posts.results.map((p) => p.id)).toEqual([1, 2, 3])
+    expect(updated.posts.meta.totalCount).toBe(3)
+    expect(updated.thread.postsCount).toBe(3)
+    expect(updated.viewerState?.editablePostIds).toEqual([1, 3])
+    expect(updated.viewerState?.deletablePostIds).toEqual([1, 3])
+    expect(updated.viewerState?.isWatching).toBe(true)
+    expect(updated.postNumber).toBe(3)
+    expect(updated.replyDraft).toBeNull()
+  })
+
+  it('leaves out the reply draft if the page has none', () => {
+    expect('replyDraft' in withPostAdded(props(), result)).toBe(false)
+  })
+
+  it('keeps a signed-out visitor’s null viewer state', () => {
+    expect(
+      withPostAdded(props({ viewerState: null }), result).viewerState
+    ).toBeNull()
+  })
+})
+
+describe('withPostChanged', () => {
+  it('replaces the post and leaves the rest', () => {
+    const edited = post(2, { contentMarkdown: 'New', revisionsCount: 1 })
+    const before = props()
+    const updated = withPostChanged(before, edited)
+
+    expect(updated.posts.results[1]).toBe(edited)
+    expect(updated.posts.results[0]).toBe(before.posts.results[0])
+    expect(updated.thread).toBe(before.thread)
+  })
+})
+
+describe('withPostDeleted', () => {
+  it('shows the placeholder and takes away what the writer could do with the post', () => {
+    const before = props({
+      viewerState: {
+        likedPostIds: [],
+        editablePostIds: [1, 2],
+        deletablePostIds: [1, 2],
+        canMarkResolution: true,
+        canReply: true,
+      },
+    })
+    const placeholder = post(2, { isDeleted: true, author: null })
+    const newThread = thread({ postsCount: 1 })
+
+    const updated = withPostDeleted(before, {
+      post: placeholder,
+      thread: newThread,
+    })
+
+    expect(updated.posts.results[1]).toBe(placeholder)
+    expect(updated.thread).toBe(newThread)
+    expect(updated.viewerState?.editablePostIds).toEqual([1])
+    expect(updated.viewerState?.deletablePostIds).toEqual([1])
+    expect(updated.posts.meta.totalCount).toBe(2)
+  })
+})
+
+describe('withResolutionChanged', () => {
+  it('moves the resolution flag between posts and updates the thread', () => {
+    const before = props()
+    before.posts.results[0] = post(1, { isResolution: true })
+    const updated = withResolutionChanged(before, {
+      thread: thread({
+        isResolved: true,
+        resolutionPost: { id: 2, number: 2 },
+      }),
+      posts: [
+        post(1, { isResolution: false }),
+        post(2, { isResolution: true }),
+      ],
+    })
+
+    expect(updated.posts.results.map((p) => p.isResolution)).toEqual([
+      false,
+      true,
+    ])
+    expect(updated.thread.isResolved).toBe(true)
+  })
+})
+
+describe('withThreadChanged', () => {
+  it("replaces the thread and leaves the page's other props", () => {
+    const before = props()
+    const updated = withThreadChanged(
+      before,
+      thread({ track: { slug: 'ruby', title: 'Ruby' } })
+    )
+
+    expect(updated.thread.track).toEqual({ slug: 'ruby', title: 'Ruby' })
+    expect(updated.posts).toBe(before.posts)
+  })
+})
+
+describe('withWatchChanged', () => {
+  it('sets whether the user is watching', () => {
+    expect(withWatchChanged(props(), true).viewerState?.isWatching).toBe(true)
+  })
+
+  it('keeps a signed-out visitor’s null viewer state', () => {
+    expect(
+      withWatchChanged(props({ viewerState: null }), true).viewerState
+    ).toBe(null)
+  })
+})
+
+describe('useThreadPageUpdates postAdded', () => {
+  const reply = post(3)
+  const result = {
+    post: reply,
+    thread: thread({ postsCount: 3 }),
+    viewerState: {
+      likedPostIds: [],
+      editablePostIds: [3],
+      deletablePostIds: [3],
+      canMarkResolution: true,
+      canReply: true,
+      isWatching: true,
+    },
+  }
+
+  beforeEach(() => {
+    mockReplace.mockClear()
+    mockVisit.mockClear()
+  })
+
+  it("replaces the page's props and URL if the reply fits on the page", () => {
+    mockUsePage.mockReturnValue({ props: props() })
+    const { result: hook } = renderHook(() => useThreadPageUpdates())
+
+    hook.current.postAdded(result)
+
+    expect(mockVisit).not.toHaveBeenCalled()
+    expect(mockReplace).toHaveBeenCalledWith(
+      expect.objectContaining({
+        url: '/forum/t/hello/7/3',
+        preserveScroll: true,
+        preserveState: true,
+      })
+    )
+  })
+
+  it('visits the post if the page is full', () => {
+    const full = props()
+    full.posts.meta.perPage = 2
+    mockUsePage.mockReturnValue({ props: full })
+    const { result: hook } = renderHook(() => useThreadPageUpdates())
+
+    hook.current.postAdded(result)
+
+    expect(mockReplace).not.toHaveBeenCalled()
+    expect(mockVisit).toHaveBeenCalledWith('/forum/t/hello/7/3')
+  })
+})

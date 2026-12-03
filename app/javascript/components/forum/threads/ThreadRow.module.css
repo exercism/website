@@ -1,0 +1,130 @@
+.row {
+    display: grid;
+    grid-template-columns: 1fr auto auto auto;
+    align-items: center;
+    gap: 4px 16px;
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--borderColor7);
+    transition: background-color 0.15s ease-out;
+
+    &:last-child {
+        border-bottom: 0;
+    }
+
+    &:hover {
+        background: var(--backgroundColorF);
+    }
+
+    @media (max-width: 719px) {
+        grid-template-columns: auto auto auto 1fr;
+
+        .main {
+            grid-column: 1 / -1;
+        }
+
+        .activity {
+            text-align: end;
+        }
+    }
+
+    @media (min-width: 720px) {
+        grid-template-columns: 1fr 80px 80px 90px;
+    }
+}
+
+.main {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    min-width: 0;
+}
+
+.text {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.titleLine {
+    line-height: 1.25;
+
+    > * + * {
+        margin-inline-start: 6px;
+    }
+}
+
+.title {
+    overflow-wrap: anywhere;
+    font-weight: 500;
+    font-size: 16px;
+    line-height: 1.25;
+    color: var(--textColor1);
+
+    &:hover {
+        color: var(--colorPurpleToBrightPurple);
+    }
+
+    &:visited {
+        color: var(--textColor5);
+    }
+}
+
+.flag {
+    display: inline-block;
+    vertical-align: 1px;
+    font-size: 12px;
+    font-weight: 600;
+    padding: 0 6px;
+    border-radius: 4px;
+    background: var(--backgroundColorD);
+    color: var(--textColor5);
+    line-height: 20px;
+}
+
+.resolved {
+    background: var(--backgroundColorConceptMastered);
+    color: var(--textColorProgressTextCompleted);
+}
+
+.meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 8px;
+}
+
+.author {
+    font-size: 13px;
+    color: var(--textColor6);
+}
+
+.stat {
+    font-size: 14px;
+    color: var(--textColor6);
+    font-variant-numeric: tabular-nums;
+
+    @media (min-width: 720px) {
+        text-align: end;
+
+        .statLabel {
+            display: none;
+        }
+    }
+}
+
+.statValue {
+    color: var(--textColor5);
+    font-weight: 500;
+}
+
+.activity {
+    font-size: 14px;
+    color: var(--textColor6);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+
+    @media (min-width: 720px) {
+        text-align: end;
+    }
+}

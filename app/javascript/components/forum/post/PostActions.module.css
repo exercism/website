@@ -1,0 +1,53 @@
+.actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 4px;
+    margin-inline-start: auto;
+}
+
+.action {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 8px;
+    border-radius: 6px;
+    font-size: 14px;
+    color: var(--textColor6);
+
+    &:hover:not(:disabled) {
+        background: var(--backgroundColorD);
+        color: var(--textColor1);
+    }
+
+    &:disabled {
+        opacity: 0.6;
+    }
+}
+
+.likeCount {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 8px;
+    font-size: 14px;
+    color: var(--textColor6);
+}
+
+.icon {
+    width: 16px;
+    height: 16px;
+}
+
+.liked {
+    color: #eb5757;
+
+    .icon {
+        fill: currentColor;
+    }
+}
+
+.resolutionActive {
+    color: var(--textColorProgressTextCompleted);
+}

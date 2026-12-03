@@ -2,16 +2,32 @@ module UserRateLimitConcern
   extend ActiveSupport::Concern
   extend Mandate::Memoize
 
+  class_methods do
+    # Gives some actions their own allowance per user, counted separately
+    # from the site-wide one, for example:
+    #   rate_limit_for_user :forum_uploads, max: 20, within: 10.minutes, only: :create
+    def rate_limit_for_user(name, max:, within:, **options)
+      before_action(**options) { enforce_rate_limit_for_user!(name, max:, within:) }
+    end
+  end
+
   def rate_limit_for_user!
+    enforce_rate_limit_for_user!(nil, max: 60, within: 1.minute)
+  end
+
+  private
+  def enforce_rate_limit_for_user!(name, max:, within:)
     return if devise_controller?
     return unless user_signed_in?
 
-    within = 1.minute
-    max = 60
-    key = "rate-limit:#{current_user.id}"
+    key = ["rate-limit", name, current_user.id].compact.join(":")
     count = Rails.cache.increment(key, 1, expires_in: within)
     return unless count && count > max
 
+    render_rate_limited!
+  end
+
+  def render_rate_limited!
     if (request.xhr? && !turbo_frame_request?) || controller_path.starts_with?("api/")
       head :too_many_requests
     else

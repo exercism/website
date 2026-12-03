@@ -1,0 +1,44 @@
+# A search's URL holds whatever the visitor typed, so these pages aren't
+# cached. Otherwise anyone could fill the cache.
+class Forum::SearchController < Forum::BaseController
+  before_action :use_category!
+  inertia_ssr!
+
+  def index
+    render_inertia "Forum/Search/Index", props: {
+      meta: forum_meta("Search the forum", canonical_path: nil),
+      results: -> { results },
+      categories: -> { Forum::SerializeCategories.(Forum::Category.public_only) },
+      tracks: -> { serialize_tracks },
+      query: { q: query, category: params[:category].presence, track: params[:track].presence, resolved: resolved? }
+    }
+  end
+
+  private
+  # Staff-only categories are never searched.
+  def use_category!
+    return if params[:category].blank?
+
+    @category = Forum::Category.from_path(params[:category])
+    render_404 unless @category&.public?
+  end
+
+  def results
+    return nil if query.blank?
+
+    matches = Forum::Thread::RetrieveSearchMatches.(threads.map(&:id), query)
+    SerializePaginatedCollection.(threads, data: Forum::SerializeSearchResults.(threads, matches))
+  end
+
+  memoize
+  def threads
+    track = Track.find_by(slug: params[:track]) if params[:track].present?
+    # The track slug is in the URL, so one that doesn't exist matches nothing.
+    return Forum::Thread.none.page(1) if params[:track].present? && track.nil?
+
+    Forum::Thread::Search.(query, category: @category, track:, resolved: resolved? || nil, page: params[:page])
+  end
+
+  def query = params[:q].to_s.strip
+  def resolved? = !!ActiveModel::Type::Boolean.new.cast(params[:resolved])
+end

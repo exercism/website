@@ -1,0 +1,171 @@
+.post {
+    display: grid;
+    grid-template-columns: 36px minmax(0, 1fr);
+    gap: 12px;
+    padding: 16px;
+    border: 1px solid var(--borderColor7);
+    border-radius: 12px;
+    background: var(--backgroundColorA);
+    scroll-margin-top: 80px;
+
+    :global(.c-avatar) {
+        width: 36px;
+        height: 36px;
+    }
+
+    @media (min-width: 720px) {
+        grid-template-columns: 44px minmax(0, 1fr);
+        gap: 16px;
+        padding: 20px 24px;
+
+        :global(.c-avatar) {
+            width: 44px;
+            height: 44px;
+        }
+    }
+
+    /* A link to the post (/forum/t/<slug>/<id>/<number>). */
+    &:target {
+        border-color: var(--colorPurpleToBrightPurple);
+        box-shadow: 0 0 0 3px var(--c-prominent-link-bg);
+    }
+}
+
+/* The post that started the thread: larger, with a purple edge, so it is
+   never mistaken for a reply. */
+.original {
+    border-color: color-mix(in srgb, #604fcd 35%, var(--borderColor7));
+
+    @media (min-width: 720px) {
+        grid-template-columns: 48px minmax(0, 1fr);
+        gap: 20px;
+        padding: 24px 28px;
+
+        :global(.c-avatar) {
+            width: 48px;
+            height: 48px;
+        }
+    }
+
+    :global(.c-textual-content.--base) :not(h2, h3, h4, pre, pre *) {
+        font-size: 17px;
+        line-height: 1.65;
+    }
+}
+
+.originalLabel {
+    display: inline-flex;
+    align-items: center;
+    padding: 0 8px;
+    border-radius: 999px;
+    background: color-mix(in srgb, #604fcd 12%, transparent);
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 22px;
+    color: var(--colorPurpleToBrightPurple);
+}
+
+/* The reply marked as the thread's resolution. */
+.resolution {
+    border-color: color-mix(
+        in srgb,
+        var(--successColor) 45%,
+        var(--borderColor7)
+    );
+    background: var(--backgroundColorConceptMastered);
+}
+
+.deleted .body {
+    opacity: 0.7;
+}
+
+.placeholder {
+    padding: 12px 16px;
+    border-style: dashed;
+    border-color: var(--borderColor6);
+    background: transparent;
+
+    @media (min-width: 720px) {
+        padding: 12px 24px;
+    }
+}
+
+.placeholderText {
+    font-size: 14px;
+    font-style: italic;
+    color: var(--textColor6);
+}
+
+.deletedNote {
+    margin-bottom: 8px;
+    padding: 6px 12px;
+    border-radius: 6px;
+    background: var(--backgroundColorD);
+    font-size: 14px;
+    color: var(--textColor5);
+}
+
+.avatar {
+    display: block;
+}
+
+.body {
+    min-width: 0;
+}
+
+.header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 8px;
+    font-size: 14px;
+}
+
+.handle {
+    font-weight: 600;
+    color: var(--textColor1);
+
+    &:is(a):hover {
+        color: var(--colorPurpleToBrightPurple);
+    }
+}
+
+.replyTo {
+    color: var(--textColor6);
+
+    &:hover {
+        color: var(--colorPurpleToBrightPurple);
+    }
+}
+
+.spacer {
+    flex: 1;
+}
+
+.resolutionBadge {
+    font-size: 12px;
+    font-weight: 600;
+    padding: 0 8px;
+    border-radius: 4px;
+    background: var(--successColor);
+    color: #fff;
+    line-height: 20px;
+}
+
+.timestamp {
+    color: var(--textColor6);
+
+    &:hover {
+        color: var(--colorPurpleToBrightPurple);
+    }
+}
+
+.footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-top: 12px;
+}

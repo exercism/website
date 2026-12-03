@@ -1,0 +1,45 @@
+.columns {
+    --sidebar-width: 260px;
+
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
+
+    @media (min-width: 960px) {
+        grid-template-columns: minmax(0, 1fr) var(--sidebar-width);
+        gap: 32px;
+    }
+}
+
+/* On a phone the sidebar comes above the main column. */
+.first .sidebar {
+    order: -1;
+
+    @media (min-width: 960px) {
+        order: 0;
+    }
+}
+
+/* On the left of the main column, and above it on a phone. */
+.start {
+    --sidebar-width: 320px;
+
+    .sidebar {
+        order: -1;
+    }
+
+    @media (min-width: 960px) {
+        grid-template-columns: var(--sidebar-width) minmax(0, 1fr);
+    }
+}
+
+.main {
+    min-width: 0;
+}
+
+.sidebar {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    min-width: 0;
+}

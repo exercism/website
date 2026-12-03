@@ -1,0 +1,207 @@
+import React from 'react'
+import { fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { PostActions } from '@/components/forum/post/PostActions'
+import {
+  deletePost,
+  deleteThread,
+  markResolution,
+  unmarkResolution,
+} from '@/utils/forum/api'
+import type {
+  ForumPost,
+  ForumThread,
+  ThreadViewerState,
+} from '@/components/forum/types'
+
+const mockThreadPage = {
+  postAdded: jest.fn(),
+  postChanged: jest.fn(),
+  postDeleted: jest.fn(),
+  resolutionChanged: jest.fn(),
+  threadDeleted: jest.fn(),
+}
+jest.mock('@/hooks/forum/thread-page-updates', () => ({
+  useThreadPageUpdates: () => mockThreadPage,
+}))
+jest.mock('@/utils/forum/api', () => ({
+  ForumRequestError: class extends Error {},
+  markResolution: jest.fn(),
+  unmarkResolution: jest.fn(),
+  deletePost: jest.fn(),
+  deleteThread: jest.fn(),
+}))
+jest.mock('@/utils/forum/report-error', () => ({ reportError: jest.fn() }))
+jest.mock('@/components/forum/composer/EditPostModal', () => ({
+  EditPostModal: ({ open }: { open: boolean }) =>
+    open ? <p>Editing</p> : null,
+}))
+jest.mock('@/components/forum/post/LikeButton', () => ({
+  LikeButton: () => null,
+}))
+jest.mock('@/components/forum/thread/ReplyLink', () => ({
+  ReplyLink: ({ children }: { children: React.ReactNode }) => (
+    <a href="/reply">{children}</a>
+  ),
+}))
+
+const thread = {
+  id: 71,
+  slug: 'welcome',
+  title: 'Welcome',
+  isClosed: false,
+} as ForumThread
+const post = {
+  id: 200,
+  number: 5,
+  author: { handle: 'alice' },
+  isResolution: false,
+} as ForumPost
+const viewerState: ThreadViewerState = {
+  likedPostIds: [],
+  editablePostIds: [200],
+  deletablePostIds: [],
+  canMarkResolution: true,
+  canReply: true,
+}
+
+describe('PostActions', () => {
+  beforeEach(() => jest.clearAllMocks())
+
+  it('marks a post as the resolution and updates the page', async () => {
+    const result = { thread, posts: [post] }
+    ;(markResolution as jest.Mock).mockResolvedValue(result)
+    render(
+      <PostActions post={post} thread={thread} viewerState={viewerState} />
+    )
+
+    fireEvent.click(screen.getByRole('button', { name: 'Mark as resolution' }))
+
+    expect(markResolution).toHaveBeenCalledWith(71, 200)
+    await waitFor(() =>
+      expect(mockThreadPage.resolutionChanged).toHaveBeenCalledWith(result)
+    )
+  })
+
+  it('unmarks the resolution and updates the page', async () => {
+    const result = { thread, posts: [post] }
+    ;(unmarkResolution as jest.Mock).mockResolvedValue(result)
+    render(
+      <PostActions
+        post={{ ...post, isResolution: true }}
+        thread={thread}
+        viewerState={viewerState}
+      />
+    )
+
+    fireEvent.click(screen.getByRole('button', { name: 'Unmark resolution' }))
+
+    expect(unmarkResolution).toHaveBeenCalledWith(71)
+    await waitFor(() =>
+      expect(mockThreadPage.resolutionChanged).toHaveBeenCalledWith(result)
+    )
+  })
+
+  it('opens the editor', () => {
+    render(
+      <PostActions post={post} thread={thread} viewerState={viewerState} />
+    )
+
+    fireEvent.click(screen.getByRole('button', { name: 'Edit' }))
+
+    expect(screen.getByText('Editing')).toBeInTheDocument()
+  })
+
+  it("leaves out what a visitor can't do", () => {
+    render(<PostActions post={post} thread={thread} viewerState={null} />)
+
+    expect(screen.queryByRole('button')).not.toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Reply' })).toBeInTheDocument()
+  })
+
+  it('has no reply link in a closed thread', () => {
+    render(
+      <PostActions
+        post={post}
+        thread={{ ...thread, isClosed: true }}
+        viewerState={{ ...viewerState, canReply: false }}
+      />
+    )
+
+    expect(screen.queryByRole('link')).not.toBeInTheDocument()
+  })
+
+  it('has a reply link in a closed thread for a moderator', () => {
+    render(
+      <PostActions
+        post={post}
+        thread={{ ...thread, isClosed: true }}
+        viewerState={viewerState}
+      />
+    )
+
+    expect(screen.getByRole('link', { name: /Reply/ })).toBeInTheDocument()
+  })
+
+  it('deletes a reply after confirming', async () => {
+    const result = { post: { ...post, isDeleted: true }, thread }
+    ;(deletePost as jest.Mock).mockResolvedValue(result)
+    render(
+      <PostActions
+        post={post}
+        thread={thread}
+        viewerState={{ ...viewerState, deletablePostIds: [200] }}
+      />
+    )
+
+    fireEvent.click(screen.getByRole('button', { name: 'Delete' }))
+    expect(deletePost).not.toHaveBeenCalled()
+    fireEvent.click(screen.getByRole('button', { name: 'Delete post' }))
+
+    expect(deletePost).toHaveBeenCalledWith(200)
+    await waitFor(() =>
+      expect(mockThreadPage.postDeleted).toHaveBeenCalledWith(result)
+    )
+  })
+
+  it('deletes the thread from its opening post', async () => {
+    ;(deleteThread as jest.Mock).mockResolvedValue({ thread })
+    render(
+      <PostActions
+        post={{ ...post, number: 1 }}
+        thread={thread}
+        viewerState={{ ...viewerState, deletablePostIds: [200] }}
+      />
+    )
+
+    fireEvent.click(screen.getByRole('button', { name: 'Delete' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Delete thread' }))
+
+    expect(deleteThread).toHaveBeenCalledWith(71)
+    await waitFor(() =>
+      expect(mockThreadPage.threadDeleted).toHaveBeenCalledWith(thread)
+    )
+  })
+
+  it('has no delete button on posts the viewer can not delete', () => {
+    render(
+      <PostActions post={post} thread={thread} viewerState={viewerState} />
+    )
+
+    expect(
+      screen.queryByRole('button', { name: 'Delete' })
+    ).not.toBeInTheDocument()
+  })
+
+  it('has no actions on a deleted post', () => {
+    render(
+      <PostActions
+        post={{ ...post, isDeleted: true }}
+        thread={thread}
+        viewerState={{ ...viewerState, editablePostIds: [] }}
+      />
+    )
+
+    expect(screen.queryByRole('button')).not.toBeInTheDocument()
+    expect(screen.queryByRole('link')).not.toBeInTheDocument()
+  })
+})

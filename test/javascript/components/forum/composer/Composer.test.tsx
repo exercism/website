@@ -1,0 +1,166 @@
+import React from 'react'
+import {
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from '@testing-library/react'
+import { Composer } from '@/components/forum/composer/Composer'
+import type { ForumCategory } from '@/components/forum/types'
+import { createThread } from '@/utils/forum/api'
+
+jest.mock('@inertiajs/react', () => ({ router: { visit: jest.fn() } }))
+jest.mock('@/components/forum/composer/MarkdownEditor', () => ({
+  MarkdownEditor: ({
+    value,
+    onChange,
+  }: {
+    value: string
+    onChange: (value: string) => void
+  }) => (
+    <textarea
+      aria-label="Content"
+      value={value}
+      onChange={(event) => onChange(event.target.value)}
+    />
+  ),
+}))
+jest.mock('@/components/forum/composer/MarkdownPreview', () => ({
+  MarkdownPreview: () => null,
+}))
+jest.mock('@/hooks/forum/use-draft', () => ({
+  useDraft: () => ({
+    status: 'idle',
+    update: jest.fn(),
+    hold: jest.fn(),
+    release: jest.fn(),
+    discard: jest.fn(),
+  }),
+}))
+jest.mock('@/hooks/forum/thread-page-updates', () => ({
+  useThreadPageUpdates: () => ({}),
+}))
+jest.mock('@/hooks/forum/use-track-exercises', () => ({
+  useTrackExercises: (slug: string | null) =>
+    slug === 'python'
+      ? [
+          { slug: 'bob', title: 'Bob' },
+          { slug: 'sieve', title: 'Sieve' },
+        ]
+      : null,
+}))
+jest.mock('@/utils/forum/api', () => ({
+  ...jest.requireActual('@/utils/forum/api'),
+  createThread: jest.fn(),
+}))
+
+const category = (id: number, name: string): ForumCategory => ({
+  id,
+  slug: name.toLowerCase(),
+  path: name.toLowerCase(),
+  name,
+  description: null,
+  parentId: null,
+  threadsCount: 0,
+  isStaffOnly: false,
+  isModeratorsOnlyThreads: false,
+  isTrackSpecific: true,
+})
+
+const tracks = [
+  {
+    slug: 'python',
+    title: 'Python',
+    iconUrl: 'https://example.test/python.svg',
+  },
+  { slug: 'ruby', title: 'Ruby', iconUrl: 'https://example.test/ruby.svg' },
+]
+
+function trackPicker() {
+  return screen.getByRole('group', { name: 'Track (optional)' })
+}
+
+function chooseTrack(name: RegExp) {
+  fireEvent.click(within(trackPicker()).getByRole('button'))
+  fireEvent.click(within(trackPicker()).getByRole('radio', { name }))
+}
+
+function exercisePicker() {
+  return screen.getByRole('group', { name: 'Exercise (optional)' })
+}
+
+function renderComposer(
+  extra: Partial<{
+    initialTrackSlug: string | null
+    initialExerciseSlug: string | null
+  }> = {}
+) {
+  return render(
+    <Composer
+      target={{
+        kind: 'new-thread',
+        categories: [category(1, 'Using')],
+        tracks,
+        initialCategoryId: 1,
+        ...extra,
+      }}
+      onClose={jest.fn()}
+    />
+  )
+}
+
+describe('Composer track and exercise', () => {
+  beforeEach(() => jest.clearAllMocks())
+
+  it('starts with the track and exercise from the link', () => {
+    renderComposer({ initialTrackSlug: 'python', initialExerciseSlug: 'bob' })
+
+    expect(trackPicker()).toHaveTextContent('Python')
+    expect(exercisePicker()).toHaveTextContent('Bob')
+  })
+
+  it('starts with no track when the link names one that is not offered', () => {
+    renderComposer({ initialTrackSlug: 'nope', initialExerciseSlug: 'bob' })
+
+    expect(trackPicker()).toHaveTextContent('General (no track)')
+    expect(within(exercisePicker()).getByRole('button')).toBeDisabled()
+  })
+
+  it('offers only the track’s exercises, and clears the exercise when the track changes', () => {
+    renderComposer({ initialTrackSlug: 'python', initialExerciseSlug: 'bob' })
+
+    fireEvent.click(within(exercisePicker()).getByRole('button'))
+    expect(
+      within(exercisePicker()).getByRole('radio', { name: 'Sieve' })
+    ).toBeInTheDocument()
+    chooseTrack(/Ruby/)
+
+    expect(exercisePicker()).toHaveTextContent('No exercise')
+  })
+
+  it('sends the track and exercise when the thread is created', async () => {
+    ;(createThread as jest.Mock).mockResolvedValue({
+      thread: { slug: 'hello', id: 3 },
+    })
+    renderComposer({ initialTrackSlug: 'python', initialExerciseSlug: 'sieve' })
+
+    fireEvent.change(screen.getByLabelText('Title'), {
+      target: { value: 'A thread about Sieve' },
+    })
+    fireEvent.change(screen.getByLabelText('Content'), {
+      target: { value: 'Hello' },
+    })
+    fireEvent.click(screen.getByRole('button', { name: 'Create thread' }))
+
+    await waitFor(() =>
+      expect(createThread).toHaveBeenCalledWith({
+        title: 'A thread about Sieve',
+        categoryId: 1,
+        trackSlug: 'python',
+        exerciseSlug: 'sieve',
+        contentMarkdown: 'Hello',
+      })
+    )
+  })
+})

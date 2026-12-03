@@ -1,0 +1,29 @@
+require_relative "../../base_test_case"
+
+class API::Forum::Tracks::ExercisesControllerTest < API::BaseTestCase
+  guard_incorrect_token! :api_forum_track_exercises_path, args: 1
+
+  test "lists the track's available exercises by title" do
+    setup_user
+    track = create :track, :random_slug
+    bob = create :practice_exercise, :random_slug, track:, slug: "bob", title: "Bob"
+    anagram = create :practice_exercise, :random_slug, track:, slug: "anagram", title: "Anagram"
+    create :practice_exercise, :random_slug, track:, slug: "wip", status: :wip
+    create :practice_exercise, :random_slug
+
+    get api_forum_track_exercises_path(track.slug), headers: @headers, as: :json
+
+    assert_response :ok
+    assert_equal [{ "slug" => anagram.slug, "title" => "Anagram" }, { "slug" => bob.slug, "title" => "Bob" }],
+      response.parsed_body["exercises"]
+  end
+
+  test "404s for an unknown track" do
+    setup_user
+
+    get api_forum_track_exercises_path("nope"), headers: @headers, as: :json
+
+    assert_response :not_found
+    assert_equal "track_not_found", response.parsed_body.dig("error", "type")
+  end
+end

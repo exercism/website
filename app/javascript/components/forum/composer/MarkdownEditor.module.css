@@ -1,0 +1,67 @@
+.editor {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    /* The docked composer lowers these, so the editor fits a short dock. */
+    min-height: var(--editor-min-height, 240px);
+    background: var(--backgroundColorA);
+    border: 1px solid var(--borderColor6);
+    border-radius: 8px;
+
+    &:focus-within {
+        border-color: var(--colorPurpleToBrightPurple);
+        box-shadow: 0 0 0 3px var(--c-prominent-link-bg);
+    }
+}
+
+/* The date picker opens under the toolbar. */
+.toolbar {
+    position: relative;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2px;
+    padding: 4px;
+    border-bottom: 1px solid var(--borderColor7);
+}
+
+.toolButton {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 4px 8px;
+    border-radius: 4px;
+    font-size: 13px;
+    color: var(--textColor5);
+
+    &:hover {
+        background: var(--backgroundColorD);
+        color: var(--textColor1);
+    }
+}
+
+.toolIcon {
+    width: 14px;
+    height: 14px;
+}
+
+.inputWrap {
+    position: relative;
+    flex: 1;
+    display: flex;
+}
+
+/* .inputWrap is here to override the site's styles for textareas. */
+.inputWrap .textarea {
+    flex: 1;
+    width: 100%;
+    min-height: var(--editor-text-min-height, 200px);
+    padding: 12px 16px;
+    font-family: "Source Code Pro", monospace;
+    font-size: 14px;
+    line-height: 1.65;
+    resize: none;
+    border: 0;
+    border-radius: 0 0 8px 8px;
+    box-shadow: none;
+    background: transparent;
+}

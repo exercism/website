@@ -1,0 +1,57 @@
+require "test_helper"
+
+class Forum::SerializeThreadViewerStateTest < ActiveSupport::TestCase
+  test "has what the user liked and can edit among the posts" do
+    user = create :user
+    thread = create(:forum_thread, user:)
+    first = create(:forum_post, thread:, user:)
+    theirs = create(:forum_post, thread:)
+    reply = create(:forum_post, thread:, user:)
+    Forum::Post::Like.(theirs, user)
+    Forum::Post::Like.(create(:forum_post), user)
+
+    # Someone else has replied, so the thread can't be deleted.
+    assert_equal({
+      liked_post_ids: [theirs.id],
+      editable_post_ids: [first.id, reply.id],
+      deletable_post_ids: [reply.id],
+      can_mark_resolution: true,
+      can_reply: true,
+      is_watching: false
+    }, Forum::SerializeThreadViewerState.(thread, Forum::Post::RetrieveForThread.(thread), user))
+  end
+
+  test "nothing can be edited in a closed thread, but replies can be deleted" do
+    user = create :user
+    thread = create :forum_thread, closed_at: Time.current
+    create(:forum_post, thread:)
+    reply = create(:forum_post, thread:, user:)
+
+    actual = Forum::SerializeThreadViewerState.(thread, Forum::Post::RetrieveForThread.(thread), user)
+
+    assert_empty actual[:editable_post_ids]
+    assert_equal [reply.id], actual[:deletable_post_ids]
+    refute actual[:can_mark_resolution]
+  end
+
+  test "a moderator can edit and reply in a closed thread" do
+    moderator = create :user, roles: [:moderator]
+    thread = create :forum_thread, closed_at: Time.current
+    post = create(:forum_post, thread:)
+
+    actual = Forum::SerializeThreadViewerState.(thread, [post], moderator)
+
+    assert_equal [post.id], actual[:editable_post_ids]
+    assert actual[:can_reply]
+  end
+
+  test "nobody else can reply in a closed thread" do
+    thread = create :forum_thread, closed_at: Time.current
+
+    refute Forum::SerializeThreadViewerState.(thread, [], create(:user))[:can_reply]
+  end
+
+  test "nil for a signed-out visitor" do
+    assert_nil Forum::SerializeThreadViewerState.(create(:forum_thread), [], nil)
+  end
+end

@@ -1,0 +1,218 @@
+.composer {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    width: 100%;
+    min-height: 100%;
+    padding: 16px;
+
+    @media (min-width: 960px) {
+        padding: 24px 32px;
+    }
+}
+
+/* The page around it already has padding. */
+.standalone {
+    padding: 0;
+
+    @media (min-width: 960px) {
+        padding: 0;
+    }
+}
+
+.header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--borderColor7);
+}
+
+.heading {
+    flex: 1 1 240px;
+    min-width: 0;
+}
+
+.title {
+    font-size: 24px;
+    font-weight: 700;
+    line-height: 1.25;
+}
+
+.subtitle {
+    margin-top: 4px;
+    color: var(--textColor6);
+    font-size: 15px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.headerActions {
+    margin-inline-start: auto;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.draftStatus {
+    font-size: 13px;
+    color: var(--textColor6);
+    margin-inline-end: 8px;
+}
+
+.draftError {
+    color: #eb5757;
+}
+
+.error {
+    padding: 8px 12px;
+    border-radius: 8px;
+    background: var(--backgroundColorSummaryStatusFailed);
+    color: #eb5757;
+    font-size: 15px;
+}
+
+.label {
+    display: block;
+    margin-bottom: 6px;
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--textColor5);
+}
+
+.fields {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+
+    > * {
+        min-width: 0;
+    }
+
+    @media (min-width: 720px) {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    /* Category, track and exercise side by side, under the title. */
+    @media (min-width: 1100px) {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .titleField {
+        grid-column: 1 / -1;
+    }
+
+    .titleField input {
+        width: 100%;
+        height: 48px;
+        font-size: 17px;
+    }
+}
+
+.previewToggle {
+    display: flex;
+    gap: 4px;
+
+    button {
+        padding: 4px 12px;
+        border-radius: 6px;
+        font-size: 14px;
+        font-weight: 500;
+        color: var(--textColor6);
+    }
+
+    @media (min-width: 960px) {
+        display: none;
+    }
+}
+
+.activeToggle {
+    background: var(--backgroundColorD);
+    color: var(--textColor1);
+}
+
+.panes {
+    flex: 1;
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 16px;
+    min-height: 360px;
+
+    .previewPane {
+        display: none;
+    }
+
+    @media (min-width: 960px) {
+        grid-template-columns: 1fr 1fr;
+
+        .previewPane {
+            display: block;
+        }
+    }
+}
+
+.showPreview {
+    @media (max-width: 959px) {
+        .editorPane {
+            display: none;
+        }
+
+        .previewPane {
+            display: block;
+        }
+    }
+}
+
+.editorPane,
+.previewPane {
+    min-width: 0;
+    min-height: 360px;
+}
+
+/* The docked reply composer fills the dock, however tall the user makes it. */
+.docked {
+    --editor-min-height: 120px;
+    --editor-text-min-height: 80px;
+
+    max-width: none;
+    height: 100%;
+    min-height: 0;
+    gap: 8px;
+    padding: 0 16px 12px;
+
+    /* On phones the dock is full screen, with no resize handle above the header. */
+    @media (max-width: 640px) {
+        padding-top: 12px;
+    }
+
+    @media (min-width: 960px) {
+        padding: 0 24px 16px;
+    }
+
+    .header {
+        padding-bottom: 8px;
+    }
+
+    .title {
+        font-size: 16px;
+    }
+
+    .subtitle {
+        margin-top: 0;
+        font-size: 14px;
+    }
+
+    .panes,
+    .editorPane,
+    .previewPane {
+        min-height: 0;
+    }
+
+    .editorPane,
+    .previewPane {
+        height: 100%;
+    }
+}

@@ -1,0 +1,21 @@
+.tabs {
+    display: flex;
+    gap: 4px;
+}
+
+.tab {
+    padding: 6px 10px;
+    border-radius: 6px;
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--textColor6);
+
+    &:hover {
+        color: var(--textColor1);
+    }
+}
+
+.active {
+    background: var(--backgroundColorBtnSecondaryHover);
+    color: var(--colorPurpleToBrightPurple);
+}

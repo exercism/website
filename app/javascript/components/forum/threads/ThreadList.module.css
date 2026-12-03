@@ -1,0 +1,29 @@
+/* The list panel around it has the border and the background. */
+.table {
+    overflow: hidden;
+}
+
+.head {
+    display: none;
+
+    @media (min-width: 720px) {
+        display: grid;
+        grid-template-columns: 1fr 80px 80px 90px;
+        gap: 16px;
+        padding: 8px 16px;
+        border-bottom: 1px solid var(--borderColor7);
+        font-size: 13px;
+        font-weight: 500;
+        color: var(--textColor6);
+    }
+}
+
+.numeric {
+    text-align: end;
+}
+
+.empty {
+    padding: 40px 16px;
+    text-align: center;
+    color: var(--textColor6);
+}

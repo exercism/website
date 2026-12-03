@@ -1,0 +1,59 @@
+/*
+ * The forum's dropdowns: the website's single-select (.c-single-select), for
+ * tracks (TrackPicker) and plain lists (ForumSelect). By default it sizes
+ * itself to its text and has a shadow. In the forum it fills its column,
+ * cuts long text with an ellipsis, is flat, and is 48px tall, so a row of
+ * fields lines up.
+ */
+.picker {
+    min-width: 0;
+
+    :global(.c-single-select) {
+        width: 100%;
+        flex-shrink: 1;
+    }
+
+    :global(.c-single-select) > button {
+        min-width: 0;
+        height: 48px;
+        padding-inline: 16px;
+        box-shadow: none;
+    }
+
+    /* The site blurs a disabled dropdown. Here it is greyed out instead. */
+    :global(.c-single-select) > button:disabled {
+        filter: none;
+        background: var(--backgroundColorD);
+        color: var(--textColor6);
+    }
+
+    :global(.c-single-select) > button > :global(.value) {
+        flex: 1;
+        min-width: 0;
+        overflow: hidden;
+    }
+
+    :global(.track-title) {
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    :global(.c-single-select) > button > :global(.action-icon) {
+        flex-shrink: 0;
+        width: 13px;
+        height: 13px;
+        margin-inline-start: 12px;
+    }
+
+    /* The list opens at least as wide as the field, and at most 360px. */
+    :global(.--options) {
+        max-width: min(360px, 90vw);
+    }
+}
+
+/* An area, under its category. */
+.nested {
+    padding-inline-start: 20px;
+}

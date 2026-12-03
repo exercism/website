@@ -1,0 +1,224 @@
+import { useEffect, useRef } from 'react'
+import { router, usePage } from '@inertiajs/react'
+import type {
+  ForumPost,
+  ForumThread,
+  ThreadsShowProps,
+} from '@/components/forum/types'
+import type { ReplyResult, ResolutionResult } from '@/utils/forum/api'
+import { categoryPath, threadPath } from '@/utils/forum/urls'
+
+/**
+ * Every change a write makes to the thread page's props is made here. A
+ * component sends the write to the API, and then calls one of these with what
+ * the API returned. The thread page is never reloaded, so what each write
+ * changes on it is listed here:
+ *
+ * - postAdded: the post joins the page, the thread's counts and last poster
+ *   change, the writer can edit and delete the post, and the page scrolls to
+ *   it. The URL becomes the post's URL. If the post doesn't fit on the page,
+ *   the browser visits the post's URL instead.
+ * - postChanged: the post's content, edit time and revision count.
+ * - postDeleted: the post becomes a placeholder, the writer can no longer edit
+ *   or delete it, and the thread's counts, last poster and resolution change.
+ * - resolutionChanged: the thread's resolution, and the posts that were or are
+ *   now the resolution.
+ * - threadChanged: the thread, after a moderator changed its category, track
+ *   or exercise.
+ * - watchChanged: whether the user is watching the thread.
+ * - threadDeleted: the browser visits the thread's category.
+ *
+ * Each update is made in one step, with the props the page has at that moment.
+ * If the browser has moved to another page by then, it changes nothing.
+ */
+
+type PageProps = ThreadsShowProps & Record<string, unknown>
+
+// What each update changes in the page's props. These are pure, so the tests
+// call them directly.
+
+export function isThreadPage(
+  props: Record<string, unknown>,
+  threadId: number
+): props is PageProps {
+  const { thread, posts } = props as Partial<ThreadsShowProps>
+  return thread?.id === threadId && posts !== undefined
+}
+
+// A new reply is at the end of the thread. It can be added to this page if
+// this is the last page and the page isn't full.
+export function hasRoomForReply({ posts }: ThreadsShowProps): boolean {
+  const { currentPage, totalPages, perPage } = posts.meta
+  return (
+    perPage !== undefined &&
+    currentPage === totalPages &&
+    posts.results.length < perPage
+  )
+}
+
+export function withPostAdded(
+  props: PageProps,
+  { post, thread, viewerState: writerState }: ReplyResult
+): PageProps {
+  const viewerState = props.viewerState && {
+    ...props.viewerState,
+    editablePostIds: union(
+      props.viewerState.editablePostIds,
+      writerState.editablePostIds
+    ),
+    deletablePostIds: union(
+      props.viewerState.deletablePostIds,
+      writerState.deletablePostIds
+    ),
+    // Replying watches the thread, unless the user muted it.
+    isWatching: writerState.isWatching,
+  }
+  return {
+    ...props,
+    thread,
+    posts: {
+      results: [...props.posts.results, post],
+      meta: {
+        ...props.posts.meta,
+        totalCount: props.posts.meta.totalCount + 1,
+      },
+    },
+    viewerState: viewerState,
+    // The page scrolls to the post in postNumber.
+    postNumber: post.number,
+    // The server deleted the draft when it saved the reply.
+    ...('replyDraft' in props ? { replyDraft: null } : {}),
+  }
+}
+
+export function withPostChanged(props: PageProps, post: ForumPost): PageProps {
+  return { ...props, posts: replacePosts(props.posts, [post]) }
+}
+
+export function withPostDeleted(
+  props: PageProps,
+  { post, thread }: { post: ForumPost; thread: ForumThread }
+): PageProps {
+  const viewerState = props.viewerState && {
+    ...props.viewerState,
+    editablePostIds: without(props.viewerState.editablePostIds, post.id),
+    deletablePostIds: without(props.viewerState.deletablePostIds, post.id),
+  }
+  return {
+    ...props,
+    thread,
+    posts: replacePosts(props.posts, [post]),
+    viewerState: viewerState,
+  }
+}
+
+export function withResolutionChanged(
+  props: PageProps,
+  { thread, posts }: ResolutionResult
+): PageProps {
+  return { ...props, thread, posts: replacePosts(props.posts, posts) }
+}
+
+export function withThreadChanged(
+  props: PageProps,
+  thread: ForumThread
+): PageProps {
+  return { ...props, thread }
+}
+
+export function withWatchChanged(
+  props: PageProps,
+  isWatching: boolean
+): PageProps {
+  return {
+    ...props,
+    viewerState: props.viewerState && { ...props.viewerState, isWatching },
+  }
+}
+
+function replacePosts(
+  posts: ThreadsShowProps['posts'],
+  changed: ForumPost[]
+): ThreadsShowProps['posts'] {
+  return {
+    ...posts,
+    results: posts.results.map(
+      (post) => changed.find((c) => c.id === post.id) ?? post
+    ),
+  }
+}
+
+const union = (ids: number[], more: number[]) =>
+  Array.from(new Set([...ids, ...more]))
+const without = (ids: number[], id: number) => ids.filter((i) => i !== id)
+
+// Applies a change to the thread page's props, if the browser is still on that
+// thread's page when the change comes to be made. No other prop changes, and
+// the scroll position and the page's state stay as they are. With a url, it
+// also changes the URL of the history entry that Inertia manages, so Back and
+// Forward keep working and no request is made.
+function updateThreadPage(
+  threadId: number,
+  change: (props: PageProps) => PageProps,
+  url?: string
+): void {
+  router.replace({
+    preserveScroll: true,
+    preserveState: true,
+    ...(url ? { url } : {}),
+    props: (current: Record<string, unknown>) =>
+      isThreadPage(current, threadId) ? change(current) : current,
+  })
+}
+
+export interface ThreadPageUpdates {
+  postAdded: (result: ReplyResult) => void
+  postChanged: (post: ForumPost) => void
+  postDeleted: (result: { post: ForumPost; thread: ForumThread }) => void
+  resolutionChanged: (result: ResolutionResult) => void
+  threadChanged: (thread: ForumThread) => void
+  watchChanged: (threadId: number, isWatching: boolean) => void
+  threadDeleted: (thread: ForumThread) => void
+}
+
+export function useThreadPageUpdates(): ThreadPageUpdates {
+  // The page can change while a request is in flight, so the updates read the
+  // page as it is when they are called.
+  const page = usePage()
+  const current = useRef(page)
+  useEffect(() => {
+    current.current = page
+  })
+
+  return {
+    postAdded: (result) => {
+      const { props } = current.current
+      if (isThreadPage(props, result.thread.id) && hasRoomForReply(props)) {
+        updateThreadPage(
+          result.thread.id,
+          (p) => withPostAdded(p, result),
+          threadPath(result.thread, result.post.number)
+        )
+      } else {
+        router.visit(threadPath(result.thread, result.post.number))
+      }
+    },
+    postChanged: (post) =>
+      updateThreadPage(post.threadId, (props) => withPostChanged(props, post)),
+    postDeleted: (result) =>
+      updateThreadPage(result.thread.id, (props) =>
+        withPostDeleted(props, result)
+      ),
+    resolutionChanged: (result) =>
+      updateThreadPage(result.thread.id, (props) =>
+        withResolutionChanged(props, result)
+      ),
+    threadChanged: (thread) =>
+      updateThreadPage(thread.id, (props) => withThreadChanged(props, thread)),
+    watchChanged: (threadId, isWatching) =>
+      updateThreadPage(threadId, (props) =>
+        withWatchChanged(props, isWatching)
+      ),
+    threadDeleted: (thread) => router.visit(categoryPath(thread.category)),
+  }
+}

@@ -1,0 +1,488 @@
+import React, { useEffect, useRef, useState, type FormEvent } from 'react'
+import { router } from '@inertiajs/react'
+import type {
+  DraftKey,
+  ForumCategory,
+  ForumDraft,
+  ForumThreadRef,
+  ForumTrack,
+  ReplyTo,
+} from '@/components/forum/types'
+import { useDraft, type DraftStatus } from '@/hooks/forum/use-draft'
+import {
+  useThreadPageUpdates,
+  type ThreadPageUpdates,
+} from '@/hooks/forum/thread-page-updates'
+import type { DockQuote } from '@/hooks/forum/use-reply-dock'
+import {
+  addQuote,
+  replyMention,
+  swapReplyMention,
+} from '@/utils/forum/markdown-editing'
+import {
+  createPost,
+  createThread,
+  ForumRequestError,
+  updatePost,
+} from '@/utils/forum/api'
+import { reportError } from '@/utils/forum/report-error'
+import { threadPath } from '@/utils/forum/urls'
+import { CategorySelect } from './CategorySelect'
+import { MarkdownEditor } from './MarkdownEditor'
+import { MarkdownPreview } from './MarkdownPreview'
+import { ExerciseSelect } from './ExerciseSelect'
+import { TrackPicker } from '../common/TrackPicker'
+import styles from './Composer.module.css'
+
+export type ComposerTarget =
+  | {
+      kind: 'new-thread'
+      categories: ForumCategory[]
+      tracks: ForumTrack[]
+      initialCategoryId?: number
+      initialTrackSlug?: string | null
+      initialExerciseSlug?: string | null
+    }
+  | { kind: 'reply'; thread: ForumThreadRef; replyTo?: ReplyTo }
+  | {
+      kind: 'edit'
+      thread: ForumThreadRef
+      post: { id: number; number: number }
+      initialMarkdown: string
+    }
+
+interface ComposerProps {
+  target: ComposerTarget
+  draft?: ForumDraft | null
+  // A quote to add to the text. Each new quote (by id) is added once.
+  quote?: DockQuote | null
+  // Docked fills the reply dock, with a compact header. Standalone is the
+  // composer as its own page.
+  variant?: 'modal' | 'docked' | 'standalone'
+  // Closing keeps the draft, so the user can come back to it.
+  onClose: () => void
+  onPublished?: () => void
+}
+
+type ComposerData = Required<{
+  [K in keyof ForumDraft]: Exclude<ForumDraft[K], undefined>
+}>
+
+const PUBLISH_FAILED =
+  "We couldn't publish your post. Your draft is saved, so please try again."
+
+/**
+ * The editor for new threads, replies and edits. The same component is used in
+ * the docked reply composer, the full-screen modals and the standalone pages.
+ */
+export function Composer({
+  target,
+  draft: savedDraft = null,
+  quote,
+  variant = 'modal',
+  onClose,
+  onPublished,
+}: ComposerProps) {
+  const [data, setData] = useState<ComposerData>(() =>
+    initialData(target, savedDraft)
+  )
+  const [processing, setProcessing] = useState(false)
+  const [showPreview, setShowPreview] = useState(false)
+  const [problem, setProblem] = useState<string | null>(null)
+  const draft = useDraft(draftKeyFor(target))
+  const threadPage = useThreadPageUpdates()
+
+  const {
+    title,
+    categoryId: categoryId,
+    trackSlug,
+    exerciseSlug,
+    contentMarkdown: content,
+  } = data
+  const setField = <K extends keyof ComposerData>(
+    field: K,
+    value: ComposerData[K]
+  ) => setData((current) => ({ ...current, [field]: value }))
+  const setContent = (update: (current: string) => string) =>
+    setData((current) => ({
+      ...current,
+      contentMarkdown: update(current.contentMarkdown),
+    }))
+
+  // Quotes arrive from the thread page's Quote button while the dock is open.
+  const addedQuoteId = useRef<number | null>(null)
+  useEffect(() => {
+    if (!quote || addedQuoteId.current === quote.id) {
+      return
+    }
+    addedQuoteId.current = quote.id
+    setContent((current) => addQuote(current, quote.markdown, quote.handle))
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [quote])
+
+  // Pressing Reply on another post while the dock is open moves the reply to
+  // that post. If the text is still only the old @mention, the mention follows.
+  const replyToHandle =
+    target.kind === 'reply' ? target.replyTo?.handle : undefined
+  const previousReplyToHandle = useRef(replyToHandle)
+  useEffect(() => {
+    if (previousReplyToHandle.current === replyToHandle) {
+      return
+    }
+    const previous = previousReplyToHandle.current
+    previousReplyToHandle.current = replyToHandle
+    setContent((current) => swapReplyMention(current, previous, replyToHandle))
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [replyToHandle])
+
+  // Any change to what the composer opened with (typing, a quote,
+  // an upload) is saved to the draft.
+  const lastContent = useRef(JSON.stringify(data))
+  const serialized = JSON.stringify(data)
+  useEffect(() => {
+    if (serialized !== lastContent.current) {
+      lastContent.current = serialized
+      draft.update(data)
+    }
+    // draft.update is a new function on every render. The fields are what matter.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [serialized])
+
+  const handleSubmit = async (event?: FormEvent) => {
+    event?.preventDefault()
+    if (processing) {
+      return
+    }
+    const invalid = validate(target, data)
+    setProblem(invalid)
+    if (invalid) {
+      return
+    }
+
+    setProcessing(true)
+    draft.hold()
+    try {
+      await publish(target, data, threadPage)
+    } catch (error) {
+      // The draft is kept, so the user can try again.
+      setProcessing(false)
+      draft.release()
+      if (error instanceof ForumRequestError) {
+        setProblem(error.message)
+      } else {
+        reportError(error)
+        setProblem(PUBLISH_FAILED)
+      }
+      return
+    }
+    setProcessing(false)
+    draft.discard()
+    onPublished?.()
+  }
+
+  const error = problem
+
+  return (
+    <form
+      className={`${styles.composer} ${
+        variant === 'modal' ? '' : styles[variant]
+      }`}
+      onSubmit={handleSubmit}
+    >
+      <header className={styles.header}>
+        <div className={styles.heading}>
+          <h1 className={styles.title}>{headingFor(target)}</h1>
+          {target.kind !== 'new-thread' && (
+            <p className={styles.subtitle}>{target.thread.title}</p>
+          )}
+        </div>
+        <div className={styles.headerActions}>
+          <DraftIndicator status={draft.status} />
+          <button type="button" className="btn-default btn-s" onClick={onClose}>
+            {target.kind === 'edit' ? 'Cancel' : 'Close'}
+          </button>
+          <button
+            type="submit"
+            className="btn-primary btn-s"
+            disabled={processing}
+          >
+            {submitButtonLabel(target, processing)}
+          </button>
+        </div>
+      </header>
+
+      {error && (
+        <p className={styles.error} role="alert">
+          {error}
+        </p>
+      )}
+
+      {target.kind === 'new-thread' && (
+        <div className={styles.fields}>
+          <div className={styles.titleField}>
+            <label htmlFor="composer-title" className={styles.label}>
+              Title
+            </label>
+            <input
+              id="composer-title"
+              value={title ?? ''}
+              maxLength={255}
+              placeholder="What's your thread about?"
+              autoFocus
+              onChange={(event) => setField('title', event.target.value)}
+            />
+          </div>
+          <div>
+            <div className={styles.label} aria-hidden="true">
+              Category
+            </div>
+            <CategorySelect
+              categories={target.categories}
+              value={categoryId}
+              onChange={(id) => setField('categoryId', id)}
+            />
+          </div>
+          <div>
+            <div className={styles.label} aria-hidden="true">
+              Track (optional)
+            </div>
+            <TrackPicker
+              ariaLabel="Track (optional)"
+              generalLabel="General (no track)"
+              tracks={target.tracks}
+              value={trackSlug}
+              onChange={(slug) =>
+                setData((current) => ({
+                  ...current,
+                  trackSlug: slug,
+                  // An exercise belongs to one track.
+                  exerciseSlug: null,
+                }))
+              }
+            />
+          </div>
+          <div>
+            <div className={styles.label} aria-hidden="true">
+              Exercise (optional)
+            </div>
+            <ExerciseSelect
+              ariaLabel="Exercise (optional)"
+              trackSlug={trackSlug}
+              value={exerciseSlug}
+              onChange={(slug) => setField('exerciseSlug', slug)}
+            />
+          </div>
+        </div>
+      )}
+
+      <div className={styles.previewToggle} role="tablist">
+        <button
+          type="button"
+          role="tab"
+          aria-selected={!showPreview}
+          className={!showPreview ? styles.activeToggle : ''}
+          onClick={() => setShowPreview(false)}
+        >
+          Write
+        </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={showPreview}
+          className={showPreview ? styles.activeToggle : ''}
+          onClick={() => setShowPreview(true)}
+        >
+          Preview
+        </button>
+      </div>
+
+      <div
+        className={`${styles.panes} ${showPreview ? styles.showPreview : ''}`}
+      >
+        <div className={styles.editorPane}>
+          <MarkdownEditor
+            value={content}
+            autoFocus={target.kind !== 'new-thread'}
+            placeholder="Write in markdown. Paste or drop images to upload them, and type @ to mention someone."
+            onChange={(value) => setField('contentMarkdown', value)}
+            onSubmit={() => handleSubmit()}
+          />
+        </div>
+        <div className={styles.previewPane}>
+          <MarkdownPreview markdown={content} />
+        </div>
+      </div>
+    </form>
+  )
+}
+
+function DraftIndicator({ status }: { status: DraftStatus }) {
+  const labels: Record<DraftStatus, string> = {
+    idle: '',
+    saving: 'Saving draft…',
+    saved: 'Draft saved',
+    error: 'Draft not saved',
+  }
+  if (labels[status] === '') {
+    return null
+  }
+  return (
+    <span
+      className={`${styles.draftStatus} ${
+        status === 'error' ? styles.draftError : ''
+      }`}
+      aria-live="polite"
+    >
+      {labels[status]}
+    </span>
+  )
+}
+
+function draftKeyFor(target: ComposerTarget): DraftKey | null {
+  switch (target.kind) {
+    case 'new-thread':
+      return 'new-thread'
+    case 'reply':
+      return `reply-${target.thread.id}`
+    case 'edit':
+      return null
+  }
+}
+
+function headingFor(target: ComposerTarget): string {
+  switch (target.kind) {
+    case 'new-thread':
+      return 'New thread'
+    case 'reply':
+      return target.replyTo ? `Reply to ${target.replyTo.handle}` : 'Reply'
+    case 'edit':
+      return `Edit post #${target.post.number}`
+  }
+}
+
+function submitButtonLabel(
+  target: ComposerTarget,
+  submitting: boolean
+): string {
+  if (submitting) {
+    return target.kind === 'edit' ? 'Saving…' : 'Posting…'
+  }
+  switch (target.kind) {
+    case 'new-thread':
+      return 'Create thread'
+    case 'reply':
+      return 'Post reply'
+    case 'edit':
+      return 'Save changes'
+  }
+}
+
+function initialData(
+  target: ComposerTarget,
+  draft: ForumDraft | null
+): ComposerData {
+  if (draft) {
+    return {
+      title: draft.title ?? '',
+      categoryId: draft.categoryId ?? null,
+      trackSlug: knownTrack(target, draft.trackSlug),
+      exerciseSlug: knownTrack(target, draft.trackSlug)
+        ? draft.exerciseSlug ?? null
+        : null,
+      contentMarkdown: draft.contentMarkdown ?? '',
+    }
+  }
+  return {
+    title: '',
+    categoryId:
+      target.kind === 'new-thread' ? target.initialCategoryId ?? null : null,
+    trackSlug:
+      target.kind === 'new-thread'
+        ? knownTrack(target, target.initialTrackSlug)
+        : null,
+    exerciseSlug:
+      target.kind === 'new-thread' &&
+      knownTrack(target, target.initialTrackSlug)
+        ? target.initialExerciseSlug ?? null
+        : null,
+    contentMarkdown: initialContent(target),
+  }
+}
+
+// A track slug from a link or an old draft is only used if the track is one the
+// composer offers.
+function knownTrack(
+  target: ComposerTarget,
+  slug: string | null | undefined
+): string | null {
+  if (target.kind !== 'new-thread' || !slug) {
+    return null
+  }
+  return target.tracks.some((track) => track.slug === slug) ? slug : null
+}
+
+function initialContent(target: ComposerTarget): string {
+  switch (target.kind) {
+    case 'new-thread':
+      return ''
+    case 'reply':
+      return target.replyTo ? replyMention(target.replyTo.handle) : ''
+    case 'edit':
+      return target.initialMarkdown
+  }
+}
+
+function validate(
+  target: ComposerTarget,
+  { title, categoryId, contentMarkdown }: ComposerData
+): string | null {
+  if (target.kind === 'new-thread') {
+    if ((title ?? '').trim().length < 5) {
+      return 'Give your thread a title of at least 5 characters.'
+    }
+    if (categoryId === null) {
+      return 'Choose a category for your thread.'
+    }
+  }
+  if (contentMarkdown.trim() === '') {
+    return 'Write something before posting.'
+  }
+  return null
+}
+
+// Sends the post to the API and updates the page it was written on. A new
+// thread is shown by visiting it.
+async function publish(
+  target: ComposerTarget,
+  data: ComposerData,
+  threadPage: ThreadPageUpdates
+): Promise<void> {
+  const { contentMarkdown } = data
+  switch (target.kind) {
+    case 'new-thread': {
+      const { thread } = await createThread({
+        title: (data.title ?? '').trim(),
+        categoryId: data.categoryId,
+        trackSlug: data.trackSlug,
+        exerciseSlug: data.exerciseSlug,
+        contentMarkdown,
+      })
+      router.visit(threadPath(thread))
+      return
+    }
+    case 'reply':
+      threadPage.postAdded(
+        await createPost(
+          target.thread.id,
+          contentMarkdown,
+          target.replyTo?.id ?? null
+        )
+      )
+      return
+    case 'edit':
+      threadPage.postChanged(
+        (await updatePost(target.post.id, contentMarkdown)).post
+      )
+      return
+  }
+}

@@ -1,0 +1,315 @@
+import { camelizeKeys, decamelizeKeys } from 'humps'
+import { sendRequest } from '@/utils/send-request'
+import type {
+  DraftKey,
+  ForumDraft,
+  ForumExercise,
+  ForumPost,
+  ForumThread,
+  ForumUser,
+  PostRevision,
+  ThreadViewerState,
+} from '@/components/forum/types'
+
+// The forum's JSON endpoints, for things that aren't a page visit.
+
+const BASE = '/api/v2/forum'
+
+// The API takes and returns snake_case keys, and the forum's types use
+// camelCase, as the page props do. sendRequest already camelizes the response,
+// but humps writes "content_html" as "contentHtml" and Rails writes it as
+// "contentHTML" in page props (it has HTML as an acronym). So the response is
+// decamelized and camelized again with Rails' spelling, to give a post the same
+// keys whether it came from a page or from the API.
+async function request<T>(
+  method: string,
+  path: string,
+  body: unknown = null
+): Promise<T> {
+  const { fetch } = sendRequest({
+    endpoint: `${BASE}${path}`,
+    method,
+    body:
+      body === null
+        ? null
+        : JSON.stringify(decamelizeKeys(body as Record<string, unknown>)),
+  })
+  return camelizeKeys(decamelizeKeys(await fetch), (key, convert) =>
+    convert(key).replace(/Html(?=[A-Z]|$)/, 'HTML')
+  ) as unknown as T
+}
+
+export async function fetchPostRevisions(
+  postId: number
+): Promise<PostRevision[]> {
+  const { revisions } = await request<{ revisions: PostRevision[] }>(
+    'GET',
+    `/posts/${postId}/revisions`
+  )
+  return revisions
+}
+
+// Both return the post's new number of likes.
+export async function likePost(postId: number): Promise<number> {
+  const { likesCount } = await request<{ likesCount: number }>(
+    'POST',
+    `/posts/${postId}/like`
+  )
+  return likesCount
+}
+
+export async function unlikePost(postId: number): Promise<number> {
+  const { likesCount } = await request<{ likesCount: number }>(
+    'DELETE',
+    `/posts/${postId}/like`
+  )
+  return likesCount
+}
+
+export async function updateReading(
+  threadId: number,
+  lastReadPostNumber: number
+): Promise<void> {
+  await request('PATCH', `/threads/${threadId}/reading`, {
+    postNumber: lastReadPostNumber,
+  })
+}
+
+// For navigator.sendBeacon.
+export function threadViewsUrl(threadId: number): string {
+  return `${BASE}/threads/${threadId}/views`
+}
+
+export function draftUrl(key: DraftKey): string {
+  return `${BASE}/drafts/${key}`
+}
+
+export async function saveDraft(
+  key: DraftKey,
+  draft: ForumDraft
+): Promise<void> {
+  await request('PUT', `/drafts/${key}`, draft)
+}
+
+export async function deleteDraft(key: DraftKey): Promise<void> {
+  await request('DELETE', `/drafts/${key}`)
+}
+
+export interface Upload {
+  url: string
+  filename: string
+  // The image as markdown, ready to insert.
+  markdown: string
+}
+
+// Thrown when the server refuses a file, with the reason to show, such as
+// "must be a valid SVG image".
+export class UploadRejectedError extends Error {}
+
+// sendRequest always sends JSON, so this doesn't use it.
+export async function uploadImage(file: File): Promise<Upload> {
+  const body = new FormData()
+  body.append('file', file)
+  const response = await fetch(`${BASE}/uploads`, {
+    method: 'POST',
+    body,
+    headers: { accept: 'application/json' },
+  })
+  if (!response.ok) {
+    const reason = await uploadRejection(response)
+    throw reason ? new UploadRejectedError(reason) : response
+  }
+  const { upload } = await response.json()
+  return upload
+}
+
+async function uploadRejection(response: Response): Promise<string | null> {
+  if (response.status !== 400) {
+    return null
+  }
+  try {
+    const { error } = await response.json()
+    return error?.errors?.file?.[0] ?? null
+  } catch {
+    return null
+  }
+}
+
+export async function previewMarkdown(markdown: string): Promise<string> {
+  const { html } = await request<{ html: string }>(
+    'POST',
+    '/markdown/preview',
+    { contentMarkdown: markdown }
+  )
+  return html
+}
+
+export async function autocompleteUsers(query: string): Promise<ForumUser[]> {
+  const { users } = await request<{ users: ForumUser[] }>(
+    'GET',
+    `/users/autocomplete?q=${encodeURIComponent(query)}`
+  )
+  return users
+}
+
+// Thrown when a write is refused, with the reason to show the user, such as
+// "Title is too short (minimum is 5 characters)".
+export class ForumRequestError extends Error {}
+
+const TOO_FAST = "You've gone too fast. Please wait a little and try again."
+
+// Turns a refused write into a ForumRequestError. Failures with no reason to
+// show, such as a network error or a 500, are thrown as they are.
+async function write<T>(
+  method: string,
+  path: string,
+  body: unknown = null
+): Promise<T> {
+  try {
+    return await request<T>(method, path, body)
+  } catch (error) {
+    throw (await refusalFrom(error)) ?? error
+  }
+}
+
+async function refusalFrom(error: unknown): Promise<ForumRequestError | null> {
+  if (!(error instanceof Response)) {
+    return null
+  }
+  if (error.status === 429) {
+    return new ForumRequestError(TOO_FAST)
+  }
+  try {
+    const { error: reason } = await error.clone().json()
+    const [field, messages] =
+      Object.entries<string[]>(reason.errors ?? {})[0] ?? []
+    if (field) {
+      return new ForumRequestError(`${humanize(field)} ${messages[0]}`)
+    }
+    return reason.message ? new ForumRequestError(reason.message) : null
+  } catch {
+    return null
+  }
+}
+
+// "content_markdown" is shown as "Content markdown".
+function humanize(field: string): string {
+  const words = field.replace(/_/g, ' ')
+  return words.charAt(0).toUpperCase() + words.slice(1)
+}
+
+export interface NewThreadData {
+  title: string
+  categoryId: number | null
+  trackSlug: string | null
+  exerciseSlug: string | null
+  contentMarkdown: string
+}
+
+export function createThread(data: NewThreadData): Promise<{
+  thread: ForumThread
+}> {
+  return write('POST', '/threads', data)
+}
+
+// A moderator changes where a thread belongs. Only the keys given change, and a
+// null trackSlug clears the track (and so the exercise).
+export interface ThreadKeysChange {
+  categoryId?: number
+  trackSlug?: string | null
+  exerciseSlug?: string | null
+}
+
+export function updateThreadKeys(
+  threadId: number,
+  change: ThreadKeysChange
+): Promise<{ thread: ForumThread }> {
+  return write('PATCH', `/threads/${threadId}`, change)
+}
+
+// Both return whether the user is now watching the thread.
+export async function watchThread(threadId: number): Promise<boolean> {
+  const { isWatching } = await write<{ isWatching: boolean }>(
+    'POST',
+    `/threads/${threadId}/watch`
+  )
+  return isWatching
+}
+
+export async function unwatchThread(threadId: number): Promise<boolean> {
+  const { isWatching } = await write<{ isWatching: boolean }>(
+    'DELETE',
+    `/threads/${threadId}/watch`
+  )
+  return isWatching
+}
+
+// The exercises that the composer and the moderator's dropdown offer.
+export async function fetchTrackExercises(
+  trackSlug: string
+): Promise<ForumExercise[]> {
+  const { exercises } = await request<{ exercises: ForumExercise[] }>(
+    'GET',
+    `/tracks/${encodeURIComponent(trackSlug)}/exercises`
+  )
+  return exercises
+}
+
+// A thread can only be deleted by its author, until someone else replies.
+// Deleting the opening post is the same thing.
+export function deleteThread(threadId: number): Promise<{
+  thread: ForumThread
+}> {
+  return write('DELETE', `/threads/${threadId}`)
+}
+
+export interface ReplyResult {
+  post: ForumPost
+  thread: ForumThread
+  // What the writer can do with the new post.
+  viewerState: ThreadViewerState
+}
+
+export function createPost(
+  threadId: number,
+  contentMarkdown: string,
+  replyToPostId: number | null
+): Promise<ReplyResult> {
+  return write('POST', `/threads/${threadId}/posts`, {
+    contentMarkdown,
+    replyToPostId,
+  })
+}
+
+export function updatePost(
+  postId: number,
+  contentMarkdown: string
+): Promise<{ post: ForumPost }> {
+  return write('PATCH', `/posts/${postId}`, { contentMarkdown })
+}
+
+// The post comes back as the placeholder that the thread page shows. This is
+// for replies. The opening post is deleted with deleteThread.
+export function deletePost(postId: number): Promise<{
+  post: ForumPost
+  thread: ForumThread
+}> {
+  return write('DELETE', `/posts/${postId}`)
+}
+
+export interface ResolutionResult {
+  thread: ForumThread
+  // The posts whose isResolution changed.
+  posts: ForumPost[]
+}
+
+export function markResolution(
+  threadId: number,
+  postId: number
+): Promise<ResolutionResult> {
+  return write('PATCH', `/threads/${threadId}/resolution`, { postId: postId })
+}
+
+export function unmarkResolution(threadId: number): Promise<ResolutionResult> {
+  return write('DELETE', `/threads/${threadId}/resolution`)
+}

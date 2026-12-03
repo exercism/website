@@ -56,6 +56,39 @@ class RackAttackTest < Webhooks::BaseTestCase
     end
   end
 
+  test "the forum's composer preview allows 120 requests a minute" do
+    freeze_time do
+      setup_user
+
+      120.times do
+        post api_forum_markdown_preview_path, params: { content_markdown: "x" }, headers: @headers, as: :json
+        assert_response :ok
+      end
+
+      post api_forum_markdown_preview_path, params: { content_markdown: "x" }, headers: @headers, as: :json
+      assert_response :too_many_requests
+    end
+  end
+
+  test "the forum's deletes and resolution changes allow 10 requests a minute" do
+    freeze_time do
+      setup_user
+
+      10.times do
+        delete api_forum_post_path(0), headers: @headers, as: :json
+        assert_response :not_found
+      end
+
+      10.times do
+        patch api_forum_thread_resolution_path(0), headers: @headers, as: :json
+        assert_response :not_found
+      end
+
+      patch api_forum_thread_resolution_path(0), headers: @headers, as: :json
+      assert_response :too_many_requests
+    end
+  end
+
   test "rate limit uses route, not path for throttling" do
     freeze_time do
       user = create :user

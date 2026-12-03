@@ -1,0 +1,20 @@
+.button {
+    position: absolute;
+    transform: translateX(-50%);
+    z-index: 60;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px;
+    border-radius: 6px;
+    background: var(--textColor1);
+    color: var(--backgroundColorA);
+    font-size: 14px;
+    font-weight: 500;
+    box-shadow: var(--box-shadow-lg);
+}
+
+.icon {
+    width: 14px;
+    height: 14px;
+}

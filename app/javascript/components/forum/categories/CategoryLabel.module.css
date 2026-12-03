@@ -1,0 +1,21 @@
+.label {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--textColor5);
+
+    &::before {
+        content: "";
+        flex-shrink: 0;
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: var(--tone);
+    }
+
+    &:hover {
+        color: var(--colorPurpleToBrightPurple);
+    }
+}

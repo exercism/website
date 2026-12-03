@@ -10,7 +10,7 @@ When you learn something new about working in this repo, record it here if it is
 
 Exercism Website is a Ruby on Rails app (Ruby 4.0.7) with a React/TypeScript frontend. The two halves meet through server-rendered HAML views that mount React components and pass props as JSON:
 
-- **Backend**: Rails controllers stay thin and delegate business logic to Mandate **commands** in `app/commands/`. Data leaving the app is shaped by **serializers** (`docs/context/serializers.md`) and **assemblers** (`docs/context/assemblers.md`) so API and SSR responses stay consistent.
+- **Backend**: Rails controllers stay thin and delegate business logic to Mandate **commands** in `app/commands/`. Data leaving the app is shaped by **serializers** (`docs/context/serializers.md`). **Assemblers** (`docs/context/assemblers.md`) are only for data that a page and an API endpoint both use.
 - **View layer**: HAML templates in `app/views/` render **ViewComponents** (server-side, encapsulated logic, see `docs/context/view-components.md`) and mount **React components** (`app/javascript/components/`, `docs/context/react-components.md`).
 - **Frontend**: React/TypeScript in `app/javascript/`, styled with PostCSS + Tailwind (`app/css/`, `tailwind.config.js`), built with esbuild (`app/javascript/esbuild.js`).
 - **Routing**: three surfaces: standard user-facing routes, `/api` (Bearer-auth public/CLI/frontend endpoints, `config/routes/api.rb`), and `/spi` (internal AWS Lambda callbacks, no app-level auth, `config/routes/spi.rb`).
@@ -24,6 +24,7 @@ For comprehensive documentation about the application architecture, setup, and p
 - `commands.md` - Mandate command pattern documentation
 - `API.md` - API architecture and authentication patterns
 - `SPI.md` - Internal service endpoints
+- `forum.md` - Exercism's forum and its Inertia pages
 - `testing/` - Comprehensive testing patterns and examples
   - `testing/screenshots.md` - Screenshot generation and visual testing with AI analysis
 - And more component-specific documentation
@@ -110,6 +111,13 @@ rm -rf .built-assets/              # Clear asset cache if needed
 - `/spi` routes for internal AWS Lambda services
 - Always use Bearer token authentication for API
 - Delegate business logic to commands, keep controllers thin
+
+**Forum:**
+
+- Exercism's forum lives in the `Forum` namespace with `forum_` tables, and its pages are Inertia pages. `docs/context/forum.md` describes how it is laid out. Inside that namespace `Thread` means `Forum::Thread`, so write `::Thread` for Ruby's. `Discourse::RetrieveThreads` still reads the old Discourse forum.
+- `Forum.staff?(user)` decides who counts as forum staff (staff-only categories, marking any thread's solution).
+- Search uses MySQL `FULLTEXT` indexes. InnoDB indexes rows only when their transaction commits, so search tests set `self.use_transactional_tests = false` and clean up after themselves.
+- `bin/rails forum:seed_dev` replaces the forum's development data with sample threads.
 
 **Access levels:**
 

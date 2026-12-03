@@ -1,0 +1,5 @@
+/* The site's cover modal has padding that the composer doesn't need. */
+.content {
+    height: 100%;
+    padding: 0 !important;
+}

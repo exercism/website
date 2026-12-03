@@ -45,10 +45,10 @@ class Forum::SerializePostTest < ActiveSupport::TestCase
       assert_equal 0, data[:likes_count]
     end
 
-    staff_view = Forum::SerializePost.(deleted, create(:user, :maintainer_admin))
-    assert staff_view[:is_deleted]
-    assert_equal "Secret", staff_view[:content_markdown]
-    assert_equal deleted.user.handle, staff_view[:author][:handle]
+    moderator_view = Forum::SerializePost.(deleted, create(:user, roles: [:moderator]))
+    assert moderator_view[:is_deleted]
+    assert_equal "Secret", moderator_view[:content_markdown]
+    assert_equal deleted.user.handle, moderator_view[:author][:handle]
   end
 
   test "a reply to a deleted post still links to it" do

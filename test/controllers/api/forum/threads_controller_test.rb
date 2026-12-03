@@ -58,11 +58,11 @@ class API::Forum::ThreadsControllerTest < API::BaseTestCase
     assert_equal 0, Forum::Thread.count
   end
 
-  test "create lets staff post into a staff-only category" do
-    setup_user create(:user, roles: [:maintainer_admin])
+  test "create lets moderators post into a staff-only category" do
+    setup_user create(:user, roles: [:moderator])
 
     post api_forum_threads_path, params: {
-      category_id: create(:forum_category, :staff_only).id, title: "Staff thread", content_markdown: "x"
+      category_id: create(:forum_category, :staff_only).id, title: "Moderators thread", content_markdown: "x"
     }, headers: @headers, as: :json
 
     assert_response :created
@@ -139,15 +139,15 @@ class API::Forum::ThreadsControllerTest < API::BaseTestCase
     refute thread.reload.deleted?
   end
 
-  test "staff can't delete someone else's thread" do
-    setup_user create(:user, roles: [:maintainer_admin])
+  test "moderators can delete someone else's thread" do
+    setup_user create(:user, roles: [:moderator])
     thread = create :forum_thread
     create(:forum_post, thread:, user: thread.user)
 
     delete api_forum_thread_path(thread), headers: @headers, as: :json
 
-    assert_response :forbidden
-    refute thread.reload.deleted?
+    assert_response :ok
+    assert thread.reload.deleted?
   end
 
   test "delete 404s for a staff-only thread" do

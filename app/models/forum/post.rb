@@ -9,7 +9,7 @@ class Forum::Post < ApplicationRecord
   has_many :likes, class_name: "Forum::Like", dependent: :destroy
 
   # A deleted reply stays in its place as a placeholder, as on Discourse. Only
-  # staff can see what it said. Its number stays taken, so links still work.
+  # moderators can see what it said. Its number stays taken, so links still work.
   scope :not_deleted, -> { where(deleted_at: nil) }
 
   validates :content_markdown, presence: true, length: { maximum: 100_000 }
@@ -22,17 +22,21 @@ class Forum::Post < ApplicationRecord
   def deleted? = deleted_at.present?
   def author?(user) = user.present? && user.id == user_id
 
-  # Only staff can see what a deleted post says. Everyone else sees a placeholder.
-  def content_visible_to?(user) = thread.visible_to?(user) && (!deleted? || Forum.staff?(user))
+  # Only moderators can see what a deleted post says. Everyone else sees a placeholder.
+  def content_visible_to?(user) = thread.visible_to?(user) && (!deleted? || Forum.moderator?(user))
 
-  def editable_by?(user) = author?(user) && !deleted? && !thread.deleted? && thread.accepts_edits_from?(user)
+  # Authors can edit their posts. Moderators can edit anyone's, closed threads included.
+  def editable_by?(user)
+    (author?(user) || Forum.moderator?(user)) && !deleted? && !thread.deleted? && thread.accepts_edits_from?(user)
+  end
 
-  # Authors can delete their replies even in closed threads. Deleting the
-  # opening post deletes the thread, so the thread's rule applies to it.
+  # Authors can delete their replies even in closed threads, and moderators can
+  # delete anyone's. Deleting the opening post deletes the thread, so the
+  # thread's rule applies to it.
   def deletable_by?(user)
     return thread.deletable_by?(user) if number == 1
 
-    author?(user) && !deleted? && !thread.deleted?
+    (author?(user) || Forum.moderator?(user)) && !deleted? && !thread.deleted?
   end
 
   def resolution? = thread.resolution_post_id == id

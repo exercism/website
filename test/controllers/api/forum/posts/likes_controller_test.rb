@@ -46,7 +46,7 @@ class API::Forum::Posts::LikesControllerTest < API::BaseTestCase
 
   test "a post in a deleted thread can't be liked, even by staff" do
     thread = create :forum_thread, deleted_at: Time.current
-    setup_user(create(:user, roles: [:maintainer_admin]))
+    setup_user(create(:user, roles: [:moderator]))
     post_record = create(:forum_post, thread:)
 
     post api_forum_post_like_path(post_record), headers: @headers, as: :json

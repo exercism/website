@@ -33,7 +33,7 @@ class Forum::CategoriesControllerTest < ActionDispatch::IntegrationTest
     assert_response :not_found
   end
 
-  test "a staff-only category is a 404 for everyone but staff, and never cached" do
+  test "a staff-only category is a 404 for everyone but moderators, and never cached" do
     Forum::CategoriesController.any_instance.expects(:cache_public_action!).never
     create :forum_category, :staff_only, slug: "staff"
 
@@ -48,7 +48,7 @@ class Forum::CategoriesControllerTest < ActionDispatch::IntegrationTest
   test "staff can see a staff-only category" do
     category = create :forum_category, :staff_only, slug: "staff"
     thread = create(:forum_thread, category:)
-    sign_in! create(:user, roles: [:maintainer_admin])
+    sign_in! create(:user, roles: [:moderator])
 
     get forum_category_path("staff")
 

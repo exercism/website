@@ -15,7 +15,8 @@ class Forum::SerializeThreadViewerStateTest < ActiveSupport::TestCase
       liked_post_ids: [theirs.id],
       editable_post_ids: [first.id, reply.id],
       deletable_post_ids: [reply.id],
-      can_mark_resolution: true
+      can_mark_resolution: true,
+      can_reply: true
     }, Forum::SerializeThreadViewerState.(thread, Forum::Post::RetrieveForThread.(thread), user))
   end
 
@@ -30,6 +31,23 @@ class Forum::SerializeThreadViewerStateTest < ActiveSupport::TestCase
     assert_empty actual[:editable_post_ids]
     assert_equal [reply.id], actual[:deletable_post_ids]
     refute actual[:can_mark_resolution]
+  end
+
+  test "a moderator can edit and reply in a closed thread" do
+    moderator = create :user, roles: [:moderator]
+    thread = create :forum_thread, closed_at: Time.current
+    post = create(:forum_post, thread:)
+
+    actual = Forum::SerializeThreadViewerState.(thread, [post], moderator)
+
+    assert_equal [post.id], actual[:editable_post_ids]
+    assert actual[:can_reply]
+  end
+
+  test "nobody else can reply in a closed thread" do
+    thread = create :forum_thread, closed_at: Time.current
+
+    refute Forum::SerializeThreadViewerState.(thread, [], create(:user))[:can_reply]
   end
 
   test "nil for a signed-out visitor" do

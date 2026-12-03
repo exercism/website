@@ -39,7 +39,9 @@ export function PostActions({ post, thread, viewerState }: PostActionsProps) {
     !isOpeningPost &&
     !post.isDeleted &&
     !thread.isDeleted
-  const canReply = !thread.isClosed && !thread.isDeleted && !post.isDeleted
+  const canReply =
+    (viewerState?.canReply ?? (!thread.isClosed && !thread.isDeleted)) &&
+    !post.isDeleted
 
   const toggleResolution = async () => {
     setBusy(true)

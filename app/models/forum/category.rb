@@ -14,7 +14,7 @@ class Forum::Category < ApplicationRecord
       where("parents_forum_categories.id IS NULL OR parents_forum_categories.staff_only = FALSE")
   }
 
-  scope :visible_to, ->(user) { Forum.staff?(user) ? all : public_only }
+  scope :visible_to, ->(user) { Forum.moderator?(user) ? all : public_only }
 
   validates :name, presence: true
   validates :slug, presence: true, format: { with: /\A[a-z0-9-]+\z/ }
@@ -27,7 +27,7 @@ class Forum::Category < ApplicationRecord
 
   def staff_only? = self[:staff_only] || !!parent&.staff_only?
   def public? = !staff_only?
-  def visible_to?(user) = public? || Forum.staff?(user)
+  def visible_to?(user) = public? || Forum.moderator?(user)
 
   # The path below /forum/c/, such as "programming/ruby".
   def path_slug = parent ? "#{parent.slug}/#{slug}" : slug

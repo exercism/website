@@ -34,10 +34,10 @@ describe('CategorySidebar', () => {
     )
 
     expect(screen.getByRole('link', { name: /Moderation/ })).toHaveTextContent(
-      'Staff'
+      'Moderators'
     )
     expect(screen.getByRole('link', { name: /General/ })).not.toHaveTextContent(
-      'Staff'
+      'Moderators'
     )
   })
 

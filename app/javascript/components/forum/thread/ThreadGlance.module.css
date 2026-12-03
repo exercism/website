@@ -24,6 +24,7 @@
     grid-template-columns: 88px minmax(0, 1fr);
     gap: 8px 12px;
     font-size: 14px;
+    line-height: 1.4;
 
     dt {
         color: var(--textColor6);
@@ -41,6 +42,27 @@
     @media (min-width: 720px) {
         grid-template-columns: 96px minmax(0, 1fr);
         row-gap: 12px;
+    }
+}
+
+/* Moderators' dropdowns, each under its label at the box's full width. */
+.editor {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    font-size: 14px;
+
+    dt {
+        color: var(--textColor6);
+    }
+
+    dd {
+        min-width: 0;
+        margin-bottom: 8px;
+    }
+
+    dd:last-child {
+        margin-bottom: 0;
     }
 }
 

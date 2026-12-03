@@ -11,6 +11,13 @@ import type {
 import { TrackPicker } from '@/components/forum/common/TrackPicker'
 import { THREAD_LIST_PROPS } from '@/utils/forum/partial-reloads'
 import { threadListPath } from '@/utils/forum/urls'
+import { CategoryIcon } from '../categories/CategoryIcon'
+import {
+  categoryKind,
+  toneClass,
+  type CategoryKind,
+} from '../categories/category-tone'
+import { ChevronDownIcon } from '../icons'
 import styles from './ThreadFilters.module.css'
 
 interface ThreadFiltersProps {
@@ -54,6 +61,7 @@ export function ThreadFilters({
         onClick={() => setOpen(!open)}
       >
         Categories and filters
+        <ChevronDownIcon className={styles.toggleIcon} />
       </button>
       <div
         id="forum-category-cards"
@@ -65,6 +73,7 @@ export function ThreadFilters({
           description="Everything, newest activity first."
           count={counts.all}
           current={category === null}
+          kind="all"
         />
         {categories.map((cat) => {
           const isSelected = selectedTop?.id === cat.id
@@ -78,6 +87,7 @@ export function ThreadFilters({
               count={counts.categories[cat.id] ?? 0}
               current={isSelected}
               moderatorsOnly={cat.isStaffOnly}
+              kind={categoryKind(cat)}
             >
               {isSelected && areas.length > 0 && (
                 <div
@@ -104,7 +114,6 @@ export function ThreadFilters({
                 <div className={styles.track}>
                   <TrackPicker
                     ariaLabel="Track"
-                    size="multi"
                     anyLabel="Any track"
                     generalLabel="General (no track)"
                     tracks={tracks}
@@ -138,6 +147,8 @@ interface CardProps {
   count: number
   current: boolean
   moderatorsOnly?: boolean
+  // Picks the icon and colour. "all" is All threads.
+  kind: CategoryKind | 'all'
   children?: React.ReactNode
 }
 
@@ -148,10 +159,15 @@ function Card({
   count,
   current,
   moderatorsOnly,
+  kind,
   children,
 }: CardProps) {
   return (
-    <div className={`${styles.card} ${current ? styles.current : ''}`}>
+    <div
+      className={`${styles.card} ${current ? styles.current : ''} ${toneClass(
+        kind
+      )}`}
+    >
       <Link
         href={href}
         only={THREAD_LIST_PROPS}
@@ -159,6 +175,9 @@ function Card({
         className={styles.cardLink}
         aria-current={current ? 'page' : undefined}
       >
+        <span className={styles.icon}>
+          <CategoryIcon kind={kind} />
+        </span>
         <span className={styles.cardText}>
           <span className={styles.cardHead}>
             <span className={styles.name}>

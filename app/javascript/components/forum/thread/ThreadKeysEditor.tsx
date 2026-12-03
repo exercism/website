@@ -14,6 +14,7 @@ import type {
 } from '@/components/forum/types'
 import { ExerciseSelect } from '../composer/ExerciseSelect'
 import { TrackPicker } from '../common/TrackPicker'
+import fields from '../common/Fields.module.css'
 
 type Moderation = NonNullable<ThreadsShowProps['moderation']>
 
@@ -52,7 +53,7 @@ export function ThreadKeysEditor({
   return (
     <>
       <dt>Category</dt>
-      <dd>
+      <dd className={fields.select}>
         <div className="c-select">
           <select
             aria-label="Category"

@@ -6,26 +6,42 @@
 
 /* On a phone the cards fold behind this button. */
 .toggle {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
     min-height: 44px;
     padding: 0 16px;
     border: 1px solid var(--borderColor6);
     border-radius: 8px;
     background: var(--backgroundColorA);
+    box-shadow: 0 1px 2px rgb(0 0 0 / 0.04);
     font-size: 15px;
-    font-weight: 500;
+    font-weight: 600;
     color: var(--textColor1);
-    text-align: start;
     cursor: pointer;
+
+    &[aria-expanded="true"] .toggleIcon {
+        transform: rotate(180deg);
+    }
 
     @media (min-width: 960px) {
         display: none;
     }
 }
 
+.toggleIcon {
+    flex-shrink: 0;
+    width: 18px;
+    height: 18px;
+    color: var(--textColor6);
+    transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
 .cards {
     display: none;
     flex-direction: column;
-    gap: 10px;
+    gap: 8px;
 
     @media (min-width: 960px) {
         display: flex;
@@ -40,22 +56,54 @@
     background: var(--backgroundColorA);
     border: 1px solid var(--borderColor7);
     border-radius: 12px;
+    transition: border-color 0.15s ease-out;
+
+    &:hover {
+        border-color: var(--borderColor6);
+    }
 }
 
-.current {
+.current,
+.current:hover {
     border-color: var(--colorPurpleToBrightPurple);
-    box-shadow: 0 0 0 2px var(--backgroundColorBtnSecondaryHover);
+    background: color-mix(
+        in srgb,
+        var(--colorPurpleToBrightPurple) 5%,
+        var(--backgroundColorA)
+    );
 }
 
 .cardLink {
-    display: block;
-    padding: 14px 16px;
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 12px 14px;
     color: var(--textColor1);
+    border-radius: 12px;
+}
+
+/* The category's icon on a tint of its colour. */
+.icon {
+    flex-shrink: 0;
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    background: color-mix(in srgb, var(--tone) 14%, transparent);
+    color: var(--tone);
+
+    svg {
+        width: 18px;
+        height: 18px;
+    }
 }
 
 .cardText {
     display: block;
+    flex: 1;
     min-width: 0;
+    padding-top: 1px;
 }
 
 .cardHead {
@@ -68,11 +116,27 @@
     flex: 1;
     font-size: 15px;
     font-weight: 600;
+    line-height: 1.35;
+    text-wrap: balance;
 }
 
 .count {
-    font-size: 13px;
-    color: var(--textColor6);
+    flex-shrink: 0;
+    min-width: 24px;
+    padding: 0 7px;
+    border-radius: 999px;
+    background: var(--backgroundColorD);
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 20px;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+    color: var(--textColor5);
+}
+
+.current .count {
+    background: #604fcd;
+    color: #fff;
 }
 
 .description {
@@ -97,7 +161,7 @@
     display: flex;
     flex-wrap: wrap;
     gap: 6px;
-    padding: 0 16px 14px;
+    padding: 2px 14px 14px;
 }
 
 .area {
@@ -109,11 +173,16 @@
     border-radius: 999px;
     font-size: 13px;
     color: var(--textColor1);
+    transition: border-color 0.15s ease-out;
+
+    &:hover {
+        border-color: var(--colorPurpleToBrightPurple);
+    }
 }
 
 .areaOn {
-    border-color: var(--colorPurpleToBrightPurple);
-    background: var(--colorPurpleToBrightPurple);
+    border-color: #604fcd;
+    background: #604fcd;
     color: #fff;
 }
 
@@ -121,13 +190,12 @@
     display: flex;
     align-items: center;
     gap: 8px;
-    padding: 0 16px 14px;
+    padding: 0 14px 14px;
     font-size: 13px;
     color: var(--textColor6);
 
-    select {
+    > * {
         flex: 1;
         min-width: 0;
-        min-height: 40px;
     }
 }

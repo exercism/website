@@ -76,8 +76,10 @@ class ForumDevSeed
     threads = thread_specs(upload.url)
     threads.each_with_index do |spec, idx|
       # Spread the threads over the last six weeks, oldest first, so that the
-      # most recent few count as "new".
-      started_at = (42 - (idx * 1.4)).days.ago.change(hour: 9 + (idx % 10))
+      # most recent few count as "new". The newest starts two days ago, so its
+      # replies (five hours apart) are still in the past.
+      days_ago = 42 - (idx * 40.0 / [threads.size - 1, 1].max)
+      started_at = days_ago.days.ago.change(hour: 9 + (idx % 10))
       thread = Forum::Thread::Create.(
         user(spec[:by]), @categories.fetch(spec[:category]), spec[:title], spec[:body],
         track: track_for(spec[:track]), exercise: exercise_for(spec[:track], spec[:exercise])

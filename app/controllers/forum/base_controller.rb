@@ -3,7 +3,6 @@
 class Forum::BaseController < ApplicationController
   skip_before_action :authenticate_user!
   skip_before_action :ensure_onboarded!
-  before_action :keep_inertia_response_private!
 
   inertia_share do
     {
@@ -13,17 +12,22 @@ class Forum::BaseController < ApplicationController
   end
 
   private
-  # An Inertia visit to a page's URL gets JSON, and Cloudflare doesn't vary on
-  # its headers. If the JSON were cached, it could be served as the page.
-  def keep_inertia_response_private!
-    response.headers["Cache-Control"] = "private, no-store" if request.inertia?
-  end
-
   # Nothing purges these pages, so a signed-out visitor's copy can be this old.
   # cache_public_action! does nothing for a signed-in user, so pages with their
   # data, or with staff-only content, are never public.
   def cache_public_page!
     cache_public_action!(edge_ttl: 10.minutes) unless request.inertia?
+  end
+
+  # The head tags for a forum page. A page's canonical URL is its path without
+  # the query string, so ?page= and ?order= don't make duplicates. Search
+  # passes nil, because its URLs hold whatever a visitor typed.
+  def forum_meta(title, description: nil, canonical_path: request.path)
+    page_meta(
+      title: "#{title} | Exercism",
+      description:,
+      canonical_url: canonical_path && "#{request.base_url}#{canonical_path}"
+    )
   end
 
   # A thread in a staff-only category is reported as missing to everyone

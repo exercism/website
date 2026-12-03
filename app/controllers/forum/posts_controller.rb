@@ -6,7 +6,8 @@ class Forum::PostsController < Forum::BaseController
   def new
     reply_to = @thread.posts.not_deleted.includes(:user).find_by(number: params[:to]) if params[:to].present?
 
-    render inertia: "Forum/Posts/New", props: {
+    render_inertia "Forum/Posts/New", props: {
+      meta: forum_meta("Reply"),
       thread: Forum::SerializeThread.(@thread),
       reply_to: reply_to && { id: reply_to.id, number: reply_to.number, handle: reply_to.user.handle },
       draft: reply_draft

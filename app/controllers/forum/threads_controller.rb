@@ -5,9 +5,11 @@ class Forum::ThreadsController < Forum::BaseController
   before_action -> { use_thread!(params[:id]) }, only: :show
   before_action :redirect_to_canonical_slug!, only: :show
   before_action :cache_public_page!, only: :show
+  inertia_ssr! only: :show
 
   def show
-    render inertia: "Forum/Threads/Show", props: {
+    render_inertia "Forum/Threads/Show", props: {
+      meta: forum_meta(@thread.title, canonical_path: forum_thread_path(@thread.slug, @thread)),
       thread: -> { Forum::SerializeThread.(@thread) },
       posts: -> { serialize_posts },
       viewer_state: -> { Forum::SerializeThreadViewerState.(@thread, posts, current_user) },
@@ -18,7 +20,8 @@ class Forum::ThreadsController < Forum::BaseController
   end
 
   def new
-    render inertia: "Forum/Threads/New", props: {
+    render_inertia "Forum/Threads/New", props: {
+      meta: forum_meta("New thread"),
       **new_thread_props,
       initial_category_id: params[:category].presence&.to_i
     }

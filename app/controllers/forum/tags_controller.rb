@@ -1,9 +1,11 @@
 class Forum::TagsController < Forum::BaseController
   before_action :use_tag!
   before_action :cache_public_page!
+  inertia_ssr!
 
   def show
-    render inertia: "Forum/Tags/Show", props: {
+    render_inertia "Forum/Tags/Show", props: {
+      meta: forum_meta("Threads tagged #{@tag.name}"),
       threads: -> { SerializePaginatedCollection.(threads, serializer: Forum::SerializeThreads) },
       thread_states: -> { thread_states },
       tag: @tag.name,

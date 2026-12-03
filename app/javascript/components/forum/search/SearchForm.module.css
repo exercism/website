@@ -16,6 +16,14 @@
 
 .queryInput {
     flex: 1;
+    min-width: 0;
+    height: 48px;
+}
+
+.queryRow button {
+    flex-shrink: 0;
+    height: 48px;
+    padding-inline: 24px;
 }
 
 .label {
@@ -41,10 +49,19 @@
     align-self: end;
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: 10px;
+    min-height: 48px;
     font-size: 15px;
-    padding-bottom: 8px;
+    color: var(--textColor2);
     white-space: nowrap;
+    cursor: pointer;
+
+    input {
+        width: 18px;
+        height: 18px;
+        accent-color: var(--colorPurpleToBrightPurple);
+        cursor: pointer;
+    }
 }
 
 .filters input:not([type="checkbox"]),

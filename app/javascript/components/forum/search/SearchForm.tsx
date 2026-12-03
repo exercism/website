@@ -6,6 +6,7 @@ import type {
   SearchQuery,
 } from '@/components/forum/types'
 import { TrackPicker } from '@/components/forum/common/TrackPicker'
+import fields from '@/components/forum/common/Fields.module.css'
 import { searchPath } from '@/utils/forum/urls'
 import styles from './SearchForm.module.css'
 
@@ -58,27 +59,29 @@ export function SearchForm({ categories, tracks, query }: SearchFormProps) {
         </button>
       </div>
       <div className={styles.filters}>
-        <div>
+        <div className={fields.select}>
           <label htmlFor="search-category" className={styles.label}>
             Category
           </label>
-          <select
-            id="search-category"
-            name="category"
-            defaultValue={query.category ?? ''}
-          >
-            <option value="">All categories</option>
-            {categories.map((category) => (
-              <optgroup key={category.id} label={category.name}>
-                <option value={category.path}>{category.name}</option>
-                {(category.subcategories ?? []).map((child) => (
-                  <option key={child.id} value={child.path}>
-                    {child.name}
-                  </option>
-                ))}
-              </optgroup>
-            ))}
-          </select>
+          <div className="c-select">
+            <select
+              id="search-category"
+              name="category"
+              defaultValue={query.category ?? ''}
+            >
+              <option value="">All categories</option>
+              {categories.map((category) => (
+                <optgroup key={category.id} label={category.name}>
+                  <option value={category.path}>{category.name}</option>
+                  {(category.subcategories ?? []).map((child) => (
+                    <option key={child.id} value={child.path}>
+                      {child.name}
+                    </option>
+                  ))}
+                </optgroup>
+              ))}
+            </select>
+          </div>
         </div>
         <div>
           <div className={styles.label} aria-hidden="true">

@@ -1,6 +1,7 @@
 import React, { useMemo } from 'react'
 import { TrackSelect, TrackLogo } from '@/components/common/TrackSelect'
 import type { ForumTrackOption } from '@/components/forum/types'
+import fields from './Fields.module.css'
 
 // An entry in the dropdown. "all" shows the all-tracks icon, "track" shows the
 // track's icon, and "plain" (General, or a track that is no longer offered)
@@ -79,7 +80,7 @@ export function TrackPicker({
   const selected = choices.find((c) => c.slug === value) ?? choices[0]
 
   return (
-    <div role="group" aria-label={ariaLabel}>
+    <div role="group" aria-label={ariaLabel} className={fields.picker}>
       <TrackSelect<Choice>
         tracks={choices}
         value={selected}

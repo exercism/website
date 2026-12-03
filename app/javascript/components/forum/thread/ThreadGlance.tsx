@@ -37,12 +37,13 @@ export function ThreadGlance({
       <h2 id="glance-title" className={styles.title}>
         Thread at a glance
       </h2>
-      <dl className={styles.list}>
-        {moderation ? (
+      {moderation && (
+        <dl className={styles.editor}>
           <ThreadKeysEditor thread={thread} moderation={moderation} />
-        ) : (
-          <Keys thread={thread} />
-        )}
+        </dl>
+      )}
+      <dl className={styles.list}>
+        {!moderation && <Keys thread={thread} />}
         <dt>Status</dt>
         <dd>
           {thread.resolutionPost ? (

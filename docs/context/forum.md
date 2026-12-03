@@ -17,31 +17,71 @@ Props reach React with camelCase keys (`viewerState`, `threadStates`), so the fo
 
 ## Pages
 
-| URL                                                      | Action                             | Component               |
-| -------------------------------------------------------- | ---------------------------------- | ----------------------- |
-| `/forum` (`?order=top`, `?filter=unread\|new`, `?page=`) | `Forum::HomeController#index`      | `Forum/Home/Index`      |
-| `/forum/c/<slug>` and `/forum/c/<parent>/<slug>`         | `Forum::CategoriesController#show` | `Forum/Categories/Show` |
-| `/forum/tag/<tag>`                                       | `Forum::TagsController#show`       | `Forum/Tags/Show`       |
-| `/forum/search?q=`                                       | `Forum::SearchController#index`    | `Forum/Search/Index`    |
-| `/forum/t/<slug>/<id>` and `/<post number>`              | `Forum::ThreadsController#show`    | `Forum/Threads/Show`    |
-| `/forum/new` (`?category=<id>`)                          | `Forum::ThreadsController#new`     | `Forum/Threads/New`     |
-| `/forum/t/<slug>/<id>/reply` (`?to=<post number>`)       | `Forum::PostsController#new`       | `Forum/Posts/New`       |
+| URL                                                                       | Action                           | Component             |
+| ------------------------------------------------------------------------- | -------------------------------- | --------------------- |
+| `/forum` and `/forum/c/<slug>` and `/forum/c/<parent>/<slug>` (see below) | `Forum::ThreadsController#index` | `Forum/Threads/Index` |
+| `/forum/search?q=` (`&category=<path>`, `&track=<slug>`, `&resolved=1`)   | `Forum::SearchController#index`  | `Forum/Search/Index`  |
+| `/forum/t/<slug>/<id>` and `/<post number>`                               | `Forum::ThreadsController#show`  | `Forum/Threads/Show`  |
+| `/forum/new` (`?category=<id>&track=<slug>&exercise=<slug>`)              | `Forum::ThreadsController#new`   | `Forum/Threads/New`   |
+| `/forum/t/<slug>/<id>/reply` (`?to=<post number>`)                        | `Forum::PostsController#new`     | `Forum/Posts/New`     |
 
 Every page that a signed-out visitor can reach (everything but the two composer pages) renders on the server for every visitor, with `inertia_ssr!` in its controller. The composer pages need sign-in, so they render in the browser. A thread URL with the wrong slug redirects permanently to the right one. A URL with a post number shows the page that holds that post and scrolls to it.
+
+## Categories, tracks and exercises
+
+The forum has a fixed set of categories, in this order: Announcements and behind the scenes, Using Exercism, Bugs and problems, Building Exercism (with the subcategories Translation, Tooling, Problem specifications and Website) and Off-topic. `Forum::Category::CreateDefaults` makes them and can run again, because it keeps the ids of categories that exist. The development seed calls it. A category's URL is `/forum/c/<slug>`, or `/forum/c/<parent>/<slug>` for a subcategory (an area), such as `/forum/c/building-exercism/website`.
+
+Each category has three flags. A subcategory takes the value of its parent for the last two, as it does for `staff_only`.
+
+- `staff_only` makes the category and its threads a 404 for everyone but moderators. Moderators see it in the lists.
+- `moderators_only_threads` means only moderators start threads in it, and anyone can reply (Announcements). The composer offers only the categories the user can start a thread in, and the API refuses the others with `forum_category_moderators_only`.
+- `track_specific` means the list has a track filter for it (Using Exercism, Bugs and problems, Building Exercism).
+
+A thread can name the website's `Track` (`track_id`) and an `Exercise` (`exercise_id`), and both are optional. An exercise must belong to the thread's track. A thread with no track is General. There are no free-form tags. Moderators change a thread's category, track and exercise from the thread page, which calls `PATCH /api/v2/forum/threads/:id` (see "Writes").
+
+## The thread list
+
+`/forum` and `/forum/c/...` are one page, `Forum/Threads/Index`. The URL holds every choice, and each choice is an Inertia visit that reloads only the props in `THREAD_LIST_PROPS` (`utils/forum/partial-reloads.ts`). `threadListPath` in `utils/forum/urls.ts` builds the URLs.
+
+| Query            | Meaning                                                                                                                                                        |
+| ---------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `?track=<slug>`  | Only threads about that track. `?track=general` means threads about no track. It applies only to a `track_specific` category, and an unknown slug is a 404.    |
+| `?mine=a,b`      | `started`, `involved` (the user has a post that isn't deleted) and `watching`. With more than one, a thread that matches any of them is listed. Needs sign-in. |
+| `?order=top`     | Sort by likes and replies. The default is the latest activity.                                                                                                 |
+| `?filter=unread` | Or `new`. The personal lists need sign-in.                                                                                                                     |
+| `?page=`         | The page.                                                                                                                                                      |
+
+The cards on the left are "All threads" and each category, with its description and a count of the threads that match the `mine` filter (`Forum::Thread::CountByCategory`). When Building Exercism is selected, its areas show as chips in its card, and "All areas" is the parent. When the selected category is `track_specific`, a track dropdown shows in its card. Choosing a category resets the track, and keeps `mine`, the order and the personal list. On a phone the cards fold behind a "Categories and filters" button.
+
+`Forum::Thread::Filter` makes the query for all the filters, `Retrieve` orders and pages it, and `CountByCategory` counts. A signed-out visitor's list has no `mine` or personal list, so it is public and cached.
+
+The Latest, Top, Unread and New options are a small control in the list's header.
+
+## Watching
+
+`forum_thread_watches` has a row for each user and thread, with a `watching` flag. Creating a thread or a reply makes a row with `watching: true` unless the user already has a row (`Forum::Thread::AutoWatch`). A row with `watching: false` means the user muted the thread, and writing in it again doesn't change that. `POST` and `DELETE /api/v2/forum/threads/:id/watch` watch and mute a thread (`Forum::Thread::Watch` and `Unwatch`), and both return `{ isWatching }`. The thread page has a Watch button for signed-in users, and the thread's `viewerState.isWatching` says its state. Nothing else reads the table yet, so there are no notifications.
+
+## The thread page
+
+The box beside the thread (`ThreadGlance`) shows where the thread belongs (category, track and exercise), its status with a link to the resolution, who started it and when, its posts, views and likes, the last poster, the first few people who posted (the `participants` prop, from `Forum::SerializeThreadParticipants`) and the Watch button. On a phone it is a compact block above the first post. The breadcrumb above the title is Forum, the category, its area, then the track. Each breadcrumb links to the list filtered that way.
+
+For moderators the box has dropdowns in place of the links. `moderation` has the categories and tracks they offer, and is null for everyone else. Each change goes to `PATCH /api/v2/forum/threads/:id` and the page shows the thread that comes back (`threadChanged`). The exercise dropdown lists the exercises of the thread's track, from `GET /api/v2/forum/tracks/:slug/exercises`.
 
 ## Writes
 
 Creating threads, replying, editing, deleting and marking resolutions all go to the JSON API, as the rest of the website does. The pages don't reload afterwards. Each endpoint returns the resources it created or changed, and the page updates itself from them.
 
-| Write             | Endpoint                                                 | Response                                                                                                           |
-| ----------------- | -------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
-| New thread        | `POST /api/v2/forum/threads`                             | `{ thread }`, and the client visits the thread                                                                     |
-| Delete thread     | `DELETE /api/v2/forum/threads/:id`                       | `{ thread }`, and the client visits `thread.category`                                                              |
-| Reply             | `POST /api/v2/forum/threads/:id/posts`                   | `{ post, thread, viewerState }`                                                                                    |
-| Edit post         | `PATCH /api/v2/forum/posts/:id`                          | `{ post }`                                                                                                         |
-| Delete post       | `DELETE /api/v2/forum/posts/:id`                         | `{ post, thread }`, with `post` as the placeholder, or `{ thread }` for the opening post, which deletes the thread |
-| Mark resolution   | `PATCH /api/v2/forum/threads/:id/resolution` (`post_id`) | `{ thread, posts }`                                                                                                |
-| Unmark resolution | `DELETE /api/v2/forum/threads/:id/resolution`            | `{ thread, posts }`                                                                                                |
+| Write             | Endpoint                                                                                                 | Response                                                                                                                                                                                                                                       |
+| ----------------- | -------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| New thread        | `POST /api/v2/forum/threads` (`category_id`, `title`, `content_markdown`, `track_slug`, `exercise_slug`) | `{ thread }`, and the client visits the thread                                                                                                                                                                                                 |
+| Sort a thread     | `PATCH /api/v2/forum/threads/:id` (`category_id`, `track_slug`, `exercise_slug`)                         | `{ thread }`. For moderators only (`forum_moderator_required`). Only the keys in the request change, and a null `track_slug` clears the track and the exercise. A bot user with the moderator role and an API token can sort threads this way. |
+| Watch, mute       | `POST`, `DELETE /api/v2/forum/threads/:id/watch`                                                         | `{ isWatching }`                                                                                                                                                                                                                               |
+| Delete thread     | `DELETE /api/v2/forum/threads/:id`                                                                       | `{ thread }`, and the client visits `thread.category`                                                                                                                                                                                          |
+| Reply             | `POST /api/v2/forum/threads/:id/posts`                                                                   | `{ post, thread, viewerState }`                                                                                                                                                                                                                |
+| Edit post         | `PATCH /api/v2/forum/posts/:id`                                                                          | `{ post }`                                                                                                                                                                                                                                     |
+| Delete post       | `DELETE /api/v2/forum/posts/:id`                                                                         | `{ post, thread }`, with `post` as the placeholder, or `{ thread }` for the opening post, which deletes the thread                                                                                                                             |
+| Mark resolution   | `PATCH /api/v2/forum/threads/:id/resolution` (`post_id`)                                                 | `{ thread, posts }`                                                                                                                                                                                                                            |
+| Unmark resolution | `DELETE /api/v2/forum/threads/:id/resolution`                                                            | `{ thread, posts }`                                                                                                                                                                                                                            |
 
 Posts are serialized for the signed-in user, so a deleted post is the same placeholder that the thread page shows. `posts` in a resolution response are the posts whose `isResolution` changed. `viewerState` in a reply has the new post in `editablePostIds` and `deletablePostIds`. Each write keeps the permission, onboarding, staff-only, closed-thread and deleted-content checks of the page it came from.
 
@@ -57,6 +97,8 @@ Each user's writes are limited with `rate_limit_for_user` in the API controllers
 - `postChanged` replaces the edited post.
 - `postDeleted` replaces the post with its placeholder, replaces the thread (counts, last poster, resolution), and takes the post out of `editablePostIds` and `deletablePostIds`.
 - `resolutionChanged` replaces the thread and the posts whose flag changed.
+- `threadChanged` replaces the thread after a moderator changed its category, track or exercise.
+- `watchChanged` sets `viewerState.isWatching`. `postAdded` sets it too, because a reply watches the thread.
 - `threadDeleted` visits the thread's category.
 
 The thread's `lastReadPostNumber` is not on the page. The server marks the writer's new reply as read.
@@ -66,7 +108,7 @@ The thread's `lastReadPostNumber` is not on the page. The server marks the write
 - Anyone can read the forum, and so can users who haven't onboarded. `Forum::BaseController` skips both checks, and a controller that needs a user calls `authenticate_user!` and `ensure_onboarded!`. Both are the application's own, so a sign-in redirect, a 404 or a rate limit is an ordinary response. If an Inertia visit gets one, the browser loads the visited URL as a normal page (`inertia/page-load-fallback.ts`).
 - `Forum.moderator?` decides who counts as a forum moderator: a user with the website's `moderator` role (admins count too). Moderators can see deleted content and staff-only categories (the category column is still called `staff_only`). They can edit and delete anyone's posts and threads, reply and edit in closed threads, and mark any thread's resolution. Staff-only categories and threads are a 404 for everyone else.
 - A moderator's edit of someone else's post makes a revision that records the moderator as the editor, so the edit history shows who made each edit. `viewerState` has `editablePostIds` (every post, for a moderator), `deletablePostIds`, `canMarkResolution` and `canReply`.
-- `viewer` is shared with every page: the signed-in user, or null. Read it with `useViewer()`. A page's other per-user props (`threadStates`, `viewerState`) are empty or null for a signed-out visitor.
+- `viewer` is shared with every page: the signed-in user (`handle`, `isOnboarded`, `isModerator`), or null. Read it with `useViewer()`. A page's other per-user props (`threadStates`, `viewerState`) are empty or null for a signed-out visitor.
 - A link that opens a composer only does so for a user who can post. Anyone else follows the link, and the page sends them to sign in or to onboarding. A signed-out visitor who presses Like goes to `/users/sign_in?auth_return_to=` and comes back.
 
 ## Deleting posts and threads
@@ -76,16 +118,16 @@ Deleting works as it does on Discourse. Deleting sets `deleted_at`, which is nev
 - **Replies.** Authors can delete their own replies at any time, in closed threads too. Moderators can delete anyone's reply. A deleted reply stays in its place for everyone, as "This post was deleted by its author". For everyone but moderators, the author included, the server sends no content, author, likes or actions for it, and its edit history is a 404. Moderators see what it said, marked as deleted. Nobody can edit, like, reply to or mark as the resolution a deleted post, but replies to it still link to its placeholder.
 - **Threads.** Authors can delete their own thread while nobody else has replied: it has no posts by other users that aren't deleted. Moderators can delete any thread. Deleting the opening post deletes the thread, so the same rule applies, and the Delete action is hidden when it isn't allowed. A deleted thread is a 404 for everyone but moderators, its author included, and the author goes to its category after deleting it. Moderators see it with a notice, and nobody can reply in it. It is in no list, search or count, for anyone.
 - **Counts.** `posts_count` and unread markers count only the posts that aren't deleted, so a placeholder never makes a thread look unread. Post numbers are never reused, so new posts take the number after `Forum::Thread#last_post_number`, which includes deleted posts, and unread counts compare post numbers with the reading.
-- `Forum::Post::Delete` takes the post off the thread's `posts_count` and `likes_count`, moves `last_posted_at` and `last_post_user` back to the latest post left, and unmarks it if it was the resolution. `Forum::Thread::Delete` takes the thread off its category's and tags' `threads_count`.
+- `Forum::Post::Delete` takes the post off the thread's `posts_count` and `likes_count`, moves `last_posted_at` and `last_post_user` back to the latest post left, and unmarks it if it was the resolution. `Forum::Thread::Delete` takes the thread off its category's `threads_count`.
 - Cloudflare can keep serving a signed-out visitor's copy of a thread for up to ten minutes after something in it is deleted (see Caching).
 
 ## Head tags
 
-Every page renders `<PageHead meta={meta} />`. Its controller builds `meta` with `forum_meta` in `Forum::BaseController`, which calls `page_meta` with the page's title (followed by " | Exercism") and description. The canonical URL is the page's path without its query string, so `?page=` and `?order=` don't make duplicates. A thread's canonical URL leaves out the post number. Search has no canonical URL, because its URLs hold whatever a visitor typed.
+Every page renders `<PageHead meta={meta} />`. Its controller builds `meta` with `forum_meta` in `Forum::BaseController`, which calls `page_meta` with the page's title (followed by " | Exercism") and description. The canonical URL is the page's path without its query string, so `?page=`, `?order=` and the filters don't make duplicates. A thread's canonical URL leaves out the post number. Search has no canonical URL, because its URLs hold whatever a visitor typed.
 
 ## Caching
 
-Signed-out page loads of the home, category, tag and thread pages are cached by Cloudflare for ten minutes. Nothing purges them. Search isn't cached, because its URLs hold whatever a visitor typed. An Inertia request gets JSON from the same URL as the page, and Cloudflare can't tell the two apart, so `InertiaConcern` makes every Inertia response `private, no-store`.
+Signed-out page loads of the thread list and the thread pages are cached by Cloudflare for ten minutes. Nothing purges them. Search isn't cached, because its URLs hold whatever a visitor typed. An Inertia request gets JSON from the same URL as the page, and Cloudflare can't tell the two apart, so `InertiaConcern` makes every Inertia response `private, no-store`.
 
 Because the HTML is cached, `ThreadViewBeacon` tells the server when someone views a thread. The server counts only signed-out visitors there. A signed-in visitor's view is counted when `ReadingTracker` saves how far they have read.
 
@@ -124,8 +166,9 @@ A post can take an image from another site (`![](https://elsewhere/x.png)` or an
 `components/forum/composer/Composer.tsx` writes new threads, replies and edits. Its `target` says which.
 
 - **Replies** open in `ReplyDock`, docked to the bottom of the screen, when someone clicks Reply. It stays open across forum pages, and its height is kept in `localStorage`. `hooks/forum/use-reply-dock.ts` holds which thread and post it replies to, and loads the draft with a partial reload of the thread page's optional `replyDraft` prop. After a reply, the page adds the post itself (see "Updating the thread page") and scrolls to it.
-- **New threads** open in a full-screen modal over the current page, without changing the URL. `hooks/forum/use-new-thread-modal.ts` loads the categories, tags and draft with a partial reload of the optional `newThread` prop, which every forum page has.
+- **New threads** open in a full-screen modal over the current page, without changing the URL. `hooks/forum/use-new-thread-modal.ts` loads the categories, tracks and draft with a partial reload of the optional `newThread` prop, which every forum page has.
 - **Edits** open in a full-screen modal from the post's Edit button, and have no draft.
+- **Track and exercise** pickers are optional. The exercise picker lists the exercises of the chosen track, which `hooks/forum/use-track-exercises.ts` fetches once for each track, and choosing another track clears the exercise. `/forum/new?track=<slug>&exercise=<slug>` prefills both, so that a track's or an exercise's page can link to a new thread about it. A slug that isn't offered is ignored. A draft keeps the slugs.
 - **As a page**, at `/forum/new` and the reply URL, for a direct visit or a link opened in a new tab.
 
 `useDraft` saves what is typed a second after typing stops, and sends any unsaved change when the page closes. Publishing deletes the draft on the server.
@@ -138,4 +181,4 @@ The toolbar's Details button wraps the selection in a collapsible `<details>` bl
 
 ## Development data
 
-`bin/rails forum:seed_dev` replaces the forum's development data with sample threads.
+`bin/rails forum:seed_dev` replaces the forum's development data with sample threads in the fixed categories. They are about tracks and exercises that `db:seed` makes, so every filter shows something, and some are watched or muted by iHiD.

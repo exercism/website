@@ -7,7 +7,7 @@ class Moderation::FlagContent
   def call
     ActiveRecord::Base.transaction do
       Moderation::SetContentStatus.(content, :flagged, reporter || User.system_user, reason:)
-      Moderation::CreateItem.(content, content.moderation_author, source, reason:, reporter:, flagged_question:)
+      Moderation::CreateReviewItem.(content, content.moderation_author, source, reason:, reporter:, flagged_question:)
     end
   end
 end

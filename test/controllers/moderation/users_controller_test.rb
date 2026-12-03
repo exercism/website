@@ -205,11 +205,12 @@ class Moderation::UsersControllerTest < ActionDispatch::IntegrationTest
     author = create :user, handle: "the-author", roles: [:staff]
     comment = create :solution_comment, author:, content_markdown: "Offensive words"
     Moderation::ReportContent.(comment, reporter, "Rude")
-    dismissed = Moderation::CreateItem.(create(:solution_comment, author:), author, :report, reporter:, reason: "Wrong")
+    dismissed = Moderation::CreateReviewItem.(create(:solution_comment, author:), author, :report, reporter:, reason: "Wrong")
     dismissed.close!(state: :dismissed, actor: reporter)
     mentor = create :user, handle: "maturing-mentor", roles: []
     mentor.data.update!(insiders_status: :active)
-    Moderation::CreateItem.(mentor, mentor, :jev, reason: "Jev flagged this", flagged_question: :spam, text: "Mentor's first reply")
+    Moderation::CreateReviewItem.(mentor, mentor, :jev, reason: "Jev flagged this", flagged_question: :spam,
+      text: "Mentor's first reply")
     purgatory = create :user, handle: "in-purgatory", roles: []
     Moderation::FlagUser.(purgatory, source: :jev, reason: "Casino links", text: "Play now")
 

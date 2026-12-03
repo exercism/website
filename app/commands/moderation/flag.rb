@@ -17,8 +17,8 @@ class Moderation::Flag
 
     case author.moderation_flag_outcome
     when :purgatory then purgatory!
-    when :flag_content then record? ? flag_content! : create_author_item!
-    when :review_only then record? ? create_content_item! : create_author_item!
+    when :flag_content then record? ? flag_content! : create_author_review_item!
+    when :review_only then record? ? create_content_review_item! : create_author_review_item!
     end
   end
 
@@ -34,9 +34,9 @@ class Moderation::Flag
     Moderation::FlagContent.(content, source:, reason:, reporter:, flagged_question:)
   end
 
-  def create_content_item! = Moderation::CreateItem.(content, author, source, reason:, reporter:, flagged_question:)
+  def create_content_review_item! = Moderation::CreateReviewItem.(content, author, source, reason:, reporter:, flagged_question:)
 
-  def create_author_item! = Moderation::CreateItem.(author, author, source, reason:, reporter:, flagged_question:, text:)
+  def create_author_review_item! = Moderation::CreateReviewItem.(author, author, source, reason:, reporter:, flagged_question:, text:)
 
   def text = record? ? content.moderation_text : content
 

@@ -75,7 +75,7 @@ class Moderation::SetContentStatusTest < ActiveSupport::TestCase
   end
 
   test "approving dismisses every open item" do
-    Moderation::CreateItem.(@post, @post.author, :report, reason: "Rude", reporter: create(:user))
+    Moderation::CreateReviewItem.(@post, @post.author, :report, reason: "Rude", reporter: create(:user))
 
     Moderation::SetContentStatus.(@post, :approved, @moderator)
 
@@ -85,7 +85,7 @@ class Moderation::SetContentStatusTest < ActiveSupport::TestCase
 
   test "dismissing a user item leaves the user as they are" do
     user = create :user, roles: []
-    item = Moderation::CreateItem.(user, user, :jev, reason: "Odd")
+    item = Moderation::CreateReviewItem.(user, user, :jev, reason: "Odd")
 
     Moderation::DismissItem.(item, @moderator)
 

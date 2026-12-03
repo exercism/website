@@ -1,4 +1,4 @@
-class Moderation::CreateItem
+class Moderation::CreateReviewItem
   include Mandate
 
   initialize_with :subject, :user, :source, reason: nil, reporter: nil, flagged_question: nil, text: nil

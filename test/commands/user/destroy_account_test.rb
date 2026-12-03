@@ -82,7 +82,7 @@ class User::DestroyAccountTest < ActiveSupport::TestCase
     user = create :user, roles: []
     Moderation::FlagUser.(user, source: :jev, reason: "Spam")
     reporter = create :user, roles: [:staff]
-    item = Moderation::CreateItem.(create(:solution_comment), create(:user), :report, reporter:, reason: "Rude")
+    item = Moderation::CreateReviewItem.(create(:solution_comment), create(:user), :report, reporter:, reason: "Rude")
 
     User::DestroyAccount.(user)
     User::DestroyAccount.(reporter)

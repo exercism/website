@@ -8,7 +8,7 @@ class Moderation::FlagUser
     return unless user.can_enter_purgatory? || (user.in_purgatory? && report?)
 
     ActiveRecord::Base.transaction do
-      item = Moderation::CreateItem.(user, user, source, reason:, reporter:, flagged_question:, text:)
+      item = Moderation::CreateReviewItem.(user, user, source, reason:, reporter:, flagged_question:, text:)
       User::SetModerationStatus.(user, :purgatory, User.system_user, reason:) if user.moderation_none?
       item
     end

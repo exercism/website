@@ -132,7 +132,7 @@ class User::SetModerationStatusTest < ActiveSupport::TestCase
     create :user, :system
     { approved: "approved", disabled: "disabled", none: nil }.each do |status, resolution|
       user = create :user
-      item = Moderation::CreateItem.(user, user, :jev, reason: "Odd")
+      item = Moderation::CreateReviewItem.(user, user, :jev, reason: "Odd")
 
       User::SetModerationStatus.(user, status, create(:user))
 

@@ -39,7 +39,7 @@ class Moderation::ItemsControllerTest < ActionDispatch::IntegrationTest
   test "dismiss dismisses an item about a user" do
     sign_in!(@moderator)
     user = create :user
-    item = Moderation::CreateItem.(user, user, :jev, reason: "Odd")
+    item = Moderation::CreateReviewItem.(user, user, :jev, reason: "Odd")
 
     post dismiss_moderation_item_path(item)
 
@@ -71,7 +71,7 @@ class Moderation::ItemsControllerTest < ActionDispatch::IntegrationTest
   test "a user item cannot be approved or rejected as content" do
     sign_in!(@moderator)
     user = create :user
-    item = Moderation::CreateItem.(user, user, :jev, reason: "Odd")
+    item = Moderation::CreateReviewItem.(user, user, :jev, reason: "Odd")
 
     post approve_moderation_item_path(item)
 

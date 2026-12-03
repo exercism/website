@@ -233,9 +233,9 @@ export function Composer({
             />
           </div>
           <div>
-            <label htmlFor="composer-category" className={styles.label}>
+            <div className={styles.label} aria-hidden="true">
               Category
-            </label>
+            </div>
             <CategorySelect
               categories={target.categories}
               value={categoryId}
@@ -262,11 +262,11 @@ export function Composer({
             />
           </div>
           <div>
-            <label htmlFor="composer-exercise" className={styles.label}>
+            <div className={styles.label} aria-hidden="true">
               Exercise (optional)
-            </label>
+            </div>
             <ExerciseSelect
-              id="composer-exercise"
+              ariaLabel="Exercise (optional)"
               trackSlug={trackSlug}
               value={exerciseSlug}
               onChange={(slug) => setField('exerciseSlug', slug)}

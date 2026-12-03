@@ -1,15 +1,9 @@
 import React from 'react'
-import type { ForumThread, ThreadsShowProps } from '@/components/forum/types'
+import type { ThreadsShowProps } from '@/components/forum/types'
 import { THREAD_POSTS_PROPS } from '@/utils/forum/partial-reloads'
-import {
-  forumPath,
-  threadListPath,
-  threadPath,
-  withPage,
-} from '@/utils/forum/urls'
+import { threadPath, withPage } from '@/utils/forum/urls'
 import { userOrDeleted } from '@/utils/forum/users'
 import { Pagination } from '../common/Pagination'
-import { Breadcrumbs, type Crumb } from '../layout/Breadcrumbs'
 import { ForumColumns } from '../layout/ForumColumns'
 import { Post } from '../post/Post'
 import { QuoteSelection } from './QuoteSelection'
@@ -40,7 +34,6 @@ export function ThreadView({
 
   return (
     <div className={styles.page}>
-      <Breadcrumbs crumbs={crumbsFor(thread)} />
       <ThreadHeader thread={thread} />
       <ForumColumns
         side="end"
@@ -103,24 +96,4 @@ export function ThreadView({
       {postNumber && <ScrollToPost postNumber={postNumber} />}
     </div>
   )
-}
-
-// Forum > category (> area) > track.
-function crumbsFor(thread: ForumThread): Crumb[] {
-  const { category, track } = thread
-  const crumbs: Crumb[] = [{ label: 'Forum', href: forumPath() }]
-  if (category.parent) {
-    crumbs.push({
-      label: category.parent.name,
-      href: threadListPath({ category: category.parent }),
-    })
-  }
-  crumbs.push({ label: category.name, href: threadListPath({ category }) })
-  if (track) {
-    crumbs.push({
-      label: track.title,
-      href: threadListPath({ category, track: track.slug }),
-    })
-  }
-  return crumbs
 }

@@ -11,7 +11,9 @@ class Forum::Post::Update
     post.with_lock do
       post.revisions.create!(user:, number: post.revisions_count + 1, content_markdown: post.content_markdown)
       post.update!(content_markdown:, edited_at: Time.current, revisions_count: post.revisions_count + 1)
-      post
     end
+
+    post.copy_remote_images_later
+    post
   end
 end

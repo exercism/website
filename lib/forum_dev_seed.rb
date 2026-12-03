@@ -1,7 +1,9 @@
-# Builds the sample forum used by the front-end in development. Running it
-# again deletes every forum row and starts afresh.
+# Builds the sample forum for development, as bin/rails forum:seed_dev. It needs
+# the users from db/seeds.rb, and creates ihid-42, a moderator, if db:seed
+# hasn't. Running it again deletes every forum row and starts afresh.
 class ForumDevSeed
-  HANDLES = %w[iHiD erikSchierboom dem4ron alice bob ihid-42].freeze
+  MODERATOR = "ihid-42".freeze
+  HANDLES = %W[iHiD erikSchierboom dem4ron alice bob #{MODERATOR}].freeze
 
   # Returns a summary of what it created.
   def run
@@ -16,7 +18,25 @@ class ForumDevSeed
 
   private
   def users
-    @users ||= User.where(handle: HANDLES).index_by(&:handle).tap do |found|
+    @users ||= begin
+      create_moderator!
+      find_users
+    end
+  end
+
+  # db/seeds.rb doesn't create this user. Being a moderator, it sees the
+  # moderator features: deleting and editing anyone's posts, and replying in
+  # closed threads.
+  def create_moderator!
+    return if User.exists?(handle: MODERATOR)
+
+    user = User.create!(handle: MODERATOR, email: "#{MODERATOR}@exercism.org", name: "iHiD 42", password: "password")
+    user.confirm
+    user.update!(roles: [:moderator], accepted_privacy_policy_at: Time.current, accepted_terms_at: Time.current)
+  end
+
+  def find_users
+    User.where(handle: HANDLES).index_by(&:handle).tap do |found|
       missing = HANDLES - found.keys
       raise "forum:seed_dev needs these dev users: #{missing.join(', ')}" if missing.any?
     end

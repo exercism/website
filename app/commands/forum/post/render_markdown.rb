@@ -1,5 +1,6 @@
 # Renders a post's markdown to the HTML stored in content_html. The composer's
-# preview uses this too, so it matches the saved post.
+# preview uses this too, so it matches the saved post. Images on other sites
+# are links until they are copied (see Forum::Post::CopyRemoteImages).
 class Forum::Post::RenderMarkdown
   include Mandate
 
@@ -11,6 +12,6 @@ class Forum::Post::RenderMarkdown
 
   def call
     html = Markdown::Parse.(markdown.to_s, **MARKDOWN_OPTIONS)
-    Forum::Post::RenderMentions.(Forum::Post::ScrubHTML.(html))
+    Forum::Post::RenderMentions.(Forum::Post::LinkRemoteImages.(Forum::Post::ScrubHTML.(html)))
   end
 end

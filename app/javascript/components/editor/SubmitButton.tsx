@@ -1,5 +1,5 @@
 import React, { forwardRef } from 'react'
-import { GenericTooltip } from '../misc/ExercismTippy'
+import { GenericTooltip } from '../misc/Tooltip'
 import { useAppTranslation } from '@/i18n/useAppTranslation'
 
 type Props = React.ButtonHTMLAttributes<HTMLButtonElement>

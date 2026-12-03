@@ -7,8 +7,6 @@ import { initReact } from '@/utils/react-bootloader'
 import { safeLocalStorage } from '@/utils/safe-local-storage'
 import { RenderLoader } from '@/components/common/RenderLoader'
 import 'focus-visible'
-import 'tippy.js/animations/shift-away-subtle.css'
-import 'tippy.js/dist/svg-arrow.css'
 import 'abortcontroller-polyfill/dist/abortcontroller-polyfill-only'
 
 import type { IConceptMap } from '@/components/concept-map/concept-map-types'

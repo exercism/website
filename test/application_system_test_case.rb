@@ -49,10 +49,6 @@ class ApplicationSystemTestCase < ActionDispatch::SystemTestCase
       next if error.to_s.include?("js.stripe.com")
       next if error.to_s.include?("https://test.exercism.org/rails/active_storage/representations/redirect")
 
-      # @tippyjs/react reads element.ref, which React 19 still supports but
-      # warns about in development. Tippy has no React 19 release.
-      next if error.to_s.include?("Accessing element.ref was removed in React 19")
-
       should_flunk = true
 
       puts ""

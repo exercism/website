@@ -1,7 +1,7 @@
 import React from 'react'
 import { createRoot } from 'react-dom/client'
 import { whenLocaleReady } from '../i18n/i18n'
-import { ExercismTippy } from '../components/misc/ExercismTippy'
+import { Tooltip } from '../components/misc/Tooltip'
 import { QueryClientProvider } from '@tanstack/react-query'
 import {
   isChunkLoadError,
@@ -318,15 +318,32 @@ function renderTooltip(mappings: Mappings, elem: HTMLElement) {
   const tooltipElem = document.createElement('span')
   elem.insertAdjacentElement('afterend', tooltipElem)
 
+  const renderReactComponents = elem.dataset.renderReactComponents === 'true'
+
   render(
     tooltipElem,
-    <ExercismTippy
+    <Tooltip
       interactive={elem.dataset.interactive === 'true'}
-      renderReactComponents={elem.dataset.renderReactComponents === 'true'}
       content={component}
       reference={elem}
+      onContentChange={
+        renderReactComponents
+          ? (tooltip) => renderNewComponents(tooltip, mappings)
+          : undefined
+      }
     />
   )
+}
+
+// Tooltips fetch their HTML after they open, so render any React components
+// in it once it arrives. Rendering a component changes the tooltip's DOM again,
+// so skip the work unless there is a component that hasn't been rendered.
+function renderNewComponents(parentElement: HTMLElement, mappings: Mappings) {
+  const hasNewComponents = Array.from(
+    parentElement.getElementsByClassName('c-react-component')
+  ).some((elem) => !roots.has(elem))
+
+  if (hasNewComponents) renderComponents(parentElement, mappings)
 }
 
 initEventListeners()

@@ -1,6 +1,6 @@
 import React, { forwardRef } from 'react'
 import { GraphicalIcon } from '../common/GraphicalIcon'
-import { GenericTooltip } from '../misc/ExercismTippy'
+import { GenericTooltip } from '../misc/Tooltip'
 import { useAppTranslation } from '@/i18n/useAppTranslation'
 import { isApplePlatform, runTestsAriaKeyShortcuts } from './runTestsShortcut'
 import { RunTestsShortcutKeys } from './RunTestsShortcutKeys'

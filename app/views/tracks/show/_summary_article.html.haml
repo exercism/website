@@ -107,7 +107,7 @@
                   %h5.text-h6= thread.title
                   .text-textColor6.leading-150
                     = t('.forum_section.latest_by', poster_username: poster.handle)
-          = render ViewComponents::ProminentLink.new(t('.forum_section.explore_forum_link', track_title: track.title), forum_subcategory_path("programming", track.slug), with_bg: true, css_class: 'mb-12')
+          = render ViewComponents::ProminentLink.new(t('.forum_section.explore_forum_link', track_title: track.title), forum_category_path("using-exercism", track: track.slug), with_bg: true, css_class: 'mb-12')
 
       - if docs.present?
         %section

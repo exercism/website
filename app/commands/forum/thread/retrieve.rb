@@ -1,5 +1,5 @@
-# The public thread lists. Staff-only categories appear only when a staff
-# member asks for one by name, so the result is the same for every visitor.
+# The public thread lists. Staff-only categories appear only when a caller
+# asks for one by name, so the result is the same for every visitor.
 class Forum::Thread::Retrieve
   include Mandate
 

@@ -34,21 +34,26 @@ class Forum::Thread < ApplicationRecord
   def closed? = closed_at.present?
   def deleted? = deleted_at.present?
 
-  # A deleted thread is a 404 for everyone but staff, its author included.
-  def visible_to?(user) = category.visible_to?(user) && (!deleted? || Forum.staff?(user))
+  # A deleted thread is a 404 for everyone but moderators, its author included.
+  def visible_to?(user) = category.visible_to?(user) && (!deleted? || Forum.moderator?(user))
 
-  # Once a thread is closed, only staff can edit their posts in it.
-  def accepts_edits_from?(user) = !closed? || Forum.staff?(user)
+  # Once a thread is closed, only moderators can edit posts in it or reply to it.
+  def accepts_edits_from?(user) = !closed? || Forum.moderator?(user)
 
   # As on Discourse, authors can delete their thread until someone else replies.
-  def deletable_by?(user) = user.present? && user.id == user_id && !deleted? && !replied_to_by_others?
+  # Moderators can delete any thread.
+  def deletable_by?(user)
+    return false if user.nil? || deleted?
+
+    Forum.moderator?(user) || (user.id == user_id && !replied_to_by_others?)
+  end
 
   def replied_to_by_others? = posts.not_deleted.where.not(user_id:).exists?
 
   def resolution_markable_by?(user)
     return false if user.nil? || deleted?
 
-    user.id == user_id || Forum.staff?(user)
+    user.id == user_id || Forum.moderator?(user)
   end
 
   def new_for_user?(reading)

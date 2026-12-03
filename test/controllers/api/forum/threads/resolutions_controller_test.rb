@@ -42,7 +42,7 @@ class API::Forum::Threads::ResolutionsControllerTest < API::BaseTestCase
   end
 
   test "staff can mark a resolution" do
-    setup_user create(:user, roles: [:maintainer_admin])
+    setup_user create(:user, roles: [:moderator])
 
     patch api_forum_thread_resolution_path(@thread), params: { post_id: @reply.id }, headers: @headers, as: :json
 
@@ -90,7 +90,7 @@ class API::Forum::Threads::ResolutionsControllerTest < API::BaseTestCase
   end
 
   test "a deleted thread can't be marked, even by staff" do
-    setup_user create(:user, roles: [:maintainer_admin])
+    setup_user create(:user, roles: [:moderator])
     @thread.update!(deleted_at: Time.current)
 
     patch api_forum_thread_resolution_path(@thread), params: { post_id: @reply.id }, headers: @headers, as: :json

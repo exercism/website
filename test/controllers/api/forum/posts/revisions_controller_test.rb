@@ -42,12 +42,12 @@ class API::Forum::Posts::RevisionsControllerTest < API::BaseTestCase
     get api_forum_post_revisions_path(post_record), headers: @headers, as: :json
     assert_response :not_found
 
-    setup_user(create(:user, roles: [:maintainer_admin]))
+    setup_user(create(:user, roles: [:moderator]))
     get api_forum_post_revisions_path(post_record), headers: @headers, as: :json
     assert_response :ok
   end
 
-  test "a deleted post's history is a 404 for everyone but staff, its author included" do
+  test "a deleted post's history is a 404 for everyone but moderators, its author included" do
     post_record = create :forum_post, deleted_at: Time.current
 
     get api_forum_post_revisions_path(post_record), as: :json
@@ -57,7 +57,7 @@ class API::Forum::Posts::RevisionsControllerTest < API::BaseTestCase
     get api_forum_post_revisions_path(post_record), headers: @headers, as: :json
     assert_response :not_found
 
-    setup_user(create(:user, roles: [:maintainer_admin]))
+    setup_user(create(:user, roles: [:moderator]))
     get api_forum_post_revisions_path(post_record), headers: @headers, as: :json
     assert_response :ok
   end
@@ -70,7 +70,7 @@ class API::Forum::Posts::RevisionsControllerTest < API::BaseTestCase
     get api_forum_post_revisions_path(post_record), headers: @headers, as: :json
     assert_response :not_found
 
-    setup_user(create(:user, roles: [:maintainer_admin]))
+    setup_user(create(:user, roles: [:moderator]))
     get api_forum_post_revisions_path(post_record), headers: @headers, as: :json
     assert_response :ok
   end

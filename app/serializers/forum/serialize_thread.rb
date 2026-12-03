@@ -7,7 +7,7 @@ class Forum::SerializeThread
   def call
     Forum::SerializeThreadSummary.(thread).merge(
       resolution_post: resolution_post,
-      # Only staff can see a deleted thread.
+      # Only moderators can see a deleted thread.
       is_deleted: thread.deleted?
     )
   end

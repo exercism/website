@@ -48,7 +48,7 @@ class Forum::CategoryTest < ActiveSupport::TestCase
 
     refute staff_category.visible_to?(nil)
     refute staff_category.visible_to?(create(:user))
-    assert staff_category.visible_to?(create(:user, roles: [:maintainer_admin]))
+    assert staff_category.visible_to?(create(:user, roles: [:moderator]))
     assert create(:forum_category).visible_to?(nil)
   end
 
@@ -58,6 +58,6 @@ class Forum::CategoryTest < ActiveSupport::TestCase
 
     assert_equal [public_category], Forum::Category.visible_to(nil)
     assert_equal [public_category], Forum::Category.visible_to(create(:user))
-    assert_equal [public_category, staff_category], Forum::Category.visible_to(create(:user, roles: [:maintainer_admin]))
+    assert_equal [public_category, staff_category], Forum::Category.visible_to(create(:user, roles: [:moderator]))
   end
 end

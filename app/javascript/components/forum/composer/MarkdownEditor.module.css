@@ -50,8 +50,10 @@
         overflow: auto;
     }
 
+    /* The side padding is on the lines, not the content, so CodeMirror's
+       selection starts where the text does on every row. */
     :global(.cm-content) {
-        padding: 12px 16px;
+        padding: 12px 0;
         caret-color: var(--colorPurpleToBrightPurple);
 
         /* The box around the editor shows the focus, so no second ring. */
@@ -62,16 +64,25 @@
     }
 
     :global(.cm-line) {
-        padding: 0;
+        padding: 0 16px;
     }
 
     :global(.cm-cursor) {
         border-left: 2px solid var(--colorPurpleToBrightPurple);
     }
 
-    :global(.cm-selectionBackground),
-    :global(.cm-focused .cm-selectionBackground),
-    :global(.cm-content ::selection) {
+    /* CodeMirror draws the selection itself (drawSelection), so the
+       browser's own one stays hidden: two would show as a double highlight. */
+    :global(.cm-content ::selection),
+    :global(.cm-line::selection) {
+        background: transparent !important;
+    }
+
+    :global(.cm-selectionBackground) {
+        background: color-mix(in srgb, #604fcd 12%, transparent) !important;
+    }
+
+    :global(.cm-focused .cm-selectionBackground) {
         background: color-mix(in srgb, #604fcd 22%, transparent) !important;
     }
 

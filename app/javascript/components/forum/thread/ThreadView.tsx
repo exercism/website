@@ -2,6 +2,7 @@ import React from 'react'
 import type { ThreadsShowProps } from '@/components/forum/types'
 import { THREAD_POSTS_PROPS } from '@/utils/forum/partial-reloads'
 import { threadPath, withPage } from '@/utils/forum/urls'
+import { pluralize } from '@/utils/forum/format'
 import { userOrDeleted } from '@/utils/forum/users'
 import { Pagination } from '../common/Pagination'
 import { ForumColumns } from '../layout/ForumColumns'
@@ -32,6 +33,10 @@ export function ThreadView({
     ])
   )
 
+  // The original post is on the first page. The replies come after it, under
+  // their count.
+  const hasOriginal = posts.results[0]?.number === 1
+
   return (
     <div className={styles.page}>
       <ThreadHeader thread={thread} />
@@ -53,19 +58,29 @@ export function ThreadView({
             This thread was deleted by its author. Only moderators can see it.
           </p>
         )}
-        <section aria-label="Posts">
+        <section aria-label="Posts" className={styles.posts}>
           {posts.results.map((post) => (
-            <Post
-              key={post.id}
-              post={post}
-              thread={thread}
-              viewerState={viewerState}
-              replyToHandle={
-                post.replyToPostNumber
-                  ? handlesByNumber.get(post.replyToPostNumber)
-                  : undefined
-              }
-            />
+            <React.Fragment key={post.id}>
+              {post.number === 2 && hasOriginal && (
+                <h2 className={styles.repliesHeading}>
+                  {pluralize(
+                    Math.max(thread.postsCount - 1, 0),
+                    'reply',
+                    'replies'
+                  )}
+                </h2>
+              )}
+              <Post
+                post={post}
+                thread={thread}
+                viewerState={viewerState}
+                replyToHandle={
+                  post.replyToPostNumber
+                    ? handlesByNumber.get(post.replyToPostNumber)
+                    : undefined
+                }
+              />
+            </React.Fragment>
           ))}
         </section>
         <Pagination

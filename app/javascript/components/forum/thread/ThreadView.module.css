@@ -2,12 +2,36 @@
     width: 100%;
 }
 
+/* Each post is a card of its own. */
+.posts {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+/* "4 replies", between the original post and the replies. */
+.repliesHeading {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-top: 16px;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--textColor5);
+    font-variant-numeric: tabular-nums;
+
+    &::after {
+        content: "";
+        flex: 1;
+        height: 1px;
+        background: var(--borderColor7);
+    }
+}
+
 .replyBar {
     display: flex;
     justify-content: flex-end;
-    margin-top: 24px;
-    padding-top: 16px;
-    border-top: 1px solid var(--borderColor7);
+    margin-top: 16px;
 }
 
 .deletedNotice {

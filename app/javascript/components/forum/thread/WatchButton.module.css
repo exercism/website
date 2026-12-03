@@ -1,0 +1,35 @@
+.watch {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 44px;
+    border: 1px solid var(--borderColor6);
+    border-radius: 8px;
+    background: var(--backgroundColorA);
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--textColor1);
+    cursor: pointer;
+
+    &:disabled {
+        opacity: 0.6;
+    }
+}
+
+.on {
+    border-color: var(--colorPurpleToBrightPurple);
+    background: var(--backgroundColorBtnSecondaryHover);
+    color: var(--colorPurpleToBrightPurple);
+}
+
+.hint {
+    font-size: 12px;
+    color: var(--textColor6);
+}

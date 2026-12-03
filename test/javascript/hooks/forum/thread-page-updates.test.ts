@@ -7,6 +7,8 @@ import {
   withPostChanged,
   withPostDeleted,
   withResolutionChanged,
+  withThreadChanged,
+  withWatchChanged,
 } from '@/hooks/forum/thread-page-updates'
 import type {
   ForumPost,
@@ -57,8 +59,8 @@ function props(extra: Partial<ThreadsShowProps> = {}) {
       deletablePostIds: [1],
       canMarkResolution: true,
       canReply: true,
+      isWatching: false,
     },
-    parentCategory: null,
     postNumber: null,
     ...extra,
   } as ThreadsShowProps & Record<string, unknown>
@@ -107,6 +109,7 @@ describe('withPostAdded', () => {
       deletablePostIds: [3],
       canMarkResolution: true,
       canReply: true,
+      isWatching: true,
     },
   }
 
@@ -121,6 +124,7 @@ describe('withPostAdded', () => {
     expect(updated.thread.postsCount).toBe(3)
     expect(updated.viewerState?.editablePostIds).toEqual([1, 3])
     expect(updated.viewerState?.deletablePostIds).toEqual([1, 3])
+    expect(updated.viewerState?.isWatching).toBe(true)
     expect(updated.postNumber).toBe(3)
     expect(updated.replyDraft).toBeNull()
   })
@@ -198,6 +202,31 @@ describe('withResolutionChanged', () => {
   })
 })
 
+describe('withThreadChanged', () => {
+  it("replaces the thread and leaves the page's other props", () => {
+    const before = props()
+    const updated = withThreadChanged(
+      before,
+      thread({ track: { slug: 'ruby', title: 'Ruby' } })
+    )
+
+    expect(updated.thread.track).toEqual({ slug: 'ruby', title: 'Ruby' })
+    expect(updated.posts).toBe(before.posts)
+  })
+})
+
+describe('withWatchChanged', () => {
+  it('sets whether the user is watching', () => {
+    expect(withWatchChanged(props(), true).viewerState?.isWatching).toBe(true)
+  })
+
+  it('keeps a signed-out visitor’s null viewer state', () => {
+    expect(
+      withWatchChanged(props({ viewerState: null }), true).viewerState
+    ).toBe(null)
+  })
+})
+
 describe('useThreadPageUpdates postAdded', () => {
   const reply = post(3)
   const result = {
@@ -209,6 +238,7 @@ describe('useThreadPageUpdates postAdded', () => {
       deletablePostIds: [3],
       canMarkResolution: true,
       canReply: true,
+      isWatching: true,
     },
   }
 

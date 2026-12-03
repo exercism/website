@@ -45,7 +45,7 @@ export function ThreadView({
       <ThreadHeader thread={thread} />
       {thread.isDeleted && (
         <p className={styles.deletedNotice} role="status">
-          This thread was deleted by its author. Only staff can see it.
+          This thread was deleted by its author. Only moderators can see it.
         </p>
       )}
       <section aria-label="Posts">
@@ -68,7 +68,7 @@ export function ThreadView({
         hrefFor={(page) => withPage(threadPath(thread), page)}
         only={THREAD_POSTS_PROPS}
       />
-      {!thread.isClosed && !thread.isDeleted && (
+      {(viewerState?.canReply ?? (!thread.isClosed && !thread.isDeleted)) && (
         <div className={styles.replyBar}>
           <ReplyLink
             target={{

@@ -136,8 +136,8 @@ class API::Forum::Threads::PostsControllerTest < API::BaseTestCase
     assert_response :not_found
   end
 
-  test "create is refused for staff in a deleted thread" do
-    setup_user create(:user, roles: [:maintainer_admin])
+  test "create is refused for moderators in a deleted thread" do
+    setup_user create(:user, roles: [:moderator])
     thread = create :forum_thread, deleted_at: Time.current
 
     post api_forum_thread_posts_path(thread), params: { content_markdown: "A reply" }, headers: @headers, as: :json

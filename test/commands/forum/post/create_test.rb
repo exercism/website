@@ -39,6 +39,14 @@ class Forum::Post::CreateTest < ActiveSupport::TestCase
     assert_raises(Forum::ThreadClosedError) { Forum::Post::Create.(thread, create(:user), "Hi") }
   end
 
+  test "lets a moderator reply to a closed thread" do
+    thread = create :forum_thread, closed_at: Time.current
+
+    post = Forum::Post::Create.(thread, create(:user, roles: [:moderator]), "Hi")
+
+    assert post.persisted?
+  end
+
   test "numbers the post after a deleted one" do
     thread = create :forum_thread
     create(:forum_post, thread:)

@@ -24,11 +24,11 @@ class Forum::Thread::RetrieveForUserTest < ActiveSupport::TestCase
     assert_equal [fresh], Forum::Thread::RetrieveForUser.(user, "new").to_a
   end
 
-  test "staff-only threads are listed for staff only" do
+  test "staff-only threads are listed for moderators only" do
     staff_thread = create :forum_thread, category: create(:forum_category, :staff_only)
 
     assert_empty Forum::Thread::RetrieveForUser.(create(:user), "new").to_a
-    assert_equal [staff_thread], Forum::Thread::RetrieveForUser.(create(:user, roles: [:admin]), "new").to_a
+    assert_equal [staff_thread], Forum::Thread::RetrieveForUser.(create(:user, roles: [:moderator]), "new").to_a
   end
 
   test "unread skips deleted posts and deleted threads" do

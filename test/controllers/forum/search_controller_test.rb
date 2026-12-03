@@ -33,7 +33,7 @@ class Forum::SearchControllerTest < ActionDispatch::IntegrationTest
 
   test "will not search a staff-only category" do
     create :forum_category, :staff_only, slug: "staff"
-    sign_in! create(:user, roles: [:admin])
+    sign_in! create(:user, roles: [:moderator])
 
     get forum_search_path(q: "hello", category: "staff")
 

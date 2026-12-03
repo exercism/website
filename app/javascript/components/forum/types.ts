@@ -56,7 +56,7 @@ export interface ForumThreadSummary {
 
 export interface ForumThread extends ForumThreadSummary {
   resolutionPost: { id: number; number: number } | null
-  // Only staff can see a deleted thread.
+  // Only moderators can see a deleted thread.
   isDeleted: boolean
 }
 
@@ -76,7 +76,7 @@ export interface ForumPost {
   isResolution: boolean
   createdAt: string
   editedAt: string | null
-  // Everyone but staff gets a deleted post as a placeholder, with no author
+  // Everyone but moderators gets a deleted post as a placeholder, with no author
   // or content.
   isDeleted: boolean
 }
@@ -130,6 +130,8 @@ export interface ThreadViewerState {
   editablePostIds: number[]
   deletablePostIds: number[]
   canMarkResolution: boolean
+  // False in a closed or deleted thread, except for a moderator in a closed one.
+  canReply: boolean
 }
 
 export interface PostRevision {

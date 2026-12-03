@@ -1,4 +1,4 @@
-# Deletes a reply, as on Discourse. The row stays, and everyone but staff sees
+# Deletes a reply, as on Discourse. The row stays, and everyone but moderators sees
 # it as a placeholder in its place, so post numbers and links keep working.
 # Deleting a thread's opening post deletes the whole thread.
 class Forum::Post::Delete

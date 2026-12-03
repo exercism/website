@@ -26,7 +26,7 @@ class Forum::Thread::SearchTest < ActiveSupport::TestCase
 
   teardown do
     Forum::Thread.update_all(resolution_post_id: nil)
-    [Forum::ThreadReading, Forum::Like, Forum::PostRevision, Forum::ThreadTag, Forum::Post, Forum::Thread, Forum::Tag].each(&:delete_all)
+    [Forum::ThreadReading, Forum::Like, Forum::PostRevision, Forum::ThreadWatch, Forum::Post, Forum::Thread].each(&:delete_all)
     Forum::Category.where.not(parent_id: nil).delete_all
     Forum::Category.delete_all
     @user.avatar.purge
@@ -51,13 +51,13 @@ class Forum::Thread::SearchTest < ActiveSupport::TestCase
     assert_empty Forum::Thread::Search.("mutex").to_a
   end
 
-  test "filters by category, tag and resolved" do
-    tag = create :forum_tag, name: "concurrency-#{SecureRandom.hex(3)}"
-    @resolved.thread_tags.create!(tag:)
+  test "filters by category, track and resolved" do
+    track = create :track, :random_slug
+    @resolved.update!(track:)
 
     assert_equal [@resolved], Forum::Thread::Search.("lock", category: @ruby).to_a
     assert_empty Forum::Thread::Search.("lock", category: create(:forum_category)).to_a
-    assert_equal [@resolved], Forum::Thread::Search.("lock", tag:).to_a
+    assert_equal [@resolved], Forum::Thread::Search.("lock", track:).to_a
     assert_equal [@resolved], Forum::Thread::Search.("lock", resolved: true).to_a
     assert_empty Forum::Thread::Search.("lock", resolved: false).to_a
   end

@@ -42,8 +42,9 @@ namespace :api do
     # Every write the forum's pages (see routes/website_en.rb) make, and what
     # else they need that isn't a page visit.
     namespace :forum do
-      resources :threads, only: %i[create destroy] do
+      resources :threads, only: %i[create update destroy] do
         resources :posts, only: [:create], controller: "threads/posts"
+        resource :watch, only: %i[create destroy], controller: "threads/watches"
         resource :resolution, only: %i[update destroy], controller: "threads/resolutions"
         resource :reading, only: [:update], controller: "threads/readings"
         resources :views, only: [:create], controller: "threads/views"
@@ -52,6 +53,10 @@ namespace :api do
       resources :posts, only: %i[update destroy] do
         resources :revisions, only: [:index], controller: "posts/revisions"
         resource :like, only: %i[create destroy], controller: "posts/likes"
+      end
+
+      resources :tracks, only: [], param: :slug do
+        resources :exercises, only: [:index], controller: "tracks/exercises"
       end
 
       resources :drafts, only: %i[update destroy], param: :key

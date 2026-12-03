@@ -25,13 +25,99 @@ class Forum::Thread::RetrieveTest < ActiveSupport::TestCase
     assert_equal [in_parent, in_child], Forum::Thread::Retrieve.(category: parent).to_a
   end
 
-  test "filters by tag" do
-    tag = create :forum_tag
-    tagged = create :forum_thread
-    tagged.thread_tags.create!(tag:)
+  test "filters by track, and General means no track" do
+    ruby = create :track, :random_slug
+    on_ruby = create :forum_thread, track: ruby
+    general = create :forum_thread
+    create :forum_thread, track: create(:track, :random_slug)
+
+    assert_equal [on_ruby], Forum::Thread::Retrieve.(track: ruby).to_a
+    assert_equal [general], Forum::Thread::Retrieve.(track: Forum::Thread::Filter::GENERAL).to_a
+  end
+
+  test "mine lists the threads that match any of the chosen kinds" do
+    user = create :user
+    started = create :forum_thread, user:, last_posted_at: 1.hour.ago
+    involved = create :forum_thread, last_posted_at: 2.hours.ago
+    create :forum_post, thread: involved, user: user
+    watched = create :forum_thread, last_posted_at: 3.hours.ago
+    create :forum_thread_watch, thread: watched, user: user
+    create :forum_thread_watch, thread: create(:forum_thread), user:, watching: false
     create :forum_thread
 
-    assert_equal [tagged], Forum::Thread::Retrieve.(tag:).to_a
+    assert_equal [started], Forum::Thread::Retrieve.(user:, mine: %w[started]).to_a
+    assert_equal [involved], Forum::Thread::Retrieve.(user:, mine: %w[involved]).to_a
+    assert_equal [watched], Forum::Thread::Retrieve.(user:, mine: %w[watching]).to_a
+    assert_equal [started, involved, watched], Forum::Thread::Retrieve.(user:, mine: %w[started involved watching]).to_a
+  end
+
+  test "involved ignores posts that were deleted" do
+    user = create :user
+    thread = create :forum_thread
+    create :forum_post, thread:, user:, deleted_at: Time.current
+
+    assert_empty Forum::Thread::Retrieve.(user:, mine: %w[involved]).to_a
+  end
+
+  test "mine and the other filters combine" do
+    user = create :user
+    track = create :track, :random_slug
+    mine_on_track = create :forum_thread, user:, track: track
+    create :forum_thread, user: user
+    create :forum_thread, track: track
+
+    assert_equal [mine_on_track], Forum::Thread::Retrieve.(user:, mine: %w[started], track:).to_a
+  end
+
+  test "mine is ignored for a signed-out visitor and for unknown kinds" do
+    thread = create :forum_thread
+
+    assert_equal [thread], Forum::Thread::Retrieve.(mine: %w[started]).to_a
+    assert_equal [thread], Forum::Thread::Retrieve.(user: create(:user), mine: %w[nonsense]).to_a
+  end
+
+  test "unread lists read threads with newer posts" do
+    user = create :user
+    unread = create :forum_thread
+    3.times { create :forum_post, thread: unread }
+    read = create :forum_thread
+    2.times { create :forum_post, thread: read }
+    create :forum_thread
+    create :forum_thread_reading, user:, thread: unread, last_read_post_number: 1
+    create :forum_thread_reading, user:, thread: read, last_read_post_number: 2
+
+    assert_equal [unread], Forum::Thread::Retrieve.(user:, filter: "unread").to_a
+  end
+
+  test "new lists recent threads the user has not opened" do
+    user = create :user
+    fresh = create :forum_thread
+    opened = create :forum_thread
+    create :forum_thread, created_at: 15.days.ago
+    create :forum_thread_reading, user:, thread: opened
+
+    assert_equal [fresh], Forum::Thread::Retrieve.(user:, filter: "new").to_a
+  end
+
+  test "staff-only threads are listed for moderators only, when asked" do
+    staff_thread = create :forum_thread, category: create(:forum_category, :staff_only)
+
+    assert_empty Forum::Thread::Retrieve.(user: create(:user), filter: "new").to_a
+    assert_equal [staff_thread],
+      Forum::Thread::Retrieve.(user: create(:user, roles: [:moderator]), filter: "new", include_staff_only: true).to_a
+  end
+
+  test "unread skips deleted posts and deleted threads" do
+    user = create :user
+    only_deleted_after = create :forum_thread
+    2.times { create :forum_post, thread: only_deleted_after }
+    create :forum_post, thread: only_deleted_after, deleted_at: Time.current
+    deleted = create :forum_thread, deleted_at: Time.current
+    2.times { create :forum_post, thread: deleted }
+    create :forum_thread_reading, user:, thread: only_deleted_after, last_read_post_number: 2
+    create :forum_thread_reading, user:, thread: deleted, last_read_post_number: 1
+
+    assert_empty Forum::Thread::Retrieve.(user:, filter: "unread").to_a
   end
 
   test "includes a staff-only category when asked" do

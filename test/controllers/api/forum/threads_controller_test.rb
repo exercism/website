@@ -3,13 +3,14 @@ require_relative "../base_test_case"
 class API::Forum::ThreadsControllerTest < API::BaseTestCase
   guard_incorrect_token! :api_forum_threads_path, method: :post
   guard_incorrect_token! :api_forum_thread_path, args: 1, method: :delete
+  guard_incorrect_token! :api_forum_thread_path, args: 1, method: :patch
 
   test "create makes a thread and returns it" do
     setup_user
     category = create :forum_category
 
     post api_forum_threads_path, params: {
-      category_id: category.id, title: "My new thread", content_markdown: "Hello", tag_names: ["ruby"]
+      category_id: category.id, title: "My new thread", content_markdown: "Hello"
     }, headers: @headers, as: :json
 
     assert_response :created
@@ -17,7 +18,6 @@ class API::Forum::ThreadsControllerTest < API::BaseTestCase
     assert_equal({ "thread" => JSON.parse(Forum::SerializeThread.(thread).to_json) }, response.parsed_body)
     assert_equal "/forum/t/#{thread.slug}/#{thread.id}", response.parsed_body.dig("thread", "links", "self")
     assert_equal @current_user, thread.user
-    assert_equal ["ruby"], thread.tags.map(&:name)
     assert_equal "<p>Hello</p>\n", thread.first_post.content_html
   end
 
@@ -99,6 +99,141 @@ class API::Forum::ThreadsControllerTest < API::BaseTestCase
 
     assert_response :too_many_requests
     assert_equal 0, Forum::Thread.count
+  end
+
+  test "create sets the track and exercise from their slugs" do
+    setup_user
+    exercise = create :practice_exercise
+
+    post api_forum_threads_path, params: {
+      category_id: create(:forum_category).id, title: "A thread about Bob", content_markdown: "Hello",
+      track_slug: exercise.track.slug, exercise_slug: exercise.slug
+    }, headers: @headers, as: :json
+
+    assert_response :created
+    thread = Forum::Thread.last
+    assert_equal exercise.track, thread.track
+    assert_equal exercise, thread.exercise
+    assert_equal({ "slug" => "ruby", "title" => "Ruby" }, response.parsed_body.dig("thread", "track"))
+    assert_equal({ "slug" => "bob", "title" => "Bob" }, response.parsed_body.dig("thread", "exercise"))
+  end
+
+  test "create refuses an unknown track or exercise" do
+    setup_user
+    category = create :forum_category
+
+    post api_forum_threads_path, params: {
+      category_id: category.id, title: "A thread about Bob", content_markdown: "Hello", track_slug: "nope"
+    }, headers: @headers, as: :json
+    assert_response :not_found
+    assert_equal "track_not_found", response.parsed_body.dig("error", "type")
+
+    post api_forum_threads_path, params: {
+      category_id: category.id, title: "A thread about Bob", content_markdown: "Hello",
+      track_slug: create(:track, :random_slug).slug, exercise_slug: "nope"
+    }, headers: @headers, as: :json
+    assert_response :not_found
+    assert_equal "exercise_not_found", response.parsed_body.dig("error", "type")
+    assert_equal 0, Forum::Thread.count
+  end
+
+  test "create keeps moderators-only categories for moderators" do
+    category = create :forum_category, :moderators_only_threads
+    params = { category_id: category.id, title: "Announcing something", content_markdown: "Hello" }
+
+    setup_user
+    post api_forum_threads_path, params:, headers: @headers, as: :json
+    assert_response :forbidden
+    assert_equal "forum_category_moderators_only", response.parsed_body.dig("error", "type")
+    assert_equal 0, Forum::Thread.count
+  end
+
+  test "create lets moderators start threads in a moderators-only category" do
+    setup_user create(:user, roles: [:moderator])
+
+    post api_forum_threads_path, params: {
+      category_id: create(:forum_category, :moderators_only_threads).id, title: "Announcing something", content_markdown: "Hello"
+    }, headers: @headers, as: :json
+
+    assert_response :created
+  end
+
+  test "create makes the author watch the thread" do
+    setup_user
+
+    post api_forum_threads_path, params: {
+      category_id: create(:forum_category).id, title: "My new thread", content_markdown: "Hello"
+    }, headers: @headers, as: :json
+
+    assert Forum::ThreadWatch.find_by!(user: @current_user, thread: Forum::Thread.last).watching?
+  end
+
+  test "a moderator can change a thread's category, track and exercise" do
+    setup_user create(:user, roles: [:moderator])
+    thread = create :forum_thread
+    category = create :forum_category
+    exercise = create :practice_exercise
+
+    patch api_forum_thread_path(thread), params: {
+      category_id: category.id, track_slug: exercise.track.slug, exercise_slug: exercise.slug
+    }, headers: @headers, as: :json
+
+    assert_response :ok
+    assert_equal [category, exercise.track, exercise], [thread.reload.category, thread.track, thread.exercise]
+    assert_equal category.id, response.parsed_body.dig("thread", "category", "id")
+    assert_equal "bob", response.parsed_body.dig("thread", "exercise", "slug")
+  end
+
+  test "a moderator can clear the track, and keys that aren't sent stay" do
+    setup_user create(:user, roles: [:moderator])
+    exercise = create :practice_exercise
+    thread = create :forum_thread, track: exercise.track, exercise: exercise
+    category = thread.category
+
+    patch api_forum_thread_path(thread), params: { exercise_slug: nil }, headers: @headers, as: :json
+    assert_response :ok
+    assert_equal [category, exercise.track, nil], [thread.reload.category, thread.track, thread.exercise]
+
+    patch api_forum_thread_path(thread), params: { track_slug: nil }, headers: @headers, as: :json
+    assert_response :ok
+    assert_equal [category, nil, nil], [thread.reload.category, thread.track, thread.exercise]
+  end
+
+  test "update refuses an unknown category, track or exercise" do
+    setup_user create(:user, roles: [:moderator])
+    thread = create :forum_thread
+
+    patch api_forum_thread_path(thread), params: { category_id: 0 }, headers: @headers, as: :json
+    assert_response :not_found
+    assert_equal "forum_category_not_found", response.parsed_body.dig("error", "type")
+
+    patch api_forum_thread_path(thread), params: { track_slug: "nope" }, headers: @headers, as: :json
+    assert_equal "track_not_found", response.parsed_body.dig("error", "type")
+
+    patch api_forum_thread_path(thread), params: { exercise_slug: "bob" }, headers: @headers, as: :json
+    assert_equal "exercise_not_found", response.parsed_body.dig("error", "type")
+  end
+
+  test "update is for moderators only" do
+    setup_user
+    thread = create :forum_thread, user: @current_user
+    category = create :forum_category
+
+    patch api_forum_thread_path(thread), params: { category_id: category.id }, headers: @headers, as: :json
+
+    assert_response :forbidden
+    assert_equal "forum_moderator_required", response.parsed_body.dig("error", "type")
+    refute_equal category, thread.reload.category
+  end
+
+  test "update can't change a deleted thread" do
+    setup_user create(:user, roles: [:moderator])
+    thread = create :forum_thread, deleted_at: Time.current
+
+    patch api_forum_thread_path(thread), params: { category_id: create(:forum_category).id }, headers: @headers, as: :json
+
+    assert_response :forbidden
+    assert_equal "forum_thread_deleted", response.parsed_body.dig("error", "type")
   end
 
   test "the author can delete their thread" do

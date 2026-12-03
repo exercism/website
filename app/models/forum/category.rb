@@ -16,6 +16,16 @@ class Forum::Category < ApplicationRecord
 
   scope :visible_to, ->(user) { Forum.moderator?(user) ? all : public_only }
 
+  # The categories where the user can start a thread. Use it together with
+  # visible_to.
+  scope :accepting_threads_from, lambda { |user|
+    next all if Forum.moderator?(user)
+
+    left_joins(:parent).
+      where(moderators_only_threads: false).
+      where("parents_forum_categories.id IS NULL OR parents_forum_categories.moderators_only_threads = FALSE")
+  }
+
   validates :name, presence: true
   validates :slug, presence: true, format: { with: /\A[a-z0-9-]+\z/ }
   validate :slug_unique_within_parent
@@ -27,6 +37,15 @@ class Forum::Category < ApplicationRecord
 
   def staff_only? = self[:staff_only] || !!parent&.staff_only?
   def public? = !staff_only?
+
+  # Like staff_only, these two settings of a top-level category apply to its
+  # subcategories too.
+  def moderators_only_threads? = self[:moderators_only_threads] || !!parent&.moderators_only_threads?
+  def track_specific? = self[:track_specific] || !!parent&.track_specific?
+
+  # Anyone can reply in a category, but only moderators can start threads in
+  # one that is moderators-only, such as Announcements.
+  def accepts_threads_from?(user) = !moderators_only_threads? || Forum.moderator?(user)
   def visible_to?(user) = public? || Forum.moderator?(user)
 
   # The path below /forum/c/, such as "programming/ruby".

@@ -37,7 +37,8 @@ class Forum::ThreadsController < Forum::BaseController
       thread: -> { Forum::SerializeThread.(@thread) },
       posts: -> { serialize_posts },
       viewer_state: -> { Forum::SerializeThreadViewerState.(@thread, posts, current_user) },
-      parent_category: -> { @thread.category.parent && Forum::SerializeCategory.(@thread.category.parent) },
+      participants: -> { Forum::SerializeThreadParticipants.(@thread) },
+      moderation: -> { moderation_props },
       post_number: params[:post_number]&.to_i,
       reply_draft: InertiaRails.optional { reply_draft }
     }
@@ -102,6 +103,14 @@ class Forum::ThreadsController < Forum::BaseController
 
   def filter = params[:filter].presence_in(Forum::Thread::Filter::PERSONAL_FILTERS)
   def personal_list? = filter.present? || mine.any?
+
+  # What a moderator needs to change where a thread belongs. Everyone else
+  # gets nil.
+  def moderation_props
+    return nil unless Forum.moderator?(current_user)
+
+    { categories: visible_categories, tracks: serialize_tracks }
+  end
 
   # The slug is only there for people. Old and mistyped ones go to the real one.
   def redirect_to_canonical_slug!

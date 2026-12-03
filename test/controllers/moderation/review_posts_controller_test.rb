@@ -17,18 +17,29 @@ class Moderation::ReviewPostsControllerTest < ActionDispatch::IntegrationTest
     end
   end
 
-  test "succeeds for admins and moderators, including when empty" do
+  test "renders the Inertia page with the admin sidebar for admins and moderators" do
     [create(:user, :admin), create(:user, roles: [:moderator])].each do |user|
       sign_in!(user)
 
       get moderation_review_posts_path
 
       assert_response :success
-      assert_select ".c-admin-empty", text: "No posts are waiting for a decision."
+      assert_inertia_component "Moderation/ReviewPosts/Index"
+      assert_select "link[rel=stylesheet][href*=admin]"
+      selected = inertia.props[:adminNav][:groups].flat_map { |group| group[:items] }.select { |item| item[:isSelected] }
+      assert_equal ["Posts to check"], selected.pluck(:title)
     end
   end
 
-  test "lists flagged posts with reasons, snapshots, reporter history and decision buttons" do
+  test "has no posts when nothing is flagged" do
+    sign_in!(create(:user, roles: [:moderator]))
+
+    get moderation_review_posts_path
+
+    assert_empty inertia.props[:posts]
+  end
+
+  test "lists flagged posts with reasons, the text as flagged, the reporter's history and links" do
     create :user, :system
     sign_in!(create(:user, roles: [:moderator]))
     reporter = create :user, handle: "the-reporter", roles: [:staff]
@@ -39,19 +50,39 @@ class Moderation::ReviewPostsControllerTest < ActionDispatch::IntegrationTest
     dismissed.close!(state: :dismissed, actor: reporter)
     purgatory = create :user, handle: "in-purgatory", roles: []
     Moderation::FlagUser.(purgatory, jev_flagged(:inappropriate), text: "Play now")
+    comment.update!(content_markdown: "Edited since")
 
     get moderation_review_posts_path
 
-    assert_response :success
-    assert_select "h1", text: "Posts to check"
-    assert_select "pre", text: "Offensive words"
-    assert_select "h2", text: /Solution comment by\s+the-author/
-    assert_select "ul.reasons p", text: "Reported by the-reporter: Rude"
-    assert_select "p.history", text: "the-reporter has made 2 reports. 1 was dismissed."
     item = ModerationItem.find_by(subject: comment)
-    assert_select "form[action='#{approve_moderation_item_path(item)}']"
-    assert_select "form[action='#{reject_moderation_item_path(item)}']"
-    assert_select "form[action='#{dismiss_moderation_item_path(item)}']", count: 0
-    assert_select "pre", text: "Play now", count: 0
+    assert_inertia_props(
+      posts: [{
+        id: item.id,
+        label: "Solution comment",
+        content: "Offensive words",
+        author: { handle: "the-author", links: { profile: "/profiles/the-author" } },
+        reasons: [{
+          id: item.id,
+          source: "report",
+          reason: "Rude",
+          flaggedQuestion: nil,
+          score: nil,
+          content: "Offensive words",
+          record: { label: "Solution comment", url: comment.moderation_url },
+          reporter: {
+            handle: "the-reporter",
+            numReports: 2,
+            numDismissedReports: 1,
+            links: { profile: "/profiles/the-reporter" }
+          },
+          createdAt: item.created_at.iso8601
+        }],
+        links: {
+          context: comment.moderation_url,
+          approve: approve_api_moderation_item_path(item),
+          reject: reject_api_moderation_item_path(item)
+        }
+      }]
+    )
   end
 end

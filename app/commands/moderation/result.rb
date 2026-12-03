@@ -29,9 +29,16 @@ class Moderation::Result
   def report? = false
   def reporter = nil
 
+  # The score of the question that Jev flagged.
+  def score
+    return unless flagged?
+
+    scores.fetch(flagged_question)
+  end
+
   def reason
     return unless flagged?
 
-    "Jev flagged this: #{Moderation::CheckWithJev::QUESTIONS.fetch(flagged_question)[:text]} (score #{scores.fetch(flagged_question)})"
+    "Jev flagged this: #{Moderation::CheckWithJev::QUESTIONS.fetch(flagged_question)[:text]} (score #{score})"
   end
 end

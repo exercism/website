@@ -1,6 +1,8 @@
 require "test_helper"
 
 class Moderation::UpdateContentStatusTest < ActiveSupport::TestCase
+  include ActionCable::TestHelper
+
   setup do
     create :user, :system
     @moderator = create :user, roles: [:moderator]
@@ -108,5 +110,21 @@ class Moderation::UpdateContentStatusTest < ActiveSupport::TestCase
 
     assert item.reload.state_dismissed?
     assert user.reload.moderation_none?
+  end
+
+  test "tells the moderation pages when a post is flagged, approved or rejected" do
+    comment = create :solution_comment
+
+    %i[flagged approved rejected].each do |status|
+      assert_broadcasts(ModeratorsChannel::STREAM, 1) { Moderation::UpdateContentStatus.(comment, status) }
+    end
+  end
+
+  test "sends the moderation pages nothing for the statuses of the Jev check" do
+    comment = create :solution_comment
+
+    %i[unchecked_presume_unsafe unchecked_presume_safe checked skipped].each do |status|
+      assert_no_broadcasts(ModeratorsChannel::STREAM) { Moderation::UpdateContentStatus.(comment, status) }
+    end
   end
 end

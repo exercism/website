@@ -22,6 +22,7 @@ class Moderation::UpdateUserStatus
     end
 
     release_notifications!
+    notify_moderators!
   end
 
   private
@@ -63,6 +64,7 @@ class Moderation::UpdateUserStatus
   end
 
   def log_action! = ModerationAction.create!(actor:, user:, action: new_status, reason: reason.presence)
+  def notify_moderators! = Moderation::NotifyModerators.()
 
   def purgatory_by_moderator? = entering_purgatory? && actor.id != User::SYSTEM_USER_ID
 

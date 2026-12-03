@@ -60,6 +60,7 @@ module Moderatable
   end
 
   def moderation_author = author
+  def moderation_author_id = self[moderation_author_column]
 
   def moderation_text = public_send(moderation_text_column)
 

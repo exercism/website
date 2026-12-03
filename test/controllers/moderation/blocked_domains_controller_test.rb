@@ -1,99 +1,59 @@
 require "test_helper"
 
 class Moderation::BlockedDomainsControllerTest < ActionDispatch::IntegrationTest
-  test "index: redirects maintainer admins" do
-    sign_in!(create(:user, :maintainer_admin))
-
+  test "redirects if not signed in" do
     get moderation_blocked_domains_path
 
-    assert_redirected_to root_path
+    assert_response :redirect
   end
 
-  test "index: redirects maintainers" do
-    sign_in!(create(:user, :maintainer))
+  test "redirects regular users, staff, maintainers and maintainer admins" do
+    [create(:user), create(:user, :staff), create(:user, :maintainer), create(:user, :maintainer_admin)].each do |user|
+      sign_in!(user)
 
-    get moderation_blocked_domains_path
+      get moderation_blocked_domains_path
 
-    assert_redirected_to root_path
+      assert_redirected_to root_path
+    end
   end
 
-  test "index: moderators can see it" do
+  test "renders the Inertia page with the admin sidebar for admins and moderators" do
+    [create(:user, :admin), create(:user, roles: [:moderator])].each do |user|
+      sign_in!(user)
+
+      get moderation_blocked_domains_path
+
+      assert_response :success
+      assert_inertia_component "Moderation/BlockedDomains/Index"
+      assert_select "link[rel=stylesheet][href*=admin]"
+      selected = inertia.props[:adminNav][:groups].flat_map { |group| group[:items] }.select { |item| item[:isSelected] }
+      assert_equal ["Blocked domains"], selected.pluck(:title)
+    end
+  end
+
+  test "lists the blocked domains in order, with the links to block and remove" do
     sign_in!(create(:user, roles: [:moderator]))
-    create :user_block_domain, domain: "spam.example"
+    spam = create :user_block_domain, domain: "spam.example"
+    casino = create :user_block_domain, domain: "casino.example"
 
     get moderation_blocked_domains_path
 
-    assert_response :success
-    assert_select "td", text: "spam.example"
-  end
-
-  test "index: lists blocked domains" do
-    sign_in!(create(:user, :admin))
-    create :user_block_domain, domain: "spam.example"
-
-    get moderation_blocked_domains_path
-
-    assert_response :success
-    assert_select "td", text: "spam.example"
-  end
-
-  test "create: blocks a normalised domain" do
-    sign_in!(create(:user, :admin))
-
-    post moderation_blocked_domains_path, params: { domain: " @Spam.Example " }
-
-    assert_redirected_to moderation_blocked_domains_path
-    assert User::BlockDomain.exists?(domain: "spam.example")
-    assert_equal "spam.example is now blocked.", flash[:notice]
-  end
-
-  test "create: rejects a duplicate" do
-    sign_in!(create(:user, :admin))
-    create :user_block_domain, domain: "spam.example"
-
-    post moderation_blocked_domains_path, params: { domain: "spam.example" }
-
-    assert_redirected_to moderation_blocked_domains_path
-    assert_equal "spam.example is already blocked.", flash[:alert]
-    assert_equal 1, User::BlockDomain.count
-  end
-
-  test "create: rejects an invalid domain" do
-    sign_in!(create(:user, :admin))
-
-    post moderation_blocked_domains_path, params: { domain: "no dot" }
-
-    assert_redirected_to moderation_blocked_domains_path
-    assert flash[:alert].present?
-    assert_equal 0, User::BlockDomain.count
-  end
-
-  test "create: redirects maintainer admins without changing anything" do
-    sign_in!(create(:user, :maintainer_admin))
-
-    post moderation_blocked_domains_path, params: { domain: "spam.example" }
-
-    assert_redirected_to root_path
-    assert_equal 0, User::BlockDomain.count
-  end
-
-  test "destroy: removes a domain" do
-    sign_in!(create(:user, :admin))
-    block_domain = create :user_block_domain, domain: "spam.example"
-
-    delete moderation_blocked_domain_path(block_domain)
-
-    assert_redirected_to moderation_blocked_domains_path
-    refute User::BlockDomain.exists?(block_domain.id)
-  end
-
-  test "destroy: redirects maintainer admins without changing anything" do
-    sign_in!(create(:user, :maintainer_admin))
-    block_domain = create :user_block_domain, domain: "spam.example"
-
-    delete moderation_blocked_domain_path(block_domain)
-
-    assert_redirected_to root_path
-    assert User::BlockDomain.exists?(block_domain.id)
+    assert_inertia_props(
+      domains: [
+        {
+          id: casino.id,
+          domain: "casino.example",
+          blockedAt: casino.created_at.iso8601,
+          links: { remove: api_moderation_blocked_domain_path(casino) }
+        },
+        {
+          id: spam.id,
+          domain: "spam.example",
+          blockedAt: spam.created_at.iso8601,
+          links: { remove: api_moderation_blocked_domain_path(spam) }
+        }
+      ],
+      links: { block: "/api/v2/moderation/blocked_domains" }
+    )
   end
 end

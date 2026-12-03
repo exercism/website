@@ -10,4 +10,5 @@ class Moderation::Report
   def source = :report
   def report? = true
   def flagged_question = nil
+  def score = nil
 end

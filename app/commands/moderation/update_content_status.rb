@@ -20,6 +20,7 @@ class Moderation::UpdateContentStatus
     end
 
     release_notifications!
+    notify_moderators!
   end
 
   private
@@ -51,6 +52,13 @@ class Moderation::UpdateContentStatus
     return unless new_status.in?(RELEASING)
 
     Moderation::ReleaseNotifications.(record)
+  end
+
+  # Only these statuses change what the moderation pages show.
+  def notify_moderators!
+    return unless new_status.in?(LOGGED)
+
+    Moderation::NotifyModerators.()
   end
 
   # Approving dismisses the reports, so each reporter's history counts them as dismissed.

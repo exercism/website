@@ -7,8 +7,15 @@ class Moderation::DismissItem
 
   def call
     ActiveRecord::Base.transaction do
-      item.close!(state: :dismissed, actor:)
-      ModerationAction.create!(actor:, user: item.user, subject: item, action: "dismissed", reason:)
+      close_item!
+      log_action!
     end
+
+    notify_moderators!
   end
+
+  private
+  def close_item! = item.close!(state: :dismissed, actor:)
+  def log_action! = ModerationAction.create!(actor:, user: item.user, subject: item, action: "dismissed", reason:)
+  def notify_moderators! = Moderation::NotifyModerators.()
 end

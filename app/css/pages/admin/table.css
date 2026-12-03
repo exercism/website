@@ -240,7 +240,8 @@ table.c-admin-roles {
         }
     }
 
-    & input[type="submit"] {
+    & input[type="submit"],
+    & button[type="submit"] {
         height: 48px;
     }
 }
@@ -253,10 +254,6 @@ table.c-admin-blocked-domains {
 
     & td.actions {
         @apply text-end whitespace-nowrap;
-
-        & form {
-            @apply inline-block ms-8;
-        }
     }
 
     & th a.sort {
@@ -271,92 +268,170 @@ table.c-admin-blocked-domains {
     & th[aria-sort="descending"] a.sort::after {
         content: " \2193";
     }
+}
 
-    & .badges {
-        @apply flex flex-col gap-4;
+/* The links between the pages of a long table. */
+.c-admin-page-links {
+    @apply flex items-center gap-12 mt-16;
+    @apply text-14 text-textColor6;
+}
+
+/* The moderation queues show one user or post at a time. */
+.c-moderation-queue {
+    max-width: 760px;
+
+    & .stepper {
+        @apply flex items-center gap-12 mb-12;
+
+        & button {
+            @apply px-10;
+
+            & .c-icon {
+                height: 14px;
+                width: 14px;
+            }
+        }
+
+        & .position {
+            @apply text-15 text-textColor6 tabular-nums;
+        }
     }
 }
 
-.c-admin-badge {
-    @apply inline-block py-2 px-8 rounded-8 self-start;
-    @apply font-mono font-bold text-13 leading-150 uppercase;
-    @apply bg-backgroundColorD text-textColor6;
-    @apply border-1 border-borderColor6;
+.c-admin-content p.intro {
+    @apply text-16 leading-150 text-textColor6 mb-24;
+    max-width: 680px;
 }
 
-/* One post or user that waits for a moderator's decision. */
-.c-admin-moderation-card {
-    @apply mb-16 py-16 px-20;
-    @apply bg-backgroundColorA shadow-sm rounded-8;
+/* One user or post that waits for a moderator's decision. */
+.c-moderation-card {
+    @apply bg-backgroundColorA rounded-12 shadow-sm;
     @apply border-1 border-borderColor6;
 
-    & header {
-        @apply flex flex-wrap items-baseline gap-12 mb-16;
+    & > header {
+        @apply flex items-center gap-12 px-24 pt-20 pb-16;
 
-        & h2,
-        & h3 {
-            @apply mb-0 me-auto;
+        & .c-avatar {
+            height: 44px;
+            width: 44px;
+            @apply flex-shrink-0;
         }
 
-        & .state {
+        & .who {
+            @apply flex flex-col me-auto min-w-0;
+        }
+
+        & .handle {
+            @apply text-18 leading-130 font-semibold;
+        }
+
+        & .meta {
+            @apply text-14 text-textColor6;
+        }
+
+        & .status {
+            @apply rounded-100 px-12 py-4 text-14 font-semibold whitespace-nowrap;
+
+            &.--purgatory {
+                @apply bg-lightRed text-danger;
+            }
+
+            &.--flagged {
+                @apply bg-lightOrange text-warning;
+            }
+        }
+    }
+
+    /* Joined, trust, reputation and posts, in one row of small figures. */
+    & .stats {
+        @apply grid grid-cols-4 gap-16 mx-24 mb-20 py-12;
+        @apply border-y-1 border-borderColor7;
+
+        & dt {
+            @apply text-13 text-textColor6;
+        }
+
+        & dd {
+            @apply text-16 font-semibold text-textColor1;
+        }
+    }
+
+    & .flagged {
+        @apply mx-24 mb-20;
+    }
+
+    & .meta {
+        @apply flex flex-wrap gap-12 text-14 text-textColor6 mb-6;
+    }
+
+    & .content {
+        @apply px-20 py-16 rounded-8 bg-backgroundColorD;
+        @apply text-16 leading-160 text-textColor1 whitespace-pre-wrap;
+        overflow-wrap: anywhere;
+    }
+
+    & > .content {
+        @apply mx-24 mb-16;
+    }
+
+    /* Why it's here: one line per report or Jev verdict. */
+    & ul.reasons {
+        @apply flex flex-col gap-8 mb-12;
+    }
+
+    & > ul.reasons {
+        @apply mx-24 mb-20;
+    }
+
+    & .reason {
+        @apply flex flex-wrap items-baseline gap-x-8 gap-y-2 text-15 text-textColor2;
+
+        & .source {
+            @apply rounded-5 px-6 text-13 font-semibold;
+            @apply bg-backgroundColorD text-textColor6;
+
+            &.--jev {
+                @apply bg-veryLightBlue text-lightBlue;
+            }
+
+            &.--report {
+                @apply bg-lightOrange text-warning;
+            }
+        }
+
+        & .text {
+            @apply font-medium text-textColor1;
+        }
+
+        & .history {
             @apply text-14 text-textColor6;
         }
     }
 
-    /* The labels above the text, the reasons and the activity. */
-    & > h3,
-    & > h4 {
-        @apply mb-8;
-        @apply font-mono font-bold text-13 leading-150 uppercase text-textColor6;
-    }
+    & details.more {
+        @apply mx-24 mb-12;
 
-    & pre.content {
-        @apply mb-16 py-12 px-16 rounded-8;
-        @apply bg-backgroundColorD border-1 border-borderColor6;
-        @apply whitespace-pre-wrap font-body text-16 leading-150;
-        overflow-wrap: anywhere;
-    }
+        & summary {
+            @apply cursor-pointer text-15 font-medium text-textColor6;
+        }
 
-    & ul.reasons,
-    & ul.facts,
-    & ul.activity,
-    & ul.recent {
-        @apply flex flex-col gap-8 mb-16;
-    }
+        & ul {
+            @apply flex flex-col gap-12 mt-12;
+        }
 
-    & ul.facts,
-    & ul.activity {
-        @apply gap-4;
-    }
-
-    & .reason {
-        @apply mb-16;
-
-        & pre.content {
-            @apply mb-0;
+        & ul.history {
+            @apply gap-4 text-14 text-textColor6;
         }
     }
 
-    /* What a piece of text is, such as "Mentoring post", with its link. */
-    & .label {
-        @apply flex flex-wrap gap-12 mt-8 mb-4;
-        @apply text-14 font-semibold text-textColor6;
+    & > footer {
+        @apply flex justify-end gap-12 px-24 py-16 mt-8;
+        @apply border-t-1 border-borderColor7;
     }
 
-    & .history {
-        @apply text-14 text-textColor6;
-    }
-
-    & footer {
-        @apply flex flex-wrap gap-24 pt-16;
-        @apply border-t-1 border-borderColor6;
-
-        & .action {
-            max-width: 260px;
-
-            & p {
-                @apply mt-8 text-14 leading-150 text-textColor6;
-            }
+    @media (max-width: 600px) {
+        & .stats {
+            @apply grid-cols-2;
         }
     }
 }

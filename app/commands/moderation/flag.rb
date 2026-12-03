@@ -32,18 +32,17 @@ class Moderation::Flag
     Moderation::FlagContent.(record, cause)
   end
 
-  # If the record was flagged, its review item already shows the text.
   def flag_author!
     return unless purgatory?
 
-    Moderation::FlagUser.(author, cause, text: (content unless flag_record?))
+    Moderation::FlagUser.(author, cause, text: content, record:)
   end
 
   # A review item about a record shows the record's text. Without a record, the item is about the author.
   def create_review_item!
     return unless review_item?
 
-    Moderation::CreateReviewItem.(record || author, author, cause, text: content)
+    Moderation::CreateReviewItem.(record || author, author, cause, text: content, record:)
   end
 
   # Purgatory already shows all the author's content as pending, so a report doesn't flag the record.

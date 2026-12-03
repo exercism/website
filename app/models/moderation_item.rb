@@ -4,6 +4,8 @@ class ModerationItem < ApplicationRecord
   enum :state, { open: 0, resolved: 1, dismissed: 2 }, prefix: :state
 
   belongs_to :subject, polymorphic: true
+  # The saved record that caused the item. An item about a post has the post as both its subject and its record.
+  belongs_to :record, polymorphic: true, optional: true
   belongs_to :user
   belongs_to :reporter, class_name: "User", optional: true
   belongs_to :resolved_by, class_name: "User", optional: true

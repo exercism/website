@@ -859,6 +859,8 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_03_010000) do
   create_table "moderation_items", charset: "utf8mb4", collation: "utf8mb4_unicode_ci", force: :cascade do |t|
     t.string "subject_type", null: false
     t.bigint "subject_id", null: false
+    t.string "record_type"
+    t.bigint "record_id"
     t.bigint "user_id", null: false
     t.bigint "reporter_id"
     t.bigint "resolved_by_id"
@@ -866,6 +868,7 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_03_010000) do
     t.integer "state", limit: 1, default: 0, null: false
     t.string "resolution"
     t.string "flagged_question"
+    t.decimal "score", precision: 5, scale: 4
     t.text "reason"
     t.text "content_snapshot"
     t.datetime "resolved_at"

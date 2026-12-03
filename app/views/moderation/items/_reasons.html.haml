@@ -1,7 +1,0 @@
--# Why each of these review items about a post was raised, and by whom.
-%ul.reasons
-  - items.each do |item|
-    %li
-      %p= post_item_reason(item)
-      - if item.reporter && reporter_histories[item.reporter_id]
-        %p.history= reporter_history(item.reporter, **reporter_histories[item.reporter_id])

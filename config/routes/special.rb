@@ -37,21 +37,8 @@ namespace :moderation do
   get "review", to: redirect('/moderation/review/users')
   get "review/users", to: "review_users#index", as: :review_users
   get "review/posts", to: "review_posts#index", as: :review_posts
-  resources :blocked_domains, only: %i[index create destroy]
-  resources :items, only: [] do
-    member do
-      post :approve
-      post :reject
-      post :dismiss
-    end
-  end
-  resources :users, only: %i[index create], param: :handle do
-    member do
-      post :approve
-      post :disable
-      post :reverse
-    end
-  end
+  resources :blocked_domains, only: %i[index]
+  resources :users, only: %i[index]
 end
 
 # ##### #

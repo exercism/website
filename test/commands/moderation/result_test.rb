@@ -25,4 +25,12 @@ class Moderation::ResultTest < ActiveSupport::TestCase
     assert_equal({ spam: 0.9 }, result.scores)
     assert_equal "Jev flagged this: Is this spam or self-promotion? (score 0.9)", result.reason
   end
+
+  test "score is the flagged question's score, and nil unless Jev flagged the text" do
+    scores = { spam: 0.1, abuse: 0.93, inappropriate: 0.2 }
+
+    assert_in_delta 0.93, Moderation::Result.flagged(question: :abuse, scores:).score
+    assert_nil Moderation::Result.passed(scores:).score
+    assert_nil Moderation::Result.unavailable.score
+  end
 end

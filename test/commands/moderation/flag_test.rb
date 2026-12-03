@@ -110,4 +110,35 @@ class Moderation::FlagTest < ActiveSupport::TestCase
 
     assert_equal [author, "Buy my course"], [ModerationItem.last.subject, ModerationItem.last.content_snapshot]
   end
+
+  test "records the record and Jev's score on the author's item and the record's item" do
+    author = create :user, roles: []
+    post = create :mentor_discussion_post, author: author, content_markdown: "Buy now"
+
+    Moderation::Flag.("Buy now", author, jev_flagged, record: post)
+
+    user_item = ModerationItem.for_users.sole
+    post_item = ModerationItem.for_content.sole
+    assert_equal [post, 0.9, "Buy now"], [user_item.record, user_item.score.to_f, user_item.content_snapshot]
+    assert_equal [post, post, 0.9], [post_item.subject, post_item.record, post_item.score.to_f]
+  end
+
+  test "records the reported record on a purgatory item, with no score" do
+    author = create :user, roles: []
+    comment = create :solution_comment, author: author
+
+    Moderation::Flag.(comment.content_markdown, author, report_cause, record: comment)
+
+    item = ModerationItem.sole
+    assert_equal [author, comment, nil], [item.subject, item.record, item.score]
+  end
+
+  test "an item about text that isn't saved has no record" do
+    author = maturing_user
+
+    Moderation::Flag.("Visit my site", author, jev_flagged)
+
+    item = ModerationItem.sole
+    assert_equal [author, nil, 0.9], [item.subject, item.record, item.score.to_f]
+  end
 end

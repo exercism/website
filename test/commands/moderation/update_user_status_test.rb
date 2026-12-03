@@ -1,6 +1,8 @@
 require "test_helper"
 
 class Moderation::UpdateUserStatusTest < ActiveSupport::TestCase
+  include ActionCable::TestHelper
+
   test "disables a user and records the action with its reason" do
     freeze_time do
       user = create :user
@@ -148,5 +150,14 @@ class Moderation::UpdateUserStatusTest < ActiveSupport::TestCase
     travel_to(1.hour.from_now) { Moderation::UpdateUserStatus.(user, :approved, create(:user)) }
 
     assert_equal updated_at, user.reload.updated_at
+  end
+
+  test "tells the moderation pages when a user's status changes" do
+    user = create :user
+    moderator = create :user, roles: [:moderator]
+
+    assert_broadcasts(ModeratorsChannel::STREAM, 1) { Moderation::UpdateUserStatus.(user, :disabled, moderator) }
+    assert_broadcasts(ModeratorsChannel::STREAM, 1) { Moderation::UpdateUserStatus.(user, :none, moderator) }
+    assert_no_broadcasts(ModeratorsChannel::STREAM) { Moderation::UpdateUserStatus.(user, :none, moderator) }
   end
 end

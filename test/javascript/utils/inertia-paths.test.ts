@@ -16,6 +16,14 @@ const current = new URL('https://exercism.org/tracks')
 const isInertia = (url: string, from: URL = current) =>
   isInertiaUrl(url, from, paths)
 
+test('the list has the four moderation pages', () => {
+  expect(isInertiaUrl('/moderation/review/users', current)).toBe(true)
+  expect(isInertiaUrl('/moderation/review/posts', current)).toBe(true)
+  expect(isInertiaUrl('/moderation/users', current)).toBe(true)
+  expect(isInertiaUrl('/moderation/blocked_domains', current)).toBe(true)
+  expect(isInertiaUrl('/moderation', current)).toBe(false)
+})
+
 test('the list starts with the about page', () => {
   expect(isInertiaUrl('/about', current)).toBe(true)
   expect(isInertiaUrl('/about/team', current)).toBe(false)

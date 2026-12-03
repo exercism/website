@@ -7,6 +7,9 @@
     background: var(--backgroundColorA);
     border: 1px solid var(--borderColor6);
     border-radius: 8px;
+    /* The toolbar fits itself to the editor's width, not the screen's: the
+       editor is half the composer on a desktop. */
+    container: editor / inline-size;
 
     &:focus-within {
         border-color: var(--colorPurpleToBrightPurple);
@@ -14,54 +17,59 @@
     }
 }
 
-/* The date picker opens under the toolbar. */
-.toolbar {
-    position: relative;
-    display: flex;
-    flex-wrap: wrap;
-    gap: 2px;
-    padding: 4px;
-    border-bottom: 1px solid var(--borderColor7);
-}
-
-.toolButton {
-    display: inline-flex;
-    align-items: center;
-    gap: 4px;
-    padding: 4px 8px;
-    border-radius: 4px;
-    font-size: 13px;
-    color: var(--textColor5);
-
-    &:hover {
-        background: var(--backgroundColorD);
-        color: var(--textColor1);
-    }
-}
-
-.toolIcon {
-    width: 14px;
-    height: 14px;
-}
-
 .inputWrap {
     position: relative;
     flex: 1;
     display: flex;
+    min-height: 0;
 }
 
-/* .inputWrap is here to override the site's styles for textareas. */
-.inputWrap .textarea {
+/* CodeMirror fills the space under the toolbar and scrolls inside it. */
+.host {
     flex: 1;
-    width: 100%;
+    min-width: 0;
     min-height: var(--editor-text-min-height, 200px);
-    padding: 12px 16px;
-    font-family: "Source Code Pro", monospace;
-    font-size: 14px;
-    line-height: 1.65;
-    resize: none;
-    border: 0;
-    border-radius: 0 0 8px 8px;
-    box-shadow: none;
-    background: transparent;
+    display: flex;
+
+    :global(.cm-editor) {
+        flex: 1;
+        min-width: 0;
+        background: transparent;
+        color: var(--textColor2);
+        font-size: 15px;
+
+        /* The box around the editor already shows the focus. */
+        &:global(.cm-focused) {
+            outline: none;
+        }
+    }
+
+    :global(.cm-scroller) {
+        font-family: inherit;
+        line-height: 1.65;
+        overflow: auto;
+    }
+
+    :global(.cm-content) {
+        padding: 12px 16px;
+        caret-color: var(--colorPurpleToBrightPurple);
+    }
+
+    :global(.cm-line) {
+        padding: 0;
+    }
+
+    :global(.cm-cursor) {
+        border-left-color: var(--colorPurpleToBrightPurple);
+    }
+
+    :global(.cm-selectionBackground),
+    :global(.cm-focused .cm-selectionBackground),
+    :global(.cm-content ::selection) {
+        background: color-mix(in srgb, #604fcd 22%, transparent) !important;
+    }
+
+    :global(.cm-placeholder) {
+        color: var(--textColor6);
+    }
 }

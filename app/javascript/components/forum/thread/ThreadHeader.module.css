@@ -3,9 +3,16 @@
 }
 
 .title {
-    font-size: 28px;
+    font-size: 24px;
     font-weight: 700;
     line-height: 1.25;
+    text-wrap: balance;
+    /* A title can be one long unbroken string, such as a pasted error. */
+    overflow-wrap: anywhere;
+
+    @media (min-width: 720px) {
+        font-size: 28px;
+    }
 }
 
 .closed {

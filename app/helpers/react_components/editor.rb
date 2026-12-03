@@ -142,8 +142,6 @@ module ReactComponents
       {
         chat_url: Exercism.config.assistant_chat_url,
         turnstile_site_key: Exercism.secrets.turnstile_site_key,
-        user_avatar_url: solution.user.avatar_url,
-        user_handle: solution.user.handle,
         allowed: Solution::AssistantConversation::CheckUserAccess.(solution),
         messages: solution.assistant_conversation&.messages || [],
         insiders_upsell:,

@@ -1,7 +1,7 @@
 // i18n-key-prefix: assistantChatPanel
 // i18n-namespace: components/editor/AssistantChat
 import React, { useContext, useEffect, useRef, useState } from 'react'
-import { Tab, GraphicalIcon, Avatar } from '@/components/common'
+import { Tab, GraphicalIcon } from '@/components/common'
 import { TabsContext } from '@/components/Editor'
 import { highlightAll } from '@/utils/highlight'
 import type { File } from '../../types'
@@ -139,7 +139,6 @@ function Conversation({
           messages={chat.messages}
           currentResponse={chat.currentResponse}
           status={chat.status}
-          config={config}
         />
       </div>
 
@@ -176,9 +175,6 @@ function Conversation({
 
       <div className="chat-input">
         <div className="chat-input-row">
-          <div className="chat-input-avatar">
-            <Avatar src={config.userAvatarUrl} handle={config.userHandle} />
-          </div>
           <div className="chat-input-field">
             <textarea
               maxLength={MAX_CHAT_MESSAGE_LENGTH}
@@ -226,12 +222,10 @@ function MessageList({
   messages,
   currentResponse,
   status,
-  config,
 }: {
   messages: ChatMessage[]
   currentResponse: string
   status: string
-  config: AssistantChatConfig
 }): JSX.Element {
   const { t } = useAppTranslation('components/editor/AssistantChat')
 
@@ -243,12 +237,11 @@ function MessageList({
             role: 'assistant',
             content: t('assistantChatPanel.whatAreYouStuckOn'),
           }}
-          config={config}
         />
       ) : null}
 
       {messages.map((message, i) => (
-        <MessageItem key={i} message={message} config={config} />
+        <MessageItem key={i} message={message} />
       ))}
 
       {status === 'thinking' ? (
@@ -269,20 +262,13 @@ function MessageList({
       {currentResponse ? (
         <MessageItem
           message={{ role: 'assistant', content: currentResponse }}
-          config={config}
         />
       ) : null}
     </div>
   )
 }
 
-function MessageItem({
-  message,
-  config,
-}: {
-  message: ChatMessage
-  config: AssistantChatConfig
-}): JSX.Element {
+function MessageItem({ message }: { message: ChatMessage }): JSX.Element {
   const isUser = message.role === 'user'
   const contentRef = useRef<HTMLDivElement>(null)
   const html = renderMarkdown(message.content)
@@ -297,13 +283,12 @@ function MessageItem({
 
   return (
     <div className={`message ${isUser ? 'user' : 'assistant'}`}>
-      <div className="avatar">
-        {isUser ? (
-          <Avatar src={config.userAvatarUrl} handle={config.userHandle} />
-        ) : (
+      {/* The learner's own messages sit on the right and need no face */}
+      {isUser ? null : (
+        <div className="avatar">
           <GraphicalIcon icon="exercism-face" />
-        )}
-      </div>
+        </div>
+      )}
       <div
         ref={contentRef}
         className="content"

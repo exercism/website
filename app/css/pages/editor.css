@@ -916,7 +916,9 @@ body:has(.c-react-wrapper-editor) {
         inset-inline: 0;
         top: 8px;
         bottom: 0;
+        /* Sized by top and bottom, not the split pane's 100% */
         width: auto;
+        height: auto;
         border-radius: 16px 16px 0 0;
         box-shadow: 0 -4px 24px rgb(0 0 0 / 0.12), 0 -1px 0 rgb(0 0 0 / 0.04);
         transform: translateY(var(--editor-sheet-offset, 0px));
@@ -989,11 +991,84 @@ body:has(.c-react-wrapper-editor) {
             }
         }
 
+        /* The panels fill only the part of the sheet that's on screen, and
+           scroll inside it, as they do beside the code on larger screens.
+           The padding follows the sheet as it settles, at the same pace. */
         & > .--body {
-            @apply flex-grow overflow-y-auto;
+            @apply flex flex-col flex-grow overflow-hidden;
             min-height: 0;
-            overscroll-behavior: contain;
+            padding-bottom: var(--editor-sheet-hidden, 0px);
+            transition: padding-bottom 0.4s cubic-bezier(0.32, 0.72, 0, 1);
+
+            & > .--tab-panel {
+                @apply flex-grow overflow-y-auto;
+                min-height: 0;
+                overscroll-behavior: contain;
+            }
+        }
+        &[data-detent="full"] > .--body {
             padding-bottom: env(safe-area-inset-bottom, 0px);
+        }
+    }
+
+    /* The assistant's chat, at phone proportions: tighter padding, a
+       smaller header, and an input that doesn't make iOS zoom. */
+    & .c-assistant-chat {
+        & .chat-scroll {
+            @apply px-16;
+        }
+        & .chat-header {
+            @apply pt-12 mb-16;
+
+            & h3 {
+                @apply text-h6 mb-2;
+            }
+            & p {
+                @apply text-14 leading-150;
+            }
+        }
+        & .message .content {
+            max-width: 85%;
+        }
+        & .chat-status {
+            @apply px-16;
+
+            & .message-text {
+                @apply flex-grow;
+            }
+            & button {
+                @apply flex-shrink-0 whitespace-nowrap;
+                min-height: 44px;
+            }
+        }
+        & .chat-usage {
+            @apply px-16;
+        }
+        & .chat-input {
+            @apply pt-8 px-12 pb-12;
+        }
+        & .chat-input-field textarea {
+            font-size: 16px;
+            height: 76px;
+            /* Keep the text clear of the send button */
+            padding-inline-end: 56px;
+        }
+        & .send-button {
+            width: 40px;
+            height: 40px;
+            @apply p-0 rounded-8;
+
+            & .c-icon {
+                width: 16px;
+                height: 16px;
+            }
+        }
+        & .chat-start {
+            @apply m-12;
+            padding: 24px 12px;
+        }
+        & .chat-locked {
+            @apply px-16 py-16;
         }
     }
 
@@ -1049,6 +1124,7 @@ body:has(.c-react-wrapper-editor) {
 
 @media (prefers-reduced-motion: reduce) {
     #page-editor.--phone .c-editor-sheet,
+    #page-editor.--phone .c-editor-sheet > .--body,
     #page-editor.--phone .c-editor-sheet-scrim {
         transition: none;
     }

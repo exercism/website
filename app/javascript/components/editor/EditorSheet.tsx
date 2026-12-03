@@ -25,6 +25,8 @@ const HALF_SHARE = 0.55
 const DRAG_THRESHOLD_PX = 6
 // How far ahead a flick carries the sheet when picking where it settles.
 const FLICK_PROJECTION_MS = 200
+const TEXT_FIELDS =
+  'textarea, [contenteditable="true"], input:not([type]), input[type="text"], input[type="search"]'
 
 type Drag = {
   pointerId: number
@@ -196,6 +198,15 @@ export const EditorSheet = ({
     grabberRef.current?.focus()
   }
 
+  // Typing in a panel (the assistant's chat) needs the room the keyboard
+  // leaves, just as typing code lowers the sheet out of the way.
+  const raiseForTyping = (e: React.FocusEvent) => {
+    if (detent === 'full') return
+    if (!(e.target as HTMLElement).matches(TEXT_FIELDS)) return
+
+    settle('full')
+  }
+
   const grabberLabel = {
     peek: t('editorSheet.showPanels'),
     half: t('editorSheet.expandPanels'),
@@ -219,6 +230,13 @@ export const EditorSheet = ({
         style={
           {
             '--editor-sheet-offset': `${offsetFor(detent)}px`,
+            // The part of the sheet below the screen's edge. The panels stop
+            // short of it, so their ends (a chat's input, the last results)
+            // stay in view. Lowered, the panels keep their half-height size,
+            // rather than collapsing while the sheet slides away.
+            '--editor-sheet-hidden': `${offsetFor(
+              lowered ? 'half' : detent
+            )}px`,
           } as React.CSSProperties
         }
         onKeyDown={onKeyDown}
@@ -246,7 +264,12 @@ export const EditorSheet = ({
             {tabs}
           </div>
         </div>
-        <div className="--body" inert={lowered} data-testid="editor-sheet-body">
+        <div
+          className="--body"
+          inert={lowered}
+          data-testid="editor-sheet-body"
+          onFocus={raiseForTyping}
+        >
           {children}
         </div>
       </section>

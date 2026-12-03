@@ -2,7 +2,6 @@ import React from 'react'
 import { CategorySidebar } from '@/components/forum/categories/CategorySidebar'
 import { Pagination } from '@/components/forum/common/Pagination'
 import { ForumColumns } from '@/components/forum/layout/ForumColumns'
-import { ForumHead } from '@/components/forum/layout/ForumHead'
 import { forumLayout } from '@/components/forum/layout/ForumLayout'
 import { PageHeading } from '@/components/forum/layout/PageHeading'
 import { PopularTags } from '@/components/forum/tags/PopularTags'
@@ -14,6 +13,7 @@ import type {
 } from '@/components/forum/types'
 import { THREAD_LIST_PROPS } from '@/utils/forum/partial-reloads'
 import { forumPath, withPage } from '@/utils/forum/urls'
+import { PageHead } from '@/inertia/PageHead'
 
 const DESCRIPTION =
   "Ask questions, share what you're learning and talk with the Exercism community."
@@ -31,10 +31,11 @@ export default function Index({
   tags,
   order,
   filter,
+  meta,
 }: HomeIndexProps) {
   return (
     <>
-      <ForumHead title="Forum" description={DESCRIPTION} />
+      <PageHead meta={meta} />
       <ForumColumns
         sidebar={
           <>

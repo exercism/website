@@ -1,20 +1,21 @@
 import React from 'react'
 import { router } from '@inertiajs/react'
 import { Composer } from '@/components/forum/composer/Composer'
-import { ForumHead } from '@/components/forum/layout/ForumHead'
 import { forumLayout } from '@/components/forum/layout/ForumLayout'
 import type { ThreadsNewProps } from '@/components/forum/types'
 import { forumPath } from '@/utils/forum/urls'
+import { PageHead } from '@/inertia/PageHead'
 
 export default function New({
   categories,
   tag_suggestions,
   draft,
   initial_category_id,
+  meta,
 }: ThreadsNewProps) {
   return (
     <>
-      <ForumHead title="New thread" noIndex />
+      <PageHead meta={meta} />
       <Composer
         target={{
           kind: 'new-thread',

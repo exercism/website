@@ -13,11 +13,10 @@ end
 # Forum #
 #########
 namespace :forum do
-  root to: "home#index"
+  root to: "threads#index"
   get "search" => "search#index", as: :search
-  get "tag/:tag" => "tags#show", as: :tag, format: false, constraints: { tag: %r{[^/]+} }
-  get "c/:slug" => "categories#show", as: :category
-  get "c/:slug/:subslug" => "categories#show", as: :subcategory
+  get "c/:slug" => "threads#index", as: :category
+  get "c/:slug/:subslug" => "threads#index", as: :subcategory
 
   get "new" => "threads#new", as: :new_thread
 

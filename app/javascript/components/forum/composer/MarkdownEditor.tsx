@@ -1,13 +1,14 @@
-import React, {
-  useCallback,
-  useEffect,
-  useRef,
-  useState,
-  type ClipboardEvent,
-  type DragEvent,
-  type KeyboardEvent,
-} from 'react'
+import React, { useCallback, useEffect, useRef, useState } from 'react'
 import toast from 'react-hot-toast'
+import { Annotation, EditorState, Prec } from '@codemirror/state'
+import {
+  EditorView,
+  keymap,
+  placeholder as placeholderExtension,
+} from '@codemirror/view'
+import { defaultKeymap, history, historyKeymap } from '@codemirror/commands'
+import { syntaxHighlighting, syntaxTree } from '@codemirror/language'
+import { markdown } from '@codemirror/lang-markdown'
 import {
   autocompleteUsers,
   uploadImage,
@@ -15,21 +16,22 @@ import {
 } from '@/utils/forum/api'
 import { reportError } from '@/utils/forum/report-error'
 import type { ForumUser } from '@/components/forum/types'
-import { getCaretCoordinates } from '@/utils/forum/caret-coordinates'
 import {
   completeMention,
   findMentionQuery,
   insertAt,
-  prefixLines,
+  toggleLink,
+  togglePrefix,
+  toggleWrap,
   uploadPlaceholder,
   wrapInDetails,
-  wrapSelection,
   type EditResult,
   type MentionQuery,
 } from '@/utils/forum/markdown-editing'
-import { CalendarIcon, ImageIcon } from '@/components/forum/icons'
 import { DatePicker } from './DatePicker'
 import { MentionMenu } from './MentionMenu'
+import { EditorToolbar, type Format } from './EditorToolbar'
+import { markdownHighlight } from './markdown-highlight'
 import styles from './MarkdownEditor.module.css'
 
 const MENTION_DELAY_MS = 300
@@ -43,45 +45,47 @@ interface MarkdownEditorProps {
   autoFocus?: boolean
 }
 
-interface ToolbarAction {
-  label: string
-  shortcut?: string
-  apply: (text: string, start: number, end: number) => EditResult
+type Apply = (text: string, start: number, end: number) => EditResult
+
+// What each format does to the text and the selection. Each one turns off
+// again when it is already on, so a second click undoes the first.
+const APPLY: Record<Format, Apply> = {
+  bold: (t, s, e) => toggleWrap(t, s, e, '**'),
+  italic: (t, s, e) => toggleWrap(t, s, e, '_'),
+  code: (t, s, e) => toggleWrap(t, s, e, '`'),
+  codeBlock: (t, s, e) => toggleWrap(t, s, e, '\n```\n', '\n```\n'),
+  link: toggleLink,
+  quote: (t, s, e) => togglePrefix(t, s, e, '> '),
+  list: (t, s, e) => togglePrefix(t, s, e, '- '),
+  details: wrapInDetails,
 }
 
-const TOOLBAR: ToolbarAction[] = [
-  {
-    label: 'Bold',
-    shortcut: 'b',
-    apply: (t, s, e) => wrapSelection(t, s, e, '**'),
-  },
-  {
-    label: 'Italic',
-    shortcut: 'i',
-    apply: (t, s, e) => wrapSelection(t, s, e, '_'),
-  },
-  {
-    label: 'Code',
-    shortcut: 'e',
-    apply: (t, s, e) => wrapSelection(t, s, e, '`'),
-  },
-  {
-    label: 'Code block',
-    apply: (t, s, e) => wrapSelection(t, s, e, '\n```\n', '\n```\n'),
-  },
-  {
-    label: 'Link',
-    shortcut: 'k',
-    apply: (t, s, e) => wrapSelection(t, s, e, '[', '](https://)'),
-  },
-  { label: 'Quote', apply: (t, s, e) => prefixLines(t, s, e, '> ') },
-  { label: 'List', apply: (t, s, e) => prefixLines(t, s, e, '- ') },
-  { label: 'Details', apply: wrapInDetails },
-]
+export const SHORTCUTS: Partial<Record<Format, string>> = {
+  bold: 'b',
+  italic: 'i',
+  code: 'e',
+  link: 'k',
+}
+
+// The syntax tree's names for the formats a toolbar button can show as on.
+const ACTIVE_NODES: Record<string, Format> = {
+  StrongEmphasis: 'bold',
+  Emphasis: 'italic',
+  InlineCode: 'code',
+  FencedCode: 'codeBlock',
+  Link: 'link',
+  BlockQuote: 'quote',
+  BulletList: 'list',
+}
+
+// A change that came from the value prop, not from typing, so it isn't sent
+// back up through onChange.
+const fromProps = Annotation.define<boolean>()
 
 /**
- * A textarea for markdown, with a formatting toolbar, image upload (paste, drop
- * or the image button) and @-mention autocomplete.
+ * The composer's markdown editor: CodeMirror, with markdown highlighting,
+ * undo and redo, a formatting toolbar whose buttons turn formats on and off,
+ * image upload (paste, drop or the image button) and @-mention autocomplete.
  */
 export function MarkdownEditor({
   value,
@@ -90,21 +94,238 @@ export function MarkdownEditor({
   placeholder,
   autoFocus,
 }: MarkdownEditorProps) {
-  const textareaRef = useRef<HTMLTextAreaElement>(null)
+  const hostRef = useRef<HTMLDivElement>(null)
+  const wrapRef = useRef<HTMLDivElement>(null)
+  const viewRef = useRef<EditorView | null>(null)
   const fileInputRef = useRef<HTMLInputElement>(null)
-  const valueRef = useRef(value)
-  valueRef.current = value
 
+  const [active, setActive] = useState<Format[]>([])
   const [mention, setMention] = useState<MentionQuery | null>(null)
   const [mentionUsers, setMentionUsers] = useState<ForumUser[]>([])
   const [activeMention, setActiveMention] = useState(0)
   const [mentionPosition, setMentionPosition] = useState({ top: 0, left: 0 })
-  // Where the date goes. The picker takes the focus, so the textarea's
+  // Where the date goes. The picker takes the focus, so the editor's
   // selection is kept from when it opened.
   const [dateSelection, setDateSelection] = useState<{
     start: number
     end: number
   } | null>(null)
+
+  // The editor is made once, so its handlers read the latest props and state
+  // through this ref.
+  const latest = useRef({
+    onChange,
+    onSubmit,
+    mention,
+    mentionUsers,
+    activeMention,
+  })
+  latest.current = { onChange, onSubmit, mention, mentionUsers, activeMention }
+
+  const applyResult = useCallback((result: EditResult) => {
+    const view = viewRef.current
+    if (!view) {
+      return
+    }
+    view.dispatch({
+      changes: minimalChange(view.state.doc.toString(), result.text),
+      selection: { anchor: result.selectionStart, head: result.selectionEnd },
+      scrollIntoView: true,
+      userEvent: 'input.format',
+    })
+    view.focus()
+  }, [])
+
+  const runFormat = useCallback(
+    (format: Format) => {
+      const view = viewRef.current
+      if (!view) {
+        return false
+      }
+      const { from, to } = view.state.selection.main
+      applyResult(APPLY[format](view.state.doc.toString(), from, to))
+      return true
+    },
+    [applyResult]
+  )
+
+  const chooseMention = useCallback(
+    (user: ForumUser) => {
+      const view = viewRef.current
+      const current = latest.current.mention
+      if (!view || !current) {
+        return
+      }
+      applyResult(
+        completeMention(
+          view.state.doc.toString(),
+          current,
+          view.state.selection.main.head,
+          user.handle
+        )
+      )
+      setMention(null)
+    },
+    [applyResult]
+  )
+
+  // Arrow keys, Enter, Tab and Escape drive the mention menu while it shows.
+  const handleMentionKey = useCallback(
+    (event: KeyboardEvent): boolean => {
+      const { mention, mentionUsers, activeMention } = latest.current
+      if (!mention || mentionUsers.length === 0) {
+        return false
+      }
+      if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+        const step = event.key === 'ArrowDown' ? 1 : -1
+        setActiveMention(
+          (index) => (index + step + mentionUsers.length) % mentionUsers.length
+        )
+      } else if (event.key === 'Enter' || event.key === 'Tab') {
+        chooseMention(mentionUsers[activeMention])
+      } else if (event.key === 'Escape') {
+        event.stopPropagation()
+        setMention(null)
+      } else {
+        return false
+      }
+      event.preventDefault()
+      return true
+    },
+    [chooseMention]
+  )
+
+  const uploadFiles = useCallback((files: File[]) => {
+    const view = viewRef.current
+    const images = files.filter((file) => file.type.startsWith('image/'))
+    if (images.length === 0 || !view) {
+      return false
+    }
+    images.forEach((file) => {
+      const id = Math.random().toString(36).slice(2, 8)
+      const placeholder = uploadPlaceholder(id, file.name)
+      const { from, to } = view.state.selection.main
+      // Images go on their own line.
+      const atLineStart =
+        from === 0 || view.state.sliceDoc(from - 1, from) === '\n'
+      const insert = `${atLineStart ? '' : '\n'}${placeholder}\n`
+      view.dispatch({
+        changes: { from, to, insert },
+        selection: { anchor: from + insert.length },
+        userEvent: 'input.paste',
+      })
+
+      uploadImage(file)
+        .then((upload) => replacePlaceholder(placeholder, upload.markdown))
+        .catch((error: unknown) => {
+          replacePlaceholder(placeholder, '')
+          if (error instanceof UploadRejectedError) {
+            toast.error(`We couldn't upload ${file.name}. It ${error.message}.`)
+            return
+          }
+          reportError(error)
+          toast.error(`We couldn't upload ${file.name}.`)
+        })
+    })
+    return true
+  }, [])
+
+  // Make the editor once.
+  useEffect(() => {
+    const host = hostRef.current
+    if (!host) {
+      return
+    }
+    const shortcuts = Object.entries(SHORTCUTS).map(([format, key]) => ({
+      key: `Mod-${key}`,
+      run: () => runFormat(format as Format),
+    }))
+    const view = new EditorView({
+      parent: host,
+      state: EditorState.create({
+        doc: value,
+        extensions: [
+          Prec.highest(
+            EditorView.domEventHandlers({
+              keydown: (event) => handleMentionKey(event),
+              paste: (event) =>
+                uploadFiles([...(event.clipboardData?.files ?? [])]) &&
+                (event.preventDefault(), true),
+              drop: (event) =>
+                uploadFiles([...(event.dataTransfer?.files ?? [])]) &&
+                (event.preventDefault(), true),
+              blur: () => setMention(null),
+            })
+          ),
+          Prec.high(
+            keymap.of([
+              {
+                key: 'Mod-Enter',
+                run: () => {
+                  latest.current.onSubmit()
+                  return true
+                },
+              },
+              ...shortcuts,
+            ])
+          ),
+          history(),
+          keymap.of([...defaultKeymap, ...historyKeymap]),
+          // Lists and quotes carry on when Enter is pressed in them.
+          markdown(),
+          syntaxHighlighting(markdownHighlight),
+          EditorView.lineWrapping,
+          placeholderExtension(placeholder ?? ''),
+          EditorView.contentAttributes.of({
+            'aria-label': 'Post content (markdown)',
+            'aria-multiline': 'true',
+          }),
+          EditorView.updateListener.of((update) => {
+            if (
+              update.docChanged &&
+              !update.transactions.some((tr) => tr.annotation(fromProps))
+            ) {
+              latest.current.onChange(update.state.doc.toString())
+            }
+            if (update.docChanged || update.selectionSet) {
+              const formats = activeFormats(update.state)
+              setActive((current) =>
+                current.join() === formats.join() ? current : formats
+              )
+              updateMention(update.view)
+            }
+          }),
+        ],
+      }),
+    })
+    viewRef.current = view
+    if (autoFocus) {
+      view.dispatch({ selection: { anchor: view.state.doc.length } })
+      view.focus()
+    }
+    return () => {
+      view.destroy()
+      viewRef.current = null
+    }
+    // The editor is made once. Later values arrive through the effect below.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+
+  // A value from outside, such as a quote added to the reply or a draft that
+  // loaded, replaces the text. Typing never comes back here changed.
+  useEffect(() => {
+    const view = viewRef.current
+    if (!view) {
+      return
+    }
+    const current = view.state.doc.toString()
+    if (value !== current) {
+      view.dispatch({
+        changes: minimalChange(current, value),
+        annotations: fromProps.of(true),
+      })
+    }
+  }, [value])
 
   useEffect(() => {
     if (!mention || mention.query.length === 0) {
@@ -128,212 +349,89 @@ export function MarkdownEditor({
     }
   }, [mention])
 
-  const applyEdit = (result: EditResult) => {
-    onChange(result.text)
-    requestAnimationFrame(() => {
-      const textarea = textareaRef.current
-      if (textarea) {
-        textarea.focus()
-        textarea.setSelectionRange(result.selectionStart, result.selectionEnd)
-      }
+  // Finds the @handle being typed, and places the menu under its "@".
+  const updateMention = (view: EditorView) => {
+    const cursor = view.state.selection.main
+    const found = cursor.empty
+      ? findMentionQuery(view.state.doc.toString(), cursor.head)
+      : null
+    setMention((current) =>
+      current?.start === found?.start && current?.query === found?.query
+        ? current
+        : found
+    )
+    if (!found) {
+      return
+    }
+    view.requestMeasure({
+      read: () => {
+        const coords = view.coordsAtPos(found.start)
+        const wrap = wrapRef.current?.getBoundingClientRect()
+        return coords && wrap
+          ? { top: coords.bottom - wrap.top + 4, left: coords.left - wrap.left }
+          : null
+      },
+      write: (position) => {
+        if (position) {
+          setMentionPosition(position)
+        }
+      },
     })
   }
 
-  const runAction = (action: ToolbarAction) => {
-    const textarea = textareaRef.current
-    if (!textarea) {
+  const replacePlaceholder = (placeholder: string, replacement: string) => {
+    const view = viewRef.current
+    if (!view) {
       return
     }
-    applyEdit(
-      action.apply(value, textarea.selectionStart, textarea.selectionEnd)
-    )
+    const from = view.state.doc.toString().indexOf(placeholder)
+    if (from === -1) {
+      return
+    }
+    view.dispatch({
+      changes: { from, to: from + placeholder.length, insert: replacement },
+    })
   }
 
   const openDatePicker = () => {
-    const textarea = textareaRef.current
-    if (!textarea) {
+    const view = viewRef.current
+    if (!view) {
       return
     }
-    setDateSelection({
-      start: textarea.selectionStart,
-      end: textarea.selectionEnd,
-    })
+    const { from, to } = view.state.selection.main
+    setDateSelection({ start: from, end: to })
   }
 
   const closeDatePicker = useCallback(() => {
     setDateSelection(null)
-    textareaRef.current?.focus()
+    viewRef.current?.focus()
   }, [])
 
   const insertDate = (html: string) => {
-    if (!dateSelection) {
+    const view = viewRef.current
+    if (!dateSelection || !view) {
       return
     }
     setDateSelection(null)
-    applyEdit(insertAt(value, dateSelection.start, dateSelection.end, html))
-  }
-
-  const updateMention = () => {
-    const textarea = textareaRef.current
-    if (!textarea) {
-      return
-    }
-    const found = findMentionQuery(textarea.value, textarea.selectionStart)
-    setMention(found)
-    if (found) {
-      const caret = getCaretCoordinates(textarea, found.start)
-      setMentionPosition({
-        top: textarea.offsetTop + caret.top + caret.height + 4,
-        left: textarea.offsetLeft + caret.left,
-      })
-    }
-  }
-
-  const chooseMention = (user: ForumUser) => {
-    const textarea = textareaRef.current
-    if (!textarea || !mention) {
-      return
-    }
-    applyEdit(
-      completeMention(value, mention, textarea.selectionStart, user.handle)
+    applyResult(
+      insertAt(
+        view.state.doc.toString(),
+        dateSelection.start,
+        dateSelection.end,
+        html
+      )
     )
-    setMention(null)
-  }
-
-  const handleKeyDown = (event: KeyboardEvent<HTMLTextAreaElement>) => {
-    if (mention && mentionUsers.length > 0) {
-      if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
-        event.preventDefault()
-        const step = event.key === 'ArrowDown' ? 1 : -1
-        setActiveMention(
-          (index) => (index + step + mentionUsers.length) % mentionUsers.length
-        )
-        return
-      }
-      if (event.key === 'Enter' || event.key === 'Tab') {
-        event.preventDefault()
-        chooseMention(mentionUsers[activeMention])
-        return
-      }
-      if (event.key === 'Escape') {
-        event.preventDefault()
-        event.stopPropagation()
-        setMention(null)
-        return
-      }
-    }
-
-    if ((event.metaKey || event.ctrlKey) && event.key === 'Enter') {
-      event.preventDefault()
-      onSubmit()
-      return
-    }
-    if (event.metaKey || event.ctrlKey) {
-      const action = TOOLBAR.find(
-        (item) => item.shortcut === event.key.toLowerCase()
-      )
-      if (action) {
-        event.preventDefault()
-        runAction(action)
-      }
-    }
-  }
-
-  const uploadFiles = (files: File[]) => {
-    const images = files.filter((file) => file.type.startsWith('image/'))
-    const textarea = textareaRef.current
-    if (images.length === 0 || !textarea) {
-      return false
-    }
-
-    let start = textarea.selectionStart
-    let end = textarea.selectionEnd
-    images.forEach((file) => {
-      const id = Math.random().toString(36).slice(2, 8)
-      const placeholder = uploadPlaceholder(id, file.name)
-      // Images go on their own line.
-      const atLineStart = start === 0 || valueRef.current[start - 1] === '\n'
-      const result = insertAt(
-        valueRef.current,
-        start,
-        end,
-        `${atLineStart ? '' : '\n'}${placeholder}\n`
-      )
-      valueRef.current = result.text
-      onChange(result.text)
-      start = end = result.selectionStart
-
-      uploadImage(file)
-        .then((upload) => replacePlaceholder(placeholder, upload.markdown))
-        .catch((error: unknown) => {
-          replacePlaceholder(placeholder, '')
-          if (error instanceof UploadRejectedError) {
-            toast.error(`We couldn't upload ${file.name}. It ${error.message}.`)
-            return
-          }
-          reportError(error)
-          toast.error(`We couldn't upload ${file.name}.`)
-        })
-    })
-    return true
-  }
-
-  const replacePlaceholder = (placeholder: string, replacement: string) => {
-    const next = valueRef.current.replace(placeholder, replacement)
-    valueRef.current = next
-    onChange(next)
-  }
-
-  const handlePaste = (event: ClipboardEvent<HTMLTextAreaElement>) => {
-    if (uploadFiles([...event.clipboardData.files])) {
-      event.preventDefault()
-    }
-  }
-
-  const handleDrop = (event: DragEvent<HTMLTextAreaElement>) => {
-    if (uploadFiles([...event.dataTransfer.files])) {
-      event.preventDefault()
-    }
   }
 
   return (
     <div className={styles.editor}>
-      <div className={styles.toolbar} role="toolbar" aria-label="Formatting">
-        {TOOLBAR.map((action) => (
-          <button
-            key={action.label}
-            type="button"
-            className={styles.toolButton}
-            onClick={() => runAction(action)}
-            title={
-              action.shortcut
-                ? `${action.label} (Ctrl+${action.shortcut.toUpperCase()})`
-                : action.label
-            }
-          >
-            {action.label}
-          </button>
-        ))}
-        <button
-          type="button"
-          className={styles.toolButton}
-          onClick={() => fileInputRef.current?.click()}
-          title="Upload an image"
-        >
-          <ImageIcon className={styles.toolIcon} />
-          Image
-        </button>
-        <button
-          type="button"
-          className={styles.toolButton}
-          onClick={dateSelection ? closeDatePicker : openDatePicker}
-          data-date-picker-toggle
-          title="Insert a date, shown in each reader's time zone"
-          aria-expanded={dateSelection !== null}
-        >
-          <CalendarIcon className={styles.toolIcon} />
-          Date
-        </button>
+      <EditorToolbar
+        active={active}
+        onFormat={runFormat}
+        onImage={() => fileInputRef.current?.click()}
+        onDate={dateSelection ? closeDatePicker : openDatePicker}
+        dateOpen={dateSelection !== null}
+      >
         <input
           ref={fileInputRef}
           type="file"
@@ -348,30 +446,9 @@ export function MarkdownEditor({
         {dateSelection && (
           <DatePicker onInsert={insertDate} onClose={closeDatePicker} />
         )}
-      </div>
-      <div className={styles.inputWrap}>
-        <textarea
-          ref={textareaRef}
-          className={styles.textarea}
-          value={value}
-          placeholder={placeholder}
-          autoFocus={autoFocus}
-          aria-label="Post content (markdown)"
-          onChange={(event) => {
-            onChange(event.target.value)
-            updateMention()
-          }}
-          onKeyDown={handleKeyDown}
-          onClick={updateMention}
-          onKeyUp={(event) => {
-            if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
-              updateMention()
-            }
-          }}
-          onBlur={() => setMention(null)}
-          onPaste={handlePaste}
-          onDrop={handleDrop}
-        />
+      </EditorToolbar>
+      <div ref={wrapRef} className={styles.inputWrap}>
+        <div ref={hostRef} className={styles.host} />
         {mention && (
           <MentionMenu
             users={mentionUsers}
@@ -383,4 +460,48 @@ export function MarkdownEditor({
       </div>
     </div>
   )
+}
+
+// The formats the cursor or selection is inside, for the toolbar to show.
+function activeFormats(state: EditorState): Format[] {
+  const found = new Set<Format>()
+  const { head } = state.selection.main
+  for (
+    let node: ReturnType<ReturnType<typeof syntaxTree>['resolveInner']> | null =
+      syntaxTree(state).resolveInner(head, -1);
+    node;
+    node = node.parent
+  ) {
+    const format = ACTIVE_NODES[node.name]
+    if (format) {
+      found.add(format)
+    }
+  }
+  return [...found].sort()
+}
+
+// The smallest change that turns `before` into `after`, so undo restores just
+// the part that changed and the view doesn't jump.
+function minimalChange(before: string, after: string) {
+  let start = 0
+  while (
+    start < before.length &&
+    start < after.length &&
+    before[start] === after[start]
+  ) {
+    start++
+  }
+  let end = 0
+  while (
+    end < before.length - start &&
+    end < after.length - start &&
+    before[before.length - 1 - end] === after[after.length - 1 - end]
+  ) {
+    end++
+  }
+  return {
+    from: start,
+    to: before.length - end,
+    insert: after.slice(start, after.length - end),
+  }
 }

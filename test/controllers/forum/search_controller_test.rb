@@ -6,26 +6,26 @@ class Forum::SearchControllerTest < ActionDispatch::IntegrationTest
 
     assert_response :ok
     assert_inertia_component "Forum/Search/Index"
-    assert_inertia_props(results: nil, query: { q: "", category: nil, tag: nil, resolved: false })
+    assert_inertia_props(results: nil, query: { q: "", category: nil, track: nil, resolved: false })
   end
 
   test "searches with the filters" do
     category = create :forum_category, slug: "general"
-    tag = create :forum_tag, name: "ruby"
+    track = create :track, :random_slug
     thread = create :forum_thread, title: "Hello forum"
     create(:forum_post, thread:)
     Forum::Thread::Search.expects(:call).
-      with("hello", category:, tag:, resolved: true, page: "2").
+      with("hello", category:, track:, resolved: true, page: "2").
       returns(Forum::Thread.where(id: thread.id).page(1))
 
-    get forum_search_path(q: " hello ", category: "general", tag: "ruby", resolved: "1", page: 2)
+    get forum_search_path(q: " hello ", category: "general", track: track.slug, resolved: "1", page: 2)
 
-    assert_inertia_props(query: { q: "hello", category: "general", tag: "ruby", resolved: true })
+    assert_inertia_props(query: { q: "hello", category: "general", track: track.slug, resolved: true })
     assert_equal([thread.id], inertia.props[:results][:results].map { |r| r[:thread][:id] })
   end
 
-  test "a tag that doesn't exist matches nothing" do
-    get forum_search_path(q: "hello", tag: "nope")
+  test "a track that doesn't exist matches nothing" do
+    get forum_search_path(q: "hello", track: "nope")
 
     assert_response :ok
     assert_equal 0, inertia.props[:results][:meta][:totalCount]

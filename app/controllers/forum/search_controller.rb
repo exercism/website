@@ -9,7 +9,8 @@ class Forum::SearchController < Forum::BaseController
       meta: forum_meta("Search the forum", canonical_path: nil),
       results: -> { results },
       categories: -> { Forum::SerializeCategories.(Forum::Category.public_only) },
-      query: { q: query, category: params[:category].presence, tag: params[:tag].presence, resolved: resolved? }
+      tracks: -> { serialize_tracks },
+      query: { q: query, category: params[:category].presence, track: params[:track].presence, resolved: resolved? }
     }
   end
 
@@ -31,11 +32,11 @@ class Forum::SearchController < Forum::BaseController
 
   memoize
   def threads
-    tag = Forum::Tag.find_by(name: params[:tag]) if params[:tag].present?
-    # The tag is typed in, so one that doesn't exist matches nothing.
-    return Forum::Thread.none.page(1) if params[:tag].present? && tag.nil?
+    track = Track.find_by(slug: params[:track]) if params[:track].present?
+    # The track slug is in the URL, so one that doesn't exist matches nothing.
+    return Forum::Thread.none.page(1) if params[:track].present? && track.nil?
 
-    Forum::Thread::Search.(query, category: @category, tag:, resolved: resolved? || nil, page: params[:page])
+    Forum::Thread::Search.(query, category: @category, track:, resolved: resolved? || nil, page: params[:page])
   end
 
   def query = params[:q].to_s.strip

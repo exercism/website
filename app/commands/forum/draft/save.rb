@@ -8,7 +8,8 @@ class Forum::Draft::Save
     draft.update!(
       title: params[:title],
       category_id: category_id,
-      tag_names: Array(params[:tag_names]).map(&:to_s).first(10),
+      track_slug: params[:track_slug].presence&.to_s,
+      exercise_slug: params[:exercise_slug].presence&.to_s,
       content_markdown: params[:content_markdown]
     )
     draft

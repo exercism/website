@@ -11,7 +11,8 @@ class Forum::SerializeCategoriesTest < ActiveSupport::TestCase
     assert_equal(%w[programming support], result.map { |c| c[:slug] })
     assert_equal({
       id: child.id, slug: "ruby", path: "programming/ruby", name: "Ruby", description: nil,
-      parent_id: first.id, threads_count: 0, is_staff_only: false
+      parent_id: first.id, threads_count: 0, is_staff_only: false,
+      is_moderators_only_threads: false, is_track_specific: false
     }, result.first[:subcategories].first)
     assert_equal "Code", result.first[:description]
     assert_empty result.last[:subcategories]

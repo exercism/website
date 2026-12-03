@@ -9,13 +9,9 @@ class Forum::SerializeThreadSummary
       id: thread.id,
       slug: thread.slug,
       title: thread.title,
-      category: {
-        id: thread.category.id,
-        slug: thread.category.slug,
-        path: thread.category.path_slug,
-        name: thread.category.name
-      },
-      tags: thread.tags.map(&:name),
+      category: serialize_category,
+      track: thread.track && { slug: thread.track.slug, title: thread.track.title },
+      exercise: thread.exercise && { slug: thread.exercise.slug, title: thread.exercise.title },
       author: Forum::SerializeAuthor.(thread.user),
       last_poster: Forum::SerializeAuthor.(thread.last_post_user),
       posts_count: thread.posts_count,
@@ -29,6 +25,21 @@ class Forum::SerializeThreadSummary
       links: {
         self: "/forum/t/#{thread.slug}/#{thread.id}"
       }
+    }
+  end
+
+  private
+  # A subcategory comes with its parent, so a thread can be labelled
+  # "Building Exercism > Website".
+  def serialize_category
+    category = thread.category
+    {
+      id: category.id,
+      slug: category.slug,
+      path: category.path_slug,
+      name: category.name,
+      parent: category.parent && { id: category.parent.id, slug: category.parent.slug, path: category.parent.path_slug,
+                                   name: category.parent.name }
     }
   end
 end

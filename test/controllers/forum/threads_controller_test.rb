@@ -180,7 +180,7 @@ class Forum::ThreadsControllerTest < ActionDispatch::IntegrationTest
     get forum_new_thread_path
 
     assert_equal([category.id], inertia.props[:categories].map { |c| c[:id] })
-    assert_includes inertia.props[:tracks], { "slug" => active.slug, "title" => active.title }
+    assert_includes inertia.props[:tracks], { "slug" => active.slug, "title" => active.title, "iconUrl" => active.icon_url }
     refute_includes inertia.props[:tracks].map { |t| t["slug"] }, inactive.slug
   end
 

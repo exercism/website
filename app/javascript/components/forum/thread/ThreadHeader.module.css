@@ -1,37 +1,11 @@
 .header {
-    margin-bottom: 8px;
-    padding-bottom: 16px;
-    border-bottom: 1px solid var(--borderColor7);
+    margin-bottom: 16px;
 }
 
 .title {
     font-size: 28px;
     font-weight: 700;
     line-height: 1.25;
-    margin-bottom: 12px;
-}
-
-.meta {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 8px;
-}
-
-.stats {
-    font-size: 14px;
-    color: var(--textColor6);
-}
-
-.resolved {
-    display: inline-block;
-    margin-top: 12px;
-    padding: 4px 12px;
-    border-radius: 6px;
-    background: var(--backgroundColorConceptMastered);
-    color: var(--textColorProgressTextCompleted);
-    font-size: 14px;
-    font-weight: 500;
 }
 
 .closed {

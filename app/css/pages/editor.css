@@ -1011,9 +1011,8 @@ body:has(.c-react-wrapper-editor) {
         }
     }
 
-    /* The assistant's chat, at phone proportions: no avatar rail down the
-       side, the learner's messages on the right, the assistant's across
-       the full width, and an input that doesn't make iOS zoom. */
+    /* The assistant's chat, at phone proportions: tighter padding, a
+       smaller header, and an input that doesn't make iOS zoom. */
     & .c-assistant-chat {
         & .chat-scroll {
             @apply px-16;
@@ -1028,31 +1027,8 @@ body:has(.c-react-wrapper-editor) {
                 @apply text-14 leading-150;
             }
         }
-        & .chat-messages {
-            @apply items-stretch;
-
-            &::before {
-                @apply hidden;
-            }
-        }
-        & .message {
-            @apply mb-12;
-
-            & .avatar {
-                @apply hidden;
-            }
-        }
-        & .message.user {
-            @apply justify-end;
-
-            & .content {
-                flex: 0 1 auto;
-                max-width: 85%;
-                @apply py-10 px-12;
-            }
-        }
-        & .message.assistant .content {
-            @apply py-10 px-12;
+        & .message .content {
+            max-width: 85%;
         }
         & .chat-status {
             @apply px-16;
@@ -1070,9 +1046,6 @@ body:has(.c-react-wrapper-editor) {
         }
         & .chat-input {
             @apply pt-8 px-12 pb-12;
-        }
-        & .chat-input-avatar {
-            @apply hidden;
         }
         & .chat-input-field textarea {
             font-size: 16px;

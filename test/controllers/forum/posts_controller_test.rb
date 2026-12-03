@@ -11,9 +11,9 @@ class Forum::PostsControllerTest < ActionDispatch::IntegrationTest
 
     assert_response :ok
     assert_inertia_component "Forum/Posts/New"
-    assert_inertia_props(reply_to: { id: reply_to.id, number: 1, handle: reply_to.user.handle })
+    assert_inertia_props(replyTo: { id: reply_to.id, number: 1, handle: reply_to.user.handle })
     assert_equal thread.id, inertia.props[:thread][:id]
-    assert_equal "Half a reply", inertia.props[:draft][:content_markdown]
+    assert_equal "Half a reply", inertia.props[:draft][:contentMarkdown]
   end
 
   test "new needs a signed-in user" do

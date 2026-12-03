@@ -43,7 +43,7 @@ export function MentionMenu({
               onChoose(user)
             }}
           >
-            <Avatar src={user.avatar_url} className="w-[22px] h-[22px]" />
+            <Avatar src={user.avatarUrl} className="w-[22px] h-[22px]" />
             <span>{user.handle}</span>
           </button>
         </li>

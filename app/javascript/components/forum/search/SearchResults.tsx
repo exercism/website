@@ -23,11 +23,11 @@ export function SearchResults({ results }: { results: ForumSearchResult[] }) {
             {thread.tags.map((tag) => (
               <TagPill key={tag} tag={tag} />
             ))}
-            {thread.is_resolved && (
+            {thread.isResolved && (
               <span className={styles.resolved}>Resolved</span>
             )}
             <span className={styles.date}>
-              <RelativeTime iso={thread.last_posted_at} />
+              <RelativeTime iso={thread.lastPostedAt} />
             </span>
           </div>
           {post && <p className={styles.excerpt}>{post.excerpt}</p>}

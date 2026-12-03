@@ -1,4 +1,4 @@
-import { decamelizeKeys } from 'humps'
+import { camelizeKeys, decamelizeKeys } from 'humps'
 import { sendRequest } from '@/utils/send-request'
 import type {
   DraftKey,
@@ -14,8 +14,12 @@ import type {
 
 const BASE = '/api/v2/forum'
 
-// sendRequest camelizes the response's keys, and the forum's types keep the
-// serializers' snake case.
+// The API takes and returns snake_case keys, and the forum's types use
+// camelCase, as the page props do. sendRequest already camelizes the response,
+// but humps writes "content_html" as "contentHtml" and Rails writes it as
+// "contentHTML" in page props (it has HTML as an acronym). So the response is
+// decamelized and camelized again with Rails' spelling, to give a post the same
+// keys whether it came from a page or from the API.
 async function request<T>(
   method: string,
   path: string,
@@ -24,9 +28,14 @@ async function request<T>(
   const { fetch } = sendRequest({
     endpoint: `${BASE}${path}`,
     method,
-    body: body === null ? null : JSON.stringify(body),
+    body:
+      body === null
+        ? null
+        : JSON.stringify(decamelizeKeys(body as Record<string, unknown>)),
   })
-  return decamelizeKeys(await fetch) as unknown as T
+  return camelizeKeys(decamelizeKeys(await fetch), (key, convert) =>
+    convert(key).replace(/Html(?=[A-Z]|$)/, 'HTML')
+  ) as unknown as T
 }
 
 export async function fetchPostRevisions(
@@ -41,19 +50,19 @@ export async function fetchPostRevisions(
 
 // Both return the post's new number of likes.
 export async function likePost(postId: number): Promise<number> {
-  const { likes_count } = await request<{ likes_count: number }>(
+  const { likesCount } = await request<{ likesCount: number }>(
     'POST',
     `/posts/${postId}/like`
   )
-  return likes_count
+  return likesCount
 }
 
 export async function unlikePost(postId: number): Promise<number> {
-  const { likes_count } = await request<{ likes_count: number }>(
+  const { likesCount } = await request<{ likesCount: number }>(
     'DELETE',
     `/posts/${postId}/like`
   )
-  return likes_count
+  return likesCount
 }
 
 export async function updateReading(
@@ -61,7 +70,7 @@ export async function updateReading(
   lastReadPostNumber: number
 ): Promise<void> {
   await request('PATCH', `/threads/${threadId}/reading`, {
-    post_number: lastReadPostNumber,
+    postNumber: lastReadPostNumber,
   })
 }
 
@@ -129,7 +138,7 @@ export async function previewMarkdown(markdown: string): Promise<string> {
   const { html } = await request<{ html: string }>(
     'POST',
     '/markdown/preview',
-    { content_markdown: markdown }
+    { contentMarkdown: markdown }
   )
   return html
 }
@@ -190,9 +199,9 @@ function humanize(field: string): string {
 
 export interface NewThreadData {
   title: string
-  category_id: number | null
-  tag_names: string[]
-  content_markdown: string
+  categoryId: number | null
+  tagNames: string[]
+  contentMarkdown: string
 }
 
 export function createThread(data: NewThreadData): Promise<{
@@ -213,25 +222,25 @@ export interface ReplyResult {
   post: ForumPost
   thread: ForumThread
   // What the writer can do with the new post.
-  viewer_state: ThreadViewerState
+  viewerState: ThreadViewerState
 }
 
 export function createPost(
   threadId: number,
-  content_markdown: string,
+  contentMarkdown: string,
   replyToPostId: number | null
 ): Promise<ReplyResult> {
   return write('POST', `/threads/${threadId}/posts`, {
-    content_markdown,
-    reply_to_post_id: replyToPostId,
+    contentMarkdown,
+    replyToPostId,
   })
 }
 
 export function updatePost(
   postId: number,
-  content_markdown: string
+  contentMarkdown: string
 ): Promise<{ post: ForumPost }> {
-  return write('PATCH', `/posts/${postId}`, { content_markdown })
+  return write('PATCH', `/posts/${postId}`, { contentMarkdown })
 }
 
 // The post comes back as the placeholder that the thread page shows. This is
@@ -245,7 +254,7 @@ export function deletePost(postId: number): Promise<{
 
 export interface ResolutionResult {
   thread: ForumThread
-  // The posts whose is_resolution changed.
+  // The posts whose isResolution changed.
   posts: ForumPost[]
 }
 
@@ -253,7 +262,7 @@ export function markResolution(
   threadId: number,
   postId: number
 ): Promise<ResolutionResult> {
-  return write('PATCH', `/threads/${threadId}/resolution`, { post_id: postId })
+  return write('PATCH', `/threads/${threadId}/resolution`, { postId: postId })
 }
 
 export function unmarkResolution(threadId: number): Promise<ResolutionResult> {

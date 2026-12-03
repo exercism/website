@@ -22,7 +22,7 @@ export function PostRevisionsModal({ post, onClose }: PostRevisionsModalProps) {
   const {
     id: postId,
     number: postNumber,
-    content_markdown: currentMarkdown,
+    contentMarkdown: currentMarkdown,
   } = post
   const [edits, setEdits] = useState<PostEdit[] | null>(null)
   const [selected, setSelected] = useState(0)

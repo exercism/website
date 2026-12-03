@@ -39,8 +39,7 @@ export function openNewThreadModal(categoryId?: number): void {
   router.reload({
     only: ['new_thread'],
     onSuccess: (page) => {
-      const { new_thread: newThread } =
-        page.props as unknown as ForumSharedProps
+      const { newThread } = page.props as unknown as ForumSharedProps
       useNewThreadModal.setState({ newThread })
     },
     onHttpException: goToPage,

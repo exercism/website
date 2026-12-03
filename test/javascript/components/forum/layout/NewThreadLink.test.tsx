@@ -14,7 +14,11 @@ const mockUseViewer = useViewer as jest.MockedFunction<typeof useViewer>
 describe('NewThreadLink', () => {
   beforeEach(() => {
     jest.clearAllMocks()
-    mockUseViewer.mockReturnValue({ handle: 'iHiD', isOnboarded: true })
+    mockUseViewer.mockReturnValue({
+      handle: 'iHiD',
+      isOnboarded: true,
+      isModerator: false,
+    })
   })
 
   it('opens the composer on a plain click', () => {
@@ -23,7 +27,21 @@ describe('NewThreadLink', () => {
     const followed = fireEvent.click(screen.getByRole('link'))
 
     expect(followed).toBe(false)
-    expect(openNewThreadModal).toHaveBeenCalledWith(3)
+    expect(openNewThreadModal).toHaveBeenCalledWith({ categoryId: 3 })
+  })
+
+  it('starts the composer with the track and exercise it is given', () => {
+    render(<NewThreadLink trackSlug="ruby" exerciseSlug="bob" />)
+
+    expect(screen.getByRole('link')).toHaveAttribute(
+      'href',
+      '/forum/new?track=ruby&exercise=bob'
+    )
+    fireEvent.click(screen.getByRole('link'))
+    expect(openNewThreadModal).toHaveBeenCalledWith({
+      trackSlug: 'ruby',
+      exerciseSlug: 'bob',
+    })
   })
 
   it('follows the link to the page on a middle click', () => {

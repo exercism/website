@@ -88,6 +88,11 @@
     gap: 6px 8px;
 }
 
+.author {
+    font-size: 13px;
+    color: var(--textColor6);
+}
+
 .stat {
     font-size: 14px;
     color: var(--textColor6);

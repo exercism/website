@@ -9,7 +9,8 @@ class Forum::SerializeViewer
 
     {
       handle: user.handle,
-      is_onboarded: user.onboarded?
+      is_onboarded: user.onboarded?,
+      is_moderator: Forum.moderator?(user)
     }
   end
 end

@@ -2,7 +2,8 @@ import {
   categoryPath,
   replyPath,
   searchPath,
-  tagPath,
+  newThreadPath,
+  threadListPath,
   threadPath,
   withPage,
 } from '@/utils/forum/urls'
@@ -27,11 +28,43 @@ describe('forum URLs', () => {
     )
   })
 
-  it('encodes tags and search queries', () => {
-    expect(tagPath('c#')).toBe('/forum/tag/c%23')
+  it('encodes search queries', () => {
     expect(searchPath({ q: 'a b', resolved: true })).toBe(
       '/forum/search?q=a+b&resolved=1'
     )
+    expect(searchPath({ q: 'bob', track: 'c#' })).toBe(
+      '/forum/search?q=bob&track=c%23'
+    )
+  })
+
+  it('builds the new thread URL with what the composer starts with', () => {
+    expect(newThreadPath()).toBe('/forum/new')
+    expect(newThreadPath({ categoryId: 3 })).toBe('/forum/new?category=3')
+    expect(newThreadPath({ trackSlug: 'ruby', exerciseSlug: 'bob' })).toBe(
+      '/forum/new?track=ruby&exercise=bob'
+    )
+  })
+
+  it('builds list URLs, leaving out what is not set', () => {
+    const category = { path: 'building-exercism/website' }
+    expect(threadListPath()).toBe('/forum')
+    expect(threadListPath({ category })).toBe(
+      '/forum/c/building-exercism/website'
+    )
+    expect(
+      threadListPath({
+        category,
+        track: 'ruby',
+        mine: ['started', 'watching'],
+        order: 'top',
+        page: 2,
+      })
+    ).toBe(
+      '/forum/c/building-exercism/website?track=ruby&mine=started,watching&order=top&page=2'
+    )
+    expect(
+      threadListPath({ order: 'latest', mine: [], filter: 'unread' })
+    ).toBe('/forum?filter=unread')
   })
 
   it('adds the page, leaving out page 1', () => {

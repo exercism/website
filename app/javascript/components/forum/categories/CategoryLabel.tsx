@@ -7,7 +7,9 @@ import styles from './CategoryLabel.module.css'
 export function CategoryLabel({ category }: { category: ForumCategoryRef }) {
   return (
     <Link href={categoryPath(category)} className={styles.label}>
-      {category.name}
+      {category.parent
+        ? `${category.parent.name} › ${category.name}`
+        : category.name}
     </Link>
   )
 }

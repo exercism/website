@@ -1,0 +1,23 @@
+.panel {
+    margin-bottom: 16px;
+    background: var(--backgroundColorA);
+    border: 1px solid var(--borderColor7);
+    border-radius: 12px;
+    overflow: hidden;
+}
+
+.head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px 16px;
+    padding: 16px;
+    border-bottom: 1px solid var(--borderColor7);
+}
+
+.heading {
+    flex: 1 1 260px;
+    font-size: 20px;
+    font-weight: 600;
+    line-height: 1.3;
+}

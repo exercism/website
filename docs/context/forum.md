@@ -109,6 +109,10 @@ Every forum page and component must work at phone, tablet and desktop widths. Ch
 
 Every page sets `layout = forumLayout`. Inertia keeps `ForumLayout` mounted between pages. It holds the forum bar, the reply dock, the new-thread modal and the toasts.
 
+## Footnotes
+
+`Forum::Post::ScrubHTML` drops every `id`, except on footnote elements: the `fn-*` id on a note's `<li>` and the `fnref-*` id on a reference's `<a>`. Those ids, and the `#fn-*` and `#fnref-*` links to them, get the prefix `user-content-`, so a post can't take an id that the page uses itself.
+
 ## Images from other sites
 
 A post can take an image from another site (`![](https://elsewhere/x.png)` or an `<img src>`). Until we have a copy, the post shows that image as a link, so the reader's browser never calls the other site (`Forum::Post::LinkRemoteImages`, run by `RenderMarkdown`). After a post is created or edited, `Forum::Post::CopyRemoteImages` runs in a Sidekiq job on the `background` queue. It downloads each image (up to 10 a post) with `Forum::Upload::FetchRemoteImage`, saves it with `Forum::Upload::Create` (so SVGs become PNGs and the usual size and type limits apply), and rewrites the post's markdown and HTML to the upload's URL. The rewrite makes no revision and leaves `edited_at` alone. If an image can't be copied, the markdown keeps the original address and the post keeps showing a link.

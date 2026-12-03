@@ -59,6 +59,43 @@ class Forum::Post::ScrubHTMLTest < ActiveSupport::TestCase
     end
   end
 
+  test "keeps footnote links working, with prefixed ids" do
+    html = Forum::Post::RenderMarkdown.("Text[^1] and more[^note].\n\n[^1]: First.\n[^note]: Second.\n")
+
+    assert_includes html, %(<a href="#user-content-fn-1" id="user-content-fnref-1">1</a>)
+    assert_includes html, %(<a href="#user-content-fn-note" id="user-content-fnref-note">2</a>)
+    assert_includes html, %(<li id="user-content-fn-1">)
+    assert_includes html, %(<li id="user-content-fn-note">)
+    assert_includes html, %(<a href="#user-content-fnref-1">)
+    assert_includes html, %(<a href="#user-content-fnref-note">)
+  end
+
+  test "keeps an id only on footnote elements" do
+    html = Forum::Post::ScrubHTML.(<<~HTML)
+      <p id="site-header">x</p>
+      <li id="main">y</li>
+      <a id="fn-1" href="/x">z</a>
+      <li id="fnref-1">w</li>
+      <div id="fn-2">v</div>
+      <li id="fn-3 onclick=alert(1)">u</li>
+      <a id="fnref-4&quot;">t</a>
+      <li id="fn-5">ok</li>
+    HTML
+
+    assert_equal(["user-content-fn-5"], Nokogiri::HTML.fragment(html).css("[id]").map { |node| node["id"] })
+  end
+
+  test "prefixes only links to footnotes" do
+    html = Forum::Post::ScrubHTML.(
+      %(<a href="#fn-1">a</a><a href="#site-header">b</a><a href="https://example.com/#fn-1">c</a><a href="#fnref-x y">d</a>)
+    )
+
+    assert_includes html, %(<a href="#user-content-fn-1">a</a>)
+    assert_includes html, %(<a href="#site-header">b</a>)
+    assert_includes html, %(<a href="https://example.com/#fn-1">c</a>)
+    assert_includes html, %(<a href="#fnref-x%20y">d</a>)
+  end
+
   test "keeps a time's date and date-time" do
     assert_includes Forum::Post::RenderMarkdown.(%(<time datetime="2026-12-02T10:00:00Z">2 Dec 2026, 10:00 UTC</time>)),
       %(<time datetime="2026-12-02T10:00:00Z">2 Dec 2026, 10:00 UTC</time>)

@@ -7,7 +7,7 @@ import {
 
 const paths = [
   ...INERTIA_PATHS,
-  /^\/forum\/threads\/[^/]+$/,
+  /^\/payments\/invoices\/[^/]+$/,
   /^\/challenges\/[^/]+$/,
 ]
 
@@ -40,6 +40,13 @@ test('the list has the experimental editor', () => {
   expect(isInertiaUrl('/admin/experimental_editors', current)).toBe(false)
 })
 
+test('the list has every forum page', () => {
+  expect(isInertiaUrl('/forum', current)).toBe(true)
+  expect(isInertiaUrl('/forum/t/hello/12', current)).toBe(true)
+  expect(isInertiaUrl('/forum/search?q=a', current)).toBe(true)
+  expect(isInertiaUrl('/forums', current)).toBe(false)
+})
+
 describe('isInertiaUrl', () => {
   test('matches an Inertia path', () => {
     expect(isInertia('/about')).toBe(true)
@@ -67,9 +74,9 @@ describe('isInertiaUrl', () => {
   })
 
   test('matches paths with parameters', () => {
-    expect(isInertia('/forum/threads/42')).toBe(true)
-    expect(isInertia('/de/forum/threads/42/')).toBe(true)
-    expect(isInertia('/forum/threads/42/edit')).toBe(false)
+    expect(isInertia('/payments/invoices/42')).toBe(true)
+    expect(isInertia('/de/payments/invoices/42/')).toBe(true)
+    expect(isInertia('/payments/invoices/42/edit')).toBe(false)
   })
 
   test('ignores a visit to a hash on the current page', () => {

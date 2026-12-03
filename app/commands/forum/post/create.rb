@@ -18,6 +18,7 @@ class Forum::Post::Create
       end
     end
 
+    post.copy_remote_images_later
     Forum::Thread::UpdateReading.(thread, user, post.number)
     Forum::Draft.where(user:, key: Forum::Draft.reply_key(thread)).delete_all
     post

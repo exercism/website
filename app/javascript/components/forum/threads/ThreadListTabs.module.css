@@ -1,15 +1,12 @@
 .tabs {
     display: flex;
     gap: 4px;
-    margin-bottom: 12px;
-    border-bottom: 1px solid var(--borderColor7);
 }
 
 .tab {
-    padding: 8px 12px;
-    margin-bottom: -1px;
-    border-bottom: 2px solid transparent;
-    font-size: 15px;
+    padding: 6px 10px;
+    border-radius: 6px;
+    font-size: 14px;
     font-weight: 500;
     color: var(--textColor6);
 
@@ -19,6 +16,6 @@
 }
 
 .active {
+    background: var(--backgroundColorBtnSecondaryHover);
     color: var(--colorPurpleToBrightPurple);
-    border-bottom-color: var(--colorPurpleToBrightPurple);
 }

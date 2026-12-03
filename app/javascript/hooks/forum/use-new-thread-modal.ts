@@ -1,11 +1,12 @@
 import { router } from '@inertiajs/react'
 import { create } from 'zustand'
 import type { ForumSharedProps, NewThread } from '@/components/forum/types'
-import { newThreadPath } from '@/utils/forum/urls'
+import { newThreadPath, type NewThreadDefaults } from '@/utils/forum/urls'
 
 interface NewThreadModalStore {
   isOpen: boolean
-  categoryId?: number
+  // What the composer starts with, when it wasn't opened from a draft.
+  defaults: NewThreadDefaults
   // Undefined while loading.
   newThread?: NewThread
   close: () => void
@@ -17,22 +18,21 @@ interface NewThreadModalStore {
  */
 export const useNewThreadModal = create<NewThreadModalStore>()((set) => ({
   isOpen: false,
+  defaults: {},
   close: () => set({ isOpen: false, newThread: undefined }),
 }))
 
 // Opens the modal and loads what the composer needs, including the latest
 // draft. If that fails, the browser goes to the new-thread page.
-export function openNewThreadModal(categoryId?: number): void {
+export function openNewThreadModal(defaults: NewThreadDefaults = {}): void {
   useNewThreadModal.setState({
     isOpen: true,
-    categoryId,
+    defaults,
     newThread: undefined,
   })
 
   const goToPage = () => {
-    window.location.assign(
-      newThreadPath(categoryId ? { id: categoryId } : undefined)
-    )
+    window.location.assign(newThreadPath(defaults))
     return false
   }
 

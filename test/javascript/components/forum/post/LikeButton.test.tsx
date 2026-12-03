@@ -32,7 +32,11 @@ const likeButton = () => screen.getByRole('button', { name: 'Like this post' })
 describe('LikeButton', () => {
   beforeEach(() => {
     jest.clearAllMocks()
-    mockUseViewer.mockReturnValue({ handle: 'iHiD', isOnboarded: true })
+    mockUseViewer.mockReturnValue({
+      handle: 'iHiD',
+      isOnboarded: true,
+      isModerator: false,
+    })
   })
 
   it("shows the count without a button on the user's own post", () => {

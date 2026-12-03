@@ -25,22 +25,41 @@ export interface ForumCategory {
   parentId: number | null
   threadsCount: number
   isStaffOnly: boolean
+  // Only moderators can start threads here, such as in Announcements.
+  isModeratorsOnlyThreads: boolean
+  // Threads here can be about a track, so the list has a track filter.
+  isTrackSpecific: boolean
   // Present on top-level categories.
   subcategories?: ForumCategory[]
 }
 
-// The category as it appears on a thread: enough to link to it.
-export type ForumCategoryRef = Pick<
-  ForumCategory,
-  'id' | 'slug' | 'path' | 'name'
->
+// The category as it appears on a thread: enough to link to it. A
+// subcategory comes with its parent.
+export interface ForumCategoryRef {
+  id: number
+  slug: string
+  path: string
+  name: string
+  parent?: Omit<ForumCategoryRef, 'parent'> | null
+}
+
+export interface ForumTrack {
+  slug: string
+  title: string
+}
+
+export interface ForumExercise {
+  slug: string
+  title: string
+}
 
 export interface ForumThreadSummary {
   id: number
   slug: string
   title: string
   category: ForumCategoryRef
-  tags: string[]
+  track: ForumTrack | null
+  exercise: ForumExercise | null
   author: ForumUser | null
   lastPoster: ForumUser | null
   postsCount: number
@@ -95,11 +114,6 @@ export interface Paginated<T> {
   meta: PaginationMeta
 }
 
-export interface ForumTag {
-  name: string
-  threadsCount: number
-}
-
 export interface ForumSearchResult {
   thread: ForumThreadSummary
   // The best-matching post, or null when only the title matched.
@@ -109,7 +123,7 @@ export interface ForumSearchResult {
 export interface SearchQuery {
   q: string
   category: string | null
-  tag: string | null
+  track: string | null
   resolved: boolean
 }
 
@@ -132,6 +146,7 @@ export interface ThreadViewerState {
   canMarkResolution: boolean
   // False in a closed or deleted thread, except for a moderator in a closed one.
   canReply: boolean
+  isWatching: boolean
 }
 
 export interface PostRevision {
@@ -144,7 +159,8 @@ export interface PostRevision {
 export interface ForumDraft {
   title?: string | null
   categoryId?: number | null
-  tagNames?: string[]
+  trackSlug?: string | null
+  exerciseSlug?: string | null
   contentMarkdown: string
 }
 
@@ -170,11 +186,12 @@ export interface ForumSharedProps {
 export interface ForumViewer {
   handle: string
   isOnboarded: boolean
+  isModerator: boolean
 }
 
 export interface NewThread {
   categories: ForumCategory[]
-  tagSuggestions: string[]
+  tracks: ForumTrack[]
   draft: ForumDraft | null
 }
 
@@ -184,35 +201,36 @@ export interface ForumPageProps {
   meta: PageMeta
 }
 
-export interface ThreadListProps extends ForumPageProps {
+export type MineFilter = 'started' | 'involved' | 'watching'
+
+// The counts of threads that match the "mine" filter, as shown on the
+// category cards. Keyed by top-level category id.
+export interface ThreadCounts {
+  all: number
+  categories: Record<string, number>
+}
+
+export interface ThreadsIndexProps extends ForumPageProps {
   threads: Paginated<ForumThreadSummary>
   // Empty for a signed-out visitor.
   threadStates: ThreadStates
+  counts: ThreadCounts
+  // The category being listed, or null for all threads.
+  category: ForumCategory | null
+  categories: ForumCategory[]
+  tracks: ForumTrack[]
+  // A track's slug, "general" for threads about no track, or null.
+  track: string | null
+  mine: MineFilter[]
   order: ThreadOrder
-}
-
-export interface HomeIndexProps extends ThreadListProps {
-  categories: ForumCategory[]
-  tags: ForumTag[]
   filter: PersonalThreadFilter | null
-}
-
-export interface CategoriesShowProps extends ThreadListProps {
-  category: ForumCategory
-  parent: ForumCategory | null
-  categories: ForumCategory[]
-}
-
-export interface TagsShowProps extends ThreadListProps {
-  tag: string
-  categories: ForumCategory[]
-  tags: ForumTag[]
 }
 
 export interface SearchIndexProps extends ForumPageProps {
   // Null when nothing has been searched for.
   results: Paginated<ForumSearchResult> | null
   categories: ForumCategory[]
+  tracks: ForumTrack[]
   query: SearchQuery
 }
 
@@ -221,7 +239,10 @@ export interface ThreadsShowProps extends ForumPageProps {
   posts: Paginated<ForumPost>
   // Null for a signed-out visitor.
   viewerState: ThreadViewerState | null
-  parentCategory: ForumCategory | null
+  // The first few people to post in the thread.
+  participants: ForumUser[]
+  // For moderators: what the category, track and exercise dropdowns offer.
+  moderation: { categories: ForumCategory[]; tracks: ForumTrack[] } | null
   // Set for /forum/t/<slug>/<id>/<post number>.
   postNumber: number | null
   // Only sent to a partial reload that asks for it.
@@ -230,6 +251,8 @@ export interface ThreadsShowProps extends ForumPageProps {
 
 export interface ThreadsNewProps extends NewThread, ForumPageProps {
   initialCategoryId: number | null
+  initialTrackSlug: string | null
+  initialExerciseSlug: string | null
 }
 
 export interface PostsNewProps extends ForumPageProps {

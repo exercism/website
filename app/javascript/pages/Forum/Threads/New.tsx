@@ -8,9 +8,11 @@ import { PageHead } from '@/inertia/PageHead'
 
 export default function New({
   categories,
-  tagSuggestions,
+  tracks,
   draft,
   initialCategoryId,
+  initialTrackSlug,
+  initialExerciseSlug,
   meta,
 }: ThreadsNewProps) {
   return (
@@ -20,8 +22,10 @@ export default function New({
         target={{
           kind: 'new-thread',
           categories,
-          tagSuggestions: tagSuggestions,
+          tracks,
           initialCategoryId: initialCategoryId ?? undefined,
+          initialTrackSlug,
+          initialExerciseSlug,
         }}
         draft={draft}
         variant="standalone"

@@ -3,6 +3,7 @@ import { sendRequest } from '@/utils/send-request'
 import type {
   DraftKey,
   ForumDraft,
+  ForumExercise,
   ForumPost,
   ForumThread,
   ForumUser,
@@ -200,7 +201,8 @@ function humanize(field: string): string {
 export interface NewThreadData {
   title: string
   categoryId: number | null
-  tagNames: string[]
+  trackSlug: string | null
+  exerciseSlug: string | null
   contentMarkdown: string
 }
 
@@ -208,6 +210,49 @@ export function createThread(data: NewThreadData): Promise<{
   thread: ForumThread
 }> {
   return write('POST', '/threads', data)
+}
+
+// A moderator changes where a thread belongs. Only the keys given change, and a
+// null trackSlug clears the track (and so the exercise).
+export interface ThreadKeysChange {
+  categoryId?: number
+  trackSlug?: string | null
+  exerciseSlug?: string | null
+}
+
+export function updateThreadKeys(
+  threadId: number,
+  change: ThreadKeysChange
+): Promise<{ thread: ForumThread }> {
+  return write('PATCH', `/threads/${threadId}`, change)
+}
+
+// Both return whether the user is now watching the thread.
+export async function watchThread(threadId: number): Promise<boolean> {
+  const { isWatching } = await write<{ isWatching: boolean }>(
+    'POST',
+    `/threads/${threadId}/watch`
+  )
+  return isWatching
+}
+
+export async function unwatchThread(threadId: number): Promise<boolean> {
+  const { isWatching } = await write<{ isWatching: boolean }>(
+    'DELETE',
+    `/threads/${threadId}/watch`
+  )
+  return isWatching
+}
+
+// The exercises that the composer and the moderator's dropdown offer.
+export async function fetchTrackExercises(
+  trackSlug: string
+): Promise<ForumExercise[]> {
+  const { exercises } = await request<{ exercises: ForumExercise[] }>(
+    'GET',
+    `/tracks/${encodeURIComponent(trackSlug)}/exercises`
+  )
+  return exercises
 }
 
 // A thread can only be deleted by its author, until someone else replies.

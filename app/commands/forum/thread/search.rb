@@ -17,7 +17,7 @@ class Forum::Thread::Search
     threads = Forum::Thread.public_only.not_deleted.
       joins(Arel.sql("INNER JOIN (#{hits_sql}) forum_search_hits ON forum_search_hits.thread_id = forum_threads.id")).
       select("forum_threads.*, forum_search_hits.score AS search_score").
-      includes(:category, :track, :exercise, user: :profile, last_post_user: :profile)
+      includes({ category: :parent }, :track, :exercise, user: :profile, last_post_user: :profile)
     threads = threads.where(category_id: [category.id, *category.subcategories.pluck(:id)]) if category
     threads = threads.where(track_id: track.id) if track
     threads = threads.resolved if resolved == true

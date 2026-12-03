@@ -279,15 +279,18 @@ describe('ThreadGlance', () => {
     it('has a dropdown for each key, filtered by the track', () => {
       renderModerator()
 
-      expect(screen.getByRole('combobox', { name: 'Category' })).toHaveValue(
-        '2'
+      expect(screen.getByRole('group', { name: 'Category' })).toHaveTextContent(
+        'Using Exercism'
       )
       expect(screen.getByRole('group', { name: 'Track' })).toHaveTextContent(
         'Python'
       )
-      const exercise = screen.getByRole('combobox', { name: 'Exercise' })
-      expect(exercise).toHaveValue('bob')
-      expect(exercise).toHaveTextContent('Two Fer')
+      const exercise = screen.getByRole('group', { name: 'Exercise' })
+      expect(exercise).toHaveTextContent('Bob')
+      fireEvent.click(within(exercise).getByRole('button'))
+      expect(
+        within(exercise).getByRole('radio', { name: 'Two Fer' })
+      ).toBeInTheDocument()
     })
 
     it('saves a change at once and shows the thread that comes back', async () => {
@@ -318,9 +321,11 @@ describe('ThreadGlance', () => {
       ;(updateThreadKeys as jest.Mock).mockResolvedValue({ thread: thread() })
       renderModerator()
 
-      fireEvent.change(screen.getByRole('combobox', { name: 'Category' }), {
-        target: { value: '3' },
-      })
+      const category = screen.getByRole('group', { name: 'Category' })
+      fireEvent.click(within(category).getByRole('button'))
+      fireEvent.click(
+        within(category).getByRole('radio', { name: 'Off-topic' })
+      )
 
       await waitFor(() =>
         expect(updateThreadKeys).toHaveBeenCalledWith(7, { categoryId: 3 })

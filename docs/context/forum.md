@@ -67,11 +67,24 @@ The Latest, Top, Unread and New options are a small control in the list's header
 
 ## The thread page
 
-The box beside the thread (`ThreadGlance`) shows where the thread belongs (category, track and exercise), its status with a link to the resolution, who started it and when, its posts, views and likes, the last poster, the first few people who posted (the `participants` prop, from `Forum::SerializeThreadParticipants`) and the Watch button. On a phone it is a compact block above the first post. The breadcrumb above the title is Forum, the category, its area, then the track. Each breadcrumb links to the list filtered that way.
+The box beside the thread (`ThreadGlance`) shows where the thread belongs (category, track and exercise), its status with a link to the resolution, who started it and when, its posts, views and likes, the last poster, the first few people who posted (the `participants` prop, from `Forum::SerializeThreadParticipants`) and the Watch button. On a phone it is a compact block above the first post.
 
 For moderators the box has dropdowns in place of the links. `moderation` has the categories and tracks they offer, and is null for everyone else. Each change goes to `PATCH /api/v2/forum/threads/:id` and the page shows the thread that comes back (`threadChanged`). The exercise dropdown lists the exercises of the thread's track, from `GET /api/v2/forum/tracks/:slug/exercises`. Each dropdown sits under its label at the box's full width.
 
-The forum's dropdowns (the website's track dropdown and native selects in `.c-select`) use `components/forum/common/Fields.module.css`. It keeps them inside narrow columns, cuts long names with an ellipsis, and gives them all the same 48px height.
+Every dropdown in the forum is the website's `SingleSelect`, never a native `<select>`: `TrackPicker` for tracks and `ForumSelect` (`components/forum/common/ForumSelect.tsx`) for categories, exercises and other plain lists, with each area indented under its category. `components/forum/common/Fields.module.css` styles them all the same way: they fill their column, cut long names with an ellipsis, are flat and are 48px tall.
+
+## The breadcrumb trail
+
+The forum bar starts with a trail from the forum's front page to the page being shown (`layout/use-forum-crumbs.ts`), so the pages don't repeat it. The last crumb is the current page, in bold and without a link. Each other crumb links to the list filtered that way.
+
+| Page        | Trail                                                |
+| ----------- | ---------------------------------------------------- |
+| A list      | Forum › category › area › track                      |
+| A thread    | Forum › category › area › track › the thread's title |
+| A reply     | Forum › the thread's title › Reply                   |
+| Search, new | Forum › Search, Forum › New thread                   |
+
+On a phone the page's title is just below, so the trail shows only a link back to the page above (‹ C#).
 
 ## Writes
 

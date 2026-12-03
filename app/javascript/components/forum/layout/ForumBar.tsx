@@ -1,20 +1,19 @@
 import React, { type FormEvent } from 'react'
-import { Link, router, usePage } from '@inertiajs/react'
+import { router, usePage } from '@inertiajs/react'
 import type { ForumCategory } from '@/components/forum/types'
 import { useViewer } from '@/hooks/forum/use-viewer'
-import {
-  forumPath,
-  searchPath,
-  type NewThreadDefaults,
-} from '@/utils/forum/urls'
+import { searchPath, type NewThreadDefaults } from '@/utils/forum/urls'
 import { SearchIcon } from '../icons'
+import { Breadcrumbs } from './Breadcrumbs'
 import { NewThreadLink } from './NewThreadLink'
+import { useForumCrumbs } from './use-forum-crumbs'
 import styles from './ForumBar.module.css'
 
-// The forum's own row below the site header: a link to the forum's front page,
-// the search box and the button to start a thread.
+// The forum's own row below the site header: the trail from the forum's front
+// page to this page, the search box and the button to start a thread.
 export function ForumBar() {
   const defaults = useNewThreadDefaults()
+  const crumbs = useForumCrumbs()
 
   const handleSearch = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
@@ -25,9 +24,7 @@ export function ForumBar() {
   return (
     <div className={styles.bar}>
       <div className={`lg-container ${styles.inner}`}>
-        <Link href={forumPath()} className={styles.title}>
-          Forum
-        </Link>
+        <Breadcrumbs crumbs={crumbs} className={styles.crumbs} />
         <form
           action={searchPath()}
           method="get"

@@ -98,7 +98,6 @@
               = button_to "Approve", approve_moderation_item_path(item), class: "btn-default btn-xs"
               = button_to "Reject", reject_moderation_item_path(item), class: "btn-default btn-xs",
                 form: { data: { turbo_confirm: "Reject this post?" } }
-              = button_to "Dismiss", dismiss_moderation_item_path(item), class: "btn-default btn-xs"
 
 %section.c-admin-restrict-user.mb-32
   %h2 Approve or disable a user

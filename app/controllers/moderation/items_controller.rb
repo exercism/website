@@ -21,8 +21,16 @@ class Moderation::ItemsController < Moderation::BaseController
     @item = ModerationItem.find_by(id: params[:id])
     return redirect_to moderation_users_path, alert: "That item no longer exists." unless @item
     return redirect_to moderation_users_path, alert: "That item is already decided." unless @item.state_open?
-    return unless %w[approve reject].include?(action_name) && @item.user_item?
 
-    redirect_to moderation_users_path, alert: "Approve or disable the user instead."
+    wrong_kind = wrong_kind_message
+    redirect_to moderation_users_path, alert: wrong_kind if wrong_kind
+  end
+
+  def wrong_kind_message
+    if @item.user_item?
+      "Approve or disable the user instead." if %w[approve reject].include?(action_name)
+    elsif action_name == "dismiss"
+      "Approve or reject the post instead."
+    end
   end
 end

@@ -25,7 +25,7 @@ class Moderation::ItemsControllerTest < ActionDispatch::IntegrationTest
 
     assert_redirected_to moderation_users_path
     assert @comment.reload.moderation_approved?
-    assert @item.reload.state_resolved?
+    assert @item.reload.state_dismissed?
   end
 
   test "reject rejects the content" do
@@ -36,24 +36,36 @@ class Moderation::ItemsControllerTest < ActionDispatch::IntegrationTest
     assert @comment.reload.moderation_rejected?
   end
 
-  test "dismiss dismisses the item" do
+  test "dismiss dismisses an item about a user" do
+    sign_in!(@moderator)
+    user = create :user
+    item = Moderation::CreateItem.(user, user, :jev, reason: "Odd")
+
+    post dismiss_moderation_item_path(item)
+
+    assert item.reload.state_dismissed?
+    assert user.reload.moderation_none?
+  end
+
+  test "an item about content cannot be dismissed" do
     sign_in!(@moderator)
 
     post dismiss_moderation_item_path(@item)
 
-    assert @item.reload.state_dismissed?
-    assert @comment.reload.moderation_checked?
+    assert_equal "Approve or reject the post instead.", flash[:alert]
+    assert @item.reload.state_open?
+    assert @comment.reload.moderation_flagged?
   end
 
   test "an item that is already decided cannot be decided again" do
     sign_in!(@moderator)
-    Moderation::DismissItem.(@item, @moderator)
+    Moderation::SetContentStatus.(@comment, :approved, @moderator)
 
     post reject_moderation_item_path(@item)
 
     assert_redirected_to moderation_users_path
     assert_equal "That item is already decided.", flash[:alert]
-    assert @comment.reload.moderation_checked?
+    assert @comment.reload.moderation_approved?
   end
 
   test "a user item cannot be approved or rejected as content" do

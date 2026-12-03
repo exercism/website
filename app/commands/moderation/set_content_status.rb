@@ -36,9 +36,14 @@ class Moderation::SetContentStatus
     ModerationAction.create!(actor:, user: content.moderation_author, subject: content, action: "content_#{new_status}", reason:)
   end
 
+  # Approving dismisses the reports, so each reporter's history counts them as dismissed.
   def close_open_items
     content.moderation_items.open_items.find_each do |item|
-      item.close!(state: :resolved, actor:, resolution: new_status)
+      if new_status == "approved"
+        item.close!(state: :dismissed, actor:)
+      else
+        item.close!(state: :resolved, actor:, resolution: new_status)
+      end
     end
   end
 end

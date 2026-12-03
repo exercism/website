@@ -1,5 +1,5 @@
-# A moderator decides a report was wrong. The content goes back to normal
-# unless another item still needs a decision.
+# A moderator closes an open item about a user without approving or disabling them.
+# Items about content are closed by approving or rejecting the content.
 class Moderation::DismissItem
   include Mandate
 
@@ -10,13 +10,5 @@ class Moderation::DismissItem
       item.close!(state: :dismissed, actor:)
       ModerationAction.create!(actor:, user: item.user, subject: item, action: "dismissed", reason:)
     end
-
-    Moderation::SetContentStatus.(content, :checked, actor) if clearable?
   end
-
-  private
-  memoize
-  def content = item.user_item? ? nil : item.subject
-
-  def clearable? = content&.moderation_flagged? && content.moderation_items.open_items.none?
 end

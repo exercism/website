@@ -6,6 +6,9 @@ import {
   completeMention,
   findMentionQuery,
   prefixLines,
+  toggleLink,
+  togglePrefix,
+  toggleWrap,
   wrapInDetails,
   wrapSelection,
 } from '@/utils/forum/markdown-editing'
@@ -135,5 +138,83 @@ describe('swapReplyMention', () => {
 
   it('keeps anything the user has written', () => {
     expect(swapReplyMention('@alice hi', 'alice', 'bob')).toBe('@alice hi')
+  })
+})
+
+describe('toggleWrap', () => {
+  it('wraps a selection that has no markers', () => {
+    expect(toggleWrap('say hello', 4, 9, '**')).toEqual({
+      text: 'say **hello**',
+      selectionStart: 6,
+      selectionEnd: 11,
+    })
+  })
+
+  it('unwraps when the markers sit just outside the selection', () => {
+    // Bold, then Bold again, gives back the plain text.
+    const once = toggleWrap('say hello', 4, 9, '**')
+    expect(
+      toggleWrap(once.text, once.selectionStart, once.selectionEnd, '**')
+    ).toEqual({ text: 'say hello', selectionStart: 4, selectionEnd: 9 })
+  })
+
+  it('unwraps when the selection includes the markers', () => {
+    expect(toggleWrap('say _hello_', 4, 11, '_')).toEqual({
+      text: 'say hello',
+      selectionStart: 4,
+      selectionEnd: 9,
+    })
+  })
+
+  it('removes an empty pair around the cursor', () => {
+    expect(toggleWrap('a****b', 3, 3, '**')).toEqual({
+      text: 'ab',
+      selectionStart: 1,
+      selectionEnd: 1,
+    })
+  })
+
+  it('wraps bold text in italics, as italics is a different marker', () => {
+    expect(toggleWrap('**hi**', 0, 6, '_').text).toBe('_**hi**_')
+  })
+})
+
+describe('toggleLink', () => {
+  it('links the selection and selects the URL to type over', () => {
+    expect(toggleLink('see docs', 4, 8)).toEqual({
+      text: 'see [docs](https://)',
+      selectionStart: 11,
+      selectionEnd: 19,
+    })
+  })
+
+  it('unlinks a selection inside a link', () => {
+    expect(toggleLink('see [docs](https://x.org) now', 5, 9)).toEqual({
+      text: 'see docs now',
+      selectionStart: 4,
+      selectionEnd: 8,
+    })
+  })
+})
+
+describe('togglePrefix', () => {
+  it('adds the prefix to each line, and keeps the cursor in its text', () => {
+    expect(togglePrefix('one\ntwo', 5, 5, '> ')).toEqual({
+      text: 'one\n> two',
+      selectionStart: 7,
+      selectionEnd: 7,
+    })
+  })
+
+  it('removes it when every selected line has it', () => {
+    expect(togglePrefix('- a\n- b', 0, 7, '- ')).toEqual({
+      text: 'a\nb',
+      selectionStart: 0,
+      selectionEnd: 3,
+    })
+  })
+
+  it('adds it to the lines that lack it when only some have it', () => {
+    expect(togglePrefix('- a\nb', 0, 5, '- ').text).toBe('- a\n- b')
   })
 })

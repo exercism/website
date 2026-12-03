@@ -40,6 +40,77 @@ export function CalendarIcon({ className }: IconProps) {
   )
 }
 
+export function BoldIcon({ className }: IconProps) {
+  return (
+    <StrokeIcon className={className}>
+      <path d="M6 12h9a4 4 0 0 1 0 8H7a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h7a4 4 0 0 1 0 8" />
+    </StrokeIcon>
+  )
+}
+
+export function ItalicIcon({ className }: IconProps) {
+  return (
+    <StrokeIcon className={className}>
+      <line x1="19" x2="10" y1="4" y2="4" />
+      <line x1="14" x2="5" y1="20" y2="20" />
+      <line x1="15" x2="9" y1="4" y2="20" />
+    </StrokeIcon>
+  )
+}
+
+export function CodeIcon({ className }: IconProps) {
+  return (
+    <StrokeIcon className={className}>
+      <path d="m16 18 6-6-6-6" />
+      <path d="m8 6-6 6 6 6" />
+    </StrokeIcon>
+  )
+}
+
+export function CodeBlockIcon({ className }: IconProps) {
+  return (
+    <StrokeIcon className={className}>
+      <path d="m10 9-3 3 3 3" />
+      <path d="m14 15 3-3-3-3" />
+      <rect x="3" y="3" width="18" height="18" rx="2" />
+    </StrokeIcon>
+  )
+}
+
+export function LinkIcon({ className }: IconProps) {
+  return (
+    <StrokeIcon className={className}>
+      <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" />
+      <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" />
+    </StrokeIcon>
+  )
+}
+
+export function ListIcon({ className }: IconProps) {
+  return (
+    <StrokeIcon className={className}>
+      <path d="M3 12h.01" />
+      <path d="M3 18h.01" />
+      <path d="M3 6h.01" />
+      <path d="M8 12h13" />
+      <path d="M8 18h13" />
+      <path d="M8 6h13" />
+    </StrokeIcon>
+  )
+}
+
+export function DetailsIcon({ className }: IconProps) {
+  return (
+    <StrokeIcon className={className}>
+      <path d="m3 10 2.5-2.5L3 5" />
+      <path d="m3 19 2.5-2.5L3 14" />
+      <path d="M10 6h11" />
+      <path d="M10 12h11" />
+      <path d="M10 18h11" />
+    </StrokeIcon>
+  )
+}
+
 export function BugIcon({ className }: IconProps) {
   return (
     <StrokeIcon className={className}>

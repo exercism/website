@@ -17,7 +17,7 @@ class Exercise::ArticleTest < ActiveSupport::TestCase
     create :exercise_article_authorship, article:, author: author_1
     create :exercise_article_authorship, article:, author: author_2
 
-    assert_equal [author_1, author_2], article.authors
+    assert_equal [author_1, author_2], article.authors.sort_by(&:id)
     assert_equal [article], author_1.authored_articles
     assert_equal [article], author_2.authored_articles
   end

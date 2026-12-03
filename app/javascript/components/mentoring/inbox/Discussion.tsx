@@ -7,7 +7,7 @@ import {
   Avatar,
   Icon,
 } from '@/components/common'
-import { ExercismTippy } from '@/components/misc/ExercismTippy'
+import { Tooltip } from '@/components/misc/Tooltip'
 import { StudentTooltip } from '@/components/tooltips'
 import type { MentorDiscussion } from '@/components/types'
 import { useAppTranslation } from '@/i18n/useAppTranslation'
@@ -20,7 +20,7 @@ export const Discussion = ({
   const { t } = useAppTranslation('components/mentoring/inbox')
 
   return (
-    <ExercismTippy
+    <Tooltip
       content={<StudentTooltip endpoint={discussion.links.tooltipUrl} />}
     >
       <a className="--solution" href={discussion.links.self}>
@@ -61,6 +61,6 @@ export const Discussion = ({
         <time className="-updated-at">{fromNow(discussion.updatedAt)}</time>
         <GraphicalIcon icon="chevron-right" className="action-icon" />
       </a>
-    </ExercismTippy>
+    </Tooltip>
   )
 }

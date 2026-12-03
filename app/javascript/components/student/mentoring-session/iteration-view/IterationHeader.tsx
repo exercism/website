@@ -4,7 +4,7 @@ import {
   default as IterationSummaryWithWebsockets,
   IterationSummary,
 } from '@/components/track/IterationSummary'
-import { GenericTooltip } from '@/components/misc/ExercismTippy'
+import { GenericTooltip } from '@/components/misc/Tooltip'
 import { useAppTranslation } from '@/i18n/useAppTranslation'
 
 export type Props = {

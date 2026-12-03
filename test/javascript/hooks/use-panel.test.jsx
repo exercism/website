@@ -1,5 +1,5 @@
 import React from 'react'
-import { render, screen, act, waitFor } from '@testing-library/react'
+import { render, screen, waitFor } from '@testing-library/react'
 import '@testing-library/jest-dom/extend-expect'
 import { usePanel } from '../../../app/javascript/hooks/use-panel'
 import userEvent from '@testing-library/user-event'
@@ -38,8 +38,6 @@ test('hides panel when clicking outside component', async () => {
 
   userEvent.click(screen.getByRole('button', { name: 'Open panel' }))
   const panel = await screen.findByText('Opened')
-  act(() => {
-    userEvent.click(document.body)
-  })
+  userEvent.click(document.body)
   expect(panel).not.toBeInTheDocument()
 })

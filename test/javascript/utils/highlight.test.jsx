@@ -1,7 +1,7 @@
 import fs from 'fs'
 import path from 'path'
 import React from 'react'
-import { render, screen } from '@testing-library/react'
+import { render, screen, within } from '@testing-library/react'
 import '@testing-library/jest-dom/extend-expect'
 import hljs from 'highlight.js/lib/core'
 import {
@@ -170,28 +170,27 @@ test.each([
   ['lfe', '(defun square (x) (* x x))'],
   ['rescript', 'let x = 1'],
 ])('loads and highlights %s', async (language, code) => {
-  const actual = codeBlock(language, code)
-  await highlightAll(actual)
+  const { element, code: block } = codeBlock(language, code)
+  await highlightAll(element)
 
   expect(hljs.getLanguage(language)).toBeDefined()
-  expect(actual.querySelector('code').innerHTML).toContain('hljs-')
+  expect(block.innerHTML).toContain('hljs-')
 })
 
 test('highlightAll() resolves aliases to their grammar', async () => {
-  const actual = codeBlock('golang', 'func main() {}')
-  await highlightAll(actual)
+  const { element, code } = codeBlock('golang', 'func main() {}')
+  await highlightAll(element)
 
   expect(hljs.getLanguage('go')).toBeDefined()
-  expect(actual.querySelector('code').innerHTML).toContain('hljs-keyword')
+  expect(code.innerHTML).toContain('hljs-keyword')
 })
 
 test('highlightAll() reads a bare class name as the language', async () => {
-  const actual = document.createElement('div')
-  actual.innerHTML =
-    '<pre><code class="elixir">defmodule Foo do end</code></pre>'
-  await highlightAll(actual)
+  const { element, code } = codeBlock('elixir', 'defmodule Foo do end')
+  code.className = 'elixir'
+  await highlightAll(element)
 
-  expect(actual.querySelector('code').innerHTML).toContain('hljs-keyword')
+  expect(code.innerHTML).toContain('hljs-keyword')
 })
 
 test('highlightAll() imports each grammar only once', async () => {
@@ -199,43 +198,40 @@ test('highlightAll() imports each grammar only once', async () => {
 
   const first = codeBlock('haskell', 'main = putStrLn "Hi"')
   const second = codeBlock('hs', 'main = putStrLn "Hi"')
-  await Promise.all([highlightAll(first), highlightAll(second)])
-  await highlightAll(codeBlock('haskell', 'x = 1'))
+  await Promise.all([highlightAll(first.element), highlightAll(second.element)])
+  await highlightAll(codeBlock('haskell', 'x = 1').element)
 
   expect(load).toHaveBeenCalledTimes(1)
-  expect(first.querySelector('code').innerHTML).toContain('hljs-')
-  expect(second.querySelector('code').innerHTML).toContain('hljs-')
+  expect(first.code.innerHTML).toContain('hljs-')
+  expect(second.code.innerHTML).toContain('hljs-')
 })
 
 test('highlightAll() highlights synchronously once a grammar is loaded', async () => {
-  await highlightAll(codeBlock('python', 'def f(): pass'))
+  await highlightAll(codeBlock('python', 'def f(): pass').element)
 
-  const actual = codeBlock('python', 'def g(): pass')
-  highlightAll(actual)
+  const { element, code } = codeBlock('python', 'def g(): pass')
+  highlightAll(element)
 
-  expect(actual.querySelector('code').innerHTML).toContain('hljs-keyword')
+  expect(code.innerHTML).toContain('hljs-keyword')
 })
 
 test('highlightAll() loads the grammars a grammar embeds', async () => {
   expect(hljs.getLanguage('julia')).toBeUndefined()
 
-  const actual = codeBlock('julia-repl', 'julia> function f() end')
-  await highlightAll(actual)
+  const { element, code } = codeBlock('julia-repl', 'julia> function f() end')
+  await highlightAll(element)
 
   expect(hljs.getLanguage('julia')).toBeDefined()
-  expect(actual.querySelector('code').innerHTML).toContain(
-    '<span class="hljs-keyword">function</span>'
-  )
+  expect(code.innerHTML).toContain('<span class="hljs-keyword">function</span>')
 })
 
 test.each(['plaintext', 'not-a-language'])(
   'highlightAll() leaves %s as plain text',
   async (language) => {
     const log = jest.spyOn(console, 'log').mockImplementation(() => {})
-    const actual = codeBlock(language, 'def f(): pass')
-    await highlightAll(actual)
+    const { element, code } = codeBlock(language, 'def f(): pass')
+    await highlightAll(element)
 
-    const code = actual.querySelector('code')
     expect(code.textContent).toEqual('def f(): pass')
     expect(code.innerHTML).not.toContain('hljs-')
     expect(code.dataset.highlighted).toEqual('true')
@@ -244,15 +240,13 @@ test.each(['plaintext', 'not-a-language'])(
 )
 
 test('highlightAllAlways() highlights a block again', async () => {
-  const actual = codeBlock('ruby', 'class Dog end')
-  await highlightAll(actual)
-  actual.querySelector('code').textContent = 'module Cat end'
+  const { element, code } = codeBlock('ruby', 'class Dog end')
+  await highlightAll(element)
+  code.textContent = 'module Cat end'
 
-  await highlightAllAlways(actual)
+  await highlightAllAlways(element)
 
-  expect(actual.querySelector('code').innerHTML).toContain(
-    '<span class="hljs-keyword">module</span>'
-  )
+  expect(code.innerHTML).toContain('<span class="hljs-keyword">module</span>')
 })
 
 test('highlightAll() keeps line numbers when a grammar fails to load', async () => {
@@ -262,21 +256,20 @@ test('highlightAll() keeps line numbers when a grammar fails to load', async () 
   const log = jest.spyOn(console, 'log').mockImplementation(() => {})
 
   const failed = codeBlock('kotlin', 'fun main() {}\nval x = 1')
-  failed.querySelector('code').dataset.highlightLineNumbers = 'true'
-  await highlightAll(failed)
+  failed.code.dataset.highlightLineNumbers = 'true'
+  await highlightAll(failed.element)
 
-  const code = failed.querySelector('code')
-  expect(code.querySelectorAll('li')).toHaveLength(2)
-  expect(code.innerHTML).not.toContain('hljs-')
-  expect(code.dataset.highlighted).toEqual('true')
+  expect(within(failed.code).getAllByRole('listitem')).toHaveLength(2)
+  expect(failed.code.innerHTML).not.toContain('hljs-')
+  expect(failed.code.dataset.highlighted).toEqual('true')
   log.mockRestore()
 
   // The next block to need the grammar tries to load it again.
   const retried = codeBlock('kotlin', 'fun main() {}')
-  await highlightAll(retried)
+  await highlightAll(retried.element)
 
   expect(load).toHaveBeenCalledTimes(2)
-  expect(retried.querySelector('code').innerHTML).toContain('hljs-keyword')
+  expect(retried.code.innerHTML).toContain('hljs-keyword')
 })
 
 test('every grammar shipped with highlight.js can be loaded', () => {
@@ -291,11 +284,15 @@ test('every grammar shipped with highlight.js can be loaded', () => {
   expect(builtIn.filter((name) => !(name in grammars))).toEqual([])
 })
 
-function codeBlock(language, code) {
+function codeBlock(language, text) {
+  const code = document.createElement('code')
+  code.className = `language-${language}`
+  code.textContent = text
+  const pre = document.createElement('pre')
+  pre.append(code)
   const element = document.createElement('div')
-  element.innerHTML = `<pre><code class="language-${language}"></code></pre>`
-  element.querySelector('code').textContent = code
-  return element
+  element.append(pre)
+  return { element, code }
 }
 
 function removeFormatting(html) {

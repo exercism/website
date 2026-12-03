@@ -7,7 +7,6 @@ import '@testing-library/jest-dom/extend-expect'
 import { AddDiscussionPostForm } from '../../../../../app/javascript/components/mentoring/discussion/AddDiscussionPostForm'
 import userEvent from '@testing-library/user-event'
 import { stubRange } from '../../../support/code-mirror-helpers'
-import { act } from 'react'
 import { createMentorDiscussion } from '../../../factories/MentorDiscussionFactory'
 
 stubRange()
@@ -66,7 +65,7 @@ test('when request succeeds, form is compressed', async () => {
     expect(editor).toHaveAttribute('class', 'c-markdown-editor --expanded')
   )
   const textarea = screen.getByRole('textbox')
-  await act(async () => userEvent.type(textarea, 'Hello'))
+  await userEvent.type(textarea, 'Hello')
   const sendButton = await screen.findByRole('button', { name: /send/i })
   userEvent.click(sendButton)
 

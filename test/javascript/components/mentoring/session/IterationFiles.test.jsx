@@ -31,7 +31,7 @@ test('shows files in tabs', async () => {
   render(
     <IterationFiles endpoint="https://exercism.test/files" language="ruby" />
   )
-  await waitForElementToBeRemoved(screen.getByText('Loading'))
+  await waitForElementToBeRemoved(() => screen.queryByText('Loading'))
   userEvent.click(await screen.findByRole('tab', { name: 'bob_test.rb' }))
 
   expect(screen.getByText('BobTest')).toBeInTheDocument()

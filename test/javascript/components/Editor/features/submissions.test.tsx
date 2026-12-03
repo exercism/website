@@ -85,9 +85,7 @@ test('shows message when test times out', async () => {
 
   render(<Editor {...props} />)
 
-  await act(async () => {
-    userEvent.click(screen.getByRole('button', { name: /Run Tests/i }))
-  })
+  userEvent.click(screen.getByRole('button', { name: /Run Tests/i }))
   expect(await screen.findByText(/Running tests/i)).toBeInTheDocument()
   await act(async () => {
     await new Promise((resolve) => setTimeout(resolve, 1000))
@@ -100,9 +98,7 @@ test('cancels a pending submission', async () => {
 
   render(<Editor {...props} />)
 
-  await act(async () => {
-    userEvent.click(screen.getByRole('button', { name: /Run Tests/i }))
-  })
+  userEvent.click(screen.getByRole('button', { name: /Run Tests/i }))
   expect(await screen.findByText('Running tests…')).toBeInTheDocument()
   userEvent.click(await screen.findByRole('button', { name: /cancel/i }))
 
@@ -113,9 +109,7 @@ test('makes editor readonly while submitting tests', async () => {
 
   render(<Editor {...props} />)
 
-  await act(async () => {
-    userEvent.click(screen.getByRole('button', { name: /Run Tests/i }))
-  })
+  userEvent.click(screen.getByRole('button', { name: /Run Tests/i }))
   expect(await screen.findByText('Running tests…')).toBeInTheDocument()
   expect(screen.getByText('Readonly: true')).toBeInTheDocument()
 })

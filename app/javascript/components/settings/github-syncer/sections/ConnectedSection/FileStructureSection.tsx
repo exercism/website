@@ -162,11 +162,15 @@ export function FileStructureSection() {
 
       {isTemplateInvalid && (
         <div className="text-orange font-semibold mb-16">
-          {t('fileStructureSection.pathTemplateMustInclude')}
+          <Trans
+            i18nKey="fileStructureSection.pathTemplateMustInclude"
+            ns="components/settings/github-syncer/sections/ConnectedSection"
+            components={{ code: <code /> }}
+          />
         </div>
       )}
 
-      <div className="flex gap-8">
+      <div className="flex flex-wrap gap-8">
         <button
           disabled={!isUserInsider}
           className="btn btn-primary"

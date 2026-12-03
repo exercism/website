@@ -1,5 +1,5 @@
 import React from 'react'
-import { render, waitFor } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import '@testing-library/jest-dom/extend-expect'
 import CodeMirror from '@/components/misc/CodeMirror'
 import { Keybindings, Themes } from '@/components/editor/types'
@@ -38,33 +38,29 @@ function renderEditor(keybindings: Keybindings) {
   )
 }
 
-function pressTab(container: HTMLElement) {
-  container.querySelector('.cm-content')!.dispatchEvent(
-    new KeyboardEvent('keydown', {
-      key: 'Tab',
-      keyCode: 9,
-      bubbles: true,
-      cancelable: true,
-    })
-  )
+function pressTab() {
+  fireEvent.keyDown(screen.getByRole('textbox'), { key: 'Tab', keyCode: 9 })
 }
 
-const announcement = (container: HTMLElement) =>
-  container.querySelector('.cm-a11y-panel')?.textContent
+// The vim and emacs keymaps only show up as a class CodeMirror adds to the
+// editor, which has no role, label or text for an accessible query to find.
+const keymapClass = (container: HTMLElement, className: string) =>
+  // eslint-disable-next-line testing-library/no-node-access -- the active keymap is only exposed as a class on the editor
+  container.querySelector(className)
 
 test('loads vim only when it is chosen', async () => {
   const { container, rerender } = render(renderEditor(Keybindings.DEFAULT))
 
-  expect(container.querySelector('.cm-vimMode')).toBeNull()
+  expect(keymapClass(container, '.cm-vimMode')).toBeNull()
 
   rerender(renderEditor(Keybindings.VIM))
   await waitFor(() => {
-    expect(container.querySelector('.cm-vimMode')).toBeInTheDocument()
+    expect(keymapClass(container, '.cm-vimMode')).toBeInTheDocument()
   })
 
   rerender(renderEditor(Keybindings.DEFAULT))
   await waitFor(() => {
-    expect(container.querySelector('.cm-vimMode')).toBeNull()
+    expect(keymapClass(container, '.cm-vimMode')).toBeNull()
   })
 })
 
@@ -72,29 +68,29 @@ test('loads emacs when it is chosen', async () => {
   const { container } = render(renderEditor(Keybindings.EMACS))
 
   await waitFor(() => {
-    expect(container.querySelector('.cm-emacsMode')).toBeInTheDocument()
+    expect(keymapClass(container, '.cm-emacsMode')).toBeInTheDocument()
   })
 })
 
 test('tells screen-reader users how to leave the editor', () => {
-  const { container } = render(renderEditor(Keybindings.DEFAULT))
+  render(renderEditor(Keybindings.DEFAULT))
 
-  pressTab(container)
+  pressTab()
 
-  expect(announcement(container)).toBe(
-    'Press Escape then Tab to exit the editor'
-  )
+  expect(
+    screen.getByText('Press Escape then Tab to exit the editor')
+  ).toBeInTheDocument()
 })
 
 test('tells vim users to press Escape twice', async () => {
   const { container } = render(renderEditor(Keybindings.VIM))
   await waitFor(() => {
-    expect(container.querySelector('.cm-vimMode')).toBeInTheDocument()
+    expect(keymapClass(container, '.cm-vimMode')).toBeInTheDocument()
   })
 
-  pressTab(container)
+  pressTab()
 
-  expect(announcement(container)).toBe(
-    'Press Escape twice then Tab to exit the editor'
-  )
+  expect(
+    screen.getByText('Press Escape twice then Tab to exit the editor')
+  ).toBeInTheDocument()
 })

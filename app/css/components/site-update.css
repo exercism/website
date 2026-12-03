@@ -68,6 +68,19 @@
                 width: 32px;
             }
         }
+
+        /* Beside the text, a long row of contributors squeezes it into a
+           narrow column and runs off the screen, so the faces move below it. */
+        @media screen and (max-width: 768px) {
+            @apply flex-col items-start;
+
+            & .info {
+                @apply me-0;
+            }
+            & .c-faces {
+                @apply ms-0 mt-8;
+            }
+        }
     }
 
     & .expanded {

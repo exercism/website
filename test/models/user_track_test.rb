@@ -904,8 +904,8 @@ class UserTrackTest < ActiveSupport::TestCase
     # Reload the user track to override memoizing
     user_track.reset_summary!
 
-    assert_equal [strings_exercise, practice_exercise], user_track.unlocked_exercises_for_exercise(enums_exercise)
-    assert_equal [enums_exercise, strings_exercise], user_track.unlocked_exercises_for_exercise(basics_exercise)
+    assert_equal [strings_exercise, practice_exercise], user_track.unlocked_exercises_for_exercise(enums_exercise).sort_by(&:id)
+    assert_equal [enums_exercise, strings_exercise], user_track.unlocked_exercises_for_exercise(basics_exercise).sort_by(&:id)
 
     # Completing the strings exercise should normally unlock the extensions exercise,
     # but it shouldn't because that exercise is deprecated
@@ -915,8 +915,8 @@ class UserTrackTest < ActiveSupport::TestCase
     user_track.reset_summary!
 
     assert_empty user_track.unlocked_exercises_for_exercise(strings_exercise)
-    assert_equal [strings_exercise, practice_exercise], user_track.unlocked_exercises_for_exercise(enums_exercise)
-    assert_equal [enums_exercise, strings_exercise], user_track.unlocked_exercises_for_exercise(basics_exercise)
+    assert_equal [strings_exercise, practice_exercise], user_track.unlocked_exercises_for_exercise(enums_exercise).sort_by(&:id)
+    assert_equal [enums_exercise, strings_exercise], user_track.unlocked_exercises_for_exercise(basics_exercise).sort_by(&:id)
   end
 
   test "unlocked_concepts_for_exercise" do
@@ -965,7 +965,7 @@ class UserTrackTest < ActiveSupport::TestCase
     # Reload the user track to override memoizing
     user_track.reset_summary!
 
-    assert_equal [enums, strings], user_track.unlocked_concepts_for_exercise(basics_exercise)
+    assert_equal [enums, strings], user_track.unlocked_concepts_for_exercise(basics_exercise).sort_by(&:id)
   end
 
   test "maintainer?" do

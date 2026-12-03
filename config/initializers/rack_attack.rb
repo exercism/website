@@ -25,8 +25,10 @@ class Rack::Attack::Request
 
   def throttle_key
     # Throttle on the route name to prevent calls to the same route
-    # but with different params being counted separately
-    "#{routed_to}|#{request_method}|#{http_auth_token || ip}"
+    # but with different params being counted separately.
+    # Unauthenticated requests are keyed on client_ip, because ip can be a
+    # Cloudflare address shared by many users.
+    "#{routed_to}|#{request_method}|#{http_auth_token || client_ip}"
   end
 
   def http_auth_token

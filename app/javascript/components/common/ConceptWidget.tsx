@@ -1,7 +1,7 @@
 import React, { useRef } from 'react'
 import { Concept } from '../types'
 import { ConceptTooltip } from '../tooltips'
-import { ExercismTippy } from '../misc/ExercismTippy'
+import { Tooltip } from '../misc/Tooltip'
 
 export type Props = { concept: Concept }
 
@@ -9,9 +9,7 @@ export function ConceptWidget({ concept }: Props): JSX.Element {
   const conceptRef = useRef(null)
 
   return (
-    <ExercismTippy
-      content={<ConceptTooltip endpoint={concept.links.tooltip} />}
-    >
+    <Tooltip content={<ConceptTooltip endpoint={concept.links.tooltip} />}>
       <a
         ref={conceptRef}
         href={concept.links.self}
@@ -22,7 +20,7 @@ export function ConceptWidget({ concept }: Props): JSX.Element {
         </div>
         <div className="name">{concept.name}</div>
       </a>
-    </ExercismTippy>
+    </Tooltip>
   )
 }
 

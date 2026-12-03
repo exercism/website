@@ -8,7 +8,7 @@ export const wrapAnimationFrame = (
       window.cancelAnimationFrame(requestedAnimationFrame)
     }
     requestedAnimationFrame = window.requestAnimationFrame(() => {
-      fn.apply(null, args)
+      fn(...args)
     })
   }
 }

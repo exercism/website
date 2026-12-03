@@ -7,7 +7,7 @@ import {
   PrimarySegment,
   DropdownSegment,
 } from '@/components/common/ComboButton'
-import { GenericTooltip } from '@/components/misc/ExercismTippy'
+import { GenericTooltip } from '@/components/misc/Tooltip'
 import { StartExerciseButton } from './open-editor-button/StartExerciseButton'
 import { useAppTranslation } from '@/i18n/useAppTranslation'
 import { Trans } from 'react-i18next'

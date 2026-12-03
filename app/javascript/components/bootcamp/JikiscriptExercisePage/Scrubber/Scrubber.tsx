@@ -236,9 +236,8 @@ function BreakpointStepperButtons({
   onPrev: () => void
   disabled: boolean
 }) {
-  if (!currentFrame) return null
-
   const { breakpoints } = useEditorStore()
+  if (!currentFrame) return null
   if (breakpoints.length == 0) return null
 
   const isPrevBreakpoint = prevBreakpointExists(

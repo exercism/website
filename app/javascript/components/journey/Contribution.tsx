@@ -38,11 +38,12 @@ export const Contribution = ({
                 values={{ track: track.title }}
                 components={[
                   <TrackIcon
+                    key="trackIcon"
                     iconUrl={track.iconUrl}
                     title={track.title}
                     className="primary-icon"
                   />,
-                  <div className="name" />,
+                  <div key="name" className="name" />,
                 ]}
               />
             </div>

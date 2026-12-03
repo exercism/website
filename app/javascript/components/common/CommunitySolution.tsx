@@ -8,7 +8,7 @@ import { ProcessingStatusSummary } from './ProcessingStatusSummary'
 import { GraphicalIcon, Icon } from '../common'
 import { UserAvatar } from '../user-identity'
 import { Outdated } from './exercise-widget/info/Outdated'
-import { GenericTooltip } from '../misc/ExercismTippy'
+import { GenericTooltip } from '../misc/Tooltip'
 import {
   type CommunitySolution as CommunitySolutionProps,
   type CommunitySolutionContext,

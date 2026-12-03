@@ -5,7 +5,7 @@ import { assetUrl } from '@/utils/assets'
 import { timeFormat } from '@/utils/time'
 import { GraphicalIcon } from '../common'
 import { Modal } from '../modals'
-import { GenericTooltip } from '../misc/ExercismTippy'
+import { GenericTooltip } from '../misc/Tooltip'
 import { useAppTranslation } from '@/i18n/useAppTranslation'
 
 export type TrophyStatus = 'not_earned' | 'unrevealed' | 'revealed'

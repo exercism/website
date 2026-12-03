@@ -4,7 +4,7 @@ import { ExerciseIcon } from './ExerciseIcon'
 import { GraphicalIcon } from './GraphicalIcon'
 import { Info } from './exercise-widget/Info'
 import { ExerciseTooltip } from '../tooltips'
-import { ExercismTippy } from '../misc/ExercismTippy'
+import { Tooltip } from '../misc/Tooltip'
 import { assembleClassNames } from '@/utils/assemble-classnames'
 
 type Links = {
@@ -31,7 +31,7 @@ export function ExerciseWidget({
   isStatic = false,
 }: Props): JSX.Element {
   return (
-    <ExercismTippy
+    <Tooltip
       content={
         links.tooltip ? <ExerciseTooltip endpoint={links.tooltip} /> : null
       }
@@ -45,7 +45,7 @@ export function ExerciseWidget({
         isSkinny={isSkinny}
         isStatic={isStatic}
       />
-    </ExercismTippy>
+    </Tooltip>
   )
 }
 

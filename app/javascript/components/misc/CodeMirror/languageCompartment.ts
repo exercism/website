@@ -7,24 +7,47 @@ export const loadLanguageCompartment = async (
   language: string
 ): Promise<Extension> => {
   switch (language) {
+    case '8th': {
+      const { eighth } = await import('@exercism/codemirror-lang-8th')
+      return compartment.of(eighth())
+    }
+    case 'abap': {
+      const { abap } = await import('@exercism/codemirror-lang-abap')
+      return compartment.of(abap())
+    }
+    case 'arm64-assembly': {
+      const { arm64Assembly } = await import(
+        '@exercism/codemirror-lang-assembly'
+      )
+      return compartment.of(arm64Assembly())
+    }
     case 'arturo': {
       const { arturo } = await import('@exercism/codemirror-lang-arturo')
       return compartment.of(arturo())
     }
     case 'awk': {
       const { awk } = await import('@exercism/codemirror-lang-awk')
-      // 3.0.0's linter marks valid code in 12 of the track's 93 example
-      // solutions. Turn it back on with the release of
-      // https://github.com/exercism/codemirror-lang-awk/pull/10.
-      return compartment.of(awk({ lint: false }))
+      return compartment.of(awk())
+    }
+    case 'ballerina': {
+      const { ballerina } = await import('@exercism/codemirror-lang-ballerina')
+      return compartment.of(ballerina())
     }
     case 'bash': {
       const { bash } = await import('@exercism/codemirror-lang-shell')
       return compartment.of(bash())
     }
+    case 'batch': {
+      const { batch } = await import('@exercism/codemirror-lang-batch')
+      return compartment.of(batch())
+    }
     case 'c': {
       const { c } = await import('@exercism/codemirror-lang-cpp')
       return compartment.of(c())
+    }
+    case 'cairo': {
+      const { cairo } = await import('@exercism/codemirror-lang-cairo')
+      return compartment.of(cairo())
     }
     case 'cfml': {
       const { cfml } = await import('@exercism/codemirror-lang-cfml')
@@ -88,6 +111,10 @@ export const loadLanguageCompartment = async (
       const { erlang } = await import('@exercism/codemirror-lang-erlang')
       return compartment.of(erlang())
     }
+    case 'euphoria': {
+      const { euphoria } = await import('@exercism/codemirror-lang-euphoria')
+      return compartment.of(euphoria())
+    }
     case 'factor': {
       const { factor } = await import('@exercism/codemirror-lang-factor')
       return compartment.of(factor())
@@ -96,9 +123,21 @@ export const loadLanguageCompartment = async (
       const { fortran } = await import('@exercism/codemirror-lang-fortran')
       return compartment.of(fortran())
     }
+    case 'free-pascal': {
+      const { pascal } = await import('@exercism/codemirror-lang-pascal')
+      return compartment.of(pascal())
+    }
     case 'fsharp': {
       const { fsharp } = await import('@exercism/codemirror-lang-fsharp')
       return compartment.of(fsharp())
+    }
+    case 'futhark': {
+      const { futhark } = await import('@exercism/codemirror-lang-futhark')
+      return compartment.of(futhark())
+    }
+    case 'gdscript': {
+      const { gdscript } = await import('@exercism/codemirror-lang-gdscript')
+      return compartment.of(gdscript())
     }
     case 'gleam': {
       const { gleam } = await import('@exercism/codemirror-lang-gleam')
@@ -115,6 +154,10 @@ export const loadLanguageCompartment = async (
     case 'haskell': {
       const { haskell } = await import('@exercism/codemirror-lang-haskell')
       return compartment.of(haskell())
+    }
+    case 'idris': {
+      const { idris } = await import('@exercism/codemirror-lang-idris')
+      return compartment.of(idris())
     }
     case 'java': {
       const { java } = await import('@exercism/codemirror-lang-java')
@@ -149,6 +192,12 @@ export const loadLanguageCompartment = async (
       const { lua } = await import('@exercism/codemirror-lang-lua')
       return compartment.of(lua())
     }
+    case 'mips': {
+      const { mipsAssembly } = await import(
+        '@exercism/codemirror-lang-assembly'
+      )
+      return compartment.of(mipsAssembly())
+    }
     case 'moonscript': {
       const { moonscript } = await import(
         '@exercism/codemirror-lang-moonscript'
@@ -166,6 +215,10 @@ export const loadLanguageCompartment = async (
     case 'ocaml': {
       const { ocaml } = await import('@exercism/codemirror-lang-ocaml')
       return compartment.of(ocaml())
+    }
+    case 'odin': {
+      const { odin } = await import('@exercism/codemirror-lang-odin')
+      return compartment.of(odin())
     }
     case 'perl5': {
       const { perl } = await import('@exercism/codemirror-lang-perl')
@@ -187,11 +240,19 @@ export const loadLanguageCompartment = async (
       )
       return compartment.of(powershell())
     }
+    case 'prolog': {
+      const { prolog } = await import('@exercism/codemirror-lang-prolog')
+      return compartment.of(prolog())
+    }
     case 'purescript': {
       const { purescript } = await import(
         '@exercism/codemirror-lang-purescript'
       )
       return compartment.of(purescript())
+    }
+    case 'pyret': {
+      const { pyret } = await import('@exercism/codemirror-lang-pyret')
+      return compartment.of(pyret())
     }
     case 'python': {
       const { python } = await import('@codemirror/lang-python')
@@ -212,6 +273,14 @@ export const loadLanguageCompartment = async (
     case 'reasonml': {
       const { reasonml } = await import('@exercism/codemirror-lang-reasonml')
       return compartment.of(reasonml())
+    }
+    case 'red': {
+      const { red } = await import('@exercism/codemirror-lang-red')
+      return compartment.of(red())
+    }
+    case 'rescript': {
+      const { rescript } = await import('@exercism/codemirror-lang-rescript')
+      return compartment.of(rescript())
     }
     case 'roc': {
       const { roc } = await import('@exercism/codemirror-lang-roc')
@@ -261,6 +330,14 @@ export const loadLanguageCompartment = async (
       const { vbnet } = await import('@exercism/codemirror-lang-vbnet')
       return compartment.of(vbnet())
     }
+    case 'vimscript': {
+      const { vimscript } = await import('@exercism/codemirror-lang-vimscript')
+      return compartment.of(vimscript())
+    }
+    case 'vlang': {
+      const { vlang } = await import('@exercism/codemirror-lang-vlang')
+      return compartment.of(vlang())
+    }
     case 'wasm': {
       const { wast } = await import('@exercism/codemirror-lang-wast')
       return compartment.of(wast())
@@ -287,11 +364,6 @@ export const loadLanguageCompartment = async (
     }
 
     // Legacy
-    // case 'abap': {
-    //   const { abapMode } = await import('codemirror6-abap')
-    //   // @ts-ignore
-    //   return compartment.of(StreamLanguage.define(abapMode))
-    // }
     case 'ceylon': {
       const { ceylon } = await import('@codemirror/legacy-modes/mode/clike')
       return compartment.of(StreamLanguage.define(ceylon))

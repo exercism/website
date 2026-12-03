@@ -39,8 +39,9 @@ export const TestimonialModal = ({
             i18nKey="byLine"
             values={{ handle: testimonial.student.handle }}
             components={[
-              <strong />,
+              <strong key="strong" />,
               <HandleWithFlair
+                key="handle"
                 handle={testimonial.student.handle}
                 flair={testimonial.student.flair}
                 size="large"

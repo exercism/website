@@ -9,7 +9,7 @@ export function describeFunctionCallExpression(
   result: EvaluationResultFunctionCallExpression,
   context: DescriptionContext
 ) {
-  let steps = expression.args
+  const steps = expression.args
     .map((arg, idx) => describeExpression(arg, result.args[idx], context))
     .flat()
 

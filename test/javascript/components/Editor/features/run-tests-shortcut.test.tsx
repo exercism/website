@@ -62,10 +62,8 @@ afterAll(() => {
   server.close()
 })
 
-const pressShortcut = async () => {
-  await act(async () => {
-    userEvent.click(screen.getByRole('button', { name: 'Press Mod-Enter' }))
-  })
+const pressShortcut = () => {
+  userEvent.click(screen.getByRole('button', { name: 'Press Mod-Enter' }))
 }
 
 test('the shortcut runs the tests with the code just typed', async () => {
@@ -76,7 +74,7 @@ test('the shortcut runs the tests with the code just typed', async () => {
   fireEvent.change(screen.getByTestId('editor-value'), {
     target: { value: 'class Lasagna; end' },
   })
-  await pressShortcut()
+  pressShortcut()
 
   expect(await screen.findByText('Running tests…')).toBeInTheDocument()
   await waitFor(() => expect(submissionRequests).toHaveLength(1))
@@ -86,11 +84,11 @@ test('the shortcut runs the tests with the code just typed', async () => {
 test('the shortcut does nothing while tests are running', async () => {
   render(<Editor {...buildEditor()} />)
 
-  await pressShortcut()
+  pressShortcut()
   expect(await screen.findByText('Running tests…')).toBeInTheDocument()
   expect(screen.getByRole('button', { name: 'Run Tests' })).toBeDisabled()
 
-  await pressShortcut()
+  pressShortcut()
   await act(async () => {
     await new Promise((resolve) => setTimeout(resolve, 100))
   })
@@ -123,7 +121,7 @@ test('the shortcut does nothing when the code has not changed', async () => {
 
   expect(screen.getByRole('button', { name: 'Run Tests' })).toBeDisabled()
 
-  await pressShortcut()
+  pressShortcut()
   await act(async () => {
     await new Promise((resolve) => setTimeout(resolve, 100))
   })

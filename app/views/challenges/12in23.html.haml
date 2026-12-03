@@ -1,7 +1,7 @@
 #challenge-12in23-page
   %section.top-section
     .lg-container
-      .flex
+      .flex.flex-col{ class: 'lg:flex-row' }
         .mr-auto{ class: 'max-w-[860px]' }
           .font-semibold.leading-150.flex.items-center.mb-4{ style: 'color: var(--colorPurpleToBrightPurple)' }
             %span.emoji.mr-6 📆
@@ -11,7 +11,7 @@
             This month for #12in23 we're exploring these.
             We're digging into the following languages: ColdFusion, Groovy, Lua, VimScript and Wren, with interviews and live streaming and lots of fun exercises for you to complete!
 
-          .shadow-baseZ1.grid.grid-cols-2.gap-20.py-20.px-20.rounded-8.bg-backgroundColorB
+          .shadow-baseZ1.grid.grid-cols-1.gap-20.py-20.px-20.rounded-8.bg-backgroundColorB{ class: 'md:grid-cols-2' }
             .flex-shrink
               %h2.text-h4.mb-2 Start by watching our December Diversions overview video  👉
               %p.text-p-base.mb-8
@@ -32,7 +32,7 @@
               = graphical_icon "concepts", css_class: 'w-[14px] h-[14px] filter-purple inline mx-[-4px]'
               ).
 
-          .grid.grid-cols-6.gap-12.mb-32
+          .grid.grid-cols-3.gap-12.mb-32{ class: 'md:grid-cols-6' }
             - tracks.each do |track|
               = link_to track, class: 'rounded-12 shadow-base hover:shadow-baseZ1 bg-backgroundColorA flex flex-col p-12 text-center relative' do
                 - if track.course?
@@ -86,7 +86,7 @@
               %strong.font-semibold #12in23
               hashtag around social media!
 
-        .ml-80{ class: 'max-w-[450px]' }
+        .mt-32{ class: 'lg:mt-0 lg:ml-80 lg:max-w-[450px]' }
           .bg-backgroundColorD.rounded-8.py-16.px-24.mb-24.border-1.border-borderColor7
             %h2.text-h4.mb-4 Upcoming Streaming Schedule
             %p.text-p-base.mb-12.c-highlight-links
@@ -161,10 +161,10 @@
         %p.text-p-large.cta
           Submit 5 exercises (not including "Hello World") in a track to tick off that language!
 
-      .grid.grid-cols-4.gap-32.mx-auto
+      .grid.grid-cols-2.gap-16.mx-auto{ class: 'md:grid-cols-4 md:gap-32' }
         - @track_counts.each do |track_id, count|
           - track = @tracks[track_id]
-          = link_to track_path(track), class: "relative text-center shadow-baseZ1 bg-backgroundColorA py-16 px-24 rounded-8 flex flex-col items-center border-2 #{count >= 5 ? 'border-successColor' : 'border-transparent'}" do
+          = link_to track_path(track), class: "relative text-center shadow-baseZ1 bg-backgroundColorA py-16 px-12 md:px-24 rounded-8 flex flex-col items-center border-2 #{count >= 5 ? 'border-successColor' : 'border-transparent'}" do
             = image_tag track.icon_url, alt: '', class: "c-icon c-track-icon h-[48px] w-[48px] mb-8"
             .text-h4.mb-20= track.title
             - if count >= 5

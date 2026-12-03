@@ -44,6 +44,10 @@ describe("skip rules", () => {
     assert.equal(shouldSkip(req("/tracks", { headers: { "Turbo-Frame": "track_list" } }), LOCALES), true);
   });
 
+  it("skips Inertia visits, which accept text/html but can't follow a redirect to a page", () => {
+    assert.equal(shouldSkip(req("/tracks", { headers: { "X-Inertia": "true" } }), LOCALES), true);
+  });
+
   it("skips requests carrying a user cookie", () => {
     assert.equal(shouldSkip(req("/tracks", { headers: { Cookie: "_exercism_user_id=abc123" } }), LOCALES), true);
     assert.equal(shouldSkip(req("/tracks", { headers: { Cookie: "other=1; _exercism_user_id=x" } }), LOCALES), true);
@@ -223,6 +227,7 @@ describe("localeRedirect", () => {
     assert.equal(localeRedirect(req("/settings", { headers }), LOCALES), null);
     assert.equal(localeRedirect(req("/tracks", { accept: "application/json", headers }), LOCALES), null);
     assert.equal(localeRedirect(req("/tracks", { headers: { ...headers, "Turbo-Frame": "x" } }), LOCALES), null);
+    assert.equal(localeRedirect(req("/tracks", { headers: { ...headers, "X-Inertia": "true" } }), LOCALES), null);
     assert.equal(localeRedirect(req("/tracks", { headers: { ...headers, Cookie: "_exercism_user_id=1" } }), LOCALES), null);
   });
 });

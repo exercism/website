@@ -1,7 +1,7 @@
 import React from 'react'
 import { fromNow } from '../../utils/time'
 import { GraphicalIcon, TrackIcon, ExerciseIcon, Icon } from '../common'
-import { GenericTooltip } from '../misc/ExercismTippy'
+import { GenericTooltip } from '../misc/Tooltip'
 import { useAppTranslation } from '@/i18n/useAppTranslation'
 import { Trans } from 'react-i18next'
 
@@ -101,8 +101,12 @@ export const Solution = ({
                   i18nKey="solution.inTrack"
                   values={{ track: track.title }}
                   components={[
-                    <TrackIcon iconUrl={track.iconUrl} title={track.title} />,
-                    <div className="track-title" />,
+                    <TrackIcon
+                      key="trackIcon"
+                      iconUrl={track.iconUrl}
+                      title={track.title}
+                    />,
+                    <div key="trackTitle" className="track-title" />,
                   ]}
                 />
               </div>

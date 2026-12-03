@@ -1,6 +1,6 @@
 import React from 'react'
 import { Icon } from '../../common/Icon'
-import { GenericTooltip } from '../../misc/ExercismTippy'
+import { GenericTooltip } from '../../misc/Tooltip'
 import { useAppTranslation } from '@/i18n/useAppTranslation'
 
 export const LinkButton = ({

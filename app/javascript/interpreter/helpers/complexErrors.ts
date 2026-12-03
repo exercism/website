@@ -5,7 +5,7 @@ import type { ErrorType } from '@/interpreter/error'
 export function errorForMissingDoAfterParameters(
   token: Token,
   parameters: FunctionParameter[]
-): { errorType: ErrorType; context: {} } {
+): { errorType: ErrorType; context: Record<string, unknown> } {
   if (token.type == 'EOL') {
     return {
       errorType: 'MissingDoToStartBlock',

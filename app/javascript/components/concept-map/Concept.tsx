@@ -14,7 +14,7 @@ import {
 import { wrapAnimationFrame } from './helpers/animation-helpers'
 import { PureExerciseStatusBar } from './ExerciseStatusBar'
 import { ConceptIcon } from '../common/ConceptIcon'
-import { ExercismTippy } from '../misc/ExercismTippy'
+import { Tooltip } from '../misc/Tooltip'
 
 type ConceptProps = IConcept & {
   handleEnter: MouseEventHandler
@@ -72,9 +72,9 @@ export const Concept = ({
         data-concept-slug={slug}
         data-concept-status={status}
       >
-        <ExercismTippy
+        <Tooltip
           content={<ConceptTooltip endpoint={tooltipUrl} />}
-          duration={[null, 0]}
+          closeDuration={0}
           interactive
         >
           <a
@@ -88,7 +88,7 @@ export const Concept = ({
               {name}
             </span>
           </a>
-        </ExercismTippy>
+        </Tooltip>
         {!isLocked && <PureExerciseStatusBar exercisesData={exercisesData} />}
       </div>
     </div>

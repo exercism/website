@@ -34,7 +34,7 @@ test('the results panel shows a run in progress as soon as tests are run client-
 
   // Before createSubmission has been called, and long before the run has
   // finished, the panel is already in its "Running tests" state.
-  await waitFor(() => expect(screen.getByRole('status')).toBeInTheDocument())
+  await screen.findByRole('status')
 
   // Guards the test itself: this only means anything if the client-side path
   // was the one taken. On the server path the mutation shows the same state

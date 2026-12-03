@@ -11,7 +11,7 @@ type Links = {
 
 type CreateSubmissionParams = {
   files: File[]
-  testResults: Object | null
+  testResults: Record<string, unknown> | null
 }
 
 export const useSubmissionsList = (

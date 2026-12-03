@@ -29,14 +29,7 @@ export const TabsContext = createContext<TabContext>({
   switchToTab: () => null,
 })
 
-export function FileEditorCodeMirror({
-  language,
-  editorDidMount,
-  files: defaultFiles,
-  settings,
-  readonly,
-  onRunTests,
-}: {
+type FileEditorCodeMirrorProps = {
   editorDidMount: (editor: FileEditorHandle) => void
   language: string
   onRunTests: () => void
@@ -44,11 +37,28 @@ export function FileEditorCodeMirror({
   settings: EditorSettings
   files: File[]
   readonly: boolean
-}): JSX.Element | null {
-  if (!defaultFiles || defaultFiles.length === 0) {
+}
+
+export function FileEditorCodeMirror(
+  props: FileEditorCodeMirrorProps
+): JSX.Element | null {
+  if (!props.files || props.files.length === 0) {
     return null
   }
 
+  return <FileEditorCodeMirrorWithFiles {...props} />
+}
+
+// Split out so its hooks always run: FileEditorCodeMirror returns early
+// when there are no files.
+function FileEditorCodeMirrorWithFiles({
+  language,
+  editorDidMount,
+  files: defaultFiles,
+  settings,
+  readonly,
+  onRunTests,
+}: FileEditorCodeMirrorProps): JSX.Element {
   const [files, setFiles] = useState(defaultFiles)
   const [tab, setTab] = useState(files[0].filename)
   const containerRef = useRef<HTMLDivElement>(null)

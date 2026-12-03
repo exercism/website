@@ -8,7 +8,7 @@ import { Icon } from '../../common/Icon'
 import { Avatar } from '../../common/Avatar'
 import { StudentTooltip } from '../../tooltips'
 import { MentoringRequest } from './useMentoringQueue'
-import { ExercismTippy } from '../../misc/ExercismTippy'
+import { Tooltip } from '../../misc/Tooltip'
 import { useAppTranslation } from '@/i18n/useAppTranslation'
 
 export const Solution = ({
@@ -23,7 +23,7 @@ export const Solution = ({
 }: MentoringRequest): JSX.Element => {
   const { t } = useAppTranslation('components/mentoring/queue')
   return (
-    <ExercismTippy content={<StudentTooltip endpoint={tooltipUrl} />}>
+    <Tooltip content={<StudentTooltip endpoint={tooltipUrl} />}>
       <a href={url} className="--solution">
         <ExerciseIcon title={exercise.title} iconUrl={exercise.iconUrl} />
         <Avatar src={student.avatarUrl} handle={student.handle} />
@@ -50,6 +50,6 @@ export const Solution = ({
         <time className="-updated-at">{fromNow(updatedAt)}</time>
         <GraphicalIcon icon="chevron-right" className="action-icon" />
       </a>
-    </ExercismTippy>
+    </Tooltip>
   )
 }

@@ -17,20 +17,51 @@
     article {
         @apply pt-32;
     }
+    & .lhs {
+        min-width: 0;
+    }
     & .rhs {
         @apply min-w-[350px] max-w-[410px];
         @apply flex-grow-0 flex-shrink-0 ms-60;
     }
 
+    /* Once the columns stack, the tracks and mentoring sections move up
+       to sit between the community posts and "New on Exercism". Both
+       columns are flattened into the article so that `order` can mix
+       their sections. */
     @media screen and (max-width: 1100px) {
         & article.flex {
             flex-direction: column;
         }
+        & .lhs,
         & .rhs {
-            min-width: 0;
-            max-width: none;
-            margin-inline-start: 0;
-            margin-top: 32px;
+            display: contents;
+        }
+        & .rhs > section {
+            order: 1;
+        }
+        & section.activity-section {
+            order: 2;
+            @apply mb-48;
+        }
+        & .rhs > div {
+            order: 3;
+        }
+    }
+
+    @media screen and (max-width: 768px) {
+        & .header-intro p.welcome,
+        & .where-to-start,
+        & article section.actions-section {
+            display: none;
+        }
+        /* Order 2 puts the posts after tracks and mentoring, and before
+           "New on Exercism", which shares order 2 but comes later in the page. */
+        & article section.posts-section {
+            order: 2;
+        }
+        & article section.posts-section .posts {
+            grid-template-columns: 1fr;
         }
     }
     & .summary-bar {
@@ -47,9 +78,24 @@
         }
         & .info {
             @apply flex-grow;
+            min-width: 0;
 
+            /* Long handles and names end in an ellipsis rather than
+               pushing the badges off the screen. The handle's flex
+               wrapper is made inline so the ellipsis can apply to it. */
+            & .handle,
+            & .extra {
+                @apply overflow-hidden text-ellipsis whitespace-nowrap;
+            }
             & .handle {
                 @apply text-h5;
+
+                & > span {
+                    display: inline;
+                }
+                & > span > img {
+                    vertical-align: -2px;
+                }
             }
             & .extra {
                 @apply text-textColor6 leading-huge;
@@ -57,19 +103,19 @@
         }
 
         & .badges {
-            @apply flex items-center;
+            @apply flex items-center flex-shrink-0;
             & .c-badge-medallion {
                 @apply ms-8;
                 height: 48px;
                 width: 48px;
             }
             & .count {
-                @apply text-15 text-textColor6 font-semibold;
+                @apply text-15 text-textColor6 font-semibold whitespace-nowrap;
                 @apply ms-12;
             }
         }
         & .journey {
-            @apply ps-32 ms-32;
+            @apply ps-32 ms-32 flex-shrink-0;
             @apply border-s-1 border-borderColor6;
 
             & .c-prominent-link {
@@ -80,6 +126,39 @@
                     height: 24px;
                     width: 24px;
                 }
+            }
+        }
+
+        /* Four badges, their count and the journey link don't fit once
+           the columns stack, so this shows three smaller badges. */
+        @media screen and (max-width: 1100px) {
+            & .badges {
+                & .c-badge-medallion {
+                    height: 36px;
+                    width: 36px;
+                }
+                & .c-badge-medallion:nth-child(n + 4),
+                & .count {
+                    display: none;
+                }
+            }
+        }
+        /* Below this the journey link would wrap onto several lines. */
+        @media screen and (max-width: 900px) {
+            & .journey {
+                display: none;
+            }
+        }
+        @media screen and (max-width: 768px) {
+            & .c-avatar {
+                height: 40px;
+                width: 40px;
+                @apply me-12;
+            }
+            & .badges .c-badge-medallion {
+                height: 32px;
+                width: 32px;
+                @apply ms-6;
             }
         }
     }
@@ -96,12 +175,15 @@
             @apply flex-shrink-0 me-32;
         }
 
+        /* Long handles wrap rather than widening the page. */
         & .content {
             @apply flex flex-col items-start;
+            min-width: 0;
         }
 
         & h1 {
             @apply text-h1 mb-8;
+            overflow-wrap: anywhere;
         }
         & p.welcome {
             @apply text-p-large mb-16 me-40;
@@ -123,6 +205,20 @@
 
             & a {
                 @apply text-prominentLinkColor;
+            }
+        }
+
+        @media screen and (max-width: 768px) {
+            @apply items-center mb-32;
+
+            & .c-icon {
+                height: 40px;
+                width: 40px;
+                @apply me-16;
+            }
+            & h1 {
+                @apply text-24 leading-tight mb-0;
+                text-wrap: balance;
             }
         }
     }
@@ -246,6 +342,10 @@
                     height: 16px;
                     width: 16px;
                     @apply filter-textColor6;
+
+                    @media screen and (max-width: 768px) {
+                        @apply ms-16;
+                    }
                 }
             }
         }

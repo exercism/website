@@ -19,7 +19,7 @@ describe('scanner', () => {
     ])(
       "translated to '%s'",
       async (language: string, expectedErrorMessage: string) => {
-        usingLanguage(language, () => {
+        await usingLanguage(language, () => {
           expect(() => scan('123#')).toThrow(expectedErrorMessage)
         })
       }

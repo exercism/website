@@ -1,5 +1,5 @@
 import React from 'react'
-import { render, screen, waitFor } from '@testing-library/react'
+import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import '@testing-library/jest-dom/extend-expect'
 import GitHubSyncerForm, {
@@ -48,11 +48,11 @@ test('a user who is not an Insider can save the commit author', async () => {
   ).toBeInTheDocument()
 
   await userEvent.click(screen.getByRole('button', { name: 'The syncer bot' }))
-  const section = screen
-    .getByRole('heading', { name: 'Commit author' })
-    .closest('section') as HTMLElement
+  const heading = screen.getByRole('heading', { name: 'Commit author' })
+  // eslint-disable-next-line testing-library/no-node-access -- every section has a "Save changes" button, and the section has no accessible name to find it by
+  const section = heading.closest('section') as HTMLElement
   await userEvent.click(
-    section.querySelector('.btn-primary') as HTMLButtonElement
+    within(section).getByRole('button', { name: 'Save changes' })
   )
 
   await waitFor(() => expect(fetchMock).toHaveBeenCalled())

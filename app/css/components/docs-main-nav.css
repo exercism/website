@@ -17,7 +17,7 @@
         @apply whitespace-nowrap;
     }
     & li {
-        @apply me-40;
+        @apply me-32 md:me-40;
         @apply border-b-3 border-transparent;
         &:last-child {
             @apply me-0;

@@ -2,11 +2,9 @@ import { ExecutionContext } from '@/interpreter/executor'
 import * as Jiki from '@/interpreter/jikiObjects'
 import BreakoutExercise from './BreakoutExercise'
 
-export type PaddleInstance = Jiki.Instance & {}
+export type PaddleInstance = Jiki.Instance
 
-function fn(this: BreakoutExercise) {
-  const exercise = this
-
+function fn(exercise: BreakoutExercise) {
   const createPaddle = (
     executionCtx: ExecutionContext,
     paddle: PaddleInstance
@@ -19,15 +17,15 @@ function fn(this: BreakoutExercise) {
     div.style.width = `${paddle.getUnwrappedField('width')}%`
     div.style.height = `${paddle.getUnwrappedField('height')}%`
     div.style.opacity = '0'
-    this.container.appendChild(div)
-    this.animateIntoView(
+    exercise.container.appendChild(div)
+    exercise.animateIntoView(
       executionCtx,
-      `#${this.view.id} #paddle-${paddle.objectId}`
+      `#${exercise.view.id} #paddle-${paddle.objectId}`
     )
   }
   const move = (executionCtx: ExecutionContext, paddle: PaddleInstance) => {
-    this.addAnimation({
-      targets: `#${this.view.id} #paddle-${paddle.objectId}`,
+    exercise.addAnimation({
+      targets: `#${exercise.view.id} #paddle-${paddle.objectId}`,
       duration: 1,
       transformations: {
         left: `${paddle.getUnwrappedField('cx')}%`,
@@ -111,5 +109,5 @@ function fn(this: BreakoutExercise) {
 }
 
 export function buildPaddle(binder: any) {
-  return fn.bind(binder)()
+  return fn(binder)
 }

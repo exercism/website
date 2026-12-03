@@ -3,7 +3,7 @@ jest.mock(
 )
 
 import React from 'react'
-import { waitFor, screen, act } from '@testing-library/react'
+import { waitFor, screen } from '@testing-library/react'
 import { render } from '../../../test-utils'
 import '@testing-library/jest-dom/extend-expect'
 import Editor from '../../../../../app/javascript/components/Editor'
@@ -22,7 +22,7 @@ test('change theme', async () => {
   userEvent.click(screen.getByLabelText('Dark'))
 
   await waitFor(() => {
-    expect(screen.queryByText('Theme: material-ocean')).toBeInTheDocument()
+    expect(screen.getByText('Theme: material-ocean')).toBeInTheDocument()
   })
 })
 
@@ -31,7 +31,7 @@ test('change keybindings', async () => {
 
   userEvent.click(screen.getByAltText('Settings'))
   userEvent.click(await screen.findByLabelText('Vim'))
-  act(() => userEvent.click(document.body))
+  userEvent.click(document.body)
 
   await waitFor(() => {
     expect(screen.getByText('Keybindings: vim')).toBeInTheDocument()
@@ -54,7 +54,7 @@ test('remembers the chosen keybindings', async () => {
 
   userEvent.click(screen.getByAltText('Settings'))
   userEvent.click(await screen.findByLabelText('Vim'))
-  act(() => userEvent.click(document.body))
+  userEvent.click(document.body)
 
   await waitFor(() => {
     expect(screen.getByText('Keybindings: vim')).toBeInTheDocument()
@@ -73,7 +73,7 @@ test('change wrapping', async () => {
   userEvent.click(screen.getAllByLabelText('Off')[0])
 
   await waitFor(() => {
-    expect(screen.queryByText('Wrap: off')).toBeInTheDocument()
+    expect(screen.getByText('Wrap: off')).toBeInTheDocument()
   })
 })
 
@@ -84,7 +84,7 @@ test('change "Tab mode"', async () => {
   userEvent.click(screen.getAllByLabelText('Editor')[0])
 
   await waitFor(() => {
-    expect(screen.queryByText('Tab behavior: captured')).toBeInTheDocument()
+    expect(screen.getByText('Tab behavior: captured')).toBeInTheDocument()
   })
 })
 
@@ -96,7 +96,7 @@ test('remembers the chosen settings after a reload', async () => {
   userEvent.click(screen.getByLabelText('Accessibility'))
 
   await waitFor(() => {
-    expect(screen.queryByText('Tab behavior: default')).toBeInTheDocument()
+    expect(screen.getByText('Tab behavior: default')).toBeInTheDocument()
   })
 
   unmount()

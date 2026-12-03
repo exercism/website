@@ -1,0 +1,35 @@
+diff --git a/src/index.js b/src/index.js
+index 8ac09c5820be177a64508edcc630d34807388cb9..ffd6cebbab408fcd0cb8f8d16e845407210212a1 100644
+--- a/src/index.js
++++ b/src/index.js
+@@ -47,8 +47,29 @@ const processAtRule = (onError, atRule, root, targetClass, importPath) => {
+         );
+     });
+ 
++    const copies = wrapInEnclosingAtRules(atRule, [...nestedRules, ...mediaQueries]);
+     atRule.replaceWith(matchedDeclarations);
+-    return [...nestedRules, ...mediaQueries];
++    return copies;
++};
++
++// Exercism patch: the copied rules are appended to the root, so an @inline
++// inside a media query (such as `@media (prefers-color-scheme: dark) {
++// .theme-system { @inline .theme-dark; } }`) would apply them whatever the media
++// query says. Wrap them in empty copies of the at-rules around the @inline.
++const wrapInEnclosingAtRules = (atRule, nodes) => {
++    if (nodes.length === 0) {
++        return nodes;
++    }
++
++    let wrapped = nodes;
++    for (let parent = atRule.parent; parent && parent.type !== 'root'; parent = parent.parent) {
++        if (parent.type === 'atrule') {
++            const wrapper = parent.clone({ nodes: [] });
++            wrapper.append(...wrapped);
++            wrapped = [wrapper];
++        }
++    }
++    return wrapped;
+ };
+ 
+ const walkAtRule = (root, result, promises, resolve) => (atRule) => {

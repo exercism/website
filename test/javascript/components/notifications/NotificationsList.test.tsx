@@ -109,7 +109,7 @@ test('shows results overlay when marking notifications as read', async () => {
     />
   )
 
-  await waitForElementToBeRemoved(screen.getByRole('alert'))
+  await waitForElementToBeRemoved(() => screen.queryByRole('alert'))
   userEvent.click(await screen.findByRole('checkbox'))
   userEvent.click(await screen.findByRole('button', { name: /mark as read/i }))
 
@@ -156,7 +156,7 @@ test('disables mark as read button when fetching list', async () => {
     />
   )
 
-  await waitForElementToBeRemoved(screen.getByRole('alert'))
+  await waitForElementToBeRemoved(() => screen.queryByRole('alert'))
   userEvent.click(await screen.findByRole('checkbox'))
   userEvent.click(await screen.findByRole('button', { name: /next/i }))
 
@@ -203,7 +203,7 @@ test('disables checkboxes when fetching list', async () => {
     />
   )
 
-  await waitForElementToBeRemoved(screen.getByRole('alert'))
+  await waitForElementToBeRemoved(() => screen.queryByRole('alert'))
   const checkbox = await screen.findByRole('checkbox')
   userEvent.click(await screen.findByRole('button', { name: /next/i }))
 
@@ -234,7 +234,7 @@ test('disables mark as read button when processing', async () => {
     />
   )
 
-  await waitForElementToBeRemoved(screen.getByRole('alert'))
+  await waitForElementToBeRemoved(() => screen.queryByRole('alert'))
   userEvent.click(await screen.findByRole('checkbox'))
   const markAsReadButton = await screen.findByRole('button', {
     name: /mark as read/i,
@@ -270,7 +270,7 @@ test('disables checkboxes when processing', async () => {
     />
   )
 
-  await waitForElementToBeRemoved(screen.getByRole('alert'))
+  await waitForElementToBeRemoved(() => screen.queryByRole('alert'))
   const checkbox = await screen.findByRole('checkbox')
   userEvent.click(checkbox)
   userEvent.click(await screen.findByRole('button', { name: /mark as read/i }))
@@ -312,7 +312,7 @@ test('shows API error when marking notifications as read', async () => {
       />
     )
 
-    await waitForElementToBeRemoved(screen.getByRole('alert'))
+    await waitForElementToBeRemoved(() => screen.queryByRole('alert'))
     userEvent.click(await screen.findByRole('checkbox'))
     const markAsReadButton = await screen.findByRole('button', {
       name: /mark as read/i,
@@ -341,7 +341,7 @@ test('shows generic error when marking notifications as read', async () => {
       />
     )
 
-    await waitForElementToBeRemoved(screen.getByRole('alert'))
+    await waitForElementToBeRemoved(() => screen.queryByRole('alert'))
     userEvent.click(await screen.findByRole('checkbox'))
     const markAsReadButton = await screen.findByRole('button', {
       name: /mark as read/i,

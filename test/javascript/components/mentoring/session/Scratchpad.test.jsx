@@ -120,6 +120,7 @@ test('revert to saved button shows if content changed', async () => {
   await waitFor(
     async () => {
       await act(async () => {
+        // eslint-disable-next-line testing-library/no-node-access -- the value has to be set through the CodeMirror instance on the editor's root element, so it can be retried until it sticks
         document.querySelector('.CodeMirror').CodeMirror.setValue('#Hello')
       })
       expect(

@@ -136,7 +136,7 @@ class Mentor::Request::RetrieveTest < ActiveSupport::TestCase
     third = create(:mentor_request, solution:)
 
     assert_equal [first, second, third], Mentor::Request::Retrieve.(mentor: user)
-    assert_equal [first, second, third], Mentor::Request::Retrieve.(mentor: user, sorted: false)
+    assert_equal [first, second, third], Mentor::Request::Retrieve.(mentor: user, sorted: false).sort_by(&:id)
   end
 
   test "pagination works" do

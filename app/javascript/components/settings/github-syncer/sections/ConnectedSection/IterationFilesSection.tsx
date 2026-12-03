@@ -57,7 +57,7 @@ export function IterationFilesSection() {
           <p className="text-16 leading-150 mb-16">
             {t('iterationFilesSection.whenSyncing')}
           </p>
-          <div className="flex gap-8 mb-16">
+          <div className="flex flex-wrap gap-8 mb-16">
             <button
               onClick={() => setShouldSyncExerciseFiles(true)}
               className={assembleClassNames(
@@ -89,7 +89,7 @@ export function IterationFilesSection() {
         <GraphicalIcon
           icon="github-syncer-files"
           category="graphics"
-          className="w-[200px] opacity-[0.5]"
+          className="hidden md:block w-[200px] opacity-[0.5]"
         />
       </div>
     </section>

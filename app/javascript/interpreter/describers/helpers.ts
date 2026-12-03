@@ -7,7 +7,7 @@ export function deepTrim(str: string): string {
 }
 
 export function addOrdinalSuffix(number) {
-  let lastDigit = number % 10,
+  const lastDigit = number % 10,
     lastTwoDigits = number % 100
   if (lastDigit === 1 && lastTwoDigits !== 11) {
     return number + 'st'
@@ -65,7 +65,7 @@ export function isEqualityOperator(operator: string): boolean {
 }
 
 function ordinal_suffix_of(i) {
-  let j = i % 10,
+  const j = i % 10,
     k = i % 100
   if (j === 1 && k !== 11) {
     return i + 'st'

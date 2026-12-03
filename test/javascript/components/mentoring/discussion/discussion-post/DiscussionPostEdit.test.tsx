@@ -18,10 +18,10 @@ test('prefills form with previous value', async () => {
   )
 
   await waitFor(() => {
+    // eslint-disable-next-line testing-library/no-node-access -- the editor's value can only be read through the CodeMirror instance on its root element
     const editor = document.querySelector('.CodeMirror').CodeMirror
     expect(editor.getValue()).toEqual('# Hello')
   })
 })
-test('closing form resets text to original value', async () => {
-  // TODO: It's hard to assert on the text editor value
-})
+// It's hard to assert on the text editor value
+test.todo('closing form resets text to original value')

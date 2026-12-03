@@ -1,22 +1,27 @@
 @import "../styles";
 
 .page-settings {
+    /* Below lg there's no room for the menu beside the content, so the
+       menu sits above it as a compact two-column grid. */
     & .lg-container {
-        @apply flex items-start;
-        @apply pt-32;
+        @apply flex flex-col lg:flex-row lg:items-start;
+        @apply pt-24 lg:pt-32;
         @apply mb-80;
     }
     & nav.settings-nav {
         @apply shadow-lg rounded-8;
-        @apply py-24 px-32 me-48;
+        @apply py-16 px-20 mb-24;
+        @apply lg:py-24 lg:px-32 lg:mb-0 lg:me-48;
         @apply flex-shrink-0 flex-grow-0;
 
-        @apply text-18 leading-150 font-semibold;
-        width: 31%;
-        min-width: 340px;
+        @apply text-16 lg:text-18 leading-150 font-semibold;
+        @apply lg:w-[31%] lg:min-w-[340px];
 
+        & ul {
+            @apply grid grid-cols-2 gap-x-16 gap-y-8 lg:block;
+        }
         & li:not(:last-child) {
-            @apply mb-8;
+            @apply lg:mb-8;
         }
         & a {
             @apply text-prominentLinkColor;
@@ -51,7 +56,7 @@
         & section {
             @apply shadow-lg rounded-8 bg-backgroundColorA;
             @apply relative;
-            @apply py-24 px-32 mb-24;
+            @apply py-24 px-16 md:px-32 mb-24;
 
             &.disabled {
                 @apply relative;
@@ -83,17 +88,16 @@
             }
 
             & .form-footer {
-                margin-inline-start: -32px;
-                margin-inline-end: -32px;
+                @apply -mx-16 md:-mx-32;
                 margin-bottom: -24px;
-                @apply py-16 px-32 mt-24;
+                @apply py-16 px-16 md:px-32 mt-24;
                 @apply border-t-1 border-borderColor6;
 
-                @apply flex items-center;
+                @apply flex flex-wrap items-center gap-12 md:gap-x-0;
 
                 & .status {
                     height: 48px;
-                    @apply px-24 ms-24;
+                    @apply px-24 ms-0 md:ms-24;
                     @apply text-16 font-medium;
                     @apply flex items-center;
                     @apply border-2 rounded-8;
@@ -148,7 +152,7 @@
     }
 
     & .c-copy-text-to-clipboard {
-        width: 400px;
+        @apply w-100 max-w-[400px];
         @apply mb-12;
     }
     & .c-prominent-link {
@@ -161,14 +165,14 @@
         @apply bg-lightOrange;
         @apply py-12 px-24 mb-24;
         @apply text-caution font-medium text-16 leading-150;
-        @apply flex items-center;
+        @apply flex flex-wrap items-center gap-x-16 gap-y-8;
 
         & form.button_to {
             @apply ms-auto;
         }
     }
     & .details {
-        @apply grid grid-cols-2 gap-24;
+        @apply grid grid-cols-1 sm:grid-cols-2 gap-16 sm:gap-24;
         @apply mb-16;
         & .field {
             @apply mt-0 !important;
@@ -218,7 +222,7 @@
                 @apply text-18 text-textColor2;
                 margin: 0 auto;
                 max-width: 1000px;
-                @apply py-16 px-24;
+                @apply py-16 px-16 md:px-24;
                 @apply text-center;
             }
 
@@ -232,10 +236,10 @@
 
             & .commonly-used {
                 @apply bg-backgroundColorI;
-                @apply py-12 px-24;
-                @apply flex items-center justify-center;
+                @apply py-12 px-16 md:px-24;
+                @apply flex flex-wrap items-center justify-center gap-8;
                 & .info {
-                    @apply me-16;
+                    @apply w-100 md:w-auto md:me-8;
                     @apply text-16 leading-150 text-center text-textColor2 font-medium;
                 }
                 & button {
@@ -245,21 +249,18 @@
                     @apply px-10;
                     white-space: nowrap;
                 }
-                & button + button {
-                    @apply ms-8;
-                }
             }
         }
     }
     & section.picture-section {
         & .c-avatar-selector {
-            @apply flex-row items-center;
+            @apply flex-col md:flex-row items-center;
             & h2 {
                 @apply hidden;
             }
             & .--details {
-                @apply items-start;
-                @apply ms-24;
+                @apply md:items-start;
+                @apply md:ms-24;
             }
         }
     }
@@ -277,7 +278,7 @@
         }
     }
     & .danger-section {
-        @apply grid grid-cols-2 gap-24;
+        @apply grid grid-cols-1 md:grid-cols-2 gap-24;
         & .box {
             @apply border-2 border-alert rounded-8;
             @apply py-16 px-24;
@@ -327,16 +328,15 @@
 }
 #page-settings-donations {
     & .subscription-box {
-        @apply flex items-start;
+        @apply flex flex-col md:flex-row items-start;
         @apply border-2 rounded-8;
-        @apply py-20 px-24;
+        @apply py-20 px-16 md:px-24;
         @apply bg-backgroundColorF;
         /* TODO */
         @apply border-gradient;
         & > .c-icon {
-            height: 128px;
-            width: 128px;
-            @apply me-16;
+            @apply h-[96px] w-[96px] md:h-[128px] md:w-[128px];
+            @apply mb-12 md:mb-0 md:me-16;
         }
         & h2 {
             @apply text-h4 mb-4;
@@ -414,6 +414,10 @@
             @apply uppercase;
             @apply py-8;
         }
+        & th:not(:last-child),
+        & td:not(:last-child) {
+            @apply pe-8 md:pe-0;
+        }
         & td {
             @apply text-16 leading-150;
             @apply py-10;
@@ -424,6 +428,16 @@
 
             & a {
                 @apply inline-flex;
+            }
+            /* On phones the receipt button shows just its icon so the
+               table fits. The label stays for screen readers. */
+            & a.btn-enhanced {
+                & > span {
+                    @apply sr-only md:not-sr-only;
+                }
+                & > .c-icon {
+                    @apply me-0 md:me-12;
+                }
             }
         }
     }

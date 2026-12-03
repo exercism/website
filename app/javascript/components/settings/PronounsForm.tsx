@@ -69,8 +69,8 @@ export default function PronounsForm({
           i18nKey="pronounsForm.instructions"
           ns="components/settings/PronounsForm.tsx"
           components={[
-            <strong />,
-            <a href={links.info} target="_blank" rel="noreferrer" />,
+            <strong key="strong" />,
+            <a key="link" href={links.info} target="_blank" rel="noreferrer" />,
           ]}
         />
       </div>

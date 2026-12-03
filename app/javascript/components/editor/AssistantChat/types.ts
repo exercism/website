@@ -59,8 +59,6 @@ export interface InsidersUpsellConfig {
 export interface AssistantChatConfig {
   chatUrl: string | null
   turnstileSiteKey: string
-  userAvatarUrl: string
-  userHandle: string
   allowed: boolean
   messages: ChatMessage[]
   insidersUpsell: InsidersUpsellConfig

@@ -1,5 +1,5 @@
 import React from 'react'
-import { render, waitFor } from '@testing-library/react'
+import { render, screen, waitFor } from '@testing-library/react'
 import { insertNewlineAndIndent } from '@codemirror/commands'
 import { language } from '@codemirror/language'
 import { EditorView } from '@codemirror/view'
@@ -18,7 +18,7 @@ async function renderEditor(
   useSoftTabs: boolean,
   tabSize: number
 ) {
-  const { container } = render(
+  render(
     <CodeMirror
       value={value}
       language={slug}
@@ -31,7 +31,7 @@ async function renderEditor(
       editorDidMount={() => null}
     />
   )
-  const view = EditorView.findFromDOM(container.querySelector('.cm-editor')!)!
+  const view = EditorView.findFromDOM(screen.getByRole('textbox'))!
 
   // The language is loaded after the editor is shown.
   await waitFor(() => {

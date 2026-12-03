@@ -1,0 +1,51 @@
+-#
+  The layout for every page rendered with Inertia (see InertiaConcern). It is
+  the application layout, with the Inertia root where the tf-main turbo frame
+  would be.
+
+- Array(local_assigns[:stylesheets]).each do |stylesheet|
+  - require_stylesheet stylesheet
+
+-#
+  This page has no tf-main frame for Turbo to swap, so if Turbo fetches it
+  while following a link, this tells Turbo to load the page in full.
+- content_for :meta_tags do
+  %meta{ name: "turbo-visit-control", content: "reload" }
+
+!!!
+%html{ lang: html_lang, dir: html_dir }
+  %head
+    -# Always start with this so browsers know what encoding to use
+    %meta{ "http-equiv": "Content-Type", content: "text/html; charset=utf-8" }
+
+    -# Do this first - we want things loading ASAP.
+    = render "layouts/head"
+
+    %meta{ name: "viewport", content: "width=device-width, initial-scale=1" }
+
+    = render "layouts/meta_tags"
+
+    -#
+      The page sets its own title, description, canonical and social tags with
+      PageHead. On a page rendered on the server, these are those tags.
+    = inertia_ssr_head
+
+    = vite_client_tag
+    = vite_react_refresh_tag
+    = vite_javascript_tag "inertia.tsx", crossorigin: :anonymous
+
+  -#
+    Turbo must not handle any link on this page. If it swapped the body, the
+    Inertia React root would keep running in the background, so every link
+    leaves the page with a full page load.
+  %body{ class: body_class, data: { turbo: "false" } }
+    = render ViewComponents::SiteHeader.new
+
+    = yield
+
+    #portal-container
+    .c-loading-overlay
+
+    = render ViewComponents::SiteFooter.new
+
+    = yield :deferred

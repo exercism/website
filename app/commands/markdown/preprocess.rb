@@ -23,7 +23,7 @@ class Markdown::Preprocess
 
   def strip_h1_headings!
     doc.each do |node|
-      next unless node.type == :header && node.header_level == 1
+      next unless node.type == :heading && node.header_level == 1
 
       mutations << { type: :delete_header, node: }
     end
@@ -31,7 +31,7 @@ class Markdown::Preprocess
 
   def lower_heading_levels!
     doc.each do |node|
-      next unless node.type == :header && (node.header_level > 1 || !strip_h1)
+      next unless node.type == :heading && (node.header_level > 1 || !strip_h1)
 
       mutations << { type: :lower_header_level, node: }
     end
@@ -75,12 +75,12 @@ class Markdown::Preprocess
     mutations_in_reverse_line_order.each do |mutation|
       case mutation[:type]
       when :delete_header
-        line_idx = mutation[:node].sourcepos[:start_line] - 1
+        line_idx = mutation[:node].source_position[:start_line] - 1
         lines.delete_at(line_idx)
         lines.delete_at(line_idx) if line_idx < lines.length && lines[line_idx].blank?
         mutation[:node].delete
       when :lower_header_level
-        lines[mutation[:node].sourcepos[:start_line] - 1].insert(mutation[:node].sourcepos[:start_column] - 1, '#')
+        lines[mutation[:node].source_position[:start_line] - 1].insert(mutation[:node].source_position[:start_column] - 1, '#')
 
         new_level = mutation[:node].header_level + lower_heading_levels_by
         mutation[:node].header_level = [new_level, 6].min
@@ -91,6 +91,6 @@ class Markdown::Preprocess
   end
 
   def mutations_in_reverse_line_order
-    mutations.sort_by { |mutation| mutation[:node].sourcepos[:start_line] }.reverse
+    mutations.sort_by { |mutation| mutation[:node].source_position[:start_line] }.reverse
   end
 end

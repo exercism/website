@@ -1,0 +1,12 @@
+#page-settings-your-data.page-settings
+  .lg-container
+    = render ViewComponents::SettingsNav.new(:your_data)
+
+    %article
+      %h1= t('.your_data.heading')
+
+      %section
+        = form_with url: download_bootcamp_data_settings_path, method: :get, data: { turbo: false } do
+          %h2{ class: '!mb-8' }= t('.your_data.bootcamp_heading')
+          %p.text-p-base.mb-16= t('.your_data.bootcamp_description')
+          %button.btn-primary.btn-m{ type: "submit" }= t('.your_data.download_bootcamp_data')

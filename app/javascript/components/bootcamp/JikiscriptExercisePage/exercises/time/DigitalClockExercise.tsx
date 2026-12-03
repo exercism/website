@@ -4,7 +4,7 @@ import { ExecutionContext } from '@/interpreter/executor'
 import * as Jiki from '@/interpreter/jikiObjects'
 
 export default class DigitalClockExercise extends Exercise {
-  private displayedTime?: String
+  private displayedTime?: string
   private hours: number
   private minutes: number
 

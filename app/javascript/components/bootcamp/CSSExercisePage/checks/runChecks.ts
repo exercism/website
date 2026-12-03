@@ -29,10 +29,12 @@ export function evaluateMatch(result: boolean, matcher: string): boolean {
   }
 }
 
+export type CheckFunction = (...args: any[]) => unknown
+
 export async function runChecks(
   checks: Check[],
   value: string,
-  checkFunctions: Record<string, Function>
+  checkFunctions: Record<string, CheckFunction>
 ): Promise<ChecksResult> {
   const resultPromises: Promise<CheckResult>[] = checks.map(async (check) => {
     try {

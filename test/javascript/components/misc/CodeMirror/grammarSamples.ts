@@ -16,6 +16,87 @@ export type GrammarSample = {
 
 export const GRAMMAR_SAMPLES: GrammarSample[] = [
   {
+    slug: '8th',
+    language: '8th',
+    keyword: ['loo', 'loop'],
+    afterWord: ['dup s:l', 's:len'],
+    declared: ['gree', 'greeting'],
+    code: `\\ Greets someone
+: greeting \\ s -- s
+  "Hello, " swap s:+ ;
+
+: greet \\ s -- s
+  s:len 10 n:>
+  if greeting else drop "Hi" then ‸ ;
+`,
+  },
+  {
+    slug: 'abap',
+    language: 'abap',
+    keyword: ['WHI', 'WHILE'],
+    afterWord: ['IF strl', 'strlen'],
+    declared: ['gree', 'greeting'],
+    code: `CLASS zcl_greeter DEFINITION PUBLIC FINAL CREATE PUBLIC.
+  PUBLIC SECTION.
+    METHODS greet IMPORTING name TYPE string RETURNING VALUE(result) TYPE string.
+ENDCLASS.
+
+CLASS zcl_greeter IMPLEMENTATION.
+  METHOD greet.
+    " Greets someone
+    DATA greeting TYPE string.
+    greeting = 'Hello'.
+    ‸
+    IF strlen( name ) > 10.
+      result = greeting.
+    ENDIF.
+  ENDMETHOD.
+ENDCLASS.
+`,
+  },
+  {
+    slug: 'arm64-assembly',
+    language: 'arm64-assembly',
+    keyword: ['mo', 'mov'],
+    afterWord: ['mov s', 'sp'],
+    declared: ['adr x0, gree', 'greeting'],
+    code: `        .section .rodata
+greeting:
+        .string "Hello"
+
+        .text
+        .globl greet
+// Greets someone
+greet:
+        mov     x1, #10
+        ‸
+        adrp    x0, greeting
+        cmp     x1, #3
+        b.gt    greet
+        ret
+`,
+  },
+  {
+    slug: 'ballerina',
+    language: 'ballerina',
+    keyword: ['whi', 'while'],
+    afterWord: ['return fal', 'false'],
+    declared: ['gree', 'greeting'],
+    code: `import ballerina/io;
+
+// Greets someone
+public function greet(string name) returns string {
+    string greeting = "Hello, " + name;
+    ‸
+    if name.length() > 10 {
+        io:println(greeting);
+        return greeting;
+    }
+    return "Hi";
+}
+`,
+  },
+  {
     slug: 'bash',
     language: 'shell',
     keyword: ['whi', 'while'],
@@ -35,6 +116,26 @@ main "$@"
 `,
   },
   {
+    slug: 'batch',
+    language: 'batch',
+    keyword: ['got', 'goto'],
+    afterWord: ['if no', 'not'],
+    declared: ['echo %gree', '%greeting%'],
+    code: `@echo off
+rem Greets someone
+set "greeting=Hello"
+set /a count=10
+if %count% gtr 3 (
+    echo %greeting%, %1
+)
+‸
+goto :greetings
+
+:greetings
+exit /b 0
+`,
+  },
+  {
     slug: 'c',
     language: 'cpp',
     keyword: ['whi', 'while'],
@@ -51,6 +152,23 @@ int sum(int count) {
   ‸
   printf("%d\\n", total);
   return total;
+}
+`,
+  },
+  {
+    slug: 'cairo',
+    language: 'cairo',
+    keyword: ['whi', 'while'],
+    afterWord: ['return fal', 'false'],
+    declared: ['gree', 'greeting'],
+    code: `// Greets someone
+pub fn greet(name: ByteArray) -> ByteArray {
+    let greeting: ByteArray = "Hello";
+    ‸
+    if name.len() > 10 {
+        return greeting;
+    }
+    "Hi"
 }
 `,
   },
@@ -367,6 +485,23 @@ greet(Name) ->
 `,
   },
   {
+    slug: 'euphoria',
+    language: 'euphoria',
+    keyword: ['whi', 'while'],
+    afterWord: ['return leng', 'length'],
+    declared: ['gree', 'greeting'],
+    code: `-- Greets someone
+public function greet(sequence name)
+    sequence greeting = "Hello, " & name
+    ‸
+    if length(name) > 10 then
+        return greeting
+    end if
+    return "Hi"
+end function
+`,
+  },
+  {
     slug: 'factor',
     language: 'factor',
     keyword: ['whi', 'while'],
@@ -409,6 +544,36 @@ end module greeter
 `,
   },
   {
+    slug: 'free-pascal',
+    language: 'pascal',
+    keyword: ['whi', 'while'],
+    afterWord: ['if no', 'not'],
+    declared: ['Gree', 'Greeting'],
+    code: `unit Greeter;
+
+{$mode ObjFPC}{$H+}
+
+interface
+
+function Greet(const Name: string): string;
+
+implementation
+
+// Greets someone
+function Greet(const Name: string): string;
+var
+  Greeting: string;
+begin
+  Greeting := 'Hello';
+  ‸
+  if Length(Name) > 10 then
+    Result := Greeting;
+end;
+
+end.
+`,
+  },
+  {
     slug: 'fsharp',
     language: 'fsharp',
     keyword: ['whi', 'while'],
@@ -424,6 +589,38 @@ let greet (name: string) =
         greeting
     else
         "Hi"
+`,
+  },
+  {
+    slug: 'futhark',
+    language: 'futhark',
+    keyword: ['loo', 'loop'],
+    afterWord: ['if tru', 'true'],
+    declared: ['tot', 'total'],
+    code: `-- Adds up the numbers
+def sum (numbers: []i32): i32 =
+  let total = reduce (+) 0 numbers
+  let message = "Hello"
+  in if length numbers > 10
+     then total
+     else ‸ 0
+`,
+  },
+  {
+    slug: 'gdscript',
+    language: 'gdscript',
+    keyword: ['whi', 'while'],
+    afterWord: ['return fal', 'false'],
+    declared: ['gree', 'greeting'],
+    code: `extends Node
+
+# Greets someone
+func greet(name: String) -> String:
+	var greeting = "Hello, %s" % name
+	‸
+	if name.length() > 10:
+		return greeting
+	return "Hi"
 `,
   },
   {
@@ -462,6 +659,27 @@ greet name
   | otherwise = map toUpper ‸ "hi"
   where
     greeting = "Hello, " ++ name
+`,
+  },
+  {
+    slug: 'idris',
+    language: 'idris',
+    keyword: ['cas', 'case'],
+    afterWord: ['if Tru', 'True'],
+    declared: ['gree', 'greeting'],
+    code: `module Greeter
+
+import Data.String
+
+-- Greets someone
+export
+greet : String -> IO ()
+greet name = do
+  let greeting = "Hello, " ++ name
+  ‸
+  if length name > 10
+    then putStrLn greeting
+    else putStrLn "Hi"
 `,
   },
   {
@@ -575,6 +793,26 @@ return Greeter
 `,
   },
   {
+    slug: 'mips',
+    language: 'mips-assembly',
+    keyword: ['ad', 'add'],
+    afterWord: ['li $t', '$t0'],
+    declared: ['la $a0, gree', 'greeting'],
+    code: `.data
+greeting: .asciiz "Hello"
+
+.text
+.globl greet
+# Greets someone
+greet:
+        li      $t0, 10
+        ‸
+        la      $a0, greeting
+        bgt     $t0, 3, greet
+        jr      $ra
+`,
+  },
+  {
     slug: 'nim',
     language: 'nim',
     keyword: ['whi', 'while'],
@@ -631,6 +869,28 @@ let greet name =
   else
     ‸
     "Hi"
+`,
+  },
+  {
+    slug: 'odin',
+    language: 'odin',
+    keyword: ['swi', 'switch'],
+    afterWord: ['return fal', 'false'],
+    declared: ['gree', 'greeting'],
+    code: `package greeter
+
+import "core:fmt"
+
+// Greets someone
+greet :: proc(name: string) -> string {
+	greeting := "Hello"
+	‸
+	if len(name) > 10 {
+		fmt.println(greeting)
+		return greeting
+	}
+	return "Hi"
+}
 `,
   },
   {
@@ -730,6 +990,22 @@ class Greeter
 `,
   },
   {
+    slug: 'prolog',
+    language: 'prolog',
+    keyword: ['fin', 'findall'],
+    afterWord: ['Length is mo', 'mod'],
+    declared: ['Gree', 'Greeting'],
+    code: `:- module(greeter, [greet/2]).
+
+% Greets someone
+greet(Name, Greeting) :-
+    string_length(Name, Length),
+    Length > 10,
+    ‸
+    string_concat("Hello, ", Name, Greeting).
+`,
+  },
+  {
     slug: 'purescript',
     language: 'purescript',
     keyword: ['cas', 'case'],
@@ -748,6 +1024,26 @@ greet name =
   in
     if length name > 10 then greeting
     else ‸ "Hi"
+`,
+  },
+  {
+    slug: 'pyret',
+    language: 'pyret',
+    keyword: ['cas', 'cases'],
+    afterWord: ['if fal', 'false'],
+    declared: ['gree', 'greeting'],
+    code: `use context starter2024
+
+# Greets someone
+fun greet(name :: String) -> String:
+  greeting = "Hello, " + name
+  ‸
+  if string-length(name) > 10:
+    greeting
+  else:
+    "Hi"
+  end
+end
 `,
   },
   {
@@ -820,6 +1116,45 @@ let greet = name => {
     "Hi";
   };
 };
+`,
+  },
+  {
+    slug: 'red',
+    language: 'red',
+    keyword: ['whi', 'while'],
+    afterWord: ['return fal', 'false'],
+    declared: ['gree', 'greeting'],
+    code: `Red [
+	description: {"Greeter" exercise}
+]
+
+; Greets someone
+greet: function [name [string!]] [
+	greeting: rejoin ["Hello, " name]
+	‸
+	if (length? name) > 10 [
+		return greeting
+	]
+	"Hi"
+]
+`,
+  },
+  {
+    slug: 'rescript',
+    language: 'rescript',
+    keyword: ['swi', 'switch'],
+    afterWord: ['switch tru', 'true'],
+    declared: ['gree', 'greeting'],
+    code: `// Greets someone
+let greet = name => {
+  let greeting = \`Hello, \${name}\`
+  ‸
+  if String.length(name) > 10 {
+    greeting
+  } else {
+    "Hi"
+  }
+}
 `,
   },
   {
@@ -1004,6 +1339,42 @@ Public Module Greeter
         Return "Hi"
     End Function
 End Module
+`,
+  },
+  {
+    slug: 'vimscript',
+    language: 'vimscript',
+    keyword: ['whi', 'while'],
+    afterWord: ['if exis', 'exists'],
+    declared: ['l:gree', 'l:greeting'],
+    code: `" Greets someone
+function! Greet(name) abort
+  let l:greeting = 'Hello, ' . a:name
+  ‸
+  if len(a:name) > 10
+    return l:greeting
+  endif
+  return "Hi"
+endfunction
+`,
+  },
+  {
+    slug: 'vlang',
+    language: 'vlang',
+    keyword: ['mat', 'match'],
+    afterWord: ['return fal', 'false'],
+    declared: ['gree', 'greeting'],
+    code: `module main
+
+// greet greets someone
+pub fn greet(name string) string {
+	greeting := 'Hello, \${name}'
+	‸
+	if name.len > 10 {
+		return greeting
+	}
+	return 'Hi'
+}
 `,
   },
   {

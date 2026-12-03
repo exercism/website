@@ -33,7 +33,7 @@ test('function', () => {
     actual,
     `<p>This changed the value in <code>my_name</code> to <code>"Jeremy"</code>.</p>`,
     [
-      `<li>Jiki used the<code>get_name()</code>function, which returned<code>\"Jeremy\"</code>.</li>`,
+      `<li>Jiki used the<code>get_name()</code>function, which returned<code>"Jeremy"</code>.</li>`,
       `<li>Jiki found the<code>my_name</code>box.</li>`,
       `<li>Jiki removed the existing contents (<code>"foo"</code>) from the box.</li>`,
       `<li>Jiki put <code>"Jeremy"</code> in the box.</li>`,

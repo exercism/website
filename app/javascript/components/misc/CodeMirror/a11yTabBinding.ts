@@ -27,7 +27,7 @@ export const a11yTabBindingPanelTheme = EditorView.baseTheme({
 // The typing for this seems to be wrong in CodeMirror.
 // Changes doesn't have `inserted` defined on it
 function tabPressed(changes: any): boolean {
-  // @ts-ignore */
+  // @ts-ignore: insert is implicitly any because changes is untyped
   return changes.inserted.some((insert) => insert.text == '\t')
 }
 

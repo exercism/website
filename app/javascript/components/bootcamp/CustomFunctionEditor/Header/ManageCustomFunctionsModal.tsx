@@ -56,7 +56,7 @@ export function ManageCustomFunctionsModal({
   )
 
   return (
-    // @ts-ignore
+    // @ts-ignore: react-modal's types don't match our React JSX types
     <Modal
       isOpen={isOpen}
       className="solve-exercise-page-react-modal-content custom-function-selector flex flex-col w-fill max-w-[540px]"

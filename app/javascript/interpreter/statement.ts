@@ -16,7 +16,7 @@ import type { Token } from './token'
 import { formatJikiObject } from './helpers'
 
 export abstract class Statement implements SomethingWithLocation {
-  constructor(public type: String) {}
+  constructor(public type: string) {}
   abstract location: Location
   abstract children()
 }

@@ -209,7 +209,7 @@ describe('statements', () => {
       expect(frames[1].error!.type).toBe('VariableAlreadyDeclared')
     })
 
-    test('declare and use', () => {
+    test('declare and use with another variable', () => {
       const { frames } = interpret(`
         set x to 2
         set y to x + 1
@@ -484,7 +484,7 @@ describe('timing', () => {
     test('from non-user code', () => {
       const advanceTimeFunction = (
         { fastForward }: ExecutionContext,
-        n: Number
+        n: number
       ) => fastForward(n.value)
       const context = {
         externalFunctions: [
@@ -559,7 +559,7 @@ describe('errors', () => {
     expect(error).not.toBeNull()
     expect(error!.category).toBe('SyntaxError')
     expect(error!.type).toBe('MissingDoubleQuoteToTerminateString')
-    expect(error!.context).toBeNull
+    expect(error!.context).toEqual({ string: 'abc' })
   })
 
   describe('interpret', () => {

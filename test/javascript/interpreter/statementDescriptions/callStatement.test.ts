@@ -16,7 +16,7 @@ test('naked, description, return', () => {
   const { frames } = interpret(`get_name()`, context)
   const actual = describeFrame(frames[0], descContext)
   assertHTML(actual, `<p>This used the<code>get_name</code> function.</p>`, [
-    `<li>Jiki used the<code>get_name()</code>function, which always returns the string Jeremy. It returned<code>\"Jeremy\"</code>.</li>`,
+    `<li>Jiki used the<code>get_name()</code>function, which always returns the string Jeremy. It returned<code>"Jeremy"</code>.</li>`,
   ])
 })
 
@@ -42,7 +42,7 @@ test('naked, no description, return', () => {
   )
   const actual = describeFrame(frames[1])
   assertHTML(actual, `<p>This used the<code>get_name</code> function.</p>`, [
-    `<li>Jiki used the<code>get_name()</code>function, which returned<code>\"Jeremy\"</code>.</li>`,
+    `<li>Jiki used the<code>get_name()</code>function, which returned<code>"Jeremy"</code>.</li>`,
   ])
 })
 
@@ -70,7 +70,7 @@ test('args, description, return', () => {
     actual,
     `<p>This used the<code>get_name</code> function with the inputs <code>1</code>.</p>`,
     [
-      `<li>Jiki used the<code>get_name(1)</code>function, which always returns the string Jeremy. It returned<code>\"Jeremy\"</code>.</li>`,
+      `<li>Jiki used the<code>get_name(1)</code>function, which always returns the string Jeremy. It returned<code>"Jeremy"</code>.</li>`,
     ]
   )
 })
@@ -104,7 +104,7 @@ test('args, no description, return', () => {
     actual,
     `<p>This used the<code>get_name</code> function with the inputs <code>1</code>.</p>`,
     [
-      `<li>Jiki used the<code>get_name(1)</code>function, which returned<code>\"Jeremy\"</code>.</li>`,
+      `<li>Jiki used the<code>get_name(1)</code>function, which returned<code>"Jeremy"</code>.</li>`,
     ]
   )
 })

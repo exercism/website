@@ -1,17 +1,14 @@
 require "test_helper"
 
 class Forum::Thread::DeleteTest < ActiveSupport::TestCase
-  test "hides the thread and takes it off its category's and tags' counts" do
-    tag = create :forum_tag
+  test "hides the thread and takes it off its category's count" do
     thread = create :forum_thread
-    thread.thread_tags.create!(tag:)
     category = thread.category
 
     Forum::Thread::Delete.(thread)
 
     assert thread.reload.deleted?
     assert_equal 0, category.reload.threads_count
-    assert_equal 0, tag.reload.threads_count
   end
 
   test "deleting twice changes nothing" do

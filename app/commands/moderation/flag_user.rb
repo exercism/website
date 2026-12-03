@@ -5,8 +5,7 @@ class Moderation::FlagUser
   initialize_with :user, source: :system, reason: nil, reporter: nil, flagged_question: nil, text: nil
 
   def call
-    return if user.moderation_approved? || user.disabled? || user.moderation_exempt?
-    return if user.in_purgatory? && source.to_s != "report"
+    return unless user.can_enter_purgatory? || (user.in_purgatory? && report?)
 
     ActiveRecord::Base.transaction do
       item = Moderation::CreateItem.(user, user, source, reason:, reporter:, flagged_question:, text:)
@@ -14,4 +13,7 @@ class Moderation::FlagUser
       item
     end
   end
+
+  private
+  def report? = source.to_s == "report"
 end

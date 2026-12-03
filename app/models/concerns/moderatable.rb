@@ -44,11 +44,17 @@ module Moderatable
   def moderation_visibility_for(viewer)
     return VISIBLE if viewer&.moderator?
     return VISIBLE if viewer && viewer.id == moderation_author.id
-    return HIDDEN if moderation_author.disabled? || moderation_rejected? || moderation_checking?
-    return PENDING if moderation_author.in_purgatory? || moderation_flagged?
+    return HIDDEN if hidden_from_others?
+    return PENDING if pending_for_others?
 
     VISIBLE
   end
+
+  # A moderator has not approved or rejected it, so a flag can still apply.
+  def open_to_flagging? = !moderation_approved? && !moderation_rejected?
+
+  # Jev has not looked at it yet.
+  def awaiting_check? = moderation_checking? || moderation_none?
 
   def visible_to?(viewer) = moderation_visibility_for(viewer) != HIDDEN
   def pending_for?(viewer) = moderation_visibility_for(viewer) == PENDING
@@ -57,4 +63,8 @@ module Moderatable
   def holds_notifications?
     moderation_checking? || moderation_flagged? || moderation_author.in_purgatory?
   end
+
+  private
+  def hidden_from_others? = moderation_author.disabled? || moderation_rejected? || moderation_checking?
+  def pending_for_others? = moderation_author.in_purgatory? || moderation_flagged?
 end

@@ -156,7 +156,7 @@ class Mentor::Discussion::CreateTest < ActiveSupport::TestCase
     assert_empty Mentor::RequestLock.where(request:)
   end
 
-  def flagged_result = Moderation::CheckWithJev::Result.new({ spam: 0.9, abuse: 0.0, inappropriate: 0.0 }, :spam)
+  def flagged_result = Moderation::Result.flagged(question: :spam, scores: { spam: 0.9, abuse: 0.0, inappropriate: 0.0 })
 
   def setup_request
     request = create :mentor_request
@@ -197,7 +197,7 @@ class Mentor::Discussion::CreateTest < ActiveSupport::TestCase
   test "a first post that passes is saved as none and not checked again" do
     mentor = create :user, roles: []
     request, iteration = setup_request
-    Moderation::CheckWithJev.expects(:call).once.returns(Moderation::CheckWithJev::Result.new({}, nil))
+    Moderation::CheckWithJev.expects(:call).once.returns(Moderation::Result.not_flagged)
 
     Mentor::Discussion::Create.(mentor, request, iteration.idx, "Hello")
 

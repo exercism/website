@@ -13,6 +13,16 @@ class ModeratableTest < ActiveSupport::TestCase
     assert_equal :hidden, comment_by(create(:user), :rejected).moderation_visibility_for(viewer)
   end
 
+  test "open_to_flagging? is false once a moderator has approved or rejected it" do
+    %i[none checking flagged].each { |status| assert comment_by(create(:user), status).open_to_flagging? }
+    %i[approved rejected].each { |status| refute comment_by(create(:user), status).open_to_flagging? }
+  end
+
+  test "awaiting_check? is true for checking and none" do
+    %i[none checking].each { |status| assert comment_by(create(:user), status).awaiting_check? }
+    %i[flagged approved rejected].each { |status| refute comment_by(create(:user), status).awaiting_check? }
+  end
+
   test "the author's state wins over the content's state" do
     viewer = create :user
 

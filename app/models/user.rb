@@ -9,8 +9,7 @@ class User < ApplicationRecord
   # The image formats we accept for uploaded avatars.
   AVATAR_CONTENT_TYPES = %w[image/png image/jpeg image/gif image/webp].freeze
 
-  # Only the system puts a user in purgatory. Moderators set approved or disabled.
-  enum :moderation_status, { none: 0, purgatory: 1, approved: 2, disabled: 3 }, prefix: :moderation
+  include User::Moderation
 
   enum flair: {
     founder: 0,
@@ -156,8 +155,6 @@ class User < ApplicationRecord
 
   scope :with_data, -> { joins(:data) }
   scope :insiders, -> { with_data.where(user_data: { insiders_status: %i[active active_lifetime] }) }
-  scope :in_purgatory, -> { where(moderation_status: :purgatory) }
-  scope :in_purgatory_or_disabled, -> { where(moderation_status: %i[purgatory disabled]) }
 
   # TODO: Validate presence of name
   validates :handle, uniqueness: { case_sensitive: false }, handle_format: true, length: { maximum: 190 }
@@ -343,7 +340,6 @@ class User < ApplicationRecord
   def self.system_user = find(SYSTEM_USER_ID)
 
   def system? = id == SYSTEM_USER_ID
-  def moderation_exempt? = id.in?([IHID_USER_ID, SYSTEM_USER_ID])
   def ghost? = id == GHOST_USER_ID
 
   def dismiss_introducer!(slug)
@@ -363,14 +359,7 @@ class User < ApplicationRecord
   def may_create_profile? = reputation >= User::Profile::MIN_REPUTATION
 
   def confirmed? = super && !disabled? && !blocked?
-  def disabled? = moderation_disabled?
   def blocked? = User::BlockDomain.blocked?(user: self)
-  def in_purgatory? = moderation_purgatory?
-
-  def trust_level = User::TrustLevel.(self)
-  def untrusted? = trust_level == :untrusted
-  def maturing? = trust_level == :maturing
-  def trusted? = trust_level == :trusted
 
   def github_auth? = uid.present?
   def captcha_required? = !github_auth? && Time.current - created_at < 2.days

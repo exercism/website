@@ -80,7 +80,7 @@ class Mentor::Discussion::Create
 
   memoize
   def post_moderation_check
-    return if mentor.trusted?
+    return unless mentor.content_needs_checking?
 
     Moderation::CheckWithJev.(content_markdown)
   rescue Moderation::CheckWithJev::Unavailable

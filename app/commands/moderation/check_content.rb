@@ -5,17 +5,15 @@ class Moderation::CheckContent
   initialize_with :content
 
   def call
-    return unless content.moderation_checking? || content.moderation_none?
+    return unless content.awaiting_check?
     return if author.disabled?
 
-    flagged? ? flag! : clear!
+    result.flagged? ? flag! : clear!
   end
 
   private
-  def flagged? = !author.trusted? && verdict.flagged?
-
   def flag!
-    Moderation::FlagContent.(content, source: :jev, reason: verdict.reason, flagged_question: verdict.flagged_question)
+    Moderation::FlagContent.(content, source: :jev, reason: result.reason, flagged_question: result.flagged_question)
   end
 
   def clear! = Moderation::SetContentStatus.(content, :none, nil)
@@ -24,5 +22,9 @@ class Moderation::CheckContent
   def author = content.moderation_author
 
   memoize
-  def verdict = Moderation::CheckWithJev.(content.moderation_text)
+  def result
+    return Moderation::Result.not_flagged unless author.content_needs_checking?
+
+    Moderation::CheckWithJev.(content.moderation_text)
+  end
 end

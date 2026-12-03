@@ -11,18 +11,10 @@ class Moderation::ReportContent
 
   def call
     raise NotAllowed, "You cannot report your own post." if author.id == reporter.id
-    raise NotAllowed, "You cannot report posts yet." if reporter.untrusted? || reporter.disabled?
+    raise NotAllowed, "You cannot report posts yet." unless reporter.can_report?
     raise DailyLimitReached, "You have reached today's limit of #{DAILY_LIMIT} reports." if reports_today >= DAILY_LIMIT
-    return if content.moderation_approved? || content.moderation_rejected?
 
-    case author.trust_level
-    when :trusted
-      Moderation::CreateItem.(content, author, :report, reason:, reporter:)
-    when :maturing
-      Moderation::FlagContent.(content, source: :report, reason:, reporter:)
-    else
-      Moderation::FlagUser.(author, source: :report, reason:, reporter:, text: content.moderation_text)
-    end
+    Moderation::FlagContent.(content, source: :report, reason:, reporter:)
   end
 
   private

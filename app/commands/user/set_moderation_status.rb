@@ -39,7 +39,7 @@ class User::SetModerationStatus
   def allowed?
     if new_status == "purgatory"
       raise User::CannotBeRestrictedError, "Only the system can put a user in purgatory." unless actor.id == User::SYSTEM_USER_ID
-      return false if user.moderation_approved? || user.disabled?
+      return false if user.moderation_decided?
     end
 
     User::EnsureRestrictable.(user, actor) if new_status.in?(%w[purgatory disabled])

@@ -16,19 +16,13 @@ class Moderation::CheckWithJev
   # Raised when Jev does not answer in time or answers with an error.
   class Unavailable < RuntimeError; end
 
-  # scores maps each question to a score from 0 to 1.
-  # flagged_question is the key of the first question over its threshold, or nil.
-  Result = Struct.new(:scores, :flagged_question) do
-    def flagged? = flagged_question.present?
-
-    def reason
-      "Jev flagged this: #{QUESTIONS.fetch(flagged_question)[:text]} (score #{scores.fetch(flagged_question)})" if flagged?
-    end
-  end
-
   initialize_with :text
 
-  def call = Result.new(scores, flagged_question)
+  def call
+    return Moderation::Result.not_flagged(scores:) unless flagged_question
+
+    Moderation::Result.flagged(question: flagged_question, scores:)
+  end
 
   memoize
   def flagged_question

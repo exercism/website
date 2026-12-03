@@ -26,75 +26,74 @@
     }
 
     & .chat-messages {
-        @apply flex flex-col items-start;
+        @apply flex flex-col;
         flex: 1 0 auto;
-        position: relative;
-
-        /* Vertical timeline connecting the message avatars */
-        &::before {
-            content: "";
-            position: absolute;
-            top: 26px;
-            bottom: 0;
-            inset-inline-start: 17.5px;
-            width: 1px;
-            background: var(--borderColor6);
-            z-index: 0;
-        }
     }
 
     /* --- Individual messages ----------------------------------------- */
+    /* The learner on the right in the brand purple, the assistant on the
+       left with its face, so who said what reads at a glance. A run of
+       turns from one sender sits close together, with the tail (and the
+       assistant's face) only on its last bubble. */
     & .message {
-        @apply flex flex-row items-start gap-12 mb-16;
+        @apply flex flex-row items-end gap-10;
         @apply text-15 leading-150;
+        margin-bottom: 14px;
         color: var(--textColor2);
         width: 100%;
+    }
+    & .message.user {
+        @apply justify-end;
     }
 
     & .avatar {
         @apply flex items-center justify-center;
-        width: 36px;
-        height: 36px;
+        width: 30px;
+        height: 30px;
         border-radius: 50%;
         flex-shrink: 0;
-        margin-top: 5px;
-        position: relative;
-        z-index: 3;
-        background: var(--backgroundColorA);
-    }
-
-    & .avatar .c-avatar,
-    & .avatar img {
-        width: 36px;
-        height: 36px;
-        border-radius: 50%;
-        object-fit: cover;
-    }
-
-    & .message.assistant .avatar {
         background: var(--backgroundColorF);
         box-shadow: 0 0 0 1px var(--borderColor6);
+
         & .c-icon {
-            width: 22px;
-            height: 22px;
+            width: 18px;
+            height: 18px;
             filter: var(--purple-light-white-dark-filter);
         }
     }
 
     & .message .content {
-        @apply p-12 rounded-8;
-        flex: 1;
+        flex: 0 1 auto;
         min-width: 0;
+        max-width: 82%;
+        padding: 9px 14px;
+        border-radius: 18px;
     }
 
     & .message.user .content {
-        background: var(--backgroundColorE);
-        border: 1px solid var(--borderColor7);
+        background: theme(colors.purple);
+        color: theme(colors.white);
+        border-end-end-radius: 6px;
     }
 
     & .message.assistant .content {
-        background: var(--backgroundColorF);
+        background: var(--backgroundColorA);
         border: 1px solid var(--borderColor6);
+        border-end-start-radius: 6px;
+    }
+
+    & .message.user:has(+ .message.user),
+    & .message.assistant:has(+ .message.assistant) {
+        margin-bottom: 4px;
+    }
+    & .message.user:has(+ .message.user) .content {
+        border-end-end-radius: 18px;
+    }
+    & .message.assistant:has(+ .message.assistant) .content {
+        border-end-start-radius: 18px;
+    }
+    & .message.assistant:has(+ .message.assistant) .avatar {
+        visibility: hidden;
     }
 
     /* --- Message content typography ---------------------------------- */
@@ -125,9 +124,9 @@
         color: var(--colorPurpleToBrightPurple);
     }
     & .content pre {
-        @apply p-12 rounded-8;
-        background: var(--backgroundColorA);
-        border: 1px solid var(--borderColor7);
+        @apply p-12;
+        border-radius: 10px;
+        background: var(--backgroundColorD);
         overflow-x: auto;
     }
     & .content pre code {
@@ -137,15 +136,25 @@
         color: inherit;
     }
 
-    /* --- Thinking indicator ------------------------------------------ */
-    /* Dots are shorter than a line of text, so top alignment misplaces the avatar */
-    & .message.thinking-row {
-        @apply items-center;
-        & .avatar {
-            margin-top: 0;
-        }
+    /* The learner's own code and links, legible on the purple */
+    & .message.user .content a {
+        color: inherit;
+    }
+    & .message.user .content code {
+        background: rgb(255 255 255 / 0.18);
+        color: inherit;
+    }
+    & .message.user .content pre {
+        background: rgb(255 255 255 / 0.12);
+    }
+    & .message.user .content pre code {
+        background: none;
+    }
+    & .message.user .content pre code * {
+        color: inherit;
     }
 
+    /* --- Thinking indicator ------------------------------------------ */
     & .thinking {
         @apply flex items-center gap-8 text-15;
         color: var(--textColor6);
@@ -203,31 +212,6 @@
 
     & .chat-input-row {
         @apply flex items-start gap-12;
-    }
-
-    & .chat-input-avatar {
-        position: relative;
-        flex-shrink: 0;
-        margin-top: 5px;
-        z-index: 10;
-
-        /* Stub of the timeline, joining the composer to the message list */
-        &::before {
-            content: "";
-            position: absolute;
-            bottom: 36px;
-            inset-inline-start: 50%;
-            transform: translateX(-50%);
-            width: 1px;
-            height: 25px;
-            background: var(--borderColor6);
-        }
-        & .c-avatar {
-            width: 36px;
-            height: 36px;
-            border-radius: 50%;
-            border: 1px solid var(--borderColor6);
-        }
     }
 
     & .chat-input-field {

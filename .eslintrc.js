@@ -5,6 +5,10 @@ const INERTIA_WRITES_MESSAGE =
   "Inertia is for GET page visits only. Writes always go to the API, so use the site's own API helpers (fetchJSON, or the React Query mutation helpers). See the comment in app/javascript/entrypoints/inertia.tsx."
 
 module.exports = {
+  // Stop ESLint merging in any config from the folders above. A git worktree
+  // inside the main checkout (such as .claude/worktrees/*) would otherwise
+  // load both copies of this file and fail on the duplicate plugins.
+  root: true,
   env: {
     browser: true,
     es2021: true,

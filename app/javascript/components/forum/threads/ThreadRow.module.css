@@ -5,9 +5,14 @@
     gap: 4px 16px;
     padding: 12px 16px;
     border-bottom: 1px solid var(--borderColor7);
+    transition: background-color 0.15s ease-out;
 
     &:last-child {
         border-bottom: 0;
+    }
+
+    &:hover {
+        background: var(--backgroundColorF);
     }
 
     @media (max-width: 719px) {
@@ -96,6 +101,7 @@
 .stat {
     font-size: 14px;
     color: var(--textColor6);
+    font-variant-numeric: tabular-nums;
 
     @media (min-width: 720px) {
         text-align: end;
@@ -114,6 +120,8 @@
 .activity {
     font-size: 14px;
     color: var(--textColor6);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
 
     @media (min-width: 720px) {
         text-align: end;

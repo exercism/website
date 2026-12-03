@@ -25,10 +25,15 @@
     font-size: 13px;
     color: var(--textColor1);
     cursor: pointer;
+    transition: border-color 0.15s ease-out;
+
+    &:hover {
+        border-color: var(--colorPurpleToBrightPurple);
+    }
 }
 
 .on {
-    border-color: var(--colorPurpleToBrightPurple);
-    background: var(--colorPurpleToBrightPurple);
+    border-color: #604fcd;
+    background: #604fcd;
     color: #fff;
 }

@@ -2,7 +2,6 @@ import React from 'react'
 import { Pagination } from '@/components/forum/common/Pagination'
 import { forumLayout } from '@/components/forum/layout/ForumLayout'
 import { ForumColumns } from '@/components/forum/layout/ForumColumns'
-import { NewThreadLink } from '@/components/forum/layout/NewThreadLink'
 import { MineFilter } from '@/components/forum/threads/MineFilter'
 import { ThreadFilters } from '@/components/forum/threads/ThreadFilters'
 import { ThreadList } from '@/components/forum/threads/ThreadList'
@@ -44,8 +43,7 @@ export default function Index({
   const viewer = useViewer()
   const current = { category, track, mine, order, filter }
   const trackList = category?.isTrackSpecific ? tracks : []
-  const canStartThread =
-    !category?.isModeratorsOnlyThreads || viewer?.isModerator
+  const total = threads.meta.totalCount
 
   return (
     <>
@@ -68,20 +66,16 @@ export default function Index({
         <section className={styles.panel}>
           <div className={styles.head}>
             <h1 className={styles.heading}>
-              {headingFor(category, categories, track, trackList)} (
-              {threads.meta.totalCount})
+              {headingFor(category, categories, track, trackList)}
+              <span className={styles.total}>
+                {total} {total === 1 ? 'thread' : 'threads'}
+              </span>
             </h1>
             <ThreadListTabs
               active={filter ?? order}
               includePersonal={viewer !== null}
               hrefFor={(tab) => tabPath(tab, current)}
             />
-            {canStartThread && (
-              <NewThreadLink
-                categoryId={category?.id}
-                trackSlug={track && track !== 'general' ? track : undefined}
-              />
-            )}
           </div>
           {viewer && (
             <MineFilter

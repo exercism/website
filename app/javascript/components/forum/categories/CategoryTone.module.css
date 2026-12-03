@@ -1,0 +1,28 @@
+/*
+ * Each category's colour, as --tone. They are mid-tones with at least 3:1
+ * contrast on both the light and the dark backgrounds, so they work unchanged
+ * in every theme. Tints come from color-mix() over the theme's own background.
+ */
+.announcements {
+    --tone: #7c6cf0;
+}
+
+.using {
+    --tone: #2e8af0;
+}
+
+.bugs {
+    --tone: #e5484d;
+}
+
+.building {
+    --tone: #12a594;
+}
+
+.offTopic {
+    --tone: #c7741f;
+}
+
+.other {
+    --tone: #7c6cf0;
+}

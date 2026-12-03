@@ -48,6 +48,11 @@ export interface ForumTrack {
   title: string
 }
 
+// A track offered in a picker or filter, with its icon.
+export interface ForumTrackOption extends ForumTrack {
+  iconUrl: string
+}
+
 export interface ForumExercise {
   slug: string
   title: string
@@ -191,7 +196,7 @@ export interface ForumViewer {
 
 export interface NewThread {
   categories: ForumCategory[]
-  tracks: ForumTrack[]
+  tracks: ForumTrackOption[]
   draft: ForumDraft | null
 }
 
@@ -218,7 +223,7 @@ export interface ThreadsIndexProps extends ForumPageProps {
   // The category being listed, or null for all threads.
   category: ForumCategory | null
   categories: ForumCategory[]
-  tracks: ForumTrack[]
+  tracks: ForumTrackOption[]
   // A track's slug, "general" for threads about no track, or null.
   track: string | null
   mine: MineFilter[]
@@ -230,7 +235,7 @@ export interface SearchIndexProps extends ForumPageProps {
   // Null when nothing has been searched for.
   results: Paginated<ForumSearchResult> | null
   categories: ForumCategory[]
-  tracks: ForumTrack[]
+  tracks: ForumTrackOption[]
   query: SearchQuery
 }
 
@@ -242,7 +247,7 @@ export interface ThreadsShowProps extends ForumPageProps {
   // The first few people to post in the thread.
   participants: ForumUser[]
   // For moderators: what the category, track and exercise dropdowns offer.
-  moderation: { categories: ForumCategory[]; tracks: ForumTrack[] } | null
+  moderation: { categories: ForumCategory[]; tracks: ForumTrackOption[] } | null
   // Set for /forum/t/<slug>/<id>/<post number>.
   postNumber: number | null
   // Only sent to a partial reload that asks for it.

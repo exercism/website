@@ -6,24 +6,23 @@ import { debounce } from '@/utils/debounce'
 // Tailwind config into the bundle for one number.
 const lgBreakpoint = 1024
 
+const currentSize = () => ({
+  width: typeof window === 'undefined' ? 0 : window.innerWidth,
+  height: typeof window === 'undefined' ? 0 : window.innerHeight,
+})
+
 export type UseWindowSizeResult = {
   isBelowLgWidth: boolean
   windowSize: Record<'width' | 'height', number>
 }
 
 export function useWindowSize(): UseWindowSizeResult {
-  const [windowSize, setWindowSize] = useState({
-    width: window.innerWidth,
-    height: window.innerHeight,
-  })
+  const [windowSize, setWindowSize] = useState(currentSize)
 
   useEffect(() => {
-    const handleResize = debounce(() => {
-      setWindowSize({
-        width: window.innerWidth,
-        height: window.innerHeight,
-      })
-    }, 300)
+    // The server renders with a size of 0, so read the real size once mounted.
+    setWindowSize(currentSize())
+    const handleResize = debounce(() => setWindowSize(currentSize()), 300)
 
     window.addEventListener('resize', handleResize)
 

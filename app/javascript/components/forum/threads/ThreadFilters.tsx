@@ -2,12 +2,13 @@ import React, { useState } from 'react'
 import { Link, router } from '@inertiajs/react'
 import type {
   ForumCategory,
-  ForumTrack,
+  ForumTrackOption,
   MineFilter,
   PersonalThreadFilter,
   ThreadCounts,
   ThreadOrder,
 } from '@/components/forum/types'
+import { TrackPicker } from '@/components/forum/common/TrackPicker'
 import { THREAD_LIST_PROPS } from '@/utils/forum/partial-reloads'
 import { threadListPath } from '@/utils/forum/urls'
 import styles from './ThreadFilters.module.css'
@@ -18,7 +19,7 @@ interface ThreadFiltersProps {
   // or null for all threads.
   category: ForumCategory | null
   counts: ThreadCounts
-  tracks: ForumTrack[]
+  tracks: ForumTrackOption[]
   track: string | null
   mine: MineFilter[]
   order: ThreadOrder
@@ -100,17 +101,17 @@ export function ThreadFilters({
                 </div>
               )}
               {isSelected && category?.isTrackSpecific && (
-                <label className={styles.track}>
-                  Track
-                  <select
-                    value={track ?? ''}
-                    onChange={(event) =>
+                <div className={styles.track}>
+                  <TrackPicker
+                    ariaLabel="Track"
+                    size="multi"
+                    anyLabel="Any track"
+                    generalLabel="General (no track)"
+                    tracks={tracks}
+                    value={track}
+                    onChange={(slug) =>
                       router.get(
-                        threadListPath({
-                          ...kept,
-                          category,
-                          track: event.target.value || null,
-                        }),
+                        threadListPath({ ...kept, category, track: slug }),
                         {},
                         {
                           only: THREAD_LIST_PROPS,
@@ -119,16 +120,8 @@ export function ThreadFilters({
                         }
                       )
                     }
-                  >
-                    <option value="">Any track</option>
-                    <option value="general">General (no track)</option>
-                    {tracks.map((t) => (
-                      <option key={t.slug} value={t.slug}>
-                        {t.title}
-                      </option>
-                    ))}
-                  </select>
-                </label>
+                  />
+                </div>
               )}
             </Card>
           )

@@ -67,6 +67,8 @@ The Latest, Top, Unread and New options are a small control in the list's header
 
 ## The thread page
 
+Each post is a card. The original post (number 1) has an "Original post" label, larger text and a purple edge, and the replies follow it under their count ("4 replies"). The reply marked as the resolution has a green card. Later pages of a thread start straight with replies.
+
 The box beside the thread (`ThreadGlance`) shows where the thread belongs (category, track and exercise), its status with a link to the resolution, who started it and when, its posts, views and likes, the last poster, the first few people who posted (the `participants` prop, from `Forum::SerializeThreadParticipants`) and the Watch button. On a phone it is a compact block above the first post.
 
 For moderators the box has dropdowns in place of the links. `moderation` has the categories and tracks they offer, and is null for everyone else. Each change goes to `PATCH /api/v2/forum/threads/:id` and the page shows the thread that comes back (`threadChanged`). The exercise dropdown lists the exercises of the thread's track, from `GET /api/v2/forum/tracks/:slug/exercises`. Each dropdown sits under its label at the box's full width.

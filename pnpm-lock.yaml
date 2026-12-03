@@ -458,8 +458,8 @@ importers:
         specifier: ^1.0.2
         version: 1.0.2
       '@exercism/codemirror-lang-wren':
-        specifier: https://github.com/exercism/codemirror-lang-wren
-        version: https://codeload.github.com/exercism/codemirror-lang-wren/tar.gz/e20b07b350e800d3bd6bd0fbd2f54f16c83fc3b6
+        specifier: ^1.0.0
+        version: 1.0.0
       '@exercism/codemirror-lang-yamlscript':
         specifier: ^1.0.2
         version: 1.0.2
@@ -2118,9 +2118,8 @@ packages:
   '@exercism/codemirror-lang-wast@1.0.2':
     resolution: {integrity: sha512-RVgRx8jppnm67CqU2n/dgJNDpjVkjIUH04BvT1qT7+9aY3Zv/6iEBraY94B1Y93eosqRk027lKLhk8tywitQsg==}
 
-  '@exercism/codemirror-lang-wren@https://codeload.github.com/exercism/codemirror-lang-wren/tar.gz/e20b07b350e800d3bd6bd0fbd2f54f16c83fc3b6':
-    resolution: {gitHosted: true, integrity: sha512-5rGOKQGhu1Gy8b2xmt5PIjw8nNt1uh5q3Pejsn1lXK163Zt0KC96mM44ZS7LtSt4NULfjVa3nIk2JCmIiQ7TOg==, tarball: https://codeload.github.com/exercism/codemirror-lang-wren/tar.gz/e20b07b350e800d3bd6bd0fbd2f54f16c83fc3b6}
-    version: 1.0.0
+  '@exercism/codemirror-lang-wren@1.0.0':
+    resolution: {integrity: sha512-7waMbDO229LYCjOO4AR7tIhIqYZkEIvBJf5zoXm3pkGyKTNVV4fNkkGwH2+a+n6psJJrsTpVaR0/dfe3PMXv+w==}
 
   '@exercism/codemirror-lang-yamlscript@1.0.2':
     resolution: {integrity: sha512-uMBb5wmYxw6fS15Y1KIDYVCITiBPhUY70vmdGR8kR1aJjDCiKZdLBwxVP043AbWOfUulgtfewqldvYyMq4CbUA==}
@@ -8844,7 +8843,7 @@ snapshots:
       '@lezer/highlight': 1.2.5
       '@lezer/lr': '@exercism/lezer-lr@1.4.1301'
 
-  '@exercism/codemirror-lang-wren@https://codeload.github.com/exercism/codemirror-lang-wren/tar.gz/e20b07b350e800d3bd6bd0fbd2f54f16c83fc3b6':
+  '@exercism/codemirror-lang-wren@1.0.0':
     dependencies:
       '@codemirror/autocomplete': 6.20.4
       '@codemirror/language': 6.12.4

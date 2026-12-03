@@ -40,11 +40,12 @@ RUN gem install devise -v 4.9.4 --no-document --install-dir=$BUNDLE_PATH
 COPY Gemfile Gemfile.lock ./
 RUN bundle install
 
-# Only package.json and pnpm lockfile or settings changes require a new
+# Only package.json, pnpm lockfile, settings or patch changes require a new
 # pnpm install. pnpm is installed at the version package.json pins.
 # The install command is the production one from lib/tasks/pnpm.rake, which
-# explains its flags.
+# explains its flags. pnpm applies the patches in patches/ while it installs.
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
+COPY patches/ ./patches/
 RUN npm install -g "$(node -p 'require("./package.json").packageManager')" && \
     NODE_ENV=development pnpm install --frozen-lockfile --prod
 

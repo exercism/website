@@ -188,6 +188,9 @@ overrides:
   http-proxy-agent>@tootallnate/once: ^2.0.1
   msw>cookie: ^0.7.2
 
+patchedDependencies:
+  '@sector-labs/postcss-inline-class@0.0.6': 0aef0f447e18ec6871ec0813321aa523266e70803975d4ebedbda8b693756cfc
+
 importers:
 
   .:
@@ -587,7 +590,7 @@ importers:
         version: 6.4.0(@codemirror/commands@6.11.1)(@codemirror/language@6.12.4)(@codemirror/search@6.7.2)(@codemirror/state@6.7.5)(@codemirror/view@6.43.15)
       '@sector-labs/postcss-inline-class':
         specifier: ^0.0.6
-        version: 0.0.6
+        version: 0.0.6(patch_hash=0aef0f447e18ec6871ec0813321aa523266e70803975d4ebedbda8b693756cfc)
       '@sentry/react':
         specifier: ^10.38.0
         version: 10.75.1(react@19.3.1)
@@ -9499,7 +9502,7 @@ snapshots:
 
   '@rolldown/pluginutils@1.1.1': {}
 
-  '@sector-labs/postcss-inline-class@0.0.6':
+  '@sector-labs/postcss-inline-class@0.0.6(patch_hash=0aef0f447e18ec6871ec0813321aa523266e70803975d4ebedbda8b693756cfc)':
     dependencies:
       lodash: 4.18.1
       postcss: 8.5.32

@@ -31,7 +31,7 @@
       - else
         %p= t('.explore_source_html', source_url: source_url).html_safe
 
-%section.extra-info
+%section.extra-info.c-extra-info
   = render ReactComponents::Track::ExerciseMakersButton.new(exercise)
 
   = link_to "https://github.com/exercism/#{track.slug}/tree/main/exercises/#{exercise.git_type}/#{exercise.slug}", target: "_blank", rel: 'noreferrer' do

@@ -1,17 +1,82 @@
 .c-react-wrapper-track-exercise-makers-button {
-    @apply flex min-h-[36px];
+    display: flex;
+    min-height: 36px;
 }
 .c-makers-button {
-    @apply flex items-center justify-end;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
 
     & .stats {
-        @apply ms-16;
-        @apply flex flex-col items-start gap-8;
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 8px;
+        margin-inline-start: 16px;
+
         & .authors {
-            @apply font-semibold;
+            font-weight: 600;
         }
         & .contributors {
-            @apply font-medium;
+            font-weight: 500;
+        }
+    }
+}
+
+/* The authors button and "Edit via GitHub" link under an exercise's
+ * instructions or a concept's about text */
+.c-extra-info {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+
+    /* The authors button as a small card */
+    & .c-makers-button {
+        padding: 6px 14px 6px 8px;
+        border: 1px solid var(--borderColorCard);
+        border-radius: 10px;
+        background: var(--backgroundColorA);
+        font-size: 14px;
+        color: var(--textColor5);
+        transition: border-color 0.15s;
+
+        &:hover {
+            border-color: var(--borderColorCardHover);
+        }
+
+        & .stats {
+            gap: 0;
+            margin-inline-start: 10px;
+        }
+    }
+
+    & > a {
+        display: none;
+        align-items: center;
+        margin-inline-start: auto;
+        font-size: 15px;
+        font-weight: 500;
+        color: var(--textColor6);
+
+        @media (min-width: 400px) {
+            display: flex;
+        }
+
+        & .c-icon {
+            filter: var(--textColor6-filter);
+        }
+        & .github-icon {
+            width: 22px;
+            height: 22px;
+            margin-inline-end: 12px;
+        }
+        & .action-icon {
+            width: 12px;
+            height: 12px;
+            margin-inline-start: 12px;
+        }
+        &:hover span {
+            text-decoration: underline;
         }
     }
 }

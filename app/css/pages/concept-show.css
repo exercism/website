@@ -181,58 +181,6 @@
         }
     }
 
-    /* The authors and the GitHub link under the about card */
-    & section.extra-info {
-        display: flex;
-        align-items: center;
-
-        /* The authors button as a small card */
-        & .c-makers-button {
-            padding: 6px 14px 6px 8px;
-            border: 1px solid var(--borderColorCard);
-            border-radius: 10px;
-            background: var(--backgroundColorA);
-            font-size: 14px;
-            color: var(--textColor5);
-            transition: border-color 0.15s;
-
-            &:hover {
-                border-color: var(--borderColorCardHover);
-            }
-
-            & .stats {
-                margin-inline-start: 10px;
-                gap: 0;
-            }
-        }
-
-        & > a {
-            display: flex;
-            align-items: center;
-            margin-inline-start: auto;
-            font-size: 15px;
-            font-weight: 500;
-            color: var(--textColor6);
-
-            & .c-icon {
-                filter: var(--textColor6-filter);
-            }
-            & .github-icon {
-                width: 22px;
-                height: 22px;
-                margin-inline-end: 12px;
-            }
-            & .action-icon {
-                width: 12px;
-                height: 12px;
-                margin-inline-start: 12px;
-            }
-            &:hover span {
-                text-decoration: underline;
-            }
-        }
-    }
-
     /* The mastered message, at the top of the right-hand column */
     & section.mastered-heading {
         display: flex;

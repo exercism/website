@@ -3,6 +3,7 @@
 import React, { useCallback } from 'react'
 import { TagOption as TagOptionProps } from '../TracksList'
 import { TagOption } from './TagOption'
+import { GraphicalIcon } from '@/components/common/GraphicalIcon'
 import { useAppTranslation } from '@/i18n/useAppTranslation'
 
 export const TagOptionList = ({
@@ -54,7 +55,14 @@ export const TagOptionList = ({
         {options.map((option) => {
           return (
             <div key={option.category} className="--category">
-              <h4>{option.category}</h4>
+              <h4>
+                <span className="--category-icon">
+                  <GraphicalIcon
+                    icon={`track-tag-${option.slug.replace(/_/g, '-')}`}
+                  />
+                </span>
+                {option.category}
+              </h4>
               {option.options.map((option) => (
                 <TagOption
                   key={option.value}
@@ -69,8 +77,13 @@ export const TagOptionList = ({
         })}
       </div>
       <footer className="--buttons">
-        <button className="--apply-btn">{t('tagOptionList.apply')}</button>
-        <button className="--close-btn" onClick={handleClose}>
+        <button className="--apply-btn btn-primary btn-m">
+          {t('tagOptionList.apply')}
+        </button>
+        <button
+          className="--close-btn btn-enhanced btn-m"
+          onClick={handleClose}
+        >
           {t('tagOptionList.close')}
         </button>
       </footer>

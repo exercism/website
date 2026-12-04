@@ -99,18 +99,16 @@ export const TagsFilter = ({
         className="--tag-option-list"
         {...(expanded ? {} : { hidden: true })}
       >
-        <div className="lg-container container">
-          <TagOptionList
-            selectedTags={selectedTags}
-            options={options}
-            setSelectedTags={setSelectedTags}
-            onSubmit={() => {
-              setTags(selectedTags)
-              setExpanded(false)
-            }}
-            onClose={() => setExpanded(false)}
-          />
-        </div>
+        <TagOptionList
+          selectedTags={selectedTags}
+          options={options}
+          setSelectedTags={setSelectedTags}
+          onSubmit={() => {
+            setTags(selectedTags)
+            setExpanded(false)
+          }}
+          onClose={() => setExpanded(false)}
+        />
       </div>
       <div className="--state">
         <p>{t('tagsFilter.showingAll', { count: numTracks })}</p>

@@ -80,6 +80,7 @@ test('shows empty state and allows resetting', async () => {
       }}
       tagOptions={[
         {
+          slug: 'platform',
           category: 'Platform',
           options: [{ value: 'windows', label: 'Windows' }],
         },

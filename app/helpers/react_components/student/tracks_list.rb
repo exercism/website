@@ -37,6 +37,7 @@ module ReactComponents
       def tag_options
         ::Track::TAGS.map do |category, values|
           {
+            slug: category,
             category: ::Track.tag_category_label(category),
             options: values.map do |value|
               tag = "#{category}/#{value}"

@@ -61,7 +61,7 @@ export const DigDeeperDataContext = createContext<DigDeeperDataContext>(
 
 export function DigDeeper({ data }: { data: DigDeeperProps }): JSX.Element {
   return (
-    <div className="lg-container grid lg:grid-cols-3 grid-cols-2 gap-40">
+    <div className="lg-container c-dig-deeper">
       <DigDeeperDataContext.Provider
         value={{
           exercise: data.exercise,
@@ -69,11 +69,11 @@ export function DigDeeper({ data }: { data: DigDeeperProps }): JSX.Element {
           links: data.links,
         }}
       >
-        <div className="col-span-2">
+        <div className="main">
           <DiggingDeeper introduction={data.introduction} />
           <CommunityVideos videos={data.videos} />
         </div>
-        <div className="lg:col-span-1 col-span-2">
+        <div className="side">
           <DeepDiveVideo />
           <Approaches approaches={data.approaches} />
           <Articles articles={data.articles} />

@@ -14,7 +14,7 @@ export function Approaches({
   const { t } = useAppTranslation('components/track/dig-deeper-components')
 
   return (
-    <div className="lg:flex lg:flex-col mb-24">
+    <div className="dig-deeper-section approaches">
       <SectionHeader
         title={t('approaches.approaches')}
         description={
@@ -23,10 +23,9 @@ export function Approaches({
             : t('approaches.noApproaches', { exerciseTitle: exercise.title })
         }
         icon="dig-deeper-gradient"
-        className="mb-16"
       />
 
-      <div className="lg:flex lg:flex-col grid grid-cols-1 md:grid-cols-2 gap-x-16 lg:gap-x-[unset]">
+      <div className="snippets">
         {approaches.length > 0 &&
           approaches.map((i) => {
             return <ApproachSnippet key={i.title} approach={i} />

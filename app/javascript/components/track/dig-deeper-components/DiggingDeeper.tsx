@@ -25,11 +25,11 @@ export function DiggingDeeper({
   const { t } = useAppTranslation('components/track/dig-deeper-components')
 
   return (
-    <div className="mb-48">
+    <div className="introduction">
       {introduction.html.length > 0 ? (
         <>
-          <section className="shadow-lgZ1 py-20 mb-16 rounded-8 px-20 lg:px-32 lg:py-24 bg-backgroundColorA">
-            <h2 className="mb-8 text-h2">{t('diggingDeeper.digDeeper')}</h2>
+          <section className="introduction-card">
+            <h2>{t('diggingDeeper.digDeeper')}</h2>
             <div
               className="c-textual-content --base dig-deeper-introduction"
               dangerouslySetInnerHTML={{ __html: introduction.html }}
@@ -53,14 +53,14 @@ function DiggingDeeperFooter({
   const { t } = useAppTranslation('components/track/dig-deeper-components')
 
   return (
-    <footer className="flex items-center justify-between text-textColor6 py-12 mb-48">
-      <div className="flex items-center">
+    <footer className="introduction-footer">
+      <div className="credits">
         <Credits
           topCount={introduction.numAuthors}
           topLabel="author"
           bottomCount={introduction.numContributors}
           bottomLabel="contributor"
-          className="text-textColor1 font-semibold leading-150"
+          className="credits-text"
           users={introduction.users}
         />
       </div>
@@ -68,17 +68,17 @@ function DiggingDeeperFooter({
         href={introduction.links.edit}
         target="_blank"
         rel="noreferrer"
-        className="xs:flex hidden items-center text-black filter-textColor6 leading-160 font-medium"
+        className="edit-link"
       >
         <GraphicalIcon
           height={24}
           width={24}
           icon="external-site-github"
-          className="me-12"
+          className="github-icon"
         />
         {t('diggingDeeper.editViaGitHub')}
         <Icon
-          className="action-icon h-[13px] ms-12"
+          className="action-icon"
           icon="new-tab"
           alt={t('diggingDeeper.linkOpensInNewTab')}
         />

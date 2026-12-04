@@ -17,34 +17,25 @@ export function CommunityVideo({
   )
 
   return (
-    <div className="flex">
-      <button
-        onClick={() => setIsOpen(true)}
-        className="flex items-center bg-backgroundColorA shadow-sm rounded-8 px-20 py-16 mb-16 grow"
-      >
+    <div className="community-video">
+      <button onClick={() => setIsOpen(true)} className="video-card">
         <img
-          style={{ objectFit: 'cover', height: '80px', width: '143px' }}
-          className="me-20 rounded-8"
+          className="thumbnail"
           src={video.links.thumbnail}
           alt={t('communityVideo.thumbnail')}
         />
-        <div className="flex flex-col me-auto">
-          <h5 className="text-h5 mb-8 text-start">{video.title}</h5>
-          <div className="flex items-center">
+        <div className="info">
+          <h5>{video.title}</h5>
+          <div className="author">
             {video.author && (
-              <Avatar
-                src={video.author.avatarUrl}
-                className="me-8 h-[24px] w-[24px]"
-              />
+              <Avatar src={video.author.avatarUrl} className="avatar" />
             )}
-            <span className="font-semibold text-textColor6 leading-150 text-14">
-              {video.author && video.author.name}
-            </span>
+            <span>{video.author && video.author.name}</span>
           </div>
         </div>
 
         <Icon
-          className="filter-textColor6 h-[24px] w-[24px]"
+          className="expand-icon"
           icon={'expand'}
           alt={t('communityVideo.seeVideo')}
         />
@@ -67,9 +58,9 @@ export function CommunityVideosFooter({
     'components/track/dig-deeper-components/community-videos'
   )
   return (
-    <footer className="text-p-small text-textColor6">
+    <footer className="community-videos-footer">
       {t('communityVideoFooter.wantYourVideoFeatured')}{' '}
-      <button onClick={onClick} className="underline">
+      <button onClick={onClick}>
         {t('communityVideoFooter.submitItHere')}
       </button>
       .

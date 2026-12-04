@@ -367,6 +367,12 @@
     /* Exercise cards: status colours, difficulty bars, icon ring and the recommended glow */
     --textColorExerciseCompleted: #349f7f;
     --textColorExerciseInProgress: #2e57e8;
+    /* Exercise pages: header picture, completed bar, soft purple fills, update bar */
+    --backgroundColorExerciseHeaderIcon: #e7f6fb;
+    --backgroundColorExerciseCompleted: #e3f5ee;
+    --borderColorExerciseCompleted: rgba(52, 159, 127, 0.22);
+    --backgroundColorExerciseSoftPurple: #f4f2fe;
+    --borderColorExerciseUpdateBar: #ffd38f;
     --backgroundColorDifficultyOff: #dad8e6;
     --box-shadow-exercise-icon: 0px 6px 14px -6px rgba(79, 72, 160, 0.35);
     --borderColorExerciseIconPublished: #dcd5fb;
@@ -689,6 +695,12 @@ body.namespace-.controller-insiders.theme-light,
     /* Exercise cards: status colours, difficulty bars, icon ring and the recommended glow */
     --textColorExerciseCompleted: #43b593;
     --textColorExerciseInProgress: #7f9cff;
+    /* Exercise pages: header picture, completed bar, soft purple fills, update bar */
+    --backgroundColorExerciseHeaderIcon: rgba(106, 147, 255, 0.12);
+    --backgroundColorExerciseCompleted: rgba(67, 181, 147, 0.12);
+    --borderColorExerciseCompleted: rgba(67, 181, 147, 0.35);
+    --backgroundColorExerciseSoftPurple: rgba(169, 160, 228, 0.1);
+    --borderColorExerciseUpdateBar: #ffd38f;
     --backgroundColorDifficultyOff: #4a4563;
     --box-shadow-exercise-icon: 0px 6px 14px -6px rgba(0, 0, 0, 0.6);
     --borderColorExerciseIconPublished: rgba(169, 160, 228, 0.45);

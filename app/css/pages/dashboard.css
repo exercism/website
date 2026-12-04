@@ -375,7 +375,9 @@
                 font-weight: 700;
                 line-height: 1.35;
             }
+            /* Sits at the bottom, so bylines line up across cards whose titles take one or two lines */
             & .byline {
+                margin-top: auto;
                 font-size: 13px;
                 font-weight: 500;
                 color: var(--textColor7);

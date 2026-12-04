@@ -25,7 +25,7 @@ const nav: AdminNavProps = {
   },
   groups: [
     {
-      title: 'Moderator',
+      title: 'Moderation',
       items: [
         {
           title: 'Users to check',
@@ -51,7 +51,9 @@ const nav: AdminNavProps = {
 test('shows each group, marks the current page and shows the counts to do', () => {
   render(<AdminNav {...nav} />)
 
-  expect(screen.getByRole('heading', { name: 'Moderator' })).toBeInTheDocument()
+  expect(
+    screen.getByRole('heading', { name: 'Moderation' })
+  ).toBeInTheDocument()
   const current = screen.getByRole('link', { name: /Users to check/ })
   expect(current).toHaveAttribute('aria-current', 'page')
   expect(current).toHaveClass('selected')

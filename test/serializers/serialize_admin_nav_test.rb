@@ -14,7 +14,7 @@ class SerializeAdminNavTest < ActiveSupport::TestCase
       { title: "Overview", icon: "dashboard", url: "/admin", is_selected: false },
       nav[:overview]
     )
-    assert_equal ["Moderator"], nav[:groups].pluck(:title)
+    assert_equal ["Moderation"], nav[:groups].pluck(:title)
     expected = [
       { title: "Users to check", icon: "lock", url: "/moderation/review/users", is_selected: false, is_external: false, count: 1 },
       { title: "Posts to check", icon: "comment", url: "/moderation/review/posts", is_selected: true, is_external: false, count: 1 },
@@ -29,7 +29,7 @@ class SerializeAdminNavTest < ActiveSupport::TestCase
     nav = SerializeAdminNav.(create(:user, :admin), "admin/dashboard")
 
     assert nav[:overview][:is_selected]
-    assert_equal ["Admin", "Moderator", "Maintainer admin", "Maintainer"], nav[:groups].pluck(:title)
+    assert_equal ["Admin", "Moderation", "Maintainer admin", "Maintenance"], nav[:groups].pluck(:title)
     sidekiq = nav[:groups].first[:items].find { |item| item[:title] == "Sidekiq" }
     assert sidekiq[:is_external]
   end

@@ -21,7 +21,7 @@ class Admin::DashboardControllerTest < ActionDispatch::IntegrationTest
     get admin_root_path
 
     assert_response :success
-    assert_select ".c-admin-dashboard-group h2", text: "Maintainer"
+    assert_select ".c-admin-dashboard-group h2", text: "Maintenance"
     assert_select ".c-admin-dashboard-group h2", text: "Maintainer admin", count: 0
     assert_select ".c-admin-dashboard-group h2", text: "Admin", count: 0
   end

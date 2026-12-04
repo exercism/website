@@ -36,7 +36,7 @@ class ViewComponents::Admin::NavTest < ActionView::TestCase
 
     html = render(ViewComponents::Admin::Nav.new("moderation/users"))
 
-    assert_includes html, "Moderator"
+    assert_includes html, "Moderation"
     assert_includes html, "Users to check"
     assert_includes html, "Posts to check"
     assert_includes html, "Naughty Users"

@@ -47,7 +47,7 @@ module ViewComponents
           ]
         ),
         Group.new(
-          title: "Moderator",
+          title: "Moderation",
           level: :moderator,
           items: [
             Item.new(
@@ -99,7 +99,7 @@ module ViewComponents
           ]
         ),
         Group.new(
-          title: "Maintainer",
+          title: "Maintenance",
           level: :maintainer,
           items: [
             Item.new(

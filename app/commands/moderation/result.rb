@@ -4,6 +4,8 @@
 # - unavailable: Jev didn't answer, so the text goes through the normal check later.
 # scores maps each question to a score from 0 to 1.
 class Moderation::Result
+  VERDICTS = { spam: "spam", abuse: "abusive", inappropriate: "inappropriate" }.freeze
+
   STATUSES = %i[passed flagged unavailable].freeze
 
   attr_reader :status, :scores, :flagged_question
@@ -39,6 +41,6 @@ class Moderation::Result
   def reason
     return unless flagged?
 
-    "Our classifier flagged this: #{Moderation::CheckWithJev::QUESTIONS.fetch(flagged_question)[:text]} (score #{score})"
+    "Our classifier flagged this as #{VERDICTS.fetch(flagged_question)} (score #{score})"
   end
 end

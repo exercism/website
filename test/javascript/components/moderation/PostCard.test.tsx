@@ -47,8 +47,7 @@ const post: PostToCheck = {
     {
       id: 4,
       source: 'jev',
-      reason:
-        'Our classifier flagged this: Is this spam or self-promotion? (score 0.93)',
+      reason: 'Our classifier flagged this as spam (score 0.93)',
       flaggedQuestion: 'spam',
       score: 0.93,
       content: 'Sign up to my course',

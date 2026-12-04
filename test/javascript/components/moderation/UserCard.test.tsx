@@ -13,8 +13,7 @@ jest.mock('@/hooks/moderation/use-moderation-action', () => ({
 const jevItem: ReviewItem = {
   id: 1,
   source: 'jev',
-  reason:
-    'Our classifier flagged this: Is this spam or self-promotion? (score 0.93)',
+  reason: 'Our classifier flagged this as spam (score 0.93)',
   flaggedQuestion: 'spam',
   score: 0.93,
   content: 'Buy cheap essays',

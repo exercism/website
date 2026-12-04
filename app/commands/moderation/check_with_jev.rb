@@ -86,9 +86,9 @@ class Moderation::CheckWithJev
   end
 
   def context
-    "This is #{PLACES.fetch(type)} on Exercism, a website for learning to program. " \
+    "This is #{PLACES.fetch(type)} on Exercism, a coding education platform. " \
       "The author is relatively new to the site. " \
-      "You are assessing whether it is valid, or in some way malicious or inappropriate, for where it was written."
+      "You are assessing whether it is valid, or in some way malicious or inappropriate."
   end
 
   def state = { context:, replying_to: replying_to&.truncate(REPLYING_TO_LENGTH), post: text }.compact

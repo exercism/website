@@ -321,6 +321,20 @@
     --box-shadow-lg: 0px 4px 42px 0px rgba(var(--shadowColorMain), 0.15);
     --box-shadow-lgZ1: 0px 4px 42px 0px rgba(var(--shadowColorMain), 0.3);
 
+    /* Cards, tags and progress bars in the restyled pages */
+    --borderColorCard: #e2e0f0;
+    --borderColorCardHover: #cfc8f4;
+    --box-shadow-card: 0px 4px 16px 0px rgba(79, 72, 160, 0.07);
+    --box-shadow-card-hover: 0px 10px 24px -12px rgba(79, 72, 160, 0.35);
+    --backgroundColorTag: #f0eff6;
+    --textColorTag: var(--textColor5);
+    --backgroundColorTagPurple: #eae7fb;
+    --textColorTagPurple: theme(colors.purple);
+    --backgroundColorTagAmber: #fff1e0;
+    --textColorTagAmber: #b86412;
+    --backgroundColorProgressTrack: rgba(96, 79, 205, 0.12);
+    --fillColorProgressTrack: theme(colors.purple);
+
     --commonBadge-RGB: 240, 243, 249;
     --commonBadgeFill-RGB: 80, 83, 89;
     --commonBadgeShadow-RGB: 80, 83, 89; /* TODO */
@@ -588,6 +602,20 @@ body.namespace-.controller-insiders.theme-light,
     --box-shadow-lg: 0px 4px 42px 0px rgba(var(--shadowColorMain), 0.6);
     --box-shadow-lgZ1: 0px 4px 42px 0px rgba(var(--shadowColorMain), 0.9);
 
+    /* Cards, tags and progress bars in the restyled pages */
+    --borderColorCard: #433f56;
+    --borderColorCardHover: rgba(169, 160, 228, 0.5);
+    --box-shadow-card: 0px 4px 16px 0px rgba(0, 0, 0, 0.25);
+    --box-shadow-card-hover: 0px 10px 24px -12px rgba(0, 0, 0, 0.8);
+    --backgroundColorTag: var(--backgroundColorD);
+    --textColorTag: var(--textColor6);
+    --backgroundColorTagPurple: rgba(169, 160, 228, 0.15);
+    --textColorTagPurple: theme(colors.brightPurple);
+    --backgroundColorTagAmber: rgba(247, 176, 0, 0.12);
+    --textColorTagAmber: theme(colors.launchingYellow);
+    --backgroundColorProgressTrack: var(--backgroundColorI);
+    --fillColorProgressTrack: theme(colors.brightPurple);
+
     /* -- HLJS dark -- */
     /* Atom One Dark by Daniel Gamage
     Original One Dark Syntax theme from https://github& .com/atom/one-dark-syntax */
@@ -768,6 +796,8 @@ html {
     --box-shadow-base: 0 0 0 2px #000;
     --box-shadow-lg: 0 0 0 2px #000;
     --box-shadow-lgZ1: 0 0 0 2px #000;
+    --box-shadow-card: 0 0 0 2px #000;
+    --box-shadow-card-hover: 0 0 0 2px #000;
     --nav-backgroundColor: #e2e8f3;
 
     /* negate the filter */

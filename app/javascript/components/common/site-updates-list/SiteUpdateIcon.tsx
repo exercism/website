@@ -26,7 +26,7 @@ export const SiteUpdateIcon = ({
             />
           )
         case 'concept':
-          return <ConceptIcon size="large" name={icon.data} />
+          return <ConceptIcon size="base" name={icon.data} />
       }
   }
 }

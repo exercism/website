@@ -1,28 +1,36 @@
-@import "../styles";
-
-.theme-light,
-.theme-accessibility-dark {
-    --page-dashboard-background-image: linear-gradient(
-        180deg,
-        #e1ebff 70px,
-        rgba(225, 235, 255, 0) 290px
-    );
-}
-.theme-dark {
-    --page-dashboard-background-image: rgba(40, 35, 57, 0);
-}
+/* The signed-in dashboard (/dashboard). Plain CSS: colours, borders and shadows come
+ * from the theme variables in ui-kit/colors.css, so dark mode works without extra rules.
+ * Cards share the Tracks page's card style. Breakpoints: 768px (md) and 1100px, where
+ * the two columns stack. */
 
 #page-dashboard {
-    background-image: var(--page-dashboard-background-image);
-    article {
-        @apply pt-32;
+    /* The summary bar and the columns below it share this right-hand column width */
+    --dashboard-rhs-width: 420px;
+
+    & article {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) var(--dashboard-rhs-width);
+        column-gap: 40px;
+        align-items: start;
+        padding-top: 32px;
+        margin-bottom: 48px;
     }
-    & .lhs {
+    & .lhs,
+    & .rhs {
         min-width: 0;
     }
-    & .rhs {
-        @apply min-w-[350px] max-w-[410px];
-        @apply flex-grow-0 flex-shrink-0 ms-60;
+
+    /* Section headings */
+    & h2.where-to-start,
+    & section.posts-section h2,
+    & section.activity-section h2,
+    & section.tracks-section .c-heading-with-count .--text,
+    & section.mentoring-section .header h3 {
+        margin-bottom: 14px;
+        font-size: 20px;
+        font-weight: 700;
+        line-height: 1.3;
+        color: var(--textColor1);
     }
 
     /* Once the columns stack, the tracks and mentoring sections move up
@@ -30,7 +38,8 @@
        columns are flattened into the article so that `order` can mix
        their sections. */
     @media screen and (max-width: 1100px) {
-        & article.flex {
+        & article {
+            display: flex;
             flex-direction: column;
         }
         & .lhs,
@@ -42,7 +51,7 @@
         }
         & section.activity-section {
             order: 2;
-            @apply mb-48;
+            margin-bottom: 48px;
         }
         & .rhs > div {
             order: 3;
@@ -64,20 +73,30 @@
             grid-template-columns: 1fr;
         }
     }
+
+    /* Summary bar: avatar and name on the left, then the badges, and the journey
+       link in the same column as "Your Tracks" below it */
     & .summary-bar {
-        @apply block bg-backgroundColorA shadow-lg py-10;
+        display: block;
+        padding-top: 10px;
+        padding-bottom: 10px;
+        background: var(--backgroundColorA);
+        box-shadow: var(--box-shadow-card);
 
         & .container {
-            @apply flex items-center;
+            display: grid;
+            grid-template-columns: auto minmax(0, 1fr) auto var(
+                    --dashboard-rhs-width
+                );
+            column-gap: 16px;
+            align-items: center;
         }
         & .c-avatar {
-            height: 48px;
+            flex-shrink: 0;
             width: 48px;
-
-            @apply me-16 flex-shrink-0;
+            height: 48px;
         }
         & .info {
-            @apply flex-grow;
             min-width: 0;
 
             /* Long handles and names end in an ellipsis rather than
@@ -85,10 +104,15 @@
                wrapper is made inline so the ellipsis can apply to it. */
             & .handle,
             & .extra {
-                @apply overflow-hidden text-ellipsis whitespace-nowrap;
+                overflow: hidden;
+                text-overflow: ellipsis;
+                white-space: nowrap;
             }
             & .handle {
-                @apply text-h5;
+                font-size: 17px;
+                font-weight: 700;
+                line-height: 1.3;
+                color: var(--textColor1);
 
                 & > span {
                     display: inline;
@@ -98,44 +122,69 @@
                 }
             }
             & .extra {
-                @apply text-textColor6 leading-huge;
+                font-size: 14px;
+                font-weight: 500;
+                line-height: 1.55;
+                color: var(--textColor7);
             }
         }
 
+        /* 24px here plus the 16px column gap gives the 40px gap between the columns below */
         & .badges {
-            @apply flex items-center flex-shrink-0;
+            display: flex;
+            flex-shrink: 0;
+            align-items: center;
+            gap: 12px;
+            margin-inline-end: 24px;
+
             & .c-badge-medallion {
-                @apply ms-8;
-                height: 48px;
                 width: 48px;
+                height: 48px;
             }
             & .count {
-                @apply text-15 text-textColor6 font-semibold whitespace-nowrap;
-                @apply ms-12;
+                margin-inline-start: 4px;
+                font-size: 15px;
+                font-weight: 600;
+                color: var(--textColor6);
+                white-space: nowrap;
             }
         }
-        & .journey {
-            @apply ps-32 ms-32 flex-shrink-0;
-            @apply border-s-1 border-borderColor6;
+        & .journey .c-prominent-link {
+            justify-content: flex-start;
+            padding: 9px 16px;
+            border-radius: 10px;
+            background: var(--backgroundColorDashboardJourney);
+            font-size: 15px;
+            transition: background-color 0.15s;
 
-            & .c-prominent-link {
-                @apply rounded-8;
+            &:hover,
+            &:focus-visible {
+                background: var(--backgroundColorTagPurple);
+            }
 
-                & .graphic {
-                    @apply ms-0 me-12;
-                    height: 24px;
-                    width: 24px;
-                }
+            & .graphic {
+                width: 22px;
+                height: 22px;
+                margin-inline: 0 10px;
+            }
+            & .c-icon:last-child {
+                margin-inline-start: auto;
             }
         }
 
         /* Four badges, their count and the journey link don't fit once
            the columns stack, so this shows three smaller badges. */
         @media screen and (max-width: 1100px) {
+            & .container {
+                grid-template-columns: auto minmax(0, 1fr) auto auto;
+            }
             & .badges {
+                gap: 8px;
+                margin-inline-end: 8px;
+
                 & .c-badge-medallion {
-                    height: 36px;
                     width: 36px;
+                    height: 36px;
                 }
                 & .c-badge-medallion:nth-child(n + 4),
                 & .count {
@@ -145,231 +194,470 @@
         }
         /* Below this the journey link would wrap onto several lines. */
         @media screen and (max-width: 900px) {
+            & .container {
+                grid-template-columns: auto minmax(0, 1fr) auto;
+            }
             & .journey {
                 display: none;
             }
         }
         @media screen and (max-width: 768px) {
-            & .c-avatar {
-                height: 40px;
-                width: 40px;
-                @apply me-12;
+            & .container {
+                column-gap: 12px;
             }
-            & .badges .c-badge-medallion {
-                height: 32px;
-                width: 32px;
-                @apply ms-6;
+            & .c-avatar {
+                width: 40px;
+                height: 40px;
+            }
+            & .badges {
+                gap: 6px;
+                margin-inline-end: 0;
+
+                & .c-badge-medallion {
+                    width: 32px;
+                    height: 32px;
+                }
             }
         }
     }
-    /* & header.dashboard-header { */
-    /*     @apply flex lg:flex-row flex-col gap-y-48 items-center pt-32 mb-48; */
 
     & .header-intro {
-        @apply flex;
-
-        & .c-icon {
-            width: 64px;
-            height: 64px;
-            filter: var(--white-filter-when-dark);
-            @apply flex-shrink-0 me-32;
-        }
+        display: flex;
+        margin-bottom: 36px;
 
         /* Long handles wrap rather than widening the page. */
         & .content {
-            @apply flex flex-col items-start;
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
             min-width: 0;
         }
 
+        /* The live title sizes (text-h1) */
         & h1 {
-            @apply text-h1 mb-8;
+            margin-bottom: 4px;
+            font-size: 32px;
+            font-weight: 700;
+            line-height: 1.25;
+            color: var(--textColor1);
             overflow-wrap: anywhere;
+
+            @media (min-width: 768px) {
+                font-size: 34px;
+            }
+            @media (min-width: 1024px) {
+                font-size: 39px;
+            }
         }
         & p.welcome {
-            @apply text-p-large mb-16 me-40;
-            @apply max-w-[700px];
+            max-width: 800px;
+            font-size: 16px;
+            line-height: 1.55;
+            color: var(--textColor5);
 
             & strong {
-                @apply font-medium text-textColor2;
-            }
-        }
-
-        & p.cta {
-            @apply bg-lightOrange py-10 px-16 rounded-8;
-            @apply border-2 border-orange;
-            @apply text-16 font-medium text-textColor2 leading-150;
-
-            & strong {
-                @apply font-semibold;
-            }
-
-            & a {
-                @apply text-prominentLinkColor;
+                font-weight: 600;
+                color: var(--textColor1);
             }
         }
 
         @media screen and (max-width: 768px) {
-            @apply items-center mb-32;
+            align-items: center;
+            margin-bottom: 32px;
 
-            & .c-icon {
-                height: 40px;
-                width: 40px;
-                @apply me-16;
-            }
             & h1 {
-                @apply text-24 leading-tight mb-0;
+                margin-bottom: 0;
+                font-size: 24px;
+                line-height: 1.25;
                 text-wrap: balance;
             }
         }
     }
-    /* & .decorations { */
-    /*     background-image: url("data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMTU2IiBoZWlnaHQ9IjcyIiB2aWV3Qm94PSIwIDAgMTU2IDcyIiBmaWxsPSJub25lIiB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciPgo8cGF0aCBkPSJNMzQuMTY2IDUzLjk0NEwyMS45NDQyIDQxLjcyMjFMOS43MjIzMyA1My45NDRMMjEuOTQ0MiA2Ni4xNjU4TDM0LjE2NiA1My45NDRaIiBmaWxsPSIjNTlEMkFFIi8+CjxwYXRoIGZpbGwtcnVsZT0iZXZlbm9kZCIgY2xpcC1ydWxlPSJldmVub2RkIiBkPSJNMjYuMzg4NyA1MS43MjE5TDE2Ljk0NDYgNDIuMjc3N0MxNS41NjM5IDQwLjg5NzEgMTMuMzI1NCA0MC44OTcxIDExLjk0NDggNDIuMjc3N0wyLjUwMDYgNTEuNzIxOUMxLjExOTkzIDUzLjEwMjUgMS4xMTk5MyA1NS4zNDExIDIuNTAwNiA1Ni43MjE3TDExLjk0NDggNjYuMTY1OUMxMy4zMjU0IDY3LjU0NjUgMTUuNTYzOSA2Ny41NDY1IDE2Ljk0NDYgNjYuMTY1OUwyNi4zODg3IDU2LjcyMTdDMjcuNzY5NCA1NS4zNDExIDI3Ljc2OTQgNTMuMTAyNSAyNi4zODg3IDUxLjcyMTlaTTI0LjE2NjYgNTMuOTQ0QzI0LjMyIDU0LjA5NzQgMjQuMzIgNTQuMzQ2MiAyNC4xNjY2IDU0LjQ5OTZMMTQuNzIyNCA2My45NDM3QzE0LjU2OSA2NC4wOTcxIDE0LjMyMDMgNjQuMDk3MSAxNC4xNjY5IDYzLjk0MzdMNC43MjI3NSA1NC40OTk2QzQuNTY5MzUgNTQuMzQ2MiA0LjU2OTM1IDU0LjA5NzQgNC43MjI3NSA1My45NDRMMTQuMTY2OSA0NC40OTk5QzE0LjMyMDMgNDQuMzQ2NSAxNC41NjkgNDQuMzQ2NSAxNC43MjI0IDQ0LjQ5OTlMMjQuMTY2NiA1My45NDRaIiBmaWxsPSIjMzMzNjNGIi8+CjxwYXRoIGQ9Ik0xNTUuMTY2IDBIMTM3Ljg4MlYxNy4yODQzSDE1NS4xNjZWMFoiIGZpbGw9IiNGQUU1NEUiLz4KPHBhdGggZmlsbC1ydWxlPSJldmVub2RkIiBjbGlwLXJ1bGU9ImV2ZW5vZGQiIGQ9Ik0xNDguMDk1IDMuOTI4MjJIMTM0LjczOUMxMzIuNzg3IDMuOTI4MjIgMTMxLjIwNCA1LjUxMTA4IDEzMS4yMDQgNy40NjM2NVYyMC44MTk3QzEzMS4yMDQgMjIuNzcyMyAxMzIuNzg3IDI0LjM1NTEgMTM0LjczOSAyNC4zNTUxSDE0OC4wOTVDMTUwLjA0OCAyNC4zNTUxIDE1MS42MzEgMjIuNzcyMyAxNTEuNjMxIDIwLjgxOTdWNy40NjM2NUMxNTEuNjMxIDUuNTExMDkgMTUwLjA0OCAzLjkyODIyIDE0OC4wOTUgMy45MjgyMlpNMTQ4LjA5NSA3LjA3MDgyQzE0OC4zMTIgNy4wNzA4MiAxNDguNDg4IDcuMjQ2NyAxNDguNDg4IDcuNDYzNjVWMjAuODE5N0MxNDguNDg4IDIxLjAzNjYgMTQ4LjMxMiAyMS4yMTI1IDE0OC4wOTUgMjEuMjEyNUgxMzQuNzM5QzEzNC41MjIgMjEuMjEyNSAxMzQuMzQ3IDIxLjAzNjYgMTM0LjM0NyAyMC44MTk3VjcuNDYzNjVDMTM0LjM0NyA3LjI0NjcgMTM0LjUyMiA3LjA3MDgyIDEzNC43MzkgNy4wNzA4MkgxNDguMDk1WiIgZmlsbD0iIzMzMzYzRiIvPgo8cGF0aCBkPSJNNjAuMDc4IDE2LjU0NEM2MC4wNzggMTcuMzk2NyA2MC43NjkzIDE4LjA4OCA2MS42MjIgMTguMDg4QzYyLjQ3NDcgMTguMDg4IDYzLjE2NiAxNy4zOTY3IDYzLjE2NiAxNi41NDRDNjMuMTY2IDE1LjY5MTMgNjIuNDc0NyAxNSA2MS42MjIgMTVDNjAuNzY5MyAxNSA2MC4wNzggMTUuNjkxMyA2MC4wNzggMTYuNTQ0WiIgZmlsbD0iIzMzMzYzRiIvPgo8cGF0aCBkPSJNNjAuMDc4IDIyLjEwMjVDNjAuMDc4IDIyLjk1NTIgNjAuNzY5MyAyMy42NDY1IDYxLjYyMiAyMy42NDY1QzYyLjQ3NDcgMjMuNjQ2NSA2My4xNjYgMjIuOTU1MiA2My4xNjYgMjIuMTAyNUM2My4xNjYgMjEuMjQ5OCA2Mi40NzQ3IDIwLjU1ODUgNjEuNjIyIDIwLjU1ODVDNjAuNzY5MyAyMC41NTg1IDYwLjA3OCAyMS4yNDk4IDYwLjA3OCAyMi4xMDI1WiIgZmlsbD0iIzMzMzYzRiIvPgo8cGF0aCBkPSJNNjAuMDc4IDI3LjY2MDhDNjAuMDc4IDI4LjUxMzYgNjAuNzY5MyAyOS4yMDQ4IDYxLjYyMiAyOS4yMDQ4QzYyLjQ3NDcgMjkuMjA0OCA2My4xNjYgMjguNTEzNiA2My4xNjYgMjcuNjYwOEM2My4xNjYgMjYuODA4MSA2Mi40NzQ3IDI2LjExNjggNjEuNjIyIDI2LjExNjhDNjAuNzY5MyAyNi4xMTY4IDYwLjA3OCAyNi44MDgxIDYwLjA3OCAyNy42NjA4WiIgZmlsbD0iIzMzMzYzRiIvPgo8cGF0aCBkPSJNNTQuNTE5NCAxNi41NDRDNTQuNTE5NCAxNy4zOTY3IDU1LjIxMDcgMTguMDg4IDU2LjA2MzQgMTguMDg4QzU2LjkxNjEgMTguMDg4IDU3LjYwNzQgMTcuMzk2NyA1Ny42MDc0IDE2LjU0NEM1Ny42MDc0IDE1LjY5MTMgNTYuOTE2MSAxNSA1Ni4wNjM0IDE1QzU1LjIxMDcgMTUgNTQuNTE5NCAxNS42OTEzIDU0LjUxOTQgMTYuNTQ0WiIgZmlsbD0iIzMzMzYzRiIvPgo8cGF0aCBkPSJNNTQuNTE5NCAyMi4xMDI1QzU0LjUxOTQgMjIuOTU1MiA1NS4yMTA3IDIzLjY0NjUgNTYuMDYzNCAyMy42NDY1QzU2LjkxNjEgMjMuNjQ2NSA1Ny42MDc0IDIyLjk1NTIgNTcuNjA3NCAyMi4xMDI1QzU3LjYwNzQgMjEuMjQ5OCA1Ni45MTYxIDIwLjU1ODUgNTYuMDYzNCAyMC41NTg1QzU1LjIxMDcgMjAuNTU4NSA1NC41MTk0IDIxLjI0OTggNTQuNTE5NCAyMi4xMDI1WiIgZmlsbD0iIzMzMzYzRiIvPgo8cGF0aCBkPSJNNTQuNTE5NCAyNy42NjA4QzU0LjUxOTQgMjguNTEzNiA1NS4yMTA3IDI5LjIwNDggNTYuMDYzNCAyOS4yMDQ4QzU2LjkxNjEgMjkuMjA0OCA1Ny42MDc0IDI4LjUxMzYgNTcuNjA3NCAyNy42NjA4QzU3LjYwNzQgMjYuODA4MSA1Ni45MTYxIDI2LjExNjggNTYuMDYzNCAyNi4xMTY4QzU1LjIxMDcgMjYuMTE2OCA1NC41MTk0IDI2LjgwODEgNTQuNTE5NCAyNy42NjA4WiIgZmlsbD0iIzMzMzYzRiIvPgo8cGF0aCBkPSJNNDguOTYwOCAxNi41NDRDNDguOTYwOCAxNy4zOTY3IDQ5LjY1MjEgMTguMDg4IDUwLjUwNDggMTguMDg4QzUxLjM1NzUgMTguMDg4IDUyLjA0ODggMTcuMzk2NyA1Mi4wNDg4IDE2LjU0NEM1Mi4wNDg4IDE1LjY5MTMgNTEuMzU3NSAxNSA1MC41MDQ4IDE1QzQ5LjY1MjEgMTUgNDguOTYwOCAxNS42OTEzIDQ4Ljk2MDggMTYuNTQ0WiIgZmlsbD0iIzMzMzYzRiIvPgo8cGF0aCBkPSJNNDguOTYwOCAyMi4xMDI1QzQ4Ljk2MDggMjIuOTU1MiA0OS42NTIxIDIzLjY0NjUgNTAuNTA0OCAyMy42NDY1QzUxLjM1NzUgMjMuNjQ2NSA1Mi4wNDg4IDIyLjk1NTIgNTIuMDQ4OCAyMi4xMDI1QzUyLjA0ODggMjEuMjQ5OCA1MS4zNTc1IDIwLjU1ODUgNTAuNTA0OCAyMC41NTg1QzQ5LjY1MjEgMjAuNTU4NSA0OC45NjA4IDIxLjI0OTggNDguOTYwOCAyMi4xMDI1WiIgZmlsbD0iIzMzMzYzRiIvPgo8cGF0aCBkPSJNNDguOTYwOCAyNy42NjA4QzQ4Ljk2MDggMjguNTEzNiA0OS42NTIxIDI5LjIwNDggNTAuNTA0OCAyOS4yMDQ4QzUxLjM1NzUgMjkuMjA0OCA1Mi4wNDg4IDI4LjUxMzYgNTIuMDQ4OCAyNy42NjA4QzUyLjA0ODggMjYuODA4MSA1MS4zNTc1IDI2LjExNjggNTAuNTA0OCAyNi4xMTY4QzQ5LjY1MjEgMjYuMTE2OCA0OC45NjA4IDI2LjgwODEgNDguOTYwOCAyNy42NjA4WiIgZmlsbD0iIzMzMzYzRiIvPgo8L3N2Zz4K"); */
-    /*     height: 71px; */
-    /*     width: 155px; */
-    /*     background-size: 155px; */
-    /*     @apply flex-shrink-0 me-20; */
-    /*     @apply self-start; */
-    /*     @apply xl:block hidden; */
-    /* } */
 
-    /* .social-icons-container { */
-    /*     @apply flex; */
-    /* } */
-    /* } */
-
-    & article {
-        @apply flex flex-row mb-48;
-    }
-
+    /* Where to start: four cards */
     & section.actions-section {
-        @apply flex mb-40;
-        @apply rounded-8 bg-backgroundColorA;
-
-        box-shadow: 0px 4px 42px rgba(var(--shadowColorMain), 0.15);
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 14px;
+        margin-bottom: 36px;
 
         & .action {
-            width: 25%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+            padding: 20px 16px 18px;
+            border: 1px solid var(--borderColorCard);
+            border-radius: 14px;
+            background: var(--backgroundColorA);
+            box-shadow: var(--box-shadow-card);
+            font-size: 15px;
+            font-weight: 600;
+            line-height: 1.35;
+            color: var(--textColor1);
+            text-align: center;
+            transition: border-color 0.15s, box-shadow 0.15s;
 
-            @apply bg-backgroundColorA;
-            @apply flex flex-col items-center justify-start;
-            @apply p-24 text-16 leading-150 text-center;
-            @apply border-e-1 border-borderColor7;
-
-            &:last-child {
-                @apply border-e-0;
-            }
-
-            &:hover {
-                box-shadow: var(--box-shadow-lgZ1);
-                @apply rounded-5;
-                @apply z-shadow border-transparent;
+            &:hover,
+            &:focus-visible {
+                border-color: var(--borderColorCardHover);
+                box-shadow: var(--box-shadow-card-hover);
+                outline: none;
             }
 
             & .c-icon {
-                height: 96px;
-                width: 96px;
-
-                @apply mb-12;
+                width: 72px;
+                height: 72px;
             }
         }
     }
-    & section.posts-section {
-        @apply flex flex-col mb-32;
 
-        & h2 {
-            @apply text-h3 mb-24;
-        }
+    & section.posts-section {
+        display: flex;
+        flex-direction: column;
+        margin-bottom: 36px;
+
         & .posts {
-            @apply grid gap-16 mb-24;
-            grid-template-columns: repeat(3, 1fr);
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 16px;
+            margin-bottom: 14px;
         }
         & .c-prominent-link {
-            @apply self-center;
+            align-self: flex-start;
+        }
+
+        /* The image runs to the card's edges, with the text padded below it */
+        & .c-blog-post {
+            display: flex;
+            flex-direction: column;
+            padding: 0 0 16px;
+            overflow: hidden;
+            border: 1px solid var(--borderColorCard);
+            border-radius: 14px;
+            box-shadow: var(--box-shadow-card);
+            transition: border-color 0.15s, box-shadow 0.15s;
+
+            &:hover,
+            &:focus-visible {
+                transform: none;
+                border-color: var(--borderColorCardHover);
+                box-shadow: var(--box-shadow-card-hover);
+                outline: none;
+            }
+
+            & .img {
+                margin-bottom: 14px;
+                border-radius: 0;
+                background-color: var(--backgroundColorD);
+            }
+            & .new,
+            & .title,
+            & .byline {
+                margin-inline: 16px;
+            }
+            & .new {
+                align-self: flex-start;
+                margin-bottom: 6px;
+                padding: 2px 8px;
+                border-radius: 6px;
+                background: var(--backgroundColorTagAmber);
+                font-family: inherit;
+                font-size: 12px;
+                font-weight: 600;
+                line-height: 1.5;
+                color: var(--textColorTagAmber);
+                text-transform: none;
+            }
+            & .title {
+                margin-bottom: 6px;
+                font-size: 16px;
+                font-weight: 700;
+                line-height: 1.35;
+            }
+            & .byline {
+                font-size: 13px;
+                font-weight: 500;
+                color: var(--textColor7);
+            }
         }
     }
+
+    /* New on Exercism: one card, with a divider between the updates */
     & section.activity-section {
-        & h2 {
-            @apply text-h3 mb-24;
+        & .updates {
+            padding: 8px 20px;
+            border: 1px solid var(--borderColorCard);
+            border-radius: 14px;
+            background: var(--backgroundColorA);
+            box-shadow: var(--box-shadow-card);
         }
         & .c-site-update {
-            max-width: 800px;
+            gap: 14px;
+            margin-bottom: 0;
+            padding-block: 14px;
+            border-bottom: 1px solid var(--borderColorDashboardDivider);
+
+            &:last-child {
+                border-bottom: none;
+            }
+            /* No timeline line between the icons */
+            &::before {
+                display: none;
+            }
+
+            & > .c-icon,
+            & > .c-exercise-icon,
+            & > .c-track-icon,
+            & > .c-concept-icon {
+                width: 40px;
+                height: 40px;
+                margin-inline-end: 0;
+            }
+        }
+        & .standard .info {
+            & .desc {
+                font-size: 15px;
+                line-height: 1.5;
+                color: var(--textColor5);
+
+                & em {
+                    font-weight: 600;
+                    color: var(--textColor1);
+                }
+                & a {
+                    border-bottom: none;
+                    font-weight: 600;
+                    color: var(--c-prominent-link-color);
+
+                    &:hover {
+                        text-decoration: underline;
+                        text-underline-offset: 3px;
+                    }
+                }
+            }
+            & time {
+                font-size: 13px;
+                font-weight: 500;
+                color: var(--textColor7);
+            }
+        }
+        & .c-faces {
+            height: 26px;
+
+            & .face {
+                &:not(:first-child) {
+                    margin-inline-start: -8px;
+                }
+                & .c-avatar,
+                &.c-avatar,
+                & .c-react-wrapper-user-identity-avatar {
+                    width: 26px;
+                    height: 26px;
+                    border: 2px solid var(--backgroundColorA);
+                }
+            }
+            /* Grows into a pill so "+12" fits */
+            & .counter {
+                width: auto;
+                min-width: 26px;
+                height: 26px;
+                margin-inline-start: -8px;
+                padding-inline: 5px;
+                border-radius: 13px;
+                font-size: 11px;
+            }
         }
     }
+
+    /* Your Tracks: cards like the Tracks page's */
     & section.tracks-section {
-        @apply mb-48;
+        margin-bottom: 36px;
 
         & .c-heading-with-count {
-            @apply mb-16;
+            margin-bottom: 14px;
+
+            & .--text {
+                margin-bottom: 0;
+                margin-inline-end: 10px;
+            }
+            & .--count {
+                display: inline-grid;
+                place-items: center;
+                min-width: 24px;
+                height: 24px;
+                padding: 0 7px;
+                border: none;
+                border-radius: 6px;
+                background: var(--backgroundColorTagPurple);
+                font-size: 13px;
+                font-weight: 600;
+                line-height: 1;
+                color: var(--textColorTagPurple);
+            }
         }
         & .tracks {
-            @apply mb-24;
+            display: grid;
+            gap: 10px;
+            margin-bottom: 14px;
 
             & .track {
-                @apply flex mb-16 items-center;
+                display: flex;
+                align-items: center;
+                gap: 14px;
+                padding: 14px 16px;
+                border: 1px solid var(--borderColorCard);
+                border-radius: 14px;
+                background: var(--backgroundColorA);
+                box-shadow: var(--box-shadow-card);
+                transition: border-color 0.15s, box-shadow 0.15s;
+
+                &:hover,
+                &:focus-visible {
+                    border-color: var(--borderColorCardHover);
+                    box-shadow: var(--box-shadow-card-hover);
+                    outline: none;
+                }
+
                 & .c-track-icon {
-                    @apply me-16 flex-shrink-0;
-                    height: 54px;
-                    width: 54px;
+                    flex-shrink: 0;
+                    width: 44px;
+                    height: 44px;
                 }
                 & .info {
-                    @apply flex flex-col flex-grow;
+                    display: flex;
+                    flex-direction: column;
+                    flex-grow: 1;
+                    min-width: 0;
 
                     & .title {
-                        @apply text-h5;
-                        @apply mb-8;
+                        font-size: 16px;
+                        font-weight: 700;
+                        line-height: 1.4;
+                        color: var(--textColor1);
                     }
 
                     & progress {
-                        @apply appearance-none w-100 rounded-8 overflow-hidden;
-                        @apply mb-8;
-                        height: 8px;
+                        display: block;
+                        width: 100%;
+                        height: 6px;
+                        margin: 6px 0 4px;
+                        overflow: hidden;
+                        border: none;
+                        border-radius: 3px;
+                        background: var(--backgroundColorProgressTrack);
+                        appearance: none;
 
                         &::-webkit-progress-bar {
-                            background: var(--backgroundColorI);
+                            border-radius: 3px;
+                            background: var(--backgroundColorProgressTrack);
                         }
-                        &[value] {
-                            &::-webkit-progress-value {
-                                background: var(--fillColorProgress);
-                            }
+                        &::-webkit-progress-value {
+                            border-radius: 3px;
+                            background: var(--fillColorProgressTrack);
+                        }
+                        &::-moz-progress-bar {
+                            border-radius: 3px;
+                            background: var(--fillColorProgressTrack);
                         }
                     }
                     & .counts {
-                        @apply text-textColor6 font-medium;
+                        font-size: 13px;
+                        font-weight: 500;
+                        color: var(--textColor7);
                     }
                 }
                 & .action-icon {
-                    @apply ms-60 text-textColor6;
-                    height: 16px;
+                    flex-shrink: 0;
                     width: 16px;
-                    @apply filter-textColor6;
-
-                    @media screen and (max-width: 768px) {
-                        @apply ms-16;
-                    }
+                    height: 16px;
+                    filter: var(--textColor7-filter);
                 }
             }
         }
     }
 
+    & .rhs > section.c-zero-section {
+        margin-bottom: 36px;
+    }
+
+    /* Mentoring: the discussions are rows in one card */
     & section.mentoring-section {
-        @apply mb-48;
+        margin-bottom: 36px;
+
+        & .header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 14px;
+
+            & h3 {
+                margin-bottom: 0;
+            }
+        }
 
         & .track-icons {
-            @apply relative flex;
+            position: relative;
+            display: flex;
+            margin-inline-start: auto;
 
             & .c-track-icon {
-                height: 32px;
-                width: 32px;
-                margin-inline-start: -12px;
+                width: 26px;
+                height: 26px;
+
+                &:not(:first-child) {
+                    margin-inline-start: -6px;
+                }
             }
         }
 
         & .discussions {
-            @apply mb-24 flex-col;
+            margin-bottom: 14px;
+            padding: 8px 18px;
+            border: 1px solid var(--borderColorCard);
+            border-radius: 14px;
+            background: var(--backgroundColorA);
+            box-shadow: var(--box-shadow-card);
+
             & .c-mentor-discussion-summary {
-                @apply mb-20;
-                .c-icon {
-                    @apply filter-textColor6;
+                gap: 12px;
+                padding-block: 12px;
+                border-bottom: 1px solid var(--borderColorDashboardDivider);
+
+                &:last-child {
+                    border-bottom: none;
+                }
+
+                & .c-avatar {
+                    width: 36px;
+                    height: 36px;
+                    margin-inline-end: 0;
+                }
+                & .info {
+                    flex-grow: 1;
+                    max-width: none;
+                    margin-inline-end: 0;
+                }
+                & .handle {
+                    font-size: 15px;
+                    font-weight: 600;
+                    color: var(--textColor1);
+                }
+                & .exercise {
+                    font-size: 13px;
+                    color: var(--textColor6);
+                }
+                & time {
+                    margin-inline-start: 0;
+                    font-size: 13px;
+                    font-weight: 500;
+                    color: var(--textColor7);
+                }
+                & .action-icon {
+                    margin-inline-start: 0;
+                    filter: var(--textColor7-filter);
+                }
+                &:hover .handle {
+                    color: var(--c-prominent-link-color);
                 }
             }
         }

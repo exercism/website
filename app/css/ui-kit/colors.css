@@ -337,6 +337,9 @@
     --borderColorEDInProgress: #c9d6ff;
     --backgroundColorTagGold: #ffefc2;
     --textColorTagGold: #8a5a00;
+    /* Dashboard: the journey link in the summary bar, and dividers between rows in a card */
+    --backgroundColorDashboardJourney: #f4f2fe;
+    --borderColorDashboardDivider: #eeedf6;
 
     /* Exercise cards: status colours, difficulty bars, icon ring and the recommended glow */
     --textColorExerciseCompleted: #349f7f;
@@ -633,6 +636,9 @@ body.namespace-.controller-insiders.theme-light,
     --borderColorEDInProgress: rgba(106, 147, 255, 0.45);
     --backgroundColorTagGold: rgba(255, 211, 143, 0.14);
     --textColorTagGold: #ffd38f;
+    /* Dashboard: the journey link in the summary bar, and dividers between rows in a card */
+    --backgroundColorDashboardJourney: rgba(169, 160, 228, 0.1);
+    --borderColorDashboardDivider: #3b374d;
 
     /* Exercise cards: status colours, difficulty bars, icon ring and the recommended glow */
     --textColorExerciseCompleted: #43b593;

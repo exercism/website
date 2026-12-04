@@ -185,7 +185,7 @@
     --backgroundColorExerciseStatusTagInProgress: theme(colors.veryLightBlue);
     --backgroundColorExerciseStatusTagLocked: theme(colors.veryLightBlue);
     --backgroundColorConceptMastered: theme(colors.veryLightGreen2);
-    --backgroundColorConceptLocked: theme(colors.lightGray);
+    --backgroundColorConceptLocked: #fafafd;
     --backgroundColorCompletedHeading: theme(colors.mediumGreen);
     --backgroundColorCReputation: var(--backgroundColorA);
     --backgroundColorEditorActiveLine: #e1ebff88;
@@ -341,6 +341,16 @@
     --backgroundColorDashboardJourney: #f4f2fe;
     --borderColorDashboardDivider: #eeedf6;
 
+    /* Concept map and concept pages: dividers, the tooltip's shadow, and mastered concepts in the one green */
+    --borderColorConceptDivider: #eeedf6;
+    --box-shadow-concept-tooltip: 0px 12px 32px 0px rgba(79, 72, 160, 0.18);
+    --borderColorConceptMastered: #349f7f;
+    --borderColorConceptMasteredDivider: rgba(52, 159, 127, 0.25);
+    --backgroundColorConceptMasteredHover: #e5f8f2;
+    --backgroundColorConceptMasteredHeading: #e3f5ee;
+    --borderColorConceptMasteredHeading: rgba(52, 159, 127, 0.22);
+    --textColorConceptMasteredHeading: #349f7f;
+
     /* Exercise cards: status colours, difficulty bars, icon ring and the recommended glow */
     --textColorExerciseCompleted: #349f7f;
     --textColorExerciseInProgress: #2e57e8;
@@ -459,9 +469,9 @@
     @apply text-textColor5 bg-backgroundColorB;
 
     --c-concept-map-line-complete: #64b294;
-    --c-concept-map-line-available: #dce3ef;
+    --c-concept-map-line-available: #b9b2ec;
     --c-concept-map-line-locked: #c9c8d7;
-    --c-concept-map-line-faded: #d2ddf3;
+    --c-concept-map-line-faded: #d9d5ec;
 }
 
 body.namespace-.controller-insiders.theme-light,
@@ -640,6 +650,16 @@ body.namespace-.controller-insiders.theme-light,
     --backgroundColorDashboardJourney: rgba(169, 160, 228, 0.1);
     --borderColorDashboardDivider: #3b374d;
 
+    /* Concept map and concept pages: dividers, the tooltip's shadow, and mastered concepts in the one green */
+    --borderColorConceptDivider: #3b374d;
+    --box-shadow-concept-tooltip: 0px 12px 32px 0px rgba(0, 0, 0, 0.5);
+    --borderColorConceptMastered: #43b593;
+    --borderColorConceptMasteredDivider: rgba(67, 181, 147, 0.3);
+    --backgroundColorConceptMasteredHover: rgba(67, 181, 147, 0.12);
+    --backgroundColorConceptMasteredHeading: rgba(67, 181, 147, 0.12);
+    --borderColorConceptMasteredHeading: rgba(67, 181, 147, 0.35);
+    --textColorConceptMasteredHeading: #43b593;
+
     /* Exercise cards: status colours, difficulty bars, icon ring and the recommended glow */
     --textColorExerciseCompleted: #43b593;
     --textColorExerciseInProgress: #7f9cff;
@@ -775,9 +795,9 @@ body.namespace-.controller-insiders.theme-light,
     @apply text-textColor5 bg-backgroundColorB;
 
     --c-concept-map-line-complete: #64b294;
-    --c-concept-map-line-available: #dce3ef77;
+    --c-concept-map-line-available: rgba(169, 160, 228, 0.45);
     --c-concept-map-line-locked: #c9c8d7;
-    --c-concept-map-line-faded: #d2ddf3;
+    --c-concept-map-line-faded: rgba(169, 160, 228, 0.25);
 
     --lockedColor: var(--backgroundColorEDAvailable);
 }

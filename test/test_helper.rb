@@ -45,21 +45,20 @@ if ENV["TEST_TIMINGS_FILE"]
   Minitest.extensions << "timings"
 end
 
-# With EXERCISM_TEST_SUFFIX set, every key this run writes to Redis gets the
-# suffix's namespace, so reset_redis! in one run can't delete another run's keys.
-# Each client is built once, because tests set expectations on it.
-if TestSuffix.redis_namespace
-  require 'redis/namespace'
+# Every key a test run writes to Redis goes under the run's namespace (see
+# lib/test_suffix.rb), so reset_redis! can clear it without touching
+# development's keys or another run's. Each client is built once, because
+# tests set expectations on it.
+require 'redis/namespace'
 
-  module Exercism
-    NAMESPACED_REDIS_CLIENTS = {} # rubocop:disable Style/MutableConstant
+module Exercism
+  NAMESPACED_REDIS_CLIENTS = {} # rubocop:disable Style/MutableConstant
 
-    class << self
-      %i[redis_tooling_client redis_git_cache_client redis_cache_client].each do |name|
-        client = instance_method(name)
-        define_method(name) do
-          NAMESPACED_REDIS_CLIENTS[name] ||= Redis::Namespace.new(TestSuffix.redis_namespace, redis: client.bind_call(self))
-        end
+  class << self
+    %i[redis_tooling_client redis_git_cache_client redis_cache_client].each do |name|
+      client = instance_method(name)
+      define_method(name) do
+        NAMESPACED_REDIS_CLIENTS[name] ||= Redis::Namespace.new(TestSuffix.redis_namespace, redis: client.bind_call(self))
       end
     end
   end
@@ -373,9 +372,8 @@ class ActiveSupport::TestCase
   end
 
   def reset_redis!
-    [Exercism.redis_tooling_client, Exercism.redis_cache_client].each do |redis|
-      keys = redis.keys("#{Exercism.env}:*")
-      redis.del(*keys) if keys.present?
+    [Exercism.redis_tooling_client, Exercism.redis_git_cache_client, Exercism.redis_cache_client].each do |redis|
+      redis.scan_each(match: "*", count: 1000).each_slice(1000) { |keys| redis.del(*keys) }
     end
   end
 

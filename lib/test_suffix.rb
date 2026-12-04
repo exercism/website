@@ -2,8 +2,8 @@ require 'digest'
 
 # Setting EXERCISM_TEST_SUFFIX (for example to the branch name) gives a test
 # run its own MySQL database and its own Redis namespace, so several checkouts
-# can run the tests at the same time. When it is unset, tests use
-# exercism_test and unprefixed Redis keys, as CI does.
+# can run the tests at the same time. When it is unset, tests use the
+# exercism_test database and the "test" Redis namespace, as CI does.
 module TestSuffix
   # MySQL names are limited to 64 characters, and "exercism_test_" takes 14.
   MAX_LENGTH = 40
@@ -18,5 +18,5 @@ module TestSuffix
   end
 
   def self.database_name = ["exercism_test", value].compact.join("_")
-  def self.redis_namespace = value && "test_#{value}"
+  def self.redis_namespace = ["test", value].compact.join("_")
 end

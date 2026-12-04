@@ -130,6 +130,9 @@ group :test do
 
   # Used for stripe mocking
   gem 'recursive-open-struct'
+
+  # Keeps each EXERCISM_TEST_SUFFIX run's Redis keys apart
+  gem 'redis-namespace'
 end
 
 gem 'addressable', '~> 2.7'

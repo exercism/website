@@ -62,6 +62,9 @@ GRANT ALL PRIVILEGES ON exercism_development.* TO 'exercism'@'localhost';
 CREATE DATABASE `exercism_test`;
 ALTER DATABASE `exercism_test` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 GRANT ALL PRIVILEGES ON `exercism_test`.* TO 'exercism'@'localhost';
+
+-- Lets EXERCISM_TEST_SUFFIX runs create their own test databases
+GRANT ALL PRIVILEGES ON `exercism\_test\_%`.* TO 'exercism'@'localhost';
 ```
 
 ### Running local AWS

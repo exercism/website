@@ -30,6 +30,7 @@
   CREATE DATABASE exercism_test;
   ALTER DATABASE exercism_test CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
   GRANT ALL PRIVILEGES ON exercism_test.* TO 'exercism'@'localhost';
+  GRANT ALL PRIVILEGES ON `exercism\_test\_%`.* TO 'exercism'@'localhost';
   ```
 
 - Start required Docker services:

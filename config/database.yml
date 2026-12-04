@@ -21,7 +21,7 @@ development:
 test:
   primary:
     <<: *default
-    database: exercism_test
+    database: <%= TestSuffix.database_name %>
 
 production:
   primary:

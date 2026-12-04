@@ -534,6 +534,8 @@ GEM
     redis-clustering (5.4.1)
       redis (= 5.4.1)
       redis-cluster-client (>= 0.10.0)
+    redis-namespace (1.11.0)
+      redis (>= 4)
     regexp_parser (2.13.4)
     reline (0.7.0)
       io-console (~> 0.5)
@@ -790,6 +792,7 @@ DEPENDENCIES
   recursive-open-struct
   redis (~> 5.1)
   redis-clustering (~> 5.1)
+  redis-namespace
   rest-client
   rubocop
   rubocop-minitest

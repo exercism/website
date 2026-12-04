@@ -14,7 +14,7 @@ export function TracksListSkeleton() {
 
 function SearchBar() {
   return (
-    <div className="flex items-center mb-32 py-12 px-32 bg-backgroundColorA shadow-card justify-center">
+    <div className="flex items-center mb-32 py-12 px-32 bg-backgroundColorA shadow-base justify-center">
       <Skeleton.Shape
         shape="rect"
         className="rounded-8 me-0 md:me-24 flex-grow"
@@ -41,7 +41,7 @@ function SearchBar() {
 
 function TrackCards() {
   return (
-    <div className="grid gap-16 grid-cols-1 lg:grid-cols-2 mxl:grid-cols-3 lg-container container">
+    <div className="tracks-list-skeleton-cards lg-container container">
       {repeatComponents({
         times: 6,
         render(index) {
@@ -54,7 +54,7 @@ function TrackCards() {
 
 function TrackCard() {
   return (
-    <div className="bg-backgroundColorA shadow-card rounded-14 border-1 border-borderColorCard flex gap-20 py-20 px-24">
+    <div className="tracks-list-skeleton-card">
       <Skeleton.Shape shape="hex" style={{ width: 80, height: 80 }} />
       <div className="flex flex-col w-100">
         <div className="flex items-center gap-6 mb-16 justify-between">

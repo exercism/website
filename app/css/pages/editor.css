@@ -54,6 +54,8 @@
     }
 }
 
+/* The maintainers' experimental editor still mounts the editor as a React
+   island. This keeps the island's loader in place while the editor loads. */
 .c-react-wrapper-editor {
     height: 100%;
     position: fixed;
@@ -69,7 +71,7 @@
    `position: fixed` at 100% height and never scrolls the body, so on this
    page that rule can only ever draw an empty, unusable track down the right
    edge. Reclaim the gutter here; every other page keeps the default. */
-body:has(.c-react-wrapper-editor) {
+body:has(#page-editor) {
     overflow-y: hidden;
 }
 
@@ -77,6 +79,8 @@ body:has(.c-react-wrapper-editor) {
     @apply fixed flex flex-col;
     width: 100%;
     height: 100%;
+    left: 0;
+    bottom: 0;
 
     & .editor-status {
         @apply font-medium text-textColor6 text-15 leading-150;

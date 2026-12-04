@@ -105,15 +105,19 @@ class ApplicationJobTest < ActiveJob::TestCase
   end
 
   test "Deserialization retries then runs if model appears successfully" do
-    user = create :user
-    user.destroy
-
-    # In a separate thread, recreate the user. This will happen in between the
-    # first deserialiation error and the second lookup check.
-    Thread.new do
-      sleep(0.2)
-      create :user, id: user.id, name: 'old'
+    # Don't sleep when testing things else we'll be here all day!
+    Mocha::Configuration.override(stubbing_non_public_method: :allow) do
+      ApplicationJob.any_instance.stubs(:sleep)
     end
+
+    user = create :user, name: 'old'
+
+    # The first lookup fails, as it would if the user hadn't been committed yet.
+    # The lookup in the retry loop and the retried job then both find the user.
+    # A second thread that creates the user could outlive the test and keep
+    # using its database connection, so the lookups are stubbed.
+    exception = ActiveRecord::RecordNotFound.new('', 'User', :id, user.id.to_s)
+    User.expects(:find).with(user.id.to_s).raises(exception).then.returns(user).times(3)
 
     perform_enqueued_jobs do
       TestDeserializationWithUserJob.perform_later(user)

@@ -269,3 +269,16 @@
         cursor: not-allowed;
     }
 }
+
+/* A button inside one of the new cards (such as a "Join the track" box) takes
+ * the soft control shadow instead of the heavier one above. The size classes
+ * set the shadow with two classes (.btn-primary.btn-m), so this matches them
+ * and wins by coming later. */
+.btn-soft,
+:is(.btn-xs, .btn-s, .btn-m, .btn-l).btn-soft {
+    box-shadow: var(--box-shadow-control);
+
+    &:hover {
+        box-shadow: var(--box-shadow-card-hover);
+    }
+}

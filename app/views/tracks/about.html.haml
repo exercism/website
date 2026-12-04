@@ -17,15 +17,15 @@
             - url = user_signed_in? ? join_track_path(@track) : User::GenerateNewSessionPath.(request, controller)
             - method = user_signed_in? ? :post : :get
             - elem = user_signed_in? ? :button_to : :link_to
-            = send(elem, url, method: method, class: "btn-primary btn-l mb-24 sm:mb-0 sm:me-24 w-100 sm:w-auto", rel: "nofollow") do
+            = send(elem, url, method: method, class: "btn-primary btn-l btn-soft mb-24 sm:mb-0 sm:me-24 w-100 sm:w-auto", rel: "nofollow") do
               = graphical_icon(:plus)
               %span= t('.header.join_track_button', track_title: @track.title)
 
             - if @track.course?
-              = link_to track_concepts_path(@track), class: "btn-secondary btn-l" do
+              = link_to track_concepts_path(@track), class: "btn-secondary btn-l btn-soft" do
                 = t('.header.explore_concepts_button')
             - else
-              = link_to track_exercises_path(@track), class: "btn-secondary btn-l" do
+              = link_to track_exercises_path(@track), class: "btn-secondary btn-l btn-soft" do
                 = t('.header.explore_exercises_button')
 
           - if @track.slug == "go"

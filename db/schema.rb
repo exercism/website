@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.1].define(version: 2026_12_03_010000) do
+ActiveRecord::Schema[7.1].define(version: 2026_12_03_020000) do
   create_table "active_storage_attachments", charset: "utf8mb4", collation: "utf8mb4_unicode_ci", force: :cascade do |t|
     t.string "name", null: false
     t.string "record_type", null: false
@@ -1879,11 +1879,8 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_03_010000) do
     t.string "location"
     t.string "pronouns"
     t.integer "reputation", default: 0, null: false
-    t.datetime "disabled_at"
     t.integer "flair", limit: 1
     t.integer "version", limit: 2, default: 0, null: false
-    t.datetime "shadow_banned_at"
-    t.bigint "shadow_banned_by_id"
     t.integer "moderation_status", limit: 1, default: 0, null: false
     t.index ["confirmation_token"], name: "index_users_on_confirmation_token", unique: true
     t.index ["created_at"], name: "index_users_on_created_at"

@@ -19,7 +19,7 @@ export const Difficulty = ({
       return (
         <div className={`c-difficulty-tag --easy ${sizeClassName}`}>
           <div className="icon"></div>
-          {t('difficulty.easy')}
+          {t('difficulty.practiceEasy')}
         </div>
       )
     case 'medium':
@@ -27,14 +27,14 @@ export const Difficulty = ({
         <div className={`c-difficulty-tag --medium ${sizeClassName}`}>
           <div className="icon"></div>
 
-          {t('difficulty.medium')}
+          {t('difficulty.practiceMedium')}
         </div>
       )
     case 'hard':
       return (
         <div className={`c-difficulty-tag --hard ${sizeClassName}`}>
           <div className="icon"></div>
-          {t('difficulty.hard')}
+          {t('difficulty.practiceHard')}
         </div>
       )
   }

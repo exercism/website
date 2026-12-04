@@ -97,7 +97,7 @@ const ReferenceElement = forwardRef<
       >
         <ExerciseIcon iconUrl={exercise.iconUrl} title={exercise.title} />
         {info}
-        {!exercise.isUnlocked && (
+        {!exercise.isUnlocked && isSkinny && (
           <GraphicalIcon
             icon="lock"
             className="--action-icon sm:block hidden"

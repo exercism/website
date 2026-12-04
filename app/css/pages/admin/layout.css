@@ -62,12 +62,12 @@
     }
 
     & ul {
-        @apply flex flex-col gap-2;
+        @apply flex flex-col;
     }
 
     & a {
         @apply flex items-center gap-12;
-        @apply py-8 px-12 rounded-8;
+        @apply py-6 px-12 rounded-8;
         @apply text-15 leading-150 font-medium text-textColor2;
 
         & .c-icon {

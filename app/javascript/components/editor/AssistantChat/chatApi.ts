@@ -226,6 +226,7 @@ async function handleStreamingResponse(
   let receivedSignature: SignatureData | null = null
 
   try {
+    // eslint-disable-next-line no-constant-condition -- read until the stream reports done
     while (true) {
       const { done, value } = await reader.read()
 

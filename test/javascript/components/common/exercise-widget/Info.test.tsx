@@ -242,7 +242,7 @@ test('renders type not difficulty if concept', async () => {
   render(<Info exercise={exercise} track={track} />)
 
   expect(screen.queryByText('Easy')).not.toBeInTheDocument()
-  expect(screen.queryByText('Learning Exercise')).toBeInTheDocument()
+  expect(screen.getByText('Learning Exercise')).toBeInTheDocument()
 })
 
 test('renders number of iterations when solution has more than 0', async () => {

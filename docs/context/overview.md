@@ -42,7 +42,7 @@ ALWAYS run before committing (for changed files only):
 
 ```bash
 bundle exec rubocop --except Metrics
-yarn test
+pnpm test
 bundle exec rails test:zeitwerk
 ```
 
@@ -50,7 +50,7 @@ bundle exec rails test:zeitwerk
 
 ### Build Timing - NEVER CANCEL
 
-- **Bundle install: 15-20 minutes** - Native extensions for grpc, skylight, commonmarker take time
+- **Bundle install: 15-20 minutes** - Native extensions for grpc and skylight take time
 - **Ruby test suite: 10-15 minutes** - Full suite with database operations
 - **System tests: 15-20 minutes** - Browser automation with Capybara/Selenium
 - **Asset builds: 2-5 minutes each** - CSS and JavaScript compilation
@@ -63,7 +63,7 @@ bundle exec rails test:zeitwerk
 
 ### Version Dependencies (CRITICAL)
 
-- **Ruby 3.4.4**: Exact version required - Gemfile.lock specifies this
+- **Ruby 4.0.7**: Exact version required - Gemfile.lock specifies this
 - **Node.js 20+**: Required for esbuild and modern JS features
 - **MySQL 5.7**: Database schema depends on this version
 - **Bundler 2.6.9**: Locked version in Gemfile.lock
@@ -150,7 +150,7 @@ Regular Rails routes for user-facing web pages, authentication flows, webhooks, 
 ### Asset Issues
 
 - Clear assets: `rm -rf .built-assets/`
-- Rebuild: `yarn build:css && yarn build`
+- Rebuild: `pnpm build:css && pnpm build`
 
 ### Service Issues
 
@@ -160,10 +160,10 @@ Regular Rails routes for user-facing web pages, authentication flows, webhooks, 
 
 ### Common Error Patterns
 
-- "Ruby version mismatch": Install Ruby 3.4.4 exactly
+- "Ruby version mismatch": Install Ruby 4.0.7 exactly
 - "NPM authentication failed": Need NPM_TOKEN for private packages
 - "Database connection failed": Check MySQL service and credentials
-- "Asset compilation failed": Ensure Node.js and Yarn versions are compatible
+- "Asset compilation failed": Ensure Node.js and pnpm versions are compatible
 
 This setup is complex but necessary for the full Exercism platform. When in doubt, refer to the CI configuration in `.github/workflows/tests.yml` for authoritative build commands and timing expectations.
 

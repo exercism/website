@@ -6,6 +6,7 @@ require 'mocha/minitest'
 require 'minitest/pride'
 require 'webmock/minitest'
 require 'minitest/retry'
+require 'inertia_rails/minitest'
 require_relative './helpers/turbo_assertions_helper'
 require 'generate_js_config'
 
@@ -18,6 +19,7 @@ GenerateJSConfig.generate!
 # but locally when running single tests, we might need this intead
 `bundle exec rake css:build` unless File.exist?(Rails.root / '.built-assets' / 'website.css')
 `bundle exec rake javascript:build` unless File.exist?(Rails.root / '.built-assets' / 'test.js')
+`bin/vite build` unless File.exist?(Rails.root / 'public' / 'assets' / 'vite-test' / '.vite' / 'manifest.json')
 
 # Handle flakey tests in CI
 Minitest::Retry.use!(retry_count: 3) if ENV["EXERCISM_CI"]

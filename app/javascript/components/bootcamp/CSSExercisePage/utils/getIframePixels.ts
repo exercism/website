@@ -2,7 +2,7 @@
 import { toCanvas, toSvg } from '@exercism/html-to-image'
 
 export async function getIframePixels(
-  iframeRef: React.RefObject<HTMLIFrameElement>
+  iframeRef: React.RefObject<HTMLIFrameElement | null>
 ): Promise<Uint8ClampedArray | null> {
   const iframe = iframeRef.current
   if (!iframe) {
@@ -36,7 +36,7 @@ export async function getIframePixels(
     style.innerHTML += `}`
 
     // Parse decoded into an SVG element
-    let decoded = decodeURIComponent(encodedSvg.split(',')[1])
+    const decoded = decodeURIComponent(encodedSvg.split(',')[1])
     const decodedElem = document.createElement('div')
     decodedElem.innerHTML = decoded
     const svg = decodedElem.firstChild! as SVGElement
@@ -56,7 +56,7 @@ export async function getIframePixels(
     foreignObject.appendChild(bodyWrapper)
 
     // TODO: toCanvas expects an html element, but we have an SVG element - maybe do something about it?
-    // @ts-expect-error
+    // @ts-expect-error: toCanvas is typed for HTMLElement but svg is an SVGElement
     const canvas = await toCanvas(svg, {
       width: iframe.clientWidth,
       height: iframe.clientHeight,

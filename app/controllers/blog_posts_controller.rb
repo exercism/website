@@ -4,6 +4,8 @@ class BlogPostsController < ApplicationController
   def index
     @posts = BlogPost.published.ordered_by_recency.includes(:author).page(params[:page]).per(13)
 
+    return render_404 if @posts.empty? && @posts.current_page > 1
+
     respond_to do |format|
       format.html
       format.rss do

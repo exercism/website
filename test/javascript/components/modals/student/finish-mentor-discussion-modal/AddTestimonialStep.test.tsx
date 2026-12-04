@@ -111,7 +111,7 @@ test('shows loading message', async () => {
 
   expect(await screen.findByText('Loading')).toBeInTheDocument()
 
-  await waitForElementToBeRemoved(() => screen.getByText('Loading'))
+  await waitForElementToBeRemoved(() => screen.queryByText('Loading'))
 })
 
 test('shows error message', async () => {

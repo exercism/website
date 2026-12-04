@@ -475,13 +475,16 @@ body.namespace-tracks.controller-exercises.action-show {
     }
 }
 
+/* The advert floats over the top of the page, so on small screens it would
+   cover the breadcrumbs and header. There's no room for it there, so we hide it. */
 #page-exercise-show.has-advert,
 #page-concept-show.has-advert {
     .c-react-wrapper-student-update-exercise-notice,
     .c-completed-exercise-heading {
-        max-width: calc(100% - 340px);
+        @apply lg:max-w-[calc(100%-340px)];
     }
     .c-perk-a {
+        @apply hidden lg:flex;
         @apply absolute top-20;
         right: var(--container-padding-x);
         width: var(--c-perk-a-width);

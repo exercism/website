@@ -69,11 +69,7 @@ test('focuses text editor when expanded', async () => {
 
   await screen.findByTestId('markdown-editor')
 
-  const editor = document.querySelector('.CodeMirror')
-  expect(editor).toHaveAttribute(
-    'class',
-    'CodeMirror cm-s-easymde CodeMirror-wrap CodeMirror-focused'
-  )
+  expect(screen.getByRole('textbox')).toHaveFocus()
 })
 
 test('does not focus text editor compressed', async () => {
@@ -93,9 +89,5 @@ test('does not focus text editor compressed', async () => {
 
   userEvent.click(await screen.findByTestId('markdown-editor'))
 
-  const editor = document.querySelector('.CodeMirror')
-  expect(editor).toHaveAttribute(
-    'class',
-    'CodeMirror cm-s-easymde CodeMirror-wrap'
-  )
+  expect(screen.getByRole('textbox')).not.toHaveFocus()
 })

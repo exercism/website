@@ -11,8 +11,7 @@ export type GameInstance = Jiki.Instance & {
   paddle: PaddleInstance
 }
 
-function fn(this: BreakoutExercise) {
-  const exercise = this
+function fn(exercise: BreakoutExercise) {
   const Block = buildBlock(exercise)
   const Ball = buildBall(exercise)
   const Paddle = buildPaddle(exercise)
@@ -72,5 +71,5 @@ function fn(this: BreakoutExercise) {
 }
 
 export function buildGame(binder: any) {
-  return fn.bind(binder)()
+  return fn(binder)
 }

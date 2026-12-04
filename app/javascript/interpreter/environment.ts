@@ -41,7 +41,9 @@ export class Environment {
     // make use of the didYouMean function
     try {
       if (this.enclosing !== null) return this.enclosing.get(name)
-    } catch (e) {}
+    } catch (e) {
+      // Treat a failed lookup in an enclosing scope as not found
+    }
   }
 
   public updateVariable(name: Token, value: any): void {
@@ -57,40 +59,29 @@ export class Environment {
   }
 
   public variables(): Record<string, any> {
-    let current: Environment | null = this
-    let vars: any = {}
-
-    while (current != null) {
-      for (const [key, value] of this.values) {
-        if (key in vars) continue
-        if (value instanceof Jiki.Class) continue
-        if (isCallable(value)) continue
-
-        vars[key] = value
-      }
-
-      current = current.enclosing
-    }
-
-    return vars
+    return this.collectValues((value) => !isCallable(value))
   }
 
   public functions(): Record<string, Callable> {
-    let current: Environment | null = this
-    let functions: any = {}
+    return this.collectValues((value) => isCallable(value))
+  }
 
-    while (current != null) {
-      for (const [key, value] of this.values) {
-        if (key in functions) continue
-        if (value instanceof Jiki.Class) continue
-        if (!isCallable(value)) continue
+  // Walks out through the enclosing scopes, so an inner name shadows an
+  // outer one. Classes are left out of both lists.
+  private collectValues(
+    include: (value: any) => boolean,
+    collected: Record<string, any> = {}
+  ): Record<string, any> {
+    for (const [key, value] of this.values) {
+      if (key in collected) continue
+      if (value instanceof Jiki.Class) continue
+      if (!include(value)) continue
 
-        functions[key] = value
-      }
-
-      current = current.enclosing
+      collected[key] = value
     }
 
-    return functions
+    return this.enclosing
+      ? this.enclosing.collectValues(include, collected)
+      : collected
   }
 }

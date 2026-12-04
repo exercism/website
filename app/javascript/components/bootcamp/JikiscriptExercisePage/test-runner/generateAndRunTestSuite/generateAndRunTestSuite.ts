@@ -1,4 +1,4 @@
-import { describe } from '..'
+import { describe as describeSuite } from '..'
 import exerciseMap, {
   type Project,
 } from '@/components/bootcamp/JikiscriptExercisePage/utils/exerciseMap'
@@ -19,17 +19,24 @@ export async function generateAndRunTestSuite(
   editorView: EditorView | null,
   language: Exercise['language']
 ) {
-  return await describe(options.config.title, async (test) => {
+  return await describeSuite(options.config.title, async (runTest) => {
     let project: Project | undefined
     if (options.config.projectType) {
       project = exerciseMap.get(options.config.projectType)
     }
 
-    await mapTasks(test, options, editorView, stateSetters, language, project)
+    await mapTasks(
+      runTest,
+      options,
+      editorView,
+      stateSetters,
+      language,
+      project
+    )
   })
 }
 const mapTasks = async (
-  test,
+  runTest,
   options,
   editorView,
   stateSetters,
@@ -38,7 +45,7 @@ const mapTasks = async (
 ) => {
   for (const taskData of options.tasks) {
     for (const testData of taskData.tests) {
-      await test(testData.name, testData.descriptionHtml, async () => {
+      await runTest(testData.name, testData.descriptionHtml, async () => {
         const result = await execTest(
           testData,
           options,

@@ -36,14 +36,7 @@ export const SingleSelect = <T extends unknown>({
     },
     {
       placement: 'bottom-start',
-      modifiers: [
-        {
-          name: 'offset',
-          options: {
-            offset: [0, 8],
-          },
-        },
-      ],
+      offset: 8,
     }
   )
   const handleChange = useCallback(

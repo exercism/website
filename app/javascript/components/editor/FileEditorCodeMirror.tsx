@@ -3,6 +3,7 @@ import React, {
   useRef,
   useState,
   useEffect,
+  useMemo,
   createContext,
   Suspense,
 } from 'react'
@@ -14,6 +15,7 @@ import { EditorSettings } from '../editor/types'
 import { LegacyFileBanner } from './LegacyFileBanner'
 import { RenderLoader } from '@/components/common'
 import { useDeepMemo } from '@/hooks/use-deep-memo'
+import { runTestsKeyBinding } from './runTestsShortcut'
 const CodeMirror = lazy(() => import('../misc/CodeMirror'))
 
 export type FileEditorHandle = {
@@ -27,13 +29,7 @@ export const TabsContext = createContext<TabContext>({
   switchToTab: () => null,
 })
 
-export function FileEditorCodeMirror({
-  language,
-  editorDidMount,
-  files: defaultFiles,
-  settings,
-  readonly,
-}: {
+type FileEditorCodeMirrorProps = {
   editorDidMount: (editor: FileEditorHandle) => void
   language: string
   onRunTests: () => void
@@ -41,15 +37,41 @@ export function FileEditorCodeMirror({
   settings: EditorSettings
   files: File[]
   readonly: boolean
-}): JSX.Element | null {
-  if (!defaultFiles || defaultFiles.length === 0) {
+}
+
+export function FileEditorCodeMirror(
+  props: FileEditorCodeMirrorProps
+): JSX.Element | null {
+  if (!props.files || props.files.length === 0) {
     return null
   }
 
+  return <FileEditorCodeMirrorWithFiles {...props} />
+}
+
+// Split out so its hooks always run: FileEditorCodeMirror returns early
+// when there are no files.
+function FileEditorCodeMirrorWithFiles({
+  language,
+  editorDidMount,
+  files: defaultFiles,
+  settings,
+  readonly,
+  onRunTests,
+}: FileEditorCodeMirrorProps): JSX.Element {
   const [files, setFiles] = useState(defaultFiles)
   const [tab, setTab] = useState(files[0].filename)
   const containerRef = useRef<HTMLDivElement>(null)
   const editorRefs = useRef<Record<string, Handler>>({})
+
+  // Read the latest handler through a ref so the keymap stays the same
+  // object and CodeMirror isn't reconfigured on every render.
+  const onRunTestsRef = useRef(onRunTests)
+  onRunTestsRef.current = onRunTests
+  const commands = useMemo(
+    () => [runTestsKeyBinding(() => onRunTestsRef.current())],
+    []
+  )
 
   const cachedFiles = useDeepMemo(files)
   useEffect(() => {
@@ -167,10 +189,11 @@ export function FileEditorCodeMirror({
                 wrap={settings.wrap !== 'off'}
                 isTabCaptured={settings.tabBehavior === 'captured'}
                 theme={settings.theme || 'light'}
+                keybindings={settings.keybindings}
                 readonly={
                   readonly || file.type === 'legacy' || file.type === 'readonly'
                 }
-                commands={[]}
+                commands={commands}
               />
             </Suspense>
           </Tab.Panel>

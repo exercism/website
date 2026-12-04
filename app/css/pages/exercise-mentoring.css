@@ -2,23 +2,25 @@
 
 #page-exercise-mentoring {
     & > .container {
-        @apply flex items-start;
+        /* Below lg there's no room for two columns, so the cards stack. */
+        @apply flex flex-col lg:flex-row lg:items-start;
 
         & > .lhs {
-            @apply flex flex-col w-arbitary flex-grow;
+            @apply flex flex-col w-full lg:w-arbitary flex-grow;
 
             & > .introduction {
                 @apply flex-grow;
                 @apply shadow-lgZ1 rounded-8 bg-backgroundColorA;
-                @apply py-24 px-32 mb-32;
+                @apply py-24 px-16 md:px-32 mb-32;
 
                 & .header {
                     @apply flex items-start;
 
+                    /* The graphic squeezes the text on phones, so we hide it. */
                     & > .c-icon {
                         height: 110px;
                         width: 110px;
-                        @apply ms-48;
+                        @apply hidden md:block ms-48;
                     }
 
                     & h2 {
@@ -51,7 +53,7 @@
                         @apply text-h4 mb-12;
                     }
                     & .points {
-                        @apply grid grid-cols-2 gap-x-48 gap-y-24;
+                        @apply grid grid-cols-1 md:grid-cols-2 gap-x-48 gap-y-24;
                         & .point {
                             & h4 {
                                 @apply text-h6 mb-4;
@@ -190,10 +192,10 @@
             }
         }
         & > .rhs {
-            @apply w-1-3 flex-shrink-0 ms-32;
+            @apply w-full lg:w-1-3 flex-shrink-0 lg:ms-32;
 
             & .personal-mentoring {
-                @apply shadow-lg py-20 px-32 rounded-8;
+                @apply shadow-lg py-20 px-16 md:px-32 rounded-8;
                 & .c-alert {
                     @apply mb-20;
                 }

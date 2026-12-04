@@ -119,7 +119,7 @@ describe('interpret', () => {
     })
   })
   describe('pass by reference', () => {
-    xtest('custom type', () => {
+    test.skip('custom type', () => {
       class MutableNumber extends Jiki.Instance {
         public methods: Map<string, Jiki.Method> = new Map()
         constructor(public value: number) {

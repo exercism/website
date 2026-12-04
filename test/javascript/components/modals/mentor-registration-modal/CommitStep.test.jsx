@@ -1,5 +1,5 @@
 import React from 'react'
-import { act, screen, waitFor } from '@testing-library/react'
+import { screen, waitFor } from '@testing-library/react'
 import { render } from '../../../test-utils'
 import '@testing-library/jest-dom/extend-expect'
 import { CommitStep } from '../../../../../app/javascript/components/modals/mentor-registration-modal/CommitStep'
@@ -78,13 +78,13 @@ test('continue and back button are disabled while request is sending', async () 
       name: /Not use Exercism to promote personal agendas/,
     })
   )
-  await act(async () => {
-    userEvent.click(await screen.findByRole('button', { name: /Continue/ }))
-  })
+  userEvent.click(await screen.findByRole('button', { name: /Continue/ }))
   await awaitPopper()
 
   await waitFor(() => {
     expect(screen.getByRole('button', { name: /Continue/ })).toBeDisabled()
+  })
+  await waitFor(() => {
     expect(screen.getByRole('button', { name: /Back/ })).toBeDisabled()
   })
 

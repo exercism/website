@@ -158,12 +158,16 @@ class TrackTest < ActiveSupport::TestCase
   test "accessible_by? on inactive track" do
     track = create :track, active: false
     user = create :user, roles: []
+    staff = create :user, roles: [:staff]
     maintainer = create :user, roles: [:maintainer]
+    maintainer_admin = create :user, roles: [:maintainer_admin]
     admin = create :user, roles: [:admin]
 
     refute track.accessible_by?(nil)
     refute track.accessible_by?(user)
+    refute track.accessible_by?(staff)
     assert track.accessible_by?(maintainer)
+    assert track.accessible_by?(maintainer_admin)
     assert track.accessible_by?(admin)
   end
 
@@ -224,6 +228,7 @@ class TrackTest < ActiveSupport::TestCase
     ["exercism/codemirror-lang-moonscript", "moonscript"],
     ["exercism/codemirror-lang-phix", "phix"],
     ["exercism/codemirror-lang-gleam", "gleam"],
+    ["exercism/codemirror-lang-lean", "lean"],
     ["exercism/codemirror-lang-wren", "wren"],
     ["exercism/codemirror-lang-elixir", "elixir"],
     ["exercism/highlightjs-arturo", "arturo"],

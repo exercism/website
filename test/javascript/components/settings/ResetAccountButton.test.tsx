@@ -3,7 +3,6 @@ import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import '@testing-library/jest-dom/extend-expect'
 import { default as ResetAccountButton } from '@/components/settings/ResetAccountButton'
-import { act } from 'react-dom/test-utils'
 import { TestQueryCache } from '../../support/TestQueryCache'
 import { queryClient } from '../../setupTests'
 
@@ -14,10 +13,8 @@ test('closes modal when clicking on cancel', async () => {
     </TestQueryCache>
   )
 
-  act(() =>
-    userEvent.click(screen.getByRole('button', { name: 'Reset account' }))
-  )
-  act(() => userEvent.click(screen.getByRole('button', { name: 'Cancel' })))
+  userEvent.click(screen.getByRole('button', { name: 'Reset account' }))
+  userEvent.click(screen.getByRole('button', { name: 'Cancel' }))
 
   expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
 })

@@ -1,7 +1,7 @@
 import React from 'react'
 
 export function renderLog(logArgs: unknown[]) {
-  let line = logArgs
+  const line = logArgs
     .map((arg) => {
       const type = typeof arg
 
@@ -13,7 +13,7 @@ export function renderLog(logArgs: unknown[]) {
       if (type === 'bigint') return `${arg.toString()}n`
       if (type === 'symbol') return arg.toString()
       if (type === 'function') {
-        const name = (arg as Function).name
+        const name = (arg as (...args: unknown[]) => unknown).name
         return `[Function${name ? `: ${name}` : ''}]`
       }
 

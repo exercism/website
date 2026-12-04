@@ -5,6 +5,22 @@ import { GraphicalIcon, Tab } from '../../common'
 import { TabsContext } from '../../Editor'
 import { useAppTranslation } from '@/i18n/useAppTranslation'
 import { Trans } from 'react-i18next'
+import { RunTestsShortcutKeys } from '../RunTestsShortcutKeys'
+
+// Trans passes the translated "Run tests" in as children, so the shortcut
+// keys can follow it inside the button without changing the sentence.
+const RunTestsPromptButton = ({
+  onClick,
+  children,
+}: {
+  onClick: () => void
+  children?: React.ReactNode
+}) => (
+  <button className="btn-keyboard-shortcut" type="button" onClick={onClick}>
+    <span>{children}</span>
+    <RunTestsShortcutKeys className="--kb" />
+  </button>
+)
 
 export const ResultsPanel = ({
   submission,
@@ -57,9 +73,8 @@ export const ResultsPanel = ({
               ns="components/editor/panels"
               i18nKey="resultsPanel.runTestsToCheckYourCode"
               components={[
-                <button
-                  className="btn-keyboard-shortcut"
-                  type="button"
+                <RunTestsPromptButton
+                  key="runTestsButton"
                   onClick={onRunTests}
                 />,
               ]}

@@ -31,7 +31,7 @@ You need the following installed:
 
 The main dependencies can be installed via homebrew
 
-- `brew install libgit2 cmake pkg-config anycable-go hivemind node yarn`
+- `brew install libgit2 cmake pkg-config anycable-go hivemind node pnpm`
 
 #### Unix-specific
 
@@ -41,7 +41,7 @@ For example, for Ubuntu you'll need to install:
 
 `sudo apt-get install software-properties-common libmariadb-dev cmake ruby-dev ruby-bundler ruby-railties`
 
-You'll also need to install [nodejs](https://nodejs.org/en/download/) and [yarn](https://yarnpkg.com/getting-started/install).
+You'll also need to install [nodejs](https://nodejs.org/en/download/) and [pnpm](https://pnpm.io/installation) (version 12 or later). `package.json` pins the exact pnpm version the project uses.
 
 #### Windows-specific
 
@@ -163,7 +163,7 @@ bundle exec rails test
 ##### Run tests:
 
 ```
-yarn test [path/to/file]
+pnpm test [path/to/file]
 ```
 
 > Omit path to run all tests
@@ -171,7 +171,7 @@ yarn test [path/to/file]
 ##### Update snapshots:
 
 ```
-yarn test [path/to/file] -- -u
+pnpm test [path/to/file] -u
 ```
 
 > Omit path to update all snapshots

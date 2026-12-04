@@ -12,7 +12,6 @@ import { Submission, Assignment, EditorSettings } from './types'
 
 export type EditorFeatures = {
   theme: boolean
-  keybindings: boolean
 }
 
 export type TaskContext = {

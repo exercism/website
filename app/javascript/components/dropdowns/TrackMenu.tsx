@@ -39,14 +39,7 @@ export default function TrackMenu({
     open,
   } = useDropdown(5, undefined, {
     placement: 'bottom-start',
-    modifiers: [
-      {
-        name: 'offset',
-        options: {
-          offset: [0, 8],
-        },
-      },
-    ],
+    offset: 8,
   })
 
   return (

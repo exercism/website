@@ -21,10 +21,10 @@ jobs:
     timeout-minutes: 30
 
     steps:
-      - uses: actions/checkout@8e5e7e5ab8b370d6c329ec480221332ada57f0ab
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Set up Ruby
-        uses: ruby/setup-ruby@13e7a03dc3ac6c3798f4570bfead2aed4d96abfb
+        uses: ruby/setup-ruby@13841a643d859a0b8166ebb0211afbf488121be4
         with:
           ruby-version: .ruby-version
 
@@ -57,32 +57,45 @@ jobs:
     steps:
       ###
       # Checkout using GitHub's checkout action
-      - uses: actions/checkout@8e5e7e5ab8b370d6c329ec480221332ada57f0ab
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       ###
 
-      # Caching using GitHub's caching action
-      # https://github.com/actions/cache/blob/main/examples.md#node---yarn
-      - name: Get yarn cache directory path
-        id: yarn-cache-dir-path
-        run: echo "dir=$(yarn cache dir)" >> $GITHUB_OUTPUT
-
-      - name: Cache yarn
-        uses: actions/cache@0c907a75c2c80ebcb7f088228285e798b750cf8f
-        id: yarn-cache
+      # Installs the pnpm version pinned in package.json, restores pnpm's
+      # store from the cache and runs `pnpm install --frozen-lockfile`.
+      - name: Install JS dependencies
+        uses: pnpm/setup@731dfb6463bbd11c11fd0ee11fe00ed0e36d48a1 # v3.2.0
         with:
-          path: ${{ steps.yarn-cache-dir-path.outputs.dir }}
-          key: ${{ runner.os }}-yarn-${{ hashFiles('**/yarn.lock') }}
-          restore-keys: |
-            ${{ runner.os }}-yarn-
-      ###
-      # Install yarn dependencies
-      - name: Install dependencies
-        run: yarn install
+          cache: true
+          require-lockfile: true
 
       ###
       # Run the tests
       - name: Run JS tests
-        run: yarn test
+        run: pnpm test
+
+  ####################
+  ##### ESLINT #######
+  ####################
+  eslint:
+    if: github.repository == 'exercism/website'
+
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      # Installs the pnpm version pinned in package.json, restores pnpm's
+      # store from the cache and runs `pnpm install --frozen-lockfile`.
+      - name: Install JS dependencies
+        uses: pnpm/setup@731dfb6463bbd11c11fd0ee11fe00ed0e36d48a1 # v3.2.0
+        with:
+          cache: true
+          require-lockfile: true
+
+      # Covers the same folders as the pre-commit hook (bin/eslint-quick).
+      # ESLint only fails on errors, so existing warnings don't block a PR.
+      - name: Run ESLint
+        run: pnpm exec eslint app/javascript test/javascript --ext .js,.jsx,.ts,.tsx
 
   ########################
   ##### I18N NAMESPACES ##
@@ -93,26 +106,18 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@8e5e7e5ab8b370d6c329ec480221332ada57f0ab
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      - name: Get yarn cache directory path
-        id: yarn-cache-dir-path
-        run: echo "dir=$(yarn cache dir)" >> $GITHUB_OUTPUT
-
-      - name: Cache yarn
-        uses: actions/cache@0c907a75c2c80ebcb7f088228285e798b750cf8f
-        id: yarn-cache
+      # Installs the pnpm version pinned in package.json, restores pnpm's
+      # store from the cache and runs `pnpm install --frozen-lockfile`.
+      - name: Install JS dependencies
+        uses: pnpm/setup@731dfb6463bbd11c11fd0ee11fe00ed0e36d48a1 # v3.2.0
         with:
-          path: ${{ steps.yarn-cache-dir-path.outputs.dir }}
-          key: ${{ runner.os }}-yarn-${{ hashFiles('**/yarn.lock') }}
-          restore-keys: |
-            ${{ runner.os }}-yarn-
-
-      - name: Install dependencies
-        run: yarn install
+          cache: true
+          require-lockfile: true
 
       - name: Check i18n namespaces
-        run: yarn i18n-check
+        run: pnpm i18n-check
 
   #####################
   ##### RUBY TESTS ####
@@ -126,7 +131,7 @@ jobs:
       matrix: ${{ steps.test-files.outputs.matrix }}
 
     steps:
-      - uses: actions/checkout@8e5e7e5ab8b370d6c329ec480221332ada57f0ab
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - id: test-files
         env:
@@ -144,22 +149,22 @@ jobs:
       matrix: ${{ fromJson(needs.ruby-test-files.outputs.matrix) }}
 
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
+    timeout-minutes: 10
     steps:
       - name: Checkout code
-        uses: actions/checkout@8e5e7e5ab8b370d6c329ec480221332ada57f0ab
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Start services
         run: .github/scripts/start-services.sh
 
       - name: Set up Ruby
-        uses: ruby/setup-ruby@13e7a03dc3ac6c3798f4570bfead2aed4d96abfb
+        uses: ruby/setup-ruby@13841a643d859a0b8166ebb0211afbf488121be4
         with:
           ruby-version: .ruby-version
           bundler-cache: true
 
       - name: Install packages
-        uses: awalsh128/cache-apt-pkgs-action@7ca5f46d061ad9aa95863cd9b214dd48edef361d
+        uses: awalsh128/cache-apt-pkgs-action@54581a8d1a80cd2e5c3a14980b06d1d12531a9a0 # v2.0.1
         with:
           packages: graphicsmagick libvips
           version: 1.0
@@ -201,7 +206,7 @@ jobs:
 
       - name: Upload test timings
         if: always()
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: test-timings-${{ strategy.job-index }}-ruby
           path: test-timings.json
@@ -225,7 +230,7 @@ jobs:
       matrix: ${{ steps.test-files.outputs.matrix }}
 
     steps:
-      - uses: actions/checkout@8e5e7e5ab8b370d6c329ec480221332ada57f0ab
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - id: test-files
         env:
@@ -248,7 +253,7 @@ jobs:
     steps:
       ###
       # Checkout using GitHub's checkout action
-      - uses: actions/checkout@8e5e7e5ab8b370d6c329ec480221332ada57f0ab
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Start services
         run: .github/scripts/start-services.sh
@@ -256,13 +261,13 @@ jobs:
       ###
       # Setup Ruby - this needs to match the version in the Gemfile
       - name: Set up Ruby
-        uses: ruby/setup-ruby@13e7a03dc3ac6c3798f4570bfead2aed4d96abfb
+        uses: ruby/setup-ruby@13841a643d859a0b8166ebb0211afbf488121be4
         with:
           ruby-version: .ruby-version
           bundler-cache: true
 
       - name: Install packages
-        uses: awalsh128/cache-apt-pkgs-action@7ca5f46d061ad9aa95863cd9b214dd48edef361d
+        uses: awalsh128/cache-apt-pkgs-action@54581a8d1a80cd2e5c3a14980b06d1d12531a9a0 # v2.0.1
         with:
           packages: libvips
           version: 1.0
@@ -303,7 +308,7 @@ jobs:
 
       - name: Upload test timings
         if: always()
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: test-timings-${{ strategy.job-index }}-system
           path: test-timings.json
@@ -326,44 +331,24 @@ jobs:
     steps:
       ###
       # Checkout using GitHub's checkout action
-      - uses: actions/checkout@8e5e7e5ab8b370d6c329ec480221332ada57f0ab
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       ###
       # Setup Ruby - this needs to match the version in the Gemfile
       - name: Set up Ruby
-        uses: ruby/setup-ruby@13e7a03dc3ac6c3798f4570bfead2aed4d96abfb
+        uses: ruby/setup-ruby@13841a643d859a0b8166ebb0211afbf488121be4
         with:
           ruby-version: .ruby-version
           bundler-cache: true
 
       ###
-      # Caching using GitHub's caching action
-
-      # https://github.com/actions/cache/blob/main/examples.md#node---yarn
-      - name: Get yarn cache directory path
-        id: yarn-cache-dir-path
-        run: echo "dir=$(yarn cache dir)" >> $GITHUB_OUTPUT
-
-      - name: Cache yarn
-        uses: actions/cache@0c907a75c2c80ebcb7f088228285e798b750cf8f
-        id: yarn-cache
+      # Installs the pnpm version pinned in package.json, restores pnpm's
+      # store from the cache and runs `pnpm install --frozen-lockfile`.
+      - name: Install JS dependencies
+        uses: pnpm/setup@731dfb6463bbd11c11fd0ee11fe00ed0e36d48a1 # v3.2.0
         with:
-          path: ${{ steps.yarn-cache-dir-path.outputs.dir }}
-          key: ${{ runner.os }}-yarn-${{ hashFiles('**/yarn.lock') }}
-          restore-keys: |
-            ${{ runner.os }}-yarn-
-
-      ###
-      # Install bundler and yarn dependencies
-      - name: Install dependencies
-        env:
-          EXERCISM_ENV: test
-          EXERCISM_CI: true
-          AWS_PORT: 4566
-          MYSQL_PORT: 3306
-          OPENSEARCH_PORT: 9200
-        run: |
-          yarn install
+          cache: true
+          require-lockfile: true
 
       - name: Run asset tests
         env:
@@ -372,3 +357,34 @@ jobs:
         run: |
           bundle exec rails r bin/monitor-manifest
           bundle exec rails test:prepare
+
+  #########################
+  ##### PRODUCTION BOOT ###
+  #########################
+  # The other jobs install the development and test gems too, which can hide a
+  # missing production gem. This boots the app the way the Docker build does.
+  production-boot:
+    if: github.repository == 'exercism/website'
+
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      BUNDLE_WITHOUT: development:test
+    steps:
+      - uses: actions/checkout@8e5e7e5ab8b370d6c329ec480221332ada57f0ab
+
+      # setup-ruby includes BUNDLE_WITHOUT in its cache key, so this cache
+      # holds only the production gems.
+      - name: Set up Ruby
+        uses: ruby/setup-ruby@13841a643d859a0b8166ebb0211afbf488121be4
+        with:
+          ruby-version: .ruby-version
+          bundler-cache: true
+
+      - name: Boot the app in production
+        env:
+          RAILS_ENV: production
+          EXERCISM_IMAGE_BUILD: 1
+          WEBSITE_ASSETS_HOST: https://assets.exercism.org
+          SENTRY_JS_DSN: https://public@sentry.invalid/1
+        run: bundle exec rails r bin/monitor-manifest

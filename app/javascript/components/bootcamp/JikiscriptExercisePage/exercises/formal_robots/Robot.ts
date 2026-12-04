@@ -2,10 +2,9 @@ import { ExecutionContext } from '@/interpreter/executor'
 import * as Jiki from '@/interpreter/jikiObjects'
 import FormalRobotsExercise from './FormalRobotsExercise'
 
-export type RobotInstance = Jiki.Instance & {}
+export type RobotInstance = Jiki.Instance
 
-function fn(this: FormalRobotsExercise) {
-  const exercise = this
+function fn(exercise: FormalRobotsExercise) {
   const Robot = new Jiki.Class('Robot')
   Robot.addConstructor(function (
     executionCtx: ExecutionContext,
@@ -38,5 +37,5 @@ function fn(this: FormalRobotsExercise) {
 }
 
 export function buildRobot(binder: any) {
-  return fn.bind(binder)()
+  return fn(binder)
 }

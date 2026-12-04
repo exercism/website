@@ -17,14 +17,7 @@ export const ComboButton = forwardRef<HTMLDivElement, Props>(
     const { t } = useAppTranslation('components/common/ComboButton.tsx')
     const { open, setOpen, buttonAttributes, panelAttributes } = usePanel({
       placement: 'bottom-end',
-      modifiers: [
-        {
-          name: 'offset',
-          options: {
-            offset: [0, 14],
-          },
-        },
-      ],
+      offset: 14,
     })
 
     const classNames = [
@@ -53,8 +46,12 @@ export const ComboButton = forwardRef<HTMLDivElement, Props>(
   }
 )
 
-export const PrimarySegment = ({ children }: React.PropsWithChildren<{}>) => {
-  if (!children || !React.isValidElement(children)) {
+export const PrimarySegment = ({
+  children,
+}: {
+  children?: React.ReactNode
+}) => {
+  if (!children || !React.isValidElement<{ className?: string }>(children)) {
     return null
   }
 
@@ -65,7 +62,11 @@ export const PrimarySegment = ({ children }: React.PropsWithChildren<{}>) => {
   )
 }
 
-export const DropdownSegment = ({ children }: React.PropsWithChildren<{}>) => {
+export const DropdownSegment = ({
+  children,
+}: {
+  children?: React.ReactNode
+}) => {
   const { open, panelAttributes } = useContext(ComboButtonContext)
   return (
     <React.Fragment>

@@ -9,28 +9,28 @@ class User::Data < ApplicationRecord
   belongs_to :user
   belongs_to :sign_up_track, class_name: "Track", optional: true
 
-  enum insiders_status: {
+  enum :insiders_status, {
     unset: 0,
     ineligible: 1,
     eligible: 2,
     eligible_lifetime: 3,
     active: 4,
     active_lifetime: 5
-  }, _prefix: true
+  }, prefix: true
 
-  enum email_status: {
+  enum :email_status, {
     unverified: 0,
     verified: 1,
     invalid: 2
-  }, _prefix: true
+  }, prefix: true
 
-  enum seniority: {
+  enum :seniority, {
     absolute_beginner: 0,
     beginner: 1,
     junior: 2,
     mid: 3,
     senior: 4
-  }, _suffix: true
+  }, suffix: true
 
   def insiders_status = super.to_sym
   def insider? = insiders_status_active? || insiders_status_active_lifetime?

@@ -34,7 +34,7 @@ class SerializeSolutionsTest < ActiveSupport::TestCase
     SerializeSolution.(solution_2, user_track:)
 
     UserTrack.any_instance.expects(:exercise_has_notifications?).never
-    data = SerializeSolutions.(Solution.all, user)
+    data = SerializeSolutions.(Solution.order(:id), user)
     assert data[0][:has_notifications]
     refute data[1][:has_notifications]
   end

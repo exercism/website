@@ -35,8 +35,8 @@ export function CompletedExerciseView() {
       ) : (
         <>
           <p className="text-18 leading-140 mb-20">
-            Well done! You've finished all the exercises available to you right
-            now.
+            Well done! You&apos;ve finished all the exercises available to you
+            right now.
           </p>
 
           <div className="flex flex-col items-stretch self-stretch">

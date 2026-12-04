@@ -1,0 +1,75 @@
+# pnpm reads its settings from this file. The site is a single package, so
+# there is no `packages` list.
+
+# Pins carried over from the old Yarn `resolutions`. `a>b` means package b
+# wherever it is a dependency of package a.
+overrides:
+  "@codemirror/state": 6.7.5
+  # Exercism's fork of @lezer/lr. It stops some unfinished code from freezing
+  # the editor (https://github.com/exercism/lezer-lr).
+  "@lezer/lr": npm:@exercism/lezer-lr@1.4.1301
+  "@jackfranklin/test-data-bot>lodash": ^4.18.1
+  "@sector-labs/postcss-inline-class>postcss": ^8.5.32
+  "http-proxy-agent>@tootallnate/once": ^2.0.1
+  "msw>cookie": ^0.7.2
+
+# Dependencies allowed to run install or prepare scripts. pnpm refuses to
+# install while any dependency with a build script is missing from here.
+# Git-hosted packages are approved by their exact commit, so updating one
+# means updating its line here too (the install error prints the new line).
+allowBuilds:
+  # Sets up its native binary.
+  esbuild: true
+  # Only prints a funding message.
+  core-js: false
+  "@exercism/twine2-story-format@https://codeload.github.com/exercism/twine2-story-format/tar.gz/32d6be1cb5a271ec4b61c3fe55b27e2f7df36255": true
+
+minimumReleaseAgeExclude:
+  - "@exercism/codemirror-lang-wren@1.0.0"
+  - "@exercism/lezer-lr@1.4.1301"
+  - "@exercism/codemirror-lang-awk@3.0.1"
+  - "@exercism/codemirror-lang-moonscript@2.0.0"
+  - "@exercism/codemirror-lang-cfml@1.0.2"
+  - "@exercism/codemirror-lang-cobol@1.0.3"
+  - "@exercism/codemirror-lang-coffeescript@1.0.2"
+  - "@exercism/codemirror-lang-cpp@1.0.2"
+  - "@exercism/codemirror-lang-crystal@1.0.2"
+  - "@exercism/codemirror-lang-csharp@1.0.2"
+  - "@exercism/codemirror-lang-d@1.0.2"
+  - "@exercism/codemirror-lang-elixir@1.0.2"
+  - "@exercism/codemirror-lang-elm@1.0.2"
+  - "@exercism/codemirror-lang-erlang@1.0.2"
+  - "@exercism/codemirror-lang-fsharp@1.0.3"
+  - "@exercism/codemirror-lang-haskell@1.0.2"
+  - "@exercism/codemirror-lang-julia@1.0.2"
+  - "@exercism/codemirror-lang-kotlin@1.0.2"
+  - "@exercism/codemirror-lang-lean@1.1.1"
+  - "@exercism/codemirror-lang-lua@1.0.2"
+  - "@exercism/codemirror-lang-ocaml@1.0.2"
+  - "@exercism/codemirror-lang-pascal@1.0.2"
+  - "@exercism/codemirror-lang-perl@1.0.3"
+  - "@exercism/codemirror-lang-powershell@1.0.2"
+  - "@exercism/codemirror-lang-purescript@1.0.2"
+  - "@exercism/codemirror-lang-r@1.0.2"
+  - "@exercism/codemirror-lang-reasonml@1.0.2"
+  - "@exercism/codemirror-lang-ruby@1.0.2"
+  - "@exercism/codemirror-lang-rust@1.0.2"
+  - "@exercism/codemirror-lang-scala@1.0.2"
+  - "@exercism/codemirror-lang-sml@1.0.2"
+  - "@exercism/codemirror-lang-swift@1.0.2"
+  - "@exercism/codemirror-lang-unison@1.0.2"
+  - "@exercism/codemirror-lang-vbnet@1.0.2"
+  - "@exercism/codemirror-lang-wast@1.0.2"
+  - "@exercism/codemirror-lang-yamlscript@1.0.2"
+  - "@exercism/codemirror-lang-zig@1.0.3"
+  - "@exercism/codemirror-lang-cairo@1.0.2"
+  - "@exercism/codemirror-lang-gdscript@1.0.2"
+  - "@exercism/codemirror-lang-idris@1.0.2"
+  - "@exercism/codemirror-lang-pyret@1.0.2"
+  - "@exercism/codemirror-lang-red@1.0.2"
+  - "@exercism/codemirror-lang-rescript@1.0.2"
+  - "@exercism/codemirror-lang-vimscript@1.0.2"
+  - "@exercism/codemirror-lang-vlang@1.0.2"
+
+patchedDependencies:
+  "@sector-labs/postcss-inline-class@0.0.6": patches/@sector-labs__postcss-inline-class@0.0.6.patch

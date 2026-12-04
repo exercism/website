@@ -11,7 +11,7 @@ type state = 'absent' | 'present' | 'correct' | 'correct'
 
 export default class WordleExercise extends Exercise {
   private WordleGame = buildWordleGame(this)
-  public targetWord: string = ''
+  public targetWord = ''
 
   private STATE_COLORS: Record<state, string> = {
     absent: 'rgb(120, 124, 126)',

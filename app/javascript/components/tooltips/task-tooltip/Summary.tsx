@@ -21,7 +21,7 @@ const SummaryTag = () => {
   return <div className="task-icon">{t('summary.task')}</div>
 }
 
-export function verbForAction(action?: TaskAction) {
+export function useVerbForAction(action?: TaskAction) {
   const { t } = useAppTranslation('components/tooltips/task-tooltip')
 
   switch (action) {
@@ -40,7 +40,7 @@ export function verbForAction(action?: TaskAction) {
   }
 }
 
-export function descriptionForModule(module?: TaskModule) {
+export function useDescriptionForModule(module?: TaskModule) {
   const { t } = useAppTranslation('components/tooltips/task-tooltip')
 
   switch (module) {
@@ -66,9 +66,9 @@ export function descriptionForModule(module?: TaskModule) {
 export const SummaryDetails = ({ task }: { task: Task }) => {
   const { t } = useAppTranslation('components/tooltips/task-tooltip')
 
-  let module = descriptionForModule(task.tags.module)
+  let module = useDescriptionForModule(task.tags.module)
   module = module ? module.replace(/s$/, '') : 'Exercism'
-  const verb = verbForAction(task.tags.action)
+  const verb = useVerbForAction(task.tags.action)
 
   return (
     <h3>

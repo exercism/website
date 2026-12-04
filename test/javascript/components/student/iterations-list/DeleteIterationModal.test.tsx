@@ -56,6 +56,8 @@ test('disables buttons when submitting', async () => {
 
   await waitFor(() => {
     expect(deleteButton).toBeDisabled()
+  })
+  await waitFor(() => {
     expect(cancelButton).toBeDisabled()
   })
 })

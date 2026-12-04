@@ -1,8 +1,8 @@
 import { numTagsUsed } from './html/numTagsUsed'
 import { tagOccursNoMoreThan } from './html/tagOccursNoMoreThan'
-import { Check, ChecksResult, runChecks } from './runChecks'
+import { Check, CheckFunction, ChecksResult, runChecks } from './runChecks'
 
-const htmlCheckFunctions: Record<string, Function> = {
+const htmlCheckFunctions: Record<string, CheckFunction> = {
   tagOccursNoMoreThan,
   numTagsUsed,
 }

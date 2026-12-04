@@ -1,11 +1,13 @@
 source 'https://rubygems.org'
 
-ruby '3.4.4'
+ruby '4.0.7'
 
 # Service/framework dependencies
 gem 'rails', '~> 7.2.0'
 gem 'cssbundling-rails'
 gem 'jsbundling-rails'
+gem 'vite_rails'
+gem 'inertia_rails'
 gem 'turbo-rails'
 gem 'propshaft', '0.4.0' # Changing this will break stuff. Work needed.
 gem 'base64'
@@ -43,6 +45,8 @@ gem 'oj', '~> 3.17'
 # Setup dependencies
 gem 'exercism-config', '>= 0.138.0'
 # gem 'exercism-config', path: '../config'
+# exercism-config requires ostruct but doesn't declare it, and Ruby 4 no longer ships it by default.
+gem 'ostruct'
 
 # Model-level dependencies
 gem 'image_processing', '~> 1.2'
@@ -53,7 +57,7 @@ gem 'sidekiq-scheduler'
 
 # View-level Dependencies
 gem 'hamlit'
-gem 'commonmarker', '0.23.12'
+gem 'commonmarker', '3.0.0'
 gem 'ansi-to-html'
 gem 'public_suffix'
 gem 'humanize'

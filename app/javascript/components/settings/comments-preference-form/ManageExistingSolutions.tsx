@@ -32,14 +32,14 @@ export function ManageExistingSolution({
             ns="components/settings/comments-preference-form"
             i18nKey="manageExistingSolutions.canCommentOnPublishedSolutions"
             values={{ commentStatusPhrase }}
-            components={[<span className="font-medium" />]}
+            components={[<span key="span" className="font-medium" />]}
           />
         </p>
         <div className="flex flex-wrap gap-12">
           <button
             onClick={() => enableAllMutation()}
             disabled={numCommentsEnabled === numPublished}
-            className="btn-m btn-enhanced"
+            className="btn-m btn-enhanced h-auto min-h-[48px] max-w-[100%] py-8 whitespace-normal"
           >
             {t('manageExistingSolutions.allowCommentsOnExistingSolutions')}
           </button>
@@ -47,7 +47,7 @@ export function ManageExistingSolution({
           <button
             onClick={() => disableAllMutation()}
             disabled={numCommentsEnabled === 0}
-            className="btn-m btn-enhanced"
+            className="btn-m btn-enhanced h-auto min-h-[48px] max-w-[100%] py-8 whitespace-normal"
           >
             {t('manageExistingSolutions.disableCommentsOnExistingSolutions')}
           </button>

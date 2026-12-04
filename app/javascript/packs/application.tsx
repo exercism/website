@@ -7,8 +7,6 @@ import { initReact } from '@/utils/react-bootloader'
 import { safeLocalStorage } from '@/utils/safe-local-storage'
 import { RenderLoader } from '@/components/common/RenderLoader'
 import 'focus-visible'
-import 'tippy.js/animations/shift-away-subtle.css'
-import 'tippy.js/dist/svg-arrow.css'
 import 'abortcontroller-polyfill/dist/abortcontroller-polyfill-only'
 
 import type { IConceptMap } from '@/components/concept-map/concept-map-types'
@@ -159,7 +157,6 @@ const ConceptTooltip = lazy(
 const AutomationLockedTooltip = lazy(
   () => import('@/components/tooltips/AutomationLockedTooltip')
 )
-const Dropdown = lazy(() => import('@/components/dropdowns/Dropdown'))
 
 const TestimonialsSummary = lazy(
   () => import('@/components/profile/TestimonialsSummary')
@@ -608,9 +605,7 @@ export const mappings = {
     </Suspense>
   ),
   'dropdowns-dropdown': (data: any): JSX.Element => (
-    <Suspense fallback={<UserMenuDropdownSkeleton />}>
-      <Dropdown menuButton={data.menu_button} menuItems={data.menu_items} />
-    </Suspense>
+    <LazyDropdown menuButton={data.menu_button} menuItems={data.menu_items} />
   ),
 
   'common-copy-to-clipboard-button': (data: any): JSX.Element => (
@@ -888,7 +883,7 @@ import { ExerciseListSkeleton } from '@/components/common/skeleton/skeletons/Exe
 import { ExerciseStatusChartSkeleton } from '@/components/common/skeleton/skeletons/ExerciseStatusChartSkeleton'
 import { TracksListSkeleton } from '@/components/common/skeleton/skeletons/TracksListSkeleton'
 import { ThemeToggleButtonSkeleton } from '@/components/common/skeleton/skeletons/ThemeToggleButtonSkeleton'
-import { UserMenuDropdownSkeleton } from '@/components/common/skeleton/skeletons/UserMenuDropdownSkeleton'
+import { LazyDropdown } from '@/components/dropdowns/LazyDropdown'
 import { initializeFullscreenChangeListeners } from '@/utils/handle-accessibility-fullscreen'
 import { NOTIFICATIONS_CACHE_KEY } from '@/components/dropdowns/Notifications'
 import { REPUTATION_CACHE_KEY } from '@/components/dropdowns/Reputation'

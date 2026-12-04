@@ -26,7 +26,7 @@ export const FormMessage = ({
   status: MutationStatus
   error: unknown
   defaultError: Error
-  SuccessMessage: React.ComponentType<{}>
+  SuccessMessage: React.ComponentType
 }): JSX.Element => {
   return (
     <ErrorBoundary FallbackComponent={ErrorMessage} resetKeys={[status]}>
@@ -47,7 +47,7 @@ const Message = ({
   error,
 }: {
   status: MutationStatus
-  SuccessMessage: React.ComponentType<{}>
+  SuccessMessage: React.ComponentType
   defaultError: Error
   error: unknown
 }): JSX.Element | null => {

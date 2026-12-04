@@ -1,7 +1,7 @@
 import React, { ChangeEventHandler } from 'react'
 import { Icon } from '../../../common'
-import { ExercismTippy } from '../../../misc/ExercismTippy'
-import InfoTooltip, { Tooltip } from './InfoTooltip'
+import { Tooltip } from '../../../misc/Tooltip'
+import InfoTooltip, { Tooltip as TooltipText } from './InfoTooltip'
 import { useAppTranslation } from '@/i18n/useAppTranslation'
 
 export default function RadioButton({
@@ -19,7 +19,7 @@ export default function RadioButton({
   checked?: boolean
   defaultChecked?: boolean
   onChange?: ChangeEventHandler<HTMLInputElement>
-  tooltip?: Tooltip
+  tooltip?: TooltipText
   value: string
   name?: string
   labelClassName?: string
@@ -42,7 +42,7 @@ export default function RadioButton({
         <div className="c-radio me-16 " />
         <div className="me-8">{label}</div>
         {tooltip && (
-          <ExercismTippy
+          <Tooltip
             content={<InfoTooltip title={tooltip.title} body={tooltip.body} />}
           >
             <div>
@@ -52,7 +52,7 @@ export default function RadioButton({
                 alt={t('radioButton.info')}
               />
             </div>
-          </ExercismTippy>
+          </Tooltip>
         )}
       </div>
     </label>

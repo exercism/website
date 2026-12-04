@@ -25,14 +25,17 @@ export const ExistingSubscriptionNotice = ({
           i18nKey="existingSubscriptionNotice.youAlreadyDonate"
           ns="components/donations"
           values={{ amount: amount.format() }}
-          components={[<strong />, <a href={links.settings} />]}
+          components={[
+            <strong key="strong" />,
+            <a key="link" href={links.settings} />,
+          ]}
         />
         {links.updateCard ? (
           <div className="mt-8">
             <Trans
               i18nKey="existingSubscriptionNotice.updateCard"
               ns="components/donations"
-              components={[<a href={links.updateCard} />]}
+              components={[<a key="link" href={links.updateCard} />]}
             />
           </div>
         ) : null}
@@ -41,7 +44,9 @@ export const ExistingSubscriptionNotice = ({
         <Trans
           ns="components/donations"
           i18nKey="existingSubscriptionNotice.extra"
-          components={[<button type="button" onClick={onExtraDonation} />]}
+          components={[
+            <button key="button" type="button" onClick={onExtraDonation} />,
+          ]}
         />
       </div>
       <div className="form-cover" />

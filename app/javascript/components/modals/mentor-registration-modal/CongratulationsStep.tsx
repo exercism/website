@@ -49,7 +49,6 @@ export const CongratulationsStep = ({
             allowFullScreen
           ></iframe>
         </div>
-        <script src="https://player.vimeo.com/api/player.js"></script>
       </div>
       <a href={links.dashboard} className="btn-primary btn-m">
         {t('congratulationsStep.readyToGetStarted')}

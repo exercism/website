@@ -39,7 +39,7 @@ export function VideoGrid({
   } = useVideoGrid(request, tracks)
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const timer = useRef<any>()
+  const timer = useRef<any>(undefined)
 
   const handlePageResetOnInputChange = useCallback(
     (input: string) => {

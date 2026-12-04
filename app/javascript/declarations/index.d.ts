@@ -42,19 +42,6 @@ interface Window {
   turboLoaded: boolean
 }
 
-declare module 'nim-codemirror-mode' {
-  import { StreamParser } from '@codemirror/stream-parser'
-  export const nim: StreamParser<unknown>
-}
-declare module 'codemirror6-abap' {
-  import { StreamParser } from '@codemirror/stream-parser'
-  export const abapMode: StreamParser<unknown>
-}
-declare module 'codemirror-lang-jq' {
-  import { LanguageSupport } from '@codemirror/language'
-  export const jq: () => LanguageSupport
-}
-
 declare module '@exercism/twine2-story-format/src/story' {
   export default class Story {
     constructor(params: any)
@@ -137,4 +124,11 @@ declare module 'highlightjs-jq' {
   const setup: LanguageFn
 
   export default setup
+}
+
+// CSS modules, which Vite builds for Inertia pages. Each class name maps to
+// the scoped name Vite gives it.
+declare module '*.module.css' {
+  const classes: { readonly [className: string]: string }
+  export default classes
 }

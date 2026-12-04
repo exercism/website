@@ -60,8 +60,8 @@ export type Frame = {
 export type FrameWithResult = Frame & { result: EvaluationResult }
 
 export type Description = {
-  result: String
-  steps: String[]
+  result: string
+  steps: string[]
 }
 
 export type DescriptionContext = {

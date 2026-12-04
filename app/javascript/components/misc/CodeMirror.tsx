@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react'
+import React, { useState, useEffect, useRef, useMemo } from 'react'
 import { EditorView, keymap, KeyBinding } from '@codemirror/view'
 import { basicSetup } from 'codemirror'
 import { EditorState, Compartment, StateEffect } from '@codemirror/state'
@@ -9,16 +9,28 @@ import {
 } from '@codemirror/language'
 import { oneDark } from '@codemirror/theme-one-dark'
 
-import { Themes } from '../editor/types'
+import { Keybindings, Themes } from '../editor/types'
 import { loadLanguageCompartment } from './CodeMirror/languageCompartment'
-import { a11yTabBindingPanel } from './CodeMirror/a11yTabBinding'
+import { newlineAfterCompletedWord } from './CodeMirror/enterKeymap'
+import {
+  a11yExitPrompts,
+  a11yTabBindingPanel,
+} from './CodeMirror/a11yTabBinding'
+import {
+  keybindingsCompartment,
+  loadKeybindings,
+  reconfigureKeybindings,
+  vimModeLabels,
+} from './CodeMirror/keybindingsCompartment'
 import { useTabBinding } from './CodeMirror/use-tab-binding'
+import { useAppTranslation } from '@/i18n/useAppTranslation'
 
 const wrapCompartment = new Compartment()
 const themeCompartment = new Compartment()
 const tabCaptureCompartment = new Compartment()
 const keymapCompartment = new Compartment()
 const readonlyCompartment = new Compartment()
+const a11yExitPromptsCompartment = new Compartment()
 
 export type Handler = {
   setValue: (value: string) => void
@@ -37,6 +49,7 @@ export default function CodeMirror({
   editorDidMount,
   readonly = false,
   direction = 'ltr',
+  keybindings = Keybindings.DEFAULT,
 }: {
   value: string
   language: string
@@ -49,13 +62,11 @@ export default function CodeMirror({
   editorDidMount: (handler: Handler) => void
   readonly?: boolean
   direction?: 'ltr' | 'inherit'
+  keybindings?: Keybindings
 }): JSX.Element {
+  const { t } = useAppTranslation('components/misc/CodeMirror.tsx')
   const [textarea, setTextarea] = useState<HTMLDivElement | null>(null)
   const viewRef = useRef<EditorView | null>(null)
-
-  if (value === undefined || value === null) {
-    return <div className="editor" />
-  }
 
   const setValue = (text: string) => {
     if (!viewRef.current) {
@@ -77,8 +88,30 @@ export default function CodeMirror({
     return (value = viewRef.current?.state.doc.toString() || '')
   }
 
-  const indentChar = Array.from({ length: tabSize }, () => ' ').join('')
-  const tabBinding = useTabBinding(indentChar, useSoftTabs)
+  // What a screen-reader user is told when they press Tab. Vim needs an extra
+  // Escape to leave insert mode first (see keybindingsCompartment.ts).
+  const exitPrompts = useMemo(
+    () =>
+      keybindings === Keybindings.VIM
+        ? [
+            t('exitPrompts.vim.first'),
+            t('exitPrompts.vim.second'),
+            t('exitPrompts.vim.third'),
+            t('exitPrompts.vim.fourth'),
+            t('exitPrompts.vim.fifth'),
+          ]
+        : [
+            t('exitPrompts.default.first'),
+            t('exitPrompts.default.second'),
+            t('exitPrompts.default.third'),
+            t('exitPrompts.default.fourth'),
+            t('exitPrompts.default.fifth'),
+          ],
+    [keybindings, t]
+  )
+
+  const indent = useSoftTabs ? ' '.repeat(tabSize) : '\t'
+  const tabBinding = useTabBinding(indent)
 
   useEffect(() => {
     if (!textarea) {
@@ -93,13 +126,25 @@ export default function CodeMirror({
       state: EditorState.create({
         doc: value,
         extensions: [
+          keybindingsCompartment(),
           keymapCompartment.of(keymap.of(commands)),
+          newlineAfterCompletedWord(),
           basicSetup,
           a11yTabBindingPanel(),
+          a11yExitPromptsCompartment.of(a11yExitPrompts.of(exitPrompts)),
+          vimModeLabels.of({
+            normal: t('vimModes.normal'),
+            insert: t('vimModes.insert'),
+            visual: t('vimModes.visual'),
+            visualLine: t('vimModes.visualLine'),
+            visualBlock: t('vimModes.visualBlock'),
+            replace: t('vimModes.replace'),
+          }),
           tabCaptureCompartment.of(
             keymap.of(isTabCaptured ? [tabBinding] : [])
           ),
-          indentUnit.of(indentChar),
+          indentUnit.of(indent),
+          EditorState.tabSize.of(tabSize),
           themeCompartment.of(
             theme !== Themes.LIGHT
               ? oneDark
@@ -174,6 +219,44 @@ export default function CodeMirror({
     })
   }, [commands])
 
+  // Vim and emacs are only downloaded once a student picks them. This runs
+  // once the editor exists (textarea) and again whenever the choice changes.
+  useEffect(() => {
+    if (!viewRef.current) {
+      return
+    }
+
+    let cancelled = false
+
+    loadKeybindings(keybindings)
+      .then((extension) => {
+        if (cancelled || !viewRef.current) return
+
+        viewRef.current.dispatch({
+          effects: reconfigureKeybindings(extension),
+        })
+      })
+      .catch(() => {
+        // If the package fails to load the editor keeps its default keys.
+      })
+
+    return () => {
+      cancelled = true
+    }
+  }, [keybindings, textarea])
+
+  useEffect(() => {
+    if (!viewRef.current) {
+      return
+    }
+
+    viewRef.current.dispatch({
+      effects: a11yExitPromptsCompartment.reconfigure(
+        a11yExitPrompts.of(exitPrompts)
+      ),
+    })
+  }, [exitPrompts])
+
   useEffect(() => {
     if (!viewRef.current) {
       return
@@ -185,6 +268,10 @@ export default function CodeMirror({
       ]),
     })
   }, [readonly])
+
+  if (value === undefined || value === null) {
+    return <div className="editor" />
+  }
 
   return <div className="editor" ref={setTextarea} />
 }

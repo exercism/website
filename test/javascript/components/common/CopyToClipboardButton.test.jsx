@@ -11,11 +11,11 @@ jest.mock('@/utils/copyToClipboard', () => ({
 import { copyToClipboard } from '@/utils/copyToClipboard'
 
 test('copies text to clipboard when clicking', async () => {
-  const { getByRole } = render(
+  render(
     <CopyToClipboardButton textToCopy="exercism download --track=ruby --exercise=bob" />
   )
 
-  fireEvent.click(getByRole('img'))
+  fireEvent.click(screen.getByRole('img'))
 
   await waitFor(() =>
     expect(copyToClipboard).toHaveBeenCalledWith(
@@ -25,11 +25,11 @@ test('copies text to clipboard when clicking', async () => {
 })
 
 test('copies text to clipboard when pressing Ctrl+C', async () => {
-  const { queryByRole } = render(
+  render(
     <CopyToClipboardButton textToCopy="exercism download --track=javascript --exercise=bob" />
   )
 
-  const copyButton = queryByRole('button')
+  const copyButton = screen.queryByRole('button')
   copyButton.focus()
 
   fireEvent.keyDown(copyButton, { code: 'KeyC', ctrlKey: true })
@@ -42,17 +42,19 @@ test('copies text to clipboard when pressing Ctrl+C', async () => {
 })
 
 test('changes text to copied temporarily', async () => {
-  const { queryByRole } = render(
+  render(
     <CopyToClipboardButton textToCopy="exercism download --track=javascript --exercise=bob" />
   )
 
-  const copyButton = queryByRole('button')
+  const copyButton = screen.queryByRole('button')
   copyButton.focus()
 
   fireEvent.keyDown(copyButton, { code: 'KeyC', ctrlKey: true })
 
-  await waitFor(() => expect(screen.queryByText('Copied')).toBeInTheDocument())
-  await waitFor(() =>
-    expect(screen.queryByText('Copied')).not.toBeInTheDocument()
+  await screen.findByText('Copied')
+  // The message stays for one second, which is also waitFor's default timeout
+  await waitFor(
+    () => expect(screen.queryByText('Copied')).not.toBeInTheDocument(),
+    { timeout: 2000 }
   )
 })

@@ -4,7 +4,7 @@ import { useEffect, useRef } from 'react'
 import lottie, { type AnimationItem } from 'lottie-web'
 
 type LottieAnimationProps = {
-  animationData: object
+  animationData: Record<string, unknown>
   loop?: boolean
 } & React.HTMLAttributes<HTMLDivElement>
 

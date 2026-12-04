@@ -6,10 +6,10 @@ export class PlaceholderWidget extends WidgetType {
   }
 
   toDOM(_view: EditorView): HTMLElement {
-    let wrap = document.createElement('span')
+    const wrap = document.createElement('span')
     wrap.className = `cm-placeholder-widget`
     wrap.classList.add(`${this.mode}Mode`)
-    let tutorialEmoji = '\u{1f4ac}'
+    const tutorialEmoji = '\u{1f4ac}'
     wrap.innerText = `${this.mode === 'tutorial' ? tutorialEmoji : ''} ${
       this.label
     }`
@@ -65,19 +65,19 @@ export function placeholderExtension() {
 }
 
 function generateArrowSVG(length: number, right: number, hoverRight: number) {
-  let offset = 30
+  const offset = 30
   right = right + offset
   length = length + 10
   // startingPoint
-  let s = { x: 5, y: 10 }
-  let arrowWidth = 10
-  let arrowLength = 14
+  const s = { x: 5, y: 10 }
+  const arrowWidth = 10
+  const arrowLength = 14
 
   // topLeft
-  let tl = `${s.x} ${s.y}`
-  let tr = `${right} ${s.y}`
-  let br = `${right} ${length}`
-  let bl = `${hoverRight} ${length}`
+  const tl = `${s.x} ${s.y}`
+  const tr = `${right} ${s.y}`
+  const br = `${right} ${length}`
+  const bl = `${hoverRight} ${length}`
   console.log('hover', hoverRight, 'right', right)
   return `
   <svg height="${length + 10}" width="${

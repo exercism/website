@@ -38,10 +38,7 @@ test('shows current step', async () => {
   ]
   render(<StepIndicator steps={steps} currentStep="COMMIT" />)
 
-  expect(
-    screen.getByText('Step 2: Commit to being a good mentor').parentNode
-  ).toHaveAttribute('aria-current', 'step')
-  expect(
-    screen.getByText('Step 2: Commit to being a good mentor').parentNode
-  ).toHaveAttribute('class', 'step selected')
+  const currentStep = screen.getByRole('listitem', { current: 'step' })
+  expect(currentStep).toHaveTextContent('Step 2: Commit to being a good mentor')
+  expect(currentStep).toHaveAttribute('class', 'step selected')
 })

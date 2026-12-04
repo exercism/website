@@ -199,6 +199,7 @@ test('shows author avatar if context is exercise', async () => {
 
   // The avatar URL is fetched client-side (see components/user-identity),
   // so all that renders synchronously is the reserved placeholder.
+  // eslint-disable-next-line testing-library/no-node-access -- the placeholder is an empty div with no role, label or text to query by
   expect(document.querySelector('.c-avatar')).toBeInTheDocument()
 })
 
@@ -238,6 +239,7 @@ test('shows author avatar if context is mentoring', async () => {
 
   // The avatar URL is fetched client-side (see components/user-identity),
   // so all that renders synchronously is the reserved placeholder.
+  // eslint-disable-next-line testing-library/no-node-access -- the placeholder is an empty div with no role, label or text to query by
   expect(document.querySelector('.c-avatar')).toBeInTheDocument()
   expect(
     screen.queryByRole('img', { name: 'Icon for exercise called Exercise' })

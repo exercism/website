@@ -5,35 +5,34 @@ import HouseExercise from './HouseExercise'
 import { guardValidHex } from './helpers'
 import { buildHSLColor, type HSLColorInstance } from './HSLColor'
 
-function fn(this: HouseExercise) {
-  const exercise = this
+function fn(exercise: HouseExercise) {
   const drawRectangle = (
     executionCtx: ExecutionContext,
     rectangle: Jiki.Instance
   ) => {
     const hsl = rectangle.getField('hsl') as HSLColorInstance
-    this.fillColorHSL(
+    exercise.fillColorHSL(
       executionCtx,
       hsl.getField('hue') as Jiki.Number,
       hsl.getField('saturation') as Jiki.Number,
       hsl.getField('luminosity') as Jiki.Number
     )
-    this.rectangle(
+    exercise.rectangle(
       executionCtx,
       rectangle.getField('left') as Jiki.Number,
       rectangle.getField('top') as Jiki.Number,
       rectangle.getField('width') as Jiki.Number,
       rectangle.getField('height') as Jiki.Number
     )
-    storeShape(this, rectangle)
+    storeShape(exercise, rectangle)
   }
 
   const changeRectangleBrightness = (
     executionCtx: ExecutionContext,
     rectangle: Jiki.Instance
   ) => {
-    changeBrightness(executionCtx, this, rectangle)
-    this.events.push(
+    changeBrightness(executionCtx, exercise, rectangle)
+    exercise.events.push(
       `rectangle:brightness:${rectangle.getUnwrappedField('brightness')}`
     )
   }
@@ -44,8 +43,8 @@ function fn(this: HouseExercise) {
   ) => {
     const shape = rectangle['shape']
     const hsl = rectangle.getField('hsl') as HSLColorInstance
-    this.addAnimation({
-      targets: `#${this.view.id} #${shape.element.id} rect`,
+    exercise.addAnimation({
+      targets: `#${exercise.view.id} #${shape.element.id} rect`,
       duration: 1,
       transformations: {
         fill: `hsl(${hsl.getUnwrappedField('hue')}, ${hsl.getUnwrappedField(
@@ -56,7 +55,7 @@ function fn(this: HouseExercise) {
     })
     executionCtx.fastForward(1)
 
-    this.events.push(`sky:hue:${hsl.getUnwrappedField('hue')}`)
+    exercise.events.push(`sky:hue:${hsl.getUnwrappedField('hue')}`)
   }
 
   const Rectangle = new Jiki.Class('Rectangle')
@@ -146,5 +145,5 @@ function fn(this: HouseExercise) {
 }
 
 export function buildRectangle(binder: any) {
-  return fn.bind(binder)()
+  return fn(binder)
 }

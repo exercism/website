@@ -183,22 +183,25 @@ body:has(.c-react-wrapper-editor) {
                     @apply mb-0;
                 }
 
+                /* The dialog shrinks to its min-content width, so any
+                 * label that may wrap (multi-word translations) must
+                 * be kept on one line or the toggles collapse. */
                 & .name {
                     @apply text-16 font-medium text-darkGray;
-                    @apply me-56;
-                    width: 110px;
+                    @apply me-56 whitespace-nowrap flex-shrink-0;
+                    min-width: 110px;
                 }
 
                 & .options {
                     @apply bg-borderLight rounded-100;
-                    @apply flex items-center flex-grow-0;
+                    @apply flex items-center flex-grow-0 flex-shrink-0;
                     box-shadow: 0px 4px 16px rgba(0, 0, 0, 0.2);
 
                     & label {
                         @apply block relative;
                         & .label {
                             @apply px-12 py-6;
-                            @apply cursor-pointer;
+                            @apply cursor-pointer whitespace-nowrap;
                             @apply border-1 border-borderLight rounded-100;
                             @apply text-textColor7 font-mono font-bold leading-140;
                         }
@@ -240,6 +243,16 @@ body:has(.c-react-wrapper-editor) {
     & .run-tests-btn {
         @apply relative;
 
+        /* The Ctrl/Cmd+Enter keys, quieter than the label */
+        & .kb-shortcut {
+            @apply ms-12;
+            opacity: 0.6;
+
+            & .c-icon {
+                filter: var(--textColor2-filter);
+            }
+        }
+
         & .disabled-wrapper {
             @apply hidden absolute;
             top: 0;
@@ -250,6 +263,23 @@ body:has(.c-react-wrapper-editor) {
         & button[disabled] + .disabled-wrapper {
             @apply block;
             cursor: not-allowed;
+        }
+    }
+
+    /* Ctrl/Cmd and the return arrow, centred against each other. The system
+     * font has a ⌘, which the site's fonts lack. */
+    & .c-shortcut-keys {
+        @apply inline-flex items-center;
+        gap: 3px;
+        line-height: 1;
+
+        & .--modifier {
+            font-family: system-ui, -apple-system, sans-serif;
+            @apply font-medium;
+        }
+        & .c-icon {
+            width: 0.9em;
+            height: 0.9em;
         }
     }
 
@@ -322,6 +352,10 @@ body:has(.c-react-wrapper-editor) {
                         @apply ms-0;
                     }
                 } */
+            }
+            /* Vim's status bar already separates the code from the buttons */
+            &:has(.cm-vim-panel) footer.lhs-footer {
+                @apply pt-8;
             }
         }
         & .--split-rhs {
@@ -600,7 +634,12 @@ body:has(.c-react-wrapper-editor) {
                         }
                         & .--kb {
                             padding-top: 3px;
-                            padding-bottom: 2px;
+                            padding-bottom: 3px;
+
+                            /* Undo the label's spacing above for the keys */
+                            & :first-child {
+                                @apply me-0;
+                            }
                         }
                     }
                 }
@@ -635,6 +674,19 @@ body:has(.c-react-wrapper-editor) {
         }
         & .cm-panels-top {
             @apply border-0;
+        }
+
+        /* Vim's status bar: the mode, keys typed so far and the : command line */
+        & .cm-panels-bottom {
+            @apply bg-backgroundColorB border-t-1 border-borderColor7;
+        }
+        & .cm-vim-panel {
+            @apply text-13 leading-160 font-mono text-textColor6;
+            @apply py-4;
+
+            & input {
+                @apply text-textColor2;
+            }
         }
 
         & .cm-scroller {
@@ -751,5 +803,329 @@ body:has(.c-react-wrapper-editor) {
 .c-modal.modal-editor-hints {
     & .--modal-content {
         max-width: 1100px;
+    }
+}
+
+/* Phones (see PHONE_LAYOUT_QUERY in Editor.tsx): the code takes the screen
+   and the panels live in a sheet that rests as a status bar along the bottom
+   and is raised to half or full height (EditorSheet). The layout reuses the
+   split pane's class names, so the panels keep their usual styles. */
+#page-editor.--phone {
+    & .header {
+        @apply py-4 px-4;
+
+        /* Just the arrow; the label stays for screen readers */
+        & .close-btn {
+            flex-grow: 0;
+            flex-basis: auto;
+            @apply items-center justify-center;
+            width: 44px;
+            height: 44px;
+            font-size: 0;
+
+            & .c-icon {
+                @apply me-0;
+                height: 20px;
+                width: 20px;
+            }
+        }
+        & .title {
+            @apply justify-start text-14;
+            min-width: 0;
+            white-space: nowrap;
+
+            & .track {
+                min-width: 0;
+                overflow: hidden;
+                text-overflow: ellipsis;
+            }
+            & .divider {
+                @apply px-6;
+            }
+            & .exercise {
+                @apply flex-shrink-0;
+            }
+        }
+        & .options {
+            flex-grow: 0;
+            flex-basis: auto;
+        }
+        & .settings-btn,
+        & .more-btn {
+            @apply me-0 px-0;
+            width: 44px;
+            height: 44px;
+        }
+
+        /* Fit the settings inside a phone's width */
+        & .settings-dialog {
+            @apply px-16 py-16;
+            max-width: calc(100vw - 16px);
+
+            & .setting .name {
+                @apply me-16;
+                min-width: 0;
+            }
+        }
+        & .actions-dialog {
+            min-width: 0;
+        }
+    }
+
+    & .c-split-pane.--phone {
+        @apply relative flex-col;
+
+        & > .--split-lhs {
+            width: 100%;
+            flex: 1;
+            min-height: 0;
+            /* Room for the sheet's status bar, so the last lines of code
+               can be scrolled up above it */
+            padding-bottom: var(--editor-sheet-peek, 76px);
+        }
+    }
+
+    /* No hardware keyboard to press the shortcut with */
+    & .kb-shortcut,
+    & .btn-keyboard-shortcut .--kb {
+        @apply hidden;
+    }
+
+    /* iOS zooms the page into any text field under 16px when it's focused */
+    & .cm-editor .cm-scroller {
+        font-size: 16px;
+    }
+
+    & .c-editor-sheet-scrim {
+        @apply absolute z-overlay;
+        inset: 0;
+        background: rgb(0 0 0 / 0.3);
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.3s ease-out;
+
+        &.--on {
+            opacity: 1;
+            pointer-events: auto;
+        }
+    }
+
+    & .c-editor-sheet {
+        @apply absolute z-overlay flex flex-col;
+        @apply bg-backgroundColorA;
+        inset-inline: 0;
+        top: 8px;
+        bottom: 0;
+        /* Sized by top and bottom, not the split pane's 100% */
+        width: auto;
+        height: auto;
+        border-radius: 16px 16px 0 0;
+        box-shadow: 0 -4px 24px rgb(0 0 0 / 0.12), 0 -1px 0 rgb(0 0 0 / 0.04);
+        transform: translateY(var(--editor-sheet-offset, 0px));
+        transition: transform 0.4s cubic-bezier(0.32, 0.72, 0, 1);
+        will-change: transform;
+
+        &.--dragging {
+            transition: none;
+        }
+
+        & > .--handle {
+            @apply flex-shrink-0;
+            /* The sheet follows the finger: the page mustn't scroll too */
+            touch-action: none;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        & .--grabber {
+            @apply block w-100 relative;
+            height: 20px;
+            cursor: grab;
+
+            &::before {
+                content: "";
+                @apply absolute bg-borderColor6;
+                top: 8px;
+                left: 50%;
+                width: 40px;
+                height: 5px;
+                border-radius: 3px;
+                transform: translateX(-50%);
+            }
+        }
+
+        & .--peek-row {
+            @apply flex items-center;
+            gap: 8px;
+            @apply ps-4 pe-12 pb-10;
+
+            & .run-tests-btn,
+            & .submit-btn {
+                @apply flex-shrink-0;
+            }
+            & .run-tests-btn button,
+            & .submit-btn button {
+                height: 44px;
+                @apply ms-0;
+            }
+        }
+
+        & > .--handle > .--tabs {
+            @apply border-b-1 border-borderColor7;
+            /* Swipe the tabs sideways; a vertical drag still moves the sheet */
+            touch-action: pan-x;
+
+            & .tabs {
+                @apply py-8 px-12;
+                -webkit-mask-image: none;
+                mask-image: none;
+
+                & .c-tab {
+                    height: 40px;
+                    @apply me-6 px-12 text-15;
+
+                    & .c-icon {
+                        @apply me-8;
+                    }
+                }
+            }
+        }
+
+        /* The panels fill only the part of the sheet that's on screen, and
+           scroll inside it, as they do beside the code on larger screens.
+           The padding follows the sheet as it settles, at the same pace. */
+        & > .--body {
+            @apply flex flex-col flex-grow overflow-hidden;
+            min-height: 0;
+            padding-bottom: var(--editor-sheet-hidden, 0px);
+            transition: padding-bottom 0.4s cubic-bezier(0.32, 0.72, 0, 1);
+
+            & > .--tab-panel {
+                @apply flex-grow overflow-y-auto;
+                min-height: 0;
+                overscroll-behavior: contain;
+            }
+        }
+        &[data-detent="full"] > .--body {
+            padding-bottom: env(safe-area-inset-bottom, 0px);
+        }
+    }
+
+    /* The assistant's chat, at phone proportions: tighter padding, a
+       smaller header, and an input that doesn't make iOS zoom. */
+    & .c-assistant-chat {
+        & .chat-scroll {
+            @apply px-16;
+        }
+        & .chat-header {
+            @apply pt-12 mb-16;
+
+            & h3 {
+                @apply text-h6 mb-2;
+            }
+            & p {
+                @apply text-14 leading-150;
+            }
+        }
+        & .message .content {
+            max-width: 85%;
+        }
+        & .chat-status {
+            @apply px-16;
+
+            & .message-text {
+                @apply flex-grow;
+            }
+            & button {
+                @apply flex-shrink-0 whitespace-nowrap;
+                min-height: 44px;
+            }
+        }
+        & .chat-usage {
+            @apply px-16;
+        }
+        & .chat-input {
+            @apply pt-8 px-12 pb-12;
+        }
+        & .chat-input-field textarea {
+            font-size: 16px;
+            height: 76px;
+            /* Keep the text clear of the send button */
+            padding-inline-end: 56px;
+        }
+        & .send-button {
+            width: 40px;
+            height: 40px;
+            @apply p-0 rounded-8;
+
+            & .c-icon {
+                width: 16px;
+                height: 16px;
+            }
+        }
+        & .chat-start {
+            @apply m-12;
+            padding: 24px 12px;
+        }
+        & .chat-locked {
+            @apply px-16 py-16;
+        }
+    }
+
+    & .c-editor-sheet-status {
+        @apply flex items-center flex-grow text-start rounded-8;
+        min-width: 0;
+        min-height: 48px;
+        gap: 10px;
+        @apply px-8 py-4;
+
+        &:active {
+            @apply bg-backgroundColorD;
+        }
+
+        & .--icon {
+            @apply flex-shrink-0;
+            width: 22px;
+            height: 22px;
+        }
+        & .--spinner {
+            @apply flex-shrink-0 rounded-circle;
+            width: 20px;
+            height: 20px;
+            border: 2px solid var(--c-prominent-link-color);
+            border-right-color: transparent;
+            animation: editor-sheet-spin 0.8s linear infinite;
+        }
+        & .--text {
+            @apply flex flex-col;
+            min-width: 0;
+            line-height: 1.3;
+
+            & strong,
+            & span {
+                @apply overflow-hidden whitespace-nowrap;
+                text-overflow: ellipsis;
+            }
+            & strong {
+                @apply text-15 font-semibold text-textColor2;
+            }
+            & span {
+                @apply text-13 text-textColor6;
+            }
+        }
+    }
+}
+
+@keyframes editor-sheet-spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    #page-editor.--phone .c-editor-sheet,
+    #page-editor.--phone .c-editor-sheet > .--body,
+    #page-editor.--phone .c-editor-sheet-scrim {
+        transition: none;
     }
 }

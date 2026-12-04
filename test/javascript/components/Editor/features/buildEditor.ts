@@ -152,7 +152,7 @@ export const buildEditor = build<Props>({
         'http://local.exercism.io:3020/api/v2/solutions/263a24259fa74f9db60f01c193008276?sideload%5B%5D=iterations',
       options: RequestOptions,
     },
-    features: { theme: true, keybindings: true },
+    features: { theme: true },
     iteration: {
       analyzerFeedback: null,
       representerFeedback: {

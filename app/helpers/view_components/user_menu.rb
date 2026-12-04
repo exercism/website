@@ -42,7 +42,7 @@ module ViewComponents
         { html: link_to(I18n.t("components.user_menu.items.your_journey"), Exercism::Routes.journey_path), className: "opt" },
         { html: link_to(I18n.t("components.user_menu.items.settings"), Exercism::Routes.settings_path), className: "opt" },
         (if current_user.maintainer?
-           { html: link_to(I18n.t("components.user_menu.items.maintaining"), Exercism::Routes.maintaining_root_path),
+           { html: link_to(I18n.t("components.user_menu.items.maintaining"), Exercism::Routes.admin_root_path),
              className: "opt" }
          end),
         { html: button_to(I18n.t("components.user_menu.items.sign_out"), Exercism::Routes.destroy_user_session_path,
@@ -70,13 +70,15 @@ module ViewComponents
       link_to profile_path do
         avatar(current_user, alt: I18n.t("components.user_menu.avatar_alt")) +
           tag.div(class: 'info') do
-            tag.div(current_user.name, class: 'name') +
+            # The external-link icon sits on the name, the thing the row opens.
+            tag.div(class: 'name') do
+              safe_join([current_user.name, icon('external-link', I18n.t("components.user_menu.open_public_profile"))])
+            end +
               tag.div(class: "handle flex") do
                 tag.span("@") + render(ViewComponents::HandleWithFlair.new(current_user.handle, current_user.flair,
                   size: :small)).html_safe
               end
-          end +
-          icon('external-link', I18n.t("components.user_menu.open_public_profile"))
+          end
       end
     end
 

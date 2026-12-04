@@ -3,7 +3,7 @@
 import React, { useCallback } from 'react'
 import { useThemeObserver } from '@/hooks/use-theme-observer'
 import { useTheme } from '../settings/theme-preference-form'
-import { GenericTooltip } from '../misc/ExercismTippy'
+import { GenericTooltip } from '../misc/Tooltip'
 import { useAppTranslation } from '@/i18n/useAppTranslation'
 import { Trans } from 'react-i18next'
 
@@ -83,6 +83,7 @@ export function DisabledThemeSelectorTooltip({
         ns="components/common/ThemeToggleButton.tsx"
         components={[
           <a
+            key="link"
             className="text-14 text-[#F7B000] underline"
             href={insidersLink}
           />,

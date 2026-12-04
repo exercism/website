@@ -39,14 +39,7 @@ export const MultipleSelect = <T extends unknown>({
     },
     {
       placement: 'bottom-end',
-      modifiers: [
-        {
-          name: 'offset',
-          options: {
-            offset: [0, 8],
-          },
-        },
-      ],
+      offset: 8,
     }
   )
   const handleChange = useCallback(

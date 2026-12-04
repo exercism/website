@@ -41,6 +41,8 @@ import componentsDropdownsTrackMenu from './components-dropdowns-track-menu'
 import componentsEditorTsx from './components-Editor.tsx'
 import componentsEditorAssistantChat from './components-editor-AssistantChat'
 import componentsEditorAssistantChatUseTurnstileTs from './components-editor-AssistantChat-useTurnstile.ts'
+import componentsEditorEditorSheetTsx from './components-editor-EditorSheet.tsx'
+import componentsEditorEditorSheetStatusTsx from './components-editor-EditorSheetStatus.tsx'
 import componentsEditorEditorStatusSummaryTsx from './components-editor-EditorStatusSummary.tsx'
 import componentsEditorFeedbackPanel from './components-editor-FeedbackPanel'
 import componentsEditorGetHelp from './components-editor-GetHelp'
@@ -49,6 +51,7 @@ import componentsEditorLegacyFileBanner from './components-editor-legacy-file-ba
 import componentsEditorLegacyFileBannerTsx from './components-editor-LegacyFileBanner.tsx'
 import componentsEditorPanels from './components-editor-panels'
 import componentsEditorRunTestsButtonTsx from './components-editor-RunTestsButton.tsx'
+import componentsEditorRunTestsShortcutKeysTsx from './components-editor-RunTestsShortcutKeys.tsx'
 import componentsEditorSubmitButtonTsx from './components-editor-SubmitButton.tsx'
 import componentsEditorTabs from './components-editor-tabs'
 import componentsEditorTestComponents from './components-editor-testComponents'
@@ -110,6 +113,7 @@ import componentsMentoringTestimonialsList from './components-mentoring-testimon
 import componentsMentoringTestimonialsListRevealedTestimonial from './components-mentoring-testimonials-list-revealed-testimonial'
 import componentsMentoringTestimonialsListTsx from './components-mentoring-TestimonialsList.tsx'
 import componentsMentoringTrackSelector from './components-mentoring-track-selector'
+import componentsMiscCodeMirrorTsx from './components-misc-CodeMirror.tsx'
 import componentsModalsBadgeModalTsx from './components-modals-BadgeModal.tsx'
 import componentsModalsBegModalTsx from './components-modals-BegModal.tsx'
 import componentsModalsBugReportModalTsx from './components-modals-BugReportModal.tsx'
@@ -286,6 +290,9 @@ export default {
   'components/editor/AssistantChat': componentsEditorAssistantChat,
   'components/editor/AssistantChat/useTurnstile.ts':
     componentsEditorAssistantChatUseTurnstileTs,
+  'components/editor/EditorSheet.tsx': componentsEditorEditorSheetTsx,
+  'components/editor/EditorSheetStatus.tsx':
+    componentsEditorEditorSheetStatusTsx,
   'components/editor/EditorStatusSummary.tsx':
     componentsEditorEditorStatusSummaryTsx,
   'components/editor/FeedbackPanel': componentsEditorFeedbackPanel,
@@ -295,6 +302,8 @@ export default {
   'components/editor/LegacyFileBanner.tsx': componentsEditorLegacyFileBannerTsx,
   'components/editor/panels': componentsEditorPanels,
   'components/editor/RunTestsButton.tsx': componentsEditorRunTestsButtonTsx,
+  'components/editor/RunTestsShortcutKeys.tsx':
+    componentsEditorRunTestsShortcutKeysTsx,
   'components/editor/SubmitButton.tsx': componentsEditorSubmitButtonTsx,
   'components/editor/tabs': componentsEditorTabs,
   'components/editor/testComponents': componentsEditorTestComponents,
@@ -395,6 +404,7 @@ export default {
   'components/mentoring/TestimonialsList.tsx':
     componentsMentoringTestimonialsListTsx,
   'components/mentoring/track-selector': componentsMentoringTrackSelector,
+  'components/misc/CodeMirror.tsx': componentsMiscCodeMirrorTsx,
   'components/modals/BadgeModal.tsx': componentsModalsBadgeModalTsx,
   'components/modals/BegModal.tsx': componentsModalsBegModalTsx,
   'components/modals/BugReportModal.tsx': componentsModalsBugReportModalTsx,

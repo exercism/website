@@ -40,7 +40,7 @@ export function SuccessfulDonationStep({
           <Trans
             ns="components/modals/student/finish-mentor-discussion-modal"
             i18nKey="successfulDonationStep.youVeEarnedTheBadge"
-            components={[<strong className="font-medium" />]}
+            components={[<strong key="strong" className="font-medium" />]}
           />
         </div>
       </div>

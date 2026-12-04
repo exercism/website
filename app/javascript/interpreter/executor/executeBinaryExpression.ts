@@ -59,11 +59,15 @@ function handleExpression(
     case 'PERCENT':
       return handle_percent(executor, expression, leftResult, rightResult)
     case 'EQUAL':
-      executor.error('UnexpectedEqualsForEquality', expression.location, {
-        expression,
-      })
+      return executor.error(
+        'UnexpectedEqualsForEquality',
+        expression.location,
+        {
+          expression,
+        }
+      )
     default:
-      executor.error('InvalidBinaryExpression', expression.location, {
+      return executor.error('InvalidBinaryExpression', expression.location, {
         expression,
       })
   }

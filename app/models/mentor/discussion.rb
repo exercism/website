@@ -2,7 +2,7 @@ class Mentor::Discussion < ApplicationRecord
   NUM_DAYS_BEFORE_TIME_OUT = 28
   DAYS_BEFORE_TIME_OUT = NUM_DAYS_BEFORE_TIME_OUT.days
 
-  enum status: {
+  enum :status, {
     awaiting_student: 0,
     awaiting_mentor: 1,
     mentor_finished: 2,
@@ -11,14 +11,14 @@ class Mentor::Discussion < ApplicationRecord
     mentor_timed_out: 6
   }
 
-  enum finished_by: {
+  enum :finished_by, {
     mentor: 1,
     student: 2,
     student_timed_out: 3,
     mentor_timed_out: 4
-  }, _suffix: true
+  }, suffix: true
 
-  enum rating: {
+  enum :rating, {
     great: 5,
     good: 4,
     acceptable: 3,

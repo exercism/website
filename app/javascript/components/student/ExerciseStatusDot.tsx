@@ -1,7 +1,7 @@
 import React, { forwardRef } from 'react'
 import { ExerciseStatus } from '../types'
 import { ExerciseTooltip } from '../tooltips'
-import { ExercismTippy } from '../misc/ExercismTippy'
+import { Tooltip } from '../misc/Tooltip'
 
 export default function ExerciseStatusDot({
   exerciseStatus,
@@ -16,13 +16,13 @@ export default function ExerciseStatusDot({
   }
 }): JSX.Element {
   return (
-    <ExercismTippy content={<ExerciseTooltip endpoint={links.tooltip} />}>
+    <Tooltip content={<ExerciseTooltip endpoint={links.tooltip} />}>
       <ReferenceElement
         className={`c-ed --${exerciseStatus} --${type}`}
         link={links.exercise}
         status={exerciseStatus}
       />
-    </ExercismTippy>
+    </Tooltip>
   )
 }
 

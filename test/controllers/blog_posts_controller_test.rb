@@ -30,4 +30,26 @@ class BlogPostsControllerTest < ActionDispatch::IntegrationTest
     assert_includes response.body, "<description>Leírás</description>"
     assert_includes response.body, "<title>Bocs a várakozásért</title>"
   end
+
+  test "index renders when there are no posts" do
+    get blog_posts_path
+
+    assert_response :ok
+  end
+
+  test "index returns 404 for a page past the last page" do
+    create :blog_post
+
+    get blog_posts_path(page: 999)
+
+    assert_response :not_found
+  end
+
+  test "index returns 404 for a page past the last page in another locale" do
+    create :blog_post
+
+    get "/hu/blog", params: { page: 999 }
+
+    assert_response :not_found
+  end
 end

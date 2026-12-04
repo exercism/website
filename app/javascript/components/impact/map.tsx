@@ -1,6 +1,6 @@
-import React, { useEffect, useState, useRef } from 'react'
+import React, { useEffect, useState } from 'react'
 import { GraphicalIcon, TrackIcon, Avatar } from '../../components/common'
-import { GenericTooltip } from '../../components/misc/ExercismTippy'
+import { GenericTooltip } from '../../components/misc/Tooltip'
 import { MetricsChannel } from '../../channels/metricsChannel'
 import { Metric } from '../types'
 import { useAppTranslation } from '@/i18n/useAppTranslation'
@@ -32,21 +32,21 @@ const MetricPointWithTooltip = ({
   duration: number
   content: JSX.Element
 }): JSX.Element => {
-  const avatarRef = useRef(null)
+  const [open, setOpen] = useState(true)
+
+  useEffect(() => {
+    // Make sure this aligns to the CSS animation.
+    const timeout = setTimeout(() => setOpen(false), duration - 50)
+
+    return () => clearTimeout(timeout)
+  }, [duration])
+
   return (
     <GenericTooltip
       content={<strong className="font-semibold">{text}</strong>}
       placement="top"
-      showOnCreate={true}
       followCursor={false}
-      hideOnClick={false}
-      trigger="manual"
-      delay={[0, 0]}
-      onShow={(i) => {
-        setTimeout(() => {
-          i.hide()
-        }, duration - 50) // Make sure this aligns to the CSS animation.
-      }}
+      open={open}
     >
       {content}
     </GenericTooltip>
@@ -95,7 +95,7 @@ const MetricPointInner = ({ metric }: { metric: Metric }): JSX.Element => {
   if (userMetricTypes.includes(metric.type) && !metric.user) return <></>
 
   switch (metric.type) {
-    case 'sign_up_metric':
+    case 'sign_up_metric': {
       const content = (
         <div className="relative border-2 border-gradient rounded-circle translate-y-[-50%] translate-x-[-50%]">
           <GraphicalIcon
@@ -112,6 +112,7 @@ const MetricPointInner = ({ metric }: { metric: Metric }): JSX.Element => {
           content={content}
         />
       )
+    }
     case 'start_solution_metric':
       return (
         <TrackIcon

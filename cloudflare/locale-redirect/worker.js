@@ -160,6 +160,11 @@ export function shouldSkip(request, locales = SERVED_LOCALES) {
   // frame instead of navigating the page. The cache rules exclude them too.
   if (headers.has("Turbo-Frame")) return true;
 
+  // An Inertia visit is an XHR that still accepts text/html, so the Accept
+  // check below doesn't catch it. A 302 would send it to an HTML page that
+  // Inertia can't use.
+  if (headers.has("X-Inertia")) return true;
+
   // Only navigations. Anything not asking for a document (fetch, XHR, an image)
   // has no locale to be moved to.
   if (!(headers.get("Accept") ?? "").includes("text/html")) return true;

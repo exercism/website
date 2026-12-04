@@ -83,6 +83,7 @@ export function StripeForm({
               i18nKey="stripeForm.attackInfo"
               components={[
                 <a
+                  key="link"
                   href="https://stripe.com/docs/disputes/prevention/card-testing"
                   target="_blank"
                   rel="noreferrer"

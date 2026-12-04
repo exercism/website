@@ -9,12 +9,12 @@ class User < ApplicationRecord
   # The image formats we accept for uploaded avatars.
   AVATAR_CONTENT_TYPES = %w[image/png image/jpeg image/gif image/webp].freeze
 
-  enum flair: {
+  enum :flair, {
     founder: 0,
     staff: 1,
     insider: 2,
     lifetime_insider: 3
-  }, _prefix: "show", _suffix: "flair"
+  }, prefix: "show", suffix: "flair"
 
   # Include default devise modules. Others available are:
   # :lockable, :timeoutable
@@ -362,7 +362,7 @@ class User < ApplicationRecord
   def flair = super&.to_sym
 
   def automator?(track = nil)
-    return true if staff?
+    return true if maintainer_admin?
 
     tms = track_mentorships.automator
     tms = tms.where(track:) if track

@@ -29,7 +29,7 @@ test('shows completed concept exercises if track is joined', () => {
     />
   )
 
-  expect(screen.queryByText('1/2 concepts')).toBeInTheDocument()
+  expect(screen.getByText('1/2 concepts')).toBeInTheDocument()
 })
 
 test('shows number of concept exercises if track is unjoined', () => {
@@ -45,7 +45,7 @@ test('shows number of concept exercises if track is unjoined', () => {
     />
   )
 
-  expect(screen.queryByText('2 concepts')).toBeInTheDocument()
+  expect(screen.getByText('2 concepts')).toBeInTheDocument()
 })
 
 test('shows completed practice exercises if track is joined', () => {
@@ -61,7 +61,7 @@ test('shows completed practice exercises if track is joined', () => {
     />
   )
 
-  expect(screen.queryByText('3/5 exercises')).toBeInTheDocument()
+  expect(screen.getByText('3/5 exercises')).toBeInTheDocument()
 })
 
 test('shows number of practice exercises if track is unjoined', () => {
@@ -76,7 +76,7 @@ test('shows number of practice exercises if track is unjoined', () => {
     />
   )
 
-  expect(screen.queryByText('5 exercises')).toBeInTheDocument()
+  expect(screen.getByText('5 exercises')).toBeInTheDocument()
 })
 
 test('shows new tag if track is new', () => {

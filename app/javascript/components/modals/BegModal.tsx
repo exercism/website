@@ -110,7 +110,6 @@ export default function ({
                 allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
                 allowFullScreen
               />
-              <script src="https://player.vimeo.com/api/player.js" />
             </div>
           </div>
           <div className="flex flex-col items-end bg-transparent">
@@ -169,7 +168,7 @@ export function PreviousDonorContent() {
         <Trans
           ns="components/modals/BegModal.tsx"
           i18nKey="begModal.previousDonorContent.hateToAskAgain"
-          components={[<strong className="font-medium" />]}
+          components={[<strong key="strong" className="font-medium" />]}
         />
       </p>
       <p className="text-p-large">
@@ -190,7 +189,7 @@ export function NonDonorContent() {
         <Trans
           ns="components/modals/BegModal.tsx"
           i18nKey="begModal.nonDonorContent.mostPeopleCantAfford"
-          components={[<strong className="font-medium" />]}
+          components={[<strong key="strong" className="font-medium" />]}
         />
       </p>
       <p className="text-p-large">

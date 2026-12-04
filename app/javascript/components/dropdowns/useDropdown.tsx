@@ -5,7 +5,7 @@ import React, {
   useRef,
   KeyboardEvent,
 } from 'react'
-import { usePanel } from '../../hooks/use-panel'
+import { usePanel, PanelOptions } from '../../hooks/use-panel'
 import { v4 as uuidv4 } from 'uuid'
 
 export type DropdownAttributes = {
@@ -42,15 +42,10 @@ type ListAttributes = {
 export const useDropdown = (
   itemLength: number,
   onItemSelect?: (index: number) => void,
-  panelOptions?: any
+  panelOptions?: PanelOptions
 ): DropdownAttributes => {
-  const {
-    open,
-    setOpen,
-    buttonElement,
-    buttonAttributes,
-    panelAttributes,
-  } = usePanel(panelOptions || {})
+  const { open, setOpen, buttonElement, buttonAttributes, panelAttributes } =
+    usePanel(panelOptions || {})
   const menuItemElementsRef = useRef<HTMLLIElement[]>([])
   const [focusIndex, setFocusIndex] = useState<number | null | undefined>()
   const id = useMemo(() => {
@@ -104,9 +99,8 @@ export const useDropdown = (
           onItemSelect(index)
         } else {
           const link = menuItemElementsRef.current[index].querySelector('a')
-          const button = menuItemElementsRef.current[index].querySelector(
-            'button'
-          )
+          const button =
+            menuItemElementsRef.current[index].querySelector('button')
 
           setOpen(false)
           link?.click()

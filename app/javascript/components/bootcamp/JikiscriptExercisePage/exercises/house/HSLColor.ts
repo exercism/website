@@ -2,7 +2,7 @@ import { ExecutionContext } from '@/interpreter/executor'
 import * as Jiki from '@/interpreter/jikiObjects'
 import HouseExercise from './HouseExercise'
 
-export type HSLColorInstance = Jiki.Instance & {}
+export type HSLColorInstance = Jiki.Instance
 
 function fn(this: HouseExercise) {
   const HSLColor = new Jiki.Class('HSLColor')

@@ -1,5 +1,5 @@
 import React from 'react'
-import { GenericTooltip } from '../misc/ExercismTippy'
+import { GenericTooltip } from '../misc/Tooltip'
 import GraphicalIcon from './GraphicalIcon'
 import { useAppTranslation } from '@/i18n/useAppTranslation'
 
@@ -15,9 +15,11 @@ export const Pronouns = ({
 
   const useHandle = handle.toLowerCase() !== pronouns[0].toLowerCase()
 
-  const content = useHandle
-    ? createExample(handle, pronouns)
-    : t('pronouns.ratherThanUsingPronouns', { handle })
+  const content = useHandle ? (
+    <PronounsExample handle={handle} pronouns={pronouns} />
+  ) : (
+    t('pronouns.ratherThanUsingPronouns', { handle })
+  )
 
   return (
     <GenericTooltip
@@ -37,7 +39,13 @@ export const Pronouns = ({
   )
 }
 
-function createExample(handle: string, pronouns: string[]) {
+function PronounsExample({
+  handle,
+  pronouns,
+}: {
+  handle: string
+  pronouns: string[]
+}) {
   const { t } = useAppTranslation('components/common/Pronouns.tsx')
   const pronounsString = pronouns.join(' / ')
   return (

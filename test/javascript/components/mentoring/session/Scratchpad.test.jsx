@@ -1,7 +1,12 @@
 import React from 'react'
 import userEvent from '@testing-library/user-event'
 import { render } from '../../../test-utils'
-import { screen, waitForElementToBeRemoved, act } from '@testing-library/react'
+import {
+  screen,
+  waitFor,
+  waitForElementToBeRemoved,
+  act,
+} from '@testing-library/react'
 import { rest } from 'msw'
 import { setupServer } from 'msw/node'
 import '@testing-library/jest-dom/extend-expect'
@@ -110,12 +115,20 @@ test('revert to saved button shows if content changed', async () => {
 
   await waitForElementToBeRemoved(screen.queryByText('Loading'))
 
-  act(() => {
-    document.querySelector('.CodeMirror').CodeMirror.setValue('#Hello')
-  })
-  expect(
-    await screen.findByRole('button', { name: 'Revert to saved' })
-  ).toBeInTheDocument()
+  // The editor can still be setting itself up just after loading, and that
+  // resets its value, so set it again until the change sticks.
+  await waitFor(
+    async () => {
+      await act(async () => {
+        // eslint-disable-next-line testing-library/no-node-access -- the value has to be set through the CodeMirror instance on the editor's root element, so it can be retried until it sticks
+        document.querySelector('.CodeMirror').CodeMirror.setValue('#Hello')
+      })
+      expect(
+        screen.getByRole('button', { name: 'Revert to saved' })
+      ).toBeInTheDocument()
+    },
+    { interval: 100 }
+  )
 })
 
 test('revert to saved button is hidden', async () => {

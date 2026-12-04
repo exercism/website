@@ -1,5 +1,5 @@
 import { EditorView, Panel, showPanel } from '@codemirror/view'
-import { StateField } from '@codemirror/state'
+import { Facet, StateField } from '@codemirror/state'
 
 // See the note on this near the bottom of the file
 // import { insertTab, indentSelection } from '@codemirror/commands'
@@ -7,29 +7,41 @@ import { StateField } from '@codemirror/state'
 // import { StateCommand } from '@codemirror/state'
 
 // This is taken from Tailwind's `sr-only` class.
-// It hides the panel from view on visual devices
+// It hides an element from view on visual devices
+export const srOnly = {
+  position: 'absolute',
+  width: '1px',
+  height: '1px',
+  padding: '0',
+  margin: '-1px',
+  overflow: 'hidden',
+  clip: 'rect(0, 0, 0, 0)',
+  whiteSpace: 'nowrap',
+  borderWidth: '0',
+}
+
 export const a11yTabBindingPanelTheme = EditorView.baseTheme({
-  '.cm-a11y-panel': {
-    position: 'absolute',
-    width: '1px',
-    height: '1px',
-    padding: '0',
-    margin: '-1px',
-    overflow: 'hidden',
-    clip: 'rect(0, 0, 0, 0)',
-    whiteSpace: 'nowrap',
-    borderWidth: '0',
-  },
+  '.cm-a11y-panel': srOnly,
 })
 
 // The typing for this seems to be wrong in CodeMirror.
 // Changes doesn't have `inserted` defined on it
 function tabPressed(changes: any): boolean {
-  // @ts-ignore */
+  // @ts-ignore: insert is implicitly any because changes is untyped
   return changes.inserted.some((insert) => insert.text == '\t')
 }
 
-// This cycles though the desired value every time tab is pressed.
+// The prompts announced to screen-reader users, telling them how to leave the
+// editor. They are translated, and they change with the keybindings (vim
+// needs an extra Escape), so the editor supplies them through this facet.
+export const a11yExitPrompts = Facet.define<
+  readonly string[],
+  readonly string[]
+>({
+  combine: (values) => values[0] ?? [],
+})
+
+// This cycles though the prompts every time tab is pressed.
 // This is useful for ensuring that screen-readers don't just
 // think the text is the same as it previously was and ignore it.
 //
@@ -39,36 +51,25 @@ function tabPressed(changes: any): boolean {
 //
 // Announcements only seem to happen once per prompt however many
 // times it is cycled into the box (I presume that's a non-spamming feature)
-// so for now I have 5 different prompts which means this is announced a maximum
-// of 5 times. There's also a chance this is just down to something weird
-// in VoiceOver (which seems to be quite random to me) so this might be entirelty
-// unncessary and we can just switch between twodifferent ones as per a previous
-// commit in the PR that adds this.
-const prompts = [
-  'Press Escape then Tab to exit the editor',
-  'To exit the editor, press Escape then tab',
-  'Press Escape followed by tab to exit the editor',
-  'If you want to exit the editor, press Escape then Tab',
-  'In order to exit the editor, press Escape then Tab',
-]
+// so for now there are 5 different prompts which means this is announced a
+// maximum of 5 times. There's also a chance this is just down to something
+// weird in VoiceOver (which seems to be quite random to me) so this might be
+// entirely unnecessary and we can just switch between two different ones as
+// per a previous commit in the PR that adds this.
+export function nextPrompt(prompts: readonly string[], current: string) {
+  if (prompts.length === 0) return ''
+
+  return prompts[(prompts.indexOf(current) + 1) % prompts.length]
+}
+
 const a11yTabBindingState = StateField.define<string>({
   create: () => '',
   update(value, tr) {
     if (!tabPressed(tr.changes)) {
       return value
     }
-    let found = false
-    const newValue = prompts.find((prompt) => {
-      if (found) {
-        return value
-      }
 
-      if (value == prompt) {
-        found = true
-      }
-    })
-    value = newValue || prompts[0]
-    return value
+    return nextPrompt(tr.state.facet(a11yExitPrompts), value)
   },
 })
 

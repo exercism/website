@@ -65,23 +65,25 @@ export function useTrackWelcomeModal(
     },
   })
 
-  const [currentState, send] = useMachine(machine, {
-    actions: {
-      handleContinueToLocalMachine() {
-        hideModal()
+  const [currentState, send] = useMachine(
+    machine.provide({
+      actions: {
+        handleContinueToLocalMachine() {
+          hideModal()
+        },
+        handleContinueToOnlineEditor() {
+          hideModal()
+          redirectTo(links.editHelloWorld)
+        },
+        handleSelectLearningMode() {
+          activateLearningMode()
+        },
+        handleSelectPracticeMode() {
+          activatePracticeMode()
+        },
       },
-      handleContinueToOnlineEditor() {
-        hideModal()
-        redirectTo(links.editHelloWorld)
-      },
-      handleSelectLearningMode() {
-        activateLearningMode()
-      },
-      handleSelectPracticeMode() {
-        activatePracticeMode()
-      },
-    },
-  })
+    })
+  )
 
   return {
     open,

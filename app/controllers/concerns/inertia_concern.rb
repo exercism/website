@@ -62,6 +62,16 @@ module InertiaConcern
     }
   end
 
+  # Wraps a prop whose keys are data, such as a hash keyed by file path, so the
+  # prop transformer leaves them as they are. The transformer only walks hashes
+  # and arrays, and the JSON comes from as_json. For example, "test_helper.py"
+  # stays "test_helper.py" and doesn't become "testHelper.py".
+  RawKeys = Data.define(:value) do
+    def as_json(*) = value.as_json
+  end
+
+  def inertia_raw_keys(value) = value.nil? ? nil : RawKeys.new(value)
+
   # Every string under a locale scope, as a hash for props. The English strings
   # give the list of keys, and each one goes through t() on its own in the
   # current locale. A key missing from a translation behaves as it does in a

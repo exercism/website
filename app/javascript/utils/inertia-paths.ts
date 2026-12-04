@@ -14,6 +14,7 @@ import i18nConfig from '../../../config/i18n.json'
 export const INERTIA_PATHS: RegExp[] = [
   /^\/about$/,
   /^\/moderation\/(review\/(users|posts)|users|blocked_domains)$/,
+  /^\/tracks\/[^/]+\/exercises\/[^/]+\/edit$/,
 ]
 
 // The prefixes that Rails puts on localized paths, such as /de/about.

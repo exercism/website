@@ -340,6 +340,9 @@
     /* Dashboard: the journey link in the summary bar, and dividers between rows in a card */
     --backgroundColorDashboardJourney: #f4f2fe;
     --borderColorDashboardDivider: #eeedf6;
+    /* Track About page: the join hero's bottom line and inline code in the about text */
+    --borderColorTrackAboutHero: #eeedf6;
+    --backgroundColorTrackAboutInlineCode: #f4f2fe;
 
     /* Concept map and concept pages: dividers, the tooltip's shadow, and mastered concepts in the one green */
     --borderColorConceptDivider: #eeedf6;
@@ -649,6 +652,9 @@ body.namespace-.controller-insiders.theme-light,
     /* Dashboard: the journey link in the summary bar, and dividers between rows in a card */
     --backgroundColorDashboardJourney: rgba(169, 160, 228, 0.1);
     --borderColorDashboardDivider: #3b374d;
+    /* Track About page: the join hero's bottom line and inline code in the about text */
+    --borderColorTrackAboutHero: #3b374d;
+    --backgroundColorTrackAboutInlineCode: rgba(169, 160, 228, 0.12);
 
     /* Concept map and concept pages: dividers, the tooltip's shadow, and mastered concepts in the one green */
     --borderColorConceptDivider: #3b374d;

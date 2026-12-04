@@ -1,43 +1,89 @@
-@import "../styles";
+/* The Community Solutions tab and the favorites page: a title, the search and
+ * sort tools, then a grid (or a list) of solution cards. Plain CSS. */
 
 #page-community-solutions-index,
 #page-favorites {
-    h2 {
-        @apply text-h3 mb-20;
-    }
-    .c-search-bar {
-        @apply mb-32;
+    padding-bottom: 64px;
 
-        .--search {
-            @apply w-100;
-            @apply md:me-24 me-0 md:mb-0 mb-12;
+    & h2 {
+        margin-bottom: 16px;
+        font-size: 24px;
+        font-weight: 700;
+        line-height: 1.3;
+        color: var(--textColor1);
+    }
+
+    & .c-search-bar {
+        margin-bottom: 24px;
+
+        & .--search {
+            width: 100%;
+            margin-inline-end: 0;
+            margin-bottom: 12px;
+
+            @media (min-width: 768px) {
+                margin-inline-end: 24px;
+                margin-bottom: 0;
+            }
         }
     }
-    .solutions {
-        @apply grid gap-x-48 gap-y-32;
-        @apply pb-80;
+
+    & .solutions {
+        display: grid;
+        gap: 16px;
+        padding-bottom: 32px;
 
         &.grid-layout {
-            @apply grid-cols-1 md:grid-cols-2 xl:grid-cols-3;
+            grid-template-columns: minmax(0, 1fr);
+
+            @media (min-width: 768px) {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+
+            @media (min-width: 1200px) {
+                grid-template-columns: repeat(3, minmax(0, 1fr));
+            }
         }
 
         &.lines-layout {
-            @apply grid-cols-1;
-            .c-community-solution {
-                pre {
-                    code {
-                        height: unset;
-                        /* 15 loc */
-                        max-height: 358px;
-                    }
+            grid-template-columns: minmax(0, 1fr);
+
+            & .c-community-solution {
+                & pre code {
+                    height: unset;
+                    /* 15 loc */
+                    max-height: 358px;
                 }
-                .--info {
-                    /* @apply grow-0; */
-                }
-                .--footer {
-                    @apply flex-row-reverse gap-20;
+
+                & .--footer {
+                    flex-direction: row-reverse;
+                    gap: 20px;
                 }
             }
         }
     }
+
+    /* Page numbers as small bordered buttons, the current one in soft purple */
+    & .c-pagination {
+        & a,
+        & button {
+            border-color: var(--borderColorCard);
+            border-radius: 8px;
+            background: var(--backgroundColorA);
+            font-weight: 600;
+            color: var(--textColor5);
+
+            &.current {
+                border-color: var(--borderColorCardHover);
+                background: var(--backgroundColorTagPurple);
+                color: var(--textColorTagPurple);
+            }
+        }
+    }
+}
+
+#page-community-solutions-index
+    > .lg-container
+    > .c-completed-exercise-heading {
+    margin-bottom: 24px;
 }

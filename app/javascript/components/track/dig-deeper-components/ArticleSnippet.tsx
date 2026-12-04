@@ -11,16 +11,10 @@ export function ArticleSnippet({ article }: { article: Article }): JSX.Element {
   const { t } = useAppTranslation('components/track/dig-deeper-components')
 
   return (
-    <a
-      href={article.links.self}
-      className="dig-deeper-snippet bg-backgroundColorA shadow-base rounded-8 px-20 py-16 mb-16"
-    >
-      <pre
-        className="border-1 border-borderColor7 rounded-8 p-16 mb-16"
-        ref={codeBlockRef}
-      >
+    <a href={article.links.self} className="dig-deeper-snippet">
+      <pre ref={codeBlockRef}>
         <div
-          className="overflow-hidden block"
+          className="snippet-html"
           dangerouslySetInnerHTML={{ __html: article.snippetHtml }}
           style={{
             textOverflow: 'ellipsis',
@@ -28,15 +22,15 @@ export function ArticleSnippet({ article }: { article: Article }): JSX.Element {
           }}
         />
       </pre>
-      <h5 className="text-h5 mb-2">{article.title}</h5>
-      <p className="text-p-base text-textColor6 mb-12">{article.blurb}</p>
+      <h5>{article.title}</h5>
+      <p>{article.blurb}</p>
       <Credits
         topLabel="author"
         topCount={article.numAuthors}
         bottomLabel="contributor"
         bottomCount={article.numContributors}
         users={article.users}
-        className="text-textColor1 font-semibold text-14"
+        className="credits-text"
       />
     </a>
   )

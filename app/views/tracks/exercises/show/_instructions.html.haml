@@ -1,16 +1,16 @@
-%section.instructions.c-textual-content.--large.px-20.lg:px-32.py-20.lg:py-24
+%section.instructions.c-textual-content.--large
   - content = I18n.with_locale(exercise_docs_locale) { Exercise::CachedContent::Retrieve.(exercise, solution) }
   - if content[:introduction].present?
-    .border-b-1.border-borderColor5{ class: "!pb-8 !mb-32" }
+    .introduction
       %h2= t('.introduction_heading')
-      .mb-32= raw content[:introduction]
+      .introduction-content= raw content[:introduction]
 
   - if exercise.tutorial?
     %h2= t('.introduction_heading')
-    %section{ class: "!mb-24" }
-      %p.mb-12
+    %section.tutorial-intro
+      %p
         = t('.hello_world_intro_html', track_title: track.title).html_safe
-      %p.mb-20
+      %p
         = t('.watch_video_prompt')
 
       = render ReactComponents::Common::MuxPlayer.new(*Exercism.hello_world_video)

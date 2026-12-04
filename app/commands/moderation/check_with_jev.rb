@@ -1,4 +1,5 @@
 # Asks Jev three questions about a piece of text in one request.
+# The type says where the text was written, and replying_to is the post it answers, if any.
 class Moderation::CheckWithJev
   include Mandate
 
@@ -7,9 +8,13 @@ class Moderation::CheckWithJev
   INAPPROPRIATE_THRESHOLD = 0.8
 
   QUESTIONS = {
-    spam: { text: "Is this spam or self-promotion?", threshold: SPAM_THRESHOLD },
+    spam: {
+      text: "Is this likely spam or self-promotion rather than a genuine post for where it was written? " \
+            "Especially consider any links that are included. Are they relevant to a coding education/community platform?",
+      threshold: SPAM_THRESHOLD
+    },
     abuse: { text: "Is this abusive, harassing or hateful?", threshold: ABUSE_THRESHOLD },
-    inappropriate: { text: "Is this otherwise inappropriate (sexual, violent, illegal or a scam)?",
+    inappropriate: { text: "Is this otherwise inappropriate for where it was written (sexual, violent, illegal or a scam)?",
                      threshold: INAPPROPRIATE_THRESHOLD }
   }.freeze
 
@@ -19,9 +24,20 @@ class Moderation::CheckWithJev
   # Jev usually answers in about 0.2 seconds, and a mentor's first post waits for it.
   TIMEOUT_SECONDS = 2
 
-  initialize_with :text
+  # Where each type of content is written, for the context Jev is given.
+  PLACES = {
+    mentoring_post: "a post in a private mentoring discussion between a student and a volunteer mentor",
+    mentoring_first_reply: "a mentor's first reply to a student's request for mentoring",
+    mentoring_request: "a student's request for mentoring on one of their solutions",
+    solution_comment: "a comment on someone's published solution"
+  }.freeze
+
+  REPLYING_TO_LENGTH = 2000
+
+  initialize_with :text, type: Mandate::NO_DEFAULT, replying_to: nil
 
   def call
+    raise ArgumentError, "Unknown type of content: #{type}" unless PLACES.key?(type)
     return Moderation::Result.passed(scores:) unless flagged_question
 
     Moderation::Result.flagged(question: flagged_question, scores:)
@@ -64,8 +80,16 @@ class Moderation::CheckWithJev
   def request_body
     {
       model: Exercism.config.jev_model,
-      state: text,
+      state:,
       questions: QUESTIONS.transform_values { |question| { type: "noul", instructions: question[:text] } }
     }
   end
+
+  def context
+    "This is #{PLACES.fetch(type)} on Exercism, a website for learning to program. " \
+      "The author is relatively new to the site. " \
+      "You are assessing whether it is valid, or in some way malicious or inappropriate, for where it was written."
+  end
+
+  def state = { context:, replying_to: replying_to&.truncate(REPLYING_TO_LENGTH), post: text }.compact
 end

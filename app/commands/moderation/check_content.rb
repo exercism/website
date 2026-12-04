@@ -1,17 +1,21 @@
 # This command works out the moderation status a piece of content should have.
 # It asks Jev unless the author is trusted, records every call to Jev, and flags the content if Jev flags it.
-# Pass a saved record, or the author, the text and a context (what the text is) for content that isn't saved yet.
+# Pass a saved record, or the author, the text and what it replies to for content that isn't saved yet,
+# such as a mentor's first reply to a mentoring request.
 # If it gets a record, it also saves the new status onto the record.
 class Moderation::CheckContent
   include Mandate
 
-  initialize_with record: nil, author: nil, content: nil, context: nil do
+  initialize_with record: nil, author: nil, content: nil, in_reply_to: nil do
     if record
       @author ||= record.moderation_author
       @content ||= record.moderation_text
     end
 
-    raise ArgumentError, "Pass a record, or an author, content and context" unless author && content && (record || context)
+    unless author && content && (record || in_reply_to)
+      raise ArgumentError,
+        "Pass a record, or an author, content and what it replies to"
+    end
   end
 
   def call
@@ -77,11 +81,19 @@ class Moderation::CheckContent
 
   memoize
   def jev_result
-    Moderation::CheckWithJev.(content)
+    Moderation::CheckWithJev.(content, type:, replying_to:)
   rescue Moderation::CheckWithJev::Unavailable
     Moderation::Result.unavailable
   end
 
   memoize
-  def flag_result = Moderation::Flag.(content, author, jev_result, record:, context:)
+  def flag_result = Moderation::Flag.(content, author, jev_result, record:, context: description)
+
+  # What moderators see the content called, such as "Mentoring post to bob on Ruby: Two Fer".
+  memoize
+  def description = record ? record.moderation_context : in_reply_to.moderation_reply_context
+
+  # A mentor's first reply is checked before it exists, so it replies to the student's request.
+  def type = record ? record.moderation_type : :mentoring_first_reply
+  def replying_to = record ? record.moderation_replying_to : in_reply_to.moderation_text
 end

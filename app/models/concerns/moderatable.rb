@@ -45,6 +45,7 @@ module Moderatable
     class_attribute :moderation_author_column, default: :user_id
     class_attribute :moderation_text_column, default: :content_markdown
     class_attribute :moderation_label, default: "Post"
+    class_attribute :moderation_type
 
     has_many :moderation_items, as: :subject, dependent: :destroy
 
@@ -68,6 +69,8 @@ module Moderatable
 
   def moderation_url = nil
   def moderation_context = moderation_label
+  # What the record replies to, so the check can see the conversation. Most records reply to nothing.
+  def moderation_replying_to = nil
 
   # What another person sees. The author's state wins over the record's state.
   def moderation_visibility_for(viewer)

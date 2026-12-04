@@ -5,7 +5,7 @@ class Moderation::CheckContentTest < ActiveSupport::TestCase
 
   test "an untrusted author's unchecked record becomes checked when Jev passes it" do
     comment = create :solution_comment, author: create(:user, roles: []), moderation_status: :unchecked_presume_unsafe
-    Moderation::CheckWithJev.expects(:call).with(comment.content_markdown).returns(jev_passed)
+    Moderation::CheckWithJev.expects(:call).with(comment.content_markdown, has_key(:type)).returns(jev_passed)
 
     assert_equal :checked, Moderation::CheckContent.(record: comment)
 
@@ -108,9 +108,9 @@ class Moderation::CheckContentTest < ActiveSupport::TestCase
 
   test "returns checked for text that Jev passes, and records the check against the author" do
     author = create :user, roles: []
-    Moderation::CheckWithJev.expects(:call).with("Hello").returns(jev_passed)
+    Moderation::CheckWithJev.expects(:call).with("Hello", has_key(:type)).returns(jev_passed)
 
-    assert_equal :checked, Moderation::CheckContent.(author:, content: "Hello", context: "First reply")
+    assert_equal :checked, Moderation::CheckContent.(author:, content: "Hello", in_reply_to: create(:mentor_request))
 
     check = ModerationCheck.last
     assert_equal [author, nil, "passed"], [check.user, check.record, check.result_status]
@@ -120,7 +120,7 @@ class Moderation::CheckContentTest < ActiveSupport::TestCase
     author = create :user, roles: []
     Moderation::CheckWithJev.expects(:call).returns(jev_flagged)
 
-    assert_equal :flagged, Moderation::CheckContent.(author:, content: "Buy my course", context: "First reply")
+    assert_equal :flagged, Moderation::CheckContent.(author:, content: "Buy my course", in_reply_to: create(:mentor_request))
 
     assert author.reload.in_purgatory?
   end
@@ -128,15 +128,17 @@ class Moderation::CheckContentTest < ActiveSupport::TestCase
   test "returns skipped for a trusted author's text without asking Jev" do
     Moderation::CheckWithJev.expects(:call).never
 
-    assert_equal :skipped, Moderation::CheckContent.(author: create(:user, roles: [:staff]), content: "Hello", context: "First reply")
+    assert_equal :skipped,
+      Moderation::CheckContent.(author: create(:user, roles: [:staff]), content: "Hello", in_reply_to: create(:mentor_request))
   end
 
   test "returns the unchecked status for text when Jev is unavailable" do
     Moderation::CheckWithJev.expects(:call).raises(Moderation::CheckWithJev::Unavailable).twice
 
     assert_equal :unchecked_presume_unsafe,
-      Moderation::CheckContent.(author: create(:user, roles: []), content: "Hello", context: "First reply")
-    assert_equal :unchecked_presume_safe, Moderation::CheckContent.(author: maturing_user, content: "Hello", context: "First reply")
+      Moderation::CheckContent.(author: create(:user, roles: []), content: "Hello", in_reply_to: create(:mentor_request))
+    assert_equal :unchecked_presume_safe,
+      Moderation::CheckContent.(author: maturing_user, content: "Hello", in_reply_to: create(:mentor_request))
   end
 
   test "needs a record, or an author and content" do

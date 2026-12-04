@@ -2,6 +2,7 @@ class Solution::Comment < ApplicationRecord
   include Moderatable
 
   self.moderation_label = "Solution comment"
+  self.moderation_type = :solution_comment
 
   belongs_to :solution, counter_cache: :num_comments
   belongs_to :author, class_name: "User", foreign_key: :user_id, inverse_of: :solution_comments

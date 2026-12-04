@@ -167,7 +167,7 @@ class Mentor::Discussion::CreateTest < ActiveSupport::TestCase
     mentor = create :user, roles: []
     request, iteration = setup_request
     create :mentor_request_lock, request:, locked_by: mentor
-    Moderation::CheckWithJev.expects(:call).with("Buy my course").returns(jev_flagged)
+    Moderation::CheckWithJev.expects(:call).with("Buy my course", has_key(:type)).returns(jev_flagged)
 
     assert_raises(MentorFirstPostFlaggedError) { Mentor::Discussion::Create.(mentor, request, iteration.idx, "Buy my course") }
 

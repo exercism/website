@@ -1,0 +1,6 @@
+-# The icons keep their full size. When they don't all fit, the CSS (track-show.css) shows the first few and the "+X" tile that sums up the rest. Each tile here is the one to show after that many icons, so its number counts everything that isn't shown.
+.icons
+  - icons.each do |icon|
+    = icon
+  - (1..(icons.size - 2)).each do |shown|
+    .more{ class: "--after-#{shown}" } +#{count - shown}

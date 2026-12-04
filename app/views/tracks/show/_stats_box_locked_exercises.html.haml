@@ -1,9 +1,7 @@
-= link_to track_exercises_path(track, status: :locked), class: "stats-box" do
+= link_to track_exercises_path(track, status: :locked), class: "stats-box --locked" do
   .info
     .count= user_track.num_locked_exercises
     %h3
       = t('.exercises_locked', count: user_track.num_locked_exercises)
-    .icons
-      - user_track.sample_locked_exercises.each do |exercise|
-        = exercise_icon exercise
+    = render "tracks/show/stats_box_icons", count: user_track.num_locked_exercises, icons: user_track.sample_locked_exercises.map { |exercise| exercise_icon(exercise) }
   = graphical_icon "chevron-right", css_class: "action-icon"

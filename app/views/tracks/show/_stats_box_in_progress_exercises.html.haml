@@ -1,9 +1,7 @@
-= link_to track_exercises_path(track, status: :in_progress), class: "stats-box" do
+= link_to track_exercises_path(track, status: :in_progress), class: "stats-box --in-progress" do
   .info
     .count= user_track.num_in_progress_exercises
     %h3
       = t('.exercises_in_progress', count: user_track.num_in_progress_exercises)
-    .icons
-      - user_track.sample_in_progress_exercises.each do |exercise|
-        = exercise_icon exercise
+    = render "tracks/show/stats_box_icons", count: user_track.num_in_progress_exercises, icons: user_track.sample_in_progress_exercises.map { |exercise| exercise_icon(exercise) }
   = graphical_icon "chevron-right", css_class: "action-icon"

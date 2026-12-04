@@ -4,9 +4,9 @@ en:
       students:
         one: student
         other: students
-      contributors:
-        one: "%{count} contributor"
-        other: "%{count} contributors"
-      mentors:
-        one: "%{count} mentor"
-        other: "%{count} mentors"
+      contributors_label:
+        one: contributor
+        other: contributors
+      mentors_label:
+        one: mentor
+        other: mentors

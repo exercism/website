@@ -320,38 +320,9 @@ body.namespace-tracks.controller-exercises.action-show {
         }
     }
 
-    /* The makers button and the GitHub link under the instructions */
+    /* The authors and GitHub row (c-extra-info) needs space before the next section */
     & section.extra-info {
-        display: flex;
-        align-items: center;
-        gap: 20px;
         margin-bottom: 40px;
-
-        & > a {
-            display: none;
-            align-items: center;
-            margin-inline-start: auto;
-            font-size: 15px;
-            font-weight: 600;
-            color: var(--colorPurpleToBrightPurple);
-
-            @media (min-width: 400px) {
-                display: flex;
-            }
-
-            & .github-icon {
-                width: 18px;
-                height: 18px;
-                margin-inline-end: 8px;
-            }
-
-            & .action-icon {
-                width: 12px;
-                height: 12px;
-                margin-inline-start: 8px;
-                filter: var(--purple-to-bright-purple-filter);
-            }
-        }
     }
 
     /* The progress timeline: each step has an icon on a line down the left */

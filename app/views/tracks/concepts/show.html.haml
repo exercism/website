@@ -69,7 +69,7 @@
                     = link_to link.url do
                       %span= link.description
                       = icon('external-link', t('.about.learn_more_links.external_link_aria_label'))
-        %section.extra-info
+        %section.extra-info.c-extra-info
           = render ReactComponents::Track::ConceptMakersButton.new(@concept)
 
           = link_to "https://github.com/exercism/#{@track.slug}/tree/main/concepts/#{@concept.slug}", target: "_blank", rel: 'noreferrer' do

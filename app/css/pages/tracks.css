@@ -50,7 +50,7 @@
             }
 
             & input.--search {
-                box-shadow: 0 2px 4px rgba(var(--shadowColorMain), 0.15);
+                box-shadow: var(--box-shadow-control);
             }
 
             /* The filter panel drops down over the page as a card, lined up with the container */
@@ -134,7 +134,7 @@
                 border: 1px solid var(--buttonBorderColor2);
                 border-radius: 8px;
                 background: var(--backgroundColorA);
-                box-shadow: 0 2px 4px rgba(var(--shadowColorMain), 0.15);
+                box-shadow: var(--box-shadow-control);
                 font-weight: 500;
                 transition: border-color 0.15s;
 
@@ -186,6 +186,10 @@
             & .c-single-select {
                 display: none;
                 margin-inline-start: auto;
+
+                & > button {
+                    box-shadow: var(--box-shadow-control);
+                }
             }
 
             @media (min-width: 1024px) {
@@ -418,6 +422,10 @@
             border-radius: 14px;
             background: var(--backgroundColorA);
             text-align: center;
+
+            & .btn-enhanced {
+                box-shadow: var(--box-shadow-control);
+            }
 
             & h3 {
                 font-weight: 600;

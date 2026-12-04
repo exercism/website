@@ -336,6 +336,8 @@
     --borderColorCardHover: #cfc8f4;
     --box-shadow-card: 0px 4px 16px 0px rgba(79, 72, 160, 0.07);
     --box-shadow-card-hover: 0px 10px 24px -12px rgba(79, 72, 160, 0.35);
+    /* Search boxes, filter buttons, sort dropdowns and small buttons beside them share one shadow */
+    --box-shadow-control: 0px 1px 4px 0px rgba(var(--shadowColorMain), 0.15);
     --backgroundColorTag: #f0eff6;
     --textColorTag: var(--textColor5);
     --backgroundColorTagPurple: #eae7fb;
@@ -664,6 +666,8 @@ body.namespace-.controller-insiders.theme-light,
     --borderColorCardHover: rgba(169, 160, 228, 0.5);
     --box-shadow-card: 0px 4px 16px 0px rgba(0, 0, 0, 0.25);
     --box-shadow-card-hover: 0px 10px 24px -12px rgba(0, 0, 0, 0.8);
+    /* Search boxes, filter buttons, sort dropdowns and small buttons beside them share one shadow */
+    --box-shadow-control: 0px 1px 4px 0px rgba(var(--shadowColorMain), 0.15);
     --backgroundColorTag: var(--backgroundColorD);
     --textColorTag: var(--textColor6);
     --backgroundColorTagPurple: rgba(169, 160, 228, 0.15);
@@ -893,6 +897,7 @@ html {
     --box-shadow-lgZ1: 0 0 0 2px #000;
     --box-shadow-card: 0 0 0 2px #000;
     --box-shadow-card-hover: 0 0 0 2px #000;
+    --box-shadow-control: 0 0 0 2px #000;
     --nav-backgroundColor: #e2e8f3;
 
     /* negate the filter */

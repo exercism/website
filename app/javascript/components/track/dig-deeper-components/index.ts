@@ -1,4 +1,4 @@
-export { DiggingDeeper, ApproachIntroduction } from './DiggingDeeper'
+export { DiggingDeeper, type ApproachIntroduction } from './DiggingDeeper'
 export { Approaches } from './Approaches'
 export { Articles } from './Articles'
 export { SectionHeader } from './SectionHeader'

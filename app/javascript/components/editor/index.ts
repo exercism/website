@@ -1,7 +1,10 @@
-export { TestRun, TestRunStatus } from './types'
-export { Props, EditorFeatures as EditorFeatures, TaskContext } from './Props'
+export { type TestRun, TestRunStatus } from './types'
+export type { Props, EditorFeatures, TaskContext } from './Props'
 export { Header } from './Header'
-export { FileEditorCodeMirror, FileEditorHandle } from './FileEditorCodeMirror'
+export {
+  FileEditorCodeMirror,
+  type FileEditorHandle,
+} from './FileEditorCodeMirror'
 export { InstructionsPanel } from './panels/InstructionsPanel'
 export { TestsPanel } from './panels/TestsPanel'
 export { TestPanel } from './testComponents/TestPanel'

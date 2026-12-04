@@ -215,6 +215,16 @@
     --backgroundColorDonationFormCover: rgba(255, 255, 255, 0.6);
     --backgroundColorHoverMenuTrack: #fafaff;
     --backgroundColorPerkContainer: #f8f5ff;
+    --borderColorPerk: #c4b0fb;
+    --box-shadow-perk: 0px 0px 0px 4px rgba(112, 41, 245, 0.08),
+        0px 8px 24px 0px rgba(112, 41, 245, 0.22);
+    --box-shadow-perk-hover: 0px 0px 0px 5px rgba(112, 41, 245, 0.12),
+        0px 10px 28px 0px rgba(112, 41, 245, 0.32);
+    /* Track overview: meta lines, the ring around completed exercise icons, and the
+       veil over locked mentoring */
+    --textColorTrackShowFaint: #8a85a8;
+    --borderColorTrackShowCompletedIcon: #a8dcc9;
+    --backgroundColorTrackShowLockedOverlay: rgba(255, 255, 255, 0.8);
     --backgroundColorStarButtonStarred: #fbf6e9;
 
     --backgroundImpactPageHeader: linear-gradient(
@@ -544,6 +554,16 @@ body.namespace-.controller-insiders.theme-light,
     --backgroundColorDonationFormCover: rgba(0, 0, 0, 0.4);
     --backgroundColorHoverMenuTrack: #3a3557;
     --backgroundColorPerkContainer: #103;
+    --borderColorPerk: rgba(140, 99, 248, 0.6);
+    --box-shadow-perk: 0px 0px 0px 4px rgba(112, 41, 245, 0.14),
+        0px 8px 24px 0px rgba(112, 41, 245, 0.3);
+    --box-shadow-perk-hover: 0px 0px 0px 5px rgba(112, 41, 245, 0.2),
+        0px 10px 28px 0px rgba(112, 41, 245, 0.42);
+    /* Track overview: meta lines, the ring around completed exercise icons, and the
+       veil over locked mentoring */
+    --textColorTrackShowFaint: #8c88a5;
+    --borderColorTrackShowCompletedIcon: rgba(67, 181, 147, 0.45);
+    --backgroundColorTrackShowLockedOverlay: rgba(33, 29, 47, 0.8);
     --backgroundColorStarButtonStarred: #564210;
 
     --backgroundImpactPageHeader: theme(colors.eerieBlack);

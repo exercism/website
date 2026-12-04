@@ -1,62 +1,105 @@
+/* A partner perk (views/components/advert.html.haml): a light purple card with a purple
+ * outline, and a "Perk" tag that runs into the card's end edge. */
 .c-perk-a {
-    @apply bg-backgroundColorA;
-    @apply border-1 border-borderColor5 rounded-8;
-    @apply pt-10 pb-12 px-16;
-    @apply text-start leading-140 text-14;
-    @apply hover:shadow-sm;
-    @apply flex flex-col items-start;
-    @apply relative;
-
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    padding-block: 12px;
+    padding-inline: 16px 11px;
+    border: 2px solid var(--borderColorPerk);
+    border-radius: 8px;
     background: var(--backgroundColorPerkContainer);
-    @apply border-1 border-vividPurple;
+    font-size: 14px;
+    line-height: 1.4;
+    text-align: start;
+    transition: box-shadow 0.15s;
 
-    .logo {
+    &:hover {
+        box-shadow: var(--box-shadow-sm);
+    }
+
+    & .top {
+        display: flex;
+        align-items: center;
+        width: 100%;
+        margin-bottom: 8px;
+    }
+
+    & .logo {
         max-width: 50%;
         height: auto;
         max-height: 35px;
     }
 
-    .tag {
-        @apply ms-auto me-[-16px];
-        @apply py-2 ps-16 pe-12;
-        background: #eee;
-        @apply rounded-s-[16px];
-        @apply font-medium;
-        @apply bg-vividPurple text-white;
+    /* The negative margin matches the card's end padding, so the tag meets the outline */
+    & .tag {
+        margin-inline: auto -11px;
+        padding-block: 2px;
+        padding-inline: 16px 12px;
+        border-start-start-radius: 16px;
+        border-end-start-radius: 16px;
+        background: #7029f5;
+        color: #fff;
+        font-size: 12px;
+        font-weight: 600;
+        line-height: 1.4;
     }
 
-    .offer {
-        @apply text-14;
-        @apply mb-6;
+    & .offer {
+        margin-bottom: 6px;
+        font-size: 14px;
+        font-weight: 500;
+        line-height: 1.45;
+        color: var(--textColor6);
 
-        strong {
-            @apply font-semibold;
+        & strong {
+            font-weight: 700;
+            color: var(--textColor1);
         }
     }
-    .cta {
-        @apply flex flex-row items-center gap-4;
-        @apply text-14 font-medium;
+
+    & .cta {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 14px;
+        font-weight: 500;
         color: var(--textColorPerkCTA);
-        img {
-            @apply h-[10px];
+    }
+
+    & .chevrons {
+        display: flex;
+        transition: transform 0.15s;
+
+        & img {
+            height: 10px;
             filter: var(--purple-light-white-dark-filter);
+
             &:last-child {
                 opacity: 0.5;
             }
         }
     }
-}
-.theme-light {
-    .c-perk-a {
-        .logo-dark {
-            @apply hidden;
+
+    &:hover .chevrons,
+    &:focus-visible .chevrons {
+        transform: translateX(3px);
+    }
+    [dir="rtl"] &:hover .chevrons,
+    [dir="rtl"] &:focus-visible .chevrons {
+        transform: translateX(-3px);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        & .chevrons {
+            transition: none;
         }
     }
 }
-.theme-dark {
-    .c-perk-a {
-        .logo-light {
-            @apply hidden;
-        }
-    }
+.theme-light .c-perk-a .logo-dark {
+    display: none;
+}
+.theme-dark .c-perk-a .logo-light {
+    display: none;
 }

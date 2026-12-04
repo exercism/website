@@ -640,25 +640,11 @@ body:has(.c-react-wrapper-editor) {
                 & h2 {
                     @apply flex items-center;
                     @apply mb-12;
-                    &,
-                    & button {
-                        @apply text-h6 text-textColor6;
-                    }
-                    /* The whole "Run tests ⌘↵" is one key-like frame, rather
-                       than a frame around the keys alone */
-                    & button {
-                        @apply py-4 px-10 me-8;
-                        @apply border-1 border-borderColor5 rounded-5;
-                        box-shadow: 0px 1px 0px 1px
-                            rgba(var(--shadowColorKeystroke), 0.73);
+                    @apply text-h6 text-textColor6;
 
-                        & > :first-child {
-                            @apply me-8;
-                        }
-                        & .--kb {
-                            @apply p-0 border-0 rounded-none;
-                            box-shadow: none;
-                        }
+                    /* The button keeps its own size, as under the code */
+                    & .run-tests-btn {
+                        @apply me-12;
                     }
                 }
                 & p {

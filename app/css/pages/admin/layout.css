@@ -75,10 +75,13 @@
             filter: var(--textColor6-filter);
         }
 
+        /* A count of things to do, with the number centred in its circle. */
         & .count {
             @apply ml-auto flex-shrink-0;
-            @apply py-2 px-8 rounded-circle;
-            @apply bg-red text-white font-mono font-bold text-13 leading-150;
+            @apply inline-flex items-center justify-center rounded-circle px-6;
+            @apply bg-red text-white font-semibold text-13 leading-none;
+            min-width: 24px;
+            height: 24px;
         }
 
         &:hover {

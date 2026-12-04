@@ -132,7 +132,7 @@ function FlaggedText({ item }: { item: ReviewItem }): JSX.Element {
         <span className="meta">
           {item.record
             ? `Posted ${formatDate(item.record.postedAt)}`
-            : 'Never sent. Jev stopped it before it was posted.'}
+            : 'Blocked from sending by our classifier.'}
         </span>
         <ContextLink url={item.record?.url ?? null} />
       </div>

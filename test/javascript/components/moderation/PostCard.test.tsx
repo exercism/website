@@ -47,7 +47,8 @@ const post: PostToCheck = {
     {
       id: 4,
       source: 'jev',
-      reason: 'Jev flagged this: Is this spam or self-promotion? (score 0.93)',
+      reason:
+        'Our classifier flagged this: Is this spam or self-promotion? (score 0.93)',
       flaggedQuestion: 'spam',
       score: 0.93,
       content: 'Sign up to my course',
@@ -98,7 +99,7 @@ test('shows who wrote the post, what it is, its text and why it was flagged', ()
     })
   ).toBeInTheDocument()
   expect(screen.getByText('1 report, none dismissed')).toBeInTheDocument()
-  expect(screen.getByText('Jev')).toBeInTheDocument()
+  expect(screen.getByText('Classifier')).toBeInTheDocument()
   expect(screen.getByText('Spam, 93%')).toBeInTheDocument()
 })
 

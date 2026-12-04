@@ -13,7 +13,8 @@ jest.mock('@/hooks/moderation/use-moderation-action', () => ({
 const jevItem: ReviewItem = {
   id: 1,
   source: 'jev',
-  reason: 'Jev flagged this: Is this spam or self-promotion? (score 0.93)',
+  reason:
+    'Our classifier flagged this: Is this spam or self-promotion? (score 0.93)',
   flaggedQuestion: 'spam',
   score: 0.93,
   content: 'Buy cheap essays',
@@ -133,7 +134,7 @@ test('describes a flagged user, who can be dismissed', () => {
     )
   ).toBeInTheDocument()
   expect(
-    screen.getByText('Never sent. Jev stopped it before it was posted.')
+    screen.getByText('Blocked from sending by our classifier.')
   ).toBeInTheDocument()
   expect(
     screen.getByRole('button', { name: 'Dismiss Flag' })

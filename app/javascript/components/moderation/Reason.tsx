@@ -10,7 +10,11 @@ export function Reason({ item }: { item: ReviewItem }): JSX.Element {
   return (
     <li className="reason">
       <span className={`source --${item.source}`}>
-        {item.reporter ? 'Report' : item.source === 'jev' ? 'Jev' : 'System'}
+        {item.reporter
+          ? 'Report'
+          : item.source === 'jev'
+          ? 'Classifier'
+          : 'System'}
       </span>
       <span className="text">
         {item.reporter ? (

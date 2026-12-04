@@ -31,7 +31,7 @@ class Moderation::SerializeUsersToCheckTest < ActiveSupport::TestCase
       reasons: [{
         id: item.id,
         source: "jev",
-        reason: "Jev flagged this: Is this spam or self-promotion? (score 0.9)",
+        reason: "Our classifier flagged this: Is this spam or self-promotion? (score 0.9)",
         flagged_question: "spam",
         score: 0.9,
         content: "Buy now",

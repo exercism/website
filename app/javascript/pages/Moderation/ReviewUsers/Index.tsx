@@ -18,10 +18,10 @@ export default function Index({ users, meta }: Props): JSX.Element {
       <PageHead meta={meta} />
       <h1>Users to check</h1>
       <p className="intro">
-        These users were flagged by Jev or reported. A user in purgatory has
-        everything they wrote shown to others as pending until you decide.
-        Approve them if they&apos;re genuine, or disable them if they&apos;re
-        spamming or abusive.
+        These users were flagged by our classifier or reported. A user in
+        purgatory has everything they wrote shown to others as pending until you
+        decide. Approve them if they&apos;re genuine, or disable them if
+        they&apos;re spamming or abusive.
       </p>
 
       <Queue

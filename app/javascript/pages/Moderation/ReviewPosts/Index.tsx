@@ -13,9 +13,9 @@ export default function Index({ posts, meta }: Props): JSX.Element {
       <PageHead meta={meta} />
       <h1>Posts to check</h1>
       <p className="intro">
-        These posts were flagged by Jev or reported. Approve a post if it&apos;s
-        fine. It stays visible and its reports are dismissed. Reject it if it
-        breaks the rules, and only staff will see it.
+        These posts were flagged by our classifier or reported. Approve a post
+        if it&apos;s fine. It stays visible and its reports are dismissed.
+        Reject it if it breaks the rules, and only staff will see it.
       </p>
 
       <Queue

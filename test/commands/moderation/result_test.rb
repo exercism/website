@@ -23,7 +23,7 @@ class Moderation::ResultTest < ActiveSupport::TestCase
     assert result.flagged?
     assert_equal :spam, result.flagged_question
     assert_equal({ spam: 0.9 }, result.scores)
-    assert_equal "Jev flagged this: Is this spam or self-promotion? (score 0.9)", result.reason
+    assert_equal "Our classifier flagged this: Is this spam or self-promotion? (score 0.9)", result.reason
   end
 
   test "score is the flagged question's score, and nil unless Jev flagged the text" do

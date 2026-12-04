@@ -39,6 +39,6 @@ class Moderation::Result
   def reason
     return unless flagged?
 
-    "Jev flagged this: #{Moderation::CheckWithJev::QUESTIONS.fetch(flagged_question)[:text]} (score #{score})"
+    "Our classifier flagged this: #{Moderation::CheckWithJev::QUESTIONS.fetch(flagged_question)[:text]} (score #{score})"
   end
 end

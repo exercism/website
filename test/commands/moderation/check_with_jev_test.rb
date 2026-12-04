@@ -71,4 +71,22 @@ class Moderation::CheckWithJevTest < ActiveSupport::TestCase
       JSON.parse(request.body)["state"]["thread_title"] == "HTML/CSS new language request"
     end
   end
+
+  test "flags off-topic text" do
+    stub_jev_scores!(spam: 0.3, abuse: 0.0, inappropriate: 0.0, offtopic: 0.94)
+
+    result = Moderation::CheckWithJev.("All about the name Deepak", type: :forum_reply, thread_title: "HTML/CSS new language request")
+
+    assert_equal :offtopic, result.flagged_question
+  end
+
+  test "describes each type of content in the context" do
+    Moderation::CheckWithJev::PLACES.each_key do |type|
+      Moderation::CheckWithJev.("Hello", type:)
+
+      assert_requested(:post, Exercism.config.jev_api_url) do |request|
+        JSON.parse(request.body)["state"]["context"].include?(Moderation::CheckWithJev::PLACES.fetch(type))
+      end
+    end
+  end
 end

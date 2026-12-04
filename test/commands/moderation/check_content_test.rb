@@ -145,4 +145,31 @@ class Moderation::CheckContentTest < ActiveSupport::TestCase
     assert_raises(ArgumentError) { Moderation::CheckContent.() }
     assert_raises(ArgumentError) { Moderation::CheckContent.(content: "Hello") }
   end
+
+  test "tells Jev what a record is, its thread and the post it replies to" do
+    discussion = create :mentor_discussion
+    create :mentor_discussion_post, discussion:, author: discussion.mentor, content_markdown: "How about a hash?"
+    reply = create :mentor_discussion_post, discussion:, author: create(:user, roles: []), content_markdown: "Thanks!",
+      moderation_status: :unchecked_presume_unsafe
+    Moderation::CheckWithJev.expects(:call).with(
+      "Thanks!",
+      type: :mentoring_post,
+      thread_title: "Mentoring on #{discussion.track_title}: #{discussion.exercise_title}",
+      replying_to: "How about a hash?"
+    ).returns(jev_passed)
+
+    Moderation::CheckContent.(record: reply)
+  end
+
+  test "tells Jev that a mentor's first reply answers the student's request" do
+    request = create :mentor_request, comment_markdown: "Why does this fail?"
+    Moderation::CheckWithJev.expects(:call).with(
+      "Try a loop",
+      type: :mentoring_first_reply,
+      thread_title: "Mentoring on #{request.track_title}: #{request.exercise_title}",
+      replying_to: "Why does this fail?"
+    ).returns(jev_passed)
+
+    Moderation::CheckContent.(author: create(:user, roles: []), content: "Try a loop", in_reply_to: request)
+  end
 end

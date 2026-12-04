@@ -33,4 +33,10 @@ class Moderation::ResultTest < ActiveSupport::TestCase
     assert_nil Moderation::Result.passed(scores:).score
     assert_nil Moderation::Result.unavailable.score
   end
+
+  test "names an off-topic flag in its reason" do
+    result = Moderation::Result.flagged(question: :offtopic, scores: { offtopic: 0.94 })
+
+    assert_equal "Our classifier flagged this as off-topic (score 0.94)", result.reason
+  end
 end

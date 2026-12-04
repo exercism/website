@@ -672,19 +672,6 @@
             & .c-prominent-link {
                 margin-top: 24px;
             }
-
-            & .c-site-update .standard .info {
-                & .desc {
-                    font-size: 15px;
-                    line-height: 1.5;
-                    color: var(--textColor5);
-                }
-                & time {
-                    font-size: 13px;
-                    font-weight: 500;
-                    color: var(--textColorTrackShowFaint);
-                }
-            }
         }
 
         & section.contributors-section {

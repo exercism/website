@@ -10,7 +10,7 @@ export default function SiteUpdatesList({
   context: SiteUpdateContext
 }): JSX.Element {
   return (
-    <div className="updates">
+    <div className="updates c-site-updates-list">
       {updates.map((update, i) => {
         return <SiteUpdate key={i} context={context} update={update} />
       })}

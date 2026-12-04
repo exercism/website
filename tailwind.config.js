@@ -50,7 +50,6 @@ module.exports = {
       6: '6px',
       8: '8px',
       12: '12px',
-      14: '14px',
       16: '16px',
       24: '24px',
       32: '32px',
@@ -87,8 +86,6 @@ module.exports = {
       launching: '8px 8px 0px #211E28',
 
       navDropdown: '0px 6px 28px 4px rgba(var(--shadowColorMain), 0.5)',
-      card: 'var(--box-shadow-card)',
-      cardHover: 'var(--box-shadow-card-hover)',
     },
     colors: {
       'bootcamp-success-light': '#edfff6',
@@ -158,8 +155,6 @@ module.exports = {
       borderColor7: 'var(--borderColor7)',
       borderColor8: 'var(--borderColor8)',
       borderColor9: 'var(--borderColor9)',
-      borderColorCard: 'var(--borderColorCard)',
-      borderColorCardHover: 'var(--borderColorCardHover)',
       textColor1: 'var(--textColor1)',
       textColor1NoDark: 'var(--textColor1-no-dark)',
       textColor2: 'var(--textColor2)',

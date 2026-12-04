@@ -1,73 +1,104 @@
+/* The Tracks page (/tracks). Plain CSS: colours, borders and shadows come from
+ * the theme variables in ui-kit/colors.css, so dark mode works without extra rules.
+ * Breakpoints: 768px (md), 1024px (lg) and 1200px (mxl), as in tailwind.config.js. */
+
 #page-tracks {
     & header.tracks-header {
-        @apply bg-backgroundColorA;
+        background: var(--backgroundColorA);
+
         & .container {
-            @apply pt-36 pb-40;
-            @apply flex flex-col items-center;
-            @apply text-center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding-top: 36px;
+            padding-bottom: 40px;
+            text-align: center;
         }
 
         & .track-icons {
-            @apply relative flex mb-16;
+            position: relative;
+            display: flex;
+            margin-bottom: 16px;
 
             & .c-track-icon {
-                height: 64px;
                 width: 64px;
+                height: 64px;
                 margin-inline-start: -18px;
             }
         }
+
         & h1 {
-            @apply text-h1 mb-8;
+            margin-bottom: 8px;
         }
+
         & p {
             max-width: 740px;
         }
     }
 
-    .tracks-list {
+    & .tracks-list {
         & .c-search-bar {
-            @apply bg-backgroundColorA shadow-card;
-            @apply py-12 mb-32;
+            margin-bottom: 32px;
+            padding-top: 12px;
+            padding-bottom: 12px;
             border-top: 1px solid var(--borderColor7);
+            background: var(--backgroundColorA);
+            box-shadow: var(--box-shadow-card);
 
             & > .container {
-                @apply relative;
+                position: relative;
             }
 
             & input.--search {
-                @apply shadow-xsZ1v2;
+                box-shadow: 0 2px 4px rgba(var(--shadowColorMain), 0.15);
             }
 
             /* The filter panel drops down over the page as a card, lined up with the container */
             & .--tag-option-list {
-                @apply absolute start-0 end-0;
-                @apply bg-backgroundColorA rounded-8 shadow-lg;
-                @apply z-dropdown;
-                @apply p-24;
+                position: absolute;
+                inset-inline: 0;
                 top: calc(100% + 24px);
+                z-index: 50;
+                padding: 24px;
+                border-radius: 8px;
+                background: var(--backgroundColorA);
+                box-shadow: var(--box-shadow-lg);
 
                 &:focus {
-                    @apply outline-none;
+                    outline: none;
                 }
 
                 & .--categories {
-                    @apply flex flex-wrap justify-between;
+                    display: flex;
+                    flex-wrap: wrap;
+                    justify-content: space-between;
                     gap: 24px 32px;
                 }
 
                 & .--category {
-                    @apply flex flex-col gap-8;
+                    display: flex;
+                    flex-direction: column;
+                    gap: 8px;
 
                     & h4 {
-                        @apply flex items-center gap-8;
-                        @apply text-14 font-semibold font-mono whitespace-nowrap;
-                        @apply mb-12;
+                        display: flex;
+                        align-items: center;
+                        gap: 8px;
+                        margin-bottom: 12px;
+                        font-family: "Source Code Pro", monospace;
+                        font-size: 14px;
+                        font-weight: 600;
+                        white-space: nowrap;
                     }
+
                     & .--category-icon {
-                        @apply flex items-center justify-center flex-shrink-0;
-                        @apply rounded-5;
+                        display: flex;
+                        flex-shrink: 0;
+                        align-items: center;
+                        justify-content: center;
                         width: 18px;
                         height: 18px;
+                        border-radius: 5px;
                         background: var(--backgroundColorTagPurple);
 
                         & .c-icon {
@@ -76,110 +107,158 @@
                             filter: var(--purple-to-bright-purple-filter);
                         }
                     }
+
                     & .--option {
-                        @apply flex items-center whitespace-nowrap;
-                        @apply text-16 leading-150 text-textColor5;
+                        display: flex;
+                        align-items: center;
+                        font-size: 16px;
+                        line-height: 1.5;
+                        color: var(--textColor5);
+                        white-space: nowrap;
 
                         & input {
-                            @apply me-8;
-                            accent-color: theme(colors.purple);
+                            margin-inline-end: 8px;
+                            accent-color: #604fcd;
                         }
                     }
                 }
+
                 & .--buttons {
-                    @apply flex gap-16 mt-48;
+                    display: flex;
+                    gap: 16px;
+                    margin-top: 48px;
                 }
             }
 
             & .--filter-btn {
-                @apply me-0 lg:me-24;
-                @apply border-1 rounded-8 border-buttonBorderColor2;
-                @apply bg-backgroundColorA shadow-xsZ1v2;
-                @apply font-medium;
+                border: 1px solid var(--buttonBorderColor2);
+                border-radius: 8px;
+                background: var(--backgroundColorA);
+                box-shadow: 0 2px 4px rgba(var(--shadowColorMain), 0.15);
+                font-weight: 500;
                 transition: border-color 0.15s;
 
                 &:hover {
                     border-color: var(--colorPurpleToBrightPurple);
                 }
+
                 & .c-icon {
                     transition: transform 0.15s;
                 }
+
                 &[aria-expanded="true"] .c-icon {
                     transform: rotate(180deg);
                 }
             }
 
             & .--state {
-                @apply hidden items-center gap-20;
-                @apply px-20;
-                @apply rounded-8;
-                @apply me-24;
-                background: var(--backgroundColorTracksListState);
+                display: none;
+                align-items: center;
+                gap: 20px;
                 height: 48px;
+                margin-inline-end: 24px;
+                padding-inline: 20px;
+                border-radius: 8px;
+                background: var(--backgroundColorTracksListState);
 
                 & p {
-                    @apply text-16 font-medium;
+                    font-size: 16px;
+                    font-weight: 500;
                     color: var(--textColorTracksListState);
                 }
+
                 & .--reset-btn {
-                    @apply h-auto p-0 border-0;
-                    @apply text-15;
+                    height: auto;
+                    padding: 0;
+                    border: none;
+                    font-size: 15px;
                     color: var(--colorPurpleToBrightPurple);
 
                     & .c-icon {
-                        @apply me-6;
-                        height: 16px;
                         width: 16px;
+                        height: 16px;
+                        margin-inline-end: 6px;
                         filter: var(--purple-to-bright-purple-filter);
                     }
                 }
-                @apply lg:flex;
             }
+
             & .c-single-select {
-                @apply hidden ms-auto lg:flex;
+                display: none;
+                margin-inline-start: auto;
+            }
+
+            @media (min-width: 1024px) {
+                & .--filter-btn {
+                    margin-inline-end: 24px;
+                }
+
+                & .--state,
+                & .c-single-select {
+                    display: flex;
+                }
             }
         }
 
         /* Joined tracks sit in their own group above the rest */
-        & .joined-tracks {
-            @apply mb-56;
-        }
-        & .unjoined-tracks {
-            @apply mb-96;
-        }
         & .joined-tracks,
         & .unjoined-tracks {
-            @apply grid gap-16 lg:grid-cols-2 mxl:grid-cols-3;
+            display: grid;
+            gap: 16px;
+
+            @media (min-width: 1024px) {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+
+            @media (min-width: 1200px) {
+                grid-template-columns: repeat(3, minmax(0, 1fr));
+            }
+        }
+
+        & .joined-tracks {
+            margin-bottom: 56px;
+        }
+
+        & .unjoined-tracks {
+            margin-bottom: 96px;
         }
 
         & .--track {
-            @apply flex items-stretch gap-20;
-            @apply py-20 px-24;
-            @apply bg-backgroundColorA rounded-14 shadow-card;
-            @apply border-1 border-borderColorCard;
+            display: flex;
+            align-items: stretch;
+            gap: 20px;
+            padding: 20px 24px;
+            border: 1px solid var(--borderColorCard);
+            border-radius: 14px;
+            background: var(--backgroundColorA);
+            box-shadow: var(--box-shadow-card);
             transition: border-color 0.15s, box-shadow 0.15s;
 
             &:hover,
             &:focus-visible {
-                @apply border-borderColorCardHover shadow-cardHover;
-                @apply outline-none;
+                border-color: var(--borderColorCardHover);
+                box-shadow: var(--box-shadow-card-hover);
+                outline: none;
             }
 
             /* The icon is a square as tall as the text beside it */
             & > .--icon {
-                @apply relative flex-shrink-0 self-start;
+                position: relative;
+                flex-shrink: 0;
+                align-self: flex-start;
                 width: 56px;
                 height: 56px;
 
-                @screen md {
-                    @apply self-stretch;
+                @media (min-width: 768px) {
+                    align-self: stretch;
                     width: auto;
                     height: auto;
                     aspect-ratio: 1;
                 }
 
                 & .c-track-icon {
-                    @apply absolute inset-0;
+                    position: absolute;
+                    inset: 0;
                     width: 100%;
                     height: 100%;
                     object-fit: contain;
@@ -187,138 +266,192 @@
             }
 
             & .--info {
-                @apply flex-grow;
+                flex-grow: 1;
                 min-width: 0;
+            }
 
-                & .--heading {
-                    @apply flex items-center gap-12 mb-2;
-                    min-height: 28px;
+            & .--heading {
+                display: flex;
+                align-items: center;
+                gap: 12px;
+                min-height: 28px;
+                margin-bottom: 2px;
 
-                    & .--title {
-                        @apply text-17 font-bold leading-130;
-                    }
+                & .--title {
+                    font-size: 17px;
+                    font-weight: 700;
+                    line-height: 1.3;
+                }
 
-                    & .--learning-mode,
-                    & .--new,
-                    & .--joined {
-                        @apply flex items-center flex-shrink-0 gap-4;
-                        @apply text-13 leading-150 font-semibold;
-                        @apply px-8 rounded-6;
-                        padding-top: 2px;
-                        padding-bottom: 2px;
-                    }
+                & .--learning-mode,
+                & .--new,
+                & .--joined {
+                    display: flex;
+                    flex-shrink: 0;
+                    align-items: center;
+                    gap: 4px;
+                    padding: 2px 8px;
+                    border-radius: 6px;
+                    font-size: 13px;
+                    font-weight: 600;
+                    line-height: 1.5;
+                }
 
-                    & .--learning-mode {
-                        background: var(--backgroundColorTagPurple);
-                        color: var(--textColorTagPurple);
-                    }
+                & .--learning-mode {
+                    background: var(--backgroundColorTagPurple);
+                    color: var(--textColorTagPurple);
+                }
 
-                    & .--new {
-                        background: var(--backgroundColorTagAmber);
-                        color: var(--textColorTagAmber);
+                & .--new {
+                    background: var(--backgroundColorTagAmber);
+                    color: var(--textColorTagAmber);
 
-                        & .c-icon {
-                            height: 12px;
-                            width: 12px;
-                            filter: var(--orange-filter);
-                        }
-                    }
-
-                    & .c-notification-dot {
-                        @apply flex-shrink-0;
-                        height: 10px;
-                        width: 10px;
-                    }
-
-                    /* A half-filled circle, as for a started exercise */
-                    & .--joined {
-                        @apply ms-auto gap-6;
-                        background: var(--backgroundColorTracksListJoined);
-                        color: var(--textColorTracksListJoined);
-
-                        & .--joined-icon {
-                            @apply rounded-circle flex-shrink-0;
-                            width: 11px;
-                            height: 11px;
-                            border: 2px solid currentColor;
-                            background: linear-gradient(
-                                to right,
-                                transparent 50%,
-                                currentColor 50%
-                            );
-                        }
+                    & .c-icon {
+                        width: 12px;
+                        height: 12px;
+                        filter: var(--orange-filter);
                     }
                 }
 
-                & .--counts {
-                    @apply flex flex-wrap;
-                    @apply text-14 leading-150 text-textColor6;
-                    gap: 4px 24px;
-
-                    & li {
-                        @apply flex items-center gap-8;
-
-                        & .c-icon {
-                            @apply flex-shrink-0;
-                            height: 16px;
-                            width: 16px;
-                            filter: var(--purple-to-bright-purple-filter);
-                        }
-                    }
+                & .c-notification-dot {
+                    flex-shrink: 0;
+                    width: 10px;
+                    height: 10px;
                 }
 
-                & .--progress-bar {
-                    @apply mt-10;
-                    @apply flex flex-row overflow-hidden;
-                    height: 6px;
+                /* A half-filled circle, as for a started exercise */
+                & .--joined {
+                    gap: 6px;
+                    margin-inline-start: auto;
+                    background: var(--backgroundColorTracksListJoined);
+                    color: var(--textColorTracksListJoined);
+                }
+
+                & .--joined-icon {
+                    flex-shrink: 0;
+                    width: 11px;
+                    height: 11px;
+                    border: 2px solid currentColor;
+                    border-radius: 50%;
+                    background: linear-gradient(
+                        to right,
+                        transparent 50%,
+                        currentColor 50%
+                    );
+                }
+            }
+
+            & .--counts {
+                display: flex;
+                flex-wrap: wrap;
+                gap: 4px 24px;
+                font-size: 14px;
+                line-height: 1.5;
+                color: var(--textColor6);
+
+                & li {
+                    display: flex;
+                    align-items: center;
+                    gap: 8px;
+                }
+
+                & .c-icon {
+                    flex-shrink: 0;
+                    width: 16px;
+                    height: 16px;
+                    filter: var(--purple-to-bright-purple-filter);
+                }
+            }
+
+            & .--progress-bar {
+                display: flex;
+                height: 6px;
+                margin-top: 10px;
+                overflow: hidden;
+                border-radius: 3px;
+                background: var(--backgroundColorProgressTrack);
+
+                & .--fill {
+                    min-width: 6px;
+                    height: 100%;
                     border-radius: 3px;
-                    background: var(--backgroundColorProgressTrack);
-
-                    & .--fill {
-                        background: var(--fillColorProgressTrack);
-                        border-radius: 3px;
-                        min-width: 6px;
-                        height: 100%;
-                    }
+                    background: var(--fillColorProgressTrack);
                 }
+            }
 
-                & .--tags {
-                    /* This flex behaviour and max-height combo causes
-                     * the tags to wrap but to be hidden if they overflow
-                     * one line. This means we only see whole tags on
-                     * the cards but we only ever see one row. */
-                    @apply flex flex-wrap overflow-hidden gap-6 mt-16;
-                    max-height: 26px;
+            /* The tags wrap, but max-height hides every row after the first,
+             * so a card only ever shows whole tags on one line. */
+            & .--tags {
+                display: flex;
+                flex-wrap: wrap;
+                gap: 6px;
+                max-height: 26px;
+                margin-top: 16px;
+                overflow: hidden;
 
-                    & li {
-                        @apply rounded-6 px-8;
-                        @apply font-medium text-13 whitespace-nowrap;
-                        line-height: 22px;
-                        background: var(--backgroundColorTag);
-                        color: var(--textColorTag);
-                    }
+                & li {
+                    padding-inline: 8px;
+                    border-radius: 6px;
+                    background: var(--backgroundColorTag);
+                    font-size: 13px;
+                    font-weight: 500;
+                    line-height: 22px;
+                    color: var(--textColorTag);
+                    white-space: nowrap;
                 }
+            }
 
-                & .--last-touched {
-                    @apply text-13 text-textColor7 mt-4;
-                }
+            & .--last-touched {
+                margin-top: 4px;
+                font-size: 13px;
+                color: var(--textColor7);
             }
         }
 
         & .empty-state {
-            @apply flex flex-col items-center text-center;
-            @apply pt-56 pb-60 px-24 mb-96;
-            @apply bg-backgroundColorA rounded-14;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin-bottom: 96px;
+            padding: 56px 24px 60px;
             border: 1.5px dashed var(--borderColorCard);
+            border-radius: 14px;
+            background: var(--backgroundColorA);
+            text-align: center;
 
             & h3 {
-                @apply text-h3 font-semibold;
+                font-weight: 600;
             }
+
             & > .c-icon {
-                height: 64px;
                 width: 64px;
+                height: 64px;
                 filter: var(--textColor6-filter);
             }
         }
+    }
+
+    /* The loading skeleton uses the same grid and card frame, so the page doesn't jump when it loads */
+    & .tracks-list-skeleton-cards {
+        display: grid;
+        gap: 16px;
+
+        @media (min-width: 1024px) {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        @media (min-width: 1200px) {
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+        }
+    }
+
+    & .tracks-list-skeleton-card {
+        display: flex;
+        gap: 20px;
+        padding: 20px 24px;
+        border: 1px solid var(--borderColorCard);
+        border-radius: 14px;
+        background: var(--backgroundColorA);
+        box-shadow: var(--box-shadow-card);
     }
 }

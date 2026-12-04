@@ -24,12 +24,27 @@
         );
         @apply ps-20 pe-[5%];
 
+        /* The scrollbar only shows while the pointer is over the tabs. Hidden,
+           it still takes its space, so showing it doesn't move the tabs.
+           Chrome and Firefox use these standard properties, and ignore the
+           ::-webkit-scrollbar rules below once they're set. Chrome wouldn't
+           repaint those on hover anyway. Safari uses the webkit rules. */
+        scrollbar-width: thin;
+        scrollbar-color: transparent transparent;
+        &:hover {
+            scrollbar-color: theme(colors.gray / 50%) transparent;
+        }
+
         &::-webkit-scrollbar {
             @apply h-[6px];
         }
 
         &::-webkit-scrollbar-thumb {
-            @apply rounded-8 bg-gray;
+            @apply rounded-8 bg-transparent;
+        }
+
+        &:hover::-webkit-scrollbar-thumb {
+            @apply bg-gray;
             --tw-bg-opacity: 0.5;
         }
 
@@ -606,7 +621,9 @@ body:has(.c-react-wrapper-editor) {
                 @apply flex flex-col items-center;
                 @apply pt-32 pb-8 px-8 mb-24;
 
-                & .c-icon {
+                /* Only the picture at the top, not the enter key's icon in
+                   the heading's shortcut */
+                & > .c-icon {
                     height: 48px;
                     width: 48px;
                     @apply mb-16;
@@ -627,19 +644,20 @@ body:has(.c-react-wrapper-editor) {
                     & button {
                         @apply text-h6 text-textColor6;
                     }
+                    /* The whole "Run tests ⌘↵" is one key-like frame, rather
+                       than a frame around the keys alone */
                     & button {
-                        @apply py-0 px-0 me-4;
-                        & :first-child {
-                            @apply me-4;
+                        @apply py-4 px-10 me-8;
+                        @apply border-1 border-borderColor5 rounded-5;
+                        box-shadow: 0px 1px 0px 1px
+                            rgba(var(--shadowColorKeystroke), 0.73);
+
+                        & > :first-child {
+                            @apply me-8;
                         }
                         & .--kb {
-                            padding-top: 3px;
-                            padding-bottom: 3px;
-
-                            /* Undo the label's spacing above for the keys */
-                            & :first-child {
-                                @apply me-0;
-                            }
+                            @apply p-0 border-0 rounded-none;
+                            box-shadow: none;
                         }
                     }
                 }

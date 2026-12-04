@@ -16,6 +16,8 @@ class Moderation::SerializeUsersToCheckTest < ActiveSupport::TestCase
     assert_empty users[:flagged]
     expected = {
       handle: "bob",
+      name: user.name,
+      avatar_url: user.avatar_url,
       is_in_purgatory: true,
       since: "2026-12-03T09:00:00Z",
       joined_at: "2026-11-01T00:00:00Z",

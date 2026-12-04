@@ -60,7 +60,8 @@ class Moderation::ReviewPostsControllerTest < ActionDispatch::IntegrationTest
         id: item.id,
         label: "Solution comment",
         content: "Offensive words",
-        author: { handle: "the-author", links: { profile: "/profiles/the-author" } },
+        flaggedAt: item.created_at.iso8601,
+        author: { handle: "the-author", avatarUrl: author.avatar_url, links: { profile: "/profiles/the-author" } },
         reasons: [{
           id: item.id,
           source: "report",
@@ -80,7 +81,8 @@ class Moderation::ReviewPostsControllerTest < ActionDispatch::IntegrationTest
         links: {
           context: comment.moderation_url,
           approve: approve_api_moderation_item_path(item),
-          reject: reject_api_moderation_item_path(item)
+          reject: reject_api_moderation_item_path(item),
+          disableAuthor: disable_api_moderation_user_path("the-author")
         }
       }]
     )

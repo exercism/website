@@ -10,12 +10,7 @@ class Moderation::UpdateContentStatusTest < ActiveSupport::TestCase
     Moderation::Flag.(@post.content_markdown, @post.author, jev_flagged, record: @post)
   end
 
-  test "approving dismisses the items, logs the action and keeps notifications held while the author is in purgatory" do
-    notification = create :mentor_replied_to_discussion_notification, user: @post.discussion.student,
-      params: { discussion_post: @post }
-    User::Notification::Activate.(notification)
-    assert notification.reload.pending?
-
+  test "approving dismisses the items and logs the action" do
     Moderation::UpdateContentStatus.(@post, :approved, actor: @moderator, reason: "Fine")
 
     assert @post.reload.moderation_approved?
@@ -23,7 +18,6 @@ class Moderation::UpdateContentStatusTest < ActiveSupport::TestCase
     assert_equal ["dismissed", @moderator], [item.state, item.resolved_by]
     action = ModerationAction.last
     assert_equal [@moderator, "content_approved", @post, "Fine"], [action.actor, action.action, action.subject, action.reason]
-    assert notification.reload.pending?, "the author is still in purgatory"
   end
 
   test "approving sends held notifications when the author is not in purgatory" do

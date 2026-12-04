@@ -4,7 +4,7 @@ class API::Moderation::ItemsController < API::Moderation::BaseController
   before_action :ensure_user_item!, only: :dismiss
 
   def approve
-    ::Moderation::UpdateContentStatus.(@item.subject, :approved, actor: current_user, reason: params[:reason])
+    ::Moderation::ApprovePost.(@item.subject, current_user, reason: params[:reason])
     render_message "Approved that post."
   end
 

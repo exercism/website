@@ -585,6 +585,16 @@ body.namespace-tracks.controller-exercises.action-show {
             & .btn-primary {
                 width: 100%;
             }
+
+            /* The soft shadows of the new cards and controls, not the buttons' heavier blue one */
+            & .btn-primary,
+            & .btn-secondary {
+                box-shadow: var(--box-shadow-control);
+
+                &:hover {
+                    box-shadow: var(--box-shadow-card-hover);
+                }
+            }
         }
     }
 

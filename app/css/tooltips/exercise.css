@@ -1,19 +1,18 @@
-@import "../styles";
-@import "./base";
-
+/* The tooltip frame is the same as .c-tooltip-base in ./base.css */
 .c-exercise-tooltip {
-    @apply c-tooltip-base;
-    min-height: 124px;
+    position: relative;
+    z-index: 80;
+    display: grid;
+    place-items: center;
+    width: max-content;
     min-width: 400px;
-    @apply grid place-items-center;
+    min-height: 124px;
+    padding: 20px 24px;
+    border-radius: 8px;
+    background: var(--backgroundColorA);
+    box-shadow: var(--box-shadow-lg);
 
-    & .c-exercise-widget {
-        & .--action-icon {
-            @apply hidden;
-        }
-        & .--blurb {
-            max-width: 350px;
-            margin-inline-start: -80px;
-        }
+    & .c-exercise-widget > .--info > .--blurb {
+        max-width: 350px;
     }
 }

@@ -26,10 +26,8 @@
               = t('.external_cta.join_track_button', track_title: @track.title)
 
     %header.page-header
-      .lg-container.container.flex-col.sm:flex-row
-        = graphical_icon "laptop-man-1", css_class: 'graphic mb-16 md:mb-0', category: 'graphics'
-
-        .info.text-center.sm:text-start
+      .lg-container.container
+        .info
           %h1= t('.page_header.title', track_title: @track.title)
           %p= t('.page_header.description')
 

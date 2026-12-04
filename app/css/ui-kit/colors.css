@@ -335,6 +335,20 @@
     --backgroundColorProgressTrack: rgba(96, 79, 205, 0.12);
     --fillColorProgressTrack: theme(colors.purple);
     --borderColorEDInProgress: #c9d6ff;
+    --backgroundColorTagGold: #ffefc2;
+    --textColorTagGold: #8a5a00;
+
+    /* Exercise cards: status colours, difficulty bars, icon ring and the recommended glow */
+    --textColorExerciseCompleted: #349f7f;
+    --textColorExerciseInProgress: #2e57e8;
+    --backgroundColorDifficultyOff: #dad8e6;
+    --box-shadow-exercise-icon: 0px 6px 14px -6px rgba(79, 72, 160, 0.35);
+    --borderColorExerciseIconPublished: #dcd5fb;
+    --borderColorCardRecommended: #b9b2ec;
+    --box-shadow-card-recommended: 0px 0px 0px 4px rgba(96, 79, 205, 0.1),
+        0px 10px 28px 0px rgba(96, 79, 205, 0.22);
+    --box-shadow-card-recommended-pulse: 0px 0px 0px 6px rgba(96, 79, 205, 0.16),
+        0px 12px 32px 0px rgba(96, 79, 205, 0.36);
 
     --commonBadge-RGB: 240, 243, 249;
     --commonBadgeFill-RGB: 80, 83, 89;
@@ -617,6 +631,21 @@ body.namespace-.controller-insiders.theme-light,
     --backgroundColorProgressTrack: var(--backgroundColorI);
     --fillColorProgressTrack: theme(colors.brightPurple);
     --borderColorEDInProgress: rgba(106, 147, 255, 0.45);
+    --backgroundColorTagGold: rgba(255, 211, 143, 0.14);
+    --textColorTagGold: #ffd38f;
+
+    /* Exercise cards: status colours, difficulty bars, icon ring and the recommended glow */
+    --textColorExerciseCompleted: #43b593;
+    --textColorExerciseInProgress: #7f9cff;
+    --backgroundColorDifficultyOff: #4a4563;
+    --box-shadow-exercise-icon: 0px 6px 14px -6px rgba(0, 0, 0, 0.6);
+    --borderColorExerciseIconPublished: rgba(169, 160, 228, 0.45);
+    --borderColorCardRecommended: rgba(169, 160, 228, 0.6);
+    --box-shadow-card-recommended: 0px 0px 0px 4px rgba(169, 160, 228, 0.1),
+        0px 10px 28px 0px rgba(0, 0, 0, 0.35);
+    --box-shadow-card-recommended-pulse: 0px 0px 0px 6px
+            rgba(169, 160, 228, 0.18),
+        0px 12px 32px 0px rgba(0, 0, 0, 0.5);
 
     /* -- HLJS dark -- */
     /* Atom One Dark by Daniel Gamage

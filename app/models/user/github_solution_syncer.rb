@@ -4,7 +4,7 @@ class User::GithubSolutionSyncer < ApplicationRecord
   validates :installation_id, :repo_full_name, presence: true
   validate :main_branch_name_is_valid, if: :main_branch_name_changed?
 
-  enum processing_method: { commit: 1, pull_request: 2 }
+  enum :processing_method, { commit: 1, pull_request: 2 }
 
   before_create do
     self.commit_message_template = DEFAULT_COMMIT_MESSAGE_TEMPLATE unless self.commit_message_template.present?

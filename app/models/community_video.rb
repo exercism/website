@@ -1,6 +1,6 @@
 class CommunityVideo < ApplicationRecord
-  enum status: { pending: 0, approved: 1, rejected: 2 }
-  enum platform: { youtube: 1, vimeo: 2 }
+  enum :status, { pending: 0, approved: 1, rejected: 2 }
+  enum :platform, { youtube: 1, vimeo: 2 }
   belongs_to :track, optional: true
   belongs_to :exercise, optional: true
   belongs_to :author, class_name: "User", optional: true

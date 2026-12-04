@@ -3,7 +3,7 @@ class Partner::Advert < ApplicationRecord
   has_one_attached :light_logo
   has_one_attached :dark_logo
 
-  enum status: { pending: 0, active: 1, out_of_budget: 2, retired: 3 }
+  enum :status, { pending: 0, active: 1, out_of_budget: 2, retired: 3 }
 
   serialize :track_slugs, coder: JSON
 

@@ -2,7 +2,7 @@ class GenericExercise < ApplicationRecord
   extend Mandate::Memoize
   include HasTranslatedMetadata
 
-  enum status: { active: 0, deprecated: 1 }
+  enum :status, { active: 0, deprecated: 1 }
 
   delegate :description_html, to: :git
 

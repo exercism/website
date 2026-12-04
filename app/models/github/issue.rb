@@ -1,5 +1,5 @@
 class Github::Issue < ApplicationRecord
-  enum status: { open: 0, closed: 1 }, _prefix: true
+  enum :status, { open: 0, closed: 1 }, prefix: true
 
   has_many :labels,
     dependent: :destroy,

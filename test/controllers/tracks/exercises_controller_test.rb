@@ -187,6 +187,31 @@ class Tracks::ExercisesControllerTest < ActionDispatch::IntegrationTest
     assert_select "link[href*=editor]"
   end
 
+  test "edit: shows a skeleton of the editor while it loads" do
+    user = create :user
+    track = create :track, title: "Ruby"
+    exercise = create :practice_exercise, track:, slug: "hello-world", title: "Hello World"
+    create(:user_track, user:, track:)
+    create(:practice_solution, user:, exercise:)
+
+    sign_in!(user)
+
+    get edit_track_exercise_url(track, exercise)
+
+    filenames = inertia.props[:defaultFiles].map { |file| file[:filename] }
+    assert_select "#app:empty ~ .c-inertia-loader .c-editor-skeleton" do
+      # Nokogiri can't parse a class that starts with --
+      assert_select "[class~='--track']", text: "Ruby"
+      assert_select "[class~='--exercise']", text: "Hello World"
+      assert_select ".tabs .c-tab", filenames.size
+      assert_select ".tabs .c-tab.selected", text: filenames.first
+      assert_select "[class~='--lines'] [class~='--line']"
+    end
+
+    # The editor's skeleton takes the place of the spinner
+    assert_select ".c-inertia-loader > .c-loading-suspense", count: 0
+  end
+
   test "edit: keeps the file paths of the browser test runner's files" do
     user = create :user
     track = create :track, slug: "jq"

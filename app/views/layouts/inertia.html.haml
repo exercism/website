@@ -44,11 +44,15 @@
     = yield
 
     -#
-      A spinner while a page that isn't rendered on the server loads in the
-      browser. CSS shows it only while the Inertia root is empty, so it goes
+      Shown while a page that isn't rendered on the server loads in the
+      browser: the page's own loader (see InertiaConcern#render_inertia), or
+      a spinner. CSS shows it only while the Inertia root is empty, so it goes
       as soon as React renders the page (see inertia-loader.css).
     .c-inertia-loader
-      .c-loading-suspense
+      - if local_assigns[:loader]
+        = render local_assigns[:loader]
+      - else
+        .c-loading-suspense
 
     #portal-container
     .c-loading-overlay

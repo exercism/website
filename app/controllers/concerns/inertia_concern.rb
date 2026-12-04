@@ -41,8 +41,11 @@ module InertiaConcern
   # Renders a React page from app/javascript/pages inside the full site layout.
   # stylesheets are the ones a HAML view would load with require_stylesheet.
   # The page sets its own head tags with PageHead, from a prop built by page_meta.
-  def render_inertia(component, props: {}, stylesheets: [])
-    render inertia: component, props:, layout: "inertia", view_data: { stylesheets: }
+  # loader is what the layout shows while a page that isn't rendered on the
+  # server loads in the browser, as arguments for render (such as a partial
+  # and its locals). Without one, it shows a spinner.
+  def render_inertia(component, props: {}, stylesheets: [], loader: nil)
+    render inertia: component, props:, layout: "inertia", view_data: { stylesheets:, loader: }
   end
 
   # The values for a page's head tags (see app/javascript/inertia/PageHead.tsx),

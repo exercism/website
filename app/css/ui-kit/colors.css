@@ -277,14 +277,14 @@
     --textColorTracksListState: theme(colors.smokeGray);
     --textColorTracksListJoined: theme(colors.lightBlue);
     --textColorTracksListNew: theme(colors.orange);
-    --textColorTrackBreadcrumbs: theme(colors.lightBlue);
+    --textColorTrackBreadcrumbs: theme(colors.purple);
     --textColorLastNavElement: theme(colors.purple);
     --textColorCommentsCount: var(--textColor6);
     --textColorMentorTestimonialsNew: var(--textColor5);
     --textColorMentoringRequestedStatusInfo: theme(colors.smokeGray);
     --textColorMentorTrackSelectorSelected: theme(colors.smokeGray);
     --textColorProgressTextCompleted: theme(colors.darkSuccessGreen);
-    --c-prominent-link-color: theme(colors.lightBlue);
+    --c-prominent-link-color: theme(colors.purple);
     --textGradientStart: #2200ff;
     --textGradientEnd: #9e00ff;
     --textColorSoftEmphasis: #333;
@@ -334,6 +334,7 @@
     --textColorTagAmber: #b86412;
     --backgroundColorProgressTrack: rgba(96, 79, 205, 0.12);
     --fillColorProgressTrack: theme(colors.purple);
+    --borderColorEDInProgress: #c9d6ff;
 
     --commonBadge-RGB: 240, 243, 249;
     --commonBadgeFill-RGB: 80, 83, 89;
@@ -382,8 +383,8 @@
     --tracks-list-joined-filter: invert(49%) sepia(99%) saturate(6416%)
         hue-rotate(225deg) brightness(94%) contrast(93%);
 
-    --c-prominent-link-icon-filter: invert(49%) sepia(99%) saturate(6416%)
-        hue-rotate(225deg) brightness(94%) contrast(93%);
+    --c-prominent-link-icon-filter: invert(32%) sepia(52%) saturate(2179%)
+        hue-rotate(234deg) brightness(87%) contrast(89%);
     --white-filter: var(--filter-FFFFFF);
     --purple-filter: invert(23%) sepia(90%) saturate(1818%) hue-rotate(236deg)
         brightness(97%) contrast(80%);
@@ -615,6 +616,7 @@ body.namespace-.controller-insiders.theme-light,
     --textColorTagAmber: theme(colors.launchingYellow);
     --backgroundColorProgressTrack: var(--backgroundColorI);
     --fillColorProgressTrack: theme(colors.brightPurple);
+    --borderColorEDInProgress: rgba(106, 147, 255, 0.45);
 
     /* -- HLJS dark -- */
     /* Atom One Dark by Daniel Gamage

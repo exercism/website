@@ -1,23 +1,52 @@
 .c-prominent-link {
-    @apply flex items-center;
-    @apply text-16 leading-170  font-semibold;
-    @apply text-prominentLinkColor;
+    display: flex;
+    align-items: center;
+    font-size: 16px;
+    font-weight: 600;
+    line-height: 1.7;
+    color: var(--c-prominent-link-color);
 
     & .c-icon {
         height: 16px;
         width: 16px;
         filter: var(--c-prominent-link-icon-filter);
         &:first-child {
-            @apply me-12;
+            margin-inline-end: 12px;
         }
         &:last-child {
-            @apply ms-12;
+            margin-inline-start: 12px;
+        }
+    }
+
+    & span {
+        text-decoration-thickness: 1.5px;
+        text-underline-offset: 3px;
+    }
+    & .c-icon:last-child:not(:first-child) {
+        transition: transform 0.15s ease;
+    }
+    &:hover span,
+    &:focus-visible span {
+        text-decoration-line: underline;
+    }
+    &:hover .c-icon:last-child:not(:first-child),
+    &:focus-visible .c-icon:last-child:not(:first-child) {
+        transform: translateX(3px);
+    }
+    [dir="rtl"] &:hover .c-icon:last-child:not(:first-child),
+    [dir="rtl"] &:focus-visible .c-icon:last-child:not(:first-child) {
+        transform: translateX(-3px);
+    }
+    @media (prefers-reduced-motion: reduce) {
+        & .c-icon:last-child:not(:first-child) {
+            transition: none;
         }
     }
 
     &.--with-bg {
-        @apply rounded-100 justify-center;
-        @apply py-8 px-24;
+        justify-content: center;
+        padding: 8px 24px;
+        border-radius: 100px;
         background: var(--c-prominent-link-bg);
     }
 }

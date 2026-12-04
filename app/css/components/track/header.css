@@ -1,91 +1,159 @@
-@import "../../styles.css";
+/* The header at the top of every track page: the logo, title and numbers on
+ * one line, with the tabs below. Plain CSS, using the theme variables. */
 
 .c-track-header {
-    @apply bg-backgroundColorA pt-16 shadow-base;
-    /* Needed for the box-shadow */
-    @apply relative;
+    position: relative;
     z-index: 2;
+    padding-top: 24px;
+    background: var(--backgroundColorA);
+    box-shadow: var(--box-shadow-card);
 
-    & > .container {
-        @apply relative;
+    & .top {
+        display: flex;
+        align-items: center;
+        gap: 16px;
     }
 
-    & .text-h1 {
-        @apply text-28 md:text-39;
-    }
-    & .c-track-icon {
-        height: 48px;
+    & .logo {
+        flex-shrink: 0;
         width: 48px;
-        @apply me-16;
+        height: 48px;
 
-        @screen lg {
-            height: 54px;
-            width: 54px;
-        }
-    }
-    & .students {
-        @apply text-15 leading-150 font-medium text-textColor6;
-        & .c-icon {
-            height: 21px;
-            width: 21px;
-            filter: var(--textColor6-filter);
-            @apply me-12;
+        @media (min-width: 1024px) {
+            width: 56px;
+            height: 56px;
         }
     }
 
-    & .tabs {
-        @apply flex flex-grow mt-8;
-        @media screen and (max-width: 435px) {
-            & .c-tab-2 {
-                @apply py-8;
+    & .title {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px 14px;
+        min-width: 0;
+
+        & h1 {
+            font-size: 28px;
+            font-weight: 700;
+            line-height: 1.1;
+            letter-spacing: -0.02em;
+            color: var(--textColor1);
+
+            @media (min-width: 768px) {
+                font-size: clamp(32px, 3.2vw, 42px);
             }
-            & .c-icon {
-                @apply hidden;
-            }
         }
-        & :last-child {
-            @apply me-0;
+
+        & .tags:empty {
+            display: none;
         }
     }
 
-    & .people {
-        @apply items-center justify-end;
-        @apply leading-150;
+    /* Students, contributors and mentors, as "63,089 students | 2789 contributors | 1415 mentors" */
+    & .numbers {
+        display: none;
+        align-items: center;
+        gap: 18px;
+        margin-inline-start: auto;
+
+        @media (min-width: 1024px) {
+            display: flex;
+        }
+
+        & .number {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            white-space: nowrap;
+
+            & > .c-icon {
+                width: 20px;
+                height: 20px;
+                filter: var(--purple-to-bright-purple-filter);
+            }
+
+            & strong {
+                margin-inline-start: 2px;
+                font-size: 15px;
+                font-weight: 700;
+                color: var(--textColor1);
+            }
+
+            & span {
+                font-size: 13px;
+                font-weight: 500;
+                color: var(--textColor6);
+            }
+        }
+
+        & a.number:hover span {
+            color: var(--textColor1);
+        }
+
         & .c-faces {
-            @apply me-16;
+            height: 24px;
+
+            & .face:not(:first-child) {
+                margin-inline-start: -8px;
+            }
+
+            & .c-avatar {
+                width: 24px;
+                height: 24px;
+                border: 2px solid var(--backgroundColorA);
+            }
         }
-        & .contributors {
-            @apply font-semibold text-textColor2;
-        }
-        & .mentors {
-            @apply font-medium text-textColor2;
+
+        & .divider {
+            width: 1px;
+            height: 18px;
+            background: var(--borderColorCard);
         }
     }
 
     & .c-react-wrapper-dropdowns-track-menu {
-        @apply absolute;
-        right: 0;
-        @screen lg {
-            right: var(--container-padding-x);
-        }
-
-        top: 50%;
-        margin-top: -17px;
+        flex-shrink: 0;
+        margin-inline-start: auto;
     }
+
+    & .numbers + .c-react-wrapper-dropdowns-track-menu {
+        margin-inline-start: 0;
+    }
+
     & .c-track-menu {
-        @apply ms-48;
         & li {
             white-space: nowrap;
         }
+
         & > button {
-            @apply p-8;
-            @apply border-1 border-borderColor5;
-            @apply shadow-keystroke rounded-5;
+            display: grid;
+            place-items: center;
+            width: 36px;
+            height: 36px;
+            padding: 0;
+            border: 1px solid var(--borderColorCard);
+            border-radius: 8px;
+            background: var(--backgroundColorA);
+            transition: border-color 0.15s, background-color 0.15s;
+
+            &:hover,
+            &[aria-expanded="true"] {
+                border-color: var(--borderColorCardHover);
+                background: var(--backgroundColorTagPurple);
+            }
+
             & .c-icon {
-                height: 16px;
                 width: 16px;
-                filter: var(--textColor5-filter);
+                height: 16px;
+                filter: var(--textColor6-filter);
             }
         }
+    }
+
+    /* The tabs start at the page margin, in line with the logo */
+    & .tabs {
+        display: flex;
+        margin-top: 14px;
+        overflow-x: auto;
     }
 }

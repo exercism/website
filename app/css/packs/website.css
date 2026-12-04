@@ -46,6 +46,7 @@
 @import "../components/loading-bar";
 @import "../components/loading-overlay";
 @import "../components/loading-suspense";
+@import "../components/inertia-loader";
 @import "../components/responsive-table-wrapper";
 
 @import "../components/share-panel";

@@ -43,6 +43,13 @@
 
     = yield
 
+    -#
+      A spinner while a page that isn't rendered on the server loads in the
+      browser. CSS shows it only while the Inertia root is empty, so it goes
+      as soon as React renders the page (see inertia-loader.css).
+    .c-inertia-loader
+      .c-loading-suspense
+
     #portal-container
     .c-loading-overlay
 

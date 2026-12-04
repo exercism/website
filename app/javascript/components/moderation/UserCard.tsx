@@ -79,7 +79,7 @@ export function UserCard({ user }: { user: UserToCheck }): JSX.Element {
 
       <footer>
         <ActionButton
-          label="Approve User"
+          label="Permanently Approve User"
           disabled={isRunning}
           onClick={() =>
             run(links.approve, {

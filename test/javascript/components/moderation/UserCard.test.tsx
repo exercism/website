@@ -178,7 +178,9 @@ test('describes a report with the reporter and their history', () => {
 test('the buttons send the decision', () => {
   render(<UserCard user={flagged} />)
 
-  userEvent.click(screen.getByRole('button', { name: 'Approve User' }))
+  userEvent.click(
+    screen.getByRole('button', { name: 'Permanently Approve User' })
+  )
   userEvent.click(screen.getByRole('button', { name: 'Disable User' }))
   userEvent.click(screen.getByRole('button', { name: 'Dismiss Flag' }))
 

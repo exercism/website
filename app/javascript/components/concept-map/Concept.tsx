@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState, MouseEventHandler } from 'react'
+import React, { useEffect, useRef, useState } from 'react'
 import { ConceptTooltip } from '../tooltips'
 import { useAppTranslation } from '@/i18n/useAppTranslation'
 import i18n from '@/i18n/i18n'
@@ -11,14 +11,13 @@ import {
   removeVisibilityListener,
   Visibility,
 } from './helpers/concept-visibility-handler'
-import { wrapAnimationFrame } from './helpers/animation-helpers'
 import { PureExerciseStatusBar } from './ExerciseStatusBar'
 import { ConceptIcon } from '../common/ConceptIcon'
 import { Tooltip } from '../misc/Tooltip'
 
 type ConceptProps = IConcept & {
-  handleEnter: MouseEventHandler
-  handleLeave: MouseEventHandler
+  handleEnter: () => void
+  handleLeave: () => void
   status: ConceptStatus
   exercisesData: ExerciseData[]
   isActive: boolean
@@ -40,8 +39,26 @@ export const Concept = ({
   // sets the initial visibility, to avoid the flash of unstyled content
   const [visibility, setVisibility] = useState<Visibility>('hidden')
 
-  // reference to the concept anchor tag
+  // reference to the concept card
   const conceptRef = useRef(null)
+
+  // The concept stays highlighted while the pointer is over its card or its
+  // tooltip, so moving onto the tooltip keeps the map focused on it.
+  const [isHovered, setIsHovered] = useState(false)
+  const [isTooltipOpen, setIsTooltipOpen] = useState(false)
+  const isHighlighted = isHovered || isTooltipOpen
+  const wasHighlighted = useRef(false)
+
+  useEffect(() => {
+    if (wasHighlighted.current === isHighlighted) return
+
+    wasHighlighted.current = isHighlighted
+    if (isHighlighted) {
+      handleEnter()
+    } else {
+      handleLeave()
+    }
+  }, [isHighlighted, handleEnter, handleLeave])
 
   useEffect(() => {
     const current = conceptRef.current
@@ -63,34 +80,41 @@ export const Concept = ({
     classes.push('hidden')
   }
 
+  // The whole card is the hover area for the tooltip. Unlocked cards are also
+  // clickable all over, through the stretched title link (see concept-map.css).
   return (
     <div role="presentation">
-      <div
-        ref={conceptRef}
-        id={conceptSlugToId(slug)}
-        className={classes.join(' ')}
-        data-concept-slug={slug}
-        data-concept-status={status}
+      <Tooltip
+        content={<ConceptTooltip endpoint={tooltipUrl} />}
+        placement="bottom"
+        followCursor={false}
+        closeDuration={0}
+        interactive
+        arrow
+        arrowColors={{
+          fill: 'var(--backgroundColorA)',
+          stroke: 'var(--borderColorCard)',
+        }}
+        onOpenChange={setIsTooltipOpen}
       >
-        <Tooltip
-          content={<ConceptTooltip endpoint={tooltipUrl} />}
-          closeDuration={0}
-          interactive
+        <div
+          ref={conceptRef}
+          id={conceptSlugToId(slug)}
+          className={classes.join(' ')}
+          data-concept-slug={slug}
+          data-concept-status={status}
+          onMouseEnter={() => setIsHovered(true)}
+          onMouseLeave={() => setIsHovered(false)}
         >
-          <a
-            className="display"
-            href={webUrl}
-            onMouseEnter={wrapAnimationFrame(handleEnter)}
-            onMouseLeave={wrapAnimationFrame(handleLeave)}
-          >
+          <a className="display" href={webUrl}>
             <ConceptIcon name={name} size="medium" />
             <span className="name" aria-label={getAriaLabel(status)}>
               {name}
             </span>
           </a>
-        </Tooltip>
-        {!isLocked && <PureExerciseStatusBar exercisesData={exercisesData} />}
-      </div>
+          {!isLocked && <PureExerciseStatusBar exercisesData={exercisesData} />}
+        </div>
+      </Tooltip>
     </div>
   )
 }

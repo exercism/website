@@ -1,5 +1,4 @@
 import {
-  flaggedTextLabel,
   formatDate,
   jevVerdict,
   monthYear,
@@ -25,6 +24,7 @@ const buildItem = (overrides: Partial<ReviewItem> = {}): ReviewItem => ({
   flaggedQuestion: 'spam',
   score: 0.93,
   content: 'Buy cheap essays',
+  context: null,
   record: null,
   reporter: null,
   createdAt: '2026-12-03T08:56:35Z',
@@ -47,15 +47,6 @@ test('jevVerdict names the problem and gives the score as a percentage', () => {
   expect(jevVerdict(buildItem({ flaggedQuestion: null, score: null }))).toBe(
     'Flagged'
   )
-})
-
-test('flaggedTextLabel says what the text was', () => {
-  expect(
-    flaggedTextLabel(
-      buildItem({ record: { label: 'Solution comment', url: null } })
-    )
-  ).toBe('Solution comment')
-  expect(flaggedTextLabel(buildItem())).toBe('Never posted')
 })
 
 test('dates read naturally', () => {

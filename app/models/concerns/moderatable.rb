@@ -6,7 +6,9 @@
 # - moderation_text_column: the column that holds the text (default content_markdown)
 # - moderation_label: what moderators see this kind of record called (default "Post")
 #
-# The model can also define moderation_url, which links a moderator to the record where it is shown.
+# The model can also define moderation_url, which links a moderator to the record where it is shown,
+# and moderation_context, which tells a moderator what the record is, such as
+# "Mentoring post to bob on Ruby: Two Fer".
 module Moderatable
   extend ActiveSupport::Concern
 
@@ -65,6 +67,7 @@ module Moderatable
   def moderation_text = public_send(moderation_text_column)
 
   def moderation_url = nil
+  def moderation_context = moderation_label
 
   # What another person sees. The author's state wins over the record's state.
   def moderation_visibility_for(viewer)

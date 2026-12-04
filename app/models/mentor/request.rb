@@ -68,6 +68,10 @@ class Mentor::Request < ApplicationRecord
 
   def to_param = uuid
   def moderation_author = student
+  def moderation_context = "Mentoring request on #{track_title}: #{exercise_title}"
+
+  # A mentor's first reply is checked before it is saved, so this describes it for moderators.
+  def moderation_reply_context = "First reply to #{student_handle}'s mentoring request on #{track_title}: #{exercise_title}"
   def status = super.to_sym
   def type = super.to_sym
 

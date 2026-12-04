@@ -5,6 +5,7 @@ import { useModerationAction } from '@/hooks/moderation/use-moderation-action'
 import { ActionButton } from './ActionButton'
 import { ContextLink } from './ContextLink'
 import { Reason } from './Reason'
+import { formatDate } from './copy'
 import type { PostToCheck } from './types'
 
 // One post that waits for a moderator's decision.
@@ -21,13 +22,19 @@ export function PostCard({ post }: { post: PostToCheck }): JSX.Element {
             {author.handle}
           </a>
           <span className="meta">
-            {post.label}, flagged {fromNow(post.flaggedAt)}
+            Posted {formatDate(post.postedAt)}, flagged{' '}
+            {fromNow(post.flaggedAt)}
           </span>
         </div>
         <ContextLink url={post.links.context} />
       </header>
 
+      <div className="what">
+        <span className="context">{post.context}</span>
+      </div>
       <div className="content">{post.content}</div>
+
+      <h3>Why it was flagged</h3>
 
       <ul className="reasons">
         {post.reasons.map((item) => (

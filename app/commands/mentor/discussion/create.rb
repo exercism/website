@@ -66,7 +66,7 @@ class Mentor::Discussion::Create
   # A missing post is checked as empty text, and the post's own validation rejects it later.
   memoize
   def content_moderation_status
-    Moderation::CheckContent.(author: mentor, content: content_markdown.to_s)
+    Moderation::CheckContent.(author: mentor, content: content_markdown.to_s, context: request.moderation_reply_context)
   end
 
   memoize

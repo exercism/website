@@ -14,6 +14,8 @@ class Moderation::SerializePostsToCheck
     {
       id: item.id,
       label: record.moderation_label,
+      context: record.moderation_context,
+      posted_at: record.created_at.iso8601,
       content: item.content_snapshot,
       flagged_at: item.created_at.iso8601,
       author: {

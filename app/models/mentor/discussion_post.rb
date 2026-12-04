@@ -25,6 +25,11 @@ class Mentor::DiscussionPost < ApplicationRecord
     discussion.student == author
   end
 
+  def moderation_context
+    recipient = by_student? ? discussion.mentor : discussion.student
+    "Mentoring post to #{recipient.handle} on #{discussion.track_title}: #{discussion.exercise_title}"
+  end
+
   def to_param = uuid
 
   delegate :idx, to: :iteration, prefix: true

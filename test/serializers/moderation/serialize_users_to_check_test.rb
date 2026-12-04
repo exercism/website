@@ -35,7 +35,8 @@ class Moderation::SerializeUsersToCheckTest < ActiveSupport::TestCase
         flagged_question: "spam",
         score: 0.9,
         content: "Buy now",
-        record: { label: "Mentoring post", url: nil },
+        context: post.moderation_context,
+        record: { label: "Mentoring post", url: nil, posted_at: post.created_at.iso8601 },
         reporter: nil,
         created_at: "2026-12-03T09:00:00Z"
       }],

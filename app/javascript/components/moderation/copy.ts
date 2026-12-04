@@ -55,9 +55,3 @@ export function jevVerdict(item: ReviewItem): string {
 
   return `${verdict}, ${Math.round(item.score * 100)}%`
 }
-
-// What the flagged text was. If Jev flagged text before it was saved, there
-// is no record to name it, so we say only that it was never posted.
-export function flaggedTextLabel(item: ReviewItem): string {
-  return item.record ? item.record.label : 'Never posted'
-}

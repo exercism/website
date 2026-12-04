@@ -16,6 +16,8 @@ class CreateModerationItems < ActiveRecord::Migration[7.1]
       t.decimal :score, precision: 5, scale: 4
       t.text :reason
       t.text :content_snapshot
+      # What the content was, such as "Mentoring post to bob on Ruby: Two Fer", kept in case it was never saved.
+      t.string :context
       t.datetime :resolved_at
 
       t.timestamps

@@ -5,13 +5,7 @@ import { useModerationAction } from '@/hooks/moderation/use-moderation-action'
 import { ActionButton } from './ActionButton'
 import { ContextLink } from './ContextLink'
 import { Reason } from './Reason'
-import {
-  flaggedTextLabel,
-  formatDate,
-  monthYear,
-  pluralize,
-  trustLevelLabel,
-} from './copy'
+import { formatDate, monthYear, pluralize, trustLevelLabel } from './copy'
 import type { ReviewItem, UserToCheck } from './types'
 
 // One user who waits for a moderator's decision. A flagged user's card is
@@ -123,22 +117,26 @@ function Stat({ label, value }: { label: string; value: string }): JSX.Element {
   )
 }
 
-// What got the user here: the reason, then the text that was flagged.
+// What got the user here: the reason, then what the content was and its text.
 function FlaggedText({ item }: { item: ReviewItem }): JSX.Element {
   return (
-    <section className="flagged">
+    <section className="trigger">
+      <h3>What triggered the review</h3>
       <ul className="reasons">
         <Reason item={item} />
       </ul>
-      {item.content ? (
-        <>
-          <div className="meta">
-            {flaggedTextLabel(item)}
-            <ContextLink url={item.record?.url ?? null} />
-          </div>
-          <div className="content">{item.content}</div>
-        </>
-      ) : null}
+      <div className="what">
+        <span className="context">
+          {item.context ?? 'Something they wrote'}
+        </span>
+        <span className="meta">
+          {item.record
+            ? `Posted ${formatDate(item.record.postedAt)}`
+            : 'Never sent. Jev stopped it before it was posted.'}
+        </span>
+        <ContextLink url={item.record?.url ?? null} />
+      </div>
+      {item.content ? <div className="content">{item.content}</div> : null}
     </section>
   )
 }

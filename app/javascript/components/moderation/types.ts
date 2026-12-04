@@ -16,9 +16,11 @@ export type ReviewItem = {
   score: number | null
   // The text as it was when flagged.
   content: string | null
+  // What the text was, such as "Mentoring post to bob on Ruby: Two Fer".
+  context: string | null
   // The saved record that caused the item. A mentor's first reply is flagged
   // before it is saved, so it has none.
-  record: { label: string; url: string | null } | null
+  record: { label: string; url: string | null; postedAt: string } | null
   reporter: Reporter | null
   createdAt: string
 }
@@ -26,6 +28,8 @@ export type ReviewItem = {
 export type PostToCheck = {
   id: number
   label: string
+  context: string
+  postedAt: string
   content: string | null
   flaggedAt: string
   author: { handle: string; avatarUrl: string; links: { profile: string } }

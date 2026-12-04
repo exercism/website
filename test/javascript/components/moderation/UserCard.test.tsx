@@ -17,7 +17,12 @@ const jevItem: ReviewItem = {
   flaggedQuestion: 'spam',
   score: 0.93,
   content: 'Buy cheap essays',
-  record: { label: 'Mentoring post', url: null },
+  context: 'Mentoring post to alice on Ruby: Two Fer',
+  record: {
+    label: 'Mentoring post',
+    url: null,
+    postedAt: '2026-12-02T10:00:00Z',
+  },
   reporter: null,
   createdAt: '2026-12-03T08:56:35Z',
 }
@@ -68,7 +73,14 @@ const flagged: UserToCheck = {
   handle: 'gh-onboard-test',
   isInPurgatory: false,
   trustLevel: 'maturing',
-  reasons: [{ ...jevItem, id: 2, record: null }],
+  reasons: [
+    {
+      ...jevItem,
+      id: 2,
+      record: null,
+      context: "First reply to alice's mentoring request on Ruby: Two Fer",
+    },
+  ],
   links: {
     profile: '/profiles/gh-onboard-test',
     approve: '/api/v2/moderation/users/gh-onboard-test/approve',
@@ -95,7 +107,11 @@ test('describes a user in purgatory and why they are there', () => {
   expect(screen.getByText('1,200')).toBeInTheDocument()
   expect(screen.getByText('3')).toBeInTheDocument()
   expect(screen.getByText('Spam, 93%')).toBeInTheDocument()
-  expect(screen.getByText('Mentoring post')).toBeInTheDocument()
+  expect(screen.getByText('What triggered the review')).toBeInTheDocument()
+  expect(
+    screen.getByText('Mentoring post to alice on Ruby: Two Fer')
+  ).toBeInTheDocument()
+  expect(screen.getByText('Posted 2 Dec 2026')).toBeInTheDocument()
   expect(screen.getByText('Buy cheap essays')).toBeInTheDocument()
   expect(screen.getByText('1 other recent post')).toBeInTheDocument()
   expect(screen.getByText('Nice solution')).toBeInTheDocument()
@@ -111,7 +127,14 @@ test('describes a flagged user, who can be dismissed', () => {
   render(<UserCard user={flagged} />)
 
   expect(screen.getByText(/^Flagged, /)).toBeInTheDocument()
-  expect(screen.getByText('Never posted')).toBeInTheDocument()
+  expect(
+    screen.getByText(
+      "First reply to alice's mentoring request on Ruby: Two Fer"
+    )
+  ).toBeInTheDocument()
+  expect(
+    screen.getByText('Never sent. Jev stopped it before it was posted.')
+  ).toBeInTheDocument()
   expect(
     screen.getByRole('button', { name: 'Dismiss Flag' })
   ).toBeInTheDocument()
@@ -124,7 +147,11 @@ test('describes a report with the reporter and their history', () => {
     reason: 'Rude',
     score: null,
     flaggedQuestion: null,
-    record: { label: 'Solution comment', url: '/somewhere' },
+    record: {
+      label: 'Solution comment',
+      url: '/somewhere',
+      postedAt: '2026-12-02T10:00:00Z',
+    },
     reporter: {
       handle: 'alice',
       numReports: 2,

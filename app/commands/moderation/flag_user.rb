@@ -3,7 +3,7 @@
 class Moderation::FlagUser
   include Mandate
 
-  initialize_with :user, :cause, text: nil, record: nil
+  initialize_with :user, :cause, text: nil, record: nil, context: nil
 
   def call
     return unless user.can_enter_purgatory? || reported_in_purgatory?
@@ -21,6 +21,6 @@ class Moderation::FlagUser
     Moderation::UpdateUserStatus.(user, :purgatory, User.system_user, reason: cause.reason)
   end
 
-  def create_review_item! = Moderation::CreateReviewItem.(user, user, cause, text:, record:)
+  def create_review_item! = Moderation::CreateReviewItem.(user, user, cause, text:, record:, context:)
   def reported_in_purgatory? = user.in_purgatory? && cause.report?
 end

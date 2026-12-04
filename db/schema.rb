@@ -871,6 +871,7 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_03_010000) do
     t.decimal "score", precision: 5, scale: 4
     t.text "reason"
     t.text "content_snapshot"
+    t.string "context"
     t.datetime "resolved_at"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false

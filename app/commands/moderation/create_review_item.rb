@@ -3,7 +3,7 @@
 class Moderation::CreateReviewItem
   include Mandate
 
-  initialize_with :subject, :user, :cause, text: nil, record: nil
+  initialize_with :subject, :user, :cause, text: nil, record: nil, context: nil
 
   def call
     ModerationItem.create!(
@@ -15,7 +15,8 @@ class Moderation::CreateReviewItem
       reason: cause.reason,
       flagged_question: cause.flagged_question&.to_s,
       score: cause.score,
-      content_snapshot: text || record&.moderation_text
+      content_snapshot: text || record&.moderation_text,
+      context: context || record&.moderation_context
     ).tap { notify_moderators! }
   end
 

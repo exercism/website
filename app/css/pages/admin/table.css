@@ -356,8 +356,34 @@ table.c-admin-blocked-domains {
         }
     }
 
-    & .flagged {
+    /* What triggered a user's review, or why a post was flagged. */
+    & .trigger {
         @apply mx-24 mb-20;
+    }
+
+    & h3 {
+        @apply text-16 font-semibold text-textColor1 mb-8;
+    }
+
+    & > h3 {
+        @apply mx-24;
+    }
+
+    /* What the content is, such as "Mentoring post to bob on Ruby: Two Fer". */
+    & .what {
+        @apply flex flex-wrap items-baseline gap-x-12 gap-y-2 mb-8 mt-12;
+
+        & .context {
+            @apply text-15 font-medium text-textColor2;
+        }
+
+        & .meta {
+            @apply mb-0;
+        }
+    }
+
+    & > .what {
+        @apply mx-24 mt-0;
     }
 
     & .meta {

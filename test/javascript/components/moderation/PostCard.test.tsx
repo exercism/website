@@ -13,6 +13,8 @@ jest.mock('@/hooks/moderation/use-moderation-action', () => ({
 const post: PostToCheck = {
   id: 3,
   label: 'Mentoring post',
+  context: 'Mentoring post to alice on Ruby: Two Fer',
+  postedAt: '2026-12-02T10:00:00Z',
   content: 'Sign up to my course',
   flaggedAt: '2026-12-03T08:56:35Z',
   author: {
@@ -28,7 +30,12 @@ const post: PostToCheck = {
       flaggedQuestion: null,
       score: null,
       content: 'Sign up to my course',
-      record: { label: 'Mentoring post', url: null },
+      context: 'Mentoring post to alice on Ruby: Two Fer',
+      record: {
+        label: 'Mentoring post',
+        url: null,
+        postedAt: '2026-12-02T10:00:00Z',
+      },
       reporter: {
         handle: 'iHiD',
         numReports: 1,
@@ -44,7 +51,12 @@ const post: PostToCheck = {
       flaggedQuestion: 'spam',
       score: 0.93,
       content: 'Sign up to my course',
-      record: { label: 'Mentoring post', url: null },
+      context: 'Mentoring post to alice on Ruby: Two Fer',
+      record: {
+        label: 'Mentoring post',
+        url: null,
+        postedAt: '2026-12-02T10:00:00Z',
+      },
       reporter: null,
       createdAt: '2026-12-03T08:56:35Z',
     },
@@ -66,7 +78,10 @@ test('shows who wrote the post, what it is, its text and why it was flagged', ()
     'href',
     '/profiles/bob'
   )
-  expect(screen.getByText(/^Mentoring post, flagged /)).toBeInTheDocument()
+  expect(screen.getByText(/^Posted 2 Dec 2026, flagged /)).toBeInTheDocument()
+  expect(
+    screen.getByText('Mentoring post to alice on Ruby: Two Fer')
+  ).toBeInTheDocument()
   expect(screen.getByRole('link', { name: 'View in context' })).toHaveAttribute(
     'href',
     'https://exercism.org/somewhere'

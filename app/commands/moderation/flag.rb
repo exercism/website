@@ -13,7 +13,7 @@
 class Moderation::Flag
   include Mandate
 
-  initialize_with :content, :author, :cause, record: nil
+  initialize_with :content, :author, :cause, record: nil, context: nil
 
   def call
     return record.moderation_status.to_sym if record && !record.open_to_flagging?
@@ -35,14 +35,14 @@ class Moderation::Flag
   def flag_author!
     return unless purgatory?
 
-    Moderation::FlagUser.(author, cause, text: content, record:)
+    Moderation::FlagUser.(author, cause, text: content, record:, context:)
   end
 
   # A review item about a record shows the record's text. Without a record, the item is about the author.
   def create_review_item!
     return unless review_item?
 
-    Moderation::CreateReviewItem.(record || author, author, cause, text: content, record:)
+    Moderation::CreateReviewItem.(record || author, author, cause, text: content, record:, context:)
   end
 
   # Purgatory already shows all the author's content as pending, so a report doesn't flag the record.

@@ -59,6 +59,8 @@ class Moderation::ReviewPostsControllerTest < ActionDispatch::IntegrationTest
       posts: [{
         id: item.id,
         label: "Solution comment",
+        context: comment.moderation_context,
+        postedAt: comment.created_at.iso8601,
         content: "Offensive words",
         flaggedAt: item.created_at.iso8601,
         author: { handle: "the-author", avatarUrl: author.avatar_url, links: { profile: "/profiles/the-author" } },
@@ -69,7 +71,8 @@ class Moderation::ReviewPostsControllerTest < ActionDispatch::IntegrationTest
           flaggedQuestion: nil,
           score: nil,
           content: "Offensive words",
-          record: { label: "Solution comment", url: comment.moderation_url },
+          context: comment.moderation_context,
+          record: { label: "Solution comment", url: comment.moderation_url, postedAt: comment.created_at.iso8601 },
           reporter: {
             handle: "the-reporter",
             numReports: 2,

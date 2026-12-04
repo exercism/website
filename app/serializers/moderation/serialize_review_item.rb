@@ -13,6 +13,7 @@ class Moderation::SerializeReviewItem
       flagged_question: item.flagged_question,
       score: item.score&.to_f,
       content: item.content_snapshot.presence || record&.moderation_text,
+      context: item.context.presence || record&.moderation_context,
       record: serialized_record,
       reporter: serialized_reporter,
       created_at: item.created_at.iso8601
@@ -23,7 +24,7 @@ class Moderation::SerializeReviewItem
   def serialized_record
     return unless record
 
-    { label: record.moderation_label, url: record.moderation_url }
+    { label: record.moderation_label, url: record.moderation_url, posted_at: record.created_at.iso8601 }
   end
 
   def serialized_reporter

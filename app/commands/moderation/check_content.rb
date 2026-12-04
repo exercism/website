@@ -1,17 +1,17 @@
 # This command works out the moderation status a piece of content should have.
 # It asks Jev unless the author is trusted, records every call to Jev, and flags the content if Jev flags it.
-# Pass a saved record, or the author and the text of content that isn't saved yet.
+# Pass a saved record, or the author, the text and a context (what the text is) for content that isn't saved yet.
 # If it gets a record, it also saves the new status onto the record.
 class Moderation::CheckContent
   include Mandate
 
-  initialize_with record: nil, author: nil, content: nil do
+  initialize_with record: nil, author: nil, content: nil, context: nil do
     if record
       @author ||= record.moderation_author
       @content ||= record.moderation_text
     end
 
-    raise ArgumentError, "Pass a record, or an author and content" unless author && content
+    raise ArgumentError, "Pass a record, or an author, content and context" unless author && content && (record || context)
   end
 
   def call
@@ -83,5 +83,5 @@ class Moderation::CheckContent
   end
 
   memoize
-  def flag_result = Moderation::Flag.(content, author, jev_result, record:)
+  def flag_result = Moderation::Flag.(content, author, jev_result, record:, context:)
 end

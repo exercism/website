@@ -3,10 +3,18 @@ import { createInertiaApp } from '@inertiajs/react'
 import { initSentry } from '@/utils/sentry'
 import { PageProvider } from '@/inertia/PageProvider'
 import { initPageLoadFallback } from '@/inertia/page-load-fallback'
+import { ensureLocale } from '@/i18n/i18n'
 
 if (typeof window !== 'undefined') {
   initSentry()
   initPageLoadFallback()
+
+  // This bundle has its own copy of i18n. On a page in another language, the
+  // browser loads that language's catalog before the first render or
+  // hydration, so components that call useAppTranslation never show the keys.
+  // The server renders without it, and the Vite plugin needs createInertiaApp
+  // as a top-level statement, so this waits here.
+  await ensureLocale()
 }
 
 // Writes always go to the API. Inertia is only for GET page visits, so every

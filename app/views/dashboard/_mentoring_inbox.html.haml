@@ -1,9 +1,9 @@
 - track_icon_urls = current_user.mentored_tracks.limit(6).map(&:icon_url)
 
 %section.mentoring-section
-  .flex.items-center.mb-12
-    %h3.text-h3= t('.title')
-    .track-icons.ml-auto
+  .header
+    %h3= t('.title')
+    .track-icons
       - track_icon_urls.each do |icon_url|
         = image_tag icon_url, alt: '', class: "c-icon c-track-icon"
 

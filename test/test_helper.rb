@@ -178,7 +178,7 @@ class ActiveSupport::TestCase
     Exercism.request_context = { country_code: 'US', coordinates: [37.751, -97.822] }
 
     # Jev is an outside API, so every test gets an answer that flags nothing unless it stubs its own.
-    stub_jev_scores!(spam: 0.0, abuse: 0.0, inappropriate: 0.0)
+    stub_jev_scores!(spam: 0.0, abuse: 0.0, inappropriate: 0.0, offtopic: 0.0)
 
     # We do it like this (rather than stub/unstub) so that we
     # can have this method globally without disabling mocha's

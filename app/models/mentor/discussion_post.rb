@@ -32,6 +32,7 @@ class Mentor::DiscussionPost < ApplicationRecord
   end
 
   def moderation_replying_to = previous_post&.content_markdown
+  def moderation_thread_title = "Mentoring on #{discussion.track_title}: #{discussion.exercise_title}"
 
   def to_param = uuid
 

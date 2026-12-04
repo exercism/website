@@ -81,7 +81,7 @@ class Moderation::CheckContent
 
   memoize
   def jev_result
-    Moderation::CheckWithJev.(content, type:, replying_to:)
+    Moderation::CheckWithJev.(content, type:, thread_title:, replying_to:)
   rescue Moderation::CheckWithJev::Unavailable
     Moderation::Result.unavailable
   end
@@ -96,4 +96,5 @@ class Moderation::CheckContent
   # A mentor's first reply is checked before it exists, so it replies to the student's request.
   def type = record ? record.moderation_type : :mentoring_first_reply
   def replying_to = record ? record.moderation_replying_to : in_reply_to.moderation_text
+  def thread_title = (record || in_reply_to).moderation_thread_title
 end

@@ -9,28 +9,28 @@ class Moderation::CheckWithJevTest < ActiveSupport::TestCase
       request.headers["Authorization"] == "Bearer #{Exercism.secrets.jev_api_key}" &&
         body["model"] == Exercism.config.jev_model &&
         body["state"]["post"] == "Hello" && body["state"]["context"].include?("a comment on someone's published solution") &&
-        body["questions"].keys == %w[spam abuse inappropriate] &&
+        body["questions"].keys == %w[spam abuse inappropriate offtopic] &&
         body["questions"]["spam"]["type"] == "noul"
     end
   end
 
   test "passes text when every score is under its threshold" do
-    stub_jev_scores!(spam: 0.79, abuse: 0.5, inappropriate: 0.0)
+    stub_jev_scores!(spam: 0.79, abuse: 0.5, inappropriate: 0.0, offtopic: 0.1)
 
     result = Moderation::CheckWithJev.("Hello", type: :solution_comment)
 
     assert result.passed?
-    assert_equal({ spam: 0.79, abuse: 0.5, inappropriate: 0.0 }, result.scores)
+    assert_equal({ spam: 0.79, abuse: 0.5, inappropriate: 0.0, offtopic: 0.1 }, result.scores)
   end
 
   test "flags the first question over its own threshold" do
-    stub_jev_scores!(spam: 0.79, abuse: 0.8, inappropriate: 0.95)
+    stub_jev_scores!(spam: 0.79, abuse: 0.8, inappropriate: 0.95, offtopic: 0.0)
 
     result = Moderation::CheckWithJev.("Hello", type: :solution_comment)
 
     assert result.flagged?
     assert_equal :abuse, result.flagged_question
-    assert_match(/abusive, harassing or hateful/, result.reason)
+    assert_equal "Our classifier flagged this as abusive (score 0.8)", result.reason
   end
 
   test "raises Unavailable when Jev times out" do
@@ -62,5 +62,13 @@ class Moderation::CheckWithJevTest < ActiveSupport::TestCase
 
   test "rejects an unknown type" do
     assert_raises(ArgumentError) { Moderation::CheckWithJev.("Hello", type: :tweet) }
+  end
+
+  test "includes the thread title" do
+    Moderation::CheckWithJev.("Thanks!", type: :forum_reply, thread_title: "HTML/CSS new language request")
+
+    assert_requested(:post, Exercism.config.jev_api_url) do |request|
+      JSON.parse(request.body)["state"]["thread_title"] == "HTML/CSS new language request"
+    end
   end
 end

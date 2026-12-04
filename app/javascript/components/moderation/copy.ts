@@ -5,6 +5,7 @@ const JEV_VERDICTS: Record<string, string> = {
   spam: 'Spam',
   abuse: 'Abuse',
   inappropriate: 'Inappropriate',
+  offtopic: 'Off-topic',
 }
 
 const TRUST_LEVELS: Record<TrustLevel, string> = {

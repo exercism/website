@@ -4,7 +4,7 @@
 # - unavailable: Jev didn't answer, so the text goes through the normal check later.
 # scores maps each question to a score from 0 to 1.
 class Moderation::Result
-  VERDICTS = { spam: "spam", abuse: "abusive", inappropriate: "inappropriate" }.freeze
+  VERDICTS = { spam: "spam", abuse: "abusive", inappropriate: "inappropriate", offtopic: "off-topic" }.freeze
 
   STATUSES = %i[passed flagged unavailable].freeze
 

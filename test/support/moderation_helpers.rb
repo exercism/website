@@ -1,6 +1,6 @@
 # Builds the causes that Moderation::Flag and Moderation::CreateReviewItem take, and stubs Jev's API.
 module ModerationHelpers
-  JEV_SCORES = { spam: 0.0, abuse: 0.0, inappropriate: 0.0 }.freeze
+  JEV_SCORES = { spam: 0.0, abuse: 0.0, inappropriate: 0.0, offtopic: 0.0 }.freeze
 
   def jev_passed = Moderation::Result.passed(scores: JEV_SCORES)
 

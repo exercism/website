@@ -1,21 +1,29 @@
-# Asks Jev three questions about a piece of text in one request.
-# The type says where the text was written, and replying_to is the post it answers, if any.
+# Asks Jev four questions about a piece of text in one request.
+# The type says where the text was written. The thread title and the post it replies to are given when there are any.
 class Moderation::CheckWithJev
   include Mandate
 
   SPAM_THRESHOLD = 0.8
   ABUSE_THRESHOLD = 0.8
   INAPPROPRIATE_THRESHOLD = 0.8
+  OFFTOPIC_THRESHOLD = 0.8
 
   QUESTIONS = {
     spam: {
-      text: "Is this likely spam or self-promotion rather than a genuine post for where it was written? " \
-            "Especially consider any links that are included. Are they relevant to a coding education/community platform?",
+      text: "Is this potentially spam or self-promotion rather than a genuine post appropriate " \
+            "for discussions around exercism or its exercises? Especially consider any links that are included. " \
+            "Are they relevant to a coding education/community platform, or is the post a shim for backlinks?",
       threshold: SPAM_THRESHOLD
     },
     abuse: { text: "Is this abusive, harassing or hateful?", threshold: ABUSE_THRESHOLD },
     inappropriate: { text: "Is this otherwise inappropriate for where it was written (sexual, violent, illegal or a scam)?",
-                     threshold: INAPPROPRIATE_THRESHOLD }
+                     threshold: INAPPROPRIATE_THRESHOLD },
+    offtopic: {
+      text: "Is this off-topic - a post attempting to gain reputation but nothing to do with Exercism or its content. " \
+            "Examples would be a new thread that isn't relevant to Exercism, a reply to a thread that is off topic, " \
+            "or a response to a mentoring request that doesn't address the code.",
+      threshold: OFFTOPIC_THRESHOLD
+    }
   }.freeze
 
   # Raised when Jev does not answer in time or answers with an error.
@@ -29,12 +37,14 @@ class Moderation::CheckWithJev
     mentoring_post: "a post in a private mentoring discussion between a student and a volunteer mentor",
     mentoring_first_reply: "a mentor's first reply to a student's request for mentoring",
     mentoring_request: "a student's request for mentoring on one of their solutions",
-    solution_comment: "a comment on someone's published solution"
+    solution_comment: "a comment on someone's published solution",
+    forum_thread: "a new thread on Exercism's community forum",
+    forum_reply: "a reply in a thread on Exercism's community forum"
   }.freeze
 
   REPLYING_TO_LENGTH = 2000
 
-  initialize_with :text, type: Mandate::NO_DEFAULT, replying_to: nil
+  initialize_with :text, type: Mandate::NO_DEFAULT, thread_title: nil, replying_to: nil
 
   def call
     raise ArgumentError, "Unknown type of content: #{type}" unless PLACES.key?(type)
@@ -91,5 +101,5 @@ class Moderation::CheckWithJev
       "You are assessing whether it is valid, or in some way malicious or inappropriate."
   end
 
-  def state = { context:, replying_to: replying_to&.truncate(REPLYING_TO_LENGTH), post: text }.compact
+  def state = { context:, thread_title:, replying_to: replying_to&.truncate(REPLYING_TO_LENGTH), post: text }.compact
 end

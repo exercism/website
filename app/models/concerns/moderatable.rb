@@ -72,6 +72,9 @@ module Moderatable
   # What the record replies to, so the check can see the conversation. Most records reply to nothing.
   def moderation_replying_to = nil
 
+  # The title of the thread the record is in, such as a forum thread or the exercise a mentoring discussion is about.
+  def moderation_thread_title = nil
+
   # What another person sees. The author's state wins over the record's state.
   def moderation_visibility_for(viewer)
     return VISIBLE if viewer&.moderator?

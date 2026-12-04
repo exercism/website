@@ -45,6 +45,26 @@ if ENV["TEST_TIMINGS_FILE"]
   Minitest.extensions << "timings"
 end
 
+# With EXERCISM_TEST_SUFFIX set, every key this run writes to Redis gets the
+# suffix's namespace, so reset_redis! in one run can't delete another run's keys.
+# Each client is built once, because tests set expectations on it.
+if TestSuffix.redis_namespace
+  require 'redis/namespace'
+
+  module Exercism
+    NAMESPACED_REDIS_CLIENTS = {} # rubocop:disable Style/MutableConstant
+
+    class << self
+      %i[redis_tooling_client redis_git_cache_client redis_cache_client].each do |name|
+        client = instance_method(name)
+        define_method(name) do
+          NAMESPACED_REDIS_CLIENTS[name] ||= Redis::Namespace.new(TestSuffix.redis_namespace, redis: client.bind_call(self))
+        end
+      end
+    end
+  end
+end
+
 # Configure mocha to be safe
 Mocha.configure do |c|
   c.stubbing_method_unnecessarily = :prevent

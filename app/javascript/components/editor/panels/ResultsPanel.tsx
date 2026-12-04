@@ -16,10 +16,15 @@ const RunTestsPromptButton = ({
   onClick: () => void
   children?: React.ReactNode
 }) => (
-  <button className="btn-keyboard-shortcut" type="button" onClick={onClick}>
-    <span>{children}</span>
-    <RunTestsShortcutKeys className="--kb" />
-  </button>
+  // The same classes and contents as the Run Tests button under the code, so
+  // the two look alike.
+  <span className="run-tests-btn">
+    <button className="btn-enhanced btn-s" type="button" onClick={onClick}>
+      <GraphicalIcon icon="run-tests" />
+      <span>{children}</span>
+      <RunTestsShortcutKeys className="kb-shortcut" />
+    </button>
+  </span>
 )
 
 export const ResultsPanel = ({

@@ -54,18 +54,6 @@
     }
 }
 
-/* The maintainers' experimental editor still mounts the editor as a React
-   island. This keeps the island's loader in place while the editor loads. */
-.c-react-wrapper-editor {
-    height: 100%;
-    position: fixed;
-    width: 100%;
-    left: 0;
-    bottom: 0;
-
-    @apply uses-suspense;
-}
-
 /* `body` reserves a scrollbar gutter globally (see defaults.css) so pages
    don't jump horizontally as the scrollbar comes and goes. The editor is
    `position: fixed` at 100% height and never scrolls the body, so on this

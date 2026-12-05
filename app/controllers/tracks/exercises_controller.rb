@@ -1,6 +1,7 @@
 class Tracks::ExercisesController < ApplicationController
   include UseTrackExerciseSolutionConcern
   include CrossOriginIsolation
+  include RenderEditorConcern
 
   # A frame request gets the bare turbo_frame layout. The editor is the
   # exception: render_inertia always uses the full Inertia layout, so a frame
@@ -53,19 +54,7 @@ class Tracks::ExercisesController < ApplicationController
 
     @solution ||= Solution::Create.(current_user, @exercise)
 
-    # Cross-origin isolation only comes with a real browser navigation (see
-    # CrossOriginIsolation), so an Inertia visit from another page has to
-    # become a full page load.
-    return inertia_location(request.original_url) if request.inertia? && @track.client_side_test_runner?
-
-    editor = ReactComponents::Editor.new(@solution).data
-    render_inertia "Tracks/Exercises/Edit",
-      props: editor.merge(
-        local_test_runner: inertia_raw_keys(editor[:local_test_runner]),
-        meta: page_meta
-      ),
-      stylesheets: %w[editor track],
-      loader: { partial: "tracks/exercises/editor_skeleton", locals: { editor: } }
+    render_editor(@solution)
   rescue ExerciseLockedError
     redirect_to action: :show
   end

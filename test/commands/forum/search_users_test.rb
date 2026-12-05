@@ -10,6 +10,13 @@ class Forum::SearchUsersTest < ActiveSupport::TestCase
     assert_equal [high, low], Forum::SearchUsers.("@ruby").to_a
   end
 
+  test "includes the system user but not the ghost user" do
+    system_user = create :user, :system, handle: "exercism-agent"
+    create :user, :ghost, handle: "exercism-ghost"
+
+    assert_equal [system_user], Forum::SearchUsers.("@exercism").to_a
+  end
+
   test "escapes LIKE wildcards" do
     create :user, handle: "someone"
 

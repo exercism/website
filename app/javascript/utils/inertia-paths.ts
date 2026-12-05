@@ -11,7 +11,11 @@ import i18nConfig from '../../../config/i18n.json'
 // Turbo would have swapped the page in.
 //
 // Each entry matches a URL's pathname, without any locale prefix.
-export const INERTIA_PATHS: RegExp[] = [/^\/about$/]
+export const INERTIA_PATHS: RegExp[] = [
+  /^\/about$/,
+  /^\/tracks\/[^/]+\/exercises\/[^/]+\/edit$/,
+  /^\/admin\/experimental_editors\/[^/]+\/[^/]+$/,
+]
 
 // The prefixes that Rails puts on localized paths, such as /de/about.
 const LOCALES: string[] = i18nConfig.served.filter(
@@ -48,11 +52,21 @@ function removeTrailingSlash(pathname: string): string {
   return pathname.length > 1 ? pathname.replace(/\/$/, '') : pathname
 }
 
+// True on a page rendered with Inertia, which carries its page data in a
+// script element for Inertia to read (see layouts/inertia.html.haml).
+function onInertiaPage(): boolean {
+  return document.querySelector('script[data-page]') !== null
+}
+
 // A visit that Turbo starts itself, such as Turbo.visit() or a redirect after
-// a form.
+// a form. If it goes to an Inertia page, or leaves one, the browser loads the
+// page in full. Turbo can't leave an Inertia page, because swapping the body
+// would leave the page's React app running under the new page. An Inertia
+// page turns Turbo off for its links, but code can still call Turbo.visit(),
+// as redirectTo does.
 export function handleBeforeVisit(event: Event): void {
   const { url } = (event as CustomEvent<{ url: string }>).detail
-  if (!isInertiaUrl(url)) return
+  if (!onInertiaPage() && !isInertiaUrl(url)) return
 
   event.preventDefault()
   window.location.assign(url)

@@ -1,0 +1,15 @@
+/* Follows the Inertia root in layouts/inertia.html.haml. A page rendered in
+   the browser arrives with an empty root, which stays empty until its
+   JavaScript has loaded and React renders the page into it. Until then this
+   shows the spinner. A page rendered on the server arrives without it. The
+   spinner fades in after a moment, so a fast load doesn't flash it. */
+.c-inertia-loader {
+    @apply hidden relative overflow-hidden;
+    /* The spinner is offset down a little at full height, so this keeps it
+       from overflowing the window and showing a scrollbar */
+    min-height: 100vh;
+}
+
+#app:empty ~ .c-inertia-loader {
+    @apply block;
+}

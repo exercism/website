@@ -55,7 +55,7 @@ export interface InsidersUpsellConfig {
   }
 }
 
-// Server-rendered config for the assistant chat, from ReactComponents::Editor.
+// Server-rendered config for the assistant chat, from AssembleEditor.
 export interface AssistantChatConfig {
   chatUrl: string | null
   turnstileSiteKey: string

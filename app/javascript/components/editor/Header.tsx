@@ -3,6 +3,7 @@ import { GraphicalIcon } from '../common/GraphicalIcon'
 import { Icon } from '../common/Icon'
 import { Settings } from './header/Settings'
 import { More } from './header/More'
+import { Title } from './header/Title'
 import { useAppTranslation } from '@/i18n/useAppTranslation'
 
 export const Header = ({
@@ -22,19 +23,7 @@ const HeaderBack = ({ exercisePath }: { exercisePath: string }) => {
 }
 Header.Back = HeaderBack
 
-Header.Title = ({
-  trackTitle,
-  exerciseTitle,
-}: {
-  trackTitle: string
-  exerciseTitle: string
-}) => (
-  <div className="title">
-    <div className="track">{trackTitle}</div>
-    <div className="divider">/</div>
-    <div className="exercise">{exerciseTitle}</div>
-  </div>
-)
+Header.Title = Title
 
 Header.ActionKeyboardShortcuts = forwardRef<
   HTMLButtonElement,

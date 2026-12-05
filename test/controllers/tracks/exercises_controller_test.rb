@@ -156,7 +156,96 @@ class Tracks::ExercisesControllerTest < ActionDispatch::IntegrationTest
     sign_in!(user)
 
     get edit_track_exercise_url(track, exercise)
-    assert_template "tracks/exercises/edit"
+    assert_inertia_component "Tracks/Exercises/Edit"
+  end
+
+  test "edit: renders the editor's props with Inertia" do
+    user = create :user
+    track = create :track
+    exercise = create :practice_exercise, track:, slug: "hello-world"
+
+    create(:user_track, user:, track:)
+    solution = create(:practice_solution, user:, exercise:)
+
+    sign_in!(user)
+
+    get edit_track_exercise_url(track, exercise)
+
+    assert_response :ok
+    assert_inertia_component "Tracks/Exercises/Edit"
+    assert_equal solution.uuid, inertia.props[:solution][:uuid]
+    assert_equal solution.uuid, inertia.props[:autosave][:key]
+    assert_equal track.indent_size, inertia.props[:defaultSettings][:tabSize]
+    assert_equal Exercism::Routes.api_solution_submissions_url(solution.uuid), inertia.props[:links][:runTests]
+    assert_equal track_exercise_path(track, exercise), inertia.props[:links][:back]
+    assert_nil inertia.props[:localTestRunner]
+    assert_equal "Exercism", inertia.props[:meta][:title]
+
+    assert_select "link[href*=editor]"
+
+    # The editor fills the window, so the page has no site header or footer
+    assert_select "#site-header", count: 0
+    assert_select "#site-footer", count: 0
+  end
+
+  test "edit: renders a skeleton of the editor on the server" do
+    # The test environment has no SSR bundle or server (see inertia_ssr_test.rb)
+    InertiaRails::Configuration.any_instance.stubs(:ssr_bundle).returns(nil)
+    stub_request(:post, "http://localhost:13714/render").to_return(
+      body: { head: [], body: '<div data-server-rendered="true" id="app">Editor skeleton</div>' }.to_json
+    )
+
+    user = create :user
+    track = create :track
+    exercise = create :practice_exercise, track:, slug: "hello-world"
+    create(:user_track, user:, track:)
+    create(:practice_solution, user:, exercise:)
+
+    sign_in!(user)
+
+    get edit_track_exercise_url(track, exercise)
+
+    assert_requested(:post, "http://localhost:13714/render") do |request|
+      JSON.parse(request.body)["component"] == "Tracks/Exercises/Edit"
+    end
+    assert_includes response.body, "Editor skeleton"
+
+    # The skeleton takes the place of the spinner
+    assert_select ".c-inertia-loader", count: 0
+  end
+
+  test "edit: keeps the file paths of the browser test runner's files" do
+    user = create :user
+    track = create :track, slug: "jq"
+    exercise = create(:practice_exercise, track:, slug: "hello-world")
+    create(:user_track, user:, track:)
+    solution = create(:practice_solution, user:, exercise:)
+
+    sign_in!(user)
+
+    get edit_track_exercise_url(track, exercise)
+
+    # Props are camelized, but these keys are file paths such as
+    # .meta/config.json, which the runner looks up by name.
+    expected = Solution::GenerateTestRunConfig.(solution)[:files].keys
+    assert_includes expected, ".meta/config.json"
+    assert_equal expected, inertia.props[:localTestRunner][:files].keys.map(&:to_s)
+  end
+
+  test "edit: makes an Inertia visit to an isolated editor a full page load" do
+    user = create :user
+    track = create :track, slug: "jq"
+    exercise = create(:practice_exercise, track:, slug: "hello-world")
+    create(:user_track, user:, track:)
+    create(:practice_solution, user:, exercise:)
+
+    sign_in!(user)
+
+    get edit_track_exercise_url(track, exercise),
+      headers: { "X-Inertia" => "true", "X-Inertia-Version" => InertiaRails.configuration.version }
+
+    assert_response :conflict
+    assert_equal edit_track_exercise_url(track, exercise), response.headers["X-Inertia-Location"]
   end
 
   test "edit: tells turbo to do a full page load" do
@@ -243,7 +332,7 @@ class Tracks::ExercisesControllerTest < ActionDispatch::IntegrationTest
     sign_in!(user)
 
     get edit_track_exercise_url(track, exercise)
-    assert_template "tracks/exercises/edit"
+    assert_inertia_component "Tracks/Exercises/Edit"
     assert PracticeSolution.find_by(user:, exercise:)
   end
 

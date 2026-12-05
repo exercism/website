@@ -43,6 +43,11 @@ class InertiaSsrTest < ActionController::TestCase
     assert_response :ok
     assert_not_requested :post, SSR_URL
     assert_includes response.body, '<div id="app"></div>'
+    assert_select "#site-header"
+    assert_select "#site-footer"
+
+    # inertia-loader.css shows this spinner while the root above is empty
+    assert_select "#app:empty ~ .c-inertia-loader .c-loading-suspense"
   end
 
   test "inertia_ssr! renders on the server when its condition holds" do
@@ -52,6 +57,9 @@ class InertiaSsrTest < ActionController::TestCase
 
     assert_requested :post, SSR_URL
     assert_includes response.body, SSR_BODY
+
+    # The page arrives already rendered, so it has no spinner
+    assert_select ".c-inertia-loader", count: 0
   end
 
   test "inertia_ssr! renders in the browser, without trying the SSR server, when DISABLE_INERTIA_SSR is set" do

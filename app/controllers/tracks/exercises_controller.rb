@@ -1,15 +1,19 @@
 class Tracks::ExercisesController < ApplicationController
   include UseTrackExerciseSolutionConcern
   include CrossOriginIsolation
+  include RenderEditorConcern
 
-  # The editor is cross-origin isolated on the tracks that run tests in the
-  # browser (see CrossOriginIsolation). Isolation applies only to a real
-  # browser navigation, so rendering the full layout (rather than the
-  # turbo_frame one) means a frame request receives a whole document, whose
-  # turbo-visit-control meta tag then tells Turbo to reload the page properly.
-  # See the meta tag in edit.html.haml. Every track's editor renders that way,
-  # isolated or not: one code path, and the cost is a reload on the way in.
-  layout -> { "turbo_frame" if turbo_frame_request? && action_name != "edit" }
+  # A frame request gets the bare turbo_frame layout. The editor is the
+  # exception: render_inertia always uses the full Inertia layout, so a frame
+  # request for the editor gets a whole document, whose
+  # turbo-visit-control meta tag tells Turbo to load the page in full. The
+  # editor is cross-origin isolated on the tracks that run tests in the browser
+  # (see CrossOriginIsolation), and isolation only comes with a real navigation.
+  layout -> { "turbo_frame" if turbo_frame_request? }
+
+  # The server renders a skeleton of the editor, which the browser shows while
+  # the editor's JavaScript loads (see pages/Tracks/Exercises/Edit.tsx)
+  inertia_ssr! only: :edit
 
   before_action :use_track!
   before_action :cross_origin_isolate!, only: %i[edit], if: -> { @track.client_side_test_runner? }
@@ -53,6 +57,8 @@ class Tracks::ExercisesController < ApplicationController
     return redirect_to(action: :no_test_runner) unless @exercise.has_test_runner?
 
     @solution ||= Solution::Create.(current_user, @exercise)
+
+    render_editor(@solution)
   rescue ExerciseLockedError
     redirect_to action: :show
   end

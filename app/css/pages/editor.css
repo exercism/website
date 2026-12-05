@@ -54,29 +54,23 @@
     }
 }
 
-.c-react-wrapper-editor {
-    height: 100%;
-    position: fixed;
-    width: 100%;
-    left: 0;
-    bottom: 0;
-
-    @apply uses-suspense;
-}
-
 /* `body` reserves a scrollbar gutter globally (see defaults.css) so pages
    don't jump horizontally as the scrollbar comes and goes. The editor is
    `position: fixed` at 100% height and never scrolls the body, so on this
    page that rule can only ever draw an empty, unusable track down the right
    edge. Reclaim the gutter here; every other page keeps the default. */
-body:has(.c-react-wrapper-editor) {
+body:has(#page-editor, .c-editor-skeleton) {
     overflow-y: hidden;
 }
 
-#page-editor {
+/* EditorSkeleton.tsx uses the editor's class names, so these rules lay it
+   out too */
+:is(#page-editor, .c-editor-skeleton) {
     @apply fixed flex flex-col;
     width: 100%;
     height: 100%;
+    left: 0;
+    bottom: 0;
 
     & .editor-status {
         @apply font-medium text-textColor6 text-15 leading-150;
@@ -810,11 +804,11 @@ body:has(.c-react-wrapper-editor) {
     }
 }
 
-/* Phones (see PHONE_LAYOUT_QUERY in Editor.tsx): the code takes the screen
+/* Phones (see PHONE_LAYOUT_QUERY in components/editor/layout.ts): the code takes the screen
    and the panels live in a sheet that rests as a status bar along the bottom
    and is raised to half or full height (EditorSheet). The layout reuses the
    split pane's class names, so the panels keep their usual styles. */
-#page-editor.--phone {
+:is(#page-editor, .c-editor-skeleton).--phone {
     & .header {
         @apply py-4 px-4;
 
@@ -1131,5 +1125,140 @@ body:has(.c-react-wrapper-editor) {
     #page-editor.--phone .c-editor-sheet > .--body,
     #page-editor.--phone .c-editor-sheet-scrim {
         transition: none;
+    }
+}
+
+/* Stands in for the editor while its JavaScript loads (EditorSkeleton.tsx).
+   The rules above lay it out with the editor's own class names. These draw
+   the parts that are bars in the skeleton, at the sizes of what they stand
+   for. */
+.c-editor-skeleton {
+    /* Header.Back's label */
+    & .header .close-btn .skeleton-box {
+        @apply self-center;
+        width: 134px;
+        height: 14px;
+    }
+
+    /* The code, laid out as CodeMirror lays it out (the .cm-editor rules
+       above) */
+    & .c-iteration-pane .--lines {
+        @apply flex-grow overflow-hidden relative;
+        @apply font-mono text-15 leading-160;
+        /* The line numbers' 3rem, then the fold gutter */
+        --gutter-width: 63px;
+        /* The line along the gutter's edge */
+        --gutter-edge: 1px;
+
+        /* The gutter's edge runs the whole height, as in CodeMirror */
+        &::before {
+            content: "";
+            @apply absolute top-0 bottom-0 border-e-1 border-borderColor7;
+            inset-inline-start: 0;
+            width: calc(var(--gutter-width) + var(--gutter-edge));
+            border-inline-end-width: var(--gutter-edge);
+        }
+    }
+    & .--line {
+        @apply flex;
+    }
+    & .--number {
+        @apply flex-shrink-0 text-end text-textColor7;
+        width: calc(var(--gutter-width) + var(--gutter-edge));
+        /* Right-aligned in the line numbers' 3rem, as in CodeMirror */
+        padding-inline-end: calc(
+            var(--gutter-width) - 3rem + var(--gutter-edge)
+        );
+    }
+    /* Wraps as CodeMirror does with lineWrapping. The text is transparent,
+       and each wrapped piece gets its own bar. */
+    & .--text {
+        @apply flex-grow min-w-0 px-8;
+        white-space: pre-wrap;
+        word-break: break-word;
+        overflow-wrap: anywhere;
+        color: transparent;
+
+        & span {
+            @apply rounded-3;
+            background: linear-gradient(
+                    color-mix(in srgb, var(--textColor6) 20%, transparent),
+                    color-mix(in srgb, var(--textColor6) 20%, transparent)
+                )
+                center / 100% 10px no-repeat;
+            -webkit-box-decoration-break: clone;
+            box-decoration-break: clone;
+        }
+    }
+
+    /* The buttons under the code: StuckButton, RunTestsButton and
+       SubmitButton */
+    & .lhs-footer .skeleton-box {
+        @apply rounded-5;
+        height: 40px;
+
+        &.--help {
+            @apply me-auto;
+            width: 180px;
+        }
+        &.--run-tests {
+            width: 174px;
+        }
+        &.--submit {
+            @apply ms-20;
+            width: 89px;
+        }
+    }
+
+    /* The panels' tabs (.c-tab above) and the start of the instructions */
+    & .--split-rhs .tabs .skeleton-box {
+        @apply flex-shrink-0 me-12;
+        height: 36px;
+    }
+    & .--split-rhs .--panel {
+        @apply flex flex-col px-24 pt-16;
+        @apply border-t-1 border-borderColor7;
+        gap: 12px;
+
+        & .skeleton-box.line {
+            height: 12px;
+        }
+        & .skeleton-box.--heading {
+            @apply mt-12;
+            width: 45%;
+            height: 18px;
+        }
+    }
+
+    /* The status bar of the sheet of panels on phones */
+    & .c-editor-sheet {
+        & .c-editor-sheet-status .skeleton-box.line {
+            width: 140px;
+            height: 14px;
+        }
+        & .skeleton-box.--button {
+            @apply rounded-5 flex-shrink-0;
+            width: 130px;
+            height: 44px;
+        }
+    }
+
+    /* As the editor's code on phones, so it wraps in the same places. The
+       fold gutter's marker is a character, so the gutter widens with the
+       font. */
+    &.--phone .c-iteration-pane .--lines {
+        font-size: 16px;
+        --gutter-width: 64px;
+    }
+}
+
+/* In the dark themes CodeMirror uses oneDark, which draws no line along the
+   gutter's edge (see getThemeSetting in useDefaultSettings.ts) */
+.theme-dark .c-editor-skeleton .c-iteration-pane .--lines {
+    --gutter-edge: 0px;
+}
+@media (prefers-color-scheme: dark) {
+    .theme-system .c-editor-skeleton .c-iteration-pane .--lines {
+        --gutter-edge: 0px;
     }
 }

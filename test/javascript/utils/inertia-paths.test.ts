@@ -21,6 +21,17 @@ test('the list starts with the about page', () => {
   expect(isInertiaUrl('/about/team', current)).toBe(false)
 })
 
+test('the list has the exercise editor', () => {
+  expect(isInertiaUrl('/tracks/ruby/exercises/bob/edit', current)).toBe(true)
+  expect(isInertiaUrl('/de/tracks/ruby/exercises/bob/edit', current)).toBe(true)
+  expect(isInertiaUrl('/tracks/ruby/exercises/bob', current)).toBe(false)
+})
+
+test('the list has the experimental editor', () => {
+  expect(isInertiaUrl('/admin/experimental_editors/jq/bob', current)).toBe(true)
+  expect(isInertiaUrl('/admin/experimental_editors', current)).toBe(false)
+})
+
 describe('isInertiaUrl', () => {
   test('matches an Inertia path', () => {
     expect(isInertia('/about')).toBe(true)
@@ -93,6 +104,21 @@ describe('the event handlers', () => {
 
     expect(event.defaultPrevented).toBe(false)
     expect(assign).not.toHaveBeenCalled()
+  })
+
+  test('a Turbo visit from an Inertia page is cancelled and loaded in full', () => {
+    // As layouts/inertia.html.haml renders it
+    const page = document.createElement('script')
+    page.dataset.page = 'app'
+    page.type = 'application/json'
+    document.body.appendChild(page)
+
+    const event = turboEvent('turbo:before-visit', '/tracks/ruby')
+    handleBeforeVisit(event)
+
+    expect(event.defaultPrevented).toBe(true)
+    expect(assign).toHaveBeenCalledWith('/tracks/ruby')
+    page.remove()
   })
 
   test('a click on a link to an Inertia page is cancelled so the browser follows it', () => {

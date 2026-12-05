@@ -92,12 +92,32 @@ class API::Forum::SearchControllerTest < API::BaseTestCase
     assert_response :not_found
   end
 
-  test "never searches staff-only categories, even for moderators, or deleted threads" do
+  test "never searches deleted threads, even for moderators" do
     setup_user create(:user, roles: [:moderator])
     Forum::Thread::Delete.(@older)
 
     get api_forum_search_path(q: "borrow checker"), headers: @headers, as: :json
-    assert_equal([@newer.id], response.parsed_body["results"].map { |p| p.dig("thread", "id") })
+    titles = response.parsed_body["results"].map { |p| p.dig("thread", "title") }
+    assert_includes titles, "Help with lifetimes"
+    refute_includes titles, "Borrow checker trouble"
+  end
+
+  test "searches staff-only categories for moderators" do
+    setup_user create(:user, roles: [:moderator])
+
+    get api_forum_search_path(q: "secret plans"), headers: @headers, as: :json
+    assert_equal(["Borrow checker for staff"], response.parsed_body["results"].map { |p| p.dig("thread", "title") })
+
+    get api_forum_search_path(q: "secret plans", category: @staff.path_slug), headers: @headers, as: :json
+    assert_response :ok
+    assert_equal 1, response.parsed_body["results"].size
+  end
+
+  test "never searches staff-only categories for normal users" do
+    setup_user create(:user)
+
+    get api_forum_search_path(q: "secret plans"), headers: @headers, as: :json
+    assert_empty response.parsed_body["results"]
 
     get api_forum_search_path(q: "secret plans", category: @staff.path_slug), headers: @headers, as: :json
     assert_response :not_found

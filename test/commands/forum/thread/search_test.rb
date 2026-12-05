@@ -39,8 +39,30 @@ class Forum::Thread::SearchTest < ActiveSupport::TestCase
     assert_equal [@title_match, @post_match], results.to_a
   end
 
-  test "leaves out staff-only categories" do
+  test "leaves out staff-only categories for signed-out visitors and normal users" do
     refute_includes Forum::Thread::Search.("secret plans").to_a.map(&:title), "Borrow checker for staff"
+    refute_includes Forum::Thread::Search.("secret plans", user: @user).to_a.map(&:title), "Borrow checker for staff"
+  end
+
+  test "searches staff-only categories for moderators" do
+    moderator = create :user, roles: [:moderator]
+
+    assert_includes Forum::Thread::Search.("secret plans", user: moderator).to_a.map(&:title), "Borrow checker for staff"
+    assert_equal ["Borrow checker for staff"],
+      Forum::Thread::Search.("secret plans", category: @staff, user: moderator).to_a.map(&:title)
+  ensure
+    moderator&.avatar&.purge
+    moderator&.destroy!
+  end
+
+  test "leaves out deleted threads for moderators too" do
+    moderator = create :user, roles: [:moderator]
+    Forum::Thread::Delete.(@title_match)
+
+    refute_includes Forum::Thread::Search.("borrow checker", user: moderator).to_a, @title_match
+  ensure
+    moderator&.avatar&.purge
+    moderator&.destroy!
   end
 
   test "leaves out deleted threads and posts" do

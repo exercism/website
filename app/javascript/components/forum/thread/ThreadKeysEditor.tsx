@@ -12,6 +12,7 @@ import type {
   ForumThread,
   ThreadsShowProps,
 } from '@/components/forum/types'
+import styles from './ThreadGlance.module.css'
 import { ExerciseSelect } from '../composer/ExerciseSelect'
 import { TrackPicker } from '../common/TrackPicker'
 import {
@@ -23,8 +24,8 @@ import {
 type Moderation = NonNullable<ThreadsShowProps['moderation']>
 
 /**
- * The category, track and exercise of a thread as dropdowns, for moderators.
- * Each change is saved at once, and the page shows the thread that comes back.
+ * The category, track and exercise of a thread as dropdowns, with buttons to
+ * close and pin it, for moderators. Each change is saved at once, and the page shows the thread that comes back.
  * The exercise dropdown lists the exercises of the thread's track.
  */
 export function ThreadKeysEditor({
@@ -91,6 +92,25 @@ export function ThreadKeysEditor({
           disabled={busy}
           onChange={(exerciseSlug) => save({ exerciseSlug })}
         />
+      </dd>
+      <dt>Moderation</dt>
+      <dd className={styles.actions}>
+        <button
+          type="button"
+          className="btn-default btn-xs"
+          disabled={busy}
+          onClick={() => save({ closed: !thread.isClosed })}
+        >
+          {thread.isClosed ? 'Reopen thread' : 'Close thread'}
+        </button>
+        <button
+          type="button"
+          className="btn-default btn-xs"
+          disabled={busy}
+          onClick={() => save({ pinned: !thread.isPinned })}
+        >
+          {thread.isPinned ? 'Unpin thread' : 'Pin thread'}
+        </button>
       </dd>
     </>
   )

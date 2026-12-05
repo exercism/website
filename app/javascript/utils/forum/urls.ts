@@ -104,6 +104,8 @@ export function searchPath(
     category?: string | null
     track?: string | null
     resolved?: boolean
+    after?: string | null
+    before?: string | null
   } = {}
 ): string {
   const query = new URLSearchParams()
@@ -118,6 +120,12 @@ export function searchPath(
   }
   if (params.resolved) {
     query.set('resolved', '1')
+  }
+  if (params.after) {
+    query.set('after', params.after)
+  }
+  if (params.before) {
+    query.set('before', params.before)
   }
   const qs = query.toString()
   return qs ? `/forum/search?${qs}` : '/forum/search'

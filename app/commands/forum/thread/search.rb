@@ -3,13 +3,18 @@
 # count double. Staff-only categories and deleted threads and posts are never
 # searched, so the result is the same for every visitor.
 #
+# `after` and `before` are dates, and both days are included. They limit the
+# match to the posts written in that period, and to titles of threads started
+# in it. A thread whose opening post is outside the period still matches on a
+# later post inside it.
+#
 # MySQL ignores words shorter than innodb_ft_min_token_size (3 by default)
 # and the words in its stopword list, so a query made only of those finds
 # nothing.
 class Forum::Thread::Search
   include Mandate
 
-  initialize_with :query, category: nil, track: nil, resolved: nil, page: 1, per: Forum::Thread::PER_PAGE
+  initialize_with :query, category: nil, track: nil, resolved: nil, after: nil, before: nil, page: 1, per: Forum::Thread::PER_PAGE
 
   def call
     return Forum::Thread.none.page(page).per(per) if terms.blank?
@@ -32,11 +37,18 @@ class Forum::Thread::Search
 
     <<~SQL.squish
       SELECT thread_id, SUM(score) AS score FROM (
-        SELECT id AS thread_id, #{match_title} * 2 AS score FROM forum_threads WHERE #{match_title}
+        SELECT id AS thread_id, #{match_title} * 2 AS score FROM forum_threads WHERE #{match_title}#{dates_sql('created_at')}
         UNION ALL
-        SELECT thread_id, #{match_post} AS score FROM forum_posts WHERE deleted_at IS NULL AND #{match_post}
+        SELECT thread_id, #{match_post} AS score FROM forum_posts WHERE deleted_at IS NULL AND #{match_post}#{dates_sql('created_at')}
       ) forum_search_scores GROUP BY thread_id
     SQL
+  end
+
+  def dates_sql(column)
+    sql = +""
+    sql << ApplicationRecord.sanitize_sql([" AND #{column} >= ?", after.beginning_of_day]) if after
+    sql << ApplicationRecord.sanitize_sql([" AND #{column} < ?", (before + 1.day).beginning_of_day]) if before
+    sql
   end
 
   memoize

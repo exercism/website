@@ -7,6 +7,20 @@
   config = Exercism.config.to_h
   choice = ENV["DATABASE_ADAPTER"].presence || config[:database_adapter].presence || "mysql"
   postgres = %w[postgres postgresql pg].include?(choice.to_s.downcase)
+
+  # In production the Postgres password comes from the `config` secret in AWS
+  # Secrets Manager (key `postgres_password`), through Exercism.secrets. Other
+  # environments use POSTGRES_PASSWORD or the local default. It is a lambda so
+  # that MySQL, which doesn't use it, never reads the secret.
+  postgres_password = lambda do
+    if ENV["POSTGRES_PASSWORD"].present?
+      ENV["POSTGRES_PASSWORD"]
+    elsif Rails.env.production?
+      Exercism.secrets.to_h[:postgres_password].presence || raise("postgres_password is not set in the config secret")
+    else
+      "exercism"
+    end
+  end
 %>
 <% if postgres %>
 default: &default
@@ -14,7 +28,7 @@ default: &default
   encoding: unicode
   pool: 50
   username: <%= ENV["POSTGRES_USER"].presence || config[:postgres_username].presence || "exercism" %>
-  password: <%= ENV["POSTGRES_PASSWORD"].presence || config[:postgres_password].presence || "exercism" %>
+  password: <%= postgres_password.call %>
   connect_timeout: 5
 
   host: <%= ENV["POSTGRES_HOST"].presence || config[:postgres_master_endpoint].presence || "localhost" %>

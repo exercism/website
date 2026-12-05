@@ -45,7 +45,7 @@
   DATABASE_ADAPTER=postgresql bin/rails db:create db:schema:load
   ```
 
-  `POSTGRES_HOST`, `POSTGRES_PORT`, `POSTGRES_USER` and `POSTGRES_PASSWORD` override the defaults (or set `postgres_master_endpoint`, `postgres_port`, `postgres_username` and `postgres_password` in the config). `db/schema.rb` is dumped from MySQL and loads on Postgres through `lib/postgres_schema_compat.rb`. Code that needs different SQL on each database goes through `lib/database_adapter.rb`.
+  `POSTGRES_HOST`, `POSTGRES_PORT`, `POSTGRES_USER` and `POSTGRES_PASSWORD` override the defaults (or set `postgres_master_endpoint`, `postgres_port` and `postgres_username` in the config). In production the password comes from the `postgres_password` key of the `config` secret (`Exercism.secrets`), and `POSTGRES_PASSWORD` overrides it. `db/schema.rb` is dumped from MySQL and loads on Postgres through `lib/postgres_schema_compat.rb`. Code that needs different SQL on each database goes through `lib/database_adapter.rb`.
 
 - To build a Postgres database for a data copy (such as DMS), load the tables only, copy the data, then finish the schema. `POSTGRES_DATABASE` sets the database name.
 

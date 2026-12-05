@@ -7,8 +7,8 @@ User.find_by_id(User::SYSTEM_USER_ID) || User.create!(
   password: SecureRandom.uuid
 ).tap do |u|
   u.update(
-    github_username: 'exercism-bot',
-    bio: "I am the Exercism Bot",
+    github_username: 'exercism-agent',
+    bio: "I am Exercism's agent.",
     roles: %i[moderator]
   )
   u.confirm

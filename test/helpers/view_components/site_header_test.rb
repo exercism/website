@@ -35,6 +35,34 @@ class ViewComponents::HeaderTest < ActionView::TestCase
     refute_includes html, "Please support us if you can!"
   end
 
+  test "signed-in users see the maintenance banner when it is on" do
+    Site::Settings.instance.update!(maintenance_banner_enabled: true, maintenance_banner_minutes: 12)
+    sign_in!(create(:user))
+
+    html = render(ViewComponents::SiteHeader.new)
+
+    assert_includes html, "scheduled maintenance for ~12 minutes"
+  end
+
+  test "signed-in users do not see the maintenance banner when it is off" do
+    sign_in!(create(:user))
+
+    html = render(ViewComponents::SiteHeader.new)
+
+    refute_includes html, "scheduled maintenance"
+    assert_includes html, "Please donate if you can!"
+  end
+
+  test "signed-out visitors do not see the maintenance banner" do
+    Site::Settings.instance.update!(maintenance_banner_enabled: true)
+
+    def view.path_for_locale(locale) = Locale::SwapInPath.("/", locale)
+    html = render(ViewComponents::SiteHeader.new)
+
+    refute_includes html, "scheduled maintenance"
+    assert_includes html, "Jiki!"
+  end
+
   test "submenu links are locale-prefixed" do
     catalog = { components: { nav_submenus: { learn: { tracks: { title: "Nyelvi kurzusok" } } } } }
 

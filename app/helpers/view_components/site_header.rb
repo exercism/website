@@ -44,9 +44,8 @@ module ViewComponents
     end
 
     def announcement_bar
-      return downtime_announcement_bar if user_signed_in?
-
       return jiki_announcement_bar unless user_signed_in?
+      return downtime_announcement_bar if Site::Settings.maintenance_banner_enabled?
       return jiki_announcement_bar if current_user.junior?
 
       return tag.span("") if current_user.current_subscription
@@ -65,7 +64,8 @@ module ViewComponents
       tag.div(class: "announcement-bar md:block hidden") do
         tag.div(class: "lg-container") do
           tag.span("⚠️", class: 'emoji me-6') +
-            tag.span(I18n.t("components.site_header.announcement_bar.downtime"))
+            tag.span(I18n.t("components.site_header.announcement_bar.downtime",
+              minutes: Site::Settings.maintenance_banner_minutes))
         end
       end
     end

@@ -60,6 +60,7 @@ namespace :admin do
       get :search
     end
   end
+  resource :site_settings, only: %i[edit update]
 
   # Pages for track maintainers
   resources :submissions, only: [:index]

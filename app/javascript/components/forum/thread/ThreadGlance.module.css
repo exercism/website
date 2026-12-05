@@ -66,6 +66,12 @@
     }
 }
 
+.actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
 .divider {
     border: 0;
     border-top: 1px solid var(--borderColor7);

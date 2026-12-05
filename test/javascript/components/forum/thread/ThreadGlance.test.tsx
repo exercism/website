@@ -266,10 +266,10 @@ describe('ThreadGlance', () => {
       })
     })
 
-    const renderModerator = () =>
+    const renderModerator = (current: ForumThread = thread()) =>
       render(
         <ThreadGlance
-          thread={thread()}
+          thread={current}
           participants={participants}
           viewerState={viewerState}
           moderation={moderation}
@@ -329,6 +329,40 @@ describe('ThreadGlance', () => {
 
       await waitFor(() =>
         expect(updateThreadKeys).toHaveBeenCalledWith(7, { categoryId: 3 })
+      )
+    })
+
+    it('closes an open thread and reopens a closed one', async () => {
+      ;(updateThreadKeys as jest.Mock).mockResolvedValue({ thread: thread() })
+      const { unmount } = renderModerator()
+
+      fireEvent.click(screen.getByRole('button', { name: 'Close thread' }))
+      await waitFor(() =>
+        expect(updateThreadKeys).toHaveBeenLastCalledWith(7, { closed: true })
+      )
+      unmount()
+
+      renderModerator(thread({ isClosed: true }))
+      fireEvent.click(screen.getByRole('button', { name: 'Reopen thread' }))
+      await waitFor(() =>
+        expect(updateThreadKeys).toHaveBeenLastCalledWith(7, { closed: false })
+      )
+    })
+
+    it('pins an unpinned thread and unpins a pinned one', async () => {
+      ;(updateThreadKeys as jest.Mock).mockResolvedValue({ thread: thread() })
+      const { unmount } = renderModerator(thread({ isPinned: false }))
+
+      fireEvent.click(screen.getByRole('button', { name: 'Pin thread' }))
+      await waitFor(() =>
+        expect(updateThreadKeys).toHaveBeenLastCalledWith(7, { pinned: true })
+      )
+      unmount()
+
+      renderModerator(thread({ isPinned: true }))
+      fireEvent.click(screen.getByRole('button', { name: 'Unpin thread' }))
+      await waitFor(() =>
+        expect(updateThreadKeys).toHaveBeenLastCalledWith(7, { pinned: false })
       )
     })
   })

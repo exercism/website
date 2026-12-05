@@ -55,4 +55,33 @@ class Forum::Thread::UpdateTest < ActiveSupport::TestCase
 
     assert_raises(Forum::ThreadDeletedError) { Forum::Thread::Update.(thread, category: create(:forum_category)) }
   end
+
+  test "closes and reopens a thread, and keeps the time of a thread that is already closed" do
+    thread = create :forum_thread
+
+    Forum::Thread::Update.(thread, closed: true)
+    closed_at = thread.reload.closed_at
+    assert closed_at
+
+    travel 1.hour do
+      Forum::Thread::Update.(thread, closed: true)
+      assert_equal closed_at, thread.reload.closed_at
+    end
+
+    Forum::Thread::Update.(thread, closed: false)
+    assert_nil thread.reload.closed_at
+  end
+
+  test "pins and unpins a thread without changing anything else" do
+    category = create :forum_category
+    thread = create(:forum_thread, category:, closed_at: Time.current)
+
+    Forum::Thread::Update.(thread, pinned: true)
+    assert thread.reload.pinned?
+    assert thread.closed?
+    assert_equal category, thread.category
+
+    Forum::Thread::Update.(thread, pinned: false)
+    refute thread.reload.pinned?
+  end
 end

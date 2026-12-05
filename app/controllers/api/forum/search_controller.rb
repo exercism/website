@@ -1,6 +1,6 @@
 # Full-text search of the forum for the automation. It finds the same things as
-# the search page (staff-only categories and deleted threads and posts are never
-# searched, even for moderators), and gives each result as the post that best
+# the search page (staff-only categories only for moderators, and never deleted
+# threads and posts), and gives each result as the post that best
 # matched, in the shape of the posts feed.
 #
 # `after` and `before` are dates (YYYY-MM-DD), and both days are included.
@@ -27,7 +27,7 @@ class API::Forum::SearchController < API::Forum::BaseController
     return if params[:category].blank?
 
     @category = ::Forum::Category.from_path(params[:category])
-    render_404(:forum_category_not_found) unless @category&.public?
+    render_404(:forum_category_not_found) unless @category&.visible_to?(current_user)
   end
 
   def use_track!
@@ -40,7 +40,7 @@ class API::Forum::SearchController < API::Forum::BaseController
   memoize
   def threads
     ::Forum::Thread::Search.(
-      query, category: @category, track: @track, resolved: nil, after: @after, before: @before,
+      query, category: @category, track: @track, resolved: nil, user: current_user, after: @after, before: @before,
       page: params[:page], per: per_page
     )
   end

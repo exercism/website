@@ -148,7 +148,7 @@ Every page renders `<PageHead meta={meta} />`. Its controller builds `meta` with
 
 ## Caching
 
-Signed-out page loads of the thread list and the thread pages are cached by Cloudflare for ten minutes. Nothing purges them. Search isn't cached, because its URLs hold whatever a visitor typed. An Inertia request gets JSON from the same URL as the page, and Cloudflare can't tell the two apart, so `InertiaConcern` makes every Inertia response `private, no-store`.
+Signed-out page loads of the thread list and the thread pages are cached by Cloudflare for ten minutes. Nothing purges them. Search isn't cached, because its URLs hold whatever a visitor typed, and because moderators get results from staff-only categories that other visitors don't. An Inertia request gets JSON from the same URL as the page, and Cloudflare can't tell the two apart, so `InertiaConcern` makes every Inertia response `private, no-store`.
 
 Because the HTML is cached, `ThreadViewBeacon` tells the server when someone views a thread. The server counts only signed-out visitors there. A signed-in visitor's view is counted when `ReadingTracker` saves how far they have read.
 
@@ -190,7 +190,7 @@ The thread's `posts` come in post number order, in the same shape as the feed.
 
 ### Searching
 
-`GET /api/v2/forum/search?q=&after=&before=&category=&track=&page=&per_page=<up to 50>` runs the page's search (`Forum::Thread::Search`) and returns `{ results, meta: { current_page, total_count, total_pages } }`. Each result is the post that best matched the query, in the shape of the posts feed (the thread is in `thread`). Like the page, it never searches staff-only categories or deleted threads and posts, moderators included. `category` is a category path such as `programming/ruby`, and `track` is a track slug. A category or track that doesn't exist is a 404.
+`GET /api/v2/forum/search?q=&after=&before=&category=&track=&page=&per_page=<up to 50>` runs the page's search (`Forum::Thread::Search`) and returns `{ results, meta: { current_page, total_count, total_pages } }`. Each result is the post that best matched the query, in the shape of the posts feed (the thread is in `thread`). Like the page, it never searches deleted threads and posts, moderators included. It searches staff-only categories only for moderators, and a `category` that is staff-only is a 404 for everyone else. `category` is a category path such as `programming/ruby`, and `track` is a track slug. A category or track that doesn't exist is a 404.
 
 `after` and `before` are dates written YYYY-MM-DD (anything else is `forum_invalid_date`, and the search page ignores it), and both days are included, in UTC. They keep the posts written in those days, and the threads whose title matches and which were started in them. A thread whose opening post is older still matches on a later post in the period, and the result is that later post. The search page takes the same `after` and `before` in its URL and has date fields in its form.
 

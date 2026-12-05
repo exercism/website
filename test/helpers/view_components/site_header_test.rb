@@ -41,7 +41,16 @@ class ViewComponents::HeaderTest < ActionView::TestCase
 
     html = render(ViewComponents::SiteHeader.new)
 
-    assert_includes html, "scheduled maintenance for ~12 minutes"
+    assert_includes html, "scheduled maintenance for ~12 minutes."
+  end
+
+  test "the maintenance banner uses the singular for one minute" do
+    Site::Settings.instance.update!(maintenance_banner_enabled: true, maintenance_banner_minutes: 1)
+    sign_in!(create(:user))
+
+    html = render(ViewComponents::SiteHeader.new)
+
+    assert_includes html, "scheduled maintenance for ~1 minute."
   end
 
   test "signed-in users do not see the maintenance banner when it is off" do

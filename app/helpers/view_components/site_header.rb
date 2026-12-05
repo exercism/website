@@ -65,7 +65,7 @@ module ViewComponents
         tag.div(class: "lg-container") do
           tag.span("⚠️", class: 'emoji me-6') +
             tag.span(I18n.t("components.site_header.announcement_bar.downtime",
-              minutes: Site::Settings.maintenance_banner_minutes))
+              count: Site::Settings.maintenance_banner_minutes))
         end
       end
     end

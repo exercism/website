@@ -8,7 +8,7 @@ User.find_by_id(User::SYSTEM_USER_ID) || User.create!(
 ).tap do |u|
   u.update(
     github_username: 'exercism-agent',
-    bio: "I am Exercism's agent.",
+    bio: "I am the public face of Exercism's autonomous agents.",
     roles: %i[moderator]
   )
   u.confirm

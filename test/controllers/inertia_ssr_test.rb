@@ -43,6 +43,8 @@ class InertiaSsrTest < ActionController::TestCase
     assert_response :ok
     assert_not_requested :post, SSR_URL
     assert_includes response.body, '<div id="app"></div>'
+    assert_select "#site-header"
+    assert_select "#site-footer"
 
     # inertia-loader.css shows this spinner while the root above is empty
     assert_select "#app:empty ~ .c-inertia-loader .c-loading-suspense"

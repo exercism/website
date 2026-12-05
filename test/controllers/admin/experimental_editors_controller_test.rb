@@ -80,6 +80,8 @@ class Admin::ExperimentalEditorsControllerTest < ActionDispatch::IntegrationTest
     assert_equal solution.uuid, inertia.props[:solution][:uuid]
     assert inertia.props[:experimental]
     assert_select "link[href*=editor]"
+    assert_select "#site-header", count: 0
+    assert_select "#site-footer", count: 0
   end
 
   test "show - renders a skeleton of the editor on the server" do

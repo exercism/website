@@ -18,6 +18,7 @@ module RenderEditorConcern
         local_test_runner: inertia_raw_keys(editor[:local_test_runner]),
         meta: page_meta
       ),
-      stylesheets: %w[editor track]
+      stylesheets: %w[editor track],
+      site_chrome: false
   end
 end

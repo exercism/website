@@ -54,6 +54,15 @@ class Forum::Post::RenderMentionsTest < ActiveSupport::TestCase
     assert_equal "<p>Hi @gone</p>\n", Forum::Post::RenderMarkdown.("Hi @gone")
   end
 
+  test "mentions the system user but not the ghost user" do
+    create :user, :system, handle: "exercism-agent"
+    create :user, :ghost, handle: "exercism-ghost"
+
+    html = Forum::Post::RenderMarkdown.("Hi @exercism-agent and @exercism-ghost")
+    assert_includes html, ">@exercism-agent<"
+    refute_includes html, 'mention">@exercism-ghost'
+  end
+
   test "escapes the text around mentions" do
     create :user, handle: "bob"
 

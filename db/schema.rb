@@ -1927,7 +1927,7 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_05_184527) do
   add_foreign_key "solution_tags", "solutions"
   add_foreign_key "solution_tags", "tracks"
   add_foreign_key "solution_tags", "users"
-  add_foreign_key "solutions", "exercise_representations", column: "published_exercise_representation_id"
+  add_foreign_key "solutions", "exercise_representations", column: "published_exercise_representation_id", on_delete: :nullify
   add_foreign_key "solutions", "exercises"
   add_foreign_key "solutions", "iterations", column: "published_iteration_id"
   add_foreign_key "solutions", "users"

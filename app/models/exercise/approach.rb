@@ -20,9 +20,10 @@ class Exercise::Approach < ApplicationRecord
     dependent: :destroy
   has_many :contributors, through: :contributorships, source: :contributor
 
+  # Removing an approach keeps the submissions that were linked to it.
   has_many :submissions,
     inverse_of: :approach,
-    dependent: :destroy
+    dependent: :nullify
 
   has_one :track, through: :exercise
 

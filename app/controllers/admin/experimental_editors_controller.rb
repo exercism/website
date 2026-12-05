@@ -8,14 +8,12 @@ module Admin
   # did before, so this page can ship on its own.
   class ExperimentalEditorsController < Admin::BaseController
     include CrossOriginIsolation
+    include RenderEditorConcern
 
     # The kernel needs SharedArrayBuffer, which needs cross-origin isolation,
-    # which the browser only grants on a real navigation. See the
-    # turbo-visit-control meta tag in the view, and Tracks::ExercisesController.
+    # which the browser only grants on a real navigation. See
+    # RenderEditorConcern#render_editor.
     before_action :cross_origin_isolate!, only: %i[show]
-
-    # The editor fills the page, so it has no admin sidebar.
-    layout -> { action_name == "show" ? "application" : "admin" }
 
     def index
       @tracks = Track.where(slug: Track::CLIENT_SIDE_TEST_RUNNER_SLUGS).order(:title).includes(:exercises)
@@ -35,8 +33,12 @@ module Admin
       # Solution::Create would still refuse, having joined or not.
       UserTrack::Create.(current_user, @track) unless UserTrack.exists?(user: current_user, track: @track)
 
-      @solution = Solution.find_by(user: current_user, exercise: @exercise) ||
-                  Solution::Create.(current_user, @exercise)
+      solution = Solution.find_by(user: current_user, exercise: @exercise) ||
+                 Solution::Create.(current_user, @exercise)
+
+      # The editor fills the page, so it uses the Inertia layout and has no
+      # admin sidebar.
+      render_editor(solution, experimental: true)
     rescue ExerciseLockedError
       redirect_to admin_experimental_editors_path,
         alert: "#{@exercise.title} is locked for you on the #{@track.title} track. Unlock it there first, then open it here."

@@ -52,7 +52,6 @@ import type { AutomationProps } from '@/components/mentoring/automation/Represen
 import type { ThemePreferenceLinks } from '@/components/settings/ThemePreferenceForm'
 import type { LanguagePreferenceFormProps } from '@/components/settings/LanguagePreferenceForm'
 
-import type { Props as EditorProps } from '@/components/editor/Props'
 import type {
   CommentsPreferenceFormProps,
   UserPreferences,
@@ -65,7 +64,6 @@ import type { UnpublishSolutionModalButtonProps } from '@/components/student/pub
 
 // Component imports
 const BegModal = lazy(() => import('@/components/modals/BegModal'))
-const Editor = lazy(() => import('@/components/Editor'))
 const SubmissionsSummaryTable = lazy(() => import('@/components/maintaining'))
 const ExperimentalEditorPicker = lazy(
   () => import('@/components/maintaining/ExperimentalEditorPicker')
@@ -248,15 +246,6 @@ initReact({
   'common-markdown-editor': (data: any) => (
     <Suspense fallback={RenderLoader()}>
       <MarkdownEditor contextId={data.context_id} />
-    </Suspense>
-  ),
-
-  editor: (data: any): JSX.Element => (
-    <Suspense fallback={RenderLoader()}>
-      <Editor
-        {...camelizeKeysAs<EditorProps>(data)}
-        localTestRunner={data.local_test_runner}
-      />
     </Suspense>
   ),
 

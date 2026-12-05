@@ -11,7 +11,7 @@ class Forum::SearchUsers
 
     User.where("handle LIKE ?", "#{User.sanitize_sql_like(prefix)}%").
       where(disabled_at: nil).
-      where.not(id: [User::SYSTEM_USER_ID, User::GHOST_USER_ID]).
+      where.not(id: User::GHOST_USER_ID).
       includes(:profile).
       order(reputation: :desc, handle: :asc).
       limit(LIMIT)

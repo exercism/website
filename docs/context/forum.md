@@ -168,7 +168,7 @@ A post with earlier versions shows "Edited" and when, from its `edited_at`, with
 
 ## The automation account's API
 
-Exercism's own automation (a watcher that polls the forum every 3 minutes, and the translation scripts) works through the JSON API as an Exercism user with the `moderator` role, using a Bearer `User::AuthToken`. Everything on this page's writes is open to it. These endpoints are the ones that only the automation needs.
+Exercism's own automation (a watcher that polls the forum every 3 minutes, and the translation scripts) works through the JSON API as the website's system user (user 1, `exercism-agent`). It is an onboarded user with the `moderator` role, and it uses a Bearer `User::AuthToken`. People can mention it like any other user. Everything on this page's writes is open to it. These endpoints are the ones that only the automation needs.
 
 ### Reading
 

@@ -15,6 +15,10 @@ module Admin
     # RenderEditorConcern#render_editor.
     before_action :cross_origin_isolate!, only: %i[show]
 
+    # The server renders a skeleton of the editor, which the browser shows
+    # while the editor's JavaScript loads (see pages/Tracks/Exercises/Edit.tsx)
+    inertia_ssr! only: :show
+
     def index
       @tracks = Track.where(slug: Track::CLIENT_SIDE_TEST_RUNNER_SLUGS).order(:title).includes(:exercises)
     end

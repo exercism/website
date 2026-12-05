@@ -11,6 +11,10 @@ class Tracks::ExercisesController < ApplicationController
   # (see CrossOriginIsolation), and isolation only comes with a real navigation.
   layout -> { "turbo_frame" if turbo_frame_request? }
 
+  # The server renders a skeleton of the editor, which the browser shows while
+  # the editor's JavaScript loads (see pages/Tracks/Exercises/Edit.tsx)
+  inertia_ssr! only: :edit
+
   before_action :use_track!
   before_action :cross_origin_isolate!, only: %i[edit], if: -> { @track.client_side_test_runner? }
   before_action :use_exercise!, only: %i[show start edit complete tooltip no_test_runner]

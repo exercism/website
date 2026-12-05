@@ -66,7 +66,26 @@ class Admin::ExperimentalEditorsControllerTest < ActionDispatch::IntegrationTest
     assert_equal solution.uuid, inertia.props[:solution][:uuid]
     assert inertia.props[:experimental]
     assert_select "link[href*=editor]"
-    assert_select ".c-editor-skeleton"
+  end
+
+  test "show - renders a skeleton of the editor on the server" do
+    # The test environment has no SSR bundle or server (see inertia_ssr_test.rb)
+    InertiaRails::Configuration.any_instance.stubs(:ssr_bundle).returns(nil)
+    stub_request(:post, "http://localhost:13714/render").to_return(
+      body: { head: [], body: '<div data-server-rendered="true" id="app">Editor skeleton</div>' }.to_json
+    )
+
+    track = create :track, slug: "jq"
+    create(:practice_exercise, track:, slug: "hello-world")
+    sign_in!(create(:user, :maintainer))
+
+    get admin_experimental_editor_path("jq", "hello-world")
+
+    assert_requested(:post, "http://localhost:13714/render") do |request|
+      JSON.parse(request.body)["component"] == "Tracks/Exercises/Edit"
+    end
+    assert_includes response.body, "Editor skeleton"
+    assert_select ".c-inertia-loader", count: 0
   end
 
   test "show - keeps the file paths of the browser test runner's files" do

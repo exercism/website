@@ -55,6 +55,9 @@ class InertiaSsrTest < ActionController::TestCase
 
     assert_requested :post, SSR_URL
     assert_includes response.body, SSR_BODY
+
+    # The page arrives already rendered, so it has no spinner
+    assert_select ".c-inertia-loader", count: 0
   end
 
   test "inertia_ssr! renders in the browser, without trying the SSR server, when DISABLE_INERTIA_SSR is set" do

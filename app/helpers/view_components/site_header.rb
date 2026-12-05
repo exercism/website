@@ -44,7 +44,7 @@ module ViewComponents
     end
 
     def announcement_bar
-      # return downtime_announcement_bar if user_signed_in?
+      return downtime_announcement_bar if user_signed_in?
 
       return jiki_announcement_bar unless user_signed_in?
       return jiki_announcement_bar if current_user.junior?
@@ -62,11 +62,10 @@ module ViewComponents
     end
 
     def downtime_announcement_bar
-      link_to("https://forum.exercism.org/t/scheduled-maintenance/18062", class: "announcement-bar md:block hidden") do
+      tag.div(class: "announcement-bar md:block hidden") do
         tag.div(class: "lg-container") do
           tag.span("⚠️", class: 'emoji me-6') +
-            tag.span(I18n.t("components.site_header.announcement_bar.downtime")) +
-            tag.strong(I18n.t("components.site_header.announcement_bar.downtime_link_text"))
+            tag.span(I18n.t("components.site_header.announcement_bar.downtime"))
         end
       end
     end

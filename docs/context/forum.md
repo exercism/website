@@ -17,13 +17,13 @@ Props reach React with camelCase keys (`viewerState`, `threadStates`), so the fo
 
 ## Pages
 
-| URL                                                                       | Action                           | Component             |
-| ------------------------------------------------------------------------- | -------------------------------- | --------------------- |
-| `/forum` and `/forum/c/<slug>` and `/forum/c/<parent>/<slug>` (see below) | `Forum::ThreadsController#index` | `Forum/Threads/Index` |
-| `/forum/search?q=` (`&category=<path>`, `&track=<slug>`, `&resolved=1`)   | `Forum::SearchController#index`  | `Forum/Search/Index`  |
-| `/forum/t/<slug>/<id>` and `/<post number>`                               | `Forum::ThreadsController#show`  | `Forum/Threads/Show`  |
-| `/forum/new` (`?category=<id>&track=<slug>&exercise=<slug>`)              | `Forum::ThreadsController#new`   | `Forum/Threads/New`   |
-| `/forum/t/<slug>/<id>/reply` (`?to=<post number>`)                        | `Forum::PostsController#new`     | `Forum/Posts/New`     |
+| URL                                                                                                        | Action                           | Component             |
+| ---------------------------------------------------------------------------------------------------------- | -------------------------------- | --------------------- |
+| `/forum` and `/forum/c/<slug>` and `/forum/c/<parent>/<slug>` (see below)                                  | `Forum::ThreadsController#index` | `Forum/Threads/Index` |
+| `/forum/search?q=` (`&category=<path>`, `&track=<slug>`, `&resolved=1`, `&after=<date>`, `&before=<date>`) | `Forum::SearchController#index`  | `Forum/Search/Index`  |
+| `/forum/t/<slug>/<id>` and `/<post number>`                                                                | `Forum::ThreadsController#show`  | `Forum/Threads/Show`  |
+| `/forum/new` (`?category=<id>&track=<slug>&exercise=<slug>`)                                               | `Forum::ThreadsController#new`   | `Forum/Threads/New`   |
+| `/forum/t/<slug>/<id>/reply` (`?to=<post number>`)                                                         | `Forum::PostsController#new`     | `Forum/Posts/New`     |
 
 Every page that a signed-out visitor can reach (everything but the two composer pages) renders on the server for every visitor, with `inertia_ssr!` in its controller. The composer pages need sign-in, so they render in the browser. A thread URL with the wrong slug redirects permanently to the right one. A URL with a post number shows the page that holds that post and scrolls to it.
 
@@ -187,6 +187,12 @@ The posts feed gives posts with an id greater than `since` (0 if it is missing),
 Edits show up in the feed's `edited_at`. `edited_since` limits the feed to posts edited after a time, and it pages with the same `since` cursor, so the watcher can keep its own `since` and ask `?edited_since=<last poll time>` as well. A deleted post only shows in the feed under its own id, so the watcher notices a deletion when it rereads the thread.
 
 The thread's `posts` come in post number order, in the same shape as the feed.
+
+### Searching
+
+`GET /api/v2/forum/search?q=&after=&before=&category=&track=&page=&per_page=<up to 50>` runs the page's search (`Forum::Thread::Search`) and returns `{ results, meta: { current_page, total_count, total_pages } }`. Each result is the post that best matched the query, in the shape of the posts feed (the thread is in `thread`). Like the page, it never searches staff-only categories or deleted threads and posts, moderators included. `category` is a category path such as `programming/ruby`, and `track` is a track slug. A category or track that doesn't exist is a 404.
+
+`after` and `before` are dates written YYYY-MM-DD (anything else is `forum_invalid_date`, and the search page ignores it), and both days are included, in UTC. They keep the posts written in those days, and the threads whose title matches and which were started in them. A thread whose opening post is older still matches on a later post in the period, and the result is that later post. The search page takes the same `after` and `before` in its URL and has date fields in its form.
 
 ### Looking after threads
 

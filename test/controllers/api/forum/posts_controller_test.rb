@@ -83,6 +83,17 @@ class API::Forum::PostsControllerTest < API::BaseTestCase
     assert_equal "Old", forum_post.reload.content_markdown
   end
 
+  test "edit has no limit for moderators" do
+    setup_user create(:user, roles: [:moderator])
+    forum_post = create :forum_post, content_markdown: "Old"
+    Rails.cache.write("rate-limit:forum_edits:#{@current_user.id}", 5)
+
+    patch api_forum_post_path(forum_post), params: { content_markdown: "New" }, headers: @headers, as: :json
+
+    assert_response :ok
+    assert_equal "New", forum_post.reload.content_markdown
+  end
+
   test "the author can delete a reply, and gets the placeholder and the thread" do
     setup_user
     thread = create :forum_thread

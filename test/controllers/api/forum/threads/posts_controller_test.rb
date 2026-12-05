@@ -118,6 +118,17 @@ class API::Forum::Threads::PostsControllerTest < API::BaseTestCase
     assert_equal 0, thread.posts.count
   end
 
+  test "create has no post limits for moderators" do
+    setup_user create(:user, roles: [:moderator])
+    thread = create :forum_thread
+    Rails.cache.write("rate-limit:forum_posts:#{@current_user.id}", 20)
+    Rails.cache.write("rate-limit:forum_posts_burst:#{@current_user.id}", 5)
+
+    post api_forum_thread_posts_path(thread), params: { content_markdown: "A reply" }, headers: @headers, as: :json
+
+    assert_response :created
+  end
+
   test "create 404s for a staff-only thread" do
     setup_user
     thread = create :forum_thread, category: create(:forum_category, :staff_only)

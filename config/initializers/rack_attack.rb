@@ -31,6 +31,16 @@ class Rack::Attack::Request
     "#{routed_to}|#{request_method}|#{http_auth_token || client_ip}"
   end
 
+  # Moderators have no per-token limits on the forum's endpoints, because
+  # they are trusted and the forum's automation acts as one. The token is only
+  # looked up for forum routes, so no other request pays for it.
+  memoize
+  def forum_moderator?
+    return false unless http_auth_token && routed_to&.start_with?('api/forum/')
+
+    Forum.moderator?(User::AuthToken.active.find_by(token: http_auth_token)&.user)
+  end
+
   def http_auth_token
     auth_header = env['HTTP_AUTHORIZATION']
     auth_header&.match(/^Bearer\s+(.+)$/)&.captures&.first
@@ -155,6 +165,7 @@ Rack::Attack.throttle("API - POST/PATCH/PUT/DELETE", limit: api_non_get_limit_pr
 
   next unless req.post? || req.patch? || req.put? || req.delete?
   next unless req.normalised_path.starts_with?('/api')
+  next if req.forum_moderator?
 
   req.throttle_key
 end

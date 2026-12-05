@@ -188,6 +188,10 @@ Edits show up in the feed's `edited_at`. `edited_since` limits the feed to posts
 
 The thread's `posts` come in post number order, in the same shape as the feed.
 
+### Rate limits
+
+Moderators have none of the forum's own limits. `API::Forum::BaseController` skips the named `rate_limit_for_user` limits (threads, posts, edits, deletes, uploads and the rest) for them, and the Rack::Attack throttle on the forum's non-GET routes skips them (`Rack::Attack::Request#forum_moderator?`, which looks up the Bearer token's user for forum routes only). The reason is that moderators are trusted, and the automation account is one of them. A translation round replies to many threads at once. The site-wide limit of 60 requests a minute for each user (`UserRateLimitConcern`) and the throttles outside the forum still apply to moderators. The watcher polls once every 3 minutes, so it is far under them.
+
 ## The layout
 
 Every forum page and component must work at phone, tablet and desktop widths. Check new UI at each width before it ships: nothing may overflow the screen, and side-by-side layouts stack on a phone.

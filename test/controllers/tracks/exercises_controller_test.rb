@@ -181,10 +181,11 @@ class Tracks::ExercisesControllerTest < ActionDispatch::IntegrationTest
     assert_nil inertia.props[:localTestRunner]
     assert_equal "Exercism", inertia.props[:meta][:title]
 
-    # The editor fills the window, so the site header and footer are hidden by
-    # CSS keyed on these body classes (see site-header.css).
-    assert_select "body.namespace-tracks.controller-exercises.action-edit"
     assert_select "link[href*=editor]"
+
+    # The editor fills the window, so the page has no site header or footer
+    assert_select "#site-header", count: 0
+    assert_select "#site-footer", count: 0
   end
 
   test "edit: renders a skeleton of the editor on the server" do

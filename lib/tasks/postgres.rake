@@ -23,7 +23,8 @@ namespace :postgres do
 
     puts "Loading the tables into #{connection.current_database}"
     PostgresSchemaCompat.tables_only = true
-    ActiveRecord::Tasks::DatabaseTasks.load_schema(ActiveRecord::Base.connection_db_config, :ruby, Rails.root.join("db/schema.rb").to_s)
+    ActiveRecord::Tasks::DatabaseTasks.load_schema(ActiveRecord::Base.connection_db_config, :ruby,
+      Rails.root.join("db", "schema.rb").to_s)
     puts "Done. #{connection.tables.size} tables."
   end
 
@@ -32,6 +33,6 @@ namespace :postgres do
   task :finish_schema, [:phase] => :environment do |_, args|
     ensure_postgres!
     require "postgres_schema_finisher"
-    PostgresSchemaFinisher.new(phases: args[:phase] ? [args[:phase]] : PostgresSchemaFinisher::PHASES).call
+    PostgresSchemaFinisher.new(phases: args[:phase] ? [args[:phase]] : PostgresSchemaFinisher::PHASES).()
   end
 end

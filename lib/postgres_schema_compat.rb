@@ -67,7 +67,21 @@ module PostgresSchemaCompat
     "research_experiments" => %w[slug]
   }.freeze
 
+  # With SCHEMA_TABLES_ONLY=1, the schema load creates tables, columns and
+  # primary keys only. `postgres:finish_schema` (lib/postgres_schema_finisher.rb)
+  # adds the rest after the data has been copied in.
+  def self.tables_only? = ENV["SCHEMA_TABLES_ONLY"].present?
+
   module TableDefinition
+    def index(...)
+      super(...) unless PostgresSchemaCompat.tables_only?
+    end
+
+    # The generated `user_data.has_roles` column.
+    def virtual(...)
+      super(...) unless PostgresSchemaCompat.tables_only?
+    end
+
     def new_column_definition(name, type, **options)
       options = options.except(:size)
 
@@ -113,6 +127,14 @@ module PostgresSchemaCompat
       end
 
       super
+    end
+
+    def add_foreign_key(...)
+      super(...) unless PostgresSchemaCompat.tables_only?
+    end
+
+    def add_index(...)
+      super(...) unless PostgresSchemaCompat.tables_only?
     end
 
     def add_column(table_name, column_name, type, **options)

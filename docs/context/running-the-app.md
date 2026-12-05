@@ -47,6 +47,17 @@
 
   `POSTGRES_HOST`, `POSTGRES_PORT`, `POSTGRES_USER` and `POSTGRES_PASSWORD` override the defaults (or set `postgres_master_endpoint`, `postgres_port`, `postgres_username` and `postgres_password` in the config). `db/schema.rb` is dumped from MySQL and loads on Postgres through `lib/postgres_schema_compat.rb`. Code that needs different SQL on each database goes through `lib/database_adapter.rb`.
 
+- To build a Postgres database for a data copy (such as DMS), load the tables only, copy the data, then finish the schema. `POSTGRES_DATABASE` sets the database name.
+
+  ```bash
+  SCHEMA_TABLES_ONLY=1 DATABASE_ADAPTER=postgresql bin/rails db:schema:load   # tables, columns and primary keys
+  # ... copy the data ...
+  DATABASE_ADAPTER=postgresql bin/rails postgres:finish_schema                # indexes, then foreign keys, then validation
+  DATABASE_ADAPTER=postgresql bin/rails 'postgres:finish_schema[indexes]'     # or one phase: indexes, foreign_keys, validate
+  ```
+
+  The finish step uses `CREATE INDEX CONCURRENTLY IF NOT EXISTS`, adds foreign keys as `NOT VALID` and validates them afterwards. It can be rerun, and drops invalid indexes left by an interrupted build. `MAINTENANCE_WORK_MEM` (default `1GB`) sets the session's `maintenance_work_mem`.
+
 - Start required Docker services:
 
   ```bash

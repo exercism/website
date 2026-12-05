@@ -26,17 +26,17 @@ default: &default
 development:
   primary:
     <<: *default
-    database: exercism_pg_development
+    database: <%= ENV["POSTGRES_DATABASE"].presence || "exercism_pg_development" %>
 
 test:
   primary:
     <<: *default
-    database: exercism_pg_test<%= ENV["TEST_ENV_NUMBER"] %>
+    database: <%= ENV["POSTGRES_DATABASE"].presence || "exercism_pg_test#{ENV["TEST_ENV_NUMBER"]}" %>
 
 production:
   primary:
     <<: *default
-    database: exercism
+    database: <%= ENV["POSTGRES_DATABASE"].presence || "exercism" %>
 <% else %>
 default: &default
   adapter: mysql2

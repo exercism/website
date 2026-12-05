@@ -1,0 +1,26 @@
+%h1 Site settings
+
+= form_for(@settings, url: admin_site_settings_path, method: :patch, as: :site_settings, html: { class: "c-admin-form" }) do |form|
+  - if @settings.errors.any?
+    .c-flash.mb-24
+      .--errors
+        #{pluralize(@settings.errors.count, "error")} prohibited these settings from being saved:
+        %ul
+          - @settings.errors.each do |error|
+            %li= error.full_message
+
+  %h2.text-h4.mb-12 Maintenance banner
+
+  .field
+    %label
+      = form.check_box :maintenance_banner_enabled, class: "me-8"
+      Show the maintenance banner
+    .hint Signed-in users see a banner at the top of every page saying that Exercism will shortly be offline for maintenance.
+
+  .field
+    = form.label :maintenance_banner_minutes, "Minutes offline"
+    = form.number_field :maintenance_banner_minutes, min: 1, step: 1
+    .hint The banner says Exercism will be offline for about this many minutes.
+
+  .actions
+    = form.button "Save settings", class: "btn-primary btn-m"

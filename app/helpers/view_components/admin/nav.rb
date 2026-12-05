@@ -39,6 +39,11 @@ module ViewComponents
               visible: ->(user) { Rails.env.development? || user.id == User::IHID_USER_ID }
             ),
             Item.new(
+              title: "Site settings", icon: "settings", path: :edit_admin_site_settings_path,
+              controllers: %w[admin/site_settings],
+              description: "Show the maintenance banner to signed-in users."
+            ),
+            Item.new(
               title: "Shadow bans", icon: "warning", path: :moderation_shadow_banned_users_path,
               controllers: %w[moderation/shadow_banned_users],
               description: "Stop people from mentoring without them knowing."

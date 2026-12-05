@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.1].define(version: 2026_11_27_160003) do
+ActiveRecord::Schema[7.1].define(version: 2026_12_05_124403) do
   create_table "active_storage_attachments", charset: "utf8mb4", collation: "utf8mb4_unicode_ci", force: :cascade do |t|
     t.string "name", null: false
     t.string "record_type", null: false
@@ -990,6 +990,13 @@ ActiveRecord::Schema[7.1].define(version: 2026_11_27_160003) do
     t.datetime "updated_at", null: false
     t.index ["about_type", "about_id"], name: "index_scratchpad_pages_on_about"
     t.index ["user_id"], name: "index_scratchpad_pages_on_user_id"
+  end
+
+  create_table "site_settings", charset: "utf8mb4", collation: "utf8mb4_unicode_ci", force: :cascade do |t|
+    t.boolean "maintenance_banner_enabled", default: false, null: false
+    t.integer "maintenance_banner_minutes", default: 5, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
   end
 
   create_table "site_tags", charset: "utf8mb4", collation: "utf8mb4_unicode_ci", force: :cascade do |t|

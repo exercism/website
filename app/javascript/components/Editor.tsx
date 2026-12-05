@@ -56,6 +56,7 @@ import { EditorSheet, type SheetDetent } from './editor/EditorSheet'
 import { EditorSheetStatus } from './editor/EditorSheetStatus'
 import { useMediaQuery } from '@/hooks/use-media-query'
 import { useFitToVisualViewport } from '@/hooks/use-fit-to-visual-viewport'
+import { PHONE_LAYOUT_QUERY, PANELS_MIN_WIDTH } from './editor/layout'
 
 export type TabIndex =
   | 'instructions'
@@ -80,12 +81,6 @@ const initialTab = (): TabIndex => {
   const requested = window.location.hash.slice(1) as TabIndex
   return TAB_IDS.includes(requested) ? requested : 'instructions'
 }
-
-// Phones get the code full screen with the panels in a sheet below it. That
-// covers narrow screens, and phones on their side, which are wide but short.
-// Tablets and desktops keep the side-by-side split.
-const PHONE_LAYOUT_QUERY =
-  '(max-width: 767px), (max-height: 500px) and (pointer: coarse)'
 
 const filesEqual = (files: File[], other: File[]) => {
   if (!files || !other) return false
@@ -706,12 +701,7 @@ export default ({
           ) : (
             <SplitPane
               id="editor"
-              // Below this the right-hand panels stop being usable. The
-              // binding constraint is the feedback panel: its illustration is a
-              // fixed 110px plus a 48px margin and doesn't shrink, so the prose
-              // beside it gets `width - 209px`. 400 keeps that column around
-              // 190px; much less and it wraps to a couple of words a line.
-              rightMinWidth={400}
+              rightMinWidth={PANELS_MIN_WIDTH}
               left={
                 <>
                   {codeEditor}

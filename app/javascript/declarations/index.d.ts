@@ -30,6 +30,13 @@ declare module 'reconnecting-websocket' {
   export = ReconnectingWebsocket
 }
 
+// Vite sets import.meta.env in the Inertia bundles. SSR is true in the bundle
+// for the SSR server and false in the browser's, and Vite drops any branch
+// that can't run in a bundle.
+interface ImportMeta {
+  readonly env: { readonly SSR: boolean }
+}
+
 interface Window {
   turboLoaded: boolean
 }

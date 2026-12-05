@@ -217,10 +217,16 @@ class Tracks::ExercisesControllerTest < ActionDispatch::IntegrationTest
     assert_select "link[href*=editor]"
   end
 
-  test "edit: shows a skeleton of the editor while it loads" do
+  test "edit: renders a skeleton of the editor on the server" do
+    # The test environment has no SSR bundle or server (see inertia_ssr_test.rb)
+    InertiaRails::Configuration.any_instance.stubs(:ssr_bundle).returns(nil)
+    stub_request(:post, "http://localhost:13714/render").to_return(
+      body: { head: [], body: '<div data-server-rendered="true" id="app">Editor skeleton</div>' }.to_json
+    )
+
     user = create :user
-    track = create :track, title: "Ruby"
-    exercise = create :practice_exercise, track:, slug: "hello-world", title: "Hello World"
+    track = create :track
+    exercise = create :practice_exercise, track:, slug: "hello-world"
     create(:user_track, user:, track:)
     create(:practice_solution, user:, exercise:)
 
@@ -228,18 +234,13 @@ class Tracks::ExercisesControllerTest < ActionDispatch::IntegrationTest
 
     get edit_track_exercise_url(track, exercise)
 
-    filenames = inertia.props[:defaultFiles].map { |file| file[:filename] }
-    assert_select "#app:empty ~ .c-inertia-loader .c-editor-skeleton" do
-      # Nokogiri can't parse a class that starts with --
-      assert_select "[class~='--track']", text: "Ruby"
-      assert_select "[class~='--exercise']", text: "Hello World"
-      assert_select ".tabs .c-tab", filenames.size
-      assert_select ".tabs .c-tab.selected", text: filenames.first
-      assert_select "[class~='--lines'] [class~='--line']"
+    assert_requested(:post, "http://localhost:13714/render") do |request|
+      JSON.parse(request.body)["component"] == "Tracks/Exercises/Edit"
     end
+    assert_includes response.body, "Editor skeleton"
 
-    # The editor's skeleton takes the place of the spinner
-    assert_select ".c-inertia-loader > .c-loading-suspense", count: 0
+    # The skeleton takes the place of the spinner
+    assert_select ".c-inertia-loader", count: 0
   end
 
   test "edit: keeps the file paths of the browser test runner's files" do

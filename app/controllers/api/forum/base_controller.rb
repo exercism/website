@@ -15,6 +15,16 @@ class API::Forum::BaseController < API::BaseController
   rescue_from ::Forum::PostDeletedError, with: -> { render_400(:forum_post_deleted) }
 
   private
+  # Moderators have no forum limits (the site-wide 60 requests a minute for
+  # each user still applies). They are trusted, and Exercism's own automation,
+  # which can reply to many threads in one go, acts as a moderator. See also
+  # the Rack::Attack throttle in config/initializers/rack_attack.rb.
+  def enforce_rate_limit_for_user!(name, max:, within:)
+    return if name && ::Forum.moderator?(current_user)
+
+    super
+  end
+
   def disable_caching!
     response.headers["Cache-Control"] = "private, no-store"
   end

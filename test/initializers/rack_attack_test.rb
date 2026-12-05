@@ -89,6 +89,31 @@ class RackAttackTest < Webhooks::BaseTestCase
     end
   end
 
+  test "the forum's endpoints have no per-token limit for moderators" do
+    freeze_time do
+      setup_user create(:user, roles: [:moderator])
+
+      12.times do
+        delete api_forum_post_path(0), headers: @headers, as: :json
+        assert_response :not_found
+      end
+    end
+  end
+
+  test "moderators are still limited outside the forum" do
+    freeze_time do
+      setup_user create(:user, roles: [:moderator], reputation: 5)
+
+      5.times do
+        put api_user_path, params: { user: User.find(@current_user.id) }, headers: @headers, as: :json
+        assert_response :success
+      end
+
+      put api_user_path, params: { user: User.find(@current_user.id) }, headers: @headers, as: :json
+      assert_response :too_many_requests
+    end
+  end
+
   test "rate limit uses route, not path for throttling" do
     freeze_time do
       user = create :user

@@ -12,6 +12,11 @@ class Forum::Post < ApplicationRecord
   # moderators can see what it said. Its number stays taken, so links still work.
   scope :not_deleted, -> { where(deleted_at: nil) }
 
+  # The posts in the threads the user can see (see Forum::Thread.visible_to).
+  # Deleted posts are included, and Forum::SerializePost turns them into
+  # placeholders for everyone but moderators.
+  scope :visible_to, ->(user) { Forum.moderator?(user) ? all : where(thread_id: Forum::Thread.visible_to(user).select(:id)) }
+
   validates :content_markdown, presence: true, length: { maximum: 100_000 }
 
   before_save :render_content_html, if: :content_markdown_changed?

@@ -1,8 +1,11 @@
 class API::Forum::ThreadsController < API::Forum::BaseController
   rate_limit_for_user :forum_threads, max: 5, within: 10.minutes, only: :create
   rate_limit_for_user :forum_deletes, max: 10, within: 1.minute, only: :destroy
-  before_action -> { use_thread!(params[:id]) }, only: %i[update destroy]
+  skip_before_action :ensure_onboarded!, only: :show
+  before_action -> { use_thread!(params[:id]) }, only: %i[show update destroy]
   before_action :ensure_moderator!, only: :update
+
+  MAX_PER_PAGE = 100
 
   # Raised when a slug or an id in the request names nothing.
   class UnknownKey < StandardError
@@ -14,6 +17,19 @@ class API::Forum::ThreadsController < API::Forum::BaseController
     end
   end
   rescue_from(UnknownKey) { |error| render_404(error.type) }
+
+  # A thread with a page of its posts (`page`, and `per_page` up to 100), for
+  # the automation to read a whole thread. Posts are in the same shape as the
+  # posts feed, so each one has its thread too.
+  def show
+    posts = ::Forum::Post::RetrieveForThread.(@thread, page: params[:page], per: per_page)
+
+    render json: {
+      thread: ::Forum::SerializeThread.(@thread),
+      **SerializePaginatedCollection.(posts, serializer: ::Forum::SerializeFeedPosts, serializer_args: [current_user]).
+        transform_keys { |key| key == :results ? :posts : key }
+    }
+  end
 
   def create
     category = ::Forum::Category.visible_to(current_user).find_by(id: params[:category_id])
@@ -39,6 +55,8 @@ class API::Forum::ThreadsController < API::Forum::BaseController
   def destroy = delete_thread!(@thread)
 
   private
+  def per_page = (params[:per_page].presence || MAX_PER_PAGE).to_i.clamp(1, MAX_PER_PAGE)
+
   def ensure_moderator!
     render_403(:forum_moderator_required) unless ::Forum.moderator?(current_user)
   end

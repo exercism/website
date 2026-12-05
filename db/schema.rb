@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.1].define(version: 2026_12_02_223835) do
+ActiveRecord::Schema[7.1].define(version: 2026_12_05_181915) do
   create_table "active_storage_attachments", charset: "utf8mb4", collation: "utf8mb4_unicode_ci", force: :cascade do |t|
     t.string "name", null: false
     t.string "record_type", null: false
@@ -483,8 +483,6 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_02_223835) do
     t.bigint "prestigious_solution_id"
     t.index ["ast_digest"], name: "index_exercise_representations_on_ast_digest"
     t.index ["exercise_id", "ast_digest", "representer_version", "exercise_version"], name: "exercise_representations_guard", unique: true
-    t.index ["exercise_id", "representer_version", "feedback_added_at"], name: "search_ex_4", order: { representer_version: :desc, feedback_added_at: :desc }
-    t.index ["exercise_id", "representer_version", "feedback_added_at"], name: "search_ex_5", order: { representer_version: :desc }
     t.index ["exercise_id", "representer_version", "num_submissions"], name: "search_ex_1", order: { representer_version: :desc }
     t.index ["exercise_id_and_ast_digest_idx_cache", "id"], name: "index_sub_rep"
     t.index ["feedback_author_id", "exercise_id", "last_submitted_at"], name: "index_exercise_representation_author_exercise_last_submitted_at"
@@ -1117,9 +1115,7 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_02_223835) do
     t.integer "latest_iteration_head_tests_status", limit: 1, default: 0, null: false
     t.boolean "unlocked_help", default: false, null: false
     t.bigint "published_exercise_representation_id"
-    t.bigint "exercise_approach_id"
     t.index ["approved_by_id"], name: "fk_rails_4cc89d0b11"
-    t.index ["exercise_approach_id"], name: "index_solutions_on_exercise_approach_id"
     t.index ["exercise_id", "approved_by_id", "completed_at", "mentoring_requested_at", "id"], name: "mentor_selection_idx_3"
     t.index ["exercise_id", "git_important_files_hash"], name: "index_solutions_on_exercise_id_and_git_important_files_hash"
     t.index ["exercise_id", "status", "num_stars", "updated_at"], name: "solutions_ex_stat_stars_upat"
@@ -1547,8 +1543,6 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_02_223835) do
     t.text "translator_locales"
     t.bigint "sign_up_track_id"
     t.virtual "has_roles", type: :boolean, as: "(coalesce(json_length(`roles`),0) > 0)"
-    t.index ["bootcamp_attendee", "user_id"], name: "index_user_data__bootcamp_attendees"
-    t.index ["bootcamp_mentor", "user_id"], name: "index_user_data__bootcamp_mentors"
     t.index ["discord_uid"], name: "index_user_data_on_discord_uid", unique: true
     t.index ["first_donated_at", "show_on_supporters_page", "user_id"], name: "index_user_data__supporters-page"
     t.index ["first_donated_at"], name: "index_user_data_on_first_donated_at"
@@ -1850,6 +1844,8 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_02_223835) do
   add_foreign_key "bootcamp_exercise_concepts", "bootcamp_concepts", column: "concept_id"
   add_foreign_key "bootcamp_exercise_concepts", "bootcamp_exercises", column: "exercise_id"
   add_foreign_key "bootcamp_submissions", "bootcamp_solutions", column: "solution_id"
+  add_foreign_key "bootcamp_user_projects", "bootcamp_projects", column: "project_id"
+  add_foreign_key "bootcamp_user_projects", "users"
   add_foreign_key "community_stories", "users", column: "interviewee_id"
   add_foreign_key "community_stories", "users", column: "interviewer_id"
   add_foreign_key "community_videos", "exercises"
@@ -1929,8 +1925,8 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_02_223835) do
   add_foreign_key "solution_comments", "solutions"
   add_foreign_key "solution_tags", "exercises"
   add_foreign_key "solution_tags", "solutions"
+  add_foreign_key "solution_tags", "tracks"
   add_foreign_key "solution_tags", "users"
-  add_foreign_key "solutions", "exercise_approaches"
   add_foreign_key "solutions", "exercise_representations", column: "published_exercise_representation_id"
   add_foreign_key "solutions", "exercises"
   add_foreign_key "solutions", "iterations", column: "published_iteration_id"
@@ -1966,6 +1962,7 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_02_223835) do
   add_foreign_key "user_communication_preferences", "users"
   add_foreign_key "user_data", "tracks", column: "sign_up_track_id"
   add_foreign_key "user_dismissed_introducers", "users"
+  add_foreign_key "user_github_solution_syncers", "users"
   add_foreign_key "user_mailshots", "mailshots"
   add_foreign_key "user_notifications", "exercises"
   add_foreign_key "user_notifications", "tracks"

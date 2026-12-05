@@ -57,7 +57,7 @@ development:
 test:
   primary:
     <<: *default
-    database: <%= ENV["MYSQL_TEST_DATABASE"].presence || "exercism_test" %>
+    database: <%= TestSuffix.database_name %>
 
 production:
   primary:

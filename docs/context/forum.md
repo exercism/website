@@ -166,6 +166,28 @@ These endpoints need a signed-in user, apart from two. Anyone who can read a pos
 
 A post with earlier versions shows "Edited" and when, from its `edited_at`, with the exact time on hover. Clicking it opens `PostRevisionsModal`, which steps through the edits with the two versions side by side, or one above the other on a phone.
 
+## The automation account's API
+
+Exercism's own automation (a watcher that polls the forum every 3 minutes, and the translation scripts) works through the JSON API as an Exercism user with the `moderator` role, using a Bearer `User::AuthToken`. Everything on this page's writes is open to it. These endpoints are the ones that only the automation needs.
+
+### Reading
+
+All of the reads need a signed-in user, and none needs an onboarded one. Each applies the same visibility rules as the pages through the scopes `Forum::Thread.visible_to(user)` and `Forum::Post.visible_to(user)` and `Forum::Category.visible_to(user)`: staff-only categories (and their subcategories) and deleted threads are a 404 or missing for everyone but moderators, and a deleted post is a placeholder for everyone but moderators (see "Deleting posts and threads"). Like every forum endpoint, they are never cached.
+
+| What       | Endpoint                                                                                 | Response                                                              |
+| ---------- | ---------------------------------------------------------------------------------------- | --------------------------------------------------------------------- |
+| New posts  | `GET /api/v2/forum/posts?since=<post id>&limit=<up to 100>&edited_since=<ISO 8601 time>` | `{ posts, meta: { next_since, has_more } }`                           |
+| One thread | `GET /api/v2/forum/threads/:id?page=&per_page=<up to 100>`                               | `{ thread, posts, meta: { current_page, total_count, total_pages } }` |
+| Categories | `GET /api/v2/forum/categories`                                                           | `{ categories }`, the tree that `Forum::SerializeCategories` makes    |
+
+Each post in `posts` is a `Forum::SerializePost` (`id`, `thread_id`, `number`, `author`, `reply_to_post_number`, `content_markdown`, `content_html`, `likes_count`, `revisions_count`, `is_resolution`, `created_at`, `edited_at`, `is_deleted`) with a `thread` added (`Forum::SerializeFeedPost`): its `id`, `title`, `slug`, `category` (with its `parent`), `track_slug`, `exercise_slug`, `is_closed`, `is_pinned`, `is_deleted` and `url`.
+
+The posts feed gives posts with an id greater than `since` (0 if it is missing), oldest first, at most `limit` of them (100 at most). To read on, the caller passes `meta.next_since`, the id of the last post returned, as the next `since`. When there is nothing new, `posts` is empty and `next_since` is the `since` that was sent. `has_more` says whether another page follows.
+
+Edits show up in the feed's `edited_at`. `edited_since` limits the feed to posts edited after a time, and it pages with the same `since` cursor, so the watcher can keep its own `since` and ask `?edited_since=<last poll time>` as well. A deleted post only shows in the feed under its own id, so the watcher notices a deletion when it rereads the thread.
+
+The thread's `posts` come in post number order, in the same shape as the feed.
+
 ## The layout
 
 Every forum page and component must work at phone, tablet and desktop widths. Check new UI at each width before it ships: nothing may overflow the screen, and side-by-side layouts stack on a phone.

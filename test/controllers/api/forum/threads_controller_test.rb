@@ -314,4 +314,70 @@ class API::Forum::ThreadsControllerTest < API::BaseTestCase
     assert_response :too_many_requests
     refute thread.reload.deleted?
   end
+
+  guard_incorrect_token! :api_forum_thread_path, args: 1
+
+  test "show gives the thread and a page of its posts in the feed shape" do
+    setup_user
+    thread = create :forum_thread
+    first = create(:forum_post, thread:)
+    second = create :forum_post, thread:, reply_to_post: first
+
+    get api_forum_thread_path(thread), headers: @headers, as: :json
+
+    assert_response :ok
+    assert_equal JSON.parse(Forum::SerializeThread.(thread).to_json), response.parsed_body["thread"]
+    assert_equal([first.id, second.id], response.parsed_body["posts"].map { |p| p["id"] })
+    assert_equal thread.id, response.parsed_body["posts"].first.dig("thread", "id")
+    assert_equal 1, response.parsed_body["posts"].last["reply_to_post_number"]
+    assert_equal({ "current_page" => 1, "total_count" => 2, "total_pages" => 1 }, response.parsed_body["meta"])
+  end
+
+  test "show pages through the posts" do
+    setup_user
+    thread = create :forum_thread
+    posts = Array.new(3) { create :forum_post, thread: }
+
+    get api_forum_thread_path(thread, per_page: 2, page: 2), headers: @headers, as: :json
+
+    assert_equal([posts.last.id], response.parsed_body["posts"].map { |p| p["id"] })
+    assert_equal 2, response.parsed_body.dig("meta", "total_pages")
+  end
+
+  test "show is a 404 for a thread normal users can't see" do
+    setup_user
+    staff = create :forum_thread, category: create(:forum_category, :staff_only)
+    deleted = create :forum_thread, deleted_at: Time.current
+
+    [staff, deleted].each do |thread|
+      get api_forum_thread_path(thread), headers: @headers, as: :json
+
+      assert_response :not_found
+      assert_equal "forum_thread_not_found", response.parsed_body.dig("error", "type")
+    end
+  end
+
+  test "show gives moderators staff-only threads, deleted threads and deleted posts" do
+    setup_user create(:user, roles: [:moderator])
+    staff = create :forum_thread, category: create(:forum_category, :staff_only)
+    create :forum_post, thread: staff
+    deleted = create :forum_thread, deleted_at: Time.current
+    create :forum_post, thread: deleted, content_markdown: "Gone", deleted_at: Time.current
+
+    get api_forum_thread_path(staff), headers: @headers, as: :json
+    assert_response :ok
+
+    get api_forum_thread_path(deleted), headers: @headers, as: :json
+    assert_response :ok
+    assert_equal(["Gone"], response.parsed_body["posts"].map { |p| p["content_markdown"] })
+    assert response.parsed_body.dig("thread", "is_deleted")
+  end
+
+  test "show needs no onboarding" do
+    setup_user(create(:user, :not_onboarded))
+
+    get api_forum_thread_path(create(:forum_thread)), headers: @headers, as: :json
+
+    assert_response :ok
+  end
 end

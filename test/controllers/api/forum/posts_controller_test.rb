@@ -213,4 +213,145 @@ class API::Forum::PostsControllerTest < API::BaseTestCase
     assert_response :too_many_requests
     refute reply.reload.deleted?
   end
+
+  guard_incorrect_token! :api_forum_posts_path
+
+  test "the feed gives posts after the cursor, oldest first, with their threads" do
+    setup_user
+    category = create :forum_category, parent: create(:forum_category, name: "Programming", slug: "programming")
+    track = create :track, :random_slug
+    thread = create :forum_thread, category:, track:, user: create(:user, handle: "asker"), title: "A question"
+    first = create :forum_post, thread:, user: thread.user, content_markdown: "Hello **there**"
+    second = create :forum_post, thread:, reply_to_post: first, user: @current_user
+    third = create :forum_post, thread:, user: @current_user
+
+    get api_forum_posts_path(since: first.id), headers: @headers, as: :json
+
+    assert_response :ok
+    assert_equal([second.id, third.id], response.parsed_body["posts"].map { |p| p["id"] })
+    assert_equal({ "next_since" => third.id, "has_more" => false }, response.parsed_body["meta"])
+    post = response.parsed_body["posts"].first
+    assert_equal [2, 1, @current_user.handle], [post["number"], post["reply_to_post_number"], post.dig("author", "handle")]
+    assert_equal Forum::SerializePost.(second, @current_user).keys.map(&:to_s).sort, (post.keys - ["thread"]).sort
+    assert_equal(
+      { "id" => thread.id, "title" => "A question", "slug" => thread.slug, "track_slug" => track.slug, "exercise_slug" => nil,
+        "is_closed" => false, "is_pinned" => false, "is_deleted" => false,
+        "url" => Exercism::Routes.forum_thread_url(thread.slug, thread),
+        "category" => { "id" => category.id, "slug" => category.slug, "path" => category.path_slug, "name" => category.name,
+                        "parent" => { "id" => category.parent.id, "slug" => "programming", "path" => "programming",
+                                      "name" => "Programming" } } },
+      post["thread"]
+    )
+  end
+
+  test "the feed starts at the beginning without a cursor" do
+    setup_user
+    post = create :forum_post
+
+    get api_forum_posts_path, headers: @headers, as: :json
+
+    assert_equal([post.id], response.parsed_body["posts"].map { |p| p["id"] })
+  end
+
+  test "the feed pages with limit and next_since" do
+    setup_user
+    posts = Array.new(3) { create :forum_post }
+
+    get api_forum_posts_path(limit: 2), headers: @headers, as: :json
+
+    assert_equal(posts.first(2).map(&:id), response.parsed_body["posts"].map { |p| p["id"] })
+    assert_equal({ "next_since" => posts[1].id, "has_more" => true }, response.parsed_body["meta"])
+
+    get api_forum_posts_path(limit: 2, since: posts[1].id), headers: @headers, as: :json
+
+    assert_equal([posts.last.id], response.parsed_body["posts"].map { |p| p["id"] })
+    assert_equal({ "next_since" => posts.last.id, "has_more" => false }, response.parsed_body["meta"])
+  end
+
+  test "the feed is empty and keeps the cursor when there is nothing new" do
+    setup_user
+    post = create :forum_post
+
+    get api_forum_posts_path(since: post.id), headers: @headers, as: :json
+
+    assert_equal [], response.parsed_body["posts"]
+    assert_equal({ "next_since" => post.id, "has_more" => false }, response.parsed_body["meta"])
+  end
+
+  test "edited_since gives only the posts edited after that time, with the same cursor" do
+    setup_user
+    thread = create :forum_thread
+    create :forum_post, thread:, edited_at: Time.utc(2026, 12, 1)
+    edited = create :forum_post, thread:, edited_at: Time.utc(2026, 12, 3, 10)
+    create(:forum_post, thread:)
+
+    get api_forum_posts_path(edited_since: "2026-12-02T00:00:00Z"), headers: @headers, as: :json
+
+    assert_equal([edited.id], response.parsed_body["posts"].map { |p| p["id"] })
+    assert_equal edited.edited_at.iso8601, response.parsed_body["posts"].first["edited_at"]
+  end
+
+  test "edited_since must be an ISO 8601 time" do
+    setup_user
+
+    get api_forum_posts_path(edited_since: "yesterday"), headers: @headers, as: :json
+
+    assert_response :bad_request
+    assert_equal "forum_invalid_time", response.parsed_body.dig("error", "type")
+  end
+
+  test "the feed hides staff-only and deleted threads from normal users" do
+    setup_user
+    visible = create :forum_post
+    create :forum_post, thread: create(:forum_thread, category: create(:forum_category, :staff_only))
+    create :forum_post, thread: create(:forum_thread, deleted_at: Time.current)
+    child = create :forum_category, parent: create(:forum_category, :staff_only)
+    create :forum_post, thread: create(:forum_thread, category: child)
+
+    get api_forum_posts_path, headers: @headers, as: :json
+
+    assert_equal([visible.id], response.parsed_body["posts"].map { |p| p["id"] })
+  end
+
+  test "the feed gives moderators staff-only and deleted threads" do
+    setup_user create(:user, roles: [:moderator])
+    staff = create :forum_post, thread: create(:forum_thread, category: create(:forum_category, :staff_only))
+    deleted = create :forum_post, thread: create(:forum_thread, deleted_at: Time.current)
+
+    get api_forum_posts_path, headers: @headers, as: :json
+
+    assert_equal([staff.id, deleted.id], response.parsed_body["posts"].map { |p| p["id"] })
+    assert_equal([false, true], response.parsed_body["posts"].map { |p| p.dig("thread", "is_deleted") })
+  end
+
+  test "the feed shows a deleted post as a placeholder to normal users" do
+    thread = create :forum_thread
+    deleted = create(:forum_post, thread:, content_markdown: "Secret words", deleted_at: Time.current)
+    setup_user
+
+    get api_forum_posts_path, headers: @headers, as: :json
+
+    post = response.parsed_body["posts"].find { |p| p["id"] == deleted.id }
+    assert_equal ["", true, nil], [post["content_markdown"], post["is_deleted"], post["author"]]
+  end
+
+  test "the feed shows a deleted post in full to moderators" do
+    thread = create :forum_thread
+    deleted = create(:forum_post, thread:, content_markdown: "Secret words", deleted_at: Time.current)
+    setup_user create(:user, roles: [:moderator])
+
+    get api_forum_posts_path, headers: @headers, as: :json
+
+    post = response.parsed_body["posts"].find { |p| p["id"] == deleted.id }
+    assert_equal ["Secret words", true], [post["content_markdown"], post["is_deleted"]]
+  end
+
+  test "the feed needs no onboarding" do
+    setup_user(create(:user, :not_onboarded))
+    post = create :forum_post
+
+    get api_forum_posts_path, headers: @headers, as: :json
+
+    assert_equal([post.id], response.parsed_body["posts"].map { |p| p["id"] })
+  end
 end

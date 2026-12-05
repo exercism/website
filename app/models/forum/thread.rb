@@ -16,6 +16,9 @@ class Forum::Thread < ApplicationRecord
   has_many :anonymous_views, class_name: "Forum::ThreadAnonymousView", dependent: :delete_all
 
   scope :public_only, -> { where(category_id: Forum::Category.public_only.select(:id)) }
+  # What the user can read: moderators see everything, and everyone else sees
+  # the threads of public categories that haven't been deleted.
+  scope :visible_to, ->(user) { Forum.moderator?(user) ? all : public_only.not_deleted }
   # A deleted thread is in no list, for anyone.
   scope :not_deleted, -> { where(deleted_at: nil) }
   scope :latest_first, -> { order(Arel.sql("pinned_at IS NULL, pinned_at DESC, last_posted_at DESC, id DESC")) }

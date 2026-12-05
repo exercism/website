@@ -3,12 +3,12 @@ default: &default
   adapter: postgresql
   encoding: unicode
   pool: 50
-  username: exercism
-  password: <%= Exercism.secrets.postgres_password %>
+  username: <%= PostgresDatabase.username %>
+  password: <%= PostgresDatabase.password %>
   connect_timeout: 5
 
-  host: <%= Exercism.config.postgres_master_endpoint %>
-  port: <%= Exercism.config.postgres_port %>
+  host: <%= PostgresDatabase.host %>
+  port: <%= PostgresDatabase.port %>
 
   # Postgres has no equivalent of MySQL's "traditional" sql_mode. Its
   # defaults are already strict (no silent truncation or zero dates).
@@ -16,17 +16,17 @@ default: &default
 development:
   primary:
     <<: *default
-    database: exercism_pg_development
+    database: <%= PostgresDatabase.database_name("development") %>
 
 test:
   primary:
     <<: *default
-    database: <%= TestSuffix.database_name.sub(/\Aexercism_test/, "exercism_pg_test") %>
+    database: <%= PostgresDatabase.database_name("test") %>
 
 production:
   primary:
     <<: *default
-    database: exercism
+    database: <%= PostgresDatabase.database_name("production") %>
 <% else %>
 default: &default
   adapter: mysql2

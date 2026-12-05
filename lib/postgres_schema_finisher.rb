@@ -10,8 +10,9 @@
 # that fails leaves an INVALID index behind, so invalid indexes are dropped
 # before the indexes phase.
 #
-# CONCURRENTLY can't run inside a transaction, so this runs on its own
-# connection with no transaction open.
+# CONCURRENTLY can't run inside a transaction, so this runs with no
+# transaction open. It connects to Postgres with PostgresDatabase, whatever
+# database_adapter says, and never connects to MySQL.
 class PostgresSchemaFinisher
   PHASES = %w[indexes foreign_keys validate].freeze
 
@@ -59,10 +60,10 @@ class PostgresSchemaFinisher
 
   def initialize(phases: PHASES, out: $stdout)
     raise "Unknown phase" unless (phases - PHASES).empty?
-    raise "This must run on Postgres" unless DatabaseAdapter.postgres?
 
     @phases = phases
     @out = out
+    PostgresDatabase.connect!
     @connection = ActiveRecord::Base.connection
     @schema = self.class.record(@connection)
   end

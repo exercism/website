@@ -48,13 +48,13 @@
 - To build a Postgres database for a data copy (such as DMS), load the tables only, copy the data, then finish the schema:
 
   ```bash
-  bin/rails postgres:load_tables                    # tables, columns and primary keys
+  bin/rails postgres:load_tables                    # tables, columns and primary keys (refuses if the database already has tables; 'postgres:load_tables[replace]' replaces them)
   # ... copy the data ...
   bin/rails postgres:finish_schema                  # indexes, then foreign keys, then validation
   bin/rails 'postgres:finish_schema[indexes]'       # or one phase: indexes, foreign_keys, validate
   ```
 
-  The finish step uses `CREATE INDEX CONCURRENTLY IF NOT EXISTS`, adds foreign keys as `NOT VALID` and validates them afterwards. It can be rerun, and drops invalid indexes left by an interrupted build. It sets the session's `maintenance_work_mem` to 1GB.
+  Both tasks connect to Postgres with `PostgresDatabase` (`lib/postgres_database.rb`), even when `database_adapter` is `mysql`, and never open the MySQL connection. The finish step uses `CREATE INDEX CONCURRENTLY IF NOT EXISTS`, adds foreign keys as `NOT VALID` and validates them afterwards. It can be rerun, and drops invalid indexes left by an interrupted build. It sets the session's `maintenance_work_mem` to 1GB.
 
 - Start required Docker services:
 

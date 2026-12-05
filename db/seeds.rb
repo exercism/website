@@ -1,15 +1,18 @@
 # Create system user
 User.find_by_id(User::SYSTEM_USER_ID) || User.create!(
   id: User::SYSTEM_USER_ID,
-  handle: 'exercism-bot',
+  handle: 'exercism-agent',
   email: "#{SecureRandom.uuid}@exercism.org",
-  name: 'Exercism Bot',
+  name: 'Exercism Agent',
   password: SecureRandom.uuid
 ).tap do |u|
   u.update(
     github_username: 'exercism-bot',
-    bio: "I am the Exercism Bot"
+    bio: "I am the Exercism Bot",
+    roles: %i[moderator]
   )
+  u.confirm
+  u.update!(accepted_privacy_policy_at: Time.current, accepted_terms_at: Time.current)
 end
 
 # Create ghost user

@@ -2,7 +2,7 @@ en:
   components:
     site_header:
       announcement_bar:
-        downtime:
+        maintenance:
           one: "Exercism will shortly be offline for scheduled maintenance for ~%{count} minute."
           other: "Exercism will shortly be offline for scheduled maintenance for ~%{count} minutes."
         jiki: "Learning to code? Check out our new dedicated beginners platform -"

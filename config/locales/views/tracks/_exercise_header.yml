@@ -11,6 +11,9 @@ en:
       exercise_type_tag:
         tutorial: Tutorial Exercise
         learning: Learning Exercise
+      iterations:
+        one: iteration
+        other: iterations
       difficulty_tag:
         easy: Easy
         medium: Medium

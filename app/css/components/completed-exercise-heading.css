@@ -1,21 +1,35 @@
+/* "You've completed Lasagna." with a link to more exercises, as a soft green bar.
+ * On the exercise overview it becomes a band across the top of the progress card. */
+
 .c-completed-exercise-heading {
-    @apply flex items-center py-12 px-32 shadow-lg rounded-8 mb-24;
-    @apply border-2 border-darkGreen;
-    background: var(--backgroundColorCompletedHeading);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 20px;
+    padding: 12px 18px;
+    border: 1px solid var(--borderColorExerciseCompleted);
+    border-radius: 14px;
+    background: var(--backgroundColorExerciseCompleted);
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 1.5;
+    color: var(--textColorExerciseCompleted);
 
-    & .check-mark-icon {
-        height: 32px;
-        width: 32px;
-        @apply me-16;
+    /* A white tick on the one green */
+    &::before {
+        content: "";
+        flex-shrink: 0;
+        width: 22px;
+        height: 22px;
+        background: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+PGNpcmNsZSBjeD0iMTIiIGN5PSIxMiIgcj0iMTIiIGZpbGw9IiMzNDlGN0YiLz48cGF0aCBkPSJNNyAxMi41bDMuMiAzLjJMMTcgOSIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjIuNCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+PC9zdmc+")
+            center / contain no-repeat;
     }
+
     & .text {
-        @apply text-h5 flex-grow;
+        flex-grow: 1;
     }
 
-    .c-prominent-link {
-        color: var(--backgroundColorNotificationsUnreadDot);
-        .c-icon {
-            filter: var(--iconFilterNotificationsProminentLink);
-        }
+    & .c-prominent-link {
+        flex-shrink: 0;
     }
 }

@@ -121,8 +121,9 @@ test('renders an available exercise', async () => {
   ).toHaveAttribute('src', 'https://exercism.test/track_icon')
   expect(screen.getByText('Ruby')).toBeInTheDocument()
   expect(screen.getByText('Recommended')).toBeInTheDocument()
+  expect(screen.getByText('Available')).toBeInTheDocument()
   expect(screen.queryByText('Locked')).not.toBeInTheDocument()
-  expect(screen.getByText('Easy')).toBeInTheDocument()
+  expect(screen.getByText('Practice: Easy')).toBeInTheDocument()
   expect(screen.getByText('Tasty exercise')).toBeInTheDocument()
 })
 

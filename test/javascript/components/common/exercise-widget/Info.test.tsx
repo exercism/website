@@ -182,10 +182,10 @@ test('renders exercise difficulty when there is no solution', async () => {
 
   render(<Info exercise={exercise} track={track} />)
 
-  expect(screen.getByText('Easy')).toBeInTheDocument()
+  expect(screen.getByText('Practice: Easy')).toBeInTheDocument()
 })
 
-test('does not render exercise difficulty when solution is passed in', async () => {
+test('renders exercise difficulty when solution is passed in', async () => {
   const exercise: Exercise = {
     slug: 'lasagna',
     type: 'practice',
@@ -216,7 +216,7 @@ test('does not render exercise difficulty when solution is passed in', async () 
 
   render(<Info exercise={exercise} track={track} solution={solution} />)
 
-  expect(screen.queryByText('Easy')).not.toBeInTheDocument()
+  expect(screen.getByText('Practice: Easy')).toBeInTheDocument()
 })
 
 test('renders type not difficulty if concept', async () => {

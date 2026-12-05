@@ -16,12 +16,11 @@ export function CommunityVideos({ videos }: CommunityVideosProps): JSX.Element {
 
   const { exercise } = useContext(DigDeeperDataContext)
   return (
-    <div>
+    <div className="community-videos">
       <SectionHeader
         title={t('communityVideos.communityVideos')}
         description={t('communityVideos.walkthroughsFromPeople')}
         icon="community-video-gradient"
-        className="mb-24"
       />
       {videos.length > 0 ? (
         <>
@@ -34,16 +33,14 @@ export function CommunityVideos({ videos }: CommunityVideosProps): JSX.Element {
           <CommunityVideosFooter onClick={() => setUploadModalOpen(true)} />
         </>
       ) : (
-        <div className="flex items-start">
+        <div className="no-videos">
           <NoContentYet
             exerciseTitle={exercise.title}
             contentType="Community Videos"
           >
             {t('communityVideos.wantYourVideoFeatured')}&nbsp;
-            <button onClick={() => setUploadModalOpen(true)} className="flex">
-              <span className="underline">
-                {t('communityVideos.submitItHere')}.
-              </span>
+            <button onClick={() => setUploadModalOpen(true)}>
+              <span>{t('communityVideos.submitItHere')}.</span>
               &nbsp;
             </button>
           </NoContentYet>

@@ -1,26 +1,27 @@
-= cache "track/#{track.id}/header/#{user_signed_in?}/#{external}/#{practice_mode}/#{course}/#{selected_tab}/#{track.updated_at.to_i}/#{Time.zone.today}/#{TranslationRepo.cache_key}/3", expires_in: 1.day do
+= cache "track/#{track.id}/header/#{user_signed_in?}/#{external}/#{practice_mode}/#{course}/#{selected_tab}/#{track.updated_at.to_i}/#{Time.zone.today}/#{TranslationRepo.cache_key}/4", expires_in: 1.day do
   .lg-container.container
-    .flex.items-center
-      .flex-grow.w-100
-        .flex.items-center.relative.lg:static
-          = render ReactComponents::Dropdowns::TrackMenu.new(track)
-          = track_icon(track, css_class: 'me-16 lg:me-20')
-          .flex.flex-col.md:flex-row.md:items-center
-            .text-h1.md:me-24= track.title
-            .students.hidden.lg:flex.items-center
-              = graphical_icon("students")
-              %span
-                = number_with_delimiter(track.num_students)
-                = t('.students', count: track.num_students)
-            .tags.lg:hidden.mt-8= raw tags
-
-        .tabs.overflow-x-auto{ data: { scrollable_container: "true" } }= raw tabs
-      .mr-84.hidden.lg:flex.items-center.ml-auto
-        .tags.mr-32= raw tags
-        = link_to(Exercism::Routes.contributing_contributors_path(track_slug: track.slug), class: "people hidden lg:flex whitespace-nowrap") do
+    .top
+      = track_icon(track, css_class: 'logo')
+      .title
+        %h1= track.title
+        .tags= raw tags
+      .numbers
+        .number
+          = graphical_icon("students")
+          %strong= number_with_delimiter(track.num_students)
+          %span= t('.students', count: track.num_students)
+        .divider{ "aria-hidden": "true" }
+        = link_to(Exercism::Routes.contributing_contributors_path(track_slug: track.slug), class: "number") do
           .c-faces
             - track.top_contributors[0, 3].map do |author|
               .face= avatar(author)
-          .stats
-            .contributors= t(".contributors", count: track.num_contributors)
-            .mentors= t(".mentors", count: track.num_mentors)
+          %strong= number_with_delimiter(track.num_contributors)
+          %span= t('.contributors_label', count: track.num_contributors)
+        .divider{ "aria-hidden": "true" }
+        .number
+          = graphical_icon("mentoring")
+          %strong= number_with_delimiter(track.num_mentors)
+          %span= t('.mentors_label', count: track.num_mentors)
+      = render ReactComponents::Dropdowns::TrackMenu.new(track)
+
+    .tabs{ data: { scrollable_container: "true" } }= raw tabs

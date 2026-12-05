@@ -53,7 +53,7 @@ export default function ActivityTicker({
         <Elements.Flag countryCode={metric.countryCode} />
       )}
       <div className="flex flex-col">
-        <div className="text-16 leading-160 mb-4 ">
+        <div className="sentence">
           {/* One whole sentence per metric type, so translators control word order. */}
           <Trans
             ns={NAMESPACE}
@@ -61,9 +61,7 @@ export default function ActivityTicker({
             components={[handle, solutionLink, pullRequest, exercise]}
           />
         </div>
-        <div className="text-14 text-textColor7">
-          {fromNow(metric.occurredAt)}
-        </div>
+        <div className="time">{fromNow(metric.occurredAt)}</div>
       </div>
     </div>
   )

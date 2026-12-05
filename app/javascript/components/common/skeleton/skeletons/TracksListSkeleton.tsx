@@ -41,7 +41,7 @@ function SearchBar() {
 
 function TrackCards() {
   return (
-    <div className="grid gap-16 grid-cols-1 md:grid-cols-2 lg-container container">
+    <div className="tracks-list-skeleton-cards lg-container container">
       {repeatComponents({
         times: 6,
         render(index) {
@@ -54,7 +54,7 @@ function TrackCards() {
 
 function TrackCard() {
   return (
-    <div className="bg-backgroundColorA shadow-base rounded-8 flex gap-16 py-20 px-24">
+    <div className="tracks-list-skeleton-card">
       <Skeleton.Shape shape="hex" style={{ width: 80, height: 80 }} />
       <div className="flex flex-col w-100">
         <div className="flex items-center gap-6 mb-16 justify-between">

@@ -1,6 +1,6 @@
 %section.taught-concepts
-  %h3.mb-4= t('.learning_goals_title')
-  %p.text-p-base.mb-12
+  %h3= t('.learning_goals_title')
+  %p
     = t('.learning_goals_description', exercise_title: exercise.title)
     = succeed(":") do
       %strong= t('.concept_plural', count: exercise.taught_concepts.size)

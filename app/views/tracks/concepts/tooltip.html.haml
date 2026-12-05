@@ -10,11 +10,6 @@
         = t('.header.summary.num_exercises.locked', count: @exercises.length)
       - else
         = t('.header.summary.num_exercises.completed', num_completed: @num_completed_exercises, count: @exercises.size)
-  - unless @user_track.external?
-    - if @locked
-      .c-exercise-status-tag.--locked= t('.header.status_tag.locked')
-    - elsif @mastered
-      .c-exercise-status-tag.--completed= t('.header.status_tag.mastered')
 
 .blurb= @concept.blurb
 
@@ -28,7 +23,7 @@
         = t('.info.locked.hello_world')
   - elsif @mastered
     .info.mastered
-      = graphical_icon 'completed-check-circle'
+      .icon= graphical_icon 'checkmark'
       = t('.info.mastered_message', concept_name: @concept.name)
   - elsif @learnt
     .info.learnt
@@ -39,5 +34,5 @@
       .icon.c-ed.--available.--concept.disabled.shrink-0
       = t('.info.available_message', concept_name: @concept.name)
 
-= link_to Exercism::Routes.track_concept_path(@track, @concept), class: 'explore-concept-button btn-xs btn-secondary mt-16' do
+= link_to Exercism::Routes.track_concept_path(@track, @concept), class: 'explore-concept-button btn-m btn-secondary' do
   = t('.explore_concept_button')

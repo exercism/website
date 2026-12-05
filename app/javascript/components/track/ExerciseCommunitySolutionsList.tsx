@@ -114,7 +114,11 @@ export function ExerciseCommunitySolutionsList({
               setValue={setOrder}
             />
           </div>
-          <LayoutSelect layout={layout} setLayout={setLayout} />
+          <LayoutSelect
+            layout={layout}
+            setLayout={setLayout}
+            className="layout-select"
+          />
         </div>
       </div>
       <ResultsZone isFetching={isFetching}>

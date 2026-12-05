@@ -7,7 +7,11 @@ test('hides option list when clicking "Close"', () => {
   render(
     <TagsFilter
       options={[
-        { category: 'Paradigm', options: [{ value: 'oop', label: 'OOP' }] },
+        {
+          slug: 'paradigm',
+          category: 'Paradigm',
+          options: [{ value: 'oop', label: 'OOP' }],
+        },
       ]}
       value={[]}
     />
@@ -23,7 +27,11 @@ test('focuses on dialog when expanded', () => {
   render(
     <TagsFilter
       options={[
-        { category: 'Paradigm', options: [{ value: 'oop', label: 'OOP' }] },
+        {
+          slug: 'paradigm',
+          category: 'Paradigm',
+          options: [{ value: 'oop', label: 'OOP' }],
+        },
       ]}
       value={[]}
     />
@@ -38,7 +46,11 @@ test('focuses on filter only after expanding and closing', () => {
   render(
     <TagsFilter
       options={[
-        { category: 'Paradigm', options: [{ value: 'oop', label: 'OOP' }] },
+        {
+          slug: 'paradigm',
+          category: 'Paradigm',
+          options: [{ value: 'oop', label: 'OOP' }],
+        },
       ]}
       value={[]}
     />
@@ -54,7 +66,11 @@ test('does not focus on filter by default', () => {
   render(
     <TagsFilter
       options={[
-        { category: 'Paradigm', options: [{ value: 'oop', label: 'OOP' }] },
+        {
+          slug: 'paradigm',
+          category: 'Paradigm',
+          options: [{ value: 'oop', label: 'OOP' }],
+        },
       ]}
       value={[]}
     />

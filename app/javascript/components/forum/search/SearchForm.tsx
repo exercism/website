@@ -33,6 +33,8 @@ export function SearchForm({ categories, tracks, query }: SearchFormProps) {
         category: field('category'),
         track: field('track'),
         resolved: data.has('resolved'),
+        after: field('after'),
+        before: field('before'),
       }),
       { only: ['results', 'query'], preserveState: true }
     )
@@ -90,6 +92,30 @@ export function SearchForm({ categories, tracks, query }: SearchFormProps) {
             onChange={(slug) => setTrack(slug ?? '')}
           />
           <input type="hidden" name="track" value={track} />
+        </div>
+        <div>
+          <label htmlFor="search-after" className={styles.label}>
+            Posted after
+          </label>
+          <input
+            id="search-after"
+            name="after"
+            type="date"
+            className={styles.dateInput}
+            defaultValue={query.after ?? ''}
+          />
+        </div>
+        <div>
+          <label htmlFor="search-before" className={styles.label}>
+            Posted before
+          </label>
+          <input
+            id="search-before"
+            name="before"
+            type="date"
+            className={styles.dateInput}
+            defaultValue={query.before ?? ''}
+          />
         </div>
         <label className={styles.checkbox}>
           <input

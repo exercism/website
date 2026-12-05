@@ -1295,6 +1295,17 @@ body:has(#page-editor, .c-editor-skeleton) {
     }
 }
 
+/* In the dark themes CodeMirror uses oneDark, which draws no line along the
+   gutter's edge (see getThemeSetting in useDefaultSettings.ts) */
+.theme-dark .c-editor-skeleton .--code .--lines::before {
+    @apply border-0;
+}
+@media (prefers-color-scheme: dark) {
+    .theme-system .c-editor-skeleton .--code .--lines::before {
+        @apply border-0;
+    }
+}
+
 /* Phones (PHONE_LAYOUT_QUERY in Editor.tsx): the code takes the screen, and
    the panels wait in a sheet along the bottom */
 @media (max-width: 767px), (max-height: 500px) and (pointer: coarse) {

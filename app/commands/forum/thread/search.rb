@@ -1,7 +1,8 @@
 # Searches thread titles and post content with MySQL FULLTEXT indexes.
 # A thread matches if its title or any of its posts matches. Title matches
-# count double. Staff-only categories and deleted threads and posts are never
-# searched, so the result is the same for every visitor.
+# count double. Deleted threads and posts are never searched, for anyone.
+# Staff-only categories are searched only when `user` is a moderator, so the
+# result depends on who is searching.
 #
 # `after` and `before` are dates, and both days are included. They limit the
 # match to the posts written in that period, and to titles of threads started
@@ -14,12 +15,12 @@
 class Forum::Thread::Search
   include Mandate
 
-  initialize_with :query, category: nil, track: nil, resolved: nil, after: nil, before: nil, page: 1, per: Forum::Thread::PER_PAGE
+  initialize_with :query, category: nil, track: nil, resolved: nil, user: nil, after: nil, before: nil, page: 1, per: Forum::Thread::PER_PAGE
 
   def call
     return Forum::Thread.none.page(page).per(per) if terms.blank?
 
-    threads = Forum::Thread.public_only.not_deleted.
+    threads = Forum::Thread.visible_to(user).not_deleted.
       joins(Arel.sql("INNER JOIN (#{hits_sql}) forum_search_hits ON forum_search_hits.thread_id = forum_threads.id")).
       select("forum_threads.*, forum_search_hits.score AS search_score").
       includes({ category: :parent }, :track, :exercise, user: :profile, last_post_user: :profile)

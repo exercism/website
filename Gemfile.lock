@@ -203,7 +203,7 @@ GEM
     et-orbi (1.4.2)
       tzinfo
     event_stream_parser (1.0.2)
-    exercism-config (0.138.0)
+    exercism-config (0.140.0)
       aws-sdk-dynamodb (~> 1.0)
       aws-sdk-secretsmanager (~> 1.0)
       mandate
@@ -757,7 +757,7 @@ DEPENDENCIES
   devise (~> 5.0)
   discourse_api
   doorkeeper (~> 5.8)
-  exercism-config (>= 0.138.0)
+  exercism-config (>= 0.140.0)
   factory_bot_rails
   friendly_id (~> 5.4.0)
   grpc (>= 1.53.0)

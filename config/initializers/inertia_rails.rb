@@ -41,9 +41,14 @@ InertiaRails.configure do |config|
     )
   end
 
-  # Props reach React with camelCase keys, as the esbuild islands do via humps.
+  # Props reach React with camelCase keys, named as humps' camelizeKeys names
+  # them for the esbuild islands, so a component gets the same names in both.
+  # Rails' camelize would apply the app's acronyms (see inflections.rb) and
+  # turn content_html into contentHTML, where humps gives contentHtml.
   config.prop_transformer = lambda do |props:|
-    props.deep_transform_keys { |key| key.to_s.camelize(:lower) }
+    props.deep_transform_keys do |key|
+      key.to_s.gsub(/[-_\s]+(.)?/) { Regexp.last_match(1).to_s.upcase }.sub(/\A./, &:downcase)
+    end
   end
 end
 

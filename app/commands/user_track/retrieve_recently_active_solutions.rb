@@ -14,7 +14,7 @@ class UserTrack::RetrieveRecentlyActiveSolutions
     solution_ids = User::Activity.
       where(user:, track:).
       group(:solution_id).
-      order(id: :desc).
+      order(Arel.sql("MAX(id) DESC")).
       select("solution_id, max(id) as id").
       limit(5).
       map(&:solution_id) # Don't use pluck else you'll override select

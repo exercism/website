@@ -23,6 +23,6 @@ class Array
     ids = map(&:id)
     klass = first.class.base_class
     klass.where(id: ids).
-      order(Arel.sql("FIND_IN_SET(id, '#{ids.join(',')}')"))
+      order(DatabaseAdapter.order_by_list(:id, ids))
   end
 end

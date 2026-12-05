@@ -203,7 +203,7 @@ GEM
     et-orbi (1.4.2)
       tzinfo
     event_stream_parser (1.0.2)
-    exercism-config (0.138.0)
+    exercism-config (0.140.0)
       aws-sdk-dynamodb (~> 1.0)
       aws-sdk-secretsmanager (~> 1.0)
       mandate
@@ -432,6 +432,9 @@ GEM
       ast (~> 2.4.1)
       racc
     parslet (2.0.0)
+    pg (1.7.0)
+    pg (1.7.0-arm64-darwin)
+    pg (1.7.0-x86_64-linux)
     posthog-ruby (3.43.0)
       concurrent-ruby (~> 1)
     pp (0.6.4)
@@ -754,7 +757,7 @@ DEPENDENCIES
   devise (~> 5.0)
   discourse_api
   doorkeeper (~> 5.8)
-  exercism-config (>= 0.138.0)
+  exercism-config (>= 0.140.0)
   factory_bot_rails
   friendly_id (~> 5.4.0)
   grpc (>= 1.53.0)
@@ -780,6 +783,7 @@ DEPENDENCIES
   omniauth-rails_csrf_protection
   opensearch-ruby
   ostruct
+  pg (~> 1.5)
   posthog-ruby
   propshaft (= 0.4.0)
   public_suffix

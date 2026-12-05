@@ -55,7 +55,7 @@ class Mentor::Testimonial::Retrieve
     return if criteria.blank?
 
     @testimonials = @testimonials.joins(:student).revealed.
-      where("users.handle LIKE ? OR content LIKE ?", "%#{criteria}%", "%#{criteria}%")
+      where("users.handle #{DatabaseAdapter.like} ? OR content #{DatabaseAdapter.like} ?", "%#{criteria}%", "%#{criteria}%")
   end
 
   def sort!

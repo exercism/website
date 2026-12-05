@@ -4,14 +4,14 @@ class Mentor::CalculateSatisfactionPercentage
   initialize_with :mentor
 
   def call
-    User.connection.select_value(mentor_satisfaction_percentage_sql)
+    User.connection.select_value(mentor_satisfaction_percentage_sql)&.to_i
   end
 
   private
   def mentor_satisfaction_percentage_sql
     # Dividing by zero explodes, but dividing by null returns null, so we guard
     # using nullif, which is fine for our purposes here.
-    "SELECT CEIL((#{rated_acceptable_or_better_count_sql}) / NULLIF((#{rated_count_sql}),0) * 100) as val"
+    "SELECT CEIL((#{rated_acceptable_or_better_count_sql}) * 100.0 / NULLIF((#{rated_count_sql}),0)) as val"
   end
 
   def rated_acceptable_or_better_count_sql

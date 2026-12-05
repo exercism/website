@@ -26,12 +26,8 @@ module Metrics
       define_method "set_num_#{key}!" do
         return if send("num_#{key}").to_i > 350_000
 
-        count = ActiveRecord::Base.connection.select_value("
-          SELECT table_rows
-          FROM information_schema.tables
-          WHERE table_schema = '#{ActiveRecord::Base.connection.current_database}'
-            AND table_name = '#{klass.table_name}';
-        ")
+        # This is an estimate from the table's statistics, not an exact count.
+        count = DatabaseAdapter.estimated_row_count(klass.table_name)
         Exercism.redis_cache_client.set(redis_key, count)
       end
     end

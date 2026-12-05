@@ -14,7 +14,10 @@ class User::ReputationToken::Create
       user:,
       params:
     ).tap do |token|
-      token.save!
+      # Tokens are created while a larger transaction (such as a git sync) can
+      # be open. The savepoint lets Postgres carry on after a duplicate-key
+      # error, so that the rescue below can look the token up.
+      User::ReputationToken.transaction(requires_new: true) { token.save! }
 
       AwardBadgeJob.perform_later(user, :contributor, context: token)
       User::ReputationPeriod::MarkForToken.(token)

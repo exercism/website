@@ -22,7 +22,7 @@ class Exercise::Article < ApplicationRecord
 
   has_one :track, through: :exercise
 
-  scope :random, -> { order('RAND()') }
+  scope :random, -> { order(DatabaseAdapter.random) }
   default_scope -> { order(:position) }
 
   delegate :content, :snippet, to: :git

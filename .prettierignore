@@ -11,3 +11,6 @@ cloudflare/
 
 # pnpm writes its own lockfile format.
 pnpm-lock.yaml
+
+# ERB control tags (<% %>) make this YAML unparseable.
+config/database.yml

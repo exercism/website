@@ -32,7 +32,7 @@ class Exercise::CreateConceptExerciseTest < ActiveSupport::TestCase
     assert_equal 'Log Levels', ce.title
     assert_equal 'logs', ce.icon_name
     assert_equal [strings], ce.taught_concepts
-    assert_equal [conditionals, basics], ce.prerequisites
+    assert_equal [conditionals, basics], ce.prerequisites.sort_by(&:id)
     assert_equal :active, ce.status
     assert_equal 'HEAD', ce.git_sha
     assert_equal 'HEAD', ce.synced_to_git_sha

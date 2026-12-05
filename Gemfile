@@ -13,6 +13,7 @@ gem 'propshaft', '0.4.0' # Changing this will break stuff. Work needed.
 gem 'base64'
 
 gem 'mysql2', '~> 0.5.6'
+gem 'pg', '~> 1.5'
 gem 'redis', '~> 5.1'
 gem 'redis-clustering', '~> 5.1'
 gem 'aws-sdk-s3', '~> 1'
@@ -43,7 +44,7 @@ gem 'kaminari'
 gem 'oj', '~> 3.17'
 
 # Setup dependencies
-gem 'exercism-config', '>= 0.138.0'
+gem 'exercism-config', '>= 0.140.0'
 # gem 'exercism-config', path: '../config'
 # exercism-config requires ostruct but doesn't declare it, and Ruby 4 no longer ships it by default.
 gem 'ostruct'

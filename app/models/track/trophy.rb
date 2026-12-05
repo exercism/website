@@ -4,11 +4,11 @@ class Track::Trophy < ApplicationRecord
   def self.valid_track_slugs = []
 
   def self.for_track(track)
-    where(%{
-      JSON_LENGTH(valid_track_slugs) = 0
+    where(%(
+      #{DatabaseAdapter.json_length('valid_track_slugs')} = 0
       OR
-      JSON_CONTAINS(valid_track_slugs, '"#{track.slug}"')
-          }).sort_by(&:order)
+      #{DatabaseAdapter.json_contains('valid_track_slugs')}
+          ), %("#{track.slug}")).sort_by(&:order)
   end
 
   def reseed!

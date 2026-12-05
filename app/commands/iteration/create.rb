@@ -5,11 +5,15 @@ class Iteration::Create
 
   def call
     time = Time.now.utc.to_formatted_s(:db)
-    id = Iteration.connection.insert(%{
-      INSERT INTO iterations (uuid, solution_id, submission_id, idx, created_at, updated_at)
-      SELECT "#{SecureRandom.compact_uuid}", #{solution.id}, #{submission.id}, (COUNT(*) + 1), "#{time}", "#{time}"
-      FROM iterations where solution_id = #{solution.id}
-    })
+    # The savepoint lets Postgres carry on after a duplicate-key error, so that
+    # the rescue below can look the iteration up.
+    id = Iteration.transaction(requires_new: true) do
+      Iteration.connection.insert(%{
+        INSERT INTO iterations (uuid, solution_id, submission_id, idx, created_at, updated_at)
+        SELECT '#{SecureRandom.compact_uuid}', #{solution.id}, #{submission.id}, (COUNT(*) + 1), '#{time}', '#{time}'
+        FROM iterations where solution_id = #{solution.id}
+      })
+    end
 
     Iteration.find(id).tap do |iteration|
       iteration.handle_after_save!

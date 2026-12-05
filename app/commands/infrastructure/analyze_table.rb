@@ -4,6 +4,7 @@ class Infrastructure::AnalyzeTable
   initialize_with :table_name
 
   def call
-    ActiveRecord::Base.connection.execute("ANALYZE TABLE #{table_name};")
+    statement = DatabaseAdapter.postgres? ? "ANALYZE #{table_name}" : "ANALYZE TABLE #{table_name}"
+    ActiveRecord::Base.connection.execute("#{statement};")
   end
 end

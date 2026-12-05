@@ -17,9 +17,9 @@ module Badges
       user.solutions.published.joins(exercise: :track).
         where('tracks.slug': TRACK_SLUGS).
         where('
-                (MONTH(published_at) = 4 AND DAY(published_at) = 30) OR
-                (MONTH(published_at) = 5) OR
-                (MONTH(published_at) = 6 AND DAY(published_at) = 1)
+                (EXTRACT(MONTH FROM published_at) = 4 AND EXTRACT(DAY FROM published_at) = 30) OR
+                (EXTRACT(MONTH FROM published_at) = 5) OR
+                (EXTRACT(MONTH FROM published_at) = 6 AND EXTRACT(DAY FROM published_at) = 1)
               ').
         where.not('exercises.slug': 'hello-world').
         count >= 5

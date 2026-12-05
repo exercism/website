@@ -22,8 +22,8 @@ class CommunityVideo::Search
     return if criteria.blank?
 
     criteria.strip.split(" ").each do |crit|
-      @videos = @videos.left_joins(:author).where("community_videos.title LIKE ?", "%#{crit}%").
-        or(@videos.left_joins(:author).where("users.handle LIKE ?", "%#{crit}%"))
+      @videos = @videos.left_joins(:author).where("community_videos.title #{DatabaseAdapter.like} ?", "%#{crit}%").
+        or(@videos.left_joins(:author).where("users.handle #{DatabaseAdapter.like} ?", "%#{crit}%"))
     end
   end
 

@@ -7,7 +7,7 @@ module Badges
 
     def award_to?(user)
       user.solutions.published.joins(:exercise).
-        group('YEAR(published_at)', :track_id).
+        group(Arel.sql('EXTRACT(YEAR FROM published_at)'), :track_id).
         count.
         filter_map { |(year, _), count| year if count >= NUM_PUBLISHED_EXERCISES_PER_TRACK }.
         tally.

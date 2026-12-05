@@ -21,7 +21,7 @@ class TracksController < ApplicationController
     @num_tracks = Track.num_active
 
     # TODO: (Optional) Change this to only select the fields needed for an icon
-    @track_icon_urls = Track.active.order('rand()').limit(8).map(&:icon_url)
+    @track_icon_urls = Track.active.order(DatabaseAdapter.random).limit(8).map(&:icon_url)
   end
 
   def about
@@ -42,7 +42,7 @@ class TracksController < ApplicationController
     # TODO: (Optional) Move this into a method somewhere else and add tests
     data = @user_track.solutions.
       where('completed_at > ?', Time.current.beginning_of_week - 8.weeks).
-      group("week(completed_at)").count
+      group(Arel.sql(DatabaseAdapter.week_of_year("completed_at"))).count
     current_week = Date.current.cweek
     @last_8_weeks_counts = ((current_week - 8)...current_week).to_a.map { |w| (w % 53) + 1 }.map { |w| data.fetch(w, 0) }
 
@@ -73,6 +73,6 @@ class TracksController < ApplicationController
   end
 
   def setup_about
-    @showcase_exercises = @user_track.exercises.order("RAND()").limit(3).to_a
+    @showcase_exercises = @user_track.exercises.order(DatabaseAdapter.random).limit(3).to_a
   end
 end

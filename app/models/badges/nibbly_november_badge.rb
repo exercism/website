@@ -16,9 +16,9 @@ class Badges::NibblyNovemberBadge < Badge
     user.solutions.published.joins(exercise: :track).
       where('tracks.slug': TRACK_SLUGS).
       where('
-              (MONTH(published_at) = 10 AND DAY(published_at) = 31) OR
-              (MONTH(published_at) = 11) OR
-              (MONTH(published_at) = 12 AND DAY(published_at) = 1)
+              (EXTRACT(MONTH FROM published_at) = 10 AND EXTRACT(DAY FROM published_at) = 31) OR
+              (EXTRACT(MONTH FROM published_at) = 11) OR
+              (EXTRACT(MONTH FROM published_at) = 12 AND EXTRACT(DAY FROM published_at) = 1)
             ').
       where.not('exercises.slug': 'hello-world').
       count >= 5

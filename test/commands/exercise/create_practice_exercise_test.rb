@@ -29,7 +29,7 @@ class Exercise::CreatePracticeExerciseTest < ActiveSupport::TestCase
     assert_equal 'anagram', pe.slug
     assert_equal 'Anagram', pe.title
     assert_equal 'anagram', pe.icon_name
-    assert_equal [conditionals, basics], pe.prerequisites
+    assert_equal [conditionals, basics], pe.prerequisites.sort_by(&:id)
     assert_equal :active, pe.status
     assert_equal 'HEAD', pe.git_sha
     assert_equal 'HEAD', pe.synced_to_git_sha

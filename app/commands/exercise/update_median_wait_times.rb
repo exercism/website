@@ -12,7 +12,7 @@ class Exercise::UpdateMedianWaitTimes
   def median_wait_time(exercise)
     wait_times = Mentor::Discussion.
       joins(:request).
-      select('TIMESTAMPDIFF(SECOND, request.created_at, mentor_discussions.created_at) AS wait_time').
+      select("#{DatabaseAdapter.seconds_between('request.created_at', 'mentor_discussions.created_at')} AS wait_time").
       where('request.exercise_id': exercise.id).
       where('mentor_discussions.created_at > ?', Time.current - 4.weeks).
       map(&:wait_time).

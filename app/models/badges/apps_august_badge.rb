@@ -17,9 +17,9 @@ class Badges::AppsAugustBadge < Badge
     user.solutions.published.joins(exercise: :track).
       where('tracks.slug': TRACK_SLUGS).
       where('
-              (MONTH(published_at) = 7 AND DAY(published_at) = 31) OR
-              (MONTH(published_at) = 8) OR
-              (MONTH(published_at) = 9 AND DAY(published_at) = 1)
+              (EXTRACT(MONTH FROM published_at) = 7 AND EXTRACT(DAY FROM published_at) = 31) OR
+              (EXTRACT(MONTH FROM published_at) = 8) OR
+              (EXTRACT(MONTH FROM published_at) = 9 AND EXTRACT(DAY FROM published_at) = 1)
             ').
       where.not('exercises.slug': 'hello-world').
       count >= 5

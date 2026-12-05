@@ -33,7 +33,7 @@ class AssembleProfileTestimonialsList
     page_uuids.unshift(selected.uuid) # Show selected testimonial first
 
     testimonials.where(uuid: page_uuids).
-      order(Arel.sql("FIND_IN_SET(uuid, '#{page_uuids.join(',')}')")).
+      order(DatabaseAdapter.order_by_list(:uuid, page_uuids)).
       page(page.current_page).per(page.size + 1)
   end
 

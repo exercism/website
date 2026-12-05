@@ -42,7 +42,7 @@ class Forum::Post::RenderMentions
     # The users table's collation compares handles without case.
     User.where(handle: handles).
       where(disabled_at: nil).
-      where.not(id: [User::SYSTEM_USER_ID, User::GHOST_USER_ID]).
+      where.not(id: User::GHOST_USER_ID).
       includes(:profile).
       index_by { |user| user.handle.downcase }
   end

@@ -106,6 +106,21 @@ describe('the event handlers', () => {
     expect(assign).not.toHaveBeenCalled()
   })
 
+  test('a Turbo visit from an Inertia page is cancelled and loaded in full', () => {
+    // As layouts/inertia.html.haml renders it
+    const page = document.createElement('script')
+    page.dataset.page = 'app'
+    page.type = 'application/json'
+    document.body.appendChild(page)
+
+    const event = turboEvent('turbo:before-visit', '/tracks/ruby')
+    handleBeforeVisit(event)
+
+    expect(event.defaultPrevented).toBe(true)
+    expect(assign).toHaveBeenCalledWith('/tracks/ruby')
+    page.remove()
+  })
+
   test('a click on a link to an Inertia page is cancelled so the browser follows it', () => {
     const event = turboEvent('turbo:click', '/about')
     const later = jest.fn()

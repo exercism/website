@@ -1,14 +1,20 @@
-<% if Exercism.config.database_adapter == "postgresql" %>
+<%
+  # USE_POSTGRES is the one environment variable the app reads for settings. It
+  # lets the one-off postgres:load_tables and postgres:finish_schema tasks run on
+  # the production bastion while the app is still on MySQL. Remove it when the
+  # MySQL section is removed after the switch.
+%>
+<% if ENV["USE_POSTGRES"].present? || Exercism.config.database_adapter == "postgresql" %>
 default: &default
   adapter: postgresql
   encoding: unicode
   pool: 50
-  username: <%= PostgresDatabase.username %>
-  password: <%= PostgresDatabase.password %>
+  username: exercism
+  password: <%= Exercism.secrets.postgres_password %>
   connect_timeout: 5
 
-  host: <%= PostgresDatabase.host %>
-  port: <%= PostgresDatabase.port %>
+  host: <%= Exercism.config.postgres_master_endpoint %>
+  port: <%= Exercism.config.postgres_port %>
 
   # Postgres has no equivalent of MySQL's "traditional" sql_mode. Its
   # defaults are already strict (no silent truncation or zero dates).
@@ -16,17 +22,17 @@ default: &default
 development:
   primary:
     <<: *default
-    database: <%= PostgresDatabase.database_name("development") %>
+    database: exercism_pg_development
 
 test:
   primary:
     <<: *default
-    database: <%= PostgresDatabase.database_name("test") %>
+    database: <%= TestSuffix.database_name.sub(/\Aexercism_test/, "exercism_pg_test") %>
 
 production:
   primary:
     <<: *default
-    database: <%= PostgresDatabase.database_name("production") %>
+    database: exercism
 <% else %>
 default: &default
   adapter: mysql2

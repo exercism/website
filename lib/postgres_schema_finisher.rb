@@ -11,8 +11,7 @@
 # before the indexes phase.
 #
 # CONCURRENTLY can't run inside a transaction, so this runs with no
-# transaction open. It connects to Postgres with PostgresDatabase, whatever
-# database_adapter says, and never connects to MySQL.
+# transaction open.
 class PostgresSchemaFinisher
   PHASES = %w[indexes foreign_keys validate].freeze
 
@@ -63,7 +62,6 @@ class PostgresSchemaFinisher
 
     @phases = phases
     @out = out
-    PostgresDatabase.connect!
     @connection = ActiveRecord::Base.connection
     @schema = self.class.record(@connection)
   end

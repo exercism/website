@@ -45,16 +45,16 @@
 
   `db/schema.rb` is dumped from MySQL and loads on Postgres through `lib/postgres_schema_compat.rb`. Code that needs different SQL on each database goes through `lib/database_adapter.rb`.
 
-- To build a Postgres database for a data copy (such as DMS), load the tables only, copy the data, then finish the schema:
+- To build a Postgres database for a data copy (such as DMS), load the tables only, copy the data, then finish the schema. On the production bastion, while the app is still on MySQL, set `USE_POSTGRES=1` (the one environment variable the app reads for settings). Both tasks abort unless they are connected to Postgres.
 
   ```bash
-  bin/rails postgres:load_tables                    # tables, columns and primary keys (refuses if the database already has tables; 'postgres:load_tables[replace]' replaces them)
+  USE_POSTGRES=1 bin/rails postgres:load_tables                    # tables, columns and primary keys (refuses if the database already has tables; 'postgres:load_tables[replace]' replaces them)
   # ... copy the data ...
-  bin/rails postgres:finish_schema                  # indexes, then foreign keys, then validation
-  bin/rails 'postgres:finish_schema[indexes]'       # or one phase: indexes, foreign_keys, validate
+  USE_POSTGRES=1 bin/rails postgres:finish_schema                  # indexes, then foreign keys, then validation
+  USE_POSTGRES=1 bin/rails 'postgres:finish_schema[indexes]'       # or one phase: indexes, foreign_keys, validate
   ```
 
-  Both tasks connect to Postgres with `PostgresDatabase` (`lib/postgres_database.rb`), even when `database_adapter` is `mysql`, and never open the MySQL connection. The finish step uses `CREATE INDEX CONCURRENTLY IF NOT EXISTS`, adds foreign keys as `NOT VALID` and validates them afterwards. It can be rerun, and drops invalid indexes left by an interrupted build. It sets the session's `maintenance_work_mem` to 1GB.
+  The finish step uses `CREATE INDEX CONCURRENTLY IF NOT EXISTS`, adds foreign keys as `NOT VALID` and validates them afterwards. It can be rerun, and drops invalid indexes left by an interrupted build. It sets the session's `maintenance_work_mem` to 1GB.
 
 - Start required Docker services:
 

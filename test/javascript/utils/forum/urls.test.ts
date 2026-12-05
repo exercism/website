@@ -38,6 +38,15 @@ describe('forum URLs', () => {
     )
   })
 
+  it('puts the search dates in the URL', () => {
+    expect(
+      searchPath({ q: 'bob', after: '2026-12-01', before: '2026-12-05' })
+    ).toBe('/forum/search?q=bob&after=2026-12-01&before=2026-12-05')
+    expect(searchPath({ q: 'bob', after: '', before: null })).toBe(
+      '/forum/search?q=bob'
+    )
+  })
+
   it('builds the new thread URL with what the composer starts with', () => {
     expect(newThreadPath()).toBe('/forum/new')
     expect(newThreadPath({ categoryId: 3 })).toBe('/forum/new?category=3')

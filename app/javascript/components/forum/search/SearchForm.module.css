@@ -41,8 +41,13 @@
     gap: 12px;
 
     @media (min-width: 720px) {
-        grid-template-columns: 1fr 1fr auto;
+        grid-template-columns: 1fr 1fr;
     }
+}
+
+.dateInput {
+    width: 100%;
+    height: 40px;
 }
 
 .checkbox {

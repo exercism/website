@@ -10,7 +10,10 @@ class Forum::SearchController < Forum::BaseController
       results: -> { results },
       categories: -> { Forum::SerializeCategories.(Forum::Category.public_only) },
       tracks: -> { serialize_tracks },
-      query: { q: query, category: params[:category].presence, track: params[:track].presence, resolved: resolved? }
+      query: {
+        q: query, category: params[:category].presence, track: params[:track].presence, resolved: resolved?,
+        after: after&.iso8601, before: before&.iso8601
+      }
     }
   end
 
@@ -26,7 +29,7 @@ class Forum::SearchController < Forum::BaseController
   def results
     return nil if query.blank?
 
-    matches = Forum::Thread::RetrieveSearchMatches.(threads.map(&:id), query)
+    matches = Forum::Thread::RetrieveSearchMatches.(threads.map(&:id), query, after:, before:)
     SerializePaginatedCollection.(threads, data: Forum::SerializeSearchResults.(threads, matches))
   end
 
@@ -36,9 +39,16 @@ class Forum::SearchController < Forum::BaseController
     # The track slug is in the URL, so one that doesn't exist matches nothing.
     return Forum::Thread.none.page(1) if params[:track].present? && track.nil?
 
-    Forum::Thread::Search.(query, category: @category, track:, resolved: resolved? || nil, page: params[:page])
+    Forum::Thread::Search.(query, category: @category, track:, resolved: resolved? || nil, after:, before:, page: params[:page])
   end
 
   def query = params[:q].to_s.strip
+
+  # Dates that aren't YYYY-MM-DD are ignored.
+  memoize
+  def after = Forum::Thread::ParseSearchDate.(params[:after])
+
+  memoize
+  def before = Forum::Thread::ParseSearchDate.(params[:before])
   def resolved? = !!ActiveModel::Type::Boolean.new.cast(params[:resolved])
 end

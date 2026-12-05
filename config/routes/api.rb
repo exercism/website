@@ -59,6 +59,7 @@ namespace :api do
       end
 
       resources :categories, only: [:index]
+      get "search" => "search#index"
 
       resources :drafts, only: %i[update destroy], param: :key
       resources :uploads, only: [:create]

@@ -6,6 +6,7 @@ class API::Forum::ThreadsController < API::Forum::BaseController
   before_action :ensure_moderator!, only: :update
 
   MAX_PER_PAGE = 100
+  FLAGS = { true => true, false => false, "true" => true, "false" => false }.freeze
 
   # Raised when a slug or an id in the request names nothing.
   class UnknownKey < StandardError
@@ -17,6 +18,10 @@ class API::Forum::ThreadsController < API::Forum::BaseController
     end
   end
   rescue_from(UnknownKey) { |error| render_404(error.type) }
+
+  # Raised when `closed` or `pinned` is neither true nor false.
+  class InvalidFlag < StandardError; end
+  rescue_from(InvalidFlag) { render_400(:forum_invalid_flag) }
 
   # A thread with a page of its posts (`page`, and `per_page` up to 100), for
   # the automation to read a whole thread. Posts are in the same shape as the
@@ -44,9 +49,10 @@ class API::Forum::ThreadsController < API::Forum::BaseController
     render json: { thread: ::Forum::SerializeThread.(thread) }, status: :created
   end
 
-  # Moderators sort threads with this: they change a thread's category, track
-  # and exercise. Only the keys in the request change, and a null track_slug
-  # clears the track.
+  # Moderators sort and look after threads with this: they change a thread's
+  # category, track and exercise, and close, reopen, pin and unpin it (`closed`
+  # and `pinned` are true or false). Only the keys in the request change, and a
+  # null track_slug clears the track.
   def update
     ::Forum::Thread::Update.(@thread, **changes)
     render json: { thread: ::Forum::SerializeThread.(@thread.reload) }
@@ -63,6 +69,7 @@ class API::Forum::ThreadsController < API::Forum::BaseController
 
   def changes
     {}.tap do |changes|
+      %i[closed pinned].each { |flag| changes[flag] = boolean_param(flag) if params.key?(flag) }
       changes[:category] = find_category if params.key?(:category_id)
       changes[:track] = find_track(params[:track_slug]) if params.key?(:track_slug)
       if params.key?(:exercise_slug)
@@ -70,6 +77,10 @@ class API::Forum::ThreadsController < API::Forum::BaseController
         changes[:exercise] = find_exercise(track, params[:exercise_slug])
       end
     end
+  end
+
+  def boolean_param(key)
+    FLAGS.fetch(params[key]) { raise InvalidFlag }
   end
 
   def find_category = ::Forum::Category.find_by(id: params[:category_id]) || raise(UnknownKey, :forum_category_not_found)

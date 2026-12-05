@@ -210,6 +210,91 @@ class API::Forum::ThreadsControllerTest < API::BaseTestCase
     assert_equal [category, nil, nil], [thread.reload.category, thread.track, thread.exercise]
   end
 
+  test "update closes and reopens a thread" do
+    setup_user create(:user, roles: [:moderator])
+    thread = create :forum_thread
+
+    patch api_forum_thread_path(thread), params: { closed: true }, headers: @headers, as: :json
+
+    assert_response :ok
+    assert thread.reload.closed?
+    assert response.parsed_body.dig("thread", "is_closed")
+    closed_at = thread.closed_at
+
+    patch api_forum_thread_path(thread), params: { closed: true }, headers: @headers, as: :json
+    assert_equal closed_at, thread.reload.closed_at
+
+    patch api_forum_thread_path(thread), params: { closed: false }, headers: @headers, as: :json
+
+    assert_response :ok
+    refute thread.reload.closed?
+    refute response.parsed_body.dig("thread", "is_closed")
+  end
+
+  test "update pins and unpins a thread, and keeps the other keys" do
+    setup_user create(:user, roles: [:moderator])
+    category = create :forum_category
+    thread = create(:forum_thread, category:)
+
+    patch api_forum_thread_path(thread), params: { pinned: true }, headers: @headers, as: :json
+
+    assert_response :ok
+    assert thread.reload.pinned?
+    assert response.parsed_body.dig("thread", "is_pinned")
+    refute thread.closed?
+    assert_equal category, thread.category
+
+    patch api_forum_thread_path(thread), params: { pinned: false, closed: true }, headers: @headers, as: :json
+
+    refute thread.reload.pinned?
+    assert thread.closed?
+  end
+
+  test "a pinned thread is first in the list" do
+    old = create :forum_thread, last_posted_at: 3.days.ago
+    newer = create :forum_thread, last_posted_at: 1.day.ago
+    old.update!(pinned_at: Time.current)
+
+    assert_equal [old, newer], Forum::Thread.where(id: [old.id, newer.id]).latest_first.to_a
+  end
+
+  test "a moderator can still reply in a thread that is closed" do
+    setup_user create(:user, roles: [:moderator])
+    thread = create :forum_thread
+    patch api_forum_thread_path(thread), params: { closed: true }, headers: @headers, as: :json
+
+    post api_forum_thread_posts_path(thread), params: { content_markdown: "Still here" }, headers: @headers, as: :json
+
+    assert_response :created
+  end
+
+  test "update refuses closed and pinned that are not true or false" do
+    setup_user create(:user, roles: [:moderator])
+    thread = create :forum_thread
+
+    patch api_forum_thread_path(thread), params: { closed: "maybe" }, headers: @headers, as: :json
+
+    assert_response :bad_request
+    assert_equal "forum_invalid_flag", response.parsed_body.dig("error", "type")
+
+    patch api_forum_thread_path(thread), params: { pinned: nil }, headers: @headers, as: :json
+
+    assert_response :bad_request
+    refute thread.reload.pinned?
+  end
+
+  test "update refuses closing and pinning to normal users" do
+    setup_user
+    thread = create :forum_thread, user: @current_user
+
+    patch api_forum_thread_path(thread), params: { closed: true, pinned: true }, headers: @headers, as: :json
+
+    assert_response :forbidden
+    assert_equal "forum_moderator_required", response.parsed_body.dig("error", "type")
+    refute thread.reload.closed?
+    refute thread.pinned?
+  end
+
   test "update refuses an unknown category, track or exercise" do
     setup_user create(:user, roles: [:moderator])
     thread = create :forum_thread

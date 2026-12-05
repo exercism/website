@@ -2,8 +2,7 @@ en:
   components:
     site_header:
       announcement_bar:
-        downtime: "Server Upgrades: We'll be making infrastructure updates for the next 24 hours."
-        downtime_link_text: "Read more..."
+        downtime: "Exercism will shortly be offline for scheduled maintenance for ~5 minutes."
         jiki: "Learning to code? Check out our new dedicated beginners platform -"
         jiki_link_text: "Jiki!"
         donation_ask: "Enjoying Exercism? We need your help to survive…"

@@ -14,7 +14,7 @@ default: &default
   encoding: unicode
   pool: 50
   username: <%= ENV["POSTGRES_USER"].presence || config[:postgres_username].presence || "exercism" %>
-  password: exercism
+  password: <%= Exercism.secrets.postgres_password %>
   connect_timeout: 5
 
   host: <%= ENV["POSTGRES_HOST"].presence || config[:postgres_master_endpoint].presence || "localhost" %>
@@ -37,10 +37,6 @@ production:
   primary:
     <<: *default
     database: <%= ENV["POSTGRES_DATABASE"].presence || "exercism" %>
-    <%# Only production has this secret, so only production reads it. %>
-    <% if Rails.env.production? %>
-    password: <%= Exercism.secrets.postgres_password %>
-    <% end %>
 <% else %>
 default: &default
   adapter: mysql2

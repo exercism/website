@@ -130,6 +130,9 @@ export interface SearchQuery {
   category: string | null
   track: string | null
   resolved: boolean
+  // YYYY-MM-DD. Both days are included.
+  after: string | null
+  before: string | null
 }
 
 export type ThreadOrder = 'latest' | 'top'

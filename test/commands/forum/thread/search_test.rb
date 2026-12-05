@@ -75,6 +75,39 @@ class Forum::Thread::SearchTest < ActiveSupport::TestCase
     assert_equal 1, matches[@title_match.id].number
   end
 
+  test "limits matches to the days between after and before, both included" do
+    # @title_match and @post_match are today. Move them and their posts.
+    day = lambda { |thread, date|
+      thread.update_columns(created_at: date.noon)
+      thread.posts.update_all(created_at: date.noon)
+    }
+    day.(@title_match, Date.new(2026, 12, 1))
+    day.(@post_match, Date.new(2026, 12, 3))
+
+    both = [@title_match, @post_match]
+    assert_equal both.to_set, Forum::Thread::Search.("borrow checker").to_set
+    assert_equal [@post_match], Forum::Thread::Search.("borrow checker", after: Date.new(2026, 12, 2)).to_a
+    assert_equal [@post_match], Forum::Thread::Search.("borrow checker", after: Date.new(2026, 12, 3)).to_a
+    assert_equal [@title_match], Forum::Thread::Search.("borrow checker", before: Date.new(2026, 12, 2)).to_a
+    assert_equal [@title_match], Forum::Thread::Search.("borrow checker", before: Date.new(2026, 12, 1)).to_a
+    assert_equal [@post_match],
+      Forum::Thread::Search.("borrow checker", after: Date.new(2026, 12, 3), before: Date.new(2026, 12, 3)).to_a
+    assert_empty Forum::Thread::Search.("borrow checker", after: Date.new(2026, 12, 4)).to_a
+  end
+
+  test "a thread still matches on a later post in the period, and its best post comes from the period" do
+    [@title_match, @post_match].each do |thread|
+      thread.update_columns(created_at: Time.utc(2026, 12, 1, 12))
+      thread.posts.update_all(created_at: Time.utc(2026, 12, 1, 12))
+    end
+    reply = Forum::Post::Create.(@post_match, @user, "Another borrow checker question")
+    reply.update_columns(created_at: Time.utc(2026, 12, 4, 12))
+
+    assert_equal [@post_match], Forum::Thread::Search.("borrow checker", after: Date.new(2026, 12, 4)).to_a
+    matches = Forum::Thread::RetrieveSearchMatches.([@post_match.id], "borrow checker", after: Date.new(2026, 12, 4))
+    assert_equal reply, matches[@post_match.id]
+  end
+
   private
   def create_thread(title, body, category: @ruby)
     Forum::Thread::Create.(@user, category, title, body)

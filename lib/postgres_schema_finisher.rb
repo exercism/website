@@ -1,4 +1,4 @@
-# Finishes a Postgres schema that was loaded with SCHEMA_TABLES_ONLY=1, once
+# Finishes a Postgres schema that was loaded with postgres:load_tables, once
 # the data has been copied in. It reads db/schema.rb and adds, in this order:
 #
 #   indexes:      the generated `user_data.has_roles` column, then every
@@ -14,6 +14,8 @@
 # connection with no transaction open.
 class PostgresSchemaFinisher
   PHASES = %w[indexes foreign_keys validate].freeze
+
+  MAINTENANCE_WORK_MEM = "1GB".freeze
 
   # This index is left out because it duplicates the leading column of two
   # other indexes on submission_test_runs, so they serve the same queries.
@@ -58,7 +60,6 @@ class PostgresSchemaFinisher
   def initialize(phases: PHASES, out: $stdout)
     raise "Unknown phase" unless (phases - PHASES).empty?
     raise "This must run on Postgres" unless DatabaseAdapter.postgres?
-    raise "Unset SCHEMA_TABLES_ONLY first" if PostgresSchemaCompat.tables_only?
 
     @phases = phases
     @out = out
@@ -77,7 +78,7 @@ class PostgresSchemaFinisher
   attr_reader :connection, :schema
 
   def prepare_session
-    connection.execute("SET maintenance_work_mem = '#{ENV.fetch('MAINTENANCE_WORK_MEM', '1GB')}'")
+    connection.execute("SET maintenance_work_mem = '#{MAINTENANCE_WORK_MEM}'")
     connection.execute("SET statement_timeout = 0")
     connection.execute("SET lock_timeout = 0")
   end

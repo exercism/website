@@ -180,9 +180,7 @@ jobs:
           EXERCISM_ENV: test
           EXERCISM_CI: true
           AWS_PORT: 4566
-          DATABASE_ADAPTER: postgresql
-          POSTGRES_HOST: 127.0.0.1
-          POSTGRES_PORT: 5432
+          MYSQL_PORT: 3306
         run: |
           bundle exec setup_exercism_config
           bundle exec setup_exercism_local_aws
@@ -194,9 +192,7 @@ jobs:
           RAILS_ENV: test
           EXERCISM_CI: true
           AWS_PORT: 4566
-          DATABASE_ADAPTER: postgresql
-          POSTGRES_HOST: 127.0.0.1
-          POSTGRES_PORT: 5432
+          MYSQL_PORT: 3306
           OPENSEARCH_PORT: 9200
           OPENSEARCH_HOST: https://127.0.0.1:9200
           OPENSEARCH_VERIFY_SSL: false
@@ -287,9 +283,7 @@ jobs:
           EXERCISM_ENV: test
           EXERCISM_CI: true
           AWS_PORT: 4566
-          DATABASE_ADAPTER: postgresql
-          POSTGRES_HOST: 127.0.0.1
-          POSTGRES_PORT: 5432
+          MYSQL_PORT: 3306
         run: |
           bundle exec setup_exercism_config
           bundle exec setup_exercism_local_aws
@@ -301,9 +295,7 @@ jobs:
           RAILS_ENV: test
           EXERCISM_CI: true
           AWS_PORT: 4566
-          DATABASE_ADAPTER: postgresql
-          POSTGRES_HOST: 127.0.0.1
-          POSTGRES_PORT: 5432
+          MYSQL_PORT: 3306
           OPENSEARCH_PORT: 9200
           OPENSEARCH_HOST: https://127.0.0.1:9200
           OPENSEARCH_VERIFY_SSL: false

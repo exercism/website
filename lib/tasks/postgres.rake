@@ -1,5 +1,11 @@
 namespace :postgres do
-  desc "Add indexes, foreign keys and generated columns to a schema loaded with SCHEMA_TABLES_ONLY=1. " \
+  desc "Load the schema with tables, columns and primary keys only. Run postgres:finish_schema after copying the data."
+  task load_tables: :environment do
+    PostgresSchemaCompat.tables_only = true
+    Rake::Task["db:schema:load"].invoke
+  end
+
+  desc "Add indexes, foreign keys and generated columns to a schema loaded with postgres:load_tables. " \
        "Optional argument: indexes, foreign_keys or validate (default: all three, in that order)."
   task :finish_schema, [:phase] => :environment do |_, args|
     require "postgres_schema_finisher"

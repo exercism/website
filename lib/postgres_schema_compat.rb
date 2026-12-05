@@ -67,10 +67,15 @@ module PostgresSchemaCompat
     "research_experiments" => %w[slug]
   }.freeze
 
-  # With SCHEMA_TABLES_ONLY=1, the schema load creates tables, columns and
-  # primary keys only. `postgres:finish_schema` (lib/postgres_schema_finisher.rb)
-  # adds the rest after the data has been copied in.
-  def self.tables_only? = ENV["SCHEMA_TABLES_ONLY"].present?
+  # `bin/rails postgres:load_tables` turns this on, so that the schema load
+  # creates tables, columns and primary keys only. `postgres:finish_schema`
+  # (lib/postgres_schema_finisher.rb) adds the rest after the data has been
+  # copied in.
+  class << self
+    attr_writer :tables_only
+
+    def tables_only? = @tables_only == true
+  end
 
   module TableDefinition
     def index(...)

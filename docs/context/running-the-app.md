@@ -33,30 +33,28 @@
   GRANT ALL PRIVILEGES ON `exercism\_test\_%`.* TO 'exercism'@'localhost';
   ```
 
-- `MYSQL_TEST_DATABASE` sets the name of the MySQL test database (default `exercism_test`), for running the suite against a database that other checkouts don't use.
-
-- To run on Postgres instead of MySQL, set `DATABASE_ADAPTER=postgresql` (or `database_adapter: postgresql` in `Exercism.config`). Without either, the app uses MySQL. The Postgres databases are `exercism_pg_development` and `exercism_pg_test`, so they never clash with the MySQL ones:
+- To run on Postgres instead of MySQL, set `database_adapter: postgresql` in the exercism-config settings (it is `mysql` locally and `postgresql` in CI). The Postgres host, port and password come from `postgres_master_endpoint`, `postgres_port` and `Exercism.secrets.postgres_password` in the same gem. The Postgres databases are `exercism_pg_development` and `exercism_pg_test`, so they never clash with the MySQL ones:
 
   ```sql
   CREATE ROLE exercism LOGIN CREATEDB PASSWORD 'exercism';
   ```
 
   ```bash
-  DATABASE_ADAPTER=postgresql bin/rails db:create db:schema:load
+  bin/rails db:create db:schema:load
   ```
 
-  `POSTGRES_HOST`, `POSTGRES_PORT` and `POSTGRES_USER` override the defaults (or set `postgres_master_endpoint`, `postgres_port` and `postgres_username` in the config). The password is `Exercism.secrets.postgres_password` in every environment: `exercism` in the gem's development, test and CI settings, and the `postgres_password` key of the `config` secret in production. `db/schema.rb` is dumped from MySQL and loads on Postgres through `lib/postgres_schema_compat.rb`. Code that needs different SQL on each database goes through `lib/database_adapter.rb`.
+  `db/schema.rb` is dumped from MySQL and loads on Postgres through `lib/postgres_schema_compat.rb`. Code that needs different SQL on each database goes through `lib/database_adapter.rb`.
 
-- To build a Postgres database for a data copy (such as DMS), load the tables only, copy the data, then finish the schema. `POSTGRES_DATABASE` sets the database name.
+- To build a Postgres database for a data copy (such as DMS), load the tables only, copy the data, then finish the schema:
 
   ```bash
-  SCHEMA_TABLES_ONLY=1 DATABASE_ADAPTER=postgresql bin/rails db:schema:load   # tables, columns and primary keys
+  bin/rails postgres:load_tables                    # tables, columns and primary keys
   # ... copy the data ...
-  DATABASE_ADAPTER=postgresql bin/rails postgres:finish_schema                # indexes, then foreign keys, then validation
-  DATABASE_ADAPTER=postgresql bin/rails 'postgres:finish_schema[indexes]'     # or one phase: indexes, foreign_keys, validate
+  bin/rails postgres:finish_schema                  # indexes, then foreign keys, then validation
+  bin/rails 'postgres:finish_schema[indexes]'       # or one phase: indexes, foreign_keys, validate
   ```
 
-  The finish step uses `CREATE INDEX CONCURRENTLY IF NOT EXISTS`, adds foreign keys as `NOT VALID` and validates them afterwards. It can be rerun, and drops invalid indexes left by an interrupted build. `MAINTENANCE_WORK_MEM` (default `1GB`) sets the session's `maintenance_work_mem`.
+  The finish step uses `CREATE INDEX CONCURRENTLY IF NOT EXISTS`, adds foreign keys as `NOT VALID` and validates them afterwards. It can be rerun, and drops invalid indexes left by an interrupted build. It sets the session's `maintenance_work_mem` to 1GB.
 
 - Start required Docker services:
 

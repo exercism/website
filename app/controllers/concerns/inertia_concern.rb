@@ -73,7 +73,7 @@ module InertiaConcern
     def as_json(*) = value.as_json
   end
 
-  def inertia_raw_keys(value) = value.nil? ? nil : RawKeys.new(value)
+  def inertia_raw_keys(value) = RawKeys.new(value)
 
   # Every string under a locale scope, as a hash for props. The English strings
   # give the list of keys, and each one goes through t() on its own in the

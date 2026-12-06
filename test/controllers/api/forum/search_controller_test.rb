@@ -1,16 +1,9 @@
 require_relative "../base_test_case"
 
-# InnoDB adds rows to a FULLTEXT index only when their transaction commits, so
-# these tests run outside the usual test transaction and clean up after
-# themselves (see Forum::Thread::SearchTest).
 class API::Forum::SearchControllerTest < API::BaseTestCase
-  self.use_transactional_tests = false
-
   guard_incorrect_token! :api_forum_search_path
 
   setup do
-    %w[forum_threads forum_posts].each { |table| ActiveRecord::Base.connection.execute("OPTIMIZE TABLE #{table}") }
-
     @author = create :user
     @ruby = create :forum_category, slug: "ruby-#{SecureRandom.hex(3)}"
     @staff = create :forum_category, :staff_only
@@ -21,18 +14,6 @@ class API::Forum::SearchControllerTest < API::BaseTestCase
     @newer.update_columns(created_at: Time.utc(2026, 12, 4, 12))
     @newer.posts.update_all(created_at: Time.utc(2026, 12, 4, 12))
     create_thread("Borrow checker for staff", "Secret plans about the borrow checker", category: @staff)
-  end
-
-  teardown do
-    Forum::Thread.update_all(resolution_post_id: nil)
-    [Forum::ThreadReading, Forum::Like, Forum::PostRevision, Forum::ThreadWatch, Forum::Post, Forum::Thread].each(&:delete_all)
-    Forum::Category.where.not(parent_id: nil).delete_all
-    Forum::Category.delete_all
-    User::AuthToken.delete_all
-    [@author, @current_user].compact.each do |user|
-      user.avatar.purge
-      user.destroy!
-    end
   end
 
   test "gives each matching thread as the post that matched, in the posts feed shape" do

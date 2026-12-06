@@ -88,4 +88,40 @@ class User::Notifications::ActivateTest < ActiveSupport::TestCase
     User::Notification::Activate.(notification)
     assert_equal :read, notification.status
   end
+
+  test "skips a notification about a post that is unclassified, unchecked_presume_unsafe or flagged, or by a user in purgatory" do
+    create :user, :system
+    [
+      create(:mentor_discussion_post, moderation_status: :unchecked_presume_unsafe),
+      create(:mentor_discussion_post, moderation_status: :unclassified),
+      create(:mentor_discussion_post, moderation_status: :flagged),
+      create(:mentor_discussion_post, author: create(:user, moderation_status: :purgatory))
+    ].each do |post|
+      notification = create :mentor_replied_to_discussion_notification, params: { discussion_post: post }
+
+      NotificationsChannel.expects(:broadcast_changed!).never
+      User::Notification::Activate.(notification)
+
+      assert notification.reload.pending?
+    end
+  end
+
+  test "activates a notification about a post that is skipped, checked, unchecked_presume_safe or approved" do
+    %i[skipped checked unchecked_presume_safe approved].each do |status|
+      post = create :mentor_discussion_post, moderation_status: status
+      notification = create :mentor_replied_to_discussion_notification, params: { discussion_post: post }
+
+      User::Notification::Activate.(notification)
+
+      assert notification.reload.unread?
+    end
+  end
+
+  test "records the moderated content when a notification is created" do
+    post = create :mentor_discussion_post
+    notification = create :mentor_replied_to_discussion_notification, params: { discussion_post: post }
+
+    assert_equal ["Mentor::DiscussionPost", post.id], [notification.moderated_content_type, notification.moderated_content_id]
+    assert_nil create(:notification).moderated_content_type
+  end
 end

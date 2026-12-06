@@ -9,6 +9,8 @@ class User < ApplicationRecord
   # The image formats we accept for uploaded avatars.
   AVATAR_CONTENT_TYPES = %w[image/png image/jpeg image/gif image/webp].freeze
 
+  include User::Moderation
+
   enum :flair, {
     founder: 0,
     staff: 1,
@@ -110,6 +112,13 @@ class User < ApplicationRecord
   has_many :scratchpad_pages, dependent: :destroy
 
   has_many :solution_comments, dependent: :destroy, class_name: "Solution::Comment", inverse_of: :author
+  has_many :moderation_items, dependent: :destroy
+  has_many :moderation_actions, dependent: :destroy
+  has_many :moderation_checks, dependent: :destroy
+  has_many :reported_moderation_items, class_name: "ModerationItem", foreign_key: :reporter_id, dependent: :nullify,
+    inverse_of: :reporter
+  has_many :resolved_moderation_items, class_name: "ModerationItem", foreign_key: :resolved_by_id, dependent: :nullify,
+    inverse_of: :resolved_by
   has_many :solution_stars, dependent: :destroy, class_name: "Solution::Star"
   has_many :starred_solutions, through: :solution_stars, source: :solution
 
@@ -147,7 +156,6 @@ class User < ApplicationRecord
 
   scope :with_data, -> { joins(:data) }
   scope :insiders, -> { with_data.where(user_data: { insiders_status: %i[active active_lifetime] }) }
-  scope :shadow_banned, -> { where.not(shadow_banned_at: nil) }
 
   # TODO: Validate presence of name
   validates :handle, uniqueness: { case_sensitive: false }, handle_format: true, length: { maximum: 190 }
@@ -330,6 +338,8 @@ class User < ApplicationRecord
     %w[english spanish]
   end
 
+  def self.system_user = find(SYSTEM_USER_ID)
+
   def system? = id == SYSTEM_USER_ID
   def ghost? = id == GHOST_USER_ID
 
@@ -349,12 +359,8 @@ class User < ApplicationRecord
   def profile? = profile.present?
   def may_create_profile? = reputation >= User::Profile::MIN_REPUTATION
 
-  belongs_to :shadow_banned_by, class_name: "User", optional: true
-
   def confirmed? = super && !disabled? && !blocked?
-  def disabled? = !!disabled_at
   def blocked? = User::BlockDomain.blocked?(user: self)
-  def shadow_banned? = !!shadow_banned_at
 
   def github_auth? = uid.present?
   def captcha_required? = !github_auth? && Time.current - created_at < 2.days

@@ -25,6 +25,16 @@ class User::DestroyAccountTest < ActiveSupport::TestCase
     assert_nothing_raised { rel_3.reload }
   end
 
+  test "moves a moderator's actions to the ghost user" do
+    ghost = create :user, :ghost
+    moderator = create :user
+    action = ModerationAction.create!(actor: moderator, user: create(:user), action: "approved")
+
+    User::DestroyAccount.(moderator)
+
+    assert_equal ghost.id, action.reload.actor_id
+  end
+
   test "test works without user track" do
     create :user, :ghost
 
@@ -35,5 +45,20 @@ class User::DestroyAccountTest < ActiveSupport::TestCase
     solution.update!(published_iteration: iteration)
 
     User::DestroyAccount.(user)
+  end
+
+  test "deletes the moderation records about the user and keeps the reports they made" do
+    create :user, :system
+    user = create :user, roles: []
+    Moderation::FlagUser.(user, jev_flagged)
+    reporter = create :user, roles: [:staff]
+    item = Moderation::CreateReviewItem.(create(:solution_comment), create(:user), report_cause(reporter:))
+
+    User::DestroyAccount.(user)
+    User::DestroyAccount.(reporter)
+
+    refute User.exists?(user.id)
+    assert_equal 0, ModerationItem.where(user_id: user.id).count
+    assert_nil item.reload.reporter_id
   end
 end

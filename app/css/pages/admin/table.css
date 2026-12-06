@@ -204,7 +204,9 @@ table.c-admin-roles {
 }
 
 /* The form above the roles table, for someone who has no role yet. */
-.c-admin-give-role {
+.c-admin-give-role,
+.c-admin-restrict-user,
+.c-admin-block-domain {
     @apply bg-backgroundColorA shadow-sm rounded-8;
     @apply border-1 border-borderColor6;
     @apply py-16 px-20;
@@ -238,7 +240,224 @@ table.c-admin-roles {
         }
     }
 
-    & input[type="submit"] {
+    & input[type="submit"],
+    & button[type="submit"] {
         height: 48px;
+    }
+}
+
+table.c-admin-restricted-users,
+table.c-admin-blocked-domains {
+    & td {
+        @apply align-middle;
+    }
+
+    & td.actions {
+        @apply text-end whitespace-nowrap;
+    }
+
+    & th a.sort {
+        color: inherit;
+        text-decoration: none;
+    }
+
+    & th[aria-sort="ascending"] a.sort::after {
+        content: " \2191";
+    }
+
+    & th[aria-sort="descending"] a.sort::after {
+        content: " \2193";
+    }
+}
+
+/* The links between the pages of a long table. */
+.c-admin-page-links {
+    @apply flex items-center gap-12 mt-16;
+    @apply text-14 text-textColor6;
+}
+
+/* The moderation queues show one user or post at a time. */
+.c-moderation-queue {
+    max-width: 760px;
+
+    & .stepper {
+        @apply flex items-center gap-12 mb-12;
+
+        & button {
+            @apply px-10;
+
+            & .c-icon {
+                height: 14px;
+                width: 14px;
+            }
+        }
+
+        & .position {
+            @apply text-15 text-textColor6 tabular-nums;
+        }
+    }
+}
+
+.c-admin-content p.intro {
+    @apply text-16 leading-150 text-textColor6 mb-24;
+    max-width: 680px;
+}
+
+/* One user or post that waits for a moderator's decision. */
+.c-moderation-card {
+    @apply bg-backgroundColorA rounded-12 shadow-sm;
+    @apply border-1 border-borderColor6;
+
+    & > header {
+        @apply flex items-center gap-12 px-24 pt-20 pb-16;
+
+        & .c-avatar {
+            height: 44px;
+            width: 44px;
+            @apply flex-shrink-0;
+        }
+
+        & .who {
+            @apply flex flex-col me-auto min-w-0;
+        }
+
+        & .handle {
+            @apply text-18 leading-130 font-semibold;
+        }
+
+        & .meta {
+            @apply text-14 text-textColor6;
+        }
+
+        & .status {
+            @apply rounded-100 px-12 py-4 text-14 font-semibold whitespace-nowrap;
+
+            &.--purgatory {
+                @apply bg-lightRed text-danger;
+            }
+
+            &.--flagged {
+                @apply bg-lightOrange text-warning;
+            }
+        }
+    }
+
+    /* Joined, trust, reputation and posts, in one row of small figures. */
+    & .stats {
+        @apply grid grid-cols-4 gap-16 mx-24 mb-20 py-12;
+        @apply border-y-1 border-borderColor7;
+
+        & dt {
+            @apply text-13 text-textColor6;
+        }
+
+        & dd {
+            @apply text-16 font-semibold text-textColor1;
+        }
+    }
+
+    /* What triggered a user's review, or why a post was flagged. */
+    & .trigger {
+        @apply mx-24 mb-20;
+    }
+
+    & h3 {
+        @apply text-16 font-semibold text-textColor1 mb-8;
+    }
+
+    & > h3 {
+        @apply mx-24;
+    }
+
+    /* What the content is, such as "Mentoring post to bob on Ruby: Two Fer". */
+    & .what {
+        @apply flex flex-wrap items-baseline gap-x-12 gap-y-2 mb-8 mt-12;
+
+        & .context {
+            @apply text-15 font-medium text-textColor2;
+        }
+
+        & .meta {
+            @apply mb-0;
+        }
+    }
+
+    & > .what {
+        @apply mx-24 mt-0;
+    }
+
+    & .meta {
+        @apply flex flex-wrap gap-12 text-14 text-textColor6 mb-6;
+    }
+
+    & .content {
+        @apply px-20 py-16 rounded-8 bg-backgroundColorD;
+        @apply text-16 leading-160 text-textColor1 whitespace-pre-wrap;
+        overflow-wrap: anywhere;
+    }
+
+    & > .content {
+        @apply mx-24 mb-16;
+    }
+
+    /* Why it's here: one line per report or Jev verdict. */
+    & ul.reasons {
+        @apply flex flex-col gap-8 mb-12;
+    }
+
+    & > ul.reasons {
+        @apply mx-24 mb-20;
+    }
+
+    & .reason {
+        @apply flex flex-wrap items-baseline gap-x-8 gap-y-2 text-15 text-textColor2;
+
+        & .source {
+            @apply rounded-5 px-6 text-13 font-semibold;
+            @apply bg-backgroundColorD text-textColor6;
+
+            &.--jev {
+                @apply bg-veryLightBlue text-lightBlue;
+            }
+
+            &.--report {
+                @apply bg-lightOrange text-warning;
+            }
+        }
+
+        & .text {
+            @apply font-medium text-textColor1;
+        }
+
+        & .history {
+            @apply text-14 text-textColor6;
+        }
+    }
+
+    & details.more {
+        @apply mx-24 mb-12;
+
+        & summary {
+            @apply cursor-pointer text-15 font-medium text-textColor6;
+        }
+
+        & ul {
+            @apply flex flex-col gap-12 mt-12;
+        }
+
+        & ul.history {
+            @apply gap-4 text-14 text-textColor6;
+        }
+    }
+
+    & > footer {
+        @apply flex justify-end gap-12 px-24 py-16 mt-8;
+        @apply border-t-1 border-borderColor7;
+    }
+
+    @media (max-width: 600px) {
+        & .stats {
+            @apply grid-cols-2;
+        }
     }
 }

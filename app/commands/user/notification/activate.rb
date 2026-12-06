@@ -8,6 +8,8 @@ class User::Notification::Activate
   initialize_with :notification
 
   def call
+    return if notification.held_for_moderation?
+
     notification.with_lock do
       return unless notification.pending?
 

@@ -1,4 +1,9 @@
 class Mentor::DiscussionPost < ApplicationRecord
+  include Moderatable
+
+  self.moderation_label = "Mentoring post"
+  self.moderation_type = :mentoring_post
+
   belongs_to :discussion, counter_cache: :num_posts
 
   belongs_to :author, # rubocop:disable Rails/InverseOf
@@ -21,7 +26,18 @@ class Mentor::DiscussionPost < ApplicationRecord
     discussion.student == author
   end
 
+  def moderation_context
+    recipient = by_student? ? discussion.mentor : discussion.student
+    "Mentoring post to #{recipient.handle} on #{discussion.track_title}: #{discussion.exercise_title}"
+  end
+
+  def moderation_replying_to = previous_post&.content_markdown
+  def moderation_thread_title = "Mentoring on #{discussion.track_title}: #{discussion.exercise_title}"
+
   def to_param = uuid
 
   delegate :idx, to: :iteration, prefix: true
+
+  private
+  def previous_post = discussion.posts.where(id: ...id).order(id: :desc).first
 end

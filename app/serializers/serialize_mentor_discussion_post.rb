@@ -13,14 +13,18 @@ class SerializeMentorDiscussionPost
       author_flair: post.author.flair,
       author_avatar_url: post.author.avatar_url,
       by_student: post.by_student?,
-      content_markdown: post.content_markdown,
-      content_html: post.content_html,
+      content_markdown: held_back? ? "" : post.content_markdown,
+      content_html: held_back? ? Moderatable::PENDING_HTML : post.content_html,
       updated_at: post.updated_at.iso8601,
       links:
     }
   end
 
   private
+  # Others see a post that is pending moderation, and one that is hidden,
+  # as pending. The lists leave hidden posts out.
+  def held_back? = !post.moderation_visibility_for(user).equal?(Moderatable::VISIBLE)
+
   def links
     return {} unless post.author == user
 

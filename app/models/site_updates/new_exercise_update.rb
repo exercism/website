@@ -40,8 +40,9 @@ class SiteUpdates::NewExerciseUpdate < SiteUpdate
     )
   end
 
+  # Postgres returns rows in no fixed order, so the makers are listed in the order they were added.
   memoize
   def makers
-    exercise.authors + exercise.contributors
+    exercise.authors.order("exercise_authorships.id") + exercise.contributors.order("exercise_contributorships.id")
   end
 end

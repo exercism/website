@@ -13,6 +13,7 @@ class User::Notifications::StudentRepliedToDiscussionNotification < User::Notifi
 
   def image_type = :avatar
   def image_url = student.avatar_url
+  def moderated_content = discussion_post
   def guard_params = "DiscussionPost##{discussion_post.id}"
 
   delegate :discussion, to: :discussion_post

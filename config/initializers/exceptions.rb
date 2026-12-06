@@ -37,6 +37,8 @@ class MentorSolutionLockLimitReachedError < RuntimeError; end
 
 class StudentCannotMentorThemselvesError < RuntimeError; end
 
+class MentorFirstPostFlaggedError < RuntimeError; end
+
 class SolutionNotFoundError < RuntimeError; end
 
 class TooManyIterationsError < RuntimeError; end

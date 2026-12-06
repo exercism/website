@@ -4,10 +4,12 @@ module ViewComponents
     # can see, grouped by the access level each page needs. The front page of
     # /admin shows the same groups as cards, using .groups_for.
     class Nav < ViewComponent
-      Item = Struct.new(:title, :description, :icon, :path, :controllers, :visible, :external, keyword_init: true) do
+      Item = Struct.new(:title, :description, :icon, :path, :controllers, :visible, :external, :counter, keyword_init: true) do
         def url = path.is_a?(Symbol) ? Exercism::Routes.send(path) : path
         def visible_to?(user) = visible.nil? || visible.(user)
         def selected?(controller_path) = controllers.include?(controller_path)
+        # The number of things to do, shown as a badge. Items without a count return 0.
+        def open_count = counter ? counter.() : 0
       end
 
       Group = Struct.new(:title, :level, :items, keyword_init: true) do
@@ -44,13 +46,36 @@ module ViewComponents
               description: "Show the maintenance banner to signed-in users."
             ),
             Item.new(
-              title: "Shadow bans", icon: "warning", path: :moderation_shadow_banned_users_path,
-              controllers: %w[moderation/shadow_banned_users],
-              description: "Stop people from mentoring without them knowing."
-            ),
-            Item.new(
               title: "Sidekiq", icon: "queue", path: "/sidekiq", controllers: [], external: true,
               description: "Watch the background job queues. This opens Sidekiq's own dashboard."
+            )
+          ]
+        ),
+        Group.new(
+          title: "Moderation",
+          level: :moderator,
+          items: [
+            Item.new(
+              title: "Users to check", icon: "lock", path: :moderation_review_users_path,
+              controllers: %w[moderation/review_users],
+              counter: -> { Moderation::CountUsersToCheck.() },
+              description: "Decide on users in purgatory and other users flagged for review."
+            ),
+            Item.new(
+              title: "Posts to check", icon: "comment", path: :moderation_review_posts_path,
+              controllers: %w[moderation/review_posts],
+              counter: -> { Moderation::CountPostsToCheck.() },
+              description: "Approve or reject posts that were flagged or reported."
+            ),
+            Item.new(
+              title: "Naughty Users", icon: "user-group", path: :moderation_users_path,
+              controllers: %w[moderation/users],
+              description: "Approve or disable a user, reverse earlier decisions, and see who did what."
+            ),
+            Item.new(
+              title: "Blocked domains", icon: "warning", path: :moderation_blocked_domains_path,
+              controllers: %w[moderation/blocked_domains],
+              description: "Block email domains from signing in and donating."
             )
           ]
         ),
@@ -79,7 +104,7 @@ module ViewComponents
           ]
         ),
         Group.new(
-          title: "Maintainer",
+          title: "Maintenance",
           level: :maintainer,
           items: [
             Item.new(
@@ -144,17 +169,23 @@ module ViewComponents
       end
 
       def item_link(item)
-        link_html(item.title, item.icon, item.url, item.selected?(controller_path), external: item.external)
+        link_html(item.title, item.icon, item.url, item.selected?(controller_path), external: item.external, count: item.open_count)
       end
 
-      def link_html(title, icon_name, url, selected, external: false)
+      def count_badge(count)
+        return "".html_safe unless count.positive?
+
+        tag.span(number_with_delimiter(count), class: "count", "aria-label": "#{count} to do")
+      end
+
+      def link_html(title, icon_name, url, selected, external: false, count: 0)
         link_to(
           url,
           class: ("selected" if selected),
           "aria-current": ("page" if selected),
           data: (external ? { turbo: false } : {})
         ) do
-          graphical_icon(icon_name) + tag.span(title)
+          graphical_icon(icon_name) + tag.span(title) + count_badge(count)
         end
       end
     end

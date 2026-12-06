@@ -714,6 +714,7 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_06_234500) do
     t.boolean "seen_by_mentor", default: false, null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.integer "moderation_status", limit: 2, default: 1, null: false
     t.index ["discussion_id"], name: "index_mentor_discussion_posts_on_discussion_id"
     t.index ["iteration_id"], name: "index_mentor_discussion_posts_on_iteration_id"
     t.index ["user_id"], name: "index_mentor_discussion_posts_on_user_id"
@@ -765,6 +766,7 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_06_234500) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.boolean "external", default: false, null: false
+    t.integer "moderation_status", limit: 2, default: 1, null: false
     t.index ["exercise_id", "status"], name: "index_mentor_requests_on_exercise_id_and_status"
     t.index ["exercise_id"], name: "index_mentor_requests_on_exercise_id"
     t.index ["solution_id"], name: "index_mentor_requests_on_solution_id"
@@ -824,6 +826,59 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_06_234500) do
     t.index ["track_id"], name: "index_metrics_on_track_id"
     t.index ["type", "track_id", "occurred_at"], name: "index_metrics_on_type_and_track_id_and_occurred_at"
     t.index ["uniqueness_key"], name: "index_metrics_on_uniqueness_key", unique: true
+  end
+
+  create_table "moderation_actions", force: :cascade do |t|
+    t.bigint "actor_id", null: false
+    t.bigint "user_id", null: false
+    t.string "subject_type"
+    t.bigint "subject_id"
+    t.string "action", null: false
+    t.text "reason"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["actor_id"], name: "index_moderation_actions_on_actor_id"
+    t.index ["subject_type", "subject_id"], name: "index_moderation_actions_on_subject"
+    t.index ["user_id"], name: "index_moderation_actions_on_user_id"
+  end
+
+  create_table "moderation_checks", force: :cascade do |t|
+    t.bigint "user_id", null: false
+    t.string "record_type"
+    t.bigint "record_id"
+    t.integer "result_status", limit: 2, null: false
+    t.jsonb "scores", null: false
+    t.string "flagged_question"
+    t.datetime "created_at", null: false
+    t.index ["record_type", "record_id"], name: "index_moderation_checks_on_record"
+    t.index ["user_id"], name: "index_moderation_checks_on_user_id"
+  end
+
+  create_table "moderation_items", force: :cascade do |t|
+    t.string "subject_type", null: false
+    t.bigint "subject_id", null: false
+    t.string "record_type"
+    t.bigint "record_id"
+    t.bigint "user_id", null: false
+    t.bigint "reporter_id"
+    t.bigint "resolved_by_id"
+    t.integer "source", limit: 2, null: false
+    t.integer "state", limit: 2, default: 0, null: false
+    t.string "resolution"
+    t.string "flagged_question"
+    t.decimal "score", precision: 5, scale: 4
+    t.text "reason"
+    t.text "content_snapshot"
+    t.string "context"
+    t.datetime "resolved_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["reporter_id", "source", "created_at"], name: "index_moderation_items_on_reporter_source_created"
+    t.index ["reporter_id"], name: "index_moderation_items_on_reporter_id"
+    t.index ["resolved_by_id"], name: "index_moderation_items_on_resolved_by_id"
+    t.index ["state", "id"], name: "index_moderation_items_on_state_and_id"
+    t.index ["subject_type", "subject_id"], name: "index_moderation_items_on_subject"
+    t.index ["user_id"], name: "index_moderation_items_on_user_id"
   end
 
   create_table "oauth_access_grants", force: :cascade do |t|
@@ -1050,6 +1105,7 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_06_234500) do
     t.datetime "created_at", precision: 0, null: false
     t.datetime "updated_at", precision: 0, null: false
     t.string "uuid", limit: 255, null: false
+    t.integer "moderation_status", limit: 2, default: 1, null: false
     t.index ["solution_id"], name: "fk_rails_f34a457d42"
     t.index ["user_id"], name: "index_solution_comments_on_user_id"
     t.index ["uuid"], name: "index_solution_comments_on_uuid", unique: true
@@ -1613,7 +1669,10 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_06_234500) do
     t.datetime "read_at", precision: 0
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.string "moderated_content_type"
+    t.bigint "moderated_content_id"
     t.index ["exercise_id"], name: "index_user_notifications_on_exercise_id"
+    t.index ["moderated_content_type", "moderated_content_id"], name: "idx_user_notifications_on_moderated_content"
     t.index ["track_id"], name: "index_user_notifications_on_track_id"
     t.index ["type", "user_id"], name: "index_user_notifications_on_type_and_user_id"
     t.index ["uniqueness_key"], name: "index_user_notifications_on_uniqueness_key", unique: true
@@ -1827,11 +1886,13 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_06_234500) do
     t.integer "version", limit: 2, default: 0, null: false
     t.datetime "shadow_banned_at"
     t.bigint "shadow_banned_by_id"
+    t.integer "moderation_status", limit: 2, default: 0, null: false
     t.index "lower((handle)::text) text_pattern_ops", name: "index_users_on_lower_handle_pattern", include: ["id", "handle"]
     t.index ["confirmation_token"], name: "index_users_on_confirmation_token", unique: true
     t.index ["created_at"], name: "index_users_on_created_at"
     t.index ["email"], name: "index_users_on_email", unique: true
     t.index ["handle"], name: "index_users_on_handle", unique: true
+    t.index ["moderation_status"], name: "index_users_on_moderation_status", where: "(moderation_status <> 0)"
     t.index ["provider", "uid"], name: "index_users_on_provider_and_uid", unique: true
     t.index ["reputation"], name: "index_users_on_reputation"
     t.index ["reset_password_token"], name: "index_users_on_reset_password_token", unique: true
@@ -1907,6 +1968,12 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_06_234500) do
   add_foreign_key "mentor_testimonials", "mentor_discussions", column: "discussion_id"
   add_foreign_key "mentor_testimonials", "users", column: "mentor_id"
   add_foreign_key "mentor_testimonials", "users", column: "student_id"
+  add_foreign_key "moderation_actions", "users"
+  add_foreign_key "moderation_actions", "users", column: "actor_id"
+  add_foreign_key "moderation_checks", "users"
+  add_foreign_key "moderation_items", "users"
+  add_foreign_key "moderation_items", "users", column: "reporter_id"
+  add_foreign_key "moderation_items", "users", column: "resolved_by_id"
   add_foreign_key "oauth_access_grants", "oauth_applications", column: "application_id"
   add_foreign_key "oauth_access_tokens", "oauth_applications", column: "application_id"
   add_foreign_key "partner_adverts", "partners"

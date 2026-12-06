@@ -31,6 +31,7 @@ class Mentor::Request::Create
       request.save!
     end
 
+    Moderation::Moderate.(request)
     log_metric!(request)
     request
   end

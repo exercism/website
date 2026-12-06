@@ -12,6 +12,8 @@ class Mentor::Discussion::ReplyByMentor
       seen_by_mentor: true
     )
 
+    Moderation::Moderate.(discussion_post)
+
     Mentor::Discussion::AwaitingStudent.(discussion)
 
     Submission::Representation::UpdateMentor.defer(iteration.submission)

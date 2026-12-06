@@ -20,7 +20,7 @@ class LocaleRoutesTest < ActionDispatch::IntegrationTest
       [:post, "/hu/webhooks/push_updates"],
       [:get, "/hu/discourse/sso"],
       [:get, "/hu/admin"],
-      [:get, "/hu/moderation/shadow_banned_users"],
+      [:get, "/hu/moderation/users"],
       [:get, "/hu/challenges/48in24"],
       [:get, "/hu/bootcamp"],
       [:get, "/hu/courses"],

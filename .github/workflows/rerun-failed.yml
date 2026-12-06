@@ -12,17 +12,17 @@ jobs:
     runs-on: ubuntu-22.04
     if: ${{ github.event.workflow_run.conclusion == 'failure' }}
     steps:
-      - name: Check if OpenSearch failed to start
-        id: check-opensearch
+      - name: Check if the services failed to start
+        id: check-services
         run: |
           jobs=$(gh api ${{ github.event.workflow_run.jobs_url }})
-          failed=$(echo "${jobs}" | jq '.jobs | any(.steps | any((.name == "Wait for open search to become ready" or .name == "Setup Exercism services") and .conclusion == "failure"))')
+          failed=$(echo "${jobs}" | jq '.jobs | any(.steps | any(.name == "Setup Exercism services" and .conclusion == "failure"))')
           echo "failed=${failed}" >> "$GITHUB_OUTPUT"
         env:
           GH_TOKEN: ${{ github.token }}
 
       - name: Rerun job
-        if: ${{ steps.check-opensearch.outputs.failed == 'true' }}
+        if: ${{ steps.check-services.outputs.failed == 'true' }}
         run: |
           gh api --method POST ${{ github.event.workflow_run.rerun_url }}
         env:

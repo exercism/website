@@ -34,7 +34,6 @@
 
   ```bash
   docker run -dp 3042:8080 -p 3040:4566 -p 3041:4566 localstack/localstack:2.3.2
-  docker run -dp 9200:9200 -e "discovery.type=single-node" opensearchproject/opensearch:2.11.0
   ```
 
 - Run Exercism-specific setup:
@@ -82,7 +81,7 @@ Use `./bin/dev` to orchestrate all services:
 This script automatically:
 
 - Clears built assets
-- Starts required Docker services (LocalStack and OpenSearch)
+- Starts required Docker services (LocalStack)
 - Installs JavaScript dependencies
 - Runs all services via Procfile.dev using hivemind
 

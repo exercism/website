@@ -359,7 +359,6 @@ GEM
     mocha (3.1.0)
       ruby2_keywords (>= 0.0.5)
     msgpack (1.8.7)
-    multi_json (1.21.2)
     multi_xml (0.9.1)
       bigdecimal (>= 3.1, < 5)
     multipart-post (2.4.1)
@@ -415,9 +414,6 @@ GEM
       actionpack (>= 4.2)
       omniauth (~> 2.0)
     open3 (0.2.1)
-    opensearch-ruby (3.4.0)
-      faraday (>= 1.0, < 3)
-      multi_json (>= 1.0)
     orm_adapter (0.5.0)
     ostruct (0.6.3)
     parallel (2.3.0)
@@ -778,7 +774,6 @@ DEPENDENCIES
   omniauth-discord
   omniauth-github
   omniauth-rails_csrf_protection
-  opensearch-ruby
   ostruct
   pg (~> 1.5)
   posthog-ruby

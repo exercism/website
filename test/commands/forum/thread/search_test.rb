@@ -106,7 +106,7 @@ class Forum::Thread::SearchTest < ActiveSupport::TestCase
     assert_equal 1, matches[@title_match.id].number
   end
 
-  test "limits matches to the days between after and before, both included" do
+  test "limits matches to the days from the start of after to the start of before" do
     # @title_match and @post_match are today. Move them and their posts.
     day = lambda { |thread, date|
       thread.update_columns(created_at: date.noon)
@@ -120,9 +120,10 @@ class Forum::Thread::SearchTest < ActiveSupport::TestCase
     assert_equal [@post_match], Forum::Thread::Search.("borrow checker", after: Date.new(2026, 12, 2)).to_a
     assert_equal [@post_match], Forum::Thread::Search.("borrow checker", after: Date.new(2026, 12, 3)).to_a
     assert_equal [@title_match], Forum::Thread::Search.("borrow checker", before: Date.new(2026, 12, 2)).to_a
-    assert_equal [@title_match], Forum::Thread::Search.("borrow checker", before: Date.new(2026, 12, 1)).to_a
+    assert_empty Forum::Thread::Search.("borrow checker", before: Date.new(2026, 12, 1)).to_a
     assert_equal [@post_match],
-      Forum::Thread::Search.("borrow checker", after: Date.new(2026, 12, 3), before: Date.new(2026, 12, 3)).to_a
+      Forum::Thread::Search.("borrow checker", after: Date.new(2026, 12, 3), before: Date.new(2026, 12, 4)).to_a
+    assert_empty Forum::Thread::Search.("borrow checker", after: Date.new(2026, 12, 3), before: Date.new(2026, 12, 3)).to_a
     assert_empty Forum::Thread::Search.("borrow checker", after: Date.new(2026, 12, 4)).to_a
   end
 

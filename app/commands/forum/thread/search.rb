@@ -19,7 +19,8 @@
 # that same post. A filter about threads (category, track, status and so on)
 # applies to the thread.
 #
-# `after` and `before` are dates, and both days are included. They limit the
+# `after` and `before` are dates. The search starts at the beginning of the
+# `after` day and stops at the beginning of the `before` day. They limit the
 # match to the posts written in that period, and to titles of threads started
 # in it. A thread whose opening post is outside the period still matches on a
 # later post inside it. `category`, `track` and `resolved` filter the same way
@@ -168,7 +169,7 @@ class Forum::Thread::Search
   def date_conditions(column)
     conditions = ["TRUE"]
     conditions << ApplicationRecord.sanitize_sql_array(["#{column} >= ?", search.after.beginning_of_day]) if search.after
-    conditions << ApplicationRecord.sanitize_sql_array(["#{column} < ?", (search.before + 1.day).beginning_of_day]) if search.before
+    conditions << ApplicationRecord.sanitize_sql_array(["#{column} < ?", search.before.beginning_of_day]) if search.before
     conditions
   end
 end

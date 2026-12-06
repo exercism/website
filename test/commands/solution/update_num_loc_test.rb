@@ -33,15 +33,4 @@ class Solution::UpdateNumLocTest < ActiveSupport::TestCase
 
     assert_equal 0, solution.num_loc
   end
-
-  test "resync solution to search index when set as oldest solution of exercise representation" do
-    exercise = create :concept_exercise
-    oldest_solution = create(:concept_solution, exercise:, num_loc: 2)
-    create :iteration, solution: oldest_solution, num_loc: 5
-    representation = create :exercise_representation, exercise:, oldest_solution_id: oldest_solution.id
-
-    Exercise::Representation::SyncToSearchIndex.expects(:defer).with(representation)
-
-    Solution::UpdateNumLoc.(oldest_solution)
-  end
 end

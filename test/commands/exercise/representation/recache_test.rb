@@ -8,7 +8,6 @@ class Exercise::Representation::RecacheTest < ActiveSupport::TestCase
     create :concept_solution, :published, published_exercise_representation: representation
 
     Exercise::Representation::UpdateNumSubmissions.expects(:defer).with(representation)
-    Exercise::Representation::SyncToSearchIndex.expects(:defer).with(representation)
 
     Exercise::Representation::Recache.(representation)
   end
@@ -17,7 +16,6 @@ class Exercise::Representation::RecacheTest < ActiveSupport::TestCase
     representation = create(:exercise_representation)
 
     Exercise::Representation::UpdateNumSubmissions.expects(:defer).never
-    Exercise::Representation::SyncToSearchIndex.expects(:defer).never
 
     Exercise::Representation::Recache.(representation)
   end
@@ -26,7 +24,6 @@ class Exercise::Representation::RecacheTest < ActiveSupport::TestCase
     representation = create(:exercise_representation)
 
     Exercise::Representation::UpdateNumSubmissions.expects(:defer).with(representation)
-    Exercise::Representation::SyncToSearchIndex.expects(:defer).with(representation)
 
     Exercise::Representation::Recache.(representation, force: true)
   end

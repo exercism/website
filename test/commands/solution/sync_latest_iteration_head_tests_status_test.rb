@@ -25,7 +25,6 @@ class Solution::SyncLatestIterationHeadTestsStatusTest < ActiveSupport::TestCase
     user_track = create :user_track, user: submission.user, track: submission.track, last_touched_at: time
 
     Solution::AutoUpdateToLatestExerciseVersion.stubs(:call) # Stop an unrelated sync
-    Solution::SyncToSearchIndex.expects(:defer).with(submission.solution)
 
     assert Solution::SyncLatestIterationHeadTestsStatus.(solution)
 

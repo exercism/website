@@ -3,8 +3,6 @@ class Document < ApplicationRecord
   extend FriendlyId
   include HasTranslatedMetadata
 
-  OPENSEARCH_INDEX = "#{Rails.env}-documents".freeze
-
   disable_sti!
 
   friendly_id :slug, use: [:history]
@@ -12,14 +10,6 @@ class Document < ApplicationRecord
   belongs_to :track, optional: true
 
   scope :sorted, -> { order(:position) }
-
-  after_save_commit do
-    Document::SyncToSearchIndex.defer(self)
-  end
-
-  after_destroy_commit do
-    Document::RemoveFromSearchIndex.defer(id)
-  end
 
   def title = translated_metadata(translation_metadata_unit_id(:title), super)
   def blurb = translated_metadata(translation_metadata_unit_id(:blurb), super)

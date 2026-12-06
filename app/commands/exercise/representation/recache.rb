@@ -16,11 +16,6 @@ class Exercise::Representation::Recache
     if representation_changed? || last_submitted_at || force
       Exercise::Representation::UpdateNumSubmissions.defer(representation)
     end
-
-    # If the representation has changed then resync it, else don't waste the cycles.
-    if representation_changed? || force
-      Exercise::Representation::SyncToSearchIndex.defer(representation)
-    end
   end
   # rubocop:enable Style/IfUnlessModifier
   # rubocop:enable Style/GuardClause

@@ -31,7 +31,6 @@ class UserTrack::Reset
     )
     user_track.reset_summary!
     User::ReputationTokens::PublishedSolutionToken.where(user:, track:).destroy_all
-    Solution::RemoveUserSolutionsForTrackFromSearchIndex.defer(user.id, track.id)
     published_exercise_representations.each do |representation|
       Exercise::Representation::Recache.defer(representation, wait: 10.seconds)
     end

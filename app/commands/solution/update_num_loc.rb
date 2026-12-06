@@ -15,7 +15,6 @@ class Solution::UpdateNumLoc
     return if num_loc == solution.num_loc
 
     solution.update!(num_loc:)
-    resync_representation_to_search_index!
   end
 
   private
@@ -26,11 +25,5 @@ class Solution::UpdateNumLoc
   memoize
   def iteration
     solution.latest_published_iteration || solution.latest_iteration
-  end
-
-  def resync_representation_to_search_index!
-    Exercise::Representation.where(oldest_solution: solution).find_each do |representation|
-      Exercise::Representation::SyncToSearchIndex.defer(representation)
-    end
   end
 end

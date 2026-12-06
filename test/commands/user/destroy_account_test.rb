@@ -36,34 +36,4 @@ class User::DestroyAccountTest < ActiveSupport::TestCase
 
     User::DestroyAccount.(user)
   end
-
-  test "removes their solutions from the index" do
-    Solution::PublishIteration.any_instance.stubs(:call)
-
-    create :user, :ghost
-
-    user = create :user
-    solution = create(:practice_solution, user:)
-    submission = create(:submission, solution:)
-    create(:iteration, solution:, submission:)
-    ut = create :user_track, track: solution.track
-
-    # Run this to clear out all the jobs above
-    perform_enqueued_jobs
-
-    perform_enqueued_jobs do
-      Solution::Publish.(solution, ut, 1)
-    end
-    sleep(1) # It takes a second for cloudsearch to actually update its index
-    refute_nil get_opensearch_doc(Solution::OPENSEARCH_INDEX, solution.id)
-
-    # Don't wrap perform_enqueued_jobs around this, do it afterwards
-    # and sleep for 0.1 to ensure that user is actually deleted etc
-    # before the enqueueed jobs runs.
-    User::DestroyAccount.(user)
-    sleep(0.1)
-
-    perform_enqueued_jobs
-    assert_nil get_opensearch_doc(Solution::OPENSEARCH_INDEX, solution.id)
-  end
 end

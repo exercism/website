@@ -128,8 +128,7 @@ if ENV["EXERCISM_CI"]
       # uses lots of ports on localhost for thesystem tests
       "127.0.0.1",
       "chromedriver.storage.googleapis.com",
-      "127.0.0.1:#{ENV['AWS_PORT']}",
-      "127.0.0.1:#{ENV['OPENSEARCH_PORT']}"
+      "127.0.0.1:#{ENV['AWS_PORT']}"
     ]
   )
 else
@@ -139,23 +138,11 @@ else
       # uses lots of ports on localhost for thesystem tests
       "127.0.0.1",
       "chromedriver.storage.googleapis.com",
-      "localhost:3040", "localhost:9200",
-      "aws", "opensearch"
+      "localhost:3040",
+      "aws"
     ]
   )
 end
-
-# Setup our indexes once (we'll keep them clear in teardowns)
-opensearch = Exercism.opensearch_client
-[
-  Document::OPENSEARCH_INDEX,
-  Solution::OPENSEARCH_INDEX,
-  Exercise::Representation::OPENSEARCH_INDEX
-].map do |index|
-  opensearch.indices.delete(index:) if opensearch.indices.exists(index:)
-  opensearch.indices.create(index:)
-end
-Exercism::TOUCHED_OPENSEARCH_INDEXES = [] # rubocop:disable Style/MutableConstant
 
 class ActionMailer::TestCase
   def assert_email(email, to, subject, fixture, bulk: false) # rubocop:disable Lint/UnusedMethodArgument
@@ -207,7 +194,6 @@ class ActiveSupport::TestCase
   end
 
   teardown do
-    reset_opensearch!
     remove_s3_icons_manifest!
 
     Bullet.perform_out_of_channel_notifications if Bullet.notification?
@@ -495,39 +481,6 @@ class ActiveSupport::TestCase
       bucket:,
       key:
     ).body.read
-  end
-
-  ######################
-  # OpenSearch Helpers #
-  ######################
-  def reset_opensearch!
-    return unless Exercism::TOUCHED_OPENSEARCH_INDEXES.present?
-
-    OpenSearch::Client.unstub(:new)
-    Exercism.unstub(:opensearch_client)
-    opensearch = Exercism.opensearch_client
-
-    Exercism::TOUCHED_OPENSEARCH_INDEXES.map do |index|
-      opensearch.indices.delete(index:) if opensearch.indices.exists(index:)
-      opensearch.indices.create(index:)
-    end
-    Exercism::TOUCHED_OPENSEARCH_INDEXES.clear
-  end
-
-  def get_opensearch_doc(index, id)
-    Exercism.opensearch_client.get(index:, id:)
-  rescue OpenSearch::Transport::Transport::Errors::NotFound
-    nil
-  end
-
-  def wait_for_opensearch_to_be_synced
-    # Wait for enqueued jobs to finish as opensearch is always updated from within jobs
-    perform_enqueued_jobs
-
-    # Force an index refresh to ensure there are no concurrent actions in the background
-    Exercism::TOUCHED_OPENSEARCH_INDEXES.each do |index|
-      Exercism.opensearch_client.indices.refresh(index:)
-    end
   end
 
   def perform_enqueued_jobs_until_empty

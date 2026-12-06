@@ -1,12 +1,19 @@
 require 'zip'
 
-# Builds a zip of a user's latest code for every bootcamp exercise they have
-# submitted to. Each file sits in a folder named after its project and is named
+# Builds a zip of the code a user has written in the bootcamp: their latest
+# code for every exercise they have submitted to, and their custom functions.
+# Each file sits in a folder named after its project and is named
 # after the exercise slug (e.g. string-puzzles/pangram.jiki). Exercises with no
 # project go in the zip root. CSS and frontend exercises store HTML, CSS and JS
 # together, so they become one file per part (e.g. coffee-links.html and
 # coffee-links.css).
-class Bootcamp::Solution::ExportToZip
+#
+# Custom functions go in custom-functions/<short_name>.jiki. A function that
+# still has an empty body is skipped, which covers predefined functions
+# (stubs created for every user, with the tests set by us) that the student has
+# not filled in yet. Predefined functions the student has implemented are
+# included, as that code is theirs.
+class Bootcamp::ExportUserData
   include Mandate
   extend Mandate::Memoize
 
@@ -26,9 +33,55 @@ class Bootcamp::Solution::ExportToZip
 
   private
   def files
+    solution_files + custom_function_files
+  end
+
+  def solution_files
     solutions.flat_map do |solution|
       files_for(solution.exercise, solution_code(solution), path_base_for(solution.exercise))
     end
+  end
+
+  def custom_function_files
+    used_names = Set.new
+    custom_functions.map do |function|
+      ["custom-functions/#{unique_name(function.short_name, used_names)}.jiki", custom_function_content(function)]
+    end
+  end
+
+  memoize
+  def custom_functions
+    user.bootcamp_custom_functions.order(:id).reject { |function| empty_body?(function.code) }
+  end
+
+  # Matches code such as "function my#name with a, b do\n\n\nend".
+  def empty_body?(code) = code.to_s.match?(/\Afunction\b[^\n]*?\bdo\s*end\s*\z/m)
+
+  # Turns anything that isn't a letter, number, underscore or dash into an
+  # underscore. Empty names become "function", and repeats get -2, -3, etc.
+  def unique_name(short_name, used_names)
+    base = short_name.gsub(/[^A-Za-z0-9_-]/, "_").gsub(/\A[._]+|\.+\z/, "").presence || "function"
+    name = base
+    counter = 1
+    name = "#{base}-#{counter += 1}" while used_names.include?(name.downcase)
+    used_names << name.downcase
+    name
+  end
+
+  # The description, dependencies and tests go in a comment header, so the
+  # file stays a single readable .jiki file.
+  def custom_function_content(function)
+    header = []
+    header << "Description: #{function.description}" if function.description.present?
+    header << "Depends on: #{Array(function.depends_on).join(', ')}" if function.depends_on.present?
+    header << "Tests:" << test_lines(function) if function.tests.present?
+    return function.code if header.empty?
+
+    "#{header.flatten.map { |line| "// #{line}".rstrip }.join("\n")}\n\n#{function.code}"
+  end
+
+  def test_lines(function)
+    function.tests.map { |test| "  #{function.name}(#{test[:args]}) should return #{test[:expected]}" }
   end
 
   memoize

@@ -140,6 +140,15 @@ Rack::Attack.throttle("Unauthenticated crawling of expensive endpoints", limit: 
   "unauthenticated-crawl|#{req.client_ip}"
 end
 
+# The forum bar's search dropdown sends a request as someone types, so people
+# on a shared network share this limit.
+Rack::Attack.throttle('API - forum quick search', limit: 90, period: 1.minute) do |req|
+  next unless req.get?
+  next unless req.normalised_path.starts_with?('/api/v2/forum/search/quick')
+
+  req.client_ip
+end
+
 FORUM_DELETE_ROUTES = %w[api/forum/threads#destroy api/forum/posts#destroy api/forum/threads/resolutions#destroy].freeze
 
 api_non_get_limit_proc = proc do |req|

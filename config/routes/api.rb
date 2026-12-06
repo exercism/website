@@ -60,6 +60,7 @@ namespace :api do
 
       resources :categories, only: [:index]
       get "search" => "search#index"
+      get "search/quick" => "quick_search#index", as: :quick_search
 
       resources :drafts, only: %i[update destroy], param: :key
       resources :uploads, only: [:create]

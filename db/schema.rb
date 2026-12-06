@@ -1901,7 +1901,7 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_06_203615) do
     t.index ["created_at"], name: "index_users_on_created_at"
     t.index ["email"], name: "index_users_on_email", unique: true
     t.index ["handle"], name: "index_users_on_handle", unique: true
-    t.index ["moderation_status"], name: "index_users_on_moderation_status"
+    t.index ["moderation_status"], name: "index_users_on_moderation_status", where: "(moderation_status <> 0)"
     t.index ["provider", "uid"], name: "index_users_on_provider_and_uid", unique: true
     t.index ["reputation"], name: "index_users_on_reputation"
     t.index ["reset_password_token"], name: "index_users_on_reset_password_token", unique: true

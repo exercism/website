@@ -10,8 +10,8 @@ InertiaRails.configure do |config|
   # because ViteRuby.digest reads every file under app/javascript.
   config.version = ViteRuby.digest
 
-  # Server-side rendering is off unless a controller turns it on with
-  # inertia_ssr! (see InertiaConcern). The Puma plugin in config/puma.rb runs
+  # Server-side rendering is off unless the page object being rendered turns
+  # it on with ssr? (see Inertia::Page and InertiaConcern). The Puma plugin in config/puma.rb runs
   # the SSR server, built into vite-ssr by bin/vite build --ssr.
   # Tests never render on the server: an empty list means no bundle is found.
   # The tests that check SSR stand in for the server themselves.
@@ -62,4 +62,10 @@ end
 # the gem's module, whatever order they load in.
 ActiveSupport.on_load(:action_controller_base) do
   private def forgery_protection_header_only? = true
+end
+
+# A controller renders a page object from app/inertia with
+# render inertia_page: Inertia::Editor.new(solution)
+ActiveSupport.on_load(:action_controller_base) do
+  ActionController::Renderers.add(:inertia_page) { |page, _options| render_inertia_page(page) }
 end

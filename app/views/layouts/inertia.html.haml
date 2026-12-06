@@ -1,5 +1,5 @@
 -#
-  The layout for every page rendered with Inertia (see InertiaConcern). It is
+  The layout for every page rendered with Inertia (see Inertia::Page). It is
   the application layout, with the Inertia root where the tf-main turbo frame
   would be.
 
@@ -41,7 +41,7 @@
   %body{ class: body_class, data: { turbo: "false" } }
     -#
       A page that fills the window leaves out the site header and footer
-      (see InertiaConcern#render_inertia).
+      (see Inertia::Page#site_chrome?).
     - if local_assigns.fetch(:site_chrome, true)
       = render ViewComponents::SiteHeader.new
 

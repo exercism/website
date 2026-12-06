@@ -1,15 +1,25 @@
-# The props for the exercise editor (pages/Tracks/Exercises/Edit.tsx), for the
-# student editor and the maintainers' experimental editor.
-class AssembleEditor
-  include Mandate
-
+# The exercise editor (pages/Tracks/Exercises/Edit.tsx), for the student
+# editor and the maintainers' experimental editor. The server renders a
+# skeleton of the editor, which the browser shows while the editor's
+# JavaScript loads.
+class Inertia::Editor < Inertia::Page
   # experimental opts this editor in to features that are not ready for
   # students. It is false for the real editor, and true only on the
   # maintainers' page that exists to try them - so work behind the flag can
   # ship without touching what students use.
-  initialize_with :solution, experimental: false
+  def initialize(solution, experimental: false)
+    super()
 
-  def call
+    @solution = solution
+    @experimental = experimental
+  end
+
+  def component = "Tracks/Exercises/Edit"
+  def stylesheets = %w[editor track]
+  def ssr? = true
+  def site_chrome? = false
+
+  def props
     {
       default_submissions: submissions,
       default_files: SerializeEditorFiles.(solution.files_for_editor),
@@ -80,11 +90,13 @@ class AssembleEditor
         median_wait_time: track.median_wait_time
       },
       show_deep_dive_video: show_deep_dive_video?,
-      local_test_runner:
+      local_test_runner: raw_keys(local_test_runner)
     }
   end
 
   private
+  attr_reader :solution, :experimental
+
   delegate :exercise, to: :solution
 
   # TODO: clean this up, and maybe enough to get the latest iteration?

@@ -23,16 +23,16 @@
 # Turbo or Inertia visit swaps the page inside the existing document, so the
 # document keeps whatever isolation it was loaded with. Any action using this
 # must therefore make both do a full page load. The Inertia layout's
-# turbo-visit-control tag handles Turbo, and RenderEditorConcern#render_editor
-# handles Inertia.
+# turbo-visit-control tag handles Turbo, and cross_origin_isolate! answers an
+# Inertia visit with a 409, which tells Inertia to load the URL in full.
 module CrossOriginIsolation
   extend ActiveSupport::Concern
 
   private
   def cross_origin_isolate!
+    return inertia_location(request.original_url) if request.inertia?
+
     response.set_header("Cross-Origin-Opener-Policy", "same-origin")
     response.set_header("Cross-Origin-Embedder-Policy", "require-corp")
   end
-
-  def cross_origin_isolated? = response.headers.key?("Cross-Origin-Opener-Policy")
 end

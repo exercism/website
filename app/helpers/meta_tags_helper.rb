@@ -26,7 +26,7 @@ module MetaTagsHelper
 
   # The canonical URL for this request, given the one the page names. On a
   # page that names none, a locale-scoped route uses its own URL. Inertia
-  # pages call this through InertiaConcern#page_meta.
+  # pages call this through Inertia::Page#meta.
   def canonical_url_for(url)
     if url.nil?
       return unless locale_scoped_route?

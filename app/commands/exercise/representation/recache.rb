@@ -41,6 +41,9 @@ class Exercise::Representation::Recache
     representation.update!(attrs)
   end
 
+  # Memoized because prestigious_solution_and_reputation falls back to it,
+  # so update_model! would otherwise run the same query twice.
+  memoize
   def oldest_solution
     representation.published_solutions.
       where.not(user_id: User::GHOST_USER_ID).

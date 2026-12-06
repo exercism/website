@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.2].define(version: 2026_12_06_203615) do
+ActiveRecord::Schema[7.2].define(version: 2026_12_06_213216) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "citext"
   enable_extension "plpgsql"
@@ -1134,8 +1134,8 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_06_203615) do
     t.index ["exercise_id", "status"], name: "index_solutions_on_exercise_id_and_status"
     t.index ["exercise_id"], name: "fk_rails_8c0841e614"
     t.index ["public_uuid"], name: "solutions_public_uuid"
+    t.index ["published_exercise_representation_id", "status", "id"], name: "index_solutions_er_oldest", where: "(published_exercise_representation_id IS NOT NULL)"
     t.index ["published_exercise_representation_id", "status", "user_id"], name: "index_solutions_er_lookup"
-    t.index ["published_exercise_representation_id"], name: "index_solutions_on_published_exercise_representation_id"
     t.index ["published_iteration_id"], name: "fk_rails_16788386df"
     t.index ["unique_key"], name: "index_solutions_on_unique_key", unique: true
     t.index ["user_id", "exercise_id"], name: "index_solutions_on_user_id_and_exercise_id"

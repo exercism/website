@@ -14,6 +14,11 @@ class Exercise::Representation::CreateOrUpdate
       rep.ast = ast
       rep.mapping = mapping
       rep.last_submitted_at = last_submitted_at
+
+      # The column defaults to 1. UpdateNumSubmissions treats a positive
+      # count as proof that a submission has passed, so a new representation
+      # has to start at 0 until it has one.
+      rep.num_submissions = 0
     end
 
     # Do this straight away before anything else

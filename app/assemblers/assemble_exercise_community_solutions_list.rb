@@ -3,7 +3,7 @@ class AssembleExerciseCommunitySolutionsList
 
   initialize_with :exercise, :params
 
-  def self.permitted_params = %i[page order]
+  def self.permitted_params = %i[page order criteria]
 
   def call
     SerializePaginatedCollection.(
@@ -20,7 +20,8 @@ class AssembleExerciseCommunitySolutionsList
     Solution::SearchViaRepresentations.(
       exercise,
       page: params[:page],
-      order: params[:order]
+      order: params[:order],
+      criteria: params[:criteria]
     )
   end
 end

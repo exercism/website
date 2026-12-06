@@ -12,13 +12,15 @@ module API
       Solution::SearchViaRepresentations.expects(:call).with(
         exercise,
         page: '5',
-        order: "newest"
+        order: "newest",
+        criteria: "author"
       ).returns(Solution.page(1))
 
       get api_track_exercise_community_solutions_path(
         track, exercise,
         page: 5,
-        order: "newest"
+        order: "newest",
+        criteria: "author"
       ), headers: @headers, as: :json
 
       assert_response :ok

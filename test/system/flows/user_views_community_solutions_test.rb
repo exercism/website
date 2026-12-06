@@ -31,6 +31,41 @@ module Flows
       assert_text "to Strings in Ruby"
     end
 
+    test "searches community solutions by username" do
+      user = create :user
+      author = create :user, handle: "author1"
+      other_author = create :user, handle: "writer2"
+      ruby = create :track, title: "Ruby"
+      exercise = create :practice_exercise, track: ruby
+      exercise_representation_1 = create(:exercise_representation, exercise:)
+      exercise_representation_2 = create(:exercise_representation, exercise:)
+
+      [[author, exercise_representation_1], [other_author, exercise_representation_2]].each do |solution_author, representation|
+        solution = create :concept_solution, exercise:, published_at: 2.days.ago, user: solution_author,
+          git_important_files_hash: exercise.git_important_files_hash,
+          published_iteration_head_tests_status: :passed,
+          published_exercise_representation: representation
+        submission = create :submission, solution:, tests_status: :passed
+        create :submission_representation, submission:, ast: representation.ast
+        create :submission_file, submission:, filename: "main.rb", content: "def main; end"
+        create(:iteration, solution:, submission:)
+      end
+
+      perform_enqueued_jobs do
+        Exercise::Representation::Recache.(exercise_representation_1)
+        Exercise::Representation::Recache.(exercise_representation_2)
+      end
+
+      use_capybara_host do
+        sign_in!(user)
+        visit track_exercise_solutions_path(exercise.track, exercise)
+        fill_in "Search by username (min 3 chars)", with: "writ"
+      end
+
+      assert_text "writer2's solution"
+      assert_no_text "author1's solution"
+    end
+
     test "paginates community solutions" do
       Solution::SearchViaRepresentations.stubs(:default_per).returns(1)
       user = create :user

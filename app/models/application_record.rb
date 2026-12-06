@@ -21,26 +21,19 @@ class ApplicationRecord < ActiveRecord::Base
     count
   end
 
-  # Finds rows whose column starts with the term, ignoring case. Suits citext
-  # or other case-insensitive columns that have a btree index.
-  # The range lets Postgres use the index. The ILIKE keeps the result exact,
-  # because the database collation can order characters such as "-" and "_"
-  # differently from their codepoints, which lets a few wrong rows into the
-  # range. ILIKE alone would scan the whole table.
+  # Finds rows whose column starts with the term, ignoring case.
+  # The column needs a matching index, which lets Postgres turn the prefix LIKE
+  # into an index range whatever the database collation is:
+  #
+  #   CREATE INDEX ... ON <table> (lower(<column>::text) text_pattern_ops)
+  #
+  # A plain index on the column cannot be used for this, and neither can ILIKE
+  # on a citext column. The query must use exactly the expression in the index.
   # A blank term matches nothing.
   def self.where_starts_with(column, term)
-    term = term.to_s.downcase
-    return none if term.empty?
+    return none if term.blank?
 
     quoted_column = "#{quoted_table_name}.#{connection.quote_column_name(column)}"
-    where(column => term...prefix_upper_bound(term)).
-      where("#{quoted_column} ILIKE ?", "#{sanitize_sql_like(term)}%")
-  end
-
-  # The smallest string that sorts after every string starting with the term.
-  # We add one to the last character's codepoint. Ruby's String#succ would
-  # carry over instead ("ihz".succ is "iia"), which lets other strings in.
-  def self.prefix_upper_bound(term)
-    term[0...-1] + (term[-1].ord + 1).chr(Encoding::UTF_8)
+    where("lower(#{quoted_column}::text) LIKE ?", "#{sanitize_sql_like(term.to_s.downcase)}%")
   end
 end

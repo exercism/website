@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.2].define(version: 2026_12_06_190502) do
+ActiveRecord::Schema[7.2].define(version: 2026_12_06_203615) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "citext"
   enable_extension "plpgsql"
@@ -1836,6 +1836,7 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_06_190502) do
     t.integer "version", limit: 2, default: 0, null: false
     t.datetime "shadow_banned_at"
     t.bigint "shadow_banned_by_id"
+    t.index "lower((handle)::text) text_pattern_ops", name: "index_users_on_lower_handle_pattern"
     t.index ["confirmation_token"], name: "index_users_on_confirmation_token", unique: true
     t.index ["created_at"], name: "index_users_on_created_at"
     t.index ["email"], name: "index_users_on_email", unique: true

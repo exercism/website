@@ -25,13 +25,15 @@ class ApplicationRecordTest < ActiveSupport::TestCase
     assert_empty starting.("i_z")
   end
 
-  test "prefix_upper_bound adds one to the last character" do
-    assert_equal "ih{", ApplicationRecord.prefix_upper_bound("ihz")
-    assert_equal "ih:", ApplicationRecord.prefix_upper_bound("ih9")
-    assert_equal "ih.", ApplicationRecord.prefix_upper_bound("ih-")
-    assert_equal "ih`", ApplicationRecord.prefix_upper_bound("ih_")
-    assert_equal "ihb", ApplicationRecord.prefix_upper_bound("iha")
-    assert_equal "ih\u00E9", ApplicationRecord.prefix_upper_bound("ih\u00E8")
-    assert_equal "ih\u3042", ApplicationRecord.prefix_upper_bound("ih\u3041")
+  test "where_starts_with uses the lower handle pattern index" do
+    create :user, handle: "ihzed"
+
+    plan = User.transaction do
+      # A table this small would otherwise get a sequential scan.
+      User.connection.execute("SET LOCAL enable_seqscan = off")
+      User.connection.select_values("EXPLAIN #{User.where_starts_with(:handle, 'ihz').to_sql}").join("\n")
+    end
+
+    assert_includes plan, "index_users_on_lower_handle_pattern"
   end
 end

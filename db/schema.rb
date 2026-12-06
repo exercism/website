@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.2].define(version: 2026_12_06_230000) do
+ActiveRecord::Schema[7.2].define(version: 2026_12_06_234500) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "citext"
   enable_extension "plpgsql"
@@ -1230,7 +1230,6 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_06_230000) do
     t.integer "track_id", limit: 2
     t.index ["git_important_files_hash", "submission_id"], name: "submissions-test-runs-git-optimiser-2"
     t.index ["submission_id", "git_important_files_hash"], name: "index_submission_test_run_on_submission_id_and_gifh"
-    t.index ["submission_id", "git_sha"], name: "submissions-test-runs-git-optimiser-3"
     t.index ["submission_id"], name: "index_submission_test_runs_on_submission_id"
     t.index ["tooling_job_id"], name: "index_submission_test_runs_on_tooling_job_id", unique: true
     t.index ["track_id", "id"], name: "index_submission_test_runs_on_track_id_and_id"

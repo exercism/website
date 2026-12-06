@@ -10,41 +10,45 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.1].define(version: 2026_12_05_184527) do
-  create_table "active_storage_attachments", charset: "utf8mb4", collation: "utf8mb4_unicode_ci", force: :cascade do |t|
-    t.string "name", null: false
-    t.string "record_type", null: false
+ActiveRecord::Schema[7.2].define(version: 2026_12_05_184527) do
+  # These are extensions that must be enabled in order to support this database
+  enable_extension "citext"
+  enable_extension "plpgsql"
+
+  create_table "active_storage_attachments", force: :cascade do |t|
+    t.string "name", limit: 255, null: false
+    t.string "record_type", limit: 255, null: false
     t.bigint "record_id", null: false
     t.bigint "blob_id", null: false
-    t.datetime "created_at", precision: nil, null: false
+    t.datetime "created_at", precision: 0, null: false
     t.index ["blob_id"], name: "index_active_storage_attachments_on_blob_id"
     t.index ["record_type", "record_id", "name", "blob_id"], name: "index_active_storage_attachments_uniqueness", unique: true
   end
 
-  create_table "active_storage_blobs", charset: "utf8mb4", collation: "utf8mb4_unicode_ci", force: :cascade do |t|
-    t.string "key", null: false
-    t.string "filename", null: false
-    t.string "content_type"
+  create_table "active_storage_blobs", force: :cascade do |t|
+    t.string "key", limit: 255, null: false
+    t.string "filename", limit: 255, null: false
+    t.string "content_type", limit: 255
     t.text "metadata"
     t.bigint "byte_size", null: false
-    t.string "checksum"
-    t.datetime "created_at", precision: nil, null: false
-    t.string "service_name", null: false
+    t.string "checksum", limit: 255
+    t.datetime "created_at", precision: 0, null: false
+    t.string "service_name", limit: 255, null: false
     t.index ["key"], name: "index_active_storage_blobs_on_key", unique: true
   end
 
-  create_table "active_storage_variant_records", charset: "utf8mb4", collation: "utf8mb4_unicode_ci", force: :cascade do |t|
+  create_table "active_storage_variant_records", force: :cascade do |t|
     t.bigint "blob_id", null: false
-    t.string "variation_digest", null: false
+    t.string "variation_digest", limit: 255, null: false
     t.index ["blob_id", "variation_digest"], name: "index_active_storage_variant_records_uniqueness", unique: true
   end
 
-  create_table "badges", charset: "utf8mb4", collation: "utf8mb4_unicode_ci", force: :cascade do |t|
-    t.string "type", null: false
-    t.string "name", null: false
-    t.string "rarity", null: false
-    t.string "icon", null: false
-    t.string "description", null: false
+  create_table "badges", force: :cascade do |t|
+    t.string "type", limit: 255, null: false
+    t.citext "name", null: false
+    t.string "rarity", limit: 255, null: false
+    t.string "icon", limit: 255, null: false
+    t.string "description", limit: 255, null: false
     t.integer "num_awardees", default: 0, null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
@@ -52,47 +56,47 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_05_184527) do
     t.index ["type"], name: "index_badges_on_type", unique: true
   end
 
-  create_table "blog_posts", charset: "utf8mb4", collation: "utf8mb4_unicode_ci", force: :cascade do |t|
-    t.string "uuid", null: false
-    t.string "slug", null: false
-    t.string "category", null: false
-    t.datetime "published_at", precision: nil, null: false
-    t.string "title", null: false
+  create_table "blog_posts", force: :cascade do |t|
+    t.string "uuid", limit: 255, null: false
+    t.citext "slug", null: false
+    t.string "category", limit: 255, null: false
+    t.datetime "published_at", precision: 0, null: false
+    t.string "title", limit: 255, null: false
     t.string "marketing_copy", limit: 280
-    t.datetime "created_at", precision: nil, null: false
-    t.datetime "updated_at", precision: nil, null: false
-    t.string "image_url"
+    t.datetime "created_at", precision: 0, null: false
+    t.datetime "updated_at", precision: 0, null: false
+    t.string "image_url", limit: 255
     t.text "description"
-    t.string "youtube_id"
+    t.string "youtube_id", limit: 255
     t.bigint "author_id", null: false
     t.index ["author_id"], name: "fk_rails_b88cda424b"
     t.index ["published_at"], name: "index_blog_posts_on_published_at"
     t.index ["slug"], name: "index_blog_posts_on_slug", unique: true
   end
 
-  create_table "bootcamp_concepts", charset: "utf8mb4", collation: "utf8mb4_unicode_ci", force: :cascade do |t|
-    t.string "slug", null: false
+  create_table "bootcamp_concepts", force: :cascade do |t|
+    t.citext "slug", null: false
     t.bigint "parent_id"
     t.integer "level_idx", null: false
     t.boolean "apex", default: false, null: false
-    t.string "title", null: false
+    t.string "title", limit: 255, null: false
     t.text "description", null: false
     t.text "content_markdown", null: false
     t.text "content_html", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
-    t.string "uuid"
+    t.string "uuid", limit: 255
     t.index ["parent_id"], name: "fk_rails_a7c513f5e1"
   end
 
-  create_table "bootcamp_custom_functions", charset: "utf8mb4", collation: "utf8mb4_unicode_ci", force: :cascade do |t|
-    t.string "uuid", null: false
+  create_table "bootcamp_custom_functions", force: :cascade do |t|
+    t.string "uuid", limit: 255, null: false
     t.bigint "user_id", null: false
     t.boolean "active", default: false, null: false
     t.text "code", null: false
     t.text "description", null: false
-    t.text "tests", size: :long, null: false
-    t.string "name", null: false
+    t.text "tests", null: false
+    t.citext "name", null: false
     t.integer "arity", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
@@ -103,18 +107,18 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_05_184527) do
     t.index ["uuid"], name: "index_bootcamp_custom_functions_on_uuid", unique: true
   end
 
-  create_table "bootcamp_drawings", charset: "utf8mb4", collation: "utf8mb4_unicode_ci", force: :cascade do |t|
+  create_table "bootcamp_drawings", force: :cascade do |t|
     t.bigint "user_id", null: false
-    t.string "uuid", null: false
-    t.text "code", size: :medium, null: false
+    t.string "uuid", limit: 255, null: false
+    t.text "code", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
-    t.string "title", null: false
-    t.string "background_slug", default: "none", null: false
+    t.string "title", limit: 255, null: false
+    t.string "background_slug", limit: 255, default: "none", null: false
     t.index ["user_id"], name: "index_bootcamp_drawings_on_user_id"
   end
 
-  create_table "bootcamp_exercise_concepts", charset: "utf8mb4", collation: "utf8mb4_unicode_ci", force: :cascade do |t|
+  create_table "bootcamp_exercise_concepts", force: :cascade do |t|
     t.bigint "exercise_id", null: false
     t.bigint "concept_id", null: false
     t.datetime "created_at", null: false
@@ -123,11 +127,11 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_05_184527) do
     t.index ["exercise_id", "concept_id"], name: "index_bootcamp_exercise_concepts_on_exercise_id_and_concept_id", unique: true
   end
 
-  create_table "bootcamp_exercises", charset: "utf8mb4", collation: "utf8mb4_unicode_ci", force: :cascade do |t|
+  create_table "bootcamp_exercises", force: :cascade do |t|
     t.bigint "project_id"
-    t.string "slug", null: false
+    t.citext "slug", null: false
     t.integer "idx", null: false
-    t.string "title", null: false
+    t.string "title", limit: 255, null: false
     t.text "description", null: false
     t.integer "level_idx", null: false
     t.datetime "created_at", null: false
@@ -140,21 +144,21 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_05_184527) do
     t.index ["project_id"], name: "index_bootcamp_exercises_on_project_id"
   end
 
-  create_table "bootcamp_levels", charset: "utf8mb4", collation: "utf8mb4_unicode_ci", force: :cascade do |t|
+  create_table "bootcamp_levels", force: :cascade do |t|
     t.integer "idx", null: false
-    t.string "title", null: false
+    t.string "title", limit: 255, null: false
     t.text "description", null: false
     t.text "content_markdown", null: false
     t.text "content_html", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
-    t.string "youtube_id"
-    t.string "labs_youtube_id"
+    t.string "youtube_id", limit: 255
+    t.string "labs_youtube_id", limit: 255
   end
 
-  create_table "bootcamp_projects", charset: "utf8mb4", collation: "utf8mb4_unicode_ci", force: :cascade do |t|
-    t.string "slug", null: false
-    t.string "title", null: false
+  create_table "bootcamp_projects", force: :cascade do |t|
+    t.citext "slug", null: false
+    t.string "title", limit: 255, null: false
     t.text "description", null: false
     t.text "introduction_markdown", null: false
     t.text "introduction_html", null: false
@@ -162,17 +166,17 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_05_184527) do
     t.datetime "updated_at", null: false
   end
 
-  create_table "bootcamp_settings", charset: "utf8mb4", collation: "utf8mb4_unicode_ci", force: :cascade do |t|
+  create_table "bootcamp_settings", force: :cascade do |t|
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.integer "level_idx", default: 1, null: false
   end
 
-  create_table "bootcamp_solutions", charset: "utf8mb4", collation: "utf8mb4_unicode_ci", force: :cascade do |t|
+  create_table "bootcamp_solutions", force: :cascade do |t|
     t.bigint "user_id"
     t.bigint "exercise_id"
-    t.string "uuid", null: false
-    t.text "code", size: :medium, null: false
+    t.string "uuid", limit: 255, null: false
+    t.text "code", null: false
     t.datetime "completed_at"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
@@ -185,11 +189,11 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_05_184527) do
     t.index ["user_id"], name: "index_bootcamp_solutions_on_user_id"
   end
 
-  create_table "bootcamp_submissions", charset: "utf8mb4", collation: "utf8mb4_unicode_ci", force: :cascade do |t|
-    t.string "uuid", null: false
+  create_table "bootcamp_submissions", force: :cascade do |t|
+    t.string "uuid", limit: 255, null: false
     t.bigint "solution_id"
     t.integer "status", limit: 2, null: false
-    t.text "code", size: :medium, null: false
+    t.text "code", null: false
     t.text "readonly_ranges", null: false
     t.text "test_results", null: false
     t.datetime "created_at", null: false
@@ -198,7 +202,7 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_05_184527) do
     t.index ["solution_id"], name: "index_bootcamp_submissions_on_solution_id"
   end
 
-  create_table "bootcamp_user_projects", charset: "utf8mb4", collation: "utf8mb4_unicode_ci", force: :cascade do |t|
+  create_table "bootcamp_user_projects", force: :cascade do |t|
     t.bigint "user_id"
     t.bigint "project_id"
     t.integer "status", default: 0, null: false
@@ -209,16 +213,16 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_05_184527) do
     t.index ["user_id"], name: "index_bootcamp_user_projects_on_user_id"
   end
 
-  create_table "community_stories", charset: "utf8mb4", collation: "utf8mb4_unicode_ci", force: :cascade do |t|
+  create_table "community_stories", force: :cascade do |t|
     t.bigint "interviewer_id", null: false
     t.bigint "interviewee_id", null: false
-    t.string "uuid", null: false
-    t.string "slug", null: false
-    t.string "title", null: false
+    t.string "uuid", limit: 255, null: false
+    t.citext "slug", null: false
+    t.string "title", limit: 255, null: false
     t.string "blurb", limit: 280, null: false
-    t.string "thumbnail_url", null: false
-    t.string "image_url", null: false
-    t.string "youtube_id", null: false
+    t.string "thumbnail_url", limit: 255, null: false
+    t.string "image_url", limit: 255, null: false
+    t.string "youtube_id", limit: 255, null: false
     t.integer "length_in_minutes", limit: 2, null: false
     t.datetime "published_at", null: false
     t.datetime "created_at", null: false
@@ -228,24 +232,24 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_05_184527) do
     t.index ["uuid"], name: "index_community_stories_on_uuid", unique: true
   end
 
-  create_table "community_videos", charset: "utf8mb4", collation: "utf8mb4_unicode_ci", force: :cascade do |t|
+  create_table "community_videos", force: :cascade do |t|
     t.bigint "track_id"
     t.bigint "exercise_id"
     t.bigint "author_id"
     t.bigint "submitted_by_id", null: false
     t.integer "status", default: 0, null: false
     t.integer "platform", null: false
-    t.string "title", null: false
-    t.string "url", null: false
-    t.string "watch_id", null: false
-    t.string "embed_id", null: false
-    t.string "channel_name", null: false
-    t.string "thumbnail_url", null: false
+    t.string "title", limit: 255, null: false
+    t.string "url", limit: 255, null: false
+    t.string "watch_id", limit: 255, null: false
+    t.string "embed_id", limit: 255, null: false
+    t.string "channel_name", limit: 255, null: false
+    t.string "thumbnail_url", limit: 255, null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
-    t.string "channel_url", null: false
-    t.string "embed_url", null: false
-    t.datetime "published_at", precision: nil, default: -> { "CURRENT_TIMESTAMP" }, null: false
+    t.string "channel_url", limit: 255, null: false
+    t.string "embed_url", limit: 255, null: false
+    t.datetime "published_at", precision: 0, default: -> { "statement_timestamp()" }, null: false
     t.index ["author_id"], name: "index_community_videos_on_author_id"
     t.index ["exercise_id"], name: "index_community_videos_on_exercise_id"
     t.index ["published_at"], name: "index_community_videos_on_published_at"
@@ -254,32 +258,32 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_05_184527) do
     t.index ["watch_id", "exercise_id"], name: "index_community_videos_on_watch_id_and_exercise_id", unique: true
   end
 
-  create_table "course_enrollments", charset: "utf8mb4", collation: "utf8mb4_unicode_ci", force: :cascade do |t|
+  create_table "course_enrollments", force: :cascade do |t|
     t.bigint "user_id"
-    t.string "name", null: false
-    t.string "email", null: false
-    t.string "course_slug", null: false
-    t.string "country_code_2"
+    t.string "name", limit: 255, null: false
+    t.citext "email", null: false
+    t.string "course_slug", limit: 255, null: false
+    t.string "country_code_2", limit: 255
     t.datetime "paid_at"
-    t.string "checkout_session_id"
-    t.string "access_code"
-    t.integer "email_status", limit: 1, default: 0, null: false
+    t.string "checkout_session_id", limit: 255
+    t.citext "access_code"
+    t.integer "email_status", limit: 2, default: 0, null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
-    t.string "uuid", null: false
+    t.string "uuid", limit: 255, null: false
     t.index ["uuid"], name: "index_course_enrollments_on_uuid", unique: true
   end
 
-  create_table "documents", charset: "utf8mb4", collation: "utf8mb4_unicode_ci", force: :cascade do |t|
-    t.string "uuid", null: false
+  create_table "documents", force: :cascade do |t|
+    t.string "uuid", limit: 255, null: false
     t.bigint "track_id"
-    t.string "section", null: false
-    t.string "slug", null: false
-    t.string "git_repo", null: false
-    t.string "git_path", null: false
-    t.string "title", null: false
-    t.string "nav_title"
-    t.string "blurb"
+    t.string "section", limit: 255, null: false
+    t.citext "slug", null: false
+    t.string "git_repo", limit: 255, null: false
+    t.string "git_path", limit: 255, null: false
+    t.string "title", limit: 255, null: false
+    t.string "nav_title", limit: 255
+    t.string "blurb", limit: 255
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.integer "position", limit: 2, default: 0, null: false
@@ -290,38 +294,38 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_05_184527) do
     t.index ["uuid"], name: "index_documents_on_uuid", unique: true
   end
 
-  create_table "donations_payments", charset: "utf8mb4", collation: "utf8mb4_unicode_ci", force: :cascade do |t|
+  create_table "donations_payments", force: :cascade do |t|
     t.bigint "user_id", null: false
     t.bigint "subscription_id"
     t.decimal "amount_in_cents", precision: 10, scale: 2, null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
-    t.integer "email_status", limit: 1, default: 0, null: false
-    t.integer "provider", limit: 1, default: 0, null: false
-    t.string "external_id", null: false
-    t.string "external_receipt_url"
-    t.integer "product", limit: 1, default: 0
+    t.integer "email_status", limit: 2, default: 0, null: false
+    t.integer "provider", limit: 2, default: 0, null: false
+    t.string "external_id", limit: 255, null: false
+    t.string "external_receipt_url", limit: 255
+    t.integer "product", limit: 2, default: 0
     t.index ["external_id", "provider"], name: "index_donations_payments_on_external_id_and_provider", unique: true
     t.index ["subscription_id"], name: "index_donations_payments_on_subscription_id"
     t.index ["user_id"], name: "index_donations_payments_on_user_id"
   end
 
-  create_table "donations_subscriptions", charset: "utf8mb4", collation: "utf8mb4_unicode_ci", force: :cascade do |t|
+  create_table "donations_subscriptions", force: :cascade do |t|
     t.bigint "user_id", null: false
     t.decimal "amount_in_cents", precision: 10, scale: 2, null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
-    t.integer "email_status", limit: 1, default: 0, null: false
-    t.integer "status", limit: 1, default: 0, null: false
-    t.integer "provider", limit: 1, default: 0, null: false
-    t.string "external_id", null: false
-    t.integer "product", limit: 1, default: 0
-    t.integer "interval", limit: 1, default: 0, null: false
+    t.integer "email_status", limit: 2, default: 0, null: false
+    t.integer "status", limit: 2, default: 0, null: false
+    t.integer "provider", limit: 2, default: 0, null: false
+    t.string "external_id", limit: 255, null: false
+    t.integer "product", limit: 2, default: 0
+    t.integer "interval", limit: 2, default: 0, null: false
     t.index ["external_id", "provider"], name: "index_donations_subscriptions_on_external_id_and_provider", unique: true
     t.index ["user_id"], name: "index_donations_subscriptions_on_user_id"
   end
 
-  create_table "exercise_approach_authorships", charset: "utf8mb4", collation: "utf8mb4_unicode_ci", force: :cascade do |t|
+  create_table "exercise_approach_authorships", force: :cascade do |t|
     t.bigint "exercise_approach_id", null: false
     t.bigint "user_id", null: false
     t.datetime "created_at", null: false
@@ -331,7 +335,7 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_05_184527) do
     t.index ["user_id"], name: "index_exercise_approach_authorships_on_user_id"
   end
 
-  create_table "exercise_approach_contributorships", charset: "utf8mb4", collation: "utf8mb4_unicode_ci", force: :cascade do |t|
+  create_table "exercise_approach_contributorships", force: :cascade do |t|
     t.bigint "exercise_approach_id", null: false
     t.bigint "user_id", null: false
     t.datetime "created_at", null: false
@@ -341,7 +345,7 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_05_184527) do
     t.index ["user_id"], name: "index_exercise_approach_contributorships_on_user_id"
   end
 
-  create_table "exercise_approach_introduction_authorships", charset: "utf8mb4", collation: "utf8mb4_unicode_ci", force: :cascade do |t|
+  create_table "exercise_approach_introduction_authorships", force: :cascade do |t|
     t.bigint "exercise_id", null: false
     t.bigint "user_id", null: false
     t.datetime "created_at", null: false
@@ -351,7 +355,7 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_05_184527) do
     t.index ["user_id"], name: "index_exercise_approach_introduction_authorships_on_user_id"
   end
 
-  create_table "exercise_approach_introduction_contributorships", charset: "utf8mb4", collation: "utf8mb4_unicode_ci", force: :cascade do |t|
+  create_table "exercise_approach_introduction_contributorships", force: :cascade do |t|
     t.bigint "exercise_id", null: false
     t.bigint "user_id", null: false
     t.datetime "created_at", null: false
@@ -361,25 +365,25 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_05_184527) do
     t.index ["user_id"], name: "index_exercise_approach_intro_contributorships_on_user_id"
   end
 
-  create_table "exercise_approaches", charset: "utf8mb4", collation: "utf8mb4_unicode_ci", force: :cascade do |t|
+  create_table "exercise_approaches", force: :cascade do |t|
     t.bigint "exercise_id", null: false
-    t.string "uuid", null: false
-    t.string "slug", null: false
-    t.string "title", null: false
+    t.string "uuid", limit: 255, null: false
+    t.citext "slug", null: false
+    t.string "title", limit: 255, null: false
     t.string "blurb", limit: 350, null: false
-    t.string "synced_to_git_sha", null: false
+    t.string "synced_to_git_sha", limit: 255, null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.json "tags"
     t.integer "num_solutions", default: 0, null: false
-    t.integer "position", limit: 1, null: false
+    t.integer "position", limit: 2, null: false
     t.index ["exercise_id", "position"], name: "index_exercise_approaches_on_exercise_id_and_position"
     t.index ["exercise_id", "uuid"], name: "index_exercise_approaches_on_exercise_id_and_uuid", unique: true
     t.index ["exercise_id"], name: "index_exercise_approaches_on_exercise_id"
     t.index ["uuid"], name: "index_exercise_approaches_on_uuid"
   end
 
-  create_table "exercise_article_authorships", charset: "utf8mb4", collation: "utf8mb4_unicode_ci", force: :cascade do |t|
+  create_table "exercise_article_authorships", force: :cascade do |t|
     t.bigint "exercise_article_id", null: false
     t.bigint "user_id", null: false
     t.datetime "created_at", null: false
@@ -389,7 +393,7 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_05_184527) do
     t.index ["user_id"], name: "index_exercise_article_authorships_on_user_id"
   end
 
-  create_table "exercise_article_contributorships", charset: "utf8mb4", collation: "utf8mb4_unicode_ci", force: :cascade do |t|
+  create_table "exercise_article_contributorships", force: :cascade do |t|
     t.bigint "exercise_article_id", null: false
     t.bigint "user_id", null: false
     t.datetime "created_at", null: false
@@ -399,23 +403,23 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_05_184527) do
     t.index ["user_id"], name: "index_exercise_article_contributorships_on_user_id"
   end
 
-  create_table "exercise_articles", charset: "utf8mb4", collation: "utf8mb4_unicode_ci", force: :cascade do |t|
+  create_table "exercise_articles", force: :cascade do |t|
     t.bigint "exercise_id", null: false
-    t.string "uuid", null: false
-    t.string "slug", null: false
-    t.string "title", null: false
+    t.string "uuid", limit: 255, null: false
+    t.citext "slug", null: false
+    t.string "title", limit: 255, null: false
     t.string "blurb", limit: 350, null: false
-    t.string "synced_to_git_sha", null: false
+    t.string "synced_to_git_sha", limit: 255, null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
-    t.integer "position", limit: 1, null: false
+    t.integer "position", limit: 2, null: false
     t.index ["exercise_id", "position"], name: "index_exercise_articles_on_exercise_id_and_position"
     t.index ["exercise_id", "uuid"], name: "index_exercise_articles_on_exercise_id_and_uuid", unique: true
     t.index ["exercise_id"], name: "index_exercise_articles_on_exercise_id"
     t.index ["uuid"], name: "index_exercise_articles_on_uuid"
   end
 
-  create_table "exercise_authorships", charset: "utf8mb4", collation: "utf8mb4_unicode_ci", force: :cascade do |t|
+  create_table "exercise_authorships", force: :cascade do |t|
     t.bigint "exercise_id", null: false
     t.bigint "user_id", null: false
     t.datetime "created_at", null: false
@@ -425,7 +429,7 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_05_184527) do
     t.index ["user_id"], name: "index_exercise_authorships_on_user_id"
   end
 
-  create_table "exercise_contributorships", charset: "utf8mb4", collation: "utf8mb4_unicode_ci", force: :cascade do |t|
+  create_table "exercise_contributorships", force: :cascade do |t|
     t.bigint "exercise_id", null: false
     t.bigint "user_id", null: false
     t.datetime "created_at", null: false
@@ -435,7 +439,7 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_05_184527) do
     t.index ["user_id"], name: "index_exercise_contributorships_on_user_id"
   end
 
-  create_table "exercise_practiced_concepts", charset: "utf8mb4", collation: "utf8mb4_unicode_ci", force: :cascade do |t|
+  create_table "exercise_practiced_concepts", force: :cascade do |t|
     t.bigint "exercise_id", null: false
     t.bigint "track_concept_id", null: false
     t.datetime "created_at", null: false
@@ -445,7 +449,7 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_05_184527) do
     t.index ["track_concept_id"], name: "index_exercise_practiced_concepts_on_track_concept_id"
   end
 
-  create_table "exercise_prerequisites", charset: "utf8mb4", collation: "utf8mb4_unicode_ci", force: :cascade do |t|
+  create_table "exercise_prerequisites", force: :cascade do |t|
     t.bigint "exercise_id", null: false
     t.bigint "track_concept_id", null: false
     t.datetime "created_at", null: false
@@ -455,29 +459,29 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_05_184527) do
     t.index ["track_concept_id"], name: "index_exercise_prerequisites_on_track_concept_id"
   end
 
-  create_table "exercise_representations", charset: "utf8mb4", collation: "utf8mb4_unicode_ci", force: :cascade do |t|
+  create_table "exercise_representations", force: :cascade do |t|
     t.bigint "exercise_id", null: false
     t.bigint "source_submission_id", null: false
     t.text "ast", null: false
-    t.string "ast_digest", null: false
+    t.string "ast_digest", limit: 255, null: false
     t.text "mapping"
-    t.integer "feedback_type", limit: 1
+    t.integer "feedback_type", limit: 2
     t.text "feedback_markdown"
     t.text "feedback_html"
     t.bigint "feedback_author_id"
     t.bigint "feedback_editor_id"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
-    t.integer "num_submissions", limit: 3, default: 1, null: false
-    t.datetime "last_submitted_at", default: -> { "CURRENT_TIMESTAMP(6)" }, null: false
+    t.integer "num_submissions", default: 1, null: false
+    t.datetime "last_submitted_at", default: -> { "statement_timestamp()" }, null: false
     t.bigint "track_id"
-    t.string "uuid"
+    t.string "uuid", limit: 255
     t.datetime "feedback_added_at"
     t.integer "representer_version", limit: 2, default: 1, null: false
     t.integer "exercise_version", limit: 2, default: 1, null: false
-    t.integer "draft_feedback_type", limit: 1
+    t.integer "draft_feedback_type", limit: 2
     t.text "draft_feedback_markdown"
-    t.string "exercise_id_and_ast_digest_idx_cache"
+    t.string "exercise_id_and_ast_digest_idx_cache", limit: 255
     t.integer "num_published_solutions", default: 0, null: false
     t.bigint "oldest_solution_id"
     t.bigint "prestigious_solution_id"
@@ -507,8 +511,8 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_05_184527) do
     t.index ["uuid"], name: "index_exercise_representations_on_uuid", unique: true
   end
 
-  create_table "exercise_tags", charset: "utf8mb4", collation: "utf8mb4_unicode_ci", force: :cascade do |t|
-    t.string "tag", null: false
+  create_table "exercise_tags", force: :cascade do |t|
+    t.citext "tag", null: false
     t.boolean "filterable", default: true, null: false
     t.bigint "exercise_id", null: false
     t.datetime "created_at", null: false
@@ -517,7 +521,7 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_05_184527) do
     t.index ["exercise_id"], name: "index_exercise_tags_on_exercise_id"
   end
 
-  create_table "exercise_taught_concepts", charset: "utf8mb4", collation: "utf8mb4_unicode_ci", force: :cascade do |t|
+  create_table "exercise_taught_concepts", force: :cascade do |t|
     t.bigint "exercise_id", null: false
     t.bigint "track_concept_id", null: false
     t.datetime "created_at", null: false
@@ -527,23 +531,23 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_05_184527) do
     t.index ["track_concept_id"], name: "index_exercise_taught_concepts_on_track_concept_id"
   end
 
-  create_table "exercises", charset: "utf8mb4", collation: "utf8mb4_unicode_ci", force: :cascade do |t|
+  create_table "exercises", force: :cascade do |t|
     t.bigint "track_id", null: false
-    t.string "uuid", null: false
-    t.string "slug", null: false
-    t.string "title", null: false
+    t.string "uuid", limit: 255, null: false
+    t.citext "slug", null: false
+    t.string "title", limit: 255, null: false
     t.text "blurb"
     t.integer "difficulty", default: 1, null: false
     t.integer "position"
-    t.datetime "created_at", precision: nil, null: false
-    t.datetime "updated_at", precision: nil, null: false
+    t.datetime "created_at", precision: 0, null: false
+    t.datetime "updated_at", precision: 0, null: false
     t.integer "median_wait_time"
-    t.integer "status", limit: 1, default: 2, null: false
-    t.string "icon_name", null: false
-    t.string "type", null: false
-    t.string "git_sha", null: false
-    t.string "synced_to_git_sha", null: false
-    t.string "git_important_files_hash", null: false
+    t.integer "status", limit: 2, default: 2, null: false
+    t.string "icon_name", limit: 255, null: false
+    t.string "type", limit: 255, null: false
+    t.string "git_sha", limit: 255, null: false
+    t.string "synced_to_git_sha", limit: 255, null: false
+    t.string "git_important_files_hash", limit: 255, null: false
     t.boolean "has_test_runner", default: false, null: false
     t.integer "num_published_solutions", default: 0, null: false
     t.boolean "has_approaches", default: false, null: false
@@ -553,67 +557,67 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_05_184527) do
     t.index ["track_id"], name: "fk_rails_a796d89c21"
   end
 
-  create_table "friendly_id_slugs", charset: "utf8mb4", collation: "utf8mb4_unicode_ci", force: :cascade do |t|
-    t.string "slug", limit: 190, null: false
+  create_table "friendly_id_slugs", force: :cascade do |t|
+    t.citext "slug", null: false
     t.integer "sluggable_id", null: false
     t.string "sluggable_type", limit: 50
     t.string "scope", limit: 190
-    t.datetime "created_at", precision: nil
+    t.datetime "created_at", precision: 0
     t.index ["slug", "sluggable_type", "scope"], name: "index_friendly_id_slugs_on_slug_and_sluggable_type_and_scope", unique: true
     t.index ["slug", "sluggable_type"], name: "index_friendly_id_slugs_on_slug_and_sluggable_type"
     t.index ["sluggable_id"], name: "index_friendly_id_slugs_on_sluggable_id"
     t.index ["sluggable_type"], name: "index_friendly_id_slugs_on_sluggable_type"
   end
 
-  create_table "generic_exercises", charset: "utf8mb4", collation: "utf8mb4_unicode_ci", force: :cascade do |t|
-    t.string "slug", null: false
-    t.string "title", null: false
-    t.string "blurb", null: false
-    t.string "source"
-    t.string "source_url"
-    t.string "deep_dive_youtube_id"
+  create_table "generic_exercises", force: :cascade do |t|
+    t.citext "slug", null: false
+    t.string "title", limit: 255, null: false
+    t.string "blurb", limit: 255, null: false
+    t.string "source", limit: 255
+    t.string "source_url", limit: 255
+    t.string "deep_dive_youtube_id", limit: 255
     t.integer "status", default: 0, null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
-    t.string "deep_dive_blurb"
+    t.string "deep_dive_blurb", limit: 255
     t.index ["slug"], name: "index_generic_exercises_on_slug", unique: true
     t.index ["title"], name: "index_generic_exercises_on_title"
   end
 
-  create_table "github_issue_labels", charset: "utf8mb4", collation: "utf8mb4_unicode_ci", force: :cascade do |t|
+  create_table "github_issue_labels", force: :cascade do |t|
     t.bigint "github_issue_id", null: false
-    t.string "name", null: false
+    t.citext "name", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["github_issue_id", "name"], name: "index_github_issue_labels_on_github_issue_id_and_name", unique: true
     t.index ["github_issue_id"], name: "index_github_issue_labels_on_github_issue_id"
   end
 
-  create_table "github_issues", charset: "utf8mb4", collation: "utf8mb4_unicode_ci", force: :cascade do |t|
-    t.string "node_id", null: false
+  create_table "github_issues", force: :cascade do |t|
+    t.string "node_id", limit: 255, null: false
     t.integer "number", null: false
-    t.string "title", null: false
-    t.integer "status", limit: 1, default: 0, null: false
-    t.string "repo", null: false
-    t.string "opened_by_username"
-    t.datetime "opened_at", precision: nil, null: false
+    t.string "title", limit: 255, null: false
+    t.integer "status", limit: 2, default: 0, null: false
+    t.string "repo", limit: 255, null: false
+    t.citext "opened_by_username"
+    t.datetime "opened_at", precision: 0, null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["node_id"], name: "index_github_issues_on_node_id", unique: true
   end
 
-  create_table "github_organization_members", charset: "utf8mb4", collation: "utf8mb4_unicode_ci", force: :cascade do |t|
-    t.string "username", null: false
+  create_table "github_organization_members", force: :cascade do |t|
+    t.citext "username", null: false
     t.boolean "alumnus", default: false, null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["username"], name: "index_github_organization_members_on_username", unique: true
   end
 
-  create_table "github_pull_request_reviews", charset: "utf8mb4", collation: "utf8mb4_unicode_ci", force: :cascade do |t|
+  create_table "github_pull_request_reviews", force: :cascade do |t|
     t.bigint "github_pull_request_id", null: false
-    t.string "node_id", null: false
-    t.string "reviewer_username"
+    t.string "node_id", limit: 255, null: false
+    t.citext "reviewer_username"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["github_pull_request_id"], name: "index_github_pull_request_reviews_on_github_pull_request_id"
@@ -621,34 +625,34 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_05_184527) do
     t.index ["reviewer_username"], name: "index_github_pull_request_reviews_on_reviewer_username"
   end
 
-  create_table "github_pull_requests", charset: "utf8mb4", collation: "utf8mb4_unicode_ci", force: :cascade do |t|
-    t.string "node_id", null: false
+  create_table "github_pull_requests", force: :cascade do |t|
+    t.string "node_id", limit: 255, null: false
     t.integer "number", null: false
-    t.string "repo", null: false
-    t.string "author_username"
-    t.string "merged_by_username"
-    t.string "title"
+    t.string "repo", limit: 255, null: false
+    t.citext "author_username"
+    t.citext "merged_by_username"
+    t.string "title", limit: 255
     t.text "data", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
-    t.integer "state", limit: 1, default: 1, null: false
+    t.integer "state", limit: 2, default: 1, null: false
     t.index ["author_username", "state"], name: "index_github_pull_requests_on_author_username_and_state"
     t.index ["merged_by_username", "state"], name: "index_github_pull_requests_on_merged_by_username_and_state"
     t.index ["node_id"], name: "index_github_pull_requests_on_node_id", unique: true
   end
 
-  create_table "github_tasks", charset: "utf8mb4", collation: "utf8mb4_unicode_ci", force: :cascade do |t|
-    t.string "uuid", null: false
-    t.string "title", null: false
-    t.string "repo", null: false
-    t.string "issue_url", null: false
-    t.string "opened_by_username"
-    t.datetime "opened_at", precision: nil, null: false
-    t.integer "action", limit: 1, default: 0
-    t.integer "knowledge", limit: 1, default: 0
-    t.integer "area", limit: 1, default: 0
-    t.integer "size", limit: 1, default: 0
-    t.integer "type", limit: 1, default: 0
+  create_table "github_tasks", force: :cascade do |t|
+    t.string "uuid", limit: 255, null: false
+    t.string "title", limit: 255, null: false
+    t.string "repo", limit: 255, null: false
+    t.string "issue_url", limit: 255, null: false
+    t.citext "opened_by_username"
+    t.datetime "opened_at", precision: 0, null: false
+    t.integer "action", limit: 2, default: 0
+    t.integer "knowledge", limit: 2, default: 0
+    t.integer "area", limit: 2, default: 0
+    t.integer "size", limit: 2, default: 0
+    t.integer "type", limit: 2, default: 0
     t.bigint "track_id"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
@@ -657,8 +661,8 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_05_184527) do
     t.index ["uuid"], name: "index_github_tasks_on_uuid", unique: true
   end
 
-  create_table "github_team_members", charset: "utf8mb4", collation: "utf8mb4_unicode_ci", force: :cascade do |t|
-    t.string "team_name", null: false
+  create_table "github_team_members", force: :cascade do |t|
+    t.citext "team_name", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.bigint "user_id", null: false
@@ -669,16 +673,16 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_05_184527) do
     t.index ["user_id"], name: "index_github_team_members_on_user_id"
   end
 
-  create_table "iterations", charset: "utf8mb4", collation: "utf8mb4_unicode_ci", force: :cascade do |t|
+  create_table "iterations", force: :cascade do |t|
     t.bigint "solution_id", null: false
-    t.datetime "created_at", precision: nil, null: false
-    t.datetime "updated_at", precision: nil, null: false
-    t.string "solution_type", default: "Solution", null: false
-    t.string "legacy_uuid"
+    t.datetime "created_at", precision: 0, null: false
+    t.datetime "updated_at", precision: 0, null: false
+    t.string "solution_type", limit: 255, default: "Solution", null: false
+    t.string "legacy_uuid", limit: 255
     t.bigint "submission_id", null: false
-    t.string "uuid", null: false
-    t.datetime "deleted_at", precision: nil
-    t.integer "idx", limit: 1, null: false
+    t.string "uuid", limit: 255, null: false
+    t.datetime "deleted_at", precision: 0
+    t.integer "idx", limit: 2, null: false
     t.string "snippet", limit: 1500
     t.integer "num_loc"
     t.index ["created_at", "solution_id"], name: "index_iterations_on_created_at_and_solution_id"
@@ -687,14 +691,14 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_05_184527) do
     t.index ["uuid"], name: "iterations_uuid"
   end
 
-  create_table "mailshots", charset: "utf8mb4", collation: "utf8mb4_unicode_ci", force: :cascade do |t|
-    t.string "slug", null: false
-    t.string "email_communication_preferences_key", null: false
+  create_table "mailshots", force: :cascade do |t|
+    t.citext "slug", null: false
+    t.string "email_communication_preferences_key", limit: 255, null: false
     t.boolean "test_sent", default: false, null: false
     t.json "sent_to_audiences"
-    t.string "subject", null: false
-    t.string "button_url", null: false
-    t.string "button_text", null: false
+    t.string "subject", limit: 255, null: false
+    t.string "button_url", limit: 255, null: false
+    t.string "button_text", limit: 255, null: false
     t.text "text_content", null: false
     t.text "content_markdown", null: false
     t.text "content_html", null: false
@@ -703,8 +707,8 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_05_184527) do
     t.index ["slug"], name: "index_mailshots_on_slug", unique: true
   end
 
-  create_table "mentor_discussion_posts", charset: "utf8mb4", collation: "utf8mb4_unicode_ci", force: :cascade do |t|
-    t.string "uuid", null: false
+  create_table "mentor_discussion_posts", force: :cascade do |t|
+    t.string "uuid", limit: 255, null: false
     t.bigint "discussion_id", null: false
     t.bigint "iteration_id", null: false
     t.bigint "user_id", null: false
@@ -720,22 +724,22 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_05_184527) do
     t.index ["uuid"], name: "index_mentor_discussion_posts_on_uuid", unique: true
   end
 
-  create_table "mentor_discussions", charset: "utf8mb4", collation: "utf8mb4_unicode_ci", force: :cascade do |t|
+  create_table "mentor_discussions", force: :cascade do |t|
     t.bigint "mentor_id", null: false
     t.bigint "solution_id", null: false
     t.integer "rating"
-    t.datetime "created_at", precision: nil, null: false
-    t.datetime "updated_at", precision: nil, null: false
-    t.datetime "awaiting_mentor_since", precision: nil
-    t.datetime "mentor_reminder_sent_at", precision: nil
-    t.string "uuid", null: false
-    t.integer "num_posts", limit: 3, default: 0, null: false
+    t.datetime "created_at", precision: 0, null: false
+    t.datetime "updated_at", precision: 0, null: false
+    t.datetime "awaiting_mentor_since", precision: 0
+    t.datetime "mentor_reminder_sent_at", precision: 0
+    t.string "uuid", limit: 255, null: false
+    t.integer "num_posts", default: 0, null: false
     t.boolean "anonymous_mode", default: false, null: false
-    t.datetime "awaiting_student_since", precision: nil
+    t.datetime "awaiting_student_since", precision: 0
     t.bigint "request_id", null: false
-    t.integer "status", limit: 1, default: 0, null: false
-    t.datetime "finished_at", precision: nil
-    t.integer "finished_by", limit: 1
+    t.integer "status", limit: 2, default: 0, null: false
+    t.datetime "finished_at", precision: 0
+    t.integer "finished_by", limit: 2
     t.boolean "external", default: false, null: false
     t.index ["mentor_id", "status"], name: "index_mentor_discussions_on_mentor_id_and_status"
     t.index ["request_id"], name: "fk_rails_38162d0a13"
@@ -745,21 +749,21 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_05_184527) do
     t.index ["uuid"], name: "index_mentor_discussions_on_uuid", unique: true
   end
 
-  create_table "mentor_request_locks", charset: "utf8mb4", collation: "utf8mb4_unicode_ci", force: :cascade do |t|
+  create_table "mentor_request_locks", force: :cascade do |t|
     t.bigint "request_id", null: false
     t.bigint "locked_by_id", null: false
-    t.datetime "locked_until", precision: nil, null: false
+    t.datetime "locked_until", precision: 0, null: false
     t.index ["request_id", "locked_by_id"], name: "index_mentor_request_locks_on_request_id_and_locked_by_id"
     t.index ["request_id"], name: "index_mentor_request_locks_on_request_id"
   end
 
-  create_table "mentor_requests", charset: "utf8mb4", collation: "utf8mb4_unicode_ci", force: :cascade do |t|
-    t.string "uuid", null: false
+  create_table "mentor_requests", force: :cascade do |t|
+    t.string "uuid", limit: 255, null: false
     t.bigint "solution_id", null: false
     t.bigint "track_id", null: false
     t.bigint "exercise_id", null: false
     t.bigint "student_id", null: false
-    t.integer "status", limit: 1, default: 0, null: false
+    t.integer "status", limit: 2, default: 0, null: false
     t.text "comment_markdown", null: false
     t.text "comment_html", null: false
     t.datetime "created_at", null: false
@@ -777,7 +781,7 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_05_184527) do
     t.index ["uuid"], name: "index_mentor_requests_on_uuid", unique: true
   end
 
-  create_table "mentor_student_relationships", charset: "utf8mb4", collation: "utf8mb4_unicode_ci", force: :cascade do |t|
+  create_table "mentor_student_relationships", force: :cascade do |t|
     t.bigint "mentor_id", null: false
     t.bigint "student_id", null: false
     t.boolean "favorited", default: false, null: false
@@ -791,15 +795,15 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_05_184527) do
     t.index ["student_id"], name: "index_mentor_student_relationships_on_student_id"
   end
 
-  create_table "mentor_testimonials", charset: "utf8mb4", collation: "utf8mb4_unicode_ci", force: :cascade do |t|
+  create_table "mentor_testimonials", force: :cascade do |t|
     t.bigint "mentor_id", null: false
     t.bigint "student_id", null: false
     t.bigint "discussion_id", null: false
-    t.string "uuid", null: false
+    t.string "uuid", limit: 255, null: false
     t.text "content", null: false
     t.boolean "revealed", default: false, null: false
     t.boolean "published", default: true, null: false
-    t.datetime "deleted_at", precision: nil
+    t.datetime "deleted_at", precision: 0
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["discussion_id"], name: "index_mentor_testimonials_on_discussion_id", unique: true
@@ -809,76 +813,76 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_05_184527) do
     t.index ["uuid"], name: "index_mentor_testimonials_on_uuid"
   end
 
-  create_table "metrics", charset: "utf8mb4", collation: "utf8mb4_unicode_ci", force: :cascade do |t|
-    t.string "type", null: false
+  create_table "metrics", force: :cascade do |t|
+    t.string "type", limit: 255, null: false
     t.text "params", null: false
     t.bigint "track_id"
     t.bigint "user_id"
-    t.string "uniqueness_key", null: false
+    t.string "uniqueness_key", limit: 255, null: false
     t.datetime "occurred_at", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.string "country_code", limit: 2
-    t.string "coordinates"
-    t.string "country_name"
+    t.string "coordinates", limit: 255
+    t.string "country_name", limit: 255
     t.index ["track_id"], name: "index_metrics_on_track_id"
     t.index ["type", "track_id", "occurred_at"], name: "index_metrics_on_type_and_track_id_and_occurred_at"
     t.index ["uniqueness_key"], name: "index_metrics_on_uniqueness_key", unique: true
   end
 
-  create_table "oauth_access_grants", charset: "utf8mb4", collation: "utf8mb4_unicode_ci", force: :cascade do |t|
+  create_table "oauth_access_grants", force: :cascade do |t|
     t.bigint "resource_owner_id", null: false
     t.bigint "application_id", null: false
-    t.string "token", null: false
+    t.string "token", limit: 255, null: false
     t.integer "expires_in", null: false
     t.text "redirect_uri", null: false
-    t.string "scopes", default: "", null: false
+    t.string "scopes", limit: 255, default: "", null: false
     t.datetime "created_at", null: false
     t.datetime "revoked_at"
-    t.string "code_challenge"
-    t.string "code_challenge_method"
+    t.string "code_challenge", limit: 255
+    t.string "code_challenge_method", limit: 255
     t.index ["application_id"], name: "index_oauth_access_grants_on_application_id"
     t.index ["resource_owner_id"], name: "index_oauth_access_grants_on_resource_owner_id"
     t.index ["token"], name: "index_oauth_access_grants_on_token", unique: true
   end
 
-  create_table "oauth_access_tokens", charset: "utf8mb4", collation: "utf8mb4_unicode_ci", force: :cascade do |t|
+  create_table "oauth_access_tokens", force: :cascade do |t|
     t.bigint "resource_owner_id"
     t.bigint "application_id", null: false
-    t.string "token", null: false
-    t.string "refresh_token"
+    t.string "token", limit: 255, null: false
+    t.string "refresh_token", limit: 255
     t.integer "expires_in"
-    t.string "scopes"
+    t.string "scopes", limit: 255
     t.datetime "created_at", null: false
     t.datetime "revoked_at"
-    t.string "previous_refresh_token", default: "", null: false
+    t.string "previous_refresh_token", limit: 255, default: "", null: false
     t.index ["application_id"], name: "index_oauth_access_tokens_on_application_id"
     t.index ["refresh_token"], name: "index_oauth_access_tokens_on_refresh_token", unique: true
     t.index ["resource_owner_id"], name: "index_oauth_access_tokens_on_resource_owner_id"
     t.index ["token"], name: "index_oauth_access_tokens_on_token", unique: true
   end
 
-  create_table "oauth_applications", charset: "utf8mb4", collation: "utf8mb4_unicode_ci", force: :cascade do |t|
-    t.string "name", null: false
-    t.string "uid", null: false
-    t.string "secret", null: false
+  create_table "oauth_applications", force: :cascade do |t|
+    t.string "name", limit: 255, null: false
+    t.string "uid", limit: 255, null: false
+    t.string "secret", limit: 255, null: false
     t.text "redirect_uri", null: false
-    t.string "scopes", default: "", null: false
+    t.string "scopes", limit: 255, default: "", null: false
     t.boolean "confidential", default: true, null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["uid"], name: "index_oauth_applications_on_uid", unique: true
   end
 
-  create_table "partner_adverts", charset: "utf8mb4", collation: "utf8mb4_unicode_ci", force: :cascade do |t|
-    t.string "uuid", null: false
+  create_table "partner_adverts", force: :cascade do |t|
+    t.string "uuid", limit: 255, null: false
     t.bigint "partner_id"
     t.integer "status", default: 0, null: false
     t.integer "num_impressions", default: 0, null: false
     t.integer "num_clicks", default: 0, null: false
-    t.string "url", null: false
-    t.string "base_text"
-    t.string "emphasised_text"
+    t.string "url", limit: 255, null: false
+    t.string "base_text", limit: 255
+    t.string "emphasised_text", limit: 255
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.text "track_slugs"
@@ -888,50 +892,50 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_05_184527) do
     t.index ["partner_id"], name: "index_partner_adverts_on_partner_id"
   end
 
-  create_table "partner_perks", charset: "utf8mb4", collation: "utf8mb4_unicode_ci", force: :cascade do |t|
-    t.string "uuid", null: false
+  create_table "partner_perks", force: :cascade do |t|
+    t.string "uuid", limit: 255, null: false
     t.bigint "partner_id"
     t.integer "status", default: 0, null: false
     t.integer "num_clicks", default: 0, null: false
-    t.string "preview_text", null: false
-    t.string "general_url", null: false
-    t.string "general_offer_summary_markdown", null: false
-    t.string "general_offer_summary_html", null: false
-    t.string "general_button_text", null: false
-    t.string "general_offer_details", null: false
-    t.string "general_voucher_code"
-    t.string "insiders_url"
-    t.string "insiders_offer_summary_markdown"
-    t.string "insiders_offer_summary_html"
-    t.string "insiders_button_text"
-    t.string "insiders_offer_details"
-    t.string "insiders_voucher_code"
+    t.string "preview_text", limit: 255, null: false
+    t.string "general_url", limit: 255, null: false
+    t.string "general_offer_summary_markdown", limit: 255, null: false
+    t.string "general_offer_summary_html", limit: 255, null: false
+    t.string "general_button_text", limit: 255, null: false
+    t.string "general_offer_details", limit: 255, null: false
+    t.citext "general_voucher_code"
+    t.string "insiders_url", limit: 255
+    t.string "insiders_offer_summary_markdown", limit: 255
+    t.string "insiders_offer_summary_html", limit: 255
+    t.string "insiders_button_text", limit: 255
+    t.string "insiders_offer_details", limit: 255
+    t.citext "insiders_voucher_code"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["partner_id"], name: "index_partner_perks_on_partner_id"
   end
 
-  create_table "partners", charset: "utf8mb4", collation: "utf8mb4_unicode_ci", force: :cascade do |t|
-    t.string "name", null: false
-    t.string "slug", null: false
+  create_table "partners", force: :cascade do |t|
+    t.string "name", limit: 255, null: false
+    t.citext "slug", null: false
     t.text "headline"
     t.text "support_markdown"
     t.text "support_html"
     t.text "description_markdown", null: false
     t.text "description_html", null: false
-    t.string "website_url", null: false
+    t.string "website_url", limit: 255, null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["slug"], name: "index_partners_on_slug", unique: true
   end
 
-  create_table "problem_reports", charset: "utf8mb4", collation: "utf8mb4_unicode_ci", force: :cascade do |t|
+  create_table "problem_reports", force: :cascade do |t|
     t.bigint "user_id", null: false
     t.bigint "track_id"
     t.bigint "exercise_id"
-    t.string "about_type"
+    t.string "about_type", limit: 255
     t.bigint "about_id"
-    t.integer "type", limit: 1, default: 0, null: false
+    t.integer "type", limit: 2, default: 0, null: false
     t.text "content_markdown", null: false
     t.text "content_html", null: false
     t.datetime "created_at", null: false
@@ -942,15 +946,15 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_05_184527) do
     t.index ["user_id"], name: "index_problem_reports_on_user_id"
   end
 
-  create_table "research_experiment_solutions", charset: "utf8mb4", collation: "utf8mb4_unicode_ci", force: :cascade do |t|
+  create_table "research_experiment_solutions", force: :cascade do |t|
     t.bigint "user_id", null: false
     t.bigint "experiment_id", null: false
-    t.string "uuid", null: false
+    t.string "uuid", limit: 255, null: false
     t.bigint "exercise_id", null: false
-    t.string "git_sha", null: false
-    t.string "git_slug", null: false
-    t.datetime "started_at", precision: nil
-    t.datetime "finished_at", precision: nil
+    t.string "git_sha", limit: 255, null: false
+    t.string "git_slug", limit: 255, null: false
+    t.datetime "started_at", precision: 0
+    t.datetime "finished_at", precision: 0
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.integer "difficulty_rating"
@@ -959,16 +963,16 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_05_184527) do
     t.index ["user_id", "experiment_id", "exercise_id"], name: "research_solutions_uniq", unique: true
   end
 
-  create_table "research_experiments", charset: "utf8mb4", collation: "utf8mb4_unicode_ci", force: :cascade do |t|
-    t.string "title", null: false
-    t.string "slug", null: false
-    t.string "repo_url", null: false
+  create_table "research_experiments", force: :cascade do |t|
+    t.string "title", limit: 255, null: false
+    t.citext "slug", null: false
+    t.string "repo_url", limit: 255, null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["slug"], name: "index_research_experiments_on_slug"
   end
 
-  create_table "research_user_experiments", charset: "utf8mb4", collation: "utf8mb4_unicode_ci", force: :cascade do |t|
+  create_table "research_user_experiments", force: :cascade do |t|
     t.bigint "user_id"
     t.bigint "experiment_id"
     t.datetime "created_at", null: false
@@ -978,8 +982,8 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_05_184527) do
     t.index ["user_id", "experiment_id"], name: "index_research_user_experiments_on_user_id_and_experiment_id", unique: true
   end
 
-  create_table "scratchpad_pages", charset: "utf8mb4", collation: "utf8mb4_unicode_ci", force: :cascade do |t|
-    t.string "about_type", null: false
+  create_table "scratchpad_pages", force: :cascade do |t|
+    t.string "about_type", limit: 255, null: false
     t.bigint "about_id", null: false
     t.bigint "user_id", null: false
     t.text "content_markdown", null: false
@@ -990,24 +994,24 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_05_184527) do
     t.index ["user_id"], name: "index_scratchpad_pages_on_user_id"
   end
 
-  create_table "site_settings", charset: "utf8mb4", collation: "utf8mb4_unicode_ci", force: :cascade do |t|
+  create_table "site_settings", force: :cascade do |t|
     t.boolean "maintenance_banner_enabled", default: false, null: false
     t.integer "maintenance_banner_minutes", default: 5, null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
   end
 
-  create_table "site_tags", charset: "utf8mb4", collation: "utf8mb4_unicode_ci", force: :cascade do |t|
-    t.string "tag", null: false
-    t.string "description", null: false
+  create_table "site_tags", force: :cascade do |t|
+    t.citext "tag", null: false
+    t.string "description", limit: 255, null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["tag"], name: "index_site_tags_on_tag", unique: true
   end
 
-  create_table "site_updates", charset: "utf8mb4", collation: "utf8mb4_unicode_ci", force: :cascade do |t|
-    t.string "type", null: false
-    t.string "uniqueness_key", null: false
+  create_table "site_updates", force: :cascade do |t|
+    t.string "type", limit: 255, null: false
+    t.string "uniqueness_key", limit: 255, null: false
     t.text "params", null: false
     t.integer "version", null: false
     t.text "rendering_data_cache", null: false
@@ -1015,8 +1019,8 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_05_184527) do
     t.bigint "exercise_id"
     t.bigint "author_id"
     t.bigint "pull_request_id"
-    t.datetime "published_at", precision: nil, null: false
-    t.string "title"
+    t.datetime "published_at", precision: 0, null: false
+    t.string "title", limit: 255
     t.text "description"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
@@ -1029,7 +1033,7 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_05_184527) do
     t.index ["uniqueness_key"], name: "index_site_updates_on_uniqueness_key", unique: true
   end
 
-  create_table "solution_assistant_conversations", charset: "utf8mb4", collation: "utf8mb4_unicode_ci", force: :cascade do |t|
+  create_table "solution_assistant_conversations", force: :cascade do |t|
     t.bigint "solution_id", null: false
     t.bigint "user_id", null: false
     t.json "messages"
@@ -1039,33 +1043,33 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_05_184527) do
     t.index ["user_id"], name: "index_solution_assistant_conversations_on_user_id"
   end
 
-  create_table "solution_comments", charset: "utf8mb4", collation: "utf8mb4_unicode_ci", force: :cascade do |t|
+  create_table "solution_comments", force: :cascade do |t|
     t.bigint "solution_id", null: false
     t.bigint "user_id", null: false
-    t.text "content_markdown", size: :long, null: false
-    t.text "content_html", size: :long, null: false
+    t.text "content_markdown", null: false
+    t.text "content_html", null: false
     t.boolean "edited", default: false, null: false
     t.text "previous_content"
     t.boolean "deleted", default: false, null: false
-    t.datetime "created_at", precision: nil, null: false
-    t.datetime "updated_at", precision: nil, null: false
-    t.string "uuid", null: false
+    t.datetime "created_at", precision: 0, null: false
+    t.datetime "updated_at", precision: 0, null: false
+    t.string "uuid", limit: 255, null: false
     t.index ["solution_id"], name: "fk_rails_f34a457d42"
     t.index ["user_id"], name: "index_solution_comments_on_user_id"
     t.index ["uuid"], name: "index_solution_comments_on_uuid", unique: true
   end
 
-  create_table "solution_stars", charset: "utf8mb4", collation: "utf8mb4_unicode_ci", force: :cascade do |t|
+  create_table "solution_stars", force: :cascade do |t|
     t.bigint "solution_id", null: false
     t.bigint "user_id", null: false
-    t.datetime "created_at", precision: nil, null: false
-    t.datetime "updated_at", precision: nil, null: false
+    t.datetime "created_at", precision: 0, null: false
+    t.datetime "updated_at", precision: 0, null: false
     t.index ["solution_id", "user_id"], name: "index_solution_stars_on_solution_id_and_user_id", unique: true
     t.index ["user_id"], name: "index_solution_stars_on_user_id"
   end
 
-  create_table "solution_tags", charset: "utf8mb4", collation: "utf8mb4_unicode_ci", force: :cascade do |t|
-    t.string "tag", null: false
+  create_table "solution_tags", force: :cascade do |t|
+    t.citext "tag", null: false
     t.bigint "solution_id", null: false
     t.bigint "exercise_id", null: false
     t.bigint "user_id", null: false
@@ -1079,40 +1083,40 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_05_184527) do
     t.index ["user_id"], name: "index_solution_tags_on_user_id"
   end
 
-  create_table "solutions", charset: "utf8mb4", collation: "utf8mb4_unicode_ci", force: :cascade do |t|
+  create_table "solutions", force: :cascade do |t|
     t.bigint "user_id", null: false
-    t.string "uuid", null: false
+    t.string "uuid", limit: 255, null: false
     t.bigint "exercise_id", null: false
-    t.string "git_sha", null: false
-    t.string "git_slug", null: false
+    t.string "git_sha", limit: 255, null: false
+    t.string "git_slug", limit: 255, null: false
     t.bigint "approved_by_id"
-    t.datetime "downloaded_at", precision: nil
-    t.datetime "completed_at", precision: nil
-    t.datetime "published_at", precision: nil
+    t.datetime "downloaded_at", precision: 0
+    t.datetime "completed_at", precision: 0
+    t.datetime "published_at", precision: 0
     t.integer "num_reactions", default: 0, null: false
     t.text "reflection"
-    t.datetime "created_at", precision: nil, null: false
-    t.datetime "updated_at", precision: nil, null: false
-    t.datetime "mentoring_requested_at", precision: nil
+    t.datetime "created_at", precision: 0, null: false
+    t.datetime "updated_at", precision: 0, null: false
+    t.datetime "mentoring_requested_at", precision: 0
     t.boolean "show_on_profile", default: false, null: false
     t.boolean "allow_comments", default: false, null: false
     t.integer "num_comments", limit: 2, default: 0, null: false
     t.integer "num_stars", limit: 2, default: 0, null: false
-    t.integer "num_views", limit: 3, default: 0, null: false
-    t.integer "num_loc", limit: 3
+    t.integer "num_views", default: 0, null: false
+    t.integer "num_loc"
     t.bigint "published_iteration_id"
-    t.integer "status", limit: 1, default: 0, null: false
-    t.string "iteration_status"
-    t.integer "mentoring_status", limit: 1, default: 0, null: false
+    t.integer "status", limit: 2, default: 0, null: false
+    t.string "iteration_status", limit: 255
+    t.integer "mentoring_status", limit: 2, default: 0, null: false
     t.string "snippet", limit: 1500
-    t.integer "num_iterations", limit: 1, default: 0, null: false
-    t.string "type", null: false
-    t.string "public_uuid", null: false
-    t.datetime "last_iterated_at", precision: nil
-    t.string "git_important_files_hash", null: false
-    t.string "unique_key", null: false
+    t.integer "num_iterations", limit: 2, default: 0, null: false
+    t.string "type", limit: 255, null: false
+    t.string "public_uuid", limit: 255, null: false
+    t.datetime "last_iterated_at", precision: 0
+    t.string "git_important_files_hash", limit: 255, null: false
+    t.string "unique_key", limit: 255, null: false
     t.integer "published_iteration_head_tests_status", default: 0, null: false
-    t.integer "latest_iteration_head_tests_status", limit: 1, default: 0, null: false
+    t.integer "latest_iteration_head_tests_status", limit: 2, default: 0, null: false
     t.boolean "unlocked_help", default: false, null: false
     t.bigint "published_exercise_representation_id"
     t.index ["approved_by_id"], name: "fk_rails_4cc89d0b11"
@@ -1136,22 +1140,22 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_05_184527) do
     t.index ["uuid"], name: "index_solutions_on_uuid"
   end
 
-  create_table "streaming_events", charset: "utf8mb4", collation: "utf8mb4_unicode_ci", force: :cascade do |t|
-    t.string "title", null: false
+  create_table "streaming_events", force: :cascade do |t|
+    t.string "title", limit: 255, null: false
     t.text "description", null: false
     t.datetime "starts_at", null: false
     t.datetime "ends_at", null: false
-    t.string "youtube_id"
+    t.string "youtube_id", limit: 255
     t.boolean "featured", default: false, null: false
-    t.string "thumbnail_url"
+    t.string "thumbnail_url", limit: 255
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["starts_at", "ends_at"], name: "index_streaming_events_on_starts_at_and_ends_at"
   end
 
-  create_table "submission_ai_help_records", charset: "utf8mb4", collation: "utf8mb4_unicode_ci", force: :cascade do |t|
+  create_table "submission_ai_help_records", force: :cascade do |t|
     t.bigint "submission_id", null: false
-    t.string "source", null: false
+    t.string "source", limit: 255, null: false
     t.text "advice_markdown", null: false
     t.text "advice_html", null: false
     t.datetime "created_at", null: false
@@ -1159,14 +1163,14 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_05_184527) do
     t.index ["submission_id"], name: "fk_rails_76b9473637"
   end
 
-  create_table "submission_analyses", charset: "utf8mb4", collation: "utf8mb4_unicode_ci", force: :cascade do |t|
+  create_table "submission_analyses", force: :cascade do |t|
     t.bigint "submission_id", null: false
     t.integer "ops_status", limit: 2, null: false
     t.text "data"
-    t.string "tooling_job_id", null: false
+    t.string "tooling_job_id", limit: 255, null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
-    t.integer "num_comments", limit: 1, default: 0, null: false
+    t.integer "num_comments", limit: 2, default: 0, null: false
     t.bigint "track_id"
     t.text "tags_data"
     t.index ["submission_id"], name: "index_submission_analyses_on_submission_id"
@@ -1176,29 +1180,29 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_05_184527) do
     t.index ["track_id"], name: "index_submission_analyses_on_track_id"
   end
 
-  create_table "submission_files", charset: "utf8mb4", collation: "utf8mb4_unicode_ci", force: :cascade do |t|
+  create_table "submission_files", force: :cascade do |t|
     t.bigint "submission_id", null: false
-    t.string "filename", null: false
+    t.string "filename", limit: 255, null: false
     t.binary "file_contents"
     t.text "digest", null: false
-    t.datetime "created_at", precision: nil, null: false
-    t.datetime "updated_at", precision: nil, null: false
-    t.string "uri", null: false
+    t.datetime "created_at", precision: 0, null: false
+    t.datetime "updated_at", precision: 0, null: false
+    t.string "uri", limit: 255, null: false
     t.index ["submission_id"], name: "fk_rails_d1aca45f2f"
   end
 
-  create_table "submission_representations", charset: "utf8mb4", collation: "utf8mb4_unicode_ci", force: :cascade do |t|
+  create_table "submission_representations", force: :cascade do |t|
     t.bigint "submission_id", null: false
-    t.string "tooling_job_id", null: false
+    t.string "tooling_job_id", limit: 255, null: false
     t.integer "ops_status", limit: 2, null: false
     t.text "ast"
-    t.string "ast_digest"
+    t.string "ast_digest", limit: 255
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.bigint "mentored_by_id"
     t.bigint "mentor_id"
     t.bigint "track_id"
-    t.string "exercise_id_and_ast_digest_idx_cache"
+    t.string "exercise_id_and_ast_digest_idx_cache", limit: 255
     t.integer "exercise_representer_version", limit: 2, default: 1, null: false
     t.index ["ast_digest"], name: "index_submission_representations_on_ast_digest"
     t.index ["exercise_id_and_ast_digest_idx_cache", "id"], name: "index_submission_representations_on_digest_and_id"
@@ -1212,15 +1216,15 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_05_184527) do
     t.index ["track_id"], name: "index_submission_representations_on_track_id"
   end
 
-  create_table "submission_test_runs", charset: "utf8mb4", collation: "utf8mb4_unicode_ci", force: :cascade do |t|
-    t.string "uuid", null: false
+  create_table "submission_test_runs", force: :cascade do |t|
+    t.string "uuid", limit: 255, null: false
     t.bigint "submission_id", null: false
-    t.string "tooling_job_id", null: false
-    t.string "status", null: false
+    t.string "tooling_job_id", limit: 255, null: false
+    t.string "status", limit: 255, null: false
     t.text "message"
     t.integer "ops_status", limit: 2, null: false
-    t.text "raw_results", size: :medium, null: false
-    t.integer "version", limit: 1, default: 0, null: false
+    t.text "raw_results", null: false
+    t.integer "version", limit: 2, default: 0, null: false
     t.text "output"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
@@ -1236,20 +1240,20 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_05_184527) do
     t.index ["uuid"], name: "index_submission_test_runs_on_uuid", unique: true
   end
 
-  create_table "submissions", charset: "utf8mb4", collation: "utf8mb4_unicode_ci", force: :cascade do |t|
+  create_table "submissions", force: :cascade do |t|
     t.bigint "solution_id", null: false
-    t.string "uuid", null: false
+    t.string "uuid", limit: 255, null: false
     t.integer "tests_status", default: 0, null: false
     t.integer "representation_status", default: 0, null: false
     t.integer "analysis_status", default: 0, null: false
-    t.string "submitted_via", null: false
-    t.string "git_slug", null: false
-    t.string "git_sha", null: false
+    t.string "submitted_via", limit: 255, null: false
+    t.string "git_slug", limit: 255, null: false
+    t.string "git_sha", limit: 255, null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.string "git_important_files_hash", limit: 50
     t.integer "track_id", limit: 2
-    t.integer "exercise_id", limit: 3
+    t.integer "exercise_id"
     t.integer "exercise_representer_version", limit: 2, default: 1, null: false
     t.bigint "approach_id"
     t.json "tags"
@@ -1262,59 +1266,59 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_05_184527) do
     t.index ["uuid"], name: "index_submissions_on_uuid", unique: true
   end
 
-  create_table "team_invitations", charset: "utf8mb4", collation: "utf8mb4_unicode_ci", force: :cascade do |t|
+  create_table "team_invitations", force: :cascade do |t|
     t.bigint "team_id", null: false
     t.bigint "invited_by_id", null: false
-    t.string "email", null: false
-    t.datetime "created_at", precision: nil, null: false
-    t.datetime "updated_at", precision: nil, null: false
-    t.string "token", null: false
+    t.citext "email", null: false
+    t.datetime "created_at", precision: 0, null: false
+    t.datetime "updated_at", precision: 0, null: false
+    t.string "token", limit: 255, null: false
     t.index ["invited_by_id"], name: "fk_rails_654806c772"
     t.index ["team_id", "email"], name: "index_team_invitations_on_team_id_and_email", unique: true
   end
 
-  create_table "team_memberships", charset: "utf8mb4", collation: "utf8mb4_unicode_ci", force: :cascade do |t|
+  create_table "team_memberships", force: :cascade do |t|
     t.bigint "team_id", null: false
     t.bigint "user_id", null: false
     t.boolean "admin", default: false, null: false
-    t.datetime "created_at", precision: nil, null: false
-    t.datetime "updated_at", precision: nil, null: false
+    t.datetime "created_at", precision: 0, null: false
+    t.datetime "updated_at", precision: 0, null: false
     t.index ["team_id", "user_id"], name: "index_team_memberships_on_team_id_and_user_id", unique: true
     t.index ["team_id"], name: "fk_rails_61c29b529e"
     t.index ["user_id"], name: "fk_rails_5aba9331a7"
   end
 
-  create_table "team_solutions", charset: "utf8mb4", collation: "utf8mb4_unicode_ci", force: :cascade do |t|
+  create_table "team_solutions", force: :cascade do |t|
     t.bigint "user_id", null: false
     t.bigint "team_id", null: false
-    t.string "uuid", null: false
+    t.string "uuid", limit: 255, null: false
     t.bigint "exercise_id", null: false
-    t.string "git_sha", null: false
-    t.string "git_slug", null: false
+    t.string "git_sha", limit: 255, null: false
+    t.string "git_slug", limit: 255, null: false
     t.boolean "needs_feedback", default: false, null: false
     t.boolean "has_unseen_feedback", default: false, null: false
     t.integer "num_iterations", default: 0, null: false
-    t.datetime "downloaded_at", precision: nil
-    t.datetime "created_at", precision: nil, null: false
-    t.datetime "updated_at", precision: nil, null: false
+    t.datetime "downloaded_at", precision: 0
+    t.datetime "created_at", precision: 0, null: false
+    t.datetime "updated_at", precision: 0, null: false
     t.index ["exercise_id"], name: "fk_rails_ba74ecfdce"
     t.index ["team_id"], name: "fk_rails_1c8d2e5b15"
     t.index ["user_id", "team_id", "exercise_id"], name: "index_team_solutions_on_user_id_and_team_id_and_exercise_id", unique: true
   end
 
-  create_table "teams", charset: "utf8mb4", collation: "utf8mb4_unicode_ci", force: :cascade do |t|
-    t.string "name", null: false
-    t.string "slug", null: false
-    t.datetime "created_at", precision: nil, null: false
-    t.datetime "updated_at", precision: nil, null: false
+  create_table "teams", force: :cascade do |t|
+    t.string "name", limit: 255, null: false
+    t.citext "slug", null: false
+    t.datetime "created_at", precision: 0, null: false
+    t.datetime "updated_at", precision: 0, null: false
     t.text "description"
-    t.string "token", null: false
+    t.string "token", limit: 255, null: false
     t.boolean "url_join_allowed", default: true, null: false
     t.index ["slug"], name: "index_teams_on_slug", unique: true
     t.index ["token"], name: "index_teams_on_token", unique: true
   end
 
-  create_table "track_concept_authorships", charset: "utf8mb4", collation: "utf8mb4_unicode_ci", force: :cascade do |t|
+  create_table "track_concept_authorships", force: :cascade do |t|
     t.bigint "track_concept_id", null: false
     t.bigint "user_id", null: false
     t.datetime "created_at", null: false
@@ -1324,7 +1328,7 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_05_184527) do
     t.index ["user_id"], name: "index_track_concept_authorships_on_user_id"
   end
 
-  create_table "track_concept_contributorships", charset: "utf8mb4", collation: "utf8mb4_unicode_ci", force: :cascade do |t|
+  create_table "track_concept_contributorships", force: :cascade do |t|
     t.bigint "track_concept_id", null: false
     t.bigint "user_id", null: false
     t.datetime "created_at", null: false
@@ -1334,64 +1338,64 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_05_184527) do
     t.index ["user_id"], name: "index_track_concept_contributorships_on_user_id"
   end
 
-  create_table "track_concepts", charset: "utf8mb4", collation: "utf8mb4_unicode_ci", force: :cascade do |t|
+  create_table "track_concepts", force: :cascade do |t|
     t.bigint "track_id", null: false
-    t.string "slug", null: false
-    t.string "uuid", null: false
-    t.string "name", null: false
+    t.citext "slug", null: false
+    t.string "uuid", limit: 255, null: false
+    t.string "name", limit: 255, null: false
     t.string "blurb", limit: 350, null: false
-    t.string "synced_to_git_sha", null: false
+    t.string "synced_to_git_sha", limit: 255, null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["track_id"], name: "index_track_concepts_on_track_id"
     t.index ["uuid"], name: "index_track_concepts_on_uuid", unique: true
   end
 
-  create_table "track_tags", charset: "utf8mb4", collation: "utf8mb4_unicode_ci", force: :cascade do |t|
+  create_table "track_tags", force: :cascade do |t|
     t.bigint "track_id", null: false
-    t.string "tag", null: false
+    t.citext "tag", null: false
     t.boolean "enabled", default: true, null: false
     t.boolean "filterable", default: true, null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
   end
 
-  create_table "track_trophies", charset: "utf8mb4", collation: "utf8mb4_unicode_ci", force: :cascade do |t|
-    t.string "type", null: false
+  create_table "track_trophies", force: :cascade do |t|
+    t.string "type", limit: 255, null: false
     t.json "valid_track_slugs"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
-    t.integer "num_awardees", limit: 3, default: 0, null: false
+    t.integer "num_awardees", default: 0, null: false
     t.index ["type"], name: "index_track_trophies_on_type", unique: true
   end
 
-  create_table "tracks", charset: "utf8mb4", collation: "utf8mb4_unicode_ci", force: :cascade do |t|
-    t.string "slug", null: false
-    t.string "title", null: false
-    t.string "repo_url", null: false
-    t.datetime "created_at", precision: nil, null: false
-    t.datetime "updated_at", precision: nil, null: false
+  create_table "tracks", force: :cascade do |t|
+    t.citext "slug", null: false
+    t.string "title", limit: 255, null: false
+    t.string "repo_url", limit: 255, null: false
+    t.datetime "created_at", precision: 0, null: false
+    t.datetime "updated_at", precision: 0, null: false
     t.boolean "active", default: true, null: false
     t.integer "median_wait_time"
     t.string "blurb", limit: 400, null: false
-    t.string "synced_to_git_sha", null: false
+    t.string "synced_to_git_sha", limit: 255, null: false
     t.json "tags"
-    t.integer "num_exercises", limit: 3, default: 0, null: false
-    t.integer "num_concepts", limit: 3, default: 0, null: false
+    t.integer "num_exercises", default: 0, null: false
+    t.integer "num_concepts", default: 0, null: false
     t.integer "num_students", default: 0, null: false
     t.boolean "course", default: false, null: false
     t.boolean "has_test_runner", default: false, null: false
     t.boolean "has_representer", default: false, null: false
     t.boolean "has_analyzer", default: false, null: false
     t.integer "representer_version", limit: 2, default: 1, null: false
-    t.string "intro_video_youtube_slug"
-    t.string "highlightjs_language"
+    t.string "intro_video_youtube_slug", limit: 255
+    t.string "highlightjs_language", limit: 255
     t.index ["active"], name: "index_tracks_on_active"
     t.index ["slug"], name: "index_tracks_on_slug", unique: true
   end
 
-  create_table "user_acquired_badges", charset: "utf8mb4", collation: "utf8mb4_unicode_ci", force: :cascade do |t|
-    t.string "uuid", null: false
+  create_table "user_acquired_badges", force: :cascade do |t|
+    t.string "uuid", limit: 255, null: false
     t.bigint "user_id", null: false
     t.bigint "badge_id", null: false
     t.boolean "revealed", default: false, null: false
@@ -1403,15 +1407,15 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_05_184527) do
     t.index ["uuid"], name: "index_user_acquired_badges_on_uuid", unique: true
   end
 
-  create_table "user_activities", charset: "utf8mb4", collation: "utf8mb4_unicode_ci", force: :cascade do |t|
-    t.string "type", null: false
+  create_table "user_activities", force: :cascade do |t|
+    t.string "type", limit: 255, null: false
     t.bigint "user_id", null: false
     t.bigint "track_id"
     t.bigint "exercise_id"
     t.bigint "solution_id"
     t.text "params", null: false
-    t.datetime "occurred_at", precision: nil, null: false
-    t.string "uniqueness_key", null: false
+    t.datetime "occurred_at", precision: 0, null: false
+    t.string "uniqueness_key", limit: 255, null: false
     t.integer "version", null: false
     t.text "rendering_data_cache", null: false
     t.datetime "created_at", null: false
@@ -1425,42 +1429,42 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_05_184527) do
     t.index ["user_id"], name: "index_user_activities_on_user_id"
   end
 
-  create_table "user_auth_tokens", charset: "utf8mb4", collation: "utf8mb4_unicode_ci", force: :cascade do |t|
+  create_table "user_auth_tokens", force: :cascade do |t|
     t.bigint "user_id", null: false
-    t.string "token", null: false
-    t.datetime "created_at", precision: nil, null: false
-    t.datetime "updated_at", precision: nil, null: false
+    t.string "token", limit: 255, null: false
+    t.datetime "created_at", precision: 0, null: false
+    t.datetime "updated_at", precision: 0, null: false
     t.boolean "active", default: true, null: false
     t.index ["token"], name: "index_user_auth_tokens_on_token", unique: true
     t.index ["user_id", "active"], name: "index_user_auth_tokens_on_user_id_and_active"
     t.index ["user_id"], name: "fk_rails_0d66c22f4c"
   end
 
-  create_table "user_block_domains", charset: "utf8mb4", collation: "utf8mb4_unicode_ci", force: :cascade do |t|
-    t.string "domain", null: false
+  create_table "user_block_domains", force: :cascade do |t|
+    t.citext "domain", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["domain"], name: "index_user_block_domains_on_domain", unique: true
   end
 
-  create_table "user_bootcamp_data", charset: "utf8mb4", collation: "utf8mb4_unicode_ci", force: :cascade do |t|
+  create_table "user_bootcamp_data", force: :cascade do |t|
     t.bigint "user_id"
     t.integer "num_views", default: 0, null: false
     t.datetime "last_viewed_at"
     t.datetime "started_enrolling_at"
     t.datetime "enrolled_at"
-    t.string "package"
+    t.string "package", limit: 255
     t.datetime "paid_at"
-    t.string "payment_intent_id"
-    t.string "name"
-    t.string "email"
-    t.string "ppp_country"
+    t.string "payment_intent_id", limit: 255
+    t.string "name", limit: 255
+    t.citext "email"
+    t.string "ppp_country", limit: 255
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
-    t.string "checkout_session_id"
+    t.string "checkout_session_id", limit: 255
     t.text "utm"
     t.integer "part_1_level_idx", default: 0, null: false
-    t.string "access_code"
+    t.citext "access_code"
     t.integer "part_2_level_idx", default: 0, null: false
     t.boolean "enrolled_on_part_1", default: false, null: false
     t.boolean "enrolled_on_part_2", default: false, null: false
@@ -1468,28 +1472,28 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_05_184527) do
     t.index ["user_id"], name: "index_user_bootcamp_data_on_user_id", unique: true
   end
 
-  create_table "user_challenges", charset: "utf8mb4", collation: "utf8mb4_unicode_ci", force: :cascade do |t|
+  create_table "user_challenges", force: :cascade do |t|
     t.bigint "user_id", null: false
-    t.string "challenge_id", null: false
+    t.string "challenge_id", limit: 255, null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["user_id", "challenge_id"], name: "index_user_challenges_on_user_id_and_challenge_id", unique: true
     t.index ["user_id"], name: "index_user_challenges_on_user_id"
   end
 
-  create_table "user_communication_preferences", charset: "utf8mb4", collation: "utf8mb4_unicode_ci", force: :cascade do |t|
+  create_table "user_communication_preferences", force: :cascade do |t|
     t.bigint "user_id", null: false
     t.boolean "email_on_mentor_replied_to_discussion_notification", default: true, null: false
     t.boolean "email_on_student_replied_to_discussion_notification", default: true, null: false
     t.boolean "email_on_student_added_iteration_notification", default: true, null: false
-    t.datetime "created_at", precision: nil, null: false
-    t.datetime "updated_at", precision: nil, null: false
+    t.datetime "created_at", precision: 0, null: false
+    t.datetime "updated_at", precision: 0, null: false
     t.boolean "receive_product_updates", default: true, null: false
     t.boolean "email_on_remind_mentor", default: true, null: false
     t.boolean "email_on_new_solution_comment_for_solution_user_notification", default: true, null: false
     t.boolean "email_on_new_solution_comment_for_other_commenter_notification", default: true, null: false
     t.boolean "email_on_mentor_heartbeat", default: true, null: false
-    t.string "token"
+    t.string "token", limit: 255
     t.boolean "email_on_remind_about_solution", default: true, null: false
     t.boolean "email_on_mentor_started_discussion_notification", default: true, null: false
     t.boolean "email_on_general_update_notification", default: true, null: false
@@ -1511,38 +1515,38 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_05_184527) do
     t.index ["user_id"], name: "fk_rails_65642a5510"
   end
 
-  create_table "user_data", charset: "utf8mb4", collation: "utf8mb4_unicode_ci", force: :cascade do |t|
+  create_table "user_data", force: :cascade do |t|
     t.bigint "user_id", null: false
     t.text "bio"
     t.json "roles"
-    t.integer "insiders_status", limit: 1, default: 0, null: false
-    t.string "github_username"
-    t.string "stripe_customer_id"
-    t.string "paypal_payer_id"
-    t.string "discord_uid"
+    t.integer "insiders_status", limit: 2, default: 0, null: false
+    t.citext "github_username"
+    t.string "stripe_customer_id", limit: 255
+    t.string "paypal_payer_id", limit: 255
+    t.string "discord_uid", limit: 255
     t.datetime "accepted_privacy_policy_at"
     t.datetime "accepted_terms_at"
     t.datetime "became_mentor_at"
     t.datetime "joined_research_at"
     t.datetime "first_donated_at"
     t.date "last_visited_on"
-    t.integer "num_solutions_mentored", limit: 3, default: 0, null: false
-    t.integer "mentor_satisfaction_percentage", limit: 1
+    t.integer "num_solutions_mentored", default: 0, null: false
+    t.integer "mentor_satisfaction_percentage", limit: 2
     t.integer "total_donated_in_cents", default: 0
     t.boolean "show_on_supporters_page", default: true, null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.json "cache"
-    t.integer "email_status", limit: 1, default: 0, null: false
-    t.integer "seniority", limit: 1
-    t.string "bootcamp_affiliate_coupon_code"
-    t.string "bootcamp_free_coupon_code"
+    t.integer "email_status", limit: 2, default: 0, null: false
+    t.integer "seniority", limit: 2
+    t.citext "bootcamp_affiliate_coupon_code"
+    t.citext "bootcamp_free_coupon_code"
     t.boolean "bootcamp_attendee", default: false, null: false
     t.boolean "bootcamp_mentor", default: false, null: false
-    t.string "locale"
+    t.string "locale", limit: 255
     t.text "translator_locales"
     t.bigint "sign_up_track_id"
-    t.virtual "has_roles", type: :boolean, as: "(coalesce(json_length(`roles`),0) > 0)"
+    t.virtual "has_roles", type: :boolean, as: "(COALESCE(\nCASE\n    WHEN (json_typeof(roles) = 'array'::text) THEN json_array_length(roles)\n    ELSE NULL::integer\nEND, 0) > 0)", stored: true
     t.index ["discord_uid"], name: "index_user_data_on_discord_uid", unique: true
     t.index ["first_donated_at", "show_on_supporters_page", "user_id"], name: "index_user_data__supporters-page"
     t.index ["first_donated_at"], name: "index_user_data_on_first_donated_at"
@@ -1558,36 +1562,36 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_05_184527) do
     t.index ["user_id"], name: "index_user_data_on_user_id", unique: true
   end
 
-  create_table "user_dismissed_introducers", charset: "utf8mb4", collation: "utf8mb4_unicode_ci", force: :cascade do |t|
+  create_table "user_dismissed_introducers", force: :cascade do |t|
     t.bigint "user_id", null: false
-    t.string "slug", null: false
+    t.string "slug", limit: 255, null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["user_id", "slug"], name: "index_user_dismissed_introducers_on_user_id_and_slug", unique: true
     t.index ["user_id"], name: "index_user_dismissed_introducers_on_user_id"
   end
 
-  create_table "user_github_solution_syncers", charset: "utf8mb4", collation: "utf8mb4_unicode_ci", force: :cascade do |t|
+  create_table "user_github_solution_syncers", force: :cascade do |t|
     t.bigint "user_id", null: false
     t.bigint "installation_id", null: false
-    t.string "repo_full_name", null: false
+    t.string "repo_full_name", limit: 255, null: false
     t.boolean "enabled", default: true, null: false
     t.boolean "sync_on_iteration_creation", default: true, null: false
     t.boolean "sync_exercise_files", null: false
     t.integer "processing_method", default: 1, null: false
-    t.string "main_branch_name", default: "main", null: false
-    t.string "commit_message_template", null: false
-    t.string "path_template", null: false
+    t.string "main_branch_name", limit: 255, default: "main", null: false
+    t.string "commit_message_template", limit: 255, null: false
+    t.string "path_template", limit: 255, null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.boolean "commit_as_user", default: true, null: false
     t.index ["user_id"], name: "index_user_github_solution_syncers_on_user_id", unique: true
   end
 
-  create_table "user_mailshots", charset: "utf8mb4", collation: "utf8mb4_unicode_ci", force: :cascade do |t|
+  create_table "user_mailshots", force: :cascade do |t|
     t.bigint "user_id", null: false
-    t.string "mailshot_slug"
-    t.integer "email_status", limit: 1, default: 0, null: false
+    t.string "mailshot_slug", limit: 255
+    t.integer "email_status", limit: 2, default: 0, null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.bigint "mailshot_id", null: false
@@ -1597,20 +1601,20 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_05_184527) do
     t.index ["user_id"], name: "index_user_mailshots_on_user_id"
   end
 
-  create_table "user_notifications", charset: "utf8mb4", collation: "utf8mb4_unicode_ci", force: :cascade do |t|
-    t.string "uuid", null: false
+  create_table "user_notifications", force: :cascade do |t|
+    t.string "uuid", limit: 255, null: false
     t.bigint "user_id", null: false
     t.bigint "track_id"
     t.bigint "exercise_id"
-    t.integer "status", limit: 1, default: 0, null: false
-    t.string "path", null: false
-    t.string "type", null: false
+    t.integer "status", limit: 2, default: 0, null: false
+    t.string "path", limit: 255, null: false
+    t.string "type", limit: 255, null: false
     t.integer "version", null: false
     t.text "params", null: false
-    t.integer "email_status", limit: 1, default: 0, null: false
-    t.string "uniqueness_key", null: false
+    t.integer "email_status", limit: 2, default: 0, null: false
+    t.string "uniqueness_key", limit: 255, null: false
     t.text "rendering_data_cache", null: false
-    t.datetime "read_at", precision: nil
+    t.datetime "read_at", precision: 0
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["exercise_id"], name: "index_user_notifications_on_exercise_id"
@@ -1623,39 +1627,39 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_05_184527) do
     t.index ["uuid"], name: "index_user_notifications_on_uuid", unique: true
   end
 
-  create_table "user_preferences", charset: "utf8mb4", collation: "utf8mb4_unicode_ci", force: :cascade do |t|
+  create_table "user_preferences", force: :cascade do |t|
     t.bigint "user_id"
     t.boolean "auto_update_exercises", default: true, null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
-    t.string "theme"
+    t.string "theme", limit: 255
     t.boolean "allow_comments_on_published_solutions", default: false, null: false
     t.boolean "hide_website_adverts", default: false, null: false
     t.index ["user_id"], name: "index_user_preferences_on_user_id", unique: true
   end
 
-  create_table "user_profiles", charset: "utf8mb4", collation: "utf8mb4_unicode_ci", force: :cascade do |t|
+  create_table "user_profiles", force: :cascade do |t|
     t.bigint "user_id", null: false
-    t.string "display_name"
-    t.string "twitter"
-    t.string "website"
-    t.string "github"
-    t.string "linkedin"
-    t.string "medium"
-    t.datetime "created_at", precision: nil, null: false
-    t.datetime "updated_at", precision: nil, null: false
+    t.string "display_name", limit: 255
+    t.string "twitter", limit: 255
+    t.string "website", limit: 255
+    t.string "github", limit: 255
+    t.string "linkedin", limit: 255
+    t.string "medium", limit: 255
+    t.datetime "created_at", precision: 0, null: false
+    t.datetime "updated_at", precision: 0, null: false
     t.index ["user_id"], name: "fk_rails_e424190865"
     t.index ["user_id"], name: "index_user_profiles_on_user_id", unique: true
   end
 
-  create_table "user_reputation_periods", charset: "utf8mb4", collation: "utf8mb4_unicode_ci", force: :cascade do |t|
+  create_table "user_reputation_periods", force: :cascade do |t|
     t.bigint "user_id", null: false
     t.bigint "track_id", null: false
-    t.integer "about", limit: 1, null: false
-    t.integer "period", limit: 1, null: false
-    t.integer "category", limit: 1, null: false
+    t.integer "about", limit: 2, null: false
+    t.integer "period", limit: 2, null: false
+    t.integer "category", limit: 2, null: false
     t.integer "reputation", default: 0, null: false
-    t.string "user_handle"
+    t.citext "user_handle"
     t.boolean "dirty", default: true, null: false
     t.integer "num_tokens", default: 0, null: false
     t.index ["dirty"], name: "index_user_reputation_periods_sweeper"
@@ -1671,21 +1675,21 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_05_184527) do
     t.index ["user_id"], name: "index_user_reputation_periods_on_user_id"
   end
 
-  create_table "user_reputation_tokens", charset: "utf8mb4", collation: "utf8mb4_unicode_ci", force: :cascade do |t|
-    t.string "uuid", null: false
-    t.string "type", null: false
+  create_table "user_reputation_tokens", force: :cascade do |t|
+    t.string "uuid", limit: 255, null: false
+    t.string "type", limit: 255, null: false
     t.bigint "user_id", null: false
     t.bigint "exercise_id"
     t.bigint "track_id"
-    t.string "uniqueness_key", null: false
+    t.string "uniqueness_key", limit: 255, null: false
     t.integer "value", null: false
-    t.string "reason", null: false
-    t.string "category", null: false
+    t.string "reason", limit: 255, null: false
+    t.string "category", limit: 255, null: false
     t.text "params", null: false
-    t.string "level"
+    t.string "level", limit: 255
     t.integer "version", null: false
     t.text "rendering_data_cache", null: false
-    t.string "external_url"
+    t.string "external_url", limit: 255
     t.boolean "seen", default: false, null: false
     t.date "earned_on", null: false
     t.datetime "created_at", null: false
@@ -1712,8 +1716,8 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_05_184527) do
     t.index ["uuid"], name: "index_user_reputation_tokens_on_uuid", unique: true
   end
 
-  create_table "user_track_acquired_trophies", charset: "utf8mb4", collation: "utf8mb4_unicode_ci", force: :cascade do |t|
-    t.string "uuid", null: false
+  create_table "user_track_acquired_trophies", force: :cascade do |t|
+    t.string "uuid", limit: 255, null: false
     t.bigint "user_id", null: false
     t.bigint "track_id", null: false
     t.bigint "trophy_id", null: false
@@ -1726,21 +1730,21 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_05_184527) do
     t.index ["uuid"], name: "index_user_track_acquired_trophies_on_uuid", unique: true
   end
 
-  create_table "user_track_mentorships", charset: "utf8mb4", collation: "utf8mb4_unicode_ci", force: :cascade do |t|
+  create_table "user_track_mentorships", force: :cascade do |t|
     t.bigint "user_id", null: false
     t.bigint "track_id", null: false
     t.text "bio"
-    t.datetime "created_at", precision: nil, null: false
-    t.datetime "updated_at", precision: nil, null: false
+    t.datetime "created_at", precision: 0, null: false
+    t.datetime "updated_at", precision: 0, null: false
     t.boolean "last_viewed", default: false, null: false
-    t.integer "num_finished_discussions", limit: 3, default: 0, null: false
+    t.integer "num_finished_discussions", default: 0, null: false
     t.boolean "automator", default: false, null: false
     t.index ["track_id"], name: "fk_rails_4a81f96f88"
     t.index ["user_id", "track_id"], name: "index_user_track_mentorships_on_user_id_and_track_id", unique: true
     t.index ["user_id"], name: "fk_rails_283ecc719a"
   end
 
-  create_table "user_track_viewed_community_solutions", charset: "utf8mb4", collation: "utf8mb4_unicode_ci", force: :cascade do |t|
+  create_table "user_track_viewed_community_solutions", force: :cascade do |t|
     t.bigint "user_id", null: false
     t.bigint "track_id", null: false
     t.bigint "solution_id", null: false
@@ -1754,7 +1758,7 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_05_184527) do
     t.index ["user_id"], name: "index_user_track_viewed_community_solutions_on_user_id"
   end
 
-  create_table "user_track_viewed_exercise_approaches", charset: "utf8mb4", collation: "utf8mb4_unicode_ci", force: :cascade do |t|
+  create_table "user_track_viewed_exercise_approaches", force: :cascade do |t|
     t.bigint "user_id", null: false
     t.bigint "track_id", null: false
     t.bigint "approach_id", null: false
@@ -1768,14 +1772,14 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_05_184527) do
     t.index ["user_id"], name: "index_user_track_viewed_exercise_approaches_on_user_id"
   end
 
-  create_table "user_tracks", charset: "utf8mb4", collation: "utf8mb4_unicode_ci", force: :cascade do |t|
+  create_table "user_tracks", force: :cascade do |t|
     t.bigint "user_id", null: false
     t.bigint "track_id", null: false
     t.boolean "anonymous_during_mentoring", default: false, null: false
-    t.string "avatar_url"
-    t.datetime "created_at", precision: nil, null: false
-    t.datetime "updated_at", precision: nil, null: false
-    t.string "summary_key"
+    t.string "avatar_url", limit: 255
+    t.datetime "created_at", precision: 0, null: false
+    t.datetime "updated_at", precision: 0, null: false
+    t.string "summary_key", limit: 255
     t.text "summary_data"
     t.datetime "last_touched_at", null: false
     t.boolean "practice_mode", default: false, null: false
@@ -1786,43 +1790,43 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_05_184527) do
     t.index ["user_id"], name: "fk_rails_99e944edbc"
   end
 
-  create_table "user_watched_videos", charset: "utf8mb4", collation: "utf8mb4_unicode_ci", force: :cascade do |t|
+  create_table "user_watched_videos", force: :cascade do |t|
     t.bigint "user_id", null: false
     t.integer "video_provider", null: false
-    t.string "video_id", null: false
+    t.string "video_id", limit: 255, null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
-    t.string "context"
+    t.string "context", limit: 255
     t.index ["context"], name: "index_user_watched_videos_on_context"
     t.index ["user_id", "video_provider", "video_id"], name: "user_watched_videos_uniq", unique: true
     t.index ["user_id"], name: "index_user_watched_videos_on_user_id"
   end
 
-  create_table "users", charset: "utf8mb4", collation: "utf8mb4_unicode_ci", force: :cascade do |t|
-    t.string "name", null: false
-    t.string "handle", limit: 190, null: false
-    t.string "avatar_url"
-    t.string "email", limit: 190, default: "", null: false
-    t.string "encrypted_password", default: "", null: false
+  create_table "users", force: :cascade do |t|
+    t.string "name", limit: 255, null: false
+    t.citext "handle", null: false
+    t.string "avatar_url", limit: 255
+    t.citext "email", default: "", null: false
+    t.string "encrypted_password", limit: 255, default: "", null: false
     t.string "reset_password_token", limit: 190
-    t.datetime "reset_password_sent_at", precision: nil
-    t.datetime "remember_created_at", precision: nil
+    t.datetime "reset_password_sent_at", precision: 0
+    t.datetime "remember_created_at", precision: 0
     t.string "confirmation_token", limit: 190
-    t.datetime "confirmed_at", precision: nil
-    t.datetime "confirmation_sent_at", precision: nil
-    t.string "unconfirmed_email"
-    t.string "provider"
-    t.string "uid"
-    t.datetime "created_at", precision: nil, null: false
-    t.datetime "updated_at", precision: nil, null: false
+    t.datetime "confirmed_at", precision: 0
+    t.datetime "confirmation_sent_at", precision: 0
+    t.citext "unconfirmed_email"
+    t.string "provider", limit: 255
+    t.string "uid", limit: 255
+    t.datetime "created_at", precision: 0, null: false
+    t.datetime "updated_at", precision: 0, null: false
     t.boolean "dark_code_theme", default: false, null: false
     t.boolean "default_allow_comments"
-    t.datetime "deleted_at", precision: nil
-    t.string "location"
-    t.string "pronouns"
+    t.datetime "deleted_at", precision: 0
+    t.string "location", limit: 255
+    t.string "pronouns", limit: 255
     t.integer "reputation", default: 0, null: false
     t.datetime "disabled_at"
-    t.integer "flair", limit: 1
+    t.integer "flair", limit: 2
     t.integer "version", limit: 2, default: 0, null: false
     t.datetime "shadow_banned_at"
     t.bigint "shadow_banned_by_id"

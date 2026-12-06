@@ -126,13 +126,30 @@ export interface ForumSearchResult {
 }
 
 export interface SearchQuery {
+  // The words and filters as typed, such as "mutex track:go status:open".
   q: string
-  category: string | null
-  track: string | null
-  resolved: boolean
-  // YYYY-MM-DD. Both days are included.
-  after: string | null
-  before: string | null
+}
+
+// What the forum bar's quick search offers: threads, or the values that fit the
+// filter being typed.
+export interface QuickSearchThread {
+  id: number
+  title: string
+  path: string
+  category: string
+  isResolved: boolean
+}
+
+export interface QuickSearchSuggestion {
+  kind: 'category' | 'track' | 'user'
+  label: string
+  // The text that replaces the word being typed.
+  insert: string
+}
+
+export interface QuickSearchResult {
+  threads: QuickSearchThread[]
+  suggestions: QuickSearchSuggestion[]
 }
 
 export type ThreadOrder = 'latest' | 'top'

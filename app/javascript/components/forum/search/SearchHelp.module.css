@@ -1,0 +1,54 @@
+.root {
+    position: relative;
+}
+
+.button {
+    height: 36px;
+    padding-inline: 12px;
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--colorPurpleToBrightPurple);
+    background: none;
+    border: 0;
+    cursor: pointer;
+
+    &:hover {
+        text-decoration: underline;
+    }
+}
+
+.popover {
+    position: absolute;
+    z-index: 20;
+    inset-inline-end: 0;
+    top: calc(100% + 4px);
+    width: min(520px, calc(100vw - 32px));
+    max-height: 70vh;
+    overflow-y: auto;
+    padding: 16px;
+    background: var(--backgroundColorA);
+    border: 1px solid var(--borderColor7);
+    border-radius: 12px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+    font-size: 14px;
+    color: var(--textColor2);
+}
+
+.intro {
+    margin-bottom: 12px;
+}
+
+.list {
+    display: grid;
+    gap: 10px;
+}
+
+.item dd {
+    margin: 2px 0 0;
+    color: var(--textColor6);
+}
+
+.item code {
+    font-size: 13px;
+    overflow-wrap: anywhere;
+}

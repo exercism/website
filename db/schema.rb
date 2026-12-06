@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.2].define(version: 2026_12_06_213216) do
+ActiveRecord::Schema[7.2].define(version: 2026_12_06_230000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "citext"
   enable_extension "plpgsql"
@@ -493,26 +493,16 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_06_213216) do
     t.index ["exercise_id", "prestigious_solution_author_track_reputation", "id"], name: "index_exercise_representations_published_reputation", order: { prestigious_solution_author_track_reputation: "DESC NULLS LAST" }, where: "(num_published_solutions > 0)"
     t.index ["exercise_id", "prestigious_solution_id"], name: "index_exercise_representations_published_prestigious", where: "(num_published_solutions > 0)"
     t.index ["exercise_id", "prestigious_solution_num_loc", "id"], name: "index_exercise_representations_published_fewest_loc", where: "(num_published_solutions > 0)"
-    t.index ["exercise_id", "representer_version", "num_submissions"], name: "search_ex_1", order: { representer_version: :desc }
+    t.index ["exercise_id", "representer_version", "num_submissions"], name: "index_exercise_representations_queue_by_exercise", order: { num_submissions: :desc }, where: "((feedback_type IS NULL) AND (num_submissions > 1))"
     t.index ["exercise_id_and_ast_digest_idx_cache", "id"], name: "index_sub_rep"
-    t.index ["feedback_author_id", "exercise_id", "last_submitted_at"], name: "index_exercise_representation_author_exercise_last_submitted_at"
-    t.index ["feedback_author_id", "exercise_id", "num_submissions"], name: "index_exercise_representation_author_exercise_num_submissions"
-    t.index ["feedback_author_id", "track_id", "last_submitted_at"], name: "index_exercise_representation_author_track_last_submitted_at"
-    t.index ["feedback_author_id"], name: "index_exercise_representations_on_feedback_author_id"
-    t.index ["feedback_editor_id"], name: "index_exercise_representations_on_feedback_editor_id"
-    t.index ["feedback_type", "exercise_id", "num_submissions"], name: "index_exercise_representation_type_exercise_num_submissions"
-    t.index ["feedback_type", "num_submissions", "track_id"], name: "exercise_representations_staff_context_3"
-    t.index ["feedback_type", "track_id", "last_submitted_at"], name: "index_exercise_representation_type_track_last_submitted_at"
-    t.index ["feedback_type", "track_id", "num_submissions"], name: "index_exercise_representation_type_track_num_submissions"
+    t.index ["feedback_author_id"], name: "index_exercise_representations_feedback_author", where: "(feedback_author_id IS NOT NULL)"
+    t.index ["feedback_editor_id"], name: "index_exercise_representations_feedback_editor", where: "(feedback_editor_id IS NOT NULL)"
     t.index ["oldest_solution_id"], name: "exercise_representations_oldest_solution_id"
     t.index ["source_submission_id"], name: "index_exercise_representations_on_source_submission_id"
-    t.index ["track_id", "feedback_type", "source_submission_id"], name: "index_on_exercise_representations_covering_1"
-    t.index ["track_id", "representer_version", "feedback_added_at"], name: "search_track_4", order: { representer_version: :desc, feedback_added_at: :desc }
-    t.index ["track_id", "representer_version", "feedback_added_at"], name: "search_track_5", order: { representer_version: :desc }
-    t.index ["track_id", "representer_version", "feedback_type", "num_submissions"], name: "search_track_2", order: { representer_version: :desc, num_submissions: :desc }
-    t.index ["track_id", "representer_version", "last_submitted_at"], name: "search_track_3", order: { representer_version: :desc, last_submitted_at: :desc }
-    t.index ["track_id", "representer_version", "num_submissions"], name: "search_track_1", order: { representer_version: :desc, num_submissions: :desc }
+    t.index ["track_id", "representer_version", "last_submitted_at"], name: "index_exercise_representations_queue_by_recent", order: { last_submitted_at: :desc }, where: "((feedback_type IS NULL) AND (num_submissions > 1))"
+    t.index ["track_id", "representer_version", "num_submissions"], name: "index_exercise_representations_queue_by_submissions", order: { num_submissions: :desc }, where: "((feedback_type IS NULL) AND (num_submissions > 1))"
     t.index ["track_id", "representer_version"], name: "index_exercise_representations_track_version_desc", order: { representer_version: :desc }
+    t.index ["track_id", "representer_version"], name: "index_exercise_representations_with_feedback", where: "(feedback_type IS NOT NULL)"
     t.index ["track_id"], name: "index_exercise_representations_on_track_id"
     t.index ["uuid"], name: "index_exercise_representations_on_uuid", unique: true
   end
@@ -1132,10 +1122,11 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_06_213216) do
     t.index ["exercise_id", "status", "published_iteration_head_tests_status", "id"], name: "index_other_comm_solutions"
     t.index ["exercise_id", "status", "published_iteration_head_tests_status"], name: "index_solutions_other_solutions"
     t.index ["exercise_id", "status"], name: "index_solutions_on_exercise_id_and_status"
+    t.index ["exercise_id", "user_id"], name: "index_solutions_published_on_exercise_and_user", where: "((status = 3) AND (published_exercise_representation_id IS NOT NULL))", include: ["id", "published_exercise_representation_id"]
     t.index ["exercise_id"], name: "fk_rails_8c0841e614"
     t.index ["public_uuid"], name: "solutions_public_uuid"
     t.index ["published_exercise_representation_id", "status", "id"], name: "index_solutions_er_oldest", where: "(published_exercise_representation_id IS NOT NULL)"
-    t.index ["published_exercise_representation_id", "status", "user_id"], name: "index_solutions_er_lookup"
+    t.index ["published_exercise_representation_id", "status", "user_id"], name: "index_solutions_er_lookup", where: "(published_exercise_representation_id IS NOT NULL)"
     t.index ["published_iteration_id"], name: "fk_rails_16788386df"
     t.index ["unique_key"], name: "index_solutions_on_unique_key", unique: true
     t.index ["user_id", "exercise_id"], name: "index_solutions_on_user_id_and_exercise_id"
@@ -1263,7 +1254,7 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_06_213216) do
     t.integer "exercise_representer_version", limit: 2, default: 1, null: false
     t.bigint "approach_id"
     t.json "tags"
-    t.index ["approach_id", "solution_id"], name: "index_submissions_on_approach_id_and_solution_id"
+    t.index ["approach_id", "solution_id"], name: "index_submissions_with_approach", where: "(approach_id IS NOT NULL)"
     t.index ["exercise_id", "git_important_files_hash"], name: "index_submissions_on_exercise_id_and_git_important_files_hash"
     t.index ["solution_id"], name: "index_submissions_on_solution_id"
     t.index ["track_id", "exercise_id"], name: "index_submissions_on_track_id_and_exercise_id"
@@ -1793,6 +1784,7 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_06_213216) do
     t.integer "reputation", default: 0, null: false
     t.index ["track_id", "reputation", "user_id"], name: "index_user_tracks_track_reputation_user"
     t.index ["track_id", "user_id"], name: "index_user_tracks_on_track_id_and_user_id", unique: true
+    t.index ["track_id", "user_id"], name: "index_user_tracks_with_reputation", where: "(reputation > 0)", include: ["reputation"]
     t.index ["user_id"], name: "fk_rails_99e944edbc"
   end
 

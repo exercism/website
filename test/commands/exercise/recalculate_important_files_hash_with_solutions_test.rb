@@ -100,6 +100,24 @@ class Exercise::RecalculateImportantFilesHashWithSolutionsTest < ActiveSupport::
     refute_equal "new-hash", same_exercise_different_track_same_sha.reload.git_important_files_hash
   end
 
+  test "does not update test runs of another exercise that has the same git_important_files_hash" do
+    exercise = create :practice_exercise
+    other_exercise = create :practice_exercise, slug: 'other', git_important_files_hash: exercise.git_important_files_hash
+    submission = create :submission, exercise:, git_important_files_hash: exercise.git_important_files_hash
+    test_run = create :submission_test_run, submission:, git_important_files_hash: exercise.git_important_files_hash
+    other_submission = create :submission, exercise: other_exercise, git_important_files_hash: exercise.git_important_files_hash
+    other_test_run = create :submission_test_run, submission: other_submission,
+      git_important_files_hash: exercise.git_important_files_hash
+    old_hash = exercise.git_important_files_hash
+
+    Git::GenerateHashForImportantExerciseFiles.stubs(:call).returns("new-hash")
+
+    Exercise::RecalculateImportantFilesHashWithSolutions.(exercise)
+
+    assert_equal "new-hash", test_run.reload.git_important_files_hash
+    assert_equal old_hash, other_test_run.reload.git_important_files_hash
+  end
+
   test "does not update exercise git_important_files_hash if recalculated hash is the same" do
     exercise = create :practice_exercise
     before_updated_at = exercise.updated_at

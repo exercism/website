@@ -94,16 +94,32 @@ class Moderation::CheckContentTest < ActiveSupport::TestCase
     assert notification.reload.unread?
   end
 
-  test "keeps the record unchecked and checks again in a minute when Jev is unavailable" do
+  test "keeps the record unchecked and checks again in a minute the first time Jev is unavailable" do
     comment = create :solution_comment, author: create(:user, roles: []), moderation_status: :unchecked_presume_unsafe
     Moderation::CheckWithJev.expects(:call).raises(Moderation::CheckWithJev::Unavailable)
 
-    assert_enqueued_with(job: MandateJob, args: [Moderation::CheckContent.name, { record: comment }], at: 1.minute.from_now) do
+    assert_enqueued_with(job: MandateJob, args: [Moderation::CheckContent.name, { record: comment, attempt: 1 }],
+      at: 1.minute.from_now) do
       assert_equal :unchecked_presume_unsafe, Moderation::CheckContent.(record: comment)
     end
 
     assert comment.reload.moderation_unchecked_presume_unsafe?
     assert_equal ["unavailable"], ModerationCheck.where(record: comment).pluck(:result_status)
+  end
+
+  test "waits twice as long after each failure, up to an hour" do
+    comment = create :solution_comment, author: create(:user, roles: []), moderation_status: :unchecked_presume_unsafe
+    Moderation::CheckWithJev.stubs(:call).raises(Moderation::CheckWithJev::Unavailable)
+
+    assert_enqueued_with(job: MandateJob, args: [Moderation::CheckContent.name, { record: comment, attempt: 4 }],
+      at: 8.minutes.from_now) do
+      Moderation::CheckContent.(record: comment, attempt: 3)
+    end
+
+    assert_enqueued_with(job: MandateJob, args: [Moderation::CheckContent.name, { record: comment, attempt: 11 }],
+      at: 1.hour.from_now) do
+      Moderation::CheckContent.(record: comment, attempt: 10)
+    end
   end
 
   test "returns checked for text that Jev passes, and records the check against the author" do

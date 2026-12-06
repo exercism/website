@@ -6,7 +6,11 @@
 class Moderation::CheckContent
   include Mandate
 
-  initialize_with record: nil, author: nil, content: nil, in_reply_to: nil do
+  # If Jev is down or busy, the later check waits a minute, then twice as long after each failure, up to an hour.
+  # A first reply checked inline never waits: it goes through with its provisional status, and the later check takes over.
+  MAX_RETRY_WAIT = 1.hour
+
+  initialize_with record: nil, author: nil, content: nil, in_reply_to: nil, attempt: 0 do
     if record
       @author ||= record.moderation_author
       @content ||= record.moderation_text
@@ -57,7 +61,7 @@ class Moderation::CheckContent
     return unless record
     return unless jev_result.unavailable?
 
-    Moderation::CheckContent.defer(record:, wait: 1.minute)
+    Moderation::CheckContent.defer(record:, attempt: attempt + 1, wait: retry_wait)
   end
 
   # If a moderator has decided on the record since it was saved, we leave it alone.
@@ -78,6 +82,7 @@ class Moderation::CheckContent
   end
 
   def record_check! = Moderation::RecordCheck.(author, jev_result, record:)
+  def retry_wait = [(2**attempt).minutes, MAX_RETRY_WAIT].min
 
   memoize
   def jev_result

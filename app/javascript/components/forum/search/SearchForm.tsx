@@ -1,16 +1,14 @@
-import React, { useState, type FormEvent } from 'react'
+import React, { useEffect, useId, useState, type FormEvent } from 'react'
 import { router } from '@inertiajs/react'
 import type {
   ForumCategory,
   ForumTrackOption,
   SearchQuery,
 } from '@/components/forum/types'
-import { TrackPicker } from '@/components/forum/common/TrackPicker'
-import {
-  ForumSelect,
-  categoryChoices,
-} from '@/components/forum/common/ForumSelect'
+import { useViewer } from '@/hooks/forum/use-viewer'
 import { searchPath } from '@/utils/forum/urls'
+import { AdvancedSearch } from './AdvancedSearch'
+import { SearchHelp } from './SearchHelp'
 import styles from './SearchForm.module.css'
 
 interface SearchFormProps {
@@ -19,25 +17,23 @@ interface SearchFormProps {
   query: SearchQuery
 }
 
+// The URL holds one q, with the words and filters in it. The advanced panel
+// reads and writes that same text, so the box and the panel always agree.
 // It is also a plain GET form, so search works before any JavaScript has loaded.
 export function SearchForm({ categories, tracks, query }: SearchFormProps) {
-  const [category, setCategory] = useState(query.category ?? '')
-  const [track, setTrack] = useState(query.track ?? '')
+  const [text, setText] = useState(query.q)
+  const [advanced, setAdvanced] = useState(false)
+  const panelId = useId()
+  // A search from the forum bar brings a new q to this page.
+  useEffect(() => setText(query.q), [query.q])
+  const signedIn = !!useViewer()
+
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
-    const data = new FormData(event.currentTarget)
-    const field = (name: string) => String(data.get(name) ?? '').trim()
-    router.visit(
-      searchPath({
-        q: field('q'),
-        category: field('category'),
-        track: field('track'),
-        resolved: data.has('resolved'),
-        after: field('after'),
-        before: field('before'),
-      }),
-      { only: ['results', 'query'], preserveState: true }
-    )
+    router.visit(searchPath({ q: text.trim() }), {
+      only: ['results', 'query'],
+      preserveState: true,
+    })
   }
 
   return (
@@ -57,76 +53,37 @@ export function SearchForm({ categories, tracks, query }: SearchFormProps) {
           name="q"
           type="search"
           className={styles.queryInput}
-          defaultValue={query.q}
+          value={text}
+          onChange={(event) => setText(event.target.value)}
           placeholder="Search threads and posts"
         />
         <button type="submit" className="btn-primary btn-s">
           Search
         </button>
       </div>
-      <div className={styles.filters}>
-        <div>
-          <div className={styles.label} aria-hidden="true">
-            Category
-          </div>
-          <ForumSelect<string>
-            ariaLabel="Category"
-            choices={[
-              { value: '', label: 'All categories' },
-              ...categoryChoices(categories, (category) => category.path),
-            ]}
-            value={category}
-            onChange={setCategory}
-          />
-          <input type="hidden" name="category" value={category} />
-        </div>
-        <div>
-          <div className={styles.label} aria-hidden="true">
-            Track
-          </div>
-          <TrackPicker
-            ariaLabel="Track"
-            anyLabel="Any track"
-            tracks={tracks}
-            value={track || null}
-            onChange={(slug) => setTrack(slug ?? '')}
-          />
-          <input type="hidden" name="track" value={track} />
-        </div>
-        <div>
-          <label htmlFor="search-after" className={styles.label}>
-            Posted after
-          </label>
-          <input
-            id="search-after"
-            name="after"
-            type="date"
-            className={styles.dateInput}
-            defaultValue={query.after ?? ''}
-          />
-        </div>
-        <div>
-          <label htmlFor="search-before" className={styles.label}>
-            Posted before
-          </label>
-          <input
-            id="search-before"
-            name="before"
-            type="date"
-            className={styles.dateInput}
-            defaultValue={query.before ?? ''}
-          />
-        </div>
-        <label className={styles.checkbox}>
-          <input
-            type="checkbox"
-            name="resolved"
-            value="1"
-            defaultChecked={query.resolved}
-          />
-          Resolved threads only
-        </label>
+      <div className={styles.tools}>
+        <button
+          type="button"
+          className={styles.toggle}
+          aria-expanded={advanced}
+          aria-controls={panelId}
+          onClick={() => setAdvanced(!advanced)}
+        >
+          {advanced ? 'Hide advanced search' : 'Advanced search'}
+        </button>
+        <SearchHelp />
       </div>
+      {advanced && (
+        <div id={panelId}>
+          <AdvancedSearch
+            value={text}
+            onChange={setText}
+            categories={categories}
+            tracks={tracks}
+            signedIn={signedIn}
+          />
+        </div>
+      )}
     </form>
   )
 }

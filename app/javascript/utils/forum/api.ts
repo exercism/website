@@ -8,6 +8,7 @@ import type {
   ForumThread,
   ForumUser,
   PostRevision,
+  QuickSearchResult,
   ThreadViewerState,
 } from '@/components/forum/types'
 
@@ -315,4 +316,9 @@ export function markResolution(
 
 export function unmarkResolution(threadId: number): Promise<ResolutionResult> {
   return write('DELETE', `/threads/${threadId}/resolution`)
+}
+
+// The forum bar's search dropdown. Signed-out visitors can use it.
+export function fetchQuickSearch(q: string): Promise<QuickSearchResult> {
+  return request('GET', `/search/quick?q=${encodeURIComponent(q)}`)
 }

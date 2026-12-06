@@ -29,22 +29,13 @@ describe('forum URLs', () => {
     )
   })
 
-  it('encodes search queries', () => {
-    expect(searchPath({ q: 'a b', resolved: true })).toBe(
-      '/forum/search?q=a+b&resolved=1'
+  it('encodes the search text, filters included', () => {
+    expect(searchPath({ q: 'a b' })).toBe('/forum/search?q=a+b')
+    expect(searchPath({ q: 'bob track:c# after:2026-12-01' })).toBe(
+      '/forum/search?q=bob+track%3Ac%23+after%3A2026-12-01'
     )
-    expect(searchPath({ q: 'bob', track: 'c#' })).toBe(
-      '/forum/search?q=bob&track=c%23'
-    )
-  })
-
-  it('puts the search dates in the URL', () => {
-    expect(
-      searchPath({ q: 'bob', after: '2026-12-01', before: '2026-12-05' })
-    ).toBe('/forum/search?q=bob&after=2026-12-01&before=2026-12-05')
-    expect(searchPath({ q: 'bob', after: '', before: null })).toBe(
-      '/forum/search?q=bob'
-    )
+    expect(searchPath({ q: '' })).toBe('/forum/search')
+    expect(searchPath()).toBe('/forum/search')
   })
 
   it('builds the new thread URL with what the composer starts with', () => {

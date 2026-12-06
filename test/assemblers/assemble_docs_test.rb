@@ -1,10 +1,6 @@
 require "test_helper"
 
 class AssembleDocsTest < ActiveSupport::TestCase
-  setup do
-    Document::SearchDocs::Fallback.expects(:call).never
-  end
-
   test "proxies correctly" do
     Document::SearchDocs.expects(:call).with(
       criteria: "foobar",
@@ -27,8 +23,6 @@ class AssembleDocsTest < ActiveSupport::TestCase
     25.times do |_i|
       create :document
     end
-
-    wait_for_opensearch_to_be_synced
 
     assert_equal SerializePaginatedCollection.(
       Document.page(1).per(25),

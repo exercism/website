@@ -16,95 +16,32 @@ class Document::SearchDocs
   end
 
   def call
-    results = Exercism.opensearch_client.search(
-      index: Document::OPENSEARCH_INDEX,
-      body: search_body,
-      timeout: TIMEOUT,
-      allow_partial_search_results: false
-    )
+    @docs = Document
+    filter_criteria!
+    filter_track!
+    sort!
 
-    doc_ids = results["hits"]["hits"].map { |hit| hit["_source"]["id"] }
-    docs = doc_ids.present? ?
-      Document.where(id: doc_ids).includes(:track).sort_by { |d| doc_ids.index(d.id) } :
-          []
-
-    total_count = results["hits"]["total"]["value"].to_i
-    Kaminari.paginate_array(docs, total_count:).
-      page(page).per(per)
-  rescue StandardError => e
-    Sentry.capture_exception(e)
-    Fallback.(criteria, track_slug, page, per)
+    @docs.page(page).per(per)
   end
 
   private
-  attr_reader :criteria, :track_slug, :page, :per, :docs
+  attr_reader :criteria, :track_slug, :page, :per
 
-  def search_body
-    {
-      query: search_query,
-      sort: :_score,
+  def filter_criteria!
+    return if criteria.blank?
 
-      # Only return the solution IDs, not the entire document, to improve performance
-      _source: [:id],
-
-      # Paging information
-      from: (page - 1) * per,
-      size: per
-    }
+    criteria.strip.split(" ").each do |crit|
+      @docs = @docs.where("title ILIKE ? OR blurb ILIKE ?", "%#{crit}%", "%#{crit}%")
+    end
   end
 
-  def search_query
-    {
-      bool: {
-        must: [
-          track_slug.blank? ? nil : { terms: { 'track.slug.keyword': [track_slug].flatten } },
-          criteria.blank? ? nil : {
-            query_string: {
-              query: criteria.split(' ').map { |c| "*#{c}*" }.join(' AND '),
-              fields: ['title^5', 'blurb^3', 'markdown']
-            }
-          }
-        ].compact
-      }
-    }
+  def filter_track!
+    return if track_slug.blank?
+
+    @docs = @docs.joins(:track).where('tracks.slug': track_slug)
   end
 
-  TIMEOUT = '100ms'.freeze
-  private_constant :TIMEOUT
-
-  class Fallback
-    include Mandate
-
-    initialize_with :criteria, :track_slug, :page, :per
-
-    def call
-      @docs = Document
-      filter_criteria!
-      filter_track!
-      sort!
-
-      @docs.page(page).per(per)
-    end
-
-    private
-    attr_reader :docs
-
-    def filter_criteria!
-      return if criteria.blank?
-
-      criteria.strip.split(" ").each do |crit|
-        @docs = @docs.where("title ILIKE ? OR blurb ILIKE ?", "%#{crit}%", "%#{crit}%")
-      end
-    end
-
-    def filter_track!
-      return if track_slug.blank?
-
-      @docs = @docs.joins(:track).where('tracks.slug': track_slug)
-    end
-
-    def sort!
-      @docs = @docs.order(id: :asc)
-    end
+  def sort!
+    @docs = @docs.order(id: :asc)
   end
 end

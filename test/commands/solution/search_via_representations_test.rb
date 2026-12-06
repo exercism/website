@@ -316,10 +316,13 @@ class Solution::SearchViaRepresentationsTest < ActiveSupport::TestCase
     quiet = create(:exercise_representation, exercise:, num_published_solutions: 1)
     third = create(:exercise_representation, exercise:, num_published_solutions: 5)
 
-    solution_1 = create_search_solution(exercise, create(:user, handle: "dan-a", reputation: 5), quiet, num_loc: 30)
-    solution_2 = create_search_solution(exercise, create(:user, handle: "dan-b", reputation: 50), popular, num_loc: 10)
-    solution_3 = create_search_solution(exercise, create(:user, handle: "dan-c", reputation: 20), third, num_loc: 20)
-    create_search_solution(exercise, create(:user, handle: "other", reputation: 999), third, num_loc: 1)
+    solution_1 = create_search_solution(exercise, create(:user, handle: "dan-a"), quiet, num_loc: 30)
+    solution_2 = create_search_solution(exercise, create(:user, handle: "dan-b"), popular, num_loc: 10)
+    solution_3 = create_search_solution(exercise, create(:user, handle: "dan-c"), third, num_loc: 20)
+    create_search_solution(exercise, create(:user, handle: "other"), third, num_loc: 1)
+    { solution_1 => 5, solution_2 => 50, solution_3 => 20 }.each do |solution, reputation|
+      create(:user_track, user: solution.user, track: exercise.track, reputation:)
+    end
 
     search = ->(order) { Solution::SearchViaRepresentations.(exercise, criteria: "dan", order:).map(&:id) }
 
@@ -328,6 +331,31 @@ class Solution::SearchViaRepresentationsTest < ActiveSupport::TestCase
     assert_equal [solution_1, solution_2, solution_3].map(&:id), search.(:oldest)
     assert_equal [solution_2, solution_3, solution_1].map(&:id), search.(:fewest_loc)
     assert_equal [solution_2, solution_3, solution_1].map(&:id), search.(:highest_reputation)
+  end
+
+  test "criteria: highest_reputation sorts by the author's track reputation, not overall reputation" do
+    exercise = create :practice_exercise
+    track = exercise.track
+    other_track = create :track, :random_slug
+
+    famous_elsewhere = create :user, handle: "gus-a", reputation: 500
+    local_expert = create :user, handle: "gus-b", reputation: 5
+    newcomer = create :user, handle: "gus-c", reputation: 900
+    create(:user_track, user: famous_elsewhere, track:)
+    create(:user_track, user: local_expert, track:)
+    create(:user_track, user: famous_elsewhere, track: other_track)
+    create :user_arbitrary_reputation_token, user: famous_elsewhere, track:, params: { arbitrary_value: 2, arbitrary_reason: "" }
+    create :user_arbitrary_reputation_token, user: famous_elsewhere, track: other_track,
+      params: { arbitrary_value: 400, arbitrary_reason: "" }
+    create :user_arbitrary_reputation_token, user: local_expert, track:, params: { arbitrary_value: 20, arbitrary_reason: "" }
+
+    solution_1 = create_search_solution(exercise, famous_elsewhere)
+    solution_2 = create_search_solution(exercise, local_expert)
+    solution_3 = create_search_solution(exercise, newcomer)
+
+    # newcomer has no user_tracks row, so scores 0 and comes last.
+    assert_equal [solution_2, solution_1, solution_3].map(&:id),
+      Solution::SearchViaRepresentations.(exercise, criteria: "gus", order: :highest_reputation).map(&:id)
   end
 
   test "criteria: paginates and counts" do

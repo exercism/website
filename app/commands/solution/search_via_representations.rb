@@ -65,8 +65,12 @@ class Solution::SearchViaRepresentations
     when :fewest_loc
       solutions.order(Arel.sql('solutions.num_loc ASC NULLS LAST'), 'solutions.id': :asc)
     when :highest_reputation
-      # Overall reputation, because a matching solution's author isn't necessarily the featured author.
-      solutions.joins(:user).order('users.reputation': :desc, 'solutions.id': :asc)
+      # The shown author's reputation on this track. The join is on
+      # (track_id, user_id), the user_tracks unique index, and only
+      # solutions columns are selected, because user_tracks rows are wide.
+      solutions.
+        joins("LEFT JOIN user_tracks ON user_tracks.track_id = #{exercise.track_id.to_i} AND user_tracks.user_id = solutions.user_id").
+        order(Arel.sql('COALESCE(user_tracks.reputation, 0) DESC'), 'solutions.id': :asc)
     else # :most_popular
       solutions.order('exercise_representations.num_published_solutions': :desc, 'exercise_representations.id': :asc)
     end

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.2].define(version: 2026_12_06_234500) do
+ActiveRecord::Schema[7.2].define(version: 2026_12_06_235900) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "citext"
   enable_extension "plpgsql"
@@ -1171,15 +1171,11 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_06_234500) do
     t.integer "latest_iteration_head_tests_status", limit: 2, default: 0, null: false
     t.boolean "unlocked_help", default: false, null: false
     t.bigint "published_exercise_representation_id"
-    t.index ["approved_by_id"], name: "fk_rails_4cc89d0b11"
     t.index ["exercise_id", "approved_by_id", "completed_at", "mentoring_requested_at", "id"], name: "mentor_selection_idx_3"
     t.index ["exercise_id", "git_important_files_hash"], name: "index_solutions_on_exercise_id_and_git_important_files_hash"
     t.index ["exercise_id", "status", "num_stars", "updated_at"], name: "solutions_ex_stat_stars_upat"
     t.index ["exercise_id", "status", "published_iteration_head_tests_status", "id"], name: "index_other_comm_solutions"
-    t.index ["exercise_id", "status", "published_iteration_head_tests_status"], name: "index_solutions_other_solutions"
-    t.index ["exercise_id", "status"], name: "index_solutions_on_exercise_id_and_status"
     t.index ["exercise_id", "user_id"], name: "index_solutions_published_on_exercise_and_user", where: "((status = 3) AND (published_exercise_representation_id IS NOT NULL))", include: ["id", "published_exercise_representation_id"]
-    t.index ["exercise_id"], name: "fk_rails_8c0841e614"
     t.index ["public_uuid"], name: "solutions_public_uuid"
     t.index ["published_exercise_representation_id", "status", "id"], name: "index_solutions_er_oldest", where: "(published_exercise_representation_id IS NOT NULL)"
     t.index ["published_exercise_representation_id", "status", "user_id"], name: "index_solutions_er_lookup", where: "(published_exercise_representation_id IS NOT NULL)"
@@ -1189,7 +1185,6 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_06_234500) do
     t.index ["user_id", "status", "allow_comments"], name: "index_solutions_on_user_id_and_status_and_allow_comments"
     t.index ["user_id", "status", "exercise_id"], name: "index_solutions_on_user_id_and_status_and_exercise_id"
     t.index ["user_id", "status", "num_stars", "updated_at"], name: "index_solutions_profile_published_by_stars"
-    t.index ["user_id", "status"], name: "index_solutions_on_user_id_and_status"
     t.index ["uuid"], name: "index_solutions_on_uuid"
   end
 
@@ -1261,8 +1256,8 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_06_234500) do
     t.index ["exercise_id_and_ast_digest_idx_cache", "id"], name: "index_submission_representations_on_digest_and_id"
     t.index ["exercise_id_and_ast_digest_idx_cache", "submission_id"], name: "index_on_submission_representations_for_num_submissions"
     t.index ["exercise_id_and_ast_digest_idx_cache"], name: "index_ex_rep"
-    t.index ["mentor_id"], name: "index_submission_representations_on_mentor_id"
-    t.index ["mentored_by_id"], name: "index_submission_representations_on_mentored_by_id"
+    t.index ["mentor_id"], name: "index_submission_representations_on_mentor_id", where: "(mentor_id IS NOT NULL)"
+    t.index ["mentored_by_id"], name: "index_submission_representations_on_mentored_by_id", where: "(mentored_by_id IS NOT NULL)"
     t.index ["submission_id", "ast_digest"], name: "index_submission_representations_on_submission_id_ast_digest"
     t.index ["submission_id"], name: "index_submission_representations_on_submission_id"
     t.index ["tooling_job_id"], name: "index_submission_representations_on_tooling_job_id", unique: true
@@ -1314,7 +1309,6 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_06_234500) do
     t.index ["solution_id"], name: "index_submissions_on_solution_id"
     t.index ["track_id", "exercise_id"], name: "index_submissions_on_track_id_and_exercise_id"
     t.index ["track_id", "tests_status"], name: "index_submissions_on_track_id_and_tests_status"
-    t.index ["track_id"], name: "index_submissions_on_track_id"
     t.index ["uuid"], name: "index_submissions_on_uuid", unique: true
   end
 
@@ -1599,18 +1593,17 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_06_234500) do
     t.text "translator_locales"
     t.bigint "sign_up_track_id"
     t.virtual "has_roles", type: :boolean, as: "(COALESCE(\nCASE\n    WHEN (json_typeof(roles) = 'array'::text) THEN json_array_length(roles)\n    ELSE NULL::integer\nEND, 0) > 0)", stored: true
-    t.index ["discord_uid"], name: "index_user_data_on_discord_uid", unique: true
-    t.index ["first_donated_at", "show_on_supporters_page", "user_id"], name: "index_user_data__supporters-page"
-    t.index ["first_donated_at"], name: "index_user_data_on_first_donated_at"
+    t.index ["discord_uid"], name: "index_user_data_on_discord_uid", unique: true, where: "(discord_uid IS NOT NULL)"
+    t.index ["first_donated_at"], name: "index_user_data_on_first_donated_at", where: "(first_donated_at IS NOT NULL)"
     t.index ["github_username"], name: "index_user_data_on_github_username", unique: true
     t.index ["has_roles"], name: "index_user_data_on_has_roles"
     t.index ["insiders_status"], name: "index_user_data_on_insiders_status"
     t.index ["last_visited_on"], name: "index_user_data_on_last_visited_on"
-    t.index ["paypal_payer_id"], name: "index_user_data_on_paypal_payer_id", unique: true
+    t.index ["paypal_payer_id"], name: "index_user_data_on_paypal_payer_id", unique: true, where: "(paypal_payer_id IS NOT NULL)"
     t.index ["seniority"], name: "index_user_data_on_seniority"
-    t.index ["show_on_supporters_page", "first_donated_at", "user_id"], name: "index_user_data_supporters-page"
-    t.index ["sign_up_track_id"], name: "index_user_data_on_sign_up_track_id"
-    t.index ["stripe_customer_id"], name: "index_user_data_on_stripe_customer_id", unique: true
+    t.index ["show_on_supporters_page", "first_donated_at", "user_id"], name: "index_user_data_supporters-page", where: "(first_donated_at IS NOT NULL)"
+    t.index ["sign_up_track_id"], name: "index_user_data_on_sign_up_track_id", where: "(sign_up_track_id IS NOT NULL)"
+    t.index ["stripe_customer_id"], name: "index_user_data_on_stripe_customer_id", unique: true, where: "(stripe_customer_id IS NOT NULL)"
     t.index ["user_id"], name: "index_user_data_on_user_id", unique: true
   end
 
@@ -1895,8 +1888,8 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_06_234500) do
     t.index ["moderation_status"], name: "index_users_on_moderation_status", where: "(moderation_status <> 0)"
     t.index ["provider", "uid"], name: "index_users_on_provider_and_uid", unique: true
     t.index ["reputation"], name: "index_users_on_reputation"
-    t.index ["reset_password_token"], name: "index_users_on_reset_password_token", unique: true
-    t.index ["unconfirmed_email"], name: "index_users_on_unconfirmed_email"
+    t.index ["reset_password_token"], name: "index_users_on_reset_password_token", unique: true, where: "(reset_password_token IS NOT NULL)"
+    t.index ["unconfirmed_email"], name: "index_users_on_unconfirmed_email", where: "(unconfirmed_email IS NOT NULL)"
   end
 
   add_foreign_key "active_storage_variant_records", "active_storage_blobs", column: "blob_id"

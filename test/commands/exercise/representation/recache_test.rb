@@ -168,6 +168,23 @@ class Exercise::Representation::RecacheTest < ActiveSupport::TestCase
     assert_equal users[0].solutions.first, representation.prestigious_solution
   end
 
+  test "looks up the oldest solution once when the prestigious solution falls back to it" do
+    representation = create(:exercise_representation)
+    solution = create :practice_solution, :published,
+      published_exercise_representation: representation,
+      published_iteration_head_tests_status: :passed
+
+    # The query cache would hide a repeated query, so turn it off.
+    ActiveRecord::Base.uncached do
+      assert_queries_match(/ORDER BY "solutions"."id" ASC LIMIT/, count: 1) do
+        Exercise::Representation::Recache.(representation)
+      end
+    end
+
+    assert_equal solution, representation.oldest_solution
+    assert_equal solution, representation.prestigious_solution
+  end
+
   test "sets the stored sort values from the prestigious solution" do
     representation = create(:exercise_representation)
     track = representation.track

@@ -1,45 +1,70 @@
 require "test_helper"
 
 class NudgeUsersToRequestMentoringJobTest < ActiveJob::TestCase
-  test "correct users get solution" do
-    # Set things up for the correct user
+  test "nudges a student about their latest iterated track" do
     ruby = create :track, slug: :ruby
     javascript = create :track, slug: :javascript
     user = create :user
-    create :iteration, created_at: 2.days.ago, solution: create(:practice_solution, track: javascript, user:, status: :iterated)
-    create :iteration, created_at: 2.days.ago, solution: create(:practice_solution, track: ruby, user:, status: :completed)
+    create :iteration, created_at: 25.hours.ago, solution: create(:practice_solution, track: javascript, user:, status: :iterated)
+    create :iteration, created_at: 25.hours.ago, solution: create(:practice_solution, track: ruby, user:, status: :completed)
 
-    # Too recent
-    create :iteration, created_at: 5.minutes.ago, solution: create(:practice_solution)
-
-    # Too old
-    create :iteration, created_at: Date.new(2021, 8, 15), solution: create(:practice_solution)
-
-    # Hello world
-    create :iteration, created_at: 2.days.ago, solution: create(:hello_world_solution)
-
-    # Concept solution
-    create :iteration, created_at: 2.days.ago, solution: create(:concept_solution)
-
-    # Has requested mentoring
-    u = create :user
-    s = create(:practice_solution, user: u)
-    create :iteration, created_at: 2.days.ago, solution: s
-    create :mentor_request, solution: s
-
-    # Already had notification
-    u = create :user
-    create :iteration, created_at: 2.days.ago, solution: create(:practice_solution, user: u)
-    create :nudge_to_request_mentoring_notification, user: u, track: ruby
-
-    # Sanity
-    assert_equal 1, User::Notifications::NudgeToRequestMentoringNotification.count
-
-    # Run the command
     NudgeUsersToRequestMentoringJob.perform_now
 
-    # Check we've just got one notification for this user
-    assert_equal 2, User::Notifications::NudgeToRequestMentoringNotification.count
-    assert user.id, User::Notification.last.user_id
+    notification = User::Notifications::NudgeToRequestMentoringNotification.sole
+    assert_equal user, notification.user
+    assert_equal ruby, notification.track
+  end
+
+  test "only nudges for iterations between 27 and 24 hours old" do
+    freeze_time do
+      oldest_in_window = create :iteration, created_at: 27.hours.ago, solution: create(:practice_solution)
+      newest_in_window = create :iteration, created_at: 24.hours.ago - 1.second, solution: create(:practice_solution)
+
+      # Too recent
+      create :iteration, created_at: 24.hours.ago, solution: create(:practice_solution)
+      create :iteration, created_at: 5.minutes.ago, solution: create(:practice_solution)
+
+      # Too old
+      create :iteration, created_at: 27.hours.ago - 1.second, solution: create(:practice_solution)
+      create :iteration, created_at: 2.days.ago, solution: create(:practice_solution)
+
+      NudgeUsersToRequestMentoringJob.perform_now
+
+      assert_equal [oldest_in_window.user.id, newest_in_window.user.id].sort,
+        User::Notifications::NudgeToRequestMentoringNotification.pluck(:user_id).sort
+    end
+  end
+
+  test "does not nudge for hello-world or concept solutions" do
+    create :iteration, created_at: 25.hours.ago, solution: create(:hello_world_solution)
+    create :iteration, created_at: 25.hours.ago, solution: create(:concept_solution)
+
+    NudgeUsersToRequestMentoringJob.perform_now
+
+    assert_equal 0, User::Notifications::NudgeToRequestMentoringNotification.count
+  end
+
+  test "does not nudge students who have ever requested mentoring" do
+    user = create :user
+    create :iteration, created_at: 25.hours.ago, solution: create(:practice_solution, user:)
+
+    # The request is on a different, older solution
+    create :mentor_request, solution: create(:practice_solution, user:), created_at: 1.year.ago
+
+    User::Notification::Create.expects(:call).never
+
+    NudgeUsersToRequestMentoringJob.perform_now
+  end
+
+  test "does not consider students who have already been nudged" do
+    user = create :user
+    solution = create(:practice_solution, user:)
+    create(:iteration, created_at: 25.hours.ago, solution:)
+    create :nudge_to_request_mentoring_notification, user:, track: solution.track
+
+    # The query filters these students out, so the job never calls the notification command for them
+    User::Notification::Create.expects(:call).never
+
+    NudgeUsersToRequestMentoringJob.perform_now
   end
 end

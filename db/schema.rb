@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.2].define(version: 2026_12_05_184527) do
+ActiveRecord::Schema[7.2].define(version: 2026_12_06_184753) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "citext"
   enable_extension "plpgsql"
@@ -487,6 +487,8 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_05_184527) do
     t.bigint "prestigious_solution_id"
     t.index ["ast_digest"], name: "index_exercise_representations_on_ast_digest"
     t.index ["exercise_id", "ast_digest", "representer_version", "exercise_version"], name: "exercise_representations_guard", unique: true
+    t.index ["exercise_id", "num_published_solutions", "id"], name: "index_exercise_representations_published_popular", order: { num_published_solutions: :desc }, where: "(num_published_solutions > 0)"
+    t.index ["exercise_id", "prestigious_solution_id"], name: "index_exercise_representations_published_prestigious", where: "(num_published_solutions > 0)"
     t.index ["exercise_id", "representer_version", "num_submissions"], name: "search_ex_1", order: { representer_version: :desc }
     t.index ["exercise_id_and_ast_digest_idx_cache", "id"], name: "index_sub_rep"
     t.index ["feedback_author_id", "exercise_id", "last_submitted_at"], name: "index_exercise_representation_author_exercise_last_submitted_at"

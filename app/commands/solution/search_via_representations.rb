@@ -75,9 +75,9 @@ class Solution::SearchViaRepresentations
   def sort!
     case order
     when :newest
-      @representations = @representations.joins(:prestigious_solution).order('solutions.id': :desc)
+      @representations = @representations.where.not(prestigious_solution_id: nil).order(prestigious_solution_id: :desc)
     when :oldest
-      @representations = @representations.joins(:prestigious_solution).order('solutions.id': :asc)
+      @representations = @representations.where.not(prestigious_solution_id: nil).order(prestigious_solution_id: :asc)
     when :fewest_loc
       @representations = @representations.joins(:prestigious_solution).order('solutions.num_loc': :asc)
     when :highest_reputation

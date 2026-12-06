@@ -1,8 +1,8 @@
 # One reason a moderator needs to look at a user or at something the user wrote.
 class ModerationItem < ApplicationRecord
   enum :source, { jev: 0, report: 1, system: 2 }, prefix: :from
-  # While the author is disabled, items about their posts wait outside the queue as author_disabled.
-  # If the author is enabled again, they go back to open.
+  # author_disabled only applies to open items about a post. While the post's author is disabled, the item waits
+  # outside the queue, and if the author is enabled again, it goes back to open. Decided items keep their state.
   enum :state, { open: 0, resolved: 1, dismissed: 2, author_disabled: 3 }, prefix: :state
 
   belongs_to :subject, polymorphic: true

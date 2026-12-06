@@ -1,17 +1,20 @@
-# Searches thread titles and post content with MySQL FULLTEXT indexes.
-# A thread matches if its title or any of its posts matches. Title matches
-# count double. Deleted threads and posts are never searched, for anyone.
-# Staff-only categories are searched only when `user` is a moderator, so the
-# result depends on who is searching.
+# Searches thread titles and post content with Postgres full-text search, on
+# the search_vector columns of forum_threads and forum_posts (see
+# Forum::SEARCH_CONFIG). A thread matches if its title or any of its posts
+# matches. Title matches count double. Deleted threads and posts are never
+# searched, for anyone. Staff-only categories are searched only when `user` is
+# a moderator, so the result depends on who is searching.
+#
+# The query is read the way web search boxes read it: every word has to be
+# there, "a phrase in quotes" has to appear as written, `or` allows either
+# word, and `-word` leaves out threads that have it. Words that Postgres
+# treats as filler, such as "how" and "to", are ignored, so a query made only
+# of those finds nothing.
 #
 # `after` and `before` are dates, and both days are included. They limit the
 # match to the posts written in that period, and to titles of threads started
 # in it. A thread whose opening post is outside the period still matches on a
 # later post inside it.
-#
-# MySQL ignores words shorter than innodb_ft_min_token_size (3 by default)
-# and the words in its stopword list, so a query made only of those finds
-# nothing.
 class Forum::Thread::Search
   include Mandate
 
@@ -33,17 +36,19 @@ class Forum::Thread::Search
 
   private
   def hits_sql
-    match_title = ApplicationRecord.sanitize_sql_array(["MATCH(title) AGAINST(? IN NATURAL LANGUAGE MODE)", terms])
-    match_post = ApplicationRecord.sanitize_sql_array(["MATCH(content_markdown) AGAINST(? IN NATURAL LANGUAGE MODE)", terms])
-
     <<~SQL.squish
       SELECT thread_id, SUM(score) AS score FROM (
-        SELECT id AS thread_id, #{match_title} * 2 AS score FROM forum_threads WHERE #{match_title}#{dates_sql('created_at')}
+        SELECT id AS thread_id, ts_rank(search_vector, #{tsquery}) * 2 AS score
+          FROM forum_threads WHERE search_vector @@ #{tsquery}#{dates_sql('created_at')}
         UNION ALL
-        SELECT thread_id, #{match_post} AS score FROM forum_posts WHERE deleted_at IS NULL AND #{match_post}#{dates_sql('created_at')}
+        SELECT thread_id, ts_rank(search_vector, #{tsquery}) AS score
+          FROM forum_posts WHERE deleted_at IS NULL AND search_vector @@ #{tsquery}#{dates_sql('created_at')}
       ) forum_search_scores GROUP BY thread_id
     SQL
   end
+
+  memoize
+  def tsquery = Forum.search_query_sql(query)
 
   def dates_sql(column)
     sql = +""
@@ -52,6 +57,5 @@ class Forum::Thread::Search
     sql
   end
 
-  memoize
-  def terms = query.to_s.squish.first(200)
+  def terms = query.to_s.squish
 end

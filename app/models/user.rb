@@ -143,7 +143,7 @@ class User < ApplicationRecord
   has_many :bootcamp_drawings, dependent: :destroy, class_name: "Bootcamp::Drawing"
   has_many :bootcamp_custom_functions, dependent: :destroy, class_name: "Bootcamp::CustomFunction"
 
-  scope :random, -> { order(DatabaseAdapter.random) }
+  scope :random, -> { order(Arel.sql("RANDOM()")) }
 
   scope :with_data, -> { joins(:data) }
   scope :insiders, -> { with_data.where(user_data: { insiders_status: %i[active active_lifetime] }) }

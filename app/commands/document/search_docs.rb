@@ -93,7 +93,7 @@ class Document::SearchDocs
       return if criteria.blank?
 
       criteria.strip.split(" ").each do |crit|
-        @docs = @docs.where("title #{DatabaseAdapter.like} ? OR blurb #{DatabaseAdapter.like} ?", "%#{crit}%", "%#{crit}%")
+        @docs = @docs.where("title ILIKE ? OR blurb ILIKE ?", "%#{crit}%", "%#{crit}%")
       end
     end
 

@@ -3,14 +3,10 @@ class User::ReputationToken::CalculateContextualData
   include ActionView::Helpers::TextHelper
   include ActionView::Helpers::NumberHelper
 
-  # This does n queries (where n is number of users).
-  # This is theoretically terrible but actually works out to be much more performant for two reasons:
-  # 1. MySQL's index performance ranges from 0.05s to 33s (!!) depending on how dispersed the indexes pages
-  # are. First website page load therefore takes 33s and subsequent ones are pretty instant.
-  # By reducing it down to n queries, we have a steady performance that's at the very low
-  # end of the range (~0.5s sum for all the queries)
-  # 2. We cache the values per user and invalidate the cache when a new reputation token is
-  # added, so although this is n queries in the worst case - we're never really actually there.
+  # This does n queries (where n is number of users). Each query is small, which
+  # keeps the timing steady, and we cache the values per user and invalidate the
+  # cache when a new reputation token is added, so although this is n queries in
+  # the worst case, we're never really actually there.
   initialize_with :user_ids, period: nil, track_id: nil, category: nil do
     @single_user = user_ids.is_a?(Integer)
     @period = period || :forever

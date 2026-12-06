@@ -18,9 +18,9 @@ module ReactComponents
 
       def avatar_urls
         target = 3
-        urls = exercise.authors.order(DatabaseAdapter.random).limit(3).select(:id, :version).to_a.map(&:avatar_url)
+        urls = exercise.authors.order(Arel.sql("RANDOM()")).limit(3).select(:id, :version).to_a.map(&:avatar_url)
         if urls.size < 3 && num_contributors.positive?
-          urls += exercise.contributors.order(DatabaseAdapter.random).limit(target - urls.size).select(:id,
+          urls += exercise.contributors.order(Arel.sql("RANDOM()")).limit(target - urls.size).select(:id,
             :version).to_a.map(&:avatar_url)
         end
         urls.compact

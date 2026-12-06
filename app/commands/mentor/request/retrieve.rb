@@ -98,7 +98,7 @@ class Mentor::Request::Retrieve
   def search!
     return if criteria.blank?
 
-    @requests = @requests.joins(:student).where("users.handle #{DatabaseAdapter.like} ?", "%#{criteria}%")
+    @requests = @requests.joins(:student).where("users.handle ILIKE ?", "%#{criteria}%")
   end
 
   def sort!

@@ -21,7 +21,7 @@ class UserTrack::Reset
     user_track.viewed_exercise_approaches.delete_all(:delete_all)
     user_track.solutions.update_all(%(
       user_id = #{User::GHOST_USER_ID},
-      unique_key = #{DatabaseAdapter.uuid},
+      unique_key = gen_random_uuid(),
       published_exercise_representation_id = NULL
     ))
     user_track.update(

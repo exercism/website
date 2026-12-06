@@ -46,7 +46,7 @@ class User::ReputationToken::Search
     @tokens = @tokens.joins(:exercise, :track)
     criteria.strip.split(" ").each do |crit|
       @tokens = @tokens.where(
-        "exercises.title #{DatabaseAdapter.like} ? OR tracks.title #{DatabaseAdapter.like} ?",
+        "exercises.title ILIKE ? OR tracks.title ILIKE ?",
         "#{crit}%",
         "#{crit}%"
       )
@@ -70,7 +70,7 @@ class User::ReputationToken::Search
     end
   end
 
-  # Sorting whole rows makes MySQL read every matching token from disk to
+  # Sorting whole rows makes the database read every matching token from disk to
   # return one page. The ids are in the index, so we page those and then load
   # only the rows on the page.
   def paginate!

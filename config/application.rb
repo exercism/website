@@ -6,7 +6,6 @@ require "rails/all"
 # you've limited to :test, :development, or :production.
 Bundler.require(*Rails.groups)
 
-require_relative '../lib/database_adapter'
 require_relative '../lib/locale_config'
 require_relative '../lib/translation_repo'
 require_relative '../lib/test_suffix'

@@ -24,8 +24,8 @@ class Track::Search
   def filter_criteria!
     return if criteria.blank?
 
-    @tracks = tracks.where("title #{DatabaseAdapter.like} ?", "%#{criteria}%").
-      or(tracks.where("slug #{DatabaseAdapter.like} ?", "%#{criteria}%"))
+    @tracks = tracks.where("title ILIKE ?", "%#{criteria}%").
+      or(tracks.where("slug ILIKE ?", "%#{criteria}%"))
   end
 
   def filter_tags!
@@ -34,7 +34,7 @@ class Track::Search
     tags.each do |tag|
       # The correct SQL for this is:
       # JSON_CONTAINS(tags, '"tag"', '$')
-      @tracks = @tracks.where(DatabaseAdapter.json_contains("tags"), %("#{tag}"))
+      @tracks = @tracks.where("tags::jsonb @> ?::jsonb", %("#{tag}"))
     end
   end
 

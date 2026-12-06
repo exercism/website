@@ -15,9 +15,9 @@ class Exercise::Search
     return if criteria.blank?
 
     criteria.strip.split(" ").each do |word|
-      matches = @exercises.where("exercises.slug #{DatabaseAdapter.like} ?", "%#{word}%")
+      matches = @exercises.where("exercises.slug ILIKE ?", "%#{word}%")
       if I18n.locale == I18n.default_locale
-        matches = matches.or(@exercises.where("exercises.title #{DatabaseAdapter.like} ?", "%#{word}%"))
+        matches = matches.or(@exercises.where("exercises.title ILIKE ?", "%#{word}%"))
       else
         matches = matches.or(@exercises.where(slug: translated_slugs_matching(word)))
       end

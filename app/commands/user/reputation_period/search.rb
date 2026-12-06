@@ -67,7 +67,8 @@ class User::ReputationPeriod::Search
   end
 
   # We set track_ids to be 0 rather than null.
-  # This is because mysql can't have unique indexes that contain NULL values.
+  # This is because a unique index never treats two NULLs as equal, so it
+  # wouldn't stop duplicate rows that have no track.
   # It's not great as it remove our ability to have a foreign key but it's
   # the only real option and it doesn't hugely matter as it's not true relational
   # data but really a complex cache.

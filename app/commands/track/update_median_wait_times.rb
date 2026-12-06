@@ -15,7 +15,7 @@ class Track::UpdateMedianWaitTimes
       joins(:exercise).
       where('exercise.track_id': track.id).
       where('mentor_discussions.created_at > ?', Time.current - 4.weeks).
-      select("#{DatabaseAdapter.seconds_between('mentor_requests.created_at', 'mentor_discussions.created_at')} AS wait_time").
+      select("TRUNC(EXTRACT(EPOCH FROM (mentor_discussions.created_at - mentor_requests.created_at)))::bigint AS wait_time").
       map(&:wait_time).
       reject { |seconds| seconds < 5 }
 

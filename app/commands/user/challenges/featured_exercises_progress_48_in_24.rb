@@ -86,7 +86,7 @@ class User::Challenges::FeaturedExercisesProgress48In24
     user.solutions.completed.
       joins(exercise: :track).
       where(exercise: { slug: EXERCISES.pluck(:slug) }).
-      pluck('exercise.slug', 'tracks.slug', Arel.sql(DatabaseAdapter.date_string("completed_at"))).
+      pluck('exercise.slug', 'tracks.slug', Arel.sql("TO_CHAR(completed_at, 'YYYY-MM-DD')")).
       group_by(&:first).
       transform_values { |entries| entries.map { |entry| entry[1..] } }
   end

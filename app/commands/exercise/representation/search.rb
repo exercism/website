@@ -47,7 +47,7 @@ class Exercise::Representation::Search
     end
 
     # If we're filtering on exercises, we'll apply the track filter on the exercises
-    # and not on the representations, as the latter kills MySQL performance
+    # and not on the representations, as the latter is much slower
     return if filter_exercises?
 
     @representations = @representations.for_track(track)
@@ -84,8 +84,8 @@ class Exercise::Representation::Search
 
   memoize
   def exercise_ids
-    relation = Exercise.where("title #{DatabaseAdapter.like} ?", "%#{criteria}%").
-      or(Exercise.where("slug #{DatabaseAdapter.like} ?", "%#{criteria}%"))
+    relation = Exercise.where("title ILIKE ?", "%#{criteria}%").
+      or(Exercise.where("slug ILIKE ?", "%#{criteria}%"))
     relation = relation.where(track_id: track) if track
     relation.pluck(:id)
   end

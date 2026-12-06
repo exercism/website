@@ -149,7 +149,7 @@ class Solution::SearchUserSolutions
       @solutions = @solutions.joins(exercise: :track)
       criteria.strip.split(" ").each do |crit|
         @solutions = @solutions.where(
-          "exercises.title #{DatabaseAdapter.like} ? OR tracks.title #{DatabaseAdapter.like} ?",
+          "exercises.title ILIKE ? OR tracks.title ILIKE ?",
           "%#{crit}%",
           "%#{crit}%"
         )

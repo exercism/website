@@ -1,7 +1,7 @@
 .form {
     display: flex;
     flex-direction: column;
-    gap: 16px;
+    gap: 12px;
     padding: 16px;
     margin-bottom: 24px;
     background: var(--backgroundColorA);
@@ -26,50 +26,24 @@
     padding-inline: 24px;
 }
 
-.label {
-    display: block;
-    margin-bottom: 6px;
+.tools {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4px 16px;
+}
+
+.toggle {
+    height: 36px;
     font-size: 14px;
     font-weight: 500;
-    color: var(--textColor5);
-}
-
-.filters {
-    display: grid;
-    grid-template-columns: 1fr;
-    align-items: start;
-    gap: 12px;
-
-    @media (min-width: 720px) {
-        grid-template-columns: 1fr 1fr;
-    }
-}
-
-.dateInput {
-    width: 100%;
-    height: 40px;
-}
-
-.checkbox {
-    align-self: end;
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    min-height: 48px;
-    font-size: 15px;
-    color: var(--textColor2);
-    white-space: nowrap;
+    color: var(--colorPurpleToBrightPurple);
+    background: none;
+    border: 0;
     cursor: pointer;
 
-    input {
-        width: 18px;
-        height: 18px;
-        accent-color: var(--colorPurpleToBrightPurple);
-        cursor: pointer;
+    &:hover {
+        text-decoration: underline;
     }
-}
-
-.filters input:not([type="checkbox"]),
-.filters select {
-    width: 100%;
 }

@@ -98,37 +98,11 @@ export function threadListTabPath(
   return threadListPath({ ...current, order: tab, filter: null })
 }
 
-export function searchPath(
-  params: {
-    q?: string
-    category?: string | null
-    track?: string | null
-    resolved?: boolean
-    after?: string | null
-    before?: string | null
-  } = {}
-): string {
-  const query = new URLSearchParams()
-  if (params.q) {
-    query.set('q', params.q)
-  }
-  if (params.category) {
-    query.set('category', params.category)
-  }
-  if (params.track) {
-    query.set('track', params.track)
-  }
-  if (params.resolved) {
-    query.set('resolved', '1')
-  }
-  if (params.after) {
-    query.set('after', params.after)
-  }
-  if (params.before) {
-    query.set('before', params.before)
-  }
-  const qs = query.toString()
-  return qs ? `/forum/search?${qs}` : '/forum/search'
+// The search's URL holds one q, with the words and the filters in it.
+export function searchPath(params: { q?: string } = {}): string {
+  return params.q
+    ? `/forum/search?${new URLSearchParams({ q: params.q }).toString()}`
+    : '/forum/search'
 }
 
 // Adds ?page= to a path, leaving it off for page 1 so each page has one URL.

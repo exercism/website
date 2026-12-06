@@ -1,40 +1,185 @@
 import React from 'react'
-import { fireEvent, render, screen } from '@testing-library/react'
+import { fireEvent, render, screen, within } from '@testing-library/react'
 import { router } from '@inertiajs/react'
 import { SearchForm } from '@/components/forum/search/SearchForm'
+import { useViewer } from '@/hooks/forum/use-viewer'
+import type { ForumCategory } from '@/components/forum/types'
 
 jest.mock('@inertiajs/react', () => ({ router: { visit: jest.fn() } }))
+jest.mock('@/hooks/forum/use-viewer', () => ({ useViewer: jest.fn() }))
+jest.mock('@/hooks/forum/use-track-exercises', () => ({
+  useTrackExercises: () => null,
+}))
 
-const query = {
-  q: 'borrow',
-  category: null,
-  track: null,
-  resolved: false,
-  after: '2026-12-01',
-  before: null,
+function category(
+  id: number,
+  name: string,
+  path: string,
+  extra: Partial<ForumCategory> = {}
+): ForumCategory {
+  return {
+    id,
+    slug: path.split('/').pop() as string,
+    path,
+    name,
+    description: '',
+    parentId: null,
+    threadsCount: 0,
+    isStaffOnly: false,
+    isModeratorsOnlyThreads: false,
+    isTrackSpecific: false,
+    subcategories: [],
+    ...extra,
+  }
 }
 
+const categories = [
+  category(1, 'Using', 'using'),
+  category(4, 'Building', 'building', {
+    subcategories: [
+      category(11, 'Website', 'building/website', { parentId: 4 }),
+    ],
+  }),
+]
+const tracks = [
+  { slug: 'ruby', title: 'Ruby', iconUrl: 'https://example.test/ruby.svg' },
+]
+
+function renderForm(q = 'borrow') {
+  return render(
+    <SearchForm categories={categories} tracks={tracks} query={{ q }} />
+  )
+}
+
+const box = () => screen.getByRole('searchbox') as HTMLInputElement
+const openPanel = () =>
+  fireEvent.click(screen.getByRole('button', { name: 'Advanced search' }))
+
 describe('SearchForm', () => {
-  beforeEach(() => jest.clearAllMocks())
-
-  it('shows the dates of the search', () => {
-    render(<SearchForm categories={[]} tracks={[]} query={query} />)
-
-    expect(screen.getByLabelText('Posted after')).toHaveValue('2026-12-01')
-    expect(screen.getByLabelText('Posted before')).toHaveValue('')
+  beforeEach(() => {
+    jest.clearAllMocks()
+    ;(useViewer as jest.Mock).mockReturnValue({ isModerator: false })
   })
 
-  it('searches with the dates', () => {
-    render(<SearchForm categories={[]} tracks={[]} query={query} />)
+  it('shows the text of the search, filters included', () => {
+    renderForm('borrow track:ruby')
 
+    expect(box().value).toBe('borrow track:ruby')
+  })
+
+  it('keeps the advanced panel closed until it is asked for', () => {
+    renderForm()
+
+    expect(screen.queryByRole('group', { name: 'Track' })).toBeNull()
+    openPanel()
+    expect(screen.getByRole('group', { name: 'Track' })).toBeInTheDocument()
+  })
+
+  it('shows the filters in the text as the fields of the panel', () => {
+    renderForm(
+      'borrow #building:website track:ruby after:2026-12-01 min_posts:3'
+    )
+    openPanel()
+
+    expect(
+      within(screen.getByRole('group', { name: 'Category' })).getByText(
+        'Website'
+      )
+    ).toBeInTheDocument()
+    expect(
+      within(screen.getByRole('group', { name: 'Track' })).getByText('Ruby')
+    ).toBeInTheDocument()
+    expect(screen.getByLabelText('Posted after')).toHaveValue('2026-12-01')
+    expect(screen.getByLabelText('Posted before')).toHaveValue('')
+    expect(screen.getByLabelText('At least this many posts')).toHaveValue(3)
+  })
+
+  it('writes a field of the panel into the text', () => {
+    renderForm()
+    openPanel()
+
+    fireEvent.change(screen.getByLabelText('Posted before'), {
+      target: { value: '2026-12-05' },
+    })
+    fireEvent.change(screen.getByLabelText('Posted by'), {
+      target: { value: 'alice' },
+    })
+    fireEvent.click(screen.getByLabelText('Titles only'))
+
+    expect(box().value).toBe('borrow before:2026-12-05 @alice in:title')
+  })
+
+  it('takes a filter out of the text when its field is cleared', () => {
+    renderForm('borrow before:2026-12-05 in:title')
+    openPanel()
+
+    fireEvent.change(screen.getByLabelText('Posted before'), {
+      target: { value: '' },
+    })
+    fireEvent.click(screen.getByLabelText('Titles only'))
+
+    expect(box().value).toBe('borrow')
+  })
+
+  it('updates the panel when the text is typed', () => {
+    renderForm()
+    openPanel()
+
+    fireEvent.change(box(), { target: { value: 'borrow before:2026-12-09' } })
+
+    expect(screen.getByLabelText('Posted before')).toHaveValue('2026-12-09')
+  })
+
+  it('leaves a date that is not a day in the text and the field empty', () => {
+    renderForm('borrow after:7')
+    openPanel()
+
+    expect(screen.getByLabelText('Posted after')).toHaveValue('')
+    expect(box().value).toBe('borrow after:7')
+  })
+
+  it('offers the personal options only to people who are signed in', () => {
+    ;(useViewer as jest.Mock).mockReturnValue(null)
+    renderForm()
+    openPanel()
+
+    expect(screen.getByLabelText('Titles only')).toBeInTheDocument()
+    expect(screen.queryByLabelText('Posts I liked')).toBeNull()
+  })
+
+  it('offers them to a signed-in user', () => {
+    renderForm()
+    openPanel()
+
+    fireEvent.click(screen.getByLabelText('Posts I liked'))
+
+    expect(box().value).toBe('borrow in:likes')
+  })
+
+  it('searches with one q', () => {
+    renderForm()
+    openPanel()
     fireEvent.change(screen.getByLabelText('Posted before'), {
       target: { value: '2026-12-05' },
     })
     fireEvent.click(screen.getByRole('button', { name: 'Search' }))
 
     expect(router.visit).toHaveBeenCalledWith(
-      '/forum/search?q=borrow&after=2026-12-01&before=2026-12-05',
+      '/forum/search?q=borrow+before%3A2026-12-05',
       expect.anything()
     )
+  })
+
+  it('lists the filters in the search tips', () => {
+    renderForm()
+
+    expect(screen.queryByRole('region', { name: 'Search tips' })).toBeNull()
+    fireEvent.click(screen.getByRole('button', { name: 'Search tips' }))
+    const tips = screen.getByRole('region', { name: 'Search tips' })
+    expect(within(tips).getByText('started:@alice')).toBeInTheDocument()
+    expect(within(tips).getByText(/with:images/)).toBeInTheDocument()
+
+    fireEvent.keyDown(document, { key: 'Escape' })
+    expect(screen.queryByRole('region', { name: 'Search tips' })).toBeNull()
   })
 })

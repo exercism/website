@@ -118,6 +118,7 @@ class Mentor::Discussion::CreateTest < ActiveSupport::TestCase
     request.expects(:lockable_by?).with(mentor).returns(false)
     submission = create(:submission, solution:)
     iteration = create(:iteration, submission:)
+    Moderation::CheckWithJev.expects(:call).never
 
     assert_raises SolutionLockedByAnotherMentorError do
       Mentor::Discussion::Create.(mentor, request, iteration.idx, "foobar")
@@ -133,6 +134,7 @@ class Mentor::Discussion::CreateTest < ActiveSupport::TestCase
     request = create(:mentor_request, solution:)
     submission = create(:submission, solution:)
     iteration = create(:iteration, submission:)
+    Moderation::CheckWithJev.expects(:call).never
 
     assert_raises StudentCannotMentorThemselvesError do
       Mentor::Discussion::Create.(user, request, iteration.idx, "foobar")

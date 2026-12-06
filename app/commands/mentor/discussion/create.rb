@@ -4,13 +4,14 @@ class Mentor::Discussion::Create
   initialize_with :mentor, :request, :iteration_idx, :content_markdown
 
   def call
+    guard_mentor_can_take_request!
     guard_unsafe_content!
 
     discussion = ActiveRecord::Base.transaction do
       request.lock!
 
-      raise StudentCannotMentorThemselvesError if request.student == mentor
-      raise SolutionLockedByAnotherMentorError unless request.lockable_by?(mentor)
+      # Another mentor may have taken the request while Jev was checking the post.
+      guard_mentor_can_take_request!
 
       # Now we're in the happy path.
       # Mark the request as fulfilled, create the discussion
@@ -52,6 +53,12 @@ class Mentor::Discussion::Create
       discussion:,
       discussion_post:
     )
+  end
+
+  # We check this before asking Jev, so we never flag a post for a request the mentor can't take.
+  def guard_mentor_can_take_request!
+    raise StudentCannotMentorThemselvesError if request.student == mentor
+    raise SolutionLockedByAnotherMentorError unless request.lockable_by?(mentor)
   end
 
   # We check a new mentor's first post before the discussion exists. If Jev flags it,

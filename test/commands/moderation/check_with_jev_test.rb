@@ -15,22 +15,22 @@ class Moderation::CheckWithJevTest < ActiveSupport::TestCase
   end
 
   test "passes text when every score is under its threshold" do
-    stub_jev_scores!(spam: 0.79, abuse: 0.5, inappropriate: 0.0, offtopic: 0.1)
+    stub_jev_scores!(spam: 0.69, abuse: 0.5, inappropriate: 0.0, offtopic: 0.1)
 
     result = Moderation::CheckWithJev.("Hello", type: :solution_comment)
 
     assert result.passed?
-    assert_equal({ spam: 0.79, abuse: 0.5, inappropriate: 0.0, offtopic: 0.1 }, result.scores)
+    assert_equal({ spam: 0.69, abuse: 0.5, inappropriate: 0.0, offtopic: 0.1 }, result.scores)
   end
 
   test "flags the first question over its own threshold" do
-    stub_jev_scores!(spam: 0.79, abuse: 0.8, inappropriate: 0.95, offtopic: 0.0)
+    stub_jev_scores!(spam: 0.69, abuse: 0.7, inappropriate: 0.95, offtopic: 0.0)
 
     result = Moderation::CheckWithJev.("Hello", type: :solution_comment)
 
     assert result.flagged?
     assert_equal :abuse, result.flagged_question
-    assert_equal "Our classifier flagged this as abusive (score 0.8)", result.reason
+    assert_equal "Our classifier flagged this as abusive (score 0.7)", result.reason
   end
 
   test "raises Unavailable when Jev times out" do

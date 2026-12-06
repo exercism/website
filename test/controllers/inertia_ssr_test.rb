@@ -1,10 +1,9 @@
 require "test_helper"
 
-# Server-side rendering is off unless the page object turns it on with ssr?.
-# These tests stand in for the SSR server with WebMock. The test environment
-# has no SSR bundle, so the tests that expect SSR clear the bundle setting,
-# which makes the gem skip that check. The tests that expect no SSR check the
-# gem never gets as far as looking for the bundle.
+# Every page renders on the server. These tests stand in for the SSR server
+# with WebMock. The test environment has no SSR bundle, so the tests that
+# reach the SSR server clear the bundle setting, which makes the gem skip that
+# check.
 class InertiaSsrTest < ActionController::TestCase
   include Devise::Test::ControllerHelpers
 
@@ -12,66 +11,100 @@ class InertiaSsrTest < ActionController::TestCase
   SSR_BODY = '<div data-server-rendered="true" id="app">Rendered on the server</div>'.freeze
 
   class Page < Inertia::Page
-    def initialize(ssr:)
-      super()
-      @ssr = ssr
-    end
+    component "About/Show"
+    access :public
+  end
 
-    def component = "About/Show"
-    def ssr? = @ssr
+  class FullWindowPage < Inertia::Page
+    component "About/Show"
+    access :private
+    without_site_chrome
+  end
+
+  class UndeclaredAccessPage < Inertia::Page
+    component "About/Show"
   end
 
   class TestController < ApplicationController
     skip_before_action :authenticate_user!
 
-    def show = render(inertia_page: Page.new(ssr: params[:ssr] == "yes"))
+    def show = render(inertia_page: Page.new)
+    def full_window = render(inertia_page: FullWindowPage.new)
+    def undeclared_access = render(inertia_page: UndeclaredAccessPage.new)
   end
 
   tests TestController
 
   setup do
-    stub_request(:post, SSR_URL).to_return(body: { head: [], body: SSR_BODY }.to_json)
-
     @routes = ActionDispatch::Routing::RouteSet.new.tap do |routes|
-      routes.draw { get "show", to: "inertia_ssr_test/test#show" }
+      routes.draw do
+        get "show", to: "inertia_ssr_test/test#show"
+        get "full_window", to: "inertia_ssr_test/test#full_window"
+        get "undeclared_access", to: "inertia_ssr_test/test#undeclared_access"
+      end
     end
   end
 
-  test "a page renders in the browser unless its page object turns SSR on" do
-    InertiaRails::Configuration.any_instance.expects(:ssr_bundle).never
-    get :show, params: { ssr: "no" }
+  test "every page renders on the server" do
+    stub_ssr_server
 
-    assert_response :ok
-    assert_not_requested :post, SSR_URL
-    assert_includes response.body, '<div id="app"></div>'
-    assert_select "#site-header"
-    assert_select "#site-footer"
-
-    # inertia-loader.css shows this spinner while the root above is empty
-    assert_select "#app:empty ~ .c-inertia-loader .c-loading-suspense"
-  end
-
-  test "a page renders on the server when its page object turns SSR on" do
-    InertiaRails::Configuration.any_instance.stubs(:ssr_bundle).returns(nil)
-    get :show, params: { ssr: "yes" }
+    get :show
 
     assert_requested :post, SSR_URL
     assert_includes response.body, SSR_BODY
+    assert_select "#site-header"
+    assert_select "#site-footer"
 
     # The page arrives already rendered, so it has no spinner
     assert_select ".c-inertia-loader", count: 0
   end
 
+  test "a page renders in the browser behind a spinner if the SSR server fails" do
+    stub_ssr_server(to_raise: Errno::ECONNREFUSED)
+    Sentry.stubs(:capture_exception)
+
+    get :show
+
+    assert_response :ok
+    assert_includes response.body, '<div id="app"></div>'
+
+    # inertia-loader.css shows this spinner while the root above is empty
+    assert_select "#app:empty ~ .c-inertia-loader .c-loading-suspense"
+  end
+
   test "a page renders in the browser, without trying the SSR server, when DISABLE_INERTIA_SSR is set" do
     ENV["DISABLE_INERTIA_SSR"] = "true"
     InertiaRails::Configuration.any_instance.expects(:ssr_bundle).never
-    get :show, params: { ssr: "yes" }
+    get :show
 
     assert_response :ok
     assert_not_requested :post, SSR_URL
     assert_includes response.body, '<div id="app"></div>'
   ensure
     ENV.delete("DISABLE_INERTIA_SSR")
+  end
+
+  test "a page without site chrome leaves out the site header and footer" do
+    stub_ssr_server
+
+    get :full_window
+
+    assert_response :ok
+    assert_select "#site-header", count: 0
+    assert_select "#site-footer", count: 0
+  end
+
+  test "a page that doesn't declare its access doesn't render" do
+    error = assert_raises(Inertia::Page::MissingDeclarationError) { get :undeclared_access }
+
+    assert_includes error.message, "must declare access :public or access :private"
+  end
+
+  private
+  def stub_ssr_server(to_raise: nil)
+    InertiaRails::Configuration.any_instance.stubs(:ssr_bundle).returns(nil)
+    ssr_server = stub_request(:post, SSR_URL)
+    to_raise ? ssr_server.to_raise(to_raise) : ssr_server.to_return(body: { head: [], body: SSR_BODY }.to_json)
   end
 end
 

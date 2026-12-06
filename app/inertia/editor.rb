@@ -3,6 +3,11 @@
 # skeleton of the editor, which the browser shows while the editor's
 # JavaScript loads.
 class Inertia::Editor < Inertia::Page
+  component "Tracks/Exercises/Edit"
+  stylesheets :editor, :track
+  access :private
+  without_site_chrome
+
   # experimental opts this editor in to features that are not ready for
   # students. It is false for the real editor, and true only on the
   # maintainers' page that exists to try them - so work behind the flag can
@@ -13,11 +18,6 @@ class Inertia::Editor < Inertia::Page
     @solution = solution
     @experimental = experimental
   end
-
-  def component = "Tracks/Exercises/Edit"
-  def stylesheets = %w[editor track]
-  def ssr? = true
-  def site_chrome? = false
 
   def props
     {

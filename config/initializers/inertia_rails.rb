@@ -10,9 +10,9 @@ InertiaRails.configure do |config|
   # because ViteRuby.digest reads every file under app/javascript.
   config.version = ViteRuby.digest
 
-  # Server-side rendering is off unless the page object being rendered turns
-  # it on with ssr? (see Inertia::Page and InertiaConcern). The Puma plugin in config/puma.rb runs
-  # the SSR server, built into vite-ssr by bin/vite build --ssr.
+  # Every page renders on the server (see InertiaConcern). The Puma plugin in
+  # config/puma.rb runs the SSR server, built into vite-ssr by
+  # bin/vite build --ssr.
   # Tests never render on the server: an empty list means no bundle is found.
   # The tests that check SSR stand in for the server themselves.
   config.ssr_bundle = Rails.env.test? ? [] : Rails.root.join("vite-ssr", "ssr.mjs").to_s

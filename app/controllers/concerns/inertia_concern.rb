@@ -7,17 +7,17 @@ module InertiaConcern
   included do
     after_action :never_cache_inertia_responses!
 
-    # The page being rendered says whether the server renders it. A process
-    # without an SSR server (see config/puma.rb) renders every page in the
-    # browser at once, and doesn't try a connection and report an error.
-    inertia_config(ssr_enabled: lambda {
-      ENV["DISABLE_INERTIA_SSR"] != "true" && !!@_inertia_page_object&.ssr?
-    })
+    # Every page renders on the server. A process without an SSR server (see
+    # config/puma.rb) renders every page in the browser at once, and doesn't
+    # try a connection and report an error.
+    inertia_config(ssr_enabled: -> { ENV["DISABLE_INERTIA_SSR"] != "true" })
   end
 
   private
+  # A public page is the same for every signed-out visitor, so Cloudflare
+  # caches it for them (cache_public_action! does nothing for anyone else).
   def render_inertia_page(page)
-    @_inertia_page_object = page
+    cache_public_action! if page.public?
     render(**page.render_in(helpers))
   end
 

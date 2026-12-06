@@ -1,16 +1,9 @@
 # The about page (pages/About/Show.tsx)
 class Inertia::About < Inertia::Page
-  def component = "About/Show"
-  def stylesheets = %w[about]
-  def ssr? = true
-
-  def page_meta
-    {
-      title: t("about.show.meta_title"),
-      description: t("about.show.meta_description"),
-      canonical_url: helpers.about_url
-    }
-  end
+  component "About/Show"
+  stylesheets :about
+  access :public
+  canonical_url :about_url
 
   def props
     {

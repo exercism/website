@@ -1,12 +1,10 @@
 class AboutController < ApplicationController
   skip_before_action :authenticate_user!
 
-  # The page is the same for every anonymous visitor and changes only when the
-  # site is deployed, so Cloudflare caches it for 5 to 20 minutes, like the
-  # landing page. A deploy doesn't purge Cloudflare, and the TTL bounds how long
-  # the old page can be served.
-  before_action :cache_public_action!, only: :show
-
+  # Inertia::About is a public page, so Cloudflare caches it for 5 to 20
+  # minutes for signed-out visitors (see InertiaConcern). The page changes only
+  # when the site is deployed. A deploy doesn't purge Cloudflare, and the TTL
+  # bounds how long the old page can be served.
   def show
     render inertia_page: Inertia::About.new
   end

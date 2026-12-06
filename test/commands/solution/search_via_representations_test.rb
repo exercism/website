@@ -157,26 +157,84 @@ class Solution::SearchViaRepresentationsTest < ActiveSupport::TestCase
     solution_1 = create :concept_solution, exercise:, num_loc: 5
     solution_2 = create :concept_solution, exercise:, num_loc: 2
     solution_3 = create :concept_solution, exercise:, num_loc: 7
-    create(:exercise_representation, exercise:, num_published_solutions: 1, prestigious_solution: solution_1)
-    create(:exercise_representation, exercise:, num_published_solutions: 1, prestigious_solution: solution_2)
-    create(:exercise_representation, exercise:, num_published_solutions: 1, prestigious_solution: solution_3)
+    [solution_1, solution_2, solution_3].each { |solution| create_featured_representation(exercise, solution) }
 
     assert_equal [solution_2, solution_1, solution_3].map(&:id),
       Solution::SearchViaRepresentations.(exercise, page: 1, per: 24, order: :fewest_loc).map(&:id)
   end
 
+  test "sort: num_loc breaks ties by representation id and puts missing line counts last" do
+    exercise = create :practice_exercise
+
+    unknown = create :concept_solution, exercise:, num_loc: nil
+    tied_1 = create :concept_solution, exercise:, num_loc: 4
+    tied_2 = create :concept_solution, exercise:, num_loc: 4
+    fewest = create :concept_solution, exercise:, num_loc: 1
+    # Created out of order, so the id tie-breaker is what orders the two 4s.
+    [unknown, tied_2, tied_1, fewest].each { |solution| create_featured_representation(exercise, solution) }
+
+    expected = [fewest, tied_2, tied_1, unknown].map(&:id)
+    assert_equal expected, Solution::SearchViaRepresentations.(exercise, order: :fewest_loc).map(&:id)
+
+    # Pagination walks the same order without repeating or skipping anything.
+    paged = (1..4).flat_map { |page| Solution::SearchViaRepresentations.(exercise, page:, per: 1, order: :fewest_loc).map(&:id) }
+    assert_equal expected, paged
+  end
+
   test "sort: highest_reputation" do
     exercise = create :practice_exercise
 
-    solution_1 = create :concept_solution, exercise:, user: create(:user, reputation: 5)
-    solution_2 = create :concept_solution, exercise:, user: create(:user, reputation: 3)
-    solution_3 = create :concept_solution, exercise:, user: create(:user, reputation: 7)
-    create(:exercise_representation, exercise:, num_published_solutions: 1, prestigious_solution: solution_1)
-    create(:exercise_representation, exercise:, num_published_solutions: 1, prestigious_solution: solution_2)
-    create(:exercise_representation, exercise:, num_published_solutions: 1, prestigious_solution: solution_3)
+    solution_1 = create :concept_solution, exercise:, published_at: 2.days.ago
+    solution_2 = create :concept_solution, exercise:, published_at: 2.days.ago
+    solution_3 = create :concept_solution, exercise:, published_at: 2.days.ago
+    create_featured_representation(exercise, solution_1, author_track_reputation: 5)
+    create_featured_representation(exercise, solution_2, author_track_reputation: 3)
+    create_featured_representation(exercise, solution_3, author_track_reputation: 7)
 
     assert_equal [solution_3, solution_1, solution_2].map(&:id),
       Solution::SearchViaRepresentations.(exercise, page: 1, per: 24, order: :highest_reputation).map(&:id)
+  end
+
+  test "sort: highest_reputation uses track reputation, breaks ties by representation id and puts NULL last" do
+    exercise = create :practice_exercise
+
+    unknown = create :concept_solution, exercise:, user: create(:user, reputation: 1000)
+    tied_1 = create :concept_solution, exercise:, published_at: 2.days.ago
+    tied_2 = create :concept_solution, exercise:, published_at: 2.days.ago
+    top = create :concept_solution, exercise:, user: create(:user, reputation: 0)
+    create_featured_representation(exercise, unknown, author_track_reputation: nil)
+    create_featured_representation(exercise, tied_2, author_track_reputation: 10)
+    create_featured_representation(exercise, tied_1, author_track_reputation: 10)
+    create_featured_representation(exercise, top, author_track_reputation: 50)
+
+    expected = [top, tied_2, tied_1, unknown].map(&:id)
+    assert_equal expected, Solution::SearchViaRepresentations.(exercise, order: :highest_reputation).map(&:id)
+
+    paged = (1..4).flat_map { |page| Solution::SearchViaRepresentations.(exercise, page:, per: 1, order: :highest_reputation).map(&:id) }
+    assert_equal expected, paged
+  end
+
+  test "sort: stored values follow Recache" do
+    exercise = create :practice_exercise
+    track = exercise.track
+    low = create(:exercise_representation, exercise:)
+    high = create(:exercise_representation, exercise:)
+
+    low_solution = create_search_solution(exercise, create(:user), low, num_loc: 9)
+    high_solution = create_search_solution(exercise, create(:user), high, num_loc: 3)
+    create(:user_track, user: low_solution.user, track:)
+    create(:user_track, user: high_solution.user, track:)
+    create :user_arbitrary_reputation_token, user: low_solution.user, track:, params: { arbitrary_value: 5, arbitrary_reason: "" }
+    create :user_arbitrary_reputation_token, user: high_solution.user, track:, params: { arbitrary_value: 40, arbitrary_reason: "" }
+
+    perform_enqueued_jobs do
+      Exercise::Representation::Recache.(low)
+      Exercise::Representation::Recache.(high)
+    end
+
+    assert_equal [high_solution, low_solution].map(&:id), Solution::SearchViaRepresentations.(exercise, order: :fewest_loc).map(&:id)
+    assert_equal [high_solution, low_solution].map(&:id),
+      Solution::SearchViaRepresentations.(exercise, order: :highest_reputation).map(&:id)
   end
 
   test "criteria: finds solutions by author handle prefix, ignoring case" do
@@ -287,6 +345,13 @@ class Solution::SearchViaRepresentationsTest < ActiveSupport::TestCase
   end
 
   private
+  def create_featured_representation(exercise, solution, author_track_reputation: nil)
+    create(:exercise_representation, exercise:, num_published_solutions: 1,
+      prestigious_solution: solution,
+      prestigious_solution_num_loc: solution.num_loc,
+      prestigious_solution_author_track_reputation: author_track_reputation)
+  end
+
   def create_search_solution(exercise, user, representation = nil, num_loc: nil)
     representation ||= create(:exercise_representation, exercise:, num_published_solutions: 1)
     create(:concept_solution, :published, exercise:, user:, num_loc:,

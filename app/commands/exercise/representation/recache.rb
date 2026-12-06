@@ -24,9 +24,16 @@ class Exercise::Representation::Recache
   delegate :exercise, to: :representation
 
   def update_model!
+    prestigious_solution, author_track_reputation = prestigious_solution_and_reputation
+
+    # The two prestigious_solution_* columns are copies of the featured
+    # solution's num_loc and its author's track reputation. They let the
+    # community solutions list sort without joining solutions or users.
     attrs = {
       oldest_solution:,
       prestigious_solution:,
+      prestigious_solution_num_loc: prestigious_solution&.num_loc,
+      prestigious_solution_author_track_reputation: prestigious_solution && author_track_reputation,
       num_published_solutions: representation.published_solutions.count
     }
 
@@ -57,8 +64,13 @@ class Exercise::Representation::Recache
   # solvers), the naive `SELECT solutions.* ... LEFT JOIN user_tracks
   # ORDER BY COALESCE(reputation, 0)` took 108,000ms against this shape's
   # 81ms.
-  def prestigious_solution
-    user_id = UserTrack.
+  #
+  # Returns the solution and its author's reputation on this track. The
+  # reputation comes from the same index-only read that does the ranking, so
+  # it costs no extra query. When we fall back to the oldest solution, nobody
+  # has reputation above zero, so the reputation is 0.
+  def prestigious_solution_and_reputation
+    user_id, reputation = UserTrack.
       where(track_id: exercise.track_id).
       # This condition is load-bearing for *performance*, not just for the
       # oldest_solution fallback below. Without it the optimiser abandons
@@ -67,11 +79,11 @@ class Exercise::Representation::Recache
       where('user_tracks.reputation > 0').
       where(user_id: representation.published_solutions.select(:user_id)).
       order(reputation: :desc).
-      pick(:user_id)
+      pick(:user_id, :reputation)
 
-    return oldest_solution unless user_id
+    return [oldest_solution, 0] unless user_id
 
-    representation.published_solutions.find_by!(user_id:)
+    [representation.published_solutions.find_by!(user_id:), reputation]
   end
 
   memoize

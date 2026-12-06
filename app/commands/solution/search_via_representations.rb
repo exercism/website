@@ -63,10 +63,10 @@ class Solution::SearchViaRepresentations
     when :oldest
       solutions.order('solutions.id': :asc)
     when :fewest_loc
-      solutions.order('solutions.num_loc': :asc, id: :asc)
+      solutions.order(Arel.sql('solutions.num_loc ASC NULLS LAST'), 'solutions.id': :asc)
     when :highest_reputation
-      # This is not track-specific reputation.
-      solutions.joins(:user).order('users.reputation': :desc, id: :asc)
+      # Overall reputation, because a matching solution's author isn't necessarily the featured author.
+      solutions.joins(:user).order('users.reputation': :desc, 'solutions.id': :asc)
     else # :most_popular
       solutions.order('exercise_representations.num_published_solutions': :desc, 'exercise_representations.id': :asc)
     end
@@ -75,14 +75,21 @@ class Solution::SearchViaRepresentations
   def sort!
     case order
     when :newest
-      @representations = @representations.where.not(prestigious_solution_id: nil).order(prestigious_solution_id: :desc)
+      @representations = @representations.where.not(prestigious_solution_id: nil).
+        order(prestigious_solution_id: :desc, id: :desc)
     when :oldest
-      @representations = @representations.where.not(prestigious_solution_id: nil).order(prestigious_solution_id: :asc)
+      @representations = @representations.where.not(prestigious_solution_id: nil).
+        order(prestigious_solution_id: :asc, id: :asc)
     when :fewest_loc
-      @representations = @representations.joins(:prestigious_solution).order('solutions.num_loc': :asc)
+      # Representations with no line count (NULL) come last. The order matches
+      # index_exercise_representations_published_fewest_loc.
+      @representations = @representations.where.not(prestigious_solution_id: nil).
+        order(Arel.sql('prestigious_solution_num_loc ASC NULLS LAST'), id: :asc)
     when :highest_reputation
-      # This is not track-specific reputation.
-      @representations = @representations.joins(prestigious_solution: :user).order('users.reputation': :desc)
+      # The featured author's reputation on this track, with a NULL last. The
+      # order matches index_exercise_representations_published_reputation.
+      @representations = @representations.where.not(prestigious_solution_id: nil).
+        order(Arel.sql('prestigious_solution_author_track_reputation DESC NULLS LAST'), id: :asc)
     else # :most_popular
       @representations = @representations.order(num_published_solutions: :desc, id: :asc)
     end

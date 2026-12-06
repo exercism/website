@@ -4,5 +4,5 @@ en:
       your_data:
         heading: Your Data
         bootcamp_heading: Bootcamp Data
-        bootcamp_description: Download the code you have submitted for each bootcamp exercise.
+        bootcamp_description: Download the code you have submitted for each bootcamp exercise, and your custom functions.
         download_bootcamp_data: Download Bootcamp Data

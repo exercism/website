@@ -12,7 +12,7 @@ class SettingsController < ApplicationController
   def your_data; end
 
   def download_bootcamp_data
-    send_data Bootcamp::Solution::ExportToZip.(current_user),
+    send_data Bootcamp::ExportUserData.(current_user),
       type: "application/zip",
       filename: "bootcamp-data.zip",
       disposition: "attachment"

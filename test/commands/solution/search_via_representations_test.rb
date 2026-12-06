@@ -179,7 +179,120 @@ class Solution::SearchViaRepresentationsTest < ActiveSupport::TestCase
       Solution::SearchViaRepresentations.(exercise, page: 1, per: 24, order: :highest_reputation).map(&:id)
   end
 
+  test "criteria: finds solutions by author handle prefix, ignoring case" do
+    exercise = create :practice_exercise
+    author = create :user, handle: "Alice-Smith"
+    other = create :user, handle: "bob"
+    solution = create_search_solution(exercise, author)
+    create_search_solution(exercise, other)
+
+    %w[ali ALI aLiCe-sm alice-smith].each do |term|
+      assert_equal [solution], Solution::SearchViaRepresentations.(exercise, criteria: term), term
+    end
+    assert_equal [solution], Solution::SearchViaRepresentations.(exercise, criteria: "  ali  ")
+  end
+
+  test "criteria: matches the start of the handle only" do
+    exercise = create :practice_exercise
+    create_search_solution(exercise, create(:user, handle: "xxalicexx"))
+    create_search_solution(exercise, create(:user, handle: "malice"))
+
+    assert_empty Solution::SearchViaRepresentations.(exercise, criteria: "ali")
+  end
+
+  test "criteria: treats wildcards literally" do
+    exercise = create :practice_exercise
+    create_search_solution(exercise, create(:user, handle: "abcd"))
+
+    assert_empty Solution::SearchViaRepresentations.(exercise, criteria: "a%c")
+    assert_empty Solution::SearchViaRepresentations.(exercise, criteria: "a_c")
+  end
+
+  test "criteria: under 3 characters does not filter" do
+    exercise = create :practice_exercise
+    solution_1 = create_search_solution(exercise, create(:user, handle: "alice"))
+    solution_2 = create_search_solution(exercise, create(:user, handle: "bob"))
+    solution_1.published_exercise_representation.update!(prestigious_solution: solution_1)
+    solution_2.published_exercise_representation.update!(prestigious_solution: solution_2)
+
+    assert_equal [solution_1.id, solution_2.id].sort, Solution::SearchViaRepresentations.(exercise, criteria: "al").map(&:id).sort
+    assert_equal [solution_1.id, solution_2.id].sort, Solution::SearchViaRepresentations.(exercise, criteria: "  a ").map(&:id).sort
+    assert_equal [solution_1.id, solution_2.id].sort, Solution::SearchViaRepresentations.(exercise, criteria: "").map(&:id).sort
+  end
+
+  test "criteria: shows the matching user's solution, not the featured one" do
+    exercise = create :practice_exercise
+    representation = create(:exercise_representation, exercise:)
+    featured = create_search_solution(exercise, create(:user, handle: "famous"), representation)
+    matching = create_search_solution(exercise, create(:user, handle: "obscure"), representation)
+    representation.update!(prestigious_solution: featured, oldest_solution: featured, num_published_solutions: 2)
+
+    assert_equal [matching], Solution::SearchViaRepresentations.(exercise, criteria: "obs")
+    assert_equal [featured], Solution::SearchViaRepresentations.(exercise, criteria: "fam")
+  end
+
+  test "criteria: shows the oldest matching solution when several users match" do
+    exercise = create :practice_exercise
+    representation = create(:exercise_representation, exercise:)
+    older = create_search_solution(exercise, create(:user, handle: "sam-two"), representation)
+    newer = create_search_solution(exercise, create(:user, handle: "sam-one"), representation)
+
+    assert_operator older.id, :<, newer.id
+    assert_equal [older], Solution::SearchViaRepresentations.(exercise, criteria: "sam")
+  end
+
+  test "criteria: ignores unpublished solutions and other exercises" do
+    exercise = create :practice_exercise
+    author = create :user, handle: "carol"
+    solution = create_search_solution(exercise, author)
+    unpublished = create_search_solution(exercise, create(:user, handle: "carol-2"))
+    unpublished.update_columns(status: Solution.statuses[:iterated])
+    create_search_solution(create(:practice_exercise, track: exercise.track), author)
+
+    assert_equal [solution], Solution::SearchViaRepresentations.(exercise, criteria: "car")
+  end
+
+  test "criteria: applies every sort to the matching solutions" do
+    exercise = create :practice_exercise
+    popular = create(:exercise_representation, exercise:, num_published_solutions: 9)
+    quiet = create(:exercise_representation, exercise:, num_published_solutions: 1)
+    third = create(:exercise_representation, exercise:, num_published_solutions: 5)
+
+    solution_1 = create_search_solution(exercise, create(:user, handle: "dan-a", reputation: 5), quiet, num_loc: 30)
+    solution_2 = create_search_solution(exercise, create(:user, handle: "dan-b", reputation: 50), popular, num_loc: 10)
+    solution_3 = create_search_solution(exercise, create(:user, handle: "dan-c", reputation: 20), third, num_loc: 20)
+    create_search_solution(exercise, create(:user, handle: "other", reputation: 999), third, num_loc: 1)
+
+    search = ->(order) { Solution::SearchViaRepresentations.(exercise, criteria: "dan", order:).map(&:id) }
+
+    assert_equal [solution_2, solution_3, solution_1].map(&:id), search.(:most_popular)
+    assert_equal [solution_3, solution_2, solution_1].map(&:id), search.(:newest)
+    assert_equal [solution_1, solution_2, solution_3].map(&:id), search.(:oldest)
+    assert_equal [solution_2, solution_3, solution_1].map(&:id), search.(:fewest_loc)
+    assert_equal [solution_2, solution_3, solution_1].map(&:id), search.(:highest_reputation)
+  end
+
+  test "criteria: paginates and counts" do
+    exercise = create :practice_exercise
+    solutions = Array.new(3) { |i| create_search_solution(exercise, create(:user, handle: "erin-#{i}")) }
+    create_search_solution(exercise, create(:user, handle: "frank"))
+
+    page_1 = Solution::SearchViaRepresentations.(exercise, criteria: "erin", page: 1, per: 2, order: :oldest)
+    page_2 = Solution::SearchViaRepresentations.(exercise, criteria: "erin", page: 2, per: 2, order: :oldest)
+
+    assert_equal solutions.first(2).map(&:id), page_1.map(&:id)
+    assert_equal [solutions.last.id], page_2.map(&:id)
+    assert_equal 3, page_1.total_count
+    assert_equal 2, page_1.total_pages
+  end
+
   private
+  def create_search_solution(exercise, user, representation = nil, num_loc: nil)
+    representation ||= create(:exercise_representation, exercise:, num_published_solutions: 1)
+    create(:concept_solution, :published, exercise:, user:, num_loc:,
+      published_exercise_representation: representation)
+  end
+
   def create_solution(exercise:, representation: nil, num_loc: nil)
     solution = create(:concept_solution, :published, exercise:,
       published_iteration_head_tests_status: :passed,

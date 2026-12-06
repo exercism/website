@@ -12,15 +12,13 @@ module API
       Solution::SearchViaRepresentations.expects(:call).with(
         exercise,
         page: '5',
-        order: "newest",
-        criteria: "author"
+        order: "newest"
       ).returns(Solution.page(1))
 
       get api_track_exercise_community_solutions_path(
         track, exercise,
         page: 5,
-        order: "newest",
-        criteria: "author"
+        order: "newest"
       ), headers: @headers, as: :json
 
       assert_response :ok
@@ -50,8 +48,6 @@ module API
         Exercise::Representation::Recache.(exercise_representation_1)
         Exercise::Representation::Recache.(exercise_representation_2)
       end
-
-      wait_for_opensearch_to_be_synced
 
       get api_track_exercise_community_solutions_path(
         track, exercise

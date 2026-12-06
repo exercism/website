@@ -2,6 +2,10 @@
 class Forum::Thread < ApplicationRecord
   PER_PAGE = 30
 
+  # Postgres keeps search_vector up to date for the search (see Forum::Thread::Search).
+  # Leaving it out stops every query from loading it.
+  self.ignored_columns += %w[search_vector]
+
   belongs_to :category, class_name: "Forum::Category", counter_cache: :threads_count
   belongs_to :user
   belongs_to :last_post_user, class_name: "User", optional: true
@@ -21,7 +25,7 @@ class Forum::Thread < ApplicationRecord
   scope :visible_to, ->(user) { Forum.moderator?(user) ? all : public_only.not_deleted }
   # A deleted thread is in no list, for anyone.
   scope :not_deleted, -> { where(deleted_at: nil) }
-  scope :latest_first, -> { order(Arel.sql("pinned_at IS NULL, pinned_at DESC, last_posted_at DESC, id DESC")) }
+  scope :latest_first, -> { order(Arel.sql("pinned_at DESC NULLS LAST, last_posted_at DESC, id DESC")) }
   scope :top_first, -> { order(likes_count: :desc, posts_count: :desc, id: :desc) }
   scope :resolved, -> { where.not(resolution_post_id: nil) }
   scope :unresolved, -> { where(resolution_post_id: nil) }

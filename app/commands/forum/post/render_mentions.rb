@@ -39,7 +39,7 @@ class Forum::Post::RenderMentions
     handles = candidates.flat_map { |node| node.content.scan(MENTION) }.flatten.map(&:downcase).uniq
     return {} if handles.empty?
 
-    # The users table's collation compares handles without case.
+    # users.handle is a citext column, which compares without case.
     User.where(handle: handles).
       where(disabled_at: nil).
       where.not(id: User::GHOST_USER_ID).

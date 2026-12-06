@@ -203,7 +203,7 @@ GEM
     et-orbi (1.4.2)
       tzinfo
     event_stream_parser (1.0.2)
-    exercism-config (0.140.0)
+    exercism-config (0.141.0)
       aws-sdk-dynamodb (~> 1.0)
       aws-sdk-secretsmanager (~> 1.0)
       mandate

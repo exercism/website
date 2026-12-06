@@ -20,12 +20,14 @@ export function SearchView({
       <SearchForm categories={categories} tracks={tracks} query={query} />
       {results === null && (
         <p className={styles.message}>
-          Type something to search threads and posts.
+          Type something to search threads and posts, or use the advanced search
+          to filter them.
         </p>
       )}
       {results && results.results.length === 0 && (
         <p className={styles.message}>
-          Nothing matched &ldquo;{query.q}&rdquo;. Try fewer or different words.
+          Nothing matched &ldquo;{query.q}&rdquo;. Try fewer words or fewer
+          filters.
         </p>
       )}
       {results && results.results.length > 0 && (

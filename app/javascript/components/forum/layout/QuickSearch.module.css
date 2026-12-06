@@ -1,0 +1,88 @@
+.search {
+    grid-area: search;
+    position: relative;
+    width: 100%;
+
+    @media (min-width: 640px) {
+        justify-self: end;
+        max-width: 420px;
+    }
+
+    input[type="search"] {
+        width: 100%;
+        height: 36px;
+        padding-block: 0;
+        padding-inline: 36px 12px;
+        background: var(--backgroundColorD);
+        border-color: transparent;
+        border-radius: 8px;
+        font-size: 15px;
+
+        &:focus {
+            background: var(--backgroundColorA);
+            border-color: var(--colorPurpleToBrightPurple);
+        }
+    }
+}
+
+.searchIcon {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: 12px;
+    width: 16px;
+    height: 16px;
+    margin-block: auto;
+    color: var(--textColor6);
+    pointer-events: none;
+}
+
+.dropdown {
+    position: absolute;
+    z-index: 30;
+    inset-inline: 0;
+    top: calc(100% + 4px);
+    overflow: hidden;
+    background: var(--backgroundColorA);
+    border: 1px solid var(--borderColor7);
+    border-radius: 12px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+}
+
+.list li {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 8px 14px;
+    cursor: pointer;
+    font-size: 15px;
+    color: var(--textColor2);
+
+    &:hover,
+    &.active {
+        background: var(--backgroundColorD);
+    }
+}
+
+.label {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.detail {
+    font-size: 13px;
+    color: var(--textColor6);
+}
+
+.all {
+    display: block;
+    padding: 10px 14px;
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--colorPurpleToBrightPurple);
+    border-top: 1px solid var(--borderColor7);
+
+    &:hover {
+        background: var(--backgroundColorD);
+    }
+}

@@ -21,15 +21,6 @@ class User::ReputationPeriod::MarkForToken
 
     # TODO: (Optional) When new version of Rails is released, change to this:
     # User::ReputationPeriod.upsert_all(rows, on_duplicate: {dirty: false})
-    User::ReputationPeriod.upsert_all(rows, **upsert_options)
-  end
-
-  private
-  # Postgres needs to be told which unique index decides a duplicate. MySQL
-  # works it out itself and rejects this option.
-  def upsert_options
-    return {} unless DatabaseAdapter.postgres?
-
-    { unique_by: %i[user_id period category about track_id] }
+    User::ReputationPeriod.upsert_all(rows, unique_by: %i[user_id period category about track_id])
   end
 end

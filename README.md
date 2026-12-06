@@ -21,7 +21,7 @@ While you are welcome to try and follow these instructions and set up this repo 
 You need the following installed:
 
 - Ruby 3.3.0 (For other Ruby versions, change the version in the `Gemfile` and the `.ruby-version` files)
-- MySQL
+- PostgreSQL 18
 - MongoDB
 - Redis
 - [AnyCable-Go](https://github.com/anycable/anycable-go#installation)
@@ -31,7 +31,7 @@ You need the following installed:
 
 The main dependencies can be installed via homebrew
 
-- `brew install libgit2 cmake pkg-config anycable-go hivemind node pnpm`
+- `brew install libgit2 cmake pkg-config anycable-go hivemind node pnpm postgresql@18`
 
 #### Unix-specific
 
@@ -39,7 +39,7 @@ What dependencies you need to install depends on your Unix distribution.
 
 For example, for Ubuntu you'll need to install:
 
-`sudo apt-get install software-properties-common libmariadb-dev cmake ruby-dev ruby-bundler ruby-railties`
+`sudo apt-get install software-properties-common libpq-dev cmake ruby-dev ruby-bundler ruby-railties`
 
 You'll also need to install [nodejs](https://nodejs.org/en/download/) and [pnpm](https://pnpm.io/installation) (version 12 or later). `package.json` pins the exact pnpm version the project uses.
 
@@ -51,20 +51,16 @@ For information on setting up WSL, check [the installation instructions](https:/
 
 ### Configure the database
 
-Running these commands inside a mysql console will get a working database setup:
+Run this inside a `psql` console to create the `exercism` role:
+
+```sql
+CREATE ROLE exercism LOGIN CREATEDB PASSWORD 'exercism';
+```
+
+Then create the databases and load the schema:
 
 ```bash
-CREATE USER 'exercism'@'localhost' IDENTIFIED BY 'exercism';
-CREATE DATABASE exercism_development;
-ALTER DATABASE exercism_development CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
-GRANT ALL PRIVILEGES ON exercism_development.* TO 'exercism'@'localhost';
-
-CREATE DATABASE `exercism_test`;
-ALTER DATABASE `exercism_test` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
-GRANT ALL PRIVILEGES ON `exercism_test`.* TO 'exercism'@'localhost';
-
--- Lets EXERCISM_TEST_SUFFIX runs create their own test databases
-GRANT ALL PRIVILEGES ON `exercism\_test\_%`.* TO 'exercism'@'localhost';
+bin/rails db:create db:schema:load
 ```
 
 ### Running local AWS

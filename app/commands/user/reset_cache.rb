@@ -12,16 +12,6 @@ class User::ResetCache
     # overriding the whole thing
     new_value = send("value_for_#{key}")
 
-    # Change the lines below this once we move to Mysql 8
-    # User::Data.where(id: user.data.id).update_all(
-    #   cache: Arel.sql(%{
-    #      JSON_MERGE_PATCH(
-    #       COALESCE(`cache`, "{}"),
-    #       '{"#{key}": #{new_value}}'
-    #      )
-    #   })
-    # )
-
     User::Data::SafeUpdate.(user) do |data|
       # data.cache might be a hash returned when cache is
       # empty. We have to excplitely set it. Don't use merge!

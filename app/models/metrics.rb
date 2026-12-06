@@ -26,8 +26,7 @@ module Metrics
       define_method "set_num_#{key}!" do
         return if send("num_#{key}").to_i > 350_000
 
-        # This is an estimate from the table's statistics, not an exact count.
-        count = DatabaseAdapter.estimated_row_count(klass.table_name)
+        count = klass.estimated_count
         Exercism.redis_cache_client.set(redis_key, count)
       end
     end

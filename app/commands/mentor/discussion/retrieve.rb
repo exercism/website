@@ -99,7 +99,7 @@ class Mentor::Discussion::Retrieve
     return if criteria.blank?
 
     @discussions = @discussions.joins(solution: %i[exercise user]).
-      where("exercises.title #{DatabaseAdapter.like} ? OR users.handle #{DatabaseAdapter.like} ?", "%#{criteria}%", "%#{criteria}%")
+      where("exercises.title ILIKE ? OR users.handle ILIKE ?", "%#{criteria}%", "%#{criteria}%")
   end
 
   def sort!

@@ -35,7 +35,7 @@ class User::AcquiredBadge::Search
   def filter_criteria!
     return if criteria.blank?
 
-    @badges = @badges.joins(:badge).where("badges.name #{DatabaseAdapter.like} ?", "#{criteria}%")
+    @badges = @badges.joins(:badge).where("badges.name ILIKE ?", "#{criteria}%")
   end
 
   def sort!

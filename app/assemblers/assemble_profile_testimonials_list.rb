@@ -32,8 +32,7 @@ class AssembleProfileTestimonialsList
 
     page_uuids.unshift(selected.uuid) # Show selected testimonial first
 
-    testimonials.where(uuid: page_uuids).
-      order(DatabaseAdapter.order_by_list(:uuid, page_uuids)).
+    testimonials.in_order_of(:uuid, page_uuids).
       page(page.current_page).per(page.size + 1)
   end
 

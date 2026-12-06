@@ -27,7 +27,7 @@ class Mailshot < ApplicationRecord
   # This is pretty terribly slow and should only be used rarely.
   def audience_for_admins(_)
     [
-      User.with_data.where(DatabaseAdapter.json_contains("user_data.roles"), %("admin")),
+      User.with_data.where("user_data.roles::jsonb @> ?::jsonb", %("admin")),
       ->(user) { user }
     ]
   end

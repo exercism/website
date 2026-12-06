@@ -3,7 +3,7 @@ class Badge < ApplicationRecord
 
   RARITIES = %i[common rare ultimate legendary].freeze
 
-  scope :ordered_by_rarity, -> { order(DatabaseAdapter.order_by_list(:rarity, %w[legendary ultimate rare common])) }
+  scope :ordered_by_rarity, -> { in_order_of(:rarity, %w[legendary ultimate rare common]) }
 
   def self.seed(name, rarity, icon, description)
     raise "Incorrect Rarity" unless RARITIES.include?(rarity)
@@ -66,6 +66,6 @@ class Badge < ApplicationRecord
   end
 
   def num_users
-    DatabaseAdapter.estimated_row_count(User.table_name)
+    User.estimated_count
   end
 end

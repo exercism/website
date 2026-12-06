@@ -58,6 +58,10 @@ unless iHiD.profile
 end
 User::AcquiredBadge::Create.(iHiD, :member)
 
+# The users above have fixed ids. Postgres doesn't move the id sequence past
+# an id given explicitly, so do that here before anyone else is created.
+ActiveRecord::Base.connection.reset_pk_sequence!("users")
+
 puts "Creating User erikSchierboom"
 erik = User.find_by(handle: 'erikSchierboom') || User.create!(
   handle: 'erikSchierboom',
@@ -541,7 +545,7 @@ kaido.perks.create!(
 #     )
 #     advert.logo.attach(io: File.open(Rails.root.join('app', 'images', 'partners', 'config-cat.png')), filename: "config-cat.png")
 
-Track::Trophies::Reseed.create!
+Track::Trophy::Reseed.()
 
 unless Doorkeeper::Application.exists?(name: "Jiki")
   Doorkeeper::Application.create!(

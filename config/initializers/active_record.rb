@@ -22,7 +22,6 @@ class Array
 
     ids = map(&:id)
     klass = first.class.base_class
-    klass.where(id: ids).
-      order(DatabaseAdapter.order_by_list(:id, ids))
+    klass.in_order_of(:id, ids)
   end
 end

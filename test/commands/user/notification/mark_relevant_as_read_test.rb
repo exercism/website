@@ -20,8 +20,8 @@ class User::Notifications::MarkRelevantAsReadTest < ActiveSupport::TestCase
 
     User::Notification::MarkRelevantAsRead.(user, relevant_1.path)
 
-    assert_equal [relevant_1, relevant_2, relevant_3], User::Notification.read
-    assert_equal [irrelevant_1, irrelevant_2, irrelevant_3, irrelevant_4], User::Notification.pending
+    assert_equal [relevant_1, relevant_2, relevant_3], User::Notification.read.order(:id)
+    assert_equal [irrelevant_1, irrelevant_2, irrelevant_3, irrelevant_4], User::Notification.pending.order(:id)
   end
 
   test "broadcasts message" do

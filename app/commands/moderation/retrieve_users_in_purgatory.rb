@@ -13,7 +13,7 @@ class Moderation::RetrieveUsersInPurgatory
   def call
     User.in_purgatory.
       select("users.*", "#{ENTERED_SQL} AS entered_at").
-      order(Arel.sql("entered_at IS NULL, entered_at ASC"), id: :asc).
+      order(Arel.sql("entered_at ASC NULLS LAST"), id: :asc).
       limit(limit)
   end
 end

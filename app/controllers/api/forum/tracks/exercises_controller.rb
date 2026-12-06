@@ -1,5 +1,8 @@
-# The exercises that the composer's exercise picker offers for a track.
+# The exercises that the exercise pickers offer for a track. Signed-out
+# visitors can read them too, for the search page's advanced panel.
 class API::Forum::Tracks::ExercisesController < API::Forum::BaseController
+  skip_before_action :authenticate_user!
+
   def index
     track = ::Track.find_by(slug: params[:track_slug])
     return render_track_not_found if track.nil?

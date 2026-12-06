@@ -1,7 +1,15 @@
 require_relative "../../base_test_case"
 
 class API::Forum::Tracks::ExercisesControllerTest < API::BaseTestCase
-  guard_incorrect_token! :api_forum_track_exercises_path, args: 1
+  test "works for a signed-out request" do
+    track = create :track, :random_slug
+    bob = create :practice_exercise, :random_slug, track:, slug: "bob", title: "Bob"
+
+    get api_forum_track_exercises_path(track.slug), as: :json
+
+    assert_response :ok
+    assert_equal [{ "slug" => bob.slug, "title" => "Bob" }], response.parsed_body["exercises"]
+  end
 
   test "lists the track's available exercises by title" do
     setup_user

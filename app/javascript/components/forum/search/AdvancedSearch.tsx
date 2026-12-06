@@ -73,7 +73,7 @@ export function AdvancedSearch({
     onChange(writeField(value, field, next ? [next] : []))
   const track = first('track')
   const exercises = useTrackExercises(
-    signedIn && track && track !== 'general' ? track : null
+    track && track !== 'general' ? track : null
   )
 
   return (
@@ -109,7 +109,7 @@ export function AdvancedSearch({
           }}
         />
       </div>
-      {signedIn && exercises && exercises.length > 0 && (
+      {exercises && exercises.length > 0 && (
         <div>
           <div className={styles.label} aria-hidden="true">
             Exercise

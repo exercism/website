@@ -30,12 +30,16 @@ class CreateForumTables < ActiveRecord::Migration[7.1]
       t.datetime :pinned_at
       t.datetime :closed_at
 
+      # Postgres keeps this up to date from the title, for the forum's search
+      # (see Forum::Thread::Search).
+      t.virtual :search_vector, type: :tsvector, as: "to_tsvector('english', title)", stored: true
+
       t.timestamps
 
       t.index :last_posted_at
       t.index %i[category_id last_posted_at]
       t.index %i[likes_count posts_count]
-      t.index :title, type: :fulltext
+      t.index :search_vector, using: :gin
     end
 
     create_table :forum_posts do |t|
@@ -43,16 +47,20 @@ class CreateForumTables < ActiveRecord::Migration[7.1]
       t.references :user, null: false, foreign_key: true
       t.integer :number, null: false
       t.bigint :reply_to_post_id, null: true
-      t.text :content_markdown, size: :medium, null: false
-      t.text :content_html, size: :medium, null: false
+      t.text :content_markdown, null: false
+      t.text :content_html, null: false
       t.integer :likes_count, null: false, default: 0
       t.datetime :edited_at
       t.integer :revisions_count, null: false, default: 0
 
+      # Postgres keeps this up to date from the markdown, for the forum's search
+      # (see Forum::Thread::Search).
+      t.virtual :search_vector, type: :tsvector, as: "to_tsvector('english', content_markdown)", stored: true
+
       t.timestamps
 
       t.index %i[thread_id number], unique: true
-      t.index :content_markdown, type: :fulltext
+      t.index :search_vector, using: :gin
     end
     add_foreign_key :forum_posts, :forum_posts, column: :reply_to_post_id
     add_foreign_key :forum_threads, :forum_posts, column: :solution_post_id
@@ -61,7 +69,7 @@ class CreateForumTables < ActiveRecord::Migration[7.1]
       t.references :post, null: false, foreign_key: { to_table: :forum_posts }
       t.references :user, null: false, foreign_key: true
       t.integer :number, null: false
-      t.text :content_markdown, size: :medium, null: false
+      t.text :content_markdown, null: false
 
       t.timestamps
 
@@ -101,7 +109,7 @@ class CreateForumTables < ActiveRecord::Migration[7.1]
       t.string :title
       t.references :category, null: true, foreign_key: { to_table: :forum_categories, on_delete: :nullify }
       t.json :tag_names
-      t.text :content_markdown, size: :medium
+      t.text :content_markdown
 
       t.timestamps
 

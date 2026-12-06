@@ -1,6 +1,10 @@
 class Forum::Post < ApplicationRecord
   PER_PAGE = 20
 
+  # Postgres keeps search_vector up to date for the search (see Forum::Thread::Search).
+  # Leaving it out stops every query from loading it, and it is as large as the post.
+  self.ignored_columns += %w[search_vector]
+
   belongs_to :thread, class_name: "Forum::Thread", counter_cache: :posts_count
   belongs_to :user
   belongs_to :reply_to_post, class_name: "Forum::Post", optional: true

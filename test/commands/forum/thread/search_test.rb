@@ -1,17 +1,7 @@
 require "test_helper"
 
-# InnoDB adds rows to a FULLTEXT index only when their transaction commits,
-# so these tests run outside the usual test transaction and clean up after
-# themselves.
 class Forum::Thread::SearchTest < ActiveSupport::TestCase
-  self.use_transactional_tests = false
-
   setup do
-    # Deleted rows stay in a FULLTEXT index until the table is rebuilt, and
-    # they still change the relevance scores. Rebuilding gives every test the
-    # same scores, whichever tests ran before it.
-    %w[forum_threads forum_posts].each { |table| ActiveRecord::Base.connection.execute("OPTIMIZE TABLE #{table}") }
-
     @user = create :user
     @ruby = create :forum_category, slug: "ruby-#{SecureRandom.hex(3)}"
     @staff = create :forum_category, :staff_only
@@ -22,15 +12,6 @@ class Forum::Thread::SearchTest < ActiveSupport::TestCase
     @resolved.update!(resolution_post: create(:forum_post, thread: @resolved, user: @user, content_markdown: "Use a mutex lock."))
     create_thread("Borrow checker for staff", "Secret plans", category: @staff)
     create_thread("Something unrelated", "Nothing to see here.")
-  end
-
-  teardown do
-    Forum::Thread.update_all(resolution_post_id: nil)
-    [Forum::ThreadReading, Forum::Like, Forum::PostRevision, Forum::ThreadWatch, Forum::Post, Forum::Thread].each(&:delete_all)
-    Forum::Category.where.not(parent_id: nil).delete_all
-    Forum::Category.delete_all
-    @user.avatar.purge
-    @user.destroy!
   end
 
   test "matches titles and posts, and ranks a match in both above a post-only match" do
@@ -84,10 +65,38 @@ class Forum::Thread::SearchTest < ActiveSupport::TestCase
     assert_empty Forum::Thread::Search.("lock", resolved: false).to_a
   end
 
-  test "finds nothing for words MySQL ignores" do
+  test "finds nothing for words that Postgres ignores" do
     assert_empty Forum::Thread::Search.("the").to_a
-    assert_empty Forum::Thread::Search.("in").to_a
+    assert_empty Forum::Thread::Search.("how to").to_a
     assert_empty Forum::Thread::Search.("  ").to_a
+  end
+
+  test "finds the short names of languages" do
+    go = create_thread("Go slices", "Appending to a slice in Go.")
+    c = create_thread("C pointers", "What does the C star mean?")
+    r = create_thread("R data frames", "Filtering rows in R.")
+
+    assert_equal [go], Forum::Thread::Search.("go").to_a
+    assert_equal [c], Forum::Thread::Search.("c").to_a
+    assert_equal [r], Forum::Thread::Search.("r").to_a
+  end
+
+  test "matches other forms of a word" do
+    assert_equal [@resolved], Forum::Thread::Search.("locks").to_a
+    assert_equal [@title_match], Forum::Thread::Search.("compile").to_a
+  end
+
+  test "reads quotes, or and a minus sign in the query" do
+    assert_equal [@title_match, @post_match].to_set, Forum::Thread::Search.("borrow checker").to_set
+    assert_equal [@title_match], Forum::Thread::Search.("borrow checker -rejects").to_a
+    assert_equal [@resolved, @post_match].to_set, Forum::Thread::Search.("mutex OR rejects").to_set
+    assert_equal [@title_match], Forum::Thread::Search.('"borrow checker stops"').to_a
+    assert_empty Forum::Thread::Search.('"checker borrow"').to_a
+  end
+
+  test "does not read the query as SQL" do
+    assert_empty Forum::Thread::Search.("'; DROP TABLE forum_posts; --").to_a
+    assert_empty Forum::Thread::Search.("a & b | !(").to_a
   end
 
   test "picks the best matching post for each result" do

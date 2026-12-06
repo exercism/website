@@ -41,17 +41,18 @@
   %body{ class: body_class, data: { turbo: "false" } }
     -#
       A page that fills the window leaves out the site header and footer
-      (see Inertia::Page#site_chrome?).
+      (see without_site_chrome in Inertia::Page).
     - if local_assigns.fetch(:site_chrome, true)
       = render ViewComponents::SiteHeader.new
 
     = yield
 
     -#
-      A spinner for a page that isn't rendered on the server, while it loads
-      in the browser. CSS shows it only while the Inertia root is empty (see
-      inertia-loader.css), and PageProvider removes it once React has
-      rendered the page.
+      Every page renders on the server, as itself or as its skeleton. If
+      server rendering fails (or is off, as in tests), this generic spinner
+      shows while the page loads in the browser. CSS shows it only while the
+      Inertia root is empty (see inertia-loader.css), and PageProvider removes
+      it once React has rendered the page.
     - if inertia_ssr_head.nil?
       .c-inertia-loader
         .c-loading-suspense

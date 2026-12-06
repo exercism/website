@@ -1,31 +1,97 @@
 # The base class for every page rendered with Inertia. A page object knows
-# everything about its page: the React component in app/javascript/pages, its
-# props, the stylesheets to load, its head tags, whether the server renders it
-# and whether it has the site header and footer. A controller renders one with
+# everything about its page. It declares its settings with the class macros
+# below, and defines props (and anything else that changes per request) as
+# instance methods. A controller renders one with
 # render inertia_page: Inertia::About.new (see InertiaConcern).
+#
+#   class Inertia::About < Inertia::Page
+#     component "About/Show"
+#     stylesheets :about
+#     access :public
+#     canonical_url :about_url
+#
+#     def props = { ... }
+#   end
+#
+# Every page renders on the server, as itself or as a skeleton of itself (see
+# useHydrated).
 class Inertia::Page
   extend Mandate::Memoize
 
-  # The React page in app/javascript/pages, such as "About/Show"
-  def component = raise(NotImplementedError)
+  ACCESS_LEVELS = %i[public private].freeze
+
+  class MissingDeclarationError < StandardError; end
+
+  class_attribute :declared_component, :declared_stylesheets, :declared_access,
+    :declared_meta_scope, :declared_canonical_url, instance_accessor: false
+  class_attribute :declared_site_chrome, instance_accessor: false, default: true
+
+  class << self
+    # The React page in app/javascript/pages, such as "About/Show". Every page
+    # names one.
+    def component(name) = self.declared_component = name
+
+    # The stylesheets a HAML view would load with require_stylesheet. The page
+    # CSS is still global and shared with Turbo pages, so this exists until the
+    # pages move to CSS modules.
+    def stylesheets(*names) = self.declared_stylesheets = names.map(&:to_s)
+
+    # For a page that fills the window, such as the editor. The layout leaves
+    # out the site header and footer.
+    def without_site_chrome = self.declared_site_chrome = false
+
+    # Who can see the page. Every page declares :public (a signed-out visitor
+    # can reach it, and Cloudflare caches it for them) or :private.
+    def access(level)
+      unless ACCESS_LEVELS.include?(level)
+        raise ArgumentError, "#{name} declares access #{level.inspect}, but it must be :public or :private"
+      end
+
+      self.declared_access = level
+    end
+
+    # The locale scope for the page's meta_title and meta_description. It
+    # defaults to the component's, so "About/Show" reads about.show.meta_title.
+    def meta_scope(scope) = self.declared_meta_scope = scope
+
+    # The page's canonical URL, worked out per request from a route helper
+    # (canonical_url :about_url) or a block run on the page object
+    # (canonical_url { helpers.track_exercise_url(track, exercise) }).
+    def canonical_url(route_helper = nil, &block) = self.declared_canonical_url = block || route_helper
+  end
+
+  def component
+    self.class.declared_component || raise(MissingDeclarationError, "#{self.class.name} must declare its component")
+  end
+
+  def stylesheets = Array(self.class.declared_stylesheets)
+  def site_chrome? = self.class.declared_site_chrome
+
+  def access
+    self.class.declared_access ||
+      raise(MissingDeclarationError, "#{self.class.name} must declare access :public or access :private")
+  end
+
+  def public? = access == :public
 
   def props = {}
 
-  # The stylesheets a HAML view would load with require_stylesheet
-  def stylesheets = []
+  # The page's head tags. If one is nil, the page gets the value the HAML
+  # layout would use. A page can define any of these to replace the convention.
+  def title = meta_translation(:meta_title)
+  def description = meta_translation(:meta_description)
+  def image_url = nil
 
-  # Every public page (one a signed-out visitor can reach) renders on the
-  # server. A signed-in page may too, to show a skeleton of itself while its
-  # JavaScript loads.
-  def ssr? = false
+  def canonical_url
+    case (url = self.class.declared_canonical_url)
+    when Proc then instance_exec(&url)
+    when Symbol, String then helpers.public_send(url)
+    end
+  end
 
-  # A page that fills the window, such as the editor, leaves out the site
-  # header and footer.
-  def site_chrome? = true
-
-  # The page's own title, description, canonical_url and image_url for its
-  # head tags. Each one left out gets the value the HAML layout would use.
-  def page_meta = {}
+  # The values interpolated into meta_title and meta_description, such as
+  # { track_title: track.title }
+  def meta_params = {}
 
   # The renderer hands the page the view context, as Rails does for a
   # ViewComponent, and gets back the arguments for inertia_rails' renderer.
@@ -34,7 +100,7 @@ class Inertia::Page
 
     {
       inertia: component,
-      props: props.merge(meta: meta(**page_meta)),
+      props: props.merge(meta:),
       layout: "inertia",
       view_data: { stylesheets:, site_chrome: site_chrome? }
     }
@@ -46,12 +112,23 @@ class Inertia::Page
 
   def t(...) = I18n.t(...)
 
+  def meta_scope = self.class.declared_meta_scope || component.split("/").map(&:underscore).join(".")
+
+  # If the English locale has no string for the key, the page gets the
+  # layout's default. A key missing from a translation behaves as it does in a
+  # HAML view.
+  def meta_translation(key)
+    path = "#{meta_scope}.#{key}"
+    return unless I18n.exists?(path, I18n.default_locale)
+
+    I18n.t(path, **meta_params)
+  end
+
   # The values for the head tags rendered by PageHead
   # (app/javascript/inertia/PageHead.tsx), worked out by the same helpers as
-  # layouts/_page_meta_tags.html.haml. Each argument matches a content_for a
-  # HAML view would set.
-  def meta(title: nil, description: nil, canonical_url: nil, image_url: nil)
-    canonical_url = helpers.canonical_url_for(canonical_url)
+  # layouts/_page_meta_tags.html.haml.
+  def meta
+    canonical_url = helpers.canonical_url_for(self.canonical_url)
 
     {
       title: title || helpers.meta_title,

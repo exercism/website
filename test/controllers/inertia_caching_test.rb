@@ -6,7 +6,8 @@ class InertiaCachingTest < ActionController::TestCase
   include Devise::Test::ControllerHelpers
 
   class Page < Inertia::Page
-    def component = "About/Show"
+    component "About/Show"
+    access :public
   end
 
   class TestController < ApplicationController

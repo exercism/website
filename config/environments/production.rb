@@ -7,6 +7,10 @@ Rails.application.configure do
 
     Bullet.enable = false # Also change this in config/initializers/bullet.rb
     Bullet.raise  = false
+
+    # The cache store rescues Redis errors and treats them as cache misses.
+    # With a logger set, it also logs each one at error level.
+    ActiveSupport::Cache::Store.logger = Rails.logger
   end
   # Settings specified here will take precedence over those in config/application.rb.
 
@@ -58,8 +62,14 @@ Rails.application.configure do
   # Prepend all log lines with the following tags.
   config.log_tags = [:request_id]
 
-  # Use a different cache store in production.
-  config.cache_store = :redis_cache_store, { url: Exercism.config.cache_redis_url }
+  # The cache server runs in cluster mode, so the store needs the cluster
+  # client. With a plain client, any read of several keys at once
+  # (fetch_multi, read_multi) fails with CROSSSLOT and becomes a cache miss.
+  # Rails still keeps its connection pool, and calls the lambda once for
+  # each connection in it.
+  config.cache_store = :redis_cache_store, {
+    redis: -> { Exercism.redis_client(Exercism.config.cache_redis_url) }
+  }
 
   # Use a real queuing backend for Active Job (and separate queues per environment).
   # config.active_job.queue_adapter     = :resque

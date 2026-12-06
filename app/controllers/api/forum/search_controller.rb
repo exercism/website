@@ -4,7 +4,8 @@
 # `status:unresolved` work), and gives each result as the post that best
 # matched, in the shape of the posts feed.
 #
-# `after` and `before` are dates (YYYY-MM-DD), and both days are included.
+# `after` and `before` are dates (YYYY-MM-DD). The search starts at the beginning of
+# `after` and stops at the beginning of `before`.
 class API::Forum::SearchController < API::Forum::BaseController
   MAX_PER_PAGE = 50
 

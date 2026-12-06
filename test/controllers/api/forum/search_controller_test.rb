@@ -30,19 +30,19 @@ class API::Forum::SearchControllerTest < API::BaseTestCase
     assert_equal 2, response.parsed_body.dig("meta", "total_count")
   end
 
-  test "after and before keep the days between them, both included" do
+  test "after and before keep the days from the start of after to the start of before" do
     setup_user
 
     get api_forum_search_path(q: "borrow checker", after: "2026-12-02"), headers: @headers, as: :json
     assert_equal([@newer.id], response.parsed_body["results"].map { |p| p.dig("thread", "id") })
 
-    get api_forum_search_path(q: "borrow checker", before: "2026-12-01"), headers: @headers, as: :json
+    get api_forum_search_path(q: "borrow checker", before: "2026-12-02"), headers: @headers, as: :json
     assert_equal([@older.id], response.parsed_body["results"].map { |p| p.dig("thread", "id") })
 
-    get api_forum_search_path(q: "borrow checker", after: "2026-12-04", before: "2026-12-04"), headers: @headers, as: :json
+    get api_forum_search_path(q: "borrow checker", after: "2026-12-04", before: "2026-12-05"), headers: @headers, as: :json
     assert_equal([@newer.id], response.parsed_body["results"].map { |p| p.dig("thread", "id") })
 
-    get api_forum_search_path(q: "borrow checker", after: "2026-12-02", before: "2026-12-03"), headers: @headers, as: :json
+    get api_forum_search_path(q: "borrow checker", after: "2026-12-02", before: "2026-12-04"), headers: @headers, as: :json
     assert_empty response.parsed_body["results"]
   end
 

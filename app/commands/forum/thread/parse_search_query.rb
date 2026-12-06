@@ -5,7 +5,9 @@
 # can't read, stays in the words, like "status:later".
 #
 # `after` and `before` are dates from elsewhere, such as the API's own
-# parameters, and narrow the dates typed in the text.
+# parameters, and narrow the dates typed in the text. `after` is included and
+# `before` is not: the search runs from the start of the `after` day up to the
+# start of the `before` day.
 class Forum::Thread::ParseSearchQuery
   include Mandate
 
@@ -63,8 +65,8 @@ class Forum::Thread::ParseSearchQuery
     when "in" then in_filter(value.downcase)
     when "with" then value.casecmp?("images") && (query.images = true)
     when "order" then ORDERS.include?(value.downcase) && (query.order = value.downcase.to_sym)
-    when "after" then (date = read_date(value, :start)) && (query.after = [query.after, date].compact.max)
-    when "before" then (date = read_date(value, :end)) && (query.before = [query.before, date].compact.min)
+    when "after" then (date = read_date(value)) && (query.after = [query.after, date].compact.max)
+    when "before" then (date = read_date(value)) && (query.before = [query.before, date].compact.min)
     when *COUNTS.keys then value.match?(/\A\d{1,9}\z/) && query.public_send("#{COUNTS[key]}=", value.to_i)
     else false
     end
@@ -105,14 +107,13 @@ class Forum::Thread::ParseSearchQuery
     add(list, value.downcase.to_sym)
   end
 
-  # A year, a month, a day, or a number of days ago. An `after` date is the
-  # start of that period, and a `before` date is its end, so both days count.
-  def read_date(value, edge)
+  # The first day of a year, a month or a day, or the day a number of days ago.
+  # Both `after` and `before` use the start of the period, as Discourse does:
+  # `after:2026` includes all of 2026, and `before:2026` stops on 1 January 2026.
+  def read_date(value)
     case value
-    when /\A\d{4}\z/ then edge == :start ? Date.new(value.to_i, 1, 1) : Date.new(value.to_i, 12, 31)
-    when /\A(\d{4})-(\d{2})\z/
-      first = Date.new(::Regexp.last_match(1).to_i, ::Regexp.last_match(2).to_i, 1)
-      edge == :start ? first : first.end_of_month
+    when /\A\d{4}\z/ then Date.new(value.to_i, 1, 1)
+    when /\A(\d{4})-(\d{2})\z/ then Date.new(::Regexp.last_match(1).to_i, ::Regexp.last_match(2).to_i, 1)
     when /\A\d{4}-\d{2}-\d{2}\z/ then Date.iso8601(value)
     when /\A\d{1,3}\z/ then Date.current - value.to_i
     end

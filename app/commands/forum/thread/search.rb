@@ -1,61 +1,174 @@
-# Searches thread titles and post content with Postgres full-text search, on
-# the search_vector columns of forum_threads and forum_posts (see
-# Forum::SEARCH_CONFIG). A thread matches if its title or any of its posts
-# matches. Title matches count double. Deleted threads and posts are never
-# searched, for anyone. Staff-only categories are searched only when `user` is
-# a moderator, so the result depends on who is searching.
+# Searches threads with Postgres full-text search, on the search_vector
+# columns of forum_threads and forum_posts (see Forum::SEARCH_CONFIG), and with
+# the filters typed in the search box (see Forum::Thread::ParseSearchQuery).
+# A thread matches if its title or any of its posts matches. Title matches
+# count double. A search with filters and no words lists the threads that meet
+# the filters. Deleted threads and posts are never searched, for anyone.
+# Staff-only categories are searched only when `user` is a moderator, so the
+# result depends on who is searching.
 #
-# The query is read the way web search boxes read it: every word has to be
+# The words are read the way web search boxes read them: every word has to be
 # there, "a phrase in quotes" has to appear as written, `or` allows either
 # word, and `-word` leaves out threads that have it. Words that Postgres
 # treats as filler, such as "how" and "to", are ignored, so a query made only
 # of those finds nothing.
 #
+# A filter about posts (a person, replies only, images, and the personal ones
+# "in:likes" and "in:posted") means the search looks at posts and not titles.
+# The thread must have a post that meets all of them, and the words must be in
+# that same post. A filter about threads (category, track, status and so on)
+# applies to the thread.
+#
 # `after` and `before` are dates, and both days are included. They limit the
 # match to the posts written in that period, and to titles of threads started
 # in it. A thread whose opening post is outside the period still matches on a
-# later post inside it.
+# later post inside it. `category`, `track` and `resolved` filter the same way
+# as typing them in the search box.
 class Forum::Thread::Search
   include Mandate
 
   initialize_with :query, category: nil, track: nil, resolved: nil, user: nil, after: nil, before: nil, page: 1, per: Forum::Thread::PER_PAGE
 
+  ORDERS = {
+    latest: "forum_threads.last_posted_at DESC, forum_threads.id DESC",
+    oldest: "forum_threads.created_at ASC, forum_threads.id ASC",
+    likes: "forum_threads.likes_count DESC, forum_threads.last_posted_at DESC",
+    views: "forum_threads.views_count DESC, forum_threads.last_posted_at DESC",
+    relevance: "search_score DESC, forum_threads.last_posted_at DESC"
+  }.freeze
+
   def call
-    return Forum::Thread.none.page(page).per(per) if terms.blank?
+    return empty if search.empty? || hits_sql.nil? || (search.personal.any? && user.nil?)
 
     threads = Forum::Thread.visible_to(user).not_deleted.
       joins(Arel.sql("INNER JOIN (#{hits_sql}) forum_search_hits ON forum_search_hits.thread_id = forum_threads.id")).
       select("forum_threads.*, forum_search_hits.score AS search_score").
       includes({ category: :parent }, :track, :exercise, user: :profile, last_post_user: :profile)
-    threads = threads.where(category_id: [category.id, *category.subcategories.pluck(:id)]) if category
-    threads = threads.where(track_id: track.id) if track
-    threads = threads.resolved if resolved == true
-    threads = threads.unresolved if resolved == false
-    threads.order("search_score DESC, forum_threads.last_posted_at DESC").page(page).per(per)
+    threads = filter_by_category(threads)
+    threads = filter_by_track(threads)
+    threads = filter_by_status(threads)
+    threads = filter_by_people(threads)
+    threads = filter_by_counts(threads)
+    threads = filter_by_personal_list(threads)
+    threads.order(Arel.sql(ORDERS.fetch(search.order || :relevance))).page(page).per(per)
   end
 
   private
-  def hits_sql
-    <<~SQL.squish
-      SELECT thread_id, SUM(score) AS score FROM (
-        SELECT id AS thread_id, ts_rank(search_vector, #{tsquery}) * 2 AS score
-          FROM forum_threads WHERE search_vector @@ #{tsquery}#{dates_sql('created_at')}
-        UNION ALL
-        SELECT thread_id, ts_rank(search_vector, #{tsquery}) AS score
-          FROM forum_posts WHERE deleted_at IS NULL AND search_vector @@ #{tsquery}#{dates_sql('created_at')}
-      ) forum_search_scores GROUP BY thread_id
-    SQL
-  end
+  def empty = Forum::Thread.none.page(page).per(per)
 
   memoize
-  def tsquery = Forum.search_query_sql(query)
+  def search = Forum::Thread::ParseSearchQuery.(query.to_s, after:, before:)
 
-  def dates_sql(column)
-    sql = +""
-    sql << ApplicationRecord.sanitize_sql([" AND #{column} >= ?", after.beginning_of_day]) if after
-    sql << ApplicationRecord.sanitize_sql([" AND #{column} < ?", (before + 1.day).beginning_of_day]) if before
-    sql
+  def filter_by_category(threads)
+    if search.categories.any?
+      threads = threads.where(category_id: search.categories.flat_map do |path|
+        category_ids(Forum::Category.from_path(path))
+      end)
+    end
+    threads = threads.where(category_id: category_ids(category)) if category
+    threads
   end
 
-  def terms = query.to_s.squish
+  # A parent category's threads include its subcategories'. A category that
+  # the person searching can't see has no threads for them.
+  def category_ids(category)
+    return [] unless category&.visible_to?(user)
+
+    [category.id, *category.subcategories.pluck(:id)]
+  end
+
+  def filter_by_track(threads)
+    threads = threads.where(track_id: track.id) if track
+    if search.tracks.any?
+      ids = Track.where(slug: search.tracks - ["general"]).pluck(:id)
+      ids << nil if search.tracks.include?("general")
+      threads = threads.where(track_id: ids)
+    end
+    threads = threads.where(exercise_id: Exercise.where(slug: search.exercises).select(:id)) if search.exercises.any?
+    threads
+  end
+
+  def filter_by_status(threads)
+    statuses = search.statuses
+    statuses += [:resolved] if resolved == true
+    statuses += [:unresolved] if resolved == false
+    statuses.each do |status|
+      threads = case status
+                when :open then threads.where(closed_at: nil)
+                when :closed then threads.where.not(closed_at: nil)
+                when :resolved then threads.resolved
+                when :unresolved then threads.unresolved
+                when :noreplies then threads.where("forum_threads.posts_count <= 1")
+                end
+    end
+    threads = threads.where.not(pinned_at: nil) if search.pinned
+    threads
+  end
+
+  def filter_by_people(threads)
+    return threads if search.started_by.empty?
+
+    threads.where(user_id: Forum::Thread::ResolveSearchUsers.(search.started_by, user))
+  end
+
+  def filter_by_counts(threads)
+    threads = threads.where("forum_threads.posts_count >= ?", search.min_posts) if search.min_posts
+    threads = threads.where("forum_threads.posts_count <= ?", search.max_posts) if search.max_posts
+    threads = threads.where("forum_threads.views_count >= ?", search.min_views) if search.min_views
+    threads = threads.where("forum_threads.views_count <= ?", search.max_views) if search.max_views
+    threads
+  end
+
+  # The filters that depend on who is searching. "in:likes" and "in:posted"
+  # are about posts, so they are in the post conditions.
+  def filter_by_personal_list(threads)
+    personal = search.personal
+    threads = threads.where(user_id: user.id) if personal.include?(:started)
+    threads = threads.where(id: Forum::ThreadWatch.watching.where(user_id: user.id).select(:thread_id)) if personal.include?(:watching)
+    if personal.include?(:unseen)
+      threads = threads.where(id: Forum::Thread::Filter.(user:, filter: "unread",
+        include_staff_only: true).select("forum_threads.id"))
+    end
+    threads
+  end
+
+  # The threads that match, and how well. Nil if nothing can match, as for
+  # "in:title" together with "@alice".
+  memoize
+  def hits_sql
+    parts = [title_hits_sql, post_hits_sql].compact
+    return nil if parts.empty?
+
+    "SELECT thread_id, SUM(score) AS score FROM (#{parts.join(' UNION ALL ')}) forum_search_scores GROUP BY thread_id"
+  end
+
+  # A title counts unless the search is about who wrote posts or what they have.
+  def title_hits_sql
+    return nil if search.about_posts?
+
+    conditions = date_conditions("forum_threads.created_at")
+    if search.terms.present?
+      tsquery = Forum.search_query_sql(search.terms)
+      conditions << "forum_threads.search_vector @@ #{tsquery}"
+      "SELECT id AS thread_id, ts_rank(search_vector, #{tsquery}) * 2 AS score FROM forum_threads WHERE #{conditions.join(' AND ')}"
+    else
+      "SELECT id AS thread_id, 0::real AS score FROM forum_threads WHERE #{conditions.join(' AND ')}"
+    end
+  end
+
+  def post_hits_sql
+    return nil if search.scopes.include?(:title)
+    return nil unless search.terms.present? || search.post_filters?
+
+    conditions = Forum::Thread::BuildSearchPostConditions.(search, user:)
+    score = search.terms.present? ? "ts_rank(search_vector, #{Forum.search_query_sql(search.terms)})" : "0::real"
+    "SELECT thread_id, #{score} AS score FROM forum_posts WHERE #{conditions.join(' AND ')}"
+  end
+
+  def date_conditions(column)
+    conditions = ["TRUE"]
+    conditions << ApplicationRecord.sanitize_sql_array(["#{column} >= ?", search.after.beginning_of_day]) if search.after
+    conditions << ApplicationRecord.sanitize_sql_array(["#{column} < ?", (search.before + 1.day).beginning_of_day]) if search.before
+    conditions
+  end
 end

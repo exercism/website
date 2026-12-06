@@ -1,6 +1,5 @@
 # Finds users for @mention autocomplete. It matches the start of the handle,
-# which the unique index on users.handle can serve, and shows the people with
-# the most reputation first.
+# ignoring case, and shows the people with the most reputation first.
 class Forum::SearchUsers
   include Mandate
 
@@ -9,7 +8,7 @@ class Forum::SearchUsers
   def call
     return User.none if prefix.blank?
 
-    User.where("handle LIKE ?", "#{User.sanitize_sql_like(prefix)}%").
+    User.where("handle ILIKE ?", "#{User.sanitize_sql_like(prefix)}%").
       where(disabled_at: nil).
       where.not(id: User::GHOST_USER_ID).
       includes(:profile).

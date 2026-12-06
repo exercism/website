@@ -61,8 +61,8 @@ class Forum::Category < ApplicationRecord
   end
 
   private
-  # MySQL treats NULLs as distinct in unique indexes, so the index does not
-  # stop two top-level categories sharing a slug.
+  # A unique index treats NULLs as distinct, so the index on parent_id and slug
+  # does not stop two top-level categories sharing a slug.
   def slug_unique_within_parent
     scope = self.class.where(parent_id:, slug:)
     scope = scope.where.not(id:) if persisted?

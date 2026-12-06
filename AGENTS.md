@@ -97,11 +97,11 @@ rm -rf .built-assets/              # Clear asset cache if needed
 - System tests use Capybara for browser automation
 - See `docs/context/testing/` for detailed patterns
 - Never stub `Exercism.config` or `Exercism.s3_client`. Tests use the real config (from the exercism-config gem's `settings/ci.yml` and `local.yml`) and real LocalStack resources, so put real objects with `Exercism.s3_client.put_object` and read them back. A stub would hide a missing setting or bucket that would then break in production. If a setting is missing, add it to exercism/config (`../config/settings/*.yml`) and bump the gem. Some existing tests stub the config. Replace those stubs when you touch them, and don't copy them.
-- To run Rails tests in several checkouts or worktrees at the same time, give each run its own `EXERCISM_TEST_SUFFIX`, for example `EXERCISM_TEST_SUFFIX=$(git branch --show-current) bin/rails test test/models/user_test.rb`. The run then uses its own database (`exercism_test_<suffix>`) and its own Redis namespace (`test_<suffix>`), as set up in `lib/test_suffix.rb`. Without the variable, every checkout shares the `exercism_test` database and the `test` Redis namespace, and runs at the same time will break each other with errors such as missing tables, deadlocks or "Table definition has changed".
+- To run Rails tests in several checkouts or worktrees at the same time, give each run its own `EXERCISM_TEST_SUFFIX`, for example `EXERCISM_TEST_SUFFIX=$(git branch --show-current) bin/rails test test/models/user_test.rb`. The run then uses its own database (`exercism_pg_test_<suffix>`) and its own Redis namespace (`test_<suffix>`), as set up in `lib/test_suffix.rb`. Without the variable, every checkout shares the `exercism_pg_test` database and the `test` Redis namespace, and runs at the same time will break each other with errors such as missing tables, deadlocks or "Table definition has changed".
   - Before each test, `reset_redis!` deletes every key in the run's own Redis namespace. It leaves development's keys and other runs' namespaces alone.
   - Before the first run with a new suffix, create its database with `EXERCISM_TEST_SUFFIX=... bin/rails db:test:prepare`. Use the same command to reset it after switching to a branch with a different schema. Avoid `db:prepare`, because it seeds a new database.
-  - The `exercism` MySQL user needs a one-off grant to create these databases: `` GRANT ALL PRIVILEGES ON `exercism\_test\_%`.* TO 'exercism'@'localhost'; ``
-  - Suffixed databases stay until you drop them. List them with `SHOW DATABASES LIKE 'exercism\_test\_%';` and drop old ones with `EXERCISM_TEST_SUFFIX=... RAILS_ENV=test bin/rails db:drop` or `DROP DATABASE`.
+  - The `exercism` Postgres role needs `CREATEDB` to create these databases (`ALTER ROLE exercism CREATEDB;`).
+  - Suffixed databases stay until you drop them. List them with `psql -l | grep exercism_pg_test_` and drop old ones with `EXERCISM_TEST_SUFFIX=... RAILS_ENV=test bin/rails db:drop` or `DROP DATABASE`.
   - OpenSearch indexes, LocalStack (S3 and DynamoDB) and Sidekiq's Redis database are still shared between runs. Tests queue jobs with the ActiveJob test adapter, so they don't write to Sidekiq's Redis. `test/test_helper.rb` recreates the OpenSearch indexes when a run boots, so if two runs start within a second or two, one can fail with `index_not_found_exception`. Start parallel runs a few seconds apart.
 
 **Migrations:**
@@ -109,6 +109,7 @@ rm -rf .built-assets/              # Clear asset cache if needed
 - Start `change` (or `up` and `down`) with `return if Rails.env.production?`. Production schema changes are applied out of band, so the migration runner must not apply them there.
 - Name each migration file with a real full timestamp taken from `date +%Y%m%d%H%M%S`. Never pad the time with zeros (`20260812000000_...`). A zero-padded version looks hand-written, and it will collide with any other hand-written migration from the same day.
 - If you change a migration's timestamp after running it locally, update its row in `schema_migrations` and the `version:` line in `db/schema.rb` to match.
+- The database is PostgreSQL, so string comparisons and `LIKE` are case-sensitive. Use `ILIKE` for case-insensitive searches, and make a column `t.citext` if lookups and unique indexes on it must ignore case (as for handles, emails and slugs).
 
 **API Architecture:**
 
@@ -192,12 +193,12 @@ The site is moving from Turbo, HAML and React islands to Inertia.js, one page at
 - Ruby 4.0.7 (will fail with other versions)
 - Node.js 20+
 - pnpm 12+ (`package.json` pins the exact version)
-- MySQL 5.7
+- PostgreSQL 18
 
 **Required services:**
 
 - Docker (LocalStack, OpenSearch)
-- Redis, MySQL
+- Redis, PostgreSQL
 - Run `./bin/dev` to start everything
 
 **Ask before starting services or system tests:**

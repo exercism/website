@@ -65,7 +65,7 @@ bundle exec rails test:zeitwerk
 
 - **Ruby 4.0.7**: Exact version required - Gemfile.lock specifies this
 - **Node.js 20+**: Required for esbuild and modern JS features
-- **MySQL 5.7**: Database schema depends on this version
+- **PostgreSQL 18**: Production runs Aurora PostgreSQL 18, and `db/schema.rb` is dumped from it
 - **Bundler 2.6.9**: Locked version in Gemfile.lock
 
 ### Known Limitations
@@ -73,7 +73,6 @@ bundle exec rails test:zeitwerk
 - Ruby version managers (setup-ruby and chruby) recommended for version management
 - Some JS packages require private NPM access (will fail in some environments)
 - Docker services must be running before Rails server starts
-- Database must be properly configured with utf8mb4 collation
 - Large codebase - initial setup can take 30+ minutes total
 
 ## Important Directories
@@ -144,7 +143,7 @@ Regular Rails routes for user-facing web pages, authentication flows, webhooks, 
 
 ### Database Issues
 
-- Reset database: `bundle exec rails db:drop db:create db:migrate db:seed`
+- Reset database: `bundle exec rails db:drop db:create db:schema:load db:seed`
 - Check migrations: `bundle exec rails db:migrate:status`
 
 ### Asset Issues
@@ -162,7 +161,7 @@ Regular Rails routes for user-facing web pages, authentication flows, webhooks, 
 
 - "Ruby version mismatch": Install Ruby 4.0.7 exactly
 - "NPM authentication failed": Need NPM_TOKEN for private packages
-- "Database connection failed": Check MySQL service and credentials
+- "Database connection failed": Check the PostgreSQL service and credentials
 - "Asset compilation failed": Ensure Node.js and pnpm versions are compatible
 
 This setup is complex but necessary for the full Exercism platform. When in doubt, refer to the CI configuration in `.github/workflows/tests.yml` for authoritative build commands and timing expectations.

@@ -4,9 +4,9 @@
 
 - Install Ruby 4.0.7 (REQUIRED - other versions will cause dependency conflicts)
 - Install Node.js (validated with v20.19.4) and pnpm 12 or later (`package.json` pins the exact version)
-- Install MySQL 5.7, Redis, and Docker
-- macOS: `brew install libgit2 cmake pkg-config anycable-go hivemind node pnpm mysql redis docker`
-- Ubuntu: `sudo apt-get install software-properties-common libmariadb-dev cmake ruby-dev ruby-bundler ruby-railties libvips nodejs mysql-server redis-server docker.io`, then install pnpm (https://pnpm.io/installation)
+- Install PostgreSQL 18, Redis, and Docker
+- macOS: `brew install libgit2 cmake pkg-config anycable-go hivemind node pnpm postgresql@18 redis docker`
+- Ubuntu: `sudo apt-get install software-properties-common libpq-dev cmake ruby-dev ruby-bundler ruby-railties libvips nodejs postgresql redis-server docker.io`, then install pnpm (https://pnpm.io/installation)
 
 ## Bootstrap Dependencies
 
@@ -20,20 +20,7 @@
 
 ## Database and Services Setup
 
-- Configure MySQL database:
-
-  ```sql
-  CREATE USER 'exercism'@'localhost' IDENTIFIED BY 'exercism';
-  CREATE DATABASE exercism_development;
-  ALTER DATABASE exercism_development CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
-  GRANT ALL PRIVILEGES ON exercism_development.* TO 'exercism'@'localhost';
-  CREATE DATABASE exercism_test;
-  ALTER DATABASE exercism_test CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
-  GRANT ALL PRIVILEGES ON exercism_test.* TO 'exercism'@'localhost';
-  GRANT ALL PRIVILEGES ON `exercism\_test\_%`.* TO 'exercism'@'localhost';
-  ```
-
-- To run on Postgres instead of MySQL, set `database_adapter: postgresql` in the exercism-config settings (it is `mysql` locally and `postgresql` in CI). The Postgres host, port and password come from `postgres_master_endpoint`, `postgres_port` and `Exercism.secrets.postgres_password` in the same gem. The Postgres databases are `exercism_pg_development` and `exercism_pg_test`, so they never clash with the MySQL ones:
+- Configure the PostgreSQL database. The host, port and password come from `postgres_master_endpoint`, `postgres_port` and `Exercism.secrets.postgres_password` in the exercism-config gem. Create the `exercism` role, then the databases (`exercism_pg_development` and `exercism_pg_test`):
 
   ```sql
   CREATE ROLE exercism LOGIN CREATEDB PASSWORD 'exercism';
@@ -42,19 +29,6 @@
   ```bash
   bin/rails db:create db:schema:load
   ```
-
-  `db/schema.rb` is dumped from MySQL and loads on Postgres through `lib/postgres_schema_compat.rb`. Code that needs different SQL on each database goes through `lib/database_adapter.rb`.
-
-- To build a Postgres database for a data copy (such as DMS), load the tables only, copy the data, then finish the schema. On the production bastion, while the app is still on MySQL, set `USE_POSTGRES=1` (the one environment variable the app reads for settings). Both tasks abort unless they are connected to Postgres.
-
-  ```bash
-  USE_POSTGRES=1 bin/rails postgres:load_tables                    # tables, columns and primary keys (refuses if the database already has tables; 'postgres:load_tables[replace]' replaces them)
-  # ... copy the data ...
-  USE_POSTGRES=1 bin/rails postgres:finish_schema                  # indexes, then foreign keys, then validation
-  USE_POSTGRES=1 bin/rails 'postgres:finish_schema[indexes]'       # or one phase: indexes, foreign_keys, validate
-  ```
-
-  The finish step uses `CREATE INDEX CONCURRENTLY IF NOT EXISTS`, adds foreign keys as `NOT VALID` and validates them afterwards. It can be rerun, and drops invalid indexes left by an interrupted build. It sets the session's `maintenance_work_mem` to 1GB.
 
 - Start required Docker services:
 

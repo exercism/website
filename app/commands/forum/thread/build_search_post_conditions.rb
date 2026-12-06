@@ -39,7 +39,7 @@ class Forum::Thread::BuildSearchPostConditions
   def date_conditions
     conditions = []
     conditions << sql("forum_posts.created_at >= ?", search.after.beginning_of_day) if search.after
-    conditions << sql("forum_posts.created_at < ?", (search.before + 1.day).beginning_of_day) if search.before
+    conditions << sql("forum_posts.created_at < ?", search.before.beginning_of_day) if search.before
     conditions
   end
 

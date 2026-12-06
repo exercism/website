@@ -76,11 +76,11 @@ class Forum::Thread::ParseSearchQueryTest < ActiveSupport::TestCase
     assert_equal "order:random", parse("order:random").terms
   end
 
-  test "reads dates as a year, a month, a day or a number of days, with both ends included" do
+  test "reads dates as a year, a month, a day or a number of days, with `before` stopping at the start of the period" do
     assert_equal Date.new(2026, 1, 1), parse("after:2026").after
-    assert_equal Date.new(2026, 12, 31), parse("before:2026").before
+    assert_equal Date.new(2026, 1, 1), parse("before:2026").before
     assert_equal Date.new(2026, 3, 1), parse("after:2026-03").after
-    assert_equal Date.new(2026, 3, 31), parse("before:2026-03").before
+    assert_equal Date.new(2026, 3, 1), parse("before:2026-03").before
     assert_equal Date.new(2026, 3, 9), parse("after:2026-03-09").after
     assert_equal Date.new(2026, 3, 9), parse("before:2026-03-09").before
     travel_to Time.utc(2026, 12, 6, 12) do

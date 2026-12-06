@@ -149,6 +149,15 @@ Rack::Attack.throttle('API - forum quick search', limit: 90, period: 1.minute) d
   req.client_ip
 end
 
+# The search page's advanced panel loads a track's exercises when a visitor picks
+# a track, signed in or not, so the endpoint is limited for each IP address.
+Rack::Attack.throttle('API - forum track exercises', limit: 60, period: 1.minute) do |req|
+  next unless req.get?
+  next unless req.routed_to == 'api/forum/tracks/exercises#index'
+
+  req.client_ip
+end
+
 FORUM_DELETE_ROUTES = %w[api/forum/threads#destroy api/forum/posts#destroy api/forum/threads/resolutions#destroy].freeze
 
 api_non_get_limit_proc = proc do |req|

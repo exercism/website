@@ -14,7 +14,7 @@ const FILTERS: [string, string][] = [
   ['min_posts:3, max_posts:10, min_views:100, max_views:500', 'Counts'],
   [
     'after:2026-12, before:2026-12-25 or after:7',
-    'A year, a month, a day or a number of days ago. Both ends count.',
+    'A year, a month, a day or a number of days ago. after: starts at the beginning of that period, and before: stops there.',
   ],
   [
     'in:likes, in:posted, in:started, in:watching or in:unseen',

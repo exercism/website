@@ -269,7 +269,10 @@ function Option({
   )
 }
 
-// A date input shows only a full date. "2026" or "7" in the text stays there,
+// A date input shows only a full date, and its day goes into the text as it is,
+// so "Posted before" 2026-03-15 is `before:2026-03-15`, which stops at the start
+// of that day.
+// "2026" or "7" in the text stays there,
 // and the field is empty until someone picks a date.
 function dateValue(value: string): string {
   return /^\d{4}-\d{2}-\d{2}$/.test(value) ? value : ''

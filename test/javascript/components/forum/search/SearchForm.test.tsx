@@ -131,6 +131,18 @@ describe('SearchForm', () => {
     expect(screen.getByLabelText('Posted before')).toHaveValue('2026-12-09')
   })
 
+  it('writes the Before field as the same day in the text', () => {
+    renderForm('borrow')
+    openPanel()
+
+    fireEvent.change(screen.getByLabelText('Posted before'), {
+      target: { value: '2026-03-15' },
+    })
+
+    expect(box().value).toBe('borrow before:2026-03-15')
+    expect(screen.getByLabelText('Posted before')).toHaveValue('2026-03-15')
+  })
+
   it('leaves a date that is not a day in the text and the field empty', () => {
     renderForm('borrow after:7')
     openPanel()

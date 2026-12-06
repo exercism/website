@@ -123,9 +123,11 @@ class Forum::Thread::SearchFiltersTest < ActiveSupport::TestCase
     stamp.(@c, Time.utc(2026, 12, 5, 12))
 
     assert_equal [@b, @c].to_set, found("after:2026").to_set
-    assert_equal [@a], found("before:2025")
-    assert_equal [@b], found("after:2026-03 before:2026-03")
-    assert_equal [@b], found("after:2026-03-09 before:2026-03-09")
+    assert_equal [@a], found("before:2026")
+    assert_empty found("before:2025")
+    assert_equal [@b], found("after:2026-03 before:2026-04")
+    assert_equal [@b], found("after:2026-03-09 before:2026-03-10")
+    assert_empty found("after:2026-03-09 before:2026-03-09")
     travel_to Time.utc(2026, 12, 6, 12) do
       assert_equal [@c], found("after:2")
       assert_equal [@a, @b].to_set, found("before:100").to_set

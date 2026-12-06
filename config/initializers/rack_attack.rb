@@ -110,6 +110,8 @@ api_non_get_limit_proc = proc do |req|
   # Browser analytics events are keyed by IP, so people on a shared network
   # share this limit, and one checkout can send several events.
   next 30 if req.post? && req.routed_to == 'api/events#create'
+  # A moderator who is working through the queue makes one decision every few seconds.
+  next 60 if req.routed_to.to_s.starts_with?('api/moderation/')
 
   5
 end

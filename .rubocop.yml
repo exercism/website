@@ -62,6 +62,7 @@ Metrics/ClassLength:
     - "test/serializers/serialize_submission_test_run_test.rb"
     - "test/lib/translation_repo_test.rb"
     - "test/lib/translation_repo/backend_test.rb"
+    - "test/controllers/moderation/users_controller_test.rb"
 
 Naming/PredicatePrefix:
   Enabled: false

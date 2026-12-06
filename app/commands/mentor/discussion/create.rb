@@ -4,6 +4,8 @@ class Mentor::Discussion::Create
   initialize_with :mentor, :request, :iteration_idx, :content_markdown
 
   def call
+    guard_unsafe_content!
+
     discussion = ActiveRecord::Base.transaction do
       request.lock!
 
@@ -37,8 +39,12 @@ class Mentor::Discussion::Create
       iteration:,
       discussion:,
       author: mentor,
-      content_markdown:
+      content_markdown:,
+      moderation_status: content_moderation_status
     )
+
+    # If Jev was unavailable, the post is unchecked, and Moderate queues a later check.
+    Moderation::Moderate.(discussion_post)
 
     User::Notification::Create.(
       student,
@@ -48,13 +54,24 @@ class Mentor::Discussion::Create
     )
   end
 
+  # We check a new mentor's first post before the discussion exists. If Jev flags it,
+  # we release the lock, so the request goes back into the queue, and a moderator reviews the post.
+  def guard_unsafe_content!
+    return unless content_moderation_status == :flagged
+
+    request.locks.where(locked_by: mentor).destroy_all
+    raise MentorFirstPostFlaggedError
+  end
+
+  # A missing post is checked as empty text, and the post's own validation rejects it later.
   memoize
-  def iteration
-    request.solution.iterations.find_by!(idx: iteration_idx)
+  def content_moderation_status
+    Moderation::CheckContent.(author: mentor, content: content_markdown.to_s, in_reply_to: request)
   end
 
   memoize
-  def student
-    request.solution.user
-  end
+  def iteration = request.solution.iterations.find_by!(idx: iteration_idx)
+
+  memoize
+  def student = request.solution.user
 end

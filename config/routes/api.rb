@@ -204,6 +204,25 @@ namespace :api do
       end
     end
 
+    # The writes behind the moderation pages (see app/controllers/moderation).
+    namespace :moderation do
+      resources :items, only: [] do
+        member do
+          post :approve
+          post :reject
+          post :dismiss
+        end
+      end
+      resources :users, only: %i[create], param: :handle do
+        member do
+          post :approve
+          post :disable
+          post :reverse
+        end
+      end
+      resources :blocked_domains, only: %i[create destroy]
+    end
+
     namespace :mentoring do
       resource :registration, only: %i[create], controller: 'registration'
       resource :tracks, only: %i[show update] do

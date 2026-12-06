@@ -27,4 +27,12 @@ class Solution::Comment::UpdateTest < ActiveSupport::TestCase
     refute Solution::Comment::Update.(comment, "")
     assert_equal "old", comment.reload.content_markdown
   end
+
+  test "queues a check when the text changes" do
+    comment = create :solution_comment, moderation_status: :approved
+
+    Solution::Comment::Update.(comment, "Changed")
+
+    assert comment.reload.moderation_unchecked_presume_unsafe?
+  end
 end

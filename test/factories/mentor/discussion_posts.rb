@@ -4,5 +4,6 @@ FactoryBot.define do
     discussion { create :mentor_discussion }
     author { discussion.mentor }
     content_markdown { "Some interesting text" }
+    moderation_status { :skipped }
   end
 end

@@ -5,6 +5,7 @@ class Admin::AccessTest < ActionDispatch::IntegrationTest
     admin_users_url search_admin_users_url
     admin_partners_url
     edit_admin_site_settings_url
+    admin_roles_url
   ].freeze
 
   MAINTAINER_ADMIN_ROUTES = %i[

@@ -13,12 +13,14 @@ class SerializeSolutionComment
       author: {
         handle: comment.author.handle
       },
-      content_markdown: comment.content_markdown,
-      content_html: comment.content_html,
+      content_markdown: held_back? ? "" : comment.content_markdown,
+      content_html: held_back? ? Moderatable::PENDING_HTML : comment.content_html,
       updated_at: comment.updated_at.iso8601,
       links:
     }
   end
+
+  def held_back? = comment.moderation_visibility_for(for_user) != Moderatable::VISIBLE
 
   def links
     return {} if for_user.blank?

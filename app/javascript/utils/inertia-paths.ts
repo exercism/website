@@ -11,7 +11,10 @@ import i18nConfig from '../../../config/i18n.json'
 // Turbo would have swapped the page in.
 //
 // Each entry matches a URL's pathname, without any locale prefix.
-export const INERTIA_PATHS: RegExp[] = [/^\/about$/]
+export const INERTIA_PATHS: RegExp[] = [
+  /^\/about$/,
+  /^\/moderation\/(review\/(users|posts)|users|blocked_domains)$/,
+]
 
 // The prefixes that Rails puts on localized paths, such as /de/about.
 const LOCALES: string[] = i18nConfig.served.filter(

@@ -319,7 +319,7 @@ class UserTest < ActiveSupport::TestCase
   end
 
   test "confirmed?" do
-    user = create :user, email: 'test@invalid.org', confirmed_at: nil, disabled_at: nil
+    user = create :user, email: 'test@invalid.org', confirmed_at: nil
     refute user.confirmed?
 
     user.update(confirmed_at: Time.current)
@@ -331,7 +331,7 @@ class UserTest < ActiveSupport::TestCase
     block_domain.delete
     assert user.confirmed?
 
-    user.update(disabled_at: Time.current)
+    user.update(moderation_status: :disabled)
     refute user.confirmed?
   end
 
@@ -343,11 +343,27 @@ class UserTest < ActiveSupport::TestCase
     assert user.blocked?
   end
 
+  test "in_purgatory?" do
+    refute create(:user).in_purgatory?
+    assert create(:user, moderation_status: :purgatory).in_purgatory?
+    refute create(:user, moderation_status: :approved).in_purgatory?
+    refute create(:user, moderation_status: :disabled).in_purgatory?
+  end
+
+  test "in_purgatory scope only includes users in purgatory" do
+    purgatory = create :user, moderation_status: :purgatory
+    create :user, moderation_status: :approved
+    create :user, moderation_status: :disabled
+    create :user
+
+    assert_equal [purgatory], User.in_purgatory
+  end
+
   test "disabled?" do
-    user = create :user, disabled_at: nil
+    user = create :user
     refute user.disabled?
 
-    user.update(disabled_at: Time.current)
+    user.update(moderation_status: :disabled)
     assert user.disabled?
   end
 
@@ -449,7 +465,7 @@ class UserTest < ActiveSupport::TestCase
   end
 
   test "refute may receive email for disabled" do
-    user = create :user, disabled_at: Time.current
+    user = create :user, moderation_status: :disabled
     refute user.may_receive_emails?
   end
 
@@ -600,5 +616,11 @@ class UserTest < ActiveSupport::TestCase
     user = User.find(user.id)
 
     assert user.update(name: "New name")
+  end
+
+  test "moderation_exempt? is true for iHiD and the system user" do
+    assert create(:user, id: User::IHID_USER_ID).moderation_exempt?
+    assert create(:user, :system).moderation_exempt?
+    refute create(:user).moderation_exempt?
   end
 end

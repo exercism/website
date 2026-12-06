@@ -9,7 +9,9 @@ class Solution::Comment::Create
       solution.comments.create!(
         author:,
         content_markdown:
-      ).tap do |_comment|
+      ).tap do |comment|
+        Moderation::Moderate.(comment)
+
         Solution::InvalidateCloudflareCache.defer(solution)
 
         # TODO: (Required) Notifications

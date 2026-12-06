@@ -8,6 +8,7 @@ FactoryBot.define do
     solution { create :practice_solution, exercise:, user: student }
     comment_markdown { "I could do with some help here" }
     external { false }
+    moderation_status { :skipped }
 
     trait :pending do
       status { :pending }

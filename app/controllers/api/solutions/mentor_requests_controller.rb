@@ -16,7 +16,7 @@ class API::Solutions::MentorRequestsController < API::BaseController
   end
 
   def update
-    if @mentor_request.update(comment_markdown: params[:content])
+    if Mentor::Request::UpdateComment.(@mentor_request, params[:content])
       render json: {
         item: SerializeMentorDiscussionPost.(@mentor_request.comment, current_user)
       }

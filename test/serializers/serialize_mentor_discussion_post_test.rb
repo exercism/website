@@ -53,4 +53,29 @@ class SerializeMentorDiscussionPostTest < ActiveSupport::TestCase
     }
     assert_equal expected, SerializeMentorDiscussionPost.(discussion_post, user)
   end
+
+  test "shows a flagged post as pending to others and in full to its author" do
+    author = create :user
+    post = create :mentor_discussion_post, author:, content_markdown: "Secret", moderation_status: :flagged
+
+    assert_equal "", SerializeMentorDiscussionPost.(post, create(:user))[:content_markdown]
+    assert_equal Moderatable::PENDING_HTML, SerializeMentorDiscussionPost.(post, create(:user))[:content_html]
+    assert_equal "Secret", SerializeMentorDiscussionPost.(post, author)[:content_markdown]
+  end
+
+  test "shows a post by a user in purgatory as pending" do
+    post = create :mentor_discussion_post, author: create(:user, moderation_status: :purgatory)
+
+    assert_equal Moderatable::PENDING_HTML, SerializeMentorDiscussionPost.(post, create(:user))[:content_html]
+  end
+
+  test "shows a student's pending request text as pending to the mentor" do
+    request = create :mentor_request, moderation_status: :flagged
+    create :iteration, solution: request.solution
+
+    comment = Mentor::RequestComment.from(request)
+
+    assert_equal Moderatable::PENDING_HTML, SerializeMentorDiscussionPost.(comment, create(:user))[:content_html]
+    assert_equal request.comment_html, SerializeMentorDiscussionPost.(comment, request.student)[:content_html]
+  end
 end

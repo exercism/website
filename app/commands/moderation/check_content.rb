@@ -6,11 +6,7 @@
 class Moderation::CheckContent
   include Mandate
 
-  # If Jev is down or busy, the later check waits a minute, then twice as long after each failure, up to an hour.
-  # A first reply checked inline never waits: it goes through with its provisional status, and the later check takes over.
-  MAX_RETRY_WAIT = 1.hour
-
-  initialize_with record: nil, author: nil, content: nil, in_reply_to: nil, attempt: 0 do
+  initialize_with record: nil, author: nil, content: nil, in_reply_to: nil do
     if record
       @author ||= record.moderation_author
       @content ||= record.moderation_text
@@ -29,7 +25,7 @@ class Moderation::CheckContent
     record_check!
     flag!
     update_record!
-    retry_later!
+    retry_if_unavailable!
 
     status
   end
@@ -57,11 +53,13 @@ class Moderation::CheckContent
     Moderation::UpdateContentStatus.(record, status)
   end
 
-  def retry_later!
+  # If Jev is down or busy, the job fails, and Sidekiq retries it with its usual backoff.
+  # A first reply checked inline goes through with its provisional status, and the later check takes over.
+  def retry_if_unavailable!
     return unless record
     return unless jev_result.unavailable?
 
-    Moderation::CheckContent.defer(record:, attempt: attempt + 1, wait: retry_wait)
+    raise Moderation::CheckWithJev::Unavailable
   end
 
   # If a moderator has decided on the record since it was saved, we leave it alone.
@@ -82,7 +80,6 @@ class Moderation::CheckContent
   end
 
   def record_check! = Moderation::RecordCheck.(author, jev_result, record:)
-  def retry_wait = [(2**attempt).minutes, MAX_RETRY_WAIT].min
 
   memoize
   def jev_result

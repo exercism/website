@@ -1,7 +1,9 @@
 # One reason a moderator needs to look at a user or at something the user wrote.
 class ModerationItem < ApplicationRecord
   enum :source, { jev: 0, report: 1, system: 2 }, prefix: :from
-  enum :state, { open: 0, resolved: 1, dismissed: 2 }, prefix: :state
+  # While the author is disabled, items about their posts wait outside the queue as author_disabled.
+  # If the author is enabled again, they go back to open.
+  enum :state, { open: 0, resolved: 1, dismissed: 2, author_disabled: 3 }, prefix: :state
 
   belongs_to :subject, polymorphic: true
   # The saved record that caused the item. An item about a post has the post as both its subject and its record.
@@ -11,6 +13,7 @@ class ModerationItem < ApplicationRecord
   belongs_to :resolved_by, class_name: "User", optional: true
 
   scope :open_items, -> { where(state: :open) }
+  scope :undecided, -> { where(state: %i[open author_disabled]) }
   scope :for_users, -> { where(subject_type: "User") }
   scope :for_content, -> { where.not(subject_type: "User") }
 

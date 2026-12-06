@@ -18,7 +18,9 @@ class Moderation::UpdateUserStatus
     ActiveRecord::Base.transaction do
       change_status!
       log_action!
-      close_open_items!
+      close_user_items!
+      hold_content_items!
+      reopen_content_items!
     end
 
     release_notifications!
@@ -38,12 +40,26 @@ class Moderation::UpdateUserStatus
     user.clear_trust_level!
   end
 
-  def close_open_items!
+  # A decision about the user settles the items about the user. Items about their posts stay for a moderator to decide.
+  def close_user_items!
     return unless new_status.in?(DECISIONS)
 
-    ModerationItem.open_items.where(user:).find_each do |item|
+    ModerationItem.open_items.for_users.where(user:).find_each do |item|
       item.close!(state: :resolved, actor:, resolution: new_status)
     end
+  end
+
+  # A disabled user's posts are hidden anyway, so their items leave the queue until the user is enabled again.
+  def hold_content_items!
+    return unless disabling?
+
+    content_items.state_open.update_all(state: ModerationItem.states[:author_disabled])
+  end
+
+  def reopen_content_items!
+    return unless enabling?
+
+    content_items.state_author_disabled.update_all(state: ModerationItem.states[:open])
   end
 
   # If the user leaves purgatory, we release their held notifications.
@@ -65,6 +81,7 @@ class Moderation::UpdateUserStatus
 
   def log_action! = ModerationAction.create!(actor:, user:, action: new_status, reason: reason.presence)
   def notify_moderators! = Moderation::NotifyModerators.()
+  def content_items = ModerationItem.for_content.where(user:)
 
   def purgatory_by_moderator? = entering_purgatory? && actor.id != User::SYSTEM_USER_ID
 
@@ -73,6 +90,7 @@ class Moderation::UpdateUserStatus
 
   def entering_purgatory? = new_status == "purgatory"
   def disabling? = new_status == "disabled"
+  def enabling? = previous_status == "disabled" && !disabling?
   def leaving_purgatory? = previous_status == "purgatory" && new_status.in?(%w[none approved])
 
   # The first call is in the guards of call, before the change overwrites the status.

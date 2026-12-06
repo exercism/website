@@ -52,6 +52,7 @@ class SiteUpdates::NewConceptUpdate < SiteUpdate
     )
   end
 
+  # Postgres returns rows in no fixed order, so the makers are listed in the order they were added.
   memoize
-  def makers = concept.authors + concept.contributors
+  def makers = concept.authors.order("track_concept_authorships.id") + concept.contributors.order("track_concept_contributorships.id")
 end

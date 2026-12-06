@@ -130,6 +130,39 @@ class Moderation::UpdateUserStatusTest < ActiveSupport::TestCase
     end
   end
 
+  test "holds the items about a user's posts while they are disabled, and reopens them if they are enabled again" do
+    create :user, :system
+    user = create :user
+    comment = create :solution_comment, author: user
+    post_item = Moderation::CreateReviewItem.(comment, user, jev_flagged, record: comment)
+
+    Moderation::UpdateUserStatus.(user, :disabled, create(:user))
+    assert_equal "author_disabled", post_item.reload.state
+
+    Moderation::UpdateUserStatus.(user, :none, create(:user))
+    assert_equal "open", post_item.reload.state
+  end
+
+  test "approving a user leaves the items about their posts open" do
+    create :user, :system
+    user = create :user
+    comment = create :solution_comment, author: user
+    post_item = Moderation::CreateReviewItem.(comment, user, jev_flagged, record: comment)
+
+    Moderation::UpdateUserStatus.(user, :approved, create(:user))
+
+    assert_equal "open", post_item.reload.state
+  end
+
+  test "an item about a disabled user's post starts held" do
+    user = create :user, moderation_status: :disabled
+    comment = create :solution_comment, author: user
+
+    item = Moderation::CreateReviewItem.(comment, user, jev_flagged, record: comment)
+
+    assert_equal "author_disabled", item.state
+  end
+
   test "closes the open items when a moderator approves or disables, but not when reversing" do
     create :user, :system
     { approved: "approved", disabled: "disabled", none: nil }.each do |status, resolution|

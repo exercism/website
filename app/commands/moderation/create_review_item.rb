@@ -16,10 +16,12 @@ class Moderation::CreateReviewItem
       flagged_question: cause.flagged_question&.to_s,
       score: cause.score,
       content_snapshot: text || record&.moderation_text,
-      context: context || record&.moderation_context
+      context: context || record&.moderation_context,
+      state:
     ).tap { notify_moderators! }
   end
 
   private
+  def state = user.disabled? && subject != user ? :author_disabled : :open
   def notify_moderators! = Moderation::NotifyModerators.()
 end

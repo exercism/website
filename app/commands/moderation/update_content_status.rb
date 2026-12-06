@@ -45,7 +45,7 @@ class Moderation::UpdateContentStatus
   def close_open_items!
     return unless new_status.in?(DECISIONS)
 
-    record.moderation_items.open_items.find_each { |item| item.close!(actor: acting_user, **item_outcome) }
+    record.moderation_items.undecided.find_each { |item| item.close!(actor: acting_user, **item_outcome) }
   end
 
   def release_notifications!

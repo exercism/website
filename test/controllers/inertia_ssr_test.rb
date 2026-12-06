@@ -1,44 +1,45 @@
 require "test_helper"
 
-# Server-side rendering is off unless a controller turns it on with
-# inertia_ssr!. These tests stand in for the SSR server with WebMock. The
-# test environment has no SSR bundle, so the tests that expect SSR clear the
-# bundle setting, which makes the gem skip that check. The tests that expect
-# no SSR check the gem never gets as far as looking for the bundle.
+# Server-side rendering is off unless the page object turns it on with ssr?.
+# These tests stand in for the SSR server with WebMock. The test environment
+# has no SSR bundle, so the tests that expect SSR clear the bundle setting,
+# which makes the gem skip that check. The tests that expect no SSR check the
+# gem never gets as far as looking for the bundle.
 class InertiaSsrTest < ActionController::TestCase
   include Devise::Test::ControllerHelpers
 
   SSR_URL = "http://localhost:13714/render".freeze
   SSR_BODY = '<div data-server-rendered="true" id="app">Rendered on the server</div>'.freeze
 
-  class PlainController < ApplicationController
+  class Page < Inertia::Page
+    def initialize(ssr:)
+      super()
+      @ssr = ssr
+    end
+
+    def component = "About/Show"
+    def ssr? = @ssr
+  end
+
+  class TestController < ApplicationController
     skip_before_action :authenticate_user!
 
-    def show = render_inertia("About/Show")
+    def show = render(inertia_page: Page.new(ssr: params[:ssr] == "yes"))
   end
 
-  class ConditionalController < PlainController
-    inertia_ssr! only: :show, if: -> { params[:ssr] == "yes" }
-
-    def index = render_inertia("About/Show")
-  end
+  tests TestController
 
   setup do
     stub_request(:post, SSR_URL).to_return(body: { head: [], body: SSR_BODY }.to_json)
 
     @routes = ActionDispatch::Routing::RouteSet.new.tap do |routes|
-      routes.draw do
-        get "plain", to: "inertia_ssr_test/plain#show"
-        get "conditional", to: "inertia_ssr_test/conditional#show"
-        get "conditional_index", to: "inertia_ssr_test/conditional#index"
-      end
+      routes.draw { get "show", to: "inertia_ssr_test/test#show" }
     end
   end
 
-  test "a page renders in the browser unless its controller turns SSR on" do
+  test "a page renders in the browser unless its page object turns SSR on" do
     InertiaRails::Configuration.any_instance.expects(:ssr_bundle).never
-    @controller = PlainController.new
-    get :show
+    get :show, params: { ssr: "no" }
 
     assert_response :ok
     assert_not_requested :post, SSR_URL
@@ -50,9 +51,8 @@ class InertiaSsrTest < ActionController::TestCase
     assert_select "#app:empty ~ .c-inertia-loader .c-loading-suspense"
   end
 
-  test "inertia_ssr! renders on the server when its condition holds" do
+  test "a page renders on the server when its page object turns SSR on" do
     InertiaRails::Configuration.any_instance.stubs(:ssr_bundle).returns(nil)
-    @controller = ConditionalController.new
     get :show, params: { ssr: "yes" }
 
     assert_requested :post, SSR_URL
@@ -62,10 +62,9 @@ class InertiaSsrTest < ActionController::TestCase
     assert_select ".c-inertia-loader", count: 0
   end
 
-  test "inertia_ssr! renders in the browser, without trying the SSR server, when DISABLE_INERTIA_SSR is set" do
+  test "a page renders in the browser, without trying the SSR server, when DISABLE_INERTIA_SSR is set" do
     ENV["DISABLE_INERTIA_SSR"] = "true"
     InertiaRails::Configuration.any_instance.expects(:ssr_bundle).never
-    @controller = ConditionalController.new
     get :show, params: { ssr: "yes" }
 
     assert_response :ok
@@ -73,24 +72,6 @@ class InertiaSsrTest < ActionController::TestCase
     assert_includes response.body, '<div id="app"></div>'
   ensure
     ENV.delete("DISABLE_INERTIA_SSR")
-  end
-
-  test "inertia_ssr! leaves the page to the browser when its condition fails" do
-    InertiaRails::Configuration.any_instance.expects(:ssr_bundle).never
-    @controller = ConditionalController.new
-    get :show, params: { ssr: "no" }
-
-    assert_not_requested :post, SSR_URL
-    assert_includes response.body, '<div id="app"></div>'
-  end
-
-  test "inertia_ssr! leaves actions outside only: to the browser" do
-    InertiaRails::Configuration.any_instance.expects(:ssr_bundle).never
-    @controller = ConditionalController.new
-    get :index, params: { ssr: "yes" }
-
-    assert_not_requested :post, SSR_URL
-    assert_includes response.body, '<div id="app"></div>'
   end
 end
 

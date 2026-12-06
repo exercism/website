@@ -55,7 +55,7 @@ export interface InsidersUpsellConfig {
   }
 }
 
-// Server-rendered config for the assistant chat, from AssembleEditor.
+// Server-rendered config for the assistant chat, from Inertia::Editor.
 export interface AssistantChatConfig {
   chatUrl: string | null
   turnstileSiteKey: string

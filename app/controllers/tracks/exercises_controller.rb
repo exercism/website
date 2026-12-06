@@ -1,19 +1,14 @@
 class Tracks::ExercisesController < ApplicationController
   include UseTrackExerciseSolutionConcern
   include CrossOriginIsolation
-  include RenderEditorConcern
 
   # A frame request gets the bare turbo_frame layout. The editor is the
-  # exception: render_inertia always uses the full Inertia layout, so a frame
+  # exception: every Inertia page uses the full Inertia layout, so a frame
   # request for the editor gets a whole document, whose
   # turbo-visit-control meta tag tells Turbo to load the page in full. The
   # editor is cross-origin isolated on the tracks that run tests in the browser
   # (see CrossOriginIsolation), and isolation only comes with a real navigation.
   layout -> { "turbo_frame" if turbo_frame_request? }
-
-  # The server renders a skeleton of the editor, which the browser shows while
-  # the editor's JavaScript loads (see pages/Tracks/Exercises/Edit.tsx)
-  inertia_ssr! only: :edit
 
   before_action :use_track!
   before_action :cross_origin_isolate!, only: %i[edit], if: -> { @track.client_side_test_runner? }
@@ -60,7 +55,7 @@ class Tracks::ExercisesController < ApplicationController
 
     @solution ||= Solution::Create.(current_user, @exercise)
 
-    render_editor(@solution)
+    render inertia_page: Inertia::Editor.new(@solution)
   rescue ExerciseLockedError
     redirect_to action: :show
   end

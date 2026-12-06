@@ -8,16 +8,11 @@ module Admin
   # did before, so this page can ship on its own.
   class ExperimentalEditorsController < Admin::BaseController
     include CrossOriginIsolation
-    include RenderEditorConcern
 
     # The kernel needs SharedArrayBuffer, which needs cross-origin isolation,
     # which the browser only grants on a real navigation. See
-    # RenderEditorConcern#render_editor.
+    # CrossOriginIsolation.
     before_action :cross_origin_isolate!, only: %i[show]
-
-    # The server renders a skeleton of the editor, which the browser shows
-    # while the editor's JavaScript loads (see pages/Tracks/Exercises/Edit.tsx)
-    inertia_ssr! only: :show
 
     def index
       @tracks = Track.where(slug: Track::CLIENT_SIDE_TEST_RUNNER_SLUGS).order(:title).includes(:exercises)
@@ -42,7 +37,7 @@ module Admin
 
       # The editor fills the page, so it uses the Inertia layout and has no
       # admin sidebar.
-      render_editor(solution, experimental: true)
+      render inertia_page: Inertia::Editor.new(solution, experimental: true)
     rescue ExerciseLockedError
       redirect_to admin_experimental_editors_path,
         alert: "#{@exercise.title} is locked for you on the #{@track.title} track. Unlock it there first, then open it here."

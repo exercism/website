@@ -1,20 +1,20 @@
 require "test_helper"
 
-class AssembleEditorTest < ActiveSupport::TestCase
+class Inertia::EditorTest < ActiveSupport::TestCase
   test "uses latest iteration" do
     solution = create(:practice_solution)
     submission = create(:submission, solution:)
     create(:user_track, user: solution.user, track: solution.track)
-    actual = AssembleEditor.(solution)
+    actual = Inertia::Editor.new(solution).props
     assert_nil actual[:iteration]
 
     create(:iteration, submission:)
-    actual = AssembleEditor.(solution.reload)
+    actual = Inertia::Editor.new(solution.reload).props
     refute_nil actual[:iteration]
 
     # Create an extra submission without an iteration
     create(:submission, solution:)
-    actual = AssembleEditor.(solution.reload)
+    actual = Inertia::Editor.new(solution.reload).props
     refute_nil actual[:iteration]
   end
 
@@ -22,13 +22,13 @@ class AssembleEditorTest < ActiveSupport::TestCase
     track = create :track
     solution = create(:practice_solution, track:)
     create(:user_track, user: solution.user, track: solution.track)
-    actual = AssembleEditor.(solution)
+    actual = Inertia::Editor.new(solution).props
 
     refute_nil actual[:panels][:tests]
 
     solution = create(:concept_solution, track:)
     create(:user_track, user: solution.user, track: solution.track)
-    actual = AssembleEditor.(solution)
+    actual = Inertia::Editor.new(solution).props
 
     assert_nil actual[:panels][:tests]
   end
@@ -38,7 +38,7 @@ class AssembleEditorTest < ActiveSupport::TestCase
     solution.exercise.stubs(deep_dive_youtube_id: nil)
     create(:user_track, user: solution.user, track: solution.track)
 
-    actual = AssembleEditor.(solution)
+    actual = Inertia::Editor.new(solution).props
 
     refute actual[:show_deep_dive_video]
   end
@@ -48,7 +48,7 @@ class AssembleEditorTest < ActiveSupport::TestCase
     solution.exercise.stubs(deep_dive_youtube_id: SecureRandom.uuid)
     create(:user_track, user: solution.user, track: solution.track)
 
-    actual = AssembleEditor.(solution)
+    actual = Inertia::Editor.new(solution).props
 
     assert actual[:show_deep_dive_video]
   end
@@ -59,7 +59,7 @@ class AssembleEditorTest < ActiveSupport::TestCase
     create(:user_track, user: solution.user, track: solution.track)
     create(:iteration, solution:)
 
-    actual = AssembleEditor.(solution)
+    actual = Inertia::Editor.new(solution).props
     refute actual[:show_deep_dive_video]
   end
 
@@ -71,7 +71,7 @@ class AssembleEditorTest < ActiveSupport::TestCase
     create(:user_track, user: solution.user, track: solution.track)
     create :user_watched_video, user: solution.user, video_provider: :youtube, video_id: youtube_id
 
-    actual = AssembleEditor.(solution)
+    actual = Inertia::Editor.new(solution).props
     refute actual[:show_deep_dive_video]
   end
 
@@ -80,11 +80,11 @@ class AssembleEditorTest < ActiveSupport::TestCase
     solution = create(:practice_solution, track:, exercise: create(:practice_exercise, track:, slug: "hello-world"))
     create(:user_track, user: solution.user, track:)
 
-    refute AssembleEditor.(solution)[:experimental]
+    refute Inertia::Editor.new(solution).props[:experimental]
 
-    actual = AssembleEditor.(solution, experimental: true)
+    actual = Inertia::Editor.new(solution, experimental: true).props
     assert actual[:experimental]
     refute_nil actual[:local_test_runner]
-    assert_equal Solution::GenerateTestRunConfig.(solution, experimental: true), actual[:local_test_runner]
+    assert_equal Solution::GenerateTestRunConfig.(solution, experimental: true), actual[:local_test_runner].value
   end
 end

@@ -45,17 +45,6 @@ class Exercise::ProcessGitImportantFilesChangedTest < ActiveSupport::TestCase
     Exercise::ProcessGitImportantFilesChanged.(exercise, old_git_important_files_hash, old_sha, old_slug)
   end
 
-  test "mark solution as out of date when git sha has changed, no magic marker present and there are testable changes" do
-    exercise = create :practice_exercise, slug: 'satellite', git_sha: '13a73eb2f87254c30e7eea82a0f76f59111486aa'
-    old_git_important_files_hash = SecureRandom.compact_uuid
-    old_sha = 'cfd8cf31bb9c90fd9160c82db69556a47f7c2a54'
-    old_slug = exercise.slug
-
-    Exercise::MarkSolutionsAsOutOfDateInIndex.expects(:call).with(exercise)
-
-    Exercise::ProcessGitImportantFilesChanged.(exercise, old_git_important_files_hash, old_sha, old_slug)
-  end
-
   test "queue solution head test runs when git sha hasn't changed, no magic marker present and there are testable changes" do
     exercise = create :practice_exercise, slug: 'satellite', git_sha: '13a73eb2f87254c30e7eea82a0f76f59111486aa'
     old_git_important_files_hash = SecureRandom.compact_uuid

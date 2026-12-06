@@ -191,9 +191,6 @@ jobs:
           RAILS_ENV: test
           EXERCISM_CI: true
           AWS_PORT: 4566
-          OPENSEARCH_PORT: 9200
-          OPENSEARCH_HOST: https://127.0.0.1:9200
-          OPENSEARCH_VERIFY_SSL: false
           SKIP_JS_BUILD: true
           SKIP_CSS_BUILD: true
           TEST_TIMINGS_FILE: test-timings.json
@@ -292,9 +289,6 @@ jobs:
           RAILS_ENV: test
           EXERCISM_CI: true
           AWS_PORT: 4566
-          OPENSEARCH_PORT: 9200
-          OPENSEARCH_HOST: https://127.0.0.1:9200
-          OPENSEARCH_VERIFY_SSL: false
           SKIP_JS_BUILD: true
           SKIP_CSS_BUILD: true
           TEST_TIMINGS_FILE: test-timings.json

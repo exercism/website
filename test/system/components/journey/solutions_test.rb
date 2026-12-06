@@ -17,8 +17,6 @@ module Components
           3.times { create :iteration, solution: }
         end
 
-        wait_for_opensearch_to_be_synced
-
         use_capybara_host do
           sign_in!(user)
           visit solutions_journey_path
@@ -42,8 +40,6 @@ module Components
         user = create :user
         solution = create(:concept_solution, user:)
 
-        wait_for_opensearch_to_be_synced
-
         use_capybara_host do
           sign_in!(user)
           visit solutions_journey_path
@@ -60,8 +56,6 @@ module Components
         exercise_2 = create :concept_exercise, title: "Lasagna"
         create :concept_solution, exercise:, user:, published_at: 2.days.ago
         create :concept_solution, exercise: exercise_2, user:, published_at: 1.day.ago
-
-        wait_for_opensearch_to_be_synced
 
         use_capybara_host do
           sign_in!(user)
@@ -86,8 +80,6 @@ module Components
         create(:concept_solution, exercise:, user:)
         create(:concept_solution, exercise: exercise_2, user:)
 
-        wait_for_opensearch_to_be_synced
-
         use_capybara_host do
           sign_in!(user)
           visit solutions_journey_path
@@ -110,8 +102,6 @@ module Components
           published_at: Time.current,
           mentoring_status: :requested,
           status: :started
-
-        wait_for_opensearch_to_be_synced
 
         use_capybara_host do
           sign_in!(user)
@@ -138,8 +128,6 @@ module Components
           published_at: Time.current,
           mentoring_status: :requested
 
-        wait_for_opensearch_to_be_synced
-
         use_capybara_host do
           sign_in!(user)
           visit solutions_journey_path
@@ -165,8 +153,6 @@ module Components
           published_at: Time.current,
           mentoring_status: :finished
 
-        wait_for_opensearch_to_be_synced
-
         use_capybara_host do
           sign_in!(user)
           visit solutions_journey_path
@@ -191,8 +177,6 @@ module Components
           completed_at: Time.current,
           published_at: Time.current,
           git_important_files_hash: 'other-hash'
-
-        wait_for_opensearch_to_be_synced
 
         use_capybara_host do
           sign_in!(user)
@@ -225,10 +209,6 @@ module Components
         perform_enqueued_jobs_until_empty
         submission_1.reload.update_column(:tests_status, :failed)
         submission_2.reload.update_column(:tests_status, :passed)
-
-        Solution::SyncToSearchIndex.(solution_1)
-        Solution::SyncToSearchIndex.(solution_2)
-        wait_for_opensearch_to_be_synced
 
         use_capybara_host do
           sign_in!(user)
@@ -265,8 +245,6 @@ module Components
         solution_1.update!(published_iteration: create(:iteration, solution: solution_1, submission: submission_1))
         solution_2.update!(published_iteration: create(:iteration, solution: solution_2, submission: submission_2))
 
-        wait_for_opensearch_to_be_synced
-
         use_capybara_host do
           sign_in!(user)
           visit solutions_journey_path
@@ -292,8 +270,6 @@ module Components
           published_at: Time.current,
           mentoring_status: :requested
 
-        wait_for_opensearch_to_be_synced
-
         use_capybara_host do
           sign_in!(user)
           visit solutions_journey_path
@@ -315,8 +291,6 @@ module Components
         exercise_2 = create :concept_exercise, title: "Bob"
         create :concept_solution, exercise:, user:, created_at: 2.days.ago
         create :concept_solution, exercise: exercise_2, user:, created_at: 3.days.ago
-
-        wait_for_opensearch_to_be_synced
 
         use_capybara_host do
           sign_in!(user)

@@ -1,8 +1,6 @@
 class Solution < ApplicationRecord
   extend Mandate::Memoize
 
-  OPENSEARCH_INDEX = "#{Rails.env}-solutions".freeze
-
   enum :mentoring_status, { none: 0, requested: 1, in_progress: 2, finished: 3 }, prefix: 'mentoring'
   enum :status, { started: 0, iterated: 1, completed: 2, published: 3 }, prefix: true
   enum :published_iteration_head_tests_status, { not_queued: 0, queued: 1, passed: 2, failed: 3, errored: 4, exceptioned: 5, cancelled: 6 }, prefix: true # rubocop:disable Layout/LineLength
@@ -66,10 +64,6 @@ class Solution < ApplicationRecord
 
   before_update do
     self.status = determine_status
-  end
-
-  after_save_commit do
-    Solution::SyncToSearchIndex.defer(self) if search_index_document_changed?
   end
 
   after_update_commit do
@@ -258,13 +252,6 @@ class Solution < ApplicationRecord
   end
 
   private
-  # Rebuilding the document reads every file of the published and latest
-  # iterations from S3, so we only do it when a column it uses has changed.
-  # See Solution::CreateSearchIndexDocument::SOLUTION_COLUMNS.
-  def search_index_document_changed?
-    saved_change_to_id? || (saved_changes.keys & Solution::CreateSearchIndexDocument::SOLUTION_COLUMNS).any?
-  end
-
   def determine_status
     return :published if published?
     return :completed if completed?

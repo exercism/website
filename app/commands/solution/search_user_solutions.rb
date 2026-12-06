@@ -25,188 +25,93 @@ class Solution::SearchUserSolutions
   end
 
   def call
-    return search_database if status_only?
+    @solutions = user.solutions
+    filter_criteria!
+    filter_track!
+    filter_status!
+    filter_mentoring_status!
+    filter_sync_status!
+    filter_tests_status!
+    filter_head_tests_status!
+    sort!
 
-    results = Exercism.opensearch_client.search(
-      index: Solution::OPENSEARCH_INDEX,
-      body: search_body,
-      timeout: TIMEOUT,
-      allow_partial_search_results: false
-    )
-
-    solution_ids = results["hits"]["hits"].map { |hit| hit["_source"]["id"] }
-    solutions = solution_ids.present? ?
-      Solution.where(id: solution_ids).sort_by { |s| solution_ids.index(s.id) }
-        : []
-
-    total_count = results["hits"]["total"]["value"].to_i
-    Kaminari.paginate_array(solutions, total_count:).
-      page(page).per(per)
-  rescue StandardError
-    search_database
+    @solutions.page(page).per(per)
   end
 
   private
-  # With no filters beyond a single status, the database answers this from
-  # an index, so there's no need to ask OpenSearch.
-  def status_only?
-    return false unless Array(status).one?
-
-    [criteria, track_slug, mentoring_status, sync_status, tests_status, head_tests_status].all?(&:blank?)
-  end
-
-  def search_database
-    Fallback.(user, page, per, track_slug, status, mentoring_status,
-      criteria, order, sync_status, tests_status, head_tests_status)
-  end
-
   attr_reader :user, :criteria, :track_slug, :status, :mentoring_status, :sync_status, :tests_status, :head_tests_status,
-    :per, :page, :order,
-    :solutions
+    :per, :page, :order
 
-  def search_body
-    {
-      query: search_query,
-      sort: search_sort,
+  def filter_criteria!
+    return if criteria.blank?
 
-      # Only return the solution IDs, not the entire document, to improve performance
-      _source: [:id],
-
-      # Paging information
-      from: (page - 1) * per,
-      size: per
-    }
-  end
-
-  def search_query
-    {
-      bool: {
-        must: [
-          { term: { 'user.id': user.id } },
-          track_slug.blank? ? nil : { terms: { 'track.slug.keyword': [track_slug].flatten } },
-          status.blank? ? nil : { terms: { 'status.keyword': [status].flatten } },
-          mentoring_status.blank? ? nil : { terms: { 'mentoring_status.keyword': [mentoring_status].flatten } },
-          sync_status.nil? ? nil : { term: { 'out_of_date': sync_status == :out_of_date } },
-          tests_status.blank? ? nil : { terms: { 'published_iteration.tests_status.keyword': to_terms(tests_status) } },
-          head_tests_status.blank? ? nil : { terms: { 'published_iteration.head_tests_status.keyword': to_terms(head_tests_status) } },
-          criteria.blank? ? nil : {
-            query_string: {
-              query: criteria.split(' ').map { |c| "*#{c}*" }.join(' AND '),
-              fields: ['exercise.title', 'track.title']
-            }
-          }
-        ].compact
-      }
-    }
-  end
-
-  def search_sort
-    case order
-    when :newest_first
-      [{ id: { order: :desc, unmapped_type: "integer" } }]
-    when :oldest_first
-      [{ id: { order: :asc, unmapped_type: "integer" } }]
-    else # :most_starred
-      [{ num_stars: { order: :desc, unmapped_type: "integer" } }]
+    @solutions = @solutions.joins(exercise: :track)
+    criteria.strip.split(" ").each do |crit|
+      @solutions = @solutions.where(
+        "exercises.title ILIKE ? OR tracks.title ILIKE ?",
+        "%#{crit}%",
+        "%#{crit}%"
+      )
     end
   end
 
+  def filter_track!
+    return if track_slug.blank?
+
+    @solutions = @solutions.joins(exercise: :track).
+      where('tracks.slug': track_slug)
+  end
+
+  def filter_status!
+    return if status.blank?
+
+    @solutions = @solutions.where(status:)
+  end
+
+  def filter_mentoring_status!
+    return if mentoring_status.blank?
+
+    @solutions = @solutions.where(mentoring_status:)
+  end
+
+  def filter_tests_status!
+    return if tests_status.blank?
+
+    @solutions = @solutions.joins(published_iteration: :submission).where('submissions.tests_status': to_terms(tests_status))
+  end
+
+  def filter_head_tests_status!
+    return if head_tests_status.blank?
+
+    @solutions = @solutions.where(published_iteration_head_tests_status: to_terms(head_tests_status))
+  end
+
+  def filter_sync_status!
+    case sync_status
+    when :up_to_date
+      @solutions = @solutions.joins(:exercise).
+        where('solutions.git_important_files_hash = exercises.git_important_files_hash')
+    when :out_of_date
+      @solutions = @solutions.joins(:exercise).
+        where.not('solutions.git_important_files_hash = exercises.git_important_files_hash')
+    end
+  end
+
+  # The journey filters can pass several statuses as one space-separated string.
   def to_terms(value)
     return value.split if value.is_a?(String)
 
     [value].flatten
   end
 
-  TIMEOUT = '100ms'.freeze
-  private_constant :TIMEOUT
-
-  class Fallback
-    include Mandate
-
-    initialize_with :user, :page, :per, :track_slug, :status, :mentoring_status, :criteria, :order,
-      :sync_status, :tests_status, :head_tests_status
-
-    def call
-      @solutions = user.solutions
-      filter_criteria!
-      filter_track!
-      filter_status!
-      filter_mentoring_status!
-      filter_sync_status!
-      filter_tests_status!
-      filter_head_tests_status!
-      sort!
-
-      @solutions.page(page).per(per)
-    end
-
-    private
-    attr_reader :solutions
-
-    def filter_criteria!
-      return if criteria.blank?
-
-      @solutions = @solutions.joins(exercise: :track)
-      criteria.strip.split(" ").each do |crit|
-        @solutions = @solutions.where(
-          "exercises.title ILIKE ? OR tracks.title ILIKE ?",
-          "%#{crit}%",
-          "%#{crit}%"
-        )
-      end
-    end
-
-    def filter_track!
-      return if track_slug.blank?
-
-      @solutions = @solutions.joins(exercise: :track).
-        where('tracks.slug': track_slug)
-    end
-
-    def filter_status!
-      return if status.blank?
-
-      @solutions = @solutions.where(status:)
-    end
-
-    def filter_mentoring_status!
-      return if mentoring_status.blank?
-
-      @solutions = @solutions.where(mentoring_status:)
-    end
-
-    def filter_tests_status!
-      return if tests_status.blank?
-
-      @solutions = @solutions.joins(published_iteration: :submission).where('submissions.tests_status': tests_status)
-    end
-
-    def filter_head_tests_status!
-      return if head_tests_status.blank?
-
-      @solutions = @solutions.where(published_iteration_head_tests_status: head_tests_status)
-    end
-
-    def filter_sync_status!
-      case sync_status
-      when :up_to_date
-        @solutions = @solutions.joins(published_iteration: :exercise).
-          where('solutions.git_important_files_hash = exercises.git_important_files_hash')
-      when :out_of_date
-        @solutions = @solutions.joins(published_iteration: :exercise).
-          where.not('solutions.git_important_files_hash = exercises.git_important_files_hash')
-      end
-    end
-
-    def sort!
-      case order
-      when :newest_first
-        @solutions = @solutions.order(id: :desc)
-      when :oldest_first
-        @solutions = @solutions.order(id: :asc)
-      else # :most_starred
-        @solutions = @solutions.order(num_stars: :desc)
-      end
+  def sort!
+    case order
+    when :newest_first
+      @solutions = @solutions.order(id: :desc)
+    when :oldest_first
+      @solutions = @solutions.order(id: :asc)
+    else # :most_starred
+      @solutions = @solutions.order(num_stars: :desc)
     end
   end
 end

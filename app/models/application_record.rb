@@ -20,4 +20,20 @@ class ApplicationRecord < ActiveRecord::Base
 
     count
   end
+
+  # Finds rows whose column starts with the term, ignoring case.
+  # The column needs a matching index, which lets Postgres turn the prefix LIKE
+  # into an index range whatever the database collation is:
+  #
+  #   CREATE INDEX ... ON <table> (lower(<column>::text) text_pattern_ops)
+  #
+  # A plain index on the column cannot be used for this, and neither can ILIKE
+  # on a citext column. The query must use exactly the expression in the index.
+  # A blank term matches nothing.
+  def self.where_starts_with(column, term)
+    return none if term.blank?
+
+    quoted_column = "#{quoted_table_name}.#{connection.quote_column_name(column)}"
+    where("lower(#{quoted_column}::text) LIKE ?", "#{sanitize_sql_like(term.to_s.downcase)}%")
+  end
 end

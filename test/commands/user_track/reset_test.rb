@@ -40,17 +40,6 @@ class UserTrack::ResetTest < ActiveSupport::TestCase
     end
   end
 
-  test "remove solutions from search index" do
-    create :user, :ghost
-    user = create :user
-    track = create :track
-    user_track = create(:user_track, user:, track:)
-
-    Solution::RemoveUserSolutionsForTrackFromSearchIndex.expects(:defer).with(user.id, track.id)
-
-    UserTrack::Reset.(user_track)
-  end
-
   test "remove viewed community solutions" do
     create :user, :ghost
     user = create :user

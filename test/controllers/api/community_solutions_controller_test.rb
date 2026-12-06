@@ -51,8 +51,6 @@ module API
         Exercise::Representation::Recache.(exercise_representation_2)
       end
 
-      wait_for_opensearch_to_be_synced
-
       get api_track_exercise_community_solutions_path(
         track, exercise
       ), headers: @headers, as: :json

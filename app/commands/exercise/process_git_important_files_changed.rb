@@ -26,12 +26,7 @@ class Exercise::ProcessGitImportantFilesChanged
   # When none of the above is true, we won't re-run any tests.
   def call
     if tests_need_rerunning?
-      # First we mark all solutions as out of date in the index.
-      # We want it to run before we go through and reprocess all
-      # the head test runs. It should be fast, so we do it in-band here.
-      Exercise::MarkSolutionsAsOutOfDateInIndex.(exercise)
-
-      # Then we queue up all the solution head test runs, which could
+      # We queue up all the solution head test runs, which could
       # potentially take a long time
       Exercise::QueueSolutionHeadTestRuns.defer(exercise)
     else

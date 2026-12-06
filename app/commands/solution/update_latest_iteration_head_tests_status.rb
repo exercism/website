@@ -7,6 +7,5 @@ class Solution::UpdateLatestIterationHeadTestsStatus
     return if solution.latest_iteration_head_tests_status == status.to_sym
 
     solution.update_column(:latest_iteration_head_tests_status, status)
-    Solution::SyncToSearchIndex.defer(solution)
   end
 end

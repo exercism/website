@@ -24,8 +24,6 @@ class Solution::SyncPublishedIterationHeadTestsStatusTest < ActiveSupport::TestC
     create(:submission_test_run, submission:)
     user_track = create :user_track, user: submission.user, track: submission.track, last_touched_at: time
 
-    Solution::SyncToSearchIndex.expects(:defer).with(submission.solution)
-
     assert Solution::SyncPublishedIterationHeadTestsStatus.(solution)
 
     assert_equal time.to_i, user_track.reload.last_touched_at.to_i

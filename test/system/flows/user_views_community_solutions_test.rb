@@ -22,8 +22,6 @@ module Flows
         Exercise::Representation::Recache.(exercise_representation, force: true)
       end
 
-      wait_for_opensearch_to_be_synced
-
       use_capybara_host do
         sign_in!(user)
         visit track_exercise_solutions_path(ruby, exercise)
@@ -33,47 +31,38 @@ module Flows
       assert_text "to Strings in Ruby"
     end
 
-    test "searches community solutions" do
+    test "searches community solutions by username" do
       user = create :user
       author = create :user, handle: "author1"
-      other_author = create :user, handle: "author2"
+      other_author = create :user, handle: "writer2"
       ruby = create :track, title: "Ruby"
       exercise = create :practice_exercise, track: ruby
       exercise_representation_1 = create(:exercise_representation, exercise:)
       exercise_representation_2 = create(:exercise_representation, exercise:)
 
-      solution_1 = create :concept_solution, exercise:, published_at: 2.days.ago, user: author,
-        git_important_files_hash: exercise.git_important_files_hash,
-        published_iteration_head_tests_status: :passed,
-        published_exercise_representation: exercise_representation_1
-      submission = create :submission, solution: solution_1, tests_status: :passed
-      create :submission_representation, submission:, ast: exercise_representation_1.ast
-      create :submission_file, submission:, filename: "main.rb", content: "def my_main; end"
-      create(:iteration, solution: solution_1, submission:)
-
-      solution_2 = create :concept_solution, exercise:, published_at: 2.days.ago, user: other_author,
-        git_important_files_hash: exercise.git_important_files_hash,
-        published_iteration_head_tests_status: :passed,
-        published_exercise_representation: exercise_representation_2
-      submission = create :submission, solution: solution_2, tests_status: :passed
-      create :submission_representation, submission:, ast: exercise_representation_2.ast
-      create :submission_file, submission:, filename: "main.rb", content: "def your_main; end"
-      create(:iteration, solution: solution_2, submission:)
+      [[author, exercise_representation_1], [other_author, exercise_representation_2]].each do |solution_author, representation|
+        solution = create :concept_solution, exercise:, published_at: 2.days.ago, user: solution_author,
+          git_important_files_hash: exercise.git_important_files_hash,
+          published_iteration_head_tests_status: :passed,
+          published_exercise_representation: representation
+        submission = create :submission, solution:, tests_status: :passed
+        create :submission_representation, submission:, ast: representation.ast
+        create :submission_file, submission:, filename: "main.rb", content: "def main; end"
+        create(:iteration, solution:, submission:)
+      end
 
       perform_enqueued_jobs do
         Exercise::Representation::Recache.(exercise_representation_1)
         Exercise::Representation::Recache.(exercise_representation_2)
       end
 
-      wait_for_opensearch_to_be_synced
-
       use_capybara_host do
         sign_in!(user)
         visit track_exercise_solutions_path(exercise.track, exercise)
-        fill_in "Search by code (min 3 chars)", with: "your_main"
+        fill_in "Search by username (min 3 chars)", with: "writ"
       end
 
-      assert_text "author2's solution"
+      assert_text "writer2's solution"
       assert_no_text "author1's solution"
     end
 
@@ -109,8 +98,6 @@ module Flows
         Exercise::Representation::Recache.(exercise_representation_1)
         Exercise::Representation::Recache.(exercise_representation_2)
       end
-
-      wait_for_opensearch_to_be_synced
 
       use_capybara_host do
         sign_in!(user)

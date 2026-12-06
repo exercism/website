@@ -24,8 +24,6 @@ module Flows
       submission = create(:submission, solution:)
       create(:iteration, solution:, submission:)
 
-      wait_for_opensearch_to_be_synced
-
       use_capybara_host do
         sign_in!(author)
         visit solutions_profile_path(author.handle)
@@ -48,8 +46,6 @@ module Flows
       solution = create :concept_solution, exercise:, published_at: 2.days.ago, user: author
       submission = create(:submission, solution:)
       create(:iteration, solution:, submission:)
-
-      wait_for_opensearch_to_be_synced
 
       use_capybara_host do
         visit solutions_profile_path(author.handle)
@@ -74,8 +70,6 @@ module Flows
       solution = create :concept_solution, exercise:, published_at: 2.days.ago, user: author
       submission = create(:submission, solution:)
       create(:iteration, solution:, submission:)
-
-      wait_for_opensearch_to_be_synced
 
       use_capybara_host do
         sign_in!(author)
@@ -102,8 +96,6 @@ module Flows
       other_solution = create :concept_solution, exercise: other_exercise, published_at: 2.days.ago, num_stars: 5, user: author
       other_submission = create :submission, solution: other_solution
       create :iteration, solution: other_solution, submission: other_submission
-
-      wait_for_opensearch_to_be_synced
 
       use_capybara_host do
         sign_in!(author)
@@ -140,8 +132,6 @@ module Flows
       solution = create :concept_solution, exercise:, published_at: 2.days.ago, user: author
       submission = create(:submission, solution:)
       create(:iteration, solution:, submission:)
-
-      wait_for_opensearch_to_be_synced
 
       use_capybara_host do
         sign_in!(author)

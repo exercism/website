@@ -8,7 +8,6 @@ class Exercise::Representation::RecacheTest < ActiveSupport::TestCase
     create :concept_solution, :published, published_exercise_representation: representation
 
     Exercise::Representation::UpdateNumSubmissions.expects(:defer).with(representation)
-    Exercise::Representation::SyncToSearchIndex.expects(:defer).with(representation)
 
     Exercise::Representation::Recache.(representation)
   end
@@ -17,7 +16,6 @@ class Exercise::Representation::RecacheTest < ActiveSupport::TestCase
     representation = create(:exercise_representation)
 
     Exercise::Representation::UpdateNumSubmissions.expects(:defer).never
-    Exercise::Representation::SyncToSearchIndex.expects(:defer).never
 
     Exercise::Representation::Recache.(representation)
   end
@@ -26,7 +24,6 @@ class Exercise::Representation::RecacheTest < ActiveSupport::TestCase
     representation = create(:exercise_representation)
 
     Exercise::Representation::UpdateNumSubmissions.expects(:defer).with(representation)
-    Exercise::Representation::SyncToSearchIndex.expects(:defer).with(representation)
 
     Exercise::Representation::Recache.(representation, force: true)
   end
@@ -171,6 +168,44 @@ class Exercise::Representation::RecacheTest < ActiveSupport::TestCase
     assert_equal users[0].solutions.first, representation.prestigious_solution
   end
 
+  test "sets the stored sort values from the prestigious solution" do
+    representation = create(:exercise_representation)
+    track = representation.track
+
+    users = create_list(:user, 2) do |user|
+      solution = create :practice_solution, :published, user:, num_loc: 10 + user.id % 7,
+        published_exercise_representation: representation,
+        published_iteration_head_tests_status: :passed
+      submission = create(:submission, solution:)
+      create(:submission_file, submission:, content: "foo")
+      create(:iteration, submission:)
+      create(:user_track, user:, track:)
+    end
+    create :user_arbitrary_reputation_token, user: users[0], track:, params: { arbitrary_value: 5, arbitrary_reason: "" }
+    create :user_arbitrary_reputation_token, user: users[1], track:, params: { arbitrary_value: 30, arbitrary_reason: "" }
+
+    Exercise::Representation::Recache.(representation)
+
+    winner = users[1].solutions.first
+    assert_equal winner, representation.prestigious_solution
+    assert_equal winner.num_loc, representation.prestigious_solution_num_loc
+    assert_equal users[1].reputation_for_track(track), representation.prestigious_solution_author_track_reputation
+    assert_equal 30, representation.prestigious_solution_author_track_reputation
+  end
+
+  test "stored reputation is 0 when the prestigious solution falls back to the oldest" do
+    representation = create(:exercise_representation, prestigious_solution_author_track_reputation: 99)
+    solution = create :practice_solution, :published, num_loc: 6,
+      published_exercise_representation: representation,
+      published_iteration_head_tests_status: :passed
+
+    Exercise::Representation::Recache.(representation)
+
+    assert_equal solution, representation.prestigious_solution
+    assert_equal 6, representation.prestigious_solution_num_loc
+    assert_equal 0, representation.prestigious_solution_author_track_reputation
+  end
+
   test "chooses correct oldest solution" do
     representation = create(:exercise_representation)
 
@@ -199,11 +234,15 @@ class Exercise::Representation::RecacheTest < ActiveSupport::TestCase
   test "correctly unsets solutions" do
     representation = create :exercise_representation,
       oldest_solution: create(:practice_solution),
-      prestigious_solution: create(:practice_solution)
+      prestigious_solution: create(:practice_solution),
+      prestigious_solution_num_loc: 4,
+      prestigious_solution_author_track_reputation: 8
 
     Exercise::Representation::Recache.(representation)
 
     assert_nil representation.oldest_solution
     assert_nil representation.prestigious_solution
+    assert_nil representation.prestigious_solution_num_loc
+    assert_nil representation.prestigious_solution_author_track_reputation
   end
 end

@@ -138,8 +138,6 @@ end
 gem 'addressable', '~> 2.7'
 gem 'mini_magick'
 
-gem 'opensearch-ruby'
-
 gem 'rack-attack', '~> 6.6'
 
 gem 'rubyzip', '~> 3.4'

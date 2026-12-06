@@ -13,8 +13,7 @@ class ProfilesController < ApplicationController
     return unless stale?(etag: @profile)
 
     # This deliberately doesn't use Solution::SearchUserSolutions. There are no
-    # filters or paging here, so OpenSearch bought us nothing but a 114ms round
-    # trip on every request. index_solutions_profile_published_by_stars makes
+    # filters or paging here. index_solutions_profile_published_by_stars makes
     # this a backward index scan that stops after 3 rows.
     @solutions = @user.solutions.published.
       order(num_stars: :desc, updated_at: :desc).

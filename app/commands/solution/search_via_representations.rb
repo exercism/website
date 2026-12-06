@@ -3,7 +3,7 @@ class Solution::SearchViaRepresentations
 
   DEFAULT_PAGE = 1
   DEFAULT_PER = 24
-  MAX_ROWS = 10_000
+  MIN_CRITERIA_LENGTH = 3
 
   def self.default_per
     DEFAULT_PER
@@ -14,152 +14,94 @@ class Solution::SearchViaRepresentations
     @page = page.present? && page.to_i.positive? ? page.to_i : DEFAULT_PAGE
     @per = per.present? && per.to_i.positive? ? per.to_i : self.class.default_per
     @order = order&.to_sym || :most_popular
-    @criteria = criteria&.split.to_a
+    @criteria = criteria.to_s.strip
   end
 
   def call
-    # ES can only handle paginating up to 10_000 rows.
-    # If it's above that, return nothing
-    return Kaminari.paginate_array([], total_count: MAX_ROWS).page(page).per(per) if from + per > MAX_ROWS
+    return search_by_username if criteria.length >= MIN_CRITERIA_LENGTH
 
-    results = Exercism.opensearch_client.search(
-      index: Exercise::Representation::OPENSEARCH_INDEX,
-      body: search_body,
-      timeout: TIMEOUT,
-      allow_partial_search_results: false
-    )
+    @representations = exercise.representations.where('num_published_solutions > 0')
 
-    solution_ids = results["hits"]["hits"].map { |hit| hit["_source"]["#{featured_solution_type}_solution_id"] }
-    solutions = solution_ids.present? ?
-      Solution.where(id: solution_ids).sort_by { |s| solution_ids.index(s.id) } :
-      []
+    sort!
+    paginate!
 
-    total_count = [results["hits"]["total"]["value"].to_i, MAX_ROWS].min
+    @representations = @representations.includes(:prestigious_solution).page(page).per(per)
 
-    Kaminari.paginate_array(solutions, total_count:).
+    Kaminari.paginate_array(@representations.map(&:prestigious_solution).compact, total_count: @representations.total_count).
       page(page).per(per)
-  rescue StandardError => e
-    Sentry.capture_exception(e)
-    Fallback.(exercise, page, per, order, criteria)
   end
 
   private
-  attr_reader :exercise, :per, :page, :order, :solutions, :criteria
+  attr_reader :exercise, :per, :page, :order, :criteria
 
-  def search_body
-    {
-      query: search_query,
-      sort: search_sort,
+  # Lists every group that has a published solution by a user whose handle
+  # starts with the criteria. Each group shows the oldest of those solutions,
+  # which can differ from the group's featured solution.
+  def search_by_username
+    solutions = Solution.where(id: matching_solution_ids).
+      joins(:published_exercise_representation).
+      where(exercise_representations: { exercise_id: exercise.id }).
+      includes(:published_exercise_representation)
+    solutions = sort_solutions(solutions).page(page).per(per)
 
-      # Only return the solution IDs, not the entire document, to improve performance
-      _source: ["#{featured_solution_type}_solution_id"],
-
-      # Paging information
-      from:,
-      size: per
-    }
+    Kaminari.paginate_array(solutions.to_a, total_count: solutions.total_count).
+      page(page).per(per)
   end
 
-  def featured_solution_type = order == :highest_reputation ? :prestigious : :oldest
-
-  memoize
-  def from
-    (page - 1) * per
+  def matching_solution_ids
+    Solution.published.
+      where(exercise_id: exercise.id, user_id: User.where_starts_with(:handle, criteria).select(:id)).
+      where.not(published_exercise_representation_id: nil).
+      reorder(:published_exercise_representation_id, :id).
+      select("DISTINCT ON (solutions.published_exercise_representation_id) solutions.id")
   end
 
-  def search_query
-    parts = [
-      { term: { 'exercise.id': exercise.id } }
-    ]
-
-    parts << criteria_query if criteria_query.present?
-
-    { bool: { must: parts } }
-  end
-
-  def search_sort
+  def sort_solutions(solutions)
     case order
     when :newest
-      [{ oldest_solution_id: { order: :desc, unmapped_type: "integer" } }]
+      solutions.order('solutions.id': :desc)
     when :oldest
-      [{ oldest_solution_id: { order: :asc, unmapped_type: "integer" } }]
+      solutions.order('solutions.id': :asc)
     when :fewest_loc
-      [{ num_loc: { order: :asc, unmapped_type: "integer" } }]
+      solutions.order(Arel.sql('solutions.num_loc ASC NULLS LAST'), 'solutions.id': :asc)
     when :highest_reputation
-      [{ max_reputation: { order: :desc, unmapped_type: "integer" } }]
+      # The shown author's reputation on this track. The join is on
+      # (track_id, user_id), the user_tracks unique index, and only
+      # solutions columns are selected, because user_tracks rows are wide.
+      solutions.
+        joins("LEFT JOIN user_tracks ON user_tracks.track_id = #{exercise.track_id.to_i} AND user_tracks.user_id = solutions.user_id").
+        order(Arel.sql('COALESCE(user_tracks.reputation, 0) DESC'), 'solutions.id': :asc)
     else # :most_popular
-      [{ num_solutions: { order: :desc, unmapped_type: "integer" } }]
+      solutions.order('exercise_representations.num_published_solutions': :desc, 'exercise_representations.id': :asc)
     end
   end
 
-  memoize
-  def criteria_query
-    return if criteria_query_terms.empty?
-
-    {
-      simple_query_string: {
-        query: criteria_query_terms.join(' + '),
-        fields: ["code"],
-        analyze_wildcard: true
-      }
-    }
-  end
-
-  memoize
-  def criteria_query_terms
-    criteria.filter_map do |value|
-      next if value.size < MIN_CRITERIA_LEN
-
-      term = Infrastructure::EscapeOpensearchSimpleQueryStringTerm.(value)
-      "#{term}~#{CODE_TERM_FUZZINESS}"
+  def sort!
+    case order
+    when :newest
+      @representations = @representations.where.not(prestigious_solution_id: nil).
+        order(prestigious_solution_id: :desc, id: :desc)
+    when :oldest
+      @representations = @representations.where.not(prestigious_solution_id: nil).
+        order(prestigious_solution_id: :asc, id: :asc)
+    when :fewest_loc
+      # Representations with no line count (NULL) come last. The order matches
+      # index_exercise_representations_published_fewest_loc.
+      @representations = @representations.where.not(prestigious_solution_id: nil).
+        order(Arel.sql('prestigious_solution_num_loc ASC NULLS LAST'), id: :asc)
+    when :highest_reputation
+      # The featured author's reputation on this track, with a NULL last. The
+      # order matches index_exercise_representations_published_reputation.
+      @representations = @representations.where.not(prestigious_solution_id: nil).
+        order(Arel.sql('prestigious_solution_author_track_reputation DESC NULLS LAST'), id: :asc)
+    else # :most_popular
+      @representations = @representations.order(num_published_solutions: :desc, id: :asc)
     end
   end
 
-  TIMEOUT = '400ms'.freeze
-  MIN_CRITERIA_LEN = 3
-  CODE_TERM_FUZZINESS = 1
-  private_constant :TIMEOUT, :MIN_CRITERIA_LEN, :CODE_TERM_FUZZINESS
-
-  class Fallback
-    include Mandate
-
-    initialize_with :exercise, :page, :per, :order, :criteria
-
-    def call
-      @representations = exercise.representations.where('num_published_solutions > 0')
-
-      sort!
-      paginate!
-
-      @representations = @representations.includes(:prestigious_solution).page(page).per(per)
-
-      Kaminari.paginate_array(@representations.map(&:prestigious_solution).compact, total_count: @representations.total_count).
-        page(page).per(per)
-    end
-
-    private
-    attr_reader :solutions
-
-    def sort!
-      case order
-      when :newest
-        @representations = @representations.joins(:prestigious_solution).order('solutions.id': :desc)
-      when :oldest
-        @representations = @representations.joins(:prestigious_solution).order('solutions.id': :asc)
-      when :fewest_loc
-        @representations = @representations.joins(:prestigious_solution).order('solutions.num_loc': :asc)
-      when :highest_reputation
-        # This is not track-specific reputation, but it's fine for the fallback
-        @representations = @representations.joins(prestigious_solution: :user).order('users.reputation': :desc)
-      else # :most_popular
-        @representations = @representations.order(num_published_solutions: :desc, id: :asc)
-      end
-    end
-
-    def paginate!
-      @representations = @representations.
-        page(page).
-        per(per)
-    end
+  def paginate!
+    @representations = @representations.
+      page(page).
+      per(per)
   end
 end

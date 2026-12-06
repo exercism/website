@@ -102,7 +102,7 @@ rm -rf .built-assets/              # Clear asset cache if needed
   - Before the first run with a new suffix, create its database with `EXERCISM_TEST_SUFFIX=... bin/rails db:test:prepare`. Use the same command to reset it after switching to a branch with a different schema. Avoid `db:prepare`, because it seeds a new database.
   - The `exercism` Postgres role needs `CREATEDB` to create these databases (`ALTER ROLE exercism CREATEDB;`).
   - Suffixed databases stay until you drop them. List them with `psql -l | grep exercism_pg_test_` and drop old ones with `EXERCISM_TEST_SUFFIX=... RAILS_ENV=test bin/rails db:drop` or `DROP DATABASE`.
-  - OpenSearch indexes, LocalStack (S3 and DynamoDB) and Sidekiq's Redis database are still shared between runs. Tests queue jobs with the ActiveJob test adapter, so they don't write to Sidekiq's Redis. `test/test_helper.rb` recreates the OpenSearch indexes when a run boots, so if two runs start within a second or two, one can fail with `index_not_found_exception`. Start parallel runs a few seconds apart.
+  - LocalStack (S3 and DynamoDB) and Sidekiq's Redis database are still shared between runs. Tests queue jobs with the ActiveJob test adapter, so they don't write to Sidekiq's Redis.
 
 **Migrations:**
 
@@ -197,13 +197,13 @@ The site is moving from Turbo, HAML and React islands to Inertia.js, one page at
 
 **Required services:**
 
-- Docker (LocalStack, OpenSearch)
+- Docker (LocalStack)
 - Redis, PostgreSQL
 - Run `./bin/dev` to start everything
 
 **Ask before starting services or system tests:**
 
-- Never start Docker Desktop or any containers (LocalStack, OpenSearch, etc.) without explicit permission. If `bin/rails test` fails because they aren't running, commit and push so CI runs the tests, and say that they weren't run locally.
+- Never start Docker Desktop or any containers (LocalStack etc.) without explicit permission. If `bin/rails test` fails because they aren't running, commit and push so CI runs the tests, and say that they weren't run locally.
 - Don't run system tests (`test/system`, or any Capybara browser test) without asking first. Validate changes with the relevant command, model and controller tests, and leave system tests to CI. The suite takes 15 to 20 minutes, and chromedriver hits a macOS Gatekeeper block ("chromedriver Not Opened") whenever `brew upgrade` installs a new version. To clear the block, run `xattr -d com.apple.quarantine` on the binary under `/opt/homebrew/Caskroom/chromedriver/<version>/chromedriver-mac-arm64/`.
 
 ## File Organization

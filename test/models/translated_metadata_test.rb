@@ -82,17 +82,4 @@ class TranslatedMetadataTest < ActiveSupport::TestCase
     assert_equal "Bob", exercise.title
     assert_equal "Developer happiness", exercise.track.key_features.first[:title]
   end
-
-  test "the search indexes and the metrics broadcast stay english" do
-    solution = create :practice_solution
-    solution.exercise.update!(title: "Bob")
-
-    with_published_translations({}) do
-      publish_translated_metadata!(:hu, REPO_NAME, { "exercise:#{solution.exercise.slug}:name" => "Bob magyarul" })
-
-      I18n.with_locale(:hu) do
-        assert_equal "Bob", Solution::CreateSearchIndexDocument.(solution)[:exercise][:title]
-      end
-    end
-  end
 end

@@ -116,7 +116,6 @@ class TestRunnerFlowTest < ActionDispatch::IntegrationTest
     ##
     ## Simulate exercise update
     ##
-    Exercise::MarkSolutionsAsOutOfDateInIndex.expects(:call)
     ToolingJob::Create.expects(:call).with(
       submission,
       :test_runner,
@@ -220,7 +219,6 @@ class TestRunnerFlowTest < ActionDispatch::IntegrationTest
     ##
     ## Simulate exercise update
     ##
-    Exercise::MarkSolutionsAsOutOfDateInIndex.expects(:call)
     ToolingJob::Create.expects(:call).with(
       submission,
       :test_runner,
@@ -319,8 +317,7 @@ class TestRunnerFlowTest < ActionDispatch::IntegrationTest
     ## Simulate exercise update with the flag used
     ##
 
-    # Both of these should explicitly not get called.
-    Exercise::MarkSolutionsAsOutOfDateInIndex.expects(:call).never
+    # This should explicitly not get called.
     ToolingJob::Create.expects(:call).never
 
     exercise.update!(git_sha:, git_important_files_hash:)

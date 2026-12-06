@@ -53,8 +53,7 @@ class Solution::SearchViaRepresentations
   def matching_solution_ids
     Solution.published.
       where(exercise_id: exercise.id, user_id: User.where_starts_with(:handle, criteria).select(:id)).
-      joins(:published_exercise_representation).
-      where(exercise_representations: { exercise_id: exercise.id }).
+      where.not(published_exercise_representation_id: nil).
       reorder(:published_exercise_representation_id, :id).
       pluck(Arel.sql("DISTINCT ON (solutions.published_exercise_representation_id) solutions.id"))
   end

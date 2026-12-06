@@ -94,6 +94,20 @@ class RackAttackTest < Webhooks::BaseTestCase
     end
   end
 
+  test "the forum's track exercises allow 60 requests a minute for each IP address, signed in or not" do
+    freeze_time do
+      track = create :track, :random_slug
+
+      60.times do
+        get api_forum_track_exercises_path(track.slug), as: :json
+        assert_response :ok
+      end
+
+      get api_forum_track_exercises_path(track.slug), as: :json
+      assert_response :too_many_requests
+    end
+  end
+
   test "the forum's deletes and resolution changes allow 10 requests a minute" do
     freeze_time do
       setup_user

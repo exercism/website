@@ -3,12 +3,13 @@ import { fireEvent, render, screen, within } from '@testing-library/react'
 import { router } from '@inertiajs/react'
 import { SearchForm } from '@/components/forum/search/SearchForm'
 import { useViewer } from '@/hooks/forum/use-viewer'
+import { useTrackExercises } from '@/hooks/forum/use-track-exercises'
 import type { ForumCategory } from '@/components/forum/types'
 
 jest.mock('@inertiajs/react', () => ({ router: { visit: jest.fn() } }))
 jest.mock('@/hooks/forum/use-viewer', () => ({ useViewer: jest.fn() }))
 jest.mock('@/hooks/forum/use-track-exercises', () => ({
-  useTrackExercises: () => null,
+  useTrackExercises: jest.fn(() => null),
 }))
 
 function category(
@@ -145,6 +146,18 @@ describe('SearchForm', () => {
 
     expect(screen.getByLabelText('Titles only')).toBeInTheDocument()
     expect(screen.queryByLabelText('Posts I liked')).toBeNull()
+  })
+
+  it('offers the exercises of the track to people who are signed out', () => {
+    ;(useViewer as jest.Mock).mockReturnValue(null)
+    ;(useTrackExercises as jest.Mock).mockReturnValue([
+      { slug: 'bob', title: 'Bob' },
+    ])
+    renderForm('borrow track:ruby')
+    openPanel()
+
+    expect(useTrackExercises).toHaveBeenCalledWith('ruby')
+    expect(screen.getByText('Exercise')).toBeInTheDocument()
   })
 
   it('offers them to a signed-in user', () => {

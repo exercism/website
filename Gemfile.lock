@@ -364,8 +364,6 @@ GEM
       bigdecimal (>= 3.1, < 5)
     multipart-post (2.4.1)
     mutex_m (0.3.0)
-    mysql2 (0.5.7)
-      bigdecimal
     net-imap (0.6.8)
       date
       net-protocol
@@ -775,7 +773,6 @@ DEPENDENCIES
   minitest (< 6)
   minitest-retry
   mocha
-  mysql2 (~> 0.5.6)
   octokit
   oj (~> 3.17)
   omniauth-discord

@@ -31,7 +31,6 @@ RUN gem install nokogiri -v 1.18.8 --no-document --install-dir=$BUNDLE_PATH
 RUN gem install anycable -v 1.6.0 --no-document --install-dir=$BUNDLE_PATH
 RUN gem install oj -v 3.14.3 --no-document --install-dir=$BUNDLE_PATH
 RUN gem install rugged -v 1.9.0 --no-document --install-dir=$BUNDLE_PATH
-RUN gem install mysql2 -v 0.5.6 --no-document --install-dir=$BUNDLE_PATH
 RUN gem install commonmarker -v 3.0.0 --no-document --install-dir=$BUNDLE_PATH
 RUN gem install grpc -v 1.73.0 --no-document --install-dir=$BUNDLE_PATH
 RUN gem install devise -v 4.9.4 --no-document --install-dir=$BUNDLE_PATH

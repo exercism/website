@@ -12,7 +12,6 @@ gem 'turbo-rails'
 gem 'propshaft', '0.4.0' # Changing this will break stuff. Work needed.
 gem 'base64'
 
-gem 'mysql2', '~> 0.5.6'
 gem 'pg', '~> 1.5'
 gem 'redis', '~> 5.1'
 gem 'redis-clustering', '~> 5.1'

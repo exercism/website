@@ -370,6 +370,63 @@ class Solution::SearchViaRepresentationsTest < ActiveSupport::TestCase
     assert_equal [solutions.last.id], page_2.map(&:id)
     assert_equal 3, page_1.total_count
     assert_equal 2, page_1.total_pages
+    assert_equal 3, page_2.total_count
+    assert_equal 2, page_2.current_page
+  end
+
+  test "criteria: counts every match on a page past the end" do
+    exercise = create :practice_exercise
+    2.times { |i| create_search_solution(exercise, create(:user, handle: "gina-#{i}")) }
+
+    page_3 = Solution::SearchViaRepresentations.(exercise, criteria: "gina", page: 3, per: 1)
+
+    assert_empty page_3
+    assert_equal 2, page_3.total_count
+    assert_equal 2, page_3.total_pages
+  end
+
+  test "criteria: counts one solution per representation" do
+    exercise = create :practice_exercise
+    shared = create(:exercise_representation, exercise:)
+    create_search_solution(exercise, create(:user, handle: "hank-a"), shared)
+    create_search_solution(exercise, create(:user, handle: "hank-b"), shared)
+    create_search_solution(exercise, create(:user, handle: "hank-c"))
+
+    assert_equal 2, Solution::SearchViaRepresentations.(exercise, criteria: "hank").total_count
+  end
+
+  test "criteria: pages every sort the same way as the full list" do
+    exercise = create :practice_exercise
+    5.times do |i|
+      representation = create(:exercise_representation, exercise:, num_published_solutions: (i * 3) % 5)
+      solution = create_search_solution(exercise, create(:user, handle: "ivy-#{i}"), representation, num_loc: (i * 2) % 5)
+      create(:user_track, user: solution.user, track: exercise.track, reputation: (i * 4) % 5)
+    end
+
+    %i[most_popular newest oldest fewest_loc highest_reputation].each do |order|
+      all = Solution::SearchViaRepresentations.(exercise, criteria: "ivy", order:, per: 10).map(&:id)
+      pages = (1..3).map { |page| Solution::SearchViaRepresentations.(exercise, criteria: "ivy", order:, page:, per: 2) }
+
+      assert_equal all, pages.flat_map { |page| page.map(&:id) }, order
+      assert_equal [5], pages.map(&:total_count).uniq, order
+    end
+  end
+
+  test "criteria: runs the handle match once and loads representations with the page" do
+    exercise = create :practice_exercise
+    3.times { |i| create_search_solution(exercise, create(:user, handle: "jo-#{i}")) }
+
+    queries = []
+    subscriber = ActiveSupport::Notifications.subscribe("sql.active_record") do |*, payload|
+      queries << payload[:sql] unless payload[:name] == "SCHEMA"
+    end
+    solutions = Solution::SearchViaRepresentations.(exercise, criteria: "jo-", page: 1, per: 2)
+    solutions.each(&:published_exercise_representation)
+    ActiveSupport::Notifications.unsubscribe(subscriber)
+
+    assert_equal(1, queries.count { |sql| sql.include?("DISTINCT ON") })
+    assert_empty(queries.select { |sql| sql.include?("COUNT(") })
+    assert_equal 2, queries.size
   end
 
   private

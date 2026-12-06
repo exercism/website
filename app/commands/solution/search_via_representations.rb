@@ -37,23 +37,26 @@ class Solution::SearchViaRepresentations
   # Lists every group that has a published solution by a user whose handle
   # starts with the criteria. Each group shows the oldest of those solutions,
   # which can differ from the group's featured solution.
+  #
+  # The matching ids are loaded once and give the total count, so the slow
+  # handle match isn't repeated by a separate COUNT query.
   def search_by_username
     solutions = Solution.where(id: matching_solution_ids).
-      joins(:published_exercise_representation).
-      where(exercise_representations: { exercise_id: exercise.id }).
-      includes(:published_exercise_representation)
+      eager_load(:published_exercise_representation)
     solutions = sort_solutions(solutions).page(page).per(per)
 
-    Kaminari.paginate_array(solutions.to_a, total_count: solutions.total_count).
+    Kaminari.paginate_array(solutions.to_a, total_count: matching_solution_ids.size).
       page(page).per(per)
   end
 
+  memoize
   def matching_solution_ids
     Solution.published.
       where(exercise_id: exercise.id, user_id: User.where_starts_with(:handle, criteria).select(:id)).
-      where.not(published_exercise_representation_id: nil).
+      joins(:published_exercise_representation).
+      where(exercise_representations: { exercise_id: exercise.id }).
       reorder(:published_exercise_representation_id, :id).
-      select("DISTINCT ON (solutions.published_exercise_representation_id) solutions.id")
+      pluck(Arel.sql("DISTINCT ON (solutions.published_exercise_representation_id) solutions.id"))
   end
 
   def sort_solutions(solutions)

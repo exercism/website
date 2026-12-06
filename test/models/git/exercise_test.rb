@@ -488,5 +488,39 @@ module Git
 
       assert_equal 1, exercise.representer_version
     end
+
+    # satellite was called retree before this sha
+    BEFORE_RENAME_SHA = "991694749746336549d0cdfdd8ad38e6f45be44f".freeze
+
+    test "for_solution uses the exercise's sha and slug for an up-to-date solution" do
+      exercise = create :practice_exercise, slug: 'satellite'
+      solution = create :practice_solution, exercise:, git_slug: 'retree', git_sha: BEFORE_RENAME_SHA
+
+      git_exercise = Git::Exercise.for_solution(solution)
+
+      assert_equal "exercises/practice/satellite", git_exercise.dir
+      assert_equal exercise.git_sha, git_exercise.send(:git_sha)
+    end
+
+    test "for_solution uses the solution's own sha and slug for an out-of-date solution" do
+      exercise = create :practice_exercise, slug: 'satellite'
+      solution = create :practice_solution, exercise:, git_slug: 'retree', git_sha: BEFORE_RENAME_SHA,
+        git_important_files_hash: "old-hash"
+
+      git_exercise = Git::Exercise.for_solution(solution)
+
+      assert_equal "exercises/practice/retree", git_exercise.dir
+      assert_equal BEFORE_RENAME_SHA, git_exercise.send(:git_sha)
+    end
+
+    test "for_solution uses the exercise's slug when given the exercise's sha" do
+      exercise = create :practice_exercise, slug: 'satellite'
+      solution = create :practice_solution, exercise:, git_slug: 'retree', git_sha: BEFORE_RENAME_SHA,
+        git_important_files_hash: "old-hash"
+
+      git_exercise = Git::Exercise.for_solution(solution, git_sha: exercise.git_sha)
+
+      assert_equal "exercises/practice/satellite", git_exercise.dir
+    end
   end
 end

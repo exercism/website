@@ -18,7 +18,7 @@ class Solution::ResolveDocs
   delegate :exercise, to: :solution
 
   def pinned = solution.git_exercise
-  def up_to_date? = solution.git_sha == exercise.git_sha
+  def up_to_date? = solution.effective_git_sha == exercise.git_sha
 
   memoize
   def latest = Git::Exercise.for_solution(solution, git_sha: exercise.git_sha)

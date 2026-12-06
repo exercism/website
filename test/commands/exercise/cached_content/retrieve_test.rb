@@ -60,7 +60,7 @@ class Exercise::CachedContent::RetrieveTest < ActiveSupport::TestCase
 
   test "a solution reads the key for the sha it is pinned to" do
     exercise = create :practice_exercise
-    solution = create :practice_solution, exercise:, git_sha: OLD_GIT_SHA
+    solution = create :practice_solution, exercise:, git_sha: OLD_GIT_SHA, git_important_files_hash: "old-hash"
     upload_to_s3(
       Exercism.config.aws_cache_bucket, cache_key(exercise, OLD_GIT_SHA),
       { introduction: "", instructions: "<p>pinned</p>" }.to_json
@@ -73,7 +73,7 @@ class Exercise::CachedContent::RetrieveTest < ActiveSupport::TestCase
 
   test "an up to date solution shares the anonymous entry" do
     exercise = create :practice_exercise
-    solution = create :practice_solution, exercise:, git_sha: exercise.git_sha
+    solution = create :practice_solution, exercise:, git_sha: OLD_GIT_SHA
     upload_to_s3(
       Exercism.config.aws_cache_bucket, cache_key(exercise, exercise.git_sha),
       { introduction: "", instructions: "<p>shared</p>" }.to_json

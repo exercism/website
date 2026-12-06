@@ -3,8 +3,8 @@
 # git read per document plus a full markdown parse and sanitisation pass.
 #
 # When there is a solution we render its content rather than the
-# exercise's, because a solution pins the git sha it was created at and
-# must keep showing the instructions it was started against.
+# exercise's, because an out-of-date solution must keep showing the
+# instructions of the version it was last tested against.
 class Exercise::CachedContent::Generate
   include Mandate
 

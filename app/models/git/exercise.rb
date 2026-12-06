@@ -22,12 +22,14 @@ module Git
     }.freeze
 
     def self.for_solution(solution, git_sha: nil)
-      new(
-        solution.git_slug,
-        solution.git_type,
-        git_sha || solution.git_sha,
-        repo_url: solution.track.repo_url
-      )
+      git_slug = solution.effective_git_slug unless git_sha
+      git_sha ||= solution.effective_git_sha
+
+      # When we're given a sha, the slug has to be the one the exercise had at that sha.
+      exercise = solution.exercise
+      git_slug ||= git_sha == exercise.git_sha ? exercise.slug : solution.git_slug
+
+      new(git_slug, solution.git_type, git_sha, repo_url: solution.track.repo_url)
     end
 
     def initialize(exercise_slug, exercise_type, git_sha = "HEAD", repo_url: nil, repo: nil)

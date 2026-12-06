@@ -98,13 +98,24 @@ class ExerciseTest < ActiveSupport::TestCase
     assert_equal 'b72b0958a135cddd775bf116c128e6e859bf11e4', exercise.git_important_files_hash
   end
 
-  test "git_important_files_sha is re-generated when git_sha changes" do
+  test "git_important_files_sha is re-generated when git_sha changes and tests need re-running" do
+    exercise = create :practice_exercise, slug: 'satellite', git_sha: 'cfd8cf31bb9c90fd9160c82db69556a47f7c2a54',
+      git_important_files_hash: nil
+    old_hash = exercise.git_important_files_hash
+
+    exercise.update!(git_sha: '13a73eb2f87254c30e7eea82a0f76f59111486aa')
+
+    refute_equal old_hash, exercise.git_important_files_hash
+    assert_equal Git::GenerateHashForImportantExerciseFiles.(exercise), exercise.git_important_files_hash
+  end
+
+  test "git_important_files_sha is kept when only docs change" do
     exercise = create :practice_exercise, slug: 'allergies', git_sha: '6f169b92d8500d9ec5f6e69d6927bf732ab5274a',
       git_important_files_hash: nil
     assert_equal 'b428b458004f45ba78c4b9f0c386f9987a17452e', exercise.git_important_files_hash
 
     exercise.update!(git_sha: '9aba0406b02303efe9542e48ab6f4eee0b00e6f1')
-    assert_equal '8fadc126ecd6ef6b7075a36517292beec521e39a', exercise.git_important_files_hash
+    assert_equal 'b428b458004f45ba78c4b9f0c386f9987a17452e', exercise.git_important_files_hash
   end
 
   test "has_test_runner?" do
@@ -121,24 +132,49 @@ class ExerciseTest < ActiveSupport::TestCase
     refute exercise.has_test_runner?
   end
 
-  test "enqueues head test runs job when there are testable files" do
-    # Simulate testable files
-    Git::Exercise::CheckForTestableChangesBetweenVersions.expects(:call).returns(true)
+  test "git_important_files_hash is kept when the new commit doesn't need tests re-running" do
+    exercise = create :practice_exercise, slug: 'satellite', git_sha: '719afc21a32801f9c7e75ce75ebb5bbcdd025019',
+      git_important_files_hash: nil
+    old_hash = exercise.git_important_files_hash
 
-    exercise = create :practice_exercise, git_sha: '0b04b8976650d993ecf4603cf7413f3c6b898eff'
-
-    assert_enqueued_with(job: MandateJob, args: [Exercise::QueueSolutionHeadTestRuns.name, exercise]) do
-      exercise.update!(git_important_files_hash: 'new-hash')
-      perform_enqueued_jobs
+    # This commit changes the tests, but is flagged as changing nothing important
+    assert_no_enqueued_jobs only: MandateJob do
+      exercise.update!(git_sha: 'cfd8cf31bb9c90fd9160c82db69556a47f7c2a54')
     end
+
+    assert_equal old_hash, exercise.git_important_files_hash
+    assert_equal 'cfd8cf31bb9c90fd9160c82db69556a47f7c2a54', exercise.git_sha
   end
 
-  test "does not enqueue head test runs job when git_important_files_hash changes when exercise's synced commit contains magic marker" do # rubocop:disable Layout/LineLength
-    exercise = create :practice_exercise, slug: 'satellite', git_sha: 'cfd8cf31bb9c90fd9160c82db69556a47f7c2a54'
+  test "solutions stay up to date through commits that don't need tests re-running, then go out of date" do
+    exercise = create :practice_exercise, slug: 'satellite', git_sha: '719afc21a32801f9c7e75ce75ebb5bbcdd025019',
+      git_important_files_hash: nil
+    solution = create(:practice_solution, exercise:)
 
-    Exercise::QueueSolutionHeadTestRuns.expects(:defer).never
+    # Flagged as changing nothing important
+    exercise.update!(git_sha: 'cfd8cf31bb9c90fd9160c82db69556a47f7c2a54')
+    refute solution.reload.out_of_date?
+    assert_equal 'cfd8cf31bb9c90fd9160c82db69556a47f7c2a54', solution.effective_git_sha
 
-    exercise.update!(git_important_files_hash: 'new-hash')
+    # Changes the tests
+    exercise.update!(git_sha: '13a73eb2f87254c30e7eea82a0f76f59111486aa')
+    assert solution.reload.out_of_date?
+    assert_equal '719afc21a32801f9c7e75ce75ebb5bbcdd025019', solution.effective_git_sha
+
+    # Only changes the docs. A solution started on the tests change stays up to date.
+    new_solution = create(:practice_solution, exercise:)
+    exercise.update!(git_sha: '87448759c3f447c0a20db660b278a628e299e602')
+    refute new_solution.reload.out_of_date?
+    assert solution.reload.out_of_date?
+  end
+
+  test "enqueues head test runs job when git_important_files_hash changes" do
+    exercise = create :practice_exercise, slug: 'satellite', git_sha: 'cfd8cf31bb9c90fd9160c82db69556a47f7c2a54',
+      git_important_files_hash: nil
+
+    assert_enqueued_with(job: MandateJob, args: [Exercise::QueueSolutionHeadTestRuns.name, exercise]) do
+      exercise.update!(git_sha: '13a73eb2f87254c30e7eea82a0f76f59111486aa')
+    end
   end
 
   test "does not enqueue head test runs job when git_important_files_hash does not change" do
@@ -147,34 +183,6 @@ class ExerciseTest < ActiveSupport::TestCase
     assert_no_enqueued_jobs only: MandateJob do
       exercise.update!(position: 2)
     end
-  end
-
-  test "recalculates important files hash with solutions when git_important_files_hash changes" do
-    git_sha = '0b04b8976650d993ecf4603cf7413f3c6b898eff'
-    exercise = create(:practice_exercise, git_sha:)
-
-    Exercise::ProcessGitImportantFilesChanged.expects(:defer).with(exercise, exercise.git_important_files_hash, git_sha,
-      exercise.slug).once
-
-    exercise.update!(git_important_files_hash: 'new-hash')
-  end
-
-  test "recalculates important files hash with solutions when git_important_files_hash changes when exercise's synced commit contains magic marker" do # rubocop:disable Layout/LineLength
-    git_sha = 'cfd8cf31bb9c90fd9160c82db69556a47f7c2a54'
-    exercise = create(:practice_exercise, slug: 'satellite', git_sha:)
-
-    Exercise::ProcessGitImportantFilesChanged.expects(:defer).with(exercise, exercise.git_important_files_hash, git_sha,
-      exercise.slug).once
-
-    exercise.update!(git_important_files_hash: 'new-hash')
-  end
-
-  test "does not recalculate important files hash with solutions when git_important_files_hash does not change" do
-    exercise = create :practice_exercise
-
-    Exercise::RecalculateImportantFilesHashWithSolutions.expects(:call).never
-
-    exercise.update!(position: 2)
   end
 
   test "updates track num_exercises when created" do

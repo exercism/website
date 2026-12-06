@@ -55,8 +55,8 @@ class Submission < ApplicationRecord
   end
 
   before_create do
-    self.git_slug = solution.git_slug
-    self.git_sha = solution.git_sha if git_sha.blank?
+    self.git_slug = solution.effective_git_slug
+    self.git_sha = solution.effective_git_sha if git_sha.blank?
     self.git_important_files_hash = solution.git_important_files_hash if self.git_important_files_hash.blank?
   end
 

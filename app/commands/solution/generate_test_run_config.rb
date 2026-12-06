@@ -19,12 +19,5 @@ class Solution::GenerateTestRunConfig
   delegate :track, to: :solution
 
   memoize
-  def exercise_repo
-    Git::Exercise.new(
-      solution.git_slug,
-      solution.git_type,
-      solution.git_sha,
-      repo_url: solution.track.repo_url
-    )
-  end
+  def exercise_repo = Git::Exercise.for_solution(solution)
 end

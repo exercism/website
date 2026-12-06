@@ -100,7 +100,7 @@ class API::SolutionsController < API::BaseController
   end
 
   def diff
-    files = Git::Exercise::GenerateDiffBetweenVersions.(@solution.exercise, @solution.git_slug, @solution.git_sha)
+    files = Git::Exercise::GenerateDiffBetweenVersions.(@solution.exercise, @solution.effective_git_slug, @solution.effective_git_sha)
 
     Solution::UpdateToLatestExerciseVersion.(@solution) if files.blank?
 

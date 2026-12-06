@@ -9,7 +9,7 @@ class Solution::ResolveDocsTest < ActiveSupport::TestCase
     @exercise = create :practice_exercise, slug: "bob"
     @repo = Git::Repository.new(repo_url: @exercise.track.repo_url)
     @old_sha = OLD_SHA
-    @solution = create :practice_solution, exercise: @exercise, git_sha: @old_sha
+    @solution = create :practice_solution, exercise: @exercise, git_sha: @old_sha, git_important_files_hash: "old-hash"
   end
 
   def publish!(git_sha, path, text)
@@ -76,8 +76,10 @@ class Solution::ResolveDocsTest < ActiveSupport::TestCase
     end
   end
 
-  test "an up to date solution is never flagged" do
-    @solution.update!(git_sha: @exercise.git_sha)
+  test "an up to date solution uses the latest docs and is never flagged" do
+    @solution.update!(git_important_files_hash: @exercise.git_important_files_hash)
+
+    assert_equal @exercise.git_sha, Solution::ResolveDocs.(@solution).git_exercise.send(:git_sha)
 
     with_published_translations({}) do
       I18n.with_locale(:hu) { refute @solution.docs_for_newer_version? }

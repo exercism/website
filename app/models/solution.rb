@@ -216,6 +216,13 @@ class Solution < ApplicationRecord
 
   def out_of_date? = git_important_files_hash != exercise.git_important_files_hash
 
+  # An exercise keeps its important files hash when a commit doesn't need tests
+  # re-running, so an up-to-date solution can store an older git sha than its
+  # exercise. Such a solution uses the exercise's latest files. An out-of-date
+  # solution stays on the version it stores until the student updates it.
+  def effective_git_sha = out_of_date? ? git_sha : exercise.git_sha
+  def effective_git_slug = out_of_date? ? git_slug : exercise.slug
+
   def external_mentoring_request_url
     Exercism::Routes.mentoring_external_request_url(public_uuid)
   end

@@ -280,9 +280,10 @@ class SerializeExerciseAssignmentTest < ActiveSupport::TestCase
     assert_empty serialized[:tasks]
   end
 
-  test "uses solution git sha instead of exercise sha" do
+  test "uses solution git sha instead of exercise sha for an out-of-date solution" do
     exercise = create :concept_exercise, slug: 'arrays', git_sha: '0913c69f21b3f81477337b259a21fb7278393bc1'
-    solution = create :concept_solution, exercise:, git_sha: 'ef19c86ee73dfbd3df8f3d49251008783a51de91'
+    solution = create :concept_solution, exercise:, git_sha: 'ef19c86ee73dfbd3df8f3d49251008783a51de91',
+      git_important_files_hash: 'old-hash'
 
     serialized = SerializeExerciseAssignment.(solution)
 

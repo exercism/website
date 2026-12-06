@@ -36,13 +36,13 @@ For 99% of the time this whole process is a no-op.
 
 # Automatically running HEAD tests.
 
-When an exercise is updated and the important files change, we want to run the latests test to see if the exercise still passes.
-This process is triggered via a `after_update_commit` in Exercise, which calls `Exercise::ProcessGitImportantFilesChanged`
+When an exercise moves to a new commit, we work out whether solutions need their tests re-running against it.
+This happens in a `before_update` in Exercise, which calls `Exercise::DetermineGitImportantFilesHash`.
 
-This command acts in a couple of different ways.
-The first is to look at whether the tests needs rerunning.
-By default, they always do as the `git_important_files_hash` has changed.
-(However, sometimes they don't - for example if the only changes are docs or the a maintainer has specifically said that they don't want to reurn the tests using the `[no important files changed]` flag in the commit.
+The exercise's `git_important_files_hash` identifies the last version whose tests mattered.
+If the important files changed in a way that could change test results, the exercise takes the hash of the new files.
+An `after_update_commit` in Exercise then calls `Exercise::QueueSolutionHeadTestRuns`.
+(Sometimes the tests don't need re-running, for example if the only changes are docs or a maintainer has specifically said that they don't want to rerun the tests using the `[no important files changed]` flag in the commit.
 See the next section for details on this).
 
 Presuming we're ploughing ahead, firstly, all solutions are marked out of date in the search index.
@@ -55,3 +55,12 @@ If the tests still pass, then we update the latest iteration and processed itera
 This also has the side effect (via `Solution::SyncLatestIterationHeadTestsStatus`) of calling `Solution::AutoUpdateToLatestExerciseVersion`, which updates the `git_sha` and `git_important_files_hash` on the submission.
 
 # Skipping head test runs
+
+If a commit doesn't need the tests re-running, the exercise keeps its `git_important_files_hash` and only its `git_sha` moves on.
+Solutions, submissions and test runs that store that hash still match the exercise, so they stay up to date and nothing is rewritten.
+
+These rows keep the `git_sha` they were created with.
+A solution that is up to date uses the exercise's latest files (`Solution#effective_git_sha` and `Solution#effective_git_slug`, which `Git::Exercise.for_solution` uses), and new submissions store those values.
+A solution that is out of date uses the `git_sha` and `git_slug` it stores until the student updates it.
+
+A test run takes its `git_important_files_hash` from the submission (for a run against the submission's own `git_sha`) or from the exercise (for a HEAD run), because the kept hash is not the hash of the files at that commit.

@@ -140,11 +140,6 @@ class Submission::TestRun::Process
   end
 
   memoize
-  def git_important_files_hash
-    Git::GenerateHashForImportantExerciseFiles.(exercise, git_sha:)
-  end
-
-  memoize
   def git_sha
     tooling_job.source["exercise_git_sha"]
   end

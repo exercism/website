@@ -113,6 +113,21 @@ class API::Forum::SearchControllerTest < API::BaseTestCase
     assert_equal({ "current_page" => 2, "total_count" => 2, "total_pages" => 2 }, response.parsed_body["meta"])
   end
 
+  test "reads filters in the query" do
+    setup_user
+    track = create :track, :random_slug
+    @newer.update!(track:)
+
+    get api_forum_search_path(q: "borrow checker track:#{track.slug}"), headers: @headers, as: :json
+    assert_equal([@newer.id], response.parsed_body["results"].map { |p| p.dig("thread", "id") })
+
+    get api_forum_search_path(q: "status:resolved"), headers: @headers, as: :json
+    assert_empty response.parsed_body["results"]
+
+    get api_forum_search_path(q: "track:#{track.slug}"), headers: @headers, as: :json
+    assert_equal([@newer.id], response.parsed_body["results"].map { |p| p.dig("thread", "id") })
+  end
+
   test "finds nothing without a query" do
     setup_user
 

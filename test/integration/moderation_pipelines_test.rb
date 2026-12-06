@@ -91,17 +91,14 @@ class ModerationPipelinesTest < ActionDispatch::IntegrationTest
     assert_equal 0, ModerationCheck.count
   end
 
-  test "if Jev is unavailable, the comment stays unchecked, a check is scheduled, and the next run completes it" do
+  test "if Jev is unavailable, the comment stays unchecked, the check fails for Sidekiq to retry, and the next run completes it" do
     jev_is_down
     comment = new_comment(untrusted_user)
-    enqueued_jobs.clear
 
-    Moderation::CheckContent.(record: comment)
+    assert_raises(Moderation::CheckWithJev::Unavailable) { Moderation::CheckContent.(record: comment) }
 
     assert comment.reload.moderation_unchecked_presume_unsafe?
     assert_equal ["unavailable"], ModerationCheck.where(record: comment).pluck(:result_status)
-    assert_equal 1, deferred_checks.size
-    assert deferred_checks.first["scheduled_at"].present?
 
     jev_says jev_passed
     Moderation::CheckContent.(record: comment)

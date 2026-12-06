@@ -12,25 +12,18 @@ class Moderation::UpdateUserStatusTest < ActiveSupport::TestCase
 
       user.reload
       assert user.disabled?
-      assert_equal Time.current, user.disabled_at
       action = ModerationAction.last
       assert_equal [actor, user, "disabled", "Card testing"], [action.actor, action.user, action.action, action.reason]
     end
   end
 
-  test "the system user puts a user in purgatory and the old columns follow" do
-    freeze_time do
-      user = create :user
-      system_user = create :user, :system
+  test "the system user puts a user in purgatory" do
+    user = create :user
+    system_user = create :user, :system
 
-      Moderation::UpdateUserStatus.(user, :purgatory, system_user, reason: "Spam")
+    Moderation::UpdateUserStatus.(user, :purgatory, system_user, reason: "Spam")
 
-      user.reload
-      assert user.in_purgatory?
-      assert_equal Time.current, user.shadow_banned_at
-      assert_equal system_user.id, user.shadow_banned_by_id
-      assert_nil user.disabled_at
-    end
+    assert user.reload.in_purgatory?
   end
 
   test "moderators cannot put a user in purgatory" do
@@ -60,19 +53,16 @@ class Moderation::UpdateUserStatusTest < ActiveSupport::TestCase
     Moderation::UpdateUserStatus.(user, :approved, create(:user), reason: "Known person")
 
     assert user.reload.moderation_approved?
-    assert_nil user.shadow_banned_at
     assert_equal "approved", ModerationAction.last.action
   end
 
-  test "clears the old columns when the status goes back to none" do
-    user = create :user, moderation_status: :disabled, disabled_at: Time.current
+  test "reverses a status back to none" do
+    user = create :user, moderation_status: :disabled
 
     Moderation::UpdateUserStatus.(user, :none, create(:user))
 
     user.reload
     assert user.moderation_none?
-    assert_nil user.disabled_at
-    assert_nil user.shadow_banned_at
     assert_equal "none", ModerationAction.last.action
   end
 

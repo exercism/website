@@ -1,5 +1,5 @@
 # The one place that changes the moderation status of a user.
-# It uses update_columns so that moderating never bumps updated_at.
+# It uses update_column so that moderating never bumps updated_at.
 class Moderation::UpdateUserStatus
   include Mandate
 
@@ -36,7 +36,7 @@ class Moderation::UpdateUserStatus
 
   # The user's trust level depends on their status, so it is worked out again after the change.
   def change_status!
-    user.update_columns(moderation_status: new_status, **legacy_columns)
+    user.update_column(:moderation_status, new_status)
     user.clear_trust_level!
   end
 
@@ -69,16 +69,6 @@ class Moderation::UpdateUserStatus
     Moderation::ReleaseNotifications.(user)
   end
 
-  # The old columns stay in step until a later release removes them,
-  # so the previous release still sees the right state if we roll back.
-  def legacy_columns
-    {
-      disabled_at: disabling? ? changed_at : nil,
-      shadow_banned_at: entering_purgatory? ? changed_at : nil,
-      shadow_banned_by_id: entering_purgatory? ? actor.id : nil
-    }
-  end
-
   def log_action! = ModerationAction.create!(actor:, user:, action: new_status, reason: reason.presence)
   def notify_moderators! = Moderation::NotifyModerators.()
   def content_items = ModerationItem.for_content.where(user:)
@@ -99,7 +89,4 @@ class Moderation::UpdateUserStatus
 
   memoize
   def new_status = status.to_s
-
-  memoize
-  def changed_at = Time.current
 end

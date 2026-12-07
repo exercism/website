@@ -1,6 +1,5 @@
 import React from 'react'
 import { GraphicalIcon } from '../common/GraphicalIcon'
-import { Title } from './header/Title'
 import { PANELS_MIN_WIDTH, PHONE_LAYOUT_QUERY } from './layout'
 import type { Props } from './Props'
 
@@ -122,7 +121,16 @@ function HeaderSkeleton({
         <GraphicalIcon icon="arrow-left" />
         {phone ? null : <span className="skeleton-box line" />}
       </span>
-      <Title trackTitle={track.title} exerciseTitle={exercise.title} />
+      {/* The editor's Title, with each piece of text as a bar */}
+      <div className="title">
+        <div className="track">
+          <span className="skeleton-ink">{track.title}</span>
+        </div>
+        <div className="divider">/</div>
+        <div className="exercise">
+          <span className="skeleton-ink">{exercise.title}</span>
+        </div>
+      </div>
       <div className="options">
         <span className="settings-btn">
           <GraphicalIcon icon="settings" />
@@ -159,7 +167,7 @@ function CodeSkeleton({
             key={file.filename}
             className={index === 0 ? 'c-tab selected' : 'c-tab'}
           >
-            {file.filename}
+            <span className="skeleton-ink">{file.filename}</span>
           </div>
         ))}
       </div>

@@ -1177,18 +1177,28 @@ body:has(#page-editor, .c-editor-skeleton) {
         white-space: pre-wrap;
         word-break: break-word;
         overflow-wrap: anywhere;
-        color: transparent;
+    }
 
-        & span {
-            @apply rounded-3;
-            background: linear-gradient(
-                    color-mix(in srgb, var(--textColor6) 20%, transparent),
-                    color-mix(in srgb, var(--textColor6) 20%, transparent)
-                )
-                center / 100% 10px no-repeat;
-            -webkit-box-decoration-break: clone;
-            box-decoration-break: clone;
-        }
+    /* Text shown as a bar: it is there in transparent ink, so it takes the
+       width and height of the real text, with a bar behind it. */
+    & .--text,
+    & .skeleton-ink {
+        color: transparent;
+    }
+    /* The title's own rule for the divider is more specific than this one */
+    & .title .divider {
+        color: transparent !important;
+    }
+    & .--text span,
+    & .skeleton-ink {
+        @apply rounded-3;
+        background: linear-gradient(
+                color-mix(in srgb, var(--textColor6) 20%, transparent),
+                color-mix(in srgb, var(--textColor6) 20%, transparent)
+            )
+            center / 100% 10px no-repeat;
+        -webkit-box-decoration-break: clone;
+        box-decoration-break: clone;
     }
 
     /* The buttons under the code: StuckButton, RunTestsButton and

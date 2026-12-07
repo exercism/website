@@ -301,7 +301,11 @@ class API::V1::SolutionsControllerTest < API::BaseTestCase
     ToolingJob::Create.expects(:call).with(anything, :analyzer, run_in_background: false)
 
     # Ensure test runner is called once, in the foreground, and not again in the background
-    ToolingJob::Create.expects(:call).with(anything, :test_runner, git_sha: "HEAD", run_in_background: false)
+    ToolingJob::Create.expects(:call).with(
+      anything, :test_runner,
+      git_sha: "HEAD", run_in_background: false,
+      context: { git_important_files_hash: exercise.git_important_files_hash }
+    )
 
     patch api_v1_solution_path(solution.uuid),
       params: { files: http_files },

@@ -103,6 +103,7 @@ module ReactComponents
       def iterations
         if discussion
           comment_counts = discussion.posts.
+            reorder(nil).
             group(:iteration_id, :seen_by_student).
             count
         else

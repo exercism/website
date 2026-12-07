@@ -12,7 +12,7 @@ class User::AuthenticateFromOmniauth
     user = User.find_by(provider: auth.provider, uid: auth.uid)
     return nil unless user
 
-    if user.email.ends_with?("@users.noreply.github.com")
+    if user.email.ends_with?("@users.noreply.github.com") && github_email_available?
       user.email = auth.info.email
       user.skip_reconfirmation!
       user.save!
@@ -84,6 +84,12 @@ class User::AuthenticateFromOmniauth
   end
 
   private
+  # If another Exercism account already uses the GitHub email address,
+  # the user keeps their noreply address and still signs in.
+  def github_email_available?
+    auth.info.email.present? && !User.where(email: auth.info.email).exists?
+  end
+
   def handle
     attempt = auth.info.nickname
     attempt = "#{auth.info.nickname}-#{SecureRandom.random_number(10_000)}" while User.where(handle: attempt).exists?

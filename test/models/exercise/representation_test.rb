@@ -208,4 +208,20 @@ class Exercise::RepresentationTest < ActiveSupport::TestCase
 
     assert_equal submission.analyzer_feedback, representation.analyzer_feedback
   end
+
+  test "first_submitted_at comes from the oldest solution's published iteration" do
+    solution = create :practice_solution, :published
+    iteration = create(:iteration, solution:)
+    solution.update!(published_iteration: iteration)
+    representation = create :exercise_representation, oldest_solution: solution, created_at: 1.year.ago
+
+    assert_equal iteration.created_at, representation.first_submitted_at
+  end
+
+  test "first_submitted_at falls back to the representation's date when the oldest solution has no published iterations" do
+    solution = create :practice_solution
+    representation = create :exercise_representation, oldest_solution: solution, created_at: 1.year.ago
+
+    assert_equal representation.created_at, representation.first_submitted_at
+  end
 end

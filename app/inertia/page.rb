@@ -151,6 +151,16 @@ class Inertia::Page
 
   def raw_keys(value) = RawKeys.new(value)
 
+  # A prop worked out only if the response includes it, so a partial reload
+  # that asks for other props skips it. For example,
+  # posts: computed { serialize(posts) }. A plain lambda won't work here,
+  # because inertia_rails runs it on the controller, so it can't reach the
+  # page object's methods. This runs the block on the page object.
+  def computed(&block)
+    page = self
+    -> { page.instance_exec(&block) }
+  end
+
   # Every string under a locale scope, as a hash for props. The English strings
   # give the list of keys, and each one goes through t() on its own in the
   # current locale. A key missing from a translation behaves as it does in a

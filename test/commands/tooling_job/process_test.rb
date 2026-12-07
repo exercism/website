@@ -95,4 +95,22 @@ class ToolingJob::ProcessTest < ActiveSupport::TestCase
     assert_equal 1, Submission::Analysis.where(tooling_job_id: job.id).count
     assert_nil Exercism.redis_tooling_client.get("job:#{job.id}")
   end
+
+  test "does nothing if the job has already been processed" do
+    submission = create :submission
+    job = create_test_runner_job!(submission, execution_status: 200, results: { 'status' => 'pass' })
+
+    # The first delivery finishes and deletes the job's data before the
+    # orchestrator sends the job again
+    ToolingJob::Process.(job.id)
+    ToolingJob::Process.(job.id)
+
+    assert_equal 1, Submission::TestRun.where(tooling_job_id: job.id).count
+  end
+
+  test "does nothing if the job never existed" do
+    ToolingJob::DeleteFromEFS.expects(:defer).never
+
+    ToolingJob::Process.(SecureRandom.compact_uuid)
+  end
 end

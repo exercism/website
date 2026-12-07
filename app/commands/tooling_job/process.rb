@@ -4,6 +4,12 @@ class ToolingJob::Process
   initialize_with :id
 
   def call
+    # Once a job is processed, its data is deleted. If the orchestrator tells
+    # us about the job again after that (for example because our first reply
+    # was slow), there is nothing left to do, so the request succeeds and the
+    # orchestrator stops retrying.
+    return unless job
+
     # This is deferred because it's cleanup rather than part of processing -
     # nothing below reads from EFS. It's an rm_rf over NFS, so every file is a
     # network round trip, and there's no reason for the request to wait for it.
@@ -29,5 +35,9 @@ class ToolingJob::Process
   memoize
   def job
     Exercism::ToolingJob.find(id)
+  rescue TypeError
+    # ToolingJob.find raises a TypeError when the job's data has gone, because
+    # it parses nil as JSON.
+    nil
   end
 end

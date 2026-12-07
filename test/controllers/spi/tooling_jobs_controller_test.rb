@@ -11,4 +11,10 @@ class SPI::ToolingJobsControllerTest < ActionDispatch::IntegrationTest
 
     patch spi_tooling_job_path(id)
   end
+
+  test "update succeeds for a job that has already been processed" do
+    patch spi_tooling_job_path(SecureRandom.compact_uuid)
+
+    assert_response :no_content
+  end
 end

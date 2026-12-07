@@ -46,6 +46,9 @@ export type TooltipProps = {
   open?: boolean
   closeDuration?: number
   arrow?: boolean
+  // The arrow's colours. A stroke outlines the arrow, for a tooltip with a
+  // border, and the arrow then overlaps that border so it joins the tooltip.
+  arrowColors?: { fill: string; stroke?: string }
   // Called with the tooltip element when it opens and each time its content
   // changes, such as when fetched HTML arrives.
   onContentChange?: (element: HTMLElement) => void
@@ -72,6 +75,12 @@ const SHIFT: Record<Side, string> = {
 const ARROW_PATH =
   'M0 16s1.796-.013 4.67-3.615C5.851 10.9 6.93 10.006 8 10c1.07-.006 2.148.887 3.343 2.385C14.233 16.005 16 16 16 16H0z'
 
+// The same colours as .c-generic-tooltip.
+const GENERIC_ARROW_COLORS = {
+  fill: 'var(--backgroundColorA)',
+  stroke: 'var(--borderColorTooltip)',
+}
+
 export const Tooltip = ({
   content,
   children,
@@ -83,6 +92,7 @@ export const Tooltip = ({
   open: controlledOpen,
   closeDuration = CLOSE_DURATION,
   arrow = false,
+  arrowColors = GENERIC_ARROW_COLORS,
   onContentChange,
 }: TooltipProps): JSX.Element => {
   const [uncontrolledOpen, setUncontrolledOpen] = useState(false)
@@ -157,7 +167,14 @@ export const Tooltip = ({
               width={16}
               height={6}
               d={ARROW_PATH}
-              fill="var(--textColor1-no-dark)"
+              fill={arrowColors.fill}
+              stroke={arrowColors.stroke}
+              strokeWidth={arrowColors.stroke ? 1 : 0}
+              style={
+                arrowColors.stroke
+                  ? { [context.placement.split('-')[0]]: 'calc(100% - 1px)' }
+                  : undefined
+              }
             />
           ) : null}
         </div>

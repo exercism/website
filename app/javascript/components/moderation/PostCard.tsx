@@ -1,11 +1,12 @@
 import React from 'react'
 import { Avatar } from '@/components/common/Avatar'
 import { fromNow } from '@/utils/time'
+import { LocalTime } from '@/inertia/BrowserOnly'
 import { useModerationAction } from '@/hooks/moderation/use-moderation-action'
 import { ActionButton } from './ActionButton'
 import { ContextLink } from './ContextLink'
 import { Reason } from './Reason'
-import { formatDate } from './copy'
+import { DATE_WIDTH, FROM_NOW_WIDTH, formatDate } from './copy'
 import type { PostToCheck } from './types'
 
 // One post that waits for a moderator's decision.
@@ -21,9 +22,23 @@ export function PostCard({ post }: { post: PostToCheck }): JSX.Element {
           <a href={author.links.profile} className="handle">
             {author.handle}
           </a>
+          {/* .meta is a flex row, so the sentence goes in one span to keep
+              the row's gaps out of it. */}
           <span className="meta">
-            Posted {formatDate(post.postedAt)}, flagged{' '}
-            {fromNow(post.flaggedAt)}
+            <span>
+              Posted{' '}
+              <LocalTime
+                dateTime={post.postedAt}
+                format={formatDate}
+                width={DATE_WIDTH}
+              />
+              , flagged{' '}
+              <LocalTime
+                dateTime={post.flaggedAt}
+                format={fromNow}
+                width={FROM_NOW_WIDTH}
+              />
+            </span>
           </span>
         </div>
         <ContextLink url={post.links.context} />

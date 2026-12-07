@@ -101,7 +101,9 @@ test('describes a user in purgatory and why they are there', () => {
     '/profiles/bob'
   )
   expect(screen.getByText('Bob')).toBeInTheDocument()
-  expect(screen.getByText(/^In purgatory, /)).toBeInTheDocument()
+  expect(screen.getByText(/^In purgatory,/)).toHaveTextContent(
+    /^In purgatory, \S/
+  )
   expect(screen.getByText('Aug 2023')).toBeInTheDocument()
   expect(screen.getByText('Untrusted')).toBeInTheDocument()
   expect(screen.getByText('1,200')).toBeInTheDocument()
@@ -111,13 +113,13 @@ test('describes a user in purgatory and why they are there', () => {
   expect(
     screen.getByText('Mentoring post to alice on Ruby: Two Fer')
   ).toBeInTheDocument()
-  expect(screen.getByText('Posted 2 Dec 2026')).toBeInTheDocument()
+  expect(screen.getByText('Posted')).toHaveTextContent(/^Posted 2 Dec 2026$/)
   expect(screen.getByText('Buy cheap essays')).toBeInTheDocument()
   expect(screen.getByText('1 other recent post')).toBeInTheDocument()
   expect(screen.getByText('Nice solution')).toBeInTheDocument()
   expect(
-    screen.getByText('3 Dec 2026: Put in purgatory by exercism-bot')
-  ).toBeInTheDocument()
+    screen.getByText(': Put in purgatory by exercism-bot')
+  ).toHaveTextContent(/^3 Dec 2026: Put in purgatory by exercism-bot$/)
   expect(
     screen.queryByRole('button', { name: 'Dismiss Flag' })
   ).not.toBeInTheDocument()
@@ -126,7 +128,7 @@ test('describes a user in purgatory and why they are there', () => {
 test('describes a flagged user, who can be dismissed', () => {
   render(<UserCard user={flagged} />)
 
-  expect(screen.getByText(/^Flagged, /)).toBeInTheDocument()
+  expect(screen.getByText(/^Flagged,/)).toHaveTextContent(/^Flagged, \S/)
   expect(
     screen.getByText(
       "First reply to alice's mentoring request on Ruby: Two Fer"

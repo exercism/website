@@ -264,6 +264,7 @@
     --borderColorTracksListV3: var(--textColor2);
     /* textColor1 and textColor2 has different dark-themes */
     --textColor1: var(--c-130B43);
+    --borderColorTooltip: #e2e0f0;
     --textColor1-no-dark: var(--c-130B43);
     --textColor2: var(--c-130B43);
     --textColor3: var(--c-26282D);
@@ -538,6 +539,7 @@ body.namespace-.controller-insiders.theme-light,
     /* --borderColor7: var(--c-533F56); */
     --textColor1: #f0f3f9;
     /* --textColor1: var(--c-FFFFFF); */
+    --borderColorTooltip: #5f5980;
     --textColor1-no-dark: var(--c-130B43);
     --textColor2: var(--c-F0F3F9); /* Confirmed */
     /* same as buttonBorderColor1 for now */

@@ -55,4 +55,21 @@ class API::SettingsControllerTest < API::BaseTestCase
     assert_equal expected, JSON.parse(response.body, symbolize_names: true)
     assert_nil @current_user.profile.reload.linkedin
   end
+
+  test "sudo_update asks the user to set a password if the account has none" do
+    setup_user
+    @current_user.update_column(:encrypted_password, "not-a-bcrypt-hash")
+
+    patch sudo_update_api_settings_path(user: { sudo_password: 'password', handle: 'new-handle' }),
+      headers: @headers, as: :json
+
+    assert_response :bad_request
+    expected = { error: {
+      type: "password_not_set",
+      message: I18n.t('api.errors.password_not_set')
+    } }
+    actual = JSON.parse(response.body, symbolize_names: true)
+    assert_equal expected, actual
+    refute_equal 'new-handle', @current_user.reload.handle
+  end
 end

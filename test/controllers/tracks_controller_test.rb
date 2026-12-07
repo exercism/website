@@ -17,6 +17,33 @@ class TracksControllerTest < ActionDispatch::IntegrationTest
     assert_template "tracks/index"
   end
 
+  test "index: ignores the status filter for a signed-out visitor" do
+    create :track
+
+    get tracks_url(status: "joined")
+
+    assert_response :ok
+    assert_template "tracks/index"
+  end
+
+  test "index: ignores an unknown status filter" do
+    sign_in!
+    create :track
+
+    get tracks_url(status: "foobar")
+
+    assert_response :ok
+    assert_template "tracks/index"
+  end
+
+  test "show: 406s for a signed-out visitor asking for JSON" do
+    track = create :track, active: true
+
+    get track_url(track), headers: { "Accept" => "application/json" }
+
+    assert_response :not_acceptable
+  end
+
   test "show: 404s silently for missing track" do
     get track_url('foobar')
 

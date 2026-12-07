@@ -51,4 +51,18 @@ class Admin::ExperimentalEditorsControllerTest < ActionDispatch::IntegrationTest
     assert_response :ok
     assert UserTrack.exists?(user:, track:)
   end
+
+  test "show - redirects with a message if the exercise is locked" do
+    track = create :track, slug: "jq"
+    exercise = create(:practice_exercise, track:, slug: "bob")
+    user = create :user, :maintainer
+    sign_in!(user)
+    UserTrack.any_instance.stubs(:exercise_unlocked?).with(exercise).returns(false)
+
+    get admin_experimental_editor_path("jq", "bob")
+
+    assert_redirected_to admin_experimental_editors_path
+    assert_match "locked", flash[:alert]
+    refute Solution.exists?(user:, exercise:)
+  end
 end

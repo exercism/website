@@ -60,4 +60,15 @@ class Mentor::Request::CreateTest < ActiveSupport::TestCase
     assert_equal track, metric.track
     assert_equal user, metric.user
   end
+
+  test "raises if the comment is blank" do
+    user = create :user
+    solution = create(:practice_solution, user:)
+    create :user_track, user:, track: solution.track
+
+    assert_raises MentorRequestCommentBlankError do
+      Mentor::Request::Create.(solution, "  ")
+    end
+    assert_equal 0, Mentor::Request.count
+  end
 end

@@ -37,6 +37,9 @@ module Admin
 
       @solution = Solution.find_by(user: current_user, exercise: @exercise) ||
                   Solution::Create.(current_user, @exercise)
+    rescue ExerciseLockedError
+      redirect_to admin_experimental_editors_path,
+        alert: "#{@exercise.title} is locked for you on the #{@track.title} track. Unlock it there first, then open it here."
     end
   end
 end

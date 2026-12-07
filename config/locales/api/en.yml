@@ -44,6 +44,8 @@ en:
 
       mentor_request_not_found: "The mentor request was not found"
       mentor_request_locked: "This mentor request is locked by someone else."
+      mentor_request_lock_limit_reached: "You already have the maximum number of mentor requests locked. Finish or release one before starting another."
+      mentor_request_comment_blank: "Please tell your mentor what you would like help with."
       mentor_first_post_flagged: "This needs a moderator's review"
       moderation_already_handled: "Someone has already dealt with this."
       moderation_item_about_user: "Approve or disable the user instead."
@@ -63,6 +65,7 @@ en:
       failed_validations: "Unable to save the resource"
       scratchpad_page_not_found: "The scratchpad page could not be found"
       incorrect_password: "Incorrect password"
+      password_not_set: 'Your account has no password yet. To set one, sign out and use "Forgot your password?" on the sign-in page.'
       passwords_dont_match: "Passwords don't match"
       invalid_locale: "That is not a language we serve"
       invalid_avatar_format: "Your profile picture must be a PNG, JPEG, GIF or WebP image"

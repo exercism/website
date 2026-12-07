@@ -7,6 +7,10 @@ class API::SettingsController < API::BaseController
   end
 
   def sudo_update
+    # Devise raises BCrypt::Errors::InvalidHash when it checks a password
+    # against an account that has no valid password hash.
+    return render_400(:password_not_set) unless BCrypt::Password.valid_hash?(current_user.encrypted_password)
+
     unless current_user.valid_password?(params.dig(:user, :sudo_password))
       Rails.logger.debug "Wrong password"
 

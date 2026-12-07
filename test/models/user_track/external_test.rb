@@ -6,6 +6,7 @@ class UserTrack::ExternalTest < ActiveSupport::TestCase
     assert ut.external?
     assert_empty ut.learnt_concepts
     refute ut.maintainer?
+    refute ut.mentoring_unlocked?
 
     assert ut.exercise_unlocked?(nil)
     refute ut.exercise_completed?(nil)

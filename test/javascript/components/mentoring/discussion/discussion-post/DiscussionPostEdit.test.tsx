@@ -12,14 +12,17 @@ test('prefills form with previous value', async () => {
   render(
     <DiscussionPostEdit
       item={createDiscussionPost({ contentMarkdown: '# Hello' })}
-      onSuccess={jest.fn()}
+      onUpdate={jest.fn()}
       onCancel={jest.fn()}
     />
   )
 
   await waitFor(() => {
     // eslint-disable-next-line testing-library/no-node-access -- the editor's value can only be read through the CodeMirror instance on its root element
-    const editor = document.querySelector('.CodeMirror').CodeMirror
+    const wrapper = document.querySelector('.CodeMirror') as HTMLElement & {
+      CodeMirror: { getValue: () => string }
+    }
+    const editor = wrapper.CodeMirror
     expect(editor.getValue()).toEqual('# Hello')
   })
 })

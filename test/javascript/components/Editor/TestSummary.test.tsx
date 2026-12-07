@@ -16,7 +16,7 @@ test('shows test details', async () => {
     index: 2,
   }
 
-  render(<TestSummary test={test} />)
+  render(<TestSummary test={test} defaultOpen={false} language="javascript" />)
   fireEvent.click(screen.getByText('first test'))
 
   expect(screen.getByText('Test 2')).toBeVisible()
@@ -35,7 +35,7 @@ test('hides output', async () => {
     outputHtml: '',
   }
 
-  render(<TestSummary test={test} />)
+  render(<TestSummary test={test} defaultOpen={false} language="javascript" />)
   fireEvent.click(screen.getByText('first test'))
 
   expect(screen.queryByText('Your Output')).not.toBeInTheDocument()
@@ -52,7 +52,7 @@ test('hides message', async () => {
     messageHtml: '',
   }
 
-  render(<TestSummary test={test} />)
+  render(<TestSummary test={test} defaultOpen={false} language="javascript" />)
   fireEvent.click(screen.getByText('first test'))
 
   expect(screen.queryByText('Test Error')).not.toBeInTheDocument()
@@ -69,7 +69,7 @@ test('shows Test Error header for message when tests errored', async () => {
     messageHtml: 'Unable to run code',
   }
 
-  render(<TestSummary test={test} />)
+  render(<TestSummary test={test} defaultOpen={false} language="javascript" />)
   fireEvent.click(screen.getByText('first test'))
 
   expect(screen.getByText('Test Error')).toBeInTheDocument()
@@ -86,7 +86,7 @@ test('shows Test Failure header for message when tests failed', async () => {
     messageHtml: 'expected 2',
   }
 
-  render(<TestSummary test={test} />)
+  render(<TestSummary test={test} defaultOpen={false} language="javascript" />)
   fireEvent.click(screen.getByText('first test'))
 
   expect(screen.getByText('Test Failure')).toBeInTheDocument()
@@ -103,7 +103,7 @@ test('shows message without a header when tests passed', async () => {
     messageHtml: 'all good',
   }
 
-  render(<TestSummary test={test} />)
+  render(<TestSummary test={test} defaultOpen={false} language="javascript" />)
   fireEvent.click(screen.getByText('first test'))
 
   expect(screen.getByText('all good')).toBeInTheDocument()

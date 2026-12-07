@@ -8,7 +8,11 @@ import '@testing-library/jest-dom/extend-expect'
 
 // Component
 import { default as ConceptMap } from '@/components/concept-map/ConceptMap'
-import { IConceptMap } from '@/components/concept-map/concept-map-types'
+import {
+  ExerciseData,
+  IConceptMap,
+} from '@/components/concept-map/concept-map-types'
+import { ExerciseStatus } from '@/components/types'
 
 describe('<ConceptMap />', () => {
   test('renders empty component', async () => {
@@ -17,7 +21,7 @@ describe('<ConceptMap />', () => {
       levels: [[]],
       connections: [],
       status: {},
-      exercisesData: [],
+      exercisesData: {},
     }
 
     renderConceptMap(config)
@@ -33,7 +37,7 @@ describe('<ConceptMap />', () => {
       connections: [],
       status: { test: 'available' },
       exercisesData: {
-        test: [{ status: 'available' }],
+        test: [exercise('available')],
       },
     }
 
@@ -54,7 +58,7 @@ describe('<ConceptMap />', () => {
       connections: [],
       status: { test: 'mastered' },
       exercisesData: {
-        test: [{ status: 'completed' }],
+        test: [exercise('completed')],
       },
     }
 
@@ -73,7 +77,7 @@ describe('<ConceptMap />', () => {
       connections: [],
       status: { testTest: 'mastered' },
       exercisesData: {
-        testTest: [{ status: 'completed' }],
+        testTest: [exercise('completed')],
       },
     }
 
@@ -97,8 +101,8 @@ describe('<ConceptMap />', () => {
       ],
       status: { test1: 'mastered', test2: 'available' },
       exercisesData: {
-        testA: [{ status: 'completed' }],
-        testB: [{ status: 'available' }],
+        testA: [exercise('completed')],
+        testB: [exercise('available')],
       },
     }
 
@@ -127,6 +131,16 @@ const concept = (conceptSlug: string) => {
     name: slugToTitleCase(conceptSlug),
     webUrl: `link-for-${conceptSlug}`,
     tooltipUrl: `tooltip-link-for${conceptSlug}`,
+  }
+}
+
+const exercise = (status: ExerciseStatus): ExerciseData => {
+  return {
+    url: 'link-for-exercise',
+    slug: 'exercise',
+    tooltipUrl: 'tooltip-link-for-exercise',
+    status,
+    type: 'concept',
   }
 }
 

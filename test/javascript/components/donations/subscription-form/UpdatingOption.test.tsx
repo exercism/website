@@ -7,7 +7,7 @@ import { TestQueryCache } from '../../../support/TestQueryCache'
 
 const renderOption = () =>
   render(
-    <TestQueryCache queryClient={null}>
+    <TestQueryCache>
       <UpdatingOption
         amount={currency(10)}
         updateLink="/update"

@@ -4,7 +4,7 @@ export function generateAccumulatedData(rawData: { [key: string]: number }): {
   keys: string[]
   dateMap: DateMap
 } {
-  const array = []
+  const array: number[] = []
   const dateMap: DateMap = {}
   const values = Object.values(rawData)
   const keys = Object.keys(rawData)

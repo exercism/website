@@ -13,6 +13,7 @@ test('closes reset button modal when clicking on cancel', async () => {
       links={{
         repo: 'something',
         documentation: 'something',
+        buildStatus: 'something',
         activateLearningMode: 'something',
         activatePracticeMode: 'something',
         reset: 'something',
@@ -39,6 +40,7 @@ test('closes leave modal when clicking on cancel', async () => {
       links={{
         repo: 'something',
         documentation: 'something',
+        buildStatus: 'something',
         activateLearningMode: 'something',
         activatePracticeMode: 'something',
         reset: 'something',
@@ -64,6 +66,7 @@ test('closes leave modal when clicking on cancel in the leave + reset form', asy
       links={{
         repo: 'something',
         documentation: 'something',
+        buildStatus: 'something',
         activateLearningMode: 'something',
         activatePracticeMode: 'something',
         reset: 'something',

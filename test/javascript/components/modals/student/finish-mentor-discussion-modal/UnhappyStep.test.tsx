@@ -1,12 +1,17 @@
 import React from 'react'
 import { render, screen } from '@testing-library/react'
+import type { MentorReport } from '../../../../../../app/javascript/components/modals/student/FinishMentorDiscussionModal'
 import { UnhappyStep } from '../../../../../../app/javascript/components/modals/student/finish-mentor-discussion-modal/UnhappyStep'
 
 test('shows message when a report is sent', async () => {
   const links = {
     exercise: '',
   }
-  const report = { report: true, requeue: true }
+  const report: MentorReport = {
+    report: true,
+    requeue: true,
+    reason: 'other',
+  }
 
   render(<UnhappyStep report={report} links={links} />)
 
@@ -17,7 +22,11 @@ test('shows message when a solution is requeued', async () => {
   const links = {
     exercise: '',
   }
-  const report = { report: false, requeue: true }
+  const report: MentorReport = {
+    report: false,
+    requeue: true,
+    reason: 'other',
+  }
 
   render(<UnhappyStep report={report} links={links} />)
 
@@ -32,7 +41,11 @@ test('shows message when a report is not submitted and a solution is not requeue
   const links = {
     exercise: '',
   }
-  const report = { report: false, requeue: false }
+  const report: MentorReport = {
+    report: false,
+    requeue: false,
+    reason: 'other',
+  }
 
   render(<UnhappyStep report={report} links={links} />)
 

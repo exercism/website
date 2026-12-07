@@ -49,7 +49,6 @@ dayjs.locale(
       future: 'in %s',
       past: '%s ago',
       s: NOW,
-      ss: NOW,
       m: '1m',
       mm: '%dm',
       h: '1h',
@@ -62,7 +61,7 @@ dayjs.locale(
       yy: '%dy',
     },
   },
-  null,
+  undefined,
   true
 )
 
@@ -114,12 +113,11 @@ function numeralLocaleFor(locale: string): string {
       plural
     )
     if (form) {
-      // @ts-expect-error -- indexed by the unit keys above, which are all valid.
       relativeTime[singular] = form
     }
   })
 
-  dayjs.locale({ ...base, name, relativeTime }, null, true)
+  dayjs.locale({ ...base, name, relativeTime }, undefined, true)
   numeralLocales.set(locale, name)
 
   return name

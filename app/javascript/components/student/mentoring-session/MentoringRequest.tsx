@@ -6,7 +6,7 @@ import {
   MentorSessionRequest as Request,
   MentorSessionTrack as Track,
   MentorSessionExercise as Exercise,
-  DiscussionLinks,
+  MentoringSessionLinks,
 } from '@/components/types'
 import { Video } from '../MentoringSession'
 
@@ -26,7 +26,7 @@ export const MentoringRequest = ({
   request?: Request
   latestIteration: Iteration
   videos: Video[]
-  links: DiscussionLinks
+  links: MentoringSessionLinks
   onCreate: (mentorRequest: Request) => void
 }): JSX.Element => {
   return request ? (

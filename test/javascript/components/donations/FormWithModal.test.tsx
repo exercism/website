@@ -14,7 +14,10 @@ jest.mock('@/hooks/use-track-payment-prompt', () => ({
 test('renders and records the payment prompt', () => {
   render(
     <FormWithModal
-      request={{ endpoint: '/api/v2/payments/subscriptions/current' }}
+      request={{
+        endpoint: '/api/v2/payments/subscriptions/current',
+        options: {},
+      }}
       links={{
         success: '/donated',
         settings: '/settings/donations',

@@ -7,12 +7,14 @@ import { Exercise } from '../../../../../app/javascript/components/types'
 test('renders recommended when exercise is recommended', async () => {
   const exercise: Exercise = {
     slug: 'lasagna',
+    type: 'practice',
     title: "Lucian's Luscious Lasagna",
     iconUrl: 'https://exercism.test/exercise_icon',
     blurb: 'Tasty exercise',
     difficulty: 'easy',
     isUnlocked: true,
     isRecommended: true,
+    isExternal: false,
     links: {
       self: 'https://exercism.test/exercise',
     },
@@ -32,12 +34,14 @@ test('renders recommended when exercise is recommended', async () => {
 test('renders available when exercise is available', async () => {
   const exercise: Exercise = {
     slug: 'lasagna',
+    type: 'practice',
     title: "Lucian's Luscious Lasagna",
     iconUrl: 'https://exercism.test/exercise_icon',
     blurb: 'Tasty exercise',
     difficulty: 'easy',
     isUnlocked: true,
     isRecommended: false,
+    isExternal: false,
     links: {
       self: 'https://exercism.test/exercise',
     },
@@ -57,12 +61,17 @@ test('renders available when exercise is available', async () => {
 test('renders locked when exercise is locked', async () => {
   const exercise: Exercise = {
     slug: 'lasagna',
+    type: 'practice',
     title: "Lucian's Luscious Lasagna",
     iconUrl: 'https://exercism.test/exercise_icon',
     blurb: 'Tasty exercise',
     difficulty: 'easy',
     isUnlocked: false,
     isRecommended: false,
+    isExternal: false,
+    links: {
+      self: 'https://exercism.test/exercise',
+    },
   }
 
   const { container } = render(

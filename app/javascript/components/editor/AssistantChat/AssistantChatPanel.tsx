@@ -66,7 +66,6 @@ function AssistantChatContent({
                 messages={chat.messages}
                 currentResponse=""
                 status="idle"
-                config={config}
               />
               <UpsellContent hasHistory config={config} />
             </>

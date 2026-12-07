@@ -30,14 +30,6 @@ declare module 'reconnecting-websocket' {
   export = ReconnectingWebsocket
 }
 
-interface Fonts {
-  ready: Promise<void>
-}
-
-interface Document {
-  fonts: Fonts
-}
-
 interface Window {
   turboLoaded: boolean
 }
@@ -50,13 +42,6 @@ declare module '@exercism/twine2-story-format/src/story' {
 }
 
 declare module 'highlightjs-sap-abap' {
-  import { LanguageFn } from 'highlight.js'
-  const setup: LanguageFn
-
-  export default setup
-}
-
-declare module 'highlightjs-cobol' {
   import { LanguageFn } from 'highlight.js'
   const setup: LanguageFn
 
@@ -131,4 +116,14 @@ declare module 'highlightjs-jq' {
 declare module '*.module.css' {
   const classes: { readonly [className: string]: string }
   export default classes
+}
+
+// Stylesheets imported for their side effects, which esbuild bundles
+declare module '*.css'
+
+// Written by lib/generate_js_config.rb when the app boots, so it isn't
+// committed and may be missing when tsc runs
+declare module '*/.config/manifest.json' {
+  const manifest: Record<string, string>
+  export default manifest
 }

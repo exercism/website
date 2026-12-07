@@ -28,7 +28,7 @@ module ViewComponents
       return html if user_signed_in?
 
       # Cache the header for signed-out users to improve performance
-      cache_key = "site-header-6/#{TranslationRepo.cache_key}/#{Site::Settings.forum_enabled?}"
+      cache_key = "site-header-7/#{TranslationRepo.cache_key}/#{Site::Settings.forum_enabled?}"
       Rails.cache.fetch(cache_key, expires_in: 1.day) do
         html
       end
@@ -51,9 +51,9 @@ module ViewComponents
       return tag.span("") if current_user.current_subscription
       return tag.span("") if current_user.donated_in_last_35_days?
 
-      link_to(Exercism::Routes.insiders_path, class: "announcement-bar md:block hidden") do
+      link_to(Exercism::Routes.insiders_path, class: "announcement-bar") do
         tag.div(class: "lg-container") do
-          tag.span("👋", class: 'emoji me-6') +
+          tag.span("👋", class: 'emoji') +
             tag.span(I18n.t("components.site_header.announcement_bar.donation_ask")) +
             tag.strong(I18n.t("components.site_header.announcement_bar.donation_ask_link_text"))
         end
@@ -61,9 +61,9 @@ module ViewComponents
     end
 
     def maintenance_announcement_bar
-      tag.div(class: "announcement-bar md:block hidden") do
+      tag.div(class: "announcement-bar") do
         tag.div(class: "lg-container") do
-          tag.span("⚠️", class: 'emoji me-6') +
+          tag.span("⚠️", class: 'emoji') +
             tag.span(I18n.t("components.site_header.announcement_bar.maintenance",
               count: Site::Settings.maintenance_banner_minutes))
         end
@@ -71,9 +71,9 @@ module ViewComponents
     end
 
     def jiki_announcement_bar
-      link_to(Jiki.url(medium: "announcement_bar"), class: "announcement-bar md:block hidden") do
+      link_to(Jiki.url(medium: "announcement_bar"), class: "announcement-bar") do
         tag.div(class: "lg-container") do
-          tag.span("👋", class: 'emoji me-6') +
+          tag.span("👋", class: 'emoji') +
             tag.span(I18n.t("components.site_header.announcement_bar.jiki")) +
             tag.strong(I18n.t("components.site_header.announcement_bar.jiki_link_text"))
         end
@@ -81,7 +81,7 @@ module ViewComponents
     end
 
     def logo
-      link_to Exercism::Routes.root_path, class: "exercism-link xl:block", "data-turbo-frame": "tf-main" do
+      link_to Exercism::Routes.root_path, class: "exercism-link", "data-turbo-frame": "tf-main" do
         # The name alone, or the face alone where there is no room for the name.
         safe_join([
                     icon("exercism-text", "Exercism", css_class: "wordmark"),

@@ -26,12 +26,12 @@ class Rack::Attack::Request
   memoize
   def normalised_path = path.squeeze("/")
 
+  # Requests are counted per route, so calls to the same route with different
+  # params share one count. If there is a user (from the API token or the session),
+  # each user has their own count, whichever IP they use. Otherwise the count is per
+  # client_ip, because ip can be a Cloudflare address shared by many users.
   def throttle_key
-    # Throttle on the route name to prevent calls to the same route
-    # but with different params being counted separately.
-    # Unauthenticated requests are keyed on client_ip, because ip can be a
-    # Cloudflare address shared by many users.
-    "#{routed_to}|#{request_method}|#{http_auth_token || client_ip}"
+    "#{routed_to}|#{request_method}|#{user_id ? "user:#{user_id}" : client_ip}"
   end
 
   def http_auth_token
@@ -162,7 +162,11 @@ api_non_get_limit_proc = proc do |req|
   5
 end
 
-Rack::Attack.throttle("API - GET solution files", limit: 20, period: 1.minute) do |req|
+# Trusted users get higher limits. Rack::Attack only works out a limit for requests
+# that its throttle counts, so only these requests pay for looking up the user's trust.
+with_user_multiplier = ->(limit) { proc { |req| limit.(req) * req.rate_limit_multiplier } }
+
+Rack::Attack.throttle("API - GET solution files", limit: with_user_multiplier.(proc { 20 }), period: 1.minute) do |req|
   # Sidekiq behaves differently with auth so we need this
   # else all sidekiq results will just fail
   next if req.normalised_path.starts_with?('/sidekiq')
@@ -173,13 +177,7 @@ Rack::Attack.throttle("API - GET solution files", limit: 20, period: 1.minute) d
   req.throttle_key
 end
 
-# Rack::Attack only works out the limit for requests that this throttle counts,
-# so only API writes pay for looking up the user's trust.
-api_non_get_limit_for_user_proc = proc do |req|
-  api_non_get_limit_proc.(req) * req.rate_limit_multiplier
-end
-
-Rack::Attack.throttle("API - POST/PATCH/PUT/DELETE", limit: api_non_get_limit_for_user_proc, period: 1.minute) do |req|
+Rack::Attack.throttle("API - POST/PATCH/PUT/DELETE", limit: with_user_multiplier.(api_non_get_limit_proc), period: 1.minute) do |req|
   # Sidekiq behaves differently with auth so we need this
   # else all sidekiq results will just fail
   next if req.normalised_path.starts_with?('/sidekiq')
@@ -190,7 +188,7 @@ Rack::Attack.throttle("API - POST/PATCH/PUT/DELETE", limit: api_non_get_limit_fo
   req.throttle_key
 end
 
-Rack::Attack.throttle("API - export solutions", limit: 10, period: 1.week) do |req|
+Rack::Attack.throttle("API - export solutions", limit: with_user_multiplier.(proc { 10 }), period: 1.week) do |req|
   # Sidekiq behaves differently with auth so we need this
   # else all sidekiq results will just fail
   next if req.normalised_path.starts_with?('/sidekiq')

@@ -103,7 +103,8 @@ module API
       beginning_of_week = Time.current.beginning_of_week
       travel_to beginning_of_week
 
-      10.times do |_idx|
+      # Maintainers get five times the normal limit of 10 a week.
+      50.times do |_idx|
         get api_track_exercise_export_solutions_path(track.slug, exercise.slug), headers: @headers, as: :json
 
         assert_response :success

@@ -483,6 +483,93 @@ class RackAttackTest < Webhooks::BaseTestCase
     end
   end
 
+  test "two signed-in users on one IP have separate counts" do
+    freeze_time do
+      ip_headers = crawler_headers("1.2.3.30")
+      setup_user
+      user_1_headers = @headers.merge(ip_headers)
+      setup_user
+      user_2_headers = @headers.merge(ip_headers)
+
+      5.times { put api_user_path, params: { user: {} }, headers: user_1_headers, as: :json }
+      refute_equal 429, response.status
+
+      assert_api_write_limit 5, headers: user_2_headers
+    end
+  end
+
+  test "one user on two IPs shares a count" do
+    freeze_time do
+      setup_user
+
+      5.times { put api_user_path, params: { user: {} }, headers: @headers.merge(crawler_headers("1.2.3.31")), as: :json }
+      refute_equal 429, response.status
+
+      put api_user_path, params: { user: {} }, headers: @headers.merge(crawler_headers("1.2.3.32")), as: :json
+      assert_response :too_many_requests
+    end
+  end
+
+  test "signed-out requests are counted per IP" do
+    freeze_time do
+      5.times { put api_user_path, params: { user: {} }, headers: crawler_headers("1.2.3.33"), as: :json }
+      refute_equal 429, response.status
+
+      assert_api_write_limit 5, headers: crawler_headers("1.2.3.34")
+    end
+  end
+
+  test "throttle_key uses the user if there is one, and the IP otherwise" do
+    auth_token = create :user_auth_token
+    key = lambda do |token|
+      headers = { "HTTP_CF_CONNECTING_IP" => "1.2.3.35", method: "PUT" }
+      headers["HTTP_AUTHORIZATION"] = "Bearer #{token}" if token
+      Rack::Attack::Request.new(Rack::MockRequest.env_for("/api/v2/user", headers)).throttle_key
+    end
+
+    assert key.(auth_token.token).ends_with?("|user:#{auth_token.user_id}")
+    assert key.(nil).ends_with?("|1.2.3.35")
+    assert key.("not-a-real-token").ends_with?("|1.2.3.35")
+  end
+
+  test "trusted users get twice the solution files limit and super-trusted users five times" do
+    { create(:user) => 20, create(:user, moderation_status: :approved) => 40,
+      create(:user, roles: [:moderator]) => 100 }.each do |user, limit|
+      # Start a new session, so the app doesn't keep the previous user signed in.
+      reset!
+
+      freeze_time do
+        setup_user(user)
+
+        assert_limit(limit) { get "/api/v1/solutions/unknown/files/foo.rb", headers: @headers }
+      end
+    end
+  end
+
+  test "trusted users get twice the export limit and super-trusted users five times" do
+    { create(:user) => 10, create(:user, moderation_status: :approved) => 20,
+      create(:user, roles: [:maintainer]) => 50 }.each do |user, limit|
+      # Start a new session, so the app doesn't keep the previous user signed in.
+      reset!
+
+      freeze_time do
+        setup_user(user)
+
+        assert_limit(limit) { get api_track_exercise_export_solutions_path("unknown", "leap"), headers: @headers, as: :json }
+      end
+    end
+  end
+
+  def assert_limit(limit, &request)
+    limit.times do |i|
+      yield
+      refute_equal 429, response.status, "Request #{i + 1} of #{limit}"
+    end
+
+    yield
+    assert_response :too_many_requests
+  end
+
   def assert_api_write_limit(limit, headers: {})
     limit.times do
       put api_user_path, params: { user: {} }, headers:, as: :json

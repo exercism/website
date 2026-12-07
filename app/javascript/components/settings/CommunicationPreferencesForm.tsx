@@ -31,6 +31,11 @@ export default function CommunicationPreferencesForm({
   const { t } = useAppTranslation(
     'components/settings/CommunicationPreferencesForm.tsx'
   )
+  const titles: Record<keyof CommunicationPreferences, string> = {
+    mentoring: t('mentoring.title'),
+    forum: t('forum.title'),
+    product: t('product.title'),
+  }
   const [preferences, setPreferences] = useState(defaultPreferences)
   const { mutation, status, error } = useSettingsMutation({
     endpoint: links.update,
@@ -75,7 +80,7 @@ export default function CommunicationPreferencesForm({
     <form data-turbo="false" onSubmit={handleSubmit}>
       {GROUPS.map((group) => (
         <React.Fragment key={group}>
-          <h2>{t(`${group}.title`)}</h2>
+          <h2>{titles[group]}</h2>
           {preferences[group].map((p) => (
             <label className="c-checkbox-wrapper" key={p.key}>
               <input

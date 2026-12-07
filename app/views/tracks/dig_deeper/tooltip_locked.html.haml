@@ -3,7 +3,7 @@
     = t('.title')
 
   - if @solution&.downloaded? || @solution&.submitted?
-    %p.mb-12.text-borderLight{ class: '!mt-0 ' }
+    %p.mb-12.text-textColor5{ class: '!mt-0 ' }
       = t('.unlock_dig_deeper', exercise_title: @exercise.title)
 
     = ReactComponents::Track::UnlockHelpButton.new(unlock_help_api_solution_url(@solution.uuid))
@@ -11,5 +11,5 @@
     %p.mb-12
       = t('.attempt_exercise_first')
 
-  .font-semibold.text-lightGold.text-14.leading-150
+  .font-semibold.text-textColor6.text-14.leading-150
     = t('.recommendation')

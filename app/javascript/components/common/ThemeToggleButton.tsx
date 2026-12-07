@@ -84,7 +84,7 @@ export function DisabledThemeSelectorTooltip({
         components={[
           <a
             key="link"
-            className="text-14 text-[#F7B000] underline"
+            className="text-14 font-semibold text-[var(--colorPurpleToBrightPurple)] underline"
             href={insidersLink}
           />,
         ]}

@@ -178,4 +178,24 @@ class Git::Exercise::GenerateDiffBetweenVersionsTest < ActiveSupport::TestCase
     relative_filepaths = diff.map { |d| d[:relative_path] }
     assert_equal relative_filepaths.uniq, relative_filepaths
   end
+  test "raises when a git command fails" do
+    exercise = create :practice_exercise, slug: 'tournament', git_sha: '7a8bd1bbeb0d54a08c39d84d59cc7a8ed54d45aa'
+
+    Open3.expects(:capture3).returns(["", "fatal: unable to read tree", stub(success?: false)]) # rubocop:disable Naming/VariableNumber
+
+    error = assert_raises Git::Exercise::GenerateDiffBetweenVersions::GitCommandFailedError do
+      Git::Exercise::GenerateDiffBetweenVersions.(exercise, 'tournament', '23fc26dad93968db3da774cbcc3fc8bb929762c7')
+    end
+    assert_equal "git diff failed: fatal: unable to read tree", error.message
+  end
+
+  test "raises the missing commit error when the old commit is missing" do
+    exercise = create :practice_exercise, slug: 'tournament', git_sha: '7a8bd1bbeb0d54a08c39d84d59cc7a8ed54d45aa'
+
+    Open3.expects(:capture3).never # rubocop:disable Naming/VariableNumber
+
+    assert_raises Git::MissingCommitError do
+      Git::Exercise::GenerateDiffBetweenVersions.(exercise, 'tournament', 'a' * 40)
+    end
+  end
 end

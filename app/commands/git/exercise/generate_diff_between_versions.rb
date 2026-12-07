@@ -1,9 +1,15 @@
 class Git::Exercise::GenerateDiffBetweenVersions
   include Mandate
 
+  class GitCommandFailedError < RuntimeError; end
+
   initialize_with :exercise, :old_slug, :old_sha
 
   def call
+    # Look both versions up before diffing, so a missing commit or directory
+    # raises its own error before git runs.
+    interesting_paths
+
     changed_files.filter_map do |cf|
       next unless interesting_paths.include?(cf.filepath)
 
@@ -20,7 +26,7 @@ class Git::Exercise::GenerateDiffBetweenVersions
   memoize
   def changed_in_git
     # This is a diff of two commits considering all files in the respective old and new directories
-    raw_diff = `cd #{repo_dir} && git diff #{old_sha} #{exercise.git_sha} -- #{old_git.dir} #{new_git.dir}`
+    raw_diff = git!("diff", old_sha, exercise.git_sha, "--", old_git.dir, new_git.dir)
 
     ProcessDiff.(raw_diff, exercise)
   end
@@ -31,7 +37,7 @@ class Git::Exercise::GenerateDiffBetweenVersions
   memoize
   def changed_in_config
     changed_in_config_filepaths.flat_map do |filepath|
-      raw_diff = `cd #{repo_dir} && git diff #{first_sha} #{exercise.git_sha} -- #{filepath}`
+      raw_diff = git!("diff", first_sha, exercise.git_sha, "--", filepath)
       ProcessDiff.(raw_diff, exercise)
     end
   end
@@ -40,7 +46,16 @@ class Git::Exercise::GenerateDiffBetweenVersions
   def changed_in_config_filepaths = new_interesting_paths - changed_in_git_filepaths
 
   memoize
-  def first_sha = `cd #{repo_dir} && git rev-list HEAD | tail -n 1`.strip
+  def first_sha = git!("rev-list", "HEAD").lines.last.to_s.strip
+
+  # A failed command must raise. If it returned an empty diff, the caller
+  # would read it as "nothing changed" and skip re-running tests.
+  def git!(*args)
+    output, error, status = Open3.capture3("git", *args, chdir: repo_dir.to_s)
+    raise GitCommandFailedError, "git #{args.first} failed: #{error.strip}" unless status.success?
+
+    output
+  end
 
   memoize
   def interesting_paths

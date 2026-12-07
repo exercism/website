@@ -34,12 +34,30 @@ if ENV["TEST_TIMINGS_FILE"]
         @timings = Hash.new(0)
       end
 
+      # A test written by a macro in a base class (such as
+      # API::BaseTestCase.guard_incorrect_token!) has its source_location in the
+      # base class's file, which the split never sees, so its time goes to the
+      # file that defines its class.
       def record(result)
-        file = Pathname.new(result.source_location.first).relative_path_from(Rails.root).to_s
-        @timings[file] += result.time
+        path = result.source_location.first
+        path = Object.const_source_location(result.klass)&.first || path unless path.end_with?("_test.rb")
+        @timings[relative(path)] += result.time
       end
 
-      def report = File.write(ENV.fetch("TEST_TIMINGS_FILE"), @timings.transform_values { |t| t.round(2) }.to_json)
+      # A test file with no tests in it still gets an entry (of 0), so that
+      # the split doesn't assume it takes the median time.
+      def report
+        Minitest::Runnable.runnables.each do |klass|
+          path = klass.name && Object.const_source_location(klass.name)&.first
+          file = path && relative(path)
+          @timings[file] += 0 if file&.start_with?("test/") && file.end_with?("_test.rb")
+        end
+
+        File.write(ENV.fetch("TEST_TIMINGS_FILE"), @timings.transform_values { |t| t.round(2) }.to_json)
+      end
+
+      private
+      def relative(path) = Pathname.new(path).relative_path_from(Rails.root).to_s
     end
 
     def self.plugin_timings_init(_options) = reporter << TimingsReporter.new

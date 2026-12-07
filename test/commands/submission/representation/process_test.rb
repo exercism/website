@@ -233,6 +233,23 @@ class Submission::Representation::ProcessTest < ActiveSupport::TestCase
     assert_equal 2, representation.exercise_version
   end
 
+  test "exercise_version reads the submission's slug after the exercise was renamed" do
+    # The solution started before the exercise was renamed to space-age,
+    # and the submission was made at a sha where space-age sets representer version 2.
+    v2_sha = "9f9d8f5bdac4411d0497af0f393ae76f2ab33a97"
+    exercise = create :practice_exercise, slug: "space-age", git_sha: v2_sha
+    solution = create :practice_solution, exercise:, git_slug: "old-space-age", git_sha: "old-sha"
+    submission = create(:submission, solution:)
+
+    # The exercise moves on to a later commit, and the solution keeps its old slug
+    exercise.update!(git_sha: "HEAD")
+
+    job = create_representer_job!(submission, execution_status: 200, ast: 'ast')
+    Submission::Representation::Process.(job)
+
+    assert_equal 2, Exercise::Representation.last.exercise_version
+  end
+
   test "gracefully handle representation.json not being there" do
     ops_status = 200
     ast = "my ast"

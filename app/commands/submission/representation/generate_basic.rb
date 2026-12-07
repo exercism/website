@@ -29,7 +29,7 @@ class Submission::Representation::GenerateBasic
 
   memoize
   def exercise_version
-    git_exercise = Git::Exercise.for_solution(solution, git_sha:)
+    git_exercise = Git::Exercise.for_submission(submission)
     git_exercise.representer_version
   end
 
@@ -38,6 +38,4 @@ class Submission::Representation::GenerateBasic
     valid_paths = submission.valid_filepaths(submission.exercise_repo)
     submission.files.select { |file| valid_paths.include?(file.filename) }
   end
-
-  delegate :git_sha, :solution, to: :submission
 end

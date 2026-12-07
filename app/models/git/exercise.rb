@@ -32,6 +32,16 @@ module Git
       new(git_slug, solution.git_type, git_sha, repo_url: solution.track.repo_url)
     end
 
+    # A submission stores the slug the exercise had at the submission's sha. Its solution
+    # can still hold an older slug, for example when the exercise was renamed in between.
+    def self.for_submission(submission, git_sha: nil)
+      git_sha ||= submission.git_sha
+      solution = submission.solution
+      return for_solution(solution, git_sha:) unless git_sha == submission.git_sha
+
+      new(submission.git_slug, solution.git_type, git_sha, repo_url: solution.track.repo_url)
+    end
+
     def initialize(exercise_slug, exercise_type, git_sha = "HEAD", repo_url: nil, repo: nil)
       @repo = repo || Repository.new(repo_url:)
       @exercise_slug = exercise_slug

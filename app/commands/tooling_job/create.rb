@@ -68,5 +68,5 @@ class ToolingJob::Create
   end
 
   memoize
-  def exercise_repo = Git::Exercise.for_solution(solution, git_sha:)
+  def exercise_repo = Git::Exercise.for_submission(submission, git_sha:)
 end

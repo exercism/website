@@ -65,6 +65,25 @@ class ToolingJob::CreateTest < ActiveSupport::TestCase
     assert_equal git_sha, JSON.parse(redis.get("job:#{job.id}"))['source']['exercise_git_sha']
   end
 
+  test "uses the submission's slug for a job at its sha after the exercise was renamed" do
+    # retree was renamed to satellite at this sha
+    rename_sha = "29a52cce701347b72e5592600a54687028e374c4"
+    exercise = create :practice_exercise, slug: "satellite", git_sha: rename_sha
+    solution = create :practice_solution, exercise:, git_slug: "retree",
+      git_sha: "991694749746336549d0cdfdd8ad38e6f45be44f"
+    submission = create(:submission, solution:)
+    assert_equal ["satellite", rename_sha], [submission.git_slug, submission.git_sha] # Sanity
+
+    # The exercise moves on to a later commit, and the solution keeps its old slug
+    exercise.update!(git_sha: "HEAD")
+
+    job = ToolingJob::Create.(submission, :representer)
+
+    source = JSON.parse(Exercism.redis_tooling_client.get("job:#{job.id}"))['source']
+    assert_equal rename_sha, source['exercise_git_sha']
+    assert_equal "exercises/practice/satellite", source['exercise_git_dir']
+  end
+
   # We're in testing internals territory here, but I think it's best
   # just to check the param is being passed through correctly anyway.
   test "honours run in background" do

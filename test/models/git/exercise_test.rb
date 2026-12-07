@@ -522,5 +522,30 @@ module Git
 
       assert_equal "exercises/practice/satellite", git_exercise.dir
     end
+
+    test "for_submission uses the submission's slug and sha" do
+      rename_sha = "29a52cce701347b72e5592600a54687028e374c4"
+      exercise = create :practice_exercise, slug: 'satellite', git_sha: rename_sha
+      solution = create :practice_solution, exercise:, git_slug: 'retree', git_sha: BEFORE_RENAME_SHA
+      submission = create(:submission, solution:)
+      exercise.update!(git_sha: "HEAD")
+
+      git_exercise = Git::Exercise.for_submission(submission)
+
+      assert_equal "exercises/practice/satellite", git_exercise.dir
+      assert_equal rename_sha, git_exercise.send(:git_sha)
+    end
+
+    test "for_submission uses the solution's rules for another sha" do
+      exercise = create :practice_exercise, slug: 'satellite'
+      solution = create :practice_solution, exercise:, git_slug: 'retree', git_sha: BEFORE_RENAME_SHA,
+        git_important_files_hash: "old-hash"
+      submission = create(:submission, solution:)
+
+      git_exercise = Git::Exercise.for_submission(submission, git_sha: exercise.git_sha)
+
+      assert_equal "exercises/practice/satellite", git_exercise.dir
+      assert_equal exercise.git_sha, git_exercise.send(:git_sha)
+    end
   end
 end

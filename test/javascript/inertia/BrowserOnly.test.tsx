@@ -6,8 +6,6 @@ import { render, screen } from '@testing-library/react'
 import '@testing-library/jest-dom/extend-expect'
 import { BrowserOnly, LocalTime } from '@/inertia/BrowserOnly'
 
-const format = (dateTime: string) => `formatted ${dateTime}`
-
 test('the server renders an empty box of the given width', () => {
   expect(
     renderToString(
@@ -33,9 +31,7 @@ test('the browser fills the box once hydrated, at the same width', () => {
 })
 
 test("hydrates the server's HTML without a mismatch", async () => {
-  const element = (
-    <LocalTime dateTime="2026-12-03" format={format} width="10ch" />
-  )
+  const element = <LocalTime dateTime="2026-12-03T08:56:35Z" format="date" />
   const container = document.createElement('div')
   container.innerHTML = renderToString(element)
   document.body.appendChild(container)
@@ -50,24 +46,48 @@ test("hydrates the server's HTML without a mismatch", async () => {
 
   expect(errors).not.toHaveBeenCalled()
   expect(recoverableErrors).toEqual([])
-  expect(container).toHaveTextContent('formatted 2026-12-03')
+  expect(container).toHaveTextContent('3 Dec 2026')
   errors.mockRestore()
   container.remove()
 })
 
 test('LocalTime renders a <time> element with the date, on both sides', () => {
-  const element = (
-    <LocalTime dateTime="2026-12-03" format={format} width="10ch" />
-  )
+  const element = <LocalTime dateTime="2026-12-03T08:56:35Z" format="date" />
 
   expect(renderToString(element)).toBe(
-    '<time dateTime="2026-12-03" style="display:inline-block;min-width:10ch">\u00a0</time>'
+    '<time dateTime="2026-12-03T08:56:35Z" style="display:inline-block;min-width:10ch">\u00a0</time>'
   )
 
   render(element)
 
-  const time = screen.getByText('formatted 2026-12-03')
+  const time = screen.getByText('3 Dec 2026')
   expect(time.tagName).toBe('TIME')
-  expect(time).toHaveAttribute('datetime', '2026-12-03')
+  expect(time).toHaveAttribute('datetime', '2026-12-03T08:56:35Z')
   expect(time).toHaveStyle({ minWidth: '10ch' })
+})
+
+test.each([
+  ['monthYear', 'Dec 2026', '7ch'],
+  ['date', '3 Dec 2026', '10ch'],
+  ['dateTime', '3 Dec 2026, 08:56', '15ch'],
+] as const)('LocalTime %s shows %s in a box of %s', (format, text, width) => {
+  render(<LocalTime dateTime="2026-12-03T08:56:35Z" format={format} />)
+
+  expect(
+    screen.getByText(
+      new RegExp(`^${text.replace(/\d\d:\d\d$/, '\\d\\d:\\d\\d')}$`)
+    )
+  ).toHaveStyle({ minWidth: width })
+})
+
+test('LocalTime fromNow shows the relative time in a box of 11ch', () => {
+  render(<LocalTime dateTime="2020-01-01T00:00:00Z" format="fromNow" />)
+
+  expect(screen.getByText(/ago$/)).toHaveStyle({ minWidth: '11ch' })
+})
+
+test('the box is 5ch wide when no width is given', () => {
+  expect(
+    renderToString(<BrowserOnly>{() => 'from the browser'}</BrowserOnly>)
+  ).toBe('<span style="display:inline-block;min-width:5ch">\u00a0</span>')
 })

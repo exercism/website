@@ -1,7 +1,6 @@
 import React, { useState } from 'react'
 import { PageHead, type PageMeta } from '@/inertia/PageHead'
 import { ModerationLayout } from '@/components/moderation/ModerationLayout'
-import { DATE_WIDTH, formatDate } from '@/components/moderation/copy'
 import { LocalTime } from '@/inertia/BrowserOnly'
 import { useModerationAction } from '@/hooks/moderation/use-moderation-action'
 import type { BlockedDomain } from '@/components/moderation/types'
@@ -97,11 +96,7 @@ function BlockedDomainsTable({
           <tr key={blockedDomain.id}>
             <td>{blockedDomain.domain}</td>
             <td>
-              <LocalTime
-                dateTime={blockedDomain.blockedAt}
-                format={formatDate}
-                width={DATE_WIDTH}
-              />
+              <LocalTime dateTime={blockedDomain.blockedAt} format="date" />
             </td>
             <td className="actions">
               <button

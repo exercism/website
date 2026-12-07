@@ -2,12 +2,6 @@ import React, { useState } from 'react'
 import { Link } from '@inertiajs/react'
 import { PageHead, type PageMeta } from '@/inertia/PageHead'
 import { ModerationLayout } from '@/components/moderation/ModerationLayout'
-import {
-  DATE_TIME_WIDTH,
-  DATE_WIDTH,
-  formatDate,
-  formatDateTime,
-} from '@/components/moderation/copy'
 import { LocalTime } from '@/inertia/BrowserOnly'
 import { useModerationAction } from '@/hooks/moderation/use-moderation-action'
 import type {
@@ -177,11 +171,7 @@ function DisabledUsersTable({
             <td>{user.name}</td>
             <td>
               {user.latestActionAt ? (
-                <LocalTime
-                  dateTime={user.latestActionAt}
-                  format={formatDate}
-                  width={DATE_WIDTH}
-                />
+                <LocalTime dateTime={user.latestActionAt} format="date" />
               ) : null}
             </td>
             <td className="actions">
@@ -296,11 +286,7 @@ function RecentActionsTable({
         {actions.map((action) => (
           <tr key={action.id}>
             <td>
-              <LocalTime
-                dateTime={action.createdAt}
-                format={formatDateTime}
-                width={DATE_TIME_WIDTH}
-              />
+              <LocalTime dateTime={action.createdAt} format="dateTime" />
             </td>
             <td>{action.actorHandle}</td>
             <td>{action.description}</td>

@@ -1,20 +1,11 @@
 import React from 'react'
 import { Avatar } from '@/components/common/Avatar'
-import { fromNow } from '@/utils/time'
 import { LocalTime } from '@/inertia/BrowserOnly'
 import { useModerationAction } from '@/hooks/moderation/use-moderation-action'
 import { ActionButton } from './ActionButton'
 import { ContextLink } from './ContextLink'
 import { Reason } from './Reason'
-import {
-  DATE_WIDTH,
-  FROM_NOW_WIDTH,
-  MONTH_YEAR_WIDTH,
-  formatDate,
-  monthYear,
-  pluralize,
-  trustLevelLabel,
-} from './copy'
+import { pluralize, trustLevelLabel } from './copy'
 import type { ReviewItem, UserToCheck } from './types'
 
 // One user who waits for a moderator's decision. A flagged user's card is
@@ -40,12 +31,7 @@ export function UserCard({ user }: { user: UserToCheck }): JSX.Element {
           {user.isInPurgatory ? 'In purgatory' : 'Flagged'}
           {user.since ? (
             <>
-              ,{' '}
-              <LocalTime
-                dateTime={user.since}
-                format={fromNow}
-                width={FROM_NOW_WIDTH}
-              />
+              , <LocalTime dateTime={user.since} format="fromNow" />
             </>
           ) : null}
         </span>
@@ -54,13 +40,7 @@ export function UserCard({ user }: { user: UserToCheck }): JSX.Element {
       <dl className="stats">
         <Stat
           label="Joined"
-          value={
-            <LocalTime
-              dateTime={user.joinedAt}
-              format={monthYear}
-              width={MONTH_YEAR_WIDTH}
-            />
-          }
+          value={<LocalTime dateTime={user.joinedAt} format="monthYear" />}
         />
         <Stat label="Trust" value={trustLevelLabel(user.trustLevel)} />
         <Stat label="Reputation" value={user.reputation.toLocaleString('en')} />
@@ -84,11 +64,7 @@ export function UserCard({ user }: { user: UserToCheck }): JSX.Element {
                 <div className="meta">
                   <span>
                     {content.label},{' '}
-                    <LocalTime
-                      dateTime={content.createdAt}
-                      format={formatDate}
-                      width={DATE_WIDTH}
-                    />
+                    <LocalTime dateTime={content.createdAt} format="date" />
                   </span>
                   <ContextLink url={content.url} />
                 </div>
@@ -105,12 +81,8 @@ export function UserCard({ user }: { user: UserToCheck }): JSX.Element {
           <ul className="history">
             {user.actions.map((action) => (
               <li key={action.id}>
-                <LocalTime
-                  dateTime={action.createdAt}
-                  format={formatDate}
-                  width={DATE_WIDTH}
-                />
-                : {action.description} by {action.actorHandle}
+                <LocalTime dateTime={action.createdAt} format="date" />:{' '}
+                {action.description} by {action.actorHandle}
               </li>
             ))}
           </ul>
@@ -179,12 +151,7 @@ function FlaggedText({ item }: { item: ReviewItem }): JSX.Element {
           {item.record ? (
             // One span, to keep the gaps of the .meta flex row out of the text
             <span>
-              Posted{' '}
-              <LocalTime
-                dateTime={item.record.postedAt}
-                format={formatDate}
-                width={DATE_WIDTH}
-              />
+              Posted <LocalTime dateTime={item.record.postedAt} format="date" />
             </span>
           ) : (
             'Blocked from sending by our classifier.'

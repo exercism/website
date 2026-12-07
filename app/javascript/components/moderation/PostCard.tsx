@@ -1,12 +1,10 @@
 import React from 'react'
 import { Avatar } from '@/components/common/Avatar'
-import { fromNow } from '@/utils/time'
 import { LocalTime } from '@/inertia/BrowserOnly'
 import { useModerationAction } from '@/hooks/moderation/use-moderation-action'
 import { ActionButton } from './ActionButton'
 import { ContextLink } from './ContextLink'
 import { Reason } from './Reason'
-import { DATE_WIDTH, FROM_NOW_WIDTH, formatDate } from './copy'
 import type { PostToCheck } from './types'
 
 // One post that waits for a moderator's decision.
@@ -26,18 +24,8 @@ export function PostCard({ post }: { post: PostToCheck }): JSX.Element {
               the row's gaps out of it. */}
           <span className="meta">
             <span>
-              Posted{' '}
-              <LocalTime
-                dateTime={post.postedAt}
-                format={formatDate}
-                width={DATE_WIDTH}
-              />
-              , flagged{' '}
-              <LocalTime
-                dateTime={post.flaggedAt}
-                format={fromNow}
-                width={FROM_NOW_WIDTH}
-              />
+              Posted <LocalTime dateTime={post.postedAt} format="date" />,
+              flagged <LocalTime dateTime={post.flaggedAt} format="fromNow" />
             </span>
           </span>
         </div>

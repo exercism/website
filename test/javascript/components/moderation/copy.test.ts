@@ -1,7 +1,5 @@
 import {
-  formatDate,
   jevVerdict,
-  monthYear,
   reporterHistory,
   trustLevelLabel,
 } from '@/components/moderation/copy'
@@ -47,11 +45,6 @@ test('jevVerdict names the problem and gives the score as a percentage', () => {
   expect(jevVerdict(buildItem({ flaggedQuestion: null, score: null }))).toBe(
     'Flagged'
   )
-})
-
-test('dates read naturally', () => {
-  expect(formatDate('2026-12-03T08:56:35Z')).toBe('3 Dec 2026')
-  expect(monthYear('2023-08-21T16:49:51Z')).toBe('Aug 2023')
 })
 
 test('trustLevelLabel names each level', () => {

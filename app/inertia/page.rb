@@ -97,6 +97,7 @@ class Inertia::Page
   # ViewComponent, and gets back the arguments for inertia_rails' renderer.
   def render_in(view_context)
     @view_context = view_context
+    access # raises if the page hasn't declared it
 
     {
       inertia: component,

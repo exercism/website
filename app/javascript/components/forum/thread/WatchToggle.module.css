@@ -1,12 +1,5 @@
-.watch {
-    flex-shrink: 0;
-
-    @media (min-width: 720px) {
-        text-align: end;
-    }
-}
-
 .button {
+    flex-shrink: 0;
     display: inline-flex;
     align-items: center;
     gap: 12px;
@@ -69,11 +62,4 @@
     .knob {
         transition: none;
     }
-}
-
-.hint {
-    margin-top: 6px;
-    font-size: 13px;
-    line-height: 1.5;
-    color: var(--textColor6);
 }

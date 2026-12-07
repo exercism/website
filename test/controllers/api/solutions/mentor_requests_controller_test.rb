@@ -69,4 +69,24 @@ class API::Solutions::MentorRequestControllerTest < API::BaseTestCase
     }.to_json
     assert_equal expected, response.body
   end
+
+  test "create should 400 if the comment is blank" do
+    setup_user
+    solution = create :concept_solution, user: @current_user
+    create :user_track, user: @current_user, track: solution.track
+    create(:iteration, solution:)
+
+    post api_solution_mentor_requests_path(solution.uuid),
+      params: { comment: "  " },
+      headers: @headers, as: :json
+
+    assert_response :bad_request
+    expected = { error: {
+      type: "mentor_request_comment_blank",
+      message: I18n.t('api.errors.mentor_request_comment_blank')
+    } }
+    actual = JSON.parse(response.body, symbolize_names: true)
+    assert_equal expected, actual
+    assert_equal 0, Mentor::Request.count
+  end
 end

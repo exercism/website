@@ -20,6 +20,7 @@ class UserTrack
     def maintainer? = false
     def completed? = false
     def completed_course? = false
+    def mentoring_unlocked? = false
     def num_viewed_community_solutions(_) = 0
     def viewed_approach?(_) = false
 

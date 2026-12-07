@@ -11,6 +11,8 @@ class API::Solutions::MentorRequestsController < API::BaseController
     render json: {
       mentor_request: SerializeMentorSessionRequest.(mentor_request, current_user)
     }
+  rescue MentorRequestCommentBlankError
+    render_400(:mentor_request_comment_blank)
   rescue NoMentoringSlotsAvailableError
     render_400(:no_mentoring_slots_available)
   end

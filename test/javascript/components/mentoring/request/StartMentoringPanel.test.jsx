@@ -73,10 +73,11 @@ test('shows API errors', async () => {
       rest.patch('https://exercism.test/lock', (req, res, ctx) => {
         return res(
           ctx.delay(10),
-          ctx.status(422),
+          ctx.status(400),
           ctx.json({
             error: {
-              message: 'Unable to lock solution',
+              type: 'mentor_request_locked',
+              message: 'This mentor request is locked by someone else.',
             },
           })
         )
@@ -87,7 +88,7 @@ test('shows API errors', async () => {
     userEvent.click(screen.getByRole('button', { name: 'Start mentoring' }))
 
     expect(
-      await screen.findByText('Unable to lock solution')
+      await screen.findByText('This mentor request is locked by someone else.')
     ).toBeInTheDocument()
   })
 })

@@ -14,7 +14,7 @@ class TracksController < ApplicationController
     @tracks = Track::Search.(
       criteria: params[:criteria],
       tags: params[:tags],
-      status: params[:status],
+      status: search_status,
       user: current_user
     )
 
@@ -71,6 +71,15 @@ class TracksController < ApplicationController
     render_404 unless @track.accessible_by?(current_user)
   rescue ActiveRecord::RecordNotFound
     render_404
+  end
+
+  # Only a signed-in user has joined tracks to filter by, so a visitor's
+  # status (or an unknown one) is ignored and every track is shown.
+  def search_status
+    return nil unless user_signed_in?
+    return nil unless Track::Search::STATUSES.include?(params[:status].try(:to_sym))
+
+    params[:status]
   end
 
   def setup_about

@@ -25,6 +25,10 @@ class API::Mentoring::RequestsController < API::BaseController
     render json: {
       request: SerializeMentorSessionRequest.(mentor_request, current_user)
     }
+  rescue SolutionLockedByAnotherMentorError
+    render_400(:mentor_request_locked)
+  rescue MentorSolutionLockLimitReachedError
+    render_400(:mentor_request_lock_limit_reached)
   end
 
   def extend_lock

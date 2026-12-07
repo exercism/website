@@ -107,6 +107,41 @@ class API::Mentoring::RequestsControllerTest < API::BaseTestCase
     assert_equal user, request.reload.locks.last.locked_by
   end
 
+  test "lock should 400 if another mentor has locked the request" do
+    setup_user
+    request = create :mentor_request
+    create :mentor_request_lock, request:, locked_until: Time.current + 5.minutes
+
+    patch lock_api_mentoring_request_path(request.uuid), headers: @headers, as: :json
+
+    assert_response :bad_request
+    expected = { error: {
+      type: "mentor_request_locked",
+      message: I18n.t('api.errors.mentor_request_locked')
+    } }
+    actual = JSON.parse(response.body, symbolize_names: true)
+    assert_equal expected, actual
+  end
+
+  test "lock should 400 if the mentor has reached the lock limit" do
+    setup_user
+    Mentor::RequestLock::MAX_LOCKS_PER_MENTOR.times do
+      create :mentor_request_lock, locked_by: @current_user, locked_until: Time.current + 5.minutes
+    end
+    request = create :mentor_request
+
+    patch lock_api_mentoring_request_path(request.uuid), headers: @headers, as: :json
+
+    assert_response :bad_request
+    expected = { error: {
+      type: "mentor_request_lock_limit_reached",
+      message: I18n.t('api.errors.mentor_request_lock_limit_reached')
+    } }
+    actual = JSON.parse(response.body, symbolize_names: true)
+    assert_equal expected, actual
+    refute request.reload.locked?
+  end
+
   test "locked_until should be updated to 30 mins from now" do
     freeze_time do
       user = create :user

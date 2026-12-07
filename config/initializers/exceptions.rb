@@ -59,6 +59,8 @@ class ReputationTokenCategoryInvalid < RuntimeError; end
 
 class NoMentoringSlotsAvailableError < RuntimeError; end
 
+class MentorRequestCommentBlankError < RuntimeError; end
+
 class ProfileCriteriaNotFulfilledError < RuntimeError; end
 
 class InvalidCommunityVideoUrlError < RuntimeError; end

@@ -34,6 +34,16 @@ class ApplicationController < ActionController::Base
 
   rescue_from ActionController::UnknownFormat, with: -> { head :not_acceptable }
 
+  # An action that renders a template by name (such as `render "tracks/about"`)
+  # raises MissingTemplate when someone asks for a format we have no template
+  # for, such as JSON. That is a bad request, so it gets the same 406 as
+  # UnknownFormat. A missing HTML template is our mistake, so it still raises.
+  rescue_from ActionView::MissingTemplate do |e|
+    raise e if request.format.html?
+
+    head :not_acceptable
+  end
+
   def process_action(*args)
     super
   rescue ActionDispatch::Http::MimeNegotiation::InvalidType,

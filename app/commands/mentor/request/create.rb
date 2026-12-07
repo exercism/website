@@ -37,6 +37,7 @@ class Mentor::Request::Create
   end
 
   def guard!
+    raise MentorRequestCommentBlankError if comment_markdown.blank?
     raise NoMentoringSlotsAvailableError unless solution.user_track.has_available_mentoring_slot?
   end
 

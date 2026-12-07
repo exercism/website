@@ -1,4 +1,4 @@
-import React from 'react'
+import React, { useMemo } from 'react'
 import { useMutation } from '@tanstack/react-query'
 import { sendRequest } from '../../../utils/send-request'
 import { typecheck } from '../../../utils/typecheck'
@@ -7,10 +7,14 @@ import { Loading } from '../../common'
 import { ErrorBoundary, useErrorHandler } from '../../ErrorBoundary'
 import { useAppTranslation } from '@/i18n/useAppTranslation'
 
-const DEFAULT_ERROR = new Error('Unable to lock solution')
-
-const ErrorMessage = ({ error }: { error: unknown }) => {
-  useErrorHandler(error, { defaultError: DEFAULT_ERROR })
+const ErrorMessage = ({
+  error,
+  defaultError,
+}: {
+  error: unknown
+  defaultError: Error
+}) => {
+  useErrorHandler(error, { defaultError })
 
   return null
 }
@@ -28,6 +32,10 @@ export const StartMentoringPanel = ({
 }): JSX.Element => {
   const { t } = useAppTranslation(
     'components/mentoring/request/StartMentoringPanel.tsx'
+  )
+  const defaultError = useMemo(
+    () => new Error(t('startMentoringPanel.unableToLockSolution')),
+    [t]
   )
   const {
     mutate: lock,
@@ -72,13 +80,7 @@ export const StartMentoringPanel = ({
       </div>
       {status === 'pending' ? <Loading /> : null}
       <ErrorBoundary FallbackComponent={ErrorFallback} resetKeys={[status]}>
-        <ErrorMessage
-          error={
-            error
-              ? new Error(t('startMentoringPanel.unableToLockSolution'))
-              : null
-          }
-        />
+        <ErrorMessage error={error} defaultError={defaultError} />
       </ErrorBoundary>
     </section>
   )

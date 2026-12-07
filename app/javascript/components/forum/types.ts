@@ -84,8 +84,10 @@ export interface ForumThread extends ForumThreadSummary {
   isDeleted: boolean
 }
 
-// Enough of a thread to link to it and to name it.
-export type ForumThreadRef = Pick<ForumThread, 'id' | 'slug' | 'title'>
+// Enough of a thread to link to it and to name it. A reply to the thread itself
+// also names its author.
+export type ForumThreadRef = Pick<ForumThread, 'id' | 'slug' | 'title'> &
+  Partial<Pick<ForumThread, 'author'>>
 
 export interface ForumPost {
   id: number
@@ -130,7 +132,7 @@ export interface SearchQuery {
   q: string
 }
 
-// What the forum bar's quick search offers: threads, or the values that fit the
+// What the thread list's quick search offers: threads, or the values that fit the
 // filter being typed.
 export interface QuickSearchThread {
   id: number

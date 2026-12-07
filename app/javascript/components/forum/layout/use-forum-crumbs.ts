@@ -1,98 +1,62 @@
+import { useEffect, useRef } from 'react'
 import { usePage } from '@inertiajs/react'
 import type {
-  ForumCategory,
   ForumCategoryRef,
   ForumThread,
   ForumThreadRef,
-  ForumTrackOption,
 } from '@/components/forum/types'
 import { forumPath, threadListPath, threadPath } from '@/utils/forum/urls'
 import type { Crumb } from './Breadcrumbs'
 
 // The props the trail reads. Each page has some of them.
 interface CrumbProps {
-  category?: ForumCategory | null
-  categories?: ForumCategory[]
-  tracks?: ForumTrackOption[]
-  track?: string | null
   thread?: ForumThread | ForumThreadRef
+  // The track a thread list is filtered by.
+  track?: string | null
 }
 
 /**
- * The trail in the forum bar, from the forum's front page to the page being
- * shown. The last crumb is the current page and has no link.
+ * The trail above the page, from the forum's front page to the page above the
+ * one being shown. Every crumb is a link. The page's own title is just below,
+ * so the trail doesn't repeat it. The thread list doesn't show a trail.
  *
- * - A list: Forum › category › area › track
- * - A thread: Forum › category › area › track › thread
- * - A reply: Forum › … › thread › Reply
- * - Search and the new-thread page: Forum › Search, Forum › New thread
+ * - A thread: Forum › category › area › track. A thread about no track ends
+ *   with General, if the reader came from a list filtered by General.
+ * - A reply: Forum › thread
+ * - Search and the new-thread page: Forum
  */
 export function useForumCrumbs(): Crumb[] {
   const { component, props } = usePage<CrumbProps>()
   const forum: Crumb = { label: 'Forum', href: forumPath() }
 
+  // The layout stays mounted between pages, so this is still set on the thread
+  // that the reader opens from the list.
+  const cameFromGeneral = useRef(false)
+  useEffect(() => {
+    if (component !== 'Forum/Threads/Show') {
+      cameFromGeneral.current =
+        component === 'Forum/Threads/Index' && props.track === 'general'
+    }
+  }, [component, props.track])
+
   switch (component) {
-    case 'Forum/Threads/Index':
-      return current([forum, ...listCrumbs(props)])
     case 'Forum/Threads/Show':
-      return current([
+      return [
         forum,
-        ...threadCrumbs(props.thread as ForumThread),
-        { label: props.thread!.title, href: threadPath(props.thread!) },
-      ])
+        ...threadCrumbs(props.thread as ForumThread, cameFromGeneral.current),
+      ]
     case 'Forum/Posts/New':
-      return current([
+      return [
         forum,
         { label: props.thread!.title, href: threadPath(props.thread!) },
-        { label: 'Reply', href: '' },
-      ])
-    case 'Forum/Threads/New':
-      return current([forum, { label: 'New thread', href: '' }])
-    case 'Forum/Search/Index':
-      return current([forum, { label: 'Search', href: '' }])
+      ]
     default:
-      return current([forum])
+      return [forum]
   }
-}
-
-// The last crumb is the page itself.
-function current(crumbs: Crumb[]): Crumb[] {
-  return crumbs.map((crumb, idx) =>
-    idx === crumbs.length - 1 ? { label: crumb.label } : crumb
-  )
-}
-
-// The list's category, its parent if it is an area, and its track.
-function listCrumbs({
-  category,
-  categories = [],
-  tracks = [],
-  track,
-}: CrumbProps): Crumb[] {
-  if (!category) return []
-  const crumbs: Crumb[] = []
-  const parent = category.parentId
-    ? categories.find((c) => c.id === category.parentId)
-    : null
-  if (parent) {
-    crumbs.push({
-      label: parent.name,
-      href: threadListPath({ category: parent }),
-    })
-  }
-  crumbs.push({ label: category.name, href: threadListPath({ category }) })
-  if (track) {
-    const title =
-      track === 'general'
-        ? 'General'
-        : tracks.find((t) => t.slug === track)?.title ?? track
-    crumbs.push({ label: title, href: threadListPath({ category, track }) })
-  }
-  return crumbs
 }
 
 // Where a thread belongs: its category, the category's parent, its track.
-function threadCrumbs(thread: ForumThread): Crumb[] {
+function threadCrumbs(thread: ForumThread, showGeneral: boolean): Crumb[] {
   const { category, track } = thread
   const crumbs: Crumb[] = []
   const parent: ForumCategoryRef | null | undefined = category.parent
@@ -107,6 +71,11 @@ function threadCrumbs(thread: ForumThread): Crumb[] {
     crumbs.push({
       label: track.title,
       href: threadListPath({ category, track: track.slug }),
+    })
+  } else if (showGeneral) {
+    crumbs.push({
+      label: 'General',
+      href: threadListPath({ category, track: 'general' }),
     })
   }
   return crumbs

@@ -27,11 +27,13 @@ import {
 } from '@/utils/forum/api'
 import { reportError } from '@/utils/forum/report-error'
 import { threadPath } from '@/utils/forum/urls'
+import { userOrDeleted } from '@/utils/forum/users'
 import { CategorySelect } from './CategorySelect'
 import { MarkdownEditor } from './MarkdownEditor'
 import { MarkdownPreview } from './MarkdownPreview'
 import { ExerciseSelect } from './ExerciseSelect'
 import { TrackPicker } from '../common/TrackPicker'
+import { CheckIcon, CloseIcon } from '../icons'
 import styles from './Composer.module.css'
 
 export type ComposerTarget =
@@ -123,7 +125,7 @@ export function Composer({
   // Pressing Reply on another post while the dock is open moves the reply to
   // that post. If the text is still only the old @mention, the mention follows.
   const replyToHandle =
-    target.kind === 'reply' ? target.replyTo?.handle : undefined
+    target.kind === 'reply' ? replyHandle(target) : undefined
   const previousReplyToHandle = useRef(replyToHandle)
   useEffect(() => {
     if (previousReplyToHandle.current === replyToHandle) {
@@ -181,33 +183,50 @@ export function Composer({
   }
 
   const error = problem
+  // The reply page has its buttons in the header. The dock and the modal have an
+  // X there, and the button at the bottom.
+  const isPage = variant === 'standalone'
+  const submitButton = (
+    <button type="submit" className="btn-primary btn-s" disabled={processing}>
+      {submitButtonLabel(target, processing)}
+    </button>
+  )
 
   return (
     <form
-      className={`${styles.composer} ${
-        variant === 'modal' ? '' : styles[variant]
-      }`}
+      className={`${styles.composer} ${styles[variant]}`}
       onSubmit={handleSubmit}
     >
       <header className={styles.header}>
         <div className={styles.heading}>
           <h1 className={styles.title}>{headingFor(target)}</h1>
-          {target.kind !== 'new-thread' && (
+          {target.kind === 'edit' && (
             <p className={styles.subtitle}>{target.thread.title}</p>
           )}
         </div>
         <div className={styles.headerActions}>
           <DraftIndicator status={draft.status} />
-          <button type="button" className="btn-default btn-s" onClick={onClose}>
-            {target.kind === 'edit' ? 'Cancel' : 'Close'}
-          </button>
-          <button
-            type="submit"
-            className="btn-primary btn-s"
-            disabled={processing}
-          >
-            {submitButtonLabel(target, processing)}
-          </button>
+          {isPage && (
+            <button
+              type="button"
+              className="btn-default btn-s"
+              onClick={onClose}
+            >
+              Close
+            </button>
+          )}
+          {isPage && submitButton}
+          {!isPage && (
+            <button
+              type="button"
+              className={styles.closeIcon}
+              title="Close"
+              aria-label="Close"
+              onClick={onClose}
+            >
+              <CloseIcon />
+            </button>
+          )}
         </div>
       </header>
 
@@ -300,6 +319,7 @@ export function Composer({
         className={`${styles.panes} ${showPreview ? styles.showPreview : ''}`}
       >
         <div className={styles.editorPane}>
+          <p className={styles.paneLabel}>Markdown</p>
           <MarkdownEditor
             value={content}
             autoFocus={target.kind !== 'new-thread'}
@@ -309,9 +329,11 @@ export function Composer({
           />
         </div>
         <div className={styles.previewPane}>
+          <p className={styles.paneLabel}>Preview</p>
           <MarkdownPreview markdown={content} />
         </div>
       </div>
+      {!isPage && <footer className={styles.footer}>{submitButton}</footer>}
     </form>
   )
 }
@@ -330,10 +352,13 @@ function DraftIndicator({ status }: { status: DraftStatus }) {
     <span
       className={`${styles.draftStatus} ${
         status === 'error' ? styles.draftError : ''
-      }`}
+      } ${status === 'saved' ? styles.draftSaved : ''}`}
       aria-live="polite"
     >
-      {labels[status]}
+      {status === 'saved' && <CheckIcon className={styles.draftTick} />}
+      <span key={status} className={styles.draftText}>
+        {labels[status]}
+      </span>
     </span>
   )
 }
@@ -349,12 +374,21 @@ function draftKeyFor(target: ComposerTarget): DraftKey | null {
   }
 }
 
+// Who a reply is to: the author of the post it answers, or of the thread.
+// Undefined if their account was deleted.
+function replyHandle({
+  thread,
+  replyTo,
+}: Extract<ComposerTarget, { kind: 'reply' }>): string | undefined {
+  return replyTo?.handle ?? thread.author?.handle
+}
+
 function headingFor(target: ComposerTarget): string {
   switch (target.kind) {
     case 'new-thread':
       return 'New thread'
     case 'reply':
-      return target.replyTo ? `Reply to ${target.replyTo.handle}` : 'Reply'
+      return `Reply to ${replyHandle(target) ?? userOrDeleted(null).handle}`
     case 'edit':
       return `Edit post #${target.post.number}`
   }
@@ -425,8 +459,10 @@ function initialContent(target: ComposerTarget): string {
   switch (target.kind) {
     case 'new-thread':
       return ''
-    case 'reply':
-      return target.replyTo ? replyMention(target.replyTo.handle) : ''
+    case 'reply': {
+      const handle = replyHandle(target)
+      return handle ? replyMention(handle) : ''
+    }
     case 'edit':
       return target.initialMarkdown
   }
@@ -444,7 +480,11 @@ function validate(
       return 'Choose a category for your thread.'
     }
   }
-  if (contentMarkdown.trim() === '') {
+  // A reply that is only the @mention it started with says nothing.
+  const isOnlyMention =
+    target.kind === 'reply' &&
+    contentMarkdown.trim() === `@${replyHandle(target)}`
+  if (contentMarkdown.trim() === '' || isOnlyMention) {
     return 'Write something before posting.'
   }
   return null

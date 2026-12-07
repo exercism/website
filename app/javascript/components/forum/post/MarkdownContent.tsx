@@ -1,13 +1,31 @@
-import React, { useEffect } from 'react'
+import React, { useEffect, useMemo, type MouseEvent } from 'react'
 import { useHighlighting } from '@/hooks/use-syntax-highlighting'
+import {
+  addCodeHeads,
+  handleCodeCopyClick,
+  type CodeBlockClasses,
+} from '@/utils/forum/code-blocks'
 import { localizeTimes } from '@/utils/forum/local-time'
+import {
+  decorateQuotes,
+  handleQuoteClick,
+  type QuoteClasses,
+} from '@/utils/forum/post-quotes'
 import styles from './MarkdownContent.module.css'
 
+interface MarkdownContentProps {
+  html: string
+  // The thread's answer. Quotes of it are marked, so they are redrawn when it
+  // changes.
+  answerNumber?: number
+}
+
 // The server renders the HTML from the post's markdown. The browser colours
-// its code blocks, and shows its dates and times in the reader's time zone.
-// The server can't know that time zone, so it renders the UTC text, and the
-// rewrite happens in an effect, after hydration.
-export function MarkdownContent({ html }: { html: string }) {
+// its code blocks, shows its dates and times in the reader's time zone, and
+// links its quotes to the posts they came from. The server can't know that time
+// zone, so it renders the UTC text, and the rewrite happens in an effect, after
+// hydration.
+export function MarkdownContent({ html, answerNumber }: MarkdownContentProps) {
   const ref = useHighlighting<HTMLDivElement>(html)
 
   useEffect(() => {
@@ -16,11 +34,29 @@ export function MarkdownContent({ html }: { html: string }) {
     }
   }, [ref, html])
 
+  useEffect(() => {
+    if (ref.current) {
+      decorateQuotes(ref.current, styles as QuoteClasses)
+    }
+  }, [ref, html, answerNumber])
+
+  const content = useMemo(
+    () => addCodeHeads(html, styles as CodeBlockClasses),
+    [html]
+  )
+
+  const handleClick = (event: MouseEvent) => {
+    handleCodeCopyClick(event.target, styles as CodeBlockClasses)
+    handleQuoteClick(event)
+  }
+
   return (
+    // The keyboard uses the buttons in the quotes and code blocks.
     <div
       ref={ref}
       className={`c-textual-content --base ${styles.content}`}
-      dangerouslySetInnerHTML={{ __html: html }}
+      onClick={handleClick}
+      dangerouslySetInnerHTML={{ __html: content }}
     />
   )
 }

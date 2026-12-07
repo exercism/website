@@ -1,4 +1,7 @@
 .composer {
+    --editor-font: "Source Code Pro", monospace;
+    --editor-font-size: 15px;
+
     display: flex;
     flex-direction: column;
     gap: 16px;
@@ -36,9 +39,43 @@
 }
 
 .title {
-    font-size: 24px;
+    font-size: 20px;
     font-weight: 700;
     line-height: 1.25;
+    color: var(--textColor1);
+}
+
+.footer {
+    flex-shrink: 0;
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 4px;
+}
+
+.closeIcon {
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    border-radius: 6px;
+    color: var(--textColor6);
+    transition: background-color 0.15s ease-out, color 0.15s ease-out;
+
+    svg {
+        width: 18px;
+        height: 18px;
+    }
+
+    &:hover,
+    &:focus-visible {
+        background: color-mix(
+            in srgb,
+            var(--colorPurpleToBrightPurple) 12%,
+            transparent
+        );
+        color: var(--colorPurpleToBrightPurple);
+        outline: none;
+    }
 }
 
 .subtitle {
@@ -58,9 +95,65 @@
 }
 
 .draftStatus {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
     font-size: 13px;
     color: var(--textColor6);
     margin-inline-end: 8px;
+}
+
+/* Each time the draft is saved, a green tick draws itself and the text turns
+   green for a moment, then fades back to grey. */
+.draftSaved {
+    animation: draftSaved 1.8s ease-out;
+}
+
+.draftText {
+    display: inline-block;
+    animation: draftText 0.25s ease-out;
+}
+
+.draftTick {
+    width: 14px;
+    height: 14px;
+    stroke-width: 3;
+    stroke-dasharray: 24;
+    color: var(--successColor);
+    animation: draftTick 0.45s ease-out;
+}
+
+@keyframes draftSaved {
+    0%,
+    50% {
+        color: var(--textColorProgressTextCompleted);
+    }
+}
+
+@keyframes draftText {
+    from {
+        opacity: 0;
+        transform: translateY(4px);
+    }
+}
+
+@keyframes draftTick {
+    from {
+        stroke-dashoffset: 24;
+        transform: scale(0.6);
+    }
+
+    60% {
+        transform: scale(1.2);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .draftSaved,
+    .draftText,
+    .draftTick {
+        animation: none;
+    }
 }
 
 .draftError {
@@ -78,9 +171,10 @@
 .label {
     display: block;
     margin-bottom: 6px;
-    font-size: 14px;
-    font-weight: 500;
-    color: var(--textColor5);
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 1.4;
+    color: var(--textColor6);
 }
 
 .fields {
@@ -108,7 +202,14 @@
     .titleField input {
         width: 100%;
         height: 48px;
-        font-size: 17px;
+        border: 1px solid var(--borderColor7);
+        border-radius: 10px;
+        font-size: 16px;
+
+        &:focus {
+            border-color: var(--colorPurpleToBrightPurple);
+            box-shadow: 0 0 0 3px var(--c-prominent-link-bg);
+        }
     }
 }
 
@@ -172,32 +273,87 @@
     min-height: 360px;
 }
 
+/* Side by side, each pane has its name above it. Narrower screens have the Write
+   and Preview tabs. */
+.paneLabel {
+    display: none;
+}
+
+@media (min-width: 960px) {
+    .panes .editorPane,
+    .panes .previewPane {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+    }
+
+    .paneLabel {
+        display: block;
+        flex-shrink: 0;
+        font-size: 15px;
+        font-weight: 600;
+        line-height: 1.4;
+        color: var(--textColor6);
+    }
+}
+
+/* In the modal the panes take the space that is left, so the button at the
+   bottom is always in view. A short screen still scrolls. */
+.modal {
+    --editor-min-height: 160px;
+    --editor-text-min-height: 100px;
+
+    @media (min-width: 720px) {
+        height: 100%;
+        min-height: 560px;
+    }
+
+    .panes,
+    .editorPane,
+    .previewPane {
+        min-height: 0;
+    }
+}
+
 /* The docked reply composer fills the dock, however tall the user makes it. */
 .docked {
     --editor-min-height: 120px;
     --editor-text-min-height: 80px;
 
-    max-width: none;
+    max-width: 1440px;
+    margin-inline: auto;
     height: 100%;
     min-height: 0;
     gap: 8px;
     padding: 0 16px 12px;
 
-    /* On phones the dock is full screen, with no resize handle above the header. */
-    @media (max-width: 640px) {
-        padding-top: 12px;
-    }
-
     @media (min-width: 960px) {
-        padding: 0 24px 16px;
+        padding: 0 32px 16px;
     }
 
+    /* One slim tinted bar. The shadow carries the tint out to the edges of the
+       dock, and the clip keeps it off the rows above and below. */
     .header {
-        padding-bottom: 8px;
+        flex-shrink: 0;
+        flex-wrap: nowrap;
+        height: 48px;
+        padding: 0;
+        border: 0;
+        background: var(--backgroundColorD);
+        box-shadow: 0 0 0 100vmax var(--backgroundColorD);
+        clip-path: inset(0 -100vmax);
+    }
+
+    .heading {
+        flex: 1;
     }
 
     .title {
+        overflow: hidden;
         font-size: 16px;
+        font-weight: 600;
+        text-overflow: ellipsis;
+        white-space: nowrap;
     }
 
     .subtitle {

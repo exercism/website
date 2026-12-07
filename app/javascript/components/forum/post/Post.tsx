@@ -4,6 +4,7 @@ import { Avatar } from '@/components/common/Avatar'
 import { HandleWithFlair } from '@/components/common/HandleWithFlair'
 import { Reputation } from '@/components/common/Reputation'
 import { RelativeTime } from '@/components/forum/common/RelativeTime'
+import { RoleTag, isStaff } from '@/components/forum/common/RoleTag'
 import type {
   ForumPost,
   ForumThread,
@@ -13,6 +14,9 @@ import type {
 import { THREAD_POSTS_PROPS } from '@/utils/forum/partial-reloads'
 import { threadPath } from '@/utils/forum/urls'
 import { userOrDeleted } from '@/utils/forum/users'
+import { CheckIcon } from '../icons'
+import { AnswerBox } from '../thread/AnswerBox'
+import { PostLink } from '../thread/PostLink'
 import { MarkdownContent } from './MarkdownContent'
 import { PostActions } from './PostActions'
 import { PostEditedNote } from './PostEditedNote'
@@ -24,9 +28,17 @@ interface PostProps {
   viewerState: ThreadViewerState | null
   // The post being replied to, when it is on the same page.
   replyToHandle?: string
+  // The thread's answer, when it is on the same page.
+  answer?: ForumPost
 }
 
-export function Post({ post, thread, viewerState, replyToHandle }: PostProps) {
+export function Post({
+  post,
+  thread,
+  viewerState,
+  replyToHandle,
+  answer,
+}: PostProps) {
   // Only moderators get a deleted post's content and author.
   if (post.isDeleted && !post.author) {
     return <DeletedPostPlaceholder post={post} />
@@ -40,12 +52,14 @@ export function Post({ post, thread, viewerState, replyToHandle }: PostProps) {
   return (
     <article
       id={`post-${post.number}`}
-      className={`${styles.post} ${isOriginal ? styles.original : ''} ${
-        isResolution ? styles.resolution : ''
-      } ${post.isDeleted ? styles.deleted : ''}`}
+      className={`${styles.post} ${isResolution ? styles.resolution : ''} ${
+        post.isDeleted ? styles.deleted : ''
+      }`}
       data-post-number={post.number}
       data-post-id={post.id}
       data-post-handle={author.handle}
+      data-post-avatar={author.avatarUrl}
+      data-post-answer={isResolution || undefined}
     >
       <AuthorAvatar author={author} />
       <div className={styles.body}>
@@ -60,21 +74,22 @@ export function Post({ post, thread, viewerState, replyToHandle }: PostProps) {
             </span>
           )}
           {post.author && <Reputation value={post.author.reputation} />}
-          {isOriginal && (
-            <span className={styles.originalLabel}>Original post</span>
-          )}
+          <RoleTag user={author} large />
           {post.replyToPostNumber && post.replyToPostNumber > 1 && (
-            <Link
-              href={threadPath(thread, post.replyToPostNumber)}
-              only={THREAD_POSTS_PROPS}
+            <PostLink
+              thread={thread}
+              number={post.replyToPostNumber}
               className={styles.replyTo}
             >
               replying to {replyToHandle ?? `#${post.replyToPostNumber}`}
-            </Link>
+            </PostLink>
           )}
           <span className={styles.spacer} />
           {isResolution && (
-            <span className={styles.resolutionBadge}>Resolution</span>
+            <span className={styles.answerTag}>
+              <CheckIcon className={styles.answerIcon} />
+              Answer
+            </span>
           )}
           <Link
             href={threadPath(thread, post.number)}
@@ -89,7 +104,17 @@ export function Post({ post, thread, viewerState, replyToHandle }: PostProps) {
             This post was deleted by its author. Only moderators can see it.
           </p>
         )}
-        <MarkdownContent html={post.contentHTML} />
+        <MarkdownContent
+          html={post.contentHTML}
+          answerNumber={thread.resolutionPost?.number}
+        />
+        {isOriginal && thread.resolutionPost && (
+          <AnswerBox
+            thread={thread}
+            number={thread.resolutionPost.number}
+            answer={answer}
+          />
+        )}
         <footer className={styles.footer}>
           <PostEditedNote post={post} />
           {!post.isDeleted && (
@@ -123,7 +148,8 @@ function DeletedPostPlaceholder({ post }: { post: ForumPost }) {
 }
 
 function AuthorHandle({ author }: { author: ForumUser }) {
-  if (!author.flair) {
+  // Staff have a tag beside their name in place of the icon.
+  if (!author.flair || isStaff(author)) {
     return <>{author.handle}</>
   }
   return (

@@ -1,26 +1,23 @@
 .search {
-    grid-area: search;
     position: relative;
-    width: 100%;
-
-    @media (min-width: 640px) {
-        justify-self: end;
-        max-width: 420px;
-    }
+    flex: 1;
+    min-width: 0;
+    max-width: 420px;
 
     input[type="search"] {
         width: 100%;
-        height: 36px;
+        height: 48px;
         padding-block: 0;
-        padding-inline: 36px 12px;
-        background: var(--backgroundColorD);
-        border-color: transparent;
-        border-radius: 8px;
-        font-size: 15px;
+        padding-inline: 42px 14px;
+        background: var(--backgroundColorA);
+        border: 1px solid var(--borderColor7);
+        border-radius: 10px;
+        box-shadow: none;
+        font-size: 16px;
 
         &:focus {
-            background: var(--backgroundColorA);
-            border-color: var(--colorPurpleToBrightPurple);
+            border-color: #2e57e8;
+            box-shadow: 0 0 2px 2px rgba(46, 87, 232, 0.25);
         }
     }
 }
@@ -28,9 +25,9 @@
 .searchIcon {
     position: absolute;
     inset-block: 0;
-    inset-inline-start: 12px;
-    width: 16px;
-    height: 16px;
+    inset-inline-start: 14px;
+    width: 18px;
+    height: 18px;
     margin-block: auto;
     color: var(--textColor6);
     pointer-events: none;

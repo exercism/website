@@ -1,5 +1,6 @@
 import React, { type ReactNode } from 'react'
 import { Modal } from '@/components/modals/Modal'
+import theme from '../layout/ForumTheme.module.css'
 import styles from './ComposerModal.module.css'
 
 interface ComposerModalProps {
@@ -11,7 +12,8 @@ interface ComposerModalProps {
   children: ReactNode
 }
 
-// A composer that fills the screen.
+// A composer over the page. A click outside doesn't close it, so a stray click
+// can't interrupt the writing.
 export function ComposerModal({
   label,
   open,
@@ -23,11 +25,11 @@ export function ComposerModal({
     <Modal
       open={open}
       onClose={onClose}
-      cover
+      className={styles.overlay}
       contentLabel={label}
       shouldCloseOnOverlayClick={false}
       shouldCloseOnEsc={dismissible}
-      ReactModalClassName={styles.content}
+      ReactModalClassName={`${styles.content} ${theme.theme}`}
     >
       {children}
     </Modal>

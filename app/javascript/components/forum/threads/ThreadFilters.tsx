@@ -8,15 +8,17 @@ import type {
   ThreadCounts,
   ThreadOrder,
 } from '@/components/forum/types'
+import { ForumSelect } from '@/components/forum/common/ForumSelect'
 import { TrackPicker } from '@/components/forum/common/TrackPicker'
 import { THREAD_LIST_PROPS } from '@/utils/forum/partial-reloads'
-import { threadListPath } from '@/utils/forum/urls'
+import { threadListPath, type ThreadListChoices } from '@/utils/forum/urls'
 import { CategoryIcon } from '../categories/CategoryIcon'
 import {
   categoryKind,
   toneClass,
   type CategoryKind,
 } from '../categories/category-tone'
+import fields from '../common/Fields.module.css'
 import { ChevronDownIcon } from '../icons'
 import styles from './ThreadFilters.module.css'
 
@@ -90,28 +92,29 @@ export function ThreadFilters({
               kind={categoryKind(cat)}
             >
               {isSelected && areas.length > 0 && (
-                <div
-                  role="group"
-                  aria-label={`Areas of ${cat.name}`}
-                  className={styles.areas}
-                >
-                  <AreaChip
-                    href={threadListPath({ ...kept, category: cat, track })}
-                    label="All areas"
-                    pressed={category?.id === cat.id}
+                <div className={`${styles.track} ${fields.compact}`}>
+                  <ForumSelect<number>
+                    ariaLabel={`Area of ${cat.name}`}
+                    choices={[
+                      { value: cat.id, label: 'All areas' },
+                      ...areas.map(({ id, name }) => ({
+                        value: id,
+                        label: name,
+                      })),
+                    ]}
+                    value={category?.id ?? cat.id}
+                    onChange={(id) =>
+                      visitList({
+                        ...kept,
+                        category: areas.find((area) => area.id === id) ?? cat,
+                        track,
+                      })
+                    }
                   />
-                  {areas.map((area) => (
-                    <AreaChip
-                      key={area.id}
-                      href={threadListPath({ ...kept, category: area, track })}
-                      label={area.name}
-                      pressed={category?.id === area.id}
-                    />
-                  ))}
                 </div>
               )}
               {isSelected && category?.isTrackSpecific && (
-                <div className={styles.track}>
+                <div className={`${styles.track} ${fields.compact}`}>
                   <TrackPicker
                     ariaLabel="Track"
                     anyLabel="Any track"
@@ -119,15 +122,7 @@ export function ThreadFilters({
                     tracks={tracks}
                     value={track}
                     onChange={(slug) =>
-                      router.get(
-                        threadListPath({ ...kept, category, track: slug }),
-                        {},
-                        {
-                          only: THREAD_LIST_PROPS,
-                          preserveState: true,
-                          preserveScroll: true,
-                        }
-                      )
+                      visitList({ ...kept, category, track: slug })
                     }
                   />
                 </div>
@@ -198,24 +193,10 @@ function Card({
   )
 }
 
-function AreaChip({
-  href,
-  label,
-  pressed,
-}: {
-  href: string
-  label: string
-  pressed: boolean
-}) {
-  return (
-    <Link
-      href={href}
-      only={THREAD_LIST_PROPS}
-      preserveState
-      className={`${styles.area} ${pressed ? styles.areaOn : ''}`}
-      aria-current={pressed ? 'page' : undefined}
-    >
-      {label}
-    </Link>
+function visitList(choices: ThreadListChoices): void {
+  router.get(
+    threadListPath(choices),
+    {},
+    { only: THREAD_LIST_PROPS, preserveState: true, preserveScroll: true }
   )
 }

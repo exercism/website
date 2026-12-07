@@ -1,21 +1,42 @@
 .tabs {
+    flex-shrink: 0;
     display: flex;
     gap: 4px;
+    height: 48px;
+    padding: 4px;
+    border: 1px solid var(--borderColor7);
+    border-radius: 10px;
+    background: var(--backgroundColorA);
 }
 
 .tab {
-    padding: 6px 10px;
-    border-radius: 6px;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 0 14px;
+    border-radius: 7px;
     font-size: 14px;
-    font-weight: 500;
+    font-weight: 600;
+    white-space: nowrap;
     color: var(--textColor6);
+
+    small {
+        font-size: 12px;
+        font-weight: 500;
+        opacity: 0.8;
+    }
+
+    @media (max-width: 479px) {
+        padding: 0 10px;
+    }
 
     &:hover {
         color: var(--textColor1);
     }
 }
 
-.active {
+.active,
+.active:hover {
     background: var(--backgroundColorBtnSecondaryHover);
     color: var(--colorPurpleToBrightPurple);
 }

@@ -22,7 +22,7 @@ export function SearchResults({ results }: { results: ForumSearchResult[] }) {
             <CategoryLabel category={thread.category} />
             <TrackLabel track={thread.track} />
             {thread.isResolved && (
-              <span className={styles.resolved}>Resolved</span>
+              <span className={styles.resolved}>Solved</span>
             )}
             <span className={styles.date}>
               <RelativeTime iso={thread.lastPostedAt} />

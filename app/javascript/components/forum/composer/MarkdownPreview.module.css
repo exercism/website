@@ -5,12 +5,13 @@
     padding: 16px;
     background: var(--backgroundColorA);
     border: 1px solid var(--borderColor7);
-    border-radius: 8px;
+    border-radius: 10px;
 }
 
 .placeholder {
     color: var(--textColor6);
-    font-size: 15px;
+    font-size: 16px;
+    line-height: 1.6;
 }
 
 .unavailable {

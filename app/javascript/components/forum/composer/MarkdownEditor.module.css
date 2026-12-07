@@ -5,8 +5,8 @@
     /* The docked composer lowers these, so the editor fits a short dock. */
     min-height: var(--editor-min-height, 240px);
     background: var(--backgroundColorA);
-    border: 1px solid var(--borderColor6);
-    border-radius: 8px;
+    border: 1px solid var(--borderColor7);
+    border-radius: 10px;
     /* The toolbar fits itself to the editor's width, not the screen's: the
        editor is half the composer on a desktop. */
     container: editor / inline-size;
@@ -36,7 +36,7 @@
         min-width: 0;
         background: transparent;
         color: var(--textColor2);
-        font-size: 15px;
+        font-size: var(--editor-font-size, 15px);
 
         /* The box around the editor already shows the focus. */
         &:global(.cm-focused) {
@@ -45,7 +45,7 @@
     }
 
     :global(.cm-scroller) {
-        font-family: inherit;
+        font-family: var(--editor-font, inherit);
         line-height: 1.65;
         overflow: auto;
     }
@@ -98,7 +98,8 @@
 /* While CodeMirror loads: the text, laid out as the editor will show it. */
 .loading {
     padding: 12px 16px;
-    font-size: 15px;
+    font-family: var(--editor-font, inherit);
+    font-size: var(--editor-font-size, 15px);
     line-height: 1.65;
 }
 

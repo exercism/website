@@ -7,6 +7,7 @@ import {
   markResolution,
   unmarkResolution,
 } from '@/utils/forum/api'
+import { copyToClipboard } from '@/utils/copyToClipboard'
 import type {
   ForumPost,
   ForumThread,
@@ -30,10 +31,14 @@ jest.mock('@/utils/forum/api', () => ({
   deletePost: jest.fn(),
   deleteThread: jest.fn(),
 }))
+jest.mock('@/utils/copyToClipboard', () => ({ copyToClipboard: jest.fn() }))
 jest.mock('@/utils/forum/report-error', () => ({ reportError: jest.fn() }))
 jest.mock('@/components/forum/composer/EditPostModal', () => ({
   EditPostModal: ({ open }: { open: boolean }) =>
     open ? <p>Editing</p> : null,
+}))
+jest.mock('@/components/forum/post/FlagButton', () => ({
+  FlagButton: () => null,
 }))
 jest.mock('@/components/forum/post/LikeButton', () => ({
   LikeButton: () => null,
@@ -67,14 +72,14 @@ const viewerState: ThreadViewerState = {
 describe('PostActions', () => {
   beforeEach(() => jest.clearAllMocks())
 
-  it('marks a post as the resolution and updates the page', async () => {
+  it('marks a post as the answer and updates the page', async () => {
     const result = { thread, posts: [post] }
     ;(markResolution as jest.Mock).mockResolvedValue(result)
     render(
       <PostActions post={post} thread={thread} viewerState={viewerState} />
     )
 
-    fireEvent.click(screen.getByRole('button', { name: 'Mark as resolution' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Mark as the answer' }))
 
     expect(markResolution).toHaveBeenCalledWith(71, 200)
     await waitFor(() =>
@@ -82,7 +87,7 @@ describe('PostActions', () => {
     )
   })
 
-  it('unmarks the resolution and updates the page', async () => {
+  it('unmarks the answer and updates the page', async () => {
     const result = { thread, posts: [post] }
     ;(unmarkResolution as jest.Mock).mockResolvedValue(result)
     render(
@@ -93,7 +98,9 @@ describe('PostActions', () => {
       />
     )
 
-    fireEvent.click(screen.getByRole('button', { name: 'Unmark resolution' }))
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Unmark as the answer' })
+    )
 
     expect(unmarkResolution).toHaveBeenCalledWith(71)
     await waitFor(() =>
@@ -114,8 +121,23 @@ describe('PostActions', () => {
   it("leaves out what a visitor can't do", () => {
     render(<PostActions post={post} thread={thread} viewerState={null} />)
 
-    expect(screen.queryByRole('button')).not.toBeInTheDocument()
+    expect(screen.getAllByRole('button')).toEqual([
+      screen.getByRole('button', { name: 'Copy a link to this post' }),
+    ])
     expect(screen.getByRole('link', { name: 'Reply' })).toBeInTheDocument()
+  })
+
+  it('copies a link to the post and says so', async () => {
+    render(<PostActions post={post} thread={thread} viewerState={null} />)
+
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Copy a link to this post' })
+    )
+
+    expect(await screen.findByText('Link copied!')).toBeInTheDocument()
+    expect(copyToClipboard).toHaveBeenCalledWith(
+      'http://localhost/forum/t/welcome/71/5'
+    )
   })
 
   it('has no reply link in a closed thread', () => {

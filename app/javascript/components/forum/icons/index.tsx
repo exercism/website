@@ -266,3 +266,78 @@ export function TrashIcon({ className }: IconProps) {
     </StrokeIcon>
   )
 }
+
+export function ArrowDownIcon({ className }: IconProps) {
+  return (
+    <StrokeIcon className={className}>
+      <path d="M12 5v14" />
+      <path d="m19 12-7 7-7-7" />
+    </StrokeIcon>
+  )
+}
+
+export function CopyIcon({ className }: IconProps) {
+  return (
+    <StrokeIcon className={className}>
+      <rect width="14" height="14" x="8" y="8" rx="2" />
+      <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" />
+    </StrokeIcon>
+  )
+}
+
+export function EyeIcon({ className }: IconProps) {
+  return (
+    <StrokeIcon className={className}>
+      <path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z" />
+      <circle cx="12" cy="12" r="3" />
+    </StrokeIcon>
+  )
+}
+
+export function ShareIcon({ className }: IconProps) {
+  return (
+    <StrokeIcon className={className}>
+      <path d="m15 14 5-5-5-5" />
+      <path d="M4 20v-7a4 4 0 0 1 4-4h12" />
+    </StrokeIcon>
+  )
+}
+
+// A tick in a square. The forum's sign for a solved thread and its answer.
+export function SquareTickIcon({ className }: IconProps) {
+  return (
+    <StrokeIcon className={className}>
+      <rect x="3" y="3" width="18" height="18" rx="4" />
+      <path d="m8 12.5 3 3 5-6" />
+    </StrokeIcon>
+  )
+}
+
+export function FlagIcon({ className }: IconProps) {
+  return (
+    <StrokeIcon className={className}>
+      <path d="M4 22V4a1 1 0 0 1 .4-.8A6 6 0 0 1 8 2c3 0 5 2 8 2a6 6 0 0 0 3.6-1.2 1 1 0 0 1 1.4.9v10.1a1 1 0 0 1-.4.8A6 6 0 0 1 16 16c-3 0-5-2-8-2a6 6 0 0 0-4 1.5" />
+    </StrokeIcon>
+  )
+}
+
+export function CloseIcon({ className }: IconProps) {
+  return (
+    <StrokeIcon className={className}>
+      <path d="M18 6 6 18" />
+      <path d="m6 6 12 12" />
+    </StrokeIcon>
+  )
+}
+
+export function EyeClosedIcon({ className }: IconProps) {
+  return (
+    <StrokeIcon className={className}>
+      <path d="m15 18-.722-3.25" />
+      <path d="M2 8a10.645 10.645 0 0 0 20 0" />
+      <path d="m20 15-1.726-2.05" />
+      <path d="m4 15 1.726-2.05" />
+      <path d="m9 18 .722-3.25" />
+    </StrokeIcon>
+  )
+}

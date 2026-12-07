@@ -1,0 +1,92 @@
+/*
+ * The forum's palette. In the light themes it replaces some of the website's
+ * colour variables, for everything inside .theme. The dark themes keep the
+ * website's own colours. Modals render outside the layout, so ComposerModal
+ * has .theme too.
+ */
+.theme {
+    --forum-code-border: var(--borderColor6);
+    --forum-code-background: transparent;
+    --forum-code-keyword: #b9aef2;
+    --forum-code-type: #7fb3ff;
+    --forum-code-string: #6fd3b0;
+    --forum-code-number: #f0a860;
+    --forum-code-comment: #a09cb8;
+    --forum-red: #eb5757;
+    --forum-amber: #e09a3e;
+    --forum-gold: #f2c35b;
+    --forum-gold-soft: color-mix(in srgb, #f2c35b 16%, transparent);
+    --forum-green-soft: color-mix(
+        in srgb,
+        var(--successColor) 14%,
+        transparent
+    );
+}
+
+:global(:is([class~="theme-light"], .theme-sepia, .theme-accessibility-dark))
+    .theme {
+    --borderColor6: #cfc8f4;
+    --borderColor7: #e2e0f0;
+    --forum-post-border: #eeedf6;
+    --backgroundColorD: #f4f2fe;
+    --backgroundColorF: #f8f7fd;
+    --backgroundColorBtnSecondaryHover: #eae7fb;
+    --c-prominent-link-bg: #eae7fb;
+    --successColor: #349f7f;
+    --textColorProgressTextCompleted: #349f7f;
+    --backgroundColorConceptMastered: #e3f5ee;
+    --textColorCAlert: #8a5a00;
+    --backgroundColorTracksListState: #ffefc2;
+    --forum-code-border: #dcd6f7;
+    --forum-code-background: #fbfaff;
+    --forum-code-keyword: #604fcd;
+    --forum-code-type: #2f6fe0;
+    --forum-code-string: #349f7f;
+    --forum-code-number: #b86412;
+    --forum-code-comment: #8a85a8;
+    --forum-red: #b42318;
+    --forum-amber: #b86412;
+    --forum-gold: #8a5a00;
+    --forum-gold-soft: #ffefc2;
+    --forum-green-soft: #e3f5ee;
+    --forum-tone-purple: #604fcd;
+    --forum-tone-blue: #2f6fe0;
+    --forum-tone-red: #b42318;
+    --forum-tone-green: #349f7f;
+    --forum-tone-amber: #b86412;
+}
+
+/* The same colours, for the system theme on a light screen. */
+@media (prefers-color-scheme: light) {
+    :global(.theme-system) .theme {
+        --borderColor6: #cfc8f4;
+        --borderColor7: #e2e0f0;
+        --forum-post-border: #eeedf6;
+        --backgroundColorD: #f4f2fe;
+        --backgroundColorF: #f8f7fd;
+        --backgroundColorBtnSecondaryHover: #eae7fb;
+        --c-prominent-link-bg: #eae7fb;
+        --successColor: #349f7f;
+        --textColorProgressTextCompleted: #349f7f;
+        --backgroundColorConceptMastered: #e3f5ee;
+        --textColorCAlert: #8a5a00;
+        --backgroundColorTracksListState: #ffefc2;
+        --forum-code-border: #dcd6f7;
+        --forum-code-background: #fbfaff;
+        --forum-code-keyword: #604fcd;
+        --forum-code-type: #2f6fe0;
+        --forum-code-string: #349f7f;
+        --forum-code-number: #b86412;
+        --forum-code-comment: #8a85a8;
+        --forum-red: #b42318;
+        --forum-amber: #b86412;
+        --forum-gold: #8a5a00;
+        --forum-gold-soft: #ffefc2;
+        --forum-green-soft: #e3f5ee;
+        --forum-tone-purple: #604fcd;
+        --forum-tone-blue: #2f6fe0;
+        --forum-tone-red: #b42318;
+        --forum-tone-green: #349f7f;
+        --forum-tone-amber: #b86412;
+    }
+}

@@ -2,3 +2,10 @@
     padding-top: 24px;
     padding-bottom: 64px;
 }
+
+/* A row across the page with a line under it, like the breadcrumbs on track and exercise
+   pages. */
+.crumbs {
+    padding-block: 12px;
+    border-bottom: 1px solid var(--borderColor7);
+}

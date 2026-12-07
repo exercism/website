@@ -9,7 +9,7 @@ class Forum::SearchUsers
     return User.none if prefix.blank?
 
     User.where("handle ILIKE ?", "#{User.sanitize_sql_like(prefix)}%").
-      where(disabled_at: nil).
+      where.not(moderation_status: :disabled).
       where.not(id: User::GHOST_USER_ID).
       includes(:profile).
       order(reputation: :desc, handle: :asc).

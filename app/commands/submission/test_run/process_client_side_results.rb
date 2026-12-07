@@ -25,5 +25,9 @@ class Submission::TestRun::ProcessClientSideResults
     def execution_status = 200
     def source = { "exercise_git_sha" => submission.git_sha }
     def execution_output = { "results.json" => test_results_json }
+
+    # Process reads the hash a real job records in its context. These results
+    # are for the submission's own sha, so there is none.
+    def to_h = {}
   end
 end

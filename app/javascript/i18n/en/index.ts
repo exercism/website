@@ -74,6 +74,7 @@ import componentsForumComposerDraftIndicatorTsx from './components-forum-compose
 import componentsForumComposerEditorBoxTsx from './components-forum-composer-EditorBox.tsx'
 import componentsForumComposerEditorHalvesTsx from './components-forum-composer-EditorHalves.tsx'
 import componentsForumComposerEditorToolbarTsx from './components-forum-composer-EditorToolbar.tsx'
+import componentsForumComposerLargePasteModalTsx from './components-forum-composer-LargePasteModal.tsx'
 import componentsForumComposerMarkdownEditorTsx from './components-forum-composer-MarkdownEditor.tsx'
 import componentsForumComposerMarkdownPreviewTsx from './components-forum-composer-MarkdownPreview.tsx'
 import componentsForumComposerMentionMenuTsx from './components-forum-composer-MentionMenu.tsx'
@@ -423,6 +424,8 @@ export default {
     componentsForumComposerEditorHalvesTsx,
   'components/forum/composer/EditorToolbar.tsx':
     componentsForumComposerEditorToolbarTsx,
+  'components/forum/composer/LargePasteModal.tsx':
+    componentsForumComposerLargePasteModalTsx,
   'components/forum/composer/MarkdownEditor.tsx':
     componentsForumComposerMarkdownEditorTsx,
   'components/forum/composer/MarkdownPreview.tsx':

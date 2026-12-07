@@ -7,6 +7,8 @@ import {
   findMentionQuery,
   findDetailsBlock,
   findSpoiler,
+  insertCodeBlock,
+  isLargePaste,
   toggleDetails,
   toggleLink,
   togglePrefix,
@@ -388,5 +390,55 @@ describe('findSpoiler', () => {
   it('finds nothing outside a spoiler or for an unclosed one', () => {
     expect(findSpoiler('x [spoiler]y[/spoiler]', 1, 1)).toBeNull()
     expect(findSpoiler('[spoiler] y', 10, 10)).toBeNull()
+  })
+})
+
+describe('isLargePaste', () => {
+  it('counts ten lines or more as large, ignoring line breaks at the end', () => {
+    const lines = (n: number) => Array.from({ length: n }, () => 'x').join('\n')
+    expect(isLargePaste(lines(9))).toBe(false)
+    expect(isLargePaste(`${lines(9)}\n\n`)).toBe(false)
+    expect(isLargePaste(lines(10))).toBe(true)
+    expect(isLargePaste(lines(10).replace(/\n/g, '\r\n'))).toBe(true)
+  })
+})
+
+describe('insertCodeBlock', () => {
+  it('puts the paste in a code block on lines of its own', () => {
+    expect(
+      insertCodeBlock('Look at this: and that', 14, 14, 'a = "b"\n', {
+        spoiler: false,
+      })
+    ).toEqual({
+      text: 'Look at this: \n```\na = "b"\n```\nand that',
+      selectionStart: 31,
+      selectionEnd: 31,
+    })
+  })
+
+  it('puts the cursor on the line after the block', () => {
+    expect(insertCodeBlock('x\n', 2, 2, 'y', { spoiler: false })).toEqual({
+      text: 'x\n```\ny\n```\n',
+      selectionStart: 12,
+      selectionEnd: 12,
+    })
+    expect(insertCodeBlock('\nz', 0, 0, 'y', { spoiler: false })).toEqual({
+      text: '```\ny\n```\nz',
+      selectionStart: 10,
+      selectionEnd: 10,
+    })
+  })
+
+  it('can put the code block in a spoiler', () => {
+    expect(insertCodeBlock('', 0, 0, 'y', { spoiler: true }).text).toBe(
+      '[spoiler]\n```\ny\n```\n[/spoiler]\n'
+    )
+  })
+
+  it('uses a longer fence than any in the paste, and keeps the text as it was', () => {
+    const pasted = 'Say "hi" and it\'s fine:\r\n````js\nx\n````'
+    expect(insertCodeBlock('', 0, 0, pasted, { spoiler: false }).text).toBe(
+      '`````\nSay "hi" and it\'s fine:\n````js\nx\n````\n`````\n'
+    )
   })
 })

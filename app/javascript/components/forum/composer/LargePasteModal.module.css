@@ -1,0 +1,62 @@
+/* The dialog style of common/DeleteModal. These repeat their class to win
+   over the site's .c-modal. */
+.overlay.overlay.overlay {
+    background: rgba(19, 11, 67, 0.45);
+}
+
+.modal.modal.modal {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 4px 16px;
+    width: calc(100vw - 32px);
+    max-width: 500px;
+    padding: 24px;
+    border: 1px solid var(--borderColor7);
+    border-radius: 16px;
+    background: var(--backgroundColorA);
+    box-shadow: 0 20px 60px rgba(19, 11, 67, 0.25);
+}
+
+/* The code block icon on a tint of purple. */
+.icon {
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    background: color-mix(
+        in srgb,
+        var(--colorPurpleToBrightPurple) 12%,
+        transparent
+    );
+    color: var(--colorPurpleToBrightPurple);
+
+    svg {
+        width: 20px;
+        height: 20px;
+    }
+}
+
+.title {
+    font-size: 18px;
+    font-weight: 700;
+    line-height: 1.4;
+    color: var(--textColor1);
+}
+
+.description {
+    margin-top: 4px;
+    font-size: 15px;
+    line-height: 1.55;
+    color: var(--textColor5);
+}
+
+/* On a phone the buttons wrap, each on a line of its own. */
+.buttons {
+    grid-column: 1 / -1;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 8px;
+    margin-top: 20px;
+}

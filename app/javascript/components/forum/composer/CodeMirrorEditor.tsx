@@ -25,10 +25,13 @@ import type { ForumUser } from '@/components/forum/types'
 import { useAppTranslation } from '@/i18n/useAppTranslation'
 import {
   completeMention,
+  countLines,
   findDetailsBlock,
   findMentionQuery,
   findSpoiler,
   insertAt,
+  insertCodeBlock,
+  isLargePaste,
   toggleDetails,
   toggleLink,
   togglePrefix,
@@ -44,6 +47,7 @@ import { DatePicker } from './DatePicker'
 import { MentionMenu } from './MentionMenu'
 import { EditorBox, type EditorPreview } from './EditorBox'
 import { EditorToolbar, type Format } from './EditorToolbar'
+import { LargePasteModal, type PasteChoice } from './LargePasteModal'
 import { markdownHighlight } from './markdown-highlight'
 import styles from './CodeMirrorEditor.module.css'
 
@@ -131,6 +135,12 @@ export default function CodeMirrorEditor({
   // Where the date goes. The picker takes the focus, so the editor's
   // selection is kept from when it opened.
   const [dateSelection, setDateSelection] = useState<{
+    start: number
+    end: number
+  } | null>(null)
+  // A large paste waits here while the author chooses how to paste it.
+  const [largePaste, setLargePaste] = useState<{
+    text: string
     start: number
     end: number
   } | null>(null)
@@ -272,6 +282,46 @@ export default function CodeMirrorEditor({
     [t]
   )
 
+  // A paste of many lines is probably code, so the author is asked whether to
+  // put it in a code block. Pastes into a code block go straight in.
+  const holdLargePaste = useCallback((event: ClipboardEvent) => {
+    const view = viewRef.current
+    const text = event.clipboardData?.getData('text/plain') ?? ''
+    if (!view || !isLargePaste(text)) {
+      return false
+    }
+    const { from, to } = view.state.selection.main
+    if (enclosingNode(view.state, 'FencedCode', from, to)) {
+      return false
+    }
+    event.preventDefault()
+    setLargePaste({ text, start: from, end: to })
+    return true
+  }, [])
+
+  const pasteLarge = (choice: PasteChoice) => {
+    const view = viewRef.current
+    if (!largePaste || !view) {
+      return
+    }
+    setLargePaste(null)
+    const doc = view.state.doc.toString()
+    const start = Math.min(largePaste.start, doc.length)
+    const end = Math.min(largePaste.end, doc.length)
+    applyResult(
+      choice === 'asIs'
+        ? insertAt(doc, start, end, largePaste.text)
+        : insertCodeBlock(doc, start, end, largePaste.text, {
+            spoiler: choice === 'spoiler',
+          })
+    )
+  }
+
+  const cancelLargePaste = () => {
+    setLargePaste(null)
+    viewRef.current?.focus()
+  }
+
   // Make the editor once.
   useEffect(() => {
     const host = hostRef.current
@@ -291,8 +341,9 @@ export default function CodeMirrorEditor({
             EditorView.domEventHandlers({
               keydown: (event) => handleMentionKey(event),
               paste: (event) =>
-                uploadFiles([...(event.clipboardData?.files ?? [])]) &&
-                (event.preventDefault(), true),
+                (uploadFiles([...(event.clipboardData?.files ?? [])]) &&
+                  (event.preventDefault(), true)) ||
+                holdLargePaste(event),
               drop: (event) =>
                 uploadFiles([...(event.dataTransfer?.files ?? [])]) &&
                 (event.preventDefault(), true),
@@ -497,6 +548,12 @@ export default function CodeMirrorEditor({
         </EditorToolbar>
       }
     >
+      <LargePasteModal
+        open={largePaste !== null}
+        lines={largePaste ? countLines(largePaste.text) : 0}
+        onChoose={pasteLarge}
+        onClose={cancelLargePaste}
+      />
       <div ref={wrapRef} className={styles.inputWrap}>
         <div ref={hostRef} className={styles.host} />
         {mention && (

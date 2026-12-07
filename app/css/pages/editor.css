@@ -1200,6 +1200,9 @@ body:has(#page-editor, .c-editor-skeleton) {
         -webkit-box-decoration-break: clone;
         box-decoration-break: clone;
     }
+    & .title .skeleton-ink {
+        background-size: 100% 15px;
+    }
 
     /* The buttons under the code: StuckButton, RunTestsButton and
        SubmitButton */

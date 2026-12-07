@@ -168,6 +168,22 @@ class ExerciseTest < ActiveSupport::TestCase
     assert solution.reload.out_of_date?
   end
 
+  test "a failed git diff fails the update, so the sync is retried" do
+    exercise = create :practice_exercise, slug: 'satellite', git_sha: 'cfd8cf31bb9c90fd9160c82db69556a47f7c2a54',
+      git_important_files_hash: nil
+    old_hash = exercise.git_important_files_hash
+
+    Open3.expects(:capture3).returns(["", "fatal: unable to read tree", stub(success?: false)]) # rubocop:disable Naming/VariableNumber
+
+    assert_raises Git::Exercise::GenerateDiffBetweenVersions::GitCommandFailedError do
+      exercise.update!(git_sha: '13a73eb2f87254c30e7eea82a0f76f59111486aa')
+    end
+
+    exercise.reload
+    assert_equal 'cfd8cf31bb9c90fd9160c82db69556a47f7c2a54', exercise.git_sha
+    assert_equal old_hash, exercise.git_important_files_hash
+  end
+
   test "enqueues head test runs job when git_important_files_hash changes" do
     exercise = create :practice_exercise, slug: 'satellite', git_sha: 'cfd8cf31bb9c90fd9160c82db69556a47f7c2a54',
       git_important_files_hash: nil

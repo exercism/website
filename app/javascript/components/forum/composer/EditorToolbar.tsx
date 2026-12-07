@@ -10,6 +10,7 @@ import {
   LinkIcon,
   ListIcon,
   QuoteIcon,
+  SpoilerIcon,
 } from '@/components/forum/icons'
 import { useAppTranslation } from '@/i18n/useAppTranslation'
 import styles from './EditorToolbar.module.css'
@@ -23,6 +24,7 @@ export type Format =
   | 'quote'
   | 'list'
   | 'details'
+  | 'spoiler'
 
 interface Tool {
   format: Format
@@ -44,6 +46,7 @@ const GROUPS: Tool[][] = [
     { format: 'list', Icon: ListIcon },
     { format: 'codeBlock', Icon: CodeBlockIcon },
     { format: 'details', Icon: DetailsIcon },
+    { format: 'spoiler', Icon: SpoilerIcon },
   ],
 ]
 
@@ -82,6 +85,7 @@ export function EditorToolbar({
     list: t('formats.list'),
     codeBlock: t('formats.codeBlock'),
     details: t('formats.details'),
+    spoiler: t('formats.spoiler'),
   }
   const titleFor = (format: Format, shortcut?: string) =>
     shortcut

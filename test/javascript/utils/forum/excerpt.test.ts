@@ -17,6 +17,15 @@ describe('excerptFromHtml', () => {
     ).toBe('Sure.')
   })
 
+  it('leaves out spoilers, and spoilers inside them', () => {
+    expect(
+      excerptFromHtml(
+        '<p>It is <span class="spoiler" role="button">42 <span class="spoiler">x</span> y</span>.</p>' +
+          '<div class="spoiler"><p>Secret</p><div class="spoiler"><p>More</p></div><p>Still</p></div><p>Done.</p>'
+      )
+    ).toBe('It is . Done.')
+  })
+
   it('cuts long text between words', () => {
     expect(excerptFromHtml('<p>one two three four</p>', 12)).toBe('one two…')
   })

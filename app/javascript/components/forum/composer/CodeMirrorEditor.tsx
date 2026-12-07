@@ -34,10 +34,12 @@ import {
   completeMention,
   findDetailsBlock,
   findMentionQuery,
+  findSpoiler,
   insertAt,
   toggleDetails,
   toggleLink,
   togglePrefix,
+  toggleSpoiler,
   toggleWrap,
   unwrap,
   uploadPlaceholder,
@@ -83,6 +85,7 @@ const APPLY: Record<Format, Apply> = {
   quote: (t, s, e) => togglePrefix(t, s, e, '> '),
   list: (t, s, e) => togglePrefix(t, s, e, '- '),
   details: toggleDetails,
+  spoiler: toggleSpoiler,
 }
 
 const SHORTCUTS: Partial<Record<Format, string>> = {
@@ -768,6 +771,10 @@ function activeFormats(state: EditorState): Format[] {
   // text says whether the cursor is between them.
   if (findDetailsBlock(state.doc.toString(), head, head)) {
     found.add('details')
+  }
+  // Markdown has no spoilers, so the text says whether the cursor is in one.
+  if (findSpoiler(state.doc.toString(), head, head)) {
+    found.add('spoiler')
   }
   return [...found].sort()
 }

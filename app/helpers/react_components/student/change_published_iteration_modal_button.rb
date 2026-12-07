@@ -8,7 +8,7 @@ module ReactComponents
           "student-change-published-iteration-modal-button",
           {
             published_iteration_idx: solution.published_iteration.try(:idx),
-            iterations: SerializeIterations.(solution.iterations.not_deleted.order(idx: :desc)),
+            iterations: SerializeIterations.(solution.iterations.not_deleted.reorder(idx: :desc)),
             links: {
               change_iteration: Exercism::Routes.published_iteration_api_solution_url(solution.uuid)
             },

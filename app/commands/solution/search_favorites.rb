@@ -30,7 +30,7 @@ class Solution::SearchFavorites
     filter_criteria!
     filter_track!
 
-    solutions = @favorites.page(page).per(per).map(&:solution)
+    solutions = @favorites.order(:id).page(page).per(per).map(&:solution)
 
     Kaminari.paginate_array(solutions, total_count: @favorites.count).page(page).per(per)
   end

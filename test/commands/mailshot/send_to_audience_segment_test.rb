@@ -19,6 +19,24 @@ class Mailshot::SendToAudienceSegmentTest < ActiveSupport::TestCase
     end
   end
 
+  test "segments page through users in id order" do
+    users = Array.new(5) { create :user, :admin }
+    mailshot = create :mailshot
+
+    # An update can move a row to the end of the table in Postgres
+    users.first.update!(name: "Updated")
+
+    sent = []
+    User::Mailshot::Send.stubs(:call).with { |user, _| sent << user }
+
+    Mailshot::SendToAudienceSegment.(mailshot, :admins, nil, 2, 0)
+    assert_equal users.first(2), sent
+
+    Mailshot::SendToAudienceSegment.(mailshot, :admins, nil, 2, 2)
+    Mailshot::SendToAudienceSegment.(mailshot, :admins, nil, 2, 4)
+    assert_equal users, sent
+  end
+
   test "doesn't schedule if there weren't enough records" do
     Array.new(2) { create :user, :admin }
     mailshot = create :mailshot

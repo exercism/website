@@ -15,7 +15,6 @@ class DashboardController < ApplicationController
       @mentor_discussions = Mentor::Discussion::Retrieve.(
         current_user,
         :awaiting_mentor,
-        sorted: false,
         paginated: false
       ).limit(5)
 

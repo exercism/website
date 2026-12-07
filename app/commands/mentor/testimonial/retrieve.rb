@@ -61,9 +61,9 @@ class Mentor::Testimonial::Retrieve
   def sort!
     case order&.to_sym
     when :newest
-      @testimonials = @testimonials.order("mentor_testimonials.created_at DESC")
+      @testimonials = @testimonials.order("mentor_testimonials.created_at DESC, mentor_testimonials.id DESC")
     when :oldest
-      @testimonials = @testimonials.order("mentor_testimonials.created_at ASC")
+      @testimonials = @testimonials.order("mentor_testimonials.created_at ASC, mentor_testimonials.id ASC")
     else
       @testimonials = @testimonials.order("mentor_testimonials.revealed ASC, mentor_testimonials.id DESC")
     end

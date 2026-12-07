@@ -8,7 +8,7 @@ module ReactComponents
           "student-complete-exercise-button",
           {
             endpoint: Exercism::Routes.complete_api_solution_url(solution.uuid),
-            iterations: SerializeIterations.(solution.iterations.order(idx: :desc))
+            iterations: SerializeIterations.(solution.iterations.reorder(idx: :desc))
           }
         )
       end

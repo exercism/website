@@ -9,7 +9,7 @@ class CommunityStory < ApplicationRecord
 
   scope :published, -> { where('published_at <= ?', Time.current) }
   scope :scheduled, -> { where('published_at > ?', Time.current) }
-  scope :ordered_by_recency, -> { order('published_at DESC') }
+  scope :ordered_by_recency, -> { order(published_at: :desc, id: :desc) }
 
   def to_param = slug
 

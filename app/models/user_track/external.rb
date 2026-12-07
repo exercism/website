@@ -88,7 +88,7 @@ class UserTrack
 
     memoize
     def exercise_positions
-      track.exercises.pluck(:slug, :position).index_by(&:first)
+      track.exercises.pluck(:slug, :position).to_h
     end
 
     ####################

@@ -3,6 +3,6 @@ class Tracks::IterationsController < ApplicationController
   before_action :use_solution
 
   def index
-    @iterations = @solution.iterations.order(id: :desc) if @solution
+    @iterations = @solution.iterations.reorder(id: :desc) if @solution
   end
 end

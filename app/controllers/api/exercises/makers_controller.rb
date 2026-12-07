@@ -18,8 +18,10 @@ class API::Exercises::MakersController < API::BaseController
     end
 
     render json: {
-      authors: @exercise.authors.includes(:profile).map { |author| mapper.(author) },
-      contributors: @exercise.contributors.includes(:profile).map { |contributor| mapper.(contributor) },
+      authors: @exercise.authors.order("exercise_authorships.id").includes(:profile).map { |author| mapper.(author) },
+      contributors: @exercise.contributors.order("exercise_contributorships.id").includes(:profile).map do |contributor|
+        mapper.(contributor)
+      end,
       links: {
         github: "https://github.com/exercism/#{@track.slug}/commits/main/exercises/#{@exercise.git_type}/#{@exercise.slug}"
       }

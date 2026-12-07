@@ -46,7 +46,7 @@ module ReactComponents
           endpoint: Exercism::Routes.api_solution_url(solution.uuid, sideload: [:iterations]),
           options: {
             initial_data: {
-              iterations: SerializeIterations.(solution.iterations.order(id: :desc), sideload: %i[files automated_feedback])
+              iterations: SerializeIterations.(solution.iterations.reorder(id: :desc), sideload: %i[files automated_feedback])
             },
             initial_data_updated_at: Time.current.to_i
           }

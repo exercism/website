@@ -163,7 +163,7 @@ class UserTest < ActiveSupport::TestCase
     create :user_acquired_badge, user:, badge: ultimate_badge_1, revealed: true
 
     assert_equal [legendary_badge_2, legendary_badge_1, ultimate_badge_1, rare_badge_1, common_badge_2],
-      user.featured_badges.order('id desc')
+      user.featured_badges
   end
 
   test "revealed_badges" do

@@ -47,6 +47,18 @@ class Solution::SearchFavoritesTest < ActiveSupport::TestCase
     assert_equal [solution_2], Solution::SearchFavorites.(user, track_slug: "javascript")
   end
 
+  test "oldest favorite first" do
+    user = create :user, :insider
+    solution_1 = create :practice_solution
+    solution_2 = create :practice_solution
+    solution_3 = create :practice_solution
+    create :solution_star, user:, solution: solution_2
+    create :solution_star, user:, solution: solution_1
+    create :solution_star, user:, solution: solution_3
+
+    assert_equal [solution_2, solution_1, solution_3], Solution::SearchFavorites.(user)
+  end
+
   test "pagination" do
     user = create :user, :insider
     solution_1 = create :practice_solution

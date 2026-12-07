@@ -3,8 +3,8 @@ class StreamingEvent < ApplicationRecord
   scope :scheduled, -> { where('starts_at > ?', Time.current) }
   scope :featured, -> { where(featured: true) }
 
-  def self.next_featured = scheduled.featured.order(:starts_at).first
-  def self.next_5 = scheduled.order(:starts_at).first(5)
+  def self.next_featured = scheduled.featured.order(:starts_at, :id).first
+  def self.next_5 = scheduled.order(:starts_at, :id).first(5)
 
   def youtube? = youtube_id.present?
 

@@ -1,6 +1,18 @@
 require 'test_helper'
 
 class SolutionTest < ActiveSupport::TestCase
+  test "iterations are ordered by idx, then id" do
+    solution = create :practice_solution
+
+    assert_equal([{ "idx" => :asc }, { "id" => :asc }], solution.iterations.order_values.map { |o| { o.expr.name => o.direction } })
+  end
+
+  test "comments are ordered by id" do
+    solution = create :practice_solution
+
+    assert_equal([{ "id" => :asc }], solution.comments.order_values.map { |o| { o.expr.name => o.direction } })
+  end
+
   test "broadcast broadcasts self" do
     solution = create :concept_solution
 

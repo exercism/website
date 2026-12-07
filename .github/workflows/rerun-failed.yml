@@ -16,7 +16,9 @@ jobs:
         id: check-services
         run: |
           jobs=$(gh api ${{ github.event.workflow_run.jobs_url }})
-          failed=$(echo "${jobs}" | jq '.jobs | any(.steps | any(.name == "Setup Exercism services" and .conclusion == "failure"))')
+          # Pulling the service images from the registry can time out. The pull
+          # runs in the background, so the failure shows in "Wait for services".
+          failed=$(echo "${jobs}" | jq '.jobs | any(.steps | any((.name == "Start services" or .name == "Wait for services") and .conclusion == "failure"))')
           echo "failed=${failed}" >> "$GITHUB_OUTPUT"
         env:
           GH_TOKEN: ${{ github.token }}

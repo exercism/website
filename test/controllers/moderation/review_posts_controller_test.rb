@@ -90,4 +90,19 @@ class Moderation::ReviewPostsControllerTest < ActionDispatch::IntegrationTest
       }]
     )
   end
+
+  test "lists a reported forum post with a link to it in its thread" do
+    create :user, :system
+    sign_in!(create(:user, roles: [:moderator]))
+    thread = create :forum_thread, title: "Help with Bob"
+    create(:forum_post, thread:)
+    post = create :forum_post, thread:, user: create(:user, roles: [:staff]), content_markdown: "Rude reply"
+    Moderation::ReportContent.(post, create(:user, roles: [:staff]), nil)
+
+    get moderation_review_posts_path
+
+    listed = inertia.props[:posts].sole
+    assert_equal ["Forum post", "Forum post in \"Help with Bob\"", "Rude reply"], listed.values_at(:label, :context, :content)
+    assert_equal "https://test.exercism.org/forum/t/#{thread.slug}/#{thread.id}/2", listed[:links][:context]
+  end
 end

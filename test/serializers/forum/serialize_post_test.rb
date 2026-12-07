@@ -22,7 +22,8 @@ class Forum::SerializePostTest < ActiveSupport::TestCase
         is_resolution: true,
         created_at: Time.current.iso8601,
         edited_at: nil,
-        is_deleted: false
+        is_deleted: false,
+        is_being_checked: false
       }
 
       assert_equal expected, Forum::SerializePost.(post.reload, nil)
@@ -49,6 +50,22 @@ class Forum::SerializePostTest < ActiveSupport::TestCase
     assert moderator_view[:is_deleted]
     assert_equal "Secret", moderator_view[:content_markdown]
     assert_equal deleted.user.handle, moderator_view[:author][:handle]
+  end
+
+  test "a post being checked is a placeholder for everyone, moderators included" do
+    thread = create :forum_thread
+    create(:forum_post, thread:)
+    flagged = create :forum_post, thread:, content_markdown: "Buy my course", moderation_status: :flagged
+
+    [nil, flagged.user, create(:user), create(:user, roles: [:moderator])].each do |viewer|
+      data = Forum::SerializePost.(flagged, viewer)
+
+      assert data[:is_being_checked]
+      refute data[:is_deleted]
+      assert_nil data[:author]
+      assert_equal "", data[:content_markdown]
+      assert_equal "", data[:content_html]
+    end
   end
 
   test "a reply to a deleted post still links to it" do

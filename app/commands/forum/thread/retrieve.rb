@@ -8,7 +8,7 @@ class Forum::Thread::Retrieve
 
   def call
     threads = Forum::Thread::Filter.(category:, track:, exercise:, user:, mine:, status:, filter:).
-      includes(:track, :exercise, user: :profile, last_post_user: :profile)
+      includes(:track, :exercise, :first_post_status, user: :profile, last_post_user: :profile)
     threads = order.to_s == "top" ? threads.top_first : threads.latest_first
     threads.page(page).per(per)
   end

@@ -15,6 +15,10 @@ class Forum::Thread < ApplicationRecord
 
   has_many :posts, -> { order(:number) }, class_name: "Forum::Post", inverse_of: :thread, dependent: :destroy
   has_one :first_post, -> { where(number: 1) }, class_name: "Forum::Post", inverse_of: :thread, dependent: nil
+  # Only what lists need to know about the opening post, so they can preload it
+  # without its content.
+  has_one :first_post_status, -> { where(number: 1).select(:id, :thread_id, :number, :moderation_status) },
+    class_name: "Forum::Post", dependent: nil
   has_many :readings, class_name: "Forum::ThreadReading", dependent: :destroy
   has_many :watches, class_name: "Forum::ThreadWatch", dependent: :delete_all
   has_many :anonymous_views, class_name: "Forum::ThreadAnonymousView", dependent: :delete_all
@@ -42,6 +46,9 @@ class Forum::Thread < ApplicationRecord
   end
 
   def resolved? = resolution_post_id.present?
+
+  # While a moderator checks the opening post, nobody sees who started the thread.
+  def first_post_being_checked? = !!first_post_status&.being_checked?
   def pinned? = pinned_at.present?
   def closed? = closed_at.present?
   def deleted? = deleted_at.present?

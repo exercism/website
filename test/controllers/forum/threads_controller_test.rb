@@ -57,7 +57,9 @@ class Forum::ThreadsControllerTest < ActionDispatch::IntegrationTest
         likedPostIds: [theirs.id], editablePostIds: [first.id, reply.id], deletablePostIds: [reply.id],
         canMarkResolution: true,
         canReply: true,
-        isWatching: false
+        isWatching: false,
+        canReport: false,
+        reportedPostIds: []
       }
     )
   end

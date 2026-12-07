@@ -21,6 +21,11 @@ The forum's PRs are merged into this branch. Each one adds what needs checking b
 
 ## Flagging
 
+- As a user who can report (maturing or trusted, such as an Insider or someone with the staff role), open a thread with someone else's posts. Each of their posts has a flag button, and your own posts don't (`components/forum/post/PostActions.tsx`). Press it: a modal asks what's wrong, and "Something else" needs more info before Flag post works (`components/forum/post/FlagModal.tsx`). Send it, and the post is replaced by "This post is being checked by a moderator" (`components/forum/post/HiddenPostPlaceholder.tsx`). Reload the page, and it is still replaced, for you, for other users, for a moderator and signed out.
+- As a signed-in user who can't report (a new account with no reputation, forum posts or mentoring), open the same thread. No post has a flag button. Signed out, the button shows and takes you to sign in.
+- Flag the last reply in a thread, then check the thread list: the last poster is now the reply before it (`components/forum/threads/ThreadRow.tsx`). Flag a thread's opening post, and the list shows the thread with no author. Search for words in a flagged post, and it doesn't come up (`/forum/search`).
+- As a moderator, open `/moderation/review/posts` after flagging. The forum post is listed as "Forum post", with the thread's title, the post's text, the reason, who flagged it, and a link that opens the post in its thread (`pages/Moderation/ReviewPosts/Index.tsx`). Approve it, and it shows again in the thread, with a red flag for the user who flagged it (`components/forum/post/FlagButton.tsx`). Flag another and reject it, and it shows as deleted.
+
 ## Category watching
 
 - Signed in, open a category's list (such as `/forum/programming`) and click the eye button after the title (`threads/CategoryWatchToggle.tsx`, `common/WatchButton.tsx`). Its tooltip then says "You are watching this category. Click to unwatch." Reload the page and check that it is still on, then turn it off.

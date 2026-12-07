@@ -4,10 +4,6 @@ class Submission::Analysis::Process
   initialize_with :tooling_job
 
   def call
-    # Firstly create a record for debugging and to give
-    # us some basis of the next set of decisions etc.
-    analysis = create_analysis!
-
     # If the website is slow to reply, the orchestrator tells us about the
     # same job again. If this job already has an analysis, the first delivery
     # has dealt with it, so we stop here.
@@ -34,9 +30,12 @@ class Submission::Analysis::Process
   end
 
   private
-  # This returns nil if this job already has an analysis. That also covers two
-  # deliveries running at the same time, as only one of them can insert it.
-  def create_analysis!
+  # Creates a record for debugging and to give us some basis for the next set
+  # of decisions. This returns nil if this job already has an analysis. That
+  # also covers two deliveries running at the same time, as only one of them
+  # can insert it.
+  memoize
+  def analysis
     submission.create_analysis!(
       tooling_job_id: tooling_job.id,
       ops_status:,

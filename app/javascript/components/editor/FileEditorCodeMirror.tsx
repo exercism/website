@@ -16,7 +16,8 @@ import { LegacyFileBanner } from './LegacyFileBanner'
 import { RenderLoader } from '@/components/common'
 import { useDeepMemo } from '@/hooks/use-deep-memo'
 import { runTestsKeyBinding } from './runTestsShortcut'
-const CodeMirror = lazy(() => import('../misc/CodeMirror'))
+import { loadCodeMirror, loadedCodeMirror } from './loadEditor'
+const LazyCodeMirror = lazy(loadCodeMirror)
 
 export type FileEditorHandle = {
   getFiles: () => File[]
@@ -63,6 +64,11 @@ function FileEditorCodeMirrorWithFiles({
   const [tab, setTab] = useState(files[0].filename)
   const containerRef = useRef<HTMLDivElement>(null)
   const editorRefs = useRef<Record<string, Handler>>({})
+
+  // The editor page loads CodeMirror before it renders the editor (see
+  // loadEditor.ts), so the code appears straight away. Anywhere else,
+  // CodeMirror loads here behind a spinner.
+  const [CodeMirror] = useState(() => loadedCodeMirror() ?? LazyCodeMirror)
 
   // Read the latest handler through a ref so the keymap stays the same
   // object and CodeMirror isn't reconfigured on every render.

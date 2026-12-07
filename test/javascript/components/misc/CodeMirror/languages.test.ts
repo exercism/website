@@ -2,7 +2,7 @@ import { EditorState } from '@codemirror/state'
 import type { Completion, CompletionSource } from '@codemirror/autocomplete'
 import { CompletionContext } from '@codemirror/autocomplete'
 import { language, syntaxTree } from '@codemirror/language'
-import { loadLanguageCompartment } from '@/components/misc/CodeMirror/languageCompartment'
+import { loadLanguage } from '@/components/misc/CodeMirror/languages'
 
 const GO_EXERCISE = [
   'package main',
@@ -15,7 +15,7 @@ const GO_EXERCISE = [
 async function goState() {
   return EditorState.create({
     doc: GO_EXERCISE,
-    extensions: [await loadLanguageCompartment('go')],
+    extensions: [await loadLanguage('go')],
   })
 }
 
@@ -58,7 +58,7 @@ test('go parses without errors', async () => {
 test('lean uses its own grammar and parses without errors', async () => {
   const state = EditorState.create({
     doc: 'def add (a b : Nat) : Nat :=\n  a + b\n',
-    extensions: [await loadLanguageCompartment('lean')],
+    extensions: [await loadLanguage('lean')],
   })
   const errors: string[] = []
 
@@ -84,7 +84,7 @@ const SQLITE_EXERCISE = [
 async function sqliteState(doc: string) {
   return EditorState.create({
     doc,
-    extensions: [await loadLanguageCompartment('sqlite')],
+    extensions: [await loadLanguage('sqlite')],
   })
 }
 

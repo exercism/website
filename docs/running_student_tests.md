@@ -46,13 +46,22 @@ An `after_update_commit` in Exercise then calls `Exercise::QueueSolutionHeadTest
 See the next section for details on this).
 
 Presuming we're ploughing ahead, firstly, all solutions are marked out of date in the search index.
-We then enqueue test runs (via Sidekiq) for all test solutions for this exercise.
+We then enqueue test runs (via Sidekiq) for all published solutions for this exercise.
 The big difference here is that we pass the new `git_sha` into the `Submission::TestRun::Init` command.
 This causes the test runs to be associated with the latest version of the exercise not the original one.
 
 When a test run comes back, it goes through the normal `Submission::TestRun::Process` process.
 If the tests still pass, then we update the latest iteration and processed iteration.
 This also has the side effect (via `Solution::SyncLatestIterationHeadTestsStatus`) of calling `Solution::AutoUpdateToLatestExerciseVersion`, which updates the `git_sha` and `git_important_files_hash` on the submission.
+
+## Tutorial exercises
+
+`Exercise::QueueSolutionHeadTestRuns` queues nothing for a tutorial exercise (`hello-world`).
+These exercises have the most published solutions of any exercise, and their community solutions pages are never shown, so almost nobody would see the results.
+
+When the tests of a tutorial exercise change, its solutions become out of date and keep the head tests status they had before.
+A solution gets a HEAD test run the next time it is updated, through the `after_update_commit` in Solution.
+A student can also update the solution from the exercise page, which runs the tests against the latest version.
 
 # Skipping head test runs
 

@@ -739,6 +739,7 @@ DEPENDENCIES
   aws-sdk-s3 (~> 1)
   aws-sdk-sesv2
   base64
+  bcrypt
   bootsnap (>= 1.4.2)
   bullet
   byebug

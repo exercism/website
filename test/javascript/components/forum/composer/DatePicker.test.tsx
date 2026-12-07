@@ -2,14 +2,22 @@ import React from 'react'
 import { fireEvent, render, screen } from '@testing-library/react'
 import { DatePicker } from '@/components/forum/composer/DatePicker'
 
-process.env.TZ = 'Asia/Tokyo'
-
 describe('DatePicker', () => {
   beforeEach(() => {
     jest.useFakeTimers().setSystemTime(new Date('2026-12-02T10:00:00Z'))
+    // The author's browser is in Tokyo, whatever zone the tests run in.
+    const resolvedOptions = Intl.DateTimeFormat.prototype.resolvedOptions
+    jest
+      .spyOn(Intl.DateTimeFormat.prototype, 'resolvedOptions')
+      .mockImplementation(function (this: Intl.DateTimeFormat) {
+        return { ...resolvedOptions.call(this), timeZone: 'Asia/Tokyo' }
+      })
   })
 
-  afterEach(() => jest.useRealTimers())
+  afterEach(() => {
+    jest.useRealTimers()
+    jest.restoreAllMocks()
+  })
 
   it("starts on now, in the author's time zone", () => {
     const onInsert = jest.fn()
@@ -22,6 +30,14 @@ describe('DatePicker', () => {
     expect(onInsert).toHaveBeenCalledWith(
       '<time datetime="2026-12-02T10:00:00Z">2 Dec 2026, 10:00 UTC</time>'
     )
+  })
+
+  it('tells the author which time zone they are writing in', () => {
+    render(<DatePicker onInsert={jest.fn()} onClose={jest.fn()} />)
+
+    expect(
+      screen.getByText(/In your time zone \(Asia\/Tokyo\)/)
+    ).toBeInTheDocument()
   })
 
   it('inserts the date alone when the time is cleared', () => {

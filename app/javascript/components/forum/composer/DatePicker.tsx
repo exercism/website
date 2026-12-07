@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState, type FormEvent } from 'react'
 import {
+  browserTimeZone,
   buildTimeTag,
   localDateValue,
   localTimeValue,
@@ -17,10 +18,10 @@ interface DatePickerProps {
 // time zone. Clearing the time inserts the date alone.
 export function DatePicker({ onInsert, onClose }: DatePickerProps) {
   const ref = useRef<HTMLFormElement>(null)
+  const [timeZone] = useState(browserTimeZone)
   const [now] = useState(() => new Date())
-  const [date, setDate] = useState(() => localDateValue(now))
-  const [time, setTime] = useState(() => localTimeValue(now))
-  const timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone
+  const [date, setDate] = useState(() => localDateValue(now, timeZone))
+  const [time, setTime] = useState(() => localTimeValue(now, timeZone))
 
   useEffect(() => {
     // The toolbar's Date button closes the picker itself.
@@ -43,7 +44,7 @@ export function DatePicker({ onInsert, onClose }: DatePickerProps) {
     if (date === '') {
       return
     }
-    onInsert(buildTimeTag(date, time === '' ? null : time))
+    onInsert(buildTimeTag(date, time === '' ? null : time, timeZone))
   }
 
   return (

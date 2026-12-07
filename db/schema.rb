@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.2].define(version: 2026_12_07_114632) do
+ActiveRecord::Schema[7.2].define(version: 2026_12_07_120000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "citext"
   enable_extension "plpgsql"
@@ -74,6 +74,21 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_07_114632) do
     t.index ["slug"], name: "index_blog_posts_on_slug", unique: true
   end
 
+  create_table "bootcamp_concepts", force: :cascade do |t|
+    t.citext "slug", null: false
+    t.bigint "parent_id"
+    t.integer "level_idx", null: false
+    t.boolean "apex", default: false, null: false
+    t.string "title", limit: 255, null: false
+    t.text "description", null: false
+    t.text "content_markdown", null: false
+    t.text "content_html", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.string "uuid", limit: 255
+    t.index ["parent_id"], name: "fk_rails_a7c513f5e1"
+  end
+
   create_table "bootcamp_custom_functions", force: :cascade do |t|
     t.string "uuid", limit: 255, null: false
     t.bigint "user_id", null: false
@@ -90,6 +105,26 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_07_114632) do
     t.index ["user_id", "name"], name: "index_bootcamp_custom_functions_on_user_id_and_name", unique: true
     t.index ["user_id"], name: "index_bootcamp_custom_functions_on_user_id"
     t.index ["uuid"], name: "index_bootcamp_custom_functions_on_uuid", unique: true
+  end
+
+  create_table "bootcamp_drawings", force: :cascade do |t|
+    t.bigint "user_id", null: false
+    t.string "uuid", limit: 255, null: false
+    t.text "code", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.string "title", limit: 255, null: false
+    t.string "background_slug", limit: 255, default: "none", null: false
+    t.index ["user_id"], name: "index_bootcamp_drawings_on_user_id"
+  end
+
+  create_table "bootcamp_exercise_concepts", force: :cascade do |t|
+    t.bigint "exercise_id", null: false
+    t.bigint "concept_id", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["concept_id"], name: "index_bootcamp_exercise_concepts_on_concept_id"
+    t.index ["exercise_id", "concept_id"], name: "index_bootcamp_exercise_concepts_on_exercise_id_and_concept_id", unique: true
   end
 
   create_table "bootcamp_exercises", force: :cascade do |t|
@@ -109,6 +144,18 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_07_114632) do
     t.index ["project_id"], name: "index_bootcamp_exercises_on_project_id"
   end
 
+  create_table "bootcamp_levels", force: :cascade do |t|
+    t.integer "idx", null: false
+    t.string "title", limit: 255, null: false
+    t.text "description", null: false
+    t.text "content_markdown", null: false
+    t.text "content_html", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.string "youtube_id", limit: 255
+    t.string "labs_youtube_id", limit: 255
+  end
+
   create_table "bootcamp_projects", force: :cascade do |t|
     t.citext "slug", null: false
     t.string "title", limit: 255, null: false
@@ -117,6 +164,12 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_07_114632) do
     t.text "introduction_html", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+  end
+
+  create_table "bootcamp_settings", force: :cascade do |t|
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.integer "level_idx", default: 1, null: false
   end
 
   create_table "bootcamp_solutions", force: :cascade do |t|
@@ -147,6 +200,17 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_07_114632) do
     t.datetime "updated_at", null: false
     t.text "custom_functions", null: false
     t.index ["solution_id"], name: "index_bootcamp_submissions_on_solution_id"
+  end
+
+  create_table "bootcamp_user_projects", force: :cascade do |t|
+    t.bigint "user_id"
+    t.bigint "project_id"
+    t.integer "status", default: 0, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["project_id"], name: "index_bootcamp_user_projects_on_project_id"
+    t.index ["user_id", "project_id"], name: "index_bootcamp_user_projects_on_user_id_and_project_id", unique: true
+    t.index ["user_id"], name: "index_bootcamp_user_projects_on_user_id"
   end
 
   create_table "community_stories", force: :cascade do |t|
@@ -1827,8 +1891,11 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_07_114632) do
 
   add_foreign_key "active_storage_variant_records", "active_storage_blobs", column: "blob_id"
   add_foreign_key "blog_posts", "users", column: "author_id"
-  add_foreign_key "bootcamp_custom_functions", "users"
+  add_foreign_key "bootcamp_concepts", "bootcamp_concepts", column: "parent_id"
+  add_foreign_key "bootcamp_exercise_concepts", "bootcamp_concepts", column: "concept_id"
+  add_foreign_key "bootcamp_exercise_concepts", "bootcamp_exercises", column: "exercise_id"
   add_foreign_key "bootcamp_submissions", "bootcamp_solutions", column: "solution_id"
+  add_foreign_key "bootcamp_user_projects", "bootcamp_projects", column: "project_id"
   add_foreign_key "community_stories", "users", column: "interviewee_id"
   add_foreign_key "community_stories", "users", column: "interviewer_id"
   add_foreign_key "community_videos", "exercises"

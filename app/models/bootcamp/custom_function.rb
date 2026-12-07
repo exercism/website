@@ -1,3 +1,5 @@
+# The bootcamp has moved to Jiki. This model stays so that users can download
+# the code they wrote in it.
 class Bootcamp::CustomFunction < ApplicationRecord
   belongs_to :user
   serialize :tests, coder: JSONWithIndifferentAccess

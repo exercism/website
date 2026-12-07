@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.2].define(version: 2026_12_07_114632) do
+ActiveRecord::Schema[7.2].define(version: 2026_12_07_120000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "citext"
   enable_extension "plpgsql"
@@ -1892,13 +1892,10 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_07_114632) do
   add_foreign_key "active_storage_variant_records", "active_storage_blobs", column: "blob_id"
   add_foreign_key "blog_posts", "users", column: "author_id"
   add_foreign_key "bootcamp_concepts", "bootcamp_concepts", column: "parent_id"
-  add_foreign_key "bootcamp_custom_functions", "users"
-  add_foreign_key "bootcamp_drawings", "users"
   add_foreign_key "bootcamp_exercise_concepts", "bootcamp_concepts", column: "concept_id"
   add_foreign_key "bootcamp_exercise_concepts", "bootcamp_exercises", column: "exercise_id"
   add_foreign_key "bootcamp_submissions", "bootcamp_solutions", column: "solution_id"
   add_foreign_key "bootcamp_user_projects", "bootcamp_projects", column: "project_id"
-  add_foreign_key "bootcamp_user_projects", "users"
   add_foreign_key "community_stories", "users", column: "interviewee_id"
   add_foreign_key "community_stories", "users", column: "interviewer_id"
   add_foreign_key "community_videos", "exercises"

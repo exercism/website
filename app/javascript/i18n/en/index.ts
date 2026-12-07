@@ -168,7 +168,6 @@ import componentsProfileContributionsList from './components-profile-contributio
 import componentsProfileContributionsSummary from './components-profile-contributions-summary'
 import componentsProfileTestimonialsList from './components-profile-testimonials-list'
 import componentsResultsZoneTsx from './components-ResultsZone.tsx'
-import componentsSettingsBootcampAffiliateCouponFormTsx from './components-settings-BootcampAffiliateCouponForm.tsx'
 import componentsSettingsCommentsPreferenceForm from './components-settings-comments-preference-form'
 import componentsSettingsCommunicationPreferencesFormTsx from './components-settings-CommunicationPreferencesForm.tsx'
 import componentsSettingsDeleteProfileForm from './components-settings-delete-profile-form'
@@ -495,8 +494,6 @@ export default {
     componentsProfileContributionsSummary,
   'components/profile/testimonials-list': componentsProfileTestimonialsList,
   'components/ResultsZone.tsx': componentsResultsZoneTsx,
-  'components/settings/BootcampAffiliateCouponForm.tsx':
-    componentsSettingsBootcampAffiliateCouponFormTsx,
   'components/settings/comments-preference-form':
     componentsSettingsCommentsPreferenceForm,
   'components/settings/CommunicationPreferencesForm.tsx':

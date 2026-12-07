@@ -63,7 +63,6 @@ namespace :api do
       resource :user_preferences, only: [:update] do
         patch :enable_solution_comments
         patch :disable_solution_comments
-        post :bootcamp_affiliate_coupon_code
       end
       resource :communication_preferences, only: [:update]
       resource :language, only: [:update]
@@ -286,17 +285,6 @@ namespace :api do
     end
 
     resources :community_stories, only: %i[index]
-
-    namespace :bootcamp do
-      resources :solutions, param: :uuid, only: [] do
-        member do
-          patch :complete
-        end
-        resources :submissions, param: :uuid, only: [:create]
-      end
-      resources :drawings, param: :uuid, only: [:update]
-      resources :custom_functions, param: :uuid, only: %i[update index destroy]
-    end
 
     post "markdown/parse" => "markdown#parse", as: "parse_markdown"
 

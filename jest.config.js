@@ -9,7 +9,7 @@ const config = {
   // package at node_modules/.pnpm/<name>@<version>/node_modules/<name>, so
   // `\.pnpm/` is skipped here and the pattern applies to the inner path.
   transformIgnorePatterns: [
-    'node_modules/(?!(\\.pnpm/|highlightjs-(bqn|zig|chapel|jq|cobol|rescript)|@ballerina/highlightjs-ballerina|@exercism/highlightjs-(arturo|futhark|uiua|jikiscript|pyret|odin|sqlite|euphoria|factor|8th|roc|yamlscript|raku|cairo|v|purescript|unison|idris|cfml|racket|lfe))|@exercism/javascript-browser-test-runner|@exercism/(codemirror-lang|lezer)-zig|@marijn/find-cluster-break|@replit/codemirror-vim-core|uuid/)',
+    'node_modules/(?!(\\.pnpm/|highlightjs-(bqn|zig|chapel|jq|cobol|rescript)|@ballerina/highlightjs-ballerina|@exercism/highlightjs-(arturo|futhark|uiua|pyret|odin|sqlite|euphoria|factor|8th|roc|yamlscript|raku|cairo|v|purescript|unison|idris|cfml|racket|lfe))|@exercism/javascript-browser-test-runner|@exercism/(codemirror-lang|lezer)-zig|@marijn/find-cluster-break|@replit/codemirror-vim-core|uuid/)',
   ],
   moduleNameMapper: {
     '^[./a-zA-Z0-9$_-]+\\.svg$':

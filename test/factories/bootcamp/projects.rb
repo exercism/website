@@ -4,5 +4,6 @@ FactoryBot.define do
     title { "Project Title" }
     description { "Project Description" }
     introduction_markdown { "Project Introduction" }
+    introduction_html { "<p>Project Introduction</p>" }
   end
 end

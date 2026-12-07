@@ -1,1 +1,0 @@
-{{EXERCISE:snake/slithery-snake}}

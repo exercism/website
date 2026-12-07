@@ -1,5 +1,0 @@
-// Receives a number as its input
-// Should return "Positive", "Negative" or "Zero"
-function positive_negative_or_zero with number do
-
-end

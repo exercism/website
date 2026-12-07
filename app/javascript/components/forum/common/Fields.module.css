@@ -17,7 +17,17 @@
         min-width: 0;
         height: 48px;
         padding-inline: 16px;
+        border-color: var(--borderColor7);
+        border-radius: 10px;
         box-shadow: none;
+        color: var(--textColor1);
+
+        &:hover:not(:disabled),
+        &:focus,
+        &[aria-expanded="true"] {
+            border-color: var(--colorPurpleToBrightPurple);
+            outline: none;
+        }
     }
 
     /* The site blurs a disabled dropdown. Here it is greyed out instead. */
@@ -48,12 +58,46 @@
     }
 
     /* The list opens at least as wide as the field, and at most 360px. */
-    :global(.--options) {
+    :global(.c-single-select) > :global(.--options) {
         max-width: min(360px, 90vw);
+        border: 1px solid var(--borderColor7);
+        border-radius: 10px;
+        box-shadow: 0 12px 32px rgba(79, 72, 160, 0.18);
     }
 }
 
 /* An area, under its category. */
 .nested {
     padding-inline-start: 20px;
+}
+
+/*
+ * For dropdowns inside a card (the category cards and the box beside a thread).
+ * The site's dropdown is sized for a toolbar (48px, with 16px text), which is
+ * larger than the card's own text. The site's rules for the icons and rows are
+ * very specific, so these need !important.
+ */
+.compact {
+    .picker :global(.c-single-select) > button {
+        height: 40px;
+        padding-inline: 12px;
+        font-size: 14px;
+    }
+
+    :global(.c-single-select .row) {
+        min-height: 36px;
+        padding: 6px 12px !important;
+        font-size: 14px !important;
+    }
+
+    :global(.c-single-select :is(.c-track-icon, .c-icon.all)) {
+        width: 24px !important;
+        height: 24px !important;
+        margin-inline-end: 8px !important;
+    }
+
+    .picker :global(.c-single-select) > button > :global(.action-icon) {
+        width: 12px;
+        height: 12px;
+    }
 }

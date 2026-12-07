@@ -1,5 +1,24 @@
-/* The site's cover modal has padding that the composer doesn't need. */
-.content {
-    height: 100%;
-    padding: 0 !important;
+/* In the new design's dialog style, like DeleteModal: 16px corners, a deep soft
+   shadow and a dimmed page behind. On a phone it fills the screen. These repeat
+   their class to win over the site's .c-modal. */
+.overlay.overlay.overlay {
+    background: rgba(19, 11, 67, 0.45);
+}
+
+.content.content.content.content {
+    width: 100vw;
+    height: 100dvh;
+    max-height: none;
+    padding: 0;
+    overflow-y: auto;
+    border-radius: 0;
+    background: var(--backgroundColorA);
+
+    @media (min-width: 720px) {
+        width: min(1120px, calc(100vw - 48px));
+        height: min(800px, calc(100dvh - 48px));
+        border: 1px solid var(--borderColor7);
+        border-radius: 16px;
+        box-shadow: 0 20px 60px rgba(19, 11, 67, 0.25);
+    }
 }

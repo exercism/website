@@ -24,7 +24,7 @@ export function NewThreadLink(defaults: NewThreadDefaults) {
   return (
     <a
       href={newThreadPath(defaults)}
-      className="btn-primary btn-xs"
+      className="btn-primary btn-m"
       onClick={handleClick}
       // The composer's editor loads while the pointer is on its way.
       onPointerEnter={viewer?.isOnboarded ? preloadMarkdownEditor : undefined}

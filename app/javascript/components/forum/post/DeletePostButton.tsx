@@ -1,10 +1,10 @@
 import React, { useState } from 'react'
 import toast from 'react-hot-toast'
-import { ConfirmationModal } from '@/components/settings/github-syncer/common/ConfirmationModal'
 import type { ForumPost, ForumThreadRef } from '@/components/forum/types'
 import { useThreadPageUpdates } from '@/hooks/forum/thread-page-updates'
 import { deletePost, deleteThread, ForumRequestError } from '@/utils/forum/api'
 import { reportError } from '@/utils/forum/report-error'
+import { DeleteModal } from '../common/DeleteModal'
 import { TrashIcon } from '../icons'
 import styles from './PostActions.module.css'
 
@@ -54,18 +54,17 @@ export function DeletePostButton({
         <TrashIcon className={styles.icon} />
         Delete
       </button>
-      <ConfirmationModal
+      <DeleteModal
         open={confirming}
         onClose={() => setConfirming(false)}
-        onConfirm={remove}
+        onDelete={remove}
         title={isOpeningPost ? 'Delete this thread?' : 'Delete this post?'}
         description={
           isOpeningPost
             ? "Deleting the opening post deletes the whole thread. You can't undo this."
             : "It will show as deleted by its author. You can't undo this."
         }
-        confirmLabel={isOpeningPost ? 'Delete thread' : 'Delete post'}
-        confirmButtonClass="btn-alert"
+        deleteLabel={isOpeningPost ? 'Delete thread' : 'Delete post'}
       />
     </>
   )

@@ -1,20 +1,63 @@
-.button {
+/* In the style of the site's new tooltips (the concept map's): a white card with
+   a thin border, a soft shadow and an arrow in the same colours. */
+.toolbar {
     position: absolute;
     transform: translateX(-50%);
     z-index: 60;
     display: inline-flex;
     align-items: center;
-    gap: 6px;
-    padding: 6px 12px;
-    border-radius: 6px;
-    background: var(--textColor1);
-    color: var(--backgroundColorA);
-    font-size: 14px;
-    font-weight: 500;
-    box-shadow: var(--box-shadow-lg);
+    gap: 2px;
+    padding: 4px;
+    border: 1px solid var(--borderColor7);
+    border-radius: 10px;
+    background: var(--backgroundColorA);
+    box-shadow: 0 12px 32px rgba(79, 72, 160, 0.18);
+
+    /* The arrow that points at the text. */
+    &::after {
+        content: "";
+        position: absolute;
+        left: 50%;
+        bottom: -6px;
+        width: 10px;
+        height: 10px;
+        border: solid var(--borderColor7);
+        border-width: 0 1px 1px 0;
+        border-radius: 0 0 2px 0;
+        background: inherit;
+        transform: translateX(-50%) rotate(45deg);
+    }
+
+    button {
+        position: relative;
+        z-index: 1;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 7px 12px;
+        border-radius: 7px;
+        font-size: 14px;
+        font-weight: 600;
+        white-space: nowrap;
+        color: var(--textColor1);
+        transition: background-color 0.15s ease-out, color 0.15s ease-out;
+
+        &:hover,
+        &:focus-visible {
+            background: var(--backgroundColorD);
+            color: var(--colorPurpleToBrightPurple);
+            outline: none;
+        }
+
+        &:hover .icon,
+        &:focus-visible .icon {
+            color: inherit;
+        }
+    }
 }
 
 .icon {
     width: 14px;
     height: 14px;
+    color: var(--textColor6);
 }

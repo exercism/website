@@ -14,9 +14,11 @@ import {
 import { reportError } from '@/utils/forum/report-error'
 import { userOrDeleted } from '@/utils/forum/users'
 import { EditPostModal } from '../composer/EditPostModal'
-import { CheckIcon, PencilIcon, ReplyIcon } from '../icons'
+import { PencilIcon, ReplyIcon, SquareTickIcon } from '../icons'
 import { ReplyLink } from '../thread/ReplyLink'
+import { CopyLinkButton } from './CopyLinkButton'
 import { DeletePostButton } from './DeletePostButton'
+import { FlagButton } from './FlagButton'
 import { LikeButton } from './LikeButton'
 import styles from './PostActions.module.css'
 
@@ -43,6 +45,10 @@ export function PostActions({ post, thread, viewerState }: PostActionsProps) {
     (viewerState?.canReply ?? (!thread.isClosed && !thread.isDeleted)) &&
     !post.isDeleted
 
+  const answerLabel = post.isResolution
+    ? 'Unmark as the answer'
+    : 'Mark as the answer'
+
   const toggleResolution = async () => {
     setBusy(true)
     try {
@@ -56,7 +62,7 @@ export function PostActions({ post, thread, viewerState }: PostActionsProps) {
         toast.error(error.message)
       } else {
         reportError(error)
-        toast.error("We couldn't update the resolution. Please try again.")
+        toast.error("We couldn't update the answer. Please try again.")
       }
     } finally {
       setBusy(false)
@@ -68,14 +74,15 @@ export function PostActions({ post, thread, viewerState }: PostActionsProps) {
       {canMarkResolution && (
         <button
           type="button"
-          className={`${styles.action} ${
-            post.isResolution ? styles.resolutionActive : ''
+          className={`${styles.action} ${styles.iconOnly} ${styles.answer} ${
+            post.isResolution ? styles.answerActive : ''
           }`}
+          title={answerLabel}
+          aria-label={answerLabel}
           onClick={toggleResolution}
           disabled={busy}
         >
-          <CheckIcon className={styles.icon} />
-          {post.isResolution ? 'Unmark resolution' : 'Mark as resolution'}
+          <SquareTickIcon className={styles.answerIcon} />
         </button>
       )}
       {canEdit && (
@@ -101,10 +108,21 @@ export function PostActions({ post, thread, viewerState }: PostActionsProps) {
         post={post}
         isLiked={viewerState?.likedPostIds.includes(post.id) ?? false}
       />
+      {!post.isDeleted && (
+        <>
+          <FlagButton />
+          <CopyLinkButton post={post} thread={thread} />
+        </>
+      )}
       {canReply && (
         <ReplyLink
           target={{
-            thread: { id: thread.id, slug: thread.slug, title: thread.title },
+            thread: {
+              id: thread.id,
+              slug: thread.slug,
+              title: thread.title,
+              author: thread.author,
+            },
             replyTo: isOpeningPost
               ? undefined
               : {
@@ -113,7 +131,7 @@ export function PostActions({ post, thread, viewerState }: PostActionsProps) {
                   handle: userOrDeleted(post.author).handle,
                 },
           }}
-          className={styles.action}
+          className={`${styles.action} ${styles.reply}`}
         >
           <ReplyIcon className={styles.icon} />
           Reply

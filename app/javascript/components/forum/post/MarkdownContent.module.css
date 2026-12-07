@@ -1,14 +1,198 @@
+/*
+ * The text of a post. These replace the site's .c-textual-content.--base, which
+ * sets the size of every element inside it. The selectors repeat .content to
+ * win over it.
+ */
+.content.content.content {
+    font-size: 16px;
+    line-height: 1.6;
+    color: var(--textColor1);
+
+    :where(p, ul, ol, li, a, strong, em, del, span, time, blockquote, details),
+    :where(summary, dl, dt, dd, td, th, pre *) {
+        font-size: inherit;
+        line-height: inherit;
+    }
+
+    p {
+        margin-bottom: 12px;
+    }
+
+    ul,
+    ol {
+        margin: 0 0 12px;
+        padding-inline-start: 22px;
+    }
+
+    li {
+        margin: 0;
+        padding: 0;
+    }
+
+    a {
+        font-weight: inherit;
+        color: var(--colorPurpleToBrightPurple);
+        text-decoration: underline;
+        text-underline-offset: 2px;
+    }
+
+    strong {
+        font-weight: 700;
+        color: inherit;
+    }
+
+    > :last-child {
+        margin-bottom: 0;
+    }
+
+    :not(pre) > code {
+        display: inline;
+        padding: 1px 5px;
+        border-radius: 4px;
+        background: var(--backgroundColorD);
+        font-size: 0.9em;
+        hyphens: none;
+        color: inherit;
+    }
+
+    /* A code block (utils/forum/code-blocks.ts): a bar with the language and a
+       Copy button, then the code in the palette's colours. */
+    .codeBlock {
+        margin-bottom: 12px;
+        overflow: hidden;
+        border: 1px solid var(--forum-code-border);
+        border-radius: 10px;
+        background: var(--forum-code-background);
+
+        &:last-child {
+            margin-bottom: 0;
+        }
+    }
+
+    /* It can't be selected, so it stays out of copied and quoted text. */
+    .codeHead {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        padding: 6px 8px 6px 14px;
+        border-bottom: 1px solid var(--forum-code-border);
+        background: var(--backgroundColorD);
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--textColor6);
+        user-select: none;
+    }
+
+    .codeCopy {
+        display: grid;
+        place-items: center;
+        width: 28px;
+        height: 28px;
+        border-radius: 6px;
+        color: var(--textColor6);
+
+        svg {
+            width: 15px;
+            height: 15px;
+        }
+
+        svg + svg {
+            display: none;
+        }
+
+        &:hover {
+            background: var(--backgroundColorA);
+            color: var(--colorPurpleToBrightPurple);
+        }
+
+        &:focus {
+            outline: none;
+        }
+
+        &:focus-visible {
+            outline: 2px solid var(--colorPurpleToBrightPurple);
+        }
+
+        /* A green tick for a moment. */
+        &.codeCopied {
+            color: var(--textColorProgressTextCompleted);
+
+            svg {
+                display: none;
+            }
+
+            svg + svg {
+                display: block;
+            }
+        }
+    }
+
+    pre {
+        margin: 0;
+        border: 0;
+        border-radius: 0;
+        background: none;
+        font-size: 14px;
+        line-height: 1.6;
+
+        code {
+            padding: 14px 16px;
+            background: none;
+            color: var(--textColor1);
+        }
+
+        :global(
+                :is(
+                        .hljs-keyword,
+                        .hljs-variable.language_,
+                        .hljs-literal,
+                        .hljs-selector-tag,
+                        .hljs-tag
+                    )
+            ) {
+            font-weight: 500;
+            color: var(--forum-code-keyword);
+        }
+
+        :global(
+                :is(
+                        .hljs-title,
+                        .hljs-type,
+                        .hljs-built_in,
+                        .hljs-attr,
+                        .hljs-name
+                    )
+            ) {
+            color: var(--forum-code-type);
+        }
+
+        :global(:is(.hljs-string, .hljs-regexp, .hljs-symbol)) {
+            color: var(--forum-code-string);
+        }
+
+        :global(.hljs-number) {
+            color: var(--forum-code-number);
+        }
+
+        :global(:is(.hljs-comment, .hljs-quote)) {
+            font-style: italic;
+            color: var(--forum-code-comment);
+        }
+    }
+}
+
 /* A mention is an @handle: a link for a user with a public profile, and bold
    text for anyone else. A date or time is underlined, because its title shows
    the UTC time it was written in. */
 .content {
     overflow-wrap: anywhere;
 
-    & :global(.mention) {
+    &.content.content :global(.mention) {
         font-weight: 600;
     }
 
-    & a:global(.mention) {
+    &.content.content a:global(.mention) {
         text-decoration: none;
 
         &:hover {
@@ -20,4 +204,89 @@
         text-decoration: underline dotted;
         text-underline-offset: 3px;
     }
+
+    /* Repeated, to win over .c-textual-content's own blockquote. */
+    &.content.content blockquote {
+        margin: 0 0 12px;
+        padding: 12px 16px;
+        border-inline-start: 3px solid var(--borderColor6);
+        border-start-end-radius: 8px;
+        border-end-end-radius: 8px;
+        background: var(--backgroundColorD);
+        color: var(--textColor5);
+    }
+
+    /* The quote's padding is the only space around its text. */
+    &.content.content blockquote > :first-child {
+        margin-top: 0;
+    }
+
+    &.content.content blockquote > :last-child {
+        margin-bottom: 0;
+    }
+
+    &.content.content .quote blockquote {
+        margin: 0;
+        padding: 6px 16px 12px;
+        border: 0;
+        background: none;
+    }
+}
+
+/* A quote of another post (utils/forum/post-quotes.ts): the person's avatar
+   and name, then their words. */
+.quote {
+    margin-bottom: 12px;
+    border-inline-start: 3px solid var(--borderColor6);
+    border-start-end-radius: 8px;
+    border-end-end-radius: 8px;
+    background: var(--backgroundColorD);
+    transition: border-color 0.15s ease-out, background-color 0.15s ease-out;
+
+    &[data-quote-post] {
+        cursor: pointer;
+    }
+
+    &[data-quote-post]:hover {
+        border-color: var(--colorPurpleToBrightPurple);
+        background: var(--backgroundColorBtnSecondaryHover);
+
+        .quoteHead,
+        .quoteArrow {
+            color: var(--colorPurpleToBrightPurple);
+        }
+    }
+}
+
+.content.content.content .quoteHead {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    padding: 10px 16px 0;
+    font-size: 14px;
+    font-weight: 600;
+    text-align: start;
+    color: var(--textColor6);
+
+    &:focus-visible {
+        outline: 2px solid var(--colorPurpleToBrightPurple);
+    }
+}
+
+.content.content.content .quoteHead .quoteAvatar {
+    flex-shrink: 0;
+    width: 22px;
+    height: 22px;
+    margin: 0;
+    border-radius: 50%;
+    object-fit: cover;
+}
+
+.quoteAnswer {
+    color: var(--textColorProgressTextCompleted);
+}
+
+.quoteArrow {
+    margin-inline-start: auto;
 }

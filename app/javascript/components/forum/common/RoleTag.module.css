@@ -1,0 +1,36 @@
+.tag {
+    display: inline-flex;
+    align-items: center;
+    flex-shrink: 0;
+    padding: 0 8px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 22px;
+    white-space: nowrap;
+}
+
+.large {
+    padding: 0 10px;
+    font-size: 13px;
+    line-height: 28px;
+}
+
+.staff {
+    background: #604fcd;
+    color: #fff;
+}
+
+.maintainer {
+    background: color-mix(
+        in srgb,
+        var(--forum-tone-blue, #2e8af0) 12%,
+        transparent
+    );
+    color: var(--forum-tone-blue, #6fb0f5);
+}
+
+.superMentor {
+    background: var(--forum-gold-soft);
+    color: var(--forum-gold);
+}

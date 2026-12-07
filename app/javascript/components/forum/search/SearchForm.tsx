@@ -24,7 +24,7 @@ export function SearchForm({ categories, tracks, query }: SearchFormProps) {
   const [text, setText] = useState(query.q)
   const [advanced, setAdvanced] = useState(false)
   const panelId = useId()
-  // A search from the forum bar brings a new q to this page.
+  // A new search (Back and Forward, for example) brings a new q to this page.
   useEffect(() => setText(query.q), [query.q])
   const signedIn = !!useViewer()
 

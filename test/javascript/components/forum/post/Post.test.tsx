@@ -44,7 +44,7 @@ function postBy(author: Partial<ForumUser>): ForumPost {
 }
 
 describe('Post author', () => {
-  it("shows the author's flair and reputation beside their name", () => {
+  it('shows a Staff tag and the reputation beside their name', () => {
     render(
       <Post
         post={postBy({ handle: 'iHiD', flair: 'staff', reputation: '1,663' })}
@@ -53,8 +53,22 @@ describe('Post author', () => {
       />
     )
 
-    expect(screen.getByAltText(/Staff's flair/)).toBeInTheDocument()
+    expect(screen.getByText('Staff')).toBeInTheDocument()
+    expect(screen.queryByAltText(/flair/)).toBeNull()
     expect(screen.getByLabelText('1,663 reputation')).toHaveTextContent('1,663')
+  })
+
+  it("keeps an insider's flair icon", () => {
+    render(
+      <Post
+        post={postBy({ flair: 'insider' })}
+        thread={thread}
+        viewerState={null}
+      />
+    )
+
+    expect(screen.getByAltText(/flair/)).toBeInTheDocument()
+    expect(screen.queryByText('Staff')).toBeNull()
   })
 
   it('shows no reputation for a deleted user', () => {
@@ -102,6 +116,44 @@ describe('Post author', () => {
 
     expect(screen.getByText('alice').closest('a')).toBeNull()
     expect(container.querySelector('a[href*="profiles"]')).toBeNull()
+  })
+})
+
+describe('Original post of a solved thread', () => {
+  const solved = {
+    ...thread,
+    resolutionPost: { id: 9, number: 3 },
+  } as ForumThread
+  const original = { ...postBy({}), number: 1 }
+
+  it('shows who solved it and how the answer starts', () => {
+    const answer = {
+      ...postBy({ handle: 'kenji' }),
+      number: 3,
+      contentHTML: '<p>Use a <code>Hash</code>.</p>',
+    }
+    render(
+      <Post
+        post={original}
+        thread={solved}
+        viewerState={null}
+        answer={answer}
+      />
+    )
+
+    expect(screen.getByRole('link', { name: 'kenji' })).toHaveAttribute(
+      'href',
+      '/forum/t/welcome/71/3'
+    )
+    expect(screen.getByText('Use a Hash.')).toBeInTheDocument()
+  })
+
+  it('only links to an answer on another page', () => {
+    render(<Post post={original} thread={solved} viewerState={null} />)
+
+    expect(
+      screen.getByRole('link', { name: 'Go to the answer' })
+    ).toHaveAttribute('href', '/forum/t/welcome/71/3')
   })
 })
 

@@ -1,0 +1,20 @@
+.mark {
+    display: inline-flex;
+    flex-shrink: 0;
+    vertical-align: -3px;
+}
+
+.icon {
+    width: var(--solved-size, 18px);
+    height: var(--solved-size, 18px);
+
+    rect {
+        fill: var(--successColor);
+        stroke: var(--successColor);
+    }
+
+    path {
+        stroke: #fff;
+        stroke-width: 2.6;
+    }
+}

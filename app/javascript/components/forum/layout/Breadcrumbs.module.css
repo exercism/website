@@ -1,11 +1,8 @@
-/*
- * One line. Long crumbs (a thread's title) are cut with an ellipsis. The
- * current page is the last crumb, in bold and without a link.
- */
+/* One line of links. If they don't fit, the long ones are cut with an ellipsis. */
 .breadcrumbs {
     min-width: 0;
-    font-size: 15px;
-    line-height: 1.4;
+    font-size: 14px;
+    line-height: 1.5;
 
     ol {
         display: flex;
@@ -21,33 +18,22 @@
         white-space: nowrap;
     }
 
-    /* The current page (a long thread title) gives way first, down to
-       8em. Then the ancestors shorten. */
-    li:not(:last-child) {
-        flex-shrink: 1;
-        max-width: 16em;
-    }
-
-    li:last-child {
-        flex-shrink: 6;
-        min-width: min(8em, 100%);
-    }
-
-    li.short:not(:last-child) {
+    li.short {
         flex-shrink: 0;
     }
 
     li + li::before {
         content: "/";
         flex-shrink: 0;
-        margin-inline: 8px;
-        color: var(--borderColor6);
+        margin-inline: 16px;
+        font-size: 15px;
+        color: var(--textColor7);
     }
 
-    /* On a phone or a small tablet the page's title is just below, so the
-       trail is a link back to the page above this one. */
+    /* On a phone or a small tablet the trail is only the last link, back to
+       the page above this one. */
     @media (max-width: 899px) {
-        li:not(:nth-last-child(2)):not(:only-child) {
+        li:not(:last-child) {
             display: none;
         }
 
@@ -67,19 +53,17 @@
     gap: 4px;
     min-width: 0;
     font-weight: 500;
-    color: var(--textColor6);
-    transition: color 0.15s ease-out;
+    color: var(--colorPurpleToBrightPurple);
 
     &:hover {
-        color: var(--colorPurpleToBrightPurple);
+        text-decoration: underline;
     }
 }
 
-.current {
-    overflow: hidden;
-    text-overflow: ellipsis;
-    font-weight: 600;
-    color: var(--textColor1);
+/* Forum and the category are in the normal text colour. An area or a track after
+   them is purple. */
+.breadcrumbs li:nth-child(-n + 2) .link:not(:hover) {
+    color: var(--textColor5);
 }
 
 .label {

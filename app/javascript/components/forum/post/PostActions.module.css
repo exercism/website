@@ -7,7 +7,12 @@
     margin-inline-start: auto;
 }
 
+/* On hover the icon changes colour, on a subtle tint of it that goes behind the
+   text too. The text stays as it is. Each action's colour hints at what it
+   does. */
 .action {
+    --hover-color: var(--colorPurpleToBrightPurple);
+
     display: inline-flex;
     align-items: center;
     gap: 6px;
@@ -15,10 +20,14 @@
     border-radius: 6px;
     font-size: 14px;
     color: var(--textColor6);
+    transition: background-color 0.15s ease-out;
 
     &:hover:not(:disabled) {
-        background: var(--backgroundColorD);
-        color: var(--textColor1);
+        background: color-mix(in srgb, var(--hover-color) 8%, transparent);
+    }
+
+    &:hover:not(:disabled) svg {
+        color: var(--hover-color);
     }
 
     &:disabled {
@@ -40,14 +49,192 @@
     height: 16px;
 }
 
-.liked {
-    color: #eb5757;
+.iconOnly {
+    position: relative;
+    gap: 0;
+    padding-inline: 6px;
+}
+
+.like {
+    --hover-color: var(--forum-red);
+}
+
+.flag {
+    --hover-color: var(--forum-amber);
+}
+
+.answer {
+    --hover-color: var(--textColorProgressTextCompleted);
+}
+
+/* On hover the heart and the flag fill in. The link and the reply arrow are
+   only lines, so theirs get thicker, and the arrowhead fills in. Touch screens
+   keep :hover after a tap, which would make a removed like look like it's
+   still there, so this is only for a real pointer. */
+@media (hover: hover) {
+    .like:hover .icon,
+    .flag:hover .icon {
+        fill: currentColor;
+    }
+
+    .copy:hover .icon,
+    .reply:hover .icon {
+        stroke-width: 3;
+    }
+
+    .reply:hover .icon path:first-child {
+        fill: currentColor;
+    }
+}
+
+.flagged {
+    --hover-color: var(--forum-red);
+
+    color: var(--forum-red);
 
     .icon {
         fill: currentColor;
     }
 }
 
-.resolutionActive {
+.liked {
+    color: var(--forum-red);
+
+    .icon {
+        fill: currentColor;
+    }
+}
+
+.answerIcon {
+    width: 20px;
+    height: 20px;
+}
+
+/* This reply is the answer: the tick's box is filled in. */
+.answerActive {
+    color: var(--successColor);
+
+    .answerIcon rect {
+        fill: var(--successColor);
+        stroke: var(--successColor);
+    }
+
+    .answerIcon path {
+        stroke: #fff;
+    }
+}
+
+.copied {
+    --hover-color: var(--textColorProgressTextCompleted);
+
+    background: var(--forum-green-soft);
     color: var(--textColorProgressTextCompleted);
+}
+
+.copiedTip {
+    position: absolute;
+    bottom: calc(100% + 6px);
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 13px;
+    font-weight: 600;
+    white-space: nowrap;
+    pointer-events: none;
+}
+
+/*
+ * Click effects. Every action's icon shrinks while it is pressed. Then a new
+ * like makes the heart pop with a ring around it, a new flag waves, and the
+ * copied link's tick pops in.
+ */
+.action svg {
+    transition: color 0.15s ease-out, transform 0.12s ease-out;
+}
+
+.action:active:not(:disabled) svg {
+    transform: scale(0.8);
+}
+
+.justLiked {
+    position: relative;
+
+    .icon {
+        animation: pop 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* The ring, centred on the heart. */
+    &::after {
+        content: "";
+        position: absolute;
+        top: calc(50% - 14px);
+        inset-inline-start: 2px;
+        width: 28px;
+        height: 28px;
+        border: 2px solid var(--forum-red);
+        border-radius: 50%;
+        opacity: 0;
+        pointer-events: none;
+        animation: ring 0.5s ease-out;
+    }
+}
+
+.justFlagged .icon {
+    transform-origin: 15% 100%;
+    animation: wave 0.6s ease-in-out;
+}
+
+.copied .icon {
+    animation: pop 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes pop {
+    0% {
+        transform: scale(0.5);
+    }
+
+    45% {
+        transform: scale(1.35);
+    }
+
+    100% {
+        transform: scale(1);
+    }
+}
+
+@keyframes ring {
+    0% {
+        opacity: 0.7;
+        transform: scale(0.4);
+    }
+
+    100% {
+        opacity: 0;
+        transform: scale(1.3);
+    }
+}
+
+@keyframes wave {
+    20% {
+        transform: rotate(-18deg) scale(1.15);
+    }
+
+    45% {
+        transform: rotate(14deg) scale(1.15);
+    }
+
+    70% {
+        transform: rotate(-8deg);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .action svg,
+    .action::after {
+        animation: none !important;
+        transition: none;
+    }
+
+    .action:active:not(:disabled) svg {
+        transform: none;
+    }
 }

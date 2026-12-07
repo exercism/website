@@ -7,19 +7,20 @@ import {
   within,
 } from '@testing-library/react'
 import { ThreadGlance } from '@/components/forum/thread/ThreadGlance'
-import type { ForumThread, ForumUser } from '@/components/forum/types'
-import { useViewer } from '@/hooks/forum/use-viewer'
-import { unwatchThread, updateThreadKeys } from '@/utils/forum/api'
+import type {
+  ForumPost,
+  ForumThread,
+  ForumUser,
+} from '@/components/forum/types'
+import { updateThreadKeys } from '@/utils/forum/api'
 
 const mockPageUpdates = {
   threadChanged: jest.fn(),
-  watchChanged: jest.fn(),
 }
 
 jest.mock('@inertiajs/react', () => ({
   Link: ({ only, ...props }: { only?: string[] }) => <a {...props} />,
 }))
-jest.mock('@/hooks/forum/use-viewer', () => ({ useViewer: jest.fn() }))
 jest.mock('@/hooks/forum/thread-page-updates', () => ({
   useThreadPageUpdates: () => mockPageUpdates,
 }))
@@ -32,12 +33,8 @@ jest.mock('@/hooks/forum/use-track-exercises', () => ({
 jest.mock('@/utils/forum/api', () => ({
   ...jest.requireActual('@/utils/forum/api'),
   updateThreadKeys: jest.fn(),
-  watchThread: jest.fn(),
-  unwatchThread: jest.fn(),
 }))
-jest.mock('react-hot-toast', () => ({ error: jest.fn() }))
-
-const mockUseViewer = useViewer as jest.MockedFunction<typeof useViewer>
+jest.mock('react-hot-toast', () => ({ error: jest.fn(), success: jest.fn() }))
 
 const user = (handle: string): ForumUser => ({
   handle,
@@ -82,8 +79,6 @@ const viewerState = {
   canReply: true,
   isWatching: true,
 }
-
-const participants = [user('maria'), user('tomas'), user('kenji')]
 
 const moderation = {
   categories: [
@@ -131,146 +126,127 @@ function chooseTrack(name: RegExp) {
 describe('ThreadGlance', () => {
   beforeEach(() => {
     jest.clearAllMocks()
-    mockUseViewer.mockReturnValue({
-      handle: 'iHiD',
-      isOnboarded: true,
-      isModerator: false,
-    })
   })
 
-  it('links the category, the track and the exercise', () => {
+  const renderGlance = (
+    current: ForumThread = thread(),
+    props: Partial<React.ComponentProps<typeof ThreadGlance>> = {}
+  ) =>
     render(
       <ThreadGlance
-        thread={thread()}
-        participants={participants}
+        thread={current}
         viewerState={viewerState}
         moderation={null}
+        {...props}
       />
     )
 
+  it('links the exercise and the category', () => {
+    renderGlance()
+
+    expect(
+      screen.getByRole('link', { name: /Bob.*Python exercise/ })
+    ).toHaveAttribute('href', '/tracks/python/exercises/bob')
     expect(
       screen.getByRole('link', { name: 'Using Exercism' })
     ).toHaveAttribute('href', '/forum/c/using-exercism')
-    expect(screen.getByRole('link', { name: 'Python' })).toHaveAttribute(
-      'href',
-      '/forum/c/using-exercism?track=python'
-    )
-    expect(screen.getByRole('link', { name: 'Bob' })).toHaveAttribute(
-      'href',
-      '/tracks/python/exercises/bob'
-    )
   })
 
-  it('says General with no track, and leaves out the exercise row', () => {
-    render(
-      <ThreadGlance
-        thread={thread({ track: null, exercise: null })}
-        participants={participants}
-        viewerState={viewerState}
-        moderation={null}
-      />
-    )
+  it('links the track when there is no exercise', () => {
+    renderGlance(thread({ exercise: null }))
 
-    expect(screen.getByRole('link', { name: 'General' })).toHaveAttribute(
-      'href',
-      '/forum/c/using-exercism?track=general'
-    )
-    expect(screen.queryByText('Exercise')).toBeNull()
-  })
-
-  it('links to the resolution when the thread is resolved', () => {
-    render(
-      <ThreadGlance
-        thread={thread()}
-        participants={participants}
-        viewerState={viewerState}
-        moderation={null}
-      />
-    )
-
-    expect(screen.getByText('Resolved')).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: 'Jump to it' })).toHaveAttribute(
-      'href',
-      '/forum/t/stuck-on-bob/7/4'
-    )
-  })
-
-  it('shows the numbers and names the people for assistive technology', () => {
-    render(
-      <ThreadGlance
-        thread={thread()}
-        participants={participants}
-        viewerState={viewerState}
-        moderation={null}
-      />
-    )
-
-    expect(screen.getByText('128')).toBeInTheDocument()
-    expect(screen.getByText('9')).toBeInTheDocument()
     expect(
-      screen.getByRole('list', { name: 'maria, tomas and kenji' })
+      screen.getByRole('link', { name: /Language track/ })
+    ).toHaveAttribute('href', '/tracks/python')
+  })
+
+  it('links the category when there is no track', () => {
+    renderGlance(thread({ track: null, exercise: null }))
+
+    expect(
+      screen.getByRole('link', { name: /Forum category/ })
+    ).toHaveAttribute('href', '/forum/c/using-exercism')
+    expect(screen.getByText('Category:')).toBeInTheDocument()
+  })
+
+  it('names the parent of an area', () => {
+    renderGlance(
+      thread({
+        track: null,
+        exercise: null,
+        category: {
+          id: 11,
+          slug: 'website',
+          path: 'building-exercism/website',
+          name: 'Website',
+          parent: {
+            id: 4,
+            slug: 'building-exercism',
+            path: 'building-exercism',
+            name: 'Building Exercism',
+          },
+        },
+      })
+    )
+
+    expect(
+      screen.getByRole('link', { name: /^Building Exercism ?Website/ })
     ).toBeInTheDocument()
   })
 
-  it('has a Watch button for a signed-in user, and not for a visitor', () => {
-    const { rerender } = render(
-      <ThreadGlance
-        thread={thread()}
-        participants={participants}
-        viewerState={viewerState}
-        moderation={null}
-      />
-    )
-    expect(screen.getByRole('button', { name: 'Watching' })).toHaveAttribute(
-      'aria-pressed',
-      'true'
-    )
+  it('links to the answer when the thread is solved', () => {
+    const { unmount } = renderGlance()
 
-    mockUseViewer.mockReturnValue(null)
-    rerender(
-      <ThreadGlance
-        thread={thread()}
-        participants={participants}
-        viewerState={null}
-        moderation={null}
-      />
-    )
-    expect(screen.queryByRole('button')).toBeNull()
+    expect(screen.getByText('Solved')).toBeInTheDocument()
+    expect(
+      screen.getByRole('link', { name: 'Jump to answer' })
+    ).toHaveAttribute('href', '/forum/t/stuck-on-bob/7/4')
+    unmount()
+
+    renderGlance(thread({ resolutionPost: null, isClosed: true }))
+    expect(screen.getByText('Unsolved · Closed')).toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: 'Jump to answer' })).toBeNull()
   })
 
-  it('unwatches with the API and updates the page', async () => {
-    ;(unwatchThread as jest.Mock).mockResolvedValue(false)
-    render(
-      <ThreadGlance
-        thread={thread()}
-        participants={participants}
-        viewerState={viewerState}
-        moderation={null}
-      />
-    )
+  it('shows the numbers', () => {
+    renderGlance()
 
-    fireEvent.click(screen.getByRole('button', { name: 'Watching' }))
+    expect(screen.getByText('128')).toBeInTheDocument()
+    expect(screen.getByText('9')).toBeInTheDocument()
+  })
 
-    await waitFor(() =>
-      expect(mockPageUpdates.watchChanged).toHaveBeenCalledWith(7, false)
+  it('tells how the thread went', () => {
+    const posts = ['maria', 'tomas', 'tomas', 'kenji'].map(
+      (handle, index) =>
+        ({
+          id: index,
+          number: index + 1,
+          author: user(handle),
+          isDeleted: false,
+        } as ForumPost)
     )
-    expect(unwatchThread).toHaveBeenCalledWith(7)
+    const { unmount } = renderGlance(thread(), { allPosts: posts })
+
+    expect(screen.getByText('maria')).toBeInTheDocument()
+    expect(screen.getByText('2 replies from 1 person')).toBeInTheDocument()
+    expect(screen.getByText('kenji')).toBeInTheDocument()
+    unmount()
+
+    renderGlance()
+    expect(screen.getByText('2 more replies')).toBeInTheDocument()
+  })
+
+  it('only says who started a thread without replies', () => {
+    renderGlance(thread({ postsCount: 1 }))
+
+    expect(screen.getAllByRole('listitem')).toHaveLength(1)
   })
 
   describe('for a moderator', () => {
-    beforeEach(() => {
-      mockUseViewer.mockReturnValue({
-        handle: 'ihid-42',
-        isOnboarded: true,
-        isModerator: true,
-      })
-    })
-
     const renderModerator = (current: ForumThread = thread()) =>
       render(
         <ThreadGlance
           thread={current}
-          participants={participants}
           viewerState={viewerState}
           moderation={moderation}
         />

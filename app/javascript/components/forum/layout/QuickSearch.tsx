@@ -20,7 +20,7 @@ type Item =
   | { kind: 'thread'; key: string; label: string; detail: string; path: string }
   | { kind: 'suggestion'; key: string; label: string; insert: string }
 
-// The forum bar's search box. As someone types it lists a few matching
+// The thread list's search box. As someone types it lists a few matching
 // threads, and after "#", "@" or "track:" it offers the values that fit. Enter
 // opens the full search, with all of the filters it understands.
 export function QuickSearch() {
@@ -85,7 +85,7 @@ export function QuickSearch() {
           kind: 'thread' as const,
           key: `thread-${t.id}`,
           label: t.title,
-          detail: t.isResolved ? `${t.category}, resolved` : t.category,
+          detail: t.isResolved ? `${t.category}, solved` : t.category,
           path: t.path,
         })),
       ]

@@ -1,0 +1,56 @@
+import React, { useEffect, useState } from 'react'
+import type { ForumPost, ForumThreadRef } from '@/components/forum/types'
+import { copyToClipboard } from '@/utils/copyToClipboard'
+import { threadPath } from '@/utils/forum/urls'
+import { CheckIcon, LinkIcon } from '../icons'
+import styles from './PostActions.module.css'
+
+const COPIED_MS = 1800
+
+// Copies the post's URL. The button turns into a green tick for a moment, with
+// "Link copied!" above it.
+export function CopyLinkButton({
+  post,
+  thread,
+}: {
+  post: ForumPost
+  thread: ForumThreadRef
+}) {
+  const [copied, setCopied] = useState(false)
+
+  useEffect(() => {
+    if (!copied) {
+      return
+    }
+    const timer = setTimeout(() => setCopied(false), COPIED_MS)
+    return () => clearTimeout(timer)
+  }, [copied])
+
+  const copy = async () => {
+    await copyToClipboard(
+      `${window.location.origin}${threadPath(thread, post.number)}`
+    )
+    setCopied(true)
+  }
+
+  return (
+    <button
+      type="button"
+      className={`${styles.action} ${styles.iconOnly} ${styles.copy} ${
+        copied ? styles.copied : ''
+      }`}
+      title="Copy a link to this post"
+      aria-label="Copy a link to this post"
+      onClick={copy}
+    >
+      {copied ? (
+        <CheckIcon className={styles.icon} />
+      ) : (
+        <LinkIcon className={styles.icon} />
+      )}
+      <span role="status" className={copied ? styles.copiedTip : undefined}>
+        {copied && 'Link copied!'}
+      </span>
+    </button>
+  )
+}

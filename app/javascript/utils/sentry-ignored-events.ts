@@ -60,6 +60,18 @@ const CHECKS: ((ex: Exception, frames: StackFrame[]) => boolean)[] = [
     ex.type === 'SyntaxError' &&
     (ex.value ?? '').includes(':is(video,audio) > track') &&
     (ex.value ?? '').includes('is not a valid selector'),
+  // Stripe's iframe reports a late load error after the donation modal has
+  // closed and destroyed the Element, and Stripe's own code then destroys it a
+  // second time. The user sees nothing. The same error from our code is kept.
+  (ex, frames) =>
+    (ex.value ?? '').includes('This Element has already been destroyed') &&
+    frames.some((frame) =>
+      frame.abs_path?.startsWith('https://js.stripe.com/')
+    ),
+
+  // Browsers refuse to start a video if the user's settings block autoplay.
+  // The video stays on its first frame. These arrive with no stack.
+  (ex) => ex.type === 'NotAllowedError' && (ex.value ?? '').includes('play'),
 ]
 
 export function isIgnoredEvent(event: ErrorEvent): boolean {

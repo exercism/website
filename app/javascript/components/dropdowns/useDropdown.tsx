@@ -134,8 +134,11 @@ export const useDropdown = (
       return
     }
 
-    menuItemElementsRef.current[focusIndex].focus()
-  }, [open, focusIndex, buttonElement])
+    // Dropdowns such as Notifications load their items after opening, so the
+    // item may not exist yet. Once the items render, itemLength changes and
+    // this runs again.
+    menuItemElementsRef.current[focusIndex]?.focus()
+  }, [open, focusIndex, buttonElement, itemLength])
 
   return {
     buttonAttributes: {

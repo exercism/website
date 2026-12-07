@@ -114,8 +114,34 @@ test('a crash in the worker is cancelled and reported once', async () => {
       tags: {
         language: 'cpp',
         kernel_version: '19.0.0-1',
+        phase: 'boot',
         device_memory: '2',
       },
+    })
+  )
+})
+
+test('a crash after boot is reported as happening while the kernel was idle', async () => {
+  mockClient.boot.mockResolvedValue(undefined)
+  Object.defineProperty(navigator, 'deviceMemory', {
+    value: undefined,
+    configurable: true,
+  })
+
+  await Kernel.boot(entry)
+  FakeWorker.last.dispatchEvent(
+    new ErrorEvent('error', {
+      message: 'RangeError: Out of memory',
+      cancelable: true,
+    })
+  )
+
+  expect(Sentry.captureException).toHaveBeenCalledWith(
+    expect.objectContaining({
+      message: 'kernel crashed: RangeError: Out of memory',
+    }),
+    expect.objectContaining({
+      tags: { language: 'cpp', kernel_version: '19.0.0-1', phase: 'idle' },
     })
   )
 })

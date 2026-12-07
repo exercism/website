@@ -47,6 +47,10 @@ export class Kernel {
   #worker!: Worker
   #disposed = false
   #crashed = false
+  // What the kernel was doing, reported with a crash. A crash while booting or
+  // idle comes from the kernel or the device. Only one during a run can come
+  // from the student's code.
+  #phase: 'boot' | 'idle' | 'run' = 'boot'
   #entry: KernelManifestEntry
   #bySid = new Map<number, Session>()
   #byStream = new Map<number, Session>()
@@ -125,6 +129,7 @@ export class Kernel {
       // /opt/test-runner is untarred on top of it. Part of boot rather than of
       // a run: a kernel is only ever handed out ready to use.
       await self.#client.untar('/', testRunner)
+      self.#phase = 'idle'
     } catch (error) {
       // Nobody receives a kernel that failed to boot, so nobody else would
       // ever terminate its worker.
@@ -159,6 +164,7 @@ export class Kernel {
     }
 
     const session = makeSession()
+    this.#phase = 'run'
 
     // run() resolves at spawn, not completion. Aborting before it resolves
     // cancels the request; after it, the kernel is disposed of below.
@@ -204,6 +210,7 @@ export class Kernel {
       throw error
     } finally {
       clearTimeout(timer)
+      this.#phase = 'idle'
     }
   }
 
@@ -253,6 +260,7 @@ export class Kernel {
         tags: {
           language: this.#entry.language,
           kernel_version: this.#entry.version,
+          phase: this.#phase,
           ...(deviceMemory === undefined
             ? {}
             : { device_memory: String(deviceMemory) }),

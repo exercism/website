@@ -25,7 +25,7 @@ function mockCatalog(catalog: unknown, ok = true) {
   const fetchMock = jest.fn().mockResolvedValue({
     ok,
     status: ok ? 200 : 404,
-    json: async () => catalog,
+    text: async () => JSON.stringify(catalog),
   })
   global.fetch = fetchMock as unknown as typeof fetch
   return fetchMock
@@ -174,4 +174,38 @@ test('a missing key is not reported when production pages are served from anothe
   } finally {
     process.env.NODE_ENV = originalEnv
   }
+})
+
+test('an empty catalog is fetched again past the browser cache', async () => {
+  setPage('hu', CATALOG_URL)
+  const fetchMock = jest
+    .fn()
+    .mockResolvedValueOnce({ ok: true, status: 200, text: async () => '' })
+    .mockResolvedValueOnce({
+      ok: true,
+      status: 200,
+      text: async () => JSON.stringify({ 'test/ns': { hello: 'Szia' } }),
+    })
+  global.fetch = fetchMock as unknown as typeof fetch
+  const { default: i18n, ensureLocale } = loadModule()
+  await ensureLocale()
+
+  expect(fetchMock).toHaveBeenLastCalledWith(CATALOG_URL, { cache: 'reload' })
+  expect(i18n.t('hello', { ns: 'test/ns' })).toBe('Szia')
+  expect(Sentry.captureException).not.toHaveBeenCalled()
+})
+
+test('a catalog that stays empty renders the page without reporting it', async () => {
+  setPage('hu', CATALOG_URL)
+  const fetchMock = jest
+    .fn()
+    .mockResolvedValue({ ok: true, status: 200, text: async () => '' })
+  global.fetch = fetchMock as unknown as typeof fetch
+  const { default: i18n, whenLocaleReady } = loadModule()
+
+  await new Promise((resolve) => whenLocaleReady(() => resolve(null)))
+  expect(fetchMock).toHaveBeenCalledTimes(2)
+  expect(Sentry.captureException).not.toHaveBeenCalled()
+  i18n.t('onlyEnglish', { ns: 'test/ns' })
+  expect(Sentry.captureMessage).not.toHaveBeenCalled()
 })

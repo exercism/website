@@ -3,26 +3,20 @@ import { usePage } from '@inertiajs/react'
 import type { ForumCategory } from '@/components/forum/types'
 import { useViewer } from '@/hooks/forum/use-viewer'
 import type { NewThreadDefaults } from '@/utils/forum/urls'
-import { Breadcrumbs } from './Breadcrumbs'
 import { NewThreadLink } from './NewThreadLink'
 import { QuickSearch } from './QuickSearch'
-import { useForumCrumbs } from './use-forum-crumbs'
-import styles from './ForumBar.module.css'
+import styles from './ForumActions.module.css'
 
-// The forum's own row below the site header: the trail from the forum's front
-// page to this page, the search box and the button to start a thread.
-export function ForumBar() {
+// The search box and the button to start a thread, beside the thread list's
+// tabs.
+export function ForumActions({ className = '' }: { className?: string }) {
   const defaults = useNewThreadDefaults()
-  const crumbs = useForumCrumbs()
 
   return (
-    <div className={styles.bar}>
-      <div className={`lg-container ${styles.inner}`}>
-        <Breadcrumbs crumbs={crumbs} className={styles.crumbs} />
-        <QuickSearch />
-        <div className={styles.action}>
-          <NewThreadLink {...defaults} />
-        </div>
+    <div className={`${styles.actions} ${className}`}>
+      <QuickSearch />
+      <div className={styles.button}>
+        <NewThreadLink {...defaults} />
       </div>
     </div>
   )

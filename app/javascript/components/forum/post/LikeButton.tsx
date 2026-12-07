@@ -20,6 +20,9 @@ export function LikeButton({
   const [liked, setLiked] = useState(isLiked)
   const [count, setCount] = useState(post.likesCount)
   const [busy, setBusy] = useState(false)
+  // Plays the heart's animation. Only a click sets it, so a post that was
+  // already liked doesn't animate when the page loads.
+  const [justLiked, setJustLiked] = useState(false)
 
   // A partial reload brings newer values.
   useEffect(() => {
@@ -49,11 +52,13 @@ export function LikeButton({
     }
     setBusy(true)
     setLiked(!liked)
+    setJustLiked(!liked)
     setCount(count + (liked ? -1 : 1))
     try {
       setCount(liked ? await unlikePost(post.id) : await likePost(post.id))
     } catch (error) {
       setLiked(liked)
+      setJustLiked(false)
       setCount(count)
       reportError(error)
       toast.error("We couldn't save your like. Please try again.")
@@ -65,7 +70,9 @@ export function LikeButton({
   return (
     <button
       type="button"
-      className={`${styles.action} ${liked ? styles.liked : ''}`}
+      className={`${styles.action} ${styles.like} ${
+        liked ? styles.liked : ''
+      } ${justLiked ? styles.justLiked : ''}`}
       onClick={toggleLike}
       aria-pressed={liked}
       aria-label={liked ? 'Unlike this post' : 'Like this post'}

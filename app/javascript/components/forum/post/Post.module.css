@@ -1,9 +1,12 @@
 .post {
+    --post-border: var(--forum-post-border, var(--borderColor7));
+    --post-highlight: var(--colorPurpleToBrightPurple);
+
     display: grid;
     grid-template-columns: 36px minmax(0, 1fr);
     gap: 12px;
     padding: 16px;
-    border: 1px solid var(--borderColor7);
+    border: 1px solid var(--post-border);
     border-radius: 12px;
     background: var(--backgroundColorA);
     scroll-margin-top: 80px;
@@ -24,55 +27,44 @@
         }
     }
 
-    /* A link to the post (/forum/t/<slug>/<id>/<number>). */
-    &:target {
-        border-color: var(--colorPurpleToBrightPurple);
-        box-shadow: 0 0 0 3px var(--c-prominent-link-bg);
-    }
-}
+    /* Outlines the post for a moment after a jump to it
+       (utils/forum/jump-to-post.ts). */
+    &[data-jumped] {
+        animation: jumped 2.2s ease-out;
 
-/* The post that started the thread: larger, with a purple edge, so it is
-   never mistaken for a reply. */
-.original {
-    border-color: color-mix(in srgb, #604fcd 35%, var(--borderColor7));
-
-    @media (min-width: 720px) {
-        grid-template-columns: 48px minmax(0, 1fr);
-        gap: 20px;
-        padding: 24px 28px;
-
-        :global(.c-avatar) {
-            width: 48px;
-            height: 48px;
+        @media (prefers-reduced-motion: reduce) {
+            animation: none;
         }
     }
+}
 
-    :global(.c-textual-content.--base) :not(h2, h3, h4, pre, pre *) {
-        font-size: 17px;
-        line-height: 1.65;
+@keyframes jumped {
+    0%,
+    45% {
+        border-color: var(--post-highlight);
+        box-shadow: 0 0 0 4px
+            color-mix(in srgb, var(--post-highlight) 22%, transparent);
+    }
+
+    100% {
+        border-color: var(--post-border);
+        box-shadow: 0 0 0 0 transparent;
     }
 }
 
-.originalLabel {
-    display: inline-flex;
-    align-items: center;
-    padding: 0 8px;
-    border-radius: 999px;
-    background: color-mix(in srgb, #604fcd 12%, transparent);
-    font-size: 12px;
-    font-weight: 600;
-    line-height: 22px;
-    color: var(--colorPurpleToBrightPurple);
-}
-
-/* The reply marked as the thread's resolution. */
+/* The reply marked as the thread's answer. Its border is 1px wider, so its
+   padding is 1px less. */
 .resolution {
-    border-color: color-mix(
-        in srgb,
-        var(--successColor) 45%,
-        var(--borderColor7)
-    );
+    --post-border: var(--successColor);
+    --post-highlight: var(--successColor);
+
+    padding: 15px;
+    border-width: 2px;
     background: var(--backgroundColorConceptMastered);
+
+    @media (min-width: 720px) {
+        padding: 19px 23px;
+    }
 }
 
 .deleted .body {
@@ -120,9 +112,26 @@
     gap: 8px;
     margin-bottom: 8px;
     font-size: 14px;
+
+    /* The reputation is an icon and a number, without the site's pill. */
+    :global(.c-reputation) {
+        padding: 0;
+        border: 0;
+        background: none;
+        box-shadow: none;
+        font-size: 14px;
+        color: var(--textColor6);
+    }
+
+    :global(.c-reputation .c-icon) {
+        width: 22px;
+        height: 22px;
+        margin-inline-end: 4px;
+    }
 }
 
 .handle {
+    font-size: 16px;
     font-weight: 600;
     color: var(--textColor1);
 
@@ -143,14 +152,24 @@
     flex: 1;
 }
 
-.resolutionBadge {
-    font-size: 12px;
+.answerTag {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    height: 28px;
+    padding: 0 10px;
+    border: 1px solid color-mix(in srgb, var(--successColor) 45%, transparent);
+    border-radius: 6px;
+    background: var(--backgroundColorA);
+    font-size: 13px;
     font-weight: 600;
-    padding: 0 8px;
-    border-radius: 4px;
-    background: var(--successColor);
-    color: #fff;
-    line-height: 20px;
+    color: var(--textColorProgressTextCompleted);
+}
+
+.answerIcon {
+    width: 12px;
+    height: 12px;
+    stroke-width: 3;
 }
 
 .timestamp {

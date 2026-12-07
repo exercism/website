@@ -29,8 +29,8 @@ const STATUSES: SelectChoice<string>[] = [
   { value: '', label: 'Any status' },
   { value: 'open', label: 'Open' },
   { value: 'closed', label: 'Closed' },
-  { value: 'resolved', label: 'Resolved' },
-  { value: 'unresolved', label: 'Unresolved' },
+  { value: 'resolved', label: 'Solved' },
+  { value: 'unresolved', label: 'Unsolved' },
   { value: 'noreplies', label: 'No replies' },
 ]
 

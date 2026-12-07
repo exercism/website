@@ -1,8 +1,8 @@
 .label {
     padding: 0 8px;
-    border-radius: 999px;
+    border-radius: 6px;
     background: var(--backgroundColorD);
     font-size: 13px;
-    line-height: 20px;
+    line-height: 22px;
     color: var(--textColor5);
 }

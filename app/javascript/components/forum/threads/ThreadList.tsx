@@ -1,4 +1,4 @@
-import React from 'react'
+import React, { type ReactNode } from 'react'
 import type { ForumThreadSummary, ThreadStates } from '@/components/forum/types'
 import { ThreadRow } from './ThreadRow'
 import styles from './ThreadList.module.css'
@@ -6,24 +6,28 @@ import styles from './ThreadList.module.css'
 interface ThreadListProps {
   threads: ForumThreadSummary[]
   states: ThreadStates
-  emptyMessage?: string
+  // Shown when there are no threads.
+  empty: ReactNode
   showCategory?: boolean
 }
 
 export function ThreadList({
   threads,
   states,
-  emptyMessage = 'There are no threads here yet.',
+  empty,
   showCategory = true,
 }: ThreadListProps) {
   if (threads.length === 0) {
-    return <p className={styles.empty}>{emptyMessage}</p>
+    return <>{empty}</>
   }
 
   return (
     <div className={styles.table} role="table" aria-label="Threads">
       <div className={styles.head} role="row">
         <span role="columnheader">Thread</span>
+        <span role="columnheader" className={styles.people}>
+          People
+        </span>
         <span role="columnheader" className={styles.numeric}>
           Replies
         </span>

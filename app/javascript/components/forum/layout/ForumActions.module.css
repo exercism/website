@@ -1,0 +1,20 @@
+.actions {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+/* The same corners as the search box beside it, and 2px shorter, because a solid
+   colour looks bigger than an outline. For the same reason it has no dark border
+   or shadow. */
+.button {
+    flex-shrink: 0;
+
+    > a,
+    > a:hover {
+        height: 46px;
+        border-radius: 10px;
+        border-color: transparent;
+        box-shadow: none !important;
+    }
+}

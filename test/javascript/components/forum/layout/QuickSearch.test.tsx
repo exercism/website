@@ -72,7 +72,7 @@ describe('QuickSearch', () => {
 
     expect(
       screen.getByRole('option', { name: /Borrow checker trouble/ })
-    ).toHaveTextContent('Using Exercism, resolved')
+    ).toHaveTextContent('Using Exercism, solved')
     expect(
       screen.getByRole('link', { name: 'See all results, with filters' })
     ).toHaveAttribute('href', '/forum/search?q=borrow')

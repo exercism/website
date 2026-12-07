@@ -1,0 +1,109 @@
+.box {
+    position: relative;
+    margin-top: 16px;
+    border-inline-start: 3px solid var(--successColor);
+    border-start-end-radius: 10px;
+    border-end-end-radius: 10px;
+    background: var(--forum-green-soft);
+    transition: background-color 0.15s ease-out;
+
+    &:hover {
+        background: color-mix(
+            in srgb,
+            var(--successColor) 18%,
+            var(--backgroundColorA)
+        );
+    }
+}
+
+.head {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 16px;
+    font-size: 15px;
+    color: var(--textColor1);
+}
+
+.mark {
+    --solved-size: 20px;
+}
+
+.link {
+    font-weight: 600;
+    color: var(--colorPurpleToBrightPurple);
+
+    &:hover {
+        text-decoration: underline;
+    }
+
+    /* The link covers the box, so all of it can be clicked. */
+    &::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+    }
+}
+
+/* Its link sits above the one that covers the box. */
+.markedBy {
+    margin-inline-start: auto;
+    font-size: 13px;
+    color: var(--textColor6);
+
+    a {
+        position: relative;
+        z-index: 1;
+        font-weight: 500;
+        color: var(--colorPurpleToBrightPurple);
+
+        &:hover {
+            text-decoration: underline;
+        }
+    }
+}
+
+.arrow {
+    flex-shrink: 0;
+    width: 16px;
+    height: 16px;
+    color: var(--textColor6);
+
+    &:nth-child(3) {
+        margin-inline-start: auto;
+    }
+}
+
+.box:hover .arrow {
+    color: var(--successColor);
+}
+
+.excerpt {
+    padding: 0 16px 14px;
+    font-size: 15px;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+    color: var(--textColor5);
+
+    @media (min-width: 720px) {
+        padding-inline-start: 46px;
+    }
+}
+
+/* On a phone, who marked it goes on a line of its own. */
+@media (max-width: 719px) {
+    .head {
+        flex-wrap: wrap;
+        row-gap: 4px;
+    }
+
+    .markedBy {
+        order: 1;
+        flex-basis: 100%;
+        margin-inline-start: 0;
+    }
+
+    .arrow {
+        display: none;
+    }
+}

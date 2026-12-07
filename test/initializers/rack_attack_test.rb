@@ -266,15 +266,29 @@ class RackAttackTest < Webhooks::BaseTestCase
     end
   end
 
-  test "authenticated requests are not throttled by the crawl throttle" do
+  test "requests with a signed user ID cookie are not throttled by the crawl throttle" do
     create :practice_exercise
     ip = "1.2.3.7"
 
     freeze_time do
       fill_crawl_throttle(ip, 500)
 
-      get "/tracks/ruby/exercises/bob", headers: crawler_headers(ip).merge('HTTP_COOKIE' => '_exercism_user_id=123')
+      cookies[:_exercism_user_id] = signed_user_id_cookie(123)
+      get "/tracks/ruby/exercises/bob", headers: crawler_headers(ip)
       assert_response :ok
+    end
+  end
+
+  test "requests with a forged user ID cookie are throttled by the crawl throttle" do
+    create :practice_exercise
+    ip = "1.2.3.14"
+
+    freeze_time do
+      fill_crawl_throttle(ip, 500)
+
+      cookies[:_exercism_user_id] = "123"
+      get "/tracks/ruby/exercises/bob", headers: crawler_headers(ip)
+      assert_response :too_many_requests
     end
   end
 
@@ -376,6 +390,201 @@ class RackAttackTest < Webhooks::BaseTestCase
       put api_user_path, params: { user: User.find(@current_user.id) }, headers: @headers, as: :json, env: { "PATH_INFO" => path }
       assert_response :too_many_requests
     end
+  end
+
+  test "trusted users with an API token get twice the API write limit" do
+    freeze_time do
+      setup_user(create(:user, moderation_status: :approved))
+
+      assert_api_write_limit 10, headers: @headers
+    end
+  end
+
+  test "supermentors, moderators and maintainers with an API token get five times the API write limit" do
+    %i[supermentor moderator maintainer].each do |role|
+      Rack::Attack.reset!
+
+      freeze_time do
+        setup_user(create(:user, roles: [role]))
+
+        assert_api_write_limit 25, headers: @headers
+      end
+    end
+  end
+
+  test "trusted users signed in through the session get twice the API write limit" do
+    freeze_time do
+      user = create :user, moderation_status: :approved
+      user.confirm
+      sign_in user
+
+      assert_api_write_limit 10
+    end
+  end
+
+  test "a forged user ID cookie gets no higher API write limit" do
+    trusted_user = create :user, roles: [:moderator]
+
+    freeze_time do
+      assert_api_write_limit 5, headers: { 'HTTP_COOKIE' => "_exercism_user_id=#{trusted_user.id}" }
+    end
+  end
+
+  test "an unknown API token gets no higher API write limit" do
+    create :user, roles: [:moderator]
+
+    freeze_time do
+      assert_api_write_limit 5, headers: { 'Authorization' => "Bearer not-a-real-token" }
+    end
+  end
+
+  test "an unknown API token is looked up at most once a minute" do
+    user_id = lambda do
+      env = Rack::MockRequest.env_for("/api/v2/user", "HTTP_AUTHORIZATION" => "Bearer not-a-real-token")
+      Rack::Attack::Request.new(env).user_id
+    end
+
+    # Turn off the query cache, so that every lookup reaches the database.
+    ActiveRecord::Base.uncached do
+      freeze_time do
+        assert_queries_match(/FROM "user_auth_tokens"/, count: 1) do
+          3.times { assert_nil user_id.() }
+        end
+
+        travel 61.seconds
+
+        assert_queries_match(/FROM "user_auth_tokens"/, count: 1) do
+          assert_nil user_id.()
+        end
+      end
+    end
+  end
+
+  test "a known API token's user is cached" do
+    auth_token = create :user_auth_token
+    user_id = lambda do
+      env = Rack::MockRequest.env_for("/api/v2/user", "HTTP_AUTHORIZATION" => "Bearer #{auth_token.token}")
+      Rack::Attack::Request.new(env).user_id
+    end
+
+    # Turn off the query cache, so that every lookup reaches the database.
+    ActiveRecord::Base.uncached do
+      freeze_time do
+        assert_queries_match(/FROM "user_auth_tokens"/, count: 1) do
+          3.times { assert_equal auth_token.user_id, user_id.() }
+        end
+
+        travel 61.seconds
+
+        assert_no_queries_match(/FROM "user_auth_tokens"/) do
+          assert_equal auth_token.user_id, user_id.()
+        end
+      end
+    end
+  end
+
+  test "two signed-in users on one IP have separate counts" do
+    freeze_time do
+      ip_headers = crawler_headers("1.2.3.30")
+      setup_user
+      user_1_headers = @headers.merge(ip_headers)
+      setup_user
+      user_2_headers = @headers.merge(ip_headers)
+
+      5.times { put api_user_path, params: { user: {} }, headers: user_1_headers, as: :json }
+      refute_equal 429, response.status
+
+      assert_api_write_limit 5, headers: user_2_headers
+    end
+  end
+
+  test "one user on two IPs shares a count" do
+    freeze_time do
+      setup_user
+
+      5.times { put api_user_path, params: { user: {} }, headers: @headers.merge(crawler_headers("1.2.3.31")), as: :json }
+      refute_equal 429, response.status
+
+      put api_user_path, params: { user: {} }, headers: @headers.merge(crawler_headers("1.2.3.32")), as: :json
+      assert_response :too_many_requests
+    end
+  end
+
+  test "signed-out requests are counted per IP" do
+    freeze_time do
+      5.times { put api_user_path, params: { user: {} }, headers: crawler_headers("1.2.3.33"), as: :json }
+      refute_equal 429, response.status
+
+      assert_api_write_limit 5, headers: crawler_headers("1.2.3.34")
+    end
+  end
+
+  test "throttle_key uses the user if there is one, and the IP otherwise" do
+    auth_token = create :user_auth_token
+    key = lambda do |token|
+      headers = { "HTTP_CF_CONNECTING_IP" => "1.2.3.35", method: "PUT" }
+      headers["HTTP_AUTHORIZATION"] = "Bearer #{token}" if token
+      Rack::Attack::Request.new(Rack::MockRequest.env_for("/api/v2/user", headers)).throttle_key
+    end
+
+    assert key.(auth_token.token).ends_with?("|user:#{auth_token.user_id}")
+    assert key.(nil).ends_with?("|1.2.3.35")
+    assert key.("not-a-real-token").ends_with?("|1.2.3.35")
+  end
+
+  test "trusted users get twice the solution files limit and super-trusted users five times" do
+    { create(:user) => 20, create(:user, moderation_status: :approved) => 40,
+      create(:user, roles: [:moderator]) => 100 }.each do |user, limit|
+      # Start a new session, so the app doesn't keep the previous user signed in.
+      reset!
+
+      freeze_time do
+        setup_user(user)
+
+        assert_limit(limit) { get "/api/v1/solutions/unknown/files/foo.rb", headers: @headers }
+      end
+    end
+  end
+
+  test "trusted users get twice the export limit and super-trusted users five times" do
+    { create(:user) => 10, create(:user, moderation_status: :approved) => 20,
+      create(:user, roles: [:maintainer]) => 50 }.each do |user, limit|
+      # Start a new session, so the app doesn't keep the previous user signed in.
+      reset!
+
+      freeze_time do
+        setup_user(user)
+
+        assert_limit(limit) { get api_track_exercise_export_solutions_path("unknown", "leap"), headers: @headers, as: :json }
+      end
+    end
+  end
+
+  def assert_limit(limit, &request)
+    limit.times do |i|
+      yield
+      refute_equal 429, response.status, "Request #{i + 1} of #{limit}"
+    end
+
+    yield
+    assert_response :too_many_requests
+  end
+
+  def assert_api_write_limit(limit, headers: {})
+    limit.times do
+      put api_user_path, params: { user: {} }, headers:, as: :json
+      refute_equal 429, response.status
+    end
+
+    put api_user_path, params: { user: {} }, headers:, as: :json
+    assert_response :too_many_requests
+  end
+
+  # This signs the value the way ApplicationController#set_user_id_cookie does.
+  def signed_user_id_cookie(user_id)
+    jar = ActionDispatch::TestRequest.create.cookie_jar
+    jar.signed[:_exercism_user_id] = user_id
+    jar[:_exercism_user_id]
   end
 
   def crawler_headers(ip)

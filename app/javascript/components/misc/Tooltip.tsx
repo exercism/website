@@ -98,6 +98,12 @@ const SQUARE_ARROW: Record<Side, { side: Side; rotate: number }> = {
 const ARROW_PATH =
   'M0 16s1.796-.013 4.67-3.615C5.851 10.9 6.93 10.006 8 10c1.07-.006 2.148.887 3.343 2.385C14.233 16.005 16 16 16 16H0z'
 
+// The same colours as .c-generic-tooltip.
+const GENERIC_ARROW_COLORS = {
+  fill: 'var(--backgroundColorA)',
+  stroke: 'var(--borderColorTooltip)',
+}
+
 export const Tooltip = ({
   content,
   children,
@@ -113,7 +119,7 @@ export const Tooltip = ({
   closeDuration = CLOSE_DURATION,
   transition,
   arrow = false,
-  arrowColor = 'var(--textColor1-no-dark)',
+  arrowColor = GENERIC_ARROW_COLORS.fill,
   arrowBorderColor,
   onContentChange,
 }: TooltipProps): JSX.Element => {
@@ -201,6 +207,12 @@ export const Tooltip = ({
                 height={6}
                 d={ARROW_PATH}
                 fill={arrowColor}
+                stroke={GENERIC_ARROW_COLORS.stroke}
+                strokeWidth={1}
+                // Overlaps the tooltip's border, so the arrow joins it.
+                style={{
+                  [context.placement.split('-')[0]]: 'calc(100% - 1px)',
+                }}
               />
             )
           ) : null}

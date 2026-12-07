@@ -1,11 +1,14 @@
+/* A white card with a thin border and a soft shadow, like the concept map's
+ * tooltip. Its arrow is drawn by components/misc/Tooltip.tsx in the same
+ * colours. */
 .c-generic-tooltip {
     @apply z-tooltip;
-    @apply bg-textColor1NoDark;
+    @apply bg-backgroundColorA border-1;
     @apply py-8 px-12;
-    /* this one doesn't need a dark mode */
-    @apply text-white leading-150;
-    @apply rounded-8;
-    box-shadow: 0px 4px 24px 0px #00000026;
+    @apply text-textColor1 leading-150;
+    border-color: var(--borderColorTooltip);
+    border-radius: 10px;
+    box-shadow: 0px 12px 32px 0px rgba(79, 72, 160, 0.18);
 
     max-width: 500px;
     & p + p {

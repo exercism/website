@@ -1,6 +1,9 @@
 class Rack::Attack::Request
   extend Mandate::Memoize
 
+  UNKNOWN_AUTH_TOKEN = "unknown".freeze
+  UNKNOWN_AUTH_TOKEN_CACHE_EXPIRY = 1.minute
+
   # Resolving a route from middleware is best-effort. recognize_path raises
   # RoutingError for anything the router doesn't know, but it can also raise
   # other things: paths mounted outside the router (/sidekiq) blow up with
@@ -49,13 +52,15 @@ class Rack::Attack::Request
   # The _exercism_user_id cookie is set for every signed-in user (see
   # ApplicationController#set_user_id_cookie) and is the same signal our
   # Cloudflare cache rules use to bypass the cache for logged-in users.
-  # Anyone can set this cookie, so it must never raise a limit. Use user_id for that.
+  # Rails signs the cookie, so we check the signature and a forged cookie doesn't count.
+  # Checking it needs only the app's secret, so it loads no session and makes no query.
+  # The cookie middleware runs before Rack::Attack, so the cookie jar is ready here.
   def signed_in?
-    cookies['_exercism_user_id'].present?
+    ActionDispatch::Request.new(env).cookie_jar.signed[:_exercism_user_id].present?
   end
 
   # Trusted users get higher limits (see User::DetermineRateLimitMultiplier).
-  def rate_limit_multiplier = User::DetermineRateLimitMultiplier.(user_id)
+  def rate_limit_multiplier = User::DetermineRateLimitMultiplier.(user_id:)
 
   # The user comes from the API token, or else from the Rails session.
   # A client can't forge either: a token has to exist in the database, and
@@ -76,16 +81,23 @@ class Rack::Attack::Request
   end
 
   # The token is hashed for the cache key so that tokens aren't stored in the cache.
-  # Unknown tokens aren't cached, so made-up tokens can't fill the cache.
+  # An unknown token is cached for a minute, so a flood of made-up tokens costs
+  # at most one query per token per minute.
   def user_id_for_auth_token
-    Rails.cache.fetch(
-      "rate-limit-token-user:#{Digest::SHA256.hexdigest(http_auth_token)}",
-      expires_in: User::DetermineRateLimitMultiplier::CACHE_EXPIRY,
-      skip_nil: true
-    ) do
-      User::AuthToken.active.where(token: http_auth_token).pick(:user_id)
+    cached = Rails.cache.read(auth_token_cache_key)
+    return nil if cached == UNKNOWN_AUTH_TOKEN
+    return cached if cached
+
+    User::AuthToken.active.where(token: http_auth_token).pick(:user_id).tap do |id|
+      Rails.cache.write(
+        auth_token_cache_key,
+        id || UNKNOWN_AUTH_TOKEN,
+        expires_in: id ? User::DetermineRateLimitMultiplier::CACHE_EXPIRY : UNKNOWN_AUTH_TOKEN_CACHE_EXPIRY
+      )
     end
   end
+
+  def auth_token_cache_key = "rate-limit-token-user:#{Digest::SHA256.hexdigest(http_auth_token)}"
 end
 
 Rack::Attack.throttled_response_retry_after_header = true

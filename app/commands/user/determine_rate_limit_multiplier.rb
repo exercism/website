@@ -5,6 +5,9 @@
 # Rack::Attack asks for this on every API write, before the app has loaded the user,
 # and working out trust can take several queries. So the answer is cached by user ID,
 # and a change of trust or role takes up to CACHE_EXPIRY to apply.
+#
+# Pass the user if it's already loaded, so that a cache miss doesn't load it again.
+# Rack::Attack only knows the ID, so it passes user_id.
 class User::DetermineRateLimitMultiplier
   include Mandate
 
@@ -13,7 +16,9 @@ class User::DetermineRateLimitMultiplier
   SUPER_TRUSTED = 5
   CACHE_EXPIRY = 10.minutes
 
-  initialize_with :user_id
+  initialize_with user: nil, user_id: nil do
+    @user_id ||= user&.id
+  end
 
   def call
     return NORMAL if user_id.blank?
@@ -23,15 +28,15 @@ class User::DetermineRateLimitMultiplier
 
   private
   def multiplier
-    return NORMAL if user.nil? || user.disabled?
+    return NORMAL if found_user.nil? || found_user.disabled?
     return SUPER_TRUSTED if super_trusted?
-    return TRUSTED if user.trusted?
+    return TRUSTED if found_user.trusted?
 
     NORMAL
   end
 
-  def super_trusted? = user.supermentor? || user.moderator? || user.maintainer?
+  def super_trusted? = found_user.supermentor? || found_user.moderator? || found_user.maintainer?
 
   memoize
-  def user = User.find_by(id: user_id)
+  def found_user = user || User.find_by(id: user_id)
 end

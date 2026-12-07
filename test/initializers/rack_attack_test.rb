@@ -266,15 +266,29 @@ class RackAttackTest < Webhooks::BaseTestCase
     end
   end
 
-  test "authenticated requests are not throttled by the crawl throttle" do
+  test "requests with a signed user ID cookie are not throttled by the crawl throttle" do
     create :practice_exercise
     ip = "1.2.3.7"
 
     freeze_time do
       fill_crawl_throttle(ip, 500)
 
-      get "/tracks/ruby/exercises/bob", headers: crawler_headers(ip).merge('HTTP_COOKIE' => '_exercism_user_id=123')
+      cookies[:_exercism_user_id] = signed_user_id_cookie(123)
+      get "/tracks/ruby/exercises/bob", headers: crawler_headers(ip)
       assert_response :ok
+    end
+  end
+
+  test "requests with a forged user ID cookie are throttled by the crawl throttle" do
+    create :practice_exercise
+    ip = "1.2.3.14"
+
+    freeze_time do
+      fill_crawl_throttle(ip, 500)
+
+      cookies[:_exercism_user_id] = "123"
+      get "/tracks/ruby/exercises/bob", headers: crawler_headers(ip)
+      assert_response :too_many_requests
     end
   end
 
@@ -424,6 +438,51 @@ class RackAttackTest < Webhooks::BaseTestCase
     end
   end
 
+  test "an unknown API token is looked up at most once a minute" do
+    user_id = lambda do
+      env = Rack::MockRequest.env_for("/api/v2/user", "HTTP_AUTHORIZATION" => "Bearer not-a-real-token")
+      Rack::Attack::Request.new(env).user_id
+    end
+
+    # Turn off the query cache, so that every lookup reaches the database.
+    ActiveRecord::Base.uncached do
+      freeze_time do
+        assert_queries_match(/FROM "user_auth_tokens"/, count: 1) do
+          3.times { assert_nil user_id.() }
+        end
+
+        travel 61.seconds
+
+        assert_queries_match(/FROM "user_auth_tokens"/, count: 1) do
+          assert_nil user_id.()
+        end
+      end
+    end
+  end
+
+  test "a known API token's user is cached" do
+    auth_token = create :user_auth_token
+    user_id = lambda do
+      env = Rack::MockRequest.env_for("/api/v2/user", "HTTP_AUTHORIZATION" => "Bearer #{auth_token.token}")
+      Rack::Attack::Request.new(env).user_id
+    end
+
+    # Turn off the query cache, so that every lookup reaches the database.
+    ActiveRecord::Base.uncached do
+      freeze_time do
+        assert_queries_match(/FROM "user_auth_tokens"/, count: 1) do
+          3.times { assert_equal auth_token.user_id, user_id.() }
+        end
+
+        travel 61.seconds
+
+        assert_no_queries_match(/FROM "user_auth_tokens"/) do
+          assert_equal auth_token.user_id, user_id.()
+        end
+      end
+    end
+  end
+
   def assert_api_write_limit(limit, headers: {})
     limit.times do
       put api_user_path, params: { user: {} }, headers:, as: :json
@@ -432,6 +491,13 @@ class RackAttackTest < Webhooks::BaseTestCase
 
     put api_user_path, params: { user: {} }, headers:, as: :json
     assert_response :too_many_requests
+  end
+
+  # Signs the value the way ApplicationController#set_user_id_cookie does.
+  def signed_user_id_cookie(user_id)
+    jar = ActionDispatch::TestRequest.create.cookie_jar
+    jar.signed[:_exercism_user_id] = user_id
+    jar[:_exercism_user_id]
   end
 
   def crawler_headers(ip)

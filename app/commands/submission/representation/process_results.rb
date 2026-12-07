@@ -21,6 +21,11 @@ class Submission::Representation::ProcessResults
   def handle_create!
     create_submission_representation!
 
+    # If the website is slow to reply, the orchestrator tells us about the
+    # same job again. If this job already has a representation, the first
+    # delivery has dealt with it, so we stop here.
+    return if repeated_job?
+
     begin
       # If we had an error then handle the error and leave
       return handle_ops_error! if submission_representation.ops_errored?
@@ -83,5 +88,15 @@ class Submission::Representation::ProcessResults
 
     # TODO: (Required) Create notification about the fact there
     # is a piece of automated feedback
+  end
+
+  # Representations are found by their content, so a repeat of the same job
+  # finds its own row and never hits the unique tooling_job_id index, unlike
+  # test runs and analyses. A new job can also find an earlier job's identical
+  # row. We still process that job, because starting it set the submission's
+  # status back to queued, and only processing sets it to generated again.
+  def repeated_job?
+    !submission_representation.previously_new_record? &&
+      submission_representation.tooling_job_id == tooling_job_id
   end
 end

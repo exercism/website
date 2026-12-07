@@ -46,7 +46,8 @@ class Submission::TestRun::Process
       tooling_job_id: tooling_job.id,
       ops_status: tooling_job.execution_status.to_i,
       raw_results: results,
-      git_sha:
+      git_sha:,
+      git_important_files_hash:
     )
   rescue ActiveRecord::RecordNotUnique
     nil
@@ -154,5 +155,12 @@ class Submission::TestRun::Process
   memoize
   def git_sha
     tooling_job.source["exercise_git_sha"]
+  end
+
+  # Jobs queued before we started recording the hash have none,
+  # so the test run works it out for itself.
+  memoize
+  def git_important_files_hash
+    tooling_job.to_h[:context].to_h.with_indifferent_access[:git_important_files_hash]
   end
 end

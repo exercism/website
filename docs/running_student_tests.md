@@ -73,3 +73,4 @@ A solution that is up to date uses the exercise's latest files (`Solution#effect
 A solution that is out of date uses the `git_sha` and `git_slug` it stores until the student updates it.
 
 A test run takes its `git_important_files_hash` from the submission (for a run against the submission's own `git_sha`) or from the exercise (for a HEAD run), because the kept hash is not the hash of the files at that commit.
+The exercise can move on to another kept commit while a HEAD run is still running, so `Submission::TestRun::Init` records the exercise's hash in the tooling job's `context` when it queues a run at the exercise's `git_sha`, and `Submission::TestRun::Process` gives that hash to the test run.

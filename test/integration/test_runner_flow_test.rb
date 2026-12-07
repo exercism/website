@@ -120,7 +120,8 @@ class TestRunnerFlowTest < ActionDispatch::IntegrationTest
       submission,
       :test_runner,
       git_sha:,
-      run_in_background: true
+      run_in_background: true,
+      context: { git_important_files_hash: }
     )
 
     perform_enqueued_jobs do
@@ -223,7 +224,8 @@ class TestRunnerFlowTest < ActionDispatch::IntegrationTest
       submission,
       :test_runner,
       git_sha:,
-      run_in_background: true
+      run_in_background: true,
+      context: { git_important_files_hash: }
     )
     # ToolingJob::Create.expects(:call).with(
     #   submission,
@@ -343,6 +345,63 @@ class TestRunnerFlowTest < ActionDispatch::IntegrationTest
     assert_equal 'passed', submission.tests_status
     assert_equal :passed, solution.latest_iteration_head_tests_status
     assert_equal :passed, solution.published_iteration_head_tests_status
+  end
+
+  test "keeps a head run's result when the exercise moves on again before the run finishes" do
+    # Stub things we don't care about here
+    Iteration::GenerateSnippet.any_instance.stubs(:call)
+    Solution::UpdateNumLoc.any_instance.stubs(:call)
+    Iteration::CountLinesOfCode.any_instance.stubs(:call)
+
+    old_git_sha = "0b04b8976650d993ecf4603cf7413f3c6b898eff"
+    kept_git_important_files_hash = "6a0ca80a08e8451991e09a2483ddceb0f698b21a"
+
+    # This commit is flagged [no important files changed], so the
+    # exercise keeps its hash, although its files hash to cb8f62b.
+    git_sha = "cfd8cf31bb9c90fd9160c82db69556a47f7c2a54"
+
+    exercise = create :practice_exercise, slug: 'satellite', git_sha: old_git_sha,
+      git_important_files_hash: kept_git_important_files_hash
+    solution = create(:practice_solution, exercise:)
+    user_track = create :user_track, user: solution.user, track: solution.track
+
+    # The student stays on the old version, so their head runs use a sha
+    # that is neither the submission's nor (once it moves on) the exercise's.
+    solution.user.preferences.update!(auto_update_exercises: false)
+
+    submission = Submission::Create.(solution, files, :cli)
+    Iteration::Create.(solution, submission)
+    Submission::TestRun::Process.(create_test_run_job(submission))
+    Solution::Publish.(solution, user_track, nil)
+    exercise.update!(git_sha:)
+    perform_enqueued_jobs
+    solution.reload
+
+    assert_equal kept_git_important_files_hash, exercise.reload.git_important_files_hash
+    assert_equal old_git_sha, submission.reload.git_sha
+    assert_equal :passed, solution.latest_iteration_head_tests_status
+
+    # A head run is queued at the exercise's current sha
+    Solution::QueueHeadTestRun.(solution, force: true)
+    job = Exercism::ToolingJob.find_for_submission_uuid_and_type(submission.uuid, :test_runner)
+    assert_equal git_sha, job.source["exercise_git_sha"]
+
+    # Before the run finishes, the exercise moves on to another
+    # commit that needs no test re-runs, so it keeps its hash again.
+    exercise.update_columns(git_sha: "87448759c3f447c0a20db660b278a628e299e602")
+
+    results = { 'version' => 5, 'status' => 'fail', 'message' => "", 'tests' => [] }
+    job.executed!(200, { 'results.json' => results.to_json })
+    Submission::TestRun::Process.(Exercism::ToolingJob.find(job.id))
+    solution.reload
+    submission.reload
+
+    head_test_run = submission.test_runs.last
+    assert_equal git_sha, head_test_run.git_sha
+    assert_equal kept_git_important_files_hash, head_test_run.git_important_files_hash
+    assert_equal head_test_run, submission.head_test_run
+    assert_equal :failed, solution.latest_iteration_head_tests_status
+    assert_equal :failed, solution.published_iteration_head_tests_status
   end
 
   private

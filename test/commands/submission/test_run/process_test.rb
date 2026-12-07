@@ -284,4 +284,42 @@ class Submission::TestRun::ProcessTest < ActiveSupport::TestCase
     assert_equal 1, Submission::TestRun.where(tooling_job_id: job.id).count
     assert submission.reload.tests_failed?
   end
+
+  test "takes the hash recorded in the job" do
+    exercise = create :practice_exercise, git_important_files_hash: "kept-hash"
+    solution = create(:practice_solution, exercise:, git_sha: "old-sha")
+    submission = create(:submission, solution:, git_sha: "old-sha")
+    results = { 'status' => 'pass', 'message' => "", 'tests' => [] }
+    job = create_tooling_job!(
+      submission, :test_runner,
+      execution_status: 200,
+      execution_output: { "results.json" => results.to_json },
+      source: { 'exercise_git_sha' => exercise.git_sha },
+      context: { git_important_files_hash: "kept-hash" }
+    )
+
+    # The exercise moves on before the run finishes
+    exercise.update_columns(git_sha: "newer-sha")
+    Submission::TestRun::Process.(Exercism::ToolingJob.find(job.id))
+
+    test_run = submission.test_runs.last
+    assert_equal "kept-hash", test_run.git_important_files_hash
+    assert_equal test_run, submission.head_test_run
+  end
+
+  test "works out the hash for a job queued with no hash recorded" do
+    submission = create :submission, git_important_files_hash: "submission-hash"
+    results = { 'status' => 'pass', 'message' => "", 'tests' => [] }
+    job = create_tooling_job!(
+      submission, :test_runner,
+      execution_status: 200,
+      execution_output: { "results.json" => results.to_json },
+      source: { 'exercise_git_sha' => submission.git_sha },
+      context: {}
+    )
+
+    Submission::TestRun::Process.(Exercism::ToolingJob.find(job.id))
+
+    assert_equal "submission-hash", submission.test_runs.last.git_important_files_hash
+  end
 end

@@ -10,7 +10,7 @@ class Submission::TestRun::Init
   def call
     return unless solution.exercise.has_test_runner?
 
-    ToolingJob::Create.(submission, :test_runner, git_sha:, run_in_background:).tap do
+    ToolingJob::Create.(submission, :test_runner, git_sha:, run_in_background:, context:).tap do
       update_status!
     end
   end
@@ -19,6 +19,16 @@ class Submission::TestRun::Init
   attr_reader :submission, :git_sha, :run_in_background
 
   delegate :solution, to: :submission
+  delegate :exercise, to: :solution
+
+  # If the exercise has kept its hash from an earlier commit, its files at
+  # this sha hash to something else. The exercise may have moved on by the
+  # time the run finishes, so we record the hash now for the test run to use.
+  def context
+    return {} unless git_sha == exercise.git_sha
+
+    { git_important_files_hash: exercise.git_important_files_hash }
+  end
 
   # rubocop:disable Style/IfUnlessModifier
   # rubocop:disable Style/GuardClause

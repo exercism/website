@@ -33,8 +33,12 @@
     /* The site blurs a disabled dropdown. Here it is greyed out instead. */
     :global(.c-single-select) > button:disabled {
         filter: none;
-        background: var(--backgroundColorD);
+        background: var(--forum-disabled);
         color: var(--textColor6);
+
+        > :global(.action-icon) {
+            opacity: 0.4;
+        }
     }
 
     :global(.c-single-select) > button > :global(.value) {

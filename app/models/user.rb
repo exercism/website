@@ -155,7 +155,7 @@ class User < ApplicationRecord
   scope :insiders, -> { with_data.where(user_data: { insiders_status: %i[active active_lifetime] }) }
 
   # TODO: Validate presence of name
-  validates :handle, uniqueness: { case_sensitive: false }, handle_format: true, length: { maximum: 190 }
+  validates :handle, presence: true, uniqueness: { case_sensitive: false }, handle_format: true, length: { maximum: 190 }
   validates :name, length: { maximum: 255 }
   validates :email, length: { maximum: 190 }
   validates :pronouns, length: { maximum: 255 }

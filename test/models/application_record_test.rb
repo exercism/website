@@ -36,4 +36,19 @@ class ApplicationRecordTest < ActiveSupport::TestCase
 
     assert_includes plan, "index_users_on_lower_handle_pattern"
   end
+
+  test "a column added while the app runs does not break cached queries" do
+    user = create :user
+
+    # Prepares and caches the statement for this lookup on this connection.
+    User.find(user.id)
+
+    # Production schema changes are applied by hand while the app runs, so
+    # the app still has the old column list when the column appears.
+    User.connection.execute("ALTER TABLE users ADD COLUMN added_while_running integer")
+
+    # The test runs inside a transaction, where Rails can't retry a stale
+    # cached statement and would raise PreparedStatementCacheExpired.
+    assert_equal user, User.find(user.id)
+  end
 end

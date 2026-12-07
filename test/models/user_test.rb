@@ -50,6 +50,13 @@ class UserTest < ActiveSupport::TestCase
     assert_equal handle, user.name
   end
 
+  test "requires a handle" do
+    user = build :user, handle: nil, name: nil
+
+    refute user.valid?
+    assert_includes user.errors[:handle], "can't be blank"
+  end
+
   test "reputation_for_track" do
     user = create :user
     track = create :track

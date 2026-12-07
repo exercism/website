@@ -9,10 +9,6 @@ class User < ApplicationRecord
   # The image formats we accept for uploaded avatars.
   AVATAR_CONTENT_TYPES = %w[image/png image/jpeg image/gif image/webp].freeze
 
-  # Rails stops reading and writing these, so the columns can be dropped while this release runs.
-  # Remove this line once they are gone from production.
-  self.ignored_columns += %w[disabled_at shadow_banned_at shadow_banned_by_id]
-
   include User::Moderation
 
   enum :flair, {

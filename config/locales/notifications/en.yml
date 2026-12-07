@@ -92,6 +92,11 @@ en:
       1: >
         You've been awarded the %{trophy_name} trophy on the %{track_title} track
 
+    # Forum
+    forum_post:
+      1: >
+        <strong>%{author_handle}</strong> posted in <strong>%{thread_title}</strong>
+
     ######################################
     # Not actually used below this point #
     ######################################

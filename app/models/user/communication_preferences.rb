@@ -1,7 +1,7 @@
 class User::CommunicationPreferences < ApplicationRecord
   belongs_to :user
 
-  def self.keys = self.mentoring_keys + self.product_keys
+  def self.keys = self.mentoring_keys + self.forum_keys + self.product_keys
 
   def self.mentoring_keys
     %i[
@@ -16,6 +16,12 @@ class User::CommunicationPreferences < ApplicationRecord
       email_on_nudge_mentor_to_reply_in_discussion_notification
       email_on_student_timed_out_discussion_notification
       email_on_mentor_timed_out_discussion_notification
+    ]
+  end
+
+  def self.forum_keys
+    %i[
+      email_on_forum_post_notification
     ]
   end
 

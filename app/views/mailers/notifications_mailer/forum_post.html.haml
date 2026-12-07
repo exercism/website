@@ -1,0 +1,12 @@
+- kind = @post.number == 1 ? 'new_thread' : 'new_post'
+- button_style = "display: inline-block; border-radius: 8px; padding: 12px 24px; margin: 0 8px 8px 0; font-size: 16px; font-weight: 600; line-height: 24px; text-decoration: none;"
+%p
+  = t(".#{kind}.intro", author_handle: @post.user.handle, thread_title: @thread.title)
+%blockquote{ style: "margin: 0 0 24px 0; padding: 12px 16px; border-left: 4px solid #604FCD; background-color: #ffffff; border-radius: 4px; font-size: 16px; line-height: 26px;" }
+  = @excerpt
+%p
+  = link_to t('.view_thread'), @view_url, class: "button", style: "#{button_style} background-color: #604FCD; color: #ffffff !important;"
+  = link_to t('.unwatch'), @unwatch_url, class: "button", style: "#{button_style} background-color: #ffffff; color: #604FCD !important; border: 1px solid #604FCD;"
+%p{ style: "font-size: 14px; line-height: 22px; color: #5C5589;" }
+  = @watched_category ? t('.why_category', category_name: @watched_category.name) : t('.why_thread')
+  = t('.batching')

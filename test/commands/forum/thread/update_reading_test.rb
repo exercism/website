@@ -34,6 +34,18 @@ class Forum::Thread::UpdateReadingTest < ActiveSupport::TestCase
     assert_equal 5, Forum::Thread::UpdateReading.(thread, create(:user), 99).last_read_post_number
   end
 
+  test "reading a thread marks its forum notifications read" do
+    user = create :user
+    post = create :forum_post, number: 2
+    notification = create :forum_post_notification, user:, params: { post: }, status: :unread
+    other = create :forum_post_notification, user:, status: :unread
+
+    Forum::Thread::UpdateReading.(post.thread, user, 1)
+
+    assert notification.reload.read?
+    assert other.reload.unread?
+  end
+
   private
   def thread_with_posts(count)
     create(:forum_thread).tap { |thread| count.times { create :forum_post, thread: } }

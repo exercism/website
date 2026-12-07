@@ -6,11 +6,7 @@ Props reach React with camelCase keys (`viewerState`, `threadStates`), so the fo
 
 ## Before we merge
 
-Some of the forum's new design has no functionality behind it yet, so the branch must not be merged until each of these is built (or its design is taken out):
-
-| What the design shows | Where it shows                 | What it needs                                                       |
-| --------------------- | ------------------------------ | ------------------------------------------------------------------- |
-| The Watch switch      | `thread/ThreadWatchToggle.tsx` | Backend: notifications for watched threads. Nothing sends them yet. |
+If part of the forum's new design has no functionality behind it yet, it is listed here, and the branch must not be merged until it is built (or its design is taken out). Nothing is listed at the moment.
 
 ### Design to come back to
 
@@ -169,13 +165,25 @@ Each row's People column shows up to five avatars, as on Discourse: the starter 
 
 ## Watching
 
-`forum_thread_watches` has a row for each user and thread, with a `watching` flag. Starting a thread or replying to it makes the writer watch it (`Forum::Thread::AutoWatch`, called by `Forum::Post::Create`). A row with `watching: false` means the user muted the thread, and writing in a muted thread leaves it muted. The reply's response has the writer's `viewerState`, so the thread's eye button and watchers count update after a reply. `POST` and `DELETE /api/v2/forum/threads/:id/watch` watch and mute a thread (`Forum::Thread::Watch` and `Unwatch`), and both return `{ isWatching, watchersCount }`. The thread page has an eye button after the title, which sends a signed-out visitor to sign in (`ThreadWatchToggle`), and the thread's `viewerState.isWatching` says its state. The thread's `watchersCount` counts the people watching it (not those who muted it), and the thread page shows it in `ThreadNumbers`. It is stored in the thread's `watchers_count` column. `Forum::ThreadWatch` updates it after it is created, destroyed, or changed between watching and muted, and the code that deletes or writes watches in bulk (`Forum::ResetUser`, `ImportTopicUsers`) calls `Forum::Thread::UpdateWatchersCount` itself. Nothing else reads the table yet, so there are no notifications.
+`forum_thread_watches` has a row for each user and thread, with a `watching` flag. Starting a thread or replying to it makes the writer watch it (`Forum::Thread::AutoWatch`, called by `Forum::Post::Create`). A row with `watching: false` means the user muted the thread, and writing in a muted thread leaves it muted. The reply's response has the writer's `viewerState`, so the thread's eye button and watchers count update after a reply. `POST` and `DELETE /api/v2/forum/threads/:id/watch` watch and mute a thread (`Forum::Thread::Watch` and `Unwatch`), and both return `{ isWatching, watchersCount }`. The thread page has an eye button after the title, which sends a signed-out visitor to sign in (`ThreadWatchToggle`), and the thread's `viewerState.isWatching` says its state. The thread's `watchersCount` counts the people watching it (not those who muted it), and the thread page shows it in `ThreadNumbers`. It is stored in the thread's `watchers_count` column. `Forum::ThreadWatch` updates it after it is created, destroyed, or changed between watching and muted, and the code that deletes or writes watches in bulk (`Forum::ResetUser`, `ImportTopicUsers`) calls `Forum::Thread::UpdateWatchersCount` itself.
 
 Users can watch a category too. `forum_category_watches` has a row for each user and category they watch, and stopping deletes the row, because nothing watches a category automatically. `POST` and `DELETE /api/v2/forum/categories/:id/watch` watch and stop watching (`Forum::Category::Watch` and `Unwatch`), and return `{ isWatching }`. The `:id` is the category's key. A category the user can't see is a 404. After the thread list's title is an eye button that watches the category or area, and its tooltip says whether it is watched (`CategoryWatchToggle`, `common/WatchButton`). The list's `categoryViewerState` says its state, and is null for a signed-out visitor and on All threads.
 
 - Watching a top-level category covers all its areas. An area of a watched category has its button on and locked, with the tooltip "You're watching every area of ..." (`categoryViewerState.isWatchingParent`). Someone can also watch one area on its own.
 - A muted thread stays muted. If a user mutes a thread in a category they watch, they don't hear about that thread.
 - Watching a category doesn't add its threads to the `watching` filter, which lists only watched threads.
+
+### Notifications and emails for watched threads and categories
+
+After each new post, `Forum::Post::NotifyWatchers` runs in a job and creates a `forum_post` notification (`User::Notifications::ForumPostNotification`) for each person who watches the thread or its category. It goes through the website's notification pipeline, so it shows in the dropdown and is emailed by `NotificationsMailer#forum_post` after the usual delay, unless the person reads it first. A new thread reaches its category's watchers. `watched_category` is set when the person hears about the post through a category.
+
+- Nobody hears about their own post, a deleted post or a deleted thread, or a thread they muted or can't see (staff-only categories are for moderators).
+- To stop a busy thread sending an email for every reply, someone who has an unread notification about a thread gets no more about it until they read it. The notification's `path` is the thread's path, and `Forum::Thread::UpdateReading` marks the thread's notifications read whenever someone reads it, so the next post notifies them again.
+- The notification's `moderated_content` is the post, so if the post is held for moderation, the notification waits with it.
+- Before the email goes, `email_should_send?` checks again that the post isn't deleted and the person can still see the thread.
+- The email has a View thread button and an Unwatch button. The Unwatch link opens `/forum/unwatch?token=` (`Forum::UnwatchesController`), which works without signing in. The token is signed with the app's secret (`Forum::UnwatchToken`) and names the person, the thread and the watched category. As on the unsubscribe page, opening the link only shows the page, and a button makes the change, so a mail scanner that follows the link changes nothing. The page mutes the thread, and if the email came from a category, it can also stop the category watch.
+- The person can turn these emails off with `email_on_forum_post_notification`, shown under Forum on the communication preferences page and in the email's footer.
+- To preview the email, run `bin/rails forum:seed_dev` and open `/rails/mailers/notifications_mailer/forum_post`.
 
 ## The thread page
 

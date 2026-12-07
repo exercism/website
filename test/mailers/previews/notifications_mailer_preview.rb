@@ -166,4 +166,15 @@ class NotificationsMailerPreview < ActionMailer::Preview
       notification: User::Notifications::StudentTimedOutDiscussionMentorNotification.first
     ).student_timed_out_discussion_mentor
   end
+
+  # Shows the latest forum reply as if it went to iHiD. Run bin/rails
+  # forum:seed_dev first, so there are posts.
+  def forum_post
+    post = Forum::Post.not_deleted.where.not(number: 1).order(:id).last
+    notification = User::Notifications::ForumPostNotification.new(
+      user: User.find_by(handle: "iHiD") || User.first,
+      params: { post:, watched_category: post.thread.category }
+    )
+    NotificationsMailer.with(notification:).forum_post
+  end
 end

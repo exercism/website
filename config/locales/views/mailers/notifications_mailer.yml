@@ -1,5 +1,19 @@
 en:
   notifications_mailer:
+    forum_post:
+      new_post:
+        title: "New reply"
+        subject: "New reply in %{thread_title}"
+        intro: "%{author_handle} replied in %{thread_title}:"
+      new_thread:
+        title: "New thread"
+        subject: "New thread in %{category_name}: %{thread_title}"
+        intro: "%{author_handle} started a new thread, %{thread_title}:"
+      view_thread: "View thread"
+      unwatch: "Unwatch"
+      why_thread: "You're getting this email because you watch this thread."
+      why_category: "You're getting this email because you watch %{category_name} on the forum."
+      batching: "If more people reply, we'll wait until you've read the thread before we email you about it again."
     eligible_for_lifetime_insiders:
       subject: "You're eligible for Exercism Insiders"
       body_markdown: |-

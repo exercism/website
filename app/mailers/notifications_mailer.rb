@@ -343,6 +343,26 @@ class NotificationsMailer < ApplicationMailer
     transactional_mail(@user, subject)
   end
 
+  # A new post or thread in a thread or category the user watches. The
+  # Unwatch link works without signing in, because its token says who and
+  # what (see Forum::UnwatchToken).
+  def forum_post
+    notification = params[:notification]
+    @user = notification.user
+    @post = notification.post
+    @thread = @post.thread
+    @watched_category = notification.watched_category
+    @view_url = notification.url
+    @unwatch_url = forum_unwatch_url(token: Forum::UnwatchToken.generate(@user, @thread, @watched_category))
+    @excerpt = CGI.unescapeHTML(ActionController::Base.helpers.strip_tags(@post.content_html)).squish.truncate(400)
+
+    kind = @post.number == 1 ? :new_thread : :new_post
+    @title = t(".#{kind}.title")
+    subject = t(".#{kind}.subject", thread_title: @thread.title, category_name: @thread.category.name)
+    @unsubscribe_key = :email_on_forum_post_notification
+    transactional_mail(@user, subject)
+  end
+
   def setup_advert!
     @advert = Partner::Advert.for_track(@track)
   end

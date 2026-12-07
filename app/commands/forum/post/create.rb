@@ -40,6 +40,8 @@ class Forum::Post::Create
     Forum::Thread::UpdateReading.(thread, user, post.number)
     Forum::Thread::AutoWatch.(thread, user)
     Forum::Draft.where(user:, key: Forum::Draft.reply_key(thread)).destroy_all
+    # A new thread's post is made in a transaction, and the job needs to see it.
+    ActiveRecord.after_all_transactions_commit { Forum::Post::NotifyWatchers.defer(post) }
   end
 
   def check_reply_to_post!

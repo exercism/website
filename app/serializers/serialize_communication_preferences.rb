@@ -6,6 +6,7 @@ class SerializeCommunicationPreferences
   def call
     {
       mentoring: serialize(User::CommunicationPreferences.mentoring_keys),
+      forum: serialize(User::CommunicationPreferences.forum_keys),
       product: serialize(User::CommunicationPreferences.product_keys)
     }
   end

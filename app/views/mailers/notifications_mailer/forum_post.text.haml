@@ -1,0 +1,10 @@
+- kind = @post.number == 1 ? 'new_thread' : 'new_post'
+= t(".#{kind}.intro", author_handle: @post.user.handle, thread_title: @thread.title)
+\
+= @excerpt
+\
+#{t('.view_thread')}: #{@view_url}
+#{t('.unwatch')}: #{@unwatch_url}
+\
+= @watched_category ? t('.why_category', category_name: @watched_category.name) : t('.why_thread')
+= t('.batching')

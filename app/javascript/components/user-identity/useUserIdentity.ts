@@ -1,4 +1,9 @@
-import { QueryClient, useQuery } from '@tanstack/react-query'
+import { useContext } from 'react'
+import {
+  QueryClient,
+  QueryClientContext,
+  useQuery,
+} from '@tanstack/react-query'
 import type { Flair } from '@/components/common/HandleWithFlair'
 
 /**
@@ -62,11 +67,15 @@ export function userIdentityUrl(handle: string): string {
 let fallbackQueryClient: QueryClient | undefined
 
 /**
- * These components are mounted into many separate React roots, and some of
- * them (e.g. inside the comments list) render outside a provider in tests, so
- * the client is resolved explicitly rather than from context.
+ * The esbuild islands provide window.queryClient through context, and an
+ * Inertia page provides its own client (see PageProvider). Some of these
+ * components render outside any provider (e.g. in tests), so they fall back to
+ * window.queryClient and then to a client of their own.
  */
-function identityQueryClient(): QueryClient {
+function useIdentityQueryClient(): QueryClient {
+  const contextClient = useContext(QueryClientContext)
+  if (contextClient) return contextClient
+
   if (typeof window !== 'undefined' && window.queryClient) {
     return window.queryClient
   }
@@ -76,11 +85,13 @@ function identityQueryClient(): QueryClient {
 }
 
 /**
- * Every component for the same handle shares one request: the query client is
- * a single global, so an identical query key across separately-mounted React
- * roots dedupes into a single fetch.
+ * Every component for the same handle shares one request: the esbuild islands
+ * all share window.queryClient, so an identical query key across
+ * separately-mounted React roots dedupes into a single fetch.
  */
 export function useUserIdentity(handle: string) {
+  const queryClient = useIdentityQueryClient()
+
   return useQuery<UserIdentity>(
     {
       queryKey: ['user-identity', handle],
@@ -109,7 +120,7 @@ export function useUserIdentity(handle: string) {
       refetchOnWindowFocus: false,
       staleTime: 60 * 60 * 1000,
     },
-    identityQueryClient()
+    queryClient
   )
 }
 

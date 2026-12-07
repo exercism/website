@@ -1,5 +1,6 @@
 import React from 'react'
 import { render, screen, waitFor } from '@testing-library/react'
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { UserReputation } from '@/components/user-identity/UserReputation'
 import { UserProfileLink } from '@/components/user-identity/UserProfileLink'
 import { userIdentityUrl } from '@/components/user-identity/useUserIdentity'
@@ -54,6 +55,42 @@ test('links to the profile when the user has one', async () => {
       screen.getByRole('link', { name: "iHiD's solution" })
     ).toHaveAttribute('href', '/profiles/iHiD')
   )
+})
+
+describe('query client', () => {
+  afterEach(() => {
+    Reflect.deleteProperty(window, 'queryClient')
+  })
+
+  test('uses the client from context when there is one', async () => {
+    mockFetch()
+    const contextClient = new QueryClient()
+    window.queryClient = new QueryClient()
+
+    render(
+      <QueryClientProvider client={contextClient}>
+        <UserReputation handle="iHiD" />
+      </QueryClientProvider>
+    )
+
+    await screen.findByText('12.4k')
+    expect(contextClient.getQueryData(['user-identity', 'iHiD'])).toBeDefined()
+    expect(window.queryClient.getQueryData(['user-identity', 'iHiD'])).toBe(
+      undefined
+    )
+  })
+
+  test('falls back to window.queryClient outside a provider', async () => {
+    mockFetch()
+    window.queryClient = new QueryClient()
+
+    render(<UserReputation handle="iHiD" />)
+
+    await screen.findByText('12.4k')
+    expect(
+      window.queryClient.getQueryData(['user-identity', 'iHiD'])
+    ).toBeDefined()
+  })
 })
 
 describe('cache busting', () => {

@@ -178,8 +178,9 @@ module Flows
           visit contributing_tasks_path
           within(".c-pagination") { click_on "2" }
 
-          assert_text "Write docs"
-          assert_no_text "Fix bug"
+          # Both tasks were opened at the same time, so the newer task comes first
+          assert_text "Fix bug"
+          assert_no_text "Write docs"
         end
       end
     end

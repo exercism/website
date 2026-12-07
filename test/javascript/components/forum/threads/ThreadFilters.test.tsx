@@ -111,22 +111,25 @@ describe('ThreadFilters', () => {
     )
   })
 
-  it("shows Building's areas, with the selected one pressed", () => {
+  it("shows Building's areas in a dropdown, keeping the track", () => {
     renderFilters({ category: website, track: 'ruby' })
 
-    const areas = screen.getByRole('group', { name: 'Areas of Building' })
-    expect(
-      within(areas).getByRole('link', { name: 'Website' })
-    ).toHaveAttribute('aria-current', 'page')
-    expect(
-      within(areas).getByRole('link', { name: 'All areas' })
-    ).toHaveAttribute('href', '/forum/c/building?track=ruby')
+    const areas = screen.getByRole('group', { name: 'Area of Building' })
+    expect(areas).toHaveTextContent('Website')
+    fireEvent.click(within(areas).getByRole('button'))
+    fireEvent.click(within(areas).getByRole('radio', { name: 'All areas' }))
+
+    expect(router.get).toHaveBeenCalledWith(
+      '/forum/c/building?track=ruby',
+      {},
+      expect.objectContaining({ preserveState: true })
+    )
   })
 
   it('shows no areas or track for a category that is not selected', () => {
     renderFilters({ category: categories[0] })
 
-    expect(screen.queryByRole('group', { name: /Areas/ })).toBeNull()
+    expect(screen.queryByRole('group', { name: /Area/ })).toBeNull()
     expect(screen.getAllByRole('group', { name: 'Track' })).toHaveLength(1)
   })
 
@@ -172,10 +175,14 @@ describe('ThreadFilters', () => {
 describe('MineFilter', () => {
   const hrefFor = (selected: string[]) => `/forum?mine=${selected.join(',')}`
 
+  const openMenu = () =>
+    fireEvent.click(screen.getByRole('button', { name: /Your threads/ }))
+
   it('turns a choice on, keeping the others', () => {
     render(<MineFilter selected={['started']} hrefFor={hrefFor} />)
 
-    fireEvent.click(screen.getByRole('button', { name: "I'm watching" }))
+    openMenu()
+    fireEvent.click(screen.getByRole('checkbox', { name: "I'm watching" }))
 
     expect(router.get).toHaveBeenCalledWith(
       '/forum?mine=started,watching',
@@ -185,16 +192,42 @@ describe('MineFilter', () => {
   })
 
   it('turns a choice off', () => {
-    render(<MineFilter selected={['started']} hrefFor={hrefFor} />)
+    render(<MineFilter selected={['started', 'watching']} hrefFor={hrefFor} />)
 
-    const started = screen.getByRole('button', { name: 'Started by me' })
-    expect(started).toHaveAttribute('aria-pressed', 'true')
+    openMenu()
+    const started = screen.getByRole('checkbox', { name: 'Started by me' })
+    expect(started).toBeChecked()
     fireEvent.click(started)
+
+    expect(router.get).toHaveBeenLastCalledWith(
+      '/forum?mine=watching',
+      {},
+      expect.anything()
+    )
+  })
+
+  it('says how many are on, and clears them', () => {
+    render(<MineFilter selected={['started', 'watching']} hrefFor={hrefFor} />)
+
+    expect(
+      screen.getByRole('button', { name: /Your threads/ })
+    ).toHaveTextContent('2')
+    openMenu()
+    fireEvent.click(screen.getByRole('button', { name: 'Clear' }))
 
     expect(router.get).toHaveBeenLastCalledWith(
       '/forum?mine=',
       {},
       expect.anything()
     )
+  })
+
+  it('closes on Escape', () => {
+    render(<MineFilter selected={[]} hrefFor={hrefFor} />)
+
+    openMenu()
+    fireEvent.keyDown(document, { key: 'Escape' })
+
+    expect(screen.queryByRole('checkbox')).toBeNull()
   })
 })

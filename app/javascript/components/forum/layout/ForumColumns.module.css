@@ -7,7 +7,7 @@
 
     @media (min-width: 960px) {
         grid-template-columns: minmax(0, 1fr) var(--sidebar-width);
-        gap: 32px;
+        gap: var(--columns-gap, 32px);
     }
 }
 

@@ -156,35 +156,7 @@
     color: var(--textColor6);
 }
 
-.areas {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
-    padding: 2px 14px 14px;
-}
-
-.area {
-    display: inline-flex;
-    align-items: center;
-    min-height: 32px;
-    padding: 0 12px;
-    border: 1px solid var(--borderColor6);
-    border-radius: 999px;
-    font-size: 13px;
-    color: var(--textColor1);
-    transition: border-color 0.15s ease-out;
-
-    &:hover {
-        border-color: var(--colorPurpleToBrightPurple);
-    }
-}
-
-.areaOn {
-    border-color: #604fcd;
-    background: #604fcd;
-    color: #fff;
-}
-
+/* The area and track dropdowns, in the selected category's card. */
 .track {
     display: flex;
     align-items: center;

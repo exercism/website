@@ -1,5 +1,12 @@
 /* The list panel around it has the border and the background. */
 .table {
+    /* The heading and the rows share these. The People column needs room. */
+    --thread-columns: minmax(0, 1fr) 64px 64px 72px;
+
+    @media (min-width: 1200px) {
+        --thread-columns: minmax(0, 1fr) 80px 64px 64px 72px;
+    }
+
     overflow: hidden;
 }
 
@@ -8,22 +15,24 @@
 
     @media (min-width: 720px) {
         display: grid;
-        grid-template-columns: 1fr 80px 80px 90px;
-        gap: 16px;
-        padding: 8px 16px;
-        border-bottom: 1px solid var(--borderColor7);
-        font-size: 13px;
-        font-weight: 500;
+        grid-template-columns: var(--thread-columns);
+        gap: 24px;
+        padding: 14px 24px 10px;
+        border-bottom: 2px solid var(--borderColor7);
+        font-size: 14px;
+        font-weight: 600;
         color: var(--textColor6);
     }
 }
 
-.numeric {
-    text-align: end;
+.people {
+    display: none;
+
+    @media (min-width: 1200px) {
+        display: block;
+    }
 }
 
-.empty {
-    padding: 40px 16px;
+.numeric {
     text-align: center;
-    color: var(--textColor6);
 }

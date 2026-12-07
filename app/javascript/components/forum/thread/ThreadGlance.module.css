@@ -8,51 +8,224 @@
     border-radius: 12px;
 
     @media (min-width: 720px) {
-        gap: 18px;
-        padding: 20px;
+        padding: 24px 32px;
     }
 }
 
-.title {
-    font-size: 16px;
-    font-weight: 600;
+/* The exercise, track or category, as one big link. It has a slight tint of its
+   icon's colour (--tone), which is a little stronger on hover. */
+.subject {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px;
+    border: 1px solid var(--borderColor7);
+    border-radius: 10px;
+    background: color-mix(in srgb, var(--tone) 5%, var(--backgroundColorA));
+    transition: border-color 0.15s ease-out, background-color 0.15s ease-out,
+        box-shadow 0.15s ease-out;
+
+    &:hover,
+    &:focus-visible {
+        border-color: var(--borderColor6);
+        background: color-mix(in srgb, var(--tone) 8%, var(--backgroundColorA));
+        box-shadow: 0 2px 8px rgba(var(--shadowColorMain), 0.18);
+        outline: none;
+    }
 }
 
-/* Two columns on every width: the label, then its value. */
+/* Exercise icons sit on a light blue circle. */
+.exercise {
+    --tone: #009fd9;
+}
+
+.subject .subjectIcon {
+    flex-shrink: 0;
+    width: 48px;
+    height: 48px;
+}
+
+/* The category's icon on a tint of its colour, as on the thread list's cards. */
+.categoryIcon {
+    flex-shrink: 0;
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    background: color-mix(in srgb, var(--tone) 14%, transparent);
+    color: var(--tone);
+
+    svg {
+        width: 20px;
+        height: 20px;
+    }
+}
+
+.categoryName {
+    display: block;
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 1.35;
+    text-wrap: balance;
+    color: var(--textColor1);
+}
+
+.categoryArrow {
+    flex-shrink: 0;
+    margin-inline-end: 5px;
+    font-weight: 600;
+    color: var(--colorPurpleToBrightPurple);
+}
+
+.subjectText {
+    flex: 1;
+    min-width: 0;
+}
+
+.subjectTitle {
+    display: block;
+    font-size: 16px;
+    font-weight: 700;
+    line-height: 1.4;
+    color: var(--textColor1);
+}
+
+.subjectKind {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 13px;
+    line-height: 1.5;
+    color: var(--textColor6);
+}
+
+.subject .trackIcon {
+    width: 16px;
+    height: 16px;
+}
+
+.open {
+    flex-shrink: 0;
+    margin-inline-end: 5px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--colorPurpleToBrightPurple);
+}
+
 .list {
     display: grid;
-    grid-template-columns: 88px minmax(0, 1fr);
-    gap: 8px 12px;
+    grid-template-columns: max-content minmax(0, 1fr);
+    gap: 12px;
     font-size: 14px;
     line-height: 1.4;
 
     dt {
+        font-weight: 500;
         color: var(--textColor6);
     }
 
     dd {
         min-width: 0;
         overflow-wrap: anywhere;
+        color: var(--textColor1);
     }
 
-    a {
+    dd > a:not(.jump):hover {
+        text-decoration: underline;
+        text-underline-offset: 3px;
+    }
+}
+
+.status {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.solved {
+    font-weight: 600;
+    color: var(--textColorProgressTextCompleted);
+}
+
+/* It hangs over the row, so the row is as tall as the others. */
+.jump {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    height: 26px;
+    margin-block: -3px;
+    padding: 0 10px 0 8px;
+    border: 1px solid var(--borderColor5);
+    border-radius: 6px;
+    background: var(--backgroundColorA);
+    box-shadow: 0 1px 4px rgba(var(--shadowColorMain), 0.12);
+    font-size: 13px;
+    font-weight: 600;
+    white-space: nowrap;
+    color: var(--textColor6);
+    transition: border-color 0.15s ease-out, background-color 0.15s ease-out,
+        color 0.15s ease-out;
+
+    &:hover,
+    &:focus-visible {
+        border-color: var(--colorPurpleToBrightPurple);
+        background: var(--backgroundColorD);
         color: var(--colorPurpleToBrightPurple);
+        outline: none;
+    }
+}
+
+.jumpIcon {
+    width: 15px;
+    height: 15px;
+}
+
+/* Four numbers side by side, each above its label. */
+.numbers {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    border: 1px solid var(--borderColor7);
+    border-radius: 10px;
+
+    > div {
+        display: flex;
+        flex-direction: column-reverse;
+        align-items: center;
+        padding: 10px 0;
     }
 
-    @media (min-width: 720px) {
-        grid-template-columns: 96px minmax(0, 1fr);
-        row-gap: 12px;
+    > div + div {
+        border-inline-start: 1px solid var(--borderColor7);
+    }
+
+    dt {
+        font-size: 12px;
+        line-height: 1.55;
+        color: var(--textColor6);
+    }
+
+    dd {
+        font-size: 20px;
+        font-weight: 700;
+        line-height: 1.2;
+        color: var(--textColor1);
     }
 }
 
 /* Moderators' dropdowns, each under its label at the box's full width. */
 .editor {
+    padding-top: 16px;
+    border-top: 1px solid var(--borderColor7);
     display: flex;
     flex-direction: column;
     gap: 6px;
     font-size: 14px;
 
     dt {
+        font-weight: 500;
         color: var(--textColor6);
     }
 
@@ -70,38 +243,4 @@
     display: flex;
     flex-wrap: wrap;
     gap: 8px;
-}
-
-.divider {
-    border: 0;
-    border-top: 1px solid var(--borderColor7);
-    width: 100%;
-}
-
-.resolved {
-    font-weight: 600;
-    color: var(--textColorProgressTextCompleted);
-}
-
-.person {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-}
-
-.smallAvatar {
-    flex-shrink: 0;
-    width: 24px;
-    height: 24px;
-}
-
-.people {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 4px;
-}
-
-.personAvatar {
-    width: 28px;
-    height: 28px;
 }

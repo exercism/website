@@ -1,10 +1,12 @@
 import React, { useEffect, useState } from 'react'
+import toast from 'react-hot-toast'
 import type { ForumThreadRef } from '@/components/forum/types'
 import { useViewer } from '@/hooks/forum/use-viewer'
+import { copyToClipboard } from '@/utils/copyToClipboard'
 import { buildQuote } from '@/utils/forum/markdown-editing'
-import { replyPath } from '@/utils/forum/urls'
+import { replyPath, threadPath } from '@/utils/forum/urls'
 import { openReplyDock } from '@/hooks/forum/use-reply-dock'
-import { QuoteIcon } from '../icons'
+import { CopyIcon, QuoteIcon, ShareIcon } from '../icons'
 import styles from './QuoteSelection.module.css'
 
 interface Selection {
@@ -17,9 +19,10 @@ interface Selection {
 }
 
 /**
- * When the reader selects text inside one post, a "Quote" button appears above
- * it. Pressing it adds exactly the selected text, as a quote, to the docked
- * reply composer, opening it if it is closed.
+ * When the reader selects text inside one post, a toolbar appears above
+ * it. "Quote" adds exactly the selected text, as a quote, to the docked reply
+ * composer, opening it if it is closed. "Copy Quote" copies that quote, and
+ * "Share" copies a link to the post.
  */
 export function QuoteSelection({ thread }: { thread: ForumThreadRef }) {
   const viewer = useViewer()
@@ -51,7 +54,12 @@ export function QuoteSelection({ thread }: { thread: ForumThreadRef }) {
     }
     openReplyDock(
       {
-        thread: { id: thread.id, slug: thread.slug, title: thread.title },
+        thread: {
+          id: thread.id,
+          slug: thread.slug,
+          title: thread.title,
+          author: thread.author,
+        },
         replyTo,
       },
       {
@@ -62,18 +70,50 @@ export function QuoteSelection({ thread }: { thread: ForumThreadRef }) {
     window.getSelection()?.removeAllRanges()
   }
 
+  const copy = (text: string, message: string) => {
+    copyToClipboard(text)
+    toast.success(message)
+    window.getSelection()?.removeAllRanges()
+  }
+
   return (
-    <button
-      type="button"
-      className={styles.button}
+    <div
+      role="toolbar"
+      aria-label="Selected text"
+      className={styles.toolbar}
       style={{ top: selection.top, left: selection.left }}
       // Keep the selection alive: a mousedown on a button would otherwise clear it.
       onMouseDown={(event) => event.preventDefault()}
-      onClick={handleQuote}
     >
-      <QuoteIcon className={styles.icon} />
-      Quote
-    </button>
+      <button type="button" onClick={handleQuote}>
+        <QuoteIcon className={styles.icon} />
+        Quote
+      </button>
+      <button
+        type="button"
+        onClick={() =>
+          copy(buildQuote(selection.text, selection.handle), 'Quote copied.')
+        }
+      >
+        <CopyIcon className={styles.icon} />
+        Copy Quote
+      </button>
+      <button
+        type="button"
+        onClick={() =>
+          copy(
+            `${window.location.origin}${threadPath(
+              thread,
+              selection.postNumber
+            )}`,
+            'Link to this post copied.'
+          )
+        }
+      >
+        <ShareIcon className={styles.icon} />
+        Share
+      </button>
+    </div>
   )
 }
 
@@ -98,7 +138,7 @@ function readSelection(): Selection | null {
     handle: startPost.dataset.postHandle ?? '',
     postId: Number(startPost.dataset.postId),
     postNumber: Number(startPost.dataset.postNumber),
-    top: rect.top + window.scrollY - 40,
+    top: rect.top + window.scrollY - 54,
     left: rect.left + window.scrollX + rect.width / 2,
   }
 }

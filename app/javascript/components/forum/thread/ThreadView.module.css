@@ -1,4 +1,7 @@
+/* Extra space between the posts and the box beside them. */
 .page {
+    --columns-gap: clamp(48px, 5vw, 72px);
+
     width: 100%;
 }
 
@@ -7,25 +10,6 @@
     display: flex;
     flex-direction: column;
     gap: 12px;
-}
-
-/* "4 replies", between the original post and the replies. */
-.repliesHeading {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    margin-top: 16px;
-    font-size: 14px;
-    font-weight: 600;
-    color: var(--textColor5);
-    font-variant-numeric: tabular-nums;
-
-    &::after {
-        content: "";
-        flex: 1;
-        height: 1px;
-        background: var(--borderColor7);
-    }
 }
 
 .replyBar {

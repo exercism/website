@@ -11,7 +11,7 @@ class Submission::TestRun::Process
     # If the website is slow to reply, the orchestrator tells us about the
     # same job again. If this job already has a test run, the first delivery
     # has dealt with it, so we stop here.
-    return unless test_run.previously_new_record?
+    return unless test_run
 
     # Then all of the submethods here should
     # action within transaction setting the
@@ -40,14 +40,17 @@ class Submission::TestRun::Process
   private
   delegate :solution, :exercise, to: :submission
 
-  # If two deliveries of a job arrive together, only one of them can create
-  # the test run. The other gets the existing test run back.
+  # This returns nil if this job already has a test run. That also covers two
+  # deliveries running at the same time, as only one of them can insert it.
   def create_test_run!
-    submission.test_runs.create_or_find_by!(tooling_job_id: tooling_job.id) do |test_run|
-      test_run.ops_status = tooling_job.execution_status.to_i
-      test_run.raw_results = results
-      test_run.git_sha = git_sha
-    end
+    submission.test_runs.create!(
+      tooling_job_id: tooling_job.id,
+      ops_status: tooling_job.execution_status.to_i,
+      raw_results: results,
+      git_sha:
+    )
+  rescue ActiveRecord::RecordNotUnique
+    nil
   end
 
   def handle_ops_error!

@@ -1,9 +1,18 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react'
 import toast from 'react-hot-toast'
-import { Annotation, EditorState, Prec } from '@codemirror/state'
 import {
+  Annotation,
+  EditorState,
+  Prec,
+  RangeSetBuilder,
+} from '@codemirror/state'
+import {
+  Decoration,
+  type DecorationSet,
   drawSelection,
   EditorView,
+  ViewPlugin,
+  type ViewUpdate,
   keymap,
   placeholder as placeholderExtension,
 } from '@codemirror/view'
@@ -92,6 +101,47 @@ const ACTIVE_NODES: Record<string, Format> = {
   BlockQuote: 'quote',
   BulletList: 'list',
 }
+
+// Code isn't prose, so the browser's spellcheck skips inline code and code
+// blocks.
+const noSpellcheck = Decoration.mark({ attributes: { spellcheck: 'false' } })
+
+function codeDecorations(view: EditorView): DecorationSet {
+  const builder = new RangeSetBuilder<Decoration>()
+  let last = -1
+  for (const { from, to } of view.visibleRanges) {
+    syntaxTree(view.state).iterate({
+      from,
+      to,
+      enter: (node) => {
+        if (node.name !== 'FencedCode' && node.name !== 'InlineCode') {
+          return
+        }
+        if (node.from >= last) {
+          builder.add(node.from, node.to, noSpellcheck)
+          last = node.to
+        }
+        return false
+      },
+    })
+  }
+  return builder.finish()
+}
+
+const spellcheckOffInCode = ViewPlugin.fromClass(
+  class {
+    decorations: DecorationSet
+    constructor(view: EditorView) {
+      this.decorations = codeDecorations(view)
+    }
+    update(update: ViewUpdate) {
+      if (update.docChanged || update.viewportChanged) {
+        this.decorations = codeDecorations(update.view)
+      }
+    }
+  },
+  { decorations: (plugin) => plugin.decorations }
+)
 
 // A change that came from the value prop, not from typing, so it isn't sent
 // back up through onChange.
@@ -321,7 +371,10 @@ export default function CodeMirrorEditor({
           EditorView.contentAttributes.of({
             'aria-label': label ?? t('contentLabel'),
             'aria-multiline': 'true',
+            // CodeMirror leaves the browser's spellcheck off unless asked.
+            spellcheck: 'true',
           }),
+          spellcheckOffInCode,
           EditorView.updateListener.of((update) => {
             if (
               update.docChanged &&

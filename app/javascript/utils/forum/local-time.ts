@@ -26,22 +26,82 @@ function pad(value: number): string {
   return String(value).padStart(2, '0')
 }
 
-// "2026-12-02" from a Date, in the browser's own time zone.
-export function localDateValue(date: Date): string {
-  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(
-    date.getDate()
-  )}`
+// The browser's own time zone, such as "Asia/Tokyo".
+export function browserTimeZone(): string {
+  return Intl.DateTimeFormat().resolvedOptions().timeZone
 }
 
-// "10:00" from a Date, in the browser's own time zone.
-export function localTimeValue(date: Date): string {
-  return `${pad(date.getHours())}:${pad(date.getMinutes())}`
+// The date and time a clock in `timeZone` shows at `moment`.
+function clockIn(moment: Date, timeZone: string) {
+  const parts = new Intl.DateTimeFormat('en-US', {
+    timeZone,
+    hourCycle: 'h23',
+    year: 'numeric',
+    month: 'numeric',
+    day: 'numeric',
+    hour: 'numeric',
+    minute: 'numeric',
+    second: 'numeric',
+  }).formatToParts(moment)
+  const part = (type: Intl.DateTimeFormatPartTypes) =>
+    Number(parts.find((p) => p.type === type)?.value)
+  return {
+    year: part('year'),
+    month: part('month'),
+    day: part('day'),
+    hour: part('hour'),
+    minute: part('minute'),
+    second: part('second'),
+  }
+}
+
+// "2026-12-02" from a Date, in the given time zone.
+export function localDateValue(
+  date: Date,
+  timeZone: string = browserTimeZone()
+): string {
+  const clock = clockIn(date, timeZone)
+  return `${clock.year}-${pad(clock.month)}-${pad(clock.day)}`
+}
+
+// "10:00" from a Date, in the given time zone.
+export function localTimeValue(
+  date: Date,
+  timeZone: string = browserTimeZone()
+): string {
+  const clock = clockIn(date, timeZone)
+  return `${pad(clock.hour)}:${pad(clock.minute)}`
+}
+
+// The moment when a clock in `timeZone` shows `wallTime`, where `wallTime`
+// holds that date and time as if it were UTC. The first pass corrects by the
+// zone's offset. The second pass corrects again if that moment falls on the
+// other side of a daylight saving change.
+function momentIn(wallTime: Date, timeZone: string): Date {
+  let moment = wallTime.getTime()
+  for (let pass = 0; pass < 2; pass++) {
+    const clock = clockIn(new Date(moment), timeZone)
+    const shown = Date.UTC(
+      clock.year,
+      clock.month - 1,
+      clock.day,
+      clock.hour,
+      clock.minute,
+      clock.second
+    )
+    moment += wallTime.getTime() - shown
+  }
+  return new Date(moment)
 }
 
 // The HTML for a date ("2026-12-02") and an optional time ("10:00"), both in
 // the author's time zone. For example, 19:00 on 2 December in Tokyo becomes
 // <time datetime="2026-12-02T10:00:00Z">2 Dec 2026, 10:00 UTC</time>.
-export function buildTimeTag(date: string, time: string | null): string {
+export function buildTimeTag(
+  date: string,
+  time: string | null,
+  timeZone: string = browserTimeZone()
+): string {
   if (!DATE_ONLY.test(date)) {
     throw new Error(`Invalid date: ${date}`)
   }
@@ -50,11 +110,11 @@ export function buildTimeTag(date: string, time: string | null): string {
     return `<time datetime="${date}">${day} ${MONTHS[month - 1]} ${year}</time>`
   }
 
-  // Without a zone, the browser reads the date and time as its own local time.
-  const moment = new Date(`${date}T${time}`)
-  if (isNaN(moment.getTime())) {
+  const wallTime = new Date(`${date}T${time}Z`)
+  if (isNaN(wallTime.getTime())) {
     throw new Error(`Invalid time: ${time}`)
   }
+  const moment = momentIn(wallTime, timeZone)
   const iso = moment.toISOString().replace(/\.\d{3}Z$/, 'Z')
   const text = `${moment.getUTCDate()} ${
     MONTHS[moment.getUTCMonth()]
@@ -102,12 +162,20 @@ export function formatLocalTime(
 
 // Rewrites each <time datetime> inside `root` in the reader's locale and time
 // zone. The UTC text moves to the title, so it can still be seen on hover.
-export function localizeTimes(root: ParentNode): void {
+export function localizeTimes(
+  root: ParentNode,
+  locale?: string,
+  timeZone?: string
+): void {
   root.querySelectorAll<HTMLTimeElement>('time[datetime]').forEach((node) => {
     if (node.dataset.localized === 'true') {
       return
     }
-    const text = formatLocalTime(node.getAttribute('datetime') ?? '')
+    const text = formatLocalTime(
+      node.getAttribute('datetime') ?? '',
+      locale,
+      timeZone
+    )
     if (text === null) {
       return
     }

@@ -2,6 +2,13 @@ require 'test_helper'
 
 module Git
   class RepositoryTest < ActiveSupport::TestCase
+    test "fetches each repo once per process in tests" do
+      ::Git::Repository.new(repo_url: TestHelpers.git_repo_url("track"))
+
+      ::Git::Repository.any_instance.expects(:fetch!).never
+      ::Git::Repository.new(repo_url: TestHelpers.git_repo_url("track"))
+    end
+
     test "lookup_commit_for_good_commit" do
       repository = ::Git::Repository.new(repo_url: TestHelpers.git_repo_url("track"))
       assert repository.lookup_commit("51846e21335947fc3bee8cb08e8e0b25378f96cd")

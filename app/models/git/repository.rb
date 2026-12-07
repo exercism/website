@@ -15,6 +15,8 @@ module Git
       "https://github.com/exercism/#{repo_name}"
     end
 
+    def self.repos_fetched_in_test = @repos_fetched_in_test ||= Set.new
+
     def initialize(repo_url: nil, branch_ref: nil)
       @repo_name = repo_url.split("/").last
 
@@ -172,12 +174,18 @@ module Git
       raise
     end
 
-    # If we're in dev or test mode we want to just fetch
-    # every time to get up to date. In production
-    # we schedule this based off webhooks instead
+    # In development, GIT_ALWAYS_FETCH_ORIGIN fetches every time
+    # to stay up to date. In production we schedule this based
+    # off webhooks instead.
+    #
+    # In tests, the repos in test/repos don't change during a run,
+    # so we fetch each one the first time a process uses it.
+    # lookup_commit still fetches if a commit is missing.
     memoize
     def keep_up_to_date?
-      Rails.env.test? || !!ENV["GIT_ALWAYS_FETCH_ORIGIN"]
+      return !!self.class.repos_fetched_in_test.add?([repo_dir, branch_ref]) if Rails.env.test?
+
+      !!ENV["GIT_ALWAYS_FETCH_ORIGIN"]
     end
   end
 end

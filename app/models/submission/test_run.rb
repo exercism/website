@@ -56,10 +56,11 @@ class Submission::TestRun < ApplicationRecord
   end
 
   private
-  # A submission or exercise can hold a hash that was kept from an earlier
-  # commit, so we take the hash from whichever of them this run's sha belongs
-  # to. We only work it out from the files for a run against some other sha
-  # (for example a head run that finishes after the exercise has moved on).
+  # Runs queued at the exercise's sha are given their hash by their tooling
+  # job. For any other run, a submission or exercise can hold a hash that was
+  # kept from an earlier commit, so we take the hash from whichever of them
+  # this run's sha belongs to. We only work it out from the files for a run
+  # against some other sha.
   def determine_git_important_files_hash
     return submission.git_important_files_hash if git_sha == submission.git_sha
     return exercise.git_important_files_hash if git_sha == exercise.git_sha

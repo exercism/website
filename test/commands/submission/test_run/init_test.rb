@@ -31,7 +31,7 @@ class Submission::TestRun::InitTest < ActiveSupport::TestCase
         # Check we exclude .docs and the overriden source file
         exercise_filepaths: [".meta/config.json", ".meta/design.md", ".meta/exemplar.rb", "log_line_parser_test.rb"]
       },
-      context: {}
+      context: { git_important_files_hash: solution.exercise.git_important_files_hash }
     )
 
     Submission::TestRun::Init.(submission)
@@ -107,11 +107,39 @@ class Submission::TestRun::InitTest < ActiveSupport::TestCase
           # Check we exclude .docs and the overriden source file
           exercise_filepaths: [".meta/config.json", ".meta/example.rb", "helper.rb", "isogram_test.rb"]
         },
-        context: {}
+        context: { git_important_files_hash: exercise.git_important_files_hash }
       )
 
       Submission::TestRun::Init.(submission)
     end
+  end
+
+  test "records the exercise's hash for a run at the exercise's sha" do
+    exercise = create :practice_exercise, git_important_files_hash: "kept-hash"
+    solution = create(:practice_solution, exercise:, git_sha: "old-sha")
+    submission = create(:submission, solution:, git_sha: "old-sha")
+
+    ToolingJob::Create.expects(:call).with(
+      submission, :test_runner,
+      git_sha: exercise.git_sha, run_in_background: true,
+      context: { git_important_files_hash: "kept-hash" }
+    )
+
+    Submission::TestRun::Init.(submission, git_sha: exercise.git_sha, run_in_background: true)
+  end
+
+  test "records no hash for a run at another sha" do
+    exercise = create :practice_exercise
+    solution = create(:practice_solution, exercise:, git_sha: "old-sha")
+    submission = create(:submission, solution:, git_sha: "old-sha")
+
+    ToolingJob::Create.expects(:call).with(
+      submission, :test_runner,
+      git_sha: "old-sha", run_in_background: false,
+      context: {}
+    )
+
+    Submission::TestRun::Init.(submission)
   end
 
   test "update statuses" do

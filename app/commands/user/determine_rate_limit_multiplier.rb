@@ -1,13 +1,6 @@
-# Works out how many times the normal rate limits a user gets. Trusted users get
-# twice the normal limits, so that active community members aren't slowed down.
-# Supermentors, moderators and maintainers (admins included) get five times.
-#
-# Rack::Attack asks for this on every API write, before the app has loaded the user,
-# and working out trust can take several queries. So the answer is cached by user ID,
-# and a change of trust or role takes up to CACHE_EXPIRY to apply.
-#
-# Pass the user if it's already loaded, so that a cache miss doesn't load it again.
-# Rack::Attack only knows the ID, so it passes user_id.
+# Trusted users get higher rate limits, so that active community members aren't slowed down.
+# Working out trust can take several queries, and Rack::Attack asks on every API write,
+# so we cache the answer. A change of trust or role can take up to CACHE_EXPIRY to apply.
 class User::DetermineRateLimitMultiplier
   include Mandate
 

@@ -1,7 +1,6 @@
 class Rack::Attack::Request
   extend Mandate::Memoize
 
-  UNKNOWN_AUTH_TOKEN = "unknown".freeze
   UNKNOWN_AUTH_TOKEN_CACHE_EXPIRY = 1.minute
 
   # Resolving a route from middleware is best-effort. recognize_path raises
@@ -26,10 +25,9 @@ class Rack::Attack::Request
   memoize
   def normalised_path = path.squeeze("/")
 
-  # Requests are counted per route, so calls to the same route with different
-  # params share one count. If there is a user (from the API token or the session),
-  # each user has their own count, whichever IP they use. Otherwise the count is per
-  # client_ip, because ip can be a Cloudflare address shared by many users.
+  # Calls to the same route with different params share one count.
+  # If we know the user, we count per user, so people on a shared IP don't share a count.
+  # Otherwise we count per client_ip, because ip can be a Cloudflare address shared by many users.
   def throttle_key
     "#{routed_to}|#{request_method}|#{user_id ? "user:#{user_id}" : client_ip}"
   end
@@ -52,21 +50,17 @@ class Rack::Attack::Request
   # The _exercism_user_id cookie is set for every signed-in user (see
   # ApplicationController#set_user_id_cookie) and is the same signal our
   # Cloudflare cache rules use to bypass the cache for logged-in users.
-  # Rails signs the cookie, so we check the signature and a forged cookie doesn't count.
-  # Checking it needs only the app's secret, so it loads no session and makes no query.
-  # The cookie middleware runs before Rack::Attack, so the cookie jar is ready here.
+  # Rails signs this cookie, so checking the signature stops a forged cookie from counting.
+  # The check needs only the app's secret, so it loads no session and makes no query.
   def signed_in?
     ActionDispatch::Request.new(env).cookie_jar.signed[:_exercism_user_id].present?
   end
 
-  # Trusted users get higher limits (see User::DetermineRateLimitMultiplier).
   def rate_limit_multiplier = User::DetermineRateLimitMultiplier.(user_id:)
 
-  # The user comes from the API token, or else from the Rails session.
-  # A client can't forge either: a token has to exist in the database, and
-  # the session cookie is encrypted and signed by Rails.
-  # Rack::Attack runs after the session and Warden middleware, so the session is
-  # already in the env. Reading the user ID from it costs no query.
+  # A client can't forge either source: a token must exist in the database,
+  # and Rails encrypts and signs the session cookie. Rack::Attack runs after the
+  # session and Warden middleware, so reading the session costs no query.
   memoize
   def user_id
     return user_id_for_auth_token if http_auth_token.present?
@@ -80,20 +74,14 @@ class Rack::Attack::Request
     key.first.first if key.is_a?(Array) && key.first.is_a?(Array)
   end
 
-  # The token is hashed for the cache key so that tokens aren't stored in the cache.
-  # An unknown token is cached for a minute, so a flood of made-up tokens costs
-  # at most one query per token per minute.
+  # We cache an unknown token as nil for a minute, so a flood of made-up tokens costs at most
+  # one query per token per minute. fetch caches nil, and the block sets the expiry once it
+  # knows whether the token exists. We hash the token so tokens aren't stored in the cache.
   def user_id_for_auth_token
-    cached = Rails.cache.read(auth_token_cache_key)
-    return nil if cached == UNKNOWN_AUTH_TOKEN
-    return cached if cached
-
-    User::AuthToken.active.where(token: http_auth_token).pick(:user_id).tap do |id|
-      Rails.cache.write(
-        auth_token_cache_key,
-        id || UNKNOWN_AUTH_TOKEN,
-        expires_in: id ? User::DetermineRateLimitMultiplier::CACHE_EXPIRY : UNKNOWN_AUTH_TOKEN_CACHE_EXPIRY
-      )
+    Rails.cache.fetch(auth_token_cache_key) do |_key, options|
+      User::AuthToken.active.where(token: http_auth_token).pick(:user_id).tap do |id|
+        options.expires_in = id ? User::DetermineRateLimitMultiplier::CACHE_EXPIRY : UNKNOWN_AUTH_TOKEN_CACHE_EXPIRY
+      end
     end
   end
 
@@ -162,8 +150,8 @@ api_non_get_limit_proc = proc do |req|
   5
 end
 
-# Trusted users get higher limits. Rack::Attack only works out a limit for requests
-# that its throttle counts, so only these requests pay for looking up the user's trust.
+# Rack::Attack only works out a limit for requests that its throttle counts,
+# so only those requests look up the user's trust.
 with_user_multiplier = ->(limit) { proc { |req| limit.(req) * req.rate_limit_multiplier } }
 
 Rack::Attack.throttle("API - GET solution files", limit: with_user_multiplier.(proc { 20 }), period: 1.minute) do |req|

@@ -580,7 +580,7 @@ class RackAttackTest < Webhooks::BaseTestCase
     assert_response :too_many_requests
   end
 
-  # Signs the value the way ApplicationController#set_user_id_cookie does.
+  # This signs the value the way ApplicationController#set_user_id_cookie does.
   def signed_user_id_cookie(user_id)
     jar = ActionDispatch::TestRequest.create.cookie_jar
     jar.signed[:_exercism_user_id] = user_id

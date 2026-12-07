@@ -25,7 +25,7 @@ class UserRateLimitTest < ActionDispatch::IntegrationTest
   end
 
   private
-  # Fills the count up to one below the limit, so the test doesn't make hundreds of requests.
+  # This fills the count up to one below the limit, so the test doesn't make hundreds of requests.
   def assert_user_rate_limit(limit, user)
     sign_in!(user)
 

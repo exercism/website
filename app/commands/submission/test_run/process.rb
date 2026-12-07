@@ -4,10 +4,6 @@ class Submission::TestRun::Process
   initialize_with :tooling_job
 
   def call
-    # This goes in its own transaction. We want
-    # to record this whatever happens.
-    test_run = create_test_run!
-
     # If the website is slow to reply, the orchestrator tells us about the
     # same job again. If this job already has a test run, the first delivery
     # has dealt with it, so we stop here.
@@ -34,15 +30,18 @@ class Submission::TestRun::Process
       update_status!(:exceptioned)
     end
 
-    broadcast!(test_run)
+    broadcast!
   end
 
   private
   delegate :solution, :exercise, to: :submission
 
-  # This returns nil if this job already has a test run. That also covers two
-  # deliveries running at the same time, as only one of them can insert it.
-  def create_test_run!
+  # This goes in its own transaction, because we want to record it whatever
+  # happens. It returns nil if this job already has a test run. That also
+  # covers two deliveries running at the same time, as only one of them can
+  # insert it.
+  memoize
+  def test_run
     submission.test_runs.create!(
       tooling_job_id: tooling_job.id,
       ops_status: tooling_job.execution_status.to_i,
@@ -105,7 +104,7 @@ class Submission::TestRun::Process
     Solution::SyncLatestIterationHeadTestsStatus.(solution)
   end
 
-  def broadcast!(test_run)
+  def broadcast!
     return unless submission_test_run?
 
     # Work through and process the test run

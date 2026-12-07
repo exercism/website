@@ -111,7 +111,7 @@ class Solution::SearchUserSolutions
     when :oldest_first
       @solutions = @solutions.order(id: :asc)
     else # :most_starred
-      @solutions = @solutions.order(num_stars: :desc)
+      @solutions = @solutions.order(num_stars: :desc, id: :desc)
     end
   end
 end

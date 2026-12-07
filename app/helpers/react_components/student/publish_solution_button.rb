@@ -8,7 +8,7 @@ module ReactComponents
           "student-publish-solution-button",
           {
             endpoint: Exercism::Routes.publish_api_solution_url(solution.uuid),
-            iterations: SerializeIterations.(solution.iterations.order(idx: :desc))
+            iterations: SerializeIterations.(solution.iterations.reorder(idx: :desc))
           }
         )
       end

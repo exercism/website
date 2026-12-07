@@ -1,6 +1,6 @@
 class Bootcamp::ConceptsController < Bootcamp::BaseController
   def index
-    @concepts = Bootcamp::Concept.apex.unlocked
+    @concepts = Bootcamp::Concept.apex.unlocked.order(:id)
 
     return if current_user.bootcamp_data.enrolled_in_both_parts?
 

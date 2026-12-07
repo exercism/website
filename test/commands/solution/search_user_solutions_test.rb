@@ -439,6 +439,16 @@ class Solution::SearchUserSolutionsTest < ActiveSupport::TestCase
       Solution::SearchUserSolutions.(user, page: 1, per: 15, order: :most_starred)
   end
 
+  test "sort most starred breaks ties by newest first" do
+    user = create :user
+    solution_1 = create :concept_solution, user:, num_stars: 0
+    solution_2 = create :concept_solution, user:, num_stars: 1
+    solution_3 = create :concept_solution, user:, num_stars: 0
+
+    assert_equal [solution_2, solution_3, solution_1],
+      Solution::SearchUserSolutions.(user, page: 1, per: 15, order: :most_starred)
+  end
+
   test "sort most starred by default (more cases)" do
     user = create :user
     solution_1 = create :concept_solution, user:, published_at: 2.weeks.ago, num_stars: 33

@@ -50,11 +50,11 @@ class Github::Task::Search
   def sort!
     case order
     when "track"
-      @tasks = @tasks.includes(:track).order('tracks.slug ASC')
+      @tasks = @tasks.includes(:track).order('tracks.slug ASC, github_tasks.id ASC')
     when "oldest"
-      @tasks = @tasks.order(opened_at: :asc)
+      @tasks = @tasks.order(opened_at: :asc, id: :asc)
     else
-      @tasks = @tasks.order(opened_at: :desc)
+      @tasks = @tasks.order(opened_at: :desc, id: :desc)
     end
   end
 

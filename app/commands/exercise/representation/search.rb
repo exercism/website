@@ -68,13 +68,13 @@ class Exercise::Representation::Search
   def sort!
     case order
     when :most_recent
-      @representations = @representations.order(last_submitted_at: :desc)
-    when :most_submissions
-      @representations = @representations.order(num_submissions: :desc)
+      @representations = @representations.order(last_submitted_at: :desc, id: :desc)
     when :most_recent_feedback
-      @representations = @representations.order(feedback_added_at: :desc)
+      @representations = @representations.order(feedback_added_at: :desc, id: :desc)
     when :least_recent_feedback
-      @representations = @representations.order(feedback_added_at: :asc)
+      @representations = @representations.order(feedback_added_at: :asc, id: :asc)
+    else # :most_submissions
+      @representations = @representations.order(num_submissions: :desc, id: :desc)
     end
   end
 

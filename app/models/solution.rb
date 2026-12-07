@@ -24,7 +24,9 @@ class Solution < ApplicationRecord
     inverse_of: :solutions
 
   has_many :submissions, dependent: :destroy
-  has_many :iterations, dependent: :destroy
+  # Without an ORDER BY, Postgres returns rows in the order they're stored,
+  # which drifts from the order they were created in.
+  has_many :iterations, -> { order(:idx, :id) }, dependent: :destroy, inverse_of: :solution
   has_one :assistant_conversation, dependent: :destroy
   has_many :user_activities, class_name: "User::Activity", dependent: :destroy
 
@@ -32,7 +34,7 @@ class Solution < ApplicationRecord
   has_one :latest_iteration, -> { where(deleted_at: nil).order('id DESC') }, class_name: "Iteration" # rubocop:disable Rails/InverseOf
   # rubocop:enable Rails/HasManyOrHasOneDependent
 
-  has_many :comments, dependent: :destroy
+  has_many :comments, -> { order(:id) }, dependent: :destroy, inverse_of: :solution
   has_many :stars, dependent: :destroy
 
   has_many :mentor_requests, class_name: "Mentor::Request", dependent: :destroy

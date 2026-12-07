@@ -26,7 +26,7 @@
           %p.text-p-large.mb-20
             Earn the Functional February badge for completing and publishing 5 exercises in one of the following languages.
 
-          - tracks = Track.where(slug: %w[elixir fsharp clojure erlang haskell ocaml scala sml gleam])
+          - tracks = Track.in_order_of(:slug, %w[elixir fsharp clojure erlang haskell ocaml scala sml gleam])
           .grid.grid-cols-9.gap-12.mb-32
             - tracks.each do |track|
               = link_to track, class: 'rounded-12 shadow-base hover:shadow-baseZ1 bg-white flex flex-col p-12 text-center relative' do

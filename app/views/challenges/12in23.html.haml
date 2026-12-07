@@ -23,7 +23,7 @@
               %div{ class: 'w-[100%] max-w-[500px]' }
                 = render ReactComponents::Common::YoutubePlayer.new('_w5Q3Tc1kqY', 'challenge#show')
 
-          - tracks = Track.where(slug: User::Challenges::FeaturedExercisesProgress12In23::DECEMBER_TRACKS)
+          - tracks = Track.in_order_of(:slug, User::Challenges::FeaturedExercisesProgress12In23::DECEMBER_TRACKS)
           %h2.text-h3.mt-32.mb-2 Learn and Earn (the badge)!
           %p.text-p-large.mb-20
             Earn the December Diversions badge for completing and publishing 5 exercises in one of the following languages.

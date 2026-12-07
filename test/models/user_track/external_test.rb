@@ -24,6 +24,13 @@ class UserTrack::ExternalTest < ActiveSupport::TestCase
     assert_equal 0, ut.num_concepts_mastered
   end
 
+  test "exercise_position" do
+    track = create :track
+    create :practice_exercise, track:, slug: "bob", position: 7
+
+    assert_equal 7, UserTrack::External.new(track).exercise_position("bob")
+  end
+
   test "num_exercises" do
     track = create :track
 

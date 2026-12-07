@@ -4,7 +4,9 @@ class Bootcamp::Concept < ApplicationRecord
   has_markdown_field :content
 
   belongs_to :parent, optional: true, class_name: "Bootcamp::Concept"
-  has_many :descendants, class_name: "Bootcamp::Concept", foreign_key: :parent_id, dependent: :nullify, inverse_of: :parent
+  has_many :descendants, lambda {
+    order(:id)
+  }, class_name: "Bootcamp::Concept", foreign_key: :parent_id, dependent: :nullify, inverse_of: :parent
 
   belongs_to :level, foreign_key: :level_idx, primary_key: :idx, inverse_of: :exercises, class_name: "Bootcamp::Level"
 

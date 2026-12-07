@@ -2,6 +2,34 @@ require "test_helper"
 
 class User::GithubSolutionSyncer
   class SyncEverythingTest < ActiveSupport::TestCase
+    test "commits iterations in idx order" do
+      user = create(:user)
+      track = create(:track, slug: "ruby")
+      exercise = create(:practice_exercise, track:, slug: "two-fer")
+      solution = create(:practice_solution, user:, exercise:)
+      syncer = create(:user_github_solution_syncer, user:)
+      syncer.update!(processing_method: :commit)
+
+      # Create the later iteration first, so idx order differs from id order
+      iteration_2 = create(:iteration, solution:, submission: create(:submission, solution:), idx: 2)
+      iteration_1 = create(:iteration, solution:, submission: create(:submission, solution:), idx: 1)
+
+      FilesForIteration.stubs(:call).returns([{ path: "two_fer.rb", content: "code" }])
+      GenerateCommitMessage.stubs(:call).with(anything, iteration_1).returns("Iteration 1")
+      GenerateCommitMessage.stubs(:call).with(anything, iteration_2).returns("Iteration 2")
+      create(:user_track, user:, track:)
+
+      repo = mock
+      repo.stubs(:update).yields
+      repo.stubs(:write_file)
+      commits = sequence("commits")
+      repo.expects(:commit_all).with("Iteration 1").in_sequence(commits)
+      repo.expects(:commit_all).with("Iteration 2").in_sequence(commits)
+      LocalGitRepo.stubs(:new).returns(repo)
+
+      User::GithubSolutionSyncer::SyncEverything.(user)
+    end
+
     test "noops when installation token returns 404" do
       user = create(:user)
       create(:user_github_solution_syncer, user:)

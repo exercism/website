@@ -128,7 +128,7 @@ class Track::DetermineConceptMapLayout
     end
 
     def determine_nodes
-      nodes = user_track.concept_exercises.includes(:taught_concepts, :prerequisites).flat_map do |exercise|
+      nodes = user_track.concept_exercises.sorted.includes(:taught_concepts, :prerequisites).flat_map do |exercise|
         exercise.taught_concepts.map do |concept|
           Node.new(
             index: nil,

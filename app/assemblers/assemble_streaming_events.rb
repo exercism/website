@@ -12,7 +12,7 @@ class AssembleStreamingEvents
   memoize
   def events
     rows = live? ? StreamingEvent.live : StreamingEvent.scheduled
-    rows.order(:starts_at).page(page).per(per_page)
+    rows.order(:starts_at, :id).page(page).per(per_page)
   end
 
   def live? = params[:live].present?

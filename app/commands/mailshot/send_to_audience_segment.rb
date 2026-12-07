@@ -51,9 +51,11 @@ class Mailshot
       )
     end
 
+    # Each segment must page through the same order, or users will be skipped
+    # or emailed twice. Without ORDER BY, Postgres gives no fixed order.
     memoize
     def records
-      ar_relation.offset(offset).limit(limit).to_a
+      ar_relation.order(:id).offset(offset).limit(limit).to_a
     end
   end
 end

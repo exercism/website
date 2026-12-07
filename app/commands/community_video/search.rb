@@ -34,7 +34,7 @@ class CommunityVideo::Search
   end
 
   def sort!
-    @videos = @videos.order(published_at: :desc)
+    @videos = @videos.order(published_at: :desc, id: :desc)
   end
 
   def paginate!

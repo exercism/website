@@ -43,7 +43,7 @@ class ProfilesController < ApplicationController
     return unless stale?(etag: @profile)
 
     @badges = @user.revealed_badges.ordered_by_rarity
-    @rarities = @badges.group(:rarity).count
+    @rarities = @badges.reorder(nil).group(:rarity).count
   end
 
   def tooltip

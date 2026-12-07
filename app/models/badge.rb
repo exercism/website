@@ -3,7 +3,7 @@ class Badge < ApplicationRecord
 
   RARITIES = %i[common rare ultimate legendary].freeze
 
-  scope :ordered_by_rarity, -> { in_order_of(:rarity, %w[legendary ultimate rare common]) }
+  scope :ordered_by_rarity, -> { in_order_of(:rarity, %w[legendary ultimate rare common]).order(id: :desc) }
 
   def self.seed(name, rarity, icon, description)
     raise "Incorrect Rarity" unless RARITIES.include?(rarity)

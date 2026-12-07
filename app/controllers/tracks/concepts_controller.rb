@@ -22,8 +22,8 @@ class Tracks::ConceptsController < ApplicationController
   end
 
   def show
-    @concept_exercises = @user_track.concept_exercises_for_concept(@concept)
-    @practice_exercises = @user_track.practice_exercises_for_concept(@concept)
+    @concept_exercises = @user_track.concept_exercises_for_concept(@concept).sorted
+    @practice_exercises = @user_track.practice_exercises_for_concept(@concept).sorted
 
     if current_user
       @solutions = current_user.solutions.where(exercise_id: @concept_exercises.map(&:id) + @practice_exercises.map(&:id)).

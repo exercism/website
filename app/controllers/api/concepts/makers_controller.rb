@@ -18,8 +18,10 @@ class API::Concepts::MakersController < API::BaseController
     end
 
     render json: {
-      authors: @concept.authors.includes(:profile).map { |author| mapper.(author) },
-      contributors: @concept.contributors.includes(:profile).map { |contributor| mapper.(contributor) },
+      authors: @concept.authors.order("track_concept_authorships.id").includes(:profile).map { |author| mapper.(author) },
+      contributors: @concept.contributors.order("track_concept_contributorships.id").includes(:profile).map do |contributor|
+        mapper.(contributor)
+      end,
       links: {
         github: "https://github.com/exercism/#{@track.slug}/commits/main/concepts/#{@concept.slug}"
       }

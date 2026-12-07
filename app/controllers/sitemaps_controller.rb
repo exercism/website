@@ -54,7 +54,7 @@ class SitemapsController < ApplicationController
   def general
     pages = [
       [root_url, Date.new(2022, 3, 1), :monthly, 1],
-      [tracks_url, Track.pluck(:updated_at).last, :monthly, 1],
+      [tracks_url, Track.maximum(:updated_at), :monthly, 1],
       [docs_url, Date.new(2022, 3, 1), :monthly, 0.95],
 
       [about_url, Date.new(2022, 3, 1), :monthly, 0.95],
@@ -69,7 +69,7 @@ class SitemapsController < ApplicationController
       [mentoring_url, Date.new(2022, 3, 1), :monthly, 0.9],
       [donate_url, Date.new(2022, 3, 1), :monthly, 0.9],
 
-      [blog_posts_url, BlogPost.published.pluck(:updated_at).last, :monthly, 0.95]
+      [blog_posts_url, BlogPost.published.maximum(:updated_at), :monthly, 0.95]
     ]
 
     BlogPost.published.ordered_by_recency.each do |blog_post|

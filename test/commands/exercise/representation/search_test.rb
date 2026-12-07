@@ -257,4 +257,20 @@ class Exercise::Representation::SearchTest < ActiveSupport::TestCase
     assert_equal [representation_1, representation_2, representation_3],
       Exercise::Representation::Search.(sorted: false, mode: :without_feedback, representer_version: 1, mentor:, track:).order(:id)
   end
+
+  test "sorts break ties by id" do
+    track = create :track
+    mentor = create :user
+    last_submitted_at = Time.zone.now - 3.days
+    representation_1 = create(:exercise_representation, num_submissions: 3, last_submitted_at:, track:)
+    representation_2 = create(:exercise_representation, num_submissions: 3, last_submitted_at:, track:)
+    representation_3 = create(:exercise_representation, num_submissions: 3, last_submitted_at:, track:)
+
+    assert_equal [representation_3, representation_2, representation_1],
+      Exercise::Representation::Search.(order: :most_submissions, mode: :without_feedback, representer_version: 1, mentor:, track:)
+    assert_equal [representation_3, representation_2, representation_1],
+      Exercise::Representation::Search.(order: :most_recent, mode: :without_feedback, representer_version: 1, mentor:, track:)
+    assert_equal [representation_3, representation_2, representation_1],
+      Exercise::Representation::Search.(order: :unknown, mode: :without_feedback, representer_version: 1, mentor:, track:)
+  end
 end

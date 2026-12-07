@@ -141,71 +141,33 @@ describe('ThreadGlance', () => {
       />
     )
 
-  it('links the exercise and the category', () => {
+  it('links the exercise', () => {
     renderGlance()
 
     expect(
       screen.getByRole('link', { name: /Bob.*Python exercise/ })
     ).toHaveAttribute('href', '/tracks/python/exercises/bob')
-    expect(
-      screen.getByRole('link', { name: 'Using Exercism' })
-    ).toHaveAttribute('href', '/forum/c/using-exercism')
   })
 
-  it('links the track when there is no exercise', () => {
+  it('has no exercise link, but names the track, without an exercise', () => {
     renderGlance(thread({ exercise: null }))
 
-    expect(
-      screen.getByRole('link', { name: /Language track/ })
-    ).toHaveAttribute('href', '/tracks/python')
-  })
-
-  it('links the category when there is no track', () => {
-    renderGlance(thread({ track: null, exercise: null }))
-
-    expect(
-      screen.getByRole('link', { name: /Forum category/ })
-    ).toHaveAttribute('href', '/forum/c/using-exercism')
-    expect(screen.getByText('Category:')).toBeInTheDocument()
-  })
-
-  it('names the parent of an area', () => {
-    renderGlance(
-      thread({
-        track: null,
-        exercise: null,
-        category: {
-          id: 11,
-          slug: 'website',
-          path: 'building-exercism/website',
-          name: 'Website',
-          parent: {
-            id: 4,
-            slug: 'building-exercism',
-            path: 'building-exercism',
-            name: 'Building Exercism',
-          },
-        },
-      })
+    expect(screen.queryByRole('link', { name: /Open/ })).toBeNull()
+    expect(screen.getByRole('link', { name: 'Python' })).toHaveAttribute(
+      'href',
+      '/forum/c/using-exercism?track=python'
     )
-
-    expect(
-      screen.getByRole('link', { name: /^Building Exercism ?Website/ })
-    ).toBeInTheDocument()
   })
 
-  it('links to the answer when the thread is solved', () => {
+  it('says whether the thread is solved, and whether it is closed', () => {
     const { unmount } = renderGlance()
-
     expect(screen.getByText('Solved')).toBeInTheDocument()
-    expect(
-      screen.getByRole('link', { name: 'Jump to answer' })
-    ).toHaveAttribute('href', '/forum/t/stuck-on-bob/7/4')
+    expect(screen.queryByText('Closed')).toBeNull()
     unmount()
 
     renderGlance(thread({ resolutionPost: null, isClosed: true }))
-    expect(screen.getByText('Unsolved · Closed')).toBeInTheDocument()
-    expect(screen.queryByRole('link', { name: 'Jump to answer' })).toBeNull()
+    expect(screen.getByText('Unsolved')).toBeInTheDocument()
+    expect(screen.getByText('Closed')).toBeInTheDocument()
   })
 
   it('shows the numbers', () => {

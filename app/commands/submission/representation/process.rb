@@ -20,7 +20,7 @@ class Submission::Representation::Process
   def representer_version = metadata[:version] || 1
 
   def exercise_version
-    git_exercise = Git::Exercise.for_solution(solution, git_sha:)
+    git_exercise = Git::Exercise.for_submission(submission, git_sha:)
     git_exercise.representer_version
   end
 
@@ -28,7 +28,6 @@ class Submission::Representation::Process
   def submission
     Submission.find_by!(uuid: tooling_job.submission_uuid)
   end
-  delegate :solution, :exercise, to: :submission
 
   memoize
   def ast

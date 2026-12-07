@@ -267,4 +267,34 @@ class Submission::Representation::ProcessTest < ActiveSupport::TestCase
     assert_equal ops_status, representation.ops_status
     assert_equal ast_digest, representation.ast_digest
   end
+
+  test "a repeated delivery of the job does nothing" do
+    submission = create :submission
+    job = create_representer_job!(submission, execution_status: 200, ast: "my ast")
+    Submission::Representation::Process.(job)
+
+    Exercise::Representation::CreateOrUpdate.expects(:call).never
+    Submission::Representation::UpdateMentor.expects(:defer).never
+    SubmissionChannel.expects(:broadcast!).never
+
+    Submission::Representation::Process.(job)
+
+    assert_equal 1, Submission::Representation.where(tooling_job_id: job.id).count
+    assert submission.reload.representation_generated?
+  end
+
+  test "processes a new job that produces an existing representation" do
+    submission = create :submission
+    first_job = create_representer_job!(submission, execution_status: 200, ast: "my ast")
+    Submission::Representation::Process.(first_job)
+    submission.representation_queued!
+
+    second_job = create_representer_job!(submission, execution_status: 200, ast: "my ast")
+    SubmissionChannel.expects(:broadcast!).with(submission)
+
+    Submission::Representation::Process.(second_job)
+
+    assert_equal 1, Submission::Representation.where(submission:).count
+    assert submission.reload.representation_generated?
+  end
 end

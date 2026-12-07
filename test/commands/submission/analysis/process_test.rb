@@ -113,4 +113,18 @@ class Submission::Analysis::ProcessTest < ActiveSupport::TestCase
     assert_equal data, analysis.send(:data)
     assert_equal ({}), analysis.send(:tags_data)
   end
+
+  test "a repeated delivery of the job does nothing" do
+    submission = create :submission
+    job = create_analyzer_job!(submission, execution_status: 200, data: { 'comments' => [] })
+    Submission::Analysis::Process.(job)
+
+    Submission::LinkToMatchingApproach.expects(:call).never
+    SubmissionChannel.expects(:broadcast!).never
+
+    Submission::Analysis::Process.(job)
+
+    assert_equal 1, Submission::Analysis.where(tooling_job_id: job.id).count
+    assert submission.reload.analysis_completed?
+  end
 end

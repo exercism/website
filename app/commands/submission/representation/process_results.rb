@@ -21,6 +21,11 @@ class Submission::Representation::ProcessResults
   def handle_create!
     create_submission_representation!
 
+    # If the website is slow to reply, the orchestrator tells us about the
+    # same job again. If this job already has a representation, the first
+    # delivery has dealt with it, so we stop here.
+    return if repeated_job?
+
     begin
       # If we had an error then handle the error and leave
       return handle_ops_error! if submission_representation.ops_errored?
@@ -83,5 +88,12 @@ class Submission::Representation::ProcessResults
 
     # TODO: (Required) Create notification about the fact there
     # is a piece of automated feedback
+  end
+
+  # Another job can produce the same representation as an earlier one. Then
+  # we find the earlier job's representation, and we still process this job.
+  def repeated_job?
+    !submission_representation.previously_new_record? &&
+      submission_representation.tooling_job_id == tooling_job_id
   end
 end

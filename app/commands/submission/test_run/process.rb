@@ -6,12 +6,12 @@ class Submission::TestRun::Process
   def call
     # This goes in its own transaction. We want
     # to record this whatever happens.
-    test_run = submission.test_runs.create!(
-      tooling_job_id: tooling_job.id,
-      ops_status: tooling_job.execution_status.to_i,
-      raw_results: results,
-      git_sha:
-    )
+    test_run = create_test_run!
+
+    # If the website is slow to reply, the orchestrator tells us about the
+    # same job again. If this job already has a test run, the first delivery
+    # has dealt with it, so we stop here.
+    return unless test_run.previously_new_record?
 
     # Then all of the submethods here should
     # action within transaction setting the
@@ -39,6 +39,16 @@ class Submission::TestRun::Process
 
   private
   delegate :solution, :exercise, to: :submission
+
+  # If two deliveries of a job arrive together, only one of them can create
+  # the test run. The other gets the existing test run back.
+  def create_test_run!
+    submission.test_runs.create_or_find_by!(tooling_job_id: tooling_job.id) do |test_run|
+      test_run.ops_status = tooling_job.execution_status.to_i
+      test_run.raw_results = results
+      test_run.git_sha = git_sha
+    end
+  end
 
   def handle_ops_error!
     update_status!(:exceptioned)

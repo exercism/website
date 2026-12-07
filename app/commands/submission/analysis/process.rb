@@ -6,12 +6,12 @@ class Submission::Analysis::Process
   def call
     # Firstly create a record for debugging and to give
     # us some basis of the next set of decisions etc.
-    analysis = submission.create_analysis!(
-      tooling_job_id: tooling_job.id,
-      ops_status:,
-      data:,
-      tags_data:
-    )
+    analysis = create_analysis!
+
+    # If the website is slow to reply, the orchestrator tells us about the
+    # same job again. If this job already has an analysis, the first delivery
+    # has dealt with it, so we stop here.
+    return unless analysis.previously_new_record?
 
     begin
       # If any bit of this fails, we should roll back the
@@ -34,6 +34,17 @@ class Submission::Analysis::Process
   end
 
   private
+  # If two deliveries of a job arrive together, only one of them can create
+  # the analysis. The other gets the existing analysis back.
+  def create_analysis!
+    Submission::Analysis.create_or_find_by!(tooling_job_id: tooling_job.id) do |analysis|
+      analysis.submission = submission
+      analysis.ops_status = ops_status
+      analysis.data = data
+      analysis.tags_data = tags_data
+    end
+  end
+
   def ops_status = tooling_job.execution_status.to_i
   def ops_errored? = ops_status != 200
 

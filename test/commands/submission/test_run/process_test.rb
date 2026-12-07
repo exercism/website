@@ -267,4 +267,21 @@ class Submission::TestRun::ProcessTest < ActiveSupport::TestCase
     Exercise::Representation::UpdateNumSubmissions.expects(:defer).with(representation)
     Submission::TestRun::Process.(job)
   end
+
+  test "a repeated delivery of the job does nothing" do
+    submission = create :submission
+    results = { 'status' => 'fail', 'message' => "", 'tests' => [] }
+    job = create_test_runner_job!(submission, execution_status: 200, results:)
+    Submission::TestRun::Process.(job)
+
+    ToolingJob::Cancel.expects(:call).never
+    SubmissionChannel.expects(:broadcast!).never
+    Submission::TestRunsChannel.expects(:broadcast!).never
+    Solution::SyncLatestIterationHeadTestsStatus.expects(:call).never
+
+    Submission::TestRun::Process.(job)
+
+    assert_equal 1, Submission::TestRun.where(tooling_job_id: job.id).count
+    assert submission.reload.tests_failed?
+  end
 end

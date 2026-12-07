@@ -23,6 +23,21 @@ export default defineConfig(({ command }) => ({
   // dependency into it means it needs no node_modules there. The dev server
   // loads dependencies from node_modules, because some of them are CommonJS.
   ssr: { noExternal: command === "build" ? true : undefined },
+  // The dev server bundles the dependencies from node_modules when it starts,
+  // after scanning these files for imports. The entrypoint loads its pages
+  // through a glob added by the Inertia plugin, and the scan can't see it, so
+  // the pages are listed here too. Without them, the dev server finds the
+  // editor's dependencies (CodeMirror and its languages) only when the browser
+  // asks for them, and bundles everything again. A page that already has
+  // CodeMirror from the first bundle can then get modules from the second,
+  // with a second copy of @codemirror/state, and the editor will crash.
+  optimizeDeps: { entries: ["entrypoints/**/*", "pages/**/*.tsx"] },
+  // The dev server listens on localhost, which Node can bind to IPv6 only, and
+  // local.exercism.io resolves to 127.0.0.1. If the browser's HMR websocket
+  // used the page's host, it couldn't connect, and Vite couldn't tell the page
+  // to reload. Vite also accepts the websocket's localhost Host header without
+  // an allowedHosts entry.
+  server: { ws: { host: "localhost" } },
   define: {
     "process.env.SENTRY_DSN": JSON.stringify(env["sentry_js_dsn"] || ""),
     "process.env.WEBSITE_ASSETS_HOST": JSON.stringify(

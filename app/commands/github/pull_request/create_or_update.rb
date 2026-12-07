@@ -4,7 +4,7 @@ class Github::PullRequest::CreateOrUpdate
   initialize_with :node_id, attributes: Mandate::KWARGS
 
   def call
-    pull_request = ::Github::PullRequest.create_or_find_by!(node_id:) do |pr|
+    pull_request = ::Github::PullRequest.find_create_or_find_by!(node_id:) do |pr|
       pr.attributes = attributes.except(:reviews)
     end
 

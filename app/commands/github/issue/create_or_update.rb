@@ -4,7 +4,7 @@ class Github::Issue::CreateOrUpdate
   initialize_with :node_id, attributes: Mandate::KWARGS
 
   def call
-    issue = ::Github::Issue.create_or_find_by!(node_id:) do |i|
+    issue = ::Github::Issue.find_create_or_find_by!(node_id:) do |i|
       i.number = attributes[:number]
       i.title = title
       i.status = status

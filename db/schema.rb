@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.2].define(version: 2026_12_07_120000) do
+ActiveRecord::Schema[7.2].define(version: 2026_12_07_123000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "citext"
   enable_extension "plpgsql"
@@ -739,6 +739,7 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_07_120000) do
     t.integer "finished_by", limit: 2
     t.boolean "external", default: false, null: false
     t.index ["mentor_id", "status"], name: "index_mentor_discussions_on_mentor_id_and_status"
+    t.index ["mentor_id", "updated_at", "id"], name: "index_mentor_discussions_on_mentor_id_and_updated_at", order: { updated_at: :desc, id: :desc }
     t.index ["request_id"], name: "fk_rails_38162d0a13"
     t.index ["solution_id"], name: "fk_rails_704ccdde73"
     t.index ["status", "awaiting_mentor_since"], name: "index_mentor_discussions_on_status_and_awaiting_mentor_since"

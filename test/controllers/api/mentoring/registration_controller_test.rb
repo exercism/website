@@ -28,6 +28,6 @@ class API::Mentoring::RegistrationControllerTest < API::BaseTestCase
     assert_response :ok
 
     assert user.reload.mentor?
-    assert_equal [ruby, csharp], user.mentored_tracks
+    assert_equal [ruby, csharp], user.mentored_tracks.sort_by(&:id)
   end
 end

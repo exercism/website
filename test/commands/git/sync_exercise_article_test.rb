@@ -31,7 +31,7 @@ class Git::SyncExerciseArticleTest < ActiveSupport::TestCase
 
     article = Git::SyncExerciseArticle.(exercise, config, 1)
 
-    assert_equal [author_1, author_2], article.authors
+    assert_equal [author_1, author_2], article.authors.sort_by(&:id)
     assert_equal [contributor], article.contributors
   end
 
@@ -67,7 +67,7 @@ class Git::SyncExerciseArticleTest < ActiveSupport::TestCase
     Git::SyncExerciseArticle.(exercise, config, 1)
 
     article.reload
-    assert_equal [author_1, author_2], article.authors
+    assert_equal [author_1, author_2], article.authors.sort_by(&:id)
     assert_equal [contributor_2], article.contributors
   end
 

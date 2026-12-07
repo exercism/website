@@ -88,7 +88,7 @@ module ReactComponents
         # Cope with the mentor not having any tracks they mentor
         # TODO: It might be better to redirect to a different onboarding
         # page in this situation
-        tracks = mentor.mentored_tracks.presence || ::Track.where(id: ::Track.active.pick(:id))
+        tracks = mentor.mentored_tracks.presence || ::Track.where(id: ::Track.active.order(:title, :id).pick(:id))
         SerializeTracksForMentoring.(tracks, mentor)
       end
     end

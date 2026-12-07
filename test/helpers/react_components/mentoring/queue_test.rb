@@ -286,7 +286,7 @@ class ReactComponents::Mentoring::QueueTest < ReactComponentTestCase
     assert_includes component.to_s, 'zipper'
   end
 
-  test "mentoring queue defaults to first track if there are none" do
+  test "mentoring queue defaults to the alphabetically first track if there are none" do
     user = create :user
 
     create :track, slug: "fsharp", title: "F#"
@@ -294,6 +294,7 @@ class ReactComponents::Mentoring::QueueTest < ReactComponentTestCase
     create :track, slug: "ruby", title: "Ruby"
 
     component = ReactComponents::Mentoring::Queue.new(user.reload, {})
-    assert_includes component.to_s, "fsharp"
+    assert_includes component.to_s, "csharp"
+    refute_includes component.to_s, "fsharp"
   end
 end

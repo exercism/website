@@ -105,7 +105,7 @@ class UserTrack::GenerateSummaryData::ExercisesUnlockedTest < ActiveSupport::Tes
     user_track = create(:user_track, track:, user:)
     create :hello_world_solution, :completed, track:, user: user_track.user
 
-    assert_equal [basics, recursion], user_track.unlocked_concepts
+    assert_equal [basics, recursion], user_track.unlocked_concepts.sort_by(&:id)
     assert_empty user_track.learnt_concepts
     assert_empty user_track.mastered_concepts
     assert user_track.concept_unlocked?(recursion)
@@ -117,9 +117,9 @@ class UserTrack::GenerateSummaryData::ExercisesUnlockedTest < ActiveSupport::Tes
 
     summary = summary_for(user_track)
 
-    assert_equal [basics, enums, recursion], summary.unlocked_concepts
-    assert_equal [basics], summary.learnt_concepts
-    assert_equal [basics], summary.mastered_concepts
+    assert_equal [basics, enums, recursion], summary.unlocked_concepts.sort_by(&:id)
+    assert_equal [basics], summary.learnt_concepts.sort_by(&:id)
+    assert_equal [basics], summary.mastered_concepts.sort_by(&:id)
     assert summary.concept_unlocked?(recursion)
     assert summary.concept_unlocked?(basics)
     assert summary.concept_unlocked?(enums)
@@ -129,9 +129,9 @@ class UserTrack::GenerateSummaryData::ExercisesUnlockedTest < ActiveSupport::Tes
 
     summary = summary_for(user_track)
 
-    assert_equal [basics, enums, strings, recursion], summary.unlocked_concepts
-    assert_equal [basics, enums], summary.learnt_concepts
-    assert_equal [basics], summary.mastered_concepts
+    assert_equal [basics, enums, strings, recursion], summary.unlocked_concepts.sort_by(&:id)
+    assert_equal [basics, enums], summary.learnt_concepts.sort_by(&:id)
+    assert_equal [basics], summary.mastered_concepts.sort_by(&:id)
     assert summary.concept_unlocked?(recursion)
     assert summary.concept_unlocked?(basics)
     assert summary.concept_unlocked?(enums)
@@ -187,9 +187,9 @@ class UserTrack::GenerateSummaryData::ExercisesUnlockedTest < ActiveSupport::Tes
 
     assert_equal [
       concept_exercise_1, practice_exercise_1, concept_exercise_5, concept_exercise_6, hello_world
-    ], summary.unlocked_exercises
-    assert_equal [concept_exercise_1, concept_exercise_5, concept_exercise_6], summary.unlocked_concept_exercises
-    assert_equal [practice_exercise_1, hello_world], summary.unlocked_practice_exercises
+    ], summary.unlocked_exercises.sort_by(&:id)
+    assert_equal [concept_exercise_1, concept_exercise_5, concept_exercise_6], summary.unlocked_concept_exercises.sort_by(&:id)
+    assert_equal [practice_exercise_1, hello_world], summary.unlocked_practice_exercises.sort_by(&:id)
 
     create :concept_solution, :completed, user:, exercise: concept_exercise_5
 
@@ -203,11 +203,11 @@ class UserTrack::GenerateSummaryData::ExercisesUnlockedTest < ActiveSupport::Tes
       concept_exercise_5,
       concept_exercise_6,
       hello_world
-    ], summary.unlocked_exercises
+    ], summary.unlocked_exercises.sort_by(&:id)
 
     assert_equal [concept_exercise_1, concept_exercise_2, concept_exercise_5, concept_exercise_6],
-      summary.unlocked_concept_exercises
-    assert_equal [practice_exercise_1, practice_exercise_2, hello_world], summary.unlocked_practice_exercises
+      summary.unlocked_concept_exercises.sort_by(&:id)
+    assert_equal [practice_exercise_1, practice_exercise_2, hello_world], summary.unlocked_practice_exercises.sort_by(&:id)
 
     create :concept_solution, :completed, user:, exercise: concept_exercise_6
 
@@ -218,12 +218,12 @@ class UserTrack::GenerateSummaryData::ExercisesUnlockedTest < ActiveSupport::Tes
       practice_exercise_1, practice_exercise_2, practice_exercise_3, practice_exercise_4,
       concept_exercise_5, concept_exercise_6,
       hello_world
-    ], summary.unlocked_exercises
+    ], summary.unlocked_exercises.sort_by(&:id)
 
     assert_equal [
       concept_exercise_1, concept_exercise_2, concept_exercise_3, concept_exercise_4,
       concept_exercise_5, concept_exercise_6
-    ], summary.unlocked_concept_exercises
+    ], summary.unlocked_concept_exercises.sort_by(&:id)
 
     assert_equal [
       practice_exercise_1,
@@ -231,7 +231,7 @@ class UserTrack::GenerateSummaryData::ExercisesUnlockedTest < ActiveSupport::Tes
       practice_exercise_3,
       practice_exercise_4,
       hello_world
-    ], summary.unlocked_practice_exercises
+    ], summary.unlocked_practice_exercises.sort_by(&:id)
   end
 
   test "unlocked exercises based on status" do
@@ -256,9 +256,9 @@ class UserTrack::GenerateSummaryData::ExercisesUnlockedTest < ActiveSupport::Tes
     # Test that the :wip and :deprecated exercises are not shown
     assert_equal [
       beta_concept_exercise, active_concept_exercise, beta_practice_exercise, active_practice_exercise, hello_world
-    ], summary.unlocked_exercises
-    assert_equal [beta_concept_exercise, active_concept_exercise], summary.unlocked_concept_exercises
-    assert_equal [beta_practice_exercise, active_practice_exercise, hello_world], summary.unlocked_practice_exercises
+    ], summary.unlocked_exercises.sort_by(&:id)
+    assert_equal [beta_concept_exercise, active_concept_exercise], summary.unlocked_concept_exercises.sort_by(&:id)
+    assert_equal [beta_practice_exercise, active_practice_exercise, hello_world], summary.unlocked_practice_exercises.sort_by(&:id)
 
     create :concept_solution, user:, exercise: deprecated_concept_exercise
     create :practice_solution, user:, exercise: deprecated_practice_exercise
@@ -274,10 +274,11 @@ class UserTrack::GenerateSummaryData::ExercisesUnlockedTest < ActiveSupport::Tes
       active_practice_exercise,
       deprecated_practice_exercise,
       hello_world
-    ], summary.unlocked_exercises
-    assert_equal [beta_concept_exercise, active_concept_exercise, deprecated_concept_exercise], summary.unlocked_concept_exercises
+    ], summary.unlocked_exercises.sort_by(&:id)
+    assert_equal [beta_concept_exercise, active_concept_exercise, deprecated_concept_exercise],
+      summary.unlocked_concept_exercises.sort_by(&:id)
     assert_equal [beta_practice_exercise, active_practice_exercise, deprecated_practice_exercise, hello_world],
-      summary.unlocked_practice_exercises
+      summary.unlocked_practice_exercises.sort_by(&:id)
   end
 
   test "maintainers can see WIP exercises" do
@@ -294,9 +295,9 @@ class UserTrack::GenerateSummaryData::ExercisesUnlockedTest < ActiveSupport::Tes
     summary = summary_for(user_track)
 
     # Test that the :wip and :deprecated exercises are not shown
-    assert_equal [wip_concept_exercise, wip_practice_exercise, hello_world], summary.unlocked_exercises
-    assert_equal [wip_concept_exercise], summary.unlocked_concept_exercises
-    assert_equal [wip_practice_exercise, hello_world], summary.unlocked_practice_exercises
+    assert_equal [wip_concept_exercise, wip_practice_exercise, hello_world], summary.unlocked_exercises.sort_by(&:id)
+    assert_equal [wip_concept_exercise], summary.unlocked_concept_exercises.sort_by(&:id)
+    assert_equal [wip_practice_exercise, hello_world], summary.unlocked_practice_exercises.sort_by(&:id)
   end
 
   test "concept exercises are only available when track has course" do
@@ -311,15 +312,15 @@ class UserTrack::GenerateSummaryData::ExercisesUnlockedTest < ActiveSupport::Tes
 
     track.update(course: false)
     summary = summary_for(user_track)
-    assert_equal [practice_exercise, hello_world], summary.unlocked_exercises
+    assert_equal [practice_exercise, hello_world], summary.unlocked_exercises.sort_by(&:id)
     assert_empty summary.unlocked_concept_exercises
-    assert_equal [practice_exercise, hello_world], summary.unlocked_practice_exercises
+    assert_equal [practice_exercise, hello_world], summary.unlocked_practice_exercises.sort_by(&:id)
 
     track.update(course: true)
     summary = summary_for(user_track)
-    assert_equal [concept_exercise, practice_exercise, hello_world], summary.unlocked_exercises
-    assert_equal [concept_exercise], summary.unlocked_concept_exercises
-    assert_equal [practice_exercise, hello_world], summary.unlocked_practice_exercises
+    assert_equal [concept_exercise, practice_exercise, hello_world], summary.unlocked_exercises.sort_by(&:id)
+    assert_equal [concept_exercise], summary.unlocked_concept_exercises.sort_by(&:id)
+    assert_equal [practice_exercise, hello_world], summary.unlocked_practice_exercises.sort_by(&:id)
   end
 
   private

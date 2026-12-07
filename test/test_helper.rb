@@ -34,11 +34,13 @@ if ENV["TEST_TIMINGS_FILE"]
         @timings = Hash.new(0)
       end
 
-      # A test's time goes to the file that defines its class. A test written by
-      # a macro in a base class (such as API::BaseTestCase.guard_incorrect_token!)
-      # has its source_location in the base class's file, which the split never sees.
+      # A test written by a macro in a base class (such as
+      # API::BaseTestCase.guard_incorrect_token!) has its source_location in the
+      # base class's file, which the split never sees, so its time goes to the
+      # file that defines its class.
       def record(result)
-        path = Object.const_source_location(result.klass)&.first || result.source_location.first
+        path = result.source_location.first
+        path = Object.const_source_location(result.klass)&.first || path unless path.end_with?("_test.rb")
         @timings[relative(path)] += result.time
       end
 

@@ -450,7 +450,7 @@ class SubmissionTest < ActiveSupport::TestCase
     assert_nil feedback[:summary]
     assert_equal 1, feedback[:comments].size
     assert_equal :actionable, feedback[:comments].first[:type]
-    assert_includes feedback[:comments].first[:html], "The Ruby compiler has produced some warnings about your code:"
+    assert_includes feedback[:comments].first[:html], "Running the tests produced some warnings:"
     assert_includes feedback[:comments].first[:html], "lib/two_fer.rb:3:5"
   end
 

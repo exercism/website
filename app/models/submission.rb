@@ -199,7 +199,7 @@ class Submission < ApplicationRecord
     }
   end
 
-  # The test run's compiler warnings appear as one actionable comment
+  # The test run's warnings appear as one actionable comment
   # among the analyzer's comments, so they show wherever analyzer
   # feedback does, even if the track has no analyzer.
   memoize

@@ -51,7 +51,7 @@ class Submission::TestRun < ApplicationRecord
     end
   end
 
-  # Test runners can report compiler warnings in an optional top-level
+  # Test runners can report warnings (such as compiler warnings) in an optional top-level
   # "warnings" key. Each warning needs a message, and can give a file, line
   # and column. Results from the student's browser arrive here too, so we
   # skip malformed entries and only build the first MAX_WARNINGS.

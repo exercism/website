@@ -1,8 +1,8 @@
-# Turns the compiler warnings from a test run into one actionable comment,
+# Turns the warnings from a test run into one actionable comment,
 # shown alongside the analyzer's comments. The test run gives us the first
 # 20 warnings, and we add a line counting the rest. For example:
 #
-#   The Elixir compiler has produced some warnings about your code:
+#   Running the tests produced some warnings:
 #
 #   ```
 #   warning: variable "x" is unused
@@ -27,7 +27,7 @@ class Submission::TestRun::GenerateWarningsComment
   private
   def markdown
     [
-      I18n.t("#{I18N_SCOPE}.intro", track: test_run.track.title),
+      I18n.t("#{I18N_SCOPE}.intro"),
       code_block,
       more_warnings
     ].compact.join("\n\n")

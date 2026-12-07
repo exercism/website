@@ -8,17 +8,17 @@ class Submission::TestRun::GenerateWarningsCommentTest < ActiveSupport::TestCase
   end
 
   test "formats each warning with its location" do
-    track = create :track, slug: "elixir", title: "Elixir"
-    test_run = create_test_run(track, [
-                                 { message: 'variable "x" is unused', file: "lib/two_fer.ex", line: 3, column: 5 },
-                                 { message: "no column", file: "lib/two_fer.ex", line: 7 },
-                                 { message: "no location" }
-                               ])
+    warnings = [
+      { message: 'variable "x" is unused', file: "lib/two_fer.ex", line: 3, column: 5 },
+      { message: "no column", file: "lib/two_fer.ex", line: 7 },
+      { message: "no location" }
+    ]
+    test_run = create_test_run(warnings)
 
     comment = Submission::TestRun::GenerateWarningsComment.(test_run)
 
     expected_markdown = <<~MARKDOWN.strip
-      The Elixir compiler has produced some warnings about your code:
+      Running the tests produced some warnings:
 
       ```
       warning: variable "x" is unused
@@ -35,8 +35,7 @@ class Submission::TestRun::GenerateWarningsCommentTest < ActiveSupport::TestCase
   end
 
   test "shows the first 20 warnings and counts the rest" do
-    track = create :track, slug: "elixir", title: "Elixir"
-    test_run = create_test_run(track, (1..23).map { |i| { message: "warning #{i}" } })
+    test_run = create_test_run((1..23).map { |i| { message: "warning #{i}" } })
 
     html = Submission::TestRun::GenerateWarningsComment.(test_run)[:html]
 
@@ -46,8 +45,7 @@ class Submission::TestRun::GenerateWarningsCommentTest < ActiveSupport::TestCase
   end
 
   test "uses the singular when one warning is hidden" do
-    track = create :track, slug: "elixir", title: "Elixir"
-    test_run = create_test_run(track, (1..21).map { |i| { message: "warning #{i}" } })
+    test_run = create_test_run((1..21).map { |i| { message: "warning #{i}" } })
 
     html = Submission::TestRun::GenerateWarningsComment.(test_run)[:html]
 
@@ -55,8 +53,7 @@ class Submission::TestRun::GenerateWarningsCommentTest < ActiveSupport::TestCase
   end
 
   test "lengthens the fence when a message contains backticks" do
-    track = create :track, slug: "elixir", title: "Elixir"
-    test_run = create_test_run(track, [{ message: "a ``` b" }])
+    test_run = create_test_run([{ message: "a ``` b" }])
 
     html = Submission::TestRun::GenerateWarningsComment.(test_run)[:html]
 
@@ -65,8 +62,7 @@ class Submission::TestRun::GenerateWarningsCommentTest < ActiveSupport::TestCase
   end
 
   test "escapes html in messages" do
-    track = create :track, slug: "elixir", title: "Elixir"
-    test_run = create_test_run(track, [{ message: "<script>alert(1)</script>" }])
+    test_run = create_test_run([{ message: "<script>alert(1)</script>" }])
 
     html = Submission::TestRun::GenerateWarningsComment.(test_run)[:html]
 
@@ -75,10 +71,7 @@ class Submission::TestRun::GenerateWarningsCommentTest < ActiveSupport::TestCase
   end
 
   private
-  def create_test_run(track, warnings)
-    exercise = create(:practice_exercise, track:)
-    solution = create(:practice_solution, exercise:)
-    submission = create(:submission, solution:)
-    create :submission_test_run, submission:, raw_results: { version: 3, status: "pass", tests: [], warnings: }
+  def create_test_run(warnings)
+    create :submission_test_run, raw_results: { version: 3, status: "pass", tests: [], warnings: }
   end
 end

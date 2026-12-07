@@ -56,7 +56,10 @@ class Exercise::Representation < ApplicationRecord
   end
 
   def appears_frequently? = num_submissions >= APPEARS_FREQUENTLY_MIN_NUM_SUBMISSIONS
-  def first_submitted_at = oldest_solution.published_iterations.last.created_at
+  # The cached oldest solution can have been unpublished or lost its
+  # iterations since the last recache. The representation was created when
+  # this approach was first submitted, so its date is a close fallback.
+  def first_submitted_at = oldest_solution&.published_iterations&.last&.created_at || created_at
   def max_reputation = prestigious_solution.user.reputation_for_track(track)
 
   APPEARS_FREQUENTLY_MIN_NUM_SUBMISSIONS = 5

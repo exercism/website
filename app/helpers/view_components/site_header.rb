@@ -28,7 +28,7 @@ module ViewComponents
       return html if user_signed_in?
 
       # Cache the header for signed-out users to improve performance
-      cache_key = "site-header-5/#{TranslationRepo.cache_key}/#{learn_section? ? 'learn' : 'other'}"
+      cache_key = "site-header-5/#{TranslationRepo.cache_key}"
       Rails.cache.fetch(cache_key, expires_in: 1.day) do
         html
       end
@@ -112,7 +112,7 @@ module ViewComponents
           safe_join(
             [
               generic_nav(I18n.t("components.site_header.nav.learn"), submenu: LEARN_SUBMENU, path: Exercism::Routes.tracks_path,
-                has_view: true, css_class: learn_nav_class),
+                has_view: true),
               generic_nav(I18n.t("components.site_header.nav.discover"), submenu: DISCOVER_SUBMENU,
                 path: Exercism::Routes.community_path, offset: 20),
               generic_nav(I18n.t("components.site_header.nav.contribute"), submenu: CONTRIBUTE_SUBMENU,
@@ -186,8 +186,7 @@ module ViewComponents
         tag.ul do
           safe_join(
             [
-              generic_nav(I18n.t("components.site_header.nav.learn"), submenu: LEARN_SUBMENU, path: Exercism::Routes.tracks_path,
-                css_class: learn_nav_class),
+              generic_nav(I18n.t("components.site_header.nav.learn"), submenu: LEARN_SUBMENU, path: Exercism::Routes.tracks_path),
               generic_nav(I18n.t("components.site_header.nav.discover"), submenu: DISCOVER_SUBMENU,
                 path: Exercism::Routes.community_path, offset: 20),
               generic_nav(I18n.t("components.site_header.nav.contribute"), submenu: CONTRIBUTE_SUBMENU,
@@ -222,13 +221,6 @@ module ViewComponents
     end
 
     private
-    # The track pages sit under Learn, so the header shows Learn in purple there.
-    def learn_section?
-      namespace_name == "tracks" || controller_name == "tracks"
-    end
-
-    def learn_nav_class = learn_section? ? "selected" : nil
-
     def cache_key
       Cache::KeyForHeader.(current_user)
     end

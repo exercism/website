@@ -21,13 +21,8 @@
         }
 
         &:hover .nav-element-label,
-        &:focus-within .nav-element-label,
-        &.selected .nav-element-label {
+        &:focus-within .nav-element-label {
             color: var(--colorPurpleToBrightPurple);
-        }
-
-        &.selected .nav-element-label {
-            font-weight: 600;
         }
 
         & > .nav-element-link,

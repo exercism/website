@@ -1,11 +1,6 @@
 require "test_helper"
 
 class ViewComponents::HeaderTest < ActionView::TestCase
-  # The app's controllers give every view this helper, and the test controller doesn't.
-  setup do
-    def view.namespace_name = nil
-  end
-
   test "show support message when not logged in" do
     skip
     site_header_component = ViewComponents::SiteHeader.new
@@ -97,25 +92,5 @@ class ViewComponents::HeaderTest < ActionView::TestCase
 
       assert_includes render(ViewComponents::SiteHeader.new), %(href="/tracks")
     end
-  end
-
-  test "learn is the selected section on track pages" do
-    sign_in!(create(:user))
-    site_header_component = ViewComponents::SiteHeader.new
-    site_header_component.stubs(namespace_name: "tracks")
-
-    html = render(site_header_component)
-
-    assert_includes html, %(<li class="nav-element selected">)
-  end
-
-  test "no section is selected away from the track pages" do
-    sign_in!(create(:user))
-    site_header_component = ViewComponents::SiteHeader.new
-    site_header_component.stubs(namespace_name: nil, controller_name: "dashboard")
-
-    html = render(site_header_component)
-
-    refute_includes html, "nav-element selected"
   end
 end

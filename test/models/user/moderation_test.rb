@@ -1,6 +1,22 @@
 require "test_helper"
 
 class User::ModerationTest < ActiveSupport::TestCase
+  test "trusted? doesn't work out the full trust level" do
+    Moderation::TrustLevel.expects(:call).never
+
+    refute create(:user, roles: []).trusted?
+  end
+
+  test "trusted? is worked out again after the trust level is cleared" do
+    user = create :user, roles: []
+    refute user.trusted?
+
+    user.update_columns(moderation_status: :approved)
+    user.clear_trust_level!
+
+    assert user.trusted?
+  end
+
   def untrusted(**attrs) = create(:user, roles: [], **attrs)
   def maturing(**attrs) = create(:user, roles: [], **attrs).tap { |user| user.data.update!(insiders_status: :active) }.reload
   def trusted(**attrs) = create(:user, roles: [:staff], **attrs)

@@ -15,8 +15,19 @@ module User::Moderation
   # Reloading the user, or changing their moderation status, clears it.
   def trust_level = @trust_level ||= Moderation::TrustLevel.(self)
 
+  # This is deliberately narrow. It asks only whether the user is trusted, so it skips the costlier
+  # maturing checks that trust_level runs for everyone who isn't trusted. Callers that only need this
+  # answer, such as the rate limits, stay cheap. If the full level is already worked out, we reuse it.
+  def trusted?
+    return @trust_level == :trusted if @trust_level
+
+    @trusted = Moderation::TrustLevel.new(self).trusted? if @trusted.nil?
+    @trusted
+  end
+
   def clear_trust_level!
     @trust_level = nil
+    @trusted = nil
   end
 
   def reload(*)
@@ -57,7 +68,6 @@ module User::Moderation
 
   def untrusted? = trust_level == :untrusted
   def maturing? = trust_level == :maturing
-  def trusted? = trust_level == :trusted
 
   # Disabled users and the exempt users are never flagged.
   def moderation_ignored? = disabled? || moderation_exempt?

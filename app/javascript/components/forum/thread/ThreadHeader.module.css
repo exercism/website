@@ -2,7 +2,28 @@
     margin-bottom: 16px;
 }
 
+.titleRow {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: 8px 16px;
+
+    @media (min-width: 720px) {
+        flex-wrap: nowrap;
+    }
+}
+
+.solved {
+    --solved-size: 28px;
+
+    margin-inline-end: 10px;
+    vertical-align: -4px;
+}
+
 .title {
+    flex: 1 1 240px;
+    min-width: 0;
+    color: var(--textColor1);
     font-size: 24px;
     font-weight: 700;
     line-height: 1.25;

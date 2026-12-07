@@ -17,6 +17,11 @@
     background: var(--backgroundColorA);
     border-top: 1px solid var(--borderColor6);
     box-shadow: 0 -8px 24px rgba(var(--shadowColorMain), 0.15);
+    animation: slideUp 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+
+    @media (prefers-reduced-motion: reduce) {
+        animation: none;
+    }
 
     /* On phones the dock takes the whole screen, so it ignores the dragged height. */
     @media (max-width: 640px) {
@@ -26,11 +31,22 @@
     }
 }
 
+@keyframes slideUp {
+    from {
+        transform: translateY(100%);
+    }
+}
+
+/* It lies over the top edge of the composer's header. */
 .handle {
-    flex-shrink: 0;
+    position: absolute;
+    z-index: 1;
+    inset-block-start: 0;
+    inset-inline: 0;
     display: flex;
     justify-content: center;
-    padding: 6px 0;
+    height: 10px;
+    padding-top: 5px;
     cursor: ns-resize;
     touch-action: none;
 

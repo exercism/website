@@ -7,7 +7,7 @@ import {
   within,
 } from '@testing-library/react'
 import { Composer } from '@/components/forum/composer/Composer'
-import type { ForumCategory } from '@/components/forum/types'
+import type { ForumCategory, ForumUser } from '@/components/forum/types'
 import { createThread } from '@/utils/forum/api'
 
 jest.mock('@inertiajs/react', () => ({ router: { visit: jest.fn() } }))
@@ -162,5 +162,47 @@ describe('Composer track and exercise', () => {
         contentMarkdown: 'Hello',
       })
     )
+  })
+})
+
+describe('Composer reply heading', () => {
+  const author = { handle: 'maria' } as ForumUser
+  const thread = { id: 7, slug: 'a-thread', title: 'A thread', author }
+
+  it("names the thread's author, without the thread's title", () => {
+    render(<Composer target={{ kind: 'reply', thread }} onClose={jest.fn()} />)
+
+    expect(
+      screen.getByRole('heading', { name: 'Reply to maria' })
+    ).toBeInTheDocument()
+    expect(screen.queryByText('A thread')).toBeNull()
+  })
+
+  it('starts with their @handle, which is not enough to post', () => {
+    render(<Composer target={{ kind: 'reply', thread }} onClose={jest.fn()} />)
+
+    expect(screen.getByLabelText('Content')).toHaveValue('@maria ')
+    fireEvent.click(screen.getByRole('button', { name: 'Post reply' }))
+
+    expect(screen.getByRole('alert')).toHaveTextContent(
+      'Write something before posting.'
+    )
+  })
+
+  it('names the author of the post being replied to', () => {
+    render(
+      <Composer
+        target={{
+          kind: 'reply',
+          thread,
+          replyTo: { id: 2, number: 2, handle: 'kenji' },
+        }}
+        onClose={jest.fn()}
+      />
+    )
+
+    expect(
+      screen.getByRole('heading', { name: 'Reply to kenji' })
+    ).toBeInTheDocument()
   })
 })

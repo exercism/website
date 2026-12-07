@@ -4,6 +4,23 @@ Exercism's forum is at `/forum`. Rails controllers serve its pages as Inertia pa
 
 Props reach React with camelCase keys (`viewerState`, `threadStates`), so the forum's types in `components/forum/types.ts` use camelCase. This page names props the way React reads them, except where it says otherwise.
 
+## Before we merge
+
+Some of the forum's new design has no functionality behind it yet. The numbers and names are made up, in `app/javascript/utils/forum/placeholders.ts`, so the branch must not be merged until each of these is built (or its design is taken out):
+
+| What the design shows                                                                         | Where it shows               | What it needs                                                                                                                                                                                                                        |
+| --------------------------------------------------------------------------------------------- | ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Flag button on each post                                                                      | `post/FlagButton.tsx`        | Backend: an endpoint that saves a flag and removes it, somewhere for moderators to see flags, and the viewer's flagged post ids in `viewerState`. Frontend: call it, and show the designed messages. The button sends nothing today. |
+| Counts in the Unread and New tabs                                                             | `threads/ThreadListTabs.tsx` | Backend: both counts for the list as filtered, for signed-in users.                                                                                                                                                                  |
+| Counts in the "Your threads" dropdown                                                         | `threads/MineFilter.tsx`     | Backend: a count for each `mine` choice, for the list as filtered.                                                                                                                                                                   |
+| How many people are watching                                                                  | `thread/ThreadGlance.tsx`    | Backend: a watchers count on the thread. Frontend: change it in `watchChanged` and `postAdded`.                                                                                                                                      |
+| Everyone in the thread in the list's People column                                            | `threads/ThreadRow.tsx`      | Backend: the first few participants of each thread in the list. It shows the real starter and last poster today.                                                                                                                     |
+| Maintainer and Super-mentor tags                                                              | `common/RoleTag.tsx`         | Backend: the role in `Forum::SerializeAuthor`.                                                                                                                                                                                       |
+| "Marked as solved by"                                                                         | `thread/AnswerBox.tsx`       | Backend: record who marked the answer, and send it with `resolution_post`. It shows the thread's author today, which is wrong when a moderator marked it.                                                                            |
+| Who solved it, and the answer's first lines, when the answer is on another page of the thread | `thread/AnswerBox.tsx`       | Backend: the answer's author and an excerpt in `resolution_post`. Until then the box only links to the answer.                                                                                                                       |
+| "You'll be told about new replies" under the Watch switch                                     | `thread/WatchToggle.tsx`     | Backend: notifications for watched threads. Nothing sends them yet.                                                                                                                                                                  |
+| The exercise's and track's pictures                                                           | `thread/ThreadGlance.tsx`    | Backend: `icon_url` for the thread's track and exercise. The URLs are guessed from the slugs today.                                                                                                                                  |
+
 ## Where things are
 
 | What                          | Where                                                                      |
@@ -51,42 +68,47 @@ A thread can name the website's `Track` (`track_id`) and an `Exercise` (`exercis
 | `?filter=unread` | Or `new`. The personal lists need sign-in.                                                                                                                     |
 | `?page=`         | The page.                                                                                                                                                      |
 
-The cards on the left are "All threads" and each category, with its description and a count of the threads that match the `mine` filter (`Forum::Thread::CountByCategory`). When Building Exercism is selected, its areas show as chips in its card, and "All areas" is the parent. When the selected category is `track_specific`, a track dropdown shows in its card. Choosing a category resets the track, and keeps `mine`, the order and the personal list. On a phone the cards fold behind a "Categories and filters" button.
+The cards on the left are "All threads" and each category, with its description and a count of the threads that match the `mine` filter (`Forum::Thread::CountByCategory`). When Building Exercism is selected, its areas show as a dropdown in its card, and "All areas" is the parent. When the selected category is `track_specific`, a track dropdown shows in its card. Choosing a category resets the track, and keeps `mine`, the order and the personal list. On a phone the cards fold behind a "Categories and filters" button.
 
-Each top-level category has its own colour and icon, set by its slug in `components/forum/categories/category-tone.ts`, and an area takes its parent's. The colour shows on the category's card and as the dot before its name on each thread. The colours are mid-tones that read on both the light and the dark theme, so they have no per-theme values. A thread row shows its track as a label, and shows nothing for a thread with no track.
+Each top-level category has its own colour and icon, set by its slug in `components/forum/categories/category-tone.ts`, and an area takes its parent's. The colour shows on the category's card and as the square before its name on each thread. The light themes' colours are in `layout/ForumTheme.module.css`, and the dark themes use the fallbacks in `categories/CategoryTone.module.css`. A solved thread has a green ticked box after its title, and the People column has the avatars of who started the thread and who posted last. A thread row shows its track as a label, and shows nothing for a thread with no track.
 
-The forum bar's New thread button is the only one on the list page. On a list of one category it starts the thread in that category and track, unless only moderators can start threads there.
+The thread list has the search box and the New thread button beside its tabs (`ForumActions`). On a list of one category it starts the thread in that category and track, unless only moderators can start threads there.
 
 `Forum::Thread::Filter` makes the query for all the filters, `Retrieve` orders and pages it, and `CountByCategory` counts. A signed-out visitor's list has no `mine` or personal list, so it is public and cached.
 
-The Latest, Top, Unread and New options are a small control in the list's header.
+Above the list are the Latest, Top, Unread and New tabs, and a "Your threads" dropdown with a checkbox for each `mine` choice (`MineFilter`). The list's `<h1>` is only for screen readers and search engines. Signed-out visitors see Unread, New and the dropdown too. Their choice stays in the browser (`useSignedOutChoice`), and the list shows an empty state that offers to log in and then opens the chosen list. `EmptyThreads` has every empty state.
 
 ## Watching
 
-`forum_thread_watches` has a row for each user and thread, with a `watching` flag. Creating a thread or a reply makes a row with `watching: true` unless the user already has a row (`Forum::Thread::AutoWatch`). A row with `watching: false` means the user muted the thread, and writing in it again doesn't change that. `POST` and `DELETE /api/v2/forum/threads/:id/watch` watch and mute a thread (`Forum::Thread::Watch` and `Unwatch`), and both return `{ isWatching }`. The thread page has a Watch button for signed-in users, and the thread's `viewerState.isWatching` says its state. Nothing else reads the table yet, so there are no notifications.
+`forum_thread_watches` has a row for each user and thread, with a `watching` flag. Creating a thread or a reply makes a row with `watching: true` unless the user already has a row (`Forum::Thread::AutoWatch`). A row with `watching: false` means the user muted the thread, and writing in it again doesn't change that. `POST` and `DELETE /api/v2/forum/threads/:id/watch` watch and mute a thread (`Forum::Thread::Watch` and `Unwatch`), and both return `{ isWatching }`. The thread page has a "Watch this thread" switch beside the title, which sends a signed-out visitor to sign in (`WatchToggle`), and the thread's `viewerState.isWatching` says its state. Nothing else reads the table yet, so there are no notifications.
 
 ## The thread page
 
-Each post is a card. The original post (number 1) has an "Original post" label, larger text and a purple edge, and the replies follow it under their count ("4 replies"). The reply marked as the resolution has a green card. Later pages of a thread start straight with replies.
+Each post is a card. The pages call a resolved thread "solved" and its resolution the "answer", while the code, the API and the `status:resolved` search filter keep the old names. The answer has a green card and an "Answer" tag. In a solved thread, the original post ends with a box that says who solved it and how the answer starts (`AnswerBox`). If the answer is on another page of the thread, the box only links to it.
 
-The box beside the thread (`ThreadGlance`) shows where the thread belongs (category, track and exercise), its status with a link to the resolution, who started it and when, its posts, views and likes, the last poster, the first few people who posted (the `participants` prop, from `Forum::SerializeThreadParticipants`) and the Watch button. On a phone it is a compact block above the first post.
+A link to another post (`PostLink`) scrolls to it if it is on the page, and loads its page if not. The post is outlined for a moment (`utils/forum/jump-to-post.ts`). A quote made with the Quote button ("@handle wrote:" and a blockquote) is shown as one block with the person's avatar and name. `utils/forum/post-quotes.ts` does this in the browser. It looks for the quoted words in that person's posts on the page, and if it finds them, clicking the quote jumps to the post.
 
-For moderators the box has dropdowns in place of the links. `moderation` has the categories and tracks they offer, and is null for everyone else. The box also has Close or Reopen thread and Pin or Unpin thread buttons. Each change goes to `PATCH /api/v2/forum/threads/:id` and the page shows the thread that comes back (`threadChanged`). The exercise dropdown lists the exercises of the thread's track, from `GET /api/v2/forum/tracks/:slug/exercises`. Each dropdown sits under its label at the box's full width.
+Each code block has a bar with its language and a Copy button (`utils/forum/code-blocks.ts`), and the forum's own syntax colours.
+
+Selecting text in a post shows a toolbar: Quote, Copy Quote, and Share, which copies a link to the post. Each post also has a button that copies its link. Staff and founders have a "Staff" tag beside their name, in place of the flair icon (`RoleTag`).
+
+The box beside the thread (`ThreadGlance`) shows the exercise the thread is about as a link (or its track, or its category), its status with a button to jump to the answer, its category, a short timeline (who started it, the replies in between, who replied last) and the numbers of posts, views, likes and people watching. The timeline says how many people wrote the replies in between only when all the posts are on one page. On a phone the box is above the first post. The page no longer uses the `participants` prop (`Forum::SerializeThreadParticipants`).
+
+For moderators the box also has dropdowns for the category, track and exercise. `moderation` has the categories and tracks they offer, and is null for everyone else. The box also has Close or Reopen thread and Pin or Unpin thread buttons. Each change goes to `PATCH /api/v2/forum/threads/:id` and the page shows the thread that comes back (`threadChanged`). The exercise dropdown lists the exercises of the thread's track, from `GET /api/v2/forum/tracks/:slug/exercises`. Each dropdown sits under its label at the box's full width.
 
 Every dropdown in the forum is the website's `SingleSelect`, never a native `<select>`: `TrackPicker` for tracks and `ForumSelect` (`components/forum/common/ForumSelect.tsx`) for categories, exercises and other plain lists, with each area indented under its category. `components/forum/common/Fields.module.css` styles them all the same way: they fill their column, cut long names with an ellipsis, are flat and are 48px tall.
 
 ## The breadcrumb trail
 
-The forum bar starts with a trail from the forum's front page to the page being shown (`layout/use-forum-crumbs.ts`), so the pages don't repeat it. The last crumb is the current page, in bold and without a link. Each other crumb links to the list filtered that way.
+Every page but the thread list starts with a trail of links from the forum's front page to the page above the one being shown (`layout/use-forum-crumbs.ts`). It leaves out the page itself, because the page's title is just below. A thread about no track ends with General if the reader came from a list filtered by General.
 
-| Page        | Trail                                                |
-| ----------- | ---------------------------------------------------- |
-| A list      | Forum › category › area › track                      |
-| A thread    | Forum › category › area › track › the thread's title |
-| A reply     | Forum › the thread's title › Reply                   |
-| Search, new | Forum › Search, Forum › New thread                   |
+| Page        | Trail                           |
+| ----------- | ------------------------------- |
+| A thread    | Forum › category › area › track |
+| A reply     | Forum › the thread's title      |
+| Search, new | Forum                           |
 
-On a phone or a small tablet (under 900px) the page's title is just below, so the trail shows only a link back to the page above (‹ C#).
+On a phone or a small tablet (under 900px) the trail shows only its last link, back to the page above (‹ C#).
 
 ## Writes
 
@@ -210,7 +232,9 @@ Moderators have none of the forum's own limits. `API::Forum::BaseController` ski
 
 Every forum page and component must work at phone, tablet and desktop widths. Check new UI at each width before it ships: nothing may overflow the screen, and side-by-side layouts stack on a phone.
 
-Every page sets `layout = forumLayout`. Inertia keeps `ForumLayout` mounted between pages. It holds the forum bar, the reply dock, the new-thread modal and the toasts.
+The forum has its own palette in the light themes. `layout/ForumTheme.module.css` sets it by replacing some of the website's colour variables inside the layout and the composer modal. The dark themes keep the website's colours.
+
+Every page sets `layout = forumLayout`. Inertia keeps `ForumLayout` mounted between pages. It holds the reply dock, the new-thread modal and the toasts.
 
 ## Footnotes
 
@@ -230,7 +254,7 @@ A post can take an image from another site (`![](https://elsewhere/x.png)` or an
 - **New threads** open in a full-screen modal over the current page, without changing the URL. `hooks/forum/use-new-thread-modal.ts` loads the categories, tracks and draft with a partial reload of the optional `newThread` prop, which every forum page has.
 - **Edits** open in a full-screen modal from the post's Edit button, and have no draft.
 - **Track and exercise** pickers are optional. The exercise picker lists the exercises of the chosen track, which `hooks/forum/use-track-exercises.ts` fetches once for each track, and choosing another track clears the exercise. `/forum/new?track=<slug>&exercise=<slug>` prefills both, so that a track's or an exercise's page can link to a new thread about it. A slug that isn't offered is ignored. A draft keeps the slugs.
-- **As a page**, at `/forum/new` and the reply URL, for a direct visit or a link opened in a new tab.
+- **As a page**, at the reply URL, for a direct visit or a link opened in a new tab. `/forum/new` goes to the thread list and opens the new-thread modal over it.
 
 `useDraft` saves what is typed a second after typing stops, and sends any unsaved change when the page closes. Publishing deletes the draft on the server.
 
@@ -268,6 +292,6 @@ Filters about posts (a user, `in:replies`, `with:images`, `in:likes`, `in:posted
 
 ### Quick search and the search page
 
-The forum bar's search box (`QuickSearch`) waits a quarter of a second after typing, then calls `GET /api/v2/forum/search/quick?q=`. Signed-out visitors can use it, and Rack::Attack limits it to 90 calls a minute for each IP address. If the last word starts a filter (`#`, `@` or `track:`), the response has `suggestions` for it (`Forum::Thread::SuggestSearchFilters`), and picking one replaces that word. Otherwise it has up to five `threads`. Enter opens the full search. `GET /api/v2/forum/tracks/:slug/exercises` is also public, for the advanced panel's exercise dropdown, and Rack::Attack limits it to 60 calls a minute for each IP address.
+The thread list's search box (`QuickSearch`) waits a quarter of a second after typing, then calls `GET /api/v2/forum/search/quick?q=`. Signed-out visitors can use it, and Rack::Attack limits it to 90 calls a minute for each IP address. If the last word starts a filter (`#`, `@` or `track:`), the response has `suggestions` for it (`Forum::Thread::SuggestSearchFilters`), and picking one replaces that word. Otherwise it has up to five `threads`. Enter opens the full search. `GET /api/v2/forum/tracks/:slug/exercises` is also public, for the advanced panel's exercise dropdown, and Rack::Attack limits it to 60 calls a minute for each IP address.
 
 The search page (`SearchForm`) holds the text in its box. "Advanced search" opens a panel (`AdvancedSearch`) with a field for the common filters: category, track, exercise (signed-in people, because the exercise list needs the API), posted by, status, sort order, dates, minimum posts and the "look in" options. The panel reads the filters out of the text and writes them back with `utils/forum/search-query.ts`, so the URL only ever has `q`. The date fields mean what the text means: the "Posted before" field set to 2026-03-15 writes `before:2026-03-15`, which stops at the start of 15 March. A date such as `after:7` stays in the text and leaves the date field empty. "Search tips" lists the filters.

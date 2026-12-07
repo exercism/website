@@ -1,0 +1,68 @@
+.timeline {
+    /* Takes back the padding above the first item and below the last, so the
+       space around the timeline is the same as around everything else. */
+    margin-block: -8px;
+    font-size: 14px;
+    line-height: 1.35;
+    color: var(--textColor5);
+
+    li {
+        position: relative;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 8px 0;
+    }
+
+    /* The line through the avatars and the dot, from the middle of the first
+       to the middle of the last. */
+    li::before {
+        content: "";
+        position: absolute;
+        inset-block: 0;
+        inset-inline-start: 13px;
+        width: 2px;
+        background: var(--borderColor7);
+    }
+
+    li:first-child::before {
+        top: 50%;
+    }
+
+    li:last-child::before {
+        bottom: 50%;
+    }
+
+    strong {
+        font-weight: 600;
+    }
+
+    time {
+        display: block;
+        font-size: 12px;
+        color: var(--textColor6);
+    }
+}
+
+.avatar {
+    position: relative;
+    flex-shrink: 0;
+    width: 28px;
+    height: 28px;
+    box-shadow: 0 0 0 2px var(--backgroundColorA);
+}
+
+.text {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.dot {
+    position: relative;
+    flex-shrink: 0;
+    width: 12px;
+    height: 12px;
+    margin-inline: 8px;
+    border-radius: 50%;
+    background: var(--borderColor6);
+}

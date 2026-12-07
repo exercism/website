@@ -124,6 +124,7 @@ rm -rf .built-assets/              # Clear asset cache if needed
 **Forum:**
 
 - Exercism's forum lives in the `Forum` namespace with `forum_` tables, and its pages are Inertia pages. `docs/context/forum.md` describes how it is laid out. Inside that namespace `Thread` means `Forum::Thread`, so write `::Thread` for Ruby's. `Discourse::RetrieveThreads` still reads the old Discourse forum.
+- Don't merge the forum's new design while `app/javascript/utils/forum/placeholders.ts` exists. It holds made-up data for features that aren't built, and the Flag button does nothing. "Before we merge" in `docs/context/forum.md` lists what to build first.
 - `Forum.staff?(user)` decides who counts as forum staff (staff-only categories, marking any thread's solution).
 - Search uses Postgres full-text search on the generated `search_vector` columns of `forum_threads` and `forum_posts` (see "Searching" in `docs/context/forum.md`). Its tests run in the normal test transaction.
 - `bin/rails forum:seed_dev` replaces the forum's development data with sample threads.

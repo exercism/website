@@ -5,16 +5,15 @@ import { SkeletonLoader } from '../components/SkeletonLoader'
 export function NotificationsDropdownSkeleton() {
   return (
     <SkeletonLoader>
-      {/* The header spaces this like the bell it stands in for
-          (site-header.css), so it sits where the bell will appear at every
-          width. */}
+      {/* The same size and shape as the bell it stands in for
+          (notification.css). */}
       <SkeletonShape
         shape="rect"
         className="c-notification-skeleton"
         style={{
-          borderRadius: '8px',
-          height: '37px',
-          width: '41px',
+          borderRadius: '10px',
+          height: '36px',
+          width: '36px',
         }}
       />
     </SkeletonLoader>

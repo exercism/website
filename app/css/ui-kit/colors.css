@@ -212,6 +212,20 @@
     --backgroundColorSummaryStatusFailedBar: theme(colors.red);
     --backgroundColorReputationInfo: theme(colors.trueDarkGray);
     --backgroundColorNavDropdown: theme(colors.aliceBlue);
+    /* Site header: its bottom line, the theme switch, the bell, the menu
+       button beside the avatar, and the profile menu */
+    --borderColorSiteHeader: #eeedf6;
+    --backgroundColorThemeSwitch: #eeedf4;
+    --backgroundColorThemeSwitchOn: #130b43;
+    --backgroundColorThemeSwitchKnob: #f5b731;
+    --backgroundColorThemeSwitchKnobOn: #ffffff;
+    --backgroundColorSiteHeaderBell: #fff5e3;
+    --backgroundColorSiteHeaderBellNone: #f0eff6;
+    --backgroundColorSiteHeaderMenuButtonHover: #f4f2fe;
+    --backgroundColorSiteHeaderMenu: #ffffff;
+    --backgroundColorSiteHeaderMenuItemHover: #f8f7fd;
+    --box-shadow-site-header-menu: 0px 8px 24px 0px rgba(79, 114, 205, 0.25),
+        0px 0px 0px 1px rgba(19, 11, 67, 0.06);
     --backgroundColorDonationFormCover: rgba(255, 255, 255, 0.6);
     --backgroundColorHoverMenuTrack: #fafaff;
     --backgroundColorPerkContainer: #f8f5ff;
@@ -496,6 +510,20 @@ body.namespace-.controller-insiders.theme-light,
     --backgroundColorSummaryStatusFailedBar: #f17070;
     --backgroundColorReputationInfo: theme(colors.russianViolet);
     --backgroundColorNavDropdown: theme(colors.eerieBlack);
+    /* Site header: its bottom line, the theme switch, the bell, the menu
+       button beside the avatar, and the profile menu */
+    --borderColorSiteHeader: #3b374d;
+    --backgroundColorThemeSwitch: #3a3557;
+    --backgroundColorThemeSwitchOn: #191525;
+    --backgroundColorThemeSwitchKnob: #f5b731;
+    --backgroundColorThemeSwitchKnobOn: #f0f3f9;
+    --backgroundColorSiteHeaderBell: rgba(169, 160, 228, 0.14);
+    --backgroundColorSiteHeaderBellNone: rgba(169, 160, 228, 0.1);
+    --backgroundColorSiteHeaderMenuButtonHover: rgba(169, 160, 228, 0.12);
+    --backgroundColorSiteHeaderMenu: var(--backgroundColorA);
+    --backgroundColorSiteHeaderMenuItemHover: rgba(169, 160, 228, 0.1);
+    --box-shadow-site-header-menu: 0px 8px 24px 0px rgba(0, 0, 0, 0.5),
+        0px 0px 0px 1px rgba(255, 255, 255, 0.08);
     --backgroundColorDonationFormCover: rgba(0, 0, 0, 0.4);
     --backgroundColorHoverMenuTrack: #3a3557;
     --backgroundColorPerkContainer: #103;

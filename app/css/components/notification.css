@@ -1,36 +1,44 @@
+/* The bell in the site header, with the number of unread notifications in
+ * a badge on its top corner. */
 .c-notification {
-    @apply relative flex items-center justify-center;
-    @apply rounded-8 text-orange;
-    height: 37px;
-    width: 41px;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    background: var(--backgroundColorSiteHeaderBell);
 
-    box-shadow: 0px 4px 24px rgba(var(--shadowColorNotificationBell), 0.4);
-
-    background: var(--backgroundColorNotifications);
     & .c-icon {
-        width: 21px;
-        height: 21px;
+        width: 22px;
+        height: 22px;
         filter: var(--notifications-active-filter);
     }
 
     & .--count {
-        @apply absolute flex items-center justify-center;
-        @apply text-textColor9 font-semibold rounded-circle;
+        position: absolute;
+        top: -8px;
+        inset-inline-end: -9px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 20px;
+        height: 20px;
+        padding: 0 4px;
+        border-radius: 10px;
         background: var(--backgroundColorNotificationsCount);
-        top: -7px;
-        right: -10px;
-        width: 25px;
-        height: 25px;
+        font-size: 12px;
+        font-weight: 700;
+        line-height: 1;
+        color: var(--textColor9);
     }
 
     &.--none {
-        box-shadow: 0px 4px 16px 0px rgba(var(--shadowColorMain), 0.3);
-
-        /* We need the bg-none to reset the gradient */
-        @apply bg-none bg-backgroundColorA text-textColor5;
+        background: var(--backgroundColorSiteHeaderBellNone);
 
         & .--count {
-            @apply hidden;
+            display: none;
         }
         & .c-icon {
             filter: var(--notifications-inactive-filter);
@@ -38,20 +46,22 @@
     }
     &.--double-digit {
         & .--count {
-            font-size: 13px;
+            font-size: 11px;
         }
     }
+    /* Three digits don't fit, so the badge becomes a plain dot. */
     &.--triple-digit {
         & .--count {
-            @apply invisible;
-            &:after {
-                background: var(--backgroundColorNotificationsCount);
-                @apply absolute rounded-circle;
-                @apply visible;
+            visibility: hidden;
 
+            &:after {
+                position: absolute;
+                width: 12px;
+                height: 12px;
+                border-radius: 50%;
+                background: var(--backgroundColorNotificationsCount);
                 content: "";
-                width: 15px;
-                height: 15px;
+                visibility: visible;
             }
         }
     }

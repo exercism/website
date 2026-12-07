@@ -52,19 +52,10 @@
     }
 }
 
-/* The reply marked as the thread's answer. Its border is 1px wider, so its
-   padding is 1px less. */
+/* The thread's answer has a green border. */
 .resolution {
     --post-border: var(--successColor);
     --post-highlight: var(--successColor);
-
-    padding: 15px;
-    border-width: 2px;
-    background: var(--backgroundColorConceptMastered);
-
-    @media (min-width: 720px) {
-        padding: 19px 23px;
-    }
 }
 
 .deleted .body {
@@ -150,26 +141,6 @@
 
 .spacer {
     flex: 1;
-}
-
-.answerTag {
-    display: inline-flex;
-    align-items: center;
-    gap: 4px;
-    height: 28px;
-    padding: 0 10px;
-    border: 1px solid color-mix(in srgb, var(--successColor) 45%, transparent);
-    border-radius: 6px;
-    background: var(--backgroundColorA);
-    font-size: 13px;
-    font-weight: 600;
-    color: var(--textColorProgressTextCompleted);
-}
-
-.answerIcon {
-    width: 12px;
-    height: 12px;
-    stroke-width: 3;
 }
 
 .timestamp {

@@ -14,9 +14,9 @@ import type {
 import { THREAD_POSTS_PROPS } from '@/utils/forum/partial-reloads'
 import { threadPath } from '@/utils/forum/urls'
 import { userOrDeleted } from '@/utils/forum/users'
-import { CheckIcon } from '../icons'
 import { AnswerBox } from '../thread/AnswerBox'
 import { PostLink } from '../thread/PostLink'
+import { AnswerTag } from './AnswerTag'
 import { MarkdownContent } from './MarkdownContent'
 import { PostActions } from './PostActions'
 import { PostEditedNote } from './PostEditedNote'
@@ -86,10 +86,13 @@ export function Post({
           )}
           <span className={styles.spacer} />
           {isResolution && (
-            <span className={styles.answerTag}>
-              <CheckIcon className={styles.answerIcon} />
-              Answer
-            </span>
+            <AnswerTag
+              post={post}
+              thread={thread}
+              canUnmark={
+                (viewerState?.canMarkResolution ?? false) && !thread.isDeleted
+              }
+            />
           )}
           <Link
             href={threadPath(thread, post.number)}

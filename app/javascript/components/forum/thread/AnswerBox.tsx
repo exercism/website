@@ -17,7 +17,8 @@ interface AnswerBoxProps {
 }
 
 // Under the original post of a solved thread: who solved it and how the answer
-// starts. The whole box is a link to the answer.
+// starts. The arrow's link covers the box, so all of
+// it goes to the answer.
 export function AnswerBox({ thread, number, answer }: AnswerBoxProps) {
   const excerpt = answer ? excerptFromHtml(answer.contentHTML) : ''
   const markedBy = placeholderMarkedBy(thread)
@@ -27,20 +28,25 @@ export function AnswerBox({ thread, number, answer }: AnswerBoxProps) {
       <div className={styles.head}>
         <SolvedMark className={styles.mark} />
         <span>
-          {answer ? 'Solved by ' : 'Solved. '}
+          {answer ? (
+            <>
+              Solved by <strong>{userOrDeleted(answer.author).handle}</strong>
+            </>
+          ) : (
+            'Solved'
+          )}
+        </span>
+        <span className={styles.jump}>
+          {markedBy && (
+            <span className={styles.markedBy}>
+              Marked as solved by {markedBy.handle}
+            </span>
+          )}
           <PostLink thread={thread} number={number} className={styles.link}>
-            {answer ? userOrDeleted(answer.author).handle : 'Go to the answer'}
+            <span className="sr-only">Go to the answer</span>
+            <ArrowDownIcon className={styles.arrow} />
           </PostLink>
         </span>
-        {markedBy && (
-          <span className={styles.markedBy}>
-            Marked as solved by{' '}
-            <PostLink thread={thread} number={1}>
-              {markedBy.handle}
-            </PostLink>
-          </span>
-        )}
-        <ArrowDownIcon className={styles.arrow} />
       </div>
       {excerpt && <p className={styles.excerpt}>{excerpt}</p>}
     </aside>

@@ -1,0 +1,45 @@
+/* Both labels share one grid cell, so the tag keeps its width when they swap. */
+.tag {
+    display: inline-grid;
+    padding: 0 8px;
+    border-radius: 6px;
+    background: var(--forum-green-soft);
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 24px;
+    color: var(--textColorProgressTextCompleted);
+
+    svg {
+        width: 12px;
+        height: 12px;
+        stroke-width: 3;
+    }
+}
+
+.label,
+.unmark {
+    grid-area: 1 / 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+}
+
+.unmark {
+    visibility: hidden;
+}
+
+.canUnmark:hover,
+.canUnmark:focus-visible {
+    background: var(--backgroundColorD);
+    color: var(--textColor5);
+    outline: none;
+
+    .label {
+        visibility: hidden;
+    }
+
+    .unmark {
+        visibility: visible;
+    }
+}

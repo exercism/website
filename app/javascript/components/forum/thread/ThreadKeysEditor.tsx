@@ -12,6 +12,7 @@ import type {
   ForumThread,
   ThreadsShowProps,
 } from '@/components/forum/types'
+import { LockIcon, PinIcon, UnlockIcon, UnpinIcon } from '../icons'
 import styles from './ThreadGlance.module.css'
 import { ExerciseSelect } from '../composer/ExerciseSelect'
 import { TrackPicker } from '../common/TrackPicker'
@@ -97,18 +98,20 @@ export function ThreadKeysEditor({
       <dd className={styles.actions}>
         <button
           type="button"
-          className="btn-default btn-xs"
+          className={styles.action}
           disabled={busy}
           onClick={() => save({ closed: !thread.isClosed })}
         >
+          {thread.isClosed ? <UnlockIcon /> : <LockIcon />}
           {thread.isClosed ? 'Reopen thread' : 'Close thread'}
         </button>
         <button
           type="button"
-          className="btn-default btn-xs"
+          className={styles.action}
           disabled={busy}
           onClick={() => save({ pinned: !thread.isPinned })}
         >
+          {thread.isPinned ? <UnpinIcon /> : <PinIcon />}
           {thread.isPinned ? 'Unpin thread' : 'Pin thread'}
         </button>
       </dd>

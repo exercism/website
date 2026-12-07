@@ -141,10 +141,10 @@ describe('Original post of a solved thread', () => {
       />
     )
 
-    expect(screen.getByRole('link', { name: 'kenji' })).toHaveAttribute(
-      'href',
-      '/forum/t/welcome/71/3'
-    )
+    expect(screen.getByText('kenji').closest('a')).toBeNull()
+    expect(
+      screen.getByRole('link', { name: 'Go to the answer' })
+    ).toHaveAttribute('href', '/forum/t/welcome/71/3')
     expect(screen.getByText('Use a Hash.')).toBeInTheDocument()
   })
 

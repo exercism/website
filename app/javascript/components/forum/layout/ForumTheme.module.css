@@ -7,6 +7,12 @@
 .theme {
     --forum-code-border: var(--borderColor6);
     --forum-code-background: transparent;
+    --forum-disabled: rgba(255, 255, 255, 0.04);
+    --forum-green-lighter: color-mix(
+        in srgb,
+        var(--successColor) 26%,
+        transparent
+    );
     --forum-code-keyword: #b9aef2;
     --forum-code-type: #7fb3ff;
     --forum-code-string: #6fd3b0;
@@ -39,6 +45,8 @@
     --backgroundColorTracksListState: #ffefc2;
     --forum-code-border: #dcd6f7;
     --forum-code-background: #fbfaff;
+    --forum-disabled: #f3f4f7;
+    --forum-green-lighter: #f7fdfa;
     --forum-code-keyword: #604fcd;
     --forum-code-type: #2f6fe0;
     --forum-code-string: #349f7f;
@@ -73,6 +81,8 @@
         --backgroundColorTracksListState: #ffefc2;
         --forum-code-border: #dcd6f7;
         --forum-code-background: #fbfaff;
+        --forum-disabled: #f3f4f7;
+        --forum-green-lighter: #f7fdfa;
         --forum-code-keyword: #604fcd;
         --forum-code-type: #2f6fe0;
         --forum-code-string: #349f7f;

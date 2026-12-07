@@ -110,20 +110,6 @@
     height: 20px;
 }
 
-/* This reply is the answer: the tick's box is filled in. */
-.answerActive {
-    color: var(--successColor);
-
-    .answerIcon rect {
-        fill: var(--successColor);
-        stroke: var(--successColor);
-    }
-
-    .answerIcon path {
-        stroke: #fff;
-    }
-}
-
 .copied {
     --hover-color: var(--textColorProgressTextCompleted);
 

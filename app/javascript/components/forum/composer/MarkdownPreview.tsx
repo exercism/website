@@ -7,6 +7,8 @@ import styles from './MarkdownPreview.module.css'
 
 // The server's render waits for a pause in typing, as each one is a request.
 const SERVER_DELAY_MS = 1000
+// A Mermaid diagram is drawn after a shorter pause, as it needs no request.
+const DIAGRAM_DELAY_MS = 400
 
 type Renderer = (markdown: string) => string
 
@@ -94,7 +96,7 @@ export function MarkdownPreview({ markdown }: { markdown: string }) {
   return (
     <div className={styles.preview}>
       {html !== '' ? (
-        <MarkdownContent html={html} />
+        <MarkdownContent html={html} diagramDelayMs={DIAGRAM_DELAY_MS} />
       ) : serverFailed && !render ? (
         <p className={styles.unavailable}>{t('unavailable')}</p>
       ) : (

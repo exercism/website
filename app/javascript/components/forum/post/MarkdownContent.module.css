@@ -371,3 +371,71 @@
 .content.content :is(.mathDisplay, .mathInline) :global(.katex .vlist-s) {
     font-size: 1px;
 }
+
+/* A Mermaid diagram (utils/forum/mermaid-diagrams.ts), drawn under its source
+   in the code block. The source is hidden while the diagram shows. */
+.content.content.content {
+    .codeBlock[data-diagram-state="shown"] > pre,
+    .codeBlock[data-diagram-state="source"] > [data-diagram] {
+        display: none;
+    }
+
+    .diagram {
+        display: flex;
+        justify-content: center;
+        overflow-x: auto;
+        padding: 16px;
+        background: var(--backgroundColorA);
+
+        svg {
+            height: auto;
+        }
+    }
+
+    /* While the author types, the last drawing stays, faded, until the new one
+       is ready. */
+    [data-diagram][data-stale] {
+        opacity: 0.5;
+    }
+
+    .diagramError {
+        padding: 10px 14px 14px;
+        border-top: 1px solid var(--forum-code-border);
+        background: var(--backgroundColorCAlert);
+        color: var(--textColorCAlert);
+        font-size: 14px;
+
+        p {
+            margin-bottom: 6px;
+            font-weight: 600;
+        }
+
+        pre {
+            white-space: pre-wrap;
+            font-size: 13px;
+            color: inherit;
+        }
+    }
+
+    .diagramToggle {
+        margin-inline-start: auto;
+        padding: 4px 8px;
+        border-radius: 6px;
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--textColor6);
+
+        &:hover {
+            background: var(--backgroundColorA);
+            color: var(--colorPurpleToBrightPurple);
+        }
+
+        &:focus {
+            outline: none;
+        }
+
+        &:focus-visible {
+            outline: 2px solid var(--colorPurpleToBrightPurple);
+        }
+    }
+}

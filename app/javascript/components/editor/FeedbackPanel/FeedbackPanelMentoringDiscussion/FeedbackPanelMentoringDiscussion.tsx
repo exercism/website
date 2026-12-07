@@ -42,7 +42,7 @@ export function MentoringDiscussion({
                 i18nKey="feedbackPanelMentoringDiscussion.feedbackPanelMentoringDiscussion.latestCodeReviewSessionDescription"
                 ns="components/editor/FeedbackPanel"
                 components={{
-                  link: (
+                  mentoringLink: (
                     <a
                       href="mentor_discussions"
                       className="font-semibold text-blue"

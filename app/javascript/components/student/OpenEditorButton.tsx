@@ -134,7 +134,7 @@ const DropdownPanel = ({
           ns="components/student/OpenEditorButton.tsx"
           i18nKey="openEditor.firstTimeUsingSetup"
           components={{
-            link: <a href={links.local} target="_blank" rel="noreferrer" />,
+            docsLink: <a href={links.local} target="_blank" rel="noreferrer" />,
           }}
         />
       </p>

@@ -7,7 +7,7 @@ export default {
   'insiderBenefits.thanksForBeingInsider':
     'Thanks for being an Exercism Insider! Here are some extra settings exclusively for you.',
   'insiderBenefits.eligibleToJoin':
-    "You're eligible to join Insiders. <link>Get started here.</link>",
+    "You're eligible to join Insiders. <insidersLink>Get started here.</insidersLink>",
   'insiderBenefits.exclusiveOptions':
     'These are exclusive options for Exercism Insiders.',
   'insiderBenefits.donateToExercism':

@@ -11,7 +11,7 @@ export default {
   'openEditor.exerciseNotAvailable':
     'This exercise is not available using the online editor.',
   'openEditor.firstTimeUsingSetup':
-    'First time using our local setup? Read our <link>guide to solving exercises locally</link> to understand the flow and install Exercism locally. Then come back here and use the command above to start the exercise.',
+    'First time using our local setup? Read our <docsLink>guide to solving exercises locally</docsLink> to understand the flow and install Exercism locally. Then come back here and use the command above to start the exercise.',
   'openEditor.onlineEditorNotAvailable':
     'The online editor is not available for this exercise. Solve this exercise locally and submit it via the CLI.',
   'openEditor.clickArrowForMoreInfo':

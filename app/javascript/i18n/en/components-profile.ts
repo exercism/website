@@ -31,5 +31,5 @@ export default {
   'testimonialsSummary.testimonials': 'Testimonials',
   'testimonialsSummary.mentoredBy': 'Mentored by',
   'testimonialsSummary.exerciseInTrack':
-    '<exercise>{{exercise}}</exercise> in <track>{{track}}</track>',
+    '<exercise>{{exercise}}</exercise> in <trackName>{{track}}</trackName>',
 }

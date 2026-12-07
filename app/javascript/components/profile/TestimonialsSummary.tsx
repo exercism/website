@@ -122,7 +122,7 @@ export default function TestimonialsSummary({
                         }}
                         components={{
                           exercise: <strong />,
-                          track: <strong />,
+                          trackName: <strong />,
                         }}
                       />
                     </div>

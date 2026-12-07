@@ -16,6 +16,8 @@ class User::DetermineRateLimitMultiplier
   SUPER_TRUSTED = 5
   CACHE_EXPIRY = 10.minutes
 
+  # We might already have the user or not. We always need the user_id, but only want the user in some branches,
+  # so we have some slightly awkward indirection here with this manual setting and found_user later.
   initialize_with user: nil, user_id: nil do
     @user_id ||= user&.id
   end

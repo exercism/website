@@ -1,3 +1,7 @@
+# System tests share one downloads folder and drive Chrome, so they run in
+# one process unless PARALLEL_WORKERS says otherwise.
+ENV["PARALLEL_WORKERS"] ||= "1"
+
 require "test_helper"
 require_relative "./support/websockets_helpers"
 require_relative "./support/capybara_helpers"

@@ -557,6 +557,10 @@ class Github::PullRequest::SyncRepoTest < ActiveSupport::TestCase
   end
 
   test "waits for rate limit to reset if rate limit was reached while fetching" do
+    # resetAt drops the fraction of a second, so the wait can be up to a
+    # second shorter than 5 seconds after the test starts.
+    start = Time.now.utc
+
     first_response = {
       data: {
         repository: {
@@ -632,7 +636,7 @@ class Github::PullRequest::SyncRepoTest < ActiveSupport::TestCase
         },
         rateLimit: {
           remaining: 0,
-          resetAt: 5.seconds.from_now.utc.iso8601
+          resetAt: (start + 5.seconds).iso8601
         }
       }
     }
@@ -688,10 +692,9 @@ class Github::PullRequest::SyncRepoTest < ActiveSupport::TestCase
       with { |request| request.body.include?("after: \\\"Y3Vyc29yOnYyOpK5MjAxOS0wMS0yMVQxNDo0OTo0MCswMTowMM4Orjsp\\\"") }.
       to_return(status: 200, body: second_response.to_json, headers: { 'Content-Type': 'application/json' })
 
-    start = Time.now.utc
     Github::PullRequest::SyncRepo.('exercism/ruby')
     elapsed = Time.now.utc - start
 
-    assert elapsed > 5.seconds
+    assert elapsed >= 4.seconds
   end
 end

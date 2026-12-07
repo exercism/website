@@ -60,17 +60,12 @@ class Inertia::Page
     def canonical_url(route_helper = nil, &block) = self.declared_canonical_url = block || route_helper
   end
 
-  def component
-    self.class.declared_component || raise(MissingDeclarationError, "#{self.class.name} must declare its component")
-  end
+  def component = self.class.declared_component
 
   def stylesheets = Array(self.class.declared_stylesheets)
   def site_chrome? = self.class.declared_site_chrome
 
-  def access
-    self.class.declared_access ||
-      raise(MissingDeclarationError, "#{self.class.name} must declare access :public or access :private")
-  end
+  def access = self.class.declared_access
 
   def public? = access == :public
 
@@ -96,8 +91,8 @@ class Inertia::Page
   # The renderer hands the page the view context, as Rails does for a
   # ViewComponent, and gets back the arguments for inertia_rails' renderer.
   def render_in(view_context)
+    validate_declarations!
     @view_context = view_context
-    access # raises if the page hasn't declared it
 
     {
       inertia: component,
@@ -108,6 +103,11 @@ class Inertia::Page
   end
 
   private
+  def validate_declarations!
+    raise MissingDeclarationError, "#{self.class.name} must declare its component" unless component
+    raise MissingDeclarationError, "#{self.class.name} must declare access :public or access :private" unless access
+  end
+
   # The view context, for route helpers and the meta tag helpers
   def helpers = @view_context
 

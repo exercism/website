@@ -57,13 +57,13 @@ class Inertia::PageTest < ActiveSupport::TestCase
   end
 
   test "a page without a component raises" do
-    assert_raises(Inertia::Page::MissingDeclarationError) { Class.new(Inertia::Page).new.component }
+    assert_raises(Inertia::Page::MissingDeclarationError) { Class.new(Inertia::Page).new.render_in(nil) }
   end
 
   test "a page without access raises" do
     page = Class.new(Inertia::Page) { component "TestPages/Show" }.new
 
-    error = assert_raises(Inertia::Page::MissingDeclarationError) { page.public? }
+    error = assert_raises(Inertia::Page::MissingDeclarationError) { page.render_in(nil) }
     assert_includes error.message, "access :public or access :private"
   end
 

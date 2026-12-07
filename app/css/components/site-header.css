@@ -18,117 +18,143 @@ body.devise {
 
 body.keyboard-navigation .nav-element:hover .nav-element-dropdown,
 body.keyboard-navigation .nav-element:hover .arrow {
-    @apply !hidden;
+    display: none !important;
 }
 
+/* The header lines up with the page below it: its container is the page's
+ * own width (1440px at most, with 32px side padding on wide screens). */
 #site-header {
-    @apply bg-backgroundColorA border-b-1 border-borderColor7;
-    @apply sticky top-0;
-    @apply lg:static;
-
+    position: sticky;
+    top: 0;
     /* This is needed to raise the menu above other components */
-    @apply z-menu;
+    z-index: 40;
+    border-bottom: 1px solid var(--borderColorSiteHeader);
+    background: var(--backgroundColorA);
+
+    @media (min-width: 1024px) {
+        position: static;
+    }
 
     & .announcement-bar {
-        @apply py-8;
-        @apply text-aliceBlue font-semibold text-16 leading-160 text-center;
+        display: none;
+        padding: 8px 0;
         background: var(--backgroundColorAnnouncementBar);
-        & strong {
-            @apply text-lightGold mx-4 font-semibold;
-            @apply underline;
+        font-size: 16px;
+        font-weight: 600;
+        line-height: 1.6;
+        color: #f0f3f9;
+        text-align: center;
+
+        @media (min-width: 768px) {
+            display: block;
         }
 
-        .lg-container {
-            @apply flex md:flex-row flex-col justify-center items-center;
-            .text-container {
-                @apply sm:flex flex-row;
-            }
-            .c-icon {
-                @apply sm:block hidden me-8;
-                filter: none !important;
-                height: 24px;
-                width: 24px;
+        & .emoji {
+            margin-inline-end: 6px;
+        }
+
+        & strong {
+            margin: 0 4px;
+            font-weight: 600;
+            color: #ffd38f;
+            text-decoration: underline;
+        }
+
+        & .lg-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+
+            @media (min-width: 768px) {
+                flex-direction: row;
             }
         }
     }
 
     & .container {
-        /* Should be py-12 when other components have been added */
-        @apply flex items-center;
-        height: 64px;
+        display: flex;
+        align-items: center;
+        height: 60px;
     }
 
     & .exercism-link {
-        /* todo remove this */
-        @apply flex items-center gap-6;
-        @apply me-32 flex-shrink-0;
-        @apply max-w-[45px] sm:max-w-[unset] lg:max-w-[32px] xl:max-w-[unset];
+        display: flex;
+        flex-shrink: 0;
+        align-items: center;
+        max-width: 45px;
+        margin-inline-end: 28px;
         overflow: hidden;
 
         & .c-icon {
-            @apply filter-textColor1;
-            height: 35px;
             width: 194px;
+            height: 35px;
+            filter: var(--textColor1-filter);
         }
 
-        @screen sm {
+        @media (min-width: 640px) {
+            max-width: none;
+
             & .c-icon {
-                height: 24px;
-                width: 133px;
+                width: 144px;
+                height: 26px;
             }
+        }
+
+        /* Between these widths the nav needs the room, so only the logo's
+         * face shows. */
+        @media (min-width: 1024px) and (max-width: 1279px) {
+            max-width: 32px;
         }
     }
 
     & .docs-search {
-        @apply hidden;
+        display: none;
+        flex-grow: 1;
 
-        @apply flex-grow;
         & input {
-            @apply bg-backgroundColorA;
-            @apply border-1 border-buttonBorderColor2;
             width: 100%;
             max-width: 540px;
+            border: 1px solid var(--buttonBorderColor2);
+            background: var(--backgroundColorA);
         }
     }
 
     & nav {
-        @apply hidden;
-        @apply lg:block lg:me-16;
+        display: none;
+        align-self: stretch;
 
-        & ul {
-            @apply flex items-center;
+        @media (min-width: 1024px) {
+            display: block;
+            margin-inline-end: 16px;
         }
 
-        & li {
-            &.selected {
-                & a {
-                    @apply text-textColor2;
-                }
-            }
+        & > ul {
+            display: flex;
+            align-items: stretch;
+            gap: 26px;
+            height: 100%;
         }
-    }
-
-    & nav.signed-in {
-        @apply flex-grow;
-    }
-
-    & nav.signed-out {
-        @apply me-auto;
     }
 
     & .user-section {
-        @apply flex justify-end items-center;
-        @apply ms-auto;
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        gap: 28px;
+        margin-inline-start: auto;
 
         & .new-testimonial,
         & .new-badge {
+            display: none;
             width: 28px;
             height: 28px;
-            @apply me-36;
             background-position: center center;
             background-repeat: no-repeat;
 
-            @apply hidden sm:block;
+            @media (min-width: 640px) {
+                display: block;
+            }
         }
         & .new-testimonial {
             background-image: var(--newTestimonialIcon);
@@ -136,140 +162,205 @@ body.keyboard-navigation .nav-element:hover .arrow {
         & .new-badge {
             background-image: var(--newBadgeIcon);
         }
-        /* The skeleton stands in for the bell until it loads, so it
-         * shares the bell's spacing here and below. */
-        & .c-notification,
-        & .c-notification-skeleton {
-            @apply ms-8 me-48;
+
+        /* Phones and tablets show no main nav, and the switch goes with it. */
+        & .c-react-wrapper-common-theme-toggle-button {
+            display: none;
+
+            @media (min-width: 1024px) {
+                display: block;
+            }
         }
+
         & .c-react-wrapper-dropdowns-reputation {
-            @apply hidden xl:block lg:me-48;
+            display: none;
+
+            @media (min-width: 1280px) {
+                display: block;
+            }
         }
+
+        /* Holds the space for the avatar and menu button until they load. */
         & .c-react-wrapper-dropdowns-dropdown {
-            min-width: 74px;
+            min-width: 78px;
         }
     }
+
+    /* The avatar and the menu dots are one button. The dots sit in their own
+     * small box, which lights up on hover and while the menu is open. */
     & .user-menu {
-        @apply flex items-center;
+        position: relative;
+        isolation: isolate;
+        display: flex;
+        align-items: center;
+        gap: 14px;
 
         & .c-avatar {
-            height: 42px;
-            width: 42px;
-
-            @apply me-16;
-            box-shadow: 0px 4px 16px 0px rgba(var(--shadowColorMain), 0.3);
+            width: 36px;
+            height: 36px;
         }
+
         & .c-icon {
-            height: 16px;
-            width: 16px;
-            @apply filter-textColor6;
+            box-sizing: border-box;
+            width: 28px;
+            height: 36px;
+            padding: 8px 4px;
+            filter: var(--textColor6-filter);
+        }
+
+        /* The box behind the dots. It can't be the icon's own background,
+         * because the icon's colour filter would recolour it too. */
+        &:after {
+            position: absolute;
+            inset-inline-end: 0;
+            top: 50%;
+            z-index: -1;
+            width: 28px;
+            height: 36px;
+            margin-top: -18px;
+            border-radius: 8px;
+            content: "";
+        }
+
+        &:hover:after,
+        &[aria-expanded="true"]:after {
+            background: var(--backgroundColorSiteHeaderMenuButtonHover);
         }
     }
+
     /* Only the phone layout shows it, further down. */
     & .dropdown-close {
-        @apply hidden;
+        display: none;
     }
+
     & .user-menu-dropdown,
     & .explore-menu-dropdown {
-        @apply bg-backgroundColorA shadow-lg rounded-8;
-        @apply px-16 pb-20;
+        padding: 8px;
+        border-radius: 8px;
+        background: var(--backgroundColorSiteHeaderMenu);
+        box-shadow: var(--box-shadow-site-header-menu);
 
         & li.site-link {
-            @apply xl:hidden;
+            @media (min-width: 1280px) {
+                display: none;
+            }
         }
 
         & li.new {
             & a:after {
-                /* text-14px + pt-6 + pb-6 */
+                /* 14px text with 6px padding above and below */
+                display: flex;
+                align-items: center;
                 height: 26px;
+                margin-inline-start: 8px;
+                padding-block: 6px;
+                padding-inline: 24px 8px;
+                border-radius: 100px;
+                background: #fff3e1 url("icons/sparkle-warning.svg") no-repeat
+                    8px center;
+                background-size: 12px;
                 content: "New";
-                @apply bg-[url("icons/sparkle-warning.svg")] bg-[length:12px] bg-no-repeat bg-[8px_center];
-                /* most of this is copied from site_header.rb L70 */
-                /* ps-24 = ps-8 + bg-size 12px + me-4 */
-                @apply ms-8 text-warning bg-lightOrange py-6 pe-8 ps-24 rounded-100 font-semibold text-[13px] flex items-center;
+                font-size: 13px;
+                font-weight: 600;
+                color: #e48900;
             }
         }
 
         & li.opt {
             & a,
             form.button_to button {
-                @apply flex;
-                @apply text-textColor6 font-medium;
-                @apply text-16 leading-huge;
-                @apply bg-backgroundColorA;
+                display: flex;
+                padding: 8px 16px;
+                border-radius: 8px;
+                font-size: 16px;
+                font-weight: 400;
+                line-height: 1.5;
+                color: var(--textColor5);
+
                 &:hover {
-                    @apply bg-backgroundColorD;
-                    @apply text-textColor5;
+                    background: var(--backgroundColorSiteHeaderMenuItemHover);
                 }
             }
         }
     }
+
     & .user-menu-dropdown {
         min-width: 350px;
         max-height: calc(100vh - 120px);
-        @apply overflow-y-auto;
+        overflow-y: auto;
 
         & li.profile {
             & a {
-                @apply flex items-center;
-                @apply py-12 mb-4;
+                display: flex;
+                align-items: center;
+                margin-bottom: 4px;
+                padding: 8px 16px 12px;
 
                 & .c-avatar {
-                    height: 42px;
                     width: 42px;
-
-                    @apply me-16;
-                    box-shadow: 0px 4px 16px 0px
-                        rgba(var(--shadowColorMain), 0.3);
+                    height: 42px;
+                    margin-inline-end: 16px;
                 }
                 & .info {
-                    @apply flex-grow min-w-0;
+                    flex-grow: 1;
+                    min-width: 0;
 
                     & .name {
-                        @apply text-18 leading-tight font-semibold text-textColor1;
+                        font-size: 18px;
+                        font-weight: 600;
+                        line-height: 1.25;
+                        color: var(--textColor1);
                         overflow-wrap: break-word;
                     }
                     & .handle {
-                        @apply text-16 leading-tight font-medium text-textColor6;
+                        font-size: 16px;
+                        font-weight: 500;
+                        line-height: 1.25;
+                        color: var(--textColor6);
                     }
                 }
                 /* Inline after the name, which is what the row opens, so a
                  * long name wraps and the icon follows its last word. */
                 & .c-icon {
-                    @apply inline-block w-[14px] h-[14px] ms-6;
-                    @apply filter-textColor6;
+                    display: inline-block;
+                    width: 14px;
+                    height: 14px;
+                    margin-inline-start: 6px;
+                    filter: var(--textColor6-filter);
                 }
             }
         }
 
         & li.opt {
-            & a,
             form.button_to button {
-                @apply px-12 py-4;
-                @apply lg:px-16 lg:py-8;
-            }
-            form.button_to button {
-                @apply w-100;
+                width: 100%;
             }
         }
 
+        /* A line under Donate splits the site links from the account links. */
         & li.site-link.donate {
-            @apply relative;
+            position: relative;
+            margin-bottom: 13px;
+
             &:after {
-                content: "";
-                @apply border-b-1 border-borderColor7;
+                position: absolute;
+                inset-inline: 8px;
+                bottom: -7px;
                 height: 1px;
-                bottom: -8px;
-                left: 0;
-                right: 0;
-                @apply absolute;
+                border-bottom: 1px solid var(--borderColorSiteHeader);
+                content: "";
             }
-            @apply mb-16;
         }
         & li.reputation {
-            @apply mb-20 xl:hidden;
+            margin-bottom: 12px;
+            padding: 0 16px;
+
+            @media (min-width: 1280px) {
+                display: none;
+            }
+
             & .c-primary-reputation {
-                @apply me-0;
+                margin-inline-end: 0;
             }
         }
 
@@ -277,105 +368,143 @@ body.keyboard-navigation .nav-element:hover .arrow {
          * behind a disclosure. Rows carry a flag and both names, matching the
          * picker on /settings/user_preferences. */
         & li.language {
-            @apply mt-8 pt-12;
-            @apply border-t-1 border-borderColor7;
-            @apply px-12 lg:px-16;
+            margin: 6px 8px 0;
+            padding-top: 12px;
+            border-top: 1px solid var(--borderColorSiteHeader);
 
             & .language-flag {
-                @apply flex-shrink-0 rounded-3;
+                flex-shrink: 0;
                 width: 24px;
                 height: 17px;
+                border-radius: 3px;
                 object-fit: cover;
                 box-shadow: inset 0 0 0 1px rgba(var(--shadowColorMain), 0.2);
             }
 
             & .language-names {
-                @apply flex flex-col min-w-0 text-start leading-130;
+                display: flex;
+                flex-direction: column;
+                min-width: 0;
+                line-height: 1.3;
+                text-align: start;
             }
 
             & .language-native {
-                @apply text-15 font-medium text-textColor1 truncate;
+                overflow: hidden;
+                font-size: 15px;
+                font-weight: 500;
+                color: var(--textColor1);
+                white-space: nowrap;
+                text-overflow: ellipsis;
             }
 
             & .language-english {
-                @apply text-13 text-textColor6 truncate;
+                overflow: hidden;
+                font-size: 13px;
+                color: var(--textColor6);
+                white-space: nowrap;
+                text-overflow: ellipsis;
             }
 
             & .language-switcher {
-                @apply relative;
+                position: relative;
             }
 
             & .language-current {
-                @apply flex items-center gap-10 cursor-pointer select-none;
-                @apply py-8 px-10 rounded-8;
-                @apply border-1 border-borderColor6 bg-backgroundColorA;
+                display: flex;
+                align-items: center;
+                gap: 10px;
+                padding: 8px 10px;
+                border: 1px solid var(--borderColor6);
+                border-radius: 8px;
+                background: var(--backgroundColorA);
+                cursor: pointer;
+                user-select: none;
 
                 &::-webkit-details-marker {
-                    @apply hidden;
+                    display: none;
                 }
 
                 &:hover {
-                    @apply bg-backgroundColorD;
+                    background: var(--backgroundColorD);
                 }
 
                 & > .language-chevron {
-                    @apply ms-auto flex-shrink-0 w-[10px] h-[10px];
-                    @apply filter-textColor6;
+                    flex-shrink: 0;
+                    width: 10px;
+                    height: 10px;
+                    margin-inline-start: auto;
+                    filter: var(--textColor6-filter);
                 }
             }
 
             /* Opens upwards: the switcher sits at the bottom of a menu that is
              * itself anchored to the header. */
             & .language-switcher[open] > .language-panel {
-                @apply absolute start-0 end-0 z-dropdown;
+                position: absolute;
+                inset-inline: 0;
                 bottom: 100%;
-                margin-bottom: 6px;
-                @apply p-6 overflow-y-auto;
-                @apply bg-backgroundColorA rounded-12 shadow-lg border-1 border-borderColor6;
+                z-index: 50;
                 max-height: 264px;
+                margin-bottom: 6px;
+                padding: 6px;
+                overflow-y: auto;
+                border: 1px solid var(--borderColor6);
+                border-radius: 12px;
+                background: var(--backgroundColorA);
+                box-shadow: var(--box-shadow-lg);
             }
 
             & .language-group {
-                @apply list-none;
+                list-style: none;
             }
 
             & .language-form {
-                @apply w-100;
+                width: 100%;
             }
 
             & .language-option {
-                @apply flex items-center gap-10 w-100 text-start;
-                @apply px-10 py-8 rounded-8;
+                display: flex;
+                align-items: center;
+                gap: 10px;
+                width: 100%;
+                padding: 8px 10px;
+                border-radius: 8px;
+                text-align: start;
             }
 
             & button.language-option:hover {
-                @apply bg-backgroundColorD;
+                background: var(--backgroundColorD);
             }
 
             & .language-option[aria-current="true"] {
-                @apply bg-purpleHover;
+                background: #f2f0fc;
 
                 & .language-native {
-                    @apply text-purple;
+                    color: #604fcd;
                 }
             }
 
             & .language-check {
-                @apply ms-auto flex-shrink-0 w-[18px] h-[18px];
+                flex-shrink: 0;
+                width: 18px;
+                height: 18px;
+                margin-inline-start: auto;
                 filter: var(--purple-filter);
             }
         }
 
         .theme-dark & li.language .language-option[aria-current="true"] {
-            @apply bg-purpleDarkened;
+            background: #3b2a93;
 
             & .language-native {
-                @apply text-brightPurple;
+                color: #a9a0e4;
             }
         }
 
         @media screen and (max-width: 1279px) {
-            @apply flex flex-col;
+            display: flex;
+            flex-direction: column;
 
             & li.profile {
                 order: -3;
@@ -385,11 +514,12 @@ body.keyboard-navigation .nav-element:hover .arrow {
             }
             & li.language {
                 order: -1;
-                @apply border-t-0 border-b-1 border-borderColor7;
                 margin-top: 0;
+                margin-bottom: 12px;
                 padding-top: 0;
-                padding-bottom: 20px;
-                margin-bottom: 20px;
+                padding-bottom: 12px;
+                border-top: 0;
+                border-bottom: 1px solid var(--borderColorSiteHeader);
 
                 /* The switcher now sits at the top of the menu, which is a
                  * scroll container, so a panel opening upwards would poke out
@@ -405,33 +535,34 @@ body.keyboard-navigation .nav-element:hover .arrow {
             }
         }
     }
+
     & .auth-buttons {
-        @apply flex items-center justify-end gap-8;
-        @apply ms-auto;
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        gap: 8px;
+        margin-inline-start: auto;
     }
     & .auth-buttons > a,
     & .explore-menu {
         height: 40px;
-        @apply text-15 lg:text-14;
-        @screen lg {
+        font-size: 15px;
+
+        @media (min-width: 1024px) {
             height: 32px;
+            font-size: 14px;
         }
     }
     & .explore-menu {
-        @apply px-16 ms-20;
-        @apply lg:hidden;
+        margin-inline-start: 20px;
+        padding: 0 16px;
+
+        @media (min-width: 1024px) {
+            display: none;
+        }
 
         & .c-icon {
             filter: var(--textColor2-filter);
-        }
-    }
-    & .explore-menu-dropdown {
-        @apply py-8;
-
-        & li.opt {
-            & a {
-                @apply px-16 py-8;
-            }
         }
     }
 
@@ -444,14 +575,17 @@ body.keyboard-navigation .nav-element:hover .arrow {
              * fixed in the corner while the list scrolls under it. */
             & + * {
                 position: fixed !important;
-                transform: none !important;
                 inset: 0px !important;
-                @apply flex;
+                display: flex;
+                transform: none !important;
 
                 & > ul {
-                    @apply w-100 h-100 overflow-y-auto;
+                    width: 100%;
                     min-width: 0;
+                    height: 100%;
                     max-height: none;
+                    padding: 16px 8px;
+                    overflow-y: auto;
                     border-radius: 0px !important;
                     box-shadow: none !important;
                     /* Scrolling to the end of the menu mustn't carry on
@@ -463,18 +597,28 @@ body.keyboard-navigation .nav-element:hover .arrow {
                  * with the menu rows' hover tint. The solid fill keeps it
                  * legible as the list scrolls under it. */
                 & > .dropdown-close {
-                    @apply flex items-center justify-center;
-                    @apply absolute top-12 end-12 z-overlay;
-                    @apply w-[44px] h-[44px] rounded-8;
-                    @apply bg-backgroundColorA;
+                    position: absolute;
+                    top: 12px;
+                    inset-inline-end: 12px;
+                    z-index: 10;
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                    width: 44px;
+                    height: 44px;
+                    border-radius: 8px;
+                    background: var(--backgroundColorSiteHeaderMenu);
 
                     &:hover {
-                        @apply bg-backgroundColorD;
+                        background: var(
+                            --backgroundColorSiteHeaderMenuItemHover
+                        );
                     }
 
                     & .c-icon {
-                        @apply w-[18px] h-[18px];
-                        @apply filter-textColor6;
+                        width: 18px;
+                        height: 18px;
+                        filter: var(--textColor6-filter);
                     }
                 }
             }
@@ -486,81 +630,57 @@ body.keyboard-navigation .nav-element:hover .arrow {
         }
 
         /* The bell, avatar and menu dots form one group at the end of the
-         * bar. The bell's wide desktop margin keeps it clear of the
-         * reputation badge, which phones don't show, and here it left the
-         * bell floating halfway along. The dots sit closer to the avatar
-         * than the bell does, since the two are one button. */
-        & .user-section .c-notification,
-        & .user-section .c-notification-skeleton {
-            @apply me-20;
+         * bar, a little closer together than on wider screens. */
+        & .user-section {
+            gap: 20px;
         }
-        & .user-menu .c-avatar {
-            @apply me-8;
+        & .user-menu {
+            gap: 8px;
         }
     }
     @media screen and (max-width: 410px) {
-        & .user-menu,
         & .explore-menu,
         & .auth-buttons > a {
-            @apply px-10 text-14;
+            padding: 0 10px;
+            font-size: 14px;
         }
         & .c-language-switcher > .toggle {
-            @apply px-8;
+            padding: 0 8px;
         }
-        & .user-menu,
         & .explore-menu {
-            @apply ms-12;
+            margin-inline-start: 12px;
         }
-        /* The menu button's own margin and padding now make the gap. */
-        & .user-section .c-notification,
-        & .user-section .c-notification-skeleton {
-            @apply me-0;
+        & .user-section {
+            gap: 12px;
         }
     }
     @media screen and (max-width: 340px) {
         & .exercism-link {
-            @apply hidden;
+            display: none;
         }
     }
 }
 
 body.controller-docs,
-body.namespace-docs {
-    @apply bg-backgroundColorB;
-
-    & #site-header {
-        @apply bg-backgroundColorA;
-        @apply border-0;
-
-        & .exercism-link {
-            @apply me-32;
-        }
-
-        & .docs-search {
-            /* TODO: Readd once implemented */
-            /* @apply block; */
-        }
-    }
-}
-
+body.namespace-docs,
 body.controller-about,
 body.namespace-about {
-    @apply bg-backgroundColorB;
+    background: var(--backgroundColorB);
 
     & #site-header {
-        @apply bg-backgroundColorA;
-        @apply border-0;
-
-        & .exercism-link {
-            @apply me-32;
-        }
+        border: 0;
+        background: var(--backgroundColorA);
     }
 }
 
 body:not(.controller-pages.action-index) {
     #site-header {
         .auth-buttons + .c-react-wrapper-dropdowns-dropdown {
-            @apply min-w-[135px] lg:min-w-[0];
+            min-width: 135px;
+
+            @media (min-width: 1024px) {
+                min-width: 0;
+            }
         }
     }
 }

@@ -28,7 +28,7 @@ module ViewComponents
       return html if user_signed_in?
 
       # Cache the header for signed-out users to improve performance
-      cache_key = "site-header-4/#{TranslationRepo.cache_key}"
+      cache_key = "site-header-5/#{TranslationRepo.cache_key}"
       Rails.cache.fetch(cache_key, expires_in: 1.day) do
         html
       end
@@ -51,9 +51,9 @@ module ViewComponents
       return tag.span("") if current_user.current_subscription
       return tag.span("") if current_user.donated_in_last_35_days?
 
-      link_to(Exercism::Routes.insiders_path, class: "announcement-bar md:block hidden") do
+      link_to(Exercism::Routes.insiders_path, class: "announcement-bar") do
         tag.div(class: "lg-container") do
-          tag.span("👋", class: 'emoji me-6') +
+          tag.span("👋", class: 'emoji') +
             tag.span(I18n.t("components.site_header.announcement_bar.donation_ask")) +
             tag.strong(I18n.t("components.site_header.announcement_bar.donation_ask_link_text"))
         end
@@ -61,9 +61,9 @@ module ViewComponents
     end
 
     def maintenance_announcement_bar
-      tag.div(class: "announcement-bar md:block hidden") do
+      tag.div(class: "announcement-bar") do
         tag.div(class: "lg-container") do
-          tag.span("⚠️", class: 'emoji me-6') +
+          tag.span("⚠️", class: 'emoji') +
             tag.span(I18n.t("components.site_header.announcement_bar.maintenance",
               count: Site::Settings.maintenance_banner_minutes))
         end
@@ -71,9 +71,9 @@ module ViewComponents
     end
 
     def jiki_announcement_bar
-      link_to(Jiki.url(medium: "announcement_bar"), class: "announcement-bar md:block hidden") do
+      link_to(Jiki.url(medium: "announcement_bar"), class: "announcement-bar") do
         tag.div(class: "lg-container") do
-          tag.span("👋", class: 'emoji me-6') +
+          tag.span("👋", class: 'emoji') +
             tag.span(I18n.t("components.site_header.announcement_bar.jiki")) +
             tag.strong(I18n.t("components.site_header.announcement_bar.jiki_link_text"))
         end
@@ -81,7 +81,7 @@ module ViewComponents
     end
 
     def logo
-      link_to Exercism::Routes.root_path, class: "exercism-link xl:block", "data-turbo-frame": "tf-main" do
+      link_to Exercism::Routes.root_path, class: "exercism-link", "data-turbo-frame": "tf-main" do
         icon("exercism-with-logo-black", "Exercism")
       end
     end
@@ -95,6 +95,7 @@ module ViewComponents
         tag.div(class: "user-section") do
           safe_join(
             [
+              ReactComponents::Common::ThemeToggleButton.new(user: current_user),
               new_testimonial_icon,
               new_badge_icon,
               ReactComponents::Dropdowns::Notifications.new(current_user).to_s,
@@ -119,8 +120,7 @@ module ViewComponents
               generic_nav(I18n.t("components.site_header.nav.more"), submenu: MORE_SUBMENU, offset: 0),
               generic_nav(I18n.t("components.site_header.nav.insiders"), path: Exercism::Routes.insiders_path, offset: 150,
                 has_view: true, view: (current_user&.insider? ? nil : :insiders),
-                css_class: "insiders"),
-              ReactComponents::Common::ThemeToggleButton.new(user: current_user)
+                css_class: "insiders")
             ]
           )
         end

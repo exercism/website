@@ -19,6 +19,12 @@ The forum's PRs are merged into this branch. Each one adds what needs checking b
 
 ## Discourse import
 
+- After a trial import, open `/forum` (`pages/Forum/Threads/Index.tsx`) and check that the imported threads are listed in the right categories, with the right counts in the category cards, and that the track filter on Using Exercism shows the old `programming/<track>` topics.
+- Open some old threads at `/forum/t/<slug>/<id>`, using the same slug and id as on forum.exercism.org (`pages/Forum/Threads/Show.tsx`), including a long one with `/<post number>` on the end. Compare each with the original: the posts and their order, the authors, quotes (`utils/forum/post-quotes.ts`), `[details]` blocks, code blocks, emoji, images, the likes on each post (`components/forum/post/LikeButton.tsx`), the green answer and its box (`components/forum/thread/AnswerBox.tsx`), the "Edited" history (`components/forum/post/PostRevisionsModal.tsx`), and the numbers in "Thread at a glance" (`components/forum/thread/ThreadGlance.tsx`).
+- Check that threads by people who have deleted their Exercism account show the ghost user, that a closed Discourse topic is closed here, and that deleted posts show as placeholders.
+- Search for a few phrases from old threads at `/forum/search` (`pages/Forum/Search/Index.tsx`) and with the quick search box (`components/forum/layout/QuickSearch.tsx`).
+- As a moderator, check that unlisted and deleted Discourse topics show with the deleted notice, and that nothing from the bootcamp, staff or oss-management categories was imported.
+
 ## Flagging
 
 - As a user who can report (maturing or trusted, such as an Insider or someone with the staff role), open a thread with someone else's posts. Each of their posts has a flag button, and your own posts don't (`components/forum/post/PostActions.tsx`). Press it: a modal asks what's wrong, and "Something else" needs more info before Flag post works (`components/forum/post/FlagModal.tsx`). Send it, and the post is replaced by "This post is being checked by a moderator" (`components/forum/post/HiddenPostPlaceholder.tsx`). Reload the page, and it is still replaced, for you, for other users, for a moderator and signed out.

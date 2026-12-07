@@ -10,8 +10,6 @@
             padding: 24px;
         }
 
-        /* The labels fill the header's height, so the pointer can move
-         * straight down from a label into its menu. */
         .nav-element-label {
             padding: 0;
             font-size: 15px;
@@ -23,12 +21,6 @@
         &:hover .nav-element-label,
         &:focus-within .nav-element-label {
             color: var(--colorPurpleToBrightPurple);
-        }
-
-        & > .nav-element-link,
-        & > .nav-element-label,
-        & > .nav-element-link > .nav-element-label {
-            height: 100%;
         }
 
         .nav-element-link,

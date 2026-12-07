@@ -152,7 +152,9 @@ jobs:
       matrix: ${{ fromJson(needs.ruby-test-files.outputs.matrix) }}
 
     runs-on: ubuntu-24.04
-    timeout-minutes: 10
+    # A job takes about 2 minutes. If a test worker dies, the job will hang
+    # until this timeout cancels it.
+    timeout-minutes: 5
     steps:
       - name: Checkout code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1

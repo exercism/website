@@ -172,10 +172,10 @@ class ActiveSupport::TestCase
   include ActiveJob::TestHelper
   include ModerationHelpers
 
-  # Locally, tests run in 8 worker processes. CI runs each batch in one
-  # process. PARALLEL_WORKERS overrides both, for example
-  # PARALLEL_WORKERS=1 to run everything in one process.
-  parallelize(workers: ENV["EXERCISM_CI"] ? 1 : 8)
+  # Locally, tests run in 8 worker processes. CI runs each batch in 4, one
+  # for each CPU on a GitHub runner. PARALLEL_WORKERS overrides both, for
+  # example PARALLEL_WORKERS=1 to run everything in one process.
+  parallelize(workers: ENV["EXERCISM_CI"] ? 4 : 8)
 
   # Each worker gets its own database (created by Rails from db/schema.rb),
   # Redis namespace, git cache and S3 key prefix, so workers can't see each

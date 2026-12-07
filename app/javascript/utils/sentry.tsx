@@ -146,6 +146,67 @@ export function initSentry(): void {
       )
       if (isTurboFrameMissingError) return null
 
+      // Drop errors thrown by scripts that a network firewall or a translation
+      // service injects into the page (Check Point ZeroPhishing, Google Translate).
+      const INJECTED_SCRIPT_PATHS = [
+        'zerophishing',
+        '/zph/js/',
+        'translate.googleapis.com',
+      ]
+      const isInjectedScriptError = event.exception?.values?.some((ex) =>
+        ex.stacktrace?.frames?.some((frame) =>
+          INJECTED_SCRIPT_PATHS.some((path) =>
+            (frame.abs_path ?? frame.filename)?.includes(path)
+          )
+        )
+      )
+      if (isInjectedScriptError) return null
+
+      // Drop errors from in-app browsers, webviews and browser extensions. Each
+      // message names an object or script that our code never defines or calls:
+      // Facebook/Instagram (IABInnerFrame), Android and iOS webviews (Java bridge,
+      // WKWebView, nativeBridge, nativeIframe), crypto wallets (window.ethereum),
+      // the Transover extension, extension messaging ("Receiving end does not
+      // exist"), Safari autofill (_logicalFormForControl) and an extension that
+      // calls apiget.ru.
+      const FOREIGN_CODE_MESSAGES = [
+        'IABInnerFrame',
+        'Java bridge method invocation error',
+        'WKWebView API client did not respond',
+        'window.nativeBridge',
+        "Identifier 'nativeIframe' has already been declared",
+        'window.ethereum',
+        'mainWorldSdk is not defined',
+        "CustomElementRegistry.define: 'transover",
+        'Receiving end does not exist',
+        '_logicalFormForControl',
+        'apiget.ru',
+      ]
+      const isForeignCodeError = event.exception?.values?.some((ex) =>
+        FOREIGN_CODE_MESSAGES.some((message) => ex.value?.includes(message))
+      )
+      if (isForeignCodeError) return null
+
+      // Drop Safari's form of the removeChild error filtered above.
+      const isSafariRemoveChildError = event.exception?.values?.some(
+        (ex) =>
+          ex.type === 'NotFoundError' &&
+          ex.value === 'The object can not be found here.'
+      )
+      if (isSafariRemoveChildError) return null
+
+      // Drop reCAPTCHA's own timeouts, which happen inside Google's script.
+      const isRecaptchaTimeout = event.exception?.values?.some((ex) =>
+        ex.value?.startsWith('reCAPTCHA Timeout')
+      )
+      if (isRecaptchaTimeout) return null
+
+      // Drop the browser's harmless "ResizeObserver loop limit exceeded" notice.
+      const isResizeObserverNotice = event.exception?.values?.some((ex) =>
+        ex.value?.includes('ResizeObserver loop limit exceeded')
+      )
+      if (isResizeObserverNotice) return null
+
       const tag = document.querySelector<HTMLMetaElement>(
         'meta[name="user-id"]'
       )

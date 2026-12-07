@@ -39,3 +39,26 @@ class SentryActiveStorageFilterTest < ActiveSupport::TestCase
     stub(request: request)
   end
 end
+
+class SentryAdhocScriptFilterTest < ActiveSupport::TestCase
+  test "discards errors raised from a script in /tmp" do
+    exception = NoMethodError.new
+    exception.set_backtrace(["/tmp/plans2.rb:25:in '<main>'", "bin/rails:4:in '<main>'"])
+
+    assert_nil SENTRY_ADHOC_SCRIPT_FILTER.(stub, { exception: })
+  end
+
+  test "allows errors from the app" do
+    event = stub
+    exception = NoMethodError.new
+    exception.set_backtrace(["/opt/exercism/website/app/commands/user/destroy.rb:10:in 'call'"])
+
+    assert_equal event, SENTRY_ADHOC_SCRIPT_FILTER.(event, { exception: })
+  end
+
+  test "handles events with no exception in hint" do
+    event = stub
+
+    assert_equal event, SENTRY_ADHOC_SCRIPT_FILTER.(event, {})
+  end
+end

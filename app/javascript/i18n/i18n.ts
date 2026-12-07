@@ -63,12 +63,30 @@ if (!i18n.isInitialized) {
   })
 }
 
+// The browser caches a catalog for a year, so if it ever stores an empty copy
+// (an interrupted download, or a proxy that strips the body), every page in
+// that locale would fail. A second request with cache: 'reload' skips that copy.
+// If the body is still empty, something outside our control is blocking it,
+// and the page renders without the catalog.
+async function fetchCatalogBody(url: string): Promise<string> {
+  const body = await readBody(await fetch(url), url)
+  if (body.trim()) return body
+
+  return readBody(await fetch(url, { cache: 'reload' }), url)
+}
+
+function readBody(response: Response, url: string): Promise<string> {
+  if (!response.ok) throw new Error(`${response.status} for ${url}`)
+
+  return response.text()
+}
+
 async function loadCatalog(locale: string, url: string): Promise<void> {
   try {
-    const response = await fetch(url)
-    if (!response.ok) throw new Error(`${response.status} for ${url}`)
+    const body = await fetchCatalogBody(url)
+    if (!body.trim()) return
 
-    const catalog: Catalog = await response.json()
+    const catalog: Catalog = JSON.parse(body)
 
     // addResourceBundle merges, so keys removed upstream would live on without this
     Object.keys(i18n.getDataByLanguage(locale) || {}).forEach((ns) =>

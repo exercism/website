@@ -647,6 +647,23 @@ class SolutionTest < ActiveSupport::TestCase
     assert solution.out_of_date?
   end
 
+  test "effective git sha and slug are the exercise's when up to date" do
+    exercise = create :concept_exercise
+    solution = create :concept_solution, exercise:, git_sha: "old-sha", git_slug: "old-slug"
+
+    assert_equal exercise.git_sha, solution.effective_git_sha
+    assert_equal exercise.slug, solution.effective_git_slug
+  end
+
+  test "effective git sha and slug are the solution's own when out of date" do
+    exercise = create :concept_exercise
+    solution = create :concept_solution, exercise:, git_sha: "old-sha", git_slug: "old-slug",
+      git_important_files_hash: "old-hash"
+
+    assert_equal "old-sha", solution.effective_git_sha
+    assert_equal "old-slug", solution.effective_git_slug
+  end
+
   # test "tests and feedback statuses proxy to latest iteration" do
   #   solution = create :concept_solution
   #   create :iteration, solution: solution

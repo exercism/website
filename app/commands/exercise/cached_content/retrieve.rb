@@ -48,7 +48,7 @@ class Exercise::CachedContent::Retrieve
 
   def cache_key
     uuid = exercise.uuid
-    sha = solution ? solution.git_sha : exercise.git_sha
+    sha = solution ? solution.effective_git_sha : exercise.git_sha
     "exercise-content/#{uuid[0, 2]}/#{uuid[2, 2]}/#{uuid}/#{sha}.json"
   end
 end

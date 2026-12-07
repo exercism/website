@@ -116,18 +116,12 @@ class Exercise < ApplicationRecord
   end
 
   before_update do
-    self.git_important_files_hash = Git::GenerateHashForImportantExerciseFiles.(self) if git_sha_changed?
+    self.git_important_files_hash = Exercise::DetermineGitImportantFilesHash.(self) if git_sha_changed?
   end
 
   after_update_commit do
-    if saved_changes.include?('git_important_files_hash')
-      Exercise::ProcessGitImportantFilesChanged.defer(
-        self,
-        previous_changes['git_important_files_hash'][0],
-        previous_changes.dig('git_sha', 0) || git_sha,
-        previous_changes.dig('slug', 0) || slug
-      )
-    end
+    # The hash only changes when solutions need their tests re-running.
+    Exercise::QueueSolutionHeadTestRuns.defer(self) if saved_changes.include?('git_important_files_hash')
 
     Submission::Representation::TriggerRerunsForExercise.defer(self) if saved_changes.key?("representer_version")
   end

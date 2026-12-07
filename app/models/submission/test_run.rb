@@ -25,13 +25,7 @@ class Submission::TestRun < ApplicationRecord
 
     self.git_sha = submission.git_sha if self.git_sha.blank?
 
-    # We don't want to just copy this from the submission as we
-    # might be creating a HEAD run.
-    if self.git_important_files_hash.blank?
-      self.git_important_files_hash = Git::GenerateHashForImportantExerciseFiles.(
-        exercise, git_sha: self.git_sha
-      )
-    end
+    self.git_important_files_hash = determine_git_important_files_hash if self.git_important_files_hash.blank?
   end
 
   before_validation on: :create do
@@ -62,6 +56,17 @@ class Submission::TestRun < ApplicationRecord
   end
 
   private
+  # A submission or exercise can hold a hash that was kept from an earlier
+  # commit, so we take the hash from whichever of them this run's sha belongs
+  # to. We only work it out from the files for a run against some other sha
+  # (for example a head run that finishes after the exercise has moved on).
+  def determine_git_important_files_hash
+    return submission.git_important_files_hash if git_sha == submission.git_sha
+    return exercise.git_important_files_hash if git_sha == exercise.git_sha
+
+    Git::GenerateHashForImportantExerciseFiles.(exercise, git_sha:)
+  end
+
   def raw_results
     HashWithIndifferentAccess.new(super)
   end

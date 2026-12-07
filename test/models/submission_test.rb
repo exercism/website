@@ -36,6 +36,27 @@ class SubmissionTest < ActiveSupport::TestCase
     assert_equal solution.git_important_files_hash, submission.git_important_files_hash
   end
 
+  test "submissions to an up-to-date solution get the exercise's git sha and slug" do
+    exercise = create :concept_exercise
+    solution = create :concept_solution, exercise:, git_sha: "old-sha", git_slug: "old-slug"
+    submission = create(:submission, solution:)
+
+    assert_equal exercise.git_sha, submission.git_sha
+    assert_equal exercise.slug, submission.git_slug
+    assert_equal exercise.git_important_files_hash, submission.git_important_files_hash
+  end
+
+  test "submissions to an out-of-date solution get the solution's git data" do
+    exercise = create :concept_exercise
+    solution = create :concept_solution, exercise:, git_sha: "old-sha", git_slug: "old-slug",
+      git_important_files_hash: "old-hash"
+    submission = create(:submission, solution:)
+
+    assert_equal "old-sha", submission.git_sha
+    assert_equal "old-slug", submission.git_slug
+    assert_equal "old-hash", submission.git_important_files_hash
+  end
+
   test "correct test_runs are retrieved" do
     exercise_hash = "exercise-hash"
     submission_hash = "submission-hash"

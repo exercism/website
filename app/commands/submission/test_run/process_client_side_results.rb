@@ -23,7 +23,7 @@ class Submission::TestRun::ProcessClientSideResults
 
     delegate :uuid, to: :submission, prefix: true
     def execution_status = 200
-    def source = { "exercise_git_sha" => submission.solution.git_sha }
+    def source = { "exercise_git_sha" => submission.git_sha }
     def execution_output = { "results.json" => test_results_json }
   end
 end

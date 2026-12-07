@@ -221,6 +221,31 @@ class Submission::TestRunTest < ActiveSupport::TestCase
     refute_equal old_hash, bob.git_important_files_hash
   end
 
+  test "a head run takes the exercise's hash, even if the files hash differently" do
+    # The exercise kept this hash through a commit that didn't need tests re-running
+    bob = create :practice_exercise, slug: :bob, git_important_files_hash: "kept-hash"
+    solution = create :practice_solution, exercise: bob, git_sha: "old-sha"
+    submission = create :submission, solution:, git_sha: "old-sha"
+
+    test_run = create(:submission_test_run, git_sha: bob.git_sha, submission:)
+
+    assert_equal "kept-hash", test_run.git_important_files_hash
+    assert_equal test_run, submission.head_test_run
+  end
+
+  test "a submission's own run takes the submission's hash" do
+    bob = create :practice_exercise, slug: :bob
+    solution = create :practice_solution, exercise: bob
+    submission = create :submission, solution:, git_important_files_hash: "kept-hash"
+    bob.update_columns(git_sha: "e333c0137fd8faaf519bc606fb510f9d5411482c", git_important_files_hash: "newer-hash")
+
+    test_run = create(:submission_test_run, submission:)
+
+    assert_equal submission.git_sha, test_run.git_sha
+    assert_equal "kept-hash", test_run.git_important_files_hash
+    assert_equal test_run, submission.test_run
+  end
+
   # TODO: - Add a test for if the raw_results is empty
 
   test "track: inferred from submission" do

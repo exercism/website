@@ -266,7 +266,7 @@ class TestRunnerFlowTest < ActionDispatch::IntegrationTest
     assert_equal :passed, solution.published_iteration_head_tests_status
   end
 
-  test "honours [no important files changed] and auto-updates" do
+  test "honours [no important files changed] and keeps solutions up to date" do
     # Stub things we don't care about here
     Iteration::GenerateSnippet.any_instance.stubs(:call)
     Solution::UpdateNumLoc.any_instance.stubs(:call)
@@ -281,7 +281,6 @@ class TestRunnerFlowTest < ActionDispatch::IntegrationTest
     old_git_important_files_hash = "6a0ca80a08e8451991e09a2483ddceb0f698b21a"
 
     git_sha = "cfd8cf31bb9c90fd9160c82db69556a47f7c2a54"
-    git_important_files_hash = "cb8f62b17f71f9c95d1753ec542c186a3cc6a08e"
 
     exercise = create :practice_exercise, slug: exercise_slug, git_sha: old_git_sha,
       git_important_files_hash: old_git_important_files_hash
@@ -320,20 +319,25 @@ class TestRunnerFlowTest < ActionDispatch::IntegrationTest
     # This should explicitly not get called.
     ToolingJob::Create.expects(:call).never
 
-    exercise.update!(git_sha:, git_important_files_hash:)
+    exercise.update!(git_sha:)
     perform_enqueued_jobs
     solution.reload
     submission.reload
 
-    # Everything should be updated
+    # The exercise moves to the new sha but keeps its hash,
+    # so nothing else needs to change to stay up to date.
     assert_equal git_sha, exercise.git_sha
-    assert_equal git_sha, solution.git_sha
-    assert_equal git_sha, submission.git_sha
-    assert_equal git_sha, submission.test_run.git_sha
-    assert_equal git_important_files_hash, exercise.git_important_files_hash
-    assert_equal git_important_files_hash, solution.git_important_files_hash
-    assert_equal git_important_files_hash, submission.git_important_files_hash
-    assert_equal git_important_files_hash, submission.test_run.git_important_files_hash
+    assert_equal old_git_important_files_hash, exercise.git_important_files_hash
+    assert_equal old_git_sha, solution.git_sha
+    assert_equal old_git_sha, submission.git_sha
+    assert_equal old_git_important_files_hash, solution.git_important_files_hash
+    assert_equal old_git_important_files_hash, submission.git_important_files_hash
+    assert_equal old_git_important_files_hash, submission.test_run.git_important_files_hash
+    refute solution.out_of_date?
+    assert_equal submission.test_run, submission.head_test_run
+
+    # The solution now uses the exercise's latest files
+    assert_equal git_sha, solution.effective_git_sha
 
     # The tests should be as they were without a test run being created
     assert_equal 'passed', submission.tests_status

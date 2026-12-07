@@ -378,6 +378,62 @@ class RackAttackTest < Webhooks::BaseTestCase
     end
   end
 
+  test "trusted users with an API token get twice the API write limit" do
+    freeze_time do
+      setup_user(create(:user, moderation_status: :approved))
+
+      assert_api_write_limit 10, headers: @headers
+    end
+  end
+
+  test "supermentors, moderators and maintainers with an API token get five times the API write limit" do
+    %i[supermentor moderator maintainer].each do |role|
+      Rack::Attack.reset!
+
+      freeze_time do
+        setup_user(create(:user, roles: [role]))
+
+        assert_api_write_limit 25, headers: @headers
+      end
+    end
+  end
+
+  test "trusted users signed in through the session get twice the API write limit" do
+    freeze_time do
+      user = create :user, moderation_status: :approved
+      user.confirm
+      sign_in user
+
+      assert_api_write_limit 10
+    end
+  end
+
+  test "a forged user ID cookie gets no higher API write limit" do
+    trusted_user = create :user, roles: [:moderator]
+
+    freeze_time do
+      assert_api_write_limit 5, headers: { 'HTTP_COOKIE' => "_exercism_user_id=#{trusted_user.id}" }
+    end
+  end
+
+  test "an unknown API token gets no higher API write limit" do
+    create :user, roles: [:moderator]
+
+    freeze_time do
+      assert_api_write_limit 5, headers: { 'Authorization' => "Bearer not-a-real-token" }
+    end
+  end
+
+  def assert_api_write_limit(limit, headers: {})
+    limit.times do
+      put api_user_path, params: { user: {} }, headers:, as: :json
+      refute_equal 429, response.status
+    end
+
+    put api_user_path, params: { user: {} }, headers:, as: :json
+    assert_response :too_many_requests
+  end
+
   def crawler_headers(ip)
     { 'HTTP_CF_CONNECTING_IP' => ip }
   end

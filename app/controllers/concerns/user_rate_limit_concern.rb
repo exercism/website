@@ -7,7 +7,7 @@ module UserRateLimitConcern
     return unless user_signed_in?
 
     within = 1.minute
-    max = 60
+    max = 60 * User::DetermineRateLimitMultiplier.(current_user.id)
     key = "rate-limit:#{current_user.id}"
     count = Rails.cache.increment(key, 1, expires_in: within)
     return unless count && count > max

@@ -49,8 +49,42 @@ class Rack::Attack::Request
   # The _exercism_user_id cookie is set for every signed-in user (see
   # ApplicationController#set_user_id_cookie) and is the same signal our
   # Cloudflare cache rules use to bypass the cache for logged-in users.
+  # Anyone can set this cookie, so it must never raise a limit. Use user_id for that.
   def signed_in?
     cookies['_exercism_user_id'].present?
+  end
+
+  # Trusted users get higher limits (see User::DetermineRateLimitMultiplier).
+  def rate_limit_multiplier = User::DetermineRateLimitMultiplier.(user_id)
+
+  # The user comes from the API token, or else from the Rails session.
+  # A client can't forge either: a token has to exist in the database, and
+  # the session cookie is encrypted and signed by Rails.
+  # Rack::Attack runs after the session and Warden middleware, so the session is
+  # already in the env. Reading the user ID from it costs no query.
+  memoize
+  def user_id
+    return user_id_for_auth_token if http_auth_token.present?
+
+    session_user_id
+  end
+
+  # Warden stores the signed-in user in the session as [[id], salt].
+  def session_user_id
+    key = env['rack.session']&.[]('warden.user.user.key')
+    key.first.first if key.is_a?(Array) && key.first.is_a?(Array)
+  end
+
+  # The token is hashed for the cache key so that tokens aren't stored in the cache.
+  # Unknown tokens aren't cached, so made-up tokens can't fill the cache.
+  def user_id_for_auth_token
+    Rails.cache.fetch(
+      "rate-limit-token-user:#{Digest::SHA256.hexdigest(http_auth_token)}",
+      expires_in: User::DetermineRateLimitMultiplier::CACHE_EXPIRY,
+      skip_nil: true
+    ) do
+      User::AuthToken.active.where(token: http_auth_token).pick(:user_id)
+    end
   end
 end
 
@@ -127,7 +161,13 @@ Rack::Attack.throttle("API - GET solution files", limit: 20, period: 1.minute) d
   req.throttle_key
 end
 
-Rack::Attack.throttle("API - POST/PATCH/PUT/DELETE", limit: api_non_get_limit_proc, period: 1.minute) do |req|
+# Rack::Attack only works out the limit for requests that this throttle counts,
+# so only API writes pay for looking up the user's trust.
+api_non_get_limit_for_user_proc = proc do |req|
+  api_non_get_limit_proc.(req) * req.rate_limit_multiplier
+end
+
+Rack::Attack.throttle("API - POST/PATCH/PUT/DELETE", limit: api_non_get_limit_for_user_proc, period: 1.minute) do |req|
   # Sidekiq behaves differently with auth so we need this
   # else all sidekiq results will just fail
   next if req.normalised_path.starts_with?('/sidekiq')

@@ -35,6 +35,6 @@ export default {
   'feedbackPanelMentoringDiscussion.feedbackPanelMentoringDiscussion.loading':
     'Loading…',
   'feedbackPanelMentoringDiscussion.feedbackPanelMentoringDiscussion.latestCodeReviewSessionDescription':
-    'This is your latest code review session for this exercise. To continue the discussion, switch to <link>mentoring mode</link>.',
+    'This is your latest code review session for this exercise. To continue the discussion, switch to <mentoringLink>mentoring mode</mentoringLink>.',
   'feedbackDetail.automatedFeedback': 'Automated Feedback',
 }

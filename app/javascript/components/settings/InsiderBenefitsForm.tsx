@@ -145,7 +145,7 @@ export function InfoMessage({
           <Trans
             ns="components/settings/InsiderBenefitsForm.tsx"
             i18nKey="insiderBenefits.eligibleToJoin"
-            components={{ link: <a href={insidersPath} /> }}
+            components={{ insidersLink: <a href={insidersPath} /> }}
           />
         </p>
       )

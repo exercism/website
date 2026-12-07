@@ -8,7 +8,6 @@ module Components
     class EditSolutionTest < ApplicationSystemTestCase
       include CapybaraHelpers
       include CodeMirrorHelpers
-      include RedirectHelpers
 
       test "user submits code on broadcast timeout" do
         use_capybara_host do
@@ -36,7 +35,10 @@ module Components
 
           sleep(0.5)
           click_on "Continue without waiting"
-          wait_for_redirect
+          # The editor renders with Inertia, so this is a full page load and the
+          # loading overlay that wait_for_redirect looks for is gone too soon to
+          # see. assert_current_path waits for the new page itself.
+          assert_current_path Exercism::Routes.track_exercise_path(solution.track, solution.exercise)
           assert_text "Iteration 1"
         end
       end
@@ -67,7 +69,10 @@ module Components
 
           sleep(0.5)
           click_on "Continue without waiting"
-          wait_for_redirect
+          # The editor renders with Inertia, so this is a full page load and the
+          # loading overlay that wait_for_redirect looks for is gone too soon to
+          # see. assert_current_path waits for the new page itself.
+          assert_current_path Exercism::Routes.track_exercise_path(solution.track, solution.exercise)
           assert_text "Iteration 1"
         end
       end
@@ -94,7 +99,10 @@ module Components
 
           sleep(0.5)
           click_on "Continue without waiting"
-          wait_for_redirect
+          # The editor renders with Inertia, so this is a full page load and the
+          # loading overlay that wait_for_redirect looks for is gone too soon to
+          # see. assert_current_path waits for the new page itself.
+          assert_current_path Exercism::Routes.track_exercise_path(solution.track, solution.exercise)
           assert_text "Iteration 1"
         end
       end
@@ -127,7 +135,10 @@ module Components
 
           sleep(0.5)
           click_on "Continue without waiting"
-          wait_for_redirect
+          # The editor renders with Inertia, so this is a full page load and the
+          # loading overlay that wait_for_redirect looks for is gone too soon to
+          # see. assert_current_path waits for the new page itself.
+          assert_current_path Exercism::Routes.track_exercise_path(solution.track, solution.exercise)
           assert_text "Iteration 1"
         end
       end
@@ -409,7 +420,10 @@ module Components
           assert_text "Dig Deeper into Strings!"
           assert_text "Explore 14 different ways to solve Bob."
           click_on "Continue"
-          wait_for_redirect
+          # The editor renders with Inertia, so this is a full page load and the
+          # loading overlay that wait_for_redirect looks for is gone too soon to
+          # see. assert_current_path waits for the new page itself.
+          assert_current_path Exercism::Routes.track_exercise_path(solution.track, solution.exercise)
           assert_text "Iteration 1"
         end
       end

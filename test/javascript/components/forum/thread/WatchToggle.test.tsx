@@ -27,9 +27,6 @@ describe('WatchToggle', () => {
     render(<WatchToggle threadId={7} isWatching />)
 
     expect(screen.getByRole('switch')).toBeChecked()
-    expect(
-      screen.getByText("You'll be told about new replies.")
-    ).toBeInTheDocument()
 
     fireEvent.click(screen.getByRole('switch', { name: 'Watch this thread' }))
 

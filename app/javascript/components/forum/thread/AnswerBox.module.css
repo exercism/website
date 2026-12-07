@@ -5,15 +5,6 @@
     border-start-end-radius: 10px;
     border-end-end-radius: 10px;
     background: var(--forum-green-soft);
-    transition: background-color 0.15s ease-out;
-
-    &:hover {
-        background: color-mix(
-            in srgb,
-            var(--successColor) 18%,
-            var(--backgroundColorA)
-        );
-    }
 }
 
 .head {
@@ -29,38 +20,50 @@
     --solved-size: 20px;
 }
 
-.link {
+.head strong {
     font-weight: 600;
-    color: var(--colorPurpleToBrightPurple);
+}
 
-    &:hover {
-        text-decoration: underline;
+/* Who marked it, and the arrow. It gets a lighter green background when the
+   pointer is on the box. */
+.jump {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    margin-block: -4px;
+    margin-inline: auto -8px;
+    padding: 4px 8px;
+    border-radius: 6px;
+    transition: background-color 0.15s ease-out;
+
+    .box:hover & {
+        background: var(--forum-green-lighter);
     }
+}
 
-    /* The link covers the box, so all of it can be clicked. */
+/* It covers the box, so all of it can be clicked. */
+.link {
+    display: inline-flex;
+
     &::after {
         content: "";
         position: absolute;
         inset: 0;
+        border-radius: inherit;
+    }
+
+    &:focus-visible {
+        outline: none;
+
+        &::after {
+            outline: 2px solid var(--successColor);
+        }
     }
 }
 
-/* Its link sits above the one that covers the box. */
 .markedBy {
-    margin-inline-start: auto;
     font-size: 13px;
     color: var(--textColor6);
-
-    a {
-        position: relative;
-        z-index: 1;
-        font-weight: 500;
-        color: var(--colorPurpleToBrightPurple);
-
-        &:hover {
-            text-decoration: underline;
-        }
-    }
 }
 
 .arrow {
@@ -68,10 +71,6 @@
     width: 16px;
     height: 16px;
     color: var(--textColor6);
-
-    &:nth-child(3) {
-        margin-inline-start: auto;
-    }
 }
 
 .box:hover .arrow {
@@ -94,13 +93,11 @@
 @media (max-width: 719px) {
     .head {
         flex-wrap: wrap;
-        row-gap: 4px;
+        row-gap: 8px;
     }
 
-    .markedBy {
-        order: 1;
-        flex-basis: 100%;
-        margin-inline-start: 0;
+    .jump {
+        margin-inline: -8px;
     }
 
     .arrow {

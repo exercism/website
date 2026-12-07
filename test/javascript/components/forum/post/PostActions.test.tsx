@@ -1,5 +1,6 @@
 import React from 'react'
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { AnswerTag } from '@/components/forum/post/AnswerTag'
 import { PostActions } from '@/components/forum/post/PostActions'
 import {
   deletePost,
@@ -87,9 +88,28 @@ describe('PostActions', () => {
     )
   })
 
-  it('unmarks the answer and updates the page', async () => {
+  it('unmarks the answer from its tag and updates the page', async () => {
     const result = { thread, posts: [post] }
     ;(unmarkResolution as jest.Mock).mockResolvedValue(result)
+    render(
+      <AnswerTag
+        post={{ ...post, isResolution: true }}
+        thread={thread}
+        canUnmark
+      />
+    )
+
+    fireEvent.click(
+      screen.getByRole('button', { name: /Unmark as the answer/ })
+    )
+
+    expect(unmarkResolution).toHaveBeenCalledWith(71)
+    await waitFor(() =>
+      expect(mockThreadPage.resolutionChanged).toHaveBeenCalledWith(result)
+    )
+  })
+
+  it('has no tick on the answer itself', () => {
     render(
       <PostActions
         post={{ ...post, isResolution: true }}
@@ -98,14 +118,9 @@ describe('PostActions', () => {
       />
     )
 
-    fireEvent.click(
-      screen.getByRole('button', { name: 'Unmark as the answer' })
-    )
-
-    expect(unmarkResolution).toHaveBeenCalledWith(71)
-    await waitFor(() =>
-      expect(mockThreadPage.resolutionChanged).toHaveBeenCalledWith(result)
-    )
+    expect(
+      screen.queryByRole('button', { name: /as the answer/ })
+    ).not.toBeInTheDocument()
   })
 
   it('opens the editor', () => {

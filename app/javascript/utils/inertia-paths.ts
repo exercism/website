@@ -15,7 +15,6 @@ export const INERTIA_PATHS: RegExp[] = [
   /^\/about$/,
   /^\/moderation\/(review\/(users|posts)|users|blocked_domains)$/,
   /^\/tracks\/[^/]+\/exercises\/[^/]+\/edit$/,
-  /^\/admin\/experimental_editors\/[^/]+\/[^/]+$/,
 ]
 
 // The prefixes that Rails puts on localized paths, such as /de/about.

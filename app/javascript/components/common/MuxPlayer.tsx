@@ -4,15 +4,8 @@ import { assembleClassNames } from '@/utils/assemble-classnames'
 import { assetUrl } from '@/utils/assets'
 
 /**
- * A Mux-hosted video, played inline.
- *
- * This is a web component around a native <video>, not an iframe. That is
- * what lets it work on a cross-origin isolated page (the editor sends COEP
- * require-corp): a cross-origin iframe is blocked there unless the browser
- * supports the `credentialless` attribute, which Safari and Firefox do not,
- * whereas a video element just needs its fetches to be CORS. `crossOrigin`
- * makes Safari's native HLS fetches CORS too; the hls.js path used elsewhere
- * already is.
+ * A Mux-hosted video, played inline. This is a web component around a native
+ * <video>.
  */
 export default function MuxPlayer({
   playbackId,
@@ -22,8 +15,7 @@ export default function MuxPlayer({
 }: {
   playbackId: string
   title: string
-  /** An app/images path. Served from our assets host, which sends CORP;
-   *  Mux's own thumbnails don't, so they're blocked on the isolated editor. */
+  /** An app/images path, served from our assets host. */
   poster: string
   className?: string
 }): JSX.Element {

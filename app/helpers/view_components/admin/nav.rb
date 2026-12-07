@@ -120,11 +120,6 @@ module ViewComponents
               title: "Track categories", icon: "tracks", path: :admin_track_categories_path,
               controllers: %w[admin/track_categories],
               description: "See whether each track is maintained."
-            ),
-            Item.new(
-              title: "Experimental editor", icon: "editor", path: :admin_experimental_editors_path,
-              controllers: %w[admin/experimental_editors],
-              description: "Try the editor with experimental features turned on."
             )
           ]
         )

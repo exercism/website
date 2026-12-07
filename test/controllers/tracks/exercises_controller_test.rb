@@ -246,7 +246,7 @@ class Tracks::ExercisesControllerTest < ActionDispatch::IntegrationTest
 
   test "edit: keeps the file paths of the browser test runner's files" do
     user = create :user
-    track = create :track, slug: "jq"
+    track = create :track, slug: "javascript"
     exercise = create(:practice_exercise, track:, slug: "hello-world")
     create(:user_track, user:, track:)
     solution = create(:practice_solution, user:, exercise:)
@@ -260,22 +260,6 @@ class Tracks::ExercisesControllerTest < ActionDispatch::IntegrationTest
     expected = Solution::GenerateTestRunConfig.(solution)[:files].keys
     assert_includes expected, ".meta/config.json"
     assert_equal expected, inertia.props[:localTestRunner][:files].keys.map(&:to_s)
-  end
-
-  test "edit: makes an Inertia visit to an isolated editor a full page load" do
-    user = create :user
-    track = create :track, slug: "jq"
-    exercise = create(:practice_exercise, track:, slug: "hello-world")
-    create(:user_track, user:, track:)
-    create(:practice_solution, user:, exercise:)
-
-    sign_in!(user)
-
-    get edit_track_exercise_url(track, exercise),
-      headers: { "X-Inertia" => "true", "X-Inertia-Version" => InertiaRails.configuration.version }
-
-    assert_response :conflict
-    assert_equal edit_track_exercise_url(track, exercise), response.headers["X-Inertia-Location"]
   end
 
   test "edit: tells turbo to do a full page load" do
@@ -300,41 +284,6 @@ class Tracks::ExercisesControllerTest < ActionDispatch::IntegrationTest
     assert_select "head"
     # ...carrying the tag that makes Turbo hand over to a real page load.
     assert_select "meta[name=?][content=?]", "turbo-visit-control", "reload"
-  end
-
-  test "edit: is cross-origin isolated on a track that runs tests in the browser" do
-    user = create :user
-    track = create :track, slug: "jq"
-    exercise = create(:practice_exercise, track:, slug: "hello-world")
-    create(:user_track, user:, track:)
-    create(:practice_solution, user:, exercise:)
-
-    sign_in!(user)
-
-    get edit_track_exercise_url(track, exercise)
-
-    assert_response :success
-    # The kernel needs SharedArrayBuffer, which needs both. See CrossOriginIsolation.
-    assert_equal "same-origin", response.headers["Cross-Origin-Opener-Policy"]
-    assert_equal "require-corp", response.headers["Cross-Origin-Embedder-Policy"]
-  end
-
-  test "edit: is not cross-origin isolated on other tracks" do
-    user = create :user
-    track = create :track, slug: "ruby"
-    exercise = create(:practice_exercise, track:, slug: "hello-world")
-    create(:user_track, user:, track:)
-    create(:practice_solution, user:, exercise:)
-
-    sign_in!(user)
-
-    get edit_track_exercise_url(track, exercise)
-
-    assert_response :success
-    # Isolation blocks cross-origin iframes, so it is only paid for where the
-    # kernel needs it.
-    assert_nil response.headers["Cross-Origin-Opener-Policy"]
-    assert_nil response.headers["Cross-Origin-Embedder-Policy"]
   end
 
   test "show: still renders into the turbo frame" do

@@ -8,8 +8,6 @@ jest.mock(
 jest.mock(
   '../../../../../app/javascript/components/editor/ClientSideTestRunner/generalTestRunner',
   () => ({
-    prefetch: jest.fn(),
-    release: jest.fn(),
     runTestsClientSide: jest.fn(() => new Promise(() => {})),
   })
 )
@@ -26,7 +24,7 @@ import { buildEditor } from './buildEditor'
 test('the results panel shows a run in progress as soon as tests are run client-side', async () => {
   // Not via buildEditor's overrides: test-data-bot only applies those to keys
   // the builder declares, and it doesn't declare this one.
-  render(<Editor {...buildEditor()} experimental={true} />)
+  render(<Editor {...buildEditor()} clientSideTests={true} />)
 
   expect(screen.queryByRole('status')).not.toBeInTheDocument()
 

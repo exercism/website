@@ -35,11 +35,6 @@ test('the list has the exercise editor', () => {
   expect(isInertiaUrl('/tracks/ruby/exercises/bob', current)).toBe(false)
 })
 
-test('the list has the experimental editor', () => {
-  expect(isInertiaUrl('/admin/experimental_editors/jq/bob', current)).toBe(true)
-  expect(isInertiaUrl('/admin/experimental_editors', current)).toBe(false)
-})
-
 describe('isInertiaUrl', () => {
   test('matches an Inertia path', () => {
     expect(isInertia('/about')).toBe(true)

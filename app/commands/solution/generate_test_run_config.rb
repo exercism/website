@@ -1,10 +1,10 @@
 class Solution::GenerateTestRunConfig
   include Mandate
 
-  initialize_with :solution, experimental: false
+  initialize_with :solution
 
   def call
-    return nil unless experimental || track.runs_tests_in_browser?
+    return nil unless track.runs_tests_in_browser?
 
     {
       files: exercise_repo.tooling_files
@@ -12,9 +12,9 @@ class Solution::GenerateTestRunConfig
   end
 
   private
-  # The browser runners need the exercise's own files - the test file, its
-  # helpers, and .meta/config.json, which run.sh reads to find the test file -
-  # not just what the student edits. They are only sent where they will be used:
+  # The browser runner needs the exercise's own files (the test file, its
+  # helpers, and .meta/config.json, which it reads to find the test file), as
+  # well as what the student edits. They are only sent where they will be used:
   # for everyone else this is several more files in an already large payload.
   delegate :track, to: :solution
 

@@ -449,7 +449,6 @@
   "test/controllers/admin/access_test.rb": 6.09,
   "test/controllers/admin/dashboard_controller_test.rb": 1.23,
   "test/controllers/admin/exercise_representations_controller_test.rb": 0.88,
-  "test/controllers/admin/experimental_editors_controller_test.rb": 1.34,
   "test/controllers/admin/mailshots_controller_test.rb": 0,
   "test/controllers/admin/maintaining_redirects_test.rb": 0.01,
   "test/controllers/admin/partners_controller_test.rb": 0,

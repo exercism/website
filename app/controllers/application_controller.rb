@@ -267,16 +267,13 @@ class ApplicationController < ActionController::Base
                 "https://stream.mux.com", "https://*.litix.io"],
       img: %w['self' data: https://*],
       media: %w[* blob:],
-      # 'wasm-unsafe-eval' is what compiling the client-side test runner's
-      # kernel needs; it permits WebAssembly only, not eval().
-      script: default + ["'wasm-unsafe-eval'", stripe, spellchecker, *captcha,
+      script: default + [stripe, spellchecker, *captcha,
                          "https://challenges.cloudflare.com", "https://static.cloudflareinsights.com"],
       frame: [stripe, *captcha, "https://challenges.cloudflare.com", "https://player.vimeo.com"],
       font: default + [fontawesome],
       style: default + ["'unsafe-inline'", fontawesome],
-      # The client-side test runner boots a wasm kernel in a Worker whose
-      # script is served from /test-runners/ on our own origin. Nothing else
-      # here creates workers, and no worker is ever loaded cross-origin.
+      # The JavaScript test runner runs in a Worker, whose script is served
+      # from our own origin (/javascript-browser-test-runner-worker.mjs).
       worker: %w['self'],
       child: %w['none']
     }.map do |type, domains|

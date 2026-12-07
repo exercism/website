@@ -1,18 +1,10 @@
 jest.mock('@exercism/javascript-browser-test-runner', () => ({
   runTests: jest.fn(),
 }))
-jest.mock('@/components/editor/ClientSideTestRunner/manifest', () => ({
-  lookup: jest.fn(),
-}))
-jest.mock('@/components/editor/ClientSideTestRunner/kernel/pool', () => ({
-  prepare: jest.fn(),
-  discard: jest.fn(),
-}))
 
 import { runTests as runJs } from '@exercism/javascript-browser-test-runner'
 import { runTests } from '@/components/editor/ClientSideTestRunner/clientSideRunner'
-import { lookup } from '@/components/editor/ClientSideTestRunner/manifest'
-import { AbortedRunError } from '@/components/editor/ClientSideTestRunner/kernel/errors'
+import { AbortedRunError } from '@/components/editor/ClientSideTestRunner/errors'
 
 const files = { 'hello.js': 'export const hello = () => "Hello"' }
 
@@ -28,7 +20,6 @@ test('runs JavaScript with its own runner, passing the signal on', async () => {
   ).resolves.toEqual(results)
 
   expect(runJs).toHaveBeenCalledWith('hello-world', files, ['hello.js'], signal)
-  expect(lookup).not.toHaveBeenCalled()
 })
 
 test('reports a cancelled JavaScript run as aborted', async () => {
@@ -56,4 +47,12 @@ test('passes on other JavaScript runner errors', async () => {
   await expect(
     runTests('javascript', 'hello-world', files, ['hello.js'])
   ).rejects.toBe(error)
+})
+
+test('leaves every other language to the server', async () => {
+  await expect(
+    runTests('ruby', 'hello-world', { 'hello.rb': '' }, ['hello.rb'])
+  ).resolves.toBeNull()
+
+  expect(runJs).not.toHaveBeenCalled()
 })

@@ -188,6 +188,42 @@ class Submission::TestRun::ProcessTest < ActiveSupport::TestCase
     Submission::TestRun::Process.(job)
   end
 
+  test "warnings that arrive after the analysis update the iteration's status" do
+    submission = create :submission, representation_status: :generated, analysis_status: :completed
+    create(:submission_analysis, submission:)
+    iteration = create(:iteration, submission:)
+    assert_equal :untested, iteration.solution.reload.iteration_status
+
+    results = { 'status' => 'pass', 'message' => "", 'tests' => [], 'warnings' => [{ 'message' => 'unused variable' }] }
+    job = create_test_runner_job!(submission, execution_status: 200, results:)
+
+    IterationChannel.expects(:broadcast!).with do |it|
+      serialized = SerializeIteration.(it, sideload: [:automated_feedback])
+      serialized[:status] == "actionable_automated_feedback" &&
+        serialized[:num_actionable_automated_comments] == 1 &&
+        serialized[:analyzer_feedback][:comments].size == 1
+    end
+
+    Submission::TestRun::Process.(job)
+
+    assert_equal :actionable_automated_feedback, iteration.solution.reload.iteration_status
+  end
+
+  test "warnings update the iteration's status for a track without an analyzer" do
+    track = create :track, slug: "elixir", has_analyzer: false, has_representer: false
+    exercise = create(:practice_exercise, track:)
+    solution = create(:practice_solution, exercise:)
+    submission = create(:submission, solution:)
+    create(:iteration, submission:)
+
+    results = { 'status' => 'pass', 'message' => "", 'tests' => [], 'warnings' => [{ 'message' => 'unused variable' }] }
+    job = create_test_runner_job!(submission, execution_status: 200, results:)
+
+    Submission::TestRun::Process.(job)
+
+    assert_equal :actionable_automated_feedback, solution.reload.iteration_status
+  end
+
   test "does not broadcast for solution run" do
     # see changes solution not submission for solution run for explanation of this setup
     exercise = create :practice_exercise, git_important_files_hash: 'da39a3ee5e6b4b0d3255bfef95601890afd80709'

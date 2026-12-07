@@ -12,6 +12,14 @@ export interface OutputInterface {
   message?: string
   tests: OutputTestInterface[]
   'test-environment'?: Record<string, string>
+  warnings?: OutputWarningInterface[]
+}
+
+export interface OutputWarningInterface {
+  message: string
+  file?: string
+  line?: number
+  column?: number
 }
 
 export interface OutputTestInterface {

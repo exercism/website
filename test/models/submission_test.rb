@@ -437,6 +437,61 @@ class SubmissionTest < ActiveSupport::TestCase
     assert_equal expected, submission.analyzer_feedback
   end
 
+  test "analyzer_feedback includes the test run's warnings when there is no analysis" do
+    submission = create :submission, tests_status: :passed
+    create :submission_test_run, submission:, raw_results: {
+      version: 3,
+      status: "pass",
+      tests: [],
+      warnings: [{ message: 'variable "x" is unused', file: "lib/two_fer.rb", line: 3, column: 5 }]
+    }
+
+    feedback = Submission.find(submission.id).analyzer_feedback
+    assert_nil feedback[:summary]
+    assert_equal 1, feedback[:comments].size
+    assert_equal :actionable, feedback[:comments].first[:type]
+    assert_includes feedback[:comments].first[:html], "The Ruby compiler has produced some warnings about your code:"
+    assert_includes feedback[:comments].first[:html], "lib/two_fer.rb:3:5"
+  end
+
+  test "analyzer_feedback puts the test run's warnings after essential comments" do
+    submission = create :submission, tests_status: :passed, analysis_status: :completed
+    create :submission_analysis, submission:, data: {
+      summary: "Some summary",
+      comments: [
+        { comment: "ruby.two-fer.incorrect_default_param", type: "informative" },
+        { comment: "ruby.two-fer.incorrect_default_param", type: "essential" }
+      ]
+    }
+    create :submission_test_run, submission:, raw_results: {
+      version: 3, status: "pass", tests: [], warnings: [{ message: "unused variable" }]
+    }
+
+    feedback = Submission.find(submission.id).analyzer_feedback
+    assert_equal "Some summary", feedback[:summary]
+    assert_equal %i[essential actionable informative], feedback[:comments].pluck(:type)
+  end
+
+  test "analyzer_feedback is nil when the test run has no warnings" do
+    submission = create :submission, tests_status: :passed
+    create :submission_test_run, submission:, raw_results: { version: 3, status: "pass", tests: [], warnings: [] }
+
+    assert_nil Submission.find(submission.id).analyzer_feedback
+  end
+
+  test "test run warnings count as one actionable automated comment" do
+    submission = create :submission, tests_status: :passed, representation_status: :generated, analysis_status: :completed
+    create :submission_test_run, submission:, raw_results: {
+      version: 3, status: "pass", tests: [], warnings: [{ message: "one" }, { message: "two" }]
+    }
+
+    submission = Submission.find(submission.id)
+    assert_equal 1, submission.num_actionable_automated_comments
+    assert submission.has_actionable_automated_feedback?
+    refute submission.has_essential_automated_feedback?
+    assert submission.has_automated_feedback?
+  end
+
   test "viewable_by pivots correctly" do
     admin = create :user, :admin
     student = create :user

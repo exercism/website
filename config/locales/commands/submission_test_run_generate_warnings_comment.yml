@@ -1,0 +1,7 @@
+en:
+  commands:
+    submission_test_run_generate_warnings_comment:
+      intro: "The %{track} compiler has produced some warnings about your code:"
+      more_warnings:
+        one: "…and %{count} more warning."
+        other: "…and %{count} more warnings."

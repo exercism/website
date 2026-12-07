@@ -44,6 +44,54 @@ class Submission::TestRunTest < ActiveSupport::TestCase
     assert_equal 1, tr.test_results.size
   end
 
+  test "warnings" do
+    raw_results = {
+      version: 3,
+      status: "pass",
+      tests: [],
+      warnings: [
+        { message: 'variable "x" is unused', file: "lib/two_fer.ex", line: 3, column: 5 },
+        { message: "only a message" },
+        { message: "bad location", file: 7, line: "3", column: -1 },
+        { file: "lib/no_message.ex" },
+        { message: "" },
+        { message: 5 },
+        "not a hash"
+      ]
+    }
+    tr = create(:submission_test_run, raw_results:)
+
+    expected = [
+      { message: 'variable "x" is unused', file: "lib/two_fer.ex", line: 3, column: 5 },
+      { message: "only a message", file: nil, line: nil, column: nil },
+      { message: "bad location", file: nil, line: nil, column: nil }
+    ]
+    assert_equal expected, tr.warnings
+    assert_equal 3, tr.num_warnings
+    assert tr.has_warnings?
+  end
+
+  test "warnings builds the first 20 and counts the rest" do
+    warnings = Array.new(1000) { |i| { message: "warning #{i}" } } + [{ message: "x" * 20_000 }]
+    tr = create(:submission_test_run, raw_results: { version: 3, status: "pass", tests: [], warnings: })
+
+    assert_equal 20, tr.warnings.size
+    assert_equal "warning 19", tr.warnings.last[:message]
+    assert_equal 1001, tr.num_warnings
+  end
+
+  test "warnings truncates long messages" do
+    tr = create(:submission_test_run, raw_results: { version: 3, status: "pass", tests: [], warnings: [{ message: "x" * 20_000 }] })
+
+    assert_equal 10_000, tr.warnings.first[:message].length
+  end
+
+  test "warnings without the key or with an invalid value" do
+    refute create(:submission_test_run).has_warnings?
+    assert_empty create(:submission_test_run, raw_results: { version: 3, status: "pass", warnings: "oops" }).warnings
+    assert_empty create(:submission_test_run, raw_results: { version: 3, status: "pass", warnings: { message: "x" } }).warnings
+  end
+
   test "status" do
     tr = create :submission_test_run, status: 'pass'
     assert_equal :pass, tr.status

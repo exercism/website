@@ -199,22 +199,41 @@ class Submission < ApplicationRecord
     }
   end
 
+  # The test run's compiler warnings appear as one actionable comment
+  # among the analyzer's comments, so they show wherever analyzer
+  # feedback does, even if the track has no analyzer.
   memoize
   def analyzer_feedback
-    return nil unless analysis&.has_comments?
+    return nil unless analysis&.has_comments? || test_run_warnings_comment
 
     {
-      summary: analysis.summary,
-      comments: analysis.comments
+      summary: analysis&.summary,
+      comments: analyzer_comments
     }
   end
 
   private
+  def analyzer_comments
+    comments = analysis&.has_comments? ? analysis.comments.dup : []
+    return comments unless test_run_warnings_comment
+
+    # The analyzer sorts its comments by type, essential first, then actionable.
+    idx = comments.index { |comment| comment[:type] != :essential } || comments.size
+    comments.insert(idx, test_run_warnings_comment)
+  end
+
+  memoize
+  def test_run_warnings_comment
+    return nil unless test_run
+
+    Submission::TestRun::GenerateWarningsComment.(test_run)
+  end
+
   memoize
   def num_automated_comments_by_type
     {
       essential: analysis&.num_essential_comments.to_i,
-      actionable: analysis&.num_actionable_comments.to_i,
+      actionable: analysis&.num_actionable_comments.to_i + (test_run&.has_warnings? ? 1 : 0),
       non_actionable: analysis&.num_informative_comments.to_i,
       celebratory: analysis&.num_celebratory_comments.to_i
     }.tap do |values|

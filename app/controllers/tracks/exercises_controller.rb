@@ -35,11 +35,13 @@ class Tracks::ExercisesController < ApplicationController
   def show
     @iteration = @solution.iterations.last if @solution
 
-    return unless stale?(etag: @solution ? [@solution, @iteration, @user_track] : @exercise) # rubocop:disable Style/RedundantReturn
+    # The exercise is part of the etag as a solution shows its exercise's docs,
+    # and those can change without the solution changing.
+    return unless stale?(etag: @solution ? [@solution, @iteration, @user_track, @exercise] : @exercise) # rubocop:disable Style/RedundantReturn
   end
 
   def tooltip
-    return unless stale?(etag: user_signed_in? ? [@solution, @user_track] : @exercise)
+    return unless stale?(etag: user_signed_in? ? [@solution, @user_track, @exercise] : @exercise)
 
     render json: {
       exercise: SerializeExercise.(@exercise, user_track: @user_track),

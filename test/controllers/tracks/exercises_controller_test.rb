@@ -145,6 +145,36 @@ class Tracks::ExercisesControllerTest < ActionDispatch::IntegrationTest
     assert_template "tracks/exercises/show"
   end
 
+  # An up-to-date solution shows its exercise's latest docs, which can change
+  # without the solution changing, so the exercise has to be part of the etag.
+  test "show: includes the exercise in a student's etag" do
+    user = create :user
+    track = create :track
+    exercise = create(:practice_exercise, track:)
+    user_track = create(:user_track, user:, track:)
+    solution = create(:practice_solution, user:, exercise:)
+    sign_in!(user)
+
+    Tracks::ExercisesController.any_instance.expects(:stale?).with(etag: [solution, nil, user_track, exercise]).returns(true)
+
+    get track_exercise_url(track, exercise)
+    assert_response :ok
+  end
+
+  test "tooltip: includes the exercise in a student's etag" do
+    user = create :user
+    track = create :track
+    exercise = create(:practice_exercise, track:)
+    user_track = create(:user_track, user:, track:)
+    solution = create(:practice_solution, user:, exercise:)
+    sign_in!(user)
+
+    Tracks::ExercisesController.any_instance.expects(:stale?).with(etag: [solution, user_track, exercise]).returns(true)
+
+    get tooltip_track_exercise_url(track, exercise)
+    assert_response :ok
+  end
+
   test "edit: is fine if there's a solution" do
     user = create :user
     track = create :track

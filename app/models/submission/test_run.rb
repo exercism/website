@@ -51,6 +51,23 @@ class Submission::TestRun < ApplicationRecord
     end
   end
 
+  # Test runners can report warnings (such as compiler warnings) in an optional top-level
+  # "warnings" key. Each warning needs a message, and can give a file, line
+  # and column. Results from the student's browser arrive here too, so we
+  # skip malformed entries and only build the first MAX_WARNINGS.
+  memoize
+  def warnings
+    raw_warnings.lazy.
+      select { |warning| valid_warning?(warning) }.
+      map { |warning| normalize_warning(warning) }.
+      first(MAX_WARNINGS)
+  end
+
+  memoize
+  def num_warnings = raw_warnings.count { |warning| valid_warning?(warning) }
+
+  def has_warnings? = warnings.present?
+
   def broadcast!
     Submission::TestRunsChannel.broadcast!(self)
   end
@@ -69,6 +86,23 @@ class Submission::TestRun < ApplicationRecord
 
   def raw_results
     HashWithIndifferentAccess.new(super)
+  end
+
+  def raw_warnings
+    raw_results[:warnings].is_a?(Array) ? raw_results[:warnings] : []
+  end
+
+  def valid_warning?(warning)
+    warning.is_a?(Hash) && warning[:message].is_a?(String) && warning[:message].present?
+  end
+
+  def normalize_warning(warning)
+    {
+      message: warning[:message].truncate(MAX_WARNING_MESSAGE_LEN),
+      file: warning[:file].is_a?(String) ? warning[:file].truncate(MAX_WARNING_FILE_LEN).presence : nil,
+      line: warning[:line].is_a?(Integer) && warning[:line].positive? ? warning[:line] : nil,
+      column: warning[:column].is_a?(Integer) && warning[:column].positive? ? warning[:column] : nil
+    }
   end
 
   class TestResult
@@ -96,5 +130,8 @@ class Submission::TestRun < ApplicationRecord
   end
 
   MESSAGE_MAX_LEN = 65_536
-  private_constant :TestResult, :MESSAGE_MAX_LEN
+  MAX_WARNINGS = 20
+  MAX_WARNING_MESSAGE_LEN = 10_000
+  MAX_WARNING_FILE_LEN = 500
+  private_constant :TestResult, :MESSAGE_MAX_LEN, :MAX_WARNING_MESSAGE_LEN, :MAX_WARNING_FILE_LEN
 end

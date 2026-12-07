@@ -1,0 +1,7 @@
+en:
+  commands:
+    submission_test_run_generate_warnings_comment:
+      intro: "Running the tests produced some warnings:"
+      more_warnings:
+        one: "…and %{count} more warning."
+        other: "…and %{count} more warnings."

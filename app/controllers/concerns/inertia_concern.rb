@@ -14,10 +14,7 @@ module InertiaConcern
   end
 
   private
-  # A public page is the same for every signed-out visitor, so Cloudflare
-  # caches it for them (cache_public_action! does nothing for anyone else).
   def render_inertia_page(page)
-    cache_public_action! if page.public?
     render(**page.render_in(helpers))
   end
 

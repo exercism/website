@@ -5,7 +5,7 @@ require "test_helper"
 # cookie, so those are asserted here. cache_public_action! does nothing in the
 # test environment, so most of these tests turn that guard off.
 class AboutCachingTest < ActionDispatch::IntegrationTest
-  test "the page is public, so it opts into public caching" do
+  test "the action opts into public caching" do
     ApplicationController.any_instance.expects(:cache_public_action!).at_least_once
 
     get about_path

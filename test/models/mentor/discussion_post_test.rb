@@ -3,6 +3,15 @@ require 'test_helper'
 class Iteration::DiscussionPostTest < ActiveSupport::TestCase
   include MarkdownFieldMatchers
 
+  test "moderation_replying_to is the post just before" do
+    discussion = create :mentor_discussion
+    first, second, third = Array.new(3) { |i| create(:mentor_discussion_post, discussion:, content_markdown: "Post #{i}") }
+
+    assert_nil first.moderation_replying_to
+    assert_equal "Post 0", second.moderation_replying_to
+    assert_equal "Post 1", third.moderation_replying_to
+  end
+
   test "generates uuid" do
     post = create :mentor_discussion_post
 

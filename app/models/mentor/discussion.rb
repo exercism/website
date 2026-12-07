@@ -33,7 +33,9 @@ class Mentor::Discussion < ApplicationRecord
   belongs_to :mentor, class_name: "User"
   belongs_to :request, optional: true
 
-  has_many :posts, class_name: "DiscussionPost", dependent: :destroy, inverse_of: :discussion
+  # Postgres returns rows in no particular order without ORDER BY, and an
+  # edited post moves to the end of the table, so the order must be explicit.
+  has_many :posts, -> { order(:id) }, class_name: "DiscussionPost", dependent: :destroy, inverse_of: :discussion
   has_many :iterations, through: :solution
 
   scope :in_progress_for_student, -> { where(status: %i[awaiting_student awaiting_mentor mentor_finished]) }

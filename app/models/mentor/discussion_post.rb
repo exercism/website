@@ -39,5 +39,5 @@ class Mentor::DiscussionPost < ApplicationRecord
   delegate :idx, to: :iteration, prefix: true
 
   private
-  def previous_post = discussion.posts.where(id: ...id).order(id: :desc).first
+  def previous_post = discussion.posts.where(id: ...id).reorder(id: :desc).first
 end

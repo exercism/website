@@ -1,6 +1,14 @@
 require 'test_helper'
 
 class Mentor::DiscussionTest < ActiveSupport::TestCase
+  test "posts are ordered by id" do
+    # Postgres returns rows in physical order without ORDER BY, and an updated
+    # post can move to a different page, so the association must order them.
+    discussion = create :mentor_discussion
+
+    assert_equal([{ "id" => :asc }], discussion.posts.order_values.map { |o| { o.expr.name => o.direction } })
+  end
+
   test "solution set to request solution" do
     request = create :mentor_request
     discussion = Mentor::Discussion.create!(

@@ -41,7 +41,7 @@ class Forum::Post::RenderMentions
 
     # users.handle is a citext column, which compares without case.
     User.where(handle: handles).
-      where(disabled_at: nil).
+      where.not(moderation_status: :disabled).
       where.not(id: User::GHOST_USER_ID).
       includes(:profile).
       index_by { |user| user.handle.downcase }

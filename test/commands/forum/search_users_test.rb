@@ -5,7 +5,7 @@ class Forum::SearchUsersTest < ActiveSupport::TestCase
     low = create :user, handle: "rubyist", reputation: 1
     high = create :user, handle: "rubyfan", reputation: 50
     create :user, handle: "notruby"
-    create :user, handle: "rubydisabled", disabled_at: Time.current
+    create :user, handle: "rubydisabled", moderation_status: :disabled
 
     assert_equal [high, low], Forum::SearchUsers.("@ruby").to_a
   end

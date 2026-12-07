@@ -23,6 +23,13 @@ module Website
     config.i18n.available_locales = LocaleConfig::SERVED
 
     config.active_record.default_timezone = :utc
+
+    # Production schema changes are applied by hand while the app runs. With
+    # "SELECT *", adding a column changes the shape of every cached prepared
+    # statement on that table, and Postgres then fails the next use of each one
+    # inside a transaction (PreparedStatementCacheExpired). Listing the columns
+    # keeps the old statements valid until the next deploy picks up the column.
+    config.active_record.enumerate_columns_in_select_statements = true
     config.action_view.form_with_generates_remote_forms = false
 
     # For some reason, the default queue (mailers) is not used so we

@@ -119,6 +119,20 @@ module Auth
       assert_select "[data-language-select] option[value=ruby]", count: 0
     end
 
+    test "shows an error when the handle is missing" do
+      stub_turnstile!
+
+      params = signup_params
+      params[:user].delete(:handle)
+      params[:user].delete(:name)
+
+      assert_no_difference -> { User.count } do
+        post user_registration_path, params:
+      end
+
+      assert_includes response.body, "Handle can&#39;t be blank"
+    end
+
     private
     def stub_turnstile!
       RestClient.unstub(:post)

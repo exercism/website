@@ -146,7 +146,9 @@ module Git
 
     memoize
     def repos_dir
-      return "./test/tmp/git_repo_cache" if Rails.env.test?
+      # Parallel test workers each get their own cache, so they never
+      # clone or fetch into the same repo at the same time.
+      return ["./test/tmp/git_repo_cache", TestSuffix.worker].compact.join("_") if Rails.env.test?
 
       Exercism.config.efs_repositories_mount_point
     end

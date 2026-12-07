@@ -49,7 +49,7 @@ For comprehensive documentation about the application architecture, setup, and p
 **Manual testing:**
 
 ```bash
-bundle exec rails test              # Ruby tests (10-15 min)
+bundle exec rails test              # Ruby tests (about 2 min in parallel)
 bundle exec rails test test/system  # System tests (15-20 min)
 pnpm test                          # JavaScript tests (2-3 min)
 ```
@@ -101,8 +101,9 @@ rm -rf .built-assets/              # Clear asset cache if needed
   - Before each test, `reset_redis!` deletes every key in the run's own Redis namespace. It leaves development's keys and other runs' namespaces alone.
   - Before the first run with a new suffix, create its database with `EXERCISM_TEST_SUFFIX=... bin/rails db:test:prepare`. Use the same command to reset it after switching to a branch with a different schema. Avoid `db:prepare`, because it seeds a new database.
   - The `exercism` Postgres role needs `CREATEDB` to create these databases (`ALTER ROLE exercism CREATEDB;`).
-  - Suffixed databases stay until you drop them. List them with `psql -l | grep exercism_pg_test_` and drop old ones with `EXERCISM_TEST_SUFFIX=... RAILS_ENV=test bin/rails db:drop` or `DROP DATABASE`.
-  - LocalStack (S3 and DynamoDB) and Sidekiq's Redis database are still shared between runs. Tests queue jobs with the ActiveJob test adapter, so they don't write to Sidekiq's Redis.
+  - Suffixed databases stay until you drop them. List them with `psql -l | grep exercism_pg_test_` and drop old ones with `EXERCISM_TEST_SUFFIX=... RAILS_ENV=test bin/rails db:drop` or `DROP DATABASE`. Parallel runs also leave one database per worker (`exercism_pg_test_<suffix>-<worker>`), and `db:drop` doesn't remove those.
+  - Each run puts its S3 objects in LocalStack under its own key prefix (`test/support/s3_key_prefix.rb`). DynamoDB and Sidekiq's Redis database are still shared between runs. Tests queue jobs with the ActiveJob test adapter, so they don't write to Sidekiq's Redis.
+- Locally, `bin/rails test` runs the tests in one worker process per CPU core. Set `PARALLEL_WORKERS` to change the number (`PARALLEL_WORKERS=1` runs everything in one process). Each worker gets its own database, Redis namespace, git cache and S3 key prefix. CI and system tests run in one process. If a worker crashes, the run will hang with no CPU use, so stop it and look for the crash in the output.
 
 **Migrations:**
 
@@ -187,7 +188,7 @@ The site is moving from Turbo, HAML and React islands to Inertia.js, one page at
 **Never cancel long-running operations:**
 
 - `bundle install`: 15-20 minutes (native extensions)
-- Full test suite: 10-15 minutes
+- Full Ruby test suite: about 2 minutes in parallel, 10-15 minutes in one process
 - System tests: 15-20 minutes
 
 **Version requirements (exact):**

@@ -78,9 +78,12 @@ end
 # database (as in CI), the first user built by a factory would get id 1 and
 # silently become the system user. We start the ids after it so that only
 # `create :user, :system` creates the system user.
-ActiveRecord::Base.connection.execute(
-  "SELECT setval(pg_get_serial_sequence('users', 'id'), #{User::SYSTEM_USER_ID + 1}, false)"
-)
+def start_user_ids_after_system_user!
+  ActiveRecord::Base.connection.execute(
+    "SELECT setval(pg_get_serial_sequence('users', 'id'), #{User::SYSTEM_USER_ID + 1}, false)"
+  )
+end
+start_user_ids_after_system_user!
 
 # Require the support helper files
 Dir.foreach(Rails.root / "test" / "support") do |path|
@@ -169,8 +172,19 @@ class ActiveSupport::TestCase
   include ActiveJob::TestHelper
   include ModerationHelpers
 
-  # Run tests in parallel with specified workers
-  # parallelize(workers: :number_of_processors)
+  # Locally, tests run in one worker process per CPU core. CI runs each
+  # batch in one process. PARALLEL_WORKERS overrides both, for example
+  # PARALLEL_WORKERS=1 to run everything in one process.
+  parallelize(workers: ENV["EXERCISM_CI"] ? 1 : :number_of_processors)
+
+  # Each worker gets its own database (created by Rails from db/schema.rb),
+  # Redis namespace, git cache and S3 key prefix, so workers can't see each
+  # other's data.
+  parallelize_setup do |worker|
+    TestSuffix.worker = worker
+    Exercism::NAMESPACED_REDIS_CLIENTS.clear
+    start_user_ids_after_system_user!
+  end
 
   setup do
     reset_redis!

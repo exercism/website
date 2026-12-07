@@ -18,6 +18,9 @@ test:
   primary:
     <<: *default
     database: <%= TestSuffix.database_name %>
+    # On macOS, libpq's Kerberos lookup crashes in forked processes,
+    # so parallel test workers would segfault when they connect.
+    gssencmode: disable
 
 production:
   primary:

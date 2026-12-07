@@ -17,6 +17,17 @@ module TestSuffix
     @value = clean.empty? ? nil : clean
   end
 
+  # When tests run in parallel, each worker process sets its number here, so
+  # that it gets its own Redis namespace, git cache and S3 key prefix. Rails
+  # gives each worker its own database by adding "-<worker>" to its name.
+  singleton_class.attr_accessor :worker
+
   def self.database_name = ["exercism_pg_test", value].compact.join("_")
-  def self.redis_namespace = ["test", value].compact.join("_")
+  def self.redis_namespace = ["test", value, worker].compact.join("_")
+
+  # e.g. "my_branch-3/", or nil for a single run without a suffix (as in CI)
+  def self.s3_key_prefix
+    parts = [value, worker].compact
+    "#{parts.join('-')}/" if parts.any?
+  end
 end

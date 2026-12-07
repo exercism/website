@@ -33,6 +33,16 @@ describe('CodeMirrorEditor spellcheck', () => {
       />
     )
 
-    expect(screen.getByText('`cdoe`')).toHaveAttribute('spellcheck', 'false')
+    // CodeMirror gives the editor no role or text to query, so this reads
+    // the DOM directly.
+    /* eslint-disable testing-library/no-node-access */
+    const off = [
+      ...screen
+        .getByLabelText('Post content (markdown)')
+        .querySelectorAll('[spellcheck="false"]'),
+    ].map((el) => el.textContent)
+    /* eslint-enable testing-library/no-node-access */
+    // CodeMirror draws a code block as one span for each line.
+    expect(off).toEqual(['`cdoe`', '```', 'foo', '```'])
   })
 })

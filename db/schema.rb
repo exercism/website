@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.2].define(version: 2026_12_06_235900) do
+ActiveRecord::Schema[7.2].define(version: 2026_12_07_114632) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "citext"
   enable_extension "plpgsql"
@@ -1276,8 +1276,8 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_06_235900) do
     t.text "output"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
-    t.string "git_important_files_hash", limit: 50
-    t.string "git_sha", limit: 50
+    t.string "git_important_files_hash", limit: 50, null: false
+    t.string "git_sha", limit: 50, null: false
     t.integer "track_id", limit: 2
     t.index ["git_important_files_hash", "submission_id"], name: "submissions-test-runs-git-optimiser-2"
     t.index ["submission_id", "git_important_files_hash"], name: "index_submission_test_run_on_submission_id_and_gifh"
@@ -1298,7 +1298,7 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_06_235900) do
     t.string "git_sha", limit: 255, null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
-    t.string "git_important_files_hash", limit: 50
+    t.string "git_important_files_hash", limit: 50, null: false
     t.integer "track_id", limit: 2
     t.integer "exercise_id"
     t.integer "exercise_representer_version", limit: 2, default: 1, null: false

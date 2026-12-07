@@ -61,7 +61,7 @@ class Submission::TestRun < ApplicationRecord
   # to. We only work it out from the files for a run against some other sha
   # (for example a head run that finishes after the exercise has moved on).
   def determine_git_important_files_hash
-    return submission.git_important_files_hash if git_sha == submission.git_sha && submission.git_important_files_hash.present?
+    return submission.git_important_files_hash if git_sha == submission.git_sha
     return exercise.git_important_files_hash if git_sha == exercise.git_sha
 
     Git::GenerateHashForImportantExerciseFiles.(exercise, git_sha:)

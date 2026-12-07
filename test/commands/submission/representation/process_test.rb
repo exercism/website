@@ -36,7 +36,7 @@ class Submission::Representation::ProcessTest < ActiveSupport::TestCase
     assert_equal ast_digest, representation.ast_digest
     assert_equal mapping, representation.mapping
     assert_equal 1, representation.num_submissions
-    assert_equal submission.submission_representation.created_at, representation.last_submitted_at
+    assert_equal submission.reload.created_at, representation.last_submitted_at
   end
 
   test "representer_version" do

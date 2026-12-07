@@ -22,4 +22,13 @@ class Exercise::QueueSolutionHeadTestRunsTest < ActiveSupport::TestCase
 
     Exercise::QueueSolutionHeadTestRuns.(exercise)
   end
+
+  test "does not queue solutions of a tutorial exercise" do
+    exercise = create :hello_world_exercise
+    create(:hello_world_solution, :published, exercise:)
+
+    Solution::QueueHeadTestRun.expects(:call).never
+
+    Exercise::QueueSolutionHeadTestRuns.(exercise)
+  end
 end

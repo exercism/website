@@ -8,6 +8,11 @@ The forum's PRs are merged into this branch. Each one adds what needs checking b
 
 ## Spoilers
 
+- In the composer (`components/forum/composer/CodeMirrorEditor.tsx`, `EditorToolbar.tsx`), select a few words and click the Spoiler button (the crossed-out eye). The words get `[spoiler]...[/spoiler]` around them, the button shows as pressed while the cursor is inside, and clicking it again gives back the original text. Select several lines, including a code block, and check the markers go on lines of their own.
+- Check the preview (`composer/MarkdownPreview.tsx`) shows the spoiler blurred as you type, and still shows it the same after a second's pause, when the server's render replaces it.
+- In a published post (`components/forum/post/MarkdownContent.tsx`), check an inline spoiler and a block spoiler around a code block are blurred, can't be selected or copied, and reveal on click. Check a link inside a spoiler isn't followed by the first click, and that Tab reaches a spoiler and Enter or Space reveals it. Check both light and dark themes.
+- Search for a word near a spoiler (`components/forum/search`) and check the excerpt leaves the spoiler out. Mark a reply containing a spoiler as the answer and check the answer box (`thread/AnswerBox.tsx`) leaves it out too.
+
 ## Large pastes
 
 ## Spellcheck

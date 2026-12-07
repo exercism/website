@@ -3,7 +3,9 @@
 # are links until they are copied (see Forum::Post::CopyRemoteImages). Each
 # [math]...[/math] is taken out before the markdown is rendered and put back
 # afterwards, so that markdown leaves its TeX alone (see
-# Forum::Post::ExtractMath).
+# Forum::Post::ExtractMath). Spoilers get their class and attributes after
+# the scrub, which removes them from anything an author writes (see
+# Forum::Post::RenderSpoilers).
 class Forum::Post::RenderMarkdown
   include Mandate
 
@@ -17,6 +19,6 @@ class Forum::Post::RenderMarkdown
     text, expressions = Forum::Post::ExtractMath.(markdown.to_s)
     html = Markdown::Parse.(text, **MARKDOWN_OPTIONS)
     html = Forum::Post::RenderMentions.(Forum::Post::LinkRemoteImages.(Forum::Post::ScrubHTML.(html)))
-    Forum::Post::InsertMath.(html, expressions)
+    Forum::Post::RenderSpoilers.(Forum::Post::InsertMath.(html, expressions))
   end
 end

@@ -320,6 +320,7 @@ import utilsForumErrorsTs from './utils-forum-errors.ts'
 import utilsForumMathTs from './utils-forum-math.ts'
 import utilsForumPlaceholdersTs from './utils-forum-placeholders.ts'
 import utilsForumPostQuotesTs from './utils-forum-post-quotes.ts'
+import utilsForumSpoilersTs from './utils-forum-spoilers.ts'
 
 export default {
   'automation-batch': automationBatch,
@@ -817,4 +818,5 @@ export default {
   'utils/forum/math.ts': utilsForumMathTs,
   'utils/forum/placeholders.ts': utilsForumPlaceholdersTs,
   'utils/forum/post-quotes.ts': utilsForumPostQuotesTs,
+  'utils/forum/spoilers.ts': utilsForumSpoilersTs,
 }

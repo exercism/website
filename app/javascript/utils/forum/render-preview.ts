@@ -1,4 +1,5 @@
 import { Marked, type Tokens, type TokenizerAndRendererExtension } from 'marked'
+import { renderSpoilers } from './spoilers'
 
 /**
  * Renders a post's markdown in the browser, for the composer's instant
@@ -6,6 +7,7 @@ import { Marked, type Tokens, type TokenizerAndRendererExtension } from 'marked'
  * browser can: GitHub-flavoured markdown with no hard line breaks, headings
  * one level down, the same scrub, and other sites' images as links. It can't
  * look up users, so @mentions stay plain text, and footnotes stay as typed.
+ * Spoilers get their class and attributes after the scrub, as on the server.
  * The server's HTML replaces this once the author pauses.
  */
 
@@ -146,6 +148,7 @@ function scrub(html: string): string {
       linkRemoteImage(element as HTMLImageElement)
     }
   })
+  renderSpoilers(doc.body)
   return doc.body.innerHTML
 }
 

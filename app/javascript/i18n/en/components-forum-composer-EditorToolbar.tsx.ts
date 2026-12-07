@@ -10,6 +10,7 @@ export default {
     list: 'List',
     codeBlock: 'Code block',
     details: 'Details',
+    spoiler: 'Spoiler',
   },
   withShortcut: '{{label}} ({{shortcut}})',
   shortcuts: {

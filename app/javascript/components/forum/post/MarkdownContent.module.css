@@ -371,3 +371,41 @@
 .content.content :is(.mathDisplay, .mathInline) :global(.katex .vlist-s) {
     font-size: 1px;
 }
+
+/* A spoiler (utils/forum/spoilers.ts) is blurred until it is clicked. While it
+   is hidden it is a button, so nothing inside it can be clicked or selected. */
+.content.content.content :global(.spoiler) {
+    border-radius: 4px;
+    transition: filter 0.2s ease-out;
+}
+
+.content.content.content div:global(.spoiler) {
+    margin-bottom: 12px;
+
+    > :last-child {
+        margin-bottom: 0;
+    }
+}
+
+.content.content.content :global(.spoiler[role="button"]) {
+    filter: blur(5px);
+    cursor: pointer;
+    user-select: none;
+
+    * {
+        pointer-events: none;
+    }
+
+    &:hover {
+        filter: blur(4px);
+    }
+
+    &:focus {
+        outline: none;
+    }
+
+    &:focus-visible {
+        outline: 2px solid var(--colorPurpleToBrightPurple);
+        outline-offset: 2px;
+    }
+}

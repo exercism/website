@@ -45,7 +45,7 @@ class AssembleMentorRequestsTest < ActiveSupport::TestCase
     15.times { create :mentor_request, solution: }
 
     assert_equal SerializePaginatedCollection.(
-      Mentor::Request.page(1).per(25),
+      Mentor::Request.order(:id).page(1).per(25),
       serializer: SerializeMentorRequests,
       serializer_args: user,
       meta: {

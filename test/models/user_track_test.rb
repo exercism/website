@@ -168,9 +168,9 @@ class UserTrackTest < ActiveSupport::TestCase
     hw_solution = create(:hello_world_solution, :completed, track:, user:)
     hello_world = hw_solution.exercise
 
-    assert_equal [concept_exercise_1, practice_exercise_1, hello_world], user_track.unlocked_exercises
-    assert_equal [concept_exercise_1], user_track.unlocked_concept_exercises
-    assert_equal [practice_exercise_1, hello_world], user_track.unlocked_practice_exercises
+    assert_equal [concept_exercise_1, practice_exercise_1, hello_world], user_track.unlocked_exercises.sort_by(&:id)
+    assert_equal [concept_exercise_1], user_track.unlocked_concept_exercises.sort_by(&:id)
+    assert_equal [practice_exercise_1, hello_world], user_track.unlocked_practice_exercises.sort_by(&:id)
 
     concept_exercise_5 = create(:concept_exercise, slug: 'pr1-ex', track:)
     concept_exercise_5.taught_concepts << prereq_1
@@ -186,10 +186,10 @@ class UserTrackTest < ActiveSupport::TestCase
       practice_exercise_2,
       hello_world,
       concept_exercise_5
-    ], user_track.unlocked_exercises
+    ], user_track.unlocked_exercises.sort_by(&:id)
 
-    assert_equal [concept_exercise_1, concept_exercise_2, concept_exercise_5], user_track.unlocked_concept_exercises
-    assert_equal [practice_exercise_1, practice_exercise_2, hello_world], user_track.unlocked_practice_exercises
+    assert_equal [concept_exercise_1, concept_exercise_2, concept_exercise_5], user_track.unlocked_concept_exercises.sort_by(&:id)
+    assert_equal [practice_exercise_1, practice_exercise_2, hello_world], user_track.unlocked_practice_exercises.sort_by(&:id)
 
     concept_exercise_6 = create(:concept_exercise, slug: 'pr2-ex', track:)
     concept_exercise_6.taught_concepts << prereq_2
@@ -203,12 +203,12 @@ class UserTrackTest < ActiveSupport::TestCase
       practice_exercise_1, practice_exercise_2, practice_exercise_3, practice_exercise_4,
       hello_world,
       concept_exercise_5, concept_exercise_6
-    ], user_track.unlocked_exercises
+    ], user_track.unlocked_exercises.sort_by(&:id)
 
     assert_equal [
       concept_exercise_1, concept_exercise_2, concept_exercise_3, concept_exercise_4,
       concept_exercise_5, concept_exercise_6
-    ], user_track.unlocked_concept_exercises
+    ], user_track.unlocked_concept_exercises.sort_by(&:id)
 
     assert_equal [
       practice_exercise_1,
@@ -216,7 +216,7 @@ class UserTrackTest < ActiveSupport::TestCase
       practice_exercise_3,
       practice_exercise_4,
       hello_world
-    ], user_track.unlocked_practice_exercises
+    ], user_track.unlocked_practice_exercises.sort_by(&:id)
   end
 
   test "all exercises are unlocked for maintainer admins" do
@@ -254,11 +254,11 @@ class UserTrackTest < ActiveSupport::TestCase
       concept_exercise_1, concept_exercise_2, concept_exercise_3, concept_exercise_4,
       practice_exercise_1, practice_exercise_2, practice_exercise_3, practice_exercise_4,
       hello_world
-    ], user_track.unlocked_exercises
+    ], user_track.unlocked_exercises.sort_by(&:id)
 
     assert_equal [
       concept_exercise_1, concept_exercise_2, concept_exercise_3, concept_exercise_4
-    ], user_track.unlocked_concept_exercises
+    ], user_track.unlocked_concept_exercises.sort_by(&:id)
 
     assert_equal [
       practice_exercise_1,
@@ -266,7 +266,7 @@ class UserTrackTest < ActiveSupport::TestCase
       practice_exercise_3,
       practice_exercise_4,
       hello_world
-    ], user_track.unlocked_practice_exercises
+    ], user_track.unlocked_practice_exercises.sort_by(&:id)
   end
 
   test "in_progress_exercises" do

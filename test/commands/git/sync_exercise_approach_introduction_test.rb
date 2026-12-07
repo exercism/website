@@ -13,7 +13,7 @@ class Git::SyncExerciseApproachIntroductionTest < ActiveSupport::TestCase
 
     Git::SyncExerciseApproachIntroduction.(exercise, config)
 
-    assert_equal [author_1, author_2], exercise.approach_introduction_authors
+    assert_equal [author_1, author_2], exercise.approach_introduction_authors.sort_by(&:id)
     assert_equal [contributor], exercise.approach_introduction_contributors
   end
 
@@ -32,7 +32,7 @@ class Git::SyncExerciseApproachIntroductionTest < ActiveSupport::TestCase
     Git::SyncExerciseApproachIntroduction.(exercise, config)
 
     exercise.reload
-    assert_equal [author_1, author_2], exercise.approach_introduction_authors
+    assert_equal [author_1, author_2], exercise.approach_introduction_authors.sort_by(&:id)
     assert_equal [contributor_2], exercise.approach_introduction_contributors
   end
 end

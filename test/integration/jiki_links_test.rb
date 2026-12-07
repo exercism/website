@@ -48,6 +48,9 @@ class JikiLinksTest < ActionDispatch::IntegrationTest
     get "/bootcamp"
     assert_redirected_to "https://jiki.io?utm_source=exercism&utm_medium=bootcamp_redirect"
 
+    get "/bootcamp/levels/4"
+    assert_redirected_to "https://jiki.io?utm_source=exercism&utm_medium=bootcamp_redirect"
+
     get "/courses/coding-fundamentals"
     assert_redirected_to "https://jiki.io?utm_source=exercism&utm_medium=courses_redirect"
   end

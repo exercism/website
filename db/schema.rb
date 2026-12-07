@@ -74,6 +74,81 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_07_114632) do
     t.index ["slug"], name: "index_blog_posts_on_slug", unique: true
   end
 
+  create_table "bootcamp_custom_functions", force: :cascade do |t|
+    t.string "uuid", limit: 255, null: false
+    t.bigint "user_id", null: false
+    t.boolean "active", default: false, null: false
+    t.text "code", null: false
+    t.text "description", null: false
+    t.text "tests", null: false
+    t.citext "name", null: false
+    t.integer "arity", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.text "depends_on", null: false
+    t.boolean "predefined", default: false, null: false
+    t.index ["user_id", "name"], name: "index_bootcamp_custom_functions_on_user_id_and_name", unique: true
+    t.index ["user_id"], name: "index_bootcamp_custom_functions_on_user_id"
+    t.index ["uuid"], name: "index_bootcamp_custom_functions_on_uuid", unique: true
+  end
+
+  create_table "bootcamp_exercises", force: :cascade do |t|
+    t.bigint "project_id"
+    t.citext "slug", null: false
+    t.integer "idx", null: false
+    t.string "title", limit: 255, null: false
+    t.text "description", null: false
+    t.integer "level_idx", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.boolean "has_bonus_tasks", default: false, null: false
+    t.boolean "blocks_project_progression", default: true, null: false
+    t.boolean "blocks_level_progression", default: true, null: false
+    t.index ["level_idx"], name: "index_bootcamp_exercises_on_level_idx"
+    t.index ["project_id", "slug"], name: "index_bootcamp_exercises_on_project_id_and_slug", unique: true
+    t.index ["project_id"], name: "index_bootcamp_exercises_on_project_id"
+  end
+
+  create_table "bootcamp_projects", force: :cascade do |t|
+    t.citext "slug", null: false
+    t.string "title", limit: 255, null: false
+    t.text "description", null: false
+    t.text "introduction_markdown", null: false
+    t.text "introduction_html", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+  end
+
+  create_table "bootcamp_solutions", force: :cascade do |t|
+    t.bigint "user_id"
+    t.bigint "exercise_id"
+    t.string "uuid", limit: 255, null: false
+    t.text "code", null: false
+    t.datetime "completed_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.boolean "passed_basic_tests", default: false
+    t.boolean "passed_bonus_tests", default: false
+    t.index ["exercise_id"], name: "index_bootcamp_solutions_on_exercise_id"
+    t.index ["passed_basic_tests"], name: "index_bootcamp_solutions_on_passed_basic_tests"
+    t.index ["passed_bonus_tests"], name: "index_bootcamp_solutions_on_passed_bonus_tests"
+    t.index ["user_id", "exercise_id"], name: "index_bootcamp_solutions_on_user_id_and_exercise_id", unique: true
+    t.index ["user_id"], name: "index_bootcamp_solutions_on_user_id"
+  end
+
+  create_table "bootcamp_submissions", force: :cascade do |t|
+    t.string "uuid", limit: 255, null: false
+    t.bigint "solution_id"
+    t.integer "status", limit: 2, null: false
+    t.text "code", null: false
+    t.text "readonly_ranges", null: false
+    t.text "test_results", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.text "custom_functions", null: false
+    t.index ["solution_id"], name: "index_bootcamp_submissions_on_solution_id"
+  end
+
   create_table "community_stories", force: :cascade do |t|
     t.bigint "interviewer_id", null: false
     t.bigint "interviewee_id", null: false
@@ -1752,6 +1827,8 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_07_114632) do
 
   add_foreign_key "active_storage_variant_records", "active_storage_blobs", column: "blob_id"
   add_foreign_key "blog_posts", "users", column: "author_id"
+  add_foreign_key "bootcamp_custom_functions", "users"
+  add_foreign_key "bootcamp_submissions", "bootcamp_solutions", column: "solution_id"
   add_foreign_key "community_stories", "users", column: "interviewee_id"
   add_foreign_key "community_stories", "users", column: "interviewer_id"
   add_foreign_key "community_videos", "exercises"

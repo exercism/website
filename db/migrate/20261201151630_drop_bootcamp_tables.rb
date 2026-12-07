@@ -1,15 +1,12 @@
 class DropBootcampTables < ActiveRecord::Migration[7.2]
   # Tables with foreign keys to other bootcamp tables come first.
-  # user_bootcamp_data stays, because the Jiki API reads it.
+  # user_bootcamp_data stays, because the Jiki API reads it. The projects,
+  # exercises, solutions, submissions and custom functions stay, because the
+  # bootcamp data download in settings reads them.
   TABLES = %i[
-    bootcamp_submissions
     bootcamp_exercise_concepts
-    bootcamp_solutions
     bootcamp_user_projects
-    bootcamp_custom_functions
     bootcamp_drawings
-    bootcamp_exercises
-    bootcamp_projects
     bootcamp_concepts
     bootcamp_levels
     bootcamp_settings

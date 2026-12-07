@@ -99,22 +99,13 @@ class Bootcamp::ExportUserData
   def solution_code(solution) = latest_submissions[solution.id].code
 
   def files_for(exercise, code, base)
-    case language_for(exercise)
+    case exercise.language
     when "jikiscript" then { "#{base}.jiki" => code }
     when "javascript" then { "#{base}.js" => code }
     when "css" then parts_for(code, base, %w[html css])
     when "frontend" then parts_for(code, base, %w[html css js])
     else { "#{base}.txt" => code }
     end.to_a
-  end
-
-  # An exercise whose content has been removed from bootcamp_content has no
-  # config.json to read, so its language is unknown and the code is exported
-  # as a .txt file.
-  def language_for(exercise)
-    exercise.language
-  rescue Errno::ENOENT
-    nil
   end
 
   def parts_for(code, base, extensions)

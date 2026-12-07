@@ -1,0 +1,177 @@
+# The language of each bootcamp exercise, which the bootcamp data download uses
+# to pick each file's extension. The exercises' content now lives in Jiki.
+assorted:
+  good-boy: frontend
+  nasa: frontend
+breakout:
+  bouncy-ball: frontend
+  boundaried-ball: jikiscript
+  break-out-those-classes: jikiscript
+  breakout-css: css
+  breakout-game: frontend
+  hot-zones: frontend
+  paddle: jikiscript
+  smashing-blocks: jikiscript
+  take-control: frontend
+coffee-thoughts:
+  coffee-background: css
+  coffee-links: css
+  coffee-lists: css
+  coffee-styles: css
+  coffee-text: css
+data-puzzles:
+  grades: jikiscript
+  llm-response: jikiscript
+  lookup-time: jikiscript
+  spotify: jikiscript
+drawing:
+  build-wall: jikiscript
+  dreaming-house: jikiscript
+  finish-wall: jikiscript
+  fix-wall: jikiscript
+  jumbled-house: jikiscript
+  penguin: jikiscript
+  rainbow: jikiscript
+  rainbow-ball: jikiscript
+  sleepy-house: jikiscript
+  sprouting-flower: jikiscript
+  structured-house: jikiscript
+  sunset: jikiscript
+exercism-widgets:
+  coding-fundamentals-advert: css
+  exercises-overview: css
+  exercises-page: frontend
+  journey-button: css
+  notifications-icon: css
+  reputation-icon: css
+  track-summary: css
+  tracks-page: frontend
+flexy-flags:
+  flexy-armenia: css
+  flexy-bangladesh: css
+  flexy-benin: css
+  flexy-botswana: css
+  flexy-cameroon: css
+  flexy-denmark: css
+  flexy-guinea: css
+  flexy-japan: css
+  flexy-liberia: css
+golf:
+  rolling-ball: jikiscript
+  shot-checker: jikiscript
+gridded-glory:
+  gridded-gambia: css
+  gridded-grand-prix: css
+  gridded-greece: css
+  gridded-norway: css
+  gridded-romania: css
+javascript-fundamentals:
+  abbreviations: javascript
+  annalyns-infiltration: javascript
+  codon-pivot: javascript
+  dna-to-rna: javascript
+  elyses-analytic-enchantments: javascript
+  elyses-enchantments: javascript
+  etiquette-evening: javascript
+  exportable-maze: javascript
+  freelancer-rates: javascript
+  is-it-isbn: javascript
+  isogram: javascript
+  lasagna: javascript
+  letter-points: javascript
+  nucleotides: javascript
+  poetry-club-door-policy: javascript
+  professor-collatz: javascript
+  resistor-color: javascript
+  resistor-color-duo: javascript
+  stormy-sounds: javascript
+  strand-similarity: javascript
+  tournament: javascript
+  vehicle-purchase: javascript
+library:
+  alphanumeric: jikiscript
+  contains: jikiscript
+  length: jikiscript
+maze:
+  automated-solve: jikiscript
+  emoji-collector: jikiscript
+  look-around: jikiscript
+  manual-solve: jikiscript
+  maze-creator: frontend
+  maze-instructions: frontend
+  maze-promises: frontend
+  omniscience: jikiscript
+  squares-not-strings: jikiscript
+  turn-around: jikiscript
+mona-lisa:
+  fancy-borders: css
+  frame-mona: css
+  spaced-out-lisa: css
+number-puzzles:
+  collatz-conjecture: jikiscript
+  even-or-odd: jikiscript
+  isbn-verifier: jikiscript
+  positive-negative-or-zero: jikiscript
+  raindrops: jikiscript
+  sieve: jikiscript
+  triangle: jikiscript
+oop-puzzles:
+  formal-robots: jikiscript
+  raindrops-collector: jikiscript
+  robot-classes: jikiscript
+  tame-or-game: jikiscript
+positioned-patterns:
+  positioned-namibia: css
+  positioned-portugal: css
+  positioned-trinidad-and-tobago: css
+rock-paper-scissors:
+  determine-winner: jikiscript
+snake:
+  controlled-snake: frontend
+  growing-snake: frontend
+  slithery-snake: frontend
+space-invaders:
+  alien-detector: jikiscript
+  aliens-evolved: javascript
+  scroll-and-shoot: jikiscript
+string-puzzles:
+  acronym: jikiscript
+  after-party: jikiscript
+  anagram: jikiscript
+  chop-shop: jikiscript
+  driving-test: jikiscript
+  formal-dinner: jikiscript
+  guest-list: jikiscript
+  hamming: jikiscript
+  matching-socks: jikiscript
+  meal-prep: jikiscript
+  nucleotide-count: jikiscript
+  pangram: jikiscript
+  protein-translation: jikiscript
+  reverse-string: jikiscript
+  rna-transcription: jikiscript
+  scrabble-score: jikiscript
+  two-fer: jikiscript
+  word-count: jikiscript
+style-puzzles:
+  bootcamp-features: css
+  lemonade: css
+  love-poured-candles: css
+tic-tac-toe:
+  tic-tac-toe: jikiscript
+  ticky-tac: frontend
+time:
+  digital-clock: jikiscript
+  leap: jikiscript
+  railway-time: jikiscript
+weather:
+  cloud-rain-sun: jikiscript
+  sunshine: jikiscript
+  symbols-part-1: jikiscript
+  symbols-part-2: jikiscript
+  weather-report: jikiscript
+wordle:
+  process-game: jikiscript
+  wordle-evolved: javascript
+  wordle-rules: jikiscript
+  wordle-solver: jikiscript

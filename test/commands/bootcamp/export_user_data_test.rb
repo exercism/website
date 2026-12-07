@@ -38,9 +38,9 @@ class Bootcamp::ExportUserDataTest < ActiveSupport::TestCase
     assert_equal({ "one/same.jiki" => "a", "two/same.jiki" => "b" }, unzip(Bootcamp::ExportUserData.(user)))
   end
 
-  test "exports as .txt when the exercise's content is missing" do
+  test "exports as .txt when the exercise's language is unknown" do
     user = create :user
-    Bootcamp::Exercise.any_instance.stubs(:language).raises(Errno::ENOENT)
+    Bootcamp::Exercise.any_instance.stubs(:language).returns(nil)
     create_solution(user, "two-fer", codes: ["code"])
 
     assert_equal({ "string-puzzles/two-fer.txt" => "code" }, unzip(Bootcamp::ExportUserData.(user)))
@@ -96,10 +96,11 @@ class Bootcamp::ExportUserDataTest < ActiveSupport::TestCase
 
   test "skips custom functions with an empty body, such as untouched predefined ones" do
     user = create :user
-    Bootcamp::CustomFunction::CreatePredefinedForUser.(user, "starts_with")
+    create :bootcamp_custom_function, user:, predefined: true, name: "my#starts_with",
+      code: "function my#starts_with with str, sub do\n\n\nend"
     create :bootcamp_custom_function, user:, name: "my#blank", code: "function my#blank do\n\n\nend"
-    done = Bootcamp::CustomFunction::CreatePredefinedForUser.(user, "length")
-    done.update!(code: "function my#length with measurable do\n  return 1\nend")
+    create :bootcamp_custom_function, user:, predefined: true, name: "my#length",
+      code: "function my#length with measurable do\n  return 1\nend"
 
     assert_equal ["custom-functions/length.jiki"], unzip(Bootcamp::ExportUserData.(user)).keys
   end

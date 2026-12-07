@@ -1,5 +1,5 @@
 import { ChartConfiguration, ChartData } from 'chart.js'
-import { FILL_COLOR, GRID_COLOR } from './plugins'
+import { CANVAS_CUSTOM_POINTS, FILL_COLOR, GRID_COLOR } from './plugins'
 
 type Milestone = { date: string; text: string; emoji: string }
 
@@ -39,6 +39,9 @@ export function createChartConfig(
   } = {
     type: 'line',
     data: DATA,
+    // Pass the plugin to this chart only. Registered globally, it would also
+    // run on every other chart on the page, such as the contributions chart.
+    plugins: [CANVAS_CUSTOM_POINTS],
     milestones: milestones,
     dateMap,
     options: {

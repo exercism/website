@@ -4,6 +4,7 @@ import {
   isChunkLoadError,
   safeReloadForChunkError,
 } from './chunk-load-error-handler'
+import { isIgnoredEvent } from './sentry-ignored-events'
 
 // Both the esbuild packs and the Inertia (Vite) bundle call this. Copies of
 // the same Sentry version share one global client, so when both bundles are on
@@ -206,6 +207,8 @@ export function initSentry(): void {
         ex.value?.includes('ResizeObserver loop limit exceeded')
       )
       if (isResizeObserverNotice) return null
+
+      if (isIgnoredEvent(event)) return null
 
       const tag = document.querySelector<HTMLMetaElement>(
         'meta[name="user-id"]'

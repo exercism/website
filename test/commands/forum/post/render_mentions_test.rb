@@ -49,7 +49,7 @@ class Forum::Post::RenderMentionsTest < ActiveSupport::TestCase
   end
 
   test "skips disabled users" do
-    create :user, handle: "gone", disabled_at: Time.current
+    create :user, handle: "gone", moderation_status: :disabled
 
     assert_equal "<p>Hi @gone</p>\n", Forum::Post::RenderMarkdown.("Hi @gone")
   end

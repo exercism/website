@@ -90,8 +90,11 @@ class Submission::Representation::ProcessResults
     # is a piece of automated feedback
   end
 
-  # Another job can produce the same representation as an earlier one. Then
-  # we find the earlier job's representation, and we still process this job.
+  # Representations are found by their content, so a repeat of the same job
+  # finds its own row and never hits the unique tooling_job_id index, unlike
+  # test runs and analyses. A new job can also find an earlier job's identical
+  # row. We still process that job, because starting it set the submission's
+  # status back to queued, and only processing sets it to generated again.
   def repeated_job?
     !submission_representation.previously_new_record? &&
       submission_representation.tooling_job_id == tooling_job_id

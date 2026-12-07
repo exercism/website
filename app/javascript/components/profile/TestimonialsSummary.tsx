@@ -33,9 +33,13 @@ export default function TestimonialsSummary({
   numTestimonialsReceived,
   testimonials,
   links,
-}: Props): JSX.Element {
+}: Props): JSX.Element | null {
   const { t } = useAppTranslation('components/profile')
   const [currentTestimonial, setCurrentTestimonial] = useState(testimonials[0])
+
+  if (!currentTestimonial) {
+    return null
+  }
 
   return (
     <section className="testimonials-section">

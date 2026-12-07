@@ -37,6 +37,8 @@ interface Window {
 declare module '@exercism/twine2-story-format/src/story' {
   export default class Story {
     constructor(params: any)
+    startPassage: number
+    passage: (idOrName: number | string) => unknown
     start: (params: any) => any
   }
 }

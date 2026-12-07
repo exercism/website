@@ -76,8 +76,13 @@ export default function ContributionsSummary({
       return
     }
     const timeout = setTimeout(() => {
+      // The radial scale exists once the chart has drawn. If the chart was
+      // destroyed or never drew, there is nothing to place the labels around.
+      const scale = chart.scales.r as RadialLinearScale | undefined
+      if (!scale) {
+        return
+      }
       const containerHeight = (canvas.parentNode as HTMLElement).offsetHeight
-      const scale = chart.getDatasetMeta(0).iScale as RadialLinearScale
 
       const point0 = scale.getPointLabelPosition(0)
       const label0 = labelRefs.current[0].current

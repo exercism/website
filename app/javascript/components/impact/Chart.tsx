@@ -9,7 +9,6 @@ import {
   PointElement,
 } from 'chart.js'
 import { generateAccumulatedData } from './chart-elements/data'
-import { CANVAS_CUSTOM_POINTS } from './chart-elements'
 import { createChartConfig } from './chart-elements/chart-config'
 
 export type ChartData = { usersPerMonth: string; milestones: string }
@@ -28,8 +27,7 @@ export default function ImpactChart({
     PointElement,
     CategoryScale,
     LinearScale,
-    Filler,
-    CANVAS_CUSTOM_POINTS
+    Filler
   )
 
   useEffect(() => {

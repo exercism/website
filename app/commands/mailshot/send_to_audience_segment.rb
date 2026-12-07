@@ -1,61 +1,36 @@
 class Mailshot
+  # Mailshots used to page through their audience by offset, with this command.
+  # A job queued before keyset paging was deployed still names this command
+  # and an offset. This finds the last record those earlier batches sent to,
+  # and carries on from there with Mailshot::SendToAudienceBatch.
+  # Once no queued job names this command, it can be deleted.
   class SendToAudienceSegment
     include Mandate
 
     queue_as :background
 
-    initialize_with :mailshot, :audience_type, :audience_slug, :limit, :offset do
-      @ar_relation, @user_extractor = mailshot.audience_for(audience_type, audience_slug)
-    end
+    initialize_with :mailshot, :audience_type, :audience_slug, :limit, :offset
 
     # Required to stop potentially accidently hidden job-drops
     def guard_against_deserialization_errors? = false
 
-    # TOOD: This is where we can add throttling to check how many
-    # mails have been sent today and reschedule ourselves for the next
-    # day if we've hit a limit
     def call
-      send_to_segment!
+      # If the audience has no more than `offset` records, they've all been sent to.
+      return if after_id.nil?
 
-      # If we had some records, schedule some more.
-      # Once this is zero, we can safely finish the job.
-      schedule_next_segment! if records.length.positive?
-    rescue StandardError => e
-      # I don't want this silently failing, but I do want it catching
-      # and requeuing automatically by ActiveJob.
-      Sentry.capture_exception(e)
-
-      raise
+      Mailshot::SendToAudienceBatch.(mailshot, audience_type, audience_slug, limit, after_id)
     end
 
     private
-    attr_reader :ar_relation, :user_extractor
-
-    def send_to_segment!
-      records.each do |record|
-        user = user_extractor.(record)
-        next unless user
-
-        if mailshot.custom_mailer?
-          User::Mailshot::SendWithCustomMailer.(user, mailshot)
-        else
-          User::Mailshot::Send.(user, mailshot)
-        end
-      end
-    end
-
-    def schedule_next_segment!
-      Mailshot::SendToAudienceSegment.defer(
-        mailshot, audience_type, audience_slug, limit, offset + limit,
-        wait: 5.seconds
-      )
-    end
-
-    # Each segment must page through the same order, or users will be skipped
-    # or emailed twice. Without ORDER BY, Postgres gives no fixed order.
+    # The earlier batches sent to the first `offset` records in id order,
+    # so the next batch starts after the last of them.
     memoize
-    def records
-      ar_relation.order(:id).offset(offset).limit(limit).to_a
+    def after_id
+      return 0 if offset.zero?
+
+      audience.order(:id).offset(offset - 1).pick(:id)
     end
+
+    def audience = mailshot.audience_for(audience_type, audience_slug).first
   end
 end

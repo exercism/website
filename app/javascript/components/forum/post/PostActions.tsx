@@ -51,12 +51,13 @@ export function PostActions({
     !post.isDeleted &&
     !thread.isDeleted
   // Signed-out visitors see the button, and it takes them to sign in. Nobody can
-  // flag their own post.
+  // flag their own post, or a post in a deleted thread.
   const viewer = useViewer()
   const isOwnPost =
     viewer !== null &&
     post.author?.handle.toLowerCase() === viewer.handle.toLowerCase()
-  const canFlag = !isOwnPost && (viewerState?.canReport ?? true)
+  const canFlag =
+    !isOwnPost && !thread.isDeleted && (viewerState?.canReport ?? true)
   const canReply =
     (viewerState?.canReply ?? (!thread.isClosed && !thread.isDeleted)) &&
     !post.isDeleted
@@ -117,6 +118,7 @@ export function PostActions({
       <LikeButton
         post={post}
         isLiked={viewerState?.likedPostIds.includes(post.id) ?? false}
+        countOnly={thread.isDeleted}
       />
       {canReply && (
         <ReplyLink

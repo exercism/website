@@ -44,10 +44,12 @@ jest.mock('@/components/forum/composer/MarkdownEditor', () => ({
   preloadMarkdownEditor: jest.fn(),
 }))
 jest.mock('@/components/forum/post/FlagButton', () => ({
-  FlagButton: () => null,
+  FlagButton: () => <span data-testid="flag" />,
 }))
 jest.mock('@/components/forum/post/LikeButton', () => ({
-  LikeButton: () => null,
+  LikeButton: ({ countOnly }: { countOnly?: boolean }) => (
+    <span data-testid="like" data-count-only={countOnly} />
+  ),
 }))
 jest.mock('@/components/forum/thread/ReplyLink', () => ({
   ReplyLink: ({ children }: { children: React.ReactNode }) => (
@@ -169,6 +171,22 @@ describe('PostActions', () => {
     expect(await screen.findByText('Link copied!')).toBeInTheDocument()
     expect(copyToClipboard).toHaveBeenCalledWith(
       'http://localhost/forum/t/welcome/71/5'
+    )
+  })
+
+  it('shows only the likes, and no flag, in a deleted thread', () => {
+    render(
+      <PostActions
+        post={post}
+        thread={{ ...thread, isDeleted: true }}
+        viewerState={viewerState}
+      />
+    )
+
+    expect(screen.queryByTestId('flag')).not.toBeInTheDocument()
+    expect(screen.getByTestId('like')).toHaveAttribute(
+      'data-count-only',
+      'true'
     )
   })
 

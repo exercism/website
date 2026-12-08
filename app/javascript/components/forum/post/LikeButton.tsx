@@ -8,13 +8,16 @@ import { goToSignIn } from '@/utils/forum/sign-in'
 import { HeartIcon } from '../icons'
 import styles from './PostActions.module.css'
 
-// The server refuses likes on your own posts, so those show only the count.
+// The server refuses likes on your own posts, and on every post in a deleted
+// thread (countOnly), so those show only the count.
 export function LikeButton({
   post,
   isLiked,
+  countOnly = false,
 }: {
   post: ForumPost
   isLiked: boolean
+  countOnly?: boolean
 }) {
   const viewer = useViewer()
   const threadPage = useThreadPageUpdates()
@@ -32,8 +35,9 @@ export function LikeButton({
   }, [isLiked, post.likesCount])
 
   if (
-    viewer &&
-    post.author?.handle.toLowerCase() === viewer.handle.toLowerCase()
+    countOnly ||
+    (viewer &&
+      post.author?.handle.toLowerCase() === viewer.handle.toLowerCase())
   ) {
     return (
       <span className={styles.likeCount} aria-label={likesLabel(count)}>

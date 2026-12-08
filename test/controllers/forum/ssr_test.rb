@@ -65,7 +65,7 @@ class Forum::SsrTest < ActionDispatch::IntegrationTest
   end
 
   test "a thread's head tags have its breadcrumbs as structured data" do
-    area = Forum::Category.find(:bugs_translation)
+    area = Forum::Category.find(:support_translation)
     track = create :track, :random_slug, title: "Ruby"
     exercise = create(:practice_exercise, track:, slug: "bob", title: "Bob")
     thread = create :forum_thread, category: area, track:, exercise:, title: "</script> Hello"
@@ -79,10 +79,10 @@ class Forum::SsrTest < ActionDispatch::IntegrationTest
     base = "http://test.exercism.org"
     assert_equal([
                    ["Forum", "#{base}/forum"],
-                   ["Bugs and problems", "#{base}/forum/bugs-and-problems"],
-                   ["Translation", "#{base}/forum/bugs-and-problems/translation"],
-                   ["Ruby", "#{base}/forum/bugs-and-problems/translation/#{track.slug}"],
-                   ["Bob", "#{base}/forum/bugs-and-problems/translation/#{track.slug}/bob"],
+                   ["Bugs, problems and questions", "#{base}/forum/support"],
+                   ["Translation", "#{base}/forum/support/translation"],
+                   ["Ruby", "#{base}/forum/support/translation/#{track.slug}"],
+                   ["Bob", "#{base}/forum/support/translation/#{track.slug}/bob"],
                    ["</script> Hello", "#{base}#{forum_thread_path(thread.slug, thread)}"]
                  ], data["itemListElement"].map { |item| [item["name"], item["item"]] })
     assert_equal (1..6).to_a, data["itemListElement"].pluck("position")

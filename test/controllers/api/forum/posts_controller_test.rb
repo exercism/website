@@ -229,7 +229,7 @@ class API::Forum::PostsControllerTest < API::BaseTestCase
 
   test "the feed gives posts after the cursor, oldest first, with their threads" do
     setup_user
-    category = Forum::Category.find(:bugs_translation)
+    category = Forum::Category.find(:support_translation)
     track = create :track, :random_slug
     thread = create :forum_thread, category:, track:, user: create(:user, handle: "asker"), title: "A question"
     first = create :forum_post, thread:, user: thread.user, content_markdown: "Hello **there**"
@@ -249,8 +249,8 @@ class API::Forum::PostsControllerTest < API::BaseTestCase
         "is_closed" => false, "is_pinned" => false, "is_deleted" => false,
         "url" => Exercism::Routes.forum_thread_url(thread.slug, thread),
         "category" => { "id" => category.id, "slug" => category.slug, "path" => category.path_slug, "name" => category.name,
-                        "parent" => { "id" => "bugs", "slug" => "bugs-and-problems", "path" => "bugs-and-problems",
-                                      "name" => "Bugs and problems" } } },
+                        "parent" => { "id" => "support", "slug" => "support", "path" => "support",
+                                      "name" => "Bugs, problems and questions" } } },
       post["thread"]
     )
   end

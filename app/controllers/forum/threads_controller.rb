@@ -24,11 +24,21 @@ class Forum::ThreadsController < Forum::BaseController
 
   # The lists used to be at /forum/c/<category>/<area>?track=<track>.
   def redirect_old_list
-    category = Forum::Category.from_path([params[:slug], params[:subslug]].compact.join("/"))
+    slug = Forum::FORMER_CATEGORY_SLUGS.fetch(params[:slug], params[:slug])
+    category = Forum::Category.from_path([slug, params[:subslug]].compact.join("/"))
     return render_404 unless category&.visible_to?(current_user)
 
     redirect_to forum_category_path(category, kept_query.merge(track: params[:track], exercise: params[:exercise])),
       status: :moved_permanently
+  end
+
+  # A category's slug changed, as Bugs and problems became Bugs, problems and
+  # questions at /forum/support. Its old URLs, such as
+  # /forum/bugs-and-problems/translation/ruby?order=top, go to the new ones.
+  def redirect_former_slug
+    path = ["/forum", Forum::FORMER_CATEGORY_SLUGS.fetch(params[:category]), params[:rest]].compact.join("/")
+    path = "#{path}?#{request.query_string}" if request.query_string.present?
+    redirect_to path, status: :moved_permanently
   end
 
   def show

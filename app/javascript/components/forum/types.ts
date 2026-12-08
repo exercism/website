@@ -15,11 +15,11 @@ export interface ForumUser {
 }
 
 export interface ForumCategory {
-  // The category's key, such as "programming" or "bugs_translation". It
+  // The category's key, such as "programming" or "support_translation". It
   // never changes.
   id: string
   slug: string
-  // "programming", or "bugs-and-problems/translation" for a subcategory. The
+  // "programming", or "support/translation" for a subcategory. The
   // list's URL is /forum/<path>, because slugs are unique only within their
   // parent.
   path: string

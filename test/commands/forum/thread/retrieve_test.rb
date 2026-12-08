@@ -17,9 +17,9 @@ class Forum::Thread::RetrieveTest < ActiveSupport::TestCase
   end
 
   test "a category includes its subcategories" do
-    parent = Forum::Category.find(:bugs)
+    parent = Forum::Category.find(:support)
     in_parent = create :forum_thread, category: parent, last_posted_at: 1.hour.ago
-    in_child = create :forum_thread, category: Forum::Category.find(:bugs_translation), last_posted_at: 2.hours.ago
+    in_child = create :forum_thread, category: Forum::Category.find(:support_translation), last_posted_at: 2.hours.ago
     create :forum_thread
 
     assert_equal [in_parent, in_child], Forum::Thread::Retrieve.(category: parent).to_a

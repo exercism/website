@@ -1,12 +1,12 @@
 # The forum's categories. They are fixed and defined here in code, so changing
 # one needs a deploy. Each has a key that never changes, and threads, drafts
 # and category watches store that key in their category column (see
-# Forum::Category::Type). A category's slug is in its list's URL, so changing
-# a slug breaks links to the list. In JSON and in the API's category_id
-# params, a category's id is its key.
+# Forum::Category::Type). A category's slug is in its list's URL, so when a
+# slug changes, add the old one to Forum::FORMER_CATEGORY_SLUGS. In JSON and
+# in the API's category_id params, a category's id is its key.
 #
-# A top-level category can have subcategories (areas), as Bugs and problems
-# does. A subcategory has its own key and takes its parent's flags.
+# A top-level category can have subcategories (areas), as Bugs, problems and
+# questions does. A subcategory has its own key and takes its parent's flags.
 class Forum::Category
   # An audience limits a category to one group of users, and the category is
   # a 404 for everyone else. Forum.audiences says which groups a user belongs
@@ -35,20 +35,22 @@ class Forum::Category
       track_specific: true
     },
     {
-      key: "bugs", slug: "bugs-and-problems",
-      name: "Bugs and problems",
-      description: "Something on Exercism is broken.",
+      key: "support", slug: "support",
+      name: "Bugs, problems and questions",
+      description: "Something on Exercism is broken, or you have a question about using it.",
       track_specific: true,
       subcategories: [
-        { key: "bugs_translation", slug: "translation", name: "Translation",
+        { key: "support_questions", slug: "questions", name: "Questions",
+          description: "How to use Exercism, such as whether there is a dark mode." },
+        { key: "support_translation", slug: "translation", name: "Translation",
           description: "Translating Exercism, and problems with translations." },
-        { key: "bugs_accessibility", slug: "accessibility", name: "Accessibility",
+        { key: "support_accessibility", slug: "accessibility", name: "Accessibility",
           description: "Something is hard to see, read or use." },
-        { key: "bugs_content", slug: "content", name: "Content",
+        { key: "support_content", slug: "content", name: "Content",
           description: "Mistakes in exercises, concepts and docs." },
-        { key: "bugs_account", slug: "account", name: "Account",
+        { key: "support_account", slug: "account", name: "Account",
           description: "Logging in, settings and your profile." },
-        { key: "bugs_other", slug: "other", name: "Other",
+        { key: "support_other", slug: "other", name: "Other",
           description: "Any other problem." }
       ]
     },
@@ -139,7 +141,7 @@ class Forum::Category
   def visible_to?(user) = Forum.audiences(user).include?(audience) && (parent.nil? || parent.visible_to?(user))
 
   # The path of the category's list below /forum, such as "programming" or
-  # "bugs-and-problems/translation" (see Forum.list_path_segments).
+  # "support/translation" (see Forum.list_path_segments).
   def path_slug = parent ? "#{parent.slug}/#{slug}" : slug
 
   # Only the category's own threads count, so a parent's count never includes

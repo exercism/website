@@ -2,8 +2,8 @@ require "test_helper"
 
 class Forum::Thread::CountByCategoryTest < ActiveSupport::TestCase
   test "counts each top-level category with its subcategories, and all the ones the user can see" do
-    parent = Forum::Category.find(:bugs)
-    child = Forum::Category.find(:bugs_translation)
+    parent = Forum::Category.find(:support)
+    child = Forum::Category.find(:support_translation)
     other = Forum::Category.find(:off_topic)
     building = Forum::Category.find(:building)
     create :forum_thread, category: parent

@@ -14,13 +14,13 @@ class Forum::CategoryTest < ActiveSupport::TestCase
   end
 
   test "path_slug includes the parent" do
-    assert_equal "bugs-and-problems", Forum::Category.find(:bugs).path_slug
-    assert_equal "bugs-and-problems/translation", Forum::Category.find(:bugs_translation).path_slug
+    assert_equal "support", Forum::Category.find(:support).path_slug
+    assert_equal "support/translation", Forum::Category.find(:support_translation).path_slug
   end
 
   test "from_path finds top-level and subcategories" do
     assert_equal Forum::Category.find(:programming), Forum::Category.from_path("programming")
-    assert_equal Forum::Category.find(:bugs_translation), Forum::Category.from_path("bugs-and-problems/translation")
+    assert_equal Forum::Category.find(:support_translation), Forum::Category.from_path("support/translation")
     assert_nil Forum::Category.from_path("programming/translation")
     assert_nil Forum::Category.from_path("nope")
   end
@@ -32,10 +32,10 @@ class Forum::CategoryTest < ActiveSupport::TestCase
   end
 
   test "subcategories take their parent's flags" do
-    translation = Forum::Category.find(:bugs_translation)
+    translation = Forum::Category.find(:support_translation)
 
     assert translation.track_specific?
-    assert_equal Forum::Category.find(:bugs), translation.parent
+    assert_equal Forum::Category.find(:support), translation.parent
     refute Forum::Category.find(:off_topic).track_specific?
     assert Forum::Category.find(:announcements).moderators_only_threads?
   end
@@ -84,12 +84,12 @@ class Forum::CategoryTest < ActiveSupport::TestCase
   end
 
   test "threads_count counts the category's own threads that aren't deleted" do
-    create :forum_thread, category: Forum::Category.find(:bugs)
-    create :forum_thread, category: Forum::Category.find(:bugs_translation)
-    create :forum_thread, category: Forum::Category.find(:bugs_translation), deleted_at: Time.current
+    create :forum_thread, category: Forum::Category.find(:support)
+    create :forum_thread, category: Forum::Category.find(:support_translation)
+    create :forum_thread, category: Forum::Category.find(:support_translation), deleted_at: Time.current
 
-    assert_equal 1, Forum::Category.find(:bugs).threads_count
-    assert_equal 1, Forum::Category.find(:bugs_translation).threads_count
+    assert_equal 1, Forum::Category.find(:support).threads_count
+    assert_equal 1, Forum::Category.find(:support_translation).threads_count
     assert_equal 0, Forum::Category.find(:off_topic).threads_count
   end
 end

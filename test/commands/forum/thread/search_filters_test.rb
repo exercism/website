@@ -6,8 +6,8 @@ class Forum::Thread::SearchFiltersTest < ActiveSupport::TestCase
   setup do
     @alice = create :user, handle: "alice-s"
     @bob = create :user, handle: "bob-s"
-    @parent = Forum::Category.find(:bugs)
-    @sub = Forum::Category.find(:bugs_translation)
+    @parent = Forum::Category.find(:support)
+    @sub = Forum::Category.find(:support_translation)
     @other = Forum::Category.find(:programming)
     @ruby = create :track, :random_slug
     @python = create :track, :random_slug
@@ -40,11 +40,11 @@ class Forum::Thread::SearchFiltersTest < ActiveSupport::TestCase
   end
 
   test "#category finds a parent's subcategories, #parent:sub only the subcategory" do
-    assert_equal [@a], found("#bugs-and-problems")
-    assert_equal [@a], found("#bugs-and-problems:translation")
+    assert_equal [@a], found("#support")
+    assert_equal [@a], found("#support:translation")
     assert_equal [@b, @c].to_set, found("#programming").to_set
     assert_empty found("#nothing-s")
-    assert_equal [@a], found("category:bugs-and-problems/translation mutex")
+    assert_equal [@a], found("category:support/translation mutex")
   end
 
   test "a category that the searcher can't see finds nothing" do
@@ -135,7 +135,7 @@ class Forum::Thread::SearchFiltersTest < ActiveSupport::TestCase
   end
 
   test "filters can be used with no words, and with a words query" do
-    assert_equal [@a], found("status:open #bugs-and-problems")
+    assert_equal [@a], found("status:open #support")
     assert_equal [@a], found("Alice track:#{@ruby.slug}")
     assert_empty found("python track:#{@ruby.slug}")
   end

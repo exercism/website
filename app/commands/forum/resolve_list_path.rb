@@ -3,7 +3,7 @@
 # problems does), the next part may be one of them. In a category about
 # tracks, the next part is a track's slug, or "general" for threads about no
 # track, and the part after a track is one of its exercises. For example,
-# %w[bugs-and-problems translation ruby bob].
+# %w[support translation ruby bob].
 #
 # It returns nil for a path that names nothing, so the caller can 404. It
 # doesn't check who can see the category.

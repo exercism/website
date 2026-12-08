@@ -49,7 +49,7 @@ export function newThreadPath(defaults: NewThreadDefaults = {}): string {
 }
 
 // A category's list is at /forum/<path>, such as /forum/programming or
-// /forum/bugs-and-problems/translation.
+// /forum/support/translation.
 export function categoryPath(category: Pick<ForumCategoryRef, 'path'>): string {
   return `/forum/${category.path}`
 }

@@ -10,9 +10,9 @@ class API::Forum::CategoriesControllerTest < API::BaseTestCase
 
     assert_response :ok
     categories = response.parsed_body["categories"]
-    assert_equal(%w[announcements programming bugs building off_topic], categories.map { |c| c["id"] })
-    assert_equal(%w[bugs_translation bugs_accessibility bugs_content bugs_account bugs_other],
-      categories.find { |c| c["id"] == "bugs" }["subcategories"].map { |c| c["id"] })
+    assert_equal(%w[announcements programming support building off_topic], categories.map { |c| c["id"] })
+    assert_equal(%w[support_questions support_translation support_accessibility support_content support_account support_other],
+      categories.find { |c| c["id"] == "support" }["subcategories"].map { |c| c["id"] })
     assert_empty(categories.find { |c| c["id"] == "building" }["subcategories"])
   end
 
@@ -22,7 +22,7 @@ class API::Forum::CategoriesControllerTest < API::BaseTestCase
     get api_forum_categories_path, headers: @headers, as: :json
 
     categories = response.parsed_body["categories"]
-    assert_equal(%w[announcements programming bugs building off_topic bootcamp], categories.map { |c| c["id"] })
+    assert_equal(%w[announcements programming support building off_topic bootcamp], categories.map { |c| c["id"] })
     building = categories.find { |c| c["id"] == "building" }
     assert_equal(["building_moderators"], building["subcategories"].map { |c| c["id"] })
     assert_equal "moderators", building.dig("subcategories", 0, "audience")

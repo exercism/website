@@ -3,7 +3,7 @@ require "test_helper"
 class Forum::SerializeThreadSummaryTest < ActiveSupport::TestCase
   test "serializes a thread" do
     freeze_time do
-      category = Forum::Category.find(:bugs_translation)
+      category = Forum::Category.find(:support_translation)
       author = create :user, handle: "alice"
       poster = create :user, handle: "bob"
       thread = create :forum_thread, category:, user: author, last_post_user: poster, title: "Hash defaults",
@@ -16,9 +16,9 @@ class Forum::SerializeThreadSummaryTest < ActiveSupport::TestCase
         slug: "hash-defaults",
         title: "Hash defaults",
         category: {
-          id: "bugs_translation", slug: "translation", path: "bugs-and-problems/translation", name: "Translation",
+          id: "support_translation", slug: "translation", path: "support/translation", name: "Translation",
           is_track_specific: true,
-          parent: { id: "bugs", slug: "bugs-and-problems", path: "bugs-and-problems", name: "Bugs and problems" }
+          parent: { id: "support", slug: "support", path: "support", name: "Bugs, problems and questions" }
         },
         track: { slug: exercise.track.slug, title: exercise.track.title },
         exercise: { slug: exercise.slug, title: "Bob" },

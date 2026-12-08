@@ -2,7 +2,7 @@ require "test_helper"
 
 class Forum::ThreadsControllerTest < ActionDispatch::IntegrationTest
   test "shows a thread and a page of its posts" do
-    thread = create :forum_thread, title: "Hello forum", category: Forum::Category.find(:bugs_translation)
+    thread = create :forum_thread, title: "Hello forum", category: Forum::Category.find(:support_translation)
     create(:forum_post, thread:)
 
     get forum_thread_path(thread.slug, thread)
@@ -11,7 +11,7 @@ class Forum::ThreadsControllerTest < ActionDispatch::IntegrationTest
     assert_inertia_component "Forum/Threads/Show"
     assert_inertia_props(viewerState: nil, postNumber: nil)
     assert_equal "Hello forum", inertia.props[:thread][:title]
-    assert_equal "bugs", inertia.props[:thread][:category][:parent][:id]
+    assert_equal "support", inertia.props[:thread][:category][:parent][:id]
     assert_equal([1], inertia.props[:posts][:results].map { |p| p[:number] })
     assert_equal(
       { "currentPage" => 1, "totalCount" => 1, "totalPages" => 1, "perPage" => Forum::Post::PER_PAGE },
@@ -186,7 +186,7 @@ class Forum::ThreadsControllerTest < ActionDispatch::IntegrationTest
     assert_response :ok
     assert_inertia_component "Forum/Threads/New"
     assert_inertia_props(initialCategoryId: category.id, initialTrackSlug: track.slug, initialExerciseSlug: "bob")
-    assert_equal(%w[programming bugs building off_topic], inertia.props[:categories].map { |c| c[:id] })
+    assert_equal(%w[programming support building off_topic], inertia.props[:categories].map { |c| c[:id] })
     assert_equal "Half a title", inertia.props[:draft][:title]
   end
 
@@ -197,7 +197,7 @@ class Forum::ThreadsControllerTest < ActionDispatch::IntegrationTest
 
     get forum_new_thread_path
 
-    assert_equal(%w[announcements programming bugs building off_topic bootcamp], inertia.props[:categories].map { |c| c[:id] })
+    assert_equal(%w[announcements programming support building off_topic bootcamp], inertia.props[:categories].map { |c| c[:id] })
     assert_includes inertia.props[:tracks], { "slug" => active.slug, "title" => active.title, "iconUrl" => active.icon_url }
     refute_includes inertia.props[:tracks].map { |t| t["slug"] }, inactive.slug
   end
@@ -227,7 +227,7 @@ class Forum::ThreadsControllerTest < ActionDispatch::IntegrationTest
     assert_inertia_component "Forum/Threads/Index"
     assert_inertia_props(viewer: nil, threadStates: {}, order: "latest", filter: nil, category: nil, track: nil, mine: [])
     assert_equal([thread.id], inertia.props[:threads][:results].map { |t| t[:id] })
-    assert_equal(%w[announcements programming bugs building off_topic], inertia.props[:categories].map { |c| c[:id] })
+    assert_equal(%w[announcements programming support building off_topic], inertia.props[:categories].map { |c| c[:id] })
     assert_equal(expected_counts(off_topic: 1), inertia.props[:counts])
     assert_no_inertia_prop :newThread
   end
@@ -354,32 +354,32 @@ class Forum::ThreadsControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "a category shows its subcategories' threads" do
-    category = Forum::Category.find(:bugs)
-    thread = create :forum_thread, category: Forum::Category.find(:bugs_translation)
+    category = Forum::Category.find(:support)
+    thread = create :forum_thread, category: Forum::Category.find(:support_translation)
     create :forum_thread
 
-    get "/forum/bugs-and-problems"
+    get "/forum/support"
 
     assert_response :ok
     assert_inertia_component "Forum/Threads/Index"
-    assert_equal "bugs-and-problems", inertia.props[:category][:path]
+    assert_equal "support", inertia.props[:category][:path]
     listed = inertia.props[:categories].find { |c| c[:id] == category.id }
     assert_equal(
-      %w[translation accessibility content account other].map { |slug| "bugs-and-problems/#{slug}" },
+      %w[questions translation accessibility content account other].map { |slug| "support/#{slug}" },
       listed[:subcategories].map { |c| c[:path] }
     )
     assert_equal([thread.id], inertia.props[:threads][:results].map { |t| t[:id] })
   end
 
   test "a subcategory shows its parent's tree" do
-    category = Forum::Category.find(:bugs)
-    thread = create :forum_thread, category: Forum::Category.find(:bugs_translation)
+    category = Forum::Category.find(:support)
+    thread = create :forum_thread, category: Forum::Category.find(:support_translation)
     create :forum_thread, category: category
 
-    get "/forum/bugs-and-problems/translation"
+    get "/forum/support/translation"
 
-    assert_equal "bugs-and-problems/translation", inertia.props[:category][:path]
-    assert_equal "bugs", inertia.props[:category][:parentId]
+    assert_equal "support/translation", inertia.props[:category][:path]
+    assert_equal "support", inertia.props[:category][:parentId]
     assert_equal([thread.id], inertia.props[:threads][:results].map { |t| t[:id] })
   end
 
@@ -452,19 +452,19 @@ class Forum::ThreadsControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "an area comes before the track" do
-    category = Forum::Category.find(:bugs)
-    area = Forum::Category.find(:bugs_translation)
+    category = Forum::Category.find(:support)
+    area = Forum::Category.find(:support_translation)
     track = create :track, :random_slug
     in_area = create(:forum_thread, category: area, track:)
     create(:forum_thread, category:, track:)
 
-    get "/forum/bugs-and-problems/translation/#{track.slug}"
+    get "/forum/support/translation/#{track.slug}"
 
     assert_equal area.id, inertia.props[:category][:id]
     assert_inertia_props(track: track.slug)
     assert_equal([in_area.id], inertia.props[:threads][:results].map { |t| t[:id] })
 
-    get "/forum/bugs-and-problems/#{track.slug}"
+    get "/forum/support/#{track.slug}"
 
     assert_equal category.id, inertia.props[:category][:id]
     assert_equal 2, inertia.props[:threads][:results].size
@@ -489,11 +489,13 @@ class Forum::ThreadsControllerTest < ActionDispatch::IntegrationTest
 
   test "the old category URLs redirect permanently, keeping the other filters" do
     {
-      "/forum/c/bugs-and-problems" => "/forum/bugs-and-problems",
-      "/forum/c/bugs-and-problems/translation?track=ruby&exercise=bob" => "/forum/bugs-and-problems/translation/ruby/bob",
-      "/forum/c/bugs-and-problems?track=general&order=top&page=2" => "/forum/bugs-and-problems/general?order=top&page=2",
+      "/forum/c/support" => "/forum/support",
+      "/forum/c/bugs-and-problems" => "/forum/support",
+      "/forum/c/support/translation?track=ruby&exercise=bob" => "/forum/support/translation/ruby/bob",
+      "/forum/c/bugs-and-problems/translation?track=ruby&exercise=bob" => "/forum/support/translation/ruby/bob",
+      "/forum/c/support?track=general&order=top&page=2" => "/forum/support/general?order=top&page=2",
       "/forum/c/off-topic?track=ruby" => "/forum/off-topic",
-      "/forum/bugs-and-problems?track=ruby&mine=started" => "/forum/bugs-and-problems/ruby?mine=started",
+      "/forum/support?track=ruby&mine=started" => "/forum/support/ruby?mine=started",
       "/forum?track=ruby&status=solved" => "/forum?status=solved"
     }.each do |old, new|
       get old
@@ -501,6 +503,29 @@ class Forum::ThreadsControllerTest < ActionDispatch::IntegrationTest
       assert_response :moved_permanently, old
       assert_equal "http://test.exercism.org#{new}", response.location, old
     end
+  end
+
+  test "the lists of Bugs and problems redirect to its new slug, keeping the query" do
+    {
+      "/forum/bugs-and-problems" => "/forum/support",
+      "/forum/bugs-and-problems/translation" => "/forum/support/translation",
+      "/forum/bugs-and-problems/translation/ruby/bob?order=top" => "/forum/support/translation/ruby/bob?order=top",
+      "/forum/bugs-and-problems/general?mine=started" => "/forum/support/general?mine=started"
+    }.each do |old, new|
+      get old
+
+      assert_response :moved_permanently, old
+      assert_equal "http://test.exercism.org#{new}", response.location, old
+    end
+  end
+
+  test "Questions has its own list" do
+    thread = create :forum_thread, title: "Is there a dark mode?", category: Forum::Category.find(:support_questions)
+
+    get "/forum/support/questions"
+
+    assert_response :ok
+    assert_equal([thread.id], inertia.props[:threads][:results].map { |t| t[:id] })
   end
 
   test "an old URL of a category the visitor can't see is a 404" do
@@ -639,14 +664,14 @@ class Forum::ThreadsControllerTest < ActionDispatch::IntegrationTest
 
     sign_in!
     get forum_root_path
-    assert_equal(%w[announcements programming bugs building off_topic], inertia.props[:categories].map { |c| c[:id] })
+    assert_equal(%w[announcements programming support building off_topic], inertia.props[:categories].map { |c| c[:id] })
     assert_equal([general_thread.id], inertia.props[:threads][:results].map { |t| t[:id] })
     assert_equal 1, inertia.props[:counts]["all"]
 
     [attendee, create(:user, roles: [:moderator])].each do |user|
       sign_in! user
       get forum_root_path
-      assert_equal(%w[announcements programming bugs building off_topic bootcamp], inertia.props[:categories].map { |c| c[:id] })
+      assert_equal(%w[announcements programming support building off_topic bootcamp], inertia.props[:categories].map { |c| c[:id] })
       assert_equal([general_thread.id, bootcamp_thread.id].sort, inertia.props[:threads][:results].map { |t| t[:id] }.sort)
       assert_equal 2, inertia.props[:counts]["all"]
       assert_equal 1, inertia.props[:counts]["categories"].find { |c| c["id"] == "bootcamp" }["count"]

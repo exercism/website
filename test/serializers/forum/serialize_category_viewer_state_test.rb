@@ -18,8 +18,8 @@ class Forum::SerializeCategoryViewerStateTest < ActiveSupport::TestCase
 
   test "an area says whether the user watches its parent" do
     user = create :user
-    parent = Forum::Category.find(:bugs)
-    area = Forum::Category.find(:bugs_translation)
+    parent = Forum::Category.find(:support)
+    area = Forum::Category.find(:support_translation)
     create :forum_category_watch, user:, category: parent
 
     assert_equal({ is_watching: false, is_watching_parent: true }, Forum::SerializeCategoryViewerState.(area, user))

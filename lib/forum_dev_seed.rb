@@ -57,7 +57,7 @@ class ForumDevSeed
     Forum::Upload.find_each { |u| u.file.purge && u.destroy }
   end
 
-  # A category from its path, such as "bugs-and-problems/account".
+  # A category from its path, such as "support/account".
   def category(path) = Forum::Category.from_path(path) || raise("forum:seed_dev has no category #{path}")
 
   def create_threads!
@@ -229,7 +229,7 @@ class ForumDevSeed
         ]
       },
       {
-        category: "bugs-and-problems/account", by: "ihid-42",
+        category: "support/account", by: "ihid-42",
         title: "CLI says my token is invalid after I reset my password",
         body: <<~MD,
           After resetting my password, `exercism submit` fails with:
@@ -320,7 +320,7 @@ class ForumDevSeed
         ]
       },
       {
-        category: "bugs-and-problems/other", by: "bob",
+        category: "support/other", by: "bob",
         title: "Test output screenshot looks cut off on mobile",
         body: <<~MD,
           When I run the tests in the online editor on my phone, the output panel cuts off the last line. Here's a screenshot:
@@ -408,7 +408,7 @@ class ForumDevSeed
         resolution: 1
       },
       {
-        category: "bugs-and-problems/account", by: "alice",
+        category: "support/account", by: "alice",
         title: "Can I change my handle?",
         body: "I signed up with a handle I no longer like. Is it possible to change it without losing my solutions?",
         replies: [
@@ -463,7 +463,7 @@ class ForumDevSeed
         ]
       },
       {
-        category: "bugs-and-problems/accessibility", by: "erikSchierboom",
+        category: "support/accessibility", by: "erikSchierboom",
         title: "Dark mode code theme resets after signing out",
         body: "If I sign out and back in, the editor goes back to the light theme. Is the setting stored per device?",
         replies: [
@@ -529,7 +529,7 @@ class ForumDevSeed
         ]
       },
       {
-        category: "bugs-and-problems/other", by: "dem4ron",
+        category: "support/other", by: "dem4ron",
         title: "CLI download fails behind a corporate proxy",
         body: "`exercism download` times out at work. Does the CLI respect `HTTPS_PROXY`?",
         replies: [
@@ -565,7 +565,7 @@ class ForumDevSeed
         body: "In dark mode the failing test text is hard to read against the panel's background."
       },
       {
-        category: "bugs-and-problems", track: "go", by: "alice",
+        category: "support", track: "go", by: "alice",
         title: "Go test runner shows the wrong line number",
         body: "When a test fails, the Go runner reports a line that is one too low.",
         replies: [["dem4ron", "I can reproduce this with the Hello World exercise."]]

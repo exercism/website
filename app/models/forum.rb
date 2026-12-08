@@ -29,7 +29,7 @@ module Forum
 
   # A thread list's URL is /forum/<category>, then the area of a category with
   # areas, then the track (or "general" for threads about no track), then the
-  # exercise. For example, /forum/bugs-and-problems/translation/ruby/bob.
+  # exercise. For example, /forum/support/translation/ruby/bob.
   # Forum::ResolveListPath reads these URLs. Each word below has its own
   # meaning where it stands, so a category or track with that slug could never
   # be listed. test/models/forum/reserved_slugs_test.rb checks the categories
@@ -37,9 +37,13 @@ module Forum
   #
   # The forum's own routes, which come where a category's slug would.
   RESERVED_CATEGORY_SLUGS = %w[t c search new].freeze
+
+  # Categories' old slugs, and their slugs now. The routes redirect the old
+  # lists' URLs, so links to them keep working.
+  FORMER_CATEGORY_SLUGS = { "bugs-and-problems" => "support" }.freeze
   # The words that come where a track's slug would: "general" and the areas'
   # slugs.
-  RESERVED_TRACK_SLUGS = %w[general translation accessibility content account other maintainer-admins moderators].freeze
+  RESERVED_TRACK_SLUGS = %w[general questions translation accessibility content account other maintainer-admins moderators].freeze
 
   # The parts of a thread list's path below /forum. The track is a Track,
   # Forum::Thread::Filter::GENERAL or a slug, and the exercise is an Exercise

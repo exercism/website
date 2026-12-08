@@ -11,7 +11,7 @@ class User::GithubSolutionSyncer
       # If it doesn't, then this is a naked repo, so create it.
       WithGitContext.() do |git|
         # No existing branch so create it
-        git.("init", "-b", branch_name)
+        git.("init", "-b", branch_name, "--object-format=#{object_format}")
 
         # Make sure we have the right user set
         git.("config", "user.name", User::GithubSolutionSyncer::BOT_NAME)
@@ -28,6 +28,7 @@ class User::GithubSolutionSyncer
 
     private
     def repo_url = "https://x-access-token:#{token}@github.com/#{repo_full_name}.git"
+    def object_format = RetrieveObjectFormat.(repo_full_name, token)
 
     memoize
     def client = Octokit::Client.new(access_token: token)

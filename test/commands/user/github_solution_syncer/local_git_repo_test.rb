@@ -119,6 +119,36 @@ class User::GithubSolutionSyncer
       end
     end
 
+    test "update pushes commits to an empty sha256 repo" do
+      Dir.mktmpdir do |dir|
+        remote = "#{dir}/remote.git"
+        run_git(dir, "init", "--quiet", "--bare", "--object-format=sha256", remote)
+
+        stub_request(:get, "https://api.github.com/repos/example/repo").to_return(
+          status: 200, body: { size: 0, default_branch: "main" }.to_json, headers: { "Content-Type" => "application/json" }
+        )
+        stub_request(:get, "https://api.github.com/repos/example/repo/branches/main").to_return(
+          { status: 404 }, { status: 404 },
+          { status: 200, body: { commit: { sha: "sha" } }.to_json, headers: { "Content-Type" => "application/json" } }
+        )
+        stub_request(:get, "https://github.com/example/repo.git/info/refs?service=git-upload-pack").
+          to_return(status: 200, body: "0000000eversion 2\n0019object-format=sha256\n0000")
+        repo = LocalGitRepo.new(build(:user_github_solution_syncer), "main", "main", token: "token")
+        Mocha::Configuration.override(stubbing_non_public_method: :allow) do
+          FindOrCreateBranch.any_instance.stubs(:repo_url).returns("file://#{remote}")
+          LocalGitRepo.any_instance.stubs(:repo_url).returns("file://#{remote}")
+
+          repo.update do
+            repo.write_file("solutions/ruby/bob/1/bob.rb", "class Bob\nend\n")
+            repo.commit_all("Sync Bob")
+          end
+        end
+
+        assert_equal "sha256", run_git(remote, "rev-parse", "--show-object-format").strip
+        assert_equal "Sync Bob\nInitial empty commit\n", run_git(remote, "log", "--format=%s", "main")
+      end
+    end
+
     private
     def with_local_repo(new_branch_name, syncer: build(:user_github_solution_syncer))
       repo = LocalGitRepo.new(syncer, "main", new_branch_name, token: "token")

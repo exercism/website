@@ -15,6 +15,7 @@ en:
       forum_post_not_found: "This post could not be found"
       forum_post_not_in_thread: "That post is not a reply in this thread."
       forum_moderator_required: "Only moderators can do this."
+      forum_preview_too_long: "This post is too long to preview."
       forum_resolution_not_markable: "Only the thread's author or a moderator can mark a resolution."
       forum_thread_closed: "This thread is closed, so it can't take new replies."
       forum_thread_deleted: "This thread has been deleted."

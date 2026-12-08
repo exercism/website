@@ -71,9 +71,10 @@ export function QuoteSelection({ thread }: { thread: ForumThreadRef }) {
     window.getSelection()?.removeAllRanges()
   }
 
-  const copy = (text: string, message: string) => {
-    copyToClipboard(text)
-    toast.success(message)
+  const copy = async (text: string, message: string) => {
+    if (await copyToClipboard(text)) {
+      toast.success(message)
+    }
     window.getSelection()?.removeAllRanges()
   }
 

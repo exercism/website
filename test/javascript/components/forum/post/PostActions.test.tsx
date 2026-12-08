@@ -1,5 +1,5 @@
 import React from 'react'
-import { fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { AnswerTag } from '@/components/forum/post/AnswerTag'
 import { PostActions } from '@/components/forum/post/PostActions'
 import {
@@ -34,7 +34,9 @@ jest.mock('@/utils/forum/api', () => ({
   deletePost: jest.fn(),
   deleteThread: jest.fn(),
 }))
-jest.mock('@/utils/copyToClipboard', () => ({ copyToClipboard: jest.fn() }))
+jest.mock('@/utils/copyToClipboard', () => ({
+  copyToClipboard: jest.fn(async () => true),
+}))
 jest.mock('@/utils/forum/report-error', () => ({ reportError: jest.fn() }))
 jest.mock('@/hooks/forum/use-viewer', () => ({
   useViewer: () => ({ handle: 'iHiD' }),
@@ -172,6 +174,19 @@ describe('PostActions', () => {
     expect(copyToClipboard).toHaveBeenCalledWith(
       'http://localhost/forum/t/welcome/71/5'
     )
+  })
+
+  it('says nothing when the link could not be copied', async () => {
+    ;(copyToClipboard as jest.Mock).mockResolvedValueOnce(false)
+    render(<PostActions post={post} thread={thread} viewerState={null} />)
+
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Copy a link to this post' })
+    )
+    await act(() => (copyToClipboard as jest.Mock).mock.results[0].value)
+
+    expect(copyToClipboard).toHaveBeenCalled()
+    expect(screen.queryByText('Link copied!')).not.toBeInTheDocument()
   })
 
   it('shows only the likes, and no flag, in a deleted thread', () => {

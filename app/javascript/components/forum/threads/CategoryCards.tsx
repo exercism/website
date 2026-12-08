@@ -16,9 +16,9 @@ import { categoryKind } from '../categories/category-tone'
 import fields from '../common/Fields.module.css'
 import { ChevronDownIcon } from '../icons'
 import { CategoryCard } from './CategoryCard'
-import styles from './ThreadFilters.module.css'
+import styles from './CategoryCards.module.css'
 
-interface ThreadFiltersProps {
+interface CategoryCardsProps {
   categories: ForumCategory[]
   // The category being listed: a top-level category, a subcategory (an area),
   // or null for all threads.
@@ -37,7 +37,7 @@ interface ThreadFiltersProps {
 // The cards on the left of the thread list. Choosing a category goes to its
 // list and resets the track and exercise. Choosing an area keeps them, and
 // choosing a track resets the exercise. The other filters stay.
-export function ThreadFilters({
+export function CategoryCards({
   categories,
   category,
   counts,
@@ -48,7 +48,7 @@ export function ThreadFilters({
   status,
   order,
   filter,
-}: ThreadFiltersProps) {
+}: CategoryCardsProps) {
   const [open, setOpen] = useState(false)
   const selectedTop = category?.parentId
     ? categories.find((c) => c.id === category.parentId) ?? category
@@ -93,7 +93,7 @@ export function ThreadFilters({
               kind={categoryKind(cat)}
             >
               {isSelected && areas.length > 0 && (
-                <div className={`${styles.track} ${fields.compact}`}>
+                <div className={`${styles.select} ${fields.compact}`}>
                   <ForumSelect<string>
                     ariaLabel={`Area of ${cat.name}`}
                     choices={[
@@ -116,7 +116,7 @@ export function ThreadFilters({
                 </div>
               )}
               {isSelected && category?.isTrackSpecific && (
-                <div className={`${styles.track} ${fields.compact}`}>
+                <div className={`${styles.select} ${fields.compact}`}>
                   <TrackPicker
                     ariaLabel="Track"
                     anyLabel="Any track"

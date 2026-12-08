@@ -1,7 +1,7 @@
 import React from 'react'
 import { fireEvent, render, screen, within } from '@testing-library/react'
 import { router } from '@inertiajs/react'
-import { ThreadFilters } from '@/components/forum/threads/ThreadFilters'
+import { CategoryCards } from '@/components/forum/threads/CategoryCards'
 import type { ForumCategory } from '@/components/forum/types'
 
 jest.mock('@inertiajs/react', () => ({
@@ -68,10 +68,10 @@ const tracks = [
 ]
 
 function renderFilters(
-  props: Partial<React.ComponentProps<typeof ThreadFilters>> = {}
+  props: Partial<React.ComponentProps<typeof CategoryCards>> = {}
 ) {
   return render(
-    <ThreadFilters
+    <CategoryCards
       categories={categories}
       category={null}
       counts={{
@@ -92,7 +92,7 @@ function renderFilters(
   )
 }
 
-describe('ThreadFilters', () => {
+describe('CategoryCards', () => {
   beforeEach(() => jest.clearAllMocks())
 
   it('shows a card for all threads and each category, with what waits in it', () => {

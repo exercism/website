@@ -52,7 +52,7 @@
 }
 
 /* The area and track dropdowns, in the selected category's card. */
-.track {
+.select {
     display: flex;
     align-items: center;
     gap: 8px;

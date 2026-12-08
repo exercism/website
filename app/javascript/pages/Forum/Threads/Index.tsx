@@ -2,10 +2,10 @@ import React from 'react'
 import { Pagination } from '@/components/forum/common/Pagination'
 import { ForumLayout } from '@/components/forum/layout/ForumLayout'
 import { ForumColumns } from '@/components/forum/layout/ForumColumns'
+import { CategoryCards } from '@/components/forum/threads/CategoryCards'
 import { CategoryWatchToggle } from '@/components/forum/threads/CategoryWatchToggle'
 import { EmptyThreads } from '@/components/forum/threads/EmptyThreads'
 import { ThreadFilterMenu } from '@/components/forum/threads/ThreadFilterMenu'
-import { ThreadFilters } from '@/components/forum/threads/ThreadFilters'
 import { ThreadList } from '@/components/forum/threads/ThreadList'
 import { ThreadListTabs } from '@/components/forum/threads/ThreadListTabs'
 import type {
@@ -64,7 +64,7 @@ export default function Index({
       <ForumColumns
         side="start"
         sidebar={
-          <ThreadFilters
+          <CategoryCards
             categories={categories}
             category={category}
             counts={counts}

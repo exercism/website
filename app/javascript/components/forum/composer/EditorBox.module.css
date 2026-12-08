@@ -1,7 +1,7 @@
 /* Narrow screens have the tabs on a row above the tools, and no layout buttons.
    From 960px everything is on one row. */
 .box {
-    border-color: var(--borderColor6);
+    border-color: var(--editor-border, var(--borderColor6));
 }
 
 .bar {
@@ -140,7 +140,7 @@
     display: none;
     position: relative;
     z-index: 1;
-    background: var(--borderColor5);
+    background: var(--borderColor7);
     cursor: col-resize;
     touch-action: none;
 
@@ -151,27 +151,16 @@
         inset-inline: -6px;
     }
 
-    /* A bar in the middle, with three dots. */
+    /* A bar in the middle, the same as the one at the top of the dock. */
     &::after {
-        --dot: radial-gradient(
-            circle,
-            var(--backgroundColorA) 1.25px,
-            transparent 1.75px
-        );
-
         content: "";
         position: absolute;
         top: 50%;
         left: 50%;
-        width: 10px;
-        height: 36px;
-        border-radius: 3px;
-        background-color: inherit;
-        background-image: var(--dot), var(--dot), var(--dot);
-        background-position: center calc(50% - 7px), center,
-            center calc(50% + 7px);
-        background-repeat: no-repeat;
-        background-size: 4px 4px;
+        width: 4px;
+        height: 44px;
+        border-radius: 9999px;
+        background: var(--borderColor6);
         box-shadow: 0 0 0 2px var(--backgroundColorA);
         transform: translate(-50%, -50%);
     }
@@ -181,7 +170,8 @@
         outline: none;
     }
 
-    &:focus-visible {
+    &:focus-visible,
+    &:focus-visible::after {
         background: var(--textColor6);
     }
 

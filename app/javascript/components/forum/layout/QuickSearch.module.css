@@ -5,138 +5,6 @@
     max-width: 470px;
 }
 
-/* The icon, the filters' bubbles, the text and the buttons, in one box. */
-.box {
-    display: flex;
-    align-items: center;
-    height: var(--search-height);
-    padding-inline: 14px 6px;
-    border: 1px solid var(--borderColor7);
-    border-radius: 10px;
-    background: var(--backgroundColorA);
-    font-size: var(--search-font-size);
-
-    &:has(input:focus) {
-        border-color: var(--colorPurpleToBrightPurple);
-        box-shadow: 0 0 0 3px var(--c-prominent-link-bg);
-    }
-
-    /* The classes are repeated to win over the site's input styles. */
-    &.box.box input {
-        flex: 1;
-        min-width: 80px;
-        height: 100%;
-        padding: 0;
-        appearance: none;
-        border: 0;
-        background: none;
-        box-shadow: none;
-        font-size: inherit;
-
-        /* The box has its own clear button, beside the filters icon. */
-        &::-webkit-search-cancel-button {
-            display: none;
-        }
-    }
-}
-
-/* The search icon, before the bubbles. */
-.submit {
-    flex-shrink: 0;
-    display: grid;
-    place-items: center;
-    width: 28px;
-    height: 28px;
-    margin-inline: -5px 5px;
-    border-radius: 6px;
-    color: var(--textColor6);
-
-    svg {
-        width: 18px;
-        height: 18px;
-    }
-
-    &:hover,
-    &:focus-visible {
-        background: var(--backgroundColorD);
-        color: var(--colorPurpleToBrightPurple);
-        outline: none;
-    }
-}
-
-/* With too many filters to fit, they scroll. */
-.bubbles {
-    max-width: 65%;
-    overflow-x: auto;
-    scrollbar-width: none;
-}
-
-/* Clear, when there is text, and the filters, at the end of the box. */
-.buttons {
-    flex-shrink: 0;
-    display: flex;
-    align-items: center;
-
-    button {
-        display: grid;
-        place-items: center;
-        width: 28px;
-        height: 28px;
-        border-radius: 6px;
-        color: var(--textColor6);
-    }
-
-    svg {
-        width: 16px;
-        height: 16px;
-    }
-
-    button:hover,
-    button:focus-visible,
-    button[aria-expanded="true"] {
-        background: var(--backgroundColorD);
-        color: var(--colorPurpleToBrightPurple);
-        outline: none;
-    }
-}
-
-/* On a phone it is as wide as the screen. Otherwise it is at least 320px, and
-   lines up with the end of the box. */
-.dropdown {
-    position: absolute;
-    z-index: 30;
-    inset-inline-start: 0;
-    top: calc(100% + 6px);
-    width: calc(100vw - 32px);
-    overflow: hidden;
-    background: var(--backgroundColorA);
-    border: 1px solid var(--borderColor7);
-    border-radius: 10px;
-    box-shadow: 0 12px 32px rgba(79, 72, 160, 0.18);
-
-    @media (min-width: 720px) {
-        inset-inline: auto 0;
-        width: max(100%, 320px);
-    }
-}
-
-.dropdown li {
-    padding: 8px 14px;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-    cursor: pointer;
-    font-size: 14px;
-    /* Room for the tails of letters such as g. */
-    line-height: 1.5;
-    color: var(--textColor2);
-
-    &:hover,
-    &.active {
-        background: var(--backgroundColorD);
-    }
-}
-
 /* The filters, under the box, with a point towards their icon. */
 .popover {
     position: absolute;
@@ -151,13 +19,14 @@
 
     @media (min-width: 720px) {
         inset-inline: auto 0;
-        width: min(720px, calc(100vw - 64px));
+        /* A tablet has room for two columns to the left of the button. */
+        width: 440px;
 
         &::before {
             content: "";
             position: absolute;
             top: -7px;
-            inset-inline-end: 14px;
+            inset-inline-end: 45px;
             width: 12px;
             height: 12px;
             border: 1px solid var(--borderColor7);
@@ -165,6 +34,10 @@
             background: var(--backgroundColorA);
             transform: rotate(45deg);
         }
+    }
+
+    @media (min-width: 1000px) {
+        width: 720px;
     }
 }
 

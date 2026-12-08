@@ -571,7 +571,8 @@ function validate(
       field: 'contentMarkdown',
     }
   }
-  // Counted in characters, as the server does. An emoji's length is 2.
+  // Counted in code points, as Ruby counts a string's length, so an emoji such
+  // as 🎉 is one character (its .length in JavaScript is 2).
   if ([...contentMarkdown].length > MAX_LENGTH) {
     return {
       message: 'Your post is too long. The limit is 100,000 characters.',

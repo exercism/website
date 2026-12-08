@@ -1,0 +1,64 @@
+/* The exercise, as one big link. It has a slight tint of the light blue circle
+   in exercise icons, which is a little stronger on hover. */
+.exercise {
+    --tone: #009fd9;
+
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px;
+    border: 1px solid var(--borderColor7);
+    border-radius: 10px;
+    background: color-mix(in srgb, var(--tone) 5%, var(--backgroundColorA));
+    transition: border-color 0.15s ease-out, background-color 0.15s ease-out,
+        box-shadow 0.15s ease-out;
+
+    &:hover,
+    &:focus-visible {
+        border-color: var(--borderColor6);
+        background: color-mix(in srgb, var(--tone) 8%, var(--backgroundColorA));
+        box-shadow: 0 2px 8px rgba(var(--shadowColorMain), 0.18);
+        outline: none;
+    }
+}
+
+.exercise .exerciseIcon {
+    flex-shrink: 0;
+    width: 48px;
+    height: 48px;
+}
+
+.exerciseText {
+    flex: 1;
+    min-width: 0;
+}
+
+.exerciseTitle {
+    display: block;
+    font-size: 16px;
+    font-weight: 700;
+    line-height: 1.4;
+    color: var(--textColor1);
+}
+
+.exerciseTrack {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 13px;
+    line-height: 1.5;
+    color: var(--textColor6);
+}
+
+.exercise .trackIcon {
+    width: 16px;
+    height: 16px;
+}
+
+.open {
+    flex-shrink: 0;
+    margin-inline-end: 5px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--colorPurpleToBrightPurple);
+}

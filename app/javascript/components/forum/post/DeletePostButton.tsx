@@ -1,10 +1,9 @@
 import React, { useState } from 'react'
-import toast from 'react-hot-toast'
 import type { ForumPost, ForumThreadRef } from '@/components/forum/types'
+import { useForumWrite } from '@/hooks/forum/use-forum-write'
 import { useThreadPageUpdates } from '@/hooks/forum/thread-page-updates'
-import { deletePost, deleteThread, ForumRequestError } from '@/utils/forum/api'
-import { reportError } from '@/utils/forum/report-error'
-import { DeleteModal } from '../common/DeleteModal'
+import { deletePost, deleteThread } from '@/utils/forum/api'
+import { DeletePostModal } from './DeletePostModal'
 import { TrashIcon } from '../icons'
 import { ActionTip } from '../common/ActionTip'
 import styles from './PostActions.module.css'
@@ -19,29 +18,19 @@ export function DeletePostButton({
   thread: ForumThreadRef
 }) {
   const [confirming, setConfirming] = useState(false)
-  const [busy, setBusy] = useState(false)
+  const { busy, run } = useForumWrite()
   const isOpeningPost = post.number === 1
   const threadPage = useThreadPageUpdates()
 
-  const remove = async () => {
+  const remove = () => {
     setConfirming(false)
-    setBusy(true)
-    try {
+    run(async () => {
       if (isOpeningPost) {
         threadPage.threadDeleted((await deleteThread(thread.id)).thread)
       } else {
         threadPage.postDeleted(await deletePost(post.id))
       }
-    } catch (error) {
-      if (error instanceof ForumRequestError) {
-        toast.error(error.message)
-      } else {
-        reportError(error)
-        toast.error("We couldn't delete that. Please try again.")
-      }
-    } finally {
-      setBusy(false)
-    }
+    }, "We couldn't delete that. Please try again.")
   }
 
   return (
@@ -57,7 +46,7 @@ export function DeletePostButton({
           <TrashIcon className={styles.icon} />
         </button>
       </ActionTip>
-      <DeleteModal
+      <DeletePostModal
         open={confirming}
         post={post}
         onClose={() => setConfirming(false)}

@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState, type FormEvent } from 'react'
+import React, { useEffect, useRef, useState } from 'react'
 import {
   browserTimeZone,
   buildTimeTag,
@@ -13,11 +13,12 @@ interface DatePickerProps {
   onClose: () => void
 }
 
-// A small form under the composer's toolbar for choosing a date and an
+// A small panel under the composer's toolbar for choosing a date and an
 // optional time. It starts on the current date and time, in the author's
-// time zone. Clearing the time inserts the date alone.
+// time zone. Clearing the time inserts the date alone. It sits inside the
+// composer's form, so it can't be a form itself: its submit would post the reply.
 export function DatePicker({ onInsert, onClose }: DatePickerProps) {
-  const ref = useRef<HTMLFormElement>(null)
+  const ref = useRef<HTMLDivElement>(null)
   const [timeZone] = useState(browserTimeZone)
   const [now] = useState(() => new Date())
   const [date, setDate] = useState(() => localDateValue(now, timeZone))
@@ -39,8 +40,7 @@ export function DatePicker({ onInsert, onClose }: DatePickerProps) {
     return () => document.removeEventListener('mousedown', closeOnOutsideClick)
   }, [onClose])
 
-  const submit = (event: FormEvent) => {
-    event.preventDefault()
+  const insert = () => {
     if (date === '') {
       return
     }
@@ -48,15 +48,23 @@ export function DatePicker({ onInsert, onClose }: DatePickerProps) {
   }
 
   return (
-    <form
+    <div
       ref={ref}
+      role="group"
       className={styles.picker}
-      onSubmit={submit}
       onKeyDown={(event) => {
         if (event.key === 'Escape') {
           event.preventDefault()
           event.stopPropagation()
           onClose()
+        } else if (
+          event.key === 'Enter' &&
+          event.target instanceof HTMLInputElement
+        ) {
+          // Enter in a field would submit the composer's form.
+          event.preventDefault()
+          event.stopPropagation()
+          insert()
         }
       }}
       aria-label="Insert a date"
@@ -88,10 +96,10 @@ export function DatePicker({ onInsert, onClose }: DatePickerProps) {
         <button type="button" className="btn-default btn-xs" onClick={onClose}>
           Cancel
         </button>
-        <button type="submit" className="btn-primary btn-xs">
+        <button type="button" className="btn-primary btn-xs" onClick={insert}>
           Insert
         </button>
       </div>
-    </form>
+    </div>
   )
 }

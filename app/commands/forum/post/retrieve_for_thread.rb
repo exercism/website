@@ -1,5 +1,6 @@
 # One page of a thread's posts, in order, deleted replies included (they show
-# as placeholders). With post_number, it returns the page that holds that post.
+# as placeholders). With post_number, it returns the page that holds that post,
+# or the last page if the number is past the thread's last post.
 class Forum::Post::RetrieveForThread
   include Mandate
 
@@ -11,8 +12,11 @@ class Forum::Post::RetrieveForThread
 
   private
   def page_number
-    return (thread.posts.where("number < ?", post_number.to_i).count / per) + 1 if post_number.present?
+    return [page.to_i, 1].max if post_number.blank?
 
-    [page.to_i, 1].max
+    posts_before = thread.posts.where("number < ?", post_number.to_i).count
+    [(posts_before / per) + 1, last_page].min
   end
+
+  def last_page = [(thread.posts.count.to_f / per).ceil, 1].max
 end

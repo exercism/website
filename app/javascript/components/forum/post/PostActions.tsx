@@ -7,10 +7,11 @@ import type {
 import { useAnswerToggle } from '@/hooks/forum/use-answer-toggle'
 import { openReplyDock } from '@/hooks/forum/use-reply-dock'
 import { useViewer } from '@/hooks/forum/use-viewer'
+import { canReplyTo, threadRef } from '@/utils/forum/replying'
 import { userOrDeleted } from '@/utils/forum/users'
 import { preloadMarkdownEditor } from '../composer/MarkdownEditor'
 import { PencilIcon, ReplyIcon, SquareTickIcon } from '../icons'
-import { ReplyLink } from '../thread/ReplyLink'
+import { ReplyLink } from './ReplyLink'
 import { ActionTip } from '../common/ActionTip'
 import { CopyLinkButton } from './CopyLinkButton'
 import { DeletePostButton } from './DeletePostButton'
@@ -34,12 +35,7 @@ export function PostActions({
 }: PostActionsProps) {
   const { busy, toggle } = useAnswerToggle(post, thread)
 
-  const threadRef = {
-    id: thread.id,
-    slug: thread.slug,
-    title: thread.title,
-    author: thread.author,
-  }
+  const ref = threadRef(thread)
   const isOpeningPost = post.number === 1
   const canEdit = viewerState?.editablePostIds.includes(post.id) ?? false
   const canDelete = viewerState?.deletablePostIds.includes(post.id) ?? false
@@ -51,15 +47,14 @@ export function PostActions({
     !post.isDeleted &&
     !thread.isDeleted
   // Signed-out visitors see the button, and it takes them to sign in. Nobody can
-  // flag their own post.
+  // flag their own post, or a post in a deleted thread.
   const viewer = useViewer()
   const isOwnPost =
     viewer !== null &&
     post.author?.handle.toLowerCase() === viewer.handle.toLowerCase()
-  const canFlag = !isOwnPost && (viewerState?.canReport ?? true)
-  const canReply =
-    (viewerState?.canReply ?? (!thread.isClosed && !thread.isDeleted)) &&
-    !post.isDeleted
+  const canFlag =
+    !isOwnPost && !thread.isDeleted && (viewerState?.canReport ?? true)
+  const canReply = canReplyTo(thread, viewerState) && !post.isDeleted
 
   return (
     <div className={styles.actions}>
@@ -87,7 +82,7 @@ export function PostActions({
             onPointerEnter={preloadMarkdownEditor}
             onClick={() =>
               openReplyDock({
-                thread: threadRef,
+                thread: ref,
                 edit: {
                   id: post.id,
                   number: post.number,
@@ -117,11 +112,12 @@ export function PostActions({
       <LikeButton
         post={post}
         isLiked={viewerState?.likedPostIds.includes(post.id) ?? false}
+        countOnly={thread.isDeleted}
       />
       {canReply && (
         <ReplyLink
           target={{
-            thread: threadRef,
+            thread: ref,
             replyTo: isOpeningPost
               ? undefined
               : {

@@ -1,3 +1,5 @@
+/* Card */
+
 .post {
     --post-border: var(--forum-post-border, var(--borderColor7));
     --post-highlight: var(--colorPurpleToBrightPurple);
@@ -38,6 +40,8 @@
     }
 }
 
+/* Answer */
+
 /* Just marked as the answer: a green ring spreads from the post and fades. */
 .justAnswered {
     animation: jumped 1.8s ease-out;
@@ -75,6 +79,8 @@
     }
 }
 
+/* Deleted post, which only moderators see */
+
 /* A light grey card, faded apart from the note that says why. */
 .deleted {
     background: color-mix(
@@ -82,20 +88,15 @@
         var(--textColor6) 5%,
         var(--backgroundColorA)
     );
-}
 
-.deleted > .avatar,
-.deleted .body > :not(.deletedNote) {
-    opacity: 0.6;
-}
-
-/* Its links still work, and look the same on hover. The quotes and Copy buttons in
-   its text have their own hover styles, so they are only to look at. */
-.deleted {
-    .handle:hover {
-        color: var(--textColor1) !important;
+    .body > :not(.deletedNote) {
+        opacity: 0.6;
     }
 
+    /* Its links still work, and look the same on hover. The quotes and Copy
+       buttons in its text have their own hover styles, so they are only to
+       look at. PostAuthor.module.css fades the avatar and keeps the name's
+       colour. */
     .replyTo:hover {
         color: var(--textColor6) !important;
     }
@@ -110,22 +111,7 @@
     }
 }
 
-.placeholder {
-    padding: 12px 16px;
-    border-style: dashed;
-    border-color: var(--borderColor6);
-    background: transparent;
-
-    @media (min-width: 720px) {
-        padding: 12px 24px;
-    }
-}
-
-.placeholderText {
-    font-size: 14px;
-    font-style: italic;
-    color: var(--textColor6);
-}
+/* Body, from the header to the footer */
 
 .deletedNote {
     margin-bottom: 8px;
@@ -138,10 +124,6 @@
     );
     font-size: 14px;
     color: var(--textColor5);
-}
-
-.avatar {
-    display: block;
 }
 
 .body {
@@ -170,16 +152,6 @@
         width: 22px;
         height: 22px;
         margin-inline-end: 4px;
-    }
-}
-
-.handle {
-    font-size: 16px;
-    font-weight: 600;
-    color: var(--textColor1);
-
-    &:is(a):hover {
-        color: var(--colorPurpleToBrightPurple);
     }
 }
 

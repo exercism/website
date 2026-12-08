@@ -1,14 +1,11 @@
 import React, { useCallback, useEffect, useState } from 'react'
 import { LoadingSpinner } from '@/components/forum/common/LoadingSpinner'
-import { RelativeTime } from '@/components/forum/common/RelativeTime'
 import { Modal } from '@/components/modals/Modal'
 import type { ForumPost } from '@/components/forum/types'
 import { fetchPostRevisions } from '@/utils/forum/api'
 import { reportError } from '@/utils/forum/report-error'
-import type { PostEdit } from '@/utils/forum/revision-diff'
-import { buildPostEdits } from '@/utils/forum/revision-diff'
-import { userOrDeleted } from '@/utils/forum/users'
-import { RevisionDiff } from './RevisionDiff'
+import { buildPostEdits, type PostEdit } from '@/utils/forum/revision-diff'
+import { EditView } from './EditView'
 import styles from './PostRevisionsModal.module.css'
 
 interface PostRevisionsModalProps {
@@ -72,61 +69,5 @@ export function PostRevisionsModal({ post, onClose }: PostRevisionsModalProps) {
         )}
       </div>
     </Modal>
-  )
-}
-
-function EditView({
-  edits,
-  selected,
-  onSelect,
-}: {
-  edits: PostEdit[]
-  selected: number
-  onSelect: (index: number) => void
-}) {
-  const edit = edits[selected]
-  const isLatest = selected === edits.length - 1
-  return (
-    <>
-      <div className={styles.header}>
-        <p className={styles.byline}>
-          Edited by <strong>{userOrDeleted(edit.editor).handle}</strong>{' '}
-          <RelativeTime iso={edit.editedAt} />
-        </p>
-        {edits.length > 1 && (
-          <nav className={styles.stepper} aria-label="Edits">
-            <button
-              type="button"
-              className="btn-enhanced btn-xs"
-              disabled={selected === 0}
-              onClick={() => onSelect(selected - 1)}
-            >
-              ← Older
-            </button>
-            <span className={styles.position}>
-              Edit {selected + 1} of {edits.length}
-            </span>
-            <button
-              type="button"
-              className="btn-enhanced btn-xs"
-              disabled={isLatest}
-              onClick={() => onSelect(selected + 1)}
-            >
-              Newer →
-            </button>
-          </nav>
-        )}
-      </div>
-      <RevisionDiff
-        before={edit.before}
-        after={edit.after}
-        beforeLabel={`Version ${edit.number}`}
-        afterLabel={
-          isLatest
-            ? `Version ${edit.number + 1} (current)`
-            : `Version ${edit.number + 1}`
-        }
-      />
-    </>
   )
 }

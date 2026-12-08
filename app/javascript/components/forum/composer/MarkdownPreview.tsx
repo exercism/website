@@ -88,7 +88,7 @@ export function MarkdownPreview({ markdown }: { markdown: string }) {
       : browserHtml || server?.html || ''
 
   return (
-    <div className={styles.preview} aria-live="polite">
+    <div className={styles.preview}>
       {html !== '' ? (
         <MarkdownContent html={html} />
       ) : serverFailed && !render ? (

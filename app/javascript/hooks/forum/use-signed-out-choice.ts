@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { router } from '@inertiajs/react'
 import type { MineFilter, PersonalThreadFilter } from '@/components/forum/types'
 
-export interface SignedOutChoice {
+interface SignedOutChoice {
   filter: PersonalThreadFilter | null
   mine: MineFilter[]
 }

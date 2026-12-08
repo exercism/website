@@ -42,7 +42,7 @@ class API::Forum::SearchController < API::Forum::BaseController
   memoize
   def threads
     ::Forum::Thread::Search.(
-      query, category: @category, track: @track, resolved: nil, user: current_user, after: @after, before: @before,
+      query, category: @category, track: @track, user: current_user, after: @after, before: @before,
       page: params[:page], per: per_page
     )
   end

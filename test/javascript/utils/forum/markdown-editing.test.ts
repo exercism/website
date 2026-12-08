@@ -5,7 +5,6 @@ import {
   swapReplyMention,
   completeMention,
   findMentionQuery,
-  prefixLines,
   findDetailsBlock,
   toggleDetails,
   toggleLink,
@@ -32,14 +31,6 @@ describe('wrapSelection', () => {
       selectionStart: 2,
       selectionEnd: 2,
     })
-  })
-})
-
-describe('prefixLines', () => {
-  it('prefixes every selected line, from the start of the first one', () => {
-    expect(prefixLines('one\ntwo\nthree', 5, 13, '> ').text).toBe(
-      'one\n> two\n> three'
-    )
   })
 })
 

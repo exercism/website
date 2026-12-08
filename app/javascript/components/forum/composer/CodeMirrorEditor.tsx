@@ -42,7 +42,7 @@ import { MentionMenu } from './MentionMenu'
 import { EditorBox, type EditorPreview } from './EditorBox'
 import { EditorToolbar, type Format } from './EditorToolbar'
 import { markdownHighlight } from './markdown-highlight'
-import styles from './MarkdownEditor.module.css'
+import styles from './CodeMirrorEditor.module.css'
 
 const MENTION_DELAY_MS = 300
 
@@ -353,8 +353,9 @@ export default function CodeMirrorEditor({
   }, [value])
 
   useEffect(() => {
+    // The last query's users would otherwise stay, and Enter would pick one.
+    setMentionUsers([])
     if (!mention || mention.query.length === 0) {
-      setMentionUsers([])
       return
     }
     let cancelled = false

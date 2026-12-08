@@ -1,3 +1,5 @@
+import { loadSetting, saveSetting } from './local-storage'
+
 /**
  * The docked composer's height, which the user sets by dragging its top edge.
  * It is kept in localStorage, so the dock opens at the same height next time.
@@ -22,21 +24,12 @@ export function clampDockHeight(
 }
 
 export function loadDockHeight(viewportHeight: number): number {
-  try {
-    const saved = Number(localStorage.getItem(STORAGE_KEY))
-    if (saved > 0) {
-      return clampDockHeight(saved, viewportHeight)
-    }
-  } catch {
-    // Storage can be unavailable (private mode). The default height is used.
-  }
-  return defaultDockHeight(viewportHeight)
+  const saved = Number(loadSetting(STORAGE_KEY))
+  return saved > 0
+    ? clampDockHeight(saved, viewportHeight)
+    : defaultDockHeight(viewportHeight)
 }
 
 export function saveDockHeight(height: number): void {
-  try {
-    localStorage.setItem(STORAGE_KEY, String(Math.round(height)))
-  } catch {
-    // Storage can be unavailable. The height then lasts for this page only.
-  }
+  saveSetting(STORAGE_KEY, String(Math.round(height)))
 }

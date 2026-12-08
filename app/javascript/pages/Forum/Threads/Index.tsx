@@ -1,11 +1,11 @@
 import React from 'react'
 import { Pagination } from '@/components/forum/common/Pagination'
-import { forumLayout } from '@/components/forum/layout/ForumLayout'
+import { ForumLayout } from '@/components/forum/layout/ForumLayout'
 import { ForumColumns } from '@/components/forum/layout/ForumColumns'
+import { CategoryCards } from '@/components/forum/threads/CategoryCards'
 import { CategoryWatchToggle } from '@/components/forum/threads/CategoryWatchToggle'
 import { EmptyThreads } from '@/components/forum/threads/EmptyThreads'
-import { MineFilter } from '@/components/forum/threads/MineFilter'
-import { ThreadFilters } from '@/components/forum/threads/ThreadFilters'
+import { ThreadFilterMenu } from '@/components/forum/threads/ThreadFilterMenu'
 import { ThreadList } from '@/components/forum/threads/ThreadList'
 import { ThreadListTabs } from '@/components/forum/threads/ThreadListTabs'
 import type {
@@ -64,7 +64,7 @@ export default function Index({
       <ForumColumns
         side="start"
         sidebar={
-          <ThreadFilters
+          <CategoryCards
             categories={categories}
             category={category}
             counts={counts}
@@ -81,7 +81,7 @@ export default function Index({
         <div className={styles.top}>
           <div className={styles.title}>
             <h1 className={styles.heading}>
-              {headingFor(category, categories, track, trackList, exercise)}
+              {headingFor(category, parent, track, trackList, exercise)}
             </h1>
             {category && (
               <CategoryWatchToggle
@@ -103,7 +103,7 @@ export default function Index({
                   : (tab) => setChoice({ ...choice, filter: tab })
               }
             />
-            <MineFilter
+            <ThreadFilterMenu
               selected={shown.mine}
               status={status}
               hrefFor={(selected, nextStatus) =>
@@ -154,14 +154,11 @@ export default function Index({
 // "Bugs, problems and questions › Translation › Ruby › Bob", for the list as filtered.
 function headingFor(
   category: ForumCategory | null,
-  categories: ForumCategory[],
+  parent: ForumCategory | null,
   track: string | null,
   tracks: ForumTrack[],
   exercise: ForumExercise | null
 ): string {
-  const parent = category?.parentId
-    ? categories.find((c) => c.id === category.parentId)
-    : null
   const parts = [parent?.name, category?.name ?? 'All threads']
   if (track) {
     parts.push(
@@ -176,4 +173,4 @@ function headingFor(
   return parts.filter(Boolean).join(' › ')
 }
 
-Index.layout = forumLayout
+Index.layout = ForumLayout

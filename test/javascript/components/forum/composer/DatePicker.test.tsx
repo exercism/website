@@ -53,6 +53,22 @@ describe('DatePicker', () => {
     )
   })
 
+  it("leaves the composer's form alone when it inserts", () => {
+    const onSubmit = jest.fn((event: React.FormEvent) => event.preventDefault())
+    const onInsert = jest.fn()
+    render(
+      <form onSubmit={onSubmit}>
+        <DatePicker onInsert={onInsert} onClose={jest.fn()} />
+      </form>
+    )
+
+    fireEvent.click(screen.getByRole('button', { name: 'Insert' }))
+    fireEvent.keyDown(screen.getByLabelText('Date'), { key: 'Enter' })
+
+    expect(onInsert).toHaveBeenCalledTimes(2)
+    expect(onSubmit).not.toHaveBeenCalled()
+  })
+
   it('closes on Escape', () => {
     const onClose = jest.fn()
     render(<DatePicker onInsert={jest.fn()} onClose={onClose} />)

@@ -3,11 +3,11 @@ import { Link, usePage } from '@inertiajs/react'
 import { Toaster } from 'react-hot-toast'
 import { NewThreadModal } from '../composer/NewThreadModal'
 import { ReplyDock } from '../composer/ReplyDock'
+import { useForumCrumbs } from '@/hooks/forum/use-forum-crumbs'
 import { forumPath } from '@/utils/forum/urls'
 import { MessagesIcon } from '../icons'
 import { Breadcrumbs } from './Breadcrumbs'
 import { ForumActions } from './ForumActions'
-import { useForumCrumbs } from './use-forum-crumbs'
 import styles from './ForumLayout.module.css'
 import theme from './ForumTheme.module.css'
 
@@ -19,8 +19,11 @@ const TOAST_OPTIONS = {
   error: { iconTheme: { primary: 'var(--forum-red)', secondary: '#fff' } },
 }
 
-// Inertia keeps this mounted between forum pages, so the reply dock and what
-// is written in it stay open.
+// Every forum page sets `layout = ForumLayout`. Inertia keeps it mounted
+// between those pages, so the reply dock and what is written in it stay open.
+//
+// This must stay a function declaration. Inertia calls an arrow function to
+// ask it for a layout, and renders a function declaration as the layout.
 export function ForumLayout({ children }: { children: ReactNode }) {
   const crumbs = useForumCrumbs()
   const { component } = usePage()
@@ -54,7 +57,3 @@ export function ForumLayout({ children }: { children: ReactNode }) {
     </div>
   )
 }
-
-export const forumLayout = (page: ReactNode) => (
-  <ForumLayout>{page}</ForumLayout>
-)

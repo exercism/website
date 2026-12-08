@@ -2,7 +2,7 @@ import React from 'react'
 import { fireEvent, render, screen } from '@testing-library/react'
 import { router } from '@inertiajs/react'
 import { EmptyThreads } from '@/components/forum/threads/EmptyThreads'
-import { MineFilter } from '@/components/forum/threads/MineFilter'
+import { ThreadFilterMenu } from '@/components/forum/threads/ThreadFilterMenu'
 import { ThreadListTabs } from '@/components/forum/threads/ThreadListTabs'
 
 jest.mock('@inertiajs/react', () => ({
@@ -61,7 +61,7 @@ describe('for a signed-out visitor', () => {
   it('a choice about your own threads in "Filter" visits nothing', () => {
     const onChoose = jest.fn()
     render(
-      <MineFilter
+      <ThreadFilterMenu
         selected={[]}
         status={null}
         hrefFor={() => '/forum'}

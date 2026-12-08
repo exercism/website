@@ -1,5 +1,4 @@
-# Mutes the thread for the user. The row stays with watching false, so writing
-# in the thread later doesn't start a watch again.
+# Mutes the thread for the user. The row stays, with watching false.
 class Forum::Thread::Unwatch
   include Mandate
 

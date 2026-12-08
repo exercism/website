@@ -1,13 +1,12 @@
 import React from 'react'
-import { Link } from '@inertiajs/react'
 import type {
   PersonalThreadFilter,
   ThreadOrder,
 } from '@/components/forum/types'
-import { THREAD_LIST_PROPS } from '@/utils/forum/partial-reloads'
+import { ThreadListLink } from './ThreadListLink'
 import styles from './ThreadListTabs.module.css'
 
-export type ThreadListTab = ThreadOrder | PersonalThreadFilter
+type ThreadListTab = ThreadOrder | PersonalThreadFilter
 
 interface ThreadListTabsProps {
   active: ThreadListTab
@@ -54,17 +53,15 @@ export function ThreadListTabs({
           )
         }
         return (
-          <Link
+          <ThreadListLink
             key={id}
             href={hrefFor(id)}
-            only={THREAD_LIST_PROPS}
-            preserveState
             className={className}
             aria-current={id === active ? 'page' : undefined}
           >
             {label}
             {isPersonal && !!counts?.[id] && <small>{counts[id]}</small>}
-          </Link>
+          </ThreadListLink>
         )
       })}
     </nav>

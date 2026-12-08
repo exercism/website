@@ -1,0 +1,12 @@
+/* The shape of the site's buttons, in the forum's red. */
+.delete {
+    border: 1px solid #7a1a12;
+    background: #b42318;
+    box-shadow: 0 3px 5px rgba(180, 35, 24, 0.25);
+    color: #fff;
+
+    &:hover {
+        background: #8f1c13;
+        box-shadow: 0 3px 5px rgba(180, 35, 24, 0.4);
+    }
+}

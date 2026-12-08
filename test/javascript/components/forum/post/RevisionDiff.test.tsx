@@ -25,6 +25,14 @@ describe('RevisionDiff', () => {
     ])
   })
 
+  it('gives an unchanged line no class for a change', () => {
+    renderDiff('Intro\nOld', 'Intro\nNew')
+
+    for (const line of screen.getAllByText('Intro')) {
+      expect(line.className).toBe('line')
+    }
+  })
+
   it('marks the removed words on the old side and the added words on the new side', () => {
     renderDiff('Intro\nThe quick fox jumps', 'Intro\nThe slow fox jumps')
 

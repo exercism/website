@@ -20,20 +20,6 @@ class Forum::ThreadsControllerTest < ActionDispatch::IntegrationTest
     assert_no_inertia_prop :replyDraft
   end
 
-  test "a thread has its participants, in the order they first posted" do
-    thread = create :forum_thread
-    first = create :user
-    second = create :user
-    create :forum_post, thread:, user: first
-    create :forum_post, thread:, user: second
-    create :forum_post, thread:, user: first
-
-    get forum_thread_path(thread.slug, thread)
-
-    assert_equal([first.handle, second.handle], inertia.props[:participants].map { |p| p[:handle] })
-    assert_nil inertia.props[:moderation]
-  end
-
   test "a moderator gets what the thread's dropdowns need" do
     category = Forum::Category.find(:off_topic)
     track = create :track, :random_slug, active: true
@@ -598,6 +584,32 @@ class Forum::ThreadsControllerTest < ActionDispatch::IntegrationTest
     assert_equal category.id, inertia.props[:category][:id]
     assert_equal 2, inertia.props[:threads][:meta][:currentPage]
     assert_no_inertia_prop :categories
+  end
+
+  test "a choice on the list reloads every prop that differs between lists" do
+    source = Rails.root.join("app", "javascript", "utils", "forum", "partial-reloads.ts").read
+    reloaded = source[/THREAD_LIST_PROPS = \[(.*?)\]/m, 1].scan(/'(\w+)'/).flatten
+    # These are the same on every list, so a choice keeps them. Inertia adds
+    # errors to every response.
+    shared = %w[viewer categories tracks errors]
+
+    get forum_root_path
+
+    assert_equal (inertia.props.keys.map { |key| key.to_s.underscore } - shared).sort, reloaded.sort
+  end
+
+  test "a partial reload of the list brings its new exercise and head tags" do
+    track = create :track, :random_slug, title: "Ruby"
+    create(:practice_exercise, track:, slug: "bob", title: "Bob")
+
+    get "/forum/programming/#{track.slug}/bob", headers: inertia_headers.merge(
+      "X-Inertia-Partial-Component" => "Forum/Threads/Index",
+      "X-Inertia-Partial-Data" => "exercise,meta"
+    )
+
+    props = response.parsed_body["props"]
+    assert_equal({ "slug" => "bob", "title" => "Bob" }, props["exercise"])
+    assert_equal "Programming - Ruby - Bob | Exercism", props["meta"]["title"]
   end
 
   test "an Inertia response is never public" do

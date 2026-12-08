@@ -4,7 +4,7 @@ class Forum::Thread::RetrieveTest < ActiveSupport::TestCase
   test "lists public threads, latest first" do
     old = create :forum_thread, last_posted_at: 2.days.ago
     recent = create :forum_thread, last_posted_at: 1.hour.ago
-    create :forum_thread, category: create(:forum_category, :staff_only)
+    create :forum_thread, category: Forum::Category.find(:building_moderators)
 
     assert_equal [recent, old], Forum::Thread::Retrieve.().to_a
   end
@@ -17,9 +17,9 @@ class Forum::Thread::RetrieveTest < ActiveSupport::TestCase
   end
 
   test "a category includes its subcategories" do
-    parent = create :forum_category
+    parent = Forum::Category.find(:support)
     in_parent = create :forum_thread, category: parent, last_posted_at: 1.hour.ago
-    in_child = create :forum_thread, category: create(:forum_category, parent:), last_posted_at: 2.hours.ago
+    in_child = create :forum_thread, category: Forum::Category.find(:support_translation), last_posted_at: 2.hours.ago
     create :forum_thread
 
     assert_equal [in_parent, in_child], Forum::Thread::Retrieve.(category: parent).to_a
@@ -99,8 +99,8 @@ class Forum::Thread::RetrieveTest < ActiveSupport::TestCase
     assert_equal [fresh], Forum::Thread::Retrieve.(user:, filter: "new").to_a
   end
 
-  test "staff-only threads are listed for moderators only" do
-    staff_thread = create :forum_thread, category: create(:forum_category, :staff_only)
+  test "threads in the Moderators category are listed for moderators only" do
+    staff_thread = create :forum_thread, category: Forum::Category.find(:building_moderators)
 
     assert_empty Forum::Thread::Retrieve.(user: create(:user), filter: "new").to_a
     assert_empty Forum::Thread::Retrieve.().to_a
@@ -121,8 +121,8 @@ class Forum::Thread::RetrieveTest < ActiveSupport::TestCase
     assert_empty Forum::Thread::Retrieve.(user:, filter: "unread").to_a
   end
 
-  test "includes a staff-only category for moderators" do
-    category = create :forum_category, :staff_only
+  test "includes the Moderators category for moderators" do
+    category = Forum::Category.find(:building_moderators)
     thread = create :forum_thread, category: category
     moderator = create :user, roles: [:moderator]
 
@@ -130,8 +130,17 @@ class Forum::Thread::RetrieveTest < ActiveSupport::TestCase
     assert_empty Forum::Thread::Retrieve.(category:, user: create(:user)).to_a
   end
 
+  test "includes the Maintainer admins category for maintainer admins only" do
+    category = Forum::Category.find(:building_maintainer_admins)
+    thread = create :forum_thread, category: category
+
+    assert_equal [thread], Forum::Thread::Retrieve.(category:, user: create(:user, roles: [:maintainer_admin])).to_a
+    assert_empty Forum::Thread::Retrieve.(category:, user: create(:user, roles: [:moderator])).to_a
+    assert_empty Forum::Thread::Retrieve.(category:, user: create(:user, roles: [:maintainer])).to_a
+  end
+
   test "includes the bootcamp category for its members and moderators, in every list" do
-    category = create :forum_category, audience: :bootcamp
+    category = Forum::Category.find(:bootcamp)
     thread = create :forum_thread, category: category
     attendee = create :user
     attendee.data.update!(bootcamp_attendee: true)

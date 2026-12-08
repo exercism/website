@@ -13,7 +13,7 @@ class Forum::SsrTest < ActionDispatch::IntegrationTest
 
   test "the public pages render on the server for a signed-out visitor" do
     stub_ssr
-    category = create :forum_category
+    category = Forum::Category.find(:programming)
     thread = create(:forum_thread, category: category)
 
     [
@@ -65,8 +65,7 @@ class Forum::SsrTest < ActionDispatch::IntegrationTest
   end
 
   test "a thread's head tags have its breadcrumbs as structured data" do
-    category = create :forum_category, slug: "bugs", name: "Bugs", track_specific: true
-    area = create :forum_category, slug: "translation", name: "Translation", parent: category
+    area = Forum::Category.find(:support_translation)
     track = create :track, :random_slug, title: "Ruby"
     exercise = create(:practice_exercise, track:, slug: "bob", title: "Bob")
     thread = create :forum_thread, category: area, track:, exercise:, title: "</script> Hello"
@@ -80,22 +79,21 @@ class Forum::SsrTest < ActionDispatch::IntegrationTest
     base = "http://test.exercism.org"
     assert_equal([
                    ["Forum", "#{base}/forum"],
-                   ["Bugs", "#{base}/forum/bugs"],
-                   ["Translation", "#{base}/forum/bugs/translation"],
-                   ["Ruby", "#{base}/forum/bugs/translation/#{track.slug}"],
-                   ["Bob", "#{base}/forum/bugs/translation/#{track.slug}/bob"],
+                   ["Bugs, problems and questions", "#{base}/forum/support"],
+                   ["Translation", "#{base}/forum/support/translation"],
+                   ["Ruby", "#{base}/forum/support/translation/#{track.slug}"],
+                   ["Bob", "#{base}/forum/support/translation/#{track.slug}/bob"],
                    ["</script> Hello", "#{base}#{forum_thread_path(thread.slug, thread)}"]
                  ], data["itemListElement"].map { |item| [item["name"], item["item"]] })
     assert_equal (1..6).to_a, data["itemListElement"].pluck("position")
   end
 
   test "a thread's breadcrumbs leave out a track in a category that isn't about tracks" do
-    category = create :forum_category, slug: "plain", name: "Plain"
-    thread = create :forum_thread, category:, track: create(:track, :random_slug)
+    thread = create :forum_thread, category: Forum::Category.find(:off_topic), track: create(:track, :random_slug)
 
     get forum_thread_path(thread.slug, thread)
 
     names = JSON.parse(inertia.props[:meta]["structuredData"])["itemListElement"].pluck("name")
-    assert_equal ["Forum", "Plain", thread.title], names
+    assert_equal ["Forum", "Off-topic", thread.title], names
   end
 end

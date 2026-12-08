@@ -1,23 +1,6 @@
 FactoryBot.define do
-  factory :forum_category, class: "Forum::Category" do
-    name { "Category #{SecureRandom.hex(3)}" }
-    slug { "category-#{SecureRandom.hex(3)}" }
-
-    trait :staff_only do
-      staff_only { true }
-    end
-
-    trait :moderators_only_threads do
-      moderators_only_threads { true }
-    end
-
-    trait :track_specific do
-      track_specific { true }
-    end
-  end
-
   factory :forum_thread, class: "Forum::Thread" do
-    category { create :forum_category }
+    category { Forum::Category.find(:off_topic) }
     user { create :user }
     title { "How do I solve this exercise?" }
     last_posted_at { Time.current }
@@ -44,7 +27,7 @@ FactoryBot.define do
 
   factory :forum_category_watch, class: "Forum::CategoryWatch" do
     user { create :user }
-    category { create :forum_category }
+    category { Forum::Category.find(:programming) }
   end
 
   factory :forum_thread_reading, class: "Forum::ThreadReading" do

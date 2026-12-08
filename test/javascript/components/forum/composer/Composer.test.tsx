@@ -55,7 +55,7 @@ jest.mock('@/utils/forum/api', () => ({
   createThread: jest.fn(),
 }))
 
-const category = (id: number, name: string): ForumCategory => ({
+const category = (id: string, name: string): ForumCategory => ({
   id,
   slug: name.toLowerCase(),
   path: name.toLowerCase(),
@@ -63,7 +63,7 @@ const category = (id: number, name: string): ForumCategory => ({
   description: null,
   parentId: null,
   threadsCount: 0,
-  isStaffOnly: false,
+  audience: 'everyone',
   isModeratorsOnlyThreads: false,
   isTrackSpecific: true,
 })
@@ -100,9 +100,9 @@ function renderComposer(
     <Composer
       target={{
         kind: 'new-thread',
-        categories: [category(1, 'Using')],
+        categories: [category('using', 'Using')],
         tracks,
-        initialCategoryId: 1,
+        initialCategoryId: 'using',
         ...extra,
       }}
       onClose={jest.fn()}
@@ -156,7 +156,7 @@ describe('Composer track and exercise', () => {
     await waitFor(() =>
       expect(createThread).toHaveBeenCalledWith({
         title: 'A thread about Sieve',
-        categoryId: 1,
+        categoryId: 'using',
         trackSlug: 'python',
         exerciseSlug: 'sieve',
         contentMarkdown: 'Hello',

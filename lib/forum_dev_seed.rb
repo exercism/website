@@ -8,12 +8,11 @@ class ForumDevSeed
   # Returns a summary of what it created.
   def run
     clear!
-    create_categories!
     create_threads!
     add_likes!
     add_readings!
     add_watches!
-    "Created #{Forum::Category.count} categories, #{Forum::Thread.count} threads, " \
+    "Created #{Forum::Thread.count} threads, " \
          "#{Forum::Post.count} posts, #{Forum::Like.count} likes and #{Forum::ThreadWatch.count} watches."
   end
 
@@ -55,17 +54,11 @@ class ForumDevSeed
     Forum::Post.update_all(reply_to_post_id: nil)
     Forum::Post.delete_all
     Forum::Thread.delete_all
-    Forum::Category.where.not(parent_id: nil).delete_all
-    Forum::Category.delete_all
     Forum::Upload.find_each { |u| u.file.purge && u.destroy }
   end
 
-  # The forum's fixed categories. @categories is keyed by path, such as
-  # "bugs-and-problems/account".
-  def create_categories!
-    Forum::Category::CreateDefaults.()
-    @categories = Forum::Category.includes(:parent).index_by(&:path_slug)
-  end
+  # A category from its path, such as "support/account".
+  def category(path) = Forum::Category.from_path(path) || raise("forum:seed_dev has no category #{path}")
 
   def create_threads!
     upload = Forum::Upload.create!(
@@ -81,7 +74,7 @@ class ForumDevSeed
       days_ago = 42 - (idx * 40.0 / [threads.size - 1, 1].max)
       started_at = days_ago.days.ago.change(hour: 9 + (idx % 10))
       thread = Forum::Thread::Create.(
-        user(spec[:by]), @categories.fetch(spec[:category]), spec[:title], spec[:body],
+        user(spec[:by]), category(spec[:category]), spec[:title], spec[:body],
         track: track_for(spec[:track]), exercise: exercise_for(spec[:track], spec[:exercise])
       )
       thread.update_columns(created_at: started_at, updated_at: started_at, last_posted_at: started_at)
@@ -142,7 +135,7 @@ class ForumDevSeed
     ihid = user("iHiD")
     Forum::Thread.where.not(user_id: ihid.id).order(:id).limit(4).each { |thread| Forum::Thread::Watch.(thread, ihid) }
     Forum::Thread.where(user_id: ihid.id).order(:id).last&.then { |thread| Forum::Thread::Unwatch.(thread, ihid) }
-    %w[programming building-exercism].each { |path| Forum::Category::Watch.(@categories.fetch(path), ihid) }
+    %w[programming building-exercism].each { |path| Forum::Category::Watch.(category(path), ihid) }
   end
 
   def thread_specs(image_url)
@@ -236,7 +229,7 @@ class ForumDevSeed
         ]
       },
       {
-        category: "bugs-and-problems/account", by: "ihid-42",
+        category: "support/account", by: "ihid-42",
         title: "CLI says my token is invalid after I reset my password",
         body: <<~MD,
           After resetting my password, `exercism submit` fails with:
@@ -327,7 +320,7 @@ class ForumDevSeed
         ]
       },
       {
-        category: "bugs-and-problems/other", by: "bob",
+        category: "support/other", by: "bob",
         title: "Test output screenshot looks cut off on mobile",
         body: <<~MD,
           When I run the tests in the online editor on my phone, the output panel cuts off the last line. Here's a screenshot:
@@ -381,11 +374,9 @@ class ForumDevSeed
         ]
       },
       {
-        category: "building-exercism", by: "iHiD",
+        category: "building-exercism/moderators", by: "iHiD",
         title: "Plan for moving the forum off Discourse",
         body: <<~MD,
-          This category is only visible to staff.
-
           Steps:
 
           1. Build the forum API in the website.
@@ -417,7 +408,7 @@ class ForumDevSeed
         resolution: 1
       },
       {
-        category: "bugs-and-problems/account", by: "alice",
+        category: "support/account", by: "alice",
         title: "Can I change my handle?",
         body: "I signed up with a handle I no longer like. Is it possible to change it without losing my solutions?",
         replies: [
@@ -472,7 +463,7 @@ class ForumDevSeed
         ]
       },
       {
-        category: "bugs-and-problems/accessibility", by: "erikSchierboom",
+        category: "support/accessibility", by: "erikSchierboom",
         title: "Dark mode code theme resets after signing out",
         body: "If I sign out and back in, the editor goes back to the light theme. Is the setting stored per device?",
         replies: [
@@ -538,7 +529,7 @@ class ForumDevSeed
         ]
       },
       {
-        category: "bugs-and-problems/other", by: "dem4ron",
+        category: "support/other", by: "dem4ron",
         title: "CLI download fails behind a corporate proxy",
         body: "`exercism download` times out at work. Does the CLI respect `HTTPS_PROXY`?",
         replies: [
@@ -574,7 +565,7 @@ class ForumDevSeed
         body: "In dark mode the failing test text is hard to read against the panel's background."
       },
       {
-        category: "bugs-and-problems", track: "go", by: "alice",
+        category: "support", track: "go", by: "alice",
         title: "Go test runner shows the wrong line number",
         body: "When a test fails, the Go runner reports a line that is one too low.",
         replies: [["dem4ron", "I can reproduce this with the Hello World exercise."]]

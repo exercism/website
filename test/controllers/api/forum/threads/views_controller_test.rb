@@ -30,8 +30,8 @@ class API::Forum::Threads::ViewsControllerTest < API::BaseTestCase
     assert_equal 0, thread.reload.views_count
   end
 
-  test "404s for a staff-only thread" do
-    post api_forum_thread_views_path(create(:forum_thread, category: create(:forum_category, :staff_only)))
+  test "404s for a thread in the Moderators category" do
+    post api_forum_thread_views_path(create(:forum_thread, category: Forum::Category.find(:building_moderators)))
 
     assert_response :not_found
   end

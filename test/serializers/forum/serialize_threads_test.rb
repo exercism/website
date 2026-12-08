@@ -2,7 +2,7 @@ require "test_helper"
 
 class Forum::SerializeThreadsTest < ActiveSupport::TestCase
   test "does not query profiles per author" do
-    category = create :forum_category
+    category = Forum::Category.find(:programming)
     5.times do
       user = create :user
       create(:user_profile, user:)

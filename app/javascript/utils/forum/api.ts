@@ -197,7 +197,7 @@ function humanize(field: string): string {
 
 export interface NewThreadData {
   title: string
-  categoryId: number | null
+  categoryId: string | null
   trackSlug: string | null
   exerciseSlug: string | null
   contentMarkdown: string
@@ -212,7 +212,7 @@ export function createThread(data: NewThreadData): Promise<{
 // A moderator changes where a thread belongs. Only the keys given change, and a
 // null trackSlug clears the track (and so the exercise).
 export interface ThreadKeysChange {
-  categoryId?: number
+  categoryId?: string
   trackSlug?: string | null
   exerciseSlug?: string | null
   closed?: boolean
@@ -245,7 +245,7 @@ export async function unwatchThread(threadId: number): Promise<boolean> {
 }
 
 // Both return whether the user is now watching the category.
-export async function watchCategory(categoryId: number): Promise<boolean> {
+export async function watchCategory(categoryId: string): Promise<boolean> {
   const { isWatching } = await write<{ isWatching: boolean }>(
     'POST',
     `/categories/${categoryId}/watch`
@@ -253,7 +253,7 @@ export async function watchCategory(categoryId: number): Promise<boolean> {
   return isWatching
 }
 
-export async function unwatchCategory(categoryId: number): Promise<boolean> {
+export async function unwatchCategory(categoryId: string): Promise<boolean> {
   const { isWatching } = await write<{ isWatching: boolean }>(
     'DELETE',
     `/categories/${categoryId}/watch`

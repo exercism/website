@@ -1,6 +1,6 @@
 class Forum::Draft < ApplicationRecord
   belongs_to :user
-  belongs_to :category, class_name: "Forum::Category", optional: true
+  attribute :category, Forum::Category::Type.new
 
   KEY_FORMAT = /\A(new-thread|reply-\d+)\z/
 

@@ -45,7 +45,7 @@ class Forum::Thread::Search
     threads = Forum::Thread.visible_to(user).not_deleted.
       joins(Arel.sql("INNER JOIN (#{hits_sql}) forum_search_hits ON forum_search_hits.thread_id = forum_threads.id")).
       select("forum_threads.*, forum_search_hits.score AS search_score").
-      includes({ category: :parent }, :track, :exercise, user: :profile, last_post_user: :profile)
+      includes(:track, :exercise, user: :profile, last_post_user: :profile)
     threads = filter_by_category(threads)
     threads = filter_by_track(threads)
     threads = filter_by_status(threads)
@@ -63,20 +63,18 @@ class Forum::Thread::Search
 
   def filter_by_category(threads)
     if search.categories.any?
-      threads = threads.where(category_id: search.categories.flat_map do |path|
-        category_ids(Forum::Category.from_path(path))
-      end)
+      threads = threads.where(category: search.categories.flat_map { |path| with_subcategories(Forum::Category.from_path(path)) })
     end
-    threads = threads.where(category_id: category_ids(category)) if category
+    threads = threads.where(category: with_subcategories(category)) if category
     threads
   end
 
   # A parent category's threads include its subcategories'. A category that
   # the person searching can't see has no threads for them.
-  def category_ids(category)
+  def with_subcategories(category)
     return [] unless category&.visible_to?(user)
 
-    [category.id, *category.subcategories.pluck(:id)]
+    [category, *category.subcategories]
   end
 
   def filter_by_track(threads)

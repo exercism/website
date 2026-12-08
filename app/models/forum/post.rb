@@ -19,7 +19,7 @@ class Forum::Post < ApplicationRecord
   # The posts in the threads the user can see (see Forum::Thread.visible_to).
   # Deleted posts are included, and Forum::SerializePost turns them into
   # placeholders for everyone but moderators.
-  scope :visible_to, ->(user) { Forum.moderator?(user) ? all : where(thread_id: Forum::Thread.visible_to(user).select(:id)) }
+  scope :visible_to, ->(user) { where(thread_id: Forum::Thread.visible_to(user).select(:id)) }
 
   validates :content_markdown, presence: true, length: { maximum: 100_000 }
 

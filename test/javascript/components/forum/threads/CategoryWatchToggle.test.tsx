@@ -18,9 +18,9 @@ jest.mock('@/utils/forum/sign-in', () => ({ goToSignIn: jest.fn() }))
 jest.mock('react-hot-toast', () => ({ error: jest.fn(), success: jest.fn() }))
 
 function category(
-  id: number,
+  id: string,
   name: string,
-  parentId: number | null = null
+  parentId: string | null = null
 ): ForumCategory {
   return {
     id,
@@ -30,14 +30,14 @@ function category(
     description: null,
     parentId,
     threadsCount: 0,
-    isStaffOnly: false,
+    audience: 'everyone',
     isModeratorsOnlyThreads: false,
     isTrackSpecific: false,
   }
 }
 
-const building = category(4, 'Building')
-const website = category(11, 'Website', 4)
+const building = category('building', 'Building')
+const website = category('building_website', 'Website', 'building')
 
 describe('CategoryWatchToggle', () => {
   beforeEach(() => jest.clearAllMocks())
@@ -58,7 +58,7 @@ describe('CategoryWatchToggle', () => {
     fireEvent.click(toggle)
 
     await waitFor(() => expect(router.replace).toHaveBeenCalled())
-    expect(watchCategory).toHaveBeenCalledWith(4)
+    expect(watchCategory).toHaveBeenCalledWith('building')
   })
 
   it('calls an area an area', () => {
@@ -116,13 +116,13 @@ describe('withCategoryWatchChanged', () => {
   }
 
   it('sets isWatching on the same category', () => {
-    expect(withCategoryWatchChanged(props, 4, true)).toEqual({
+    expect(withCategoryWatchChanged(props, 'building', true)).toEqual({
       ...props,
       categoryViewerState: { isWatching: true, isWatchingParent: false },
     })
   })
 
   it('leaves another category alone', () => {
-    expect(withCategoryWatchChanged(props, 5, true)).toBe(props)
+    expect(withCategoryWatchChanged(props, 'off_topic', true)).toBe(props)
   })
 })

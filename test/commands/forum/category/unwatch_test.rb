@@ -11,7 +11,7 @@ class Forum::Category::UnwatchTest < ActiveSupport::TestCase
   end
 
   test "does nothing for a category the user doesn't watch" do
-    Forum::Category::Unwatch.(create(:forum_category), create(:user))
+    Forum::Category::Unwatch.(Forum::Category.find(:off_topic), create(:user))
 
     refute Forum::CategoryWatch.exists?
   end

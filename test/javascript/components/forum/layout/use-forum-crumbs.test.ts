@@ -8,7 +8,7 @@ const mockPage = (component: string, props: Record<string, unknown>) =>
   (usePage as jest.Mock).mockReturnValue({ component, props })
 
 const building = {
-  id: 4,
+  id: 'building',
   slug: 'building-exercism',
   path: 'building-exercism',
   name: 'Building Exercism',
@@ -23,7 +23,7 @@ const thread = (
   slug: 'a-thread',
   title: 'A thread',
   category: {
-    id: 11,
+    id: 'building_tooling',
     slug: 'tooling',
     path: 'building-exercism/tooling',
     name: 'Tooling',

@@ -7,7 +7,7 @@ class API::Forum::ThreadsControllerTest < API::BaseTestCase
 
   test "create makes a thread and returns it" do
     setup_user
-    category = create :forum_category
+    category = Forum::Category.find(:programming)
 
     post api_forum_threads_path, params: {
       category_id: category.id, title: "My new thread", content_markdown: "Hello"
@@ -25,7 +25,7 @@ class API::Forum::ThreadsControllerTest < API::BaseTestCase
     setup_user
 
     post api_forum_threads_path, params: {
-      category_id: create(:forum_category).id, title: "Hi", content_markdown: "x"
+      category_id: "programming", title: "Hi", content_markdown: "x"
     }, headers: @headers, as: :json
 
     assert_response :bad_request
@@ -38,7 +38,7 @@ class API::Forum::ThreadsControllerTest < API::BaseTestCase
     setup_user
 
     post api_forum_threads_path, params: {
-      category_id: create(:forum_category).id, title: "A fine title", content_markdown: ""
+      category_id: "programming", title: "A fine title", content_markdown: ""
     }, headers: @headers, as: :json
 
     assert_response :bad_request
@@ -46,11 +46,11 @@ class API::Forum::ThreadsControllerTest < API::BaseTestCase
     assert_equal 0, Forum::Thread.count
   end
 
-  test "create will not post into a staff-only category for non-staff" do
+  test "create will not post into the moderators' category for other users" do
     setup_user
 
     post api_forum_threads_path, params: {
-      category_id: create(:forum_category, :staff_only).id, title: "Sneaky thread", content_markdown: "x"
+      category_id: "building_moderators", title: "Sneaky thread", content_markdown: "x"
     }, headers: @headers, as: :json
 
     assert_response :not_found
@@ -58,11 +58,11 @@ class API::Forum::ThreadsControllerTest < API::BaseTestCase
     assert_equal 0, Forum::Thread.count
   end
 
-  test "create lets moderators post into a staff-only category" do
+  test "create lets moderators post into the moderators' category" do
     setup_user create(:user, roles: [:moderator])
 
     post api_forum_threads_path, params: {
-      category_id: create(:forum_category, :staff_only).id, title: "Moderators thread", content_markdown: "x"
+      category_id: "building_moderators", title: "Moderators thread", content_markdown: "x"
     }, headers: @headers, as: :json
 
     assert_response :created
@@ -81,7 +81,7 @@ class API::Forum::ThreadsControllerTest < API::BaseTestCase
     setup_user(create(:user, :not_onboarded))
 
     post api_forum_threads_path, params: {
-      category_id: create(:forum_category).id, title: "My new thread", content_markdown: "x"
+      category_id: "programming", title: "My new thread", content_markdown: "x"
     }, headers: @headers, as: :json
 
     assert_response :forbidden
@@ -94,7 +94,7 @@ class API::Forum::ThreadsControllerTest < API::BaseTestCase
     Rails.cache.write("rate-limit:forum_threads:#{@current_user.id}", 5)
 
     post api_forum_threads_path, params: {
-      category_id: create(:forum_category).id, title: "Moderators are exempt", content_markdown: "x"
+      category_id: "programming", title: "Moderators are exempt", content_markdown: "x"
     }, headers: @headers, as: :json
 
     assert_response :created
@@ -105,7 +105,7 @@ class API::Forum::ThreadsControllerTest < API::BaseTestCase
     Rails.cache.write("rate-limit:forum_threads:#{@current_user.id}", 5)
 
     post api_forum_threads_path, params: {
-      category_id: create(:forum_category).id, title: "One too many", content_markdown: "x"
+      category_id: "programming", title: "One too many", content_markdown: "x"
     }, headers: @headers, as: :json
 
     assert_response :too_many_requests
@@ -117,7 +117,7 @@ class API::Forum::ThreadsControllerTest < API::BaseTestCase
     exercise = create :practice_exercise
 
     post api_forum_threads_path, params: {
-      category_id: create(:forum_category).id, title: "A thread about Bob", content_markdown: "Hello",
+      category_id: "programming", title: "A thread about Bob", content_markdown: "Hello",
       track_slug: exercise.track.slug, exercise_slug: exercise.slug
     }, headers: @headers, as: :json
 
@@ -131,7 +131,7 @@ class API::Forum::ThreadsControllerTest < API::BaseTestCase
 
   test "create refuses an unknown track or exercise" do
     setup_user
-    category = create :forum_category
+    category = Forum::Category.find(:programming)
 
     post api_forum_threads_path, params: {
       category_id: category.id, title: "A thread about Bob", content_markdown: "Hello", track_slug: "nope"
@@ -149,7 +149,7 @@ class API::Forum::ThreadsControllerTest < API::BaseTestCase
   end
 
   test "create keeps moderators-only categories for moderators" do
-    category = create :forum_category, :moderators_only_threads
+    category = Forum::Category.find(:announcements)
     params = { category_id: category.id, title: "Announcing something", content_markdown: "Hello" }
 
     setup_user
@@ -163,7 +163,7 @@ class API::Forum::ThreadsControllerTest < API::BaseTestCase
     setup_user create(:user, roles: [:moderator])
 
     post api_forum_threads_path, params: {
-      category_id: create(:forum_category, :moderators_only_threads).id, title: "Announcing something", content_markdown: "Hello"
+      category_id: "announcements", title: "Announcing something", content_markdown: "Hello"
     }, headers: @headers, as: :json
 
     assert_response :created
@@ -173,7 +173,7 @@ class API::Forum::ThreadsControllerTest < API::BaseTestCase
     setup_user
 
     post api_forum_threads_path, params: {
-      category_id: create(:forum_category).id, title: "My new thread", content_markdown: "Hello"
+      category_id: "programming", title: "My new thread", content_markdown: "Hello"
     }, headers: @headers, as: :json
 
     assert Forum::ThreadWatch.find_by!(user: @current_user, thread: Forum::Thread.last).watching?
@@ -182,7 +182,7 @@ class API::Forum::ThreadsControllerTest < API::BaseTestCase
   test "a moderator can change a thread's category, track and exercise" do
     setup_user create(:user, roles: [:moderator])
     thread = create :forum_thread
-    category = create :forum_category
+    category = Forum::Category.find(:programming)
     exercise = create :practice_exercise
 
     patch api_forum_thread_path(thread), params: {
@@ -233,7 +233,7 @@ class API::Forum::ThreadsControllerTest < API::BaseTestCase
 
   test "update pins and unpins a thread, and keeps the other keys" do
     setup_user create(:user, roles: [:moderator])
-    category = create :forum_category
+    category = Forum::Category.find(:programming)
     thread = create(:forum_thread, category:)
 
     patch api_forum_thread_path(thread), params: { pinned: true }, headers: @headers, as: :json
@@ -299,7 +299,7 @@ class API::Forum::ThreadsControllerTest < API::BaseTestCase
     setup_user create(:user, roles: [:moderator])
     thread = create :forum_thread
 
-    patch api_forum_thread_path(thread), params: { category_id: 0 }, headers: @headers, as: :json
+    patch api_forum_thread_path(thread), params: { category_id: "nope" }, headers: @headers, as: :json
     assert_response :not_found
     assert_equal "forum_category_not_found", response.parsed_body.dig("error", "type")
 
@@ -313,7 +313,7 @@ class API::Forum::ThreadsControllerTest < API::BaseTestCase
   test "update is for moderators only" do
     setup_user
     thread = create :forum_thread, user: @current_user
-    category = create :forum_category
+    category = Forum::Category.find(:programming)
 
     patch api_forum_thread_path(thread), params: { category_id: category.id }, headers: @headers, as: :json
 
@@ -326,7 +326,7 @@ class API::Forum::ThreadsControllerTest < API::BaseTestCase
     setup_user create(:user, roles: [:moderator])
     thread = create :forum_thread, deleted_at: Time.current
 
-    patch api_forum_thread_path(thread), params: { category_id: create(:forum_category).id }, headers: @headers, as: :json
+    patch api_forum_thread_path(thread), params: { category_id: "programming" }, headers: @headers, as: :json
 
     assert_response :forbidden
     assert_equal "forum_thread_deleted", response.parsed_body.dig("error", "type")
@@ -381,9 +381,9 @@ class API::Forum::ThreadsControllerTest < API::BaseTestCase
     assert thread.reload.deleted?
   end
 
-  test "delete 404s for a staff-only thread" do
+  test "delete 404s for a thread in the moderators' category" do
     setup_user
-    thread = create :forum_thread, user: @current_user, category: create(:forum_category, :staff_only)
+    thread = create :forum_thread, user: @current_user, category: Forum::Category.find(:building_moderators)
 
     delete api_forum_thread_path(thread), headers: @headers, as: :json
 
@@ -442,7 +442,7 @@ class API::Forum::ThreadsControllerTest < API::BaseTestCase
 
   test "show is a 404 for a thread normal users can't see" do
     setup_user
-    staff = create :forum_thread, category: create(:forum_category, :staff_only)
+    staff = create :forum_thread, category: Forum::Category.find(:building_moderators)
     deleted = create :forum_thread, deleted_at: Time.current
 
     [staff, deleted].each do |thread|
@@ -453,9 +453,9 @@ class API::Forum::ThreadsControllerTest < API::BaseTestCase
     end
   end
 
-  test "show gives moderators staff-only threads, deleted threads and deleted posts" do
+  test "show gives moderators thread in the moderators' categorys, deleted threads and deleted posts" do
     setup_user create(:user, roles: [:moderator])
-    staff = create :forum_thread, category: create(:forum_category, :staff_only)
+    staff = create :forum_thread, category: Forum::Category.find(:building_moderators)
     create :forum_post, thread: staff
     deleted = create :forum_thread, deleted_at: Time.current
     create :forum_post, thread: deleted, content_markdown: "Gone", deleted_at: Time.current
@@ -478,7 +478,7 @@ class API::Forum::ThreadsControllerTest < API::BaseTestCase
   end
 
   test "create posts into the bootcamp category for bootcamp members only" do
-    category = create :forum_category, audience: :bootcamp
+    category = Forum::Category.find(:bootcamp)
     setup_user
 
     post api_forum_threads_path, params: {
@@ -495,7 +495,7 @@ class API::Forum::ThreadsControllerTest < API::BaseTestCase
 
   test "show is a 404 for a bootcamp thread to people outside the bootcamp" do
     setup_user
-    thread = create :forum_thread, category: create(:forum_category, audience: :bootcamp)
+    thread = create :forum_thread, category: Forum::Category.find(:bootcamp)
 
     get api_forum_thread_path(thread), headers: @headers, as: :json
     assert_response :not_found

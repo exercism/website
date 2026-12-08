@@ -181,7 +181,7 @@ function AuthorHandle({ author }: { author: ForumUser }) {
 
 // Users without a public profile have no page to link to.
 function AuthorAvatar({ author }: { author: ForumUser }) {
-  const avatar = <Avatar src={author.avatarUrl} className="w-[44px] h-[44px]" />
+  const avatar = <Avatar src={author.avatarUrl} />
   if (!author.profileUrl) {
     return <span className={styles.avatar}>{avatar}</span>
   }

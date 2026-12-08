@@ -1,3 +1,5 @@
+/* The halves */
+
 /* The text and the preview. Side by side from 960px, otherwise behind tabs. */
 .halves {
     flex: 1;
@@ -18,7 +20,9 @@
     min-height: 0;
 }
 
-/* The line between them, side by side. It is 1px, with a wider area to grab. */
+/* The line between them */
+
+/* Side by side, it is 1px, with a wider area to grab. */
 .divider {
     display: none;
     position: relative;
@@ -64,6 +68,8 @@
         }
     }
 }
+
+/* The preview */
 
 .preview {
     display: none;

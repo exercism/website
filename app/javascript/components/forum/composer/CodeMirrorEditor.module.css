@@ -6,6 +6,8 @@
     min-height: 0;
 }
 
+/* CodeMirror */
+
 /* CodeMirror fills the space under the toolbar and scrolls inside it. */
 .host {
     flex: 1;

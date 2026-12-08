@@ -1,3 +1,5 @@
+/* The status */
+
 /* Whether the draft is saved, beside the composer's buttons. */
 .status {
     display: inline-flex;
@@ -7,6 +9,14 @@
     color: var(--textColor6);
     margin-inline-end: 8px;
 }
+
+/* Not saved */
+
+.error {
+    color: var(--forum-red);
+}
+
+/* Saved */
 
 /* Each time the draft is saved, a tick draws itself on a light green background,
    which then fades away. */
@@ -57,14 +67,12 @@
     }
 }
 
+/* Reduced motion */
+
 @media (prefers-reduced-motion: reduce) {
     .saved,
     .text,
     .tick {
         animation: none;
     }
-}
-
-.error {
-    color: var(--forum-red);
 }

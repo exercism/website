@@ -14,6 +14,30 @@ class User::UpdateAvatarTest < ActiveSupport::TestCase
     assert user.avatar.attached?
   end
 
+  test "touches the user by default" do
+    user = create :user
+    user.update_column(:updated_at, 1.day.ago)
+    original = user.reload.updated_at
+
+    User::UpdateAvatar.(user, @avatar)
+
+    refute_equal original, user.reload.updated_at
+  end
+
+  test "leaves updated_at alone when asked not to touch the user" do
+    user = create :user
+    user.update_column(:updated_at, 1.day.ago)
+    original = user.reload.updated_at
+
+    perform_enqueued_jobs do
+      User::UpdateAvatar.(user, @avatar, touch_user: false)
+    end
+
+    assert user.reload.avatar.attached?
+    assert user.avatar.blob.analyzed?
+    assert_equal original, user.updated_at
+  end
+
   test "bumps version" do
     user = create :user, version: 15
 

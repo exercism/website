@@ -1,7 +1,8 @@
 # Stores an avatar just downloaded from another host, so that we never fetch it
 # from outside again. A picture is attached as if the user had uploaded it.
 # Either way, the external URL is cleared and the version bumped, so browsers
-# and the CDN stop using the old image.
+# and the CDN stop using the old image. The user didn't change anything, so
+# their updated_at stays as it was.
 #
 # Pass nil as the image if it has gone. Those users, and users still on
 # GitHub's generated identicon, get the placeholder.
@@ -27,7 +28,8 @@ class User::StoreExternalAvatar
     return unless keep_image?
     return if user.reload.avatar.attached?
 
-    User::UpdateAvatar.(user, { io: StringIO.new(image), filename: "avatar.#{content_type.split('/').last}", content_type: })
+    User::UpdateAvatar.(user, { io: StringIO.new(image), filename: "avatar.#{content_type.split('/').last}", content_type: },
+      touch_user: false)
   end
 
   def forget_external_avatar!

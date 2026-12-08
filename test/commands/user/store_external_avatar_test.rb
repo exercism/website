@@ -16,6 +16,21 @@ class User::StoreExternalAvatarTest < ActiveSupport::TestCase
     assert_operator user.version, :>, 3
   end
 
+  test "leaves the user's updated_at alone" do
+    user = create :user, :external_avatar_url
+    user.update_column(:updated_at, 1.day.ago)
+    original = user.reload.updated_at
+
+    perform_enqueued_jobs do
+      User::StoreExternalAvatar.(user, URL, jpeg_bytes)
+    end
+
+    user.reload
+    assert user.avatar.attached?
+    assert_nil user.attributes['avatar_url']
+    assert_equal original, user.updated_at
+  end
+
   test "attaches a picture for a user without an external url" do
     user = create :user, version: 3
     user.avatar.purge

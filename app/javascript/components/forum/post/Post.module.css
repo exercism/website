@@ -82,16 +82,15 @@
         var(--textColor6) 5%,
         var(--backgroundColorA)
     );
-}
 
-.deleted > .avatar,
-.deleted .body > :not(.deletedNote) {
-    opacity: 0.6;
-}
+    > .avatar,
+    .body > :not(.deletedNote) {
+        opacity: 0.6;
+    }
 
-/* Its links still work, and look the same on hover. The quotes and Copy buttons in
-   its text have their own hover styles, so they are only to look at. */
-.deleted {
+    /* Its links still work, and look the same on hover. The quotes and Copy
+       buttons in its text have their own hover styles, so they are only to
+       look at. */
     .handle:hover {
         color: var(--textColor1) !important;
     }

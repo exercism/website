@@ -89,7 +89,7 @@ class Inertia::Forum::Threads < Inertia::Forum::Page
 
   def category_counts
     ::Forum::Thread::CountByCategory.(
-      ::Forum::Category.visible_to(user).top_level.ordered.includes(:parent), user:, mine:, status:
+      ::Forum::Category.visible_to(user).reject(&:parent), user:, mine:, status:
     )
   end
 end

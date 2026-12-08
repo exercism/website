@@ -29,14 +29,14 @@ class Forum::ResolveListPath
   GENERAL = "general".freeze
 
   memoize
-  def top_category = Forum::Category.top_level.find_by(slug: segments.first)
+  def top_category = Forum::Category.top_level.find { |category| category.slug == segments.first }
 
   memoize
   def area
     slug = segments.second
     return unless slug
 
-    top_category.subcategories.find_by(slug:).tap { |found| report_if_track(slug) if found }
+    top_category.subcategories.find { |category| category.slug == slug }.tap { |found| report_if_track(slug) if found }
   end
 
   def category = area || top_category

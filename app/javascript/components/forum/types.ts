@@ -15,7 +15,9 @@ export interface ForumUser {
 }
 
 export interface ForumCategory {
-  id: number
+  // The category's key, such as "programming" or "bugs_translation". It
+  // never changes.
+  id: string
   slug: string
   // "programming", or "bugs-and-problems/translation" for a subcategory. The
   // list's URL is /forum/<path>, because slugs are unique only within their
@@ -23,9 +25,11 @@ export interface ForumCategory {
   path: string
   name: string
   description: string | null
-  parentId: number | null
+  parentId: string | null
   threadsCount: number
-  isStaffOnly: boolean
+  // Who can see the category. A subcategory can be for fewer people than
+  // its parent.
+  audience: 'everyone' | 'bootcamp' | 'moderators' | 'maintainer_admins'
   // Only moderators can start threads here, such as in Announcements.
   isModeratorsOnlyThreads: boolean
   // Threads here can be about a track, so the list has a track filter.
@@ -37,7 +41,7 @@ export interface ForumCategory {
 // The category as it appears on a thread: enough to link to it. A
 // subcategory comes with its parent.
 export interface ForumCategoryRef {
-  id: number
+  id: string
   slug: string
   path: string
   name: string
@@ -188,7 +192,7 @@ export interface PostRevision {
 
 export interface ForumDraft {
   title?: string | null
-  categoryId?: number | null
+  categoryId?: string | null
   trackSlug?: string | null
   exerciseSlug?: string | null
   contentMarkdown: string
@@ -295,7 +299,7 @@ export interface ThreadsShowProps extends ForumPageProps {
 }
 
 export interface ThreadsNewProps extends NewThread, ForumPageProps {
-  initialCategoryId: number | null
+  initialCategoryId: string | null
   initialTrackSlug: string | null
   initialExerciseSlug: string | null
 }

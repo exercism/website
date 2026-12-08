@@ -28,7 +28,7 @@ export function replyPath(
 
 // What the composer starts with. The track and exercise are slugs.
 export interface NewThreadDefaults {
-  categoryId?: number
+  categoryId?: string
   trackSlug?: string | null
   exerciseSlug?: string | null
 }
@@ -36,7 +36,7 @@ export interface NewThreadDefaults {
 export function newThreadPath(defaults: NewThreadDefaults = {}): string {
   const query = new URLSearchParams()
   if (defaults.categoryId) {
-    query.set('category', String(defaults.categoryId))
+    query.set('category', defaults.categoryId)
   }
   if (defaults.trackSlug) {
     query.set('track', defaults.trackSlug)

@@ -29,11 +29,11 @@ class API::Forum::BaseController < API::BaseController
     response.headers["Cache-Control"] = "private, no-store"
   end
 
-  # A thread in a staff-only category is reported as missing to everyone
-  # else, so that its existence stays private. So are deleted threads, and
-  # what deleted posts said, to everyone but moderators.
+  # A thread in a category the user can't see is reported as missing, so that
+  # its existence stays private. So are deleted threads, and what deleted
+  # posts said, to everyone but moderators.
   def use_thread!(id = params[:thread_id])
-    @thread = ::Forum::Thread.includes({ category: :parent }, :track, :exercise).find_by(id:)
+    @thread = ::Forum::Thread.includes(:track, :exercise).find_by(id:)
     render_404(:forum_thread_not_found) unless @thread&.visible_to?(current_user)
   end
 

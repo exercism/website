@@ -1,90 +1,161 @@
-class Forum::Category < ApplicationRecord
-  belongs_to :parent, class_name: "Forum::Category", optional: true
-  has_many :subcategories, -> { order(:position, :id) },
-    class_name: "Forum::Category", foreign_key: :parent_id, inverse_of: :parent, dependent: :restrict_with_exception
-  has_many :threads, class_name: "Forum::Thread", dependent: :restrict_with_exception
-  has_many :watches, class_name: "Forum::CategoryWatch", dependent: :delete_all
+# The forum's categories. They are fixed and defined here in code, so changing
+# one needs a deploy. Each has a key that never changes, and threads, drafts
+# and category watches store that key in their category column (see
+# Forum::Category::Type). A category's slug is in its list's URL, so changing
+# a slug breaks links to the list. In JSON and in the API's category_id
+# params, a category's id is its key.
+#
+# A top-level category can have subcategories (areas), as Bugs and problems
+# does. A subcategory has its own key and takes its parent's flags.
+class Forum::Category
+  # An audience limits a category to one group of users, and the category is
+  # a 404 for everyone else. Forum.audiences says which groups a user belongs
+  # to. To add a group, add an audience here and say who belongs to it there.
+  AUDIENCES = %i[everyone bootcamp moderators maintainer_admins].freeze
 
-  scope :top_level, -> { where(parent_id: nil) }
-  scope :ordered, -> { order(:position, :id) }
+  # The categories in the order the forum lists them. The flags are:
+  # - moderators_only_threads: only moderators start threads, and anyone can
+  #   reply, as in Announcements.
+  # - track_specific: threads can be about a track, so the list has a track
+  #   filter and each track has its own list.
+  # - audience: one of AUDIENCES, or :everyone if it is left out. A
+  #   subcategory is visible to the people in its own audience who can also
+  #   see its parent.
+  DEFINITIONS = [
+    {
+      key: "announcements", slug: "announcements-and-behind-the-scenes",
+      name: "Announcements and behind the scenes",
+      description: "News and updates from the Exercism team.",
+      moderators_only_threads: true
+    },
+    {
+      key: "programming", slug: "programming",
+      name: "Programming",
+      description: "Stuck on an exercise, discussing a solution, learning a language.",
+      track_specific: true
+    },
+    {
+      key: "bugs", slug: "bugs-and-problems",
+      name: "Bugs and problems",
+      description: "Something on Exercism is broken.",
+      track_specific: true,
+      subcategories: [
+        { key: "bugs_translation", slug: "translation", name: "Translation",
+          description: "Translating Exercism, and problems with translations." },
+        { key: "bugs_accessibility", slug: "accessibility", name: "Accessibility",
+          description: "Something is hard to see, read or use." },
+        { key: "bugs_content", slug: "content", name: "Content",
+          description: "Mistakes in exercises, concepts and docs." },
+        { key: "bugs_account", slug: "account", name: "Account",
+          description: "Logging in, settings and your profile." },
+        { key: "bugs_other", slug: "other", name: "Other",
+          description: "Any other problem." }
+      ]
+    },
+    {
+      key: "building", slug: "building-exercism",
+      name: "Building Exercism",
+      description: "Tracks, exercises, tooling, translation and the website.",
+      track_specific: true,
+      subcategories: [
+        { key: "building_maintainer_admins", slug: "maintainer-admins", name: "Maintainer admins",
+          description: "For Exercism's maintainer admins.", audience: :maintainer_admins },
+        { key: "building_moderators", slug: "moderators", name: "Moderators",
+          description: "For Exercism's moderators.", audience: :moderators }
+      ]
+    },
+    {
+      key: "off_topic", slug: "off-topic",
+      name: "Off-topic",
+      description: "Everything else."
+    },
+    {
+      key: "bootcamp", slug: "bootcamp",
+      name: "Bootcamp",
+      description: "For the people who took part in the Exercism Bootcamp.",
+      audience: :bootcamp
+    }
+  ].freeze
 
-  # An audience limits a category to one group of users. Everyone else gets a
-  # 404, as for a staff-only category, and moderators see every category.
-  # Forum.audiences says which groups a user belongs to. To add a group, add
-  # an audience here and say who belongs to it there.
-  enum :audience, { everyone: 0, bootcamp: 1 }, prefix: true
+  THREADS_COUNTS_CACHE_KEY = "forum:category-threads-counts".freeze
 
-  # Subcategories of a staff-only category are staff-only too, and
-  # subcategories take their parent's audience.
-  scope :visible_to, ->(user) { Forum.moderator?(user) ? all : for_audiences(Forum.audiences(user)) }
+  # Every category, with each top-level one followed by its subcategories.
+  # Every other lookup goes through this.
+  def self.all = ALL
 
-  scope :for_audiences, lambda { |audiences|
-    values = audiences.map { |audience| self.audiences.fetch(audience.to_s) }
-    left_joins(:parent).
-      where(staff_only: false, audience: values).
-      where("parents_forum_categories.id IS NULL OR " \
-            "(parents_forum_categories.staff_only = FALSE AND parents_forum_categories.audience IN (?))", values)
-  }
+  def self.top_level = all.reject(&:parent)
+  def self.keys = all.map(&:key)
+  def self.find_by(key:) = all.find { |category| category.key == key.to_s }
+  def self.find(key) = find_by(key:) || raise(ActiveRecord::RecordNotFound, "No forum category #{key}")
 
-  # The categories where the user can start a thread. Use it together with
-  # visible_to.
-  scope :accepting_threads_from, lambda { |user|
-    next all if Forum.moderator?(user)
+  # Finds a category from "slug" or "parent/slug".
+  def self.from_path(path)
+    parent_slug, slug = path.to_s.split("/", 2)
+    parent = top_level.find { |category| category.slug == parent_slug }
+    return parent if slug.nil?
 
-    left_joins(:parent).
-      where(moderators_only_threads: false).
-      where("parents_forum_categories.id IS NULL OR parents_forum_categories.moderators_only_threads = FALSE")
-  }
-
-  validates :name, presence: true
-  validates :slug, presence: true, format: { with: /\A[a-z0-9-]+\z/ }
-  validate :slug_unique_within_parent
-  validate :parent_is_top_level
-
-  before_validation do
-    self.slug = name.to_s.parameterize if slug.blank?
+    parent&.subcategories&.find { |category| category.slug == slug }
   end
 
-  def staff_only? = self[:staff_only] || !!parent&.staff_only?
+  def self.visible_to(user) = all.select { |category| category.visible_to?(user) }
 
-  # Like staff_only, these two settings of a top-level category apply to its
-  # subcategories too.
-  def moderators_only_threads? = self[:moderators_only_threads] || !!parent&.moderators_only_threads?
-  def track_specific? = self[:track_specific] || !!parent&.track_specific?
+  # The number of threads in each category, keyed by the category's key. A
+  # deleted thread is in no count, for anyone, so a category's count is the
+  # same for everyone who can see it, and one copy is cached for a minute.
+  def self.threads_counts
+    Rails.cache.fetch(THREADS_COUNTS_CACHE_KEY, expires_in: 1.minute) do
+      Forum::Thread.not_deleted.group(:category).count.to_h { |category, count| [category&.key, count] }.compact
+    end
+  end
+
+  attr_reader :key, :slug, :name, :description, :parent, :subcategories, :audience
+
+  def initialize(key:, slug:, name:, description:, parent: nil, subcategories: [],
+                 moderators_only_threads: false, track_specific: false, audience: :everyone)
+    raise ArgumentError, "Unknown audience #{audience}" unless AUDIENCES.include?(audience)
+
+    @key = key
+    @slug = slug
+    @name = name
+    @description = description
+    @parent = parent
+    @moderators_only_threads = moderators_only_threads
+    @track_specific = track_specific
+    @audience = audience
+    @subcategories = subcategories.map { |sub| self.class.new(**sub, parent: self) }.freeze
+    freeze
+  end
+
+  def id = key
+  def to_param = key
+
+  # A subcategory takes these from its parent.
+  def moderators_only_threads? = @moderators_only_threads || !!parent&.moderators_only_threads?
+  def track_specific? = @track_specific || !!parent&.track_specific?
 
   # Anyone can reply in a category, but only moderators can start threads in
   # one that is moderators-only, such as Announcements.
   def accepts_threads_from?(user) = !moderators_only_threads? || Forum.moderator?(user)
-  def visible_to?(user) = Forum.moderator?(user) || (!staff_only? && for_audiences?(Forum.audiences(user)))
+  def visible_to?(user) = Forum.audiences(user).include?(audience) && (parent.nil? || parent.visible_to?(user))
 
   # The path of the category's list below /forum, such as "programming" or
   # "bugs-and-problems/translation" (see Forum.list_path_segments).
   def path_slug = parent ? "#{parent.slug}/#{slug}" : slug
 
-  # Finds a category from "slug" or "parent/slug".
-  def self.from_path(path)
-    parent_slug, slug = path.to_s.split("/", 2)
-    return top_level.find_by(slug: parent_slug) if slug.nil?
-
-    parent = top_level.find_by(slug: parent_slug)
-    parent&.subcategories&.find_by(slug:)
+  # A category counts its subcategories' threads, as its list does.
+  def threads_count
+    counts = self.class.threads_counts
+    [self, *subcategories].sum { |category| counts.fetch(category.key, 0) }
   end
 
-  private
-  def for_audiences?(audiences)
-    names = audiences.map(&:to_s)
-    names.include?(audience) && (parent.nil? || names.include?(parent.audience))
-  end
+  def ==(other) = other.is_a?(Forum::Category) && other.key == key
+  alias eql? ==
+  delegate :hash, to: :key
+  def inspect = "#<Forum::Category #{key}>"
 
-  # A unique index treats NULLs as distinct, so the index on parent_id and slug
-  # does not stop two top-level categories sharing a slug.
-  def slug_unique_within_parent
-    scope = self.class.where(parent_id:, slug:)
-    scope = scope.where.not(id:) if persisted?
-    errors.add(:slug, :taken) if scope.exists?
-  end
-
-  def parent_is_top_level
-    errors.add(:parent, "must be a top-level category") if parent&.parent_id.present?
-  end
+  ALL = DEFINITIONS.flat_map do |definition|
+    category = new(**definition)
+    [category, *category.subcategories]
+  end.freeze
+  private_constant :ALL
 end

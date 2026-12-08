@@ -4,8 +4,8 @@ import { ForumSelect, categoryChoices } from '../common/ForumSelect'
 
 interface CategorySelectProps {
   categories: ForumCategory[]
-  value: number | null
-  onChange: (categoryId: number | null) => void
+  value: string | null
+  onChange: (categoryId: string | null) => void
   ariaLabel?: string
 }
 
@@ -17,7 +17,7 @@ export function CategorySelect({
   ariaLabel = 'Category',
 }: CategorySelectProps) {
   return (
-    <ForumSelect<number | null>
+    <ForumSelect<string | null>
       ariaLabel={ariaLabel}
       choices={[
         { value: null, label: 'Choose a category' },

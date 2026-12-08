@@ -42,7 +42,7 @@ class Forum::ThreadsController < Forum::BaseController
   def new
     render inertia_page: Inertia::Forum::NewThread.new(
       current_user,
-      category_id: params[:category].presence&.to_i,
+      category_id: params[:category].presence,
       track_slug: params[:track].presence,
       exercise_slug: params[:exercise].presence
     )

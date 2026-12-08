@@ -6,7 +6,7 @@ class Forum::Thread < ApplicationRecord
   # Leaving it out stops every query from loading it.
   self.ignored_columns += %w[search_vector]
 
-  belongs_to :category, class_name: "Forum::Category", counter_cache: :threads_count
+  attribute :category, Forum::Category::Type.new
   belongs_to :user
   belongs_to :last_post_user, class_name: "User", optional: true
   belongs_to :resolution_post, class_name: "Forum::Post", optional: true
@@ -19,12 +19,11 @@ class Forum::Thread < ApplicationRecord
   has_many :watches, class_name: "Forum::ThreadWatch", dependent: :delete_all
   has_many :anonymous_views, class_name: "Forum::ThreadAnonymousView", dependent: :delete_all
 
-  # What the user can read: moderators see everything, and everyone else sees
-  # the threads that haven't been deleted, in the categories they can see.
+  # What the user can read: the threads in the categories they can see.
+  # Moderators see the deleted ones too.
   scope :visible_to, lambda { |user|
-    next all if Forum.moderator?(user)
-
-    where(category_id: Forum::Category.visible_to(user).select(:id)).not_deleted
+    threads = where(category: Forum::Category.visible_to(user))
+    Forum.moderator?(user) ? threads : threads.not_deleted
   }
   # A deleted thread is in no list, for anyone.
   scope :not_deleted, -> { where(deleted_at: nil) }
@@ -33,6 +32,7 @@ class Forum::Thread < ApplicationRecord
   scope :resolved, -> { where.not(resolution_post_id: nil) }
   scope :unresolved, -> { where(resolution_post_id: nil) }
 
+  validates :category, presence: true
   validates :title, presence: true, length: { minimum: 5, maximum: 255 }
   validate :exercise_belongs_to_track
 

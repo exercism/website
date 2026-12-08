@@ -1,94 +1,95 @@
 require "test_helper"
 
 class Forum::CategoryTest < ActiveSupport::TestCase
-  test "path_slug includes the parent" do
-    parent = create :forum_category, slug: "programming"
-    child = create :forum_category, slug: "ruby", parent: parent
+  test "every key, and every slug within its parent, is unique" do
+    assert_equal Forum::Category.keys.uniq, Forum::Category.keys
+    assert_equal Forum::Category.top_level.map(&:slug).uniq, Forum::Category.top_level.map(&:slug)
+    Forum::Category.top_level.each do |category|
+      assert_equal category.subcategories.map(&:slug).uniq, category.subcategories.map(&:slug)
+    end
+  end
 
-    assert_equal "programming", parent.path_slug
-    assert_equal "programming/ruby", child.path_slug
+  test "slugs are lowercase words joined by hyphens" do
+    Forum::Category.all.map(&:slug).each { |slug| assert_match(/\A[a-z0-9-]+\z/, slug) }
+  end
+
+  test "path_slug includes the parent" do
+    assert_equal "bugs-and-problems", Forum::Category.find(:bugs).path_slug
+    assert_equal "bugs-and-problems/translation", Forum::Category.find(:bugs_translation).path_slug
   end
 
   test "from_path finds top-level and subcategories" do
-    parent = create :forum_category, slug: "programming"
-    child = create :forum_category, slug: "ruby", parent: parent
-    create :forum_category, slug: "ruby"
-
-    assert_equal parent, Forum::Category.from_path("programming")
-    assert_equal child, Forum::Category.from_path("programming/ruby")
-    assert_nil Forum::Category.from_path("programming/python")
+    assert_equal Forum::Category.find(:programming), Forum::Category.from_path("programming")
+    assert_equal Forum::Category.find(:bugs_translation), Forum::Category.from_path("bugs-and-problems/translation")
+    assert_nil Forum::Category.from_path("programming/translation")
     assert_nil Forum::Category.from_path("nope")
   end
 
-  test "slugs are unique within a parent" do
-    create :forum_category, slug: "general"
-    parent = create :forum_category
-
-    refute build(:forum_category, slug: "general").valid?
-    assert build(:forum_category, slug: "general", parent:).valid?
+  test "find raises for an unknown key and find_by gives nil" do
+    assert_raises(ActiveRecord::RecordNotFound) { Forum::Category.find(:nope) }
+    assert_nil Forum::Category.find_by(key: "nope")
+    assert_equal "programming", Forum::Category.find("programming").key
   end
 
-  test "subcategories cannot have subcategories" do
-    child = create :forum_category, parent: create(:forum_category)
+  test "subcategories take their parent's flags" do
+    translation = Forum::Category.find(:bugs_translation)
 
-    refute build(:forum_category, parent: child).valid?
+    assert translation.track_specific?
+    assert_equal Forum::Category.find(:bugs), translation.parent
+    refute Forum::Category.find(:off_topic).track_specific?
+    assert Forum::Category.find(:announcements).moderators_only_threads?
   end
 
-  test "visible_to leaves out staff-only categories' subcategories" do
-    public_category = create :forum_category
-    staff = create :forum_category, :staff_only
-    staff_child = create :forum_category, parent: staff
+  test "a signed-out visitor and a plain user see the categories for everyone" do
+    expected = Forum::Category.all.select { |category| category.audience == :everyone }
 
-    assert_equal [public_category], Forum::Category.visible_to(nil).to_a
-    assert staff_child.staff_only?
+    assert_equal expected, Forum::Category.visible_to(nil)
+    assert_equal expected, Forum::Category.visible_to(create(:user))
+    refute_includes expected.map(&:key), "bootcamp"
+    refute_includes expected.map(&:key), "building_moderators"
+    refute_includes expected.map(&:key), "building_maintainer_admins"
   end
 
-  test "visible_to? shows staff-only categories to staff" do
-    staff_category = create :forum_category, :staff_only
-
-    refute staff_category.visible_to?(nil)
-    refute staff_category.visible_to?(create(:user))
-    assert staff_category.visible_to?(create(:user, roles: [:moderator]))
-    assert create(:forum_category).visible_to?(nil)
-  end
-
-  test "visible_to leaves out staff-only categories for everyone but staff" do
-    public_category = create :forum_category
-    staff_category = create :forum_category, :staff_only
-
-    assert_equal [public_category], Forum::Category.visible_to(nil)
-    assert_equal [public_category], Forum::Category.visible_to(create(:user))
-    assert_equal [public_category, staff_category], Forum::Category.visible_to(create(:user, roles: [:moderator]))
-  end
-
-  test "a bootcamp category and its subcategories are visible to bootcamp attendees, mentors and moderators" do
-    public_category = create :forum_category
-    bootcamp = create :forum_category, audience: :bootcamp
-    bootcamp_area = create :forum_category, parent: bootcamp
+  test "bootcamp attendees and mentors see Bootcamp" do
     attendee = create :user
     attendee.data.update!(bootcamp_attendee: true)
     mentor = create :user
     mentor.data.update!(bootcamp_mentor: true)
-    moderator = create :user, roles: [:moderator]
 
-    [attendee, mentor, moderator].each do |user|
-      assert bootcamp.visible_to?(user)
-      assert bootcamp_area.visible_to?(user)
-      assert_equal [public_category, bootcamp, bootcamp_area].sort_by(&:id), Forum::Category.visible_to(user).sort_by(&:id)
-    end
-    [nil, create(:user)].each do |user|
-      refute bootcamp.visible_to?(user)
-      refute bootcamp_area.visible_to?(user)
-      assert_equal [public_category], Forum::Category.visible_to(user).to_a
+    [attendee, mentor].each do |user|
+      assert Forum::Category.find(:bootcamp).visible_to?(user)
+      refute Forum::Category.find(:building_moderators).visible_to?(user)
     end
   end
 
-  test "a staff-only category stays hidden from bootcamp attendees" do
-    staff = create :forum_category, :staff_only, audience: :bootcamp
-    attendee = create :user
-    attendee.data.update!(bootcamp_attendee: true)
+  test "moderators see Bootcamp and Moderators, and not Maintainer admins" do
+    moderator = create :user, roles: [:moderator]
 
-    refute staff.visible_to?(attendee)
-    assert_empty Forum::Category.visible_to(attendee)
+    assert Forum::Category.find(:bootcamp).visible_to?(moderator)
+    assert Forum::Category.find(:building_moderators).visible_to?(moderator)
+    refute Forum::Category.find(:building_maintainer_admins).visible_to?(moderator)
+  end
+
+  test "maintainer admins see Maintainer admins, and plain maintainers don't" do
+    maintainer_admin = create :user, roles: [:maintainer_admin]
+    maintainer = create :user, roles: [:maintainer]
+
+    assert Forum::Category.find(:building_maintainer_admins).visible_to?(maintainer_admin)
+    refute Forum::Category.find(:building_moderators).visible_to?(maintainer_admin)
+    refute Forum::Category.find(:building_maintainer_admins).visible_to?(maintainer)
+  end
+
+  test "admins see every category" do
+    assert_equal Forum::Category.all, Forum::Category.visible_to(create(:user, roles: [:admin]))
+  end
+
+  test "threads_count counts the threads that aren't deleted, with the subcategories'" do
+    create :forum_thread, category: Forum::Category.find(:bugs)
+    create :forum_thread, category: Forum::Category.find(:bugs_translation)
+    create :forum_thread, category: Forum::Category.find(:bugs_translation), deleted_at: Time.current
+
+    assert_equal 2, Forum::Category.find(:bugs).threads_count
+    assert_equal 1, Forum::Category.find(:bugs_translation).threads_count
+    assert_equal 0, Forum::Category.find(:off_topic).threads_count
   end
 end

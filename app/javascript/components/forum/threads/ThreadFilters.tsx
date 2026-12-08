@@ -98,12 +98,11 @@ export function ThreadFilters({
               description={cat.description}
               count={counts.categories[cat.id] ?? 0}
               current={isSelected}
-              moderatorsOnly={cat.isStaffOnly}
               kind={categoryKind(cat)}
             >
               {isSelected && areas.length > 0 && (
                 <div className={`${styles.track} ${fields.compact}`}>
-                  <ForumSelect<number>
+                  <ForumSelect<string>
                     ariaLabel={`Area of ${cat.name}`}
                     choices={[
                       { value: cat.id, label: 'All areas' },
@@ -152,7 +151,6 @@ interface CardProps {
   description?: string | null
   count: number
   current: boolean
-  moderatorsOnly?: boolean
   // Picks the icon and colour. "all" is All threads.
   kind: CategoryKind | 'all'
   children?: React.ReactNode
@@ -164,7 +162,6 @@ function Card({
   description,
   count,
   current,
-  moderatorsOnly,
   kind,
   children,
 }: CardProps) {
@@ -186,12 +183,7 @@ function Card({
         </span>
         <span className={styles.cardText}>
           <span className={styles.cardHead}>
-            <span className={styles.name}>
-              {name}
-              {moderatorsOnly && (
-                <span className={styles.moderators}>Moderators</span>
-              )}
-            </span>
+            <span className={styles.name}>{name}</span>
             <span className={styles.count}>{count}</span>
           </span>
           {description && (

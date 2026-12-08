@@ -68,6 +68,7 @@ export function Post({
       data-post-handle={author.handle}
       data-post-avatar={author.avatarUrl}
       data-post-answer={isResolution || undefined}
+      data-post-deleted={post.isDeleted || undefined}
     >
       <AuthorAvatar author={author} />
       <div className={styles.body}>

@@ -1,3 +1,5 @@
+/* The composer */
+
 .composer {
     --editor-font: "Source Code Pro", monospace;
     --editor-font-size: 15px;
@@ -14,14 +16,27 @@
     }
 }
 
-/* The page around it already has padding. */
-.standalone {
-    padding: 0;
+.error {
+    padding: 8px 12px;
+    border-radius: 8px;
+    background: color-mix(in srgb, var(--forum-red) 9%, transparent);
+    color: var(--forum-red);
+    font-size: 14px;
+}
 
-    @media (min-width: 960px) {
-        padding: 0;
+/* The editor, with the preview in its box. */
+.editorArea {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    min-height: 360px;
+
+    > * {
+        flex: 1;
     }
 }
+
+/* The header */
 
 .header {
     display: flex;
@@ -45,12 +60,11 @@
     color: var(--textColor1);
 }
 
-.footer {
-    flex-shrink: 0;
+.headerActions {
+    margin-inline-start: auto;
     display: flex;
     align-items: center;
-    justify-content: flex-end;
-    margin-top: 4px;
+    gap: 8px;
 }
 
 .closeIcon {
@@ -79,31 +93,41 @@
     }
 }
 
-.headerActions {
-    margin-inline-start: auto;
+/* The footer */
+
+.footer {
+    flex-shrink: 0;
     display: flex;
     align-items: center;
-    gap: 8px;
+    justify-content: flex-end;
+    margin-top: 4px;
 }
 
-.error {
-    padding: 8px 12px;
-    border-radius: 8px;
-    background: color-mix(in srgb, var(--forum-red) 9%, transparent);
-    color: var(--forum-red);
+/* The dock's footer. A phone has no room for the hint. */
+.hint {
+    margin-inline-end: auto;
     font-size: 14px;
+    color: var(--textColor6);
+
+    a {
+        text-decoration: underline;
+        text-underline-offset: 3px;
+
+        &:hover {
+            color: var(--colorPurpleToBrightPurple);
+        }
+    }
+
+    @media (max-width: 640px) {
+        display: none;
+    }
 }
 
-/* The editor, with the preview in its box. */
-.editorArea {
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-    min-height: 360px;
+/* The variants: the standalone page, the modal and the dock */
 
-    > * {
-        flex: 1;
-    }
+/* The page around it already has padding. */
+.standalone {
+    padding: 0;
 }
 
 /* In the modal the editor takes the space that is left, so the button at the
@@ -165,9 +189,7 @@
     }
 
     .footer {
-        align-items: center;
         gap: 8px;
-        margin-top: 4px;
     }
 
     /* At the top right. The margins keep the header's height the same without
@@ -175,25 +197,5 @@
     .headerDraft {
         margin: -4px 0;
         white-space: nowrap;
-    }
-}
-
-/* The dock's footer. A phone has no room for the hint. */
-.hint {
-    margin-inline-end: auto;
-    font-size: 14px;
-    color: var(--textColor6);
-
-    a {
-        text-decoration: underline;
-        text-underline-offset: 3px;
-
-        &:hover {
-            color: var(--colorPurpleToBrightPurple);
-        }
-    }
-
-    @media (max-width: 640px) {
-        display: none;
     }
 }

@@ -107,19 +107,19 @@ describe('SearchForm', () => {
     fireEvent.change(screen.getByLabelText('Posted by'), {
       target: { value: 'alice' },
     })
-    fireEvent.click(screen.getByLabelText('Titles only'))
+    fireEvent.click(screen.getByLabelText('Threads I started'))
 
-    expect(box().value).toBe('borrow before:2026-12-05 @alice in:title')
+    expect(box().value).toBe('borrow before:2026-12-05 @alice in:started')
   })
 
   it('takes a filter out of the text when its field is cleared', () => {
-    renderForm('borrow before:2026-12-05 in:title')
+    renderForm('borrow before:2026-12-05 in:started')
     openPanel()
 
     fireEvent.change(screen.getByLabelText('Posted before'), {
       target: { value: '' },
     })
-    fireEvent.click(screen.getByLabelText('Titles only'))
+    fireEvent.click(screen.getByLabelText('Threads I started'))
 
     expect(box().value).toBe('borrow')
   })
@@ -158,8 +158,8 @@ describe('SearchForm', () => {
     renderForm()
     openPanel()
 
-    expect(screen.getByLabelText('Titles only')).toBeInTheDocument()
-    expect(screen.queryByLabelText('Posts I liked')).toBeNull()
+    expect(screen.getByLabelText('Posted by')).toBeInTheDocument()
+    expect(screen.queryByLabelText('Threads I started')).toBeNull()
   })
 
   it('offers the exercises of the track to people who are signed out', () => {
@@ -171,16 +171,16 @@ describe('SearchForm', () => {
     openPanel()
 
     expect(useTrackExercises).toHaveBeenCalledWith('ruby')
-    expect(screen.getByText('Exercise')).toBeInTheDocument()
+    expect(screen.getByText('Any exercise')).toBeInTheDocument()
   })
 
   it('offers them to a signed-in user', () => {
     renderForm()
     openPanel()
 
-    fireEvent.click(screen.getByLabelText('Posts I liked'))
+    fireEvent.click(screen.getByLabelText('Threads I posted in'))
 
-    expect(box().value).toBe('borrow in:likes')
+    expect(box().value).toBe('borrow in:posted')
   })
 
   it('searches with one q', () => {

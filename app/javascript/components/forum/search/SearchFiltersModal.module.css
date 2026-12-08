@@ -17,10 +17,11 @@
     background: var(--backgroundColorA);
 
     @media (min-width: 720px) {
-        margin: auto;
+        /* Held near the top, so the search box stays still as the drawer opens. */
+        margin: min(72px, 8dvh) auto auto;
         width: min(920px, calc(100vw - 48px));
         height: auto;
-        max-height: calc(100dvh - 48px);
+        max-height: calc(100dvh - min(72px, 8dvh) - 24px);
         padding: 24px 32px;
         border: 1px solid var(--borderColor7);
         border-radius: 16px;
@@ -69,29 +70,53 @@
     }
 }
 
+/* The filters' bubbles and the text, in one box. It grows to fit them. */
 .field {
     position: relative;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    min-height: 40px;
+    padding-block: 1px;
+    padding-inline: 12px 6px;
+    border: 1px solid var(--borderColor7);
+    border-radius: 10px;
+    background: var(--backgroundColorA);
+
+    &:has(input:focus) {
+        border-color: var(--colorPurpleToBrightPurple);
+        box-shadow: 0 0 0 3px var(--c-prominent-link-bg);
+    }
 }
 
-.clear {
-    position: absolute;
-    inset-block: 0;
-    inset-inline-end: 6px;
-    display: grid;
-    place-items: center;
-    width: 28px;
-    height: 28px;
-    margin-block: auto;
-    border-radius: 6px;
-    color: var(--textColor6);
+.bubbles {
+    flex-wrap: wrap;
+    padding-block: 5px;
+}
+
+/* Clear, and the filters when the results show, as in the search box. */
+.buttons {
+    flex-shrink: 0;
+    display: flex;
+    margin-inline-start: auto;
+
+    button {
+        display: grid;
+        place-items: center;
+        width: 28px;
+        height: 28px;
+        border-radius: 6px;
+        color: var(--textColor6);
+    }
 
     svg {
         width: 16px;
         height: 16px;
     }
 
-    &:hover,
-    &:focus-visible {
+    button:hover,
+    button:focus-visible,
+    button[aria-expanded="true"] {
         background: var(--backgroundColorD);
         color: var(--colorPurpleToBrightPurple);
         outline: none;
@@ -100,28 +125,74 @@
 
 /* Repeated to win over the site's input styles. */
 .modal.modal.modal .input {
-    width: 100%;
-    height: 40px;
-    padding-block: 0;
-    padding-inline: 12px 40px;
-    border: 1px solid var(--borderColor7);
-    border-radius: 10px;
+    flex: 1;
+    min-width: 120px;
+    height: 36px;
+    padding: 0;
+    appearance: none;
+    border: 0;
+    background: none;
     box-shadow: none;
     /* Safari on a phone zooms in on a field with smaller text than this. */
     font-size: 16px;
 
-    @media (min-width: 720px) {
-        font-size: 15px;
-    }
-
-    /* The field has its own clear button. */
     &::-webkit-search-cancel-button {
         display: none;
     }
 
-    &:focus {
-        border-color: var(--colorPurpleToBrightPurple);
-        box-shadow: 0 0 0 3px var(--c-prominent-link-bg);
+    @media (min-width: 720px) {
+        font-size: 15px;
+    }
+}
+
+/* The filters, which slide down from the search box. Closed, the margin takes
+   back the form's gap. */
+.drawer {
+    display: grid;
+    grid-template-rows: 0fr;
+    margin-top: -16px;
+    visibility: hidden;
+    transition: grid-template-rows 0.25s ease, margin-top 0.25s ease,
+        visibility 0.25s;
+
+    @media (prefers-reduced-motion: reduce) {
+        transition: none;
+    }
+}
+
+.drawerInner {
+    min-height: 0;
+    overflow: hidden;
+}
+
+.open {
+    grid-template-rows: 1fr;
+    margin-top: 0;
+    visibility: visible;
+
+    /* Once it is open, the dropdowns' lists can hang out of it. */
+    .drawerInner {
+        overflow: visible;
+        animation: hold-overflow 0.25s;
+    }
+}
+
+@keyframes hold-overflow {
+    from,
+    99% {
+        overflow: hidden;
+    }
+}
+
+.filters {
+    padding: 16px;
+    border: 1px solid var(--borderColor7);
+    border-radius: 10px;
+    background: color-mix(in srgb, var(--backgroundColorD) 45%, transparent);
+
+    > div {
+        padding-top: 0;
+        border-top: 0;
     }
 }
 
@@ -142,21 +213,78 @@
     align-self: center;
 }
 
-/* Always in view, over the filters on a short screen. The margins cover the
-   modal's own padding. */
-.footer {
-    position: sticky;
-    bottom: -16px;
-    display: flex;
-    justify-content: flex-end;
-    gap: 8px;
-    margin: 0 -16px -16px;
-    padding: 12px 16px 16px;
-    background: var(--backgroundColorA);
+.failed {
+    font-size: 14px;
+    color: var(--textColor5);
 
-    @media (min-width: 720px) {
-        bottom: -24px;
-        margin: 0 -32px -24px;
-        padding: 12px 32px 24px;
+    button {
+        font-weight: 600;
+        color: var(--colorPurpleToBrightPurple);
+        text-decoration: underline;
+    }
+}
+
+/* The search icon, before the bubbles. */
+.submit {
+    display: grid;
+    place-items: center;
+    width: 28px;
+    height: 28px;
+    margin-inline: -5px 5px;
+    border-radius: 6px;
+    color: var(--textColor6);
+
+    svg {
+        width: 18px;
+        height: 18px;
+    }
+
+    &:hover,
+    &:focus-visible {
+        background: var(--backgroundColorD);
+        color: var(--colorPurpleToBrightPurple);
+        outline: none;
+    }
+}
+
+/* A bar that slides along the bottom of the box while it searches. The track
+   keeps it inside the round corners. */
+.track {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    border-radius: 9px;
+    pointer-events: none;
+}
+
+.progress {
+    position: absolute;
+    bottom: 0;
+    inset-inline-start: 0;
+    width: 40%;
+    height: 3px;
+    border-radius: 3px;
+    background: var(--colorPurpleToBrightPurple);
+    opacity: 0;
+    transition: opacity 0.2s;
+}
+
+.searching {
+    opacity: 1;
+    animation: slide 0.9s ease-in-out infinite;
+
+    @media (prefers-reduced-motion: reduce) {
+        width: 100%;
+        animation: none;
+    }
+}
+
+@keyframes slide {
+    from {
+        transform: translateX(-100%);
+    }
+
+    to {
+        transform: translateX(250%);
     }
 }

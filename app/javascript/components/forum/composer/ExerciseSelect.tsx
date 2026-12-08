@@ -10,6 +10,8 @@ interface ExerciseSelectProps {
   // Shown for an exercise that isn't in the track's list, such as one that
   // is no longer available.
   currentTitle?: string
+  // What no choice says, once there is a track.
+  noneLabel?: string
   ariaLabel: string
   disabled?: boolean
 }
@@ -19,6 +21,7 @@ export function ExerciseSelect({
   value,
   onChange,
   currentTitle,
+  noneLabel = 'No exercise',
   ariaLabel,
   disabled,
 }: ExerciseSelectProps) {
@@ -26,7 +29,7 @@ export function ExerciseSelect({
   const listed = exercises?.some((exercise) => exercise.slug === value)
 
   const choices: SelectChoice<string | null>[] = [
-    { value: null, label: trackSlug ? 'No exercise' : 'Choose a track first' },
+    { value: null, label: trackSlug ? noneLabel : 'Choose a track first' },
   ]
   if (value && !listed) {
     choices.push({ value, label: currentTitle ?? value })

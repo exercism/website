@@ -18,8 +18,4 @@
         border-radius: 2px;
         background: var(--tone);
     }
-
-    &:hover {
-        color: var(--colorPurpleToBrightPurple);
-    }
 }

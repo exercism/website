@@ -1,0 +1,92 @@
+.card {
+    background: var(--backgroundColorA);
+    border: 1px solid var(--borderColor7);
+    border-radius: 12px;
+    transition: border-color 0.15s ease-out;
+
+    &:hover {
+        border-color: var(--borderColor6);
+    }
+}
+
+.current,
+.current:hover {
+    border-color: var(--colorPurpleToBrightPurple);
+    background: color-mix(
+        in srgb,
+        var(--colorPurpleToBrightPurple) 5%,
+        var(--backgroundColorA)
+    );
+}
+
+.cardLink {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 12px 14px;
+    color: var(--textColor1);
+    border-radius: 12px;
+}
+
+/* The category's icon on a tint of its colour. */
+.icon {
+    flex-shrink: 0;
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    background: color-mix(in srgb, var(--tone) 14%, transparent);
+    color: var(--tone);
+
+    svg {
+        width: 18px;
+        height: 18px;
+    }
+}
+
+.cardText {
+    display: block;
+    flex: 1;
+    min-width: 0;
+    padding-top: 1px;
+}
+
+.cardHead {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+}
+
+.name {
+    flex: 1;
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 1.35;
+    text-wrap: balance;
+}
+
+/* Light, because each thread's unread count is solid purple. */
+.count {
+    flex-shrink: 0;
+    /* So that a card with a count isn't taller. */
+    margin-block: -2px;
+    min-width: 24px;
+    padding: 0 7px;
+    border-radius: 999px;
+    background: var(--backgroundColorBtnSecondaryHover);
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 20px;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+    color: var(--colorPurpleToBrightPurple);
+}
+
+.description {
+    display: block;
+    margin-top: 2px;
+    font-size: 13px;
+    line-height: 1.45;
+    color: var(--textColor6);
+}

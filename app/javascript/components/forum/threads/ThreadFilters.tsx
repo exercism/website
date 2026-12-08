@@ -12,15 +12,10 @@ import { ForumSelect } from '@/components/forum/common/ForumSelect'
 import { TrackPicker } from '@/components/forum/common/TrackPicker'
 import { visitThreadList } from '@/utils/forum/partial-reloads'
 import { threadListPath, type ThreadListChoices } from '@/utils/forum/urls'
-import { CategoryIcon } from '../categories/CategoryIcon'
-import {
-  categoryKind,
-  toneClass,
-  type CategoryKind,
-} from '../categories/category-tone'
+import { categoryKind } from '../categories/category-tone'
 import fields from '../common/Fields.module.css'
 import { ChevronDownIcon } from '../icons'
-import { ThreadListLink } from './ThreadListLink'
+import { CategoryCard } from './CategoryCard'
 import styles from './ThreadFilters.module.css'
 
 interface ThreadFiltersProps {
@@ -76,7 +71,7 @@ export function ThreadFilters({
         id="forum-category-cards"
         className={`${styles.cards} ${open ? styles.open : ''}`}
       >
-        <Card
+        <CategoryCard
           href={threadListPath(kept)}
           name="All threads"
           description="Everything, newest activity first."
@@ -88,7 +83,7 @@ export function ThreadFilters({
           const isSelected = selectedTop?.id === cat.id
           const areas = cat.subcategories ?? []
           return (
-            <Card
+            <CategoryCard
               key={cat.id}
               href={threadListPath({ ...kept, category: cat })}
               name={cat.name}
@@ -133,66 +128,11 @@ export function ThreadFilters({
                   />
                 </div>
               )}
-            </Card>
+            </CategoryCard>
           )
         })}
       </div>
     </nav>
-  )
-}
-
-interface CardProps {
-  href: string
-  name: string
-  description?: string | null
-  // The threads that wait for the user. Nothing shows for none.
-  count?: number
-  current: boolean
-  // Picks the icon and colour. "all" is All threads.
-  kind: CategoryKind | 'all'
-  children?: React.ReactNode
-}
-
-function Card({
-  href,
-  name,
-  description,
-  count,
-  current,
-  kind,
-  children,
-}: CardProps) {
-  return (
-    <div
-      className={`${styles.card} ${current ? styles.current : ''} ${toneClass(
-        kind
-      )}`}
-    >
-      <ThreadListLink
-        href={href}
-        className={styles.cardLink}
-        aria-current={current ? 'page' : undefined}
-      >
-        <span className={styles.icon}>
-          <CategoryIcon kind={kind} />
-        </span>
-        <span className={styles.cardText}>
-          <span className={styles.cardHead}>
-            <span className={styles.name}>{name}</span>
-            {!!count && (
-              <span className={styles.count}>
-                {count}
-                <span className="sr-only"> unread or new</span>
-              </span>
-            )}
-          </span>
-          {description && (
-            <span className={styles.description}>{description}</span>
-          )}
-        </span>
-      </ThreadListLink>
-      {children}
-    </div>
   )
 }
 

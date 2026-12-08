@@ -289,6 +289,13 @@ describe('MineFilter', () => {
       expect.anything()
     )
 
+    // Each choice starts from the last one asked for, Unsolved here.
+    fireEvent.click(screen.getByRole('checkbox', { name: 'Solved' }))
+    expect(router.get).toHaveBeenLastCalledWith(
+      '/forum?mine=started&status=solved',
+      {},
+      expect.anything()
+    )
     fireEvent.click(screen.getByRole('checkbox', { name: 'Solved' }))
     expect(router.get).toHaveBeenLastCalledWith(
       '/forum?mine=started&status=null',

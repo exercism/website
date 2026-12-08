@@ -76,8 +76,7 @@ class Inertia::Forum::Threads < Inertia::Forum::Page
   memoize
   def threads
     ::Forum::Thread::Retrieve.(
-      category:, track:, exercise:, order:, page:, user:, mine:, status:, filter:,
-      include_restricted: category&.restricted? || filter.present? || mine.any?
+      category:, track:, exercise:, order:, page:, user:, mine:, status:, filter:
     )
   end
 

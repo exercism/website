@@ -99,12 +99,13 @@ class Forum::Thread::RetrieveTest < ActiveSupport::TestCase
     assert_equal [fresh], Forum::Thread::Retrieve.(user:, filter: "new").to_a
   end
 
-  test "staff-only threads are listed for moderators only, when asked" do
+  test "staff-only threads are listed for moderators only" do
     staff_thread = create :forum_thread, category: create(:forum_category, :staff_only)
 
     assert_empty Forum::Thread::Retrieve.(user: create(:user), filter: "new").to_a
-    assert_equal [staff_thread],
-      Forum::Thread::Retrieve.(user: create(:user, roles: [:moderator]), filter: "new", include_restricted: true).to_a
+    assert_empty Forum::Thread::Retrieve.().to_a
+    assert_equal [staff_thread], Forum::Thread::Retrieve.(user: create(:user, roles: [:moderator]), filter: "new").to_a
+    assert_equal [staff_thread], Forum::Thread::Retrieve.(user: create(:user, roles: [:moderator])).to_a
   end
 
   test "unread skips deleted posts and deleted threads" do
@@ -120,37 +121,31 @@ class Forum::Thread::RetrieveTest < ActiveSupport::TestCase
     assert_empty Forum::Thread::Retrieve.(user:, filter: "unread").to_a
   end
 
-  test "includes a staff-only category when asked, for moderators" do
+  test "includes a staff-only category for moderators" do
     category = create :forum_category, :staff_only
     thread = create :forum_thread, category: category
     moderator = create :user, roles: [:moderator]
 
-    assert_equal [thread], Forum::Thread::Retrieve.(category:, include_restricted: true, user: moderator).to_a
-    assert_empty Forum::Thread::Retrieve.(category:, include_restricted: true, user: create(:user)).to_a
-    assert_empty Forum::Thread::Retrieve.(category:, user: moderator).to_a
+    assert_equal [thread], Forum::Thread::Retrieve.(category:, user: moderator).to_a
+    assert_empty Forum::Thread::Retrieve.(category:, user: create(:user)).to_a
   end
 
-  test "includes the bootcamp category when asked, for its members and moderators" do
+  test "includes the bootcamp category for its members and moderators, in every list" do
     category = create :forum_category, audience: :bootcamp
     thread = create :forum_thread, category: category
     attendee = create :user
     attendee.data.update!(bootcamp_attendee: true)
+    moderator = create :user, roles: [:moderator]
 
-    assert_equal [thread], Forum::Thread::Retrieve.(category:, include_restricted: true, user: attendee).to_a
-    assert_equal [thread],
-      Forum::Thread::Retrieve.(category:, include_restricted: true, user: create(:user, roles: [:moderator])).to_a
-    assert_empty Forum::Thread::Retrieve.(category:, include_restricted: true, user: create(:user)).to_a
-    assert_empty Forum::Thread::Retrieve.(category:, include_restricted: true).to_a
-    assert_empty Forum::Thread::Retrieve.(user: attendee).to_a
-  end
-
-  test "a bootcamp member's personal lists include the bootcamp category" do
-    attendee = create :user
-    attendee.data.update!(bootcamp_attendee: true)
-    thread = create :forum_thread, category: create(:forum_category, audience: :bootcamp)
-
-    assert_equal [thread], Forum::Thread::Retrieve.(user: attendee, filter: "new", include_restricted: true).to_a
-    assert_empty Forum::Thread::Retrieve.(user: create(:user), filter: "new", include_restricted: true).to_a
+    [attendee, moderator].each do |user|
+      assert_equal [thread], Forum::Thread::Retrieve.(category:, user:).to_a
+      assert_equal [thread], Forum::Thread::Retrieve.(user:).to_a
+      assert_equal [thread], Forum::Thread::Retrieve.(user:, filter: "new").to_a
+    end
+    [create(:user), nil].each do |user|
+      assert_empty Forum::Thread::Retrieve.(category:, user:).to_a
+      assert_empty Forum::Thread::Retrieve.(user:).to_a
+    end
   end
 
   test "paginates" do

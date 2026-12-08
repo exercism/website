@@ -113,9 +113,8 @@ export interface ForumPost {
   // or content.
   isDeleted: boolean
   // Someone flagged the post, and a moderator is checking it. Nobody gets its author
-  // or content in its thread, moderators included. The server doesn't send this yet
-  // ("Before we merge" in docs/context/forum.md).
-  isBeingChecked?: boolean
+  // or content in its thread, moderators included.
+  isBeingChecked: boolean
 }
 
 export interface PaginationMeta {
@@ -185,10 +184,9 @@ export interface ThreadViewerState {
   // False in a closed or deleted thread, except for a moderator in a closed one.
   canReply: boolean
   isWatching: boolean
-  // Maturing and trusted users can report other people's posts. These two come
-  // from #13457, and are optional until it is in this branch.
-  canReport?: boolean
-  reportedPostIds?: number[]
+  // Maturing and trusted users can report other people's posts.
+  canReport: boolean
+  reportedPostIds: number[]
 }
 
 export interface PostRevision {

@@ -29,6 +29,7 @@ class Moderation::UpdateContentStatus
     return if record.moderation_status == new_status
 
     record.update_column(:moderation_status, new_status)
+    record.moderation_status_changed!
   end
 
   def log_action!

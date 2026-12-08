@@ -5,7 +5,7 @@ class API::Forum::Threads::ResolutionsController < API::Forum::BaseController
 
   # The posts in the response are the ones whose resolution flag changed.
   def update
-    post = @thread.posts.not_deleted.find_by(id: params[:post_id])
+    post = @thread.posts.shown.find_by(id: params[:post_id])
     return render_400(:forum_post_not_in_thread) if post.nil?
 
     previous = @thread.resolution_post

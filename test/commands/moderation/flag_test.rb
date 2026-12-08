@@ -141,4 +141,23 @@ class Moderation::FlagTest < ActiveSupport::TestCase
     item = ModerationItem.sole
     assert_equal [author, nil, 0.9], [item.subject, item.record, item.score.to_f]
   end
+
+  test "a report flags a forum post whoever wrote it, with one item" do
+    [create(:user, roles: [:staff]), maturing_user, create(:user, roles: [])].each do |author|
+      post = create :forum_post, user: author
+
+      status = Moderation::Flag.(post.content_markdown, author, report_cause, record: post)
+
+      assert_equal :flagged, status
+      assert post.reload.being_checked?
+      assert_equal 1, ModerationItem.for_content.where(subject: post).count
+    end
+  end
+
+  test "a report leaves a forum post by an ignored author alone" do
+    post = create :forum_post, user: create(:user, id: User::IHID_USER_ID)
+
+    assert_equal :skipped, Moderation::Flag.("Text", post.user, report_cause, record: post)
+    refute post.reload.being_checked?
+  end
 end

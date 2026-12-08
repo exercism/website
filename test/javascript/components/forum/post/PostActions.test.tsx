@@ -10,6 +10,7 @@ import {
 } from '@/utils/forum/api'
 import { openReplyDock } from '@/hooks/forum/use-reply-dock'
 import { copyToClipboard } from '@/utils/copyToClipboard'
+import { useViewer } from '@/hooks/forum/use-viewer'
 import type {
   ForumPost,
   ForumThread,
@@ -38,16 +39,16 @@ jest.mock('@/utils/copyToClipboard', () => ({
   copyToClipboard: jest.fn(async () => true),
 }))
 jest.mock('@/utils/forum/report-error', () => ({ reportError: jest.fn() }))
-jest.mock('@/hooks/forum/use-viewer', () => ({
-  useViewer: () => ({ handle: 'iHiD' }),
-}))
 jest.mock('@/hooks/forum/use-reply-dock', () => ({ openReplyDock: jest.fn() }))
 jest.mock('@/components/forum/composer/MarkdownEditor', () => ({
   preloadMarkdownEditor: jest.fn(),
 }))
 jest.mock('@/components/forum/post/FlagButton', () => ({
-  FlagButton: () => <span data-testid="flag" />,
+  FlagButton: ({ isReported }: { isReported: boolean }) => (
+    <button data-testid="flag">{isReported ? 'Flagged' : 'Flag'}</button>
+  ),
 }))
+jest.mock('@/hooks/forum/use-viewer', () => ({ useViewer: jest.fn() }))
 jest.mock('@/components/forum/post/LikeButton', () => ({
   LikeButton: ({ countOnly }: { countOnly?: boolean }) => (
     <span data-testid="like" data-count-only={countOnly} />
@@ -80,10 +81,74 @@ const viewerState: ThreadViewerState = {
   canMarkResolution: true,
   canReply: true,
   isWatching: false,
+  canReport: true,
+  reportedPostIds: [],
 }
 
+const mockUseViewer = useViewer as jest.MockedFunction<typeof useViewer>
+const flagButton = () => screen.queryByRole('button', { name: /^Flag/ })
+
 describe('PostActions', () => {
-  beforeEach(() => jest.clearAllMocks())
+  beforeEach(() => {
+    jest.clearAllMocks()
+    mockUseViewer.mockReturnValue({
+      handle: 'iHiD',
+      isOnboarded: true,
+      isModerator: false,
+    })
+  })
+
+  it('has a Flag button for a user who can report', () => {
+    render(
+      <PostActions post={post} thread={thread} viewerState={viewerState} />
+    )
+
+    expect(flagButton()).toHaveTextContent('Flag')
+  })
+
+  it('shows that the user has flagged the post', () => {
+    render(
+      <PostActions
+        post={post}
+        thread={thread}
+        viewerState={{ ...viewerState, reportedPostIds: [200] }}
+      />
+    )
+
+    expect(flagButton()).toHaveTextContent('Flagged')
+  })
+
+  it('has no Flag button for a user who can not report', () => {
+    render(
+      <PostActions
+        post={post}
+        thread={thread}
+        viewerState={{ ...viewerState, canReport: false }}
+      />
+    )
+
+    expect(flagButton()).toBeNull()
+  })
+
+  it('has no Flag button on your own post', () => {
+    mockUseViewer.mockReturnValue({
+      handle: 'Alice',
+      isOnboarded: true,
+      isModerator: false,
+    })
+    render(
+      <PostActions post={post} thread={thread} viewerState={viewerState} />
+    )
+
+    expect(flagButton()).toBeNull()
+  })
+
+  it('has a Flag button for a signed-out visitor', () => {
+    mockUseViewer.mockReturnValue(null)
+    render(<PostActions post={post} thread={thread} viewerState={null} />)
+
+    expect(flagButton()).toHaveTextContent('Flag')
+  })
 
   it('marks a post as the answer and updates the page', async () => {
     const result = { thread, posts: [post] }
@@ -157,7 +222,10 @@ describe('PostActions', () => {
   it("leaves out what a visitor can't do", () => {
     render(<PostActions post={post} thread={thread} viewerState={null} />)
 
-    expect(screen.getAllByRole('button')).toEqual([
+    // The flag takes a visitor to sign in.
+    expect(
+      screen.getAllByRole('button').filter((button) => !button.dataset.testid)
+    ).toEqual([
       screen.getByRole('button', { name: 'Copy a link to this post' }),
     ])
     expect(screen.getByRole('link', { name: 'Reply' })).toBeInTheDocument()

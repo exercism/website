@@ -9,11 +9,12 @@ class Moderation::CountContentByTypeTest < ActiveSupport::TestCase
     create :mentor_discussion_post, author: user
     create :solution_comment, author: other
     create :solution_comment
+    create :forum_post, user: other
 
     expected = {
-      user.id => { "Mentoring post" => 1, "Solution comment" => 2, "Mentoring request" => 0 },
-      other.id => { "Mentoring post" => 0, "Solution comment" => 1, "Mentoring request" => 0 },
-      quiet.id => { "Mentoring post" => 0, "Solution comment" => 0, "Mentoring request" => 0 }
+      user.id => { "Mentoring post" => 1, "Solution comment" => 2, "Mentoring request" => 0, "Forum post" => 0 },
+      other.id => { "Mentoring post" => 0, "Solution comment" => 1, "Mentoring request" => 0, "Forum post" => 1 },
+      quiet.id => { "Mentoring post" => 0, "Solution comment" => 0, "Mentoring request" => 0, "Forum post" => 0 }
     }
     assert_equal expected, Moderation::CountContentByType.([user, other, quiet])
   end

@@ -26,7 +26,8 @@ class Moderation::SerializeUsersToCheckTest < ActiveSupport::TestCase
       content_counts: [
         { label: "Mentoring post", count: 1 },
         { label: "Solution comment", count: 1 },
-        { label: "Mentoring request", count: 0 }
+        { label: "Mentoring request", count: 0 },
+        { label: "Forum post", count: 0 }
       ],
       reasons: [{
         id: item.id,

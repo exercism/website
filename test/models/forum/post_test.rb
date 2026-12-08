@@ -108,4 +108,31 @@ class Forum::PostTest < ActiveSupport::TestCase
     refute post.content_visible_to?(create(:user))
     refute post.content_visible_to?(nil)
   end
+
+  test "flagging the last reply moves the thread's last poster back, and approving it moves it forward" do
+    create :user, :system
+    thread = create :forum_thread
+    first = create :forum_post, thread:, user: thread.user
+    reply = create(:forum_post, thread:)
+    thread.update!(last_posted_at: reply.created_at, last_post_user: reply.user)
+
+    Moderation::UpdateContentStatus.(reply, :flagged)
+    assert_equal first.user, thread.reload.last_post_user
+    refute reply.reload.content_visible_to?(create(:user, roles: [:moderator]))
+
+    Moderation::ApprovePost.(reply, create(:user, roles: [:moderator]))
+    assert_equal reply.user, thread.reload.last_post_user
+    refute reply.reload.being_checked?
+  end
+
+  test "rejecting a reply deletes it" do
+    create :user, :system
+    thread = create :forum_thread
+    create :forum_post, thread:, user: thread.user
+    reply = create :forum_post, thread:, moderation_status: :flagged
+
+    Moderation::UpdateContentStatus.(reply, :rejected, actor: create(:user, roles: [:moderator]))
+
+    assert reply.reload.deleted?
+  end
 end

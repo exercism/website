@@ -5,6 +5,8 @@
 # - moderation_author_column: the foreign key of the person who wrote it (default user_id)
 # - moderation_text_column: the column that holds the text (default content_markdown)
 # - moderation_label: what moderators see this kind of record called (default "Post")
+# - hide_on_report: a report flags the record whoever wrote it, so it is hidden until a
+#   moderator decides (default false)
 #
 # The model can also define moderation_url, which links a moderator to the record where it is shown,
 # and moderation_context, which tells a moderator what the record is, such as
@@ -48,6 +50,7 @@ module Moderatable
     class_attribute :moderation_text_column, default: :content_markdown
     class_attribute :moderation_label, default: "Post"
     class_attribute :moderation_type
+    class_attribute :hide_on_report, default: false
 
     has_many :moderation_items, as: :subject, dependent: :destroy
 
@@ -77,6 +80,10 @@ module Moderatable
 
   def moderation_url = nil
   def moderation_context = moderation_label
+  # Moderation::UpdateContentStatus calls this after it changes the record's status, so
+  # the model can update anything that depends on it.
+  def moderation_status_changed! = nil
+
   # What the record replies to, so the check can see the conversation. Most records reply to nothing.
   def moderation_replying_to = nil
 

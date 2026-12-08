@@ -38,4 +38,11 @@ class Forum::SerializeThreadSummaryTest < ActiveSupport::TestCase
       assert_equal expected, Forum::SerializeThreadSummary.(thread.reload)
     end
   end
+
+  test "has no author while the opening post is being checked" do
+    thread = create :forum_thread
+    create :forum_post, thread:, user: thread.user, moderation_status: :flagged
+
+    assert_nil Forum::SerializeThreadSummary.(thread.reload)[:author]
+  end
 end

@@ -102,7 +102,7 @@ export function PostActions({
             <FlagButton
               post={post}
               isReported={
-                viewerState?.reportedPostIds?.includes(post.id) ?? false
+                viewerState?.reportedPostIds.includes(post.id) ?? false
               }
             />
           )}

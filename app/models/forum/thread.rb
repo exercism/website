@@ -19,7 +19,6 @@ class Forum::Thread < ApplicationRecord
   has_many :watches, class_name: "Forum::ThreadWatch", dependent: :delete_all
   has_many :anonymous_views, class_name: "Forum::ThreadAnonymousView", dependent: :delete_all
 
-  scope :public_only, -> { where(category_id: Forum::Category.public_only.select(:id)) }
   # What the user can read: moderators see everything, and everyone else sees
   # the threads that haven't been deleted, in the categories they can see.
   scope :visible_to, lambda { |user|

@@ -128,8 +128,7 @@ class Forum::Thread::Search
     threads = threads.where(user_id: user.id) if personal.include?(:started)
     threads = threads.where(id: Forum::ThreadWatch.watching.where(user_id: user.id).select(:thread_id)) if personal.include?(:watching)
     if personal.include?(:unseen)
-      threads = threads.where(id: Forum::Thread::Filter.(user:, filter: "unread",
-        include_restricted: true).select("forum_threads.id"))
+      threads = threads.where(id: Forum::Thread::Filter.(user:, filter: "unread").select("forum_threads.id"))
     end
     threads
   end

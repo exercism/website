@@ -48,3 +48,7 @@ The forum's PRs are merged into this branch. Each one adds what needs checking b
 - Old URLs should redirect: `/forum/c/programming?track=ruby&order=top` to `/forum/programming/ruby?order=top`, and `/forum/c/bugs-and-problems/translation` to `/forum/bugs-and-problems/translation`.
 - View the page source of a track's list and an exercise's list, and check that the title, description and canonical URL name the track and exercise. View the source of a thread page, and check that it has a `<script type="application/ld+json">` with a `BreadcrumbList` (`inertia/PageHead.tsx`).
 - Delete a thread of your own as its author, and check that you land on its category's new URL (`hooks/forum/thread-page-updates.ts`).
+
+## Bootcamp in All threads
+
+- Open `/forum` (`pages/Forum/Threads/Index.tsx`) as a bootcamp member (`bootcamp_attendee` or `bootcamp_mentor` on their user data), as a moderator and as a normal user, with a thread in Bootcamp and one in a staff-only category. The bootcamp member should see the Bootcamp thread in All threads, with Bootcamp as its category label (`components/forum/threads/ThreadRow.tsx`), and the All threads count on its card should include it (`components/forum/threads/ThreadFilters.tsx`). The moderator should see both threads there, and the normal user and a signed-out visitor neither.

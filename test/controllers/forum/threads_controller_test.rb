@@ -235,8 +235,7 @@ class Forum::ThreadsControllerTest < ActionDispatch::IntegrationTest
 
   test "the list orders by top and pages" do
     Forum::Thread::Retrieve.expects(:call).
-      with(category: nil, track: nil, exercise: nil, order: :top, page: "2", user: nil, mine: [], status: nil, filter: nil,
-        include_restricted: false).
+      with(category: nil, track: nil, exercise: nil, order: :top, page: "2", user: nil, mine: [], status: nil, filter: nil).
       returns(Forum::Thread.page(2))
 
     get forum_root_path(order: "top", page: 2)
@@ -620,21 +619,44 @@ class Forum::ThreadsControllerTest < ActionDispatch::IntegrationTest
     end
   end
 
-  test "bootcamp members see the bootcamp category's card, and its threads stay out of All threads" do
-    create :forum_category, name: "General"
+  test "bootcamp members and moderators see the bootcamp category's card, and its threads in All threads" do
+    general = create :forum_category, name: "General"
     bootcamp = create :forum_category, name: "Bootcamp", audience: :bootcamp
-    create :forum_thread, category: bootcamp
+    bootcamp_thread = create :forum_thread, category: bootcamp
+    general_thread = create :forum_thread, category: general
     attendee = create :user
     attendee.data.update!(bootcamp_attendee: true)
 
     sign_in!
     get forum_root_path
     assert_equal(["General"], inertia.props[:categories].map { |c| c[:name] })
+    assert_equal([general_thread.id], inertia.props[:threads][:results].map { |t| t[:id] })
+    assert_equal 1, inertia.props[:counts]["all"]
 
-    sign_in! attendee
+    [attendee, create(:user, roles: [:moderator])].each do |user|
+      sign_in! user
+      get forum_root_path
+      assert_equal(%w[General Bootcamp], inertia.props[:categories].map { |c| c[:name] })
+      assert_equal([general_thread.id, bootcamp_thread.id].sort, inertia.props[:threads][:results].map { |t| t[:id] }.sort)
+      assert_equal 2, inertia.props[:counts]["all"]
+      assert_equal 1, inertia.props[:counts]["categories"][bootcamp.id.to_s]
+    end
+  end
+
+  test "moderators see staff-only threads in All threads, and everyone else doesn't" do
+    general = create :forum_category, name: "General"
+    staff = create :forum_category, :staff_only, name: "Moderation"
+    staff_thread = create :forum_thread, category: staff
+    general_thread = create :forum_thread, category: general
+
+    sign_in!
     get forum_root_path
-    assert_equal(%w[General Bootcamp], inertia.props[:categories].map { |c| c[:name] })
-    assert_empty inertia.props[:threads][:results]
-    assert_equal 1, inertia.props[:counts][:categories][bootcamp.id.to_s.to_sym]
+    assert_equal([general_thread.id], inertia.props[:threads][:results].map { |t| t[:id] })
+    assert_equal 1, inertia.props[:counts]["all"]
+
+    sign_in! create(:user, roles: [:moderator])
+    get forum_root_path
+    assert_equal([general_thread.id, staff_thread.id].sort, inertia.props[:threads][:results].map { |t| t[:id] }.sort)
+    assert_equal 2, inertia.props[:counts]["all"]
   end
 end

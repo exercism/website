@@ -29,6 +29,14 @@ class Analytics::IdentifyUserTest < ActiveSupport::TestCase
     Analytics::IdentifyUser.(create(:user, :ghost))
   end
 
+  test "sends nothing for the system user" do
+    client = mock
+    Analytics.stubs(:client).returns(client)
+    client.expects(:identify).never
+
+    Analytics::IdentifyUser.(create(:user, :system))
+  end
+
   test "staff and admins are internal" do
     refute Analytics::IdentifyUser.person_properties(create(:user))[:is_internal]
     assert Analytics::IdentifyUser.person_properties(create(:user, roles: [:staff]))[:is_internal]

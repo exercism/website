@@ -210,6 +210,19 @@ class Forum::DiscourseImport::Source
     SQL
   end
 
+  # How many uploads have each extension that isn't one of these, such as
+  # { "pdf" => 2 }. The old forum only allowed images, so this should be
+  # empty, and the report shows it if it isn't.
+  def non_image_upload_counts(image_extensions)
+    query(<<~SQL, [array(image_extensions)]).to_h { |row| [row[:extension], row[:count]] }
+      SELECT LOWER(COALESCE(extension, '')) AS extension, COUNT(*) AS count
+      FROM #{table(:uploads)}
+      WHERE LOWER(COALESCE(extension, '')) <> ALL($1::text[])
+      GROUP BY 1
+      ORDER BY 1
+    SQL
+  end
+
   private
   attr_reader :connection
 

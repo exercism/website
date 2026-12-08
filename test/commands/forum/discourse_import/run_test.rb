@@ -5,7 +5,6 @@ class Forum::DiscourseImport::RunTest < ActiveSupport::TestCase
 
   setup do
     create_discourse_schema!
-    Forum::Category::CreateDefaults.()
     create :user, :system
     create :user, :ghost
     @ruby = create :track, slug: "ruby"
@@ -38,7 +37,7 @@ class Forum::DiscourseImport::RunTest < ActiveSupport::TestCase
     thread = Forum::Thread.find(104_579)
     assert_equal "Loops in Ruby", thread.title
     assert_equal "loops-in-ruby", thread.slug
-    assert_equal Forum::Category.from_path("using-exercism"), thread.category
+    assert_equal Forum::Category.find("programming"), thread.category
     assert_equal @ruby, thread.track
     assert_equal @alice, thread.user
     assert_equal 42, thread.views_count
@@ -51,7 +50,6 @@ class Forum::DiscourseImport::RunTest < ActiveSupport::TestCase
     assert_equal first, reply.reply_to_post
     assert_equal @bob, reply.user
     assert deleted.deleted?
-    assert_equal 1, Forum::Category.from_path("using-exercism").threads_count
   end
 
   test "gives posts by people without an Exercism account to the ghost user" do
@@ -120,21 +118,81 @@ class Forum::DiscourseImport::RunTest < ActiveSupport::TestCase
     assert_equal 2, Forum::Thread.find(1).resolution_post.number
   end
 
-  test "sets the exercise and the area from the tags" do
+  test "sets the track and the exercise from the tags" do
     insert_discourse!(:tags, id: 1, name: "two-fer")
-    insert_discourse!(:tags, id: 2, name: "problem-specs")
     insert_discourse!(:tags, id: 3, name: "ruby")
     insert_discourse_topic!(id: 1, user_id: 1)
     insert_discourse!(:topic_tags, topic_id: 1, tag_id: 1)
     insert_discourse_topic!(id: 2, user_id: 1, category_id: 41)
-    insert_discourse!(:topic_tags, topic_id: 2, tag_id: 2)
     insert_discourse!(:topic_tags, topic_id: 2, tag_id: 3)
 
     run!
 
     assert_equal @two_fer, Forum::Thread.find(1).exercise
-    assert_equal Forum::Category.from_path("building-exercism/problem-specifications"), Forum::Thread.find(2).category
+    assert_equal Forum::Category.find("building"), Forum::Thread.find(2).category
     assert_equal @ruby, Forum::Thread.find(2).track
+  end
+
+  test "puts a topic in the topic map where the map says" do
+    insert_discourse_topic!(id: 900, user_id: 1, category_id: 1)
+
+    stats = run!
+
+    thread = Forum::Thread.find(900)
+    assert_equal Forum::Category.find("support_content"), thread.category
+    assert_equal @ruby, thread.track
+    assert_equal @two_fer, thread.exercise
+    assert_empty stats[:topic_map_slugs_not_found]
+  end
+
+  test "drops a track or an exercise from the topic map that doesn't exist, and reports it" do
+    insert_discourse_topic!(id: 901, user_id: 1)
+    insert_discourse_topic!(id: 902, user_id: 1)
+
+    stats = run!
+
+    assert_equal Forum::Category.find("off_topic"), Forum::Thread.find(901).category
+    assert_nil Forum::Thread.find(901).track
+    assert_equal @ruby, Forum::Thread.find(902).track
+    assert_nil Forum::Thread.find(902).exercise
+    assert_equal({ "track no-such-track" => 1, "exercise no-such-track/no-such-exercise" => 1,
+                   "exercise ruby/no-such-exercise" => 1 }, stats[:topic_map_slugs_not_found])
+  end
+
+  test "keeps a topic in the topic map out, or in Bootcamp, if its Discourse category says so" do
+    insert_discourse_topic!(id: 903, user_id: 1, category_id: 7)
+    insert_discourse_topic!(id: 904, user_id: 1, category_id: 662)
+
+    run!
+
+    refute Forum::Thread.exists?(903)
+    assert_equal Forum::Category.find("bootcamp"), Forum::Thread.find(904).category
+  end
+
+  test "stops before importing anything if the topic map names a category we don't have" do
+    map = Tempfile.new(["topic_map", ".jsonl"])
+    map.write(%({"id":1,"category":"using_exercism","track":null,"exercise":null}\n))
+    map.close
+    insert_discourse_topic!(id: 1, user_id: 1)
+
+    error = assert_raises(Forum::DiscourseImport::UnmappedCategoriesError) do
+      Forum::DiscourseImport::Run.(discourse_source, DISCOURSE_UPLOADS, topic_map_path: map.path)
+    end
+
+    assert_includes error.message, "using_exercism"
+    assert_equal 0, Forum::Thread.count
+  ensure
+    map&.unlink
+  end
+
+  test "sends translation topics to Translation" do
+    insert_discourse_category!(30, "i18n")
+    insert_discourse_category!(31, "i18n-hu", parent_category_id: 30)
+    insert_discourse_topic!(id: 1, user_id: 1, category_id: 31)
+
+    run!
+
+    assert_equal Forum::Category.find("support_translation"), Forum::Thread.find(1).category
   end
 
   test "leaves out private categories, private messages and category descriptions" do
@@ -155,10 +213,9 @@ class Forum::DiscourseImport::RunTest < ActiveSupport::TestCase
 
     run!
 
-    bootcamp = Forum::Category.from_path("bootcamp")
-    assert bootcamp.audience_bootcamp?
+    bootcamp = Forum::Category.find("bootcamp")
+    assert_equal :bootcamp, bootcamp.audience
     assert_equal [bootcamp], Forum::Thread.where(id: [1, 2]).map(&:category).uniq
-    assert_equal 2, bootcamp.threads_count
   end
 
   test "imports polls with their final results" do
@@ -189,26 +246,22 @@ class Forum::DiscourseImport::RunTest < ActiveSupport::TestCase
     assert_includes Forum::Thread.find(1).posts.first.content_markdown, "- Yes: 1 vote (100%)"
   end
 
-  test "copies attachments, and reports the files it leaves out" do
-    insert_discourse!(:uploads, id: 6, user_id: 2, original_filename: "notes.txt", sha1: ATTACHMENT_DIGEST, # rubocop:disable Naming/VariableNumber
-      extension: "txt", url: "/uploads/default/original/1X/#{ATTACHMENT_DIGEST}.txt")
+  test "leaves out uploads that aren't images, and reports every one in Discourse" do
     insert_discourse!(:uploads, id: 7, user_id: 2, original_filename: "setup.exe", sha1: "b" * 40, # rubocop:disable Naming/VariableNumber
       extension: "exe", url: "/uploads/default/original/1X/#{'b' * 40}.exe")
-    insert_discourse!(:uploads, id: 8, user_id: 2, original_filename: "gone.pdf", sha1: "c" * 40, # rubocop:disable Naming/VariableNumber
+    insert_discourse!(:uploads, id: 8, user_id: 2, original_filename: "notes.pdf", sha1: "c" * 40, # rubocop:disable Naming/VariableNumber
       extension: "pdf", url: "/uploads/default/original/1X/#{'c' * 40}.pdf")
-    insert_discourse_topic!(id: 1, user_id: 2, raw: "[notes.txt|attachment](#{ATTACHMENT_SHORT_URL}) (1 KB) " \
-      "[setup.exe|attachment](/uploads/default/original/1X/#{'b' * 40}.exe) " \
-      "[gone.pdf|attachment](/uploads/default/original/1X/#{'c' * 40}.pdf)")
+    insert_discourse!(:uploads, id: 9, user_id: 2, original_filename: "gone.png", sha1: "d" * 40, # rubocop:disable Naming/VariableNumber
+      extension: "png", url: "/uploads/default/original/1X/#{'d' * 40}.png")
+    insert_discourse_topic!(id: 1, user_id: 2, raw: "[setup.exe|attachment](/uploads/default/original/1X/#{'b' * 40}.exe) " \
+      "![gone](/uploads/default/original/1X/#{'d' * 40}.png)")
 
     stats = run!
 
-    upload = Forum::Upload.sole
-    assert_equal 6, upload.discourse_id
-    assert_equal "notes.txt", upload.file.filename.to_s
-    assert_equal "text/plain", upload.file.content_type
-    refute upload.image?
-    assert_equal "[notes.txt](#{upload.url}) (1 KB) setup.exe gone.pdf", Forum::Thread.find(1).posts.first.content_markdown
+    assert_equal 0, Forum::Upload.count
+    assert_equal "setup.exe gone", Forum::Thread.find(1).posts.first.content_markdown
     assert_equal({ ".exe files" => 1, "missing files" => 1 }, stats[:uploads_left_out])
+    assert_equal({ "exe" => 1, "pdf" => 1 }, stats[:non_image_uploads])
   end
 
   test "stops before importing anything if a category has no place" do
@@ -232,7 +285,6 @@ class Forum::DiscourseImport::RunTest < ActiveSupport::TestCase
 
     assert_equal closed_at, Forum::Thread.find(1).closed_at
     assert Forum::Thread.find(2).deleted?
-    assert_equal 1, Forum::Category.from_path("using-exercism").threads_count
   end
 
   test "copies uploads once and points posts at the copy" do
@@ -309,10 +361,7 @@ class Forum::DiscourseImport::RunTest < ActiveSupport::TestCase
     assert_operator create(:forum_thread).id, :>, 5000
   end
 
-  ATTACHMENT_DIGEST = "1ac4efa1dd0684cf6f43b3b2a33a3231ed4a7fa8".freeze
-  ATTACHMENT_SHORT_URL = "upload://3OOlyWWTuVonHsoqoY03MwtedHG.txt".freeze
-  private_constant :ATTACHMENT_DIGEST, :ATTACHMENT_SHORT_URL
-
   private
-  def run!(force: false) = Forum::DiscourseImport::Run.(discourse_source, DISCOURSE_UPLOADS, force:)
+  def run!(force: false) = Forum::DiscourseImport::Run.(discourse_source, DISCOURSE_UPLOADS, force:,
+    topic_map_path: DISCOURSE_TOPIC_MAP)
 end

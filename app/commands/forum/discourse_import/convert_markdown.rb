@@ -11,9 +11,7 @@
 #   post's polls (see Forum::DiscourseImport::Source#polls). Without them (in
 #   a draft or an old revision), the list has the options and no results.
 # - Uploads (upload://<base62 sha1>.png and /uploads/default/... URLs) point
-#   to our copies. An image shows as an image, and any other file (an
-#   attachment, a video) as a link to it. An upload we have no copy of
-#   becomes its name as text.
+#   to our copies. An upload we have no copy of becomes its name as text.
 # - Image sizes in alt text ("![photo|690x388](...)") are dropped.
 # - Common emoji shortcodes (:slight_smile:) become the emoji.
 #
@@ -98,10 +96,8 @@ class Forum::DiscourseImport::ConvertMarkdown
       alt = alt.sub(DISCOURSE_ALT_SUFFIX, "")
       next "![#{alt}](#{target}#{title})" unless upload_reference?(target)
 
-      copy = upload_copy(target)
-      next alt.presence || "(image)" if copy.nil?
-
-      copy.image ? "![#{alt}](#{copy.url}#{title})" : "[#{alt.presence || 'file'}](#{copy.url})"
+      url = upload_url(target)
+      url ? "![#{alt}](#{url}#{title})" : alt.presence || "(image)"
     end
   end
 
@@ -128,11 +124,9 @@ class Forum::DiscourseImport::ConvertMarkdown
 
   def upload_reference?(target) = WHOLE_UPLOAD_REFERENCE.match?(target)
 
-  def upload_url(reference) = upload_copy(reference)&.url
-
-  def upload_copy(reference)
+  def upload_url(reference)
     digest = digest_for(reference)
-    digest && uploads.find(digest)
+    digest && uploads.url_for(digest)
   end
 
   # The upload's SHA1, which Discourse finds uploads by.

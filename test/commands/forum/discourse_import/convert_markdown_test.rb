@@ -1,22 +1,15 @@
 require "test_helper"
 
 class Forum::DiscourseImport::ConvertMarkdownTest < ActiveSupport::TestCase
-  # Answers with a copy for the SHA1s it knows, as Forum::DiscourseImport::Uploads
-  # does: images in `urls`, and other files in `files`.
+  # Answers with a URL for the SHA1s it knows, as Forum::DiscourseImport::Uploads does.
   class FakeUploads
     attr_reader :asked
 
-    def initialize(urls, files = {})
-      @urls = urls
-      @files = files
-      @asked = []
-    end
+    def initialize(urls) = (@urls = urls) && (@asked = [])
 
-    def find(digest)
+    def url_for(digest)
       asked << digest
-      return Forum::DiscourseImport::Uploads::Copy.new(url: @urls[digest], image: true) if @urls.key?(digest)
-
-      Forum::DiscourseImport::Uploads::Copy.new(url: @files[digest], image: false) if @files.key?(digest)
+      @urls[digest]
     end
   end
 
@@ -80,19 +73,6 @@ class Forum::DiscourseImport::ConvertMarkdownTest < ActiveSupport::TestCase
 
   test "keeps the name of an attachment" do
     assert_equal "Here: report.pdf (12 KB)", convert("Here: [report.pdf|attachment](upload://abc123.pdf) (12 KB)")
-  end
-
-  test "links to an attachment we have a copy of" do
-    uploads = FakeUploads.new({}, SHA1 => "https://exercism.org/uploads/2")
-
-    assert_equal "Here: [report.pdf](https://exercism.org/uploads/2) (12 KB)",
-      convert("Here: [report.pdf|attachment](#{SHORT_URL}) (12 KB)", uploads)
-  end
-
-  test "links to a video, which isn't an image" do
-    uploads = FakeUploads.new({}, SHA1 => "https://exercism.org/uploads/2")
-
-    assert_equal "[demo](https://exercism.org/uploads/2)", convert("![demo|video](#{SHORT_URL})", uploads)
   end
 
   test "turns a poll into its options and final results" do

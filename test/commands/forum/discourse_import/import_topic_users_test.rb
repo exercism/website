@@ -5,7 +5,6 @@ class Forum::DiscourseImport::ImportTopicUsersTest < ActiveSupport::TestCase
 
   setup do
     create_discourse_schema!
-    Forum::Category::CreateDefaults.()
     create :user, :system
     create :user, :ghost
     create :track, slug: "ruby"
@@ -121,7 +120,7 @@ class Forum::DiscourseImport::ImportTopicUsersTest < ActiveSupport::TestCase
   end
 
   private
-  def run! = Forum::DiscourseImport::Run.(discourse_source, DISCOURSE_UPLOADS)
+  def run! = Forum::DiscourseImport::Run.(discourse_source, DISCOURSE_UPLOADS, topic_map_path: DISCOURSE_TOPIC_MAP)
 
   def reading(user) = Forum::ThreadReading.find_by!(user:, thread_id: 1)
 

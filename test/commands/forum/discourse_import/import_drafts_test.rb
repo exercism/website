@@ -5,7 +5,6 @@ class Forum::DiscourseImport::ImportDraftsTest < ActiveSupport::TestCase
 
   setup do
     create_discourse_schema!
-    Forum::Category::CreateDefaults.()
     create :user, :system
     create :user, :ghost
     @ruby = create :track, slug: "ruby"
@@ -31,7 +30,7 @@ class Forum::DiscourseImport::ImportDraftsTest < ActiveSupport::TestCase
     draft = Forum::Draft.find_by!(user: @alice, key: Forum::Draft::NEW_THREAD_KEY)
     assert_equal "Stuck on Two Fer", draft.title
     assert_equal "I tried 😄", draft.content_markdown
-    assert_equal Forum::Category.from_path("using-exercism"), draft.category
+    assert_equal Forum::Category.find("programming"), draft.category
     assert_equal "ruby", draft.track_slug
     assert_equal "two-fer", draft.exercise_slug
     assert_equal 1, stats[:drafts_imported]
@@ -84,5 +83,5 @@ class Forum::DiscourseImport::ImportDraftsTest < ActiveSupport::TestCase
     insert_discourse!(:drafts, user_id: 1, draft_key: key, data: data.to_json, updated_at:)
   end
 
-  def run! = Forum::DiscourseImport::Run.(discourse_source, DISCOURSE_UPLOADS)
+  def run! = Forum::DiscourseImport::Run.(discourse_source, DISCOURSE_UPLOADS, topic_map_path: DISCOURSE_TOPIC_MAP)
 end

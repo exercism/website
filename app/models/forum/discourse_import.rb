@@ -8,62 +8,68 @@ module Forum::DiscourseImport
   class ThreadIdTakenError < RuntimeError; end
   class UploadLeftOutError < RuntimeError; end
 
-  # Where each Discourse category's topics go, by the Discourse category's
-  # path ("parent/child"). "parent/*" covers every subcategory of a parent
-  # that isn't listed by its own path. A value is one of our category paths
-  # (see Forum::Category::CreateDefaults). nil leaves the category's topics
-  # out. A Discourse category missing from this list stops the import before
-  # it starts, so that nothing lands in the wrong place.
+  # Every public Discourse topic was sorted by hand into one of our categories,
+  # with its track and exercise, by reading its title and opening post. This
+  # file holds the result, one JSON object per line:
   #
-  # Topics in programming/<track slug> go to "Using Exercism" with that track
-  # (see TRACK_CATEGORY_PARENT).
-  CATEGORIES = {
-    "exercism" => "using-exercism",
-    "exercism/announcements" => "announcements-and-behind-the-scenes",
-    "exercism/site-updates" => "announcements-and-behind-the-scenes",
-    "exercism/bugs-and-features" => "bugs-and-problems",
-    "exercism/building-exercism" => "building-exercism",
-    "exercism/forum" => "building-exercism/website",
-    "exercism/48in24" => "using-exercism",
-    "exercism/exercism-chat" => "using-exercism",
-    "exercism/mentoring-chat" => "using-exercism",
-    "exercism/third-party-tools" => "using-exercism",
-    "programming" => "using-exercism",
-    "support" => "bugs-and-problems",
-    "support/*" => "bugs-and-problems",
-    "social" => "off-topic",
-    "uncategorized" => "off-topic",
+  #   {"id":123,"category":"support_content","track":"ruby","exercise":"two-fer"}
+  #
+  # A topic in the map goes where the map says (see MapCategory). Topics that
+  # aren't in it (newer topics, and the categories below that have a fixed
+  # rule) go by CATEGORIES.
+  TOPIC_MAP_PATH = Rails.root.join("db", "data", "forum_discourse_topic_map.jsonl").freeze
 
-    # Open: how translation maps. Our forum has one Translation area and no
-    # locale on a thread, so every locale's topics go there for now.
-    "exercism/i18n" => "building-exercism/translation",
-    "i18n" => "building-exercism/translation",
-    "i18n/*" => "building-exercism/translation",
+  # Where each Discourse category's topics go, if the topic isn't in the topic
+  # map, by the Discourse category's path ("parent/child"). "parent/*" covers
+  # every subcategory of a parent that isn't listed by its own path. A value
+  # is one of our category keys (see Forum::Category::DEFINITIONS). nil leaves
+  # the category's topics out. A Discourse category missing from this list
+  # stops the import before it starts, so that nothing lands in the wrong
+  # place. Each public category goes where most of its topics went in the map.
+  #
+  # Topics in programming/<track slug> go to Programming with that track (see
+  # TRACK_CATEGORY_PARENT).
+  CATEGORIES = {
+    "exercism" => "building",
+    "exercism/announcements" => "announcements",
+    "exercism/site-updates" => "announcements",
+    "exercism/bugs-and-features" => "support_other",
+    "exercism/building-exercism" => "building",
+    "exercism/forum" => "building",
+    "exercism/48in24" => "building",
+    "exercism/exercism-chat" => "building",
+    "exercism/mentoring-chat" => "support_questions",
+    "exercism/third-party-tools" => "building",
+    "programming" => "programming",
+    "support" => "support_other",
+    "support/account-issues" => "support_account",
+    "support/*" => "support_other",
+    "social" => "off_topic",
+    "uncategorized" => "off_topic",
+
+    # Every translation category goes into Translation. Our forum has no
+    # locale on a thread.
+    "exercism/i18n" => "support_translation",
+    "i18n" => "support_translation",
+    "i18n/*" => "support_translation",
 
     # Every bootcamp category goes into our one Bootcamp category, which only
     # the bootcamp's attendees, its mentors and moderators can see.
     "bootcamp" => "bootcamp",
     "bootcamp/*" => "bootcamp",
 
-    # Open: the other private categories. These stay out.
+    # The other private categories stay out.
     "oss-management" => nil,
     "staff" => nil
   }.freeze
 
   # A topic in programming/<slug> is about the track with that slug.
   TRACK_CATEGORY_PARENT = "programming".freeze
-  TRACK_CATEGORY_DESTINATION = "using-exercism".freeze
-
-  # A topic in Building Exercism with one of these tags goes to that area.
-  BUILDING_AREA_TAGS = {
-    "problem-specs" => "building-exercism/problem-specifications",
-    "i18n" => "building-exercism/translation",
-    "translation" => "building-exercism/translation"
-  }.freeze
+  TRACK_CATEGORY_DESTINATION = "programming".freeze
 
   # Open: private messages. Our forum has no private messages, so they are
-  # left out. To import them, set this to one of our category paths (a
-  # staff-only one), and every private message becomes a thread there.
+  # left out. To import them, set this to one of our category keys (one only
+  # moderators see), and every private message becomes a thread there.
   PRIVATE_MESSAGES_CATEGORY = nil
 
   # Open: whether imported posts count as approved by moderation. If forum
@@ -127,33 +133,21 @@ module Forum::DiscourseImport
   NEW_TOPIC_DRAFT_KEY = /\Anew_topic(?:_\d+)?\z/
   REPLY_DRAFT_KEY = /\Atopic_(\d+)\z/
 
-  # Uploads that aren't images become attachments: a link that downloads the
-  # file. Discourse took only the types its admins allowed, so these are the
-  # types worth keeping. Any other type stays as its name, and the import
-  # reports how many of each it left out. Forum::Upload says how they are
-  # served.
-  ATTACHMENT_TYPES = {
-    "pdf" => "application/pdf",
-    "txt" => "text/plain",
-    "log" => "text/plain",
-    "md" => "text/markdown",
-    "csv" => "text/csv",
-    "json" => "application/json",
-    "zip" => "application/zip",
-    "gz" => "application/gzip",
-    "tgz" => "application/gzip",
-    "tar" => "application/x-tar",
-    "mp4" => "video/mp4",
-    "webm" => "video/webm",
-    "mov" => "video/quicktime",
-    "mp3" => "audio/mpeg",
-    "heic" => "image/heic",
-    "avif" => "image/avif"
+  # The old forum took only images, up to 4MB. These come across through
+  # Forum::Upload::Create. An upload of any other type stays as its name, and
+  # the import's report counts the uploads in Discourse that aren't images.
+  IMAGE_TYPES = {
+    "png" => "image/png",
+    "jpg" => "image/jpeg",
+    "jpeg" => "image/jpeg",
+    "gif" => "image/gif",
+    "webp" => "image/webp",
+    "svg" => "image/svg+xml"
   }.freeze
 
-  # Our category path for a Discourse category path, nil if its topics stay
+  # Our category key for a Discourse category path, nil if its topics stay
   # out, or :unmapped if CATEGORIES doesn't say.
-  def self.destination_path(discourse_path)
+  def self.destination_key(discourse_path)
     return CATEGORIES[discourse_path] if CATEGORIES.key?(discourse_path)
     return TRACK_CATEGORY_DESTINATION if track_category?(discourse_path)
 

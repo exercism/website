@@ -2,19 +2,24 @@
 # each person has read each topic, and the topics they watched or muted (see
 # ImportTopicUsers), the categories they watched (ImportCategoryUsers) and
 # their unfinished drafts (ImportDrafts). It counts the tag watches and mutes,
-# which our forum has no place for (CountTagUsers). It can run again at any time: a thread that is up to
-# date with its topic is skipped, so a run that stops part way picks up where
-# it stopped, and a later run imports only what changed on Discourse since.
-# `force` imports every topic again, which is what to do after changing a
-# setting in Forum::DiscourseImport.
+# which our forum has no place for (CountTagUsers), and the uploads that
+# aren't images, which the old forum only allowed (see
+# Forum::DiscourseImport::IMAGE_TYPES). It can run again at any time: a
+# thread that is up to date with its topic is skipped, so a run that stops
+# part way picks up where it stopped, and a later run imports only what
+# changed on Discourse since. `force` imports every topic again, which is
+# what to do after changing a setting in Forum::DiscourseImport.
 #
-# Before it starts, it checks that every Discourse category has a place in
-# Forum::DiscourseImport::CATEGORIES. A topic that fails is reported and left
-# for the next run, and the others carry on.
+# Each topic goes where the topic map says, or where its Discourse category
+# goes (see MapCategory). Before it starts, it checks that every Discourse
+# category has a place in Forum::DiscourseImport::CATEGORIES, and that every
+# category key in the settings and the map is one of ours. A topic that fails
+# is reported and left for the next run, and the others carry on.
 class Forum::DiscourseImport::Run
   include Mandate
 
-  initialize_with :source, :uploads_directory, force: false, output: nil
+  initialize_with :source, :uploads_directory, force: false, output: nil,
+    topic_map_path: Forum::DiscourseImport::TOPIC_MAP_PATH
 
   def call
     check_categories!
@@ -31,20 +36,21 @@ class Forum::DiscourseImport::Run
       log "Topics up to #{last_id}: #{summary}"
     end
 
-    recount_categories!
     topic_users = Forum::DiscourseImport::ImportTopicUsers.(source, users, output:)
     category_users = Forum::DiscourseImport::ImportCategoryUsers.(source, users, categories, output:)
     drafts = Forum::DiscourseImport::ImportDrafts.(source, users, uploads, categories, output:)
     stats.merge(topic_users, category_users, drafts, tag_users: Forum::DiscourseImport::CountTagUsers.(source),
-      uploads_imported: uploads.imported_count, uploads_left_out: uploads.left_out)
+      uploads_imported: uploads.imported_count, uploads_left_out: uploads.left_out,
+      non_image_uploads: source.non_image_upload_counts(Forum::DiscourseImport::IMAGE_TYPES.keys))
   end
 
   private
   def check_categories!
-    unmapped = categories.values.pluck(:path).select { |path| Forum::DiscourseImport.destination_path(path) == :unmapped }
-    missing = Forum::DiscourseImport::CATEGORIES.values.compact.uniq.
-      push(Forum::DiscourseImport::TRACK_CATEGORY_DESTINATION, Forum::DiscourseImport::PRIVATE_MESSAGES_CATEGORY).compact.
-      reject { |path| Forum::Category.from_path(path) }
+    unmapped = categories.values.pluck(:path).select { |path| Forum::DiscourseImport.destination_key(path) == :unmapped }
+    missing = [
+      *Forum::DiscourseImport::CATEGORIES.values, *topic_map.category_keys,
+      Forum::DiscourseImport::TRACK_CATEGORY_DESTINATION, Forum::DiscourseImport::PRIVATE_MESSAGES_CATEGORY
+    ].compact.uniq.reject { |key| Forum::Category.find_by(key:) }
     return if unmapped.empty? && missing.empty?
 
     raise Forum::DiscourseImport::UnmappedCategoriesError,
@@ -80,9 +86,11 @@ class Forum::DiscourseImport::Run
   def import_topic(topic, posts, revisions, likes, polls, answer, tags)
     destination = Forum::DiscourseImport::MapCategory.(
       categories.dig(topic[:category_id], :path).to_s, tags,
-      private_message: topic[:archetype] == "private_message"
+      topic_map_entry: topic_map[topic[:id]], private_message: topic[:archetype] == "private_message"
     )
     return count(:left_out) if destination.nil?
+
+    destination.slugs_not_found.each { |slug| stats[:topic_map_slugs_not_found][slug] += 1 }
 
     thread = Forum::DiscourseImport::ImportTopic.(topic, posts, revisions, likes, answer, destination, users, uploads, polls:)
     count(thread ? :imported : :left_out)
@@ -103,21 +111,13 @@ class Forum::DiscourseImport::Run
     true
   end
 
-  # Each category counts its threads that aren't deleted, as
-  # Forum::Thread::Delete keeps them.
-  def recount_categories!
-    Forum::Category.connection.execute(<<~SQL)
-      UPDATE forum_categories SET threads_count = (
-        SELECT COUNT(*) FROM forum_threads
-        WHERE forum_threads.category_id = forum_categories.id AND forum_threads.deleted_at IS NULL
-      )
-    SQL
-  end
-
   def private_messages = Forum::DiscourseImport::PRIVATE_MESSAGES_CATEGORY.present?
 
   memoize
   def categories = source.categories.index_by { |category| category[:id] }
+
+  memoize
+  def topic_map = Forum::DiscourseImport::TopicMap.new(topic_map_path)
 
   memoize
   def users = Forum::DiscourseImport::UserMap.new(source)
@@ -126,13 +126,18 @@ class Forum::DiscourseImport::Run
   def uploads = Forum::DiscourseImport::Uploads.new(source, uploads_directory, users)
 
   memoize
-  def stats = { imported: 0, unchanged: 0, left_out: 0, failed: 0, failures: [] }
+  def stats
+    { imported: 0, unchanged: 0, left_out: 0, failed: 0, failures: [], topic_map_slugs_not_found: Hash.new(0) }
+  end
 
   def failures = stats[:failures]
 
   def count(key) = stats[key] += 1
 
-  def summary = stats.except(:failures).map { |key, value| "#{value} #{key.to_s.humanize(capitalize: false)}" }.join(", ")
+  def summary
+    stats.slice(:imported, :unchanged, :left_out, :failed).
+      map { |key, value| "#{value} #{key.to_s.humanize(capitalize: false)}" }.join(", ")
+  end
 
   def log(message) = output&.puts(message)
 end

@@ -5,7 +5,6 @@ class Forum::DiscourseImport::ImportCategoryUsersTest < ActiveSupport::TestCase
 
   setup do
     create_discourse_schema!
-    Forum::Category::CreateDefaults.()
     create :user, :system
     create :user, :ghost
     @ruby = create :track, slug: "ruby"
@@ -33,9 +32,8 @@ class Forum::DiscourseImport::ImportCategoryUsersTest < ActiveSupport::TestCase
 
     stats = run!
 
-    announcements = Forum::Category.from_path("announcements-and-behind-the-scenes")
-    assert_equal [[@alice.id, announcements.id], [@bob.id, Forum::Category.from_path("bootcamp").id]].sort,
-      Forum::CategoryWatch.pluck(:user_id, :category_id).sort
+    assert_equal [[@alice.id, "announcements"], [@bob.id, "bootcamp"]].sort,
+      Forum::CategoryWatch.pluck(:user_id, :category).map { |user_id, category| [user_id, category.key] }.sort
     assert_equal 2, stats[:category_watches_imported]
   end
 
@@ -92,5 +90,5 @@ class Forum::DiscourseImport::ImportCategoryUsersTest < ActiveSupport::TestCase
   end
 
   private
-  def run! = Forum::DiscourseImport::Run.(discourse_source, DISCOURSE_UPLOADS)
+  def run! = Forum::DiscourseImport::Run.(discourse_source, DISCOURSE_UPLOADS, topic_map_path: DISCOURSE_TOPIC_MAP)
 end

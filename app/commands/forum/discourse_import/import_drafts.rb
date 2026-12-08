@@ -66,7 +66,7 @@ class Forum::DiscourseImport::ImportDrafts
     {
       key: Forum::Draft::NEW_THREAD_KEY,
       title: data["title"].to_s.first(255).presence,
-      category_id: destination&.category&.id,
+      category: destination&.category&.key,
       track_slug: destination&.track&.slug,
       exercise_slug: destination&.exercise&.slug,
       content_markdown: markdown(data["reply"])

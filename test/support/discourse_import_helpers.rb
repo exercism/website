@@ -5,6 +5,9 @@
 module DiscourseImportHelpers
   DISCOURSE_SCHEMA = "discourse_fixture".freeze
   DISCOURSE_UPLOADS = Rails.root.join("test", "fixtures", "files", "discourse_import", "uploads").to_s
+  # A small topic map for the tests, so that the real one's ids don't decide
+  # where the tests' topics go.
+  DISCOURSE_TOPIC_MAP = Rails.root.join("test", "fixtures", "files", "discourse_import", "topic_map.jsonl").to_s
   # The SHA1 of the PNG in DISCOURSE_UPLOADS, and the short URL that Discourse
   # writes for it in posts.
   DISCOURSE_UPLOAD_SHA1 = "1a5c2c3e00303011b167173c834a46f6f60926f2".freeze

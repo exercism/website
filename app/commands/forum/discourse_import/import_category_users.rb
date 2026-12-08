@@ -41,10 +41,10 @@ class Forum::DiscourseImport::ImportCategoryUsers
       else watch_row(row)
       end
     end
-    watches = watches.uniq { |watch| watch.values_at(:user_id, :category_id) }
+    watches = watches.uniq { |watch| watch.values_at(:user_id, :category) }
     return if watches.empty?
 
-    stats[:category_watches_imported] += Forum::CategoryWatch.insert_all(watches, unique_by: %i[user_id category_id]).length
+    stats[:category_watches_imported] += Forum::CategoryWatch.insert_all(watches, unique_by: %i[user_id category]).length
   end
 
   def watch_row(row)
@@ -52,7 +52,7 @@ class Forum::DiscourseImport::ImportCategoryUsers
     category = destination(row[:category_id])
     return count(:category_watches_left_out) if category.nil? || SKIPPED_USER_IDS.include?(user_id)
 
-    { user_id:, category_id: category.id }
+    { user_id:, category: category.key }
   end
 
   memoize
@@ -68,8 +68,8 @@ class Forum::DiscourseImport::ImportCategoryUsers
     return if path.nil? || Forum::DiscourseImport::CATEGORY_WATCHES_LEFT_OUT.include?(path)
     return if Forum::DiscourseImport.track_category?(path)
 
-    destination = Forum::DiscourseImport.destination_path(path)
-    Forum::Category.from_path(destination) if destination.is_a?(String)
+    destination = Forum::DiscourseImport.destination_key(path)
+    Forum::Category.find_by(key: destination) if destination.is_a?(String)
   end
 
   # Returns nil, so that filter_map leaves the row out.

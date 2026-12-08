@@ -74,6 +74,12 @@ const FIELDS: Record<SearchField, FieldSyntax> = {
   order: keyed('order'),
 }
 
+// The token that stands for one value of a field, such as "#building:website"
+// for the category building/website.
+export function filterFor(field: SearchField, value: string): string {
+  return FIELDS[field].write(value)
+}
+
 export function tokenize(text: string): string[] {
   return text.match(TOKEN) ?? []
 }
@@ -173,6 +179,8 @@ function daysIn(year: number, month: number): number {
   return [4, 6, 9, 11].includes(month) ? 30 : 31
 }
 
+const TOKEN_AND_SPACE = new RegExp(`(${TOKEN.source})(\\s*)`, 'g')
+
 // Takes the filters out of the text. The word being typed, with no space after
 // it, is left until it is finished, unless `isFinished`.
 export function takeFilters(
@@ -181,7 +189,7 @@ export function takeFilters(
 ): { filters: string[]; text: string } {
   const filters: string[] = []
   const rest = text.replace(
-    /([^\s"]*"[^"]*(?:"|$)|\S+)(\s*)/g,
+    TOKEN_AND_SPACE,
     (whole, token: string, space: string) => {
       if ((space === '' && !isFinished) || !isFilter(token)) {
         return whole

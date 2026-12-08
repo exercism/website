@@ -1,4 +1,5 @@
 import {
+  filterFor,
   readField,
   takeFilters,
   toggleValue,
@@ -102,5 +103,9 @@ describe('search-query', () => {
       'before:"2026-04-30"',
     ])
     expect(takeFilters('before:2026-02-29 ', true).filters).toEqual([])
+  })
+
+  it('writes the token for one value of a field', () => {
+    expect(filterFor('category', 'building/website')).toBe('#building:website')
   })
 })

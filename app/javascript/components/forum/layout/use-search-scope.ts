@@ -1,5 +1,6 @@
 import { usePage } from '@inertiajs/react'
 import type { ForumCategory, ForumThread } from '@/components/forum/types'
+import { filterFor } from '@/utils/forum/search-query'
 
 // The category of the thread or the list being read. The search box is kept to
 // it until its bubble is removed. The key has the page in it, so removing the
@@ -27,4 +28,4 @@ export function useSearchScope(): SearchScope | null {
   return null
 }
 
-const categoryFilter = (path: string) => `#${path.replace('/', ':')}`
+const categoryFilter = (path: string) => filterFor('category', path)

@@ -1,10 +1,10 @@
 import React from 'react'
 import type { ForumCategory, ForumTrackOption } from '@/components/forum/types'
+import { ExerciseSelect } from '../common/ExerciseSelect'
 import { TrackPicker } from '../common/TrackPicker'
 import fields from '../common/Fields.module.css'
 import { CategorySelect } from './CategorySelect'
 import type { ComposerData, Problem } from './composer-target'
-import { ExerciseSelect } from './ExerciseSelect'
 import styles from './NewThreadFields.module.css'
 
 interface NewThreadFieldsProps {

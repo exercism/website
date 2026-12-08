@@ -12,7 +12,7 @@ import {
   writeField,
   type SearchField,
 } from '@/utils/forum/search-query'
-import { ExerciseSelect } from '../composer/ExerciseSelect'
+import { ExerciseSelect } from '../common/ExerciseSelect'
 import fields from '../common/Fields.module.css'
 import styles from './AdvancedSearch.module.css'
 

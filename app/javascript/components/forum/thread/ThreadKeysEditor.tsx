@@ -14,7 +14,7 @@ import type {
 } from '@/components/forum/types'
 import { LockIcon, PinIcon, UnlockIcon, UnpinIcon } from '../icons'
 import styles from './ThreadGlance.module.css'
-import { ExerciseSelect } from '../composer/ExerciseSelect'
+import { ExerciseSelect } from '../common/ExerciseSelect'
 import { TrackPicker } from '../common/TrackPicker'
 import {
   ForumSelect,

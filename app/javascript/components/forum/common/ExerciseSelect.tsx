@@ -1,6 +1,6 @@
 import React, { useEffect } from 'react'
 import { useTrackExercises } from '@/hooks/forum/use-track-exercises'
-import { ForumSelect, type SelectChoice } from '../common/ForumSelect'
+import { ForumSelect, type SelectChoice } from './ForumSelect'
 
 interface ExerciseSelectProps {
   // The exercises are the track's. With no track, there is nothing to choose.

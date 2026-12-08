@@ -19,6 +19,7 @@ class Forum::Post::Delete
 
     # The counts can't be set with update!, because counter caches are read-only.
     thread.with_lock { thread.update_columns(thread_changes) }
+    Forum::Thread::UpdateLastPost.(thread)
   end
 
   private
@@ -28,18 +29,9 @@ class Forum::Post::Delete
     {
       posts_count: [thread.posts_count - 1, 0].max,
       likes_count: [thread.likes_count - post.likes_count, 0].max,
-      **resolution_changes,
-      **last_post_changes
+      **resolution_changes
     }
   end
 
   def resolution_changes = thread.resolution_post_id == post.id ? { resolution_post_id: nil } : {}
-
-  # The thread's last post is now the latest one that hasn't been deleted.
-  def last_post_changes
-    last_post = thread.posts.not_deleted.reorder(number: :desc).first
-    return {} if last_post.nil?
-
-    { last_posted_at: last_post.created_at, last_post_user_id: last_post.user_id }
-  end
 end

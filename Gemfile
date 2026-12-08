@@ -63,6 +63,7 @@ gem 'public_suffix'
 gem 'humanize'
 
 # Authentication
+gem 'bcrypt'
 gem 'devise', '~> 5.0'
 
 # Dates, numbers, plural rules and ActiveRecord errors per locale.

@@ -3,7 +3,7 @@ import { useWatchThread } from '@/hooks/forum/use-watch-thread'
 import { WatchButton } from '../common/WatchButton'
 
 // The eye button that watches the thread, after its title.
-export function WatchToggle({
+export function ThreadWatchToggle({
   threadId,
   isWatching,
 }: {

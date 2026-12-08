@@ -60,4 +60,46 @@ class Forum::CategoryTest < ActiveSupport::TestCase
     assert_equal [public_category], Forum::Category.visible_to(create(:user))
     assert_equal [public_category, staff_category], Forum::Category.visible_to(create(:user, roles: [:moderator]))
   end
+
+  test "a bootcamp category and its subcategories are visible to bootcamp attendees, mentors and moderators" do
+    public_category = create :forum_category
+    bootcamp = create :forum_category, audience: :bootcamp
+    bootcamp_area = create :forum_category, parent: bootcamp
+    attendee = create :user
+    attendee.data.update!(bootcamp_attendee: true)
+    mentor = create :user
+    mentor.data.update!(bootcamp_mentor: true)
+    moderator = create :user, roles: [:moderator]
+
+    [attendee, mentor, moderator].each do |user|
+      assert bootcamp.visible_to?(user)
+      assert bootcamp_area.visible_to?(user)
+      assert_equal [public_category, bootcamp, bootcamp_area].sort_by(&:id), Forum::Category.visible_to(user).sort_by(&:id)
+    end
+    [nil, create(:user)].each do |user|
+      refute bootcamp.visible_to?(user)
+      refute bootcamp_area.visible_to?(user)
+      assert_equal [public_category], Forum::Category.visible_to(user).to_a
+    end
+  end
+
+  test "a bootcamp category is restricted and kept out of public_only" do
+    public_category = create :forum_category
+    bootcamp = create :forum_category, audience: :bootcamp
+    bootcamp_area = create :forum_category, parent: bootcamp
+
+    assert_equal [public_category], Forum::Category.public_only.to_a
+    assert public_category.public?
+    assert bootcamp.restricted?
+    assert bootcamp_area.restricted?
+  end
+
+  test "a staff-only category stays hidden from bootcamp attendees" do
+    staff = create :forum_category, :staff_only, audience: :bootcamp
+    attendee = create :user
+    attendee.data.update!(bootcamp_attendee: true)
+
+    refute staff.visible_to?(attendee)
+    assert_empty Forum::Category.visible_to(attendee)
+  end
 end

@@ -144,4 +144,15 @@ class Forum::Thread::SearchTest < ActiveSupport::TestCase
   def create_thread(title, body, category: @ruby)
     Forum::Thread::Create.(@user, category, title, body)
   end
+
+  test "searches the bootcamp category for bootcamp members only" do
+    bootcamp = create :forum_category, audience: :bootcamp
+    create_thread("Bootcamp project help", "My snake game is stuck", category: bootcamp)
+    attendee = create :user
+    attendee.data.update!(bootcamp_attendee: true)
+
+    assert_equal ["Bootcamp project help"], Forum::Thread::Search.("snake game", user: attendee).to_a.map(&:title)
+    assert_empty Forum::Thread::Search.("snake game", user: @user).to_a
+    assert_empty Forum::Thread::Search.("snake game").to_a
+  end
 end

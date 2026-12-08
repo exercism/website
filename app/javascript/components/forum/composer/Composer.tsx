@@ -26,10 +26,10 @@ import {
   updatePost,
 } from '@/utils/forum/api'
 import {
-  loadReplyLayout,
-  saveReplyLayout,
-  type ReplyLayout,
-} from '@/utils/forum/reply-layout'
+  loadComposerLayout,
+  saveComposerLayout,
+  type ComposerLayout,
+} from '@/utils/forum/composer-layout'
 import { LoggedOutError } from '@/utils/forum/errors'
 import { reportError } from '@/utils/forum/report-error'
 import { threadPath } from '@/utils/forum/urls'
@@ -116,8 +116,8 @@ export function Composer({
   )
   const [processing, setProcessing] = useState(false)
   const [showPreview, setShowPreview] = useState(false)
-  const [layout, setLayout] = useState<ReplyLayout>('split')
-  useEffect(() => setLayout(loadReplyLayout()), [])
+  const [layout, setLayout] = useState<ComposerLayout>('split')
+  useEffect(() => setLayout(loadComposerLayout()), [])
   const [problem, setProblem] = useState<Problem | null>(null)
   const draft = useDraft(draftKeyFor(target))
   const threadPage = useThreadPageUpdates()
@@ -362,7 +362,7 @@ export function Composer({
             layout,
             onLayout: (next) => {
               setLayout(next)
-              saveReplyLayout(next)
+              saveComposerLayout(next)
               setShowPreview(false)
             },
             showPreview,

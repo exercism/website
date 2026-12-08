@@ -11,7 +11,7 @@ import {
   DEFAULT_WRITE_WIDTH,
   loadWriteWidth,
   saveWriteWidth,
-} from '@/utils/forum/reply-layout'
+} from '@/utils/forum/composer-layout'
 import styles from './EditorBox.module.css'
 
 const KEYBOARD_STEP = 5

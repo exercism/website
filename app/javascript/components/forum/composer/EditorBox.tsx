@@ -1,5 +1,5 @@
 import React, { type ReactNode } from 'react'
-import type { ReplyLayout } from '@/utils/forum/reply-layout'
+import type { ComposerLayout } from '@/utils/forum/composer-layout'
 import { ActionTip } from '../common/ActionTip'
 import { SplitIcon, TabsIcon } from '../icons'
 import { EditorHalves } from './EditorHalves'
@@ -8,8 +8,8 @@ import editor from './MarkdownEditor.module.css'
 
 // The preview inside the editor's box.
 export interface EditorPreview {
-  layout: ReplyLayout
-  onLayout: (layout: ReplyLayout) => void
+  layout: ComposerLayout
+  onLayout: (layout: ComposerLayout) => void
   // Which tab is open, in the tabs layout and on a narrow screen.
   showPreview: boolean
   onShowPreview: (showPreview: boolean) => void

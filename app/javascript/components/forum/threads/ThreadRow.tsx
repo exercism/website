@@ -19,6 +19,7 @@ interface ThreadRowProps {
   state?: ThreadState
 }
 
+// The whole row is one link, to the thread.
 export function ThreadRow({ thread, state }: ThreadRowProps) {
   const replies = Math.max(thread.postsCount - 1, 0)
   const author = userOrDeleted(thread.author)
@@ -29,63 +30,72 @@ export function ThreadRow({ thread, state }: ThreadRowProps) {
     lastPoster.handle === author.handle ? [author] : [author, lastPoster]
 
   return (
-    <div className={styles.row} role="row" data-thread-id={thread.id}>
-      <div className={styles.main} role="cell">
-        <div className={styles.titleLine}>
-          {thread.isPinned && (
-            <span
-              role="img"
-              aria-label="Pinned"
-              title="Pinned"
-              className={styles.pin}
-            >
-              <PinIcon />
-            </span>
-          )}
-          {thread.isClosed && <span className={styles.flag}>Closed</span>}
-          <Link href={threadPath(thread)} className={styles.title}>
-            {thread.title}
-          </Link>
-          <ThreadStateMarker thread={thread} state={state} />
-        </div>
-        <div className={styles.meta}>
-          <CategoryLabel category={thread.category} />
-          <TrackLabel track={thread.track} />
-          {thread.isResolved && <StatusTag isSolved />}
-          <span className={styles.author}>Started by {author.handle}</span>
-        </div>
-      </div>
-      <div className={styles.people} role="cell">
-        {people.map(({ handle, avatarUrl }) => (
-          <span key={handle} title={handle}>
-            <Avatar src={avatarUrl} className={styles.avatar} />
-            <span className="sr-only">{handle}</span>
-          </span>
-        ))}
-      </div>
-      <div className={styles.stat} role="cell">
-        <span className={styles.statValue}>{formatCount(replies)}</span>
-        <span className={styles.statLabel}>
-          {' '}
-          {replies === 1 ? 'reply' : 'replies'}
-        </span>
-      </div>
-      <div className={styles.stat} role="cell">
-        <span className={styles.statValue}>
-          {formatCount(thread.viewsCount)}
-        </span>
-        <span className={styles.statLabel}>
-          {' '}
-          {thread.viewsCount === 1 ? 'view' : 'views'}
-        </span>
-      </div>
-      <div
-        className={styles.activity}
-        role="cell"
-        title={`Last post by ${lastPoster.handle}`}
+    <li className={styles.item} data-thread-id={thread.id}>
+      <Link
+        href={threadPath(thread, firstUnread(state))}
+        className={styles.row}
       >
-        <RelativeTime iso={thread.lastPostedAt} compact />
-      </div>
-    </div>
+        <div className={styles.main}>
+          <div className={styles.titleLine}>
+            {thread.isPinned && (
+              <span
+                role="img"
+                aria-label="Pinned"
+                title="Pinned"
+                className={styles.pin}
+              >
+                <PinIcon />
+              </span>
+            )}
+            {thread.isClosed && <span className={styles.flag}>Closed</span>}
+            <span className={styles.title}>{thread.title}</span>
+            <ThreadStateMarker state={state} />
+          </div>
+          <div className={styles.meta}>
+            <CategoryLabel category={thread.category} />
+            <TrackLabel track={thread.track} />
+            {thread.isResolved && <StatusTag isSolved />}
+            <span className={styles.author}>Started by {author.handle}</span>
+          </div>
+        </div>
+        <div className={styles.people}>
+          {people.map(({ handle, avatarUrl }) => (
+            <span key={handle} title={handle}>
+              <Avatar src={avatarUrl} className={styles.avatar} />
+              <span className="sr-only">{handle}</span>
+            </span>
+          ))}
+        </div>
+        <div className={styles.stat}>
+          <span className={styles.statValue}>{formatCount(replies)}</span>
+          <span className={styles.statLabel}>
+            {' '}
+            {replies === 1 ? 'reply' : 'replies'}
+          </span>
+        </div>
+        <div className={styles.stat}>
+          <span className={styles.statValue}>
+            {formatCount(thread.viewsCount)}
+          </span>
+          <span className={styles.statLabel}>
+            {' '}
+            {thread.viewsCount === 1 ? 'view' : 'views'}
+          </span>
+        </div>
+        <div
+          className={styles.activity}
+          title={`Last post by ${lastPoster.handle}`}
+        >
+          <RelativeTime iso={thread.lastPostedAt} compact />
+        </div>
+      </Link>
+    </li>
   )
+}
+
+// A thread with unread posts opens at the first of them.
+function firstUnread(state?: ThreadState): number | undefined {
+  return state && !state.isNew && state.unreadCount > 0
+    ? (state.lastReadPostNumber ?? 0) + 1
+    : undefined
 }

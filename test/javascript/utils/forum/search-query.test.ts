@@ -1,7 +1,6 @@
 import {
-  lastWord,
   readField,
-  replaceLastWord,
+  takeFilters,
   toggleValue,
   tokenize,
   writeField,
@@ -61,11 +60,18 @@ describe('search-query', () => {
     )
   })
 
-  it('finds and replaces the last word', () => {
-    expect(lastWord('borrow #rub')).toBe('#rub')
-    expect(lastWord('borrow ')).toBe('')
-    expect(lastWord('')).toBe('')
-    expect(replaceLastWord('borrow #rub', '#ruby')).toBe('borrow #ruby ')
-    expect(replaceLastWord('@al', '@alice')).toBe('@alice ')
+  it('takes the finished filters out of the text', () => {
+    expect(takeFilters('borrow @iHiD track:ru')).toEqual({
+      filters: ['@iHiD'],
+      text: 'borrow track:ru',
+    })
+    expect(takeFilters('#support:account status:later ', true)).toEqual({
+      filters: ['#support:account'],
+      text: 'status:later ',
+    })
+    expect(takeFilters('"two words ')).toEqual({
+      filters: [],
+      text: '"two words ',
+    })
   })
 })

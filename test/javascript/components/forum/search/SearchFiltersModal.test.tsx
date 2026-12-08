@@ -1,11 +1,13 @@
 import React from 'react'
-import { fireEvent, render, screen } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { SearchFiltersModal } from '@/components/forum/search/SearchFiltersModal'
 
 jest.mock('@inertiajs/react', () => ({
   usePage: () => ({ version: 'v1' }),
 }))
-jest.mock('@/hooks/forum/use-viewer', () => ({ useViewer: () => null }))
+jest.mock('@/hooks/forum/use-viewer', () => ({
+  useViewer: () => ({ handle: 'iHiD' }),
+}))
 jest.mock('@/hooks/forum/use-track-exercises', () => ({
   useTrackExercises: () => null,
 }))
@@ -45,14 +47,16 @@ describe('SearchFiltersModal', () => {
   it('searches with the filters and shows the results in the modal', async () => {
     const onClose = jest.fn()
     render(<SearchFiltersModal initialText="mutex" onClose={onClose} />)
-    fireEvent.click(await screen.findByLabelText('Titles only'))
-    fireEvent.click(screen.getByRole('button', { name: 'Search' }))
+    fireEvent.click(await screen.findByLabelText('Threads I started'))
 
-    expect(await screen.findByText('Threads 1')).toBeInTheDocument()
-    expect(fetched).toHaveBeenLastCalledWith(
-      '/forum/search?q=mutex+in%3Atitle',
-      expect.anything()
+    // It searches again by itself.
+    await waitFor(() =>
+      expect(fetched).toHaveBeenLastCalledWith(
+        '/forum/search?q=in%3Astarted+mutex',
+        expect.anything()
+      )
     )
+    expect(await screen.findByText('Threads 1')).toBeInTheDocument()
     expect(screen.getByText('2 results')).toBeInTheDocument()
     expect(onClose).not.toHaveBeenCalled()
 
@@ -63,30 +67,65 @@ describe('SearchFiltersModal', () => {
     expect(onClose).toHaveBeenCalled()
   })
 
-  it('can open with results, and go back to the filters', async () => {
+  it('offers to try again when the results fail to load', async () => {
+    const succeed = fetched.getMockImplementation()
+    fetched.mockImplementation(async (path: string) =>
+      path.includes('q=') ? { ok: false, status: 429 } : succeed?.(path)
+    )
+    render(<SearchFiltersModal initialText="mutex" onClose={jest.fn()} />)
+    const retry = await screen.findByRole('button', { name: 'Try again' })
+
+    fetched.mockImplementation(succeed)
+    fireEvent.click(retry)
+
+    expect(await screen.findByText('Threads 1')).toBeInTheDocument()
+    expect(screen.queryByRole('alert')).toBeNull()
+  })
+
+  it('shows the filters as bubbles, which the fields follow', async () => {
     render(
       <SearchFiltersModal
-        initialText="nothing"
-        showResults
+        initialText="#bugs @alice mutex"
+        thisCategory="#bugs"
         onClose={jest.fn()}
       />
     )
+    const handle = await screen.findByLabelText('Posted by')
+    expect(screen.getByText('This category')).toBeInTheDocument()
+    expect(screen.getByLabelText('Search for')).toHaveValue('mutex')
+    expect(handle).toHaveValue('alice')
 
-    expect(await screen.findByText(/Nothing matched/)).toBeInTheDocument()
-    fireEvent.click(screen.getByRole('button', { name: 'Change filters' }))
-    expect(await screen.findByLabelText('Titles only')).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Remove @alice' }))
+    expect(handle).toHaveValue('')
+
+    fireEvent.change(handle, { target: { value: 'bob' } })
+    expect(screen.getByText('@bob')).toBeInTheDocument()
+  })
+
+  it('opens the filters in a drawer, and keeps the results', async () => {
+    render(<SearchFiltersModal initialText="nothing" onClose={jest.fn()} />)
+
+    expect(await screen.findByText('No matches found')).toBeInTheDocument()
+    const button = screen.getByRole('button', { name: 'Filters' })
+    expect(button).toHaveAttribute('aria-expanded', 'false')
+    fireEvent.click(button)
+
+    expect(button).toHaveAttribute('aria-expanded', 'true')
+    expect(screen.getByText('No matches found')).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Search' }))
+    expect(button).toHaveAttribute('aria-expanded', 'false')
   })
 
   it('clears the text and the results with the X', async () => {
-    render(
-      <SearchFiltersModal initialText="mutex" showResults onClose={jest.fn()} />
-    )
+    render(<SearchFiltersModal initialText="mutex" onClose={jest.fn()} />)
     await screen.findByText('Threads 1')
 
     fireEvent.click(screen.getByRole('button', { name: 'Clear the search' }))
 
     expect(screen.getByLabelText('Search for')).toHaveValue('')
     expect(screen.queryByText('Threads 1')).toBeNull()
-    expect(await screen.findByLabelText('Titles only')).toBeInTheDocument()
+    expect(
+      await screen.findByLabelText('Threads I started')
+    ).toBeInTheDocument()
   })
 })

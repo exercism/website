@@ -36,10 +36,12 @@ export interface SearchState {
   page: number
   totalPages: number
   loading: boolean
+  // The last request failed.
+  failed: boolean
 }
 
-// The results of a search, a page at a time. If they can't load, the browser goes
-// to the search page.
+// The results of a search, a page at a time. The last results stay until the next
+// ones arrive.
 export function useSearchResults(version: string | null) {
   const [state, setState] = useState<SearchState | null>(null)
   // Only the latest request may change the results.
@@ -48,18 +50,17 @@ export function useSearchResults(version: string | null) {
   const load = (q: string, page: number) => {
     const request = ++latest.current
     const path = withPage(searchPath({ q }), page)
-    setState((current) =>
-      page > 1 && current
-        ? { ...current, loading: true }
-        : {
-            q,
-            results: [],
-            totalCount: 0,
-            page: 1,
-            totalPages: 1,
-            loading: true,
-          }
-    )
+    setState((current) => ({
+      ...(current ?? {
+        q,
+        results: [],
+        totalCount: 0,
+        page: 1,
+        totalPages: 1,
+      }),
+      loading: true,
+      failed: false,
+    }))
     fetchSearchProps(path, ['results'], version)
       .then(({ results }) => {
         if (request !== latest.current) {
@@ -75,11 +76,14 @@ export function useSearchResults(version: string | null) {
           page,
           totalPages: results?.meta.totalPages ?? 1,
           loading: false,
+          failed: false,
         }))
       })
       .catch(() => {
         if (request === latest.current) {
-          window.location.assign(path)
+          setState(
+            (current) => current && { ...current, loading: false, failed: true }
+          )
         }
       })
   }

@@ -6,13 +6,13 @@ import {
   categoryChoices,
   type SelectChoice,
 } from '@/components/forum/common/ForumSelect'
-import { useTrackExercises } from '@/hooks/forum/use-track-exercises'
 import {
   readField,
   toggleValue,
   writeField,
   type SearchField,
 } from '@/utils/forum/search-query'
+import { ExerciseSelect } from '../composer/ExerciseSelect'
 import fields from '../common/Fields.module.css'
 import styles from './AdvancedSearch.module.css'
 
@@ -43,24 +43,15 @@ const ORDERS: SelectChoice<string>[] = [
   { value: 'views', label: 'Most viewed' },
 ]
 
-// Where to look, for everyone and for signed-in people.
-const WHERE: { field: SearchField; value: string; label: string }[] = [
-  { field: 'in', value: 'title', label: 'Titles only' },
-  { field: 'in', value: 'first', label: 'Opening posts' },
-  { field: 'in', value: 'replies', label: 'Replies' },
-  { field: 'in', value: 'pinned', label: 'Pinned threads' },
-  { field: 'with', value: 'images', label: 'Posts with images' },
-]
-const PERSONAL: { value: string; label: string }[] = [
+// The values of "in:" for a signed-in person's own threads.
+const YOUR_THREADS: { value: string; label: string }[] = [
   { value: 'posted', label: 'Threads I posted in' },
   { value: 'started', label: 'Threads I started' },
-  { value: 'likes', label: 'Posts I liked' },
-  { value: 'watching', label: 'Threads I am watching' },
-  { value: 'unseen', label: 'Unread threads' },
+  { value: 'watching', label: "Threads I'm watching" },
 ]
 
-// The advanced search panel: a field for each filter that the search box
-// understands. It writes into the box's text, so the URL only ever holds q.
+// The advanced search panel: fields for the common filters. The box
+// understands more of them. It writes into the box's text, so the URL only ever holds q.
 export function AdvancedSearch({
   value,
   onChange,
@@ -73,9 +64,6 @@ export function AdvancedSearch({
   const set = (field: SearchField, next: string) =>
     onChange(writeField(value, field, next ? [next] : []))
   const track = first('track')
-  const exercises = useTrackExercises(
-    track && track !== 'general' ? track : null
-  )
 
   return (
     <div className={`${styles.panel} ${fields.compact}`}>
@@ -109,22 +97,18 @@ export function AdvancedSearch({
           }}
         />
       </div>
-      {exercises && exercises.length > 0 && (
-        <div>
-          <div className={styles.label} aria-hidden="true">
-            Exercise
-          </div>
-          <ForumSelect<string>
-            ariaLabel="Exercise"
-            choices={[
-              { value: '', label: 'Any exercise' },
-              ...exercises.map((e) => ({ value: e.slug, label: e.title })),
-            ]}
-            value={first('exercise')}
-            onChange={(next) => set('exercise', next)}
-          />
+      <div>
+        <div className={styles.label} aria-hidden="true">
+          Exercise
         </div>
-      )}
+        <ExerciseSelect
+          ariaLabel="Exercise"
+          noneLabel="Any exercise"
+          trackSlug={track && track !== 'general' ? track : null}
+          value={first('exercise') || null}
+          onChange={(slug) => set('exercise', slug ?? '')}
+        />
+      </div>
       <div>
         <label htmlFor={`${id}-user`} className={styles.label}>
           Posted by
@@ -215,57 +199,31 @@ export function AdvancedSearch({
           }
         />
       </div>
-      <div role="group" aria-label="Look in" className={styles.options}>
-        <div
-          className={`${styles.label} ${styles.optionsLabel}`}
-          aria-hidden="true"
-        >
-          Look in
-        </div>
-        {WHERE.map((option) => (
-          <Option
-            key={`${option.field}:${option.value}`}
-            label={option.label}
-            checked={readField(value, option.field).includes(option.value)}
-            onChange={(on) =>
-              onChange(toggleValue(value, option.field, option.value, on))
-            }
-          />
-        ))}
-        {signedIn &&
-          PERSONAL.map((option) => (
-            <Option
-              key={option.value}
-              label={option.label}
-              checked={readField(value, 'in').includes(option.value)}
-              onChange={(on) =>
-                onChange(toggleValue(value, 'in', option.value, on))
-              }
-            />
+      {signedIn && (
+        <div role="group" aria-label="Your threads" className={styles.options}>
+          <div
+            className={`${styles.label} ${styles.optionsLabel}`}
+            aria-hidden="true"
+          >
+            Your threads
+          </div>
+          {YOUR_THREADS.map((option) => (
+            <label key={option.value} className={styles.checkbox}>
+              <input
+                type="checkbox"
+                checked={readField(value, 'in').includes(option.value)}
+                onChange={(event) =>
+                  onChange(
+                    toggleValue(value, 'in', option.value, event.target.checked)
+                  )
+                }
+              />
+              {option.label}
+            </label>
           ))}
-      </div>
+        </div>
+      )}
     </div>
-  )
-}
-
-function Option({
-  label,
-  checked,
-  onChange,
-}: {
-  label: string
-  checked: boolean
-  onChange: (checked: boolean) => void
-}) {
-  return (
-    <label className={styles.checkbox}>
-      <input
-        type="checkbox"
-        checked={checked}
-        onChange={(event) => onChange(event.target.checked)}
-      />
-      {label}
-    </label>
   )
 }
 

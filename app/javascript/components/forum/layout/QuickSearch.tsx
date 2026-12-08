@@ -6,205 +6,176 @@ import React, {
   type FormEvent,
   type KeyboardEvent,
 } from 'react'
-import { router } from '@inertiajs/react'
 import type { QuickSearchResult } from '@/components/forum/types'
 import { fetchQuickSearch } from '@/utils/forum/api'
-import { jumpToPost } from '@/utils/forum/jump-to-post'
-import { isPlainLeftClick } from '@/utils/forum/plain-click'
-import { searchPosts } from '@/utils/forum/search-posts'
-import { replaceLastWord } from '@/utils/forum/search-query'
+import { readField, takeFilters } from '@/utils/forum/search-query'
 import { searchPath } from '@/utils/forum/urls'
-import {
-  CheckIcon,
-  CloseIcon,
-  MessagesIcon,
-  SearchIcon,
-  SlidersIcon,
-} from '../icons'
+import { CloseIcon, SearchIcon, SlidersIcon } from '../icons'
+import { removesBubble, SearchBubbles } from '../search/SearchBubbles'
+import { FilterFields } from '../search/FilterFields'
 import { SearchFiltersModal } from '../search/SearchFiltersModal'
-import type { SearchScope } from './use-search-scopes'
+import type { SearchScope } from './use-search-scope'
 import styles from './QuickSearch.module.css'
 
 const DEBOUNCE_MS = 250
-const NO_SCOPES: SearchScope[] = []
+// The end of the text, when it starts a filter that has values to offer.
+const STARTED_FILTER = /(?:^|\s)(#[\w:-]*|@[\w.-]*|tracks?:[\w+#.-]*)$/i
 
-type Item =
-  | { kind: 'thread'; key: string; label: string; detail: string; path: string }
-  | { kind: 'suggestion'; key: string; label: string; insert: string }
-  | { kind: 'post'; key: string; label: string; detail: string; number: number }
-  | { kind: 'scope'; key: string; label: string; scope: SearchScope }
+type Suggestion = QuickSearchResult['suggestions'][number]
 
 /**
- * The forum's search box. Clicking it offers places to search in, such as the
- * thread being read or its category. Choosing one keeps the search to it. The
- * thread being read, or the list's category, is already chosen. As someone types, it lists a
- * few matching threads (or posts, when searching in a thread), and after "#",
- * "@" or "track:" it offers the values that fit. Enter shows all the
- * results in a modal.
+ * The forum's search box. Enter and the search icon show the results in a modal.
+ * The filters are bubbles before the text. In a category or a thread it starts
+ * with "This category", and removing that searches every thread. A filter typed
+ * in the box, such as "@iHiD", becomes a bubble at the next space. After "#", "@"
+ * or "track:", it offers the values that fit. The filters icon opens fields that
+ * add and remove bubbles.
  */
-export function QuickSearch({
-  scopes = NO_SCOPES,
-}: {
-  scopes?: SearchScope[]
-}) {
+export function QuickSearch({ scope = null }: { scope?: SearchScope | null }) {
   const [text, setText] = useState('')
-  const [scopeKey, setScopeKey] = useState<string | null>(null)
-  // The first place is where the reader is: the thread, or the list's category. It
-  // is searched until another is chosen. A place chosen on another page is
-  // forgotten, as it isn't offered here.
-  const all = scopes.find(({ kind }) => kind === 'all')
-  const scope = scopes.find(({ key }) => key === scopeKey) ?? scopes[0]
-  const inThread = scope?.kind === 'thread'
-  // The text with the place's filter, for the server.
-  const query =
-    scope?.kind === 'category' || scope?.kind === 'track'
-      ? `${scope.filter} ${text}`
-      : text
-  const [result, setResult] = useState<QuickSearchResult | null>(null)
+  // The filters that were typed or chosen.
+  const [filters, setFilters] = useState<string[]>([])
+  const [removedCategory, setRemovedCategory] = useState<string | null>(null)
+  // Another category takes the place of the one being read.
+  const category =
+    scope && scope.key !== removedCategory && !filters.some(isCategory)
+      ? scope
+      : null
+  const bubbles = category ? [category.filter, ...filters] : filters
+  const query = [...bubbles, text].join(' ').trim()
+  const hasQuery = text.trim() !== '' || filters.length > 0
+  const startedFilter = STARTED_FILTER.exec(text)?.[1]
+  const [suggestions, setSuggestions] = useState<Suggestion[]>([])
   const [open, setOpen] = useState(false)
-  // The modal, with the filters or with the results.
-  const [modal, setModal] = useState<'filters' | 'results' | null>(null)
+  // The fields for the filters, in a popover under the box.
+  const [showFilters, setShowFilters] = useState(false)
+  // The search whose results the modal shows.
+  const [searched, setSearched] = useState<string | null>(null)
   const [active, setActive] = useState(-1)
   const listId = useId()
   const root = useRef<HTMLFormElement>(null)
   const input = useRef<HTMLInputElement>(null)
-  // Only the latest request may set the result, as replies can arrive late.
-  const latest = useRef(0)
 
   useEffect(() => {
-    const trimmed = text.trim()
-    // One letter finds too much. A lone # or @ starts a list of values.
-    // A thread's posts are searched here in the browser.
-    if (inThread || (trimmed.length < 2 && !/^[#@]/.test(trimmed))) {
-      latest.current += 1
-      setResult(null)
+    if (!startedFilter) {
+      setSuggestions([])
       return
     }
-    const request = ++latest.current
+    // A reply that arrives after more typing is ignored.
+    let live = true
+    const show = (found: Suggestion[]) => {
+      if (live) {
+        setSuggestions(found)
+        setActive(-1)
+      }
+    }
     const timer = setTimeout(() => {
-      fetchQuickSearch(query)
-        .then((fetched) => {
-          if (request === latest.current) {
-            setResult(fetched)
-            setActive(-1)
-          }
-        })
-        .catch(() => {
-          if (request === latest.current) {
-            setResult(null)
-          }
-        })
+      fetchQuickSearch(startedFilter)
+        .then((result) => show(result.suggestions))
+        .catch(() => show([]))
     }, DEBOUNCE_MS)
-    return () => clearTimeout(timer)
-  }, [text, query, inThread])
+    return () => {
+      live = false
+      clearTimeout(timer)
+    }
+  }, [startedFilter])
 
   useEffect(() => {
-    if (!open) {
+    if (!open && !showFilters) {
       return
     }
     const close = (event: MouseEvent) => {
       if (!root.current?.contains(event.target as Node)) {
         setOpen(false)
+        setShowFilters(false)
       }
     }
     document.addEventListener('mousedown', close)
     return () => document.removeEventListener('mousedown', close)
-  }, [open])
+  }, [open, showFilters])
 
-  const scopeItems: Item[] = scopes.map((s) => ({
-    kind: 'scope',
-    key: s.key,
-    label: s.label,
-    scope: s,
-  }))
-  const postItems: Item[] =
-    scope?.kind === 'thread'
-      ? searchPosts(scope.posts, text).map((match) => ({
-          kind: 'post',
-          key: `post-${match.number}`,
-          label: match.excerpt,
-          detail: `${match.handle}, post ${match.number}`,
-          number: match.number,
-        }))
-      : []
-  const resultItems: Item[] = result
-    ? [
-        ...result.suggestions.map((s) => ({
-          kind: 'suggestion' as const,
-          key: s.insert,
-          label: s.label,
-          insert: s.insert,
-        })),
-        ...result.threads.map((t) => ({
-          kind: 'thread' as const,
-          key: `thread-result-${t.id}`,
-          label: t.title,
-          detail: t.isResolved ? `${t.category}, solved` : t.category,
-          path: t.path,
-        })),
-      ]
-    : []
-  const items = [...scopeItems, ...postItems, ...resultItems]
-  const hasText = text.trim() !== ''
-  // Threads are searched on the server, so there is no answer until it replies.
-  const hasNoMatches =
-    hasText &&
-    (inThread
-      ? postItems.length === 0
-      : result !== null && resultItems.length === 0)
-  // Where the search is kept to. It stays in the box while someone types.
-  const prefix =
-    scope?.kind === 'thread'
-      ? 'this thread'
-      : scope?.kind === 'category' || scope?.kind === 'track'
-      ? scope.label
-      : 'all threads'
-  const showList = open && (hasText || scopes.length > 0)
+  const showList = open && !showFilters && suggestions.length > 0
 
-  const choose = (item: Item) => {
-    if (item.kind === 'scope') {
-      // Choosing the chosen place goes back to the whole forum.
-      setScopeKey((item.scope === scope && all ? all : item.scope).key)
-      setActive(-1)
-      input.current?.focus()
-    } else if (item.kind === 'post') {
-      setOpen(false)
-      jumpToPost(item.number)
-    } else if (item.kind === 'suggestion') {
-      setText(replaceLastWord(text, item.insert))
-      input.current?.focus()
-    } else {
-      setOpen(false)
-      router.visit(item.path)
+  const addFilters = (added: string[]) =>
+    setFilters((current) => [...new Set([...current, ...added])])
+
+  const changeText = (next: string) => {
+    const taken = takeFilters(next)
+    addFilters(taken.filters)
+    setText(taken.text)
+    setActive(-1)
+    setOpen(true)
+    setShowFilters(false)
+  }
+
+  // The fields give back the whole search. The category being read stays the
+  // page's own bubble.
+  const changeQuery = (next: string) => {
+    const taken = takeFilters(next, true)
+    if (scope) {
+      const isKept = taken.filters.includes(scope.filter)
+      setRemovedCategory(isKept ? null : scope.key)
     }
+    setFilters(taken.filters.filter((filter) => filter !== scope?.filter))
+    setText(taken.text)
+  }
+
+  const removeBubble = (bubble: string) => {
+    if (bubble === category?.filter) {
+      setRemovedCategory(category.key)
+    } else {
+      setFilters((current) => current.filter((filter) => filter !== bubble))
+    }
+    setActive(-1)
+    input.current?.focus()
+  }
+
+  // The suggestion's bubble takes the place of the word being typed.
+  const choose = ({ insert }: Suggestion) => {
+    setActive(-1)
+    addFilters([insert])
+    setText(text.replace(/\S*$/, ''))
+    input.current?.focus()
+  }
+
+  const showResults = () => {
+    setOpen(false)
+    if (!hasQuery) {
+      setShowFilters(true)
+      return
+    }
+    // A filter at the end of the text is finished too.
+    const taken = takeFilters(text, true)
+    addFilters(taken.filters)
+    setText(taken.text)
+    setShowFilters(false)
+    setSearched(query)
   }
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
-    if (active >= 0 && items[active]) {
-      choose(items[active])
-      return
+    if (showList && suggestions[active]) {
+      choose(suggestions[active])
+    } else {
+      showResults()
     }
-    if (inThread) {
-      if (postItems[0]) {
-        choose(postItems[0])
-      }
-      return
-    }
-    setOpen(false)
-    setModal(hasText ? 'results' : 'filters')
   }
 
   const handleKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
     if (event.key === 'Escape') {
       setOpen(false)
-    } else if (event.key === 'ArrowDown' && items.length > 0) {
+      setShowFilters(false)
+    } else if (event.key === 'ArrowDown' && showList) {
       event.preventDefault()
-      setOpen(true)
-      setActive((active + 1) % items.length)
-    } else if (event.key === 'ArrowUp' && items.length > 0) {
+      setActive((active + 1) % suggestions.length)
+    } else if (event.key === 'ArrowUp' && showList) {
       event.preventDefault()
-      setActive((active - 1 + items.length) % items.length)
+      setActive(
+        (Math.max(active, 0) - 1 + suggestions.length) % suggestions.length
+      )
+    } else if (removesBubble(event) && bubbles.length > 0) {
+      event.preventDefault()
+      removeBubble(bubbles[bubbles.length - 1])
     }
   }
 
@@ -222,16 +193,25 @@ export function QuickSearch({
           Search the forum
         </label>
         <div className={styles.box}>
-          <SearchIcon className={styles.searchIcon} />
-          <label htmlFor="forum-search" aria-hidden="true">
-            <span>Search in {prefix}</span>:
-          </label>
-
+          <button
+            type="submit"
+            className={styles.submit}
+            title="Search"
+            aria-label="Search"
+          >
+            <SearchIcon />
+          </button>
+          <SearchBubbles
+            className={styles.bubbles}
+            filters={bubbles}
+            thisCategory={scope?.filter}
+            onRemove={removeBubble}
+          />
           <input
             id="forum-search"
             name="q"
             type="search"
-            placeholder={placeholderFor(scope)}
+            placeholder={bubbles.length > 0 ? 'Search' : 'Search all threads'}
             autoComplete="off"
             role="combobox"
             aria-expanded={showList}
@@ -242,23 +222,20 @@ export function QuickSearch({
             }
             ref={input}
             value={text}
-            onChange={(event) => {
-              setText(event.target.value)
-              setActive(-1)
-              setOpen(true)
-            }}
+            onChange={(event) => changeText(event.target.value)}
             onFocus={() => setOpen(true)}
             onClick={() => setOpen(true)}
             onKeyDown={handleKeyDown}
           />
           <div className={styles.buttons}>
-            {text !== '' && (
+            {(text !== '' || filters.length > 0) && (
               <button
                 type="button"
                 title="Clear the search"
                 aria-label="Clear the search"
                 onClick={() => {
                   setText('')
+                  setFilters([])
                   setActive(-1)
                   input.current?.focus()
                 }}
@@ -268,12 +245,12 @@ export function QuickSearch({
             )}
             <button
               type="button"
-              title="Search with filters"
-              aria-label="Search with filters"
-              aria-haspopup="dialog"
+              title="Filters"
+              aria-label="Filters"
+              aria-expanded={showFilters}
               onClick={() => {
                 setOpen(false)
-                setModal('filters')
+                setShowFilters(!showFilters)
               }}
             >
               <SlidersIcon />
@@ -281,107 +258,56 @@ export function QuickSearch({
           </div>
         </div>
         {showList && (
-          <div className={styles.dropdown}>
-            {hasNoMatches && (
-              <p role="status" className={styles.none}>
-                {inThread
-                  ? 'No posts on this page match.'
-                  : 'No threads match.'}
-              </p>
-            )}
-            <ul id={listId} role="listbox" className={styles.list}>
-              {items.map((item, index) => (
-                <li
-                  key={item.key}
-                  id={`${listId}-${index}`}
-                  role="option"
-                  aria-selected={index === active}
-                  className={index === active ? styles.active : undefined}
-                  onMouseDown={(event) => event.preventDefault()}
-                  onClick={() => choose(item)}
-                >
-                  {item.kind === 'scope' ? (
-                    <ScopeLabel
-                      scope={item.scope}
-                      isChosen={item.scope === scope}
-                    />
-                  ) : (
-                    <span className={styles.label}>{item.label}</span>
-                  )}
-                  {(item.kind === 'thread' || item.kind === 'post') && (
-                    <span className={styles.detail}>{item.detail}</span>
-                  )}
-                </li>
-              ))}
-            </ul>
-            {hasText && (
-              <a
-                href={searchPath({ q: query.trim() })}
-                className={styles.all}
-                onClick={(event) => {
-                  if (isPlainLeftClick(event)) {
-                    event.preventDefault()
-                    setOpen(false)
-                    setModal('results')
-                  }
-                }}
+          <ul id={listId} role="listbox" className={styles.dropdown}>
+            {suggestions.map(({ insert, label }, index) => (
+              <li
+                key={insert}
+                id={`${listId}-${index}`}
+                role="option"
+                aria-selected={index === active}
+                className={index === active ? styles.active : undefined}
+                onMouseDown={(event) => event.preventDefault()}
+                onClick={() => choose({ insert, label } as Suggestion)}
               >
-                {inThread
-                  ? 'Search all threads'
-                  : 'See all results, with filters'}
-              </a>
-            )}
+                {label}
+              </li>
+            ))}
+          </ul>
+        )}
+        {showFilters && (
+          <div className={styles.popover} role="group" aria-label="Filters">
+            <div className={styles.fields}>
+              <FilterFields value={query} onChange={changeQuery} />
+            </div>
+            <footer className={styles.footer}>
+              <button
+                type="button"
+                className="btn-default btn-s"
+                onClick={() => changeQuery('')}
+              >
+                Clear
+              </button>
+              <button
+                type="submit"
+                className="btn-primary btn-s"
+                disabled={!hasQuery}
+              >
+                Search
+              </button>
+            </footer>
           </div>
         )}
       </form>
       {/* Outside the form, as it has a form of its own. */}
-      {modal && (
+      {searched !== null && (
         <SearchFiltersModal
-          initialText={inThread ? text : query.trim()}
-          showResults={modal === 'results'}
-          onClose={() => setModal(null)}
+          initialText={searched}
+          thisCategory={scope?.filter}
+          onClose={() => setSearched(null)}
         />
       )}
     </>
   )
 }
 
-// Only a phone shows it, as there is no room for the prefix.
-function placeholderFor(scope?: SearchScope): string {
-  switch (scope?.kind) {
-    case 'thread':
-      return 'Search in this thread'
-    case 'category':
-    case 'track':
-      return `Search in ${scope.label}`
-    default:
-      return 'Search all threads'
-  }
-}
-
-// "in ■ Programming", with a tick when the search is kept to it.
-function ScopeLabel({
-  scope,
-  isChosen,
-}: {
-  scope: SearchScope
-  isChosen: boolean
-}) {
-  return (
-    <span className={`${styles.scope} ${isChosen ? styles.chosen : ''}`}>
-      <SearchIcon className={styles.scopeIcon} />
-      <span className={styles.in}>in</span>
-      {(scope.kind === 'thread' || scope.kind === 'all') && (
-        <MessagesIcon className={styles.scopeIcon} />
-      )}
-      {scope.kind === 'category' && (
-        <span className={`${styles.square} ${scope.toneClass}`} />
-      )}
-      {scope.kind === 'track' && (
-        <img src={scope.iconUrl} alt="" className={styles.trackIcon} />
-      )}
-      <span className={styles.label}>{scope.label}</span>
-      {isChosen && <CheckIcon className={styles.tick} />}
-    </span>
-  )
-}
+const isCategory = (filter: string) => readField(filter, 'category').length > 0

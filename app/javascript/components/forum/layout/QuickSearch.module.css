@@ -5,7 +5,7 @@
     max-width: 470px;
 }
 
-/* The icon, where the search is kept to, the text and the buttons, in one box. */
+/* The icon, the filters' bubbles, the text and the buttons, in one box. */
 .box {
     display: flex;
     align-items: center;
@@ -21,34 +21,10 @@
         box-shadow: 0 0 0 3px var(--c-prominent-link-bg);
     }
 
-    /* "Search in this thread:", which a phone has no room for. */
-    label {
-        display: none;
-        flex-shrink: 0;
-        max-width: 60%;
-        margin-inline-end: 6px;
-        font-weight: 500;
-        /* Room for the tails of letters such as g. */
-        line-height: 1.6;
-        white-space: nowrap;
-        color: var(--textColor1);
-        cursor: text;
-
-        span {
-            min-width: 0;
-            overflow: hidden;
-            text-overflow: ellipsis;
-        }
-
-        @media (min-width: 720px) {
-            display: flex;
-        }
-    }
-
     /* The classes are repeated to win over the site's input styles. */
     &.box.box input {
         flex: 1;
-        min-width: 0;
+        min-width: 80px;
         height: 100%;
         padding: 0;
         appearance: none;
@@ -62,21 +38,37 @@
             display: none;
         }
     }
+}
 
-    @media (min-width: 720px) {
-        input::placeholder {
-            color: transparent !important;
-        }
+/* The search icon, before the bubbles. */
+.submit {
+    flex-shrink: 0;
+    display: grid;
+    place-items: center;
+    width: 28px;
+    height: 28px;
+    margin-inline: -5px 5px;
+    border-radius: 6px;
+    color: var(--textColor6);
+
+    svg {
+        width: 18px;
+        height: 18px;
+    }
+
+    &:hover,
+    &:focus-visible {
+        background: var(--backgroundColorD);
+        color: var(--colorPurpleToBrightPurple);
+        outline: none;
     }
 }
 
-.searchIcon {
-    flex-shrink: 0;
-    width: 18px;
-    height: 18px;
-    margin-inline-end: 10px;
-    color: var(--textColor6);
-    pointer-events: none;
+/* With too many filters to fit, they scroll. */
+.bubbles {
+    max-width: 65%;
+    overflow-x: auto;
+    scrollbar-width: none;
 }
 
 /* Clear, when there is text, and the filters, at the end of the box. */
@@ -100,7 +92,8 @@
     }
 
     button:hover,
-    button:focus-visible {
+    button:focus-visible,
+    button[aria-expanded="true"] {
         background: var(--backgroundColorD);
         color: var(--colorPurpleToBrightPurple);
         outline: none;
@@ -127,71 +120,15 @@
     }
 }
 
-/* "in ■ Programming": somewhere to search in. */
-.scope {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    min-width: 0;
-    font-weight: 500;
-}
-
-.scopeIcon {
-    flex-shrink: 0;
-    width: 16px;
-    height: 16px;
-    color: var(--textColor6);
-}
-
-.in {
-    font-weight: 400;
-    color: var(--textColor6);
-}
-
-.square {
-    flex-shrink: 0;
-    width: 10px;
-    height: 10px;
-    border-radius: 2px;
-    background: var(--tone);
-}
-
-.trackIcon {
-    flex-shrink: 0;
-    width: 18px;
-    height: 18px;
-}
-
-.chosen,
-.chosen .in,
-.chosen .scopeIcon,
-.tick {
-    color: var(--colorPurpleToBrightPurple);
-}
-
-.tick {
-    flex-shrink: 0;
-    width: 16px;
-    height: 16px;
-    margin-inline-start: auto;
-}
-
-/* First in the dropdown, above the places to search in. */
-.none {
-    padding: 12px 14px;
-    background: var(--forum-disabled);
-    font-size: 14px;
-    font-weight: 600;
-    color: var(--textColor5);
-}
-
-.list li {
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
+.dropdown li {
     padding: 8px 14px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
     cursor: pointer;
     font-size: 14px;
+    /* Room for the tails of letters such as g. */
+    line-height: 1.5;
     color: var(--textColor2);
 
     &:hover,
@@ -200,29 +137,56 @@
     }
 }
 
-.label {
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-    /* Room for the tails of letters such as g. */
-    line-height: 1.5;
-}
+/* The filters, under the box, with a point towards their icon. */
+.popover {
+    position: absolute;
+    z-index: 30;
+    inset-inline-start: 0;
+    top: calc(100% + 10px);
+    width: calc(100vw - 32px);
+    background: var(--backgroundColorA);
+    border: 1px solid var(--borderColor7);
+    border-radius: 12px;
+    box-shadow: 0 12px 32px rgba(79, 72, 160, 0.18);
 
-.detail {
-    font-size: 13px;
-    line-height: 1.5;
-    color: var(--textColor6);
-}
+    @media (min-width: 720px) {
+        inset-inline: auto 0;
+        width: min(720px, calc(100vw - 64px));
 
-.all {
-    display: block;
-    padding: 10px 14px;
-    font-size: 14px;
-    font-weight: 500;
-    color: var(--colorPurpleToBrightPurple);
-    border-top: 1px solid var(--borderColor7);
-
-    &:hover {
-        background: var(--backgroundColorD);
+        &::before {
+            content: "";
+            position: absolute;
+            top: -7px;
+            inset-inline-end: 14px;
+            width: 12px;
+            height: 12px;
+            border: 1px solid var(--borderColor7);
+            border-width: 1px 0 0 1px;
+            background: var(--backgroundColorA);
+            transform: rotate(45deg);
+        }
     }
+}
+
+.fields {
+    padding: 16px 20px;
+
+    > div {
+        padding-top: 0;
+        border-top: 0;
+    }
+
+    /* With fewer columns it is taller than the screen, so it scrolls. */
+    @media (max-width: 999px) {
+        max-height: calc(100dvh - 260px);
+        overflow-y: auto;
+    }
+}
+
+.footer {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    padding: 12px 20px;
+    border-top: 1px solid var(--borderColor7);
 }

@@ -4,6 +4,11 @@
     background: var(--backgroundColorA);
     border: 1px solid var(--borderColor7);
     border-radius: 12px;
+    overflow: hidden;
+
+    li + li {
+        border-top: 1px solid var(--borderColor7);
+    }
 }
 
 .result {
@@ -11,10 +16,20 @@
     flex-direction: column;
     gap: 6px;
     padding: 16px;
-    border-bottom: 1px solid var(--borderColor7);
 
-    &:last-child {
-        border-bottom: 0;
+    &:hover,
+    &:focus-visible {
+        /* Lighter than the tags, so they still show. */
+        background: color-mix(
+            in srgb,
+            var(--backgroundColorD) 45%,
+            transparent
+        );
+        outline: none;
+
+        .title {
+            color: var(--colorPurpleToBrightPurple);
+        }
     }
 }
 
@@ -22,10 +37,7 @@
     overflow-wrap: anywhere;
     font-weight: 600;
     font-size: 16px;
-
-    &:hover {
-        color: var(--colorPurpleToBrightPurple);
-    }
+    color: var(--textColor1);
 }
 
 .meta {

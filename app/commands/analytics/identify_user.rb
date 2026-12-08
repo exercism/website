@@ -21,6 +21,7 @@ class Analytics::IdentifyUser
   def call
     return unless Analytics.client
     return unless user
+    return if user.ghost? || user.system?
 
     # PostHog would otherwise resolve the location of our servers.
     Analytics.client.identify(

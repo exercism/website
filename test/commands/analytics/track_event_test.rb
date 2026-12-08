@@ -26,6 +26,24 @@ class Analytics::TrackEventTest < ActiveSupport::TestCase
     Analytics::TrackEvent.(user, "payment_prompt_shown", properties: { trigger: "beg_modal" })
   end
 
+  test "sends nothing for the ghost user" do
+    ghost = create :user, :ghost
+
+    client.expects(:capture).never
+    Analytics::DetermineActivityProperties.expects(:call).never
+
+    Analytics::TrackEvent.(ghost, "site_visited", snapshot_activity: true, set_person_properties: true)
+  end
+
+  test "sends nothing for the system user" do
+    system_user = create :user, :system
+
+    client.expects(:capture).never
+    Analytics::DetermineActivityProperties.expects(:call).never
+
+    Analytics::TrackEvent.(system_user, "site_visited", snapshot_activity: true, set_person_properties: true)
+  end
+
   test "records the membership type" do
     insider = create :user, insiders_status: :active
     lifetime_insider = create :user, insiders_status: :active_lifetime

@@ -21,6 +21,8 @@ class Forum::DiscourseImport::RunTest < ActiveSupport::TestCase
     insert_discourse_category!(5, "programming")
     insert_discourse_category!(10, "ruby", parent_category_id: 5)
     insert_discourse_category!(661, "bootcamp")
+    insert_discourse_category!(662, "level-1", parent_category_id: 661)
+    insert_discourse_category!(7, "staff")
   end
 
   test "imports a topic as a thread with the topic's id, slug and post numbers" do
@@ -136,7 +138,7 @@ class Forum::DiscourseImport::RunTest < ActiveSupport::TestCase
   end
 
   test "leaves out private categories, private messages and category descriptions" do
-    insert_discourse_topic!(id: 1, user_id: 1, category_id: 661)
+    insert_discourse_topic!(id: 1, user_id: 1, category_id: 7)
     insert_discourse_topic!(id: 2, user_id: 1, category_id: nil, archetype: "private_message")
     insert_discourse_topic!(id: 3, user_id: 1, title: "About the Ruby category")
     ActiveRecord::Base.connection.execute("UPDATE #{DISCOURSE_SCHEMA}.categories SET topic_id = 3 WHERE id = 10")
@@ -145,6 +147,68 @@ class Forum::DiscourseImport::RunTest < ActiveSupport::TestCase
 
     assert_equal 0, Forum::Thread.count
     assert_equal 1, stats[:left_out]
+  end
+
+  test "moves every bootcamp category into the Bootcamp category" do
+    insert_discourse_topic!(id: 1, user_id: 1, category_id: 661)
+    insert_discourse_topic!(id: 2, user_id: 1, category_id: 662)
+
+    run!
+
+    bootcamp = Forum::Category.from_path("bootcamp")
+    assert bootcamp.audience_bootcamp?
+    assert_equal [bootcamp], Forum::Thread.where(id: [1, 2]).map(&:category).uniq
+    assert_equal 2, bootcamp.threads_count
+  end
+
+  test "imports polls with their final results" do
+    insert_discourse_topic!(id: 1, user_id: 1,
+      raw: "Games night?\n\n[poll type=regular results=always]\n* Friday\n* Saturday\n[/poll]")
+    insert_discourse!(:polls, id: 1, post_id: 101, name: "poll")
+    insert_discourse!(:poll_options, id: 1, poll_id: 1, html: "Friday")
+    insert_discourse!(:poll_options, id: 2, poll_id: 1, html: "Saturday", anonymous_votes: 1)
+    insert_discourse!(:poll_votes, poll_id: 1, poll_option_id: 1, user_id: 1)
+    insert_discourse!(:poll_votes, poll_id: 1, poll_option_id: 2, user_id: 2)
+
+    run!
+
+    assert_equal "Games night?\n\n**Poll from the old forum (closed)**\n\n- Friday: 1 vote (50%)\n- Saturday: 2 votes (100%)\n\n" \
+                 "2 people voted.", Forum::Thread.find(1).posts.first.content_markdown
+  end
+
+  test "brings a vote on a poll over on the next run" do
+    insert_discourse_topic!(id: 1, user_id: 1, raw: "[poll]\n* Yes\n[/poll]")
+    insert_discourse!(:polls, id: 1, post_id: 101)
+    insert_discourse!(:poll_options, id: 1, poll_id: 1, html: "Yes")
+    run!
+
+    insert_discourse!(:poll_votes, poll_id: 1, poll_option_id: 1, user_id: 1, created_at: Time.current, updated_at: Time.current)
+    stats = run!
+
+    assert_equal 1, stats[:imported]
+    assert_includes Forum::Thread.find(1).posts.first.content_markdown, "- Yes: 1 vote (100%)"
+  end
+
+  test "copies attachments, and reports the files it leaves out" do
+    insert_discourse!(:uploads, id: 6, user_id: 2, original_filename: "notes.txt", sha1: ATTACHMENT_DIGEST, # rubocop:disable Naming/VariableNumber
+      extension: "txt", url: "/uploads/default/original/1X/#{ATTACHMENT_DIGEST}.txt")
+    insert_discourse!(:uploads, id: 7, user_id: 2, original_filename: "setup.exe", sha1: "b" * 40, # rubocop:disable Naming/VariableNumber
+      extension: "exe", url: "/uploads/default/original/1X/#{'b' * 40}.exe")
+    insert_discourse!(:uploads, id: 8, user_id: 2, original_filename: "gone.pdf", sha1: "c" * 40, # rubocop:disable Naming/VariableNumber
+      extension: "pdf", url: "/uploads/default/original/1X/#{'c' * 40}.pdf")
+    insert_discourse_topic!(id: 1, user_id: 2, raw: "[notes.txt|attachment](#{ATTACHMENT_SHORT_URL}) (1 KB) " \
+      "[setup.exe|attachment](/uploads/default/original/1X/#{'b' * 40}.exe) " \
+      "[gone.pdf|attachment](/uploads/default/original/1X/#{'c' * 40}.pdf)")
+
+    stats = run!
+
+    upload = Forum::Upload.sole
+    assert_equal 6, upload.discourse_id
+    assert_equal "notes.txt", upload.file.filename.to_s
+    assert_equal "text/plain", upload.file.content_type
+    refute upload.image?
+    assert_equal "[notes.txt](#{upload.url}) (1 KB) setup.exe gone.pdf", Forum::Thread.find(1).posts.first.content_markdown
+    assert_equal({ ".exe files" => 1, "missing files" => 1 }, stats[:uploads_left_out])
   end
 
   test "stops before importing anything if a category has no place" do
@@ -244,6 +308,10 @@ class Forum::DiscourseImport::RunTest < ActiveSupport::TestCase
 
     assert_operator create(:forum_thread).id, :>, 5000
   end
+
+  ATTACHMENT_DIGEST = "1ac4efa1dd0684cf6f43b3b2a33a3231ed4a7fa8".freeze
+  ATTACHMENT_SHORT_URL = "upload://3OOlyWWTuVonHsoqoY03MwtedHG.txt".freeze
+  private_constant :ATTACHMENT_DIGEST, :ATTACHMENT_SHORT_URL
 
   private
   def run!(force: false) = Forum::DiscourseImport::Run.(discourse_source, DISCOURSE_UPLOADS, force:)

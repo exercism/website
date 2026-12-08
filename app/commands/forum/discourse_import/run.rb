@@ -1,6 +1,8 @@
 # Imports every Discourse topic, in batches in id order, and then how far
 # each person has read each topic, and the topics they watched or muted (see
-# ImportTopicUsers). It can run again at any time: a thread that is up to
+# ImportTopicUsers), the categories they watched (ImportCategoryUsers) and
+# their unfinished drafts (ImportDrafts). It counts the tag watches and mutes,
+# which our forum has no place for (CountTagUsers). It can run again at any time: a thread that is up to
 # date with its topic is skipped, so a run that stops part way picks up where
 # it stopped, and a later run imports only what changed on Discourse since.
 # `force` imports every topic again, which is what to do after changing a
@@ -31,7 +33,10 @@ class Forum::DiscourseImport::Run
 
     recount_categories!
     topic_users = Forum::DiscourseImport::ImportTopicUsers.(source, users, output:)
-    stats.merge(topic_users, uploads_imported: uploads.imported_count, uploads_missing: uploads.missing.size)
+    category_users = Forum::DiscourseImport::ImportCategoryUsers.(source, users, categories, output:)
+    drafts = Forum::DiscourseImport::ImportDrafts.(source, users, uploads, categories, output:)
+    stats.merge(topic_users, category_users, drafts, tag_users: Forum::DiscourseImport::CountTagUsers.(source),
+      uploads_imported: uploads.imported_count, uploads_left_out: uploads.left_out)
   end
 
   private
@@ -60,24 +65,26 @@ class Forum::DiscourseImport::Run
     post_ids = posts.pluck(:id)
     revisions = source.revisions(post_ids).group_by { |row| row[:post_id] }
     likes = source.likes(post_ids).group_by { |row| row[:post_id] }
+    polls = source.polls(post_ids)
     tags = source.tag_names(topic_ids)
     users.load(topics.pluck(:user_id) + posts.pluck(:user_id) + revisions.values.flatten.pluck(:user_id) +
       likes.values.flatten.pluck(:user_id))
 
     posts_by_topic = posts.group_by { |post| post[:topic_id] }
     topics.each do |topic|
-      import_topic(topic, posts_by_topic.fetch(topic[:id], []), revisions, likes, answers[topic[:id]], tags.fetch(topic[:id], []))
+      import_topic(topic, posts_by_topic.fetch(topic[:id], []), revisions, likes, polls, answers[topic[:id]],
+        tags.fetch(topic[:id], []))
     end
   end
 
-  def import_topic(topic, posts, revisions, likes, answer, tags)
+  def import_topic(topic, posts, revisions, likes, polls, answer, tags)
     destination = Forum::DiscourseImport::MapCategory.(
       categories.dig(topic[:category_id], :path).to_s, tags,
       private_message: topic[:archetype] == "private_message"
     )
     return count(:left_out) if destination.nil?
 
-    thread = Forum::DiscourseImport::ImportTopic.(topic, posts, revisions, likes, answer, destination, users, uploads)
+    thread = Forum::DiscourseImport::ImportTopic.(topic, posts, revisions, likes, answer, destination, users, uploads, polls:)
     count(thread ? :imported : :left_out)
   rescue StandardError => e
     # The topic's transaction rolled back the uploads it copied, so the

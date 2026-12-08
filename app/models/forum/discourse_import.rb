@@ -6,6 +6,7 @@
 module Forum::DiscourseImport
   class UnmappedCategoriesError < RuntimeError; end
   class ThreadIdTakenError < RuntimeError; end
+  class UploadLeftOutError < RuntimeError; end
 
   # Where each Discourse category's topics go, by the Discourse category's
   # path ("parent/child"). "parent/*" covers every subcategory of a parent
@@ -39,10 +40,12 @@ module Forum::DiscourseImport
     "i18n" => "building-exercism/translation",
     "i18n/*" => "building-exercism/translation",
 
-    # Open: the private categories. Our forum has no categories for groups of
-    # users yet, so these stay out.
-    "bootcamp" => nil,
-    "bootcamp/*" => nil,
+    # Every bootcamp category goes into our one Bootcamp category, which only
+    # the bootcamp's attendees, its mentors and moderators can see.
+    "bootcamp" => "bootcamp",
+    "bootcamp/*" => "bootcamp",
+
+    # Open: the other private categories. These stay out.
     "oss-management" => nil,
     "staff" => nil
   }.freeze
@@ -98,6 +101,55 @@ module Forum::DiscourseImport
 
   # How many topic_users rows each batch reads from Discourse.
   TOPIC_USERS_BATCH_SIZE = 5_000
+
+  # category_users.notification_level and tag_users.notification_level use the
+  # levels above, and one more: watching first post (4) tells someone about
+  # each new topic, but not its replies. Our category watches tell people about
+  # every post, so only watching (3) becomes a category watch. Our forum has no
+  # category mutes and no tags, so the import counts the rest and reports them.
+  WATCHING_FIRST_POST_LEVEL = 4
+
+  # Watches on these Discourse categories aren't brought over, because their
+  # topics go into a much broader category here, and watching that would send
+  # people far more than they asked for. Watches on the track categories
+  # (programming/<track>) stay out for the same reason.
+  CATEGORY_WATCHES_LEFT_OUT = %w[
+    exercism exercism/48in24 exercism/exercism-chat exercism/mentoring-chat exercism/third-party-tools programming
+  ].freeze
+
+  # How many drafts and category_users rows each batch reads from Discourse.
+  DRAFTS_BATCH_SIZE = 1_000
+  CATEGORY_USERS_BATCH_SIZE = 5_000
+
+  # Discourse's draft keys: "new_topic" (or "new_topic_<n>" since Discourse
+  # allowed several) for a new topic, and "topic_<id>" for a reply. Drafts of
+  # private messages are left out, as the messages are.
+  NEW_TOPIC_DRAFT_KEY = /\Anew_topic(?:_\d+)?\z/
+  REPLY_DRAFT_KEY = /\Atopic_(\d+)\z/
+
+  # Uploads that aren't images become attachments: a link that downloads the
+  # file. Discourse took only the types its admins allowed, so these are the
+  # types worth keeping. Any other type stays as its name, and the import
+  # reports how many of each it left out. Forum::Upload says how they are
+  # served.
+  ATTACHMENT_TYPES = {
+    "pdf" => "application/pdf",
+    "txt" => "text/plain",
+    "log" => "text/plain",
+    "md" => "text/markdown",
+    "csv" => "text/csv",
+    "json" => "application/json",
+    "zip" => "application/zip",
+    "gz" => "application/gzip",
+    "tgz" => "application/gzip",
+    "tar" => "application/x-tar",
+    "mp4" => "video/mp4",
+    "webm" => "video/webm",
+    "mov" => "video/quicktime",
+    "mp3" => "audio/mpeg",
+    "heic" => "image/heic",
+    "avif" => "image/avif"
+  }.freeze
 
   # Our category path for a Discourse category path, nil if its topics stay
   # out, or :unmapped if CATEGORIES doesn't say.

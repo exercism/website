@@ -123,3 +123,72 @@ CREATE TABLE topic_users (
   notifications_reason_id integer,
   total_msecs_viewed integer NOT NULL DEFAULT 0
 );
+
+CREATE TABLE category_users (
+  id serial PRIMARY KEY,
+  category_id integer NOT NULL,
+  user_id integer NOT NULL,
+  notification_level integer NOT NULL,
+  last_seen_at timestamp
+);
+
+CREATE TABLE tag_users (
+  id serial PRIMARY KEY,
+  tag_id integer NOT NULL,
+  user_id integer NOT NULL,
+  notification_level integer NOT NULL,
+  created_at timestamp NOT NULL,
+  updated_at timestamp NOT NULL
+);
+
+CREATE TABLE drafts (
+  id serial PRIMARY KEY,
+  user_id integer NOT NULL,
+  draft_key varchar NOT NULL,
+  data text NOT NULL,
+  created_at timestamp NOT NULL,
+  updated_at timestamp NOT NULL,
+  sequence bigint NOT NULL DEFAULT 0,
+  revisions integer NOT NULL DEFAULT 1,
+  owner varchar
+);
+
+-- From Discourse's poll plugin (plugins/poll/app/models).
+CREATE TABLE polls (
+  id serial PRIMARY KEY,
+  post_id bigint,
+  name varchar NOT NULL DEFAULT 'poll',
+  close_at timestamp,
+  type integer NOT NULL DEFAULT 0,
+  status integer NOT NULL DEFAULT 0,
+  results integer NOT NULL DEFAULT 0,
+  visibility integer NOT NULL DEFAULT 0,
+  min integer,
+  max integer,
+  step integer,
+  anonymous_voters integer,
+  chart_type integer NOT NULL DEFAULT 0,
+  groups varchar,
+  title varchar,
+  created_at timestamp NOT NULL,
+  updated_at timestamp NOT NULL
+);
+
+CREATE TABLE poll_options (
+  id serial PRIMARY KEY,
+  poll_id bigint,
+  digest varchar NOT NULL,
+  html text NOT NULL,
+  anonymous_votes integer,
+  created_at timestamp NOT NULL,
+  updated_at timestamp NOT NULL
+);
+
+CREATE TABLE poll_votes (
+  poll_id bigint,
+  poll_option_id bigint,
+  user_id bigint,
+  rank integer NOT NULL DEFAULT 0,
+  created_at timestamp NOT NULL,
+  updated_at timestamp NOT NULL
+);

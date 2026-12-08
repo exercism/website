@@ -37,8 +37,9 @@ class Forum::DiscourseImport::Source
     SQL
   end
 
-  # The topics, each with the time of the latest change to it, its posts or
-  # their likes, so that a later run can skip the topics that haven't changed.
+  # The topics, each with the time of the latest change to it, its posts,
+  # their likes or their polls' votes, so that a later run can skip the topics
+  # that haven't changed.
   def topics(ids)
     query(<<~SQL, [array(ids)])
       SELECT t.id, t.title, t.slug, t.user_id, t.category_id, t.archetype, t.visible, t.closed, t.archived,
@@ -47,7 +48,10 @@ class Forum::DiscourseImport::Source
                t.updated_at,
                (SELECT MAX(p.updated_at) FROM #{table(:posts)} p WHERE p.topic_id = t.id),
                (SELECT MAX(pa.updated_at) FROM #{table(:post_actions)} pa
-                  JOIN #{table(:posts)} p ON p.id = pa.post_id WHERE p.topic_id = t.id)
+                  JOIN #{table(:posts)} p ON p.id = pa.post_id WHERE p.topic_id = t.id),
+               (SELECT MAX(pv.updated_at) FROM #{table(:poll_votes)} pv
+                  JOIN #{table(:polls)} pl ON pl.id = pv.poll_id
+                  JOIN #{table(:posts)} p ON p.id = pl.post_id WHERE p.topic_id = t.id)
              ) AS changed_at
       FROM #{table(:topics)} t
       WHERE t.id = ANY($1::int[])
@@ -95,6 +99,36 @@ class Forum::DiscourseImport::Source
     SQL
   end
 
+  # The polls in these posts, from Discourse's poll plugin, as
+  # { post id => [{ name:, results:, voters:, options: [{ html:, votes: }] }] }.
+  # Votes include the ones a poll was imported with (anonymous_votes), and
+  # voters counts each person once.
+  def polls(post_ids)
+    polls = query(<<~SQL, [array(post_ids)])
+      SELECT pl.id, pl.post_id, pl.name, pl.results,
+             COALESCE(pl.anonymous_voters, 0) +
+               (SELECT COUNT(DISTINCT pv.user_id) FROM #{table(:poll_votes)} pv WHERE pv.poll_id = pl.id) AS voters
+      FROM #{table(:polls)} pl
+      WHERE pl.post_id = ANY($1::int[])
+    SQL
+    return {} if polls.empty?
+
+    options = query(<<~SQL, [array(polls.pluck(:id))]).group_by { |row| row[:poll_id] }
+      SELECT po.poll_id, po.html,
+             COALESCE(po.anonymous_votes, 0) +
+               (SELECT COUNT(*) FROM #{table(:poll_votes)} pv WHERE pv.poll_option_id = po.id) AS votes
+      FROM #{table(:poll_options)} po
+      WHERE po.poll_id = ANY($1::int[])
+      ORDER BY po.id
+    SQL
+    polls.group_by { |poll| poll[:post_id] }.transform_values do |rows|
+      rows.map do |poll|
+        poll_options = options.fetch(poll[:id], []).map { |option| option.slice(:html, :votes) }
+        poll.slice(:name, :results, :voters).merge(options: poll_options)
+      end
+    end
+  end
+
   # The accepted answer of each topic, from the discourse-solved plugin, as
   # { topic id => { post_id:, updated_at: } }. The plugin has kept its
   # answers in three places over the years, so this reads whichever this
@@ -116,6 +150,44 @@ class Forum::DiscourseImport::Source
       WHERE id > $1 AND (last_read_post_number > 0 OR notification_level IN ($3, $4))
       ORDER BY id
       LIMIT $2
+    SQL
+  end
+
+  # The next drafts after this id, in id order, for new topics and replies.
+  # A draft's data is JSON, with the text in "reply".
+  def drafts_after(id, limit)
+    query(<<~SQL, [id, limit])
+      SELECT id, user_id, draft_key, data, created_at, updated_at
+      FROM #{table(:drafts)}
+      WHERE id > $1 AND (draft_key LIKE 'new_topic%' OR draft_key LIKE 'topic_%')
+      ORDER BY id
+      LIMIT $2
+    SQL
+  end
+
+  # The next rows of category_users after this id, in id order, with a
+  # watch, a "watching first post" or a mute.
+  def category_users_after(id, limit)
+    levels = [Forum::DiscourseImport::MUTED_LEVEL, Forum::DiscourseImport::WATCHING_LEVEL,
+              Forum::DiscourseImport::WATCHING_FIRST_POST_LEVEL]
+    query(<<~SQL, [id, limit, array(levels)])
+      SELECT id, user_id, category_id, notification_level
+      FROM #{table(:category_users)}
+      WHERE id > $1 AND notification_level = ANY($3::int[])
+      ORDER BY id
+      LIMIT $2
+    SQL
+  end
+
+  # How many people watch or mute each tag, as rows of name,
+  # notification_level and count.
+  def tag_user_counts
+    query(<<~SQL)
+      SELECT t.name, tu.notification_level, COUNT(*) AS count
+      FROM #{table(:tag_users)} tu
+      JOIN #{table(:tags)} t ON t.id = tu.tag_id
+      GROUP BY t.name, tu.notification_level
+      ORDER BY t.name, tu.notification_level
     SQL
   end
 

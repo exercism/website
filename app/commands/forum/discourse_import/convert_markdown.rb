@@ -6,8 +6,14 @@
 #   blockquote, the same as our Quote button writes.
 # - [details="Summary"]...[/details] becomes a <details> block, the same as
 #   our Details button writes.
+# - [poll]...[/poll] becomes a list of the poll's options with their final
+#   results, marked as a closed poll from the old forum. `polls` holds the
+#   post's polls (see Forum::DiscourseImport::Source#polls). Without them (in
+#   a draft or an old revision), the list has the options and no results.
 # - Uploads (upload://<base62 sha1>.png and /uploads/default/... URLs) point
-#   to our copies. An upload we have no copy of becomes its name as text.
+#   to our copies. An image shows as an image, and any other file (an
+#   attachment, a video) as a link to it. An upload we have no copy of
+#   becomes its name as text.
 # - Image sizes in alt text ("![photo|690x388](...)") are dropped.
 # - Common emoji shortcodes (:slight_smile:) become the emoji.
 #
@@ -15,10 +21,11 @@
 class Forum::DiscourseImport::ConvertMarkdown
   include Mandate
 
-  initialize_with :raw, :uploads
+  initialize_with :raw, :uploads, polls: []
 
   def call
     text, code = protect_code(raw.to_s.gsub("\r\n", "\n"))
+    text = convert_polls(text)
     text = convert_quotes(text)
     text = convert_details(text)
     text = convert_images(text)
@@ -64,6 +71,15 @@ class Forum::DiscourseImport::ConvertMarkdown
     "\n\n#{attribution}#{quoted}\n\n"
   end
 
+  def convert_polls(text)
+    text.gsub(POLL) do
+      attributes, body = ::Regexp.last_match.captures
+      name = attributes.to_s[/\bname=["']?([^"'\s\]]+)/, 1] || "poll"
+      poll = Array(polls).find { |candidate| candidate[:name] == name }
+      "\n\n#{Forum::DiscourseImport::ConvertPoll.(body, poll)}\n\n"
+    end
+  end
+
   def convert_details(text)
     loop do
       converted = text.sub(DETAILS) do
@@ -82,8 +98,10 @@ class Forum::DiscourseImport::ConvertMarkdown
       alt = alt.sub(DISCOURSE_ALT_SUFFIX, "")
       next "![#{alt}](#{target}#{title})" unless upload_reference?(target)
 
-      url = upload_url(target)
-      url ? "![#{alt}](#{url}#{title})" : alt.presence || "(image)"
+      copy = upload_copy(target)
+      next alt.presence || "(image)" if copy.nil?
+
+      copy.image ? "![#{alt}](#{copy.url}#{title})" : "[#{alt.presence || 'file'}](#{copy.url})"
     end
   end
 
@@ -110,9 +128,11 @@ class Forum::DiscourseImport::ConvertMarkdown
 
   def upload_reference?(target) = WHOLE_UPLOAD_REFERENCE.match?(target)
 
-  def upload_url(reference)
+  def upload_url(reference) = upload_copy(reference)&.url
+
+  def upload_copy(reference)
     digest = digest_for(reference)
-    digest && uploads.url_for(digest)
+    digest && uploads.find(digest)
   end
 
   # The upload's SHA1, which Discourse finds uploads by.
@@ -138,6 +158,7 @@ class Forum::DiscourseImport::ConvertMarkdown
 
   # The innermost [quote], with no other [quote] inside it.
   QUOTE = %r{\[quote(?:=["']?([^\]"']*)["']?)?\]\n?((?:(?!\[quote[=\]]).)*?)\n?\[/quote\]}mi
+  POLL = %r{\[poll([^\]]*)\]\n?(.*?)\[/poll\]}mi
   DETAILS = %r{\[details(?:=["']?([^\]"']*)["']?)?\]\n?((?:(?!\[details[=\]]).)*?)\n?\[/details\]}mi
 
   IMAGE = /!\[([^\]]*)\]\(([^)\s]+)((?:\s+"[^"]*")?)\)/
@@ -185,6 +206,6 @@ class Forum::DiscourseImport::ConvertMarkdown
     "heavy_plus_sign" => "➕", "arrow_right" => "➡️", "arrow_up" => "⬆️", "arrow_down" => "⬇️"
   }.freeze
 
-  private_constant :BASE_62_DIGITS, :FENCED_CODE, :INLINE_CODE, :QUOTE, :DETAILS, :IMAGE, :LINK,
+  private_constant :BASE_62_DIGITS, :FENCED_CODE, :INLINE_CODE, :QUOTE, :POLL, :DETAILS, :IMAGE, :LINK,
     :DISCOURSE_ALT_SUFFIX, :UPLOAD_REFERENCE, :WHOLE_UPLOAD_REFERENCE, :EMOJI_SHORTCODE, :EMOJI
 end

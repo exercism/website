@@ -1,15 +1,22 @@
 require "test_helper"
 
 class Forum::DiscourseImport::ConvertMarkdownTest < ActiveSupport::TestCase
-  # Answers with a URL for the SHA1s it knows, as Forum::DiscourseImport::Uploads does.
+  # Answers with a copy for the SHA1s it knows, as Forum::DiscourseImport::Uploads
+  # does: images in `urls`, and other files in `files`.
   class FakeUploads
     attr_reader :asked
 
-    def initialize(urls) = (@urls = urls) && (@asked = [])
+    def initialize(urls, files = {})
+      @urls = urls
+      @files = files
+      @asked = []
+    end
 
-    def url_for(digest)
+    def find(digest)
       asked << digest
-      @urls[digest]
+      return Forum::DiscourseImport::Uploads::Copy.new(url: @urls[digest], image: true) if @urls.key?(digest)
+
+      Forum::DiscourseImport::Uploads::Copy.new(url: @files[digest], image: false) if @files.key?(digest)
     end
   end
 
@@ -75,6 +82,57 @@ class Forum::DiscourseImport::ConvertMarkdownTest < ActiveSupport::TestCase
     assert_equal "Here: report.pdf (12 KB)", convert("Here: [report.pdf|attachment](upload://abc123.pdf) (12 KB)")
   end
 
+  test "links to an attachment we have a copy of" do
+    uploads = FakeUploads.new({}, SHA1 => "https://exercism.org/uploads/2")
+
+    assert_equal "Here: [report.pdf](https://exercism.org/uploads/2) (12 KB)",
+      convert("Here: [report.pdf|attachment](#{SHORT_URL}) (12 KB)", uploads)
+  end
+
+  test "links to a video, which isn't an image" do
+    uploads = FakeUploads.new({}, SHA1 => "https://exercism.org/uploads/2")
+
+    assert_equal "[demo](https://exercism.org/uploads/2)", convert("![demo|video](#{SHORT_URL})", uploads)
+  end
+
+  test "turns a poll into its options and final results" do
+    raw = "Vote!\n\n[poll type=regular results=always chartType=bar]\n# Which track next?\n* Rust\n* Go :smile:\n[/poll]\n\nThanks"
+    polls = [{
+      name: "poll", results: 0, voters: 5,
+      options: [{ html: "Rust", votes: 3 }, { html: %(Go <img src="/x.png" class="emoji" alt=":smile:">), votes: 2 }]
+    }]
+
+    assert_equal <<~MARKDOWN.strip, convert(raw, polls:)
+      Vote!
+
+      **Poll from the old forum (closed)**
+
+      Which track next?
+
+      - Rust: 3 votes (60%)
+      - Go 😄: 2 votes (40%)
+
+      5 people voted.
+
+      Thanks
+    MARKDOWN
+  end
+
+  test "matches each poll by its name, and hides results only staff could see" do
+    raw = "[poll name=first]\n* A\n[/poll]\n[poll name=second results=staff_only]\n* B\n[/poll]"
+    polls = [
+      { name: "second", results: 3, voters: 1, options: [{ html: "B", votes: 1 }] },
+      { name: "first", results: 0, voters: 1, options: [{ html: "A &amp; more", votes: 1 }] }
+    ]
+
+    assert_equal "**Poll from the old forum (closed)**\n\n- A & more: 1 vote (100%)\n\n1 person voted.\n\n" \
+                 "**Poll from the old forum (closed)**\n\n- B", convert(raw, polls:)
+  end
+
+  test "lists a poll's options without results when the poll isn't known" do
+    assert_equal "**Poll from the old forum (closed)**\n\n- Yes\n- No", convert("[poll]\n- Yes\n- No\n[/poll]")
+  end
+
   test "points an upload in HTML at our copy" do
     uploads = FakeUploads.new(SHA1 => "https://exercism.org/uploads/1")
 
@@ -96,5 +154,5 @@ class Forum::DiscourseImport::ConvertMarkdownTest < ActiveSupport::TestCase
   end
 
   private
-  def convert(raw, uploads = FakeUploads.new({})) = Forum::DiscourseImport::ConvertMarkdown.(raw, uploads)
+  def convert(raw, uploads = FakeUploads.new({}), polls: []) = Forum::DiscourseImport::ConvertMarkdown.(raw, uploads, polls:)
 end

@@ -1,33 +1,54 @@
-# Copies one Discourse upload into our uploads, through Forum::Upload::Create,
-# so that the usual checks apply and SVGs become PNGs. Our uploads are images,
-# so anything else (a PDF or a zip) gives nil, as does a missing file or one
-# that the checks refuse. The upload remembers its Discourse id, so a later
-# run finds it and doesn't copy it again.
+# Copies one Discourse upload into our uploads. An image goes through
+# Forum::Upload::Create, so that the usual checks apply and SVGs become PNGs.
+# A file of one of the types in Forum::DiscourseImport::ATTACHMENT_TYPES is
+# stored as it is, for posts to link to. The upload remembers its Discourse id,
+# so a later run finds it and doesn't copy it again.
+#
+# If the file can't come across, this raises UploadLeftOutError, and its
+# message says why, for the import's report.
 class Forum::DiscourseImport::ImportUpload
   include Mandate
 
   initialize_with :row, :directory, :user_id
 
   def call
-    return unless IMAGE_TYPES.key?(extension)
-    return if path.nil? || !File.file?(path)
+    raise left_out(".#{extension.presence || '(none)'} files") unless image? || attachment?
+    raise left_out("missing files") if path.nil? || !File.file?(path)
+    raise left_out("files over 25MB") if File.size(path) > Forum::Upload::MAX_IMPORTED_SIZE
 
-    # Forum::Upload::Create takes a file as a browser sends it, which Rails
-    # keeps in a Tempfile.
+    image? ? import_image : import_attachment
+  rescue ActiveRecord::RecordInvalid => e
+    raise left_out("files refused by the checks (#{e.record.errors.full_messages.to_sentence})")
+  end
+
+  private
+  # Forum::Upload::Create takes a file as a browser sends it, which Rails
+  # keeps in a Tempfile.
+  def import_image
     tempfile = Tempfile.new(["discourse-upload", ".#{extension}"], binmode: true)
     IO.copy_stream(path, tempfile)
     tempfile.rewind
     file = ActionDispatch::Http::UploadedFile.new(tempfile:, filename:, type: IMAGE_TYPES[extension])
-    Forum::Upload::Create.(User.find(user_id), file).tap do |upload|
-      upload.update_column(:discourse_id, row[:id])
-    end
-  rescue ActiveRecord::RecordInvalid
-    nil
+    Forum::Upload::Create.(user, file, discourse_id: row[:id])
   ensure
     tempfile&.close!
   end
 
-  private
+  def import_attachment
+    File.open(path, "rb") do |io|
+      Forum::Upload.create!(user:, discourse_id: row[:id],
+        file: { io:, filename:, content_type: Forum::DiscourseImport::ATTACHMENT_TYPES[extension] })
+    end
+  end
+
+  def image? = IMAGE_TYPES.key?(extension)
+  def attachment? = Forum::DiscourseImport::ATTACHMENT_TYPES.key?(extension)
+
+  def user = User.find(user_id)
+
+  def left_out(reason) = Forum::DiscourseImport::UploadLeftOutError.new(reason)
+
+  memoize
   def extension = (row[:extension].presence || File.extname(row[:url].to_s).delete_prefix(".")).to_s.downcase
 
   def filename = row[:original_filename].presence || File.basename(row[:url].to_s)

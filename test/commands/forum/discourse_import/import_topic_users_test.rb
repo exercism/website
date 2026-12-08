@@ -16,7 +16,7 @@ class Forum::DiscourseImport::ImportTopicUsersTest < ActiveSupport::TestCase
 
     insert_discourse_category!(5, "programming")
     insert_discourse_category!(10, "ruby", parent_category_id: 5)
-    insert_discourse_category!(661, "bootcamp")
+    insert_discourse_category!(7, "staff")
 
     # Posts 1 and 2, and then a small action, which isn't imported, as post 3.
     insert_discourse_topic!(id: 1, user_id: 1, views: 7)
@@ -109,7 +109,7 @@ class Forum::DiscourseImport::ImportTopicUsersTest < ActiveSupport::TestCase
   end
 
   test "leaves out the ghost user and topics that weren't imported" do
-    insert_discourse_topic!(id: 2, user_id: 1, category_id: 661)
+    insert_discourse_topic!(id: 2, user_id: 1, category_id: 7)
     insert_discourse!(:topic_users, user_id: 99, topic_id: 1, last_read_post_number: 2, notification_level: 3)
     insert_discourse!(:topic_users, user_id: -1, topic_id: 1, last_read_post_number: 2, notification_level: 3)
     insert_discourse!(:topic_users, user_id: 1, topic_id: 2, last_read_post_number: 1, notification_level: 3)

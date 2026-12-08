@@ -10,7 +10,7 @@
 class Forum::DiscourseImport::ImportTopic
   include Mandate
 
-  initialize_with :topic, :posts, :revisions, :likes, :answer, :destination, :users, :uploads
+  initialize_with :topic, :posts, :revisions, :likes, :answer, :destination, :users, :uploads, polls: {}
 
   def call
     return if first_post.nil?
@@ -72,7 +72,7 @@ class Forum::DiscourseImport::ImportTopic
       thread:,
       user_id: users[source[:user_id]],
       number: source[:post_number],
-      content_markdown: convert(source[:raw]),
+      content_markdown: convert(source[:raw], polls.fetch(source[:id], [])),
       deleted_at: post_deleted_at(source),
       edited_at: history.last&.fetch(:created_at),
       revisions_count: history.size,
@@ -163,7 +163,8 @@ class Forum::DiscourseImport::ImportTopic
     post if post && post.number != 1 && !post.deleted?
   end
 
-  def convert(raw) = Forum::DiscourseImport::ConvertMarkdown.(raw, uploads)
+  # An old revision's polls aren't kept, so its polls show their options only.
+  def convert(raw, post_polls = []) = Forum::DiscourseImport::ConvertMarkdown.(raw, uploads, polls: post_polls)
 
   # Pinned topics stay pinned, unless Discourse was about to unpin them.
   def pinned_at

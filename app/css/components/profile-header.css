@@ -129,14 +129,9 @@ header.c-profile-header {
                         height: 16px;
                         width: 16px;
                         @apply me-10;
-                        @apply filter-textColor6;
                     }
                     & .title {
                         @apply font-semibold leading-170;
-                    }
-
-                    &.insider .c-icon {
-                        filter: none;
                     }
 
                     &.founder,

@@ -44,4 +44,56 @@ class User::UpdateFlairTest < ActiveSupport::TestCase
 
     assert_equal :lifetime_insider, user.flair
   end
+
+  test "update flair to maintainer if user is maintainer" do
+    user = create :user, :maintainer
+
+    User::UpdateFlair.(user)
+
+    assert_equal :maintainer, user.flair
+  end
+
+  test "update flair to moderator if user is moderator" do
+    user = create :user, roles: [:moderator]
+
+    User::UpdateFlair.(user)
+
+    assert_equal :moderator, user.flair
+  end
+
+  test "update flair to supermentor if user is supermentor" do
+    user = create :user, :supermentor
+
+    User::UpdateFlair.(user)
+
+    assert_equal :supermentor, user.flair
+  end
+
+  test "roles come in order: founder, staff, maintainer, moderator, supermentor" do
+    user = create :user, roles: %i[founder staff maintainer moderator supermentor]
+    expected = %i[founder staff maintainer moderator supermentor]
+
+    expected.each do |flair|
+      User::UpdateFlair.(user)
+      assert_equal flair, user.flair
+
+      user.update!(roles: user.roles - [flair])
+    end
+  end
+
+  test "a role comes before Insiders" do
+    user = create :user, :supermentor, insiders_status: :active_lifetime
+
+    User::UpdateFlair.(user)
+
+    assert_equal :supermentor, user.flair
+  end
+
+  test "clears the flair when the user no longer qualifies" do
+    user = create :user, flair: :maintainer
+
+    User::UpdateFlair.(user)
+
+    assert_nil user.reload.flair
+  end
 end

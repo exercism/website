@@ -1,44 +1,22 @@
 require "test_helper"
 
 class ViewComponents::Profile::HeaderTest < ActionView::TestCase
-  test "roles" do
-    user = create :user, roles: [:must_be_present]
+  test "shows the flair as a tag" do
+    user = create :user, flair: :maintainer
     create(:user_profile, user:)
 
-    user.data.stubs(founder?: true, staff?: true, maintainer?: true, insider?: true)
     html = render(ViewComponents::Profile::Header.new(user, user.profile, nil))
-    assert_includes html, "Exercism Founder"
-    refute_includes html, "Exercism Staff"
-    refute_includes html, "Maintainer"
-    refute_includes html, "Insider"
-
-    user.data.stubs(founder?: false)
-    html = render(ViewComponents::Profile::Header.new(user, user.profile, nil))
-    refute_includes html, "Exercism Founder"
-    assert_includes html, "Exercism Staff"
     assert_includes html, "Maintainer"
-    refute_includes html, "Insider"
+    assert_includes html, "flair-maintainer"
+  end
 
-    user.data.stubs(staff?: false)
-    html = render(ViewComponents::Profile::Header.new(user, user.profile, nil))
-    refute_includes html, "Exercism Founder"
-    refute_includes html, "Exercism Staff"
-    assert_includes html, "Maintainer"
-    assert_includes html, "Insider"
+  test "shows no tag without a flair" do
+    user = create :user, roles: [:staff]
+    create(:user_profile, user:)
 
-    user.stubs(maintainer?: false)
     html = render(ViewComponents::Profile::Header.new(user, user.profile, nil))
-    refute_includes html, "Exercism Founder"
     refute_includes html, "Exercism Staff"
-    refute_includes html, "Maintainer"
-    assert_includes html, "Insider"
-
-    user.stubs(insider?: false)
-    html = render(ViewComponents::Profile::Header.new(user, user.profile, nil))
-    refute_includes html, "Exercism Founder"
-    refute_includes html, "Exercism Staff"
-    refute_includes html, "Maintainer"
-    refute_includes html, "Insider"
+    refute_includes html, "class=\"tags\""
   end
 
   test "solutions tab" do

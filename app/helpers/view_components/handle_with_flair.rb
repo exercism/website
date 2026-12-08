@@ -62,11 +62,7 @@ module ViewComponents
       xlarge: 28
     }.freeze
 
-    ICONS = {
-      insider: 'insiders',
-      lifetime_insider: 'lifetime-insiders',
-      founder: 'staff-flair',
-      staff: 'staff-flair'
-    }.freeze
+    # The React HandleWithFlair reads the same file, so both show the same icon.
+    ICONS = JSON.parse(Rails.root.join("config", "flairs.json").read).symbolize_keys.freeze
   end
 end

@@ -380,8 +380,8 @@ class SubmissionTest < ActiveSupport::TestCase
 
   test "representer_feedback with editor" do
     reputation = 50
-    author = create(:user, reputation:)
-    editor = create :user, reputation: 33
+    author = create(:user, reputation:, flair: :insider)
+    editor = create :user, reputation: 33, flair: :maintainer
     markdown = "foobar"
     ast_digest = "digest"
     submission = create :submission, representation_status: :generated

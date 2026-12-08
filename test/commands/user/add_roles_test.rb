@@ -66,4 +66,12 @@ class User::AddRolesTest < ActiveSupport::TestCase
 
     User::AddRoles.(user, [:supermentor])
   end
+
+  test "updates the flair" do
+    user = create :user, insiders_status: :active
+
+    User::AddRoles.(user, [:maintainer])
+
+    assert_equal :maintainer, user.reload.flair
+  end
 end

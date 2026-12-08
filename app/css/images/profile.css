@@ -34,7 +34,6 @@
                     height: 16px;
                     width: 16px;
                     @apply me-10;
-                    @apply filter-textColor6;
                 }
                 & .title {
                     @apply font-semibold text-14 leading-130 whitespace-nowrap;
@@ -47,11 +46,6 @@
                 }
                 &.maintainer {
                     @apply border-textColor2;
-                }
-                &.insider {
-                    img {
-                        @apply filter-none;
-                    }
                 }
             }
         }

@@ -30,15 +30,11 @@ class SerializeProfileImage
     user.featured_badges.map { |badge| { icon: badge.icon, rarity: badge.rarity } }
   end
 
-  # profile.html.haml draws the founder pill *instead of* the other tags.
+  # profile.html.haml draws one pill, for the user's flair.
   def tags
-    return ["Exercism Founder"] if user.founder?
+    return [] if user.flair.blank?
 
-    tags = []
-    tags << "Exercism Staff" if user.staff?
-    tags << "Maintainer" if user.maintainer?
-    tags << "Insider" if user.insider?
-    tags.take(2)
+    [ViewComponents::Profile::FlairTag.title(user.flair)]
   end
 
   # The first track is the "all tracks" set, already in the order the chart's

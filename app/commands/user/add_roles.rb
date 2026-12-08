@@ -11,6 +11,7 @@ class User::AddRoles
     was_staff = user.staff?
     user.update(roles: user.roles + roles)
 
+    User::UpdateFlair.(user)
     User::SetDiscordRoles.defer(user)
     User::InsidersStatus::TriggerUpdate.(user)
     Analytics::IdentifyUser.defer(user) if user.staff? != was_staff

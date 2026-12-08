@@ -34,4 +34,20 @@ class ViewComponents::HandleWithFlairTest < ActionView::TestCase
     assert_includes actual, "17px"
     refute_includes actual, "13px"
   end
+
+  test "every flair has an icon and a title" do
+    User.flairs.each_key do |flair|
+      actual = render(ViewComponents::HandleWithFlair.new('x', flair))
+
+      assert_includes actual, "<img"
+      refute_match(/translation missing/i, actual, flair)
+    end
+  end
+
+  test "roles show their own icons" do
+    assert_includes render(ViewComponents::HandleWithFlair.new('x', :maintainer)), "flair-maintainer"
+    assert_includes render(ViewComponents::HandleWithFlair.new('x', :moderator)), "flair-moderator"
+    assert_includes render(ViewComponents::HandleWithFlair.new('x', :supermentor)), "flair-supermentor"
+    assert_includes render(ViewComponents::HandleWithFlair.new('x', :staff)), "staff-flair"
+  end
 end

@@ -15,7 +15,10 @@ class User < ApplicationRecord
     founder: 0,
     staff: 1,
     insider: 2,
-    lifetime_insider: 3
+    lifetime_insider: 3,
+    maintainer: 4,
+    moderator: 5,
+    supermentor: 6
   }, prefix: "show", suffix: "flair"
 
   # Include default devise modules. Others available are:

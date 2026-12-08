@@ -19,6 +19,9 @@ en:
         staff: Exercism Staff
         maintainer: Maintainer
         insider: Insider
+        lifetime_insider: Lifetime Insider
+        moderator: Moderator
+        supermentor: Supermentor
       tabs:
         summary: Summary
         contributions: Contributions

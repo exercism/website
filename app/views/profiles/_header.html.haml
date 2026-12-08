@@ -39,17 +39,8 @@
                   .c-badge-medallion{ class: "--#{badge.rarity}" }
                     = icon(badge.icon, t('.badges.badge_name', name: badge.name))
 
-        - if header_tags.present? || user.founder?
-          .tags
-            - if user.founder?
-              .tag.founder
-                = graphical_icon :logo
-                .title= t('.tags.exercism_founder')
-            - else
-              - header_tags.each do |tag|
-                %div{ class: tag[:class] }
-                  = graphical_icon tag[:icon]
-                  .title= tag[:title]
+        - if user.flair.present?
+          .tags= render ViewComponents::Profile::FlairTag.new(user.flair)
 
 
     .tabs-section.scroll-x-hidden{ data: { scrollable_container: 'true' } }

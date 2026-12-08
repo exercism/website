@@ -190,7 +190,7 @@ class Submission < ApplicationRecord
       editor: if editor.present?
                 {
                   name: editor.name,
-                  flair: author.flair,
+                  flair: editor.flair,
                   reputation: editor.reputation,
                   avatar_url: editor.avatar_url,
                   profile_url: editor.profile ? Exercism::Routes.profile_url(editor) : nil

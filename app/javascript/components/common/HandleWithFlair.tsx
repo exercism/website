@@ -2,19 +2,19 @@ import React from 'react'
 import { Icon } from './Icon'
 import { assembleClassNames } from '@/utils/assemble-classnames'
 import { useAppTranslation } from '@/i18n/useAppTranslation'
+// Rails' ViewComponents::HandleWithFlair reads the same file, so both show the same icon.
+import flairIcons from '../../../../config/flairs.json'
 
-export type Flair = 'insider' | 'lifetime_insider' | 'founder' | 'staff'
+export type Flair =
+  | 'founder'
+  | 'staff'
+  | 'maintainer'
+  | 'moderator'
+  | 'supermentor'
+  | 'lifetime_insider'
+  | 'insider'
 
-type FlairIcons = 'insiders' | 'lifetime-insiders' | 'exercism-face-gradient'
-
-type Flairs = Record<Flair, FlairIcons>
-
-const FLAIRS: Flairs = {
-  insider: 'insiders',
-  lifetime_insider: 'lifetime-insiders',
-  founder: 'exercism-face-gradient',
-  staff: 'exercism-face-gradient',
-}
+const FLAIRS: Record<Flair, string> = flairIcons
 
 const FLAIR_SIZE = {
   small: 10,

@@ -1,4 +1,4 @@
-import React, { useId } from 'react'
+import React, { useId, useState } from 'react'
 import type { ForumCategory, ForumTrackOption } from '@/components/forum/types'
 import { TrackPicker } from '@/components/forum/common/TrackPicker'
 import {
@@ -64,6 +64,7 @@ export function AdvancedSearch({
   const set = (field: SearchField, next: string) =>
     onChange(writeField(value, field, next ? [next] : []))
   const track = first('track')
+  const [handles, setHandles] = useHandlesText(value)
 
   return (
     <div className={`${styles.panel} ${fields.compact}`}>
@@ -119,18 +120,8 @@ export function AdvancedSearch({
           className={styles.input}
           placeholder="Handle"
           autoComplete="off"
-          value={readField(value, 'user').join(', ')}
-          onChange={(event) =>
-            onChange(
-              writeField(
-                value,
-                'user',
-                event.target.value
-                  .split(/[\s,]+/)
-                  .map((handle) => handle.replace(/[^\w.-]/g, ''))
-              )
-            )
-          }
+          value={handles}
+          onChange={(event) => onChange(setHandles(event.target.value))}
         />
       </div>
       <div>
@@ -234,4 +225,32 @@ export function AdvancedSearch({
 // and the field is empty until someone picks a date.
 function dateValue(value: string): string {
   return /^\d{4}-\d{2}-\d{2}$/.test(value) ? value : ''
+}
+
+// The text in "Posted by", which can hold a comma or a space that the search
+// text has no token for yet. It follows the search text when the handles in it
+// change from outside, such as when a bubble is removed. Setting it returns the
+// new search text.
+function useHandlesText(value: string): [string, (text: string) => string] {
+  const inValue = readField(value, 'user').join(', ')
+  const [text, setText] = useState(inValue)
+  // The handles that the text stood for when it was last set.
+  const [written, setWritten] = useState(inValue)
+  if (inValue !== written) {
+    setWritten(inValue)
+    setText(inValue)
+  }
+
+  const set = (next: string) => {
+    const nextValue = writeField(
+      value,
+      'user',
+      next.split(/[\s,]+/).map((handle) => handle.replace(/[^\w.-]/g, ''))
+    )
+    setText(next)
+    setWritten(readField(nextValue, 'user').join(', '))
+    return nextValue
+  }
+
+  return [text, set]
 }

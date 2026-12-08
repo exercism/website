@@ -142,6 +142,18 @@ describe('SearchFiltersModal', () => {
     expect(screen.getByText('@bob')).toBeInTheDocument()
   })
 
+  it('keeps the commas and spaces typed in Posted by', async () => {
+    render(<SearchFiltersModal initialText="mutex" onClose={jest.fn()} />)
+    const handle = await screen.findByLabelText('Posted by')
+
+    fireEvent.change(handle, { target: { value: 'alice,' } })
+    expect(handle).toHaveValue('alice,')
+    fireEvent.change(handle, { target: { value: 'alice, b' } })
+    expect(handle).toHaveValue('alice, b')
+    expect(screen.getByText('@alice')).toBeInTheDocument()
+    expect(screen.getByText('@b')).toBeInTheDocument()
+  })
+
   it('opens the filters in a drawer, and keeps the results', async () => {
     render(<SearchFiltersModal initialText="nothing" onClose={jest.fn()} />)
 

@@ -1,23 +1,22 @@
 import React, {
-  useEffect,
   useId,
   useRef,
   useState,
   type KeyboardEvent,
   type Ref,
 } from 'react'
-import type { QuickSearchResult } from '@/components/forum/types'
-import { fetchQuickSearch } from '@/utils/forum/api'
+import {
+  useFilterSuggestions,
+  type Suggestion,
+} from '@/hooks/forum/use-filter-suggestions'
 import { takeFilters } from '@/utils/forum/search-query'
 import { ChevronRightIcon, CloseIcon, SearchIcon, SlidersIcon } from '../icons'
 import { SearchBubbles } from './SearchBubbles'
+import { SearchSuggestions } from './SearchSuggestions'
 import styles from './SearchBox.module.css'
 
-const DEBOUNCE_MS = 250
 // The end of the text, when it starts a filter that has values to offer.
 const STARTED_FILTER = /(?:^|\s)(#[\w:-]*|@[\w.-]*|tracks?:[\w+#.-]*)$/i
-
-type Suggestion = QuickSearchResult['suggestions'][number]
 
 export interface Search {
   // Such as "@iHiD". They are bubbles before the text.
@@ -69,36 +68,11 @@ export function SearchBox({
   searching = false,
 }: SearchBoxProps) {
   const startedFilter = STARTED_FILTER.exec(text)?.[1]
-  const [suggestions, setSuggestions] = useState<Suggestion[]>([])
+  const { suggestions, active, setActive } = useFilterSuggestions(startedFilter)
   const [open, setOpen] = useState(false)
-  const [active, setActive] = useState(-1)
   const listId = useId()
   const input = useRef<HTMLInputElement>(null)
   const showList = open && suggestions.length > 0
-
-  useEffect(() => {
-    if (!startedFilter) {
-      setSuggestions([])
-      return
-    }
-    // A reply that arrives after more typing is ignored.
-    let live = true
-    const show = (found: Suggestion[]) => {
-      if (live) {
-        setSuggestions(found)
-        setActive(-1)
-      }
-    }
-    const timer = setTimeout(() => {
-      fetchQuickSearch(startedFilter)
-        .then((result) => show(result.suggestions))
-        .catch(() => show([]))
-    }, DEBOUNCE_MS)
-    return () => {
-      live = false
-      clearTimeout(timer)
-    }
-  }, [startedFilter])
 
   const add = (added: string[], nextText: string) =>
     onChange({ filters: [...new Set([...filters, ...added])], text: nextText })
@@ -230,22 +204,12 @@ export function SearchBox({
         </span>
       </div>
       {showList && (
-        <ul id={listId} role="listbox" className={styles.dropdown}>
-          {suggestions.map((suggestion, index) => (
-            <li
-              key={suggestion.insert}
-              id={`${listId}-${index}`}
-              role="option"
-              aria-selected={index === active}
-              className={index === active ? styles.active : undefined}
-              // Keeps the focus in the box.
-              onMouseDown={(event) => event.preventDefault()}
-              onClick={() => choose(suggestion)}
-            >
-              {suggestion.label}
-            </li>
-          ))}
-        </ul>
+        <SearchSuggestions
+          id={listId}
+          suggestions={suggestions}
+          active={active}
+          onChoose={choose}
+        />
       )}
     </div>
   )

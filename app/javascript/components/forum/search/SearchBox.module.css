@@ -152,32 +152,3 @@
         transform: translateX(250%);
     }
 }
-
-.dropdown {
-    position: absolute;
-    z-index: 30;
-    inset-inline: 0;
-    top: calc(100% + 6px);
-    overflow: hidden;
-    background: var(--backgroundColorA);
-    border: 1px solid var(--borderColor7);
-    border-radius: 10px;
-    box-shadow: 0 12px 32px rgba(79, 72, 160, 0.18);
-
-    li {
-        padding: 8px 14px;
-        overflow: hidden;
-        text-overflow: ellipsis;
-        white-space: nowrap;
-        cursor: pointer;
-        font-size: 14px;
-        /* Room for the tails of letters such as g. */
-        line-height: 1.5;
-        color: var(--textColor2);
-
-        &:hover,
-        &.active {
-            background: var(--backgroundColorD);
-        }
-    }
-}

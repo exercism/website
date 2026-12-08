@@ -3,5 +3,7 @@
 # watching false) stays muted, whatever categories they watch.
 class Forum::CategoryWatch < ApplicationRecord
   belongs_to :user
-  belongs_to :category, class_name: "Forum::Category"
+  attribute :category, Forum::Category::Type.new
+
+  validates :category, presence: true
 end

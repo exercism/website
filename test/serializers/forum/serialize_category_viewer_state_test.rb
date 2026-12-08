@@ -2,13 +2,13 @@ require "test_helper"
 
 class Forum::SerializeCategoryViewerStateTest < ActiveSupport::TestCase
   test "nil for a signed-out visitor or no category" do
-    assert_nil Forum::SerializeCategoryViewerState.(create(:forum_category), nil)
+    assert_nil Forum::SerializeCategoryViewerState.(Forum::Category.find(:programming), nil)
     assert_nil Forum::SerializeCategoryViewerState.(nil, create(:user))
   end
 
   test "whether the user watches the category" do
     user = create :user
-    category = create :forum_category
+    category = Forum::Category.find(:programming)
 
     assert_equal({ is_watching: false, is_watching_parent: false }, Forum::SerializeCategoryViewerState.(category, user))
 
@@ -18,8 +18,8 @@ class Forum::SerializeCategoryViewerStateTest < ActiveSupport::TestCase
 
   test "an area says whether the user watches its parent" do
     user = create :user
-    parent = create :forum_category
-    area = create :forum_category, parent: parent
+    parent = Forum::Category.find(:support)
+    area = Forum::Category.find(:support_translation)
     create :forum_category_watch, user:, category: parent
 
     assert_equal({ is_watching: false, is_watching_parent: true }, Forum::SerializeCategoryViewerState.(area, user))

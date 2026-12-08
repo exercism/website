@@ -1,8 +1,7 @@
 # The forum bar's search dropdown. It gives a few matching threads for the text
 # so far, or, when the last word is the start of a filter such as "#ruby" or
 # "track:py", the values that fit it. Anyone can use it, signed out included,
-# and what staff-only categories hold is for moderators only, as in the full
-# search. Rack::Attack limits the calls by IP address.
+# and it finds only what the user can see, as in the full search. Rack::Attack limits the calls by IP address.
 class API::Forum::QuickSearchController < API::Forum::BaseController
   LIMIT = 5
 

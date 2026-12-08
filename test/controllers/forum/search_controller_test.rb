@@ -40,28 +40,39 @@ class Forum::SearchControllerTest < ActionDispatch::IntegrationTest
     assert_equal 0, inertia.props[:results][:meta][:totalCount]
   end
 
-  test "moderators can search a staff-only category" do
-    category = create :forum_category, :staff_only, slug: "staff"
-    thread = create(:forum_thread, title: "Hello staff", category:)
+  test "moderators can search the moderators' category" do
+    thread = create :forum_thread, title: "Hello staff", category: Forum::Category.find(:building_moderators)
     create(:forum_post, thread:, content_markdown: "hello")
     sign_in! create(:user, roles: [:moderator])
 
-    get forum_search_path(q: "hello #staff")
+    get forum_search_path(q: "hello #building-exercism:moderators")
 
     assert_equal([thread.id], inertia.props[:results][:results].map { |r| r[:thread][:id] })
   end
 
-  test "normal users and signed-out visitors find nothing in a staff-only category" do
-    category = create :forum_category, :staff_only, slug: "staff"
-    thread = create(:forum_thread, title: "Hello staff", category:)
+  test "normal users and signed-out visitors find nothing in the moderators' category" do
+    thread = create :forum_thread, title: "Hello staff", category: Forum::Category.find(:building_moderators)
     create(:forum_post, thread:, content_markdown: "hello")
 
-    get forum_search_path(q: "hello #staff")
+    get forum_search_path(q: "hello #building-exercism:moderators")
     assert_equal 0, inertia.props[:results][:meta][:totalCount]
 
     sign_in! create(:user)
-    get forum_search_path(q: "hello #staff")
+    get forum_search_path(q: "hello #building-exercism:moderators")
     assert_equal 0, inertia.props[:results][:meta][:totalCount]
+  end
+
+  test "only maintainer admins find threads in the maintainer admins' category" do
+    thread = create :forum_thread, title: "Hello admins", category: Forum::Category.find(:building_maintainer_admins)
+    create(:forum_post, thread:, content_markdown: "hello")
+
+    sign_in! create(:user, roles: [:moderator])
+    get forum_search_path(q: "hello")
+    assert_equal 0, inertia.props[:results][:meta][:totalCount]
+
+    sign_in! create(:user, roles: [:maintainer_admin])
+    get forum_search_path(q: "hello")
+    assert_equal([thread.id], inertia.props[:results][:results].map { |r| r[:thread][:id] })
   end
 
   test "is never cached" do

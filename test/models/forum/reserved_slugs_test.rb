@@ -21,14 +21,12 @@ class Forum::ReservedSlugsTest < ActiveSupport::TestCase
     wren x86-64-assembly yamlscript z3 zig
   ].freeze
 
-  setup { Forum::Category::CreateDefaults.() }
-
   test "no category's slug is one of the forum's route words" do
-    assert_empty Forum::Category.pluck(:slug) & Forum::RESERVED_CATEGORY_SLUGS
+    assert_empty Forum::Category.top_level.map(&:slug) & Forum::RESERVED_CATEGORY_SLUGS
   end
 
   test "the reserved track words are general and the areas' slugs" do
-    areas = Forum::Category.where.not(parent_id: nil).pluck(:slug)
+    areas = Forum::Category.all.select(&:parent).map(&:slug)
 
     assert_equal ["general", *areas].sort, Forum::RESERVED_TRACK_SLUGS.sort
   end

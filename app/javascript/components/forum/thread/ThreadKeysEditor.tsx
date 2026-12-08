@@ -60,7 +60,7 @@ export function ThreadKeysEditor({
     <>
       <dt>Category</dt>
       <dd>
-        <ForumSelect<number>
+        <ForumSelect<string>
           ariaLabel="Category"
           choices={categoryChoicesWithCurrent(
             moderation.categories,
@@ -124,7 +124,7 @@ export function ThreadKeysEditor({
 function categoryChoicesWithCurrent(
   categories: ForumCategory[],
   current: ForumThread['category']
-): SelectChoice<number>[] {
+): SelectChoice<string>[] {
   const choices = categoryChoices(categories, (category) => category.id)
   if (!choices.some((choice) => choice.value === current.id)) {
     choices.unshift({ value: current.id, label: current.name })

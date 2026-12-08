@@ -150,7 +150,7 @@ export default function Index({
   )
 }
 
-// "Bugs and problems › Translation › Ruby › Bob", for the list as filtered.
+// "Bugs, problems and questions › Translation › Ruby › Bob", for the list as filtered.
 function headingFor(
   category: ForumCategory | null,
   categories: ForumCategory[],

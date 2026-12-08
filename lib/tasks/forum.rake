@@ -1,5 +1,5 @@
 namespace :forum do
-  desc "Replace the forum's data with sample categories, threads and posts (development only)"
+  desc "Replace the forum's data with sample threads and posts (development only)"
   task seed_dev: :environment do
     raise 'forum:seed_dev only runs in development' unless Rails.env.development?
 

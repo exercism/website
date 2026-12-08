@@ -24,8 +24,8 @@ describe('forum URLs', () => {
   })
 
   it("uses the category's path, which includes its parent", () => {
-    expect(categoryPath({ path: 'bugs-and-problems/translation' })).toBe(
-      '/forum/bugs-and-problems/translation'
+    expect(categoryPath({ path: 'support/translation' })).toBe(
+      '/forum/support/translation'
     )
   })
 
@@ -40,7 +40,9 @@ describe('forum URLs', () => {
 
   it('builds the new thread URL with what the composer starts with', () => {
     expect(newThreadPath()).toBe('/forum/new')
-    expect(newThreadPath({ categoryId: 3 })).toBe('/forum/new?category=3')
+    expect(newThreadPath({ categoryId: 'off_topic' })).toBe(
+      '/forum/new?category=off_topic'
+    )
     expect(newThreadPath({ trackSlug: 'ruby', exerciseSlug: 'bob' })).toBe(
       '/forum/new?track=ruby&exercise=bob'
     )
@@ -48,13 +50,11 @@ describe('forum URLs', () => {
 
   it('builds list URLs, leaving out what is not set', () => {
     const category = {
-      path: 'bugs-and-problems/translation',
+      path: 'support/translation',
       isTrackSpecific: true,
     }
     expect(threadListPath()).toBe('/forum')
-    expect(threadListPath({ category })).toBe(
-      '/forum/bugs-and-problems/translation'
-    )
+    expect(threadListPath({ category })).toBe('/forum/support/translation')
     expect(
       threadListPath({
         category,
@@ -64,7 +64,7 @@ describe('forum URLs', () => {
         page: 2,
       })
     ).toBe(
-      '/forum/bugs-and-problems/translation/ruby?mine=started,watching&order=top&page=2'
+      '/forum/support/translation/ruby?mine=started,watching&order=top&page=2'
     )
     expect(
       threadListPath({ order: 'latest', mine: [], filter: 'unread' })

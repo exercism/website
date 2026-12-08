@@ -6,7 +6,7 @@ class API::Forum::Categories::WatchesControllerTest < API::BaseTestCase
 
   test "watches and unwatches a category" do
     setup_user
-    category = create :forum_category
+    category = Forum::Category.find(:programming)
 
     post api_forum_category_watch_path(category), headers: @headers, as: :json
     assert_response :ok
@@ -19,9 +19,9 @@ class API::Forum::Categories::WatchesControllerTest < API::BaseTestCase
     refute Forum::CategoryWatch.exists?
   end
 
-  test "a staff-only category is not found for anyone but moderators" do
+  test "the Moderators category is not found for anyone but moderators" do
     setup_user
-    category = create :forum_category, :staff_only
+    category = Forum::Category.find(:building_moderators)
 
     post api_forum_category_watch_path(category), headers: @headers, as: :json
 
@@ -29,18 +29,17 @@ class API::Forum::Categories::WatchesControllerTest < API::BaseTestCase
     refute Forum::CategoryWatch.exists?
   end
 
-  test "an area of a staff-only category is not found" do
-    setup_user
-    area = create :forum_category, parent: create(:forum_category, :staff_only)
+  test "the Maintainer admins category is not found for a moderator" do
+    setup_user(create(:user, roles: [:moderator]))
 
-    post api_forum_category_watch_path(area), headers: @headers, as: :json
+    post api_forum_category_watch_path(Forum::Category.find(:building_maintainer_admins)), headers: @headers, as: :json
 
     assert_response :not_found
   end
 
-  test "a moderator can watch a staff-only category" do
+  test "a moderator can watch the Moderators category" do
     setup_user(create(:user, roles: [:moderator]))
-    category = create :forum_category, :staff_only
+    category = Forum::Category.find(:building_moderators)
 
     post api_forum_category_watch_path(category), headers: @headers, as: :json
 

@@ -13,7 +13,7 @@ jest.mock('@/hooks/forum/use-track-exercises', () => ({
 }))
 
 function category(
-  id: number,
+  id: string,
   name: string,
   path: string,
   extra: Partial<ForumCategory> = {}
@@ -26,7 +26,7 @@ function category(
     description: '',
     parentId: null,
     threadsCount: 0,
-    isStaffOnly: false,
+    audience: 'everyone',
     isModeratorsOnlyThreads: false,
     isTrackSpecific: false,
     subcategories: [],
@@ -35,10 +35,12 @@ function category(
 }
 
 const categories = [
-  category(1, 'Using', 'using'),
-  category(4, 'Building', 'building', {
+  category('using', 'Using', 'using'),
+  category('building', 'Building', 'building', {
     subcategories: [
-      category(11, 'Website', 'building/website', { parentId: 4 }),
+      category('building_website', 'Website', 'building/website', {
+        parentId: 'building',
+      }),
     ],
   }),
 ]

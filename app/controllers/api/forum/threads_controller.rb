@@ -37,8 +37,8 @@ class API::Forum::ThreadsController < API::Forum::BaseController
   end
 
   def create
-    category = ::Forum::Category.visible_to(current_user).find_by(id: params[:category_id])
-    return render_404(:forum_category_not_found) if category.nil?
+    category = ::Forum::Category.find_by(key: params[:category_id])
+    return render_404(:forum_category_not_found) unless category&.visible_to?(current_user)
 
     track = find_track(params[:track_slug])
     thread = ::Forum::Thread::Create.(
@@ -83,7 +83,10 @@ class API::Forum::ThreadsController < API::Forum::BaseController
     FLAGS.fetch(params[key]) { raise InvalidFlag }
   end
 
-  def find_category = ::Forum::Category.find_by(id: params[:category_id]) || raise(UnknownKey, :forum_category_not_found)
+  def find_category
+    category = ::Forum::Category.find_by(key: params[:category_id])
+    category&.visible_to?(current_user) ? category : raise(UnknownKey, :forum_category_not_found)
+  end
 
   # A blank slug means no track.
   def find_track(slug)

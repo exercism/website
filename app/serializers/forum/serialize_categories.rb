@@ -1,15 +1,13 @@
-# The category tree: top-level categories in order, each with its subcategories.
+# The category tree: the top-level categories given, in order, each with
+# those of its subcategories that are given too.
 class Forum::SerializeCategories
   include Mandate
 
   initialize_with :categories
 
   def call
-    all = categories.includes(:parent).ordered.to_a
-    children = all.select(&:parent_id).group_by(&:parent_id)
-
-    all.reject(&:parent_id).map do |category|
-      Forum::SerializeCategory.(category, subcategories: children.fetch(category.id, []))
+    categories.reject(&:parent).map do |category|
+      Forum::SerializeCategory.(category, subcategories: category.subcategories & categories)
     end
   end
 end

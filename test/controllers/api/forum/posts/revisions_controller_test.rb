@@ -32,8 +32,8 @@ class API::Forum::Posts::RevisionsControllerTest < API::BaseTestCase
     assert_equal "private, no-store", response.headers["Cache-Control"]
   end
 
-  test "a post in a staff-only thread is a 404 for everyone but staff" do
-    post_record = create :forum_post, thread: create(:forum_thread, category: create(:forum_category, :staff_only))
+  test "a post in the Moderators category is a 404 for everyone but moderators" do
+    post_record = create :forum_post, thread: create(:forum_thread, category: Forum::Category.find(:building_moderators))
 
     get api_forum_post_revisions_path(post_record), as: :json
     assert_response :not_found

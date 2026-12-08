@@ -214,7 +214,8 @@
     "vite-plugin-ruby": "^5.2.6",
     "xstate": "^5.33.4",
     "xxhashjs": "^0.2.2",
-    "yaml": "^2.9.1"
+    "yaml": "^2.9.1",
+    "zustand": "^5.1.0"
   },
   "version": "0.1.0",
   "devDependencies": {

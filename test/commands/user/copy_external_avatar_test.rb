@@ -69,16 +69,6 @@ class User::CopyExternalAvatarTest < ActiveSupport::TestCase
     assert user.reload.avatar.attached?
   end
 
-  test "skips Discord's default avatars without downloading them" do
-    user = create :user, :external_avatar_url
-
-    User::CopyExternalAvatar.(user, "https://cdn.discordapp.com/embed/avatars/1.png")
-
-    user.reload
-    refute user.avatar.attached?
-    assert_nil user.attributes['avatar_url']
-  end
-
   test "drops the external url when the image has gone" do
     user = create :user, :external_avatar_url
     stub_request(:get, URL).to_return(status: 404)

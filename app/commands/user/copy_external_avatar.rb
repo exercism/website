@@ -3,9 +3,9 @@ require 'open-uri'
 # Copies an avatar from GitHub (or another host) into the user's own avatar
 # attachment, so that we never fetch it from outside again.
 #
-# Generated avatars aren't worth keeping, so those users get the placeholder:
-# GitHub's identicons (a 420x420 PNG of one colour on a #f0f0f0 background,
-# even for deleted accounts) and Discord's default avatars.
+# GitHub's generated identicons aren't worth keeping, so those users get the
+# placeholder. An identicon is a 420x420 PNG of one colour on a #f0f0f0
+# background, and GitHub serves one even for deleted accounts.
 #
 # Gravatar URLs are left in place for now. A missing Gravatar returns a
 # generated image with a 200, so they need their own rule.
@@ -73,7 +73,6 @@ class User::CopyExternalAvatar
 
   def keep_image? = !image.to_s.empty? && User::AVATAR_CONTENT_TYPES.include?(content_type) && !identicon?
   def gravatar? = host.end_with?("gravatar.com")
-  def discord_default? = host == "cdn.discordapp.com" && uri.path.start_with?("/embed/avatars/")
   def host = uri&.host.to_s.downcase
 
   memoize
@@ -84,7 +83,7 @@ class User::CopyExternalAvatar
   end
 
   memoize
-  def image = discord_default? ? nil : download
+  def image = download
 
   memoize
   def content_type = Marcel::MimeType.for(StringIO.new(image))

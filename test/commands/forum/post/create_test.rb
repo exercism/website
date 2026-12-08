@@ -33,6 +33,13 @@ class Forum::Post::CreateTest < ActiveSupport::TestCase
     end
   end
 
+  test "rejects a reply to a thread that was closed after it was loaded" do
+    thread = create :forum_thread
+    Forum::Thread.find(thread.id).update!(closed_at: Time.current)
+
+    assert_raises(Forum::ThreadClosedError) { Forum::Post::Create.(thread, create(:user), "Hi") }
+  end
+
   test "rejects replies to closed threads" do
     thread = create :forum_thread, closed_at: Time.current
 

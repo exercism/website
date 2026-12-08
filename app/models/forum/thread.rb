@@ -51,6 +51,7 @@ class Forum::Thread < ApplicationRecord
 
   # Once a thread is closed, only moderators can edit posts in it or reply to it.
   def accepts_edits_from?(user) = !closed? || Forum.moderator?(user)
+  def accepts_replies_from?(user) = !deleted? && accepts_edits_from?(user)
 
   # As on Discourse, authors can delete their thread until someone else replies.
   # Moderators can delete any thread.

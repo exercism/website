@@ -1,6 +1,6 @@
-# The one list of threads, at /forum and /forum/c/<category>
-# (pages/Forum/Threads/Index.tsx). The category, track, "mine", status and
-# sort choices all come from the URL. Each choice is a partial reload, so the
+# The one list of threads, at /forum and /forum/<category>/...
+# (pages/Forum/Threads/Index.tsx). The category, track, exercise, "mine",
+# status and sort choices all come from the URL. Each choice is a partial reload, so the
 # props that hit the database are computed props.
 class Inertia::Forum::Threads < Inertia::Forum::Page
   DESCRIPTION = "Ask questions, share what you're learning and talk with the Exercism community.".freeze
@@ -10,12 +10,13 @@ class Inertia::Forum::Threads < Inertia::Forum::Page
   access :public
 
   # track is a Track, Forum::Thread::Filter::GENERAL for threads about no
-  # track, or nil.
-  def initialize(user, category:, track:, order:, page:, mine:, status:, filter:)
+  # track, or nil. exercise is one of the track's exercises, or nil.
+  def initialize(user, category:, track:, order:, page:, mine:, status:, filter:, exercise: nil)
     super(user)
 
     @category = category
     @track = track
+    @exercise = exercise
     @order = order
     @page = page
     @mine = mine
@@ -34,6 +35,7 @@ class Inertia::Forum::Threads < Inertia::Forum::Page
       categories: computed { visible_categories },
       tracks: computed { serialize_tracks },
       track: track.is_a?(Track) ? track.slug : track&.to_s,
+      exercise: exercise && { slug: exercise.slug, title: exercise.title },
       mine:,
       status:,
       order:,
@@ -41,23 +43,40 @@ class Inertia::Forum::Threads < Inertia::Forum::Page
     }
   end
 
-  def description = category&.description || DESCRIPTION
+  # A track's list says which track, and an exercise's which exercise, so that
+  # each list has its own description in search results.
+  def description
+    return DESCRIPTION unless category
+    return category.description unless track
+
+    "#{about} in #{category_names.join(' - ')}, on Exercism's community forum. #{category.description}"
+  end
 
   private
-  attr_reader :category, :track, :order, :page, :mine, :status, :filter
+  attr_reader :category, :track, :exercise, :order, :page, :mine, :status, :filter
 
-  # The heading's category, area and track
+  # The heading's category, area, track and exercise
   def heading
-    parts = [category&.parent&.name, category&.name].compact
+    parts = category_names
     parts = [ALL_THREADS] if parts.empty?
     parts << (track.is_a?(Track) ? track.title : "General") if track
+    parts << exercise.title if exercise
     parts.join(" - ")
+  end
+
+  def category_names = [category&.parent&.name, category&.name].compact
+
+  def about
+    return "Threads about the #{exercise.title} exercise on the #{track.title} track" if exercise
+    return "Threads about #{track.title}" if track.is_a?(Track)
+
+    "Threads about no particular track"
   end
 
   memoize
   def threads
     ::Forum::Thread::Retrieve.(
-      category:, track:, order:, page:, user:, mine:, status:, filter:,
+      category:, track:, exercise:, order:, page:, user:, mine:, status:, filter:,
       include_restricted: category&.restricted? || filter.present? || mine.any?
     )
   end

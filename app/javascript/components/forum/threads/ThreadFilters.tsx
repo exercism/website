@@ -31,6 +31,8 @@ interface ThreadFiltersProps {
   counts: ThreadCounts
   tracks: ForumTrackOption[]
   track: string | null
+  // The exercise's slug, when the list is of one exercise's threads.
+  exercise?: string | null
   mine: MineFilter[]
   status: ThreadStatus | null
   order: ThreadOrder
@@ -40,13 +42,15 @@ interface ThreadFiltersProps {
 }
 
 // The cards on the left of the thread list. Choosing a category goes to its
-// list and resets the track. The other filters stay.
+// list and resets the track and exercise. Choosing an area keeps them, and
+// choosing a track resets the exercise. The other filters stay.
 export function ThreadFilters({
   categories,
   category,
   counts,
   tracks,
   track,
+  exercise = null,
   mine,
   status,
   order,
@@ -114,6 +118,7 @@ export function ThreadFilters({
                         ...kept,
                         category: areas.find((area) => area.id === id) ?? cat,
                         track,
+                        exercise,
                       })
                     }
                   />

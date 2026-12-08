@@ -10,6 +10,7 @@ import { ThreadList } from '@/components/forum/threads/ThreadList'
 import { ThreadListTabs } from '@/components/forum/threads/ThreadListTabs'
 import type {
   ForumCategory,
+  ForumExercise,
   ForumTrack,
   ThreadsIndexProps,
 } from '@/components/forum/types'
@@ -29,6 +30,7 @@ export default function Index({
   categories,
   tracks,
   track,
+  exercise,
   mine,
   status,
   order,
@@ -36,7 +38,15 @@ export default function Index({
   meta,
 }: ThreadsIndexProps) {
   const viewer = useViewer()
-  const current = { category, track, mine, status, order, filter }
+  const current = {
+    category,
+    track,
+    exercise: exercise?.slug ?? null,
+    mine,
+    status,
+    order,
+    filter,
+  }
   const trackList = category?.isTrackSpecific ? tracks : []
   // What a signed-out visitor chose of the lists that need an account.
   const [choice, setChoice] = useSignedOutChoice()
@@ -59,6 +69,7 @@ export default function Index({
             counts={counts}
             tracks={tracks}
             track={track}
+            exercise={exercise?.slug ?? null}
             mine={mine}
             status={status}
             order={order}
@@ -78,7 +89,7 @@ export default function Index({
       >
         <div className={styles.top}>
           <h1 className={styles.heading}>
-            {headingFor(category, categories, track, trackList)}
+            {headingFor(category, categories, track, trackList, exercise)}
           </h1>
           <div className={styles.tools}>
             <ThreadListTabs
@@ -139,12 +150,13 @@ export default function Index({
   )
 }
 
-// "Building Exercism › Website › Ruby", for the list as filtered.
+// "Bugs and problems › Translation › Ruby › Bob", for the list as filtered.
 function headingFor(
   category: ForumCategory | null,
   categories: ForumCategory[],
   track: string | null,
-  tracks: ForumTrack[]
+  tracks: ForumTrack[],
+  exercise: ForumExercise | null
 ): string {
   const parent = category?.parentId
     ? categories.find((c) => c.id === category.parentId)
@@ -156,6 +168,9 @@ function headingFor(
         ? 'General'
         : tracks.find((t) => t.slug === track)?.title ?? track
     )
+  }
+  if (exercise) {
+    parts.push(exercise.title)
   }
   return parts.filter(Boolean).join(' › ')
 }

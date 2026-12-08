@@ -77,6 +77,10 @@ class Inertia::Page
   def description = meta_translation(:meta_description)
   def image_url = nil
 
+  # Structured data for search engines, as a schema.org hash, such as a
+  # BreadcrumbList. PageHead writes it into a JSON-LD script tag.
+  def structured_data = nil
+
   def canonical_url
     case (url = self.class.declared_canonical_url)
     when Proc then instance_exec(&url)
@@ -138,7 +142,12 @@ class Inertia::Page
       image_url: image_url || helpers.meta_image_url,
       canonical_url:,
       alternates: helpers.hreflang_alternates_for(canonical_url).map { |hreflang, href| { hreflang:, href: } }
-    }
+    }.tap do |meta|
+      # A string, so that the prop transformer leaves its keys alone. It goes
+      # into a script tag, so json_escape stops a "</script>" in a title from
+      # ending the tag.
+      meta[:structured_data] = ERB::Util.json_escape(structured_data.to_json) if structured_data
+    end
   end
 
   # Wraps a prop whose keys are data, such as a hash keyed by file path, so the

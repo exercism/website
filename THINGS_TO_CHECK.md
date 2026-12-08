@@ -39,3 +39,12 @@ The forum's PRs are merged into this branch. Each one adds what needs checking b
 
 - Load a reply page directly, such as `/forum/t/<slug>/<id>/reply?to=2` (`pages/Forum/Posts/New.tsx`). A spinner should show for a moment, then the composer (`components/forum/composer/Composer.tsx`) with the draft and the "replying to" line. The browser console should have no hydration warnings. Do the same for `/forum/new?track=ruby` (`pages/Forum/Threads/New.tsx`), which should open the thread list with the new-thread modal over it.
 - Check the head tags (title, description and canonical URL) on `/forum`, a category, a thread with a post number in its URL, and a search (`app/inertia/forum/`). A search should have no canonical URL.
+
+## Category URLs
+
+- Click through the category cards, the area dropdown and the track dropdown on `/forum` (`components/forum/threads/ThreadFilters.tsx`). The address bar should show `/forum/programming`, `/forum/programming/ruby`, `/forum/bugs-and-problems/translation`, `/forum/bugs-and-problems/translation/ruby` and `/forum/bugs-and-problems/ruby`, with Latest, Top, Unread, New and the "Filter" dropdown (`threads/ThreadListTabs.tsx`, `threads/MineFilter.tsx`) adding only `?order=`, `?filter=`, `?mine=` and `?status=`.
+- Open `/forum/programming/general` and `/forum/programming/<track>/<exercise>` for an exercise with threads (`pages/Forum/Threads/Index.tsx`). The heading should name the track and exercise, and the list should only have their threads. Start a new thread from there and check that the composer has the track and exercise filled in (`layout/ForumActions.tsx`).
+- Open a thread about an exercise (`pages/Forum/Threads/Show.tsx`). The breadcrumbs (`layout/use-forum-crumbs.ts`) should end with the track and then the exercise, and each should open its list. The track link in "Thread at a glance" (`thread/ThreadGlance.tsx`) should open the track's list.
+- Old URLs should redirect: `/forum/c/programming?track=ruby&order=top` to `/forum/programming/ruby?order=top`, and `/forum/c/bugs-and-problems/translation` to `/forum/bugs-and-problems/translation`.
+- View the page source of a track's list and an exercise's list, and check that the title, description and canonical URL name the track and exercise. View the source of a thread page, and check that it has a `<script type="application/ld+json">` with a `BreadcrumbList` (`inertia/PageHead.tsx`).
+- Delete a thread of your own as its author, and check that you land on its category's new URL (`hooks/forum/thread-page-updates.ts`).

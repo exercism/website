@@ -1,8 +1,9 @@
 import React, { type ReactNode } from 'react'
-import { usePage } from '@inertiajs/react'
+import { Link, usePage } from '@inertiajs/react'
 import { Toaster } from 'react-hot-toast'
 import { NewThreadModal } from '../composer/NewThreadModal'
 import { ReplyDock } from '../composer/ReplyDock'
+import { forumPath } from '@/utils/forum/urls'
 import { Breadcrumbs } from './Breadcrumbs'
 import { ForumActions } from './ForumActions'
 import { useForumCrumbs } from './use-forum-crumbs'
@@ -23,7 +24,13 @@ export function ForumLayout({ children }: { children: ReactNode }) {
     <div className={theme.theme}>
       <div className={styles.crumbs}>
         <div className={`lg-container ${styles.crumbsRow}`}>
-          {hasCrumbs && <Breadcrumbs crumbs={crumbs} />}
+          {hasCrumbs ? (
+            <Breadcrumbs crumbs={crumbs} />
+          ) : (
+            <Link href={forumPath()} className={styles.name}>
+              Community Forum
+            </Link>
+          )}
           {/* The search page has its own search. */}
           {component !== 'Forum/Search/Index' && (
             <ForumActions className={styles.actions} />

@@ -44,6 +44,16 @@ export function ReplyDock() {
     }
   }, [target, height])
 
+  // A window that gets shorter would leave the dock taller than the screen.
+  useEffect(() => {
+    const fit = () =>
+      setHeight((current) =>
+        current === null ? null : clampDockHeight(current, window.innerHeight)
+      )
+    window.addEventListener('resize', fit)
+    return () => window.removeEventListener('resize', fit)
+  }, [])
+
   // An edit has no draft, so the browser asks before the page closes. The dock
   // stays open on the forum's other pages.
   useEffect(() => {

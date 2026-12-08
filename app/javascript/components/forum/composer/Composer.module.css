@@ -164,11 +164,11 @@
     font-size: 14px;
 }
 
-/* The field to fix: the title, the category's dropdown or the editor's box. */
+/* The field to fix: the title or the category's dropdown. EditorBox marks
+   the editor's box. */
 .composer {
     input[aria-invalid="true"],
-    [data-invalid] :global(.c-single-select) > button,
-    [data-invalid] > div:has([role="toolbar"]) {
+    [data-invalid] :global(.c-single-select) > button {
         border-color: var(--forum-red) !important;
         box-shadow: 0 0 0 3px
             color-mix(in srgb, var(--forum-red) 12%, transparent) !important;
@@ -241,7 +241,6 @@
 /* In the modal the editor takes the space that is left, so the button at the
    bottom is always in view. A short screen still scrolls. */
 .modal {
-    --editor-border: var(--borderColor7);
     --editor-min-height: 160px;
     --editor-text-min-height: 100px;
 

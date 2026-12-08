@@ -1,0 +1,102 @@
+/* The text and the preview. Side by side from 960px, otherwise behind tabs. */
+.halves {
+    flex: 1;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr);
+    min-height: 0;
+
+    @media (min-width: 960px) {
+        &.split {
+            grid-template-columns: var(--write-width) 1px minmax(0, 1fr);
+        }
+    }
+}
+
+.write {
+    display: flex;
+    min-height: 0;
+}
+
+/* The line between them, side by side. It is 1px, with a wider area to grab. */
+.divider {
+    display: none;
+    position: relative;
+    z-index: 1;
+    background: var(--borderColor7);
+    cursor: col-resize;
+    touch-action: none;
+
+    &::before {
+        content: "";
+        position: absolute;
+        inset-block: 0;
+        inset-inline: -6px;
+    }
+
+    /* A bar in the middle, the same as the one at the top of the dock. */
+    &::after {
+        content: "";
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        width: 4px;
+        height: 44px;
+        border-radius: 9999px;
+        background: var(--borderColor6);
+        box-shadow: 0 0 0 2px var(--backgroundColorA);
+        transform: translate(-50%, -50%);
+    }
+
+    /* For the keyboard. */
+    &:focus {
+        outline: none;
+    }
+
+    &:focus-visible,
+    &:focus-visible::after {
+        background: var(--textColor6);
+    }
+
+    @media (min-width: 960px) {
+        .split & {
+            display: block;
+        }
+    }
+}
+
+.preview {
+    display: none;
+    min-height: 0;
+    overflow: hidden;
+    border-radius: 0 0 9px 9px;
+
+    @media (min-width: 960px) {
+        .split & {
+            display: block;
+            border-radius: 0 0 9px 0;
+            background: color-mix(
+                in srgb,
+                var(--backgroundColorD) 35%,
+                var(--backgroundColorA)
+            );
+        }
+    }
+}
+
+/* The Preview tab is open. */
+.previewing {
+    .write {
+        display: none;
+    }
+
+    .preview {
+        display: block;
+    }
+
+    @media (min-width: 960px) {
+        &.split .write {
+            display: flex;
+        }
+    }
+}

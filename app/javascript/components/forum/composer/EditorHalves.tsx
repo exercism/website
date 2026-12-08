@@ -11,7 +11,7 @@ import {
   loadWriteWidth,
   saveWriteWidth,
 } from '@/utils/forum/composer-layout'
-import styles from './EditorBox.module.css'
+import styles from './EditorHalves.module.css'
 
 const KEYBOARD_STEP = 5
 
@@ -22,9 +22,15 @@ const KEYBOARD_STEP = 5
 export function EditorHalves({
   write,
   preview,
+  isSplit,
+  isPreviewing,
 }: {
   write: ReactNode
   preview: ReactNode
+  // The side-by-side layout, which a narrow screen shows as tabs.
+  isSplit: boolean
+  // The Preview tab is open.
+  isPreviewing: boolean
 }) {
   // The text's share of the width, in percent.
   const [width, setWidth] = useState(loadWriteWidth)
@@ -64,7 +70,9 @@ export function EditorHalves({
   return (
     <div
       ref={root}
-      className={styles.halves}
+      className={`${styles.halves} ${isSplit ? styles.split : ''} ${
+        isPreviewing ? styles.previewing : ''
+      }`}
       style={{ '--write-width': `${width}%` } as CSSProperties}
     >
       <div className={styles.write}>{write}</div>

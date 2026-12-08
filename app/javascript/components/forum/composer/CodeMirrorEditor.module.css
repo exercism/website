@@ -1,0 +1,78 @@
+/* The text, with the mention menu placed over it. */
+.inputWrap {
+    position: relative;
+    flex: 1;
+    display: flex;
+    min-height: 0;
+}
+
+/* CodeMirror fills the space under the toolbar and scrolls inside it. */
+.host {
+    flex: 1;
+    min-width: 0;
+    min-height: var(--editor-text-min-height, 200px);
+    display: flex;
+
+    :global(.cm-editor) {
+        flex: 1;
+        min-width: 0;
+        background: transparent;
+        color: var(--textColor2);
+        font-size: var(--editor-font-size, 15px);
+
+        /* The box around the editor already shows the focus. */
+        &:global(.cm-focused) {
+            outline: none;
+        }
+    }
+
+    :global(.cm-scroller) {
+        font-family: var(--editor-font, inherit);
+        line-height: 1.65;
+        overflow: auto;
+    }
+
+    /* The side padding is on the lines, not the content, so CodeMirror's
+       selection starts where the text does on every row. */
+    :global(.cm-content) {
+        padding: 12px 0;
+        caret-color: var(--colorPurpleToBrightPurple);
+
+        /* The box around the editor shows the focus, so no second ring. */
+        &:focus,
+        &:focus-visible {
+            outline: none;
+        }
+    }
+
+    :global(.cm-line) {
+        padding: 0 16px;
+    }
+
+    :global(.cm-cursor) {
+        border-left: 2px solid var(--colorPurpleToBrightPurple);
+    }
+
+    /* CodeMirror draws the selection itself (drawSelection), so the
+       browser's own one stays hidden: two would show as a double highlight. */
+    :global(.cm-content ::selection),
+    :global(.cm-line::selection) {
+        background: transparent !important;
+    }
+
+    :global(.cm-selectionBackground) {
+        background: color-mix(in srgb, #604fcd 12%, transparent) !important;
+    }
+
+    :global(.cm-focused .cm-selectionBackground) {
+        background: color-mix(in srgb, #604fcd 22%, transparent) !important;
+    }
+
+    /* CodeMirror makes the placeholder an inline-block, so when it wraps
+       the caret beside it grows to the height of every line. Inline keeps
+       the caret one line tall. */
+    :global(.cm-placeholder) {
+        display: inline;
+        color: var(--textColor6);
+    }
+}

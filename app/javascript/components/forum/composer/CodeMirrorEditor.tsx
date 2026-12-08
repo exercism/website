@@ -42,7 +42,7 @@ import { MentionMenu } from './MentionMenu'
 import { EditorBox, type EditorPreview } from './EditorBox'
 import { EditorToolbar, type Format } from './EditorToolbar'
 import { markdownHighlight } from './markdown-highlight'
-import styles from './MarkdownEditor.module.css'
+import styles from './CodeMirrorEditor.module.css'
 
 const MENTION_DELAY_MS = 300
 

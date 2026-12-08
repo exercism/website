@@ -5,7 +5,6 @@ import { ActionTip } from '../common/ActionTip'
 import { SplitIcon, TabsIcon } from '../icons'
 import { EditorHalves } from './EditorHalves'
 import styles from './EditorBox.module.css'
-import editor from './MarkdownEditor.module.css'
 
 // The preview to show in the editor's box.
 export type EditorPreview = ReactNode
@@ -39,9 +38,9 @@ export function EditorBox({
   const isPreviewShown = showPreview || (isWide && layout === 'split')
   return (
     <div
-      className={`${editor.editor} ${styles.box} ${
-        layout === 'split' ? styles.split : ''
-      } ${showPreview ? styles.previewing : ''}`}
+      className={`${styles.box} ${layout === 'split' ? styles.split : ''} ${
+        showPreview ? styles.previewing : ''
+      }`}
       aria-busy={busy}
     >
       <div className={styles.bar}>
@@ -77,6 +76,8 @@ export function EditorBox({
       <EditorHalves
         write={children}
         preview={isPreviewShown ? preview : null}
+        isSplit={layout === 'split'}
+        isPreviewing={showPreview}
       />
     </div>
   )

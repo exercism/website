@@ -611,6 +611,7 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_08_140000) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.datetime "deleted_at"
+    t.integer "moderation_status", limit: 2, default: 0, null: false
     t.index ["search_vector"], name: "index_forum_posts_on_search_vector", using: :gin
     t.index ["thread_id", "number"], name: "index_forum_posts_on_thread_id_and_number", unique: true
     t.index ["thread_id"], name: "index_forum_posts_on_thread_id"

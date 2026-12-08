@@ -54,6 +54,12 @@ class Forum::Thread::SearchTest < ActiveSupport::TestCase
     assert_empty Forum::Thread::Search.("mutex").to_a
   end
 
+  test "leaves out posts being checked by a moderator" do
+    @resolved.posts.find_by(number: 2).update_column(:moderation_status, :flagged)
+
+    assert_empty Forum::Thread::Search.("mutex").to_a
+  end
+
   test "filters by category, track and resolved" do
     track = create :track, :random_slug
     @resolved.update!(track:)

@@ -62,6 +62,8 @@ function props(extra: Partial<ThreadsShowProps> = {}) {
       canMarkResolution: true,
       canReply: true,
       isWatching: false,
+      canReport: true,
+      reportedPostIds: [],
     },
     postNumber: null,
     ...extra,
@@ -112,6 +114,8 @@ describe('withPostAdded', () => {
       canMarkResolution: true,
       canReply: true,
       isWatching: true,
+      canReport: false,
+      reportedPostIds: [],
     },
   }
 
@@ -164,6 +168,8 @@ describe('withPostDeleted', () => {
         canMarkResolution: true,
         canReply: true,
         isWatching: false,
+        canReport: false,
+        reportedPostIds: [],
       },
     })
     const placeholder = post(2, { isDeleted: true, author: null })
@@ -235,6 +241,18 @@ describe('withPostReported', () => {
     expect(changed.posts.results[0]).toBe(page.posts.results[0])
     expect(changed.viewerState?.reportedPostIds).toEqual([2])
   })
+
+  it('adds the post to the reported posts once', () => {
+    const once = withPostReported(props(), 2)
+    expect(once.viewerState?.reportedPostIds).toEqual([2])
+    expect(withPostReported(once, 2).viewerState?.reportedPostIds).toEqual([2])
+  })
+
+  it('keeps a signed-out visitor’s null viewer state', () => {
+    expect(withPostReported(props({ viewerState: null }), 2).viewerState).toBe(
+      null
+    )
+  })
 })
 
 describe('withLikeChanged', () => {
@@ -283,6 +301,8 @@ describe('useThreadPageUpdates postAdded', () => {
       canMarkResolution: true,
       canReply: true,
       isWatching: true,
+      canReport: false,
+      reportedPostIds: [],
     },
   }
 

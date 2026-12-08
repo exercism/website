@@ -17,7 +17,9 @@ class Forum::SerializeThreadViewerStateTest < ActiveSupport::TestCase
       deletable_post_ids: [reply.id],
       can_mark_resolution: true,
       can_reply: true,
-      is_watching: false
+      is_watching: false,
+      can_report: false,
+      reported_post_ids: []
     }, Forum::SerializeThreadViewerState.(thread, Forum::Post::RetrieveForThread.(thread), user))
   end
 
@@ -49,6 +51,22 @@ class Forum::SerializeThreadViewerStateTest < ActiveSupport::TestCase
     thread = create :forum_thread, closed_at: Time.current
 
     refute Forum::SerializeThreadViewerState.(thread, [], create(:user))[:can_reply]
+  end
+
+  test "has whether the user can report, and the posts they have reported" do
+    create :user, :system
+    reporter = create :user, roles: [:staff]
+    thread = create :forum_thread
+    reported = create(:forum_post, thread:)
+    other = create(:forum_post, thread:)
+    Moderation::ReportContent.(reported, reporter, "Rude")
+    Moderation::ReportContent.(create(:forum_post), reporter, "Rude")
+
+    actual = Forum::SerializeThreadViewerState.(thread, Forum::Post::RetrieveForThread.(thread), reporter)
+
+    assert actual[:can_report]
+    assert_equal [reported.id], actual[:reported_post_ids]
+    refute_includes actual[:reported_post_ids], other.id
   end
 
   test "nil for a signed-out visitor" do

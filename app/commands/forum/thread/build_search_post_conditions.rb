@@ -1,5 +1,5 @@
 # The SQL conditions a post must meet to count in a search, for use on
-# forum_posts: it isn't deleted, it was written by the people asked for, it is
+# forum_posts: it isn't deleted or being checked by a moderator, it was written by the people asked for, it is
 # an opening post or a reply if the search says so, it has images if the search
 # says so, it was written in the period asked for, and (when there are words)
 # it matches them. `user` is the person searching, for "@me", "in:likes" and
@@ -13,7 +13,10 @@ class Forum::Thread::BuildSearchPostConditions
   IMAGE = '!\[[^]]*\]\(|<img[ />]'.freeze
 
   def call
-    conditions = ["forum_posts.deleted_at IS NULL"]
+    conditions = [
+      "forum_posts.deleted_at IS NULL",
+      sql("forum_posts.moderation_status <> ?", Forum::Post.moderation_statuses[:flagged])
+    ]
     conditions << sql("forum_posts.user_id IN (?)", Forum::Thread::ResolveSearchUsers.(search.users, user)) if search.users.any?
     conditions << "forum_posts.number = 1" if search.scopes.include?(:first)
     conditions << "forum_posts.number > 1" if search.scopes.include?(:replies)

@@ -22,6 +22,7 @@ class Forum::ThreadsController < Forum::BaseController
       thread_states: -> { thread_states },
       counts: -> { category_counts },
       category: -> { @category && Forum::SerializeCategory.(@category) },
+      category_viewer_state: -> { Forum::SerializeCategoryViewerState.(@category, current_user) },
       categories: -> { visible_categories },
       tracks: -> { serialize_tracks },
       track: track_param,

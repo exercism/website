@@ -51,7 +51,7 @@ class ForumDevSeed
 
   def clear!
     Forum::Thread.update_all(resolution_post_id: nil)
-    [Forum::ThreadAnonymousView, Forum::ThreadReading, Forum::ThreadWatch, Forum::Like, Forum::PostRevision, Forum::Draft].each(&:delete_all)
+    [Forum::ThreadAnonymousView, Forum::ThreadReading, Forum::ThreadWatch, Forum::CategoryWatch, Forum::Like, Forum::PostRevision, Forum::Draft].each(&:delete_all)
     Forum::Post.update_all(reply_to_post_id: nil)
     Forum::Post.delete_all
     Forum::Thread.delete_all
@@ -142,6 +142,7 @@ class ForumDevSeed
     ihid = user("iHiD")
     Forum::Thread.where.not(user_id: ihid.id).order(:id).limit(4).each { |thread| Forum::Thread::Watch.(thread, ihid) }
     Forum::Thread.where(user_id: ihid.id).order(:id).last&.then { |thread| Forum::Thread::Unwatch.(thread, ihid) }
+    %w[using-exercism building-exercism].each { |path| Forum::Category::Watch.(@categories.fetch(path), ihid) }
   end
 
   def thread_specs(image_url)

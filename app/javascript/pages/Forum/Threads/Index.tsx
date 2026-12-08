@@ -3,6 +3,7 @@ import { Pagination } from '@/components/forum/common/Pagination'
 import { forumLayout } from '@/components/forum/layout/ForumLayout'
 import { ForumActions } from '@/components/forum/layout/ForumActions'
 import { ForumColumns } from '@/components/forum/layout/ForumColumns'
+import { CategoryWatchToggle } from '@/components/forum/threads/CategoryWatchToggle'
 import { EmptyThreads } from '@/components/forum/threads/EmptyThreads'
 import { MineFilter } from '@/components/forum/threads/MineFilter'
 import { ThreadFilters } from '@/components/forum/threads/ThreadFilters'
@@ -25,6 +26,7 @@ export default function Index({
   threadStates,
   counts,
   category,
+  categoryViewerState,
   categories,
   tracks,
   track,
@@ -41,6 +43,9 @@ export default function Index({
   const needsSignIn =
     !viewer && (choice.filter !== null || choice.mine.length > 0)
   const shown = viewer ? { filter, mine } : choice
+  const parent = category?.parentId
+    ? categories.find((c) => c.id === category.parentId) ?? null
+    : null
 
   return (
     <>
@@ -57,6 +62,16 @@ export default function Index({
             mine={mine}
             order={order}
             filter={filter}
+            selectedExtra={
+              category && (
+                <CategoryWatchToggle
+                  key={category.id}
+                  category={category}
+                  parent={parent}
+                  viewerState={categoryViewerState}
+                />
+              )
+            }
           />
         }
       >

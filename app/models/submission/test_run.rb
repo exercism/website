@@ -51,22 +51,26 @@ class Submission::TestRun < ApplicationRecord
     end
   end
 
-  # Test runners can report warnings (such as compiler warnings) in an optional top-level
-  # "warnings" key. Each warning needs a message, and can give a file, line
-  # and column. Results from the student's browser arrive here too, so we
-  # skip malformed entries and only build the first MAX_WARNINGS.
+  # Test runners can report compiler and interpreter warnings in an optional
+  # top-level "warnings" key, and a linter's findings in "lints". Both have the
+  # same fields: a message, and optionally a file and start and end positions.
+  # Results from the student's browser arrive here too, so we skip malformed
+  # entries and only build the first MAX_FINDINGS of each.
   memoize
-  def warnings
-    raw_warnings.lazy.
-      select { |warning| valid_warning?(warning) }.
-      map { |warning| normalize_warning(warning) }.
-      first(MAX_WARNINGS)
-  end
+  def warnings = findings(:warnings)
 
   memoize
-  def num_warnings = raw_warnings.count { |warning| valid_warning?(warning) }
+  def num_warnings = num_findings(:warnings)
 
   def has_warnings? = warnings.present?
+
+  memoize
+  def lints = findings(:lints)
+
+  memoize
+  def num_lints = num_findings(:lints)
+
+  def has_lints? = lints.present?
 
   def broadcast!
     Submission::TestRunsChannel.broadcast!(self)
@@ -88,22 +92,35 @@ class Submission::TestRun < ApplicationRecord
     HashWithIndifferentAccess.new(super)
   end
 
-  def raw_warnings
-    raw_results[:warnings].is_a?(Array) ? raw_results[:warnings] : []
+  def findings(key)
+    raw_findings(key).lazy.
+      select { |finding| valid_finding?(finding) }.
+      map { |finding| normalize_finding(finding) }.
+      first(MAX_FINDINGS)
   end
 
-  def valid_warning?(warning)
-    warning.is_a?(Hash) && warning[:message].is_a?(String) && warning[:message].present?
+  def num_findings(key) = raw_findings(key).count { |finding| valid_finding?(finding) }
+
+  def raw_findings(key)
+    raw_results[key].is_a?(Array) ? raw_results[key] : []
   end
 
-  def normalize_warning(warning)
+  def valid_finding?(finding)
+    finding.is_a?(Hash) && finding[:message].is_a?(String) && finding[:message].present?
+  end
+
+  def normalize_finding(finding)
     {
-      message: warning[:message].truncate(MAX_WARNING_MESSAGE_LEN),
-      file: warning[:file].is_a?(String) ? warning[:file].truncate(MAX_WARNING_FILE_LEN).presence : nil,
-      line: warning[:line].is_a?(Integer) && warning[:line].positive? ? warning[:line] : nil,
-      column: warning[:column].is_a?(Integer) && warning[:column].positive? ? warning[:column] : nil
+      message: finding[:message].truncate(MAX_FINDING_MESSAGE_LEN),
+      file: finding[:file].is_a?(String) ? finding[:file].truncate(MAX_FINDING_FILE_LEN).presence : nil,
+      start_line: position(finding[:start_line]),
+      start_column: position(finding[:start_column]),
+      end_line: position(finding[:end_line]),
+      end_column: position(finding[:end_column])
     }
   end
+
+  def position(value) = value.is_a?(Integer) && value.positive? ? value : nil
 
   class TestResult
     include Mandate
@@ -130,8 +147,8 @@ class Submission::TestRun < ApplicationRecord
   end
 
   MESSAGE_MAX_LEN = 65_536
-  MAX_WARNINGS = 20
-  MAX_WARNING_MESSAGE_LEN = 10_000
-  MAX_WARNING_FILE_LEN = 500
-  private_constant :TestResult, :MESSAGE_MAX_LEN, :MAX_WARNING_MESSAGE_LEN, :MAX_WARNING_FILE_LEN
+  MAX_FINDINGS = 20
+  MAX_FINDING_MESSAGE_LEN = 10_000
+  MAX_FINDING_FILE_LEN = 500
+  private_constant :TestResult, :MESSAGE_MAX_LEN, :MAX_FINDING_MESSAGE_LEN, :MAX_FINDING_FILE_LEN
 end

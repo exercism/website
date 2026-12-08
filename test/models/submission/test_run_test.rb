@@ -50,9 +50,9 @@ class Submission::TestRunTest < ActiveSupport::TestCase
       status: "pass",
       tests: [],
       warnings: [
-        { message: 'variable "x" is unused', file: "lib/two_fer.ex", line: 3, column: 5 },
+        { message: 'variable "x" is unused', file: "lib/two_fer.ex", start_line: 3, start_column: 5, end_line: 3, end_column: 6 },
         { message: "only a message" },
-        { message: "bad location", file: 7, line: "3", column: -1 },
+        { message: "bad location", file: 7, start_line: "3", start_column: -1, end_line: 0, end_column: 2.5 },
         { file: "lib/no_message.ex" },
         { message: "" },
         { message: 5 },
@@ -62,9 +62,9 @@ class Submission::TestRunTest < ActiveSupport::TestCase
     tr = create(:submission_test_run, raw_results:)
 
     expected = [
-      { message: 'variable "x" is unused', file: "lib/two_fer.ex", line: 3, column: 5 },
-      { message: "only a message", file: nil, line: nil, column: nil },
-      { message: "bad location", file: nil, line: nil, column: nil }
+      { message: 'variable "x" is unused', file: "lib/two_fer.ex", start_line: 3, start_column: 5, end_line: 3, end_column: 6 },
+      { message: "only a message", file: nil, start_line: nil, start_column: nil, end_line: nil, end_column: nil },
+      { message: "bad location", file: nil, start_line: nil, start_column: nil, end_line: nil, end_column: nil }
     ]
     assert_equal expected, tr.warnings
     assert_equal 3, tr.num_warnings
@@ -90,6 +90,48 @@ class Submission::TestRunTest < ActiveSupport::TestCase
     refute create(:submission_test_run).has_warnings?
     assert_empty create(:submission_test_run, raw_results: { version: 3, status: "pass", warnings: "oops" }).warnings
     assert_empty create(:submission_test_run, raw_results: { version: 3, status: "pass", warnings: { message: "x" } }).warnings
+  end
+
+  test "lints" do
+    raw_results = {
+      version: 3,
+      status: "pass",
+      tests: [],
+      lints: [
+        {
+          message: "SC2086 (info): Double quote to prevent globbing and word splitting.",
+          file: "two_fer.sh",
+          start_line: 5,
+          start_column: 19,
+          end_line: 5,
+          end_column: 24,
+          rule: "SC2086",
+          url: "https://www.shellcheck.net/wiki/SC2086"
+        },
+        { message: "" },
+        "not a hash"
+      ]
+    }
+    tr = create(:submission_test_run, raw_results:)
+
+    expected = [
+      {
+        message: "SC2086 (info): Double quote to prevent globbing and word splitting.",
+        file: "two_fer.sh",
+        start_line: 5,
+        start_column: 19,
+        end_line: 5,
+        end_column: 24
+      }
+    ]
+    assert_equal expected, tr.lints
+    assert_equal 1, tr.num_lints
+    assert tr.has_lints?
+    refute tr.has_warnings?
+  end
+
+  test "lints without the key" do
+    refute create(:submission_test_run).has_lints?
   end
 
   test "status" do

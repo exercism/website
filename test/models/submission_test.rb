@@ -443,7 +443,7 @@ class SubmissionTest < ActiveSupport::TestCase
       version: 3,
       status: "pass",
       tests: [],
-      warnings: [{ message: 'variable "x" is unused', file: "lib/two_fer.rb", line: 3, column: 5 }]
+      warnings: [{ message: 'variable "x" is unused', file: "lib/two_fer.rb", start_line: 3, start_column: 5 }]
     }
 
     feedback = Submission.find(submission.id).analyzer_feedback
@@ -490,6 +490,29 @@ class SubmissionTest < ActiveSupport::TestCase
     assert submission.has_actionable_automated_feedback?
     refute submission.has_essential_automated_feedback?
     assert submission.has_automated_feedback?
+  end
+
+  test "test run warnings and lints count as one actionable automated comment" do
+    submission = create :submission, tests_status: :passed, representation_status: :generated, analysis_status: :completed
+    create :submission_test_run, submission:, raw_results: {
+      version: 3, status: "pass", tests: [], warnings: [{ message: "one" }], lints: [{ message: "two" }]
+    }
+
+    submission = Submission.find(submission.id)
+    assert_equal 1, submission.num_actionable_automated_comments
+    assert_equal 1, submission.analyzer_feedback[:comments].size
+    assert_includes submission.analyzer_feedback[:comments].first[:html], "The linter made some suggestions:"
+  end
+
+  test "test run lints alone count as an actionable automated comment" do
+    submission = create :submission, tests_status: :passed, representation_status: :generated, analysis_status: :completed
+    create :submission_test_run, submission:, raw_results: {
+      version: 3, status: "pass", tests: [], lints: [{ message: "one" }]
+    }
+
+    submission = Submission.find(submission.id)
+    assert_equal 1, submission.num_actionable_automated_comments
+    assert submission.has_actionable_automated_feedback?
   end
 
   test "viewable_by pivots correctly" do

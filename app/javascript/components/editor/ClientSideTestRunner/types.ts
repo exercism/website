@@ -13,13 +13,21 @@ export interface OutputInterface {
   tests: OutputTestInterface[]
   'test-environment'?: Record<string, string>
   warnings?: OutputWarningInterface[]
+  lints?: OutputLintInterface[]
 }
 
 export interface OutputWarningInterface {
   message: string
   file?: string
-  line?: number
-  column?: number
+  start_line?: number
+  start_column?: number
+  end_line?: number
+  end_column?: number
+}
+
+export interface OutputLintInterface extends OutputWarningInterface {
+  rule?: string
+  url?: string
 }
 
 export interface OutputTestInterface {

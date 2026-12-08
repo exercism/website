@@ -199,7 +199,7 @@ class Submission < ApplicationRecord
     }
   end
 
-  # The test run's warnings appear as one actionable comment
+  # The test run's warnings and lints appear as one actionable comment
   # among the analyzer's comments, so they show wherever analyzer
   # feedback does, even if the track has no analyzer.
   memoize
@@ -233,7 +233,7 @@ class Submission < ApplicationRecord
   def num_automated_comments_by_type
     {
       essential: analysis&.num_essential_comments.to_i,
-      actionable: analysis&.num_actionable_comments.to_i + (test_run&.has_warnings? ? 1 : 0),
+      actionable: analysis&.num_actionable_comments.to_i + (test_run&.has_warnings? || test_run&.has_lints? ? 1 : 0),
       non_actionable: analysis&.num_informative_comments.to_i,
       celebratory: analysis&.num_celebratory_comments.to_i
     }.tap do |values|

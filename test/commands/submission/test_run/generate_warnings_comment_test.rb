@@ -9,8 +9,8 @@ class Submission::TestRun::GenerateWarningsCommentTest < ActiveSupport::TestCase
 
   test "formats each warning with its location" do
     warnings = [
-      { message: 'variable "x" is unused', file: "lib/two_fer.ex", line: 3, column: 5 },
-      { message: "no column", file: "lib/two_fer.ex", line: 7 },
+      { message: 'variable "x" is unused', file: "lib/two_fer.ex", start_line: 3, start_column: 5, end_line: 3, end_column: 6 },
+      { message: "no column", file: "lib/two_fer.ex", start_line: 7 },
       { message: "no location" }
     ]
     test_run = create_test_run(warnings)
@@ -70,8 +70,47 @@ class Submission::TestRun::GenerateWarningsCommentTest < ActiveSupport::TestCase
     assert_includes html, "&lt;script&gt;"
   end
 
+  test "formats lints after the warnings" do
+    lints = [
+      { message: "SC2086 (info): Double quote to prevent globbing and word splitting.", file: "two_fer.sh", start_line: 5,
+        start_column: 19 }
+    ]
+    test_run = create_test_run([{ message: "no location" }], lints:)
+
+    comment = Submission::TestRun::GenerateWarningsComment.(test_run)
+
+    expected_markdown = <<~MARKDOWN.strip
+      Running the tests produced some warnings:
+
+      ```
+      warning: no location
+      ```
+
+      The linter made some suggestions:
+
+      ```
+      SC2086 (info): Double quote to prevent globbing and word splitting.
+        two_fer.sh:5:19
+      ```
+    MARKDOWN
+    assert_equal :actionable, comment[:type]
+    assert_equal Markdown::Parse.(expected_markdown), comment[:html]
+  end
+
+  test "formats lints without warnings" do
+    test_run = create_test_run([], lints: (1..21).map { |i| { message: "lint #{i}" } })
+
+    html = Submission::TestRun::GenerateWarningsComment.(test_run)[:html]
+
+    refute_includes html, "Running the tests produced some warnings:"
+    assert_includes html, "The linter made some suggestions:"
+    assert_includes html, "lint 20"
+    refute_includes html, "lint 21"
+    assert_includes html, "…and 1 more suggestion."
+  end
+
   private
-  def create_test_run(warnings)
-    create :submission_test_run, raw_results: { version: 3, status: "pass", tests: [], warnings: }
+  def create_test_run(warnings, lints: [])
+    create :submission_test_run, raw_results: { version: 3, status: "pass", tests: [], warnings:, lints: }
   end
 end

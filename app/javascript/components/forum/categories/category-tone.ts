@@ -6,7 +6,7 @@ import tones from './CategoryTone.module.css'
 // its parent's. A category that isn't in the list gets the forum's purple.
 export type CategoryKind =
   | 'announcements'
-  | 'using'
+  | 'programming'
   | 'bugs'
   | 'building'
   | 'offTopic'
@@ -14,7 +14,7 @@ export type CategoryKind =
 
 const KINDS: Record<string, CategoryKind> = {
   'announcements-and-behind-the-scenes': 'announcements',
-  'using-exercism': 'using',
+  programming: 'programming',
   'bugs-and-problems': 'bugs',
   'building-exercism': 'building',
   'off-topic': 'offTopic',

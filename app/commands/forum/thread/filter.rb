@@ -6,22 +6,25 @@
 #
 # The filters combine. A track is a Track, or GENERAL for threads about no
 # track. The mine filter takes any of "started", "involved" and "watching", and
-# lists the threads that match any one of them. The unread and new filters are
-# the personal lists. All of these personal filters need a user.
+# lists the threads that match any one of them. The status is "solved" or
+# "unsolved". The unread and new filters are
+# the personal lists. The mine, unread and new filters need a user.
 class Forum::Thread::Filter
   include Mandate
 
   GENERAL = :general
   MINE = %w[started involved watching].freeze
+  STATUSES = %w[solved unsolved].freeze
   PERSONAL_FILTERS = %w[unread new].freeze
 
-  initialize_with category: nil, track: nil, include_restricted: false, user: nil, mine: [], filter: nil
+  initialize_with category: nil, track: nil, include_restricted: false, user: nil, mine: [], status: nil, filter: nil
 
   def call
     threads = (include_restricted ? Forum::Thread.visible_to(user) : Forum::Thread.public_only).not_deleted
     threads = threads.where(category_id: category_ids) if category
     threads = filter_by_track(threads)
     threads = filter_by_mine(threads)
+    threads = filter_by_status(threads)
     filter_by_personal_list(threads)
   end
 
@@ -60,6 +63,14 @@ class Forum::Thread::Filter
         WHERE forum_thread_watches.thread_id = forum_threads.id
           AND forum_thread_watches.user_id = :user_id AND forum_thread_watches.watching = TRUE)
     SQL
+  end
+
+  def filter_by_status(threads)
+    case status.to_s
+    when "solved" then threads.resolved
+    when "unsolved" then threads.unresolved
+    else threads
+    end
   end
 
   def filter_by_personal_list(threads)

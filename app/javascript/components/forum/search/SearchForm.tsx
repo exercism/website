@@ -26,6 +26,12 @@ export function SearchForm({ categories, tracks, query }: SearchFormProps) {
   const panelId = useId()
   // A new search (Back and Forward, for example) brings a new q to this page.
   useEffect(() => setText(query.q), [query.q])
+  // The filters modal comes here with #filters if it can't load.
+  useEffect(() => {
+    if (window.location.hash === '#filters') {
+      setAdvanced(true)
+    }
+  }, [])
   const signedIn = !!useViewer()
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {

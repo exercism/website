@@ -11,6 +11,7 @@ export const THREAD_LIST_PROPS = [
   'category_viewer_state',
   'track',
   'mine',
+  'status',
   'order',
   'filter',
 ]

@@ -73,6 +73,7 @@ function renderFilters(
       tracks={tracks}
       track={null}
       mine={[]}
+      status={null}
       order="latest"
       filter={null}
       {...props}
@@ -148,10 +149,11 @@ describe('ThreadFilters', () => {
     const picker = screen.getByRole('group', { name: 'Track' })
     expect(picker).toHaveTextContent('Any track')
     fireEvent.click(within(picker).getByRole('button'))
-    fireEvent.click(within(picker).getByRole('radio', { name: /General/ }))
+    expect(within(picker).queryByRole('radio', { name: /General/ })).toBeNull()
+    fireEvent.click(within(picker).getByRole('radio', { name: /Ruby/ }))
 
     expect(router.get).toHaveBeenCalledWith(
-      '/forum/c/using?track=general',
+      '/forum/c/using?track=ruby',
       {},
       expect.objectContaining({
         only: expect.arrayContaining(['threads', 'counts']),
@@ -176,10 +178,12 @@ describe('MineFilter', () => {
   const hrefFor = (selected: string[]) => `/forum?mine=${selected.join(',')}`
 
   const openMenu = () =>
-    fireEvent.click(screen.getByRole('button', { name: /Your threads/ }))
+    fireEvent.click(screen.getByRole('button', { name: /Filter/ }))
 
   it('turns a choice on, keeping the others', () => {
-    render(<MineFilter selected={['started']} hrefFor={hrefFor} />)
+    render(
+      <MineFilter selected={['started']} status={null} hrefFor={hrefFor} />
+    )
 
     openMenu()
     fireEvent.click(screen.getByRole('checkbox', { name: "I'm watching" }))
@@ -192,7 +196,13 @@ describe('MineFilter', () => {
   })
 
   it('turns a choice off', () => {
-    render(<MineFilter selected={['started', 'watching']} hrefFor={hrefFor} />)
+    render(
+      <MineFilter
+        selected={['started', 'watching']}
+        status={null}
+        hrefFor={hrefFor}
+      />
+    )
 
     openMenu()
     const started = screen.getByRole('checkbox', { name: 'Started by me' })
@@ -207,11 +217,17 @@ describe('MineFilter', () => {
   })
 
   it('says how many are on, and clears them', () => {
-    render(<MineFilter selected={['started', 'watching']} hrefFor={hrefFor} />)
+    render(
+      <MineFilter
+        selected={['started', 'watching']}
+        status={null}
+        hrefFor={hrefFor}
+      />
+    )
 
-    expect(
-      screen.getByRole('button', { name: /Your threads/ })
-    ).toHaveTextContent('2')
+    expect(screen.getByRole('button', { name: /Filter/ })).toHaveTextContent(
+      '2'
+    )
     openMenu()
     fireEvent.click(screen.getByRole('button', { name: 'Clear' }))
 
@@ -222,8 +238,34 @@ describe('MineFilter', () => {
     )
   })
 
+  it('lists solved or unsolved threads, one at a time', () => {
+    render(
+      <MineFilter
+        selected={['started']}
+        status="solved"
+        hrefFor={(mine, status) => `/forum?mine=${mine}&status=${status}`}
+      />
+    )
+
+    openMenu()
+    expect(screen.getByRole('checkbox', { name: 'Solved' })).toBeChecked()
+    fireEvent.click(screen.getByRole('checkbox', { name: 'Unsolved' }))
+    expect(router.get).toHaveBeenLastCalledWith(
+      '/forum?mine=started&status=unsolved',
+      {},
+      expect.anything()
+    )
+
+    fireEvent.click(screen.getByRole('checkbox', { name: 'Solved' }))
+    expect(router.get).toHaveBeenLastCalledWith(
+      '/forum?mine=started&status=null',
+      {},
+      expect.anything()
+    )
+  })
+
   it('closes on Escape', () => {
-    render(<MineFilter selected={[]} hrefFor={hrefFor} />)
+    render(<MineFilter selected={[]} status={null} hrefFor={hrefFor} />)
 
     openMenu()
     fireEvent.keyDown(document, { key: 'Escape' })

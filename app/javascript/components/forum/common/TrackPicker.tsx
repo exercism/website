@@ -20,8 +20,8 @@ interface TrackPickerProps {
   onChange: (slug: string | null) => void
   // Offers an "Any track" entry. Its value is null.
   anyLabel?: string
-  // Offers an entry for threads about no track. Its value is "general" when
-  // anyLabel is also set, because null is taken, and null otherwise.
+  // Offers an entry for a thread about no track. Its value is null, so it can't
+  // be used with anyLabel.
   generalLabel?: string
   ariaLabel: string
   disabled?: boolean
@@ -31,6 +31,8 @@ interface TrackPickerProps {
   size?: 'single' | 'multi'
 }
 
+// Threads about no track. The filters don't offer it, but a URL or a typed search
+// can ask for it, and the dropdown then shows it.
 const GENERAL = 'general'
 
 // The website's track dropdown, for the forum's pickers and filters.
@@ -53,16 +55,16 @@ export function TrackPicker({
     if (generalLabel) {
       list.push({
         kind: 'plain',
-        slug: anyLabel ? GENERAL : null,
+        slug: null,
         title: generalLabel,
         iconUrl: '',
       })
     }
-    if (value && value !== GENERAL && !tracks.some((t) => t.slug === value)) {
+    if (value && !tracks.some((t) => t.slug === value)) {
       list.push({
         kind: 'plain',
         slug: value,
-        title: currentTitle ?? value,
+        title: value === GENERAL ? 'General (no track)' : currentTitle ?? value,
         iconUrl: '',
       })
     }

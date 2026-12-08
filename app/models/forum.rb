@@ -27,6 +27,36 @@ module Forum
     ApplicationRecord.sanitize_sql_array(["websearch_to_tsquery('#{SEARCH_CONFIG}', ?)", terms.to_s.squish.first(SEARCH_QUERY_LENGTH)])
   end
 
+  # A thread list's URL is /forum/<category>, then the area of a category with
+  # areas, then the track (or "general" for threads about no track), then the
+  # exercise. For example, /forum/bugs-and-problems/translation/ruby/bob.
+  # Forum::ResolveListPath reads these URLs. Each word below has its own
+  # meaning where it stands, so a category or track with that slug could never
+  # be listed. test/models/forum/reserved_slugs_test.rb checks the categories
+  # and tracks against them.
+  #
+  # The forum's own routes, which come where a category's slug would.
+  RESERVED_CATEGORY_SLUGS = %w[t c search new].freeze
+  # The words that come where a track's slug would: "general" and the areas
+  # of Bugs and problems.
+  RESERVED_TRACK_SLUGS = %w[general translation accessibility content account other].freeze
+
+  # The parts of a thread list's path below /forum. The track is a Track,
+  # Forum::Thread::Filter::GENERAL or a slug, and the exercise is an Exercise
+  # or a slug. They only apply to a category about tracks, and an exercise
+  # needs a track.
+  def self.list_path_segments(category, track: nil, exercise: nil)
+    return [] unless category
+
+    segments = [category.parent&.slug, category.slug].compact
+    return segments unless category.track_specific? && track.present?
+
+    track_slug = track.respond_to?(:slug) ? track.slug : track.to_s
+    segments << track_slug
+    segments << (exercise.respond_to?(:slug) ? exercise.slug : exercise.to_s) if exercise.present? && track_slug != "general"
+    segments
+  end
+
   # The forum's moderators can see deleted content and staff-only categories,
   # edit and delete anyone's posts, post and edit in closed threads, and mark
   # any thread's resolution. This is access, so it comes from the moderator

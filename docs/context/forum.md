@@ -36,13 +36,13 @@ Some of the forum's new design has no functionality behind it yet. The numbers a
 
 ## Pages
 
-| URL                                                                       | Action                           | Page object                 | Component             |
-| ------------------------------------------------------------------------- | -------------------------------- | --------------------------- | --------------------- |
-| `/forum` and `/forum/c/<slug>` and `/forum/c/<parent>/<slug>` (see below) | `Forum::ThreadsController#index` | `Inertia::Forum::Threads`   | `Forum/Threads/Index` |
-| `/forum/search?q=` (one `q`, holding the words and the filters)           | `Forum::SearchController#index`  | `Inertia::Forum::Search`    | `Forum/Search/Index`  |
-| `/forum/t/<slug>/<id>` and `/<post number>`                               | `Forum::ThreadsController#show`  | `Inertia::Forum::Thread`    | `Forum/Threads/Show`  |
-| `/forum/new` (`?category=<id>&track=<slug>&exercise=<slug>`)              | `Forum::ThreadsController#new`   | `Inertia::Forum::NewThread` | `Forum/Threads/New`   |
-| `/forum/t/<slug>/<id>/reply` (`?to=<post number>`)                        | `Forum::PostsController#new`     | `Inertia::Forum::NewReply`  | `Forum/Posts/New`     |
+| URL                                                             | Action                           | Page object                 | Component             |
+| --------------------------------------------------------------- | -------------------------------- | --------------------------- | --------------------- |
+| `/forum` and `/forum/<category>/...` (see "The thread list")    | `Forum::ThreadsController#index` | `Inertia::Forum::Threads`   | `Forum/Threads/Index` |
+| `/forum/search?q=` (one `q`, holding the words and the filters) | `Forum::SearchController#index`  | `Inertia::Forum::Search`    | `Forum/Search/Index`  |
+| `/forum/t/<slug>/<id>` and `/<post number>`                     | `Forum::ThreadsController#show`  | `Inertia::Forum::Thread`    | `Forum/Threads/Show`  |
+| `/forum/new` (`?category=<id>&track=<slug>&exercise=<slug>`)    | `Forum::ThreadsController#new`   | `Inertia::Forum::NewThread` | `Forum/Threads/New`   |
+| `/forum/t/<slug>/<id>/reply` (`?to=<post number>`)              | `Forum::PostsController#new`     | `Inertia::Forum::NewReply`  | `Forum/Posts/New`     |
 
 Each controller finds the records, checks who may see them and sets the caching, then renders its page object. Every page object inherits from `Inertia::Forum::Page`, which gives every page the `viewer` prop and the optional `new_thread` prop (the new-thread composer's data, sent when a page asks for it). The composer pages declare `access :private`, and the others `access :public`.
 
@@ -50,7 +50,7 @@ Every page renders on the server, for every visitor, as every Inertia page does.
 
 ## Categories, tracks and exercises
 
-The forum has a fixed set of categories, in this order: Announcements and behind the scenes, Programming, Bugs and problems (with the subcategories Translation, Accessibility, Content, Account and Other), Building Exercism, Off-topic and Bootcamp. `Forum::Category::CreateDefaults` makes them and can run again, because it keeps the ids of categories that exist. The development seed calls it. A category's URL is `/forum/c/<slug>`, or `/forum/c/<parent>/<slug>` for a subcategory (an area), such as `/forum/c/bugs-and-problems/account`.
+The forum has a fixed set of categories, in this order: Announcements and behind the scenes, Programming, Bugs and problems (with the subcategories Translation, Accessibility, Content, Account and Other), Building Exercism, Off-topic and Bootcamp. `Forum::Category::CreateDefaults` makes them and can run again, because it keeps the ids of categories that exist. The development seed calls it. A category's list is at `/forum/<slug>`, or `/forum/<parent>/<slug>` for a subcategory (an area), such as `/forum/bugs-and-problems/account` (see "The thread list").
 
 Each category has three flags. A subcategory takes the value of its parent for the last two, as it does for `staff_only`.
 
@@ -66,18 +66,33 @@ A thread can name the website's `Track` (`track_id`) and an `Exercise` (`exercis
 
 ## The thread list
 
-`/forum` and `/forum/c/...` are one page, `Forum/Threads/Index`. The URL holds every choice, and each choice is an Inertia visit that reloads only the props in `THREAD_LIST_PROPS` (`utils/forum/partial-reloads.ts`). `threadListPath` in `utils/forum/urls.ts` builds the URLs.
+`/forum` and `/forum/<category>/...` are one page, `Forum/Threads/Index`. The URL holds every choice, and each choice is an Inertia visit that reloads only the props in `THREAD_LIST_PROPS` (`utils/forum/partial-reloads.ts`). `threadListPath` in `utils/forum/urls.ts` builds the URLs in React, and `forum_category_path(category, track:, exercise:, **query)` (a `direct` route in `config/routes/website_en.rb`) builds them in Rails.
+
+The category, area, track and exercise are in the path, so that each track's and exercise's list has its own URL that search engines can index:
+
+| Path                                            | Lists                                                      |
+| ----------------------------------------------- | ---------------------------------------------------------- |
+| `/forum/off-topic`                              | A category                                                 |
+| `/forum/programming/ruby`                       | A category's threads about a track (`track_specific` only) |
+| `/forum/programming/ruby/bob`                   | A category's threads about one of the track's exercises    |
+| `/forum/programming/general`                    | A category's threads about no track                        |
+| `/forum/bugs-and-problems/translation`          | An area. The area comes before the track                   |
+| `/forum/bugs-and-problems/translation/ruby/bob` | An area's threads about an exercise                        |
+| `/forum/bugs-and-problems/ruby`                 | A category with areas, without an area, about a track      |
+
+`Forum::ResolveListPath` reads the path. A path that names nothing (an unknown track or exercise, a track in a category not about tracks, or too many parts) is a 404. Each word has one meaning where it stands, so `Forum::RESERVED_CATEGORY_SLUGS` (the forum's own route words: `t`, `c`, `search` and `new`) can't be a category's slug, and `Forum::RESERVED_TRACK_SLUGS` (`general` and the areas' slugs) can't be a track's slug. `test/models/forum/reserved_slugs_test.rb` checks the categories and every known track against them, and `Forum::ResolveListPath` reports to Sentry if a request finds a track with a reserved slug. An exercise only ever follows a track, so its slug can't be ambiguous.
+
+The old URLs redirect permanently: `/forum/c/<slug>` and `/forum/c/<parent>/<slug>`, and any list URL with `?track=` or `?exercise=`. The other choices stay in the query string:
 
 | Query            | Meaning                                                                                                                                                        |
 | ---------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `?track=<slug>`  | Only threads about that track. `?track=general` means threads about no track. It applies only to a `track_specific` category, and an unknown slug is a 404.    |
 | `?mine=a,b`      | `started`, `involved` (the user has a post that isn't deleted) and `watching`. With more than one, a thread that matches any of them is listed. Needs sign-in. |
 | `?status=solved` | Or `unsolved`: the threads with or without an answer. Anyone can use it.                                                                                       |
 | `?order=top`     | Sort by likes and replies. The default is the latest activity.                                                                                                 |
 | `?filter=unread` | Or `new`. The personal lists need sign-in.                                                                                                                     |
 | `?page=`         | The page.                                                                                                                                                      |
 
-The cards on the left are "All threads" and each category, with its description and a count of the threads that match the `mine` and `status` filters (`Forum::Thread::CountByCategory`). When Bugs and problems is selected, its areas show as a dropdown in its card, and "All areas" is the parent. When the selected category is `track_specific`, a track dropdown shows in its card. The dropdown doesn't offer General, but `?track=general` still works. Choosing a category resets the track, and keeps `mine`, the status, the order and the personal list. On a phone the cards fold behind a "Categories and filters" button.
+The cards on the left are "All threads" and each category, with its description and a count of the threads that match the `mine` and `status` filters (`Forum::Thread::CountByCategory`). When Bugs and problems is selected, its areas show as a dropdown in its card, and "All areas" is the parent. When the selected category is `track_specific`, a track dropdown shows in its card. The dropdown doesn't offer General, but `/forum/<category>/general` still works. There is no exercise dropdown, and an exercise's list is reached from its URL or a thread's breadcrumbs. Choosing a category resets the track and exercise, choosing an area keeps them, and choosing a track resets the exercise. Choosing a category keeps `mine`, the status, the order and the personal list. On a phone the cards fold behind a "Categories and filters" button.
 
 Each top-level category has its own colour and icon, set by its slug in `components/forum/categories/category-tone.ts`, and an area takes its parent's. The colour shows on the category's card and as the square before its name on each thread. Threads show their category only in All threads. The light themes' colours are in `layout/ForumTheme.module.css`, and the dark themes use the fallbacks in `categories/CategoryTone.module.css`. Each thread has a Solved or Unsolved tag (`StatusTag`), and the People column has the avatars of who started the thread and who posted last. A pinned thread has a pin before its title. A thread row shows its track as a label with its icon, and shows nothing for a thread with no track.
 
@@ -117,11 +132,11 @@ Every dropdown in the forum is the website's `SingleSelect`, never a native `<se
 
 Every page but the thread list starts with a trail of links from the forum's front page to the page above the one being shown (`layout/use-forum-crumbs.ts`). It leaves out the page itself, because the page's title is just below. A thread about no track ends with General if the reader came from a list filtered by General.
 
-| Page        | Trail                           |
-| ----------- | ------------------------------- |
-| A thread    | Forum › category › area › track |
-| A reply     | Forum › the thread's title      |
-| Search, new | Forum                           |
+| Page        | Trail                                      |
+| ----------- | ------------------------------------------ |
+| A thread    | Forum › category › area › track › exercise |
+| A reply     | Forum › the thread's title                 |
+| Search, new | Forum                                      |
 
 On a phone or a small tablet (under 900px) the trail shows only its last link, back to the page above (‹ C#).
 
@@ -182,7 +197,7 @@ Deleting works as it does on Discourse. Deleting sets `deleted_at`, which is nev
 
 ## Head tags
 
-Every page renders `<PageHead meta={meta} />`. `Inertia::Page` builds `meta`. Each forum page object names itself with `heading`, and `Inertia::Forum::Page` makes the title from it, followed by " | Exercism". The thread list sets its own description, and the other pages get the site's default. The canonical URL is the page's path without its query string, so `?page=`, `?order=` and the filters don't make duplicates. A thread's canonical URL leaves out the post number. Search has no canonical URL, because its URLs hold whatever a visitor typed.
+Every page renders `<PageHead meta={meta} />`. `Inertia::Page` builds `meta`. Each forum page object names itself with `heading`, and `Inertia::Forum::Page` makes the title from it, followed by " | Exercism". The thread list sets its own description, which names the track and exercise of their lists, and the other pages get the site's default. The canonical URL is the page's path without its query string, so `?page=`, `?order=` and the other filters don't make duplicates, and each category's, track's and exercise's list has its own. A thread page also has its breadcrumbs as a schema.org `BreadcrumbList` (`Inertia::Forum::Thread#structured_data`), which `PageHead` writes into a JSON-LD script tag. A page object defines `structured_data` to add one. A thread's canonical URL leaves out the post number. Search has no canonical URL, because its URLs hold whatever a visitor typed.
 
 ## Caching
 

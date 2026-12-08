@@ -48,16 +48,22 @@ export function newThreadPath(defaults: NewThreadDefaults = {}): string {
   return qs ? `/forum/new?${qs}` : '/forum/new'
 }
 
+// A category's list is at /forum/<path>, such as /forum/programming or
+// /forum/bugs-and-problems/translation.
 export function categoryPath(category: Pick<ForumCategoryRef, 'path'>): string {
-  return `/forum/c/${category.path}`
+  return `/forum/${category.path}`
 }
 
 // What the thread list shows. Everything is in the URL, and a filter that
-// isn't set is left out, so each list has one URL.
+// isn't set is left out, so each list has one URL. The category, track and
+// exercise are in the path, and the other choices in the query string.
 export interface ThreadListChoices {
-  category?: Pick<ForumCategoryRef, 'path'> | null
-  // A track's slug, or "general" for threads about no track.
+  category?: Pick<ForumCategoryRef, 'path' | 'isTrackSpecific'> | null
+  // A track's slug, or "general" for threads about no track. It applies only
+  // to a category about tracks.
   track?: string | null
+  // An exercise's slug. It applies only with a track.
+  exercise?: string | null
   mine?: MineFilter[]
   status?: ThreadStatus | null
   order?: ThreadOrder
@@ -66,11 +72,7 @@ export interface ThreadListChoices {
 }
 
 export function threadListPath(choices: ThreadListChoices = {}): string {
-  const base = choices.category ? categoryPath(choices.category) : forumPath()
   const query = new URLSearchParams()
-  if (choices.track) {
-    query.set('track', choices.track)
-  }
   if (choices.mine && choices.mine.length > 0) {
     query.set('mine', choices.mine.join(','))
   }
@@ -87,7 +89,28 @@ export function threadListPath(choices: ThreadListChoices = {}): string {
   }
   // The commas in mine are easier to read, and valid, in a query string.
   const qs = query.toString().replace(/%2C/g, ',')
+  const base = threadListBase(choices)
   return qs ? `${base}?${qs}` : base
+}
+
+// /forum/<category>/<track>/<exercise>, with "general" as the track for
+// threads about no track.
+function threadListBase({
+  category,
+  track,
+  exercise,
+}: ThreadListChoices): string {
+  if (!category) {
+    return forumPath()
+  }
+  const parts = [categoryPath(category)]
+  if (track && category.isTrackSpecific) {
+    parts.push(track)
+    if (exercise && track !== 'general') {
+      parts.push(exercise)
+    }
+  }
+  return parts.join('/')
 }
 
 // The list's header tabs: Latest and Top sort it, and Unread and New are the
@@ -95,7 +118,10 @@ export function threadListPath(choices: ThreadListChoices = {}): string {
 // and the category, track, "mine" and status choices stay.
 export function threadListTabPath(
   tab: ThreadOrder | PersonalThreadFilter,
-  current: Pick<ThreadListChoices, 'category' | 'track' | 'mine' | 'status'>
+  current: Pick<
+    ThreadListChoices,
+    'category' | 'track' | 'exercise' | 'mine' | 'status'
+  >
 ): string {
   if (tab === 'unread' || tab === 'new') {
     return threadListPath({ ...current, filter: tab })

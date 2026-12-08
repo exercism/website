@@ -38,6 +38,7 @@ class Forum::SerializeThreadSummary
       slug: category.slug,
       path: category.path_slug,
       name: category.name,
+      is_track_specific: category.track_specific?,
       parent: category.parent && { id: category.parent.id, slug: category.parent.slug, path: category.parent.path_slug,
                                    name: category.parent.name }
     }

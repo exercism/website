@@ -94,7 +94,7 @@ class Forum::ThreadsController < Forum::BaseController
   def threads
     Forum::Thread::Retrieve.(
       category: @category, track: @track, order: thread_order, page: params[:page], user: current_user, mine:, filter:,
-      include_staff_only: @category&.staff_only? || (Forum.moderator?(current_user) && personal_list?)
+      include_restricted: @category&.restricted? || personal_list?
     )
   end
 

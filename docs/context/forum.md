@@ -46,11 +46,15 @@ Every page that a signed-out visitor can reach (everything but the two composer 
 
 ## Categories, tracks and exercises
 
-The forum has a fixed set of categories, in this order: Announcements and behind the scenes, Using Exercism, Bugs and problems, Building Exercism (with the subcategories Translation, Tooling, Problem specifications and Website) and Off-topic. `Forum::Category::CreateDefaults` makes them and can run again, because it keeps the ids of categories that exist. The development seed calls it. A category's URL is `/forum/c/<slug>`, or `/forum/c/<parent>/<slug>` for a subcategory (an area), such as `/forum/c/building-exercism/website`.
+The forum has a fixed set of categories, in this order: Announcements and behind the scenes, Using Exercism, Bugs and problems, Building Exercism (with the subcategories Translation, Tooling, Problem specifications and Website), Off-topic and Bootcamp. `Forum::Category::CreateDefaults` makes them and can run again, because it keeps the ids of categories that exist. The development seed calls it. A category's URL is `/forum/c/<slug>`, or `/forum/c/<parent>/<slug>` for a subcategory (an area), such as `/forum/c/building-exercism/website`.
 
 Each category has three flags. A subcategory takes the value of its parent for the last two, as it does for `staff_only`.
 
 - `staff_only` makes the category and its threads a 404 for everyone but moderators. Moderators see it in the lists.
+- `audience` limits the category to one group of users, and it is a 404 for everyone else. Moderators see every category. `everyone` is the default. `bootcamp` is for the bootcamp's attendees and mentors (`bootcamp_attendee` and `bootcamp_mentor` on the user's data), as the Discourse groups were, and only the Bootcamp category has it. `Forum.audiences(user)` lists the audiences a user belongs to. To add a group of users, add an audience to the enum in `Forum::Category` and say in `Forum.audiences` who belongs to it. A subcategory takes its parent's audience.
+
+A category that some visitors can't see (staff-only, or with an audience) is restricted (`Forum::Category#restricted?`). Its threads stay out of All threads and its count for everyone, moderators included, so the shared list is the same for everyone and can be cached. They show in the category's own list, and in the personal lists (Unread, New and "Your threads") of the people who can see them. `Forum::Thread::Filter` takes `include_restricted:` for this, and even then lists only the restricted categories that its `user` can see. The scopes `Forum::Category.visible_to(user)` and `Forum::Thread.visible_to(user)` apply the same rules everywhere else: the thread page, search, the API and the categories offered in the composer.
+
 - `moderators_only_threads` means only moderators start threads in it, and anyone can reply (Announcements). The composer offers only the categories the user can start a thread in, and the API refuses the others with `forum_category_moderators_only`.
 - `track_specific` means the list has a track filter for it (Using Exercism, Bugs and problems, Building Exercism).
 
@@ -149,7 +153,7 @@ The thread's `lastReadPostNumber` is not on the page. The server marks the write
 ## Who can see and do what
 
 - Anyone can read the forum, and so can users who haven't onboarded. `Forum::BaseController` skips both checks, and a controller that needs a user calls `authenticate_user!` and `ensure_onboarded!`. Both are the application's own, so a sign-in redirect, a 404 or a rate limit is an ordinary response. If an Inertia visit gets one, the browser loads the visited URL as a normal page (`inertia/page-load-fallback.ts`).
-- `Forum.moderator?` decides who counts as a forum moderator: a user with the website's `moderator` role (admins count too). Moderators can see deleted content and staff-only categories (the category column is still called `staff_only`). They can edit and delete anyone's posts and threads, reply and edit in closed threads, and mark any thread's resolution. Staff-only categories and threads are a 404 for everyone else.
+- `Forum.moderator?` decides who counts as a forum moderator: a user with the website's `moderator` role (admins count too). Moderators can see deleted content, staff-only categories (the category column is still called `staff_only`) and every category with an audience, such as Bootcamp. They can edit and delete anyone's posts and threads, reply and edit in closed threads, and mark any thread's resolution. Staff-only categories and threads are a 404 for everyone else.
 - A moderator's edit of someone else's post makes a revision that records the moderator as the editor, so the edit history shows who made each edit. `viewerState` has `editablePostIds` (every post, for a moderator), `deletablePostIds`, `canMarkResolution` and `canReply`.
 - `viewer` is shared with every page: the signed-in user (`handle`, `isOnboarded`, `isModerator`), or null. Read it with `useViewer()`. A page's other per-user props (`threadStates`, `viewerState`) are empty or null for a signed-out visitor.
 - A link that opens a composer only does so for a user who can post. Anyone else follows the link, and the page sends them to sign in or to onboarding. A signed-out visitor who presses Like goes to `/users/sign_in?auth_return_to=` and comes back.
@@ -194,7 +198,7 @@ Exercism's own automation (a watcher that polls the forum every 3 minutes, and t
 
 ### Reading
 
-All of the reads need a signed-in user, and none needs an onboarded one. Each applies the same visibility rules as the pages through the scopes `Forum::Thread.visible_to(user)` and `Forum::Post.visible_to(user)` and `Forum::Category.visible_to(user)`: staff-only categories (and their subcategories) and deleted threads are a 404 or missing for everyone but moderators, and a deleted post is a placeholder for everyone but moderators (see "Deleting posts and threads"). Like every forum endpoint, they are never cached.
+All of the reads need a signed-in user, and none needs an onboarded one. Each applies the same visibility rules as the pages through the scopes `Forum::Thread.visible_to(user)` and `Forum::Post.visible_to(user)` and `Forum::Category.visible_to(user)`: staff-only categories (and their subcategories) and deleted threads are a 404 or missing for everyone but moderators, a category with an audience is a 404 or missing for everyone outside it, and a deleted post is a placeholder for everyone but moderators (see "Deleting posts and threads"). Like every forum endpoint, they are never cached.
 
 | What       | Endpoint                                                                                 | Response                                                              |
 | ---------- | ---------------------------------------------------------------------------------------- | --------------------------------------------------------------------- |

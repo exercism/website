@@ -18,7 +18,7 @@ class Forum::Category::CreateDefaults
     end
   end
 
-  FLAGS = { moderators_only_threads: false, track_specific: false }.freeze
+  FLAGS = { moderators_only_threads: false, track_specific: false, audience: :everyone }.freeze
 
   CATEGORIES = [
     {
@@ -50,6 +50,11 @@ class Forum::Category::CreateDefaults
     {
       name: "Off-topic",
       description: "Everything else."
+    },
+    {
+      name: "Bootcamp",
+      description: "For the people who took part in the Exercism Bootcamp.",
+      audience: :bootcamp
     }
   ].freeze
   private_constant :CATEGORIES, :FLAGS

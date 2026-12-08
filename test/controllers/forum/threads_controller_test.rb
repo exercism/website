@@ -218,7 +218,7 @@ class Forum::ThreadsControllerTest < ActionDispatch::IntegrationTest
 
   test "the list orders by top and pages" do
     Forum::Thread::Retrieve.expects(:call).
-      with(category: nil, track: nil, order: :top, page: "2", user: nil, mine: [], filter: nil, include_staff_only: false).
+      with(category: nil, track: nil, order: :top, page: "2", user: nil, mine: [], filter: nil, include_restricted: false).
       returns(Forum::Thread.page(2))
 
     get forum_root_path(order: "top", page: 2)
@@ -447,5 +447,50 @@ class Forum::ThreadsControllerTest < ActionDispatch::IntegrationTest
   private
   def inertia_headers
     { "X-Inertia" => "true", "X-Inertia-Version" => InertiaRails.configuration.version, "X-Requested-With" => "XMLHttpRequest" }
+  end
+
+  test "the bootcamp category and its threads are for bootcamp members and moderators" do
+    category = create :forum_category, slug: "bootcamp", name: "Bootcamp", audience: :bootcamp
+    thread = create(:forum_thread, category:)
+    attendee = create :user
+    attendee.data.update!(bootcamp_attendee: true)
+
+    get forum_category_path("bootcamp")
+    assert_response :not_found
+    get forum_thread_path(thread.slug, thread)
+    assert_response :not_found
+
+    sign_in!
+    get forum_category_path("bootcamp")
+    assert_response :not_found
+    get forum_thread_path(thread.slug, thread)
+    assert_response :not_found
+
+    [attendee, create(:user, roles: [:moderator])].each do |user|
+      sign_in! user
+      get forum_category_path("bootcamp")
+      assert_response :ok
+      assert_equal([thread.id], inertia.props[:threads][:results].map { |t| t[:id] })
+      get forum_thread_path(thread.slug, thread)
+      assert_response :ok
+    end
+  end
+
+  test "bootcamp members see the bootcamp category's card, and its threads stay out of All threads" do
+    create :forum_category, name: "General"
+    bootcamp = create :forum_category, name: "Bootcamp", audience: :bootcamp
+    create :forum_thread, category: bootcamp
+    attendee = create :user
+    attendee.data.update!(bootcamp_attendee: true)
+
+    sign_in!
+    get forum_root_path
+    assert_equal(["General"], inertia.props[:categories].map { |c| c[:name] })
+
+    sign_in! attendee
+    get forum_root_path
+    assert_equal(%w[General Bootcamp], inertia.props[:categories].map { |c| c[:name] })
+    assert_empty inertia.props[:threads][:results]
+    assert_equal 1, inertia.props[:counts][:categories][bootcamp.id.to_s.to_sym]
   end
 end

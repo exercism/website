@@ -16,25 +16,24 @@ export function ThreadList({ threads, states, empty }: ThreadListProps) {
   }
 
   return (
-    <div className={styles.table} role="table" aria-label="Threads">
-      <div className={styles.head} role="row">
-        <span role="columnheader">Thread</span>
-        <span role="columnheader" className={styles.people}>
-          People
-        </span>
-        <span role="columnheader" className={styles.numeric}>
-          Replies
-        </span>
-        <span role="columnheader" className={styles.numeric}>
-          Views
-        </span>
-        <span role="columnheader" className={styles.numeric}>
-          Activity
-        </span>
+    <div className={styles.table}>
+      {/* Each row says what its numbers are to a screen reader. */}
+      <div className={styles.head} aria-hidden="true">
+        <span>Thread</span>
+        <span className={styles.people}>People</span>
+        <span className={styles.numeric}>Replies</span>
+        <span className={styles.numeric}>Views</span>
+        <span className={styles.numeric}>Activity</span>
       </div>
-      {threads.map((thread) => (
-        <ThreadRow key={thread.id} thread={thread} state={states[thread.id]} />
-      ))}
+      <ul aria-label="Threads">
+        {threads.map((thread) => (
+          <ThreadRow
+            key={thread.id}
+            thread={thread}
+            state={states[thread.id]}
+          />
+        ))}
+      </ul>
     </div>
   )
 }

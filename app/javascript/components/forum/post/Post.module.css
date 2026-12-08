@@ -61,10 +61,18 @@
     }
 }
 
-/* The thread's answer has a green border. */
+/* The thread's answer has a thicker, green border. Its padding is 1px less, so
+   nothing moves when a post is marked. */
 .resolution {
     --post-border: var(--successColor);
     --post-highlight: var(--successColor);
+
+    padding: 15px;
+    border-width: 2px;
+
+    @media (min-width: 720px) {
+        padding: 19px 23px;
+    }
 }
 
 /* A light grey card, faded apart from the note that says why. */

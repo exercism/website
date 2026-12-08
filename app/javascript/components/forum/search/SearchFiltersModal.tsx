@@ -7,64 +7,101 @@ import React, {
 } from 'react'
 import { usePage } from '@inertiajs/react'
 import { Modal } from '@/components/modals/Modal'
-import type { SearchIndexProps } from '@/components/forum/types'
 import {
-  fetchSearchProps,
   useSearchResults,
   type SearchState,
 } from '@/hooks/forum/use-search-results'
-import { useViewer } from '@/hooks/forum/use-viewer'
 import { pluralize } from '@/utils/forum/format'
 import { isPlainLeftClick } from '@/utils/forum/plain-click'
-import { searchPath } from '@/utils/forum/urls'
+import { takeFilters } from '@/utils/forum/search-query'
 import { EmptyState } from '../common/EmptyState'
 import { LoadingSpinner } from '../common/LoadingSpinner'
-import { CloseIcon, SearchIcon } from '../icons'
+import { CloseIcon, SearchIcon, SlidersIcon } from '../icons'
 import theme from '../layout/ForumTheme.module.css'
-import { AdvancedSearch } from './AdvancedSearch'
+import { FilterFields } from './FilterFields'
+import { removesBubble, SearchBubbles } from './SearchBubbles'
 import { SearchResults } from './SearchResults'
 import styles from './SearchFiltersModal.module.css'
 
-type Choices = Pick<SearchIndexProps, 'categories' | 'tracks'>
+const DEBOUNCE_MS = 500
 
 interface SearchFiltersModalProps {
-  // The text it opens with, which can have filters in it.
+  // The search it opens with, which can have filters in it.
   initialText: string
-  // Opens it with the text's results in place of the filters.
-  showResults?: boolean
+  // The filter of the category being read, if there is one.
+  thisCategory?: string
   onClose: () => void
 }
 
 /**
- * The search page's filters and results, over any forum page. The results take
- * the place of the filters, and "Change filters" brings those back. Render it
- * only while it is open.
+ * A search's results, over any forum page. The filters are in a drawer under the
+ * search box, which the filters icon opens and closes. The results follow every
+ * change to the search, after a pause.
+ * Render it only while it is open.
  */
 export function SearchFiltersModal({
   initialText,
-  showResults = false,
+  thisCategory,
   onClose,
 }: SearchFiltersModalProps) {
-  const [text, setText] = useState(initialText)
+  // The filters are bubbles before the text. The fields below read and write both.
+  const [{ filters, text }, setSearch] = useState(() =>
+    takeFilters(initialText, true)
+  )
+  const query = [...filters, text].join(' ')
+  const setQuery = (next: string) => setSearch(takeFilters(next, true))
+  const [showFilters, setShowFilters] = useState(false)
   const input = useRef<HTMLInputElement>(null)
   const version = usePage().version
-  const signedIn = useViewer() !== null
-  const choices = useFilterChoices(version)
   const { state, search, showMore, clear } = useSearchResults(version)
 
-  useEffect(() => {
-    if (showResults && initialText.trim()) {
-      search(initialText.trim())
+  // Any change to the search, by typing or with the fields, searches again after
+  // a pause. Opening the modal searches straight away.
+  const current = query.trim()
+  const searched = useRef<string | null>(null)
+  // The bar in the box shows through the pause as well as the request.
+  const [waiting, setWaiting] = useState(false)
+  const run = (q: string) => {
+    setWaiting(false)
+    searched.current = q
+    if (q) {
+      search(q)
+    } else {
+      clear()
     }
-    // Only when it opens.
+  }
+  useEffect(() => {
+    if (searched.current === null) {
+      run(current)
+      return
+    }
+    if (current === searched.current) {
+      setWaiting(false)
+      return
+    }
+    setWaiting(true)
+    const timer = setTimeout(() => {
+      if (current !== searched.current) {
+        run(current)
+      }
+    }, DEBOUNCE_MS)
+    return () => clearTimeout(timer)
+    // run is a new function on every render.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [])
+  }, [current])
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
-    if (text.trim()) {
-      search(text.trim())
-    }
+    // A filter at the end of the text is finished too.
+    const taken = takeFilters(query, true)
+    setSearch(taken)
+    run([...taken.filters, taken.text].join(' ').trim())
+    setShowFilters(false)
+  }
+
+  const removeBubble = (bubble: string) => {
+    setSearch({ filters: filters.filter((filter) => filter !== bubble), text })
+    input.current?.focus()
   }
 
   return (
@@ -78,7 +115,7 @@ export function SearchFiltersModal({
       <form role="search" onSubmit={handleSubmit}>
         <header className={styles.header}>
           <h2 id="search-filters-title" className={styles.title}>
-            {state ? 'Search results' : 'Search with filters'}
+            Search the forum
           </h2>
           <button
             type="button"
@@ -94,68 +131,107 @@ export function SearchFiltersModal({
           Search for
         </label>
         <div className={styles.field}>
+          <button
+            type="submit"
+            className={styles.submit}
+            title="Search"
+            aria-label="Search"
+          >
+            <SearchIcon />
+          </button>
+          <SearchBubbles
+            className={styles.bubbles}
+            filters={filters}
+            thisCategory={thisCategory}
+            onRemove={removeBubble}
+          />
           <input
             id="search-filters-text"
             ref={input}
             type="search"
             className={styles.input}
-            placeholder="Search threads and posts"
+            placeholder={
+              filters.length > 0 ? 'Search' : 'Search threads and posts'
+            }
             autoComplete="off"
             autoFocus
             value={text}
-            onChange={(event) => setText(event.target.value)}
+            onChange={(event) => {
+              const taken = takeFilters(event.target.value)
+              setSearch({
+                filters: [...new Set([...filters, ...taken.filters])],
+                text: taken.text,
+              })
+            }}
+            onKeyDown={(event) => {
+              if (removesBubble(event) && filters.length > 0) {
+                event.preventDefault()
+                removeBubble(filters[filters.length - 1])
+              }
+            }}
           />
-          {text !== '' && (
+          <div className={styles.buttons}>
+            {query !== '' && (
+              <button
+                type="button"
+                title="Clear the search"
+                aria-label="Clear the search"
+                onClick={() => {
+                  setQuery('')
+                  run('')
+                  input.current?.focus()
+                }}
+              >
+                <CloseIcon />
+              </button>
+            )}
             <button
               type="button"
-              className={styles.clear}
-              title="Clear the search"
-              aria-label="Clear the search"
-              onClick={() => {
-                setText('')
-                clear()
-                input.current?.focus()
-              }}
+              title={showFilters ? 'Hide the filters' : 'Show the filters'}
+              aria-label="Filters"
+              aria-expanded={showFilters}
+              aria-controls="search-filters-drawer"
+              onClick={() => setShowFilters(!showFilters)}
             >
-              <CloseIcon />
+              <SlidersIcon />
             </button>
-          )}
+          </div>
+          <span className={styles.track} aria-hidden="true">
+            <span
+              className={`${styles.progress} ${
+                waiting || state?.loading ? styles.searching : ''
+              }`}
+            />
+          </span>
         </div>
-        {state ? (
-          <Results state={state} onShowMore={showMore} onLeave={onClose} />
-        ) : choices ? (
-          <AdvancedSearch
-            value={text}
-            onChange={setText}
-            categories={choices.categories}
-            tracks={choices.tracks}
-            signedIn={signedIn}
+        <div
+          id="search-filters-drawer"
+          className={`${styles.drawer} ${showFilters ? styles.open : ''}`}
+          inert={!showFilters}
+        >
+          <div className={styles.drawerInner}>
+            <div className={styles.filters}>
+              <FilterFields value={query} onChange={setQuery} />
+            </div>
+          </div>
+        </div>
+        {state && (
+          <Results
+            state={state}
+            onShowMore={showMore}
+            onRetry={() => run(current)}
+            onLeave={onClose}
           />
-        ) : (
-          <LoadingSpinner label="Loading the filters" />
         )}
-        <footer className={styles.footer}>
-          {state ? (
-            <button type="button" className="btn-default btn-s" onClick={clear}>
-              Change filters
-            </button>
-          ) : (
-            <button
-              type="button"
-              className="btn-default btn-s"
-              onClick={() => setText('')}
-            >
-              Clear
-            </button>
-          )}
-          <button
-            type="submit"
-            className="btn-primary btn-s"
-            disabled={!text.trim()}
-          >
-            Search
-          </button>
-        </footer>
+        {!state && !showFilters && (
+          <div className={styles.results}>
+            <EmptyState
+              Icon={SearchIcon}
+              title="Search threads and posts"
+              text="Type some words, or choose some filters."
+            />
+          </div>
+        )}
       </form>
     </Modal>
   )
@@ -164,13 +240,15 @@ export function SearchFiltersModal({
 function Results({
   state,
   onShowMore,
+  onRetry,
   onLeave,
 }: {
   state: SearchState
   onShowMore: () => void
+  onRetry: () => void
   onLeave: () => void
 }) {
-  const { q, results, totalCount, page, totalPages, loading } = state
+  const { results, totalCount, page, totalPages, loading, failed } = state
 
   // A link in the results goes to its page, without the modal over it. This runs
   // before the link's own handler, which cancels the click.
@@ -182,20 +260,28 @@ function Results({
 
   return (
     <div className={styles.results} onClickCapture={handleClick}>
+      {failed && (
+        <p role="alert" className={styles.failed}>
+          We couldn&apos;t load the results.{' '}
+          <button type="button" onClick={onRetry}>
+            Try again
+          </button>
+        </p>
+      )}
       {results.length > 0 && (
         <p role="status" className={styles.count}>
           {pluralize(totalCount, 'result')}
         </p>
       )}
-      {results.length === 0 && !loading && (
+      {results.length === 0 && !loading && !failed && (
         <EmptyState
           Icon={SearchIcon}
-          title={`Nothing matched \u201c${q}\u201d`}
+          title="No matches found"
           text="Try fewer words or fewer filters."
         />
       )}
       {results.length > 0 && <SearchResults results={results} />}
-      {loading && <LoadingSpinner label="Searching" />}
+      {loading && results.length === 0 && <LoadingSpinner label="Searching" />}
       {!loading && page < totalPages && (
         <button
           type="button"
@@ -207,22 +293,4 @@ function Results({
       )}
     </div>
   )
-}
-
-// The categories and tracks to choose from, which a thread page doesn't have. If
-// they can't load, the browser goes to the search page.
-function useFilterChoices(version: string | null): Choices | null {
-  const [choices, setChoices] = useState<Choices | null>(null)
-
-  useEffect(() => {
-    let live = true
-    fetchSearchProps(searchPath(), ['categories', 'tracks'], version)
-      .then((props) => live && setChoices(props))
-      .catch(() => live && window.location.assign(`${searchPath()}#filters`))
-    return () => {
-      live = false
-    }
-  }, [version])
-
-  return choices
 }

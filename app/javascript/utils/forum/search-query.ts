@@ -99,7 +99,7 @@ export function writeField(
   return [...kept, ...values.filter((v) => v !== '').map(write)].join(' ')
 }
 
-// Turns one value of a multi-value field on or off, as for the "in" options.
+// Turns one value of a multi-value field on or off, as for "Your threads".
 export function toggleValue(
   text: string,
   field: SearchField,
@@ -110,13 +110,49 @@ export function toggleValue(
   return writeField(text, field, on ? [...values, value] : values)
 }
 
-// The last word, which the quick search offers to complete.
-export function lastWord(text: string): string {
-  return /\s$/.test(text) ? '' : text.split(/\s+/).pop() ?? ''
+// What the server reads as a filter (Forum::Thread::ParseSearchQuery). Any other
+// word with a colon in it is a word to look for.
+const HANDLES = '@?[\\w.-]+(,@?[\\w.-]+)*'
+const SLUGS = '[\\w+#.-]+(,[\\w+#.-]+)*'
+const PATHS = '[a-z0-9-]+([/:][a-z0-9-]+)?(,[a-z0-9-]+([/:][a-z0-9-]+)?)*'
+const DATE = '(\\d{1,4}|\\d{4}-\\d{2}(-\\d{2})?)'
+const FILTER = new RegExp(
+  `^(${[
+    '@[\\w.-]+',
+    `#${PATHS}`,
+    `(users?|started|created):${HANDLES}`,
+    `(category|categories):${PATHS}`,
+    `(tracks?|exercises?):${SLUGS}`,
+    'status:(open|closed|resolved|unresolved|noreplies)',
+    'in:(title|first|replies|likes|posted|started|watching|unseen|pinned)',
+    'with:images',
+    'order:(latest|oldest|likes|views|relevance)',
+    `(after|before):${DATE}`,
+    '(min|max)_(posts|views):\\d{1,9}',
+  ].join('|')})$`,
+  'i'
+)
+
+export function isFilter(token: string): boolean {
+  return FILTER.test(token.replace(/"/g, ''))
 }
 
-// The text with its last word replaced, and a space after it.
-export function replaceLastWord(text: string, replacement: string): string {
-  const words = text.trimEnd().split(/\s+/).slice(0, -1)
-  return [...words, replacement].join(' ') + ' '
+// Takes the filters out of the text. The word being typed, with no space after
+// it, is left until it is finished, unless `isFinished`.
+export function takeFilters(
+  text: string,
+  isFinished = false
+): { filters: string[]; text: string } {
+  const filters: string[] = []
+  const rest = text.replace(
+    /([^\s"]*"[^"]*(?:"|$)|\S+)(\s*)/g,
+    (whole, token: string, space: string) => {
+      if ((space === '' && !isFinished) || !isFilter(token)) {
+        return whole
+      }
+      filters.push(token)
+      return ''
+    }
+  )
+  return { filters, text: filters.length > 0 ? rest.trimStart() : text }
 }

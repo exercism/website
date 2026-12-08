@@ -24,10 +24,16 @@
         font-size: var(--search-font-size);
     }
 
-    /* A phone needs the room for the search box. */
+    /* Only the icon on a phone, which needs the room for the search box. Screen
+       readers still read the words. */
     @media (max-width: 479px) {
+        > a {
+            padding-inline: 12px;
+            font-size: 0;
+        }
+
         svg {
-            display: none;
+            margin: 0;
         }
     }
 }

@@ -116,7 +116,6 @@ export function Composer({
   )
   const [processing, setProcessing] = useState(false)
   const [showPreview, setShowPreview] = useState(false)
-  // The dock's.
   const [layout, setLayout] = useState<ReplyLayout>('split')
   useEffect(() => setLayout(loadReplyLayout()), [])
   const [problem, setProblem] = useState<Problem | null>(null)
@@ -230,7 +229,7 @@ export function Composer({
   const isInvalid = (field: Problem['field']) =>
     problem?.field === field || undefined
   // The reply page has its buttons in the header. The modal has an X there, and
-  // the button at the bottom. The dock has its buttons at the bottom, with Cancel
+  // the button at the bottom, with the draft's status beside it. The dock has its buttons at the bottom, with Cancel
   // in place of the X. Closing keeps the draft.
   const isPage = variant === 'standalone'
   const isDock = variant === 'docked'
@@ -254,7 +253,7 @@ export function Composer({
           <h1 className={styles.title}>{headingFor(target)}</h1>
         </div>
         <div className={styles.headerActions}>
-          <DraftIndicator status={draft.status} />
+          {variant !== 'modal' && <DraftIndicator status={draft.status} />}
           {isPage && (
             <button
               type="button"
@@ -344,78 +343,30 @@ export function Composer({
         </div>
       )}
 
-      {isDock ? (
-        <div
-          className={styles.dockEditor}
-          data-invalid={isInvalid('contentMarkdown')}
-        >
-          <MarkdownEditor
-            value={content}
-            autoFocus
-            placeholder={PLACEHOLDER}
-            onChange={(value) => setField('contentMarkdown', value)}
-            onSubmit={() => handleSubmit()}
-            preview={{
-              layout,
-              onLayout: (next) => {
-                setLayout(next)
-                saveReplyLayout(next)
-                setShowPreview(false)
-              },
-              showPreview,
-              onShowPreview: setShowPreview,
-              content: <MarkdownPreview markdown={content} bare />,
-            }}
-          />
-        </div>
-      ) : (
-        <>
-          <div className={styles.previewToggle} role="tablist">
-            <button
-              type="button"
-              role="tab"
-              aria-selected={!showPreview}
-              className={!showPreview ? styles.activeToggle : ''}
-              onClick={() => setShowPreview(false)}
-            >
-              Markdown
-            </button>
-            <button
-              type="button"
-              role="tab"
-              aria-selected={showPreview}
-              className={showPreview ? styles.activeToggle : ''}
-              onClick={() => setShowPreview(true)}
-            >
-              Preview
-            </button>
-          </div>
-
-          <div
-            className={`${styles.panes} ${
-              showPreview ? styles.showPreview : ''
-            }`}
-          >
-            <div
-              className={styles.editorPane}
-              data-invalid={isInvalid('contentMarkdown')}
-            >
-              <p className={styles.paneLabel}>Markdown</p>
-              <MarkdownEditor
-                value={content}
-                autoFocus={target.kind !== 'new-thread'}
-                placeholder={PLACEHOLDER}
-                onChange={(value) => setField('contentMarkdown', value)}
-                onSubmit={() => handleSubmit()}
-              />
-            </div>
-            <div className={styles.previewPane}>
-              <p className={styles.paneLabel}>Preview</p>
-              <MarkdownPreview markdown={content} />
-            </div>
-          </div>
-        </>
-      )}
+      <div
+        className={styles.editorArea}
+        data-invalid={isInvalid('contentMarkdown')}
+      >
+        <MarkdownEditor
+          value={content}
+          // A new thread starts at its title.
+          autoFocus={target.kind !== 'new-thread'}
+          placeholder={PLACEHOLDER}
+          onChange={(value) => setField('contentMarkdown', value)}
+          onSubmit={() => handleSubmit()}
+          preview={{
+            layout,
+            onLayout: (next) => {
+              setLayout(next)
+              saveReplyLayout(next)
+              setShowPreview(false)
+            },
+            showPreview,
+            onShowPreview: setShowPreview,
+            content: <MarkdownPreview markdown={content} />,
+          }}
+        />
+      </div>
       {isDock && (
         <footer className={styles.footer}>
           <p className={styles.hint}>
@@ -435,7 +386,10 @@ export function Composer({
         </footer>
       )}
       {!isPage && !isDock && (
-        <footer className={styles.footer}>{submitButton}</footer>
+        <footer className={styles.footer}>
+          <DraftIndicator status={draft.status} />
+          {submitButton}
+        </footer>
       )}
     </form>
   )

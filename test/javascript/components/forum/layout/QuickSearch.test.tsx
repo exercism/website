@@ -107,7 +107,7 @@ describe('QuickSearch', () => {
     await type('#us')
 
     fireEvent.keyDown(box(), { key: 'ArrowDown' })
-    fireEvent.submit(screen.getByRole('search'))
+    fireEvent.keyDown(box(), { key: 'Enter' })
 
     expect(bubbles()).toEqual(['#using'])
     expect(screen.queryByText(/Results for/)).toBeNull()

@@ -28,13 +28,7 @@ export function loadPreviewRenderer(): Promise<{ renderPreview: Renderer }> {
  * it, so what they see matches the published post exactly: @mentions linked,
  * footnotes, and other sites' images as links.
  */
-export function MarkdownPreview({
-  markdown,
-  bare = false,
-}: {
-  markdown: string // Without its own box, inside the editor's.
-  bare?: boolean
-}) {
+export function MarkdownPreview({ markdown }: { markdown: string }) {
   const [render, setRender] = useState<Renderer | null>(null)
   const [server, setServer] = useState<{ markdown: string; html: string }>()
   // A failed request (a 429, for example) leaves the browser's render, and
@@ -94,10 +88,7 @@ export function MarkdownPreview({
       : browserHtml || server?.html || ''
 
   return (
-    <div
-      className={`${styles.preview} ${bare ? styles.bare : ''}`}
-      aria-live="polite"
-    >
+    <div className={styles.preview} aria-live="polite">
       {html !== '' ? (
         <MarkdownContent html={html} />
       ) : serverFailed && !render ? (

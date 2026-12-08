@@ -1,6 +1,6 @@
 # The forum
 
-Exercism's forum is at `/forum`. Rails controllers serve its pages as Inertia pages, as described in "Inertia pages" in `AGENTS.md`. Each action calls `render_inertia` with a React component and the page's data as props. Inertia is only for these GET page visits. Every write goes from React to the JSON API (see "Writes"). The forum is in English only, so its routes are in `config/routes/website_en.rb`.
+Exercism's forum is at `/forum`. Rails controllers serve its pages as Inertia pages, as described in "Inertia pages" in `AGENTS.md`. Each action renders a page object from `app/inertia/forum/`, which knows the page's React component and works out its props. Inertia is only for these GET page visits. Every write goes from React to the JSON API (see "Writes"). The forum is in English only, so its routes are in `config/routes/website_en.rb`.
 
 Props reach React with camelCase keys (`viewerState`, `threadStates`), so the forum's types in `components/forum/types.ts` use camelCase. This page names props the way React reads them, except where it says otherwise.
 
@@ -27,6 +27,7 @@ Some of the forum's new design has no functionality behind it yet. The numbers a
 | What                          | Where                                                                      |
 | ----------------------------- | -------------------------------------------------------------------------- |
 | Page controllers              | `app/controllers/forum/`                                                   |
+| Page objects                  | `app/inertia/forum/`                                                       |
 | JSON endpoints                | `app/controllers/api/forum/`, under `/api/v2/forum`                        |
 | Commands, models, serializers | `app/commands/forum/`, `app/models/forum/`, `app/serializers/forum/`       |
 | Pages                         | `app/javascript/pages/Forum/`                                              |
@@ -35,15 +36,17 @@ Some of the forum's new design has no functionality behind it yet. The numbers a
 
 ## Pages
 
-| URL                                                                       | Action                           | Component             |
-| ------------------------------------------------------------------------- | -------------------------------- | --------------------- |
-| `/forum` and `/forum/c/<slug>` and `/forum/c/<parent>/<slug>` (see below) | `Forum::ThreadsController#index` | `Forum/Threads/Index` |
-| `/forum/search?q=` (one `q`, holding the words and the filters)           | `Forum::SearchController#index`  | `Forum/Search/Index`  |
-| `/forum/t/<slug>/<id>` and `/<post number>`                               | `Forum::ThreadsController#show`  | `Forum/Threads/Show`  |
-| `/forum/new` (`?category=<id>&track=<slug>&exercise=<slug>`)              | `Forum::ThreadsController#new`   | `Forum/Threads/New`   |
-| `/forum/t/<slug>/<id>/reply` (`?to=<post number>`)                        | `Forum::PostsController#new`     | `Forum/Posts/New`     |
+| URL                                                                       | Action                           | Page object                 | Component             |
+| ------------------------------------------------------------------------- | -------------------------------- | --------------------------- | --------------------- |
+| `/forum` and `/forum/c/<slug>` and `/forum/c/<parent>/<slug>` (see below) | `Forum::ThreadsController#index` | `Inertia::Forum::Threads`   | `Forum/Threads/Index` |
+| `/forum/search?q=` (one `q`, holding the words and the filters)           | `Forum::SearchController#index`  | `Inertia::Forum::Search`    | `Forum/Search/Index`  |
+| `/forum/t/<slug>/<id>` and `/<post number>`                               | `Forum::ThreadsController#show`  | `Inertia::Forum::Thread`    | `Forum/Threads/Show`  |
+| `/forum/new` (`?category=<id>&track=<slug>&exercise=<slug>`)              | `Forum::ThreadsController#new`   | `Inertia::Forum::NewThread` | `Forum/Threads/New`   |
+| `/forum/t/<slug>/<id>/reply` (`?to=<post number>`)                        | `Forum::PostsController#new`     | `Inertia::Forum::NewReply`  | `Forum/Posts/New`     |
 
-Every page that a signed-out visitor can reach (everything but the two composer pages) renders on the server for every visitor, with `inertia_ssr!` in its controller. The composer pages need sign-in, so they render in the browser. A thread URL with the wrong slug redirects permanently to the right one. A URL with a post number shows the page that holds that post and scrolls to it.
+Each controller finds the records, checks who may see them and sets the caching, then renders its page object. Every page object inherits from `Inertia::Forum::Page`, which gives every page the `viewer` prop and the optional `new_thread` prop (the new-thread composer's data, sent when a page asks for it). The composer pages declare `access :private`, and the others `access :public`.
+
+Every page renders on the server, for every visitor, as every Inertia page does. The composer only works in the browser, so `Forum/Posts/New` renders a spinner on the server and in the browser's first render, then the composer once the page has hydrated (`useHydrated`). `Forum/Threads/New` only shows a spinner while it opens the composer over the thread list. A thread URL with the wrong slug redirects permanently to the right one. A URL with a post number shows the page that holds that post and scrolls to it.
 
 ## Categories, tracks and exercises
 
@@ -179,7 +182,7 @@ Deleting works as it does on Discourse. Deleting sets `deleted_at`, which is nev
 
 ## Head tags
 
-Every page renders `<PageHead meta={meta} />`. Its controller builds `meta` with `forum_meta` in `Forum::BaseController`, which calls `page_meta` with the page's title (followed by " | Exercism") and description. The canonical URL is the page's path without its query string, so `?page=`, `?order=` and the filters don't make duplicates. A thread's canonical URL leaves out the post number. Search has no canonical URL, because its URLs hold whatever a visitor typed.
+Every page renders `<PageHead meta={meta} />`. `Inertia::Page` builds `meta`. Each forum page object names itself with `heading`, and `Inertia::Forum::Page` makes the title from it, followed by " | Exercism". The thread list sets its own description, and the other pages get the site's default. The canonical URL is the page's path without its query string, so `?page=`, `?order=` and the filters don't make duplicates. A thread's canonical URL leaves out the post number. Search has no canonical URL, because its URLs hold whatever a visitor typed.
 
 ## Caching
 
@@ -189,9 +192,9 @@ Because the HTML is cached, `ThreadViewBeacon` tells the server when someone vie
 
 ## Props and the API
 
-A partial reload (`router.reload({ only })`) names props as the controller gives them, in snake_case (`new_thread`, `reply_draft`, `thread_states`). The server picks the props first and camelCases their keys after. `utils/forum/partial-reloads.ts` holds the lists that pages reuse.
+A partial reload (`router.reload({ only })`) names props as the page object gives them, in snake_case (`new_thread`, `reply_draft`, `thread_states`). The server picks the props first and camelCases their keys after. `utils/forum/partial-reloads.ts` holds the lists that pages reuse.
 
-`utils/forum/api.ts` sends snake_case bodies and returns camelCase results. Rails spells "HTML" in uppercase when it camelCases (`contentHTML`), because the `HTML` acronym is set in `config/initializers/inflections.rb`. `humps`, which `sendRequest` uses, writes `contentHtml`, so `request` in `api.ts` converts the keys again. A post has the same keys whether it came from a page or from the API.
+`utils/forum/api.ts` sends snake_case bodies and returns camelCase results. `sendRequest` camelCases the response with `humps`, and Inertia's prop transformer (`config/initializers/inertia_rails.rb`) spells keys the same way (`contentHtml`), so a post has the same keys whether it came from a page or from the API.
 
 ## JSON endpoints
 

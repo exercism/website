@@ -5,28 +5,7 @@
 # The URL has one `q`, which holds the words and the filters (see
 # Forum::Thread::ParseSearchQuery).
 class Forum::SearchController < Forum::BaseController
-  inertia_ssr!
-
   def index
-    render_inertia "Forum/Search/Index", props: {
-      meta: forum_meta("Search the forum", canonical_path: nil),
-      results: -> { results },
-      categories: -> { Forum::SerializeCategories.(Forum::Category.visible_to(current_user)) },
-      tracks: -> { serialize_tracks },
-      query: { q: query }
-    }
+    render inertia_page: Inertia::Forum::Search.new(current_user, query: params[:q].to_s.strip, page: params[:page])
   end
-
-  private
-  def results
-    return nil if query.blank?
-
-    matches = Forum::Thread::RetrieveSearchMatches.(threads.map(&:id), query, user: current_user)
-    SerializePaginatedCollection.(threads, data: Forum::SerializeSearchResults.(threads, matches))
-  end
-
-  memoize
-  def threads = Forum::Thread::Search.(query, user: current_user, page: params[:page])
-
-  def query = params[:q].to_s.strip
 end

@@ -123,6 +123,23 @@ class Forum::ThreadsControllerTest < ActionDispatch::IntegrationTest
     assert_equal "Half a reply", inertia.props[:replyDraft][:contentMarkdown]
   end
 
+  test "loads the new-thread composer's data when a page asks for it" do
+    sign_in!
+    category = create :forum_category
+    track = create :track
+    create :forum_draft, user: @current_user, key: Forum::Draft::NEW_THREAD_KEY, content_markdown: "Half a thread"
+
+    get forum_root_path
+    assert_no_inertia_prop :newThread
+
+    inertia_reload_only :new_thread
+
+    new_thread = inertia.props[:newThread]
+    assert_includes new_thread[:categories].map { |c| c[:id] }, category.id
+    assert_includes new_thread[:tracks].map { |t| t[:slug] }, track.slug
+    assert_equal "Half a thread", new_thread[:draft][:contentMarkdown]
+  end
+
   test "redirects a wrong slug permanently" do
     thread = create :forum_thread
 

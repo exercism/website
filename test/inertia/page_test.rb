@@ -193,6 +193,31 @@ class Inertia::PageTest < ActiveSupport::TestCase
     assert_equal 1, page.calls
   end
 
+  test "an optional prop runs on the page object, and only when it is called" do
+    page_class = Class.new(Inertia::Page) do
+      component "TestPages/Show"
+      access :private
+
+      attr_reader :calls
+
+      def props = { name: optional { name } }
+
+      private
+      def name
+        @calls = (@calls || 0) + 1
+        "test"
+      end
+    end
+    page = page_class.new
+    prop = page.render_in(ViewContext.new)[:props][:name]
+
+    assert_instance_of InertiaRails::OptionalProp, prop
+    assert_nil page.calls
+    # inertia_rails runs an optional prop on the controller
+    assert_equal "test", prop.(Object.new)
+    assert_equal 1, page.calls
+  end
+
   private
   def render(page_class) = page_class.new.render_in(ViewContext.new)
 end

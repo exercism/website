@@ -4,6 +4,7 @@ import type { ForumThreadRef } from '@/components/forum/types'
 import { useViewer } from '@/hooks/forum/use-viewer'
 import { copyToClipboard } from '@/utils/copyToClipboard'
 import { buildQuote } from '@/utils/forum/markdown-editing'
+import { threadRef } from '@/utils/forum/replying'
 import { replyPath, threadPath } from '@/utils/forum/urls'
 import { openReplyDock } from '@/hooks/forum/use-reply-dock'
 import { CopyIcon, QuoteIcon, ShareIcon } from '../icons'
@@ -54,15 +55,7 @@ export function QuoteSelection({ thread }: { thread: ForumThreadRef }) {
       return
     }
     openReplyDock(
-      {
-        thread: {
-          id: thread.id,
-          slug: thread.slug,
-          title: thread.title,
-          author: thread.author,
-        },
-        replyTo,
-      },
+      { thread: threadRef(thread), replyTo },
       {
         markdown: buildQuote(selection.text, selection.handle),
         handle: selection.handle,

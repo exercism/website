@@ -1,8 +1,8 @@
 import type { Flair } from '@/components/common/HandleWithFlair'
 import type { PageMeta } from '@/inertia/PageHead'
 
-// These match the serializers in app/serializers/forum/ and the props that the
-// controllers in app/controllers/forum/ pass to each page.
+// These match the serializers in app/serializers/forum/ and the props given to
+// each page by the page objects in app/inertia/forum/.
 
 export interface ForumUser {
   handle: string
@@ -96,7 +96,7 @@ export interface ForumPost {
   author: ForumUser | null
   replyToPostNumber: number | null
   contentMarkdown: string
-  contentHTML: string
+  contentHtml: string
   likesCount: number
   revisionsCount: number
   isResolution: boolean
@@ -222,8 +222,9 @@ export interface NewThread {
   draft: ForumDraft | null
 }
 
-// The props that every forum page gets from its controller, apart from the
-// shared props. The page's head tags are in meta.
+// The props that every forum page gets from its page object, apart from the
+// ones every forum page shares (viewer and new_thread). The page's head tags
+// are in meta.
 export interface ForumPageProps {
   meta: PageMeta
 }

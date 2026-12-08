@@ -1,0 +1,40 @@
+# Search results (pages/Forum/Search/Index.tsx). The query holds the words and
+# the filters (see Forum::Thread::ParseSearchQuery). A search's URL holds
+# whatever the visitor typed, so the page has no canonical URL.
+class Inertia::Forum::Search < Inertia::Forum::Page
+  component "Forum/Search/Index"
+  access :public
+  canonical_url { nil }
+
+  def initialize(user, query:, page:)
+    super(user)
+
+    @query = query
+    @page = page
+  end
+
+  def props
+    {
+      **super,
+      results: computed { results },
+      categories: computed { visible_categories },
+      tracks: computed { serialize_tracks },
+      query: { q: query }
+    }
+  end
+
+  private
+  attr_reader :query, :page
+
+  def heading = "Search the forum"
+
+  def results
+    return nil if query.blank?
+
+    matches = ::Forum::Thread::RetrieveSearchMatches.(threads.map(&:id), query, user:)
+    SerializePaginatedCollection.(threads, data: ::Forum::SerializeSearchResults.(threads, matches))
+  end
+
+  memoize
+  def threads = ::Forum::Thread::Search.(query, user:, page:)
+end

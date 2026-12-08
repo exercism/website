@@ -1,8 +1,7 @@
 require "test_helper"
 
-# Every forum page that a signed-out visitor can reach renders on the server,
-# for every visitor. The composer pages need sign-in, so they render in the
-# browser. WebMock stands in for the SSR server.
+# Every forum page renders on the server, for every visitor, as every Inertia
+# page does. WebMock stands in for the SSR server.
 class Forum::SsrTest < ActionDispatch::IntegrationTest
   SSR_URL = "http://localhost:13714/render".freeze
   SSR_BODY = '<div data-server-rendered="true" id="app">Rendered on the server</div>'.freeze
@@ -39,18 +38,20 @@ class Forum::SsrTest < ActionDispatch::IntegrationTest
     assert_includes response.body, SSR_BODY
   end
 
-  test "the composer pages render in the browser" do
-    InertiaRails::Configuration.any_instance.expects(:ssr_bundle).never
+  test "the composer pages render on the server" do
+    stub_ssr
     sign_in!
     thread = create :forum_thread
 
-    get forum_new_thread_path
-    refute_includes response.body, SSR_BODY
+    [
+      forum_new_thread_path,
+      forum_new_thread_reply_path(thread.slug, thread)
+    ].each do |path|
+      get path
 
-    get forum_new_thread_reply_path(thread.slug, thread)
-    refute_includes response.body, SSR_BODY
-
-    assert_not_requested :post, SSR_URL
+      assert_response :ok, path
+      assert_includes response.body, SSR_BODY, path
+    end
   end
 
   test "a thread's head tags have its title and canonical URL" do

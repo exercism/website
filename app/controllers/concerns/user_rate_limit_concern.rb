@@ -11,9 +11,13 @@ module UserRateLimitConcern
     end
   end
 
+  # Trusted users get a higher site-wide allowance. The checks come first, so
+  # that a Devise page (such as signing in) never loads the current user.
   def rate_limit_for_user!
-    max = 60 * User::DetermineRateLimitMultiplier.(user: current_user) if user_signed_in?
-    enforce_rate_limit_for_user!(nil, max:, within: 1.minute)
+    return if devise_controller?
+    return unless user_signed_in?
+
+    enforce_rate_limit_for_user!(nil, max: 60 * User::DetermineRateLimitMultiplier.(user: current_user), within: 1.minute)
   end
 
   private

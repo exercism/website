@@ -49,3 +49,14 @@ it('renders the preview only while its tab is open in the tabs layout', () => {
   fireEvent.click(screen.getByRole('tab', { name: 'Preview' }))
   expect(screen.getByText('The preview')).toBeInTheDocument()
 })
+
+it('widens the text with the right arrow and keeps the width for next time', () => {
+  setWide(true)
+  renderBox()
+  const line = screen.getByRole('separator', { name: 'Resize the preview' })
+
+  fireEvent.keyDown(line, { key: 'ArrowRight' })
+
+  expect(line).toHaveAttribute('aria-valuenow', '55')
+  expect(localStorage.getItem('forum:reply-write-width')).toBe('55')
+})

@@ -14,15 +14,6 @@
     }
 }
 
-.label {
-    display: block;
-    margin-bottom: 6px;
-    font-size: 14px;
-    font-weight: 600;
-    line-height: 1.4;
-    color: var(--textColor6);
-}
-
 /* Repeated to win over the site's input styles. */
 .panel.panel.panel .input {
     width: 100%;
@@ -56,7 +47,8 @@
     }
 }
 
-.optionsLabel {
+/* The class is repeated to win over the field's label. */
+.optionsLabel.optionsLabel {
     grid-column: 1 / -1;
     margin-bottom: 0;
 }

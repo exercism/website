@@ -14,6 +14,7 @@ import {
 } from '@/utils/forum/search-query'
 import { ExerciseSelect } from '../common/ExerciseSelect'
 import fields from '../common/Fields.module.css'
+import { Field, FieldLabel } from './Field'
 import styles from './AdvancedSearch.module.css'
 
 interface AdvancedSearchProps {
@@ -68,10 +69,7 @@ export function AdvancedSearch({
 
   return (
     <div className={`${styles.panel} ${fields.compact}`}>
-      <div>
-        <div className={styles.label} aria-hidden="true">
-          Category
-        </div>
+      <Field label="Category">
         <ForumSelect<string>
           ariaLabel="Category"
           choices={[
@@ -81,11 +79,8 @@ export function AdvancedSearch({
           value={first('category')}
           onChange={(next) => set('category', next)}
         />
-      </div>
-      <div>
-        <div className={styles.label} aria-hidden="true">
-          Track
-        </div>
+      </Field>
+      <Field label="Track">
         <TrackPicker
           ariaLabel="Track"
           anyLabel="Any track"
@@ -97,11 +92,8 @@ export function AdvancedSearch({
             onChange(writeField(without, 'track', slug ? [slug] : []))
           }}
         />
-      </div>
-      <div>
-        <div className={styles.label} aria-hidden="true">
-          Exercise
-        </div>
+      </Field>
+      <Field label="Exercise">
         <ExerciseSelect
           ariaLabel="Exercise"
           noneLabel="Any exercise"
@@ -109,11 +101,8 @@ export function AdvancedSearch({
           value={first('exercise') || null}
           onChange={(slug) => set('exercise', slug ?? '')}
         />
-      </div>
-      <div>
-        <label htmlFor={`${id}-user`} className={styles.label}>
-          Posted by
-        </label>
+      </Field>
+      <Field label="Posted by" htmlFor={`${id}-user`}>
         <input
           id={`${id}-user`}
           type="text"
@@ -123,33 +112,24 @@ export function AdvancedSearch({
           value={handles}
           onChange={(event) => onChange(setHandles(event.target.value))}
         />
-      </div>
-      <div>
-        <div className={styles.label} aria-hidden="true">
-          Status
-        </div>
+      </Field>
+      <Field label="Status">
         <ForumSelect<string>
           ariaLabel="Status"
           choices={STATUSES}
           value={first('status')}
           onChange={(next) => set('status', next)}
         />
-      </div>
-      <div>
-        <div className={styles.label} aria-hidden="true">
-          Sort by
-        </div>
+      </Field>
+      <Field label="Sort by">
         <ForumSelect<string>
           ariaLabel="Sort by"
           choices={ORDERS}
           value={first('order')}
           onChange={(next) => set('order', next)}
         />
-      </div>
-      <div>
-        <label htmlFor={`${id}-after`} className={styles.label}>
-          Posted after
-        </label>
+      </Field>
+      <Field label="Posted after" htmlFor={`${id}-after`}>
         <input
           id={`${id}-after`}
           type="date"
@@ -157,11 +137,8 @@ export function AdvancedSearch({
           value={dateValue(first('after'))}
           onChange={(event) => set('after', event.target.value)}
         />
-      </div>
-      <div>
-        <label htmlFor={`${id}-before`} className={styles.label}>
-          Posted before
-        </label>
+      </Field>
+      <Field label="Posted before" htmlFor={`${id}-before`}>
         <input
           id={`${id}-before`}
           type="date"
@@ -169,11 +146,8 @@ export function AdvancedSearch({
           value={dateValue(first('before'))}
           onChange={(event) => set('before', event.target.value)}
         />
-      </div>
-      <div>
-        <label htmlFor={`${id}-min`} className={styles.label}>
-          At least this many posts
-        </label>
+      </Field>
+      <Field label="At least this many posts" htmlFor={`${id}-min`}>
         <input
           id={`${id}-min`}
           type="number"
@@ -189,15 +163,10 @@ export function AdvancedSearch({
             )
           }
         />
-      </div>
+      </Field>
       {signedIn && (
         <div role="group" aria-label="Your threads" className={styles.options}>
-          <div
-            className={`${styles.label} ${styles.optionsLabel}`}
-            aria-hidden="true"
-          >
-            Your threads
-          </div>
+          <FieldLabel className={styles.optionsLabel}>Your threads</FieldLabel>
           {YOUR_THREADS.map((option) => (
             <label key={option.value} className={styles.checkbox}>
               <input

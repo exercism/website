@@ -1,6 +1,6 @@
 /**
- * How the docked composer shows the preview: beside the text (split), or behind
- * Markdown and Preview tabs. It is kept in localStorage, so the dock opens the same
+ * How the composers show the preview: beside the text (split), or behind
+ * Markdown and Preview tabs. It is kept in localStorage, so they open the same
  * way next time. A narrow screen always has the tabs.
  */
 export type ReplyLayout = 'split' | 'tabs'

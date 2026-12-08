@@ -6,7 +6,7 @@ import { EditorHalves } from './EditorHalves'
 import styles from './EditorBox.module.css'
 import editor from './MarkdownEditor.module.css'
 
-// The preview inside the editor's box, for the docked composer.
+// The preview inside the editor's box.
 export interface EditorPreview {
   layout: ReplyLayout
   onLayout: (layout: ReplyLayout) => void
@@ -22,9 +22,8 @@ const LAYOUTS = [
 ] as const
 
 /**
- * The box around the toolbar and the text. With a preview, the preview is in the
- * box too, and two buttons at the end of the toolbar put it beside the text or
- * behind a tab.
+ * The box around the toolbar, the text and the preview. Two buttons at the end of
+ * the toolbar put the preview beside the text or behind a tab.
  */
 export function EditorBox({
   toolbar,
@@ -34,18 +33,9 @@ export function EditorBox({
 }: {
   toolbar: ReactNode
   children: ReactNode
-  preview?: EditorPreview
+  preview: EditorPreview
   busy?: boolean
 }) {
-  if (!preview) {
-    return (
-      <div className={editor.editor} aria-busy={busy}>
-        {toolbar}
-        {children}
-      </div>
-    )
-  }
-
   const { layout, onLayout, showPreview, onShowPreview, content } = preview
   return (
     <div

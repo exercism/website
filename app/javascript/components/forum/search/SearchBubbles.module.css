@@ -1,10 +1,13 @@
-/* The filters, before a search box's text. */
+/* The filters, before a search box's text. With too many to fit, they scroll. */
 .bubbles {
     display: flex;
     align-items: center;
     gap: 4px;
     min-width: 0;
+    max-width: 65%;
     margin-inline-end: 8px;
+    overflow-x: auto;
+    scrollbar-width: none;
 }
 
 .bubble {

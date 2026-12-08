@@ -16,10 +16,10 @@ import { isPlainLeftClick } from '@/utils/forum/plain-click'
 import { takeFilters } from '@/utils/forum/search-query'
 import { EmptyState } from '../common/EmptyState'
 import { LoadingSpinner } from '../common/LoadingSpinner'
-import { CloseIcon, SearchIcon, SlidersIcon } from '../icons'
+import { CloseIcon, SearchIcon } from '../icons'
 import theme from '../layout/ForumTheme.module.css'
 import { FilterFields } from './FilterFields'
-import { removesBubble, SearchBubbles } from './SearchBubbles'
+import { SearchBox, type Search } from './SearchBox'
 import { SearchResults } from './SearchResults'
 import styles from './SearchFiltersModal.module.css'
 
@@ -45,13 +45,12 @@ export function SearchFiltersModal({
   onClose,
 }: SearchFiltersModalProps) {
   // The filters are bubbles before the text. The fields below read and write both.
-  const [{ filters, text }, setSearch] = useState(() =>
+  const [{ filters, text }, setSearch] = useState<Search>(() =>
     takeFilters(initialText, true)
   )
   const query = [...filters, text].join(' ')
   const setQuery = (next: string) => setSearch(takeFilters(next, true))
   const [showFilters, setShowFilters] = useState(false)
-  const input = useRef<HTMLInputElement>(null)
   const version = usePage().version
   const { state, search, showMore, clear } = useSearchResults(version)
 
@@ -99,11 +98,6 @@ export function SearchFiltersModal({
     setShowFilters(false)
   }
 
-  const removeBubble = (bubble: string) => {
-    setSearch({ filters: filters.filter((filter) => filter !== bubble), text })
-    input.current?.focus()
-  }
-
   return (
     <Modal
       open
@@ -127,85 +121,25 @@ export function SearchFiltersModal({
             <CloseIcon />
           </button>
         </header>
-        <label htmlFor="search-filters-text" className="sr-only">
-          Search for
-        </label>
-        <div className={styles.field}>
-          <button
-            type="submit"
-            className={styles.submit}
-            title="Search"
-            aria-label="Search"
-          >
-            <SearchIcon />
-          </button>
-          <SearchBubbles
-            className={styles.bubbles}
-            filters={filters}
-            thisCategory={thisCategory}
-            onRemove={removeBubble}
-          />
-          <input
-            id="search-filters-text"
-            ref={input}
-            type="search"
-            className={styles.input}
-            placeholder={
-              filters.length > 0 ? 'Search' : 'Search threads and posts'
-            }
-            autoComplete="off"
-            autoFocus
-            value={text}
-            onChange={(event) => {
-              const taken = takeFilters(event.target.value)
-              setSearch({
-                filters: [...new Set([...filters, ...taken.filters])],
-                text: taken.text,
-              })
-            }}
-            onKeyDown={(event) => {
-              if (removesBubble(event) && filters.length > 0) {
-                event.preventDefault()
-                removeBubble(filters[filters.length - 1])
-              }
-            }}
-          />
-          <div className={styles.buttons}>
-            {query !== '' && (
-              <button
-                type="button"
-                title="Clear the search"
-                aria-label="Clear the search"
-                onClick={() => {
-                  setQuery('')
-                  run('')
-                  input.current?.focus()
-                }}
-              >
-                <CloseIcon />
-              </button>
-            )}
-            <button
-              type="button"
-              title={showFilters ? 'Hide the filters' : 'Show the filters'}
-              aria-label="Filters"
-              aria-expanded={showFilters}
-              aria-controls="search-filters-drawer"
-              onClick={() => setShowFilters(!showFilters)}
-            >
-              <SlidersIcon />
-            </button>
-          </div>
-          <span className={styles.track} aria-hidden="true">
-            <span
-              className={`${styles.progress} ${
-                waiting || state?.loading ? styles.searching : ''
-              }`}
-            />
-          </span>
-        </div>
+        <SearchBox
+          id="search-filters-text"
+          label="Search for"
+          placeholder="Search threads and posts"
+          thisCategory={thisCategory}
+          autoFocus
+          filters={filters}
+          text={text}
+          onChange={setSearch}
+          canClear={query !== ''}
+          onClear={() => {
+            setQuery('')
+            run('')
+          }}
+          showFilters={showFilters}
+          onShowFilters={setShowFilters}
+          searching={waiting || !!state?.loading}
+        />
         <div
-          id="search-filters-drawer"
           className={`${styles.drawer} ${showFilters ? styles.open : ''}`}
           inert={!showFilters}
         >

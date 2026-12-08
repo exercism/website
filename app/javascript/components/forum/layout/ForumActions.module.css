@@ -1,7 +1,4 @@
 .actions {
-    --search-height: 40px;
-    --search-font-size: 15px;
-
     display: flex;
     align-items: center;
     gap: 12px;
@@ -14,26 +11,7 @@
     background: var(--borderColor5);
 }
 
-/* The site's primary button, 2px shorter than the search box beside it, because a
-   solid colour looks bigger than an outline. */
+/* Start new thread keeps its size beside the search box. */
 .button {
     flex-shrink: 0;
-
-    > a {
-        height: calc(var(--search-height) - 2px);
-        font-size: var(--search-font-size);
-    }
-
-    /* Only the icon on a phone, which needs the room for the search box. Screen
-       readers still read the words. */
-    @media (max-width: 479px) {
-        > a {
-            padding-inline: 12px;
-            font-size: 0;
-        }
-
-        svg {
-            margin: 0;
-        }
-    }
 }

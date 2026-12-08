@@ -1,6 +1,6 @@
 import React from 'react'
 import { Pagination } from '@/components/forum/common/Pagination'
-import { forumLayout } from '@/components/forum/layout/ForumLayout'
+import { ForumLayout } from '@/components/forum/layout/ForumLayout'
 import { ForumColumns } from '@/components/forum/layout/ForumColumns'
 import { CategoryWatchToggle } from '@/components/forum/threads/CategoryWatchToggle'
 import { EmptyThreads } from '@/components/forum/threads/EmptyThreads'
@@ -176,4 +176,4 @@ function headingFor(
   return parts.filter(Boolean).join(' › ')
 }
 
-Index.layout = forumLayout
+Index.layout = ForumLayout

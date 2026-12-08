@@ -19,8 +19,11 @@ const TOAST_OPTIONS = {
   error: { iconTheme: { primary: 'var(--forum-red)', secondary: '#fff' } },
 }
 
-// Inertia keeps this mounted between forum pages, so the reply dock and what
-// is written in it stay open.
+// Every forum page sets `layout = ForumLayout`. Inertia keeps it mounted
+// between those pages, so the reply dock and what is written in it stay open.
+//
+// This must stay a function declaration. Inertia calls an arrow function to
+// ask it for a layout, and renders a function declaration as the layout.
 export function ForumLayout({ children }: { children: ReactNode }) {
   const crumbs = useForumCrumbs()
   const { component } = usePage()
@@ -54,7 +57,3 @@ export function ForumLayout({ children }: { children: ReactNode }) {
     </div>
   )
 }
-
-export const forumLayout = (page: ReactNode) => (
-  <ForumLayout>{page}</ForumLayout>
-)

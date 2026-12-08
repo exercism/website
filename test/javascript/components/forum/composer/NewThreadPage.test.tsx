@@ -8,7 +8,7 @@ import { useNewThreadModal } from '@/hooks/forum/use-new-thread-modal'
 jest.mock('@inertiajs/react', () => ({ router: { visit: jest.fn() } }))
 jest.mock('@/inertia/PageHead', () => ({ PageHead: () => null }))
 jest.mock('@/components/forum/layout/ForumLayout', () => ({
-  forumLayout: jest.fn(),
+  ForumLayout: jest.fn(),
 }))
 
 it('goes to the category and opens the modal with what the page loaded', () => {

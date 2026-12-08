@@ -1,5 +1,4 @@
 import React from 'react'
-import { Eyebrow } from '@/components/forum/common/Eyebrow'
 import { Pagination } from '@/components/forum/common/Pagination'
 import { forumLayout } from '@/components/forum/layout/ForumLayout'
 import { ForumColumns } from '@/components/forum/layout/ForumColumns'
@@ -78,10 +77,9 @@ export default function Index({
         }
       >
         <div className={styles.top}>
-          <div className={styles.heading}>
-            <Eyebrow>Exercism Forum</Eyebrow>
-            <h1>{headingFor(category, categories, track, trackList)}</h1>
-          </div>
+          <h1 className={styles.heading}>
+            {headingFor(category, categories, track, trackList)}
+          </h1>
           <div className={styles.tools}>
             <ThreadListTabs
               active={shown.filter ?? order}

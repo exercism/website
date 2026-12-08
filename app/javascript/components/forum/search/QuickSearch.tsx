@@ -7,10 +7,10 @@ import React, {
 } from 'react'
 import { readField, takeFilters } from '@/utils/forum/search-query'
 import { searchPath } from '@/utils/forum/urls'
-import { FilterFields } from '../search/FilterFields'
-import { SearchBox, type Search } from '../search/SearchBox'
-import { SearchFiltersModal } from '../search/SearchFiltersModal'
-import type { SearchScope } from './use-search-scope'
+import { FilterFields } from './FilterFields'
+import { SearchBox, type Search } from './SearchBox'
+import { SearchFiltersModal } from './SearchFiltersModal'
+import type { SearchScope } from '@/hooks/forum/use-search-scope'
 import styles from './QuickSearch.module.css'
 
 /**

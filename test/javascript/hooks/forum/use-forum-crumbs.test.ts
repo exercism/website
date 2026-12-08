@@ -1,6 +1,6 @@
 import { renderHook } from '@testing-library/react'
 import { usePage } from '@inertiajs/react'
-import { useForumCrumbs } from '@/components/forum/layout/use-forum-crumbs'
+import { useForumCrumbs } from '@/hooks/forum/use-forum-crumbs'
 
 jest.mock('@inertiajs/react', () => ({ usePage: jest.fn() }))
 

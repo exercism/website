@@ -5,7 +5,7 @@ import { RelativeTime } from '@/components/forum/common/RelativeTime'
 import type { ForumSearchResult } from '@/components/forum/types'
 import { threadPath } from '@/utils/forum/urls'
 import { CategoryLabel } from '../categories/CategoryLabel'
-import { TrackLabel } from '../threads/TrackLabel'
+import { TrackLabel } from '../common/TrackLabel'
 import styles from './SearchResults.module.css'
 
 // Each result is one link, to the matching post.

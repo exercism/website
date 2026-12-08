@@ -6,7 +6,7 @@ import type {
   ForumThreadRef,
 } from '@/components/forum/types'
 import { forumPath, threadListPath, threadPath } from '@/utils/forum/urls'
-import type { Crumb } from './Breadcrumbs'
+import type { Crumb } from '@/components/forum/layout/Breadcrumbs'
 
 // The props the trail reads. Each page has some of them.
 type CrumbProps = {

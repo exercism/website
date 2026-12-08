@@ -1,6 +1,6 @@
 import React from 'react'
 import { act, fireEvent, render, screen } from '@testing-library/react'
-import { QuickSearch } from '@/components/forum/layout/QuickSearch'
+import { QuickSearch } from '@/components/forum/search/QuickSearch'
 import { fetchQuickSearch } from '@/utils/forum/api'
 
 jest.mock('@/components/forum/search/SearchFiltersModal', () => ({

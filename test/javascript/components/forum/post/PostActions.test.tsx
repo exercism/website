@@ -222,7 +222,10 @@ describe('PostActions', () => {
   it("leaves out what a visitor can't do", () => {
     render(<PostActions post={post} thread={thread} viewerState={null} />)
 
-    expect(screen.getAllByRole('button')).toEqual([
+    // The flag takes a visitor to sign in.
+    expect(
+      screen.getAllByRole('button').filter((button) => !button.dataset.testid)
+    ).toEqual([
       screen.getByRole('button', { name: 'Copy a link to this post' }),
     ])
     expect(screen.getByRole('link', { name: 'Reply' })).toBeInTheDocument()

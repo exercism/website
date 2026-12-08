@@ -30,17 +30,33 @@ export function useDraft(key: DraftKey | null) {
     if (!key) {
       return
     }
+    // Takes the change that is waiting. While a post is publishing, it is
+    // kept, in case the publish fails.
+    const takePending = () => {
+      if (isStopped.current) {
+        return null
+      }
+      const toSave = pending.current
+      pending.current = null
+      return toSave
+    }
     const flushOnHide = () => {
-      if (pending.current && !isStopped.current) {
-        saveDraftOnLeave(key, pending.current).catch(() => undefined)
-        pending.current = null
+      const toSave = takePending()
+      if (toSave) {
+        saveDraftOnLeave(key, toSave).catch(() => undefined)
       }
     }
     window.addEventListener('pagehide', flushOnHide)
+    // A keepalive request outlives the page, but browsers refuse one with a
+    // body over 64KiB. A composer that closes leaves the page open, so it
+    // sends a normal request, which takes a draft of any length.
     return () => {
       window.removeEventListener('pagehide', flushOnHide)
       clearTimer()
-      flushOnHide()
+      const toSave = takePending()
+      if (toSave) {
+        saveDraft(key, toSave).catch(reportError)
+      }
     }
   }, [key])
 

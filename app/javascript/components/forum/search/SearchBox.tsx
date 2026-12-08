@@ -8,7 +8,7 @@ import React, {
 import type { QuickSearchResult } from '@/components/forum/types'
 import { fetchQuickSearch } from '@/utils/forum/api'
 import { takeFilters } from '@/utils/forum/search-query'
-import { CloseIcon, SearchIcon, SlidersIcon } from '../icons'
+import { ChevronRightIcon, CloseIcon, SearchIcon, SlidersIcon } from '../icons'
 import { SearchBubbles } from './SearchBubbles'
 import styles from './SearchBox.module.css'
 
@@ -156,6 +156,7 @@ export function SearchBox({
         {label}
       </label>
       <div className={styles.box}>
+        <SearchIcon className={styles.icon} />
         <SearchBubbles
           filters={filters}
           thisCategory={thisCategory}
@@ -207,17 +208,21 @@ export function SearchBox({
           </button>
           <button
             type="submit"
-            className={styles.submit}
+            // Purple once there is something to search for.
+            className={`${styles.submit} ${canClear ? styles.ready : ''}`}
             title="Search"
             aria-label="Search"
           >
-            <SearchIcon />
+            <ChevronRightIcon />
           </button>
         </div>
-        <span
-          className={`${styles.progress} ${searching ? styles.searching : ''}`}
-          aria-hidden="true"
-        />
+        <span className={styles.track} aria-hidden="true">
+          <span
+            className={`${styles.progress} ${
+              searching ? styles.searching : ''
+            }`}
+          />
+        </span>
       </div>
       {showList && (
         <ul id={listId} role="listbox" className={styles.dropdown}>

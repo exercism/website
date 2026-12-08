@@ -289,6 +289,22 @@ export function ArrowDownIcon({ className }: IconProps) {
   )
 }
 
+export function FunnelIcon({ className }: IconProps) {
+  return (
+    <StrokeIcon className={className}>
+      <path d="M22 3H2l8 9.46V19l4 2v-8.54L22 3z" />
+    </StrokeIcon>
+  )
+}
+
+export function ChevronRightIcon({ className }: IconProps) {
+  return (
+    <StrokeIcon className={className}>
+      <path d="m9 18 6-6-6-6" />
+    </StrokeIcon>
+  )
+}
+
 export function CopyIcon({ className }: IconProps) {
   return (
     <StrokeIcon className={className}>

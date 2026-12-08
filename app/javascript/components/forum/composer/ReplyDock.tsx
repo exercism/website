@@ -18,11 +18,11 @@ import styles from './ReplyDock.module.css'
 const KEYBOARD_STEP = 40
 
 /**
- * The composer for replies and edits, docked to the bottom of the screen so the reader can keep
- * scrolling the thread while writing. The forum layout renders it, so it stays
- * open across forum pages. Dragging the top edge resizes it. On phones it takes
- * the whole screen. A spacer the same height as the dock sits at the end of the
- * page, so the last post can scroll above it.
+ * The composer for replies and edits, docked to the bottom of the screen so
+ * the reader can keep scrolling the thread while writing. The forum layout
+ * renders it, so it stays open across forum pages. Dragging the top edge
+ * resizes it. On phones it takes the whole screen. A spacer the same height as
+ * the dock sits at the end of the page, so the last post can scroll above it.
  */
 export function ReplyDock() {
   const target = useReplyDock((state) => state.target)

@@ -237,6 +237,14 @@ export interface ThreadCounts {
   categories: Record<string, number>
 }
 
+// Whether the signed-in user watches the category being listed. Watching a
+// top-level category covers its areas, so an area also says whether the user
+// watches its parent.
+export interface CategoryViewerState {
+  isWatching: boolean
+  isWatchingParent: boolean
+}
+
 export interface ThreadsIndexProps extends ForumPageProps {
   threads: Paginated<ForumThreadSummary>
   // Empty for a signed-out visitor.
@@ -244,6 +252,8 @@ export interface ThreadsIndexProps extends ForumPageProps {
   counts: ThreadCounts
   // The category being listed, or null for all threads.
   category: ForumCategory | null
+  // Null for a signed-out visitor, and for the list of all threads.
+  categoryViewerState: CategoryViewerState | null
   categories: ForumCategory[]
   tracks: ForumTrackOption[]
   // A track's slug, "general" for threads about no track, or null.

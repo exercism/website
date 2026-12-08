@@ -415,12 +415,31 @@ class Forum::ThreadsControllerTest < ActionDispatch::IntegrationTest
     inertia_reload_only :new_thread
   end
 
+  test "a category's list says whether the user watches it" do
+    category = create :forum_category, slug: "using"
+    user = create :user
+    create(:forum_category_watch, user:, category:)
+    sign_in!(user)
+
+    get forum_category_path("using")
+
+    assert_equal({ "isWatching" => true, "isWatchingParent" => false }, inertia.props[:categoryViewerState])
+  end
+
+  test "the list of all threads has no category viewer state" do
+    sign_in!
+
+    get forum_root_path
+
+    assert_nil inertia.props[:categoryViewerState]
+  end
+
   test "a partial reload of the list keeps its filters" do
     category = create :forum_category, slug: "using", track_specific: true
     sign_in!
 
     get forum_category_path("using", filter: "new", mine: "started", page: 2)
-    inertia_reload_only :threads, :thread_states, :counts, :category, :track, :mine, :order, :filter
+    inertia_reload_only :threads, :thread_states, :counts, :category, :category_viewer_state, :track, :mine, :order, :filter
 
     assert_inertia_props(order: "latest", filter: "new", mine: ["started"])
     assert_equal category.id, inertia.props[:category][:id]

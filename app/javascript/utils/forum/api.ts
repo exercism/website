@@ -248,6 +248,23 @@ export async function unwatchThread(threadId: number): Promise<boolean> {
   return isWatching
 }
 
+// Both return whether the user is now watching the category.
+export async function watchCategory(categoryId: number): Promise<boolean> {
+  const { isWatching } = await write<{ isWatching: boolean }>(
+    'POST',
+    `/categories/${categoryId}/watch`
+  )
+  return isWatching
+}
+
+export async function unwatchCategory(categoryId: number): Promise<boolean> {
+  const { isWatching } = await write<{ isWatching: boolean }>(
+    'DELETE',
+    `/categories/${categoryId}/watch`
+  )
+  return isWatching
+}
+
 // The exercises that the composer and the moderator's dropdown offer.
 export async function fetchTrackExercises(
   trackSlug: string

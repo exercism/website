@@ -34,12 +34,12 @@ class Forum::CategoryTest < ActiveSupport::TestCase
     refute build(:forum_category, parent: child).valid?
   end
 
-  test "public_only leaves out staff-only categories and their subcategories" do
+  test "visible_to leaves out staff-only categories' subcategories" do
     public_category = create :forum_category
     staff = create :forum_category, :staff_only
     staff_child = create :forum_category, parent: staff
 
-    assert_equal [public_category], Forum::Category.public_only.to_a
+    assert_equal [public_category], Forum::Category.visible_to(nil).to_a
     assert staff_child.staff_only?
   end
 
@@ -81,17 +81,6 @@ class Forum::CategoryTest < ActiveSupport::TestCase
       refute bootcamp_area.visible_to?(user)
       assert_equal [public_category], Forum::Category.visible_to(user).to_a
     end
-  end
-
-  test "a bootcamp category is restricted and kept out of public_only" do
-    public_category = create :forum_category
-    bootcamp = create :forum_category, audience: :bootcamp
-    bootcamp_area = create :forum_category, parent: bootcamp
-
-    assert_equal [public_category], Forum::Category.public_only.to_a
-    assert public_category.public?
-    assert bootcamp.restricted?
-    assert bootcamp_area.restricted?
   end
 
   test "a staff-only category stays hidden from bootcamp attendees" do

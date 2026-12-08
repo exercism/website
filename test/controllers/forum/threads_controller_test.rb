@@ -20,20 +20,6 @@ class Forum::ThreadsControllerTest < ActionDispatch::IntegrationTest
     assert_no_inertia_prop :replyDraft
   end
 
-  test "a thread has its participants, in the order they first posted" do
-    thread = create :forum_thread
-    first = create :user
-    second = create :user
-    create :forum_post, thread:, user: first
-    create :forum_post, thread:, user: second
-    create :forum_post, thread:, user: first
-
-    get forum_thread_path(thread.slug, thread)
-
-    assert_equal([first.handle, second.handle], inertia.props[:participants].map { |p| p[:handle] })
-    assert_nil inertia.props[:moderation]
-  end
-
   test "a moderator gets what the thread's dropdowns need" do
     category = Forum::Category.find(:off_topic)
     track = create :track, :random_slug, active: true

@@ -30,7 +30,7 @@ class Inertia::Forum::Page < Inertia::Page
   def new_thread_props
     {
       categories: computed do
-        ::Forum::SerializeCategories.(::Forum::Category.visible_to(user).accepting_threads_from(user))
+        ::Forum::SerializeCategories.(::Forum::Category.visible_to(user).select { |c| c.accepts_threads_from?(user) })
       end,
       tracks: computed { serialize_tracks },
       draft: computed { ::Forum::SerializeDraft.(::Forum::Draft.find_by(user:, key: ::Forum::Draft::NEW_THREAD_KEY)) }

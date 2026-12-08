@@ -22,12 +22,12 @@ describe('NewThreadLink', () => {
   })
 
   it('opens the composer on a plain click', () => {
-    render(<NewThreadLink categoryId={3} />)
+    render(<NewThreadLink categoryId="off_topic" />)
 
     const followed = fireEvent.click(screen.getByRole('link'))
 
     expect(followed).toBe(false)
-    expect(openNewThreadModal).toHaveBeenCalledWith({ categoryId: 3 })
+    expect(openNewThreadModal).toHaveBeenCalledWith({ categoryId: 'off_topic' })
   })
 
   it('starts the composer with the track and exercise it is given', () => {
@@ -45,14 +45,14 @@ describe('NewThreadLink', () => {
   })
 
   it('follows the link to the page on a middle click', () => {
-    render(<NewThreadLink categoryId={3} />)
+    render(<NewThreadLink categoryId="off_topic" />)
 
     const followed = fireEvent.click(screen.getByRole('link'), { button: 1 })
 
     expect(followed).toBe(true)
     expect(screen.getByRole('link')).toHaveAttribute(
       'href',
-      '/forum/new?category=3'
+      '/forum/new?category=off_topic'
     )
     expect(openNewThreadModal).not.toHaveBeenCalled()
   })

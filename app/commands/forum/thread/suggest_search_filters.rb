@@ -23,10 +23,10 @@ class Forum::Thread::SuggestSearchFilters
   def last_word = text.to_s.match?(/\s\z/) ? "" : text.to_s.split(/\s+/).last.to_s
 
   def categories(typed)
-    like = "%#{Forum::Category.sanitize_sql_like(typed.tr(':', '/').split('/').last.to_s)}%"
-    Forum::Category.visible_to(user).includes(:parent).ordered.
-      where("forum_categories.slug ILIKE :like OR forum_categories.name ILIKE :like", like:).
-      limit(LIMIT).map do |category|
+    word = typed.tr(':', '/').split('/').last.to_s.downcase
+    Forum::Category.visible_to(user).
+      select { |category| category.slug.include?(word) || category.name.downcase.include?(word) }.
+      first(LIMIT).map do |category|
         label = category.parent ? "#{category.parent.name} > #{category.name}" : category.name
         { kind: "category", label:, insert: "##{category.path_slug.tr('/', ':')}" }
       end

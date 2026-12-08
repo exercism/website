@@ -24,9 +24,9 @@ class Forum::PostsControllerTest < ActionDispatch::IntegrationTest
     assert_redirected_to new_user_session_path
   end
 
-  test "new 404s for a staff-only thread" do
+  test "new 404s for a thread in the moderators' category" do
     sign_in!
-    thread = create :forum_thread, category: create(:forum_category, :staff_only)
+    thread = create :forum_thread, category: Forum::Category.find(:building_moderators)
 
     get forum_new_thread_reply_path(thread.slug, thread)
 

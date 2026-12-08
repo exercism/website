@@ -3,7 +3,7 @@ require "test_helper"
 class Forum::Category::WatchTest < ActiveSupport::TestCase
   test "starts a watch" do
     user = create :user
-    category = create :forum_category
+    category = Forum::Category.find(:programming)
 
     Forum::Category::Watch.(category, user)
 

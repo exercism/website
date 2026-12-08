@@ -53,7 +53,7 @@ export default function New({
 
 function findCategory(
   categories: ForumCategory[],
-  id: number | null
+  id: string | null
 ): ForumCategory | undefined {
   return categories
     .flatMap((category) => [category, ...(category.subcategories ?? [])])

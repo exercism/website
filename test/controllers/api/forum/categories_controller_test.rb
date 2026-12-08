@@ -5,28 +5,36 @@ class API::Forum::CategoriesControllerTest < API::BaseTestCase
 
   test "index gives the public categories as a tree to normal users" do
     setup_user
-    parent = create :forum_category, position: 1
-    child = create(:forum_category, parent:)
-    create :forum_category, :staff_only, position: 2
 
     get api_forum_categories_path, headers: @headers, as: :json
 
     assert_response :ok
-    assert_equal([parent.id], response.parsed_body["categories"].map { |c| c["id"] })
-    assert_equal([child.id], response.parsed_body.dig("categories", 0, "subcategories").map { |c| c["id"] })
+    categories = response.parsed_body["categories"]
+    assert_equal(%w[announcements programming support building off_topic], categories.map { |c| c["id"] })
+    assert_equal(%w[support_questions support_translation support_accessibility support_content support_account support_other],
+      categories.find { |c| c["id"] == "support" }["subcategories"].map { |c| c["id"] })
+    assert_empty(categories.find { |c| c["id"] == "building" }["subcategories"])
   end
 
-  test "index gives moderators the staff-only categories too" do
+  test "index gives moderators the Moderators category and the Bootcamp category too" do
     setup_user create(:user, roles: [:moderator])
-    public = create :forum_category, position: 1
-    staff = create :forum_category, :staff_only, position: 2
-    staff_child = create(:forum_category, parent: staff)
 
     get api_forum_categories_path, headers: @headers, as: :json
 
-    assert_equal([public.id, staff.id], response.parsed_body["categories"].map { |c| c["id"] })
-    assert_equal([staff_child.id], response.parsed_body.dig("categories", 1, "subcategories").map { |c| c["id"] })
-    assert response.parsed_body.dig("categories", 1, "is_staff_only")
+    categories = response.parsed_body["categories"]
+    assert_equal(%w[announcements programming support building off_topic bootcamp], categories.map { |c| c["id"] })
+    building = categories.find { |c| c["id"] == "building" }
+    assert_equal(["building_moderators"], building["subcategories"].map { |c| c["id"] })
+    assert_equal "moderators", building.dig("subcategories", 0, "audience")
+  end
+
+  test "index gives maintainer admins the Maintainer admins category" do
+    setup_user create(:user, roles: [:maintainer_admin])
+
+    get api_forum_categories_path, headers: @headers, as: :json
+
+    building = response.parsed_body["categories"].find { |c| c["id"] == "building" }
+    assert_equal(["building_maintainer_admins"], building["subcategories"].map { |c| c["id"] })
   end
 
   test "index needs no onboarding" do

@@ -12,13 +12,18 @@ jest.mock('@/components/forum/layout/ForumLayout', () => ({
 }))
 
 it('goes to the category and opens the modal with what the page loaded', () => {
-  const website = { id: 11, path: 'building/website' } as ForumCategory
-  const categories = [{ id: 4, path: 'building', subcategories: [website] }]
+  const website = {
+    id: 'building_website',
+    path: 'building/website',
+  } as ForumCategory
+  const categories = [
+    { id: 'building', path: 'building', subcategories: [website] },
+  ]
   const props = {
     categories,
     tracks: [],
     draft: null,
-    initialCategoryId: 11,
+    initialCategoryId: 'building_website',
     initialTrackSlug: 'ruby',
     initialExerciseSlug: null,
   } as unknown as ThreadsNewProps
@@ -32,7 +37,7 @@ it('goes to the category and opens the modal with what the page loaded', () => {
   options.onSuccess()
   expect(useNewThreadModal.getState()).toMatchObject({
     isOpen: true,
-    defaults: { categoryId: 11, trackSlug: 'ruby' },
+    defaults: { categoryId: 'building_website', trackSlug: 'ruby' },
     newThread: { categories, tracks: [], draft: null },
   })
 })

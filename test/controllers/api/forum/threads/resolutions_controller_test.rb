@@ -99,9 +99,9 @@ class API::Forum::Threads::ResolutionsControllerTest < API::BaseTestCase
     refute @thread.reload.resolved?
   end
 
-  test "a staff-only thread is a 404 to everyone else" do
+  test "a thread in the Moderators category is a 404 to everyone else" do
     setup_user(@author)
-    @thread.category.update!(staff_only: true)
+    @thread.update!(category: Forum::Category.find(:building_moderators))
 
     patch api_forum_thread_resolution_path(@thread), params: { post_id: @reply.id }, headers: @headers, as: :json
 

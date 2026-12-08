@@ -5,14 +5,14 @@ class Forum::SerializeCategory
 
   def call
     {
-      id: category.id,
+      id: category.key,
       slug: category.slug,
       path: category.path_slug,
       name: category.name,
       description: category.description,
-      parent_id: category.parent_id,
+      parent_id: category.parent&.key,
       threads_count: category.threads_count,
-      is_staff_only: category.staff_only?,
+      audience: category.audience,
       is_moderators_only_threads: category.moderators_only_threads?,
       is_track_specific: category.track_specific?
     }.tap do |data|

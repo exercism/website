@@ -15,7 +15,7 @@ export type CategoryKind =
 const KINDS: Record<string, CategoryKind> = {
   'announcements-and-behind-the-scenes': 'announcements',
   programming: 'programming',
-  'bugs-and-problems': 'bugs',
+  support: 'bugs',
   'building-exercism': 'building',
   'off-topic': 'offTopic',
 }

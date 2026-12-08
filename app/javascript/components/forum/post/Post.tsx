@@ -126,13 +126,7 @@ export function Post({
           html={post.contentHtml}
           answerNumber={thread.resolutionPost?.number}
         />
-        {isOriginal && thread.resolutionPost && (
-          <AnswerBox
-            thread={thread}
-            number={thread.resolutionPost.number}
-            answer={answer}
-          />
-        )}
+        {isOriginal && <AnswerBox thread={thread} answer={answer} />}
         <footer className={styles.footer}>
           <PostEditedNote post={post} />
           {!post.isDeleted && (

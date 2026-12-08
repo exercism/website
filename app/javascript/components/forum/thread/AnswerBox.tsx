@@ -10,16 +10,17 @@ import styles from './AnswerBox.module.css'
 
 interface AnswerBoxProps {
   thread: ForumThread
-  number: number
   // Undefined when the answer is on another page of the thread. The box then
   // only links to it.
   answer?: ForumPost
 }
 
 // Under the original post of a solved thread: who solved it and how the answer
-// starts. The arrow's link covers the box, so all of
-// it goes to the answer.
-export function AnswerBox({ thread, number, answer }: AnswerBoxProps) {
+// starts. The arrow's link covers the box, so all of it goes to the answer.
+export function AnswerBox({ thread, answer }: AnswerBoxProps) {
+  if (!thread.resolutionPost) {
+    return null
+  }
   const excerpt = answer ? excerptFromHtml(answer.contentHtml) : ''
   const markedBy = placeholderMarkedBy(thread)
 
@@ -42,7 +43,11 @@ export function AnswerBox({ thread, number, answer }: AnswerBoxProps) {
               Marked as solved by {markedBy.handle}
             </span>
           )}
-          <PostLink thread={thread} number={number} className={styles.link}>
+          <PostLink
+            thread={thread}
+            number={thread.resolutionPost.number}
+            className={styles.link}
+          >
             <span className="sr-only">Go to the answer</span>
             <ArrowDownIcon className={styles.arrow} />
           </PostLink>

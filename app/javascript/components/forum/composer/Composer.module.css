@@ -48,6 +48,7 @@
 .footer {
     flex-shrink: 0;
     display: flex;
+    align-items: center;
     justify-content: flex-end;
     margin-top: 4px;
 }
@@ -225,93 +226,22 @@
     }
 }
 
-.previewToggle {
-    display: flex;
-    gap: 4px;
-
-    button {
-        padding: 4px 12px;
-        border-radius: 6px;
-        font-size: 14px;
-        font-weight: 500;
-        color: var(--textColor6);
-    }
-
-    @media (min-width: 960px) {
-        display: none;
-    }
-}
-
-.activeToggle {
-    background: var(--backgroundColorD);
-    color: var(--textColor1);
-}
-
-.panes {
+/* The editor, with the preview in its box. */
+.editorArea {
     flex: 1;
-    display: grid;
-    grid-template-columns: 1fr;
-    gap: 16px;
+    display: flex;
+    flex-direction: column;
     min-height: 360px;
 
-    .previewPane {
-        display: none;
-    }
-
-    @media (min-width: 960px) {
-        grid-template-columns: 1fr 1fr;
-
-        .previewPane {
-            display: block;
-        }
+    > * {
+        flex: 1;
     }
 }
 
-.showPreview {
-    @media (max-width: 959px) {
-        .editorPane {
-            display: none;
-        }
-
-        .previewPane {
-            display: block;
-        }
-    }
-}
-
-.editorPane,
-.previewPane {
-    min-width: 0;
-    min-height: 360px;
-}
-
-/* Side by side, each pane has its name above it. Narrower screens have the
-   Markdown and Preview tabs. */
-.paneLabel {
-    display: none;
-}
-
-@media (min-width: 960px) {
-    .panes .editorPane,
-    .panes .previewPane {
-        display: flex;
-        flex-direction: column;
-        gap: 6px;
-    }
-
-    .paneLabel {
-        display: block;
-        flex-shrink: 0;
-        font-size: 14px;
-        font-weight: 600;
-        line-height: 1.4;
-        color: var(--textColor6);
-    }
-}
-
-/* In the modal the panes take the space that is left, so the button at the
+/* In the modal the editor takes the space that is left, so the button at the
    bottom is always in view. A short screen still scrolls. */
 .modal {
+    --editor-border: var(--borderColor7);
     --editor-min-height: 160px;
     --editor-text-min-height: 100px;
 
@@ -320,9 +250,7 @@
         min-height: 560px;
     }
 
-    .panes,
-    .editorPane,
-    .previewPane {
+    .editorArea {
         min-height: 0;
     }
 }
@@ -365,8 +293,7 @@
         white-space: nowrap;
     }
 
-    .dockEditor {
-        flex: 1;
+    .editorArea {
         min-height: 0;
     }
 

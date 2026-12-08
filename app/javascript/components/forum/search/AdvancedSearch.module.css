@@ -1,17 +1,18 @@
+/* The columns stay equal, and a long name in a dropdown is cut off. */
 .panel {
     display: grid;
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     align-items: start;
     gap: 16px 12px;
     padding-top: 16px;
     border-top: 1px solid var(--borderColor7);
 
     @media (min-width: 720px) {
-        grid-template-columns: 1fr 1fr;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 
     @media (min-width: 1000px) {
-        grid-template-columns: 1fr 1fr 1fr;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
     }
 }
 
@@ -48,12 +49,12 @@
 .options {
     grid-column: 1 / -1;
     display: grid;
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     gap: 4px 16px;
     min-width: 0;
 
     @media (min-width: 720px) {
-        grid-template-columns: 1fr 1fr 1fr;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
     }
 }
 

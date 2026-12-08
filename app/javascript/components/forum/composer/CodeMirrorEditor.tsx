@@ -54,7 +54,7 @@ export interface MarkdownEditorProps {
   placeholder?: string
   autoFocus?: boolean
   // Puts the preview in the editor's box.
-  preview?: EditorPreview
+  preview: EditorPreview
 }
 
 type Apply = (text: string, start: number, end: number) => EditResult

@@ -570,6 +570,16 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_08_100000) do
     t.index ["parent_id"], name: "index_forum_categories_on_parent_id"
   end
 
+  create_table "forum_category_watches", force: :cascade do |t|
+    t.bigint "user_id", null: false
+    t.bigint "category_id", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["category_id"], name: "index_forum_category_watches_on_category_id"
+    t.index ["user_id", "category_id"], name: "index_forum_category_watches_on_user_id_and_category_id", unique: true
+    t.index ["user_id"], name: "index_forum_category_watches_on_user_id"
+  end
+
   create_table "forum_drafts", force: :cascade do |t|
     t.bigint "user_id", null: false
     t.string "key", null: false
@@ -2079,6 +2089,8 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_08_100000) do
   add_foreign_key "exercise_taught_concepts", "track_concepts"
   add_foreign_key "exercises", "tracks"
   add_foreign_key "forum_categories", "forum_categories", column: "parent_id"
+  add_foreign_key "forum_category_watches", "forum_categories", column: "category_id"
+  add_foreign_key "forum_category_watches", "users"
   add_foreign_key "forum_drafts", "forum_categories", column: "category_id", on_delete: :nullify
   add_foreign_key "forum_drafts", "users"
   add_foreign_key "forum_likes", "forum_posts", column: "post_id"

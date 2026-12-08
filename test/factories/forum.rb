@@ -42,6 +42,11 @@ FactoryBot.define do
     watching { true }
   end
 
+  factory :forum_category_watch, class: "Forum::CategoryWatch" do
+    user { create :user }
+    category { create :forum_category }
+  end
+
   factory :forum_thread_reading, class: "Forum::ThreadReading" do
     user { create :user }
     thread { create :forum_thread }

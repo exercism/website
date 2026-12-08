@@ -3,6 +3,7 @@ class Forum::Category < ApplicationRecord
   has_many :subcategories, -> { order(:position, :id) },
     class_name: "Forum::Category", foreign_key: :parent_id, inverse_of: :parent, dependent: :restrict_with_exception
   has_many :threads, class_name: "Forum::Thread", dependent: :restrict_with_exception
+  has_many :watches, class_name: "Forum::CategoryWatch", dependent: :delete_all
 
   scope :top_level, -> { where(parent_id: nil) }
   scope :ordered, -> { order(:position, :id) }

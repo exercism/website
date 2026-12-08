@@ -8,6 +8,7 @@ export const THREAD_LIST_PROPS = [
   'thread_states',
   'counts',
   'category',
+  'category_viewer_state',
   'track',
   'mine',
   'order',

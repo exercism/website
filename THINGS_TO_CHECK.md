@@ -23,6 +23,12 @@ The forum's PRs are merged into this branch. Each one adds what needs checking b
 
 ## Category watching
 
+- Signed in, open a category's list (such as `/forum/c/using-exercism`) and turn on "Watch this category" at the bottom of its card on the left (`threads/CategoryWatchToggle.tsx`, `common/WatchSwitch.tsx`, `threads/ThreadFilters.tsx`). Reload the page and check that it is still on, then turn it off.
+- Watch Building Exercism, then pick an area such as Website from its dropdown. The card should say "You're watching every area of Building Exercism." Stop watching Building Exercism, and check that the area now has its own "Watch this area" switch.
+- Signed out, click the switch on a category's list and check that it takes you to sign in.
+- On a phone, open "Categories and filters" and check that the switch fits the card. On All threads there should be no switch.
+- The thread page's "Watch this thread" switch should look and work as before (`thread/WatchToggle.tsx`).
+
 ## Emails for watched threads and categories
 
 ## Bootcamp category

@@ -39,7 +39,20 @@ class User::AuthenticateFromOmniauthTest < ActiveSupport::TestCase
     assert_equal "user@exercism.org", user.email
     assert_equal "Name", user.name
     assert_equal "user22", user.github_username
-    assert_equal "http://some.image/avatar.jpg", user.attributes["avatar_url"]
+    assert_nil user.attributes["avatar_url"]
+  end
+
+  test "queues a copy of a new user's avatar" do
+    auth = stub(
+      provider: "github",
+      uid: "111",
+      info: stub(email: "user@exercism.org", name: "Name", nickname: "user22", image: "http://some.image/avatar.jpg")
+    )
+
+    User::AuthenticateFromOmniauth.(auth)
+
+    user = User.find_by(uid: "111")
+    assert_enqueued_with(job: MandateJob, args: [User::CopyExternalAvatar.name, user, "http://some.image/avatar.jpg"])
   end
 
   test "copes with duplicate gh username but unauthed" do
@@ -71,22 +84,32 @@ class User::AuthenticateFromOmniauthTest < ActiveSupport::TestCase
     assert_equal "user22", user.github_username
   end
 
-  test "updates avatar if missing" do
-    user = create :user, provider: "github", uid: "111", avatar_url: nil, avatar: nil
+  test "queues a copy of the avatar if none is stored" do
+    user = create :user, provider: "github", uid: "111", avatar_url: "original.jpg", avatar: nil
     auth = stub(provider: "github", uid: "111", info: stub(image: "http://some.image/avatar.jpg", nickname: "foobar"))
 
-    User::AuthenticateFromOmniauth.(auth)
-
-    assert_equal "http://some.image/avatar.jpg", user.reload.attributes['avatar_url']
+    assert_enqueued_with(job: MandateJob, args: [User::CopyExternalAvatar.name, user, "http://some.image/avatar.jpg"]) do
+      User::AuthenticateFromOmniauth.(auth)
+    end
   end
 
-  test "does not update avatar if present" do
-    user = create :user, provider: "github", uid: "111", avatar_url: "original.jpg", avatar: nil
+  test "queues a copy of the avatar for email matches if none is stored" do
+    user = create :user, email: "user@exercism.org", avatar: nil
+    auth = stub(provider: "github", uid: "111",
+      info: stub(email: "user@exercism.org", nickname: "user22", image: "http://some.image/avatar.jpg"))
+
+    assert_enqueued_with(job: MandateJob, args: [User::CopyExternalAvatar.name, user, "http://some.image/avatar.jpg"]) do
+      User::AuthenticateFromOmniauth.(auth)
+    end
+  end
+
+  test "does not copy the avatar if one is stored" do
+    create :user, provider: "github", uid: "111", github_username: "foobar"
     auth = stub(provider: "github", uid: "111", info: stub(nickname: "foobar"))
 
     User::AuthenticateFromOmniauth.(auth)
 
-    assert_equal "original.jpg", user.reload.attributes["avatar_url"]
+    assert_no_enqueued_jobs(only: MandateJob)
   end
 
   test "sets provider, uid and github_username for email matches" do

@@ -21,8 +21,8 @@ class User::AuthenticateFromOmniauth
     # Ensure this is done after the normal save as this failing
     # shouldn't cause the whole model's save to fail
     User::SetGithubUsername.(user, auth.info.nickname)
+    copy_avatar!(user)
 
-    user.update_column(:avatar_url, auth.info.image) if user.attributes['avatar_url'].blank?
     user
   end
 
@@ -55,6 +55,7 @@ class User::AuthenticateFromOmniauth
     # Ensure this is done after the normal save as this failing
     # shouldn't cause the whole model's save to fail
     User::SetGithubUsername.(user, auth.info.nickname)
+    copy_avatar!(user)
 
     user
   end
@@ -66,7 +67,6 @@ class User::AuthenticateFromOmniauth
       email: auth.info.email,
       password: Devise.friendly_token[0, 20],
       name: auth.info.name,
-      avatar_url: auth.info.image,
       handle:
     )
 
@@ -76,6 +76,7 @@ class User::AuthenticateFromOmniauth
       # Ensure this is done after the normal save as this failing
       # shouldn't cause the whole model's save to fail
       User::SetGithubUsername.(user, auth.info.nickname)
+      copy_avatar!(user)
       User::Bootstrap.(user, course_access_code: session[:course_access_code], locale:, accept_language:,
         seniority:, sign_up_track_slug:, attribution:)
     end
@@ -84,6 +85,13 @@ class User::AuthenticateFromOmniauth
   end
 
   private
+  def copy_avatar!(user)
+    return if user.avatar.attached?
+    return if auth.info.image.blank?
+
+    User::CopyExternalAvatar.defer(user, auth.info.image)
+  end
+
   def handle
     attempt = auth.info.nickname
     attempt = "#{auth.info.nickname}-#{SecureRandom.random_number(10_000)}" while User.where(handle: attempt).exists?

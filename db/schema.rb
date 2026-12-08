@@ -698,11 +698,13 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_09_130757) do
     t.bigint "track_id"
     t.bigint "exercise_id"
     t.string "category", null: false
+    t.bigint "resolution_marked_by_id"
     t.index ["category", "last_posted_at"], name: "index_forum_threads_on_category_and_last_posted_at"
     t.index ["exercise_id"], name: "index_forum_threads_on_exercise_id"
     t.index ["last_post_user_id"], name: "index_forum_threads_on_last_post_user_id"
     t.index ["last_posted_at"], name: "index_forum_threads_on_last_posted_at"
     t.index ["likes_count", "posts_count"], name: "index_forum_threads_on_likes_count_and_posts_count"
+    t.index ["resolution_marked_by_id"], name: "index_forum_threads_on_resolution_marked_by_id"
     t.index ["search_vector"], name: "index_forum_threads_on_search_vector", using: :gin
     t.index ["track_id"], name: "index_forum_threads_on_track_id"
     t.index ["user_id"], name: "index_forum_threads_on_user_id"
@@ -2124,6 +2126,7 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_09_130757) do
   add_foreign_key "forum_threads", "tracks"
   add_foreign_key "forum_threads", "users"
   add_foreign_key "forum_threads", "users", column: "last_post_user_id"
+  add_foreign_key "forum_threads", "users", column: "resolution_marked_by_id", on_delete: :nullify
   add_foreign_key "forum_uploads", "users"
   add_foreign_key "github_issue_labels", "github_issues"
   add_foreign_key "github_pull_request_reviews", "github_pull_requests"

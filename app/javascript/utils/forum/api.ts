@@ -8,8 +8,10 @@ import type {
   ForumPost,
   ForumThread,
   ForumUser,
+  MineFilter,
   PostRevision,
   QuickSearchResult,
+  ThreadStatus,
   ThreadViewerState,
 } from '@/components/forum/types'
 
@@ -48,6 +50,20 @@ export async function fetchPostRevisions(
     `/posts/${postId}/revisions`
   )
   return revisions
+}
+
+export interface FilterCounts {
+  mine: Record<MineFilter, number>
+  status: Record<ThreadStatus, number>
+}
+
+// The counts in the list's "Filter" dropdown. `list` is the list's URL, with its
+// filters in the query string.
+export async function fetchFilterCounts(list: string): Promise<FilterCounts> {
+  return request(
+    'GET',
+    `/threads/filter_counts?list=${encodeURIComponent(list)}`
+  )
 }
 
 // Both return the post's new number of likes.
@@ -299,20 +315,18 @@ export function updateThreadKeys(
 }
 
 // Both return whether the user is now watching the thread.
-export async function watchThread(threadId: number): Promise<boolean> {
-  const { isWatching } = await write<{ isWatching: boolean }>(
-    'POST',
-    `/threads/${threadId}/watch`
-  )
-  return isWatching
+// Whether the user is now watching the thread, and how many people are.
+export interface WatchResult {
+  isWatching: boolean
+  watchersCount: number
 }
 
-export async function unwatchThread(threadId: number): Promise<boolean> {
-  const { isWatching } = await write<{ isWatching: boolean }>(
-    'DELETE',
-    `/threads/${threadId}/watch`
-  )
-  return isWatching
+export async function watchThread(threadId: number): Promise<WatchResult> {
+  return write<WatchResult>('POST', `/threads/${threadId}/watch`)
+}
+
+export async function unwatchThread(threadId: number): Promise<WatchResult> {
+  return write<WatchResult>('DELETE', `/threads/${threadId}/watch`)
 }
 
 // Both return whether the user is now watching the category.
@@ -372,7 +386,7 @@ export function createPost(
 export function updatePost(
   postId: number,
   contentMarkdown: string
-): Promise<{ post: ForumPost }> {
+): Promise<{ post: ForumPost; thread: ForumThread }> {
   return write('PATCH', `/posts/${postId}`, { contentMarkdown })
 }
 

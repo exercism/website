@@ -16,6 +16,7 @@ class API::Forum::PostsControllerTest < API::BaseTestCase
     assert_equal "<p>New</p>\n", response.parsed_body.dig("post", "content_html")
     assert_equal 1, response.parsed_body.dig("post", "revisions_count")
     assert response.parsed_body.dig("post", "edited_at")
+    assert_equal forum_post.thread_id, response.parsed_body.dig("thread", "id")
   end
 
   test "a moderator can edit someone else's post in a closed thread, and the revision records them" do

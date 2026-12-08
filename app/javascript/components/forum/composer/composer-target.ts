@@ -254,9 +254,7 @@ export async function publish(
       )
       return
     case 'edit':
-      threadPage.postChanged(
-        (await updatePost(target.post.id, contentMarkdown)).post
-      )
+      threadPage.postChanged(await updatePost(target.post.id, contentMarkdown))
       return
   }
 }

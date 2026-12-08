@@ -33,5 +33,5 @@ class Forum::Post::Delete
     }
   end
 
-  def resolution_changes = thread.resolution_post_id == post.id ? { resolution_post_id: nil } : {}
+  def resolution_changes = thread.resolution_post_id == post.id ? { resolution_post_id: nil, resolution_marked_by_id: nil } : {}
 end

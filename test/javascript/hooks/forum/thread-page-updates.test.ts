@@ -147,14 +147,18 @@ describe('withPostAdded', () => {
 })
 
 describe('withPostChanged', () => {
-  it('replaces the post and leaves the rest', () => {
+  it('replaces the post and the thread, and leaves the rest', () => {
     const edited = post(2, { contentMarkdown: 'New', revisionsCount: 1 })
     const before = props()
-    const updated = withPostChanged(before, edited)
+    const changedThread = thread({ title: 'Edited' })
+    const updated = withPostChanged(before, {
+      post: edited,
+      thread: changedThread,
+    })
 
     expect(updated.posts.results[1]).toBe(edited)
     expect(updated.posts.results[0]).toBe(before.posts.results[0])
-    expect(updated.thread).toBe(before.thread)
+    expect(updated.thread).toBe(changedThread)
   })
 })
 
@@ -195,7 +199,13 @@ describe('withResolutionChanged', () => {
     const updated = withResolutionChanged(before, {
       thread: thread({
         isResolved: true,
-        resolutionPost: { id: 2, number: 2 },
+        resolutionPost: {
+          id: 2,
+          number: 2,
+          author: null,
+          excerpt: 'Use a mutex',
+          markedBy: null,
+        },
       }),
       posts: [
         post(1, { isResolution: false }),
@@ -281,13 +291,17 @@ describe('withLikeChanged', () => {
 })
 
 describe('withWatchChanged', () => {
-  it('sets whether the user is watching', () => {
-    expect(withWatchChanged(props(), true).viewerState?.isWatching).toBe(true)
+  const result = { isWatching: true, watchersCount: 4 }
+
+  it('sets whether the user is watching, and how many people are', () => {
+    const changed = withWatchChanged(props(), result)
+    expect(changed.viewerState?.isWatching).toBe(true)
+    expect(changed.thread.watchersCount).toBe(4)
   })
 
   it('keeps a signed-out visitor’s null viewer state', () => {
     expect(
-      withWatchChanged(props({ viewerState: null }), true).viewerState
+      withWatchChanged(props({ viewerState: null }), result).viewerState
     ).toBe(null)
   })
 })

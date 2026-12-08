@@ -7,15 +7,25 @@ class Forum::SerializeThread
   def call
     Forum::SerializeThreadSummary.(thread).merge(
       resolution_post: resolution_post,
+      watchers_count: thread.watchers_count,
       # Only moderators can see a deleted thread.
       is_deleted: thread.deleted?
     )
   end
 
   private
+  # Enough of the answer for the box under the opening post, wherever the answer
+  # is in the thread. While a moderator checks it, it has no author or excerpt.
   def resolution_post
     return nil unless thread.resolved?
 
-    { id: thread.resolution_post.id, number: thread.resolution_post.number }
+    post = thread.resolution_post
+    {
+      id: post.id,
+      number: post.number,
+      author: post.being_checked? ? nil : Forum::SerializeAuthor.(post.user),
+      excerpt: post.being_checked? ? "" : Forum::Post::Excerpt.(post),
+      marked_by: Forum::SerializeAuthor.(thread.resolution_marked_by)
+    }
   end
 end

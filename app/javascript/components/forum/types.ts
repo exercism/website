@@ -85,8 +85,23 @@ export interface ForumThreadSummary {
   links: { self: string }
 }
 
+// Enough of a thread's answer for the box under its opening post, wherever the
+// answer is in the thread. While a moderator checks the answer, it has no author
+// and an empty excerpt.
+export interface ResolutionPostSummary {
+  id: number
+  number: number
+  author: ForumUser | null
+  // Plain text, with spoilers and code left out.
+  excerpt: string
+  // The thread's author or a moderator. Null if their account was deleted.
+  markedBy: ForumUser | null
+}
+
 export interface ForumThread extends ForumThreadSummary {
-  resolutionPost: { id: number; number: number } | null
+  resolutionPost: ResolutionPostSummary | null
+  // How many people are watching the thread.
+  watchersCount: number
   // Only moderators can see a deleted thread.
   isDeleted: boolean
 }

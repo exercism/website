@@ -10,6 +10,7 @@ class Forum::Thread < ApplicationRecord
   belongs_to :user
   belongs_to :last_post_user, class_name: "User", optional: true
   belongs_to :resolution_post, class_name: "Forum::Post", optional: true
+  belongs_to :resolution_marked_by, class_name: "User", optional: true
   belongs_to :track, optional: true
   belongs_to :exercise, optional: true
 
@@ -120,6 +121,9 @@ class Forum::Thread < ApplicationRecord
   end
 
   def resolved? = resolution_post_id.present?
+
+  # Only a thread's own page shows this, so it is counted when asked for.
+  def watchers_count = watches.watching.count
 
   def pinned? = pinned_at.present?
   def closed? = closed_at.present?

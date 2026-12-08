@@ -34,7 +34,7 @@ export function ThreadGlance({
 
   return (
     <>
-      <ThreadNumbers thread={thread} viewerState={viewerState} />
+      <ThreadNumbers thread={thread} />
       <section aria-labelledby="glance-title" className={box.box}>
         <div className={styles.head}>
           <h2 id="glance-title" className={box.title}>

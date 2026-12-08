@@ -235,7 +235,7 @@ class Forum::ThreadsControllerTest < ActionDispatch::IntegrationTest
 
   test "the list orders by top and pages" do
     Forum::Thread::Retrieve.expects(:call).
-      with(category: nil, track: nil, order: :top, page: "2", user: nil, mine: [], status: nil, filter: nil,
+      with(category: nil, track: nil, exercise: nil, order: :top, page: "2", user: nil, mine: [], status: nil, filter: nil,
         include_restricted: false).
       returns(Forum::Thread.page(2))
 
@@ -356,7 +356,7 @@ class Forum::ThreadsControllerTest < ActionDispatch::IntegrationTest
     thread = create :forum_thread, category: child
     create :forum_thread
 
-    get forum_category_path("programming")
+    get "/forum/programming"
 
     assert_response :ok
     assert_inertia_component "Forum/Threads/Index"
@@ -372,7 +372,7 @@ class Forum::ThreadsControllerTest < ActionDispatch::IntegrationTest
     thread = create :forum_thread, category: child
     create :forum_thread, category: category
 
-    get forum_subcategory_path("programming", "ruby")
+    get "/forum/programming/ruby"
 
     assert_equal "programming/ruby", inertia.props[:category][:path]
     assert_equal category.id, inertia.props[:category][:parentId]
@@ -380,7 +380,7 @@ class Forum::ThreadsControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "a category 404s when unknown" do
-    get forum_category_path("nope")
+    get "/forum/nope"
 
     assert_response :not_found
   end
@@ -389,11 +389,11 @@ class Forum::ThreadsControllerTest < ActionDispatch::IntegrationTest
     Forum::ThreadsController.any_instance.expects(:cache_public_action!).never
     create :forum_category, :staff_only, slug: "staff"
 
-    get forum_category_path("staff")
+    get "/forum/staff"
     assert_response :not_found
 
     sign_in!
-    get forum_category_path("staff")
+    get "/forum/staff"
     assert_response :not_found
   end
 
@@ -402,7 +402,7 @@ class Forum::ThreadsControllerTest < ActionDispatch::IntegrationTest
     thread = create(:forum_thread, category:)
     sign_in! create(:user, roles: [:moderator])
 
-    get forum_category_path("staff")
+    get "/forum/staff"
 
     assert_response :ok
     assert_equal([thread.id], inertia.props[:threads][:results].map { |t| t[:id] })
@@ -416,32 +416,119 @@ class Forum::ThreadsControllerTest < ActionDispatch::IntegrationTest
     general = create :forum_thread, category: category
     create :forum_thread, category: category, track: create(:track, :random_slug)
 
-    get forum_category_path("using", track: ruby.slug)
-    assert_inertia_props(track: ruby.slug)
+    get "/forum/using/#{ruby.slug}"
+    assert_inertia_props(track: ruby.slug, exercise: nil)
     assert_equal([on_ruby.id], inertia.props[:threads][:results].map { |t| t[:id] })
 
-    get forum_category_path("using", track: "general")
+    get "/forum/using/general"
     assert_inertia_props(track: "general")
     assert_equal([general.id], inertia.props[:threads][:results].map { |t| t[:id] })
   end
 
-  test "the track applies only to categories about tracks" do
-    ruby = create :track, :random_slug
-    plain = create :forum_category, slug: "plain"
-    thread = create :forum_thread, category: plain, track: create(:track, :random_slug)
+  test "a track's list can be narrowed to one of its exercises" do
+    category = create :forum_category, slug: "using", track_specific: true
+    track = create :track, :random_slug
+    bob = create(:practice_exercise, track:, slug: "bob", title: "Bob")
+    on_bob = create(:forum_thread, category:, track:, exercise: bob)
+    create(:forum_thread, category:, track:)
 
-    get forum_category_path("plain", track: ruby.slug)
+    get "/forum/using/#{track.slug}/bob"
 
-    assert_inertia_props(track: nil)
-    assert_equal([thread.id], inertia.props[:threads][:results].map { |t| t[:id] })
+    assert_response :ok
+    assert_inertia_props(track: track.slug, exercise: { slug: "bob", title: "Bob" })
+    assert_equal([on_bob.id], inertia.props[:threads][:results].map { |t| t[:id] })
   end
 
-  test "an unknown track is a 404" do
-    create :forum_category, slug: "using", track_specific: true
+  test "an area comes before the track" do
+    category = create :forum_category, slug: "bugs", track_specific: true
+    area = create :forum_category, slug: "translation", parent: category
+    track = create :track, :random_slug
+    in_area = create(:forum_thread, category: area, track:)
+    create(:forum_thread, category:, track:)
 
-    get forum_category_path("using", track: "nope")
+    get "/forum/bugs/translation/#{track.slug}"
+
+    assert_equal area.id, inertia.props[:category][:id]
+    assert_inertia_props(track: track.slug)
+    assert_equal([in_area.id], inertia.props[:threads][:results].map { |t| t[:id] })
+
+    get "/forum/bugs/#{track.slug}"
+
+    assert_equal category.id, inertia.props[:category][:id]
+    assert_equal 2, inertia.props[:threads][:results].size
+  end
+
+  test "a list path that names nothing is a 404" do
+    create :forum_category, slug: "using", track_specific: true
+    create :forum_category, slug: "plain"
+    track = create :track, :random_slug
+    create(:practice_exercise, track:, slug: "bob")
+
+    [
+      "/forum/plain/#{track.slug}",
+      "/forum/using/nope",
+      "/forum/using/#{track.slug}/nope",
+      "/forum/using/#{track.slug}/bob/more",
+      "/forum/using/general/bob"
+    ].each do |path|
+      get path
+
+      assert_response :not_found, path
+    end
+  end
+
+  test "the old category URLs redirect permanently, keeping the other filters" do
+    category = create :forum_category, slug: "bugs", track_specific: true
+    create :forum_category, slug: "translation", parent: category
+    create :forum_category, slug: "plain"
+
+    {
+      "/forum/c/bugs" => "/forum/bugs",
+      "/forum/c/bugs/translation?track=ruby&exercise=bob" => "/forum/bugs/translation/ruby/bob",
+      "/forum/c/bugs?track=general&order=top&page=2" => "/forum/bugs/general?order=top&page=2",
+      "/forum/c/plain?track=ruby" => "/forum/plain",
+      "/forum/bugs?track=ruby&mine=started" => "/forum/bugs/ruby?mine=started",
+      "/forum?track=ruby&status=solved" => "/forum?status=solved"
+    }.each do |old, new|
+      get old
+
+      assert_response :moved_permanently, old
+      assert_equal "http://test.exercism.org#{new}", response.location, old
+    end
+  end
+
+  test "an old URL of a category the visitor can't see is a 404" do
+    create :forum_category, :staff_only, slug: "staff"
+
+    get "/forum/c/staff"
 
     assert_response :not_found
+  end
+
+  test "a list's head tags name its track and exercise" do
+    category = create :forum_category, slug: "using", name: "Using", description: "Using things.", track_specific: true
+    track = create :track, :random_slug, title: "Ruby"
+    create(:practice_exercise, track:, slug: "bob", title: "Bob")
+
+    get "/forum/using/#{track.slug}/bob"
+
+    meta = inertia.props[:meta]
+    assert_equal "Using - Ruby - Bob | Exercism", meta["title"]
+    assert_equal "Threads about the Bob exercise on the Ruby track in Using, on Exercism's community forum. Using things.",
+      meta["description"]
+    assert_equal "http://test.exercism.org/forum/using/#{track.slug}/bob", meta["canonicalUrl"]
+
+    get "/forum/using/#{track.slug}", params: { order: "top" }
+
+    meta = inertia.props[:meta]
+    assert_equal "Using - Ruby | Exercism", meta["title"]
+    assert_equal "Threads about Ruby in Using, on Exercism's community forum. Using things.", meta["description"]
+    assert_equal "http://test.exercism.org/forum/using/#{track.slug}", meta["canonicalUrl"]
+
+    get "/forum/using"
+
+    assert_equal "Using things.", inertia.props[:meta]["description"]
+    assert_equal category.description, inertia.props[:meta]["description"]
   end
 
   test "the list is retrieved once for a page, and not for a visit that doesn't ask for it" do
@@ -458,7 +545,7 @@ class Forum::ThreadsControllerTest < ActionDispatch::IntegrationTest
     create(:forum_category_watch, user:, category:)
     sign_in!(user)
 
-    get forum_category_path("using")
+    get "/forum/using"
 
     assert_equal({ "isWatching" => true, "isWatchingParent" => false }, inertia.props[:categoryViewerState])
   end
@@ -475,7 +562,7 @@ class Forum::ThreadsControllerTest < ActionDispatch::IntegrationTest
     category = create :forum_category, slug: "using", track_specific: true
     sign_in!
 
-    get forum_category_path("using", filter: "new", mine: "started", page: 2)
+    get "/forum/using", params: { filter: "new", mine: "started", page: 2 }
     inertia_reload_only :threads, :thread_states, :counts, :category, :category_viewer_state, :track, :mine, :status, :order,
       :filter
 
@@ -512,20 +599,20 @@ class Forum::ThreadsControllerTest < ActionDispatch::IntegrationTest
     attendee = create :user
     attendee.data.update!(bootcamp_attendee: true)
 
-    get forum_category_path("bootcamp")
+    get "/forum/bootcamp"
     assert_response :not_found
     get forum_thread_path(thread.slug, thread)
     assert_response :not_found
 
     sign_in!
-    get forum_category_path("bootcamp")
+    get "/forum/bootcamp"
     assert_response :not_found
     get forum_thread_path(thread.slug, thread)
     assert_response :not_found
 
     [attendee, create(:user, roles: [:moderator])].each do |user|
       sign_in! user
-      get forum_category_path("bootcamp")
+      get "/forum/bootcamp"
       assert_response :ok
       assert_equal([thread.id], inertia.props[:threads][:results].map { |t| t[:id] })
       get forum_thread_path(thread.slug, thread)

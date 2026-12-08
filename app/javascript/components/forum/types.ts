@@ -17,8 +17,9 @@ export interface ForumUser {
 export interface ForumCategory {
   id: number
   slug: string
-  // "general", or "programming/ruby" for a subcategory. Used in URLs, because
-  // slugs are unique only within their parent.
+  // "programming", or "bugs-and-problems/translation" for a subcategory. The
+  // list's URL is /forum/<path>, because slugs are unique only within their
+  // parent.
   path: string
   name: string
   description: string | null
@@ -40,7 +41,9 @@ export interface ForumCategoryRef {
   slug: string
   path: string
   name: string
-  parent?: Omit<ForumCategoryRef, 'parent'> | null
+  // Threads here can be about a track, so its list can be filtered by track.
+  isTrackSpecific?: boolean
+  parent?: Omit<ForumCategoryRef, 'parent' | 'isTrackSpecific'> | null
 }
 
 export interface ForumTrack {
@@ -260,6 +263,8 @@ export interface ThreadsIndexProps extends ForumPageProps {
   tracks: ForumTrackOption[]
   // A track's slug, "general" for threads about no track, or null.
   track: string | null
+  // One of the track's exercises, or null.
+  exercise: ForumExercise | null
   mine: MineFilter[]
   status: ThreadStatus | null
   order: ThreadOrder

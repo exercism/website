@@ -24,8 +24,8 @@ describe('forum URLs', () => {
   })
 
   it("uses the category's path, which includes its parent", () => {
-    expect(categoryPath({ path: 'programming/ruby' })).toBe(
-      '/forum/c/programming/ruby'
+    expect(categoryPath({ path: 'bugs-and-problems/translation' })).toBe(
+      '/forum/bugs-and-problems/translation'
     )
   })
 
@@ -47,10 +47,13 @@ describe('forum URLs', () => {
   })
 
   it('builds list URLs, leaving out what is not set', () => {
-    const category = { path: 'building-exercism/website' }
+    const category = {
+      path: 'bugs-and-problems/translation',
+      isTrackSpecific: true,
+    }
     expect(threadListPath()).toBe('/forum')
     expect(threadListPath({ category })).toBe(
-      '/forum/c/building-exercism/website'
+      '/forum/bugs-and-problems/translation'
     )
     expect(
       threadListPath({
@@ -61,11 +64,38 @@ describe('forum URLs', () => {
         page: 2,
       })
     ).toBe(
-      '/forum/c/building-exercism/website?track=ruby&mine=started,watching&order=top&page=2'
+      '/forum/bugs-and-problems/translation/ruby?mine=started,watching&order=top&page=2'
     )
     expect(
       threadListPath({ order: 'latest', mine: [], filter: 'unread' })
     ).toBe('/forum?filter=unread')
+  })
+
+  it('puts the track and exercise in the path', () => {
+    const category = { path: 'programming', isTrackSpecific: true }
+    expect(threadListPath({ category, track: 'ruby', exercise: 'bob' })).toBe(
+      '/forum/programming/ruby/bob'
+    )
+    expect(threadListPath({ category, track: 'general' })).toBe(
+      '/forum/programming/general'
+    )
+    // General threads are about no track, so they have no exercise.
+    expect(
+      threadListPath({ category, track: 'general', exercise: 'bob' })
+    ).toBe('/forum/programming/general')
+    expect(threadListPath({ category, exercise: 'bob' })).toBe(
+      '/forum/programming'
+    )
+  })
+
+  it('leaves out the track for a category not about tracks', () => {
+    expect(
+      threadListPath({
+        category: { path: 'off-topic', isTrackSpecific: false },
+        track: 'ruby',
+      })
+    ).toBe('/forum/off-topic')
+    expect(threadListPath({ track: 'ruby' })).toBe('/forum')
   })
 
   it('adds the page, leaving out page 1', () => {
@@ -84,16 +114,16 @@ describe('threadListTabPath', () => {
   it('leaves a personal list for a sort, keeping the other choices', () => {
     // From Unread, Latest and Top must change the list.
     expect(threadListTabPath('latest', current)).toBe(
-      '/forum/c/programming?mine=watching'
+      '/forum/programming?mine=watching'
     )
     expect(threadListTabPath('top', current)).toBe(
-      '/forum/c/programming?mine=watching&order=top'
+      '/forum/programming?mine=watching&order=top'
     )
   })
 
   it('goes to a personal list', () => {
     expect(threadListTabPath('unread', current)).toBe(
-      '/forum/c/programming?mine=watching&filter=unread'
+      '/forum/programming?mine=watching&filter=unread'
     )
   })
 })

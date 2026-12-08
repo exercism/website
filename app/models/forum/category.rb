@@ -66,7 +66,8 @@ class Forum::Category < ApplicationRecord
   def accepts_threads_from?(user) = !moderators_only_threads? || Forum.moderator?(user)
   def visible_to?(user) = Forum.moderator?(user) || (!staff_only? && for_audiences?(Forum.audiences(user)))
 
-  # The path below /forum/c/, such as "programming/ruby".
+  # The path of the category's list below /forum, such as "programming" or
+  # "bugs-and-problems/translation" (see Forum.list_path_segments).
   def path_slug = parent ? "#{parent.slug}/#{slug}" : slug
 
   # Finds a category from "slug" or "parent/slug".

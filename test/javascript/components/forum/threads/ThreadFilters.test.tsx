@@ -96,7 +96,7 @@ describe('ThreadFilters', () => {
       'page'
     )
     const using = screen.getByRole('link', { name: /Using/ })
-    expect(using).toHaveAttribute('href', '/forum/c/using')
+    expect(using).toHaveAttribute('href', '/forum/using')
     expect(using).toHaveTextContent('5')
     expect(screen.getByRole('link', { name: /Building/ })).toHaveTextContent(
       '4'
@@ -108,7 +108,7 @@ describe('ThreadFilters', () => {
 
     expect(screen.getByRole('link', { name: /Building/ })).toHaveAttribute(
       'href',
-      '/forum/c/building?mine=started'
+      '/forum/building?mine=started'
     )
   })
 
@@ -121,7 +121,21 @@ describe('ThreadFilters', () => {
     fireEvent.click(within(areas).getByRole('radio', { name: 'All areas' }))
 
     expect(router.get).toHaveBeenCalledWith(
-      '/forum/c/building?track=ruby',
+      '/forum/building/ruby',
+      {},
+      expect.objectContaining({ preserveState: true })
+    )
+  })
+
+  it('keeps the exercise when the area changes', () => {
+    renderFilters({ category: website, track: 'ruby', exercise: 'bob' })
+
+    const areas = screen.getByRole('group', { name: 'Area of Building' })
+    fireEvent.click(within(areas).getByRole('button'))
+    fireEvent.click(within(areas).getByRole('radio', { name: 'All areas' }))
+
+    expect(router.get).toHaveBeenCalledWith(
+      '/forum/building/ruby/bob',
       {},
       expect.objectContaining({ preserveState: true })
     )
@@ -153,7 +167,7 @@ describe('ThreadFilters', () => {
     fireEvent.click(within(picker).getByRole('radio', { name: /Ruby/ }))
 
     expect(router.get).toHaveBeenCalledWith(
-      '/forum/c/using?track=ruby',
+      '/forum/using/ruby',
       {},
       expect.objectContaining({
         only: expect.arrayContaining(['threads', 'counts']),

@@ -116,3 +116,22 @@ test('writes hreflang in lower case, as the HAML layout does', () => {
     Array.from(alternates).map((link) => link.getAttribute('hreflang'))
   ).toEqual(['x-default', 'de'])
 })
+
+test('writes structured data as JSON-LD when the page has some', () => {
+  const json = '{"@type":"BreadcrumbList"}'
+  render(<PageHead meta={{ ...meta, structuredData: json }} />)
+
+  // React keeps a script where it is rendered, so this looks in the whole
+  // document. Inertia's Head moves it into the head.
+  const script = document.querySelector('script[type="application/ld+json"]')
+  expect(script?.getAttribute('head-key')).toBe('structured-data')
+  expect(script?.innerHTML).toBe(json)
+})
+
+test('leaves out structured data when the page has none', () => {
+  render(<PageHead meta={meta} />)
+
+  expect(
+    document.querySelector('script[type="application/ld+json"]')
+  ).toBeNull()
+})

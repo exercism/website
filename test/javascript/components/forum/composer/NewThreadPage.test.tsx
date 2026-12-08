@@ -25,7 +25,7 @@ it('goes to the category and opens the modal with what the page loaded', () => {
   render(<New {...props} />)
 
   const [path, options] = (router.visit as jest.Mock).mock.calls[0]
-  expect(path).toBe('/forum/c/building/website')
+  expect(path).toBe('/forum/building/website')
   expect(options.replace).toBe(true)
   expect(useNewThreadModal.getState().isOpen).toBe(false)
 

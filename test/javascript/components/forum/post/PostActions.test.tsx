@@ -53,7 +53,7 @@ jest.mock('@/components/forum/post/LikeButton', () => ({
     <span data-testid="like" data-count-only={countOnly} />
   ),
 }))
-jest.mock('@/components/forum/thread/ReplyLink', () => ({
+jest.mock('@/components/forum/post/ReplyLink', () => ({
   ReplyLink: ({ children }: { children: React.ReactNode }) => (
     <a href="/reply">{children}</a>
   ),

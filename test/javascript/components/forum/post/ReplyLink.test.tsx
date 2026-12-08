@@ -1,6 +1,6 @@
 import React from 'react'
 import { fireEvent, render, screen } from '@testing-library/react'
-import { ReplyLink } from '@/components/forum/thread/ReplyLink'
+import { ReplyLink } from '@/components/forum/post/ReplyLink'
 import { openReplyDock } from '@/hooks/forum/use-reply-dock'
 import { useViewer } from '@/hooks/forum/use-viewer'
 

@@ -70,9 +70,13 @@ export function ThreadGlance({
           <dl className={styles.list}>
             <dt>Track:</dt>
             <dd>
-              <Link href={threadListPath({ category, track: track.slug })}>
-                {track.title}
-              </Link>
+              {category.isTrackSpecific ? (
+                <Link href={threadListPath({ category, track: track.slug })}>
+                  {track.title}
+                </Link>
+              ) : (
+                track.title
+              )}
             </dd>
           </dl>
         )}

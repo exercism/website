@@ -1,22 +1,34 @@
 class Forum::ThreadsController < Forum::BaseController
+  before_action :use_list!, only: :index
+  before_action :redirect_query_filters!, only: :index
+
   # The personal lists (unread, new and "mine") are for signed-in users.
   before_action :authenticate_user!, if: -> { action_name == "new" || (action_name == "index" && personal_list?) }
   before_action :ensure_onboarded!, only: :new
 
-  before_action :use_category!, only: :index
-  before_action :use_track!, only: :index
   before_action -> { use_thread!(params[:id]) }, only: :show
   before_action :redirect_to_canonical_slug!, only: :show
   before_action :cache_public_page!, only: %i[index show]
 
-  # The one list of threads, at /forum and /forum/c/<category>. The category,
-  # track, "mine", status and sort choices are all in the URL.
+  # The one list of threads, at /forum and /forum/<category>/... (see
+  # Forum::ResolveListPath). The category, area, track and exercise are in the
+  # path, and the "mine", status and sort choices are in the query string.
   def index
     render inertia_page: Inertia::Forum::Threads.new(
       current_user,
-      category: @category, track: @track, order: params[:order] == "top" ? :top : :latest, page: params[:page],
+      category: @category, track: @track, exercise: @exercise,
+      order: params[:order] == "top" ? :top : :latest, page: params[:page],
       mine:, status:, filter:
     )
+  end
+
+  # The lists used to be at /forum/c/<category>/<area>?track=<track>.
+  def redirect_old_list
+    category = Forum::Category.from_path([params[:slug], params[:subslug]].compact.join("/"))
+    return render_404 unless category&.visible_to?(current_user)
+
+    redirect_to forum_category_path(category, kept_query.merge(track: params[:track], exercise: params[:exercise])),
+      status: :moved_permanently
   end
 
   def show
@@ -37,22 +49,30 @@ class Forum::ThreadsController < Forum::BaseController
   end
 
   private
-  def use_category!
-    return if params[:slug].blank?
+  def use_list!
+    return if params[:category].blank?
 
-    @category = Forum::Category.from_path([params[:slug], params[:subslug]].compact.join("/"))
-    render_404 unless @category&.visible_to?(current_user)
+    list = Forum::ResolveListPath.(params.values_at(:category, :first, :second, :third).compact)
+    return render_404 unless list&.category&.visible_to?(current_user)
+
+    @category = list.category
+    @track = list.track
+    @exercise = list.exercise
   end
 
-  # ?track= is a track's slug, or "general" for threads about no track. It
-  # only applies to the categories that are about tracks.
-  def use_track!
-    return unless @category&.track_specific? && params[:track].present?
-    return @track = Forum::Thread::Filter::GENERAL if params[:track] == "general"
+  # The track and exercise used to be in the query string. A track only
+  # applies to a category about tracks, so forum_category_path drops it
+  # anywhere else.
+  def redirect_query_filters!
+    return unless params.key?(:track) || params.key?(:exercise)
 
-    @track = Track.find_by(slug: params[:track])
-    render_404 unless @track
+    redirect_to forum_category_path(@category, kept_query.merge(
+      track: @track || params[:track], exercise: @exercise || params[:exercise]
+    )), status: :moved_permanently
   end
+
+  # The choices that stay in the query string, such as the order and the page.
+  def kept_query = request.query_parameters.except("track", "exercise").symbolize_keys
 
   memoize
   def mine = params[:mine].to_s.split(",").uniq & Forum::Thread::Filter::MINE

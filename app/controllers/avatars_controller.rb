@@ -22,7 +22,7 @@ class AvatarsController < ActionController::Base # rubocop:disable Rails/Applica
     send_data data, type: content_type, disposition: 'inline'
   rescue ActiveRecord::RecordNotFound
     head :not_found
-  rescue OpenURI::HTTPError
+  rescue User::DownloadExternalAvatar::FailedError, OpenURI::HTTPError
     file = URI.parse(User::RetrieveAvatar.placeholder_url).open
     expires_in 5.minutes, public: true
     send_data file.read, type: file.content_type, disposition: 'inline'

@@ -38,10 +38,10 @@ class User::RetrieveAvatarTest < ActiveSupport::TestCase
   end
 
   test "returns the placeholder for an external avatar in another format" do
-    user = create :user, :external_avatar_url
     stub_placeholder
 
     %w[image/svg+xml text/html].each do |external_content_type|
+      user = create :user, :external_avatar_url
       stub_request(:get, user.attributes['avatar_url']).to_return(
         body: SVG, headers: { 'Content-Type' => external_content_type }
       )
@@ -51,6 +51,76 @@ class User::RetrieveAvatarTest < ActiveSupport::TestCase
       assert_equal "image/svg+xml", content_type
       assert_equal "placeholder", data
     end
+  end
+
+  test "stores an external avatar it fetches" do
+    user = create :user, :external_avatar_url, version: 3
+    stub = stub_request(:get, user.attributes['avatar_url']).to_return(body: png_bytes)
+
+    User::RetrieveAvatar.(user)
+    data, content_type = User::RetrieveAvatar.(User.find(user.id))
+
+    assert_equal "image/png", content_type
+    assert_equal png_bytes, data
+    assert_requested stub, times: 1
+    user.reload
+    assert user.avatar.attached?
+    assert_nil user.attributes['avatar_url']
+    assert_operator user.version, :>, 3
+  end
+
+  test "drops an identicon but returns it this once" do
+    user = create :user, :external_avatar_url
+    identicon = (Vips::Image.black(420, 420, bands: 3) + [240, 240, 240]).cast(:uchar).
+      draw_rect([121, 175, 204], 35, 35, 70, 70, fill: true).write_to_buffer(".png")
+    stub_request(:get, user.attributes['avatar_url']).to_return(body: identicon)
+
+    data, = User::RetrieveAvatar.(user)
+
+    assert_equal identicon, data
+    user.reload
+    refute user.avatar.attached?
+    assert_nil user.attributes['avatar_url']
+  end
+
+  test "returns the placeholder and drops the external url when the image has gone" do
+    user = create :user, :external_avatar_url
+    stub_request(:get, user.attributes['avatar_url']).to_return(status: 404)
+    stub_placeholder
+
+    data, = User::RetrieveAvatar.(user)
+
+    assert_equal "placeholder", data
+    assert_nil user.reload.attributes['avatar_url']
+  end
+
+  test "raises and changes nothing when the host may recover" do
+    [403, 429, 503].each do |status|
+      user = create :user, :external_avatar_url, version: 3
+      original = user.attributes['avatar_url']
+      stub_request(:get, original).to_return(status:)
+
+      assert_raises User::DownloadExternalAvatar::FailedError do
+        User::RetrieveAvatar.(user)
+      end
+
+      user.reload
+      refute user.avatar.attached?
+      assert_equal original, user.attributes['avatar_url']
+      assert_equal 3, user.version
+    end
+  end
+
+  test "returns the avatar even if storing it fails" do
+    user = create :user, :external_avatar_url
+    stub_request(:get, user.attributes['avatar_url']).to_return(body: png_bytes)
+    User::StoreExternalAvatar.stubs(:call).raises(ActiveRecord::LockWaitTimeout)
+    Sentry.expects(:capture_exception).once
+
+    data, content_type = User::RetrieveAvatar.(user)
+
+    assert_equal "image/png", content_type
+    assert_equal png_bytes, data
   end
 
   test "returns the placeholder when there is no avatar" do

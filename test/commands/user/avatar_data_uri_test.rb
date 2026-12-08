@@ -41,51 +41,39 @@ class User::AvatarDataUriTest < ActiveSupport::TestCase
     assert Base64.strict_decode64(data_uri.split(',').last).start_with?(PNG_MAGIC_BYTES)
   end
 
-  test "fetches the external avatar every time, so avatar changes propagate immediately" do
+  test "stores the external avatar the first time, so later renders don't fetch it" do
     user = create :user, :external_avatar_url
     stub = stub_request(:get, user.attributes['avatar_url']).to_return(
       body: png_bytes, headers: { 'Content-Type' => 'image/png' }
     )
 
-    3.times { User::AvatarDataUri.(user) }
+    3.times { User::AvatarDataUri.(User.find(user.id)) }
 
-    assert_requested stub, times: 3
+    assert_requested stub, times: 1
+    assert user.reload.avatar.attached?
   end
 
-  test "returns nil rather than raising when the external avatar cannot be fetched" do
+  test "returns nil without reporting when the external avatar can't be fetched" do
     user = create :user, :external_avatar_url
-    stub_request(:get, user.attributes['avatar_url']).to_timeout
-
-    Sentry.expects(:capture_exception).at_least_once
-
-    assert_nil User::AvatarDataUri.(user)
-  end
-
-  test "returns nil rather than raising when the external avatar host errors" do
-    user = create :user, :external_avatar_url
-    stub_request(:get, user.attributes['avatar_url']).to_return(status: 500)
-
-    Sentry.expects(:capture_exception).at_least_once
-
-    assert_nil User::AvatarDataUri.(user)
-  end
-
-  test "returns nil without reporting when the external avatar host refuses the request" do
-    user = create :user, :external_avatar_url
-    stub_request(:get, user.attributes['avatar_url']).to_return(status: 403)
-
     Sentry.expects(:capture_exception).never
 
+    stub_request(:get, user.attributes['avatar_url']).to_timeout
     assert_nil User::AvatarDataUri.(user)
+
+    [403, 429, 500].each do |status|
+      stub_request(:get, user.attributes['avatar_url']).to_return(status:)
+      assert_nil User::AvatarDataUri.(User.find(user.id))
+    end
   end
 
-  test "returns nil rather than raising when the external avatar is not an image" do
+  test "returns nil when the external avatar is not an image" do
     user = create :user, :external_avatar_url
     stub_request(:get, user.attributes['avatar_url']).to_return(
       body: "<html>Not found</html>", headers: { 'Content-Type' => 'text/html' }
     )
-
-    Sentry.expects(:capture_exception).at_least_once
+    stub_request(:get, User::RetrieveAvatar.placeholder_url).to_return(
+      body: "placeholder", headers: { 'Content-Type' => 'image/svg+xml' }
+    )
 
     assert_nil User::AvatarDataUri.(user)
   end
@@ -99,11 +87,11 @@ class User::AvatarDataUriTest < ActiveSupport::TestCase
     assert_nil User::AvatarDataUri.(user.reload)
   end
 
-  test "returns nil rather than raising when the variant cannot be produced" do
+  test "returns nil rather than raising when the avatar cannot be processed" do
     # A broken avatar must degrade to the avatar_url fallback, never fail the
     # render it is part of.
     user = create :user
-    user.avatar.stubs(:variant).raises(StandardError.new("could not process"))
+    ImageProcessing::Vips.stubs(:source).raises(StandardError.new("could not process"))
 
     Sentry.expects(:capture_exception).once
 

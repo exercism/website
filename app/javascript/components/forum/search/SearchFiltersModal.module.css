@@ -43,7 +43,7 @@
 
 .title {
     font-size: 20px;
-    font-weight: 700;
+    font-weight: 600;
     line-height: 1.25;
     color: var(--textColor1);
 }
@@ -69,13 +69,55 @@
     }
 }
 
-.modal .input {
+.field {
+    position: relative;
+}
+
+.clear {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-end: 6px;
+    display: grid;
+    place-items: center;
+    width: 28px;
+    height: 28px;
+    margin-block: auto;
+    border-radius: 6px;
+    color: var(--textColor6);
+
+    svg {
+        width: 16px;
+        height: 16px;
+    }
+
+    &:hover,
+    &:focus-visible {
+        background: var(--backgroundColorD);
+        color: var(--colorPurpleToBrightPurple);
+        outline: none;
+    }
+}
+
+/* Repeated to win over the site's input styles. */
+.modal.modal.modal .input {
     width: 100%;
-    height: 48px;
+    height: 40px;
+    padding-block: 0;
+    padding-inline: 12px 40px;
     border: 1px solid var(--borderColor7);
     border-radius: 10px;
     box-shadow: none;
+    /* Safari on a phone zooms in on a field with smaller text than this. */
     font-size: 16px;
+
+    @media (min-width: 720px) {
+        font-size: 15px;
+    }
+
+    /* The field has its own clear button. */
+    &::-webkit-search-cancel-button {
+        display: none;
+    }
 
     &:focus {
         border-color: var(--colorPurpleToBrightPurple);
@@ -83,8 +125,38 @@
     }
 }
 
+/* Tall enough that the modal doesn't jump while it searches. */
+.results {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    min-height: min(420px, 50vh);
+}
+
+.count {
+    font-size: 14px;
+    color: var(--textColor6);
+}
+
+.more {
+    align-self: center;
+}
+
+/* Always in view, over the filters on a short screen. The margins cover the
+   modal's own padding. */
 .footer {
+    position: sticky;
+    bottom: -16px;
     display: flex;
     justify-content: flex-end;
     gap: 8px;
+    margin: 0 -16px -16px;
+    padding: 12px 16px 16px;
+    background: var(--backgroundColorA);
+
+    @media (min-width: 720px) {
+        bottom: -24px;
+        margin: 0 -32px -24px;
+        padding: 12px 32px 24px;
+    }
 }

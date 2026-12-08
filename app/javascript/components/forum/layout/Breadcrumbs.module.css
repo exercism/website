@@ -60,9 +60,32 @@
     }
 }
 
-/* Forum and the category are in the normal text colour. An area or a track after
+/* The forum's name is a little larger than the rest, and bolder. */
+.breadcrumbs li:first-child .link {
+    font-size: 16px;
+    font-weight: 600;
+}
+
+.forumIcon {
+    flex-shrink: 0;
+    width: 18px;
+    height: 18px;
+    margin-inline-end: 2px;
+    color: var(--colorPurpleToBrightPurple);
+
+    /* The back arrow is there instead. */
+    @media (max-width: 899px) {
+        display: none;
+    }
+}
+
+.breadcrumbs li:first-child .link:not(:hover) {
+    color: var(--textColor1);
+}
+
+/* The category is in the normal text colour. An area or a track after
    them is purple. */
-.breadcrumbs li:nth-child(-n + 2) .link:not(:hover) {
+.breadcrumbs li:nth-child(2) .link:not(:hover) {
     color: var(--textColor5);
 }
 

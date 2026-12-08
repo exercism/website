@@ -43,7 +43,7 @@ export function isInertiaUrl(
   return paths.some((path) => path.test(pathname))
 }
 
-function removeLocale(pathname: string): string {
+export function removeLocale(pathname: string): string {
   const [, first, ...rest] = pathname.split('/')
 
   return LOCALES.includes(first) ? `/${rest.join('/')}` : pathname

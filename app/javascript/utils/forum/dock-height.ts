@@ -4,7 +4,7 @@
  */
 
 const STORAGE_KEY = 'forum:reply-dock-height'
-// Room for the header, a few lines of text and the button.
+// Room for the header, a few lines of text and the buttons.
 const MIN_HEIGHT = 300
 // Leaves room to see the site header above the dock.
 const TOP_GAP = 96

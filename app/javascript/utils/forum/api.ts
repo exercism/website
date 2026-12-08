@@ -1,5 +1,6 @@
 import { decamelizeKeys } from 'humps'
 import { sendRequest } from '@/utils/send-request'
+import { ForumRequestError, LoggedOutError } from './errors'
 import type {
   DraftKey,
   ForumDraft,
@@ -11,6 +12,8 @@ import type {
   QuickSearchResult,
   ThreadViewerState,
 } from '@/components/forum/types'
+
+export { ForumRequestError }
 
 // The forum's JSON endpoints, for things that aren't a page visit.
 
@@ -48,7 +51,7 @@ export async function fetchPostRevisions(
 
 // Both return the post's new number of likes.
 export async function likePost(postId: number): Promise<number> {
-  const { likesCount } = await request<{ likesCount: number }>(
+  const { likesCount } = await write<{ likesCount: number }>(
     'POST',
     `/posts/${postId}/like`
   )
@@ -56,11 +59,19 @@ export async function likePost(postId: number): Promise<number> {
 }
 
 export async function unlikePost(postId: number): Promise<number> {
-  const { likesCount } = await request<{ likesCount: number }>(
+  const { likesCount } = await write<{ likesCount: number }>(
     'DELETE',
     `/posts/${postId}/like`
   )
   return likesCount
+}
+
+// Reports a post to the moderators, with what the user said is wrong.
+export async function reportPost(
+  postId: number,
+  reason: string
+): Promise<void> {
+  await write('POST', `/posts/${postId}/report`, { reason })
 }
 
 export async function updateReading(
@@ -77,8 +88,18 @@ export function threadViewsUrl(threadId: number): string {
   return `${BASE}/threads/${threadId}/views`
 }
 
-export function draftUrl(key: DraftKey): string {
-  return `${BASE}/drafts/${key}`
+// Saves a draft as the page closes. keepalive lets the request finish after the
+// tab has closed.
+export async function saveDraftOnLeave(
+  key: DraftKey,
+  draft: ForumDraft
+): Promise<void> {
+  await fetch(`${BASE}/drafts/${key}`, {
+    method: 'PUT',
+    keepalive: true,
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify(decamelizeKeys(draft)),
+  })
 }
 
 export async function saveDraft(
@@ -113,6 +134,9 @@ export async function uploadImage(file: File): Promise<Upload> {
     headers: { accept: 'application/json' },
   })
   if (!response.ok) {
+    if (response.status === 401 || response.status === 429) {
+      throw (await refusalFrom(response)) ?? response
+    }
     const reason = await uploadRejection(response)
     throw reason ? new UploadRejectedError(reason) : response
   }
@@ -149,10 +173,6 @@ export async function autocompleteUsers(query: string): Promise<ForumUser[]> {
   return users
 }
 
-// Thrown when a write is refused, with the reason to show the user, such as
-// "Title is too short (minimum is 5 characters)".
-export class ForumRequestError extends Error {}
-
 const TOO_FAST = "You've gone too fast. Please wait a little and try again."
 
 // Turns a refused write into a ForumRequestError. Failures with no reason to
@@ -173,6 +193,9 @@ async function refusalFrom(error: unknown): Promise<ForumRequestError | null> {
   if (!(error instanceof Response)) {
     return null
   }
+  if (error.status === 401) {
+    return new LoggedOutError()
+  }
   if (error.status === 429) {
     return new ForumRequestError(TOO_FAST)
   }
@@ -189,8 +212,11 @@ async function refusalFrom(error: unknown): Promise<ForumRequestError | null> {
   }
 }
 
-// "content_markdown" is shown as "Content markdown".
+// "reply_to" is shown as "Reply to". A post's text is shown as "Your post".
 function humanize(field: string): string {
+  if (field === 'content_markdown') {
+    return 'Your post'
+  }
   const words = field.replace(/_/g, ' ')
   return words.charAt(0).toUpperCase() + words.slice(1)
 }

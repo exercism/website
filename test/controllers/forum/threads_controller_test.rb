@@ -228,7 +228,7 @@ class Forum::ThreadsControllerTest < ActionDispatch::IntegrationTest
     assert_inertia_props(viewer: nil, threadStates: {}, order: "latest", filter: nil, category: nil, track: nil, mine: [])
     assert_equal([thread.id], inertia.props[:threads][:results].map { |t| t[:id] })
     assert_equal(%w[announcements programming support building off_topic], inertia.props[:categories].map { |c| c[:id] })
-    assert_equal(expected_counts(off_topic: 1), inertia.props[:counts])
+    assert_inertia_props(counts: nil, tabCounts: nil)
     assert_no_inertia_prop :newThread
   end
 
@@ -319,7 +319,7 @@ class Forum::ThreadsControllerTest < ActionDispatch::IntegrationTest
     end
   end
 
-  test "mine lists the threads the user started, is involved in or watches, and counts them" do
+  test "mine lists the threads the user started, is involved in or watches, and the tabs count them" do
     category = Forum::Category.find(:programming)
     sign_in!
     started = create :forum_thread, category:, user: @current_user
@@ -331,10 +331,11 @@ class Forum::ThreadsControllerTest < ActionDispatch::IntegrationTest
 
     assert_inertia_props(mine: %w[started watching])
     assert_equal([started.id, watched.id].sort, inertia.props[:threads][:results].map { |t| t[:id] }.sort)
-    assert_equal(expected_counts(programming: 2), inertia.props[:counts])
+    assert_equal({ "unread" => 0, "new" => 2 }, inertia.props[:tabCounts])
+    assert_equal(expected_counts(programming: 3), inertia.props[:counts])
   end
 
-  test "status lists and counts solved or unsolved threads for anyone" do
+  test "status lists solved or unsolved threads for anyone" do
     category = Forum::Category.find(:programming)
     solved = create(:forum_thread, category:)
     solved.update!(resolution_post: create(:forum_post, thread: solved))
@@ -345,12 +346,11 @@ class Forum::ThreadsControllerTest < ActionDispatch::IntegrationTest
 
       assert_inertia_props(status:)
       assert_equal([thread.id], inertia.props[:threads][:results].map { |t| t[:id] })
-      assert_equal(expected_counts(programming: 1), inertia.props[:counts])
     end
 
     get forum_root_path(status: "nonsense")
     assert_inertia_props(status: nil)
-    assert_equal 2, inertia.props[:counts]["all"]
+    assert_equal 2, inertia.props[:threads][:results].size
   end
 
   test "a category shows its subcategories' threads" do
@@ -591,8 +591,8 @@ class Forum::ThreadsControllerTest < ActionDispatch::IntegrationTest
     sign_in!
 
     get "/forum/programming", params: { filter: "new", mine: "started", page: 2 }
-    inertia_reload_only :threads, :thread_states, :counts, :category, :category_viewer_state, :track, :mine, :status, :order,
-      :filter
+    inertia_reload_only :threads, :thread_states, :counts, :tab_counts, :category, :category_viewer_state, :track, :mine, :status,
+      :order, :filter
 
     assert_inertia_props(order: "latest", filter: "new", mine: ["started"])
     assert_equal category.id, inertia.props[:category][:id]

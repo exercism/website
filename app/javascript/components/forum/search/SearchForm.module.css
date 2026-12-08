@@ -17,12 +17,42 @@
 .queryInput {
     flex: 1;
     min-width: 0;
-    height: 48px;
+}
+
+/* Repeated to win over the site's input styles. */
+.queryRow.queryRow.queryRow .queryInput {
+    height: 40px;
+    padding: 0 12px;
+    border: 1px solid var(--borderColor7);
+    border-radius: 10px;
+    box-shadow: none;
+    /* Safari on a phone zooms in on a field with smaller text than this. */
+    font-size: 16px;
+
+    @media (min-width: 720px) {
+        font-size: 15px;
+    }
+
+    /* The browser's clear button, as the forum's close icon. */
+    &::-webkit-search-cancel-button {
+        appearance: none;
+        width: 16px;
+        height: 16px;
+        background: var(--textColor6);
+        mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M18 6 6 18M6 6l12 12'/%3E%3C/svg%3E")
+            center / contain no-repeat;
+        cursor: pointer;
+    }
+
+    &:focus {
+        border-color: var(--colorPurpleToBrightPurple);
+        box-shadow: 0 0 0 3px var(--c-prominent-link-bg);
+    }
 }
 
 .queryRow button {
     flex-shrink: 0;
-    height: 48px;
+    height: 40px;
     padding-inline: 24px;
 }
 

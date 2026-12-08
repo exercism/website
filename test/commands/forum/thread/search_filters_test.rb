@@ -177,8 +177,8 @@ class Forum::Thread::SearchFiltersTest < ActiveSupport::TestCase
     Forum::ThreadWatch.find_or_initialize_by(user: @alice, thread: @c).update!(watching: true)
     Forum::ThreadWatch.find_or_initialize_by(user: @alice, thread: @a).update!(watching: false)
 
-    # Writing in a thread starts a watch, so Alice watches @b as well.
-    assert_equal [@b, @c].to_set, found("in:watching", user: @alice).to_set
+    # Alice wrote in @b and hasn't watched it.
+    assert_equal [@c], found("in:watching", user: @alice)
   end
 
   test "in:unseen finds threads with unread posts" do

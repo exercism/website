@@ -19,6 +19,7 @@ import {
   uploadImage,
   UploadRejectedError,
 } from '@/utils/forum/api'
+import { refusalMessage } from '@/utils/forum/errors'
 import { reportError } from '@/utils/forum/report-error'
 import type { ForumUser } from '@/components/forum/types'
 import {
@@ -38,6 +39,7 @@ import {
 } from '@/utils/forum/markdown-editing'
 import { DatePicker } from './DatePicker'
 import { MentionMenu } from './MentionMenu'
+import { EditorBox, type EditorPreview } from './EditorBox'
 import { EditorToolbar, type Format } from './EditorToolbar'
 import { markdownHighlight } from './markdown-highlight'
 import styles from './MarkdownEditor.module.css'
@@ -51,6 +53,8 @@ export interface MarkdownEditorProps {
   onSubmit: () => void
   placeholder?: string
   autoFocus?: boolean
+  // Puts the preview in the editor's box.
+  preview?: EditorPreview
 }
 
 type Apply = (text: string, start: number, end: number) => EditResult
@@ -102,6 +106,7 @@ export default function CodeMirrorEditor({
   onSubmit,
   placeholder,
   autoFocus,
+  preview,
 }: MarkdownEditorProps) {
   const hostRef = useRef<HTMLDivElement>(null)
   const wrapRef = useRef<HTMLDivElement>(null)
@@ -236,7 +241,12 @@ export default function CodeMirrorEditor({
             return
           }
           reportError(error)
-          toast.error(`We couldn't upload ${file.name}.`)
+          toast.error(
+            `We couldn't upload ${file.name}. ${refusalMessage(
+              error,
+              'Please try again.'
+            )}`
+          )
         })
     })
     return true
@@ -439,29 +449,33 @@ export default function CodeMirrorEditor({
   }
 
   return (
-    <div className={styles.editor}>
-      <EditorToolbar
-        active={active}
-        onFormat={runFormat}
-        onImage={() => fileInputRef.current?.click()}
-        onDate={dateSelection ? closeDatePicker : openDatePicker}
-        dateOpen={dateSelection !== null}
-      >
-        <input
-          ref={fileInputRef}
-          type="file"
-          accept="image/*"
-          multiple
-          hidden
-          onChange={(event) => {
-            uploadFiles([...(event.target.files ?? [])])
-            event.target.value = ''
-          }}
-        />
-        {dateSelection && (
-          <DatePicker onInsert={insertDate} onClose={closeDatePicker} />
-        )}
-      </EditorToolbar>
+    <EditorBox
+      preview={preview}
+      toolbar={
+        <EditorToolbar
+          active={active}
+          onFormat={runFormat}
+          onImage={() => fileInputRef.current?.click()}
+          onDate={dateSelection ? closeDatePicker : openDatePicker}
+          dateOpen={dateSelection !== null}
+        >
+          <input
+            ref={fileInputRef}
+            type="file"
+            accept="image/*"
+            multiple
+            hidden
+            onChange={(event) => {
+              uploadFiles([...(event.target.files ?? [])])
+              event.target.value = ''
+            }}
+          />
+          {dateSelection && (
+            <DatePicker onInsert={insertDate} onClose={closeDatePicker} />
+          )}
+        </EditorToolbar>
+      }
+    >
       <div ref={wrapRef} className={styles.inputWrap}>
         <div ref={hostRef} className={styles.host} />
         {mention && (
@@ -473,7 +487,7 @@ export default function CodeMirrorEditor({
           />
         )}
       </div>
-    </div>
+    </EditorBox>
   )
 }
 

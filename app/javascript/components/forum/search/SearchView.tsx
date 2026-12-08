@@ -2,7 +2,9 @@ import React from 'react'
 import type { SearchIndexProps } from '@/components/forum/types'
 import { pluralize } from '@/utils/forum/format'
 import { searchPath, withPage } from '@/utils/forum/urls'
+import { EmptyState } from '../common/EmptyState'
 import { Pagination } from '../common/Pagination'
+import { SearchIcon } from '../icons'
 import { PageHeading } from '../layout/PageHeading'
 import { SearchForm } from './SearchForm'
 import { SearchResults } from './SearchResults'
@@ -25,10 +27,11 @@ export function SearchView({
         </p>
       )}
       {results && results.results.length === 0 && (
-        <p className={styles.message}>
-          Nothing matched &ldquo;{query.q}&rdquo;. Try fewer words or fewer
-          filters.
-        </p>
+        <EmptyState
+          Icon={SearchIcon}
+          title={`Nothing matched \u201c${query.q}\u201d`}
+          text="Try fewer words or fewer filters."
+        />
       )}
       {results && results.results.length > 0 && (
         <>

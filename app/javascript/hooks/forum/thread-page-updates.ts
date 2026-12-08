@@ -26,6 +26,10 @@ import { categoryPath, threadPath } from '@/utils/forum/urls'
  * - threadChanged: the thread, after a moderator changed its category, track
  *   or exercise.
  * - watchChanged: whether the user is watching the thread.
+ * - likeChanged: the post's likes, the thread's total and whether the user likes
+ *   the post. It is called as soon as the heart is clicked, and again with the
+ *   server's count.
+ * - postReported: the post becomes a message that a moderator is checking it.
  * - threadDeleted: the browser visits the thread's category.
  *
  * Each update is made in one step, with the props the page has at that moment.
@@ -70,7 +74,6 @@ export function withPostAdded(
       props.viewerState.deletablePostIds,
       writerState.deletablePostIds
     ),
-    // Replying watches the thread, unless the user muted it.
     isWatching: writerState.isWatching,
   }
   return {
@@ -136,6 +139,60 @@ export function withWatchChanged(
   }
 }
 
+export function withPostReported(props: PageProps, postId: number): PageProps {
+  return {
+    ...props,
+    posts: {
+      ...props.posts,
+      results: props.posts.results.map((post) =>
+        post.id === postId
+          ? {
+              ...post,
+              isBeingChecked: true,
+              author: null,
+              contentHtml: '',
+              contentMarkdown: '',
+            }
+          : post
+      ),
+    },
+    viewerState: props.viewerState && {
+      ...props.viewerState,
+      reportedPostIds: union(props.viewerState.reportedPostIds ?? [], [postId]),
+    },
+  }
+}
+
+export function withLikeChanged(
+  props: PageProps,
+  postId: number,
+  isLiked: boolean,
+  likesCount: number
+): PageProps {
+  const post = props.posts.results.find(({ id }) => id === postId)
+  if (!post) {
+    return props
+  }
+  const likedPostIds = props.viewerState?.likedPostIds ?? []
+  return {
+    ...props,
+    thread: {
+      ...props.thread,
+      likesCount: Math.max(
+        props.thread.likesCount + likesCount - post.likesCount,
+        0
+      ),
+    },
+    posts: replacePosts(props.posts, [{ ...post, likesCount }]),
+    viewerState: props.viewerState && {
+      ...props.viewerState,
+      likedPostIds: isLiked
+        ? union(likedPostIds, [postId])
+        : without(likedPostIds, postId),
+    },
+  }
+}
+
 function replacePosts(
   posts: ThreadsShowProps['posts'],
   changed: ForumPost[]
@@ -178,6 +235,8 @@ export interface ThreadPageUpdates {
   resolutionChanged: (result: ResolutionResult) => void
   threadChanged: (thread: ForumThread) => void
   watchChanged: (threadId: number, isWatching: boolean) => void
+  likeChanged: (post: ForumPost, isLiked: boolean, likesCount: number) => void
+  postReported: (post: ForumPost) => void
   threadDeleted: (thread: ForumThread) => void
 }
 
@@ -218,6 +277,14 @@ export function useThreadPageUpdates(): ThreadPageUpdates {
     watchChanged: (threadId, isWatching) =>
       updateThreadPage(threadId, (props) =>
         withWatchChanged(props, isWatching)
+      ),
+    likeChanged: (post, isLiked, likesCount) =>
+      updateThreadPage(post.threadId, (props) =>
+        withLikeChanged(props, post.id, isLiked, likesCount)
+      ),
+    postReported: (post) =>
+      updateThreadPage(post.threadId, (props) =>
+        withPostReported(props, post.id)
       ),
     threadDeleted: (thread) => router.visit(categoryPath(thread.category)),
   }

@@ -38,6 +38,15 @@
     }
 }
 
+/* Just marked as the answer: a green ring spreads from the post and fades. */
+.justAnswered {
+    animation: jumped 1.8s ease-out;
+
+    @media (prefers-reduced-motion: reduce) {
+        animation: none;
+    }
+}
+
 @keyframes jumped {
     0%,
     45% {
@@ -58,8 +67,39 @@
     --post-highlight: var(--successColor);
 }
 
-.deleted .body {
-    opacity: 0.7;
+/* A light grey card, faded apart from the note that says why. */
+.deleted {
+    background: color-mix(
+        in srgb,
+        var(--textColor6) 5%,
+        var(--backgroundColorA)
+    );
+}
+
+.deleted > .avatar,
+.deleted .body > :not(.deletedNote) {
+    opacity: 0.6;
+}
+
+/* Its links still work, and look the same on hover. The quotes and Copy buttons in
+   its text have their own hover styles, so they are only to look at. */
+.deleted {
+    .handle:hover {
+        color: var(--textColor1) !important;
+    }
+
+    .replyTo:hover {
+        color: var(--textColor6) !important;
+    }
+
+    :global(a.mention):hover {
+        text-decoration: none !important;
+    }
+
+    [data-quote-post],
+    [class*="codeCopy"] {
+        pointer-events: none;
+    }
 }
 
 .placeholder {
@@ -83,7 +123,11 @@
     margin-bottom: 8px;
     padding: 6px 12px;
     border-radius: 6px;
-    background: var(--backgroundColorD);
+    background: color-mix(
+        in srgb,
+        var(--textColor6) 12%,
+        var(--backgroundColorA)
+    );
     font-size: 14px;
     color: var(--textColor5);
 }
@@ -145,10 +189,6 @@
 
 .timestamp {
     color: var(--textColor6);
-
-    &:hover {
-        color: var(--colorPurpleToBrightPurple);
-    }
 }
 
 .footer {

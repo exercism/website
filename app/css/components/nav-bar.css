@@ -9,7 +9,15 @@
         }
 
         .nav-element-label {
-            @apply text-16 text-textColor6 font-semibold;
+            @apply text-15 text-textColor6 font-medium;
+            padding-inline: 14px;
+        }
+
+        /* The section the page is in (utils/nav-section.ts). The letter
+         * spacing makes up for the wider letters, so nothing moves. */
+        &.current .nav-element-label {
+            @apply font-semibold text-textColor5;
+            letter-spacing: -0.015em;
         }
 
         .nav-element-link,

@@ -128,8 +128,7 @@ class ForumDevSeed
     end
   end
 
-  # Writing in a thread has already made its author and repliers watch it. This
-  # adds a few more for iHiD, and mutes one thread he wrote in, so that
+  # iHiD watches a few threads and categories, and has muted one thread, so that
   # "I'm watching" lists some threads and leaves others out.
   def add_watches!
     ihid = user("iHiD")

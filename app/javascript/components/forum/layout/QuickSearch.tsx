@@ -6,10 +6,11 @@ import React, {
   type FormEvent,
   type KeyboardEvent,
 } from 'react'
-import { Link, router } from '@inertiajs/react'
+import { router } from '@inertiajs/react'
 import type { QuickSearchResult } from '@/components/forum/types'
 import { fetchQuickSearch } from '@/utils/forum/api'
 import { jumpToPost } from '@/utils/forum/jump-to-post'
+import { isPlainLeftClick } from '@/utils/forum/plain-click'
 import { searchPosts } from '@/utils/forum/search-posts'
 import { replaceLastWord } from '@/utils/forum/search-query'
 import { searchPath } from '@/utils/forum/urls'
@@ -35,11 +36,11 @@ type Item =
 
 /**
  * The forum's search box. Clicking it offers places to search in, such as the
- * thread being read or its category. Choosing one keeps the search to it, and
- * choosing it again goes back to the whole forum. As someone types, it lists a
+ * thread being read or its category. Choosing one keeps the search to it. The
+ * thread being read, or the list's category, is already chosen. As someone types, it lists a
  * few matching threads (or posts, when searching in a thread), and after "#",
- * "@" or "track:" it offers the values that fit. Enter opens the full search,
- * with all of the filters it understands.
+ * "@" or "track:" it offers the values that fit. Enter shows all the
+ * results in a modal.
  */
 export function QuickSearch({
   scopes = NO_SCOPES,
@@ -48,15 +49,21 @@ export function QuickSearch({
 }) {
   const [text, setText] = useState('')
   const [scopeKey, setScopeKey] = useState<string | null>(null)
-  // A place chosen on another page is forgotten, as it isn't offered here.
-  const scope = scopes.find(({ key }) => key === scopeKey)
+  // The first place is where the reader is: the thread, or the list's category. It
+  // is searched until another is chosen. A place chosen on another page is
+  // forgotten, as it isn't offered here.
+  const all = scopes.find(({ kind }) => kind === 'all')
+  const scope = scopes.find(({ key }) => key === scopeKey) ?? scopes[0]
   const inThread = scope?.kind === 'thread'
   // The text with the place's filter, for the server.
   const query =
-    scope && scope.kind !== 'thread' ? `${scope.filter} ${text}` : text
+    scope?.kind === 'category' || scope?.kind === 'track'
+      ? `${scope.filter} ${text}`
+      : text
   const [result, setResult] = useState<QuickSearchResult | null>(null)
   const [open, setOpen] = useState(false)
-  const [showFilters, setShowFilters] = useState(false)
+  // The modal, with the filters or with the results.
+  const [modal, setModal] = useState<'filters' | 'results' | null>(null)
   const [active, setActive] = useState(-1)
   const listId = useId()
   const root = useRef<HTMLFormElement>(null)
@@ -139,11 +146,25 @@ export function QuickSearch({
     : []
   const items = [...scopeItems, ...postItems, ...resultItems]
   const hasText = text.trim() !== ''
+  // Threads are searched on the server, so there is no answer until it replies.
+  const hasNoMatches =
+    hasText &&
+    (inThread
+      ? postItems.length === 0
+      : result !== null && resultItems.length === 0)
+  // Where the search is kept to. It stays in the box while someone types.
+  const prefix =
+    scope?.kind === 'thread'
+      ? 'this thread'
+      : scope?.kind === 'category' || scope?.kind === 'track'
+      ? scope.label
+      : 'all threads'
   const showList = open && (hasText || scopes.length > 0)
 
   const choose = (item: Item) => {
     if (item.kind === 'scope') {
-      setScopeKey(item.scope.key === scopeKey ? null : item.scope.key)
+      // Choosing the chosen place goes back to the whole forum.
+      setScopeKey((item.scope === scope && all ? all : item.scope).key)
       setActive(-1)
       input.current?.focus()
     } else if (item.kind === 'post') {
@@ -171,7 +192,7 @@ export function QuickSearch({
       return
     }
     setOpen(false)
-    router.visit(searchPath({ q: query.trim() }))
+    setModal(hasText ? 'results' : 'filters')
   }
 
   const handleKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
@@ -200,61 +221,74 @@ export function QuickSearch({
         <label htmlFor="forum-search" className="sr-only">
           Search the forum
         </label>
-        <SearchIcon className={styles.searchIcon} />
-        <input
-          id="forum-search"
-          name="q"
-          type="search"
-          placeholder={scope ? `Search in ${scope.label}` : 'Search the forum'}
-          autoComplete="off"
-          role="combobox"
-          aria-expanded={showList}
-          aria-controls={listId}
-          aria-autocomplete="list"
-          aria-activedescendant={
-            active >= 0 ? `${listId}-${active}` : undefined
-          }
-          ref={input}
-          value={text}
-          onChange={(event) => {
-            setText(event.target.value)
-            setActive(-1)
-            setOpen(true)
-          }}
-          onFocus={() => setOpen(true)}
-          onClick={() => setOpen(true)}
-          onKeyDown={handleKeyDown}
-        />
-        <div className={styles.buttons}>
-          {text !== '' && (
+        <div className={styles.box}>
+          <SearchIcon className={styles.searchIcon} />
+          <label htmlFor="forum-search" aria-hidden="true">
+            <span>Search in {prefix}</span>:
+          </label>
+
+          <input
+            id="forum-search"
+            name="q"
+            type="search"
+            placeholder={placeholderFor(scope)}
+            autoComplete="off"
+            role="combobox"
+            aria-expanded={showList}
+            aria-controls={listId}
+            aria-autocomplete="list"
+            aria-activedescendant={
+              active >= 0 ? `${listId}-${active}` : undefined
+            }
+            ref={input}
+            value={text}
+            onChange={(event) => {
+              setText(event.target.value)
+              setActive(-1)
+              setOpen(true)
+            }}
+            onFocus={() => setOpen(true)}
+            onClick={() => setOpen(true)}
+            onKeyDown={handleKeyDown}
+          />
+          <div className={styles.buttons}>
+            {text !== '' && (
+              <button
+                type="button"
+                title="Clear the search"
+                aria-label="Clear the search"
+                onClick={() => {
+                  setText('')
+                  setActive(-1)
+                  input.current?.focus()
+                }}
+              >
+                <CloseIcon />
+              </button>
+            )}
             <button
               type="button"
-              title="Clear the search"
-              aria-label="Clear the search"
+              title="Search with filters"
+              aria-label="Search with filters"
+              aria-haspopup="dialog"
               onClick={() => {
-                setText('')
-                setActive(-1)
-                input.current?.focus()
+                setOpen(false)
+                setModal('filters')
               }}
             >
-              <CloseIcon />
+              <SlidersIcon />
             </button>
-          )}
-          <button
-            type="button"
-            title="Search with filters"
-            aria-label="Search with filters"
-            aria-haspopup="dialog"
-            onClick={() => {
-              setOpen(false)
-              setShowFilters(true)
-            }}
-          >
-            <SlidersIcon />
-          </button>
+          </div>
         </div>
         {showList && (
           <div className={styles.dropdown}>
+            {hasNoMatches && (
+              <p role="status" className={styles.none}>
+                {inThread
+                  ? 'No posts on this page match.'
+                  : 'No threads match.'}
+              </p>
+            )}
             <ul id={listId} role="listbox" className={styles.list}>
               {items.map((item, index) => (
                 <li
@@ -280,30 +314,49 @@ export function QuickSearch({
                 </li>
               ))}
             </ul>
-            {inThread && hasText && postItems.length === 0 && (
-              <p className={styles.none}>No posts on this page match.</p>
-            )}
-            {!inThread && hasText && (
-              <Link
+            {hasText && (
+              <a
                 href={searchPath({ q: query.trim() })}
                 className={styles.all}
-                onClick={() => setOpen(false)}
+                onClick={(event) => {
+                  if (isPlainLeftClick(event)) {
+                    event.preventDefault()
+                    setOpen(false)
+                    setModal('results')
+                  }
+                }}
               >
-                See all results, with filters
-              </Link>
+                {inThread
+                  ? 'Search all threads'
+                  : 'See all results, with filters'}
+              </a>
             )}
           </div>
         )}
       </form>
       {/* Outside the form, as it has a form of its own. */}
-      {showFilters && (
+      {modal && (
         <SearchFiltersModal
           initialText={inThread ? text : query.trim()}
-          onClose={() => setShowFilters(false)}
+          showResults={modal === 'results'}
+          onClose={() => setModal(null)}
         />
       )}
     </>
   )
+}
+
+// Only a phone shows it, as there is no room for the prefix.
+function placeholderFor(scope?: SearchScope): string {
+  switch (scope?.kind) {
+    case 'thread':
+      return 'Search in this thread'
+    case 'category':
+    case 'track':
+      return `Search in ${scope.label}`
+    default:
+      return 'Search all threads'
+  }
 }
 
 // "in ■ Programming", with a tick when the search is kept to it.
@@ -318,7 +371,9 @@ function ScopeLabel({
     <span className={`${styles.scope} ${isChosen ? styles.chosen : ''}`}>
       <SearchIcon className={styles.scopeIcon} />
       <span className={styles.in}>in</span>
-      {scope.kind === 'thread' && <MessagesIcon className={styles.scopeIcon} />}
+      {(scope.kind === 'thread' || scope.kind === 'all') && (
+        <MessagesIcon className={styles.scopeIcon} />
+      )}
       {scope.kind === 'category' && (
         <span className={`${styles.square} ${scope.toneClass}`} />
       )}

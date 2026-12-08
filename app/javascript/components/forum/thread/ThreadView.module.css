@@ -1,7 +1,4 @@
-/* Extra space between the posts and the box beside them. */
 .page {
-    --columns-gap: clamp(48px, 5vw, 72px);
-
     width: 100%;
 }
 
@@ -22,6 +19,6 @@
     margin-bottom: 16px;
     padding: 12px 16px;
     border-radius: 8px;
-    background: var(--backgroundColorD);
-    color: var(--textColor2);
+    background: var(--forum-disabled);
+    color: var(--textColor6);
 }

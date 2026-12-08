@@ -2,6 +2,7 @@ import React, { type ReactNode } from 'react'
 import { Avatar } from '@/components/common/Avatar'
 import type { ForumPost, ForumThread } from '@/components/forum/types'
 import { pluralize } from '@/utils/forum/format'
+import { isHiddenPost } from '@/utils/forum/hidden-post'
 import { userOrDeleted } from '@/utils/forum/users'
 import { fromNow } from '@/utils/time'
 import styles from './ThreadTimeline.module.css'
@@ -81,6 +82,8 @@ function Person({
 
 // The people who wrote the replies between the first post and the last reply.
 function countAuthors(posts: ForumPost[]): number {
-  const replies = posts.filter((post) => !post.isDeleted).slice(1, -1)
+  const replies = posts
+    .filter((post) => !post.isDeleted && !isHiddenPost(post))
+    .slice(1, -1)
   return new Set(replies.map((post) => userOrDeleted(post.author).handle)).size
 }

@@ -1,8 +1,8 @@
 import React from 'react'
 import { useWatchThread } from '@/hooks/forum/use-watch-thread'
-import { WatchSwitch } from '../common/WatchSwitch'
+import { WatchButton } from '../common/WatchButton'
 
-// The "Watch this thread" switch beside the thread's title.
+// The eye button that watches the thread, after its title.
 export function WatchToggle({
   threadId,
   isWatching,
@@ -13,8 +13,14 @@ export function WatchToggle({
   const { busy, toggle } = useWatchThread(threadId, isWatching)
 
   return (
-    <WatchSwitch
+    <WatchButton
       label="Watch this thread"
+      watching="Watching thread"
+      tip={
+        isWatching
+          ? 'You are watching this thread. Click to unwatch.'
+          : "You aren't watching this thread. Click to watch."
+      }
       isWatching={isWatching}
       busy={busy}
       onToggle={toggle}

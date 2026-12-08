@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react'
+import React, { useCallback, useEffect, useState } from 'react'
 import { LoadingSpinner } from '@/components/forum/common/LoadingSpinner'
 import { RelativeTime } from '@/components/forum/common/RelativeTime'
 import { Modal } from '@/components/modals/Modal'
@@ -26,8 +26,10 @@ export function PostRevisionsModal({ post, onClose }: PostRevisionsModalProps) {
   } = post
   const [edits, setEdits] = useState<PostEdit[] | null>(null)
   const [selected, setSelected] = useState(0)
+  const [failed, setFailed] = useState(false)
 
-  useEffect(() => {
+  const load = useCallback(() => {
+    setFailed(false)
     fetchPostRevisions(postId)
       .then((revisions) => {
         const loaded = buildPostEdits(revisions, currentMarkdown)
@@ -36,9 +38,10 @@ export function PostRevisionsModal({ post, onClose }: PostRevisionsModalProps) {
       })
       .catch((error: unknown) => {
         reportError(error)
-        setEdits([])
+        setFailed(true)
       })
   }, [postId, currentMarkdown])
+  useEffect(load, [load])
 
   return (
     <Modal
@@ -50,7 +53,17 @@ export function PostRevisionsModal({ post, onClose }: PostRevisionsModalProps) {
     >
       <div className={styles.container}>
         <h2 className={styles.title}>Edit history of post #{postNumber}</h2>
-        {edits === null && <LoadingSpinner label="Loading versions" />}
+        {failed && (
+          <p role="alert" className={styles.failed}>
+            We couldn&apos;t load the edit history.{' '}
+            <button type="button" onClick={load}>
+              Try again
+            </button>
+          </p>
+        )}
+        {edits === null && !failed && (
+          <LoadingSpinner label="Loading versions" />
+        )}
         {edits?.length === 0 && (
           <p className={styles.empty}>There are no earlier versions to show.</p>
         )}

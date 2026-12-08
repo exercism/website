@@ -75,7 +75,7 @@ export function ThreadKeysEditor({
       <dd>
         <TrackPicker
           ariaLabel="Track"
-          generalLabel="General (no track)"
+          generalLabel="No track"
           tracks={moderation.tracks}
           value={thread.track?.slug ?? null}
           currentTitle={thread.track?.title}

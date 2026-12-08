@@ -7,6 +7,7 @@ export const THREAD_LIST_PROPS = [
   'threads',
   'thread_states',
   'counts',
+  'tab_counts',
   'category',
   'category_viewer_state',
   'track',

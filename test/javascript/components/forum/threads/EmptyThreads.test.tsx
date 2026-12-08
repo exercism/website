@@ -46,6 +46,7 @@ describe('for a signed-out visitor', () => {
     render(
       <ThreadListTabs
         active="latest"
+        counts={null}
         hrefFor={(tab) => `/forum?tab=${tab}`}
         onPersonalTab={onPersonalTab}
       />

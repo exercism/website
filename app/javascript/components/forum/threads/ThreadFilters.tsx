@@ -1,5 +1,4 @@
 import React, { useState } from 'react'
-import { Link, router } from '@inertiajs/react'
 import type {
   ForumCategory,
   ForumTrackOption,
@@ -11,7 +10,7 @@ import type {
 } from '@/components/forum/types'
 import { ForumSelect } from '@/components/forum/common/ForumSelect'
 import { TrackPicker } from '@/components/forum/common/TrackPicker'
-import { THREAD_LIST_PROPS } from '@/utils/forum/partial-reloads'
+import { visitThreadList } from '@/utils/forum/partial-reloads'
 import { threadListPath, type ThreadListChoices } from '@/utils/forum/urls'
 import { CategoryIcon } from '../categories/CategoryIcon'
 import {
@@ -21,6 +20,7 @@ import {
 } from '../categories/category-tone'
 import fields from '../common/Fields.module.css'
 import { ChevronDownIcon } from '../icons'
+import { ThreadListLink } from './ThreadListLink'
 import styles from './ThreadFilters.module.css'
 
 interface ThreadFiltersProps {
@@ -168,10 +168,8 @@ function Card({
         kind
       )}`}
     >
-      <Link
+      <ThreadListLink
         href={href}
-        only={THREAD_LIST_PROPS}
-        preserveState
         className={styles.cardLink}
         aria-current={current ? 'page' : undefined}
       >
@@ -192,16 +190,12 @@ function Card({
             <span className={styles.description}>{description}</span>
           )}
         </span>
-      </Link>
+      </ThreadListLink>
       {children}
     </div>
   )
 }
 
 function visitList(choices: ThreadListChoices): void {
-  router.get(
-    threadListPath(choices),
-    {},
-    { only: THREAD_LIST_PROPS, preserveState: true, preserveScroll: true }
-  )
+  visitThreadList(threadListPath(choices))
 }

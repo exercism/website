@@ -1,7 +1,6 @@
 import React, { useEffect, useId, useRef, useState } from 'react'
-import { router } from '@inertiajs/react'
 import type { MineFilter as Mine, ThreadStatus } from '@/components/forum/types'
-import { THREAD_LIST_PROPS } from '@/utils/forum/partial-reloads'
+import { visitThreadList } from '@/utils/forum/partial-reloads'
 import {
   PLACEHOLDER_MINE_COUNTS,
   PLACEHOLDER_STATUS_COUNTS,
@@ -79,11 +78,7 @@ export function MineFilter({
 
   const visit = (nextMine: Mine[], nextStatus: ThreadStatus | null) => {
     requested.current = { mine: nextMine, status: nextStatus }
-    router.get(
-      hrefFor(nextMine, nextStatus),
-      {},
-      { only: THREAD_LIST_PROPS, preserveState: true, preserveScroll: true }
-    )
+    visitThreadList(hrefFor(nextMine, nextStatus))
   }
 
   const choose = (next: Mine[]) => {

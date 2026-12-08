@@ -5,6 +5,8 @@ import { LikeButton } from '@/components/forum/post/LikeButton'
 import type { ForumPost } from '@/components/forum/types'
 import { useViewer } from '@/hooks/forum/use-viewer'
 import { likePost, unlikePost } from '@/utils/forum/api'
+import { ForumRequestError } from '@/utils/forum/errors'
+import { reportError } from '@/utils/forum/report-error'
 import { goToSignIn } from '@/utils/forum/sign-in'
 
 jest.mock('react-hot-toast', () => ({
@@ -94,6 +96,25 @@ describe('LikeButton', () => {
       false,
       2
     )
+  })
+
+  it("shows the server's reason for a refused like, without reporting it", async () => {
+    mockLikePost.mockRejectedValue(new ForumRequestError('Slow down'))
+    render(<LikeButton post={postBy('alice')} isLiked={false} />)
+
+    fireEvent.click(likeButton())
+    await waitFor(() => expect(toast.error).toHaveBeenCalledWith('Slow down'))
+
+    expect(reportError).not.toHaveBeenCalled()
+  })
+
+  it('reports a failure that has no reason to show', async () => {
+    const failure = new Error('network')
+    mockLikePost.mockRejectedValue(failure)
+    render(<LikeButton post={postBy('alice')} isLiked={false} />)
+
+    fireEvent.click(likeButton())
+    await waitFor(() => expect(reportError).toHaveBeenCalledWith(failure))
   })
 
   it('sends a signed-out visitor to sign in', () => {

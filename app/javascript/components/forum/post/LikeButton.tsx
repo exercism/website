@@ -4,7 +4,7 @@ import type { ForumPost } from '@/components/forum/types'
 import { useThreadPageUpdates } from '@/hooks/forum/thread-page-updates'
 import { useViewer } from '@/hooks/forum/use-viewer'
 import { likePost, unlikePost } from '@/utils/forum/api'
-import { refusalMessage } from '@/utils/forum/errors'
+import { ForumRequestError, refusalMessage } from '@/utils/forum/errors'
 import { reportError } from '@/utils/forum/report-error'
 import { goToSignIn } from '@/utils/forum/sign-in'
 import { HeartIcon } from '../icons'
@@ -68,7 +68,9 @@ export function LikeButton({
     } catch (error) {
       setJustLiked(false)
       show(liked, count)
-      reportError(error)
+      if (!(error instanceof ForumRequestError)) {
+        reportError(error)
+      }
       toast.error(
         refusalMessage(error, "We couldn't save your like. Please try again.")
       )

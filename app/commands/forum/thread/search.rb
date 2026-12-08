@@ -4,8 +4,9 @@
 # A thread matches if its title or any of its posts matches. Title matches
 # count double. A search with filters and no words lists the threads that meet
 # the filters. Deleted threads and posts are never searched, for anyone.
-# Staff-only categories are searched only when `user` is a moderator, so the
-# result depends on who is searching.
+# Restricted categories are searched only when `user` can see them (a
+# moderator, or a member of the category's audience), so the result depends on
+# who is searching.
 #
 # The words are read the way web search boxes read them: every word has to be
 # there, "a phrase in quotes" has to appear as written, `or` allows either
@@ -128,7 +129,7 @@ class Forum::Thread::Search
     threads = threads.where(id: Forum::ThreadWatch.watching.where(user_id: user.id).select(:thread_id)) if personal.include?(:watching)
     if personal.include?(:unseen)
       threads = threads.where(id: Forum::Thread::Filter.(user:, filter: "unread",
-        include_staff_only: true).select("forum_threads.id"))
+        include_restricted: true).select("forum_threads.id"))
     end
     threads
   end

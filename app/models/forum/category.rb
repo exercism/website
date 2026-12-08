@@ -8,14 +8,26 @@ class Forum::Category < ApplicationRecord
   scope :top_level, -> { where(parent_id: nil) }
   scope :ordered, -> { order(:position, :id) }
 
-  # Subcategories of a staff-only category are staff-only too.
-  scope :public_only, lambda {
-    left_joins(:parent).
-      where(staff_only: false).
-      where("parents_forum_categories.id IS NULL OR parents_forum_categories.staff_only = FALSE")
-  }
+  # An audience limits a category to one group of users. Everyone else gets a
+  # 404, as for a staff-only category, and moderators see every category.
+  # Forum.audiences says which groups a user belongs to. To add a group, add
+  # an audience here and say who belongs to it there.
+  enum :audience, { everyone: 0, bootcamp: 1 }, prefix: true
 
-  scope :visible_to, ->(user) { Forum.moderator?(user) ? all : public_only }
+  # The categories that every visitor can see. Subcategories of a staff-only
+  # category are staff-only too, and subcategories take their parent's
+  # audience.
+  scope :public_only, -> { for_audiences([:everyone]) }
+
+  scope :visible_to, ->(user) { Forum.moderator?(user) ? all : for_audiences(Forum.audiences(user)) }
+
+  scope :for_audiences, lambda { |audiences|
+    values = audiences.map { |audience| self.audiences.fetch(audience.to_s) }
+    left_joins(:parent).
+      where(staff_only: false, audience: values).
+      where("parents_forum_categories.id IS NULL OR " \
+            "(parents_forum_categories.staff_only = FALSE AND parents_forum_categories.audience IN (?))", values)
+  }
 
   # The categories where the user can start a thread. Use it together with
   # visible_to.
@@ -37,7 +49,12 @@ class Forum::Category < ApplicationRecord
   end
 
   def staff_only? = self[:staff_only] || !!parent&.staff_only?
-  def public? = !staff_only?
+
+  # A category that some visitors can't see: staff-only, or limited to an
+  # audience. Its threads stay out of the lists that everyone shares, such as
+  # All threads.
+  def public? = !staff_only? && for_audiences?([:everyone])
+  def restricted? = !public?
 
   # Like staff_only, these two settings of a top-level category apply to its
   # subcategories too.
@@ -47,7 +64,7 @@ class Forum::Category < ApplicationRecord
   # Anyone can reply in a category, but only moderators can start threads in
   # one that is moderators-only, such as Announcements.
   def accepts_threads_from?(user) = !moderators_only_threads? || Forum.moderator?(user)
-  def visible_to?(user) = public? || Forum.moderator?(user)
+  def visible_to?(user) = Forum.moderator?(user) || (!staff_only? && for_audiences?(Forum.audiences(user)))
 
   # The path below /forum/c/, such as "programming/ruby".
   def path_slug = parent ? "#{parent.slug}/#{slug}" : slug
@@ -62,6 +79,11 @@ class Forum::Category < ApplicationRecord
   end
 
   private
+  def for_audiences?(audiences)
+    names = audiences.map(&:to_s)
+    names.include?(audience) && (parent.nil? || names.include?(parent.audience))
+  end
+
   # A unique index treats NULLs as distinct, so the index on parent_id and slug
   # does not stop two top-level categories sharing a slug.
   def slug_unique_within_parent

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.2].define(version: 2026_12_08_133552) do
+ActiveRecord::Schema[7.2].define(version: 2026_12_08_141403) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "citext"
   enable_extension "plpgsql"
@@ -1985,7 +1985,6 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_08_133552) do
   add_foreign_key "solution_tags", "exercises"
   add_foreign_key "solution_tags", "solutions"
   add_foreign_key "solution_tags", "tracks"
-  add_foreign_key "solution_tags", "users"
   add_foreign_key "solutions", "exercise_representations", column: "published_exercise_representation_id", on_delete: :nullify
   add_foreign_key "solutions", "exercises"
   add_foreign_key "solutions", "iterations", column: "published_iteration_id"
@@ -2001,7 +2000,6 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_08_133552) do
   add_foreign_key "submissions", "exercise_approaches", column: "approach_id", on_delete: :nullify
   add_foreign_key "submissions", "solutions"
   add_foreign_key "team_invitations", "teams"
-  add_foreign_key "team_invitations", "users", column: "invited_by_id"
   add_foreign_key "team_memberships", "teams"
   add_foreign_key "team_solutions", "exercises"
   add_foreign_key "team_solutions", "teams"

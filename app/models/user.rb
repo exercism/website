@@ -109,6 +109,9 @@ class User < ApplicationRecord
     dependent: :destroy
   has_many :contributed_approach_introduction_exercises, through: :approach_introduction_contributorships, source: :exercise
 
+  has_many :concept_authorships, class_name: "Concept::Authorship", dependent: :destroy
+  has_many :concept_contributorships, class_name: "Concept::Contributorship", dependent: :destroy
+
   has_many :scratchpad_pages, dependent: :destroy
 
   has_many :solution_comments, dependent: :destroy, class_name: "Solution::Comment", inverse_of: :author

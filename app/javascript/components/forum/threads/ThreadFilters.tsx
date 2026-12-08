@@ -33,6 +33,8 @@ interface ThreadFiltersProps {
   mine: MineFilter[]
   order: ThreadOrder
   filter: PersonalThreadFilter | null
+  // Shown at the bottom of the selected category's card: the Watch switch.
+  selectedExtra?: React.ReactNode
 }
 
 // The cards on the left of the thread list. Choosing a category goes to its
@@ -46,6 +48,7 @@ export function ThreadFilters({
   mine,
   order,
   filter,
+  selectedExtra,
 }: ThreadFiltersProps) {
   const [open, setOpen] = useState(false)
   const selectedTop = category?.parentId
@@ -127,6 +130,7 @@ export function ThreadFilters({
                   />
                 </div>
               )}
+              {isSelected && selectedExtra}
             </Card>
           )
         })}

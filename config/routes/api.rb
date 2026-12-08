@@ -59,7 +59,9 @@ namespace :api do
         resources :exercises, only: [:index], controller: "tracks/exercises"
       end
 
-      resources :categories, only: [:index]
+      resources :categories, only: [:index] do
+        resource :watch, only: %i[create destroy], controller: "categories/watches"
+      end
       get "search" => "search#index"
       get "search/quick" => "quick_search#index", as: :quick_search
 

@@ -6,7 +6,7 @@ import {
   PLACEHOLDER_MINE_COUNTS,
   PLACEHOLDER_STATUS_COUNTS,
 } from '@/utils/forum/placeholders'
-import { CheckIcon, SlidersIcon } from '../icons'
+import { CheckIcon, FunnelIcon } from '../icons'
 import { ActionTip } from '../common/ActionTip'
 import styles from './MineFilter.module.css'
 
@@ -99,7 +99,7 @@ export function MineFilter({
           className={`${styles.button} ${total > 0 ? styles.on : ''}`}
           onClick={() => setOpen(!open)}
         >
-          <SlidersIcon />
+          <FunnelIcon />
           {total > 0 && <span className={styles.count}>{total}</span>}
         </button>
       </ActionTip>

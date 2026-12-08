@@ -2,11 +2,9 @@
     position: relative;
 }
 
-/* The filters' bubbles, the text and the buttons, in one box. */
+/* An icon, the filters' bubbles, the text and the buttons, in one box. */
 .box {
     position: relative;
-    /* Keeps the progress bar inside the round corners. */
-    overflow: hidden;
     display: flex;
     align-items: center;
     height: 40px;
@@ -23,7 +21,8 @@
     /* The classes are repeated to win over the site's input styles. */
     &.box.box.box input {
         flex: 1;
-        min-width: 80px;
+        /* Room for "Search" beside a bubble on a phone. */
+        min-width: 52px;
         height: 100%;
         padding: 0;
         appearance: none;
@@ -41,6 +40,19 @@
         @media (min-width: 720px) {
             font-size: 15px;
         }
+    }
+}
+
+.icon {
+    flex-shrink: 0;
+    width: 18px;
+    height: 18px;
+    margin-inline-end: 8px;
+    color: var(--textColor6);
+    pointer-events: none;
+
+    @media (max-width: 479px) {
+        margin-inline-end: 4px;
     }
 }
 
@@ -72,8 +84,22 @@
         outline: none;
     }
 
-    .submit.submit.submit {
+    /* The chevron mirrors in right-to-left languages. */
+    .submit svg:dir(rtl) {
+        transform: scaleX(-1);
+    }
+
+    .submit {
         margin-inline-start: 4px;
+        transition: background-color 0.15s ease-out, color 0.15s ease-out;
+
+        svg {
+            width: 20px;
+            height: 20px;
+        }
+    }
+
+    .ready.ready.ready {
         background: #604fcd;
         color: #fff;
 
@@ -84,7 +110,16 @@
     }
 }
 
-/* A bar that slides along the bottom of the box while it searches. */
+/* A bar that slides along the bottom of the box while it searches. The track
+   keeps it inside the round corners. */
+.track {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    border-radius: 9px;
+    pointer-events: none;
+}
+
 .progress {
     position: absolute;
     bottom: 0;

@@ -66,7 +66,11 @@ function Line({ line, row }: { line: DiffLine | null; row: number }) {
   }
   return (
     <div
-      className={`${styles.line} ${styles[line.kind]}`}
+      className={
+        line.kind === 'same'
+          ? styles.line
+          : `${styles.line} ${styles[line.kind]}`
+      }
       style={{ gridRow: row }}
     >
       {line.parts.map((part, index) => (

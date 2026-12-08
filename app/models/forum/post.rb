@@ -19,6 +19,7 @@ class Forum::Post < ApplicationRecord
 
   has_many :revisions, -> { order(:number) }, class_name: "Forum::PostRevision", inverse_of: :post, dependent: :destroy
   has_many :likes, class_name: "Forum::Like", dependent: :destroy
+  has_many :upload_references, class_name: "Forum::UploadReference", inverse_of: :post, dependent: :delete_all
 
   # A deleted reply stays in its place as a placeholder, as on Discourse. Only
   # moderators can see what it said. Its number stays taken, so links still work.
@@ -69,6 +70,7 @@ class Forum::Post < ApplicationRecord
   validates :content_markdown, presence: true, length: { maximum: MAX_LENGTH }
 
   before_save :render_content_html, if: :content_markdown_changed?
+  after_save :update_upload_references, if: :saved_change_to_content_markdown?
 
   # Used by forum:rerender_posts. It leaves updated_at alone, so the post doesn't look edited.
   def render_content_html! = update_column(:content_html, Forum::Post::RenderMarkdown.(content_markdown))
@@ -80,6 +82,12 @@ class Forum::Post < ApplicationRecord
     return unless content_markdown.match?(/!\[|<img/i)
 
     ActiveRecord.after_all_transactions_commit { Forum::Post::CopyRemoteImages.defer(self) }
+  end
+
+  # Records the uploads the post shows. Its revisions count too, so an image
+  # edited out of a post still shows in its edit history.
+  def update_upload_references
+    Forum::Upload::UpdateReferences.(self, [content_markdown, *revisions.pluck(:content_markdown)].join("\n"))
   end
 
   def deleted? = deleted_at.present?

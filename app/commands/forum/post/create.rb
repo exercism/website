@@ -27,7 +27,7 @@ class Forum::Post::Create
     post.copy_remote_images_later
     Forum::Thread::UpdateReading.(thread, user, post.number)
     Forum::Thread::AutoWatch.(thread, user)
-    Forum::Draft.where(user:, key: Forum::Draft.reply_key(thread)).delete_all
+    Forum::Draft.where(user:, key: Forum::Draft.reply_key(thread)).destroy_all
     post
   end
 end

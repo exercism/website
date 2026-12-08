@@ -9,6 +9,9 @@
 # wrong type, a refused address) stays in the markdown, and the post shows it
 # as a link. The rewrite isn't an edit, so it makes no revision and leaves
 # edited_at alone.
+#
+# If the author already has a copy of an image, the post uses it, so running
+# again (after an edit, say) never makes a second copy.
 class Forum::Post::CopyRemoteImages
   include Mandate
 
@@ -30,6 +33,7 @@ class Forum::Post::CopyRemoteImages
       next unless post.content_markdown == markdown
 
       post.update_columns(content_markdown: rewritten, content_html: Forum::Post::RenderMarkdown.(rewritten))
+      post.update_upload_references
     end
   end
 
@@ -42,8 +46,11 @@ class Forum::Post::CopyRemoteImages
   end
 
   def copy(url)
+    existing = Forum::Upload.where(user: post.user, origin: url).order(:id).last
+    return [url, existing.url] if existing
+
     file = Forum::Upload::FetchRemoteImage.(url)
-    [url, Forum::Upload::Create.(post.user, file).url]
+    [url, Forum::Upload::Create.(post.user, file, origin: url).url]
   rescue Forum::Upload::FetchRemoteImage::Error, ActiveRecord::RecordInvalid => e
     Rails.logger.info("Forum post #{post.id}: could not copy #{url}: #{e.message}")
     nil

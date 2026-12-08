@@ -41,7 +41,6 @@ export function ThreadView({
       <ForumColumns
         header={<ThreadHeader thread={thread} viewerState={viewerState} />}
         side="end"
-        sidebarFirst
         sidebarWidth={384}
         sidebar={
           <ThreadGlance

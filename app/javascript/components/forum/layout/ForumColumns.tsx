@@ -9,11 +9,9 @@ interface ForumColumnsProps {
   children: ReactNode
   sidebar: ReactNode
   // The sidebar is on the left on wide screens when side is "start", and on
-  // the right otherwise.
+  // the right otherwise. On narrow screens a left one comes above the main
+  // column, and a right one below it.
   side?: 'start' | 'end'
-  // On narrow screens the sidebar comes above the main column when this is
-  // set, and below it otherwise. A sidebar on the left always comes first.
-  sidebarFirst?: boolean
   // The sidebar's width on wide screens, in pixels.
   sidebarWidth?: number
 }
@@ -25,14 +23,12 @@ export function ForumColumns({
   children,
   sidebar,
   side = 'end',
-  sidebarFirst = false,
   sidebarWidth,
 }: ForumColumnsProps) {
   const classes = [
     styles.columns,
     header ? styles.withHeader : '',
     side === 'start' ? styles.start : '',
-    sidebarFirst ? styles.first : '',
   ]
   return (
     <div

@@ -338,6 +338,7 @@ export function Composer({
               trackSlug={trackSlug}
               value={exerciseSlug}
               onChange={(slug) => setField('exerciseSlug', slug)}
+              dropUnlisted
             />
           </div>
         </div>

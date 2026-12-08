@@ -155,6 +155,13 @@ describe('Composer track and exercise', () => {
     expect(within(exercisePicker()).getByRole('button')).toBeDisabled()
   })
 
+  it('drops an exercise that the track doesn’t have', () => {
+    renderComposer({ initialTrackSlug: 'python', initialExerciseSlug: 'nope' })
+
+    expect(trackPicker()).toHaveTextContent('Python')
+    expect(exercisePicker()).toHaveTextContent('No exercise')
+  })
+
   it('offers only the track’s exercises, and clears the exercise when the track changes', () => {
     renderComposer({ initialTrackSlug: 'python', initialExerciseSlug: 'bob' })
 

@@ -1,4 +1,4 @@
-import React from 'react'
+import React, { useEffect } from 'react'
 import { useTrackExercises } from '@/hooks/forum/use-track-exercises'
 import { ForumSelect, type SelectChoice } from '../common/ForumSelect'
 
@@ -14,6 +14,9 @@ interface ExerciseSelectProps {
   noneLabel?: string
   ariaLabel: string
   disabled?: boolean
+  // Clears an exercise that the loaded list doesn't have, such as one from a
+  // link. If the list can't be loaded, it is empty, and the exercise stays.
+  dropUnlisted?: boolean
 }
 
 export function ExerciseSelect({
@@ -24,9 +27,20 @@ export function ExerciseSelect({
   noneLabel = 'No exercise',
   ariaLabel,
   disabled,
+  dropUnlisted,
 }: ExerciseSelectProps) {
   const exercises = useTrackExercises(trackSlug)
   const listed = exercises?.some((exercise) => exercise.slug === value)
+
+  const isDropped =
+    dropUnlisted && value !== null && !listed && (exercises?.length ?? 0) > 0
+  useEffect(() => {
+    if (isDropped) {
+      onChange(null)
+    }
+    // onChange is a new function on every render.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isDropped])
 
   const choices: SelectChoice<string | null>[] = [
     { value: null, label: trackSlug ? noneLabel : 'Choose a track first' },

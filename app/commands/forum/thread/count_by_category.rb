@@ -1,6 +1,6 @@
-# How many threads match the mine and status filters in each top-level category, and in all
-# of the public ones. A category counts its subcategories' threads, as its list
-# does. The counts leave out the track filter, because choosing a category
+# How many threads match the mine and status filters in each top-level
+# category, and in all the categories the user can see. A category counts its
+# subcategories' threads, as its list does. The counts leave out the track filter, because choosing a category
 # resets the track.
 class Forum::Thread::CountByCategory
   include Mandate
@@ -18,7 +18,7 @@ class Forum::Thread::CountByCategory
   private
   def count
     lambda do |category|
-      Forum::Thread::Filter.(category:, include_restricted: !!category&.restricted?, user:, mine:, status:).count
+      Forum::Thread::Filter.(category:, user:, mine:, status:).count
     end
   end
 end

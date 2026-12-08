@@ -14,11 +14,8 @@ class Forum::Category < ApplicationRecord
   # an audience here and say who belongs to it there.
   enum :audience, { everyone: 0, bootcamp: 1 }, prefix: true
 
-  # The categories that every visitor can see. Subcategories of a staff-only
-  # category are staff-only too, and subcategories take their parent's
-  # audience.
-  scope :public_only, -> { for_audiences([:everyone]) }
-
+  # Subcategories of a staff-only category are staff-only too, and
+  # subcategories take their parent's audience.
   scope :visible_to, ->(user) { Forum.moderator?(user) ? all : for_audiences(Forum.audiences(user)) }
 
   scope :for_audiences, lambda { |audiences|
@@ -49,12 +46,6 @@ class Forum::Category < ApplicationRecord
   end
 
   def staff_only? = self[:staff_only] || !!parent&.staff_only?
-
-  # A category that some visitors can't see: staff-only, or limited to an
-  # audience. Its threads stay out of the lists that everyone shares, such as
-  # All threads.
-  def public? = !staff_only? && for_audiences?([:everyone])
-  def restricted? = !public?
 
   # Like staff_only, these two settings of a top-level category apply to its
   # subcategories too.

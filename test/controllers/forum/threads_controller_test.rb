@@ -586,6 +586,32 @@ class Forum::ThreadsControllerTest < ActionDispatch::IntegrationTest
     assert_no_inertia_prop :categories
   end
 
+  test "a choice on the list reloads every prop that differs between lists" do
+    source = Rails.root.join("app", "javascript", "utils", "forum", "partial-reloads.ts").read
+    reloaded = source[/THREAD_LIST_PROPS = \[(.*?)\]/m, 1].scan(/'(\w+)'/).flatten
+    # These are the same on every list, so a choice keeps them. Inertia adds
+    # errors to every response.
+    shared = %w[viewer categories tracks errors]
+
+    get forum_root_path
+
+    assert_equal (inertia.props.keys.map { |key| key.to_s.underscore } - shared).sort, reloaded.sort
+  end
+
+  test "a partial reload of the list brings its new exercise and head tags" do
+    track = create :track, :random_slug, title: "Ruby"
+    create(:practice_exercise, track:, slug: "bob", title: "Bob")
+
+    get "/forum/programming/#{track.slug}/bob", headers: inertia_headers.merge(
+      "X-Inertia-Partial-Component" => "Forum/Threads/Index",
+      "X-Inertia-Partial-Data" => "exercise,meta"
+    )
+
+    props = response.parsed_body["props"]
+    assert_equal({ "slug" => "bob", "title" => "Bob" }, props["exercise"])
+    assert_equal "Programming - Ruby - Bob | Exercism", props["meta"]["title"]
+  end
+
   test "an Inertia response is never public" do
     Forum::ThreadsController.any_instance.expects(:cache_public_action!).never
 

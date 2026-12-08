@@ -2,7 +2,11 @@
 // snake_case. The server picks the props first and camelCases their keys after,
 // so the page then reads them as threadStates, viewerState and so on.
 
-// The props that differ between the pages of a list of threads.
+// The props that differ between the pages of a list of threads. The meta prop
+// holds the page's title, description and canonical URL, which name the
+// category, track and exercise. A test in
+// test/controllers/forum/threads_controller_test.rb checks this list against
+// the page object's props.
 export const THREAD_LIST_PROPS = [
   'threads',
   'thread_states',
@@ -11,10 +15,12 @@ export const THREAD_LIST_PROPS = [
   'category',
   'category_viewer_state',
   'track',
+  'exercise',
   'mine',
   'status',
   'order',
   'filter',
+  'meta',
 ]
 
 // The props that differ between the pages of a thread's posts.

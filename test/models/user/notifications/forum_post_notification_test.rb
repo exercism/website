@@ -24,9 +24,9 @@ class User::Notifications::ForumPostNotificationTest < ActiveSupport::TestCase
     notification.post.update!(deleted_at: Time.current)
     refute notification.reload.email_should_send?
 
-    staff = create :forum_post_notification, status: :unread
-    staff.post.thread.category.update!(staff_only: true)
-    refute staff.reload.email_should_send?
+    moderators = create :forum_post_notification, status: :unread
+    moderators.post.thread.update!(category: Forum::Category.find(:building_moderators))
+    refute moderators.reload.email_should_send?
   end
 
   test "the email follows the user's forum email preference" do

@@ -6,7 +6,7 @@
 # These people are left out:
 # - the post's author,
 # - anyone who muted the thread, even if they watch its category,
-# - anyone who can't see the thread (a staff-only category is for moderators),
+# - anyone who can't see the thread (see Forum::Category's audiences),
 # - anyone who already has an unread notification about the thread. They hear
 #   about the thread again once they have read it, so a busy thread sends one
 #   email and not one for every reply.
@@ -25,7 +25,7 @@ class Forum::Post::NotifyWatchers
     return if post.deleted? || thread.deleted?
 
     recipients.each do |user|
-      User::Notification::Create.(user, :forum_post, post:, watched_category: watched_categories[user.id])
+      User::Notification::Create.(user, :forum_post, post:, watched_category_key: watched_categories[user.id]&.key)
     end
   end
 
@@ -47,8 +47,8 @@ class Forum::Post::NotifyWatchers
   memoize
   def watched_categories
     category = thread.category
-    watches = Forum::CategoryWatch.where(category_id: [category.parent_id, category.id].compact).includes(:category)
-    watches.sort_by { |watch| watch.category_id == category.id ? 1 : 0 }.
+    watches = Forum::CategoryWatch.where(category: [category.parent, category].compact)
+    watches.sort_by { |watch| watch.category == category ? 1 : 0 }.
       to_h { |watch| [watch.user_id, watch.category] }.
       except(*thread_watcher_ids)
   end

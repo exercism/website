@@ -173,7 +173,7 @@ class NotificationsMailerPreview < ActionMailer::Preview
     post = Forum::Post.not_deleted.where.not(number: 1).order(:id).last
     notification = User::Notifications::ForumPostNotification.new(
       user: User.find_by(handle: "iHiD") || User.first,
-      params: { post:, watched_category: post.thread.category }
+      params: { post:, watched_category_key: post.thread.category.key }
     )
     NotificationsMailer.with(notification:).forum_post
   end

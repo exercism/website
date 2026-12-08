@@ -18,8 +18,8 @@ class Forum::Post::NotifyWatchersTest < ActiveSupport::TestCase
   end
 
   test "notifies the watchers of the category and of its parent" do
-    parent = create :forum_category
-    area = create(:forum_category, parent:)
+    parent = Forum::Category.find(:support)
+    area = Forum::Category.find(:support_translation)
     thread = create :forum_thread, category: area
     parent_watcher = create(:forum_category_watch, category: parent).user
     area_watcher = create(:forum_category_watch, category: area).user
@@ -57,7 +57,7 @@ class Forum::Post::NotifyWatchersTest < ActiveSupport::TestCase
   end
 
   test "a new thread notifies its category's watchers" do
-    category = create :forum_category
+    category = Forum::Category.find(:programming)
     watcher = create(:forum_category_watch, category:).user
     author = create :user
 
@@ -67,8 +67,8 @@ class Forum::Post::NotifyWatchersTest < ActiveSupport::TestCase
     assert_equal [watcher], User::Notifications::ForumPostNotification.all.map(&:user)
   end
 
-  test "staff-only categories only notify moderators" do
-    category = create :forum_category, :staff_only
+  test "the Moderators area only notifies moderators" do
+    category = Forum::Category.find(:building_moderators)
     thread = create(:forum_thread, category:)
     moderator = create :user, roles: [:moderator]
     create(:forum_category_watch, category:, user: moderator)

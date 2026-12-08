@@ -1,9 +1,10 @@
 # A new post in a forum thread the user watches, or in a category they watch.
-# A post numbered 1 is a new thread. watched_category is set when the user
-# hears about the post through a category, and is nil for a watched thread.
+# A post numbered 1 is a new thread. watched_category_key is the key of the
+# category the user watches when they hear about the post through a category,
+# and is nil for a watched thread.
 # Forum::Post::NotifyWatchers creates these.
 class User::Notifications::ForumPostNotification < User::Notification
-  params :post, :watched_category
+  params :post, :watched_category_key
 
   # The URL goes to the post, and the path is the thread's, so that opening
   # the thread at any post marks the notification read (see
@@ -29,6 +30,8 @@ class User::Notifications::ForumPostNotification < User::Notification
   def email_should_send? = super && post_visible?
 
   delegate :thread, to: :post
+
+  def watched_category = watched_category_key && Forum::Category.find_by(key: watched_category_key)
 
   private
   def post_visible? = !post.deleted? && !thread.deleted? && thread.visible_to?(user)

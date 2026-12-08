@@ -15,7 +15,7 @@ class Forum::UnwatchToken
   end
 
   def self.generate(user, thread, category)
-    verifier.generate({ "user_id" => user.id, "thread_id" => thread.id, "category_id" => category&.id }, purpose: PURPOSE)
+    verifier.generate({ "user_id" => user.id, "thread_id" => thread.id, "category_key" => category&.key }, purpose: PURPOSE)
   end
 
   # Returns nil if the token is malformed, tampered with, or names something
@@ -28,7 +28,7 @@ class Forum::UnwatchToken
     thread = Forum::Thread.find_by(id: data["thread_id"])
     return nil if user.nil? || thread.nil?
 
-    new(user:, thread:, category: data["category_id"] && Forum::Category.find_by(id: data["category_id"]))
+    new(user:, thread:, category: data["category_key"] && Forum::Category.find_by(key: data["category_key"]))
   end
 
   def self.verifier = Rails.application.message_verifier(PURPOSE)

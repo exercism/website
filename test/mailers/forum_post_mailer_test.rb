@@ -27,14 +27,19 @@ class ForumPostMailerTest < ActionMailer::TestCase
 
   test "a new thread in a watched category" do
     user = create :user
-    category = create :forum_category, name: "Using Exercism"
+    category = Forum::Category.find(:support_questions)
     thread = create(:forum_thread, title: "Hello", category:)
     post = create(:forum_post, thread:, number: 1)
-    notification = create(:forum_post_notification, user:, params: { post:, watched_category: category }, status: :unread)
+    notification = create(:forum_post_notification, user:, params: { post:, watched_category_key: category.key }, status: :unread)
 
     email = NotificationsMailer.with(notification:).forum_post
 
-    assert_equal "New thread in Using Exercism: Hello", email.subject
-    assert_includes email.html_part.body.to_s, "because you watch Using Exercism on the forum."
+    assert_equal "New thread in Questions: Hello", email.subject
+    html = email.html_part.body.to_s
+    assert_includes html, "because you watch Questions on the forum."
+
+    unwatch_url = html[%r{href="([^"]+/forum/unwatch[^"]*)"}, 1].gsub("&amp;", "&")
+    token = Rack::Utils.parse_query(URI(unwatch_url).query)["token"]
+    assert_equal category, Forum::UnwatchToken.read(token).category
   end
 end

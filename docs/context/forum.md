@@ -175,9 +175,9 @@ Users can watch a category too. `forum_category_watches` has a row for each user
 
 ### Notifications and emails for watched threads and categories
 
-After each new post, `Forum::Post::NotifyWatchers` runs in a job and creates a `forum_post` notification (`User::Notifications::ForumPostNotification`) for each person who watches the thread or its category. It goes through the website's notification pipeline, so it shows in the dropdown and is emailed by `NotificationsMailer#forum_post` after the usual delay, unless the person reads it first. A new thread reaches its category's watchers. `watched_category` is set when the person hears about the post through a category.
+After each new post, `Forum::Post::NotifyWatchers` runs in a job and creates a `forum_post` notification (`User::Notifications::ForumPostNotification`) for each person who watches the thread or its category. It goes through the website's notification pipeline, so it shows in the dropdown and is emailed by `NotificationsMailer#forum_post` after the usual delay, unless the person reads it first. A new thread reaches its category's watchers. When the person hears about the post through a category, the notification's `watched_category_key` holds that category's key.
 
-- Nobody hears about their own post, a deleted post or a deleted thread, or a thread they muted or can't see (staff-only categories are for moderators).
+- Nobody hears about their own post, a deleted post or a deleted thread, or a thread they muted or can't see (see the categories' audiences).
 - To stop a busy thread sending an email for every reply, someone who has an unread notification about a thread gets no more about it until they read it. The notification's `path` is the thread's path, and `Forum::Thread::UpdateReading` marks the thread's notifications read whenever someone reads it, so the next post notifies them again.
 - The notification's `moderated_content` is the post, so if the post is held for moderation, the notification waits with it.
 - Before the email goes, `email_should_send?` checks again that the post isn't deleted and the person can still see the thread.

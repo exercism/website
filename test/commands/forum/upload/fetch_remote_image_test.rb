@@ -125,6 +125,20 @@ class Forum::Upload::FetchRemoteImageTest < ActiveSupport::TestCase
     assert_raises(Forum::Upload::FetchRemoteImage::Error) { Forum::Upload::FetchRemoteImage.("https://img.example.com/a.png") }
   end
 
+  test "refuses a redirect to a malformed address" do
+    stub_public_dns
+    stub_request(:get, "https://img.example.com/a.png").to_return(status: 302, headers: { "Location" => "http://exa mple.com/x" })
+
+    assert_refused("https://img.example.com/a.png", "invalid redirect")
+  end
+
+  test "refuses a response it can't read" do
+    stub_public_dns
+    stub_request(:get, "https://img.example.com/a.png").to_raise(Net::HTTPBadResponse)
+
+    assert_raises(Forum::Upload::FetchRemoteImage::Error) { Forum::Upload::FetchRemoteImage.("https://img.example.com/a.png") }
+  end
+
   test "stops after three redirects" do
     stub_public_dns
     stub_request(:get, %r{https://img\.example\.com/hop\d}).to_return(status: 302, headers: { "Location" => "/hop2" })

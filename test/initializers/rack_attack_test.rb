@@ -118,7 +118,8 @@ class RackAttackTest < Webhooks::BaseTestCase
     freeze_time do
       setup_user create(:user, roles: [:moderator], reputation: 5)
 
-      5.times do
+      # Moderators are super trusted, so their limit is raised, but not lifted
+      (5 * User::DetermineRateLimitMultiplier::SUPER_TRUSTED).times do
         put api_user_path, params: { user: User.find(@current_user.id) }, headers: @headers, as: :json
         assert_response :success
       end

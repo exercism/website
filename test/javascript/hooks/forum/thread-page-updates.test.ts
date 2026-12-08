@@ -161,6 +161,7 @@ describe('withPostDeleted', () => {
         deletablePostIds: [1, 2],
         canMarkResolution: true,
         canReply: true,
+        isWatching: false,
       },
     })
     const placeholder = post(2, { isDeleted: true, author: null })

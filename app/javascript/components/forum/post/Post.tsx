@@ -108,7 +108,7 @@ export function Post({
           </p>
         )}
         <MarkdownContent
-          html={post.contentHTML}
+          html={post.contentHtml}
           answerNumber={thread.resolutionPost?.number}
         />
         {isOriginal && thread.resolutionPost && (

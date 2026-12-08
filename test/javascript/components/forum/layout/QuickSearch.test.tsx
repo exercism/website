@@ -181,8 +181,8 @@ describe('QuickSearch', () => {
   })
 
   describe('with places to search in', () => {
-    const post = (number: number, contentHTML: string) =>
-      ({ number, contentHTML, author: { handle: 'alice' } } as ForumPost)
+    const post = (number: number, contentHtml: string) =>
+      ({ number, contentHtml, author: { handle: 'alice' } } as ForumPost)
     const scopes: SearchScope[] = [
       {
         kind: 'thread',

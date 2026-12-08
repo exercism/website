@@ -5,7 +5,7 @@ import type {
   ForumCategory,
   ForumDraft,
   ForumThreadRef,
-  ForumTrack,
+  ForumTrackOption,
   ReplyTo,
 } from '@/components/forum/types'
 import { useDraft, type DraftStatus } from '@/hooks/forum/use-draft'
@@ -40,7 +40,7 @@ export type ComposerTarget =
   | {
       kind: 'new-thread'
       categories: ForumCategory[]
-      tracks: ForumTrack[]
+      tracks: ForumTrackOption[]
       initialCategoryId?: number
       initialTrackSlug?: string | null
       initialExerciseSlug?: string | null

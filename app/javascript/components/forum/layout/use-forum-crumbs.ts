@@ -9,7 +9,7 @@ import { forumPath, threadListPath, threadPath } from '@/utils/forum/urls'
 import type { Crumb } from './Breadcrumbs'
 
 // The props the trail reads. Each page has some of them.
-interface CrumbProps {
+type CrumbProps = {
   thread?: ForumThread | ForumThreadRef
   // The track a thread list is filtered by.
   track?: string | null

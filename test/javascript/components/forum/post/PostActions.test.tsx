@@ -68,6 +68,7 @@ const viewerState: ThreadViewerState = {
   deletablePostIds: [],
   canMarkResolution: true,
   canReply: true,
+  isWatching: false,
 }
 
 describe('PostActions', () => {

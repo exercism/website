@@ -27,7 +27,7 @@ export type SearchScope = { key: string; label: string } & (
   | { kind: 'track'; filter: string; iconUrl: string }
 )
 
-interface ScopeProps {
+type ScopeProps = {
   // A thread page.
   thread?: ForumThread
   posts?: Paginated<ForumPost>

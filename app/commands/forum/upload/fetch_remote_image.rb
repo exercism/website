@@ -47,10 +47,11 @@ class Forum::Upload::FetchRemoteImage
       response = request(uri)
       return uploaded_file(uri, response) unless response[:redirect]
 
-      uri = parse(URI.join(uri, response[:redirect]).to_s)
+      uri = redirect_target(uri, response[:redirect])
     end
     raise Error, "too many redirects"
-  rescue Timeout::Error, SocketError, SystemCallError, OpenSSL::SSL::SSLError, Net::HTTPError, IOError => e
+  rescue Timeout::Error, SocketError, SystemCallError, OpenSSL::SSL::SSLError, Net::HTTPError, Net::HTTPBadResponse,
+         Net::HTTPHeaderSyntaxError, Zlib::Error, IOError => e
     raise Error, "could not download the image (#{e.class})"
   end
 
@@ -63,6 +64,12 @@ class Forum::Upload::FetchRemoteImage
     uri
   rescue URI::InvalidURIError
     raise Error, "invalid URL"
+  end
+
+  def redirect_target(uri, location)
+    parse(URI.join(uri, location).to_s)
+  rescue URI::InvalidURIError
+    raise Error, "invalid redirect"
   end
 
   # Returns the body and type of an image, or the target of a redirect.

@@ -1,0 +1,70 @@
+/* The shield before the title. */
+.titleIcon {
+    width: 18px;
+    height: 18px;
+    color: var(--colorPurpleToBrightPurple);
+}
+
+/* The dropdowns, each under its label at the box's full width. */
+.editor {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    font-size: 14px;
+
+    dt {
+        font-weight: 500;
+        color: var(--textColor6);
+    }
+
+    dd {
+        min-width: 0;
+        margin-bottom: 8px;
+    }
+
+    dd:last-child {
+        margin-bottom: 0;
+    }
+}
+
+/* The close and pin buttons, side by side. */
+.actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+}
+
+/* The same height and border as the dropdowns above, with the corners of the site's
+   buttons. */
+.action {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    height: 40px;
+    border: 1px solid var(--borderColor7);
+    border-radius: 5px;
+    background: var(--backgroundColorA);
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--textColor1);
+    transition: border-color 0.15s ease-out, background-color 0.15s ease-out,
+        color 0.15s ease-out;
+
+    &:hover:not(:disabled),
+    &:focus-visible {
+        border-color: var(--colorPurpleToBrightPurple);
+        background: var(--backgroundColorD);
+        color: var(--colorPurpleToBrightPurple);
+        outline: none;
+    }
+
+    &:disabled {
+        opacity: 0.6;
+    }
+
+    svg {
+        width: 15px;
+        height: 15px;
+    }
+}

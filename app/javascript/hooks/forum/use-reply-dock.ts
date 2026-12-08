@@ -34,8 +34,8 @@ interface ReplyDockStore {
 
 /**
  * The composer for replies and edits, docked to the bottom of the screen. Reply
- * links, Edit buttons and the Quote button open it through `openReplyDock()`, and `ReplyDock`, in the
- * forum's layout, renders it. Closing it keeps a reply's draft.
+ * links, Edit buttons and the Quote button open it through `openReplyDock()`,
+ * and `ReplyDock`, in the forum's layout, renders it. Closing it keeps a reply's draft.
  */
 export const useReplyDock = create<ReplyDockStore>()((set) => ({
   target: null,
@@ -55,6 +55,10 @@ export function openReplyDock(
   newQuote?: Omit<DockQuote, 'id'>
 ): void {
   const { target: current } = useReplyDock.getState()
+  // Pressing Edit again on the post being edited changes nothing.
+  if (!newQuote && target.edit && current?.edit?.id === target.edit.id) {
+    return
+  }
   // A quote is added to a post that is being edited too.
   const keepsEdit = !!newQuote && current?.thread.id === target.thread.id
   if (!keepsEdit && !confirmLosingEdit()) {

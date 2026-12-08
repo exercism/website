@@ -6,7 +6,6 @@ interface CategorySelectProps {
   categories: ForumCategory[]
   value: string | null
   onChange: (categoryId: string | null) => void
-  ariaLabel?: string
 }
 
 // Each area is listed under its category.
@@ -14,11 +13,10 @@ export function CategorySelect({
   categories,
   value,
   onChange,
-  ariaLabel = 'Category',
 }: CategorySelectProps) {
   return (
     <ForumSelect<string | null>
-      ariaLabel={ariaLabel}
+      ariaLabel="Category"
       choices={[
         { value: null, label: 'Choose a category' },
         ...categoryChoices(categories, (category) => category.id),

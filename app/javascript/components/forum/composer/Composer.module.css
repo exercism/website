@@ -1,3 +1,5 @@
+/* The composer */
+
 .composer {
     --editor-font: "Source Code Pro", monospace;
     --editor-font-size: 15px;
@@ -14,14 +16,27 @@
     }
 }
 
-/* The page around it already has padding. */
-.standalone {
-    padding: 0;
+.error {
+    padding: 8px 12px;
+    border-radius: 8px;
+    background: color-mix(in srgb, var(--forum-red) 9%, transparent);
+    color: var(--forum-red);
+    font-size: 14px;
+}
 
-    @media (min-width: 960px) {
-        padding: 0;
+/* The editor, with the preview in its box. */
+.editorArea {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    min-height: 360px;
+
+    > * {
+        flex: 1;
     }
 }
+
+/* The header */
 
 .header {
     display: flex;
@@ -45,12 +60,11 @@
     color: var(--textColor1);
 }
 
-.footer {
-    flex-shrink: 0;
+.headerActions {
+    margin-inline-start: auto;
     display: flex;
     align-items: center;
-    justify-content: flex-end;
-    margin-top: 4px;
+    gap: 8px;
 }
 
 .closeIcon {
@@ -79,169 +93,46 @@
     }
 }
 
-.headerActions {
-    margin-inline-start: auto;
+/* The footer */
+
+.footer {
+    flex-shrink: 0;
     display: flex;
     align-items: center;
-    gap: 8px;
+    justify-content: flex-end;
+    margin-top: 4px;
 }
 
-.draftStatus {
-    display: inline-flex;
-    align-items: center;
-    gap: 4px;
-    font-size: 13px;
-    color: var(--textColor6);
-    margin-inline-end: 8px;
-}
-
-/* Each time the draft is saved, a tick draws itself on a light green background,
-   which then fades away. */
-.draftSaved {
-    /* The height and corners of the small buttons. */
-    height: 32px;
-    padding: 0 12px;
-    border-radius: 5px;
-    animation: draftSaved 2.4s ease-in-out;
-}
-
-.draftText {
-    display: inline-block;
-    animation: draftText 0.25s ease-out;
-}
-
-.draftTick {
-    width: 14px;
-    height: 14px;
-    stroke-width: 3;
-    stroke-dasharray: 24;
-    animation: draftTick 0.45s ease-out;
-}
-
-@keyframes draftSaved {
-    0%,
-    60% {
-        background: var(--forum-green-soft);
-    }
-}
-
-@keyframes draftText {
-    from {
-        opacity: 0;
-        transform: translateY(4px);
-    }
-}
-
-@keyframes draftTick {
-    from {
-        /* Negative, so it draws from the left, as a tick is written. */
-        stroke-dashoffset: -24;
-        transform: scale(0.6);
-    }
-
-    60% {
-        transform: scale(1.25);
-    }
-}
-
-@media (prefers-reduced-motion: reduce) {
-    .draftSaved,
-    .draftText,
-    .draftTick {
-        animation: none;
-    }
-}
-
-.draftError {
-    color: var(--forum-red);
-}
-
-.error {
-    padding: 8px 12px;
-    border-radius: 8px;
-    background: color-mix(in srgb, var(--forum-red) 9%, transparent);
-    color: var(--forum-red);
+/* The dock's footer. A phone has no room for the hint. */
+.hint {
+    margin-inline-end: auto;
     font-size: 14px;
-}
-
-/* The field to fix: the title, the category's dropdown or the editor's box. */
-.composer {
-    input[aria-invalid="true"],
-    [data-invalid] :global(.c-single-select) > button,
-    [data-invalid] > div:has([role="toolbar"]) {
-        border-color: var(--forum-red) !important;
-        box-shadow: 0 0 0 3px
-            color-mix(in srgb, var(--forum-red) 12%, transparent) !important;
-    }
-}
-
-.label {
-    display: block;
-    margin-bottom: 6px;
-    font-size: 14px;
-    font-weight: 600;
-    line-height: 1.4;
     color: var(--textColor6);
-}
 
-.fields {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    gap: 16px;
+    a {
+        text-decoration: underline;
+        text-underline-offset: 3px;
 
-    > * {
-        min-width: 0;
-    }
-
-    @media (min-width: 720px) {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-
-    /* Category, track and exercise side by side, under the title. */
-    @media (min-width: 1100px) {
-        grid-template-columns: repeat(3, minmax(0, 1fr));
-    }
-
-    .titleField {
-        grid-column: 1 / -1;
-    }
-
-    .titleField.titleField.titleField input {
-        width: 100%;
-        height: 40px;
-        padding: 0 12px;
-        border: 1px solid var(--borderColor7);
-        border-radius: 10px;
-        /* Safari on a phone zooms in on a field with smaller text than this. */
-        font-size: 16px;
-
-        @media (min-width: 720px) {
-            font-size: 15px;
-        }
-
-        &:focus {
-            border-color: var(--colorPurpleToBrightPurple);
-            box-shadow: 0 0 0 3px var(--c-prominent-link-bg);
+        &:hover {
+            color: var(--colorPurpleToBrightPurple);
         }
     }
+
+    @media (max-width: 640px) {
+        display: none;
+    }
 }
 
-/* The editor, with the preview in its box. */
-.editorArea {
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-    min-height: 360px;
+/* The variants: the standalone page, the modal and the dock */
 
-    > * {
-        flex: 1;
-    }
+/* The page around it already has padding. */
+.standalone {
+    padding: 0;
 }
 
 /* In the modal the editor takes the space that is left, so the button at the
    bottom is always in view. A short screen still scrolls. */
 .modal {
-    --editor-border: var(--borderColor7);
     --editor-min-height: 160px;
     --editor-text-min-height: 100px;
 
@@ -298,35 +189,13 @@
     }
 
     .footer {
-        align-items: center;
         gap: 8px;
-        margin-top: 4px;
     }
 
     /* At the top right. The margins keep the header's height the same without
        it. */
-    .draftStatus {
+    .headerDraft {
         margin: -4px 0;
         white-space: nowrap;
-    }
-}
-
-/* The dock's footer. A phone has no room for the hint. */
-.hint {
-    margin-inline-end: auto;
-    font-size: 14px;
-    color: var(--textColor6);
-
-    a {
-        text-decoration: underline;
-        text-underline-offset: 3px;
-
-        &:hover {
-            color: var(--colorPurpleToBrightPurple);
-        }
-    }
-
-    @media (max-width: 640px) {
-        display: none;
     }
 }

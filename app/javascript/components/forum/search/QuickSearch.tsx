@@ -1,0 +1,162 @@
+import React, {
+  useEffect,
+  useRef,
+  useState,
+  type FormEvent,
+  type KeyboardEvent,
+} from 'react'
+import { readField, takeFilters } from '@/utils/forum/search-query'
+import { searchPath } from '@/utils/forum/urls'
+import { FilterFields } from './FilterFields'
+import { SearchBox, type Search } from './SearchBox'
+import { SearchModal } from './SearchModal'
+import type { SearchScope } from '@/hooks/forum/use-search-scope'
+import styles from './QuickSearch.module.css'
+
+/**
+ * The search in the forum's bar. Enter and the search button show the results in a
+ * modal. In a category or a thread it starts with a "This category" bubble, and
+ * removing that searches every thread. The filters icon opens fields that add and
+ * remove bubbles.
+ */
+export function QuickSearch({ scope = null }: { scope?: SearchScope | null }) {
+  const [text, setText] = useState('')
+  // The filters that were typed or chosen.
+  const [filters, setFilters] = useState<string[]>([])
+  const [removedCategory, setRemovedCategory] = useState<string | null>(null)
+  // Another category takes the place of the one being read.
+  const category =
+    scope && scope.key !== removedCategory && !filters.some(isCategory)
+      ? scope
+      : null
+  const bubbles = category ? [category.filter, ...filters] : filters
+  const query = [...bubbles, text].join(' ').trim()
+  const hasQuery = text.trim() !== '' || filters.length > 0
+  // The fields for the filters, in a popover under the box.
+  const [showFilters, setShowFilters] = useState(false)
+  // The search whose results the modal shows.
+  const [searched, setSearched] = useState<string | null>(null)
+  const root = useRef<HTMLFormElement>(null)
+  const popover = useRef<HTMLDivElement>(null)
+  const filtersButton = useRef<HTMLButtonElement>(null)
+
+  useEffect(() => {
+    if (!showFilters) {
+      return
+    }
+    const close = (event: MouseEvent) => {
+      if (!root.current?.contains(event.target as Node)) {
+        setShowFilters(false)
+      }
+    }
+    document.addEventListener('mousedown', close)
+    return () => document.removeEventListener('mousedown', close)
+  }, [showFilters])
+
+  // The category being read stays the page's own bubble.
+  const change = (next: Search) => {
+    if (scope) {
+      const isKept = next.filters.includes(scope.filter)
+      setRemovedCategory(isKept ? null : scope.key)
+    }
+    setFilters(next.filters.filter((filter) => filter !== scope?.filter))
+    setText(next.text)
+  }
+  const changeQuery = (next: string) => change(takeFilters(next, true))
+
+  // If the focus was in the filters, it goes back to the button that opened them.
+  const handleKeyDown = (event: KeyboardEvent<HTMLFormElement>) => {
+    if (event.key !== 'Escape' || !showFilters) {
+      return
+    }
+    if (popover.current?.contains(document.activeElement)) {
+      filtersButton.current?.focus()
+    }
+    setShowFilters(false)
+  }
+
+  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault()
+    if (!hasQuery) {
+      setShowFilters(true)
+      return
+    }
+    // A filter at the end of the text is finished too.
+    changeQuery(query)
+    setShowFilters(false)
+    setSearched(query)
+  }
+
+  return (
+    <>
+      <form
+        action={searchPath()}
+        method="get"
+        className={styles.search}
+        role="search"
+        ref={root}
+        onSubmit={handleSubmit}
+        onKeyDown={handleKeyDown}
+      >
+        <SearchBox
+          id="forum-search"
+          label="Search the forum"
+          placeholder="Search all threads"
+          thisCategory={scope?.filter}
+          filters={bubbles}
+          text={text}
+          onChange={(next) => {
+            change(next)
+            setShowFilters(false)
+          }}
+          canClear={text !== '' || filters.length > 0}
+          onClear={() => {
+            setText('')
+            setFilters([])
+          }}
+          showFilters={showFilters}
+          onShowFilters={setShowFilters}
+          filtersButtonRef={filtersButton}
+        />
+        {showFilters && (
+          <div
+            ref={popover}
+            className={styles.popover}
+            role="group"
+            aria-label="Filters"
+          >
+            <div className={styles.fields}>
+              <FilterFields value={query} onChange={changeQuery} />
+            </div>
+            <footer className={styles.footer}>
+              <button
+                type="button"
+                className="btn-default btn-s"
+                onClick={() => changeQuery('')}
+              >
+                Clear
+              </button>
+              <button
+                type="submit"
+                className="btn-primary btn-s"
+                disabled={!hasQuery}
+              >
+                Search
+              </button>
+            </footer>
+          </div>
+        )}
+      </form>
+      {/* Outside the form, as it has a form of its own. */}
+      {searched !== null && (
+        <SearchModal
+          initialText={searched}
+          thisCategory={scope?.filter}
+          onClose={() => setSearched(null)}
+        />
+      )}
+    </>
+  )
+}
+
+const isCategory = (filter: string) => readField(filter, 'category').length > 0

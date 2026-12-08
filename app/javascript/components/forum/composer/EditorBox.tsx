@@ -1,20 +1,13 @@
 import React, { type ReactNode } from 'react'
-import type { ReplyLayout } from '@/utils/forum/reply-layout'
+import { useComposerLayout } from '@/hooks/forum/use-composer-layout'
+import { useMediaQuery } from '@/hooks/use-media-query'
 import { ActionTip } from '../common/ActionTip'
 import { SplitIcon, TabsIcon } from '../icons'
 import { EditorHalves } from './EditorHalves'
 import styles from './EditorBox.module.css'
-import editor from './MarkdownEditor.module.css'
 
-// The preview inside the editor's box.
-export interface EditorPreview {
-  layout: ReplyLayout
-  onLayout: (layout: ReplyLayout) => void
-  // Which tab is open, in the tabs layout and on a narrow screen.
-  showPreview: boolean
-  onShowPreview: (showPreview: boolean) => void
-  content: ReactNode
-}
+// The preview to show in the editor's box.
+export type EditorPreview = ReactNode
 
 const LAYOUTS = [
   { id: 'split', label: 'Side by side', Icon: SplitIcon },
@@ -36,12 +29,18 @@ export function EditorBox({
   preview: EditorPreview
   busy?: boolean
 }) {
-  const { layout, onLayout, showPreview, onShowPreview, content } = preview
+  const { layout, chooseLayout, showPreview, setShowPreview } =
+    useComposerLayout()
+  // A narrow screen always has the tabs (EditorBox.module.css).
+  const isWide = useMediaQuery('(min-width: 960px)')
+  // A hidden preview would still render on every keystroke and ask the server
+  // for its render, so it is only there while it shows.
+  const isPreviewShown = showPreview || (isWide && layout === 'split')
   return (
     <div
-      className={`${editor.editor} ${styles.box} ${
-        layout === 'split' ? styles.split : ''
-      } ${showPreview ? styles.previewing : ''}`}
+      className={`${styles.box} ${layout === 'split' ? styles.split : ''} ${
+        showPreview ? styles.previewing : ''
+      }`}
       aria-busy={busy}
     >
       <div className={styles.bar}>
@@ -52,7 +51,7 @@ export function EditorBox({
               type="button"
               role="tab"
               aria-selected={showPreview === isPreview}
-              onClick={() => onShowPreview(isPreview)}
+              onClick={() => setShowPreview(isPreview)}
             >
               {isPreview ? 'Preview' : 'Markdown'}
             </button>
@@ -66,7 +65,7 @@ export function EditorBox({
                 type="button"
                 aria-label={label}
                 aria-pressed={layout === id}
-                onClick={() => onLayout(id)}
+                onClick={() => chooseLayout(id)}
               >
                 <Icon />
               </button>
@@ -74,7 +73,12 @@ export function EditorBox({
           ))}
         </div>
       </div>
-      <EditorHalves write={children} preview={content} />
+      <EditorHalves
+        write={children}
+        preview={isPreviewShown ? preview : null}
+        isSplit={layout === 'split'}
+        isPreviewing={showPreview}
+      />
     </div>
   )
 }

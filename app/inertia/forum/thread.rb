@@ -20,7 +20,6 @@ class Inertia::Forum::Thread < Inertia::Forum::Page
       thread: computed { ::Forum::SerializeThread.(thread) },
       posts: computed { serialize_posts },
       viewer_state: computed { ::Forum::SerializeThreadViewerState.(thread, posts, user) },
-      participants: computed { ::Forum::SerializeThreadParticipants.(thread) },
       moderation: computed { moderation_props },
       post_number: post_number&.to_i,
       reply_draft: optional { ::Forum::SerializeDraft.(::Forum::Draft.find_by(user:, key: ::Forum::Draft.reply_key(thread))) }

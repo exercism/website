@@ -2,17 +2,16 @@ import React, {
   useRef,
   useState,
   type CSSProperties,
-  type KeyboardEvent,
-  type PointerEvent,
   type ReactNode,
 } from 'react'
+import { useDragResize } from '@/hooks/forum/use-drag-resize'
 import {
   clampWriteWidth,
   DEFAULT_WRITE_WIDTH,
   loadWriteWidth,
   saveWriteWidth,
-} from '@/utils/forum/reply-layout'
-import styles from './EditorBox.module.css'
+} from '@/utils/forum/composer-layout'
+import styles from './EditorHalves.module.css'
 
 const KEYBOARD_STEP = 5
 
@@ -23,56 +22,57 @@ const KEYBOARD_STEP = 5
 export function EditorHalves({
   write,
   preview,
+  isSplit,
+  isPreviewing,
 }: {
   write: ReactNode
   preview: ReactNode
+  // The side-by-side layout, which a narrow screen shows as tabs.
+  isSplit: boolean
+  // The Preview tab is open.
+  isPreviewing: boolean
 }) {
   // The text's share of the width, in percent.
   const [width, setWidth] = useState(loadWriteWidth)
   const root = useRef<HTMLDivElement>(null)
-  const dragging = useRef(false)
 
   const isRtl = () =>
     root.current !== null && getComputedStyle(root.current).direction === 'rtl'
 
-  const change = (next: number) => {
+  const resize = (next: number) => {
     const clamped = clampWriteWidth(next)
     setWidth(clamped)
-    saveWriteWidth(clamped)
+    return clamped
   }
-
-  const handlePointerDown = (event: PointerEvent<HTMLDivElement>) => {
-    event.preventDefault()
-    event.currentTarget.setPointerCapture(event.pointerId)
-    dragging.current = true
-  }
-  const handlePointerMove = (event: PointerEvent<HTMLDivElement>) => {
-    if (!dragging.current || !root.current) {
-      return
-    }
-    const box = root.current.getBoundingClientRect()
-    const fromStart = isRtl()
-      ? box.right - event.clientX
-      : event.clientX - box.left
-    setWidth(clampWriteWidth((fromStart / box.width) * 100))
-  }
-  const handlePointerUp = () => {
-    dragging.current = false
-    saveWriteWidth(width)
-  }
-  const handleKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
-    if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') {
-      return
-    }
-    event.preventDefault()
-    const widens = (event.key === 'ArrowRight') !== isRtl()
-    change(width + (widens ? KEYBOARD_STEP : -KEYBOARD_STEP))
-  }
+  const drag = useDragResize({
+    size: width,
+    resize,
+    save: saveWriteWidth,
+    sizeAt: (event) => {
+      if (!root.current) {
+        return width
+      }
+      const box = root.current.getBoundingClientRect()
+      const fromStart = isRtl()
+        ? box.right - event.clientX
+        : event.clientX - box.left
+      return (fromStart / box.width) * 100
+    },
+    keyStep: (key) => {
+      if (key !== 'ArrowLeft' && key !== 'ArrowRight') {
+        return 0
+      }
+      const widens = (key === 'ArrowRight') !== isRtl()
+      return widens ? KEYBOARD_STEP : -KEYBOARD_STEP
+    },
+  })
 
   return (
     <div
       ref={root}
-      className={styles.halves}
+      className={`${styles.halves} ${isSplit ? styles.split : ''} ${
+        isPreviewing ? styles.previewing : ''
+      }`}
       style={{ '--write-width': `${width}%` } as CSSProperties}
     >
       <div className={styles.write}>{write}</div>
@@ -83,12 +83,8 @@ export function EditorHalves({
         aria-label="Resize the preview"
         aria-valuenow={Math.round(width)}
         tabIndex={0}
-        onPointerDown={handlePointerDown}
-        onPointerMove={handlePointerMove}
-        onPointerUp={handlePointerUp}
-        onPointerCancel={handlePointerUp}
-        onDoubleClick={() => change(DEFAULT_WRITE_WIDTH)}
-        onKeyDown={handleKeyDown}
+        {...drag}
+        onDoubleClick={() => saveWriteWidth(resize(DEFAULT_WRITE_WIDTH))}
       />
       <div className={styles.preview}>{preview}</div>
     </div>

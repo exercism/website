@@ -4,7 +4,7 @@ import type { ForumPost, ForumThread } from '@/components/forum/types'
 import { pluralize } from '@/utils/forum/format'
 import { isHiddenPost } from '@/utils/forum/hidden-post'
 import { userOrDeleted } from '@/utils/forum/users'
-import { fromNow } from '@/utils/time'
+import { RelativeTime } from '../common/RelativeTime'
 import styles from './ThreadTimeline.module.css'
 
 /**
@@ -66,15 +66,7 @@ function Person({
       <Avatar src={avatarUrl} className={styles.avatar} />
       <span className={styles.text}>
         <strong>{handle}</strong> {did}
-        {/* The text depends on the current time, so the browser's can differ
-            from the server's. */}
-        <time
-          dateTime={at}
-          title={new Date(at).toUTCString()}
-          suppressHydrationWarning
-        >
-          {fromNow(at)}
-        </time>
+        <RelativeTime iso={at} long />
       </span>
     </li>
   )

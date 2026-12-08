@@ -1,5 +1,5 @@
 import React from 'react'
-import { fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { AnswerTag } from '@/components/forum/post/AnswerTag'
 import { PostActions } from '@/components/forum/post/PostActions'
 import {
@@ -27,13 +27,16 @@ jest.mock('@/hooks/forum/thread-page-updates', () => ({
   useThreadPageUpdates: () => mockThreadPage,
 }))
 jest.mock('@/utils/forum/api', () => ({
-  ForumRequestError: class extends Error {},
+  ForumRequestError: jest.requireActual('@/utils/forum/errors')
+    .ForumRequestError,
   markResolution: jest.fn(),
   unmarkResolution: jest.fn(),
   deletePost: jest.fn(),
   deleteThread: jest.fn(),
 }))
-jest.mock('@/utils/copyToClipboard', () => ({ copyToClipboard: jest.fn() }))
+jest.mock('@/utils/copyToClipboard', () => ({
+  copyToClipboard: jest.fn(async () => true),
+}))
 jest.mock('@/utils/forum/report-error', () => ({ reportError: jest.fn() }))
 jest.mock('@/hooks/forum/use-viewer', () => ({
   useViewer: () => ({ handle: 'iHiD' }),
@@ -43,12 +46,14 @@ jest.mock('@/components/forum/composer/MarkdownEditor', () => ({
   preloadMarkdownEditor: jest.fn(),
 }))
 jest.mock('@/components/forum/post/FlagButton', () => ({
-  FlagButton: () => null,
+  FlagButton: () => <span data-testid="flag" />,
 }))
 jest.mock('@/components/forum/post/LikeButton', () => ({
-  LikeButton: () => null,
+  LikeButton: ({ countOnly }: { countOnly?: boolean }) => (
+    <span data-testid="like" data-count-only={countOnly} />
+  ),
 }))
-jest.mock('@/components/forum/thread/ReplyLink', () => ({
+jest.mock('@/components/forum/post/ReplyLink', () => ({
   ReplyLink: ({ children }: { children: React.ReactNode }) => (
     <a href="/reply">{children}</a>
   ),
@@ -168,6 +173,35 @@ describe('PostActions', () => {
     expect(await screen.findByText('Link copied!')).toBeInTheDocument()
     expect(copyToClipboard).toHaveBeenCalledWith(
       'http://localhost/forum/t/welcome/71/5'
+    )
+  })
+
+  it('says nothing when the link could not be copied', async () => {
+    ;(copyToClipboard as jest.Mock).mockResolvedValueOnce(false)
+    render(<PostActions post={post} thread={thread} viewerState={null} />)
+
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Copy a link to this post' })
+    )
+    await act(() => (copyToClipboard as jest.Mock).mock.results[0].value)
+
+    expect(copyToClipboard).toHaveBeenCalled()
+    expect(screen.queryByText('Link copied!')).not.toBeInTheDocument()
+  })
+
+  it('shows only the likes, and no flag, in a deleted thread', () => {
+    render(
+      <PostActions
+        post={post}
+        thread={{ ...thread, isDeleted: true }}
+        viewerState={viewerState}
+      />
+    )
+
+    expect(screen.queryByTestId('flag')).not.toBeInTheDocument()
+    expect(screen.getByTestId('like')).toHaveAttribute(
+      'data-count-only',
+      'true'
     )
   })
 

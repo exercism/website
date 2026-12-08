@@ -37,7 +37,7 @@ export function MentionMenu({
             className={`${styles.option} ${
               index === activeIndex ? styles.active : ''
             }`}
-            // Choosing with the mouse must not move focus out of the textarea.
+            // Choosing with the mouse must not move focus out of the editor.
             onMouseDown={(event) => {
               event.preventDefault()
               onChoose(user)

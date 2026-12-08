@@ -1,0 +1,162 @@
+import React from 'react'
+import { fireEvent, render, screen } from '@testing-library/react'
+import { router } from '@inertiajs/react'
+import { ThreadFilterMenu } from '@/components/forum/threads/ThreadFilterMenu'
+import type { MineFilter as Mine, ThreadStatus } from '@/components/forum/types'
+
+jest.mock('@inertiajs/react', () => ({ router: { get: jest.fn() } }))
+
+// The list's URL with both the user's own choices and the status.
+const statusHref = (mine: Mine[], status: ThreadStatus | null) =>
+  `/forum?mine=${mine.join(',')}&status=${status ?? ''}`
+
+const visited = () => (router.get as jest.Mock).mock.calls.map(([href]) => href)
+
+describe('ThreadFilterMenu', () => {
+  beforeEach(() => (router.get as jest.Mock).mockClear())
+
+  const hrefFor = (selected: string[]) => `/forum?mine=${selected.join(',')}`
+
+  const openMenu = () =>
+    fireEvent.click(screen.getByRole('button', { name: /Filter/ }))
+
+  it('turns a choice on, keeping the others', () => {
+    render(
+      <ThreadFilterMenu
+        selected={['started']}
+        status={null}
+        hrefFor={hrefFor}
+      />
+    )
+
+    openMenu()
+    fireEvent.click(screen.getByRole('checkbox', { name: "I'm watching" }))
+
+    expect(router.get).toHaveBeenCalledWith(
+      '/forum?mine=started,watching',
+      {},
+      expect.objectContaining({ preserveState: true })
+    )
+  })
+
+  it('turns a choice off', () => {
+    render(
+      <ThreadFilterMenu
+        selected={['started', 'watching']}
+        status={null}
+        hrefFor={hrefFor}
+      />
+    )
+
+    openMenu()
+    const started = screen.getByRole('checkbox', { name: 'Started by me' })
+    expect(started).toBeChecked()
+    fireEvent.click(started)
+
+    expect(router.get).toHaveBeenLastCalledWith(
+      '/forum?mine=watching',
+      {},
+      expect.anything()
+    )
+  })
+
+  it('says how many are on, and clears them', () => {
+    render(
+      <ThreadFilterMenu
+        selected={['started', 'watching']}
+        status={null}
+        hrefFor={hrefFor}
+      />
+    )
+
+    expect(screen.getByRole('button', { name: /Filter/ })).toHaveTextContent(
+      '2'
+    )
+    openMenu()
+    fireEvent.click(screen.getByRole('button', { name: 'Clear' }))
+
+    expect(router.get).toHaveBeenLastCalledWith(
+      '/forum?mine=',
+      {},
+      expect.anything()
+    )
+  })
+
+  it('lists solved or unsolved threads, one at a time', () => {
+    render(
+      <ThreadFilterMenu
+        selected={['started']}
+        status="solved"
+        hrefFor={(mine, status) => `/forum?mine=${mine}&status=${status}`}
+      />
+    )
+
+    openMenu()
+    expect(screen.getByRole('checkbox', { name: 'Solved' })).toBeChecked()
+    fireEvent.click(screen.getByRole('checkbox', { name: 'Unsolved' }))
+    expect(router.get).toHaveBeenLastCalledWith(
+      '/forum?mine=started&status=unsolved',
+      {},
+      expect.anything()
+    )
+
+    // Each choice starts from the last one asked for, Unsolved here.
+    fireEvent.click(screen.getByRole('checkbox', { name: 'Solved' }))
+    expect(router.get).toHaveBeenLastCalledWith(
+      '/forum?mine=started&status=solved',
+      {},
+      expect.anything()
+    )
+    fireEvent.click(screen.getByRole('checkbox', { name: 'Solved' }))
+    expect(router.get).toHaveBeenLastCalledWith(
+      '/forum?mine=started&status=null',
+      {},
+      expect.anything()
+    )
+  })
+
+  it('closes on Escape', () => {
+    render(<ThreadFilterMenu selected={[]} status={null} hrefFor={hrefFor} />)
+
+    openMenu()
+    fireEvent.keyDown(document, { key: 'Escape' })
+
+    expect(screen.queryByRole('checkbox')).toBeNull()
+  })
+
+  it('keeps the first of two quick choices', () => {
+    render(
+      <ThreadFilterMenu selected={[]} status={null} hrefFor={statusHref} />
+    )
+    fireEvent.click(screen.getByRole('button', { name: 'Filter' }))
+
+    fireEvent.click(screen.getByLabelText(/Started by me/))
+    fireEvent.click(screen.getByLabelText(/I'm watching/))
+    fireEvent.click(screen.getByLabelText(/^Unsolved/))
+
+    expect(visited()).toEqual([
+      '/forum?mine=started&status=',
+      '/forum?mine=started,watching&status=',
+      '/forum?mine=started,watching&status=unsolved',
+    ])
+  })
+
+  it('starts again from the list once it arrives', () => {
+    const { rerender } = render(
+      <ThreadFilterMenu selected={[]} status={null} hrefFor={statusHref} />
+    )
+    fireEvent.click(screen.getByRole('button', { name: 'Filter' }))
+    fireEvent.click(screen.getByLabelText(/Started by me/))
+
+    rerender(
+      <ThreadFilterMenu
+        selected={['involved']}
+        status="solved"
+        hrefFor={statusHref}
+      />
+    )
+    fireEvent.click(screen.getByLabelText(/I'm watching/))
+
+    expect(visited()[1]).toBe('/forum?mine=involved,watching&status=solved')
+  })
+})

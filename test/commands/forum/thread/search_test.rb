@@ -61,8 +61,6 @@ class Forum::Thread::SearchTest < ActiveSupport::TestCase
     assert_equal [@resolved], Forum::Thread::Search.("lock", category: @ruby).to_a
     assert_empty Forum::Thread::Search.("lock", category: Forum::Category.find(:off_topic)).to_a
     assert_equal [@resolved], Forum::Thread::Search.("lock", track:).to_a
-    assert_equal [@resolved], Forum::Thread::Search.("lock", resolved: true).to_a
-    assert_empty Forum::Thread::Search.("lock", resolved: false).to_a
   end
 
   test "finds nothing for words that Postgres ignores" do

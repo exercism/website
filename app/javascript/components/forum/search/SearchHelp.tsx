@@ -28,6 +28,7 @@ export function SearchHelp() {
   const [open, setOpen] = useState(false)
   const id = useId()
   const root = useRef<HTMLDivElement>(null)
+  const button = useRef<HTMLButtonElement>(null)
 
   useEffect(() => {
     if (!open) {
@@ -37,6 +38,7 @@ export function SearchHelp() {
       if (event instanceof KeyboardEvent) {
         if (event.key === 'Escape') {
           setOpen(false)
+          button.current?.focus()
         }
       } else if (!root.current?.contains(event.target as Node)) {
         setOpen(false)
@@ -53,6 +55,7 @@ export function SearchHelp() {
   return (
     <div className={styles.root} ref={root}>
       <button
+        ref={button}
         type="button"
         className={styles.button}
         aria-expanded={open}

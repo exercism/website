@@ -3,13 +3,14 @@ import type { ThreadsShowProps } from '@/components/forum/types'
 import { THREAD_POSTS_PROPS } from '@/utils/forum/partial-reloads'
 import { threadPath, withPage } from '@/utils/forum/urls'
 import { isHiddenPost } from '@/utils/forum/hidden-post'
+import { canReplyTo, threadRef } from '@/utils/forum/replying'
 import { userOrDeleted } from '@/utils/forum/users'
 import { Pagination } from '../common/Pagination'
 import { ForumColumns } from '../layout/ForumColumns'
 import { Post } from '../post/Post'
 import { QuoteSelection } from './QuoteSelection'
 import { ReadingTracker } from './ReadingTracker'
-import { ReplyLink } from './ReplyLink'
+import { ReplyLink } from '../post/ReplyLink'
 import { ScrollToPost } from './ScrollToPost'
 import { ThreadGlance } from './ThreadGlance'
 import { ThreadHeader } from './ThreadHeader'
@@ -77,17 +78,10 @@ export function ThreadView({
           hrefFor={(page) => withPage(threadPath(thread), page)}
           only={THREAD_POSTS_PROPS}
         />
-        {(viewerState?.canReply ?? (!thread.isClosed && !thread.isDeleted)) && (
+        {canReplyTo(thread, viewerState) && (
           <div className={styles.replyBar}>
             <ReplyLink
-              target={{
-                thread: {
-                  id: thread.id,
-                  slug: thread.slug,
-                  title: thread.title,
-                  author: thread.author,
-                },
-              }}
+              target={{ thread: threadRef(thread) }}
               className="btn-primary btn-s"
             >
               Reply to this thread

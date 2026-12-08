@@ -11,6 +11,16 @@ class API::Forum::Tracks::ExercisesControllerTest < API::BaseTestCase
     assert_equal [{ "slug" => bob.slug, "title" => "Bob" }], response.parsed_body["exercises"]
   end
 
+  test "works for a user who hasn't onboarded" do
+    setup_user(create(:user, :not_onboarded))
+    track = create :track, :random_slug
+    create :practice_exercise, :random_slug, track:, slug: "bob", title: "Bob"
+
+    get api_forum_track_exercises_path(track.slug), headers: @headers, as: :json
+
+    assert_response :ok
+  end
+
   test "lists the track's available exercises by title" do
     setup_user
     track = create :track, :random_slug

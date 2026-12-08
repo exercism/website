@@ -1,5 +1,5 @@
 import React from 'react'
-import { forumLayout } from '@/components/forum/layout/ForumLayout'
+import { ForumLayout } from '@/components/forum/layout/ForumLayout'
 import { SearchView } from '@/components/forum/search/SearchView'
 import type { SearchIndexProps } from '@/components/forum/types'
 import { PageHead } from '@/inertia/PageHead'
@@ -15,4 +15,4 @@ export default function Index(props: SearchIndexProps) {
   )
 }
 
-Index.layout = forumLayout
+Index.layout = ForumLayout

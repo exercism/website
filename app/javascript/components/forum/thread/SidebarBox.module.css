@@ -1,0 +1,25 @@
+/* The boxes beside the thread: "Thread at a glance" (ThreadGlance) and the
+   moderators' controls (ModeratorControls). */
+.box {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    padding: 16px;
+    background: var(--backgroundColorA);
+    border: 1px solid var(--borderColor7);
+    border-radius: 12px;
+
+    @media (min-width: 720px) {
+        padding: 24px 32px;
+    }
+}
+
+.title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 16px;
+    font-weight: 600;
+    line-height: 1.4;
+    color: var(--textColor1);
+}

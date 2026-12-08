@@ -53,6 +53,7 @@ class API::Forum::SearchControllerTest < API::BaseTestCase
 
     assert_response :bad_request
     assert_equal "forum_invalid_date", response.parsed_body.dig("error", "type")
+    assert_equal "Dates must be written as YYYY-MM-DD.", response.parsed_body.dig("error", "message")
   end
 
   test "filters by category and track" do

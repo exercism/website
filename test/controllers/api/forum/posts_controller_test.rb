@@ -309,6 +309,7 @@ class API::Forum::PostsControllerTest < API::BaseTestCase
 
     assert_response :bad_request
     assert_equal "forum_invalid_time", response.parsed_body.dig("error", "type")
+    assert_equal "edited_since must be an ISO 8601 time.", response.parsed_body.dig("error", "message")
   end
 
   test "the feed hides the staff categories and deleted threads from normal users" do

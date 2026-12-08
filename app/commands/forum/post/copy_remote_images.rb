@@ -47,6 +47,8 @@ class Forum::Post::CopyRemoteImages
   rescue Forum::Upload::FetchRemoteImage::Error, ActiveRecord::RecordInvalid => e
     Rails.logger.info("Forum post #{post.id}: could not copy #{url}: #{e.message}")
     nil
+  ensure
+    file&.tempfile&.close!
   end
 
   # Only the image's own address changes: the target of ![](...) or the src of

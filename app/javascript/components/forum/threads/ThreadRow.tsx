@@ -8,8 +8,8 @@ import { formatCount } from '@/utils/forum/format'
 import { threadPath } from '@/utils/forum/urls'
 import { userOrDeleted } from '@/utils/forum/users'
 import { CategoryLabel } from '../categories/CategoryLabel'
+import { TrackLabel } from '../common/TrackLabel'
 import { PinIcon } from '../icons'
-import { TrackLabel } from './TrackLabel'
 import { ThreadStateMarker } from './ThreadStateMarker'
 import styles from './ThreadRow.module.css'
 
@@ -47,7 +47,7 @@ export function ThreadRow({ thread, state }: ThreadRowProps) {
                 <PinIcon />
               </span>
             )}
-            {thread.isClosed && <span className={styles.flag}>Closed</span>}
+            {thread.isClosed && <span className={styles.closed}>Closed</span>}
             <span className={styles.title}>{thread.title}</span>
             <ThreadStateMarker state={state} />
           </div>

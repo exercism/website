@@ -5,6 +5,7 @@ import { isPlainLeftClick } from '@/utils/forum/plain-click'
 import { newThreadPath, type NewThreadDefaults } from '@/utils/forum/urls'
 import { preloadMarkdownEditor } from '../composer/MarkdownEditor'
 import { MessagesIcon } from '../icons'
+import styles from './NewThreadLink.module.css'
 
 /**
  * A link to the new-thread page. A plain click opens the composer over the
@@ -25,13 +26,13 @@ export function NewThreadLink(defaults: NewThreadDefaults) {
   return (
     <a
       href={newThreadPath(defaults)}
-      className="btn-primary btn-s"
+      className={`btn-primary btn-s ${styles.link}`}
       onClick={handleClick}
       // The composer's editor loads while the pointer is on its way.
       onPointerEnter={viewer?.isOnboarded ? preloadMarkdownEditor : undefined}
       onFocus={viewer?.isOnboarded ? preloadMarkdownEditor : undefined}
     >
-      <MessagesIcon className="w-[18px] h-[18px] me-8" />
+      <MessagesIcon className={styles.icon} />
       Start new thread
     </a>
   )

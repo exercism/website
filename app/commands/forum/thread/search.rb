@@ -24,12 +24,12 @@
 # `after` day and stops at the beginning of the `before` day. They limit the
 # match to the posts written in that period, and to titles of threads started
 # in it. A thread whose opening post is outside the period still matches on a
-# later post inside it. `category`, `track` and `resolved` filter the same way
-# as typing them in the search box.
+# later post inside it. `category` and `track` filter the same way as typing
+# them in the search box.
 class Forum::Thread::Search
   include Mandate
 
-  initialize_with :query, category: nil, track: nil, resolved: nil, user: nil, after: nil, before: nil, page: 1, per: Forum::Thread::PER_PAGE
+  initialize_with :query, category: nil, track: nil, user: nil, after: nil, before: nil, page: 1, per: Forum::Thread::PER_PAGE
 
   ORDERS = {
     latest: "forum_threads.last_posted_at DESC, forum_threads.id DESC",
@@ -80,8 +80,8 @@ class Forum::Thread::Search
   def filter_by_track(threads)
     threads = threads.where(track_id: track.id) if track
     if search.tracks.any?
-      ids = Track.where(slug: search.tracks - ["general"]).pluck(:id)
-      ids << nil if search.tracks.include?("general")
+      ids = Track.where(slug: search.tracks - [Forum::GENERAL_SLUG]).pluck(:id)
+      ids << nil if search.tracks.include?(Forum::GENERAL_SLUG)
       threads = threads.where(track_id: ids)
     end
     threads = threads.where(exercise_id: Exercise.where(slug: search.exercises).select(:id)) if search.exercises.any?
@@ -89,10 +89,7 @@ class Forum::Thread::Search
   end
 
   def filter_by_status(threads)
-    statuses = search.statuses
-    statuses += [:resolved] if resolved == true
-    statuses += [:unresolved] if resolved == false
-    statuses.each do |status|
+    search.statuses.each do |status|
       threads = case status
                 when :open then threads.where(closed_at: nil)
                 when :closed then threads.where.not(closed_at: nil)

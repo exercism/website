@@ -24,6 +24,16 @@ class API::Forum::MarkdownControllerTest < API::BaseTestCase
     assert_includes response.parsed_body["html"], '<strong class="mention">@mentioned</strong>'
   end
 
+  test "refuses text longer than a post can be" do
+    setup_user
+
+    post api_forum_markdown_preview_path, params: { content_markdown: "x" * (Forum::Post::MAX_LENGTH + 1) },
+      headers: @headers, as: :json
+
+    assert_response :bad_request
+    assert_equal "forum_preview_too_long", response.parsed_body.dig("error", "type")
+  end
+
   test "has its own allowance, apart from the site-wide limit" do
     setup_user
     Rails.cache.write("rate-limit:#{@current_user.id}", 60)

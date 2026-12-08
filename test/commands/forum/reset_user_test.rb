@@ -1,0 +1,106 @@
+require "test_helper"
+
+# Runs a user with every kind of forum data through both account commands,
+# because foreign keys to users would stop either one if any of it were missed.
+class Forum::ResetUserTest < ActiveSupport::TestCase
+  test "resetting an account moves the user's threads and posts to the ghost user and deletes the rest" do
+    build_forum!
+
+    User::ResetAccount.(@user)
+
+    assert_forum_reset!
+  end
+
+  test "deleting an account moves the user's threads and posts to the ghost user and deletes the rest" do
+    build_forum!
+
+    User::DestroyAccount.(@user)
+
+    refute User.exists?(@user.id)
+    assert_forum_reset!
+  end
+
+  test "keeps a thread's likes_count at zero or more" do
+    create :user, :ghost
+    user = create :user
+    post = create :forum_post
+    Forum::Like.create!(post:, user:)
+
+    Forum::ResetUser.(user)
+
+    assert_equal 0, post.reload.likes_count
+    assert_equal 0, post.thread.reload.likes_count
+  end
+
+  private
+  def build_forum!
+    @ghost = create :user, :ghost
+    @user = create :user
+    @other = create :user
+    category = Forum::Category.find(:off_topic)
+
+    # The user starts a thread, someone replies, and the user posts last.
+    @own_thread = Forum::Thread::Create.(@user, category, "The user's own thread", "Opening post")
+    @own_first_post = @own_thread.first_post
+    @others_reply = Forum::Post::Create.(@own_thread, @other, "A reply")
+    @own_reply = Forum::Post::Create.(@own_thread, @user, "The user's reply")
+    Forum::Post::Update.(@own_first_post, @user, "Opening post, edited")
+
+    # The user replies in someone else's thread, and someone else posts last.
+    @others_thread = Forum::Thread::Create.(@other, category, "Someone else's thread", "Their opening post")
+    @others_first_post = @others_thread.first_post
+    @reply_in_others_thread = Forum::Post::Create.(@others_thread, @user, "The user's reply")
+    @deleted_post = Forum::Post::Create.(@others_thread, @other, "A post deleted later")
+    Forum::Post::Create.(@others_thread, @other, "The last post")
+
+    # Likes by the user, including one on a post deleted later, and one by someone else.
+    Forum::Post::Like.(@others_reply, @user)
+    Forum::Post::Like.(@others_first_post, @user)
+    Forum::Post::Like.(@deleted_post, @user)
+    Forum::Post::Like.(@own_first_post, @other)
+    Forum::Post::Delete.(@deleted_post)
+
+    Forum::Thread::Watch.(@others_thread, @user)
+    Forum::Category::Watch.(category, @user)
+    Forum::Category::Watch.(category, @other)
+    create :forum_draft, user: @user
+    @upload = Forum::Upload::Create.(@user, image_file)
+    @blob = @upload.file.blob
+  end
+
+  def assert_forum_reset!
+    @own_thread.reload
+    assert_equal @ghost.id, @own_thread.user_id
+    assert_equal @ghost.id, @own_thread.last_post_user_id
+    assert_equal 3, @own_thread.posts_count
+    assert_equal 1, @own_thread.likes_count
+    assert_equal [@ghost.id, @other.id, @ghost.id], @own_thread.posts.pluck(:user_id)
+    assert_equal [@ghost.id], @own_first_post.reload.revisions.pluck(:user_id)
+    assert_equal 1, @own_first_post.likes_count
+    assert_equal 0, @others_reply.reload.likes_count
+
+    @others_thread.reload
+    assert_equal @other.id, @others_thread.user_id
+    assert_equal @other.id, @others_thread.last_post_user_id
+    assert_equal 0, @others_thread.likes_count
+    assert_equal @ghost.id, @reply_in_others_thread.reload.user_id
+    assert_equal 0, @others_first_post.reload.likes_count
+    assert_equal 0, @deleted_post.reload.likes_count
+
+    refute Forum::Like.where(user_id: @user.id).exists?
+    assert_equal 1, Forum::Like.count
+    refute Forum::ThreadReading.where(user_id: @user.id).exists?
+    assert Forum::ThreadReading.where(user_id: @other.id).exists?
+    refute Forum::ThreadWatch.where(user_id: @user.id).exists?
+    assert_equal [@other.id], Forum::CategoryWatch.pluck(:user_id)
+    refute Forum::Draft.where(user_id: @user.id).exists?
+
+    refute Forum::Upload.exists?(@upload.id)
+    perform_enqueued_jobs(only: ActiveStorage::PurgeJob)
+    refute ActiveStorage::Blob.exists?(@blob.id)
+  end
+
+  def image_file
+    Rack::Test::UploadedFile.new(Rails.root.join("app", "images", "favicon.png"), "image/png", original_filename: "screenshot.png")
+  end
+end

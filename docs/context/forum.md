@@ -215,6 +215,17 @@ Deleting works as it does on Discourse. Deleting sets `deleted_at`, which is nev
 - `Forum::Post::Delete` takes the post off the thread's `posts_count` and `likes_count`, moves `last_posted_at` and `last_post_user` back to the latest post shown and works out the People column again (`Forum::Thread::UpdatePosters`), and unmarks it if it was the resolution. A deleted thread drops out of its category's `threads_count`.
 - Cloudflare can keep serving a signed-out visitor's copy of a thread for up to ten minutes after something in it is deleted (see Caching).
 
+## Deleting an account
+
+When a user resets or deletes their account, `User::ResetAccount` calls `Forum::ResetUser` (and `User::DestroyAccount` runs `User::ResetAccount` first). It follows how mentoring handles a deleted user, so the conversations still make sense:
+
+- Their threads, posts and post revisions move to the ghost user (`User::GHOST_USER_ID`), and so does `last_post_user_id` on any thread where they posted last. Other people's likes on those posts stay.
+- Their likes are deleted, and each liked post's `likes_count` goes down by one. A thread's `likes_count` goes down only for likes on posts that aren't deleted, because `Forum::Post::Delete` already took a deleted post's likes off its thread.
+- Their thread readings, thread watches, category watches and drafts are deleted.
+- Their uploads are destroyed one by one, so Active Storage purges each stored file in a job. Images from those uploads will stop loading in the posts that embed them, the ghost user's posts included.
+
+Every forum table that refers to a user has a foreign key with no `on_delete`. If a new one is added, `Forum::ResetUser` must clear it too, or deleting an account will fail. `test/commands/forum/reset_user_test.rb` runs a user with every kind of forum data through both commands.
+
 ## Head tags
 
 Every page renders `<PageHead meta={meta} />`. `Inertia::Page` builds `meta`. Each forum page object names itself with `heading`, and `Inertia::Forum::Page` makes the title from it, followed by " | Exercism". The thread list sets its own description, which names the track and exercise of their lists, and the other pages get the site's default. The canonical URL is the page's path without its query string, so `?page=`, `?order=` and the other filters don't make duplicates, and each category's, track's and exercise's list has its own. A thread page also has its breadcrumbs as a schema.org `BreadcrumbList` (`Inertia::Forum::Thread#structured_data`), which `PageHead` writes into a JSON-LD script tag. A page object defines `structured_data` to add one. A thread's canonical URL leaves out the post number. Search has no canonical URL, because its URLs hold whatever a visitor typed.

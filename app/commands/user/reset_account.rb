@@ -13,6 +13,7 @@ class User::ResetAccount
 
     reset_tracks!
     reset_mentoring!
+    Forum::ResetUser.(user)
     reset_associations!
     reset_badges!
     reassign_to_ghost!

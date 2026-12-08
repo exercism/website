@@ -1,11 +1,9 @@
 import React, { useEffect, useState } from 'react'
-import toast from 'react-hot-toast'
 import type { ForumPost } from '@/components/forum/types'
+import { useForumWrite } from '@/hooks/forum/use-forum-write'
 import { useThreadPageUpdates } from '@/hooks/forum/thread-page-updates'
 import { useViewer } from '@/hooks/forum/use-viewer'
 import { likePost, unlikePost } from '@/utils/forum/api'
-import { ForumRequestError, refusalMessage } from '@/utils/forum/errors'
-import { reportError } from '@/utils/forum/report-error'
 import { goToSignIn } from '@/utils/forum/sign-in'
 import { HeartIcon } from '../icons'
 import styles from './PostActions.module.css'
@@ -22,7 +20,7 @@ export function LikeButton({
   const threadPage = useThreadPageUpdates()
   const [liked, setLiked] = useState(isLiked)
   const [count, setCount] = useState(post.likesCount)
-  const [busy, setBusy] = useState(false)
+  const { run } = useForumWrite()
   // Plays the heart's animation. Only a click sets it, so a post that was
   // already liked doesn't animate when the page loads.
   const [justLiked, setJustLiked] = useState(false)
@@ -57,26 +55,20 @@ export function LikeButton({
       goToSignIn()
       return
     }
-    if (busy) {
-      return
-    }
-    setBusy(true)
-    setJustLiked(!liked)
-    show(!liked, count + (liked ? -1 : 1))
-    try {
-      show(!liked, liked ? await unlikePost(post.id) : await likePost(post.id))
-    } catch (error) {
-      setJustLiked(false)
-      show(liked, count)
-      if (!(error instanceof ForumRequestError)) {
-        reportError(error)
+    await run(async () => {
+      setJustLiked(!liked)
+      show(!liked, count + (liked ? -1 : 1))
+      try {
+        show(
+          !liked,
+          liked ? await unlikePost(post.id) : await likePost(post.id)
+        )
+      } catch (error) {
+        setJustLiked(false)
+        show(liked, count)
+        throw error
       }
-      toast.error(
-        refusalMessage(error, "We couldn't save your like. Please try again.")
-      )
-    } finally {
-      setBusy(false)
-    }
+    }, "We couldn't save your like. Please try again.")
   }
 
   return (

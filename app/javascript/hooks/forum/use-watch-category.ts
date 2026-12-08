@@ -1,23 +1,16 @@
-import { useState } from 'react'
 import { router } from '@inertiajs/react'
-import toast from 'react-hot-toast'
 import type { ThreadsIndexProps } from '@/components/forum/types'
+import { useForumWrite } from '@/hooks/forum/use-forum-write'
 import { unwatchCategory, watchCategory } from '@/utils/forum/api'
-import { ForumRequestError, refusalMessage } from '@/utils/forum/errors'
-import { reportError } from '@/utils/forum/report-error'
 
 // Watches the category, or stops, and updates the list's
 // categoryViewerState. If the browser has moved to another category's list by
 // the time the API answers, the page stays as it is.
 export function useWatchCategory(categoryId: string, isWatching: boolean) {
-  const [busy, setBusy] = useState(false)
+  const { busy, run } = useForumWrite()
 
-  const toggle = async () => {
-    if (busy) {
-      return
-    }
-    setBusy(true)
-    try {
+  const toggle = () =>
+    run(async () => {
       const watching = isWatching
         ? await unwatchCategory(categoryId)
         : await watchCategory(categoryId)
@@ -27,17 +20,7 @@ export function useWatchCategory(categoryId: string, isWatching: boolean) {
         props: (current: Record<string, unknown>) =>
           withCategoryWatchChanged(current, categoryId, watching),
       })
-    } catch (error) {
-      if (!(error instanceof ForumRequestError)) {
-        reportError(error)
-      }
-      toast.error(
-        refusalMessage(error, "We couldn't change that. Please try again.")
-      )
-    } finally {
-      setBusy(false)
-    }
-  }
+    }, "We couldn't change that. Please try again.")
 
   return { busy, toggle }
 }

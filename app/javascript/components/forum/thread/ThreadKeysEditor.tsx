@@ -1,12 +1,7 @@
-import React, { useState } from 'react'
-import toast from 'react-hot-toast'
+import React from 'react'
+import { useForumWrite } from '@/hooks/forum/use-forum-write'
 import { useThreadPageUpdates } from '@/hooks/forum/thread-page-updates'
-import {
-  ForumRequestError,
-  updateThreadKeys,
-  type ThreadKeysChange,
-} from '@/utils/forum/api'
-import { reportError } from '@/utils/forum/report-error'
+import { updateThreadKeys, type ThreadKeysChange } from '@/utils/forum/api'
 import type {
   ForumCategory,
   ForumThread,
@@ -37,24 +32,13 @@ export function ThreadKeysEditor({
   moderation: Moderation
 }) {
   const threadPage = useThreadPageUpdates()
-  const [busy, setBusy] = useState(false)
+  const { busy, run } = useForumWrite()
 
-  const save = async (change: ThreadKeysChange) => {
-    setBusy(true)
-    try {
+  const save = (change: ThreadKeysChange) =>
+    run(async () => {
       const { thread: changed } = await updateThreadKeys(thread.id, change)
       threadPage.threadChanged(changed)
-    } catch (error) {
-      if (error instanceof ForumRequestError) {
-        toast.error(error.message)
-      } else {
-        reportError(error)
-        toast.error("We couldn't save that. Please try again.")
-      }
-    } finally {
-      setBusy(false)
-    }
-  }
+    }, "We couldn't save that. Please try again.")
 
   return (
     <>

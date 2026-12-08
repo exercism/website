@@ -12,7 +12,7 @@ import type {
   ForumDraft,
   ForumUser,
 } from '@/components/forum/types'
-import { createThread, updatePost } from '@/utils/forum/api'
+import { createPost, createThread, updatePost } from '@/utils/forum/api'
 import { LoggedOutError } from '@/utils/forum/errors'
 
 jest.mock('@inertiajs/react', () => ({ router: { visit: jest.fn() } }))
@@ -34,17 +34,18 @@ jest.mock('@/components/forum/composer/MarkdownEditor', () => ({
 jest.mock('@/components/forum/composer/MarkdownPreview', () => ({
   MarkdownPreview: () => null,
 }))
+const mockDiscard = jest.fn()
 jest.mock('@/hooks/forum/use-draft', () => ({
   useDraft: () => ({
     status: 'idle',
     update: jest.fn(),
     hold: jest.fn(),
     release: jest.fn(),
-    discard: jest.fn(),
+    discard: mockDiscard,
   }),
 }))
 jest.mock('@/hooks/forum/thread-page-updates', () => ({
-  useThreadPageUpdates: () => ({}),
+  useThreadPageUpdates: () => ({ postAdded: jest.fn() }),
 }))
 jest.mock('@/hooks/forum/use-track-exercises', () => ({
   useTrackExercises: (slug: string | null) =>
@@ -58,6 +59,7 @@ jest.mock('@/hooks/forum/use-track-exercises', () => ({
 jest.mock('@/utils/forum/report-error', () => ({ reportError: jest.fn() }))
 jest.mock('@/utils/forum/api', () => ({
   ...jest.requireActual('@/utils/forum/api'),
+  createPost: jest.fn(),
   createThread: jest.fn(),
   updatePost: jest.fn(),
 }))
@@ -234,6 +236,29 @@ describe('Composer reply heading', () => {
     )
 
     expect(screen.getByLabelText('Content')).toHaveValue('@maria ')
+  })
+
+  it('keeps the button disabled after the reply is posted', async () => {
+    ;(createPost as jest.Mock).mockResolvedValue({ post: { id: 9 } })
+    render(
+      <Composer
+        target={{ kind: 'reply', thread }}
+        variant="standalone"
+        onClose={jest.fn()}
+      />
+    )
+    fireEvent.change(screen.getByLabelText('Content'), {
+      target: { value: '@maria Thanks' },
+    })
+    fireEvent.click(screen.getByRole('button', { name: 'Post reply' }))
+    await waitFor(() => expect(createPost).toHaveBeenCalledTimes(1))
+    // The publish has finished once the draft is deleted.
+    await waitFor(() => expect(mockDiscard).toHaveBeenCalled())
+
+    const button = screen.getByRole('button', { name: 'Posting…' })
+    expect(button).toBeDisabled()
+    fireEvent.click(button)
+    expect(createPost).toHaveBeenCalledTimes(1)
   })
 
   it('names the author of the post being replied to', () => {

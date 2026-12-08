@@ -221,7 +221,8 @@ export function Composer({
       }
       return
     }
-    setProcessing(false)
+    // The button stays disabled, so the post can't be sent twice while the
+    // page that shows it loads.
     draft.discard()
     onPublished?.()
   }

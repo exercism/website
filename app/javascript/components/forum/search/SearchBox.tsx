@@ -4,6 +4,7 @@ import React, {
   useRef,
   useState,
   type KeyboardEvent,
+  type Ref,
 } from 'react'
 import type { QuickSearchResult } from '@/components/forum/types'
 import { fetchQuickSearch } from '@/utils/forum/api'
@@ -38,6 +39,8 @@ interface SearchBoxProps extends Search {
   // The filters' fields, which the parent shows.
   showFilters: boolean
   onShowFilters: (show: boolean) => void
+  // The button that shows the filters, so the parent can focus it again.
+  filtersButtonRef?: Ref<HTMLButtonElement>
   // Slides a bar along the bottom of the box.
   searching?: boolean
 }
@@ -62,6 +65,7 @@ export function SearchBox({
   onClear,
   showFilters,
   onShowFilters,
+  filtersButtonRef,
   searching = false,
 }: SearchBoxProps) {
   const startedFilter = STARTED_FILTER.exec(text)?.[1]
@@ -198,6 +202,7 @@ export function SearchBox({
             </button>
           )}
           <button
+            ref={filtersButtonRef}
             type="button"
             title="Filters"
             aria-label="Filters"

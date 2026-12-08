@@ -1,4 +1,10 @@
-import React, { useEffect, useRef, useState, type FormEvent } from 'react'
+import React, {
+  useEffect,
+  useRef,
+  useState,
+  type FormEvent,
+  type KeyboardEvent,
+} from 'react'
 import { readField, takeFilters } from '@/utils/forum/search-query'
 import { searchPath } from '@/utils/forum/urls'
 import { FilterFields } from '../search/FilterFields'
@@ -31,6 +37,8 @@ export function QuickSearch({ scope = null }: { scope?: SearchScope | null }) {
   // The search whose results the modal shows.
   const [searched, setSearched] = useState<string | null>(null)
   const root = useRef<HTMLFormElement>(null)
+  const popover = useRef<HTMLDivElement>(null)
+  const filtersButton = useRef<HTMLButtonElement>(null)
 
   useEffect(() => {
     if (!showFilters) {
@@ -56,6 +64,17 @@ export function QuickSearch({ scope = null }: { scope?: SearchScope | null }) {
   }
   const changeQuery = (next: string) => change(takeFilters(next, true))
 
+  // If the focus was in the filters, it goes back to the button that opened them.
+  const handleKeyDown = (event: KeyboardEvent<HTMLFormElement>) => {
+    if (event.key !== 'Escape' || !showFilters) {
+      return
+    }
+    if (popover.current?.contains(document.activeElement)) {
+      filtersButton.current?.focus()
+    }
+    setShowFilters(false)
+  }
+
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
     if (!hasQuery) {
@@ -77,7 +96,7 @@ export function QuickSearch({ scope = null }: { scope?: SearchScope | null }) {
         role="search"
         ref={root}
         onSubmit={handleSubmit}
-        onKeyDown={(event) => event.key === 'Escape' && setShowFilters(false)}
+        onKeyDown={handleKeyDown}
       >
         <SearchBox
           id="forum-search"
@@ -97,9 +116,15 @@ export function QuickSearch({ scope = null }: { scope?: SearchScope | null }) {
           }}
           showFilters={showFilters}
           onShowFilters={setShowFilters}
+          filtersButtonRef={filtersButton}
         />
         {showFilters && (
-          <div className={styles.popover} role="group" aria-label="Filters">
+          <div
+            ref={popover}
+            className={styles.popover}
+            role="group"
+            aria-label="Filters"
+          >
             <div className={styles.fields}>
               <FilterFields value={query} onChange={changeQuery} />
             </div>

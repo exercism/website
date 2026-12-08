@@ -51,6 +51,19 @@ describe('QuickSearch', () => {
   })
   afterEach(() => jest.useRealTimers())
 
+  it('returns the focus to the filters button when Escape closes them', () => {
+    render(<QuickSearch />)
+    const button = screen.getByRole('button', { name: 'Filters' })
+    fireEvent.click(button)
+    const fields = screen.getByLabelText('Fields')
+    fields.focus()
+
+    fireEvent.keyDown(fields, { key: 'Escape' })
+
+    expect(screen.queryByLabelText('Fields')).toBeNull()
+    expect(button).toHaveFocus()
+  })
+
   it('lists nothing for words, and shows the results with Enter', async () => {
     render(<QuickSearch />)
 

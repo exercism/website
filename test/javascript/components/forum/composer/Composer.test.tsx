@@ -215,6 +215,20 @@ describe('Composer reply heading', () => {
     expect(screen.queryByText('A thread')).toBeNull()
   })
 
+  it('is a second-level heading in the dock, under the thread’s title', () => {
+    render(
+      <Composer
+        target={{ kind: 'reply', thread }}
+        variant="docked"
+        onClose={jest.fn()}
+      />
+    )
+
+    expect(
+      screen.getByRole('heading', { name: 'Reply to maria', level: 2 })
+    ).toBeInTheDocument()
+  })
+
   it('starts with their @handle, which is not enough to post', () => {
     render(<Composer target={{ kind: 'reply', thread }} onClose={jest.fn()} />)
 

@@ -234,6 +234,8 @@ export function Composer({
   // in place of the X. Closing keeps the draft.
   const isPage = variant === 'standalone'
   const isDock = variant === 'docked'
+  // The dock sits on the thread page, which has its own h1.
+  const Heading = isDock ? 'h2' : 'h1'
   const submitButton = (
     <button
       type="submit"
@@ -251,7 +253,7 @@ export function Composer({
     >
       <header className={styles.header}>
         <div className={styles.heading}>
-          <h1 className={styles.title}>{headingFor(target)}</h1>
+          <Heading className={styles.title}>{headingFor(target)}</Heading>
         </div>
         <div className={styles.headerActions}>
           {variant !== 'modal' && <DraftIndicator status={draft.status} />}

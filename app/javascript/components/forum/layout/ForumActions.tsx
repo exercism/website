@@ -1,11 +1,11 @@
 import React from 'react'
 import { usePage } from '@inertiajs/react'
 import type { ForumCategory, ForumExercise } from '@/components/forum/types'
+import { useSearchScope } from '@/hooks/forum/use-search-scope'
 import { useViewer } from '@/hooks/forum/use-viewer'
 import type { NewThreadDefaults } from '@/utils/forum/urls'
 import { NewThreadLink } from './NewThreadLink'
-import { QuickSearch } from './QuickSearch'
-import { useSearchScope } from './use-search-scope'
+import { QuickSearch } from '../search/QuickSearch'
 import styles from './ForumActions.module.css'
 
 // The search box and the button to start a thread, in the breadcrumbs' row.

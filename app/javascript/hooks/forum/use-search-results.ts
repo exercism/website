@@ -1,32 +1,7 @@
 import { useRef, useState } from 'react'
-import type {
-  ForumSearchResult,
-  SearchIndexProps,
-} from '@/components/forum/types'
+import type { ForumSearchResult } from '@/components/forum/types'
+import { OutdatedPageError, fetchSearchProps } from '@/utils/forum/search-props'
 import { searchPath, withPage } from '@/utils/forum/urls'
-
-// The search page's props, asked for as an Inertia partial reload does, so that
-// the modal can show them over any page.
-export async function fetchSearchProps<K extends keyof SearchIndexProps>(
-  path: string,
-  only: K[],
-  version: string | null
-): Promise<Pick<SearchIndexProps, K>> {
-  const response = await fetch(path, {
-    headers: {
-      Accept: 'application/json',
-      'X-Requested-With': 'XMLHttpRequest',
-      'X-Inertia': 'true',
-      'X-Inertia-Version': version ?? '',
-      'X-Inertia-Partial-Component': 'Forum/Search/Index',
-      'X-Inertia-Partial-Data': only.join(','),
-    },
-  })
-  if (!response.ok) {
-    throw new Error(`The search failed to load: ${response.status}`)
-  }
-  return (await response.json()).props
-}
 
 export interface SearchState {
   // What was searched for.
@@ -79,12 +54,19 @@ export function useSearchResults(version: string | null) {
           failed: false,
         }))
       })
-      .catch(() => {
-        if (request === latest.current) {
-          setState(
-            (current) => current && { ...current, loading: false, failed: true }
-          )
+      .catch((error) => {
+        if (request !== latest.current) {
+          return
         }
+        // Trying again would fail the same way, so the search page loads in
+        // full with the search.
+        if (error instanceof OutdatedPageError) {
+          window.location.assign(searchPath({ q }))
+          return
+        }
+        setState(
+          (current) => current && { ...current, loading: false, failed: true }
+        )
       })
   }
 

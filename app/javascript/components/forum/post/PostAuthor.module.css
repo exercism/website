@@ -1,0 +1,23 @@
+.avatar {
+    display: block;
+}
+
+.handle {
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--textColor1);
+
+    &:is(a):hover {
+        color: var(--colorPurpleToBrightPurple);
+    }
+}
+
+/* In a deleted post (Post.module.css), the avatar is faded and the name's link
+   looks the same on hover. */
+[data-post-deleted] > .avatar {
+    opacity: 0.6;
+}
+
+[data-post-deleted] .handle:hover {
+    color: var(--textColor1) !important;
+}

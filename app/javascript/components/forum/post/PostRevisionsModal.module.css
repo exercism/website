@@ -28,33 +28,3 @@
         text-decoration: underline;
     }
 }
-
-.header {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-}
-
-.byline {
-    font-size: 14px;
-    color: var(--textColor6);
-
-    strong {
-        font-weight: 600;
-        color: var(--textColor1);
-    }
-}
-
-.stepper {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-}
-
-.position {
-    font-size: 13px;
-    color: var(--textColor5);
-    white-space: nowrap;
-}

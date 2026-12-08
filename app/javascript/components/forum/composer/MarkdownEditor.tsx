@@ -9,6 +9,9 @@ import type { MarkdownEditorProps } from './CodeMirrorEditor'
 import { EditorBox } from './EditorBox'
 import { EditorToolbar } from './EditorToolbar'
 import { loadPreviewRenderer } from './MarkdownPreview'
+import box from './EditorBox.module.css'
+// The frame lays the text out where the editor will show it.
+import editor from './CodeMirrorEditor.module.css'
 import styles from './MarkdownEditor.module.css'
 
 export type { MarkdownEditorProps }
@@ -81,8 +84,8 @@ function EditorFrame({ value, placeholder, preview }: MarkdownEditorProps) {
         />
       }
     >
-      <div className={styles.inputWrap}>
-        <div className={`${styles.host} ${styles.loading}`}>
+      <div className={editor.inputWrap}>
+        <div className={`${editor.host} ${styles.loading}`}>
           {value ? (
             <p className={styles.loadingText}>{value}</p>
           ) : (
@@ -113,8 +116,8 @@ class LoadErrorBoundary extends Component<BoundaryProps, { failed: boolean }> {
       return this.props.children
     }
     return (
-      <div className={styles.editor}>
-        <div className={`${styles.host} ${styles.loading}`}>
+      <div className={box.box}>
+        <div className={`${editor.host} ${styles.loading}`}>
           <p className={styles.loadError} role="alert">
             The editor didn&apos;t load.{' '}
             <button type="button" onClick={this.props.onRetry}>

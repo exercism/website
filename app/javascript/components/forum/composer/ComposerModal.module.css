@@ -1,6 +1,6 @@
-/* In the new design's dialog style, like DeleteModal: 16px corners, a deep soft
-   shadow and a dimmed page behind. On a phone it fills the screen. These repeat
-   their class to win over the site's .c-modal. */
+/* In the new design's dialog style: 16px corners, a deep soft shadow and a
+   dimmed page behind. On a phone it fills the screen. These repeat their class
+   to win over the site's .c-modal. */
 .overlay.overlay.overlay {
     background: rgba(19, 11, 67, 0.45);
 }

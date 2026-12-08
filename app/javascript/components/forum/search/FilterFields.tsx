@@ -1,8 +1,8 @@
-import React, { useEffect, useState } from 'react'
+import React, { useEffect, useRef, useState } from 'react'
 import { usePage } from '@inertiajs/react'
 import type { SearchIndexProps } from '@/components/forum/types'
-import { fetchSearchProps } from '@/hooks/forum/use-search-results'
 import { useViewer } from '@/hooks/forum/use-viewer'
+import { fetchSearchProps } from '@/utils/forum/search-props'
 import { searchPath } from '@/utils/forum/urls'
 import { LoadingSpinner } from '../common/LoadingSpinner'
 import { AdvancedSearch } from './AdvancedSearch'
@@ -19,7 +19,7 @@ export function FilterFields({
   onChange: (value: string) => void
 }) {
   const signedIn = useViewer() !== null
-  const choices = useFilterChoices(usePage().version)
+  const choices = useFilterChoices(usePage().version, value)
 
   return choices ? (
     <AdvancedSearch
@@ -35,15 +35,23 @@ export function FilterFields({
 }
 
 // The categories and tracks to choose from, which a thread page doesn't have. If
-// they can't load, the browser goes to the search page.
-function useFilterChoices(version: string | null): Choices | null {
+// they can't load, the browser goes to the search page, with the search so far.
+function useFilterChoices(version: string | null, q: string): Choices | null {
   const [choices, setChoices] = useState<Choices | null>(null)
+  const latestQ = useRef(q)
+  latestQ.current = q
 
   useEffect(() => {
     let live = true
     fetchSearchProps(searchPath(), ['categories', 'tracks'], version)
       .then((props) => live && setChoices(props))
-      .catch(() => live && window.location.assign(`${searchPath()}#filters`))
+      .catch(
+        () =>
+          live &&
+          window.location.assign(
+            `${searchPath({ q: latestQ.current.trim() })}#filters`
+          )
+      )
     return () => {
       live = false
     }

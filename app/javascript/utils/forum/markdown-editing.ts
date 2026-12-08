@@ -1,7 +1,7 @@
 /**
  * Pure text operations behind the composer's markdown editor. Each takes the
  * text and the selection, and returns the new text and selection, so the
- * editor only has to apply the result to the textarea.
+ * editor only has to apply the result as one CodeMirror change.
  */
 
 export interface EditResult {
@@ -174,27 +174,6 @@ export function togglePrefix(
     selectionEnd: single
       ? Math.max(lineStart, end + shift)
       : lineStart + changed.length,
-  }
-}
-
-// Adds `prefix` to the start of every line in the selection ("> ", "- ").
-export function prefixLines(
-  text: string,
-  start: number,
-  end: number,
-  prefix: string
-): EditResult {
-  const lineStart = text.lastIndexOf('\n', start - 1) + 1
-  const block = text.slice(lineStart, end)
-  const prefixed = block
-    .split('\n')
-    .map((line) => prefix + line)
-    .join('\n')
-  const newText = text.slice(0, lineStart) + prefixed + text.slice(end)
-  return {
-    text: newText,
-    selectionStart: lineStart,
-    selectionEnd: lineStart + prefixed.length,
   }
 }
 

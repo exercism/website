@@ -277,6 +277,7 @@ class API::Forum::ThreadsControllerTest < API::BaseTestCase
 
     assert_response :bad_request
     assert_equal "forum_invalid_flag", response.parsed_body.dig("error", "type")
+    assert_equal "closed and pinned must be true or false.", response.parsed_body.dig("error", "message")
 
     patch api_forum_thread_path(thread), params: { pinned: nil }, headers: @headers, as: :json
 

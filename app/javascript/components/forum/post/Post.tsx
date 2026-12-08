@@ -1,14 +1,11 @@
 import React from 'react'
 import { Link } from '@inertiajs/react'
-import { Avatar } from '@/components/common/Avatar'
-import { HandleWithFlair } from '@/components/common/HandleWithFlair'
 import { Reputation } from '@/components/common/Reputation'
 import { RelativeTime } from '@/components/forum/common/RelativeTime'
-import { RoleTag, isStaff } from '@/components/forum/common/RoleTag'
+import { RoleTag } from '@/components/forum/common/RoleTag'
 import type {
   ForumPost,
   ForumThread,
-  ForumUser,
   ThreadViewerState,
 } from '@/components/forum/types'
 import { useJustChanged } from '@/hooks/forum/use-just-changed'
@@ -16,11 +13,13 @@ import { THREAD_POSTS_PROPS } from '@/utils/forum/partial-reloads'
 import { threadPath } from '@/utils/forum/urls'
 import { isHiddenPost } from '@/utils/forum/hidden-post'
 import { userOrDeleted } from '@/utils/forum/users'
-import { AnswerBox } from '../thread/AnswerBox'
-import { PostLink } from '../thread/PostLink'
+import { AnswerBox } from './AnswerBox'
+import { PostLink } from './PostLink'
 import { AnswerTag, UnmarkedTag } from './AnswerTag'
+import { HiddenPostPlaceholder } from './HiddenPostPlaceholder'
 import { MarkdownContent } from './MarkdownContent'
 import { PostActions } from './PostActions'
+import { AuthorAvatar, AuthorName } from './PostAuthor'
 import { PostEditedNote } from './PostEditedNote'
 import styles from './Post.module.css'
 
@@ -68,19 +67,12 @@ export function Post({
       data-post-handle={author.handle}
       data-post-avatar={author.avatarUrl}
       data-post-answer={isResolution || undefined}
+      data-post-deleted={post.isDeleted || undefined}
     >
       <AuthorAvatar author={author} />
       <div className={styles.body}>
         <header className={styles.header}>
-          {author.profileUrl ? (
-            <a href={author.profileUrl} className={styles.handle}>
-              <AuthorHandle author={author} />
-            </a>
-          ) : (
-            <span className={styles.handle}>
-              <AuthorHandle author={author} />
-            </span>
-          )}
+          <AuthorName author={author} />
           {post.author && <Reputation value={post.author.reputation} />}
           <RoleTag user={author} large />
           {post.replyToPostNumber && post.replyToPostNumber > 1 && (
@@ -125,13 +117,7 @@ export function Post({
           html={post.contentHtml}
           answerNumber={thread.resolutionPost?.number}
         />
-        {isOriginal && thread.resolutionPost && (
-          <AnswerBox
-            thread={thread}
-            number={thread.resolutionPost.number}
-            answer={answer}
-          />
-        )}
+        {isOriginal && <AnswerBox thread={thread} answer={answer} />}
         <footer className={styles.footer}>
           <PostEditedNote post={post} />
           {!post.isDeleted && (
@@ -145,53 +131,5 @@ export function Post({
         </footer>
       </div>
     </article>
-  )
-}
-
-// A hidden reply keeps its place, so post numbers and links to it still work. It
-// says nothing about who wrote it.
-function HiddenPostPlaceholder({ post }: { post: ForumPost }) {
-  return (
-    <article
-      id={`post-${post.number}`}
-      className={`${styles.post} ${styles.placeholder}`}
-      data-post-number={post.number}
-      data-post-id={post.id}
-    >
-      <span className={styles.avatar} aria-hidden="true" />
-      <p className={styles.placeholderText}>
-        {post.isBeingChecked
-          ? 'This post is being checked by a moderator'
-          : 'This post was deleted by its author'}
-      </p>
-    </article>
-  )
-}
-
-function AuthorHandle({ author }: { author: ForumUser }) {
-  // Staff have a tag beside their name in place of the icon.
-  if (!author.flair || isStaff(author)) {
-    return <>{author.handle}</>
-  }
-  return (
-    <HandleWithFlair handle={author.handle} flair={author.flair} size="small" />
-  )
-}
-
-// Users without a public profile have no page to link to.
-function AuthorAvatar({ author }: { author: ForumUser }) {
-  const avatar = <Avatar src={author.avatarUrl} className="w-[44px] h-[44px]" />
-  if (!author.profileUrl) {
-    return <span className={styles.avatar}>{avatar}</span>
-  }
-  return (
-    <a
-      href={author.profileUrl}
-      className={styles.avatar}
-      aria-hidden="true"
-      tabIndex={-1}
-    >
-      {avatar}
-    </a>
   )
 }

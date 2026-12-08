@@ -1,5 +1,5 @@
 import React from 'react'
-import { forumLayout } from '@/components/forum/layout/ForumLayout'
+import { ForumLayout } from '@/components/forum/layout/ForumLayout'
 import { ThreadView } from '@/components/forum/thread/ThreadView'
 import type { ThreadsShowProps } from '@/components/forum/types'
 import { PageHead } from '@/inertia/PageHead'
@@ -15,4 +15,4 @@ export default function Show(props: ThreadsShowProps) {
   )
 }
 
-Show.layout = forumLayout
+Show.layout = ForumLayout

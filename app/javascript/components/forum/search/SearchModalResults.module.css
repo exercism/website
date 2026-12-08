@@ -1,0 +1,27 @@
+/* Tall enough that the modal doesn't jump while it searches. */
+.results {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    min-height: min(420px, 50vh);
+}
+
+.count {
+    font-size: 14px;
+    color: var(--textColor6);
+}
+
+.more {
+    align-self: center;
+}
+
+.failed {
+    font-size: 14px;
+    color: var(--textColor5);
+
+    button {
+        font-weight: 600;
+        color: var(--colorPurpleToBrightPurple);
+        text-decoration: underline;
+    }
+}

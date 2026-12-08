@@ -1,7 +1,7 @@
 import React, { useEffect } from 'react'
 import { router } from '@inertiajs/react'
 import { LoadingSpinner } from '@/components/forum/common/LoadingSpinner'
-import { forumLayout } from '@/components/forum/layout/ForumLayout'
+import { ForumLayout } from '@/components/forum/layout/ForumLayout'
 import type { ForumCategory, ThreadsNewProps } from '@/components/forum/types'
 import { useNewThreadModal } from '@/hooks/forum/use-new-thread-modal'
 import { threadListPath } from '@/utils/forum/urls'
@@ -60,4 +60,4 @@ function findCategory(
     .find((category) => category.id === id)
 }
 
-New.layout = forumLayout
+New.layout = ForumLayout

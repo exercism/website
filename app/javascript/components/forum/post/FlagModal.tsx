@@ -1,7 +1,7 @@
 import React, { useState, type FormEvent } from 'react'
 import type { ForumPost } from '@/components/forum/types'
-import { ForumRequestError, reportPost } from '@/utils/forum/api'
-import { reportError } from '@/utils/forum/report-error'
+import { useForumWrite } from '@/hooks/forum/use-forum-write'
+import { reportPost } from '@/utils/forum/api'
 import { PostDialog } from '../common/PostDialog'
 import { FlagIcon } from '../icons'
 import styles from './FlagModal.module.css'
@@ -28,7 +28,7 @@ export function FlagModal({
 }) {
   const [reason, setReason] = useState('')
   const [details, setDetails] = useState('')
-  const [busy, setBusy] = useState(false)
+  const { busy, run } = useForumWrite()
   const [problem, setProblem] = useState<string | null>(null)
   // "Something else" says nothing by itself.
   const needsDetails = reason === OTHER
@@ -39,24 +39,19 @@ export function FlagModal({
     if (busy || !isComplete) {
       return
     }
-    setBusy(true)
     setProblem(null)
-    try {
-      await reportPost(
-        post.id,
-        [reason, details.trim()].filter(Boolean).join(': ')
-      )
-      onFlagged()
-      onClose()
-    } catch (error) {
-      setBusy(false)
-      if (error instanceof ForumRequestError) {
-        setProblem(error.message)
-      } else {
-        reportError(error)
-        setProblem("We couldn't send your flag. Please try again.")
-      }
-    }
+    await run(
+      async () => {
+        await reportPost(
+          post.id,
+          [reason, details.trim()].filter(Boolean).join(': ')
+        )
+        onFlagged()
+        onClose()
+      },
+      "We couldn't send your flag. Please try again.",
+      setProblem
+    )
   }
 
   return (

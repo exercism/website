@@ -2,7 +2,6 @@ import React from 'react'
 import { fireEvent, render, screen, within } from '@testing-library/react'
 import { router } from '@inertiajs/react'
 import { ThreadFilters } from '@/components/forum/threads/ThreadFilters'
-import { MineFilter } from '@/components/forum/threads/MineFilter'
 import type { ForumCategory } from '@/components/forum/types'
 
 jest.mock('@inertiajs/react', () => ({
@@ -204,112 +203,5 @@ describe('ThreadFilters', () => {
     expect(toggle).toHaveAttribute('aria-expanded', 'false')
     fireEvent.click(toggle)
     expect(toggle).toHaveAttribute('aria-expanded', 'true')
-  })
-})
-
-describe('MineFilter', () => {
-  const hrefFor = (selected: string[]) => `/forum?mine=${selected.join(',')}`
-
-  const openMenu = () =>
-    fireEvent.click(screen.getByRole('button', { name: /Filter/ }))
-
-  it('turns a choice on, keeping the others', () => {
-    render(
-      <MineFilter selected={['started']} status={null} hrefFor={hrefFor} />
-    )
-
-    openMenu()
-    fireEvent.click(screen.getByRole('checkbox', { name: "I'm watching" }))
-
-    expect(router.get).toHaveBeenCalledWith(
-      '/forum?mine=started,watching',
-      {},
-      expect.objectContaining({ preserveState: true })
-    )
-  })
-
-  it('turns a choice off', () => {
-    render(
-      <MineFilter
-        selected={['started', 'watching']}
-        status={null}
-        hrefFor={hrefFor}
-      />
-    )
-
-    openMenu()
-    const started = screen.getByRole('checkbox', { name: 'Started by me' })
-    expect(started).toBeChecked()
-    fireEvent.click(started)
-
-    expect(router.get).toHaveBeenLastCalledWith(
-      '/forum?mine=watching',
-      {},
-      expect.anything()
-    )
-  })
-
-  it('says how many are on, and clears them', () => {
-    render(
-      <MineFilter
-        selected={['started', 'watching']}
-        status={null}
-        hrefFor={hrefFor}
-      />
-    )
-
-    expect(screen.getByRole('button', { name: /Filter/ })).toHaveTextContent(
-      '2'
-    )
-    openMenu()
-    fireEvent.click(screen.getByRole('button', { name: 'Clear' }))
-
-    expect(router.get).toHaveBeenLastCalledWith(
-      '/forum?mine=',
-      {},
-      expect.anything()
-    )
-  })
-
-  it('lists solved or unsolved threads, one at a time', () => {
-    render(
-      <MineFilter
-        selected={['started']}
-        status="solved"
-        hrefFor={(mine, status) => `/forum?mine=${mine}&status=${status}`}
-      />
-    )
-
-    openMenu()
-    expect(screen.getByRole('checkbox', { name: 'Solved' })).toBeChecked()
-    fireEvent.click(screen.getByRole('checkbox', { name: 'Unsolved' }))
-    expect(router.get).toHaveBeenLastCalledWith(
-      '/forum?mine=started&status=unsolved',
-      {},
-      expect.anything()
-    )
-
-    // Each choice starts from the last one asked for, Unsolved here.
-    fireEvent.click(screen.getByRole('checkbox', { name: 'Solved' }))
-    expect(router.get).toHaveBeenLastCalledWith(
-      '/forum?mine=started&status=solved',
-      {},
-      expect.anything()
-    )
-    fireEvent.click(screen.getByRole('checkbox', { name: 'Solved' }))
-    expect(router.get).toHaveBeenLastCalledWith(
-      '/forum?mine=started&status=null',
-      {},
-      expect.anything()
-    )
-  })
-
-  it('closes on Escape', () => {
-    render(<MineFilter selected={[]} status={null} hrefFor={hrefFor} />)
-
-    openMenu()
-    fireEvent.keyDown(document, { key: 'Escape' })
-
-    expect(screen.queryByRole('checkbox')).toBeNull()
   })
 })

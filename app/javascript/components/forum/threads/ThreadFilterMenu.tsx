@@ -8,7 +8,7 @@ import {
 import { FunnelIcon } from '../icons'
 import { ActionTip } from '../common/ActionTip'
 import { FilterMenuChoice } from './FilterMenuChoice'
-import styles from './MineFilter.module.css'
+import styles from './ThreadFilterMenu.module.css'
 
 const CHOICES: { id: Mine; label: string }[] = [
   { id: 'started', label: 'Started by me' },
@@ -21,7 +21,7 @@ const STATUSES: { id: ThreadStatus; label: string }[] = [
   { id: 'solved', label: 'Solved' },
 ]
 
-interface MineFilterProps {
+interface ThreadFilterMenuProps {
   selected: Mine[]
   status: ThreadStatus | null
   // The list's URL when a choice is changed, with the other filters kept.
@@ -36,12 +36,12 @@ interface MineFilterProps {
 // to solved or unsolved ones. With more than one of the user's own on, the list
 // shows the threads that match any of them. Solved and Unsolved replace each
 // other. The menu stays open while choices are changed.
-export function MineFilter({
+export function ThreadFilterMenu({
   selected,
   status,
   hrefFor,
   onChoose,
-}: MineFilterProps) {
+}: ThreadFilterMenuProps) {
   const [open, setOpen] = useState(false)
   const root = useRef<HTMLDivElement>(null)
   const button = useRef<HTMLButtonElement>(null)

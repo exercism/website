@@ -4,7 +4,7 @@ import { ForumLayout } from '@/components/forum/layout/ForumLayout'
 import { ForumColumns } from '@/components/forum/layout/ForumColumns'
 import { CategoryWatchToggle } from '@/components/forum/threads/CategoryWatchToggle'
 import { EmptyThreads } from '@/components/forum/threads/EmptyThreads'
-import { MineFilter } from '@/components/forum/threads/MineFilter'
+import { ThreadFilterMenu } from '@/components/forum/threads/ThreadFilterMenu'
 import { ThreadFilters } from '@/components/forum/threads/ThreadFilters'
 import { ThreadList } from '@/components/forum/threads/ThreadList'
 import { ThreadListTabs } from '@/components/forum/threads/ThreadListTabs'
@@ -103,7 +103,7 @@ export default function Index({
                   : (tab) => setChoice({ ...choice, filter: tab })
               }
             />
-            <MineFilter
+            <ThreadFilterMenu
               selected={shown.mine}
               status={status}
               hrefFor={(selected, nextStatus) =>

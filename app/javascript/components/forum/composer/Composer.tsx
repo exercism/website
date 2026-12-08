@@ -25,11 +25,6 @@ import {
   ForumRequestError,
   updatePost,
 } from '@/utils/forum/api'
-import {
-  loadComposerLayout,
-  saveComposerLayout,
-  type ComposerLayout,
-} from '@/utils/forum/composer-layout'
 import { LoggedOutError } from '@/utils/forum/errors'
 import { reportError } from '@/utils/forum/report-error'
 import { threadPath } from '@/utils/forum/urls'
@@ -115,9 +110,6 @@ export function Composer({
     initialData(target, savedDraft)
   )
   const [processing, setProcessing] = useState(false)
-  const [showPreview, setShowPreview] = useState(false)
-  const [layout, setLayout] = useState<ComposerLayout>('split')
-  useEffect(() => setLayout(loadComposerLayout()), [])
   const [problem, setProblem] = useState<Problem | null>(null)
   const draft = useDraft(draftKeyFor(target))
   const threadPage = useThreadPageUpdates()
@@ -358,17 +350,7 @@ export function Composer({
           placeholder={PLACEHOLDER}
           onChange={(value) => setField('contentMarkdown', value)}
           onSubmit={() => handleSubmit()}
-          preview={{
-            layout,
-            onLayout: (next) => {
-              setLayout(next)
-              saveComposerLayout(next)
-              setShowPreview(false)
-            },
-            showPreview,
-            onShowPreview: setShowPreview,
-            content: <MarkdownPreview markdown={content} />,
-          }}
+          preview={<MarkdownPreview markdown={content} />}
         />
       </div>
       {isDock && (

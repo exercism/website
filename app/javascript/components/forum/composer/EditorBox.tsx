@@ -1,20 +1,13 @@
 import React, { type ReactNode } from 'react'
-import type { ComposerLayout } from '@/utils/forum/composer-layout'
+import { useComposerLayout } from '@/hooks/forum/use-composer-layout'
 import { ActionTip } from '../common/ActionTip'
 import { SplitIcon, TabsIcon } from '../icons'
 import { EditorHalves } from './EditorHalves'
 import styles from './EditorBox.module.css'
 import editor from './MarkdownEditor.module.css'
 
-// The preview inside the editor's box.
-export interface EditorPreview {
-  layout: ComposerLayout
-  onLayout: (layout: ComposerLayout) => void
-  // Which tab is open, in the tabs layout and on a narrow screen.
-  showPreview: boolean
-  onShowPreview: (showPreview: boolean) => void
-  content: ReactNode
-}
+// The preview to show in the editor's box.
+export type EditorPreview = ReactNode
 
 const LAYOUTS = [
   { id: 'split', label: 'Side by side', Icon: SplitIcon },
@@ -36,7 +29,8 @@ export function EditorBox({
   preview: EditorPreview
   busy?: boolean
 }) {
-  const { layout, onLayout, showPreview, onShowPreview, content } = preview
+  const { layout, chooseLayout, showPreview, setShowPreview } =
+    useComposerLayout()
   return (
     <div
       className={`${editor.editor} ${styles.box} ${
@@ -52,7 +46,7 @@ export function EditorBox({
               type="button"
               role="tab"
               aria-selected={showPreview === isPreview}
-              onClick={() => onShowPreview(isPreview)}
+              onClick={() => setShowPreview(isPreview)}
             >
               {isPreview ? 'Preview' : 'Markdown'}
             </button>
@@ -66,7 +60,7 @@ export function EditorBox({
                 type="button"
                 aria-label={label}
                 aria-pressed={layout === id}
-                onClick={() => onLayout(id)}
+                onClick={() => chooseLayout(id)}
               >
                 <Icon />
               </button>
@@ -74,7 +68,7 @@ export function EditorBox({
           ))}
         </div>
       </div>
-      <EditorHalves write={children} preview={content} />
+      <EditorHalves write={children} preview={preview} />
     </div>
   )
 }

@@ -18,6 +18,16 @@ class Mentor::DiscussionTest < ActiveSupport::TestCase
     assert_equal request.solution, discussion.solution
   end
 
+  test "student and track set from solution" do
+    track = create :track, :random_slug
+    student = create :user
+    solution = create :practice_solution, user: student, exercise: create(:practice_exercise, track:)
+    discussion = create(:mentor_discussion, solution:)
+
+    assert_equal student.id, discussion.student_id
+    assert_equal track.id, discussion.track_id
+  end
+
   test "scopes and helpers" do
     awaiting_student = create :mentor_discussion, :awaiting_student
     awaiting_mentor = create :mentor_discussion, :awaiting_mentor

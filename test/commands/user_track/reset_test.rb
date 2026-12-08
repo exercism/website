@@ -184,4 +184,22 @@ class UserTrack::ResetTest < ActiveSupport::TestCase
     assert_nothing_raised { pending_request_other_track.reload }
     assert_nothing_raised { cancelled_request_other_track.reload }
   end
+
+  test "moves mentor discussions to the ghost user" do
+    ghost_user = create :user, :ghost
+    user = create :user
+    track = create :track, :random_slug
+    other_track = create :track, :random_slug
+    user_track = create(:user_track, user:, track:)
+    create(:user_track, user:, track: other_track)
+    discussion = create :mentor_discussion,
+      solution: create(:practice_solution, user:, exercise: create(:practice_exercise, track:))
+    other_track_discussion = create :mentor_discussion,
+      solution: create(:practice_solution, user:, exercise: create(:practice_exercise, track: other_track))
+
+    UserTrack::Reset.(user_track)
+
+    assert_equal ghost_user.id, discussion.reload.student_id
+    assert_equal user.id, other_track_discussion.reload.student_id
+  end
 end

@@ -11,15 +11,6 @@
     }
 }
 
-/* On a phone the sidebar comes above the main column. */
-.first .sidebar {
-    order: -1;
-
-    @media (min-width: 960px) {
-        order: 0;
-    }
-}
-
 /* On the left of the main column, and above it on a phone. */
 .start {
     --sidebar-width: 320px;

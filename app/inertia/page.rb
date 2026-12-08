@@ -163,6 +163,14 @@ class Inertia::Page
     -> { page.instance_exec(&block) }
   end
 
+  # A prop left out of every response until a partial reload asks for it by
+  # name, such as reply_draft: optional { serialize(draft) }. As with
+  # computed, the block runs on the page object.
+  def optional(&block)
+    page = self
+    InertiaRails.optional { page.instance_exec(&block) }
+  end
+
   # Every string under a locale scope, as a hash for props. The English strings
   # give the list of keys, and each one goes through t() on its own in the
   # current locale. A key missing from a translation behaves as it does in a

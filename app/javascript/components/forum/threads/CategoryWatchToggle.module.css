@@ -1,0 +1,15 @@
+.toggle {
+    padding: 0 14px 14px;
+}
+
+.switch {
+    width: 100%;
+    justify-content: space-between;
+}
+
+.covered {
+    padding: 0 14px 14px;
+    font-size: 13px;
+    line-height: 1.45;
+    color: var(--textColor6);
+}

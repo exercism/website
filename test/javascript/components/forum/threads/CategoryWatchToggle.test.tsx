@@ -1,0 +1,128 @@
+import React from 'react'
+import { fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { router } from '@inertiajs/react'
+import { CategoryWatchToggle } from '@/components/forum/threads/CategoryWatchToggle'
+import type { ForumCategory } from '@/components/forum/types'
+import { withCategoryWatchChanged } from '@/hooks/forum/use-watch-category'
+import { useViewer } from '@/hooks/forum/use-viewer'
+import { watchCategory } from '@/utils/forum/api'
+import { goToSignIn } from '@/utils/forum/sign-in'
+
+jest.mock('@inertiajs/react', () => ({ router: { replace: jest.fn() } }))
+jest.mock('@/hooks/forum/use-viewer', () => ({ useViewer: jest.fn() }))
+jest.mock('@/utils/forum/api', () => ({
+  watchCategory: jest.fn(),
+  unwatchCategory: jest.fn(),
+}))
+jest.mock('@/utils/forum/sign-in', () => ({ goToSignIn: jest.fn() }))
+jest.mock('react-hot-toast', () => ({ error: jest.fn(), success: jest.fn() }))
+
+function category(
+  id: number,
+  name: string,
+  parentId: number | null = null
+): ForumCategory {
+  return {
+    id,
+    slug: name.toLowerCase(),
+    path: name.toLowerCase(),
+    name,
+    description: null,
+    parentId,
+    threadsCount: 0,
+    isStaffOnly: false,
+    isModeratorsOnlyThreads: false,
+    isTrackSpecific: false,
+  }
+}
+
+const building = category(4, 'Building')
+const website = category(11, 'Website', 4)
+
+describe('CategoryWatchToggle', () => {
+  beforeEach(() => jest.clearAllMocks())
+
+  it('watches the category with the API and updates the page', async () => {
+    ;(useViewer as jest.Mock).mockReturnValue({ handle: 'iHiD' })
+    ;(watchCategory as jest.Mock).mockResolvedValue(true)
+    render(
+      <CategoryWatchToggle
+        category={building}
+        parent={null}
+        viewerState={{ isWatching: false, isWatchingParent: false }}
+      />
+    )
+
+    const toggle = screen.getByRole('switch', { name: 'Watch this category' })
+    expect(toggle).not.toBeChecked()
+    fireEvent.click(toggle)
+
+    await waitFor(() => expect(router.replace).toHaveBeenCalled())
+    expect(watchCategory).toHaveBeenCalledWith(4)
+  })
+
+  it('calls an area an area', () => {
+    ;(useViewer as jest.Mock).mockReturnValue({ handle: 'iHiD' })
+    render(
+      <CategoryWatchToggle
+        category={website}
+        parent={building}
+        viewerState={{ isWatching: true, isWatchingParent: false }}
+      />
+    )
+
+    expect(
+      screen.getByRole('switch', { name: 'Watch this area' })
+    ).toBeChecked()
+  })
+
+  it('says an area is covered when its parent is watched', () => {
+    ;(useViewer as jest.Mock).mockReturnValue({ handle: 'iHiD' })
+    render(
+      <CategoryWatchToggle
+        category={website}
+        parent={building}
+        viewerState={{ isWatching: false, isWatchingParent: true }}
+      />
+    )
+
+    expect(screen.queryByRole('switch')).toBeNull()
+    expect(
+      screen.getByText("You're watching every area of Building.")
+    ).toBeInTheDocument()
+  })
+
+  it('sends a signed-out visitor to sign in', () => {
+    ;(useViewer as jest.Mock).mockReturnValue(null)
+    render(
+      <CategoryWatchToggle
+        category={building}
+        parent={null}
+        viewerState={null}
+      />
+    )
+
+    fireEvent.click(screen.getByRole('switch', { name: 'Watch this category' }))
+
+    expect(goToSignIn).toHaveBeenCalled()
+    expect(watchCategory).not.toHaveBeenCalled()
+  })
+})
+
+describe('withCategoryWatchChanged', () => {
+  const props = {
+    category: building,
+    categoryViewerState: { isWatching: false, isWatchingParent: false },
+  }
+
+  it('sets isWatching on the same category', () => {
+    expect(withCategoryWatchChanged(props, 4, true)).toEqual({
+      ...props,
+      categoryViewerState: { isWatching: true, isWatchingParent: false },
+    })
+  })
+
+  it('leaves another category alone', () => {
+    expect(withCategoryWatchChanged(props, 5, true)).toBe(props)
+  })
+})

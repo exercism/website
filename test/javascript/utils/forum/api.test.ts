@@ -17,7 +17,7 @@ describe('the forum API', () => {
     })
   })
 
-  it('returns camelCase keys, spelling HTML as Rails does for page props', async () => {
+  it('returns camelCase keys, as the page props have them', async () => {
     // sendRequest has already camelized the response with humps.
     mockSendRequest.mockReturnValue({
       fetch: Promise.resolve({
@@ -29,7 +29,7 @@ describe('the forum API', () => {
     const result = await createPost(3, 'Hi', null)
 
     expect(result).toEqual({
-      post: { contentHTML: '<p>Hi</p>', isResolution: false },
+      post: { contentHtml: '<p>Hi</p>', isResolution: false },
       viewerState: { editablePostIds: [1] },
     })
   })

@@ -36,7 +36,7 @@ function postBy(author: Partial<ForumUser>): ForumPost {
       ...author,
     },
     replyToPostNumber: null,
-    contentHTML: '',
+    contentHtml: '',
     createdAt: '2026-11-01T00:00:00Z',
     isResolution: false,
   }
@@ -130,7 +130,7 @@ describe('Original post of a solved thread', () => {
     const answer = {
       ...postBy({ handle: 'kenji' }),
       number: 3,
-      contentHTML: '<p>Use a <code>Hash</code>.</p>',
+      contentHtml: '<p>Use a <code>Hash</code>.</p>',
     }
     render(
       <Post

@@ -20,7 +20,8 @@ class CommunityControllerTest < ActionDispatch::IntegrationTest
     latest = create :forum_thread, title: "The latest thread", last_posted_at: 1.hour.ago, last_post_user: poster
     recent = create :forum_thread, title: "A recent thread", last_posted_at: 2.hours.ago
     create :forum_thread, title: "An older but popular thread", last_posted_at: 3.days.ago, likes_count: 9
-    create :forum_thread, title: "A staff thread", last_posted_at: 1.minute.ago, category: create(:forum_category, :staff_only)
+    create :forum_thread, title: "A moderators' thread", last_posted_at: 1.minute.ago,
+      category: Forum::Category.find(:building_moderators)
     create :forum_thread, title: "A deleted thread", last_posted_at: 1.minute.ago, deleted_at: Time.current
 
     get community_path
@@ -30,7 +31,7 @@ class CommunityControllerTest < ActionDispatch::IntegrationTest
     assert_select "a[href='#{forum_thread_path(recent.slug, recent)}']", text: /A recent thread/
     assert_select "a", text: /Latest post by poster/
     assert_select "a", text: /An older but popular thread/, count: 0
-    assert_select "a", text: /A staff thread/, count: 0
+    assert_select "a", text: /A moderators' thread/, count: 0
     assert_select "a", text: /A deleted thread/, count: 0
   end
 end

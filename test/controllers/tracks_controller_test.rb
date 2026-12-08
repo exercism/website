@@ -70,7 +70,7 @@ class TracksControllerTest < ActionDispatch::IntegrationTest
     assert_response :ok
   end
 
-  test "show: lists the track's forum threads and links to the forum filtered by the track" do
+  test "show: lists the track's forum threads and links to the track's Programming threads" do
     track = create :track, active: true, slug: "ruby"
     create(:hello_world_exercise, track:)
     thread = create(:forum_thread, track: track, title: "Help with Ruby blocks")
@@ -83,7 +83,7 @@ class TracksControllerTest < ActionDispatch::IntegrationTest
 
     assert_response :ok
     assert_select "a[href='#{forum_thread_path(thread.slug, thread)}']", text: /Help with Ruby blocks/
-    assert_select "a[href='#{forum_category_path('using-exercism', track: 'ruby')}']"
+    assert_select "a[href='/forum/programming/ruby']"
     assert_select "a", text: /Unrelated thread/, count: 0
   end
 

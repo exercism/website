@@ -26,9 +26,9 @@ class Forum::Thread::RetrieveForTrackTest < ActiveSupport::TestCase
     assert_empty Forum::Thread::RetrieveForTrack.(track).to_a
   end
 
-  test "has no threads from a staff-only category" do
+  test "has no threads from the Moderators area" do
     track = create :track, slug: "ruby"
-    create :forum_thread, track: track, category: create(:forum_category, :staff_only)
+    create :forum_thread, track: track, category: Forum::Category.find(:building_moderators)
 
     assert_empty Forum::Thread::RetrieveForTrack.(track).to_a
   end

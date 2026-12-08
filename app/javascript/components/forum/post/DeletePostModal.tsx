@@ -1,10 +1,10 @@
 import React from 'react'
 import type { ForumPost } from '@/components/forum/types'
+import { PostDialog } from '../common/PostDialog'
 import { TrashLinesIcon } from '../icons'
-import { PostDialog } from './PostDialog'
-import styles from './PostDialog.module.css'
+import styles from './DeletePostModal.module.css'
 
-interface DeleteModalProps {
+interface DeletePostModalProps {
   open: boolean
   post: ForumPost
   title: string
@@ -15,11 +15,11 @@ interface DeleteModalProps {
 }
 
 // Asks before a post is deleted, and shows which one.
-export function DeleteModal({
+export function DeletePostModal({
   deleteLabel,
   onDelete,
   ...dialog
-}: DeleteModalProps) {
+}: DeletePostModalProps) {
   return (
     <PostDialog
       {...dialog}

@@ -3,7 +3,7 @@ import type { ForumPost, ForumThreadRef } from '@/components/forum/types'
 import { useForumWrite } from '@/hooks/forum/use-forum-write'
 import { useThreadPageUpdates } from '@/hooks/forum/thread-page-updates'
 import { deletePost, deleteThread } from '@/utils/forum/api'
-import { DeleteModal } from '../common/DeleteModal'
+import { DeletePostModal } from './DeletePostModal'
 import { TrashIcon } from '../icons'
 import { ActionTip } from '../common/ActionTip'
 import styles from './PostActions.module.css'
@@ -46,7 +46,7 @@ export function DeletePostButton({
           <TrashIcon className={styles.icon} />
         </button>
       </ActionTip>
-      <DeleteModal
+      <DeletePostModal
         open={confirming}
         post={post}
         onClose={() => setConfirming(false)}

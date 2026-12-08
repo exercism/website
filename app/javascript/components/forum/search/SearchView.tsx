@@ -29,7 +29,7 @@ export function SearchView({
       {results && results.results.length === 0 && (
         <EmptyState
           Icon={SearchIcon}
-          title={`Nothing matched \u201c${query.q}\u201d`}
+          title="No matches found"
           text="Try fewer words or fewer filters."
         />
       )}

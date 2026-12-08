@@ -1,18 +1,27 @@
+.item + .item {
+    border-top: 1px solid var(--borderColor7);
+}
+
 .row {
     display: grid;
     grid-template-columns: 1fr auto auto auto;
     align-items: center;
     gap: 4px 16px;
     padding: 14px 16px;
-    border-bottom: 1px solid var(--borderColor7);
     transition: background-color 0.15s ease-out;
 
-    &:last-child {
-        border-bottom: 0;
+    &:visited .title {
+        color: var(--textColor5);
     }
 
-    &:hover {
+    &:hover,
+    &:focus-visible {
         background: var(--backgroundColorF);
+        outline: none;
+
+        .title {
+            color: var(--colorPurpleToBrightPurple);
+        }
     }
 
     @media (max-width: 719px) {
@@ -55,14 +64,6 @@
     font-size: 16px;
     line-height: 1.25;
     color: var(--textColor1);
-
-    &:hover {
-        color: var(--colorPurpleToBrightPurple);
-    }
-
-    &:visited {
-        color: var(--textColor5);
-    }
 }
 
 .pin {
@@ -132,8 +133,13 @@
     @media (min-width: 720px) {
         text-align: center;
 
+        /* The column's heading says it. Screen readers still read it. */
         .statLabel {
-            display: none;
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            overflow: hidden;
+            clip-path: inset(50%);
         }
     }
 }

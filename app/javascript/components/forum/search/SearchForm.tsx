@@ -32,6 +32,7 @@ export function SearchForm({ categories, tracks, query }: SearchFormProps) {
       setAdvanced(true)
     }
   }, [])
+
   const signedIn = !!useViewer()
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {

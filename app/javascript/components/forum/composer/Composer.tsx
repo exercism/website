@@ -472,7 +472,7 @@ function initialData(
   target: ComposerTarget,
   draft: ForumDraft | null
 ): ComposerData {
-  if (draft) {
+  if (draft && !isEmptyDraft(draft)) {
     return {
       title: draft.title ?? '',
       categoryId: draft.categoryId ?? null,
@@ -498,6 +498,18 @@ function initialData(
         : null,
     contentMarkdown: initialContent(target),
   }
+}
+
+// A draft with nothing in it, such as one saved after the text was deleted,
+// gives way to what the link or the reply starts with.
+function isEmptyDraft(draft: ForumDraft): boolean {
+  return (
+    (draft.title ?? '').trim() === '' &&
+    (draft.contentMarkdown ?? '').trim() === '' &&
+    !draft.categoryId &&
+    !draft.trackSlug &&
+    !draft.exerciseSlug
+  )
 }
 
 // A track slug from a link or an old draft is only used if the track is one the

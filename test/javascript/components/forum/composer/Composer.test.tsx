@@ -7,7 +7,11 @@ import {
   within,
 } from '@testing-library/react'
 import { Composer } from '@/components/forum/composer/Composer'
-import type { ForumCategory, ForumUser } from '@/components/forum/types'
+import type {
+  ForumCategory,
+  ForumDraft,
+  ForumUser,
+} from '@/components/forum/types'
 import { createThread, updatePost } from '@/utils/forum/api'
 import { LoggedOutError } from '@/utils/forum/errors'
 
@@ -97,7 +101,8 @@ function renderComposer(
   extra: Partial<{
     initialTrackSlug: string | null
     initialExerciseSlug: string | null
-  }> = {}
+  }> = {},
+  draft: ForumDraft | null = null
 ) {
   return render(
     <Composer
@@ -108,6 +113,7 @@ function renderComposer(
         initialCategoryId: 'using',
         ...extra,
       }}
+      draft={draft}
       onClose={jest.fn()}
     />
   )
@@ -121,6 +127,25 @@ describe('Composer track and exercise', () => {
 
     expect(trackPicker()).toHaveTextContent('Python')
     expect(exercisePicker()).toHaveTextContent('Bob')
+  })
+
+  it('starts with the link’s track when the draft is empty', () => {
+    renderComposer(
+      { initialTrackSlug: 'python', initialExerciseSlug: 'bob' },
+      { title: ' ', categoryId: null, contentMarkdown: '' }
+    )
+
+    expect(trackPicker()).toHaveTextContent('Python')
+    expect(exercisePicker()).toHaveTextContent('Bob')
+  })
+
+  it('starts with the draft’s choices when it has any', () => {
+    renderComposer(
+      { initialTrackSlug: 'python' },
+      { title: '', trackSlug: 'ruby', contentMarkdown: '' }
+    )
+
+    expect(trackPicker()).toHaveTextContent('Ruby')
   })
 
   it('starts with no track when the link names one that is not offered', () => {
@@ -190,6 +215,18 @@ describe('Composer reply heading', () => {
     expect(screen.getByRole('alert')).toHaveTextContent(
       'Write something before posting.'
     )
+  })
+
+  it('starts with their @handle when the draft is empty', () => {
+    render(
+      <Composer
+        target={{ kind: 'reply', thread }}
+        draft={{ contentMarkdown: '' }}
+        onClose={jest.fn()}
+      />
+    )
+
+    expect(screen.getByLabelText('Content')).toHaveValue('@maria ')
   })
 
   it('names the author of the post being replied to', () => {

@@ -8,8 +8,8 @@ import styles from './PostActions.module.css'
 
 const COPIED_MS = 1800
 
-// Copies the post's URL. The button turns into a green tick for a moment, with
-// "Link copied!" above it.
+// Copies the post's URL. Once it is copied, the button turns into a green tick
+// for a moment, with "Link copied!" above it.
 export function CopyLinkButton({
   post,
   thread,
@@ -28,10 +28,10 @@ export function CopyLinkButton({
   }, [copied])
 
   const copy = async () => {
-    await copyToClipboard(
-      `${window.location.origin}${threadPath(thread, post.number)}`
-    )
-    setCopied(true)
+    const url = `${window.location.origin}${threadPath(thread, post.number)}`
+    if (await copyToClipboard(url)) {
+      setCopied(true)
+    }
   }
 
   return (

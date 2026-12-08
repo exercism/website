@@ -298,8 +298,6 @@ export interface ThreadsShowProps extends ForumPageProps {
   posts: Paginated<ForumPost>
   // Null for a signed-out visitor.
   viewerState: ThreadViewerState | null
-  // The first few people to post in the thread.
-  participants: ForumUser[]
   // For moderators: what the category, track and exercise dropdowns offer.
   moderation: { categories: ForumCategory[]; tracks: ForumTrackOption[] } | null
   // Set for /forum/t/<slug>/<id>/<post number>.

@@ -13,31 +13,17 @@ class Forum::SerializeFeedPost
   private
   def serialize_thread
     thread = post.thread
-    category = thread.category
-
     {
       id: thread.id,
       title: thread.title,
       slug: thread.slug,
-      category: serialize_category(category),
+      category: Forum::SerializeCategoryLabel.(thread.category),
       track_slug: thread.track&.slug,
       exercise_slug: thread.exercise&.slug,
       is_closed: thread.closed?,
       is_pinned: thread.pinned?,
       is_deleted: thread.deleted?,
       url: Exercism::Routes.forum_thread_url(thread.slug, thread)
-    }
-  end
-
-  def serialize_category(category)
-    {
-      id: category.key,
-      slug: category.slug,
-      path: category.path_slug,
-      name: category.name,
-      parent: category.parent && {
-        id: category.parent.key, slug: category.parent.slug, path: category.parent.path_slug, name: category.parent.name
-      }
     }
   end
 end

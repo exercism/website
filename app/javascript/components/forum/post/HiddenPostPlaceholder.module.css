@@ -1,0 +1,22 @@
+/* A dashed outline in place of the post's card (Post.module.css). */
+.placeholder {
+    padding: 12px 16px;
+    border-style: dashed;
+    border-color: var(--borderColor6);
+    background: transparent;
+
+    @media (min-width: 720px) {
+        padding: 12px 24px;
+    }
+}
+
+/* An empty space where the avatar would be. */
+.avatar {
+    display: block;
+}
+
+.placeholderText {
+    font-size: 14px;
+    font-style: italic;
+    color: var(--textColor6);
+}

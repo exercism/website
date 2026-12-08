@@ -5,15 +5,17 @@ class Forum::Post::Update
   initialize_with :post, :user, :content_markdown
 
   def call
-    raise Forum::PostDeletedError if post.deleted?
-    return post if content_markdown == post.content_markdown
+    # The lock reloads the post, so two edits that arrive together each keep
+    # the version they replace.
+    changed = post.with_lock do
+      raise Forum::PostDeletedError if post.deleted?
+      next false if content_markdown == post.content_markdown
 
-    post.with_lock do
       post.revisions.create!(user:, number: post.revisions_count + 1, content_markdown: post.content_markdown)
       post.update!(content_markdown:, edited_at: Time.current, revisions_count: post.revisions_count + 1)
     end
 
-    post.copy_remote_images_later
+    post.copy_remote_images_later if changed
     post
   end
 end

@@ -7,7 +7,7 @@
 class Forum::Thread::BuildSearchPostConditions
   include Mandate
 
-  initialize_with :search, user: nil, with_terms: true
+  initialize_with :search, user: nil
 
   # Markdown image syntax, or an <img> tag written in the post.
   IMAGE = '!\[[^]]*\]\(|<img[ />]'.freeze
@@ -20,7 +20,7 @@ class Forum::Thread::BuildSearchPostConditions
     conditions << sql("forum_posts.content_markdown ~* ?", IMAGE) if search.images
     conditions.concat(personal_conditions)
     conditions.concat(date_conditions)
-    conditions << "forum_posts.search_vector @@ #{Forum.search_query_sql(search.terms)}" if with_terms && search.terms.present?
+    conditions << "forum_posts.search_vector @@ #{Forum.search_query_sql(search.terms)}" if search.terms.present?
     conditions
   end
 

@@ -1,0 +1,60 @@
+.search {
+    position: relative;
+    flex: 1;
+    min-width: 0;
+    max-width: 470px;
+}
+
+/* The filters, under the box, with a point towards their icon. */
+.popover {
+    position: absolute;
+    z-index: 30;
+    inset-inline-start: 0;
+    top: calc(100% + 10px);
+    width: calc(100vw - 32px);
+    background: var(--backgroundColorA);
+    border: 1px solid var(--borderColor7);
+    border-radius: 12px;
+    box-shadow: 0 12px 32px rgba(79, 72, 160, 0.18);
+
+    @media (min-width: 720px) {
+        inset-inline: auto 0;
+        /* A tablet has room for two columns to the left of the button. */
+        width: 440px;
+
+        &::before {
+            content: "";
+            position: absolute;
+            top: -7px;
+            inset-inline-end: 45px;
+            width: 12px;
+            height: 12px;
+            border: 1px solid var(--borderColor7);
+            border-width: 1px 0 0 1px;
+            background: var(--backgroundColorA);
+            transform: rotate(45deg);
+        }
+    }
+
+    @media (min-width: 1000px) {
+        width: 720px;
+    }
+}
+
+.fields {
+    padding: 16px 20px;
+
+    /* With fewer columns it is taller than the screen, so it scrolls. */
+    @media (max-width: 999px) {
+        max-height: calc(100dvh - 260px);
+        overflow-y: auto;
+    }
+}
+
+.footer {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    padding: 12px 20px;
+    border-top: 1px solid var(--borderColor7);
+}

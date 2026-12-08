@@ -1,0 +1,24 @@
+/* The site's primary button, 2px shorter than the 40px search box beside it,
+   because a solid colour looks bigger than an outline. The class is repeated to
+   win over the site's .btn-s. */
+.link.link {
+    height: calc(40px - 2px);
+    font-size: 15px;
+
+    /* Only the icon on a phone, which needs the room for the search box. Screen
+       readers still read the words. */
+    @media (max-width: 479px) {
+        padding-inline: 12px;
+        font-size: 0;
+    }
+}
+
+.icon {
+    width: 18px;
+    height: 18px;
+    margin-inline-end: 8px;
+
+    @media (max-width: 479px) {
+        margin: 0;
+    }
+}

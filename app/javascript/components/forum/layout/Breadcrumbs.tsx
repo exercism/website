@@ -11,18 +11,9 @@ export interface Crumb {
   href: string
 }
 
-export function Breadcrumbs({
-  crumbs,
-  className,
-}: {
-  crumbs: Crumb[]
-  className?: string
-}) {
+export function Breadcrumbs({ crumbs }: { crumbs: Crumb[] }) {
   return (
-    <nav
-      aria-label="Breadcrumb"
-      className={`${styles.breadcrumbs} ${className ?? ''}`}
-    >
+    <nav aria-label="Breadcrumb" className={styles.breadcrumbs}>
       <ol>
         {crumbs.map((crumb, idx) => (
           <li

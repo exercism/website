@@ -1,5 +1,6 @@
 class Forum::Post < ApplicationRecord
   PER_PAGE = 20
+  MAX_LENGTH = 100_000
 
   # Postgres keeps search_vector up to date for the search (see Forum::Thread::Search).
   # Leaving it out stops every query from loading it, and it is as large as the post.
@@ -21,7 +22,7 @@ class Forum::Post < ApplicationRecord
   # placeholders for everyone but moderators.
   scope :visible_to, ->(user) { where(thread_id: Forum::Thread.visible_to(user).select(:id)) }
 
-  validates :content_markdown, presence: true, length: { maximum: 100_000 }
+  validates :content_markdown, presence: true, length: { maximum: MAX_LENGTH }
 
   before_save :render_content_html, if: :content_markdown_changed?
 

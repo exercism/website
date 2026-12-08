@@ -5,7 +5,7 @@ import { searchPath, withPage } from '@/utils/forum/urls'
 import { EmptyState } from '../common/EmptyState'
 import { Pagination } from '../common/Pagination'
 import { SearchIcon } from '../icons'
-import { PageHeading } from '../layout/PageHeading'
+import { PageHeading } from './PageHeading'
 import { SearchForm } from './SearchForm'
 import { SearchResults } from './SearchResults'
 import styles from './SearchView.module.css'
@@ -17,7 +17,7 @@ export function SearchView({
   query,
 }: SearchIndexProps) {
   return (
-    <div className={styles.page}>
+    <div>
       <PageHeading title="Search the forum" />
       <SearchForm categories={categories} tracks={tracks} query={query} />
       {results === null && (

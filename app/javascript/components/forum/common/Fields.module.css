@@ -2,7 +2,8 @@
  * The forum's dropdowns: the website's single-select (.c-single-select), for
  * tracks (TrackPicker) and plain lists (ForumSelect). By default it sizes
  * itself to its text and has a shadow. In the forum it fills its column,
- * cuts long text with an ellipsis, is flat, and is 48px tall, so a row of
+ * cuts long text with an ellipsis and is flat. It is 48px tall, or 40px
+ * inside .compact (below), which every forum dropdown is in, so a row of
  * fields lines up.
  */
 .picker {
@@ -118,9 +119,10 @@
 
 /*
  * For dropdowns inside a card (the category cards and the box beside a thread)
- * or a form (the composer and the search filters). The site's dropdown is sized
- * for a toolbar (48px, with 16px text), which is larger than the text around it. The site's rules for the icons and rows are
- * very specific, so these need !important.
+ * or a form (the composer and the search filters). The site's dropdown is
+ * sized for a toolbar (48px, with 16px text), which is larger than the text
+ * around it. The site's rules for the icons and rows are very specific, so
+ * these need !important.
  */
 .compact {
     .picker :global(.c-single-select) > button {

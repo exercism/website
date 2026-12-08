@@ -1,3 +1,5 @@
+/* Section: The trail */
+
 /* One line of links. If they don't fit, the long ones are cut with an ellipsis. */
 .breadcrumbs {
     min-width: 0;
@@ -47,6 +49,8 @@
     }
 }
 
+/* Section: Links */
+
 .link {
     display: flex;
     align-items: center;
@@ -88,6 +92,8 @@
 .breadcrumbs li:nth-child(2) .link:not(:hover) {
     color: var(--textColor5);
 }
+
+/* Section: Label and back arrow */
 
 .label {
     overflow: hidden;

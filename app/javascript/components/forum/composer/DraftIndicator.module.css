@@ -1,0 +1,78 @@
+/* The status */
+
+/* Whether the draft is saved, beside the composer's buttons. */
+.status {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 13px;
+    color: var(--textColor6);
+    margin-inline-end: 8px;
+}
+
+/* Not saved */
+
+.error {
+    color: var(--forum-red);
+}
+
+/* Saved */
+
+/* Each time the draft is saved, a tick draws itself on a light green background,
+   which then fades away. */
+.saved {
+    /* The height and corners of the small buttons. */
+    height: 32px;
+    padding: 0 12px;
+    border-radius: 5px;
+    animation: draftSaved 2.4s ease-in-out;
+}
+
+.text {
+    display: inline-block;
+    animation: draftText 0.25s ease-out;
+}
+
+.tick {
+    width: 14px;
+    height: 14px;
+    stroke-width: 3;
+    stroke-dasharray: 24;
+    animation: draftTick 0.45s ease-out;
+}
+
+@keyframes draftSaved {
+    0%,
+    60% {
+        background: var(--forum-green-soft);
+    }
+}
+
+@keyframes draftText {
+    from {
+        opacity: 0;
+        transform: translateY(4px);
+    }
+}
+
+@keyframes draftTick {
+    from {
+        /* Negative, so it draws from the left, as a tick is written. */
+        stroke-dashoffset: -24;
+        transform: scale(0.6);
+    }
+
+    60% {
+        transform: scale(1.25);
+    }
+}
+
+/* Reduced motion */
+
+@media (prefers-reduced-motion: reduce) {
+    .saved,
+    .text,
+    .tick {
+        animation: none;
+    }
+}

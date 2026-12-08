@@ -109,6 +109,17 @@ describe('openReplyDock', () => {
       expect(useReplyDock.getState().hasUnsavedEdit).toBe(false)
     })
 
+    it('keeps its unsaved changes when Edit is pressed on it again', () => {
+      openReplyDock({ thread, edit })
+      useReplyDock.setState({ hasUnsavedEdit: true })
+      confirm.mockClear()
+
+      openReplyDock({ thread, edit })
+
+      expect(confirm).not.toHaveBeenCalled()
+      expect(useReplyDock.getState().hasUnsavedEdit).toBe(true)
+    })
+
     it('adds a quote to it without asking', () => {
       openReplyDock({ thread, edit })
       useReplyDock.setState({ hasUnsavedEdit: true })

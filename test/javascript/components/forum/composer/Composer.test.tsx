@@ -7,8 +7,12 @@ import {
   within,
 } from '@testing-library/react'
 import { Composer } from '@/components/forum/composer/Composer'
-import type { ForumCategory, ForumUser } from '@/components/forum/types'
-import { createThread, updatePost } from '@/utils/forum/api'
+import type {
+  ForumCategory,
+  ForumDraft,
+  ForumUser,
+} from '@/components/forum/types'
+import { createPost, createThread, updatePost } from '@/utils/forum/api'
 import { LoggedOutError } from '@/utils/forum/errors'
 
 jest.mock('@inertiajs/react', () => ({ router: { visit: jest.fn() } }))
@@ -30,17 +34,18 @@ jest.mock('@/components/forum/composer/MarkdownEditor', () => ({
 jest.mock('@/components/forum/composer/MarkdownPreview', () => ({
   MarkdownPreview: () => null,
 }))
+const mockDiscard = jest.fn()
 jest.mock('@/hooks/forum/use-draft', () => ({
   useDraft: () => ({
     status: 'idle',
     update: jest.fn(),
     hold: jest.fn(),
     release: jest.fn(),
-    discard: jest.fn(),
+    discard: mockDiscard,
   }),
 }))
 jest.mock('@/hooks/forum/thread-page-updates', () => ({
-  useThreadPageUpdates: () => ({}),
+  useThreadPageUpdates: () => ({ postAdded: jest.fn() }),
 }))
 jest.mock('@/hooks/forum/use-track-exercises', () => ({
   useTrackExercises: (slug: string | null) =>
@@ -54,6 +59,7 @@ jest.mock('@/hooks/forum/use-track-exercises', () => ({
 jest.mock('@/utils/forum/report-error', () => ({ reportError: jest.fn() }))
 jest.mock('@/utils/forum/api', () => ({
   ...jest.requireActual('@/utils/forum/api'),
+  createPost: jest.fn(),
   createThread: jest.fn(),
   updatePost: jest.fn(),
 }))
@@ -97,7 +103,8 @@ function renderComposer(
   extra: Partial<{
     initialTrackSlug: string | null
     initialExerciseSlug: string | null
-  }> = {}
+  }> = {},
+  draft: ForumDraft | null = null
 ) {
   return render(
     <Composer
@@ -108,6 +115,7 @@ function renderComposer(
         initialCategoryId: 'using',
         ...extra,
       }}
+      draft={draft}
       onClose={jest.fn()}
     />
   )
@@ -123,11 +131,37 @@ describe('Composer track and exercise', () => {
     expect(exercisePicker()).toHaveTextContent('Bob')
   })
 
+  it('starts with the link’s track when the draft is empty', () => {
+    renderComposer(
+      { initialTrackSlug: 'python', initialExerciseSlug: 'bob' },
+      { title: ' ', categoryId: null, contentMarkdown: '' }
+    )
+
+    expect(trackPicker()).toHaveTextContent('Python')
+    expect(exercisePicker()).toHaveTextContent('Bob')
+  })
+
+  it('starts with the draft’s choices when it has any', () => {
+    renderComposer(
+      { initialTrackSlug: 'python' },
+      { title: '', trackSlug: 'ruby', contentMarkdown: '' }
+    )
+
+    expect(trackPicker()).toHaveTextContent('Ruby')
+  })
+
   it('starts with no track when the link names one that is not offered', () => {
     renderComposer({ initialTrackSlug: 'nope', initialExerciseSlug: 'bob' })
 
     expect(trackPicker()).toHaveTextContent('No track')
     expect(within(exercisePicker()).getByRole('button')).toBeDisabled()
+  })
+
+  it('drops an exercise that the track doesn’t have', () => {
+    renderComposer({ initialTrackSlug: 'python', initialExerciseSlug: 'nope' })
+
+    expect(trackPicker()).toHaveTextContent('Python')
+    expect(exercisePicker()).toHaveTextContent('No exercise')
   })
 
   it('offers only the track’s exercises, and clears the exercise when the track changes', () => {
@@ -181,6 +215,20 @@ describe('Composer reply heading', () => {
     expect(screen.queryByText('A thread')).toBeNull()
   })
 
+  it('is a second-level heading in the dock, under the thread’s title', () => {
+    render(
+      <Composer
+        target={{ kind: 'reply', thread }}
+        variant="docked"
+        onClose={jest.fn()}
+      />
+    )
+
+    expect(
+      screen.getByRole('heading', { name: 'Reply to maria', level: 2 })
+    ).toBeInTheDocument()
+  })
+
   it('starts with their @handle, which is not enough to post', () => {
     render(<Composer target={{ kind: 'reply', thread }} onClose={jest.fn()} />)
 
@@ -190,6 +238,41 @@ describe('Composer reply heading', () => {
     expect(screen.getByRole('alert')).toHaveTextContent(
       'Write something before posting.'
     )
+  })
+
+  it('starts with their @handle when the draft is empty', () => {
+    render(
+      <Composer
+        target={{ kind: 'reply', thread }}
+        draft={{ contentMarkdown: '' }}
+        onClose={jest.fn()}
+      />
+    )
+
+    expect(screen.getByLabelText('Content')).toHaveValue('@maria ')
+  })
+
+  it('keeps the button disabled after the reply is posted', async () => {
+    ;(createPost as jest.Mock).mockResolvedValue({ post: { id: 9 } })
+    render(
+      <Composer
+        target={{ kind: 'reply', thread }}
+        variant="standalone"
+        onClose={jest.fn()}
+      />
+    )
+    fireEvent.change(screen.getByLabelText('Content'), {
+      target: { value: '@maria Thanks' },
+    })
+    fireEvent.click(screen.getByRole('button', { name: 'Post reply' }))
+    await waitFor(() => expect(createPost).toHaveBeenCalledTimes(1))
+    // The publish has finished once the draft is deleted.
+    await waitFor(() => expect(mockDiscard).toHaveBeenCalled())
+
+    const button = screen.getByRole('button', { name: 'Posting…' })
+    expect(button).toBeDisabled()
+    fireEvent.click(button)
+    expect(createPost).toHaveBeenCalledTimes(1)
   })
 
   it('names the author of the post being replied to', () => {

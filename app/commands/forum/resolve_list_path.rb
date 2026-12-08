@@ -18,7 +18,7 @@ class Forum::ResolveListPath
     return unless top_category
     return List.new(category:, track: nil, exercise: nil) if track_parts.empty?
     return unless category.track_specific? && track_parts.size <= 2
-    return general_list if track_parts.first == GENERAL
+    return general_list if track_parts.first == Forum::GENERAL_SLUG
     return unless track
     return List.new(category:, track:, exercise: nil) if track_parts.size == 1
 
@@ -26,8 +26,6 @@ class Forum::ResolveListPath
   end
 
   private
-  GENERAL = "general".freeze
-
   memoize
   def top_category = Forum::Category.top_level.find { |category| category.slug == segments.first }
 
@@ -45,7 +43,7 @@ class Forum::ResolveListPath
   def track_parts = segments.drop(area ? 2 : 1)
 
   def general_list
-    report_if_track(GENERAL)
+    report_if_track(Forum::GENERAL_SLUG)
     List.new(category:, track: Forum::Thread::Filter::GENERAL, exercise: nil) if track_parts.size == 1
   end
 

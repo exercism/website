@@ -12,7 +12,8 @@ jest.mock('@/hooks/forum/thread-page-updates', () => ({
 }))
 jest.mock('@/hooks/forum/use-viewer', () => ({ useViewer: jest.fn() }))
 jest.mock('@/utils/forum/api', () => ({
-  ForumRequestError: class extends Error {},
+  ForumRequestError: jest.requireActual('@/utils/forum/errors')
+    .ForumRequestError,
   reportPost: jest.fn(),
 }))
 jest.mock('@/utils/forum/report-error', () => ({ reportError: jest.fn() }))

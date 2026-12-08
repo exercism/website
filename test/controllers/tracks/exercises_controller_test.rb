@@ -272,10 +272,8 @@ class Tracks::ExercisesControllerTest < ActionDispatch::IntegrationTest
 
     sign_in!(user)
 
-    # Cross-origin isolation is a property of the document, so the editor is
-    # only isolated when the browser really navigates to it. Rendering into the
-    # turbo frame would silently lose it, so a frame request must still get a
-    # full document carrying the turbo-visit-control meta tag.
+    # Turbo can't swap in an Inertia page, so a frame request for the editor
+    # still gets a full document carrying the turbo-visit-control meta tag.
     get edit_track_exercise_url(track, exercise), headers: { "Turbo-Frame" => "tf-main" }
 
     assert_response :success

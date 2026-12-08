@@ -69,15 +69,16 @@ class User::RetrieveAvatarTest < ActiveSupport::TestCase
     assert_operator user.version, :>, 3
   end
 
-  test "drops an identicon but returns it this once" do
+  test "returns the placeholder for an identicon and drops it" do
     user = create :user, :external_avatar_url
     identicon = (Vips::Image.black(420, 420, bands: 3) + [240, 240, 240]).cast(:uchar).
       draw_rect([121, 175, 204], 35, 35, 70, 70, fill: true).write_to_buffer(".png")
     stub_request(:get, user.attributes['avatar_url']).to_return(body: identicon)
+    stub_placeholder
 
     data, = User::RetrieveAvatar.(user)
 
-    assert_equal identicon, data
+    assert_equal "placeholder", data
     user.reload
     refute user.avatar.attached?
     assert_nil user.attributes['avatar_url']
@@ -121,6 +122,15 @@ class User::RetrieveAvatarTest < ActiveSupport::TestCase
 
     assert_equal "image/png", content_type
     assert_equal png_bytes, data
+  end
+
+  test "returns a variant of an attached avatar" do
+    user = create :user
+
+    data, content_type = User::RetrieveAvatar.(user, variant: :thumb)
+
+    assert_equal "image/png", content_type
+    assert_equal([200, 200], Vips::Image.new_from_buffer(data, "").then { |i| [i.width, i.height] })
   end
 
   test "returns the placeholder when there is no avatar" do

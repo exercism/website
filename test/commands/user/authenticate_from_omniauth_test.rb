@@ -39,7 +39,7 @@ class User::AuthenticateFromOmniauthTest < ActiveSupport::TestCase
     assert_equal "user@exercism.org", user.email
     assert_equal "Name", user.name
     assert_equal "user22", user.github_username
-    assert_nil user.attributes["avatar_url"]
+    assert_equal "http://some.image/avatar.jpg", user.attributes["avatar_url"]
   end
 
   test "queues a copy of a new user's avatar" do

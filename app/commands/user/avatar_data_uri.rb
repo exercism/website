@@ -2,7 +2,8 @@
 #
 # The generator runs in a Lambda that would have to fetch any URL it is given
 # through a NAT, so we hand it the bytes instead. User::RetrieveAvatar gets
-# them, from our own storage or, the first time, from the external host.
+# them: the small :thumb variant of an uploaded avatar, or, the first time,
+# the image from the external host.
 #
 # Returns nil rather than raising if there's nothing to inline (or if anything
 # goes wrong), so callers can fall back to avatar_url. A slow or dead
@@ -49,5 +50,5 @@ class User::AvatarDataUri
   def content_type = avatar.last
 
   memoize
-  def avatar = User::RetrieveAvatar.(user)
+  def avatar = User::RetrieveAvatar.(user, variant: :thumb)
 end

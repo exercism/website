@@ -4,17 +4,12 @@
 # and the CDN stop using the old image.
 #
 # Pass nil as the image if it has gone. Those users, and users still on
-# GitHub's generated identicon, get the placeholder. An identicon is a 420x420
-# PNG of one colour on a #f0f0f0 background, and GitHub serves one even for
-# deleted accounts.
+# GitHub's generated identicon, get the placeholder.
 #
 # Gravatar URLs are left in place for now. A missing Gravatar returns a
 # generated image with a 200, so they need their own rule.
 class User::StoreExternalAvatar
   include Mandate
-
-  IDENTICON_SIZE = 420
-  IDENTICON_BACKGROUND = [240, 240, 240].freeze
 
   initialize_with :user, :url, :image
 
@@ -42,25 +37,13 @@ class User::StoreExternalAvatar
     User::IncrementVersion.(user)
   end
 
-  def identicon?
-    return false unless content_type == "image/png"
-
-    vips = Vips::Image.new_from_buffer(image, "")
-    return false unless vips.width == IDENTICON_SIZE && vips.height == IDENTICON_SIZE
-
-    vips = vips.flatten(background: [255]) if vips.has_alpha?
-    vips = vips.colourspace(:srgb)
-    colours = vips.write_to_memory.unpack("C*").each_slice(vips.bands).to_a.uniq
-    colours.size == 2 && colours.include?(IDENTICON_BACKGROUND)
-  end
-
   def gravatar?
     URI.parse(url.to_s).host.to_s.downcase.end_with?("gravatar.com")
   rescue URI::InvalidURIError
     false
   end
 
-  def keep_image? = !image.to_s.empty? && User::AVATAR_CONTENT_TYPES.include?(content_type) && !identicon?
+  def keep_image? = !image.to_s.empty? && User::AVATAR_CONTENT_TYPES.include?(content_type) && !User::DetermineIfIdenticon.(image)
 
   memoize
   def content_type = Marcel::MimeType.for(StringIO.new(image.to_s))

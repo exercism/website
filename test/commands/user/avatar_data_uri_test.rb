@@ -78,6 +78,20 @@ class User::AvatarDataUriTest < ActiveSupport::TestCase
     assert_nil User::AvatarDataUri.(user)
   end
 
+  test "uses the thumb variant of an uploaded avatar, whatever its format" do
+    user = create :user
+    user.avatar.purge
+    tiff = ImageProcessing::Vips.source(Rails.root.join("app", "images", "favicon.png")).convert("tif").()
+    blob = ActiveStorage::Blob.create_and_upload!(io: File.open(tiff.path), filename: "avatar.tif", content_type: "image/tiff")
+    ActiveStorage::Attachment.create!(record: user, name: "avatar", blob:)
+
+    data_uri = User::AvatarDataUri.(User.find(user.id))
+
+    png = Base64.strict_decode64(data_uri.split(',').last)
+    assert png.start_with?(PNG_MAGIC_BYTES)
+    assert_equal([200, 200], Vips::Image.new_from_buffer(png, "").then { |i| [i.width, i.height] })
+  end
+
   test "returns nil when there is no avatar at all" do
     # The generator draws its own placeholder circle when it has no avatar, so
     # there is nothing to gain from inlining a placeholder here.
@@ -87,11 +101,11 @@ class User::AvatarDataUriTest < ActiveSupport::TestCase
     assert_nil User::AvatarDataUri.(user.reload)
   end
 
-  test "returns nil rather than raising when the avatar cannot be processed" do
+  test "returns nil rather than raising when the variant cannot be produced" do
     # A broken avatar must degrade to the avatar_url fallback, never fail the
     # render it is part of.
     user = create :user
-    ImageProcessing::Vips.stubs(:source).raises(StandardError.new("could not process"))
+    user.avatar.stubs(:variant).raises(StandardError.new("could not process"))
 
     Sentry.expects(:capture_exception).once
 

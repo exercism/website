@@ -1,13 +1,14 @@
 import React from 'react'
 import { Link } from '@inertiajs/react'
 import { Avatar } from '@/components/common/Avatar'
-import { SolvedMark } from '@/components/forum/common/SolvedMark'
+import { StatusTag } from '@/components/forum/common/StatusTag'
 import { RelativeTime } from '@/components/forum/common/RelativeTime'
 import type { ForumThreadSummary, ThreadState } from '@/components/forum/types'
 import { formatCount } from '@/utils/forum/format'
 import { threadPath } from '@/utils/forum/urls'
 import { userOrDeleted } from '@/utils/forum/users'
 import { CategoryLabel } from '../categories/CategoryLabel'
+import { PinIcon } from '../icons'
 import { TrackLabel } from './TrackLabel'
 import { ThreadStateMarker } from './ThreadStateMarker'
 import styles from './ThreadRow.module.css'
@@ -32,17 +33,26 @@ export function ThreadRow({ thread, state, showCategory }: ThreadRowProps) {
     <div className={styles.row} role="row" data-thread-id={thread.id}>
       <div className={styles.main} role="cell">
         <div className={styles.titleLine}>
-          {thread.isPinned && <span className={styles.flag}>Pinned</span>}
+          {thread.isPinned && (
+            <span
+              role="img"
+              aria-label="Pinned"
+              title="Pinned"
+              className={styles.pin}
+            >
+              <PinIcon />
+            </span>
+          )}
           {thread.isClosed && <span className={styles.flag}>Closed</span>}
           <Link href={threadPath(thread)} className={styles.title}>
             {thread.title}
           </Link>
-          {thread.isResolved && <SolvedMark />}
           <ThreadStateMarker thread={thread} state={state} />
         </div>
         <div className={styles.meta}>
           {showCategory && <CategoryLabel category={thread.category} />}
           <TrackLabel track={thread.track} />
+          <StatusTag isSolved={thread.isResolved} />
           <span className={styles.author}>Started by {author.handle}</span>
         </div>
       </div>

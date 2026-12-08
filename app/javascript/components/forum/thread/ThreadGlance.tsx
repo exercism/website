@@ -15,6 +15,7 @@ import {
 } from '@/utils/forum/placeholders'
 import { threadListPath } from '@/utils/forum/urls'
 import fields from '../common/Fields.module.css'
+import { StatusTag } from '../common/StatusTag'
 import { ShieldIcon } from '../icons'
 import { ThreadKeysEditor } from './ThreadKeysEditor'
 import { ThreadTimeline } from './ThreadTimeline'
@@ -59,13 +60,7 @@ export function ThreadGlance({
           </h2>
           <span className={styles.tags}>
             {thread.isClosed && <span className={styles.tag}>Closed</span>}
-            <span
-              className={`${styles.tag} ${
-                thread.resolutionPost ? styles.solved : styles.unsolved
-              }`}
-            >
-              {thread.resolutionPost ? 'Solved' : 'Unsolved'}
-            </span>
+            <StatusTag isSolved={thread.resolutionPost !== null} />
           </span>
         </div>
         {track && exercise && (
@@ -87,7 +82,7 @@ export function ThreadGlance({
         <section aria-labelledby="moderators-title" className={styles.glance}>
           <h2 id="moderators-title" className={styles.title}>
             <ShieldIcon className={styles.titleIcon} />
-            Info for Moderators
+            Moderator Controls
           </h2>
           <dl className={`${styles.editor} ${fields.compact}`}>
             <ThreadKeysEditor thread={thread} moderation={moderation} />

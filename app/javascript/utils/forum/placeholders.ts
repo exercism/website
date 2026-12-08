@@ -3,6 +3,7 @@ import type {
   ForumUser,
   MineFilter,
   PersonalThreadFilter,
+  ThreadStatus,
 } from '@/components/forum/types'
 
 /**
@@ -20,11 +21,15 @@ export const PLACEHOLDER_TAB_COUNTS: Record<PersonalThreadFilter, number> = {
   new: 3,
 }
 
-// The counts in the "Your threads" dropdown.
+// The counts in the "Filter" dropdown.
 export const PLACEHOLDER_MINE_COUNTS: Record<MineFilter, number> = {
   started: 2,
   involved: 5,
   watching: 3,
+}
+export const PLACEHOLDER_STATUS_COUNTS: Record<ThreadStatus, number> = {
+  unsolved: 6,
+  solved: 4,
 }
 
 // How many other people are watching a thread.

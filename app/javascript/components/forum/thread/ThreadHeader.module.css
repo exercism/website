@@ -14,9 +14,9 @@
 }
 
 .solved {
-    --solved-size: 28px;
+    --solved-size: 24px;
 
-    margin-inline-end: 10px;
+    margin-inline-end: 8px;
     vertical-align: -4px;
 }
 
@@ -24,15 +24,17 @@
     flex: 1 1 240px;
     min-width: 0;
     color: var(--textColor1);
-    font-size: 24px;
-    font-weight: 700;
+    font-size: 22px;
+    font-weight: 600;
     line-height: 1.25;
     text-wrap: balance;
     /* A title can be one long unbroken string, such as a pasted error. */
     overflow-wrap: anywhere;
 
     @media (min-width: 720px) {
-        font-size: 28px;
+        font-size: 24px;
+        /* In line with the Watch switch. */
+        padding-top: 5px;
     }
 }
 

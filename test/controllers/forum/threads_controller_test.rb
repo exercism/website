@@ -218,7 +218,8 @@ class Forum::ThreadsControllerTest < ActionDispatch::IntegrationTest
 
   test "the list orders by top and pages" do
     Forum::Thread::Retrieve.expects(:call).
-      with(category: nil, track: nil, order: :top, page: "2", user: nil, mine: [], filter: nil, include_restricted: false).
+      with(category: nil, track: nil, order: :top, page: "2", user: nil, mine: [], status: nil, filter: nil,
+        include_restricted: false).
       returns(Forum::Thread.page(2))
 
     get forum_root_path(order: "top", page: 2)
@@ -311,6 +312,25 @@ class Forum::ThreadsControllerTest < ActionDispatch::IntegrationTest
     assert_inertia_props(mine: %w[started watching])
     assert_equal([started.id, watched.id].sort, inertia.props[:threads][:results].map { |t| t[:id] }.sort)
     assert_equal({ "all" => 2, "categories" => { category.id.to_s => 2 } }, inertia.props[:counts])
+  end
+
+  test "status lists and counts solved or unsolved threads for anyone" do
+    category = create :forum_category
+    solved = create(:forum_thread, category:)
+    solved.update!(resolution_post: create(:forum_post, thread: solved))
+    unsolved = create(:forum_thread, category:)
+
+    { "solved" => solved, "unsolved" => unsolved }.each do |status, thread|
+      get forum_root_path(status:)
+
+      assert_inertia_props(status:)
+      assert_equal([thread.id], inertia.props[:threads][:results].map { |t| t[:id] })
+      assert_equal({ "all" => 1, "categories" => { category.id.to_s => 1 } }, inertia.props[:counts])
+    end
+
+    get forum_root_path(status: "nonsense")
+    assert_inertia_props(status: nil)
+    assert_equal 2, inertia.props[:counts]["all"]
   end
 
   test "a category shows its subcategories' threads" do
@@ -439,7 +459,8 @@ class Forum::ThreadsControllerTest < ActionDispatch::IntegrationTest
     sign_in!
 
     get forum_category_path("using", filter: "new", mine: "started", page: 2)
-    inertia_reload_only :threads, :thread_states, :counts, :category, :category_viewer_state, :track, :mine, :order, :filter
+    inertia_reload_only :threads, :thread_states, :counts, :category, :category_viewer_state, :track, :mine, :status, :order,
+      :filter
 
     assert_inertia_props(order: "latest", filter: "new", mine: ["started"])
     assert_equal category.id, inertia.props[:category][:id]

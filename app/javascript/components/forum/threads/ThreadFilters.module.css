@@ -133,9 +133,10 @@
     color: var(--textColor5);
 }
 
+/* Light, because the counts of new posts are solid purple. */
 .current .count {
-    background: #604fcd;
-    color: #fff;
+    background: var(--backgroundColorBtnSecondaryHover);
+    color: var(--colorPurpleToBrightPurple);
 }
 
 .description {

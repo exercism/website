@@ -77,23 +77,23 @@ describe('forum URLs', () => {
 
 describe('threadListTabPath', () => {
   const current = {
-    category: { path: 'using-exercism' },
+    category: { path: 'programming' },
     mine: ['watching' as const],
   }
 
   it('leaves a personal list for a sort, keeping the other choices', () => {
     // From Unread, Latest and Top must change the list.
     expect(threadListTabPath('latest', current)).toBe(
-      '/forum/c/using-exercism?mine=watching'
+      '/forum/c/programming?mine=watching'
     )
     expect(threadListTabPath('top', current)).toBe(
-      '/forum/c/using-exercism?mine=watching&order=top'
+      '/forum/c/programming?mine=watching&order=top'
     )
   })
 
   it('goes to a personal list', () => {
     expect(threadListTabPath('unread', current)).toBe(
-      '/forum/c/using-exercism?mine=watching&filter=unread'
+      '/forum/c/programming?mine=watching&filter=unread'
     )
   })
 })

@@ -6,8 +6,11 @@
 }
 
 .content.content.content.content {
+    /* Held to the top corner, because the signed-out site header can make the
+       page wider than a phone's screen. */
     width: 100vw;
     height: 100dvh;
+    margin: 0 auto auto 0;
     max-height: none;
     padding: 0;
     overflow-y: auto;
@@ -15,6 +18,7 @@
     background: var(--backgroundColorA);
 
     @media (min-width: 720px) {
+        margin: auto;
         width: min(1120px, calc(100vw - 48px));
         height: min(800px, calc(100dvh - 48px));
         border: 1px solid var(--borderColor7);

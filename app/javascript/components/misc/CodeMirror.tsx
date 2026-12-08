@@ -10,7 +10,7 @@ import {
 import { oneDark } from '@codemirror/theme-one-dark'
 
 import { Keybindings, Themes } from '../editor/types'
-import { loadLanguageCompartment } from './CodeMirror/languageCompartment'
+import { loadLanguage, loadedLanguage } from './CodeMirror/languages'
 import { newlineAfterCompletedWord } from './CodeMirror/enterKeymap'
 import {
   a11yExitPrompts,
@@ -122,6 +122,11 @@ export default function CodeMirror({
       return
     }
 
+    // On the editor page the language has already loaded (see
+    // components/editor/loadEditor.ts), so the code is highlighted from the
+    // first draw.
+    const languageExtension = loadedLanguage(language)
+
     const view = new EditorView({
       state: EditorState.create({
         doc: value,
@@ -155,6 +160,7 @@ export default function CodeMirror({
           ...(direction === 'ltr'
             ? [EditorView.contentAttributes.of({ dir: 'ltr' })]
             : []),
+          languageExtension ?? [],
         ],
       }),
       parent: textarea,
@@ -164,11 +170,13 @@ export default function CodeMirror({
 
     editorDidMount({ setValue, getValue, focus: view.focus.bind(view) })
 
+    if (languageExtension) return
+
     // Lazy-load the language extension, which allows us to import just
     // the extension's code for the current language
-    loadLanguageCompartment(language).then((languageExtension) => {
+    loadLanguage(language).then((extension) => {
       view.dispatch({
-        effects: StateEffect.appendConfig.of(languageExtension),
+        effects: StateEffect.appendConfig.of(extension),
       })
     })
   })

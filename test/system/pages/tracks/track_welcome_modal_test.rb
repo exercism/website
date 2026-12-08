@@ -181,7 +181,9 @@ module Pages
           Exercism.without_bullet do
             click_on "Continue to online editor"
 
-            wait_for_redirect
+            # The editor renders with Inertia, so this is a full page load and
+            # the loading overlay that wait_for_redirect looks for is gone too
+            # soon to see. assert_current_path waits for the new page itself.
             assert_current_path Exercism::Routes.edit_track_exercise_path(@track, 'hello-world')
           end
         end

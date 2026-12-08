@@ -1,12 +1,10 @@
 import { useState, useEffect } from 'react'
 import { debounce } from '@/utils/debounce'
-import resolveConfig from 'tailwindcss/resolveConfig'
-import tailwindConfig from '../../../tailwind.config'
-
-// @ts-ignore: tailwind.config.js has no type declarations
-const twConfig = resolveConfig(tailwindConfig)
-// @ts-ignore: the resolved theme types screens.lg loosely, not as a string
-const lgBreakpoint = Number(twConfig?.theme?.screens?.lg.replace('px', ''))
+// Tailwind's default lg screen, which tailwind.config.js doesn't change. It
+// isn't read from that file because the file is CommonJS, which the Vite dev
+// server can't import from app code, and importing it would also put the whole
+// Tailwind config into the bundle for one number.
+const lgBreakpoint = 1024
 
 export type UseWindowSizeResult = {
   isBelowLgWidth: boolean

@@ -8,13 +8,13 @@ import {
 import { EditorState } from '@codemirror/state'
 import { oneDarkHighlightStyle } from '@codemirror/theme-one-dark'
 import { highlightTree } from '@lezer/highlight'
-import { loadLanguageCompartment } from '@/components/misc/CodeMirror/languageCompartment'
+import { loadLanguage } from '@/components/misc/CodeMirror/languages'
 import { GRAMMAR_SAMPLES } from './grammarSamples'
 
 async function createState(slug: string, doc: string) {
   return EditorState.create({
     doc,
-    extensions: [await loadLanguageCompartment(slug)],
+    extensions: [await loadLanguage(slug)],
   })
 }
 

@@ -1,5 +1,5 @@
 -#
-  The layout for every page rendered with Inertia (see InertiaConcern). It is
+  The layout for every page rendered with Inertia (see Inertia::Page). It is
   the application layout, with the Inertia root where the tf-main turbo frame
   would be.
 
@@ -39,13 +39,28 @@
     Inertia React root would keep running in the background, so every link
     leaves the page with a full page load.
   %body{ class: body_class, data: { turbo: "false" } }
-    = render ViewComponents::SiteHeader.new
+    -#
+      A page that fills the window leaves out the site header and footer
+      (see without_site_chrome in Inertia::Page).
+    - if local_assigns.fetch(:site_chrome, true)
+      = render ViewComponents::SiteHeader.new
 
     = yield
+
+    -#
+      Every page renders on the server, as itself or as its skeleton. If
+      server rendering fails (or is off, as in tests), this generic spinner
+      shows while the page loads in the browser. CSS shows it only while the
+      Inertia root is empty (see inertia-loader.css), and PageProvider removes
+      it once React has rendered the page.
+    - if inertia_ssr_head.nil?
+      .c-inertia-loader
+        .c-loading-suspense
 
     #portal-container
     .c-loading-overlay
 
-    = render ViewComponents::SiteFooter.new
+    - if local_assigns.fetch(:site_chrome, true)
+      = render ViewComponents::SiteFooter.new
 
     = yield :deferred

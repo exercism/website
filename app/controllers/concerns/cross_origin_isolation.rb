@@ -12,22 +12,26 @@
 # host sends CORP (see response_header_rules.tf in the terraform repo), but a
 # third-party script or an image in a user's markdown will not, and will fail.
 #
-# That is why this is currently only used by the maintainers' experimental
-# editor, and not by the editor students use.
+# That is why only the editors for the tracks that run their tests in the
+# browser on a wasm kernel use this (see Track#client_side_test_runner?).
 #
 # Cross-origin iframes are strict under both values: the embedded document must
 # send its own COEP, or the element must carry the `credentialless` attribute.
 # See VimeoEmbed.tsx.
 #
 # IMPORTANT: these headers only do anything on a real browser navigation. A
-# Turbo visit swaps the body of the existing document, so the document keeps
-# whatever isolation it was loaded with. Any action using this must therefore
-# also opt out of Turbo - see the meta tag in the experimental editor's view.
+# Turbo or Inertia visit swaps the page inside the existing document, so the
+# document keeps whatever isolation it was loaded with. Any action using this
+# must therefore make both do a full page load. The Inertia layout's
+# turbo-visit-control tag handles Turbo, and cross_origin_isolate! answers an
+# Inertia visit with a 409, which tells Inertia to load the URL in full.
 module CrossOriginIsolation
   extend ActiveSupport::Concern
 
   private
   def cross_origin_isolate!
+    return inertia_location(request.original_url) if request.inertia?
+
     response.set_header("Cross-Origin-Opener-Policy", "same-origin")
     response.set_header("Cross-Origin-Embedder-Policy", "require-corp")
   end

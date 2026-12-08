@@ -1,8 +1,5 @@
 class Moderation::ReviewPostsController < Moderation::BaseController
   def index
-    render_moderation_page "Moderation/ReviewPosts/Index", props: { posts: -> { posts } }
+    render inertia_page: Inertia::Moderation::ReviewPosts.new(current_user, controller_path)
   end
-
-  private
-  def posts = Moderation::SerializePostsToCheck.(Moderation::RetrieveOpenItems.(:content).to_a)
 end

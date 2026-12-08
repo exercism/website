@@ -5,12 +5,17 @@ require "test_helper"
 class InertiaCachingTest < ActionController::TestCase
   include Devise::Test::ControllerHelpers
 
+  class Page < Inertia::Page
+    component "About/Show"
+    access :public
+  end
+
   class TestController < ApplicationController
     skip_before_action :authenticate_user!
 
     def show
       expires_in 1.hour, public: true, "s-maxage": 1.day
-      render_inertia "About/Show"
+      render inertia_page: Page.new
     end
   end
 

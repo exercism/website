@@ -14,25 +14,31 @@ const RETRY_DELAY_MS = 1000
 export function lazy<T extends React.ComponentType<any>>(
   factory: () => Promise<{ default: T }>
 ): React.LazyExoticComponent<T> {
-  return React.lazy(() => retryImport(factory))
-}
-
-function retryImport<T extends React.ComponentType<any>>(
-  factory: () => Promise<{ default: T }>,
-  retriesLeft = MAX_RETRIES
-): Promise<{ default: T }> {
-  return factory().catch((error) => {
-    if (retriesLeft <= 0) {
+  return React.lazy(() =>
+    importWithRetry(factory).catch((error) => {
       if (isChunkLoadError(error)) {
         safeReloadForChunkError()
         return new Promise<{ default: T }>(() => {})
       }
       throw error
-    }
+    })
+  )
+}
 
-    return new Promise<{ default: T }>((resolve) =>
+/**
+ * Retries a dynamic import on transient failures, then rejects with the
+ * last error.
+ */
+export function importWithRetry<T>(
+  factory: () => Promise<T>,
+  retriesLeft = MAX_RETRIES
+): Promise<T> {
+  return factory().catch((error) => {
+    if (retriesLeft <= 0) throw error
+
+    return new Promise<T>((resolve) =>
       setTimeout(
-        () => resolve(retryImport(factory, retriesLeft - 1)),
+        () => resolve(importWithRetry(factory, retriesLeft - 1)),
         RETRY_DELAY_MS
       )
     )

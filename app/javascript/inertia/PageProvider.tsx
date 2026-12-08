@@ -1,4 +1,4 @@
-import React, { useState } from 'react'
+import React, { useEffect, useState } from 'react'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { ErrorBoundary, chunkErrorFallback } from '@/utils/sentry'
 
@@ -13,6 +13,10 @@ export function PageProvider({
   children: React.ReactNode
 }): JSX.Element {
   const [queryClient] = useState(() => new QueryClient())
+
+  // Once React has rendered the page, the layout's spinner (see
+  // inertia-loader.css) has done its job, so it leaves the page.
+  useEffect(() => document.querySelector('.c-inertia-loader')?.remove(), [])
 
   return (
     <QueryClientProvider client={queryClient}>

@@ -65,4 +65,70 @@ class Admin::ExperimentalEditorsControllerTest < ActionDispatch::IntegrationTest
     assert_match "locked", flash[:alert]
     refute Solution.exists?(user:, exercise:)
   end
+
+  test "show - renders the experimental editor with Inertia" do
+    track = create :track, slug: "jq"
+    create(:practice_exercise, track:, slug: "hello-world")
+    user = create :user, :maintainer
+    sign_in!(user)
+
+    get admin_experimental_editor_path("jq", "hello-world")
+
+    assert_response :ok
+    assert_inertia_component "Tracks/Exercises/Edit"
+    solution = Solution.find_by!(user:)
+    assert_equal solution.uuid, inertia.props[:solution][:uuid]
+    assert inertia.props[:experimental]
+    assert_select "link[href*=editor]"
+    assert_select "#site-header", count: 0
+    assert_select "#site-footer", count: 0
+  end
+
+  test "show - renders a skeleton of the editor on the server" do
+    # The test environment has no SSR bundle or server (see inertia_ssr_test.rb)
+    InertiaRails::Configuration.any_instance.stubs(:ssr_bundle).returns(nil)
+    stub_request(:post, "http://localhost:13714/render").to_return(
+      body: { head: [], body: '<div data-server-rendered="true" id="app">Editor skeleton</div>' }.to_json
+    )
+
+    track = create :track, slug: "jq"
+    create(:practice_exercise, track:, slug: "hello-world")
+    sign_in!(create(:user, :maintainer))
+
+    get admin_experimental_editor_path("jq", "hello-world")
+
+    assert_requested(:post, "http://localhost:13714/render") do |request|
+      JSON.parse(request.body)["component"] == "Tracks/Exercises/Edit"
+    end
+    assert_includes response.body, "Editor skeleton"
+    assert_select ".c-inertia-loader", count: 0
+  end
+
+  test "show - keeps the file paths of the browser test runner's files" do
+    track = create :track, slug: "jq"
+    create(:practice_exercise, track:, slug: "hello-world")
+    user = create :user, :maintainer
+    sign_in!(user)
+
+    get admin_experimental_editor_path("jq", "hello-world")
+
+    # Props are camelized, but these keys are file paths such as
+    # .meta/config.json, which the runner looks up by name.
+    solution = Solution.find_by!(user:)
+    expected = Solution::GenerateTestRunConfig.(solution, experimental: true)[:files].keys
+    assert_includes expected, ".meta/config.json"
+    assert_equal expected, inertia.props[:localTestRunner][:files].keys.map(&:to_s)
+  end
+
+  test "show - makes an Inertia visit a full page load" do
+    track = create :track, slug: "jq"
+    create(:practice_exercise, track:, slug: "hello-world")
+    sign_in!(create(:user, :maintainer))
+
+    get admin_experimental_editor_path("jq", "hello-world"),
+      headers: { "X-Inertia" => "true", "X-Inertia-Version" => InertiaRails.configuration.version }
+
+    assert_response :conflict
+    assert_equal admin_experimental_editor_url("jq", "hello-world"), response.headers["X-Inertia-Location"]
+  end
 end

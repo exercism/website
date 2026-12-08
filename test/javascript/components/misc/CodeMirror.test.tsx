@@ -3,6 +3,7 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import '@testing-library/jest-dom/extend-expect'
 import CodeMirror from '@/components/misc/CodeMirror'
 import { Keybindings, Themes } from '@/components/editor/types'
+import { loadLanguage } from '@/components/misc/CodeMirror/languages'
 
 // jsdom has no layout, so give CodeMirror's measuring something to read.
 beforeAll(() => {
@@ -21,11 +22,14 @@ beforeAll(() => {
     } as DOMRect)
 })
 
-function renderEditor(keybindings: Keybindings) {
+function renderEditor(
+  keybindings: Keybindings,
+  { value = 'hello', language = 'plaintext' } = {}
+) {
   return (
     <CodeMirror
-      value="hello"
-      language="plaintext"
+      value={value}
+      language={language}
       theme={Themes.LIGHT}
       commands={[]}
       wrap
@@ -93,4 +97,33 @@ test('tells vim users to press Escape twice', async () => {
   expect(
     screen.getByText('Press Escape twice then Tab to exit the editor')
   ).toBeInTheDocument()
+})
+
+// CodeMirror wraps each highlighted token in a span inside its line.
+const highlightedTokens = () =>
+  // eslint-disable-next-line testing-library/no-node-access -- highlighting is only exposed as spans inside the editor's lines
+  screen.getByRole('textbox').querySelectorAll('.cm-line span')
+
+test('highlights the code in its first render once the language has loaded', async () => {
+  await loadLanguage('ruby')
+
+  render(
+    renderEditor(Keybindings.DEFAULT, { value: 'def x = 1', language: 'ruby' })
+  )
+
+  expect(highlightedTokens().length).toBeGreaterThan(0)
+})
+
+test('highlights the code later if the language has not loaded', async () => {
+  render(
+    renderEditor(Keybindings.DEFAULT, {
+      value: 'def x = 1',
+      language: 'crystal',
+    })
+  )
+
+  expect(highlightedTokens()).toHaveLength(0)
+  await waitFor(() => {
+    expect(highlightedTokens().length).toBeGreaterThan(0)
+  })
 })

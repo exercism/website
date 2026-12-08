@@ -10,9 +10,9 @@ InertiaRails.configure do |config|
   # because ViteRuby.digest reads every file under app/javascript.
   config.version = ViteRuby.digest
 
-  # Server-side rendering is off unless a controller turns it on with
-  # inertia_ssr! (see InertiaConcern). The Puma plugin in config/puma.rb runs
-  # the SSR server, built into vite-ssr by bin/vite build --ssr.
+  # Every page renders on the server (see InertiaConcern). The Puma plugin in
+  # config/puma.rb runs the SSR server, built into vite-ssr by
+  # bin/vite build --ssr.
   # Tests never render on the server: an empty list means no bundle is found.
   # The tests that check SSR stand in for the server themselves.
   config.ssr_bundle = Rails.env.test? ? [] : Rails.root.join("vite-ssr", "ssr.mjs").to_s
@@ -41,9 +41,14 @@ InertiaRails.configure do |config|
     )
   end
 
-  # Props reach React with camelCase keys, as the esbuild islands do via humps.
+  # Props reach React with camelCase keys, named as humps' camelizeKeys names
+  # them for the esbuild islands, so a component gets the same names in both.
+  # Rails' camelize would apply the app's acronyms (see inflections.rb) and
+  # turn content_html into contentHTML, where humps gives contentHtml.
   config.prop_transformer = lambda do |props:|
-    props.deep_transform_keys { |key| key.to_s.camelize(:lower) }
+    props.deep_transform_keys do |key|
+      key.to_s.gsub(/[-_\s]+(.)?/) { Regexp.last_match(1).to_s.upcase }.sub(/\A./, &:downcase)
+    end
   end
 end
 
@@ -57,4 +62,10 @@ end
 # the gem's module, whatever order they load in.
 ActiveSupport.on_load(:action_controller_base) do
   private def forgery_protection_header_only? = true
+end
+
+# A controller renders a page object from app/inertia with
+# render inertia_page: Inertia::Editor.new(solution)
+ActiveSupport.on_load(:action_controller_base) do
+  ActionController::Renderers.add(:inertia_page) { |page, _options| render_inertia_page(page) }
 end

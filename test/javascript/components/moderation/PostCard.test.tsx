@@ -78,7 +78,9 @@ test('shows who wrote the post, what it is, its text and why it was flagged', ()
     'href',
     '/profiles/bob'
   )
-  expect(screen.getByText(/^Posted 2 Dec 2026, flagged /)).toBeInTheDocument()
+  expect(screen.getByText(/^Posted/)).toHaveTextContent(
+    /^Posted 2 Dec 2026, flagged \S/
+  )
   expect(
     screen.getByText('Mentoring post to alice on Ruby: Two Fer')
   ).toBeInTheDocument()

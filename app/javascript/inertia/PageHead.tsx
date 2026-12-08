@@ -2,7 +2,7 @@
 import React from 'react'
 import { Head } from '@inertiajs/react'
 
-// Built by InertiaConcern#page_meta, with the same Rails helpers that fill
+// Built by Inertia::Page#meta, with the same Rails helpers that fill
 // layouts/_page_meta_tags.html.haml on HAML pages.
 export type PageMeta = {
   title: string

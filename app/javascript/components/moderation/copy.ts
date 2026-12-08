@@ -1,4 +1,3 @@
-import { timeFormat } from '@/utils/time'
 import type { Reporter, ReviewItem, TrustLevel } from './types'
 
 const JEV_VERDICTS: Record<string, string> = {
@@ -16,21 +15,6 @@ const TRUST_LEVELS: Record<TrustLevel, string> = {
 
 export function trustLevelLabel(trustLevel: TrustLevel): string {
   return TRUST_LEVELS[trustLevel]
-}
-
-// "Aug 2023"
-export function monthYear(iso: string): string {
-  return timeFormat(iso, 'MMM YYYY')
-}
-
-// "3 Dec 2026"
-export function formatDate(iso: string): string {
-  return timeFormat(iso, 'D MMM YYYY')
-}
-
-// "3 Dec 2026, 08:56"
-export function formatDateTime(iso: string): string {
-  return timeFormat(iso, 'D MMM YYYY, HH:mm')
 }
 
 export function pluralize(count: number, noun: string): string {

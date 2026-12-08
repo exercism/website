@@ -99,4 +99,20 @@ class Moderation::TrustLevelTest < ActiveSupport::TestCase
 
     assert_equal :untrusted, Moderation::TrustLevel.(first)
   end
+
+  test "forum posts that others can see count towards maturing and trusted" do
+    user = create :user, roles: []
+    thread = create :forum_thread
+    create_list(:forum_post, 9, thread:, user:)
+    create :forum_post, thread:, user:, moderation_status: :flagged
+    create :forum_post, thread:, user:, deleted_at: Time.current
+
+    assert_equal :untrusted, Moderation::TrustLevel.(user)
+
+    create(:forum_post, thread:, user:, moderation_status: :checked)
+    assert_equal :maturing, Moderation::TrustLevel.(user)
+
+    create_list(:forum_post, 10, thread:, user:)
+    assert_equal :trusted, Moderation::TrustLevel.(user)
+  end
 end

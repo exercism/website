@@ -126,6 +126,45 @@
     color: var(--textColor5);
 }
 
+.moderationNote {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 16px;
+    margin-bottom: 8px;
+    padding: 6px 12px;
+    border-radius: 6px;
+    background: color-mix(
+        in srgb,
+        var(--textColor6) 12%,
+        var(--backgroundColorA)
+    );
+    font-size: 14px;
+    color: var(--textColor5);
+}
+
+.moderationNote p {
+    flex: 1 1 240px;
+}
+
+.moderationActions {
+    display: flex;
+    gap: 8px;
+}
+
+.moderationButton {
+    padding: 2px 12px;
+    border: 1px solid var(--borderColor6);
+    border-radius: 6px;
+    background: var(--backgroundColorA);
+    font-weight: 500;
+    color: var(--textColor2);
+}
+
+.moderationButton:hover:not(:disabled) {
+    background: var(--backgroundColorBtnSecondaryHover);
+}
+
 .body {
     min-width: 0;
 }

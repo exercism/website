@@ -1,15 +1,27 @@
 /* eslint-disable testing-library/no-container, testing-library/no-node-access, testing-library/prefer-presence-queries -- These tests check markup that has no accessible role, such as which links point to a profile and the anchor id of a post. */
 import React from 'react'
-import { render, screen } from '@testing-library/react'
+import { render, screen, waitFor } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import { Post } from '@/components/forum/post/Post'
 import type {
   ForumPost,
   ForumThread,
   ForumUser,
+  ForumViewer,
 } from '@/components/forum/types'
+import { decideOnFlaggedPost } from '@/utils/forum/api'
+
+let mockViewer: Partial<ForumViewer> | null = null
+const mockReload = jest.fn()
 
 jest.mock('@inertiajs/react', () => ({
   Link: ({ only, ...props }: { only?: string[] }) => <a {...props} />,
+  usePage: () => ({ props: { viewer: mockViewer } }),
+  router: { reload: (...args: unknown[]) => mockReload(...args) },
+}))
+jest.mock('@/utils/forum/api', () => ({
+  ...jest.requireActual('@/utils/forum/api'),
+  decideOnFlaggedPost: jest.fn(),
 }))
 jest.mock('@/components/forum/post/PostActions', () => ({
   PostActions: () => null,
@@ -191,8 +203,8 @@ describe('Deleted post', () => {
   })
 })
 
-describe('A post being checked by a moderator', () => {
-  it('keeps its place, without its author or content for anyone', () => {
+describe('A post pending moderation', () => {
+  it('keeps its place, without its author or content', () => {
     const { container } = render(
       <Post
         post={{ ...postBy({}), isBeingChecked: true }}
@@ -201,10 +213,81 @@ describe('A post being checked by a moderator', () => {
       />
     )
 
-    expect(container).toHaveTextContent(
-      /^This post is being checked by a moderator$/
-    )
+    expect(container).toHaveTextContent(/^This post is pending moderation$/)
     expect(container.querySelector('#post-2')).not.toBeNull()
     expect(container.querySelector('img')).toBeNull()
+  })
+})
+
+describe('A post that others do not see as normal', () => {
+  afterEach(() => {
+    mockViewer = null
+    jest.clearAllMocks()
+  })
+
+  it('tells its author that only they and the moderators can see it', () => {
+    mockViewer = { handle: 'alice', isModerator: false }
+    render(
+      <Post
+        post={{
+          ...postBy({}),
+          moderation: { state: 'awaiting_check', reviewItemId: null },
+        }}
+        thread={thread}
+        viewerState={null}
+      />
+    )
+
+    expect(
+      screen.getByText(
+        'Only you and the moderators can see this post until it has been checked.'
+      )
+    ).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Approve' })).toBeNull()
+  })
+
+  it('lets a moderator approve or reject a flagged post', async () => {
+    mockViewer = { handle: 'mod', isModerator: true }
+    ;(decideOnFlaggedPost as jest.Mock).mockResolvedValue(undefined)
+    render(
+      <Post
+        post={{
+          ...postBy({}),
+          moderation: { state: 'flagged', reviewItemId: 12 },
+        }}
+        thread={thread}
+        viewerState={null}
+      />
+    )
+
+    expect(
+      screen.getByText(
+        'This post was flagged. Others see it as pending moderation until a moderator approves or rejects it.'
+      )
+    ).toBeInTheDocument()
+    await userEvent.click(screen.getByRole('button', { name: 'Reject' }))
+
+    expect(decideOnFlaggedPost).toHaveBeenCalledWith(12, 'reject')
+    await waitFor(() => expect(mockReload).toHaveBeenCalled())
+  })
+
+  it('tells a moderator when its author is in purgatory', () => {
+    mockViewer = { handle: 'mod', isModerator: true }
+    render(
+      <Post
+        post={{
+          ...postBy({}),
+          moderation: { state: 'author_in_purgatory', reviewItemId: null },
+        }}
+        thread={thread}
+        viewerState={null}
+      />
+    )
+
+    expect(
+      screen.getByText(
+        'Its author is in purgatory, so others see this post as pending moderation.'
+      )
+    ).toBeInTheDocument()
   })
 })

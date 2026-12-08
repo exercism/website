@@ -27,7 +27,7 @@ class API::Forum::ThreadsController < API::Forum::BaseController
   # the automation to read a whole thread. Posts are in the same shape as the
   # posts feed, so each one has its thread too.
   def show
-    posts = ::Forum::Post::RetrieveForThread.(@thread, page: params[:page], per: per_page)
+    posts = ::Forum::Post::RetrieveForThread.(@thread, user: current_user, page: params[:page], per: per_page)
 
     render json: {
       thread: ::Forum::SerializeThread.(@thread),

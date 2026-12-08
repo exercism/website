@@ -29,7 +29,7 @@ export function ThreadView({
       post.number,
       isHiddenPost(post)
         ? post.isBeingChecked
-          ? 'a post that is being checked'
+          ? 'a post pending moderation'
           : 'a deleted post'
         : userOrDeleted(post.author).handle,
     ])

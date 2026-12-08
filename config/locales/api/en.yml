@@ -10,6 +10,7 @@ en:
       forum_invalid_time: "edited_since must be an ISO 8601 time."
       forum_own_post_not_likeable: "You cannot like your own post"
       forum_post_deleted: "That post has been deleted."
+      forum_post_pending_moderation: "That post is pending moderation."
       forum_post_not_deletable: "You can only delete your own posts."
       forum_post_not_editable: "You can only edit your own posts."
       forum_post_not_found: "This post could not be found"

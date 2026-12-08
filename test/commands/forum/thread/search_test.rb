@@ -2,7 +2,8 @@ require "test_helper"
 
 class Forum::Thread::SearchTest < ActiveSupport::TestCase
   setup do
-    @user = create :user
+    # Trusted authors' posts aren't held for moderation.
+    @user = create :user, roles: [:staff]
     @ruby = Forum::Category.find(:programming)
     @staff = Forum::Category.find(:building_moderators)
 
@@ -54,10 +55,30 @@ class Forum::Thread::SearchTest < ActiveSupport::TestCase
     assert_empty Forum::Thread::Search.("mutex").to_a
   end
 
-  test "leaves out posts being checked by a moderator" do
-    @resolved.posts.find_by(number: 2).update_column(:moderation_status, :flagged)
+  test "leaves out posts others can't read, apart from the searcher's own and for moderators" do
+    reply = @resolved.posts.find_by(number: 2)
 
-    assert_empty Forum::Thread::Search.("mutex").to_a
+    %i[flagged unchecked_presume_unsafe unclassified].each do |status|
+      reply.update_column(:moderation_status, status)
+
+      assert_empty Forum::Thread::Search.("mutex").to_a
+      assert_empty Forum::Thread::Search.("mutex", user: create(:user)).to_a
+      assert_equal [@resolved], Forum::Thread::Search.("mutex", user: @user).to_a
+      assert_equal [@resolved], Forum::Thread::Search.("mutex", user: create(:user, roles: [:moderator])).to_a
+    end
+  end
+
+  test "leaves out the posts of authors in purgatory" do
+    author = create :user, moderation_status: :purgatory
+    create :forum_post, thread: @post_match, user: author, content_markdown: "Try a mutex"
+
+    assert_equal [@resolved], Forum::Thread::Search.("mutex").to_a
+  end
+
+  test "leaves out threads with a flagged opening post" do
+    @title_match.first_post.update_column(:moderation_status, :flagged)
+
+    assert_equal [@post_match], Forum::Thread::Search.("borrow checker").to_a
   end
 
   test "filters by category, track and resolved" do

@@ -9,6 +9,7 @@ import type {
   ThreadViewerState,
 } from '@/components/forum/types'
 import { useJustChanged } from '@/hooks/forum/use-just-changed'
+import { useViewer } from '@/hooks/forum/use-viewer'
 import { THREAD_POSTS_PROPS } from '@/utils/forum/partial-reloads'
 import { threadPath } from '@/utils/forum/urls'
 import { isHiddenPost } from '@/utils/forum/hidden-post'
@@ -18,6 +19,7 @@ import { PostLink } from './PostLink'
 import { AnswerTag, UnmarkedTag } from './AnswerTag'
 import { HiddenPostPlaceholder } from './HiddenPostPlaceholder'
 import { MarkdownContent } from './MarkdownContent'
+import { PostModerationNote } from './PostModerationNote'
 import { PostActions } from './PostActions'
 import { AuthorAvatar, AuthorName } from './PostAuthor'
 import { PostEditedNote } from './PostEditedNote'
@@ -44,9 +46,10 @@ export function Post({
   const answerChanged = useJustChanged(post.isResolution)
   // The tag's emphasis is shorter.
   const justMarked = useJustChanged(post.isResolution, 900)
+  const viewer = useViewer()
 
-  // Nobody sees a post that is being checked, and only moderators get a deleted
-  // post's content and author.
+  // Others see a post pending moderation as a message, and only moderators get
+  // a deleted post's content and author.
   if (isHiddenPost(post)) {
     return <HiddenPostPlaceholder post={post} />
   }
@@ -68,6 +71,7 @@ export function Post({
       data-post-avatar={author.avatarUrl}
       data-post-answer={isResolution || undefined}
       data-post-deleted={post.isDeleted || undefined}
+      data-post-moderated={post.moderation ? true : undefined}
     >
       <AuthorAvatar author={author} />
       <div className={styles.body}>
@@ -112,6 +116,16 @@ export function Post({
           <p className={styles.deletedNote}>
             This post was deleted by its author. Only moderators can see it.
           </p>
+        )}
+        {post.moderation && (
+          <PostModerationNote
+            post={post}
+            moderation={post.moderation}
+            isAuthor={
+              viewer !== null &&
+              author.handle.toLowerCase() === viewer.handle.toLowerCase()
+            }
+          />
         )}
         <MarkdownContent
           html={post.contentHtml}

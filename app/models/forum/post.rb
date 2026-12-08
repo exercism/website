@@ -5,9 +5,9 @@ class Forum::Post < ApplicationRecord
   MAX_LENGTH = 100_000
 
   self.moderation_label = "Forum post"
-  # A flagged post is hidden from everyone, moderators included, until a moderator
-  # decides on /moderation/review/posts.
-  self.hide_on_report = true
+
+  # While Jev checks an untrusted author's post, only its author and moderators see it.
+  AWAITING_CHECK_STATUSES = %i[unclassified unchecked_presume_unsafe].freeze
 
   # Postgres keeps search_vector up to date for the search (see Forum::Thread::Search).
   # Leaving it out stops every query from loading it, and it is as large as the post.
@@ -23,15 +23,48 @@ class Forum::Post < ApplicationRecord
   # A deleted reply stays in its place as a placeholder, as on Discourse. Only
   # moderators can see what it said. Its number stays taken, so links still work.
   scope :not_deleted, -> { where(deleted_at: nil) }
-  # The posts that count as the thread's content: not deleted, and not being checked
-  # by a moderator.
-  scope :shown, -> { not_deleted.where.not(moderation_status: :flagged) }
+  # The posts that count towards the thread's last post. Posts that are waiting for
+  # a moderator count as normal. A rejected post is deleted, and a disabled
+  # author's posts show as deleted, so neither counts.
+  scope :shown, lambda {
+    not_deleted.where.not(moderation_status: :rejected).
+      where.not(user_id: User.where(moderation_status: :disabled).select(:id))
+  }
+  # The posts everyone sees as normal, so people can like, quote and reply to
+  # them, and mark them as the answer (see Forum::Post.shown_to_others_sql).
+  scope :shown_to_others, -> { not_deleted.where(shown_to_others_sql) }
+  # The posts in a thread's list for this person. A post waiting for Jev to check
+  # it is missing for everyone but its author and moderators. Every other post
+  # keeps its place, and Forum::SerializePost turns it into a placeholder if the
+  # person can't read it.
+  scope :listed_for, lambda { |user|
+    next all if Forum.moderator?(user)
 
-  # The posts in the threads the user can see (see Forum::Thread.visible_to).
-  # Deleted posts are included, and Forum::SerializePost turns them into
-  # placeholders for everyone but moderators. Posts being checked are included
-  # too, and are placeholders for everyone. This replaces the scope from Moderatable.
-  scope :visible_to, ->(user) { where(thread_id: Forum::Thread.visible_to(user).select(:id)) }
+    listed = where.not(moderation_status: AWAITING_CHECK_STATUSES)
+    user ? listed.or(where(user_id: user.id)) : listed
+  }
+  # The posts in the threads the user can see (see Forum::Thread.visible_to),
+  # as listed for them. This replaces the scope from Moderatable.
+  scope :visible_to, ->(user) { where(thread_id: Forum::Thread.visible_to(user).select(:id)).listed_for(user) }
+
+  # The SQL for a post that others see as normal: Jev or a moderator has cleared
+  # it (or it needs no check), and its author is neither in purgatory nor disabled.
+  def self.shown_to_others_sql
+    sanitize_sql_array([
+                         "forum_posts.moderation_status IN (?) AND NOT EXISTS (SELECT 1 FROM users WHERE users.id = forum_posts.user_id AND users.moderation_status IN (?))", # rubocop:disable Layout/LineLength
+                         Moderatable::VISIBLE_STATUSES.map { |status| moderation_statuses[status] },
+                         User.moderation_statuses.values_at("purgatory", "disabled")
+                       ])
+  end
+
+  # The SQL for a post whose content this person can read. Moderators read every
+  # post, and authors read their own.
+  def self.readable_by_sql(user)
+    return "TRUE" if Forum.moderator?(user)
+    return shown_to_others_sql if user.nil?
+
+    sanitize_sql_array(["((#{shown_to_others_sql}) OR forum_posts.user_id = ?)", user.id])
+  end
 
   validates :content_markdown, presence: true, length: { maximum: MAX_LENGTH }
 
@@ -50,17 +83,27 @@ class Forum::Post < ApplicationRecord
   end
 
   def deleted? = deleted_at.present?
-  # Someone flagged the post, and a moderator hasn't decided yet.
-  def being_checked? = moderation_flagged?
   def author?(user) = user.present? && user.id == user_id
+  # Others see the post as pending moderation: it is flagged, or its author is in purgatory.
+  def pending_moderation? = moderation_flagged? || user.in_purgatory?
 
-  # Only moderators can see what a deleted post says. Everyone else sees a placeholder.
-  # Nobody sees a post being checked in the forum. Moderators read it on the moderation pages.
-  def content_visible_to?(user) = thread.visible_to?(user) && !being_checked? && (!deleted? || Forum.moderator?(user))
+  # Others see the post as normal, so they can like, quote and reply to it, and
+  # mark it as the answer.
+  def shown_to_others? = !deleted? && moderation_visibility_for(nil) == Moderatable::VISIBLE
+
+  # Only moderators can see what a deleted post says. Others see a placeholder in
+  # its place, as they do for a post that is pending moderation or by a disabled
+  # author (see Moderatable#moderation_visibility_for). Authors read their own.
+  def content_visible_to?(user)
+    thread.visible_to?(user) && (!deleted? || Forum.moderator?(user)) &&
+      moderation_visibility_for(user) == Moderatable::VISIBLE
+  end
 
   # Authors can edit their posts. Moderators can edit anyone's, closed threads included.
+  # Nobody edits a flagged post while a moderator decides on it.
   def editable_by?(user)
-    (author?(user) || Forum.moderator?(user)) && !deleted? && !being_checked? && !thread.deleted? && thread.accepts_edits_from?(user)
+    (author?(user) || Forum.moderator?(user)) && !deleted? && !moderation_flagged? && !thread.deleted? &&
+      thread.accepts_edits_from?(user)
   end
 
   # Authors can delete their replies even in closed threads, and moderators can
@@ -81,12 +124,20 @@ class Forum::Post < ApplicationRecord
   def moderation_context = "Forum post in \"#{thread.title}\""
   def moderation_replying_to = reply_to_post&.content_markdown
 
-  # Hiding or showing a post can change the thread's last poster. A moderator
-  # rejecting a post deletes it.
+  # A moderator rejecting a post deletes it. Hiding or showing a post can change
+  # the thread's last poster.
   def moderation_status_changed!
     return Forum::Post::Delete.(self) if moderation_rejected?
 
     Forum::Thread::UpdateLastPost.(thread)
+  end
+
+  # A disabled author's posts show as deleted, so their threads' counts are worked
+  # out again, as when a post is deleted. Enabling them again brings the counts back.
+  def self.moderation_author_status_changed!(user)
+    Forum::Thread.where(id: where(user_id: user.id).select(:thread_id)).find_each do |thread|
+      Forum::Thread::UpdateCounts.defer(thread)
+    end
   end
 
   private

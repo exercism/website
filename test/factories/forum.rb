@@ -11,6 +11,7 @@ FactoryBot.define do
     user { create :user }
     number { (thread.posts.maximum(:number) || 0) + 1 }
     content_markdown { "Here is my question." }
+    moderation_status { :skipped }
   end
 
   factory :forum_draft, class: "Forum::Draft" do

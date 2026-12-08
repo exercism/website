@@ -72,5 +72,5 @@ class Inertia::Forum::Thread < Inertia::Forum::Page
   end
 
   memoize
-  def posts = ::Forum::Post::RetrieveForThread.(thread, page:, post_number:)
+  def posts = ::Forum::Post::RetrieveForThread.(thread, user:, page:, post_number:)
 end

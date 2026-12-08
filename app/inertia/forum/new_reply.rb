@@ -30,6 +30,6 @@ class Inertia::Forum::NewReply < Inertia::Forum::Page
   def reply_to
     return if reply_to_number.blank?
 
-    thread.posts.shown.includes(:user).find_by(number: reply_to_number)
+    thread.posts.shown_to_others.includes(:user).find_by(number: reply_to_number)
   end
 end

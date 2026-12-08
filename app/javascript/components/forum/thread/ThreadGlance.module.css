@@ -142,16 +142,6 @@
     color: var(--textColor5);
 }
 
-.tag.solved {
-    background: var(--forum-green-soft);
-    color: var(--textColorProgressTextCompleted);
-}
-
-.tag.unsolved {
-    background: color-mix(in srgb, var(--forum-amber) 12%, transparent);
-    color: var(--forum-amber);
-}
-
 /* Four numbers side by side in a box of their own, each above its label. */
 .numbers {
     display: grid;

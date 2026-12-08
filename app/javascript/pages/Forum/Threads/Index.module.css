@@ -1,38 +1,35 @@
-/* The sort tabs and "Your threads" on the left, then a line, then the search box
-   and the New thread button on the right. Without room for one row, the right
-   side goes below and the line is hidden. */
+/* The list's name on the left, and the sort tabs and "Filter" on the right.
+   Without room for one row, the name goes above them. */
+.top {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-bottom: 16px;
+
+    @media (min-width: 1200px) {
+        flex-direction: row;
+        align-items: flex-end;
+        justify-content: space-between;
+        gap: 24px;
+    }
+}
+
 .tools {
+    flex-shrink: 0;
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     gap: 12px;
-    margin-bottom: 16px;
-
-    @media (min-width: 1360px) {
-        flex-wrap: nowrap;
-    }
 }
 
-.divider {
-    display: none;
-    flex-shrink: 0;
-    width: 1px;
-    height: 28px;
-    margin-inline: 4px;
-    background: var(--borderColor5);
-
-    @media (min-width: 1360px) {
-        display: block;
-    }
-}
-
-.actions {
-    flex: 1 1 100%;
-    justify-content: flex-end;
+.heading {
     min-width: 0;
 
-    @media (min-width: 1360px) {
-        flex-basis: 0;
+    h1 {
+        font-size: 24px;
+        font-weight: 600;
+        line-height: 28px;
+        color: var(--textColor1);
     }
 }
 

@@ -4,6 +4,7 @@ import { Toaster } from 'react-hot-toast'
 import { NewThreadModal } from '../composer/NewThreadModal'
 import { ReplyDock } from '../composer/ReplyDock'
 import { Breadcrumbs } from './Breadcrumbs'
+import { ForumActions } from './ForumActions'
 import { useForumCrumbs } from './use-forum-crumbs'
 import styles from './ForumLayout.module.css'
 import theme from './ForumTheme.module.css'
@@ -13,18 +14,22 @@ import theme from './ForumTheme.module.css'
 export function ForumLayout({ children }: { children: ReactNode }) {
   const crumbs = useForumCrumbs()
   const { component } = usePage()
-  // The thread list's cards show where you are, and the new-thread page is only
+  // The thread list's cards show where you are. The new-thread page is only
   // there for a moment, before its modal opens over the list.
   const hasCrumbs =
     component !== 'Forum/Threads/Index' && component !== 'Forum/Threads/New'
 
   return (
     <div className={theme.theme}>
-      {hasCrumbs && (
-        <div className={styles.crumbs}>
-          <Breadcrumbs crumbs={crumbs} className="lg-container" />
+      <div className={styles.crumbs}>
+        <div className={`lg-container ${styles.crumbsRow}`}>
+          {hasCrumbs && <Breadcrumbs crumbs={crumbs} />}
+          {/* The search page has its own search. */}
+          {component !== 'Forum/Search/Index' && (
+            <ForumActions className={styles.actions} />
+          )}
         </div>
-      )}
+      </div>
       <div className={`lg-container ${styles.main}`}>{children}</div>
       <ReplyDock />
       <NewThreadModal />

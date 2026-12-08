@@ -99,7 +99,6 @@ export function AdvancedSearch({
         <TrackPicker
           ariaLabel="Track"
           anyLabel="Any track"
-          generalLabel="General (no track)"
           tracks={tracks}
           value={track || null}
           onChange={(slug) => {

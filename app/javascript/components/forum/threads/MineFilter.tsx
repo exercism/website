@@ -1,8 +1,11 @@
 import React, { useEffect, useId, useRef, useState } from 'react'
 import { router } from '@inertiajs/react'
-import type { MineFilter as Mine } from '@/components/forum/types'
+import type { MineFilter as Mine, ThreadStatus } from '@/components/forum/types'
 import { THREAD_LIST_PROPS } from '@/utils/forum/partial-reloads'
-import { PLACEHOLDER_MINE_COUNTS } from '@/utils/forum/placeholders'
+import {
+  PLACEHOLDER_MINE_COUNTS,
+  PLACEHOLDER_STATUS_COUNTS,
+} from '@/utils/forum/placeholders'
 import { CheckIcon, ChevronDownIcon } from '../icons'
 import styles from './MineFilter.module.css'
 
@@ -12,19 +15,32 @@ const CHOICES: { id: Mine; label: string }[] = [
   { id: 'watching', label: "I'm watching" },
 ]
 
+const STATUSES: { id: ThreadStatus; label: string }[] = [
+  { id: 'unsolved', label: 'Unsolved' },
+  { id: 'solved', label: 'Solved' },
+]
+
 interface MineFilterProps {
   selected: Mine[]
-  // The list's URL when the choice is changed, with the other filters kept.
-  hrefFor: (selected: Mine[]) => string
-  // For a signed-out visitor, who has no list to visit. It is called in place
-  // of the visit, and the choices have no counts.
+  status: ThreadStatus | null
+  // The list's URL when a choice is changed, with the other filters kept.
+  hrefFor: (selected: Mine[], status: ThreadStatus | null) => string
+  // For a signed-out visitor, who has no threads of their own to list. It is
+  // called in place of the visit when those choices change. Solved and Unsolved
+  // work for everyone. The choices have no counts.
   onChoose?: (selected: Mine[]) => void
 }
 
-// The "Your threads" dropdown, which narrows the list to the user's own
-// threads. With more than one choice on, the list shows the threads that match
-// any of them. The menu stays open while choices are changed.
-export function MineFilter({ selected, hrefFor, onChoose }: MineFilterProps) {
+// The "Filter" dropdown, which narrows the list to the user's own threads, and
+// to solved or unsolved ones. With more than one of the user's own on, the list
+// shows the threads that match any of them. Solved and Unsolved replace each
+// other. The menu stays open while choices are changed.
+export function MineFilter({
+  selected,
+  status,
+  hrefFor,
+  onChoose,
+}: MineFilterProps) {
   const [open, setOpen] = useState(false)
   const root = useRef<HTMLDivElement>(null)
   const button = useRef<HTMLButtonElement>(null)
@@ -53,14 +69,15 @@ export function MineFilter({ selected, hrefFor, onChoose }: MineFilterProps) {
     }
   }, [open])
 
-  const visit = (next: Mine[]) =>
+  const visit = (nextMine: Mine[], nextStatus: ThreadStatus | null) =>
     router.get(
-      hrefFor(next),
+      hrefFor(nextMine, nextStatus),
       {},
       { only: THREAD_LIST_PROPS, preserveState: true, preserveScroll: true }
     )
 
-  const choose = onChoose ?? visit
+  const choose = onChoose ?? ((next: Mine[]) => visit(next, status))
+  const total = selected.length + (status ? 1 : 0)
 
   const toggle = (id: Mine) =>
     choose(
@@ -76,43 +93,44 @@ export function MineFilter({ selected, hrefFor, onChoose }: MineFilterProps) {
         type="button"
         aria-expanded={open}
         aria-controls={menuId}
-        className={`${styles.button} ${selected.length > 0 ? styles.on : ''}`}
+        className={`${styles.button} ${total > 0 ? styles.on : ''}`}
         onClick={() => setOpen(!open)}
       >
-        Your threads
-        {selected.length > 0 && (
-          <span className={styles.count}>{selected.length}</span>
-        )}
+        Filter
+        {total > 0 && <span className={styles.count}>{total}</span>}
         <ChevronDownIcon className={styles.chevron} />
       </button>
       {open && (
         <div
           id={menuId}
           role="group"
-          aria-label="Your threads"
+          aria-label="Filter"
           className={styles.menu}
         >
           {CHOICES.map(({ id, label }) => (
-            <label key={id} className={styles.choice}>
-              <input
-                type="checkbox"
-                checked={selected.includes(id)}
-                onChange={() => toggle(id)}
-              />
-              <span className={styles.box} aria-hidden="true">
-                <CheckIcon />
-              </span>
-              {label}
-              {!onChoose && (
-                <small aria-hidden="true">{PLACEHOLDER_MINE_COUNTS[id]}</small>
-              )}
-            </label>
+            <Choice
+              key={id}
+              label={label}
+              checked={selected.includes(id)}
+              count={onChoose ? undefined : PLACEHOLDER_MINE_COUNTS[id]}
+              onChange={() => toggle(id)}
+            />
           ))}
-          {selected.length > 0 && (
+          <hr className={styles.divider} />
+          {STATUSES.map(({ id, label }) => (
+            <Choice
+              key={id}
+              label={label}
+              checked={status === id}
+              count={onChoose ? undefined : PLACEHOLDER_STATUS_COUNTS[id]}
+              onChange={() => visit(selected, status === id ? null : id)}
+            />
+          ))}
+          {total > 0 && (
             <button
               type="button"
               className={styles.clear}
-              onClick={() => choose([])}
+              onClick={() => (status ? visit([], null) : choose([]))}
             >
               Clear
             </button>
@@ -120,5 +138,28 @@ export function MineFilter({ selected, hrefFor, onChoose }: MineFilterProps) {
         </div>
       )}
     </div>
+  )
+}
+
+function Choice({
+  label,
+  checked,
+  count,
+  onChange,
+}: {
+  label: string
+  checked: boolean
+  count?: number
+  onChange: () => void
+}) {
+  return (
+    <label className={styles.choice}>
+      <input type="checkbox" checked={checked} onChange={onChange} />
+      <span className={styles.box} aria-hidden="true">
+        <CheckIcon />
+      </span>
+      {label}
+      {count !== undefined && <small aria-hidden="true">{count}</small>}
+    </label>
   )
 }

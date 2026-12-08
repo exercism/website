@@ -229,6 +229,7 @@ export interface ForumPageProps {
 }
 
 export type MineFilter = 'started' | 'involved' | 'watching'
+export type ThreadStatus = 'solved' | 'unsolved'
 
 // The counts of threads that match the "mine" filter, as shown on the
 // category cards. Keyed by top-level category id.
@@ -259,6 +260,7 @@ export interface ThreadsIndexProps extends ForumPageProps {
   // A track's slug, "general" for threads about no track, or null.
   track: string | null
   mine: MineFilter[]
+  status: ThreadStatus | null
   order: ThreadOrder
   filter: PersonalThreadFilter | null
 }

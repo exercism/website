@@ -4,6 +4,7 @@ import { useViewer } from '@/hooks/forum/use-viewer'
 import { isPlainLeftClick } from '@/utils/forum/plain-click'
 import { newThreadPath, type NewThreadDefaults } from '@/utils/forum/urls'
 import { preloadMarkdownEditor } from '../composer/MarkdownEditor'
+import { MessagesIcon } from '../icons'
 
 /**
  * A link to the new-thread page. A plain click opens the composer over the
@@ -30,7 +31,8 @@ export function NewThreadLink(defaults: NewThreadDefaults) {
       onPointerEnter={viewer?.isOnboarded ? preloadMarkdownEditor : undefined}
       onFocus={viewer?.isOnboarded ? preloadMarkdownEditor : undefined}
     >
-      New thread
+      <MessagesIcon className="w-[18px] h-[18px] me-8" />
+      Start new thread
     </a>
   )
 }

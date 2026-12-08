@@ -2,7 +2,10 @@ import React from 'react'
 import { act, fireEvent, render, screen } from '@testing-library/react'
 import { router } from '@inertiajs/react'
 import { QuickSearch } from '@/components/forum/layout/QuickSearch'
+import type { SearchScope } from '@/components/forum/layout/use-search-scopes'
+import type { ForumPost } from '@/components/forum/types'
 import { fetchQuickSearch } from '@/utils/forum/api'
+import { jumpToPost } from '@/utils/forum/jump-to-post'
 
 jest.mock('@inertiajs/react', () => ({
   Link: ({ children, href }: { children: React.ReactNode; href: string }) => (
@@ -10,13 +13,19 @@ jest.mock('@inertiajs/react', () => ({
   ),
   router: { visit: jest.fn() },
 }))
+jest.mock('@/components/forum/search/SearchFiltersModal', () => ({
+  SearchFiltersModal: ({ initialText }: { initialText: string }) => (
+    <p>Filters for: {initialText}</p>
+  ),
+}))
+jest.mock('@/utils/forum/jump-to-post', () => ({ jumpToPost: jest.fn() }))
 jest.mock('@/utils/forum/api', () => ({ fetchQuickSearch: jest.fn() }))
 
 const thread = {
   id: 7,
   title: 'Borrow checker trouble',
   path: '/forum/t/borrow-checker-trouble/7',
-  category: 'Using Exercism',
+  category: 'Programming',
   isResolved: true,
 }
 
@@ -57,6 +66,19 @@ describe('QuickSearch', () => {
     expect(fetchQuickSearch).toHaveBeenCalledWith('borrow')
   })
 
+  it('has a button that clears the text', async () => {
+    render(<QuickSearch />)
+    const clear = () => screen.queryByRole('button', { name: /Clear/ })
+    expect(clear()).toBeNull()
+
+    await type('borrow')
+    fireEvent.click(clear()!)
+
+    expect(box()).toHaveValue('')
+    expect(box()).toHaveFocus()
+    expect(clear()).toBeNull()
+  })
+
   it('does not ask for a single letter', async () => {
     render(<QuickSearch />)
 
@@ -72,7 +94,7 @@ describe('QuickSearch', () => {
 
     expect(
       screen.getByRole('option', { name: /Borrow checker trouble/ })
-    ).toHaveTextContent('Using Exercism, solved')
+    ).toHaveTextContent('Programming, solved')
     expect(
       screen.getByRole('link', { name: 'See all results, with filters' })
     ).toHaveAttribute('href', '/forum/search?q=borrow')
@@ -91,13 +113,13 @@ describe('QuickSearch', () => {
     ;(fetchQuickSearch as jest.Mock).mockResolvedValue({
       threads: [],
       suggestions: [
-        { kind: 'category', label: 'Using Exercism', insert: '#using' },
+        { kind: 'category', label: 'Programming', insert: '#using' },
       ],
     })
     render(<QuickSearch />)
 
     await type('borrow #us')
-    fireEvent.click(screen.getByRole('option', { name: 'Using Exercism' }))
+    fireEvent.click(screen.getByRole('option', { name: 'Programming' }))
 
     expect((box() as HTMLInputElement).value).toBe('borrow #using ')
   })
@@ -156,5 +178,92 @@ describe('QuickSearch', () => {
     expect(
       screen.queryByRole('option', { name: /Borrow checker trouble/ })
     ).toBeNull()
+  })
+
+  describe('with places to search in', () => {
+    const post = (number: number, contentHTML: string) =>
+      ({ number, contentHTML, author: { handle: 'alice' } } as ForumPost)
+    const scopes: SearchScope[] = [
+      {
+        kind: 'thread',
+        key: 'thread-32',
+        label: 'Wrong line number',
+        posts: [
+          post(1, '<p>The runner is wrong.</p>'),
+          post(2, '<p>Fixed!</p>'),
+        ],
+      },
+      {
+        kind: 'category',
+        key: 'category-3',
+        label: 'Bugs',
+        filter: '#bugs',
+        toneClass: '',
+      },
+    ]
+
+    it('offers them when the box is clicked', () => {
+      render(<QuickSearch scopes={scopes} />)
+      expect(screen.queryByRole('listbox')).toBeNull()
+
+      fireEvent.focus(box())
+
+      expect(screen.getAllByRole('option').map((o) => o.textContent)).toEqual([
+        'inWrong line number',
+        'inBugs',
+      ])
+    })
+
+    it('adds the filter of a category to the search', async () => {
+      render(<QuickSearch scopes={scopes} />)
+      fireEvent.focus(box())
+      fireEvent.click(screen.getByRole('option', { name: /Bugs/ }))
+      expect(box()).toHaveAttribute('placeholder', 'Search in Bugs')
+
+      await type('runner')
+      expect(fetchQuickSearch).toHaveBeenCalledWith('#bugs runner')
+      fireEvent.submit(screen.getByRole('search'))
+
+      expect(router.visit).toHaveBeenCalledWith(
+        '/forum/search?q=%23bugs+runner'
+      )
+    })
+
+    it('opens the filters with the search so far', async () => {
+      render(<QuickSearch scopes={scopes} />)
+      fireEvent.focus(box())
+      fireEvent.click(screen.getByRole('option', { name: /Bugs/ }))
+      await type('runner')
+
+      fireEvent.click(
+        screen.getByRole('button', { name: 'Search with filters' })
+      )
+
+      expect(screen.getByText('Filters for: #bugs runner')).toBeInTheDocument()
+    })
+
+    it('finds posts in the thread without the server, and jumps to one', async () => {
+      render(<QuickSearch scopes={scopes} />)
+      fireEvent.focus(box())
+      fireEvent.click(screen.getByRole('option', { name: /Wrong line/ }))
+
+      await type('RUNNER')
+      fireEvent.click(screen.getByRole('option', { name: /alice, post 1/ }))
+
+      expect(jumpToPost).toHaveBeenCalledWith(1)
+      expect(fetchQuickSearch).not.toHaveBeenCalled()
+    })
+
+    it('says when no post matches', async () => {
+      render(<QuickSearch scopes={scopes} />)
+      fireEvent.focus(box())
+      fireEvent.click(screen.getByRole('option', { name: /Wrong line/ }))
+
+      await type('banana')
+
+      expect(
+        screen.getByText('No posts on this page match.')
+      ).toBeInTheDocument()
+    })
   })
 })

@@ -14,7 +14,7 @@ class Forum::ThreadsController < Forum::BaseController
   inertia_ssr! only: %i[index show]
 
   # The one list of threads, at /forum and /forum/c/<category>. The category,
-  # track, "mine" and sort choices are all in the URL.
+  # track, "mine", status and sort choices are all in the URL.
   def index
     render_inertia "Forum/Threads/Index", props: {
       meta: forum_meta(list_title, description: @category&.description || DESCRIPTION),
@@ -27,6 +27,7 @@ class Forum::ThreadsController < Forum::BaseController
       tracks: -> { serialize_tracks },
       track: track_param,
       mine:,
+      status:,
       order: thread_order,
       filter:
     }
@@ -77,7 +78,7 @@ class Forum::ThreadsController < Forum::BaseController
 
   def category_counts
     Forum::Thread::CountByCategory.(
-      Forum::Category.visible_to(current_user).top_level.ordered.includes(:parent), user: current_user, mine:
+      Forum::Category.visible_to(current_user).top_level.ordered.includes(:parent), user: current_user, mine:, status:
     )
   end
 
@@ -94,14 +95,15 @@ class Forum::ThreadsController < Forum::BaseController
   memoize
   def threads
     Forum::Thread::Retrieve.(
-      category: @category, track: @track, order: thread_order, page: params[:page], user: current_user, mine:, filter:,
-      include_restricted: @category&.restricted? || personal_list?
+      category: @category, track: @track, order: thread_order, page: params[:page], user: current_user, mine:, status:,
+      filter:, include_restricted: @category&.restricted? || personal_list?
     )
   end
 
   memoize
   def mine = params[:mine].to_s.split(",").uniq & Forum::Thread::Filter::MINE
 
+  def status = params[:status].presence_in(Forum::Thread::Filter::STATUSES)
   def filter = params[:filter].presence_in(Forum::Thread::Filter::PERSONAL_FILTERS)
   def personal_list? = filter.present? || mine.any?
 

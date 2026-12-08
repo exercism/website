@@ -72,16 +72,16 @@ export function PostActions({ post, thread, viewerState }: PostActionsProps) {
         </>
       )}
       {canDelete && <DeletePostButton post={post} thread={thread} />}
-      <LikeButton
-        post={post}
-        isLiked={viewerState?.likedPostIds.includes(post.id) ?? false}
-      />
       {!post.isDeleted && (
         <>
           <FlagButton />
           <CopyLinkButton post={post} thread={thread} />
         </>
       )}
+      <LikeButton
+        post={post}
+        isLiked={viewerState?.likedPostIds.includes(post.id) ?? false}
+      />
       {canReply && (
         <ReplyLink
           target={{

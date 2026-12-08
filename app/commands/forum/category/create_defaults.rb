@@ -27,25 +27,26 @@ class Forum::Category::CreateDefaults
       moderators_only_threads: true
     },
     {
-      name: "Using Exercism",
+      name: "Programming",
       description: "Stuck on an exercise, discussing a solution, learning a language.",
       track_specific: true
     },
     {
       name: "Bugs and problems",
       description: "Something on Exercism is broken.",
-      track_specific: true
+      track_specific: true,
+      subcategories: [
+        { name: "Translation", description: "Wrong, missing or confusing translations." },
+        { name: "Accessibility", description: "Something is hard to see, read or use." },
+        { name: "Content", description: "Mistakes in exercises, concepts and docs." },
+        { name: "Account", description: "Logging in, settings and your profile." },
+        { name: "Other", description: "Any other problem." }
+      ]
     },
     {
       name: "Building Exercism",
       description: "Tracks, exercises, tooling, translation and the website.",
-      track_specific: true,
-      subcategories: [
-        { name: "Translation", description: "Translating Exercism into other languages." },
-        { name: "Tooling", description: "Test runners, analyzers, representers and the other tools behind the tracks." },
-        { name: "Problem specifications", description: "The shared descriptions and test data that tracks build exercises from." },
-        { name: "Website", description: "The code and design of the Exercism website." }
-      ]
+      track_specific: true
     },
     {
       name: "Off-topic",

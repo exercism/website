@@ -8,8 +8,9 @@
 }
 
 .title {
-    font-size: 28px;
-    font-weight: 700;
+    font-size: 24px;
+    font-weight: 600;
+    color: var(--textColor1);
     line-height: 1.25;
 }
 

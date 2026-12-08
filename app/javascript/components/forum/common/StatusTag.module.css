@@ -1,0 +1,18 @@
+.tag {
+    padding: 0 8px;
+    border-radius: 6px;
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 22px;
+    white-space: nowrap;
+}
+
+.solved {
+    background: var(--forum-green-soft);
+    color: var(--textColorProgressTextCompleted);
+}
+
+.unsolved {
+    background: color-mix(in srgb, var(--forum-amber) 12%, transparent);
+    color: var(--forum-amber);
+}

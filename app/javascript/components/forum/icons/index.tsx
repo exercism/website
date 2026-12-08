@@ -388,3 +388,19 @@ export function UnpinIcon({ className }: IconProps) {
     </StrokeIcon>
   )
 }
+
+export function SlidersIcon({ className }: IconProps) {
+  return (
+    <StrokeIcon className={className}>
+      <path d="M21 5H10" />
+      <path d="M6 5H3" />
+      <path d="M21 12h-3" />
+      <path d="M14 12H3" />
+      <path d="M21 19H12" />
+      <path d="M8 19H3" />
+      <circle cx="8" cy="5" r="2" />
+      <circle cx="16" cy="12" r="2" />
+      <circle cx="10" cy="19" r="2" />
+    </StrokeIcon>
+  )
+}

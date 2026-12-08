@@ -12,7 +12,6 @@ const PAYMENT_TRIGGERS = [
   'beg_modal',
   'mentoring_donation_step',
   'insiders_page',
-  'insiders_join_page',
   'assistant_upsell_modal',
 ] as const
 

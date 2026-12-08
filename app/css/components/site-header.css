@@ -6,7 +6,6 @@ body.namespace-tracks.controller-mentor_requests.action-new,
 body.namespace-tracks.controller-mentor_requests.action-show,
 body.namespace-tracks.controller-mentor_discussions.action-show,
 body.controller-user_onboarding.action-show,
-body.controller-insiders.action-join,
 body.devise {
     & #site-header,
     & #site-footer {

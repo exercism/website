@@ -62,7 +62,7 @@ resource :images, controller: "images" do
 end
 
 resource :insiders, only: [:show], controller: "insiders" do
-  get :join
+  get :join, to: redirect { |params, _req| "#{"/#{params[:locale]}" if params[:locale]}/insiders" }
   get :payment_pending
 end
 

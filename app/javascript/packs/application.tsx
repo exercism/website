@@ -37,7 +37,6 @@ import type { PerksModalButtonProps } from '@/components/perks/PerksModalButton.
 import type { PerksExternalModalButtonProps } from '@/components/perks/PerksExternalModalButton.js'
 import type { VideoGridProps } from '@/components/community/video-grid/index.js'
 import type { PaymentPendingProps } from '@/components/insiders/PaymentPending'
-import type { JoinProps } from '@/components/insiders/Join'
 import type { TrophiesProps, Trophy } from '@/components/track/Trophies'
 
 const CLIWalkthrough = lazy(() => import('@/components/common/CLIWalkthrough'))
@@ -201,7 +200,6 @@ const TasksList = lazy(() => import('@/components/contributing/TasksList'))
 const PaymentPending = lazy(
   () => import('@/components/insiders/PaymentPending')
 )
-const InsidersJoin = lazy(() => import('@/components/insiders/Join'))
 const PerksModalButton = lazy(
   () => import('@/components/perks/PerksModalButton')
 )
@@ -821,12 +819,6 @@ export const mappings = {
   'insiders-status': (data: InsidersStatusData): JSX.Element => (
     <Suspense fallback={RenderLoader()}>
       <InsidersStatus {...camelizeKeysAs<InsidersStatusData>(data)} />
-    </Suspense>
-  ),
-
-  'insiders-join': (data: JoinProps): JSX.Element => (
-    <Suspense fallback={RenderLoader()}>
-      <InsidersJoin {...camelizeKeysAs<JoinProps>(data)} />
     </Suspense>
   ),
 

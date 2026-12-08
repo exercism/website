@@ -13,7 +13,10 @@ class Forum::SerializeThreadViewerState
       deletable_post_ids: posts.select { |post| post.deletable_by?(user) }.map(&:id),
       can_mark_resolution: thread.resolution_markable_by?(user),
       can_reply: thread.accepts_replies_from?(user),
-      is_watching: Forum::ThreadWatch.watching.exists?(user:, thread:)
+      is_watching: Forum::ThreadWatch.watching.exists?(user:, thread:),
+      # Users who can report see the Flag button on other people's posts.
+      can_report: user.can_report?,
+      reported_post_ids: Moderation::RetrieveReportedIds.(posts, user)
     }
   end
 end

@@ -53,6 +53,7 @@ namespace :api do
       resources :posts, only: %i[index update destroy] do
         resources :revisions, only: [:index], controller: "posts/revisions"
         resource :like, only: %i[create destroy], controller: "posts/likes"
+        resource :report, only: [:create], controller: "posts/reports"
       end
 
       resources :tracks, only: [], param: :slug do

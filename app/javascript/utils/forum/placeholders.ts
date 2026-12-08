@@ -10,8 +10,7 @@ import type {
  *
  * The designs show these, and the server doesn't send them yet, so the values
  * are made up. "Before we merge" in docs/context/forum.md lists what each one
- * needs. Delete this file when the last one is real. FlagButton.tsx is on the
- * same list, because it doesn't send anything.
+ * needs. Delete this file when the last one is real.
  */
 
 // The counts in the "Filter" dropdown.

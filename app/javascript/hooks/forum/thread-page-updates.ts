@@ -158,7 +158,7 @@ export function withPostReported(props: PageProps, postId: number): PageProps {
     },
     viewerState: props.viewerState && {
       ...props.viewerState,
-      reportedPostIds: union(props.viewerState.reportedPostIds ?? [], [postId]),
+      reportedPostIds: union(props.viewerState.reportedPostIds, [postId]),
     },
   }
 }

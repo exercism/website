@@ -31,7 +31,7 @@ module ReactComponents
       def tracks
         tracks = ::Track.where(id: current_user.mentor_testimonials.
           joins(discussion: :request).
-          select(:track_id))
+          select('mentor_requests.track_id'))
 
         AssembleTracksForSelect.(tracks)
       end

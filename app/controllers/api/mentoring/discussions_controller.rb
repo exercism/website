@@ -39,7 +39,7 @@ class API::Mentoring::DiscussionsController < API::BaseController
       current_user,
       params[:status],
       sorted: false, paginated: false
-    ).joins(solution: { exercise: :track }).group(:track_id).count
+    ).joins(solution: { exercise: :track }).group("exercises.track_id").count
 
     tracks = Track.where(id: track_counts.keys).order(:title)
     data = tracks.map do |track|

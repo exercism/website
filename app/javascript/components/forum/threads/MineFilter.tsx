@@ -6,7 +6,8 @@ import {
   PLACEHOLDER_MINE_COUNTS,
   PLACEHOLDER_STATUS_COUNTS,
 } from '@/utils/forum/placeholders'
-import { CheckIcon, ChevronDownIcon } from '../icons'
+import { CheckIcon, SlidersIcon } from '../icons'
+import { ActionTip } from '../common/ActionTip'
 import styles from './MineFilter.module.css'
 
 const CHOICES: { id: Mine; label: string }[] = [
@@ -88,18 +89,20 @@ export function MineFilter({
 
   return (
     <div ref={root} className={styles.filter}>
-      <button
-        ref={button}
-        type="button"
-        aria-expanded={open}
-        aria-controls={menuId}
-        className={`${styles.button} ${total > 0 ? styles.on : ''}`}
-        onClick={() => setOpen(!open)}
-      >
-        Filter
-        {total > 0 && <span className={styles.count}>{total}</span>}
-        <ChevronDownIcon className={styles.chevron} />
-      </button>
+      <ActionTip label="Filter" disabled={open}>
+        <button
+          ref={button}
+          type="button"
+          aria-label={total > 0 ? `Filter, ${total} on` : 'Filter'}
+          aria-expanded={open}
+          aria-controls={menuId}
+          className={`${styles.button} ${total > 0 ? styles.on : ''}`}
+          onClick={() => setOpen(!open)}
+        >
+          <SlidersIcon />
+          {total > 0 && <span className={styles.count}>{total}</span>}
+        </button>
+      </ActionTip>
       {open && (
         <div
           id={menuId}
@@ -129,7 +132,7 @@ export function MineFilter({
           {total > 0 && (
             <button
               type="button"
-              className={styles.clear}
+              className={`btn-default btn-xs ${styles.clear}`}
               onClick={() => (status ? visit([], null) : choose([]))}
             >
               Clear

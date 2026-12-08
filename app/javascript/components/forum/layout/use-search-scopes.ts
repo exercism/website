@@ -25,6 +25,8 @@ export type SearchScope = { key: string; label: string } & (
       toneClass: string
     }
   | { kind: 'track'; filter: string; iconUrl: string }
+  // The whole forum.
+  | { kind: 'all' }
 )
 
 type ScopeProps = {
@@ -39,7 +41,7 @@ type ScopeProps = {
 }
 
 // Where the reader is: the thread, its category and its track, or the category
-// and track of a list.
+// and track of a list. Then the whole forum.
 export function useSearchScopes(): SearchScope[] {
   const { component, props } = usePage<ScopeProps>()
 
@@ -61,6 +63,7 @@ export function useSearchScopes(): SearchScope[] {
             ),
           ]
         : []),
+      allScope(`thread-${thread.id}`),
     ]
   }
 
@@ -71,10 +74,16 @@ export function useSearchScopes(): SearchScope[] {
     return [
       categoryScope({ ...category, parent }),
       ...(track ? [trackScope(track, track.iconUrl)] : []),
+      allScope(`category-${category.id}`),
     ]
   }
 
   return []
+}
+
+// Its key has the page in it, so choosing it is forgotten on the next page.
+function allScope(page: string): SearchScope {
+  return { kind: 'all', key: `all-${page}`, label: 'All threads' }
 }
 
 function categoryScope(category: ForumCategoryRef): SearchScope {

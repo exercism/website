@@ -190,3 +190,21 @@ describe('Deleted post', () => {
     expect(screen.getByText('alice')).toBeInTheDocument()
   })
 })
+
+describe('A post being checked by a moderator', () => {
+  it('keeps its place, without its author or content for anyone', () => {
+    const { container } = render(
+      <Post
+        post={{ ...postBy({}), isBeingChecked: true }}
+        thread={thread}
+        viewerState={null}
+      />
+    )
+
+    expect(container).toHaveTextContent(
+      /^This post is being checked by a moderator$/
+    )
+    expect(container.querySelector('#post-2')).not.toBeNull()
+    expect(container.querySelector('img')).toBeNull()
+  })
+})

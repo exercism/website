@@ -1,0 +1,68 @@
+.form {
+    margin-top: 16px;
+
+    legend {
+        margin-bottom: 4px;
+    }
+}
+
+.form legend,
+.label {
+    display: block;
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.4;
+    color: var(--textColor6);
+}
+
+.label {
+    margin: 12px 0 6px;
+}
+
+.reason {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 32px;
+    font-size: 14px;
+    color: var(--textColor1);
+    cursor: pointer;
+
+    input {
+        flex-shrink: 0;
+        width: 18px;
+        height: 18px;
+        box-shadow: none;
+        accent-color: var(--colorPurpleToBrightPurple);
+        cursor: pointer;
+    }
+}
+
+/* Repeated to win over the site's input styles. */
+.form.form.form .details {
+    display: block;
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid var(--borderColor7);
+    border-radius: 10px;
+    box-shadow: none;
+    /* Safari on a phone zooms in on a field with smaller text than this. */
+    font-size: 16px;
+    line-height: 1.5;
+    resize: vertical;
+
+    @media (min-width: 720px) {
+        font-size: 14px;
+    }
+
+    &:focus {
+        border-color: var(--colorPurpleToBrightPurple);
+        box-shadow: 0 0 0 3px var(--c-prominent-link-bg);
+    }
+}
+
+.problem {
+    margin-top: 8px;
+    font-size: 14px;
+    color: var(--forum-red);
+}

@@ -64,7 +64,7 @@ export function TrackPicker({
       list.push({
         kind: 'plain',
         slug: value,
-        title: value === GENERAL ? 'General (no track)' : currentTitle ?? value,
+        title: value === GENERAL ? 'No track' : currentTitle ?? value,
         iconUrl: '',
       })
     }

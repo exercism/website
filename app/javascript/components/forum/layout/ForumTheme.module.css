@@ -57,6 +57,10 @@
     --forum-gold: #8a5a00;
     --forum-gold-soft: #ffefc2;
     --forum-green-soft: #e3f5ee;
+    /* Text on a tag's tint, with at least 4.5:1 contrast. */
+    --forum-green-text: #1f755b;
+    --forum-amber-text: #99500b;
+    --forum-blue-text: #2259bd;
     --forum-tone-purple: #604fcd;
     --forum-tone-blue: #2f6fe0;
     --forum-tone-red: #b42318;
@@ -93,6 +97,10 @@
         --forum-gold: #8a5a00;
         --forum-gold-soft: #ffefc2;
         --forum-green-soft: #e3f5ee;
+        /* Text on a tag's tint, with at least 4.5:1 contrast. */
+        --forum-green-text: #1f755b;
+        --forum-amber-text: #99500b;
+        --forum-blue-text: #2259bd;
         --forum-tone-purple: #604fcd;
         --forum-tone-blue: #2f6fe0;
         --forum-tone-red: #b42318;

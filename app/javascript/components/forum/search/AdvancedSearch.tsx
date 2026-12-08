@@ -13,6 +13,7 @@ import {
   writeField,
   type SearchField,
 } from '@/utils/forum/search-query'
+import fields from '../common/Fields.module.css'
 import styles from './AdvancedSearch.module.css'
 
 interface AdvancedSearchProps {
@@ -77,7 +78,7 @@ export function AdvancedSearch({
   )
 
   return (
-    <div className={styles.panel}>
+    <div className={`${styles.panel} ${fields.compact}`}>
       <div>
         <div className={styles.label} aria-hidden="true">
           Category

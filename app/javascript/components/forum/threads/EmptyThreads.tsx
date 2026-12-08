@@ -5,8 +5,8 @@ import type {
   ThreadStatus,
 } from '@/components/forum/types'
 import { signInPath } from '@/utils/forum/sign-in'
+import { EmptyState } from '../common/EmptyState'
 import { EyeIcon, MessagesIcon, SquareTickIcon } from '../icons'
-import styles from './EmptyThreads.module.css'
 
 interface EmptyThreadsProps {
   filter: PersonalThreadFilter | null
@@ -29,23 +29,18 @@ export function EmptyThreads({
     : emptyContent(filter, mine, status)
 
   return (
-    <div className={styles.empty} role="status">
-      <span className={styles.icon}>
-        <Icon />
-      </span>
-      <p className={styles.title}>{title}</p>
-      <p className={styles.text}>{text}</p>
+    <EmptyState Icon={Icon} title={title} text={text}>
       {signInTo && (
-        <div className={styles.actions}>
+        <>
           <a href={signInPath(signInTo)} className="btn-primary btn-s">
             Log in
           </a>
           <a href="/users/sign_up" className="btn-default btn-s">
             Sign up
           </a>
-        </div>
+        </>
       )}
-    </div>
+    </EmptyState>
   )
 }
 
@@ -109,7 +104,7 @@ function emptyContent(
       return {
         Icon: MessagesIcon,
         title: 'No threads here yet',
-        text: 'No threads match these filters.',
+        text: 'Be the first to start one.',
       }
   }
 }

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import type { DraftKey, ForumDraft } from '@/components/forum/types'
-import { deleteDraft, draftUrl, saveDraft } from '@/utils/forum/api'
+import { deleteDraft, saveDraft, saveDraftOnLeave } from '@/utils/forum/api'
 import { reportError } from '@/utils/forum/report-error'
 
 const SAVE_DELAY_MS = 1000
@@ -32,13 +32,7 @@ export function useDraft(key: DraftKey | null) {
     }
     const flushOnHide = () => {
       if (pending.current && !isStopped.current) {
-        // keepalive lets the request finish after the tab has closed.
-        fetch(draftUrl(key), {
-          method: 'PUT',
-          keepalive: true,
-          headers: { 'content-type': 'application/json' },
-          body: JSON.stringify(pending.current),
-        }).catch(() => undefined)
+        saveDraftOnLeave(key, pending.current).catch(() => undefined)
         pending.current = null
       }
     }

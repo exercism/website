@@ -11,6 +11,10 @@ jest.mock('react-hot-toast', () => ({
   __esModule: true,
   default: { error: jest.fn() },
 }))
+const mockThreadPage = { likeChanged: jest.fn() }
+jest.mock('@/hooks/forum/thread-page-updates', () => ({
+  useThreadPageUpdates: () => mockThreadPage,
+}))
 jest.mock('@/hooks/forum/use-viewer', () => ({ useViewer: jest.fn() }))
 jest.mock('@/utils/forum/api', () => ({
   likePost: jest.fn(),
@@ -55,6 +59,12 @@ describe('LikeButton', () => {
     const button = screen.getByRole('button', { name: 'Unlike this post' })
     expect(button).toHaveTextContent('3')
     await waitFor(() => expect(button).toHaveTextContent('7'))
+    expect(
+      mockThreadPage.likeChanged.mock.calls.map(([, ...change]) => change)
+    ).toEqual([
+      [true, 3],
+      [true, 7],
+    ])
   })
 
   it('unlikes a liked post', async () => {
@@ -79,6 +89,11 @@ describe('LikeButton', () => {
     )
 
     expect(likeButton()).toHaveTextContent('2')
+    expect(mockThreadPage.likeChanged).toHaveBeenLastCalledWith(
+      expect.anything(),
+      false,
+      2
+    )
   })
 
   it('sends a signed-out visitor to sign in', () => {

@@ -25,6 +25,12 @@ import {
   ForumRequestError,
   updatePost,
 } from '@/utils/forum/api'
+import {
+  loadReplyLayout,
+  saveReplyLayout,
+  type ReplyLayout,
+} from '@/utils/forum/reply-layout'
+import { LoggedOutError } from '@/utils/forum/errors'
 import { reportError } from '@/utils/forum/report-error'
 import { threadPath } from '@/utils/forum/urls'
 import { userOrDeleted } from '@/utils/forum/users'
@@ -34,7 +40,12 @@ import { MarkdownPreview } from './MarkdownPreview'
 import { ExerciseSelect } from './ExerciseSelect'
 import { TrackPicker } from '../common/TrackPicker'
 import { CheckIcon, CloseIcon } from '../icons'
+import fields from '../common/Fields.module.css'
 import styles from './Composer.module.css'
+
+const PLACEHOLDER =
+  'Write in markdown. Paste or drop images to upload them, and type @ to mention someone.'
+const MARKDOWN_GUIDE = '/docs/mentoring/markdown'
 
 export type ComposerTarget =
   | {
@@ -64,6 +75,8 @@ interface ComposerProps {
   // Closing keeps the draft, so the user can come back to it.
   onClose: () => void
   onPublished?: () => void
+  // Told whether the post being edited has changes.
+  onUnsavedEdit?: (hasUnsavedEdit: boolean) => void
 }
 
 type ComposerData = Required<{
@@ -71,11 +84,23 @@ type ComposerData = Required<{
 }>
 
 const PUBLISH_FAILED =
-  "We couldn't publish your post. Your draft is saved, so please try again."
+  "We couldn't publish your post. It's still here, so please try again."
+const SAVE_FAILED =
+  "We couldn't save your changes. They're still here, so please try again."
+const LOGGED_OUT =
+  "You've been logged out. Copy your post, then log in and try again."
+// The server's limit.
+const MAX_LENGTH = 100_000
+
+// What stops the post being sent, and the field to fix, which is marked in red.
+interface Problem {
+  message: string
+  field?: 'title' | 'categoryId' | 'contentMarkdown'
+}
 
 /**
  * The editor for new threads, replies and edits. The same component is used in
- * the docked reply composer, the full-screen modals and the standalone pages.
+ * the dock (replies and edits), the new-thread modal and the standalone pages.
  */
 export function Composer({
   target,
@@ -84,13 +109,17 @@ export function Composer({
   variant = 'modal',
   onClose,
   onPublished,
+  onUnsavedEdit,
 }: ComposerProps) {
   const [data, setData] = useState<ComposerData>(() =>
     initialData(target, savedDraft)
   )
   const [processing, setProcessing] = useState(false)
   const [showPreview, setShowPreview] = useState(false)
-  const [problem, setProblem] = useState<string | null>(null)
+  // The dock's.
+  const [layout, setLayout] = useState<ReplyLayout>('split')
+  useEffect(() => setLayout(loadReplyLayout()), [])
+  const [problem, setProblem] = useState<Problem | null>(null)
   const draft = useDraft(draftKeyFor(target))
   const threadPage = useThreadPageUpdates()
 
@@ -104,7 +133,11 @@ export function Composer({
   const setField = <K extends keyof ComposerData>(
     field: K,
     value: ComposerData[K]
-  ) => setData((current) => ({ ...current, [field]: value }))
+  ) => {
+    setData((current) => ({ ...current, [field]: value }))
+    // Changing the marked field clears the mark.
+    setProblem((current) => (current?.field === field ? null : current))
+  }
   const setContent = (update: (current: string) => string) =>
     setData((current) => ({
       ...current,
@@ -121,6 +154,14 @@ export function Composer({
     setContent((current) => addQuote(current, quote.markdown, quote.handle))
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [quote])
+
+  const hasUnsavedEdit =
+    target.kind === 'edit' && content !== target.initialMarkdown
+  useEffect(() => {
+    onUnsavedEdit?.(hasUnsavedEdit)
+    // onUnsavedEdit is a new function on every render.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [hasUnsavedEdit])
 
   // Pressing Reply on another post while the dock is open moves the reply to
   // that post. If the text is still only the old @mention, the mention follows.
@@ -169,11 +210,15 @@ export function Composer({
       // The draft is kept, so the user can try again.
       setProcessing(false)
       draft.release()
-      if (error instanceof ForumRequestError) {
-        setProblem(error.message)
+      if (error instanceof LoggedOutError) {
+        setProblem({ message: LOGGED_OUT })
+      } else if (error instanceof ForumRequestError) {
+        setProblem({ message: error.message })
       } else {
         reportError(error)
-        setProblem(PUBLISH_FAILED)
+        setProblem({
+          message: target.kind === 'edit' ? SAVE_FAILED : PUBLISH_FAILED,
+        })
       }
       return
     }
@@ -182,12 +227,19 @@ export function Composer({
     onPublished?.()
   }
 
-  const error = problem
-  // The reply page has its buttons in the header. The dock and the modal have an
-  // X there, and the button at the bottom.
+  const isInvalid = (field: Problem['field']) =>
+    problem?.field === field || undefined
+  // The reply page has its buttons in the header. The modal has an X there, and
+  // the button at the bottom. The dock has its buttons at the bottom, with Cancel
+  // in place of the X. Closing keeps the draft.
   const isPage = variant === 'standalone'
+  const isDock = variant === 'docked'
   const submitButton = (
-    <button type="submit" className="btn-primary btn-s" disabled={processing}>
+    <button
+      type="submit"
+      className={`btn-primary ${isDock ? 'btn-xs' : 'btn-s'}`}
+      disabled={processing}
+    >
       {submitButtonLabel(target, processing)}
     </button>
   )
@@ -200,9 +252,6 @@ export function Composer({
       <header className={styles.header}>
         <div className={styles.heading}>
           <h1 className={styles.title}>{headingFor(target)}</h1>
-          {target.kind === 'edit' && (
-            <p className={styles.subtitle}>{target.thread.title}</p>
-          )}
         </div>
         <div className={styles.headerActions}>
           <DraftIndicator status={draft.status} />
@@ -216,7 +265,7 @@ export function Composer({
             </button>
           )}
           {isPage && submitButton}
-          {!isPage && (
+          {!isPage && !isDock && (
             <button
               type="button"
               className={styles.closeIcon}
@@ -230,28 +279,29 @@ export function Composer({
         </div>
       </header>
 
-      {error && (
+      {problem && (
         <p className={styles.error} role="alert">
-          {error}
+          {problem.message}
         </p>
       )}
 
       {target.kind === 'new-thread' && (
-        <div className={styles.fields}>
+        <div className={`${styles.fields} ${fields.compact}`}>
           <div className={styles.titleField}>
             <label htmlFor="composer-title" className={styles.label}>
               Title
             </label>
             <input
               id="composer-title"
+              aria-invalid={isInvalid('title')}
               value={title ?? ''}
               maxLength={255}
-              placeholder="What's your thread about?"
+              placeholder="Add a descriptive title to give context"
               autoFocus
               onChange={(event) => setField('title', event.target.value)}
             />
           </div>
-          <div>
+          <div data-invalid={isInvalid('categoryId')}>
             <div className={styles.label} aria-hidden="true">
               Category
             </div>
@@ -267,7 +317,7 @@ export function Composer({
             </div>
             <TrackPicker
               ariaLabel="Track (optional)"
-              generalLabel="General (no track)"
+              generalLabel="No track"
               tracks={target.tracks}
               value={trackSlug}
               onChange={(slug) =>
@@ -294,46 +344,99 @@ export function Composer({
         </div>
       )}
 
-      <div className={styles.previewToggle} role="tablist">
-        <button
-          type="button"
-          role="tab"
-          aria-selected={!showPreview}
-          className={!showPreview ? styles.activeToggle : ''}
-          onClick={() => setShowPreview(false)}
+      {isDock ? (
+        <div
+          className={styles.dockEditor}
+          data-invalid={isInvalid('contentMarkdown')}
         >
-          Write
-        </button>
-        <button
-          type="button"
-          role="tab"
-          aria-selected={showPreview}
-          className={showPreview ? styles.activeToggle : ''}
-          onClick={() => setShowPreview(true)}
-        >
-          Preview
-        </button>
-      </div>
-
-      <div
-        className={`${styles.panes} ${showPreview ? styles.showPreview : ''}`}
-      >
-        <div className={styles.editorPane}>
-          <p className={styles.paneLabel}>Markdown</p>
           <MarkdownEditor
             value={content}
-            autoFocus={target.kind !== 'new-thread'}
-            placeholder="Write in markdown. Paste or drop images to upload them, and type @ to mention someone."
+            autoFocus
+            placeholder={PLACEHOLDER}
             onChange={(value) => setField('contentMarkdown', value)}
             onSubmit={() => handleSubmit()}
+            preview={{
+              layout,
+              onLayout: (next) => {
+                setLayout(next)
+                saveReplyLayout(next)
+                setShowPreview(false)
+              },
+              showPreview,
+              onShowPreview: setShowPreview,
+              content: <MarkdownPreview markdown={content} bare />,
+            }}
           />
         </div>
-        <div className={styles.previewPane}>
-          <p className={styles.paneLabel}>Preview</p>
-          <MarkdownPreview markdown={content} />
-        </div>
-      </div>
-      {!isPage && <footer className={styles.footer}>{submitButton}</footer>}
+      ) : (
+        <>
+          <div className={styles.previewToggle} role="tablist">
+            <button
+              type="button"
+              role="tab"
+              aria-selected={!showPreview}
+              className={!showPreview ? styles.activeToggle : ''}
+              onClick={() => setShowPreview(false)}
+            >
+              Markdown
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={showPreview}
+              className={showPreview ? styles.activeToggle : ''}
+              onClick={() => setShowPreview(true)}
+            >
+              Preview
+            </button>
+          </div>
+
+          <div
+            className={`${styles.panes} ${
+              showPreview ? styles.showPreview : ''
+            }`}
+          >
+            <div
+              className={styles.editorPane}
+              data-invalid={isInvalid('contentMarkdown')}
+            >
+              <p className={styles.paneLabel}>Markdown</p>
+              <MarkdownEditor
+                value={content}
+                autoFocus={target.kind !== 'new-thread'}
+                placeholder={PLACEHOLDER}
+                onChange={(value) => setField('contentMarkdown', value)}
+                onSubmit={() => handleSubmit()}
+              />
+            </div>
+            <div className={styles.previewPane}>
+              <p className={styles.paneLabel}>Preview</p>
+              <MarkdownPreview markdown={content} />
+            </div>
+          </div>
+        </>
+      )}
+      {isDock && (
+        <footer className={styles.footer}>
+          <p className={styles.hint}>
+            Formatting uses Markdown.{' '}
+            <a href={MARKDOWN_GUIDE} target="_blank" rel="noreferrer">
+              See the guide
+            </a>
+          </p>
+          <button
+            type="button"
+            className="btn-default btn-xs"
+            onClick={onClose}
+          >
+            Cancel
+          </button>
+          {submitButton}
+        </footer>
+      )}
+      {!isPage && !isDock && (
+        <footer className={styles.footer}>{submitButton}</footer>
+      )}
     </form>
   )
 }
@@ -471,13 +574,19 @@ function initialContent(target: ComposerTarget): string {
 function validate(
   target: ComposerTarget,
   { title, categoryId, contentMarkdown }: ComposerData
-): string | null {
+): Problem | null {
   if (target.kind === 'new-thread') {
     if ((title ?? '').trim().length < 5) {
-      return 'Give your thread a title of at least 5 characters.'
+      return {
+        message: 'Give your thread a title of at least 5 characters.',
+        field: 'title',
+      }
     }
     if (categoryId === null) {
-      return 'Choose a category for your thread.'
+      return {
+        message: 'Choose a category for your thread.',
+        field: 'categoryId',
+      }
     }
   }
   // A reply that is only the @mention it started with says nothing.
@@ -485,7 +594,19 @@ function validate(
     target.kind === 'reply' &&
     contentMarkdown.trim() === `@${replyHandle(target)}`
   if (contentMarkdown.trim() === '' || isOnlyMention) {
-    return 'Write something before posting.'
+    return {
+      message: `Write something before ${
+        target.kind === 'edit' ? 'saving' : 'posting'
+      }.`,
+      field: 'contentMarkdown',
+    }
+  }
+  // Counted in characters, as the server does. An emoji's length is 2.
+  if ([...contentMarkdown].length > MAX_LENGTH) {
+    return {
+      message: 'Your post is too long. The limit is 100,000 characters.',
+      field: 'contentMarkdown',
+    }
   }
   return null
 }

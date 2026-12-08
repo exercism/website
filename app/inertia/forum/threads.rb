@@ -30,6 +30,7 @@ class Inertia::Forum::Threads < Inertia::Forum::Page
       threads: computed { SerializePaginatedCollection.(threads, serializer: ::Forum::SerializeThreads) },
       thread_states: computed { thread_states },
       counts: computed { category_counts },
+      tab_counts: computed { ::Forum::Thread::CountUnseen.(user, category:, track:, exercise:, mine:, status:) },
       category: computed { category && ::Forum::SerializeCategory.(category) },
       category_viewer_state: computed { ::Forum::SerializeCategoryViewerState.(category, user) },
       categories: computed { visible_categories },
@@ -89,10 +90,11 @@ class Inertia::Forum::Threads < Inertia::Forum::Page
 
   # The categories' counts are a list, because the props' keys are
   # camelized, which would turn a key such as off_topic into offTopic.
+  # A signed-out visitor has none.
   def category_counts
-    counts = ::Forum::Thread::CountByCategory.(
-      ::Forum::Category.visible_to(user).reject(&:parent), user:, mine:, status:
-    )
+    counts = ::Forum::Thread::CountUnseenByCategory.(::Forum::Category.visible_to(user).reject(&:parent), user)
+    return nil if counts.nil?
+
     { all: counts[:all], categories: counts[:categories].map { |id, count| { id:, count: } } }
   end
 end

@@ -9,7 +9,8 @@ import {
 } from '@/utils/forum/api'
 import { reportError } from '@/utils/forum/report-error'
 
-// Marks a post as the thread's answer, or unmarks it if it already is.
+// Marks a post as the thread's answer, or unmarks it if it already is. The post
+// says it worked (Post.tsx).
 export function useAnswerToggle(
   post: ForumPost,
   thread: ForumThread

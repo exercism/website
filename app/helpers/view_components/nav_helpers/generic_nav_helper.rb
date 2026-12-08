@@ -1,8 +1,8 @@
 module ViewComponents
   module NavHelpers
     module GenericNavHelper
-      def generic_nav(nav_title, submenu: nil, view: nil, path: nil, offset: 0, has_view: false, css_class: nil)
-        tag.li class: "nav-element #{css_class}" do
+      def generic_nav(nav_title, submenu: nil, view: nil, path: nil, offset: 0, has_view: false, css_class: nil, section: nil)
+        tag.li class: "nav-element #{css_class}", data: { section: } do
           content = conditional_link(path) do
             tag.span(nav_title, tabindex: path.nil? ? 0 : -1, role: 'none',
               class: "nav-element-label #{path.nil? ? 'nav-element-focusable' : ''}")

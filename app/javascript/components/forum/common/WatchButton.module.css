@@ -1,0 +1,80 @@
+/* Only the eye, open or closed, after a title. The title leaves room for it at its
+   end (38px), and the negative margin puts it there. */
+.watch {
+    position: relative;
+    display: inline-block;
+    height: 28px;
+    margin-block: -4px;
+    margin-inline-start: -32px;
+    vertical-align: middle;
+}
+
+.button {
+    flex-shrink: 0;
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 28px;
+    border-radius: 10px;
+    color: var(--textColor6);
+    transition: color 0.15s ease-out;
+
+    svg {
+        width: 20px;
+        height: 20px;
+    }
+
+    &:hover,
+    &:focus-visible {
+        color: var(--colorPurpleToBrightPurple);
+    }
+
+    &:focus {
+        outline: none;
+    }
+
+    &:focus-visible {
+        box-shadow: 0 0 0 3px var(--c-prominent-link-bg);
+    }
+
+    &[aria-disabled="true"] {
+        opacity: 0.6;
+        cursor: default;
+    }
+}
+
+/* On the right of the eye, over whatever is there. A phone has no room on the
+   right, so it goes below. */
+.message {
+    position: absolute;
+    z-index: 20;
+    top: 100%;
+    inset-inline-end: 0;
+    padding: 2px 6px;
+    /* The page's own colour, so the words stay readable if they cover something. */
+    background: var(--backgroundColorB);
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 20px;
+    white-space: nowrap;
+    color: var(--textColor6);
+    pointer-events: none;
+    animation: watching 1.8s ease-out forwards;
+
+    @media (min-width: 720px) {
+        top: 2px;
+        inset-inline: 100% auto;
+    }
+}
+
+@keyframes watching {
+    0%,
+    100% {
+        opacity: 0;
+    }
+
+    12%,
+    75% {
+        opacity: 1;
+    }
+}

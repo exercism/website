@@ -7,8 +7,6 @@ interface ComposerModalProps {
   label: string
   open: boolean
   onClose: () => void
-  // Whether Escape closes it.
-  dismissible?: boolean
   children: ReactNode
 }
 
@@ -18,7 +16,6 @@ export function ComposerModal({
   label,
   open,
   onClose,
-  dismissible = true,
   children,
 }: ComposerModalProps) {
   return (
@@ -28,7 +25,6 @@ export function ComposerModal({
       className={styles.overlay}
       contentLabel={label}
       shouldCloseOnOverlayClick={false}
-      shouldCloseOnEsc={dismissible}
       ReactModalClassName={`${styles.content} ${theme.theme}`}
     >
       {children}

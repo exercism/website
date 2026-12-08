@@ -80,4 +80,45 @@ describe('openReplyDock', () => {
 
     expect(useReplyDock.getState().draft).toBeUndefined()
   })
+
+  describe('with a post being edited', () => {
+    const edit = { id: 9, number: 6, initialMarkdown: 'Hello' }
+    const confirm = jest.spyOn(window, 'confirm')
+
+    it('has no draft to load, and replying afterwards loads one', () => {
+      openReplyDock({ thread, edit })
+      expect(useReplyDock.getState().draft).toBeNull()
+      expect(mockReload).not.toHaveBeenCalled()
+
+      openReplyDock(toBob)
+      expect(useReplyDock.getState().draft).toBeUndefined()
+      expect(mockReload).toHaveBeenCalledTimes(1)
+    })
+
+    it('asks before unsaved changes are lost', () => {
+      openReplyDock({ thread, edit })
+      useReplyDock.setState({ hasUnsavedEdit: true })
+
+      confirm.mockReturnValueOnce(false)
+      openReplyDock(toBob)
+      expect(useReplyDock.getState().target?.edit).toEqual(edit)
+
+      confirm.mockReturnValueOnce(true)
+      openReplyDock(toBob)
+      expect(useReplyDock.getState().target).toEqual(toBob)
+      expect(useReplyDock.getState().hasUnsavedEdit).toBe(false)
+    })
+
+    it('adds a quote to it without asking', () => {
+      openReplyDock({ thread, edit })
+      useReplyDock.setState({ hasUnsavedEdit: true })
+      confirm.mockClear()
+
+      openReplyDock(toBob, { markdown: '> one', handle: 'bob' })
+
+      expect(confirm).not.toHaveBeenCalled()
+      expect(useReplyDock.getState().target?.edit).toEqual(edit)
+      expect(useReplyDock.getState().quote?.markdown).toBe('> one')
+    })
+  })
 })

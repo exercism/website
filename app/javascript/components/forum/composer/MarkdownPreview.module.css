@@ -8,6 +8,14 @@
     border-radius: 10px;
 }
 
+.preview.bare {
+    min-height: 0;
+    padding: 12px 16px;
+    border: 0;
+    border-radius: 0;
+    background: none;
+}
+
 .placeholder {
     color: var(--textColor6);
     font-size: 16px;
@@ -21,4 +29,10 @@
     background: var(--backgroundColorCAlert);
     color: var(--textColorCAlert);
     font-size: 14px;
+}
+
+/* Purple, so it's clear that the person is mentioned. Repeated to win over
+   MarkdownContent. */
+.preview.preview.preview.preview :global(.mention) {
+    color: var(--colorPurpleToBrightPurple);
 }

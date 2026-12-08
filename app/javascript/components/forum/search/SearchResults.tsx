@@ -1,5 +1,6 @@
 import React from 'react'
 import { Link } from '@inertiajs/react'
+import { StatusTag } from '@/components/forum/common/StatusTag'
 import { RelativeTime } from '@/components/forum/common/RelativeTime'
 import type { ForumSearchResult } from '@/components/forum/types'
 import { threadPath } from '@/utils/forum/urls'
@@ -21,9 +22,7 @@ export function SearchResults({ results }: { results: ForumSearchResult[] }) {
           <div className={styles.meta}>
             <CategoryLabel category={thread.category} />
             <TrackLabel track={thread.track} />
-            {thread.isResolved && (
-              <span className={styles.resolved}>Solved</span>
-            )}
+            {thread.isResolved && <StatusTag isSolved />}
             <span className={styles.date}>
               <RelativeTime iso={thread.lastPostedAt} />
             </span>

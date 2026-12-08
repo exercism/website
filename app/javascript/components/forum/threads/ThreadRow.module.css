@@ -79,13 +79,13 @@
 .flag {
     display: inline-block;
     vertical-align: 1px;
-    font-size: 12px;
-    font-weight: 600;
-    padding: 0 6px;
-    border-radius: 4px;
+    padding: 0 8px;
+    border-radius: 6px;
     background: var(--backgroundColorD);
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 22px;
     color: var(--textColor5);
-    line-height: 20px;
 }
 
 /* Overlapping avatars. On a narrower screen "Started by" takes

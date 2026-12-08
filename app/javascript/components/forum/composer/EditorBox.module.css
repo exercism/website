@@ -1,0 +1,238 @@
+/* Narrow screens have the tabs on a row above the tools, and no layout buttons.
+   From 960px everything is on one row. */
+.box {
+    border-color: var(--borderColor6);
+}
+
+.bar {
+    flex-shrink: 0;
+    border-bottom: 1px solid var(--borderColor7);
+
+    @media (min-width: 960px) {
+        display: flex;
+        align-items: center;
+        padding-inline: 8px;
+    }
+}
+
+/* The line under the open tab lies over the bar's own line. */
+.tablist {
+    display: flex;
+    gap: 4px;
+    padding-inline: 8px;
+    border-bottom: 1px solid var(--borderColor7);
+
+    button {
+        height: 45px;
+        margin-bottom: -1px;
+        padding: 2px 12px 0;
+        border-bottom: 2px solid transparent;
+        font-size: 14px;
+        font-weight: 600;
+        color: var(--textColor6);
+
+        &:hover {
+            color: var(--textColor1);
+        }
+
+        &:focus-visible {
+            outline: 2px solid var(--colorPurpleToBrightPurple);
+            outline-offset: -4px;
+        }
+
+        &[aria-selected="true"] {
+            border-bottom-color: var(--colorPurpleToBrightPurple);
+            color: var(--textColor1);
+        }
+    }
+
+    @media (min-width: 960px) {
+        padding: 0;
+        border: 0;
+
+        .split & {
+            display: none;
+        }
+    }
+}
+
+.tools {
+    min-width: 0;
+
+    [role="toolbar"] {
+        border-bottom: 0;
+    }
+
+    @media (min-width: 960px) {
+        flex: 1;
+
+        .split & [role="toolbar"] {
+            padding-inline: 0;
+        }
+    }
+}
+
+/* Two tabs in one box, with a line between them. */
+.layouts {
+    display: none;
+    flex-shrink: 0;
+    overflow: hidden;
+    border: 1px solid var(--borderColor7);
+    border-radius: 8px;
+
+    button {
+        display: grid;
+        place-items: center;
+        width: 34px;
+        height: 30px;
+        color: var(--textColor5);
+
+        & + button {
+            border-inline-start: 1px solid var(--borderColor7);
+        }
+
+        &:hover {
+            color: var(--colorPurpleToBrightPurple);
+        }
+
+        &:focus-visible {
+            outline: 2px solid var(--colorPurpleToBrightPurple);
+            outline-offset: -2px;
+        }
+
+        &[aria-pressed="true"] {
+            background: var(--backgroundColorBtnSecondaryHover);
+            color: var(--colorPurpleToBrightPurple);
+        }
+    }
+
+    svg {
+        width: 16px;
+        height: 16px;
+    }
+
+    @media (min-width: 960px) {
+        display: inline-flex;
+    }
+}
+
+.halves {
+    flex: 1;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr);
+    min-height: 0;
+
+    @media (min-width: 960px) {
+        .split & {
+            grid-template-columns: var(--write-width) 1px minmax(0, 1fr);
+        }
+    }
+}
+
+.write {
+    display: flex;
+    min-height: 0;
+}
+
+/* The line between them, side by side. It is 1px, with a wider area to grab. */
+.divider {
+    display: none;
+    position: relative;
+    z-index: 1;
+    background: var(--borderColor5);
+    cursor: col-resize;
+    touch-action: none;
+
+    &::before {
+        content: "";
+        position: absolute;
+        inset-block: 0;
+        inset-inline: -6px;
+    }
+
+    /* A bar in the middle, with three dots. */
+    &::after {
+        --dot: radial-gradient(
+            circle,
+            var(--backgroundColorA) 1.25px,
+            transparent 1.75px
+        );
+
+        content: "";
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        width: 10px;
+        height: 36px;
+        border-radius: 3px;
+        background-color: inherit;
+        background-image: var(--dot), var(--dot), var(--dot);
+        background-position: center calc(50% - 7px), center,
+            center calc(50% + 7px);
+        background-repeat: no-repeat;
+        background-size: 4px 4px;
+        box-shadow: 0 0 0 2px var(--backgroundColorA);
+        transform: translate(-50%, -50%);
+    }
+
+    /* For the keyboard. */
+    &:focus {
+        outline: none;
+    }
+
+    &:focus-visible {
+        background: var(--textColor6);
+    }
+
+    @media (min-width: 960px) {
+        .split & {
+            display: block;
+        }
+    }
+}
+
+.preview {
+    display: none;
+    min-height: 0;
+    overflow: hidden;
+    border-radius: 0 0 9px 9px;
+
+    @media (min-width: 960px) {
+        .split & {
+            display: block;
+            border-radius: 0 0 9px 0;
+            background: color-mix(
+                in srgb,
+                var(--backgroundColorD) 35%,
+                var(--backgroundColorA)
+            );
+        }
+    }
+}
+
+/* The Preview tab is open. The tools have nothing to act on, so they are hidden,
+   and keep their space. */
+.previewing {
+    .write {
+        display: none;
+    }
+
+    .preview {
+        display: block;
+    }
+
+    .tools {
+        visibility: hidden;
+    }
+
+    @media (min-width: 960px) {
+        &.split .write {
+            display: flex;
+        }
+
+        &.split .tools {
+            visibility: visible;
+        }
+    }
+}

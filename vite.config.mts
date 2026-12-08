@@ -22,7 +22,12 @@ export default defineConfig(({ command }) => ({
   // The SSR bundle runs in Node inside the web container. Bundling every
   // dependency into it means it needs no node_modules there. The dev server
   // loads dependencies from node_modules, because some of them are CommonJS.
-  ssr: { noExternal: command === "build" ? true : undefined },
+  // Node can't take named imports such as `import { camelizeKeys } from "humps"`
+  // from humps, which is UMD, so the dev server pre-bundles it into ESM.
+  ssr:
+    command === "build"
+      ? { noExternal: true }
+      : { noExternal: ["humps"], optimizeDeps: { include: ["humps"] } },
   // The dev server bundles the dependencies from node_modules when it starts,
   // after scanning these files for imports. The entrypoint loads its pages
   // through a glob added by the Inertia plugin, and the scan can't see it, so

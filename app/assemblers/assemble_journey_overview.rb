@@ -68,7 +68,7 @@ class AssembleJourneyOverview
 
   memoize
   def mentoring_discussion_counts
-    Mentor::Discussion.joins(:request).where('mentor_requests.student_id': user.id).group(:track_id, :status).count
+    Mentor::Discussion.joins(:request).where('mentor_requests.student_id': user.id).group('mentor_requests.track_id', :status).count
   end
 
   memoize

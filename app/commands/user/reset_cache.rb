@@ -35,6 +35,6 @@ class User::ResetCache
   # This one is sloooooow!
   # But quicker joining on request than on solution
   def value_for_num_students_mentored
-    user.mentor_discussions.finished_for_student.joins(:request).distinct.count(:student_id)
+    user.mentor_discussions.finished_for_student.joins(:request).distinct.count("mentor_requests.student_id")
   end
 end

@@ -11,7 +11,8 @@ import {
 } from '@/hooks/forum/use-reply-dock'
 import { useDragResize } from '@/hooks/forum/use-drag-resize'
 import { LoadingSpinner } from '../common/LoadingSpinner'
-import { Composer, type ComposerTarget } from './Composer'
+import { Composer } from './Composer'
+import type { ComposerTarget } from './composer-target'
 import styles from './ReplyDock.module.css'
 
 const KEYBOARD_STEP = 40

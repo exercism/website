@@ -51,9 +51,9 @@ const thread = (extra: Partial<ForumThread> = {}): ForumThread =>
     title: 'Stuck on Bob',
     category: {
       id: 2,
-      slug: 'using-exercism',
-      path: 'using-exercism',
-      name: 'Using Exercism',
+      slug: 'programming',
+      path: 'programming',
+      name: 'Programming',
       parent: null,
     },
     track: { slug: 'python', title: 'Python' },
@@ -84,9 +84,9 @@ const moderation = {
   categories: [
     {
       id: 2,
-      slug: 'using-exercism',
-      path: 'using-exercism',
-      name: 'Using Exercism',
+      slug: 'programming',
+      path: 'programming',
+      name: 'Programming',
       description: null,
       parentId: null,
       threadsCount: 0,
@@ -155,7 +155,7 @@ describe('ThreadGlance', () => {
     expect(screen.queryByRole('link', { name: /Open/ })).toBeNull()
     expect(screen.getByRole('link', { name: 'Python' })).toHaveAttribute(
       'href',
-      '/forum/c/using-exercism?track=python'
+      '/forum/c/programming?track=python'
     )
   })
 
@@ -218,7 +218,7 @@ describe('ThreadGlance', () => {
       renderModerator()
 
       expect(screen.getByRole('group', { name: 'Category' })).toHaveTextContent(
-        'Using Exercism'
+        'Programming'
       )
       expect(screen.getByRole('group', { name: 'Track' })).toHaveTextContent(
         'Python'

@@ -5,16 +5,18 @@ import { useViewer } from '@/hooks/forum/use-viewer'
 import type { NewThreadDefaults } from '@/utils/forum/urls'
 import { NewThreadLink } from './NewThreadLink'
 import { QuickSearch } from './QuickSearch'
+import { useSearchScopes } from './use-search-scopes'
 import styles from './ForumActions.module.css'
 
-// The search box and the button to start a thread, beside the thread list's
-// tabs.
+// The search box and the button to start a thread, in the breadcrumbs' row.
 export function ForumActions({ className = '' }: { className?: string }) {
   const defaults = useNewThreadDefaults()
+  const scopes = useSearchScopes()
 
   return (
     <div className={`${styles.actions} ${className}`}>
-      <QuickSearch />
+      <QuickSearch scopes={scopes} />
+      <span className={styles.divider} aria-hidden="true" />
       <div className={styles.button}>
         <NewThreadLink {...defaults} />
       </div>

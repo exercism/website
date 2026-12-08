@@ -1,7 +1,7 @@
 import React from 'react'
+import { Eyebrow } from '@/components/forum/common/Eyebrow'
 import { Pagination } from '@/components/forum/common/Pagination'
 import { forumLayout } from '@/components/forum/layout/ForumLayout'
-import { ForumActions } from '@/components/forum/layout/ForumActions'
 import { ForumColumns } from '@/components/forum/layout/ForumColumns'
 import { CategoryWatchToggle } from '@/components/forum/threads/CategoryWatchToggle'
 import { EmptyThreads } from '@/components/forum/threads/EmptyThreads'
@@ -31,12 +31,13 @@ export default function Index({
   tracks,
   track,
   mine,
+  status,
   order,
   filter,
   meta,
 }: ThreadsIndexProps) {
   const viewer = useViewer()
-  const current = { category, track, mine, order, filter }
+  const current = { category, track, mine, status, order, filter }
   const trackList = category?.isTrackSpecific ? tracks : []
   // What a signed-out visitor chose of the lists that need an account.
   const [choice, setChoice] = useSignedOutChoice()
@@ -60,6 +61,7 @@ export default function Index({
             tracks={tracks}
             track={track}
             mine={mine}
+            status={status}
             order={order}
             filter={filter}
             selectedExtra={
@@ -75,42 +77,49 @@ export default function Index({
           />
         }
       >
-        <div className={styles.tools}>
-          <ThreadListTabs
-            active={shown.filter ?? order}
-            hrefFor={(tab) => threadListTabPath(tab, current)}
-            onPersonalTab={
-              viewer
-                ? undefined
-                : (tab) => setChoice({ ...choice, filter: tab })
-            }
-          />
-          <MineFilter
-            selected={shown.mine}
-            hrefFor={(selected) =>
-              threadListPath({ ...current, mine: selected })
-            }
-            onChoose={
-              viewer
-                ? undefined
-                : (selected) => setChoice({ ...choice, mine: selected })
-            }
-          />
-          <span className={styles.divider} aria-hidden="true" />
-          <ForumActions className={styles.actions} />
+        <div className={styles.top}>
+          <div className={styles.heading}>
+            <Eyebrow>Exercism Forum</Eyebrow>
+            <h1>{headingFor(category, categories, track, trackList)}</h1>
+          </div>
+          <div className={styles.tools}>
+            <ThreadListTabs
+              active={shown.filter ?? order}
+              hrefFor={(tab) => threadListTabPath(tab, current)}
+              onPersonalTab={
+                viewer
+                  ? undefined
+                  : (tab) => setChoice({ ...choice, filter: tab })
+              }
+            />
+            <MineFilter
+              selected={shown.mine}
+              status={status}
+              hrefFor={(selected, nextStatus) =>
+                threadListPath({
+                  ...current,
+                  // A list of your own threads needs an account.
+                  mine: viewer ? selected : [],
+                  status: nextStatus,
+                })
+              }
+              onChoose={
+                viewer
+                  ? undefined
+                  : (selected) => setChoice({ ...choice, mine: selected })
+              }
+            />
+          </div>
         </div>
         <section className={styles.panel}>
-          {/* The cards and tabs show this, so it is only for screen readers
-              and search engines. */}
-          <h1 className="sr-only">
-            {headingFor(category, categories, track, trackList)}
-          </h1>
           <ThreadList
             threads={needsSignIn ? [] : threads.results}
             states={threadStates}
+            showCategory={category === null}
             empty={
               <EmptyThreads
                 {...shown}
+                status={status}
                 signInTo={
                   needsSignIn
                     ? threadListPath({ ...current, ...choice })

@@ -1,16 +1,17 @@
 require "test_helper"
 
 class Forum::Category::CreateDefaultsTest < ActiveSupport::TestCase
-  test "makes the fixed categories in order, with Building Exercism's areas" do
+  test "makes the fixed categories in order, with the areas of Bugs and problems" do
     Forum::Category::CreateDefaults.()
 
-    assert_equal ["Announcements and behind the scenes", "Using Exercism", "Bugs and problems", "Building Exercism", "Off-topic",
+    assert_equal ["Announcements and behind the scenes", "Programming", "Bugs and problems", "Building Exercism", "Off-topic",
                   "Bootcamp"],
       Forum::Category.top_level.ordered.map(&:name)
-    building = Forum::Category.from_path("building-exercism")
-    assert_equal %w[translation tooling problem-specifications website], building.subcategories.map(&:slug)
-    assert building.track_specific?
-    assert Forum::Category.from_path("building-exercism/website").track_specific?
+    bugs = Forum::Category.from_path("bugs-and-problems")
+    assert_equal %w[translation accessibility content account other], bugs.subcategories.map(&:slug)
+    assert bugs.track_specific?
+    assert Forum::Category.from_path("bugs-and-problems/account").track_specific?
+    assert_empty Forum::Category.from_path("building-exercism").subcategories
     assert Forum::Category.from_path("announcements-and-behind-the-scenes").moderators_only_threads?
     refute Forum::Category.from_path("off-topic").track_specific?
     assert Forum::Category.from_path("bootcamp").audience_bootcamp?

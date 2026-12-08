@@ -3,6 +3,7 @@ import type {
   MineFilter,
   PersonalThreadFilter,
   ThreadOrder,
+  ThreadStatus,
 } from '@/components/forum/types'
 
 export function forumPath(): string {
@@ -58,6 +59,7 @@ export interface ThreadListChoices {
   // A track's slug, or "general" for threads about no track.
   track?: string | null
   mine?: MineFilter[]
+  status?: ThreadStatus | null
   order?: ThreadOrder
   filter?: PersonalThreadFilter | null
   page?: number
@@ -71,6 +73,9 @@ export function threadListPath(choices: ThreadListChoices = {}): string {
   }
   if (choices.mine && choices.mine.length > 0) {
     query.set('mine', choices.mine.join(','))
+  }
+  if (choices.status) {
+    query.set('status', choices.status)
   }
   if (choices.filter) {
     query.set('filter', choices.filter)
@@ -87,10 +92,10 @@ export function threadListPath(choices: ThreadListChoices = {}): string {
 
 // The list's header tabs: Latest and Top sort it, and Unread and New are the
 // personal lists. They replace each other, so a sort leaves a personal list,
-// and the category, track and "mine" choices stay.
+// and the category, track, "mine" and status choices stay.
 export function threadListTabPath(
   tab: ThreadOrder | PersonalThreadFilter,
-  current: Pick<ThreadListChoices, 'category' | 'track' | 'mine'>
+  current: Pick<ThreadListChoices, 'category' | 'track' | 'mine' | 'status'>
 ): string {
   if (tab === 'unread' || tab === 'new') {
     return threadListPath({ ...current, filter: tab })

@@ -12,7 +12,7 @@ import type { CategoryKind } from './category-tone'
 const ICONS: Record<CategoryKind | 'all', typeof MessagesIcon> = {
   all: MessagesIcon,
   announcements: MegaphoneIcon,
-  using: MessageQuestionIcon,
+  programming: MessageQuestionIcon,
   bugs: BugIcon,
   building: HammerIcon,
   offTopic: CoffeeIcon,

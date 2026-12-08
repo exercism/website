@@ -7,6 +7,7 @@ import type {
   PersonalThreadFilter,
   ThreadCounts,
   ThreadOrder,
+  ThreadStatus,
 } from '@/components/forum/types'
 import { ForumSelect } from '@/components/forum/common/ForumSelect'
 import { TrackPicker } from '@/components/forum/common/TrackPicker'
@@ -31,6 +32,7 @@ interface ThreadFiltersProps {
   tracks: ForumTrackOption[]
   track: string | null
   mine: MineFilter[]
+  status: ThreadStatus | null
   order: ThreadOrder
   filter: PersonalThreadFilter | null
   // Shown at the bottom of the selected category's card: the Watch switch.
@@ -46,6 +48,7 @@ export function ThreadFilters({
   tracks,
   track,
   mine,
+  status,
   order,
   filter,
   selectedExtra,
@@ -54,7 +57,7 @@ export function ThreadFilters({
   const selectedTop = category?.parentId
     ? categories.find((c) => c.id === category.parentId) ?? category
     : category
-  const kept = { mine, order, filter }
+  const kept = { mine, status, order, filter }
 
   return (
     <nav aria-label="Categories" className={styles.filters}>
@@ -121,7 +124,6 @@ export function ThreadFilters({
                   <TrackPicker
                     ariaLabel="Track"
                     anyLabel="Any track"
-                    generalLabel="General (no track)"
                     tracks={tracks}
                     value={track}
                     onChange={(slug) =>

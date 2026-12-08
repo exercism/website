@@ -1,0 +1,7 @@
+.eyebrow {
+    margin-bottom: 2px;
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 18px;
+    color: var(--colorPurpleToBrightPurple);
+}

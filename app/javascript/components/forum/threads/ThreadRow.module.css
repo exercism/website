@@ -65,6 +65,17 @@
     }
 }
 
+.pin {
+    display: inline-flex;
+    vertical-align: -2px;
+    color: var(--colorPurpleToBrightPurple);
+
+    svg {
+        width: 16px;
+        height: 16px;
+    }
+}
+
 .flag {
     display: inline-block;
     vertical-align: 1px;

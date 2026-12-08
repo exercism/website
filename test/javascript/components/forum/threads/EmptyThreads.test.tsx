@@ -57,13 +57,18 @@ describe('for a signed-out visitor', () => {
     expect(screen.getAllByRole('link')).toHaveLength(2)
   })
 
-  it('"Your threads" visits nothing', () => {
+  it('a choice about your own threads in "Filter" visits nothing', () => {
     const onChoose = jest.fn()
     render(
-      <MineFilter selected={[]} hrefFor={() => '/forum'} onChoose={onChoose} />
+      <MineFilter
+        selected={[]}
+        status={null}
+        hrefFor={() => '/forum'}
+        onChoose={onChoose}
+      />
     )
 
-    fireEvent.click(screen.getByRole('button', { name: 'Your threads' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Filter' }))
     fireEvent.click(screen.getByRole('checkbox', { name: 'Started by me' }))
 
     expect(onChoose).toHaveBeenCalledWith(['started'])

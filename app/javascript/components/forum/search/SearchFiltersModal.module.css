@@ -1,0 +1,90 @@
+/* In the new design's dialog style, like ComposerModal. On a phone it fills the
+   screen. These repeat their class to win over the site's .c-modal. */
+.overlay.overlay.overlay {
+    background: rgba(19, 11, 67, 0.45);
+}
+
+.modal.modal.modal.modal {
+    /* Held to the top corner, because the signed-out site header can make the
+       page wider than a phone's screen. */
+    width: 100vw;
+    height: 100dvh;
+    margin: 0 auto auto 0;
+    max-height: none;
+    padding: 16px;
+    overflow-y: auto;
+    border-radius: 0;
+    background: var(--backgroundColorA);
+
+    @media (min-width: 720px) {
+        margin: auto;
+        width: min(920px, calc(100vw - 48px));
+        height: auto;
+        max-height: calc(100dvh - 48px);
+        padding: 24px 32px;
+        border: 1px solid var(--borderColor7);
+        border-radius: 16px;
+        box-shadow: 0 20px 60px rgba(19, 11, 67, 0.25);
+    }
+
+    form {
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+    }
+}
+
+.header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.title {
+    font-size: 20px;
+    font-weight: 700;
+    line-height: 1.25;
+    color: var(--textColor1);
+}
+
+.close {
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    border-radius: 6px;
+    color: var(--textColor6);
+
+    svg {
+        width: 18px;
+        height: 18px;
+    }
+
+    &:hover,
+    &:focus-visible {
+        background: var(--backgroundColorD);
+        color: var(--colorPurpleToBrightPurple);
+        outline: none;
+    }
+}
+
+.modal .input {
+    width: 100%;
+    height: 48px;
+    border: 1px solid var(--borderColor7);
+    border-radius: 10px;
+    box-shadow: none;
+    font-size: 16px;
+
+    &:focus {
+        border-color: var(--colorPurpleToBrightPurple);
+        box-shadow: 0 0 0 3px var(--c-prominent-link-bg);
+    }
+}
+
+.footer {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+}

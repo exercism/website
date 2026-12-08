@@ -61,7 +61,7 @@ class ForumDevSeed
   end
 
   # The forum's fixed categories. @categories is keyed by path, such as
-  # "building-exercism/website".
+  # "bugs-and-problems/account".
   def create_categories!
     Forum::Category::CreateDefaults.()
     @categories = Forum::Category.includes(:parent).index_by(&:path_slug)
@@ -142,7 +142,7 @@ class ForumDevSeed
     ihid = user("iHiD")
     Forum::Thread.where.not(user_id: ihid.id).order(:id).limit(4).each { |thread| Forum::Thread::Watch.(thread, ihid) }
     Forum::Thread.where(user_id: ihid.id).order(:id).last&.then { |thread| Forum::Thread::Unwatch.(thread, ihid) }
-    %w[using-exercism building-exercism].each { |path| Forum::Category::Watch.(@categories.fetch(path), ihid) }
+    %w[programming building-exercism].each { |path| Forum::Category::Watch.(@categories.fetch(path), ihid) }
   end
 
   def thread_specs(image_url)
@@ -157,7 +157,7 @@ class ForumDevSeed
 
           A few things to know:
 
-          - **Categories** group threads by topic. Language questions live under *Using Exercism*.
+          - **Categories** group threads by topic. Language questions live under *Programming*.
           - **Tags** help people find threads across categories.
           - If someone answers your question, mark their reply as the **resolution** so others can find it.
 
@@ -173,7 +173,7 @@ class ForumDevSeed
         ]
       },
       {
-        category: "using-exercism", track: "ruby", exercise: "word-count", by: "alice", resolution: 2,
+        category: "programming", track: "ruby", exercise: "word-count", by: "alice", resolution: 2,
         title: "Why does my Ruby hash lose its default value after dup?",
         body: <<~MD,
           I'm working on the *Word Count* exercise and noticed something odd. I create a hash with a default, then `dup` it:
@@ -211,7 +211,7 @@ class ForumDevSeed
         ]
       },
       {
-        category: "using-exercism", track: "python", exercise: "sieve", by: "bob",
+        category: "programming", track: "python", exercise: "sieve", by: "bob",
         title: "List comprehension or generator expression for large inputs?",
         body: <<~MD,
           For the *Sieve* exercise I wrote:
@@ -236,7 +236,7 @@ class ForumDevSeed
         ]
       },
       {
-        category: "bugs-and-problems", by: "ihid-42",
+        category: "bugs-and-problems/account", by: "ihid-42",
         title: "CLI says my token is invalid after I reset my password",
         body: <<~MD,
           After resetting my password, `exercism submit` fails with:
@@ -254,7 +254,7 @@ class ForumDevSeed
         ]
       },
       {
-        category: "using-exercism", by: "erikSchierboom",
+        category: "programming", by: "erikSchierboom",
         title: "How do you give feedback on code that already passes every test?",
         body: <<~MD,
           I often get solutions that are correct but hard to read. I never know how hard to push.
@@ -274,7 +274,7 @@ class ForumDevSeed
         ]
       },
       {
-        category: "using-exercism", track: "rust", by: "dem4ron", resolution: 1,
+        category: "programming", track: "rust", by: "dem4ron", resolution: 1,
         title: "Borrow checker error when returning a reference from a loop",
         body: <<~MD,
           This function won't compile, and I don't understand the error:
@@ -327,7 +327,7 @@ class ForumDevSeed
         ]
       },
       {
-        category: "bugs-and-problems", by: "bob",
+        category: "bugs-and-problems/other", by: "bob",
         title: "Test output screenshot looks cut off on mobile",
         body: <<~MD,
           When I run the tests in the online editor on my phone, the output panel cuts off the last line. Here's a screenshot:
@@ -341,7 +341,7 @@ class ForumDevSeed
         ]
       },
       {
-        category: "using-exercism", track: "python", exercise: "wordy", by: "ihid-42",
+        category: "programming", track: "python", exercise: "wordy", by: "ihid-42",
         title: "Hint wanted for Wordy (no full answers please)",
         body: <<~MD,
           I'm stuck on *Wordy*. I can parse "What is 5 plus 3?" but chaining operations breaks.
@@ -372,7 +372,7 @@ class ForumDevSeed
         ]
       },
       {
-        category: "using-exercism", track: "ruby", by: "bob",
+        category: "programming", track: "ruby", by: "bob",
         title: "Is `unless ... else` ever acceptable in Ruby?",
         body: "The Ruby style guide says to avoid `unless` with `else`. Are there cases where you think it reads better?",
         replies: [
@@ -381,7 +381,7 @@ class ForumDevSeed
         ]
       },
       {
-        category: "building-exercism/website", by: "iHiD",
+        category: "building-exercism", by: "iHiD",
         title: "Plan for moving the forum off Discourse",
         body: <<~MD,
           This category is only visible to staff.
@@ -408,7 +408,7 @@ class ForumDevSeed
         ]
       },
       {
-        category: "using-exercism", track: "rust", by: "alice",
+        category: "programming", track: "rust", by: "alice",
         title: "How do I run only the ignored tests in Rust?",
         body: "The Rust track marks most tests with `#[ignore]`. Is there a way to run only those, without editing the file?",
         replies: [
@@ -417,7 +417,7 @@ class ForumDevSeed
         resolution: 1
       },
       {
-        category: "bugs-and-problems", by: "alice",
+        category: "bugs-and-problems/account", by: "alice",
         title: "Can I change my handle?",
         body: "I signed up with a handle I no longer like. Is it possible to change it without losing my solutions?",
         replies: [
@@ -426,7 +426,7 @@ class ForumDevSeed
         ]
       },
       {
-        category: "using-exercism", track: "python", by: "erikSchierboom",
+        category: "programming", track: "python", by: "erikSchierboom",
         title: "Do you use type hints in your Exercism solutions?",
         body: "Python's type hints are optional. Do you add them to exercise solutions, and do mentors comment on them?",
         replies: [
@@ -445,7 +445,7 @@ class ForumDevSeed
         ]
       },
       {
-        category: "using-exercism", by: "alice",
+        category: "programming", by: "alice",
         title: "First mentoring session done!",
         body: "I just finished my first mentoring discussion. The student was lovely. Any tips for the next ones?",
         replies: [
@@ -454,7 +454,7 @@ class ForumDevSeed
         ]
       },
       {
-        category: "using-exercism", track: "ruby", by: "ihid-42",
+        category: "programming", track: "ruby", by: "ihid-42",
         title: "Struct vs Data in Ruby 3.2",
         body: "When should I use `Data.define` instead of `Struct.new`?",
         replies: [
@@ -472,7 +472,7 @@ class ForumDevSeed
         ]
       },
       {
-        category: "bugs-and-problems", by: "erikSchierboom",
+        category: "bugs-and-problems/accessibility", by: "erikSchierboom",
         title: "Dark mode code theme resets after signing out",
         body: "If I sign out and back in, the editor goes back to the light theme. Is the setting stored per device?",
         replies: [
@@ -480,7 +480,7 @@ class ForumDevSeed
         ]
       },
       {
-        category: "using-exercism", track: "rust", exercise: "collatz-conjecture", by: "bob",
+        category: "programming", track: "rust", exercise: "collatz-conjecture", by: "bob",
         title: "Iterator chains are hard to debug",
         body: "Long iterator chains in Rust read nicely but I can't see what's happening in the middle. Any tricks?",
         replies: [
@@ -497,7 +497,7 @@ class ForumDevSeed
         ]
       },
       {
-        category: "using-exercism", track: "python", by: "alice",
+        category: "programming", track: "python", by: "alice",
         title: "Why does my Bank Account solution fail the concurrency test?",
         body: <<~MD,
           My deposits look right, but the concurrency test sometimes fails:
@@ -514,7 +514,7 @@ class ForumDevSeed
         resolution: 1
       },
       {
-        category: "using-exercism", by: "dem4ron",
+        category: "programming", by: "dem4ron",
         title: "Snippets you reuse when mentoring",
         body: "Do you keep a set of explanations you paste often? I'd love to see what others reuse.",
         replies: [
@@ -522,7 +522,7 @@ class ForumDevSeed
         ]
       },
       {
-        category: "building-exercism/website", by: "erikSchierboom",
+        category: "building-exercism", by: "erikSchierboom",
         title: "Moderation tools we need before launch",
         body: "We'll need at least hiding a post, closing a thread and a report button. Anything else?",
         replies: [
@@ -530,7 +530,7 @@ class ForumDevSeed
         ]
       },
       {
-        category: "using-exercism", track: "ruby", by: "erikSchierboom",
+        category: "programming", track: "ruby", by: "erikSchierboom",
         title: "Frozen string literals: still worth the magic comment?",
         body: "With Ruby 3.4 warning on mutation of literal strings, do you still add `# frozen_string_literal: true`?",
         replies: [
@@ -538,7 +538,7 @@ class ForumDevSeed
         ]
       },
       {
-        category: "bugs-and-problems", by: "dem4ron",
+        category: "bugs-and-problems/other", by: "dem4ron",
         title: "CLI download fails behind a corporate proxy",
         body: "`exercism download` times out at work. Does the CLI respect `HTTPS_PROXY`?",
         replies: [
@@ -546,20 +546,20 @@ class ForumDevSeed
         ]
       },
       {
-        category: "building-exercism/translation", by: "alice",
+        category: "building-exercism", by: "alice",
         title: "Hungarian translation: a glossary entry for 'iteration'",
         body: "The glossary has no Hungarian word for 'iteration' yet. Which one do you use when you explain loops?",
         replies: [["dem4ron", "I'd go with 'iteráció', since that is what most textbooks use."]]
       },
       {
-        category: "building-exercism/tooling", track: "ruby", by: "bob",
+        category: "building-exercism", track: "ruby", by: "bob",
         title: "Analyzer comments for Ruby's Two Fer are out of date",
         body: "The analyzer still tells people to use string interpolation for the default name, " \
               "which the exercise no longer asks for.",
         replies: [["erikSchierboom", "Thanks, I'll look at the analyzer's rules for this exercise."]]
       },
       {
-        category: "building-exercism/problem-specifications", by: "erikSchierboom",
+        category: "building-exercism", by: "erikSchierboom",
         title: "Proposal: a concept exercise for pattern matching",
         body: "Several tracks have a pattern matching concept but no exercise for it. " \
               "Should we write a shared description in problem-specifications?",
@@ -569,7 +569,7 @@ class ForumDevSeed
         ]
       },
       {
-        category: "building-exercism/website", by: "dem4ron",
+        category: "building-exercism", by: "dem4ron",
         title: "Dark mode contrast on the editor's test panel",
         body: "In dark mode the failing test text is hard to read against the panel's background."
       },
@@ -588,12 +588,12 @@ class ForumDevSeed
         ]
       },
       {
-        category: "using-exercism", track: "rust", by: "erikSchierboom",
+        category: "programming", track: "rust", by: "erikSchierboom",
         title: "Property-based testing for Rust exercises",
         body: "Has anyone used `proptest` while solving exercises? It found an overflow in my *Collatz* solution."
       },
       {
-        category: "using-exercism", track: "python", by: "dem4ron",
+        category: "programming", track: "python", by: "dem4ron",
         title: "Walrus operator: readable or too clever?",
         body: "```python\nif (n := len(items)) > 10:\n    print(f\"{n} items is too many\")\n```\n\nDo you use `:=` in your solutions?"
       }

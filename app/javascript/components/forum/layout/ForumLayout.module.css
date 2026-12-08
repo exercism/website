@@ -6,6 +6,30 @@
 /* A row across the page with a line under it, like the breadcrumbs on track and exercise
    pages. */
 .crumbs {
-    padding-block: 12px;
+    padding-block: 10px;
     border-bottom: 1px solid var(--borderColor7);
+}
+
+/* The trail on the left, and the search box and Start new thread button on the right.
+   On a phone they go below the trail. */
+.crumbsRow {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+
+    @media (min-width: 720px) {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+        gap: 24px;
+    }
+}
+
+.actions {
+    @media (min-width: 720px) {
+        flex: 0 1 640px;
+        /* The thread list has no trail to push it to the right. */
+        margin-inline-start: auto;
+        justify-content: flex-end;
+    }
 }

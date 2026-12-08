@@ -1,5 +1,9 @@
 import React from 'react'
-import type { MineFilter, PersonalThreadFilter } from '@/components/forum/types'
+import type {
+  MineFilter,
+  PersonalThreadFilter,
+  ThreadStatus,
+} from '@/components/forum/types'
 import { signInPath } from '@/utils/forum/sign-in'
 import { EyeIcon, MessagesIcon, SquareTickIcon } from '../icons'
 import styles from './EmptyThreads.module.css'
@@ -7,16 +11,22 @@ import styles from './EmptyThreads.module.css'
 interface EmptyThreadsProps {
   filter: PersonalThreadFilter | null
   mine: MineFilter[]
+  status?: ThreadStatus | null
   // For a signed-out visitor: the list they chose, to open once they sign in.
   signInTo?: string
 }
 
 // What the list says when it has no threads, or when a signed-out visitor
 // chooses a list that needs an account.
-export function EmptyThreads({ filter, mine, signInTo }: EmptyThreadsProps) {
+export function EmptyThreads({
+  filter,
+  mine,
+  status = null,
+  signInTo,
+}: EmptyThreadsProps) {
   const { Icon, title, text } = signInTo
     ? signedOutContent(filter)
-    : emptyContent(filter, mine)
+    : emptyContent(filter, mine, status)
 
   return (
     <div className={styles.empty} role="status">
@@ -62,13 +72,24 @@ function signedOutContent(filter: PersonalThreadFilter | null) {
   }
 }
 
-function emptyContent(filter: PersonalThreadFilter | null, mine: MineFilter[]) {
-  // With "Your threads" on too, the list can be empty because of either.
+function emptyContent(
+  filter: PersonalThreadFilter | null,
+  mine: MineFilter[],
+  status: ThreadStatus | null
+) {
+  // With "Filter" on too, the list can be empty because of either.
   if (mine.length > 0) {
     return {
       Icon: EyeIcon,
       title: 'None of your threads are here',
-      text: 'Try another choice in "Your threads", or another tab or category.',
+      text: 'Try another choice in Filter, or another tab or category.',
+    }
+  }
+  if (status) {
+    return {
+      Icon: SquareTickIcon,
+      title: `No ${status} threads here`,
+      text: 'Try another choice in Filter, or another tab or category.',
     }
   }
   switch (filter) {

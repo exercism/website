@@ -1,7 +1,17 @@
 .actions {
+    --search-height: 40px;
+    --search-font-size: 15px;
+
     display: flex;
     align-items: center;
     gap: 12px;
+}
+
+.divider {
+    flex-shrink: 0;
+    width: 1px;
+    height: 24px;
+    background: var(--borderColor5);
 }
 
 /* The same corners as the search box beside it, and 2px shorter, because a solid
@@ -12,9 +22,17 @@
 
     > a,
     > a:hover {
-        height: 46px;
+        height: calc(var(--search-height) - 2px);
+        font-size: var(--search-font-size);
         border-radius: 10px;
         border-color: transparent;
         box-shadow: none !important;
+    }
+
+    /* A phone needs the room for the search box. */
+    @media (max-width: 479px) {
+        svg {
+            display: none;
+        }
     }
 }

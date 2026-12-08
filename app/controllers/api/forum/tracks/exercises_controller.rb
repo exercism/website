@@ -1,7 +1,9 @@
 # The exercises that the exercise pickers offer for a track. Signed-out
-# visitors can read them too, for the search page's advanced panel.
+# visitors can read them too, for the search page's advanced panel, and so can
+# users who haven't onboarded.
 class API::Forum::Tracks::ExercisesController < API::Forum::BaseController
   skip_before_action :authenticate_user!
+  skip_before_action :ensure_onboarded!
 
   def index
     track = ::Track.find_by(slug: params[:track_slug])

@@ -19,6 +19,8 @@ class UserTrack::Reset
     # the strategy is passed explicitly to delete the rows rather than nullify.
     user_track.viewed_community_solutions.delete_all(:delete_all)
     user_track.viewed_exercise_approaches.delete_all(:delete_all)
+    Mentor::Discussion.where(solution_id: user_track.solutions.select(:id)).
+      update_all(student_id: User::GHOST_USER_ID)
     user_track.solutions.update_all(%(
       user_id = #{User::GHOST_USER_ID},
       unique_key = gen_random_uuid(),

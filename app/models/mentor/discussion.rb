@@ -54,6 +54,11 @@ class Mentor::Discussion < ApplicationRecord
     self.solution = request.solution unless self.solution
   end
 
+  before_validation on: :create do
+    self.student_id = solution.user_id
+    self.track_id = solution.exercise.track_id
+  end
+
   before_create do
     self.uuid = SecureRandom.compact_uuid if self.uuid.blank?
   end

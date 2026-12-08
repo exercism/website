@@ -59,7 +59,7 @@ class Mentor::Discussion::Retrieve
   end
 
   def filter_in_purgatory!
-    @discussions = @discussions.joins(:solution).where.not(solutions: { user_id: User.in_purgatory_or_disabled.select(:id) })
+    @discussions = @discussions.where.not(student_id: User.in_purgatory_or_disabled.select(:id))
   end
 
   def filter_status!
@@ -77,7 +77,7 @@ class Mentor::Discussion::Retrieve
   def filter_track!
     return if track_slug.blank?
 
-    @discussions = @discussions.where(tracks: { slug: track_slug })
+    @discussions = @discussions.where(track_id: Track.where(slug: track_slug).select(:id))
   end
 
   def filter_student!
@@ -86,7 +86,7 @@ class Mentor::Discussion::Retrieve
     student_id = User.where(handle: student_handle.strip).pick(:id)
     return unless student_id
 
-    @discussions = @discussions.joins(:solution).where(solutions: { user_id: student_id })
+    @discussions = @discussions.where(student_id:)
   end
 
   def filter_exclude_uuid!

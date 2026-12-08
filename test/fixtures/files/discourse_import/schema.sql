@@ -109,3 +109,17 @@ CREATE TABLE discourse_solved_topic_answers (
   created_at timestamp NOT NULL,
   updated_at timestamp NOT NULL
 );
+
+CREATE TABLE topic_users (
+  id serial PRIMARY KEY,
+  user_id integer NOT NULL,
+  topic_id integer NOT NULL,
+  posted boolean NOT NULL DEFAULT false,
+  last_read_post_number integer,
+  last_visited_at timestamp,
+  first_visited_at timestamp,
+  notification_level integer NOT NULL DEFAULT 1,
+  notifications_changed_at timestamp,
+  notifications_reason_id integer,
+  total_msecs_viewed integer NOT NULL DEFAULT 0
+);

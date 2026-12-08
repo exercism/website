@@ -89,6 +89,16 @@ module Forum::DiscourseImport
   # How many topics each batch reads from Discourse.
   BATCH_SIZE = 100
 
+  # topic_users.notification_level. Watching (3) becomes a watch and muted (0)
+  # becomes a mute. Tracking (2) and regular (1) become nothing: neither
+  # sends a notification for each new post, and a thread with no watch row
+  # is how our forum treats both.
+  MUTED_LEVEL = 0
+  WATCHING_LEVEL = 3
+
+  # How many topic_users rows each batch reads from Discourse.
+  TOPIC_USERS_BATCH_SIZE = 5_000
+
   # Our category path for a Discourse category path, nil if its topics stay
   # out, or :unmapped if CATEGORIES doesn't say.
   def self.destination_path(discourse_path)

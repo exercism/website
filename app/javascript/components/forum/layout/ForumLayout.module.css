@@ -28,8 +28,19 @@
 .actions {
     @media (min-width: 720px) {
         flex: 0 1 640px;
-        /* The thread list has no trail to push it to the right. */
-        margin-inline-start: auto;
         justify-content: flex-end;
+    }
+}
+
+/* The thread list has the forum's name in place of the trail. */
+.name {
+    font-size: 16px;
+    font-weight: 600;
+    line-height: 1.5;
+    white-space: nowrap;
+    color: var(--textColor1);
+
+    &:hover {
+        color: var(--colorPurpleToBrightPurple);
     }
 }

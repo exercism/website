@@ -1,123 +1,3 @@
-.glance {
-    display: flex;
-    flex-direction: column;
-    gap: 16px;
-    padding: 16px;
-    background: var(--backgroundColorA);
-    border: 1px solid var(--borderColor7);
-    border-radius: 12px;
-
-    @media (min-width: 720px) {
-        padding: 24px 32px;
-    }
-}
-
-.title {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    font-size: 16px;
-    font-weight: 600;
-    line-height: 1.4;
-    color: var(--textColor1);
-}
-
-.titleIcon {
-    width: 18px;
-    height: 18px;
-    color: var(--colorPurpleToBrightPurple);
-}
-
-/* The exercise, as one big link. It has a slight tint of the light blue circle
-   in exercise icons, which is a little stronger on hover. */
-.exercise {
-    --tone: #009fd9;
-
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    padding: 12px;
-    border: 1px solid var(--borderColor7);
-    border-radius: 10px;
-    background: color-mix(in srgb, var(--tone) 5%, var(--backgroundColorA));
-    transition: border-color 0.15s ease-out, background-color 0.15s ease-out,
-        box-shadow 0.15s ease-out;
-
-    &:hover,
-    &:focus-visible {
-        border-color: var(--borderColor6);
-        background: color-mix(in srgb, var(--tone) 8%, var(--backgroundColorA));
-        box-shadow: 0 2px 8px rgba(var(--shadowColorMain), 0.18);
-        outline: none;
-    }
-}
-
-.exercise .exerciseIcon {
-    flex-shrink: 0;
-    width: 48px;
-    height: 48px;
-}
-
-.exerciseText {
-    flex: 1;
-    min-width: 0;
-}
-
-.exerciseTitle {
-    display: block;
-    font-size: 16px;
-    font-weight: 700;
-    line-height: 1.4;
-    color: var(--textColor1);
-}
-
-.exerciseTrack {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    font-size: 13px;
-    line-height: 1.5;
-    color: var(--textColor6);
-}
-
-.exercise .trackIcon {
-    width: 16px;
-    height: 16px;
-}
-
-.open {
-    flex-shrink: 0;
-    margin-inline-end: 5px;
-    font-size: 13px;
-    font-weight: 600;
-    color: var(--colorPurpleToBrightPurple);
-}
-
-.list {
-    display: grid;
-    grid-template-columns: max-content minmax(0, 1fr);
-    align-items: center;
-    gap: 12px;
-    font-size: 14px;
-    line-height: 1.4;
-
-    dt {
-        font-weight: 500;
-        color: var(--textColor6);
-    }
-
-    dd {
-        min-width: 0;
-        overflow-wrap: anywhere;
-        color: var(--textColor1);
-    }
-
-    dd > a:hover {
-        text-decoration: underline;
-        text-underline-offset: 3px;
-    }
-}
-
 /* The title, with the thread's status on the right. */
 .head {
     display: flex;
@@ -142,45 +22,14 @@
     color: var(--textColor5);
 }
 
-/* Four numbers side by side in a box of their own, each above its label. */
-.numbers {
+/* The track, for a thread without an exercise. */
+.list {
     display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    border: 1px solid var(--borderColor7);
-    border-radius: 12px;
-    background: var(--backgroundColorA);
-
-    > div {
-        display: flex;
-        flex-direction: column-reverse;
-        align-items: center;
-        padding: 10px 0;
-    }
-
-    > div + div {
-        border-inline-start: 1px solid var(--borderColor7);
-    }
-
-    dt {
-        font-size: 12px;
-        line-height: 1.55;
-        color: var(--textColor6);
-    }
-
-    dd {
-        font-size: 20px;
-        font-weight: 700;
-        line-height: 1.2;
-        color: var(--textColor1);
-    }
-}
-
-/* Moderators' dropdowns, each under its label at the box's full width. */
-.editor {
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
+    grid-template-columns: max-content minmax(0, 1fr);
+    align-items: center;
+    gap: 12px;
     font-size: 14px;
+    line-height: 1.4;
 
     dt {
         font-weight: 500;
@@ -189,51 +38,12 @@
 
     dd {
         min-width: 0;
-        margin-bottom: 8px;
+        overflow-wrap: anywhere;
+        color: var(--textColor1);
     }
 
-    dd:last-child {
-        margin-bottom: 0;
-    }
-}
-
-.actions {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 8px;
-}
-
-/* The same height and border as the dropdowns above, with the corners of the site's
-   buttons. */
-.action {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 6px;
-    height: 40px;
-    border: 1px solid var(--borderColor7);
-    border-radius: 5px;
-    background: var(--backgroundColorA);
-    font-size: 14px;
-    font-weight: 600;
-    color: var(--textColor1);
-    transition: border-color 0.15s ease-out, background-color 0.15s ease-out,
-        color 0.15s ease-out;
-
-    &:hover:not(:disabled),
-    &:focus-visible {
-        border-color: var(--colorPurpleToBrightPurple);
-        background: var(--backgroundColorD);
-        color: var(--colorPurpleToBrightPurple);
-        outline: none;
-    }
-
-    &:disabled {
-        opacity: 0.6;
-    }
-
-    svg {
-        width: 15px;
-        height: 15px;
+    dd > a:hover {
+        text-decoration: underline;
+        text-underline-offset: 3px;
     }
 }

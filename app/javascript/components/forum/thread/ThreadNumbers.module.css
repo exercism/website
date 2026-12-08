@@ -1,0 +1,32 @@
+/* Four numbers side by side in a box of their own, each above its label. */
+.numbers {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    border: 1px solid var(--borderColor7);
+    border-radius: 12px;
+    background: var(--backgroundColorA);
+
+    > div {
+        display: flex;
+        flex-direction: column-reverse;
+        align-items: center;
+        padding: 10px 0;
+    }
+
+    > div + div {
+        border-inline-start: 1px solid var(--borderColor7);
+    }
+
+    dt {
+        font-size: 12px;
+        line-height: 1.55;
+        color: var(--textColor6);
+    }
+
+    dd {
+        font-size: 20px;
+        font-weight: 700;
+        line-height: 1.2;
+        color: var(--textColor1);
+    }
+}

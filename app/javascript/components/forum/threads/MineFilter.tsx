@@ -5,8 +5,9 @@ import {
   PLACEHOLDER_MINE_COUNTS,
   PLACEHOLDER_STATUS_COUNTS,
 } from '@/utils/forum/placeholders'
-import { CheckIcon, FunnelIcon } from '../icons'
+import { FunnelIcon } from '../icons'
 import { ActionTip } from '../common/ActionTip'
+import { FilterMenuChoice } from './FilterMenuChoice'
 import styles from './MineFilter.module.css'
 
 const CHOICES: { id: Mine; label: string }[] = [
@@ -129,7 +130,7 @@ export function MineFilter({
           className={styles.menu}
         >
           {CHOICES.map(({ id, label }) => (
-            <Choice
+            <FilterMenuChoice
               key={id}
               label={label}
               checked={selected.includes(id)}
@@ -139,7 +140,7 @@ export function MineFilter({
           ))}
           <hr className={styles.divider} />
           {STATUSES.map(({ id, label }) => (
-            <Choice
+            <FilterMenuChoice
               key={id}
               label={label}
               checked={status === id}
@@ -159,28 +160,5 @@ export function MineFilter({
         </div>
       )}
     </div>
-  )
-}
-
-function Choice({
-  label,
-  checked,
-  count,
-  onChange,
-}: {
-  label: string
-  checked: boolean
-  count?: number
-  onChange: () => void
-}) {
-  return (
-    <label className={styles.choice}>
-      <input type="checkbox" checked={checked} onChange={onChange} />
-      <span className={styles.box} aria-hidden="true">
-        <CheckIcon />
-      </span>
-      {label}
-      {count !== undefined && <small aria-hidden="true">{count}</small>}
-    </label>
   )
 }

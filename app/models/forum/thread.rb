@@ -21,8 +21,12 @@ class Forum::Thread < ApplicationRecord
 
   scope :public_only, -> { where(category_id: Forum::Category.public_only.select(:id)) }
   # What the user can read: moderators see everything, and everyone else sees
-  # the threads of public categories that haven't been deleted.
-  scope :visible_to, ->(user) { Forum.moderator?(user) ? all : public_only.not_deleted }
+  # the threads that haven't been deleted, in the categories they can see.
+  scope :visible_to, lambda { |user|
+    next all if Forum.moderator?(user)
+
+    where(category_id: Forum::Category.visible_to(user).select(:id)).not_deleted
+  }
   # A deleted thread is in no list, for anyone.
   scope :not_deleted, -> { where(deleted_at: nil) }
   scope :latest_first, -> { order(Arel.sql("pinned_at DESC NULLS LAST, last_posted_at DESC, id DESC")) }

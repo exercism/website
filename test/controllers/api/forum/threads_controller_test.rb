@@ -476,4 +476,32 @@ class API::Forum::ThreadsControllerTest < API::BaseTestCase
 
     assert_response :ok
   end
+
+  test "create posts into the bootcamp category for bootcamp members only" do
+    category = create :forum_category, audience: :bootcamp
+    setup_user
+
+    post api_forum_threads_path, params: {
+      category_id: category.id, title: "Bootcamp thread", content_markdown: "x"
+    }, headers: @headers, as: :json
+    assert_response :not_found
+
+    @current_user.data.update!(bootcamp_attendee: true)
+    post api_forum_threads_path, params: {
+      category_id: category.id, title: "Bootcamp thread", content_markdown: "x"
+    }, headers: @headers, as: :json
+    assert_response :created
+  end
+
+  test "show is a 404 for a bootcamp thread to people outside the bootcamp" do
+    setup_user
+    thread = create :forum_thread, category: create(:forum_category, audience: :bootcamp)
+
+    get api_forum_thread_path(thread), headers: @headers, as: :json
+    assert_response :not_found
+
+    @current_user.data.update!(bootcamp_mentor: true)
+    get api_forum_thread_path(thread), headers: @headers, as: :json
+    assert_response :ok
+  end
 end

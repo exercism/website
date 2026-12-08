@@ -18,7 +18,7 @@ class Forum::Thread::CountByCategory
   private
   def count
     lambda do |category|
-      Forum::Thread::Filter.(category:, include_staff_only: !!category&.staff_only?, user:, mine:).count
+      Forum::Thread::Filter.(category:, include_restricted: !!category&.restricted?, user:, mine:).count
     end
   end
 end

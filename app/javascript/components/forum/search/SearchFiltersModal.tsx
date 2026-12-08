@@ -1,29 +1,14 @@
-import React, {
-  useEffect,
-  useRef,
-  useState,
-  type FormEvent,
-  type MouseEvent,
-} from 'react'
+import React, { useState, type FormEvent } from 'react'
 import { usePage } from '@inertiajs/react'
 import { Modal } from '@/components/modals/Modal'
-import {
-  useSearchResults,
-  type SearchState,
-} from '@/hooks/forum/use-search-results'
-import { pluralize } from '@/utils/forum/format'
-import { isPlainLeftClick } from '@/utils/forum/plain-click'
+import { useSearchAsYouType } from '@/hooks/forum/use-search-as-you-type'
 import { takeFilters } from '@/utils/forum/search-query'
-import { EmptyState } from '../common/EmptyState'
-import { LoadingSpinner } from '../common/LoadingSpinner'
-import { CloseIcon, SearchIcon } from '../icons'
+import { CloseIcon } from '../icons'
 import theme from '../layout/ForumTheme.module.css'
 import { FilterFields } from './FilterFields'
 import { SearchBox, type Search } from './SearchBox'
-import { SearchResults } from './SearchResults'
+import { SearchModalResults } from './SearchModalResults'
 import styles from './SearchFiltersModal.module.css'
-
-const DEBOUNCE_MS = 500
 
 interface SearchFiltersModalProps {
   // The search it opens with, which can have filters in it.
@@ -51,43 +36,13 @@ export function SearchFiltersModal({
   const query = [...filters, text].join(' ')
   const setQuery = (next: string) => setSearch(takeFilters(next, true))
   const [showFilters, setShowFilters] = useState(false)
-  const version = usePage().version
-  const { state, search, showMore, clear } = useSearchResults(version)
-
-  // Any change to the search, by typing or with the fields, searches again after
-  // a pause. Opening the modal searches straight away.
+  // Any change to the search, by typing or with the fields, searches again
+  // after a pause. Opening the modal searches straight away.
   const current = query.trim()
-  const searched = useRef<string | null>(null)
-  // The bar in the box shows through the pause as well as the request.
-  const [waiting, setWaiting] = useState(false)
-  const run = (q: string) => {
-    setWaiting(false)
-    searched.current = q
-    if (q) {
-      search(q)
-    } else {
-      clear()
-    }
-  }
-  useEffect(() => {
-    if (searched.current === null) {
-      run(current)
-      return
-    }
-    if (current === searched.current) {
-      setWaiting(false)
-      return
-    }
-    setWaiting(true)
-    const timer = setTimeout(() => {
-      if (current !== searched.current) {
-        run(current)
-      }
-    }, DEBOUNCE_MS)
-    return () => clearTimeout(timer)
-    // run is a new function on every render.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [current])
+  const { state, showMore, run, waiting } = useSearchAsYouType(
+    current,
+    usePage().version
+  )
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
@@ -149,82 +104,15 @@ export function SearchFiltersModal({
             </div>
           </div>
         </div>
-        {state && (
-          <Results
+        {(state || !showFilters) && (
+          <SearchModalResults
             state={state}
             onShowMore={showMore}
             onRetry={() => run(current)}
             onLeave={onClose}
           />
         )}
-        {!state && !showFilters && (
-          <div className={styles.results}>
-            <EmptyState
-              Icon={SearchIcon}
-              title="Search threads and posts"
-              text="Type some words, or choose some filters."
-            />
-          </div>
-        )}
       </form>
     </Modal>
-  )
-}
-
-function Results({
-  state,
-  onShowMore,
-  onRetry,
-  onLeave,
-}: {
-  state: SearchState
-  onShowMore: () => void
-  onRetry: () => void
-  onLeave: () => void
-}) {
-  const { results, totalCount, page, totalPages, loading, failed } = state
-
-  // A link in the results goes to its page, without the modal over it. This runs
-  // before the link's own handler, which cancels the click.
-  const handleClick = (event: MouseEvent<HTMLDivElement>) => {
-    if (isPlainLeftClick(event) && (event.target as Element).closest('a')) {
-      onLeave()
-    }
-  }
-
-  return (
-    <div className={styles.results} onClickCapture={handleClick}>
-      {failed && (
-        <p role="alert" className={styles.failed}>
-          We couldn&apos;t load the results.{' '}
-          <button type="button" onClick={onRetry}>
-            Try again
-          </button>
-        </p>
-      )}
-      {results.length > 0 && (
-        <p role="status" className={styles.count}>
-          {pluralize(totalCount, 'result')}
-        </p>
-      )}
-      {results.length === 0 && !loading && !failed && (
-        <EmptyState
-          Icon={SearchIcon}
-          title="No matches found"
-          text="Try fewer words or fewer filters."
-        />
-      )}
-      {results.length > 0 && <SearchResults results={results} />}
-      {loading && results.length === 0 && <LoadingSpinner label="Searching" />}
-      {!loading && page < totalPages && (
-        <button
-          type="button"
-          className={`btn-default btn-s ${styles.more}`}
-          onClick={onShowMore}
-        >
-          Show more
-        </button>
-      )}
-    </div>
   )
 }

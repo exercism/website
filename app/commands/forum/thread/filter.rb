@@ -1,6 +1,8 @@
-# The threads that match the forum's filters, as one query. Staff-only
-# categories appear only when a caller asks for them, so the public result is
-# the same for every visitor.
+# The threads that match the forum's filters, as one query. Restricted
+# categories (staff-only ones, and ones for an audience such as the bootcamp)
+# appear only when a caller asks for them, so the public result is the same
+# for every visitor. Even then, the list has only the restricted categories
+# that `user` can see.
 #
 # The filters combine. A track is a Track, or GENERAL for threads about no
 # track. The mine filter takes any of "started", "involved" and "watching", and
@@ -13,10 +15,10 @@ class Forum::Thread::Filter
   MINE = %w[started involved watching].freeze
   PERSONAL_FILTERS = %w[unread new].freeze
 
-  initialize_with category: nil, track: nil, include_staff_only: false, user: nil, mine: [], filter: nil
+  initialize_with category: nil, track: nil, include_restricted: false, user: nil, mine: [], filter: nil
 
   def call
-    threads = (include_staff_only ? Forum::Thread.all : Forum::Thread.public_only).not_deleted
+    threads = (include_restricted ? Forum::Thread.visible_to(user) : Forum::Thread.public_only).not_deleted
     threads = threads.where(category_id: category_ids) if category
     threads = filter_by_track(threads)
     threads = filter_by_mine(threads)

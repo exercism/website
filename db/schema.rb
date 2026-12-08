@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.2].define(version: 2026_12_07_220822) do
+ActiveRecord::Schema[7.2].define(version: 2026_12_08_100000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "citext"
   enable_extension "plpgsql"
@@ -565,6 +565,7 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_07_220822) do
     t.datetime "updated_at", null: false
     t.boolean "moderators_only_threads", default: false, null: false
     t.boolean "track_specific", default: false, null: false
+    t.integer "audience", limit: 2, default: 0, null: false
     t.index ["parent_id", "slug"], name: "index_forum_categories_on_parent_id_and_slug", unique: true
     t.index ["parent_id"], name: "index_forum_categories_on_parent_id"
   end

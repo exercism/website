@@ -12,7 +12,7 @@ class Forum::Thread::CountByCategoryTest < ActiveSupport::TestCase
     create :forum_thread, category: staff
     create :forum_thread, category: other, deleted_at: Time.current
 
-    counts = Forum::Thread::CountByCategory.([parent, other, staff])
+    counts = Forum::Thread::CountByCategory.([parent, other, staff], user: create(:user, roles: [:moderator]))
 
     assert_equal 3, counts[:all]
     assert_equal({ parent.id => 2, other.id => 1, staff.id => 1 }, counts[:categories])

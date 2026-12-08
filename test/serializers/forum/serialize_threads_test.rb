@@ -15,7 +15,7 @@ class Forum::SerializeThreadsTest < ActiveSupport::TestCase
       sub = ActiveSupport::Notifications.subscribe("sql.active_record") do |*, p|
         queries << p[:sql] if /FROM `user_profiles`/.match?(p[:sql])
       end
-      Forum::SerializeThreads.(Forum::Thread::Retrieve.(category:, include_staff_only: true).to_a)
+      Forum::SerializeThreads.(Forum::Thread::Retrieve.(category:, include_restricted: true).to_a)
       ActiveSupport::Notifications.unsubscribe(sub)
       queries.size
     end

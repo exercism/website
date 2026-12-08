@@ -18,8 +18,7 @@ class Forum::Thread::RetrieveStatesForUser
   private
   memoize
   def threads
-    scope = Forum.moderator?(user) ? Forum::Thread.all : Forum::Thread.public_only
-    scope.not_deleted.where(id: Array(thread_ids).first(MAX_IDS)).select(:id, :created_at).to_a
+    Forum::Thread.visible_to(user).not_deleted.where(id: Array(thread_ids).first(MAX_IDS)).select(:id, :created_at).to_a
   end
 
   memoize

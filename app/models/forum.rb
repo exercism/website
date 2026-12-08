@@ -33,4 +33,15 @@ module Forum
   # role (see User::Roles), and is kept in this one place so that it is easy to
   # change.
   def self.moderator?(user) = !!user&.moderator?
+
+  # The audiences of the categories the user can see (see
+  # Forum::Category#audience). Everyone sees the categories for everyone. The
+  # bootcamp's attendees and mentors see the Bootcamp category, as the
+  # bootcamp_attendees and bootcamp_mentors groups did on Discourse (see
+  # User::SetDiscourseGroups).
+  def self.audiences(user)
+    audiences = [:everyone]
+    audiences << :bootcamp if user&.bootcamp_attendee? || user&.bootcamp_mentor?
+    audiences
+  end
 end

@@ -15,6 +15,9 @@ jest.mock('@inertiajs/react', () => ({
   >) => <a {...props} />,
   router: { get: jest.fn() },
 }))
+jest.mock('@/hooks/forum/use-forum-tracks', () => ({
+  useForumTracks: () => mockTracks,
+}))
 
 function category(
   id: string,
@@ -58,7 +61,7 @@ const categories = [
   category('using', 'Using', { isTrackSpecific: true }),
   building,
 ]
-const tracks = [
+const mockTracks = [
   {
     slug: 'python',
     title: 'Python',
@@ -81,8 +84,8 @@ function renderFilters(
           { id: 'building', count: 4 },
         ],
       }}
-      tracks={tracks}
       track={null}
+      selectedTrack={null}
       mine={[]}
       status={null}
       order="latest"

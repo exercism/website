@@ -11,8 +11,8 @@ class Forum::SerializeThreadSummary
       slug: thread.slug,
       title: thread.title,
       category: Forum::SerializeCategoryLabel.(thread.category).merge(is_track_specific: thread.category.track_specific?),
-      track: thread.track && { slug: thread.track.slug, title: thread.track.title },
-      exercise: thread.exercise && { slug: thread.exercise.slug, title: thread.exercise.title },
+      track: thread.track && Forum::SerializeTrack.(thread.track),
+      exercise: thread.exercise && serialize_exercise,
       author: thread.first_post_pending_moderation? ? nil : Forum::SerializeAuthor.(thread.user),
       last_poster: Forum::SerializeAuthor.(thread.last_post_user),
       participants:,
@@ -35,5 +35,15 @@ class Forum::SerializeThreadSummary
   def participants
     found = users || User.includes(:profile).where(id: thread.participant_ids).index_by(&:id)
     thread.participant_ids.filter_map { |id| found[id] }.map { |user| Forum::SerializeAuthor.(user) }
+  end
+
+  def serialize_exercise
+    exercise = thread.exercise
+    {
+      slug: exercise.slug,
+      title: exercise.title,
+      icon_url: exercise.icon_url,
+      url: Exercism::Routes.track_exercise_path(exercise.track, exercise)
+    }
   end
 end

@@ -17,15 +17,6 @@ export const PLACEHOLDER_ROLES: Record<
   bob: 'Maintainer',
 }
 
-// A track's or exercise's icon, guessed from its slug. A few exercises have
-// another exercise's icon, and theirs will be missing.
-export function placeholderIconUrl(
-  kind: 'tracks' | 'exercises',
-  slug: string
-): string {
-  return `https://assets.exercism.org/${kind}/${slug}.svg`
-}
-
 // Moving posts to a new or another thread. The server can't do it yet, so it
 // always fails with this message.
 export interface PostsMove {

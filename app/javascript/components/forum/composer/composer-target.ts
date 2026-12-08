@@ -4,7 +4,6 @@ import type {
   ForumCategory,
   ForumDraft,
   ForumThreadRef,
-  ForumTrackOption,
   ReplyTo,
 } from '@/components/forum/types'
 import type { ThreadPageUpdates } from '@/hooks/forum/thread-page-updates'
@@ -29,7 +28,6 @@ export type ComposerTarget =
   | {
       kind: 'new-thread'
       categories: ForumCategory[]
-      tracks: ForumTrackOption[]
       initialCategoryId?: string
       initialTrackSlug?: string | null
       initialExerciseSlug?: string | null
@@ -122,10 +120,8 @@ export function initialData(
     return {
       title: draft.title ?? '',
       categoryId: draft.categoryId ?? null,
-      trackSlug: knownTrack(target, draft.trackSlug),
-      exerciseSlug: knownTrack(target, draft.trackSlug)
-        ? draft.exerciseSlug ?? null
-        : null,
+      trackSlug: draft.trackSlug ?? null,
+      exerciseSlug: draft.trackSlug ? draft.exerciseSlug ?? null : null,
       contentMarkdown: draft.contentMarkdown ?? '',
     }
   }
@@ -134,12 +130,9 @@ export function initialData(
     categoryId:
       target.kind === 'new-thread' ? target.initialCategoryId ?? null : null,
     trackSlug:
-      target.kind === 'new-thread'
-        ? knownTrack(target, target.initialTrackSlug)
-        : null,
+      target.kind === 'new-thread' ? target.initialTrackSlug ?? null : null,
     exerciseSlug:
-      target.kind === 'new-thread' &&
-      knownTrack(target, target.initialTrackSlug)
+      target.kind === 'new-thread' && target.initialTrackSlug
         ? target.initialExerciseSlug ?? null
         : null,
     contentMarkdown: initialContent(target),
@@ -156,18 +149,6 @@ function isEmptyDraft(draft: ForumDraft): boolean {
     !draft.trackSlug &&
     !draft.exerciseSlug
   )
-}
-
-// A track slug from a link or an old draft is only used if the track is one the
-// composer offers.
-function knownTrack(
-  target: ComposerTarget,
-  slug: string | null | undefined
-): string | null {
-  if (target.kind !== 'new-thread' || !slug) {
-    return null
-  }
-  return target.tracks.some((track) => track.slug === slug) ? slug : null
 }
 
 function initialContent(target: ComposerTarget): string {

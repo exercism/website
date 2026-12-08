@@ -4,5 +4,5 @@ class Forum::SerializeTracks
 
   initialize_with :tracks
 
-  def call = tracks.map { |track| { slug: track.slug, title: track.title, icon_url: track.icon_url } }
+  def call = tracks.map { |track| Forum::SerializeTrack.(track) }
 end

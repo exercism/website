@@ -226,10 +226,10 @@ describe('withThreadChanged', () => {
     const before = props()
     const updated = withThreadChanged(
       before,
-      thread({ track: { slug: 'ruby', title: 'Ruby' } })
+      thread({ track: { slug: 'ruby', title: 'Ruby', iconUrl: 'ruby.svg' } })
     )
 
-    expect(updated.thread.track).toEqual({ slug: 'ruby', title: 'Ruby' })
+    expect(updated.thread.track?.slug).toBe('ruby')
     expect(updated.posts).toBe(before.posts)
   })
 })

@@ -56,7 +56,7 @@ namespace :api do
         resource :report, only: [:create], controller: "posts/reports"
       end
 
-      resources :tracks, only: [], param: :slug do
+      resources :tracks, only: [:index], param: :slug do
         resources :exercises, only: [:index], controller: "tracks/exercises"
       end
 

@@ -12,7 +12,6 @@ Some of the forum's new design has no functionality behind it yet. The numbers a
 | ---------------------------------------- | ------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | Maintainer and Super-mentor tags         | `common/RoleTag.tsx`                                   | Backend: the role in `Forum::SerializeAuthor`.                                                                                                                                                                                                                                                                                                                                                                                       |
 | The Watch switch                         | `thread/ThreadWatchToggle.tsx`                         | Backend: notifications for watched threads. Nothing sends them yet.                                                                                                                                                                                                                                                                                                                                                                  |
-| The exercise's and track's pictures      | `thread/ExerciseLink.tsx`, `common/TrackLabel.tsx`     | Backend: `icon_url` for the thread's track and exercise. The URLs are guessed from the slugs today.                                                                                                                                                                                                                                                                                                                                  |
 | Moving posts to a new or existing thread | `thread/MovePostsModal.tsx`, `thread/MovePostsBar.tsx` | Backend: an endpoint for moderators that moves the chosen posts (never the opening post) to a new thread, with a title and a category, or to the end of another thread. It should renumber the posts in both threads, keep their likes and edit history, update both threads' counts and last poster, and clear the answer if the answer moves. Return the destination's path. Frontend: call it in place of `placeholderMovePosts`. |
 
 ## Where things are
@@ -124,7 +123,12 @@ Selecting text in a post shows a toolbar: Quote, Copy Quote, and Share, which co
 
 Beside the thread (`ThreadGlance`) are the numbers of posts, views, likes and people watching, and below them a box. The box has a link to the exercise if the thread is about one, the status, the track if there is no exercise, and a short timeline (who started it, the replies in between, who replied last). The timeline says how many people wrote the replies in between only when all the posts are on one page. Under 960px wide, they are below the posts and the Reply button.
 
+<<<<<<< HEAD
 Moderators have a second box below it, with dropdowns for the category, track and exercise. `moderation` has the categories and tracks they offer, and is null for everyone else. Below them, under "Thread", Closed and Pinned are switches, and under "Posts" is Move posts (see "Moving posts"). Each change goes to `PATCH /api/v2/forum/threads/:id` and the page shows the thread that comes back (`threadChanged`). The exercise dropdown lists the exercises of the thread's track, from `GET /api/v2/forum/tracks/:slug/exercises`. Each dropdown sits under its label at the box's full width.
+=======
+Moderators have a second box below it, with dropdowns for the category, track and exercise. `moderation` has the categories they offer, and is null for everyone else. The track dropdown fetches its tracks (see "Tracks in the pickers"). It also has Close or Reopen thread and Pin or Unpin thread buttons. Each change goes to `PATCH /api/v2/forum/threads/:id` and the page shows the thread that comes back (`threadChanged`). The exercise dropdown lists the exercises of the thread's track, from `GET /api/v2/forum/tracks/:slug/exercises`. Each dropdown sits under its label at the box's full width.
+
+> > > > > > > 4dcf31e98f (Load the forum's tracks once, and show real track and exercise icons)
 
 Every dropdown in the forum is the website's `SingleSelect`, never a native `<select>`: `TrackPicker` for tracks and `ForumSelect` (`components/forum/common/ForumSelect.tsx`) for categories, exercises and other plain lists, with each area indented under its category. `components/forum/common/Fields.module.css` styles them all the same way: they fill their column, cut long names with an ellipsis, are flat and are 40px tall (`compact`).
 
@@ -139,6 +143,28 @@ Every page but the thread list starts with a trail of links from the forum's fro
 | Search, new | Community Forum                                      |
 
 On a phone or a small tablet (under 900px) the trail shows only its last link, back to the page above (‹ C#).
+
+## Tracks in the pickers
+
+The track pickers are in the list's category cards, the advanced search, the composer and the moderators' box. About 70 tracks are active, so the pages don't send them. Each picker loads them from `GET /api/v2/forum/tracks`, which returns `{ tracks }` with each active track's `slug`, `title` and `icon_url`, ordered by title. Anyone can call it, signed out included.
+
+The list is the same for everyone, so it is cached twice. `Forum::RetrieveTracks` keeps the serialized list in Rails.cache for 12 hours, so a track that becomes active will appear in the pickers within 12 hours. The response says `public, max-age=600, s-maxage=600`, so Cloudflare and browsers keep it for ten minutes.
+
+In React, `ForumTracks` (`components/forum/common/ForumTracks.tsx`) wraps a picker and hands it the tracks through a render prop:
+
+```tsx
+<ForumTracks>
+  {(tracks) => <TrackPicker tracks={tracks} value={slug} current={track} ... />}
+</ForumTracks>
+```
+
+Every picker is visible as soon as it is on the screen, so `useForumTracks` (`hooks/forum/use-forum-tracks.ts`) starts the request when the first one mounts. Every picker on the page shares that one request, and the list stays in memory for later visits within the forum. Until it arrives, the children get null, and a small spinner takes the place of the dropdown's arrow. If the request fails, the error is reported, the children get an empty list, and the next picker to appear tries again.
+
+The server's render never has the list, because the request starts in an effect. So that the server renders the right choice, a page sends the chosen track itself, and `TrackPicker` shows it from `current` until the list arrives. The list page sends `selectedTrack` (`slug`, `title` and `iconUrl`) beside `track`, and its heading uses it too. The moderators' box uses the thread's own `track`. The composer and the advanced search render only in the browser, so they show the slug until the list arrives.
+
+## Track and exercise icons
+
+A thread's `track` has the track's `slug`, `title` and `icon_url`, and its `exercise` has the exercise's `slug`, `title`, `icon_url` and `url` (its page). The track pickers and the exercise lists (`GET /api/v2/forum/tracks/:slug/exercises`) send `icon_url` as well. Each comes from `Track#icon_url` and `Exercise#icon_url`, which use the exercise's `icon_name`. They point at the fallback icons when a track or exercise has no icon of its own. `Icons::RetrieveManifest` holds the set of icons that exist in memory in each process, so each `icon_url` costs one lookup in that set.
 
 ## Writes
 
@@ -248,7 +274,7 @@ A partial reload (`router.reload({ only })`) names props as the page object give
 
 Besides the writes, other things aren't a page visit, so they have endpoints under `/api/v2/forum`: likes, saving and deleting drafts, uploads, the markdown preview, mention autocomplete, revisions, the reading position and the view beacon. `app/javascript/utils/forum/api.ts` has one function for each.
 
-These endpoints need a signed-in user, apart from two. Anyone who can read a post can read its edit history (`GET /api/v2/forum/posts/:id/revisions`), signed out included, as on Discourse. The view beacon counts signed-out visitors. Both return a 404 for threads in categories the user can't see, and for deleted posts and threads to everyone but moderators. Like every forum endpoint, they are never cached.
+These endpoints need a signed-in user, apart from a few. Anyone who can read a post can read its edit history (`GET /api/v2/forum/posts/:id/revisions`), signed out included, as on Discourse. The view beacon counts signed-out visitors. Both return a 404 for threads in categories the user can't see, and for deleted posts and threads to everyone but moderators. The quick search, the list of tracks and a track's exercises are open to everyone too. Apart from the list of tracks, no forum endpoint is cached.
 
 A post with earlier versions shows "Edited" and when, from its `edited_at`, with the exact time on hover. Clicking it opens `PostRevisionsModal`, which steps through the edits with the two versions side by side, or one above the other on a phone.
 
@@ -266,7 +292,7 @@ All of the reads need a signed-in user, and none needs an onboarded one. Each ap
 | One thread | `GET /api/v2/forum/threads/:id?page=&per_page=<up to 100>`                               | `{ thread, posts, meta: { current_page, total_count, total_pages } }` |
 | Categories | `GET /api/v2/forum/categories`                                                           | `{ categories }`, the tree that `Forum::SerializeCategories` makes    |
 
-Each post in `posts` is a `Forum::SerializePost` (`id`, `thread_id`, `number`, `author`, `reply_to_post_number`, `content_markdown`, `content_html`, `likes_count`, `revisions_count`, `is_resolution`, `created_at`, `edited_at`, `is_deleted`) with a `thread` added (`Forum::SerializeFeedPost`): its `id`, `title`, `slug`, `category` (with its `parent`), `track_slug`, `exercise_slug`, `is_closed`, `is_pinned`, `is_deleted` and `url`.
+Each post in `posts` is a `Forum::SerializePost` (`id`, `thread_id`, `number`, `author`, `reply_to_post_number`, `content_markdown`, `content_html`, `likes_count`, `revisions_count`, `is_resolution`, `created_at`, `edited_at`, `is_deleted`) with a `thread` added (`Forum::SerializeFeedPost`): its `id`, `title`, `slug`, `category` (with its `parent`), `track_slug`, `track_icon_url`, `exercise_slug`, `exercise_icon_url`, `is_closed`, `is_pinned`, `is_deleted` and `url`.
 
 The posts feed gives posts with an id greater than `since` (0 if it is missing), oldest first, at most `limit` of them (100 at most). To read on, the caller passes `meta.next_since`, the id of the last post returned, as the next `since`. When there is nothing new, `posts` is empty and `next_since` is the `since` that was sent. `has_more` says whether another page follows.
 
@@ -317,9 +343,9 @@ A post can take an image from another site (`![](https://elsewhere/x.png)` or an
 Every composer has the same editor. The preview is in the editor's box (`EditorBox`), beside the text or behind Markdown and Preview tabs, and the line between them can be dragged. Both choices are kept in `localStorage`. A screen under 960px always has the tabs.
 
 - **Replies** open in `ReplyDock`, docked to the bottom of the screen, when someone clicks Reply. Its footer links to the mentoring docs' Markdown guide, and Cancel closes it and keeps the draft. It stays open across forum pages, and its height is kept in `localStorage`. `hooks/forum/use-reply-dock.ts` holds which thread and post it replies to, and loads the draft with a partial reload of the thread page's optional `replyDraft` prop. After a reply, the page adds the post itself (see "Updating the thread page") and scrolls to it.
-- **New threads** open in a full-screen modal over the current page, without changing the URL. `hooks/forum/use-new-thread-modal.ts` loads the categories, tracks and draft with a partial reload of the optional `newThread` prop, which every forum page has.
+- **New threads** open in a full-screen modal over the current page, without changing the URL. `hooks/forum/use-new-thread-modal.ts` loads the categories and draft with a partial reload of the optional `newThread` prop, which every forum page has.
 - **Edits** open in the same dock from the post's Edit button, and have no draft. Closing the dock, or opening it for another post, asks before it discards changes.
-- **Track and exercise** pickers are optional. The exercise picker lists the exercises of the chosen track, which `hooks/forum/use-track-exercises.ts` fetches once for each track, and choosing another track clears the exercise. `/forum/new?track=<slug>&exercise=<slug>` prefills both, so that a track's or an exercise's page can link to a new thread about it. A slug that isn't offered is ignored. A draft keeps the slugs.
+- **Track and exercise** pickers are optional. The exercise picker lists the exercises of the chosen track, which `hooks/forum/use-track-exercises.ts` fetches once for each track, and choosing another track clears the exercise. `/forum/new?track=<slug>&exercise=<slug>` prefills both, so that a track's or an exercise's page can link to a new thread about it. Once the tracks arrive, the track picker clears a slug that isn't offered (`dropUnlisted`), and the exercise with it. A draft keeps the slugs.
 - **As a page**, at the reply URL, for a direct visit or a link opened in a new tab. `/forum/new` goes to the thread list and opens the new-thread modal over it.
 
 `useDraft` saves what is typed a second after typing stops, and sends any unsaved change when the page closes. Publishing deletes the draft on the server.

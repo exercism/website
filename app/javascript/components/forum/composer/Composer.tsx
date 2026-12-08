@@ -221,7 +221,6 @@ export function Composer({
       {target.kind === 'new-thread' && (
         <NewThreadFields
           categories={target.categories}
-          tracks={target.tracks}
           data={data}
           invalidField={problem?.field}
           onChange={change}

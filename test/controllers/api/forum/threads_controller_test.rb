@@ -125,8 +125,8 @@ class API::Forum::ThreadsControllerTest < API::BaseTestCase
     thread = Forum::Thread.last
     assert_equal exercise.track, thread.track
     assert_equal exercise, thread.exercise
-    assert_equal({ "slug" => "ruby", "title" => "Ruby" }, response.parsed_body.dig("thread", "track"))
-    assert_equal({ "slug" => "bob", "title" => "Bob" }, response.parsed_body.dig("thread", "exercise"))
+    assert_equal %w[ruby Ruby], response.parsed_body.dig("thread", "track").values_at("slug", "title")
+    assert_equal %w[bob Bob], response.parsed_body.dig("thread", "exercise").values_at("slug", "title")
   end
 
   test "create refuses an unknown track or exercise" do

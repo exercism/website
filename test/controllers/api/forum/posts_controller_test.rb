@@ -246,7 +246,8 @@ class API::Forum::PostsControllerTest < API::BaseTestCase
     assert_equal [2, 1, @current_user.handle], [post["number"], post["reply_to_post_number"], post.dig("author", "handle")]
     assert_equal Forum::SerializePost.(second, @current_user).keys.map(&:to_s).sort, (post.keys - ["thread"]).sort
     assert_equal(
-      { "id" => thread.id, "title" => "A question", "slug" => thread.slug, "track_slug" => track.slug, "exercise_slug" => nil,
+      { "id" => thread.id, "title" => "A question", "slug" => thread.slug,
+        "track_slug" => track.slug, "track_icon_url" => track.icon_url, "exercise_slug" => nil, "exercise_icon_url" => nil,
         "is_closed" => false, "is_pinned" => false, "is_deleted" => false,
         "url" => Exercism::Routes.forum_thread_url(thread.slug, thread),
         "category" => { "id" => category.id, "slug" => category.slug, "path" => category.path_slug, "name" => category.name,

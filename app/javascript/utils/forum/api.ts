@@ -4,9 +4,10 @@ import { ForumRequestError, LoggedOutError } from './errors'
 import type {
   DraftKey,
   ForumDraft,
-  ForumExercise,
+  ForumExerciseOption,
   ForumPost,
   ForumThread,
+  ForumTrack,
   ForumUser,
   MineFilter,
   PostRevision,
@@ -346,11 +347,18 @@ export async function unwatchCategory(categoryId: string): Promise<boolean> {
   return isWatching
 }
 
+// The tracks that the track pickers offer. ForumTracks fetches them once for
+// the page.
+export async function fetchTracks(): Promise<ForumTrack[]> {
+  const { tracks } = await request<{ tracks: ForumTrack[] }>('GET', '/tracks')
+  return tracks
+}
+
 // The exercises that the composer and the moderator's dropdown offer.
 export async function fetchTrackExercises(
   trackSlug: string
-): Promise<ForumExercise[]> {
-  const { exercises } = await request<{ exercises: ForumExercise[] }>(
+): Promise<ForumExerciseOption[]> {
+  const { exercises } = await request<{ exercises: ForumExerciseOption[] }>(
     'GET',
     `/tracks/${encodeURIComponent(trackSlug)}/exercises`
   )

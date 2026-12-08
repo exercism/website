@@ -21,8 +21,11 @@ class Forum::SerializeThreadSummaryTest < ActiveSupport::TestCase
           is_track_specific: true,
           parent: { id: "support", slug: "support", path: "support", name: "Bugs, problems and questions" }
         },
-        track: { slug: exercise.track.slug, title: exercise.track.title },
-        exercise: { slug: exercise.slug, title: "Bob" },
+        track: { slug: exercise.track.slug, title: exercise.track.title, icon_url: exercise.track.icon_url },
+        exercise: {
+          slug: exercise.slug, title: "Bob", icon_url: exercise.icon_url,
+          url: "/tracks/#{exercise.track.slug}/exercises/#{exercise.slug}"
+        },
         author: { handle: "alice", avatar_url: author.avatar_url, flair: nil, reputation: "0", profile_url: nil },
         last_poster: { handle: "bob", avatar_url: poster.avatar_url, flair: nil, reputation: "0", profile_url: nil },
         participants: [

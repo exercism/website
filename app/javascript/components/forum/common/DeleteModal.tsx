@@ -1,11 +1,12 @@
 import React from 'react'
-import { Modal } from '@/components/modals/Modal'
-import { TrashIcon } from '../icons'
-import theme from '../layout/ForumTheme.module.css'
-import styles from './DeleteModal.module.css'
+import type { ForumPost } from '@/components/forum/types'
+import { TrashLinesIcon } from '../icons'
+import { PostDialog } from './PostDialog'
+import styles from './PostDialog.module.css'
 
 interface DeleteModalProps {
   open: boolean
+  post: ForumPost
   title: string
   description: string
   deleteLabel: string
@@ -13,44 +14,18 @@ interface DeleteModalProps {
   onClose: () => void
 }
 
-// Asks before something is deleted. Cancel has the focus when it opens, so a
-// stray Enter deletes nothing.
+// Asks before a post is deleted, and shows which one.
 export function DeleteModal({
-  open,
-  title,
-  description,
   deleteLabel,
   onDelete,
-  onClose,
+  ...dialog
 }: DeleteModalProps) {
   return (
-    <Modal
-      open={open}
-      onClose={onClose}
-      className={styles.overlay}
-      ReactModalClassName={`${styles.modal} ${theme.theme}`}
-      aria={{ labelledby: 'delete-title', describedby: 'delete-description' }}
-    >
-      <span className={styles.icon}>
-        <TrashIcon />
-      </span>
-      <div className={styles.text}>
-        <h3 id="delete-title" className={styles.title}>
-          {title}
-        </h3>
-        <p id="delete-description" className={styles.description}>
-          {description}
-        </p>
-      </div>
-      <div className={styles.buttons}>
-        <button
-          type="button"
-          className="btn-default btn-s"
-          autoFocus
-          onClick={onClose}
-        >
-          Cancel
-        </button>
+    <PostDialog
+      {...dialog}
+      icon={<TrashLinesIcon />}
+      tone="red"
+      button={
         <button
           type="button"
           className={`btn-s ${styles.delete}`}
@@ -58,7 +33,7 @@ export function DeleteModal({
         >
           {deleteLabel}
         </button>
-      </div>
-    </Modal>
+      }
+    />
   )
 }

@@ -1,39 +1,61 @@
 import React, { useState } from 'react'
-import toast from 'react-hot-toast'
+import type { ForumPost } from '@/components/forum/types'
+import { useThreadPageUpdates } from '@/hooks/forum/thread-page-updates'
 import { useViewer } from '@/hooks/forum/use-viewer'
 import { goToSignIn } from '@/utils/forum/sign-in'
+import { ActionTip } from '../common/ActionTip'
 import { FlagIcon } from '../icons'
+import { FlagModal } from './FlagModal'
 import styles from './PostActions.module.css'
 
-// TODO: DO NOT MERGE until this works ("Before we merge" in
-// docs/context/forum.md). It only changes how the button looks, so no moderator
-// hears about it. The designed messages are "Thanks. A moderator will take a
-// look." and "Flag removed."
-export function FlagButton() {
+// Reports the post to the moderators, after a modal has asked what is wrong. The
+// post is then hidden while a moderator checks it, so that is the only
+// confirmation. If the moderator approves it, it comes back with a red flag for
+// the user who reported it. A report can't be taken back or repeated.
+export function FlagButton({
+  post,
+  isReported,
+}: {
+  post: ForumPost
+  isReported: boolean
+}) {
   const viewer = useViewer()
-  const [flagged, setFlagged] = useState(false)
+  const threadPage = useThreadPageUpdates()
+  const [asking, setAsking] = useState(false)
 
-  const toggle = () => {
+  const handleClick = () => {
     if (!viewer) {
       goToSignIn()
-      return
+    } else if (!isReported) {
+      setAsking(true)
     }
-    setFlagged(!flagged)
-    toast("Flagging isn't built yet, so nothing was sent.")
   }
 
   return (
-    <button
-      type="button"
-      className={`${styles.action} ${styles.flag} ${
-        flagged ? `${styles.flagged} ${styles.justFlagged}` : ''
-      }`}
-      title="Flag this post for a moderator"
-      aria-pressed={flagged}
-      onClick={toggle}
-    >
-      <FlagIcon className={styles.icon} />
-      {flagged ? 'Flagged' : 'Flag'}
-    </button>
+    <>
+      <ActionTip
+        label={isReported ? 'You flagged this post' : 'Flag for a moderator'}
+      >
+        <button
+          type="button"
+          className={`${styles.action} ${styles.iconOnly} ${styles.flag} ${
+            isReported ? styles.flagged : ''
+          }`}
+          aria-label="Flag for a moderator"
+          aria-pressed={isReported}
+          aria-disabled={isReported || undefined}
+          onClick={handleClick}
+        >
+          <FlagIcon className={styles.icon} />
+        </button>
+      </ActionTip>
+      {asking && (
+        <FlagModal
+          post={post}
+          onFlagged={() => threadPage.postReported(post)}
+          onClose={() => setAsking(false)}
+        />
+      )}
+    </>
   )
 }

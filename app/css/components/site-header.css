@@ -58,7 +58,7 @@ body.keyboard-navigation .nav-element:hover .arrow {
     & .exercism-link {
         /* todo remove this */
         @apply flex items-center gap-6;
-        @apply me-32 flex-shrink-0;
+        @apply me-16 flex-shrink-0;
         @apply max-w-[45px] sm:max-w-[unset] lg:max-w-[32px] xl:max-w-[unset];
         overflow: hidden;
 
@@ -73,6 +73,20 @@ body.keyboard-navigation .nav-element:hover .arrow {
                 height: 24px;
                 width: 133px;
             }
+        }
+
+        /* The link is only as wide as the face on a phone and between lg and
+         * xl, and the name shows everywhere else. */
+        & .c-icon.wordmark {
+            @apply hidden sm:block lg:hidden xl:block;
+            /* 19px tall. The dot of its i is part of that, so the padding
+             * lifts it to centre its letters on the menu's. */
+            height: 22px;
+            width: 104px;
+            padding-bottom: 3px;
+        }
+        & .c-icon.face {
+            @apply block sm:hidden lg:block xl:hidden;
         }
     }
 
@@ -116,6 +130,10 @@ body.keyboard-navigation .nav-element:hover .arrow {
     & .user-section {
         @apply flex justify-end items-center;
         @apply ms-auto;
+
+        & .c-react-wrapper-common-theme-toggle-button {
+            @apply hidden lg:block;
+        }
 
         & .new-testimonial,
         & .new-badge {

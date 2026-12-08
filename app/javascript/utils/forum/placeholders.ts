@@ -2,7 +2,6 @@ import type {
   ForumThread,
   ForumUser,
   MineFilter,
-  PersonalThreadFilter,
   ThreadStatus,
 } from '@/components/forum/types'
 
@@ -14,12 +13,6 @@ import type {
  * needs. Delete this file when the last one is real. FlagButton.tsx is on the
  * same list, because it doesn't send anything.
  */
-
-// The counts in the Unread and New tabs.
-export const PLACEHOLDER_TAB_COUNTS: Record<PersonalThreadFilter, number> = {
-  unread: 4,
-  new: 3,
-}
 
 // The counts in the "Filter" dropdown.
 export const PLACEHOLDER_MINE_COUNTS: Record<MineFilter, number> = {

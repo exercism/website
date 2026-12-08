@@ -7,7 +7,7 @@
 
     @media (min-width: 960px) {
         grid-template-columns: minmax(0, 1fr) var(--sidebar-width);
-        gap: var(--columns-gap, 32px);
+        gap: 32px;
     }
 }
 
@@ -42,4 +42,31 @@
     flex-direction: column;
     gap: 16px;
     min-width: 0;
+}
+
+/* The header has its own space below it. */
+.header {
+    order: -2;
+    min-width: 0;
+    margin-bottom: -24px;
+}
+
+@media (min-width: 960px) {
+    .withHeader {
+        grid-template-rows: auto 1fr;
+        row-gap: 0;
+
+        .header {
+            grid-area: 1 / 1;
+            margin-bottom: 0;
+        }
+
+        .main {
+            grid-area: 2 / 1;
+        }
+
+        .sidebar {
+            grid-area: 1 / 2 / span 2;
+        }
+    }
 }

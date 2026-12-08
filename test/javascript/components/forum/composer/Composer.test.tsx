@@ -8,7 +8,8 @@ import {
 } from '@testing-library/react'
 import { Composer } from '@/components/forum/composer/Composer'
 import type { ForumCategory, ForumUser } from '@/components/forum/types'
-import { createThread } from '@/utils/forum/api'
+import { createThread, updatePost } from '@/utils/forum/api'
+import { LoggedOutError } from '@/utils/forum/errors'
 
 jest.mock('@inertiajs/react', () => ({ router: { visit: jest.fn() } }))
 jest.mock('@/components/forum/composer/MarkdownEditor', () => ({
@@ -50,9 +51,11 @@ jest.mock('@/hooks/forum/use-track-exercises', () => ({
         ]
       : null,
 }))
+jest.mock('@/utils/forum/report-error', () => ({ reportError: jest.fn() }))
 jest.mock('@/utils/forum/api', () => ({
   ...jest.requireActual('@/utils/forum/api'),
   createThread: jest.fn(),
+  updatePost: jest.fn(),
 }))
 
 const category = (id: string, name: string): ForumCategory => ({
@@ -123,7 +126,7 @@ describe('Composer track and exercise', () => {
   it('starts with no track when the link names one that is not offered', () => {
     renderComposer({ initialTrackSlug: 'nope', initialExerciseSlug: 'bob' })
 
-    expect(trackPicker()).toHaveTextContent('General (no track)')
+    expect(trackPicker()).toHaveTextContent('No track')
     expect(within(exercisePicker()).getByRole('button')).toBeDisabled()
   })
 
@@ -204,5 +207,67 @@ describe('Composer reply heading', () => {
     expect(
       screen.getByRole('heading', { name: 'Reply to kenji' })
     ).toBeInTheDocument()
+  })
+})
+
+describe('Composer problems', () => {
+  const thread = { id: 7, slug: 'a-thread', title: 'A thread' }
+
+  it('marks the title until it is changed', () => {
+    render(
+      <Composer
+        target={{ kind: 'new-thread', categories: [], tracks: [] }}
+        onClose={jest.fn()}
+      />
+    )
+    fireEvent.click(screen.getByRole('button', { name: 'Create thread' }))
+    const title = screen.getByLabelText('Title')
+    expect(title).toBeInvalid()
+    expect(screen.getByRole('alert')).toHaveTextContent('Give your thread')
+
+    fireEvent.change(title, { target: { value: 'H' } })
+
+    expect(title).toBeValid()
+    expect(screen.queryByRole('alert')).toBeNull()
+  })
+
+  it("doesn't promise a draft when an edit can't be saved", async () => {
+    ;(updatePost as jest.Mock).mockRejectedValue(new Error('offline'))
+    render(
+      <Composer
+        target={{
+          kind: 'edit',
+          thread,
+          post: { id: 2, number: 2 },
+          initialMarkdown: 'Hello',
+        }}
+        onClose={jest.fn()}
+      />
+    )
+    fireEvent.click(screen.getByRole('button', { name: 'Save changes' }))
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      "We couldn't save your changes. They're still here, so please try again."
+    )
+  })
+
+  it('asks someone who was logged out to copy their post', async () => {
+    ;(updatePost as jest.Mock).mockRejectedValue(new LoggedOutError())
+    render(
+      <Composer
+        target={{
+          kind: 'edit',
+          thread,
+          post: { id: 2, number: 2 },
+          initialMarkdown: 'Hello',
+        }}
+        onClose={jest.fn()}
+      />
+    )
+    fireEvent.click(screen.getByRole('button', { name: 'Save changes' }))
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      "You've been logged out. Copy your post, then log in and try again."
+    )
   })
 })

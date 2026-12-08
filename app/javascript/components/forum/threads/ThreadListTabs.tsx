@@ -5,7 +5,6 @@ import type {
   ThreadOrder,
 } from '@/components/forum/types'
 import { THREAD_LIST_PROPS } from '@/utils/forum/partial-reloads'
-import { PLACEHOLDER_TAB_COUNTS } from '@/utils/forum/placeholders'
 import styles from './ThreadListTabs.module.css'
 
 export type ThreadListTab = ThreadOrder | PersonalThreadFilter
@@ -14,6 +13,8 @@ interface ThreadListTabsProps {
   active: ThreadListTab
   // The list's URL when that tab is chosen, with the other filters kept.
   hrefFor: (tab: ThreadListTab) => string
+  // How many threads are in Unread and New. Nothing shows for none.
+  counts: Record<PersonalThreadFilter, number> | null
   // For a signed-out visitor, whose Unread and New tabs have no list to visit.
   // They are then buttons that call this, without counts.
   onPersonalTab?: (tab: PersonalThreadFilter) => void
@@ -30,6 +31,7 @@ const TABS: { id: ThreadListTab; label: string }[] = [
 export function ThreadListTabs({
   active,
   hrefFor,
+  counts,
   onPersonalTab,
 }: ThreadListTabsProps) {
   return (
@@ -61,7 +63,7 @@ export function ThreadListTabs({
             aria-current={id === active ? 'page' : undefined}
           >
             {label}
-            {isPersonal && <small>{PLACEHOLDER_TAB_COUNTS[id]}</small>}
+            {isPersonal && !!counts?.[id] && <small>{counts[id]}</small>}
           </Link>
         )
       })}

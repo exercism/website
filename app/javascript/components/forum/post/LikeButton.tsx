@@ -1,8 +1,10 @@
 import React, { useEffect, useState } from 'react'
 import toast from 'react-hot-toast'
 import type { ForumPost } from '@/components/forum/types'
+import { useThreadPageUpdates } from '@/hooks/forum/thread-page-updates'
 import { useViewer } from '@/hooks/forum/use-viewer'
 import { likePost, unlikePost } from '@/utils/forum/api'
+import { refusalMessage } from '@/utils/forum/errors'
 import { reportError } from '@/utils/forum/report-error'
 import { goToSignIn } from '@/utils/forum/sign-in'
 import { HeartIcon } from '../icons'
@@ -17,6 +19,7 @@ export function LikeButton({
   isLiked: boolean
 }) {
   const viewer = useViewer()
+  const threadPage = useThreadPageUpdates()
   const [liked, setLiked] = useState(isLiked)
   const [count, setCount] = useState(post.likesCount)
   const [busy, setBusy] = useState(false)
@@ -42,6 +45,13 @@ export function LikeButton({
     )
   }
 
+  // Here, and on the rest of the page, which has the thread's total.
+  const show = (nextLiked: boolean, nextCount: number) => {
+    setLiked(nextLiked)
+    setCount(nextCount)
+    threadPage.likeChanged(post, nextLiked, nextCount)
+  }
+
   const toggleLike = async () => {
     if (!viewer) {
       goToSignIn()
@@ -51,17 +61,17 @@ export function LikeButton({
       return
     }
     setBusy(true)
-    setLiked(!liked)
     setJustLiked(!liked)
-    setCount(count + (liked ? -1 : 1))
+    show(!liked, count + (liked ? -1 : 1))
     try {
-      setCount(liked ? await unlikePost(post.id) : await likePost(post.id))
+      show(!liked, liked ? await unlikePost(post.id) : await likePost(post.id))
     } catch (error) {
-      setLiked(liked)
       setJustLiked(false)
-      setCount(count)
+      show(liked, count)
       reportError(error)
-      toast.error("We couldn't save your like. Please try again.")
+      toast.error(
+        refusalMessage(error, "We couldn't save your like. Please try again.")
+      )
     } finally {
       setBusy(false)
     }

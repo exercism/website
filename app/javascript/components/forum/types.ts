@@ -112,6 +112,10 @@ export interface ForumPost {
   // Everyone but moderators gets a deleted post as a placeholder, with no author
   // or content.
   isDeleted: boolean
+  // Someone flagged the post, and a moderator is checking it. Nobody gets its author
+  // or content in its thread, moderators included. The server doesn't send this yet
+  // ("Before we merge" in docs/context/forum.md).
+  isBeingChecked?: boolean
 }
 
 export interface PaginationMeta {
@@ -181,6 +185,10 @@ export interface ThreadViewerState {
   // False in a closed or deleted thread, except for a moderator in a closed one.
   canReply: boolean
   isWatching: boolean
+  // Maturing and trusted users can report other people's posts. These two come
+  // from #13457, and are optional until it is in this branch.
+  canReport?: boolean
+  reportedPostIds?: number[]
 }
 
 export interface PostRevision {
@@ -239,7 +247,7 @@ export interface ForumPageProps {
 export type MineFilter = 'started' | 'involved' | 'watching'
 export type ThreadStatus = 'solved' | 'unsolved'
 
-// The counts of threads that match the "mine" filter, as shown on the
+// The threads that wait for the user (unread and new together), as shown on the
 // category cards, with one for each top-level category.
 export interface ThreadCounts {
   all: number
@@ -258,7 +266,9 @@ export interface ThreadsIndexProps extends ForumPageProps {
   threads: Paginated<ForumThreadSummary>
   // Empty for a signed-out visitor.
   threadStates: ThreadStates
-  counts: ThreadCounts
+  // Null for a signed-out visitor, as are the tabs' counts.
+  counts: ThreadCounts | null
+  tabCounts: Record<PersonalThreadFilter, number> | null
   // The category being listed, or null for all threads.
   category: ForumCategory | null
   // Null for a signed-out visitor, and for the list of all threads.

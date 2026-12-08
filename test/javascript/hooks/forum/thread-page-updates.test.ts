@@ -5,7 +5,9 @@ import {
   isThreadPage,
   withPostAdded,
   withPostChanged,
+  withLikeChanged,
   withPostDeleted,
+  withPostReported,
   withResolutionChanged,
   withThreadChanged,
   withWatchChanged,
@@ -213,6 +215,47 @@ describe('withThreadChanged', () => {
 
     expect(updated.thread.track).toEqual({ slug: 'ruby', title: 'Ruby' })
     expect(updated.posts).toBe(before.posts)
+  })
+})
+
+describe('withPostReported', () => {
+  it('hides the post, with its author and content', () => {
+    const page = props({
+      posts: { ...props().posts, results: [post(1), post(2)] },
+    })
+
+    const changed = withPostReported(page, 2)
+
+    expect(changed.posts.results[1]).toMatchObject({
+      isBeingChecked: true,
+      author: null,
+      contentHtml: '',
+      contentMarkdown: '',
+    })
+    expect(changed.posts.results[0]).toBe(page.posts.results[0])
+    expect(changed.viewerState?.reportedPostIds).toEqual([2])
+  })
+})
+
+describe('withLikeChanged', () => {
+  const page = props({
+    thread: thread({ likesCount: 4 }),
+    posts: { ...props().posts, results: [post(1, { likesCount: 1 })] },
+  })
+
+  it("changes the post's likes and the thread's total", () => {
+    const liked = withLikeChanged(page, 1, true, 2)
+    expect(liked.thread.likesCount).toBe(5)
+    expect(liked.posts.results[0].likesCount).toBe(2)
+    expect(liked.viewerState?.likedPostIds).toContain(1)
+
+    const unliked = withLikeChanged(liked, 1, false, 1)
+    expect(unliked.thread.likesCount).toBe(4)
+    expect(unliked.viewerState?.likedPostIds).not.toContain(1)
+  })
+
+  it('leaves the page alone for a post on another page', () => {
+    expect(withLikeChanged(page, 99, true, 2)).toBe(page)
   })
 })
 

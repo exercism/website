@@ -3,6 +3,7 @@ import { router } from '@inertiajs/react'
 import toast from 'react-hot-toast'
 import type { ThreadsIndexProps } from '@/components/forum/types'
 import { unwatchCategory, watchCategory } from '@/utils/forum/api'
+import { refusalMessage } from '@/utils/forum/errors'
 import { reportError } from '@/utils/forum/report-error'
 
 // Watches the category, or stops, and updates the list's
@@ -28,7 +29,9 @@ export function useWatchCategory(categoryId: string, isWatching: boolean) {
       })
     } catch (error) {
       reportError(error)
-      toast.error("We couldn't change that. Please try again.")
+      toast.error(
+        refusalMessage(error, "We couldn't change that. Please try again.")
+      )
     } finally {
       setBusy(false)
     }

@@ -15,7 +15,8 @@
     display: flex;
     flex-direction: column;
     background: var(--backgroundColorA);
-    border-top: 1px solid var(--borderColor6);
+    border-top: 1px solid var(--borderColor7);
+    border-radius: 14px 14px 0 0;
     box-shadow: 0 -8px 24px rgba(var(--shadowColorMain), 0.15);
     animation: slideUp 0.28s cubic-bezier(0.22, 1, 0.36, 1);
 
@@ -28,6 +29,7 @@
         inset-block-start: 0;
         height: auto;
         border-top: 0;
+        border-radius: 0;
     }
 }
 
@@ -61,7 +63,7 @@
 }
 
 .grip {
-    width: 40px;
+    width: 44px;
     height: 4px;
     border-radius: 9999px;
     background: var(--borderColor6);

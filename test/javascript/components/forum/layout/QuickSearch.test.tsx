@@ -14,8 +14,16 @@ jest.mock('@inertiajs/react', () => ({
   router: { visit: jest.fn() },
 }))
 jest.mock('@/components/forum/search/SearchFiltersModal', () => ({
-  SearchFiltersModal: ({ initialText }: { initialText: string }) => (
-    <p>Filters for: {initialText}</p>
+  SearchFiltersModal: ({
+    initialText,
+    showResults,
+  }: {
+    initialText: string
+    showResults: boolean
+  }) => (
+    <p>
+      {showResults ? 'Results' : 'Filters'} for: {initialText}
+    </p>
   ),
 }))
 jest.mock('@/utils/forum/jump-to-post', () => ({ jumpToPost: jest.fn() }))
@@ -79,6 +87,18 @@ describe('QuickSearch', () => {
     expect(clear()).toBeNull()
   })
 
+  it('says when no threads match', async () => {
+    ;(fetchQuickSearch as jest.Mock).mockResolvedValue({
+      threads: [],
+      suggestions: [],
+    })
+    render(<QuickSearch />)
+
+    await type('zzz')
+
+    expect(screen.getByRole('status')).toHaveTextContent('No threads match.')
+  })
+
   it('does not ask for a single letter', async () => {
     render(<QuickSearch />)
 
@@ -134,15 +154,15 @@ describe('QuickSearch', () => {
     expect(router.visit).toHaveBeenCalledWith(thread.path)
   })
 
-  it('opens the full search with Enter when nothing is chosen', async () => {
+  it('shows all the results with Enter when nothing is chosen', async () => {
     render(<QuickSearch />)
     await type('borrow track:ruby')
 
     fireEvent.submit(screen.getByRole('search'))
 
-    expect(router.visit).toHaveBeenCalledWith(
-      '/forum/search?q=borrow+track%3Aruby'
-    )
+    expect(
+      screen.getByText('Results for: borrow track:ruby')
+    ).toBeInTheDocument()
   })
 
   it('closes with Escape', async () => {
@@ -200,6 +220,7 @@ describe('QuickSearch', () => {
         filter: '#bugs',
         toneClass: '',
       },
+      { kind: 'all', key: 'all-thread-32', label: 'All threads' },
     ]
 
     it('offers them when the box is clicked', () => {
@@ -211,6 +232,7 @@ describe('QuickSearch', () => {
       expect(screen.getAllByRole('option').map((o) => o.textContent)).toEqual([
         'inWrong line number',
         'inBugs',
+        'inAll threads',
       ])
     })
 
@@ -224,9 +246,7 @@ describe('QuickSearch', () => {
       expect(fetchQuickSearch).toHaveBeenCalledWith('#bugs runner')
       fireEvent.submit(screen.getByRole('search'))
 
-      expect(router.visit).toHaveBeenCalledWith(
-        '/forum/search?q=%23bugs+runner'
-      )
+      expect(screen.getByText('Results for: #bugs runner')).toBeInTheDocument()
     })
 
     it('opens the filters with the search so far', async () => {
@@ -244,8 +264,8 @@ describe('QuickSearch', () => {
 
     it('finds posts in the thread without the server, and jumps to one', async () => {
       render(<QuickSearch scopes={scopes} />)
-      fireEvent.focus(box())
-      fireEvent.click(screen.getByRole('option', { name: /Wrong line/ }))
+      expect(box()).toHaveAttribute('placeholder', 'Search in this thread')
+      expect(screen.getByText('Search in this thread')).toBeInTheDocument()
 
       await type('RUNNER')
       fireEvent.click(screen.getByRole('option', { name: /alice, post 1/ }))
@@ -254,11 +274,19 @@ describe('QuickSearch', () => {
       expect(fetchQuickSearch).not.toHaveBeenCalled()
     })
 
-    it('says when no post matches', async () => {
+    it('can search all threads from a thread', async () => {
       render(<QuickSearch scopes={scopes} />)
       fireEvent.focus(box())
-      fireEvent.click(screen.getByRole('option', { name: /Wrong line/ }))
+      fireEvent.click(screen.getByRole('option', { name: /All threads/ }))
+      expect(box()).toHaveAttribute('placeholder', 'Search all threads')
 
+      await type('runner')
+
+      expect(fetchQuickSearch).toHaveBeenCalledWith('runner')
+    })
+
+    it('says when no post matches', async () => {
+      render(<QuickSearch scopes={scopes} />)
       await type('banana')
 
       expect(

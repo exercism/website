@@ -28,7 +28,7 @@ type CrumbProps = {
  */
 export function useForumCrumbs(): Crumb[] {
   const { component, props } = usePage<CrumbProps>()
-  const forum: Crumb = { label: 'Forum', href: forumPath() }
+  const forum: Crumb = { label: 'Community Forum', href: forumPath() }
 
   // The layout stays mounted between pages, so this is still set on the thread
   // that the reader opens from the list.

@@ -5,7 +5,7 @@ import { CategoryWatchToggle } from '@/components/forum/threads/CategoryWatchTog
 import type { ForumCategory } from '@/components/forum/types'
 import { withCategoryWatchChanged } from '@/hooks/forum/use-watch-category'
 import { useViewer } from '@/hooks/forum/use-viewer'
-import { watchCategory } from '@/utils/forum/api'
+import { unwatchCategory, watchCategory } from '@/utils/forum/api'
 import { goToSignIn } from '@/utils/forum/sign-in'
 
 jest.mock('@inertiajs/react', () => ({ router: { replace: jest.fn() } }))
@@ -53,8 +53,8 @@ describe('CategoryWatchToggle', () => {
       />
     )
 
-    const toggle = screen.getByRole('switch', { name: 'Watch this category' })
-    expect(toggle).not.toBeChecked()
+    const toggle = screen.getByRole('button', { name: 'Watch this category' })
+    expect(toggle).toHaveAttribute('aria-pressed', 'false')
     fireEvent.click(toggle)
 
     await waitFor(() => expect(router.replace).toHaveBeenCalled())
@@ -72,8 +72,8 @@ describe('CategoryWatchToggle', () => {
     )
 
     expect(
-      screen.getByRole('switch', { name: 'Watch this area' })
-    ).toBeChecked()
+      screen.getByRole('button', { name: 'Watch this area' })
+    ).toHaveAttribute('aria-pressed', 'true')
   })
 
   it('says an area is covered when its parent is watched', () => {
@@ -86,10 +86,12 @@ describe('CategoryWatchToggle', () => {
       />
     )
 
-    expect(screen.queryByRole('switch')).toBeNull()
-    expect(
-      screen.getByText("You're watching every area of Building.")
-    ).toBeInTheDocument()
+    const toggle = screen.getByRole('button', { name: 'Watch this area' })
+    expect(toggle).toHaveAttribute('aria-pressed', 'true')
+    expect(toggle).toHaveAttribute('aria-disabled', 'true')
+    fireEvent.click(toggle)
+    expect(watchCategory).not.toHaveBeenCalled()
+    expect(unwatchCategory).not.toHaveBeenCalled()
   })
 
   it('sends a signed-out visitor to sign in', () => {
@@ -102,7 +104,7 @@ describe('CategoryWatchToggle', () => {
       />
     )
 
-    fireEvent.click(screen.getByRole('switch', { name: 'Watch this category' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Watch this category' }))
 
     expect(goToSignIn).toHaveBeenCalled()
     expect(watchCategory).not.toHaveBeenCalled()

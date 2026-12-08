@@ -8,15 +8,9 @@ interface ThreadListProps {
   states: ThreadStates
   // Shown when there are no threads.
   empty: ReactNode
-  showCategory?: boolean
 }
 
-export function ThreadList({
-  threads,
-  states,
-  empty,
-  showCategory = true,
-}: ThreadListProps) {
+export function ThreadList({ threads, states, empty }: ThreadListProps) {
   if (threads.length === 0) {
     return <>{empty}</>
   }
@@ -39,12 +33,7 @@ export function ThreadList({
         </span>
       </div>
       {threads.map((thread) => (
-        <ThreadRow
-          key={thread.id}
-          thread={thread}
-          state={states[thread.id]}
-          showCategory={showCategory}
-        />
+        <ThreadRow key={thread.id} thread={thread} state={states[thread.id]} />
       ))}
     </div>
   )

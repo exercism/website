@@ -35,16 +35,6 @@
     gap: 8px;
 }
 
-.resolved {
-    padding: 0 6px;
-    border-radius: 4px;
-    background: var(--backgroundColorConceptMastered);
-    font-size: 12px;
-    font-weight: 600;
-    line-height: 20px;
-    color: var(--textColorProgressTextCompleted);
-}
-
 .date {
     font-size: 13px;
     color: var(--textColor6);

@@ -22,11 +22,20 @@
     gap: 12px;
 }
 
-.heading {
+/* The eye follows the title's last word. */
+.title {
     min-width: 0;
-    font-size: 24px;
+    font-size: 20px;
+    line-height: 1.4;
+}
+
+.heading {
+    display: inline;
+    /* Room for the eye, so it stays with the last word. */
+    padding-inline-end: 38px;
+    font-size: inherit;
     font-weight: 600;
-    line-height: 1.25;
+    line-height: inherit;
     color: var(--textColor1);
 }
 

@@ -19,6 +19,16 @@
     color: var(--textColor6);
 }
 
+.failed {
+    color: var(--textColor5);
+
+    button {
+        font-weight: 600;
+        color: var(--colorPurpleToBrightPurple);
+        text-decoration: underline;
+    }
+}
+
 .header {
     display: flex;
     flex-wrap: wrap;

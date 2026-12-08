@@ -11,12 +11,14 @@ import type {
   ForumUser,
   ThreadViewerState,
 } from '@/components/forum/types'
+import { useJustChanged } from '@/hooks/forum/use-just-changed'
 import { THREAD_POSTS_PROPS } from '@/utils/forum/partial-reloads'
 import { threadPath } from '@/utils/forum/urls'
+import { isHiddenPost } from '@/utils/forum/hidden-post'
 import { userOrDeleted } from '@/utils/forum/users'
 import { AnswerBox } from '../thread/AnswerBox'
 import { PostLink } from '../thread/PostLink'
-import { AnswerTag } from './AnswerTag'
+import { AnswerTag, UnmarkedTag } from './AnswerTag'
 import { MarkdownContent } from './MarkdownContent'
 import { PostActions } from './PostActions'
 import { PostEditedNote } from './PostEditedNote'
@@ -39,9 +41,15 @@ export function Post({
   replyToHandle,
   answer,
 }: PostProps) {
-  // Only moderators get a deleted post's content and author.
-  if (post.isDeleted && !post.author) {
-    return <DeletedPostPlaceholder post={post} />
+  // Just marked or unmarked as the answer.
+  const answerChanged = useJustChanged(post.isResolution)
+  // The tag's emphasis is shorter.
+  const justMarked = useJustChanged(post.isResolution, 900)
+
+  // Nobody sees a post that is being checked, and only moderators get a deleted
+  // post's content and author.
+  if (isHiddenPost(post)) {
+    return <HiddenPostPlaceholder post={post} />
   }
 
   const isResolution = post.isResolution
@@ -53,8 +61,8 @@ export function Post({
     <article
       id={`post-${post.number}`}
       className={`${styles.post} ${isResolution ? styles.resolution : ''} ${
-        post.isDeleted ? styles.deleted : ''
-      }`}
+        isResolution && answerChanged ? styles.justAnswered : ''
+      } ${post.isDeleted ? styles.deleted : ''}`}
       data-post-number={post.number}
       data-post-id={post.id}
       data-post-handle={author.handle}
@@ -85,8 +93,14 @@ export function Post({
             </PostLink>
           )}
           <span className={styles.spacer} />
+          {!isResolution && answerChanged && <UnmarkedTag />}
+          <span role="status" className="sr-only">
+            {answerChanged &&
+              (isResolution ? 'Marked as the answer' : 'No longer the answer')}
+          </span>
           {isResolution && (
             <AnswerTag
+              justMarked={justMarked}
               post={post}
               thread={thread}
               canUnmark={
@@ -122,6 +136,7 @@ export function Post({
           <PostEditedNote post={post} />
           {!post.isDeleted && (
             <PostActions
+              answerUnmarked={answerChanged && !isResolution}
               post={post}
               thread={thread}
               viewerState={viewerState}
@@ -133,8 +148,9 @@ export function Post({
   )
 }
 
-// A deleted reply keeps its place, so post numbers and links to it still work.
-function DeletedPostPlaceholder({ post }: { post: ForumPost }) {
+// A hidden reply keeps its place, so post numbers and links to it still work. It
+// says nothing about who wrote it.
+function HiddenPostPlaceholder({ post }: { post: ForumPost }) {
   return (
     <article
       id={`post-${post.number}`}
@@ -144,7 +160,9 @@ function DeletedPostPlaceholder({ post }: { post: ForumPost }) {
     >
       <span className={styles.avatar} aria-hidden="true" />
       <p className={styles.placeholderText}>
-        This post was deleted by its author
+        {post.isBeingChecked
+          ? 'This post is being checked by a moderator'
+          : 'This post was deleted by its author'}
       </p>
     </article>
   )

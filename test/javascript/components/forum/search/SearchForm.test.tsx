@@ -86,7 +86,7 @@ describe('SearchForm', () => {
 
     expect(
       within(screen.getByRole('group', { name: 'Category' })).getByText(
-        'Website'
+        /› Website$/
       )
     ).toBeInTheDocument()
     expect(

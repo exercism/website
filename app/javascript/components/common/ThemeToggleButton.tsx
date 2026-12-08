@@ -28,8 +28,7 @@ export default function ThemeToggleButton({
   )
 
   return (
-    // 24 is the padding of nav-elements' label
-    <div className="ms-24">
+    <div className="me-36">
       <button
         onClick={(e) => {
           explicitTheme === 'theme-light' || explicitTheme === 'theme-sepia'

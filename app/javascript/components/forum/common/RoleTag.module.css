@@ -27,7 +27,7 @@
         var(--forum-tone-blue, #2e8af0) 12%,
         transparent
     );
-    color: var(--forum-tone-blue, #6fb0f5);
+    color: var(--forum-blue-text, #6fb0f5);
 }
 
 .superMentor {

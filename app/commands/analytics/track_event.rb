@@ -27,7 +27,7 @@ class Analytics::TrackEvent
   def call
     return unless Analytics.client
     return unless user
-    return if user.ghost?
+    return if user.ghost? || user.system?
 
     Analytics.client.capture(
       distinct_id: user.id.to_s,

@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react'
 import type { ForumSearchResult } from '@/components/forum/types'
-import { fetchSearchProps } from '@/utils/forum/search-props'
+import { OutdatedPageError, fetchSearchProps } from '@/utils/forum/search-props'
 import { searchPath, withPage } from '@/utils/forum/urls'
 
 export interface SearchState {
@@ -54,12 +54,19 @@ export function useSearchResults(version: string | null) {
           failed: false,
         }))
       })
-      .catch(() => {
-        if (request === latest.current) {
-          setState(
-            (current) => current && { ...current, loading: false, failed: true }
-          )
+      .catch((error) => {
+        if (request !== latest.current) {
+          return
         }
+        // Trying again would fail the same way, so the search page loads in
+        // full with the search.
+        if (error instanceof OutdatedPageError) {
+          window.location.assign(searchPath({ q }))
+          return
+        }
+        setState(
+          (current) => current && { ...current, loading: false, failed: true }
+        )
       })
   }
 

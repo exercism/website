@@ -82,6 +82,46 @@ describe('SearchFiltersModal', () => {
     expect(screen.queryByRole('alert')).toBeNull()
   })
 
+  describe('when the page is older than the server', () => {
+    const realLocation = window.location
+    let assign: jest.Mock
+    beforeEach(() => {
+      assign = jest.fn()
+      delete (window as any).location
+      ;(window as any).location = new URL('https://exercism.org/forum')
+      ;(window as any).location.assign = assign
+    })
+    afterEach(() => {
+      ;(window as any).location = realLocation
+    })
+
+    it('loads the search page in full with the search', async () => {
+      const succeed = fetched.getMockImplementation()
+      fetched.mockImplementation(async (path: string) =>
+        path.includes('q=') ? { ok: false, status: 409 } : succeed?.(path)
+      )
+      render(<SearchFiltersModal initialText="mutex" onClose={jest.fn()} />)
+
+      await waitFor(() =>
+        expect(assign).toHaveBeenCalledWith('/forum/search?q=mutex')
+      )
+      expect(screen.queryByRole('button', { name: 'Try again' })).toBeNull()
+    })
+
+    it('opens the filters on the search page with the search, if they fail', async () => {
+      const succeed = fetched.getMockImplementation()
+      fetched.mockImplementation(async (path: string) =>
+        path.includes('q=') ? succeed?.(path) : { ok: false, status: 409 }
+      )
+      render(<SearchFiltersModal initialText="mutex" onClose={jest.fn()} />)
+
+      await waitFor(() =>
+        expect(assign).toHaveBeenCalledWith('/forum/search?q=mutex#filters')
+      )
+      await screen.findByText('Threads 1')
+    })
+  })
+
   it('shows the filters as bubbles, which the fields follow', async () => {
     render(
       <SearchFiltersModal

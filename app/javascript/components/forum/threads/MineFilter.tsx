@@ -70,22 +70,45 @@ export function MineFilter({
     }
   }, [open])
 
-  const visit = (nextMine: Mine[], nextStatus: ThreadStatus | null) =>
+  // The props change only when a visit returns, and a second visit cancels the
+  // first, so each choice starts from the last one asked for.
+  const requested = useRef({ mine: selected, status })
+  useEffect(() => {
+    requested.current = { mine: selected, status }
+  }, [selected, status])
+
+  const visit = (nextMine: Mine[], nextStatus: ThreadStatus | null) => {
+    requested.current = { mine: nextMine, status: nextStatus }
     router.get(
       hrefFor(nextMine, nextStatus),
       {},
       { only: THREAD_LIST_PROPS, preserveState: true, preserveScroll: true }
     )
+  }
 
-  const choose = onChoose ?? ((next: Mine[]) => visit(next, status))
+  const choose = (next: Mine[]) => {
+    if (onChoose) {
+      requested.current = { ...requested.current, mine: next }
+      onChoose(next)
+    } else {
+      visit(next, requested.current.status)
+    }
+  }
   const total = selected.length + (status ? 1 : 0)
 
-  const toggle = (id: Mine) =>
+  const toggle = (id: Mine) => {
+    const { mine } = requested.current
     choose(
       CHOICES.map((choice) => choice.id).filter(
-        (choice) => selected.includes(choice) !== (choice === id)
+        (choice) => mine.includes(choice) !== (choice === id)
       )
     )
+  }
+
+  const toggleStatus = (id: ThreadStatus) => {
+    const current = requested.current
+    visit(current.mine, current.status === id ? null : id)
+  }
 
   return (
     <div ref={root} className={styles.filter}>
@@ -126,7 +149,7 @@ export function MineFilter({
               label={label}
               checked={status === id}
               count={onChoose ? undefined : PLACEHOLDER_STATUS_COUNTS[id]}
-              onChange={() => visit(selected, status === id ? null : id)}
+              onChange={() => toggleStatus(id)}
             />
           ))}
           {total > 0 && (

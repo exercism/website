@@ -114,11 +114,6 @@
     border: 1px solid var(--borderColor7);
     border-radius: 10px;
     background: color-mix(in srgb, var(--backgroundColorD) 45%, transparent);
-
-    > div {
-        padding-top: 0;
-        border-top: 0;
-    }
 }
 
 /* Tall enough that the modal doesn't jump while it searches. */

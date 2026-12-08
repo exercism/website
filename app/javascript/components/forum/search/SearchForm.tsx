@@ -81,7 +81,7 @@ export function SearchForm({ categories, tracks, query }: SearchFormProps) {
         <SearchHelp />
       </div>
       {advanced && (
-        <div id={panelId}>
+        <div id={panelId} className={styles.advanced}>
           <AdvancedSearch
             value={text}
             onChange={setText}

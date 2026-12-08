@@ -44,11 +44,6 @@
 .fields {
     padding: 16px 20px;
 
-    > div {
-        padding-top: 0;
-        border-top: 0;
-    }
-
     /* With fewer columns it is taller than the screen, so it scrolls. */
     @media (max-width: 999px) {
         max-height: calc(100dvh - 260px);

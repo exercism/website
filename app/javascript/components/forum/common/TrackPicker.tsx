@@ -28,7 +28,6 @@ interface TrackPickerProps {
   // Shown for a track that isn't in the list, such as one that is no longer
   // active.
   currentTitle?: string
-  size?: 'single' | 'multi'
 }
 
 // Threads about no track. The filters don't offer it, but a URL or a typed search
@@ -45,7 +44,6 @@ export function TrackPicker({
   ariaLabel,
   disabled,
   currentTitle,
-  size = 'single',
 }: TrackPickerProps) {
   const choices = useMemo(() => {
     const list: Choice[] = []
@@ -87,7 +85,6 @@ export function TrackPicker({
         tracks={choices}
         value={selected}
         setValue={(choice) => onChange(choice.slug)}
-        size={size}
         disabled={disabled}
         SelectedComponent={SelectedChoice}
         OptionComponent={OptionChoice}

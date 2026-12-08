@@ -5,6 +5,7 @@ import {
   useQuery,
 } from '@tanstack/react-query'
 import type { Flair } from '@/components/common/HandleWithFlair'
+import { getQueryClient } from '@/utils/query-client'
 
 /**
  * User identity data lives at its own CDN-cached endpoint rather than being
@@ -64,29 +65,19 @@ export function userIdentityUrl(handle: string): string {
   return `/api/v2/users/${encodeURIComponent(handle)}${cacheBustParam(handle)}`
 }
 
-let fallbackQueryClient: QueryClient | undefined
-
 /**
- * The esbuild islands provide window.queryClient through context, and an
+ * The esbuild islands provide the shared client through context, and an
  * Inertia page provides its own client (see PageProvider). Some of these
  * components render outside any provider (e.g. in tests), so they fall back to
- * window.queryClient and then to a client of their own.
+ * the shared client.
  */
 function useIdentityQueryClient(): QueryClient {
-  const contextClient = useContext(QueryClientContext)
-  if (contextClient) return contextClient
-
-  if (typeof window !== 'undefined' && window.queryClient) {
-    return window.queryClient
-  }
-
-  fallbackQueryClient ||= new QueryClient()
-  return fallbackQueryClient
+  return useContext(QueryClientContext) || getQueryClient()
 }
 
 /**
  * Every component for the same handle shares one request: the esbuild islands
- * all share window.queryClient, so an identical query key across
+ * all share one client (see getQueryClient), so an identical query key across
  * separately-mounted React roots dedupes into a single fetch.
  */
 export function useUserIdentity(handle: string) {

@@ -211,14 +211,13 @@ const PerksExternalModalButton = lazy(
 
 const Trophies = lazy(() => import('@/components/track/Trophies'))
 
-import { QueryClient } from '@tanstack/react-query'
+import { getQueryClient } from '@/utils/query-client'
 import { persistQueryClient } from '@tanstack/query-persist-client-core'
 import { createSyncStoragePersister } from '@tanstack/query-sync-storage-persister'
 
 declare global {
   interface Window {
     Turbo: typeof import('@hotwired/turbo/dist/types/core/index')
-    queryClient: QueryClient
   }
 }
 
@@ -237,9 +236,6 @@ if (typeof window !== 'undefined') {
       ),
   })
 
-  // use query client by pulling it out of the provider with useQueryClient hook
-  window.queryClient = new QueryClient()
-
   // use this path to register the worker for the exercism browser test runner
   globalThis.__exercism ||= {}
   globalThis.__exercism.workers ||= {}
@@ -247,7 +243,7 @@ if (typeof window !== 'undefined') {
     '/javascript-browser-test-runner-worker.mjs'
 
   persistQueryClient({
-    queryClient: window.queryClient,
+    queryClient: getQueryClient(),
     persister,
     dehydrateOptions: {
       shouldDehydrateQuery: (query) => {

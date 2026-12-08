@@ -78,7 +78,7 @@ The cards on the left are "All threads" and each category, with its description 
 
 Each top-level category has its own colour and icon, set by its slug in `components/forum/categories/category-tone.ts`, and an area takes its parent's. The colour shows on the category's card and as the square before its name on each thread. Threads show their category only in All threads. The light themes' colours are in `layout/ForumTheme.module.css`, and the dark themes use the fallbacks in `categories/CategoryTone.module.css`. Each thread has a Solved or Unsolved tag (`StatusTag`), and the People column has the avatars of who started the thread and who posted last. A pinned thread has a pin before its title. A thread row shows its track as a label with its icon, and shows nothing for a thread with no track.
 
-Every page but the search page has the search box and the Start new thread button in the breadcrumbs' row (`ForumActions`). On a list of one category the button starts the thread in that category and track, unless only moderators can start threads there.
+Every page but the search page has the search box and the Start new thread button in the breadcrumbs' row (`ForumActions`). On the thread list, the row has the name "Community Forum" in place of the trail. On a list of one category the button starts the thread in that category and track, unless only moderators can start threads there.
 
 `Forum::Thread::Filter` makes the query for all the filters, `Retrieve` orders and pages it, and `CountByCategory` counts. A signed-out visitor's list has no `mine` or personal list, so it is public and cached.
 

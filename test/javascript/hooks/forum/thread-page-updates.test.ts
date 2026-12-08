@@ -114,6 +114,8 @@ describe('withPostAdded', () => {
       canMarkResolution: true,
       canReply: true,
       isWatching: true,
+      canReport: false,
+      reportedPostIds: [],
     },
   }
 
@@ -166,6 +168,8 @@ describe('withPostDeleted', () => {
         canMarkResolution: true,
         canReply: true,
         isWatching: false,
+        canReport: false,
+        reportedPostIds: [],
       },
     })
     const placeholder = post(2, { isDeleted: true, author: null })
@@ -297,6 +301,8 @@ describe('useThreadPageUpdates postAdded', () => {
       canMarkResolution: true,
       canReply: true,
       isWatching: true,
+      canReport: false,
+      reportedPostIds: [],
     },
   }
 

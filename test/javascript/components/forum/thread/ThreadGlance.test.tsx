@@ -79,6 +79,8 @@ const viewerState = {
   canMarkResolution: false,
   canReply: true,
   isWatching: true,
+  canReport: false,
+  reportedPostIds: [],
 }
 
 const moderation = {

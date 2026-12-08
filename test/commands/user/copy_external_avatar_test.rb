@@ -42,11 +42,28 @@ class User::CopyExternalAvatarTest < ActiveSupport::TestCase
     original = user.attributes['avatar_url']
     stub_request(:get, URL).to_return(status: 429)
 
-    assert_raises User::DownloadExternalAvatar::FailedError do
+    error = assert_raises User::CopyExternalAvatar::RetryLater do
       User::CopyExternalAvatar.(user, URL)
     end
 
+    assert_instance_of User::DownloadExternalAvatar::FailedError, error.cause
     assert_equal original, user.reload.attributes['avatar_url']
+  end
+
+  test "reports the download error once the job runs out of retries" do
+    stub_request(:get, URL).to_return(status: 503)
+    error = assert_raises(User::CopyExternalAvatar::RetryLater) { User::CopyExternalAvatar.(create(:user, avatar: nil), URL) }
+
+    Sentry.expects(:capture_exception).with(error.cause)
+
+    User::CopyExternalAvatar.report_retries_exhausted(error)
+  end
+
+  test "leaves other jobs' errors to Sidekiq and Sentry as before" do
+    Sentry.expects(:capture_exception).never
+
+    User::CopyExternalAvatar.report_retries_exhausted(User::DownloadExternalAvatar::FailedError.new("elsewhere"))
+    User::CopyExternalAvatar.report_retries_exhausted(RuntimeError.new("other job"))
   end
 
   private

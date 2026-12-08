@@ -27,7 +27,8 @@ if Rails.env.production?
     config.send_default_pii = false
     # BoundaryTooLongError comes from malformed multipart requests sent by scanners.
     config.excluded_exceptions += ['ActiveRecord::Deadlocked', 'MandateJob::PreqJobNotFinishedError',
-                                   'Moderation::CheckWithJev::Unavailable', 'Rack::Multipart::BoundaryTooLongError']
+                                   'Moderation::CheckWithJev::Unavailable', 'Rack::Multipart::BoundaryTooLongError',
+                                   'User::CopyExternalAvatar::RetryLater']
     config.before_send = lambda do |event, hint|
       SENTRY_FILTERS.reduce(event) { |filtered, filter| filtered && filter.(filtered, hint) }
     end

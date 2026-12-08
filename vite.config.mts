@@ -22,7 +22,12 @@ export default defineConfig(({ command }) => ({
   // The SSR bundle runs in Node inside the web container. Bundling every
   // dependency into it means it needs no node_modules there. The dev server
   // loads dependencies from node_modules, because some of them are CommonJS.
-  ssr: { noExternal: command === "build" ? true : undefined },
+  // Node can't take named imports such as `import { camelizeKeys } from "humps"`
+  // from humps, which is UMD, so the dev server pre-bundles it into ESM.
+  ssr:
+    command === "build"
+      ? { noExternal: true }
+      : { noExternal: ["humps"], optimizeDeps: { include: ["humps"] } },
   define: {
     "process.env.SENTRY_DSN": JSON.stringify(env["sentry_js_dsn"] || ""),
     "process.env.WEBSITE_ASSETS_HOST": JSON.stringify(

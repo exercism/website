@@ -9,7 +9,7 @@ import { readField, takeFilters } from '@/utils/forum/search-query'
 import { searchPath } from '@/utils/forum/urls'
 import { FilterFields } from './FilterFields'
 import { SearchBox, type Search } from './SearchBox'
-import { SearchFiltersModal } from './SearchFiltersModal'
+import { SearchModal } from './SearchModal'
 import type { SearchScope } from '@/hooks/forum/use-search-scope'
 import styles from './QuickSearch.module.css'
 
@@ -149,7 +149,7 @@ export function QuickSearch({ scope = null }: { scope?: SearchScope | null }) {
       </form>
       {/* Outside the form, as it has a form of its own. */}
       {searched !== null && (
-        <SearchFiltersModal
+        <SearchModal
           initialText={searched}
           thisCategory={scope?.filter}
           onClose={() => setSearched(null)}

@@ -8,9 +8,9 @@ import theme from '../layout/ForumTheme.module.css'
 import { FilterFields } from './FilterFields'
 import { SearchBox, type Search } from './SearchBox'
 import { SearchModalResults } from './SearchModalResults'
-import styles from './SearchFiltersModal.module.css'
+import styles from './SearchModal.module.css'
 
-interface SearchFiltersModalProps {
+interface SearchModalProps {
   // The search it opens with, which can have filters in it.
   initialText: string
   // The filter of the category being read, if there is one.
@@ -24,11 +24,11 @@ interface SearchFiltersModalProps {
  * change to the search, after a pause.
  * Render it only while it is open.
  */
-export function SearchFiltersModal({
+export function SearchModal({
   initialText,
   thisCategory,
   onClose,
-}: SearchFiltersModalProps) {
+}: SearchModalProps) {
   // The filters are bubbles before the text. The fields below read and write both.
   const [{ filters, text }, setSearch] = useState<Search>(() =>
     takeFilters(initialText, true)

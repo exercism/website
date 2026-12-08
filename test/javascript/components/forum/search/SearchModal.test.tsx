@@ -1,6 +1,6 @@
 import React from 'react'
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
-import { SearchFiltersModal } from '@/components/forum/search/SearchFiltersModal'
+import { SearchModal } from '@/components/forum/search/SearchModal'
 
 jest.mock('@inertiajs/react', () => ({
   usePage: () => ({ version: 'v1' }),
@@ -24,7 +24,7 @@ const page = (id: number) => ({
   },
 })
 
-describe('SearchFiltersModal', () => {
+describe('SearchModal', () => {
   const realFetch = window.fetch
   const fetched = jest.fn()
   beforeEach(() => {
@@ -46,7 +46,7 @@ describe('SearchFiltersModal', () => {
 
   it('searches with the filters and shows the results in the modal', async () => {
     const onClose = jest.fn()
-    render(<SearchFiltersModal initialText="mutex" onClose={onClose} />)
+    render(<SearchModal initialText="mutex" onClose={onClose} />)
     fireEvent.click(await screen.findByLabelText('Threads I started'))
 
     // It searches again by itself.
@@ -72,7 +72,7 @@ describe('SearchFiltersModal', () => {
     fetched.mockImplementation(async (path: string) =>
       path.includes('q=') ? { ok: false, status: 429 } : succeed?.(path)
     )
-    render(<SearchFiltersModal initialText="mutex" onClose={jest.fn()} />)
+    render(<SearchModal initialText="mutex" onClose={jest.fn()} />)
     const retry = await screen.findByRole('button', { name: 'Try again' })
 
     fetched.mockImplementation(succeed)
@@ -100,7 +100,7 @@ describe('SearchFiltersModal', () => {
       fetched.mockImplementation(async (path: string) =>
         path.includes('q=') ? { ok: false, status: 409 } : succeed?.(path)
       )
-      render(<SearchFiltersModal initialText="mutex" onClose={jest.fn()} />)
+      render(<SearchModal initialText="mutex" onClose={jest.fn()} />)
 
       await waitFor(() =>
         expect(assign).toHaveBeenCalledWith('/forum/search?q=mutex')
@@ -113,7 +113,7 @@ describe('SearchFiltersModal', () => {
       fetched.mockImplementation(async (path: string) =>
         path.includes('q=') ? succeed?.(path) : { ok: false, status: 409 }
       )
-      render(<SearchFiltersModal initialText="mutex" onClose={jest.fn()} />)
+      render(<SearchModal initialText="mutex" onClose={jest.fn()} />)
 
       await waitFor(() =>
         expect(assign).toHaveBeenCalledWith('/forum/search?q=mutex#filters')
@@ -124,7 +124,7 @@ describe('SearchFiltersModal', () => {
 
   it('shows the filters as bubbles, which the fields follow', async () => {
     render(
-      <SearchFiltersModal
+      <SearchModal
         initialText="#bugs @alice mutex"
         thisCategory="#bugs"
         onClose={jest.fn()}
@@ -143,7 +143,7 @@ describe('SearchFiltersModal', () => {
   })
 
   it('keeps the commas and spaces typed in Posted by', async () => {
-    render(<SearchFiltersModal initialText="mutex" onClose={jest.fn()} />)
+    render(<SearchModal initialText="mutex" onClose={jest.fn()} />)
     const handle = await screen.findByLabelText('Posted by')
 
     fireEvent.change(handle, { target: { value: 'alice,' } })
@@ -155,7 +155,7 @@ describe('SearchFiltersModal', () => {
   })
 
   it('opens the filters in a drawer, and keeps the results', async () => {
-    render(<SearchFiltersModal initialText="nothing" onClose={jest.fn()} />)
+    render(<SearchModal initialText="nothing" onClose={jest.fn()} />)
 
     expect(await screen.findByText('No matches found')).toBeInTheDocument()
     const button = screen.getByRole('button', { name: 'Filters' })
@@ -169,7 +169,7 @@ describe('SearchFiltersModal', () => {
   })
 
   it('clears the text and the results with the X', async () => {
-    render(<SearchFiltersModal initialText="mutex" onClose={jest.fn()} />)
+    render(<SearchModal initialText="mutex" onClose={jest.fn()} />)
     await screen.findByText('Threads 1')
 
     fireEvent.click(screen.getByRole('button', { name: 'Clear the search' }))

@@ -3,8 +3,8 @@ import { act, fireEvent, render, screen } from '@testing-library/react'
 import { QuickSearch } from '@/components/forum/search/QuickSearch'
 import { fetchQuickSearch } from '@/utils/forum/api'
 
-jest.mock('@/components/forum/search/SearchFiltersModal', () => ({
-  SearchFiltersModal: ({ initialText }: { initialText: string }) => (
+jest.mock('@/components/forum/search/SearchModal', () => ({
+  SearchModal: ({ initialText }: { initialText: string }) => (
     <p>Results for: {initialText}</p>
   ),
 }))

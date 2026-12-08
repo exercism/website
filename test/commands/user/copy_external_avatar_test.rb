@@ -99,6 +99,30 @@ class User::CopyExternalAvatarTest < ActiveSupport::TestCase
     assert_nil user.reload.attributes['avatar_url']
   end
 
+  test "drops the external url when the image is marked as removed" do
+    user = create :user, :external_avatar_url
+    stub_request(:get, URL).to_return(status: 410)
+
+    User::CopyExternalAvatar.(user, URL)
+
+    assert_nil user.reload.attributes['avatar_url']
+  end
+
+  test "raises and keeps the external url when rate limited" do
+    user = create :user, :external_avatar_url
+    original = user.attributes['avatar_url']
+
+    [429, 403].each do |status|
+      stub_request(:get, URL).to_return(status:)
+
+      assert_raises OpenURI::HTTPError do
+        User::CopyExternalAvatar.(user, URL)
+      end
+
+      assert_equal original, user.reload.attributes['avatar_url']
+    end
+  end
+
   test "raises and keeps the external url when the host fails" do
     user = create :user, :external_avatar_url
     original = user.attributes['avatar_url']

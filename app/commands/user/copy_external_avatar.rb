@@ -18,6 +18,7 @@ class User::CopyExternalAvatar
 
   OPEN_TIMEOUT = 5
   READ_TIMEOUT = 10
+  GONE_STATUSES = %w[404 410].freeze
   IDENTICON_SIZE = 420
   IDENTICON_BACKGROUND = [240, 240, 240].freeze
 
@@ -47,14 +48,14 @@ class User::CopyExternalAvatar
     User::IncrementVersion.(user)
   end
 
-  # A 4xx means the image has gone (a deleted account or a dead link). Anything
-  # else may be temporary, so it raises and the job is retried.
+  # A 404 or 410 means the image has gone (a dead link). Anything else, such as
+  # a 429 or a 5xx, may be temporary, so it raises and the job is retried.
   def download
     return nil unless uri.is_a?(URI::HTTP)
 
     uri.open(open_timeout: OPEN_TIMEOUT, read_timeout: READ_TIMEOUT, &:read)
   rescue OpenURI::HTTPError => e
-    raise unless e.io.status.first.start_with?("4")
+    raise unless GONE_STATUSES.include?(e.io.status.first)
 
     nil
   end

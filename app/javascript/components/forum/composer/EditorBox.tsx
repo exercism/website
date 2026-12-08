@@ -1,5 +1,6 @@
 import React, { type ReactNode } from 'react'
 import { useComposerLayout } from '@/hooks/forum/use-composer-layout'
+import { useMediaQuery } from '@/hooks/use-media-query'
 import { ActionTip } from '../common/ActionTip'
 import { SplitIcon, TabsIcon } from '../icons'
 import { EditorHalves } from './EditorHalves'
@@ -31,6 +32,11 @@ export function EditorBox({
 }) {
   const { layout, chooseLayout, showPreview, setShowPreview } =
     useComposerLayout()
+  // A narrow screen always has the tabs (EditorBox.module.css).
+  const isWide = useMediaQuery('(min-width: 960px)')
+  // A hidden preview would still render on every keystroke and ask the server
+  // for its render, so it is only there while it shows.
+  const isPreviewShown = showPreview || (isWide && layout === 'split')
   return (
     <div
       className={`${editor.editor} ${styles.box} ${
@@ -68,7 +74,10 @@ export function EditorBox({
           ))}
         </div>
       </div>
-      <EditorHalves write={children} preview={preview} />
+      <EditorHalves
+        write={children}
+        preview={isPreviewShown ? preview : null}
+      />
     </div>
   )
 }

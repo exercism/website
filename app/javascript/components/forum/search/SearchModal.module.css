@@ -1,3 +1,5 @@
+/* Section: Dialog */
+
 /* In the new design's dialog style, like ComposerModal. On a phone it fills the
    screen. These repeat their class to win over the site's .c-modal. */
 .overlay.overlay.overlay {
@@ -35,6 +37,8 @@
     }
 }
 
+/* Section: Header */
+
 .header {
     display: flex;
     align-items: center;
@@ -69,6 +73,8 @@
         outline: none;
     }
 }
+
+/* Section: Filters drawer */
 
 /* The filters, which slide down from the search box. Closed, the margin takes
    back the form's gap. */

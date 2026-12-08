@@ -1,8 +1,12 @@
+/* Section: Column */
+
 .filters {
     display: flex;
     flex-direction: column;
     gap: 10px;
 }
+
+/* Section: Phone toggle */
 
 /* On a phone the cards fold behind this button. */
 .toggle {
@@ -37,6 +41,8 @@
     transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
+/* Section: Cards */
+
 .cards {
     display: none;
     flex-direction: column;
@@ -50,6 +56,8 @@
 .open {
     display: flex;
 }
+
+/* Section: Dropdowns */
 
 /* The area and track dropdowns, in the selected category's card. */
 .select {

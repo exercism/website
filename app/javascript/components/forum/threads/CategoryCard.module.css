@@ -1,3 +1,5 @@
+/* Section: Card */
+
 .card {
     background: var(--backgroundColorA);
     border: 1px solid var(--borderColor7);
@@ -28,6 +30,8 @@
     border-radius: 12px;
 }
 
+/* Section: Icon */
+
 /* The category's icon on a tint of its colour. */
 .icon {
     flex-shrink: 0;
@@ -44,6 +48,8 @@
         height: 18px;
     }
 }
+
+/* Section: Text and count */
 
 .cardText {
     display: block;

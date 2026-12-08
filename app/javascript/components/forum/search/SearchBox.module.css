@@ -1,3 +1,5 @@
+/* Section: The box */
+
 .root {
     position: relative;
 }
@@ -56,6 +58,8 @@
     }
 }
 
+/* Section: Buttons */
+
 /* Clear, when there is something to clear, the filters, and search. */
 .buttons {
     flex-shrink: 0;
@@ -109,6 +113,8 @@
         }
     }
 }
+
+/* Section: Progress bar */
 
 /* A bar that slides along the bottom of the box while it searches. The track
    keeps it inside the round corners. */

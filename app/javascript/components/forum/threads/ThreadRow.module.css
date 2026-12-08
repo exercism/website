@@ -1,3 +1,5 @@
+/* Section: Row */
+
 .item + .item {
     border-top: 1px solid var(--borderColor7);
 }
@@ -42,6 +44,8 @@
         padding-inline: 24px;
     }
 }
+
+/* Section: Title line */
 
 .main {
     display: flex;
@@ -89,6 +93,8 @@
     color: var(--textColor5);
 }
 
+/* Section: People */
+
 /* Overlapping avatars. On a narrower screen "Started by" takes
    their place. */
 .people {
@@ -109,6 +115,8 @@
     box-shadow: 0 0 0 2px var(--backgroundColorA);
 }
 
+/* Section: Category, track and author */
+
 .meta {
     display: flex;
     flex-wrap: wrap;
@@ -124,6 +132,8 @@
         display: none;
     }
 }
+
+/* Section: Counts and activity */
 
 .stat {
     font-size: 14px;

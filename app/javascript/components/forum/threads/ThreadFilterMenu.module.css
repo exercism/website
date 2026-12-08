@@ -1,3 +1,5 @@
+/* Section: The button */
+
 .filter {
     flex-shrink: 0;
     position: relative;
@@ -47,6 +49,8 @@
     font-weight: 600;
     color: #fff;
 }
+
+/* Section: The menu */
 
 /* Like the menus of the forum's other dropdowns (Fields.module.css). */
 .menu {

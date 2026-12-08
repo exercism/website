@@ -236,6 +236,8 @@ Signed-out page loads of the thread list and the thread pages are cached by Clou
 
 Because the HTML is cached, `ThreadViewBeacon` tells the server when someone views a thread. The server counts only signed-out visitors there. A signed-in visitor's view is counted when `ReadingTracker` saves how far they have read.
 
+`Forum::Thread::RecordAnonymousView` counts a signed-out visitor once for each thread. It keeps a row in `forum_thread_anonymous_views` for each thread and visitor (a hash of their IP address), and adds to the thread's `views_count` only when it makes a new row. Every night, `DeleteExpiredForumAnonymousViewsJob` deletes the rows that are over 24 hours old, so the table stays small, and a visitor who comes back after a day counts again.
+
 ## Props and the API
 
 A partial reload (`router.reload({ only })`) names props as the page object gives them, in snake_case (`new_thread`, `reply_draft`, `thread_states`). The server picks the props first and camelCases their keys after. `utils/forum/partial-reloads.ts` holds the lists that pages reuse.

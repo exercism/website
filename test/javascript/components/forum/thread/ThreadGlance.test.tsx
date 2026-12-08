@@ -50,7 +50,7 @@ const thread = (extra: Partial<ForumThread> = {}): ForumThread =>
     slug: 'stuck-on-bob',
     title: 'Stuck on Bob',
     category: {
-      id: 2,
+      id: 'programming',
       slug: 'programming',
       path: 'programming',
       name: 'Programming',
@@ -84,26 +84,26 @@ const viewerState = {
 const moderation = {
   categories: [
     {
-      id: 2,
+      id: 'programming',
       slug: 'programming',
       path: 'programming',
       name: 'Programming',
       description: null,
       parentId: null,
       threadsCount: 0,
-      isStaffOnly: false,
+      audience: 'everyone' as const,
       isModeratorsOnlyThreads: false,
       isTrackSpecific: true,
     },
     {
-      id: 3,
+      id: 'off_topic',
       slug: 'off-topic',
       path: 'off-topic',
       name: 'Off-topic',
       description: null,
       parentId: null,
       threadsCount: 0,
-      isStaffOnly: false,
+      audience: 'everyone' as const,
       isModeratorsOnlyThreads: false,
       isTrackSpecific: false,
     },
@@ -267,7 +267,9 @@ describe('ThreadGlance', () => {
       )
 
       await waitFor(() =>
-        expect(updateThreadKeys).toHaveBeenCalledWith(7, { categoryId: 3 })
+        expect(updateThreadKeys).toHaveBeenCalledWith(7, {
+          categoryId: 'off_topic',
+        })
       )
     })
 

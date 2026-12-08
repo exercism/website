@@ -31,12 +31,12 @@ class Forum::SerializeFeedPost
 
   def serialize_category(category)
     {
-      id: category.id,
+      id: category.key,
       slug: category.slug,
       path: category.path_slug,
       name: category.name,
       parent: category.parent && {
-        id: category.parent.id, slug: category.parent.slug, path: category.parent.path_slug, name: category.parent.name
+        id: category.parent.key, slug: category.parent.slug, path: category.parent.path_slug, name: category.parent.name
       }
     }
   end

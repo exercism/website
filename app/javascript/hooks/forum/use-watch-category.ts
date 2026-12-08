@@ -8,7 +8,7 @@ import { reportError } from '@/utils/forum/report-error'
 // Watches the category, or stops, and updates the list's
 // categoryViewerState. If the browser has moved to another category's list by
 // the time the API answers, the page stays as it is.
-export function useWatchCategory(categoryId: number, isWatching: boolean) {
+export function useWatchCategory(categoryId: string, isWatching: boolean) {
   const [busy, setBusy] = useState(false)
 
   const toggle = async () => {
@@ -39,7 +39,7 @@ export function useWatchCategory(categoryId: number, isWatching: boolean) {
 
 export function withCategoryWatchChanged(
   props: Record<string, unknown>,
-  categoryId: number,
+  categoryId: string,
   isWatching: boolean
 ): Record<string, unknown> {
   const { category, categoryViewerState } = props as Partial<ThreadsIndexProps>

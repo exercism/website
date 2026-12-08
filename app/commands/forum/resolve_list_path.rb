@@ -3,7 +3,7 @@
 # problems does), the next part may be one of them. In a category about
 # tracks, the next part is a track's slug, or "general" for threads about no
 # track, and the part after a track is one of its exercises. For example,
-# %w[bugs-and-problems translation ruby bob].
+# %w[support translation ruby bob].
 #
 # It returns nil for a path that names nothing, so the caller can 404. It
 # doesn't check who can see the category.
@@ -29,14 +29,14 @@ class Forum::ResolveListPath
   GENERAL = "general".freeze
 
   memoize
-  def top_category = Forum::Category.top_level.find_by(slug: segments.first)
+  def top_category = Forum::Category.top_level.find { |category| category.slug == segments.first }
 
   memoize
   def area
     slug = segments.second
     return unless slug
 
-    top_category.subcategories.find_by(slug:).tap { |found| report_if_track(slug) if found }
+    top_category.subcategories.find { |category| category.slug == slug }.tap { |found| report_if_track(slug) if found }
   end
 
   def category = area || top_category

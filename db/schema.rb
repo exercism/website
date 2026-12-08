@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.2].define(version: 2026_12_08_100000) do
+ActiveRecord::Schema[7.2].define(version: 2026_12_08_140000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "citext"
   enable_extension "plpgsql"
@@ -553,30 +553,13 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_08_100000) do
     t.index ["track_id"], name: "fk_rails_a796d89c21"
   end
 
-  create_table "forum_categories", force: :cascade do |t|
-    t.bigint "parent_id"
-    t.string "slug", null: false
-    t.string "name", null: false
-    t.text "description"
-    t.integer "position", default: 0, null: false
-    t.boolean "staff_only", default: false, null: false
-    t.integer "threads_count", default: 0, null: false
-    t.datetime "created_at", null: false
-    t.datetime "updated_at", null: false
-    t.boolean "moderators_only_threads", default: false, null: false
-    t.boolean "track_specific", default: false, null: false
-    t.integer "audience", limit: 2, default: 0, null: false
-    t.index ["parent_id", "slug"], name: "index_forum_categories_on_parent_id_and_slug", unique: true
-    t.index ["parent_id"], name: "index_forum_categories_on_parent_id"
-  end
-
   create_table "forum_category_watches", force: :cascade do |t|
     t.bigint "user_id", null: false
-    t.bigint "category_id", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
-    t.index ["category_id"], name: "index_forum_category_watches_on_category_id"
-    t.index ["user_id", "category_id"], name: "index_forum_category_watches_on_user_id_and_category_id", unique: true
+    t.string "category", null: false
+    t.index ["category"], name: "index_forum_category_watches_on_category"
+    t.index ["user_id", "category"], name: "index_forum_category_watches_on_user_id_and_category", unique: true
     t.index ["user_id"], name: "index_forum_category_watches_on_user_id"
   end
 
@@ -584,13 +567,12 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_08_100000) do
     t.bigint "user_id", null: false
     t.string "key", null: false
     t.string "title"
-    t.bigint "category_id"
     t.text "content_markdown"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.string "track_slug"
     t.string "exercise_slug"
-    t.index ["category_id"], name: "index_forum_drafts_on_category_id"
+    t.string "category"
     t.index ["user_id", "key"], name: "index_forum_drafts_on_user_id_and_key", unique: true
   end
 
@@ -665,7 +647,6 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_08_100000) do
   end
 
   create_table "forum_threads", force: :cascade do |t|
-    t.bigint "category_id", null: false
     t.bigint "user_id", null: false
     t.string "title", null: false
     t.string "slug", null: false
@@ -683,8 +664,8 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_08_100000) do
     t.datetime "deleted_at"
     t.bigint "track_id"
     t.bigint "exercise_id"
-    t.index ["category_id", "last_posted_at"], name: "index_forum_threads_on_category_id_and_last_posted_at"
-    t.index ["category_id"], name: "index_forum_threads_on_category_id"
+    t.string "category", null: false
+    t.index ["category", "last_posted_at"], name: "index_forum_threads_on_category_and_last_posted_at"
     t.index ["exercise_id"], name: "index_forum_threads_on_exercise_id"
     t.index ["last_post_user_id"], name: "index_forum_threads_on_last_post_user_id"
     t.index ["last_posted_at"], name: "index_forum_threads_on_last_posted_at"
@@ -2086,10 +2067,7 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_08_100000) do
   add_foreign_key "exercise_taught_concepts", "exercises"
   add_foreign_key "exercise_taught_concepts", "track_concepts"
   add_foreign_key "exercises", "tracks"
-  add_foreign_key "forum_categories", "forum_categories", column: "parent_id"
-  add_foreign_key "forum_category_watches", "forum_categories", column: "category_id"
   add_foreign_key "forum_category_watches", "users"
-  add_foreign_key "forum_drafts", "forum_categories", column: "category_id", on_delete: :nullify
   add_foreign_key "forum_drafts", "users"
   add_foreign_key "forum_likes", "forum_posts", column: "post_id"
   add_foreign_key "forum_likes", "users"
@@ -2104,7 +2082,6 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_08_100000) do
   add_foreign_key "forum_thread_watches", "forum_threads", column: "thread_id"
   add_foreign_key "forum_thread_watches", "users"
   add_foreign_key "forum_threads", "exercises"
-  add_foreign_key "forum_threads", "forum_categories", column: "category_id"
   add_foreign_key "forum_threads", "forum_posts", column: "resolution_post_id"
   add_foreign_key "forum_threads", "tracks"
   add_foreign_key "forum_threads", "users"

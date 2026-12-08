@@ -11,7 +11,7 @@ class Forum::SerializeCategoryViewerState
 
     {
       is_watching: Forum::CategoryWatch.exists?(user:, category:),
-      is_watching_parent: category.parent_id.present? && Forum::CategoryWatch.exists?(user:, category_id: category.parent_id)
+      is_watching_parent: category.parent.present? && Forum::CategoryWatch.exists?(user:, category: category.parent)
     }
   end
 end

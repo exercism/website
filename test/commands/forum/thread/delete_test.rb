@@ -8,7 +8,7 @@ class Forum::Thread::DeleteTest < ActiveSupport::TestCase
     Forum::Thread::Delete.(thread)
 
     assert thread.reload.deleted?
-    assert_equal 0, category.reload.threads_count
+    assert_equal 0, category.threads_count
   end
 
   test "deleting twice changes nothing" do
@@ -17,6 +17,6 @@ class Forum::Thread::DeleteTest < ActiveSupport::TestCase
 
     2.times { Forum::Thread::Delete.(thread) }
 
-    assert_equal 1, thread.category.reload.threads_count
+    assert_equal 1, thread.category.threads_count
   end
 end

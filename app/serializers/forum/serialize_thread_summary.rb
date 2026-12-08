@@ -34,12 +34,12 @@ class Forum::SerializeThreadSummary
   def serialize_category
     category = thread.category
     {
-      id: category.id,
+      id: category.key,
       slug: category.slug,
       path: category.path_slug,
       name: category.name,
       is_track_specific: category.track_specific?,
-      parent: category.parent && { id: category.parent.id, slug: category.parent.slug, path: category.parent.path_slug,
+      parent: category.parent && { id: category.parent.key, slug: category.parent.slug, path: category.parent.path_slug,
                                    name: category.parent.name }
     }
   end

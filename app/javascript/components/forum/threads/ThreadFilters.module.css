@@ -147,16 +147,6 @@
     color: var(--textColor6);
 }
 
-.moderators {
-    margin-inline-start: 6px;
-    padding: 0 6px;
-    border-radius: 4px;
-    background: var(--backgroundColorD);
-    font-size: 12px;
-    font-weight: 400;
-    color: var(--textColor6);
-}
-
 /* The area and track dropdowns, in the selected category's card. */
 .track {
     display: flex;

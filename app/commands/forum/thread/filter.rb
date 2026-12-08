@@ -1,7 +1,7 @@
 # The threads that match the forum's filters, as one query. It lists only the
 # categories that `user` can see (Forum::Thread.visible_to), so a bootcamp
 # member's lists include the Bootcamp category, and a moderator's include the
-# staff-only ones. A signed-out visitor sees only the public categories, so
+# Moderators category. A signed-out visitor sees only the public categories, so
 # their lists are the same for everyone and can be cached.
 #
 # The filters combine. A track is a Track, or GENERAL for threads about no
@@ -22,7 +22,8 @@ class Forum::Thread::Filter
 
   def call
     threads = Forum::Thread.visible_to(user).not_deleted
-    threads = threads.where(category_id: category_ids) if category
+    # A parent category's list includes its subcategories' threads.
+    threads = threads.where(category: [category, *category.subcategories]) if category
     threads = filter_by_track(threads)
     threads = threads.where(exercise_id: exercise.id) if exercise
     threads = filter_by_mine(threads)
@@ -31,9 +32,6 @@ class Forum::Thread::Filter
   end
 
   private
-  # A parent category's list includes its subcategories' threads.
-  def category_ids = [category.id, *category.subcategories.pluck(:id)]
-
   def filter_by_track(threads)
     return threads.where(track_id: nil) if track == GENERAL
 

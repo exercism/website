@@ -29,7 +29,7 @@ module Forum
 
   # A thread list's URL is /forum/<category>, then the area of a category with
   # areas, then the track (or "general" for threads about no track), then the
-  # exercise. For example, /forum/bugs-and-problems/translation/ruby/bob.
+  # exercise. For example, /forum/support/translation/ruby/bob.
   # Forum::ResolveListPath reads these URLs. Each word below has its own
   # meaning where it stands, so a category or track with that slug could never
   # be listed. test/models/forum/reserved_slugs_test.rb checks the categories
@@ -37,9 +37,13 @@ module Forum
   #
   # The forum's own routes, which come where a category's slug would.
   RESERVED_CATEGORY_SLUGS = %w[t c search new].freeze
-  # The words that come where a track's slug would: "general" and the areas
-  # of Bugs and problems.
-  RESERVED_TRACK_SLUGS = %w[general translation accessibility content account other].freeze
+
+  # Categories' old slugs, and their slugs now. The routes redirect the old
+  # lists' URLs, so links to them keep working.
+  FORMER_CATEGORY_SLUGS = { "bugs-and-problems" => "support" }.freeze
+  # The words that come where a track's slug would: "general" and the areas'
+  # slugs.
+  RESERVED_TRACK_SLUGS = %w[general questions translation accessibility content account other maintainer-admins moderators].freeze
 
   # The parts of a thread list's path below /forum. The track is a Track,
   # Forum::Thread::Filter::GENERAL or a slug, and the exercise is an Exercise
@@ -57,8 +61,8 @@ module Forum
     segments
   end
 
-  # The forum's moderators can see deleted content and staff-only categories,
-  # edit and delete anyone's posts, post and edit in closed threads, and mark
+  # The forum's moderators can see deleted content and the Moderators
+  # category, edit and delete anyone's posts, post and edit in closed threads, and mark
   # any thread's resolution. This is access, so it comes from the moderator
   # role (see User::Roles), and is kept in this one place so that it is easy to
   # change.
@@ -68,10 +72,14 @@ module Forum
   # Forum::Category#audience). Everyone sees the categories for everyone. The
   # bootcamp's attendees and mentors see the Bootcamp category, as the
   # bootcamp_attendees and bootcamp_mentors groups did on Discourse (see
-  # User::SetDiscourseGroups).
+  # User::SetDiscourseGroups), and so do moderators. Moderators and maintainer
+  # admins each have their own category, and admins are both. A moderator who
+  # isn't a maintainer admin can't see the maintainer admins' category.
   def self.audiences(user)
     audiences = [:everyone]
-    audiences << :bootcamp if user&.bootcamp_attendee? || user&.bootcamp_mentor?
+    audiences << :bootcamp if user&.bootcamp_attendee? || user&.bootcamp_mentor? || moderator?(user)
+    audiences << :moderators if moderator?(user)
+    audiences << :maintainer_admins if user&.maintainer_admin?
     audiences
   end
 end

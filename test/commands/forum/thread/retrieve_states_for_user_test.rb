@@ -7,7 +7,7 @@ class Forum::Thread::RetrieveStatesForUserTest < ActiveSupport::TestCase
     4.times { create :forum_post, thread: read }
     fresh = create :forum_thread
     2.times { create :forum_post, thread: fresh }
-    staff_thread = create :forum_thread, category: create(:forum_category, :staff_only)
+    staff_thread = create :forum_thread, category: Forum::Category.find(:building_moderators)
     create :forum_thread_reading, user:, thread: read, last_read_post_number: 1
 
     states = Forum::Thread::RetrieveStatesForUser.(user, [read.id, fresh.id, staff_thread.id])

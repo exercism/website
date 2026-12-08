@@ -21,7 +21,7 @@ class API::Forum::Threads::WatchesControllerTest < API::BaseTestCase
 
   test "a thread the user can't see is not found" do
     setup_user
-    thread = create :forum_thread, category: create(:forum_category, :staff_only)
+    thread = create :forum_thread, category: Forum::Category.find(:building_moderators)
 
     post api_forum_thread_watch_path(thread), headers: @headers, as: :json
 

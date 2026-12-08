@@ -4,13 +4,13 @@ class Forum::Thread::UpdateTest < ActiveSupport::TestCase
   test "moves the thread and keeps the categories' counts right" do
     thread = create :forum_thread
     from = thread.category
-    to = create :forum_category
+    to = Forum::Category.find(:programming)
 
     Forum::Thread::Update.(thread, category: to)
 
     assert_equal to, thread.reload.category
-    assert_equal 0, from.reload.threads_count
-    assert_equal 1, to.reload.threads_count
+    assert_equal 0, from.threads_count
+    assert_equal 1, to.threads_count
   end
 
   test "sets the track and exercise" do
@@ -37,7 +37,7 @@ class Forum::Thread::UpdateTest < ActiveSupport::TestCase
   test "leaves what isn't given alone" do
     exercise = create :practice_exercise
     thread = create :forum_thread, track: exercise.track, exercise: exercise
-    category = create :forum_category
+    category = Forum::Category.find(:programming)
 
     Forum::Thread::Update.(thread, category:)
 
@@ -53,7 +53,7 @@ class Forum::Thread::UpdateTest < ActiveSupport::TestCase
   test "refuses a deleted thread" do
     thread = create :forum_thread, deleted_at: Time.current
 
-    assert_raises(Forum::ThreadDeletedError) { Forum::Thread::Update.(thread, category: create(:forum_category)) }
+    assert_raises(Forum::ThreadDeletedError) { Forum::Thread::Update.(thread, category: Forum::Category.find(:programming)) }
   end
 
   test "closes and reopens a thread, and keeps the time of a thread that is already closed" do
@@ -73,7 +73,7 @@ class Forum::Thread::UpdateTest < ActiveSupport::TestCase
   end
 
   test "pins and unpins a thread without changing anything else" do
-    category = create :forum_category
+    category = Forum::Category.find(:programming)
     thread = create(:forum_thread, category:, closed_at: Time.current)
 
     Forum::Thread::Update.(thread, pinned: true)

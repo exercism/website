@@ -18,7 +18,7 @@ jest.mock('@inertiajs/react', () => ({
 }))
 
 function category(
-  id: number,
+  id: string,
   name: string,
   extra: Partial<ForumCategory> = {}
 ): ForumCategory {
@@ -31,7 +31,7 @@ function category(
     description: `About ${name}`,
     parentId: null,
     threadsCount: 0,
-    isStaffOnly: false,
+    audience: 'everyone',
     isModeratorsOnlyThreads: false,
     isTrackSpecific: false,
     subcategories: [],
@@ -39,20 +39,26 @@ function category(
   }
 }
 
-const website = category(11, 'Website', {
-  parentId: 4,
+const website = category('building_website', 'Website', {
+  parentId: 'building',
   path: 'building/website',
   isTrackSpecific: true,
 })
-const building = category(4, 'Building', {
+const building = category('building', 'Building', {
   path: 'building',
   isTrackSpecific: true,
   subcategories: [
-    category(10, 'Tooling', { parentId: 4, path: 'building/tooling' }),
+    category('building_tooling', 'Tooling', {
+      parentId: 'building',
+      path: 'building/tooling',
+    }),
     website,
   ],
 })
-const categories = [category(1, 'Using', { isTrackSpecific: true }), building]
+const categories = [
+  category('using', 'Using', { isTrackSpecific: true }),
+  building,
+]
 const tracks = [
   {
     slug: 'python',
@@ -69,7 +75,13 @@ function renderFilters(
     <ThreadFilters
       categories={categories}
       category={null}
-      counts={{ all: 9, categories: { '1': 5, '4': 4 } }}
+      counts={{
+        all: 9,
+        categories: [
+          { id: 'using', count: 5 },
+          { id: 'building', count: 4 },
+        ],
+      }}
       tracks={tracks}
       track={null}
       mine={[]}
@@ -150,8 +162,8 @@ describe('ThreadFilters', () => {
 
   it('shows no track filter when the category is not about tracks', () => {
     renderFilters({
-      categories: [category(1, 'Off-topic')],
-      category: category(1, 'Off-topic'),
+      categories: [category('off_topic', 'Off-topic')],
+      category: category('off_topic', 'Off-topic'),
     })
 
     expect(screen.queryByRole('group', { name: 'Track' })).toBeNull()

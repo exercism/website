@@ -13,7 +13,7 @@ class Forum::Post::RetrieveFeed
   def call
     posts = Forum::Post.visible_to(user).where("forum_posts.id > ?", since.to_i)
     posts = posts.where("forum_posts.edited_at > ?", edited_since) if edited_since
-    posts.includes({ thread: [{ category: :parent }, :track, :exercise] }, :reply_to_post, { user: :profile }).
+    posts.includes({ thread: %i[track exercise] }, :reply_to_post, { user: :profile }).
       order(:id).limit(capped_limit)
   end
 

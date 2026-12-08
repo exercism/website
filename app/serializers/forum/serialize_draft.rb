@@ -9,7 +9,7 @@ class Forum::SerializeDraft
     {
       key: draft.key,
       title: draft.title,
-      category_id: draft.category_id,
+      category_id: draft.category&.key,
       track_slug: draft.track_slug,
       exercise_slug: draft.exercise_slug,
       content_markdown: draft.content_markdown,

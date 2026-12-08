@@ -13,9 +13,9 @@ class API::Forum::Categories::WatchesController < API::Forum::BaseController
   end
 
   private
-  # A staff-only category is reported as missing to everyone but moderators.
+  # A category the user can't see is reported as missing.
   def use_category!
-    @category = ::Forum::Category.includes(:parent).find_by(id: params[:category_id])
+    @category = ::Forum::Category.find_by(key: params[:category_id])
     render_404(:forum_category_not_found) unless @category&.visible_to?(current_user)
   end
 end

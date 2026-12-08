@@ -2,7 +2,7 @@ require_relative "../base_test_case"
 
 class API::Forum::QuickSearchControllerTest < API::BaseTestCase
   setup do
-    @category = create :forum_category, name: "Ruby talk", slug: "ruby-talk"
+    @category = Forum::Category.find(:programming)
     @thread = Forum::Thread::Create.(create(:user), @category, "Borrow checker trouble", "The borrow checker stops my code.")
   end
 
@@ -12,7 +12,7 @@ class API::Forum::QuickSearchControllerTest < API::BaseTestCase
     assert_response :ok
     assert_equal [
       { "id" => @thread.id, "title" => "Borrow checker trouble", "path" => "/forum/t/#{@thread.slug}/#{@thread.id}",
-        "category" => "Ruby talk", "is_resolved" => false }
+        "category" => "Programming", "is_resolved" => false }
     ], response.parsed_body["threads"]
     assert_empty response.parsed_body["suggestions"]
   end
@@ -24,9 +24,9 @@ class API::Forum::QuickSearchControllerTest < API::BaseTestCase
   end
 
   test "suggests categories after a hash" do
-    get api_forum_quick_search_path(q: "borrow #ruby"), as: :json
+    get api_forum_quick_search_path(q: "borrow #program"), as: :json
 
-    assert_equal [{ "kind" => "category", "label" => "Ruby talk", "insert" => "#ruby-talk" }], response.parsed_body["suggestions"]
+    assert_equal [{ "kind" => "category", "label" => "Programming", "insert" => "#programming" }], response.parsed_body["suggestions"]
     assert_empty response.parsed_body["threads"]
   end
 
@@ -48,20 +48,22 @@ class API::Forum::QuickSearchControllerTest < API::BaseTestCase
   end
 
   test "suggests nothing once the word is finished" do
-    get api_forum_quick_search_path(q: "#ruby "), as: :json
+    get api_forum_quick_search_path(q: "#program "), as: :json
 
     assert_empty response.parsed_body["suggestions"]
   end
 
-  test "leaves out staff-only categories for everyone but moderators" do
-    create :forum_category, :staff_only, name: "Staff room", slug: "staff-room"
-
-    get api_forum_quick_search_path(q: "#staff"), as: :json
+  test "leaves out the Moderators category for everyone but moderators" do
+    get api_forum_quick_search_path(q: "#moderators"), as: :json
     assert_empty response.parsed_body["suggestions"]
 
     setup_user create(:user, roles: [:moderator])
-    get api_forum_quick_search_path(q: "#staff"), headers: @headers, as: :json
-    assert_equal(["Staff room"], response.parsed_body["suggestions"].map { |s| s["label"] })
+    get api_forum_quick_search_path(q: "#moderators"), headers: @headers, as: :json
+    assert_equal([{ "kind" => "category", "label" => "Building Exercism > Moderators", "insert" => "#building-exercism:moderators" }],
+      response.parsed_body["suggestions"])
+
+    get api_forum_quick_search_path(q: "#maintainer-admins"), headers: @headers, as: :json
+    assert_empty response.parsed_body["suggestions"]
   end
 
   test "finds nothing for no text" do

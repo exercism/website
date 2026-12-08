@@ -41,7 +41,7 @@ export type ComposerTarget =
       kind: 'new-thread'
       categories: ForumCategory[]
       tracks: ForumTrackOption[]
-      initialCategoryId?: number
+      initialCategoryId?: string
       initialTrackSlug?: string | null
       initialExerciseSlug?: string | null
     }

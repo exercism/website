@@ -20,7 +20,7 @@ interface AnswerBoxProps {
 // starts. The arrow's link covers the box, so all of
 // it goes to the answer.
 export function AnswerBox({ thread, number, answer }: AnswerBoxProps) {
-  const excerpt = answer ? excerptFromHtml(answer.contentHTML) : ''
+  const excerpt = answer ? excerptFromHtml(answer.contentHtml) : ''
   const markedBy = placeholderMarkedBy(thread)
 
   return (

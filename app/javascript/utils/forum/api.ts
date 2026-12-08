@@ -1,4 +1,4 @@
-import { camelizeKeys, decamelizeKeys } from 'humps'
+import { decamelizeKeys } from 'humps'
 import { sendRequest } from '@/utils/send-request'
 import type {
   DraftKey,
@@ -17,11 +17,9 @@ import type {
 const BASE = '/api/v2/forum'
 
 // The API takes and returns snake_case keys, and the forum's types use
-// camelCase, as the page props do. sendRequest already camelizes the response,
-// but humps writes "content_html" as "contentHtml" and Rails writes it as
-// "contentHTML" in page props (it has HTML as an acronym). So the response is
-// decamelized and camelized again with Rails' spelling, to give a post the same
-// keys whether it came from a page or from the API.
+// camelCase, as the page props do. sendRequest camelizes the response with
+// humps, which spells the keys as the page props do (contentHtml), so a post
+// has the same keys whether it came from a page or from the API.
 async function request<T>(
   method: string,
   path: string,
@@ -35,9 +33,7 @@ async function request<T>(
         ? null
         : JSON.stringify(decamelizeKeys(body as Record<string, unknown>)),
   })
-  return camelizeKeys(decamelizeKeys(await fetch), (key, convert) =>
-    convert(key).replace(/Html(?=[A-Z]|$)/, 'HTML')
-  ) as unknown as T
+  return (await fetch) as unknown as T
 }
 
 export async function fetchPostRevisions(

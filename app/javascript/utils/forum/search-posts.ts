@@ -23,7 +23,7 @@ export function searchPosts(posts: ForumPost[], search: string): PostMatch[] {
       return []
     }
     const { handle } = userOrDeleted(post.author)
-    const text = excerptFromHtml(post.contentHTML, Infinity)
+    const text = excerptFromHtml(post.contentHtml, Infinity)
     const searched = `${text} ${handle}`.toLowerCase()
     return words.every((word) => searched.includes(word))
       ? [

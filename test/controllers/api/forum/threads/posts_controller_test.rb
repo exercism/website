@@ -129,9 +129,9 @@ class API::Forum::Threads::PostsControllerTest < API::BaseTestCase
     assert_response :created
   end
 
-  test "create 404s for a staff-only thread" do
+  test "create 404s for a thread in the Moderators category" do
     setup_user
-    thread = create :forum_thread, category: create(:forum_category, :staff_only)
+    thread = create :forum_thread, category: Forum::Category.find(:building_moderators)
 
     post api_forum_thread_posts_path(thread), params: { content_markdown: "A reply" }, headers: @headers, as: :json
 

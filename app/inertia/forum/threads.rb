@@ -87,9 +87,12 @@ class Inertia::Forum::Threads < Inertia::Forum::Page
     ::Forum::Thread::RetrieveStatesForUser.(user, threads.map(&:id))
   end
 
+  # The categories' counts are a list, because the props' keys are
+  # camelized, which would turn a key such as off_topic into offTopic.
   def category_counts
-    ::Forum::Thread::CountByCategory.(
+    counts = ::Forum::Thread::CountByCategory.(
       ::Forum::Category.visible_to(user).reject(&:parent), user:, mine:, status:
     )
+    { all: counts[:all], categories: counts[:categories].map { |id, count| { id:, count: } } }
   end
 end

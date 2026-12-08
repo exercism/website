@@ -6,9 +6,9 @@ class Forum::Thread::SearchFiltersTest < ActiveSupport::TestCase
   setup do
     @alice = create :user, handle: "alice-s"
     @bob = create :user, handle: "bob-s"
-    @parent = create :forum_category, slug: "building-s"
-    @sub = create :forum_category, slug: "website-s", parent: @parent
-    @other = create :forum_category, slug: "other-s"
+    @parent = Forum::Category.find(:bugs)
+    @sub = Forum::Category.find(:bugs_translation)
+    @other = Forum::Category.find(:programming)
     @ruby = create :track, :random_slug
     @python = create :track, :random_slug
     @two_fer = create :practice_exercise, track: @ruby, slug: "two-fer-s"
@@ -40,20 +40,20 @@ class Forum::Thread::SearchFiltersTest < ActiveSupport::TestCase
   end
 
   test "#category finds a parent's subcategories, #parent:sub only the subcategory" do
-    assert_equal [@a], found("#building-s")
-    assert_equal [@a], found("#building-s:website-s")
-    assert_equal [@b, @c].to_set, found("#other-s").to_set
+    assert_equal [@a], found("#bugs-and-problems")
+    assert_equal [@a], found("#bugs-and-problems:translation")
+    assert_equal [@b, @c].to_set, found("#programming").to_set
     assert_empty found("#nothing-s")
-    assert_equal [@a], found("category:building-s/website-s mutex")
+    assert_equal [@a], found("category:bugs-and-problems/translation mutex")
   end
 
   test "a category that the searcher can't see finds nothing" do
-    staff = create :forum_category, :staff_only, slug: "staff-s"
+    staff = Forum::Category.find(:building_moderators)
     secret = thread("Secret", "Mutex", @alice, category: staff)
 
-    assert_empty found("#staff-s")
-    assert_empty found("#staff-s", user: @bob)
-    assert_equal [secret], found("#staff-s", user: create(:user, roles: [:moderator]))
+    assert_empty found("#building-exercism:moderators")
+    assert_empty found("#building-exercism:moderators", user: @bob)
+    assert_equal [secret], found("#building-exercism:moderators", user: create(:user, roles: [:moderator]))
   end
 
   test "track:, track:general and exercise:" do
@@ -135,7 +135,7 @@ class Forum::Thread::SearchFiltersTest < ActiveSupport::TestCase
   end
 
   test "filters can be used with no words, and with a words query" do
-    assert_equal [@a], found("status:open #building-s")
+    assert_equal [@a], found("status:open #bugs-and-problems")
     assert_equal [@a], found("Alice track:#{@ruby.slug}")
     assert_empty found("python track:#{@ruby.slug}")
   end
@@ -207,9 +207,9 @@ class Forum::Thread::SearchFiltersTest < ActiveSupport::TestCase
     assert_equal 2, matches[@b.id].number
   end
 
-  test "deleted threads and posts and staff-only categories stay out of filter-only searches" do
+  test "deleted threads and posts and the Moderators category stay out of filter-only searches" do
     Forum::Thread::Delete.(@c)
-    staff = create :forum_category, :staff_only
+    staff = Forum::Category.find(:building_moderators)
     thread("Staff chat", "Hello", @alice, category: staff)
 
     assert_equal [@a, @b].to_set, found("min_posts:0").to_set

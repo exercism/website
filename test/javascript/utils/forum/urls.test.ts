@@ -40,7 +40,9 @@ describe('forum URLs', () => {
 
   it('builds the new thread URL with what the composer starts with', () => {
     expect(newThreadPath()).toBe('/forum/new')
-    expect(newThreadPath({ categoryId: 3 })).toBe('/forum/new?category=3')
+    expect(newThreadPath({ categoryId: 'off_topic' })).toBe(
+      '/forum/new?category=off_topic'
+    )
     expect(newThreadPath({ trackSlug: 'ruby', exerciseSlug: 'bob' })).toBe(
       '/forum/new?track=ruby&exercise=bob'
     )

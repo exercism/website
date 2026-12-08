@@ -96,7 +96,9 @@ export function ThreadFilters({
               href={threadListPath({ ...kept, category: cat })}
               name={cat.name}
               description={cat.description}
-              count={counts.categories[cat.id] ?? 0}
+              count={
+                counts.categories.find(({ id }) => id === cat.id)?.count ?? 0
+              }
               current={isSelected}
               kind={categoryKind(cat)}
             >

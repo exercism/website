@@ -2,8 +2,7 @@ require "test_helper"
 
 class Forum::ThreadsControllerTest < ActionDispatch::IntegrationTest
   test "shows a thread and a page of its posts" do
-    parent = create :forum_category
-    thread = create :forum_thread, title: "Hello forum", category: create(:forum_category, parent:)
+    thread = create :forum_thread, title: "Hello forum", category: Forum::Category.find(:bugs_translation)
     create(:forum_post, thread:)
 
     get forum_thread_path(thread.slug, thread)
@@ -12,7 +11,7 @@ class Forum::ThreadsControllerTest < ActionDispatch::IntegrationTest
     assert_inertia_component "Forum/Threads/Show"
     assert_inertia_props(viewerState: nil, postNumber: nil)
     assert_equal "Hello forum", inertia.props[:thread][:title]
-    assert_equal parent.id, inertia.props[:thread][:category][:parent][:id]
+    assert_equal "bugs", inertia.props[:thread][:category][:parent][:id]
     assert_equal([1], inertia.props[:posts][:results].map { |p| p[:number] })
     assert_equal(
       { "currentPage" => 1, "totalCount" => 1, "totalPages" => 1, "perPage" => Forum::Post::PER_PAGE },
@@ -36,7 +35,7 @@ class Forum::ThreadsControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "a moderator gets what the thread's dropdowns need" do
-    category = create :forum_category
+    category = Forum::Category.find(:off_topic)
     track = create :track, :random_slug, active: true
     thread = create :forum_thread, category: category
     sign_in! create(:user, roles: [:moderator])
@@ -125,7 +124,7 @@ class Forum::ThreadsControllerTest < ActionDispatch::IntegrationTest
 
   test "loads the new-thread composer's data when a page asks for it" do
     sign_in!
-    category = create :forum_category
+    category = Forum::Category.find(:off_topic)
     track = create :track
     create :forum_draft, user: @current_user, key: Forum::Draft::NEW_THREAD_KEY, content_markdown: "Half a thread"
 
@@ -151,8 +150,8 @@ class Forum::ThreadsControllerTest < ActionDispatch::IntegrationTest
     assert_redirected_to forum_thread_post_path(thread.slug, thread, 3)
   end
 
-  test "a staff-only thread is a 404 for everyone but staff" do
-    thread = create :forum_thread, category: create(:forum_category, :staff_only)
+  test "a thread in the moderators' category is a 404 for everyone but moderators" do
+    thread = create :forum_thread, category: Forum::Category.find(:building_moderators)
 
     get forum_thread_path(thread.slug, thread)
     assert_response :not_found
@@ -160,10 +159,14 @@ class Forum::ThreadsControllerTest < ActionDispatch::IntegrationTest
     # The wrong slug gives nothing away either.
     get forum_thread_path("wrong", thread)
     assert_response :not_found
+
+    sign_in!
+    get forum_thread_path(thread.slug, thread)
+    assert_response :not_found
   end
 
-  test "staff can see a staff-only thread" do
-    thread = create :forum_thread, category: create(:forum_category, :staff_only)
+  test "moderators can see a thread in the moderators' category" do
+    thread = create :forum_thread, category: Forum::Category.find(:building_moderators)
     sign_in! create(:user, roles: [:moderator])
 
     get forum_thread_path(thread.slug, thread)
@@ -173,8 +176,7 @@ class Forum::ThreadsControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "new has what the composer needs" do
-    category = create :forum_category
-    create :forum_category, :moderators_only_threads
+    category = Forum::Category.find(:off_topic)
     track = create :track, :random_slug
     sign_in!
     create :forum_draft, user: @current_user, title: "Half a title"
@@ -184,19 +186,18 @@ class Forum::ThreadsControllerTest < ActionDispatch::IntegrationTest
     assert_response :ok
     assert_inertia_component "Forum/Threads/New"
     assert_inertia_props(initialCategoryId: category.id, initialTrackSlug: track.slug, initialExerciseSlug: "bob")
-    assert_equal([category.id], inertia.props[:categories].map { |c| c[:id] })
+    assert_equal(%w[programming bugs building off_topic], inertia.props[:categories].map { |c| c[:id] })
     assert_equal "Half a title", inertia.props[:draft][:title]
   end
 
-  test "new offers every category to a moderator, and the active tracks to everyone" do
-    category = create :forum_category, :moderators_only_threads
+  test "new offers the moderators-only categories to a moderator, and the active tracks to everyone" do
     active = create :track, :random_slug, active: true
     inactive = create :track, :random_slug, active: false
     sign_in! create(:user, roles: [:moderator])
 
     get forum_new_thread_path
 
-    assert_equal([category.id], inertia.props[:categories].map { |c| c[:id] })
+    assert_equal(%w[announcements programming bugs building off_topic bootcamp], inertia.props[:categories].map { |c| c[:id] })
     assert_includes inertia.props[:tracks], { "slug" => active.slug, "title" => active.title, "iconUrl" => active.icon_url }
     refute_includes inertia.props[:tracks].map { |t| t["slug"] }, inactive.slug
   end
@@ -217,10 +218,8 @@ class Forum::ThreadsControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "the list shows the latest threads to a signed-out visitor" do
-    category = create :forum_category, name: "General"
-    create(:forum_category, :staff_only)
-    thread = create(:forum_thread, category:)
-    create :forum_thread, category: create(:forum_category, :staff_only)
+    thread = create :forum_thread, category: Forum::Category.find(:off_topic)
+    create :forum_thread, category: Forum::Category.find(:building_moderators)
 
     get forum_root_path
 
@@ -228,8 +227,8 @@ class Forum::ThreadsControllerTest < ActionDispatch::IntegrationTest
     assert_inertia_component "Forum/Threads/Index"
     assert_inertia_props(viewer: nil, threadStates: {}, order: "latest", filter: nil, category: nil, track: nil, mine: [])
     assert_equal([thread.id], inertia.props[:threads][:results].map { |t| t[:id] })
-    assert_equal(["General"], inertia.props[:categories].map { |c| c[:name] })
-    assert_equal({ "all" => 1, "categories" => { category.id.to_s => 1 } }, inertia.props[:counts])
+    assert_equal(%w[announcements programming bugs building off_topic], inertia.props[:categories].map { |c| c[:id] })
+    assert_equal(expected_counts(off_topic: 1), inertia.props[:counts])
     assert_no_inertia_prop :newThread
   end
 
@@ -306,17 +305,22 @@ class Forum::ThreadsControllerTest < ActionDispatch::IntegrationTest
     assert_inertia_props(viewer: { handle: @current_user.handle, isOnboarded: false, isModerator: false })
   end
 
-  test "the list shows staff-only categories to moderators" do
-    create :forum_category, :staff_only, name: "Moderation"
-    sign_in! create(:user, roles: [:moderator])
+  test "the list shows each restricted area of Building Exercism to its own audience" do
+    {
+      create(:user) => [],
+      create(:user, roles: [:moderator]) => ["building-exercism/moderators"],
+      create(:user, roles: [:maintainer_admin]) => ["building-exercism/maintainer-admins"]
+    }.each do |user, paths|
+      sign_in! user
+      get forum_root_path
 
-    get forum_root_path
-
-    assert_equal(["Moderation"], inertia.props[:categories].map { |c| c[:name] })
+      building = inertia.props[:categories].find { |c| c[:id] == "building" }
+      assert_equal(paths, building[:subcategories].map { |c| c[:path] })
+    end
   end
 
   test "mine lists the threads the user started, is involved in or watches, and counts them" do
-    category = create :forum_category
+    category = Forum::Category.find(:programming)
     sign_in!
     started = create :forum_thread, category:, user: @current_user
     watched = create :forum_thread, category: category
@@ -327,11 +331,11 @@ class Forum::ThreadsControllerTest < ActionDispatch::IntegrationTest
 
     assert_inertia_props(mine: %w[started watching])
     assert_equal([started.id, watched.id].sort, inertia.props[:threads][:results].map { |t| t[:id] }.sort)
-    assert_equal({ "all" => 2, "categories" => { category.id.to_s => 2 } }, inertia.props[:counts])
+    assert_equal(expected_counts(programming: 2), inertia.props[:counts])
   end
 
   test "status lists and counts solved or unsolved threads for anyone" do
-    category = create :forum_category
+    category = Forum::Category.find(:programming)
     solved = create(:forum_thread, category:)
     solved.update!(resolution_post: create(:forum_post, thread: solved))
     unsolved = create(:forum_thread, category:)
@@ -341,7 +345,7 @@ class Forum::ThreadsControllerTest < ActionDispatch::IntegrationTest
 
       assert_inertia_props(status:)
       assert_equal([thread.id], inertia.props[:threads][:results].map { |t| t[:id] })
-      assert_equal({ "all" => 1, "categories" => { category.id.to_s => 1 } }, inertia.props[:counts])
+      assert_equal(expected_counts(programming: 1), inertia.props[:counts])
     end
 
     get forum_root_path(status: "nonsense")
@@ -350,31 +354,32 @@ class Forum::ThreadsControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "a category shows its subcategories' threads" do
-    category = create :forum_category, slug: "programming"
-    child = create :forum_category, slug: "ruby", parent: category
-    thread = create :forum_thread, category: child
+    category = Forum::Category.find(:bugs)
+    thread = create :forum_thread, category: Forum::Category.find(:bugs_translation)
     create :forum_thread
 
-    get "/forum/programming"
+    get "/forum/bugs-and-problems"
 
     assert_response :ok
     assert_inertia_component "Forum/Threads/Index"
-    assert_equal "programming", inertia.props[:category][:path]
+    assert_equal "bugs-and-problems", inertia.props[:category][:path]
     listed = inertia.props[:categories].find { |c| c[:id] == category.id }
-    assert_equal(["programming/ruby"], listed[:subcategories].map { |c| c[:path] })
+    assert_equal(
+      %w[translation accessibility content account other].map { |slug| "bugs-and-problems/#{slug}" },
+      listed[:subcategories].map { |c| c[:path] }
+    )
     assert_equal([thread.id], inertia.props[:threads][:results].map { |t| t[:id] })
   end
 
   test "a subcategory shows its parent's tree" do
-    category = create :forum_category, slug: "programming"
-    child = create :forum_category, slug: "ruby", parent: category
-    thread = create :forum_thread, category: child
+    category = Forum::Category.find(:bugs)
+    thread = create :forum_thread, category: Forum::Category.find(:bugs_translation)
     create :forum_thread, category: category
 
-    get "/forum/programming/ruby"
+    get "/forum/bugs-and-problems/translation"
 
-    assert_equal "programming/ruby", inertia.props[:category][:path]
-    assert_equal category.id, inertia.props[:category][:parentId]
+    assert_equal "bugs-and-problems/translation", inertia.props[:category][:path]
+    assert_equal "bugs", inertia.props[:category][:parentId]
     assert_equal([thread.id], inertia.props[:threads][:results].map { |t| t[:id] })
   end
 
@@ -384,54 +389,62 @@ class Forum::ThreadsControllerTest < ActionDispatch::IntegrationTest
     assert_response :not_found
   end
 
-  test "a staff-only category is a 404 for everyone but moderators, and never cached" do
+  test "the moderators' category is a 404 for everyone but moderators, and never cached" do
     Forum::ThreadsController.any_instance.expects(:cache_public_action!).never
-    create :forum_category, :staff_only, slug: "staff"
 
-    get "/forum/staff"
+    get "/forum/building-exercism/moderators"
     assert_response :not_found
 
     sign_in!
-    get "/forum/staff"
+    get "/forum/building-exercism/moderators"
     assert_response :not_found
   end
 
-  test "moderators can see a staff-only category" do
-    category = create :forum_category, :staff_only, slug: "staff"
-    thread = create(:forum_thread, category:)
+  test "moderators can see the moderators' category" do
+    thread = create :forum_thread, category: Forum::Category.find(:building_moderators)
     sign_in! create(:user, roles: [:moderator])
 
-    get "/forum/staff"
+    get "/forum/building-exercism/moderators"
 
     assert_response :ok
     assert_equal([thread.id], inertia.props[:threads][:results].map { |t| t[:id] })
     refute_includes response.headers["Cache-Control"].to_s, "public"
   end
 
+  test "the maintainer admins' category is for maintainer admins, and not for other moderators" do
+    sign_in! create(:user, roles: [:moderator])
+    get "/forum/building-exercism/maintainer-admins"
+    assert_response :not_found
+
+    sign_in! create(:user, roles: [:maintainer_admin])
+    get "/forum/building-exercism/maintainer-admins"
+    assert_response :ok
+  end
+
   test "a track-specific category filters by track, or by General" do
-    category = create :forum_category, slug: "using", track_specific: true
+    category = Forum::Category.find(:programming)
     ruby = create :track, :random_slug
     on_ruby = create :forum_thread, category:, track: ruby
     general = create :forum_thread, category: category
     create :forum_thread, category: category, track: create(:track, :random_slug)
 
-    get "/forum/using/#{ruby.slug}"
+    get "/forum/programming/#{ruby.slug}"
     assert_inertia_props(track: ruby.slug, exercise: nil)
     assert_equal([on_ruby.id], inertia.props[:threads][:results].map { |t| t[:id] })
 
-    get "/forum/using/general"
+    get "/forum/programming/general"
     assert_inertia_props(track: "general")
     assert_equal([general.id], inertia.props[:threads][:results].map { |t| t[:id] })
   end
 
   test "a track's list can be narrowed to one of its exercises" do
-    category = create :forum_category, slug: "using", track_specific: true
+    category = Forum::Category.find(:programming)
     track = create :track, :random_slug
     bob = create(:practice_exercise, track:, slug: "bob", title: "Bob")
     on_bob = create(:forum_thread, category:, track:, exercise: bob)
     create(:forum_thread, category:, track:)
 
-    get "/forum/using/#{track.slug}/bob"
+    get "/forum/programming/#{track.slug}/bob"
 
     assert_response :ok
     assert_inertia_props(track: track.slug, exercise: { slug: "bob", title: "Bob" })
@@ -439,36 +452,34 @@ class Forum::ThreadsControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "an area comes before the track" do
-    category = create :forum_category, slug: "bugs", track_specific: true
-    area = create :forum_category, slug: "translation", parent: category
+    category = Forum::Category.find(:bugs)
+    area = Forum::Category.find(:bugs_translation)
     track = create :track, :random_slug
     in_area = create(:forum_thread, category: area, track:)
     create(:forum_thread, category:, track:)
 
-    get "/forum/bugs/translation/#{track.slug}"
+    get "/forum/bugs-and-problems/translation/#{track.slug}"
 
     assert_equal area.id, inertia.props[:category][:id]
     assert_inertia_props(track: track.slug)
     assert_equal([in_area.id], inertia.props[:threads][:results].map { |t| t[:id] })
 
-    get "/forum/bugs/#{track.slug}"
+    get "/forum/bugs-and-problems/#{track.slug}"
 
     assert_equal category.id, inertia.props[:category][:id]
     assert_equal 2, inertia.props[:threads][:results].size
   end
 
   test "a list path that names nothing is a 404" do
-    create :forum_category, slug: "using", track_specific: true
-    create :forum_category, slug: "plain"
     track = create :track, :random_slug
     create(:practice_exercise, track:, slug: "bob")
 
     [
-      "/forum/plain/#{track.slug}",
-      "/forum/using/nope",
-      "/forum/using/#{track.slug}/nope",
-      "/forum/using/#{track.slug}/bob/more",
-      "/forum/using/general/bob"
+      "/forum/off-topic/#{track.slug}",
+      "/forum/programming/nope",
+      "/forum/programming/#{track.slug}/nope",
+      "/forum/programming/#{track.slug}/bob/more",
+      "/forum/programming/general/bob"
     ].each do |path|
       get path
 
@@ -477,16 +488,12 @@ class Forum::ThreadsControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "the old category URLs redirect permanently, keeping the other filters" do
-    category = create :forum_category, slug: "bugs", track_specific: true
-    create :forum_category, slug: "translation", parent: category
-    create :forum_category, slug: "plain"
-
     {
-      "/forum/c/bugs" => "/forum/bugs",
-      "/forum/c/bugs/translation?track=ruby&exercise=bob" => "/forum/bugs/translation/ruby/bob",
-      "/forum/c/bugs?track=general&order=top&page=2" => "/forum/bugs/general?order=top&page=2",
-      "/forum/c/plain?track=ruby" => "/forum/plain",
-      "/forum/bugs?track=ruby&mine=started" => "/forum/bugs/ruby?mine=started",
+      "/forum/c/bugs-and-problems" => "/forum/bugs-and-problems",
+      "/forum/c/bugs-and-problems/translation?track=ruby&exercise=bob" => "/forum/bugs-and-problems/translation/ruby/bob",
+      "/forum/c/bugs-and-problems?track=general&order=top&page=2" => "/forum/bugs-and-problems/general?order=top&page=2",
+      "/forum/c/off-topic?track=ruby" => "/forum/off-topic",
+      "/forum/bugs-and-problems?track=ruby&mine=started" => "/forum/bugs-and-problems/ruby?mine=started",
       "/forum?track=ruby&status=solved" => "/forum?status=solved"
     }.each do |old, new|
       get old
@@ -497,37 +504,34 @@ class Forum::ThreadsControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "an old URL of a category the visitor can't see is a 404" do
-    create :forum_category, :staff_only, slug: "staff"
-
-    get "/forum/c/staff"
+    get "/forum/c/building-exercism/moderators"
 
     assert_response :not_found
   end
 
   test "a list's head tags name its track and exercise" do
-    category = create :forum_category, slug: "using", name: "Using", description: "Using things.", track_specific: true
+    description = Forum::Category.find(:programming).description
     track = create :track, :random_slug, title: "Ruby"
     create(:practice_exercise, track:, slug: "bob", title: "Bob")
 
-    get "/forum/using/#{track.slug}/bob"
+    get "/forum/programming/#{track.slug}/bob"
 
     meta = inertia.props[:meta]
-    assert_equal "Using - Ruby - Bob | Exercism", meta["title"]
-    assert_equal "Threads about the Bob exercise on the Ruby track in Using, on Exercism's community forum. Using things.",
+    assert_equal "Programming - Ruby - Bob | Exercism", meta["title"]
+    assert_equal "Threads about the Bob exercise on the Ruby track in Programming, on Exercism's community forum. #{description}",
       meta["description"]
-    assert_equal "http://test.exercism.org/forum/using/#{track.slug}/bob", meta["canonicalUrl"]
+    assert_equal "http://test.exercism.org/forum/programming/#{track.slug}/bob", meta["canonicalUrl"]
 
-    get "/forum/using/#{track.slug}", params: { order: "top" }
+    get "/forum/programming/#{track.slug}", params: { order: "top" }
 
     meta = inertia.props[:meta]
-    assert_equal "Using - Ruby | Exercism", meta["title"]
-    assert_equal "Threads about Ruby in Using, on Exercism's community forum. Using things.", meta["description"]
-    assert_equal "http://test.exercism.org/forum/using/#{track.slug}", meta["canonicalUrl"]
+    assert_equal "Programming - Ruby | Exercism", meta["title"]
+    assert_equal "Threads about Ruby in Programming, on Exercism's community forum. #{description}", meta["description"]
+    assert_equal "http://test.exercism.org/forum/programming/#{track.slug}", meta["canonicalUrl"]
 
-    get "/forum/using"
+    get "/forum/programming"
 
-    assert_equal "Using things.", inertia.props[:meta]["description"]
-    assert_equal category.description, inertia.props[:meta]["description"]
+    assert_equal description, inertia.props[:meta]["description"]
   end
 
   test "the list is retrieved once for a page, and not for a visit that doesn't ask for it" do
@@ -539,12 +543,12 @@ class Forum::ThreadsControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "a category's list says whether the user watches it" do
-    category = create :forum_category, slug: "using"
+    category = Forum::Category.find(:off_topic)
     user = create :user
     create(:forum_category_watch, user:, category:)
     sign_in!(user)
 
-    get "/forum/using"
+    get "/forum/off-topic"
 
     assert_equal({ "isWatching" => true, "isWatchingParent" => false }, inertia.props[:categoryViewerState])
   end
@@ -558,10 +562,10 @@ class Forum::ThreadsControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "a partial reload of the list keeps its filters" do
-    category = create :forum_category, slug: "using", track_specific: true
+    category = Forum::Category.find(:programming)
     sign_in!
 
-    get "/forum/using", params: { filter: "new", mine: "started", page: 2 }
+    get "/forum/programming", params: { filter: "new", mine: "started", page: 2 }
     inertia_reload_only :threads, :thread_states, :counts, :category, :category_viewer_state, :track, :mine, :status, :order,
       :filter
 
@@ -588,13 +592,21 @@ class Forum::ThreadsControllerTest < ActionDispatch::IntegrationTest
   end
 
   private
+  # The counts for a user who can see the categories for everyone: every
+  # top-level category, with zero for those not given.
+  def expected_counts(**counts)
+    categories = Forum::Category.visible_to(nil).reject(&:parent).map do |c|
+      { "id" => c.key, "count" => counts.fetch(c.key.to_sym, 0) }
+    end
+    { "all" => counts.values.sum, "categories" => categories }
+  end
+
   def inertia_headers
     { "X-Inertia" => "true", "X-Inertia-Version" => InertiaRails.configuration.version, "X-Requested-With" => "XMLHttpRequest" }
   end
 
   test "the bootcamp category and its threads are for bootcamp members and moderators" do
-    category = create :forum_category, slug: "bootcamp", name: "Bootcamp", audience: :bootcamp
-    thread = create(:forum_thread, category:)
+    thread = create :forum_thread, category: Forum::Category.find(:bootcamp)
     attendee = create :user
     attendee.data.update!(bootcamp_attendee: true)
 
@@ -620,34 +632,31 @@ class Forum::ThreadsControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "bootcamp members and moderators see the bootcamp category's card, and its threads in All threads" do
-    general = create :forum_category, name: "General"
-    bootcamp = create :forum_category, name: "Bootcamp", audience: :bootcamp
-    bootcamp_thread = create :forum_thread, category: bootcamp
-    general_thread = create :forum_thread, category: general
+    bootcamp_thread = create :forum_thread, category: Forum::Category.find(:bootcamp)
+    general_thread = create :forum_thread, category: Forum::Category.find(:off_topic)
     attendee = create :user
     attendee.data.update!(bootcamp_attendee: true)
 
     sign_in!
     get forum_root_path
-    assert_equal(["General"], inertia.props[:categories].map { |c| c[:name] })
+    assert_equal(%w[announcements programming bugs building off_topic], inertia.props[:categories].map { |c| c[:id] })
     assert_equal([general_thread.id], inertia.props[:threads][:results].map { |t| t[:id] })
     assert_equal 1, inertia.props[:counts]["all"]
 
     [attendee, create(:user, roles: [:moderator])].each do |user|
       sign_in! user
       get forum_root_path
-      assert_equal(%w[General Bootcamp], inertia.props[:categories].map { |c| c[:name] })
+      assert_equal(%w[announcements programming bugs building off_topic bootcamp], inertia.props[:categories].map { |c| c[:id] })
       assert_equal([general_thread.id, bootcamp_thread.id].sort, inertia.props[:threads][:results].map { |t| t[:id] }.sort)
       assert_equal 2, inertia.props[:counts]["all"]
-      assert_equal 1, inertia.props[:counts]["categories"][bootcamp.id.to_s]
+      assert_equal 1, inertia.props[:counts]["categories"].find { |c| c["id"] == "bootcamp" }["count"]
     end
   end
 
-  test "moderators see staff-only threads in All threads, and everyone else doesn't" do
-    general = create :forum_category, name: "General"
-    staff = create :forum_category, :staff_only, name: "Moderation"
-    staff_thread = create :forum_thread, category: staff
-    general_thread = create :forum_thread, category: general
+  test "moderators see the moderators' threads in All threads, and everyone else doesn't" do
+    staff_thread = create :forum_thread, category: Forum::Category.find(:building_moderators)
+    general_thread = create :forum_thread, category: Forum::Category.find(:off_topic)
+    create :forum_thread, category: Forum::Category.find(:building_maintainer_admins)
 
     sign_in!
     get forum_root_path

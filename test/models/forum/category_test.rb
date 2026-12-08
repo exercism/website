@@ -83,12 +83,12 @@ class Forum::CategoryTest < ActiveSupport::TestCase
     assert_equal Forum::Category.all, Forum::Category.visible_to(create(:user, roles: [:admin]))
   end
 
-  test "threads_count counts the threads that aren't deleted, with the subcategories'" do
+  test "threads_count counts the category's own threads that aren't deleted" do
     create :forum_thread, category: Forum::Category.find(:bugs)
     create :forum_thread, category: Forum::Category.find(:bugs_translation)
     create :forum_thread, category: Forum::Category.find(:bugs_translation), deleted_at: Time.current
 
-    assert_equal 2, Forum::Category.find(:bugs).threads_count
+    assert_equal 1, Forum::Category.find(:bugs).threads_count
     assert_equal 1, Forum::Category.find(:bugs_translation).threads_count
     assert_equal 0, Forum::Category.find(:off_topic).threads_count
   end

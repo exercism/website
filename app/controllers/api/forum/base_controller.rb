@@ -38,7 +38,7 @@ class API::Forum::BaseController < API::BaseController
   end
 
   def use_post!
-    @post = ::Forum::Post.includes(thread: :category).find_by(id: params[:post_id] || params[:id])
+    @post = ::Forum::Post.includes(:thread).find_by(id: params[:post_id] || params[:id])
     render_404(:forum_post_not_found) unless @post&.content_visible_to?(current_user)
   end
 

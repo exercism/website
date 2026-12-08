@@ -3,8 +3,8 @@ require "test_helper"
 class Forum::Thread::SearchTest < ActiveSupport::TestCase
   setup do
     @user = create :user
-    @ruby = create :forum_category, slug: "ruby-#{SecureRandom.hex(3)}"
-    @staff = create :forum_category, :staff_only
+    @ruby = Forum::Category.find(:programming)
+    @staff = Forum::Category.find(:building_moderators)
 
     @title_match = create_thread("Borrow checker trouble", "The borrow checker stops my code compiling.")
     @post_match = create_thread("Help with lifetimes", "The borrow checker rejects my function.")
@@ -20,12 +20,12 @@ class Forum::Thread::SearchTest < ActiveSupport::TestCase
     assert_equal [@title_match, @post_match], results.to_a
   end
 
-  test "leaves out staff-only categories for signed-out visitors and normal users" do
+  test "leaves out the Moderators category for signed-out visitors and normal users" do
     refute_includes Forum::Thread::Search.("secret plans").to_a.map(&:title), "Borrow checker for staff"
     refute_includes Forum::Thread::Search.("secret plans", user: @user).to_a.map(&:title), "Borrow checker for staff"
   end
 
-  test "searches staff-only categories for moderators" do
+  test "searches the Moderators category for moderators" do
     moderator = create :user, roles: [:moderator]
 
     assert_includes Forum::Thread::Search.("secret plans", user: moderator).to_a.map(&:title), "Borrow checker for staff"
@@ -59,7 +59,7 @@ class Forum::Thread::SearchTest < ActiveSupport::TestCase
     @resolved.update!(track:)
 
     assert_equal [@resolved], Forum::Thread::Search.("lock", category: @ruby).to_a
-    assert_empty Forum::Thread::Search.("lock", category: create(:forum_category)).to_a
+    assert_empty Forum::Thread::Search.("lock", category: Forum::Category.find(:off_topic)).to_a
     assert_equal [@resolved], Forum::Thread::Search.("lock", track:).to_a
     assert_equal [@resolved], Forum::Thread::Search.("lock", resolved: true).to_a
     assert_empty Forum::Thread::Search.("lock", resolved: false).to_a
@@ -146,7 +146,7 @@ class Forum::Thread::SearchTest < ActiveSupport::TestCase
   end
 
   test "searches the bootcamp category for bootcamp members only" do
-    bootcamp = create :forum_category, audience: :bootcamp
+    bootcamp = Forum::Category.find(:bootcamp)
     create_thread("Bootcamp project help", "My snake game is stuck", category: bootcamp)
     attendee = create :user
     attendee.data.update!(bootcamp_attendee: true)

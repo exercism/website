@@ -229,7 +229,7 @@ class API::Forum::PostsControllerTest < API::BaseTestCase
 
   test "the feed gives posts after the cursor, oldest first, with their threads" do
     setup_user
-    category = create :forum_category, parent: create(:forum_category, name: "Programming", slug: "programming")
+    category = Forum::Category.find(:bugs_translation)
     track = create :track, :random_slug
     thread = create :forum_thread, category:, track:, user: create(:user, handle: "asker"), title: "A question"
     first = create :forum_post, thread:, user: thread.user, content_markdown: "Hello **there**"
@@ -249,8 +249,8 @@ class API::Forum::PostsControllerTest < API::BaseTestCase
         "is_closed" => false, "is_pinned" => false, "is_deleted" => false,
         "url" => Exercism::Routes.forum_thread_url(thread.slug, thread),
         "category" => { "id" => category.id, "slug" => category.slug, "path" => category.path_slug, "name" => category.name,
-                        "parent" => { "id" => category.parent.id, "slug" => "programming", "path" => "programming",
-                                      "name" => "Programming" } } },
+                        "parent" => { "id" => "bugs", "slug" => "bugs-and-problems", "path" => "bugs-and-problems",
+                                      "name" => "Bugs and problems" } } },
       post["thread"]
     )
   end
@@ -311,23 +311,23 @@ class API::Forum::PostsControllerTest < API::BaseTestCase
     assert_equal "forum_invalid_time", response.parsed_body.dig("error", "type")
   end
 
-  test "the feed hides staff-only and deleted threads from normal users" do
+  test "the feed hides the staff categories and deleted threads from normal users" do
     setup_user
     visible = create :forum_post
-    create :forum_post, thread: create(:forum_thread, category: create(:forum_category, :staff_only))
+    create :forum_post, thread: create(:forum_thread, category: Forum::Category.find(:building_moderators))
     create :forum_post, thread: create(:forum_thread, deleted_at: Time.current)
-    child = create :forum_category, parent: create(:forum_category, :staff_only)
-    create :forum_post, thread: create(:forum_thread, category: child)
+    create :forum_post, thread: create(:forum_thread, category: Forum::Category.find(:building_maintainer_admins))
 
     get api_forum_posts_path, headers: @headers, as: :json
 
     assert_equal([visible.id], response.parsed_body["posts"].map { |p| p["id"] })
   end
 
-  test "the feed gives moderators staff-only and deleted threads" do
+  test "the feed gives moderators the Moderators category and deleted threads" do
     setup_user create(:user, roles: [:moderator])
-    staff = create :forum_post, thread: create(:forum_thread, category: create(:forum_category, :staff_only))
+    staff = create :forum_post, thread: create(:forum_thread, category: Forum::Category.find(:building_moderators))
     deleted = create :forum_post, thread: create(:forum_thread, deleted_at: Time.current)
+    create :forum_post, thread: create(:forum_thread, category: Forum::Category.find(:building_maintainer_admins))
 
     get api_forum_posts_path, headers: @headers, as: :json
 

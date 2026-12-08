@@ -142,11 +142,10 @@ class Forum::Category
   # "bugs-and-problems/translation" (see Forum.list_path_segments).
   def path_slug = parent ? "#{parent.slug}/#{slug}" : slug
 
-  # A category counts its subcategories' threads, as its list does.
-  def threads_count
-    counts = self.class.threads_counts
-    [self, *subcategories].sum { |category| counts.fetch(category.key, 0) }
-  end
+  # Only the category's own threads count, so a parent's count never includes
+  # an area that the viewer can't see. The lists' counts, which include the
+  # areas the viewer can see, come from Forum::Thread::CountByCategory.
+  def threads_count = self.class.threads_counts.fetch(key, 0)
 
   def ==(other) = other.is_a?(Forum::Category) && other.key == key
   alias eql? ==

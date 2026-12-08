@@ -5,8 +5,8 @@ class API::Forum::SearchControllerTest < API::BaseTestCase
 
   setup do
     @author = create :user
-    @ruby = create :forum_category, slug: "ruby-#{SecureRandom.hex(3)}"
-    @staff = create :forum_category, :staff_only
+    @ruby = Forum::Category.find(:programming)
+    @staff = Forum::Category.find(:building_moderators)
     @older = create_thread("Borrow checker trouble", "The borrow checker stops my code compiling.")
     @newer = create_thread("Help with lifetimes", "The borrow checker rejects my function.")
     @older.update_columns(created_at: Time.utc(2026, 12, 1, 12))
@@ -66,7 +66,7 @@ class API::Forum::SearchControllerTest < API::BaseTestCase
     get api_forum_search_path(q: "borrow checker", category: @ruby.path_slug), headers: @headers, as: :json
     assert_equal 2, response.parsed_body["results"].size
 
-    get api_forum_search_path(q: "borrow checker", category: create(:forum_category).path_slug), headers: @headers, as: :json
+    get api_forum_search_path(q: "borrow checker", category: Forum::Category.find(:off_topic).path_slug), headers: @headers, as: :json
     assert_empty response.parsed_body["results"]
 
     get api_forum_search_path(q: "borrow checker", track: "nope"), headers: @headers, as: :json
@@ -83,7 +83,7 @@ class API::Forum::SearchControllerTest < API::BaseTestCase
     refute_includes titles, "Borrow checker trouble"
   end
 
-  test "searches staff-only categories for moderators" do
+  test "searches the Moderators category for moderators" do
     setup_user create(:user, roles: [:moderator])
 
     get api_forum_search_path(q: "secret plans"), headers: @headers, as: :json
@@ -94,7 +94,7 @@ class API::Forum::SearchControllerTest < API::BaseTestCase
     assert_equal 1, response.parsed_body["results"].size
   end
 
-  test "never searches staff-only categories for normal users" do
+  test "never searches the Moderators category for normal users" do
     setup_user create(:user)
 
     get api_forum_search_path(q: "secret plans"), headers: @headers, as: :json

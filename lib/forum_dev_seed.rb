@@ -374,7 +374,7 @@ class ForumDevSeed
         ]
       },
       {
-        category: "building-exercism", by: "iHiD",
+        category: "building-exercism/moderators", by: "iHiD",
         title: "Plan for moving the forum off Discourse",
         body: <<~MD,
           Steps:

@@ -240,10 +240,10 @@ export type MineFilter = 'started' | 'involved' | 'watching'
 export type ThreadStatus = 'solved' | 'unsolved'
 
 // The counts of threads that match the "mine" filter, as shown on the
-// category cards. Keyed by top-level category id.
+// category cards, with one for each top-level category.
 export interface ThreadCounts {
   all: number
-  categories: Record<string, number>
+  categories: { id: string; count: number }[]
 }
 
 // Whether the signed-in user watches the category being listed. Watching a

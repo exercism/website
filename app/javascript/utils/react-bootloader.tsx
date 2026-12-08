@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client'
 import { whenLocaleReady } from '../i18n/i18n'
 import { Tooltip } from '../components/misc/Tooltip'
 import { QueryClientProvider } from '@tanstack/react-query'
+import { getQueryClient } from './query-client'
 import {
   isChunkLoadError,
   safeReloadForChunkError,
@@ -237,7 +238,7 @@ const render = (elem: HTMLElement, component: React.ReactNode) => {
 
   root.render(
     <React.StrictMode>
-      <QueryClientProvider client={window.queryClient}>
+      <QueryClientProvider client={getQueryClient()}>
         <ErrorBoundary fallback={chunkErrorFallback}>{component}</ErrorBoundary>
       </QueryClientProvider>
     </React.StrictMode>

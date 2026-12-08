@@ -91,6 +91,17 @@ describe('query client', () => {
       window.queryClient.getQueryData(['user-identity', 'iHiD'])
     ).toBeDefined()
   })
+
+  test('creates the shared client outside a provider when there is none', async () => {
+    mockFetch()
+
+    render(<UserReputation handle="iHiD" />)
+
+    await screen.findByText('12.4k')
+    expect(
+      window.queryClient.getQueryData(['user-identity', 'iHiD'])
+    ).toBeDefined()
+  })
 })
 
 describe('cache busting', () => {

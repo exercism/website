@@ -20,8 +20,9 @@ type CrumbProps = {
  * one being shown. Every crumb is a link. The page's own title is just below,
  * so the trail doesn't repeat it. The thread list doesn't show a trail.
  *
- * - A thread: Forum › category › area › track. A thread about no track ends
- *   with General, if the reader came from a list filtered by General.
+ * - A thread: Forum › category › area › track › exercise. A thread about no
+ *   track ends with General, if the reader came from a list filtered by
+ *   General.
  * - A reply: Forum › thread
  * - Search and the new-thread page: Forum
  */
@@ -55,9 +56,10 @@ export function useForumCrumbs(): Crumb[] {
   }
 }
 
-// Where a thread belongs: its category, the category's parent, its track.
+// Where a thread belongs: its category, the category's parent, its track and
+// its exercise.
 function threadCrumbs(thread: ForumThread, showGeneral: boolean): Crumb[] {
-  const { category, track } = thread
+  const { category, track, exercise } = thread
   const crumbs: Crumb[] = []
   const parent: ForumCategoryRef | null | undefined = category.parent
   if (parent) {
@@ -67,6 +69,10 @@ function threadCrumbs(thread: ForumThread, showGeneral: boolean): Crumb[] {
     })
   }
   crumbs.push({ label: category.name, href: threadListPath({ category }) })
+  // Only a category about tracks has a list for each track.
+  if (!category.isTrackSpecific) {
+    return crumbs
+  }
   if (track) {
     crumbs.push({
       label: track.title,
@@ -76,6 +82,16 @@ function threadCrumbs(thread: ForumThread, showGeneral: boolean): Crumb[] {
     crumbs.push({
       label: 'General',
       href: threadListPath({ category, track: 'general' }),
+    })
+  }
+  if (track && exercise) {
+    crumbs.push({
+      label: exercise.title,
+      href: threadListPath({
+        category,
+        track: track.slug,
+        exercise: exercise.slug,
+      }),
     })
   }
   return crumbs

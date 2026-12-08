@@ -54,6 +54,7 @@ const thread = (extra: Partial<ForumThread> = {}): ForumThread =>
       slug: 'programming',
       path: 'programming',
       name: 'Programming',
+      isTrackSpecific: true,
       parent: null,
     },
     track: { slug: 'python', title: 'Python' },
@@ -155,7 +156,7 @@ describe('ThreadGlance', () => {
     expect(screen.queryByRole('link', { name: /Open/ })).toBeNull()
     expect(screen.getByRole('link', { name: 'Python' })).toHaveAttribute(
       'href',
-      '/forum/c/programming?track=python'
+      '/forum/programming/python'
     )
   })
 

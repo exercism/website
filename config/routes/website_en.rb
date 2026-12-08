@@ -15,9 +15,6 @@ end
 namespace :forum do
   root to: "threads#index"
   get "search" => "search#index", as: :search
-  get "c/:slug" => "threads#index", as: :category
-  get "c/:slug/:subslug" => "threads#index", as: :subcategory
-
   get "new" => "threads#new", as: :new_thread
 
   # The ids are numeric, so a post number never matches "reply".
@@ -26,4 +23,23 @@ namespace :forum do
     get "reply" => "posts#new", as: :new_thread_reply
     get ":post_number" => "threads#show", as: :thread_post
   end
+
+  # The lists' old URLs, which redirect to the ones below.
+  get "c/:slug(/:subslug)" => "threads#redirect_old_list", format: false
+
+  # A thread list: /forum/<category>[/<area>][/<track or general>[/<exercise>]].
+  # The routes above take the words in Forum::RESERVED_CATEGORY_SLUGS, and
+  # Forum::ResolveListPath works out what each part is. Build these URLs with
+  # forum_category_path.
+  get ":category(/:first(/:second(/:third)))" => "threads#index", as: :list, format: false
+end
+
+# The URL of a category's thread list, with its track and exercise, such as
+# forum_category_path(category, track:, exercise:, order: "top"). Without a
+# category it is the list of all threads.
+direct :forum_category do |category, options = {}|
+  options = options.symbolize_keys
+  segments = Forum.list_path_segments(category, track: options.delete(:track), exercise: options.delete(:exercise))
+  route = segments.any? ? "forum_list" : "forum_root"
+  { use_route: route, **%i[category first second third].zip(segments).to_h, **options }
 end

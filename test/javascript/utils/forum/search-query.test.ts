@@ -74,4 +74,33 @@ describe('search-query', () => {
       text: '"two words ',
     })
   })
+
+  it('takes only a quoted value for a filter, as the server does', () => {
+    expect(takeFilters('"@alice" "status:open" user:"bob" ', true)).toEqual({
+      filters: ['user:"bob"'],
+      text: '"@alice" "status:open" ',
+    })
+  })
+
+  it('leaves dates that do not exist in the text, as the server does', () => {
+    expect(
+      takeFilters('after:2026-13 before:2026-02-31 after:2026-00 ', true)
+    ).toEqual({
+      filters: [],
+      text: 'after:2026-13 before:2026-02-31 after:2026-00 ',
+    })
+    expect(
+      takeFilters(
+        'after:2026 after:2026-12 before:2028-02-29 after:7 before:"2026-04-30" ',
+        true
+      ).filters
+    ).toEqual([
+      'after:2026',
+      'after:2026-12',
+      'before:2028-02-29',
+      'after:7',
+      'before:"2026-04-30"',
+    ])
+    expect(takeFilters('before:2026-02-29 ', true).filters).toEqual([])
+  })
 })

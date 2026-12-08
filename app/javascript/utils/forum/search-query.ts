@@ -133,8 +133,44 @@ const FILTER = new RegExp(
   'i'
 )
 
-export function isFilter(token: string): boolean {
-  return FILTER.test(token.replace(/"/g, ''))
+// As on the server, only a filter's value can be quoted, as in user:"alice". A
+// token that starts with a quote, such as "@alice", is a phrase.
+const KEYED = /^([a-z_]+):(.+)$/i
+const DATED = /^(?:after|before):(.+)$/i
+
+function isFilter(token: string): boolean {
+  const keyed = KEYED.exec(token)
+  const unquoted = keyed
+    ? `${keyed[1]}:${keyed[2].replace(/^"|"$/g, '').trim()}`
+    : token
+  if (!FILTER.test(unquoted)) {
+    return false
+  }
+  const date = DATED.exec(unquoted)
+  return date === null || isDate(date[1])
+}
+
+// A year, a month or a day that exists, or a number of days ago, as
+// read_date reads it on the server. after:2026-13 and before:2026-02-31 are
+// words.
+function isDate(value: string): boolean {
+  const parts = /^(\d{4})-(\d{2})(?:-(\d{2}))?$/.exec(value)
+  if (!parts) {
+    return true
+  }
+  const [year, month, day] = parts.slice(1).map(Number)
+  if (month < 1 || month > 12) {
+    return false
+  }
+  return parts[3] === undefined || (day >= 1 && day <= daysIn(year, month))
+}
+
+function daysIn(year: number, month: number): number {
+  if (month === 2) {
+    const isLeap = (year % 4 === 0 && year % 100 !== 0) || year % 400 === 0
+    return isLeap ? 29 : 28
+  }
+  return [4, 6, 9, 11].includes(month) ? 30 : 31
 }
 
 // Takes the filters out of the text. The word being typed, with no space after

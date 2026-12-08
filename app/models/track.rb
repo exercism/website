@@ -28,23 +28,9 @@ class Track < ApplicationRecord
 
   scope :active, -> { where(active: true) }
 
-  # Tracks whose tests run in the student's browser, on the wasm kernel. Being
-  # on this list does two things to the editor: it opts the page in to
-  # cross-origin isolation (see CrossOriginIsolation - not free, it blocks any
-  # cross-origin iframe, which is why the Insiders upsell links out there), and
-  # it sends the editor the exercise files the runner needs.
-  #
-  # A list here rather than a lookup of the published manifest, because
-  # isolating a page is a deliberate per-track decision, not a side effect of
-  # something landing in S3.
-  CLIENT_SIDE_TEST_RUNNER_SLUGS = %w[jq cpp].freeze
-  def client_side_test_runner? = CLIENT_SIDE_TEST_RUNNER_SLUGS.include?(slug)
-
-  # JavaScript also runs its tests in the student's browser, with its own
-  # runner (@exercism/javascript-browser-test-runner) in a plain web worker.
-  # That runner doesn't need cross-origin isolation, so JavaScript isn't on the
-  # list above.
-  def runs_tests_in_browser? = client_side_test_runner? || slug == "javascript"
+  # JavaScript runs its tests in the student's browser, with its own runner
+  # (@exercism/javascript-browser-test-runner) in a web worker.
+  def runs_tests_in_browser? = slug == "javascript"
 
   delegate :about, :snippet, :sign_up_snippet,
     :indent_style, :indent_size, :foregone_exercises,

@@ -9,9 +9,8 @@ class InsidersController < ApplicationController
   end
 
   # Just the form, for somewhere that wants to send a user off to join and
-  # have them come straight back: the editor's assistant upsell, which cannot
-  # render Stripe inline on a cross-origin isolated page. `return_to` is where
-  # they go afterwards, and only ever a path on this site.
+  # have them come straight back. `return_to` is where they go afterwards, and
+  # only ever a path on this site.
   def join
     @return_to = safe_return_to
     @trigger = params[:trigger].to_s.presence_in(Analytics::TRIGGERS) || "insiders_join_page"

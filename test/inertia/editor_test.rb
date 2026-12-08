@@ -74,17 +74,4 @@ class Inertia::EditorTest < ActiveSupport::TestCase
     actual = Inertia::Editor.new(solution).props
     refute actual[:show_deep_dive_video]
   end
-
-  test "passes experimental on to the editor and its test runner" do
-    track = create :track, slug: "jq"
-    solution = create(:practice_solution, track:, exercise: create(:practice_exercise, track:, slug: "hello-world"))
-    create(:user_track, user: solution.user, track:)
-
-    refute Inertia::Editor.new(solution).props[:experimental]
-
-    actual = Inertia::Editor.new(solution, experimental: true).props
-    assert actual[:experimental]
-    refute_nil actual[:local_test_runner]
-    assert_equal Solution::GenerateTestRunConfig.(solution, experimental: true), actual[:local_test_runner].value
-  end
 end

@@ -1,17 +1,13 @@
 class Tracks::ExercisesController < ApplicationController
   include UseTrackExerciseSolutionConcern
-  include CrossOriginIsolation
 
   # A frame request gets the bare turbo_frame layout. The editor is the
-  # exception: every Inertia page uses the full Inertia layout, so a frame
-  # request for the editor gets a whole document, whose
-  # turbo-visit-control meta tag tells Turbo to load the page in full. The
-  # editor is cross-origin isolated on the tracks that run tests in the browser
-  # (see CrossOriginIsolation), and isolation only comes with a real navigation.
+  # exception: it is an Inertia page, so it always gets the full Inertia
+  # layout, whose turbo-visit-control meta tag tells Turbo to load the page in
+  # full.
   layout -> { "turbo_frame" if turbo_frame_request? }
 
   before_action :use_track!
-  before_action :cross_origin_isolate!, only: %i[edit], if: -> { @track.client_side_test_runner? }
   before_action :use_exercise!, only: %i[show start edit complete tooltip no_test_runner]
   before_action :use_solution, only: %i[show edit complete tooltip]
   before_action :cache_public_action!, only: %i[tooltip]

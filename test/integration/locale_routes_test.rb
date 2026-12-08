@@ -31,7 +31,6 @@ class LocaleRoutesTest < ActionDispatch::IntegrationTest
       [:get, "/hu/health-check"],
       [:get, "/hu/site.webmanifest"],
       [:get, "/hu/avatars/1/2"],
-      [:get, "/hu/test-runners/jq/latest.json"],
       [:get, "/hu/perks/1/claim"],
       [:get, "/hu/oauth/authorize"],
       [:get, "/hu/404"]

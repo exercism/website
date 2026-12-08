@@ -131,13 +131,9 @@ export default ({
   hasAvailableMentoringSlot,
   features = { theme: false },
   localTestRunner,
-  experimental = false,
-  clientSideTests = false,
+  clientSideTests: runsClientSide = false,
 }: Props): JSX.Element => {
   const { t } = useAppTranslation('components/Editor.tsx')
-  // The experimental editor runs everything in the browser; the student
-  // editor only does so on the tracks the server has opted in.
-  const runsClientSide = experimental || clientSideTests
   const editorRef = useRef<FileEditorHandle>(undefined)
   const runTestsButtonRef = useRef<HTMLButtonElement>(null)
   const submitButtonRef = useRef<HTMLButtonElement>(null)
@@ -189,32 +185,6 @@ export default ({
     testRunStatus === TestRunStatus.TIMEOUT ||
     testRunStatus === TestRunStatus.CANCELLED
   const queryClient = useQueryClient()
-
-  // Get whatever this track needs to run tests in the browser on its way while
-  // the student reads the exercise, rather than after they ask for a run. For
-  // the kernel-based tracks that is several megabytes to fetch and unpack, so
-  // it is the difference between a run starting immediately and a run starting
-  // after a visible pause.
-  useEffect(() => {
-    if (!runsClientSide) return
-
-    let released = false
-
-    import('./editor/ClientSideTestRunner/generalTestRunner')
-      .then(({ prefetch }) => {
-        if (!released) prefetch(track.slug)
-      })
-      .catch(() => {
-        // Best effort: a failure here just means the first run does the work.
-      })
-
-    return () => {
-      released = true
-      import('./editor/ClientSideTestRunner/generalTestRunner')
-        .then(({ release }) => release())
-        .catch(() => {})
-    }
-  }, [runsClientSide, track.slug])
 
   useEffect(() => {
     if (
@@ -491,7 +461,7 @@ export default ({
       return
     }
 
-    // Stops the kernel if the run is in this tab; a no-op for server-side runs.
+    // Stops the run if it is in this tab; a no-op for server-side runs.
     clientSideRun.current?.abort()
 
     removeSubmission(submission.uuid)

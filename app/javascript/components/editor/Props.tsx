@@ -86,17 +86,8 @@ export type Props = {
   timeout?: number
   insider: boolean
   /**
-   * Opt this editor in to features that are not ready for students yet.
-   *
-   * False everywhere but the maintainers' page that exists to exercise them, so
-   * a change behind this flag can ship without touching the normal editor.
-   */
-  experimental?: boolean
-  /**
    * Run tests in the browser instead of on the server. Set by
-   * Track#runs_tests_in_browser?: JavaScript uses its own runner, and the
-   * tracks in Track::CLIENT_SIDE_TEST_RUNNER_SLUGS use the wasm kernel (the
-   * page is cross-origin isolated for those, which the kernel needs).
+   * Track#runs_tests_in_browser?, which is true for JavaScript.
    */
   clientSideTests?: boolean
   defaultSubmissions: Submission[]

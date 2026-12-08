@@ -29,19 +29,10 @@ class TrackTest < ActiveSupport::TestCase
     assert_equal track.slug, track.to_param
   end
 
-  test "client_side_test_runner?" do
-    assert create(:track, slug: "cpp").client_side_test_runner?
-    refute create(:track, slug: "ruby").client_side_test_runner?
-  end
-
   test "runs_tests_in_browser?" do
     assert create(:track, slug: "javascript").runs_tests_in_browser?
-    assert create(:track, slug: "jq").runs_tests_in_browser?
+    refute create(:track, slug: "jq").runs_tests_in_browser?
     refute create(:track, slug: "ruby").runs_tests_in_browser?
-  end
-
-  test "javascript runs its tests in the browser without being on the kernel list" do
-    refute create(:track, slug: "javascript").client_side_test_runner?
   end
 
   test "highlightjs_language uses slug if nil" do

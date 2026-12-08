@@ -1,9 +1,8 @@
 import { File } from '../../types'
 import { runTests } from './clientSideRunner'
-import { AbortedRunError } from './kernel/errors'
+import { AbortedRunError } from './errors'
 import { OutputInterface } from './types'
 
-export { prefetch, release } from './clientSideRunner'
 export type { OutputInterface } from './types'
 
 type FileMap = Record<string, string>

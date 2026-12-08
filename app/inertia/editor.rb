@@ -1,5 +1,4 @@
-# The exercise editor (pages/Tracks/Exercises/Edit.tsx), for the student
-# editor and the maintainers' experimental editor. The server renders a
+# The exercise editor (pages/Tracks/Exercises/Edit.tsx). The server renders a
 # skeleton of the editor, which the browser shows while the editor's
 # JavaScript loads.
 class Inertia::Editor < Inertia::Page
@@ -8,15 +7,10 @@ class Inertia::Editor < Inertia::Page
   access :private
   without_site_chrome
 
-  # experimental opts this editor in to features that are not ready for
-  # students. It is false for the real editor, and true only on the
-  # maintainers' page that exists to try them - so work behind the flag can
-  # ship without touching what students use.
-  def initialize(solution, experimental: false)
+  def initialize(solution)
     super()
 
     @solution = solution
-    @experimental = experimental
   end
 
   def props
@@ -24,7 +18,6 @@ class Inertia::Editor < Inertia::Page
       default_submissions: submissions,
       default_files: SerializeEditorFiles.(solution.files_for_editor),
       insider: solution.user.insider?,
-      experimental:,
       client_side_tests: track.runs_tests_in_browser?,
       assistant_chat:,
       default_settings: {
@@ -95,7 +88,7 @@ class Inertia::Editor < Inertia::Page
   end
 
   private
-  attr_reader :solution, :experimental
+  attr_reader :solution
 
   delegate :exercise, to: :solution
 
@@ -120,7 +113,7 @@ class Inertia::Editor < Inertia::Page
   end
 
   def local_test_runner
-    Solution::GenerateTestRunConfig.(solution, experimental:)
+    Solution::GenerateTestRunConfig.(solution)
   end
 
   def mark_video_as_seen_endpoint
@@ -176,15 +169,6 @@ class Inertia::Editor < Inertia::Page
       recaptcha_site_key: ENV.fetch('RECAPTCHA_SITE_KEY', Exercism.secrets.recaptcha_site_key),
       links: {
         insiders: Exercism::Routes.insiders_url,
-        # For when the form can't render inline (the editor is cross-origin
-        # isolated on some tracks): join on its own page, then come back here.
-        # Back to the assistant tab, which is where they were: Editor.tsx
-        # reads the tab off the hash.
-        # The trigger joins the join page's checkout up with this upsell.
-        join: Exercism::Routes.join_insiders_url(
-          return_to: "#{Exercism::Routes.edit_track_exercise_path(track, exercise)}#assistant",
-          trigger: "assistant_upsell_modal"
-        ),
         payment_pending: Exercism::Routes.payment_pending_insiders_url
       }
     }

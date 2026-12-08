@@ -8,8 +8,6 @@ let capturedSignal: AbortSignal | undefined
 jest.mock(
   '../../../../../app/javascript/components/editor/ClientSideTestRunner/generalTestRunner',
   () => ({
-    prefetch: jest.fn(),
-    release: jest.fn(),
     runTestsClientSide: jest.fn(({ signal }: { signal?: AbortSignal }) => {
       capturedSignal = signal
       return new Promise(() => {})
@@ -31,7 +29,7 @@ beforeEach(() => {
 })
 
 test('cancelling a client-side run aborts it', async () => {
-  render(<Editor {...buildEditor()} experimental={true} />)
+  render(<Editor {...buildEditor()} clientSideTests={true} />)
 
   userEvent.click(screen.getByRole('button', { name: 'Run Tests' }))
 

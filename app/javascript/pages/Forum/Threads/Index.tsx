@@ -81,7 +81,7 @@ export default function Index({
         <div className={styles.top}>
           <div className={styles.title}>
             <h1 className={styles.heading}>
-              {headingFor(category, categories, track, trackList, exercise)}
+              {headingFor(category, parent, track, trackList, exercise)}
             </h1>
             {category && (
               <CategoryWatchToggle
@@ -154,14 +154,11 @@ export default function Index({
 // "Bugs, problems and questions › Translation › Ruby › Bob", for the list as filtered.
 function headingFor(
   category: ForumCategory | null,
-  categories: ForumCategory[],
+  parent: ForumCategory | null,
   track: string | null,
   tracks: ForumTrack[],
   exercise: ForumExercise | null
 ): string {
-  const parent = category?.parentId
-    ? categories.find((c) => c.id === category.parentId)
-    : null
   const parts = [parent?.name, category?.name ?? 'All threads']
   if (track) {
     parts.push(

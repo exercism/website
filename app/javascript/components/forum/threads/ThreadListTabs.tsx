@@ -6,7 +6,7 @@ import type {
 import { ThreadListLink } from './ThreadListLink'
 import styles from './ThreadListTabs.module.css'
 
-export type ThreadListTab = ThreadOrder | PersonalThreadFilter
+type ThreadListTab = ThreadOrder | PersonalThreadFilter
 
 interface ThreadListTabsProps {
   active: ThreadListTab

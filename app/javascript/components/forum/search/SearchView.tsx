@@ -17,7 +17,7 @@ export function SearchView({
   query,
 }: SearchIndexProps) {
   return (
-    <div className={styles.page}>
+    <div>
       <PageHeading title="Search the forum" />
       <SearchForm categories={categories} tracks={tracks} query={query} />
       {results === null && (

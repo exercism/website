@@ -13,14 +13,3 @@
     color: var(--textColor1);
     line-height: 1.25;
 }
-
-.description {
-    margin-top: 6px;
-    color: var(--textColor5);
-    max-width: 640px;
-}
-
-.actions {
-    display: flex;
-    gap: 8px;
-}

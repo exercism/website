@@ -245,12 +245,12 @@ Deleting works as it does on Discourse. Deleting sets `deleted_at`, which is nev
 
 When a user resets or deletes their account, `User::ResetAccount` calls `Forum::ResetUser` (and `User::DestroyAccount` runs `User::ResetAccount` first). It follows how mentoring handles a deleted user, so the conversations still make sense:
 
-- Their threads, posts and post revisions move to the ghost user (`User::GHOST_USER_ID`), and so does `last_post_user_id` on any thread where they posted last. Other people's likes on those posts stay.
+- Their threads, posts and post revisions move to the ghost user (`User::GHOST_USER_ID`), and so do `last_post_user_id` on any thread where they posted last and `resolution_marked_by_id` on any answer they marked. The People column of each thread they posted in is worked out again. Other people's likes on those posts stay.
 - Their likes are deleted, and each liked post's `likes_count` goes down by one. A thread's `likes_count` goes down only for likes on posts that aren't deleted, because `Forum::Post::Delete` already took a deleted post's likes off its thread.
 - Their thread readings, thread watches, category watches and drafts are deleted.
 - Their uploads are destroyed one by one, so Active Storage purges each stored file in a job. Images from those uploads will stop loading in the posts that embed them, the ghost user's posts included.
 
-Every forum table that refers to a user has a foreign key with no `on_delete`. If a new one is added, `Forum::ResetUser` must clear it too, or deleting an account will fail. `test/commands/forum/reset_user_test.rb` runs a user with every kind of forum data through both commands.
+Most forum foreign keys to users have no `on_delete`. If a new one is added, `Forum::ResetUser` must clear it too, or deleting an account will fail. `test/commands/forum/reset_user_test.rb` runs a user with every kind of forum data through both commands.
 
 ## Head tags
 

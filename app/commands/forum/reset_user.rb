@@ -10,6 +10,7 @@ class Forum::ResetUser
   def call
     remove_likes!
     move_content_to_ghost!
+    update_participants!
     delete_personal_records!
     destroy_uploads!
   end
@@ -31,8 +32,14 @@ class Forum::ResetUser
   def move_content_to_ghost!
     Forum::Thread.where(user_id: user.id).update_all(user_id: User::GHOST_USER_ID)
     Forum::Thread.where(last_post_user_id: user.id).update_all(last_post_user_id: User::GHOST_USER_ID)
+    Forum::Thread.where(resolution_marked_by_id: user.id).update_all(resolution_marked_by_id: User::GHOST_USER_ID)
     Forum::Post.where(user_id: user.id).update_all(user_id: User::GHOST_USER_ID)
     Forum::PostRevision.where(user_id: user.id).update_all(user_id: User::GHOST_USER_ID)
+  end
+
+  # Their posts are now the ghost user's, so the People columns change.
+  def update_participants!
+    Forum::Thread.where("? = ANY(participant_ids)", user.id).find_each { |thread| Forum::Thread::UpdatePosters.(thread) }
   end
 
   def delete_personal_records!

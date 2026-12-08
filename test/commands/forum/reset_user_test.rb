@@ -60,6 +60,8 @@ class Forum::ResetUserTest < ActiveSupport::TestCase
     Forum::Post::Like.(@own_first_post, @other)
     Forum::Post::Delete.(@deleted_post)
 
+    Forum::Thread::MarkResolution.(@others_thread, @reply_in_others_thread, @user)
+
     Forum::Thread::Watch.(@others_thread, @user)
     Forum::Category::Watch.(category, @user)
     Forum::Category::Watch.(category, @other)
@@ -84,6 +86,9 @@ class Forum::ResetUserTest < ActiveSupport::TestCase
     assert_equal @other.id, @others_thread.last_post_user_id
     assert_equal 0, @others_thread.likes_count
     assert_equal @ghost.id, @reply_in_others_thread.reload.user_id
+    assert_equal @ghost.id, @others_thread.resolution_marked_by_id
+    assert_equal [@other.id, @ghost.id], @others_thread.participant_ids
+    assert_equal [@ghost.id, @other.id], @own_thread.participant_ids
     assert_equal 0, @others_first_post.reload.likes_count
     assert_equal 0, @deleted_post.reload.likes_count
 

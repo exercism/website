@@ -47,7 +47,7 @@ export function ThreadRow({ thread, state }: ThreadRowProps) {
                 <PinIcon />
               </span>
             )}
-            {thread.isClosed && <span className={styles.flag}>Closed</span>}
+            {thread.isClosed && <span className={styles.closed}>Closed</span>}
             <span className={styles.title}>{thread.title}</span>
             <ThreadStateMarker state={state} />
           </div>

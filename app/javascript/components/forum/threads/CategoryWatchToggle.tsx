@@ -4,12 +4,11 @@ import type {
   ForumCategory,
 } from '@/components/forum/types'
 import { useWatchCategory } from '@/hooks/forum/use-watch-category'
-import { WatchSwitch } from '../common/WatchSwitch'
-import styles from './CategoryWatchToggle.module.css'
+import { WatchButton } from '../common/WatchButton'
 
-// The "Watch this category" switch, in the listed category's card. Watching a
-// category covers all its areas, so an area of a watched category shows that
-// in place of the switch.
+// The eye button that watches the listed category. Watching a
+// category covers all its areas, so an area of a watched category has the button
+// on and locked.
 export function CategoryWatchToggle({
   category,
   parent,
@@ -22,23 +21,34 @@ export function CategoryWatchToggle({
   const isWatching = viewerState?.isWatching ?? false
   const { busy, toggle } = useWatchCategory(category.id, isWatching)
 
+  const kind = parent ? 'area' : 'category'
+
   if (parent && viewerState?.isWatchingParent) {
     return (
-      <p className={styles.covered}>
-        You&apos;re watching every area of {parent.name}.
-      </p>
+      <WatchButton
+        label={`Watch this ${kind}`}
+        watching={`Watching ${kind}`}
+        tip={`You're watching every area of ${parent.name}`}
+        isWatching
+        busy={false}
+        locked
+        onToggle={toggle}
+      />
     )
   }
 
   return (
-    <div className={styles.toggle}>
-      <WatchSwitch
-        label={parent ? 'Watch this area' : 'Watch this category'}
-        isWatching={isWatching}
-        busy={busy}
-        onToggle={toggle}
-        className={styles.switch}
-      />
-    </div>
+    <WatchButton
+      label={`Watch this ${kind}`}
+      watching={`Watching ${kind}`}
+      tip={
+        isWatching
+          ? `You are watching this ${kind}. Click to unwatch.`
+          : `You aren't watching this ${kind}. Click to watch.`
+      }
+      isWatching={isWatching}
+      busy={busy}
+      onToggle={toggle}
+    />
   )
 }

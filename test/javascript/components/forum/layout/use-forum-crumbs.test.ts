@@ -43,7 +43,7 @@ describe('useForumCrumbs', () => {
     const { result } = renderHook(() => useForumCrumbs())
 
     expect(labels(result.current)).toEqual([
-      'Forum',
+      'Community Forum',
       'Building Exercism',
       'Tooling',
       'Ruby',
@@ -72,7 +72,7 @@ describe('useForumCrumbs', () => {
     const { result } = renderHook(() => useForumCrumbs())
 
     expect(labels(result.current)).toEqual([
-      'Forum',
+      'Community Forum',
       'Building Exercism',
       'Tooling',
     ])
@@ -95,7 +95,7 @@ describe('useForumCrumbs', () => {
     rerender()
 
     expect(labels(result.current)).toEqual([
-      'Forum',
+      'Community Forum',
       'Building Exercism',
       'Tooling',
     ])

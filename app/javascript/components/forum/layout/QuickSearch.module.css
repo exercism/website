@@ -2,52 +2,86 @@
     position: relative;
     flex: 1;
     min-width: 0;
-    max-width: 420px;
+    max-width: 470px;
+}
 
-    input[type="search"] {
-        width: 100%;
-        height: var(--search-height);
-        padding-block: 0;
-        padding-inline: 42px 40px;
+/* The icon, where the search is kept to, the text and the buttons, in one box. */
+.box {
+    display: flex;
+    align-items: center;
+    height: var(--search-height);
+    padding-inline: 14px 6px;
+    border: 1px solid var(--borderColor7);
+    border-radius: 10px;
+    background: var(--backgroundColorA);
+    font-size: var(--search-font-size);
+
+    &:has(input:focus) {
+        border-color: var(--colorPurpleToBrightPurple);
+        box-shadow: 0 0 0 3px var(--c-prominent-link-bg);
+    }
+
+    /* "Search in this thread:", which a phone has no room for. */
+    label {
+        display: none;
+        flex-shrink: 0;
+        max-width: 60%;
+        margin-inline-end: 6px;
+        font-weight: 500;
+        /* Room for the tails of letters such as g. */
+        line-height: 1.6;
+        white-space: nowrap;
+        color: var(--textColor1);
+        cursor: text;
+
+        span {
+            min-width: 0;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        @media (min-width: 720px) {
+            display: flex;
+        }
+    }
+
+    /* The classes are repeated to win over the site's input styles. */
+    &.box.box input {
+        flex: 1;
+        min-width: 0;
+        height: 100%;
+        padding: 0;
         appearance: none;
-        background: var(--backgroundColorA);
-        border: 1px solid var(--borderColor7);
-        border-radius: 10px;
+        border: 0;
+        background: none;
         box-shadow: none;
-        font-size: var(--search-font-size);
+        font-size: inherit;
 
         /* The box has its own clear button, beside the filters icon. */
         &::-webkit-search-cancel-button {
             display: none;
         }
+    }
 
-        &:not(:placeholder-shown) {
-            padding-inline-end: 68px;
-        }
-
-        &:focus {
-            border-color: var(--colorPurpleToBrightPurple);
-            box-shadow: 0 0 0 3px var(--c-prominent-link-bg);
+    @media (min-width: 720px) {
+        input::placeholder {
+            color: transparent !important;
         }
     }
 }
 
 .searchIcon {
-    position: absolute;
-    inset-block: 0;
-    inset-inline-start: 14px;
+    flex-shrink: 0;
     width: 18px;
     height: 18px;
-    margin-block: auto;
+    margin-inline-end: 10px;
     color: var(--textColor6);
     pointer-events: none;
 }
 
 /* Clear, when there is text, and the filters, at the end of the box. */
 .buttons {
-    position: absolute;
-    inset-block: 0;
-    inset-inline-end: 6px;
+    flex-shrink: 0;
     display: flex;
     align-items: center;
 
@@ -142,11 +176,13 @@
     margin-inline-start: auto;
 }
 
+/* First in the dropdown, above the places to search in. */
 .none {
-    padding: 10px 14px;
-    border-top: 1px solid var(--borderColor7);
+    padding: 12px 14px;
+    background: var(--forum-disabled);
     font-size: 14px;
-    color: var(--textColor6);
+    font-weight: 600;
+    color: var(--textColor5);
 }
 
 .list li {
@@ -155,7 +191,7 @@
     gap: 2px;
     padding: 8px 14px;
     cursor: pointer;
-    font-size: 15px;
+    font-size: 14px;
     color: var(--textColor2);
 
     &:hover,

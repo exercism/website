@@ -3,6 +3,11 @@
     padding-bottom: 64px;
 }
 
+/* The site leaves 200px above its footer. The forum has its own space there. */
+:global(body):has(.main) :global(#site-footer) {
+    margin-top: 0;
+}
+
 /* A row across the page with a line under it, like the breadcrumbs on track and exercise
    pages. */
 .crumbs {
@@ -27,20 +32,43 @@
 
 .actions {
     @media (min-width: 720px) {
-        flex: 0 1 640px;
+        flex: 0 1 690px;
         justify-content: flex-end;
     }
 }
 
-/* The thread list has the forum's name in place of the trail. */
+/* The thread list has the forum's name in place of the trail, a little
+   larger than the trail's first link. */
 .name {
-    font-size: 16px;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 18px;
     font-weight: 600;
     line-height: 1.5;
     white-space: nowrap;
     color: var(--textColor1);
 
+    svg {
+        width: 20px;
+        height: 20px;
+        color: var(--colorPurpleToBrightPurple);
+    }
+
     &:hover {
         color: var(--colorPurpleToBrightPurple);
     }
+}
+
+/* A popup, in the style of the dialogs. They repeat the class to win over
+   react-hot-toast's own styles. */
+.toast.toast.toast {
+    padding: 8px 12px;
+    border: 1px solid var(--borderColor7);
+    border-radius: 12px;
+    background: var(--backgroundColorA);
+    box-shadow: 0 12px 32px rgba(79, 72, 160, 0.18);
+    font-size: 15px;
+    font-weight: 500;
+    color: var(--textColor1);
 }

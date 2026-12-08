@@ -17,10 +17,9 @@ interface ThreadRowProps {
   thread: ForumThreadSummary
   // Undefined for a signed-out visitor.
   state?: ThreadState
-  showCategory: boolean
 }
 
-export function ThreadRow({ thread, state, showCategory }: ThreadRowProps) {
+export function ThreadRow({ thread, state }: ThreadRowProps) {
   const replies = Math.max(thread.postsCount - 1, 0)
   const author = userOrDeleted(thread.author)
   const lastPoster = thread.lastPoster ?? author
@@ -50,9 +49,9 @@ export function ThreadRow({ thread, state, showCategory }: ThreadRowProps) {
           <ThreadStateMarker thread={thread} state={state} />
         </div>
         <div className={styles.meta}>
-          {showCategory && <CategoryLabel category={thread.category} />}
+          <CategoryLabel category={thread.category} />
           <TrackLabel track={thread.track} />
-          <StatusTag isSolved={thread.isResolved} />
+          {thread.isResolved && <StatusTag isSolved />}
           <span className={styles.author}>Started by {author.handle}</span>
         </div>
       </div>

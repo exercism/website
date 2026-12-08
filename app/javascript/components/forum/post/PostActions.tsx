@@ -1,14 +1,17 @@
-import React, { useState } from 'react'
+import React from 'react'
 import type {
   ForumPost,
   ForumThread,
   ThreadViewerState,
 } from '@/components/forum/types'
 import { useAnswerToggle } from '@/hooks/forum/use-answer-toggle'
+import { openReplyDock } from '@/hooks/forum/use-reply-dock'
+import { useViewer } from '@/hooks/forum/use-viewer'
 import { userOrDeleted } from '@/utils/forum/users'
-import { EditPostModal } from '../composer/EditPostModal'
+import { preloadMarkdownEditor } from '../composer/MarkdownEditor'
 import { PencilIcon, ReplyIcon, SquareTickIcon } from '../icons'
 import { ReplyLink } from '../thread/ReplyLink'
+import { ActionTip } from '../common/ActionTip'
 import { CopyLinkButton } from './CopyLinkButton'
 import { DeletePostButton } from './DeletePostButton'
 import { FlagButton } from './FlagButton'
@@ -19,12 +22,24 @@ interface PostActionsProps {
   post: ForumPost
   thread: ForumThread
   viewerState: ThreadViewerState | null
+  // The post was just unmarked as the answer.
+  answerUnmarked?: boolean
 }
 
-export function PostActions({ post, thread, viewerState }: PostActionsProps) {
-  const [editing, setEditing] = useState(false)
+export function PostActions({
+  post,
+  thread,
+  viewerState,
+  answerUnmarked = false,
+}: PostActionsProps) {
   const { busy, toggle } = useAnswerToggle(post, thread)
 
+  const threadRef = {
+    id: thread.id,
+    slug: thread.slug,
+    title: thread.title,
+    author: thread.author,
+  }
   const isOpeningPost = post.number === 1
   const canEdit = viewerState?.editablePostIds.includes(post.id) ?? false
   const canDelete = viewerState?.deletablePostIds.includes(post.id) ?? false
@@ -35,6 +50,13 @@ export function PostActions({ post, thread, viewerState }: PostActionsProps) {
     !post.isResolution &&
     !post.isDeleted &&
     !thread.isDeleted
+  // Signed-out visitors see the button, and it takes them to sign in. Nobody can
+  // flag their own post.
+  const viewer = useViewer()
+  const isOwnPost =
+    viewer !== null &&
+    post.author?.handle.toLowerCase() === viewer.handle.toLowerCase()
+  const canFlag = !isOwnPost && (viewerState?.canReport ?? true)
   const canReply =
     (viewerState?.canReply ?? (!thread.isClosed && !thread.isDeleted)) &&
     !post.isDeleted
@@ -42,39 +64,53 @@ export function PostActions({ post, thread, viewerState }: PostActionsProps) {
   return (
     <div className={styles.actions}>
       {canMarkResolution && (
-        <button
-          type="button"
-          className={`${styles.action} ${styles.iconOnly} ${styles.answer}`}
-          title="Mark as the answer"
-          aria-label="Mark as the answer"
-          onClick={toggle}
-          disabled={busy}
-        >
-          <SquareTickIcon className={styles.answerIcon} />
-        </button>
-      )}
-      {canEdit && (
-        <>
+        <ActionTip label="Mark as the answer">
           <button
             type="button"
-            className={styles.action}
-            onClick={() => setEditing(true)}
+            className={`${styles.action} ${styles.iconOnly} ${styles.answer} ${
+              answerUnmarked ? styles.justUnmarked : ''
+            }`}
+            aria-label="Mark as the answer"
+            onClick={toggle}
+            disabled={busy}
+          >
+            <SquareTickIcon className={styles.answerIcon} />
+          </button>
+        </ActionTip>
+      )}
+      {canEdit && (
+        <ActionTip label="Edit">
+          <button
+            type="button"
+            className={`${styles.action} ${styles.iconOnly}`}
+            aria-label="Edit"
+            onPointerEnter={preloadMarkdownEditor}
+            onClick={() =>
+              openReplyDock({
+                thread: threadRef,
+                edit: {
+                  id: post.id,
+                  number: post.number,
+                  initialMarkdown: post.contentMarkdown,
+                },
+              })
+            }
           >
             <PencilIcon className={styles.icon} />
-            Edit
           </button>
-          <EditPostModal
-            post={post}
-            thread={thread}
-            open={editing}
-            onClose={() => setEditing(false)}
-          />
-        </>
+        </ActionTip>
       )}
       {canDelete && <DeletePostButton post={post} thread={thread} />}
       {!post.isDeleted && (
         <>
-          <FlagButton />
+          {canFlag && (
+            <FlagButton
+              post={post}
+              isReported={
+                viewerState?.reportedPostIds?.includes(post.id) ?? false
+              }
+            />
+          )}
           <CopyLinkButton post={post} thread={thread} />
         </>
       )}
@@ -85,12 +121,7 @@ export function PostActions({ post, thread, viewerState }: PostActionsProps) {
       {canReply && (
         <ReplyLink
           target={{
-            thread: {
-              id: thread.id,
-              slug: thread.slug,
-              title: thread.title,
-              author: thread.author,
-            },
+            thread: threadRef,
             replyTo: isOpeningPost
               ? undefined
               : {

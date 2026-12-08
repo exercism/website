@@ -1,6 +1,7 @@
 import React from 'react'
 import { SingleSelect } from '@/components/common/SingleSelect'
 import type { ForumCategory } from '@/components/forum/types'
+import { categoryToneClass } from '../categories/category-tone'
 import fields from './Fields.module.css'
 
 export interface SelectChoice<V> {
@@ -8,6 +9,10 @@ export interface SelectChoice<V> {
   label: string
   // An area under its category, indented in the list.
   nested?: boolean
+  // What the closed dropdown says, if it isn't the label.
+  selectedLabel?: string
+  // Sets the colour of a category's square. Other choices have no square.
+  toneClass?: string
 }
 
 interface ForumSelectProps<V> {
@@ -48,28 +53,48 @@ export function ForumSelect<V>({
 }
 
 function Selected<V>({ option }: { option: SelectChoice<V> }) {
-  return <div className="track-title">{option.label}</div>
+  return (
+    <>
+      {option.toneClass && (
+        <span className={`${fields.square} ${option.toneClass}`} />
+      )}
+      <div className="track-title">{option.selectedLabel ?? option.label}</div>
+    </>
+  )
 }
 
 function Option<V>({ option }: { option: SelectChoice<V> }) {
   return (
-    <div className={`title ${option.nested ? fields.nested : ''}`}>
+    <div
+      className={`title ${option.nested ? fields.nested : ''} ${
+        option.toneClass && !option.nested ? fields.category : ''
+      }`}
+    >
+      {option.toneClass && !option.nested && (
+        <span className={`${fields.square} ${option.toneClass}`} />
+      )}
       {option.label}
     </div>
   )
 }
 
-// The categories as choices, each area under its category.
+// The categories as choices, each with its colour, and its areas under it.
 export function categoryChoices<V>(
   categories: ForumCategory[],
   valueOf: (category: ForumCategory) => V
 ): SelectChoice<V>[] {
   return categories.flatMap((category) => [
-    { value: valueOf(category), label: category.name },
+    {
+      value: valueOf(category),
+      label: category.name,
+      toneClass: categoryToneClass(category),
+    },
     ...(category.subcategories ?? []).map((area) => ({
       value: valueOf(area),
       label: area.name,
       nested: true,
+      selectedLabel: `${category.name} › ${area.name}`,
+      toneClass: categoryToneClass(category),
     })),
   ])
 }

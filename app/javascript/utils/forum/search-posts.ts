@@ -1,5 +1,6 @@
 import type { ForumPost } from '@/components/forum/types'
 import { excerptFromHtml } from './excerpt'
+import { isHiddenPost } from './hidden-post'
 import { userOrDeleted } from './users'
 
 const CONTEXT = 30
@@ -19,7 +20,7 @@ export function searchPosts(posts: ForumPost[], search: string): PostMatch[] {
     return []
   }
   return posts.flatMap((post) => {
-    if (post.isDeleted) {
+    if (post.isDeleted || isHiddenPost(post)) {
       return []
     }
     const { handle } = userOrDeleted(post.author)

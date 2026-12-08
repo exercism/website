@@ -19,8 +19,8 @@
         gap: 24px;
         padding: 14px 24px 10px;
         border-bottom: 2px solid var(--borderColor7);
-        font-size: 14px;
-        font-weight: 600;
+        font-size: 13px;
+        font-weight: 500;
         color: var(--textColor6);
     }
 }

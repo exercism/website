@@ -42,6 +42,8 @@
     }
 
     :global(.c-single-select) > button > :global(.value) {
+        display: flex;
+        align-items: center;
         flex: 1;
         min-width: 0;
         overflow: hidden;
@@ -70,15 +72,54 @@
     }
 }
 
-/* An area, under its category. */
+/* A category's colour, as on the threads' tags. */
+.square {
+    flex-shrink: 0;
+    width: 10px;
+    height: 10px;
+    margin-inline-end: 8px;
+    border-radius: 2px;
+    background: var(--tone);
+}
+
+.category {
+    display: flex;
+    align-items: baseline;
+    font-weight: 500 !important;
+    color: var(--textColor1);
+}
+
+/* An area, under its category. A line down from the category's square joins them,
+   so the rows are closer together. */
 .nested {
-    padding-inline-start: 20px;
+    position: relative;
+    padding-inline-start: 18px;
+    color: var(--textColor6);
+
+    &::before {
+        content: "";
+        position: absolute;
+        inset-block: -6px;
+        inset-inline-start: 4px;
+        width: 2px;
+        background: var(--borderColor7);
+    }
+}
+
+.picker :global(.c-single-select .row):has(.nested) {
+    min-height: 32px;
+}
+
+/* The chosen one. */
+.picker :global(.c-single-select input:checked + .row) .category,
+.picker :global(.c-single-select input:checked + .row) .nested {
+    color: var(--colorPurpleToBrightPurple);
 }
 
 /*
- * For dropdowns inside a card (the category cards and the box beside a thread).
- * The site's dropdown is sized for a toolbar (48px, with 16px text), which is
- * larger than the card's own text. The site's rules for the icons and rows are
+ * For dropdowns inside a card (the category cards and the box beside a thread)
+ * or a form (the composer and the search filters). The site's dropdown is sized
+ * for a toolbar (48px, with 16px text), which is larger than the text around it. The site's rules for the icons and rows are
  * very specific, so these need !important.
  */
 .compact {

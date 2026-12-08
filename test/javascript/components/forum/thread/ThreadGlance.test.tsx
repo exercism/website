@@ -249,7 +249,7 @@ describe('ThreadGlance', () => {
       ;(updateThreadKeys as jest.Mock).mockResolvedValue({ thread: thread() })
       renderModerator()
 
-      chooseTrack(/General/)
+      chooseTrack(/No track/)
 
       await waitFor(() =>
         expect(updateThreadKeys).toHaveBeenCalledWith(7, { trackSlug: null })

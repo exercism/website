@@ -26,9 +26,9 @@ describe('WatchToggle', () => {
     ;(unwatchThread as jest.Mock).mockResolvedValue(false)
     render(<WatchToggle threadId={7} isWatching />)
 
-    expect(screen.getByRole('switch')).toBeChecked()
+    expect(screen.getByRole('button')).toHaveAttribute('aria-pressed', 'true')
 
-    fireEvent.click(screen.getByRole('switch', { name: 'Watch this thread' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Watch this thread' }))
 
     await waitFor(() =>
       expect(mockPageUpdates.watchChanged).toHaveBeenCalledWith(7, false)
@@ -39,7 +39,7 @@ describe('WatchToggle', () => {
     ;(useViewer as jest.Mock).mockReturnValue(null)
     render(<WatchToggle threadId={7} isWatching={false} />)
 
-    fireEvent.click(screen.getByRole('switch', { name: 'Watch this thread' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Watch this thread' }))
 
     expect(goToSignIn).toHaveBeenCalled()
   })

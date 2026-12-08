@@ -28,7 +28,7 @@ interface ThreadFiltersProps {
   // The category being listed: a top-level category, a subcategory (an area),
   // or null for all threads.
   category: ForumCategory | null
-  counts: ThreadCounts
+  counts: ThreadCounts | null
   tracks: ForumTrackOption[]
   track: string | null
   // The exercise's slug, when the list is of one exercise's threads.
@@ -37,8 +37,6 @@ interface ThreadFiltersProps {
   status: ThreadStatus | null
   order: ThreadOrder
   filter: PersonalThreadFilter | null
-  // Shown at the bottom of the selected category's card: the Watch switch.
-  selectedExtra?: React.ReactNode
 }
 
 // The cards on the left of the thread list. Choosing a category goes to its
@@ -55,7 +53,6 @@ export function ThreadFilters({
   status,
   order,
   filter,
-  selectedExtra,
 }: ThreadFiltersProps) {
   const [open, setOpen] = useState(false)
   const selectedTop = category?.parentId
@@ -83,7 +80,7 @@ export function ThreadFilters({
           href={threadListPath(kept)}
           name="All threads"
           description="Everything, newest activity first."
-          count={counts.all}
+          count={counts?.all}
           current={category === null}
           kind="all"
         />
@@ -96,9 +93,7 @@ export function ThreadFilters({
               href={threadListPath({ ...kept, category: cat })}
               name={cat.name}
               description={cat.description}
-              count={
-                counts.categories.find(({ id }) => id === cat.id)?.count ?? 0
-              }
+              count={counts?.categories.find(({ id }) => id === cat.id)?.count}
               current={isSelected}
               kind={categoryKind(cat)}
             >
@@ -138,7 +133,6 @@ export function ThreadFilters({
                   />
                 </div>
               )}
-              {isSelected && selectedExtra}
             </Card>
           )
         })}
@@ -151,7 +145,8 @@ interface CardProps {
   href: string
   name: string
   description?: string | null
-  count: number
+  // The threads that wait for the user. Nothing shows for none.
+  count?: number
   current: boolean
   // Picks the icon and colour. "all" is All threads.
   kind: CategoryKind | 'all'
@@ -186,7 +181,12 @@ function Card({
         <span className={styles.cardText}>
           <span className={styles.cardHead}>
             <span className={styles.name}>{name}</span>
-            <span className={styles.count}>{count}</span>
+            {!!count && (
+              <span className={styles.count}>
+                {count}
+                <span className="sr-only"> unread or new</span>
+              </span>
+            )}
           </span>
           {description && (
             <span className={styles.description}>{description}</span>

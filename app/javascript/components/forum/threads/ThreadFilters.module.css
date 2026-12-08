@@ -119,23 +119,20 @@
     text-wrap: balance;
 }
 
+/* Light, because each thread's unread count is solid purple. */
 .count {
     flex-shrink: 0;
+    /* So that a card with a count isn't taller. */
+    margin-block: -2px;
     min-width: 24px;
     padding: 0 7px;
     border-radius: 999px;
-    background: var(--backgroundColorD);
+    background: var(--backgroundColorBtnSecondaryHover);
     font-size: 12px;
     font-weight: 600;
     line-height: 20px;
     text-align: center;
     font-variant-numeric: tabular-nums;
-    color: var(--textColor5);
-}
-
-/* Light, because the counts of new posts are solid purple. */
-.current .count {
-    background: var(--backgroundColorBtnSecondaryHover);
     color: var(--colorPurpleToBrightPurple);
 }
 

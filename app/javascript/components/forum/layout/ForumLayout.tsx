@@ -4,11 +4,20 @@ import { Toaster } from 'react-hot-toast'
 import { NewThreadModal } from '../composer/NewThreadModal'
 import { ReplyDock } from '../composer/ReplyDock'
 import { forumPath } from '@/utils/forum/urls'
+import { MessagesIcon } from '../icons'
 import { Breadcrumbs } from './Breadcrumbs'
 import { ForumActions } from './ForumActions'
 import { useForumCrumbs } from './use-forum-crumbs'
 import styles from './ForumLayout.module.css'
 import theme from './ForumTheme.module.css'
+
+// The icons are in the same green and red as the rest of the forum.
+const TOAST_OPTIONS = {
+  duration: 4000,
+  className: styles.toast,
+  success: { iconTheme: { primary: 'var(--successColor)', secondary: '#fff' } },
+  error: { iconTheme: { primary: 'var(--forum-red)', secondary: '#fff' } },
+}
 
 // Inertia keeps this mounted between forum pages, so the reply dock and what
 // is written in it stay open.
@@ -28,6 +37,7 @@ export function ForumLayout({ children }: { children: ReactNode }) {
             <Breadcrumbs crumbs={crumbs} />
           ) : (
             <Link href={forumPath()} className={styles.name}>
+              <MessagesIcon />
               Community Forum
             </Link>
           )}
@@ -40,7 +50,7 @@ export function ForumLayout({ children }: { children: ReactNode }) {
       <div className={`lg-container ${styles.main}`}>{children}</div>
       <ReplyDock />
       <NewThreadModal />
-      <Toaster position="top-center" toastOptions={{ duration: 4000 }} />
+      <Toaster position="top-center" toastOptions={TOAST_OPTIONS} />
     </div>
   )
 }

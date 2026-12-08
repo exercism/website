@@ -8,6 +8,7 @@ import {
   markResolution,
   unmarkResolution,
 } from '@/utils/forum/api'
+import { openReplyDock } from '@/hooks/forum/use-reply-dock'
 import { copyToClipboard } from '@/utils/copyToClipboard'
 import type {
   ForumPost,
@@ -34,9 +35,12 @@ jest.mock('@/utils/forum/api', () => ({
 }))
 jest.mock('@/utils/copyToClipboard', () => ({ copyToClipboard: jest.fn() }))
 jest.mock('@/utils/forum/report-error', () => ({ reportError: jest.fn() }))
-jest.mock('@/components/forum/composer/EditPostModal', () => ({
-  EditPostModal: ({ open }: { open: boolean }) =>
-    open ? <p>Editing</p> : null,
+jest.mock('@/hooks/forum/use-viewer', () => ({
+  useViewer: () => ({ handle: 'iHiD' }),
+}))
+jest.mock('@/hooks/forum/use-reply-dock', () => ({ openReplyDock: jest.fn() }))
+jest.mock('@/components/forum/composer/MarkdownEditor', () => ({
+  preloadMarkdownEditor: jest.fn(),
 }))
 jest.mock('@/components/forum/post/FlagButton', () => ({
   FlagButton: () => null,
@@ -60,6 +64,8 @@ const post = {
   id: 200,
   number: 5,
   author: { handle: 'alice' },
+  contentHtml: '<p>The text of the post</p>',
+  createdAt: '2026-12-01T09:00:00Z',
   isResolution: false,
 } as ForumPost
 const viewerState: ThreadViewerState = {
@@ -97,6 +103,7 @@ describe('PostActions', () => {
         post={{ ...post, isResolution: true }}
         thread={thread}
         canUnmark
+        justMarked={false}
       />
     )
 
@@ -124,14 +131,22 @@ describe('PostActions', () => {
     ).not.toBeInTheDocument()
   })
 
-  it('opens the editor', () => {
+  it('edits in the dock', () => {
     render(
       <PostActions post={post} thread={thread} viewerState={viewerState} />
     )
 
     fireEvent.click(screen.getByRole('button', { name: 'Edit' }))
 
-    expect(screen.getByText('Editing')).toBeInTheDocument()
+    expect(openReplyDock).toHaveBeenCalledWith(
+      expect.objectContaining({
+        edit: {
+          id: post.id,
+          number: post.number,
+          initialMarkdown: post.contentMarkdown,
+        },
+      })
+    )
   })
 
   it("leaves out what a visitor can't do", () => {
@@ -193,6 +208,7 @@ describe('PostActions', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'Delete' }))
     expect(deletePost).not.toHaveBeenCalled()
+    expect(screen.getByText('The text of the post')).toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: 'Delete post' }))
 
     expect(deletePost).toHaveBeenCalledWith(200)

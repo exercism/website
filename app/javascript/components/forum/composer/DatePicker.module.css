@@ -9,8 +9,8 @@
     padding: 12px;
     background: var(--backgroundColorA);
     border: 1px solid var(--borderColor7);
-    border-radius: 8px;
-    box-shadow: var(--box-shadow-lg);
+    border-radius: 10px;
+    box-shadow: 0 12px 32px rgba(79, 72, 160, 0.18);
 }
 
 .fields {

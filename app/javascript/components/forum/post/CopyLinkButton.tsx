@@ -3,6 +3,7 @@ import type { ForumPost, ForumThreadRef } from '@/components/forum/types'
 import { copyToClipboard } from '@/utils/copyToClipboard'
 import { threadPath } from '@/utils/forum/urls'
 import { CheckIcon, LinkIcon } from '../icons'
+import { ActionTip } from '../common/ActionTip'
 import styles from './PostActions.module.css'
 
 const COPIED_MS = 1800
@@ -34,23 +35,24 @@ export function CopyLinkButton({
   }
 
   return (
-    <button
-      type="button"
-      className={`${styles.action} ${styles.iconOnly} ${styles.copy} ${
-        copied ? styles.copied : ''
-      }`}
-      title="Copy a link to this post"
-      aria-label="Copy a link to this post"
-      onClick={copy}
-    >
-      {copied ? (
-        <CheckIcon className={styles.icon} />
-      ) : (
-        <LinkIcon className={styles.icon} />
-      )}
-      <span role="status" className={copied ? styles.copiedTip : undefined}>
-        {copied && 'Link copied!'}
-      </span>
-    </button>
+    <ActionTip label="Copy link" disabled={copied}>
+      <button
+        type="button"
+        className={`${styles.action} ${styles.iconOnly} ${styles.copy} ${
+          copied ? styles.copied : ''
+        }`}
+        aria-label="Copy a link to this post"
+        onClick={copy}
+      >
+        {copied ? (
+          <CheckIcon className={styles.icon} />
+        ) : (
+          <LinkIcon className={styles.icon} />
+        )}
+        <span role="status" className={copied ? styles.copiedTip : undefined}>
+          {copied && 'Link copied!'}
+        </span>
+      </button>
+    </ActionTip>
   )
 }

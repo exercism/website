@@ -6,6 +6,7 @@ import { deletePost, deleteThread, ForumRequestError } from '@/utils/forum/api'
 import { reportError } from '@/utils/forum/report-error'
 import { DeleteModal } from '../common/DeleteModal'
 import { TrashIcon } from '../icons'
+import { ActionTip } from '../common/ActionTip'
 import styles from './PostActions.module.css'
 
 // Deleting a reply leaves a placeholder in its place. Deleting the opening
@@ -45,17 +46,20 @@ export function DeletePostButton({
 
   return (
     <>
-      <button
-        type="button"
-        className={styles.action}
-        onClick={() => setConfirming(true)}
-        disabled={busy}
-      >
-        <TrashIcon className={styles.icon} />
-        Delete
-      </button>
+      <ActionTip label="Delete">
+        <button
+          type="button"
+          className={`${styles.action} ${styles.iconOnly} ${styles.delete}`}
+          aria-label="Delete"
+          onClick={() => setConfirming(true)}
+          disabled={busy}
+        >
+          <TrashIcon className={styles.icon} />
+        </button>
+      </ActionTip>
       <DeleteModal
         open={confirming}
+        post={post}
         onClose={() => setConfirming(false)}
         onDelete={remove}
         title={isOpeningPost ? 'Delete this thread?' : 'Delete this post?'}

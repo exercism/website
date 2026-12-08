@@ -9,10 +9,10 @@
 
 .solved {
     background: var(--forum-green-soft);
-    color: var(--textColorProgressTextCompleted);
+    color: var(--forum-green-text, var(--textColorProgressTextCompleted));
 }
 
 .unsolved {
     background: color-mix(in srgb, var(--forum-amber) 12%, transparent);
-    color: var(--forum-amber);
+    color: var(--forum-amber-text, var(--forum-amber));
 }

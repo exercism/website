@@ -96,23 +96,30 @@ function renderFilters(
 describe('ThreadFilters', () => {
   beforeEach(() => jest.clearAllMocks())
 
-  it('shows a card for all threads and each category, with the counts', () => {
-    renderFilters()
+  it('shows a card for all threads and each category, with what waits in it', () => {
+    const { unmount } = renderFilters({
+      counts: {
+        all: 5,
+        categories: [
+          { id: 'using', count: 5 },
+          { id: 'building', count: 0 },
+        ],
+      },
+    })
 
-    expect(screen.getByRole('link', { name: /All threads/ })).toHaveAttribute(
-      'href',
-      '/forum'
-    )
-    expect(screen.getByRole('link', { name: /All threads/ })).toHaveAttribute(
-      'aria-current',
-      'page'
-    )
+    const all = screen.getByRole('link', { name: /All threads/ })
+    expect(all).toHaveAttribute('href', '/forum')
+    expect(all).toHaveAttribute('aria-current', 'page')
     const using = screen.getByRole('link', { name: /Using/ })
     expect(using).toHaveAttribute('href', '/forum/using')
-    expect(using).toHaveTextContent('5')
-    expect(screen.getByRole('link', { name: /Building/ })).toHaveTextContent(
-      '4'
-    )
+    expect(using).toHaveTextContent('5 unread or new')
+    expect(
+      screen.getByRole('link', { name: /Building/ })
+    ).not.toHaveTextContent('unread')
+    unmount()
+
+    renderFilters({ counts: null })
+    expect(screen.queryByText('unread or new')).toBeNull()
   })
 
   it("keeps the 'mine' choice but drops the track when a category is chosen", () => {

@@ -25,6 +25,7 @@ export default function Index({
   threads,
   threadStates,
   counts,
+  tabCounts,
   category,
   categoryViewerState,
   categories,
@@ -74,26 +75,27 @@ export default function Index({
             status={status}
             order={order}
             filter={filter}
-            selectedExtra={
-              category && (
-                <CategoryWatchToggle
-                  key={category.id}
-                  category={category}
-                  parent={parent}
-                  viewerState={categoryViewerState}
-                />
-              )
-            }
           />
         }
       >
         <div className={styles.top}>
-          <h1 className={styles.heading}>
-            {headingFor(category, categories, track, trackList, exercise)}
-          </h1>
+          <div className={styles.title}>
+            <h1 className={styles.heading}>
+              {headingFor(category, categories, track, trackList, exercise)}
+            </h1>
+            {category && (
+              <CategoryWatchToggle
+                key={category.id}
+                category={category}
+                parent={parent}
+                viewerState={categoryViewerState}
+              />
+            )}
+          </div>
           <div className={styles.tools}>
             <ThreadListTabs
               active={shown.filter ?? order}
+              counts={tabCounts}
               hrefFor={(tab) => threadListTabPath(tab, current)}
               onPersonalTab={
                 viewer
@@ -124,7 +126,6 @@ export default function Index({
           <ThreadList
             threads={needsSignIn ? [] : threads.results}
             states={threadStates}
-            showCategory={category === null}
             empty={
               <EmptyThreads
                 {...shown}

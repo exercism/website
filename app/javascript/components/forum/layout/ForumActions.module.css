@@ -14,19 +14,14 @@
     background: var(--borderColor5);
 }
 
-/* The same corners as the search box beside it, and 2px shorter, because a solid
-   colour looks bigger than an outline. For the same reason it has no dark border
-   or shadow. */
+/* The site's primary button, 2px shorter than the search box beside it, because a
+   solid colour looks bigger than an outline. */
 .button {
     flex-shrink: 0;
 
-    > a,
-    > a:hover {
+    > a {
         height: calc(var(--search-height) - 2px);
         font-size: var(--search-font-size);
-        border-radius: 10px;
-        border-color: transparent;
-        box-shadow: none !important;
     }
 
     /* A phone needs the room for the search box. */

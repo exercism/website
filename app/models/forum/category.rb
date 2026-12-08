@@ -146,7 +146,7 @@ class Forum::Category
 
   # Only the category's own threads count, so a parent's count never includes
   # an area that the viewer can't see. The lists' counts, which include the
-  # areas the viewer can see, come from Forum::Thread::CountByCategory.
+  # areas the viewer can see, come from Forum::Thread::CountUnseenByCategory.
   def threads_count = self.class.threads_counts.fetch(key, 0)
 
   def ==(other) = other.is_a?(Forum::Category) && other.key == key

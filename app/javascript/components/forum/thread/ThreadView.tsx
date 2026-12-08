@@ -2,6 +2,7 @@ import React from 'react'
 import type { ThreadsShowProps } from '@/components/forum/types'
 import { THREAD_POSTS_PROPS } from '@/utils/forum/partial-reloads'
 import { threadPath, withPage } from '@/utils/forum/urls'
+import { isHiddenPost } from '@/utils/forum/hidden-post'
 import { userOrDeleted } from '@/utils/forum/users'
 import { Pagination } from '../common/Pagination'
 import { ForumColumns } from '../layout/ForumColumns'
@@ -25,8 +26,10 @@ export function ThreadView({
   const handlesByNumber = new Map(
     posts.results.map((post) => [
       post.number,
-      post.isDeleted && !post.author
-        ? 'a deleted post'
+      isHiddenPost(post)
+        ? post.isBeingChecked
+          ? 'a post that is being checked'
+          : 'a deleted post'
         : userOrDeleted(post.author).handle,
     ])
   )
@@ -35,8 +38,8 @@ export function ThreadView({
 
   return (
     <div className={styles.page}>
-      <ThreadHeader thread={thread} viewerState={viewerState} />
       <ForumColumns
+        header={<ThreadHeader thread={thread} viewerState={viewerState} />}
         side="end"
         sidebarFirst
         sidebarWidth={384}

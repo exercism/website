@@ -6,6 +6,7 @@ import React, {
   type ReactNode,
 } from 'react'
 import type { MarkdownEditorProps } from './CodeMirrorEditor'
+import { EditorBox } from './EditorBox'
 import { EditorToolbar } from './EditorToolbar'
 import { loadPreviewRenderer } from './MarkdownPreview'
 import styles from './MarkdownEditor.module.css'
@@ -63,18 +64,23 @@ export function preloadMarkdownEditor(): void {
 
 // The editor's frame while CodeMirror loads: the toolbar, not yet usable, and
 // the text or the placeholder where the editor will be.
-function EditorFrame({ value, placeholder }: MarkdownEditorProps) {
+function EditorFrame({ value, placeholder, preview }: MarkdownEditorProps) {
   const noop = () => {}
   return (
-    <div className={styles.editor} aria-busy="true">
-      <EditorToolbar
-        active={[]}
-        onFormat={noop}
-        onImage={noop}
-        onDate={noop}
-        dateOpen={false}
-        disabled
-      />
+    <EditorBox
+      busy
+      preview={preview}
+      toolbar={
+        <EditorToolbar
+          active={[]}
+          onFormat={noop}
+          onImage={noop}
+          onDate={noop}
+          dateOpen={false}
+          disabled
+        />
+      }
+    >
       <div className={styles.inputWrap}>
         <div className={`${styles.host} ${styles.loading}`}>
           {value ? (
@@ -84,7 +90,7 @@ function EditorFrame({ value, placeholder }: MarkdownEditorProps) {
           )}
         </div>
       </div>
-    </div>
+    </EditorBox>
   )
 }
 

@@ -1,8 +1,9 @@
-# A thread as it appears in a list.
+# A thread as it appears in a list. A list passes the participants' users, keyed
+# by id, so that it loads them in one query (see Forum::SerializeThreads).
 class Forum::SerializeThreadSummary
   include Mandate
 
-  initialize_with :thread
+  initialize_with :thread, users: nil
 
   def call
     {
@@ -14,6 +15,7 @@ class Forum::SerializeThreadSummary
       exercise: thread.exercise && { slug: thread.exercise.slug, title: thread.exercise.title },
       author: thread.first_post_pending_moderation? ? nil : Forum::SerializeAuthor.(thread.user),
       last_poster: Forum::SerializeAuthor.(thread.last_post_user),
+      participants:,
       posts_count: thread.posts_count,
       likes_count: thread.likes_count,
       views_count: thread.views_count,
@@ -26,5 +28,12 @@ class Forum::SerializeThreadSummary
         self: Exercism::Routes.forum_thread_path(thread.slug, thread)
       }
     }
+  end
+
+  private
+  # A participant whose account was deleted since is left out.
+  def participants
+    found = users || User.includes(:profile).where(id: thread.participant_ids).index_by(&:id)
+    thread.participant_ids.filter_map { |id| found[id] }.map { |user| Forum::SerializeAuthor.(user) }
   end
 end

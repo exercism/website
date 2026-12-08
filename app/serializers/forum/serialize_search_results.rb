@@ -6,10 +6,11 @@ class Forum::SerializeSearchResults
   initialize_with :threads, :matches
 
   def call
+    users = Forum::Thread.participants_by_id(threads)
     threads.map do |thread|
       post = matches[thread.id]
       {
-        thread: Forum::SerializeThreadSummary.(thread),
+        thread: Forum::SerializeThreadSummary.(thread, users:),
         post: post && {
           id: post.id,
           number: post.number,

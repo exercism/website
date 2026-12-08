@@ -124,12 +124,12 @@ class Forum::Post < ApplicationRecord
   def moderation_context = "Forum post in \"#{thread.title}\""
   def moderation_replying_to = reply_to_post&.content_markdown
 
-  # A moderator rejecting a post deletes it. Hiding or showing a post can change
-  # the thread's last poster.
+  # Hiding or showing a post can change the thread's last poster and participants. A moderator
+  # rejecting a post deletes it.
   def moderation_status_changed!
     return Forum::Post::Delete.(self) if moderation_rejected?
 
-    Forum::Thread::UpdateLastPost.(thread)
+    Forum::Thread::UpdatePosters.(thread)
   end
 
   # A disabled author's posts show as deleted, so their threads' counts are worked

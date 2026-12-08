@@ -24,10 +24,8 @@ export function ThreadRow({ thread, state }: ThreadRowProps) {
   const replies = Math.max(thread.postsCount - 1, 0)
   const author = userOrDeleted(thread.author)
   const lastPoster = thread.lastPoster ?? author
-  // Who started the thread, and who posted last if that is someone else. The
-  // list doesn't get the other people in the thread yet.
-  const people =
-    lastPoster.handle === author.handle ? [author] : [author, lastPoster]
+  // Up to five: the starter, the people who posted most, and the last poster.
+  const people = thread.participants.length > 0 ? thread.participants : [author]
 
   return (
     <li className={styles.item} data-thread-id={thread.id}>

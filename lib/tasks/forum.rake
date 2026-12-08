@@ -7,6 +7,11 @@ namespace :forum do
     puts ForumDevSeed.new.run
   end
 
+  desc "Work out every forum thread's last poster and participants again, for threads made before they were stored"
+  task update_posters: :environment do
+    Forum::Thread.find_each { |thread| Forum::Thread::UpdatePosters.(thread) }
+  end
+
   desc "Re-render every forum post's HTML from its markdown, for example after the rendering rules change"
   task rerender_posts: :environment do
     count = 0

@@ -125,6 +125,11 @@ class Forum::Thread < ApplicationRecord
   # Only a thread's own page shows this, so it is counted when asked for.
   def watchers_count = watches.watching.count
 
+  # The users in the threads' People columns, keyed by id, in one query.
+  def self.participants_by_id(threads)
+    User.includes(:profile).where(id: threads.flat_map(&:participant_ids).uniq).index_by(&:id)
+  end
+
   def pinned? = pinned_at.present?
   def closed? = closed_at.present?
   def deleted? = deleted_at.present?

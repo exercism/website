@@ -74,6 +74,9 @@ export interface ForumThreadSummary {
   exercise: ForumExercise | null
   author: ForumUser | null
   lastPoster: ForumUser | null
+  // The people in the list's People column: the starter first, then the people
+  // who posted most, with the last poster last. Up to five.
+  participants: ForumUser[]
   postsCount: number
   likesCount: number
   viewsCount: number

@@ -113,3 +113,11 @@ The forum's PRs are merged into this branch. Each one adds what needs checking b
 - Open a thread with no math and check in the browser's network panel that no `katex` file or `KaTeX_` font loads. Then open one with math and check that they do.
 - Search for a word from a post with math (`pages/Forum/Search/Index.tsx`). The excerpt should leave out a math block and show inline math as its TeX.
 - Post a very wide equation as a block. On a phone, it should scroll sideways on its own and the page shouldn't.
+
+## Forum follow-ups
+
+- Signed in, open a category's list and open the Filter dropdown (`threads/ThreadFilterMenu.tsx`). Each choice shows a number after a moment. Tick "Started by me" and check that the list's length matches the number it showed, and that the status numbers now count only your threads. Signed out, the choices have no numbers.
+- On a thread page, check the "watching" number in the numbers above the glance box (`thread/ThreadNumbers.tsx`). Click the eye button after the title (`thread/ThreadWatchToggle.tsx`): the number goes up by one, and down again when you mute it.
+- As a moderator, mark a reply in someone else's thread as the answer. The box under the opening post says "Solved by <author>", "Marked as solved by <you>" and the answer's first lines (`post/AnswerBox.tsx`). Edit the answer and check that the box shows the new first lines. Put a spoiler (`details`) and a code block in the answer, and check that neither shows in the box.
+- In a thread with more than 20 posts, mark a post on the second page as the answer, then open the first page. The box shows who answered and the first lines, and its arrow goes to the answer.
+- On the thread list at full width (1200px or more), check that the People column shows the starter first, the most frequent posters, and the last poster last, up to five avatars (`threads/ThreadRow.tsx`). Run `bin/rails forum:update_posters` first on existing development data, so older threads have their participants.

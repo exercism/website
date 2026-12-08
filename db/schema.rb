@@ -699,6 +699,7 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_09_130757) do
     t.bigint "exercise_id"
     t.string "category", null: false
     t.bigint "resolution_marked_by_id"
+    t.bigint "participant_ids", default: [], null: false, array: true
     t.index ["category", "last_posted_at"], name: "index_forum_threads_on_category_and_last_posted_at"
     t.index ["exercise_id"], name: "index_forum_threads_on_exercise_id"
     t.index ["last_post_user_id"], name: "index_forum_threads_on_last_post_user_id"

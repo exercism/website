@@ -5,9 +5,12 @@ class User::Notification::RetrieveAboutModerated
   initialize_with :subject
 
   def call
-    return about(subject.class, subject.id) unless subject.is_a?(User)
-
-    about_everything_written_by_user
+    case subject
+    when User
+      about_everything_written_by_user
+    else
+      about(subject.class, subject.id)
+    end
   end
 
   private

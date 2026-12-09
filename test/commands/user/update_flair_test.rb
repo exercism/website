@@ -122,6 +122,14 @@ class User::UpdateFlairTest < ActiveSupport::TestCase
     assert_equal :moderator, user.flair
   end
 
+  test "admins without the moderator role get no moderator flair" do
+    user = create :user, roles: [:admin]
+
+    User::UpdateFlair.(user)
+
+    assert_equal %i[staff], user.reload.flairs
+  end
+
   test "update flair to supermentor if user is supermentor" do
     user = create :user, :supermentor
 

@@ -32,7 +32,9 @@ class User::UpdateFlair
       (:staff if user.staff? && !user.founder?),
       (:top_oss_contributor if top_oss_contributor?),
       (:supermentor if user.supermentor?),
-      (:moderator if user.moderator?),
+      # Admins count as moderators for access, but only the moderator role
+      # earns the flair.
+      (:moderator if user.roles.include?(:moderator)),
       (:lifetime_insider if user.insiders_status_active_lifetime?),
       (:insider if user.insiders_status_active?)
     ].compact

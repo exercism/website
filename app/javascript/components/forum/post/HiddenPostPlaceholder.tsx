@@ -16,11 +16,14 @@ export function HiddenPostPlaceholder({ post }: { post: ForumPost }) {
       data-post-id={post.id}
     >
       <span className={styles.avatar} aria-hidden="true" />
-      <p className={styles.placeholderText}>
-        {post.isBeingChecked
-          ? 'This post is pending moderation'
-          : 'This post was deleted by its author'}
-      </p>
+      <p className={styles.placeholderText}>{hiddenPostText(post)}</p>
     </article>
   )
+}
+
+function hiddenPostText(post: ForumPost): string {
+  if (post.isFlagged) return 'This is a post being checked'
+  if (post.isBeingChecked) return 'This post is pending moderation'
+
+  return 'This post was deleted by its author'
 }

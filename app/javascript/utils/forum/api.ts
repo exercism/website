@@ -95,6 +95,17 @@ export async function decideOnFlaggedPost(
   )
 }
 
+// Disables the user through the moderation pages' API. That hides everything
+// they wrote, and they can't sign in.
+export async function disableUser(handle: string): Promise<void> {
+  await write(
+    'POST',
+    `/users/${encodeURIComponent(handle)}/disable`,
+    {},
+    '/api/v2/moderation'
+  )
+}
+
 export async function updateReading(
   threadId: number,
   lastReadPostNumber: number

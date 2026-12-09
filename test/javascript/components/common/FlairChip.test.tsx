@@ -29,7 +29,7 @@ test('shows how rare the flair is', async () => {
   userEvent.tab()
 
   expect(await screen.findByRole('tooltip')).toHaveTextContent(
-    'Under 0.01% of Exercism users achieve this'
+    'Under 0.01% of Exercism users'
   )
 })
 

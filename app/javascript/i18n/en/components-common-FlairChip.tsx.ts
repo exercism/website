@@ -1,6 +1,6 @@
 // namespace: components/common/FlairChip.tsx
 export default {
-  rarity: 'Under {{percentage}}% of Exercism users achieve this',
+  rarity: 'Under {{percentage}}% of Exercism users',
   flairs: {
     founder: {
       title: 'Exercism founder',

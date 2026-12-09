@@ -8,50 +8,48 @@ import {
   unwatchThreadWithToken,
 } from '@/utils/forum/api'
 import { threadPath } from '@/utils/forum/urls'
+import { useAppTranslation } from '@/i18n/useAppTranslation'
 import { PageHeading } from '../search/PageHeading'
 import styles from './UnwatchView.module.css'
 
-type Props = Pick<UnwatchesShowProps, 'unwatch' | 'copy' | 'preferencesUrl'>
+type Props = Pick<UnwatchesShowProps, 'unwatch' | 'preferencesUrl'>
 
 // Mutes the thread, and stops watching the category if the email came from
 // one. Each button sends the email's token to its own resource's unwatch
 // endpoint, then the page reloads what it shows.
-export function UnwatchView({ unwatch, copy, preferencesUrl }: Props) {
+export function UnwatchView({ unwatch, preferencesUrl }: Props) {
+  const { t } = useAppTranslation('components/forum/unwatch/UnwatchView.tsx')
+
   return (
     <div className={styles.page}>
-      <PageHeading title={copy.heading} />
+      <PageHeading title={t('heading')} />
       {unwatch ? (
-        <Choices unwatch={unwatch} copy={copy} />
+        <Choices unwatch={unwatch} />
       ) : (
-        <p className={styles.text}>{copy.invalidLink}</p>
+        <p className={styles.text}>{t('invalidLink')}</p>
       )}
       <section className={styles.section}>
-        {unwatch && <h2 className={styles.title}>{copy.allEmailsTitle}</h2>}
-        {unwatch && <p className={styles.text}>{copy.allEmailsText}</p>}
+        {unwatch && <h2 className={styles.title}>{t('allEmailsTitle')}</h2>}
+        {unwatch && <p className={styles.text}>{t('allEmailsText')}</p>}
         <a href={preferencesUrl} className="btn-default btn-m">
-          {copy.manageEmails}
+          {t('manageEmails')}
         </a>
       </section>
     </div>
   )
 }
 
-function Choices({
-  unwatch,
-  copy,
-}: {
-  unwatch: ForumUnwatch
-  copy: UnwatchesShowProps['copy']
-}) {
+function Choices({ unwatch }: { unwatch: ForumUnwatch }) {
+  const { t } = useAppTranslation('components/forum/unwatch/UnwatchView.tsx')
   const { busy, run } = useForumWrite()
   const { token, thread, category } = unwatch
 
   const change = (write: () => Promise<void>) =>
     run(async () => {
       await write()
-      toast.success(copy.done)
+      toast.success(t('done'))
       router.reload({ only: ['unwatch'] })
-    }, copy.failed)
+    }, t('failed'))
 
   return (
     <>
@@ -63,8 +61,8 @@ function Choices({
           <>
             <p className={styles.text}>
               {unwatch.isWatchingThread || !category
-                ? copy.watchingThread
-                : copy.watchingThroughCategory}
+                ? t('watchingThread')
+                : t('watchingThroughCategory', { categoryName: category.name })}
             </p>
             <button
               type="button"
@@ -74,18 +72,20 @@ function Choices({
                 change(() => unwatchThreadWithToken(thread.id, token))
               }
             >
-              {copy.stopThreadEmails}
+              {t('stopThreadEmails')}
             </button>
           </>
         ) : (
-          <p className={styles.text}>{copy.notEmailedAboutThread}</p>
+          <p className={styles.text}>{t('notEmailedAboutThread')}</p>
         )}
       </section>
 
       {category && unwatch.isWatchingCategory && (
         <section className={styles.section}>
           <h2 className={styles.title}>{category.name}</h2>
-          <p className={styles.text}>{copy.watchingCategory}</p>
+          <p className={styles.text}>
+            {t('watchingCategory', { categoryName: category.name })}
+          </p>
           <button
             type="button"
             className="btn-default btn-m"
@@ -94,7 +94,7 @@ function Choices({
               change(() => unwatchCategoryWithToken(category.id, token))
             }
           >
-            {copy.stopWatchingCategory}
+            {t('stopWatchingCategory', { categoryName: category.name })}
           </button>
         </section>
       )}

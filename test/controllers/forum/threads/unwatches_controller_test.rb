@@ -17,7 +17,6 @@ class Forum::Threads::UnwatchesControllerTest < ActionDispatch::IntegrationTest
     assert unwatch[:isEmailedAboutThread]
     assert unwatch[:isWatchingThread]
     refute unwatch[:isWatchingCategory]
-    assert_equal "Stop emails about this thread", inertia.props[:copy][:stopThreadEmails]
     assert_includes inertia.props[:preferencesUrl], "/unsubscribe"
     assert watch.reload.watching?
   end
@@ -34,9 +33,6 @@ class Forum::Threads::UnwatchesControllerTest < ActionDispatch::IntegrationTest
     assert unwatch[:isEmailedAboutThread]
     refute unwatch[:isWatchingThread]
     assert unwatch[:isWatchingCategory]
-    assert_equal "Stop watching Off-topic", inertia.props[:copy][:stopWatchingCategory]
-    assert_equal "We email you about this thread because you watch Off-topic.",
-      inertia.props[:copy][:watchingThroughCategory]
   end
 
   test "a bad token, or one for another thread, shows that the link isn't valid" do

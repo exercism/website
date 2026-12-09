@@ -2,15 +2,11 @@
 # (pages/Forum/Threads/Unwatches/Show.tsx). The token comes from the link (see
 # Forum::UnwatchToken). If it is bad, or names another thread, unwatch is nil
 # and the page says the link isn't valid. The page's buttons send the token to
-# the API, which checks it again. The text comes from Rails, with the
-# category's name filled in, so the page renders on the server.
+# the API, which checks it again.
 class Inertia::Forum::Unwatch < Inertia::Forum::Page
   component "Forum/Threads/Unwatches/Show"
   access :private
   canonical_url { nil }
-
-  SCOPE = "forum.threads.unwatches.show".freeze
-  private_constant :SCOPE
 
   def initialize(user, token, thread_id:)
     super(user)
@@ -23,7 +19,6 @@ class Inertia::Forum::Unwatch < Inertia::Forum::Page
     {
       **super,
       unwatch: computed { unwatch },
-      copy: computed { copy },
       preferences_url: computed { preferences_url }
     }
   end
@@ -31,16 +26,7 @@ class Inertia::Forum::Unwatch < Inertia::Forum::Page
   private
   attr_reader :token, :thread_id
 
-  def heading = t("#{SCOPE}.heading")
-
-  def copy
-    category_name = unwatch_token&.category&.name
-    translations(SCOPE).merge(
-      watching_through_category: t("#{SCOPE}.watching_through_category", category_name:),
-      watching_category: t("#{SCOPE}.watching_category", category_name:),
-      stop_watching_category: t("#{SCOPE}.stop_watching_category", category_name:)
-    )
-  end
+  def heading = t("forum.threads.unwatches.show.heading")
 
   def unwatch
     return nil unless unwatch_token

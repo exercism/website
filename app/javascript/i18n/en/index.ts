@@ -127,6 +127,7 @@ import componentsForumThreadsThreadListTsx from './components-forum-threads-Thre
 import componentsForumThreadsThreadListTabsTsx from './components-forum-threads-ThreadListTabs.tsx'
 import componentsForumThreadsThreadRowTsx from './components-forum-threads-ThreadRow.tsx'
 import componentsForumThreadsThreadStateMarkerTsx from './components-forum-threads-ThreadStateMarker.tsx'
+import componentsForumUnwatchUnwatchViewTsx from './components-forum-unwatch-UnwatchView.tsx'
 import componentsGithubSyncerWidget from './components-github-syncer-widget'
 import componentsImpactImpactTestimonialTsx from './components-impact-ImpactTestimonial.tsx'
 import componentsImpactMapTsx from './components-impact-map.tsx'
@@ -526,6 +527,8 @@ export default {
   'components/forum/threads/ThreadRow.tsx': componentsForumThreadsThreadRowTsx,
   'components/forum/threads/ThreadStateMarker.tsx':
     componentsForumThreadsThreadStateMarkerTsx,
+  'components/forum/unwatch/UnwatchView.tsx':
+    componentsForumUnwatchUnwatchViewTsx,
   'components/github-syncer-widget': componentsGithubSyncerWidget,
   'components/impact/ImpactTestimonial.tsx':
     componentsImpactImpactTestimonialTsx,

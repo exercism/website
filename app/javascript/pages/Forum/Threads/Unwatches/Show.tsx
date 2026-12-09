@@ -9,18 +9,13 @@ import { PageHead } from '@/inertia/PageHead'
 // changes nothing either.
 export default function Show({
   unwatch,
-  copy,
   preferencesUrl,
   meta,
 }: UnwatchesShowProps) {
   return (
     <>
       <PageHead meta={meta} />
-      <UnwatchView
-        unwatch={unwatch}
-        copy={copy}
-        preferencesUrl={preferencesUrl}
-      />
+      <UnwatchView unwatch={unwatch} preferencesUrl={preferencesUrl} />
     </>
   )
 }

@@ -411,22 +411,6 @@ export interface ForumUnwatch {
 
 export interface UnwatchesShowProps extends ForumPageProps {
   unwatch: ForumUnwatch | null
-  // The page's text, from Rails, with the category's name filled in.
-  copy: {
-    heading: string
-    invalidLink: string
-    manageEmails: string
-    watchingThread: string
-    watchingThroughCategory: string
-    notEmailedAboutThread: string
-    stopThreadEmails: string
-    watchingCategory: string
-    stopWatchingCategory: string
-    allEmailsTitle: string
-    allEmailsText: string
-    done: string
-    failed: string
-  }
   // The communication preferences, which work without signing in.
   preferencesUrl: string
 }

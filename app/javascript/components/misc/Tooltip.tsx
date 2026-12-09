@@ -25,8 +25,10 @@ import {
   safePolygon,
   FloatingPortal,
   FloatingArrow,
+  type FloatingContext,
   type Placement,
   type Side,
+  type UseTransitionStylesProps,
 } from '@floating-ui/react'
 
 export type TooltipProps = {
@@ -47,12 +49,17 @@ export type TooltipProps = {
   // How long the pointer must stay on or off the reference before the
   // tooltip opens or closes, in milliseconds.
   delay?: number
+  // The gap between the reference and the tooltip, in pixels.
+  distance?: number
   openDuration?: number
   closeDuration?: number
+  // Replaces the default fade and slide as the tooltip opens and closes.
+  transition?: Pick<UseTransitionStylesProps, 'initial' | 'common'>
   arrow?: boolean
   arrowColor?: string
-  // Draws a plain, pointed arrow with this outline on its two outer sides,
-  // for tooltips with a light background and a border.
+  // Draws a square arrow turned to a point, with this outline on its two outer
+  // sides. It sits over the tooltip's own border, so the tooltip and arrow
+  // share one outline.
   arrowBorderColor?: string
   // Called with the tooltip element when it opens and each time its content
   // changes, such as when fetched HTML arrives.
@@ -74,6 +81,17 @@ const SHIFT: Record<Side, string> = {
   right: 'translateX(-5px)',
 }
 
+const SQUARE_ARROW_SIZE = 12
+
+// The side of the tooltip the arrow sits on, and how far to turn the square so
+// its outlined corner points at the reference.
+const SQUARE_ARROW: Record<Side, { side: Side; rotate: number }> = {
+  top: { side: 'bottom', rotate: 45 },
+  bottom: { side: 'top', rotate: 225 },
+  left: { side: 'right', rotate: -45 },
+  right: { side: 'left', rotate: 135 },
+}
+
 // Tippy's rounded arrow, 16 wide and 6 tall, pointing up. FloatingArrow draws
 // a custom path in a 16 by 16 box and turns it to face the reference, so the
 // path sits at the bottom of that box, touching the tooltip's edge.
@@ -90,8 +108,10 @@ export const Tooltip = ({
   followCursor = true,
   open: controlledOpen,
   delay = DELAY,
+  distance = OFFSET,
   openDuration = OPEN_DURATION,
   closeDuration = CLOSE_DURATION,
+  transition,
   arrow = false,
   arrowColor = 'var(--textColor1-no-dark)',
   arrowBorderColor,
@@ -102,16 +122,16 @@ export const Tooltip = ({
   const open = !disabled && (isControlled ? controlledOpen : uncontrolledOpen)
   const interactionsEnabled = !disabled && !isControlled
 
-  const arrowRef = useRef<SVGSVGElement>(null)
+  const [arrowElement, setArrowElement] = useState<Element | null>(null)
   const { refs, floatingStyles, context } = useFloating({
     open,
     onOpenChange: setUncontrolledOpen,
     placement,
     middleware: [
-      offset(OFFSET),
+      offset(distance),
       flip(),
       shift({ padding: 5 }),
-      arrow ? arrowMiddleware({ element: arrowRef }) : null,
+      arrow ? arrowMiddleware({ element: arrowElement }) : null,
     ],
     whileElementsMounted: autoUpdate,
   })
@@ -130,7 +150,10 @@ export const Tooltip = ({
 
   const { isMounted, styles: transitionStyles } = useTransitionStyles(context, {
     duration: { open: openDuration, close: closeDuration },
-    initial: ({ side }) => ({ opacity: 0, transform: SHIFT[side] }),
+    initial:
+      transition?.initial ??
+      (({ side }) => ({ opacity: 0, transform: SHIFT[side] })),
+    common: transition?.common,
   })
 
   useLayoutEffect(() => {
@@ -164,18 +187,15 @@ export const Tooltip = ({
           {content}
           {arrow ? (
             arrowBorderColor ? (
-              <FloatingArrow
-                ref={arrowRef}
+              <SquareArrow
+                ref={setArrowElement}
                 context={context}
-                width={17}
-                height={9}
-                fill={arrowColor}
-                stroke={arrowBorderColor}
-                strokeWidth={1}
+                color={arrowColor}
+                borderColor={arrowBorderColor}
               />
             ) : (
               <FloatingArrow
-                ref={arrowRef}
+                ref={setArrowElement}
                 context={context}
                 width={16}
                 height={6}
@@ -217,6 +237,40 @@ export const GenericTooltip = ({
           {content}
         </div>
       }
+    />
+  )
+}
+
+function SquareArrow({
+  ref,
+  context,
+  color,
+  borderColor,
+}: {
+  ref: React.Ref<HTMLDivElement>
+  context: FloatingContext
+  color: string
+  borderColor: string
+}): JSX.Element {
+  const { side, rotate } = SQUARE_ARROW[context.placement.split('-')[0] as Side]
+  const { x, y } = context.middlewareData.arrow ?? {}
+  const border = `1px solid ${borderColor}`
+
+  return (
+    <div
+      ref={ref}
+      style={{
+        position: 'absolute',
+        left: x ?? '',
+        top: y ?? '',
+        [side]: -SQUARE_ARROW_SIZE / 2,
+        width: SQUARE_ARROW_SIZE,
+        height: SQUARE_ARROW_SIZE,
+        background: color,
+        borderRight: border,
+        borderBottom: border,
+        transform: `rotate(${rotate}deg)`,
+      }}
     />
   )
 }

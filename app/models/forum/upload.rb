@@ -1,16 +1,34 @@
 # An image added to a post through the composer. The file lives in Active
 # Storage, like users' avatars, and posts embed it by URL. SVGs are stored as
 # PNGs (see Forum::Upload::Create).
+#
+# Each post and draft records the uploads it shows (Forum::UploadReference). A
+# nightly job deletes an upload, and its file, once nothing has shown it for a
+# day (see Forum::Upload::DeleteAbandoned).
 class Forum::Upload < ApplicationRecord
   CONTENT_TYPES = %w[image/png image/jpeg image/gif image/webp].freeze
   MAX_SIZE = 5.megabytes
+  # How long an upload is kept after nothing shows it any more. It covers an
+  # author who uploads an image and posts it later, or cuts it out of a draft
+  # and pastes it back.
+  ABANDONED_AFTER = 24.hours
 
   belongs_to :user
+  has_many :references, class_name: "Forum::UploadReference", inverse_of: :upload, dependent: :delete_all
   has_one_attached :file
+
+  scope :abandoned, -> { where(unreferenced_at: ...ABANDONED_AFTER.ago).where.missing(:references) }
 
   validate :file_must_be_an_allowed_image
 
   def url = Exercism::Routes.rails_storage_proxy_url(file)
+
+  # The uploads whose addresses appear anywhere in the text, such as a post's
+  # markdown. An address only counts if Active Storage signed it.
+  def self.in_text(text)
+    blob_ids = text.to_s.scan(PROXY_URL_PATH).flatten.uniq.filter_map { |signed_id| ActiveStorage::Blob.find_signed(signed_id)&.id }
+    joins(:file_attachment).where(active_storage_attachments: { blob_id: blob_ids })
+  end
 
   # The image address in a post's HTML or markdown, as an http(s) URL, if the
   # image is on another site. Our own images, and relative ones, give nil.
@@ -33,6 +51,10 @@ class Forum::Upload < ApplicationRecord
   end
 
   def self.own_host = URI.parse(Exercism::Routes.root_url).host
+
+  # The signed blob id in an address made by #url.
+  PROXY_URL_PATH = %r{/rails/active_storage/blobs/proxy/([^/\s"'<>()]+)/}
+  private_constant :PROXY_URL_PATH
 
   private
   def file_must_be_an_allowed_image

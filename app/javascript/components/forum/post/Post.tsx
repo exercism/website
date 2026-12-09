@@ -33,17 +33,9 @@ interface PostProps {
   viewerState: ThreadViewerState | null
   // The post being replied to, when it is on the same page.
   replyToHandle?: string
-  // The thread's answer, when it is on the same page.
-  answer?: ForumPost
 }
 
-export function Post({
-  post,
-  thread,
-  viewerState,
-  replyToHandle,
-  answer,
-}: PostProps) {
+export function Post({ post, thread, viewerState, replyToHandle }: PostProps) {
   // Just marked or unmarked as the answer.
   const answerChanged = useJustChanged(post.isResolution)
   // The tag's emphasis is shorter.
@@ -171,7 +163,7 @@ export function Post({
           html={post.contentHtml}
           answerNumber={thread.resolutionPost?.number}
         />
-        {isOriginal && <AnswerBox thread={thread} answer={answer} />}
+        {isOriginal && <AnswerBox thread={thread} />}
         <footer className={styles.footer}>
           <PostEditedNote post={post} />
           {!post.isDeleted && (

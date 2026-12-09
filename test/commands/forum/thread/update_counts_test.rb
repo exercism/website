@@ -10,12 +10,14 @@ class Forum::Thread::UpdateCountsTest < ActiveSupport::TestCase
 
     author.update_column(:moderation_status, User.moderation_statuses[:disabled])
     Forum::Thread::UpdateCounts.(thread)
+    perform_enqueued_jobs
 
     thread.reload
     assert_equal [1, 1, first.user], [thread.posts_count, thread.likes_count, thread.last_post_user]
 
     author.update_column(:moderation_status, User.moderation_statuses[:none])
     Forum::Thread::UpdateCounts.(thread)
+    perform_enqueued_jobs
 
     thread.reload
     assert_equal [2, 3, author], [thread.posts_count, thread.likes_count, thread.last_post_user]

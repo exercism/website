@@ -59,11 +59,11 @@ class Inertia::Forum::Thread < Inertia::Forum::Page
   def heading = thread.title
 
   # What a moderator needs to change where a thread belongs. Everyone else
-  # gets nil.
+  # gets nil. The track picker fetches its tracks itself.
   def moderation_props
     return nil unless ::Forum.moderator?(user)
 
-    { categories: visible_categories, tracks: serialize_tracks }
+    { categories: visible_categories }
   end
 
   def serialize_posts

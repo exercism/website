@@ -18,7 +18,6 @@ class Inertia::Forum::Search < Inertia::Forum::Page
       **super,
       results: computed { results },
       categories: computed { visible_categories },
-      tracks: computed { serialize_tracks },
       query: { q: query }
     }
   end

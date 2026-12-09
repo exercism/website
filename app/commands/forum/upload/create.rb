@@ -2,13 +2,16 @@
 # is drawn as a PNG here, and only the PNG is stored. A file counts as an SVG if
 # its type or name says so, or if its content starts like markup, because a
 # browser can send a file with the wrong type or name.
+#
+# origin is the address of an image copied from another site (see
+# Forum::Post::CopyRemoteImages).
 class Forum::Upload::Create
   include Mandate
 
-  initialize_with :user, :file
+  initialize_with :user, :file, origin: nil
 
   def call
-    Forum::Upload.create!(user:, file: svg? ? png_from_svg : file)
+    Forum::Upload.create!(user:, origin:, file: svg? ? png_from_svg : file)
   end
 
   private

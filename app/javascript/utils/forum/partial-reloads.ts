@@ -17,6 +17,7 @@ export const THREAD_LIST_PROPS = [
   'category',
   'category_viewer_state',
   'track',
+  'selected_track',
   'exercise',
   'mine',
   'status',

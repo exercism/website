@@ -30,7 +30,9 @@ class API::Forum::PostsController < API::Forum::BaseController
     return render_403(:forum_post_not_editable) unless @post.editable_by?(current_user)
 
     post = ::Forum::Post::Update.(@post, current_user, params[:content_markdown])
-    render json: { post: ::Forum::SerializePost.(post, current_user) }
+    # The thread comes back too, because the post may be its answer, which the
+    # thread's answer box quotes.
+    render json: { post: ::Forum::SerializePost.(post, current_user), thread: ::Forum::SerializeThread.(post.thread.reload) }
   end
 
   # A deleted reply stays in its place, so the response has it as the

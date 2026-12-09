@@ -3,5 +3,5 @@ class Forum::Thread::UnmarkResolution
 
   initialize_with :thread
 
-  def call = thread.update!(resolution_post: nil)
+  def call = thread.update!(resolution_post: nil, resolution_marked_by: nil)
 end

@@ -8,6 +8,7 @@ en:
       forum_invalid_draft_key: "The draft key must be new-thread or reply-<thread id>"
       forum_invalid_flag: "closed and pinned must be true or false."
       forum_invalid_time: "edited_since must be an ISO 8601 time."
+      forum_list_not_found: "That list of threads doesn't exist."
       forum_own_post_not_likeable: "You cannot like your own post"
       forum_post_deleted: "That post has been deleted."
       forum_post_pending_moderation: "That post is pending moderation."

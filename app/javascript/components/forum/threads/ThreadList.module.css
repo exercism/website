@@ -1,10 +1,11 @@
 /* The list panel around it has the border and the background. */
 .table {
-    /* The heading and the rows share these. The People column needs room. */
+    /* The heading and the rows share these. The People column fits five
+       overlapping 28px avatars. */
     --thread-columns: minmax(0, 1fr) 64px 64px 72px;
 
     @media (min-width: 1200px) {
-        --thread-columns: minmax(0, 1fr) 80px 64px 64px 72px;
+        --thread-columns: minmax(0, 1fr) 108px 64px 64px 72px;
     }
 
     overflow: hidden;

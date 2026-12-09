@@ -1,6 +1,6 @@
-import React, { useMemo } from 'react'
+import React, { useEffect, useMemo } from 'react'
 import { TrackSelect, TrackLogo } from '@/components/common/TrackSelect'
-import type { ForumTrackOption } from '@/components/forum/types'
+import type { ForumTrack } from '@/components/forum/types'
 import fields from './Fields.module.css'
 
 // An entry in the dropdown. "all" shows the all-tracks icon, "track" shows the
@@ -15,7 +15,8 @@ interface Choice {
 }
 
 interface TrackPickerProps {
-  tracks: ForumTrackOption[]
+  // Null while the tracks load (see ForumTracks).
+  tracks: ForumTrack[] | null
   value: string | null
   onChange: (slug: string | null) => void
   // Offers an "Any track" entry. Its value is null.
@@ -25,9 +26,12 @@ interface TrackPickerProps {
   generalLabel?: string
   ariaLabel: string
   disabled?: boolean
-  // Shown for a track that isn't in the list, such as one that is no longer
-  // active.
-  currentTitle?: string
+  // The chosen track, as the page has it. It shows while the tracks load, and
+  // for a track that isn't in the list, such as one that is no longer active.
+  current?: ForumTrack | null
+  // Clears a track that the loaded list doesn't have, such as one from a link.
+  // If the list can't be loaded, it is empty, and the track stays.
+  dropUnlisted?: boolean
 }
 
 // Threads about no track. The filters don't offer it, but a URL or a typed search
@@ -43,8 +47,20 @@ export function TrackPicker({
   generalLabel,
   ariaLabel,
   disabled,
-  currentTitle,
+  current,
+  dropUnlisted,
 }: TrackPickerProps) {
+  const isListed = tracks?.some((t) => t.slug === value) ?? false
+  const isDropped =
+    dropUnlisted && value !== null && !isListed && (tracks?.length ?? 0) > 0
+  useEffect(() => {
+    if (isDropped) {
+      onChange(null)
+    }
+    // onChange is a new function on every render.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isDropped])
+
   const choices = useMemo(() => {
     const list: Choice[] = []
     if (anyLabel) {
@@ -58,15 +74,10 @@ export function TrackPicker({
         iconUrl: '',
       })
     }
-    if (value && !tracks.some((t) => t.slug === value)) {
-      list.push({
-        kind: 'plain',
-        slug: value,
-        title: value === GENERAL ? 'No track' : currentTitle ?? value,
-        iconUrl: '',
-      })
+    if (value && !isListed) {
+      list.push(unlistedChoice(value, current))
     }
-    tracks.forEach((t) =>
+    tracks?.forEach((t) =>
       list.push({
         kind: 'track',
         slug: t.slug,
@@ -75,7 +86,7 @@ export function TrackPicker({
       })
     )
     return list
-  }, [tracks, anyLabel, generalLabel, value, currentTitle])
+  }, [tracks, anyLabel, generalLabel, value, isListed, current])
 
   const selected = choices.find((c) => c.slug === value) ?? choices[0]
 
@@ -91,6 +102,18 @@ export function TrackPicker({
       />
     </div>
   )
+}
+
+// The chosen track when it isn't in the list. The page's copy of the track
+// gives its title and icon, and otherwise the dropdown shows the slug.
+function unlistedChoice(value: string, current?: ForumTrack | null): Choice {
+  if (value === GENERAL) {
+    return { kind: 'plain', slug: value, title: 'No track', iconUrl: '' }
+  }
+  if (current?.slug === value) {
+    return { kind: 'track', ...current }
+  }
+  return { kind: 'plain', slug: value, title: value, iconUrl: '' }
 }
 
 function Logo({ choice }: { choice: Choice }) {

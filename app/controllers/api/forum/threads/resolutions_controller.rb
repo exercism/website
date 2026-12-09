@@ -10,7 +10,7 @@ class API::Forum::Threads::ResolutionsController < API::Forum::BaseController
     return render_400(:forum_post_pending_moderation) unless post.shown_to_others?
 
     previous = @thread.resolution_post
-    ::Forum::Thread::MarkResolution.(@thread, post)
+    ::Forum::Thread::MarkResolution.(@thread, post, current_user)
     render_changed([previous, post])
   end
 

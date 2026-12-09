@@ -1,5 +1,5 @@
 # The threads that match the forum's filters, as one query. It lists only the
-# categories that `user` can see (Forum::Thread.visible_to), so a bootcamp
+# threads in `user`'s lists (Forum::Thread.listed_for), so a bootcamp
 # member's lists include the Bootcamp category, and a moderator's include the
 # Moderators category. A signed-out visitor sees only the public categories, so
 # their lists are the same for everyone and can be cached.
@@ -21,7 +21,7 @@ class Forum::Thread::Filter
   initialize_with category: nil, track: nil, exercise: nil, user: nil, mine: [], status: nil, filter: nil
 
   def call
-    threads = Forum::Thread.visible_to(user).not_deleted
+    threads = Forum::Thread.listed_for(user)
     # A parent category's list includes its subcategories' threads.
     threads = threads.where(category: [category, *category.subcategories]) if category
     threads = filter_by_track(threads)

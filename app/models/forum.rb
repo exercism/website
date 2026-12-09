@@ -3,6 +3,7 @@ module Forum
   class PostNotInThreadError < RuntimeError; end
   class ThreadDeletedError < RuntimeError; end
   class PostDeletedError < RuntimeError; end
+  class PostPendingModerationError < RuntimeError; end
   class CategoryModeratorsOnlyError < RuntimeError; end
 
   def self.table_name_prefix = 'forum_'

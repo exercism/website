@@ -13,6 +13,7 @@ class API::Forum::BaseController < API::BaseController
   rescue_from ::Forum::PostNotInThreadError, with: -> { render_400(:forum_post_not_in_thread) }
   rescue_from ::Forum::CategoryModeratorsOnlyError, with: -> { render_403(:forum_category_moderators_only) }
   rescue_from ::Forum::PostDeletedError, with: -> { render_400(:forum_post_deleted) }
+  rescue_from ::Forum::PostPendingModerationError, with: -> { render_400(:forum_post_pending_moderation) }
 
   private
   # Moderators have no forum limits (the site-wide 60 requests a minute for

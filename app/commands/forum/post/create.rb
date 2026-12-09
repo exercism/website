@@ -6,6 +6,7 @@ class Forum::Post::Create
   def call
     raise Forum::PostNotInThreadError if reply_to_post && reply_to_post.thread_id != thread.id
     raise Forum::PostDeletedError if reply_to_post&.deleted?
+    raise Forum::PostPendingModerationError if reply_to_post && !reply_to_post.shown_to_others?
 
     # Locking the thread gives each post the next number with no clashes, and
     # keeps the thread's last post right when two replies arrive together.
@@ -21,6 +22,7 @@ class Forum::Post::Create
       end
     end
 
+    Moderation::Moderate.(post)
     post.copy_remote_images_later
     Forum::Thread::UpdateReading.(thread, user, post.number)
     Forum::Draft.where(user:, key: Forum::Draft.reply_key(thread)).delete_all

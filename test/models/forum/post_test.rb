@@ -109,20 +109,49 @@ class Forum::PostTest < ActiveSupport::TestCase
     refute post.content_visible_to?(nil)
   end
 
-  test "flagging the last reply moves the thread's last poster back, and approving it moves it forward" do
+  test "a flagged reply stays the thread's last post, and only its author and moderators read it" do
     create :user, :system
     thread = create :forum_thread
-    first = create :forum_post, thread:, user: thread.user
+    create :forum_post, thread:, user: thread.user
     reply = create(:forum_post, thread:)
     thread.update!(last_posted_at: reply.created_at, last_post_user: reply.user)
 
     Moderation::UpdateContentStatus.(reply, :flagged)
-    assert_equal first.user, thread.reload.last_post_user
-    refute reply.reload.content_visible_to?(create(:user, roles: [:moderator]))
+    assert_equal reply.user, thread.reload.last_post_user
+    assert reply.reload.content_visible_to?(create(:user, roles: [:moderator]))
+    assert reply.content_visible_to?(reply.user)
+    refute reply.content_visible_to?(create(:user))
+    refute reply.shown_to_others?
 
     Moderation::ApprovePost.(reply, create(:user, roles: [:moderator]))
-    assert_equal reply.user, thread.reload.last_post_user
-    refute reply.reload.being_checked?
+    assert reply.reload.content_visible_to?(create(:user))
+    assert reply.shown_to_others?
+  end
+
+  test "listed_for leaves out posts waiting for Jev, apart from the author's own and for moderators" do
+    thread = create :forum_thread
+    shown = create(:forum_post, thread:)
+    waiting = create :forum_post, thread:, moderation_status: :unchecked_presume_unsafe
+    unclassified = create :forum_post, thread:, moderation_status: :unclassified
+    safe = create :forum_post, thread:, moderation_status: :unchecked_presume_safe
+    flagged = create :forum_post, thread:, moderation_status: :flagged
+
+    assert_equal [shown, safe, flagged], thread.posts.listed_for(nil).to_a
+    assert_equal [shown, safe, flagged], thread.posts.listed_for(create(:user)).to_a
+    assert_equal [shown, waiting, safe, flagged], thread.posts.listed_for(waiting.user).to_a
+    assert_equal [shown, waiting, unclassified, safe, flagged], thread.posts.listed_for(create(:user, roles: [:moderator])).to_a
+  end
+
+  test "shown_to_others leaves out posts that are waiting, flagged, or by authors in purgatory or disabled" do
+    thread = create :forum_thread
+    shown = create(:forum_post, thread:)
+    safe = create :forum_post, thread:, moderation_status: :unchecked_presume_safe
+    create :forum_post, thread:, moderation_status: :unchecked_presume_unsafe
+    create :forum_post, thread:, moderation_status: :flagged
+    create :forum_post, thread:, user: create(:user, moderation_status: :purgatory)
+    create :forum_post, thread:, user: create(:user, moderation_status: :disabled)
+
+    assert_equal [shown, safe], thread.posts.shown_to_others.to_a
   end
 
   test "rejecting a reply deletes it" do

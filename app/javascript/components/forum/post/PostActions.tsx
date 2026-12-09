@@ -37,6 +37,9 @@ export function PostActions({
 
   const ref = threadRef(thread)
   const isOpeningPost = post.number === 1
+  // Others don't see the post as normal (see PostModerationNote), so nobody can
+  // like it, reply to it, flag it or mark it as the answer.
+  const isModerated = Boolean(post.moderation)
   const canEdit = viewerState?.editablePostIds.includes(post.id) ?? false
   const canDelete = viewerState?.deletablePostIds.includes(post.id) ?? false
   const canMarkResolution =
@@ -45,7 +48,8 @@ export function PostActions({
     // The answer's own tag unmarks it.
     !post.isResolution &&
     !post.isDeleted &&
-    !thread.isDeleted
+    !thread.isDeleted &&
+    !isModerated
   // Signed-out visitors see the button, and it takes them to sign in. Nobody can
   // flag their own post, or a post in a deleted thread.
   const viewer = useViewer()
@@ -53,8 +57,12 @@ export function PostActions({
     viewer !== null &&
     post.author?.handle.toLowerCase() === viewer.handle.toLowerCase()
   const canFlag =
-    !isOwnPost && !thread.isDeleted && (viewerState?.canReport ?? true)
-  const canReply = canReplyTo(thread, viewerState) && !post.isDeleted
+    !isOwnPost &&
+    !thread.isDeleted &&
+    !isModerated &&
+    (viewerState?.canReport ?? true)
+  const canReply =
+    canReplyTo(thread, viewerState) && !post.isDeleted && !isModerated
 
   return (
     <div className={styles.actions}>
@@ -112,7 +120,7 @@ export function PostActions({
       <LikeButton
         post={post}
         isLiked={viewerState?.likedPostIds.includes(post.id) ?? false}
-        countOnly={thread.isDeleted}
+        countOnly={thread.isDeleted || isModerated}
       />
       {canReply && (
         <ReplyLink

@@ -183,4 +183,15 @@ class Moderation::UpdateUserStatusTest < ActiveSupport::TestCase
     assert_broadcasts(ModeratorsChannel::STREAM, 1) { Moderation::UpdateUserStatus.(user, :none, moderator) }
     assert_no_broadcasts(ModeratorsChannel::STREAM) { Moderation::UpdateUserStatus.(user, :none, moderator) }
   end
+
+  test "disabling a user works out the counts of the forum threads they posted in again" do
+    thread = create :forum_thread
+    create :forum_post, thread:, user: thread.user
+    user = create :user
+    create(:forum_post, thread:, user:)
+
+    assert_enqueued_with(job: MandateJob, args: [Forum::Thread::UpdateCounts.name, thread]) do
+      Moderation::UpdateUserStatus.(user, :disabled, create(:user))
+    end
+  end
 end

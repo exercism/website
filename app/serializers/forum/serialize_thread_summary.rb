@@ -12,7 +12,7 @@ class Forum::SerializeThreadSummary
       category: Forum::SerializeCategoryLabel.(thread.category).merge(is_track_specific: thread.category.track_specific?),
       track: thread.track && { slug: thread.track.slug, title: thread.track.title },
       exercise: thread.exercise && { slug: thread.exercise.slug, title: thread.exercise.title },
-      author: thread.first_post_being_checked? ? nil : Forum::SerializeAuthor.(thread.user),
+      author: thread.first_post_pending_moderation? ? nil : Forum::SerializeAuthor.(thread.user),
       last_poster: Forum::SerializeAuthor.(thread.last_post_user),
       posts_count: thread.posts_count,
       likes_count: thread.likes_count,

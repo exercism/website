@@ -1,0 +1,42 @@
+/* Floating at the bottom of the screen, over the reply dock. */
+.bar {
+    position: fixed;
+    z-index: 60;
+    inset-block-end: 24px;
+    inset-inline: 16px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    max-width: 560px;
+    margin-inline: auto;
+    padding: 10px 10px 10px 20px;
+    border: 1px solid var(--borderColor7);
+    border-radius: 12px;
+    background: var(--backgroundColorA);
+    box-shadow: 0 12px 32px rgba(79, 72, 160, 0.25);
+    animation: rise 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+
+    @media (prefers-reduced-motion: reduce) {
+        animation: none;
+    }
+}
+
+@keyframes rise {
+    from {
+        opacity: 0;
+        transform: translateY(16px);
+    }
+}
+
+.count {
+    margin-inline-end: auto;
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--textColor1);
+}
+
+.icon {
+    width: 16px;
+    height: 16px;
+    margin-inline-end: 6px;
+}

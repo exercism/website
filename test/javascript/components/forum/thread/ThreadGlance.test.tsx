@@ -279,14 +279,15 @@ describe('ThreadGlance', () => {
       ;(updateThreadKeys as jest.Mock).mockResolvedValue({ thread: thread() })
       const { unmount } = renderModerator()
 
-      fireEvent.click(screen.getByRole('button', { name: 'Close thread' }))
+      fireEvent.click(screen.getByRole('switch', { name: 'Closed' }))
       await waitFor(() =>
         expect(updateThreadKeys).toHaveBeenLastCalledWith(7, { closed: true })
       )
       unmount()
 
       renderModerator(thread({ isClosed: true }))
-      fireEvent.click(screen.getByRole('button', { name: 'Reopen thread' }))
+      expect(screen.getByRole('switch', { name: 'Closed' })).toBeChecked()
+      fireEvent.click(screen.getByRole('switch', { name: 'Closed' }))
       await waitFor(() =>
         expect(updateThreadKeys).toHaveBeenLastCalledWith(7, { closed: false })
       )
@@ -296,14 +297,14 @@ describe('ThreadGlance', () => {
       ;(updateThreadKeys as jest.Mock).mockResolvedValue({ thread: thread() })
       const { unmount } = renderModerator(thread({ isPinned: false }))
 
-      fireEvent.click(screen.getByRole('button', { name: 'Pin thread' }))
+      fireEvent.click(screen.getByRole('switch', { name: 'Pinned' }))
       await waitFor(() =>
         expect(updateThreadKeys).toHaveBeenLastCalledWith(7, { pinned: true })
       )
       unmount()
 
       renderModerator(thread({ isPinned: true }))
-      fireEvent.click(screen.getByRole('button', { name: 'Unpin thread' }))
+      fireEvent.click(screen.getByRole('switch', { name: 'Pinned' }))
       await waitFor(() =>
         expect(updateThreadKeys).toHaveBeenLastCalledWith(7, { pinned: false })
       )

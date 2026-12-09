@@ -10,6 +10,7 @@ import type {
 } from '@/components/forum/types'
 import { useJustChanged } from '@/hooks/forum/use-just-changed'
 import { useViewer } from '@/hooks/forum/use-viewer'
+import { usePostSelection } from '@/hooks/forum/use-post-selection'
 import { THREAD_POSTS_PROPS } from '@/utils/forum/partial-reloads'
 import { threadPath } from '@/utils/forum/urls'
 import { isHiddenPost, isModeratedPost } from '@/utils/forum/hidden-post'
@@ -23,6 +24,7 @@ import { PostModerationNote } from './PostModerationNote'
 import { PostActions } from './PostActions'
 import { AuthorAvatar, AuthorName } from './PostAuthor'
 import { PostEditedNote } from './PostEditedNote'
+import { LockIcon } from '../icons'
 import styles from './Post.module.css'
 
 interface PostProps {
@@ -47,6 +49,7 @@ export function Post({
   // The tag's emphasis is shorter.
   const justMarked = useJustChanged(post.isResolution, 900)
   const viewer = useViewer()
+  const selection = usePostSelection()
 
   // Others see a post being checked as a message, and only moderators get
   // a deleted post's content and author.
@@ -58,13 +61,32 @@ export function Post({
   const author = userOrDeleted(post.author)
   // The post that started the thread.
   const isOriginal = post.number === 1
+  // A moderator is choosing posts to move. The opening post stays, as the thread
+  // would have no start without it.
+  const isChoosing = selection.threadId === thread.id
+  const canChoose = isChoosing && !isOriginal
+  const isChosen = canChoose && selection.postIds.includes(post.id)
 
   return (
     <article
+      // Anywhere on the post chooses it, apart from its links and buttons.
+      onClick={
+        canChoose
+          ? (event) => {
+              if (
+                !(event.target as Element).closest('a, button, input, label')
+              ) {
+                selection.toggle(post.id)
+              }
+            }
+          : undefined
+      }
       id={`post-${post.number}`}
       className={`${styles.post} ${isResolution ? styles.resolution : ''} ${
         isResolution && answerChanged ? styles.justAnswered : ''
-      } ${post.isDeleted ? styles.deleted : ''}`}
+      } ${post.isDeleted ? styles.deleted : ''} ${
+        canChoose ? styles.choosable : ''
+      } ${isChosen ? styles.chosen : ''}`}
       data-post-number={post.number}
       data-post-id={post.id}
       data-post-handle={author.handle}
@@ -73,6 +95,24 @@ export function Post({
       data-post-deleted={post.isDeleted || undefined}
       data-post-moderated={isModeratedPost(post) || undefined}
     >
+      {canChoose && (
+        <label
+          className={`${styles.choose} ${isChosen ? styles.chooseOn : ''}`}
+        >
+          <input
+            type="checkbox"
+            checked={isChosen}
+            onChange={() => selection.toggle(post.id)}
+          />
+          Move this post
+        </label>
+      )}
+      {isChoosing && !canChoose && (
+        <p className={`${styles.choose} ${styles.chooseLocked}`}>
+          <LockIcon />
+          The opening post stays with its thread, so it can&apos;t move
+        </p>
+      )}
       <AuthorAvatar author={author} />
       <div className={styles.body}>
         <header className={styles.header}>

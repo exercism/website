@@ -294,10 +294,18 @@ describe('A post that others do not see as normal', () => {
 
     expect(screen.getByText('This post needs checking')).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Approve' })).toBeInTheDocument()
-    await userEvent.click(screen.getByRole('button', { name: 'Delete' }))
+    const confirm = jest.spyOn(window, 'confirm').mockReturnValueOnce(false)
+    const button = screen.getByRole('button', { name: 'Delete' })
+    await userEvent.click(button)
+    expect(decideOnFlaggedPost).not.toHaveBeenCalled()
 
+    confirm.mockReturnValueOnce(true)
+    await userEvent.click(button)
+
+    expect(confirm).toHaveBeenLastCalledWith('Delete this post?')
     expect(decideOnFlaggedPost).toHaveBeenCalledWith(12, 'reject')
     await waitFor(() => expect(mockReload).toHaveBeenCalled())
+    confirm.mockRestore()
   })
 
   it('lets a moderator disable the author of a flagged post once they confirm', async () => {
@@ -315,7 +323,7 @@ describe('A post that others do not see as normal', () => {
       />
     )
 
-    const button = screen.getByRole('button', { name: 'Delete user' })
+    const button = screen.getByRole('button', { name: 'Disable user' })
     await userEvent.click(button)
     expect(disableUser).not.toHaveBeenCalled()
 

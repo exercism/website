@@ -44,8 +44,10 @@ export type TooltipProps = {
   followCursor?: boolean
   // Shows the tooltip from props instead of on hover and focus.
   open?: boolean
+  openDuration?: number
   closeDuration?: number
   arrow?: boolean
+  arrowColor?: string
   // Called with the tooltip element when it opens and each time its content
   // changes, such as when fetched HTML arrives.
   onContentChange?: (element: HTMLElement) => void
@@ -81,8 +83,10 @@ export const Tooltip = ({
   disabled = false,
   followCursor = true,
   open: controlledOpen,
+  openDuration = OPEN_DURATION,
   closeDuration = CLOSE_DURATION,
   arrow = false,
+  arrowColor = 'var(--textColor1-no-dark)',
   onContentChange,
 }: TooltipProps): JSX.Element => {
   const [uncontrolledOpen, setUncontrolledOpen] = useState(false)
@@ -117,7 +121,7 @@ export const Tooltip = ({
   ])
 
   const { isMounted, styles: transitionStyles } = useTransitionStyles(context, {
-    duration: { open: OPEN_DURATION, close: closeDuration },
+    duration: { open: openDuration, close: closeDuration },
     initial: ({ side }) => ({ opacity: 0, transform: SHIFT[side] }),
   })
 
@@ -157,7 +161,7 @@ export const Tooltip = ({
               width={16}
               height={6}
               d={ARROW_PATH}
-              fill="var(--textColor1-no-dark)"
+              fill={arrowColor}
             />
           ) : null}
         </div>

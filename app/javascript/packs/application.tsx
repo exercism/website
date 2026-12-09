@@ -84,6 +84,7 @@ const UserReputation = lazy(
   () => import('@/components/user-identity/UserReputation')
 )
 const UserAvatar = lazy(() => import('@/components/user-identity/UserAvatar'))
+const FlairChip = lazy(() => import('@/components/common/FlairChip'))
 const UserProfileLink = lazy(
   () => import('@/components/user-identity/UserProfileLink')
 )
@@ -635,7 +636,13 @@ export const mappings = {
         size={data.size}
         type={data.type}
         plain={data.plain}
+        hoverCard={data.hover_card}
       />
+    </Suspense>
+  ),
+  'common-flair-chip': (data: any): JSX.Element => (
+    <Suspense fallback={null}>
+      <FlairChip flair={data.flair} />
     </Suspense>
   ),
   'user-identity-avatar': (data: any): JSX.Element => (

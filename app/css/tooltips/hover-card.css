@@ -1,0 +1,158 @@
+.c-hover-card {
+    @apply relative bg-backgroundColorA text-textColor2;
+    @apply border-1 border-borderColor6 rounded-16;
+    width: 312px;
+    padding: 16px 16px 14px;
+    box-shadow: 0 16px 40px rgb(19 11 67 / 0.18);
+
+    & .top {
+        @apply flex items-center gap-12;
+    }
+    & .icon {
+        @apply grid place-items-center flex-none overflow-hidden;
+        width: 52px;
+        height: 52px;
+        border-radius: 14px;
+
+        & img {
+            width: 34px;
+            height: 34px;
+            animation: 0.9s cubic-bezier(0.3, 1.4, 0.5, 1);
+        }
+    }
+    & strong {
+        @apply block font-semibold text-textColor1 whitespace-nowrap;
+        font-size: 16px;
+        line-height: 1.3;
+    }
+    & .subtitle {
+        @apply block text-textColor6 font-medium;
+        margin-top: 2px;
+        font-size: 13px;
+    }
+    & p {
+        @apply text-14 leading-150;
+        margin-top: 10px;
+    }
+    & .fact {
+        @apply text-textColor6 border-t-1 border-dashed border-borderColor6;
+        margin-top: 10px;
+        padding-top: 10px;
+        font-size: 12px;
+    }
+
+    &.--wiggle .icon img {
+        animation-name: hover-card-wiggle;
+    }
+    &.--flip .icon img {
+        animation-name: hover-card-flip;
+    }
+    &.--sweep-up .icon img {
+        animation-name: hover-card-sweep-up;
+    }
+    &.--gem-pulse .icon img {
+        animation-name: hover-card-gem-pulse;
+    }
+    &.--peek .icon img {
+        animation-name: hover-card-peek;
+    }
+
+    & .confetti {
+        @apply absolute inset-0 pointer-events-none;
+
+        & i {
+            @apply absolute;
+            left: 42px;
+            top: 42px;
+            width: 6px;
+            height: 6px;
+            border-radius: 2px;
+            opacity: 0;
+            animation: hover-card-confetti 1s ease-out forwards;
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        & .icon img,
+        & .confetti i {
+            animation: none !important;
+        }
+    }
+}
+
+@keyframes hover-card-wiggle {
+    0%,
+    100% {
+        transform: none;
+    }
+    30% {
+        transform: scale(1.2);
+    }
+    55% {
+        transform: scale(0.92);
+    }
+    80% {
+        transform: scale(1.05);
+    }
+}
+@keyframes hover-card-flip {
+    0% {
+        transform: perspective(160px) rotateY(0);
+    }
+    100% {
+        transform: perspective(160px) rotateY(360deg);
+    }
+}
+@keyframes hover-card-sweep-up {
+    0% {
+        transform: translateY(120%);
+    }
+    65% {
+        transform: translateY(-10%);
+    }
+    85% {
+        transform: translateY(3%);
+    }
+    100% {
+        transform: none;
+    }
+}
+@keyframes hover-card-gem-pulse {
+    0%,
+    100% {
+        transform: none;
+        filter: none;
+    }
+    25% {
+        transform: scale(1.28);
+        filter: brightness(1.2);
+    }
+    50% {
+        transform: scale(0.94);
+    }
+    75% {
+        transform: scale(1.12);
+        filter: brightness(1.1);
+    }
+}
+@keyframes hover-card-peek {
+    0% {
+        transform: translateY(12px) scale(0.8);
+    }
+    60% {
+        transform: translateY(-3px) scale(1.08);
+    }
+    100% {
+        transform: none;
+    }
+}
+@keyframes hover-card-confetti {
+    0% {
+        opacity: 1;
+        transform: translate(0, 0) rotate(0);
+    }
+    100% {
+        opacity: 0;
+        transform: translate(var(--dx), var(--dy)) rotate(260deg);
+    }
+}

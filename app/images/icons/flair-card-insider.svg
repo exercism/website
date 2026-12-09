@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 48 48" width="48" height="48"><desc>Insider: a cut gem</desc>
+<path fill="#CFC6FB" d="M13 12h22l8.5 10.5L24 44 4.5 22.5Z"/>
+<path fill="#E9E5FE" d="M13 12h22l8.5 10.5h-39Z"/>
+<path fill="#fff" d="M13.8 16.7 15.7 14.8l1.4 3.6-2.6.8Z" opacity=".9"/>
+<g stroke="#4B3BB8" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+<path d="M4.5 22.5h39M13 12l6.2 10.5L24 12l4.8 10.5L35 12M19.2 22.5 24 44l4.8-21.5"/>
+<path d="M13 12h22l8.5 10.5L24 44 4.5 22.5Z"/>
+</g>
+</svg>

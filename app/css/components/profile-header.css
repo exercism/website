@@ -27,6 +27,9 @@ header.c-profile-header {
                 & .c-primary-reputation {
                     @apply me-24 sm:flex hidden;
                 }
+                & .c-react-wrapper-common-flair-chip {
+                    @apply hidden sm:inline-flex;
+                }
             }
             & .name {
                 @apply text-h4 text-textColor6 leading-140;

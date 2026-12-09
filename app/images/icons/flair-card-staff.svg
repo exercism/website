@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 48 48" width="48" height="48"><desc>Staff: the Exercism face</desc>
+<defs><radialGradient id="blush"><stop offset="0" stop-color="#FF9BD2" stop-opacity=".55"/><stop offset=".55" stop-color="#FFB3DC" stop-opacity=".3"/><stop offset="1" stop-color="#FF9BD2" stop-opacity="0"/></radialGradient></defs>
+<g stroke="#604FCD" stroke-linecap="round" stroke-linejoin="round" stroke-width="3">
+<path d="M12 7c-3.6 0-5 1.7-5 5v6.4c0 3-1.3 5-4.5 6.6 3.2 1.6 4.5 3.6 4.5 6.6V38c0 3.3 1.4 5 5 5"/>
+<path d="M36 7c3.6 0 5 1.7 5 5v6.4c0 3 1.3 5 4.5 6.6-3.2 1.6-4.5 3.6-4.5 6.6V38c0 3.3-1.4 5-5 5"/>
+</g>
+<g stroke="#604FCD" stroke-linecap="round" stroke-linejoin="round" stroke-width="2">
+<path d="M13.6 23.6c1-1.3 2.3-2 3.7-2s2.7.7 3.7 2"/><path d="M27 23.6c1-1.3 2.3-2 3.7-2s2.7.7 3.7 2"/><path d="M19.6 30.6c1 1.5 2.5 2.2 4.4 2.2s3.4-.7 4.4-2.2"/>
+</g>
+<circle cx="13.8" cy="29.3" r="3" fill="url(#blush)"/><circle cx="34.2" cy="29.3" r="3" fill="url(#blush)"/>
+</svg>

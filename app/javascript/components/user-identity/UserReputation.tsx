@@ -1,5 +1,7 @@
 import React from 'react'
 import { Reputation } from '@/components/common/Reputation'
+import { HoverCard } from '@/components/common/HoverCard'
+import { useAppTranslation } from '@/i18n/useAppTranslation'
 import { useUserIdentity } from './useUserIdentity'
 
 export type UserReputationProps = {
@@ -10,6 +12,8 @@ export type UserReputationProps = {
   type?: 'primary' | 'common'
   /** Render just the number, with no badge around it */
   plain?: boolean
+  /** Explain reputation in a card on hover */
+  hoverCard?: boolean
 }
 
 /**
@@ -46,6 +50,7 @@ export function UserReputation({
   size,
   type = 'common',
   plain = false,
+  hoverCard = false,
 }: UserReputationProps): JSX.Element {
   const { data } = useUserIdentity(handle)
 
@@ -64,10 +69,40 @@ export function UserReputation({
     >
       {value === null ? null : plain ? (
         value
+      ) : hoverCard ? (
+        <ReputationHoverCard value={value}>
+          <span tabIndex={0}>
+            <Reputation value={value} size={size} type={type} />
+          </span>
+        </ReputationHoverCard>
       ) : (
         <Reputation value={value} size={size} type={type} />
       )}
     </span>
+  )
+}
+
+function ReputationHoverCard({
+  value,
+  children,
+}: {
+  value: string
+  children: React.ReactElement
+}): JSX.Element {
+  const { t } = useAppTranslation('components/user-identity/UserReputation.tsx')
+
+  return (
+    <HoverCard
+      icon="reputation-gold"
+      tint="#FFFAEC"
+      animation="wiggle"
+      title={t('hoverCard.title')}
+      subtitle={t('hoverCard.value', { value })}
+      description={t('hoverCard.description')}
+      fact={t('hoverCard.fact')}
+    >
+      {children}
+    </HoverCard>
   )
 }
 

@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 48 48" width="48" height="48"><desc>Lifetime insider: the insider gem in rainbow colours, with twinkling sparkles</desc>
+<defs><linearGradient id="lg" x1="4" y1="12" x2="44" y2="44" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#FF9BD2"/><stop offset=".3" stop-color="#FFD66B"/><stop offset=".6" stop-color="#7FE3C8"/><stop offset="1" stop-color="#9F8CFF"/>
+<animate attributeName="x1" values="4;-30;4" dur="5s" repeatCount="indefinite"/><animate attributeName="x2" values="44;10;44" dur="5s" repeatCount="indefinite"/></linearGradient></defs>
+<path fill="url(#lg)" d="M13 12h22l8.5 10.5L24 44 4.5 22.5Z"/>
+<path fill="#fff" opacity=".45" d="M13 12h22l8.5 10.5h-39Z"/>
+<path fill="#fff" d="M13.8 16.7 15.7 14.8l1.4 3.6-2.6.8Z" opacity=".95"/>
+<g stroke="#4B3BB8" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+<path d="M4.5 22.5h39M13 12l6.2 10.5L24 12l4.8 10.5L35 12M19.2 22.5 24 44l4.8-21.5"/>
+<path d="M13 12h22l8.5 10.5L24 44 4.5 22.5Z"/>
+</g>
+<g stroke-width="1.5" stroke-linejoin="round">
+<path fill="#FFD66B" stroke="#8A5A00" d="M41 1.5c.5 2.7 1.7 3.9 4.4 4.4-2.7.5-3.9 1.7-4.4 4.4-.5-2.7-1.7-3.9-4.4-4.4 2.7-.5 3.9-1.7 4.4-4.4Z"><animate attributeName="opacity" values="1;.15;1" dur="1.6s" repeatCount="indefinite"/></path>
+<path fill="#FF9BD2" stroke="#4B3BB8" d="M6 4c.35 1.9 1.2 2.75 3.1 3.1-1.9.35-2.75 1.2-3.1 3.1-.35-1.9-1.2-2.75-3.1-3.1 1.9-.35 2.75-1.2 3.1-3.1Z"><animate attributeName="opacity" values=".2;1;.2" dur="1.8s" repeatCount="indefinite"/></path>
+<path fill="#7FE3C8" stroke="#4B3BB8" d="M42 32c.3 1.5.95 2.15 2.45 2.45-1.5.3-2.15.95-2.45 2.45-.3-1.5-.95-2.15-2.45-2.45 1.5-.3 2.15-.95 2.45-2.45Z"><animate attributeName="opacity" values="1;.3;1" dur="2.2s" repeatCount="indefinite"/></path>
+<path fill="#FFD66B" stroke="#8A5A00" d="M6.5 33c.3 1.5.95 2.15 2.45 2.45-1.5.3-2.15.95-2.45 2.45-.3-1.5-.95-2.15-2.45-2.45 1.5-.3 2.15-.95 2.45-2.45Z"><animate attributeName="opacity" values=".3;1;.3" dur="2s" repeatCount="indefinite"/></path>
+</g>
+</svg>

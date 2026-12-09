@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 48 48" width="48" height="48"><desc>Open source contributor: a masked cat in blue</desc>
+<defs><linearGradient id="c" x1="8" y1="6" x2="40" y2="44" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#A9CBFF"/><stop offset=".55" stop-color="#6FA3F5"/><stop offset="1" stop-color="#4F7FE8"/></linearGradient></defs>
+<g stroke="#1E4FA8" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+<path fill="url(#c)" d="M9.5 17.5 8 5.5l9.6 5.3c2-.6 4.1-.8 6.4-.8s4.4.2 6.4.8L40 5.5l-1.5 12c2.2 2.8 3.5 6.1 3.5 9.7C42 36.5 34 43 24 43S6 36.5 6 27.2c0-3.6 1.3-6.9 3.5-9.7Z"/>
+<rect x="10.5" y="21.5" width="27" height="12" rx="6" fill="#fff"/>
+</g>
+<path fill="#DCEAFF" d="M11 9.8 11.6 15l3.6-2.9Zm26 0L36.4 15l-3.6-2.9Z"/>
+<ellipse cx="18.5" cy="27.5" rx="2.2" ry="3.1" fill="#1E4FA8"/><ellipse cx="29.5" cy="27.5" rx="2.2" ry="3.1" fill="#1E4FA8"/>
+<circle cx="19.3" cy="26.3" r=".8" fill="#fff"/><circle cx="30.3" cy="26.3" r=".8" fill="#fff"/>
+<path stroke="#1E4FA8" stroke-width="3" stroke-linecap="round" d="M21.5 37.5c.8.9 1.6 1.3 2.5 1.3s1.7-.4 2.5-1.3"/>
+<path fill="#BFE3FF" stroke="#1E4FA8" stroke-width="1.6" stroke-linejoin="round" d="M42.5 34c.4 2 1.3 2.9 3.3 3.3-2 .4-2.9 1.3-3.3 3.3-.4-2-1.3-2.9-3.3-3.3 2-.4 2.9-1.3 3.3-3.3Z"/>
+</svg>

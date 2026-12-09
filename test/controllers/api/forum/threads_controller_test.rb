@@ -34,6 +34,17 @@ class API::Forum::ThreadsControllerTest < API::BaseTestCase
     assert_equal 0, Forum::Thread.count
   end
 
+  test "create sends each validation error as a whole sentence in the request's locale" do
+    setup_user
+
+    post api_forum_threads_path, params: {
+      category_id: "programming", title: "Hello world", content_markdown: ""
+    }, headers: @headers, as: :json
+
+    assert_response :bad_request
+    assert_includes response.parsed_body.dig("error", "full_messages"), "Your post can't be blank"
+  end
+
   test "create sends a validation error for the content" do
     setup_user
 

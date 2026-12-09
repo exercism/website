@@ -1,0 +1,13 @@
+en:
+  activerecord:
+    # The field names in the forum's validation errors, such as "Your post is
+    # too long"
+    attributes:
+      forum/post:
+        content_markdown: Your post
+    errors:
+      models:
+        forum/thread:
+          attributes:
+            exercise:
+              not_in_track: must belong to the thread's track

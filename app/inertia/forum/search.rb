@@ -25,7 +25,7 @@ class Inertia::Forum::Search < Inertia::Forum::Page
   private
   attr_reader :query, :page
 
-  def heading = "Search the forum"
+  def heading = t("forum.search.index.heading")
 
   def results
     return nil if query.blank?

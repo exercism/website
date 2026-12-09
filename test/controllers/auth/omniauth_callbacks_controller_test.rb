@@ -34,6 +34,38 @@ class Auth::OmniauthCallbacksControllerTest < ActionDispatch::IntegrationTest
     assert_nil user.data.sign_up_track
   end
 
+  test "signing in with GitHub works if another account holds the GitHub username" do
+    create :user, github_username: "gh-user"
+    user = create :user, provider: "github", uid: "12345", github_username: "old-name", confirmed_at: Time.current
+
+    post user_github_omniauth_authorize_path
+    state = Rack::Utils.parse_query(URI.parse(response.location).query)["state"]
+    stub_github_oauth!
+
+    get user_github_omniauth_callback_path, params: { code: "the-code", state: }
+
+    assert_response :redirect
+    assert_redirected_to root_path
+    assert user.reload.remember_created_at.present?
+    assert_equal "old-name", user.reload.github_username
+  end
+
+  test "signing in with GitHub works if another account uses the GitHub email" do
+    create :user, email: "gh-user@exercism.org"
+    user = create :user, provider: "github", uid: "12345", email: "gh-user@users.noreply.github.com", confirmed_at: Time.current
+
+    post user_github_omniauth_authorize_path
+    state = Rack::Utils.parse_query(URI.parse(response.location).query)["state"]
+    stub_github_oauth!
+
+    get user_github_omniauth_callback_path, params: { code: "the-code", state: }
+
+    assert_response :redirect
+    assert_redirected_to root_path
+    assert user.reload.remember_created_at.present?
+    assert_equal "gh-user@users.noreply.github.com", user.reload.email
+  end
+
   test "linking GitHub from the GitHub Syncer page returns to that page" do
     user = create :user
     sign_in!(user)

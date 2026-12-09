@@ -17,6 +17,18 @@ class User::SetGithubUsernameTest < ActiveSupport::TestCase
     assert_nil user.reload.github_username
   end
 
+  test "leaves the user saveable if another account holds the username" do
+    username = "user22"
+    user = create :user, github_username: "old-name"
+    create :user, github_username: username
+
+    User::SetGithubUsername.(user, username)
+
+    assert_equal "old-name", user.github_username
+    user.save!
+    assert_equal "old-name", user.reload.github_username
+  end
+
   test "recalculate pull request reputation for uid matches that change the github_username" do
     user = create :user
     assert_enqueued_with(job: MandateJob, args: [User::ReputationToken::AwardForPullRequestsForUser.name, user],

@@ -15,6 +15,7 @@ describe('CodeMirrorEditor spellcheck', () => {
         value="hello"
         onChange={jest.fn()}
         onSubmit={jest.fn()}
+        preview={null}
       />
     )
 
@@ -30,6 +31,7 @@ describe('CodeMirrorEditor spellcheck', () => {
         value={'wrold `cdoe`\n\n```\nfoo\n```'}
         onChange={jest.fn()}
         onSubmit={jest.fn()}
+        preview={null}
       />
     )
 

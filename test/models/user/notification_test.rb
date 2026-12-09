@@ -87,4 +87,26 @@ class NotificationTest < ActiveSupport::TestCase
     assert_equal "/my-assets/assets/icons/contributors-8873894d89a89d8a22512b9253d17a57b91df2d7.svg",
       notification.image_url
   end
+
+  test "held_for_moderation finds the notifications that held_for_moderation? says are held" do
+    user = create :user
+    purgatory_author = create :user, moderation_status: :purgatory
+    notifications = {
+      flagged: create(:mentor_discussion_post, moderation_status: :flagged),
+      rejected: create(:mentor_discussion_post, moderation_status: :rejected),
+      unclassified: create(:mentor_discussion_post, moderation_status: :unclassified),
+      purgatory: create(:mentor_discussion_post, author: purgatory_author),
+      approved: create(:mentor_discussion_post, moderation_status: :approved),
+      checked: create(:mentor_discussion_post, moderation_status: :checked)
+    }.transform_values do |post|
+      create :mentor_replied_to_discussion_notification, user:, params: { discussion_post: post }
+    end
+    unmoderated = create(:notification, user:)
+
+    held = notifications.values_at(:flagged, :rejected, :unclassified, :purgatory)
+    not_held = notifications.values_at(:approved, :checked) + [unmoderated]
+    assert(held.all?(&:held_for_moderation?))
+    assert_equal held.sort_by(&:id), user.notifications.held_for_moderation.order(:id).to_a
+    assert_equal not_held.sort_by(&:id), user.notifications.not_held_for_moderation.order(:id).to_a
+  end
 end

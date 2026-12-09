@@ -35,6 +35,8 @@ module Moderatable
   UNCHECKED_STATUSES = %i[unchecked_presume_unsafe unchecked_presume_safe].freeze
   VISIBLE_STATUSES = %i[skipped unchecked_presume_safe checked approved].freeze
 
+  HOLDING_NOTIFICATIONS_STATUSES = %i[unclassified unchecked_presume_unsafe flagged rejected].freeze
+
   VISIBLE = :visible
   PENDING = :pending
   HIDDEN = :hidden
@@ -48,6 +50,12 @@ module Moderatable
     class_attribute :moderation_type
 
     has_many :moderation_items, as: :subject, dependent: :destroy
+
+    # The records whose notifications wait. Keep this in step with holds_notifications?.
+    scope :holding_notifications, lambda {
+      author_in_purgatory = User.in_purgatory.where(User.arel_table[:id].eq(arel_table[moderation_author_column]))
+      where(moderation_status: HOLDING_NOTIFICATIONS_STATUSES).or(where(author_in_purgatory.arel.exists))
+    }
 
     # The records that this person may see. Their own records always show.
     # Records of users in purgatory show too, as pending, so they are not filtered out here.
@@ -96,7 +104,7 @@ module Moderatable
 
   # Notifications about this record wait until it is cleared.
   def holds_notifications?
-    moderation_unclassified? || moderation_unchecked_presume_unsafe? || moderation_flagged? || moderation_author.in_purgatory?
+    moderation_status.to_sym.in?(HOLDING_NOTIFICATIONS_STATUSES) || moderation_author.in_purgatory?
   end
 
   private

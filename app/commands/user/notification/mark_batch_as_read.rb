@@ -7,7 +7,7 @@ class User::Notification::MarkBatchAsRead
     return if uuids.blank?
 
     ActiveRecord::Base.transaction(isolation: Exercism::READ_COMMITTED) do
-      ids = user.notifications.pending_or_unread.where(uuid: uuids).pluck(:id)
+      ids = user.notifications.pending_or_unread.not_held_for_moderation.where(uuid: uuids).pluck(:id)
 
       return unless ids.present?
 

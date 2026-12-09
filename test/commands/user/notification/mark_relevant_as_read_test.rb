@@ -45,4 +45,20 @@ class User::Notifications::MarkRelevantAsReadTest < ActiveSupport::TestCase
 
     User::Notification::MarkRelevantAsRead.(user, notification.path)
   end
+
+  test "leaves notifications held for moderation pending" do
+    user = create :user
+    flagged = create(:mentor_discussion_post, moderation_status: :flagged)
+    ordinary_post = create(:mentor_discussion_post)
+    held = create :mentor_replied_to_discussion_notification, status: :pending, user:,
+      params: { discussion_post: flagged }
+    ordinary = create :mentor_replied_to_discussion_notification, status: :pending, user:,
+      params: { discussion_post: ordinary_post }
+    held.update_columns(path: ordinary.path)
+
+    User::Notification::MarkRelevantAsRead.(user, ordinary.path)
+
+    assert held.reload.pending?
+    assert ordinary.reload.read?
+  end
 end

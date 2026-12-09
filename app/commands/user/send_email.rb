@@ -40,7 +40,9 @@ class User::SendEmail
   private
   attr_reader :emailable
 
+  # A held email keeps its pending status, so a later attempt can still send it.
   def guard_needs_sending!
+    return false if emailable.email_held?
     return true if emailable.email_should_send?
 
     emailable.email_skipped!

@@ -23,6 +23,7 @@ class Moderation::UpdateUserStatus
       reopen_content_items!
     end
 
+    hold_notifications!
     release_notifications!
     notify_moderators!
   end
@@ -60,6 +61,13 @@ class Moderation::UpdateUserStatus
     return unless enabling?
 
     content_items.state_author_disabled.update_all(state: ModerationItem.states[:open])
+  end
+
+  # If the user enters purgatory, we take back the notifications about their content that are still unread.
+  def hold_notifications!
+    return unless entering_purgatory?
+
+    Moderation::HoldNotifications.(user)
   end
 
   # If the user leaves purgatory, we release their held notifications.

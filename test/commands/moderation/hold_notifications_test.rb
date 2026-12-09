@@ -1,0 +1,120 @@
+require "test_helper"
+
+class Moderation::HoldNotificationsTest < ActiveSupport::TestCase
+  setup do
+    create :user, :system
+    @moderator = create :user, roles: [:moderator]
+  end
+
+  test "puts the unread notifications about a piece of content back to pending" do
+    post = create :mentor_discussion_post
+    other = create :mentor_discussion_post
+    notification = active_notification_for(post)
+    other_notification = active_notification_for(other)
+    NotificationsChannel.expects(:broadcast_changed!).with(notification.user)
+
+    Moderation::HoldNotifications.(post)
+
+    assert notification.reload.pending?
+    assert other_notification.reload.unread?
+  end
+
+  test "leaves notifications that were already read" do
+    post = create :mentor_discussion_post
+    notification = active_notification_for(post)
+    notification.read!
+    NotificationsChannel.expects(:broadcast_changed!).never
+
+    Moderation::HoldNotifications.(post)
+
+    assert notification.reload.read?
+  end
+
+  test "puts back the unread notifications about everything a user wrote" do
+    author = create :user
+    post = create(:mentor_discussion_post, author:, created_at: 90.days.ago)
+    other_post = create :mentor_discussion_post
+    notification = active_notification_for(post)
+    other_notification = active_notification_for(other_post)
+
+    Moderation::HoldNotifications.(author)
+
+    assert notification.reload.pending?
+    assert other_notification.reload.unread?
+  end
+
+  test "flagging content after its notification went out, then approving it, shows the notification again and emails it later" do
+    post = create :mentor_discussion_post, author: create(:user, roles: []), moderation_status: :checked
+    notification = active_notification_for(post)
+
+    Moderation::FlagContent.(post, jev_flagged)
+
+    assert notification.reload.pending?
+    assert_no_email_sent_for(notification)
+
+    assert_email_scheduled { Moderation::UpdateContentStatus.(post, :approved, actor: @moderator) }
+    assert notification.reload.unread?
+    assert_email_sent_for(notification)
+  end
+
+  test "flagging content after its notification went out, then rejecting it, sends nothing" do
+    post = create :mentor_discussion_post, author: create(:user, roles: []), moderation_status: :checked
+    notification = active_notification_for(post)
+
+    Moderation::FlagContent.(post, jev_flagged)
+    Moderation::UpdateContentStatus.(post, :rejected, actor: @moderator)
+
+    assert notification.reload.pending?
+    assert_no_email_sent_for(notification)
+  end
+
+  test "flagging content leaves a notification that was already read" do
+    post = create :mentor_discussion_post, author: create(:user, roles: []), moderation_status: :checked
+    notification = active_notification_for(post)
+    notification.read!
+
+    Moderation::FlagContent.(post, jev_flagged)
+
+    assert notification.reload.read?
+  end
+
+  test "putting the author in purgatory holds their notifications, and releasing them sends them" do
+    author = create :user, roles: []
+    post = create(:mentor_discussion_post, author:, moderation_status: :checked)
+    notification = active_notification_for(post)
+
+    Moderation::FlagUser.(author, jev_flagged)
+
+    assert author.reload.in_purgatory?
+    assert notification.reload.pending?
+    assert_no_email_sent_for(notification)
+
+    assert_email_scheduled { Moderation::UpdateUserStatus.(author, :approved, @moderator) }
+    assert notification.reload.unread?
+    assert_email_sent_for(notification)
+  end
+
+  private
+  def active_notification_for(post)
+    create(:mentor_replied_to_discussion_notification, params: { discussion_post: post }).tap do |notification|
+      User::Notification::Activate.(notification)
+      assert notification.reload.unread?
+    end
+  end
+
+  # The scheduled email runs later, so the tests run it by hand.
+  def assert_no_email_sent_for(notification)
+    assert_no_enqueued_jobs(only: ActionMailer::MailDeliveryJob) { User::Notification::SendEmail.(notification) }
+    assert notification.reload.email_pending?
+  end
+
+  def assert_email_sent_for(notification)
+    assert_enqueued_jobs(1, only: ActionMailer::MailDeliveryJob) { User::Notification::SendEmail.(notification) }
+    assert notification.reload.email_sent?
+  end
+
+  def assert_email_scheduled(&)
+    args_matcher = ->(job_args) { job_args[0] == User::Notification::SendEmail.name }
+    assert_enqueued_with(job: MandateJob, args: args_matcher, &)
+  end
+end

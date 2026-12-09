@@ -19,6 +19,7 @@ class Moderation::UpdateContentStatus
       close_open_items!
     end
 
+    hold_notifications!
     release_notifications!
     notify_moderators!
   end
@@ -46,6 +47,13 @@ class Moderation::UpdateContentStatus
     return unless new_status.in?(DECISIONS)
 
     record.moderation_items.undecided.find_each { |item| item.close!(actor: acting_user, **item_outcome) }
+  end
+
+  # Flagged content may have been visible while it was checked, so its notifications may already be out.
+  def hold_notifications!
+    return unless new_status == "flagged"
+
+    Moderation::HoldNotifications.(record)
   end
 
   def release_notifications!

@@ -19,6 +19,19 @@ class User::Notification < ApplicationRecord
   scope :pending_or_unread, -> { where(status: %i[pending unread]) }
   scope :visible, -> { where(status: %i[unread read]) }
 
+  # The notifications about a piece of content, or about any content written by a user.
+  def self.about_moderated(subject)
+    return about_moderated_content(subject.class, subject.id) unless subject.is_a?(User)
+
+    Moderation.content_classes.map do |klass|
+      about_moderated_content(klass, klass.where(klass.moderation_author_column => subject.id).select(:id))
+    end.reduce(:or)
+  end
+
+  private_class_method def self.about_moderated_content(klass, ids)
+    where(moderated_content_type: klass.polymorphic_name, moderated_content_id: ids)
+  end
+
   before_validation on: :create do
     self.uuid = SecureRandom.compact_uuid
     self.path = "/#{url.split('/')[3..].join('/')}"
@@ -37,6 +50,10 @@ class User::Notification < ApplicationRecord
   def email_should_send?
     unread? || email_only?
   end
+
+  # If moderation takes a notification back, it goes back to pending, and its scheduled email waits.
+  # When the notification is released, User::Notification::Activate schedules the email again.
+  def email_held? = pending?
 
   def status = super.to_sym
 

@@ -13,9 +13,19 @@ class User::ReputationPeriod::UpdateReputation
     end
 
     User::InsidersStatus::TriggerUpdate.(period.user)
+    User::UpdateFlair.defer(period.user) if maintainer_flair_may_change?
   end
 
   private
+  # A maintainer's flair depends on their all-time maintaining reputation,
+  # so recalculate it whenever that one row changes.
+  def maintainer_flair_may_change?
+    period.forever? &&
+      period.maintaining_category? &&
+      period.about_everything? &&
+      period.user.maintainer?
+  end
+
   # If the category is all, then we need to guard against
   # the only tokens left being publishing, in which case someone
   # shouldn't appear on the leaderboard any more

@@ -45,12 +45,36 @@ class User::UpdateFlairTest < ActiveSupport::TestCase
     assert_equal :lifetime_insider, user.flair
   end
 
-  test "update flair to maintainer if user is maintainer" do
+  test "update flair to maintainer if user is maintainer with enough maintaining reputation" do
     user = create :user, :maintainer
+    give_maintaining_reputation(user, User::UpdateFlair::MIN_MAINTAINING_REPUTATION)
 
     User::UpdateFlair.(user)
 
     assert_equal :maintainer, user.flair
+  end
+
+  test "maintainer with too little maintaining reputation gets the next flair" do
+    user = create :user, :maintainer, insiders_status: :active
+    give_maintaining_reputation(user, User::UpdateFlair::MIN_MAINTAINING_REPUTATION - 1)
+
+    User::UpdateFlair.(user)
+
+    assert_equal :insider, user.flair
+  end
+
+  test "maintainer's reputation in other categories and on single tracks doesn't count" do
+    user = create :user, :maintainer
+    threshold = User::UpdateFlair::MIN_MAINTAINING_REPUTATION
+    create :user_reputation_period, user:, category: :any, reputation: threshold
+    create :user_reputation_period, user:, category: :building, reputation: threshold
+    create :user_reputation_period, user:, period: :year, category: :maintaining, reputation: threshold
+    create :user_reputation_period, user:, category: :maintaining, about: :track, track_id: create(:track).id,
+      reputation: threshold
+
+    User::UpdateFlair.(user)
+
+    assert_nil user.flair
   end
 
   test "update flair to moderator if user is moderator" do
@@ -69,9 +93,10 @@ class User::UpdateFlairTest < ActiveSupport::TestCase
     assert_equal :supermentor, user.flair
   end
 
-  test "roles come in order: founder, staff, maintainer, moderator, supermentor" do
+  test "roles come in order: founder, staff, maintainer, supermentor, moderator" do
     user = create :user, roles: %i[founder staff maintainer moderator supermentor]
-    expected = %i[founder staff maintainer moderator supermentor]
+    give_maintaining_reputation(user, User::UpdateFlair::MIN_MAINTAINING_REPUTATION)
+    expected = %i[founder staff maintainer supermentor moderator]
 
     expected.each do |flair|
       User::UpdateFlair.(user)
@@ -95,5 +120,10 @@ class User::UpdateFlairTest < ActiveSupport::TestCase
     User::UpdateFlair.(user)
 
     assert_nil user.reload.flair
+  end
+
+  private
+  def give_maintaining_reputation(user, reputation)
+    create :user_reputation_period, user:, category: :maintaining, reputation:
   end
 end

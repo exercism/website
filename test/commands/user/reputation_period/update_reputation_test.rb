@@ -117,4 +117,31 @@ class User::ReputationPeriod::UpdateReputationTest < ActiveSupport::TestCase
       assert_equal :ineligible, user.reload.insiders_status
     end
   end
+
+  test "recalculates a maintainer's flair when their all-time maintaining reputation changes" do
+    user = create :user, :maintainer
+    create(:user_code_review_reputation_token, user:, level: :massive)
+    create(:user_code_review_reputation_token, user:, level: :massive)
+    create(:user_code_review_reputation_token, user:, level: :large)
+    period = create(:user_reputation_period, :dirty, user:, category: :maintaining, reputation: 0)
+
+    perform_enqueued_jobs do
+      User::ReputationPeriod::UpdateReputation.(period)
+    end
+
+    assert_equal 50, period.reload.reputation
+    assert_equal :maintainer, user.reload.flair
+  end
+
+  test "leaves flair alone for other rows and for non-maintainers" do
+    maintainer = create :user, :maintainer
+    other_user = create :user
+    User::UpdateFlair.expects(:defer).never
+
+    [
+      create(:user_reputation_period, :dirty, user: maintainer, category: :any),
+      create(:user_reputation_period, :dirty, user: maintainer, period: :year, category: :maintaining),
+      create(:user_reputation_period, :dirty, user: other_user, category: :maintaining)
+    ].each { |period| User::ReputationPeriod::UpdateReputation.(period) }
+  end
 end

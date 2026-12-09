@@ -37,13 +37,6 @@
         @apply text-14 leading-150 text-textColor5;
         margin-top: 10px;
     }
-    & .fact {
-        @apply text-textColor6 border-t-1 border-dashed;
-        border-color: var(--borderColorHoverCard);
-        margin-top: 10px;
-        padding-top: 10px;
-        font-size: 12px;
-    }
 
     &.--wiggle .icon img {
         animation-name: hover-card-wiggle;

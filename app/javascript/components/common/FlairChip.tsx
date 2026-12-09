@@ -72,7 +72,6 @@ export function FlairChip({ flair }: { flair: Flair }): JSX.Element | null {
           : t(`flairs.${flair}.rarity`)
       }
       description={t(`flairs.${flair}.description`)}
-      fact={t(`flairs.${flair}.fact`)}
     >
       <span className={`c-flair-chip --${flair}`} tabIndex={0}>
         <Icon icon={FLAIR_ICONS[flair]} alt={t(`flairs.${flair}.title`)} />

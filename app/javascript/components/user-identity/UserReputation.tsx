@@ -99,7 +99,6 @@ function ReputationHoverCard({
       title={t('hoverCard.title')}
       subtitle={t('hoverCard.value', { value })}
       description={t('hoverCard.description')}
-      fact={t('hoverCard.fact')}
     >
       {children}
     </HoverCard>

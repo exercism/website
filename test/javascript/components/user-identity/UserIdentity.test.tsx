@@ -49,7 +49,6 @@ test('explains reputation in a hover card when asked', async () => {
 
   const card = await screen.findByRole('tooltip')
   expect(card).toHaveTextContent('12.4k reputation')
-  expect(card).toHaveTextContent('Earned by helping others learn')
 })
 
 test('renders track-scoped reputation, with slugs left un-camelized', async () => {

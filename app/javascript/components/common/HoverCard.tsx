@@ -18,7 +18,6 @@ export type HoverCardDetails = {
   title: string
   subtitle?: string
   description: string
-  fact: string
   confetti?: boolean
 }
 
@@ -75,7 +74,6 @@ function HoverCardContent({
   title,
   subtitle,
   description,
-  fact,
   confetti,
 }: HoverCardDetails): JSX.Element {
   return (
@@ -97,7 +95,6 @@ function HoverCardContent({
         </div>
       </div>
       <p>{description}</p>
-      <div className="fact">{fact}</div>
     </div>
   )
 }

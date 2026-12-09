@@ -3,13 +3,14 @@ import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import '@testing-library/jest-dom/extend-expect'
 import { FlairChip } from '@/components/common/FlairChip'
+import copy from '@/i18n/en/components-common-FlairChip.tsx'
 
 jest.mock('@/utils/assets', () => ({ assetUrl: (path: string) => path }))
 
 test('shows the flair icon, named by its title', () => {
   render(<FlairChip flair="moderator" />)
 
-  const icon = screen.getByAltText('Forum moderator')
+  const icon = screen.getByAltText(copy.flairs.moderator.title)
   expect(icon.getAttribute('src')).toContain('flair-moderator')
 })
 
@@ -19,7 +20,7 @@ test('shows the hover card on focus', async () => {
   userEvent.tab()
 
   expect(await screen.findByRole('tooltip')).toHaveTextContent(
-    'Here since the very first exercise'
+    copy.flairs.founder.title
   )
 })
 
@@ -39,7 +40,7 @@ test('shows a rarity line of its own for a very rare flair', async () => {
   userEvent.tab()
 
   expect(await screen.findByRole('tooltip')).toHaveTextContent(
-    "There's only two of these!"
+    copy.flairs.founder.rarity
   )
 })
 
@@ -49,7 +50,7 @@ test('shows the lifetime Insider card', async () => {
   userEvent.tab()
 
   expect(await screen.findByRole('tooltip')).toHaveTextContent(
-    'Insider for life, with extra sparkle'
+    copy.flairs.lifetime_insider.title
   )
 })
 

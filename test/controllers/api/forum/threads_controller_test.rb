@@ -169,7 +169,7 @@ class API::Forum::ThreadsControllerTest < API::BaseTestCase
     assert_response :created
   end
 
-  test "create doesn't make the author watch the thread" do
+  test "create makes the author watch the thread" do
     setup_user
 
     post api_forum_threads_path, params: {
@@ -177,7 +177,7 @@ class API::Forum::ThreadsControllerTest < API::BaseTestCase
     }, headers: @headers, as: :json
 
     assert_response :created
-    refute Forum::ThreadWatch.exists?
+    assert Forum::ThreadWatch.find_by!(user: @current_user).watching?
   end
 
   test "a moderator can change a thread's category, track and exercise" do

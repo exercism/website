@@ -34,6 +34,29 @@ class API::Forum::Threads::PostsControllerTest < API::BaseTestCase
     refute response.parsed_body.dig("viewer_state", "can_mark_resolution")
   end
 
+  test "create makes the writer watch the thread, and says so in the viewer state" do
+    setup_user
+    thread = create :forum_thread
+    create(:forum_post, thread:)
+
+    post api_forum_thread_posts_path(thread), params: { content_markdown: "A reply" }, headers: @headers, as: :json
+
+    assert Forum::ThreadWatch.find_by!(user: @current_user, thread:).watching?
+    assert response.parsed_body.dig("viewer_state", "is_watching")
+  end
+
+  test "create leaves a muted thread muted" do
+    setup_user
+    thread = create :forum_thread
+    create(:forum_post, thread:)
+    create :forum_thread_watch, user: @current_user, thread:, watching: false
+
+    post api_forum_thread_posts_path(thread), params: { content_markdown: "A reply" }, headers: @headers, as: :json
+
+    refute Forum::ThreadWatch.find_by!(user: @current_user, thread:).watching?
+    refute response.parsed_body.dig("viewer_state", "is_watching")
+  end
+
   test "create marks the new post as read by the writer" do
     setup_user
     thread = create :forum_thread

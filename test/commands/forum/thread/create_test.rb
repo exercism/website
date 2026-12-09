@@ -1,7 +1,7 @@
 require "test_helper"
 
 class Forum::Thread::CreateTest < ActiveSupport::TestCase
-  test "creates the thread, and its opening post, and doesn't watch it" do
+  test "creates the thread and its opening post, and watches it" do
     user = create :user, roles: [:staff]
     category = Forum::Category.find(:programming)
     create :forum_draft, user:, key: "new-thread"
@@ -15,7 +15,7 @@ class Forum::Thread::CreateTest < ActiveSupport::TestCase
     assert_equal 1, thread.first_post.number
     assert_equal "<p>Hello <em>all</em></p>\n", thread.first_post.content_html
     assert_equal 1, category.threads_count
-    refute Forum::ThreadWatch.exists?(user:, thread:)
+    assert Forum::ThreadWatch.find_by!(user:, thread:).watching?
     refute Forum::Draft.exists?(user:, key: "new-thread")
     assert_equal 1, Forum::ThreadReading.find_by(user:, thread:).last_read_post_number
   end

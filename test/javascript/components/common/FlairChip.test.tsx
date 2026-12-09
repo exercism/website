@@ -59,3 +59,37 @@ test('renders nothing for an unknown flair', () => {
 
   expect(container).toBeEmptyDOMElement()
 })
+
+describe('preloading the card icon', () => {
+  let requested: string[]
+  const RealImage = window.Image
+
+  beforeEach(() => {
+    requested = []
+    window.Image = class {
+      set src(url: string) {
+        requested.push(url)
+      }
+    } as unknown as typeof Image
+  })
+  afterEach(() => {
+    window.Image = RealImage
+  })
+
+  test('requests the card icon before the card opens', () => {
+    render(<FlairChip flair="supermentor" />)
+
+    expect(requested).toEqual(['icons/flair-card-supermentor.svg'])
+  })
+
+  test('requests each icon once, however many chips share it', () => {
+    render(
+      <>
+        <FlairChip flair="insider" />
+        <FlairChip flair="insider" />
+      </>
+    )
+
+    expect(requested).toEqual(['icons/flair-card-insider.svg'])
+  })
+})

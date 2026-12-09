@@ -1,6 +1,6 @@
-import React from 'react'
+import React, { useEffect } from 'react'
 import { Tooltip, type TooltipProps } from '@/components/misc/Tooltip'
-import { Icon } from '@/components/common/Icon'
+import { Icon, iconUrl } from '@/components/common/Icon'
 import { useReducedMotion } from '@/hooks/use-reduced-motion'
 
 export type HoverCardAnimation =
@@ -43,11 +43,25 @@ const TRANSITION: TooltipProps['transition'] = {
   }),
 }
 
+// Icons already requested on this page. The card's icon animates when the card
+// opens, so it has to be loaded by then.
+const preloadedIcons = new Set<string>()
+
+function preloadIcon(icon: string): void {
+  const url = iconUrl(icon)
+  if (preloadedIcons.has(url)) return
+
+  preloadedIcons.add(url)
+  new Image().src = url
+}
+
 export function HoverCard({
   children,
   ...details
 }: HoverCardDetails & { children: React.ReactElement }): JSX.Element {
   const reducedMotion = useReducedMotion()
+
+  useEffect(() => preloadIcon(details.icon), [details.icon])
 
   return (
     <Tooltip

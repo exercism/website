@@ -113,6 +113,12 @@ nudge_users_to_request_mentoring:
   class: "NudgeUsersToRequestMentoringJob"
   queue: dribble
 
+# 20mins past every hour
+award_forum_reputation:
+  cron: "20 * * * *"
+  class: "AwardForumReputationJob"
+  queue: dribble
+
 # At start of every hour
 send_mentor_discussion_nudges:
   cron: "0 * * * *"

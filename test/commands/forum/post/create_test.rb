@@ -141,4 +141,13 @@ class Forum::Post::CreateTest < ActiveSupport::TestCase
       Forum::Post::Create.(thread, create(:user), "Quoting you", reply_to_post: flagged)
     end
   end
+
+  test "a new post means the thread is scored for reputation again" do
+    thread = create :forum_thread, reputation_awarded: true
+    create(:forum_post, thread:)
+
+    Forum::Post::Create.(thread, create(:user), "A reply")
+
+    refute thread.reload.reputation_awarded?
+  end
 end

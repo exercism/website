@@ -5,7 +5,7 @@
 
     .info
       %h2.flex
-        = t('.mentor_info_html', mentor_handle: render(ViewComponents::HandleWithFlair.new(discussion.mentor.handle, discussion.mentor.flair, size: :large))).html_safe
+        = t('.mentor_info_html', mentor_handle: discussion.mentor.handle)
 
       .details
         - if discussion.mentor_finished? || discussion.timed_out?

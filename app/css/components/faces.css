@@ -5,6 +5,10 @@
     isolation: isolate;
 
     & .face {
+        /* Flair badges would be hidden under the overlapping faces. */
+        & .c-avatar-flair {
+            display: none;
+        }
         &:not(:first-child) {
             margin-inline-start: -16px;
         }

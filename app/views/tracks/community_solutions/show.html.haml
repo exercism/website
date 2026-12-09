@@ -66,7 +66,7 @@
             .info
               .mentors
                 = t('.mentoring.mentored_by')
-                %strong= @mentor_discussions.map { |d| render(ReactComponents::UserIdentity::HandleWithFlair.new(d.mentor.handle)) }.map(&:to_s).to_sentence.html_safe
+                %strong= @mentor_discussions.map { |d| d.mentor.handle }.to_sentence
 
               = link_to doc_path(:using, 'feedback'), class: 'more' do
                 = graphical_icon "info-circle", css_class: 'filter-textColor6'

@@ -83,10 +83,8 @@ const ThemeToggleButton = lazy(
 const UserReputation = lazy(
   () => import('@/components/user-identity/UserReputation')
 )
-const UserHandleWithFlair = lazy(
-  () => import('@/components/user-identity/UserHandleWithFlair')
-)
 const UserAvatar = lazy(() => import('@/components/user-identity/UserAvatar'))
+const FlairChip = lazy(() => import('@/components/common/FlairChip'))
 const UserProfileLink = lazy(
   () => import('@/components/user-identity/UserProfileLink')
 )
@@ -638,16 +636,13 @@ export const mappings = {
         size={data.size}
         type={data.type}
         plain={data.plain}
+        hoverCard={data.hover_card}
       />
     </Suspense>
   ),
-  'user-identity-handle-with-flair': (data: any): JSX.Element => (
+  'common-flair-chip': (data: any): JSX.Element => (
     <Suspense fallback={null}>
-      <UserHandleWithFlair
-        handle={data.handle}
-        size={data.size}
-        className={data.class_name}
-      />
+      <FlairChip flair={data.flair} />
     </Suspense>
   ),
   'user-identity-avatar': (data: any): JSX.Element => (
@@ -682,7 +677,6 @@ export const mappings = {
     <Suspense fallback={RenderLoader()}>
       <TestimonialsSummary
         handle={data.handle}
-        flair={data.flair}
         numTestimonials={data.num_testimonials}
         numSolutionsMentored={data.num_solutions_mentored}
         numStudentsHelped={data.num_students_helped}

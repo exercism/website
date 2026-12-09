@@ -27,13 +27,48 @@ header.c-profile-header {
                 & .c-primary-reputation {
                     @apply me-24 sm:flex hidden;
                 }
-                & .tracks {
-                    @apply hidden md:flex;
+                & .c-react-wrapper-common-flair-chip {
+                    @apply hidden sm:inline-flex;
+                    width: 34px;
+                    height: 34px;
 
-                    & .c-track-icon {
-                        height: 40px;
-                        width: 40px;
-                        @apply me-12;
+                    & .c-flair-chip {
+                        width: 34px;
+                        height: 34px;
+                        border: 1px solid var(--borderColor6);
+
+                        & .c-icon {
+                            width: 22px;
+                            height: 22px;
+                        }
+
+                        /* Each glow uses the role's ring colour from the flair designs. */
+                        &:hover {
+                            box-shadow: 0 0 4px var(--flair-glow);
+                        }
+                        &.--founder,
+                        &.--staff {
+                            --flair-glow: #604fcd;
+                        }
+                        &.--top_oss_contributor {
+                            --flair-glow: #2f6fe0;
+                        }
+                        &.--moderator {
+                            --flair-glow: #e0533f;
+                        }
+                        &.--supermentor {
+                            --flair-glow: #c99a1e;
+                        }
+                        &.--insider {
+                            --flair-glow: #7b68e8;
+                        }
+                        &.--lifetime_insider {
+                            --flair-glow: #ff7ab6;
+                        }
+                    }
+
+                    & + .c-react-wrapper-common-flair-chip {
+                        @apply ms-8;
                     }
                 }
             }
@@ -113,39 +148,6 @@ header.c-profile-header {
                     & .c-badge-medallion {
                         height: 48px;
                         width: 48px;
-                    }
-                }
-            }
-            & .tags {
-                @apply flex mb-8;
-
-                & .tag {
-                    @apply ms-16;
-                    @apply py-6 px-16;
-                    @apply border-2 rounded-100;
-                    @apply flex items-center;
-
-                    & .c-icon {
-                        height: 16px;
-                        width: 16px;
-                        @apply me-10;
-                        @apply filter-textColor6;
-                    }
-                    & .title {
-                        @apply font-semibold leading-170;
-                    }
-
-                    &.insider .c-icon {
-                        filter: none;
-                    }
-
-                    &.founder,
-                    &.staff {
-                        @apply bg-backgroundColorF;
-                        @apply border-gradient;
-                    }
-                    &.maintainer {
-                        @apply border-textColor2;
                     }
                 }
             }

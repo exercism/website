@@ -1,5 +1,5 @@
 import React from 'react'
-import { Avatar } from '@/components/common'
+import { UserAvatar } from '@/components/user-identity/UserAvatar'
 import { EditedBy } from '@/components/student/iterations-list/RepresenterFeedback'
 import { BLOCKQUOTE } from './AnalyzerFeedback'
 import type { RepresenterFeedback as Props } from '@/components/types'
@@ -23,11 +23,7 @@ export const RepresenterFeedback = ({
         />
       </div>
       <div className="feedback-header">
-        <Avatar
-          src={author.avatarUrl}
-          handle={author.name}
-          className="place-self-start"
-        />
+        <UserAvatar handle={author.handle} className="place-self-start" />
         <div className="info">
           <Trans
             ns="components/modals/realtime-feedback-modal/feedback-content/found-automated-feedback"

@@ -13,6 +13,7 @@ class User::ReputationPeriod::UpdateReputation
     end
 
     User::InsidersStatus::TriggerUpdate.(period.user)
+    User::Flair::HandleReputationChange.(period)
   end
 
   private

@@ -4,11 +4,10 @@
       = avatar(user)
       .info
         .heading
-          %h1= render ViewComponents::HandleWithFlair.new(user.handle, user.flair, size: :xlarge)
-          = render ReactComponents::UserIdentity::Reputation.new(user.handle, type: :primary)
-          .tracks
-            - top_three_tracks.each do |track|
-              = track_icon track
+          %h1= user.handle
+          = render ReactComponents::UserIdentity::Reputation.new(user.handle, type: :primary, hover_card: true)
+          - user.flairs.each do |flair|
+            = render ReactComponents::Common::FlairChip.new(flair)
         .name= user.name
         .details
           - if user.location.present?
@@ -38,19 +37,6 @@
                 .c-badge
                   .c-badge-medallion{ class: "--#{badge.rarity}" }
                     = icon(badge.icon, t('.badges.badge_name', name: badge.name))
-
-        - if header_tags.present? || user.founder?
-          .tags
-            - if user.founder?
-              .tag.founder
-                = graphical_icon :logo
-                .title= t('.tags.exercism_founder')
-            - else
-              - header_tags.each do |tag|
-                %div{ class: tag[:class] }
-                  = graphical_icon tag[:icon]
-                  .title= tag[:title]
-
 
     .tabs-section.scroll-x-hidden{ data: { scrollable_container: 'true' } }
       = link_to profile_path(user), data: { scroll_into_view: (selected_tab == :summary ? ScrollAxis::X : nil) }, class: "c-tab-2 #{selected_tab == :summary ? 'selected' : ''}" do

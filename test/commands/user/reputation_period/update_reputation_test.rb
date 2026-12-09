@@ -117,4 +117,53 @@ class User::ReputationPeriod::UpdateReputationTest < ActiveSupport::TestCase
       assert_equal :ineligible, user.reload.insiders_status
     end
   end
+
+  test "recalculates flair when all-time maintaining reputation crosses the top OSS contributor threshold" do
+    user = create :user
+    5.times { create(:user_code_review_reputation_token, user:, level: :massive) }
+    period = create(:user_reputation_period, :dirty, user:, category: :maintaining, reputation: 90)
+
+    perform_enqueued_jobs do
+      User::ReputationPeriod::UpdateReputation.(period)
+    end
+
+    assert_equal 100, period.reload.reputation
+    assert_equal :top_oss_contributor, user.reload.flair
+  end
+
+  test "recalculates flair when all-time building reputation crosses the top OSS contributor threshold" do
+    user = create :user
+    %i[massive massive large medium small tiny].each do |level|
+      create(:user_code_contribution_reputation_token, user:, level:)
+    end
+    period = create(:user_reputation_period, :dirty, user:, category: :building, reputation: 0)
+
+    perform_enqueued_jobs do
+      User::ReputationPeriod::UpdateReputation.(period)
+    end
+
+    assert_equal 250, period.reload.reputation
+    assert_equal :top_oss_contributor, user.reload.flair
+  end
+
+  test "recalculates flair when reputation drops below the top OSS contributor threshold" do
+    user = create :user, flair: :top_oss_contributor
+    4.times { create(:user_code_review_reputation_token, user:, level: :massive) }
+    period = create(:user_reputation_period, :dirty, user:, category: :maintaining, reputation: 100)
+
+    perform_enqueued_jobs do
+      User::ReputationPeriod::UpdateReputation.(period)
+    end
+
+    assert_equal 80, period.reload.reputation
+    assert_nil user.reload.flair
+  end
+
+  test "hands the period to the flair code" do
+    period = create(:user_reputation_period, :dirty, category: :maintaining, reputation: 0)
+
+    User::Flair::HandleReputationChange.expects(:call).with(period)
+
+    User::ReputationPeriod::UpdateReputation.(period)
+  end
 end

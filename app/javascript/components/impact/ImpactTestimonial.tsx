@@ -1,7 +1,8 @@
 import React from 'react'
 import { fromNow } from '@/utils/date'
 import { Testimonial as TestimonialProps } from '@/components/types'
-import { Avatar, GraphicalIcon, TrackIcon } from '@/components/common'
+import { GraphicalIcon, TrackIcon } from '@/components/common'
+import { UserAvatar } from '@/components/user-identity/UserAvatar'
 import { TestimonialModal } from '@/components/profile/testimonials-list/TestimonialModal'
 import { useAppTranslation } from '@/i18n/useAppTranslation'
 
@@ -21,9 +22,8 @@ const ImpactTestimonial = ({
     <React.Fragment>
       <button className="testimonial" type="button" onClick={onClick}>
         <div className="absolute flex gap-8 items-center -top-24">
-          <Avatar
+          <UserAvatar
             handle={testimonial.student.handle}
-            src={testimonial.student.avatarUrl}
             className="h-[48px] w-[48px]"
           />
 
@@ -33,9 +33,8 @@ const ImpactTestimonial = ({
             height={16}
             className="filter-textColor6 -translate-y-[0.5px]"
           />
-          <Avatar
+          <UserAvatar
             handle={testimonial.mentor.handle}
-            src={testimonial.mentor.avatarUrl}
             className="h-[48px] w-[48px]"
           />
         </div>

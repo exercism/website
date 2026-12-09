@@ -42,10 +42,10 @@ en:
             advanced customization options for GitHub Sync. Make it right for
             you!
         name_tag_flair:
-          title: Name tag flair
-          description: Show off your Insiders status with our Insiders logo next
-            to your name around the site, on Discord and our forums. Let
-            everyone know you're supporting us!
+          title: Insiders flair
+          description: Show off your Insiders status with our Insiders logo on
+            your avatar around the site, and next to your name on Discord and
+            our forums. Let everyone know you're supporting us!
         behind_the_scenes:
           title: Behind-the-scenes content
           description: Keep up to date with what we're planning and building

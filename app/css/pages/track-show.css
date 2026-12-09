@@ -569,6 +569,9 @@
                     @apply bg-center bg-cover rounded-circle;
                     height: 48px;
                 }
+                & .c-avatar-flair {
+                    display: none;
+                }
                 & a.all {
                     @apply block flex-grow-0 flex-shrink-0;
                     @apply font-semibold text-linkColor;

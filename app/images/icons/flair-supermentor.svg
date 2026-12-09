@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" width="24" height="24"><desc>Super-mentor: an owl in a graduation cap</desc>
+<path fill="#FFEFC2" d="M5 22.5V14.5a7 7 0 0 1 14 0v8Z"/>
+<g stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+<path stroke="#8A5A00" d="M5 22v-7.5a7 7 0 0 1 14 0V22"/>
+<circle cx="9.1" cy="15.3" r="2.5" fill="#fff" stroke="#8A5A00" stroke-width="1.4"/><circle cx="14.9" cy="15.3" r="2.5" fill="#fff" stroke="#8A5A00" stroke-width="1.4"/>
+<path fill="#5C5589" stroke="#2D2850" d="M1.8 6.3 12 2.5l10.2 3.8L12 10.1Z"/>
+</g>
+<circle cx="9.3" cy="15.5" r="1" fill="#2D2850"/><circle cx="14.7" cy="15.5" r="1" fill="#2D2850"/><circle cx="12" cy="6.3" r="1.1" fill="#2D2850"/>
+<path stroke="#2D2850" stroke-width="1.6" stroke-linecap="round" d="M20.6 6.9v4.9"/>
+<path fill="#F2B544" stroke="#8A5A00" stroke-width="1.2" stroke-linejoin="round" d="M19.3 11.6h2.6l.4 3.2h-3.4Z"/></svg>

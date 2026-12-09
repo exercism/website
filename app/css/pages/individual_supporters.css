@@ -48,10 +48,10 @@
     & .donors {
         & .donor {
             @apply shadow-base px-24 py-12 rounded-8;
-            & img {
+            & .c-avatar {
                 height: 48px;
                 width: 48px;
-                @apply me-16 rounded-circle;
+                @apply me-16;
             }
         }
     }

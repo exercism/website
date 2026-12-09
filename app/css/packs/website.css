@@ -5,6 +5,7 @@
 @import "../rtl";
 
 @import "../tooltips/generic";
+@import "../tooltips/hover-card";
 @import "../tooltips/base";
 @import "../tooltips/user";
 @import "../tooltips/exercise";
@@ -32,6 +33,7 @@
 @import "../components/header-with-bg";
 @import "../components/badge";
 @import "../components/bg-img";
+@import "../components/flair-chip";
 @import "../components/copy-text-to-clipboard";
 @import "../components/details";
 @import "../components/combo-button";

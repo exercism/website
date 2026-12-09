@@ -1,11 +1,7 @@
 import React from 'react'
 import { EditingComponentType } from '../../common/ListItem'
 import { SolutionComment } from '../../types'
-import {
-  UserAvatar,
-  UserHandleWithFlair,
-  UserReputation,
-} from '../../user-identity'
+import { UserAvatar, UserReputation } from '../../user-identity'
 import { fromNow } from '../../../utils/time'
 import { EditListItemForm } from '../../common/EditListItemForm'
 
@@ -23,9 +19,7 @@ export const CommentEdit = ({
         <UserAvatar handle={comment.author.handle} />
         <div className="flex flex-col">
           <div className="flex items-center">
-            <div className="text-h6 me-8">
-              <UserHandleWithFlair handle={comment.author.handle} />
-            </div>
+            <div className="text-h6 me-8">{comment.author.handle}</div>
             <UserReputation handle={comment.author.handle} size="small" />
           </div>
           <div className="text-tetColor6 leading-160">

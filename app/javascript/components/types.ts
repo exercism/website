@@ -1,8 +1,16 @@
 import { Props as ConceptWidgetProps } from './common/ConceptWidget'
 import { Props as ExerciseWidgetProps } from './common/ExerciseWidget'
-import { Flair } from './common/HandleWithFlair'
 import { DiscussionPostProps } from './mentoring/discussion/DiscussionPost'
 import { Scratchpad } from './mentoring/Session'
+
+export type Flair =
+  | 'founder'
+  | 'staff'
+  | 'top_oss_contributor'
+  | 'moderator'
+  | 'supermentor'
+  | 'lifetime_insider'
+  | 'insider'
 
 export type Size = 'small' | 'large'
 

@@ -1,5 +1,5 @@
 import React from 'react'
-import { TrackIcon, ExerciseIcon, HandleWithFlair } from '@/components/common'
+import { TrackIcon, ExerciseIcon } from '@/components/common'
 import { Mentor } from '../MentoringSession'
 import type {
   MentorSessionTrack as Track,
@@ -31,15 +31,7 @@ export const SessionInfo = ({
               values={{ exerciseTitle: exercise.title }}
               components={{
                 handleWithFlair: (
-                  <strong className="flex">
-                    &nbsp;
-                    <HandleWithFlair
-                      handle={mentor.handle}
-                      flair={mentor.flair}
-                      size="small"
-                    />
-                    &nbsp;
-                  </strong>
+                  <strong className="flex">&nbsp;{mentor.handle}&nbsp;</strong>
                 ),
                 divFlex: <div className="flex items-center" />,
                 divExerciseTitle: <div className="exercise-title" />,

@@ -1,5 +1,7 @@
 import React from 'react'
 import { render, screen, waitFor } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import '@testing-library/jest-dom/extend-expect'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { UserReputation } from '@/components/user-identity/UserReputation'
 import { UserProfileLink } from '@/components/user-identity/UserProfileLink'
@@ -35,6 +37,18 @@ test('renders the total reputation', async () => {
   render(<UserReputation handle="iHiD" />)
 
   await screen.findByText('12.4k')
+})
+
+test('explains reputation in a hover card when asked', async () => {
+  mockFetch()
+
+  render(<UserReputation handle="iHiD" hoverCard />)
+
+  await screen.findByText('12.4k')
+  userEvent.tab()
+
+  const card = await screen.findByRole('tooltip')
+  expect(card).toHaveTextContent('12.4k reputation')
 })
 
 test('renders track-scoped reputation, with slugs left un-camelized', async () => {

@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react'
-import { GraphicalIcon, TrackIcon, Avatar } from '../../components/common'
+import { GraphicalIcon, TrackIcon } from '../../components/common'
+import { UserAvatar } from '@/components/user-identity/UserAvatar'
 import { GenericTooltip } from '../../components/misc/Tooltip'
 import { MetricsChannel } from '../../channels/metricsChannel'
 import { Metric } from '../types'
@@ -64,11 +65,7 @@ const MetricPointUserWithTooltip = ({
 
   const content = (
     <div className="relative border-2 border-gradient rounded-circle translate-y-[-50%] translate-x-[-50%]">
-      <Avatar
-        src={metric.user.avatarUrl}
-        handle={metric.user.handle}
-        className=" w-[32px] h-[32px]"
-      />
+      <UserAvatar handle={metric.user.handle} className=" w-[32px] h-[32px]" />
     </div>
   )
   return (

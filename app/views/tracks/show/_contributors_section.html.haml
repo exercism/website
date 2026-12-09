@@ -8,7 +8,7 @@
       %li
         = link_to profile_path(contributor), "aria-label": t('.view_profile_aria_label', contributor_handle: contributor.handle), "data-tooltip-type": "user", "data-endpoint": tooltip_profile_path(contributor.handle), "data-handle": contributor.handle, "data-placement": "left" do
           = avatar(contributor)
-          .name= render ViewComponents::HandleWithFlair.new(contributor.name, contributor.flair, size: :base)
+          .name= contributor.name
           = render ViewComponents::Reputation.new(contributor.formatted_reputation)
 
   %ol.faces{ "aria-label": t('.other_contributors_aria_label') }

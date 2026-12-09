@@ -91,33 +91,6 @@ class SerializeProfileImageTest < ActiveSupport::TestCase
     assert_empty actual[:header][:badges]
   end
 
-  test "founder takes precedence over the other tags" do
-    user = create :user, :founder, :maintainer
-    create(:user_profile, user:)
-
-    actual = SerializeProfileImage.(user)
-
-    assert_equal ["Exercism Founder"], actual[:header][:tags]
-  end
-
-  test "sends the other tags, capped at two" do
-    user = create :user, :staff, :maintainer
-    create(:user_profile, user:)
-
-    actual = SerializeProfileImage.(user)
-
-    assert_equal ["Exercism Staff", "Maintainer"], actual[:header][:tags]
-  end
-
-  test "sends no tags for an ordinary user" do
-    user = create :user
-    create(:user_profile, user:)
-
-    actual = SerializeProfileImage.(user)
-
-    assert_empty actual[:header][:tags]
-  end
-
   test "serializes a brand new profile" do
     user = create :user, name: nil
     create(:user_profile, user:)

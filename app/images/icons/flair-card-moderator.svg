@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 48 48" width="48" height="48"><desc>Moderator: a lifebuoy that keeps everyone safe</desc>
+<circle cx="24" cy="24" r="18.5" fill="#fff"/>
+<g fill="#FF8A7A"><path d="M24 5.5a18.5 18.5 0 0 1 13.1 5.4l-6 6A10 10 0 0 0 24 14Z"/><path d="M42.5 24a18.5 18.5 0 0 1-5.4 13.1l-6-6A10 10 0 0 0 34 24Z"/><path d="M24 42.5a18.5 18.5 0 0 1-13.1-5.4l6-6A10 10 0 0 0 24 34Z"/><path d="M5.5 24a18.5 18.5 0 0 1 5.4-13.1l6 6A10 10 0 0 0 14 24Z"/></g>
+<g stroke="#B42318" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><circle cx="24" cy="24" r="18.5"/><circle cx="24" cy="24" r="10" fill="#E7F6FD"/><path d="m10.9 10.9 6 6m14.2 0 6-6m0 26.2-6-6m-14.2 0-6 6"/></g>
+</svg>

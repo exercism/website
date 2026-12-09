@@ -255,6 +255,7 @@
     --borderColor7: var(--c-EAECF3);
     --borderColor8: theme(colors.lightGray);
     --borderColor9: var(--c-FFFFFF);
+    --borderColorHoverCard: #e2e0f0;
 
     --borderColorContributionTasksTag: theme(colors.veryLightBlue2);
     --borderColorContributorCreditBlock: theme(colors.lavender);
@@ -528,6 +529,7 @@ body.namespace-.controller-insiders.theme-light,
     --borderColor6: var(--c-433F56);
     --borderColor7: #433f56;
     --borderColor8: theme(colors.englishViolet);
+    --borderColorHoverCard: var(--c-433F56);
     --borderColorContributionTasksTag: theme(colors.gray);
     --borderColorContributorCreditBlock: theme(colors.gray);
     --borderColorExerciseStatusTagInProgress: theme(colors.purpleDarkened);

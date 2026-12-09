@@ -1,7 +1,8 @@
 // i18n-key-prefix: videoCredits
 // i18n-namespace: components/track/dig-deeper-components/community-videos
 import React from 'react'
-import { Avatar, Icon } from '@/components/common'
+import { Icon } from '@/components/common'
+import { UserAvatar } from '@/components/user-identity/UserAvatar'
 import type { CommunityVideoType } from '@/components/types'
 import { useAppTranslation } from '@/i18n/useAppTranslation'
 
@@ -16,9 +17,9 @@ export function VideoCredits({
     <div className="mb-24 py-16 px-32 text-textColor6 flex justify-between items-center border-1 border-borderLight2 rounded-16 shadow-sm md:flex-row flex-col">
       <div className="grid grid-rows-[24px_24px] grid-cols-[48px_auto] place-items-start gap-x-16">
         {author && (
-          <Avatar
+          <UserAvatar
+            handle={author.handle}
             className="row-span-2 col-span-1 h-[48px] w-[48px]"
-            src={author.avatarUrl}
           />
         )}
         {author && (

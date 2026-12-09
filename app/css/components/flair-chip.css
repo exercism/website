@@ -1,0 +1,39 @@
+/* Reserves the chip's space until React renders it. */
+.c-react-wrapper-common-flair-chip {
+    @apply inline-flex flex-shrink-0;
+    width: 28px;
+    height: 28px;
+}
+
+.c-flair-chip {
+    @apply grid place-items-center rounded-circle cursor-help;
+    width: 28px;
+    height: 28px;
+    background: #f3f2f8;
+    box-shadow: 0 0px 4px rgb(19 11 67 / 0.16);
+
+    & .c-icon {
+        width: 18px;
+        height: 18px;
+    }
+
+    &.--founder,
+    &.--staff {
+        background: linear-gradient(135deg, #efebfc, #f4f4f7);
+    }
+    &.--top_oss_contributor {
+        background: #eef4fe;
+    }
+    &.--moderator {
+        background: #ffede9;
+    }
+    &.--supermentor {
+        background: #fff5da;
+    }
+    &.--insider {
+        background: #f1eefd;
+    }
+    &.--lifetime_insider {
+        background: linear-gradient(135deg, #ffedf6, #fff7de, #e9faf4, #efebff);
+    }
+}

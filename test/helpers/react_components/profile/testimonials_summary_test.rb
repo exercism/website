@@ -10,7 +10,6 @@ class ReactComponents::Profile::TestimonialsSummaryTest < ReactComponentTestCase
 
     assert_component component, "profile-testimonials-summary", {
       handle: user.handle,
-      flair: user.flair,
       num_testimonials_received: 1,
       num_solutions_mentored: 0,
       num_students_helped: 0,

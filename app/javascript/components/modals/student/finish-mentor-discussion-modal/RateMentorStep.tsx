@@ -1,7 +1,8 @@
 import React from 'react'
 import { Trans } from 'react-i18next'
 import { MentorDiscussion } from '../../../types'
-import { Avatar, ExerciseIcon, GraphicalIcon } from '../../../common'
+import { ExerciseIcon, GraphicalIcon } from '../../../common'
+import { UserAvatar } from '@/components/user-identity/UserAvatar'
 import { fromNow } from '../../../../utils/time'
 import { useAppTranslation } from '@/i18n/useAppTranslation'
 
@@ -33,10 +34,7 @@ export const RateMentorStep = ({
             discussion.finishedBy === 'student_timed_out') &&
           discussion.finishedAt !== undefined ? (
             <div className="finished-info">
-              <Avatar
-                src={discussion.mentor.avatarUrl}
-                handle={discussion.mentor.handle}
-              />
+              <UserAvatar handle={discussion.mentor.handle} />
               <div className="info">
                 <div className="mentor">
                   {timedOut
@@ -89,10 +87,7 @@ export const RateMentorStep = ({
           </div>
         </div>
         <div className="rhs">
-          <Avatar
-            src={discussion.mentor.avatarUrl}
-            handle={discussion.mentor.handle}
-          />
+          <UserAvatar handle={discussion.mentor.handle} />
         </div>
       </div>
     </section>

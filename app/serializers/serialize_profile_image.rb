@@ -16,8 +16,7 @@ class SerializeProfileImage
         avatar_url: user.avatar_url,
         flair: user.flair,
         reputation: user.reputation,
-        badges:,
-        tags:
+        badges:
       },
       categories:
     }
@@ -28,17 +27,6 @@ class SerializeProfileImage
   # deriving a slug from the class name is lossy (Completed12In23Badge).
   def badges
     user.featured_badges.map { |badge| { icon: badge.icon, rarity: badge.rarity } }
-  end
-
-  # profile.html.haml draws the founder pill *instead of* the other tags.
-  def tags
-    return ["Exercism Founder"] if user.founder?
-
-    tags = []
-    tags << "Exercism Staff" if user.staff?
-    tags << "Maintainer" if user.maintainer?
-    tags << "Insider" if user.insider?
-    tags.take(2)
   end
 
   # The first track is the "all tracks" set, already in the order the chart's

@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" width="24" height="24"><desc>Open source contributor: a GitHub-style cat, in the flair icon style</desc>
+<path fill="#C7DAFB" stroke="#1E4FA8" stroke-width="2" stroke-linejoin="round" d="M5.1 8.7 4.5 3l4.5 2.3c.9-.2 1.9-.3 3-.3s2.1.1 3 .3L19.5 3l-.6 5.7c1.2 1.4 1.9 3.2 1.9 5.1 0 4.5-3.9 7.6-8.8 7.6s-8.8-3.1-8.8-7.6c0-1.9.7-3.7 1.9-5.1Z"/>
+<path fill="#fff" stroke="#1E4FA8" stroke-width="2" stroke-linejoin="round" d="M6.2 13.4c0-1.7 1.2-2.7 2.8-2.7.9 0 2 .3 3 .3s2.1-.3 3-.3c1.6 0 2.8 1 2.8 2.7 0 2.4-2.4 3.9-5.8 3.9s-5.8-1.5-5.8-3.9Z"/>
+<ellipse cx="9.5" cy="13.9" rx="1" ry="1.4" fill="#1E4FA8"/><ellipse cx="14.5" cy="13.9" rx="1" ry="1.4" fill="#1E4FA8"/>
+</svg>

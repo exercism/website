@@ -1,5 +1,5 @@
 import React from 'react'
-import { Avatar } from '@/components/common/Avatar'
+import { UserAvatar } from '@/components/user-identity/UserAvatar'
 import { LocalTime } from '@/inertia/BrowserOnly'
 import { useModerationAction } from '@/hooks/moderation/use-moderation-action'
 import { ActionButton } from './ActionButton'
@@ -18,7 +18,7 @@ export function UserCard({ user }: { user: UserToCheck }): JSX.Element {
   return (
     <article className="c-moderation-card">
       <header>
-        <Avatar src={user.avatarUrl} handle={handle} />
+        <UserAvatar handle={handle} />
         <div className="who">
           <a href={links.profile} className="handle">
             {handle}

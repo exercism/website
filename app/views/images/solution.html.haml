@@ -11,7 +11,7 @@
 
         .flex-shrink-0.p-16
           .flex.flex-row.items-center.text-16.font-semibold.justify-center.border-t-1.border-borderColor7.pt-16
-            = image_tag @solution.user.avatar_url, class: 'w-[32px] h-[32px] me-8 rounded-circle'
+            = avatar(@solution.user, extra_css_class: 'w-[32px] h-[32px] me-8')
             %span
               %span.text-white= t('.solution_by_handle', handle: @solution.user.handle)
               %span= t('.solution_to')

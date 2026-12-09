@@ -1,7 +1,7 @@
 import { useAppTranslation } from '@/i18n/useAppTranslation'
 import React from 'react'
 import { TrackIcon } from '../../common/TrackIcon'
-import { Avatar } from '../../common/Avatar'
+import { StudentAvatar } from './StudentAvatar'
 import { Student } from '../../types'
 import {
   MentorSessionTrack as Track,
@@ -29,7 +29,7 @@ export const SessionInfo = ({
     <>
       <TrackIcon title={track.title} iconUrl={track.iconUrl} />
       <div className="student">
-        <Avatar src={student.avatarUrl} handle={student.handle} />
+        <StudentAvatar student={student} />
         <div className="info">
           <div className="handle">{student.handle}</div>
           <div className="exercise">

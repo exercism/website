@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" width="24" height="24"><desc>Staff: the Exercism face</desc>
+<g stroke="#604FCD" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+<path d="M6.5 3.5C4.8 3.5 4 4.3 4 6v2.9c0 1.5-.6 2.4-2 3.1 1.4.7 2 1.6 2 3.1V18c0 1.7.8 2.5 2.5 2.5M17.5 3.5c1.7 0 2.5.8 2.5 2.5v2.9c0 1.5.6 2.4 2 3.1-1.4.7-2 1.6-2 3.1V18c0 1.7-.8 2.5-2.5 2.5"/>
+<path stroke-width="1.5" d="M6.6 11.3c.5-.7 1.1-1 1.8-1s1.3.3 1.8 1M13.8 11.3c.5-.7 1.1-1 1.8-1s1.3.3 1.8 1M10.1 14.4c.4 1.1 1.1 1.6 1.9 1.6s1.5-.5 1.9-1.6"/>
+</g></svg>

@@ -15,7 +15,10 @@ class User < ApplicationRecord
     founder: 0,
     staff: 1,
     insider: 2,
-    lifetime_insider: 3
+    lifetime_insider: 3,
+    top_oss_contributor: 4,
+    moderator: 5,
+    supermentor: 6
   }, prefix: "show", suffix: "flair"
 
   # Include default devise modules. Others available are:
@@ -366,6 +369,7 @@ class User < ApplicationRecord
   def captcha_required? = !github_auth? && Time.current - created_at < 2.days
 
   def flair = super&.to_sym
+  def flairs = super.map(&:to_sym)
 
   def automator?(track = nil)
     return true if maintainer_admin?

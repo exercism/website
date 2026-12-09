@@ -4,7 +4,7 @@ import {
   QueryClientContext,
   useQuery,
 } from '@tanstack/react-query'
-import type { Flair } from '@/components/common/HandleWithFlair'
+import type { Flair } from '@/components/types'
 
 /**
  * User identity data lives at its own CDN-cached endpoint rather than being

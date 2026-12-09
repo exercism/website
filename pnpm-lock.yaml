@@ -292,6 +292,9 @@ importers:
       '@exercism/codemirror-lang-dart':
         specifier: ^1.0.1
         version: 1.0.1
+      '@exercism/codemirror-lang-dyalog-apl':
+        specifier: ^1.0.1
+        version: 1.0.1
       '@exercism/codemirror-lang-elixir':
         specifier: ^1.0.2
         version: 1.0.2
@@ -467,6 +470,9 @@ importers:
         specifier: ^1.0.1
         version: 1.0.1(@typescript/typescript6@6.0.2)
       '@exercism/highlightjs-cfml':
+        specifier: ^1.0.1
+        version: 1.0.1(@typescript/typescript6@6.0.2)
+      '@exercism/highlightjs-dyalog-apl':
         specifier: ^1.0.1
         version: 1.0.1(@typescript/typescript6@6.0.2)
       '@exercism/highlightjs-euphoria':
@@ -2065,6 +2071,9 @@ packages:
   '@exercism/codemirror-lang-dart@1.0.1':
     resolution: {integrity: sha512-YBP221Uhdd+KcouAEhwFYQeywWy/VbZLz4qzO46WU5Ku2CXeqdDXHAGBuCu0rPsgVeNqsH+IIKwfcHLMz/p0NQ==}
 
+  '@exercism/codemirror-lang-dyalog-apl@1.0.1':
+    resolution: {integrity: sha512-lr4kjKKbevsZPK1FPjpZRgP8ON9OumN7B7anJ20nGUCa4bm8O/qAbZ7mcsEjYGpl3bjhjokm0qN2uDcfcx9gyw==}
+
   '@exercism/codemirror-lang-elixir@1.0.2':
     resolution: {integrity: sha512-SiVTcyWNL5Vlh7UePyuo9rZm93zJrWq25Rn4y4xzM+e42sZUjcVWE2dU7uoS2hcvZWsiUzdxQ4vUi3r4/oy0Pw==}
 
@@ -2247,6 +2256,11 @@ packages:
 
   '@exercism/highlightjs-cfml@1.0.1':
     resolution: {integrity: sha512-TcbJkdWwu2eM2u4l/TV8qxjus/VnNXprQ572wob0Oy6v9n1prYROW0FTuO+pcm1Nc3WAAZg2VpC3EfC5FkrkCA==}
+    peerDependencies:
+      typescript: ^5.4.5
+
+  '@exercism/highlightjs-dyalog-apl@1.0.1':
+    resolution: {integrity: sha512-eJ85JOCIyOrzykXST9rvG3Je6MkZ5azsQHdsLvDzCfsOQg3jFbf0P80tcaZfxlJG2nRxoQnUNlgGnsmGsmq2+g==}
     peerDependencies:
       typescript: ^5.4.5
 
@@ -8454,6 +8468,15 @@ snapshots:
       '@lezer/highlight': 1.2.5
       '@lezer/lr': '@exercism/lezer-lr@1.4.1301'
 
+  '@exercism/codemirror-lang-dyalog-apl@1.0.1':
+    dependencies:
+      '@codemirror/autocomplete': 6.20.4
+      '@codemirror/language': 6.13.1
+      '@codemirror/state': 6.7.5
+      '@lezer/common': 1.5.7
+      '@lezer/highlight': 1.2.5
+      '@lezer/lr': '@exercism/lezer-lr@1.4.1301'
+
   '@exercism/codemirror-lang-elixir@1.0.2':
     dependencies:
       '@codemirror/autocomplete': 6.20.4
@@ -8945,6 +8968,10 @@ snapshots:
       typescript: '@typescript/typescript6@6.0.2'
 
   '@exercism/highlightjs-cfml@1.0.1(@typescript/typescript6@6.0.2)':
+    dependencies:
+      typescript: '@typescript/typescript6@6.0.2'
+
+  '@exercism/highlightjs-dyalog-apl@1.0.1(@typescript/typescript6@6.0.2)':
     dependencies:
       typescript: '@typescript/typescript6@6.0.2'
 

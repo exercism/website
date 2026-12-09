@@ -113,6 +113,10 @@ const importLanguage = async (language: string): Promise<Extension> => {
       const { pascal } = await import('@exercism/codemirror-lang-pascal')
       return pascal()
     }
+    case 'dyalog-apl': {
+      const { dyalogApl } = await import('@exercism/codemirror-lang-dyalog-apl')
+      return dyalogApl()
+    }
     case 'elixir': {
       const { elixir } = await import('@exercism/codemirror-lang-elixir')
       return elixir()

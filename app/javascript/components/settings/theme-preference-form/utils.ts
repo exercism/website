@@ -35,7 +35,7 @@ export function isDisabled(
   theme: string,
   currentTheme: string
 ): isButtonDisabled {
-  const disabledTheme = ['dark', 'system'].includes(theme)
+  const disabledTheme = theme === 'system'
   const selectedTheme = currentTheme === `theme-${theme}`
 
   const disabled = (!isInsider && disabledTheme) || selectedTheme

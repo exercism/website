@@ -29,4 +29,14 @@ class API::Settings::UserPreferencesControllerTest < API::BaseTestCase
     patch api_settings_user_preferences_path(user_preferences:), headers: @headers, as: :json
     assert_response :ok
   end
+
+  test "update sets the dark theme for a non-insider" do
+    setup_user
+    refute @current_user.insider?
+
+    patch api_settings_user_preferences_path(user_preferences: { theme: "dark" }), headers: @headers, as: :json
+
+    assert_response :ok
+    assert_equal "dark", @current_user.preferences.reload.theme
+  end
 end

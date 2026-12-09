@@ -3,22 +3,18 @@
 import React, { useCallback } from 'react'
 import { useThemeObserver } from '@/hooks/use-theme-observer'
 import { useTheme } from '../settings/theme-preference-form'
-import { GenericTooltip } from '../misc/Tooltip'
 import { useAppTranslation } from '@/i18n/useAppTranslation'
 import { Trans } from 'react-i18next'
 
 export type ThemeToggleButtonProps = {
-  disabled: boolean
   defaultTheme: string
-  links: { update: string; insiders: string }
+  links: { update: string }
 }
 
 export default function ThemeToggleButton({
   links,
-  disabled,
   defaultTheme,
 }: ThemeToggleButtonProps): JSX.Element {
-  const { t } = useAppTranslation('components/common/ThemeToggleButton.tsx')
   const { explicitTheme } = useThemeObserver(links.update)
   const { handleThemeUpdate } = useTheme(defaultTheme, links)
 
@@ -36,37 +32,29 @@ export default function ThemeToggleButton({
   )
 
   return (
-    <GenericTooltip
-      content={<DisabledThemeSelectorTooltip insidersLink={links.insiders} />}
-      placement="bottom"
-      interactive
-      disabled={!disabled}
-    >
-      {/* 24 is the padding of nav-elements' label */}
-      <div className="ms-24">
-        <button
-          onClick={(e) => {
-            explicitTheme === 'theme-light' || explicitTheme === 'theme-sepia'
-              ? switchToDarkTheme(e)
-              : switchToLightTheme(e)
-          }}
-          disabled={disabled}
-          className="toggle-button"
-        >
-          <label className="switch">
-            <input
-              type="checkbox"
-              readOnly
-              checked={
-                explicitTheme === 'theme-dark' ||
-                explicitTheme === 'theme-accessibility-dark'
-              }
-            />
-            <span className="slider round" />
-          </label>
-        </button>
-      </div>
-    </GenericTooltip>
+    // 24 is the padding of nav-elements' label
+    <div className="ms-24">
+      <button
+        onClick={(e) => {
+          explicitTheme === 'theme-light' || explicitTheme === 'theme-sepia'
+            ? switchToDarkTheme(e)
+            : switchToLightTheme(e)
+        }}
+        className="toggle-button"
+      >
+        <label className="switch">
+          <input
+            type="checkbox"
+            readOnly
+            checked={
+              explicitTheme === 'theme-dark' ||
+              explicitTheme === 'theme-accessibility-dark'
+            }
+          />
+          <span className="slider round" />
+        </label>
+      </button>
+    </div>
   )
 }
 

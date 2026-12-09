@@ -58,7 +58,7 @@ class User::InsidersStatus::UpdateTest < ActiveSupport::TestCase
     end
   end
 
-  %w[dark system].each do |theme|
+  %w[system].each do |theme|
     test "active -> ineligible: reset insider-only #{theme} theme to light theme" do
       user = create :user, insiders_status: :active
       User::InsidersStatus::DetermineEligibilityStatus.expects(:call).returns(:ineligible)
@@ -76,7 +76,7 @@ class User::InsidersStatus::UpdateTest < ActiveSupport::TestCase
     end
   end
 
-  %w[accessibility-dark sepia light].each do |theme|
+  %w[dark accessibility-dark sepia light].each do |theme|
     test "active -> ineligible: don't reset #{theme}" do
       user = create :user, insiders_status: :active
       User::InsidersStatus::DetermineEligibilityStatus.expects(:call).returns(:ineligible)

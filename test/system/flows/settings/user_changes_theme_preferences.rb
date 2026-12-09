@@ -78,7 +78,8 @@ module Flows
           sign_in!(user)
           visit user_preferences_settings_path
 
-          assert page.has_css?('button.toggle-button[disabled]')
+          find("button.toggle-button").click
+          assert page.has_css?('body.theme-dark')
 
           find("#sepia-theme").click
           assert page.has_css?('body.theme-sepia')
@@ -86,8 +87,8 @@ module Flows
           find("#light-theme").click
           assert page.has_css?('body.theme-light')
 
-          assert page.has_css?('button#dark-theme[disabled]')
-          assert page.has_no_css?('body.theme-dark')
+          find("#dark-theme").click
+          assert page.has_css?('body.theme-dark')
 
           assert page.has_css?('button#system-theme[disabled]')
           assert page.has_no_css?('body.theme-system')

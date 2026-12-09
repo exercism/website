@@ -88,6 +88,6 @@ class User::InsidersStatus::Update
   def uses_insiders_only_theme? = INSIDERS_ONLY_THEMES.include?(user.preferences.theme)
 
   DEFAULT_THEME = "light".freeze
-  INSIDERS_ONLY_THEMES = %w[dark system].freeze
+  INSIDERS_ONLY_THEMES = %w[system].freeze
   private_constant :DEFAULT_THEME, :INSIDERS_ONLY_THEMES
 end

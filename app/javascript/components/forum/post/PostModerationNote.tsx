@@ -47,6 +47,7 @@ export function PostModerationNote({
 
   const decide = (decision: 'approve' | 'reject') => {
     if (reviewItemId === null) return
+    if (decision === 'reject' && !window.confirm('Delete this post?')) return
 
     run(async () => {
       await decideOnFlaggedPost(reviewItemId, decision)
@@ -54,7 +55,7 @@ export function PostModerationNote({
     }, "We couldn't save that decision. Please try again.")
   }
 
-  const deleteUser = () => {
+  const disableAuthor = () => {
     if (!handle) return
     if (
       !window.confirm(
@@ -103,9 +104,9 @@ export function PostModerationNote({
               type="button"
               className={styles.moderationButton}
               disabled={busy}
-              onClick={deleteUser}
+              onClick={disableAuthor}
             >
-              Delete user
+              Disable user
             </button>
           )}
         </div>

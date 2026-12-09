@@ -25,6 +25,14 @@ class UserTrack::ExternalTest < ActiveSupport::TestCase
     assert_equal 0, ut.num_concepts_mastered
   end
 
+  test "exercise_accessible? hides wip exercises" do
+    ut = UserTrack::External.new(create(:track))
+
+    assert ut.exercise_accessible?(build(:practice_exercise, status: :active))
+    assert ut.exercise_accessible?(build(:practice_exercise, status: :beta))
+    refute ut.exercise_accessible?(build(:practice_exercise, status: :wip))
+  end
+
   test "exercise_position" do
     track = create :track
     create :practice_exercise, track:, slug: "bob", position: 7

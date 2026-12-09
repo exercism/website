@@ -75,9 +75,5 @@ class Tracks::ExercisesController < ApplicationController
   # See Exercise::InvalidateCloudflareCache.
   def cache_show_action! = cache_public_action!(edge_ttl: 1.day)
 
-  def use_exercise!
-    @exercise = @track.exercises.find(params[:id])
-  rescue ActiveRecord::RecordNotFound
-    render_404
-  end
+  def exercise_id_param = params[:id]
 end

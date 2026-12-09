@@ -686,9 +686,11 @@ export type CommunicationPreference = {
 }
 
 export type CommunicationPreferences = {
-  mentoring: readonly CommunicationPreference[]
+  mentor: readonly CommunicationPreference[]
+  student: readonly CommunicationPreference[]
   forum: readonly CommunicationPreference[]
-  product: readonly CommunicationPreference[]
+  achievements: readonly CommunicationPreference[]
+  misc: readonly CommunicationPreference[]
 }
 
 export type ContributionCategoryId =

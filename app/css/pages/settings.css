@@ -324,6 +324,23 @@
         }
     }
 }
+.c-communication-preferences {
+    & .group + .group {
+        @apply mt-32;
+    }
+    & .group h2 {
+        @apply text-h4 mb-8;
+    }
+    & .preference {
+        @apply flex items-center justify-between gap-16;
+        @apply py-16;
+        @apply text-16 leading-150 font-medium text-textColor2;
+
+        &:not(:last-child) {
+            @apply border-b-1 border-borderColor6;
+        }
+    }
+}
 #page-settings-preferences {
     & .c-checkbox-wrapper {
         @apply mb-16;

@@ -15,5 +15,6 @@ class User::Notifications::NudgeToRequestMentoringNotificationTest < ActiveSuppo
     assert_equal :icon, notification.image_type
     assert notification.image_url.starts_with?('/assets/icons/mentoring-gradient-')
     assert_equal url, notification.url
+    assert_equal :receive_onboarding_emails, notification.email_communication_preferences_key
   end
 end

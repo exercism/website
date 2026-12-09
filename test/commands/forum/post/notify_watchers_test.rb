@@ -67,6 +67,17 @@ class Forum::Post::NotifyWatchersTest < ActiveSupport::TestCase
     assert_equal [watcher], User::Notifications::ForumPostNotification.all.map(&:user)
   end
 
+  test "a post held for moderation notifies the watchers, and the notification waits for the check" do
+    thread = create :forum_thread
+    watcher = create(:forum_thread_watch, thread:).user
+    post = create(:forum_post, thread:, number: 2, moderation_status: :unchecked_presume_unsafe)
+
+    Forum::Post::NotifyWatchers.(post)
+
+    notification = User::Notifications::ForumPostNotification.find_by!(user: watcher)
+    assert notification.held_for_moderation?
+  end
+
   test "the Moderators area only notifies moderators" do
     category = Forum::Category.find(:building_moderators)
     thread = create(:forum_thread, category:)

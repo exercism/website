@@ -6,7 +6,10 @@
 # These people are left out:
 # - the post's author,
 # - anyone who muted the thread, even if they watch its category,
-# - anyone who can't see the thread (see Forum::Category's audiences),
+# - anyone who can't see the thread's category (see Forum::Category's
+#   audiences). A post held for moderation hides its thread from others, but
+#   its notifications wait for the check (see moderated_content), so that
+#   doesn't leave anyone out,
 # - anyone who already has an unread notification about the thread. They hear
 #   about the thread again once they have read it, so a busy thread sends one
 #   email and not one for every reply.
@@ -35,7 +38,7 @@ class Forum::Post::NotifyWatchers
   def recipients
     ids = (thread_watcher_ids + watched_categories.keys).uniq - [post.user_id] - muted_ids
     ids -= unread_ids(ids)
-    User.where(id: ids).includes(:data).select { |user| thread.visible_to?(user) }
+    User.where(id: ids).includes(:data).select { |user| thread.category.visible_to?(user) }
   end
 
   memoize

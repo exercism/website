@@ -21,7 +21,6 @@ it('goes to the category and opens the modal with what the page loaded', () => {
   ]
   const props = {
     categories,
-    tracks: [],
     draft: null,
     initialCategoryId: 'building_website',
     initialTrackSlug: 'ruby',
@@ -38,6 +37,6 @@ it('goes to the category and opens the modal with what the page loaded', () => {
   expect(useNewThreadModal.getState()).toMatchObject({
     isOpen: true,
     defaults: { categoryId: 'building_website', trackSlug: 'ruby' },
-    newThread: { categories, tracks: [], draft: null },
+    newThread: { categories, draft: null },
   })
 })

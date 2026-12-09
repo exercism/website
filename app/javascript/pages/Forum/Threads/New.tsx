@@ -14,7 +14,6 @@ import { PageHead } from '@/inertia/PageHead'
  */
 export default function New({
   categories,
-  tracks,
   draft,
   initialCategoryId,
   initialTrackSlug,
@@ -35,7 +34,7 @@ export default function New({
               trackSlug: initialTrackSlug,
               exerciseSlug: initialExerciseSlug,
             },
-            newThread: { categories, tracks, draft },
+            newThread: { categories, draft },
           }),
       }
     )

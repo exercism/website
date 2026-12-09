@@ -1,7 +1,8 @@
 # The base for the forum's JSON endpoints. Every write the forum's pages make
 # goes through them, and so do the things that aren't a page visit. They are
-# never cached, and they need a signed-in user, apart from a post's edit history,
-# the view beacon, the quick search and a track's exercises.
+# never cached, apart from the list of tracks. They need a signed-in user, apart
+# from a post's edit history, the view beacon, the quick search, the list of
+# tracks and a track's exercises.
 class API::Forum::BaseController < API::BaseController
   prepend_before_action :disable_caching!
 

@@ -32,7 +32,7 @@ describe('SearchModal', () => {
       ok: true,
       json: async () => ({
         props: !path.includes('q=')
-          ? { categories: [], tracks: [] }
+          ? { categories: [] }
           : path.includes('nothing')
           ? { results: { results: [], meta: { totalCount: 0, totalPages: 0 } } }
           : page(path.includes('page=2') ? 2 : 1),

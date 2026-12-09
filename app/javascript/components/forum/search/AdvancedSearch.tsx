@@ -1,5 +1,6 @@
 import React, { useId, useState } from 'react'
-import type { ForumCategory, ForumTrackOption } from '@/components/forum/types'
+import type { ForumCategory } from '@/components/forum/types'
+import { ForumTracks } from '@/components/forum/common/ForumTracks'
 import { TrackPicker } from '@/components/forum/common/TrackPicker'
 import {
   ForumSelect,
@@ -23,7 +24,6 @@ interface AdvancedSearchProps {
   value: string
   onChange: (value: string) => void
   categories: ForumCategory[]
-  tracks: ForumTrackOption[]
   signedIn: boolean
 }
 
@@ -57,7 +57,6 @@ export function AdvancedSearch({
   value,
   onChange,
   categories,
-  tracks,
   signedIn,
 }: AdvancedSearchProps) {
   const id = useId()
@@ -81,17 +80,21 @@ export function AdvancedSearch({
         />
       </Field>
       <Field label="Track">
-        <TrackPicker
-          ariaLabel="Track"
-          anyLabel="Any track"
-          tracks={tracks}
-          value={track || null}
-          onChange={(slug) => {
-            // The exercise belongs to the track, so a new track clears it.
-            const without = writeField(value, 'exercise', [])
-            onChange(writeField(without, 'track', slug ? [slug] : []))
-          }}
-        />
+        <ForumTracks>
+          {(tracks) => (
+            <TrackPicker
+              ariaLabel="Track"
+              anyLabel="Any track"
+              tracks={tracks}
+              value={track || null}
+              onChange={(slug) => {
+                // The exercise belongs to the track, so a new track clears it.
+                const without = writeField(value, 'exercise', [])
+                onChange(writeField(without, 'track', slug ? [slug] : []))
+              }}
+            />
+          )}
+        </ForumTracks>
       </Field>
       <Field label="Exercise">
         <ExerciseSelect

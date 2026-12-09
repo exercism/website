@@ -129,6 +129,60 @@ class Forum::Post::CopyRemoteImagesTest < ActiveSupport::TestCase
     assert_equal "Edited meanwhile", post.reload.content_markdown
   end
 
+  test "records the copies as the post's uploads" do
+    stub_image "https://img.example.com/cat.png"
+    post = create :forum_post, content_markdown: "![](https://img.example.com/cat.png)"
+
+    Forum::Post::CopyRemoteImages.(post)
+
+    upload = Forum::Upload.last
+    assert_equal "https://img.example.com/cat.png", upload.origin
+    assert_equal [upload.id], post.upload_references.pluck(:upload_id)
+  end
+
+  test "reuses the author's earlier copy of an image" do
+    stub_image "https://img.example.com/cat.png"
+    post = create :forum_post, content_markdown: "![](https://img.example.com/cat.png)"
+    Forum::Post::CopyRemoteImages.(post)
+    copy = Forum::Upload.last
+
+    Forum::Post::Update.(post, post.user, "Again: ![](https://img.example.com/cat.png)")
+    Forum::Post::CopyRemoteImages.(post)
+
+    assert_requested :get, "https://img.example.com/cat.png", times: 1
+    assert_equal 1, Forum::Upload.count
+    assert_equal "Again: ![](#{copy.url})", post.reload.content_markdown
+  end
+
+  test "reuses a copy that a run discarded because of an edit" do
+    post = create :forum_post, content_markdown: "![](https://img.example.com/cat.png)"
+    Resolv.stubs(:getaddresses).with("img.example.com").returns(["93.184.216.34"])
+    stub_request(:get, "https://img.example.com/cat.png").to_return do
+      post.update_columns(content_markdown: "Edited: ![](https://img.example.com/cat.png)")
+      { body: PNG, headers: { "Content-Type" => "image/png" } }
+    end
+    Forum::Post::CopyRemoteImages.(post)
+    assert_equal "Edited: ![](https://img.example.com/cat.png)", post.reload.content_markdown
+
+    Forum::Post::CopyRemoteImages.(post)
+
+    assert_requested :get, "https://img.example.com/cat.png", times: 1
+    assert_equal 1, Forum::Upload.count
+    assert_equal "Edited: ![](#{Forum::Upload.last.url})", post.reload.content_markdown
+  end
+
+  test "doesn't reuse another user's copy" do
+    stub_image "https://img.example.com/cat.png"
+    Forum::Post::CopyRemoteImages.(create(:forum_post, content_markdown: "![](https://img.example.com/cat.png)"))
+    post = create :forum_post, content_markdown: "![](https://img.example.com/cat.png)"
+
+    Forum::Post::CopyRemoteImages.(post)
+
+    assert_equal 2, Forum::Upload.count
+    assert_equal post.user, Forum::Upload.last.user
+    assert_includes post.reload.content_markdown, Forum::Upload.last.url
+  end
+
   test "a new post and an edit queue the job" do
     thread = create :forum_thread
     Forum::Post::CopyRemoteImages.expects(:defer).twice

@@ -1,7 +1,7 @@
 import React, { useState } from 'react'
 import type {
   ForumCategory,
-  ForumTrackOption,
+  ForumTrack,
   MineFilter,
   PersonalThreadFilter,
   ThreadCounts,
@@ -9,6 +9,7 @@ import type {
   ThreadStatus,
 } from '@/components/forum/types'
 import { ForumSelect } from '@/components/forum/common/ForumSelect'
+import { ForumTracks } from '@/components/forum/common/ForumTracks'
 import { TrackPicker } from '@/components/forum/common/TrackPicker'
 import { visitThreadList } from '@/utils/forum/partial-reloads'
 import { threadListPath, type ThreadListChoices } from '@/utils/forum/urls'
@@ -24,8 +25,9 @@ interface CategoryCardsProps {
   // or null for all threads.
   category: ForumCategory | null
   counts: ThreadCounts | null
-  tracks: ForumTrackOption[]
   track: string | null
+  // The track, when the list is of one track's threads.
+  selectedTrack: ForumTrack | null
   // The exercise's slug, when the list is of one exercise's threads.
   exercise?: string | null
   mine: MineFilter[]
@@ -41,8 +43,8 @@ export function CategoryCards({
   categories,
   category,
   counts,
-  tracks,
   track,
+  selectedTrack,
   exercise = null,
   mine,
   status,
@@ -117,15 +119,20 @@ export function CategoryCards({
               )}
               {isSelected && category?.isTrackSpecific && (
                 <div className={`${styles.select} ${fields.compact}`}>
-                  <TrackPicker
-                    ariaLabel="Track"
-                    anyLabel="Any track"
-                    tracks={tracks}
-                    value={track}
-                    onChange={(slug) =>
-                      visitList({ ...kept, category, track: slug })
-                    }
-                  />
+                  <ForumTracks>
+                    {(tracks) => (
+                      <TrackPicker
+                        ariaLabel="Track"
+                        anyLabel="Any track"
+                        tracks={tracks}
+                        value={track}
+                        current={selectedTrack}
+                        onChange={(slug) =>
+                          visitList({ ...kept, category, track: slug })
+                        }
+                      />
+                    )}
+                  </ForumTracks>
                 </div>
               )}
             </CategoryCard>

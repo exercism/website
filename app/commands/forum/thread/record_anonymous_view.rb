@@ -1,4 +1,5 @@
-# Counts a signed-out visitor's view of a thread, once per IP address.
+# Counts a signed-out visitor's view of a thread, once a day for each IP address
+# (see DeleteExpiredForumAnonymousViewsJob).
 # Signed-in views are counted by Forum::Thread::UpdateReading.
 class Forum::Thread::RecordAnonymousView
   include Mandate

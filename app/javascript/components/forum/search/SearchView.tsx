@@ -10,16 +10,11 @@ import { SearchForm } from './SearchForm'
 import { SearchResults } from './SearchResults'
 import styles from './SearchView.module.css'
 
-export function SearchView({
-  results,
-  categories,
-  tracks,
-  query,
-}: SearchIndexProps) {
+export function SearchView({ results, categories, query }: SearchIndexProps) {
   return (
     <div>
       <PageHeading title="Search the forum" />
-      <SearchForm categories={categories} tracks={tracks} query={query} />
+      <SearchForm categories={categories} query={query} />
       {results === null && (
         <p className={styles.message}>
           Type something to search threads and posts, or use the advanced search

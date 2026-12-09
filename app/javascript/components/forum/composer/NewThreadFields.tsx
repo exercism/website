@@ -1,6 +1,7 @@
 import React from 'react'
-import type { ForumCategory, ForumTrackOption } from '@/components/forum/types'
+import type { ForumCategory } from '@/components/forum/types'
 import { ExerciseSelect } from '../common/ExerciseSelect'
+import { ForumTracks } from '../common/ForumTracks'
 import { TrackPicker } from '../common/TrackPicker'
 import fields from '../common/Fields.module.css'
 import { CategorySelect } from './CategorySelect'
@@ -9,7 +10,6 @@ import styles from './NewThreadFields.module.css'
 
 interface NewThreadFieldsProps {
   categories: ForumCategory[]
-  tracks: ForumTrackOption[]
   data: ComposerData
   // The field to mark in red.
   invalidField?: Problem['field']
@@ -19,7 +19,6 @@ interface NewThreadFieldsProps {
 // A new thread's title, category, track and exercise, above the editor.
 export function NewThreadFields({
   categories,
-  tracks,
   data: { title, categoryId, trackSlug, exerciseSlug },
   invalidField,
   onChange,
@@ -57,14 +56,23 @@ export function NewThreadFields({
         <div className={styles.label} aria-hidden="true">
           Track (optional)
         </div>
-        <TrackPicker
-          ariaLabel="Track (optional)"
-          generalLabel="No track"
-          tracks={tracks}
-          value={trackSlug}
-          // An exercise belongs to one track.
-          onChange={(slug) => onChange({ trackSlug: slug, exerciseSlug: null })}
-        />
+        <ForumTracks>
+          {(tracks) => (
+            <TrackPicker
+              ariaLabel="Track (optional)"
+              generalLabel="No track"
+              tracks={tracks}
+              value={trackSlug}
+              // A track slug from a link or an old draft is only kept if the
+              // track is one the composer offers. An exercise belongs to one
+              // track.
+              dropUnlisted
+              onChange={(slug) =>
+                onChange({ trackSlug: slug, exerciseSlug: null })
+              }
+            />
+          )}
+        </ForumTracks>
       </div>
       <div>
         <div className={styles.label} aria-hidden="true">

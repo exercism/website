@@ -17,8 +17,8 @@ class Forum::BaseController < ApplicationController
   # its existence stays private. So is a deleted thread, to everyone but
   # moderators.
   def use_thread!(id = params[:thread_id])
-    @thread = Forum::Thread.includes(:track, :exercise, :resolution_post, :first_post_status, user: :profile,
-      last_post_user: :profile).find_by(id:)
+    @thread = Forum::Thread.includes(:track, :exercise, :first_post_status, user: :profile,
+      last_post_user: :profile, resolution_post: { user: :profile }, resolution_marked_by: :profile).find_by(id:)
     render_404 unless @thread&.visible_to?(current_user)
   end
 end

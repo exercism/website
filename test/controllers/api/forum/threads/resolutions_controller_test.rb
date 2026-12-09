@@ -19,7 +19,10 @@ class API::Forum::Threads::ResolutionsControllerTest < API::BaseTestCase
     assert_response :ok
     assert_equal @reply, @thread.reload.resolution_post
     assert response.parsed_body.dig("thread", "is_resolved")
-    assert_equal({ "id" => @reply.id, "number" => 2 }, response.parsed_body.dig("thread", "resolution_post"))
+    resolution_post = response.parsed_body.dig("thread", "resolution_post")
+    assert_equal [@reply.id, 2, @reply.user.handle, "Here is my question.", @author.handle],
+      [resolution_post["id"], resolution_post["number"], resolution_post.dig("author", "handle"),
+       resolution_post["excerpt"], resolution_post.dig("marked_by", "handle")]
     assert_equal([[@reply.id, true]], response.parsed_body["posts"].map { |p| [p["id"], p["is_resolution"]] })
 
     delete api_forum_thread_resolution_path(@thread), headers: @headers, as: :json

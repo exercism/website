@@ -24,6 +24,9 @@ jest.mock('@inertiajs/react', () => ({
 jest.mock('@/hooks/forum/thread-page-updates', () => ({
   useThreadPageUpdates: () => mockPageUpdates,
 }))
+jest.mock('@/hooks/forum/use-forum-tracks', () => ({
+  useForumTracks: () => mockTracks,
+}))
 jest.mock('@/hooks/forum/use-track-exercises', () => ({
   useTrackExercises: () => [
     { slug: 'bob', title: 'Bob' },
@@ -57,8 +60,17 @@ const thread = (extra: Partial<ForumThread> = {}): ForumThread =>
       isTrackSpecific: true,
       parent: null,
     },
-    track: { slug: 'python', title: 'Python' },
-    exercise: { slug: 'bob', title: 'Bob' },
+    track: {
+      slug: 'python',
+      title: 'Python',
+      iconUrl: 'https://example.test/python.svg',
+    },
+    exercise: {
+      slug: 'bob',
+      title: 'Bob',
+      iconUrl: 'https://example.test/bob.svg',
+      url: '/tracks/python/exercises/bob',
+    },
     author: user('maria'),
     lastPoster: user('kenji'),
     postsCount: 4,
@@ -110,15 +122,15 @@ const moderation = {
       isTrackSpecific: false,
     },
   ],
-  tracks: [
-    {
-      slug: 'python',
-      title: 'Python',
-      iconUrl: 'https://example.test/python.svg',
-    },
-    { slug: 'ruby', title: 'Ruby', iconUrl: 'https://example.test/ruby.svg' },
-  ],
 }
+const mockTracks = [
+  {
+    slug: 'python',
+    title: 'Python',
+    iconUrl: 'https://example.test/python.svg',
+  },
+  { slug: 'ruby', title: 'Ruby', iconUrl: 'https://example.test/ruby.svg' },
+]
 
 function chooseTrack(name: RegExp) {
   const picker = screen.getByRole('group', { name: 'Track' })
@@ -235,7 +247,7 @@ describe('ThreadGlance', () => {
     })
 
     it('saves a change at once and shows the thread that comes back', async () => {
-      const changed = thread({ track: { slug: 'ruby', title: 'Ruby' } })
+      const changed = thread({ track: mockTracks[1] })
       ;(updateThreadKeys as jest.Mock).mockResolvedValue({ thread: changed })
       renderModerator()
 

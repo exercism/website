@@ -8,6 +8,7 @@ import type {
   ForumThread,
   ForumUser,
   ForumViewer,
+  ResolutionPostSummary,
 } from '@/components/forum/types'
 import {
   approveUser,
@@ -142,40 +143,44 @@ describe('Post author', () => {
 })
 
 describe('Original post of a solved thread', () => {
-  const solved = {
-    ...thread,
-    resolutionPost: { id: 9, number: 3 },
-  } as ForumThread
   const original = { ...postBy({}), number: 1 }
+  const solved = (resolutionPost: Partial<ResolutionPostSummary>) =>
+    ({
+      ...thread,
+      resolutionPost: {
+        id: 9,
+        number: 3,
+        author: postBy({ handle: 'kenji' }).author,
+        excerpt: 'Use a Hash.',
+        markedBy: postBy({ handle: 'erikschierboom' }).author,
+        ...resolutionPost,
+      },
+    } as ForumThread)
 
-  it('shows who solved it and how the answer starts', () => {
-    const answer = {
-      ...postBy({ handle: 'kenji' }),
-      number: 3,
-      contentHtml: '<p>Use a <code>Hash</code>.</p>',
-    }
-    render(
-      <Post
-        post={original}
-        thread={solved}
-        viewerState={null}
-        answer={answer}
-      />
-    )
+  it('shows who solved it, who marked it and how the answer starts', () => {
+    render(<Post post={original} thread={solved({})} viewerState={null} />)
 
     expect(screen.getByText('kenji').closest('a')).toBeNull()
+    expect(
+      screen.getByText('Marked as solved by erikschierboom')
+    ).toBeInTheDocument()
     expect(
       screen.getByRole('link', { name: 'Go to the answer' })
     ).toHaveAttribute('href', '/forum/t/welcome/71/3')
     expect(screen.getByText('Use a Hash.')).toBeInTheDocument()
   })
 
-  it('only links to an answer on another page', () => {
-    render(<Post post={original} thread={solved} viewerState={null} />)
+  it('says only that it is solved while the answer is being checked', () => {
+    render(
+      <Post
+        post={original}
+        thread={solved({ author: null, excerpt: '' })}
+        viewerState={null}
+      />
+    )
 
-    expect(
-      screen.getByRole('link', { name: 'Go to the answer' })
-    ).toHaveAttribute('href', '/forum/t/welcome/71/3')
+    expect(screen.getByText('Solved')).toBeInTheDocument()
+    expect(screen.queryByText('kenji')).toBeNull()
   })
 })
 

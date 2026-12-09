@@ -50,7 +50,7 @@ class ForumDevSeed
   def user(handle) = users.fetch(handle)
 
   def clear!
-    Forum::Thread.update_all(resolution_post_id: nil)
+    Forum::Thread.update_all(resolution_post_id: nil, resolution_marked_by_id: nil)
     [Forum::ThreadAnonymousView, Forum::ThreadReading, Forum::ThreadWatch, Forum::CategoryWatch, Forum::Like, Forum::PostRevision, Forum::Draft].each(&:delete_all)
     Forum::Post.update_all(reply_to_post_id: nil)
     Forum::Post.delete_all
@@ -90,7 +90,7 @@ class ForumDevSeed
       end
 
       thread.update_columns(pinned_at: started_at) if spec[:pinned]
-      Forum::Thread::MarkResolution.(thread, posts[spec[:resolution] - 1]) if spec[:resolution]
+      Forum::Thread::MarkResolution.(thread, posts[spec[:resolution] - 1], thread.user) if spec[:resolution]
       if spec[:edit]
         post = thread.first_post
         Forum::Post::Update.(post, post.user, "#{post.content_markdown}\n\n**Edit:** #{spec[:edit]}")

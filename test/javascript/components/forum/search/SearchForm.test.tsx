@@ -44,14 +44,15 @@ const categories = [
     ],
   }),
 ]
-const tracks = [
+const mockTracks = [
   { slug: 'ruby', title: 'Ruby', iconUrl: 'https://example.test/ruby.svg' },
 ]
+jest.mock('@/hooks/forum/use-forum-tracks', () => ({
+  useForumTracks: () => mockTracks,
+}))
 
 function renderForm(q = 'borrow') {
-  return render(
-    <SearchForm categories={categories} tracks={tracks} query={{ q }} />
-  )
+  return render(<SearchForm categories={categories} query={{ q }} />)
 }
 
 const box = () => screen.getByRole('searchbox') as HTMLInputElement

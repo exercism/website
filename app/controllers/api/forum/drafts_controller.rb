@@ -11,7 +11,7 @@ class API::Forum::DraftsController < API::Forum::BaseController
   end
 
   def destroy
-    ::Forum::Draft.where(user: current_user, key: params[:key]).delete_all
+    ::Forum::Draft.where(user: current_user, key: params[:key]).destroy_all
     render json: {}
   end
 

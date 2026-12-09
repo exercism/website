@@ -53,10 +53,6 @@ export interface ForumCategoryRef {
 export interface ForumTrack {
   slug: string
   title: string
-}
-
-// A track offered in a picker or filter, with its icon.
-export interface ForumTrackOption extends ForumTrack {
   iconUrl: string
 }
 
@@ -65,15 +61,29 @@ export interface ForumExercise {
   title: string
 }
 
+// An exercise in the exercise pickers, which the API sends with its icon.
+export interface ForumExerciseOption extends ForumExercise {
+  iconUrl: string
+}
+
+// The exercise a thread is about, with its icon and the URL of its page.
+export interface ForumThreadExercise extends ForumExercise {
+  iconUrl: string
+  url: string
+}
+
 export interface ForumThreadSummary {
   id: number
   slug: string
   title: string
   category: ForumCategoryRef
   track: ForumTrack | null
-  exercise: ForumExercise | null
+  exercise: ForumThreadExercise | null
   author: ForumUser | null
   lastPoster: ForumUser | null
+  // The people in the list's People column: the starter first, then the people
+  // who posted most, with the last poster last. Up to five.
+  participants: ForumUser[]
   postsCount: number
   likesCount: number
   viewsCount: number
@@ -85,8 +95,23 @@ export interface ForumThreadSummary {
   links: { self: string }
 }
 
+// Enough of a thread's answer for the box under its opening post, wherever the
+// answer is in the thread. While a moderator checks the answer, it has no author
+// and an empty excerpt.
+export interface ResolutionPostSummary {
+  id: number
+  number: number
+  author: ForumUser | null
+  // Plain text, with spoilers and code left out.
+  excerpt: string
+  // The thread's author or a moderator. Null if their account was deleted.
+  markedBy: ForumUser | null
+}
+
 export interface ForumThread extends ForumThreadSummary {
-  resolutionPost: { id: number; number: number } | null
+  resolutionPost: ResolutionPostSummary | null
+  // How many people are watching the thread.
+  watchersCount: number
   // Only moderators can see a deleted thread.
   isDeleted: boolean
 }
@@ -251,9 +276,9 @@ export interface ForumViewer {
   isModerator: boolean
 }
 
+// The track picker fetches the tracks itself (ForumTracks).
 export interface NewThread {
   categories: ForumCategory[]
-  tracks: ForumTrackOption[]
   draft: ForumDraft | null
 }
 
@@ -294,9 +319,11 @@ export interface ThreadsIndexProps extends ForumPageProps {
   // Null for a signed-out visitor, and for the list of all threads.
   categoryViewerState: CategoryViewerState | null
   categories: ForumCategory[]
-  tracks: ForumTrackOption[]
   // A track's slug, "general" for threads about no track, or null.
   track: string | null
+  // The track, when the list is of one track's threads. The track picker
+  // fetches the other tracks itself.
+  selectedTrack: ForumTrack | null
   // One of the track's exercises, or null.
   exercise: ForumExercise | null
   mine: MineFilter[]
@@ -309,7 +336,6 @@ export interface SearchIndexProps extends ForumPageProps {
   // Null when nothing has been searched for.
   results: Paginated<ForumSearchResult> | null
   categories: ForumCategory[]
-  tracks: ForumTrackOption[]
   query: SearchQuery
 }
 
@@ -318,8 +344,9 @@ export interface ThreadsShowProps extends ForumPageProps {
   posts: Paginated<ForumPost>
   // Null for a signed-out visitor.
   viewerState: ThreadViewerState | null
-  // For moderators: what the category, track and exercise dropdowns offer.
-  moderation: { categories: ForumCategory[]; tracks: ForumTrackOption[] } | null
+  // For moderators: what the category dropdown offers. The track and exercise
+  // dropdowns fetch theirs.
+  moderation: { categories: ForumCategory[] } | null
   // Set for /forum/t/<slug>/<id>/<post number>.
   postNumber: number | null
   // Only sent to a partial reload that asks for it.

@@ -34,8 +34,10 @@ class Inertia::Forum::Threads < Inertia::Forum::Page
       category: computed { category && ::Forum::SerializeCategory.(category) },
       category_viewer_state: computed { ::Forum::SerializeCategoryViewerState.(category, user) },
       categories: computed { visible_categories },
-      tracks: computed { serialize_tracks },
       track: track.is_a?(Track) ? track.slug : track&.to_s,
+      # The track picker fetches the list itself, so the page sends only the
+      # chosen track, for the heading and the picker's first render.
+      selected_track: track.is_a?(Track) ? ::Forum::SerializeTrack.(track) : nil,
       exercise: exercise && { slug: exercise.slug, title: exercise.title },
       mine:,
       status:,

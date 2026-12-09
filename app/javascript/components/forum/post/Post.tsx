@@ -1,8 +1,6 @@
 import React from 'react'
 import { Link } from '@inertiajs/react'
-import { Reputation } from '@/components/common/Reputation'
 import { RelativeTime } from '@/components/forum/common/RelativeTime'
-import { RoleTag } from '@/components/forum/common/RoleTag'
 import type {
   ForumPost,
   ForumThread,
@@ -16,6 +14,7 @@ import { threadPath } from '@/utils/forum/urls'
 import { isHiddenPost, isModeratedPost } from '@/utils/forum/hidden-post'
 import { userOrDeleted } from '@/utils/forum/users'
 import { useAppTranslation } from '@/i18n/useAppTranslation'
+import { UserCredentials } from '@/components/user-identity/UserCredentials'
 import { AnswerBox } from './AnswerBox'
 import { PostLink } from './PostLink'
 import { AnswerTag, UnmarkedTag } from './AnswerTag'
@@ -111,8 +110,12 @@ export function Post({ post, thread, viewerState, replyToHandle }: PostProps) {
       <div className={styles.body}>
         <header className={styles.header}>
           <AuthorName author={author} />
-          {post.author && <Reputation value={post.author.reputation} />}
-          <RoleTag user={author} large />
+          {post.author && (
+            <UserCredentials
+              reputation={post.author.reputation}
+              flairs={post.author.flairs}
+            />
+          )}
           {post.replyToPostNumber && post.replyToPostNumber > 1 && (
             <PostLink
               thread={thread}

@@ -172,3 +172,10 @@ The forum's PRs are merged into this branch. Each one adds what needs checking b
 - As a moderator on a German thread, click "Move posts" in the moderator controls (`components/forum/thread/ModeratorControls.tsx`). The switches, the "Move this post" boxes on the posts (`components/forum/post/Post.tsx`), the bar at the bottom with its count (`components/forum/thread/MovePostsBar.tsx`) and the modal (`components/forum/thread/MovePostsModal.tsx`) should all be in German.
 - Upload a file that isn't an image in the German composer. The reason it was refused should be in German (`config/locales/models/uploaded_image.yml`).
 - Signed in with your language set to German, open `/messages` and a conversation (`pages/Conversations/`). The page should be in German.
+
+## User credentials
+
+- Open a thread with posts by people with several flairs, one flair and none. Beside each author's name, the chip (`components/user-identity/UserCredentials.tsx`, used in `components/forum/post/Post.tsx`) should match Idea 1 in the flair chip mock-up: the gold reputation icon and the short reputation, a thin divider, then one icon for each flair in order. Someone with no flairs should get just the reputation, with no divider. The post's avatar (`components/forum/post/PostAuthor.tsx`) should have no flair circle, and there should be no Staff tag.
+- Hover over the reputation and each icon, then tab to them with the keyboard. Each should open the same card as on a profile page (`ReputationHoverCard` in `components/user-identity/UserReputation.tsx` and `FlairHoverCard` in `components/common/FlairChip.tsx`). On hover or focus, the reputation's number should darken, with no outline, glow or background.
+- Open a thread in French and in German (`/fr/forum/...`, `/de/forum/...`). The reputation should read "9,8 k" in French and "9800" in German for someone with 9,800 reputation.
+- Check a profile page's flair chips and reputation card still look and behave as before (`components/common/FlairChip.tsx`).

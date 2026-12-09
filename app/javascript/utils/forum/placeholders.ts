@@ -9,15 +9,6 @@ import { ForumRequestError } from './errors'
  * needs. Delete this file when the last one is real.
  */
 
-// Who is a maintainer or a super-mentor. These are development seed users.
-export const PLACEHOLDER_ROLES: Record<
-  string,
-  'Maintainer' | 'Super-mentor' | undefined
-> = {
-  alice: 'Super-mentor',
-  bob: 'Maintainer',
-}
-
 // Moving posts to a new or another thread. The server can't do it yet, so it
 // always fails with this message.
 export interface PostsMove {

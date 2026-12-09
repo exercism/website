@@ -138,6 +138,16 @@ class User::DestroyAccountTest < ActiveSupport::TestCase
       exercise_contributorships.user_id
       exercise_representations.feedback_author_id
       exercise_representations.feedback_editor_id
+      forum_category_watches.user_id
+      forum_drafts.user_id
+      forum_likes.user_id
+      forum_post_revisions.user_id
+      forum_posts.user_id
+      forum_thread_readings.user_id
+      forum_thread_watches.user_id
+      forum_threads.last_post_user_id
+      forum_threads.resolution_marked_by_id
+      forum_threads.user_id
       github_team_members.user_id
       mentor_discussion_posts.user_id
       mentor_discussions.mentor_id
@@ -160,6 +170,7 @@ class User::DestroyAccountTest < ActiveSupport::TestCase
       submission_representations.mentored_by_id
       track_concept_authorships.user_id
       track_concept_contributorships.user_id
+      uploaded_images.user_id
       user_acquired_badges.user_id
       user_activities.user_id
       user_auth_tokens.user_id

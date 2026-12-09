@@ -3,5 +3,8 @@ class Forum::SerializeFeedPosts
 
   initialize_with :posts, :viewer
 
-  def call = posts.map { |post| Forum::SerializeFeedPost.(post, viewer) }
+  def call
+    review_item_ids = Forum::Post::RetrieveReviewItemIds.(posts, viewer)
+    posts.map { |post| Forum::SerializeFeedPost.(post, viewer, review_item_ids:) }
+  end
 end

@@ -12,7 +12,7 @@ import { useJustChanged } from '@/hooks/forum/use-just-changed'
 import { useViewer } from '@/hooks/forum/use-viewer'
 import { THREAD_POSTS_PROPS } from '@/utils/forum/partial-reloads'
 import { threadPath } from '@/utils/forum/urls'
-import { isHiddenPost } from '@/utils/forum/hidden-post'
+import { isHiddenPost, isModeratedPost } from '@/utils/forum/hidden-post'
 import { userOrDeleted } from '@/utils/forum/users'
 import { AnswerBox } from './AnswerBox'
 import { PostLink } from './PostLink'
@@ -71,7 +71,7 @@ export function Post({
       data-post-avatar={author.avatarUrl}
       data-post-answer={isResolution || undefined}
       data-post-deleted={post.isDeleted || undefined}
-      data-post-moderated={post.moderation ? true : undefined}
+      data-post-moderated={isModeratedPost(post) || undefined}
     >
       <AuthorAvatar author={author} />
       <div className={styles.body}>

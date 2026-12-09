@@ -1,30 +1,53 @@
 import React, { useEffect, useId, useRef, useState } from 'react'
+import { Trans } from 'react-i18next'
+import { useAppTranslation } from '@/i18n/useAppTranslation'
 import styles from './SearchHelp.module.css'
 
-const FILTERS: [string, string][] = [
-  ['@alice or user:alice', 'Posts by a user'],
-  ['started:@alice', 'Threads that a user started'],
-  ['#ruby or #parent:sub', 'A category, or a subcategory under its parent'],
-  ['track:ruby or track:general', 'A track, or threads about no track'],
-  ['exercise:two-fer', 'An exercise'],
-  ['status:open, closed, resolved, unresolved or noreplies', 'Thread status'],
-  ['in:pinned', 'Pinned threads'],
-  ['in:title, in:first or in:replies', 'Only titles, opening posts or replies'],
-  ['with:images', 'Posts with images'],
-  ['min_posts:3, max_posts:10, min_views:100, max_views:500', 'Counts'],
-  [
-    'after:2026-12, before:2026-12-25 or after:7',
-    'A year, a month, a day or a number of days ago. after: starts at the beginning of that period, and before: stops there.',
-  ],
-  [
-    'in:likes, in:posted, in:started, in:watching or in:unseen',
-    'Your own posts and threads (signed in)',
-  ],
-  ['order:latest, oldest, likes, views or relevance', 'The order of results'],
+// Each filter's syntax, in the words of the search box, which stay in English.
+// The key names its meaning, under "meanings", and "or" joins the examples
+// in the reader's language.
+const FILTERS: { key: string; examples: string[] }[] = [
+  { key: 'user', examples: ['@alice', 'user:alice'] },
+  { key: 'started', examples: ['started:@alice'] },
+  { key: 'category', examples: ['#ruby', '#parent:sub'] },
+  { key: 'track', examples: ['track:ruby', 'track:general'] },
+  { key: 'exercise', examples: ['exercise:two-fer'] },
+  {
+    key: 'status',
+    examples: ['status:open', 'closed', 'resolved', 'unresolved', 'noreplies'],
+  },
+  { key: 'pinned', examples: ['in:pinned'] },
+  { key: 'where', examples: ['in:title', 'in:first', 'in:replies'] },
+  { key: 'images', examples: ['with:images'] },
+  {
+    key: 'counts',
+    examples: ['min_posts:3, max_posts:10, min_views:100, max_views:500'],
+  },
+  {
+    key: 'dates',
+    examples: ['after:2026-12', 'before:2026-12-25', 'after:7'],
+  },
+  {
+    key: 'yours',
+    examples: [
+      'in:likes',
+      'in:posted',
+      'in:started',
+      'in:watching',
+      'in:unseen',
+    ],
+  },
+  {
+    key: 'order',
+    examples: ['order:latest', 'oldest', 'likes', 'views', 'relevance'],
+  },
 ]
+
+const LETTERS = ['a', 'b', 'c', 'd', 'e']
 
 // A button with a list of the filters that the search box understands.
 export function SearchHelp() {
+  const { t } = useAppTranslation('components/forum/search/SearchHelp.tsx')
   const [open, setOpen] = useState(false)
   const id = useId()
   const root = useRef<HTMLDivElement>(null)
@@ -62,27 +85,41 @@ export function SearchHelp() {
         aria-controls={id}
         onClick={() => setOpen(!open)}
       >
-        Search tips
+        {t('title')}
       </button>
       {open && (
         <div
           id={id}
           role="region"
-          aria-label="Search tips"
+          aria-label={t('title')}
           className={styles.popover}
         >
           <p className={styles.intro}>
-            Put these in the search box, with or without words. Use
-            &ldquo;quotes&rdquo; for a phrase, <code>or</code> for either word
-            and <code>-word</code> to leave one out.
+            <Trans
+              i18nKey="intro"
+              ns="components/forum/search/SearchHelp.tsx"
+              values={{ or: 'or' }}
+              components={{ code: <code /> }}
+            />
           </p>
           <dl className={styles.list}>
-            {FILTERS.map(([filter, meaning]) => (
-              <div key={filter} className={styles.item}>
+            {FILTERS.map(({ key, examples }) => (
+              <div key={key} className={styles.item}>
                 <dt>
-                  <code>{filter}</code>
+                  <code>
+                    {examples.length === 1
+                      ? examples[0]
+                      : t(
+                          `examples.or${examples.length}`,
+                          Object.fromEntries(
+                            examples.map((example, i) => [LETTERS[i], example])
+                          )
+                        )}
+                  </code>
                 </dt>
-                <dd>{meaning}</dd>
+                <dd>
+                  {t(`meanings.${key}`, { after: 'after:', before: 'before:' })}
+                </dd>
               </div>
             ))}
           </dl>

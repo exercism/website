@@ -77,11 +77,10 @@ class Forum::Post < ApplicationRecord
 
   # Copies the images from other sites into our uploads, in a job (see
   # Forum::Post::CopyRemoteImages). A post with no image syntax skips the job.
-  # The job waits for the transaction that saved the post, if there is one.
   def copy_remote_images_later
     return unless content_markdown.match?(/!\[|<img/i)
 
-    ActiveRecord.after_all_transactions_commit { Forum::Post::CopyRemoteImages.defer(self) }
+    Forum::Post::CopyRemoteImages.defer(self)
   end
 
   # Records the uploads the post shows. Its revisions count too, so an image

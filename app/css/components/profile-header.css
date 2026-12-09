@@ -40,6 +40,30 @@ header.c-profile-header {
                             width: 22px;
                             height: 22px;
                         }
+
+                        /* Each glow uses the role's ring colour from the flair designs. */
+                        &:hover {
+                            box-shadow: 0 0 4px var(--flair-glow);
+                        }
+                        &.--founder,
+                        &.--staff {
+                            --flair-glow: #604fcd;
+                        }
+                        &.--top_oss_contributor {
+                            --flair-glow: #2f6fe0;
+                        }
+                        &.--moderator {
+                            --flair-glow: #e0533f;
+                        }
+                        &.--supermentor {
+                            --flair-glow: #c99a1e;
+                        }
+                        &.--insider {
+                            --flair-glow: #7b68e8;
+                        }
+                        &.--lifetime_insider {
+                            --flair-glow: #ff7ab6;
+                        }
                     }
 
                     & + .c-react-wrapper-common-flair-chip {

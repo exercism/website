@@ -1,14 +1,8 @@
 import React from 'react'
 import type { DraftStatus } from '@/hooks/forum/use-draft'
+import { useAppTranslation } from '@/i18n/useAppTranslation'
 import { CheckIcon } from '../icons'
 import styles from './DraftIndicator.module.css'
-
-const LABELS: Record<DraftStatus, string> = {
-  idle: '',
-  saving: 'Saving draft…',
-  saved: 'Draft saved',
-  error: 'Draft not saved',
-}
 
 // Says whether the composer's draft is saved. A new status animates in.
 export function DraftIndicator({
@@ -18,9 +12,18 @@ export function DraftIndicator({
   status: DraftStatus
   className?: string
 }) {
-  if (LABELS[status] === '') {
+  const { t } = useAppTranslation(
+    'components/forum/composer/DraftIndicator.tsx'
+  )
+  if (status === 'idle') {
     return null
   }
+  const label =
+    status === 'saving'
+      ? t('saving')
+      : status === 'saved'
+      ? t('saved')
+      : t('error')
   return (
     <span
       className={`${styles.status} ${status === 'error' ? styles.error : ''} ${
@@ -30,7 +33,7 @@ export function DraftIndicator({
     >
       {status === 'saved' && <CheckIcon className={styles.tick} />}
       <span key={status} className={styles.text}>
-        {LABELS[status]}
+        {label}
       </span>
     </span>
   )

@@ -143,3 +143,19 @@ The forum's PRs are merged into this branch. Each one adds what needs checking b
 - Upload an image in a reply and discard the draft. Check that `UploadedImage.last.unreferenced_at` has just been set, set it back by a day, run `UploadedImage::DeleteAbandoned.()`, and check that the image and its file are gone.
 - Run `bin/rails uploaded_images:update_references` and check that it reports the forum's posts and drafts, and that the seeded post's image has a reference (`lib/tasks/uploaded_images.rake`).
 - Delete a development account that has an image in a post, and check that the image still loads in that post and that `UploadedImage.where(user_id: User::GHOST_USER_ID)` includes it (`app/commands/uploaded_image/reset_user.rb`).
+
+## Localisation
+
+- Clone the translations first (`git clone --depth 1 --single-branch https://github.com/exercism/i18n.git /opt/exercism/efs/repos/i18n`), or every locale shows English. The forum's new strings won't be translated until the translation process has run on this PR, so until then the new text shows as its keys in other locales.
+- Signed out, open `/de/forum`. The page heading, tabs, filter menu, category cards and empty states should be in German (`pages/Forum/Threads/Index.tsx`, `components/forum/threads/`). The category names and descriptions come from Rails (`config/locales/forum/categories.yml`). The posts and thread titles stay as written.
+- Still on `/de/forum`, click a category, a thread, the search and "New thread". Every link should keep `/de` in the URL (`utils/forum/urls.ts`), and an old URL such as `/de/forum/bugs-and-problems` should redirect to `/de/forum/support`.
+- On a thread in German (`pages/Forum/Threads/Show.tsx`), check the relative times, the reply and view counts, "Edited", the like button's label, the moderation banners on a flagged post (`components/forum/post/PostModerationNote.tsx`) and the confirmations when deleting a post. Dates written into posts should show in German (`components/forum/post/MarkdownContent.tsx`).
+- Open the composer in German (`components/forum/composer/`): the toolbar's tooltips, placeholders, the draft indicator and the errors (post an empty reply, upload a file that isn't an image).
+- Search in German (`components/forum/search/`): the quick search, the advanced search's labels and the search help.
+- View the source of a German page. The canonical link should be the English URL, with no hreflang alternates. `/robots.txt` should disallow `/de/forum`.
+- Sign in, set your language to German in settings, and open `/forum`. The forum should be in German on the unprefixed URL.
+- Check a right-to-left locale (`/ar/forum`) at phone and desktop widths.
+- English pages should look exactly as before, apart from large counts, which now show as "1.2K" where they showed "1.2k".
+- As a moderator on a German thread, click "Move posts" in the moderator controls (`components/forum/thread/ModeratorControls.tsx`). The switches, the "Move this post" boxes on the posts (`components/forum/post/Post.tsx`), the bar at the bottom with its count (`components/forum/thread/MovePostsBar.tsx`) and the modal (`components/forum/thread/MovePostsModal.tsx`) should all be in German.
+- Upload a file that isn't an image in the German composer. The reason it was refused should be in German (`config/locales/models/uploaded_image.yml`).
+- Signed in with your language set to German, open `/messages` and a conversation (`pages/Conversations/`). The page should be in German.

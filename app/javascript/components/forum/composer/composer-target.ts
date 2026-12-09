@@ -1,4 +1,5 @@
 import { router } from '@inertiajs/react'
+import i18n from '@/i18n/i18n'
 import type {
   DraftKey,
   ForumCategory,
@@ -18,6 +19,7 @@ import { LoggedOutError } from '@/utils/forum/errors'
 import { reportError } from '@/utils/forum/report-error'
 import { threadPath } from '@/utils/forum/urls'
 import { userOrDeleted } from '@/utils/forum/users'
+import { pageLocale } from '@/utils/page-locale'
 
 /*
  * What the composer writes (a new thread, a reply or an edit), and the rules
@@ -49,12 +51,6 @@ export interface ComposerData {
   contentMarkdown: string
 }
 
-const PUBLISH_FAILED =
-  "We couldn't publish your post. It's still here, so please try again."
-const SAVE_FAILED =
-  "We couldn't save your changes. They're still here, so please try again."
-const LOGGED_OUT =
-  "You've been logged out. Copy your post, then log in and try again."
 // The server's limit.
 const MAX_LENGTH = 100_000
 
@@ -87,11 +83,23 @@ export function replyHandle({
 export function headingFor(target: ComposerTarget): string {
   switch (target.kind) {
     case 'new-thread':
-      return 'New thread'
+      return i18n.t(
+        'components/forum/composer/composer-target.ts:heading.newThread'
+      )
     case 'reply':
-      return `Reply to ${replyHandle(target) ?? userOrDeleted(null).handle}`
+      return i18n.t(
+        'components/forum/composer/composer-target.ts:heading.reply',
+        {
+          handle: replyHandle(target) ?? userOrDeleted(null).handle,
+        }
+      )
     case 'edit':
-      return `Edit post #${target.post.number}`
+      return i18n.t(
+        'components/forum/composer/composer-target.ts:heading.edit',
+        {
+          number: target.post.number,
+        }
+      )
   }
 }
 
@@ -100,15 +108,23 @@ export function submitButtonLabel(
   submitting: boolean
 ): string {
   if (submitting) {
-    return target.kind === 'edit' ? 'Saving…' : 'Posting…'
+    return target.kind === 'edit'
+      ? i18n.t('components/forum/composer/composer-target.ts:submit.saving')
+      : i18n.t('components/forum/composer/composer-target.ts:submit.posting')
   }
   switch (target.kind) {
     case 'new-thread':
-      return 'Create thread'
+      return i18n.t(
+        'components/forum/composer/composer-target.ts:submit.createThread'
+      )
     case 'reply':
-      return 'Post reply'
+      return i18n.t(
+        'components/forum/composer/composer-target.ts:submit.postReply'
+      )
     case 'edit':
-      return 'Save changes'
+      return i18n.t(
+        'components/forum/composer/composer-target.ts:submit.saveChanges'
+      )
   }
 }
 
@@ -171,13 +187,17 @@ export function validate(
   if (target.kind === 'new-thread') {
     if (title.trim().length < 5) {
       return {
-        message: 'Give your thread a title of at least 5 characters.',
+        message: i18n.t(
+          'components/forum/composer/composer-target.ts:problems.titleTooShort'
+        ),
         field: 'title',
       }
     }
     if (categoryId === null) {
       return {
-        message: 'Choose a category for your thread.',
+        message: i18n.t(
+          'components/forum/composer/composer-target.ts:problems.noCategory'
+        ),
         field: 'categoryId',
       }
     }
@@ -188,9 +208,14 @@ export function validate(
     contentMarkdown.trim() === `@${replyHandle(target)}`
   if (contentMarkdown.trim() === '' || isOnlyMention) {
     return {
-      message: `Write something before ${
-        target.kind === 'edit' ? 'saving' : 'posting'
-      }.`,
+      message:
+        target.kind === 'edit'
+          ? i18n.t(
+              'components/forum/composer/composer-target.ts:problems.emptyEdit'
+            )
+          : i18n.t(
+              'components/forum/composer/composer-target.ts:problems.emptyPost'
+            ),
       field: 'contentMarkdown',
     }
   }
@@ -198,7 +223,10 @@ export function validate(
   // as 🎉 is one character (its .length in JavaScript is 2).
   if ([...contentMarkdown].length > MAX_LENGTH) {
     return {
-      message: 'Your post is too long. The limit is 100,000 characters.',
+      message: i18n.t(
+        'components/forum/composer/composer-target.ts:problems.tooLong',
+        { max: MAX_LENGTH.toLocaleString(pageLocale()) }
+      ),
       field: 'contentMarkdown',
     }
   }
@@ -247,11 +275,24 @@ export function publishProblem(
   error: unknown
 ): Problem {
   if (error instanceof LoggedOutError) {
-    return { message: LOGGED_OUT }
+    return {
+      message: i18n.t(
+        'components/forum/composer/composer-target.ts:problems.loggedOut'
+      ),
+    }
   }
   if (error instanceof ForumRequestError) {
     return { message: error.message }
   }
   reportError(error)
-  return { message: target.kind === 'edit' ? SAVE_FAILED : PUBLISH_FAILED }
+  return {
+    message:
+      target.kind === 'edit'
+        ? i18n.t(
+            'components/forum/composer/composer-target.ts:problems.saveFailed'
+          )
+        : i18n.t(
+            'components/forum/composer/composer-target.ts:problems.publishFailed'
+          ),
+  }
 }

@@ -56,6 +56,77 @@ import componentsEditorTabs from './components-editor-tabs'
 import componentsEditorTestComponents from './components-editor-testComponents'
 import componentsErrorBoundaryTsx from './components-ErrorBoundary.tsx'
 import componentsFavoritesList from './components-favorites-list'
+import componentsForumCommonExerciseSelectTsx from './components-forum-common-ExerciseSelect.tsx'
+import componentsForumCommonForumTracksTsx from './components-forum-common-ForumTracks.tsx'
+import componentsForumCommonPaginationTsx from './components-forum-common-Pagination.tsx'
+import componentsForumCommonPostDialogTsx from './components-forum-common-PostDialog.tsx'
+import componentsForumCommonRoleTagTsx from './components-forum-common-RoleTag.tsx'
+import componentsForumCommonSolvedMarkTsx from './components-forum-common-SolvedMark.tsx'
+import componentsForumCommonStatusTagTsx from './components-forum-common-StatusTag.tsx'
+import componentsForumCommonTrackPickerTsx from './components-forum-common-TrackPicker.tsx'
+import componentsForumCommonWatchButtonTsx from './components-forum-common-WatchButton.tsx'
+import componentsForumComposerCategorySelectTsx from './components-forum-composer-CategorySelect.tsx'
+import componentsForumComposerCodeMirrorEditorTsx from './components-forum-composer-CodeMirrorEditor.tsx'
+import componentsForumComposerComposerTargetTs from './components-forum-composer-composer-target.ts'
+import componentsForumComposerComposerTsx from './components-forum-composer-Composer.tsx'
+import componentsForumComposerDatePickerTsx from './components-forum-composer-DatePicker.tsx'
+import componentsForumComposerDraftIndicatorTsx from './components-forum-composer-DraftIndicator.tsx'
+import componentsForumComposerEditorBoxTsx from './components-forum-composer-EditorBox.tsx'
+import componentsForumComposerEditorHalvesTsx from './components-forum-composer-EditorHalves.tsx'
+import componentsForumComposerEditorToolbarTsx from './components-forum-composer-EditorToolbar.tsx'
+import componentsForumComposerMarkdownEditorTsx from './components-forum-composer-MarkdownEditor.tsx'
+import componentsForumComposerMarkdownPreviewTsx from './components-forum-composer-MarkdownPreview.tsx'
+import componentsForumComposerMentionMenuTsx from './components-forum-composer-MentionMenu.tsx'
+import componentsForumComposerNewThreadFieldsTsx from './components-forum-composer-NewThreadFields.tsx'
+import componentsForumComposerNewThreadModalTsx from './components-forum-composer-NewThreadModal.tsx'
+import componentsForumComposerReplyDockTsx from './components-forum-composer-ReplyDock.tsx'
+import componentsForumLayoutBreadcrumbsTsx from './components-forum-layout-Breadcrumbs.tsx'
+import componentsForumLayoutForumLayoutTsx from './components-forum-layout-ForumLayout.tsx'
+import componentsForumLayoutNewThreadLinkTsx from './components-forum-layout-NewThreadLink.tsx'
+import componentsForumPostAnswerBoxTsx from './components-forum-post-AnswerBox.tsx'
+import componentsForumPostAnswerTagTsx from './components-forum-post-AnswerTag.tsx'
+import componentsForumPostCopyLinkButtonTsx from './components-forum-post-CopyLinkButton.tsx'
+import componentsForumPostDeletePostButtonTsx from './components-forum-post-DeletePostButton.tsx'
+import componentsForumPostEditViewTsx from './components-forum-post-EditView.tsx'
+import componentsForumPostFlagButtonTsx from './components-forum-post-FlagButton.tsx'
+import componentsForumPostFlagModalTsx from './components-forum-post-FlagModal.tsx'
+import componentsForumPostHiddenPostPlaceholderTsx from './components-forum-post-HiddenPostPlaceholder.tsx'
+import componentsForumPostLikeButtonTsx from './components-forum-post-LikeButton.tsx'
+import componentsForumPostPostTsx from './components-forum-post-Post.tsx'
+import componentsForumPostPostActionsTsx from './components-forum-post-PostActions.tsx'
+import componentsForumPostPostEditedNoteTsx from './components-forum-post-PostEditedNote.tsx'
+import componentsForumPostPostModerationNoteTsx from './components-forum-post-PostModerationNote.tsx'
+import componentsForumPostPostRevisionsModalTsx from './components-forum-post-PostRevisionsModal.tsx'
+import componentsForumSearchAdvancedSearchTsx from './components-forum-search-AdvancedSearch.tsx'
+import componentsForumSearchFilterFieldsTsx from './components-forum-search-FilterFields.tsx'
+import componentsForumSearchQuickSearchTsx from './components-forum-search-QuickSearch.tsx'
+import componentsForumSearchSearchBoxTsx from './components-forum-search-SearchBox.tsx'
+import componentsForumSearchSearchBubblesTsx from './components-forum-search-SearchBubbles.tsx'
+import componentsForumSearchSearchFormTsx from './components-forum-search-SearchForm.tsx'
+import componentsForumSearchSearchHelpTsx from './components-forum-search-SearchHelp.tsx'
+import componentsForumSearchSearchModalTsx from './components-forum-search-SearchModal.tsx'
+import componentsForumSearchSearchModalResultsTsx from './components-forum-search-SearchModalResults.tsx'
+import componentsForumSearchSearchViewTsx from './components-forum-search-SearchView.tsx'
+import componentsForumThreadExerciseLinkTsx from './components-forum-thread-ExerciseLink.tsx'
+import componentsForumThreadModeratorControlsTsx from './components-forum-thread-ModeratorControls.tsx'
+import componentsForumThreadMovePostsBarTsx from './components-forum-thread-MovePostsBar.tsx'
+import componentsForumThreadMovePostsModalTsx from './components-forum-thread-MovePostsModal.tsx'
+import componentsForumThreadQuoteSelectionTsx from './components-forum-thread-QuoteSelection.tsx'
+import componentsForumThreadThreadGlanceTsx from './components-forum-thread-ThreadGlance.tsx'
+import componentsForumThreadThreadHeaderTsx from './components-forum-thread-ThreadHeader.tsx'
+import componentsForumThreadThreadNumbersTsx from './components-forum-thread-ThreadNumbers.tsx'
+import componentsForumThreadThreadTimelineTsx from './components-forum-thread-ThreadTimeline.tsx'
+import componentsForumThreadThreadViewTsx from './components-forum-thread-ThreadView.tsx'
+import componentsForumThreadThreadWatchToggleTsx from './components-forum-thread-ThreadWatchToggle.tsx'
+import componentsForumThreadsCategoryCardTsx from './components-forum-threads-CategoryCard.tsx'
+import componentsForumThreadsCategoryCardsTsx from './components-forum-threads-CategoryCards.tsx'
+import componentsForumThreadsCategoryWatchToggleTsx from './components-forum-threads-CategoryWatchToggle.tsx'
+import componentsForumThreadsEmptyThreadsTsx from './components-forum-threads-EmptyThreads.tsx'
+import componentsForumThreadsThreadFilterMenuTsx from './components-forum-threads-ThreadFilterMenu.tsx'
+import componentsForumThreadsThreadListTsx from './components-forum-threads-ThreadList.tsx'
+import componentsForumThreadsThreadListTabsTsx from './components-forum-threads-ThreadListTabs.tsx'
+import componentsForumThreadsThreadRowTsx from './components-forum-threads-ThreadRow.tsx'
+import componentsForumThreadsThreadStateMarkerTsx from './components-forum-threads-ThreadStateMarker.tsx'
 import componentsGithubSyncerWidget from './components-github-syncer-widget'
 import componentsImpactImpactTestimonialTsx from './components-impact-ImpactTestimonial.tsx'
 import componentsImpactMapTsx from './components-impact-map.tsx'
@@ -231,10 +302,24 @@ import componentsTrackUnlockHelpButtonTsx from './components-track-UnlockHelpBut
 import componentsUserIdentityUserAvatarTsx from './components-user-identity-UserAvatar.tsx'
 import componentsUserIdentityUserReputationTsx from './components-user-identity-UserReputation.tsx'
 import discussionBatch from './discussion-batch'
+import hooksForumUseAnswerToggleTs from './hooks-forum-use-answer-toggle.ts'
+import hooksForumUseForumCrumbsTs from './hooks-forum-use-forum-crumbs.ts'
+import hooksForumUseReplyDockTs from './hooks-forum-use-reply-dock.ts'
+import hooksForumUseWatchCategoryTs from './hooks-forum-use-watch-category.ts'
+import hooksForumUseWatchThreadTs from './hooks-forum-use-watch-thread.ts'
+import pagesForumPostsNewTsx from './pages-Forum-Posts-New.tsx'
+import pagesForumThreadsIndexTsx from './pages-Forum-Threads-Index.tsx'
+import pagesForumThreadsNewTsx from './pages-Forum-Threads-New.tsx'
 import sessionBatch1 from './session-batch-1'
 import sessionBatch2 from './session-batch-2'
 import sessionBatch3 from './session-batch-3'
 import utilsDate from './utils-date'
+import utilsForumApiTs from './utils-forum-api.ts'
+import utilsForumCodeBlocksTs from './utils-forum-code-blocks.ts'
+import utilsForumErrorsTs from './utils-forum-errors.ts'
+import utilsForumMathTs from './utils-forum-math.ts'
+import utilsForumPlaceholdersTs from './utils-forum-placeholders.ts'
+import utilsForumPostQuotesTs from './utils-forum-post-quotes.ts'
 
 export default {
   'automation-batch': automationBatch,
@@ -307,6 +392,128 @@ export default {
   'components/editor/testComponents': componentsEditorTestComponents,
   'components/ErrorBoundary.tsx': componentsErrorBoundaryTsx,
   'components/favorites-list': componentsFavoritesList,
+  'components/forum/common/ExerciseSelect.tsx':
+    componentsForumCommonExerciseSelectTsx,
+  'components/forum/common/ForumTracks.tsx':
+    componentsForumCommonForumTracksTsx,
+  'components/forum/common/Pagination.tsx': componentsForumCommonPaginationTsx,
+  'components/forum/common/PostDialog.tsx': componentsForumCommonPostDialogTsx,
+  'components/forum/common/RoleTag.tsx': componentsForumCommonRoleTagTsx,
+  'components/forum/common/SolvedMark.tsx': componentsForumCommonSolvedMarkTsx,
+  'components/forum/common/StatusTag.tsx': componentsForumCommonStatusTagTsx,
+  'components/forum/common/TrackPicker.tsx':
+    componentsForumCommonTrackPickerTsx,
+  'components/forum/common/WatchButton.tsx':
+    componentsForumCommonWatchButtonTsx,
+  'components/forum/composer/CategorySelect.tsx':
+    componentsForumComposerCategorySelectTsx,
+  'components/forum/composer/CodeMirrorEditor.tsx':
+    componentsForumComposerCodeMirrorEditorTsx,
+  'components/forum/composer/composer-target.ts':
+    componentsForumComposerComposerTargetTs,
+  'components/forum/composer/Composer.tsx': componentsForumComposerComposerTsx,
+  'components/forum/composer/DatePicker.tsx':
+    componentsForumComposerDatePickerTsx,
+  'components/forum/composer/DraftIndicator.tsx':
+    componentsForumComposerDraftIndicatorTsx,
+  'components/forum/composer/EditorBox.tsx':
+    componentsForumComposerEditorBoxTsx,
+  'components/forum/composer/EditorHalves.tsx':
+    componentsForumComposerEditorHalvesTsx,
+  'components/forum/composer/EditorToolbar.tsx':
+    componentsForumComposerEditorToolbarTsx,
+  'components/forum/composer/MarkdownEditor.tsx':
+    componentsForumComposerMarkdownEditorTsx,
+  'components/forum/composer/MarkdownPreview.tsx':
+    componentsForumComposerMarkdownPreviewTsx,
+  'components/forum/composer/MentionMenu.tsx':
+    componentsForumComposerMentionMenuTsx,
+  'components/forum/composer/NewThreadFields.tsx':
+    componentsForumComposerNewThreadFieldsTsx,
+  'components/forum/composer/NewThreadModal.tsx':
+    componentsForumComposerNewThreadModalTsx,
+  'components/forum/composer/ReplyDock.tsx':
+    componentsForumComposerReplyDockTsx,
+  'components/forum/layout/Breadcrumbs.tsx':
+    componentsForumLayoutBreadcrumbsTsx,
+  'components/forum/layout/ForumLayout.tsx':
+    componentsForumLayoutForumLayoutTsx,
+  'components/forum/layout/NewThreadLink.tsx':
+    componentsForumLayoutNewThreadLinkTsx,
+  'components/forum/post/AnswerBox.tsx': componentsForumPostAnswerBoxTsx,
+  'components/forum/post/AnswerTag.tsx': componentsForumPostAnswerTagTsx,
+  'components/forum/post/CopyLinkButton.tsx':
+    componentsForumPostCopyLinkButtonTsx,
+  'components/forum/post/DeletePostButton.tsx':
+    componentsForumPostDeletePostButtonTsx,
+  'components/forum/post/EditView.tsx': componentsForumPostEditViewTsx,
+  'components/forum/post/FlagButton.tsx': componentsForumPostFlagButtonTsx,
+  'components/forum/post/FlagModal.tsx': componentsForumPostFlagModalTsx,
+  'components/forum/post/HiddenPostPlaceholder.tsx':
+    componentsForumPostHiddenPostPlaceholderTsx,
+  'components/forum/post/LikeButton.tsx': componentsForumPostLikeButtonTsx,
+  'components/forum/post/Post.tsx': componentsForumPostPostTsx,
+  'components/forum/post/PostActions.tsx': componentsForumPostPostActionsTsx,
+  'components/forum/post/PostEditedNote.tsx':
+    componentsForumPostPostEditedNoteTsx,
+  'components/forum/post/PostModerationNote.tsx':
+    componentsForumPostPostModerationNoteTsx,
+  'components/forum/post/PostRevisionsModal.tsx':
+    componentsForumPostPostRevisionsModalTsx,
+  'components/forum/search/AdvancedSearch.tsx':
+    componentsForumSearchAdvancedSearchTsx,
+  'components/forum/search/FilterFields.tsx':
+    componentsForumSearchFilterFieldsTsx,
+  'components/forum/search/QuickSearch.tsx':
+    componentsForumSearchQuickSearchTsx,
+  'components/forum/search/SearchBox.tsx': componentsForumSearchSearchBoxTsx,
+  'components/forum/search/SearchBubbles.tsx':
+    componentsForumSearchSearchBubblesTsx,
+  'components/forum/search/SearchForm.tsx': componentsForumSearchSearchFormTsx,
+  'components/forum/search/SearchHelp.tsx': componentsForumSearchSearchHelpTsx,
+  'components/forum/search/SearchModal.tsx':
+    componentsForumSearchSearchModalTsx,
+  'components/forum/search/SearchModalResults.tsx':
+    componentsForumSearchSearchModalResultsTsx,
+  'components/forum/search/SearchView.tsx': componentsForumSearchSearchViewTsx,
+  'components/forum/thread/ExerciseLink.tsx':
+    componentsForumThreadExerciseLinkTsx,
+  'components/forum/thread/ModeratorControls.tsx':
+    componentsForumThreadModeratorControlsTsx,
+  'components/forum/thread/MovePostsBar.tsx':
+    componentsForumThreadMovePostsBarTsx,
+  'components/forum/thread/MovePostsModal.tsx':
+    componentsForumThreadMovePostsModalTsx,
+  'components/forum/thread/QuoteSelection.tsx':
+    componentsForumThreadQuoteSelectionTsx,
+  'components/forum/thread/ThreadGlance.tsx':
+    componentsForumThreadThreadGlanceTsx,
+  'components/forum/thread/ThreadHeader.tsx':
+    componentsForumThreadThreadHeaderTsx,
+  'components/forum/thread/ThreadNumbers.tsx':
+    componentsForumThreadThreadNumbersTsx,
+  'components/forum/thread/ThreadTimeline.tsx':
+    componentsForumThreadThreadTimelineTsx,
+  'components/forum/thread/ThreadView.tsx': componentsForumThreadThreadViewTsx,
+  'components/forum/thread/ThreadWatchToggle.tsx':
+    componentsForumThreadThreadWatchToggleTsx,
+  'components/forum/threads/CategoryCard.tsx':
+    componentsForumThreadsCategoryCardTsx,
+  'components/forum/threads/CategoryCards.tsx':
+    componentsForumThreadsCategoryCardsTsx,
+  'components/forum/threads/CategoryWatchToggle.tsx':
+    componentsForumThreadsCategoryWatchToggleTsx,
+  'components/forum/threads/EmptyThreads.tsx':
+    componentsForumThreadsEmptyThreadsTsx,
+  'components/forum/threads/ThreadFilterMenu.tsx':
+    componentsForumThreadsThreadFilterMenuTsx,
+  'components/forum/threads/ThreadList.tsx':
+    componentsForumThreadsThreadListTsx,
+  'components/forum/threads/ThreadListTabs.tsx':
+    componentsForumThreadsThreadListTabsTsx,
+  'components/forum/threads/ThreadRow.tsx': componentsForumThreadsThreadRowTsx,
+  'components/forum/threads/ThreadStateMarker.tsx':
+    componentsForumThreadsThreadStateMarkerTsx,
   'components/github-syncer-widget': componentsGithubSyncerWidget,
   'components/impact/ImpactTestimonial.tsx':
     componentsImpactImpactTestimonialTsx,
@@ -592,8 +799,22 @@ export default {
   'components/user-identity/UserReputation.tsx':
     componentsUserIdentityUserReputationTsx,
   'discussion-batch': discussionBatch,
+  'hooks/forum/use-answer-toggle.ts': hooksForumUseAnswerToggleTs,
+  'hooks/forum/use-forum-crumbs.ts': hooksForumUseForumCrumbsTs,
+  'hooks/forum/use-reply-dock.ts': hooksForumUseReplyDockTs,
+  'hooks/forum/use-watch-category.ts': hooksForumUseWatchCategoryTs,
+  'hooks/forum/use-watch-thread.ts': hooksForumUseWatchThreadTs,
+  'pages/Forum/Posts/New.tsx': pagesForumPostsNewTsx,
+  'pages/Forum/Threads/Index.tsx': pagesForumThreadsIndexTsx,
+  'pages/Forum/Threads/New.tsx': pagesForumThreadsNewTsx,
   'session-batch-1': sessionBatch1,
   'session-batch-2': sessionBatch2,
   'session-batch-3': sessionBatch3,
   'utils/date': utilsDate,
+  'utils/forum/api.ts': utilsForumApiTs,
+  'utils/forum/code-blocks.ts': utilsForumCodeBlocksTs,
+  'utils/forum/errors.ts': utilsForumErrorsTs,
+  'utils/forum/math.ts': utilsForumMathTs,
+  'utils/forum/placeholders.ts': utilsForumPlaceholdersTs,
+  'utils/forum/post-quotes.ts': utilsForumPostQuotesTs,
 }

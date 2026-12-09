@@ -2,6 +2,7 @@ import React from 'react'
 import { Link } from '@inertiajs/react'
 import type { ForumPost, ThreadsShowProps } from '@/components/forum/types'
 import { threadListPath } from '@/utils/forum/urls'
+import { useAppTranslation } from '@/i18n/useAppTranslation'
 import { StatusTag } from '../common/StatusTag'
 import { ExerciseLink } from './ExerciseLink'
 import { ModeratorControls } from './ModeratorControls'
@@ -30,6 +31,7 @@ export function ThreadGlance({
   moderation,
   allPosts,
 }: GlanceProps) {
+  const { t } = useAppTranslation('components/forum/thread/ThreadGlance.tsx')
   const { category, track, exercise } = thread
 
   return (
@@ -38,10 +40,12 @@ export function ThreadGlance({
       <section aria-labelledby="glance-title" className={box.box}>
         <div className={styles.head}>
           <h2 id="glance-title" className={box.title}>
-            Thread at a glance
+            {t('title')}
           </h2>
           <span className={styles.tags}>
-            {thread.isClosed && <span className={styles.tag}>Closed</span>}
+            {thread.isClosed && (
+              <span className={styles.tag}>{t('closed')}</span>
+            )}
             <StatusTag isSolved={thread.resolutionPost !== null} />
           </span>
         </div>
@@ -50,7 +54,7 @@ export function ThreadGlance({
         )}
         {track && !exercise && (
           <dl className={styles.list}>
-            <dt>Track:</dt>
+            <dt>{t('track')}</dt>
             <dd>
               {category.isTrackSpecific ? (
                 <Link href={threadListPath({ category, track: track.slug })}>

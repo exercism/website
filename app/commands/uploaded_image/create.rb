@@ -29,20 +29,20 @@ class UploadedImage::Create
   end
 
   def png_from_svg
-    reject!("must be smaller than 5MB") if file.size > UploadedImage::MAX_SIZE
+    reject!(:too_big) if file.size > UploadedImage::MAX_SIZE
 
     png = UploadedImage::ConvertSVG.(file.read)
     { io: StringIO.new(png), filename: "#{File.basename(file.original_filename.to_s, '.*').presence || 'image'}.png",
       content_type: "image/png" }
   rescue InvalidSVGError
-    reject!("must be a valid SVG image")
+    reject!(:invalid_svg)
   rescue SVGTooComplexError
-    reject!("is an SVG image too complex for us to convert")
+    reject!(:svg_too_complex)
   end
 
-  def reject!(message)
+  def reject!(error)
     image = UploadedImage.new(user:)
-    image.errors.add(:file, message)
+    image.errors.add(:file, error)
     raise ActiveRecord::RecordInvalid, image
   end
 

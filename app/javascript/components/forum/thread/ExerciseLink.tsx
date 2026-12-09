@@ -1,7 +1,9 @@
 import React from 'react'
+import { Trans } from 'react-i18next'
 import { ExerciseIcon } from '@/components/common/ExerciseIcon'
 import { TrackIcon } from '@/components/common/TrackIcon'
 import type { ForumThreadExercise, ForumTrack } from '@/components/forum/types'
+import { useAppTranslation } from '@/i18n/useAppTranslation'
 import styles from './ExerciseLink.module.css'
 
 // The exercise the thread is about, as one big link.
@@ -12,6 +14,7 @@ export function ExerciseLink({
   track: ForumTrack
   exercise: ForumThreadExercise
 }) {
+  const { t } = useAppTranslation('components/forum/thread/ExerciseLink.tsx')
   return (
     <a href={exercise.url} className={styles.exercise}>
       <ExerciseIcon
@@ -26,11 +29,15 @@ export function ExerciseLink({
             title={track.title}
             className={styles.trackIcon}
           />
-          {track.title} exercise
+          {t('trackExercise', { track: track.title })}
         </span>
       </span>
       <span className={styles.open}>
-        Open <span aria-hidden="true">→</span>
+        <Trans
+          i18nKey="open"
+          ns="components/forum/thread/ExerciseLink.tsx"
+          components={{ arrow: <span aria-hidden="true" /> }}
+        />
       </span>
     </a>
   )

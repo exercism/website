@@ -1,14 +1,22 @@
-import { formatCount, pluralize } from '@/utils/forum/format'
+import { formatCount } from '@/utils/forum/format'
 
-describe('formatCount and pluralize', () => {
+function setPageLocale(locale: string) {
+  document.head.innerHTML = `<meta name="exercism-locale" content="${locale}">`
+}
+
+afterEach(() => {
+  document.head.innerHTML = ''
+})
+
+describe('formatCount', () => {
   it('shortens thousands', () => {
     expect(formatCount(999)).toBe('999')
-    expect(formatCount(1234)).toBe('1.2k')
-    expect(formatCount(12345)).toBe('12k')
+    expect(formatCount(1234)).toBe('1.2K')
+    expect(formatCount(12345)).toBe('12K')
   })
 
-  it('uses the singular for one', () => {
-    expect(pluralize(1, 'reply', 'replies')).toBe('1 reply')
-    expect(pluralize(3, 'reply', 'replies')).toBe('3 replies')
+  it("follows the page's locale", () => {
+    setPageLocale('fr')
+    expect(formatCount(1234)).toBe('1,2 k')
   })
 })

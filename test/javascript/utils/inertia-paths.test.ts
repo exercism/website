@@ -47,6 +47,8 @@ test('the list has every forum page', () => {
   expect(isInertiaUrl('/forum/t/hello/12', current)).toBe(true)
   expect(isInertiaUrl('/forum/search?q=a', current)).toBe(true)
   expect(isInertiaUrl('/forums', current)).toBe(false)
+  expect(isInertiaUrl('/de/forum', current)).toBe(true)
+  expect(isInertiaUrl('/pt-BR/forum/t/hello/12', current)).toBe(true)
 })
 
 describe('isInertiaUrl', () => {

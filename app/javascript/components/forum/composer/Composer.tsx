@@ -1,9 +1,11 @@
 import React, { useEffect, useRef, useState, type FormEvent } from 'react'
+import { Trans } from 'react-i18next'
 import type { ForumDraft } from '@/components/forum/types'
 import { useDraft } from '@/hooks/forum/use-draft'
 import { useThreadPageUpdates } from '@/hooks/forum/thread-page-updates'
 import type { DockQuote } from '@/hooks/forum/use-reply-dock'
 import { addQuote, swapReplyMention } from '@/utils/forum/markdown-editing'
+import { useAppTranslation } from '@/i18n/useAppTranslation'
 import { CloseIcon } from '../icons'
 import {
   draftKeyFor,
@@ -24,8 +26,6 @@ import { MarkdownPreview } from './MarkdownPreview'
 import { NewThreadFields } from './NewThreadFields'
 import styles from './Composer.module.css'
 
-const PLACEHOLDER =
-  'Write in markdown. Paste or drop images to upload them, and type @ to mention someone.'
 const MARKDOWN_GUIDE = '/docs/mentoring/markdown'
 
 interface ComposerProps {
@@ -56,6 +56,7 @@ export function Composer({
   onPublished,
   onUnsavedEdit,
 }: ComposerProps) {
+  const { t } = useAppTranslation('components/forum/composer/Composer.tsx')
   const [data, setData] = useState<ComposerData>(() =>
     initialData(target, savedDraft)
   )
@@ -193,7 +194,7 @@ export function Composer({
                 className="btn-default btn-s"
                 onClick={onClose}
               >
-                Close
+                {t('close')}
               </button>
               {submitButton}
             </>
@@ -202,8 +203,8 @@ export function Composer({
             <button
               type="button"
               className={styles.closeIcon}
-              title="Close"
-              aria-label="Close"
+              title={t('close')}
+              aria-label={t('close')}
               onClick={onClose}
             >
               <CloseIcon />
@@ -235,7 +236,7 @@ export function Composer({
           value={content}
           // A new thread starts at its title.
           autoFocus={target.kind !== 'new-thread'}
-          placeholder={PLACEHOLDER}
+          placeholder={t('placeholder')}
           onChange={(value) => change({ contentMarkdown: value })}
           onSubmit={() => handleSubmit()}
           preview={<MarkdownPreview markdown={content} />}
@@ -244,17 +245,22 @@ export function Composer({
       {variant === 'docked' && (
         <footer className={styles.footer}>
           <p className={styles.hint}>
-            Formatting uses Markdown.{' '}
-            <a href={MARKDOWN_GUIDE} target="_blank" rel="noreferrer">
-              See the guide
-            </a>
+            <Trans
+              i18nKey="markdownHint"
+              ns="components/forum/composer/Composer.tsx"
+              components={{
+                guide: (
+                  <a href={MARKDOWN_GUIDE} target="_blank" rel="noreferrer" />
+                ),
+              }}
+            />
           </p>
           <button
             type="button"
             className="btn-default btn-xs"
             onClick={onClose}
           >
-            Cancel
+            {t('cancel')}
           </button>
           {submitButton}
         </footer>

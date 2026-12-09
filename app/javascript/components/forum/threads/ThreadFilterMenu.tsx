@@ -3,21 +3,15 @@ import type { MineFilter as Mine, ThreadStatus } from '@/components/forum/types'
 import { fetchFilterCounts, type FilterCounts } from '@/utils/forum/api'
 import { visitThreadList } from '@/utils/forum/partial-reloads'
 import { reportError } from '@/utils/forum/report-error'
+import { useAppTranslation } from '@/i18n/useAppTranslation'
 import { FunnelIcon } from '../icons'
 import { ActionTip } from '../common/ActionTip'
 import { FilterMenuChoice } from './FilterMenuChoice'
 import styles from './ThreadFilterMenu.module.css'
 
-const CHOICES: { id: Mine; label: string }[] = [
-  { id: 'started', label: 'Started by me' },
-  { id: 'involved', label: "I'm involved in" },
-  { id: 'watching', label: "I'm watching" },
-]
+const CHOICES: Mine[] = ['started', 'involved', 'watching']
 
-const STATUSES: { id: ThreadStatus; label: string }[] = [
-  { id: 'unsolved', label: 'Unsolved' },
-  { id: 'solved', label: 'Solved' },
-]
+const STATUSES: ThreadStatus[] = ['unsolved', 'solved']
 
 interface ThreadFilterMenuProps {
   selected: Mine[]
@@ -43,6 +37,9 @@ export function ThreadFilterMenu({
   hrefFor,
   onChoose,
 }: ThreadFilterMenuProps) {
+  const { t } = useAppTranslation(
+    'components/forum/threads/ThreadFilterMenu.tsx'
+  )
   const [open, setOpen] = useState(false)
   const root = useRef<HTMLDivElement>(null)
   const button = useRef<HTMLButtonElement>(null)
@@ -100,9 +97,7 @@ export function ThreadFilterMenu({
   const toggle = (id: Mine) => {
     const { mine } = requested.current
     choose(
-      CHOICES.map((choice) => choice.id).filter(
-        (choice) => mine.includes(choice) !== (choice === id)
-      )
+      CHOICES.filter((choice) => mine.includes(choice) !== (choice === id))
     )
   }
 
@@ -113,11 +108,11 @@ export function ThreadFilterMenu({
 
   return (
     <div ref={root} className={styles.filter}>
-      <ActionTip label="Filter" disabled={open}>
+      <ActionTip label={t('filter')} disabled={open}>
         <button
           ref={button}
           type="button"
-          aria-label={total > 0 ? `Filter, ${total} on` : 'Filter'}
+          aria-label={total > 0 ? t('filterOn', { count: total }) : t('filter')}
           aria-expanded={open}
           aria-controls={menuId}
           className={`${styles.button} ${total > 0 ? styles.on : ''}`}
@@ -131,23 +126,29 @@ export function ThreadFilterMenu({
         <div
           id={menuId}
           role="group"
-          aria-label="Filter"
+          aria-label={t('filter')}
           className={styles.menu}
         >
-          {CHOICES.map(({ id, label }) => (
+          {CHOICES.map((id) => (
             <FilterMenuChoice
               key={id}
-              label={label}
+              label={
+                id === 'started'
+                  ? t('startedByMe')
+                  : id === 'involved'
+                  ? t('involved')
+                  : t('watching')
+              }
               checked={selected.includes(id)}
               count={counts?.mine[id]}
               onChange={() => toggle(id)}
             />
           ))}
           <hr className={styles.divider} />
-          {STATUSES.map(({ id, label }) => (
+          {STATUSES.map((id) => (
             <FilterMenuChoice
               key={id}
-              label={label}
+              label={id === 'solved' ? t('solved') : t('unsolved')}
               checked={status === id}
               count={counts?.status[id]}
               onChange={() => toggleStatus(id)}
@@ -159,7 +160,7 @@ export function ThreadFilterMenu({
               className={`btn-default btn-xs ${styles.clear}`}
               onClick={() => (status ? visit([], null) : choose([]))}
             >
-              Clear
+              {t('clear')}
             </button>
           )}
         </div>

@@ -1,11 +1,13 @@
 # The base class for the forum's pages (pages/Forum). Every page gets the
 # viewer, and the new-thread composer's data when it asks for new_thread.
 #
-# The forum is in English only, so its routes have no locale. A page's
-# canonical URL is its path without the query string, so ?page= and ?order=
-# don't make duplicates.
+# A page's canonical URL is its path without the query string, so ?page= and
+# ?order= don't make duplicates. The interface is translated and the posts
+# aren't, so every locale's copy of a page names the English URL as canonical
+# (see english_canonical in Inertia::Page).
 class Inertia::Forum::Page < Inertia::Page
   canonical_url { "#{helpers.request.base_url}#{helpers.request.path}" }
+  english_canonical
 
   def initialize(user)
     super()
@@ -21,7 +23,7 @@ class Inertia::Forum::Page < Inertia::Page
   end
 
   # Each page names itself, and the title adds the site's name.
-  def title = "#{heading} | Exercism"
+  def title = t("forum.title", heading:)
 
   private
   attr_reader :user

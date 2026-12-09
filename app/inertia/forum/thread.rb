@@ -41,7 +41,7 @@ class Inertia::Forum::Thread < Inertia::Forum::Page
   private
   attr_reader :thread, :page, :post_number
 
-  def breadcrumbs = [["Forum", helpers.forum_root_url], *category_crumbs, *track_crumbs, [thread.title, canonical_url]]
+  def breadcrumbs = [[t("forum.name"), helpers.forum_root_url], *category_crumbs, *track_crumbs, [thread.title, canonical_url]]
 
   def category_crumbs = [thread.category.parent, thread.category].compact.map { |c| [c.name, helpers.forum_category_url(c)] }
 

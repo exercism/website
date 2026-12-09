@@ -7,6 +7,7 @@ import {
   categoryChoices,
   type SelectChoice,
 } from '@/components/forum/common/ForumSelect'
+import { useAppTranslation } from '@/i18n/useAppTranslation'
 import {
   readField,
   toggleValue,
@@ -27,29 +28,14 @@ interface AdvancedSearchProps {
   signedIn: boolean
 }
 
-const STATUSES: SelectChoice<string>[] = [
-  { value: '', label: 'Any status' },
-  { value: 'open', label: 'Open' },
-  { value: 'closed', label: 'Closed' },
-  { value: 'resolved', label: 'Solved' },
-  { value: 'unresolved', label: 'Unsolved' },
-  { value: 'noreplies', label: 'No replies' },
-]
+// The values of "status:". The labels are keys under "statuses".
+const STATUSES = ['', 'open', 'closed', 'resolved', 'unresolved', 'noreplies']
 
-const ORDERS: SelectChoice<string>[] = [
-  { value: '', label: 'Most relevant' },
-  { value: 'latest', label: 'Latest activity' },
-  { value: 'oldest', label: 'Oldest first' },
-  { value: 'likes', label: 'Most liked' },
-  { value: 'views', label: 'Most viewed' },
-]
+// The values of "order:". The labels are keys under "orders".
+const ORDERS = ['', 'latest', 'oldest', 'likes', 'views']
 
 // The values of "in:" for a signed-in person's own threads.
-const YOUR_THREADS: { value: string; label: string }[] = [
-  { value: 'posted', label: 'Threads I posted in' },
-  { value: 'started', label: 'Threads I started' },
-  { value: 'watching', label: "Threads I'm watching" },
-]
+const YOUR_THREADS = ['posted', 'started', 'watching']
 
 // The advanced search panel: fields for the common filters. The box
 // understands more of them. It writes into the box's text, so the URL only ever holds q.
@@ -59,7 +45,16 @@ export function AdvancedSearch({
   categories,
   signedIn,
 }: AdvancedSearchProps) {
+  const { t } = useAppTranslation('components/forum/search/AdvancedSearch.tsx')
   const id = useId()
+  const statuses: SelectChoice<string>[] = STATUSES.map((status) => ({
+    value: status,
+    label: t(`statuses.${status || 'any'}`),
+  }))
+  const orders: SelectChoice<string>[] = ORDERS.map((order) => ({
+    value: order,
+    label: t(`orders.${order || 'relevance'}`),
+  }))
   const first = (field: SearchField) => readField(value, field)[0] ?? ''
   const set = (field: SearchField, next: string) =>
     onChange(writeField(value, field, next ? [next] : []))
@@ -68,23 +63,23 @@ export function AdvancedSearch({
 
   return (
     <div className={`${styles.panel} ${fields.compact}`}>
-      <Field label="Category">
+      <Field label={t('category')}>
         <ForumSelect<string>
-          ariaLabel="Category"
+          ariaLabel={t('category')}
           choices={[
-            { value: '', label: 'All categories' },
+            { value: '', label: t('allCategories') },
             ...categoryChoices(categories, (category) => category.path),
           ]}
           value={first('category')}
           onChange={(next) => set('category', next)}
         />
       </Field>
-      <Field label="Track">
+      <Field label={t('track')}>
         <ForumTracks>
           {(tracks) => (
             <TrackPicker
-              ariaLabel="Track"
-              anyLabel="Any track"
+              ariaLabel={t('track')}
+              anyLabel={t('anyTrack')}
               tracks={tracks}
               value={track || null}
               onChange={(slug) => {
@@ -96,43 +91,43 @@ export function AdvancedSearch({
           )}
         </ForumTracks>
       </Field>
-      <Field label="Exercise">
+      <Field label={t('exercise')}>
         <ExerciseSelect
-          ariaLabel="Exercise"
-          noneLabel="Any exercise"
+          ariaLabel={t('exercise')}
+          noneLabel={t('anyExercise')}
           trackSlug={track && track !== 'general' ? track : null}
           value={first('exercise') || null}
           onChange={(slug) => set('exercise', slug ?? '')}
         />
       </Field>
-      <Field label="Posted by" htmlFor={`${id}-user`}>
+      <Field label={t('postedBy')} htmlFor={`${id}-user`}>
         <input
           id={`${id}-user`}
           type="text"
           className={styles.input}
-          placeholder="Handle"
+          placeholder={t('handle')}
           autoComplete="off"
           value={handles}
           onChange={(event) => onChange(setHandles(event.target.value))}
         />
       </Field>
-      <Field label="Status">
+      <Field label={t('status')}>
         <ForumSelect<string>
-          ariaLabel="Status"
-          choices={STATUSES}
+          ariaLabel={t('status')}
+          choices={statuses}
           value={first('status')}
           onChange={(next) => set('status', next)}
         />
       </Field>
-      <Field label="Sort by">
+      <Field label={t('sortBy')}>
         <ForumSelect<string>
-          ariaLabel="Sort by"
-          choices={ORDERS}
+          ariaLabel={t('sortBy')}
+          choices={orders}
           value={first('order')}
           onChange={(next) => set('order', next)}
         />
       </Field>
-      <Field label="Posted after" htmlFor={`${id}-after`}>
+      <Field label={t('postedAfter')} htmlFor={`${id}-after`}>
         <input
           id={`${id}-after`}
           type="date"
@@ -141,7 +136,7 @@ export function AdvancedSearch({
           onChange={(event) => set('after', event.target.value)}
         />
       </Field>
-      <Field label="Posted before" htmlFor={`${id}-before`}>
+      <Field label={t('postedBefore')} htmlFor={`${id}-before`}>
         <input
           id={`${id}-before`}
           type="date"
@@ -150,7 +145,7 @@ export function AdvancedSearch({
           onChange={(event) => set('before', event.target.value)}
         />
       </Field>
-      <Field label="At least this many posts" htmlFor={`${id}-min`}>
+      <Field label={t('minPosts')} htmlFor={`${id}-min`}>
         <input
           id={`${id}-min`}
           type="number"
@@ -168,20 +163,26 @@ export function AdvancedSearch({
         />
       </Field>
       {signedIn && (
-        <div role="group" aria-label="Your threads" className={styles.options}>
-          <FieldLabel className={styles.optionsLabel}>Your threads</FieldLabel>
+        <div
+          role="group"
+          aria-label={t('yourThreads.label')}
+          className={styles.options}
+        >
+          <FieldLabel className={styles.optionsLabel}>
+            {t('yourThreads.label')}
+          </FieldLabel>
           {YOUR_THREADS.map((option) => (
-            <label key={option.value} className={styles.checkbox}>
+            <label key={option} className={styles.checkbox}>
               <input
                 type="checkbox"
-                checked={readField(value, 'in').includes(option.value)}
+                checked={readField(value, 'in').includes(option)}
                 onChange={(event) =>
                   onChange(
-                    toggleValue(value, 'in', option.value, event.target.checked)
+                    toggleValue(value, 'in', option, event.target.checked)
                   )
                 }
               />
-              {option.label}
+              {t(`yourThreads.${option}`)}
             </label>
           ))}
         </div>

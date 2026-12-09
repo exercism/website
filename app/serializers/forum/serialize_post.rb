@@ -1,8 +1,10 @@
 # A deleted reply stays in its place as a placeholder. Only moderators get what it
 # said, and who wrote it. Others get a placeholder in place of a post that is
 # pending moderation, and a deleted one in place of a disabled author's post (see
-# Moderatable#moderation_visibility_for). Authors and moderators get the post
-# with its moderation state, so the page can say why others don't see it.
+# Moderatable#moderation_visibility_for). The placeholder says whether the post
+# is flagged, because others see a flagged post as being checked. Authors and
+# moderators get the post with its moderation state, so the page can say why
+# others don't see it.
 class Forum::SerializePost
   include Mandate
 
@@ -26,6 +28,7 @@ class Forum::SerializePost
       edited_at: post.edited_at&.iso8601,
       is_deleted: post.deleted?,
       is_being_checked: false,
+      is_flagged: false,
       moderation:
     }
   end
@@ -47,6 +50,7 @@ class Forum::SerializePost
       edited_at: nil,
       is_deleted: hidden?,
       is_being_checked: !hidden?,
+      is_flagged: !hidden? && post.moderation_flagged?,
       moderation: nil
     }
   end

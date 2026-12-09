@@ -120,6 +120,15 @@ test('uses the Paper editor theme with the Paper site theme', () => {
   document.body.classList.remove('theme-paper')
 })
 
+test('uses the Amber editor theme with the Amber site theme', () => {
+  document.body.classList.add('theme-amber')
+
+  const { result } = renderHook(() => useDefaultSettings(trackSettings))
+
+  expect(result.current[0].theme).toBe(Themes.AMBER)
+  document.body.classList.remove('theme-amber')
+})
+
 describe('parseStoredEditorSettings', () => {
   test.each([null, undefined, 'off', 42, ['off'], true])(
     'ignores %p',

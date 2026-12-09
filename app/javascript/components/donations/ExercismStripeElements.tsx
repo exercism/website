@@ -40,12 +40,20 @@ const paperColors = {
   colorTextPlaceholder: '#6F675B',
 }
 
+const amberColors = {
+  colorPrimary: '#FFB000',
+  colorText: '#FFF1D6',
+  colorBackground: '#070502',
+  colorTextPlaceholder: '#A68655',
+}
+
 const COLORS = {
   light: lightColors,
   dark: darkColors,
   matrix: matrixColors,
   pink: pinkColors,
   paper: paperColors,
+  amber: amberColors,
 }
 
 export const appearance: BaseStripeElementsOptions['appearance'] = {

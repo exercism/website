@@ -11,6 +11,7 @@ const THEMES = [
   { label: 'Matrix', value: Themes.MATRIX },
   { label: 'Pink', value: Themes.PINK },
   { label: 'Paper', value: Themes.PAPER },
+  { label: 'Amber', value: Themes.AMBER },
 ]
 
 const KEYBINDINGS = [

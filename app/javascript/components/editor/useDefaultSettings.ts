@@ -58,6 +58,7 @@ function getThemeSetting() {
   if (currentTheme === 'theme-matrix') return Themes.MATRIX
   if (currentTheme === 'theme-pink') return Themes.PINK
   if (currentTheme === 'theme-paper') return Themes.PAPER
+  if (currentTheme === 'theme-amber') return Themes.AMBER
   if (
     (currentTheme === 'theme-system' && prefersDark) ||
     currentTheme === 'theme-dark'

@@ -331,6 +331,12 @@
             hue-rotate(98deg) brightness(128%) contrast(103%)
             drop-shadow(0 0 8px #00ff41);
     }
+
+    #amber-theme .c-icon {
+        filter: brightness(0) invert(72%) sepia(15%) saturate(5249%)
+            hue-rotate(358deg) brightness(101%) contrast(106%)
+            drop-shadow(0 0 8px #ffb000);
+    }
 }
 #page-settings-donations {
     & .subscription-box {

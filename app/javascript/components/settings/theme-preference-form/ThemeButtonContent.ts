@@ -50,4 +50,10 @@ export const THEMES: Theme[] = [
     background: '#f3efe4',
     icon: 'exercism-face-dark',
   },
+  {
+    label: 'Amber',
+    value: 'amber',
+    background: 'linear-gradient(180deg, #3d2600 0%, #070502 100%)',
+    icon: 'exercism-face-light',
+  },
 ]

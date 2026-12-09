@@ -42,6 +42,19 @@ class User::AuthenticateFromOmniauthTest < ActiveSupport::TestCase
     assert_equal "http://some.image/avatar.jpg", user.attributes["avatar_url"]
   end
 
+  test "queues a copy of a new user's avatar" do
+    auth = stub(
+      provider: "github",
+      uid: "111",
+      info: stub(email: "user@exercism.org", name: "Name", nickname: "user22", image: "http://some.image/avatar.jpg")
+    )
+
+    User::AuthenticateFromOmniauth.(auth)
+
+    user = User.find_by(uid: "111")
+    assert_enqueued_with(job: MandateJob, args: [User::CopyExternalAvatar.name, user, "http://some.image/avatar.jpg"])
+  end
+
   test "copes with duplicate gh username but unauthed" do
     nickname = "user22"
     create :user, github_username: nickname
@@ -71,22 +84,23 @@ class User::AuthenticateFromOmniauthTest < ActiveSupport::TestCase
     assert_equal "user22", user.github_username
   end
 
-  test "updates avatar if missing" do
-    user = create :user, provider: "github", uid: "111", avatar_url: nil, avatar: nil
-    auth = stub(provider: "github", uid: "111", info: stub(image: "http://some.image/avatar.jpg", nickname: "foobar"))
-
-    User::AuthenticateFromOmniauth.(auth)
-
-    assert_equal "http://some.image/avatar.jpg", user.reload.attributes['avatar_url']
-  end
-
-  test "does not update avatar if present" do
-    user = create :user, provider: "github", uid: "111", avatar_url: "original.jpg", avatar: nil
+  test "does not copy the avatar on sign-in" do
+    create :user, provider: "github", uid: "111", avatar_url: "original.jpg", avatar: nil
     auth = stub(provider: "github", uid: "111", info: stub(nickname: "foobar"))
 
     User::AuthenticateFromOmniauth.(auth)
 
-    assert_equal "original.jpg", user.reload.attributes["avatar_url"]
+    refute_includes enqueued_command_names, User::CopyExternalAvatar.name
+  end
+
+  test "does not copy the avatar when GitHub is linked to an existing account by email" do
+    create :user, email: "user@exercism.org", avatar: nil
+    auth = stub(provider: "github", uid: "111",
+      info: stub(email: "user@exercism.org", nickname: "user22"))
+
+    User::AuthenticateFromOmniauth.(auth)
+
+    refute_includes enqueued_command_names, User::CopyExternalAvatar.name
   end
 
   test "sets provider, uid and github_username for email matches" do
@@ -236,4 +250,7 @@ class User::AuthenticateFromOmniauthTest < ActiveSupport::TestCase
 
     assert_equal :senior, user.reload.seniority
   end
+
+  private
+  def enqueued_command_names = enqueued_jobs.map { |job| job[:args].first }
 end

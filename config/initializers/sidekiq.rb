@@ -20,6 +20,8 @@ Sidekiq.configure_server do |config|
     capsule.concurrency = 2
     capsule.queues = %w[analytics]
   end
+
+  config.death_handlers << ->(_job, exception) { User::CopyExternalAvatar.report_retries_exhausted(exception) }
 end
 
 Sidekiq.configure_client do |config|

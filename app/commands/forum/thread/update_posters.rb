@@ -1,7 +1,6 @@
 # Works out a thread's last post and the people shown in the list's People
-# column, from the posts that are shown (not deleted, and not being checked by
-# a moderator). Creating a post, deleting one, a moderator deciding on one and
-# disabling its author call this.
+# column, from the posts that are shown (see Forum::Post.shown). Creating a post, deleting one, a moderator deciding
+# on one and disabling its author call this.
 #
 # The participants are up to five user ids, as on Discourse: the thread's
 # starter first, then the people who posted most, with the last poster last.

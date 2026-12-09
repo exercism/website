@@ -12,15 +12,15 @@ class Forum::Thread::UpdatePostersTest < ActiveSupport::TestCase
     assert_equal last, thread.last_post_user
   end
 
-  test "leaves out deleted posts and posts being checked" do
-    starter, deleted, checked = Array.new(3) { create :user }
+  test "leaves out deleted posts and posts by disabled authors" do
+    starter, deleted, disabled = Array.new(3) { create :user }
     thread = create :forum_thread, user: starter
     Forum::Post::Create.(thread, starter, "Hello")
     deleted_post = Forum::Post::Create.(thread, deleted, "Hello")
-    checked_post = Forum::Post::Create.(thread, checked, "Hello")
+    Forum::Post::Create.(thread, disabled, "Hello")
 
     Forum::Post::Delete.(deleted_post)
-    checked_post.update_column(:moderation_status, :flagged)
+    disabled.update_column(:moderation_status, :disabled)
     Forum::Thread::UpdatePosters.(thread)
 
     assert_equal [starter.id], thread.reload.participant_ids

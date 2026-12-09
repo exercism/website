@@ -23,8 +23,8 @@ class Forum::SerializeThread
     {
       id: post.id,
       number: post.number,
-      author: post.being_checked? ? nil : Forum::SerializeAuthor.(post.user),
-      excerpt: post.being_checked? ? "" : Forum::Post::Excerpt.(post),
+      author: post.pending_moderation? ? nil : Forum::SerializeAuthor.(post.user),
+      excerpt: post.pending_moderation? ? "" : Forum::Post::Excerpt.(post),
       marked_by: Forum::SerializeAuthor.(thread.resolution_marked_by)
     }
   end

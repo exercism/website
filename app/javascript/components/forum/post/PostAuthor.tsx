@@ -1,6 +1,5 @@
 import React from 'react'
-import { Avatar } from '@/components/common/Avatar'
-import { HandleWithFlair } from '@/components/common/HandleWithFlair'
+import { AvatarWithFlair } from '@/components/user-identity/UserAvatar'
 import { isStaff } from '@/components/forum/common/RoleTag'
 import type { ForumUser } from '@/components/forum/types'
 import styles from './PostAuthor.module.css'
@@ -9,7 +8,13 @@ import styles from './PostAuthor.module.css'
 // Users without a public profile have no page to link to.
 
 export function AuthorAvatar({ author }: { author: ForumUser }) {
-  const avatar = <Avatar src={author.avatarUrl} />
+  // Staff have a tag beside their name in place of the flair.
+  const avatar = (
+    <AvatarWithFlair
+      src={author.avatarUrl}
+      flair={isStaff(author) ? null : author.flair}
+    />
+  )
   if (!author.profileUrl) {
     return <span className={styles.avatar}>{avatar}</span>
   }
@@ -27,25 +32,11 @@ export function AuthorAvatar({ author }: { author: ForumUser }) {
 
 export function AuthorName({ author }: { author: ForumUser }) {
   if (!author.profileUrl) {
-    return (
-      <span className={styles.handle}>
-        <AuthorHandle author={author} />
-      </span>
-    )
+    return <span className={styles.handle}>{author.handle}</span>
   }
   return (
     <a href={author.profileUrl} className={styles.handle}>
-      <AuthorHandle author={author} />
+      {author.handle}
     </a>
-  )
-}
-
-function AuthorHandle({ author }: { author: ForumUser }) {
-  // Staff have a tag beside their name in place of the icon.
-  if (!author.flair || isStaff(author)) {
-    return <>{author.handle}</>
-  }
-  return (
-    <HandleWithFlair handle={author.handle} flair={author.flair} size="small" />
   )
 }

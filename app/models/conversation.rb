@@ -14,6 +14,7 @@ class Conversation < ApplicationRecord
   has_many :participants, class_name: "Conversation::Participant", dependent: :delete_all
   has_many :users, through: :participants
   has_many :messages, class_name: "Conversation::Message", dependent: :delete_all
+  has_many :uploads, class_name: "Conversation::Upload", dependent: :destroy
 
   # The key for a set of people, such as "12,345,6789". It is the same
   # whatever order the people come in.

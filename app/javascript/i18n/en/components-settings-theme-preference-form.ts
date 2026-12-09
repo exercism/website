@@ -15,4 +15,5 @@ export default {
   'themeButton.themes.pink': 'Pink',
   'themeButton.themes.paper': 'Paper',
   'themeButton.themes.amber': 'Amber',
+  'themeButton.themes.synthwave': 'Synthwave',
 }

@@ -34,6 +34,9 @@ module Flows
           find("#amber-theme").click
           assert page.has_css?('body.theme-amber')
 
+          find("#synthwave-theme").click
+          assert page.has_css?('body.theme-synthwave')
+
           find("#light-theme").click
           assert page.has_css?('body.theme-light')
 

@@ -47,6 +47,13 @@ const amberColors = {
   colorTextPlaceholder: '#A68655',
 }
 
+const synthwaveColors = {
+  colorPrimary: '#FF7EDB',
+  colorText: '#FDF7FF',
+  colorBackground: '#120A1C',
+  colorTextPlaceholder: '#9A8AC0',
+}
+
 const COLORS = {
   light: lightColors,
   dark: darkColors,
@@ -54,6 +61,7 @@ const COLORS = {
   pink: pinkColors,
   paper: paperColors,
   amber: amberColors,
+  synthwave: synthwaveColors,
 }
 
 export const appearance: BaseStripeElementsOptions['appearance'] = {

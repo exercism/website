@@ -56,4 +56,11 @@ export const THEMES: Theme[] = [
     background: 'linear-gradient(180deg, #3d2600 0%, #070502 100%)',
     icon: 'exercism-face-light',
   },
+  {
+    label: 'Synthwave',
+    value: 'synthwave',
+    background:
+      'linear-gradient(180deg, #1a1027 0%, #2c1340 66%, #f92aad 88%, #ff8b39 95%, #fede5d 100%)',
+    icon: 'exercism-face-light',
+  },
 ]

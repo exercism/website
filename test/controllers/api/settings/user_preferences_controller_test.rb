@@ -75,4 +75,13 @@ class API::Settings::UserPreferencesControllerTest < API::BaseTestCase
     assert_response :ok
     assert_equal "amber", @current_user.preferences.reload.theme
   end
+
+  test "update sets the synthwave theme" do
+    setup_user
+
+    patch api_settings_user_preferences_path(user_preferences: { theme: "synthwave" }), headers: @headers, as: :json
+
+    assert_response :ok
+    assert_equal "synthwave", @current_user.preferences.reload.theme
+  end
 end

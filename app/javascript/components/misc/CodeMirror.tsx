@@ -16,6 +16,7 @@ import { matrix } from './CodeMirror/matrixTheme'
 import { pink } from './CodeMirror/pinkTheme'
 import { paper } from './CodeMirror/paperTheme'
 import { amber } from './CodeMirror/amberTheme'
+import { synthwave } from './CodeMirror/synthwaveTheme'
 import {
   a11yExitPrompts,
   a11yTabBindingPanel,
@@ -48,6 +49,8 @@ function themeExtension(theme: Themes) {
       return paper
     case Themes.AMBER:
       return amber
+    case Themes.SYNTHWAVE:
+      return synthwave
     default:
       return oneDark
   }

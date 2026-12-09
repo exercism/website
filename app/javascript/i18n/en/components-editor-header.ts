@@ -10,6 +10,7 @@ export default {
   'settings.pink': 'Pink',
   'settings.paper': 'Paper',
   'settings.amber': 'Amber',
+  'settings.synthwave': 'Synthwave',
   'settings.default': 'Default',
   'settings.on': 'On',
   'settings.off': 'Off',

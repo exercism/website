@@ -337,6 +337,12 @@
             hue-rotate(358deg) brightness(101%) contrast(106%)
             drop-shadow(0 0 8px #ffb000);
     }
+
+    #synthwave-theme .c-icon {
+        filter: brightness(0) invert(83%) sepia(27%) saturate(6506%)
+            hue-rotate(284deg) brightness(104%) contrast(102%)
+            drop-shadow(0 0 8px #f92aad);
+    }
 }
 #page-settings-donations {
     & .subscription-box {

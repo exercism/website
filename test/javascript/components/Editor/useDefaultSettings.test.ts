@@ -129,6 +129,15 @@ test('uses the Amber editor theme with the Amber site theme', () => {
   document.body.classList.remove('theme-amber')
 })
 
+test('uses the Synthwave editor theme with the Synthwave site theme', () => {
+  document.body.classList.add('theme-synthwave')
+
+  const { result } = renderHook(() => useDefaultSettings(trackSettings))
+
+  expect(result.current[0].theme).toBe(Themes.SYNTHWAVE)
+  document.body.classList.remove('theme-synthwave')
+})
+
 describe('parseStoredEditorSettings', () => {
   test.each([null, undefined, 'off', 42, ['off'], true])(
     'ignores %p',

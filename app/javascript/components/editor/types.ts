@@ -85,6 +85,7 @@ export enum Themes {
   PINK = 'pink',
   PAPER = 'paper',
   AMBER = 'amber',
+  SYNTHWAVE = 'synthwave',
 }
 
 export type TabBehavior = 'captured' | 'default'

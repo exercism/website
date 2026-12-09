@@ -2788,6 +2788,469 @@ body.theme-amber {
     }
 }
 
+/* =============== SYNTHWAVE =============== */
+
+.theme-synthwave {
+    @inline .theme-dark;
+
+    --synthwave-pink: #ff7edb;
+    --synthwave-pink-RGB: 255, 126, 219;
+    --synthwave-cyan: #36f9f6;
+    --synthwave-pink-deep: #43184f;
+    --synthwave-mint: #72f1b8;
+    --synthwave-red: #fe4450;
+    --synthwave-yellow: #fede5d;
+    --synthwave-glow: 0 0 18px rgba(var(--synthwave-pink-RGB), 0.35);
+    --pink-filter: invert(83%) sepia(27%) saturate(6506%) hue-rotate(284deg)
+        brightness(104%) contrast(102%);
+    --cyan-filter: invert(95%) sepia(99%) saturate(6631%) hue-rotate(133deg)
+        brightness(99%) contrast(97%);
+    --mint-filter: invert(76%) sepia(60%) saturate(335%) hue-rotate(94deg)
+        brightness(103%) contrast(89%);
+    --black-filter: brightness(0);
+    --synthwave-gradient: linear-gradient(#36f9f6, #ff7edb);
+    --synthwave-sunset: linear-gradient(
+        to right,
+        #f92aad 0%,
+        #ff8b39 60%,
+        #fede5d 100%
+    );
+    --borderGradientStart: #36f9f6;
+    --borderGradientEnd: #ff7edb;
+    --c-progress-bg: #120a1c;
+
+    --darkThemeBackgroundColor: #241734;
+    --backgroundColorA: #241734;
+    --backgroundColorA-RGB: 36 23 52;
+    --backgroundColorB: #1a1027;
+    --backgroundColorC: #2c1d40;
+    --backgroundColorD: #382552;
+    --backgroundColorE: #291a3b;
+    --backgroundColorF: #120a1c;
+    --backgroundColorG: #2a1b3d;
+    --backgroundColorH: #fdf7ff;
+    --backgroundColorI: #150c21;
+    --backgroundColorITransparent: rgba(21, 12, 33, 0);
+    --backgroundColorJ: var(--backgroundColorB);
+    --backgroundColorBorderGradientLightPurple: #382552;
+    --backgroundColorNotifications: #120a1c;
+    --backgroundColorNotificationsCount: var(--synthwave-pink);
+    --backgroundColorAnnouncementBar: var(--synthwave-pink-deep);
+    --backgroundColorSiteFooter: #120a1c;
+    --backgroundColorTracksListState: var(--synthwave-pink);
+    --backgroundColorMentoringRequestedStatusInfo: var(--synthwave-pink-deep);
+    --backgroundColorTracksListJoined: var(--synthwave-pink-deep);
+    --backgroundColorIterationCommentsUnread: var(--synthwave-pink);
+    --borderColorIterationCommentsUnread: var(--synthwave-pink);
+    --textColorIterationCommentsUnread: #120a1c;
+    --borderColorIterationActive: var(--synthwave-pink);
+    --textColorIterationActive: var(--synthwave-pink);
+    --backgroundColorEDAvailable: #120a1c;
+    --backgroundColorEDIterated: var(--synthwave-pink-deep);
+    --backgroundColorExerciseStatusTagInProgress: var(--synthwave-pink-deep);
+    --backgroundColorConceptLocked: var(--backgroundColorA);
+    --backgroundColorCReputation: #120a1c;
+    --backgroundColorEditorActiveLine: rgba(var(--synthwave-pink-RGB), 0.05);
+    --backgroundColorTeamHeader: #291a3b;
+    --backgroundColorTeamInfoBox: #120a1c;
+    --backgroundColorImpactPage: #120a1c;
+    --backgroundColorNotificationsUnreadDot: var(--synthwave-pink);
+    --backgroundColorBtnSecondary: transparent;
+    --backgroundColorBtnSecondaryHover: rgba(var(--synthwave-pink-RGB), 0.08);
+    --backgroundColorMentorTestimonialsNew: var(--synthwave-pink);
+    --backgroundColorSummaryStatusFailed: rgba(254, 68, 80, 0.12);
+    --backgroundColorSummaryStatusFailedBar: var(--synthwave-red);
+    --backgroundColorReputationInfo: #241734;
+    --backgroundColorNavDropdown: #120a1c;
+    --backgroundColorDonationFormCover: rgba(0, 0, 0, 0.6);
+    --backgroundColorHoverMenuTrack: #382552;
+    --backgroundColorPerkContainer: #291a3b;
+    --backgroundColorStarButtonStarred: #44350f;
+    --backgroundImpactPageHeader: #120a1c;
+
+    --backgroundImageHex: url("data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNDkiIGhlaWdodD0iNDkiIHZpZXdCb3g9IjAgMCA0OSA0OSIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cGF0aCBkPSJNMjEuMjkgMi4xNGE1Ljk1IDUuOTUgMCAwIDEgNS45NSAwbDE0LjY2IDguNDZhNS45NSA1Ljk1IDAgMCAxIDIuOTcgNS4xNnYxNi45MmE1Ljk1IDUuOTUgMCAwIDEtMi45NyA1LjE2TDI3LjI0IDQ2LjNhNS45NSA1Ljk1IDAgMCAxLTUuOTUgMEw2LjYzIDM3LjgzYTUuOTUgNS45NSAwIDAgMS0yLjk3LTUuMTZWMTUuNzZhNS45NSA1Ljk1IDAgMCAxIDIuOTctNS4xNnoiIGZpbGw9IiMxMjBhMWMiIHN0cm9rZT0iIzM1MjM0ZiIgc3Ryb2tlLXdpZHRoPSIyIi8+PC9zdmc+");
+    --textColorCReputation: #b3a3d1;
+
+    --cmCursorColor: var(--synthwave-pink);
+    --newBadgeIcon: url("data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMzEiIGhlaWdodD0iMjciIHZpZXdCb3g9IjAgMCAzMSAyNyIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPHBhdGggZD0iTTExIDQuNzMyMDVDMTEuNjE4OCA0LjM3NDc5IDEyLjM4MTIgNC4zNzQ3OSAxMyA0LjczMjA1TDIwLjM5MjMgOUMyMS4wMTExIDkuMzU3MjcgMjEuMzkyMyAxMC4wMTc1IDIxLjM5MjMgMTAuNzMyMVYxOS4yNjc5QzIxLjM5MjMgMTkuOTgyNSAyMS4wMTExIDIwLjY0MjcgMjAuMzkyMyAyMUwxMyAyNS4yNjc5QzEyLjM4MTIgMjUuNjI1MiAxMS42MTg4IDI1LjYyNTIgMTEgMjUuMjY3OUwzLjYwNzcgMjFDMi45ODg4OSAyMC42NDI3IDIuNjA3NyAxOS45ODI1IDIuNjA3NyAxOS4yNjhWMTAuNzMyMUMyLjYwNzcgMTAuMDE3NSAyLjk4ODg5IDkuMzU3MjcgMy42MDc3IDlMMTEgNC43MzIwNVoiIGZpbGw9IiMxMjBhMWMiIHN0cm9rZT0idXJsKCNwYWludDBfbGluZWFyKSIgc3Ryb2tlLXdpZHRoPSIyIi8+CjxjaXJjbGUgY3g9IjI0IiBjeT0iNyIgcj0iNS41IiBmaWxsPSIjRjkyQUFEIiBzdHJva2U9IiMxMjBhMWMiIHN0cm9rZS13aWR0aD0iMyIvPgo8ZGVmcz4KPGxpbmVhckdyYWRpZW50IGlkPSJwYWludDBfbGluZWFyIiB4MT0iMTIiIHkxPSIzIiB4Mj0iMTIiIHkyPSIyNyIgZ3JhZGllbnRVbml0cz0idXNlclNwYWNlT25Vc2UiPgo8c3RvcCBzdG9wLWNvbG9yPSIjMzZGOUY2Ii8+CjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iI0ZGN0VEQiIvPgo8L2xpbmVhckdyYWRpZW50Pgo8L2RlZnM+Cjwvc3ZnPgo=");
+    --c-prominent-link-bg: #43184f;
+    --c-prominent-link-color: var(--synthwave-pink);
+    --colorPurpleToBrightPurple: var(--synthwave-pink);
+    --purple-to-bright-purple-filter: var(--pink-filter);
+
+    --fillColorProgress: var(--synthwave-sunset);
+    --borderColor1: #5a3d85;
+    --borderColor3: #5a3d85;
+    --borderColor4: #5a3d85;
+    --borderColor5: #35234f;
+    --borderColor6: #35234f;
+    --borderColor7: #35234f;
+    --borderColor8: #452e68;
+    --borderColor9: #241734;
+    --borderColorContributionTasksTag: #5a3d85;
+    --borderColorContributorCreditBlock: #5a3d85;
+    --borderColorExerciseStatusTagInProgress: #9c3d8a;
+    --borderColorDocsDashed: #5a3d85;
+
+    --textColor1: #fdf7ff;
+    --textColor2: #fdf7ff;
+    --textColor3: #b3a3d1;
+    --textColor5: #dcd0f0;
+    --textColor6: #b3a3d1;
+    --textColor7: #9a8ac0;
+    --textColor8: #fdf7ff;
+    --textColor9: #120a1c;
+    --textColor10: var(--synthwave-cyan);
+    --textColorExerciseStatusTagInProgress: var(--synthwave-pink);
+    --textColorTracksListState: #120a1c;
+    --textColorTracksListJoined: var(--synthwave-pink);
+    --textColorTracksListNew: var(--synthwave-yellow);
+    --textColorTrackBreadcrumbs: var(--synthwave-cyan);
+    --textColorLastNavElement: #b3a3d1;
+    --textColorCommentsCount: var(--synthwave-pink);
+    --textColorMentorTestimonialsNew: #120a1c;
+    --textColorMentoringRequestedStatusInfo: var(--synthwave-cyan);
+    --textColorMentorTrackSelectorSelected: var(--synthwave-cyan);
+    --textColorProgressTextCompleted: var(--synthwave-mint);
+    --textColorCAlert: var(--synthwave-yellow);
+    --textColorCAlertLabel: #fdf7ff;
+    --textGradientStart: #ff7edb;
+    --textGradientEnd: #36f9f6;
+    --textColorSoftEmphasis: #fdf7ff;
+    --textColorPerkCTA: var(--synthwave-pink);
+    --color22: #452e68;
+
+    --shadowColorED: 0, 0, 0;
+    --shadowColorMain: 0, 0, 0;
+    --shadowColorSecondary: rgba(0, 0, 0, 0.6);
+    --shadowColorNotificationBell: var(--synthwave-pink-RGB);
+    --shadowColorKeystroke: 53, 35, 79;
+
+    --linkColor: var(--synthwave-cyan);
+    --buttonBorderColor1: #5a3d85;
+    --buttonBorderColor2: #452e68;
+    --inputBackgroundColor: #120a1c;
+    --inputBorderColor: #5a3d85;
+    --inputBorderColorFocus: var(--synthwave-pink);
+    --inputBoxShadowColorFocus: rgba(var(--synthwave-pink-RGB), 0.25);
+    --tabBackgroundColorSelected: var(--synthwave-pink-deep);
+    --tabBackgroundColorSelectedLocked: #291a3b;
+    --tabBorderColorSelected: #9c3d8a;
+    --modalBackgroundColor: rgba(18, 10, 28, 0.8);
+    --lockedColor: #120a1c;
+    --paginationCurrentBorderColor: #9c3d8a;
+    --paginationCurrentBackgroundColor: var(--synthwave-pink-deep);
+    --chartBorderColor: #452e68;
+    --successColor: var(--synthwave-mint);
+
+    --box-shadow-sm: 0 0 0 1px #35234f, 0px 4px 16px 0px rgba(0, 0, 0, 0.5);
+    --box-shadow-base: 0 0 0 1px #35234f, 0px 4px 24px 0px rgba(0, 0, 0, 0.6);
+    --box-shadow-lg: 0 0 0 1px #35234f, 0px 4px 42px 0px rgba(0, 0, 0, 0.7);
+    --box-shadow-lgZ1: 0 0 0 1px #452e68, 0px 4px 42px 0px rgba(0, 0, 0, 0.9);
+
+    --hljs-base: transparent;
+    --hljs-mono-1: #dcd0f0;
+    --hljs-mono-2: #9a8ac0;
+    --hljs-mono-3: #848bbd;
+    --hljs-hue-1: #f97e72;
+    --hljs-hue-2: #36f9f6;
+    --hljs-hue-3: #fede5d;
+    --hljs-hue-4: #ff8b39;
+    --hljs-hue-5: #ff7edb;
+    --hljs-hue-5-2: #fe4450;
+    --hljs-hue-6: #f97e72;
+    --hljs-hue-6-2: #fe4450;
+
+    --diffDarkGreen: rgba(114, 241, 184, 0.2);
+    --diffLightGreen: rgba(114, 241, 184, 0.1);
+    --diffDarkRed: rgba(254, 68, 80, 0.22);
+    --diffLightRed: rgba(254, 68, 80, 0.12);
+
+    --svg-darkmode-filter: var(--textColor3-filter);
+    --notifications-active-filter: var(--pink-filter);
+    --notifications-inactive-filter: var(--textColor3-filter);
+    --textColor1-filter: invert(93%) sepia(1%) saturate(3920%)
+        hue-rotate(208deg) brightness(96%) contrast(122%);
+    --textColor2-filter: var(--textColor1-filter);
+    --textColor3-filter: invert(78%) sepia(16%) saturate(1007%)
+        hue-rotate(211deg) brightness(87%) contrast(87%);
+    --textColor5-filter: invert(86%) sepia(13%) saturate(611%)
+        hue-rotate(213deg) brightness(99%) contrast(90%);
+    --textColor6-filter: var(--textColor3-filter);
+    --textColor7-filter: invert(64%) sepia(13%) saturate(934%)
+        hue-rotate(217deg) brightness(88%) contrast(92%);
+    --buttonBorderColor1-filter: var(--textColor7-filter);
+    --c-prominent-link-icon-filter: var(--pink-filter);
+    --linkColor-filter: var(--cyan-filter);
+    --link-blue-filter: var(--linkColor-filter);
+    --tracks-list-joined-filter: var(--pink-filter);
+    --purple-filter: var(--pink-filter);
+    --another-purple-filter: var(--pink-filter);
+    --dark-purple-filter: var(--pink-filter);
+    --purple-light-white-dark-filter: var(--textColor1-filter);
+    --selected-tab-icon-filter: var(--pink-filter);
+    --dark-green-filter: var(--mint-filter);
+    --orange-filter: invert(74%) sepia(89%) saturate(306%) hue-rotate(352deg)
+        brightness(104%) contrast(99%);
+    --red-filter: invert(36%) sepia(36%) saturate(2748%) hue-rotate(327deg)
+        brightness(101%) contrast(99%);
+    --iconFilterMentorDiscussionWidget: var(--textColor1-filter);
+    --iconFilterCommentsCount: var(--pink-filter);
+    --iconFilterNotificationsProminentLink: var(--pink-filter);
+    --iconFilterEDConcept: var(--pink-filter);
+
+    --c-concept-map-line-complete: #72f1b8;
+    --c-concept-map-line-available: #5a3d85;
+    --c-concept-map-line-locked: #35234f;
+    --c-concept-map-line-faded: #452e68;
+}
+
+body.theme-synthwave {
+    ::selection {
+        background: rgba(var(--synthwave-pink-RGB), 0.3);
+        color: #fdf7ff;
+    }
+
+    .btn-primary {
+        background: linear-gradient(180deg, #ff9de4 0%, #ff7edb 100%);
+        border-color: var(--synthwave-pink);
+        color: #1d0b2e;
+
+        & .c-icon {
+            filter: var(--black-filter);
+        }
+        &:not(:disabled):not(.--disabled) {
+            box-shadow: 0 0 14px rgba(249, 42, 173, 0.35);
+        }
+        &:not(:disabled):not(.--disabled):hover {
+            background: #ff9de4;
+            box-shadow: 0 0 22px rgba(249, 42, 173, 0.55);
+        }
+    }
+
+    .btn-secondary:not(:disabled):not(.--disabled):hover {
+        box-shadow: var(--synthwave-glow);
+    }
+
+    .btn-enhanced,
+    .btn-slightly-enhanced {
+        &:not(:disabled):not(.--disabled):hover {
+            background: rgba(var(--synthwave-pink-RGB), 0.05);
+        }
+    }
+
+    .btn-default {
+        border-color: #5a3d85;
+
+        &:not(:disabled):not(.--disabled):hover {
+            background: rgba(var(--synthwave-pink-RGB), 0.06);
+        }
+    }
+
+    a,
+    button,
+    input,
+    select,
+    textarea,
+    [tabindex] {
+        &:focus-visible {
+            outline-color: var(--synthwave-cyan);
+        }
+    }
+
+    .btn-enhanced {
+        border-color: #5a3d85;
+    }
+
+    .c-progress .bar,
+    .c-loading-bar .bar,
+    .c-test-run .bar {
+        background: var(--synthwave-sunset);
+        box-shadow: 0 0 10px rgba(249, 42, 173, 0.45);
+    }
+
+    .c-primary-reputation {
+        color: #fdf7ff;
+        background-image: linear-gradient(#120a1c, #120a1c),
+            var(--synthwave-gradient);
+
+        & .c-icon {
+            filter: var(--pink-filter);
+        }
+    }
+
+    .c-share-button {
+        background: var(--synthwave-gradient);
+
+        & .c-icon {
+            filter: var(--black-filter) var(--pink-filter);
+        }
+    }
+
+    .c-icon.--hex {
+        background-image: var(--backgroundImageHex);
+
+        & img,
+        & svg {
+            filter: var(--black-filter) var(--pink-filter);
+        }
+    }
+
+    #page-track-show article.summary-article .weekly-count .c-progress-graph {
+        --progress-graph-first-color: #36f9f6;
+        --progress-graph-last-color: #ff7edb;
+    }
+
+    .c-track-breadcrumbs .seperator {
+        color: var(--textColor7);
+    }
+
+    #site-header {
+        --dark-bg: #120a1c;
+        --moon-color: var(--synthwave-yellow);
+
+        & .nav-element-dropdown ul li.jiki .nav-dropdown-element h6 .new {
+            background: var(--synthwave-pink-deep);
+            color: var(--synthwave-pink);
+        }
+    }
+
+    #site-footer {
+        border-top: 2px solid;
+        border-image: var(--synthwave-sunset) 1;
+        box-shadow: 0 -2px 32px rgba(249, 42, 173, 0.3);
+
+        & .external-section {
+            background: linear-gradient(
+                    180deg,
+                    #43184f 0%,
+                    rgba(67, 24, 79, 0) 48.1%,
+                    #43184f 100%
+                ),
+                linear-gradient(0deg, #43184f, #43184f), var(--hex-bg-image);
+
+            & .bottom {
+                background: linear-gradient(
+                    180deg,
+                    rgba(67, 24, 79, 0) 0%,
+                    #120a1c 100%
+                );
+            }
+        }
+
+        & hr {
+            border-top-color: #35234f;
+        }
+
+        & .nfp {
+            & > .c-icon {
+                filter: var(--black-filter) var(--pink-filter)
+                    drop-shadow(0 0 10px var(--synthwave-pink));
+            }
+            & p {
+                color: var(--textColor5);
+            }
+            & h2,
+            & h3,
+            & p strong {
+                color: var(--textColor1);
+            }
+            & .donations-form .amounts {
+                & button,
+                & .c-faux-input {
+                    color: var(--textColor5);
+                    background: #241734;
+                    border-color: #452e68;
+
+                    &.selected {
+                        color: var(--synthwave-pink);
+                        background: var(--synthwave-pink-deep);
+                        border-color: var(--synthwave-pink);
+                        box-shadow: none;
+                    }
+                }
+                & .c-faux-input .icon,
+                & .c-faux-input input::placeholder {
+                    color: var(--textColor7);
+                }
+            }
+            & .donations-form .continue-btn {
+                background: var(--synthwave-pink);
+                color: #1d0b2e;
+
+                & .c-icon {
+                    filter: var(--black-filter);
+                }
+                &:hover {
+                    box-shadow: var(--synthwave-glow);
+                }
+            }
+        }
+
+        & .site-links,
+        & .tracks {
+            & li a {
+                color: var(--textColor6);
+            }
+        }
+        & .legals {
+            color: var(--textColor7);
+        }
+        & .socials a.icon {
+            background: #241734;
+            border: 1px solid #452e68;
+
+            & .c-icon {
+                filter: var(--textColor5-filter);
+            }
+        }
+    }
+
+    #page-tracks .tracks-list .--track .--info .--heading .--v3 {
+        background: var(--synthwave-pink-deep);
+        color: var(--synthwave-pink);
+    }
+
+    #page-editor .header .settings-dialog .setting .options {
+        background: #120a1c;
+        box-shadow: 0 0 0 1px #452e68;
+
+        & label .label {
+            border-color: transparent;
+        }
+    }
+
+    .c-completed-exercise-heading {
+        border-color: #72f1b8;
+    }
+
+    #page-donate .c-progress {
+        & .current-icon,
+        & .actual-number {
+            background: var(--synthwave-pink);
+            color: #1d0b2e;
+            box-shadow: var(--synthwave-glow);
+        }
+        & .actual-number:before {
+            background-image: url("data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjIiIGhlaWdodD0iOCIgdmlld0JveD0iMCAwIDIyIDgiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxwYXRoIGQ9Ik0xMS4zMzY5IDBMMjEuOTAwNCA3LjVIMC43NzMzNDdMMTEuMzM2OSAwWiIgZmlsbD0iI0ZGN0VEQiIvPgo8L3N2Zz4K");
+        }
+    }
+
+    #page-track-show .contributors-section .showcase a {
+        border-color: #5a3d85;
+    }
+
+    .c-alert--danger {
+        color: var(--synthwave-red);
+        border-color: var(--synthwave-red);
+    }
+
+    #page-track-show .next-slot strong {
+        background: var(--synthwave-gradient);
+        -webkit-background-clip: text;
+    }
+}
+
 /* =============== THEMED IMAGES =============== */
 
 /*
@@ -2817,6 +3280,7 @@ body.namespace-.controller-insiders[class~="theme-light"],
 [class~="theme-dark"],
 .theme-matrix,
 .theme-amber,
+.theme-synthwave,
 .theme-accessibility-dark {
     img.c-img-light-theme {
         display: none;
@@ -2826,7 +3290,8 @@ body.namespace-.controller-insiders[class~="theme-light"],
 body.namespace-.controller-insiders[class~="theme-light"],
 [class~="theme-dark"],
 .theme-matrix,
-.theme-amber {
+.theme-amber,
+.theme-synthwave {
     img.c-img-invertible {
         filter: invert(100%);
     }

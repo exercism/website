@@ -21,4 +21,25 @@ namespace :forum do
     end
     puts "Re-rendered #{count} posts."
   end
+
+  # The database is a copy of Discourse's Postgres database (restored from a
+  # backup or a snapshot), and the directory is a copy of Discourse's uploads
+  # folder, the one that holds "default". Pass "force" third to import every
+  # topic again. The connection is read-only, so the copy is never changed.
+  desc "Import the old Discourse forum. It can run again, and picks up where it stopped"
+  task :import_discourse, %i[database_url uploads_directory force] => :environment do |_, args|
+    connection = PG.connect(args.fetch(:database_url))
+    connection.exec("SET default_transaction_read_only = on")
+
+    stats = Forum::DiscourseImport::Run.(
+      Forum::DiscourseImport::Source.new(connection),
+      args.fetch(:uploads_directory),
+      force: args[:force] == "force",
+      output: $stdout
+    )
+    puts "Done: #{stats.except(:failures).to_json}"
+    stats[:failures].each { |failure| puts "Failed topic #{failure[:topic_id]}: #{failure[:error]}" }
+  ensure
+    connection&.close
+  end
 end

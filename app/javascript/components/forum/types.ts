@@ -1,4 +1,4 @@
-import type { Flair } from '@/components/common/HandleWithFlair'
+import type { Flair } from '@/components/types'
 import type { PageMeta } from '@/inertia/PageHead'
 
 // These match the serializers in app/serializers/forum/ and the props given to

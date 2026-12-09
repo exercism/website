@@ -58,26 +58,8 @@ class User::InsidersStatus::UpdateTest < ActiveSupport::TestCase
     end
   end
 
-  %w[system].each do |theme|
-    test "active -> ineligible: reset insider-only #{theme} theme to light theme" do
-      user = create :user, insiders_status: :active
-      User::InsidersStatus::DetermineEligibilityStatus.expects(:call).returns(:ineligible)
-
-      User::SetDiscordRoles.expects(:defer).with(user)
-      User::SetDiscourseGroups.expects(:defer).with(user)
-      User::Notification::Create.expects(:defer).never
-      User::UpdateFlair.expects(:defer).with(user)
-
-      user.preferences.update(theme:)
-
-      User::InsidersStatus::Update.(user)
-
-      assert_equal "light", user.preferences.reload.theme
-    end
-  end
-
-  %w[dark accessibility-dark sepia light].each do |theme|
-    test "active -> ineligible: don't reset #{theme}" do
+  %w[dark system accessibility-dark sepia light].each do |theme|
+    test "active -> ineligible: keep #{theme} theme" do
       user = create :user, insiders_status: :active
       User::InsidersStatus::DetermineEligibilityStatus.expects(:call).returns(:ineligible)
 

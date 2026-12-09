@@ -5,7 +5,6 @@ import {
   InfoMessage,
   THEMES,
   ThemeButton,
-  isDisabled,
   useTheme,
 } from './theme-preference-form'
 import { useThemeObserver } from '@/hooks/use-theme-observer'
@@ -52,10 +51,8 @@ export default function ThemePreferenceForm({
         {THEMES.map((t: Theme) => (
           <ThemeButton
             key={t.label}
-            links={links}
             theme={t}
             currentTheme={theme.split('theme-')[1]}
-            disabledInfo={isDisabled(isInsider, t.value, theme)}
             onClick={(e) => handleThemeUpdate(t, e)}
           />
         ))}

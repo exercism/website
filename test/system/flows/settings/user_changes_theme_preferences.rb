@@ -90,8 +90,8 @@ module Flows
           find("#dark-theme").click
           assert page.has_css?('body.theme-dark')
 
-          assert page.has_css?('button#system-theme[disabled]')
-          assert page.has_no_css?('body.theme-system')
+          find("#system-theme").click
+          assert page.has_css?('body.theme-system')
         end
       end
     end

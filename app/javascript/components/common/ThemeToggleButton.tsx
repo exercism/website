@@ -1,10 +1,6 @@
-// i18n-key-prefix: themeToggleButton
-// i18n-namespace: components/common/ThemeToggleButton.tsx
 import React, { useCallback } from 'react'
 import { useThemeObserver } from '@/hooks/use-theme-observer'
 import { useTheme } from '../settings/theme-preference-form'
-import { useAppTranslation } from '@/i18n/useAppTranslation'
-import { Trans } from 'react-i18next'
 
 export type ThemeToggleButtonProps = {
   defaultTheme: string
@@ -54,29 +50,6 @@ export default function ThemeToggleButton({
           <span className="slider round" />
         </label>
       </button>
-    </div>
-  )
-}
-
-export function DisabledThemeSelectorTooltip({
-  insidersLink,
-}: {
-  insidersLink: string
-}): JSX.Element {
-  const { t } = useAppTranslation('components/common/ThemeToggleButton.tsx')
-  return (
-    <div className="flex text-14 font-medium">
-      <Trans
-        i18nKey="themeToggleButton.joinInsiders"
-        ns="components/common/ThemeToggleButton.tsx"
-        components={[
-          <a
-            key="link"
-            className="text-14 text-[#F7B000] underline"
-            href={insidersLink}
-          />,
-        ]}
-      />
     </div>
   )
 }

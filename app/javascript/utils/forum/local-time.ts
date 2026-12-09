@@ -5,6 +5,7 @@
  * everyone sees the same moment in their local time.
  */
 
+// The UTC text goes into the post, so its month names stay in English.
 const MONTHS = [
   'Jan',
   'Feb',

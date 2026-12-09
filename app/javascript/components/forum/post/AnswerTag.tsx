@@ -1,6 +1,7 @@
 import React from 'react'
 import type { ForumPost, ForumThread } from '@/components/forum/types'
 import { useAnswerToggle } from '@/hooks/forum/use-answer-toggle'
+import { useAppTranslation } from '@/i18n/useAppTranslation'
 import { CheckIcon, CloseIcon } from '../icons'
 import styles from './AnswerTag.module.css'
 
@@ -18,11 +19,12 @@ export function AnswerTag({
   // For a moment the tag is white with a border.
   justMarked: boolean
 }) {
+  const { t } = useAppTranslation('components/forum/post/AnswerTag.tsx')
   const { busy, toggle } = useAnswerToggle(post, thread)
   const label = (
     <span className={styles.label}>
       <CheckIcon />
-      Marked as the answer
+      {t('markedAsTheAnswer')}
     </span>
   )
 
@@ -39,14 +41,14 @@ export function AnswerTag({
       className={`${styles.tag} ${
         justMarked ? styles.justMarked : styles.canUnmark
       }`}
-      aria-label="Marked as the answer. Unmark as the answer"
+      aria-label={t('unmarkLabel')}
       disabled={busy}
       onClick={toggle}
     >
       {label}
       <span className={styles.unmark}>
         <CloseIcon />
-        Unmark as answer
+        {t('unmarkAsAnswer')}
       </span>
     </button>
   )
@@ -54,9 +56,10 @@ export function AnswerTag({
 
 // What replaces the tag for a moment after the post is unmarked.
 export function UnmarkedTag() {
+  const { t } = useAppTranslation('components/forum/post/AnswerTag.tsx')
   return (
     <span className={`${styles.tag} ${styles.unmarked}`}>
-      No longer the answer
+      {t('noLongerTheAnswer')}
     </span>
   )
 }

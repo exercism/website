@@ -1,15 +1,9 @@
-// 1234 -> "1.2k"
-export function formatCount(count: number): string {
-  if (count < 1000) {
-    return String(count)
-  }
-  return `${(count / 1000).toFixed(count < 10000 ? 1 : 0).replace(/\.0$/, '')}k`
-}
+import { pageLocale } from '@/utils/page-locale'
 
-export function pluralize(
-  count: number,
-  singular: string,
-  plural = `${singular}s`
-): string {
-  return `${formatCount(count)} ${count === 1 ? singular : plural}`
+// 1234 -> "1.2K" in English, "1,2 k" in French and "1234" in German, whose
+// short forms start at a million.
+export function formatCount(count: number): string {
+  return new Intl.NumberFormat(pageLocale(), { notation: 'compact' }).format(
+    count
+  )
 }

@@ -5,16 +5,27 @@ import type {
   ThreadOrder,
   ThreadStatus,
 } from '@/components/forum/types'
+import { pathLocale } from '@/utils/inertia-paths'
+
+// The forum's links keep the locale prefix of the page they're on, such as
+// "/de", so a visitor on /de/forum stays in German. The server renders only
+// English pages (see Forum::BaseController), which have no prefix.
+export function localePrefix(): string {
+  const locale =
+    typeof window === 'undefined' ? null : pathLocale(window.location.pathname)
+
+  return locale ? `/${locale}` : ''
+}
 
 export function forumPath(): string {
-  return '/forum'
+  return `${localePrefix()}/forum`
 }
 
 export function threadPath(
   thread: { slug: string; id: number },
   postNumber?: number
 ): string {
-  const base = `/forum/t/${thread.slug}/${thread.id}`
+  const base = `${forumPath()}/t/${thread.slug}/${thread.id}`
   return postNumber && postNumber > 1 ? `${base}/${postNumber}` : base
 }
 
@@ -22,7 +33,7 @@ export function replyPath(
   thread: { slug: string; id: number },
   replyToPostNumber?: number
 ): string {
-  const base = `/forum/t/${thread.slug}/${thread.id}/reply`
+  const base = `${forumPath()}/t/${thread.slug}/${thread.id}/reply`
   return replyToPostNumber ? `${base}?to=${replyToPostNumber}` : base
 }
 
@@ -45,13 +56,13 @@ export function newThreadPath(defaults: NewThreadDefaults = {}): string {
     query.set('exercise', defaults.exerciseSlug)
   }
   const qs = query.toString()
-  return qs ? `/forum/new?${qs}` : '/forum/new'
+  return qs ? `${forumPath()}/new?${qs}` : `${forumPath()}/new`
 }
 
 // A category's list is at /forum/<path>, such as /forum/programming or
 // /forum/support/translation.
 export function categoryPath(category: Pick<ForumCategoryRef, 'path'>): string {
-  return `/forum/${category.path}`
+  return `${forumPath()}/${category.path}`
 }
 
 // What the thread list shows. Everything is in the URL, and a filter that
@@ -132,8 +143,8 @@ export function threadListTabPath(
 // The search's URL holds one q, with the words and the filters in it.
 export function searchPath(params: { q?: string } = {}): string {
   return params.q
-    ? `/forum/search?${new URLSearchParams({ q: params.q }).toString()}`
-    : '/forum/search'
+    ? `${forumPath()}/search?${new URLSearchParams({ q: params.q }).toString()}`
+    : `${forumPath()}/search`
 }
 
 // Adds ?page= to a path, leaving it off for page 1 so each page has one URL.

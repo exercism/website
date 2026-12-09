@@ -1,6 +1,7 @@
 import React, { type ReactNode } from 'react'
 import { useComposerLayout } from '@/hooks/forum/use-composer-layout'
 import { useMediaQuery } from '@/hooks/use-media-query'
+import { useAppTranslation } from '@/i18n/useAppTranslation'
 import { ActionTip } from '../common/ActionTip'
 import { SplitIcon, TabsIcon } from '../icons'
 import { EditorHalves } from './EditorHalves'
@@ -10,8 +11,8 @@ import styles from './EditorBox.module.css'
 export type EditorPreview = ReactNode
 
 const LAYOUTS = [
-  { id: 'split', label: 'Side by side', Icon: SplitIcon },
-  { id: 'tabs', label: 'Markdown and Preview tabs', Icon: TabsIcon },
+  { id: 'split', Icon: SplitIcon },
+  { id: 'tabs', Icon: TabsIcon },
 ] as const
 
 /**
@@ -29,6 +30,7 @@ export function EditorBox({
   preview: EditorPreview
   busy?: boolean
 }) {
+  const { t } = useAppTranslation('components/forum/composer/EditorBox.tsx')
   const { layout, chooseLayout, showPreview, setShowPreview } =
     useComposerLayout()
   // A narrow screen always has the tabs (EditorBox.module.css).
@@ -53,24 +55,28 @@ export function EditorBox({
               aria-selected={showPreview === isPreview}
               onClick={() => setShowPreview(isPreview)}
             >
-              {isPreview ? 'Preview' : 'Markdown'}
+              {isPreview ? t('previewTab') : t('markdownTab')}
             </button>
           ))}
         </div>
         <div className={styles.tools}>{toolbar}</div>
-        <div className={styles.layouts} role="group" aria-label="Layout">
-          {LAYOUTS.map(({ id, label, Icon }) => (
-            <ActionTip key={id} label={label}>
-              <button
-                type="button"
-                aria-label={label}
-                aria-pressed={layout === id}
-                onClick={() => chooseLayout(id)}
-              >
-                <Icon />
-              </button>
-            </ActionTip>
-          ))}
+        <div className={styles.layouts} role="group" aria-label={t('layout')}>
+          {LAYOUTS.map(({ id, Icon }) => {
+            const label =
+              id === 'split' ? t('layouts.split') : t('layouts.tabs')
+            return (
+              <ActionTip key={id} label={label}>
+                <button
+                  type="button"
+                  aria-label={label}
+                  aria-pressed={layout === id}
+                  onClick={() => chooseLayout(id)}
+                >
+                  <Icon />
+                </button>
+              </ActionTip>
+            )
+          })}
         </div>
       </div>
       <EditorHalves

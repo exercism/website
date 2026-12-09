@@ -7,8 +7,10 @@ import type { PostsNewProps } from '@/components/forum/types'
 import { threadPath } from '@/utils/forum/urls'
 import { PageHead } from '@/inertia/PageHead'
 import { useHydrated } from '@/inertia/useHydrated'
+import { useAppTranslation } from '@/i18n/useAppTranslation'
 
 export default function New({ thread, replyTo, draft, meta }: PostsNewProps) {
+  const { t } = useAppTranslation('pages/Forum/Posts/New.tsx')
   // The composer only works in the browser (CodeMirror, and shortcut labels
   // that depend on the user's platform), so the server renders a spinner in
   // its place, and so does the browser's first render, which hydrates it.
@@ -25,7 +27,7 @@ export default function New({ thread, replyTo, draft, meta }: PostsNewProps) {
           onClose={() => router.visit(threadPath(thread))}
         />
       ) : (
-        <LoadingSpinner label="Loading the composer" />
+        <LoadingSpinner label={t('loading')} />
       )}
     </>
   )

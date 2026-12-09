@@ -3,6 +3,7 @@ import type { ForumPost, ForumThreadRef } from '@/components/forum/types'
 import { useForumWrite } from '@/hooks/forum/use-forum-write'
 import { useThreadPageUpdates } from '@/hooks/forum/thread-page-updates'
 import { deletePost, deleteThread } from '@/utils/forum/api'
+import { useAppTranslation } from '@/i18n/useAppTranslation'
 import { DeletePostModal } from './DeletePostModal'
 import { TrashIcon } from '../icons'
 import { ActionTip } from '../common/ActionTip'
@@ -17,6 +18,7 @@ export function DeletePostButton({
   post: ForumPost
   thread: ForumThreadRef
 }) {
+  const { t } = useAppTranslation('components/forum/post/DeletePostButton.tsx')
   const [confirming, setConfirming] = useState(false)
   const { busy, run } = useForumWrite()
   const isOpeningPost = post.number === 1
@@ -30,16 +32,16 @@ export function DeletePostButton({
       } else {
         threadPage.postDeleted(await deletePost(post.id))
       }
-    }, "We couldn't delete that. Please try again.")
+    }, t('deleteFailed'))
   }
 
   return (
     <>
-      <ActionTip label="Delete">
+      <ActionTip label={t('delete')}>
         <button
           type="button"
           className={`${styles.action} ${styles.iconOnly} ${styles.delete}`}
-          aria-label="Delete"
+          aria-label={t('delete')}
           onClick={() => setConfirming(true)}
           disabled={busy}
         >
@@ -51,13 +53,11 @@ export function DeletePostButton({
         post={post}
         onClose={() => setConfirming(false)}
         onDelete={remove}
-        title={isOpeningPost ? 'Delete this thread?' : 'Delete this post?'}
+        title={isOpeningPost ? t('thread.title') : t('post.title')}
         description={
-          isOpeningPost
-            ? "Deleting the opening post deletes the whole thread. You can't undo this."
-            : "It will show as deleted by its author. You can't undo this."
+          isOpeningPost ? t('thread.description') : t('post.description')
         }
-        deleteLabel={isOpeningPost ? 'Delete thread' : 'Delete post'}
+        deleteLabel={isOpeningPost ? t('thread.button') : t('post.button')}
       />
     </>
   )

@@ -10,6 +10,7 @@ import { useViewer } from '@/hooks/forum/use-viewer'
 import { isModeratedPost } from '@/utils/forum/hidden-post'
 import { canReplyTo, threadRef } from '@/utils/forum/replying'
 import { userOrDeleted } from '@/utils/forum/users'
+import { useAppTranslation } from '@/i18n/useAppTranslation'
 import { preloadMarkdownEditor } from '../composer/MarkdownEditor'
 import { PencilIcon, ReplyIcon, SquareTickIcon } from '../icons'
 import { ReplyLink } from './ReplyLink'
@@ -34,6 +35,7 @@ export function PostActions({
   viewerState,
   answerUnmarked = false,
 }: PostActionsProps) {
+  const { t } = useAppTranslation('components/forum/post/PostActions.tsx')
   const { busy, toggle } = useAnswerToggle(post, thread)
 
   const ref = threadRef(thread)
@@ -66,13 +68,13 @@ export function PostActions({
   return (
     <div className={styles.actions}>
       {canMarkResolution && (
-        <ActionTip label="Mark as the answer">
+        <ActionTip label={t('markAsTheAnswer')}>
           <button
             type="button"
             className={`${styles.action} ${styles.iconOnly} ${styles.answer} ${
               answerUnmarked ? styles.justUnmarked : ''
             }`}
-            aria-label="Mark as the answer"
+            aria-label={t('markAsTheAnswer')}
             onClick={toggle}
             disabled={busy}
           >
@@ -81,11 +83,11 @@ export function PostActions({
         </ActionTip>
       )}
       {canEdit && (
-        <ActionTip label="Edit">
+        <ActionTip label={t('edit')}>
           <button
             type="button"
             className={`${styles.action} ${styles.iconOnly}`}
-            aria-label="Edit"
+            aria-label={t('edit')}
             onPointerEnter={preloadMarkdownEditor}
             onClick={() =>
               openReplyDock({
@@ -136,7 +138,7 @@ export function PostActions({
           className={`${styles.action} ${styles.reply}`}
         >
           <ReplyIcon className={styles.icon} />
-          Reply
+          {t('reply')}
         </ReplyLink>
       )}
     </div>

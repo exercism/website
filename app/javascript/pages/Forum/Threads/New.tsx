@@ -6,6 +6,7 @@ import type { ForumCategory, ThreadsNewProps } from '@/components/forum/types'
 import { useNewThreadModal } from '@/hooks/forum/use-new-thread-modal'
 import { threadListPath } from '@/utils/forum/urls'
 import { PageHead } from '@/inertia/PageHead'
+import { useAppTranslation } from '@/i18n/useAppTranslation'
 
 /**
  * The new-thread URL, for a direct visit or a link opened in a new tab. It shows
@@ -20,6 +21,7 @@ export default function New({
   initialExerciseSlug,
   meta,
 }: ThreadsNewProps) {
+  const { t } = useAppTranslation('pages/Forum/Threads/New.tsx')
   useEffect(() => {
     router.visit(
       threadListPath({ category: findCategory(categories, initialCategoryId) }),
@@ -45,7 +47,7 @@ export default function New({
   return (
     <>
       <PageHead meta={meta} />
-      <LoadingSpinner label="Loading the composer" />
+      <LoadingSpinner label={t('loading')} />
     </>
   )
 }

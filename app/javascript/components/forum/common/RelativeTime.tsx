@@ -1,5 +1,7 @@
 import React from 'react'
 import { useHydrated } from '@/inertia/useHydrated'
+import { localisedDayjs } from '@/utils/dayjs-locale'
+import { DEFAULT_LOCALE, pageLocale } from '@/utils/page-locale'
 import { fromNow, shortFromNow } from '@/utils/time'
 
 // The time since iso, as "5h ago", as "5 hours ago" when long, or as "5h" when
@@ -18,16 +20,42 @@ export function RelativeTime({
   long?: boolean
 }) {
   const hydrated = useHydrated()
-  const text = long ? fromNow(iso) : shortFromNow(iso)
 
   return (
     <time
       key={hydrated ? 'browser' : 'server'}
       dateTime={iso}
-      title={new Date(iso).toUTCString()}
+      title={fullTime(iso)}
       suppressHydrationWarning
     >
-      {compact ? text.replace(/ ago$/, '') : text}
+      {compact
+        ? compactFromNow(iso, long)
+        : long
+        ? fromNow(iso)
+        : shortFromNow(iso)}
     </time>
   )
+}
+
+// English drops " ago" from its short form ("5h"). Other locales have no short
+// form, so they use dayjs's own wording without the suffix ("5 Stunden").
+function compactFromNow(iso: string, long: boolean): string {
+  if (pageLocale() !== DEFAULT_LOCALE) {
+    return localisedDayjs(iso).fromNow(true)
+  }
+  return (long ? fromNow(iso) : shortFromNow(iso)).replace(/ ago$/, '')
+}
+
+// "Tue, 08 Dec 2026 09:00:00 GMT" in English, and the locale's own long date
+// and time in UTC elsewhere.
+function fullTime(iso: string): string {
+  const locale = pageLocale()
+  if (locale === DEFAULT_LOCALE) {
+    return new Date(iso).toUTCString()
+  }
+  return new Date(iso).toLocaleString(locale, {
+    dateStyle: 'full',
+    timeStyle: 'long',
+    timeZone: 'UTC',
+  })
 }

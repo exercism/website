@@ -190,6 +190,6 @@ class Forum::Thread < ApplicationRecord
   def exercise_belongs_to_track
     return if exercise.nil? || exercise.track_id == track_id
 
-    errors.add(:exercise, "must belong to the thread's track")
+    errors.add(:exercise, :not_in_track)
   end
 end

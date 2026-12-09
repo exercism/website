@@ -1,7 +1,8 @@
 # The forum's categories. They are fixed and defined here in code, so changing
-# one needs a deploy. Each has a key that never changes, and threads, drafts
-# and category watches store that key in their category column (see
-# Forum::Category::Type). A category's slug is in its list's URL, so when a
+# one needs a deploy. Their names and descriptions are in
+# config/locales/forum/categories.yml, so they are translated. Each has a key
+# that never changes, and threads, drafts and category watches store that key
+# in their category column (see Forum::Category::Type). A category's slug is in its list's URL, so when a
 # slug changes, add the old one to Forum::FORMER_CATEGORY_SLUGS. In JSON and
 # in the API's category_id params, a category's id is its key.
 #
@@ -22,61 +23,28 @@ class Forum::Category
   #   subcategory is visible to the people in its own audience who can also
   #   see its parent.
   DEFINITIONS = [
+    { key: "announcements", slug: "announcements-and-behind-the-scenes", moderators_only_threads: true },
+    { key: "programming", slug: "programming", track_specific: true },
     {
-      key: "announcements", slug: "announcements-and-behind-the-scenes",
-      name: "Announcements and behind the scenes",
-      description: "News and updates from the Exercism team.",
-      moderators_only_threads: true
-    },
-    {
-      key: "programming", slug: "programming",
-      name: "Programming",
-      description: "Stuck on an exercise, discussing a solution, learning a language.",
-      track_specific: true
-    },
-    {
-      key: "support", slug: "support",
-      name: "Bugs, problems and questions",
-      description: "Something on Exercism is broken, or you have a question about using it.",
-      track_specific: true,
+      key: "support", slug: "support", track_specific: true,
       subcategories: [
-        { key: "support_questions", slug: "questions", name: "Questions",
-          description: "How to use Exercism, such as whether there is a dark mode." },
-        { key: "support_translation", slug: "translation", name: "Translation",
-          description: "Translating Exercism, and problems with translations." },
-        { key: "support_accessibility", slug: "accessibility", name: "Accessibility",
-          description: "Something is hard to see, read or use." },
-        { key: "support_content", slug: "content", name: "Content",
-          description: "Mistakes in exercises, concepts and docs." },
-        { key: "support_account", slug: "account", name: "Account",
-          description: "Logging in, settings and your profile." },
-        { key: "support_other", slug: "other", name: "Other",
-          description: "Any other problem." }
+        { key: "support_questions", slug: "questions" },
+        { key: "support_translation", slug: "translation" },
+        { key: "support_accessibility", slug: "accessibility" },
+        { key: "support_content", slug: "content" },
+        { key: "support_account", slug: "account" },
+        { key: "support_other", slug: "other" }
       ]
     },
     {
-      key: "building", slug: "building-exercism",
-      name: "Building Exercism",
-      description: "Tracks, exercises, tooling, translation and the website.",
-      track_specific: true,
+      key: "building", slug: "building-exercism", track_specific: true,
       subcategories: [
-        { key: "building_maintainer_admins", slug: "maintainer-admins", name: "Maintainer admins",
-          description: "For Exercism's maintainer admins.", audience: :maintainer_admins },
-        { key: "building_moderators", slug: "moderators", name: "Moderators",
-          description: "For Exercism's moderators.", audience: :moderators }
+        { key: "building_maintainer_admins", slug: "maintainer-admins", audience: :maintainer_admins },
+        { key: "building_moderators", slug: "moderators", audience: :moderators }
       ]
     },
-    {
-      key: "off_topic", slug: "off-topic",
-      name: "Off-topic",
-      description: "Everything else."
-    },
-    {
-      key: "bootcamp", slug: "bootcamp",
-      name: "Bootcamp",
-      description: "For the people who took part in the Exercism Bootcamp.",
-      audience: :bootcamp
-    }
+    { key: "off_topic", slug: "off-topic" },
+    { key: "bootcamp", slug: "bootcamp", audience: :bootcamp }
   ].freeze
 
   THREADS_COUNTS_CACHE_KEY = "forum:category-threads-counts".freeze
@@ -111,16 +79,14 @@ class Forum::Category
     end
   end
 
-  attr_reader :key, :slug, :name, :description, :parent, :subcategories, :audience
+  attr_reader :key, :slug, :parent, :subcategories, :audience
 
-  def initialize(key:, slug:, name:, description:, parent: nil, subcategories: [],
+  def initialize(key:, slug:, parent: nil, subcategories: [],
                  moderators_only_threads: false, track_specific: false, audience: :everyone)
     raise ArgumentError, "Unknown audience #{audience}" unless AUDIENCES.include?(audience)
 
     @key = key
     @slug = slug
-    @name = name
-    @description = description
     @parent = parent
     @moderators_only_threads = moderators_only_threads
     @track_specific = track_specific
@@ -130,6 +96,11 @@ class Forum::Category
   end
 
   def id = key
+
+  # The name and description are in the reader's locale, from
+  # config/locales/forum/categories.yml.
+  def name = I18n.t(key, scope: "forum.categories.names")
+  def description = I18n.t(key, scope: "forum.categories.descriptions")
   def to_param = key
 
   # A subcategory takes these from its parent.

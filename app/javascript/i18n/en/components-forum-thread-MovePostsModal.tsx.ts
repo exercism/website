@@ -1,0 +1,23 @@
+// namespace: components/forum/thread/MovePostsModal.tsx
+export default {
+  moveFailed: "We couldn't move the posts. Please try again.",
+  from: 'From “{{title}}”',
+  movePosts_one: 'Move {{formattedCount}} post',
+  movePosts_other: 'Move {{formattedCount}} posts',
+  postsToMove: 'The posts to move',
+  moveThemTo: 'Move them to',
+  newThread: 'A new thread',
+  newThreadHint: 'Starts with the first post you chose.',
+  existingThread: 'An existing thread',
+  existingThreadHint: 'They go at its end, by date.',
+  title: 'Title',
+  titlePlaceholder: 'Add a descriptive title to give context',
+  category: 'Category',
+  cancel: 'Cancel',
+  moving: 'Moving…',
+  thread: 'Thread',
+  searchPlaceholder: 'Search for a thread by its title',
+  noMatches: 'No matches found',
+  threads: 'Threads',
+  movingTo: 'Moving to <strong>{{title}}</strong>',
+}

@@ -19,6 +19,7 @@ import { useViewer } from '@/hooks/forum/use-viewer'
 import { THREAD_LIST_PROPS } from '@/utils/forum/partial-reloads'
 import { threadListPath, threadListTabPath } from '@/utils/forum/urls'
 import { PageHead } from '@/inertia/PageHead'
+import { useAppTranslation } from '@/i18n/useAppTranslation'
 import styles from './Index.module.css'
 
 export default function Index({
@@ -38,6 +39,7 @@ export default function Index({
   filter,
   meta,
 }: ThreadsIndexProps) {
+  const { t } = useAppTranslation('pages/Forum/Threads/Index.tsx')
   const viewer = useViewer()
   const current = {
     category,
@@ -80,7 +82,10 @@ export default function Index({
         <div className={styles.top}>
           <div className={styles.title}>
             <h1 className={styles.heading}>
-              {headingFor(category, parent, track, selectedTrack, exercise)}
+              {headingFor(category, parent, track, selectedTrack, exercise, {
+                allThreads: t('allThreads'),
+                general: t('general'),
+              })}
             </h1>
             {category && (
               <CategoryWatchToggle
@@ -156,11 +161,14 @@ function headingFor(
   parent: ForumCategory | null,
   track: string | null,
   selectedTrack: ForumTrack | null,
-  exercise: ForumExercise | null
+  exercise: ForumExercise | null,
+  labels: { allThreads: string; general: string }
 ): string {
-  const parts = [parent?.name, category?.name ?? 'All threads']
+  const parts = [parent?.name, category?.name ?? labels.allThreads]
   if (track) {
-    parts.push(track === 'general' ? 'General' : selectedTrack?.title ?? track)
+    parts.push(
+      track === 'general' ? labels.general : selectedTrack?.title ?? track
+    )
   }
   if (exercise) {
     parts.push(exercise.title)

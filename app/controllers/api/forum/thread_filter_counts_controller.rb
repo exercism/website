@@ -23,9 +23,11 @@ class API::Forum::ThreadFilterCountsController < API::Forum::BaseController
   end
 
   private
-  # nil for the list of all threads.
+  # nil for the list of all threads. A list in another locale, such as
+  # /de/forum/programming, counts the same threads as the English one.
   def resolve_list(path)
-    segments = path.delete_prefix("/forum").split("/").compact_blank
+    english_path = Locale::SwapInPath.(path, I18n.default_locale)
+    segments = english_path.delete_prefix("/forum").split("/").compact_blank
     return nil if segments.empty?
 
     list = ::Forum::ResolveListPath.(segments)

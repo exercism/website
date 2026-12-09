@@ -4,6 +4,7 @@ import { useViewer } from '@/hooks/forum/use-viewer'
 import { goToSignIn } from '@/utils/forum/sign-in'
 import { EyeClosedIcon, EyeIcon } from '../icons'
 import { ActionTip } from './ActionTip'
+import { useAppTranslation } from '@/i18n/useAppTranslation'
 import styles from './WatchButton.module.css'
 
 // An eye button that watches something. The eye is open while it is watched, and
@@ -28,6 +29,7 @@ export function WatchButton({
   locked?: boolean
   onToggle: () => void
 }) {
+  const { t } = useAppTranslation('components/forum/common/WatchButton.tsx')
   const viewer = useViewer()
   const changed = useJustChanged(isWatching)
 
@@ -50,7 +52,7 @@ export function WatchButton({
       <span role="status">
         {changed && (
           <span key={String(isWatching)} className={styles.message}>
-            {isWatching ? watching : 'No longer watching'}
+            {isWatching ? watching : t('noLongerWatching')}
           </span>
         )}
       </span>

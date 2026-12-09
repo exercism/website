@@ -1,4 +1,6 @@
 import type { KatexOptions } from 'katex'
+import i18n from '@/i18n/i18n'
+import { pageLocale } from '@/utils/page-locale'
 
 /**
  * Math in posts. The server renders each [math]...[/math] as its TeX, in a
@@ -75,9 +77,9 @@ export function renderMath(
 ): Drawing {
   if (source.length > MAX_SOURCE_LENGTH) {
     return {
-      error: `Math can be up to ${MAX_SOURCE_LENGTH.toLocaleString(
-        'en'
-      )} characters long.`,
+      error: i18n.t('utils/forum/math.ts:tooLong', {
+        max: MAX_SOURCE_LENGTH.toLocaleString(pageLocale()),
+      }),
     }
   }
   try {
@@ -153,7 +155,7 @@ function showError(
   const message = document.createElement(display ? 'p' : 'span')
   message.className = classes.mathError
   message.textContent = display
-    ? `This math can’t be drawn: ${error}`
+    ? i18n.t('utils/forum/math.ts:cantDraw', { error })
     : ` (${error})`
   element.after(message)
 }

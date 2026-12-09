@@ -2,6 +2,7 @@ import React, { type ReactNode } from 'react'
 import { GraphicalIcon } from '@/components/common/GraphicalIcon'
 import type { ForumTrack } from '@/components/forum/types'
 import { useForumTracks } from '@/hooks/forum/use-forum-tracks'
+import { useAppTranslation } from '@/i18n/useAppTranslation'
 import styles from './ForumTracks.module.css'
 
 /**
@@ -17,6 +18,7 @@ export function ForumTracks({
 }: {
   children: (tracks: ForumTrack[] | null) => ReactNode
 }) {
+  const { t } = useAppTranslation('components/forum/common/ForumTracks.tsx')
   const tracks = useForumTracks()
   const isLoading = tracks === null
 
@@ -30,7 +32,7 @@ export function ForumTracks({
         <span
           className={styles.spinner}
           role="status"
-          aria-label="Loading the tracks"
+          aria-label={t('loading')}
         >
           <GraphicalIcon icon="spinner" className="animate-spin-slow" />
         </span>

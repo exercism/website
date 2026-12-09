@@ -4,6 +4,7 @@ import type {
   ThreadOrder,
 } from '@/components/forum/types'
 import { ThreadListLink } from './ThreadListLink'
+import { useAppTranslation } from '@/i18n/useAppTranslation'
 import styles from './ThreadListTabs.module.css'
 
 type ThreadListTab = ThreadOrder | PersonalThreadFilter
@@ -19,12 +20,7 @@ interface ThreadListTabsProps {
   onPersonalTab?: (tab: PersonalThreadFilter) => void
 }
 
-const TABS: { id: ThreadListTab; label: string }[] = [
-  { id: 'latest', label: 'Latest' },
-  { id: 'top', label: 'Top' },
-  { id: 'unread', label: 'Unread' },
-  { id: 'new', label: 'New' },
-]
+const TABS: ThreadListTab[] = ['latest', 'top', 'unread', 'new']
 
 // The list's sort (Latest or Top) and its personal lists (Unread or New).
 export function ThreadListTabs({
@@ -33,9 +29,19 @@ export function ThreadListTabs({
   counts,
   onPersonalTab,
 }: ThreadListTabsProps) {
+  const { t } = useAppTranslation('components/forum/threads/ThreadListTabs.tsx')
+
   return (
-    <nav className={styles.tabs} aria-label="Sort threads">
-      {TABS.map(({ id, label }) => {
+    <nav className={styles.tabs} aria-label={t('sortThreads')}>
+      {TABS.map((id) => {
+        const label =
+          id === 'latest'
+            ? t('latest')
+            : id === 'top'
+            ? t('top')
+            : id === 'unread'
+            ? t('unread')
+            : t('new')
         const isPersonal = id === 'unread' || id === 'new'
         const className = `${styles.tab} ${id === active ? styles.active : ''}`
 

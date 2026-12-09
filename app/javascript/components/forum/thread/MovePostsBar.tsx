@@ -5,7 +5,8 @@ import type {
   ForumThread,
 } from '@/components/forum/types'
 import { usePostSelection } from '@/hooks/forum/use-post-selection'
-import { pluralize } from '@/utils/forum/format'
+import { formatCount } from '@/utils/forum/format'
+import { useAppTranslation } from '@/i18n/useAppTranslation'
 import { MoveIcon } from '../icons'
 import { MovePostsModal } from './MovePostsModal'
 import styles from './MovePostsBar.module.css'
@@ -24,6 +25,7 @@ export function MovePostsBar({
   posts: ForumPost[]
   categories: ForumCategory[]
 }) {
+  const { t } = useAppTranslation('components/forum/thread/MovePostsBar.tsx')
   const { threadId, postIds, stop } = usePostSelection()
   const [isMoving, setIsMoving] = useState(false)
   const isChoosing = threadId === thread.id
@@ -51,14 +53,17 @@ export function MovePostsBar({
 
   return (
     <>
-      <div className={styles.bar} role="region" aria-label="Move posts">
+      <div className={styles.bar} role="region" aria-label={t('region')}>
         <p className={styles.count} role="status">
           {chosen.length === 0
-            ? 'Choose the posts to move'
-            : `${pluralize(chosen.length, 'post')} chosen`}
+            ? t('choosePosts')
+            : t('chosen', {
+                count: chosen.length,
+                formattedCount: formatCount(chosen.length),
+              })}
         </p>
         <button type="button" className="btn-default btn-s" onClick={stop}>
-          Cancel
+          {t('cancel')}
         </button>
         <button
           type="button"
@@ -67,7 +72,7 @@ export function MovePostsBar({
           onClick={() => setIsMoving(true)}
         >
           <MoveIcon className={styles.icon} />
-          Move…
+          {t('move')}
         </button>
       </div>
       {isMoving && (

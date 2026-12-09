@@ -5,6 +5,13 @@ class Forum::BaseController < ApplicationController
   skip_before_action :authenticate_user!
   skip_before_action :ensure_onboarded!
 
+  # The forum's React components translate their text with useAppTranslation,
+  # which can only render English on the server until
+  # https://github.com/exercism/website/issues/13260 is fixed. A page in
+  # another locale renders in the browser, so the server never sends English
+  # text that the browser would then replace.
+  inertia_config(ssr_enabled: -> { ENV["DISABLE_INERTIA_SSR"] != "true" && I18n.locale == I18n.default_locale })
+
   private
   # Nothing purges these pages, so a signed-out visitor's copy can be this old.
   # cache_public_action! does nothing for a signed-in user, so pages with their

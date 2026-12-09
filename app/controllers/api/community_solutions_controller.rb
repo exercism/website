@@ -2,6 +2,7 @@ class API::CommunitySolutionsController < API::BaseController
   skip_before_action :authenticate_user!
   before_action :authenticate_user
   before_action :use_exercise
+  before_action :guard_exercise_accessible!
 
   def index
     render json: AssembleExerciseCommunitySolutionsList.(@exercise, search_params)

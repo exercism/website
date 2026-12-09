@@ -5,6 +5,20 @@ module API
     guard_incorrect_token! :api_track_exercise_community_solution_star_path, args: 3, method: :post
     guard_incorrect_token! :api_track_exercise_community_solution_star_path, args: 3, method: :delete
 
+    test "create 404s for a solution to a wip exercise" do
+      setup_user
+      exercise = create :practice_exercise, status: :wip
+      solution = create(:practice_solution, :published, exercise:)
+
+      post api_track_exercise_community_solution_star_path(
+        solution.track, solution.exercise, solution.user.handle
+      ), headers: @headers, as: :json
+
+      assert_response :not_found
+      assert_equal "exercise_not_found", response.parsed_body.dig("error", "type")
+      assert_equal 0, solution.reload.num_stars
+    end
+
     ##########
     # Create #
     ##########

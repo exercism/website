@@ -2,6 +2,7 @@ class API::Exercises::MakersController < API::BaseController
   skip_before_action :authenticate_user!
   before_action :authenticate_user
   before_action :use_exercise
+  before_action :guard_exercise_accessible!
 
   # TODO: (Optional) This needs test coverage
   def index

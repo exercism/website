@@ -32,5 +32,6 @@ class DonationsMailerTest < ActionMailer::TestCase
     assert_includes normalized, "View your donations"
     refute_includes email.html_part.body.to_s, "key="
     refute_includes email.text_part.body.to_s, "key="
+    assert_nil email["List-Unsubscribe"]
   end
 end

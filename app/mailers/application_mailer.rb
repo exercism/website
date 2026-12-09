@@ -84,6 +84,8 @@ class ApplicationMailer < ActionMailer::Base
   def mail_to_user(user, subject, from:, delivery_method_options:, **options)
     return unless user.may_receive_emails?
 
+    add_one_click_unsubscribe_headers!(user)
+
     begin
       @preview_text = render_to_string(template: "#{mailer_name}/#{action_name}", formats: [:text]). # rubocop:disable Style/StringConcatenation
         tr("\n", " ").squeeze(" ")[0, 150] + "..."
@@ -100,5 +102,15 @@ class ApplicationMailer < ActionMailer::Base
       delivery_method_options:,
       **options
     )
+  end
+
+  def add_one_click_unsubscribe_headers!(user)
+    return unless @unsubscribe_key
+
+    token = user.communication_preferences&.token
+    return if token.blank?
+
+    headers["List-Unsubscribe"] = "<#{api_unsubscribe_url(token:, key: @unsubscribe_key)}>"
+    headers["List-Unsubscribe-Post"] = "List-Unsubscribe=One-Click"
   end
 end

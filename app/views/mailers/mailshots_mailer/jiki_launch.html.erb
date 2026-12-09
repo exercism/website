@@ -605,7 +605,7 @@ div.preheader {
                                 <p style="margin-top: 0;margin-bottom: 20px;">You're receiving this because you've previously signed up to <%= link_to "Exercism", root_url, style: "color: #2E57E8; font-weight:500" %> (the <strong style="font-weight:500">free, not-for-profit programming education platform</strong>) and are subscribed to our update emails, where we let you know about new things on the site.</p>
                                 <p style="margin-top: 0;margin-bottom: 20px;">
                                   You can
-                                  <%= link_to "unsubscribe from this email", unsubscribe_url(token: @user.communication_preferences.token, key: @email_communication_preferences_key), style: "color: #2E57E8; font-weight:500" %>
+                                  <%= link_to "unsubscribe from this email", unsubscribe_url(token: @user.communication_preferences.token, key: @unsubscribe_key), style: "color: #2E57E8; font-weight:500" %>
                                   or
                                   <%= link_to "change your notification settings", unsubscribe_url(token: @user.communication_preferences.token), style: "color: #2E57E8; font-weight:500" %>
                                   to opt out of some or all emails.

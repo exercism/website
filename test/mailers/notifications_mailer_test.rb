@@ -115,7 +115,7 @@ class NotificationsMailerTest < ActionMailer::TestCase
     assert_equal "List-Unsubscribe=One-Click", email["List-Unsubscribe-Post"].value
   end
 
-  %w[onboarding_product onboarding_community onboarding_insiders].each do |type|
+  %w[joined_exercism onboarding_product onboarding_community onboarding_insiders].each do |type|
     test "#{type} offers an unsubscribe from onboarding emails" do
       user = create :user
       notification = "User::Notifications::#{type.camelize}Notification".constantize.create!(user:)
@@ -136,9 +136,9 @@ class NotificationsMailerTest < ActionMailer::TestCase
 
   test "adds no unsubscribe headers to emails without a preference" do
     user = create :user
-    notification = create(:joined_exercism_notification, user:)
+    notification = create(:eligible_for_insiders_notification, user:)
 
-    email = NotificationsMailer.with(notification:).joined_exercism
+    email = NotificationsMailer.with(notification:).eligible_for_insiders
     email.deliver_now
 
     assert_nil email["List-Unsubscribe"]

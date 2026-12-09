@@ -16,6 +16,8 @@ class Forum::Post::Create
       raise Forum::ThreadDeletedError if thread.deleted?
       raise Forum::ThreadClosedError unless thread.accepts_replies_from?(user)
 
+      # A new post can change who helped, so the thread is scored for reputation again.
+      thread.update_column(:reputation_awarded, false)
       thread.posts.create!(user:, content_markdown:, reply_to_post:, number: thread.last_post_number + 1)
     end
 

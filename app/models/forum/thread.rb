@@ -1,6 +1,7 @@
 # Inside the Forum namespace, Thread means this class. Use ::Thread for Ruby's.
 class Forum::Thread < ApplicationRecord
   PER_PAGE = 30
+  REPUTATION_WAIT = 7.days
 
   # Postgres keeps search_vector up to date for the search (see Forum::Thread::Search).
   # Leaving it out stops every query from loading it.
@@ -51,6 +52,12 @@ class Forum::Thread < ApplicationRecord
   scope :top_first, -> { order(likes_count: :desc, posts_count: :desc, id: :desc) }
   scope :resolved, -> { where.not(resolution_post_id: nil) }
   scope :unresolved, -> { where(resolution_post_id: nil) }
+  # The threads ready for Forum::Thread::AwardReputation: their answer is marked, or
+  # nobody has posted in them for a while.
+  scope :awaiting_reputation, lambda {
+    listed.where(reputation_awarded: false).
+      where("forum_threads.resolution_post_id IS NOT NULL OR forum_threads.last_posted_at < ?", REPUTATION_WAIT.ago)
+  }
 
   # The SQL for a thread that only its author and moderators can see: its opening
   # post is waiting for Jev, its author is disabled, or its author was in

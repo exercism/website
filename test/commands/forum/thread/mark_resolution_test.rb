@@ -33,4 +33,22 @@ class Forum::Thread::MarkResolutionTest < ActiveSupport::TestCase
 
     assert_raises(Forum::PostDeletedError) { Forum::Thread::MarkResolution.(thread, reply, thread.user) }
   end
+
+  test "marking, changing or unmarking the answer means the thread is scored for reputation again" do
+    thread = create :forum_thread, reputation_awarded: true
+    create(:forum_post, thread:)
+    reply = create(:forum_post, thread:)
+    other_reply = create(:forum_post, thread:)
+
+    Forum::Thread::MarkResolution.(thread, reply, thread.user)
+    refute thread.reload.reputation_awarded?
+
+    thread.update!(reputation_awarded: true)
+    Forum::Thread::MarkResolution.(thread, other_reply, thread.user)
+    refute thread.reload.reputation_awarded?
+
+    thread.update!(reputation_awarded: true)
+    Forum::Thread::UnmarkResolution.(thread)
+    refute thread.reload.reputation_awarded?
+  end
 end

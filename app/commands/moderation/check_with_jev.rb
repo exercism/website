@@ -26,8 +26,7 @@ class Moderation::CheckWithJev
     }
   }.freeze
 
-  # Raised when Jev does not answer in time or answers with an error.
-  class Unavailable < RuntimeError; end
+  Unavailable = Jev::Ask::Unavailable
 
   # Jev usually answers in about 0.2 seconds, and a mentor's first post waits for it.
   TIMEOUT_SECONDS = 2
@@ -69,30 +68,11 @@ class Moderation::CheckWithJev
 
   memoize
   def answers
-    JSON.parse(response.body).fetch("answers")
-  rescue JSON::ParserError, KeyError, TypeError => e
-    raise Unavailable, "Jev sent an answer we couldn't read: #{e.message}"
-  end
-
-  memoize
-  def response
-    RestClient::Request.execute(
-      method: :post,
-      url: Exercism.config.jev_api_url,
-      payload: request_body.to_json,
-      headers: { authorization: "Bearer #{Exercism.secrets.jev_api_key}", content_type: :json },
+    Jev::Ask.(
+      state,
+      QUESTIONS.transform_values { |question| { type: "noul", instructions: question[:text] } },
       timeout: TIMEOUT_SECONDS
     )
-  rescue RestClient::Exception, SystemCallError, SocketError => e
-    raise Unavailable, "Jev didn't answer: #{e.message}"
-  end
-
-  def request_body
-    {
-      model: Exercism.config.jev_model,
-      state:,
-      questions: QUESTIONS.transform_values { |question| { type: "noul", instructions: question[:text] } }
-    }
   end
 
   def context

@@ -33,4 +33,18 @@ class Solution::UpdateNumLocTest < ActiveSupport::TestCase
 
     assert_equal 0, solution.num_loc
   end
+
+  test "inside a transaction, waits for the lines of code count deferred with it" do
+    solution = create :concept_solution
+    create :iteration, solution:, num_loc: nil
+
+    ActiveRecord::Base.transaction do
+      assert_no_enqueued_jobs(only: MandateJob) { Solution::UpdateNumLoc.(solution) }
+    end
+
+    count_job, update_job = enqueued_jobs.select { |job| job["job_class"] == "MandateJob" }.last(2)
+    assert_equal Iteration::CountLinesOfCode.name, count_job["arguments"].first
+    assert_equal Solution::UpdateNumLoc.name, update_job["arguments"].first
+    assert_equal count_job["job_id"], update_job["arguments"].last["prereq_jobs"].first["job_id"]
+  end
 end

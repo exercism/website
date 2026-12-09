@@ -48,15 +48,24 @@ class MandateJob < ApplicationJob
     return unless prereq_jobs.present?
 
     prereq_jobs.each do |job|
-      jid = job[:job_id]
+      id = job[:job_id]
 
       # If the job is either in its queue, or in the retry queue
       # then we raise an exception to abort the job and retry later.
-      if Sidekiq::Queue.new(job[:queue_name]).find_job(jid) ||
-         Sidekiq::RetrySet.new.find_job(jid)
-        raise PreqJobNotFinishedError, jid
-      end
+      raise PreqJobNotFinishedError, id if __job_pending__?(id, job[:queue_name])
     end
+  end
+
+  # defer identifies each prerequisite by its Active Job id, because a job deferred
+  # inside a transaction has no Sidekiq jid until the transaction commits.
+  # Jobs queued by older code identify their prerequisites by Sidekiq jid, so we match both.
+  def __job_pending__?(id, queue_name)
+    matches = lambda do |record|
+      record.jid == id || (record.args.first.is_a?(Hash) && record.args.first["job_id"] == id)
+    end
+
+    Sidekiq::Queue.new(queue_name).any?(&matches) ||
+      Sidekiq::RetrySet.new.scan(id).any?(&matches)
   end
 end
 
@@ -74,23 +83,28 @@ module Mandate
       end
     end
 
+    # A defer made inside a transaction waits until the outermost transaction
+    # commits, so the job always finds the data it was deferred for.
+    # If the transaction rolls back, the job is never queued.
+    #
+    # This returns the job straight away, before it is queued. Its job_id is set,
+    # so it can be passed to another defer as one of its prereq_jobs.
     def defer(*args, wait: nil, **kwargs)
       # We need to convert the jobs to a hash before we serialize as there's no serialization
-      # format for a job. We do this here to avoid cluttering the codebase with this logic.
-      if (prereqs = kwargs.delete(:prereq_jobs))
-        prereqs.map! do |job|
+      # format for a job. We do this here to avoid cluttering the codebase with this logic.
+      if (prereqs = kwargs.delete(:prereq_jobs)).present?
+        kwargs[:prereq_jobs] = prereqs.map do |job|
           {
-            job_id: job.provider_job_id,
+            job_id: job.job_id,
             queue_name: job.queue_name
           }
         end
-        kwargs[:prereq_jobs] = prereqs if prereqs.present?
       end
 
-      MandateJob.set(
-        queue: active_job_queue,
-        wait:
-      ).perform_later(self.name, *args, **kwargs)
+      MandateJob.new(self.name, *args, **kwargs).tap do |job|
+        job.set(queue: active_job_queue)
+        ActiveRecord.after_all_transactions_commit { job.enqueue(wait:) }
+      end
     end
   end
 

@@ -1,11 +1,10 @@
 # A deleted reply stays in its place as a placeholder. Only moderators get what it
 # said, and who wrote it. Others get a placeholder in place of a post that is
 # pending moderation, and a deleted one in place of a disabled author's post (see
-# Moderatable#moderation_visibility_for). The placeholder says whether the post
-# is flagged, because others see a flagged post as being checked. Authors and
-# moderators get the post with its moderation state, so the page can say why
-# others don't see it. Moderators also get a post's open review item, so they
-# can approve or delete a reported post that others still see as normal.
+# Moderatable#moderation_visibility_for). Authors and moderators get the post
+# with its moderation state, so the page can say why others don't see it.
+# Moderators also get a post's open review item, so they can approve or delete
+# a reported post that others still see as normal.
 #
 # To serialize many posts, pass review_item_ids from Forum::Post::RetrieveReviewItemIds,
 # so the items are found in one query.
@@ -32,7 +31,6 @@ class Forum::SerializePost
       edited_at: post.edited_at&.iso8601,
       is_deleted: post.deleted?,
       is_being_checked: false,
-      is_flagged: false,
       moderation:
     }
   end
@@ -54,7 +52,6 @@ class Forum::SerializePost
       edited_at: nil,
       is_deleted: hidden?,
       is_being_checked: !hidden?,
-      is_flagged: !hidden? && post.moderation_flagged?,
       moderation: nil
     }
   end
@@ -68,7 +65,8 @@ class Forum::SerializePost
   def visibility = post.moderation_visibility_for(viewer)
 
   # Why others don't see the post as normal, for its author and moderators. A
-  # moderator also gets the open review item for a flagged post, to approve or reject it.
+  # moderator also gets the open review item of a flagged post, or of a post by an
+  # author in purgatory, to approve or reject it.
   # If someone reported a trusted author's post, others still see it as normal, and
   # only moderators get it, as reported, with its review item.
   def moderation
@@ -89,7 +87,7 @@ class Forum::SerializePost
   end
 
   def review_item_id
-    return nil unless moderation_state.in?(%w[flagged reported])
+    return nil unless moderation_state.in?(%w[flagged author_in_purgatory reported])
 
     open_review_item_id
   end

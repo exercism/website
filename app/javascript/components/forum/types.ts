@@ -112,11 +112,9 @@ export interface ForumPost {
   // Everyone but moderators gets a deleted post as a placeholder, with no author
   // or content.
   isDeleted: boolean
-  // Others see the post as pending moderation: it is flagged, or its author is in
+  // Others see the post as being checked: it is flagged, or its author is in
   // purgatory. They get no author or content.
   isBeingChecked: boolean
-  // On a placeholder for a post being checked: whether the post was flagged.
-  isFlagged: boolean
   // Why others don't see the post as normal, or, for moderators, that someone
   // reported it. Only its author and moderators get it.
   moderation: PostModeration | null
@@ -125,7 +123,7 @@ export interface ForumPost {
 export interface PostModeration {
   // awaiting_check: only the author and moderators see it until Jev has checked it.
   // flagged: others see it as being checked.
-  // author_in_purgatory: others see it as pending moderation.
+  // author_in_purgatory: others see it as being checked.
   // author_disabled: others see it as deleted.
   // reported: someone reported a trusted author's post. Others see it as
   // normal, and only moderators get this state.
@@ -135,8 +133,9 @@ export interface PostModeration {
     | 'author_in_purgatory'
     | 'author_disabled'
     | 'reported'
-  // The open review item for a flagged or reported post, for moderators to
-  // approve or delete it.
+  // The post's open review item, for moderators to approve or delete it. A post
+  // by an author in purgatory usually has none, because the report is about the
+  // author.
   reviewItemId: number | null
 }
 

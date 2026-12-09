@@ -183,7 +183,7 @@ The forum's PRs are merged into this branch. Each one adds what needs checking b
 
 ## Moving posts
 
-- As a moderator, open a thread with a few replies, click Move posts in the moderators' box (`components/forum/thread/ModeratorControls.tsx`), choose two replies (`components/forum/post/Post.tsx`) and move them to a new thread in `MovePostsModal` (`components/forum/thread/MovePostsModal.tsx`). The browser should open the new thread, with the first chosen reply as its opening post and its author as the thread's author. Go back to the old thread: the remaining posts should be numbered 1, 2, 3 with no gaps, and its post count and last poster should be right.
+- As a moderator, open a thread with a few replies, click Move posts in the moderators' box (`components/forum/thread/ModeratorControls.tsx`), choose two replies (`components/forum/post/Post.tsx`) and move them to a new thread in `MovePostsModal` (`components/forum/thread/MovePostsModal.tsx`). The browser should open the new thread, with the first chosen reply as its opening post and its author as the thread's author. Go back to the old thread: the remaining posts should keep their numbers, with gaps where the moved posts were, and its post count and last poster should be right.
 - Move a reply that has likes and an edit history to an existing thread, found by searching in the modal. The browser should scroll to it at the end of that thread, and it should keep its likes and its edit history (`components/forum/post/PostEditedNote.tsx`).
 - Mark a reply as the answer, then move it. The old thread should show as unsolved.
 - While choosing, a deleted reply and a flagged reply should have no "Move this post" checkbox, and the opening post should say it can't move.

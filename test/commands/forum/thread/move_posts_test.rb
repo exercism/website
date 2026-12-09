@@ -14,7 +14,7 @@ class Forum::Thread::MovePostsTest < ActiveSupport::TestCase
   test "moves posts to a new thread, which the first of them starts" do
     destination = Forum::Thread.new(title: "A thread of its own", category: Forum::Category.find(:programming))
 
-    moved = Forum::Thread::MovePosts.(@source, [@second.id, @first.id], destination)
+    moved = Forum::Thread::MovePosts.([@second.id, @first.id], @source, destination)
 
     assert moved.persisted?
     assert_equal ["A thread of its own", :programming, @first.user], [moved.title, moved.category.key.to_sym, moved.user]
@@ -23,16 +23,16 @@ class Forum::Thread::MovePostsTest < ActiveSupport::TestCase
     assert_equal [2, @second.user, @second.created_at.to_i], [moved.posts_count, moved.last_post_user, moved.last_posted_at.to_i]
   end
 
-  test "moves posts to the end of an existing thread, and numbers the rest again" do
+  test "moves posts to the end of an existing thread, and the rest keep their numbers" do
     destination = create :forum_thread
     create :forum_post, thread: destination, created_at: 1.hour.ago
     create :forum_post, thread: destination, created_at: 1.minute.ago, deleted_at: Time.current
 
-    Forum::Thread::MovePosts.(@source, [@first.id, @second.id], destination)
+    Forum::Thread::MovePosts.([@first.id, @second.id], @source, destination)
 
     assert_equal [1, 2, 3, 4], destination.posts.pluck(:number)
     assert_equal [@first.id, @second.id], destination.posts.where(number: [3, 4]).pluck(:id)
-    assert_equal [[@opening.id, 1], [@kept.id, 2], [@last.id, 3]], @source.posts.pluck(:id, :number)
+    assert_equal [[@opening.id, 1], [@kept.id, 3], [@last.id, 5]], @source.posts.pluck(:id, :number)
   end
 
   test "works out both threads' counts and last posters" do
@@ -42,7 +42,7 @@ class Forum::Thread::MovePostsTest < ActiveSupport::TestCase
     Forum::Post::Like.(@last, create(:user))
     Forum::Post::Like.(@kept, create(:user))
 
-    Forum::Thread::MovePosts.(@source, [@last.id], destination)
+    Forum::Thread::MovePosts.([@last.id], @source, destination)
     perform_enqueued_jobs
 
     @source.reload
@@ -60,7 +60,7 @@ class Forum::Thread::MovePostsTest < ActiveSupport::TestCase
     destination = create :forum_thread
     create(:forum_post, thread: destination)
 
-    Forum::Thread::MovePosts.(@source, [@first.id], destination)
+    Forum::Thread::MovePosts.([@first.id], @source, destination)
 
     @first.reload
     assert_equal destination, @first.thread
@@ -72,7 +72,7 @@ class Forum::Thread::MovePostsTest < ActiveSupport::TestCase
     Forum::Thread::MarkResolution.(@source, @second, @source.user)
     destination = Forum::Thread.new(title: "A thread of its own", category: @source.category)
 
-    Forum::Thread::MovePosts.(@source, [@second.id], destination)
+    Forum::Thread::MovePosts.([@second.id], @source, destination)
 
     refute @source.reload.resolved?
   end
@@ -81,7 +81,7 @@ class Forum::Thread::MovePostsTest < ActiveSupport::TestCase
     Forum::Thread::MarkResolution.(@source, @kept, @source.user)
     destination = Forum::Thread.new(title: "A thread of its own", category: @source.category)
 
-    Forum::Thread::MovePosts.(@source, [@second.id], destination)
+    Forum::Thread::MovePosts.([@second.id], @source, destination)
 
     assert_equal @kept, @source.reload.resolution_post
   end
@@ -90,7 +90,7 @@ class Forum::Thread::MovePostsTest < ActiveSupport::TestCase
     destination = create :forum_thread
 
     assert_raises(Forum::OpeningPostNotMovableError) do
-      Forum::Thread::MovePosts.(@source, [@opening.id, @first.id], destination)
+      Forum::Thread::MovePosts.([@opening.id, @first.id], @source, destination)
     end
     assert_equal @source, @first.reload.thread
   end
@@ -99,8 +99,8 @@ class Forum::Thread::MovePostsTest < ActiveSupport::TestCase
     destination = create :forum_thread
     other = create :forum_post
 
-    assert_raises(Forum::PostNotInThreadError) { Forum::Thread::MovePosts.(@source, [@first.id, other.id], destination) }
-    assert_raises(Forum::PostNotInThreadError) { Forum::Thread::MovePosts.(@source, [], destination) }
+    assert_raises(Forum::PostNotInThreadError) { Forum::Thread::MovePosts.([@first.id, other.id], @source, destination) }
+    assert_raises(Forum::PostNotInThreadError) { Forum::Thread::MovePosts.([], @source, destination) }
   end
 
   test "refuses deleted posts and posts being checked" do
@@ -108,21 +108,21 @@ class Forum::Thread::MovePostsTest < ActiveSupport::TestCase
     @first.update!(deleted_at: Time.current)
     @second.update!(moderation_status: :flagged)
 
-    assert_raises(Forum::PostDeletedError) { Forum::Thread::MovePosts.(@source, [@first.id], destination) }
-    assert_raises(Forum::PostPendingModerationError) { Forum::Thread::MovePosts.(@source, [@second.id], destination) }
+    assert_raises(Forum::PostDeletedError) { Forum::Thread::MovePosts.([@first.id], @source, destination) }
+    assert_raises(Forum::PostPendingModerationError) { Forum::Thread::MovePosts.([@second.id], @source, destination) }
   end
 
   test "refuses the same thread and a deleted destination" do
-    assert_raises(Forum::MoveToSameThreadError) { Forum::Thread::MovePosts.(@source, [@first.id], @source) }
+    assert_raises(Forum::MoveToSameThreadError) { Forum::Thread::MovePosts.([@first.id], @source, @source) }
 
     deleted = create :forum_thread, deleted_at: Time.current
-    assert_raises(Forum::ThreadDeletedError) { Forum::Thread::MovePosts.(@source, [@first.id], deleted) }
+    assert_raises(Forum::ThreadDeletedError) { Forum::Thread::MovePosts.([@first.id], @source, deleted) }
   end
 
   test "a new thread with no title is not created, and nothing moves" do
     destination = Forum::Thread.new(title: "", category: @source.category)
 
-    assert_raises(ActiveRecord::RecordInvalid) { Forum::Thread::MovePosts.(@source, [@first.id], destination) }
+    assert_raises(ActiveRecord::RecordInvalid) { Forum::Thread::MovePosts.([@first.id], @source, destination) }
     assert_equal [@source, 2], [@first.reload.thread, @first.number]
   end
 end

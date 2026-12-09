@@ -11,18 +11,18 @@ class API::Forum::Threads::MovesController < API::Forum::BaseController
   rescue_from ::Forum::MoveToSameThreadError, with: -> { render_400(:forum_move_to_same_thread) }
 
   def create
-    destination = find_destination
+    to_thread = find_to_thread
     return if performed?
 
-    destination = ::Forum::Thread::MovePosts.(@thread, post_ids, destination)
-    render json: { thread: ::Forum::SerializeThread.(destination), post_number: first_moved_number(destination) }
+    to_thread = ::Forum::Thread::MovePosts.(post_ids, @thread, to_thread)
+    render json: { thread: ::Forum::SerializeThread.(to_thread), post_number: first_moved_number(to_thread) }
   end
 
   private
   def post_ids = Array(params[:post_ids]).map(&:to_i)
   def to = params[:to].is_a?(ActionController::Parameters) ? params[:to] : ActionController::Parameters.new
 
-  def find_destination
+  def find_to_thread
     return find_thread if to.key?(:thread_id)
 
     category = ::Forum::Category.find_by(key: to[:category_id])
@@ -36,5 +36,5 @@ class API::Forum::Threads::MovesController < API::Forum::BaseController
     thread&.visible_to?(current_user) ? thread : render_404(:forum_thread_not_found)
   end
 
-  def first_moved_number(destination) = destination.posts.where(id: post_ids).minimum(:number)
+  def first_moved_number(to_thread) = to_thread.posts.where(id: post_ids).minimum(:number)
 end

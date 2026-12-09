@@ -12,6 +12,10 @@ The forum's PRs are merged into this branch. Each one adds what needs checking b
 
 ## Spellcheck
 
+- Open a new thread or reply (`app/javascript/components/forum/composer/CodeMirrorEditor.tsx`) in Chrome, Safari and Firefox. Type a misspelled word such as "teh wrold" and check that the browser underlines it and offers corrections on right-click.
+- Type a misspelled word inside `inline code` and inside a fenced code block. Check that it has no underline. Words in normal text around it should still be underlined.
+- Add a code block to an existing draft, then edit above it. Check that the underlines stay off in the code as the text moves.
+
 ## The r/forum redirect
 
 - Visit `/r/forum` and check that it redirects to `/forum` on the same site (the forum's thread list, `app/javascript/pages/Forum/Threads/Index.tsx`), not to the old Discourse forum.

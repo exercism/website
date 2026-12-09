@@ -44,7 +44,8 @@ export default function ThemeToggleButton({
             readOnly
             checked={
               explicitTheme === 'theme-dark' ||
-              explicitTheme === 'theme-accessibility-dark'
+              explicitTheme === 'theme-accessibility-dark' ||
+              explicitTheme === 'theme-matrix'
             }
           />
           <span className="slider round" />

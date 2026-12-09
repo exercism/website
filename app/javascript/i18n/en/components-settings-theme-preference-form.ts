@@ -11,4 +11,5 @@ export default {
   'themeButton.themes.system': 'System',
   'themeButton.themes.sepia': 'Low Contrast',
   'themeButton.themes.accessibility-dark': 'Accessibility dark',
+  'themeButton.themes.matrix': 'Matrix',
 }

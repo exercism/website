@@ -8,6 +8,7 @@ import { useAppTranslation } from '@/i18n/useAppTranslation'
 const THEMES = [
   { label: 'Light', value: Themes.LIGHT },
   { label: 'Dark', value: Themes.DARK },
+  { label: 'Matrix', value: Themes.MATRIX },
 ]
 
 const KEYBINDINGS = [

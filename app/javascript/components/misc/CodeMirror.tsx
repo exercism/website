@@ -12,6 +12,7 @@ import { oneDark } from '@codemirror/theme-one-dark'
 import { Keybindings, Themes } from '../editor/types'
 import { loadLanguage, loadedLanguage } from './CodeMirror/languages'
 import { newlineAfterCompletedWord } from './CodeMirror/enterKeymap'
+import { matrix } from './CodeMirror/matrixTheme'
 import {
   a11yExitPrompts,
   a11yTabBindingPanel,
@@ -31,6 +32,17 @@ const tabCaptureCompartment = new Compartment()
 const keymapCompartment = new Compartment()
 const readonlyCompartment = new Compartment()
 const a11yExitPromptsCompartment = new Compartment()
+
+function themeExtension(theme: Themes) {
+  switch (theme) {
+    case Themes.LIGHT:
+      return syntaxHighlighting(defaultHighlightStyle)
+    case Themes.MATRIX:
+      return matrix
+    default:
+      return oneDark
+  }
+}
 
 export type Handler = {
   setValue: (value: string) => void
@@ -150,11 +162,7 @@ export default function CodeMirror({
           ),
           indentUnit.of(indent),
           EditorState.tabSize.of(tabSize),
-          themeCompartment.of(
-            theme !== Themes.LIGHT
-              ? oneDark
-              : syntaxHighlighting(defaultHighlightStyle)
-          ),
+          themeCompartment.of(themeExtension(theme)),
           wrapCompartment.of(wrap ? EditorView.lineWrapping : []),
           readonlyCompartment.of([EditorView.editable.of(!readonly)]),
           ...(direction === 'ltr'
@@ -197,11 +205,7 @@ export default function CodeMirror({
     }
 
     viewRef.current.dispatch({
-      effects: themeCompartment.reconfigure(
-        theme !== Themes.LIGHT
-          ? oneDark
-          : syntaxHighlighting(defaultHighlightStyle)
-      ),
+      effects: themeCompartment.reconfigure(themeExtension(theme)),
     })
   }, [theme])
 

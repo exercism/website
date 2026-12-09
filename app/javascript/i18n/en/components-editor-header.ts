@@ -6,6 +6,7 @@ export default {
   'settings.tabMode': 'Tab mode',
   'settings.light': 'Light',
   'settings.dark': 'Dark',
+  'settings.matrix': 'Matrix',
   'settings.default': 'Default',
   'settings.on': 'On',
   'settings.off': 'Off',

@@ -19,6 +19,15 @@ const darkColors = {
   colorBackground: '#211D2F',
 }
 
+const matrixColors = {
+  colorPrimary: '#00FF41',
+  colorText: '#E6FFEC',
+  colorBackground: '#030604',
+  colorTextPlaceholder: '#6A9A77',
+}
+
+const COLORS = { light: lightColors, dark: darkColors, matrix: matrixColors }
+
 export const appearance: BaseStripeElementsOptions['appearance'] = {
   theme: 'stripe',
   variables: {
@@ -51,10 +60,7 @@ export const ExercismStripeElements = ({
       setup_future_usage: mode === 'subscription' ? 'off_session' : null,
       appearance: {
         ...appearance,
-        variables:
-          theme === 'light'
-            ? { ...lightColors, ...appearance.variables }
-            : { ...darkColors, ...appearance.variables },
+        variables: { ...appearance.variables, ...COLORS[theme] },
       },
       fonts: [
         {

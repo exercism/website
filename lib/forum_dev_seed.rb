@@ -64,7 +64,7 @@ class ForumDevSeed
   def clear!
     clear_moderation!
     # Their posts are about to go, and a notification can't load without its post.
-    User::Notifications::ForumPostNotification.delete_all
+    User::Notification.where(type: User::Notifications::AboutForumPost::TYPES).delete_all
     forum_image_references = UploadedImage::Reference.where(referencer_type: [Forum::Post.name, Forum::Draft.name])
     forum_image_ids = forum_image_references.pluck(:uploaded_image_id)
     forum_image_references.delete_all

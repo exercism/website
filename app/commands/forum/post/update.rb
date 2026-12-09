@@ -1,4 +1,5 @@
 # Edits a post's content and keeps the version it replaces as a revision.
+# People it mentions for the first time hear about it.
 class Forum::Post::Update
   include Mandate
 
@@ -9,6 +10,7 @@ class Forum::Post::Update
 
     Moderation::Moderate.(post, edited: true)
     post.copy_remote_images_later
+    Forum::Post::NotifyMentionedUsers.defer(post)
     post
   end
 

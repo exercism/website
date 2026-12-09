@@ -20,10 +20,10 @@ class Forum::Thread::UpdateReading
 
   private
   # Someone reading the thread has seen what its notifications are about, so
-  # the next post in it can notify them again (see Forum::Post::NotifyWatchers).
+  # the next post in it can notify them again (see Forum::Post::NotifyThreadWatchers).
   # Pending notifications are marked too, so their emails don't go.
   def mark_notifications_read!
-    User::Notification::MarkRelevantAsRead.(user, User::Notifications::ForumPostNotification.path_for(thread))
+    User::Notification::MarkRelevantAsRead.(user, User::Notifications::AboutForumPost.path_for(thread))
   end
 
   def number = post_number.to_i.clamp(0, thread.last_post_number)

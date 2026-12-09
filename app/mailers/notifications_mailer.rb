@@ -343,31 +343,47 @@ class NotificationsMailer < ApplicationMailer
     transactional_mail(@user, subject)
   end
 
-  # A new post or thread in a thread or category the user watches. The
-  # Unwatch link opens the thread, which asks the reader to confirm. It works
-  # without signing in, because its token says who and what (see
-  # Forum::UnwatchToken).
+  # The Unwatch link opens the thread, which asks the reader to confirm. It
+  # works without signing in, because its token says who and what (see
+  # Forum::UnwatchToken). For a new thread, it offers to stop watching the
+  # category.
+  def forum_thread
+    notification = params[:notification]
+    @watched_category = notification.watched_category
+    forum_mail(notification, unwatch_token: Forum::UnwatchToken.generate(notification.user, notification.thread,
+      @watched_category))
+  end
+
   def forum_post
     notification = params[:notification]
-    @user = notification.user
-    @post = notification.post
-    @thread = @post.thread
-    @watched_category = notification.watched_category
-    @view_url = notification.url
-    @unwatch_url = forum_thread_url(@thread.slug, @thread,
-      unwatch: Forum::UnwatchToken.generate(@user, @thread, @watched_category))
-    @excerpt = CGI.unescapeHTML(ActionController::Base.helpers.strip_tags(@post.content_html)).squish.truncate(400)
-
-    kind = @post.number == 1 ? :new_thread : :new_post
-    @title = t(".#{kind}.title")
-    subject = t(".#{kind}.subject", thread_title: @thread.title, category_name: @thread.category.name)
-    @unsubscribe_key = :email_on_forum_post_notification
-    transactional_mail(@user, subject)
+    forum_mail(notification, unwatch_token: Forum::UnwatchToken.generate(notification.user, notification.thread, nil))
   end
+
+  # Someone mentioned may not watch the thread, so there is nothing to unwatch.
+  def forum_mention = forum_mail(params[:notification], unwatch_token: nil)
 
   def setup_advert!
     @advert = Partner::Advert.for_track(@track)
   end
 
   def mentoring_subject(key, **) = "#{MENTORING_SUBJECT_PREFIX} #{t(key, **)}"
+
+  private
+  def forum_mail(notification, unwatch_token:)
+    @user = notification.user
+    post = notification.post
+    thread = post.thread
+    @i18n_params = notification.i18n_params
+    # What the _forum_email partial shows.
+    @forum_email = {
+      intro: t(".intro", **@i18n_params),
+      excerpt: CGI.unescapeHTML(ActionController::Base.helpers.strip_tags(post.content_html)).squish.truncate(400),
+      view_url: notification.url,
+      unwatch_url: unwatch_token && forum_thread_url(thread.slug, thread, unwatch: unwatch_token)
+    }
+
+    @title = t(".title")
+    @unsubscribe_key = notification.email_communication_preferences_key.to_sym
+    transactional_mail(@user, t(".subject", **@i18n_params))
+  end
 end

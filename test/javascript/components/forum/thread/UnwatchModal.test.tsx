@@ -56,7 +56,6 @@ describe('UnwatchModal', () => {
     expect(
       screen.getByRole('heading', { name: 'Stop emails about this thread?' })
     ).toBeInTheDocument()
-    expect(screen.queryByRole('checkbox')).not.toBeInTheDocument()
     expect(unwatchThreadWithToken).not.toHaveBeenCalled()
 
     fireEvent.click(screen.getByRole('button', { name: 'Unwatch' }))
@@ -78,19 +77,26 @@ describe('UnwatchModal', () => {
     })
   })
 
-  it('also stops watching the category if the reader ticks it', async () => {
+  it('offers to stop watching the category for an email about a new thread', async () => {
     const category = { id: 'programming', name: 'Programming' }
     render(<UnwatchModal threadId={7} unwatch={valid({ category })} />)
 
-    fireEvent.click(screen.getByLabelText('Also stop watching Programming'))
+    expect(
+      screen.getByRole('heading', {
+        name: 'Stop emails about new threads in “Programming”?',
+      })
+    ).toBeInTheDocument()
+
     fireEvent.click(screen.getByRole('button', { name: 'Unwatch' }))
 
     await waitFor(() =>
       expect(toast.success).toHaveBeenCalledWith(
-        "You won't get any more emails about this thread or Programming."
+        "You won't get any more emails about new threads in “Programming”."
       )
     )
     expect(unwatchCategoryWithToken).toHaveBeenCalledWith('programming', 'tok')
+    expect(unwatchThreadWithToken).not.toHaveBeenCalled()
+    expect(mockThreadPage.watchChanged).not.toHaveBeenCalled()
   })
 
   it('leaves the watch button of someone else who is signed in', async () => {

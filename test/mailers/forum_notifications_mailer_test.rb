@@ -1,0 +1,83 @@
+require "test_helper"
+
+class ForumNotificationsMailerTest < ActionMailer::TestCase
+  test "a new post in a watched thread" do
+    user = create :user
+    author = create :user, handle: "alice"
+    thread = create :forum_thread, title: "Loops in Ruby?"
+    post = create(:forum_post, thread:, user: author, number: 2, content_markdown: "Try **each** & see")
+    notification = create(:forum_post_notification, user:, params: { post: }, status: :unread)
+
+    email = NotificationsMailer.with(notification:).forum_post
+
+    assert_equal [user.email], email.to
+    assert_equal "New post in “Loops in Ruby?”", email.subject
+    html = email.html_part.body.to_s
+    assert_includes html, "alice posted in “Loops in Ruby?”"
+    assert_includes html, "Try each &amp; see"
+    assert_includes html, "View thread"
+    assert_includes html, notification.url.gsub("&", "&amp;")
+    assert_includes html, "You&#39;re getting this email because you watch this thread."
+    assert_includes html, "we&#39;ll wait until you&#39;ve read the thread"
+    assert_includes html, "key=email_on_forum_post_notification"
+    assert_includes email.text_part.body.to_s, "Unwatch: http"
+
+    read = Forum::UnwatchToken.read(unwatch_token(html))
+    assert_equal [user, thread, nil], [read.user, read.thread, read.category]
+    assert_equal Exercism::Routes.forum_thread_path(thread.slug, thread), URI(unwatch_url(html)).path
+  end
+
+  test "a new thread in a watched category" do
+    user = create :user
+    author = create :user, handle: "alice"
+    category = Forum::Category.find(:support_questions)
+    thread = create(:forum_thread, title: "Hello?", category:)
+    post = create(:forum_post, thread:, user: author, number: 1)
+    notification = create(:forum_thread_notification, user:, params: { post:, watched_category_key: "support" },
+      status: :unread)
+
+    email = NotificationsMailer.with(notification:).forum_thread
+
+    assert_equal "alice started “Hello?” in “Questions”", email.subject
+    html = email.html_part.body.to_s
+    assert_includes html, "alice started “Hello?” in “Questions”"
+    assert_includes html, "because you watch “Bugs, problems and questions” on the forum."
+    assert_includes html, "key=email_on_forum_thread_notification"
+    assert_equal Forum::Category.find(:support), Forum::UnwatchToken.read(unwatch_token(html)).category
+  end
+
+  test "a mention" do
+    user = create :user
+    author = create :user, handle: "alice"
+    thread = create :forum_thread, title: "Loops in Ruby"
+    post = create(:forum_post, thread:, user: author, number: 2)
+    notification = create(:forum_mention_notification, user:, params: { post: }, status: :unread)
+
+    email = NotificationsMailer.with(notification:).forum_mention
+
+    assert_equal "alice mentioned you in “Loops in Ruby”", email.subject
+    html = email.html_part.body.to_s
+    assert_includes html, "View thread"
+    assert_includes html, "because alice mentioned you on the forum."
+    assert_includes html, "key=email_on_forum_mention_notification"
+    refute_includes html, "unwatch="
+    refute_includes email.text_part.body.to_s, "Unwatch"
+  end
+
+  test "the unwatch link keeps the person's locale" do
+    with_published_translations(hu: { backend: {} }) do
+      user = create(:user).tap { |u| u.update!(locale: "hu") }
+      thread = create :forum_thread
+      post = create(:forum_post, thread:, number: 2)
+      notification = create(:forum_post_notification, user:, params: { post: }, status: :unread)
+
+      html = NotificationsMailer.with(notification:).forum_post.html_part.body.to_s
+
+      assert_includes html, "https://test.exercism.org/hu/forum/t/#{thread.slug}/#{thread.id}?unwatch="
+    end
+  end
+
+  private
+  def unwatch_url(html) = html[/href="([^"]+\?unwatch=[^"]*)"/, 1].gsub("&amp;", "&")
+  def unwatch_token(html) = Rack::Utils.parse_query(URI(unwatch_url(html)).query)["unwatch"]
+end

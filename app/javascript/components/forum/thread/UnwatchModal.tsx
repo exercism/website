@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react'
+import React, { useEffect } from 'react'
 import { router } from '@inertiajs/react'
 import toast from 'react-hot-toast'
 import type { ThreadUnwatch } from '@/components/forum/types'
@@ -13,7 +13,6 @@ import { useHydrated } from '@/inertia/useHydrated'
 import { useAppTranslation } from '@/i18n/useAppTranslation'
 import { PostDialog } from '../common/PostDialog'
 import { EyeClosedIcon } from '../icons'
-import styles from './UnwatchModal.module.css'
 
 // Opens when the reader follows the Unwatch link in a forum email. Opening the
 // link changes nothing, so a mail scanner that follows it unwatches nobody.
@@ -32,7 +31,6 @@ export function UnwatchModal({
   const viewer = useViewer()
   const threadPage = useThreadPageUpdates()
   const { busy, run } = useForumWrite()
-  const [alsoCategory, setAlsoCategory] = useState(false)
 
   useEffect(() => {
     if (!unwatch.isValid) {
@@ -45,22 +43,24 @@ export function UnwatchModal({
     return null
   }
   const { token, category } = unwatch
+  const categoryName = category?.name
 
+  // An email about a new thread came from a category the person watches, so
+  // the modal offers to stop watching the category. Any other email came
+  // from the thread.
   const confirm = () =>
     run(async () => {
-      const result = await unwatchThreadWithToken(threadId, token)
-      if (category && alsoCategory) {
+      if (category) {
         await unwatchCategoryWithToken(category.id, token)
+        toast.success(t('category.unwatched', { categoryName }))
+      } else {
+        const result = await unwatchThreadWithToken(threadId, token)
+        // If someone else is signed in, their own watch button stays as it is.
+        if (unwatch.isViewer || !viewer) {
+          threadPage.watchChanged(threadId, result)
+        }
+        toast.success(t('thread.unwatched'))
       }
-      // If someone else is signed in, their own watch button stays as it is.
-      if (unwatch.isViewer || !viewer) {
-        threadPage.watchChanged(threadId, result)
-      }
-      toast.success(
-        category && alsoCategory
-          ? t('unwatchedBoth', { categoryName: category.name })
-          : t('unwatchedThread')
-      )
       forgetUnwatch()
     }, t('failed'))
 
@@ -69,8 +69,14 @@ export function UnwatchModal({
       open={hydrated}
       icon={<EyeClosedIcon />}
       tone="amber"
-      title={t('title')}
-      description={t('description')}
+      title={
+        category ? t('category.title', { categoryName }) : t('thread.title')
+      }
+      description={
+        category
+          ? t('category.description', { categoryName })
+          : t('thread.description')
+      }
       cancelLabel={t('keepWatching')}
       onClose={forgetUnwatch}
       button={
@@ -83,18 +89,7 @@ export function UnwatchModal({
           {t('unwatch')}
         </button>
       }
-    >
-      {category && (
-        <label className={styles.category}>
-          <input
-            type="checkbox"
-            checked={alsoCategory}
-            onChange={(event) => setAlsoCategory(event.target.checked)}
-          />
-          {t('alsoCategory', { categoryName: category.name })}
-        </label>
-      )}
-    </PostDialog>
+    />
   )
 }
 

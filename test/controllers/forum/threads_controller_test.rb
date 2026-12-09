@@ -237,18 +237,15 @@ class Forum::ThreadsControllerTest < ActionDispatch::IntegrationTest
     assert inertia.props[:unwatch][:isViewer]
   end
 
-  test "an unwatch link offers the category while the person still watches it" do
+  test "an unwatch link from a new-thread email offers the category" do
     thread = create :forum_thread
     category_watch = create(:forum_category_watch, category: thread.category)
     token = Forum::UnwatchToken.generate(category_watch.user, thread, thread.category)
 
     get forum_thread_path(thread.slug, thread, unwatch: token)
-    assert_equal({ "id" => thread.category.key, "name" => thread.category.name }, inertia.props[:unwatch][:category])
 
-    category_watch.destroy!
-    get forum_thread_path(thread.slug, thread, unwatch: token)
-    assert inertia.props[:unwatch][:isValid]
-    assert_nil inertia.props[:unwatch][:category]
+    assert_equal({ "id" => thread.category.key, "name" => thread.category.name }, inertia.props[:unwatch][:category])
+    assert category_watch.reload
   end
 
   test "a bad unwatch token, or one for another thread, is not valid" do

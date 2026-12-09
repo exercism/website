@@ -1,6 +1,6 @@
 # The token in a forum email's Unwatch link. It says who the email went to, the
-# thread, and the category if the email came from a watched category, so the
-# link works without signing in. It is signed with the app's secret, so nobody
+# thread, and the category if the email was about a new thread in a category
+# they watch, so the link works without signing in. It is signed with the app's secret, so nobody
 # can make one for someone else, and it doesn't expire, like the
 # communication preferences' unsubscribe token.
 class Forum::UnwatchToken
@@ -32,6 +32,4 @@ class Forum::UnwatchToken
   end
 
   def self.verifier = Rails.application.message_verifier(PURPOSE)
-
-  def watching_category? = category.present? && Forum::CategoryWatch.exists?(user:, category:)
 end

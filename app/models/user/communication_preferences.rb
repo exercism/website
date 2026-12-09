@@ -21,7 +21,9 @@ class User::CommunicationPreferences < ApplicationRecord
 
   def self.forum_keys
     %i[
+      email_on_forum_thread_notification
       email_on_forum_post_notification
+      email_on_forum_mention_notification
     ]
   end
 

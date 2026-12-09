@@ -167,14 +167,29 @@ class NotificationsMailerPreview < ActionMailer::Preview
     ).student_timed_out_discussion_mentor
   end
 
-  # Shows the latest forum reply as if it went to iHiD. Run bin/rails
-  # forum:seed_dev first, so there are posts.
+  # The forum previews show the latest posts as if they went to iHiD. Run
+  # bin/rails forum:seed_dev first, so there are posts.
+  def forum_thread
+    post = Forum::Post.not_deleted.where(number: 1).order(:id).last
+    NotificationsMailer.with(notification: forum_preview_notification(:forum_thread, post,
+      watched_category_key: post.thread.category.key)).forum_thread
+  end
+
   def forum_post
     post = Forum::Post.not_deleted.where.not(number: 1).order(:id).last
-    notification = User::Notifications::ForumPostNotification.new(
+    NotificationsMailer.with(notification: forum_preview_notification(:forum_post, post)).forum_post
+  end
+
+  def forum_mention
+    post = Forum::Post.not_deleted.where.not(number: 1).order(:id).last
+    NotificationsMailer.with(notification: forum_preview_notification(:forum_mention, post)).forum_mention
+  end
+
+  private
+  def forum_preview_notification(type, post, **params)
+    "User::Notifications::#{type.to_s.camelize}Notification".constantize.new(
       user: User.find_by(handle: "iHiD") || User.first,
-      params: { post:, watched_category_key: post.thread.category.key }
+      params: { post:, **params }
     )
-    NotificationsMailer.with(notification:).forum_post
   end
 end

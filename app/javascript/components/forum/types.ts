@@ -399,8 +399,8 @@ export interface PostsNewProps extends ForumPageProps {
   draft: ForumDraft | null
 }
 
-// The category is set if the email came from a category the person still
-// watches. isViewer says whether the signed-in user is the person the email
+// The category is set if the email was about a new thread in a category the
+// person watches. isViewer says whether the signed-in user is the person the email
 // went to.
 export type ThreadUnwatch =
   | { isValid: false }

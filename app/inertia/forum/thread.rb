@@ -87,15 +87,16 @@ class Inertia::Forum::Thread < Inertia::Forum::Page
   # The Unwatch link in a forum email opens the thread, and the page asks the
   # reader to confirm, because mail scanners open links but never press
   # buttons. The link works without signing in, so the token says who it is
-  # for. The category is offered only while they still watch it. The buttons
-  # send the token to the API, which checks it again.
+  # for. If the email was about a new thread, the token names the category,
+  # and the modal offers to stop watching it. The buttons send the token to
+  # the API, which checks it again.
   def unwatch_props
     return nil if unwatch_token.nil?
 
     read = ::Forum::UnwatchToken.read(unwatch_token)
     return { is_valid: false } unless read&.thread&.id == thread.id
 
-    category = read.category if read.watching_category?
+    category = read.category
     {
       is_valid: true,
       token: unwatch_token,

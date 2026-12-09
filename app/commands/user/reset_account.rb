@@ -13,7 +13,7 @@ class User::ResetAccount
 
     reset_tracks!
     reset_mentoring!
-    Forum::ResetUser.(user)
+    reset_forum!
     reset_associations!
     reset_badges!
     reassign_to_ghost!
@@ -63,6 +63,8 @@ class User::ResetAccount
     user.provided_testimonials.update_all(student_id: User::GHOST_USER_ID)
     user.submission_representations.update_all(mentored_by_id: nil)
   end
+
+  def reset_forum! = Forum::ResetUser.(user)
 
   def reassign_to_ghost!
     user.problem_reports.update_all(user_id: User::GHOST_USER_ID)

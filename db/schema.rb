@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.2].define(version: 2026_12_09_153949) do
+ActiveRecord::Schema[7.2].define(version: 2026_12_09_170000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "citext"
   enable_extension "plpgsql"
@@ -644,6 +644,8 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_09_153949) do
     t.datetime "updated_at", null: false
     t.datetime "deleted_at"
     t.integer "moderation_status", limit: 2, default: 1, null: false
+    t.bigint "discourse_id"
+    t.index ["discourse_id"], name: "index_forum_posts_on_discourse_id", unique: true
     t.index ["search_vector"], name: "index_forum_posts_on_search_vector", using: :gin
     t.index ["thread_id", "number"], name: "index_forum_posts_on_thread_id_and_number", unique: true
     t.index ["thread_id"], name: "index_forum_posts_on_thread_id"
@@ -700,7 +702,10 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_09_153949) do
     t.string "category", null: false
     t.bigint "resolution_marked_by_id"
     t.bigint "participant_ids", default: [], null: false, array: true
+    t.bigint "discourse_id"
+    t.datetime "discourse_updated_at"
     t.index ["category", "last_posted_at"], name: "index_forum_threads_on_category_and_last_posted_at"
+    t.index ["discourse_id"], name: "index_forum_threads_on_discourse_id", unique: true
     t.index ["exercise_id"], name: "index_forum_threads_on_exercise_id"
     t.index ["last_post_user_id"], name: "index_forum_threads_on_last_post_user_id"
     t.index ["last_posted_at"], name: "index_forum_threads_on_last_posted_at"
@@ -1615,6 +1620,8 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_09_153949) do
     t.datetime "updated_at", null: false
     t.datetime "unreferenced_at", default: -> { "CURRENT_TIMESTAMP" }, null: false
     t.text "origin"
+    t.bigint "discourse_id"
+    t.index ["discourse_id"], name: "index_uploaded_images_on_discourse_id", unique: true
     t.index ["user_id"], name: "index_uploaded_images_on_user_id"
   end
 

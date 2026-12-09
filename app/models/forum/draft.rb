@@ -5,10 +5,11 @@ class Forum::Draft < ApplicationRecord
   attribute :category, Forum::Category::Type.new
 
   KEY_FORMAT = /\A(new-thread|reply-\d+)\z/
+  MAX_CONTENT_LENGTH = 100_000
 
   validates :key, format: { with: KEY_FORMAT }
   validates :title, length: { maximum: 255 }
-  validates :content_markdown, length: { maximum: 100_000 }
+  validates :content_markdown, length: { maximum: MAX_CONTENT_LENGTH }
 
   uploaded_images_in :content_markdown
 

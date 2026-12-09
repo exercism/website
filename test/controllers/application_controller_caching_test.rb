@@ -19,6 +19,21 @@ class ApplicationControllerCachingTest < ActiveSupport::TestCase
     assert s_maxage >= (1.day.to_i * 0.9).to_i
   end
 
+  test "uses browser_ttl for the browser ttl when given with an edge ttl" do
+    controller = build_controller
+    controller.stubs(:user_signed_in?).returns(false)
+
+    controller.send(:cache_public_action!, edge_ttl: 1.hour, browser_ttl: 1.hour)
+
+    cache_control = controller.response.cache_control
+    assert_equal 1.hour.to_i, cache_control[:max_age]
+    assert cache_control[:public]
+
+    s_maxage = cache_control[:extras].join(",")[/s-maxage=(\d+)/, 1].to_i
+    assert s_maxage <= 1.hour.to_i
+    assert s_maxage >= (1.hour.to_i * 0.9).to_i
+  end
+
   test "falls back to the 5-20 minute default without an edge ttl" do
     controller = build_controller
     controller.stubs(:user_signed_in?).returns(false)

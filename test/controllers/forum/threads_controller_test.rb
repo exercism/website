@@ -82,6 +82,31 @@ class Forum::ThreadsControllerTest < ActionDispatch::IntegrationTest
     assert_equal "Secret", inertia.props[:posts][:results].second[:contentMarkdown]
   end
 
+  test "a reported post by a trusted author is reported to moderators, and normal for everyone else" do
+    create :user, :system
+    thread = create :forum_thread
+    create(:forum_post, thread:)
+    reported = create :forum_post, thread:, user: create(:user, roles: [:staff]), content_markdown: "Hello"
+    Moderation::ReportContent.(reported, create(:user, roles: [:staff]), "Rude")
+    item = reported.reload.moderation_items.sole
+
+    get forum_thread_path(thread.slug, thread)
+    assert_equal ["Hello", nil], inertia.props[:posts][:results].second.values_at(:contentMarkdown, :moderation)
+
+    sign_in! reported.user
+    get forum_thread_path(thread.slug, thread)
+    assert_nil inertia.props[:posts][:results].second[:moderation]
+
+    moderator = create :user, roles: [:moderator]
+    sign_in! moderator
+    get forum_thread_path(thread.slug, thread)
+    assert_equal({ "state" => "reported", "reviewItemId" => item.id }, inertia.props[:posts][:results].second[:moderation])
+
+    Moderation::ApprovePost.(reported, moderator)
+    get forum_thread_path(thread.slug, thread)
+    assert_nil inertia.props[:posts][:results].second[:moderation]
+  end
+
   test "a deleted thread is a 404 for everyone but moderators, its author included" do
     thread = create :forum_thread, deleted_at: Time.current
     create(:forum_post, thread:, user: thread.user)

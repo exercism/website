@@ -31,21 +31,44 @@ export function UserAvatar({
     return <div className={`c-avatar ${className || ''}`} />
   }
 
-  const hasFlair = flair && !!data.flair && data.flair in FLAIR_ICONS
-
   const avatar = (
-    <Avatar
+    <AvatarWithFlair
       src={data.avatarUrl}
       handle={handle}
-      className={`${className || ''}${hasFlair ? ' has-avatar-flair' : ''}`}
-    >
-      {hasFlair ? <AvatarFlair flair={data.flair as Flair} /> : null}
-    </Avatar>
+      flair={flair ? data.flair : null}
+      className={className}
+    />
   )
 
   if (!link || !data.hasProfile) return avatar
 
   return <a href={profilePath(handle)}>{avatar}</a>
+}
+
+// An avatar with the user's flair in a small circle on its edge. Use it when
+// the page already has the user's avatar and flair, to skip UserAvatar's fetch.
+export function AvatarWithFlair({
+  src,
+  handle,
+  flair,
+  className,
+}: {
+  src: string
+  handle?: string
+  flair: Flair | null | undefined
+  className?: string
+}): JSX.Element {
+  const hasFlair = !!flair && flair in FLAIR_ICONS
+
+  return (
+    <Avatar
+      src={src}
+      handle={handle}
+      className={`${className || ''}${hasFlair ? ' has-avatar-flair' : ''}`}
+    >
+      {hasFlair ? <AvatarFlair flair={flair as Flair} /> : null}
+    </Avatar>
+  )
 }
 
 export function AvatarFlair({ flair }: { flair: Flair }): JSX.Element {

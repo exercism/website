@@ -49,9 +49,9 @@ en:
           towards the answer rather than giving it away. Let us know how you
           get on!
       name_tag_flair_and_badges:
-        title: Name tag flair & Badges
+        title: Avatar flair & Badges
         description_html:
-          You'll now see a shiny little %{icon} next to your name around
+          You'll now see a shiny little %{icon} on your avatar around
           the site and a new tag on <a href="%{profile_link}">your public
           profile</a>. At some point soon, we'll be letting you customise which
           icon you'd like!

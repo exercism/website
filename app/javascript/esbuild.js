@@ -33,9 +33,7 @@ function build() {
       bundle: true,
       sourcemap: true,
       format: 'esm',
-      // Propshaft takes a trailing -[0-9a-f]{7,} as a digest, so a chunk whose
-      // hash is all digits (-67742272.js) would be served as a 404.
-      chunkNames: '[name]-[hash]-chunk',
+      // chunkNames: '[name]-[hash]-1',
       splitting: true,
       minify: process.env.NODE_ENV === 'production',
       outdir: '.built-assets',

@@ -115,6 +115,25 @@ class NotificationsMailerTest < ActionMailer::TestCase
     assert_equal "List-Unsubscribe=One-Click", email["List-Unsubscribe-Post"].value
   end
 
+  %w[onboarding_product onboarding_community onboarding_insiders].each do |type|
+    test "#{type} offers an unsubscribe from onboarding emails" do
+      user = create :user
+      notification = "User::Notifications::#{type.camelize}Notification".constantize.create!(user:)
+
+      email = NotificationsMailer.with(notification:).send(type)
+      email.deliver_now
+
+      token = user.communication_preferences.token
+      url = "https://test.exercism.org/unsubscribe?key=receive_onboarding_emails&token=#{token}"
+      assert_includes CGI.unescapeHTML(email.html_part.body.to_s), url
+      assert_includes CGI.unescapeHTML(email.text_part.body.to_s), url
+
+      expected = "<https://test.exercism.org/api/v2/unsubscribe?key=receive_onboarding_emails&token=#{token}>"
+      assert_equal expected, email["List-Unsubscribe"].value
+      assert_equal "List-Unsubscribe=One-Click", email["List-Unsubscribe-Post"].value
+    end
+  end
+
   test "adds no unsubscribe headers to emails without a preference" do
     user = create :user
     notification = create(:joined_exercism_notification, user:)

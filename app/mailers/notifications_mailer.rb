@@ -106,6 +106,7 @@ class NotificationsMailer < ApplicationMailer
     notification = params[:notification]
     @user = notification.user
 
+    @unsubscribe_key = :receive_onboarding_emails
     subject = t(".subject")
     transactional_mail(@user, subject)
   end
@@ -114,6 +115,7 @@ class NotificationsMailer < ApplicationMailer
     notification = params[:notification]
     @user = notification.user
 
+    @unsubscribe_key = :receive_onboarding_emails
     subject = t(".subject")
     transactional_mail(@user, subject)
   end
@@ -122,6 +124,7 @@ class NotificationsMailer < ApplicationMailer
     notification = params[:notification]
     @user = notification.user
 
+    @unsubscribe_key = :receive_onboarding_emails
     subject = t(".subject")
     transactional_mail(@user, subject)
   end

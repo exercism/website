@@ -13,7 +13,7 @@ module Flows
           sign_in!(user)
 
           visit communication_preferences_settings_path
-          find_button(I18n.t('communication_preferences.email_on_mentor_started_discussion_notification')).click
+          find("button[role=switch][aria-labelledby=communication-preference-email_on_mentor_started_discussion_notification]").click
 
           assert_selector "button[role=switch][aria-checked=false]:not([disabled])"
         end

@@ -44,4 +44,10 @@ export const THEMES: Theme[] = [
     background: '#da1884',
     icon: 'exercism-face-light',
   },
+  {
+    label: 'Paper',
+    value: 'paper',
+    background: '#f3efe4',
+    icon: 'exercism-face-dark',
+  },
 ]

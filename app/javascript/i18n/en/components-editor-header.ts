@@ -8,6 +8,7 @@ export default {
   'settings.dark': 'Dark',
   'settings.matrix': 'Matrix',
   'settings.pink': 'Pink',
+  'settings.paper': 'Paper',
   'settings.default': 'Default',
   'settings.on': 'On',
   'settings.off': 'Off',

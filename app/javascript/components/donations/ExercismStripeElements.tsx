@@ -33,11 +33,19 @@ const pinkColors = {
   colorTextPlaceholder: '#93507B',
 }
 
+const paperColors = {
+  colorPrimary: '#234A7D',
+  colorText: '#1F1C18',
+  colorBackground: '#FDFBF5',
+  colorTextPlaceholder: '#6F675B',
+}
+
 const COLORS = {
   light: lightColors,
   dark: darkColors,
   matrix: matrixColors,
   pink: pinkColors,
+  paper: paperColors,
 }
 
 export const appearance: BaseStripeElementsOptions['appearance'] = {

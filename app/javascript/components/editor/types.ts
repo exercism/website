@@ -83,6 +83,7 @@ export enum Themes {
   DARK = 'material-ocean',
   MATRIX = 'matrix',
   PINK = 'pink',
+  PAPER = 'paper',
 }
 
 export type TabBehavior = 'captured' | 'default'

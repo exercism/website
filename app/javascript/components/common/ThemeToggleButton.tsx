@@ -34,7 +34,8 @@ export default function ThemeToggleButton({
         onClick={(e) => {
           explicitTheme === 'theme-light' ||
           explicitTheme === 'theme-sepia' ||
-          explicitTheme === 'theme-pink'
+          explicitTheme === 'theme-pink' ||
+          explicitTheme === 'theme-paper'
             ? switchToDarkTheme(e)
             : switchToLightTheme(e)
         }}

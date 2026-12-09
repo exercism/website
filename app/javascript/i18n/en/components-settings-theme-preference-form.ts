@@ -13,4 +13,5 @@ export default {
   'themeButton.themes.accessibility-dark': 'Accessibility dark',
   'themeButton.themes.matrix': 'Matrix',
   'themeButton.themes.pink': 'Pink',
+  'themeButton.themes.paper': 'Paper',
 }

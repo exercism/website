@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react'
 import { useThemeObserver } from '@/hooks/use-theme-observer'
 import { bodyHasClassName } from '@/utils'
 
-type StripeFormTheme = 'light' | 'dark' | 'matrix' | 'pink'
+type StripeFormTheme = 'light' | 'dark' | 'matrix' | 'pink' | 'paper'
 
 export function useStripeFormTheme(): StripeFormTheme {
   const [theme, setTheme] = useState<StripeFormTheme>('light')
@@ -20,6 +20,8 @@ export function useStripeFormTheme(): StripeFormTheme {
       setTheme('matrix')
     } else if (explicitTheme === 'theme-pink' && !alwaysDark) {
       setTheme('pink')
+    } else if (explicitTheme === 'theme-paper' && !alwaysDark) {
+      setTheme('paper')
     } else setTheme('dark')
   }, [alwaysDark, explicitTheme])
 

@@ -1798,6 +1798,522 @@ body.theme-pink {
     }
 }
 
+/* =============== PAPER =============== */
+
+.theme-paper {
+    @inline .theme-light;
+
+    --paper-ink: #1f1c18;
+    --paper-ink-RGB: 31, 28, 24;
+    --paper-ink-soft: #26231e;
+    --paper-blue: #234a7d;
+    --paper-blue-RGB: 35, 74, 125;
+    --paper-red: #a8322a;
+    --paper-green: #4a6410;
+    --paper-ochre: #7d5a00;
+    --paper-sienna: #9a4a12;
+    --paper-sheet: #faf7ef;
+    --paper-page: #f3efe4;
+    --paper-manila: #e9e2cf;
+    --paper-rule: #ddd6c4;
+    --paper-serif: "Iowan Old Style", "Palatino Linotype", Palatino,
+        "Book Antiqua", "URW Palladio L", P052, Georgia, serif;
+    --paper-ink-filter: invert(8%) sepia(18%) saturate(515%) hue-rotate(355deg)
+        brightness(100%) contrast(92%);
+    --paper-blue-filter: invert(26%) sepia(9%) saturate(4242%)
+        hue-rotate(176deg) brightness(92%) contrast(91%);
+    --paper-green-filter: invert(31%) sepia(94%) saturate(342%)
+        hue-rotate(37deg) brightness(93%) contrast(101%);
+    --paper-sienna-filter: invert(26%) sepia(95%) saturate(863%)
+        hue-rotate(355deg) brightness(96%) contrast(90%);
+    --paper-red-filter: invert(28%) sepia(73%) saturate(1540%)
+        hue-rotate(336deg) brightness(76%) contrast(94%);
+    --borderGradientStart: #3b362f;
+    --borderGradientEnd: #a39a88;
+
+    --backgroundColorA: var(--paper-sheet);
+    --backgroundColorA-RGB: 250 247 239;
+    --backgroundColorB: var(--paper-page);
+    --backgroundColorC: #e6e0d0;
+    --backgroundColorD: #ece7da;
+    --backgroundColorE: #efeadf;
+    --backgroundColorF: #f6f2e8;
+    --backgroundColorG: #f0ecdf;
+    --backgroundColorH: var(--paper-ink-soft);
+    --backgroundColorI: var(--paper-manila);
+    --backgroundColorITransparent: rgba(233, 226, 207, 0);
+    --backgroundColorJ: #f5f1e6;
+    --backgroundColorBorderGradientLightPurple: #f6f2e8;
+    --backgroundColorNotifications: var(--paper-manila);
+    --backgroundColorNotificationsCount: var(--paper-red);
+    --backgroundColorAnnouncementBar: var(--paper-ink-soft);
+    --backgroundColorSiteFooter: var(--paper-ink-soft);
+    --backgroundColorTracksListState: #efe2bd;
+    --backgroundColorMentoringRequestedStatusInfo: #efe2bd;
+    --backgroundColorCAlert: #efe2bd;
+    --backgroundColorTextblockCautionContent: #f5edd6;
+    --textColorCAlert: #6b4d00;
+    --textColorCAlertLabel: #6b4d00;
+    --backgroundColorTracksListJoined: var(--paper-manila);
+    --backgroundColorTracksListNew: #efe2bd;
+    --backgroundColorIterationCommentsUnread: #efe2bd;
+    --borderColorIterationCommentsUnread: #b08a2e;
+    --textColorIterationCommentsUnread: var(--paper-ink);
+    --borderColorIterationActive: var(--paper-blue);
+    --textColorIterationActive: var(--paper-ink);
+    --backgroundColorEDAvailable: var(--paper-sheet);
+    --backgroundColorEDIterated: var(--paper-blue);
+    --backgroundColorMentorTrackSelectorSelected: var(--paper-blue);
+    --backgroundColorExerciseStatusTagInProgress: var(--paper-manila);
+    --backgroundColorExerciseStatusTagLocked: var(--paper-manila);
+    --backgroundColorConceptMastered: #e1e8c9;
+    --backgroundColorConceptLocked: #e6e0d0;
+    --backgroundColorCompletedHeading: #dfe7c4;
+    --backgroundColorEditorActiveLine: rgba(var(--paper-ink-RGB), 0.05);
+    --backgroundColorTeamInfoBox: var(--paper-manila);
+    --backgroundColorImpactPage: var(--paper-sheet);
+    --backgroundColorNotificationsUnreadDot: var(--paper-red);
+    --backgroundColorBuildToolingStatus: var(--paper-sheet);
+    --backgroundColorBtnSecondary: var(--paper-sheet);
+    --backgroundColorBtnSecondaryHover: var(--paper-manila);
+    --backgroundColorMentorTestimonialsNew: #efe2bd;
+    --backgroundColorExternalCTA: #f6f2e8;
+    --backgroundColorEasyTag: #e4ebcd;
+    --backgroundColorMediumTag: #f0e6c2;
+    --backgroundColorHardTag: #f1ddcc;
+    --backgroundColorDangerSection: #f4e1da;
+    --backgroundColorDonationsFormSelected: var(--paper-manila);
+    --backgroundColorContributingAdvanced: #f6f2e8;
+    --backgroundColorSummaryStatusFailed: #f1d9d2;
+    --backgroundColorSummaryStatusFailedBar: var(--paper-red);
+    --backgroundColorReputationInfo: var(--paper-ink-soft);
+    --backgroundColorNavDropdown: #f6f2e8;
+    --backgroundColorDonationFormCover: rgba(243, 239, 228, 0.7);
+    --backgroundColorHoverMenuTrack: #f6f2e8;
+    --backgroundColorPerkContainer: #f6f2e8;
+    --backgroundColorStarButtonStarred: #f0e6c2;
+    --backgroundImpactPageHeader: linear-gradient(
+            180deg,
+            rgba(243, 239, 228, 0) 79.36%,
+            #f3efe4 100%
+        ),
+        linear-gradient(
+            180deg,
+            #f6f2e8 0%,
+            rgba(246, 242, 232, 0.68) 24.48%,
+            rgba(246, 242, 232, 0) 77.6%,
+            #f6f2e8 100%
+        ),
+        var(--hex-bg-image), #f6f2e8;
+
+    --backgroundImageHex: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIGZpbGw9Im5vbmUiIHZpZXdCb3g9IjAgMCA4MCA4MCI+PHBhdGggZmlsbD0iI0ZBRjdFRiIgZD0iTTM1IDIuODg3YTEwIDEwIDAgMCAxIDEwIDBsMjQuNjQgMTQuMjI2YTEwIDEwIDAgMCAxIDUgOC42NnYyOC40NTNhMTAgMTAgMCAwIDEtNSA4LjY2TDQ1IDc3LjExNGExMCAxMCAwIDAgMS0xMCAwTDEwLjM1OSA2Mi44ODdhMTAgMTAgMCAwIDEtNS04LjY2VjI1Ljc3NGExMCAxMCAwIDAgMSA1LTguNjZsMjQuNjQtMTQuMjI3eiIvPjxwYXRoIGZpbGw9IiMyQTI2MjIiIGZpbGwtcnVsZT0iZXZlbm9kZCIgZD0iTTY3Ljc2NiAyMC4zNiA0My4xMjUgNi4xMzVhNi4yNSA2LjI1IDAgMCAwLTYuMjUgMEwxMi4yMzQgMjAuMzYxYTYuMjUgNi4yNSAwIDAgMC0zLjEyNSA1LjQxM3YyOC40NTNhNi4yNSA2LjI1IDAgMCAwIDMuMTI1IDUuNDEybDI0LjY0IDE0LjIyN2E2LjI1IDYuMjUgMCAwIDAgNi4yNSAwbDI0LjY0Mi0xNC4yMjdhNi4yNSA2LjI1IDAgMCAwIDMuMTI1LTUuNDEzVjI1Ljc3NGE2LjI1IDYuMjUgMCAwIDAtMy4xMjUtNS40MTN6TTQ1IDIuODg4YTEwIDEwIDAgMCAwLTEwIDBMMTAuMzU5IDE3LjExM2ExMCAxMCAwIDAgMC01IDguNjZ2MjguNDUzYTEwIDEwIDAgMCAwIDUgOC42NmwyNC42NCAxNC4yMjdhMTAgMTAgMCAwIDAgMTAgMGwyNC42NDItMTQuMjI2YTEwIDEwIDAgMCAwIDUtOC42NlYyNS43NzRhMTAgMTAgMCAwIDAtNS04LjY2TDQ1IDIuODg2eiIgY2xpcC1ydWxlPSJldmVub2RkIi8+PC9zdmc+");
+    --newBadgeIcon: url("data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMzEiIGhlaWdodD0iMjciIHZpZXdCb3g9IjAgMCAzMSAyNyIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPHBhdGggZD0iTTExIDQuNzMyMDVDMTEuNjE4OCA0LjM3NDc5IDEyLjM4MTIgNC4zNzQ3OSAxMyA0LjczMjA1TDIwLjM5MjMgOUMyMS4wMTExIDkuMzU3MjcgMjEuMzkyMyAxMC4wMTc1IDIxLjM5MjMgMTAuNzMyMVYxOS4yNjc5QzIxLjM5MjMgMTkuOTgyNSAyMS4wMTExIDIwLjY0MjcgMjAuMzkyMyAyMUwxMyAyNS4yNjc5QzEyLjM4MTIgMjUuNjI1MiAxMS42MTg4IDI1LjYyNTIgMTEgMjUuMjY3OUwzLjYwNzcgMjFDMi45ODg4OSAyMC42NDI3IDIuNjA3NyAxOS45ODI1IDIuNjA3NyAxOS4yNjhWMTAuNzMyMUMyLjYwNzcgMTAuMDE3NSAyLjk4ODg5IDkuMzU3MjcgMy42MDc3IDlMMTEgNC43MzIwNVoiIGZpbGw9IiNGQUY3RUYiIHN0cm9rZT0idXJsKCNwYWludDBfbGluZWFyKSIgc3Ryb2tlLXdpZHRoPSIyIi8+CjxjaXJjbGUgY3g9IjI0IiBjeT0iNyIgcj0iNS41IiBmaWxsPSIjQTgzMjJBIiBzdHJva2U9IiNGQUY3RUYiIHN0cm9rZS13aWR0aD0iMyIvPgo8ZGVmcz4KPGxpbmVhckdyYWRpZW50IGlkPSJwYWludDBfbGluZWFyIiB4MT0iMTIiIHkxPSIzIiB4Mj0iMTIiIHkyPSIyNyIgZ3JhZGllbnRVbml0cz0idXNlclNwYWNlT25Vc2UiPgo8c3RvcCBzdG9wLWNvbG9yPSIjM0IzNjJGIi8+CjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iIzhBODE3MiIvPgo8L2xpbmVhckdyYWRpZW50Pgo8L2RlZnM+Cjwvc3ZnPgo=");
+    --newTestimonialIcon: url("data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMzEiIGhlaWdodD0iMjciIHZpZXdCb3g9IjAgMCAzMSAyNyIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPHBhdGggZmlsbC1ydWxlPSJldmVub2RkIiBjbGlwLXJ1bGU9ImV2ZW5vZGQiIGQ9Ik0xMi43NSAzLjc1MDAyQzguOTM5MzMgMy43NDQ1MiA1LjQyNTY4IDUuODA2OTUgMy41NzI4IDkuMTM2ODNDMS43MTk5MSAxMi40NjY3IDEuODE5NTMgMTYuNTM5NyAzLjgzMyAxOS43NzVMMC43NSAyNi4yNUw3LjIyNSAyMy4xNjdDMTEuMDExMyAyNS41MjExIDE1Ljg3MTQgMjUuMjI3NCAxOS4zNDY2IDIyLjQzNDVDMjIuODIxOSAxOS42NDE2IDI0LjE1NDQgMTQuOTU4NSAyMi42NzAxIDEwLjc1NDRDMjEuMTg1OSA2LjU1MDI4IDE3LjIwODQgMy43NDE5MiAxMi43NSAzLjc1MDAyWiIgc3Ryb2tlPSJ1cmwoI3BhaW50MF9saW5lYXIpIiBzdHJva2Utd2lkdGg9IjEuNSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+CjxwYXRoIGZpbGwtcnVsZT0iZXZlbm9kZCIgY2xpcC1ydWxlPSJldmVub2RkIiBkPSJNMTUuNzUgMTYuNUMxNS43NSAxOC4xNTY5IDE0LjQwNjkgMTkuNSAxMi43NSAxOS41QzExLjA5MzEgMTkuNSA5Ljc1IDE4LjE1NjkgOS43NSAxNi41SDE1Ljc1WiIgc3Ryb2tlPSJ1cmwoI3BhaW50MV9saW5lYXIpIiBzdHJva2Utd2lkdGg9IjEuNSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+CjxwYXRoIGQ9Ik04LjI1IDEyLjM3NUM4LjA0Mjg5IDEyLjM3NSA3Ljg3NSAxMi41NDI5IDcuODc1IDEyLjc1QzcuODc1IDEyLjk1NzEgOC4wNDI4OSAxMy4xMjUgOC4yNSAxMy4xMjVDOC40NTcxMSAxMy4xMjUgOC42MjUgMTIuOTU3MSA4LjYyNSAxMi43NUM4LjYyNSAxMi41NDI5IDguNDU3MTEgMTIuMzc1IDguMjUgMTIuMzc1IiBzdHJva2U9InVybCgjcGFpbnQyX2xpbmVhcikiIHN0cm9rZS13aWR0aD0iMS41IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz4KPHBhdGggZD0iTTE3LjI1IDEyLjM3NUMxNy4wNDI5IDEyLjM3NSAxNi44NzUgMTIuNTQyOSAxNi44NzUgMTIuNzVDMTYuODc1IDEyLjk1NzEgMTcuMDQyOSAxMy4xMjUgMTcuMjUgMTMuMTI1QzE3LjQ1NzEgMTMuMTI1IDE3LjYyNSAxMi45NTcxIDE3LjYyNSAxMi43NUMxNy42MjUgMTIuNTQyOSAxNy40NTcxIDEyLjM3NSAxNy4yNSAxMi4zNzUiIHN0cm9rZT0idXJsKCNwYWludDNfbGluZWFyKSIgc3Ryb2tlLXdpZHRoPSIxLjUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPgo8Y2lyY2xlIGN4PSIyNCIgY3k9IjciIHI9IjUuNSIgZmlsbD0iI0E4MzIyQSIgc3Ryb2tlPSIjRkFGN0VGIiBzdHJva2Utd2lkdGg9IjMiLz4KPGRlZnM+CjxsaW5lYXJHcmFkaWVudCBpZD0icGFpbnQwX2xpbmVhciIgeDE9IjEyLjAwOTgiIHkxPSIzLjc1IiB4Mj0iMTIuMDA5OCIgeTI9IjI2LjI1IiBncmFkaWVudFVuaXRzPSJ1c2VyU3BhY2VPblVzZSI+CjxzdG9wIHN0b3AtY29sb3I9IiMzQjM2MkYiLz4KPHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjOEE4MTcyIi8+CjwvbGluZWFyR3JhZGllbnQ+CjxsaW5lYXJHcmFkaWVudCBpZD0icGFpbnQxX2xpbmVhciIgeDE9IjEyLjc1IiB5MT0iMTYuNSIgeDI9IjEyLjc1IiB5Mj0iMTkuNSIgZ3JhZGllbnRVbml0cz0idXNlclNwYWNlT25Vc2UiPgo8c3RvcCBzdG9wLWNvbG9yPSIjM0IzNjJGIi8+CjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iIzhBODE3MiIvPgo8L2xpbmVhckdyYWRpZW50Pgo8bGluZWFyR3JhZGllbnQgaWQ9InBhaW50Ml9saW5lYXIiIHgxPSI4LjM3NSIgeTE9IjEyLjM3NSIgeDI9IjguMzc1IiB5Mj0iMTMuMzc1IiBncmFkaWVudFVuaXRzPSJ1c2VyU3BhY2VPblVzZSI+CjxzdG9wIHN0b3AtY29sb3I9IiMzQjM2MkYiLz4KPHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjOEE4MTcyIi8+CjwvbGluZWFyR3JhZGllbnQ+CjxsaW5lYXJHcmFkaWVudCBpZD0icGFpbnQzX2xpbmVhciIgeDE9IjE3LjM3NSIgeTE9IjEyLjM3NSIgeDI9IjE3LjM3NSIgeTI9IjEzLjM3NSIgZ3JhZGllbnRVbml0cz0idXNlclNwYWNlT25Vc2UiPgo8c3RvcCBzdG9wLWNvbG9yPSIjM0IzNjJGIi8+CjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iIzhBODE3MiIvPgo8L2xpbmVhckdyYWRpZW50Pgo8L2RlZnM+Cjwvc3ZnPgo=");
+
+    --c-prominent-link-bg: var(--paper-manila);
+    --c-prominent-link-color: var(--paper-blue);
+    --c-prominent-link-icon-filter: var(--paper-blue-filter);
+    --colorPurpleToBrightPurple: var(--paper-ink);
+    --purple-to-bright-purple-filter: var(--paper-ink-filter);
+
+    --fillColorProgress: var(--paper-blue);
+    --borderColor1: var(--paper-ink);
+    --borderColor3: #2a2622;
+    --borderColor4: #8a8172;
+    --borderColor5: #cfc7b3;
+    --borderColor6: #d9d2bf;
+    --borderColor7: #e6e0d0;
+    --borderColor8: #e6e0d0;
+    --borderColor9: var(--paper-sheet);
+    --borderColorContributionTasksTag: #d9d2bf;
+    --borderColorContributorCreditBlock: #d9d2bf;
+    --borderColorExerciseStatusTagInProgress: var(--paper-blue);
+    --borderColorDocsDashed: #cfc7b3;
+
+    --textColor1: var(--paper-ink);
+    --textColor1-no-dark: var(--paper-ink);
+    --textColor2: var(--paper-ink);
+    --textColor3: #2a2622;
+    --textColor5: #3b362f;
+    --textColor6: #5c554a;
+    --textColor7: #6f675b;
+    --textColor8: var(--paper-page);
+    --textColor9: var(--paper-sheet);
+    --textColor10: #6f2a4e;
+    --textColorExerciseStatusTagInProgress: var(--paper-blue);
+    --textColorTracksListState: var(--paper-ink);
+    --textColorTracksListJoined: var(--paper-blue);
+    --textColorTracksListNew: var(--paper-sienna);
+    --textColorTrackBreadcrumbs: var(--paper-blue);
+    --textColorLastNavElement: var(--paper-ink);
+    --textColorMentoringRequestedStatusInfo: var(--paper-ink);
+    --textColorMentorTrackSelectorSelected: var(--paper-sheet);
+    --textColorProgressTextCompleted: var(--paper-green);
+    --textGradientStart: #234a7d;
+    --textGradientEnd: #6f2a4e;
+    --textColorSoftEmphasis: #2a2622;
+    --textColorPerkCTA: var(--paper-blue);
+
+    --shadowColorED: 74, 60, 30;
+    --shadowColorMain: 74, 60, 30;
+    --shadowColorNotificationBell: 176, 138, 46;
+    --shadowColorKeystroke: 207, 199, 179;
+    --color22: #cfc7b3;
+
+    --linkColor: var(--paper-blue);
+    --buttonBorderColor2: #a39a88;
+    --inputBackgroundColor: #fdfbf5;
+    --inputBorderColor: #a39a88;
+    --inputBorderColorFocus: var(--paper-blue);
+    --inputBoxShadowColorFocus: rgba(var(--paper-blue-RGB), 0.2);
+    --tabBackgroundColorSelected: var(--paper-manila);
+    --tabBackgroundColorSelectedLocked: var(--paper-manila);
+    --tabBorderColorSelected: #b9b09b;
+    --modalBackgroundColor: rgba(233, 226, 207, 0.8);
+    --lockedColor: #e6e0d0;
+    --paginationCurrentBorderColor: #8a8172;
+    --paginationCurrentBackgroundColor: var(--paper-manila);
+    --chartBorderColor: #d9d2bf;
+    --successColor: var(--paper-green);
+
+    --box-shadow-sm: 0 0 0 1px #e2dccb,
+        0px 1px 2px 0px rgba(var(--shadowColorMain), 0.06);
+    --box-shadow-base: 0 0 0 1px #e2dccb,
+        0px 2px 6px 0px rgba(var(--shadowColorMain), 0.07);
+    --box-shadow-lg: 0 0 0 1px #ddd6c4,
+        0px 6px 24px 0px rgba(var(--shadowColorMain), 0.1);
+    --box-shadow-lgZ1: 0 0 0 1px #cfc7b3,
+        0px 8px 32px 0px rgba(var(--shadowColorMain), 0.18);
+
+    --hljs-mono-1: #2a2622;
+    --hljs-mono-2: #5c554a;
+    --hljs-mono-3: #736b5e;
+    --hljs-hue-1: #17635e;
+    --hljs-hue-2: #234a7d;
+    --hljs-hue-3: #8a2f5e;
+    --hljs-hue-4: #4a6410;
+    --hljs-hue-5: #a8322a;
+    --hljs-hue-5-2: #8a2f5e;
+    --hljs-hue-6: #9a4a12;
+    --hljs-hue-6-2: #7d5a00;
+
+    --diffDarkGreen: #cddba6;
+    --diffLightGreen: #e6edd0;
+    --diffDarkRed: #ecc4ba;
+    --diffLightRed: #f5e2db;
+
+    --notifications-active-filter: var(--paper-red-filter);
+    --notifications-inactive-filter: var(--textColor5-filter);
+    --link-blue-filter: var(--paper-blue-filter);
+    --tracks-list-joined-filter: var(--paper-blue-filter);
+    --purple-filter: var(--paper-blue-filter);
+    --another-purple-filter: var(--paper-blue-filter);
+    --dark-purple-filter: var(--paper-blue-filter);
+    --purple-light-white-dark-filter: var(--paper-blue-filter);
+    --selected-tab-icon-filter: var(--paper-ink-filter);
+    --linkColor-filter: var(--paper-blue-filter);
+    --textColor1-filter: var(--paper-ink-filter);
+    --textColor2-filter: var(--paper-ink-filter);
+    --textColor3-filter: invert(6%) sepia(4%) saturate(4020%) hue-rotate(349deg)
+        brightness(101%) contrast(79%);
+    --textColor5-filter: invert(19%) sepia(17%) saturate(419%)
+        hue-rotate(356deg) brightness(92%) contrast(89%);
+    --textColor6-filter: invert(31%) sepia(17%) saturate(414%)
+        hue-rotate(358deg) brightness(95%) contrast(82%);
+    --textColor7-filter: invert(40%) sepia(14%) saturate(396%)
+        hue-rotate(357deg) brightness(96%) contrast(90%);
+    --orange-filter: var(--paper-sienna-filter);
+    --processing-orange-filter: var(--paper-sienna-filter);
+    --dark-green-filter: var(--paper-green-filter);
+    --red-filter: var(--paper-red-filter);
+    --filter-59D2AE: var(--paper-green-filter);
+    --iconFilterMentorDiscussionWidget: var(--paper-sienna-filter);
+    --iconFilterNotificationsProminentLink: var(--paper-blue-filter);
+
+    --exercise-header-gradient: linear-gradient(
+        180deg,
+        #e9e2cf 0%,
+        rgba(233, 226, 207, 0) 100%
+    );
+
+    --c-concept-map-line-complete: #7d9440;
+    --c-concept-map-line-available: #cfc7b3;
+    --c-concept-map-line-locked: #ddd6c4;
+    --c-concept-map-line-faded: #e0dac9;
+}
+
+body.theme-paper {
+    --body-font: var(--paper-serif);
+    --c-progress-bg: #e0d9c6;
+    --page-dashboard-background-image: linear-gradient(
+        180deg,
+        #e9e2cf 70px,
+        rgba(233, 226, 207, 0) 290px
+    );
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.3 0 0 0 0 0.24 0 0 0 0 0.12 0 0 0 0.07 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+
+    ::selection {
+        background: rgba(var(--paper-blue-RGB), 0.18);
+    }
+
+    .btn-primary {
+        background: var(--paper-ink-soft);
+        border-color: var(--paper-ink);
+        color: var(--paper-sheet);
+
+        &:not(:disabled):not(.--disabled):hover {
+            background: #3b362f;
+        }
+    }
+
+    .btn-enhanced,
+    .btn-slightly-enhanced {
+        &:not(:disabled):not(.--disabled):hover {
+            background: rgba(var(--paper-ink-RGB), 0.04);
+        }
+    }
+
+    .btn-enhanced,
+    .btn-default {
+        border-color: var(--borderColor4);
+    }
+
+    a,
+    button,
+    input,
+    select,
+    textarea,
+    [tabindex] {
+        &:focus-visible {
+            outline-color: var(--paper-blue);
+        }
+    }
+
+    .c-primary-reputation {
+        background-image: linear-gradient(
+                var(--paper-ink-soft),
+                var(--paper-ink-soft)
+            ),
+            linear-gradient(#8a8172, #3b362f);
+    }
+
+    .c-track-breadcrumbs .seperator {
+        color: var(--textColor7);
+    }
+
+    .c-completed-exercise-heading .c-prominent-link {
+        color: var(--paper-blue);
+    }
+
+    .c-exercise-status-tag.--completed,
+    .c-exercise-status-tag.--published {
+        color: var(--paper-green);
+    }
+
+    .c-difficulty-tag {
+        &.--easy {
+            color: var(--paper-green);
+        }
+        &.--medium {
+            color: var(--paper-ochre);
+        }
+        &.--hard {
+            color: var(--paper-sienna);
+        }
+    }
+
+    .c-iteration-processing-status.--processing,
+    #page-tracks .tracks-list .--track .--info .--heading .--new {
+        color: var(--paper-sienna);
+    }
+
+    #page-tracks .tracks-list .--track .--info .--heading .--v3 {
+        background: var(--paper-ink-soft);
+    }
+
+    .c-progress .bar,
+    .c-loading-bar .bar,
+    .c-test-run .bar {
+        background: var(--paper-blue);
+    }
+
+    .c-share-button {
+        background: var(--paper-ink-soft);
+    }
+
+    #page-track-show article.summary-article .weekly-count .c-progress-graph {
+        --progress-graph-first-color: #234a7d;
+        --progress-graph-last-color: #6f8fb8;
+    }
+
+    #site-header {
+        border-bottom: 1px solid var(--paper-rule);
+
+        & .nav-element-dropdown ul li.jiki .nav-dropdown-element h6 .new {
+            background: var(--paper-manila);
+            color: var(--paper-ink);
+        }
+    }
+
+    .c-completed-exercise-heading,
+    .c-exercise-status-tag.--completed,
+    .c-exercise-status-tag.--published,
+    .c-concepts-map .track .layer .card.mastered,
+    .c-concepts-map .track .layer .card.mastered .exercise-status-bar,
+    #page-concept-show section.mastered-heading {
+        border-color: #7d9440;
+    }
+
+    #page-concept-show section.mastered-heading .c-prominent-link {
+        color: var(--paper-blue);
+    }
+
+    img[src*="/completed-check-circle"],
+    img[src*="/passed-check-circle"],
+    img[src*="/green-check"],
+    .c-ed.--completed,
+    .c-ed.--published,
+    .c-exercise-status-tag.--completed:before,
+    .c-exercise-status-tag.--published:before,
+    .c-concepts-map .card.mastered:after {
+        filter: hue-rotate(-78deg) saturate(0.7) brightness(0.92);
+    }
+
+    #site-footer {
+        border-top-color: #a08a52;
+
+        & .external-section {
+            background: linear-gradient(
+                    180deg,
+                    #3b362f 0%,
+                    rgba(59, 54, 47, 0) 48.1%,
+                    #3b362f 100%
+                ),
+                linear-gradient(0deg, #3b362f, #3b362f), var(--hex-bg-image);
+
+            & p {
+                color: #e6e0d0;
+            }
+            & .bottom {
+                background: linear-gradient(
+                    180deg,
+                    rgba(59, 54, 47, 0) 0%,
+                    #26231e 100%
+                );
+            }
+        }
+
+        & hr {
+            border-top-color: #4a443a;
+        }
+
+        & .nfp {
+            & > .c-icon {
+                filter: brightness(0) invert(99%) sepia(72%) saturate(442%)
+                    hue-rotate(298deg) brightness(105%) contrast(96%);
+            }
+            & h2,
+            & p {
+                color: #e6e0d0;
+            }
+            & .donations-form .amounts {
+                & button,
+                & .c-faux-input {
+                    color: #e6e0d0;
+                    background: #332f28;
+                    border-color: #5c554a;
+
+                    &.selected {
+                        color: var(--paper-ink);
+                        background: var(--paper-sheet);
+                        border-color: var(--paper-sheet);
+                        box-shadow: none;
+                    }
+                }
+                & h3 {
+                    color: #b5ac99;
+                }
+                & .c-faux-input .icon,
+                & .c-faux-input input::placeholder {
+                    color: #b5ac99;
+                }
+                & .c-faux-input input {
+                    border-left-color: #5c554a !important;
+                }
+            }
+            & .donations-form .continue-btn {
+                background: var(--paper-sheet);
+                color: var(--paper-ink);
+
+                & .c-icon {
+                    filter: var(--paper-ink-filter);
+                }
+            }
+        }
+
+        & .site-links li a,
+        & .tracks li a {
+            color: #e6e0d0;
+        }
+        /* The footer sets this span's colour inline. */
+        & .col li span {
+            color: #e6e0d0 !important;
+        }
+        & .tracks p {
+            color: #e6e0d0;
+
+            & a {
+                color: #e9c46a;
+            }
+        }
+        & .legals {
+            color: #b5ac99;
+
+            & a {
+                color: #e6e0d0;
+                border-color: #b5ac99;
+            }
+            & .copyright {
+                color: #e6e0d0;
+            }
+        }
+        & .socials a.icon {
+            background: #332f28;
+            border: 1px solid #5c554a;
+        }
+    }
+
+    #page-editor .header .settings-dialog .setting .options {
+        background: #f6f2e8;
+    }
+
+    #page-donate .c-progress {
+        & .current-icon,
+        & .actual-number {
+            background: var(--paper-ink-soft);
+            color: var(--paper-sheet);
+        }
+        & .actual-number:before {
+            background-image: url("data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjIiIGhlaWdodD0iOCIgdmlld0JveD0iMCAwIDIyIDgiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+PHBhdGggZD0iTTExLjMzNjkgMEwyMS45MDA0IDcuNUgwLjc3MzM0N0wxMS4zMzY5IDBaIiBmaWxsPSIjMjYyMzFFIi8+PC9zdmc+");
+        }
+    }
+
+    #page-track-show .next-slot strong {
+        background: var(--paper-blue);
+        -webkit-background-clip: text;
+    }
+
+    #page-track-show
+        article.mentoring-article
+        header.mentoring-header
+        .rhs
+        .max,
+    #page-track-show article.mentoring-article .slots .available-slot,
+    #page-iterations-index section.zero-state {
+        background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg'%3e%3crect width='100%25' height='100%25' fill='none' rx='8' ry='8' stroke='%23CFC7B3' stroke-width='3' stroke-dasharray='16%2c16' stroke-dashoffset='4' stroke-linecap='round'/%3e%3c/svg%3e");
+    }
+}
+
 /* =============== THEMED IMAGES =============== */
 
 /*
@@ -1816,7 +2332,8 @@ body.theme-pink {
  */
 [class~="theme-light"],
 .theme-sepia,
-.theme-pink {
+.theme-pink,
+.theme-paper {
     img.c-img-dark-theme {
         display: none;
     }

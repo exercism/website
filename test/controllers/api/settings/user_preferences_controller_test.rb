@@ -57,4 +57,13 @@ class API::Settings::UserPreferencesControllerTest < API::BaseTestCase
     assert_response :ok
     assert_equal "pink", @current_user.preferences.reload.theme
   end
+
+  test "update sets the paper theme" do
+    setup_user
+
+    patch api_settings_user_preferences_path(user_preferences: { theme: "paper" }), headers: @headers, as: :json
+
+    assert_response :ok
+    assert_equal "paper", @current_user.preferences.reload.theme
+  end
 end

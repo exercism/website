@@ -111,6 +111,15 @@ test('uses the Pink editor theme with the Pink site theme', () => {
   document.body.classList.remove('theme-pink')
 })
 
+test('uses the Paper editor theme with the Paper site theme', () => {
+  document.body.classList.add('theme-paper')
+
+  const { result } = renderHook(() => useDefaultSettings(trackSettings))
+
+  expect(result.current[0].theme).toBe(Themes.PAPER)
+  document.body.classList.remove('theme-paper')
+})
+
 describe('parseStoredEditorSettings', () => {
   test.each([null, undefined, 'off', 42, ['off'], true])(
     'ignores %p',

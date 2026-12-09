@@ -14,6 +14,7 @@ import { loadLanguage, loadedLanguage } from './CodeMirror/languages'
 import { newlineAfterCompletedWord } from './CodeMirror/enterKeymap'
 import { matrix } from './CodeMirror/matrixTheme'
 import { pink } from './CodeMirror/pinkTheme'
+import { paper } from './CodeMirror/paperTheme'
 import {
   a11yExitPrompts,
   a11yTabBindingPanel,
@@ -42,6 +43,8 @@ function themeExtension(theme: Themes) {
       return matrix
     case Themes.PINK:
       return pink
+    case Themes.PAPER:
+      return paper
     default:
       return oneDark
   }

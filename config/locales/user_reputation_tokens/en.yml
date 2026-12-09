@@ -57,3 +57,6 @@ en:
     automation_feedback_editor:
       1: >
         You edited automation feedback for <strong>%{exercise_title}</strong>
+    forum_help:
+      1: >
+        Helped someone on the forum

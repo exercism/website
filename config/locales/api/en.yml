@@ -2,11 +2,6 @@ en:
   api:
     errors:
       not_onboarded: "You have not yet onboarded on the website"
-      conversation_not_allowed: "You can't start a conversation with these people."
-      conversation_not_found: "This conversation could not be found"
-      conversation_recipients_not_found: "We couldn't find everyone you chose. Please check their handles."
-      conversation_message_not_found: "This message could not be found"
-      conversation_message_not_own: "You can only change your own messages."
       not_supermentor: "You do not have supermentor permissions"
       not_automator: "You do not have automator permissions for this track"
       not_maintainer: "You do not have maintainer permissions"

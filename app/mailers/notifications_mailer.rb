@@ -323,22 +323,6 @@ class NotificationsMailer < ApplicationMailer
     transactional_mail(@user, subject)
   end
 
-  # A message deleted before the email goes out sends nothing.
-  def conversation_message
-    notification = params[:notification]
-    @message = notification.message
-    return unless @message
-
-    @user = notification.user
-    @sender = @message.user
-    @conversation_url = notification.url
-
-    subject = t(".subject", sender_handle: @sender.handle)
-    @unsubscribe_key = :email_on_conversation_message_notification
-    @title = t(".title", sender_handle: @sender.handle)
-    transactional_mail(@user, subject)
-  end
-
   def setup_advert!
     @advert = Partner::Advert.for_track(@track)
   end

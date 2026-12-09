@@ -74,5 +74,3 @@ class InvalidDiscussionStatusError < RuntimeError; end
 class NoPublishedSolutionForReputationTokenError < RuntimeError; end
 
 class GithubSolutionSyncerCreationError < RuntimeError; end
-
-class ConversationNotAllowedError < RuntimeError; end

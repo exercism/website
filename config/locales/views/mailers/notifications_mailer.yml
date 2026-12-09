@@ -496,8 +496,3 @@ en:
         see what you earned.
 
         [Show me what I unlocked!](%{track_url})
-    conversation_message:
-      title: "%{sender_handle} sent you a message"
-      subject: "%{sender_handle} sent you a message on Exercism"
-      intro_markdown: "Hi %{user_handle}, %{sender_handle} sent you a message:"
-      reply_markdown: "[Read and reply on Exercism](%{conversation_url})"

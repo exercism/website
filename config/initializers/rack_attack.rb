@@ -146,8 +146,6 @@ api_non_get_limit_proc = proc do |req|
   next 30 if req.post? && req.routed_to == 'api/events#create'
   # A moderator who is working through the queue makes one decision every few seconds.
   next 60 if req.routed_to.to_s.starts_with?('api/moderation/')
-  # People in a conversation may send, edit or delete several messages in a row.
-  next 20 if req.routed_to.to_s.starts_with?('api/conversations')
 
   5
 end

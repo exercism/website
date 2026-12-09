@@ -182,10 +182,6 @@ end
 
 resources :favorites, only: [:index]
 
-# Private messages. The code calls them conversations, to keep them apart from
-# the AI assistant's chat messages.
-resources :conversations, only: %i[index show], path: "messages"
-
 resource :user_onboarding, only: %i[show create update], controller: "user_onboarding"
 resource :journey, only: [:show], controller: "journey" do
   member do

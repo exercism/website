@@ -1,9 +1,5 @@
 en:
   notifications:
-    # Messages
-    conversation_message:
-      1: >
-        <strong>%{sender_handle}</strong> sent you a message
     # Mentoring
     mentor_started_discussion:
       1: >

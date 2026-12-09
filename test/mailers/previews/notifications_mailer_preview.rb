@@ -47,12 +47,6 @@ class NotificationsMailerPreview < ActionMailer::Preview
     ).acquired_badge
   end
 
-  def conversation_message
-    NotificationsMailer.with(
-      notification: User::Notifications::ConversationMessageNotification.last
-    ).conversation_message
-  end
-
   def acquired_trophy
     NotificationsMailer.with(
       notification: User::Notifications::AcquiredTrophyNotification.first

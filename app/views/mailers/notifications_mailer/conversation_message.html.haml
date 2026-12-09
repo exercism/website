@@ -1,4 +1,0 @@
-= raw Markdown::Parse.(t('.intro_markdown', user_handle: @user.handle, sender_handle: @sender.handle))
-%blockquote{ style: "margin: 16px 0; padding: 0 16px; border-left: 4px solid #D5D8F5" }
-  = raw @message.content_html
-= raw Markdown::Parse.(t('.reply_markdown', conversation_url: @conversation_url))

@@ -14,11 +14,11 @@ require "resolv"
 # - A timeout for each step and for the whole download, and a cap on the size
 #   while the body streams in.
 # - The content type must be an image type we accept (or SVG, which
-#   Forum::Upload::Create turns into a PNG).
+#   UploadedImage::Create turns into a PNG).
 #
-# It returns an uploaded file, as Forum::Upload::Create takes. Any refusal or
-# failure raises Forum::Upload::FetchRemoteImage::Error.
-class Forum::Upload::FetchRemoteImage
+# It returns an uploaded file, as UploadedImage::Create takes. Any refusal or
+# failure raises UploadedImage::FetchRemote::Error.
+class UploadedImage::FetchRemote
   include Mandate
 
   class Error < RuntimeError; end
@@ -28,7 +28,7 @@ class Forum::Upload::FetchRemoteImage
   READ_TIMEOUT = 5
   TOTAL_TIMEOUT = 15
   PORTS = [80, 443].freeze
-  CONTENT_TYPES = (Forum::Upload::CONTENT_TYPES + %w[image/svg+xml]).freeze
+  CONTENT_TYPES = (UploadedImage::CONTENT_TYPES + %w[image/svg+xml]).freeze
 
   # Addresses that aren't on the public internet, beyond what IPAddr knows
   # about: the "this network" block, shared address space (carrier-grade NAT),
@@ -83,7 +83,7 @@ class Forum::Upload::FetchRemoteImage
 
     http.start do
       http.request(Net::HTTP::Get.new(uri.request_uri, "Accept" => "image/*",
-        "User-Agent" => "Exercism forum image copier")) do |response|
+        "User-Agent" => "Exercism image copier")) do |response|
         return handle(response)
       end
     end
@@ -95,7 +95,7 @@ class Forum::Upload::FetchRemoteImage
 
     content_type = response["content-type"].to_s.split(";").first.to_s.strip.downcase
     raise Error, "#{content_type.presence || 'no type'} is not an accepted image type" unless CONTENT_TYPES.include?(content_type)
-    raise Error, "the image is too big" if response["content-length"].to_i > Forum::Upload::MAX_SIZE
+    raise Error, "the image is too big" if response["content-length"].to_i > UploadedImage::MAX_SIZE
 
     { body: read_body(response), content_type: }
   end
@@ -104,14 +104,14 @@ class Forum::Upload::FetchRemoteImage
     body = +"".b
     response.read_body do |chunk|
       body << chunk
-      raise Error, "the image is too big" if body.bytesize > Forum::Upload::MAX_SIZE
+      raise Error, "the image is too big" if body.bytesize > UploadedImage::MAX_SIZE
       raise Error, "the download took too long" if monotonic_now > @deadline
     end
     body
   end
 
   def uploaded_file(uri, response)
-    tempfile = Tempfile.new("forum-remote-image", binmode: true)
+    tempfile = Tempfile.new("remote-image", binmode: true)
     tempfile.write(response[:body])
     tempfile.rewind
     ActionDispatch::Http::UploadedFile.new(tempfile:, filename: filename_for(uri), type: response[:content_type])

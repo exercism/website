@@ -129,6 +129,13 @@ rm -rf .built-assets/              # Clear asset cache if needed
 - Search uses Postgres full-text search on the generated `search_vector` columns of `forum_threads` and `forum_posts` (see "Searching" in `docs/context/forum.md`). Its tests run in the normal test transaction.
 - `bin/rails forum:seed_dev` replaces the forum's development data with sample threads.
 
+**Uploaded images:**
+
+- An image that someone adds in a composer, such as the forum's, is an `UploadedImage`, with its file in Active Storage. Composers send it to `POST /api/v2/uploaded_images` (`API::UploadedImagesController`, 20 per user in 10 minutes), which returns Markdown that embeds it by URL. `UploadedImage::Create` checks the type and size and turns SVGs into PNGs.
+- A model whose Markdown can show these images includes `UsesUploadedImages` and names the field, as in `uploaded_images_in :content_markdown`. Each save that changes the field records the images it shows in `uploaded_image_references`, which has a polymorphic `referencer`. A model can override `uploaded_images_markdown` to count more text, as `Forum::Post` does with its revisions. `test/models/concerns/uses_uploaded_images_test.rb` fails if a model with a `*_markdown` column neither includes the concern nor is listed as having no image uploads.
+- Every night, `UploadedImage::DeleteAbandoned` deletes images that nothing has referenced for 24 hours, with their files. A referencer has no foreign key, so delete records with `destroy` where you can. The nightly job also clears references to records deleted without callbacks.
+- When an account is reset or deleted, `UploadedImage::ResetUser` moves the user's images that something still shows to the ghost user and destroys the rest. `docs/context/forum.md` covers how the forum uses images, including copying images from other sites (`UploadedImage::FetchRemote`).
+
 **Access levels:**
 
 - `User::Roles` defines three access levels, highest first: `admin?` (anything with personal data or that acts on users), `maintainer_admin?` (running the site and the org) and `maintainer?` (track maintainers). Each level implies the ones below it.

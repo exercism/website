@@ -1,8 +1,8 @@
 # Clears a user's forum data when their account is reset or deleted
 # (User::ResetAccount). As with mentoring, their threads, posts and edits stay
 # in the forum under the ghost user, so the conversations still make sense.
-# Their likes, readings, watches and drafts are deleted. Their uploads that a
-# post shows move to the ghost user, and the rest are deleted.
+# Their likes, readings, watches and drafts are deleted. UploadedImage::ResetUser
+# deals with their uploaded images afterwards.
 class Forum::ResetUser
   include Mandate
 
@@ -13,7 +13,6 @@ class Forum::ResetUser
     move_content_to_ghost!
     update_participants!
     delete_personal_records!
-    handle_uploads!
   end
 
   private
@@ -47,19 +46,8 @@ class Forum::ResetUser
     Forum::ThreadReading.where(user_id: user.id).delete_all
     Forum::ThreadWatch.where(user_id: user.id).delete_all
     Forum::CategoryWatch.where(user_id: user.id).delete_all
-    Forum::Draft.where(user_id: user.id).delete_all
-  end
-
-  # Images in a post keep loading, including in other posts that embed them.
-  # Destroying an upload makes Active Storage purge its stored file in a job.
-  # An upload that only a draft showed has lost its reference by now, so it is
-  # destroyed with the rest.
-  def handle_uploads!
-    uploads = Forum::Upload.where(user_id: user.id)
-    shown_by_a_post = Forum::UploadReference.where.not(post_id: nil).select(:upload_id)
-
-    uploads.where(id: shown_by_a_post).update_all(user_id: User::GHOST_USER_ID)
-    uploads.find_each(&:destroy!)
+    # Destroying each draft destroys its references to uploaded images.
+    Forum::Draft.where(user_id: user.id).destroy_all
   end
 
   def likes = Forum::Like.where(user_id: user.id)

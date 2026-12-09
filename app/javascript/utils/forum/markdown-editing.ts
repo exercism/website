@@ -417,6 +417,59 @@ function removeSpoiler(
   )
 }
 
+// A paste of this many lines or more is large, and the composer offers to put
+// it in a code block. Code is what people paste at this length, and a few
+// lines of prose won't trigger it.
+export const LARGE_PASTE_LINES = 10
+
+export function isLargePaste(pasted: string): boolean {
+  return countLines(pasted) >= LARGE_PASTE_LINES
+}
+
+// Line breaks at the end don't start more lines.
+export function countLines(text: string): number {
+  return normalizeLineBreaks(text).replace(/\n+$/, '').split('\n').length
+}
+
+// Inserts pasted text in a fenced code block, optionally inside a spoiler,
+// replacing any selection. The text goes in exactly as it was pasted. The
+// fence is longer than any fence in the text, so code that holds markdown
+// keeps its own fences. The block gets lines of its own, and the cursor goes
+// on the line after it.
+export function insertCodeBlock(
+  text: string,
+  start: number,
+  end: number,
+  pasted: string,
+  { spoiler }: { spoiler: boolean }
+): EditResult {
+  const code = normalizeLineBreaks(pasted).replace(/\n$/, '')
+  const longest = Math.max(
+    0,
+    ...[...code.matchAll(/^ {0,3}(`{3,})/gm)].map((match) => match[1].length)
+  )
+  const fence = '`'.repeat(Math.max(3, longest + 1))
+  const block = `${fence}\n${code}\n${fence}`
+  const rest = text.slice(end)
+  const leading = start === 0 || text[start - 1] === '\n' ? '' : '\n'
+  const trailing = rest.startsWith('\n') ? '' : '\n'
+  const insertion =
+    leading +
+    (spoiler ? `${SPOILER_OPEN}\n${block}\n${SPOILER_CLOSE}` : block) +
+    trailing
+  // With no line break added, the cursor steps over the one already there.
+  const cursor = start + insertion.length + (trailing === '' ? 1 : 0)
+  return {
+    text: text.slice(0, start) + insertion + rest,
+    selectionStart: cursor,
+    selectionEnd: cursor,
+  }
+}
+
+function normalizeLineBreaks(text: string): string {
+  return text.replace(/\r\n?/g, '\n')
+}
+
 // Inserts `insertion` at the cursor, replacing any selection.
 export function insertAt(
   text: string,

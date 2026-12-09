@@ -15,6 +15,10 @@ The forum's PRs are merged into this branch. Each one adds what needs checking b
 
 ## Large pastes
 
+- In the composer (`components/forum/composer/CodeMirrorEditor.tsx`), paste 10 or more lines of code from an editor. Check the modal (`composer/LargePasteModal.tsx`) appears, and that each of its three buttons does what it says: "Paste as it is", "Code block" and "Code block in a spoiler". Check that straight quotes (`"` and `'`) stay straight, and that indentation and blank lines survive.
+- Check that pasting fewer than 10 lines, or pasting inside an existing code block, goes straight in with no modal, and that Escape or clicking outside the modal pastes nothing.
+- Try it in the reply dock, the new-thread modal and the edit modal, and at phone width, where the three buttons wrap.
+
 ## Spellcheck
 
 ## The r/forum redirect

@@ -143,7 +143,7 @@ class Conversation::DiscourseImport::RunTest < ActiveSupport::TestCase
     assert_equal 2, existing.messages.count
   end
 
-  test "copies uploaded images into the conversation, once" do
+  test "copies uploaded images into uploaded images once, referenced by each message" do
     insert_discourse_upload!(id: 7, filename: "screenshot.png", digest: DISCOURSE_UPLOAD_SHA1, extension: "png")
     insert_discourse_message_topic!(id: 10, user_ids: [1, 2], raw: "![screenshot|690x388](#{DISCOURSE_UPLOAD_SHORT_URL})")
     insert_discourse_post!(id: 1002, topic_id: 10, user_id: 2, raw: "Again: ![again](#{DISCOURSE_UPLOAD_SHORT_URL})",
@@ -152,11 +152,14 @@ class Conversation::DiscourseImport::RunTest < ActiveSupport::TestCase
     stats = run!
     run!
 
-    upload = Conversation::Upload.sole
-    assert_equal Conversation.sole, upload.conversation
-    assert_equal 7, upload.discourse_id
-    assert_equal "image/png", upload.file.content_type
-    assert_equal "![screenshot](#{upload.url})", Conversation::Message.find_by(discourse_post_id: 1001).content_markdown
+    image = UploadedImage.sole
+    first = Conversation::Message.find_by(discourse_post_id: 1001)
+    again = Conversation::Message.find_by(discourse_post_id: 1002)
+    assert_equal first.user, image.user
+    assert_equal "https://forum.exercism.org/uploads/default/original/1X/#{DISCOURSE_UPLOAD_SHA1}.png", image.origin
+    assert_equal "image/png", image.file.content_type
+    assert_equal "![screenshot](#{image.url})", first.content_markdown
+    assert_equal [first.id, again.id].sort, image.references.where(referencer_type: "Conversation::Message").pluck(:referencer_id).sort
     assert_equal 1, stats[:uploads_imported]
   end
 
@@ -171,14 +174,18 @@ class Conversation::DiscourseImport::RunTest < ActiveSupport::TestCase
     assert_equal({ ".pdf files" => 1 }, stats[:uploads_left_out])
   end
 
-  test "deleting a conversation deletes its images" do
+  test "deleting a conversation releases its images" do
     insert_discourse_upload!(id: 7, filename: "screenshot.png", digest: DISCOURSE_UPLOAD_SHA1, extension: "png")
     insert_discourse_message_topic!(id: 10, user_ids: [1, 2], raw: "![shot](#{DISCOURSE_UPLOAD_SHORT_URL})")
     run!
 
     Conversation::DeleteForUser.(@alice)
 
-    assert_equal 0, Conversation::Upload.count
+    assert_empty UploadedImage.sole.references
+    travel 25.hours do
+      UploadedImage::DeleteAbandoned.()
+    end
+    assert_equal 0, UploadedImage.count
   end
 
   private

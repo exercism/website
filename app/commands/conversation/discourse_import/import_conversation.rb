@@ -17,7 +17,6 @@ class Conversation::DiscourseImport::ImportConversation
     Conversation.transaction(requires_new: true) do
       created = conversation.previously_new_record?
       add_participants!
-      uploads.conversation = conversation
       imported = new_posts.filter_map { |post| import_post(post) }
       update_conversation!
       { conversation:, created:, imported: imported.size, skipped: posts.size - imported.size }
@@ -40,8 +39,11 @@ class Conversation::DiscourseImport::ImportConversation
   # limit is for new messages, so an old long one isn't refused.
   def import_post(post)
     user_id = author_id(post)
+    return if user_id.nil?
+
+    uploads.user_id = user_id
     content_markdown = Conversation::DiscourseImport::ConvertMarkdown.(post[:raw], uploads)
-    return if user_id.nil? || content_markdown.blank?
+    return if content_markdown.blank?
 
     conversation.messages.new(
       user_id:, content_markdown:, discourse_post_id: post[:id],

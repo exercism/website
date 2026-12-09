@@ -9,6 +9,10 @@
 # between the same people. They become one conversation, with the messages
 # in date order, and the topics' titles are dropped.
 module Conversation::DiscourseImport
+  # The old forum's address. An imported image keeps its address there as its
+  # origin (see Conversation::DiscourseImport::ImportUpload).
+  FORUM_URL = "https://forum.exercism.org".freeze
+
   # Discourse's tutorial bot, by its username.
   DISCOBOT_USERNAME = "discobot".freeze
 

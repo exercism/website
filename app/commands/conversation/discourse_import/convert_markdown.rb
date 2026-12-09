@@ -7,7 +7,7 @@
 # - [details="Summary"]...[/details] becomes a <details> block.
 # - [poll]...[/poll] loses its tags, so the options stay as a list.
 # - Uploads (upload://<base62 sha1>.png and /uploads/default/... URLs) point
-#   to the conversation's copies. An upload with no copy becomes its name.
+#   to our copies in uploaded images. An upload with no copy becomes its name.
 # - Image sizes in alt text ("![photo|690x388](...)") are dropped.
 # - Common emoji shortcodes (:slight_smile:) become the emoji.
 #

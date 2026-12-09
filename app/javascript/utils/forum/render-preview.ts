@@ -1,4 +1,4 @@
-import { Marked, type Tokens } from 'marked'
+import { Marked, type Tokens, type TokenizerAndRendererExtension } from 'marked'
 
 /**
  * Renders a post's markdown in the browser, for the composer's instant
@@ -8,14 +8,70 @@ import { Marked, type Tokens } from 'marked'
  * look up users, so @mentions stay plain text, and footnotes stay as typed.
  * The server's HTML replaces this once the author pauses.
  */
+
+// [math]...[/math], as Forum::Post::ExtractMath finds it. The expression
+// can't contain a blank line, as on the server.
+const MATH = /^\[math\]((?:(?!\n[ \t]*\n)[\s\S])*?)\[\/math\]/i
+
+// The scrub keeps data-math only on the elements this render makes, which
+// carry this render's key. A post can't mark its own HTML as math, just as
+// Forum::Post::ScrubHTML removes data-math on the server.
+let mathKey = ''
+
+type MathToken = { type: 'math'; raw: string; text: string }
+
+const math: TokenizerAndRendererExtension = {
+  name: 'math',
+  level: 'inline',
+  start(src: string) {
+    const index = src.search(/\[math\]/i)
+    return index === -1 ? undefined : index
+  },
+  tokenizer(src: string) {
+    const match = MATH.exec(src)
+    if (!match || match[1].trim() === '') {
+      return undefined
+    }
+    return { type: 'math', raw: match[0], text: match[1].trim() }
+  },
+  renderer(token) {
+    return mathElement('code', 'inline', (token as MathToken).text)
+  },
+}
+
+function mathElement(name: string, style: string, text: string): string {
+  return `<${name} data-math="${style}" data-math-key="${mathKey}">${escapeHtml(
+    text
+  )}</${name}>`
+}
+
+function escapeHtml(text: string): string {
+  return text
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+}
+
 const marked = new Marked({
   gfm: true,
   breaks: false,
+  extensions: [math],
   renderer: {
     // A post's # is an <h2>, as the thread title is the page's <h1>.
     heading({ tokens, depth }: Tokens.Heading) {
       const level = Math.min(depth + 1, 6)
       return `<h${level}>${this.parser.parseInline(tokens)}</h${level}>\n`
+    },
+    // Math that is a paragraph on its own is display math.
+    paragraph({ tokens }: Tokens.Paragraph) {
+      const content = tokens.filter(
+        (token) => token.type !== 'text' || token.raw.trim() !== ''
+      )
+      if (content.length !== 1 || content[0].type !== 'math') {
+        return false
+      }
+      return `${mathElement('pre', 'display', content[0].text as string)}\n`
     },
   },
 })
@@ -56,6 +112,7 @@ export function renderPreview(markdown: string): string {
   if (markdown.trim() === '' || typeof DOMParser === 'undefined') {
     return ''
   }
+  mathKey = `m${Math.random().toString(36).slice(2)}`
   const html = marked.parse(markdown, { async: false }) as string
   return scrub(html)
 }
@@ -75,8 +132,13 @@ function scrub(html: string): string {
       element.remove()
       return
     }
+    const ownMath = element.getAttribute('data-math-key') === mathKey
     ;[...element.attributes].forEach((attr) => {
-      if (!allowed(name, attr.name, attr.value)) {
+      const keep =
+        attr.name === 'data-math'
+          ? ownMath
+          : allowed(name, attr.name, attr.value)
+      if (!keep) {
         element.removeAttribute(attr.name)
       }
     })

@@ -4,7 +4,7 @@ export default {
     founder: {
       title: 'Exercism founder',
       description:
-        'Katrina started Exercism is 2013 and Jeremy took over day-to-day leadership in 2018.',
+        'Katrina started Exercism in 2013 and Jeremy took over day-to-day leadership in 2018.',
       rarity: "There's only two of us!",
     },
     staff: {
@@ -16,7 +16,7 @@ export default {
     top_oss_contributor: {
       title: 'Top Contributor',
       description:
-        'A key contributor to the tooling and education content that powers Exercism',
+        'A key contributor to the tooling and education content that powers Exercism.',
       rarity: 'Under 0.01% of Exercism users',
     },
     supermentor: {

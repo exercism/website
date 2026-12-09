@@ -70,8 +70,6 @@ minimumReleaseAgeExclude:
   - "@exercism/codemirror-lang-rescript@1.0.2"
   - "@exercism/codemirror-lang-vimscript@1.0.2"
   - "@exercism/codemirror-lang-vlang@1.0.2"
-  - "@exercism/codemirror-lang-dyalog-apl@1.0.1"
-  - "@exercism/highlightjs-dyalog-apl@1.0.1"
 
 patchedDependencies:
   "@sector-labs/postcss-inline-class@0.0.6": patches/@sector-labs__postcss-inline-class@0.0.6.patch

@@ -148,7 +148,7 @@ On a phone or a small tablet (under 900px) the trail shows only its last link, b
 
 The track pickers are in the list's category cards, the advanced search, the composer and the moderators' box. About 70 tracks are active, so the pages don't send them. Each picker loads them from `GET /api/v2/forum/tracks`, which returns `{ tracks }` with each active track's `slug`, `title` and `icon_url`, ordered by title. Anyone can call it, signed out included.
 
-The list is the same for everyone, so it is cached twice. `Forum::RetrieveTracks` keeps the serialized list in Rails.cache for 12 hours, so a track that becomes active will appear in the pickers within 12 hours. The response says `public, max-age=600, s-maxage=600`, so Cloudflare and browsers keep it for ten minutes.
+The list is the same for everyone, so others cache the response and the server keeps no copy. `Forum::RetrieveTracks` serializes the active tracks on each call. The response says `public, max-age=43200, s-maxage=600`, so browsers keep the list for 12 hours and Cloudflare keeps it for 10 minutes. A track that becomes active will appear in the pickers once both have expired. The fetch goes through `sendRequest`, which sets no cache option and no cache-busting parameter, so the browser's HTTP cache applies.
 
 In React, `ForumTracks` (`components/forum/common/ForumTracks.tsx`) wraps a picker and hands it the tracks through a render prop:
 

@@ -24,12 +24,12 @@ class API::Forum::TracksControllerTest < API::BaseTestCase
     assert_response :ok
   end
 
-  test "lets Cloudflare and browsers keep the list for ten minutes" do
+  test "lets browsers keep the list for 12 hours and Cloudflare for 10 minutes" do
     get api_forum_tracks_path, as: :json
 
     cache_control = response.headers["Cache-Control"].split(/,\s*/)
     assert_includes cache_control, "public"
-    assert_includes cache_control, "max-age=600"
+    assert_includes cache_control, "max-age=43200"
     assert_includes cache_control, "s-maxage=600"
   end
 end

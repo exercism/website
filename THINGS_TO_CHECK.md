@@ -133,4 +133,4 @@ The forum's PRs are merged into this branch. Each one adds what needs checking b
 - As a moderator, open the Track dropdown in the moderator controls on a thread page (`thread/ModeratorControls.tsx`). It shows the thread's track straight away, then the full list once it loads.
 - Open the new-thread composer from `/forum/new?track=ruby&exercise=bob` and from `/forum/new?track=nope` (`composer/NewThreadFields.tsx`). The first keeps Ruby and Bob. The second clears the track once the list loads.
 - Open the advanced search on the search page and in the search modal, and check that the track picker loads and filters (`search/AdvancedSearch.tsx`, `search/FilterFields.tsx`).
-- Run `curl -sI <host>/api/v2/forum/tracks` and check for `Cache-Control: public, max-age=600, s-maxage=600` (`app/controllers/api/forum/tracks_controller.rb`).
+- Run `curl -sI <host>/api/v2/forum/tracks` and check for `Cache-Control: public, max-age=43200, s-maxage=600` (`app/controllers/api/forum/tracks_controller.rb`).

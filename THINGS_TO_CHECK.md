@@ -172,3 +172,13 @@ The forum's PRs are merged into this branch. Each one adds what needs checking b
 - As a moderator on a German thread, click "Move posts" in the moderator controls (`components/forum/thread/ModeratorControls.tsx`). The switches, the "Move this post" boxes on the posts (`components/forum/post/Post.tsx`), the bar at the bottom with its count (`components/forum/thread/MovePostsBar.tsx`) and the modal (`components/forum/thread/MovePostsModal.tsx`) should all be in German.
 - Upload a file that isn't an image in the German composer. The reason it was refused should be in German (`config/locales/models/uploaded_image.yml`).
 - Signed in with your language set to German, open `/messages` and a conversation (`pages/Conversations/`). The page should be in German.
+
+## Mermaid diagrams
+
+- Post a reply with a ` ```mermaid ` flowchart and a sequence diagram. Each one should draw under its code block's bar, and "Show source" should switch to the source and back. Copy should copy the source (`components/forum/post/MarkdownContent.tsx`, `utils/forum/mermaid-diagrams.ts`).
+- Switch between the light, sepia and dark themes with a diagram on screen. The diagram should redraw in the new theme's colours.
+- Post a diagram with a syntax error. The source should stay visible, with Mermaid's message under it.
+- Type a diagram in the composer (`components/forum/composer/MarkdownPreview.tsx`). The preview should draw it after a short pause, and the old drawing should stay faded while you type.
+- Open a thread with no diagram and check in the browser's network panel that no `mermaid` file loads. Then open one with a diagram and check that it does.
+- With a screen reader, a diagram should read as an image named by its type, or by its `accTitle` if it has one.
+- Check that the page doesn't jump badly when a code block becomes a diagram, on a phone and on a desktop.

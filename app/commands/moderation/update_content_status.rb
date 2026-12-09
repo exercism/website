@@ -52,13 +52,13 @@ class Moderation::UpdateContentStatus
   def hold_notifications!
     return unless new_status.in?(%w[flagged rejected])
 
-    Moderation::HoldNotifications.(record)
+    Moderation::HoldNotifications.(notifications_about_record)
   end
 
   def release_notifications!
     return unless new_status.in?(RELEASING)
 
-    Moderation::ReleaseNotifications.(record)
+    Moderation::ReleaseNotifications.(notifications_about_record)
   end
 
   # Only these statuses change what the moderation pages show.
@@ -76,6 +76,7 @@ class Moderation::UpdateContentStatus
   end
 
   def approving? = new_status == "approved"
+  def notifications_about_record = Moderation::RetrieveNotificationsAboutContent.(record)
 
   memoize
   def new_status = status.to_s

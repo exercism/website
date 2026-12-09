@@ -17,6 +17,21 @@ class Moderation::RetrieveNotificationsAboutUserTest < ActiveSupport::TestCase
     assert_empty Moderation::RetrieveNotificationsAboutUser.(create(:user)).to_a
   end
 
+  test "looks up each kind of content with the moderated content index" do
+    author = create :user
+    notification_about(create(:mentor_discussion_post, author:))
+
+    plan = User::Notification.transaction do
+      # A table this small would otherwise get a sequential scan.
+      User::Notification.connection.execute("SET LOCAL enable_seqscan = off")
+      sql = Moderation::RetrieveNotificationsAboutUser.(author).unread.to_sql
+      User::Notification.connection.select_values("EXPLAIN #{sql}").join("\n")
+    end
+
+    assert_equal Moderation.content_classes.size, plan.scan("idx_user_notifications_on_moderated_content").size
+    refute_includes plan, "Seq Scan on user_notifications"
+  end
+
   private
   # Only discussion posts have notifications about them, so other content is attached by hand.
   def notification_about(content)

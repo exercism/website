@@ -14,7 +14,7 @@ class Moderation::ReleaseNotificationsTest < ActiveSupport::TestCase
     other_notification = pending_notification_for(other)
     post.update_column(:moderation_status, :checked)
 
-    Moderation::ReleaseNotifications.(post)
+    Moderation::ReleaseNotifications.(Moderation::RetrieveNotificationsAboutContent.(post))
 
     assert notification.reload.unread?
     assert other_notification.reload.pending?
@@ -24,7 +24,7 @@ class Moderation::ReleaseNotificationsTest < ActiveSupport::TestCase
     post = create :mentor_discussion_post, moderation_status: :flagged
     notification = pending_notification_for(post)
 
-    Moderation::ReleaseNotifications.(post)
+    Moderation::ReleaseNotifications.(Moderation::RetrieveNotificationsAboutContent.(post))
 
     assert notification.reload.pending?
   end
@@ -35,7 +35,7 @@ class Moderation::ReleaseNotificationsTest < ActiveSupport::TestCase
     notification = pending_notification_for(post)
     author.update_column(:moderation_status, :approved)
 
-    Moderation::ReleaseNotifications.(author)
+    Moderation::ReleaseNotifications.(Moderation::RetrieveNotificationsAboutUser.(author))
 
     assert notification.reload.unread?
   end

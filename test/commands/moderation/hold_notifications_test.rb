@@ -1,6 +1,8 @@
 require "test_helper"
 
 class Moderation::HoldNotificationsTest < ActiveSupport::TestCase
+  include ActionCable::TestHelper
+
   setup do
     create :user, :system
     @moderator = create :user, roles: [:moderator]
@@ -13,7 +15,7 @@ class Moderation::HoldNotificationsTest < ActiveSupport::TestCase
     other_notification = active_notification_for(other)
     NotificationsChannel.expects(:broadcast_changed!).with(notification.user)
 
-    Moderation::HoldNotifications.(post)
+    Moderation::HoldNotifications.(Moderation::RetrieveNotificationsAboutContent.(post))
 
     assert notification.reload.pending?
     assert other_notification.reload.unread?
@@ -25,7 +27,7 @@ class Moderation::HoldNotificationsTest < ActiveSupport::TestCase
     notification.read!
     NotificationsChannel.expects(:broadcast_changed!).never
 
-    Moderation::HoldNotifications.(post)
+    Moderation::HoldNotifications.(Moderation::RetrieveNotificationsAboutContent.(post))
 
     assert notification.reload.read?
   end
@@ -37,7 +39,7 @@ class Moderation::HoldNotificationsTest < ActiveSupport::TestCase
     notification = active_notification_for(post)
     other_notification = active_notification_for(other_post)
 
-    Moderation::HoldNotifications.(author)
+    Moderation::HoldNotifications.(Moderation::RetrieveNotificationsAboutUser.(author))
 
     assert notification.reload.pending?
     assert other_notification.reload.unread?
@@ -98,6 +100,36 @@ class Moderation::HoldNotificationsTest < ActiveSupport::TestCase
     assert notification.reload.read?
   end
 
+  test "tells the recipient once the transaction commits" do
+    post = create :mentor_discussion_post
+    notification = active_notification_for(post)
+    stream = NotificationsChannel.broadcasting_for(notification.user)
+    clear_messages(stream)
+
+    ActiveRecord::Base.transaction do
+      Moderation::HoldNotifications.(Moderation::RetrieveNotificationsAboutContent.(post))
+
+      assert_no_broadcasts stream
+    end
+
+    assert_broadcasts stream, 1
+  end
+
+  test "tells nobody if the transaction rolls back" do
+    post = create :mentor_discussion_post
+    notification = active_notification_for(post)
+    stream = NotificationsChannel.broadcasting_for(notification.user)
+    clear_messages(stream)
+
+    ActiveRecord::Base.transaction do
+      Moderation::HoldNotifications.(Moderation::RetrieveNotificationsAboutContent.(post))
+      raise ActiveRecord::Rollback
+    end
+
+    assert_no_broadcasts stream
+    assert notification.reload.unread?
+  end
+
   test "putting the author in purgatory holds their notifications, and releasing them sends them" do
     author = create :user, roles: []
     post = create(:mentor_discussion_post, author:, moderation_status: :checked)
@@ -110,6 +142,21 @@ class Moderation::HoldNotificationsTest < ActiveSupport::TestCase
     assert_no_email_sent_for(notification)
 
     assert_email_scheduled { Moderation::UpdateUserStatus.(author, :approved, @moderator) }
+    assert notification.reload.unread?
+    assert_email_sent_for(notification)
+  end
+
+  test "disabling the author holds their notifications, and enabling them sends them" do
+    author = create :user, roles: []
+    post = create(:mentor_discussion_post, author:, moderation_status: :checked)
+    notification = active_notification_for(post)
+
+    Moderation::UpdateUserStatus.(author, :disabled, @moderator)
+
+    assert notification.reload.pending?
+    assert_no_email_sent_for(notification)
+
+    assert_email_scheduled { Moderation::UpdateUserStatus.(author, :none, @moderator) }
     assert notification.reload.unread?
     assert_email_sent_for(notification)
   end

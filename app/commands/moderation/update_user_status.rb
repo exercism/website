@@ -4,6 +4,7 @@ class Moderation::UpdateUserStatus
   include Mandate
 
   DECISIONS = %w[approved disabled].freeze
+  RESTRICTED = %w[purgatory disabled].freeze
 
   initialize_with :user, :status, :actor, reason: nil
 
@@ -63,23 +64,24 @@ class Moderation::UpdateUserStatus
     content_items.state_author_disabled.update_all(state: ModerationItem.states[:open])
   end
 
-  # If the user enters purgatory, we take back the notifications about their content that are still unread.
+  # While a user is in purgatory or disabled, the unread notifications about their content go back to pending.
   def hold_notifications!
-    return unless entering_purgatory?
+    return unless restricting?
 
-    Moderation::HoldNotifications.(user)
+    Moderation::HoldNotifications.(notifications_about_user)
   end
 
-  # If the user leaves purgatory, we release their held notifications.
+  # Activate checks each notification again, so one about content that is still flagged stays held.
   def release_notifications!
-    return unless leaving_purgatory?
+    return unless unrestricting?
 
-    Moderation::ReleaseNotifications.(user)
+    Moderation::ReleaseNotifications.(notifications_about_user)
   end
 
   def log_action! = ModerationAction.create!(actor:, user:, action: new_status, reason: reason.presence)
   def notify_moderators! = Moderation::NotifyModerators.()
   def content_items = ModerationItem.for_content.where(user:)
+  def notifications_about_user = Moderation::RetrieveNotificationsAboutUser.(user)
 
   def purgatory_by_moderator? = entering_purgatory? && actor.id != User::SYSTEM_USER_ID
 
@@ -89,7 +91,8 @@ class Moderation::UpdateUserStatus
   def entering_purgatory? = new_status == "purgatory"
   def disabling? = new_status == "disabled"
   def enabling? = previous_status == "disabled" && !disabling?
-  def leaving_purgatory? = previous_status == "purgatory" && new_status.in?(%w[none approved])
+  def restricting? = new_status.in?(RESTRICTED)
+  def unrestricting? = previous_status.in?(RESTRICTED) && !restricting?
 
   # The first call is in the guards of call, before the change overwrites the status.
   memoize

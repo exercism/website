@@ -106,18 +106,44 @@ class Moderation::UpdateUserStatusTest < ActiveSupport::TestCase
     assert other_notification.reload.pending?
   end
 
-  test "releases held notifications when the user goes from purgatory to none, but not when disabled" do
+  test "holds notifications when the user enters purgatory or is disabled, and releases them when they leave both" do
     create :user, :system
-    [%i[none unread], %i[disabled pending]].each do |status, expected|
-      author = create :user, moderation_status: :purgatory
+    [
+      [%i[none purgatory], :pending],
+      [%i[none disabled], :pending],
+      [%i[approved disabled], :pending],
+      [%i[purgatory disabled], :pending],
+      [%i[purgatory none], :unread],
+      [%i[purgatory approved], :unread],
+      [%i[disabled none], :unread],
+      [%i[disabled approved], :unread]
+    ].each do |(from, to), expected|
+      author = create :user, moderation_status: from
       notification = create :mentor_replied_to_discussion_notification,
         params: { discussion_post: create(:mentor_discussion_post, author:) }
-      User::Notification::Activate.(notification)
+      notification.update_column(:status, from.in?(%i[purgatory disabled]) ? :pending : :unread)
+      actor = to == :purgatory ? User.system_user : create(:user)
 
-      Moderation::UpdateUserStatus.(author, status, create(:user))
+      Moderation::UpdateUserStatus.(author, to, actor)
 
-      assert_equal expected, notification.reload.status
+      assert_equal expected, notification.reload.status, "#{from} to #{to}"
     end
+  end
+
+  test "a user who goes from purgatory to disabled to enabled gets their notifications released" do
+    create :user, :system
+    author = create :user
+    notification = create :mentor_replied_to_discussion_notification,
+      params: { discussion_post: create(:mentor_discussion_post, author:) }
+    User::Notification::Activate.(notification)
+
+    Moderation::UpdateUserStatus.(author, :purgatory, User.system_user)
+    assert notification.reload.pending?
+    Moderation::UpdateUserStatus.(author, :disabled, create(:user))
+    assert notification.reload.pending?
+    Moderation::UpdateUserStatus.(author, :none, create(:user))
+
+    assert notification.reload.unread?
   end
 
   test "holds the items about a user's posts while they are disabled, and reopens them if they are enabled again" do

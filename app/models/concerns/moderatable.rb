@@ -53,8 +53,8 @@ module Moderatable
 
     # The records whose notifications wait. Keep this in step with holds_notifications?.
     scope :holding_notifications, lambda {
-      author_in_purgatory = User.in_purgatory.where(User.arel_table[:id].eq(arel_table[moderation_author_column]))
-      where(moderation_status: HOLDING_NOTIFICATIONS_STATUSES).or(where(author_in_purgatory.arel.exists))
+      author_restricted = User.in_purgatory_or_disabled.where(User.arel_table[:id].eq(arel_table[moderation_author_column]))
+      where(moderation_status: HOLDING_NOTIFICATIONS_STATUSES).or(where(author_restricted.arel.exists))
     }
 
     # The records that this person may see. Their own records always show.
@@ -104,7 +104,7 @@ module Moderatable
 
   # Notifications about this record wait until it is cleared.
   def holds_notifications?
-    moderation_status.to_sym.in?(HOLDING_NOTIFICATIONS_STATUSES) || moderation_author.in_purgatory?
+    moderation_status.to_sym.in?(HOLDING_NOTIFICATIONS_STATUSES) || moderation_author.in_purgatory? || moderation_author.disabled?
   end
 
   private

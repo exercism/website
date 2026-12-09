@@ -8,10 +8,13 @@
     line-height: 1.6;
     color: var(--textColor1);
 
+    /* KaTeX sizes the parts of drawn math itself. */
     :where(p, ul, ol, li, a, strong, em, del, span, time, blockquote, details),
     :where(summary, dl, dt, dd, td, th, pre *) {
-        font-size: inherit;
-        line-height: inherit;
+        &:not(:where(.mathDisplay *, .mathInline *)) {
+            font-size: inherit;
+            line-height: inherit;
+        }
     }
 
     /* Smaller than the thread's title, which is 24px. */
@@ -311,4 +314,60 @@
 
 .quoteArrow {
     margin-inline-start: auto;
+}
+
+/* Math (utils/forum/math.ts). Until KaTeX draws it, and if it can't be drawn,
+   the TeX shows as code. */
+.content.content.content {
+    pre[data-math] {
+        margin-bottom: 12px;
+        padding: 10px 14px;
+        overflow-x: auto;
+        border: 1px solid var(--forum-code-border);
+        border-radius: 10px;
+        background: var(--forum-code-background);
+        font-size: 14px;
+    }
+
+    /* A long equation scrolls on its own, so the page doesn't. */
+    .mathDisplay {
+        margin-bottom: 12px;
+        overflow-x: auto;
+        overflow-y: hidden;
+
+        :global(.katex-display) {
+            margin: 0;
+            padding: 4px 0;
+        }
+    }
+
+    .mathInvalid {
+        border-color: var(--textColorCAlert);
+        text-decoration: var(--textColorCAlert) wavy underline;
+    }
+
+    .mathError {
+        margin-top: -6px;
+        font-size: 14px;
+        color: var(--textColorCAlert);
+    }
+
+    span.mathError {
+        margin: 0;
+    }
+}
+
+/* The site's .c-textual-content gives every element a font size. Inside drawn
+   math, each part takes its size from its parent, as KaTeX expects. These
+   rules lose to KaTeX's own sizing rules, which have more classes. */
+.content.content :is(.mathDisplay, .mathInline) * {
+    font-size: inherit;
+}
+
+.content.content :is(.mathDisplay, .mathInline) :global(.katex) {
+    font-size: 1.21em;
+}
+
+.content.content :is(.mathDisplay, .mathInline) :global(.katex .vlist-s) {
+    font-size: 1px;
 }

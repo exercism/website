@@ -37,6 +37,11 @@ describe('addCodeHeads', () => {
     const html = '<p>Use <code>puts</code>.</p>'
     expect(addCodeHeads(html, classes)).toBe(html)
   })
+
+  it('leaves display math alone', () => {
+    const html = '<pre data-math="display">x^2</pre>'
+    expect(addCodeHeads(html, classes)).toBe(html)
+  })
 })
 
 describe('handleCodeCopyClick', () => {

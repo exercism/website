@@ -1,4 +1,9 @@
-import React, { useEffect, useMemo, type MouseEvent } from 'react'
+import React, {
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  type MouseEvent,
+} from 'react'
 import { useHighlighting } from '@/hooks/use-syntax-highlighting'
 import {
   addCodeHeads,
@@ -6,6 +11,7 @@ import {
   type CodeBlockClasses,
 } from '@/utils/forum/code-blocks'
 import { localizeTimes } from '@/utils/forum/local-time'
+import { drawMath, type MathClasses } from '@/utils/forum/math'
 import {
   decorateQuotes,
   handleQuoteClick,
@@ -24,7 +30,9 @@ interface MarkdownContentProps {
 // its code blocks, shows its dates and times in the reader's time zone, and
 // links its quotes to the posts they came from. The server can't know that time
 // zone, so it renders the UTC text, and the rewrite happens in an effect, after
-// hydration.
+// hydration. KaTeX draws the math in the same way. It runs before the browser
+// paints, so once KaTeX has loaded, the composer's preview doesn't flash the
+// TeX on each keystroke.
 export function MarkdownContent({ html, answerNumber }: MarkdownContentProps) {
   const ref = useHighlighting<HTMLDivElement>(html)
 
@@ -33,6 +41,12 @@ export function MarkdownContent({ html, answerNumber }: MarkdownContentProps) {
       localizeTimes(ref.current)
     }
   }, [ref, html])
+
+  useLayoutEffect(
+    () =>
+      ref.current ? drawMath(ref.current, styles as MathClasses) : undefined,
+    [ref, html]
+  )
 
   useEffect(() => {
     if (ref.current) {

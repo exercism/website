@@ -50,10 +50,15 @@ const COPY_ICONS =
  * Puts each code block of a post in a box, under a bar with its language and a
  * Copy button. It works on the HTML, so the server renders the bar too and the
  * page doesn't move when its JavaScript runs. The HTML is already scrubbed, and
- * the language is limited to safe characters.
+ * the language is limited to safe characters. Display math is a <pre> too, and
+ * gets no bar.
  */
 export function addCodeHeads(html: string, classes: CodeBlockClasses): string {
   return html.replace(/<pre[^>]*>[\s\S]*?<\/pre>/g, (pre) => {
+    // Display math (utils/forum/math.ts) is drawn in its place.
+    if (pre.startsWith('<pre data-math=')) {
+      return pre
+    }
     const language = pre.match(/^<pre[^>]*>\s*<code[^>]*language-([\w+#.-]+)/)
     return (
       `<div class="${classes.codeBlock}"><div class="${classes.codeHead}">` +

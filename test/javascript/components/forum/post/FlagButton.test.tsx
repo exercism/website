@@ -37,7 +37,8 @@ describe('FlagButton', () => {
   })
 
   it('asks what is wrong, then sends it to the moderators', async () => {
-    ;(reportPost as jest.Mock).mockResolvedValue(undefined)
+    const reported = { ...post, isBeingChecked: true }
+    ;(reportPost as jest.Mock).mockResolvedValue(reported)
     render(<FlagButton post={post} isReported={false} />)
 
     fireEvent.click(flag())
@@ -52,7 +53,7 @@ describe('FlagButton', () => {
     fireEvent.click(send())
 
     await waitFor(() =>
-      expect(mockThreadPage.postReported).toHaveBeenCalledWith(post)
+      expect(mockThreadPage.postReported).toHaveBeenCalledWith(reported)
     )
     expect(reportPost).toHaveBeenCalledWith(
       200,

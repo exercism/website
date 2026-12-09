@@ -4,8 +4,9 @@ require "test_helper"
 # each run against Postgres.
 class Forum::Thread::SearchFiltersTest < ActiveSupport::TestCase
   setup do
-    @alice = create :user, handle: "alice-s"
-    @bob = create :user, handle: "bob-s"
+    # Trusted authors' posts aren't held for moderation.
+    @alice = create :user, handle: "alice-s", roles: [:staff]
+    @bob = create :user, handle: "bob-s", roles: [:staff]
     @parent = Forum::Category.find(:support)
     @sub = Forum::Category.find(:support_translation)
     @other = Forum::Category.find(:programming)

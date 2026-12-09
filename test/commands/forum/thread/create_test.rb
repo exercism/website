@@ -2,7 +2,7 @@ require "test_helper"
 
 class Forum::Thread::CreateTest < ActiveSupport::TestCase
   test "creates the thread, and its opening post, and doesn't watch it" do
-    user = create :user
+    user = create :user, roles: [:staff]
     category = Forum::Category.find(:programming)
     create :forum_draft, user:, key: "new-thread"
 
@@ -50,5 +50,26 @@ class Forum::Thread::CreateTest < ActiveSupport::TestCase
     end
 
     assert_equal 0, Forum::Thread.count
+  end
+
+  test "an untrusted author's thread is hidden from others while Jev checks it with its title" do
+    author = create :user, roles: []
+
+    thread = Forum::Thread::Create.(author, Forum::Category.find(:off_topic), "Help with loops", "How do loops work?")
+
+    assert thread.first_post.moderation_unchecked_presume_unsafe?
+    assert_equal :forum_thread, thread.first_post.moderation_type
+    assert_equal "Help with loops", thread.first_post.moderation_thread_title
+    refute thread.visible_to?(create(:user))
+    assert thread.visible_to?(author)
+    assert_empty Forum::Thread.listed_for(create(:user))
+    assert_equal [thread], Forum::Thread.listed_for(author).to_a
+  end
+
+  test "a trusted author's thread is listed at once" do
+    thread = Forum::Thread::Create.(create(:user, roles: [:staff]), Forum::Category.find(:off_topic), "Help with loops", "Loops")
+
+    assert thread.first_post.moderation_skipped?
+    assert_equal [thread], Forum::Thread.listed_for(nil).to_a
   end
 end

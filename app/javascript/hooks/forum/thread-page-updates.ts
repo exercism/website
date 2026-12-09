@@ -29,7 +29,8 @@ import { categoryPath, threadPath } from '@/utils/forum/urls'
  * - likeChanged: the post's likes, the thread's total and whether the user likes
  *   the post. It is called as soon as the heart is clicked, and again with the
  *   server's count.
- * - postReported: the post becomes a message that a moderator is checking it.
+ * - postReported: the post as the server now sends it to the user who
+ *   reported it, and its flag turns red.
  * - threadDeleted: the browser visits the thread's category.
  *
  * Each update is made in one step, with the props the page has at that moment.
@@ -139,26 +140,21 @@ export function withWatchChanged(
   }
 }
 
-export function withPostReported(props: PageProps, postId: number): PageProps {
+export function withPostReported(
+  props: PageProps,
+  reported: ForumPost
+): PageProps {
   return {
     ...props,
     posts: {
       ...props.posts,
       results: props.posts.results.map((post) =>
-        post.id === postId
-          ? {
-              ...post,
-              isBeingChecked: true,
-              author: null,
-              contentHtml: '',
-              contentMarkdown: '',
-            }
-          : post
+        post.id === reported.id ? reported : post
       ),
     },
     viewerState: props.viewerState && {
       ...props.viewerState,
-      reportedPostIds: union(props.viewerState.reportedPostIds, [postId]),
+      reportedPostIds: union(props.viewerState.reportedPostIds, [reported.id]),
     },
   }
 }
@@ -283,9 +279,7 @@ export function useThreadPageUpdates(): ThreadPageUpdates {
         withLikeChanged(props, post.id, isLiked, likesCount)
       ),
     postReported: (post) =>
-      updateThreadPage(post.threadId, (props) =>
-        withPostReported(props, post.id)
-      ),
+      updateThreadPage(post.threadId, (props) => withPostReported(props, post)),
     threadDeleted: (thread) => router.visit(categoryPath(thread.category)),
   }
 }

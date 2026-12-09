@@ -61,9 +61,12 @@ class Moderation::TrustLevel
 
   def trusted_role? = user.staff? || user.maintainer? || user.moderator? || user.supermentor?
 
-  # The forum is not on main yet. Once it is, this counts the user's posts
-  # that are not deleted and that others can see.
-  def num_forum_posts = 0
+  # The user's forum posts that are not deleted and that others can see, up to the trusted threshold.
+  memoize
+  def num_forum_posts
+    Forum::Post.not_deleted.where(user_id: user.id, moderation_status: Moderatable::VISIBLE_STATUSES).
+      limit(TRUSTED_FORUM_POSTS).count
+  end
 
   memoize
   def non_publishing_reputation

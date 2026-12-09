@@ -15,7 +15,10 @@ class Forum::Post::Update
       post.update!(content_markdown:, edited_at: Time.current, revisions_count: post.revisions_count + 1)
     end
 
-    post.copy_remote_images_later if changed
+    return post unless changed
+
+    Moderation::Moderate.(post, edited: true)
+    post.copy_remote_images_later
     post
   end
 end

@@ -6,7 +6,8 @@
         .heading
           %h1= user.handle
           = render ReactComponents::UserIdentity::Reputation.new(user.handle, type: :primary, hover_card: true)
-          = render ReactComponents::Common::FlairChip.new(user.flair)
+          - user.flairs.each do |flair|
+            = render ReactComponents::Common::FlairChip.new(flair)
         .name= user.name
         .details
           - if user.location.present?

@@ -1,7 +1,10 @@
-# A user shows one flair, beside their handle and on their profile.
-# If they qualify for several, the first one below wins. Roles and the
+# A user can hold several flairs, stored in order in `flairs`. Roles and the
 # top OSS contributor flair come before Insiders, as nearly everyone who
-# qualifies for them is also an Insider.
+# qualifies for them is also an Insider. Founders don't also get the staff
+# flair, which has the same icon.
+#
+# `flair` is the one flair shown on the avatar. It stays as it is while the
+# user still holds it, and otherwise becomes the first of `flairs`.
 class User::UpdateFlair
   include Mandate
 
@@ -19,21 +22,23 @@ class User::UpdateFlair
 
   initialize_with :user
 
-  def call = user.update!(flair:)
+  def call = user.update!(flairs:, flair:)
 
   private
   memoize
-  def flair
-    return :founder if user.founder?
-    return :staff if user.staff?
-    return :top_oss_contributor if top_oss_contributor?
-    return :supermentor if user.supermentor?
-    return :moderator if user.moderator?
-    return :lifetime_insider if user.insiders_status_active_lifetime?
-    return :insider if user.insiders_status_active?
-
-    nil
+  def flairs
+    [
+      (:founder if user.founder?),
+      (:staff if user.staff? && !user.founder?),
+      (:top_oss_contributor if top_oss_contributor?),
+      (:supermentor if user.supermentor?),
+      (:moderator if user.moderator?),
+      (:lifetime_insider if user.insiders_status_active_lifetime?),
+      (:insider if user.insiders_status_active?)
+    ].compact
   end
+
+  def flair = flairs.include?(user.flair) ? user.flair : flairs.first
 
   def top_oss_contributor?
     TOP_OSS_CONTRIBUTOR_MIN_REPUTATION.any? do |category, min|

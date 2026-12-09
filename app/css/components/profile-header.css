@@ -29,6 +29,10 @@ header.c-profile-header {
                 }
                 & .c-react-wrapper-common-flair-chip {
                     @apply hidden sm:inline-flex;
+
+                    & + .c-react-wrapper-common-flair-chip {
+                        @apply ms-8;
+                    }
                 }
             }
             & .name {

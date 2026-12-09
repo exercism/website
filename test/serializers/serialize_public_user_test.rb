@@ -8,6 +8,7 @@ class SerializePublicUserTest < ActiveSupport::TestCase
       handle: 'iHiD',
       avatar_url: user.avatar_url,
       flair: nil,
+      flairs: [],
       has_profile: false,
       reputation: {
         total: "0",
@@ -18,7 +19,7 @@ class SerializePublicUserTest < ActiveSupport::TestCase
   end
 
   test "serializes flair, profile and per-track reputation" do
-    user = create :user, handle: 'iHiD', flair: :insider
+    user = create :user, handle: 'iHiD', flair: :insider, flairs: %i[top_oss_contributor insider]
     create(:user_profile, user:)
 
     ruby = create :track, slug: 'ruby'
@@ -36,6 +37,7 @@ class SerializePublicUserTest < ActiveSupport::TestCase
 
     assert_equal 'iHiD', serialized[:handle]
     assert_equal :insider, serialized[:flair]
+    assert_equal %i[top_oss_contributor insider], serialized[:flairs]
     assert serialized[:has_profile]
     assert_equal user.formatted_reputation, serialized[:reputation][:total]
     assert_equal %w[ruby javascript].sort, serialized[:reputation][:tracks].keys.sort

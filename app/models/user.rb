@@ -369,6 +369,7 @@ class User < ApplicationRecord
   def captcha_required? = !github_auth? && Time.current - created_at < 2.days
 
   def flair = super&.to_sym
+  def flairs = super.map(&:to_sym)
 
   def automator?(track = nil)
     return true if maintainer_admin?

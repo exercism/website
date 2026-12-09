@@ -8,6 +8,7 @@ class SerializePublicUser
       handle: user.handle,
       avatar_url: user.avatar_url,
       flair: user.flair,
+      flairs: user.flairs,
       has_profile: user.profile?,
       reputation: {
         total: user.formatted_reputation,

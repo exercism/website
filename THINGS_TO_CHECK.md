@@ -156,3 +156,6 @@ The forum's PRs are merged into this branch. Each one adds what needs checking b
 - Sign in, set your language to German in settings, and open `/forum`. The forum should be in German on the unprefixed URL.
 - Check a right-to-left locale (`/ar/forum`) at phone and desktop widths.
 - English pages should look exactly as before, apart from large counts, which now show as "1.2K" where they showed "1.2k".
+- As a moderator on a German thread, click "Move posts" in the moderator controls (`components/forum/thread/ModeratorControls.tsx`). The switches, the "Move this post" boxes on the posts (`components/forum/post/Post.tsx`), the bar at the bottom with its count (`components/forum/thread/MovePostsBar.tsx`) and the modal (`components/forum/thread/MovePostsModal.tsx`) should all be in German.
+- Upload a file that isn't an image in the German composer. The reason it was refused should be in German (`config/locales/models/uploaded_image.yml`).
+- Signed in with your language set to German, open `/messages` and a conversation (`pages/Conversations/`). The page should be in German.

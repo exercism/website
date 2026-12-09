@@ -58,6 +58,7 @@ import componentsEditorTestComponents from './components-editor-testComponents'
 import componentsErrorBoundaryTsx from './components-ErrorBoundary.tsx'
 import componentsFavoritesList from './components-favorites-list'
 import componentsForumCommonExerciseSelectTsx from './components-forum-common-ExerciseSelect.tsx'
+import componentsForumCommonForumTracksTsx from './components-forum-common-ForumTracks.tsx'
 import componentsForumCommonPaginationTsx from './components-forum-common-Pagination.tsx'
 import componentsForumCommonPostDialogTsx from './components-forum-common-PostDialog.tsx'
 import componentsForumCommonRoleTagTsx from './components-forum-common-RoleTag.tsx'
@@ -109,6 +110,8 @@ import componentsForumSearchSearchModalResultsTsx from './components-forum-searc
 import componentsForumSearchSearchViewTsx from './components-forum-search-SearchView.tsx'
 import componentsForumThreadExerciseLinkTsx from './components-forum-thread-ExerciseLink.tsx'
 import componentsForumThreadModeratorControlsTsx from './components-forum-thread-ModeratorControls.tsx'
+import componentsForumThreadMovePostsBarTsx from './components-forum-thread-MovePostsBar.tsx'
+import componentsForumThreadMovePostsModalTsx from './components-forum-thread-MovePostsModal.tsx'
 import componentsForumThreadQuoteSelectionTsx from './components-forum-thread-QuoteSelection.tsx'
 import componentsForumThreadThreadGlanceTsx from './components-forum-thread-ThreadGlance.tsx'
 import componentsForumThreadThreadHeaderTsx from './components-forum-thread-ThreadHeader.tsx'
@@ -314,6 +317,7 @@ import utilsForumApiTs from './utils-forum-api.ts'
 import utilsForumCodeBlocksTs from './utils-forum-code-blocks.ts'
 import utilsForumErrorsTs from './utils-forum-errors.ts'
 import utilsForumMathTs from './utils-forum-math.ts'
+import utilsForumPlaceholdersTs from './utils-forum-placeholders.ts'
 import utilsForumPostQuotesTs from './utils-forum-post-quotes.ts'
 
 export default {
@@ -391,6 +395,8 @@ export default {
   'components/favorites-list': componentsFavoritesList,
   'components/forum/common/ExerciseSelect.tsx':
     componentsForumCommonExerciseSelectTsx,
+  'components/forum/common/ForumTracks.tsx':
+    componentsForumCommonForumTracksTsx,
   'components/forum/common/Pagination.tsx': componentsForumCommonPaginationTsx,
   'components/forum/common/PostDialog.tsx': componentsForumCommonPostDialogTsx,
   'components/forum/common/RoleTag.tsx': componentsForumCommonRoleTagTsx,
@@ -475,6 +481,10 @@ export default {
     componentsForumThreadExerciseLinkTsx,
   'components/forum/thread/ModeratorControls.tsx':
     componentsForumThreadModeratorControlsTsx,
+  'components/forum/thread/MovePostsBar.tsx':
+    componentsForumThreadMovePostsBarTsx,
+  'components/forum/thread/MovePostsModal.tsx':
+    componentsForumThreadMovePostsModalTsx,
   'components/forum/thread/QuoteSelection.tsx':
     componentsForumThreadQuoteSelectionTsx,
   'components/forum/thread/ThreadGlance.tsx':
@@ -802,5 +812,6 @@ export default {
   'utils/forum/code-blocks.ts': utilsForumCodeBlocksTs,
   'utils/forum/errors.ts': utilsForumErrorsTs,
   'utils/forum/math.ts': utilsForumMathTs,
+  'utils/forum/placeholders.ts': utilsForumPlaceholdersTs,
   'utils/forum/post-quotes.ts': utilsForumPostQuotesTs,
 }

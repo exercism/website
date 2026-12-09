@@ -253,7 +253,7 @@ Every page renders `<PageHead meta={meta} />`. `Inertia::Page` builds `meta`. Ea
 
 ## Localisation
 
-The forum's interface is translated like the rest of the site, and the posts aren't. Rails text (page titles and descriptions, category names, API errors and validation messages) is in `config/locales/forum/` and `config/locales/api/`. The React components translate their text with `useAppTranslation`, with one namespace per file in `app/javascript/i18n/en/`. Numbers, dates and relative times use the page's locale (`formatCount` in `utils/forum/format.ts`, `RelativeTime`, and `localizeTimes` for the dates in posts).
+The forum's interface is translated like the rest of the site, and the posts aren't. Rails text (page titles and descriptions, category names, API errors and validation messages) is in `config/locales/forum/` and `config/locales/api/`, and the uploaded images' validation messages are in `config/locales/models/uploaded_image.yml`, because the whole site uses them. The React components translate their text with `useAppTranslation`, with one namespace per file in `app/javascript/i18n/en/`. Numbers, dates and relative times use the page's locale (`formatCount` in `utils/forum/format.ts`, `RelativeTime`, and `localizeTimes` for the dates in posts).
 
 Every page has a locale-prefixed URL, such as `/de/forum/t/<slug>/<id>`. The route helpers add the prefix from `Current.url_locale`, as they do everywhere. React builds the forum's links in `utils/forum/urls.ts`, which keeps the prefix of the page the visitor is on.
 

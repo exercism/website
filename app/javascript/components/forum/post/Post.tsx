@@ -98,13 +98,13 @@ export function Post({ post, thread, viewerState, replyToHandle }: PostProps) {
             checked={isChosen}
             onChange={() => selection.toggle(post.id)}
           />
-          Move this post
+          {t('moveThisPost')}
         </label>
       )}
       {isChoosing && !canChoose && (
         <p className={`${styles.choose} ${styles.chooseLocked}`}>
           <LockIcon />
-          The opening post stays with its thread, so it can&apos;t move
+          {t('openingPostStays')}
         </p>
       )}
       <AuthorAvatar author={author} />

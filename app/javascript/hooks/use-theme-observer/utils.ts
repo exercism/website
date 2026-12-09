@@ -5,6 +5,7 @@ const THEMES = [
   'theme-sepia',
   'theme-accessibility-dark',
   'theme-matrix',
+  'theme-pink',
 ] as const
 export interface ThemeData {
   theme: (typeof THEMES)[number]
@@ -14,6 +15,7 @@ export interface ThemeData {
     | 'theme-sepia'
     | 'theme-accessibility-dark'
     | 'theme-matrix'
+    | 'theme-pink'
 }
 
 export function getExplicitTheme(

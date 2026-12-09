@@ -12,4 +12,5 @@ export default {
   'themeButton.themes.sepia': 'Low Contrast',
   'themeButton.themes.accessibility-dark': 'Accessibility dark',
   'themeButton.themes.matrix': 'Matrix',
+  'themeButton.themes.pink': 'Pink',
 }

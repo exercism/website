@@ -1365,6 +1365,439 @@ body.theme-matrix {
     }
 }
 
+/* =============== PINK =============== */
+
+.theme-pink {
+    @inline .theme-light;
+
+    /* Pantone 219C, with lighter and darker shades of it */
+    --pink: #da1884;
+    --pink-RGB: 218, 24, 132;
+    --pink-dark: #b8136f;
+    --pink-darker: #9c0f5e;
+    --pink-ink: #4a0a33;
+    --pink-light: #fce4f0;
+    --pink-pale: #fff4f9;
+    --pink-border: #f8d0e4;
+    --pink-shadow: 0 4px 14px rgba(var(--pink-RGB), 0.3);
+    --pink-filter: invert(20%) sepia(76%) saturate(4352%) hue-rotate(314deg)
+        brightness(87%) contrast(95%);
+    --pink-dark-filter: invert(14%) sepia(99%) saturate(3386%)
+        hue-rotate(313deg) brightness(87%) contrast(95%);
+    --borderGradientStart: var(--pink);
+    --borderGradientEnd: var(--pink);
+
+    --backgroundColorA: #ffffff;
+    --backgroundColorA-RGB: 255 255 255;
+    --backgroundColorB: #ffffff;
+    --backgroundColorC: var(--pink-light);
+    --backgroundColorD: #fdeef6;
+    --backgroundColorE: var(--pink-pale);
+    --backgroundColorF: #fffafc;
+    --backgroundColorG: #fff8fb;
+    --backgroundColorH: var(--pink-ink);
+    --backgroundColorI: var(--pink-light);
+    --backgroundColorITransparent: rgba(252, 228, 240, 0);
+    --backgroundColorJ: #ffffff;
+    --backgroundColorBorderGradientLightPurple: #ffffff;
+    --backgroundColorNotifications: var(--pink-pale);
+    --backgroundColorNotificationsCount: var(--pink);
+    --backgroundColorAnnouncementBar: var(--pink);
+    --backgroundColorSiteFooter: var(--pink);
+    --backgroundColorTracksListJoined: var(--pink-light);
+    --backgroundColorEDIterated: var(--pink);
+    --backgroundColorMentorTrackSelectorSelected: var(--pink);
+    --backgroundColorExerciseStatusTagInProgress: var(--pink-light);
+    --backgroundColorExerciseStatusTagLocked: var(--pink-light);
+    --backgroundColorConceptLocked: #f8eef3;
+    --backgroundColorEditorActiveLine: rgba(var(--pink-RGB), 0.06);
+    --backgroundColorTeamInfoBox: var(--pink-light);
+    --backgroundColorNotificationsUnreadDot: var(--pink);
+    --backgroundColorBtnSecondary: #ffffff;
+    --backgroundColorBtnSecondaryHover: var(--pink-light);
+    --backgroundColorDonationsFormSelected: var(--pink-light);
+    --backgroundColorContributingAdvanced: #fffafc;
+    --backgroundColorNavDropdown: #ffffff;
+    --backgroundColorDonationFormCover: rgba(255, 255, 255, 0.7);
+    --backgroundColorHoverMenuTrack: var(--pink-pale);
+    --backgroundColorPerkContainer: var(--pink-pale);
+    --backgroundImpactPageHeader: #ffffff;
+
+    --backgroundImageHex: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIGZpbGw9Im5vbmUiIHZpZXdCb3g9IjAgMCA4MCA4MCI+PHBhdGggZmlsbD0iI2ZmZiIgZD0iTTM1IDIuODg3YTEwIDEwIDAgMCAxIDEwIDBsMjQuNjQgMTQuMjI2YTEwIDEwIDAgMCAxIDUgOC42NnYyOC40NTNhMTAgMTAgMCAwIDEtNSA4LjY2TDQ1IDc3LjExNGExMCAxMCAwIDAgMS0xMCAwTDEwLjM1OSA2Mi44ODdhMTAgMTAgMCAwIDEtNS04LjY2VjI1Ljc3NGExMCAxMCAwIDAgMSA1LTguNjZsMjQuNjQtMTQuMjI3eiIvPjxwYXRoIGZpbGw9IiNEQTE4ODQiIGZpbGwtcnVsZT0iZXZlbm9kZCIgZD0iTTY3Ljc2NiAyMC4zNiA0My4xMjUgNi4xMzVhNi4yNSA2LjI1IDAgMCAwLTYuMjUgMEwxMi4yMzQgMjAuMzYxYTYuMjUgNi4yNSAwIDAgMC0zLjEyNSA1LjQxM3YyOC40NTNhNi4yNSA2LjI1IDAgMCAwIDMuMTI1IDUuNDEybDI0LjY0IDE0LjIyN2E2LjI1IDYuMjUgMCAwIDAgNi4yNSAwbDI0LjY0Mi0xNC4yMjdhNi4yNSA2LjI1IDAgMCAwIDMuMTI1LTUuNDEzVjI1Ljc3NGE2LjI1IDYuMjUgMCAwIDAtMy4xMjUtNS40MTN6TTQ1IDIuODg4YTEwIDEwIDAgMCAwLTEwIDBMMTAuMzU5IDE3LjExM2ExMCAxMCAwIDAgMC01IDguNjZ2MjguNDUzYTEwIDEwIDAgMCAwIDUgOC42NmwyNC42NCAxNC4yMjdhMTAgMTAgMCAwIDAgMTAgMGwyNC42NDItMTQuMjI2YTEwIDEwIDAgMCAwIDUtOC42NlYyNS43NzRhMTAgMTAgMCAwIDAtNS04LjY2TDQ1IDIuODg2eiIgY2xpcC1ydWxlPSJldmVub2RkIi8+PC9zdmc+");
+    --newBadgeIcon: url("data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMzEiIGhlaWdodD0iMjciIHZpZXdCb3g9IjAgMCAzMSAyNyIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPHBhdGggZD0iTTExIDQuNzMyMDVDMTEuNjE4OCA0LjM3NDc5IDEyLjM4MTIgNC4zNzQ3OSAxMyA0LjczMjA1TDIwLjM5MjMgOUMyMS4wMTExIDkuMzU3MjcgMjEuMzkyMyAxMC4wMTc1IDIxLjM5MjMgMTAuNzMyMVYxOS4yNjc5QzIxLjM5MjMgMTkuOTgyNSAyMS4wMTExIDIwLjY0MjcgMjAuMzkyMyAyMUwxMyAyNS4yNjc5QzEyLjM4MTIgMjUuNjI1MiAxMS42MTg4IDI1LjYyNTIgMTEgMjUuMjY3OUwzLjYwNzcgMjFDMi45ODg4OSAyMC42NDI3IDIuNjA3NyAxOS45ODI1IDIuNjA3NyAxOS4yNjhWMTAuNzMyMUMyLjYwNzcgMTAuMDE3NSAyLjk4ODg5IDkuMzU3MjcgMy42MDc3IDlMMTEgNC43MzIwNVoiIGZpbGw9IndoaXRlIiBzdHJva2U9InVybCgjcGFpbnQwX2xpbmVhcikiIHN0cm9rZS13aWR0aD0iMiIvPgo8Y2lyY2xlIGN4PSIyNCIgY3k9IjciIHI9IjUuNSIgZmlsbD0iI0RBMTg4NCIgc3Ryb2tlPSJ3aGl0ZSIgc3Ryb2tlLXdpZHRoPSIzIi8+CjxkZWZzPgo8bGluZWFyR3JhZGllbnQgaWQ9InBhaW50MF9saW5lYXIiIHgxPSIxMiIgeTE9IjMiIHgyPSIxMiIgeTI9IjI3IiBncmFkaWVudFVuaXRzPSJ1c2VyU3BhY2VPblVzZSI+CjxzdG9wIHN0b3AtY29sb3I9IiNEQTE4ODQiLz4KPHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjREExODg0Ii8+CjwvbGluZWFyR3JhZGllbnQ+CjwvZGVmcz4KPC9zdmc+Cg==");
+    --newTestimonialIcon: url("data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMzEiIGhlaWdodD0iMjciIHZpZXdCb3g9IjAgMCAzMSAyNyIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPHBhdGggZmlsbC1ydWxlPSJldmVub2RkIiBjbGlwLXJ1bGU9ImV2ZW5vZGQiIGQ9Ik0xMi43NSAzLjc1MDAyQzguOTM5MzMgMy43NDQ1MiA1LjQyNTY4IDUuODA2OTUgMy41NzI4IDkuMTM2ODNDMS43MTk5MSAxMi40NjY3IDEuODE5NTMgMTYuNTM5NyAzLjgzMyAxOS43NzVMMC43NSAyNi4yNUw3LjIyNSAyMy4xNjdDMTEuMDExMyAyNS41MjExIDE1Ljg3MTQgMjUuMjI3NCAxOS4zNDY2IDIyLjQzNDVDMjIuODIxOSAxOS42NDE2IDI0LjE1NDQgMTQuOTU4NSAyMi42NzAxIDEwLjc1NDRDMjEuMTg1OSA2LjU1MDI4IDE3LjIwODQgMy43NDE5MiAxMi43NSAzLjc1MDAyWiIgc3Ryb2tlPSJ1cmwoI3BhaW50MF9saW5lYXIpIiBzdHJva2Utd2lkdGg9IjEuNSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+CjxwYXRoIGZpbGwtcnVsZT0iZXZlbm9kZCIgY2xpcC1ydWxlPSJldmVub2RkIiBkPSJNMTUuNzUgMTYuNUMxNS43NSAxOC4xNTY5IDE0LjQwNjkgMTkuNSAxMi43NSAxOS41QzExLjA5MzEgMTkuNSA5Ljc1IDE4LjE1NjkgOS43NSAxNi41SDE1Ljc1WiIgc3Ryb2tlPSJ1cmwoI3BhaW50MV9saW5lYXIpIiBzdHJva2Utd2lkdGg9IjEuNSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+CjxwYXRoIGQ9Ik04LjI1IDEyLjM3NUM4LjA0Mjg5IDEyLjM3NSA3Ljg3NSAxMi41NDI5IDcuODc1IDEyLjc1QzcuODc1IDEyLjk1NzEgOC4wNDI4OSAxMy4xMjUgOC4yNSAxMy4xMjVDOC40NTcxMSAxMy4xMjUgOC42MjUgMTIuOTU3MSA4LjYyNSAxMi43NUM4LjYyNSAxMi41NDI5IDguNDU3MTEgMTIuMzc1IDguMjUgMTIuMzc1IiBzdHJva2U9InVybCgjcGFpbnQyX2xpbmVhcikiIHN0cm9rZS13aWR0aD0iMS41IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz4KPHBhdGggZD0iTTE3LjI1IDEyLjM3NUMxNy4wNDI5IDEyLjM3NSAxNi44NzUgMTIuNTQyOSAxNi44NzUgMTIuNzVDMTYuODc1IDEyLjk1NzEgMTcuMDQyOSAxMy4xMjUgMTcuMjUgMTMuMTI1QzE3LjQ1NzEgMTMuMTI1IDE3LjYyNSAxMi45NTcxIDE3LjYyNSAxMi43NUMxNy42MjUgMTIuNTQyOSAxNy40NTcxIDEyLjM3NSAxNy4yNSAxMi4zNzUiIHN0cm9rZT0idXJsKCNwYWludDNfbGluZWFyKSIgc3Ryb2tlLXdpZHRoPSIxLjUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPgo8Y2lyY2xlIGN4PSIyNCIgY3k9IjciIHI9IjUuNSIgZmlsbD0iI0RBMTg4NCIgc3Ryb2tlPSJ3aGl0ZSIgc3Ryb2tlLXdpZHRoPSIzIi8+CjxkZWZzPgo8bGluZWFyR3JhZGllbnQgaWQ9InBhaW50MF9saW5lYXIiIHgxPSIxMi4wMDk4IiB5MT0iMy43NSIgeDI9IjEyLjAwOTgiIHkyPSIyNi4yNSIgZ3JhZGllbnRVbml0cz0idXNlclNwYWNlT25Vc2UiPgo8c3RvcCBzdG9wLWNvbG9yPSIjREExODg0Ii8+CjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iI0RBMTg4NCIvPgo8L2xpbmVhckdyYWRpZW50Pgo8bGluZWFyR3JhZGllbnQgaWQ9InBhaW50MV9saW5lYXIiIHgxPSIxMi43NSIgeTE9IjE2LjUiIHgyPSIxMi43NSIgeTI9IjE5LjUiIGdyYWRpZW50VW5pdHM9InVzZXJTcGFjZU9uVXNlIj4KPHN0b3Agc3RvcC1jb2xvcj0iI0RBMTg4NCIvPgo8c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNEQTE4ODQiLz4KPC9saW5lYXJHcmFkaWVudD4KPGxpbmVhckdyYWRpZW50IGlkPSJwYWludDJfbGluZWFyIiB4MT0iOC4zNzUiIHkxPSIxMi4zNzUiIHgyPSI4LjM3NSIgeTI9IjEzLjM3NSIgZ3JhZGllbnRVbml0cz0idXNlclNwYWNlT25Vc2UiPgo8c3RvcCBzdG9wLWNvbG9yPSIjREExODg0Ii8+CjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iI0RBMTg4NCIvPgo8L2xpbmVhckdyYWRpZW50Pgo8bGluZWFyR3JhZGllbnQgaWQ9InBhaW50M19saW5lYXIiIHgxPSIxNy4zNzUiIHkxPSIxMi4zNzUiIHgyPSIxNy4zNzUiIHkyPSIxMy4zNzUiIGdyYWRpZW50VW5pdHM9InVzZXJTcGFjZU9uVXNlIj4KPHN0b3Agc3RvcC1jb2xvcj0iI0RBMTg4NCIvPgo8c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNEQTE4ODQiLz4KPC9saW5lYXJHcmFkaWVudD4KPC9kZWZzPgo8L3N2Zz4K");
+
+    --c-prominent-link-bg: var(--pink-light);
+    --c-prominent-link-color: var(--pink-dark);
+    --c-prominent-link-icon-filter: var(--pink-dark-filter);
+    --colorPurpleToBrightPurple: var(--pink-dark);
+    --purple-to-bright-purple-filter: var(--pink-dark-filter);
+
+    --fillColorProgress: var(--pink);
+    --borderColor4: #a0567f;
+    --borderColor5: #f3bcd8;
+    --borderColor6: var(--pink-border);
+    --borderColor7: var(--pink-light);
+    --borderColor8: #f6c8df;
+    --borderColorContributionTasksTag: var(--pink-border);
+    --borderColorContributorCreditBlock: #f6c8df;
+    --borderColorExerciseStatusTagInProgress: var(--pink-dark);
+    --borderColorDocsDashed: #f3bcd8;
+
+    --textColor1: var(--pink-ink);
+    --textColor1-no-dark: var(--pink-ink);
+    --textColor2: var(--pink-ink);
+    --textColor3: #3a0d2b;
+    --textColor5: #5e1f4a;
+    --textColor6: #7e3a66;
+    --textColor7: #93507b;
+    --textColor8: var(--pink-light);
+    --textColor10: var(--pink-darker);
+    --textColorExerciseStatusTagInProgress: var(--pink-dark);
+    --textColorTracksListJoined: var(--pink-dark);
+    --textColorTrackBreadcrumbs: var(--pink-dark);
+    --textColorLastNavElement: var(--pink-dark);
+    --textGradientStart: var(--pink);
+    --textGradientEnd: var(--pink);
+    --textColorSoftEmphasis: var(--pink-ink);
+    --textColorPerkCTA: var(--pink-dark);
+
+    --shadowColorED: var(--pink-RGB);
+    --shadowColorMain: var(--pink-RGB);
+    --shadowColorKeystroke: 243, 188, 216;
+    --color22: #f6c8df;
+
+    --linkColor: var(--pink-dark);
+    --buttonBorderColor1: var(--pink-ink);
+    --buttonBorderColor2: #f0a8cb;
+    --inputBorderColor: #c98bad;
+    --inputBorderColorFocus: var(--pink);
+    --inputBoxShadowColorFocus: rgba(var(--pink-RGB), 0.25);
+    --tabBackgroundColorSelected: var(--pink-light);
+    --tabBackgroundColorSelectedLocked: var(--pink-light);
+    --tabBorderColorSelected: #f3bcd8;
+    --modalBackgroundColor: rgba(255, 255, 255, 0.8);
+    --lockedColor: #f8eef3;
+    --paginationCurrentBorderColor: var(--pink);
+    --paginationCurrentBackgroundColor: var(--pink-light);
+    --chartBorderColor: var(--pink-border);
+    --successColor: #0b7a72;
+
+    --box-shadow-sm: 0 0 0 1px var(--pink-light),
+        0px 4px 16px 0px rgba(var(--shadowColorMain), 0.08);
+    --box-shadow-base: 0 0 0 1px var(--pink-light),
+        0px 6px 24px 0px rgba(var(--shadowColorMain), 0.1);
+    --box-shadow-lg: 0 0 0 1px var(--pink-light),
+        0px 8px 42px 0px rgba(var(--shadowColorMain), 0.11);
+    --box-shadow-lgZ1: 0 0 0 1px var(--pink-border),
+        0px 8px 42px 0px rgba(var(--shadowColorMain), 0.2);
+
+    --hljs-mono-1: var(--pink-ink);
+    --hljs-mono-2: #7e3a66;
+    --hljs-mono-3: #7d5a75;
+    --hljs-hue-1: #1b66a6;
+    --hljs-hue-2: #7b2cbf;
+    --hljs-hue-3: var(--pink-dark);
+    --hljs-hue-4: #0a7068;
+    --hljs-hue-5: #b33c0b;
+    --hljs-hue-5-2: var(--pink-darker);
+    --hljs-hue-6: #a14a08;
+    --hljs-hue-6-2: #a15c00;
+
+    --link-blue-filter: var(--pink-dark-filter);
+    --tracks-list-joined-filter: var(--pink-dark-filter);
+    --purple-filter: var(--pink-dark-filter);
+    --another-purple-filter: var(--pink-dark-filter);
+    --dark-purple-filter: var(--pink-dark-filter);
+    --purple-light-white-dark-filter: var(--pink-dark-filter);
+    --selected-tab-icon-filter: var(--pink-dark-filter);
+    --linkColor-filter: var(--pink-dark-filter);
+    --textColor1-filter: invert(6%) sepia(46%) saturate(7415%)
+        hue-rotate(310deg) brightness(84%) contrast(95%);
+    --textColor2-filter: var(--textColor1-filter);
+    --textColor3-filter: invert(9%) sepia(28%) saturate(4322%)
+        hue-rotate(292deg) brightness(88%) contrast(100%);
+    --textColor5-filter: invert(14%) sepia(17%) saturate(7264%)
+        hue-rotate(292deg) brightness(88%) contrast(89%);
+    --textColor6-filter: invert(28%) sepia(21%) saturate(1421%)
+        hue-rotate(268deg) brightness(96%) contrast(92%);
+    --textColor7-filter: invert(43%) sepia(15%) saturate(1500%)
+        hue-rotate(269deg) brightness(83%) contrast(88%);
+    --iconFilterNotificationsProminentLink: var(--pink-dark-filter);
+    --iconFilterEDConcept: var(--textColor7-filter);
+    --filter-59D2AE: var(--pink-filter);
+
+    --exercise-header-gradient: linear-gradient(
+        180deg,
+        var(--pink-pale) 0%,
+        rgba(255, 244, 249, 0) 100%
+    );
+
+    --c-concept-map-line-complete: var(--pink);
+    --c-concept-map-line-available: #f3bcd8;
+    --c-concept-map-line-locked: #eadbe3;
+    --c-concept-map-line-faded: #fbe0ed;
+}
+
+body.theme-pink {
+    --c-progress-bg: var(--pink-light);
+    --page-dashboard-background-image: none;
+
+    ::selection {
+        background: rgba(var(--pink-RGB), 0.2);
+    }
+
+    .text-h0,
+    .text-h1 {
+        color: var(--pink);
+        -webkit-text-fill-color: var(--pink);
+    }
+
+    .c-primary-reputation {
+        color: #ffffff;
+        background-image: linear-gradient(var(--pink), var(--pink)),
+            linear-gradient(var(--pink-dark), var(--pink-dark));
+    }
+
+    .c-track-breadcrumbs .seperator {
+        color: var(--textColor7);
+    }
+
+    .c-completed-exercise-heading .c-prominent-link {
+        color: #a8005a;
+    }
+
+    .c-exercise-status-tag.--completed,
+    .c-exercise-status-tag.--published {
+        color: #1f7a5c;
+    }
+
+    .c-difficulty-tag {
+        &.--easy {
+            color: #2e7d32;
+        }
+        &.--medium {
+            color: #7a6a00;
+        }
+        &.--hard {
+            color: #a3471f;
+        }
+    }
+
+    .c-iteration-processing-status.--processing,
+    #page-tracks .tracks-list .--track .--info .--heading .--new {
+        color: #a15c00;
+    }
+
+    .btn-primary {
+        background: var(--pink);
+        border-color: var(--pink-dark);
+        box-shadow: var(--pink-shadow);
+
+        &:not(:disabled):not(.--disabled):hover {
+            background: var(--pink-dark);
+        }
+    }
+
+    .btn-enhanced,
+    .btn-slightly-enhanced {
+        &:not(:disabled):not(.--disabled):hover {
+            background: rgba(var(--pink-RGB), 0.05);
+        }
+    }
+
+    .btn-enhanced,
+    .btn-default {
+        border-color: var(--borderColor4);
+    }
+
+    #page-tracks .tracks-list .--track .--info .--heading .--v3 {
+        background: var(--pink);
+    }
+
+    a,
+    button,
+    input,
+    select,
+    textarea,
+    [tabindex] {
+        &:focus-visible {
+            outline-color: var(--pink);
+        }
+    }
+
+    .c-progress .bar,
+    .c-loading-bar .bar,
+    .c-test-run .bar {
+        background: var(--pink);
+    }
+
+    .c-share-button {
+        background: var(--pink);
+    }
+
+    #page-track-show article.summary-article .weekly-count .c-progress-graph {
+        --progress-graph-first-color: var(--pink);
+        --progress-graph-last-color: var(--pink);
+    }
+
+    #site-header {
+        border-bottom: 3px solid var(--pink);
+
+        & .announcement-bar {
+            color: #ffffff;
+
+            & strong {
+                color: #ffffff;
+            }
+        }
+
+        & .exercism-link .c-icon {
+            filter: var(--pink-filter);
+        }
+
+        & .nav-element-dropdown ul li.jiki .nav-dropdown-element h6 .new {
+            background: var(--pink-light);
+            color: var(--pink-dark);
+        }
+    }
+
+    #site-footer {
+        border-top: none;
+
+        & .external-section {
+            background: var(--pink-dark);
+
+            & p {
+                color: #ffffff;
+            }
+            & .bottom {
+                background: none;
+            }
+        }
+
+        & hr {
+            border-top-color: rgba(255, 255, 255, 0.35);
+        }
+
+        & hr.c-divider {
+            filter: brightness(0) invert(1);
+        }
+
+        & .nfp {
+            & > .c-icon {
+                filter: brightness(0) invert(1);
+            }
+            & h2,
+            & h3,
+            & p,
+            & p strong {
+                color: #ffffff;
+            }
+            & .donations-form .amounts {
+                & button,
+                & .c-faux-input {
+                    color: #ffffff;
+                    background: var(--pink-dark);
+                    border-color: var(--pink-dark);
+
+                    &.selected {
+                        color: var(--pink-dark);
+                        background: #ffffff;
+                        border-color: #ffffff;
+                        box-shadow: none;
+                    }
+                }
+                & h3,
+                & .c-faux-input .icon,
+                & .c-faux-input input::placeholder {
+                    color: #ffffff;
+                }
+                & .c-faux-input input {
+                    color: #ffffff;
+                    border-left-color: rgba(255, 255, 255, 0.5) !important;
+                }
+            }
+            & .donations-form .continue-btn {
+                background: #ffffff;
+                color: var(--pink-dark);
+
+                & .c-icon {
+                    filter: var(--pink-dark-filter);
+                }
+            }
+        }
+
+        & .site-links h3,
+        & .site-links li a,
+        & .tracks h2,
+        & .tracks h3,
+        & .tracks li a,
+        & .tracks p,
+        & .tracks p a,
+        & .legals,
+        & .legals a,
+        & .legals .copyright {
+            color: #ffffff;
+        }
+        & .legals a {
+            border-color: #ffffff;
+        }
+        /* The footer sets this span's colour inline. */
+        & .col li span {
+            color: #ffffff !important;
+        }
+        & .socials a.icon {
+            background: var(--pink-dark);
+            border: none;
+        }
+    }
+
+    #page-editor {
+        & .header {
+            border-bottom: 3px solid var(--pink);
+        }
+        & .header .settings-dialog .setting .options {
+            background: var(--pink-pale);
+        }
+        & .c-split-pane .--split-lhs .tabs .c-tab.selected {
+            color: var(--pink-dark);
+            box-shadow: inset 0 -3px 0 var(--pink);
+        }
+    }
+
+    #page-settings-preferences .--selected-theme {
+        outline-color: var(--pink);
+
+        + label {
+            color: var(--pink-dark);
+        }
+    }
+
+    #page-donate .c-progress {
+        & .current-icon,
+        & .actual-number {
+            background: var(--pink);
+            color: #ffffff;
+        }
+    }
+
+    #page-track-show .next-slot strong {
+        background: none;
+        color: var(--pink);
+    }
+
+    #page-track-show
+        article.mentoring-article
+        header.mentoring-header
+        .rhs
+        .max,
+    #page-track-show article.mentoring-article .slots .available-slot,
+    #page-iterations-index section.zero-state {
+        background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg'%3e%3crect width='100%25' height='100%25' fill='none' rx='8' ry='8' stroke='%23F3BCD8' stroke-width='3' stroke-dasharray='16%2c16' stroke-dashoffset='4' stroke-linecap='round'/%3e%3c/svg%3e");
+    }
+}
+
 /* =============== THEMED IMAGES =============== */
 
 /*
@@ -1382,7 +1815,8 @@ body.theme-matrix {
  * (see the "negate the filter" rule above).
  */
 [class~="theme-light"],
-.theme-sepia {
+.theme-sepia,
+.theme-pink {
     img.c-img-dark-theme {
         display: none;
     }

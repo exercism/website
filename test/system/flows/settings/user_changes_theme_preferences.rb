@@ -25,6 +25,9 @@ module Flows
           find("#matrix-theme").click
           assert page.has_css?('body.theme-matrix')
 
+          find("#pink-theme").click
+          assert page.has_css?('body.theme-pink')
+
           find("#light-theme").click
           assert page.has_css?('body.theme-light')
 

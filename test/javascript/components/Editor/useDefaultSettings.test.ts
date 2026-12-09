@@ -102,6 +102,15 @@ test('uses the Matrix editor theme with the Matrix site theme', () => {
   document.body.classList.remove('theme-matrix')
 })
 
+test('uses the Pink editor theme with the Pink site theme', () => {
+  document.body.classList.add('theme-pink')
+
+  const { result } = renderHook(() => useDefaultSettings(trackSettings))
+
+  expect(result.current[0].theme).toBe(Themes.PINK)
+  document.body.classList.remove('theme-pink')
+})
+
 describe('parseStoredEditorSettings', () => {
   test.each([null, undefined, 'off', 42, ['off'], true])(
     'ignores %p',

@@ -38,4 +38,10 @@ export const THEMES: Theme[] = [
     background: 'linear-gradient(180deg, #0b3d1a 0%, #030604 100%)',
     icon: 'exercism-face-light',
   },
+  {
+    label: 'Pink',
+    value: 'pink',
+    background: '#da1884',
+    icon: 'exercism-face-light',
+  },
 ]

@@ -32,7 +32,9 @@ export default function ThemeToggleButton({
     <div className="ms-24">
       <button
         onClick={(e) => {
-          explicitTheme === 'theme-light' || explicitTheme === 'theme-sepia'
+          explicitTheme === 'theme-light' ||
+          explicitTheme === 'theme-sepia' ||
+          explicitTheme === 'theme-pink'
             ? switchToDarkTheme(e)
             : switchToLightTheme(e)
         }}

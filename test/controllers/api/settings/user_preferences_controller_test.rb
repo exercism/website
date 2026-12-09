@@ -48,4 +48,13 @@ class API::Settings::UserPreferencesControllerTest < API::BaseTestCase
     assert_response :ok
     assert_equal "matrix", @current_user.preferences.reload.theme
   end
+
+  test "update sets the pink theme" do
+    setup_user
+
+    patch api_settings_user_preferences_path(user_preferences: { theme: "pink" }), headers: @headers, as: :json
+
+    assert_response :ok
+    assert_equal "pink", @current_user.preferences.reload.theme
+  end
 end

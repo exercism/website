@@ -26,7 +26,19 @@ const matrixColors = {
   colorTextPlaceholder: '#6A9A77',
 }
 
-const COLORS = { light: lightColors, dark: darkColors, matrix: matrixColors }
+const pinkColors = {
+  colorPrimary: '#DA1884',
+  colorText: '#4A0A33',
+  colorBackground: '#FFFFFF',
+  colorTextPlaceholder: '#93507B',
+}
+
+const COLORS = {
+  light: lightColors,
+  dark: darkColors,
+  matrix: matrixColors,
+  pink: pinkColors,
+}
 
 export const appearance: BaseStripeElementsOptions['appearance'] = {
   theme: 'stripe',

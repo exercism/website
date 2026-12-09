@@ -7,6 +7,7 @@ export default {
   'settings.light': 'Light',
   'settings.dark': 'Dark',
   'settings.matrix': 'Matrix',
+  'settings.pink': 'Pink',
   'settings.default': 'Default',
   'settings.on': 'On',
   'settings.off': 'Off',

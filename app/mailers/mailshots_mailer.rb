@@ -10,6 +10,7 @@ class MailshotsMailer < ApplicationMailer
   def mailshot
     @user = params[:user]
     @mailshot = params[:mailshot]
+    @unsubscribe_key = @mailshot.email_communication_preferences_key
 
     bulk_mail(@user, @mailshot.subject)
   end
@@ -19,7 +20,7 @@ class MailshotsMailer < ApplicationMailer
     @translator = @user.translator_locales.present?
 
     subject = "Learn to Build in the LLM Era. Meet Jiki."
-    @email_communication_preferences_key = :receive_product_updates
+    @unsubscribe_key = :receive_product_updates
     bulk_mail(@user, subject)
   end
 

@@ -56,6 +56,30 @@ class RackAttackTest < Webhooks::BaseTestCase
     end
   end
 
+  test "one-click unsubscribes allow 20 requests a minute per token" do
+    freeze_time do
+      token = create(:user).communication_preferences.token
+      ips = (1..21).map { |i| "1.2.4.#{i}" }.each
+
+      assert_limit 20 do
+        post api_unsubscribe_path(token:, key: :receive_product_updates), headers: crawler_headers(ips.next)
+      end
+
+      post api_unsubscribe_path(token: "another-token", key: :receive_product_updates), headers: crawler_headers("1.2.4.99")
+      refute_equal 429, response.status
+    end
+  end
+
+  test "one-click unsubscribes allow 100 requests a minute per IP" do
+    freeze_time do
+      tokens = (1..101).map { |i| "token-#{i}" }.each
+
+      assert_limit 100 do
+        post api_unsubscribe_path(token: tokens.next, key: :receive_product_updates), headers: crawler_headers("1.2.5.1")
+      end
+    end
+  end
+
   test "rate limit uses route, not path for throttling" do
     freeze_time do
       user = create :user

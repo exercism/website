@@ -14,6 +14,8 @@ class DuplicateVideoError < RuntimeError; end
 
 class ExerciseLockedError < RuntimeError; end
 
+class InvalidCommunicationPreferenceKeyError < RuntimeError; end
+
 class InvalidTrackSlugsError < RuntimeError
   attr_reader :track_slugs
 

@@ -99,4 +99,49 @@ class NotificationsMailerTest < ActionMailer::TestCase
     subject = "There's new feedback on your solution to Ruby/Lasagna"
     assert_email(email, user.email, subject, "automated_feedback_added")
   end
+
+  test "adds one-click unsubscribe headers for the email's preference" do
+    user = create :user
+    acquired_badge = create(:user_acquired_badge, user:)
+    notification = create :acquired_badge_notification,
+      status: :email_only, user:, params: { user_acquired_badge: acquired_badge }
+
+    email = NotificationsMailer.with(notification:).acquired_badge
+    email.deliver_now
+
+    token = user.communication_preferences.token
+    expected = "<https://test.exercism.org/api/v2/unsubscribe?key=email_on_acquired_badge_notification&token=#{token}>"
+    assert_equal expected, email["List-Unsubscribe"].value
+    assert_equal "List-Unsubscribe=One-Click", email["List-Unsubscribe-Post"].value
+  end
+
+  %w[onboarding_product onboarding_community onboarding_insiders].each do |type|
+    test "#{type} offers an unsubscribe from onboarding emails" do
+      user = create :user
+      notification = "User::Notifications::#{type.camelize}Notification".constantize.create!(user:)
+
+      email = NotificationsMailer.with(notification:).send(type)
+      email.deliver_now
+
+      token = user.communication_preferences.token
+      url = "https://test.exercism.org/unsubscribe?key=receive_onboarding_emails&token=#{token}"
+      assert_includes CGI.unescapeHTML(email.html_part.body.to_s), url
+      assert_includes CGI.unescapeHTML(email.text_part.body.to_s), url
+
+      expected = "<https://test.exercism.org/api/v2/unsubscribe?key=receive_onboarding_emails&token=#{token}>"
+      assert_equal expected, email["List-Unsubscribe"].value
+      assert_equal "List-Unsubscribe=One-Click", email["List-Unsubscribe-Post"].value
+    end
+  end
+
+  test "adds no unsubscribe headers to emails without a preference" do
+    user = create :user
+    notification = create(:joined_exercism_notification, user:)
+
+    email = NotificationsMailer.with(notification:).joined_exercism
+    email.deliver_now
+
+    assert_nil email["List-Unsubscribe"]
+    assert_nil email["List-Unsubscribe-Post"]
+  end
 end

@@ -28,6 +28,7 @@ namespace :api do
     get "ping" => "ping#index"
     get "validate_token" => "validate_token#index"
     get "hiring/testimonials" => "hiring#testimonials"
+    post "unsubscribe" => "unsubscribe#create", as: :unsubscribe
 
     # Public, anonymous, CDN-cacheable user identity data.
     get "users/:handle" => "users/public#show", as: :public_user

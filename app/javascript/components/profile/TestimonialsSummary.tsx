@@ -1,12 +1,7 @@
 import React, { useState } from 'react'
-import {
-  Avatar,
-  GraphicalIcon,
-  HandleWithFlair,
-  ProminentLink,
-} from '../common'
+import { GraphicalIcon, ProminentLink } from '../common'
+import { UserAvatar } from '../user-identity/UserAvatar'
 import { Testimonial } from '../types'
-import { Flair } from '../common/HandleWithFlair'
 import { useAppTranslation } from '@/i18n/useAppTranslation'
 import { Trans } from 'react-i18next'
 
@@ -15,7 +10,6 @@ import { Trans } from 'react-i18next'
 
 type Props = {
   handle: string
-  flair: Flair
   numTestimonials: number
   numSolutionsMentored: number
   numStudentsHelped: number
@@ -27,7 +21,6 @@ type Props = {
 }
 export default function TestimonialsSummary({
   handle,
-  flair,
   numSolutionsMentored,
   numStudentsHelped,
   numTestimonialsReceived,
@@ -97,20 +90,12 @@ export default function TestimonialsSummary({
                   className={classNames.join(' ')}
                   key={i}
                 >
-                  <Avatar
-                    src={testimonial.student.avatarUrl}
-                    handle={testimonial.student.handle}
-                  />
+                  <UserAvatar handle={testimonial.student.handle} />
                   <div className="info">
-                    <div className="student">
-                      <HandleWithFlair
-                        flair={testimonial.student.flair}
-                        handle={testimonial.student.handle}
-                      />
-                    </div>
+                    <div className="student">{testimonial.student.handle}</div>
                     <div className="mentored-by">
                       {t('testimonialsSummary.mentoredBy')}&nbsp;
-                      <HandleWithFlair handle={handle} flair={flair} />
+                      {handle}
                     </div>
                     <div className="exercise">
                       <Trans

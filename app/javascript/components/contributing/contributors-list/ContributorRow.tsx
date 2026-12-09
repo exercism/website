@@ -2,12 +2,7 @@
 // i18n-namespace: components/contributing
 import React from 'react'
 import { Contributor } from '../../types'
-import {
-  Avatar,
-  GraphicalIcon,
-  HandleWithFlair,
-  Reputation,
-} from '../../common'
+import { Avatar, GraphicalIcon, Reputation } from '../../common'
 
 export const ContributorRow = ({
   contributor,
@@ -24,10 +19,7 @@ export const ContributorRow = ({
         <div className="flex-grow flex flex-col md:flex-row items-start md:items-center">
           <div className="info mb-4 md:mb-0">
             <h3 className="mb-4 md:mb-0">
-              <HandleWithFlair
-                handle={contributor.handle}
-                flair={contributor.flair}
-              />
+              {contributor.handle}
               <span className="md:hidden text-textColor6 ms-8 text-14">
                 #{contributor.rank}
               </span>

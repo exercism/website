@@ -1,7 +1,8 @@
 import React from 'react'
 import { Testimonial } from '../../types'
 import { Modal, ModalProps } from '../../modals/Modal'
-import { Avatar, GraphicalIcon, TrackIcon } from '../../common'
+import { GraphicalIcon, TrackIcon } from '../../common'
+import { UserAvatar } from '@/components/user-identity/UserAvatar'
 import { fromNow } from '../../../utils/time'
 import { Trans } from 'react-i18next'
 import { useAppTranslation } from '@/i18n/useAppTranslation'
@@ -17,9 +18,8 @@ export const TestimonialModal = ({
   return (
     <Modal cover={true} celebratory className="m-testimonial" {...props}>
       <div className="avatar-group">
-        <Avatar
+        <UserAvatar
           handle={testimonial.student.handle}
-          src={testimonial.student.avatarUrl}
           className="h-[48px] w-[48px]"
         />
         <GraphicalIcon
@@ -28,9 +28,8 @@ export const TestimonialModal = ({
           height={16}
           className="filter-textColor6 -translate-y-[0.5px]"
         />
-        <Avatar
+        <UserAvatar
           handle={testimonial.mentor.handle}
-          src={testimonial.mentor.avatarUrl}
           className="h-[48px] w-[48px]"
         />
       </div>

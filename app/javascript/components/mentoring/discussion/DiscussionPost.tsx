@@ -2,7 +2,7 @@ import React, { forwardRef } from 'react'
 import { DiscussionPostView } from './discussion-post/DiscussionPostView'
 import { DiscussionPostEdit } from './discussion-post/DiscussionPostEdit'
 import { ListItem, ListItemAction, ListItemProps } from '../../common/ListItem'
-import type { Flair } from '@/components/common/HandleWithFlair'
+import type { Flair } from '@/components/types'
 
 type DiscussionPostLinks = {
   edit?: string

@@ -6,7 +6,6 @@ import componentsCommonCopyToClipboardButtonTsx from './components-common-CopyTo
 import componentsCommonCreditsTsx from './components-common-Credits.tsx'
 import componentsCommonExerciseWidget from './components-common-exercise-widget'
 import componentsCommonExerciseIconTsx from './components-common-ExerciseIcon.tsx'
-import componentsCommonHandleWithFlairTsx from './components-common-HandleWithFlair.tsx'
 import componentsCommonIntroducerTsx from './components-common-Introducer.tsx'
 import componentsCommonLoadingTsx from './components-common-Loading.tsx'
 import componentsCommonMarkdownEditorForm from './components-common-markdown-editor-form'
@@ -229,6 +228,7 @@ import componentsTrackIterationSummary from './components-track-iteration-summar
 import componentsTrackIterationSummaryTsx from './components-track-IterationSummary.tsx'
 import componentsTrackTrophiesTsx from './components-track-Trophies.tsx'
 import componentsTrackUnlockHelpButtonTsx from './components-track-UnlockHelpButton.tsx'
+import componentsUserIdentityUserAvatarTsx from './components-user-identity-UserAvatar.tsx'
 import discussionBatch from './discussion-batch'
 import sessionBatch1 from './session-batch-1'
 import sessionBatch2 from './session-batch-2'
@@ -247,7 +247,6 @@ export default {
   'components/common/Credits.tsx': componentsCommonCreditsTsx,
   'components/common/exercise-widget': componentsCommonExerciseWidget,
   'components/common/ExerciseIcon.tsx': componentsCommonExerciseIconTsx,
-  'components/common/HandleWithFlair.tsx': componentsCommonHandleWithFlairTsx,
   'components/common/Introducer.tsx': componentsCommonIntroducerTsx,
   'components/common/Loading.tsx': componentsCommonLoadingTsx,
   'components/common/markdown-editor-form': componentsCommonMarkdownEditorForm,
@@ -588,6 +587,8 @@ export default {
   'components/track/IterationSummary.tsx': componentsTrackIterationSummaryTsx,
   'components/track/Trophies.tsx': componentsTrackTrophiesTsx,
   'components/track/UnlockHelpButton.tsx': componentsTrackUnlockHelpButtonTsx,
+  'components/user-identity/UserAvatar.tsx':
+    componentsUserIdentityUserAvatarTsx,
   'discussion-batch': discussionBatch,
   'session-batch-1': sessionBatch1,
   'session-batch-2': sessionBatch2,

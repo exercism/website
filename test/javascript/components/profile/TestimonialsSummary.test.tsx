@@ -7,7 +7,6 @@ describe('TestimonialsSummary', () => {
     const { container } = render(
       <TestimonialsSummary
         handle="mentor"
-        flair="insider"
         numTestimonials={1}
         numSolutionsMentored={1}
         numStudentsHelped={1}

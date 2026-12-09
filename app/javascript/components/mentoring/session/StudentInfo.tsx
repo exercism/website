@@ -1,10 +1,10 @@
 // i18n-key-prefix: studentInfo
 // i18n-namespace: components/mentoring/session/StudentInfo.tsx
 import React, { useContext, useState } from 'react'
-import { Avatar, Reputation } from '@/components/common'
+import { Reputation } from '@/components/common'
 import type { Student } from '@/components/types'
 import { PreviousSessionsLink } from './PreviousSessionsLink'
-import { HandleWithFlair } from '@/components/common/HandleWithFlair'
+import { StudentAvatar } from './StudentAvatar'
 import { Pronouns } from '@/components/common/Pronouns'
 import { ScreenSizeContext } from './ScreenSizeContext'
 import { ToggleMoreInformationButton } from './student-info/ToggleMoreInformationButton'
@@ -40,13 +40,7 @@ export const StudentInfo = ({
           <div className="flex-grow">
             <div className="subtitle">{t('studentInfo.whoYoureMentoring')}</div>
             <div className="handle-block">
-              <div className="handle">
-                <HandleWithFlair
-                  handle={student.handle}
-                  flair={student.flair}
-                  size="medium"
-                />
-              </div>
+              <div className="handle">{student.handle}</div>
               <Reputation
                 value={student.reputation.toString()}
                 type="primary"
@@ -56,7 +50,7 @@ export const StudentInfo = ({
             <div className="name">{student.name}</div>
             <Pronouns handle={student.handle} pronouns={student.pronouns} />
           </div>
-          <Avatar src={student.avatarUrl} handle={student.handle} />
+          <StudentAvatar student={student} />
         </div>
         <div className="bio">{student.bio}</div>
         <div className="options">

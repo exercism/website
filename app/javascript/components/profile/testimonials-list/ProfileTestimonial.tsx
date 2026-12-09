@@ -1,7 +1,8 @@
 import React from 'react'
 import { fromNow } from '@/utils/date'
 import { Testimonial as TestimonialProps } from '@/components/types'
-import { Avatar, TrackIcon } from '@/components/common'
+import { TrackIcon } from '@/components/common'
+import { UserAvatar } from '@/components/user-identity/UserAvatar'
 import { TestimonialModal } from './TestimonialModal'
 import { useAppTranslation } from '@/i18n/useAppTranslation'
 import { Trans } from 'react-i18next'
@@ -22,9 +23,8 @@ const ProfileTestimonial = ({
   return (
     <React.Fragment>
       <button className="testimonial" type="button" onClick={onClick}>
-        <Avatar
+        <UserAvatar
           handle={testimonial.student.handle}
-          src={testimonial.student.avatarUrl}
           className="h-[48px] w-[48px]"
         />
         <div className="content">{testimonial.content}</div>

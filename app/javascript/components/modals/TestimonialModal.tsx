@@ -3,7 +3,8 @@ import { useAppTranslation } from '@/i18n/useAppTranslation'
 import { Trans } from 'react-i18next'
 import { SharePlatform, Testimonial } from '../types'
 import { Modal, ModalProps } from './Modal'
-import { Avatar, HandleWithFlair, TrackIcon } from '../common'
+import { TrackIcon } from '../common'
+import { UserAvatar } from '../user-identity/UserAvatar'
 import { fromNow } from '../../utils/time'
 import { SharePanel } from '../common/SharePanel'
 
@@ -25,10 +26,7 @@ export const TestimonialModal = ({
       className="m-testimonial"
       {...props}
     >
-      <Avatar
-        src={testimonial.student.avatarUrl}
-        handle={testimonial.student.handle}
-      />
+      <UserAvatar handle={testimonial.student.handle} />
 
       <div className="testimonial-section">
         <div className="content">{testimonial.content}</div>
@@ -38,15 +36,7 @@ export const TestimonialModal = ({
             ns="components/modals/TestimonialModal.tsx"
             i18nKey="byLine"
             values={{ handle: testimonial.student.handle }}
-            components={[
-              <strong key="strong" />,
-              <HandleWithFlair
-                key="handle"
-                handle={testimonial.student.handle}
-                flair={testimonial.student.flair}
-                size="large"
-              />,
-            ]}
+            components={[<strong key="strong" />, <span key="handle" />]}
           />
         </div>
 

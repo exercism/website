@@ -6,7 +6,6 @@ import { useList } from '@/hooks/use-list'
 import { scrollToTop } from '@/utils/scroll-to-top'
 import { ScreenSizeContext } from '../mentoring/session/ScreenSizeContext'
 import {
-  Avatar,
   GraphicalIcon,
   Pagination,
   TrackIcon,
@@ -16,6 +15,7 @@ import {
   FavoriteButton,
   type FavoritableStudent,
 } from '@/components/mentoring/session/FavoriteButton'
+import { StudentAvatar } from '@/components/mentoring/session/StudentAvatar'
 import { FetchingBoundary } from '@/components/FetchingBoundary'
 import { ResultsZone } from '@/components/ResultsZone'
 import { Modal, type ModalProps } from './Modal'
@@ -123,7 +123,7 @@ export const PreviousMentoringSessionsModal = ({
           values={{ count: numPrevious, studentHandle: student.handle }}
           components={{
             strong: <strong />,
-            avatar: <Avatar src={student.avatarUrl} handle={student.handle} />,
+            avatar: <StudentAvatar student={student} />,
             name: <div className="student-name" />,
           }}
         />

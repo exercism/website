@@ -1,7 +1,7 @@
 // i18n-key-prefix: representerFeedback
 // i18n-namespace: components/student/iterations-list
 import React from 'react'
-import { Avatar } from '@/components/common'
+import { UserAvatar } from '@/components/user-identity/UserAvatar'
 import type { RepresenterFeedback as Props } from '@/components/types'
 import { useAppTranslation } from '@/i18n/useAppTranslation'
 import { Trans } from 'react-i18next'
@@ -16,11 +16,7 @@ export const RepresenterFeedback = ({
   return (
     <div className="c-automated-feedback representer-feedback">
       <div className="feedback-header">
-        <Avatar
-          src={author.avatarUrl}
-          handle={author.name}
-          className="place-self-start"
-        />
+        <UserAvatar handle={author.handle} className="place-self-start" />
         <div className="info">
           <Trans
             i18nKey="representerFeedback.gaveFeedback"

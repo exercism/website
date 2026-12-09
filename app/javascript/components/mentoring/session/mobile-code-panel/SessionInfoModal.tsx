@@ -1,5 +1,6 @@
 import React from 'react'
-import { TrackIcon, Avatar } from '@/components/common'
+import { TrackIcon } from '@/components/common'
+import { StudentAvatar } from '../StudentAvatar'
 import { Modal } from '@/components/modals'
 import { SessionProps } from '../../Session'
 import { DiscussionActions } from '../../discussion/DiscussionActions'
@@ -32,7 +33,7 @@ export function SessionInfoModal({
       <div className="session-info-header">
         <TrackIcon title={track.title} iconUrl={track.iconUrl} />
         <div className="student">
-          <Avatar src={student.avatarUrl} handle={student.handle} />
+          <StudentAvatar student={student} />
           <div className="info">
             <div className="handle">{student.handle}</div>
             <div className="exercise">

@@ -1,6 +1,6 @@
 import React from 'react'
 import { shortFromNow } from '@/utils/time'
-import { Avatar } from '@/components/common'
+import { UserAvatar } from '@/components/user-identity/UserAvatar'
 import { DiscussionPostContent } from '@/components/mentoring/discussion/discussion-post/DiscussionPostContent'
 import { DiscussionPostProps } from '@/components/mentoring/discussion/DiscussionPost'
 import { ReadonlyIterationMarker } from '.'
@@ -24,11 +24,7 @@ export function ReadonlyDiscussionPostView({
         <ReadonlyIterationMarker idx={post.iterationIdx} />
       )}
       <div className={classNames.join(' ')}>
-        <Avatar
-          handle={post.authorHandle}
-          src={post.authorAvatarUrl}
-          className="timeline-marker"
-        />
+        <UserAvatar handle={post.authorHandle} className="timeline-marker" />
         <div className="timeline-content">
           <header className="timeline-entry-header">
             <div className="author">{post.authorHandle}</div>

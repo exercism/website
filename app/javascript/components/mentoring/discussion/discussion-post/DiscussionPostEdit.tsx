@@ -1,9 +1,8 @@
 import React from 'react'
 import { DiscussionPostProps } from '../DiscussionPost'
-import { Avatar } from '../../../common/Avatar'
+import { UserAvatar } from '@/components/user-identity/UserAvatar'
 import { EditingComponentType } from '../../../common/ListItem'
 import { EditListItemForm } from '../../../common/EditListItemForm'
-import { HandleWithFlair } from '@/components/common/HandleWithFlair'
 
 const DEFAULT_ERROR = new Error('Unable to edit post')
 
@@ -15,19 +14,10 @@ export const DiscussionPostEdit = ({
 }: EditingComponentType<DiscussionPostProps>): JSX.Element => {
   return (
     <div className={`post timeline-entry`}>
-      <Avatar
-        handle={post.authorHandle}
-        src={post.authorAvatarUrl}
-        className="timeline-marker"
-      />
+      <UserAvatar handle={post.authorHandle} className="timeline-marker" />
       <div className="timeline-content">
         <header className="timeline-entry-header">
-          <div className="author">
-            <HandleWithFlair
-              handle={post.authorHandle}
-              flair={post.authorFlair}
-            />
-          </div>
+          <div className="author">{post.authorHandle}</div>
         </header>
         <EditListItemForm<DiscussionPostProps>
           item={post}

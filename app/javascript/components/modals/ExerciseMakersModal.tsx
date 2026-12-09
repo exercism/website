@@ -5,13 +5,8 @@ import { usePaginatedRequestQuery } from '@/hooks/request-query'
 import { FetchingBoundary } from '../FetchingBoundary'
 import { ResultsZone } from '../ResultsZone'
 import { ModalProps, Modal } from './Modal'
-import {
-  ProminentLink,
-  Avatar,
-  GraphicalIcon,
-  Reputation,
-  HandleWithFlair,
-} from '../common'
+import { ProminentLink, GraphicalIcon, Reputation } from '../common'
+import { UserAvatar } from '../user-identity/UserAvatar'
 import type { User } from '../types'
 import { useAppTranslation } from '@/i18n/useAppTranslation'
 
@@ -34,10 +29,8 @@ const MakerInner = ({
 }): JSX.Element => {
   return (
     <>
-      <Avatar src={maker.avatarUrl} handle={maker.handle} />
-      <div className="handle">
-        <HandleWithFlair handle={maker.handle} flair={maker.flair} />
-      </div>
+      <UserAvatar handle={maker.handle} />
+      <div className="handle">{maker.handle}</div>
       <Reputation value={maker.reputation || '0'} type="primary" size="small" />
       {showIcon ? (
         <GraphicalIcon icon="chevron-right" className="filter-textColor6" />

@@ -2,7 +2,8 @@ import React from 'react'
 import { FetchingBoundary } from '../FetchingBoundary'
 import { ResultsZone } from '../ResultsZone'
 import { ModalProps, Modal } from './Modal'
-import { ProminentLink, Avatar, GraphicalIcon, Reputation } from '../common'
+import { ProminentLink, GraphicalIcon, Reputation } from '../common'
+import { UserAvatar } from '../user-identity/UserAvatar'
 import { usePaginatedRequestQuery } from '../../hooks/request-query'
 import { User } from '../types'
 
@@ -25,7 +26,7 @@ const MakerInner = ({
 }): JSX.Element => {
   return (
     <>
-      <Avatar src={maker.avatarUrl} handle={maker.handle} />
+      <UserAvatar handle={maker.handle} />
       <div className="handle">{maker.handle}</div>
       <Reputation value={maker.reputation!} type="primary" size="small" />
       {showIcon ? (

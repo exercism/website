@@ -1,5 +1,6 @@
 import React from 'react'
-import { HandleWithFlair, Reputation, Avatar } from '@/components/common'
+import { Reputation } from '@/components/common'
+import { StudentAvatar } from '../StudentAvatar'
 import { Student } from '@/components/types'
 import { ToggleMoreInformationButton } from './ToggleMoreInformationButton'
 
@@ -15,13 +16,7 @@ export function ReducedStudentInfo({
       <div className="flex">
         <div className="flex-grow">
           <div className="handle-block">
-            <div className="handle">
-              <HandleWithFlair
-                handle={student.handle}
-                flair={student.flair}
-                size="medium"
-              />
-            </div>
+            <div className="handle">{student.handle}</div>
             <Reputation
               value={student.reputation.toString()}
               type="primary"
@@ -30,7 +25,7 @@ export function ReducedStudentInfo({
           </div>
           <div className="name">{student.name}</div>
         </div>
-        <Avatar src={student.avatarUrl} handle={student.handle} />
+        <StudentAvatar student={student} />
       </div>
 
       <ToggleMoreInformationButton onClick={onClick} />

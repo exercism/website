@@ -1,7 +1,8 @@
 import React, { useState } from 'react'
 import { QueryKey } from '@tanstack/react-query'
 import { fromNow } from '@/utils/date'
-import { Avatar, GraphicalIcon, HandleWithFlair, TrackIcon } from '../../common'
+import { GraphicalIcon, TrackIcon } from '../../common'
+import { UserAvatar } from '../../user-identity/UserAvatar'
 import { TestimonialModal } from '../../modals/TestimonialModal'
 import { Testimonial, SharePlatform } from '../../types'
 import { OptionsDropdown } from './revealed-testimonial/OptionsDropdown'
@@ -32,17 +33,9 @@ export const RevealedTestimonial = ({
           }}
         >
           <TrackIcon {...testimonial.track} />
-          <Avatar
-            src={testimonial.student.avatarUrl}
-            handle={testimonial.student.handle}
-          />
+          <UserAvatar handle={testimonial.student.handle} />
           <div className="info">
-            <div className="student">
-              <HandleWithFlair
-                handle={testimonial.student.handle}
-                flair={testimonial.student.flair}
-              />
-            </div>
+            <div className="student">{testimonial.student.handle}</div>
             <div className="exercise">
               {t('revealedTestimonial.onExerciseInTrack', {
                 exerciseTitle: testimonial.exercise.title,

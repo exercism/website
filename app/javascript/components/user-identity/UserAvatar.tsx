@@ -1,6 +1,13 @@
 import React from 'react'
 import { Avatar } from '@/components/common/Avatar'
+import { Icon } from '@/components/common/Icon'
+import type { Flair } from '@/components/types'
+import { useAppTranslation } from '@/i18n/useAppTranslation'
 import { useUserIdentity, profilePath } from './useUserIdentity'
+// Rails' avatar helpers read the same file, so both show the same icon.
+import flairIcons from '../../../../config/flairs.json'
+
+const FLAIR_ICONS: Record<Flair, string> = flairIcons
 
 export type UserAvatarProps = {
   handle: string
@@ -21,13 +28,36 @@ export function UserAvatar({
     return <div className={`c-avatar ${className || ''}`} />
   }
 
+  const hasFlair = !!data.flair && data.flair in FLAIR_ICONS
+
   const avatar = (
-    <Avatar src={data.avatarUrl} handle={handle} className={className} />
+    <Avatar
+      src={data.avatarUrl}
+      handle={handle}
+      className={`${className || ''}${hasFlair ? ' has-avatar-flair' : ''}`}
+    >
+      {hasFlair ? <AvatarFlair flair={data.flair as Flair} /> : null}
+    </Avatar>
   )
 
   if (!link || !data.hasProfile) return avatar
 
   return <a href={profilePath(handle)}>{avatar}</a>
+}
+
+function AvatarFlair({ flair }: { flair: Flair }): JSX.Element {
+  const { t } = useAppTranslation('components/user-identity/UserAvatar.tsx')
+  const title = t(`flair.${flair}`)
+
+  return (
+    <span className="c-avatar-flair">
+      <Icon
+        icon={FLAIR_ICONS[flair]}
+        title={title}
+        alt={t('flair.alt', { title })}
+      />
+    </span>
+  )
 }
 
 export default UserAvatar

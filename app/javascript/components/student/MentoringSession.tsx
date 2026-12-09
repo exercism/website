@@ -17,10 +17,10 @@ import {
   MentorSessionExercise as Exercise,
   MentoringSessionDonation,
   MentoringSessionLinks,
+  Flair,
 } from '../types'
 import { MentoringRequest } from './mentoring-session/MentoringRequest'
 import { SplitPane } from '../common/SplitPane'
-import { Flair } from '../common/HandleWithFlair'
 
 export type Links = {
   exercise: string

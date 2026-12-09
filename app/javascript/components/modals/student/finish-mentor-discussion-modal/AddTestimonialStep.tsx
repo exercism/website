@@ -2,7 +2,8 @@ import React, { useState, useCallback } from 'react'
 import { useMutation } from '@tanstack/react-query'
 import { sendRequest } from '@/utils/send-request'
 import { MentorDiscussion } from '@/components/types'
-import { Avatar, GraphicalIcon } from '@/components/common'
+import { GraphicalIcon } from '@/components/common'
+import { UserAvatar } from '@/components/user-identity/UserAvatar'
 import { FormButton } from '@/components/common/FormButton'
 import { FetchingBoundary } from '@/components/FetchingBoundary'
 import { TestimonialField } from './TestimonialField'
@@ -116,10 +117,7 @@ export const AddTestimonialStep = ({
         </div>
         <div className="rhs">
           <div className="avatar-wrapper">
-            <Avatar
-              src={discussion.mentor.avatarUrl}
-              handle={discussion.mentor.handle}
-            />
+            <UserAvatar handle={discussion.mentor.handle} />
             {value.length !== 0 ? (
               <GraphicalIcon icon="thumb-up-white-on-green" />
             ) : null}

@@ -1,4 +1,4 @@
-// namespace: components/common/HandleWithFlair.tsx
+// namespace: components/user-identity/UserAvatar.tsx
 export default {
   flair: {
     insider: 'An Insider',

@@ -2,7 +2,8 @@ import React, { useCallback, useState, useRef } from 'react'
 import { useMutation } from '@tanstack/react-query'
 import { sendRequest } from '@/utils/send-request'
 import { MentorDiscussion } from '@/components/types'
-import { Avatar, GraphicalIcon } from '@/components/common'
+import { GraphicalIcon } from '@/components/common'
+import { UserAvatar } from '@/components/user-identity/UserAvatar'
 import { FormButton } from '@/components/common/FormButton'
 import { FetchingBoundary } from '@/components/FetchingBoundary'
 import { MentorReport } from '../FinishMentorDiscussionModal'
@@ -172,10 +173,7 @@ export const ReportStep = ({
           />
         </div>
         <div className="rhs">
-          <Avatar
-            src={discussion.mentor.avatarUrl}
-            handle={discussion.mentor.handle}
-          />
+          <UserAvatar handle={discussion.mentor.handle} />
         </div>
       </div>
     </section>

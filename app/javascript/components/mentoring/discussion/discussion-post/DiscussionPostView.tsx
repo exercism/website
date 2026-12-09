@@ -3,11 +3,10 @@
 import React from 'react'
 import { DiscussionPostProps } from '../DiscussionPost'
 import { shortFromNow } from '../../../../utils/time'
-import { Avatar } from '../../../common/Avatar'
+import { UserAvatar } from '@/components/user-identity/UserAvatar'
 import { Icon } from '../../../common/Icon'
 import { ViewingComponentType } from '../../../common/ListItem'
 import { DiscussionPostContent } from './DiscussionPostContent'
-import { HandleWithFlair } from '@/components/common/HandleWithFlair'
 import { useAppTranslation } from '@/i18n/useAppTranslation'
 
 export const DiscussionPostView = ({
@@ -30,19 +29,10 @@ export const DiscussionPostView = ({
 
   return (
     <div ref={itemRef} className={classNames.join(' ')}>
-      <Avatar
-        handle={post.authorHandle}
-        src={post.authorAvatarUrl}
-        className="timeline-marker"
-      />
+      <UserAvatar handle={post.authorHandle} className="timeline-marker" />
       <div className="timeline-content">
         <header className="timeline-entry-header">
-          <div className="author">
-            <HandleWithFlair
-              handle={post.authorHandle}
-              flair={post.authorFlair}
-            />
-          </div>
+          <div className="author">{post.authorHandle}</div>
           <time>{shortFromNow(post.updatedAt)}</time>
 
           {isEditable ? (

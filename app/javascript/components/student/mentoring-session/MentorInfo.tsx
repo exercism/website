@@ -1,5 +1,6 @@
 import React from 'react'
-import { Avatar, HandleWithFlair, Reputation } from '@/components/common'
+import { Reputation } from '@/components/common'
+import { UserAvatar } from '@/components/user-identity/UserAvatar'
 import { Mentor } from '../MentoringSession'
 import { Pronouns } from '@/components/common/Pronouns'
 import { useAppTranslation } from '@/i18n/useAppTranslation'
@@ -12,13 +13,7 @@ export const MentorInfo = ({ mentor }: { mentor: Mentor }): JSX.Element => {
         <div className="flex-grow">
           <div className="subtitle">{t('mentorInfo.meetYourMentor')}</div>
           <div className="handle-block">
-            <div className="handle">
-              <HandleWithFlair
-                handle={mentor.handle}
-                flair={mentor.flair}
-                size="medium"
-              />
-            </div>
+            <div className="handle">{mentor.handle}</div>
             <Reputation
               value={mentor.reputation.toString()}
               type="primary"
@@ -28,7 +23,7 @@ export const MentorInfo = ({ mentor }: { mentor: Mentor }): JSX.Element => {
           <div className="name">{mentor.name}</div>
           <Pronouns handle={mentor.handle} pronouns={mentor.pronouns} />
         </div>
-        <Avatar src={mentor.avatarUrl} handle={mentor.handle} />
+        <UserAvatar handle={mentor.handle} />
       </div>
       <div className="bio">{mentor.bio}</div>
       {/* TODO: (required) View previous sessions as a student */}

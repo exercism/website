@@ -12,24 +12,26 @@ class Moderation::HoldNotifications
   initialize_with :subject
 
   def call
-    return if held.empty?
-
-    hold!
-    broadcast_changes!
+    user_ids = hold!
+    broadcast_changes!(user_ids)
   end
 
   private
-  # A notification read between the pluck and the update stays read.
+  # One statement picks, changes and returns the rows, so a notification read at
+  # the same moment is either held or left read, never half of each.
   def hold!
-    User::Notification.unread.where(id: held.map(&:first)).update_all(status: :pending)
+    User::Notification.connection.exec_query(<<~SQL.squish).rows.flatten.uniq
+      UPDATE #{User::Notification.table_name}
+      SET status = #{User::Notification.statuses[:pending]}, updated_at = NOW()
+      WHERE id IN (#{User::Notification.unread.about_moderated(subject).select(:id).to_sql})
+        AND status = #{User::Notification.statuses[:unread]}
+      RETURNING user_id
+    SQL
   end
 
-  def broadcast_changes!
-    User.where(id: held.map(&:last).uniq).find_each { |user| broadcast_changed!(user) }
+  def broadcast_changes!(user_ids)
+    User.where(id: user_ids).find_each { |user| broadcast_changed!(user) }
   end
 
   def broadcast_changed!(user) = NotificationsChannel.broadcast_changed!(user)
-
-  memoize
-  def held = User::Notification.unread.about_moderated(subject).pluck(:id, :user_id)
 end

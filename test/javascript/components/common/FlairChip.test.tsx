@@ -77,9 +77,9 @@ describe('preloading the card icon', () => {
   })
 
   test('requests the card icon before the card opens', () => {
-    render(<FlairChip flair="moderator" />)
+    render(<FlairChip flair="supermentor" />)
 
-    expect(requested).toEqual(['icons/flair-card-moderator.svg'])
+    expect(requested).toEqual(['icons/flair-card-supermentor.svg'])
   })
 
   test('requests each icon once, however many chips share it', () => {

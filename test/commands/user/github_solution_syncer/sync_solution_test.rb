@@ -51,6 +51,19 @@ class User::GithubSolutionSyncer
       User::GithubSolutionSyncer::SyncSolution.(solution)
     end
 
+    test "noops when a git command fails" do
+      user = create(:user)
+      track = create(:track, slug: "ruby")
+      exercise = create(:practice_exercise, track:, slug: "two-fer")
+      solution = create(:practice_solution, user:, exercise:)
+      create(:user_github_solution_syncer, user:)
+
+      CreatePullRequest.stubs(:call).raises(RuntimeError, "Command failed with exit 1: git")
+
+      # Should not raise
+      User::GithubSolutionSyncer::SyncSolution.(solution)
+    end
+
     test "requeues on server error" do
       user = create(:user)
       track = create(:track, slug: "ruby")

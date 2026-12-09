@@ -229,6 +229,21 @@ ruby.practice_exercises.limit(10).each do |exercise|
   )
 end
 
+## Give each published solution its own representation, so the community solutions pages list them
+Solution.published.find_each do |solution|
+  submission = solution.latest_published_iteration_submission
+  ast = "Seeded representation of solution #{solution.uuid}"
+  Submission::Representation::ProcessResults.(
+    submission, submission.git_sha,
+    nil,
+    SecureRandom.uuid, 200,
+    ast, Submission::Representation.digest_ast(ast), {},
+    1, Git::Exercise.for_submission(submission).representer_version
+  )
+  Solution::UpdatePublishedExerciseRepresentation.(solution)
+  Exercise::Representation::Recache.(solution.published_exercise_representation)
+end
+
 tracks = Track.all
 10.times do |i|
   track = tracks.sample

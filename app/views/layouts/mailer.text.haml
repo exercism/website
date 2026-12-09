@@ -2,12 +2,12 @@
 
 \---
 \
-= t('.text_received_because', exercism_url: "https://exercism.org")
+= t('.text_received_because', exercism_url: "https://exercism.org").html_safe
 \
 
 - if @user && @unsubscribe_key
-  = t('.text_unsubscribe_line', unsubscribe_url: unsubscribe_url(token: @user.communication_preferences.token, key: @unsubscribe_key))
+  = t('.text_unsubscribe_line', unsubscribe_url: unsubscribe_url(token: @user.communication_preferences.token, key: @unsubscribe_key)).html_safe
 - if @user
-  = t('.text_change_notification_settings_line', settings_url: unsubscribe_url(token: @user.communication_preferences.token))
+  = t('.text_change_notification_settings_line', settings_url: unsubscribe_url(token: @user.communication_preferences.token)).html_safe
   \
-= t('.text_sent_by')
+= t('.text_sent_by').html_safe

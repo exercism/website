@@ -24,7 +24,6 @@ import componentsCommonShareButtonTsx from './components-common-ShareButton.tsx'
 import componentsCommonShareLinkTsx from './components-common-ShareLink.tsx'
 import componentsCommonSingleSelectTsx from './components-common-SingleSelect.tsx'
 import componentsCommonSiteUpdatesListPullRequestWidgetTsx from './components-common-site-updates-list-PullRequestWidget.tsx'
-import componentsCommonThemeToggleButtonTsx from './components-common-ThemeToggleButton.tsx'
 import componentsCommonTrackIconTsx from './components-common-TrackIcon.tsx'
 import componentsCommunity from './components-community'
 import componentsCommunitySolutions from './components-community-solutions'
@@ -268,8 +267,6 @@ export default {
   'components/common/SingleSelect.tsx': componentsCommonSingleSelectTsx,
   'components/common/site-updates-list/PullRequestWidget.tsx':
     componentsCommonSiteUpdatesListPullRequestWidgetTsx,
-  'components/common/ThemeToggleButton.tsx':
-    componentsCommonThemeToggleButtonTsx,
   'components/common/TrackIcon.tsx': componentsCommonTrackIconTsx,
   'components/community': componentsCommunity,
   'components/community-solutions': componentsCommunitySolutions,

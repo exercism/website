@@ -96,3 +96,13 @@ The forum's PRs are merged into this branch. Each one adds what needs checking b
 - As a moderator, flag a reply by a throwaway account and click Disable user. Cancel the confirmation, and nothing changes. Click it again and confirm. The author is now disabled on `/moderation/users`, and the reader sees all of their posts as deleted. Enable them again on `/moderation/users`, and the flagged reply comes back with its buttons.
 - Flag one of the untrusted author's older posts, so they go into purgatory. As the reader, their older threads stay in lists with every post shown as pending moderation and no author in the list row. Any thread they start now is a 404 and out of lists. As the author, every post you open has a note that others see your posts as pending moderation. As a moderator, the posts show with a note that the author is in purgatory.
 - As a moderator on `/moderation/users`, disable the untrusted author. Their posts show as deleted to the reader, their threads are 404s, and the reply counts and last posters of threads they replied in go back (after the background job runs). Enable them again and it all comes back.
+
+## Math
+
+- Post a reply with inline math in a sentence (`The area is [math]\pi r^2[/math].`) and a `[math]...[/math]` block in a paragraph of its own, such as a fraction or a matrix. The inline math should sit in the line of text, and the block should be centred on its own line (`components/forum/post/MarkdownContent.tsx`, `utils/forum/math.ts`). Check both in the light, sepia and dark themes.
+- Post math with a mistake, such as `[math]\frac{a[/math]`, as a block and inline. Its TeX should stay visible, underlined, with KaTeX's message after it.
+- Put `[math]x[/math]` in inline code and in a code block. It should show as written.
+- Type math in the composer (`components/forum/composer/MarkdownPreview.tsx`). The preview should draw it as you type, without flashing the TeX on each keystroke.
+- Open a thread with no math and check in the browser's network panel that no `katex` file or `KaTeX_` font loads. Then open one with math and check that they do.
+- Search for a word from a post with math (`pages/Forum/Search/Index.tsx`). The excerpt should leave out a math block and show inline math as its TeX.
+- Post a very wide equation as a block. On a phone, it should scroll sideways on its own and the page shouldn't.

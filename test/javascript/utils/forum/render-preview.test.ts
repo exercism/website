@@ -46,4 +46,37 @@ describe('renderPreview', () => {
       '<p><img src="/uploads/me.png" alt="me"></p>\n'
     )
   })
+
+  describe('math', () => {
+    it('marks inline math, leaving its TeX alone', () => {
+      expect(toHtml('Area is [math]\\pi r_1 * r_2[/math] here.')).toBe(
+        '<p>Area is <code data-math="inline">\\pi r_1 * r_2</code> here.</p>\n'
+      )
+    })
+
+    it('makes math that is a paragraph on its own display math', () => {
+      expect(toHtml('[math]\na \\\\ b < c\n[/MATH]')).toBe(
+        '<pre data-math="display">a \\\\ b &lt; c</pre>\n'
+      )
+    })
+
+    it('leaves math in code, empty math and escaped math as text', () => {
+      const html = toHtml(
+        '`[math]x[/math]` [math] [/math] \\[math]y[/math]\n\n```\n[math]z[/math]\n```'
+      )
+      expect(html).not.toContain('data-math')
+      expect(html).toContain('<code>[math]x[/math]</code>')
+    })
+
+    it('finds no math across a blank line', () => {
+      expect(toHtml('[math]a\n\nb[/math]')).not.toContain('data-math')
+    })
+
+    it('removes data-math that a post writes itself', () => {
+      const html = toHtml(
+        '<pre data-math="display">x</pre> <code data-math="inline" data-math-key="">y</code>'
+      )
+      expect(html).not.toContain('data-math')
+    })
+  })
 })

@@ -139,7 +139,7 @@ header.c-profile-header {
                         @apply bg-backgroundColorF;
                         @apply border-gradient;
                     }
-                    &.maintainer {
+                    &.top_oss_contributor {
                         @apply border-textColor2;
                     }
                 }

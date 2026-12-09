@@ -5,12 +5,12 @@ import { HandleWithFlair } from '@/components/common/HandleWithFlair'
 
 jest.mock('@/utils/assets', () => ({ assetUrl: (path: string) => path }))
 
-test('shows the icon and title for a role', () => {
-  render(<HandleWithFlair handle="iHiD" flair="maintainer" />)
+test('shows the icon and title for a flair', () => {
+  render(<HandleWithFlair handle="iHiD" flair="top_oss_contributor" />)
 
   const icon = screen.getByRole('img')
-  expect(icon).toHaveAttribute('title', 'Maintainer')
-  expect(icon.getAttribute('src')).toContain('flair-maintainer')
+  expect(icon).toHaveAttribute('title', 'Top OSS contributor')
+  expect(icon.getAttribute('src')).toContain('flair-top-oss-contributor')
 })
 
 test('founders and staff show the same icon as on Rails pages', () => {

@@ -6,6 +6,9 @@ class User::ReputationPeriod::UpdateReputation
   initialize_with :period
 
   def call
+    # The period was loaded before we recalculate it, so this is its old value.
+    reputation_before = period.reputation
+
     if should_delete?
       period.destroy
     else
@@ -13,17 +16,23 @@ class User::ReputationPeriod::UpdateReputation
     end
 
     User::InsidersStatus::TriggerUpdate.(period.user)
-    User::UpdateFlair.defer(period.user) if maintainer_flair_may_change?
+    User::UpdateFlair.defer(period.user) if crossed_top_oss_contributor_threshold?(reputation_before)
   end
 
   private
-  # A maintainer's flair depends on their all-time maintaining reputation,
-  # so recalculate it whenever that one row changes.
-  def maintainer_flair_may_change?
-    period.forever? &&
-      period.maintaining_category? &&
-      period.about_everything? &&
-      period.user.maintainer?
+  # Anyone can become a top OSS contributor through their all-time
+  # maintaining or building reputation. We only queue a flair update when
+  # one of those rows moves from one side of its threshold to the other,
+  # so most sweeps queue nothing.
+  def crossed_top_oss_contributor_threshold?(reputation_before)
+    return false unless period.forever? && period.about_everything?
+
+    min = User::UpdateFlair::TOP_OSS_CONTRIBUTOR_MIN_REPUTATION[period.category.to_sym]
+    return false unless min
+
+    # recalculate! deletes the row when it drops to zero, so a missing row counts as zero.
+    reputation_after = User::ReputationPeriod.where(id: period.id).pick(:reputation).to_i
+    (reputation_before >= min) != (reputation_after >= min)
   end
 
   # If the category is all, then we need to guard against

@@ -2,12 +2,12 @@ require "test_helper"
 
 class ViewComponents::Profile::HeaderTest < ActionView::TestCase
   test "shows the flair as a tag" do
-    user = create :user, flair: :maintainer
+    user = create :user, flair: :top_oss_contributor
     create(:user_profile, user:)
 
     html = render(ViewComponents::Profile::Header.new(user, user.profile, nil))
-    assert_includes html, "Maintainer"
-    assert_includes html, "flair-maintainer"
+    assert_includes html, "Top OSS contributor"
+    assert_includes html, "flair-top-oss-contributor"
   end
 
   test "shows no tag without a flair" do

@@ -118,30 +118,73 @@ class User::ReputationPeriod::UpdateReputationTest < ActiveSupport::TestCase
     end
   end
 
-  test "recalculates a maintainer's flair when their all-time maintaining reputation changes" do
-    user = create :user, :maintainer
-    create(:user_code_review_reputation_token, user:, level: :massive)
-    create(:user_code_review_reputation_token, user:, level: :massive)
-    create(:user_code_review_reputation_token, user:, level: :large)
-    period = create(:user_reputation_period, :dirty, user:, category: :maintaining, reputation: 0)
+  test "recalculates flair when all-time maintaining reputation crosses the top OSS contributor threshold" do
+    user = create :user
+    5.times { create(:user_code_review_reputation_token, user:, level: :massive) }
+    period = create(:user_reputation_period, :dirty, user:, category: :maintaining, reputation: 90)
 
     perform_enqueued_jobs do
       User::ReputationPeriod::UpdateReputation.(period)
     end
 
-    assert_equal 50, period.reload.reputation
-    assert_equal :maintainer, user.reload.flair
+    assert_equal 100, period.reload.reputation
+    assert_equal :top_oss_contributor, user.reload.flair
   end
 
-  test "leaves flair alone for other rows and for non-maintainers" do
-    maintainer = create :user, :maintainer
+  test "recalculates flair when all-time building reputation crosses the top OSS contributor threshold" do
+    user = create :user
+    %i[massive massive large medium small tiny].each do |level|
+      create(:user_code_contribution_reputation_token, user:, level:)
+    end
+    period = create(:user_reputation_period, :dirty, user:, category: :building, reputation: 0)
+
+    perform_enqueued_jobs do
+      User::ReputationPeriod::UpdateReputation.(period)
+    end
+
+    assert_equal 250, period.reload.reputation
+    assert_equal :top_oss_contributor, user.reload.flair
+  end
+
+  test "recalculates flair when reputation drops below the top OSS contributor threshold" do
+    user = create :user, flair: :top_oss_contributor
+    4.times { create(:user_code_review_reputation_token, user:, level: :massive) }
+    period = create(:user_reputation_period, :dirty, user:, category: :maintaining, reputation: 100)
+
+    perform_enqueued_jobs do
+      User::ReputationPeriod::UpdateReputation.(period)
+    end
+
+    assert_equal 80, period.reload.reputation
+    assert_nil user.reload.flair
+  end
+
+  test "leaves flair alone when reputation stays on the same side of the threshold" do
+    user = create :user
+    3.times { create(:user_code_review_reputation_token, user:, level: :massive) }
+    below = create(:user_reputation_period, :dirty, user:, category: :maintaining, reputation: 40)
+
     other_user = create :user
+    6.times { create(:user_code_review_reputation_token, user: other_user, level: :massive) }
+    above = create(:user_reputation_period, :dirty, user: other_user, category: :maintaining, reputation: 100)
+
+    User::UpdateFlair.expects(:defer).never
+
+    User::ReputationPeriod::UpdateReputation.(below)
+    User::ReputationPeriod::UpdateReputation.(above)
+
+    assert_equal 60, below.reload.reputation
+    assert_equal 120, above.reload.reputation
+  end
+
+  test "leaves flair alone for other rows" do
+    user = create :user
+    6.times { create(:user_code_review_reputation_token, user:, level: :massive) }
     User::UpdateFlair.expects(:defer).never
 
     [
-      create(:user_reputation_period, :dirty, user: maintainer, category: :any),
-      create(:user_reputation_period, :dirty, user: maintainer, period: :year, category: :maintaining),
-      create(:user_reputation_period, :dirty, user: other_user, category: :maintaining)
+      create(:user_reputation_period, :dirty, user:, category: :any, reputation: 0),
+      create(:user_reputation_period, :dirty, user:, period: :year, category: :maintaining, reputation: 0)
     ].each { |period| User::ReputationPeriod::UpdateReputation.(period) }
   end
 end

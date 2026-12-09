@@ -94,7 +94,7 @@ class SerializeProfileImageTest < ActiveSupport::TestCase
   {
     founder: "Exercism Founder",
     staff: "Exercism Staff",
-    maintainer: "Maintainer",
+    top_oss_contributor: "Top OSS contributor",
     moderator: "Moderator",
     supermentor: "Supermentor",
     lifetime_insider: "Lifetime Insider",

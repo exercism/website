@@ -8,7 +8,7 @@ import flairIcons from '../../../../config/flairs.json'
 export type Flair =
   | 'founder'
   | 'staff'
-  | 'maintainer'
+  | 'top_oss_contributor'
   | 'moderator'
   | 'supermentor'
   | 'lifetime_insider'

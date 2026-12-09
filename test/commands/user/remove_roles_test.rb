@@ -58,9 +58,9 @@ class User::RemoveRolesTest < ActiveSupport::TestCase
   end
 
   test "updates the flair" do
-    user = create :user, roles: %i[maintainer supermentor], flair: :maintainer
+    user = create :user, roles: %i[staff supermentor], flair: :staff
 
-    User::RemoveRoles.(user, [:maintainer])
+    User::RemoveRoles.(user, [:staff])
 
     assert_equal :supermentor, user.reload.flair
   end

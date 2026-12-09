@@ -1,13 +1,18 @@
 # A user shows one flair, beside their handle and on their profile.
-# If they qualify for several, the first one below wins. Roles come
-# before Insiders, as nearly every role holder is also an Insider.
+# If they qualify for several, the first one below wins. Roles and the
+# top OSS contributor flair come before Insiders, as nearly everyone who
+# qualifies for them is also an Insider.
 class User::UpdateFlair
   include Mandate
 
-  # A maintainer shows the maintainer flair once they have this much
-  # maintaining reputation (reviewing and merging PRs, opening issues).
-  # Until then, they show whichever flair comes next.
-  MIN_MAINTAINING_REPUTATION = 50
+  # Anyone with this much all-time reputation in either category is a top
+  # OSS contributor. Maintaining reputation comes from reviewing and merging
+  # PRs and opening issues. Building reputation comes from authoring and
+  # contributing to exercises, tracks and tooling.
+  TOP_OSS_CONTRIBUTOR_MIN_REPUTATION = {
+    maintaining: 100,
+    building: 250
+  }.freeze
 
   queue_as :default
 
@@ -20,7 +25,7 @@ class User::UpdateFlair
   def flair
     return :founder if user.founder?
     return :staff if user.staff?
-    return :maintainer if active_maintainer?
+    return :top_oss_contributor if top_oss_contributor?
     return :supermentor if user.supermentor?
     return :moderator if user.moderator?
     return :lifetime_insider if user.insiders_status_active_lifetime?
@@ -29,16 +34,22 @@ class User::UpdateFlair
     nil
   end
 
-  def active_maintainer? = user.maintainer? && maintaining_reputation >= MIN_MAINTAINING_REPUTATION
+  def top_oss_contributor?
+    TOP_OSS_CONTRIBUTOR_MIN_REPUTATION.any? do |category, min|
+      oss_reputation.fetch(category.to_s, 0) >= min
+    end
+  end
 
-  # This reads the user's one all-time, all-tracks maintaining row,
-  # which the unique index on reputation periods finds directly.
-  def maintaining_reputation
+  # This reads the user's all-time, all-tracks maintaining and building
+  # rows in one query, which the unique index on reputation periods
+  # finds directly.
+  memoize
+  def oss_reputation
     user.reputation_periods.where(
       period: :forever,
-      category: :maintaining,
+      category: TOP_OSS_CONTRIBUTOR_MIN_REPUTATION.keys,
       about: :everything,
       track_id: 0
-    ).pick(:reputation).to_i
+    ).pluck(:category, :reputation).to_h
   end
 end

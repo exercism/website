@@ -44,8 +44,8 @@ class ViewComponents::HandleWithFlairTest < ActionView::TestCase
     end
   end
 
-  test "roles show their own icons" do
-    assert_includes render(ViewComponents::HandleWithFlair.new('x', :maintainer)), "flair-maintainer"
+  test "top OSS contributors and roles show their own icons" do
+    assert_includes render(ViewComponents::HandleWithFlair.new('x', :top_oss_contributor)), "flair-top-oss-contributor"
     assert_includes render(ViewComponents::HandleWithFlair.new('x', :moderator)), "flair-moderator"
     assert_includes render(ViewComponents::HandleWithFlair.new('x', :supermentor)), "flair-supermentor"
     assert_includes render(ViewComponents::HandleWithFlair.new('x', :staff)), "staff-flair"

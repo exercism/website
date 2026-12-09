@@ -2,17 +2,14 @@ import React, { useState, type FormEvent } from 'react'
 import type { ForumPost } from '@/components/forum/types'
 import { useForumWrite } from '@/hooks/forum/use-forum-write'
 import { reportPost } from '@/utils/forum/api'
+import i18n from '@/i18n/i18n'
+import { useAppTranslation } from '@/i18n/useAppTranslation'
 import { PostDialog } from '../common/PostDialog'
 import { FlagIcon } from '../icons'
 import styles from './FlagModal.module.css'
 
-const OTHER = 'Something else'
-const REASONS = [
-  'Spam or advertising',
-  'Rude or disrespectful',
-  'Off-topic or in the wrong place',
-  OTHER,
-]
+const REASONS = ['spam', 'rude', 'offTopic', 'other'] as const
+type Reason = (typeof REASONS)[number]
 const MAX_DETAILS = 500
 
 // Asks what is wrong with a post, and sends it to the moderators. A report can't
@@ -26,12 +23,13 @@ export function FlagModal({
   onFlagged: (post: ForumPost) => void
   onClose: () => void
 }) {
-  const [reason, setReason] = useState('')
+  const { t } = useAppTranslation('components/forum/post/FlagModal.tsx')
+  const [reason, setReason] = useState<Reason | ''>('')
   const [details, setDetails] = useState('')
   const { busy, run } = useForumWrite()
   const [problem, setProblem] = useState<string | null>(null)
   // "Something else" says nothing by itself.
-  const needsDetails = reason === OTHER
+  const needsDetails = reason === 'other'
   const isComplete = reason !== '' && (!needsDetails || details.trim() !== '')
 
   const send = async (event: FormEvent) => {
@@ -40,16 +38,21 @@ export function FlagModal({
       return
     }
     setProblem(null)
+    // The moderators read reports in English, whatever the reporter's locale.
+    const reasonText = i18n.t(`reasons.${reason}`, {
+      ns: 'components/forum/post/FlagModal.tsx',
+      lng: 'en',
+    })
     await run(
       async () => {
         const reported = await reportPost(
           post.id,
-          [reason, details.trim()].filter(Boolean).join(': ')
+          [reasonText, details.trim()].filter(Boolean).join(': ')
         )
         onFlagged(reported)
         onClose()
       },
-      "We couldn't send your flag. Please try again.",
+      t('sendFailed'),
       setProblem
     )
   }
@@ -60,8 +63,8 @@ export function FlagModal({
       post={post}
       icon={<FlagIcon />}
       tone="amber"
-      title="Flag this post?"
-      description="It will be hidden while a moderator checks it. You can't undo this."
+      title={t('title')}
+      description={t('description')}
       onClose={onClose}
       button={
         <button
@@ -70,13 +73,13 @@ export function FlagModal({
           className="btn-primary btn-s"
           disabled={busy || !isComplete}
         >
-          {busy ? 'Sending\u2026' : 'Flag post'}
+          {busy ? t('sending') : t('flagPost')}
         </button>
       }
     >
       <form id="flag-form" className={styles.form} onSubmit={send}>
         <fieldset>
-          <legend>What&apos;s wrong with it?</legend>
+          <legend>{t('whatsWrong')}</legend>
           {REASONS.map((choice) => (
             <label key={choice} className={styles.reason}>
               <input
@@ -85,19 +88,19 @@ export function FlagModal({
                 checked={reason === choice}
                 onChange={() => setReason(choice)}
               />
-              {choice}
+              {t(`reasons.${choice}`)}
             </label>
           ))}
         </fieldset>
         <label htmlFor="flag-details" className={styles.label}>
-          More info{needsDetails ? '' : ' (optional)'}
+          {needsDetails ? t('moreInfo') : t('moreInfoOptional')}
         </label>
         <textarea
           id="flag-details"
           className={styles.details}
           rows={3}
           maxLength={MAX_DETAILS}
-          placeholder="Anything that would help a moderator"
+          placeholder={t('detailsPlaceholder')}
           value={details}
           onChange={(event) => setDetails(event.target.value)}
         />

@@ -1,7 +1,10 @@
 import React from 'react'
+import { Trans } from 'react-i18next'
 import { RelativeTime } from '@/components/forum/common/RelativeTime'
 import type { PostEdit } from '@/utils/forum/revision-diff'
 import { userOrDeleted } from '@/utils/forum/users'
+import { pageLocale } from '@/utils/page-locale'
+import { useAppTranslation } from '@/i18n/useAppTranslation'
 import { RevisionDiff } from './RevisionDiff'
 import styles from './EditView.module.css'
 
@@ -16,27 +19,38 @@ export function EditView({
   selected: number
   onSelect: (index: number) => void
 }) {
+  const { t } = useAppTranslation('components/forum/post/EditView.tsx')
   const edit = edits[selected]
   const isLatest = selected === edits.length - 1
   return (
     <>
       <div className={styles.header}>
         <p className={styles.byline}>
-          Edited by <strong>{userOrDeleted(edit.editor).handle}</strong>{' '}
-          <RelativeTime iso={edit.editedAt} />
+          <Trans
+            i18nKey="editedBy"
+            ns="components/forum/post/EditView.tsx"
+            values={{ handle: userOrDeleted(edit.editor).handle }}
+            components={{
+              strong: <strong />,
+              when: <RelativeTime iso={edit.editedAt} />,
+            }}
+          />
         </p>
         {edits.length > 1 && (
-          <nav className={styles.stepper} aria-label="Edits">
+          <nav className={styles.stepper} aria-label={t('edits')}>
             <button
               type="button"
               className="btn-enhanced btn-xs"
               disabled={selected === 0}
               onClick={() => onSelect(selected - 1)}
             >
-              ← Older
+              {t('older')}
             </button>
             <span className={styles.position}>
-              Edit {selected + 1} of {edits.length}
+              {t('position', {
+                number: (selected + 1).toLocaleString(pageLocale()),
+                total: edits.length.toLocaleString(pageLocale()),
+              })}
             </span>
             <button
               type="button"
@@ -44,7 +58,7 @@ export function EditView({
               disabled={isLatest}
               onClick={() => onSelect(selected + 1)}
             >
-              Newer →
+              {t('newer')}
             </button>
           </nav>
         )}
@@ -52,11 +66,11 @@ export function EditView({
       <RevisionDiff
         before={edit.before}
         after={edit.after}
-        beforeLabel={`Version ${edit.number}`}
+        beforeLabel={t('version', { number: edit.number })}
         afterLabel={
           isLatest
-            ? `Version ${edit.number + 1} (current)`
-            : `Version ${edit.number + 1}`
+            ? t('currentVersion', { number: edit.number + 1 })
+            : t('version', { number: edit.number + 1 })
         }
       />
     </>

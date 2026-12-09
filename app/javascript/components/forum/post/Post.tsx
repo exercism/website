@@ -15,6 +15,7 @@ import { THREAD_POSTS_PROPS } from '@/utils/forum/partial-reloads'
 import { threadPath } from '@/utils/forum/urls'
 import { isHiddenPost, isModeratedPost } from '@/utils/forum/hidden-post'
 import { userOrDeleted } from '@/utils/forum/users'
+import { useAppTranslation } from '@/i18n/useAppTranslation'
 import { AnswerBox } from './AnswerBox'
 import { PostLink } from './PostLink'
 import { AnswerTag, UnmarkedTag } from './AnswerTag'
@@ -42,6 +43,7 @@ export function Post({ post, thread, viewerState, replyToHandle }: PostProps) {
   const justMarked = useJustChanged(post.isResolution, 900)
   const viewer = useViewer()
   const selection = usePostSelection()
+  const { t } = useAppTranslation('components/forum/post/Post.tsx')
 
   // Others see a post being checked as a message, and only moderators get
   // a deleted post's content and author.
@@ -117,14 +119,16 @@ export function Post({ post, thread, viewerState, replyToHandle }: PostProps) {
               number={post.replyToPostNumber}
               className={styles.replyTo}
             >
-              replying to {replyToHandle ?? `#${post.replyToPostNumber}`}
+              {t('replyingTo', {
+                name: replyToHandle ?? `#${post.replyToPostNumber}`,
+              })}
             </PostLink>
           )}
           <span className={styles.spacer} />
           {!isResolution && answerChanged && <UnmarkedTag />}
           <span role="status" className="sr-only">
             {answerChanged &&
-              (isResolution ? 'Marked as the answer' : 'No longer the answer')}
+              (isResolution ? t('markedAsTheAnswer') : t('noLongerTheAnswer'))}
           </span>
           {isResolution && (
             <AnswerTag
@@ -145,9 +149,7 @@ export function Post({ post, thread, viewerState, replyToHandle }: PostProps) {
           </Link>
         </header>
         {post.isDeleted && (
-          <p className={styles.deletedNote}>
-            This post was deleted by its author. Only moderators can see it.
-          </p>
+          <p className={styles.deletedNote}>{t('deletedNote')}</p>
         )}
         {post.moderation && (
           <PostModerationNote

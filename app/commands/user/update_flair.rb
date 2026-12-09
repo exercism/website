@@ -7,8 +7,9 @@ class User::UpdateFlair
 
   # Anyone with this much all-time reputation in either category is a top
   # OSS contributor. Maintaining reputation comes from reviewing and merging
-  # PRs and opening issues. Building reputation comes from authoring and
-  # contributing to exercises, tracks and tooling.
+  # PRs and opening issues. Building reputation comes only from merged code
+  # contributions. Authoring exercises earns authoring reputation, which
+  # doesn't count here.
   TOP_OSS_CONTRIBUTOR_MIN_REPUTATION = {
     maintaining: 100,
     building: 250

@@ -30,7 +30,7 @@ class ImagesHelperTest < ActionView::TestCase
 
     assert_includes html, "has-avatar-flair"
     assert_includes html, %(<span class="c-avatar-flair">)
-    assert_includes html, "staff-flair"
+    assert_includes html, "flair-staff"
   end
 
   test "avatar_link has no flair badge without a flair" do

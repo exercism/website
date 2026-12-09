@@ -26,13 +26,14 @@
     height: 36%;
     max-width: 40px;
     max-height: 40px;
-    background-color: var(--backgroundColorA);
+    /* The icons are drawn for a white background, in every theme. */
+    background-color: #fff;
     box-shadow: 0 1px 3px rgb(0 0 0 / 0.25);
     padding: 5%;
 
     & img {
-        width: 70%;
-        height: 70%;
+        width: 100%;
+        height: 100%;
     }
 }
 

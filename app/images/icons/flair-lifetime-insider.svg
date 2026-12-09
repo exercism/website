@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" width="24" height="24"><desc>Lifetime insider: the gem in rainbow colours, with a twinkling sparkle</desc>
+<defs><linearGradient id="lt" x1="2" y1="4" x2="22" y2="21" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#FF8CC8"/><stop offset=".35" stop-color="#FFD25A"/><stop offset=".65" stop-color="#6FE0C0"/><stop offset="1" stop-color="#9A86FF"/>
+<animate attributeName="x1" values="2;-16;2" dur="5s" repeatCount="indefinite"/><animate attributeName="x2" values="22;4;22" dur="5s" repeatCount="indefinite"/></linearGradient></defs>
+<path fill="url(#lt)" stroke="#4B3BB8" stroke-width="2" stroke-linejoin="round" d="M6 5.5h10l4 5.2-9 10.3-9-10.3Z"/>
+<path stroke="#4B3BB8" stroke-width="2" stroke-linecap="round" d="M2.4 10.7h17.2M11 10.7v9"/>
+<path fill="#FFC93D" stroke="#7A4A00" stroke-width="1.2" stroke-linejoin="round" d="M19.5 .8c.4 2 1.3 2.9 3.3 3.3-2 .4-2.9 1.3-3.3 3.3-.4-2-1.3-2.9-3.3-3.3 2-.4 2.9-1.3 3.3-3.3Z"><animate attributeName="opacity" values="1;.25;1" dur="1.6s" repeatCount="indefinite"/></path><path fill="#FF8CC8" stroke="#4B3BB8" stroke-width="1" stroke-linejoin="round" d="M3 .9c.25 1.3.85 1.9 2.15 2.15-1.3.25-1.9.85-2.15 2.15-.25-1.3-.85-1.9-2.15-2.15C2.15 2.8 2.75 2.2 3 .9Z"><animate attributeName="opacity" values=".2;1;.2" dur="1.9s" repeatCount="indefinite"/></path>
+<path fill="#6FE0C0" stroke="#4B3BB8" stroke-width="1" stroke-linejoin="round" d="M21.4 15.4c.25 1.3.85 1.9 2.15 2.15-1.3.25-1.9.85-2.15 2.15-.25-1.3-.85-1.9-2.15-2.15 1.3-.25 1.9-.85 2.15-2.15Z"><animate attributeName="opacity" values="1;.2;1" dur="2.2s" repeatCount="indefinite"/></path>
+<path fill="#FFC93D" stroke="#7A4A00" stroke-width="1" stroke-linejoin="round" d="M2.6 17.2c.2 1 .65 1.45 1.65 1.65-1 .2-1.45.65-1.65 1.65-.2-1-.65-1.45-1.65-1.65 1-.2 1.45-.65 1.65-1.65Z"><animate attributeName="opacity" values=".3;1;.3" dur="1.4s" repeatCount="indefinite"/></path>
+<circle cx="13.5" cy="1.8" r=".9" fill="#9A86FF"><animate attributeName="opacity" values="1;.1;1" dur="1.2s" repeatCount="indefinite"/></circle>
+</svg>

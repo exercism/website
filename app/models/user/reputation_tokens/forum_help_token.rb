@@ -2,8 +2,8 @@ class User::ReputationTokens::ForumHelpToken < User::ReputationToken
   params :thread
   category :mentoring
   reason :helped_on_forum
-  levels %i[useful unstuck]
-  values({ useful: 1, unstuck: 5 })
+  levels %i[positive significant solved]
+  values({ positive: 1, significant: 3, solved: 5 })
 
   before_validation on: :create do
     self.track = thread.track unless track

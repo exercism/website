@@ -11,7 +11,7 @@ class User::ReputationTokens::ForumHelpTokenTest < ActiveSupport::TestCase
         user,
         :forum_help,
         thread:,
-        level: :useful
+        level: :positive
       )
 
       assert_equal 1, user.reputation_tokens.size
@@ -22,7 +22,7 @@ class User::ReputationTokens::ForumHelpTokenTest < ActiveSupport::TestCase
       assert_equal "#{user.id}|forum_help|ForumThread##{thread.id}", rt.uniqueness_key
       assert_equal :mentoring, rt.category
       assert_equal :helped_on_forum, rt.reason
-      assert_equal :useful, rt.level
+      assert_equal :positive, rt.level
       assert_equal 1, rt.value
       assert_equal Time.current.to_date, rt.earned_on
       assert_equal Exercism::Routes.forum_thread_url(thread.slug, thread), rt.rendering_data[:internal_url]
@@ -30,13 +30,24 @@ class User::ReputationTokens::ForumHelpTokenTest < ActiveSupport::TestCase
     end
   end
 
-  test "unstuck level is worth 5" do
+  test "significant level is worth 3" do
     user = create :user
     thread = create :forum_thread
 
-    rt = User::ReputationToken::Create.(user, :forum_help, thread:, level: :unstuck)
+    rt = User::ReputationToken::Create.(user, :forum_help, thread:, level: :significant)
 
-    assert_equal :unstuck, rt.level
+    assert_equal :significant, rt.level
+    assert_equal 3, rt.value
+    assert_equal 3, user.reload.reputation
+  end
+
+  test "solved level is worth 5" do
+    user = create :user
+    thread = create :forum_thread
+
+    rt = User::ReputationToken::Create.(user, :forum_help, thread:, level: :solved)
+
+    assert_equal :solved, rt.level
     assert_equal 5, rt.value
     assert_equal 5, user.reload.reputation
   end
@@ -45,7 +56,7 @@ class User::ReputationTokens::ForumHelpTokenTest < ActiveSupport::TestCase
     user = create :user
     thread = create :forum_thread
 
-    rt = User::ReputationToken::Create.(user, :forum_help, thread:, level: :useful)
+    rt = User::ReputationToken::Create.(user, :forum_help, thread:, level: :positive)
 
     assert_nil rt.track
   end
@@ -54,8 +65,8 @@ class User::ReputationTokens::ForumHelpTokenTest < ActiveSupport::TestCase
     user = create :user
     thread = create :forum_thread
 
-    first = User::ReputationToken::Create.(user, :forum_help, thread:, level: :useful)
-    second = User::ReputationToken::Create.(user, :forum_help, thread:, level: :unstuck)
+    first = User::ReputationToken::Create.(user, :forum_help, thread:, level: :positive)
+    second = User::ReputationToken::Create.(user, :forum_help, thread:, level: :solved)
 
     assert_equal first, second
     assert_equal 1, user.reputation_tokens.size
@@ -66,8 +77,8 @@ class User::ReputationTokens::ForumHelpTokenTest < ActiveSupport::TestCase
     user_1 = create :user
     user_2 = create :user
 
-    User::ReputationToken::Create.(user_1, :forum_help, thread:, level: :useful)
-    User::ReputationToken::Create.(user_2, :forum_help, thread:, level: :unstuck)
+    User::ReputationToken::Create.(user_1, :forum_help, thread:, level: :positive)
+    User::ReputationToken::Create.(user_2, :forum_help, thread:, level: :solved)
 
     assert_equal 1, user_1.reputation_tokens.size
     assert_equal 1, user_2.reputation_tokens.size
@@ -77,10 +88,10 @@ class User::ReputationTokens::ForumHelpTokenTest < ActiveSupport::TestCase
     user = create :user
     thread = create :forum_thread
 
-    rt = User::ReputationToken::Create.(user, :forum_help, thread:, level: :useful)
+    rt = User::ReputationToken::Create.(user, :forum_help, thread:, level: :positive)
     assert_equal 1, user.reload.reputation
 
-    rt.update!(level: :unstuck)
+    rt.update!(level: :solved)
 
     assert_equal 5, rt.reload.value
     assert_equal 5, user.reload.reputation

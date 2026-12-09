@@ -181,6 +181,7 @@ class Submission < ApplicationRecord
     {
       html: exercise_representation.feedback_html,
       author: {
+        handle: author.handle,
         name: author.name,
         reputation: author.reputation,
         flair: author.flair,
@@ -189,6 +190,7 @@ class Submission < ApplicationRecord
       },
       editor: if editor.present?
                 {
+                  handle: editor.handle,
                   name: editor.name,
                   flair: editor.flair,
                   reputation: editor.reputation,

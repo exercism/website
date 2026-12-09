@@ -367,6 +367,7 @@ class SubmissionTest < ActiveSupport::TestCase
     expected = {
       html: "<p>foobar</p>\n",
       author: {
+        handle: author.handle,
         name: author.name,
         reputation: 50,
         flair: author.flair,
@@ -395,6 +396,7 @@ class SubmissionTest < ActiveSupport::TestCase
     expected = {
       html: "<p>foobar</p>\n",
       author: {
+        handle: author.handle,
         name: author.name,
         reputation: 50,
         flair: author.flair,
@@ -402,6 +404,7 @@ class SubmissionTest < ActiveSupport::TestCase
         profile_url: nil
       },
       editor: {
+        handle: editor.handle,
         name: editor.name,
         reputation: editor.reputation,
         flair: editor.flair,

@@ -8,6 +8,7 @@ class Forum::Post::CreateTest < ActiveSupport::TestCase
     create :forum_draft, user:, key: "reply-#{thread.id}"
 
     post = Forum::Post::Create.(thread, user, "A reply")
+    perform_enqueued_jobs
 
     assert_equal 2, post.number
     thread.reload
@@ -16,6 +17,15 @@ class Forum::Post::CreateTest < ActiveSupport::TestCase
     assert_in_delta post.created_at, thread.last_posted_at, 1
     assert_equal 2, Forum::ThreadReading.find_by(user:, thread:).last_read_post_number
     refute Forum::Draft.exists?(user:)
+  end
+
+  test "works out the thread's last post and people in a job" do
+    thread = create :forum_thread
+    create(:forum_post, thread:)
+
+    assert_enqueued_with(job: MandateJob, args: [Forum::Thread::UpdatePosters.name, thread]) do
+      Forum::Post::Create.(thread, create(:user), "A reply")
+    end
   end
 
   test "watches the thread for the writer, unless they muted it" do

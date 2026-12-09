@@ -183,6 +183,12 @@ class Forum::Thread < ApplicationRecord
   # which counts the posts that haven't been deleted.
   def last_post_number = Forum::Post.where(thread_id: id).maximum(:number).to_i
 
+  # Works out the last post and People again in a job. If a transaction is open,
+  # the job waits for it to commit, so that it reads the committed posts.
+  def update_posters_later
+    ActiveRecord.after_all_transactions_commit { Forum::Thread::UpdatePosters.defer(self) }
+  end
+
   private
   # A thread about an exercise is also about that exercise's track.
   def exercise_belongs_to_track

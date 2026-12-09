@@ -7,6 +7,7 @@ class Forum::ResetUserTest < ActiveSupport::TestCase
     build_forum!
 
     User::ResetAccount.(@user)
+    perform_enqueued_jobs
 
     assert_forum_reset!
   end
@@ -15,6 +16,7 @@ class Forum::ResetUserTest < ActiveSupport::TestCase
     build_forum!
 
     User::DestroyAccount.(@user)
+    perform_enqueued_jobs(only: ->(job) { job["arguments"].first == Forum::Thread::UpdatePosters.name })
 
     refute User.exists?(@user.id)
     assert_forum_reset!

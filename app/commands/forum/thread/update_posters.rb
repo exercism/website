@@ -1,11 +1,14 @@
 # Works out a thread's last post and the people shown in the list's People
-# column, from the posts that are shown (see Forum::Post.shown). Creating a post, deleting one, a moderator deciding
-# on one and disabling its author call this.
+# column, from the posts that are shown (see Forum::Post.shown). Creating a post,
+# deleting one, a moderator deciding on one and disabling its author defer this
+# (Forum::Thread#update_posters_later), so the thread list lags a moment behind.
 #
 # The participants are up to five user ids, as on Discourse: the thread's
 # starter first, then the people who posted most, with the last poster last.
 class Forum::Thread::UpdatePosters
   include Mandate
+
+  queue_as :background
 
   MAX_PARTICIPANTS = 5
 

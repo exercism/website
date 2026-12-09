@@ -137,7 +137,7 @@ class Forum::Post < ApplicationRecord
   def moderation_status_changed!
     return Forum::Post::Delete.(self) if moderation_rejected?
 
-    Forum::Thread::UpdatePosters.(thread)
+    thread.update_posters_later
   end
 
   # A disabled author's posts show as deleted, so their threads' counts are worked

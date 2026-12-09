@@ -12,7 +12,7 @@ class Forum::Thread::UpdateCounts
     thread.with_lock do
       thread.update_columns(posts_count: shown_posts.count, likes_count: shown_posts.sum(:likes_count))
     end
-    Forum::Thread::UpdatePosters.(thread)
+    thread.update_posters_later
   end
 
   private

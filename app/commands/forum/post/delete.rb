@@ -19,7 +19,7 @@ class Forum::Post::Delete
 
     # The counts can't be set with update!, because counter caches are read-only.
     thread.with_lock { thread.update_columns(thread_changes) }
-    Forum::Thread::UpdatePosters.(thread)
+    thread.update_posters_later
   end
 
   private

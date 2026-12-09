@@ -7,6 +7,7 @@ class Forum::Thread::UpdatePostersTest < ActiveSupport::TestCase
     [starter, fourth, third, frequent, third, frequent, frequent, second, second, fourth, last].each do |user|
       Forum::Post::Create.(thread, user, "Hello")
     end
+    perform_enqueued_jobs
 
     assert_equal [starter, frequent, fourth, third, last].map(&:id), thread.reload.participant_ids
     assert_equal last, thread.last_post_user

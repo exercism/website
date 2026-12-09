@@ -8,9 +8,7 @@ class Forum::Post::Create
     raise Forum::PostDeletedError if reply_to_post&.deleted?
     raise Forum::PostPendingModerationError if reply_to_post && !reply_to_post.shown_to_others?
 
-    # Locking the thread gives each post the next number with no clashes, and
-    # keeps the thread's last post and participants right when two replies arrive
-    # together.
+    # Locking the thread gives each post the next number with no clashes.
     # Deleted posts keep their numbers, so posts_count can be lower.
     # The lock reloads the thread, so a thread that was closed or deleted a
     # moment ago refuses the reply.
@@ -18,11 +16,10 @@ class Forum::Post::Create
       raise Forum::ThreadDeletedError if thread.deleted?
       raise Forum::ThreadClosedError unless thread.accepts_replies_from?(user)
 
-      thread.posts.create!(user:, content_markdown:, reply_to_post:, number: thread.last_post_number + 1).tap do
-        Forum::Thread::UpdatePosters.(thread)
-      end
+      thread.posts.create!(user:, content_markdown:, reply_to_post:, number: thread.last_post_number + 1)
     end
 
+    thread.update_posters_later
     Moderation::Moderate.(post)
     post.copy_remote_images_later
     Forum::Thread::UpdateReading.(thread, user, post.number)

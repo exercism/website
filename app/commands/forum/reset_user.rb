@@ -40,7 +40,7 @@ class Forum::ResetUser
 
   # Their posts are now the ghost user's, so the People columns change.
   def update_participants!
-    Forum::Thread.where("? = ANY(participant_ids)", user.id).find_each { |thread| Forum::Thread::UpdatePosters.(thread) }
+    Forum::Thread.where("? = ANY(participant_ids)", user.id).find_each(&:update_posters_later)
   end
 
   def delete_personal_records!

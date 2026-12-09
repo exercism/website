@@ -29,6 +29,14 @@ class Moderation::HoldNotifications
     User.where(id: user_ids).find_each { |user| broadcast_changed!(user) }
   end
 
-  def notifications_to_hold = Moderation::RetrieveNotificationsAbout.(subject).unread
+  def notifications_to_hold
+    case subject
+    when User
+      Moderation::RetrieveNotificationsAboutUser.(subject).unread
+    else
+      Moderation::RetrieveNotificationsAboutContent.(subject).unread
+    end
+  end
+
   def broadcast_changed!(user) = NotificationsChannel.broadcast_changed!(user)
 end

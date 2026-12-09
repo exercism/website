@@ -11,7 +11,7 @@ class Forum::Post::CopyRemoteImagesTest < ActiveSupport::TestCase
       Forum::Post::CopyRemoteImages.(post)
 
       post.reload
-      upload = Forum::Upload.last
+      upload = UploadedImage.last
       assert_equal "Look: ![A cat](#{upload.url}) done", post.content_markdown
       assert_includes post.content_html, %(<img src="#{upload.url}" alt="A cat">)
       assert_equal post.user, upload.user
@@ -28,7 +28,7 @@ class Forum::Post::CopyRemoteImagesTest < ActiveSupport::TestCase
 
     Forum::Post::CopyRemoteImages.(post)
 
-    urls = Forum::Upload.order(:id).map(&:url)
+    urls = UploadedImage.order(:id).map(&:url)
     assert_equal %(<img src="#{urls[0]}" alt="A">\n\n![B](#{urls[1]} "Bee")), post.reload.content_markdown
   end
 
@@ -38,18 +38,18 @@ class Forum::Post::CopyRemoteImagesTest < ActiveSupport::TestCase
 
     Forum::Post::CopyRemoteImages.(post)
 
-    assert_equal 1, Forum::Upload.count
-    assert_equal 2, post.reload.content_markdown.scan(Forum::Upload.last.url).size
+    assert_equal 1, UploadedImage.count
+    assert_equal 2, post.reload.content_markdown.scan(UploadedImage.last.url).size
   end
 
   test "turns an SVG into a PNG on the way" do
-    svg = File.read(Rails.root.join("test", "fixtures", "files", "forum", "diagram.svg"))
+    svg = File.read(Rails.root.join("test", "fixtures", "files", "uploaded_images", "diagram.svg"))
     stub_image "https://img.example.com/logo.svg", body: svg, type: "image/svg+xml"
     post = create :forum_post, content_markdown: "![Logo](https://img.example.com/logo.svg)"
 
     Forum::Post::CopyRemoteImages.(post)
 
-    assert_equal "image/png", Forum::Upload.last.file.content_type
+    assert_equal "image/png", UploadedImage.last.file.content_type
     assert_includes post.reload.content_markdown, ".png)"
   end
 
@@ -62,7 +62,7 @@ class Forum::Post::CopyRemoteImagesTest < ActiveSupport::TestCase
 
     post.reload
     assert_includes post.content_markdown, "![Gone](https://img.example.com/gone.png)"
-    assert_includes post.content_markdown, "![Good](#{Forum::Upload.last.url})"
+    assert_includes post.content_markdown, "![Good](#{UploadedImage.last.url})"
     assert_includes post.content_html, '<a href="https://img.example.com/gone.png" rel="nofollow">Gone</a>'
   end
 
@@ -76,7 +76,7 @@ class Forum::Post::CopyRemoteImagesTest < ActiveSupport::TestCase
 
     assert_equal "![](https://img.example.com/gone.png)", post.reload.content_markdown
     assert_equal html, post.content_html
-    assert_equal 0, Forum::Upload.count
+    assert_equal 0, UploadedImage.count
   end
 
   test "doesn't fetch from a private address" do
@@ -85,7 +85,7 @@ class Forum::Post::CopyRemoteImagesTest < ActiveSupport::TestCase
     Forum::Post::CopyRemoteImages.(post)
 
     assert_not_requested :get, /169\.254\.169\.254|127\.0\.0\.1/
-    assert_equal 0, Forum::Upload.count
+    assert_equal 0, UploadedImage.count
   end
 
   test "doesn't copy a file of the wrong type" do
@@ -94,7 +94,7 @@ class Forum::Post::CopyRemoteImagesTest < ActiveSupport::TestCase
 
     Forum::Post::CopyRemoteImages.(post)
 
-    assert_equal 0, Forum::Upload.count
+    assert_equal 0, UploadedImage.count
   end
 
   test "ignores our own images, relative ones and addresses in code" do
@@ -116,13 +116,13 @@ class Forum::Post::CopyRemoteImagesTest < ActiveSupport::TestCase
 
     Forum::Post::CopyRemoteImages.(post)
 
-    assert_equal Forum::Post::CopyRemoteImages::MAX_IMAGES, Forum::Upload.count
+    assert_equal Forum::Post::CopyRemoteImages::MAX_IMAGES, UploadedImage.count
   end
 
   test "doesn't overwrite an edit made while it was copying" do
     stub_image "https://img.example.com/cat.png"
     post = create :forum_post, content_markdown: "![](https://img.example.com/cat.png)"
-    Forum::Upload::Create.stubs(:call).with { post.update_columns(content_markdown: "Edited meanwhile") }.returns(stub(url: "https://ours/x.png"))
+    UploadedImage::Create.stubs(:call).with { post.update_columns(content_markdown: "Edited meanwhile") }.returns(stub(url: "https://ours/x.png"))
 
     Forum::Post::CopyRemoteImages.(post)
 
@@ -135,22 +135,22 @@ class Forum::Post::CopyRemoteImagesTest < ActiveSupport::TestCase
 
     Forum::Post::CopyRemoteImages.(post)
 
-    upload = Forum::Upload.last
+    upload = UploadedImage.last
     assert_equal "https://img.example.com/cat.png", upload.origin
-    assert_equal [upload.id], post.upload_references.pluck(:upload_id)
+    assert_equal [upload.id], post.uploaded_image_references.pluck(:uploaded_image_id)
   end
 
   test "reuses the author's earlier copy of an image" do
     stub_image "https://img.example.com/cat.png"
     post = create :forum_post, content_markdown: "![](https://img.example.com/cat.png)"
     Forum::Post::CopyRemoteImages.(post)
-    copy = Forum::Upload.last
+    copy = UploadedImage.last
 
     Forum::Post::Update.(post, post.user, "Again: ![](https://img.example.com/cat.png)")
     Forum::Post::CopyRemoteImages.(post)
 
     assert_requested :get, "https://img.example.com/cat.png", times: 1
-    assert_equal 1, Forum::Upload.count
+    assert_equal 1, UploadedImage.count
     assert_equal "Again: ![](#{copy.url})", post.reload.content_markdown
   end
 
@@ -167,8 +167,8 @@ class Forum::Post::CopyRemoteImagesTest < ActiveSupport::TestCase
     Forum::Post::CopyRemoteImages.(post)
 
     assert_requested :get, "https://img.example.com/cat.png", times: 1
-    assert_equal 1, Forum::Upload.count
-    assert_equal "Edited: ![](#{Forum::Upload.last.url})", post.reload.content_markdown
+    assert_equal 1, UploadedImage.count
+    assert_equal "Edited: ![](#{UploadedImage.last.url})", post.reload.content_markdown
   end
 
   test "doesn't reuse another user's copy" do
@@ -178,9 +178,9 @@ class Forum::Post::CopyRemoteImagesTest < ActiveSupport::TestCase
 
     Forum::Post::CopyRemoteImages.(post)
 
-    assert_equal 2, Forum::Upload.count
-    assert_equal post.user, Forum::Upload.last.user
-    assert_includes post.reload.content_markdown, Forum::Upload.last.url
+    assert_equal 2, UploadedImage.count
+    assert_equal post.user, UploadedImage.last.user
+    assert_includes post.reload.content_markdown, UploadedImage.last.url
   end
 
   test "a new post and an edit queue the job" do

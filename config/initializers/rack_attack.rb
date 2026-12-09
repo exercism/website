@@ -180,8 +180,8 @@ api_non_get_limit_proc = proc do |req|
   # IP, so people on a shared network share this limit.
   next 30 if req.post? && req.routed_to == 'api/forum/threads/views#create'
   # Someone may paste several images into a forum post at once. Each user
-  # also has a limit over 10 minutes (see API::Forum::UploadsController).
-  next 20 if req.post? && req.routed_to == 'api/forum/uploads#create'
+  # also has a limit over 10 minutes (see API::UploadedImagesController).
+  next 20 if req.post? && req.routed_to == 'api/uploaded_images#create'
   # The forum's composer sends these as the user types.
   next 120 if req.post? && req.routed_to == 'api/forum/markdown#preview'
   next 120 if (req.put? || req.patch?) && req.routed_to == 'api/forum/drafts#update'

@@ -1,8 +1,9 @@
-# Copies the images that a post takes from other sites into our uploads, and
-# rewrites the post's markdown to use the copies, as Discourse does. Until then
-# the post shows those images as links (see Forum::Post::LinkRemoteImages), so
-# a reader's browser never calls another site. A post's author can't make us
-# fetch from our own network, because Forum::Upload::FetchRemoteImage refuses
+# Copies the images that a post takes from other sites into our uploaded
+# images, and rewrites the post's markdown to use the copies, as Discourse
+# does. Until then the post shows those images as links (see
+# Forum::Post::LinkRemoteImages), so a reader's browser never calls another
+# site. A post's author can't make us
+# fetch from our own network, because UploadedImage::FetchRemote refuses
 # those addresses.
 #
 # An image that can't be copied (a dead link, a file that is too big or the
@@ -33,7 +34,7 @@ class Forum::Post::CopyRemoteImages
       next unless post.content_markdown == markdown
 
       post.update_columns(content_markdown: rewritten, content_html: Forum::Post::RenderMarkdown.(rewritten))
-      post.update_upload_references
+      post.update_uploaded_image_references
     end
   end
 
@@ -42,16 +43,16 @@ class Forum::Post::CopyRemoteImages
   # code block isn't taken for an image.
   def remote_urls(markdown)
     html = Forum::Post::ScrubHTML.(Markdown::Parse.(markdown.to_s, **Forum::Post::RenderMarkdown::MARKDOWN_OPTIONS))
-    Loofah.fragment(html).css("img").filter_map { |image| Forum::Upload.remote_url_for(image["src"]) }.uniq
+    Loofah.fragment(html).css("img").filter_map { |image| UploadedImage.remote_url_for(image["src"]) }.uniq
   end
 
   def copy(url)
-    existing = Forum::Upload.where(user: post.user, origin: url).order(:id).last
+    existing = UploadedImage.where(user: post.user, origin: url).order(:id).last
     return [url, existing.url] if existing
 
-    file = Forum::Upload::FetchRemoteImage.(url)
-    [url, Forum::Upload::Create.(post.user, file, origin: url).url]
-  rescue Forum::Upload::FetchRemoteImage::Error, ActiveRecord::RecordInvalid => e
+    file = UploadedImage::FetchRemote.(url)
+    [url, UploadedImage::Create.(post.user, file, origin: url).url]
+  rescue UploadedImage::FetchRemote::Error, ActiveRecord::RecordInvalid => e
     Rails.logger.info("Forum post #{post.id}: could not copy #{url}: #{e.message}")
     nil
   ensure

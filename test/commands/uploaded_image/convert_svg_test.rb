@@ -1,50 +1,50 @@
 require "test_helper"
 
-class Forum::Upload::ConvertSVGTest < ActiveSupport::TestCase
+class UploadedImage::ConvertSVGTest < ActiveSupport::TestCase
   test "draws an SVG as a PNG 1200 pixels wide" do
-    png = Forum::Upload::ConvertSVG.(file_fixture("forum/diagram.svg").read)
+    png = UploadedImage::ConvertSVG.(file_fixture("uploaded_images/diagram.svg").read)
 
     assert png.start_with?("\x89PNG".b)
     assert_equal [1200, 600], dimensions(png)
   end
 
   test "keeps a tall SVG within 2400 pixels" do
-    png = Forum::Upload::ConvertSVG.(svg(%(<rect width="10" height="100"/>), view_box: "0 0 10 100"))
+    png = UploadedImage::ConvertSVG.(svg(%(<rect width="10" height="100"/>), view_box: "0 0 10 100"))
 
     assert_equal [240, 2400], dimensions(png)
   end
 
   test "draws nothing for images outside the SVG" do
-    blank = Forum::Upload::ConvertSVG.(svg(""))
+    blank = UploadedImage::ConvertSVG.(svg(""))
     image = Rails.root.join("app", "images", "favicon.png")
 
     ["file://#{image}", image.to_s, "favicon.png", "https://exercism.org/favicon.ico"].each do |href|
-      assert_equal blank, Forum::Upload::ConvertSVG.(svg(%(<image width="32" height="32" href="#{href}"/>))), href
+      assert_equal blank, UploadedImage::ConvertSVG.(svg(%(<image width="32" height="32" href="#{href}"/>))), href
     end
   end
 
   test "draws images embedded in the SVG" do
-    blank = Forum::Upload::ConvertSVG.(svg(""))
+    blank = UploadedImage::ConvertSVG.(svg(""))
     data = Base64.strict_encode64(Rails.root.join("app", "images", "favicon.png").binread)
 
-    refute_equal blank, Forum::Upload::ConvertSVG.(svg(%(<image width="32" height="32" href="data:image/png;base64,#{data}"/>)))
+    refute_equal blank, UploadedImage::ConvertSVG.(svg(%(<image width="32" height="32" href="data:image/png;base64,#{data}"/>)))
   end
 
   test "rejects a malformed SVG" do
     assert_raises InvalidSVGError do
-      Forum::Upload::ConvertSVG.(file_fixture("forum/malformed.svg").read)
+      UploadedImage::ConvertSVG.(file_fixture("uploaded_images/malformed.svg").read)
     end
   end
 
   test "rejects markup that isn't an SVG" do
     assert_raises InvalidSVGError do
-      Forum::Upload::ConvertSVG.("<html><body><script>alert(1)</script></body></html>")
+      UploadedImage::ConvertSVG.("<html><body><script>alert(1)</script></body></html>")
     end
   end
 
   test "rejects data that isn't markup" do
     assert_raises InvalidSVGError do
-      Forum::Upload::ConvertSVG.(Rails.root.join("app", "images", "favicon.png").binread)
+      UploadedImage::ConvertSVG.(Rails.root.join("app", "images", "favicon.png").binread)
     end
   end
 
@@ -53,7 +53,7 @@ class Forum::Upload::ConvertSVGTest < ActiveSupport::TestCase
     IO.stubs(:select).returns(nil)
 
     assert_raises SVGTooComplexError do
-      Forum::Upload::ConvertSVG.(file_fixture("forum/diagram.svg").read)
+      UploadedImage::ConvertSVG.(file_fixture("uploaded_images/diagram.svg").read)
     end
   end
 
@@ -62,7 +62,7 @@ class Forum::Upload::ConvertSVGTest < ActiveSupport::TestCase
             %(<rect width="1200" height="2400" filter="url(#n)"/>)
 
     assert_raises SVGTooComplexError do
-      Forum::Upload::ConvertSVG.(svg(noise, view_box: "0 0 1200 2400"))
+      UploadedImage::ConvertSVG.(svg(noise, view_box: "0 0 1200 2400"))
     end
   end
 

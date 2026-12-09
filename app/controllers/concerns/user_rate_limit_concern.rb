@@ -5,7 +5,7 @@ module UserRateLimitConcern
   class_methods do
     # Gives some actions their own allowance per user, counted separately
     # from the site-wide one, for example:
-    #   rate_limit_for_user :forum_uploads, max: 20, within: 10.minutes, only: :create
+    #   rate_limit_for_user :uploaded_images, max: 20, within: 10.minutes, only: :create
     def rate_limit_for_user(name, max:, within:, **options)
       before_action(**options) { enforce_rate_limit_for_user!(name, max:, within:) }
     end

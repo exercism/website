@@ -1,5 +1,6 @@
 class API::CommunitySolutionCommentsController < API::BaseController
   before_action :use_solution
+  before_action :guard_exercise_accessible!
   before_action :guard_accessible!, only: %i[index create]
   before_action :guard_owner!, only: %i[enable disable]
 

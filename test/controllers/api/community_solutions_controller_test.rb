@@ -26,6 +26,26 @@ module API
       assert_response :ok
     end
 
+    test "index 404s for a wip exercise" do
+      exercise = create :practice_exercise, status: :wip
+
+      get api_track_exercise_community_solutions_path(exercise.track, exercise), headers: @headers, as: :json
+
+      assert_response :not_found
+      assert_equal "exercise_not_found", response.parsed_body.dig("error", "type")
+    end
+
+    test "index returns solutions for a wip exercise to maintainers who joined the track" do
+      user = create :user, :maintainer, uid: '264713'
+      exercise = create :practice_exercise, status: :wip
+      create :user_track, user:, track: exercise.track
+      setup_user(user)
+
+      get api_track_exercise_community_solutions_path(exercise.track, exercise), headers: @headers, as: :json
+
+      assert_response :ok
+    end
+
     test "index should search and return solutions" do
       track = create :track
       exercise = create(:concept_exercise, :random_slug, track:)

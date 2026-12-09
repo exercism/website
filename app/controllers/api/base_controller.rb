@@ -67,6 +67,10 @@ module API
       render_403(:not_maintainer)
     end
 
+    def guard_exercise_accessible!
+      render_exercise_not_found unless UserTrack.for(current_user, @track).exercise_accessible?(@exercise)
+    end
+
     def sideload?(item)
       return false unless params[:sideload]
 

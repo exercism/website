@@ -1,5 +1,6 @@
 class API::CommunitySolutionStarsController < API::BaseController
   before_action :use_solution
+  before_action :guard_exercise_accessible!
 
   def create
     Solution::Star::Create.(@solution, current_user)

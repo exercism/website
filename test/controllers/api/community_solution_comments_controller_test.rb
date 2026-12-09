@@ -4,6 +4,32 @@ class API::CommunitySolutionCommentsControllerTest < API::BaseTestCase
   guard_incorrect_token! :api_track_exercise_community_solution_comments_path, args: 3, method: :post
   guard_incorrect_token! :api_track_exercise_community_solution_comments_path, args: 3, method: :get
 
+  test "index 404s for a solution to a wip exercise" do
+    setup_user
+    exercise = create :practice_exercise, status: :wip
+    solution = create :practice_solution, :published, exercise:, allow_comments: true
+
+    get api_track_exercise_community_solution_comments_path(
+      solution.track, solution.exercise, solution.user.handle
+    ), headers: @headers, as: :json
+
+    assert_response :not_found
+    assert_equal "exercise_not_found", response.parsed_body.dig("error", "type")
+  end
+
+  test "index returns comments on a wip exercise to the solution's author" do
+    exercise = create :practice_exercise, status: :wip
+    solution = create :practice_solution, :published, exercise:, allow_comments: true
+    create :user_track, user: solution.user, track: exercise.track
+    setup_user(solution.user)
+
+    get api_track_exercise_community_solution_comments_path(
+      solution.track, solution.exercise, solution.user.handle
+    ), headers: @headers, as: :json
+
+    assert_response :ok
+  end
+
   ###
   # Index
   ###

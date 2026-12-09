@@ -1,94 +1,163 @@
-@import "../styles";
+/* A published solution card (common/CommunitySolution.tsx), used on the Community Solutions
+ * tab, the exercise overview, profiles, favorites and mentoring. The header and footer sit
+ * on the card, with the code snippet as a full-width band between them.
+ * Plain CSS, using the theme variables. */
 
 .c-community-solution {
-    @apply flex flex-col;
-    @apply shadow-base bg-backgroundColorA rounded-8;
-    @apply py-16 px-24;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    border: 1px solid var(--borderColorCard);
+    border-radius: 14px;
+    background: var(--backgroundColorA);
+    box-shadow: var(--box-shadow-card);
+    transition: border-color 0.15s, box-shadow 0.15s;
+
+    &:hover,
+    &:focus-visible {
+        border-color: var(--borderColorCardHover);
+        box-shadow: var(--box-shadow-card-hover);
+        outline: none;
+    }
 
     & > .--header {
-        @apply flex items-center mb-20;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 14px 16px;
 
         & > .c-exercise-icon,
         & > .c-avatar {
-            height: 48px;
-            width: 48px;
-            @apply me-16;
+            flex-shrink: 0;
+            width: 36px;
+            height: 36px;
         }
 
         & > .--info {
-            @apply flex-grow;
+            flex-grow: 1;
+            min-width: 0;
+
             & > .--title {
-                @apply flex text-16 font-semibold leading-150 text-textColor1;
+                display: block;
+                overflow: hidden;
+                font-size: 15px;
+                font-weight: 700;
+                line-height: 1.5;
+                color: var(--textColor1);
+                text-overflow: ellipsis;
+                white-space: nowrap;
             }
+
             & > .--subtitle {
-                @apply text-14 leading-160 text-textColor6;
+                font-size: 13px;
+                font-weight: 500;
+                line-height: 1.5;
+                color: var(--textColor7);
             }
         }
+
         & .--out-of-date {
-            @apply ms-24;
-            height: 16px;
             width: 16px;
+            height: 16px;
+            margin-inline-start: 12px;
             filter: var(--orange-filter);
         }
+
+        /* Passes the latest tests: a green tick in a soft green circle */
+        & > div:has(> .passed-up-to-date-tests) {
+            display: grid;
+            flex-shrink: 0;
+            place-items: center;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            background: var(--backgroundColorExerciseCompleted);
+        }
+
         & .passed-up-to-date-tests,
         & .failed-up-to-date-tests {
-            @apply ms-16;
-            height: 16px;
             width: 16px;
+            height: 16px;
         }
+
         & .passed-up-to-date-tests {
             filter: var(--dark-green-filter);
         }
+
         & .failed-up-to-date-tests {
+            margin-inline-start: 12px;
             filter: var(--red-filter);
         }
+
         & .c-iteration-processing-status {
-            @apply ms-24;
+            margin-inline-start: 12px;
+
             & .--status {
-                @apply hidden;
+                display: none;
             }
         }
     }
 
+    /* Nine lines of code, as a band across the card */
     & > pre {
-        @apply flex-grow;
-        @apply border-1 border-borderColor7 rounded-8;
-        @apply mb-16;
-        @apply overflow-hidden;
+        flex-grow: 1;
+        overflow: hidden;
+        border-top: 1px solid var(--borderColor7);
+        border-bottom: 1px solid var(--borderColor7);
+        background: var(--backgroundColorB);
+
         & code {
-            @apply p-16;
-            @apply block;
-            height: 216px;
-            text-overflow: ellipsis;
+            display: block;
+            height: calc(9 * 1.6em + 28px);
+            padding: 14px 16px;
             overflow: hidden;
+            font-size: 13px;
+            line-height: 1.6;
+            text-overflow: ellipsis;
         }
     }
 
     & > footer.--footer {
-        @apply flex items-center;
-        @apply text-textColor6 leading-paragraph;
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        padding: 10px 16px;
+        font-size: 13px;
+        color: var(--textColor6);
 
         & > time,
         & .not-published {
-            @apply sm:block hidden;
-            @apply me-24 flex-grow;
-            @apply leading-160 text-textColor6;
+            display: none;
+            flex-grow: 1;
+            font-weight: 500;
+            color: var(--textColor7);
+
+            @media (min-width: 640px) {
+                display: block;
+            }
         }
+
         & > .--counts {
-            @apply flex;
-            @apply gap-x-24;
+            display: flex;
+            gap: 14px;
+            margin-inline-start: auto;
+
             & > .--count {
-                @apply flex items-center;
+                display: flex;
+                align-items: center;
+                gap: 5px;
+                font-weight: 600;
 
                 & > .c-icon {
-                    height: 18px;
-                    width: 18px;
-                    @apply me-8;
+                    width: 15px;
+                    height: 15px;
                     filter: var(--textColor6-filter);
+                    opacity: 0.75;
                 }
+
                 & > .--num {
-                    @apply flex-grow;
-                    text-align: right;
+                    flex-grow: 1;
+                    text-align: end;
                 }
             }
         }

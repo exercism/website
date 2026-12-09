@@ -5,10 +5,6 @@
 - advert = nil unless advert&.show_to?(current_user)
 
 #page-concept-show{ class: advert ? "has-advert" : nil }
-  .lg-container.relative.z-1
-    - if advert
-      = render ViewComponents::Partner::Advert.new(advert:)
-
   %header.concept-header
     .c-track-breadcrumbs
       .lg-container.container
@@ -35,6 +31,10 @@
           = graphical_icon(:exercises)
           = t('.header.concept_info.exercises_count', count: @user_track.num_exercises_for_concept(@concept))
 
+      -# The perk sits on the right of the header row (positioned by exercise-show.css)
+      - if advert
+        = render ViewComponents::Partner::Advert.new(advert:)
+
       -#
         - unless @user_track.external?
           .rhs.progress
@@ -49,15 +49,9 @@
                 = render ReactComponents::Student::ExerciseStatusDot.new(exercise, @user_track)
 
   .lg-container
-    - if @user_track.concept_mastered?(@concept)
-      %section.mastered-heading
-        = graphical_icon 'completed-check-circle', css_class: "check-mark-icon"
-        .text= t('.mastered_heading.text', concept_name: @concept.name, track_title: @track.title)
-        = render ViewComponents::ProminentLink.new(t('.mastered_heading.explore_link'), track_concepts_path(@track))
-
-    .flex.flex-col.xl:flex-row
-      .flex-grow.xl:w-arbitary.xl:me-48.mb-32.xl:mb-0
-        %section.about.px-20.xl:px-32.py-20.xl:py-24
+    .concept-columns
+      .main
+        %section.about
           .c-textual-content.--large
             %h2= t('.about.title', concept_name: @concept.name)
             - content = Concept::CachedContent::Retrieve.(@concept)
@@ -75,7 +69,7 @@
                     = link_to link.url do
                       %span= link.description
                       = icon('external-link', t('.about.learn_more_links.external_link_aria_label'))
-        %section.extra-info
+        %section.extra-info.c-extra-info
           = render ReactComponents::Track::ConceptMakersButton.new(@concept)
 
           = link_to "https://github.com/exercism/#{@track.slug}/tree/main/concepts/#{@concept.slug}", target: "_blank", rel: 'noreferrer' do
@@ -83,7 +77,13 @@
             %span= t('.extra_info.edit_via_github')
             = icon "external-link", t('.extra_info.github_link_aria_label'), css_class: "action-icon"
 
-      .rhs.flex-shrink-0
+      .rhs
+        - if @user_track.concept_mastered?(@concept)
+          %section.mastered-heading
+            = graphical_icon 'completed-check-circle', css_class: "check-mark-icon"
+            .text= t('.mastered_heading.text', concept_name: @concept.name, track_title: @track.title)
+            = render ViewComponents::ProminentLink.new(t('.mastered_heading.explore_link'), track_concepts_path(@track))
+
         - if @user_track.concept_learnt?(@concept)
           = render "tracks/concepts/show/learnt", concept: @concept, user_track: @user_track, concept_exercises: @concept_exercises, practice_exercises: @practice_exercises, solutions: @solutions
         - elsif @concept_exercises.present?

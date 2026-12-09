@@ -16,46 +16,43 @@
   .lg-container
     = render ReactComponents::Student::UpdateExerciseNotice.new(solution, english_exercise_docs?)
 
-- elsif solution&.completed?
-  .lg-container
-    %section.c-completed-exercise-heading
-      = graphical_icon 'completed-check-circle', css_class: "check-mark-icon"
-      .text= t('.completed_heading.text', exercise_title: exercise.title)
-      = render ViewComponents::ProminentLink.new(t('.completed_heading.discover_more_link'), track_exercises_path(track))
+.content.lg-container.container
+  = exercise_icon exercise
+  .info
+    %h1= exercise.title
 
-.flex
-  .content.lg-container.container.flex.items-center.relative
-    = exercise_icon exercise, css_class: "self-start md:self-center"
-    .flex-grow.flex.flex-col.md:flex-row
-      .info
-        %h1
-          = exercise.title
-          - if solution&.completed?
-            = icon 'completed-check-circle', t('.completed_icon_alt')
+    -# The type, the number of iterations and the status, as one row of stats
+    .stats
+      - if exercise.tutorial?
+        .c-exercise-type-tag.--tutorial= t('.exercise_type_tag.tutorial')
+      - elsif exercise.concept_exercise?
+        .c-exercise-type-tag.--concept= t('.exercise_type_tag.learning')
+      - elsif exercise.difficulty_category == :easy
+        .c-difficulty-tag.--easy
+          .icon
+          = t('.difficulty_tag.easy')
+      - elsif exercise.difficulty_category == :medium
+        .c-difficulty-tag.--medium
+          .icon
+          = t('.difficulty_tag.medium')
+      - elsif exercise.difficulty_category == :hard
+        .c-difficulty-tag.--hard
+          .icon
+          = t('.difficulty_tag.hard')
 
-        .tags.mb-16.lg:mb-0
-          = render ViewComponents::Track::ExerciseStatusTag.new(exercise, user_track)
+      - num_iterations = solution&.iterations&.size.to_i
+      - if num_iterations.positive?
+        .divider{ "aria-hidden": "true" }
+        .iterations
+          = graphical_icon 'iteration'
+          %strong= num_iterations
+          = t('.iterations', count: num_iterations)
 
-          - if exercise.tutorial?
-            .c-exercise-type-tag.--tutorial= t('.exercise_type_tag.tutorial')
-          - elsif exercise.concept_exercise?
-            .c-exercise-type-tag.--concept
-              = graphical_icon 'concept-exercise'
-              = t('.exercise_type_tag.learning')
-          - elsif exercise.difficulty_category == :easy
-            -# TODO: Use the React component for these
-            .c-difficulty-tag.--easy
-              .icon
-              = t('.difficulty_tag.easy')
-          - elsif exercise.difficulty_category == :medium
-            .c-difficulty-tag.--medium
-              .icon
-              = t('.difficulty_tag.medium')
-          - elsif exercise.difficulty_category == :hard
-            .c-difficulty-tag.--hard
-              .icon
-              = t('.difficulty_tag.hard')
+      - status_tag = render(ViewComponents::Track::ExerciseStatusTag.new(exercise, user_track))
+      - if status_tag.present?
+        .divider{ "aria-hidden": "true" }
+        = status_tag
 
-    -#
-      TODO: Cache this
-      = render ReactComponents::Track::ExerciseMakersButton.new(exercise)
+  -#
+    TODO: Cache this
+    = render ReactComponents::Track::ExerciseMakersButton.new(exercise)

@@ -82,14 +82,18 @@ const Tab = ({
   selected: boolean
 }) => {
   const { t } = useAppTranslation('components/student/ExerciseList.tsx')
-  const classNames = ['c-tab', selected ? 'selected' : null]
   const title = t(`statusFilters.${filter.translationKey}`, filter.title)
 
   return (
-    <button type="button" className={classNames.join(' ')} onClick={onClick}>
-      {filter.id ? <div className={`c-ed --${filter.id}`} /> : null}
-      <span data-text={title}>{title}</span>
-      <div className="count">{filter.apply(results).length}</div>
+    <button
+      type="button"
+      className="--filter"
+      aria-pressed={selected}
+      onClick={onClick}
+    >
+      {filter.id ? <span className={`--dot --${filter.id}`} /> : null}
+      {title}
+      <span className="--count">{filter.apply(results).length}</span>
     </button>
   )
 }
@@ -164,29 +168,31 @@ export default ({
 
   return (
     <div className="lg-container container">
-      <div className="c-search-bar">
-        <input
-          onChange={(e) => {
-            setCriteria(e.target.value)
-          }}
-          value={criteria || ''}
-          type="text"
-          className="--search"
-          placeholder={t('searchByTitle')}
-        />
-      </div>
-      <div className="tabs">
-        {STATUS_FILTERS.map((filter) => {
-          return (
-            <Tab
-              key={filter.title}
-              filter={filter}
-              results={results}
-              onClick={() => setStatusFilter(filter)}
-              selected={filter === statusFilter}
-            />
-          )
-        })}
+      <div className="exercise-list-tools">
+        <div className="c-search-bar">
+          <input
+            onChange={(e) => {
+              setCriteria(e.target.value)
+            }}
+            value={criteria || ''}
+            type="text"
+            className="--search"
+            placeholder={t('searchByTitle')}
+          />
+        </div>
+        <div className="status-filters">
+          {STATUS_FILTERS.map((filter) => {
+            return (
+              <Tab
+                key={filter.title}
+                filter={filter}
+                results={results}
+                onClick={() => setStatusFilter(filter)}
+                selected={filter === statusFilter}
+              />
+            )
+          })}
+        </div>
       </div>
       <ResultsZone isFetching={isFetching}>
         <FetchingBoundary
@@ -195,7 +201,7 @@ export default ({
           defaultError={DEFAULT_ERROR}
         >
           {results && results.length > 0 ? (
-            <div className="exercises grid-cols-1 md:grid-cols-2">
+            <div className="exercises">
               {statusFilter.apply(results).map((result) => {
                 return (
                   /* Medium */
@@ -208,7 +214,7 @@ export default ({
               })}
             </div>
           ) : (
-            <p>{t('noExercisesFound')}</p>
+            <p className="exercise-list-empty">{t('noExercisesFound')}</p>
           )}
         </FetchingBoundary>
       </ResultsZone>

@@ -1,51 +1,77 @@
-@import "../styles";
+/* Shared by the Learn (concepts) and Practice (exercises) tabs of a track.
+ * Plain CSS: colours come from the theme variables in ui-kit/colors.css. */
 
 #page-concepts-index,
 #page-exercises-index {
     & article.content {
-        @apply pt-40;
+        padding-top: 48px;
     }
 
+    /* The "Join the track" box for people who haven't joined, as a card */
     & section.external-cta {
-        @apply mb-56 py-24 px-80 rounded-12;
-        @apply border-2 border-anotherPurple;
-        @apply flex items-center;
-        background: var(--backgroundColorExternalCTA);
+        display: flex;
+        align-items: center;
+        margin-bottom: 56px;
+        padding: 24px 80px;
+        border: 1px solid var(--borderColorCard);
+        border-radius: 14px;
+        background: var(--backgroundColorA);
+        box-shadow: var(--box-shadow-card);
 
         & .c-track-icon {
-            height: 64px;
             width: 64px;
-            @apply me-64;
+            height: 64px;
+            margin-inline-end: 64px;
         }
 
         & .info {
-            @apply flex-grow me-24;
+            flex-grow: 1;
+            margin-inline-end: 24px;
+
             & h2 {
-                @apply text-h4 mb-6;
+                margin-bottom: 6px;
+                font-size: 17px;
+                font-weight: 700;
+                line-height: 1.4;
+                color: var(--textColor1);
             }
             & p {
-                @apply text-16 leading-paragraph;
                 max-width: 440px;
+                font-size: 14px;
+                line-height: 1.5;
+                color: var(--textColor6);
             }
         }
     }
+
     & header.page-header {
-        @apply mb-40;
+        margin-bottom: 40px;
+
         & .container {
-            @apply flex items-center justify-center;
+            display: flex;
+            align-items: center;
+            justify-content: center;
         }
 
         & .graphic {
-            height: 128px;
-            width: 128px;
-            @apply me-36;
+            width: 96px;
+            height: 96px;
+            margin-inline-end: 36px;
         }
+
         & .info {
             & h1 {
-                @apply text-h2 mb-8;
+                margin-bottom: 8px;
+                font-size: clamp(28px, 2.6vw, 34px);
+                font-weight: 700;
+                line-height: 1.2;
+                letter-spacing: -0.02em;
+                color: var(--textColor1);
             }
             & p {
-                @apply text-p-large;
+                font-size: 17px;
+                line-height: 1.5;
+                color: var(--textColor5);
             }
         }
     }

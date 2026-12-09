@@ -6,17 +6,22 @@
 - advert = nil unless advert&.show_to?(current_user)
 
 #page-exercise-show{ class: advert ? "has-advert" : nil }
-  .lg-container.relative.z-1
-    - if advert
+  - if advert
+    .advert-container.lg-container
       = render ViewComponents::Partner::Advert.new(advert:)
 
   = render ViewComponents::Track::ExerciseHeader.new(@exercise, @solution, @user_track, :overview)
   - if @user_track.external?
     = render "tracks/exercises/show/external", track: @track, exercise: @exercise, user_track: @user_track
   - else
-    .lg-container.flex.flex-col.lg:flex-row
-      .flex-shrink-0.mb-32.lg:mb-0{ class: 'lg:w-[40%]' }
-        .bg-backgroundColorA.shadow-lg.py-20.px-20.rounded-8.mb-16{ class: "lg:py-24 lg:px-32" }
+    .columns.lg-container
+      .progress-column
+        .progress-card
+          - if @solution&.completed? && !@solution.out_of_date?
+            %section.c-completed-exercise-heading
+              .text= t('tracks.exercise_header.completed_heading.text', exercise_title: @exercise.title)
+              = render ViewComponents::ProminentLink.new(t('tracks.exercise_header.completed_heading.discover_more_link'), track_exercises_path(@track))
+
           - if @solution
             - if @solution.status_completed? || @solution.status_published?
               = render "tracks/exercises/show/timeline_completed", track: @track, exercise: @exercise, solution: @solution, user_track: @user_track
@@ -33,13 +38,13 @@
             - else
               = render "tracks/exercises/show/action_box_locked_by_hello_world", exercise: @exercise, user_track: @user_track, track: @track
         - if @solution&.iterated?
-          .bg-backgroundColorA.shadow-lg.rounded-8
+          .github-syncer-card
             = render ReactComponents::Student::GithubSolutionSyncerWidget.new(@solution)
 
-        .mt-28.ml-8
+        .docs-link
           = render ViewComponents::ProminentLink.new(t('.view_track_documentation'), Exercism::Routes.track_docs_path(@track))
 
-      .lg:ms-32.lg:w-arbitary.flex-grow
+      .main-column
         - if @exercise.concept_exercise?
           - if @solution&.completed?
             = render "tracks/exercises/show/concepts_section", user_track: @user_track, track: @track, exercise: @exercise, solution: @solution

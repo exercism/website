@@ -1,64 +1,95 @@
-@import "../../styles";
-@import "../../components/tag";
+/* The exercise card (common/ExerciseWidget.tsx), used on the Practice tab, concept pages,
+ * tooltips, site updates and profiles. Plain CSS: colours come from the theme variables in
+ * ui-kit/colors.css, so dark mode needs no extra rules. --skinny is the one-line chip on
+ * exercise pages. The status and type icons are masks filled with currentColor. */
 
 .c-exercise-widget {
-    @apply flex items-center;
-    @apply w-100;
+    --icon-available: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.4'%3E%3Ccircle cx='12' cy='12' r='8'/%3E%3C/svg%3E");
+    --icon-in-progress: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='8' fill='none' stroke='%23000' stroke-width='2.6'/%3E%3Cpath d='M12 4a8 8 0 0 1 0 16z' fill='%23000'/%3E%3C/svg%3E");
+    --icon-completed: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9.5' stroke-width='1.8'/%3E%3Cpath d='M8 12.5l2.7 2.7L16 9.5'/%3E%3C/svg%3E");
+    --icon-published: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Cpath fill='%23000' d='M15.1901 47.1136c2.0757 0.5793 4.194 -0.7004 4.715 -2.8066l3.5394 -12.251c0.0771 -0.2667 -0.0629 -0.548 -0.322 -0.6474l-8.7675 -3.3643c-0.2583 -0.0991 -0.5496 0.0152 -0.6714 0.2636L7.832 40.2335c-1.0696 2.1888 0.078 4.8484 2.4122 5.4998l4.9459 1.3803Z'/%3E%3Cpath fill='%23000' d='M35.594 11.9933c-0.3142 -0.0635 -0.6404 0.0175 -0.8885 0.2206 -0.2482 0.203 -0.3921 0.5067 -0.3921 0.8274v17.1056c0 0.3207 0.1439 0.6244 0.3921 0.8274 0.2481 0.203 0.5743 0.2841 0.8885 0.2206 4.0621 -0.8199 8.5457 -2.7875 10.0651 -3.4857 0.5457 -0.2508 1.1219 -0.719 1.3576 -1.4822 0.2413 -0.7813 0.5033 -2.1874 0.5033 -4.6329 0 -2.4455 -0.2621 -3.8516 -0.5033 -4.6329 -0.2357 -0.7632 -0.8119 -1.2314 -1.3576 -1.4822 -1.5194 -0.6982 -6.003 -2.6658 -10.0651 -3.4857Z'/%3E%3Cpath fill='%23000' fill-opacity='.45' d='M0.48 21.0602c0 3.0731 0.2351 5.2348 0.4984 6.6926 0.3634 2.0121 2.0152 3.1838 3.7582 3.4322 5.1993 0.7408 19.1385 3.1153 28.1794 9.211 1.3872 0.9353 3.0298 1.2294 4.4558 0.7522 1.4699 -0.4919 2.5498 -1.7535 2.8082 -3.5625 0.4908 -3.4368 0.926 -8.6912 0.926 -16.5255s-0.4352 -13.0887 -0.926 -16.5254c-0.2584 -1.8091 -1.3384 -3.0707 -2.8082 -3.5625 -1.426 -0.4773 -3.0686 -0.1831 -4.4558 0.7521 -9.0409 6.0957 -22.9801 8.4702 -28.1794 9.2111 -1.743 0.2483 -3.3948 1.42 -3.7582 3.4321C0.7151 15.8255 0.48 17.987 0.48 21.0602Z'/%3E%3Cpath fill='%23000' d='M0.9784 27.7528C0.7151 26.2948 0.48 24.1333 0.48 21.0602c0 -3.0733 0.2351 -5.2348 0.4984 -6.6927 0.3634 -2.0121 2.0152 -3.1838 3.7582 -3.4322 1.0899 -0.1552 2.5639 -0.3824 4.2962 -0.7004v21.6505c-1.7323 -0.318 -3.2063 -0.5451 -4.2962 -0.7005 -1.743 -0.2483 -3.3948 -1.4201 -3.7582 -3.4321Z'/%3E%3C/svg%3E");
+    --icon-locked: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='5' y='11' width='14' height='10' rx='2'/%3E%3Cpath d='M8 11V7a4 4 0 0 1 8 0v4'/%3E%3C/svg%3E");
+    --icon-concept: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='7.5' y='1.5' width='9' height='9' rx='1.5' ry='1.5'/%3E%3Crect x='1.5' y='13.5' width='9' height='9' rx='1.5' ry='1.5'/%3E%3Crect x='13.5' y='13.5' width='9' height='9' rx='1.5' ry='1.5'/%3E%3Cpath d='M12,5.625A.375.375,0,0,1,12.375,6'/%3E%3Cpath d='M11.625,6A.375.375,0,0,1,12,5.625'/%3E%3Cpath d='M12,6.375A.375.375,0,0,1,11.625,6'/%3E%3Cpath d='M12.375,6A.375.375,0,0,1,12,6.375'/%3E%3Cpath d='M6,17.625A.375.375,0,0,1,6.375,18'/%3E%3Cpath d='M5.625,18A.375.375,0,0,1,6,17.625'/%3E%3Cpath d='M6,18.375A.375.375,0,0,1,5.625,18'/%3E%3Cpath d='M6.375,18A.375.375,0,0,1,6,18.375'/%3E%3Cpath d='M18,17.625a.375.375,0,0,1,.375.375'/%3E%3Cpath d='M17.625,18A.375.375,0,0,1,18,17.625'/%3E%3Cpath d='M18,18.375A.375.375,0,0,1,17.625,18'/%3E%3Cpath d='M18.375,18a.375.375,0,0,1-.375.375'/%3E%3C/svg%3E");
+    --icon-tutorial: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 9l9-5 9 5-9 5z'/%3E%3Cpath d='M7 11.2V16c0 1.3 2.2 2.5 5 2.5s5-1.2 5-2.5v-4.8M21 9v5'/%3E%3C/svg%3E");
+
+    position: relative;
+    display: flex;
+    align-items: center;
+    width: 100%;
 
     &.--interactive {
-        @apply shadow-base rounded-8 bg-backgroundColorA;
-        @apply py-16 px-24;
-        transition: box-shadow 0.2s ease-out;
-        &:hover:not(.--locked) {
-            @apply shadow-baseZ1;
+        padding: 18px 20px 16px;
+        border: 1px solid var(--borderColorCard);
+        border-radius: 14px;
+        background: var(--backgroundColorA);
+        box-shadow: var(--box-shadow-card);
+        transition: border-color 0.15s, box-shadow 0.15s;
+
+        &:hover,
+        &:focus-visible {
+            border-color: var(--borderColorCardHover);
+            box-shadow: var(--box-shadow-card-hover);
+            outline: none;
         }
     }
 
-    &.--skinny {
-        @apply py-8 px-12;
-        & > .c-exercise-icon {
-            height: 24px;
-            width: 24px;
-            @apply me-12;
-        }
-
-        & > .--info {
-            & > .--title {
-                @apply text-16 mb-0 font-medium text-textColor2;
-            }
-        }
-        & > .c-icon.--action-icon {
-            height: 16px;
-            width: 16px;
-            @apply ms-8;
-        }
-    }
-
+    /* The exercise icon sits in a white ring with a thin outline. It is smaller on phones. */
     & > .c-exercise-icon {
-        height: 64px;
-        width: 64px;
-        @apply me-16 self-start;
+        flex-shrink: 0;
+        width: 56px;
+        height: 56px;
+        margin-inline-end: 16px;
+        border-radius: 50%;
+        box-shadow: 0 0 0 3px var(--backgroundColorA),
+            0 0 0 4px var(--borderColorCard), var(--box-shadow-exercise-icon);
     }
+
+    @media (min-width: 768px) {
+        & > .c-exercise-icon {
+            width: 72px;
+            height: 72px;
+        }
+    }
+
+    &.--published > .c-exercise-icon {
+        box-shadow: 0 0 0 3px var(--borderColorExerciseIconPublished),
+            0 0 0 4px var(--borderColorCard), var(--box-shadow-exercise-icon);
+    }
+
     & > .c-icon.--action-icon {
-        height: 24px;
-        width: 24px;
-        @apply ms-20;
+        flex-shrink: 0;
+        width: 16px;
+        height: 16px;
+        margin-inline-start: 8px;
         filter: var(--textColor6-filter);
     }
 
     & > .--info {
-        @apply flex-grow self-start flex flex-col items-start;
+        flex-grow: 1;
+        align-self: center;
+        display: flex;
+        flex-direction: column;
+        align-items: stretch;
+        min-width: 0;
+
         & > .--title {
-            @apply flex items-center;
-            @apply text-h4 mb-8;
+            display: flex;
+            align-items: center;
+            margin-bottom: 4px;
+            font-size: 17px;
+            font-weight: 700;
+            line-height: 1.3;
+            color: var(--textColor1);
 
             & .c-notification-dot {
-                @apply ms-16;
+                flex-shrink: 0;
+                margin-inline-start: 12px;
             }
             & .--out-of-date {
-                @apply ms-16;
-                height: 16px;
+                flex-shrink: 0;
                 width: 16px;
+                height: 16px;
+                margin-inline-start: 12px;
                 filter: var(--orange-filter);
             }
 
@@ -67,87 +98,300 @@
                    put text after the track name (hu: "<track> kurzusban"), and a
                    flex container drops the whitespace around that text node,
                    running it into the name. */
-                @apply flex-shrink-0;
-                @apply ms-8;
-                @apply text-14 leading-160 font-normal;
+                flex-shrink: 0;
+                margin-inline-start: 8px;
+                font-size: 14px;
+                font-weight: 400;
+                line-height: 1.6;
                 & .c-track-icon {
-                    height: 32px;
+                    display: inline-block;
                     width: 32px;
-                    @apply mx-6;
-                    @apply inline-block align-middle;
+                    height: 32px;
+                    margin-inline: 6px;
+                    vertical-align: middle;
                 }
                 & .--track-title {
-                    @apply text-textColor2 font-semibold;
                     /* inline, on the natural text baseline: it sits in the same
                        sentence as the surrounding translated words. */
-                    @apply inline;
+                    display: inline;
+                    font-weight: 600;
+                    color: var(--textColor2);
                 }
             }
         }
-        & > .--data {
-            @apply flex items-center gap-8 flex-wrap;
 
-            .c-exercise-status-tag {
-                &.--completed,
-                &.--published,
-                &.--in-progress {
-                    @apply me-8;
-                }
-            }
-            & .--iterations-count {
-                @apply flex items-center;
-                @apply leading-150 font-medium text-textColor6;
-
-                & .c-icon {
-                    height: 16px;
-                    width: 16px;
-                    filter: var(--textColor6-filter);
-                    @apply me-6;
-                }
-            }
-
-            & .--mentoring-status {
-                height: 24px;
-                width: 24px;
-                filter: var(--textColor6-filter);
-            }
-        }
         & > .--blurb {
-            @apply mt-12;
-            @apply text-15 leading-150 text-textColor6 overflow-hidden;
-
             display: -webkit-box;
             -webkit-line-clamp: 2;
             -webkit-box-orient: vertical;
-            max-height: 44px;
-        }
-    }
-
-    &.--locked {
-        cursor: pointer;
-        &:hover:not(.--static) {
-            @apply shadow-sm;
+            overflow: hidden;
+            font-size: 15px;
+            line-height: 1.5;
+            color: var(--textColor6);
         }
 
-        & > .--info {
-            & > .--title {
-                @apply text-textColor1;
-            }
-            & .--difficulty {
-                @apply hidden;
+        /* Recommended: a gold tag with a star in the card's top corner */
+        & > .--recommended-tag {
+            position: absolute;
+            z-index: 2;
+            top: 12px;
+            inset-inline-end: 12px;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            height: 24px;
+            padding-inline: 8px;
+            border-radius: 6px;
+            background: var(--backgroundColorTagGold);
+            font-size: 13px;
+            font-weight: 600;
+            line-height: 1;
+            color: var(--textColorTagGold);
+            white-space: nowrap;
+
+            &::before {
+                content: "\2605";
+                content: "\2605"/ "";
             }
         }
-        & > .c-icon.--action-icon {
+
+        /* The footer: status on the start side, exercise type on the end side */
+        & > .--data {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 6px 10px;
+            padding-top: 10px;
+            font-size: 13px;
+            line-height: 20px;
+        }
+
+        & .--status {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 6px;
+            min-width: 0;
+        }
+
+        & .c-exercise-status-tag,
+        & .c-exercise-type-tag,
+        & .c-difficulty-tag {
+            display: flex;
+            align-items: center;
+            padding: 0;
+            border: none;
+            border-radius: 0;
+            background: none;
+            font-size: 13px;
+            font-weight: 600;
+            line-height: 20px;
+            white-space: nowrap;
+        }
+
+        & .c-exercise-type-tag,
+        & .c-difficulty-tag {
+            margin-inline-start: auto;
+            color: var(--textColor6);
+        }
+
+        & .c-exercise-status-tag {
+            gap: 6px;
+
+            &::before {
+                content: "";
+                flex-shrink: 0;
+                width: 14px;
+                height: 14px;
+                margin: 0;
+                background: currentColor;
+                filter: none;
+                mask: var(--status-icon) center / contain no-repeat;
+            }
+
+            &.--available {
+                --status-icon: var(--icon-available);
+                color: var(--textColor5);
+            }
+            &.--in-progress {
+                --status-icon: var(--icon-in-progress);
+                color: var(--textColorExerciseInProgress);
+            }
+            &.--completed {
+                --status-icon: var(--icon-completed);
+                color: var(--textColorExerciseCompleted);
+            }
+            &.--published {
+                --status-icon: var(--icon-published);
+                color: var(--colorPurpleToBrightPurple);
+
+                &::before {
+                    width: 15px;
+                    height: 15px;
+                }
+            }
+            &.--locked {
+                --status-icon: var(--icon-locked);
+                color: var(--textColor7);
+            }
+        }
+
+        & .c-exercise-type-tag {
+            gap: 5px;
+
+            &::before {
+                content: "";
+                flex-shrink: 0;
+                width: 14px;
+                height: 14px;
+                background: currentColor;
+                mask: var(--type-icon) center / contain no-repeat;
+            }
+            &.--concept {
+                --type-icon: var(--icon-concept);
+            }
+            &.--tutorial {
+                --type-icon: var(--icon-tutorial);
+            }
+        }
+
+        /* Difficulty: a three-bar level icon, standing on the text baseline */
+        & .c-difficulty-tag {
+            align-items: baseline;
+            gap: 6px;
+
+            & .icon {
+                --bar-off: var(--backgroundColorDifficultyOff);
+                --bar-1: var(--bar-on);
+                --bar-2: var(--bar-off);
+                --bar-3: var(--bar-off);
+                flex-shrink: 0;
+                width: 14px;
+                height: 13px;
+                margin: 0;
+                border-radius: 0;
+                background: linear-gradient(var(--bar-1), var(--bar-1)) 0 100% /
+                        3.5px 5px no-repeat,
+                    linear-gradient(var(--bar-2), var(--bar-2)) 5.25px 100% /
+                        3.5px 9px no-repeat,
+                    linear-gradient(var(--bar-3), var(--bar-3)) 10.5px 100% /
+                        3.5px 13px no-repeat;
+            }
+            &.--easy .icon {
+                --bar-on: #5fb268;
+            }
+            &.--medium .icon {
+                --bar-on: #d9a227;
+                --bar-2: var(--bar-on);
+            }
+            &.--hard .icon {
+                --bar-on: #d9694a;
+                --bar-2: var(--bar-on);
+                --bar-3: var(--bar-on);
+            }
+        }
+
+        & .--iterations-count {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            font-weight: 500;
+            color: var(--textColor6);
+            white-space: nowrap;
+
+            /* A dot between the status and the count */
+            &::before {
+                content: "\00B7";
+                content: "\00B7"/ "";
+                margin-inline-end: 1px;
+                font-weight: 400;
+                color: var(--textColor7);
+            }
+
+            & .c-icon {
+                width: 14px;
+                height: 14px;
+                filter: var(--textColor6-filter);
+            }
+        }
+
+        & .--mentoring-status {
+            width: 18px;
+            height: 18px;
             filter: var(--textColor6-filter);
         }
     }
-    /* TODO */
-    &.--recommended {
-        @apply border-2 border-gradient;
-        box-shadow: 0px 4px 24px rgb(96, 79, 205, 0.4);
-        @apply bg-backgroundColorF;
-        &:hover:not(.--locked) {
-            box-shadow: 0px 4px 24px rgb(96, 79, 205, 0.7);
+
+    &.--recommended > .--info > .--title {
+        padding-inline-end: 118px;
+    }
+
+    /* Recommended: a lilac border and a soft purple glow that pulses */
+    &.--recommended.--interactive {
+        border-color: var(--borderColorCardRecommended);
+        box-shadow: var(--box-shadow-card-recommended);
+        animation: c-exercise-widget-glow 2.4s ease-in-out infinite;
+
+        @media (prefers-reduced-motion: reduce) {
+            animation: none;
         }
+    }
+
+    /* Locked: the white card, faded, with a greyscale icon */
+    &.--locked {
+        cursor: pointer;
+
+        &.--interactive {
+            opacity: 0.9;
+            box-shadow: none;
+
+            &:hover,
+            &:focus-visible {
+                border-color: var(--borderColorCard);
+                box-shadow: none;
+            }
+        }
+
+        & > .c-exercise-icon {
+            filter: grayscale(1);
+        }
+    }
+
+    /* The one-line chip on exercise pages */
+    &.--skinny {
+        padding: 8px 12px;
+        border-radius: 8px;
+
+        & > .c-exercise-icon {
+            width: 24px;
+            height: 24px;
+            margin-inline-end: 12px;
+            box-shadow: none;
+        }
+
+        & > .--info > .--title {
+            margin-bottom: 0;
+            padding-inline-end: 0;
+            font-size: 16px;
+            font-weight: 500;
+            color: var(--textColor2);
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        &.--interactive {
+            transition: none;
+        }
+    }
+}
+
+@keyframes c-exercise-widget-glow {
+    0%,
+    100% {
+        box-shadow: var(--box-shadow-card-recommended);
+    }
+    50% {
+        box-shadow: var(--box-shadow-card-recommended-pulse);
     }
 }

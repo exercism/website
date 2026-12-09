@@ -1,4 +1,15 @@
-@import "../styles";
-
+/* The Learn tab of a track (tracks/concepts/index). The intro and the
+ * "Join the track" box are styled in track-shared-index.css. */
 #page-concepts-index {
+    /* The join box spans the page width, like the header and the map */
+    & section.external-cta {
+        margin-top: 24px;
+        margin-bottom: 24px;
+    }
+
+    /* 48px from the intro to the first row of cards, which have a 40px margin
+       that the map pulls back up (see concept-map.css) */
+    & header.page-header {
+        margin-bottom: 48px;
+    }
 }

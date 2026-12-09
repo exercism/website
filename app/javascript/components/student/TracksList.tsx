@@ -14,6 +14,7 @@ type APIResponse = {
 }
 
 export type TagOption = {
+  slug: string
   category: string
   options: {
     value: string

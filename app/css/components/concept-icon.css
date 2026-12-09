@@ -1,10 +1,16 @@
+/* The square concept icon ("Ba", "St" and so on). Its corners are slightly
+ * rounded, 6px at 40px, scaled for the other sizes. */
 .c-concept-icon {
+    display: flex;
+    align-items: flex-end;
     width: 24px;
     height: 24px;
-
-    @apply flex items-end;
-    @apply border-1 border-borderColor1;
-    @apply text-textColor2;
+    /* Separate colour, so where --borderColor1 isn't set (dark theme) the
+       border falls back to the text colour instead of disappearing */
+    border: 1px solid;
+    border-color: var(--borderColor1);
+    border-radius: 4px;
+    color: var(--textColor2);
     vertical-align: bottom;
     line-height: 0.9;
 
@@ -12,42 +18,50 @@
         width: 24px;
         height: 24px;
         padding: 3px;
-
+        border-radius: 4px;
         font-size: 11px;
-        @apply font-semibold;
+        font-weight: 600;
     }
 
     &.c--medium {
         width: 32px;
         height: 32px;
         padding: 4px;
-
-        @apply text-14 font-semibold;
+        border-radius: 5px;
+        font-size: 14px;
+        font-weight: 600;
     }
 
     &.c--base {
         width: 40px;
         height: 40px;
         padding: 5px;
-
-        @apply border-2 border-textColor2;
-        @apply text-16 font-semibold;
+        border: 2px solid var(--textColor2);
+        border-radius: 6px;
+        font-size: 16px;
+        font-weight: 600;
     }
 
     &.c--large {
         width: 48px;
         height: 48px;
         padding: 6px;
-
-        @apply border-2 border-textColor2;
-        @apply text-16 font-semibold;
+        border: 2px solid var(--textColor2);
+        border-radius: 7px;
+        font-size: 16px;
+        font-weight: 600;
     }
 
+    /* Only used in the concept page header */
     &.c--huge {
-        width: 96px;
-        height: 96px;
-        font-size: 42px;
-        @apply border-4 border-textColor2;
-        @apply font-bold flex p-8;
+        width: 88px;
+        height: 88px;
+        min-width: 88px;
+        padding: 8px;
+        border: 4px solid var(--textColor2);
+        border-radius: 16px;
+        font-size: 30px;
+        font-weight: 700;
+        line-height: 1;
     }
 }

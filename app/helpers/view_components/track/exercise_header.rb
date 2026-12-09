@@ -137,7 +137,7 @@ module ViewComponents
       end
 
       def tab_class(tab, locked: false)
-        "c-tab #{'selected' if tab == selected_tab} #{'locked' if locked}"
+        "c-tab-2 #{'selected' if tab == selected_tab} #{'locked' if locked}"
       end
 
       def tab_scroll_into_view(tab)

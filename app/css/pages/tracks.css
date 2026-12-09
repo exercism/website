@@ -1,266 +1,465 @@
+/* The Tracks page (/tracks). Plain CSS: colours, borders and shadows come from
+ * the theme variables in ui-kit/colors.css, so dark mode works without extra rules.
+ * Breakpoints: 768px (md), 1024px (lg) and 1200px (mxl), as in tailwind.config.js. */
+
 #page-tracks {
     & header.tracks-header {
-        @apply bg-backgroundColorA;
+        background: var(--backgroundColorA);
+
         & .container {
-            @apply pt-28 pb-32;
-            @apply flex flex-col items-center;
-            @apply text-center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding-top: 36px;
+            padding-bottom: 40px;
+            text-align: center;
         }
 
         & .track-icons {
-            @apply relative flex mb-12;
+            position: relative;
+            display: flex;
+            margin-bottom: 16px;
 
             & .c-track-icon {
-                height: 64px;
                 width: 64px;
+                height: 64px;
                 margin-inline-start: -18px;
             }
         }
+
         & h1 {
-            @apply text-h1 mb-8;
+            margin-bottom: 8px;
         }
+
         & p {
             max-width: 740px;
         }
     }
 
-    .tracks-list {
+    & .tracks-list {
         & .c-search-bar {
-            @apply bg-backgroundColorA shadow-base;
-            @apply py-12 mb-32;
+            margin-bottom: 32px;
+            padding-top: 12px;
+            padding-bottom: 12px;
+            border-top: 1px solid var(--borderColor7);
+            background: var(--backgroundColorA);
+            box-shadow: var(--box-shadow-card);
 
+            & > .container {
+                position: relative;
+            }
+
+            & input.--search {
+                box-shadow: var(--box-shadow-control);
+            }
+
+            /* The filter panel drops down over the page as a card, lined up with the container */
             & .--tag-option-list {
-                @apply absolute start-0 end-0;
-                @apply bg-backgroundColorA;
-                @apply z-dropdown;
-
-                top: 60px;
-
-                box-shadow: 0px 18px 24px rgba(var(--shadowColorMain), 0.15);
+                position: absolute;
+                inset-inline: 0;
+                top: calc(100% + 24px);
+                z-index: 50;
+                padding: 24px;
+                border-radius: 8px;
+                background: var(--backgroundColorA);
+                box-shadow: var(--box-shadow-lg);
 
                 &:focus {
-                    @apply outline-none;
-                }
-
-                & .container {
-                    @apply py-24;
+                    outline: none;
                 }
 
                 & .--categories {
-                    @apply flex flex-row gap-72;
+                    display: flex;
+                    flex-wrap: wrap;
+                    justify-content: space-between;
+                    gap: 24px 32px;
                 }
 
                 & .--category {
-                    @apply flex flex-col gap-8;
+                    display: flex;
+                    flex-direction: column;
+                    gap: 8px;
 
                     & h4 {
-                        @apply text-14 font-semibold font-mono;
-                        @apply mb-12;
+                        display: flex;
+                        align-items: center;
+                        gap: 8px;
+                        margin-bottom: 12px;
+                        font-family: "Source Code Pro", monospace;
+                        font-size: 14px;
+                        font-weight: 600;
+                        white-space: nowrap;
                     }
+
+                    & .--category-icon {
+                        display: flex;
+                        flex-shrink: 0;
+                        align-items: center;
+                        justify-content: center;
+                        width: 18px;
+                        height: 18px;
+                        border-radius: 5px;
+                        background: var(--backgroundColorTagPurple);
+
+                        & .c-icon {
+                            width: 13px;
+                            height: 13px;
+                            filter: var(--purple-to-bright-purple-filter);
+                        }
+                    }
+
                     & .--option {
+                        display: flex;
+                        align-items: center;
+                        font-size: 16px;
+                        line-height: 1.5;
+                        color: var(--textColor5);
+                        white-space: nowrap;
+
                         & input {
-                            @apply me-8;
+                            margin-inline-end: 8px;
+                            accent-color: #604fcd;
                         }
                     }
                 }
+
                 & .--buttons {
-                    @apply flex gap-16 mt-72;
-
-                    & .--apply-btn,
-                    & .--close-btn {
-                        @apply px-24 py-12 rounded-5 border-2 leading-none;
-                        @apply font-semibold;
-                    }
-
-                    & .--apply-btn {
-                        @apply text-white bg-purple border-purple;
-                    }
-
-                    & .--close-btn {
-                        @apply border-darkGray;
-                    }
+                    display: flex;
+                    gap: 16px;
+                    margin-top: 48px;
                 }
             }
+
+            & .--filter-btn {
+                border: 1px solid var(--buttonBorderColor2);
+                border-radius: 8px;
+                background: var(--backgroundColorA);
+                box-shadow: var(--box-shadow-control);
+                font-weight: 500;
+                transition: border-color 0.15s;
+
+                &:hover {
+                    border-color: var(--colorPurpleToBrightPurple);
+                }
+
+                & .c-icon {
+                    transition: transform 0.15s;
+                }
+
+                &[aria-expanded="true"] .c-icon {
+                    transform: rotate(180deg);
+                }
+            }
+
             & .--state {
-                @apply hidden items-center;
-                @apply px-20;
-                @apply rounded-5;
-                @apply me-48;
-                background: var(--backgroundColorTracksListState);
+                display: none;
+                align-items: center;
+                gap: 20px;
                 height: 48px;
+                margin-inline-end: 24px;
+                padding-inline: 20px;
+                border-radius: 8px;
+                background: var(--backgroundColorTracksListState);
 
                 & p {
-                    @apply text-16 font-medium;
+                    font-size: 16px;
+                    font-weight: 500;
                     color: var(--textColorTracksListState);
                 }
+
                 & .--reset-btn {
-                    @apply ms-24;
+                    height: auto;
+                    padding: 0;
+                    border: none;
+                    font-size: 15px;
+                    color: var(--colorPurpleToBrightPurple);
+
+                    & .c-icon {
+                        width: 16px;
+                        height: 16px;
+                        margin-inline-end: 6px;
+                        filter: var(--purple-to-bright-purple-filter);
+                    }
                 }
-                @apply lg:flex;
             }
-            & .--filter-btn {
-                @apply me-0 lg:me-40;
-            }
+
             & .c-single-select {
-                @apply hidden ms-auto lg:flex;
+                display: none;
+                margin-inline-start: auto;
+
+                & > button {
+                    box-shadow: var(--box-shadow-control);
+                }
+            }
+
+            @media (min-width: 1024px) {
+                & .--filter-btn {
+                    margin-inline-end: 24px;
+                }
+
+                & .--state,
+                & .c-single-select {
+                    display: flex;
+                }
             }
         }
-        & .joined-tracks {
-            @apply mb-64;
-        }
-        & .unjoined-tracks {
-            @apply mb-40;
-        }
+
+        /* Joined tracks sit in their own group above the rest */
         & .joined-tracks,
         & .unjoined-tracks {
-            @apply grid gap-16 md:grid-cols-2;
+            display: grid;
+            gap: 16px;
+
+            @media (min-width: 1024px) {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+
+            @media (min-width: 1200px) {
+                grid-template-columns: repeat(3, minmax(0, 1fr));
+            }
+        }
+
+        & .joined-tracks {
+            margin-bottom: 56px;
+        }
+
+        & .unjoined-tracks {
+            margin-bottom: 96px;
         }
 
         & .--track {
-            @apply bg-backgroundColorA shadow-base rounded-8;
-            @apply flex items-start py-20 px-24;
+            display: flex;
+            align-items: stretch;
+            gap: 20px;
+            padding: 20px 24px;
+            border: 1px solid var(--borderColorCard);
+            border-radius: 14px;
+            background: var(--backgroundColorA);
+            box-shadow: var(--box-shadow-card);
+            transition: border-color 0.15s, box-shadow 0.15s;
 
-            &:hover {
-                @apply shadow-lgZ1 z-shadow;
+            &:hover,
+            &:focus-visible {
+                border-color: var(--borderColorCardHover);
+                box-shadow: var(--box-shadow-card-hover);
+                outline: none;
             }
 
-            & > .c-track-icon {
-                height: 80px;
-                width: 80px;
-                @apply me-20;
+            /* The icon is a square as tall as the text beside it */
+            & > .--icon {
+                position: relative;
+                flex-shrink: 0;
+                align-self: flex-start;
+                width: 56px;
+                height: 56px;
+
+                @media (min-width: 768px) {
+                    align-self: stretch;
+                    width: auto;
+                    height: auto;
+                    aspect-ratio: 1;
+                }
+
+                & .c-track-icon {
+                    position: absolute;
+                    inset: 0;
+                    width: 100%;
+                    height: 100%;
+                    object-fit: contain;
+                }
             }
+
             & .--info {
-                @apply flex-grow;
+                flex-grow: 1;
+                min-width: 0;
+            }
 
-                & .--heading {
-                    @apply flex items-center mb-16;
+            & .--heading {
+                display: flex;
+                align-items: center;
+                gap: 12px;
+                min-height: 28px;
+                margin-bottom: 2px;
 
-                    & > .c-track-icon {
-                        height: 48px;
-                        width: 48px;
-                        @apply me-12;
-                    }
+                & .--title {
+                    font-size: 17px;
+                    font-weight: 700;
+                    line-height: 1.3;
+                }
 
-                    & .--title {
-                        @apply me-12;
-                        @apply text-h4;
-                    }
-                    & .--v3,
-                    & .--new {
-                        @apply flex items-center justify-center flex-shrink-0;
-                        @apply text-13 leading-170 font-semibold;
-                        @apply px-12 rounded-100;
-                        @apply me-12;
-                        height: 28px;
+                & .--learning-mode,
+                & .--new,
+                & .--joined {
+                    display: flex;
+                    flex-shrink: 0;
+                    align-items: center;
+                    gap: 4px;
+                    padding: 2px 8px;
+                    border-radius: 6px;
+                    font-size: 13px;
+                    font-weight: 600;
+                    line-height: 1.5;
+                }
 
-                        & .c-icon {
-                            height: 16px;
-                            width: 16px;
-                            @apply me-8;
-                        }
-                    }
+                & .--learning-mode {
+                    background: var(--backgroundColorTagPurple);
+                    color: var(--textColorTagPurple);
+                }
 
-                    & .--new {
-                        color: var(--textColorTracksListNew);
-                        background: var(--backgroundColorTracksListNew);
-                        border-width: 1px;
-                        & .c-icon {
-                            filter: var(--orange-filter);
-                        }
-                    }
-                    & .--v3 {
-                        @apply bg-purple text-white;
+                & .--new {
+                    background: var(--backgroundColorTagAmber);
+                    color: var(--textColorTagAmber);
 
-                        @apply border-1;
-                        border-color: var(--borderColorTracksListV3);
-                        & .c-icon {
-                            filter: var(--dark-green-filter);
-                        }
-                    }
-
-                    & .--joined {
-                        @apply flex items-center;
-                        @apply flex-shrink-0;
-                        @apply text-14 leading-170 font-semibold;
-                        @apply ms-auto;
-                        @apply py-4 px-12 rounded-5;
-                        height: 32px;
-                        background: var(--backgroundColorTracksListJoined);
-                        color: var(--textColorTracksListJoined);
-                        & .c-icon {
-                            height: 12px;
-                            width: 12px;
-                            filter: var(--c-prominent-link-icon-filter);
-                        }
+                    & .c-icon {
+                        width: 12px;
+                        height: 12px;
+                        filter: var(--orange-filter);
                     }
                 }
 
-                & .--counts {
-                    @apply flex items-center mb-12;
-                    @apply font-medium text-15 leading-150;
-                    & li {
-                        @apply flex items-center;
-                        &:first-child {
-                            @apply me-24;
-                        }
-
-                        & .c-icon {
-                            height: 21px;
-                            width: 21px;
-                            @apply me-8;
-                            filter: var(--textColor6-filter);
-                            @apply md:me-12;
-                        }
-                    }
+                & .c-notification-dot {
+                    flex-shrink: 0;
+                    width: 10px;
+                    height: 10px;
                 }
 
-                & .--progress-bar {
-                    @apply mb-16;
-                    height: 6px;
-                    @apply flex flex-row;
-                    background: var(--backgroundColorI);
-                    @apply rounded-8;
-
-                    & .--fill {
-                        background: var(--fillColorProgress);
-                        @apply rounded-8;
-                        min-width: 6px;
-                        height: 100%;
-                    }
+                /* A half-filled circle, as for a started exercise */
+                & .--joined {
+                    gap: 6px;
+                    margin-inline-start: auto;
+                    background: var(--backgroundColorTracksListJoined);
+                    color: var(--textColorTracksListJoined);
                 }
 
-                & .--tags {
-                    /* This flex behaviour and max-height combo causes
-                     * the tags to wrap but to be hidden if they overflow
-                     * one line. This means we only see whole tags on
-                     * the cards but we only ever see one row. */
-                    @apply flex flex-wrap overflow-hidden gap-8;
-                    max-height: 32px;
+                & .--joined-icon {
+                    flex-shrink: 0;
+                    width: 11px;
+                    height: 11px;
+                    border: 2px solid currentColor;
+                    border-radius: 50%;
+                    background: linear-gradient(
+                        to right,
+                        transparent 50%,
+                        currentColor 50%
+                    );
+                }
+            }
 
-                    & li {
-                        @apply border-borderColor7 border-1 rounded-100;
-                        @apply font-medium text-13 text-textColor6 leading-200;
-                        @apply px-12;
-                        @apply whitespace-nowrap;
-                    }
+            & .--counts {
+                display: flex;
+                flex-wrap: wrap;
+                gap: 4px 24px;
+                font-size: 14px;
+                line-height: 1.5;
+                color: var(--textColor6);
+
+                & li {
+                    display: flex;
+                    align-items: center;
+                    gap: 8px;
                 }
-                & .--last-touched {
-                    @apply text-textColor6 leading-170 mt-12;
+
+                & .c-icon {
+                    flex-shrink: 0;
+                    width: 16px;
+                    height: 16px;
+                    filter: var(--purple-to-bright-purple-filter);
                 }
+            }
+
+            & .--progress-bar {
+                display: flex;
+                height: 6px;
+                margin-top: 10px;
+                overflow: hidden;
+                border-radius: 3px;
+                background: var(--backgroundColorProgressTrack);
+
+                & .--fill {
+                    min-width: 6px;
+                    height: 100%;
+                    border-radius: 3px;
+                    background: var(--fillColorProgressTrack);
+                }
+            }
+
+            /* The tags wrap, but max-height hides every row after the first,
+             * so a card only ever shows whole tags on one line. */
+            & .--tags {
+                display: flex;
+                flex-wrap: wrap;
+                gap: 6px;
+                max-height: 26px;
+                margin-top: 16px;
+                overflow: hidden;
+
+                & li {
+                    padding-inline: 8px;
+                    border-radius: 6px;
+                    background: var(--backgroundColorTag);
+                    font-size: 13px;
+                    font-weight: 500;
+                    line-height: 22px;
+                    color: var(--textColorTag);
+                    white-space: nowrap;
+                }
+            }
+
+            & .--last-touched {
+                margin-top: 4px;
+                font-size: 13px;
+                color: var(--textColor7);
             }
         }
+
         & .empty-state {
-            @apply flex flex-col items-center;
-            @apply py-32;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin-bottom: 96px;
+            padding: 56px 24px 60px;
+            border: 1.5px dashed var(--borderColorCard);
+            border-radius: 14px;
+            background: var(--backgroundColorA);
+            text-align: center;
+
+            & .btn-enhanced {
+                box-shadow: var(--box-shadow-control);
+            }
 
             & h3 {
-                @apply text-textColor6;
+                font-weight: 600;
             }
+
             & > .c-icon {
-                height: 52px;
-                width: 60px;
+                width: 64px;
+                height: 64px;
                 filter: var(--textColor6-filter);
             }
         }
+    }
+
+    /* The loading skeleton uses the same grid and card frame, so the page doesn't jump when it loads */
+    & .tracks-list-skeleton-cards {
+        display: grid;
+        gap: 16px;
+
+        @media (min-width: 1024px) {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        @media (min-width: 1200px) {
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+        }
+    }
+
+    & .tracks-list-skeleton-card {
+        display: flex;
+        gap: 20px;
+        padding: 20px 24px;
+        border: 1px solid var(--borderColorCard);
+        border-radius: 14px;
+        background: var(--backgroundColorA);
+        box-shadow: var(--box-shadow-card);
     }
 }

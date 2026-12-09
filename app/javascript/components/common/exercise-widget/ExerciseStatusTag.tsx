@@ -18,13 +18,8 @@ export const ExerciseStatusTag = ({
 
   const sizeClassName = size ? `--${size}` : ''
 
-  if (exercise.isRecommended) {
-    return (
-      <div className={`c-exercise-status-tag --recommended ${sizeClassName}`}>
-        {t('exerciseStatusTag.recommended')}
-      </div>
-    )
-  } else if (exercise.isUnlocked) {
+  // A recommended exercise shows as Available here. Info adds its Recommended tag.
+  if (exercise.isUnlocked) {
     return (
       <div className={`c-exercise-status-tag --available ${sizeClassName}`}>
         {t('exerciseStatusTag.available')}

@@ -266,7 +266,9 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_09_170000) do
     t.datetime "edited_at"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.bigint "discourse_post_id"
     t.index ["conversation_id", "id"], name: "index_conversation_messages_on_conversation_id_and_id"
+    t.index ["discourse_post_id"], name: "index_conversation_messages_on_discourse_post_id", unique: true
     t.index ["user_id"], name: "index_conversation_messages_on_user_id"
   end
 

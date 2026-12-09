@@ -207,4 +207,17 @@ class User::ResetAccountTest < ActiveSupport::TestCase
       viewed_solution.reload
     end
   end
+
+  test "deletes the user's conversations" do
+    user = create :user
+    other = create :user
+    conversation = create :conversation, users: [user, other]
+    create :conversation_message, conversation:, user: other
+    others = create :conversation, users: [other, create(:user)]
+
+    User::ResetAccount.(user)
+
+    refute Conversation.exists?(conversation.id)
+    assert Conversation.exists?(others.id)
+  end
 end

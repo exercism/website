@@ -20,13 +20,6 @@ FactoryBot.define do
     content_markdown { "Half written" }
   end
 
-  factory :forum_upload, class: "Forum::Upload" do
-    user { create :user }
-    file do
-      Rack::Test::UploadedFile.new(Rails.root.join("app", "images", "favicon.png"), "image/png", original_filename: "screenshot.png")
-    end
-  end
-
   factory :forum_thread_watch, class: "Forum::ThreadWatch" do
     user { create :user }
     thread { create :forum_thread }

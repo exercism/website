@@ -11,7 +11,7 @@
 # Raises InvalidSVGError if rsvg-convert can't draw the data, and
 # SVGTooComplexError if drawing it takes longer than TIMEOUT or the PNG would be
 # bigger than an upload may be. In both cases, the child process is killed.
-class Forum::Upload::ConvertSVG
+class UploadedImage::ConvertSVG
   include Mandate
 
   initialize_with :svg
@@ -52,7 +52,7 @@ class Forum::Upload::ConvertSVG
       break if chunk.nil?
 
       png << chunk
-      raise SVGTooComplexError if png.bytesize > Forum::Upload::MAX_SIZE
+      raise SVGTooComplexError if png.bytesize > UploadedImage::MAX_SIZE
     end
 
     # rsvg-convert has closed its output, so it should exit straight away.

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.2].define(version: 2026_12_09_130757) do
+ActiveRecord::Schema[7.2].define(version: 2026_12_09_153949) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "citext"
   enable_extension "plpgsql"
@@ -709,27 +709,6 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_09_130757) do
     t.index ["search_vector"], name: "index_forum_threads_on_search_vector", using: :gin
     t.index ["track_id"], name: "index_forum_threads_on_track_id"
     t.index ["user_id"], name: "index_forum_threads_on_user_id"
-  end
-
-  create_table "forum_upload_references", force: :cascade do |t|
-    t.bigint "upload_id", null: false
-    t.bigint "post_id"
-    t.bigint "draft_id"
-    t.datetime "created_at", null: false
-    t.datetime "updated_at", null: false
-    t.index ["draft_id", "upload_id"], name: "index_forum_upload_references_on_draft_id_and_upload_id", unique: true
-    t.index ["post_id", "upload_id"], name: "index_forum_upload_references_on_post_id_and_upload_id", unique: true
-    t.index ["upload_id"], name: "index_forum_upload_references_on_upload_id"
-    t.check_constraint "num_nonnulls(post_id, draft_id) = 1", name: "forum_upload_references_one_target"
-  end
-
-  create_table "forum_uploads", force: :cascade do |t|
-    t.bigint "user_id", null: false
-    t.datetime "created_at", null: false
-    t.datetime "updated_at", null: false
-    t.datetime "unreferenced_at", default: -> { "CURRENT_TIMESTAMP" }, null: false
-    t.text "origin"
-    t.index ["user_id"], name: "index_forum_uploads_on_user_id"
   end
 
   create_table "friendly_id_slugs", force: :cascade do |t|
@@ -1620,6 +1599,25 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_09_130757) do
     t.index ["slug"], name: "index_tracks_on_slug", unique: true
   end
 
+  create_table "uploaded_image_references", force: :cascade do |t|
+    t.bigint "uploaded_image_id", null: false
+    t.string "referencer_type", null: false
+    t.bigint "referencer_id", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["referencer_type", "referencer_id", "uploaded_image_id"], name: "index_uploaded_image_references_on_referencer_and_image", unique: true
+    t.index ["uploaded_image_id"], name: "index_uploaded_image_references_on_uploaded_image_id"
+  end
+
+  create_table "uploaded_images", force: :cascade do |t|
+    t.bigint "user_id", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.datetime "unreferenced_at", default: -> { "CURRENT_TIMESTAMP" }, null: false
+    t.text "origin"
+    t.index ["user_id"], name: "index_uploaded_images_on_user_id"
+  end
+
   create_table "user_acquired_badges", force: :cascade do |t|
     t.string "uuid", limit: 255, null: false
     t.bigint "user_id", null: false
@@ -2142,10 +2140,6 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_09_130757) do
   add_foreign_key "forum_threads", "users"
   add_foreign_key "forum_threads", "users", column: "last_post_user_id"
   add_foreign_key "forum_threads", "users", column: "resolution_marked_by_id", on_delete: :nullify
-  add_foreign_key "forum_upload_references", "forum_drafts", column: "draft_id", on_delete: :cascade
-  add_foreign_key "forum_upload_references", "forum_posts", column: "post_id", on_delete: :cascade
-  add_foreign_key "forum_upload_references", "forum_uploads", column: "upload_id", on_delete: :cascade
-  add_foreign_key "forum_uploads", "users"
   add_foreign_key "github_issue_labels", "github_issues"
   add_foreign_key "github_pull_request_reviews", "github_pull_requests"
   add_foreign_key "github_tasks", "tracks"
@@ -2216,6 +2210,8 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_09_130757) do
   add_foreign_key "track_concept_contributorships", "track_concepts"
   add_foreign_key "track_concept_contributorships", "users"
   add_foreign_key "track_concepts", "tracks"
+  add_foreign_key "uploaded_image_references", "uploaded_images", on_delete: :cascade
+  add_foreign_key "uploaded_images", "users"
   add_foreign_key "user_acquired_badges", "badges"
   add_foreign_key "user_acquired_badges", "users"
   add_foreign_key "user_activities", "exercises"

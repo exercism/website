@@ -38,6 +38,9 @@ namespace :api do
     # Analytics events reported by the browser.
     resources :events, only: [:create]
 
+    # Images added in a composer, such as the forum's.
+    resources :uploaded_images, only: [:create]
+
     # Every write the forum's pages (see routes/website_en.rb) make, and what
     # else they need that isn't a page visit.
     namespace :forum do
@@ -67,7 +70,6 @@ namespace :api do
       get "search/quick" => "quick_search#index", as: :quick_search
 
       resources :drafts, only: %i[update destroy], param: :key
-      resources :uploads, only: [:create]
       post "markdown/preview" => "markdown#preview"
       get "users/autocomplete" => "users#autocomplete"
     end

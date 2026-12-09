@@ -42,6 +42,10 @@ const renderPage = (messages: ConversationMessage[], lastReadMessageId = 0) =>
       messages={messages}
       lastReadMessageId={lastReadMessageId}
       meta={{} as PageMeta}
+      conversations={[]}
+      canStart={false}
+      isAdmin={false}
+      links={{ create: '/api/v2/c', recipients: '/api/v2/r' }}
     />
   )
 
@@ -55,7 +59,7 @@ test('shows the people and the messages, with a marker before the new ones', () 
     2
   )
 
-  expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('@bob')
+  expect(screen.getByRole('heading', { level: 2 })).toHaveTextContent('bob')
   expect(screen.getByText('Old')).toBeInTheDocument()
   const items = screen.getAllByRole('listitem')
   expect(within(items[2]).getByText(copy.newMessages)).toBeInTheDocument()

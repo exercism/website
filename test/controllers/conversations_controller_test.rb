@@ -27,6 +27,7 @@ class ConversationsControllerTest < ActionDispatch::IntegrationTest
           people: [{ handle: "bob", name: bob.name, avatarUrl: bob.avatar_url, flair: nil, profileUrl: nil }],
           latestMessage: { authorHandle: "bob", excerpt: "Hello Alice" },
           lastMessageAt: message.created_at.iso8601,
+          messageCount: 1,
           unreadCount: 1,
           isMuted: false,
           links: { self: conversation_path(conversation) }
@@ -36,7 +37,7 @@ class ConversationsControllerTest < ActionDispatch::IntegrationTest
       isAdmin: false,
       links: { create: api_conversations_path, recipients: recipients_api_conversations_path }
     )
-    assert_equal "Messages", inertia.props[:copy][:title]
+    assert_equal "Your Private Messages", inertia.props[:copy][:title]
   end
 
   test "index lets super-trusted people start conversations" do
@@ -64,6 +65,8 @@ class ConversationsControllerTest < ActionDispatch::IntegrationTest
     assert_equal [first.id, second.id], inertia.props[:messages].pluck(:id)
     assert_equal first.id, inertia.props[:lastReadMessageId]
     assert_equal ["bob"], inertia.props[:conversation][:people].pluck(:handle)
+    # The list beside it, with this conversation read.
+    assert_equal [0], inertia.props[:conversations].pluck(:unreadCount)
     assert_equal api_conversation_messages_path(conversation), inertia.props[:conversation][:links][:messages]
     assert_equal second.id, participant.reload.last_read_message_id
     assert_equal "Messages with @bob | Exercism", inertia.props[:meta][:title]

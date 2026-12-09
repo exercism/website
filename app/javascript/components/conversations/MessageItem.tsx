@@ -1,7 +1,10 @@
 import React, { useState } from 'react'
 import { Avatar } from '@/components/common/Avatar'
-import { LocalTime } from '@/inertia/BrowserOnly'
+import { RelativeTime } from '@/components/forum/common/RelativeTime'
 import { useConversationRequest } from '@/hooks/conversations/use-conversation-request'
+import { ActionTip } from '../forum/common/ActionTip'
+import { PencilIcon, TrashIcon } from '../forum/icons'
+import { MarkdownContent } from '../forum/post/MarkdownContent'
 import { MessageEditor } from './MessageEditor'
 import type { ConversationMessage, ConversationsCopy } from './types'
 import styles from './Conversations.module.css'
@@ -36,29 +39,18 @@ export function MessageItem({
         <header className={styles.messageHeader}>
           {message.author.profileUrl ? (
             <a href={message.author.profileUrl} className={styles.author}>
-              @{message.author.handle}
+              {message.author.handle}
             </a>
           ) : (
-            <span className={styles.author}>@{message.author.handle}</span>
+            <span className={styles.author}>{message.author.handle}</span>
           )}
-          <LocalTime dateTime={message.createdAt} format="dateTime" />
           {message.editedAt ? (
             <span className={styles.edited}>({copy.edited})</span>
           ) : null}
-          {message.isOwn && !isEditing ? (
-            <span className={styles.messageActions}>
-              <button
-                type="button"
-                disabled={isSending}
-                onClick={() => setIsEditing(true)}
-              >
-                {copy.edit}
-              </button>
-              <button type="button" disabled={isSending} onClick={remove}>
-                {copy.delete}
-              </button>
-            </span>
-          ) : null}
+          {/* At the top right, as on a forum post. */}
+          <span className={styles.messageTime}>
+            <RelativeTime iso={message.createdAt} />
+          </span>
         </header>
 
         {isEditing ? (
@@ -72,12 +64,37 @@ export function MessageItem({
             onCancel={() => setIsEditing(false)}
           />
         ) : (
-          <div
-            className="c-textual-content --small"
-            dangerouslySetInnerHTML={{ __html: message.contentHtml }}
-          />
+          // The forum's post text: its size, spacing, code blocks and quotes.
+          <MarkdownContent html={message.contentHtml} />
         )}
         {error ? <p className={styles.error}>{error}</p> : null}
+        {/* Edit and Delete at the bottom right, as a forum post's actions. */}
+        {message.isOwn && !isEditing ? (
+          // Icons with the forum's tooltips, as on a forum post.
+          <span className={styles.messageActions}>
+            <ActionTip label={copy.edit}>
+              <button
+                type="button"
+                aria-label={copy.edit}
+                disabled={isSending}
+                onClick={() => setIsEditing(true)}
+              >
+                <PencilIcon />
+              </button>
+            </ActionTip>
+            <ActionTip label={copy.delete}>
+              <button
+                type="button"
+                className={styles.deleteAction}
+                aria-label={copy.delete}
+                disabled={isSending}
+                onClick={remove}
+              >
+                <TrashIcon />
+              </button>
+            </ActionTip>
+          </span>
+        ) : null}
       </div>
     </article>
   )

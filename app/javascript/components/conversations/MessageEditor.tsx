@@ -8,6 +8,8 @@ type Props = {
   placeholder: string
   disabled?: boolean
   autoFocus?: boolean
+  // How many lines it starts with.
+  rows?: number
   onChange: (value: string) => void
   // Ctrl+Enter or Cmd+Enter runs this, as the form's submit button does.
   onSubmit: () => void
@@ -22,6 +24,7 @@ export function MessageEditor({
   placeholder,
   disabled = false,
   autoFocus = false,
+  rows = 3,
   onChange,
   onSubmit,
 }: Props): JSX.Element {
@@ -55,7 +58,7 @@ export function MessageEditor({
         placeholder={placeholder}
         disabled={disabled}
         autoFocus={autoFocus}
-        rows={3}
+        rows={rows}
         onChange={(event) => onChange(event.target.value)}
         onKeyDown={handleKeyDown}
       />

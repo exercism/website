@@ -1,5 +1,6 @@
 # The base class for the private messages pages (pages/Conversations). Only
-# the people in a conversation can see it, so every page is private.
+# the people in a conversation can see it, so every page is private. Both pages
+# list the user's conversations down the side, with New conversation above.
 class Inertia::Conversations::Page < Inertia::Page
   access :private
 
@@ -9,7 +10,18 @@ class Inertia::Conversations::Page < Inertia::Page
     @user = user
   end
 
-  def props = { copy: translations("conversations.copy") }
+  def props
+    {
+      copy: translations("conversations.copy"),
+      conversations: computed { SerializeConversations.(Conversation::RetrieveForUser.(user), user) },
+      can_start: Conversation.may_start_any?(user),
+      is_admin: user.admin?,
+      links: {
+        create: helpers.api_conversations_path,
+        recipients: helpers.recipients_api_conversations_path
+      }
+    }
+  end
 
   private
   attr_reader :user

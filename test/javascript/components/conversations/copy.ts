@@ -5,14 +5,30 @@ import type {
 
 // The English copy, as Rails passes it to the messages pages.
 export const copy: ConversationsCopy = {
-  title: 'Messages',
+  title: 'Your Private Messages',
   backToList: 'All conversations',
-  empty: "You don't have any conversations yet.",
+  searchLabel: 'Search conversations',
+  searchNoMatches: 'No matches found',
+  clearSearch: 'Clear the search',
+  loadEarlier: 'Load earlier messages',
+  jumpToLatest: 'Jump to latest',
+  jumpToTop: 'Jump to top',
+  newCount: '%{count} new',
+  messageCount: '%{count} messages',
+  empty: 'No messages yet',
+  emptyText:
+    'When someone sends you a message, your conversation with them will show here.',
+  emptyTextCanStart:
+    'Start a conversation with New conversation, or wait for someone to message you.',
   unread: 'Unread messages',
   muted: 'Muted',
   mute: 'Mute',
   unmute: 'Unmute',
   mutedExplanation: "You won't get emails about this conversation.",
+  unmutedExplanation:
+    "You'll get emails about new messages in this conversation.",
+  startedBy: 'Started by %{handle}',
+  conversationWith: 'Conversation with',
   you: 'You',
   newMessages: 'New messages',
   noMessages: 'There are no messages in this conversation.',
@@ -28,7 +44,8 @@ export const copy: ConversationsCopy = {
   sendHint: 'Press Ctrl+Enter to send.',
   error: "That didn't work. Please try again.",
   newConversation: {
-    button: 'New conversation',
+    button: 'Start new conversation',
+    buttonShort: 'New',
     title: 'New conversation',
     whoAdmin: 'You can message anyone on Exercism.',
     whoSuperTrusted:

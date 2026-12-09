@@ -10,7 +10,7 @@
     width: 28px;
     height: 28px;
     background: #f3f2f8;
-    box-shadow: 0 1px 4px rgb(19 11 67 / 0.16), 0 0 0 1px rgb(19 11 67 / 0.04);
+    box-shadow: 0 0px 4px rgb(19 11 67 / 0.16);
 
     & .c-icon {
         width: 18px;

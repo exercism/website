@@ -396,3 +396,20 @@ export interface PostsNewProps extends ForumPageProps {
   replyTo: ReplyTo | null
   draft: ForumDraft | null
 }
+
+// What the page that a forum email's Unwatch link opens knows. It is null if
+// the link isn't valid.
+export interface ForumUnwatch {
+  token: string
+  thread: { id: number; slug: string; title: string }
+  // The category, if the email came from watching it.
+  category: { id: string; name: string } | null
+  isEmailedAboutThread: boolean
+  isWatchingThread: boolean
+  isWatchingCategory: boolean
+  preferencesUrl: string
+}
+
+export interface UnwatchesShowProps extends ForumPageProps {
+  unwatch: ForumUnwatch | null
+}

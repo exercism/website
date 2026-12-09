@@ -49,6 +49,7 @@ namespace :api do
       resources :threads, only: %i[index show create update destroy] do
         resources :posts, only: [:create], controller: "threads/posts"
         resource :watch, only: %i[create destroy], controller: "threads/watches"
+        resource :unwatch, only: [:update], controller: "threads/unwatches"
         resource :resolution, only: %i[update destroy], controller: "threads/resolutions"
         resource :move, only: [:create], controller: "threads/moves"
         resource :reading, only: [:update], controller: "threads/readings"
@@ -67,6 +68,7 @@ namespace :api do
 
       resources :categories, only: [:index] do
         resource :watch, only: %i[create destroy], controller: "categories/watches"
+        resource :unwatch, only: [:update], controller: "categories/unwatches"
       end
       get "search" => "search#index"
       get "search/quick" => "quick_search#index", as: :quick_search

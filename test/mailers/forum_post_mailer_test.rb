@@ -20,7 +20,9 @@ class ForumPostMailerTest < ActionMailer::TestCase
     assert_includes html, "You&#39;re getting this email because you watch this thread."
     assert_includes email.text_part.body.to_s, "Unwatch: http"
 
-    token = Rack::Utils.parse_query(URI(html[%r{href="([^"]+/forum/unwatch[^"]*)"}, 1].gsub("&amp;", "&")).query)["token"]
+    unwatch_url = html[%r{href="([^"]+/unwatch\?[^"]*)"}, 1].gsub("&amp;", "&")
+    assert_equal Exercism::Routes.forum_thread_unwatch_path(thread.slug, thread), URI(unwatch_url).path
+    token = Rack::Utils.parse_query(URI(unwatch_url).query)["token"]
     read = Forum::UnwatchToken.read(token)
     assert_equal [user, thread, nil], [read.user, read.thread, read.category]
   end
@@ -38,7 +40,7 @@ class ForumPostMailerTest < ActionMailer::TestCase
     html = email.html_part.body.to_s
     assert_includes html, "because you watch Questions on the forum."
 
-    unwatch_url = html[%r{href="([^"]+/forum/unwatch[^"]*)"}, 1].gsub("&amp;", "&")
+    unwatch_url = html[%r{href="([^"]+/unwatch\?[^"]*)"}, 1].gsub("&amp;", "&")
     token = Rack::Utils.parse_query(URI(unwatch_url).query)["token"]
     assert_equal category, Forum::UnwatchToken.read(token).category
   end

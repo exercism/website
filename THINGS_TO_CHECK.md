@@ -180,3 +180,12 @@ The forum's PRs are merged into this branch. Each one adds what needs checking b
 - Switch to the dark theme, then the system theme on a dark screen. The chip's border, background, divider and number should follow the theme, and on hover the number should brighten. The light, sepia and accessibility themes should look the same as the light one before this change.
 - Open a thread in French and in German (`/fr/forum/...`, `/de/forum/...`). The reputation should read "9,8 k" in French and "9800" in German for someone with 9,800 reputation.
 - Check a profile page's flair chips and reputation card still look and behave as before (`components/common/FlairChip.tsx`).
+
+## Moving posts
+
+- As a moderator, open a thread with a few replies, click Move posts in the moderators' box (`components/forum/thread/ModeratorControls.tsx`), choose two replies (`components/forum/post/Post.tsx`) and move them to a new thread in `MovePostsModal` (`components/forum/thread/MovePostsModal.tsx`). The browser should open the new thread, with the first chosen reply as its opening post and its author as the thread's author. Go back to the old thread: the remaining posts should be numbered 1, 2, 3 with no gaps, and its post count and last poster should be right.
+- Move a reply that has likes and an edit history to an existing thread, found by searching in the modal. The browser should scroll to it at the end of that thread, and it should keep its likes and its edit history (`components/forum/post/PostEditedNote.tsx`).
+- Mark a reply as the answer, then move it. The old thread should show as unsolved.
+- While choosing, a deleted reply and a flagged reply should have no "Move this post" checkbox, and the opening post should say it can't move.
+- Check both threads in the thread list (`components/forum/threads/ThreadRow.tsx`): the counts and last poster should match what the threads show.
+- On a German thread (`/de/forum/t/...`), move a reply to a new thread and then another to an existing thread. The browser should open each destination with `/de` still in the URL (`components/forum/thread/MovePostsModal.tsx`).

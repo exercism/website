@@ -19,6 +19,8 @@ en:
       forum_post_not_reportable: "You can't report this post."
       forum_report_limit_reached: "You have reached today's limit of reports."
       forum_moderator_required: "Only moderators can do this."
+      forum_move_to_same_thread: "Choose another thread to move the posts to."
+      forum_opening_post_not_movable: "The opening post stays with its thread, so it can't move."
       forum_preview_too_long: "This post is too long to preview."
       forum_resolution_not_markable: "Only the thread's author or a moderator can mark a resolution."
       forum_thread_closed: "This thread is closed, so it can't take new replies."

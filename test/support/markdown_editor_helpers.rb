@@ -1,6 +1,6 @@
 module MarkdownEditorHelpers
   def fill_in_editor(text, within: "")
-    wait_for_editor_to_load(within)
+    wait_for_editor_to_load
     execute_script("document.querySelector('#{within} .CodeMirror').CodeMirror.setValue('#{text}')")
   end
 
@@ -11,10 +11,7 @@ module MarkdownEditorHelpers
     assert_equal expected, actual
   end
 
-  # CodeMirror adds the .CodeMirror element when the editor starts, so
-  # waiting for it means the script can reach the editor. A fixed sleep was
-  # sometimes too short on CI.
-  def wait_for_editor_to_load(within = "") = first("#{within} .CodeMirror".strip, visible: :all)
+  def wait_for_editor_to_load = sleep(0.5)
 
   def open_editor = find(".c-markdown-editor").click
 end

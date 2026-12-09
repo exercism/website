@@ -133,6 +133,29 @@ class Forum::DiscourseImport::ConvertMarkdownTest < ActiveSupport::TestCase
     assert_equal raw, convert(raw)
   end
 
+  test "turns $$ math into [math]" do
+    assert_equal "Where [math]x^2 + y^2 = z^2[/math] holds.", convert("Where $$x^2 + y^2 = z^2$$ holds.")
+  end
+
+  test "turns $$ math over several lines into [math]" do
+    assert_equal "Sum:\n\n[math]\n\\sum_{i=1}^{n} i\n= \\frac{n(n+1)}{2}\n[/math]",
+      convert("Sum:\n\n$$\n\\sum_{i=1}^{n} i\n= \\frac{n(n+1)}{2}\n$$")
+  end
+
+  test "leaves $$ in code alone" do
+    raw = "```sh\necho $$ and $$\n```\n\nInline `$$x$$` too."
+
+    assert_equal raw, convert(raw)
+  end
+
+  test "leaves an unmatched $$ alone" do
+    assert_equal "The shell sets $$ to the process id.", convert("The shell sets $$ to the process id.")
+  end
+
+  test "leaves single $ alone" do
+    assert_equal "Costs $5 and $HOME or $x$.", convert("Costs $5 and $HOME or $x$.")
+  end
+
   private
   def convert(raw, uploads = FakeUploads.new({}), polls: []) = Forum::DiscourseImport::ConvertMarkdown.(raw, uploads, polls:)
 end

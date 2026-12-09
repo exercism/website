@@ -14,6 +14,9 @@
 #   to our copies. An upload we have no copy of becomes its name as text.
 # - Image sizes in alt text ("![photo|690x388](...)") are dropped.
 # - Common emoji shortcodes (:slight_smile:) become the emoji.
+# - Display math written as $$...$$ (Discourse's math plugin) becomes
+#   [math]...[/math]. Single $...$ stays as text, because on a programming forum
+#   it is almost always a shell variable, a template string or a price.
 #
 # Code blocks and inline code are left exactly as they are.
 class Forum::DiscourseImport::ConvertMarkdown
@@ -30,6 +33,7 @@ class Forum::DiscourseImport::ConvertMarkdown
     text = convert_links(text)
     text = convert_bare_uploads(text)
     text = convert_emoji(text)
+    text = convert_math(text)
     # The blocks above add blank lines around themselves.
     restore_code(text.gsub(/\n{3,}/, "\n\n").strip, code)
   end
@@ -122,6 +126,10 @@ class Forum::DiscourseImport::ConvertMarkdown
     text.gsub(EMOJI_SHORTCODE) { |shortcode| EMOJI[::Regexp.last_match(1)] || shortcode }
   end
 
+  def convert_math(text)
+    text.gsub(MATH) { "[math]#{::Regexp.last_match(1)}[/math]" }
+  end
+
   def upload_reference?(target) = WHOLE_UPLOAD_REFERENCE.match?(target)
 
   def upload_url(reference)
@@ -154,6 +162,9 @@ class Forum::DiscourseImport::ConvertMarkdown
   QUOTE = %r{\[quote(?:=["']?([^\]"']*)["']?)?\]\n?((?:(?!\[quote[=\]]).)*?)\n?\[/quote\]}mi
   POLL = %r{\[poll([^\]]*)\]\n?(.*?)\[/poll\]}mi
   DETAILS = %r{\[details(?:=["']?([^\]"']*)["']?)?\]\n?((?:(?!\[details[=\]]).)*?)\n?\[/details\]}mi
+
+  # Display math. An unmatched $$ has no closing pair, so it stays as it is.
+  MATH = /\$\$(.+?)\$\$/m
 
   IMAGE = /!\[([^\]]*)\]\(([^)\s]+)((?:\s+"[^"]*")?)\)/
   LINK = /(?<!!)\[([^\]]*)\]\(([^)\s]+)\)/
@@ -201,5 +212,5 @@ class Forum::DiscourseImport::ConvertMarkdown
   }.freeze
 
   private_constant :BASE_62_DIGITS, :FENCED_CODE, :INLINE_CODE, :QUOTE, :POLL, :DETAILS, :IMAGE, :LINK,
-    :DISCOURSE_ALT_SUFFIX, :UPLOAD_REFERENCE, :WHOLE_UPLOAD_REFERENCE, :EMOJI_SHORTCODE, :EMOJI
+    :DISCOURSE_ALT_SUFFIX, :UPLOAD_REFERENCE, :WHOLE_UPLOAD_REFERENCE, :EMOJI_SHORTCODE, :EMOJI, :MATH
 end

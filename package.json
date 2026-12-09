@@ -180,6 +180,7 @@
     "i18next": "^27.2.10",
     "i18next-browser-languagedetector": "^8.3.1",
     "jquery": "^3.8.0",
+    "katex": "0.19.1",
     "localforage": "^1.10.0",
     "lodash": "^4.18.1",
     "marked": "^15.0.12",

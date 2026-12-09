@@ -103,3 +103,13 @@ The forum's PRs are merged into this branch. Each one adds what needs checking b
 - Start a new thread (`components/forum/composer/Composer.tsx`). On the thread page, the eye button after the title is on (`components/forum/thread/ThreadWatchToggle.tsx`), the watching number beside the thread counts you (`components/forum/thread/ThreadNumbers.tsx`), and the thread is in the "I'm watching" filter (`components/forum/threads/ThreadFilterMenu.tsx`).
 - Open someone else's thread that you don't watch, and reply. Without a reload, the eye button turns on and the watching number goes up by one.
 - Mute a thread with the eye button, then reply in it. The eye button stays off and the watching number stays the same, and after a reload the thread is still muted.
+
+## Math
+
+- Post a reply with inline math in a sentence (`The area is [math]\pi r^2[/math].`) and a `[math]...[/math]` block in a paragraph of its own, such as a fraction or a matrix. The inline math should sit in the line of text, and the block should be centred on its own line (`components/forum/post/MarkdownContent.tsx`, `utils/forum/math.ts`). Check both in the light, sepia and dark themes.
+- Post math with a mistake, such as `[math]\frac{a[/math]`, as a block and inline. Its TeX should stay visible, underlined, with KaTeX's message after it.
+- Put `[math]x[/math]` in inline code and in a code block. It should show as written.
+- Type math in the composer (`components/forum/composer/MarkdownPreview.tsx`). The preview should draw it as you type, without flashing the TeX on each keystroke.
+- Open a thread with no math and check in the browser's network panel that no `katex` file or `KaTeX_` font loads. Then open one with math and check that they do.
+- Search for a word from a post with math (`pages/Forum/Search/Index.tsx`). The excerpt should leave out a math block and show inline math as its TeX.
+- Post a very wide equation as a block. On a phone, it should scroll sideways on its own and the page shouldn't.

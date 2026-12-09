@@ -26,6 +26,11 @@ class SitemapsController < ApplicationController
   # declare their English URL as canonical (see MetaTagsHelper), and this keeps
   # crawlers off the locale copies. The pattern needs a segment before /tracks/,
   # so the English URLs stay crawlable. It covers each solution and the index.
+  #
+  # The forum is the same: its posts aren't translated, and its pages declare
+  # their English URL as canonical (see Inertia::Forum::Page). A wildcard
+  # would also match an English thread with "forum" in its URL, so each
+  # locale gets its own line.
   def robots_txt
     render plain: <<~ROBOTS
       User-agent: *
@@ -33,6 +38,7 @@ class SitemapsController < ApplicationController
       Disallow: /*/users/
       Disallow: /*/tracks/*/exercises/*/solutions
       Disallow: /adverts/
+      #{forum_locale_disallows}
       Allow: /
 
       Sitemap: #{sitemap_url(format: :xml)}
@@ -147,6 +153,10 @@ class SitemapsController < ApplicationController
   end
 
   private
+  def forum_locale_disallows
+    (I18n.available_locales - [I18n.default_locale]).map { |locale| "Disallow: /#{locale}/forum" }.join("\n")
+  end
+
   # Sitemaps are crawler-only and exist to be re-read roughly daily, so
   # a day of staleness costs nothing and keeps the expensive per-track
   # queries off the origin almost entirely. There is no purge path: these

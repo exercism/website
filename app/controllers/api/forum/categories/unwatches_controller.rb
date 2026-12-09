@@ -1,5 +1,5 @@
-# Stopping a category watch from the page that a forum email's Unwatch link
-# opens (see Forum::Threads::UnwatchesController). The person may not be
+# Stopping a category watch from the modal that a forum email's Unwatch link
+# opens on the thread page (see Inertia::Forum::Thread). The person may not be
 # signed in, so the token from the email says who they are, and it must name
 # this category.
 class API::Forum::Categories::UnwatchesController < API::Forum::BaseController

@@ -1,6 +1,7 @@
-# Muting a thread from the page that a forum email's Unwatch link opens (see
-# Forum::Threads::UnwatchesController). The person may not be signed in, so
-# the token from the email says who they are, and it must name this thread.
+# Muting a thread from the modal that a forum email's Unwatch link opens on
+# the thread page (see Inertia::Forum::Thread). The person may not be signed
+# in, so the token from the email says who they are, and it must name this
+# thread.
 class API::Forum::Threads::UnwatchesController < API::Forum::BaseController
   skip_before_action :authenticate_user!
   skip_before_action :ensure_onboarded!
@@ -8,7 +9,7 @@ class API::Forum::Threads::UnwatchesController < API::Forum::BaseController
 
   def update
     ::Forum::Thread::Unwatch.(@token.thread, @token.user)
-    render json: { is_watching: false }
+    render json: { is_watching: false, watchers_count: @token.thread.watchers_count }
   end
 
   private

@@ -20,9 +20,9 @@ class ForumPostMailerTest < ActionMailer::TestCase
     assert_includes html, "You&#39;re getting this email because you watch this thread."
     assert_includes email.text_part.body.to_s, "Unwatch: http"
 
-    unwatch_url = html[%r{href="([^"]+/unwatch\?[^"]*)"}, 1].gsub("&amp;", "&")
-    assert_equal Exercism::Routes.forum_thread_unwatch_path(thread.slug, thread), URI(unwatch_url).path
-    token = Rack::Utils.parse_query(URI(unwatch_url).query)["token"]
+    unwatch_url = html[/href="([^"]+\?unwatch=[^"]*)"/, 1].gsub("&amp;", "&")
+    assert_equal Exercism::Routes.forum_thread_path(thread.slug, thread), URI(unwatch_url).path
+    token = Rack::Utils.parse_query(URI(unwatch_url).query)["unwatch"]
     read = Forum::UnwatchToken.read(token)
     assert_equal [user, thread, nil], [read.user, read.thread, read.category]
   end
@@ -40,8 +40,21 @@ class ForumPostMailerTest < ActionMailer::TestCase
     html = email.html_part.body.to_s
     assert_includes html, "because you watch Questions on the forum."
 
-    unwatch_url = html[%r{href="([^"]+/unwatch\?[^"]*)"}, 1].gsub("&amp;", "&")
-    token = Rack::Utils.parse_query(URI(unwatch_url).query)["token"]
+    unwatch_url = html[/href="([^"]+\?unwatch=[^"]*)"/, 1].gsub("&amp;", "&")
+    token = Rack::Utils.parse_query(URI(unwatch_url).query)["unwatch"]
     assert_equal category, Forum::UnwatchToken.read(token).category
+  end
+
+  test "the unwatch link keeps the person's locale" do
+    with_published_translations(hu: { backend: {} }) do
+      user = create(:user).tap { |u| u.update!(locale: "hu") }
+      thread = create :forum_thread
+      post = create(:forum_post, thread:, number: 2)
+      notification = create(:forum_post_notification, user:, params: { post: }, status: :unread)
+
+      html = NotificationsMailer.with(notification:).forum_post.html_part.body.to_s
+
+      assert_includes html, "https://test.exercism.org/hu/forum/t/#{thread.slug}/#{thread.id}?unwatch="
+    end
   end
 end

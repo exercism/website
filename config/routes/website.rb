@@ -231,9 +231,6 @@ namespace :forum do
   scope "t/:slug/:id", constraints: { id: /\d+/, post_number: /\d+/ } do
     get "/" => "threads#show", as: :thread
     get "reply" => "posts#new", as: :new_thread_reply
-    # The page that a forum email's Unwatch link opens. It works without
-    # signing in.
-    get "unwatch" => "threads/unwatches#show", as: :thread_unwatch
     get ":post_number" => "threads#show", as: :thread_post
   end
 

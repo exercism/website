@@ -118,6 +118,7 @@ import componentsForumThreadThreadNumbersTsx from './components-forum-thread-Thr
 import componentsForumThreadThreadTimelineTsx from './components-forum-thread-ThreadTimeline.tsx'
 import componentsForumThreadThreadViewTsx from './components-forum-thread-ThreadView.tsx'
 import componentsForumThreadThreadWatchToggleTsx from './components-forum-thread-ThreadWatchToggle.tsx'
+import componentsForumThreadUnwatchModalTsx from './components-forum-thread-UnwatchModal.tsx'
 import componentsForumThreadsCategoryCardTsx from './components-forum-threads-CategoryCard.tsx'
 import componentsForumThreadsCategoryCardsTsx from './components-forum-threads-CategoryCards.tsx'
 import componentsForumThreadsCategoryWatchToggleTsx from './components-forum-threads-CategoryWatchToggle.tsx'
@@ -127,7 +128,6 @@ import componentsForumThreadsThreadListTsx from './components-forum-threads-Thre
 import componentsForumThreadsThreadListTabsTsx from './components-forum-threads-ThreadListTabs.tsx'
 import componentsForumThreadsThreadRowTsx from './components-forum-threads-ThreadRow.tsx'
 import componentsForumThreadsThreadStateMarkerTsx from './components-forum-threads-ThreadStateMarker.tsx'
-import componentsForumUnwatchUnwatchViewTsx from './components-forum-unwatch-UnwatchView.tsx'
 import componentsGithubSyncerWidget from './components-github-syncer-widget'
 import componentsImpactImpactTestimonialTsx from './components-impact-ImpactTestimonial.tsx'
 import componentsImpactMapTsx from './components-impact-map.tsx'
@@ -510,6 +510,8 @@ export default {
   'components/forum/thread/ThreadView.tsx': componentsForumThreadThreadViewTsx,
   'components/forum/thread/ThreadWatchToggle.tsx':
     componentsForumThreadThreadWatchToggleTsx,
+  'components/forum/thread/UnwatchModal.tsx':
+    componentsForumThreadUnwatchModalTsx,
   'components/forum/threads/CategoryCard.tsx':
     componentsForumThreadsCategoryCardTsx,
   'components/forum/threads/CategoryCards.tsx':
@@ -527,8 +529,6 @@ export default {
   'components/forum/threads/ThreadRow.tsx': componentsForumThreadsThreadRowTsx,
   'components/forum/threads/ThreadStateMarker.tsx':
     componentsForumThreadsThreadStateMarkerTsx,
-  'components/forum/unwatch/UnwatchView.tsx':
-    componentsForumUnwatchUnwatchViewTsx,
   'components/github-syncer-widget': componentsGithubSyncerWidget,
   'components/impact/ImpactTestimonial.tsx':
     componentsImpactImpactTestimonialTsx,

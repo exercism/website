@@ -8,7 +8,7 @@ class API::Forum::Threads::UnwatchesControllerTest < API::BaseTestCase
     patch api_forum_thread_unwatch_path(watch.thread), params: { token: }, as: :json
 
     assert_response :ok
-    assert_equal({ "is_watching" => false }, response.parsed_body)
+    assert_equal({ "is_watching" => false, "watchers_count" => 0 }, response.parsed_body)
     refute watch.reload.watching?
   end
 

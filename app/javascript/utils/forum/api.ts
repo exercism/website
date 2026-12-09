@@ -349,13 +349,13 @@ export async function fetchTracks(): Promise<ForumTrack[]> {
   return tracks
 }
 
-// The page that a forum email's Unwatch link opens uses these. The person may
+// The modal that a forum email's Unwatch link opens uses these. The person may
 // not be signed in, so the token from the email says who they are.
 export async function unwatchThreadWithToken(
   threadId: number,
   token: string
-): Promise<void> {
-  await write('PATCH', `/threads/${threadId}/unwatch`, { token })
+): Promise<WatchResult> {
+  return write<WatchResult>('PATCH', `/threads/${threadId}/unwatch`, { token })
 }
 
 export async function unwatchCategoryWithToken(

@@ -344,8 +344,9 @@ class NotificationsMailer < ApplicationMailer
   end
 
   # A new post or thread in a thread or category the user watches. The
-  # Unwatch link works without signing in, because its token says who and
-  # what (see Forum::UnwatchToken).
+  # Unwatch link opens the thread, which asks the reader to confirm. It works
+  # without signing in, because its token says who and what (see
+  # Forum::UnwatchToken).
   def forum_post
     notification = params[:notification]
     @user = notification.user
@@ -353,8 +354,8 @@ class NotificationsMailer < ApplicationMailer
     @thread = @post.thread
     @watched_category = notification.watched_category
     @view_url = notification.url
-    @unwatch_url = forum_thread_unwatch_url(@thread.slug, @thread,
-      token: Forum::UnwatchToken.generate(@user, @thread, @watched_category))
+    @unwatch_url = forum_thread_url(@thread.slug, @thread,
+      unwatch: Forum::UnwatchToken.generate(@user, @thread, @watched_category))
     @excerpt = CGI.unescapeHTML(ActionController::Base.helpers.strip_tags(@post.content_html)).squish.truncate(400)
 
     kind = @post.number == 1 ? :new_thread : :new_post

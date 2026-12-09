@@ -33,13 +33,5 @@ class Forum::UnwatchToken
 
   def self.verifier = Rails.application.message_verifier(PURPOSE)
 
-  def watching_thread? = Forum::ThreadWatch.watching.exists?(user:, thread:)
   def watching_category? = category.present? && Forum::CategoryWatch.exists?(user:, category:)
-
-  # A muted thread stays quiet, even in a watched category.
-  def emailed_about_thread?
-    return true if watching_thread?
-
-    watching_category? && !Forum::ThreadWatch.exists?(user:, thread:, watching: false)
-  end
 end

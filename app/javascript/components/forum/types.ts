@@ -380,6 +380,8 @@ export interface ThreadsShowProps extends ForumPageProps {
   moderation: { categories: ForumCategory[]; postsToCheck: number[] } | null
   // Set for /forum/t/<slug>/<id>/<post number>.
   postNumber: number | null
+  // Set when the URL has a forum email's ?unwatch= token.
+  unwatch: ThreadUnwatch | null
   // Only sent to a partial reload that asks for it.
   replyDraft?: ForumDraft | null
 }
@@ -397,20 +399,14 @@ export interface PostsNewProps extends ForumPageProps {
   draft: ForumDraft | null
 }
 
-// What the page that a forum email's Unwatch link opens knows. It is null if
-// the link isn't valid.
-export interface ForumUnwatch {
-  token: string
-  thread: { id: number; slug: string; title: string }
-  // The category, if the email came from watching it.
-  category: { id: string; name: string } | null
-  isEmailedAboutThread: boolean
-  isWatchingThread: boolean
-  isWatchingCategory: boolean
-}
-
-export interface UnwatchesShowProps extends ForumPageProps {
-  unwatch: ForumUnwatch | null
-  // The communication preferences, which work without signing in.
-  preferencesUrl: string
-}
+// The category is set if the email came from a category the person still
+// watches. isViewer says whether the signed-in user is the person the email
+// went to.
+export type ThreadUnwatch =
+  | { isValid: false }
+  | {
+      isValid: true
+      token: string
+      category: { id: string; name: string } | null
+      isViewer: boolean
+    }

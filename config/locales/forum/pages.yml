@@ -21,9 +21,6 @@ en:
         locale_description: "Threads about %{language}, on Exercism's community forum. %{category_description}"
       new:
         heading: New thread
-      unwatches:
-        show:
-          heading: Forum emails
     posts:
       new:
         heading: Reply

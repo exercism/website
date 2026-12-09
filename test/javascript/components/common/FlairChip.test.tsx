@@ -23,6 +23,26 @@ test('shows the hover card on focus', async () => {
   )
 })
 
+test('shows how rare the flair is', async () => {
+  render(<FlairChip flair="top_oss_contributor" />)
+
+  userEvent.tab()
+
+  expect(await screen.findByRole('tooltip')).toHaveTextContent(
+    'Under 0.01% of Exercism users achieve this'
+  )
+})
+
+test('shows a rarity line of its own for a very rare flair', async () => {
+  render(<FlairChip flair="founder" />)
+
+  userEvent.tab()
+
+  expect(await screen.findByRole('tooltip')).toHaveTextContent(
+    "There's only two of these!"
+  )
+})
+
 test('shows the lifetime Insider card', async () => {
   render(<FlairChip flair="lifetime_insider" />)
 

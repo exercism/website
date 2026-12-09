@@ -1,17 +1,20 @@
 // namespace: components/common/FlairChip.tsx
 export default {
+  rarity: 'Under {{percentage}}% of Exercism users achieve this',
   flairs: {
     founder: {
       title: 'Exercism founder',
       description:
         'Co-founded Exercism and still helps build and run it every day.',
       fact: 'Here since the very first exercise',
+      rarity: "There's only two of these!",
     },
     staff: {
       title: 'Exercism staff',
       description:
         "Part of the small team that builds and runs Exercism. If something breaks, they're probably already on it.",
       fact: 'Waves hello from the Exercism team',
+      rarity: 'Under 8 people ever',
     },
     top_oss_contributor: {
       title: 'Open source contributor',
@@ -30,6 +33,7 @@ export default {
       description:
         'Keeps the forum friendly and safe. When a thread starts to sink, they throw it a lifebuoy.',
       fact: 'On duty to keep conversations kind',
+      rarity: 'A tiny handful of guardians',
     },
     lifetime_insider: {
       title: 'Lifetime insider',

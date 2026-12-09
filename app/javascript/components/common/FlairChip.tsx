@@ -50,6 +50,14 @@ const CARDS: Record<
   },
 }
 
+// Flairs missing from this list have their own rarity line in the locale file.
+const RARITY_PERCENTAGE: Partial<Record<Flair, string>> = {
+  top_oss_contributor: '0.01',
+  supermentor: '0.02',
+  lifetime_insider: '0.02',
+  insider: '0.05',
+}
+
 export function FlairChip({ flair }: { flair: Flair }): JSX.Element | null {
   const { t } = useAppTranslation('components/common/FlairChip.tsx')
   if (!(flair in FLAIR_ICONS)) return null
@@ -58,6 +66,11 @@ export function FlairChip({ flair }: { flair: Flair }): JSX.Element | null {
     <HoverCard
       {...CARDS[flair]}
       title={t(`flairs.${flair}.title`)}
+      subtitle={
+        flair in RARITY_PERCENTAGE
+          ? t('rarity', { percentage: RARITY_PERCENTAGE[flair] })
+          : t(`flairs.${flair}.rarity`)
+      }
       description={t(`flairs.${flair}.description`)}
       fact={t(`flairs.${flair}.fact`)}
     >

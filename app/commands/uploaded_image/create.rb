@@ -8,10 +8,10 @@
 class UploadedImage::Create
   include Mandate
 
-  initialize_with :user, :file, origin: nil
+  initialize_with :user, :file, origin: nil, discourse_id: nil
 
   def call
-    UploadedImage.create!(user:, origin:, file: svg? ? png_from_svg : file)
+    UploadedImage.create!(user:, origin:, discourse_id:, file: svg? ? png_from_svg : file)
   end
 
   private

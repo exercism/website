@@ -4,43 +4,43 @@ export default {
     founder: {
       title: 'Exercism founder',
       description:
-        'Katrina started Exercism in 2013 and Jeremy took over day-to-day leadership in 2018.',
+        'Katrina (@kytrinyx) created Exercism in 2013 and Jeremy (@iHiD) took over day-to-day leadership in 2018. They chose to make it a free nonprofit to help as many people as possible.',
       rarity: "There's only two of us!",
     },
     staff: {
       title: 'Exercism staff',
       description:
-        'In 13 years, Exercism has only had eight people working full time on it.',
-      rarity: "There's only three of us!",
+        "In 13 years, Exercism has only had eight people working full time on it. Right now, there's only three: Jeremy, Nicole and Aron.",
+      rarity: 'Please donate to help us!',
     },
     top_oss_contributor: {
       title: 'Top Contributor',
       description:
-        'A key contributor to the tooling and education content that powers Exercism.',
+        'A key contributor to the tooling and education content that powers Exercism. Without our top contributors, Exercism would be a naked shell!',
       rarity: 'Under 0.01% of Exercism users',
     },
     supermentor: {
       title: 'Supermentor',
       description:
-        'Has mentored lots of students and earned glowing feedback. The wisest owl in the forest.',
+        'One of our top mentors, helping hundreds of students with glowing feedback. Some supermentors are stern, some are easygoing, but all are wise and generous with their time!',
       rarity: 'Under 0.02% of Exercism users',
     },
     moderator: {
-      title: 'Forum moderator',
+      title: 'Moderator',
       description:
-        'Keeps the forum friendly and safe. When a thread starts to sink, they throw it a lifebuoy.',
+        'Keeps Exercism friendly and safe, keeping out the bots and the trolls and enforcing our Code of Conduct.',
       rarity: 'A tiny handful of guardians',
     },
     lifetime_insider: {
-      title: 'Lifetime insider',
+      title: 'Lifetime Insider',
       description:
-        'Supports Exercism for life. Their gem keeps sparkling, forever.',
+        "They've contributed through actions or donations to such an extent that they're now an Insider for life. Without them, Exercism simply wouldn't exist.",
       rarity: 'Under 0.02% of Exercism users',
     },
     insider: {
       title: 'Insider',
       description:
-        'Supports Exercism with a donation or a subscription, and gets early access to new features.',
+        'Our key supporters, keeping Exercism alive and kicking. They get some bonus features as a thank you!',
       rarity: 'Under 0.05% of Exercism users',
     },
   },

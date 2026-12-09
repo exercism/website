@@ -32,7 +32,7 @@ class UnsubscribeTest < ApplicationSystemTestCase
     use_capybara_host do
       sign_in!(user)
       visit unsubscribe_path(token: preferences.token, key: 'email_on_mentor_started_discussion_notification')
-      find_button(I18n.t('communication_preferences.email_on_mentor_started_discussion_notification')).click
+      find("button[role=switch][aria-labelledby=communication-preference-email_on_mentor_started_discussion_notification]").click
       assert_selector "button[role=switch][aria-checked=false]:not([disabled])"
     end
 

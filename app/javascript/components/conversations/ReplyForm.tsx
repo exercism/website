@@ -48,10 +48,11 @@ export function ReplyForm({
         disabled={isSending}
         onChange={setContent}
         onSubmit={reply}
+        rows={1}
       />
       {error ? <p className={styles.error}>{error}</p> : null}
       <div className={styles.actions}>
-        <button type="submit" className="btn-primary btn-m" disabled={!canSend}>
+        <button type="submit" className="btn-primary btn-s" disabled={!canSend}>
           {copy.send}
         </button>
         <span className={styles.hint}>{copy.sendHint}</span>

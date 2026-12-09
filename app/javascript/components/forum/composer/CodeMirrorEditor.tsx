@@ -54,6 +54,8 @@ export interface MarkdownEditorProps {
   onSubmit: () => void
   placeholder?: string
   autoFocus?: boolean
+  // What screen readers call the text box. Without it, the forum's own name.
+  label?: string
   // Puts the preview in the editor's box.
   preview: EditorPreview
 }
@@ -107,6 +109,7 @@ export default function CodeMirrorEditor({
   onSubmit,
   placeholder,
   autoFocus,
+  label,
   preview,
 }: MarkdownEditorProps) {
   const { t } = useAppTranslation(
@@ -316,7 +319,7 @@ export default function CodeMirrorEditor({
           EditorView.lineWrapping,
           placeholderExtension(placeholder ?? ''),
           EditorView.contentAttributes.of({
-            'aria-label': t('contentLabel'),
+            'aria-label': label ?? t('contentLabel'),
             'aria-multiline': 'true',
           }),
           EditorView.updateListener.of((update) => {

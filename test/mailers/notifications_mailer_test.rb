@@ -158,4 +158,30 @@ class NotificationsMailerTest < ActionMailer::TestCase
     assert_nil email["List-Unsubscribe"]
     assert_nil email["List-Unsubscribe-Post"]
   end
+
+  test "conversation_message" do
+    alice = create :user, handle: "handle-6b48cf20"
+    bob = create :user, handle: "handle-84a8e4a1"
+    conversation = create :conversation, users: [alice, bob]
+    message = create :conversation_message, conversation:, user: bob, content_markdown: "Hello **Alice**"
+    notification = create :conversation_message_notification, status: :email_only, user: alice,
+      params: { message_id: message.id, conversation_id: conversation.id, sender_handle: bob.handle }
+
+    email = NotificationsMailer.with(notification:).conversation_message
+    subject = "handle-84a8e4a1 sent you a message on Exercism"
+    assert_email(email, alice.email, subject, "conversation_message")
+    assert_includes email.html_part.body.to_s, "https://test.exercism.org/messages/#{conversation.id}"
+  end
+
+  test "conversation_message sends nothing once the message is deleted" do
+    alice = create :user
+    message = create :conversation_message
+    notification = create :conversation_message_notification, status: :email_only, user: alice,
+      params: { message_id: message.id, conversation_id: message.conversation_id, sender_handle: message.user.handle }
+    message.destroy!
+
+    assert_no_emails do
+      NotificationsMailer.with(notification:).conversation_message.deliver_now
+    end
+  end
 end

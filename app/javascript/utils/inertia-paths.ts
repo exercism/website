@@ -13,6 +13,7 @@ import i18nConfig from '../../../config/i18n.json'
 // Each entry matches a URL's pathname, without any locale prefix.
 export const INERTIA_PATHS: RegExp[] = [
   /^\/about$/,
+  /^\/messages(\/[^/]+)?$/,
   /^\/moderation\/(review\/(users|posts)|users|blocked_domains)$/,
   /^\/tracks\/[^/]+\/exercises\/[^/]+\/edit$/,
   /^\/forum(\/|$)/,

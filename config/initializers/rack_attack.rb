@@ -196,6 +196,8 @@ api_non_get_limit_proc = proc do |req|
   next 10 if req.patch? && req.routed_to == 'api/forum/threads/resolutions#update'
   next 30 if req.post? && req.routed_to == 'api/forum/posts/likes#create'
   next 30 if req.delete? && req.routed_to == 'api/forum/posts/likes#destroy'
+  # People in a conversation may send, edit or delete several messages in a row.
+  next 20 if req.routed_to.to_s.starts_with?('api/conversations')
 
   5
 end

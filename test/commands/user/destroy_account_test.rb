@@ -99,6 +99,21 @@ class User::DestroyAccountTest < ActiveSupport::TestCase
     assert_nil submission_representation.reload.mentor_id
   end
 
+  test "deletes the user's conversations for everyone in them" do
+    create :user, :ghost
+    user = create :user
+    other = create :user
+    conversation = create :conversation, users: [user, other]
+    create :conversation_message, conversation:, user: other
+    create :conversation_message, conversation:, user: user
+
+    User::DestroyAccount.(user)
+
+    refute Conversation.exists?(conversation.id)
+    assert_equal 0, Conversation::Message.count
+    assert other.reload
+  end
+
   # Each of these columns has a foreign key to users, so a row left behind
   # will stop the account from being deleted. When a new foreign key to users
   # is added, make User::DestroyAccount remove or reassign its rows, then add it here.
@@ -109,6 +124,8 @@ class User::DestroyAccountTest < ActiveSupport::TestCase
       community_stories.interviewer_id
       community_videos.author_id
       community_videos.submitted_by_id
+      conversation_messages.user_id
+      conversation_participants.user_id
       donations_payments.user_id
       donations_subscriptions.user_id
       exercise_approach_authorships.user_id

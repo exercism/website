@@ -237,6 +237,14 @@ namespace :api do
       end
     end
 
+    # Private messages: the search for people to message and the writes
+    # behind the messages pages (see ConversationsController).
+    resources :conversations, only: %i[create] do
+      get :recipients, on: :collection
+      resources :messages, only: %i[create update destroy], controller: "conversations/messages"
+      resource :mute, only: %i[create destroy], controller: "conversations/mutes"
+    end
+
     # The writes behind the moderation pages (see app/controllers/moderation).
     namespace :moderation do
       resources :items, only: [] do

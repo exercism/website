@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo } from 'react'
 import { TrackSelect, TrackLogo } from '@/components/common/TrackSelect'
 import type { ForumTrack } from '@/components/forum/types'
+import { useAppTranslation } from '@/i18n/useAppTranslation'
 import fields from './Fields.module.css'
 
 // An entry in the dropdown. "all" shows the all-tracks icon, "track" shows the
@@ -50,6 +51,7 @@ export function TrackPicker({
   current,
   dropUnlisted,
 }: TrackPickerProps) {
+  const { t } = useAppTranslation('components/forum/common/TrackPicker.tsx')
   const isListed = tracks?.some((t) => t.slug === value) ?? false
   const isDropped =
     dropUnlisted && value !== null && !isListed && (tracks?.length ?? 0) > 0
@@ -75,7 +77,7 @@ export function TrackPicker({
       })
     }
     if (value && !isListed) {
-      list.push(unlistedChoice(value, current))
+      list.push(unlistedChoice(value, current, t('noTrack')))
     }
     tracks?.forEach((t) =>
       list.push({
@@ -86,7 +88,7 @@ export function TrackPicker({
       })
     )
     return list
-  }, [tracks, anyLabel, generalLabel, value, isListed, current])
+  }, [tracks, anyLabel, generalLabel, value, isListed, current, t])
 
   const selected = choices.find((c) => c.slug === value) ?? choices[0]
 
@@ -106,9 +108,13 @@ export function TrackPicker({
 
 // The chosen track when it isn't in the list. The page's copy of the track
 // gives its title and icon, and otherwise the dropdown shows the slug.
-function unlistedChoice(value: string, current?: ForumTrack | null): Choice {
+function unlistedChoice(
+  value: string,
+  current: ForumTrack | null | undefined,
+  noTrackLabel: string
+): Choice {
   if (value === GENERAL) {
-    return { kind: 'plain', slug: value, title: 'No track', iconUrl: '' }
+    return { kind: 'plain', slug: value, title: noTrackLabel, iconUrl: '' }
   }
   if (current?.slug === value) {
     return { kind: 'track', ...current }

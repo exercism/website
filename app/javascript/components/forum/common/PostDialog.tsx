@@ -4,6 +4,7 @@ import { Modal } from '@/components/modals/Modal'
 import type { ForumPost } from '@/components/forum/types'
 import { excerptFromHtml } from '@/utils/forum/excerpt'
 import { userOrDeleted } from '@/utils/forum/users'
+import { useAppTranslation } from '@/i18n/useAppTranslation'
 import theme from '../layout/ForumTheme.module.css'
 import { RelativeTime } from './RelativeTime'
 import styles from './PostDialog.module.css'
@@ -36,6 +37,7 @@ export function PostDialog({
   button,
   onClose,
 }: PostDialogProps) {
+  const { t } = useAppTranslation('components/forum/common/PostDialog.tsx')
   const author = userOrDeleted(post.author)
 
   return (
@@ -52,7 +54,9 @@ export function PostDialog({
       <header className={styles.header}>
         <span className={`${styles.icon} ${styles[tone]}`}>{icon}</span>
         <div className={styles.titles}>
-          <p className={styles.eyebrow}>Post {post.number} in this thread</p>
+          <p className={styles.eyebrow}>
+            {t('postInThread', { number: post.number })}
+          </p>
           <h3 id="post-dialog-title" className={styles.title}>
             {title}
           </h3>
@@ -77,7 +81,7 @@ export function PostDialog({
           autoFocus
           onClick={onClose}
         >
-          Cancel
+          {t('cancel')}
         </button>
         {button}
       </div>

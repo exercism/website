@@ -1,5 +1,6 @@
 import React, { useEffect } from 'react'
 import { useTrackExercises } from '@/hooks/forum/use-track-exercises'
+import { useAppTranslation } from '@/i18n/useAppTranslation'
 import { ForumSelect, type SelectChoice } from './ForumSelect'
 
 interface ExerciseSelectProps {
@@ -24,11 +25,12 @@ export function ExerciseSelect({
   value,
   onChange,
   currentTitle,
-  noneLabel = 'No exercise',
+  noneLabel,
   ariaLabel,
   disabled,
   dropUnlisted,
 }: ExerciseSelectProps) {
+  const { t } = useAppTranslation('components/forum/common/ExerciseSelect.tsx')
   const exercises = useTrackExercises(trackSlug)
   const listed = exercises?.some((exercise) => exercise.slug === value)
 
@@ -43,7 +45,10 @@ export function ExerciseSelect({
   }, [isDropped])
 
   const choices: SelectChoice<string | null>[] = [
-    { value: null, label: trackSlug ? noneLabel : 'Choose a track first' },
+    {
+      value: null,
+      label: trackSlug ? noneLabel ?? t('noExercise') : t('chooseTrackFirst'),
+    },
   ]
   if (value && !listed) {
     choices.push({ value, label: currentTitle ?? value })

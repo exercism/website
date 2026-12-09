@@ -1,4 +1,5 @@
 class Tracks::MentorRequestsController < ApplicationController
+  include UseTrackExerciseSolutionConcern
   before_action :use_solution
 
   def new
@@ -33,13 +34,5 @@ class Tracks::MentorRequestsController < ApplicationController
     elsif @mentor_request.cancelled?
       # TODO: (Required) Handle cancelled requests
     end
-  end
-
-  private
-  def use_solution
-    @track = Track.find(params[:track_id])
-    @user_track = UserTrack.for(current_user, @track)
-    @exercise = @track.exercises.find(params[:exercise_id])
-    @solution = Solution.for(current_user, @exercise)
   end
 end

@@ -40,6 +40,7 @@ class UserTrack < ApplicationRecord
     inverse_of: :user_track
 
   delegate :num_concepts, to: :track
+  delegate :maintainer?, to: :user
   delegate :title, to: :track, prefix: true
 
   before_create do
@@ -124,6 +125,10 @@ class UserTrack < ApplicationRecord
       includes(:track)
   end
 
+  def exercise_accessible?(exercise)
+    !exercise.wip? || maintainer? || solutions.where(exercise:).exists?
+  end
+
   def course? = track.course? || (maintainer? && track.concept_exercises.exists?)
 
   def external? = false
@@ -199,13 +204,6 @@ class UserTrack < ApplicationRecord
     reload
     self.summary_key = nil
     @summary = nil
-  end
-
-  memoize
-  def maintainer?
-    return true if user.maintainer_admin?
-
-    user.maintainer? && user.github_team_memberships.where(team_name: track.github_team_name).exists?
   end
 
   def viewed_community_solution?(exercise) = viewed_community_solutions.where(exercise:).exists?

@@ -84,6 +84,19 @@ class Tracks::MentorRequestsControllerTest < ActionDispatch::IntegrationTest
     assert_redirected_to no_slots_remaining_track_exercise_mentor_request_url(track, exercise)
   end
 
+  test "new: 404s for a wip exercise without a solution" do
+    user = create :user
+    track = create :track
+    create(:user_track, user:, track:)
+    exercise = create(:practice_exercise, track:, status: :wip)
+
+    sign_in!(user)
+
+    get new_track_exercise_mentor_request_url(track, exercise)
+
+    assert_rendered_404
+  end
+
   test "redirects fullfiled requests" do
     user = create :user
     track = create :track

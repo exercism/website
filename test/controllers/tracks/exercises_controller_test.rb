@@ -86,6 +86,86 @@ class Tracks::ExercisesControllerTest < ActionDispatch::IntegrationTest
     assert_template "tracks/exercises/show"
   end
 
+  test "show: 404s for a wip exercise when signed out" do
+    exercise = create :practice_exercise, status: :wip
+
+    get track_exercise_url(exercise.track, exercise)
+
+    assert_rendered_404
+  end
+
+  test "show: 404s for a wip exercise when signed in" do
+    user = create :user
+    exercise = create :practice_exercise, status: :wip
+    create :user_track, user:, track: exercise.track
+
+    sign_in!(user)
+
+    get track_exercise_url(exercise.track, exercise)
+
+    assert_rendered_404
+  end
+
+  test "show: renders a wip exercise for a maintainer outside the track's team" do
+    user = create :user, :maintainer, uid: '264713'
+    exercise = create :practice_exercise, status: :wip
+    create :user_track, user:, track: exercise.track
+
+    sign_in!(user)
+
+    get track_exercise_url(exercise.track, exercise)
+
+    assert_template "tracks/exercises/show"
+  end
+
+  test "edit: starts a wip exercise for a maintainer outside the track's team" do
+    user = create :user, :maintainer, uid: '264713'
+    exercise = create :practice_exercise, status: :wip
+    create :user_track, user:, track: exercise.track
+    hello_world = create :hello_world_exercise, track: exercise.track
+    create :practice_solution, :completed, user:, exercise: hello_world
+
+    sign_in!(user)
+
+    get edit_track_exercise_url(exercise.track, exercise)
+
+    assert_response :ok
+    assert Solution.for(user, exercise)
+  end
+
+  test "show: renders a wip exercise for a student with a solution" do
+    user = create :user
+    exercise = create :practice_exercise, status: :wip
+    create :user_track, user:, track: exercise.track
+    create(:practice_solution, user:, exercise:)
+
+    sign_in!(user)
+
+    get track_exercise_url(exercise.track, exercise)
+
+    assert_template "tracks/exercises/show"
+  end
+
+  test "tooltip: 404s for a wip exercise when signed out" do
+    exercise = create :practice_exercise, status: :wip
+
+    get tooltip_track_exercise_url(exercise.track, exercise)
+
+    assert_response :not_found
+  end
+
+  test "edit: 404s for a wip exercise when signed in" do
+    user = create :user
+    exercise = create :practice_exercise, status: :wip
+    create :user_track, user:, track: exercise.track
+
+    sign_in!(user)
+
+    get edit_track_exercise_url(exercise.track, exercise)
+
+    assert_rendered_404
+  end
+
   test "concept/show: renders correctly for external" do
     exercise = create :concept_exercise
 

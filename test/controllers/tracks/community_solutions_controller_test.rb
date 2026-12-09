@@ -71,6 +71,22 @@ class Tracks::CommunitySolutionsControllerTest < ActionDispatch::IntegrationTest
     assert_response :ok
   end
 
+  test "show: 404s for a published solution on a wip exercise when signed out" do
+    exercise = create :practice_exercise, status: :wip
+    solution = create(:practice_solution, :published, exercise:)
+    get track_exercise_solution_url(exercise.track, exercise, solution.user)
+
+    assert_rendered_404
+  end
+
+  test "index: 404s for a wip exercise when signed out" do
+    exercise = create :practice_exercise, status: :wip
+
+    get track_exercise_solutions_url(exercise.track, exercise)
+
+    assert_rendered_404
+  end
+
   test "show: 200s for published solution with uuid" do
     exercise = create :practice_exercise
     solution = create(:practice_solution, :published, exercise:)

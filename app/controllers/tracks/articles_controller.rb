@@ -25,16 +25,6 @@ class Tracks::ArticlesController < ApplicationController
   # See Exercise::InvalidateCloudflareCache.
   def cache_public_page! = cache_public_action!(edge_ttl: 1.day)
 
-  def use_solution
-    @track = Track.find(params[:track_id])
-    @user_track = UserTrack.for(current_user, @track)
-    @exercise = @track.exercises.find(params[:exercise_id])
-    @solution = Solution.for(current_user, @exercise)
-    render_404 unless @track.accessible_by?(current_user)
-  rescue ActiveRecord::RecordNotFound
-    render_404
-  end
-
   def use_article
     @article = @exercise.articles.find(params[:id])
   rescue ActiveRecord::RecordNotFound

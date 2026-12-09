@@ -58,6 +58,8 @@ class UserTrack
       exercises.where(status: %i[active beta])
     end
 
+    def exercise_accessible?(exercise) = !exercise.wip?
+
     #######################
     # Non-summary methods #
     #######################

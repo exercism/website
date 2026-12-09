@@ -20,6 +20,16 @@ class Tracks::ApproachesControllerTest < ActionDispatch::IntegrationTest
     assert_template "tracks/approaches/show"
   end
 
+  test "show: 404s for a wip exercise when signed out" do
+    track = create :track
+    exercise = create(:practice_exercise, track:, status: :wip)
+    approach = create(:exercise_approach, exercise:)
+
+    get track_exercise_approach_url(track, exercise, approach)
+
+    assert_rendered_404
+  end
+
   test "show: redirects when exercise is hello-world" do
     track = create :track
     exercise = create(:hello_world_exercise, track:)

@@ -96,8 +96,7 @@ export function ThreadView({
 }
 
 function hiddenPostName(post: ForumPost): string {
-  if (post.isFlagged) return 'a post being checked'
-  if (post.isBeingChecked) return 'a post pending moderation'
+  if (post.isBeingChecked) return 'a post being checked'
 
   return 'a deleted post'
 }

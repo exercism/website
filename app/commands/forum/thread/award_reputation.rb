@@ -10,24 +10,13 @@ class Forum::Thread::AwardReputation
   initialize_with :thread
 
   def call
-    return unless claim!
-
-    award_tokens_or_release!
+    award_tokens!
+    thread.update_column(:reputation_awarded, true)
+  rescue Jev::Ask::Unavailable
+    # The flag stays false, so the next run tries again.
   end
 
   private
-  # A new post or a change of answer while Jev is scoring clears the flag
-  # again, so the thread is scored again on the next run. If the award stops
-  # part way, the thread goes back to waiting for the next run too.
-  def award_tokens_or_release!
-    award_tokens!
-    awarded = true
-  rescue Jev::Ask::Unavailable
-    nil
-  ensure
-    release! unless awarded
-  end
-
   def award_tokens!
     Forum::Thread::DetermineHelpLevels.(thread).each do |user, level|
       token = User::ReputationToken::Create.(user, :forum_help, thread:, level:)
@@ -42,8 +31,4 @@ class Forum::Thread::AwardReputation
     token.update!(level:)
     User::ReputationPeriod::MarkForToken.(token)
   end
-
-  # Only one run can claim a thread, so two runs never score the same thread at once.
-  def claim! = Forum::Thread.where(id: thread.id, reputation_awarded: false).update_all(reputation_awarded: true) == 1
-  def release! = Forum::Thread.where(id: thread.id).update_all(reputation_awarded: false)
 end

@@ -51,35 +51,12 @@ class Forum::Thread::AwardReputationTest < ActiveSupport::TestCase
     assert_nil token_for(helper)
   end
 
-  test "leaves the thread waiting and raises if anything else fails" do
+  test "raises if anything else fails" do
     thread, = thread_with_helpers(1)
     Forum::Thread::DetermineHelpLevels.expects(:call).raises(RuntimeError)
 
     assert_raises(RuntimeError) { Forum::Thread::AwardReputation.(thread) }
     refute thread.reload.reputation_awarded?
-  end
-
-  test "skips a thread that is already awarded" do
-    thread, = thread_with_helpers(1)
-    thread.update!(reputation_awarded: true)
-    Forum::Thread::DetermineHelpLevels.expects(:call).never
-
-    Forum::Thread::AwardReputation.(thread)
-
-    assert thread.reload.reputation_awarded?
-  end
-
-  test "a post written while Jev scores the thread leaves it waiting for the next run" do
-    thread, helper = thread_with_helpers(1)
-    Forum::Thread::DetermineHelpLevels.expects(:call).with do
-      Forum::Post::Create.(thread, create(:user), "One more thing")
-      true
-    end.returns({ helper => :positive })
-
-    Forum::Thread::AwardReputation.(thread)
-
-    refute thread.reload.reputation_awarded?
-    assert_equal :positive, token_for(helper).level
   end
 
   private

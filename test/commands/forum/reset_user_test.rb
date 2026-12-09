@@ -68,14 +68,14 @@ class Forum::ResetUserTest < ActiveSupport::TestCase
     Forum::Category::Watch.(category, @user)
     Forum::Category::Watch.(category, @other)
     @draft = create :forum_draft, user: @user
-    @upload = Forum::Upload::Create.(@user, image_file)
+    @upload = UploadedImage::Create.(@user, image_file)
     @blob = @upload.file.blob
 
     # An upload shown by one of the user's posts, and one shown only by their draft.
-    @shown_upload = Forum::Upload::Create.(@user, image_file)
-    Forum::UploadReference.create!(upload: @shown_upload, post: @own_reply)
-    @drafted_upload = Forum::Upload::Create.(@user, image_file)
-    Forum::UploadReference.create!(upload: @drafted_upload, draft: @draft)
+    @shown_upload = UploadedImage::Create.(@user, image_file)
+    UploadedImage::Reference.create!(uploaded_image: @shown_upload, referencer: @own_reply)
+    @drafted_upload = UploadedImage::Create.(@user, image_file)
+    UploadedImage::Reference.create!(uploaded_image: @drafted_upload, referencer: @draft)
   end
 
   def assert_forum_reset!
@@ -107,11 +107,12 @@ class Forum::ResetUserTest < ActiveSupport::TestCase
     refute Forum::ThreadWatch.where(user_id: @user.id).exists?
     assert_equal [@other.id], Forum::CategoryWatch.pluck(:user_id)
     refute Forum::Draft.where(user_id: @user.id).exists?
+    refute UploadedImage::Reference.where(referencer: @draft).exists?
 
     assert_equal @ghost.id, @shown_upload.reload.user_id
-    assert_equal [@shown_upload.id], Forum::Upload.where(user_id: @ghost.id).pluck(:id)
-    refute Forum::Upload.exists?(@upload.id)
-    refute Forum::Upload.exists?(@drafted_upload.id)
+    assert_equal [@shown_upload.id], UploadedImage.where(user_id: @ghost.id).pluck(:id)
+    refute UploadedImage.exists?(@upload.id)
+    refute UploadedImage.exists?(@drafted_upload.id)
     perform_enqueued_jobs(only: ActiveStorage::PurgeJob)
     refute ActiveStorage::Blob.exists?(@blob.id)
     refute ActiveStorage::Blob.exists?(@drafted_upload.file.blob.id)

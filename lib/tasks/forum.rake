@@ -21,11 +21,4 @@ namespace :forum do
     end
     puts "Re-rendered #{count} posts."
   end
-
-  desc "Record which uploads each forum post and draft shows. Uploads that nothing shows are deleted a day later."
-  task update_upload_references: :environment do
-    Forum::Post.find_each(&:update_upload_references)
-    Forum::Draft.find_each(&:update_upload_references)
-    puts "Recorded the uploads of #{Forum::Post.count} posts and #{Forum::Draft.count} drafts."
-  end
 end

@@ -1,5 +1,6 @@
 class Forum::Post < ApplicationRecord
   include Moderatable
+  include UsesUploadedImages
 
   PER_PAGE = 20
   MAX_LENGTH = 100_000
@@ -19,7 +20,6 @@ class Forum::Post < ApplicationRecord
 
   has_many :revisions, -> { order(:number) }, class_name: "Forum::PostRevision", inverse_of: :post, dependent: :destroy
   has_many :likes, class_name: "Forum::Like", dependent: :destroy
-  has_many :upload_references, class_name: "Forum::UploadReference", inverse_of: :post, dependent: :delete_all
 
   # A deleted reply stays in its place as a placeholder, as on Discourse. Only
   # moderators can see what it said. Its number stays taken, so links still work.
@@ -70,12 +70,12 @@ class Forum::Post < ApplicationRecord
   validates :content_markdown, presence: true, length: { maximum: MAX_LENGTH }
 
   before_save :render_content_html, if: :content_markdown_changed?
-  after_save :update_upload_references, if: :saved_change_to_content_markdown?
+  uploaded_images_in :content_markdown
 
   # Used by forum:rerender_posts. It leaves updated_at alone, so the post doesn't look edited.
   def render_content_html! = update_column(:content_html, Forum::Post::RenderMarkdown.(content_markdown))
 
-  # Copies the images from other sites into our uploads, in a job (see
+  # Copies the images from other sites into our uploaded images, in a job (see
   # Forum::Post::CopyRemoteImages). A post with no image syntax skips the job.
   def copy_remote_images_later
     return unless content_markdown.match?(/!\[|<img/i)
@@ -83,11 +83,9 @@ class Forum::Post < ApplicationRecord
     Forum::Post::CopyRemoteImages.defer(self)
   end
 
-  # Records the uploads the post shows. Its revisions count too, so an image
-  # edited out of a post still shows in its edit history.
-  def update_upload_references
-    Forum::Upload::UpdateReferences.(self, [content_markdown, *revisions.pluck(:content_markdown)].join("\n"))
-  end
+  # The post's revisions count too, so an image edited out of a post still
+  # shows in its edit history.
+  def uploaded_images_markdown = [content_markdown, *revisions.pluck(:content_markdown)].join("\n")
 
   def deleted? = deleted_at.present?
   def author?(user) = user.present? && user.id == user_id

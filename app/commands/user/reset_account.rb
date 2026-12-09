@@ -15,6 +15,7 @@ class User::ResetAccount
     reset_mentoring!
     reset_forum!
     reset_associations!
+    reset_uploaded_images!
     reset_badges!
     reassign_to_ghost!
 
@@ -65,6 +66,10 @@ class User::ResetAccount
   end
 
   def reset_forum! = Forum::ResetUser.(user)
+
+  # This comes after the forum and conversations, so that images that only
+  # their drafts and deleted messages showed are destroyed.
+  def reset_uploaded_images! = UploadedImage::ResetUser.(user)
 
   def reassign_to_ghost!
     user.problem_reports.update_all(user_id: User::GHOST_USER_ID)

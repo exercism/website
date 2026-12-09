@@ -50,24 +50,28 @@ class ForumDevSeed
   def user(handle) = users.fetch(handle)
 
   def clear!
+    forum_image_references = UploadedImage::Reference.where(referencer_type: [Forum::Post.name, Forum::Draft.name])
+    forum_image_ids = forum_image_references.pluck(:uploaded_image_id)
+    forum_image_references.delete_all
     Forum::Thread.update_all(resolution_post_id: nil, resolution_marked_by_id: nil)
     [Forum::ThreadAnonymousView, Forum::ThreadReading, Forum::ThreadWatch, Forum::CategoryWatch, Forum::Like, Forum::PostRevision, Forum::Draft].each(&:delete_all)
     Forum::Post.update_all(reply_to_post_id: nil)
     Forum::Post.delete_all
     Forum::Thread.delete_all
-    Forum::Upload.find_each { |u| u.file.purge && u.destroy }
+    # Images that something outside the forum shows, such as a message, stay.
+    UploadedImage.where(id: forum_image_ids).where.missing(:references).find_each { |image| image.file.purge && image.destroy }
   end
 
   # A category from its path, such as "support/account".
   def category(path) = Forum::Category.from_path(path) || raise("forum:seed_dev has no category #{path}")
 
   def create_threads!
-    upload = Forum::Upload.create!(
+    image = UploadedImage.create!(
       user: user("alice"),
       file: { io: File.open(Rails.root.join("app", "images", "favicon.png")), filename: "test-output.png", content_type: "image/png" }
     )
 
-    threads = thread_specs(upload.url)
+    threads = thread_specs(image.url)
     threads.each_with_index do |spec, idx|
       # Spread the threads over the last six weeks, oldest first, so that the
       # most recent few count as "new". The newest starts two days ago, so its

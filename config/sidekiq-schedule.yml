@@ -42,9 +42,9 @@ mark_outdated_reputation_year_periods:
   args: ["year"]
 
 # 3:15am every day
-delete_abandoned_forum_uploads:
+delete_abandoned_uploaded_images:
   cron: "15 3 * * *"
-  class: "DeleteAbandonedForumUploadsJob"
+  class: "DeleteAbandonedUploadedImagesJob"
   queue: dribble
 
 delete_expired_forum_anonymous_views:

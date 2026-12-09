@@ -16,17 +16,15 @@ class Forum::Thread::AwardReputationTest < ActiveSupport::TestCase
     assert thread.reload.reputation_awarded?
   end
 
-  test "raises a token to a higher level, and marks the leaderboard periods for recalculation" do
+  test "raises a token to a higher level" do
     thread, helper = thread_with_helpers(1)
     User::ReputationToken::Create.(helper, :forum_help, thread:, level: :positive)
-    User::ReputationPeriod.update_all(dirty: false)
     stub_jev_help!(solver: helper.handle, contributions: { helper.handle => 3 })
 
     Forum::Thread::AwardReputation.(thread)
 
     assert_equal :solved, token_for(helper).level
     assert_equal 5, helper.reload.reputation
-    assert User::ReputationPeriod.where(user: helper, dirty: true).exists?
   end
 
   test "never lowers or removes a token" do

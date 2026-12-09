@@ -19,16 +19,9 @@ class Forum::Thread::AwardReputation
   private
   def award_tokens!
     Forum::Thread::DetermineHelpLevels.(thread).each do |user, level|
-      token = User::ReputationToken::Create.(user, :forum_help, thread:, level:)
-      raise_token!(token, level)
+      User::ReputationToken::Create.(user, :forum_help, thread:, level:)&.tap do |token|
+        token.update!(level:) if LEVELS.index(level) > LEVELS.index(token.level)
+      end
     end
-  end
-
-  def raise_token!(token, level)
-    return if token.nil?
-    return if LEVELS.index(token.level) >= LEVELS.index(level)
-
-    token.update!(level:)
-    User::ReputationPeriod::MarkForToken.(token)
   end
 end

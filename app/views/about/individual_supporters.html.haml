@@ -27,9 +27,9 @@
     .donors.grid.grid-cols-1.md:grid-cols-2.lg:grid-cols-3.gap-20.mb-20
       - @supporting_users.each do |user|
         .donor.flex
-          = image_tag user.avatar_url, alt: t('.donor.avatar_alt', name: user.name)
+          = avatar(user, alt: t('.donor.avatar_alt', name: user.name))
           .text
-            .name.text-h5.mb-2= render ViewComponents::HandleWithFlair.new(user.name, user.flair, size: :medium)
+            .name.text-h5.mb-2= user.name
             .when.text-textColor6= t('.donor.first_supported', time_ago: time_ago_in_words(user.first_donated_at))
 
     = paginate @supporting_users

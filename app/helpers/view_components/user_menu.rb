@@ -74,10 +74,7 @@ module ViewComponents
             tag.div(class: 'name') do
               safe_join([current_user.name, icon('external-link', I18n.t("components.user_menu.open_public_profile"))])
             end +
-              tag.div(class: "handle flex") do
-                tag.span("@") + render(ViewComponents::HandleWithFlair.new(current_user.handle, current_user.flair,
-                  size: :small)).html_safe
-              end
+              tag.div("@#{current_user.handle}", class: "handle")
           end
       end
     end

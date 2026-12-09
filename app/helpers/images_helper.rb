@@ -1,34 +1,48 @@
 module ImagesHelper
-  def bg_img(src, alt, css_class: 'c-bg-img', extra_css_class: nil)
-    tag.div(
-      class: [css_class, extra_css_class].compact.join(" "),
-      style: "background-image:url(\"#{src}\")"
-    ) do
-      image_tag(src, alt: alt.to_s, class: "sr-only")
-    end
-  end
+  # ViewComponents::Profile::FlairTag and the React UserAvatar use the same icons.
+  FLAIR_ICONS = JSON.parse(Rails.root.join("config", "flairs.json").read).symbolize_keys.freeze
 
   def avatar(user, alt: nil, css_class: 'c-avatar', extra_css_class: nil)
-    bg_img(
-      user.avatar_url,
-      alt || I18n.t("helpers.images.avatar_alt", handle: user.handle),
-      css_class:,
-      extra_css_class:
-    )
+    tag.div(
+      class: [css_class, extra_css_class, avatar_flair_class(user)].compact.join(" "),
+      style: "background-image:url(\"#{user.avatar_url}\")"
+    ) do
+      safe_join([
+                  image_tag(user.avatar_url, alt: (alt || I18n.t("helpers.images.avatar_alt", handle: user.handle)).to_s,
+                    class: "sr-only"),
+                  avatar_flair(user)
+                ])
+    end
   end
 
   def avatar_link(user, css_class: nil, **kwargs)
     link_to(
       profile_path(user),
       kwargs.merge(
-        class: ['c-avatar', css_class].compact.join(" "),
+        class: ['c-avatar', css_class, avatar_flair_class(user)].compact.join(" "),
         style: "background-image:url(\"#{user.avatar_url}\")",
         "aria-title": I18n.t("helpers.images.profile_link_title", handle: user.handle)
       )
     ) do
-      image_tag(user.avatar_url, alt: I18n.t("helpers.images.avatar_alt", handle: user.handle), class: "sr-only")
+      safe_join([
+                  image_tag(user.avatar_url, alt: I18n.t("helpers.images.avatar_alt", handle: user.handle), class: "sr-only"),
+                  avatar_flair(user)
+                ])
     end
   end
+
+  # The badge on the avatar's edge that shows the user's flair.
+  # CSS hides it on avatars under 32px and in rows of overlapping faces.
+  def avatar_flair(user)
+    return if user.flair.blank?
+
+    title = I18n.t("helpers.images.flair.#{user.flair}")
+    tag.span(class: "c-avatar-flair") do
+      icon(FLAIR_ICONS[user.flair], I18n.t("helpers.images.flair.alt", title:), title:)
+    end
+  end
+
+  def avatar_flair_class(user) = ("has-avatar-flair" if user.flair.present?)
 
   def key_feature_icon_url(feature)
     "#{Exercism.config.website_icons_host}/key-features/#{feature}.svg"

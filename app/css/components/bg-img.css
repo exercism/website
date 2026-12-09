@@ -13,3 +13,31 @@
 .c-react-wrapper-user-identity-avatar {
     @apply flex-shrink-0;
 }
+
+.has-avatar-flair {
+    @apply relative;
+    container: avatar / inline-size;
+}
+
+/* The flair badge sits inside the avatar's bottom corner, over its edge. */
+.c-avatar-flair {
+    @apply absolute bottom-0 end-0 flex items-center justify-center rounded-circle;
+    width: 36%;
+    height: 36%;
+    max-width: 40px;
+    max-height: 40px;
+    background-color: var(--backgroundColorA);
+    box-shadow: 0 1px 3px rgb(0 0 0 / 0.25);
+
+    & img {
+        width: 70%;
+        height: 70%;
+    }
+}
+
+/* A badge on a small avatar is too small to read. */
+@container avatar (width < 32px) {
+    .c-avatar-flair {
+        display: none;
+    }
+}

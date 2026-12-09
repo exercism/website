@@ -625,7 +625,6 @@
   "test/helpers/time_helper_test.rb": 0.01,
   "test/helpers/view_components/admin/nav_test.rb": 1.01,
   "test/helpers/view_components/community/stories/video_length_test.rb": 0.36,
-  "test/helpers/view_components/handle_with_flair_test.rb": 0.01,
   "test/helpers/view_components/mentor/header_test.rb": 0.57,
   "test/helpers/view_components/partner/advert_test.rb": 0.08,
   "test/helpers/view_components/profile/header_test.rb": 0.63,

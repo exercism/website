@@ -4,7 +4,7 @@
       = avatar(user)
       .info
         .heading
-          %h1= render ViewComponents::HandleWithFlair.new(user.handle, user.flair, size: :xlarge)
+          %h1= user.handle
           = render ReactComponents::UserIdentity::Reputation.new(user.handle, type: :primary)
           .tracks
             - top_three_tracks.each do |track|

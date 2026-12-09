@@ -1,7 +1,7 @@
 module ViewComponents
   module Profile
     # The pill on a profile (and its share image) that names the user's flair.
-    # It uses the same icon as ViewComponents::HandleWithFlair.
+    # It uses the same icon as the flair badge on the user's avatar.
     class FlairTag < ViewComponent
       initialize_with :flair
 
@@ -15,7 +15,7 @@ module ViewComponents
 
         tag.div(class: "tag #{flair}") do
           safe_join([
-                      graphical_icon(ViewComponents::HandleWithFlair::ICONS[flair.to_sym]),
+                      graphical_icon(ImagesHelper::FLAIR_ICONS[flair.to_sym]),
                       tag.div(self.class.title(flair), class: "title")
                     ])
         end

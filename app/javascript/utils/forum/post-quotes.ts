@@ -1,6 +1,8 @@
+import i18n from '@/i18n/i18n'
 import { jumpToPost } from './jump-to-post'
 
-// What buildQuote writes above a quote.
+// What buildQuote writes above a quote. It is part of the post, so it stays in
+// English whatever the reader's language.
 const ATTRIBUTION = /^@([\w-]+) wrote:$/
 // How much of a quote has to be in a post for the post to be its source.
 const MATCH_LENGTH = 40
@@ -89,14 +91,21 @@ function buildHead(
     image.className = classes.quoteAvatar
     head.append(image)
   }
-  head.append(textElement(`${handle}:`))
+  head.append(
+    textElement(i18n.t('utils/forum/post-quotes.ts:quoteHead', { handle }))
+  )
 
   if (source) {
     head.setAttribute('type', 'button')
-    head.title = `Go to ${handle}'s post`
+    head.title = i18n.t('utils/forum/post-quotes.ts:goToPost', { handle })
     block.dataset.quotePost = source.dataset.postNumber
     if (source.dataset.postAnswer) {
-      head.append(textElement('✓ Answer', classes.quoteAnswer))
+      head.append(
+        textElement(
+          i18n.t('utils/forum/post-quotes.ts:answer'),
+          classes.quoteAnswer
+        )
+      )
     }
     const arrow = textElement('↑', classes.quoteArrow)
     arrow.setAttribute('aria-hidden', 'true')

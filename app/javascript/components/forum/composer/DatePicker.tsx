@@ -5,6 +5,7 @@ import {
   localDateValue,
   localTimeValue,
 } from '@/utils/forum/local-time'
+import { useAppTranslation } from '@/i18n/useAppTranslation'
 import styles from './DatePicker.module.css'
 
 interface DatePickerProps {
@@ -18,6 +19,7 @@ interface DatePickerProps {
 // time zone. Clearing the time inserts the date alone. It sits inside the
 // composer's form, so it can't be a form itself: its submit would post the reply.
 export function DatePicker({ onInsert, onClose }: DatePickerProps) {
+  const { t } = useAppTranslation('components/forum/composer/DatePicker.tsx')
   const ref = useRef<HTMLDivElement>(null)
   const [timeZone] = useState(browserTimeZone)
   const [now] = useState(() => new Date())
@@ -67,11 +69,11 @@ export function DatePicker({ onInsert, onClose }: DatePickerProps) {
           insert()
         }
       }}
-      aria-label="Insert a date"
+      aria-label={t('insertDate')}
     >
       <div className={styles.fields}>
         <label className={styles.field}>
-          <span>Date</span>
+          <span>{t('date')}</span>
           <input
             type="date"
             value={date}
@@ -81,7 +83,7 @@ export function DatePicker({ onInsert, onClose }: DatePickerProps) {
           />
         </label>
         <label className={styles.field}>
-          <span>Time (optional)</span>
+          <span>{t('timeOptional')}</span>
           <input
             type="time"
             value={time}
@@ -89,15 +91,13 @@ export function DatePicker({ onInsert, onClose }: DatePickerProps) {
           />
         </label>
       </div>
-      <p className={styles.hint}>
-        In your time zone ({timeZone}). Readers see it in theirs.
-      </p>
+      <p className={styles.hint}>{t('timeZoneHint', { timeZone })}</p>
       <div className={styles.buttons}>
         <button type="button" className="btn-default btn-xs" onClick={onClose}>
-          Cancel
+          {t('cancel')}
         </button>
         <button type="button" className="btn-primary btn-xs" onClick={insert}>
-          Insert
+          {t('insert')}
         </button>
       </div>
     </div>

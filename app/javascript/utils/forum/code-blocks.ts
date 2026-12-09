@@ -1,3 +1,4 @@
+import i18n from '@/i18n/i18n'
 import { copyToClipboard } from '@/utils/copyToClipboard'
 
 export type CodeBlockClasses = Record<
@@ -7,7 +8,8 @@ export type CodeBlockClasses = Record<
 
 const COPIED_MS = 1600
 
-// Languages whose name isn't their code with a capital letter.
+// Languages whose name isn't their code with a capital letter. Plain text
+// gets its name from the translations.
 const LANGUAGE_NAMES: Record<string, string> = {
   bash: 'Shell',
   cpp: 'C++',
@@ -22,7 +24,6 @@ const LANGUAGE_NAMES: Record<string, string> = {
   md: 'Markdown',
   objectivec: 'Objective-C',
   php: 'PHP',
-  plaintext: 'Text',
   py: 'Python',
   rb: 'Ruby',
   rs: 'Rust',
@@ -54,6 +55,7 @@ const COPY_ICONS =
  * gets no bar.
  */
 export function addCodeHeads(html: string, classes: CodeBlockClasses): string {
+  const copyCode = i18n.t('utils/forum/code-blocks.ts:copyCode')
   return html.replace(/<pre[^>]*>[\s\S]*?<\/pre>/g, (pre) => {
     // Display math (utils/forum/math.ts) is drawn in its place.
     if (pre.startsWith('<pre data-math=')) {
@@ -62,9 +64,13 @@ export function addCodeHeads(html: string, classes: CodeBlockClasses): string {
     const language = pre.match(/^<pre[^>]*>\s*<code[^>]*language-([\w+#.-]+)/)
     return (
       `<div class="${classes.codeBlock}"><div class="${classes.codeHead}">` +
-      `<span>${language ? languageName(language[1]) : 'Code'}</span>` +
-      `<button type="button" class="${classes.codeCopy}" data-copy-code title="Copy code">` +
-      `${COPY_ICONS}<span class="sr-only" role="status">Copy code</span></button></div>${pre}</div>`
+      `<span>${
+        language
+          ? languageName(language[1])
+          : i18n.t('utils/forum/code-blocks.ts:code')
+      }</span>` +
+      `<button type="button" class="${classes.codeCopy}" data-copy-code title="${copyCode}">` +
+      `${COPY_ICONS}<span class="sr-only" role="status">${copyCode}</span></button></div>${pre}</div>`
     )
   })
 }
@@ -82,15 +88,18 @@ export function handleCodeCopyClick(
     return
   }
   copyToClipboard(code.replace(/\n$/, ''))
-  label.textContent = 'Copied!'
+  label.textContent = i18n.t('utils/forum/code-blocks.ts:copied')
   button.classList.add(classes.codeCopied)
   setTimeout(() => {
-    label.textContent = 'Copy code'
+    label.textContent = i18n.t('utils/forum/code-blocks.ts:copyCode')
     button.classList.remove(classes.codeCopied)
   }, COPIED_MS)
 }
 
 function languageName(language: string): string {
   const key = language.toLowerCase()
+  if (key === 'plaintext') {
+    return i18n.t('utils/forum/code-blocks.ts:plainText')
+  }
   return LANGUAGE_NAMES[key] ?? key.charAt(0).toUpperCase() + key.slice(1)
 }

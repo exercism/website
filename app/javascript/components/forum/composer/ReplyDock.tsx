@@ -10,6 +10,7 @@ import {
   type ReplyDockTarget,
 } from '@/hooks/forum/use-reply-dock'
 import { useDragResize } from '@/hooks/forum/use-drag-resize'
+import { useAppTranslation } from '@/i18n/useAppTranslation'
 import { LoadingSpinner } from '../common/LoadingSpinner'
 import { Composer } from './Composer'
 import type { ComposerTarget } from './composer-target'
@@ -25,6 +26,7 @@ const KEYBOARD_STEP = 40
  * the dock sits at the end of the page, so the last post can scroll above it.
  */
 export function ReplyDock() {
+  const { t } = useAppTranslation('components/forum/composer/ReplyDock.tsx')
   const target = useReplyDock((state) => state.target)
   const draft = useReplyDock((state) => state.draft)
   const quote = useReplyDock((state) => state.quote)
@@ -88,13 +90,13 @@ export function ReplyDock() {
       <section
         className={styles.dock}
         style={heightStyle}
-        aria-label={target.edit ? 'Edit post' : 'Reply composer'}
+        aria-label={target.edit ? t('editLabel') : t('replyLabel')}
       >
         <div
           className={styles.handle}
           role="separator"
           aria-orientation="horizontal"
-          aria-label="Resize the composer"
+          aria-label={t('resize')}
           aria-valuenow={Math.round(height)}
           tabIndex={0}
           {...drag}
@@ -103,7 +105,7 @@ export function ReplyDock() {
         </div>
         <div className={styles.body}>
           {draft === undefined ? (
-            <LoadingSpinner label="Loading draft" />
+            <LoadingSpinner label={t('loadingDraft')} />
           ) : (
             <Composer
               key={target.edit ? `edit-${target.edit.id}` : target.thread.id}

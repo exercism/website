@@ -1,5 +1,6 @@
 import { router } from '@inertiajs/react'
 import { create } from 'zustand'
+import i18n from '@/i18n/i18n'
 import type {
   ForumDraft,
   ForumThreadRef,
@@ -91,7 +92,7 @@ export function openReplyDock(
 export function confirmLosingEdit(): boolean {
   return (
     !useReplyDock.getState().hasUnsavedEdit ||
-    window.confirm('Discard your changes to this post?')
+    window.confirm(i18n.t('hooks/forum/use-reply-dock.ts:discardEdit'))
   )
 }
 

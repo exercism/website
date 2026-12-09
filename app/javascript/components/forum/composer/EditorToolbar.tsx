@@ -11,6 +11,7 @@ import {
   ListIcon,
   QuoteIcon,
 } from '@/components/forum/icons'
+import { useAppTranslation } from '@/i18n/useAppTranslation'
 import styles from './EditorToolbar.module.css'
 
 export type Format =
@@ -25,7 +26,6 @@ export type Format =
 
 interface Tool {
   format: Format
-  label: string
   Icon: typeof BoldIcon
   shortcut?: string
 }
@@ -34,16 +34,16 @@ interface Tool {
 // last, apart.
 const GROUPS: Tool[][] = [
   [
-    { format: 'bold', label: 'Bold', Icon: BoldIcon, shortcut: 'B' },
-    { format: 'italic', label: 'Italic', Icon: ItalicIcon, shortcut: 'I' },
-    { format: 'code', label: 'Code', Icon: CodeIcon, shortcut: 'E' },
-    { format: 'link', label: 'Link', Icon: LinkIcon, shortcut: 'K' },
+    { format: 'bold', Icon: BoldIcon, shortcut: 'B' },
+    { format: 'italic', Icon: ItalicIcon, shortcut: 'I' },
+    { format: 'code', Icon: CodeIcon, shortcut: 'E' },
+    { format: 'link', Icon: LinkIcon, shortcut: 'K' },
   ],
   [
-    { format: 'quote', label: 'Quote', Icon: QuoteIcon },
-    { format: 'list', label: 'List', Icon: ListIcon },
-    { format: 'codeBlock', label: 'Code block', Icon: CodeBlockIcon },
-    { format: 'details', label: 'Details', Icon: DetailsIcon },
+    { format: 'quote', Icon: QuoteIcon },
+    { format: 'list', Icon: ListIcon },
+    { format: 'codeBlock', Icon: CodeBlockIcon },
+    { format: 'details', Icon: DetailsIcon },
   ],
 ]
 
@@ -63,10 +63,6 @@ interface EditorToolbarProps {
 const isMac =
   typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform)
 
-function shortcutLabel(key: string) {
-  return isMac ? `⌘${key}` : `Ctrl+${key}`
-}
-
 export function EditorToolbar({
   active,
   onFormat,
@@ -76,19 +72,39 @@ export function EditorToolbar({
   disabled = false,
   children,
 }: EditorToolbarProps) {
+  const { t } = useAppTranslation('components/forum/composer/EditorToolbar.tsx')
+  const labels: Record<Format, string> = {
+    bold: t('formats.bold'),
+    italic: t('formats.italic'),
+    code: t('formats.code'),
+    link: t('formats.link'),
+    quote: t('formats.quote'),
+    list: t('formats.list'),
+    codeBlock: t('formats.codeBlock'),
+    details: t('formats.details'),
+  }
+  const titleFor = (format: Format, shortcut?: string) =>
+    shortcut
+      ? t('withShortcut', {
+          label: labels[format],
+          shortcut: isMac
+            ? t('shortcuts.mac', { key: shortcut })
+            : t('shortcuts.other', { key: shortcut }),
+        })
+      : labels[format]
   return (
-    <div className={styles.toolbar} role="toolbar" aria-label="Formatting">
+    <div className={styles.toolbar} role="toolbar" aria-label={t('formatting')}>
       {GROUPS.map((group, idx) => (
         <div key={idx} className={styles.group}>
-          {group.map(({ format, label, Icon, shortcut }) => (
+          {group.map(({ format, Icon, shortcut }) => (
             <button
               key={format}
               type="button"
               disabled={disabled}
               className={styles.button}
               aria-pressed={active.includes(format)}
-              aria-label={label}
-              title={shortcut ? `${label} (${shortcutLabel(shortcut)})` : label}
+              aria-label={labels[format]}
+              title={titleFor(format, shortcut)}
               // Keeps the editor's selection, which a click would clear.
               onMouseDown={(event) => event.preventDefault()}
               onClick={() => onFormat(format)}
@@ -103,8 +119,8 @@ export function EditorToolbar({
           type="button"
           disabled={disabled}
           className={styles.button}
-          aria-label="Image"
-          title="Upload an image"
+          aria-label={t('image')}
+          title={t('uploadImage')}
           onMouseDown={(event) => event.preventDefault()}
           onClick={onImage}
         >
@@ -114,8 +130,8 @@ export function EditorToolbar({
           type="button"
           disabled={disabled}
           className={styles.button}
-          aria-label="Date"
-          title="Insert a date, shown in each reader's time zone"
+          aria-label={t('date')}
+          title={t('insertDate')}
           aria-expanded={dateOpen}
           data-date-picker-toggle
           onClick={onDate}

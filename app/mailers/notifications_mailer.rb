@@ -98,6 +98,7 @@ class NotificationsMailer < ApplicationMailer
     @user = notification.user
 
     @hide_header = true
+    @unsubscribe_key = :receive_onboarding_emails
     subject = t(".subject")
     transactional_mail(@user, subject)
   end

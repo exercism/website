@@ -6,5 +6,5 @@ class User::Notifications::JoinedExercismNotification < User::Notification
   # Users should only have this notification once
   def guard_params = ""
 
-  def email_communication_preferences_key = :receive_product_updates
+  def email_communication_preferences_key = :receive_onboarding_emails
 end

@@ -159,22 +159,16 @@ class User::ReputationPeriod::UpdateReputationTest < ActiveSupport::TestCase
     assert_nil user.reload.flair
   end
 
-  test "leaves flair alone when reputation stays on the same side of the threshold" do
+  test "queues a flair update for all-time maintaining and building rows, even when they stay on one side of the threshold" do
     user = create :user
     3.times { create(:user_code_review_reputation_token, user:, level: :massive) }
-    below = create(:user_reputation_period, :dirty, user:, category: :maintaining, reputation: 40)
+    maintaining = create(:user_reputation_period, :dirty, user:, category: :maintaining, reputation: 40)
+    building = create(:user_reputation_period, :dirty, user:, category: :building, reputation: 0)
 
-    other_user = create :user
-    6.times { create(:user_code_review_reputation_token, user: other_user, level: :massive) }
-    above = create(:user_reputation_period, :dirty, user: other_user, category: :maintaining, reputation: 100)
+    User::UpdateFlair.expects(:defer).with(user).twice
 
-    User::UpdateFlair.expects(:defer).never
-
-    User::ReputationPeriod::UpdateReputation.(below)
-    User::ReputationPeriod::UpdateReputation.(above)
-
-    assert_equal 60, below.reload.reputation
-    assert_equal 120, above.reload.reputation
+    User::ReputationPeriod::UpdateReputation.(maintaining)
+    User::ReputationPeriod::UpdateReputation.(building)
   end
 
   test "leaves flair alone for other rows" do

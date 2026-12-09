@@ -178,6 +178,17 @@ class User::UpdateFlairTest < ActiveSupport::TestCase
     assert_nil user.reload.flair
   end
 
+  test "writes nothing when the flair has not changed" do
+    user = create :user, flair: :top_oss_contributor
+    give_reputation(user, :maintaining, 100)
+
+    queries = []
+    callback = ->(*, payload) { queries << payload[:sql] }
+    ActiveSupport::Notifications.subscribed(callback, "sql.active_record") { User::UpdateFlair.(user) }
+
+    assert_empty(queries.grep(/\A\s*UPDATE/i))
+  end
+
   private
   def give_reputation(user, category, reputation)
     create :user_reputation_period, user:, category:, reputation:

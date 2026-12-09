@@ -41,4 +41,21 @@ class Forum::Post::UpdateTest < ActiveSupport::TestCase
 
     assert_raises(Forum::PostDeletedError) { Forum::Post::Update.(post, post.user, "New") }
   end
+
+  test "an edit goes through moderation again" do
+    author = create :user, roles: []
+    post = create :forum_post, user: author, moderation_status: :checked
+
+    Forum::Post::Update.(post, author, "Changed")
+
+    assert post.reload.moderation_unchecked_presume_unsafe?
+  end
+
+  test "an edit that changes nothing is not checked again" do
+    post = create :forum_post, moderation_status: :checked
+
+    Forum::Post::Update.(post, post.user, post.content_markdown)
+
+    assert post.reload.moderation_checked?
+  end
 end

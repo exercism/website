@@ -24,17 +24,91 @@ class Forum::Thread < ApplicationRecord
   has_many :anonymous_views, class_name: "Forum::ThreadAnonymousView", dependent: :delete_all
 
   # What the user can read: the threads in the categories they can see.
-  # Moderators see the deleted ones too.
+  # Moderators see the deleted ones too, and the ones hidden from others while
+  # they wait for moderation (see Forum::Thread.hidden_from_others_sql). Authors
+  # see their own.
   scope :visible_to, lambda { |user|
     threads = where(category: Forum::Category.visible_to(user))
-    Forum.moderator?(user) ? threads : threads.not_deleted
+    next threads if Forum.moderator?(user)
+
+    threads.not_deleted.where(*Forum::Thread.unless_own_sql(hidden_from_others_sql, user))
   }
+  # The threads in this person's lists, searches and counts. A thread whose
+  # opening post is pending moderation can still be opened, but it stays out of
+  # lists for everyone but its author and moderators.
+  scope :listed_for, lambda { |user|
+    threads = visible_to(user).not_deleted
+    next threads if Forum.moderator?(user)
+
+    threads.where(*Forum::Thread.unless_own_sql(unlisted_sql, user))
+  }
+  # The threads in everyone's lists, for the counts that are the same for everyone.
+  scope :listed, -> { not_deleted.where("NOT (#{unlisted_sql})") }
   # A deleted thread is in no list, for anyone.
   scope :not_deleted, -> { where(deleted_at: nil) }
   scope :latest_first, -> { order(Arel.sql("pinned_at DESC NULLS LAST, last_posted_at DESC, id DESC")) }
   scope :top_first, -> { order(likes_count: :desc, posts_count: :desc, id: :desc) }
   scope :resolved, -> { where.not(resolution_post_id: nil) }
   scope :unresolved, -> { where(resolution_post_id: nil) }
+
+  # The SQL for a thread that only its author and moderators can see: its opening
+  # post is waiting for Jev, its author is disabled, or its author was in
+  # purgatory when they started it. Threads started before the author went into
+  # purgatory stay, with their posts shown as pending moderation.
+  def self.hidden_from_others_sql
+    sanitize_sql_array([<<~SQL.squish, *moderation_sql_values])
+      EXISTS (
+        SELECT 1 FROM forum_posts first_posts
+        WHERE first_posts.thread_id = forum_threads.id AND first_posts.number = 1
+          AND first_posts.moderation_status IN (:awaiting_check)
+      ) OR EXISTS (
+        SELECT 1 FROM users authors
+        WHERE authors.id = forum_threads.user_id
+          AND (authors.moderation_status = :disabled
+            OR (authors.moderation_status = :purgatory AND forum_threads.created_at >= #{purgatory_started_sql}))
+      )
+    SQL
+  end
+
+  # The SQL for a thread that is in nobody's lists but its author's and moderators':
+  # it is hidden from others, or its opening post is flagged.
+  def self.unlisted_sql
+    sanitize_sql_array([<<~SQL.squish, *moderation_sql_values])
+      (#{hidden_from_others_sql}) OR EXISTS (
+        SELECT 1 FROM forum_posts first_posts
+        WHERE first_posts.thread_id = forum_threads.id AND first_posts.number = 1
+          AND first_posts.moderation_status = :flagged
+      )
+    SQL
+  end
+
+  # When the author last went into purgatory. A user who has no record of it
+  # has been there since before moderation, so all their threads count.
+  def self.purgatory_started_sql
+    <<~SQL.squish
+      COALESCE((
+        SELECT MAX(moderation_actions.created_at) FROM moderation_actions
+        WHERE moderation_actions.user_id = authors.id AND moderation_actions.action = 'purgatory'
+      ), '-infinity')
+    SQL
+  end
+
+  def self.moderation_sql_values
+    [{
+      awaiting_check: Forum::Post::AWAITING_CHECK_STATUSES.map { |status| Forum::Post.moderation_statuses[status] },
+      flagged: Forum::Post.moderation_statuses[:flagged],
+      disabled: User.moderation_statuses[:disabled],
+      purgatory: User.moderation_statuses[:purgatory]
+    }]
+  end
+  private_class_method :purgatory_started_sql, :moderation_sql_values
+
+  # The condition for the threads that don't match the SQL, plus the user's own.
+  def self.unless_own_sql(sql, user)
+    return ["NOT (#{sql})"] if user.nil?
+
+    ["NOT (#{sql}) OR forum_threads.user_id = ?", user.id]
+  end
 
   validates :category, presence: true
   validates :title, presence: true, length: { minimum: 5, maximum: 255 }
@@ -47,14 +121,30 @@ class Forum::Thread < ApplicationRecord
 
   def resolved? = resolution_post_id.present?
 
-  # While a moderator checks the opening post, nobody sees who started the thread.
-  def first_post_being_checked? = !!first_post_status&.being_checked?
   def pinned? = pinned_at.present?
   def closed? = closed_at.present?
   def deleted? = deleted_at.present?
 
   # A deleted thread is a 404 for everyone but moderators, its author included.
-  def visible_to?(user) = category.visible_to?(user) && (!deleted? || Forum.moderator?(user))
+  # A thread hidden from others while it waits for moderation is a 404 for
+  # everyone but its author and moderators.
+  def visible_to?(user)
+    return false unless category.visible_to?(user)
+    return true if Forum.moderator?(user)
+
+    !deleted? && (user&.id == user_id || !hidden_from_others?)
+  end
+
+  # Others see the opening post as pending moderation, so lists leave the thread out.
+  def first_post_pending_moderation? = !!first_post_status&.moderation_flagged? || user.in_purgatory?
+
+  # See Forum::Thread.hidden_from_others_sql, which this matches.
+  def hidden_from_others?
+    return true if first_post_status&.moderation_status.to_s.in?(Forum::Post::AWAITING_CHECK_STATUSES.map(&:to_s))
+    return true if user.disabled?
+
+    user.in_purgatory? && (user.purgatory_started_at.nil? || created_at >= user.purgatory_started_at)
+  end
 
   # Once a thread is closed, only moderators can edit posts in it or reply to it.
   def accepts_edits_from?(user) = !closed? || Forum.moderator?(user)

@@ -9,6 +9,7 @@ class ForumDevSeed
   def run
     clear!
     create_threads!
+    skip_moderation!
     add_likes!
     add_readings!
     add_watches!
@@ -96,6 +97,11 @@ class ForumDevSeed
       end
     end
   end
+
+  # The sample posts are written as several dev users, and most of them aren't
+  # trusted, so moderation would hide their posts until Jev checks them. They
+  # show as posts from before moderation, and the queued checks then leave them alone.
+  def skip_moderation! = Forum::Post.update_all(moderation_status: Forum::Post.moderation_statuses[:skipped])
 
   # The tracks and exercises come from db:seed. A thread about one that isn't
   # there is about no track.

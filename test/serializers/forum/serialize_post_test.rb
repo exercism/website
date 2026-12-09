@@ -23,7 +23,8 @@ class Forum::SerializePostTest < ActiveSupport::TestCase
         created_at: Time.current.iso8601,
         edited_at: nil,
         is_deleted: false,
-        is_being_checked: false
+        is_being_checked: false,
+        moderation: nil
       }
 
       assert_equal expected, Forum::SerializePost.(post.reload, nil)
@@ -52,20 +53,66 @@ class Forum::SerializePostTest < ActiveSupport::TestCase
     assert_equal deleted.user.handle, moderator_view[:author][:handle]
   end
 
-  test "a post being checked is a placeholder for everyone, moderators included" do
+  test "a flagged post is pending moderation for others, and shown to its author and moderators" do
+    create :user, :system
     thread = create :forum_thread
     create(:forum_post, thread:)
-    flagged = create :forum_post, thread:, content_markdown: "Buy my course", moderation_status: :flagged
+    flagged = create :forum_post, thread:, user: maturing_user, content_markdown: "Buy my course"
+    Moderation::ReportContent.(flagged, create(:user, roles: [:staff]), "Spam")
+    item = flagged.reload.moderation_items.sole
 
-    [nil, flagged.user, create(:user), create(:user, roles: [:moderator])].each do |viewer|
+    [nil, create(:user)].each do |viewer|
       data = Forum::SerializePost.(flagged, viewer)
 
       assert data[:is_being_checked]
       refute data[:is_deleted]
       assert_nil data[:author]
       assert_equal "", data[:content_markdown]
-      assert_equal "", data[:content_html]
+      assert_nil data[:moderation]
     end
+
+    author_view = Forum::SerializePost.(flagged, flagged.user)
+    assert_equal "Buy my course", author_view[:content_markdown]
+    assert_equal({ state: "flagged", review_item_id: nil }, author_view[:moderation])
+
+    moderator_view = Forum::SerializePost.(flagged, create(:user, roles: [:moderator]))
+    assert_equal "Buy my course", moderator_view[:content_markdown]
+    assert_equal({ state: "flagged", review_item_id: item.id }, moderator_view[:moderation])
+  end
+
+  test "a post waiting for Jev is shown to its author and moderators with its state" do
+    post = create :forum_post, moderation_status: :unchecked_presume_unsafe
+
+    assert_equal "awaiting_check", Forum::SerializePost.(post, post.user)[:moderation][:state]
+    assert_equal "awaiting_check", Forum::SerializePost.(post, create(:user, roles: [:moderator]))[:moderation][:state]
+    assert Forum::SerializePost.(post, create(:user))[:is_deleted]
+  end
+
+  test "a maturing author's post waiting for Jev is shown as normal" do
+    post = create :forum_post, moderation_status: :unchecked_presume_safe
+
+    data = Forum::SerializePost.(post, create(:user))
+    assert_equal post.content_markdown, data[:content_markdown]
+    assert_nil data[:moderation]
+  end
+
+  test "a post by an author in purgatory is pending moderation for others" do
+    author = create :user, moderation_status: :purgatory
+    post = create :forum_post, user: author
+
+    assert Forum::SerializePost.(post, create(:user))[:is_being_checked]
+    assert_equal "author_in_purgatory", Forum::SerializePost.(post, author)[:moderation][:state]
+    assert_equal "author_in_purgatory", Forum::SerializePost.(post, create(:user, roles: [:moderator]))[:moderation][:state]
+  end
+
+  test "a post by a disabled author shows as deleted to everyone but moderators" do
+    post = create :forum_post, user: create(:user, moderation_status: :disabled)
+
+    data = Forum::SerializePost.(post, create(:user))
+    assert data[:is_deleted]
+    refute data[:is_being_checked]
+    assert_nil data[:author]
+    assert_equal "author_disabled", Forum::SerializePost.(post, create(:user, roles: [:moderator]))[:moderation][:state]
   end
 
   test "a reply to a deleted post still links to it" do

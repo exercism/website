@@ -18,7 +18,7 @@ export function HiddenPostPlaceholder({ post }: { post: ForumPost }) {
       <span className={styles.avatar} aria-hidden="true" />
       <p className={styles.placeholderText}>
         {post.isBeingChecked
-          ? 'This post is being checked by a moderator'
+          ? 'This post is pending moderation'
           : 'This post was deleted by its author'}
       </p>
     </article>

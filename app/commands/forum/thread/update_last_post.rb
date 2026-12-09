@@ -1,5 +1,5 @@
-# Sets the thread's last post to the latest one that is shown: not deleted, and not
-# being checked by a moderator. Deleting, hiding and showing a post call this.
+# Sets the thread's last post to the latest one that is shown (see Forum::Post.shown).
+# Deleting a post, a moderator deciding on one, and disabling its author call this.
 class Forum::Thread::UpdateLastPost
   include Mandate
 

@@ -26,10 +26,11 @@ const BASE = '/api/v2/forum'
 async function request<T>(
   method: string,
   path: string,
-  body: unknown = null
+  body: unknown = null,
+  base: string = BASE
 ): Promise<T> {
   const { fetch } = sendRequest({
-    endpoint: `${BASE}${path}`,
+    endpoint: `${base}${path}`,
     method,
     body:
       body === null
@@ -66,12 +67,32 @@ export async function unlikePost(postId: number): Promise<number> {
   return likesCount
 }
 
-// Reports a post to the moderators, with what the user said is wrong.
+// Reports a post to the moderators, with what the user said is wrong. The post
+// comes back as the user now sees it, which depends on who wrote it.
 export async function reportPost(
   postId: number,
   reason: string
+): Promise<ForumPost> {
+  const { post } = await write<{ post: ForumPost }>(
+    'POST',
+    `/posts/${postId}/report`,
+    { reason }
+  )
+  return post
+}
+
+// A moderator approves or rejects a flagged post from its thread. The
+// moderation pages make the same call.
+export async function decideOnFlaggedPost(
+  reviewItemId: number,
+  decision: 'approve' | 'reject'
 ): Promise<void> {
-  await write('POST', `/posts/${postId}/report`, { reason })
+  await write(
+    'POST',
+    `/items/${reviewItemId}/${decision}`,
+    {},
+    '/api/v2/moderation'
+  )
 }
 
 export async function updateReading(
@@ -180,10 +201,11 @@ const TOO_FAST = "You've gone too fast. Please wait a little and try again."
 async function write<T>(
   method: string,
   path: string,
-  body: unknown = null
+  body: unknown = null,
+  base: string = BASE
 ): Promise<T> {
   try {
-    return await request<T>(method, path, body)
+    return await request<T>(method, path, body, base)
   } catch (error) {
     throw (await refusalFrom(error)) ?? error
   }

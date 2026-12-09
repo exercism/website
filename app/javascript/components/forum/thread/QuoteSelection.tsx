@@ -24,7 +24,8 @@ interface Selection {
  * it. "Quote" adds exactly the selected text, as a quote, to the docked reply
  * composer, opening it if it is closed. "Copy Quote" copies that quote, and
  * "Share" copies a link to the post. Moderators can see a deleted post's text,
- * but nobody can reply to it, so it has no toolbar.
+ * and authors and moderators can see a post that others don't see as normal
+ * (see PostModerationNote), but nobody can reply to either, so they have no toolbar.
  */
 export function QuoteSelection({ thread }: { thread: ForumThreadRef }) {
   const viewer = useViewer()
@@ -124,7 +125,12 @@ function readSelection(): Selection | null {
   const range = selection.getRangeAt(0)
   const startPost = closestPost(range.startContainer)
   const endPost = closestPost(range.endContainer)
-  if (!startPost || startPost !== endPost || startPost.dataset.postDeleted) {
+  if (
+    !startPost ||
+    startPost !== endPost ||
+    startPost.dataset.postDeleted ||
+    startPost.dataset.postModerated
+  ) {
     return null
   }
   const rect = range.getBoundingClientRect()

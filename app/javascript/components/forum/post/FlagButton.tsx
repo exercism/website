@@ -8,10 +8,10 @@ import { FlagIcon } from '../icons'
 import { FlagModal } from './FlagModal'
 import styles from './PostActions.module.css'
 
-// Reports the post to the moderators, after a modal has asked what is wrong. The
-// post is then hidden while a moderator checks it, so that is the only
-// confirmation. If the moderator approves it, it comes back with a red flag for
-// the user who reported it. A report can't be taken back or repeated.
+// Reports the post to the moderators, after a modal has asked what is wrong.
+// The flag turns red, and the post shows as moderation now has it: pending
+// moderation if the report flagged it or put its author in purgatory, and as it
+// was if its author is trusted. A report can't be taken back or repeated.
 export function FlagButton({
   post,
   isReported,
@@ -52,7 +52,7 @@ export function FlagButton({
       {asking && (
         <FlagModal
           post={post}
-          onFlagged={() => threadPage.postReported(post)}
+          onFlagged={(reported) => threadPage.postReported(reported)}
           onClose={() => setAsking(false)}
         />
       )}

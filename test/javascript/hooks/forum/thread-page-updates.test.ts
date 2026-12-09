@@ -225,33 +225,36 @@ describe('withThreadChanged', () => {
 })
 
 describe('withPostReported', () => {
-  it('hides the post, with its author and content', () => {
+  it('replaces the post with the one the server sent back', () => {
     const page = props({
       posts: { ...props().posts, results: [post(1), post(2)] },
     })
-
-    const changed = withPostReported(page, 2)
-
-    expect(changed.posts.results[1]).toMatchObject({
+    const reported = post(2, {
       isBeingChecked: true,
       author: null,
       contentHtml: '',
       contentMarkdown: '',
     })
+
+    const changed = withPostReported(page, reported)
+
+    expect(changed.posts.results[1]).toBe(reported)
     expect(changed.posts.results[0]).toBe(page.posts.results[0])
     expect(changed.viewerState?.reportedPostIds).toEqual([2])
   })
 
   it('adds the post to the reported posts once', () => {
-    const once = withPostReported(props(), 2)
+    const once = withPostReported(props(), post(2))
     expect(once.viewerState?.reportedPostIds).toEqual([2])
-    expect(withPostReported(once, 2).viewerState?.reportedPostIds).toEqual([2])
+    expect(
+      withPostReported(once, post(2)).viewerState?.reportedPostIds
+    ).toEqual([2])
   })
 
   it('keeps a signed-out visitor’s null viewer state', () => {
-    expect(withPostReported(props({ viewerState: null }), 2).viewerState).toBe(
-      null
-    )
+    expect(
+      withPostReported(props({ viewerState: null }), post(2)).viewerState
+    ).toBe(null)
   })
 })
 

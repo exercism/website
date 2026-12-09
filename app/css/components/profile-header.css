@@ -27,15 +27,6 @@ header.c-profile-header {
                 & .c-primary-reputation {
                     @apply me-24 sm:flex hidden;
                 }
-                & .tracks {
-                    @apply hidden md:flex;
-
-                    & .c-track-icon {
-                        height: 40px;
-                        width: 40px;
-                        @apply me-12;
-                    }
-                }
             }
             & .name {
                 @apply text-h4 text-textColor6 leading-140;
@@ -113,34 +104,6 @@ header.c-profile-header {
                     & .c-badge-medallion {
                         height: 48px;
                         width: 48px;
-                    }
-                }
-            }
-            & .tags {
-                @apply flex mb-8;
-
-                & .tag {
-                    @apply ms-16;
-                    @apply py-6 px-16;
-                    @apply border-2 rounded-100;
-                    @apply flex items-center;
-
-                    & .c-icon {
-                        height: 16px;
-                        width: 16px;
-                        @apply me-10;
-                    }
-                    & .title {
-                        @apply font-semibold leading-170;
-                    }
-
-                    &.founder,
-                    &.staff {
-                        @apply bg-backgroundColorF;
-                        @apply border-gradient;
-                    }
-                    &.top_oss_contributor {
-                        @apply border-textColor2;
                     }
                 }
             }

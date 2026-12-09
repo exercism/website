@@ -14,14 +14,6 @@ en:
           other: "%{count} badges collected"
         see_all: See all
         badge_name: "Badge: %{name}"
-      tags:
-        exercism_founder: Exercism Founder
-        staff: Exercism Staff
-        top_oss_contributor: Top OSS contributor
-        insider: Insider
-        lifetime_insider: Lifetime Insider
-        moderator: Moderator
-        supermentor: Supermentor
       tabs:
         summary: Summary
         contributions: Contributions

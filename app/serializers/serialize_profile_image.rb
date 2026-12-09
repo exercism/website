@@ -16,8 +16,7 @@ class SerializeProfileImage
         avatar_url: user.avatar_url,
         flair: user.flair,
         reputation: user.reputation,
-        badges:,
-        tags:
+        badges:
       },
       categories:
     }
@@ -28,13 +27,6 @@ class SerializeProfileImage
   # deriving a slug from the class name is lossy (Completed12In23Badge).
   def badges
     user.featured_badges.map { |badge| { icon: badge.icon, rarity: badge.rarity } }
-  end
-
-  # profile.html.haml draws one pill, for the user's flair.
-  def tags
-    return [] if user.flair.blank?
-
-    [ViewComponents::Profile::FlairTag.title(user.flair)]
   end
 
   # The first track is the "all tracks" set, already in the order the chart's

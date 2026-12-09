@@ -1,5 +1,5 @@
 module ImagesHelper
-  # ViewComponents::Profile::FlairTag and the React UserAvatar use the same icons.
+  # The React UserAvatar reads the same file, so both show the same icons.
   FLAIR_ICONS = JSON.parse(Rails.root.join("config", "flairs.json").read).symbolize_keys.freeze
 
   def avatar(user, alt: nil, css_class: 'c-avatar', extra_css_class: nil)

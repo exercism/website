@@ -91,34 +91,6 @@ class SerializeProfileImageTest < ActiveSupport::TestCase
     assert_empty actual[:header][:badges]
   end
 
-  {
-    founder: "Exercism Founder",
-    staff: "Exercism Staff",
-    top_oss_contributor: "Top OSS contributor",
-    moderator: "Moderator",
-    supermentor: "Supermentor",
-    lifetime_insider: "Lifetime Insider",
-    insider: "Insider"
-  }.each do |flair, title|
-    test "sends one tag for the #{flair} flair" do
-      user = create(:user, flair:)
-      create(:user_profile, user:)
-
-      actual = SerializeProfileImage.(user)
-
-      assert_equal [title], actual[:header][:tags]
-    end
-  end
-
-  test "sends no tags for an ordinary user" do
-    user = create :user
-    create(:user_profile, user:)
-
-    actual = SerializeProfileImage.(user)
-
-    assert_empty actual[:header][:tags]
-  end
-
   test "serializes a brand new profile" do
     user = create :user, name: nil
     create(:user_profile, user:)

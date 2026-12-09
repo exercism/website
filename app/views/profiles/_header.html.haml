@@ -6,9 +6,6 @@
         .heading
           %h1= user.handle
           = render ReactComponents::UserIdentity::Reputation.new(user.handle, type: :primary)
-          .tracks
-            - top_three_tracks.each do |track|
-              = track_icon track
         .name= user.name
         .details
           - if user.location.present?
@@ -38,10 +35,6 @@
                 .c-badge
                   .c-badge-medallion{ class: "--#{badge.rarity}" }
                     = icon(badge.icon, t('.badges.badge_name', name: badge.name))
-
-        - if user.flair.present?
-          .tags= render ViewComponents::Profile::FlairTag.new(user.flair)
-
 
     .tabs-section.scroll-x-hidden{ data: { scrollable_container: 'true' } }
       = link_to profile_path(user), data: { scroll_into_view: (selected_tab == :summary ? ScrollAxis::X : nil) }, class: "c-tab-2 #{selected_tab == :summary ? 'selected' : ''}" do

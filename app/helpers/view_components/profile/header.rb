@@ -8,19 +8,7 @@ module ViewComponents
           user:,
           profile:,
           selected_tab:,
-          top_three_tracks:,
           num_revealed_badges: user.revealed_badges.count
-      end
-
-      def top_three_tracks
-        track_ids = User::ReputationPeriod.where(
-          user: @user,
-          period: :forever,
-          about: :track,
-          category: :any
-        ).order(reputation: :desc).limit(3).pluck(:track_id)
-
-        ::Track.active.where(id: track_ids).sort_by { |t| track_ids.index(t.id) }
       end
     end
   end

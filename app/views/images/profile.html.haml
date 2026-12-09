@@ -21,8 +21,5 @@
                       .c-badge-medallion{ class: "--#{badge.rarity} !w-[40px] !h-[40px]" }
                         = icon(badge.icon, t('.badge_icon_alt', badge_name: badge.name))
 
-                - if @user.flair.present?
-                  .tags= render ViewComponents::Profile::FlairTag.new(@user.flair)
-
       .contributions-chart.bg-backgroundColorB.pt-16.px-32.pb-20
         = render ReactComponents::Profile::ContributionsSummary.new(@user)

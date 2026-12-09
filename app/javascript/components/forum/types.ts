@@ -117,7 +117,8 @@ export interface ForumPost {
   isBeingChecked: boolean
   // On a placeholder for a post being checked: whether the post was flagged.
   isFlagged: boolean
-  // Why others don't see the post as normal. Only its author and moderators get it.
+  // Why others don't see the post as normal, or, for moderators, that someone
+  // reported it. Only its author and moderators get it.
   moderation: PostModeration | null
 }
 
@@ -126,12 +127,16 @@ export interface PostModeration {
   // flagged: others see it as being checked.
   // author_in_purgatory: others see it as pending moderation.
   // author_disabled: others see it as deleted.
+  // reported: someone reported a trusted author's post. Others see it as
+  // normal, and only moderators get this state.
   state:
     | 'awaiting_check'
     | 'flagged'
     | 'author_in_purgatory'
     | 'author_disabled'
-  // The open review item for a flagged post, for moderators to approve or delete it.
+    | 'reported'
+  // The open review item for a flagged or reported post, for moderators to
+  // approve or delete it.
   reviewItemId: number | null
 }
 

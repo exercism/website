@@ -4,10 +4,10 @@
 class Forum::SerializeFeedPost
   include Mandate
 
-  initialize_with :post, :viewer
+  initialize_with :post, :viewer, review_item_ids: nil
 
   def call
-    Forum::SerializePost.(post, viewer).merge(thread: serialize_thread)
+    Forum::SerializePost.(post, viewer, review_item_ids:).merge(thread: serialize_thread)
   end
 
   private

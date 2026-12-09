@@ -7,6 +7,7 @@ import type {
 import { useAnswerToggle } from '@/hooks/forum/use-answer-toggle'
 import { openReplyDock } from '@/hooks/forum/use-reply-dock'
 import { useViewer } from '@/hooks/forum/use-viewer'
+import { isModeratedPost } from '@/utils/forum/hidden-post'
 import { canReplyTo, threadRef } from '@/utils/forum/replying'
 import { userOrDeleted } from '@/utils/forum/users'
 import { preloadMarkdownEditor } from '../composer/MarkdownEditor'
@@ -37,9 +38,7 @@ export function PostActions({
 
   const ref = threadRef(thread)
   const isOpeningPost = post.number === 1
-  // Others don't see the post as normal (see PostModerationNote), so nobody can
-  // like it, reply to it, flag it or mark it as the answer.
-  const isModerated = Boolean(post.moderation)
+  const isModerated = isModeratedPost(post)
   const canEdit = viewerState?.editablePostIds.includes(post.id) ?? false
   const canDelete = viewerState?.deletablePostIds.includes(post.id) ?? false
   const canMarkResolution =

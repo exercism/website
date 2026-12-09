@@ -28,7 +28,8 @@ class User::UnsubscribeFromAllEmails
       email_on_student_timed_out_discussion_notification: false,
       email_about_events: false,
       receive_onboarding_emails: false,
-      email_about_insiders: false
+      email_about_insiders: false,
+      email_on_conversation_message_notification: false
     )
   end
 end

@@ -61,4 +61,19 @@ class User::DestroyAccountTest < ActiveSupport::TestCase
     assert_equal 0, ModerationItem.where(user_id: user.id).count
     assert_nil item.reload.reporter_id
   end
+
+  test "deletes the user's conversations for everyone in them" do
+    create :user, :ghost
+    user = create :user
+    other = create :user
+    conversation = create :conversation, users: [user, other]
+    create :conversation_message, conversation:, user: other
+    create :conversation_message, conversation:, user: user
+
+    User::DestroyAccount.(user)
+
+    refute Conversation.exists?(conversation.id)
+    assert_equal 0, Conversation::Message.count
+    assert other.reload
+  end
 end

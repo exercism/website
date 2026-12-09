@@ -1,0 +1,5 @@
+= t('.intro_markdown', user_handle: @user.handle, sender_handle: @sender.handle)
+\
+= @message.content_markdown.html_safe
+\
+= t('.reply_markdown', conversation_url: @conversation_url)

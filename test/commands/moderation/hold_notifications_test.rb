@@ -57,6 +57,26 @@ class Moderation::HoldNotificationsTest < ActiveSupport::TestCase
     assert_email_sent_for(notification)
   end
 
+  test "rejecting reported content that was never flagged holds its notification, so nothing is emailed or listed" do
+    post = create :mentor_discussion_post, author: create(:user, roles: [:staff]), moderation_status: :checked
+    notification = active_notification_for(post)
+    recipient = notification.user
+
+    Moderation::ReportContent.(post, create(:user, roles: [:staff]), "Rude")
+    assert post.reload.moderation_checked?
+    assert notification.reload.unread?
+    assert_equal [notification.uuid], dropdown_ids(recipient)
+
+    NotificationsChannel.expects(:broadcast_changed!).with(recipient)
+    Moderation::UpdateContentStatus.(post, :rejected, actor: @moderator)
+
+    assert notification.reload.pending?
+    assert_empty dropdown_ids(recipient)
+    assert_equal 0, recipient.notifications.unread.count
+    assert_empty User::Notification::Retrieve.(recipient).to_a
+    assert_no_email_sent_for(notification)
+  end
+
   test "flagging content after its notification went out, then rejecting it, sends nothing" do
     post = create :mentor_discussion_post, author: create(:user, roles: []), moderation_status: :checked
     notification = active_notification_for(post)
@@ -95,6 +115,8 @@ class Moderation::HoldNotificationsTest < ActiveSupport::TestCase
   end
 
   private
+  def dropdown_ids(user) = AssembleNotificationsList.(user, { for_header: true })[:results].map { |r| r[:uuid] }
+
   def active_notification_for(post)
     create(:mentor_replied_to_discussion_notification, params: { discussion_post: post }).tap do |notification|
       User::Notification::Activate.(notification)

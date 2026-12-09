@@ -6,6 +6,7 @@ class Moderation::UpdateContentStatus
 
   LOGGED = %w[flagged approved rejected].freeze
   DECISIONS = %w[approved rejected].freeze
+  HOLDING = %w[flagged rejected].freeze
   RELEASING = %w[skipped checked approved].freeze
 
   initialize_with :record, :status, actor: nil, reason: nil
@@ -50,8 +51,10 @@ class Moderation::UpdateContentStatus
   end
 
   # Flagged content may have been visible while it was checked, so its notifications may already be out.
+  # Rejected content may never have been flagged (a report on a trusted author's content only
+  # creates a review item), so its notifications may be out too. Nothing releases them after a rejection.
   def hold_notifications!
-    return unless new_status == "flagged"
+    return unless new_status.in?(HOLDING)
 
     Moderation::HoldNotifications.(record)
   end

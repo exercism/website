@@ -22,8 +22,7 @@ export function HiddenPostPlaceholder({ post }: { post: ForumPost }) {
 }
 
 function hiddenPostText(post: ForumPost): string {
-  if (post.isFlagged) return 'This is a post being checked'
-  if (post.isBeingChecked) return 'This post is pending moderation'
+  if (post.isBeingChecked) return 'This is a post being checked'
 
   return 'This post was deleted by its author'
 }

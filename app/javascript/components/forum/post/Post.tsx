@@ -48,7 +48,7 @@ export function Post({
   const justMarked = useJustChanged(post.isResolution, 900)
   const viewer = useViewer()
 
-  // Others see a post pending moderation as a message, and only moderators get
+  // Others see a post being checked as a message, and only moderators get
   // a deleted post's content and author.
   if (isHiddenPost(post)) {
     return <HiddenPostPlaceholder post={post} />

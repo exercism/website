@@ -7,7 +7,6 @@ class UsesUploadedImagesTest < ActiveSupport::TestCase
   # images a day after they are uploaded.
   WITHOUT_UPLOADED_IMAGES = {
     "Bootcamp::Project" => "written by staff",
-    "Conversation::Message" => "the messages composer has no image uploads",
     "Exercise::Representation" => "mentors' feedback has no image uploads",
     "Forum::PostRevision" => "its post records its images",
     "Mailshot" => "written by staff",

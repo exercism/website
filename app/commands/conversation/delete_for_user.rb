@@ -8,6 +8,7 @@ class Conversation::DeleteForUser
 
   def call
     Conversation.where(id: user.conversation_participants.select(:conversation_id)).destroy_all
-    Conversation::Message.where(user:).delete_all
+    # Destroying each message destroys its references to uploaded images.
+    Conversation::Message.where(user:).destroy_all
   end
 end

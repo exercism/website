@@ -23,7 +23,7 @@ class Moderation::HoldNotifications
     User::Notification.connection.exec_query(<<~SQL.squish).rows.flatten.uniq
       UPDATE #{User::Notification.table_name}
       SET status = #{User::Notification.statuses[:pending]}, updated_at = NOW()
-      WHERE id IN (#{User::Notification.unread.about_moderated(subject).select(:id).to_sql})
+      WHERE id IN (#{notifications_to_hold.select(:id).to_sql})
         AND status = #{User::Notification.statuses[:unread]}
       RETURNING user_id
     SQL
@@ -33,5 +33,6 @@ class Moderation::HoldNotifications
     User.where(id: user_ids).find_each { |user| broadcast_changed!(user) }
   end
 
+  def notifications_to_hold = User::Notification::RetrieveAboutModerated.(subject).unread
   def broadcast_changed!(user) = NotificationsChannel.broadcast_changed!(user)
 end

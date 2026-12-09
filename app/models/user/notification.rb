@@ -17,31 +17,7 @@ class User::Notification < ApplicationRecord
   enum :status, { pending: 0, unread: 1, read: 2, email_only: 3 }
 
   scope :pending_or_unread, -> { where(status: %i[pending unread]) }
-  # Notifications about content that is still held, as held_for_moderation? says. One EXISTS per content
-  # class, looked up by primary key for each of the user's notifications, so it stays cheap for a user with many.
-  scope :held_for_moderation, -> { where(held_for_moderation_condition) }
-  scope :not_held_for_moderation, -> { where(Arel::Nodes::Not.new(held_for_moderation_condition)) }
   scope :visible, -> { where(status: %i[unread read]) }
-
-  # The notifications about a piece of content, or about any content written by a user.
-  def self.about_moderated(subject)
-    return about_moderated_content(subject.class, subject.id) unless subject.is_a?(User)
-
-    Moderation.content_classes.map do |klass|
-      about_moderated_content(klass, klass.where(klass.moderation_author_column => subject.id).select(:id))
-    end.reduce(:or)
-  end
-
-  def self.held_for_moderation_condition
-    Moderation.content_classes.map do |klass|
-      matching = klass.holding_notifications.where(klass.arel_table[:id].eq(arel_table[:moderated_content_id]))
-      arel_table[:moderated_content_type].eq(klass.polymorphic_name).and(matching.arel.exists)
-    end.reduce(:or)
-  end
-
-  private_class_method def self.about_moderated_content(klass, ids)
-    where(moderated_content_type: klass.polymorphic_name, moderated_content_id: ids)
-  end
 
   before_validation on: :create do
     self.uuid = SecureRandom.compact_uuid

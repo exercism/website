@@ -8,8 +8,10 @@ class Moderation::ReleaseNotifications
   initialize_with :subject
 
   def call
-    User::Notification.pending.about_moderated(subject).find_each do |notification|
-      User::Notification::Activate.(notification)
-    end
+    notifications_to_release.find_each { |notification| activate!(notification) }
   end
+
+  private
+  def notifications_to_release = User::Notification::RetrieveAboutModerated.(subject).pending
+  def activate!(notification) = User::Notification::Activate.(notification)
 end

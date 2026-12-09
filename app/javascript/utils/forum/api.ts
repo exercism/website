@@ -81,9 +81,9 @@ export async function reportPost(
   return post
 }
 
-// A moderator approves or rejects a flagged post from its thread. The
-// moderation pages make the same call.
-export async function decideOnFlaggedPost(
+// A moderator approves or rejects a flagged or reported post from its thread,
+// through its open review item. The moderation pages make the same call.
+export async function decideOnReportedPost(
   reviewItemId: number,
   decision: 'approve' | 'reject'
 ): Promise<void> {

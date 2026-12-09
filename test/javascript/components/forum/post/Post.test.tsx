@@ -9,7 +9,7 @@ import type {
   ForumUser,
   ForumViewer,
 } from '@/components/forum/types'
-import { decideOnFlaggedPost, disableUser } from '@/utils/forum/api'
+import { decideOnReportedPost, disableUser } from '@/utils/forum/api'
 
 let mockViewer: Partial<ForumViewer> | null = null
 const mockReload = jest.fn()
@@ -21,7 +21,7 @@ jest.mock('@inertiajs/react', () => ({
 }))
 jest.mock('@/utils/forum/api', () => ({
   ...jest.requireActual('@/utils/forum/api'),
-  decideOnFlaggedPost: jest.fn(),
+  decideOnReportedPost: jest.fn(),
   disableUser: jest.fn(),
 }))
 jest.mock('@/components/forum/post/PostActions', () => ({
@@ -280,7 +280,7 @@ describe('A post that others do not see as normal', () => {
 
   it('lets a moderator delete a flagged post', async () => {
     mockViewer = { handle: 'mod', isModerator: true }
-    ;(decideOnFlaggedPost as jest.Mock).mockResolvedValue(undefined)
+    ;(decideOnReportedPost as jest.Mock).mockResolvedValue(undefined)
     render(
       <Post
         post={{
@@ -297,15 +297,43 @@ describe('A post that others do not see as normal', () => {
     const confirm = jest.spyOn(window, 'confirm').mockReturnValueOnce(false)
     const button = screen.getByRole('button', { name: 'Delete' })
     await userEvent.click(button)
-    expect(decideOnFlaggedPost).not.toHaveBeenCalled()
+    expect(decideOnReportedPost).not.toHaveBeenCalled()
 
     confirm.mockReturnValueOnce(true)
     await userEvent.click(button)
 
     expect(confirm).toHaveBeenLastCalledWith('Delete this post?')
-    expect(decideOnFlaggedPost).toHaveBeenCalledWith(12, 'reject')
+    expect(decideOnReportedPost).toHaveBeenCalledWith(12, 'reject')
     await waitFor(() => expect(mockReload).toHaveBeenCalled())
     confirm.mockRestore()
+  })
+
+  it('lets a moderator approve a reported post, which stays usable', async () => {
+    mockViewer = { handle: 'mod', isModerator: true }
+    ;(decideOnReportedPost as jest.Mock).mockResolvedValue(undefined)
+    const { container } = render(
+      <Post
+        post={{
+          ...postBy({}),
+          moderation: { state: 'reported', reviewItemId: 12 },
+        }}
+        thread={thread}
+        viewerState={null}
+      />
+    )
+
+    expect(screen.getByText('This post needs checking')).toBeInTheDocument()
+    expect(
+      container.querySelector('[data-post-moderated]')
+    ).not.toBeInTheDocument()
+    expect(
+      screen.getByRole('button', { name: 'Disable user' })
+    ).toBeInTheDocument()
+
+    await userEvent.click(screen.getByRole('button', { name: 'Approve' }))
+
+    expect(decideOnReportedPost).toHaveBeenCalledWith(12, 'approve')
+    await waitFor(() => expect(mockReload).toHaveBeenCalled())
   })
 
   it('lets a moderator disable the author of a flagged post once they confirm', async () => {

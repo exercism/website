@@ -82,6 +82,31 @@ class Forum::SerializePostTest < ActiveSupport::TestCase
     assert_equal({ state: "flagged", review_item_id: item.id }, moderator_view[:moderation])
   end
 
+  test "a reported post by a trusted author is normal for others, and reported to moderators" do
+    create :user, :system
+    post = create :forum_post, user: create(:user, roles: [:staff]), content_markdown: "Hello"
+    Moderation::ReportContent.(post, create(:user, roles: [:staff]), "Rude")
+    item = post.reload.moderation_items.sole
+
+    [nil, create(:user), post.user].each do |viewer|
+      data = Forum::SerializePost.(post, viewer)
+
+      refute data[:is_being_checked]
+      assert_equal "Hello", data[:content_markdown]
+      assert_nil data[:moderation]
+    end
+
+    moderator = create(:user, roles: [:moderator])
+    assert_equal({ state: "reported", review_item_id: item.id }, Forum::SerializePost.(post, moderator)[:moderation])
+    assert_equal({ state: "reported", review_item_id: item.id },
+      Forum::SerializePost.(post, moderator, review_item_ids: { post.id => item.id })[:moderation])
+    assert_nil Forum::SerializePost.(post, moderator, review_item_ids: {})[:moderation]
+
+    Moderation::ApprovePost.(post, moderator)
+
+    assert_nil Forum::SerializePost.(post.reload, moderator)[:moderation]
+  end
+
   test "a post waiting for Jev is shown to its author and moderators with its state" do
     post = create :forum_post, moderation_status: :unchecked_presume_unsafe
 

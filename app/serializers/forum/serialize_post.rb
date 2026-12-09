@@ -4,11 +4,15 @@
 # Moderatable#moderation_visibility_for). The placeholder says whether the post
 # is flagged, because others see a flagged post as being checked. Authors and
 # moderators get the post with its moderation state, so the page can say why
-# others don't see it.
+# others don't see it. Moderators also get a post's open review item, so they
+# can approve or delete a reported post that others still see as normal.
+#
+# To serialize many posts, pass review_item_ids from Forum::Post::RetrieveReviewItemIds,
+# so the items are found in one query.
 class Forum::SerializePost
   include Mandate
 
-  initialize_with :post, :viewer
+  initialize_with :post, :viewer, review_item_ids: nil
 
   def call
     return placeholder if hidden? || pending?
@@ -65,10 +69,12 @@ class Forum::SerializePost
 
   # Why others don't see the post as normal, for its author and moderators. A
   # moderator also gets the open review item for a flagged post, to approve or reject it.
+  # If someone reported a trusted author's post, others still see it as normal, and
+  # only moderators get it, as reported, with its review item.
   def moderation
     return nil if moderation_state.nil?
 
-    { state: moderation_state, review_item_id: review_item_id }
+    { state: moderation_state, review_item_id: }
   end
 
   memoize
@@ -77,13 +83,22 @@ class Forum::SerializePost
     return "awaiting_check" if post.moderation_status.to_sym.in?(Forum::Post::AWAITING_CHECK_STATUSES)
     return "flagged" if post.moderation_flagged?
     return "author_in_purgatory" if post.user.in_purgatory?
+    return "author_disabled" if post.user.disabled?
 
-    "author_disabled" if post.user.disabled?
+    "reported" if open_review_item_id
   end
 
   def review_item_id
-    return nil unless moderation_state == "flagged" && Forum.moderator?(viewer)
+    return nil unless moderation_state.in?(%w[flagged reported])
 
-    post.moderation_items.open_items.pick(:id)
+    open_review_item_id
+  end
+
+  memoize
+  def open_review_item_id
+    return nil unless Forum.moderator?(viewer)
+    return review_item_ids[post.id] if review_item_ids
+
+    post.moderation_items.open_items.minimum(:id)
   end
 end

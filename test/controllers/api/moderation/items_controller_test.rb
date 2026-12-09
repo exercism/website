@@ -35,6 +35,21 @@ class API::Moderation::ItemsControllerTest < API::BaseTestCase
     assert @item.reload.state_dismissed?
   end
 
+  test "approve clears a report on a trusted author's forum post, which stays visible" do
+    setup_user(@moderator)
+    forum_post = create :forum_post, user: create(:user, roles: [:staff])
+    Moderation::ReportContent.(forum_post, create(:user, roles: [:staff]), "Rude")
+    item = forum_post.reload.moderation_items.sole
+
+    post approve_api_moderation_item_path(item), headers: @headers, as: :json
+
+    assert_response :ok
+    assert item.reload.state_dismissed?
+    assert forum_post.reload.moderation_approved?
+    assert forum_post.shown_to_others?
+    assert_nil Forum::SerializePost.(forum_post, @moderator)[:moderation]
+  end
+
   test "reject rejects the post" do
     setup_user(@moderator)
 

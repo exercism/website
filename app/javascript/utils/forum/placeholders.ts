@@ -1,3 +1,4 @@
+import { ForumRequestError } from './errors'
 import type {
   ForumThread,
   ForumUser,
@@ -48,4 +49,20 @@ export function placeholderIconUrl(
 // Who marked the answer. A moderator can mark it too, and we don't record who.
 export function placeholderMarkedBy(thread: ForumThread): ForumUser | null {
   return thread.author
+}
+
+// Moving posts to a new or another thread. The server can't do it yet, so it
+// always fails with this message.
+export interface PostsMove {
+  postIds: number[]
+  to: { threadId: number } | { title: string; categoryId: string }
+}
+
+export async function placeholderMovePosts(
+  _threadId: number,
+  _move: PostsMove
+): Promise<{ path: string }> {
+  throw new ForumRequestError(
+    "Moving posts isn't built yet, so nothing has moved."
+  )
 }

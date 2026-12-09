@@ -174,7 +174,7 @@ export async function deleteDraft(key: DraftKey): Promise<void> {
   await request('DELETE', `/drafts/${key}`)
 }
 
-export interface Upload {
+export interface UploadedImage {
   url: string
   filename: string
   // The image as markdown, ready to insert.
@@ -185,11 +185,12 @@ export interface Upload {
 // "must be a valid SVG image".
 export class UploadRejectedError extends Error {}
 
+// The endpoint is shared with the rest of the site, so it isn't under BASE.
 // sendRequest always sends JSON, so this doesn't use it.
-export async function uploadImage(file: File): Promise<Upload> {
+export async function uploadImage(file: File): Promise<UploadedImage> {
   const body = new FormData()
   body.append('file', file)
-  const response = await fetch(`${BASE}/uploads`, {
+  const response = await fetch('/api/v2/uploaded_images', {
     method: 'POST',
     body,
     headers: { accept: 'application/json' },
@@ -201,8 +202,8 @@ export async function uploadImage(file: File): Promise<Upload> {
     const reason = await uploadRejection(response)
     throw reason ? new UploadRejectedError(reason) : response
   }
-  const { upload } = await response.json()
-  return upload
+  const { uploaded_image: image } = await response.json()
+  return image
 }
 
 async function uploadRejection(response: Response): Promise<string | null> {

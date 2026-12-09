@@ -1,8 +1,8 @@
 # Turns each image that is on another site into a link to it, in a post's
 # rendered HTML. The page would otherwise load the image from that site, which
 # shows the reader's address to whoever runs it. Forum::Post::CopyRemoteImages
-# copies the image into our uploads and rewrites the markdown, and after that
-# the post shows the image again.
+# copies the image into our uploaded images and rewrites the markdown, and
+# after that the post shows the image again.
 #
 # Images with a src that isn't a web address (such as data:) are dropped, with
 # their alt text left in their place.
@@ -22,9 +22,9 @@ class Forum::Post::LinkRemoteImages
   private
   def replace(image)
     src = image["src"].to_s
-    return if Forum::Upload.own_url?(src)
+    return if UploadedImage.own_url?(src)
 
-    remote_url = Forum::Upload.remote_url_for(src)
+    remote_url = UploadedImage.remote_url_for(src)
     return image.replace(Nokogiri::XML::Text.new(image["alt"].to_s, image.document)) if remote_url.nil?
 
     link = Nokogiri::XML::Node.new("a", image.document)

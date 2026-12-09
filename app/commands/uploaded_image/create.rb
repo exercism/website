@@ -5,13 +5,13 @@
 #
 # origin is the address of an image copied from another site (see
 # Forum::Post::CopyRemoteImages).
-class Forum::Upload::Create
+class UploadedImage::Create
   include Mandate
 
   initialize_with :user, :file, origin: nil
 
   def call
-    Forum::Upload.create!(user:, origin:, file: svg? ? png_from_svg : file)
+    UploadedImage.create!(user:, origin:, file: svg? ? png_from_svg : file)
   end
 
   private
@@ -29,9 +29,9 @@ class Forum::Upload::Create
   end
 
   def png_from_svg
-    reject!("must be smaller than 5MB") if file.size > Forum::Upload::MAX_SIZE
+    reject!("must be smaller than 5MB") if file.size > UploadedImage::MAX_SIZE
 
-    png = Forum::Upload::ConvertSVG.(file.read)
+    png = UploadedImage::ConvertSVG.(file.read)
     { io: StringIO.new(png), filename: "#{File.basename(file.original_filename.to_s, '.*').presence || 'image'}.png",
       content_type: "image/png" }
   rescue InvalidSVGError
@@ -41,9 +41,9 @@ class Forum::Upload::Create
   end
 
   def reject!(message)
-    upload = Forum::Upload.new(user:)
-    upload.errors.add(:file, message)
-    raise ActiveRecord::RecordInvalid, upload
+    image = UploadedImage.new(user:)
+    image.errors.add(:file, message)
+    raise ActiveRecord::RecordInvalid, image
   end
 
   MARKUP_PROBE_BYTES = 512

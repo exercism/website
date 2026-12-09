@@ -134,3 +134,12 @@ The forum's PRs are merged into this branch. Each one adds what needs checking b
 - Open the new-thread composer from `/forum/new?track=ruby&exercise=bob` and from `/forum/new?track=nope` (`composer/NewThreadFields.tsx`). The first keeps Ruby and Bob. The second clears the track once the list loads.
 - Open the advanced search on the search page and in the search modal, and check that the track picker loads and filters (`search/AdvancedSearch.tsx`, `search/FilterFields.tsx`).
 - Run `curl -sI <host>/api/v2/forum/tracks` and check for `Cache-Control: public, max-age=43200, s-maxage=600` (`app/controllers/api/forum/tracks_controller.rb`).
+
+## Uploaded images
+
+- Run `bin/rails db:migrate` on your development database, then open a forum post that had an image before this change and check that the image still loads (`db/migrate/20261209153949_generalise_forum_uploads_into_uploaded_images.rb` renames `forum_uploads` and keeps its files).
+- Paste, drop and use the Image button to add a PNG and an SVG in a forum reply (`app/javascript/components/forum/composer/CodeMirrorEditor.tsx`). Each should upload, through `POST /api/v2/uploaded_images` in the browser's network tab, and show in the preview. A text file renamed to `.png` should show the reason it was refused.
+- Upload an image in a reply, post it, then in a console check that `UploadedImage.last.references.map(&:referencer)` is the new post. Edit the image out of the post and check that the reference stays, because the revision still shows it.
+- Upload an image in a reply and discard the draft. Check that `UploadedImage.last.unreferenced_at` has just been set, set it back by a day, run `UploadedImage::DeleteAbandoned.()`, and check that the image and its file are gone.
+- Run `bin/rails uploaded_images:update_references` and check that it reports the forum's posts and drafts, and that the seeded post's image has a reference (`lib/tasks/uploaded_images.rake`).
+- Delete a development account that has an image in a post, and check that the image still loads in that post and that `UploadedImage.where(user_id: User::GHOST_USER_ID)` includes it (`app/commands/uploaded_image/reset_user.rb`).

@@ -15,6 +15,7 @@ import { ScrollToPost } from './ScrollToPost'
 import { ThreadGlance } from './ThreadGlance'
 import { ThreadHeader } from './ThreadHeader'
 import { ThreadViewBeacon } from './ThreadViewBeacon'
+import { MovePostsBar } from './MovePostsBar'
 import styles from './ThreadView.module.css'
 
 export function ThreadView({
@@ -91,6 +92,13 @@ export function ThreadView({
       <ThreadViewBeacon threadId={thread.id} />
       <QuoteSelection thread={thread} />
       {postNumber && <ScrollToPost postNumber={postNumber} />}
+      {moderation && (
+        <MovePostsBar
+          thread={thread}
+          posts={posts.results}
+          categories={moderation.categories}
+        />
+      )}
     </div>
   )
 }

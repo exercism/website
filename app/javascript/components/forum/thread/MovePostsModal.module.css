@@ -1,0 +1,301 @@
+/* In the forum's dialog style, like PostDialog. These repeat their class to win
+   over the site's .c-modal. */
+.overlay.overlay.overlay {
+    background: rgba(19, 11, 67, 0.45);
+}
+
+.modal.modal.modal.modal {
+    width: min(720px, calc(100vw - 32px));
+    max-height: calc(100dvh - 48px);
+    margin: auto;
+    overflow-y: auto;
+    padding: 24px;
+    border-radius: 16px;
+    background: var(--backgroundColorA);
+    box-shadow: 0 20px 48px rgba(19, 11, 67, 0.25);
+
+    @media (min-width: 720px) {
+        padding: 32px;
+    }
+
+    form {
+        display: flex;
+        flex-direction: column;
+        gap: 24px;
+    }
+}
+
+.header {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+
+/* The header is the same as the flag and delete dialogs' (PostDialog), in
+   purple. */
+.icon {
+    flex-shrink: 0;
+    display: grid;
+    place-items: center;
+    width: 56px;
+    height: 56px;
+    border: 1px solid
+        color-mix(in srgb, var(--colorPurpleToBrightPurple) 22%, transparent);
+    border-radius: 14px;
+    background: color-mix(
+        in srgb,
+        var(--colorPurpleToBrightPurple) 9%,
+        transparent
+    );
+    color: var(--colorPurpleToBrightPurple);
+
+    svg {
+        width: 26px;
+        height: 26px;
+    }
+}
+
+.titles {
+    flex: 1;
+    min-width: 0;
+}
+
+.eyebrow {
+    margin-bottom: 2px;
+    overflow: hidden;
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.5;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: var(--textColor7);
+}
+
+.title {
+    font-size: 24px;
+    font-weight: 700;
+    line-height: 1.2;
+    color: var(--textColor1);
+
+    @media (max-width: 479px) {
+        font-size: 20px;
+    }
+}
+
+/* The chosen posts, one line each. */
+.posts {
+    display: flex;
+    flex-direction: column;
+    max-height: 196px;
+    overflow-y: auto;
+    border: 1px solid var(--borderColor7);
+    border-radius: 10px;
+
+    li {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        min-width: 0;
+        padding: 12px 16px;
+        font-size: 14px;
+        color: var(--textColor5);
+    }
+
+    li + li {
+        border-top: 1px solid var(--borderColor7);
+    }
+
+    strong {
+        flex-shrink: 0;
+        font-weight: 600;
+        color: var(--textColor1);
+    }
+}
+
+.avatar {
+    flex-shrink: 0;
+    width: 24px;
+    height: 24px;
+}
+
+.excerpt {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.label {
+    display: block;
+    margin-bottom: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.4;
+    color: var(--textColor6);
+}
+
+/* A new thread or an existing one, as two cards side by side. */
+.cards {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 12px;
+
+    @media (min-width: 560px) {
+        grid-template-columns: 1fr 1fr;
+    }
+}
+
+.choice,
+.thread {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 16px;
+    border: 1px solid var(--borderColor7);
+    border-radius: 10px;
+    font-size: 14px;
+    color: var(--textColor2);
+    cursor: pointer;
+
+    &:hover {
+        border-color: var(--colorPurpleToBrightPurple);
+    }
+
+    &:has(input:checked) {
+        border-color: var(--colorPurpleToBrightPurple);
+        background: color-mix(
+            in srgb,
+            var(--backgroundColorD) 50%,
+            var(--backgroundColorA)
+        );
+    }
+
+    input {
+        flex-shrink: 0;
+        width: 16px;
+        height: 16px;
+        margin-top: 2px;
+        accent-color: var(--colorPurpleToBrightPurple);
+    }
+
+    > span {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        min-width: 0;
+    }
+
+    strong {
+        font-weight: 600;
+        line-height: 1.4;
+        color: var(--textColor1);
+    }
+}
+
+.hint {
+    font-size: 13px;
+    line-height: 1.45;
+    color: var(--textColor6);
+}
+
+.fields {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+/* Repeated to win over the site's input styles. */
+.modal.modal.modal .input {
+    width: 100%;
+    height: 40px;
+    padding: 0 12px;
+    border: 1px solid var(--borderColor7);
+    border-radius: 10px;
+    box-shadow: none;
+    /* Safari on a phone zooms in on a field with smaller text than this. */
+    font-size: 16px;
+
+    @media (min-width: 720px) {
+        font-size: 15px;
+    }
+
+    &:focus {
+        border-color: var(--colorPurpleToBrightPurple);
+        box-shadow: 0 0 0 3px var(--c-prominent-link-bg);
+    }
+}
+
+.search {
+    position: relative;
+
+    svg {
+        position: absolute;
+        inset-block: 0;
+        inset-inline-start: 12px;
+        width: 16px;
+        height: 16px;
+        margin-block: auto;
+        color: var(--textColor6);
+        pointer-events: none;
+    }
+
+    .modal.modal.modal & .input {
+        padding-inline-start: 36px;
+    }
+}
+
+.threads {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-top: 12px;
+}
+
+.none {
+    margin-top: 8px;
+    padding: 10px 12px;
+    border-radius: 8px;
+    background: var(--forum-disabled);
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--textColor5);
+}
+
+.chosen {
+    margin-top: 8px;
+    font-size: 14px;
+    color: var(--textColor5);
+
+    strong {
+        font-weight: 600;
+        color: var(--textColor1);
+    }
+}
+
+.problem {
+    padding: 8px 12px;
+    border-radius: 8px;
+    background: color-mix(in srgb, var(--forum-red) 9%, transparent);
+    font-size: 14px;
+    color: var(--forum-red);
+}
+
+/* Always in view at the bottom, over a long list of threads. The margins cover
+   the modal's own padding. */
+.buttons {
+    position: sticky;
+    bottom: -24px;
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    margin: 0 -24px -24px;
+    padding: 20px 24px 24px;
+    border-top: 1px solid var(--borderColor7);
+    background: var(--backgroundColorA);
+
+    @media (min-width: 720px) {
+        bottom: -32px;
+        margin: 0 -32px -32px;
+        padding: 20px 32px 32px;
+    }
+}

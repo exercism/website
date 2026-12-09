@@ -40,6 +40,96 @@
     }
 }
 
+/* Choosing posts to move */
+
+.choosable {
+    cursor: pointer;
+
+    &:hover {
+        border-color: var(--colorPurpleToBrightPurple);
+    }
+}
+
+/* A purple ring outside the border, so nothing moves. */
+.chosen {
+    border-color: var(--colorPurpleToBrightPurple);
+    background: color-mix(
+        in srgb,
+        var(--backgroundColorD) 50%,
+        var(--backgroundColorA)
+    );
+    box-shadow: 0 0 0 2px var(--colorPurpleToBrightPurple);
+}
+
+/* A strip across the top of the card, with the checkbox and its label. The
+   margins take it to the card's edges. */
+.choose {
+    grid-column: 1 / -1;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: -16px -16px 0;
+    padding: 10px 16px;
+    border-bottom: 1px solid var(--borderColor7);
+    border-radius: 11px 11px 0 0;
+    background: var(--forum-disabled);
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.4;
+    color: var(--textColor5);
+    cursor: pointer;
+
+    @media (min-width: 720px) {
+        margin: -20px -24px 0;
+        padding-inline: 24px;
+    }
+
+    input {
+        width: 18px;
+        height: 18px;
+        margin: 0;
+        accent-color: var(--colorPurpleToBrightPurple);
+        cursor: inherit;
+    }
+}
+
+/* The opening post, which can't move: a soft amber note with a lock. */
+.chooseLocked {
+    border-bottom-color: color-mix(
+        in srgb,
+        var(--forum-amber) 25%,
+        transparent
+    );
+    background: color-mix(
+        in srgb,
+        var(--forum-amber) 10%,
+        var(--backgroundColorA)
+    );
+    font-weight: 500;
+    color: var(--forum-amber-text, var(--forum-amber));
+    cursor: default;
+
+    svg {
+        flex-shrink: 0;
+        width: 16px;
+        height: 16px;
+    }
+}
+
+.chooseOn {
+    border-bottom-color: color-mix(
+        in srgb,
+        var(--colorPurpleToBrightPurple) 30%,
+        transparent
+    );
+    background: color-mix(
+        in srgb,
+        var(--colorPurpleToBrightPurple) 12%,
+        var(--backgroundColorA)
+    );
+    color: var(--colorPurpleToBrightPurple);
+}
+
 /* Answer */
 
 /* Just marked as the answer: a green ring spreads from the post and fades. */
@@ -76,6 +166,15 @@
 
     @media (min-width: 720px) {
         padding: 19px 23px;
+    }
+
+    .choose {
+        margin: -15px -15px 0;
+        border-radius: 10px 10px 0 0;
+
+        @media (min-width: 720px) {
+            margin: -19px -23px 0;
+        }
     }
 }
 

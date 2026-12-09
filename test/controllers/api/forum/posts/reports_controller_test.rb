@@ -14,9 +14,21 @@ class API::Forum::Posts::ReportsControllerTest < API::BaseTestCase
     post api_forum_post_report_path(post_record), params: { reason: "Rude" }, headers: @headers, as: :json
 
     assert_response :ok
-    assert_equal({ "post_id" => post_record.id, "is_reported" => true }, response.parsed_body)
+    assert_equal post_record.id, response.parsed_body.dig("post", "id")
+    refute response.parsed_body.dig("post", "is_being_checked")
     item = ModerationItem.last
     assert_equal [post_record, @current_user, "Rude"], [item.record, item.reporter, item.reason]
+  end
+
+  test "a reported post by a maturing author comes back pending moderation" do
+    setup_user(create(:user, roles: [:staff]))
+    post_record = create :forum_post, user: maturing_user
+
+    post api_forum_post_report_path(post_record), params: { reason: "Rude" }, headers: @headers, as: :json
+
+    assert_response :ok
+    assert response.parsed_body.dig("post", "is_being_checked")
+    assert post_record.reload.moderation_flagged?
   end
 
   test "the reason is optional" do

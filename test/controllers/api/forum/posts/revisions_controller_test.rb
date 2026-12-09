@@ -10,7 +10,8 @@ class API::Forum::Posts::RevisionsControllerTest < API::BaseTestCase
 
   test "lists earlier versions" do
     setup_user
-    post_record = create :forum_post, user: @current_user, content_markdown: "First"
+    post_record = create :forum_post, thread: create(:forum_thread, user: @current_user), user: @current_user,
+      content_markdown: "First"
     Forum::Post::Update.(post_record, @current_user, "Second")
 
     get api_forum_post_revisions_path(post_record), headers: @headers, as: :json
@@ -22,7 +23,7 @@ class API::Forum::Posts::RevisionsControllerTest < API::BaseTestCase
   end
 
   test "a signed-out visitor can read the history, which is never cached" do
-    post_record = create :forum_post, content_markdown: "First"
+    post_record = create :forum_post, user: create(:user, roles: [:staff]), content_markdown: "First"
     Forum::Post::Update.(post_record, post_record.user, "Second")
 
     get api_forum_post_revisions_path(post_record), as: :json

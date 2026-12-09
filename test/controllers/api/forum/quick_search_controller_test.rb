@@ -3,7 +3,8 @@ require_relative "../base_test_case"
 class API::Forum::QuickSearchControllerTest < API::BaseTestCase
   setup do
     @category = Forum::Category.find(:programming)
-    @thread = Forum::Thread::Create.(create(:user), @category, "Borrow checker trouble", "The borrow checker stops my code.")
+    @thread = Forum::Thread::Create.(create(:user, roles: [:staff]), @category, "Borrow checker trouble",
+      "The borrow checker stops my code.")
   end
 
   test "gives a few matching threads, for a signed-out visitor too" do

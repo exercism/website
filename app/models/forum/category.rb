@@ -102,11 +102,12 @@ class Forum::Category
   def self.visible_to(user) = all.select { |category| category.visible_to?(user) }
 
   # The number of threads in each category, keyed by the category's key. A
-  # deleted thread is in no count, for anyone, so a category's count is the
-  # same for everyone who can see it, and one copy is cached for a minute.
+  # deleted thread, or one that waits for moderation, is in no count, for anyone
+  # (see Forum::Thread.listed), so a category's count is the same for everyone
+  # who can see it, and one copy is cached for a minute.
   def self.threads_counts
     Rails.cache.fetch(THREADS_COUNTS_CACHE_KEY, expires_in: 1.minute) do
-      Forum::Thread.not_deleted.group(:category).count.to_h { |category, count| [category&.key, count] }.compact
+      Forum::Thread.listed.group(:category).count.to_h { |category, count| [category&.key, count] }.compact
     end
   end
 

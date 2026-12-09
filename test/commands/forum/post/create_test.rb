@@ -77,4 +77,44 @@ class Forum::Post::CreateTest < ActiveSupport::TestCase
 
     assert_raises(Forum::PostDeletedError) { Forum::Post::Create.(thread, create(:user), "Hi", reply_to_post: deleted) }
   end
+
+  test "an untrusted author's reply is hidden while Jev checks it" do
+    thread = create :forum_thread
+    create(:forum_post, thread:)
+
+    post = Forum::Post::Create.(thread, create(:user, roles: []), "A reply")
+
+    assert post.reload.moderation_unchecked_presume_unsafe?
+    assert_enqueued_with(job: MandateJob, args: ->(args) { args.first == "Moderation::CheckContent" })
+    assert_equal 2, thread.reload.posts_count
+  end
+
+  test "a maturing author's reply shows while Jev checks it" do
+    thread = create :forum_thread
+    create(:forum_post, thread:)
+
+    post = Forum::Post::Create.(thread, maturing_user, "A reply")
+
+    assert post.reload.moderation_unchecked_presume_safe?
+    assert_enqueued_with(job: MandateJob, args: ->(args) { args.first == "Moderation::CheckContent" })
+  end
+
+  test "a trusted author's reply is not checked" do
+    thread = create :forum_thread
+    create(:forum_post, thread:)
+
+    post = Forum::Post::Create.(thread, create(:user, roles: [:staff]), "A reply")
+
+    assert post.reload.moderation_skipped?
+    assert_no_enqueued_jobs(only: MandateJob) { Moderation::Moderate.(post) }
+  end
+
+  test "refuses a reply to a post that is pending moderation" do
+    thread = create :forum_thread
+    flagged = create :forum_post, thread:, moderation_status: :flagged
+
+    assert_raises Forum::PostPendingModerationError do
+      Forum::Post::Create.(thread, create(:user), "Quoting you", reply_to_post: flagged)
+    end
+  end
 end

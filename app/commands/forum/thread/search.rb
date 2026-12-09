@@ -3,7 +3,9 @@
 # the filters typed in the search box (see Forum::Thread::ParseSearchQuery).
 # A thread matches if its title or any of its posts matches. Title matches
 # count double. A search with filters and no words lists the threads that meet
-# the filters. Deleted threads and posts are never searched, for anyone.
+# the filters. Deleted threads and posts are never searched, for anyone. Only
+# the threads in the user's lists are searched (Forum::Thread.listed_for), and
+# only the posts they can read (Forum::Post.readable_by_sql).
 # Restricted categories are searched only when `user` can see them (a
 # moderator, or a member of the category's audience), so the result depends on
 # who is searching.
@@ -42,7 +44,7 @@ class Forum::Thread::Search
   def call
     return empty if search.empty? || hits_sql.nil? || (search.personal.any? && user.nil?)
 
-    threads = Forum::Thread.visible_to(user).not_deleted.
+    threads = Forum::Thread.listed_for(user).
       joins(Arel.sql("INNER JOIN (#{hits_sql}) forum_search_hits ON forum_search_hits.thread_id = forum_threads.id")).
       select("forum_threads.*, forum_search_hits.score AS search_score").
       includes(:track, :exercise, :first_post_status, user: :profile, last_post_user: :profile)

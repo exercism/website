@@ -99,4 +99,66 @@ class Forum::ThreadTest < ActiveSupport::TestCase
 
     assert_equal [pinned, recent, old], Forum::Thread.latest_first.to_a
   end
+
+  test "visible_to? hides a thread waiting for Jev from everyone but its author and moderators" do
+    thread = create :forum_thread
+    create :forum_post, thread:, user: thread.user, moderation_status: :unchecked_presume_unsafe
+    thread = Forum::Thread.includes(:first_post_status).find(thread.id)
+
+    refute thread.visible_to?(nil)
+    refute thread.visible_to?(create(:user))
+    assert thread.visible_to?(thread.user)
+    assert thread.visible_to?(create(:user, roles: [:moderator]))
+    assert_empty Forum::Thread.visible_to(create(:user))
+    assert_equal [thread], Forum::Thread.visible_to(thread.user).to_a
+  end
+
+  test "a thread with a flagged opening post can be opened, but is in nobody's lists but its author's and moderators'" do
+    thread = create :forum_thread
+    create :forum_post, thread:, user: thread.user, moderation_status: :flagged
+    viewer = create :user
+
+    assert thread.reload.visible_to?(viewer)
+    assert_empty Forum::Thread.listed_for(viewer)
+    assert_empty Forum::Thread.listed
+    assert_equal [thread], Forum::Thread.listed_for(thread.user).to_a
+    assert_equal [thread], Forum::Thread.listed_for(create(:user, roles: [:moderator])).to_a
+  end
+
+  test "a disabled author's threads are hidden from everyone but moderators" do
+    author = create :user, moderation_status: :disabled
+    thread = create :forum_thread, user: author
+    create :forum_post, thread:, user: author
+
+    refute thread.reload.visible_to?(create(:user))
+    assert thread.visible_to?(create(:user, roles: [:moderator]))
+    assert_empty Forum::Thread.listed_for(create(:user))
+  end
+
+  test "threads started before the author went into purgatory stay listed, and later ones are hidden" do
+    create :user, :system
+    author = create :user
+    before = create :forum_thread, user: author, created_at: 2.days.ago
+    create :forum_post, thread: before, user: author
+    Moderation::UpdateUserStatus.(author, :purgatory, User.system_user)
+    after = create :forum_thread, user: author
+    create :forum_post, thread: after, user: author
+    viewer = create :user
+
+    assert before.reload.visible_to?(viewer)
+    refute after.reload.visible_to?(viewer)
+    assert after.visible_to?(author.reload)
+    assert_equal [before], Forum::Thread.listed_for(viewer).to_a
+    assert_equal [before], Forum::Thread.listed.to_a
+    assert before.first_post_pending_moderation?
+  end
+
+  test "a user in purgatory with no record of going there has all their threads hidden" do
+    author = create :user, moderation_status: :purgatory
+    thread = create :forum_thread, user: author, created_at: 1.year.ago
+    create :forum_post, thread:, user: author
+
+    refute thread.reload.visible_to?(create(:user))
+    assert_empty Forum::Thread.listed_for(create(:user))
+  end
 end

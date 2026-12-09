@@ -4,7 +4,8 @@ class API::Forum::SearchControllerTest < API::BaseTestCase
   guard_incorrect_token! :api_forum_search_path
 
   setup do
-    @author = create :user
+    # Trusted authors' posts aren't held for moderation.
+    @author = create :user, roles: [:staff]
     @ruby = Forum::Category.find(:programming)
     @staff = Forum::Category.find(:building_moderators)
     @older = create_thread("Borrow checker trouble", "The borrow checker stops my code compiling.")

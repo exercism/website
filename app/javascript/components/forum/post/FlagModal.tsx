@@ -23,7 +23,7 @@ export function FlagModal({
   onClose,
 }: {
   post: ForumPost
-  onFlagged: () => void
+  onFlagged: (post: ForumPost) => void
   onClose: () => void
 }) {
   const [reason, setReason] = useState('')
@@ -42,11 +42,11 @@ export function FlagModal({
     setProblem(null)
     await run(
       async () => {
-        await reportPost(
+        const reported = await reportPost(
           post.id,
           [reason, details.trim()].filter(Boolean).join(': ')
         )
-        onFlagged()
+        onFlagged(reported)
         onClose()
       },
       "We couldn't send your flag. Please try again.",

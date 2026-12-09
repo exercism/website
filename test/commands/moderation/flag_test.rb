@@ -142,22 +142,17 @@ class Moderation::FlagTest < ActiveSupport::TestCase
     assert_equal [author, nil, 0.9], [item.subject, item.record, item.score.to_f]
   end
 
-  test "a report flags a forum post whoever wrote it, with one item" do
-    [create(:user, roles: [:staff]), maturing_user, create(:user, roles: [])].each do |author|
-      post = create :forum_post, user: author
+  test "a report on a forum post follows the author's trust level" do
+    trusted = create :forum_post, user: create(:user, roles: [:staff])
+    maturing = create :forum_post, user: maturing_user
+    untrusted = create :forum_post, user: create(:user, roles: [])
 
-      status = Moderation::Flag.(post.content_markdown, author, report_cause, record: post)
+    [trusted, maturing, untrusted].each { |post| Moderation::Flag.(post.content_markdown, post.user, report_cause, record: post) }
 
-      assert_equal :flagged, status
-      assert post.reload.being_checked?
-      assert_equal 1, ModerationItem.for_content.where(subject: post).count
-    end
-  end
-
-  test "a report leaves a forum post by an ignored author alone" do
-    post = create :forum_post, user: create(:user, id: User::IHID_USER_ID)
-
-    assert_equal :skipped, Moderation::Flag.("Text", post.user, report_cause, record: post)
-    refute post.reload.being_checked?
+    assert trusted.reload.moderation_skipped?
+    assert maturing.reload.moderation_flagged?
+    assert untrusted.reload.moderation_skipped?
+    assert untrusted.user.reload.in_purgatory?
+    assert_equal [trusted, maturing], ModerationItem.for_content.order(:id).map(&:subject)
   end
 end

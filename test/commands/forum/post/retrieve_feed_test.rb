@@ -6,7 +6,7 @@ class Forum::Post::RetrieveFeedTest < ActiveSupport::TestCase
     now = Time.current
     101.times do |i|
       Forum::Post.insert!({ thread_id: thread.id, user_id: thread.user_id, number: i + 1, content_markdown: "x",
-                            content_html: "<p>x</p>", created_at: now, updated_at: now })
+                            content_html: "<p>x</p>", moderation_status: 0, created_at: now, updated_at: now })
     end
 
     assert_equal 100, Forum::Post::RetrieveFeed.(nil, limit: 5000).to_a.size

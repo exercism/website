@@ -35,6 +35,7 @@ header.c-profile-header {
                     & .c-flair-chip {
                         width: 34px;
                         height: 34px;
+                        border: 1px solid var(--borderColor6);
 
                         & .c-icon {
                             width: 22px;

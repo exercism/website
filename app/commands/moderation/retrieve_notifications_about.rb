@@ -1,5 +1,5 @@
 # The notifications about a piece of content, or about everything a user wrote.
-class User::Notification::RetrieveAboutModerated
+class Moderation::RetrieveNotificationsAbout
   include Mandate
 
   initialize_with :subject

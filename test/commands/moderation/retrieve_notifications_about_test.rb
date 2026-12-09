@@ -1,12 +1,12 @@
 require "test_helper"
 
-class User::Notification::RetrieveAboutModeratedTest < ActiveSupport::TestCase
+class Moderation::RetrieveNotificationsAboutTest < ActiveSupport::TestCase
   test "finds the notifications about a piece of content" do
     post = create :mentor_discussion_post
     notification = notification_about(post)
     notification_about(create(:mentor_discussion_post))
 
-    assert_equal [notification], User::Notification::RetrieveAboutModerated.(post).to_a
+    assert_equal [notification], Moderation::RetrieveNotificationsAbout.(post).to_a
   end
 
   test "finds the notifications about everything a user wrote, of every kind" do
@@ -18,7 +18,7 @@ class User::Notification::RetrieveAboutModeratedTest < ActiveSupport::TestCase
     notification_about(create(:mentor_discussion_post))
 
     assert_equal [about_post, about_comment].sort_by(&:id),
-      User::Notification::RetrieveAboutModerated.(author).order(:id).to_a
+      Moderation::RetrieveNotificationsAbout.(author).order(:id).to_a
   end
 
   test "matches the kind of content as well as its id" do
@@ -27,7 +27,7 @@ class User::Notification::RetrieveAboutModeratedTest < ActiveSupport::TestCase
     comment.update_column(:id, post.id)
     notification_about(comment)
 
-    assert_empty User::Notification::RetrieveAboutModerated.(post).to_a
+    assert_empty Moderation::RetrieveNotificationsAbout.(post).to_a
   end
 
   private

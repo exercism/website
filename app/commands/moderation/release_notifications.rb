@@ -12,6 +12,6 @@ class Moderation::ReleaseNotifications
   end
 
   private
-  def notifications_to_release = User::Notification::RetrieveAboutModerated.(subject).pending
+  def notifications_to_release = Moderation::RetrieveNotificationsAbout.(subject).pending
   def activate!(notification) = User::Notification::Activate.(notification)
 end

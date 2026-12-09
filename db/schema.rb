@@ -258,6 +258,40 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_09_203556) do
     t.index ["watch_id", "exercise_id"], name: "index_community_videos_on_watch_id_and_exercise_id", unique: true
   end
 
+  create_table "conversation_messages", force: :cascade do |t|
+    t.bigint "conversation_id", null: false
+    t.bigint "user_id", null: false
+    t.text "content_markdown", null: false
+    t.text "content_html", null: false
+    t.datetime "edited_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.bigint "discourse_post_id"
+    t.index ["conversation_id", "id"], name: "index_conversation_messages_on_conversation_id_and_id"
+    t.index ["discourse_post_id"], name: "index_conversation_messages_on_discourse_post_id", unique: true
+    t.index ["user_id"], name: "index_conversation_messages_on_user_id"
+  end
+
+  create_table "conversation_participants", force: :cascade do |t|
+    t.bigint "conversation_id", null: false
+    t.bigint "user_id", null: false
+    t.bigint "last_read_message_id", default: 0, null: false
+    t.boolean "muted", default: false, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["conversation_id", "user_id"], name: "index_conversation_participants_on_conversation_id_and_user_id", unique: true
+    t.index ["user_id"], name: "index_conversation_participants_on_user_id"
+  end
+
+  create_table "conversations", force: :cascade do |t|
+    t.string "participants_key", null: false
+    t.datetime "last_message_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["last_message_at"], name: "index_conversations_on_last_message_at"
+    t.index ["participants_key"], name: "index_conversations_on_participants_key", unique: true
+  end
+
   create_table "course_enrollments", force: :cascade do |t|
     t.bigint "user_id"
     t.string "name", limit: 255, null: false
@@ -551,6 +585,137 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_09_203556) do
     t.index ["track_id", "slug"], name: "index_exercises_on_track_id_and_slug"
     t.index ["track_id", "uuid"], name: "index_exercises_on_track_id_and_uuid", unique: true
     t.index ["track_id"], name: "fk_rails_a796d89c21"
+  end
+
+  create_table "forum_category_watches", force: :cascade do |t|
+    t.bigint "user_id", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.string "category", null: false
+    t.index ["category"], name: "index_forum_category_watches_on_category"
+    t.index ["user_id", "category"], name: "index_forum_category_watches_on_user_id_and_category", unique: true
+    t.index ["user_id"], name: "index_forum_category_watches_on_user_id"
+  end
+
+  create_table "forum_drafts", force: :cascade do |t|
+    t.bigint "user_id", null: false
+    t.string "key", null: false
+    t.string "title"
+    t.text "content_markdown"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.string "track_slug"
+    t.string "exercise_slug"
+    t.string "category"
+    t.index ["user_id", "key"], name: "index_forum_drafts_on_user_id_and_key", unique: true
+  end
+
+  create_table "forum_likes", force: :cascade do |t|
+    t.bigint "user_id", null: false
+    t.bigint "post_id", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["post_id"], name: "index_forum_likes_on_post_id"
+    t.index ["user_id", "post_id"], name: "index_forum_likes_on_user_id_and_post_id", unique: true
+  end
+
+  create_table "forum_post_revisions", force: :cascade do |t|
+    t.bigint "post_id", null: false
+    t.bigint "user_id", null: false
+    t.integer "number", null: false
+    t.text "content_markdown", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["post_id", "number"], name: "index_forum_post_revisions_on_post_id_and_number", unique: true
+    t.index ["post_id"], name: "index_forum_post_revisions_on_post_id"
+    t.index ["user_id"], name: "index_forum_post_revisions_on_user_id"
+  end
+
+  create_table "forum_posts", force: :cascade do |t|
+    t.bigint "thread_id", null: false
+    t.bigint "user_id", null: false
+    t.integer "number", null: false
+    t.bigint "reply_to_post_id"
+    t.text "content_markdown", null: false
+    t.text "content_html", null: false
+    t.integer "likes_count", default: 0, null: false
+    t.datetime "edited_at"
+    t.integer "revisions_count", default: 0, null: false
+    t.virtual "search_vector", type: :tsvector, as: "to_tsvector('english'::regconfig, content_markdown)", stored: true
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.datetime "deleted_at"
+    t.integer "moderation_status", limit: 2, default: 1, null: false
+    t.bigint "discourse_id"
+    t.index ["discourse_id"], name: "index_forum_posts_on_discourse_id", unique: true
+    t.index ["search_vector"], name: "index_forum_posts_on_search_vector", using: :gin
+    t.index ["thread_id", "number"], name: "index_forum_posts_on_thread_id_and_number", unique: true
+    t.index ["thread_id"], name: "index_forum_posts_on_thread_id"
+    t.index ["user_id"], name: "index_forum_posts_on_user_id"
+  end
+
+  create_table "forum_thread_anonymous_views", force: :cascade do |t|
+    t.bigint "thread_id", null: false
+    t.string "visitor_hash", limit: 64, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["thread_id", "visitor_hash"], name: "idx_on_thread_id_visitor_hash_f3f6788578", unique: true
+  end
+
+  create_table "forum_thread_readings", force: :cascade do |t|
+    t.bigint "user_id", null: false
+    t.bigint "thread_id", null: false
+    t.integer "last_read_post_number", default: 0, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["thread_id"], name: "index_forum_thread_readings_on_thread_id"
+    t.index ["user_id", "thread_id"], name: "index_forum_thread_readings_on_user_id_and_thread_id", unique: true
+  end
+
+  create_table "forum_thread_watches", force: :cascade do |t|
+    t.bigint "user_id", null: false
+    t.bigint "thread_id", null: false
+    t.boolean "watching", default: true, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["thread_id"], name: "index_forum_thread_watches_on_thread_id"
+    t.index ["user_id", "thread_id"], name: "index_forum_thread_watches_on_user_id_and_thread_id", unique: true
+    t.index ["user_id"], name: "index_forum_thread_watches_on_user_id"
+  end
+
+  create_table "forum_threads", force: :cascade do |t|
+    t.bigint "user_id", null: false
+    t.string "title", null: false
+    t.string "slug", null: false
+    t.integer "posts_count", default: 0, null: false
+    t.integer "likes_count", default: 0, null: false
+    t.integer "views_count", default: 0, null: false
+    t.datetime "last_posted_at", null: false
+    t.bigint "last_post_user_id"
+    t.bigint "resolution_post_id"
+    t.datetime "pinned_at"
+    t.datetime "closed_at"
+    t.virtual "search_vector", type: :tsvector, as: "to_tsvector('english'::regconfig, (title)::text)", stored: true
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.datetime "deleted_at"
+    t.bigint "track_id"
+    t.bigint "exercise_id"
+    t.string "category", null: false
+    t.bigint "resolution_marked_by_id"
+    t.bigint "participant_ids", default: [], null: false, array: true
+    t.bigint "discourse_id"
+    t.datetime "discourse_updated_at"
+    t.index ["category", "last_posted_at"], name: "index_forum_threads_on_category_and_last_posted_at"
+    t.index ["discourse_id"], name: "index_forum_threads_on_discourse_id", unique: true
+    t.index ["exercise_id"], name: "index_forum_threads_on_exercise_id"
+    t.index ["last_post_user_id"], name: "index_forum_threads_on_last_post_user_id"
+    t.index ["last_posted_at"], name: "index_forum_threads_on_last_posted_at"
+    t.index ["likes_count", "posts_count"], name: "index_forum_threads_on_likes_count_and_posts_count"
+    t.index ["resolution_marked_by_id"], name: "index_forum_threads_on_resolution_marked_by_id"
+    t.index ["search_vector"], name: "index_forum_threads_on_search_vector", using: :gin
+    t.index ["track_id"], name: "index_forum_threads_on_track_id"
+    t.index ["user_id"], name: "index_forum_threads_on_user_id"
   end
 
   create_table "friendly_id_slugs", force: :cascade do |t|
@@ -1443,6 +1608,27 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_09_203556) do
     t.index ["slug"], name: "index_tracks_on_slug", unique: true
   end
 
+  create_table "uploaded_image_references", force: :cascade do |t|
+    t.bigint "uploaded_image_id", null: false
+    t.string "referencer_type", null: false
+    t.bigint "referencer_id", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["referencer_type", "referencer_id", "uploaded_image_id"], name: "index_uploaded_image_references_on_referencer_and_image", unique: true
+    t.index ["uploaded_image_id"], name: "index_uploaded_image_references_on_uploaded_image_id"
+  end
+
+  create_table "uploaded_images", force: :cascade do |t|
+    t.bigint "user_id", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.datetime "unreferenced_at", default: -> { "CURRENT_TIMESTAMP" }, null: false
+    t.text "origin"
+    t.bigint "discourse_id"
+    t.index ["discourse_id"], name: "index_uploaded_images_on_discourse_id", unique: true
+    t.index ["user_id"], name: "index_uploaded_images_on_user_id"
+  end
+
   create_table "user_acquired_badges", force: :cascade do |t|
     t.string "uuid", limit: 255, null: false
     t.bigint "user_id", null: false
@@ -1560,6 +1746,7 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_09_203556) do
     t.boolean "email_on_mentor_timed_out_discussion_notification", default: true, null: false
     t.boolean "email_on_student_timed_out_discussion_notification", default: true, null: false
     t.boolean "receive_onboarding_emails", default: true, null: false
+    t.boolean "email_on_conversation_message_notification", default: true, null: false
     t.index ["token"], name: "index_user_communication_preferences_on_token"
     t.index ["user_id"], name: "fk_rails_65642a5510"
   end
@@ -1906,6 +2093,10 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_09_203556) do
   add_foreign_key "community_videos", "tracks"
   add_foreign_key "community_videos", "users", column: "author_id"
   add_foreign_key "community_videos", "users", column: "submitted_by_id"
+  add_foreign_key "conversation_messages", "conversations"
+  add_foreign_key "conversation_messages", "users"
+  add_foreign_key "conversation_participants", "conversations"
+  add_foreign_key "conversation_participants", "users"
   add_foreign_key "documents", "tracks"
   add_foreign_key "donations_payments", "donations_subscriptions", column: "subscription_id"
   add_foreign_key "donations_payments", "users"
@@ -1941,6 +2132,26 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_09_203556) do
   add_foreign_key "exercise_taught_concepts", "exercises"
   add_foreign_key "exercise_taught_concepts", "track_concepts"
   add_foreign_key "exercises", "tracks"
+  add_foreign_key "forum_category_watches", "users"
+  add_foreign_key "forum_drafts", "users"
+  add_foreign_key "forum_likes", "forum_posts", column: "post_id"
+  add_foreign_key "forum_likes", "users"
+  add_foreign_key "forum_post_revisions", "forum_posts", column: "post_id"
+  add_foreign_key "forum_post_revisions", "users"
+  add_foreign_key "forum_posts", "forum_posts", column: "reply_to_post_id"
+  add_foreign_key "forum_posts", "forum_threads", column: "thread_id"
+  add_foreign_key "forum_posts", "users"
+  add_foreign_key "forum_thread_anonymous_views", "forum_threads", column: "thread_id"
+  add_foreign_key "forum_thread_readings", "forum_threads", column: "thread_id"
+  add_foreign_key "forum_thread_readings", "users"
+  add_foreign_key "forum_thread_watches", "forum_threads", column: "thread_id"
+  add_foreign_key "forum_thread_watches", "users"
+  add_foreign_key "forum_threads", "exercises"
+  add_foreign_key "forum_threads", "forum_posts", column: "resolution_post_id"
+  add_foreign_key "forum_threads", "tracks"
+  add_foreign_key "forum_threads", "users"
+  add_foreign_key "forum_threads", "users", column: "last_post_user_id"
+  add_foreign_key "forum_threads", "users", column: "resolution_marked_by_id", on_delete: :nullify
   add_foreign_key "github_issue_labels", "github_issues"
   add_foreign_key "github_pull_request_reviews", "github_pull_requests"
   add_foreign_key "github_tasks", "tracks"
@@ -2009,6 +2220,8 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_09_203556) do
   add_foreign_key "track_concept_contributorships", "track_concepts"
   add_foreign_key "track_concept_contributorships", "users"
   add_foreign_key "track_concepts", "tracks"
+  add_foreign_key "uploaded_image_references", "uploaded_images", on_delete: :cascade
+  add_foreign_key "uploaded_images", "users"
   add_foreign_key "user_acquired_badges", "badges"
   add_foreign_key "user_acquired_badges", "users"
   add_foreign_key "user_activities", "exercises"

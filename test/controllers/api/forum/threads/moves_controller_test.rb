@@ -58,6 +58,17 @@ class API::Forum::Threads::MovesControllerTest < API::BaseTestCase
     assert_equal "forum_thread_not_found", response.parsed_body.dig("error", "type")
   end
 
+  test "a new thread needs a category" do
+    setup_user create(:user, roles: [:moderator])
+
+    post api_forum_thread_move_path(@thread), params: { post_ids: [@reply.id], to: { title: "A thread of its own" } },
+      headers: @headers, as: :json
+
+    assert_response :not_found
+    assert_equal "forum_category_not_found", response.parsed_body.dig("error", "type")
+    assert_equal @thread, @reply.reload.thread
+  end
+
   test "a new thread needs a title" do
     setup_user create(:user, roles: [:moderator])
 

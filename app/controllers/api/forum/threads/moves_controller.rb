@@ -6,15 +6,13 @@
 class API::Forum::Threads::MovesController < API::Forum::BaseController
   before_action :use_thread!
   before_action :ensure_moderator!
+  before_action :use_to_thread!
 
   rescue_from ::Forum::OpeningPostNotMovableError, with: -> { render_400(:forum_opening_post_not_movable) }
   rescue_from ::Forum::MoveToSameThreadError, with: -> { render_400(:forum_move_to_same_thread) }
 
   def create
-    to_thread = find_to_thread
-    return if performed?
-
-    to_thread = ::Forum::Thread::MovePosts.(post_ids, @thread, to_thread)
+    to_thread = ::Forum::Thread::MovePosts.(post_ids, @thread, @to_thread)
     render json: { thread: ::Forum::SerializeThread.(to_thread), post_number: first_moved_number(to_thread) }
   end
 
@@ -22,18 +20,18 @@ class API::Forum::Threads::MovesController < API::Forum::BaseController
   def post_ids = Array(params[:post_ids]).map(&:to_i)
   def to = params[:to].is_a?(ActionController::Parameters) ? params[:to] : ActionController::Parameters.new
 
-  def find_to_thread
-    return find_thread if to.key?(:thread_id)
+  def use_to_thread!
+    return use_existing_to_thread! if to.key?(:thread_id)
 
     category = ::Forum::Category.find_by(key: to[:category_id])
     return render_404(:forum_category_not_found) unless category&.visible_to?(current_user)
 
-    ::Forum::Thread.new(title: to[:title].to_s.strip, category:)
+    @to_thread = ::Forum::Thread.new(title: to[:title].to_s.strip, category:)
   end
 
-  def find_thread
-    thread = ::Forum::Thread.find_by(id: to[:thread_id])
-    thread&.visible_to?(current_user) ? thread : render_404(:forum_thread_not_found)
+  def use_existing_to_thread!
+    @to_thread = ::Forum::Thread.find_by(id: to[:thread_id])
+    render_404(:forum_thread_not_found) unless @to_thread&.visible_to?(current_user)
   end
 
   def first_moved_number(to_thread) = to_thread.posts.where(id: post_ids).minimum(:number)

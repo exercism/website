@@ -29,6 +29,13 @@ test('the list starts with the about page', () => {
   expect(isInertiaUrl('/about/team', current)).toBe(false)
 })
 
+test('the list has the messages pages', () => {
+  expect(isInertiaUrl('/messages', current)).toBe(true)
+  expect(isInertiaUrl('/messages/12', current)).toBe(true)
+  expect(isInertiaUrl('/de/messages/12', current)).toBe(true)
+  expect(isInertiaUrl('/messages/12/other', current)).toBe(false)
+})
+
 test('the list has the exercise editor', () => {
   expect(isInertiaUrl('/tracks/ruby/exercises/bob/edit', current)).toBe(true)
   expect(isInertiaUrl('/de/tracks/ruby/exercises/bob/edit', current)).toBe(true)

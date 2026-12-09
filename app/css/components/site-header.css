@@ -218,6 +218,12 @@ body.keyboard-navigation .nav-element:hover .arrow {
                 }
             }
         }
+
+        & li.messages .unread-count {
+            @apply ms-8 self-center;
+            @apply bg-prominentLinkColor text-white rounded-100;
+            @apply text-13 font-semibold leading-none px-8 py-4;
+        }
     }
     & .user-menu-dropdown {
         min-width: 350px;

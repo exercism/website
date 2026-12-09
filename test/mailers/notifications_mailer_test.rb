@@ -126,12 +126,26 @@ class NotificationsMailerTest < ActionMailer::TestCase
       token = user.communication_preferences.token
       url = "https://test.exercism.org/unsubscribe?key=receive_onboarding_emails&token=#{token}"
       assert_includes CGI.unescapeHTML(email.html_part.body.to_s), url
-      assert_includes CGI.unescapeHTML(email.text_part.body.to_s), url
+      assert_includes email.text_part.body.to_s, url
 
       expected = "<https://test.exercism.org/api/v2/unsubscribe?key=receive_onboarding_emails&token=#{token}>"
       assert_equal expected, email["List-Unsubscribe"].value
       assert_equal "List-Unsubscribe=One-Click", email["List-Unsubscribe-Post"].value
     end
+  end
+
+  test "the plain-text footer shows its links and text as written" do
+    user = create :user
+    acquired_badge = create(:user_acquired_badge, user:)
+    notification = create :acquired_badge_notification,
+      status: :email_only, user:, params: { user_acquired_badge: acquired_badge }
+
+    text = NotificationsMailer.with(notification:).acquired_badge.text_part.body.to_s
+
+    token = user.communication_preferences.token
+    url = "https://test.exercism.org/unsubscribe?key=email_on_acquired_badge_notification&token=#{token}"
+    assert_includes text, "Unsubscribe from this email: #{url}"
+    assert_includes text, "You received this email because you've signed up to Exercism"
   end
 
   test "adds no unsubscribe headers to emails without a preference" do

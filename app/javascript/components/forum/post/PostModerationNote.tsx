@@ -11,27 +11,8 @@ import {
   disableUser,
 } from '@/utils/forum/api'
 import { THREAD_POSTS_PROPS } from '@/utils/forum/partial-reloads'
+import { useAppTranslation } from '@/i18n/useAppTranslation'
 import styles from './Post.module.css'
-
-const FOR_AUTHOR: Record<PostModeration['state'], string> = {
-  awaiting_check:
-    'Only you and the moderators can see this post until it has been checked.',
-  flagged: 'This post is being checked by moderators',
-  author_in_purgatory: 'This post is being checked by moderators',
-  author_disabled: 'Others see this post as deleted.',
-  // Only moderators get this state, so this shows on a moderator's own post.
-  reported: 'This post needs checking',
-}
-
-const FOR_MODERATORS: Record<PostModeration['state'], string> = {
-  awaiting_check:
-    'Only its author and the moderators can see this post until it has been checked.',
-  flagged: 'This post needs checking',
-  author_in_purgatory: 'This post needs checking',
-  author_disabled:
-    'Its author is disabled, so others see this post as deleted.',
-  reported: 'This post needs checking',
-}
 
 // Tells the post's author, or a moderator, why others don't see the post as
 // normal. It also tells moderators that someone reported a post that others
@@ -51,6 +32,9 @@ export function PostModerationNote({
   moderation: PostModeration
   isAuthor: boolean
 }) {
+  const { t } = useAppTranslation(
+    'components/forum/post/PostModerationNote.tsx'
+  )
   const { busy, run } = useForumWrite()
   const viewer = useViewer()
   const reviewItemId = moderation.reviewItemId
@@ -69,17 +53,12 @@ export function PostModerationNote({
   const approve = () => {
     if (decidesOnAuthor) {
       if (!handle) return
-      if (
-        !window.confirm(
-          `Approve ${handle}? They won't be checked again, and everyone will see what they wrote.`
-        )
-      )
-        return
+      if (!window.confirm(t('confirmApprove', { handle }))) return
 
       run(async () => {
         await approveUser(handle)
         reload()
-      }, `We couldn't approve ${handle}. Please try again.`)
+      }, t('approveFailed', { handle }))
       return
     }
 
@@ -87,14 +66,14 @@ export function PostModerationNote({
   }
 
   const reject = () => {
-    if (!window.confirm('Delete this post?')) return
+    if (!window.confirm(t('confirmDelete'))) return
     if (decidesOnAuthor) {
       run(async () => {
         await (post.number === 1
           ? deleteThread(post.threadId)
           : deletePost(post.id))
         reload()
-      }, "We couldn't delete this post. Please try again.")
+      }, t('deleteFailed'))
       return
     }
 
@@ -107,22 +86,17 @@ export function PostModerationNote({
     run(async () => {
       await decideOnReportedPost(reviewItemId, decision)
       reload()
-    }, "We couldn't save that decision. Please try again.")
+    }, t('decideFailed'))
   }
 
   const disableAuthor = () => {
     if (!handle) return
-    if (
-      !window.confirm(
-        `Disable ${handle}? They won't be able to sign in, and everything they wrote will be hidden.`
-      )
-    )
-      return
+    if (!window.confirm(t('confirmDisable', { handle }))) return
 
     run(async () => {
       await disableUser(handle)
       reload()
-    }, `We couldn't disable ${handle}. Please try again.`)
+    }, t('disableFailed', { handle }))
   }
 
   return (
@@ -133,8 +107,8 @@ export function PostModerationNote({
     >
       <p>
         {isAuthor
-          ? FOR_AUTHOR[moderation.state]
-          : FOR_MODERATORS[moderation.state]}
+          ? t(`forAuthor.${moderation.state}`)
+          : t(`forModerators.${moderation.state}`)}
       </p>
       {canDecide && (
         <div className={styles.moderationActions}>
@@ -144,7 +118,7 @@ export function PostModerationNote({
             disabled={busy}
             onClick={approve}
           >
-            Approve
+            {t('approve')}
           </button>
           <button
             type="button"
@@ -152,7 +126,7 @@ export function PostModerationNote({
             disabled={busy}
             onClick={reject}
           >
-            Delete
+            {t('delete')}
           </button>
           {handle && (
             <button
@@ -161,7 +135,7 @@ export function PostModerationNote({
               disabled={busy}
               onClick={disableAuthor}
             >
-              Disable user
+              {t('disableUser')}
             </button>
           )}
         </div>

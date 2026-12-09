@@ -10,6 +10,7 @@ import {
   type Suggestion,
 } from '@/hooks/forum/use-filter-suggestions'
 import { takeFilters } from '@/utils/forum/search-query'
+import { useAppTranslation } from '@/i18n/useAppTranslation'
 import { ChevronRightIcon, CloseIcon, SearchIcon, SlidersIcon } from '../icons'
 import { SearchBubbles } from './SearchBubbles'
 import { SearchSuggestions } from './SearchSuggestions'
@@ -67,6 +68,7 @@ export function SearchBox({
   filtersButtonRef,
   searching = false,
 }: SearchBoxProps) {
+  const { t } = useAppTranslation('components/forum/search/SearchBox.tsx')
   const startedFilter = STARTED_FILTER.exec(text)?.[1]
   const { suggestions, active, setActive } = useFilterSuggestions(startedFilter)
   const [open, setOpen] = useState(false)
@@ -144,7 +146,7 @@ export function SearchBox({
           id={id}
           name="q"
           type="search"
-          placeholder={filters.length > 0 ? 'Search' : placeholder}
+          placeholder={filters.length > 0 ? t('search') : placeholder}
           autoComplete="off"
           autoFocus={autoFocus}
           role="combobox"
@@ -165,8 +167,8 @@ export function SearchBox({
           {canClear && (
             <button
               type="button"
-              title="Clear the search"
-              aria-label="Clear the search"
+              title={t('clear')}
+              aria-label={t('clear')}
               onClick={() => {
                 onClear()
                 input.current?.focus()
@@ -178,8 +180,8 @@ export function SearchBox({
           <button
             ref={filtersButtonRef}
             type="button"
-            title="Filters"
-            aria-label="Filters"
+            title={t('filters')}
+            aria-label={t('filters')}
             aria-expanded={showFilters}
             onClick={() => onShowFilters(!showFilters)}
           >
@@ -189,8 +191,8 @@ export function SearchBox({
             type="submit"
             // Purple once there is something to search for.
             className={`${styles.submit} ${canClear ? styles.ready : ''}`}
-            title="Search"
-            aria-label="Search"
+            title={t('search')}
+            aria-label={t('search')}
           >
             <ChevronRightIcon />
           </button>

@@ -24,7 +24,7 @@ class Inertia::Forum::NewReply < Inertia::Forum::Page
   private
   attr_reader :thread, :reply_to_number
 
-  def heading = "Reply"
+  def heading = t("forum.posts.new.heading")
 
   memoize
   def reply_to

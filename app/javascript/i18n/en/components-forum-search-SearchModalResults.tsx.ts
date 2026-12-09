@@ -1,0 +1,17 @@
+// namespace: components/forum/search/SearchModalResults.tsx
+export default {
+  start: {
+    title: 'Search threads and posts',
+    text: 'Type some words, or choose some filters.',
+  },
+  failed: "We couldn't load the results.",
+  tryAgain: 'Try again',
+  results_one: '{{formattedCount}} result',
+  results_other: '{{formattedCount}} results',
+  noMatches: {
+    title: 'No matches found',
+    text: 'Try fewer words or fewer filters.',
+  },
+  searching: 'Searching',
+  showMore: 'Show more',
+}

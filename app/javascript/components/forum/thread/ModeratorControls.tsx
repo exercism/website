@@ -2,6 +2,7 @@ import React, { useId } from 'react'
 import { useForumWrite } from '@/hooks/forum/use-forum-write'
 import { useThreadPageUpdates } from '@/hooks/forum/thread-page-updates'
 import { updateThreadKeys, type ThreadKeysChange } from '@/utils/forum/api'
+import { useAppTranslation } from '@/i18n/useAppTranslation'
 import type {
   ForumCategory,
   ForumThread,
@@ -38,6 +39,9 @@ export function ModeratorControls({
   thread: ForumThread
   moderation: Moderation
 }) {
+  const { t } = useAppTranslation(
+    'components/forum/thread/ModeratorControls.tsx'
+  )
   const threadPage = useThreadPageUpdates()
   const { busy, run } = useForumWrite()
   const selection = usePostSelection()
@@ -47,19 +51,19 @@ export function ModeratorControls({
     run(async () => {
       const { thread: changed } = await updateThreadKeys(thread.id, change)
       threadPage.threadChanged(changed)
-    }, "We couldn't save that. Please try again.")
+    }, t('saveFailed'))
 
   return (
     <section aria-labelledby="moderators-title" className={box.box}>
       <h2 id="moderators-title" className={box.title}>
         <ShieldIcon className={styles.titleIcon} />
-        Moderator Controls
+        {t('title')}
       </h2>
       <dl className={`${styles.editor} ${fields.compact}`}>
-        <dt>Category</dt>
+        <dt>{t('category')}</dt>
         <dd>
           <ForumSelect<string>
-            ariaLabel="Category"
+            ariaLabel={t('category')}
             choices={categoryChoicesWithCurrent(
               moderation.categories,
               thread.category
@@ -69,13 +73,13 @@ export function ModeratorControls({
             onChange={(categoryId) => save({ categoryId })}
           />
         </dd>
-        <dt>Track</dt>
+        <dt>{t('track')}</dt>
         <dd>
           <ForumTracks>
             {(tracks) => (
               <TrackPicker
-                ariaLabel="Track"
-                generalLabel="No track"
+                ariaLabel={t('track')}
+                generalLabel={t('noTrack')}
                 tracks={tracks}
                 value={thread.track?.slug ?? null}
                 current={thread.track}
@@ -85,10 +89,10 @@ export function ModeratorControls({
             )}
           </ForumTracks>
         </dd>
-        <dt>Exercise</dt>
+        <dt>{t('exercise')}</dt>
         <dd>
           <ExerciseSelect
-            ariaLabel="Exercise"
+            ariaLabel={t('exercise')}
             trackSlug={thread.track?.slug ?? null}
             value={thread.exercise?.slug ?? null}
             currentTitle={thread.exercise?.title}
@@ -98,27 +102,27 @@ export function ModeratorControls({
         </dd>
       </dl>
 
-      <h3 className={styles.subtitle}>Thread</h3>
+      <h3 className={styles.subtitle}>{t('thread')}</h3>
       <div className={styles.switches}>
         <Switch
           icon={<LockIcon />}
-          label="Closed"
-          hint="Nobody can reply"
+          label={t('closed')}
+          hint={t('closedHint')}
           checked={thread.isClosed}
           disabled={busy}
           onChange={(closed) => save({ closed })}
         />
         <Switch
           icon={<PinIcon />}
-          label="Pinned"
-          hint="At the top of its lists"
+          label={t('pinned')}
+          hint={t('pinnedHint')}
           checked={thread.isPinned}
           disabled={busy}
           onChange={(pinned) => save({ pinned })}
         />
       </div>
 
-      <h3 className={styles.subtitle}>Posts</h3>
+      <h3 className={styles.subtitle}>{t('posts')}</h3>
       <div className={styles.posts}>
         <button
           type="button"
@@ -129,11 +133,9 @@ export function ModeratorControls({
           }
         >
           <MoveIcon />
-          {isSelecting ? 'Stop choosing posts' : 'Move posts'}
+          {isSelecting ? t('stopChoosingPosts') : t('movePosts')}
         </button>
-        <p className={styles.hint}>
-          Choose posts to move to a new or existing thread.
-        </p>
+        <p className={styles.hint}>{t('movePostsHint')}</p>
       </div>
     </section>
   )

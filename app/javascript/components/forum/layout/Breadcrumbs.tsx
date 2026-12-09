@@ -1,6 +1,7 @@
 import React from 'react'
 import { Link } from '@inertiajs/react'
 import { ChevronLeftIcon, MessagesIcon } from '../icons'
+import { useAppTranslation } from '@/i18n/useAppTranslation'
 import styles from './Breadcrumbs.module.css'
 
 // The forum's name, and a name this short (a track), are never cut with an ellipsis.
@@ -12,8 +13,10 @@ export interface Crumb {
 }
 
 export function Breadcrumbs({ crumbs }: { crumbs: Crumb[] }) {
+  const { t } = useAppTranslation('components/forum/layout/Breadcrumbs.tsx')
+
   return (
-    <nav aria-label="Breadcrumb" className={styles.breadcrumbs}>
+    <nav aria-label={t('breadcrumb')} className={styles.breadcrumbs}>
       <ol>
         {crumbs.map((crumb, idx) => (
           <li

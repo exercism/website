@@ -126,4 +126,23 @@ describe('threadListTabPath', () => {
       '/forum/programming?mine=watching&filter=unread'
     )
   })
+
+  describe('on a page with a locale prefix', () => {
+    beforeEach(() =>
+      window.history.replaceState(null, '', '/de/forum/programming')
+    )
+    afterEach(() => window.history.replaceState(null, '', '/'))
+
+    it('keeps the prefix', () => {
+      const thread = { slug: 'hello-world', id: 12 }
+      expect(threadPath(thread, 5)).toBe('/de/forum/t/hello-world/12/5')
+      expect(replyPath(thread)).toBe('/de/forum/t/hello-world/12/reply')
+      expect(categoryPath({ path: 'programming' })).toBe(
+        '/de/forum/programming'
+      )
+      expect(threadListPath()).toBe('/de/forum')
+      expect(searchPath({ q: 'loop' })).toBe('/de/forum/search?q=loop')
+      expect(newThreadPath()).toBe('/de/forum/new')
+    })
+  })
 })

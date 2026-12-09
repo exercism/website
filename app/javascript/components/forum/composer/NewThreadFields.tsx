@@ -1,5 +1,6 @@
 import React from 'react'
 import type { ForumCategory } from '@/components/forum/types'
+import { useAppTranslation } from '@/i18n/useAppTranslation'
 import { ExerciseSelect } from '../common/ExerciseSelect'
 import { ForumTracks } from '../common/ForumTracks'
 import { TrackPicker } from '../common/TrackPicker'
@@ -23,6 +24,9 @@ export function NewThreadFields({
   invalidField,
   onChange,
 }: NewThreadFieldsProps) {
+  const { t } = useAppTranslation(
+    'components/forum/composer/NewThreadFields.tsx'
+  )
   const isInvalid = (field: Problem['field']) =>
     invalidField === field || undefined
 
@@ -30,21 +34,21 @@ export function NewThreadFields({
     <div className={`${styles.fields} ${fields.compact}`}>
       <div className={styles.titleField}>
         <label htmlFor="composer-title" className={styles.label}>
-          Title
+          {t('title')}
         </label>
         <input
           id="composer-title"
           aria-invalid={isInvalid('title')}
           value={title}
           maxLength={255}
-          placeholder="Add a descriptive title to give context"
+          placeholder={t('titlePlaceholder')}
           autoFocus
           onChange={(event) => onChange({ title: event.target.value })}
         />
       </div>
       <div data-invalid={isInvalid('categoryId')}>
         <div className={styles.label} aria-hidden="true">
-          Category
+          {t('category')}
         </div>
         <CategorySelect
           categories={categories}
@@ -54,13 +58,13 @@ export function NewThreadFields({
       </div>
       <div>
         <div className={styles.label} aria-hidden="true">
-          Track (optional)
+          {t('track')}
         </div>
         <ForumTracks>
           {(tracks) => (
             <TrackPicker
-              ariaLabel="Track (optional)"
-              generalLabel="No track"
+              ariaLabel={t('track')}
+              generalLabel={t('noTrack')}
               tracks={tracks}
               value={trackSlug}
               // A track slug from a link or an old draft is only kept if the
@@ -76,10 +80,10 @@ export function NewThreadFields({
       </div>
       <div>
         <div className={styles.label} aria-hidden="true">
-          Exercise (optional)
+          {t('exercise')}
         </div>
         <ExerciseSelect
-          ariaLabel="Exercise (optional)"
+          ariaLabel={t('exercise')}
           trackSlug={trackSlug}
           value={exerciseSlug}
           onChange={(slug) => onChange({ exerciseSlug: slug })}

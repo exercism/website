@@ -1,4 +1,5 @@
 import React from 'react'
+import { Trans } from 'react-i18next'
 import { Link } from '@inertiajs/react'
 import { Avatar } from '@/components/common/Avatar'
 import { StatusTag } from '@/components/forum/common/StatusTag'
@@ -11,6 +12,7 @@ import { CategoryLabel } from '../categories/CategoryLabel'
 import { TrackLabel } from '../common/TrackLabel'
 import { PinIcon } from '../icons'
 import { ThreadStateMarker } from './ThreadStateMarker'
+import { useAppTranslation } from '@/i18n/useAppTranslation'
 import styles from './ThreadRow.module.css'
 
 interface ThreadRowProps {
@@ -21,6 +23,7 @@ interface ThreadRowProps {
 
 // The whole row is one link, to the thread.
 export function ThreadRow({ thread, state }: ThreadRowProps) {
+  const { t } = useAppTranslation('components/forum/threads/ThreadRow.tsx')
   const replies = Math.max(thread.postsCount - 1, 0)
   const author = userOrDeleted(thread.author)
   const lastPoster = thread.lastPoster ?? author
@@ -38,14 +41,16 @@ export function ThreadRow({ thread, state }: ThreadRowProps) {
             {thread.isPinned && (
               <span
                 role="img"
-                aria-label="Pinned"
-                title="Pinned"
+                aria-label={t('pinned')}
+                title={t('pinned')}
                 className={styles.pin}
               >
                 <PinIcon />
               </span>
             )}
-            {thread.isClosed && <span className={styles.closed}>Closed</span>}
+            {thread.isClosed && (
+              <span className={styles.closed}>{t('closed')}</span>
+            )}
             <span className={styles.title}>{thread.title}</span>
             <ThreadStateMarker state={state} />
           </div>
@@ -53,7 +58,9 @@ export function ThreadRow({ thread, state }: ThreadRowProps) {
             <CategoryLabel category={thread.category} />
             <TrackLabel track={thread.track} />
             {thread.isResolved && <StatusTag isSolved />}
-            <span className={styles.author}>Started by {author.handle}</span>
+            <span className={styles.author}>
+              {t('startedBy', { handle: author.handle })}
+            </span>
           </div>
         </div>
         <div className={styles.people}>
@@ -65,30 +72,39 @@ export function ThreadRow({ thread, state }: ThreadRowProps) {
           ))}
         </div>
         <div className={styles.stat}>
-          <span className={styles.statValue}>{formatCount(replies)}</span>
-          <span className={styles.statLabel}>
-            {' '}
-            {replies === 1 ? 'reply' : 'replies'}
-          </span>
+          <Trans
+            ns="components/forum/threads/ThreadRow.tsx"
+            i18nKey="replies"
+            count={replies}
+            values={{ formattedCount: formatCount(replies) }}
+            components={STAT_PARTS}
+          />
         </div>
         <div className={styles.stat}>
-          <span className={styles.statValue}>
-            {formatCount(thread.viewsCount)}
-          </span>
-          <span className={styles.statLabel}>
-            {' '}
-            {thread.viewsCount === 1 ? 'view' : 'views'}
-          </span>
+          <Trans
+            ns="components/forum/threads/ThreadRow.tsx"
+            i18nKey="views"
+            count={thread.viewsCount}
+            values={{ formattedCount: formatCount(thread.viewsCount) }}
+            components={STAT_PARTS}
+          />
         </div>
         <div
           className={styles.activity}
-          title={`Last post by ${lastPoster.handle}`}
+          title={t('lastPostBy', { handle: lastPoster.handle })}
         >
           <RelativeTime iso={thread.lastPostedAt} compact />
         </div>
       </Link>
     </li>
   )
+}
+
+// The number is shown, and the word is only for screen readers on wide screens,
+// where the column's heading says what the number is.
+const STAT_PARTS = {
+  value: <span className={styles.statValue} />,
+  label: <span className={styles.statLabel} />,
 }
 
 // A thread with unread posts opens at the first of them.

@@ -50,6 +50,14 @@ export function removeLocale(pathname: string): string {
   return LOCALES.includes(first) ? `/${rest.join('/')}` : pathname
 }
 
+// The locale prefix of a path, such as "de" for /de/forum, or null for a path
+// without one.
+export function pathLocale(pathname: string): string | null {
+  const [, first] = pathname.split('/')
+
+  return LOCALES.includes(first) ? first : null
+}
+
 function removeTrailingSlash(pathname: string): string {
   return pathname.length > 1 ? pathname.replace(/\/$/, '') : pathname
 }

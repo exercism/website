@@ -1,3 +1,4 @@
+import i18n from '@/i18n/i18n'
 import { ForumRequestError } from './errors'
 
 /**
@@ -29,6 +30,6 @@ export async function placeholderMovePosts(
   _move: PostsMove
 ): Promise<{ path: string }> {
   throw new ForumRequestError(
-    "Moving posts isn't built yet, so nothing has moved."
+    i18n.t('utils/forum/placeholders.ts:moveNotBuilt')
   )
 }

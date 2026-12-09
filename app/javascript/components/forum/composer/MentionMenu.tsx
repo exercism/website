@@ -1,5 +1,6 @@
 import React from 'react'
 import { Avatar } from '@/components/common/Avatar'
+import { useAppTranslation } from '@/i18n/useAppTranslation'
 import type { ForumUser } from '@/components/forum/types'
 import styles from './MentionMenu.module.css'
 
@@ -16,6 +17,7 @@ export function MentionMenu({
   position,
   onChoose,
 }: MentionMenuProps) {
+  const { t } = useAppTranslation('components/forum/composer/MentionMenu.tsx')
   if (users.length === 0) {
     return null
   }
@@ -24,7 +26,7 @@ export function MentionMenu({
       className={styles.menu}
       style={position}
       role="listbox"
-      aria-label="Mention a user"
+      aria-label={t('label')}
     >
       {users.map((user, index) => (
         <li

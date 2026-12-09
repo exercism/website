@@ -17,6 +17,7 @@ import { categoryKind } from '../categories/category-tone'
 import fields from '../common/Fields.module.css'
 import { ChevronDownIcon } from '../icons'
 import { CategoryCard } from './CategoryCard'
+import { useAppTranslation } from '@/i18n/useAppTranslation'
 import styles from './CategoryCards.module.css'
 
 interface CategoryCardsProps {
@@ -51,6 +52,7 @@ export function CategoryCards({
   order,
   filter,
 }: CategoryCardsProps) {
+  const { t } = useAppTranslation('components/forum/threads/CategoryCards.tsx')
   const [open, setOpen] = useState(false)
   const selectedTop = category?.parentId
     ? categories.find((c) => c.id === category.parentId) ?? category
@@ -58,7 +60,7 @@ export function CategoryCards({
   const kept = { mine, status, order, filter }
 
   return (
-    <nav aria-label="Categories" className={styles.filters}>
+    <nav aria-label={t('categories')} className={styles.filters}>
       <button
         type="button"
         className={styles.toggle}
@@ -66,7 +68,7 @@ export function CategoryCards({
         aria-controls="forum-category-cards"
         onClick={() => setOpen(!open)}
       >
-        Categories and filters
+        {t('categoriesAndFilters')}
         <ChevronDownIcon className={styles.toggleIcon} />
       </button>
       <div
@@ -75,8 +77,8 @@ export function CategoryCards({
       >
         <CategoryCard
           href={threadListPath(kept)}
-          name="All threads"
-          description="Everything, newest activity first."
+          name={t('allThreads')}
+          description={t('allThreadsDescription')}
           count={counts?.all}
           current={category === null}
           kind="all"
@@ -97,9 +99,9 @@ export function CategoryCards({
               {isSelected && areas.length > 0 && (
                 <div className={`${styles.select} ${fields.compact}`}>
                   <ForumSelect<string>
-                    ariaLabel={`Area of ${cat.name}`}
+                    ariaLabel={t('areaOf', { category: cat.name })}
                     choices={[
-                      { value: cat.id, label: 'All areas' },
+                      { value: cat.id, label: t('allAreas') },
                       ...areas.map(({ id, name }) => ({
                         value: id,
                         label: name,
@@ -122,8 +124,8 @@ export function CategoryCards({
                   <ForumTracks>
                     {(tracks) => (
                       <TrackPicker
-                        ariaLabel="Track"
-                        anyLabel="Any track"
+                        ariaLabel={t('track')}
+                        anyLabel={t('anyTrack')}
                         tracks={tracks}
                         value={track}
                         current={selectedTrack}

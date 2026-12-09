@@ -22,6 +22,7 @@ import {
 import { refusalMessage } from '@/utils/forum/errors'
 import { reportError } from '@/utils/forum/report-error'
 import type { ForumUser } from '@/components/forum/types'
+import { useAppTranslation } from '@/i18n/useAppTranslation'
 import {
   completeMention,
   findDetailsBlock,
@@ -108,6 +109,9 @@ export default function CodeMirrorEditor({
   autoFocus,
   preview,
 }: MarkdownEditorProps) {
+  const { t } = useAppTranslation(
+    'components/forum/composer/CodeMirrorEditor.tsx'
+  )
   const hostRef = useRef<HTMLDivElement>(null)
   const wrapRef = useRef<HTMLDivElement>(null)
   const viewRef = useRef<EditorView | null>(null)
@@ -212,45 +216,55 @@ export default function CodeMirrorEditor({
     [chooseMention]
   )
 
-  const uploadFiles = useCallback((files: File[]) => {
-    const view = viewRef.current
-    const images = files.filter((file) => file.type.startsWith('image/'))
-    if (images.length === 0 || !view) {
-      return false
-    }
-    images.forEach((file) => {
-      const id = Math.random().toString(36).slice(2, 8)
-      const placeholder = uploadPlaceholder(id, file.name)
-      const { from, to } = view.state.selection.main
-      // Images go on their own line.
-      const atLineStart =
-        from === 0 || view.state.sliceDoc(from - 1, from) === '\n'
-      const insert = `${atLineStart ? '' : '\n'}${placeholder}\n`
-      view.dispatch({
-        changes: { from, to, insert },
-        selection: { anchor: from + insert.length },
-        userEvent: 'input.paste',
-      })
-
-      uploadImage(file)
-        .then((upload) => replacePlaceholder(placeholder, upload.markdown))
-        .catch((error: unknown) => {
-          replacePlaceholder(placeholder, '')
-          if (error instanceof UploadRejectedError) {
-            toast.error(`We couldn't upload ${file.name}. It ${error.message}.`)
-            return
-          }
-          reportError(error)
-          toast.error(
-            `We couldn't upload ${file.name}. ${refusalMessage(
-              error,
-              'Please try again.'
-            )}`
-          )
+  const uploadFiles = useCallback(
+    (files: File[]) => {
+      const view = viewRef.current
+      const images = files.filter((file) => file.type.startsWith('image/'))
+      if (images.length === 0 || !view) {
+        return false
+      }
+      images.forEach((file) => {
+        const id = Math.random().toString(36).slice(2, 8)
+        const placeholder = uploadPlaceholder(id, file.name)
+        const { from, to } = view.state.selection.main
+        // Images go on their own line.
+        const atLineStart =
+          from === 0 || view.state.sliceDoc(from - 1, from) === '\n'
+        const insert = `${atLineStart ? '' : '\n'}${placeholder}\n`
+        view.dispatch({
+          changes: { from, to, insert },
+          selection: { anchor: from + insert.length },
+          userEvent: 'input.paste',
         })
-    })
-    return true
-  }, [])
+
+        uploadImage(file)
+          .then((upload) => replacePlaceholder(placeholder, upload.markdown))
+          .catch((error: unknown) => {
+            replacePlaceholder(placeholder, '')
+            if (error instanceof UploadRejectedError) {
+              // The server's reason completes the sentence, such as
+              // "must be a valid SVG image".
+              toast.error(
+                t('upload.rejected', {
+                  fileName: file.name,
+                  reason: error.message,
+                })
+              )
+              return
+            }
+            reportError(error)
+            toast.error(
+              t('upload.failed', {
+                fileName: file.name,
+                reason: refusalMessage(error, t('upload.tryAgain')),
+              })
+            )
+          })
+      })
+      return true
+    },
+    [t]
+  )
 
   // Make the editor once.
   useEffect(() => {
@@ -302,7 +316,7 @@ export default function CodeMirrorEditor({
           EditorView.lineWrapping,
           placeholderExtension(placeholder ?? ''),
           EditorView.contentAttributes.of({
-            'aria-label': 'Post content (markdown)',
+            'aria-label': t('contentLabel'),
             'aria-multiline': 'true',
           }),
           EditorView.updateListener.of((update) => {

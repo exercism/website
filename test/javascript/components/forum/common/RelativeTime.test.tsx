@@ -25,6 +25,7 @@ describe('RelativeTime', () => {
   afterEach(() => {
     jest.useRealTimers()
     document.body.innerHTML = ''
+    document.head.innerHTML = ''
   })
 
   it("replaces a cached page's time with the browser's once hydrated", async () => {
@@ -44,5 +45,24 @@ describe('RelativeTime', () => {
     )
 
     expect(container.textContent).toBe('3 hours ago')
+  })
+
+  it('drops " ago" when compact', async () => {
+    const { container } = await hydrateAt(
+      '2026-12-08T12:00:00Z',
+      <RelativeTime iso={posted} compact />
+    )
+
+    expect(container.textContent).toBe('3h')
+  })
+
+  it("uses the locale's wording without a suffix when compact", async () => {
+    document.head.innerHTML = '<meta name="exercism-locale" content="de">'
+    const { container } = await hydrateAt(
+      '2026-12-08T12:00:00Z',
+      <RelativeTime iso={posted} compact />
+    )
+
+    expect(container.textContent).toBe('3 Stunden')
   })
 })

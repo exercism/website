@@ -7,6 +7,7 @@ import type {
 } from '@/components/forum/types'
 import { forumPath, threadListPath, threadPath } from '@/utils/forum/urls'
 import type { Crumb } from '@/components/forum/layout/Breadcrumbs'
+import { useAppTranslation } from '@/i18n/useAppTranslation'
 
 // The props the trail reads. Each page has some of them.
 type CrumbProps = {
@@ -27,8 +28,9 @@ type CrumbProps = {
  * - Search and the new-thread page: Forum
  */
 export function useForumCrumbs(): Crumb[] {
+  const { t } = useAppTranslation('hooks/forum/use-forum-crumbs.ts')
   const { component, props } = usePage<CrumbProps>()
-  const forum: Crumb = { label: 'Community Forum', href: forumPath() }
+  const forum: Crumb = { label: t('forum'), href: forumPath() }
 
   // The layout stays mounted between pages, so this is still set on the thread
   // that the reader opens from the list.
@@ -44,7 +46,10 @@ export function useForumCrumbs(): Crumb[] {
     case 'Forum/Threads/Show':
       return [
         forum,
-        ...threadCrumbs(props.thread as ForumThread, cameFromGeneral.current),
+        ...threadCrumbs(
+          props.thread as ForumThread,
+          cameFromGeneral.current ? t('general') : null
+        ),
       ]
     case 'Forum/Posts/New':
       return [
@@ -58,7 +63,11 @@ export function useForumCrumbs(): Crumb[] {
 
 // Where a thread belongs: its category, the category's parent, its track and
 // its exercise.
-function threadCrumbs(thread: ForumThread, showGeneral: boolean): Crumb[] {
+// generalLabel is set when the trail should end with General.
+function threadCrumbs(
+  thread: ForumThread,
+  generalLabel: string | null
+): Crumb[] {
   const { category, track, exercise } = thread
   const crumbs: Crumb[] = []
   const parent: ForumCategoryRef | null | undefined = category.parent
@@ -78,9 +87,9 @@ function threadCrumbs(thread: ForumThread, showGeneral: boolean): Crumb[] {
       label: track.title,
       href: threadListPath({ category, track: track.slug }),
     })
-  } else if (showGeneral) {
+  } else if (generalLabel) {
     crumbs.push({
-      label: 'General',
+      label: generalLabel,
       href: threadListPath({ category, track: 'general' }),
     })
   }

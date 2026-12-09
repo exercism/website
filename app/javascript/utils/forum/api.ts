@@ -1,4 +1,5 @@
 import { decamelizeKeys } from 'humps'
+import i18n from '@/i18n/i18n'
 import { sendRequest } from '@/utils/send-request'
 import { ForumRequestError, LoggedOutError } from './errors'
 import type {
@@ -235,8 +236,6 @@ export async function autocompleteUsers(query: string): Promise<ForumUser[]> {
   return users
 }
 
-const TOO_FAST = "You've gone too fast. Please wait a little and try again."
-
 // Turns a refused write into a ForumRequestError. Failures with no reason to
 // show, such as a network error or a 500, are thrown as they are.
 async function write<T>(
@@ -260,28 +259,18 @@ async function refusalFrom(error: unknown): Promise<ForumRequestError | null> {
     return new LoggedOutError()
   }
   if (error.status === 429) {
-    return new ForumRequestError(TOO_FAST)
+    return new ForumRequestError(i18n.t('utils/forum/api.ts:tooFast'))
   }
   try {
     const { error: reason } = await error.clone().json()
-    const [field, messages] =
-      Object.entries<string[]>(reason.errors ?? {})[0] ?? []
-    if (field) {
-      return new ForumRequestError(`${humanize(field)} ${messages[0]}`)
+    const [fullMessage] = reason.fullMessages ?? []
+    if (fullMessage) {
+      return new ForumRequestError(fullMessage)
     }
     return reason.message ? new ForumRequestError(reason.message) : null
   } catch {
     return null
   }
-}
-
-// "reply_to" is shown as "Reply to". A post's text is shown as "Your post".
-function humanize(field: string): string {
-  if (field === 'content_markdown') {
-    return 'Your post'
-  }
-  const words = field.replace(/_/g, ' ')
-  return words.charAt(0).toUpperCase() + words.slice(1)
 }
 
 export interface NewThreadData {

@@ -1,7 +1,8 @@
 import React, { type MouseEvent } from 'react'
 import type { SearchState } from '@/hooks/forum/use-search-results'
-import { pluralize } from '@/utils/forum/format'
+import { formatCount } from '@/utils/forum/format'
 import { isPlainLeftClick } from '@/utils/forum/plain-click'
+import { useAppTranslation } from '@/i18n/useAppTranslation'
 import { EmptyState } from '../common/EmptyState'
 import { LoadingSpinner } from '../common/LoadingSpinner'
 import { SearchIcon } from '../icons'
@@ -21,6 +22,9 @@ export function SearchModalResults({
   onRetry: () => void
   onLeave: () => void
 }) {
+  const { t } = useAppTranslation(
+    'components/forum/search/SearchModalResults.tsx'
+  )
   // A link in the results goes to its page, without the modal over it. This runs
   // before the link's own handler, which cancels the click.
   const handleClick = (event: MouseEvent<HTMLDivElement>) => {
@@ -34,8 +38,8 @@ export function SearchModalResults({
       <div className={styles.results}>
         <EmptyState
           Icon={SearchIcon}
-          title="Search threads and posts"
-          text="Type some words, or choose some filters."
+          title={t('start.title')}
+          text={t('start.text')}
         />
       </div>
     )
@@ -47,33 +51,38 @@ export function SearchModalResults({
     <div className={styles.results} onClickCapture={handleClick}>
       {failed && (
         <p role="alert" className={styles.failed}>
-          We couldn&apos;t load the results.{' '}
+          {t('failed')}{' '}
           <button type="button" onClick={onRetry}>
-            Try again
+            {t('tryAgain')}
           </button>
         </p>
       )}
       {results.length > 0 && (
         <p role="status" className={styles.count}>
-          {pluralize(totalCount, 'result')}
+          {t('results', {
+            count: totalCount,
+            formattedCount: formatCount(totalCount),
+          })}
         </p>
       )}
       {results.length === 0 && !loading && !failed && (
         <EmptyState
           Icon={SearchIcon}
-          title="No matches found"
-          text="Try fewer words or fewer filters."
+          title={t('noMatches.title')}
+          text={t('noMatches.text')}
         />
       )}
       {results.length > 0 && <SearchResults results={results} />}
-      {loading && results.length === 0 && <LoadingSpinner label="Searching" />}
+      {loading && results.length === 0 && (
+        <LoadingSpinner label={t('searching')} />
+      )}
       {!loading && page < totalPages && (
         <button
           type="button"
           className={`btn-default btn-s ${styles.more}`}
           onClick={onShowMore}
         >
-          Show more
+          {t('showMore')}
         </button>
       )}
     </div>

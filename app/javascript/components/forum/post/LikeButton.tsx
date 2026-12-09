@@ -5,6 +5,7 @@ import { useThreadPageUpdates } from '@/hooks/forum/thread-page-updates'
 import { useViewer } from '@/hooks/forum/use-viewer'
 import { likePost, unlikePost } from '@/utils/forum/api'
 import { goToSignIn } from '@/utils/forum/sign-in'
+import { useAppTranslation } from '@/i18n/useAppTranslation'
 import { HeartIcon } from '../icons'
 import styles from './PostActions.module.css'
 
@@ -19,6 +20,7 @@ export function LikeButton({
   isLiked: boolean
   countOnly?: boolean
 }) {
+  const { t } = useAppTranslation('components/forum/post/LikeButton.tsx')
   const viewer = useViewer()
   const threadPage = useThreadPageUpdates()
   const [liked, setLiked] = useState(isLiked)
@@ -40,7 +42,7 @@ export function LikeButton({
       post.author?.handle.toLowerCase() === viewer.handle.toLowerCase())
   ) {
     return (
-      <span className={styles.likeCount} aria-label={likesLabel(count)}>
+      <span className={styles.likeCount} aria-label={t('likes', { count })}>
         <HeartIcon className={styles.icon} />
         {count > 0 && <span aria-hidden="true">{count}</span>}
       </span>
@@ -72,7 +74,7 @@ export function LikeButton({
         show(liked, count)
         throw error
       }
-    }, "We couldn't save your like. Please try again.")
+    }, t('saveFailed'))
   }
 
   return (
@@ -83,14 +85,10 @@ export function LikeButton({
       } ${justLiked ? styles.justLiked : ''}`}
       onClick={toggleLike}
       aria-pressed={liked}
-      aria-label={liked ? 'Unlike this post' : 'Like this post'}
+      aria-label={liked ? t('unlikeThisPost') : t('likeThisPost')}
     >
       <HeartIcon className={styles.icon} />
       {count > 0 && <span>{count}</span>}
     </button>
   )
-}
-
-function likesLabel(count: number): string {
-  return count === 1 ? '1 like' : `${count} likes`
 }

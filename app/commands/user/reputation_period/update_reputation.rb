@@ -13,18 +13,10 @@ class User::ReputationPeriod::UpdateReputation
     end
 
     User::InsidersStatus::TriggerUpdate.(period.user)
-    User::UpdateFlair.defer(period.user) if affects_flair?
+    User::Flair::HandleReputationChange.(period)
   end
 
   private
-  # Anyone can become a top OSS contributor through their all-time
-  # maintaining or building reputation, so those rows can change their flair.
-  # UpdateFlair works out whether it did, so we only skip the other rows.
-  def affects_flair?
-    period.forever? && period.about_everything? &&
-      User::UpdateFlair::TOP_OSS_CONTRIBUTOR_MIN_REPUTATION.key?(period.category.to_sym)
-  end
-
   # If the category is all, then we need to guard against
   # the only tokens left being publishing, in which case someone
   # shouldn't appear on the leaderboard any more

@@ -159,26 +159,11 @@ class User::ReputationPeriod::UpdateReputationTest < ActiveSupport::TestCase
     assert_nil user.reload.flair
   end
 
-  test "queues a flair update for all-time maintaining and building rows, even when they stay on one side of the threshold" do
-    user = create :user
-    3.times { create(:user_code_review_reputation_token, user:, level: :massive) }
-    maintaining = create(:user_reputation_period, :dirty, user:, category: :maintaining, reputation: 40)
-    building = create(:user_reputation_period, :dirty, user:, category: :building, reputation: 0)
+  test "hands the period to the flair code" do
+    period = create(:user_reputation_period, :dirty, category: :maintaining, reputation: 0)
 
-    User::UpdateFlair.expects(:defer).with(user).twice
+    User::Flair::HandleReputationChange.expects(:call).with(period)
 
-    User::ReputationPeriod::UpdateReputation.(maintaining)
-    User::ReputationPeriod::UpdateReputation.(building)
-  end
-
-  test "leaves flair alone for other rows" do
-    user = create :user
-    6.times { create(:user_code_review_reputation_token, user:, level: :massive) }
-    User::UpdateFlair.expects(:defer).never
-
-    [
-      create(:user_reputation_period, :dirty, user:, category: :any, reputation: 0),
-      create(:user_reputation_period, :dirty, user:, period: :year, category: :maintaining, reputation: 0)
-    ].each { |period| User::ReputationPeriod::UpdateReputation.(period) }
+    User::ReputationPeriod::UpdateReputation.(period)
   end
 end

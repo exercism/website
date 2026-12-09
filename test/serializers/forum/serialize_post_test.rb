@@ -24,6 +24,7 @@ class Forum::SerializePostTest < ActiveSupport::TestCase
         edited_at: nil,
         is_deleted: false,
         is_being_checked: false,
+        is_flagged: false,
         moderation: nil
       }
 
@@ -65,6 +66,7 @@ class Forum::SerializePostTest < ActiveSupport::TestCase
       data = Forum::SerializePost.(flagged, viewer)
 
       assert data[:is_being_checked]
+      assert data[:is_flagged]
       refute data[:is_deleted]
       assert_nil data[:author]
       assert_equal "", data[:content_markdown]
@@ -100,7 +102,9 @@ class Forum::SerializePostTest < ActiveSupport::TestCase
     author = create :user, moderation_status: :purgatory
     post = create :forum_post, user: author
 
-    assert Forum::SerializePost.(post, create(:user))[:is_being_checked]
+    data = Forum::SerializePost.(post, create(:user))
+    assert data[:is_being_checked]
+    refute data[:is_flagged]
     assert_equal "author_in_purgatory", Forum::SerializePost.(post, author)[:moderation][:state]
     assert_equal "author_in_purgatory", Forum::SerializePost.(post, create(:user, roles: [:moderator]))[:moderation][:state]
   end

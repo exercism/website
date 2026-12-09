@@ -1,5 +1,5 @@
 import React from 'react'
-import type { ThreadsShowProps } from '@/components/forum/types'
+import type { ForumPost, ThreadsShowProps } from '@/components/forum/types'
 import { THREAD_POSTS_PROPS } from '@/utils/forum/partial-reloads'
 import { threadPath, withPage } from '@/utils/forum/urls'
 import { isHiddenPost } from '@/utils/forum/hidden-post'
@@ -28,9 +28,7 @@ export function ThreadView({
     posts.results.map((post) => [
       post.number,
       isHiddenPost(post)
-        ? post.isBeingChecked
-          ? 'a post pending moderation'
-          : 'a deleted post'
+        ? hiddenPostName(post)
         : userOrDeleted(post.author).handle,
     ])
   )
@@ -95,4 +93,11 @@ export function ThreadView({
       {postNumber && <ScrollToPost postNumber={postNumber} />}
     </div>
   )
+}
+
+function hiddenPostName(post: ForumPost): string {
+  if (post.isFlagged) return 'a post being checked'
+  if (post.isBeingChecked) return 'a post pending moderation'
+
+  return 'a deleted post'
 }

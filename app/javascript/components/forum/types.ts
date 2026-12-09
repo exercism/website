@@ -115,20 +115,23 @@ export interface ForumPost {
   // Others see the post as pending moderation: it is flagged, or its author is in
   // purgatory. They get no author or content.
   isBeingChecked: boolean
+  // On a placeholder for a post being checked: whether the post was flagged.
+  isFlagged: boolean
   // Why others don't see the post as normal. Only its author and moderators get it.
   moderation: PostModeration | null
 }
 
 export interface PostModeration {
   // awaiting_check: only the author and moderators see it until Jev has checked it.
-  // flagged and author_in_purgatory: others see it as pending moderation.
+  // flagged: others see it as being checked.
+  // author_in_purgatory: others see it as pending moderation.
   // author_disabled: others see it as deleted.
   state:
     | 'awaiting_check'
     | 'flagged'
     | 'author_in_purgatory'
     | 'author_disabled'
-  // The open review item for a flagged post, for moderators to approve or reject it.
+  // The open review item for a flagged post, for moderators to approve or delete it.
   reviewItemId: number | null
 }
 

@@ -9,7 +9,7 @@ import type {
   ForumUser,
   ForumViewer,
 } from '@/components/forum/types'
-import { decideOnFlaggedPost } from '@/utils/forum/api'
+import { decideOnFlaggedPost, disableUser } from '@/utils/forum/api'
 
 let mockViewer: Partial<ForumViewer> | null = null
 const mockReload = jest.fn()
@@ -22,6 +22,7 @@ jest.mock('@inertiajs/react', () => ({
 jest.mock('@/utils/forum/api', () => ({
   ...jest.requireActual('@/utils/forum/api'),
   decideOnFlaggedPost: jest.fn(),
+  disableUser: jest.fn(),
 }))
 jest.mock('@/components/forum/post/PostActions', () => ({
   PostActions: () => null,
@@ -217,6 +218,18 @@ describe('A post pending moderation', () => {
     expect(container.querySelector('#post-2')).not.toBeNull()
     expect(container.querySelector('img')).toBeNull()
   })
+
+  it('says a flagged post is being checked', () => {
+    const { container } = render(
+      <Post
+        post={{ ...postBy({}), isBeingChecked: true, isFlagged: true }}
+        thread={thread}
+        viewerState={null}
+      />
+    )
+
+    expect(container).toHaveTextContent(/^This is a post being checked$/)
+  })
 })
 
 describe('A post that others do not see as normal', () => {
@@ -246,7 +259,26 @@ describe('A post that others do not see as normal', () => {
     expect(screen.queryByRole('button', { name: 'Approve' })).toBeNull()
   })
 
-  it('lets a moderator approve or reject a flagged post', async () => {
+  it('tells the author that moderators are checking a flagged post', () => {
+    mockViewer = { handle: 'alice', isModerator: false }
+    render(
+      <Post
+        post={{
+          ...postBy({}),
+          moderation: { state: 'flagged', reviewItemId: null },
+        }}
+        thread={thread}
+        viewerState={null}
+      />
+    )
+
+    expect(
+      screen.getByText('This post is being checked by moderators')
+    ).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Delete' })).toBeNull()
+  })
+
+  it('lets a moderator delete a flagged post', async () => {
     mockViewer = { handle: 'mod', isModerator: true }
     ;(decideOnFlaggedPost as jest.Mock).mockResolvedValue(undefined)
     render(
@@ -260,15 +292,42 @@ describe('A post that others do not see as normal', () => {
       />
     )
 
-    expect(
-      screen.getByText(
-        'This post was flagged. Others see it as pending moderation until a moderator approves or rejects it.'
-      )
-    ).toBeInTheDocument()
-    await userEvent.click(screen.getByRole('button', { name: 'Reject' }))
+    expect(screen.getByText('This post needs checking')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Approve' })).toBeInTheDocument()
+    await userEvent.click(screen.getByRole('button', { name: 'Delete' }))
 
     expect(decideOnFlaggedPost).toHaveBeenCalledWith(12, 'reject')
     await waitFor(() => expect(mockReload).toHaveBeenCalled())
+  })
+
+  it('lets a moderator disable the author of a flagged post once they confirm', async () => {
+    mockViewer = { handle: 'mod', isModerator: true }
+    ;(disableUser as jest.Mock).mockResolvedValue(undefined)
+    const confirm = jest.spyOn(window, 'confirm').mockReturnValueOnce(false)
+    render(
+      <Post
+        post={{
+          ...postBy({}),
+          moderation: { state: 'flagged', reviewItemId: 12 },
+        }}
+        thread={thread}
+        viewerState={null}
+      />
+    )
+
+    const button = screen.getByRole('button', { name: 'Delete user' })
+    await userEvent.click(button)
+    expect(disableUser).not.toHaveBeenCalled()
+
+    confirm.mockReturnValueOnce(true)
+    await userEvent.click(button)
+
+    expect(confirm).toHaveBeenLastCalledWith(
+      "Disable alice? They won't be able to sign in, and everything they wrote will be hidden."
+    )
+    expect(disableUser).toHaveBeenCalledWith('alice')
+    await waitFor(() => expect(mockReload).toHaveBeenCalled())
+    confirm.mockRestore()
   })
 
   it('tells a moderator when its author is in purgatory', () => {

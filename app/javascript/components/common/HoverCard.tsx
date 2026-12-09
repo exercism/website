@@ -45,8 +45,10 @@ export function HoverCard({
     <Tooltip
       content={<HoverCardContent {...details} />}
       followCursor={false}
+      delay={200}
       arrow
       arrowColor="var(--backgroundColorA)"
+      arrowBorderColor="var(--borderColor6)"
       openDuration={reducedMotion ? 0 : undefined}
       closeDuration={reducedMotion ? 0 : undefined}
     >

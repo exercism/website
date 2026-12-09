@@ -44,10 +44,16 @@ export type TooltipProps = {
   followCursor?: boolean
   // Shows the tooltip from props instead of on hover and focus.
   open?: boolean
+  // How long the pointer must stay on or off the reference before the
+  // tooltip opens or closes, in milliseconds.
+  delay?: number
   openDuration?: number
   closeDuration?: number
   arrow?: boolean
   arrowColor?: string
+  // Draws a plain, pointed arrow with this outline on its two outer sides,
+  // for tooltips with a light background and a border.
+  arrowBorderColor?: string
   // Called with the tooltip element when it opens and each time its content
   // changes, such as when fetched HTML arrives.
   onContentChange?: (element: HTMLElement) => void
@@ -83,10 +89,12 @@ export const Tooltip = ({
   disabled = false,
   followCursor = true,
   open: controlledOpen,
+  delay = DELAY,
   openDuration = OPEN_DURATION,
   closeDuration = CLOSE_DURATION,
   arrow = false,
   arrowColor = 'var(--textColor1-no-dark)',
+  arrowBorderColor,
   onContentChange,
 }: TooltipProps): JSX.Element => {
   const [uncontrolledOpen, setUncontrolledOpen] = useState(false)
@@ -111,7 +119,7 @@ export const Tooltip = ({
   const { getReferenceProps, getFloatingProps } = useInteractions([
     useHover(context, {
       enabled: interactionsEnabled,
-      delay: DELAY,
+      delay,
       handleClose: interactive ? safePolygon() : null,
     }),
     useFocus(context, { enabled: interactionsEnabled }),
@@ -155,14 +163,26 @@ export const Tooltip = ({
         <div style={transitionStyles}>
           {content}
           {arrow ? (
-            <FloatingArrow
-              ref={arrowRef}
-              context={context}
-              width={16}
-              height={6}
-              d={ARROW_PATH}
-              fill={arrowColor}
-            />
+            arrowBorderColor ? (
+              <FloatingArrow
+                ref={arrowRef}
+                context={context}
+                width={17}
+                height={9}
+                fill={arrowColor}
+                stroke={arrowBorderColor}
+                strokeWidth={1}
+              />
+            ) : (
+              <FloatingArrow
+                ref={arrowRef}
+                context={context}
+                width={16}
+                height={6}
+                d={ARROW_PATH}
+                fill={arrowColor}
+              />
+            )
           ) : null}
         </div>
       </div>

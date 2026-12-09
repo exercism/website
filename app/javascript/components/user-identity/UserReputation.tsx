@@ -71,7 +71,7 @@ export function UserReputation({
         value
       ) : hoverCard ? (
         <ReputationHoverCard value={value}>
-          <span tabIndex={0}>
+          <span tabIndex={0} className="cursor-help">
             <Reputation value={value} size={size} type={type} />
           </span>
         </ReputationHoverCard>

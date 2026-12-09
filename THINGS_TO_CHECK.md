@@ -96,3 +96,9 @@ The forum's PRs are merged into this branch. Each one adds what needs checking b
 - As a moderator, flag a reply by a throwaway account and click Disable user. Cancel the confirmation, and nothing changes. Click it again and confirm. The author is now disabled on `/moderation/users`, and the reader sees all of their posts as deleted. Enable them again on `/moderation/users`, and the flagged reply comes back with its buttons.
 - Flag one of the untrusted author's older posts, so they go into purgatory. As the reader, their older threads stay in lists with every post shown as pending moderation and no author in the list row. Any thread they start now is a 404 and out of lists. As the author, every post you open has a note that others see your posts as pending moderation. As a moderator, the posts show with a note that the author is in purgatory.
 - As a moderator on `/moderation/users`, disable the untrusted author. Their posts show as deleted to the reader, their threads are 404s, and the reply counts and last posters of threads they replied in go back (after the background job runs). Enable them again and it all comes back.
+
+## Watching on reply
+
+- Start a new thread (`components/forum/composer/Composer.tsx`). On the thread page, the eye button after the title is on (`components/forum/thread/ThreadWatchToggle.tsx`), the watching number beside the thread counts you (`components/forum/thread/ThreadNumbers.tsx`), and the thread is in the "I'm watching" filter (`components/forum/threads/ThreadFilterMenu.tsx`).
+- Open someone else's thread that you don't watch, and reply. Without a reload, the eye button turns on and the watching number goes up by one.
+- Mute a thread with the eye button, then reply in it. The eye button stays off and the watching number stays the same, and after a reload the thread is still muted.

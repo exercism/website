@@ -18,6 +18,20 @@ class Forum::Post::CreateTest < ActiveSupport::TestCase
     refute Forum::Draft.exists?(user:)
   end
 
+  test "watches the thread for the writer, unless they muted it" do
+    thread = create :forum_thread
+    create(:forum_post, thread:)
+    replier = create :user
+    muter = create :user
+    create :forum_thread_watch, thread:, user: muter, watching: false
+
+    Forum::Post::Create.(thread, replier, "Hello")
+    Forum::Post::Create.(thread, muter, "Hello again")
+
+    assert Forum::ThreadWatch.find_by!(user: replier, thread:).watching?
+    refute Forum::ThreadWatch.find_by!(user: muter, thread:).watching?
+  end
+
   test "records the post it replies to" do
     thread = create :forum_thread
     first = create(:forum_post, thread:)

@@ -1,11 +1,11 @@
 import { useEffect, useState } from 'react'
-import type { ForumExercise } from '@/components/forum/types'
+import type { ForumExerciseOption } from '@/components/forum/types'
 import { fetchTrackExercises } from '@/utils/forum/api'
 import { reportError } from '@/utils/forum/report-error'
 
 // Exercises don't change while the page is open, so each track's list is
 // fetched once.
-const cache = new Map<string, ForumExercise[]>()
+const cache = new Map<string, ForumExerciseOption[]>()
 
 /**
  * The exercises of a track, for the exercise pickers. It is null while they
@@ -14,8 +14,8 @@ const cache = new Map<string, ForumExercise[]>()
  */
 export function useTrackExercises(
   trackSlug: string | null
-): ForumExercise[] | null {
-  const [exercises, setExercises] = useState<ForumExercise[] | null>(
+): ForumExerciseOption[] | null {
+  const [exercises, setExercises] = useState<ForumExerciseOption[] | null>(
     trackSlug ? cache.get(trackSlug) ?? null : null
   )
 

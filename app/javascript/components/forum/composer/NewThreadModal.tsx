@@ -14,7 +14,6 @@ export function NewThreadModal() {
           target={{
             kind: 'new-thread',
             categories: newThread.categories,
-            tracks: newThread.tracks,
             initialCategoryId: defaults.categoryId,
             initialTrackSlug: defaults.trackSlug,
             initialExerciseSlug: defaults.exerciseSlug,

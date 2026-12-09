@@ -5,7 +5,11 @@ import type {
   ForumThread,
   ThreadsShowProps,
 } from '@/components/forum/types'
-import type { ReplyResult, ResolutionResult } from '@/utils/forum/api'
+import type {
+  ReplyResult,
+  ResolutionResult,
+  WatchResult,
+} from '@/utils/forum/api'
 import { categoryPath, threadPath } from '@/utils/forum/urls'
 
 /**
@@ -18,14 +22,16 @@ import { categoryPath, threadPath } from '@/utils/forum/urls'
  *   change, the writer can edit and delete the post, and the page scrolls to
  *   it. The URL becomes the post's URL. If the post doesn't fit on the page,
  *   the browser visits the post's URL instead.
- * - postChanged: the post's content, edit time and revision count.
+ * - postChanged: the post's content, edit time and revision count, and the
+ *   thread, whose answer box quotes the answer.
  * - postDeleted: the post becomes a placeholder, the writer can no longer edit
  *   or delete it, and the thread's counts, last poster and resolution change.
  * - resolutionChanged: the thread's resolution, and the posts that were or are
  *   now the resolution.
  * - threadChanged: the thread, after a moderator changed its category, track
  *   or exercise.
- * - watchChanged: whether the user is watching the thread.
+ * - watchChanged: whether the user is watching the thread, and the thread's
+ *   watchers count.
  * - likeChanged: the post's likes, the thread's total and whether the user likes
  *   the post. It is called as soon as the heart is clicked, and again with the
  *   server's count.
@@ -95,8 +101,11 @@ export function withPostAdded(
   }
 }
 
-export function withPostChanged(props: PageProps, post: ForumPost): PageProps {
-  return { ...props, posts: replacePosts(props.posts, [post]) }
+export function withPostChanged(
+  props: PageProps,
+  { post, thread }: { post: ForumPost; thread: ForumThread }
+): PageProps {
+  return { ...props, thread, posts: replacePosts(props.posts, [post]) }
 }
 
 export function withPostDeleted(
@@ -132,10 +141,11 @@ export function withThreadChanged(
 
 export function withWatchChanged(
   props: PageProps,
-  isWatching: boolean
+  { isWatching, watchersCount }: WatchResult
 ): PageProps {
   return {
     ...props,
+    thread: { ...props.thread, watchersCount },
     viewerState: props.viewerState && { ...props.viewerState, isWatching },
   }
 }
@@ -226,11 +236,11 @@ function updateThreadPage(
 
 export interface ThreadPageUpdates {
   postAdded: (result: ReplyResult) => void
-  postChanged: (post: ForumPost) => void
+  postChanged: (result: { post: ForumPost; thread: ForumThread }) => void
   postDeleted: (result: { post: ForumPost; thread: ForumThread }) => void
   resolutionChanged: (result: ResolutionResult) => void
   threadChanged: (thread: ForumThread) => void
-  watchChanged: (threadId: number, isWatching: boolean) => void
+  watchChanged: (threadId: number, result: WatchResult) => void
   likeChanged: (post: ForumPost, isLiked: boolean, likesCount: number) => void
   postReported: (post: ForumPost) => void
   threadDeleted: (thread: ForumThread) => void
@@ -258,8 +268,10 @@ export function useThreadPageUpdates(): ThreadPageUpdates {
         router.visit(threadPath(result.thread, result.post.number))
       }
     },
-    postChanged: (post) =>
-      updateThreadPage(post.threadId, (props) => withPostChanged(props, post)),
+    postChanged: (result) =>
+      updateThreadPage(result.post.threadId, (props) =>
+        withPostChanged(props, result)
+      ),
     postDeleted: (result) =>
       updateThreadPage(result.thread.id, (props) =>
         withPostDeleted(props, result)
@@ -270,10 +282,8 @@ export function useThreadPageUpdates(): ThreadPageUpdates {
       ),
     threadChanged: (thread) =>
       updateThreadPage(thread.id, (props) => withThreadChanged(props, thread)),
-    watchChanged: (threadId, isWatching) =>
-      updateThreadPage(threadId, (props) =>
-        withWatchChanged(props, isWatching)
-      ),
+    watchChanged: (threadId, result) =>
+      updateThreadPage(threadId, (props) => withWatchChanged(props, result)),
     likeChanged: (post, isLiked, likesCount) =>
       updateThreadPage(post.threadId, (props) =>
         withLikeChanged(props, post.id, isLiked, likesCount)

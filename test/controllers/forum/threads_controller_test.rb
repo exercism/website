@@ -20,16 +20,15 @@ class Forum::ThreadsControllerTest < ActionDispatch::IntegrationTest
     assert_no_inertia_prop :replyDraft
   end
 
-  test "a moderator gets what the thread's dropdowns need" do
+  test "a moderator gets what the thread's dropdowns need, apart from the tracks" do
     category = Forum::Category.find(:off_topic)
-    track = create :track, :random_slug, active: true
     thread = create :forum_thread, category: category
     sign_in! create(:user, roles: [:moderator])
 
     get forum_thread_path(thread.slug, thread)
 
     assert_includes inertia.props[:moderation][:categories].map { |c| c[:id] }, category.id
-    assert_includes inertia.props[:moderation][:tracks].map { |t| t[:slug] }, track.slug
+    refute inertia.props[:moderation].key?(:tracks)
   end
 
   test "a post's URL shows the page that holds it" do
@@ -138,7 +137,6 @@ class Forum::ThreadsControllerTest < ActionDispatch::IntegrationTest
   test "loads the new-thread composer's data when a page asks for it" do
     sign_in!
     category = Forum::Category.find(:off_topic)
-    track = create :track
     create :forum_draft, user: @current_user, key: Forum::Draft::NEW_THREAD_KEY, content_markdown: "Half a thread"
 
     get forum_root_path
@@ -148,7 +146,7 @@ class Forum::ThreadsControllerTest < ActionDispatch::IntegrationTest
 
     new_thread = inertia.props[:newThread]
     assert_includes new_thread[:categories].map { |c| c[:id] }, category.id
-    assert_includes new_thread[:tracks].map { |t| t[:slug] }, track.slug
+    refute new_thread.key?(:tracks)
     assert_equal "Half a thread", new_thread[:draft][:contentMarkdown]
   end
 
@@ -203,16 +201,13 @@ class Forum::ThreadsControllerTest < ActionDispatch::IntegrationTest
     assert_equal "Half a title", inertia.props[:draft][:title]
   end
 
-  test "new offers the moderators-only categories to a moderator, and the active tracks to everyone" do
-    active = create :track, :random_slug, active: true
-    inactive = create :track, :random_slug, active: false
+  test "new offers the moderators-only categories to a moderator, and leaves the tracks to the picker" do
     sign_in! create(:user, roles: [:moderator])
 
     get forum_new_thread_path
 
     assert_equal(%w[announcements programming support building off_topic bootcamp], inertia.props[:categories].map { |c| c[:id] })
-    assert_includes inertia.props[:tracks], { "slug" => active.slug, "title" => active.title, "iconUrl" => active.icon_url }
-    refute_includes inertia.props[:tracks].map { |t| t["slug"] }, inactive.slug
+    assert_no_inertia_prop :tracks
   end
 
   test "new needs a signed-in user, and comes back" do
@@ -443,10 +438,11 @@ class Forum::ThreadsControllerTest < ActionDispatch::IntegrationTest
 
     get "/forum/programming/#{ruby.slug}"
     assert_inertia_props(track: ruby.slug, exercise: nil)
+    assert_equal({ "slug" => ruby.slug, "title" => ruby.title, "iconUrl" => ruby.icon_url }, inertia.props[:selectedTrack])
     assert_equal([on_ruby.id], inertia.props[:threads][:results].map { |t| t[:id] })
 
     get "/forum/programming/general"
-    assert_inertia_props(track: "general")
+    assert_inertia_props(track: "general", selectedTrack: nil)
     assert_equal([general.id], inertia.props[:threads][:results].map { |t| t[:id] })
   end
 
@@ -618,7 +614,7 @@ class Forum::ThreadsControllerTest < ActionDispatch::IntegrationTest
     reloaded = source[/THREAD_LIST_PROPS = \[(.*?)\]/m, 1].scan(/'(\w+)'/).flatten
     # These are the same on every list, so a choice keeps them. Inertia adds
     # errors to every response.
-    shared = %w[viewer categories tracks errors]
+    shared = %w[viewer categories errors]
 
     get forum_root_path
 

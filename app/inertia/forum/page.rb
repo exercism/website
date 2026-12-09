@@ -32,11 +32,9 @@ class Inertia::Forum::Page < Inertia::Page
       categories: computed do
         ::Forum::SerializeCategories.(::Forum::Category.visible_to(user).select { |c| c.accepts_threads_from?(user) })
       end,
-      tracks: computed { serialize_tracks },
       draft: computed { ::Forum::SerializeDraft.(::Forum::Draft.find_by(user:, key: ::Forum::Draft::NEW_THREAD_KEY)) }
     }
   end
 
   def visible_categories = ::Forum::SerializeCategories.(::Forum::Category.visible_to(user))
-  def serialize_tracks = ::Forum::SerializeTracks.(Track.active.order(:title))
 end

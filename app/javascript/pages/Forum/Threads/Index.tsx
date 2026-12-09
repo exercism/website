@@ -29,8 +29,8 @@ export default function Index({
   category,
   categoryViewerState,
   categories,
-  tracks,
   track,
+  selectedTrack,
   exercise,
   mine,
   status,
@@ -48,7 +48,6 @@ export default function Index({
     order,
     filter,
   }
-  const trackList = category?.isTrackSpecific ? tracks : []
   // What a signed-out visitor chose of the lists that need an account.
   const [choice, setChoice] = useSignedOutChoice()
   const needsSignIn =
@@ -68,8 +67,8 @@ export default function Index({
             categories={categories}
             category={category}
             counts={counts}
-            tracks={tracks}
             track={track}
+            selectedTrack={selectedTrack}
             exercise={exercise?.slug ?? null}
             mine={mine}
             status={status}
@@ -81,7 +80,7 @@ export default function Index({
         <div className={styles.top}>
           <div className={styles.title}>
             <h1 className={styles.heading}>
-              {headingFor(category, parent, track, trackList, exercise)}
+              {headingFor(category, parent, track, selectedTrack, exercise)}
             </h1>
             {category && (
               <CategoryWatchToggle
@@ -156,16 +155,12 @@ function headingFor(
   category: ForumCategory | null,
   parent: ForumCategory | null,
   track: string | null,
-  tracks: ForumTrack[],
+  selectedTrack: ForumTrack | null,
   exercise: ForumExercise | null
 ): string {
   const parts = [parent?.name, category?.name ?? 'All threads']
   if (track) {
-    parts.push(
-      track === 'general'
-        ? 'General'
-        : tracks.find((t) => t.slug === track)?.title ?? track
-    )
+    parts.push(track === 'general' ? 'General' : selectedTrack?.title ?? track)
   }
   if (exercise) {
     parts.push(exercise.title)

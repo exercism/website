@@ -11,7 +11,7 @@ class Forum::Thread::Create
         category:, user:, title:, track:, exercise:, last_posted_at: Time.current, last_post_user: user
       )
       Forum::Post::Create.(thread, user, content_markdown)
-      Forum::Draft.where(user:, key: Forum::Draft::NEW_THREAD_KEY).delete_all
+      Forum::Draft.where(user:, key: Forum::Draft::NEW_THREAD_KEY).destroy_all
       thread.reload
     end
   end

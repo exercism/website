@@ -6,28 +6,17 @@ class Forum::SerializeSearchResults
   initialize_with :threads, :matches
 
   def call
+    users = Forum::Thread.participants_by_id(threads)
     threads.map do |thread|
       post = matches[thread.id]
       {
-        thread: Forum::SerializeThreadSummary.(thread),
+        thread: Forum::SerializeThreadSummary.(thread, users:),
         post: post && {
           id: post.id,
           number: post.number,
-          excerpt: excerpt(post)
+          excerpt: Forum::Post::Excerpt.(post)
         }
       }
     end
   end
-
-  private
-  # Spoilers and code blocks are left out, so that an excerpt never gives
-  # away a hidden answer.
-  def excerpt(post)
-    fragment = Loofah.fragment(post.content_html.to_s)
-    fragment.css("details, pre").each(&:remove)
-    fragment.text(encode_special_chars: false).squish.truncate(EXCERPT_LENGTH, separator: " ")
-  end
-
-  EXCERPT_LENGTH = 240
-  private_constant :EXCERPT_LENGTH
 end

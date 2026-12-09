@@ -15,6 +15,38 @@ class Forum::UploadTest < ActiveSupport::TestCase
     assert_includes upload.errors[:file], "must be a PNG, JPEG, GIF, WebP or SVG image"
   end
 
+  test "in_text finds the uploads whose addresses appear in the text" do
+    upload = create :forum_upload
+    linked = create :forum_upload
+    create :forum_upload
+    text = "![](#{upload.url}) and [a link](#{linked.url})\n\n```\n#{upload.url}\n```"
+
+    assert_equal [upload, linked].sort, Forum::Upload.in_text(text).sort
+  end
+
+  test "in_text ignores forged addresses and other attachments" do
+    upload = create :forum_upload
+    user = create :user
+    user.avatar.attach(io: File.open(Rails.root.join("app", "images", "favicon.png")), filename: "avatar.png")
+    forged = upload.url.sub(%r{proxy/[^/]+/}, "proxy/abc--def/")
+
+    assert_empty Forum::Upload.in_text("![](#{forged}) ![](#{Exercism::Routes.rails_storage_proxy_url(user.avatar)})")
+    assert_empty Forum::Upload.in_text(nil)
+  end
+
+  test "abandoned is the uploads that nothing has shown for a day" do
+    thread = create :forum_thread
+    fresh = create :forum_upload
+    old = create :forum_upload, unreferenced_at: 25.hours.ago
+    in_post = create :forum_upload, unreferenced_at: 25.hours.ago
+    in_draft = create :forum_upload, unreferenced_at: 25.hours.ago
+    create :forum_post, thread:, content_markdown: "![](#{in_post.url})"
+    create :forum_draft, content_markdown: "![](#{in_draft.url})"
+
+    assert_equal [old], Forum::Upload.abandoned.to_a
+    refute_includes Forum::Upload.abandoned, fresh
+  end
+
   private
   def image_file
     Rack::Test::UploadedFile.new(Rails.root.join("app", "images", "favicon.png"), "image/png", original_filename: "screenshot.png")

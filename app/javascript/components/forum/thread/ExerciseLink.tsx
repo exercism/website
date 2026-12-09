@@ -1,8 +1,7 @@
 import React from 'react'
 import { ExerciseIcon } from '@/components/common/ExerciseIcon'
 import { TrackIcon } from '@/components/common/TrackIcon'
-import type { ForumExercise, ForumTrack } from '@/components/forum/types'
-import { placeholderIconUrl } from '@/utils/forum/placeholders'
+import type { ForumThreadExercise, ForumTrack } from '@/components/forum/types'
 import styles from './ExerciseLink.module.css'
 
 // The exercise the thread is about, as one big link.
@@ -11,22 +10,19 @@ export function ExerciseLink({
   exercise,
 }: {
   track: ForumTrack
-  exercise: ForumExercise
+  exercise: ForumThreadExercise
 }) {
   return (
-    <a
-      href={`/tracks/${track.slug}/exercises/${exercise.slug}`}
-      className={styles.exercise}
-    >
+    <a href={exercise.url} className={styles.exercise}>
       <ExerciseIcon
-        iconUrl={placeholderIconUrl('exercises', exercise.slug)}
+        iconUrl={exercise.iconUrl}
         className={styles.exerciseIcon}
       />
       <span className={styles.exerciseText}>
         <span className={styles.exerciseTitle}>{exercise.title}</span>
         <span className={styles.exerciseTrack}>
           <TrackIcon
-            iconUrl={placeholderIconUrl('tracks', track.slug)}
+            iconUrl={track.iconUrl}
             title={track.title}
             className={styles.trackIcon}
           />

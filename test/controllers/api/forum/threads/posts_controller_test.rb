@@ -18,7 +18,6 @@ class API::Forum::Threads::PostsControllerTest < API::BaseTestCase
     assert_equal "<p>A reply</p>\n", response.parsed_body.dig("post", "content_html")
     assert_equal 1, response.parsed_body.dig("post", "reply_to_post_number")
     assert_equal 2, response.parsed_body.dig("thread", "posts_count")
-    assert_equal @current_user.handle, response.parsed_body.dig("thread", "last_poster", "handle")
   end
 
   test "create has what the writer can do with their new post" do

@@ -19,7 +19,7 @@ class Forum::Post::Delete
 
     # The counts can't be set with update!, because counter caches are read-only.
     thread.with_lock { thread.update_columns(thread_changes) }
-    Forum::Thread::UpdateLastPost.(thread)
+    thread.update_posters_later
   end
 
   private
@@ -33,5 +33,5 @@ class Forum::Post::Delete
     }
   end
 
-  def resolution_changes = thread.resolution_post_id == post.id ? { resolution_post_id: nil } : {}
+  def resolution_changes = thread.resolution_post_id == post.id ? { resolution_post_id: nil, resolution_marked_by_id: nil } : {}
 end

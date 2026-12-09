@@ -1,7 +1,9 @@
+# Marks a reply as the thread's answer, and records who marked it: the thread's
+# author or a moderator.
 class Forum::Thread::MarkResolution
   include Mandate
 
-  initialize_with :thread, :post
+  initialize_with :thread, :post, :marked_by
 
   def call
     raise Forum::ThreadDeletedError if thread.deleted?
@@ -9,6 +11,6 @@ class Forum::Thread::MarkResolution
     raise Forum::PostNotInThreadError if post.number == 1
     raise Forum::PostDeletedError if post.deleted?
 
-    thread.update!(resolution_post: post)
+    thread.update!(resolution_post: post, resolution_marked_by: marked_by)
   end
 end

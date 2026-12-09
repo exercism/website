@@ -23,7 +23,10 @@ describe('ThreadWatchToggle', () => {
 
   it('unwatches with the API and updates the page', async () => {
     ;(useViewer as jest.Mock).mockReturnValue({ handle: 'iHiD' })
-    ;(unwatchThread as jest.Mock).mockResolvedValue(false)
+    ;(unwatchThread as jest.Mock).mockResolvedValue({
+      isWatching: false,
+      watchersCount: 2,
+    })
     render(<ThreadWatchToggle threadId={7} isWatching />)
 
     expect(screen.getByRole('button')).toHaveAttribute('aria-pressed', 'true')
@@ -31,7 +34,10 @@ describe('ThreadWatchToggle', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Watch this thread' }))
 
     await waitFor(() =>
-      expect(mockPageUpdates.watchChanged).toHaveBeenCalledWith(7, false)
+      expect(mockPageUpdates.watchChanged).toHaveBeenCalledWith(7, {
+        isWatching: false,
+        watchersCount: 2,
+      })
     )
   })
 

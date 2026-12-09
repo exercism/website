@@ -1,0 +1,150 @@
+import React, { useState, type ReactNode } from 'react'
+import { ActionTip } from '../forum/common/ActionTip'
+import theme from '../forum/layout/ForumTheme.module.css'
+import { Modal } from '@/components/modals/Modal'
+import { CloseIcon, SearchIcon } from '../forum/icons'
+import { ConversationList } from './ConversationList'
+import { PrivateMessagesIcon } from './PrivateMessagesIcon'
+import { NewConversationForm } from './NewConversation'
+import type { ConversationSummary, ConversationsCopy } from './types'
+import styles from './Conversations.module.css'
+
+export type MessagesListProps = {
+  copy: ConversationsCopy
+  conversations: ConversationSummary[]
+  // Admins, maintainers, supermentors and moderators can start conversations.
+  canStart: boolean
+  isAdmin: boolean
+  links: { create: string; recipients: string }
+}
+
+/**
+ * The messages pages: the title, Start new conversation, the search and the
+ * conversations on the left, and the open one on the right. The page scrolls
+ * the open conversation, and the list stays in place with its own scrollbar. Start new conversation opens its form in a modal. A phone shows one
+ * side at a time: the list on its own page, and the conversation on its.
+ */
+export function MessagesLayout({
+  copy,
+  conversations,
+  canStart,
+  isAdmin,
+  links,
+  currentId,
+  children,
+}: MessagesListProps & {
+  // The open conversation, if there is one.
+  currentId?: number
+  // The right side.
+  children: ReactNode
+}): JSX.Element {
+  const [isStarting, setIsStarting] = useState(false)
+  // Narrows the list to conversations with these words in a person's handle
+  // or name, or in the latest message.
+  const [search, setSearch] = useState('')
+  const words = search.toLowerCase().split(/\s+/).filter(Boolean)
+  const shown = conversations.filter((conversation) => {
+    const text = [
+      ...conversation.people.flatMap(({ handle, name }) => [handle, name]),
+      conversation.latestMessage?.excerpt ?? '',
+    ]
+      .join(' ')
+      .toLowerCase()
+    return words.every((word) => text.includes(word))
+  })
+  const showsRight = currentId !== undefined
+
+  return (
+    // The forum's palette, so messages look like its posts. The page has no
+    // footer, like the editor.
+    <div className={`${styles.page} ${theme.theme}`}>
+      <div
+        className={`lg-container ${styles.sides} ${
+          showsRight ? styles.showsRight : ''
+        }`}
+      >
+        <nav className={styles.left} aria-label={copy.title}>
+          {/* The title, with Start new conversation at its end. */}
+          <div className={styles.leftHeader}>
+            <h1 className={styles.title}>
+              <PrivateMessagesIcon />
+              {copy.title}
+            </h1>
+            {canStart ? (
+              <ActionTip label={copy.newConversation.button}>
+                <button
+                  type="button"
+                  className={`btn-primary btn-s ${styles.newButton}`}
+                  aria-label={copy.newConversation.button}
+                  onClick={() => setIsStarting(true)}
+                >
+                  {copy.newConversation.buttonShort}
+                </button>
+              </ActionTip>
+            ) : null}
+          </div>
+          {conversations.length > 0 ? (
+            <div className={styles.searchBox}>
+              <SearchIcon className={styles.searchIcon} />
+              <label htmlFor="conversations-search" className="sr-only">
+                {copy.searchLabel}
+              </label>
+              <input
+                id="conversations-search"
+                type="search"
+                placeholder={copy.searchLabel}
+                autoComplete="off"
+                value={search}
+                onChange={(event) => setSearch(event.target.value)}
+              />
+              {search !== '' ? (
+                <button
+                  type="button"
+                  className={styles.clearSearch}
+                  aria-label={copy.clearSearch}
+                  title={copy.clearSearch}
+                  onClick={() => setSearch('')}
+                >
+                  <CloseIcon />
+                </button>
+              ) : null}
+            </div>
+          ) : null}
+          {/* The list scrolls on its own. */}
+          <div className={styles.listScroll}>
+            {conversations.length > 0 && shown.length === 0 ? (
+              <p className={styles.noMatches} role="status">
+                {copy.searchNoMatches}
+              </p>
+            ) : null}
+            {shown.length > 0 || conversations.length === 0 ? (
+              <ConversationList
+                conversations={shown}
+                copy={copy}
+                canStart={canStart}
+                currentId={currentId}
+              />
+            ) : null}
+          </div>
+        </nav>
+        <div className={styles.right}>{children}</div>
+      </div>
+      {/* Over the page, in the forum's dialog style, so the open conversation
+          stays where it is. */}
+      <Modal
+        open={isStarting}
+        onClose={() => setIsStarting(false)}
+        className={styles.modalOverlay}
+        ReactModalClassName={`${styles.modal} ${theme.theme}`}
+        aria={{ labelledby: 'new-conversation-title' }}
+      >
+        <NewConversationForm
+          copy={copy}
+          links={links}
+          isAdmin={isAdmin}
+          onCancel={() => setIsStarting(false)}
+        />
+      </Modal>
+    </div>
+  )
+}

@@ -18,6 +18,7 @@ class SerializeConversationsTest < ActiveSupport::TestCase
       people: [SerializeConversationUser.(bob), SerializeConversationUser.(carol)],
       latest_message: { author_handle: "bob", excerpt: "A long #{'word ' * 21}word..." },
       last_message_at: latest.created_at.iso8601,
+      message_count: 2,
       unread_count: 1,
       is_muted: true,
       links: { self: Exercism::Routes.conversation_path(conversation) }
@@ -32,6 +33,7 @@ class SerializeConversationsTest < ActiveSupport::TestCase
     actual = SerializeConversations.(Conversation::RetrieveForUser.(alice), alice)
 
     assert_nil actual.first[:latest_message]
+    assert_equal 0, actual.first[:message_count]
     assert_equal 0, actual.first[:unread_count]
   end
 end

@@ -20,6 +20,7 @@ const conversation = (
   people: [person('bob')],
   latestMessage: { authorHandle: 'bob', excerpt: 'Hello there' },
   lastMessageAt: '2026-12-09T10:00:00Z',
+  messageCount: 4,
   unreadCount: 0,
   isMuted: false,
   links: { self: '/messages/1' },
@@ -27,9 +28,16 @@ const conversation = (
 })
 
 test('says when there are no conversations', () => {
-  render(<ConversationList conversations={[]} copy={copy} />)
+  const { unmount } = render(
+    <ConversationList conversations={[]} copy={copy} />
+  )
 
-  expect(screen.getByText(copy.empty)).toBeInTheDocument()
+  expect(screen.getByRole('status')).toHaveTextContent(copy.empty)
+  expect(screen.getByText(copy.emptyText)).toBeInTheDocument()
+  unmount()
+
+  render(<ConversationList conversations={[]} copy={copy} canStart />)
+  expect(screen.getByText(copy.emptyTextCanStart)).toBeInTheDocument()
 })
 
 test('links to each conversation with its people and latest message', () => {
@@ -52,9 +60,9 @@ test('links to each conversation with its people and latest message', () => {
     '/messages/1',
     '/messages/2',
   ])
-  expect(links[0]).toHaveTextContent('@bob')
-  expect(links[0]).toHaveTextContent('@bob: Hello there')
-  expect(links[1]).toHaveTextContent('@carol, @dave')
+  expect(links[0]).toHaveTextContent('bob')
+  expect(links[0]).toHaveTextContent('bob: Hello there')
+  expect(links[1]).toHaveTextContent('carol, dave')
 })
 
 test('marks unread and muted conversations', () => {

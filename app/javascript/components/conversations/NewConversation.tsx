@@ -2,7 +2,8 @@ import React, { useEffect, useState } from 'react'
 import { router } from '@inertiajs/react'
 import { Avatar } from '@/components/common/Avatar'
 import { useConversationRequest } from '@/hooks/conversations/use-conversation-request'
-import { MessageEditor } from './MessageEditor'
+import { MarkdownEditor } from '../forum/composer/MarkdownEditor'
+import { MarkdownPreview } from '../forum/composer/MarkdownPreview'
 import type { ConversationUser, ConversationsCopy } from './types'
 import styles from './Conversations.module.css'
 
@@ -11,42 +12,10 @@ const SEARCH_DELAY = 250
 
 type Links = { create: string; recipients: string }
 
-// The "New conversation" button, and the form it opens: a search by handle
+// The form that the page's New conversation button opens: a search by handle
 // for the people to message, and the first message. If these people already
 // have a conversation, the message goes into it, and the page opens it.
-export function NewConversation({
-  copy,
-  links,
-  isAdmin,
-}: {
-  copy: ConversationsCopy
-  links: Links
-  isAdmin: boolean
-}): JSX.Element {
-  const [isOpen, setIsOpen] = useState(false)
-
-  if (!isOpen)
-    return (
-      <button
-        type="button"
-        className="btn-primary btn-m"
-        onClick={() => setIsOpen(true)}
-      >
-        {copy.newConversation.button}
-      </button>
-    )
-
-  return (
-    <NewConversationForm
-      copy={copy}
-      links={links}
-      isAdmin={isAdmin}
-      onCancel={() => setIsOpen(false)}
-    />
-  )
-}
-
-function NewConversationForm({
+export function NewConversationForm({
   copy,
   links,
   isAdmin,
@@ -86,7 +55,7 @@ function NewConversationForm({
         start()
       }}
     >
-      <h2>{text.title}</h2>
+      <h2 id="new-conversation-title">{text.title}</h2>
       <p className={styles.hint}>
         {isAdmin ? text.whoAdmin : text.whoSuperTrusted}
       </p>
@@ -101,28 +70,32 @@ function NewConversationForm({
         }
       />
 
-      <MessageEditor
-        id="new-conversation-message"
-        label={text.messageLabel}
-        value={content}
-        placeholder={text.messagePlaceholder}
-        disabled={isSending}
-        onChange={setContent}
-        onSubmit={start}
-      />
+      {/* The forum reply box's editor, with the text and its preview side by
+          side. */}
+      <div className={styles.composer}>
+        <MarkdownEditor
+          label={text.messageLabel}
+          value={content}
+          placeholder={text.messagePlaceholder}
+          onChange={setContent}
+          onSubmit={start}
+          preview={<MarkdownPreview markdown={content} />}
+        />
+      </div>
 
       {error ? <p className={styles.error}>{error}</p> : null}
 
-      <div className={styles.actions}>
+      {/* Cancel, then the main button at the end, as in the forum's dialogs. */}
+      <div className={`${styles.actions} ${styles.dialogButtons}`}>
+        <button type="button" className="btn-default btn-s" onClick={onCancel}>
+          {copy.cancel}
+        </button>
         <button
           type="submit"
-          className="btn-primary btn-m"
+          className="btn-primary btn-s"
           disabled={!canStart}
         >
           {text.start}
-        </button>
-        <button type="button" className="btn-default btn-m" onClick={onCancel}>
-          {copy.cancel}
         </button>
       </div>
     </form>
@@ -173,37 +146,51 @@ function PersonSearch({
 
   return (
     <div className={styles.search}>
-      {chosen.length > 0 ? (
-        <ul className={styles.chosen}>
-          {chosen.map((person) => (
-            <li key={person.handle}>
-              <Avatar src={person.avatarUrl} handle={person.handle} />@
-              {person.handle}
-              <button
-                type="button"
-                aria-label={text.removePerson.replace(
-                  '%{handle}',
-                  person.handle
-                )}
-                onClick={() => onRemove(person.handle)}
-              >
-                ×
-              </button>
-            </li>
-          ))}
-        </ul>
-      ) : null}
-
       <label htmlFor="new-conversation-search">{text.searchLabel}</label>
-      <input
-        id="new-conversation-search"
-        type="search"
-        value={query}
-        placeholder={text.searchPlaceholder}
-        autoComplete="off"
-        spellCheck={false}
-        onChange={(event) => setQuery(event.target.value)}
-      />
+      {/* The chosen people are bubbles inside the box, before the text, as
+          the forum's search filters are. */}
+      <div className={styles.peopleBox}>
+        {chosen.length > 0 ? (
+          <ul className={styles.chosen}>
+            {chosen.map((person) => (
+              <li key={person.handle}>
+                <Avatar src={person.avatarUrl} handle={person.handle} />
+                {person.handle}
+                <button
+                  type="button"
+                  aria-label={text.removePerson.replace(
+                    '%{handle}',
+                    person.handle
+                  )}
+                  onClick={() => onRemove(person.handle)}
+                >
+                  ×
+                </button>
+              </li>
+            ))}
+          </ul>
+        ) : null}
+        <input
+          id="new-conversation-search"
+          className={styles.peopleInput}
+          type="search"
+          value={query}
+          placeholder={chosen.length > 0 ? '' : text.searchPlaceholder}
+          autoComplete="off"
+          spellCheck={false}
+          onChange={(event) => setQuery(event.target.value)}
+          onKeyDown={(event) => {
+            // Backspace in an empty box removes the last person.
+            if (
+              event.key === 'Backspace' &&
+              query === '' &&
+              chosen.length > 0
+            ) {
+              onRemove(chosen[chosen.length - 1].handle)
+            }
+          }}
+        />
+      </div>
 
       {results !== null && choices.length === 0 ? (
         <p className={styles.hint}>{text.noMatches}</p>
@@ -220,7 +207,7 @@ function PersonSearch({
                 }}
               >
                 <Avatar src={person.avatarUrl} handle={person.handle} />
-                <span>@{person.handle}</span>
+                <span>{person.handle}</span>
                 <span className={styles.name}>{person.name}</span>
               </button>
             </li>

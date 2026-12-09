@@ -1,0 +1,143 @@
+# Imports every Discourse topic, in batches in id order, and then how far
+# each person has read each topic, and the topics they watched or muted (see
+# ImportTopicUsers), the categories they watched (ImportCategoryUsers) and
+# their unfinished drafts (ImportDrafts). It counts the tag watches and mutes,
+# which our forum has no place for (CountTagUsers), and the uploads that
+# aren't images, which the old forum only allowed (see
+# Forum::DiscourseImport::IMAGE_TYPES). It can run again at any time: a
+# thread that is up to date with its topic is skipped, so a run that stops
+# part way picks up where it stopped, and a later run imports only what
+# changed on Discourse since. `force` imports every topic again, which is
+# what to do after changing a setting in Forum::DiscourseImport.
+#
+# Each topic goes where the topic map says, or where its Discourse category
+# goes (see MapCategory). Before it starts, it checks that every Discourse
+# category has a place in Forum::DiscourseImport::CATEGORIES, and that every
+# category key in the settings and the map is one of ours. A topic that fails
+# is reported and left for the next run, and the others carry on.
+class Forum::DiscourseImport::Run
+  include Mandate
+
+  initialize_with :source, :uploads_directory, force: false, output: nil,
+    topic_map_path: Forum::DiscourseImport::TOPIC_MAP_PATH
+
+  def call
+    check_categories!
+
+    last_id = 0
+    loop do
+      ids = source.topic_ids_after(last_id, Forum::DiscourseImport::BATCH_SIZE, private_messages:)
+      break if ids.empty?
+
+      import_batch(ids)
+      last_id = ids.last
+      # New threads must not take the ids of imported topics.
+      Forum::Thread.connection.reset_pk_sequence!(Forum::Thread.table_name)
+      log "Topics up to #{last_id}: #{summary}"
+    end
+
+    topic_users = Forum::DiscourseImport::ImportTopicUsers.(source, users, output:)
+    category_users = Forum::DiscourseImport::ImportCategoryUsers.(source, users, categories, output:)
+    drafts = Forum::DiscourseImport::ImportDrafts.(source, users, uploads, categories, output:)
+    stats.merge(topic_users, category_users, drafts, tag_users: Forum::DiscourseImport::CountTagUsers.(source),
+      uploads_imported: uploads.imported_count, uploads_left_out: uploads.left_out,
+      non_image_uploads: source.non_image_upload_counts(Forum::DiscourseImport::IMAGE_TYPES.keys))
+  end
+
+  private
+  def check_categories!
+    unmapped = categories.values.pluck(:path).select { |path| Forum::DiscourseImport.destination_key(path) == :unmapped }
+    missing = [
+      *Forum::DiscourseImport::CATEGORIES.values, *topic_map.category_keys,
+      Forum::DiscourseImport::TRACK_CATEGORY_DESTINATION, Forum::DiscourseImport::PRIVATE_MESSAGES_CATEGORY
+    ].compact.uniq.reject { |key| Forum::Category.find_by(key:) }
+    return if unmapped.empty? && missing.empty?
+
+    raise Forum::DiscourseImport::UnmappedCategoriesError,
+      "Discourse categories with no place: #{unmapped.sort.join(', ').presence || 'none'}. " \
+      "Our categories that don't exist: #{missing.sort.join(', ').presence || 'none'}."
+  end
+
+  def import_batch(ids)
+    topics = source.topics(ids)
+    answers = source.answers(ids)
+    topics.each { |topic| topic[:changed_at] = [topic[:changed_at], answers.dig(topic[:id], :updated_at)].compact.max }
+    imported_at = Forum::Thread.where(id: ids, discourse_id: ids).pluck(:id, :discourse_updated_at).to_h
+    topics = topics.reject { |topic| up_to_date?(topic, imported_at[topic[:id]]) }
+    return if topics.empty?
+
+    topic_ids = topics.pluck(:id)
+    posts = source.posts(topic_ids)
+    post_ids = posts.pluck(:id)
+    revisions = source.revisions(post_ids).group_by { |row| row[:post_id] }
+    likes = source.likes(post_ids).group_by { |row| row[:post_id] }
+    polls = source.polls(post_ids)
+    tags = source.tag_names(topic_ids)
+    users.load(topics.pluck(:user_id) + posts.pluck(:user_id) + revisions.values.flatten.pluck(:user_id) +
+      likes.values.flatten.pluck(:user_id))
+
+    posts_by_topic = posts.group_by { |post| post[:topic_id] }
+    topics.each do |topic|
+      import_topic(topic, posts_by_topic.fetch(topic[:id], []), revisions, likes, polls, answers[topic[:id]],
+        tags.fetch(topic[:id], []))
+    end
+  end
+
+  def import_topic(topic, posts, revisions, likes, polls, answer, tags)
+    destination = Forum::DiscourseImport::MapCategory.(
+      categories.dig(topic[:category_id], :path).to_s, tags,
+      topic_map_entry: topic_map[topic[:id]], private_message: topic[:archetype] == "private_message"
+    )
+    return count(:left_out) if destination.nil?
+
+    destination.slugs_not_found.each { |slug| stats[:topic_map_slugs_not_found][slug] += 1 }
+
+    thread = Forum::DiscourseImport::ImportTopic.(topic, posts, revisions, likes, answer, destination, users, uploads, polls:)
+    count(thread ? :imported : :left_out)
+  rescue StandardError => e
+    # The topic's transaction rolled back the uploads it copied, so the
+    # URLs that were remembered for them no longer lead anywhere.
+    uploads.forget!
+    count(:failed)
+    failures << { topic_id: topic[:id], error: "#{e.class}: #{e.message}" }
+    log "Topic #{topic[:id]} failed: #{e.class}: #{e.message}"
+  end
+
+  def up_to_date?(topic, imported_at)
+    return false if force || imported_at.nil? || topic[:changed_at].nil?
+    return false if imported_at < topic[:changed_at]
+
+    count(:unchanged)
+    true
+  end
+
+  def private_messages = Forum::DiscourseImport::PRIVATE_MESSAGES_CATEGORY.present?
+
+  memoize
+  def categories = source.categories.index_by { |category| category[:id] }
+
+  memoize
+  def topic_map = Forum::DiscourseImport::TopicMap.new(topic_map_path)
+
+  memoize
+  def users = Forum::DiscourseImport::UserMap.new(source)
+
+  memoize
+  def uploads = Forum::DiscourseImport::Uploads.new(source, uploads_directory, users)
+
+  memoize
+  def stats
+    { imported: 0, unchanged: 0, left_out: 0, failed: 0, failures: [], topic_map_slugs_not_found: Hash.new(0) }
+  end
+
+  def failures = stats[:failures]
+
+  def count(key) = stats[key] += 1
+
+  def summary
+    stats.slice(:imported, :unchanged, :left_out, :failed).
+      map { |key, value| "#{value} #{key.to_s.humanize(capitalize: false)}" }.join(", ")
+  end
+
+  def log(message) = output&.puts(message)
+end

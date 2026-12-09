@@ -6,7 +6,7 @@ class API::UnsubscribeController < API::BaseController
   def create
     return render_404 unless communication_preferences
 
-    User::UnsubscribeFromEmail.(communication_preferences.user, params[:key])
+    User::UpdateCommunicationPreference.(communication_preferences.user, params[:key], false)
     head :ok
   rescue InvalidCommunicationPreferenceKeyError
     render_404

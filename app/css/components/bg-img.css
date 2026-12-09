@@ -28,6 +28,7 @@
     max-height: 40px;
     background-color: var(--backgroundColorA);
     box-shadow: 0 1px 3px rgb(0 0 0 / 0.25);
+    padding: 5%;
 
     & img {
         width: 70%;

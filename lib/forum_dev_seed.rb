@@ -134,8 +134,9 @@ class ForumDevSeed
     end
   end
 
-  # iHiD watches a few threads and categories, and has muted one thread, so that
-  # "I'm watching" lists some threads and leaves others out.
+  # Writing in a thread has already made its author and repliers watch it. This
+  # adds a few more threads and categories for iHiD, and mutes one thread he
+  # wrote in, so that "I'm watching" lists some threads and leaves others out.
   def add_watches!
     ihid = user("iHiD")
     Forum::Thread.where.not(user_id: ihid.id).order(:id).limit(4).each { |thread| Forum::Thread::Watch.(thread, ihid) }

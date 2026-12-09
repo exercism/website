@@ -139,6 +139,7 @@ api_non_get_limit_proc = proc do |req|
   next 20 if req.patch? && req.routed_to == 'api/reputation#mark_as_seen'
   next 20 if req.patch? && req.routed_to == 'api/settings/user_preferences#update'
   next 8 if req.patch? && req.routed_to == 'api/settings/communication_preferences#update'
+  next 100 if req.post? && req.routed_to == 'api/unsubscribe#create'
   next 8 if req.patch? && req.routed_to == 'api/settings#sudo_update'
   next 10 if req.patch? && req.routed_to == 'api/mentoring/representations#update'
   # Browser analytics events are keyed by IP, so people on a shared network
@@ -174,6 +175,18 @@ Rack::Attack.throttle("API - POST/PATCH/PUT/DELETE", limit: with_user_multiplier
   next unless req.normalised_path.starts_with?('/api')
 
   req.throttle_key
+end
+
+# Mail providers send one-click unsubscribes from shared server IPs, so
+# the token in the URL is the useful key. We hash it so tokens aren't stored in the cache.
+Rack::Attack.throttle("API - one-click unsubscribe per token", limit: 20, period: 1.minute) do |req|
+  next unless req.post?
+  next unless req.routed_to == 'api/unsubscribe#create'
+
+  token = req.params['token']
+  next if token.blank?
+
+  "one-click-unsubscribe|#{Digest::SHA256.hexdigest(token)}"
 end
 
 Rack::Attack.throttle("API - export solutions", limit: with_user_multiplier.(proc { 10 }), period: 1.week) do |req|

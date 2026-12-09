@@ -95,6 +95,18 @@ export async function decideOnReportedPost(
   )
 }
 
+// Approves the user through the moderation pages' API, as Permanently Approve
+// User does. That takes them out of purgatory, shows everything they wrote, and
+// stops the checks on what they write.
+export async function approveUser(handle: string): Promise<void> {
+  await write(
+    'POST',
+    `/users/${encodeURIComponent(handle)}/approve`,
+    {},
+    '/api/v2/moderation'
+  )
+}
+
 // Disables the user through the moderation pages' API. That hides everything
 // they wrote, and they can't sign in.
 export async function disableUser(handle: string): Promise<void> {

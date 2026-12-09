@@ -9,7 +9,13 @@ import type {
   ForumUser,
   ForumViewer,
 } from '@/components/forum/types'
-import { decideOnReportedPost, disableUser } from '@/utils/forum/api'
+import {
+  approveUser,
+  decideOnReportedPost,
+  deletePost,
+  deleteThread,
+  disableUser,
+} from '@/utils/forum/api'
 
 let mockViewer: Partial<ForumViewer> | null = null
 const mockReload = jest.fn()
@@ -21,7 +27,10 @@ jest.mock('@inertiajs/react', () => ({
 }))
 jest.mock('@/utils/forum/api', () => ({
   ...jest.requireActual('@/utils/forum/api'),
+  approveUser: jest.fn(),
   decideOnReportedPost: jest.fn(),
+  deletePost: jest.fn(),
+  deleteThread: jest.fn(),
   disableUser: jest.fn(),
 }))
 jest.mock('@/components/forum/post/PostActions', () => ({
@@ -204,7 +213,7 @@ describe('Deleted post', () => {
   })
 })
 
-describe('A post pending moderation', () => {
+describe('A post being checked', () => {
   it('keeps its place, without its author or content', () => {
     const { container } = render(
       <Post
@@ -214,21 +223,9 @@ describe('A post pending moderation', () => {
       />
     )
 
-    expect(container).toHaveTextContent(/^This post is pending moderation$/)
+    expect(container).toHaveTextContent(/^This is a post being checked$/)
     expect(container.querySelector('#post-2')).not.toBeNull()
     expect(container.querySelector('img')).toBeNull()
-  })
-
-  it('says a flagged post is being checked', () => {
-    const { container } = render(
-      <Post
-        post={{ ...postBy({}), isBeingChecked: true, isFlagged: true }}
-        thread={thread}
-        viewerState={null}
-      />
-    )
-
-    expect(container).toHaveTextContent(/^This is a post being checked$/)
   })
 })
 
@@ -366,8 +363,8 @@ describe('A post that others do not see as normal', () => {
     confirm.mockRestore()
   })
 
-  it('tells a moderator when its author is in purgatory', () => {
-    mockViewer = { handle: 'mod', isModerator: true }
+  it('tells the author that moderators are checking their post while they are in purgatory', () => {
+    mockViewer = { handle: 'alice', isModerator: false }
     render(
       <Post
         post={{
@@ -380,9 +377,115 @@ describe('A post that others do not see as normal', () => {
     )
 
     expect(
-      screen.getByText(
-        'Its author is in purgatory, so others see this post as pending moderation.'
-      )
+      screen.getByText('This post is being checked by moderators')
     ).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Approve' })).toBeNull()
+  })
+
+  it('lets a moderator approve the author of a post in purgatory once they confirm', async () => {
+    mockViewer = { handle: 'mod', isModerator: true }
+    ;(approveUser as jest.Mock).mockResolvedValue(undefined)
+    const confirm = jest.spyOn(window, 'confirm').mockReturnValueOnce(false)
+    render(
+      <Post
+        post={{
+          ...postBy({}),
+          moderation: { state: 'author_in_purgatory', reviewItemId: null },
+        }}
+        thread={thread}
+        viewerState={null}
+      />
+    )
+
+    expect(screen.getByText('This post needs checking')).toBeInTheDocument()
+    expect(
+      screen.getByRole('button', { name: 'Disable user' })
+    ).toBeInTheDocument()
+    const button = screen.getByRole('button', { name: 'Approve' })
+    await userEvent.click(button)
+    expect(approveUser).not.toHaveBeenCalled()
+
+    confirm.mockReturnValueOnce(true)
+    await userEvent.click(button)
+
+    expect(confirm).toHaveBeenLastCalledWith(
+      "Approve alice? They won't be checked again, and everyone will see what they wrote."
+    )
+    expect(approveUser).toHaveBeenCalledWith('alice')
+    expect(decideOnReportedPost).not.toHaveBeenCalled()
+    await waitFor(() => expect(mockReload).toHaveBeenCalled())
+    confirm.mockRestore()
+  })
+
+  it('lets a moderator delete a post in purgatory once they confirm', async () => {
+    mockViewer = { handle: 'mod', isModerator: true }
+    ;(deletePost as jest.Mock).mockResolvedValue({})
+    const confirm = jest.spyOn(window, 'confirm').mockReturnValueOnce(false)
+    render(
+      <Post
+        post={{
+          ...postBy({}),
+          moderation: { state: 'author_in_purgatory', reviewItemId: null },
+        }}
+        thread={thread}
+        viewerState={null}
+      />
+    )
+
+    const button = screen.getByRole('button', { name: 'Delete' })
+    await userEvent.click(button)
+    expect(deletePost).not.toHaveBeenCalled()
+
+    confirm.mockReturnValueOnce(true)
+    await userEvent.click(button)
+
+    expect(confirm).toHaveBeenLastCalledWith('Delete this post?')
+    expect(deletePost).toHaveBeenCalledWith(1)
+    await waitFor(() => expect(mockReload).toHaveBeenCalled())
+    confirm.mockRestore()
+  })
+
+  it('deletes the thread when a moderator deletes an opening post in purgatory', async () => {
+    mockViewer = { handle: 'mod', isModerator: true }
+    ;(deleteThread as jest.Mock).mockResolvedValue({})
+    const confirm = jest.spyOn(window, 'confirm').mockReturnValue(true)
+    render(
+      <Post
+        post={{
+          ...postBy({}),
+          threadId: 71,
+          number: 1,
+          moderation: { state: 'author_in_purgatory', reviewItemId: null },
+        }}
+        thread={thread}
+        viewerState={null}
+      />
+    )
+
+    await userEvent.click(screen.getByRole('button', { name: 'Delete' }))
+
+    expect(deleteThread).toHaveBeenCalledWith(71)
+    expect(deletePost).not.toHaveBeenCalled()
+    confirm.mockRestore()
+  })
+
+  it('uses the review item of a post in purgatory when it has one', async () => {
+    mockViewer = { handle: 'mod', isModerator: true }
+    ;(decideOnReportedPost as jest.Mock).mockResolvedValue(undefined)
+    render(
+      <Post
+        post={{
+          ...postBy({}),
+          moderation: { state: 'author_in_purgatory', reviewItemId: 12 },
+        }}
+        thread={thread}
+        viewerState={null}
+      />
+    )
+
+    await userEvent.click(screen.getByRole('button', { name: 'Approve' }))
+
+    expect(decideOnReportedPost).toHaveBeenCalledWith(12, 'approve')
+    expect(approveUser).not.toHaveBeenCalled()
   })
 })

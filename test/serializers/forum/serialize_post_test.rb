@@ -24,7 +24,6 @@ class Forum::SerializePostTest < ActiveSupport::TestCase
         edited_at: nil,
         is_deleted: false,
         is_being_checked: false,
-        is_flagged: false,
         moderation: nil
       }
 
@@ -66,7 +65,6 @@ class Forum::SerializePostTest < ActiveSupport::TestCase
       data = Forum::SerializePost.(flagged, viewer)
 
       assert data[:is_being_checked]
-      assert data[:is_flagged]
       refute data[:is_deleted]
       assert_nil data[:author]
       assert_equal "", data[:content_markdown]
@@ -123,15 +121,28 @@ class Forum::SerializePostTest < ActiveSupport::TestCase
     assert_nil data[:moderation]
   end
 
-  test "a post by an author in purgatory is pending moderation for others" do
+  test "a post by an author in purgatory is being checked for others" do
     author = create :user, moderation_status: :purgatory
     post = create :forum_post, user: author
 
     data = Forum::SerializePost.(post, create(:user))
     assert data[:is_being_checked]
-    refute data[:is_flagged]
-    assert_equal "author_in_purgatory", Forum::SerializePost.(post, author)[:moderation][:state]
-    assert_equal "author_in_purgatory", Forum::SerializePost.(post, create(:user, roles: [:moderator]))[:moderation][:state]
+    assert_nil data[:author]
+    assert_equal({ state: "author_in_purgatory", review_item_id: nil }, Forum::SerializePost.(post, author)[:moderation])
+    assert_equal({ state: "author_in_purgatory", review_item_id: nil },
+      Forum::SerializePost.(post, create(:user, roles: [:moderator]))[:moderation])
+  end
+
+  test "a moderator gets the open review item of a post by an author in purgatory" do
+    create :user, :system
+    post = create :forum_post, user: create(:user, roles: [:staff])
+    Moderation::ReportContent.(post, create(:user, roles: [:staff]), "Rude")
+    item = post.reload.moderation_items.sole
+    post.user.update_column(:moderation_status, :purgatory)
+
+    moderator = create(:user, roles: [:moderator])
+    assert_equal({ state: "author_in_purgatory", review_item_id: item.id }, Forum::SerializePost.(post, moderator)[:moderation])
+    assert_equal({ state: "author_in_purgatory", review_item_id: nil }, Forum::SerializePost.(post, post.user)[:moderation])
   end
 
   test "a post by a disabled author shows as deleted to everyone but moderators" do

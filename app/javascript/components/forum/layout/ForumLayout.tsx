@@ -5,6 +5,7 @@ import { NewThreadModal } from '../composer/NewThreadModal'
 import { ReplyDock } from '../composer/ReplyDock'
 import { useForumCrumbs } from '@/hooks/forum/use-forum-crumbs'
 import { forumPath } from '@/utils/forum/urls'
+import { useAppTranslation } from '@/i18n/useAppTranslation'
 import { MessagesIcon } from '../icons'
 import { Breadcrumbs } from './Breadcrumbs'
 import { ForumActions } from './ForumActions'
@@ -25,6 +26,7 @@ const TOAST_OPTIONS = {
 // This must stay a function declaration. Inertia calls an arrow function to
 // ask it for a layout, and renders a function declaration as the layout.
 export function ForumLayout({ children }: { children: ReactNode }) {
+  const { t } = useAppTranslation('components/forum/layout/ForumLayout.tsx')
   const crumbs = useForumCrumbs()
   const { component } = usePage()
   // The thread list's cards show where you are. The new-thread page is only
@@ -41,7 +43,7 @@ export function ForumLayout({ children }: { children: ReactNode }) {
           ) : (
             <Link href={forumPath()} className={styles.name}>
               <MessagesIcon />
-              Community Forum
+              {t('communityForum')}
             </Link>
           )}
           {/* The search page has its own search. */}

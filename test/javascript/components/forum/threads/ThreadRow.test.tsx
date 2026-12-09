@@ -55,4 +55,30 @@ describe('ThreadRow', () => {
 
     expect(screen.getByTitle('alice')).toBeInTheDocument()
   })
+
+  it('says what its numbers are', () => {
+    const { container } = render(
+      <ThreadRow
+        thread={thread({ postsCount: 2, viewsCount: 1234, isPinned: true })}
+        state={undefined}
+      />
+    )
+
+    expect(container.textContent).toContain('1 reply')
+    expect(container.textContent).toContain('1.2K views')
+    expect(screen.getByText('Started by alice')).toBeInTheDocument()
+    expect(screen.getByRole('img', { name: 'Pinned' })).toBeInTheDocument()
+  })
+
+  it('uses the plural for other counts', () => {
+    const { container } = render(
+      <ThreadRow
+        thread={thread({ postsCount: 4, viewsCount: 1 })}
+        state={undefined}
+      />
+    )
+
+    expect(container.textContent).toContain('3 replies')
+    expect(container.textContent).toContain('1 view')
+  })
 })

@@ -2,6 +2,7 @@ import React from 'react'
 import { CategoryIcon } from '../categories/CategoryIcon'
 import { toneClass, type CategoryKind } from '../categories/category-tone'
 import { ThreadListLink } from './ThreadListLink'
+import { useAppTranslation } from '@/i18n/useAppTranslation'
 import styles from './CategoryCard.module.css'
 
 interface CategoryCardProps {
@@ -27,6 +28,7 @@ export function CategoryCard({
   kind,
   children,
 }: CategoryCardProps) {
+  const { t } = useAppTranslation('components/forum/threads/CategoryCard.tsx')
   return (
     <div
       className={`${styles.card} ${current ? styles.current : ''} ${toneClass(
@@ -46,8 +48,8 @@ export function CategoryCard({
             <span className={styles.name}>{name}</span>
             {!!count && (
               <span className={styles.count}>
-                {count}
-                <span className="sr-only"> unread or new</span>
+                <span aria-hidden="true">{count}</span>
+                <span className="sr-only">{t('unreadOrNew', { count })}</span>
               </span>
             )}
           </span>

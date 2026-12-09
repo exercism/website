@@ -3,9 +3,6 @@
 # status and sort choices all come from the URL. Each choice is a partial reload, so the
 # props that hit the database are computed props.
 class Inertia::Forum::Threads < Inertia::Forum::Page
-  DESCRIPTION = "Ask questions, share what you're learning and talk with the Exercism community.".freeze
-  ALL_THREADS = "All threads".freeze
-
   component "Forum/Threads/Index"
   access :public
 
@@ -49,10 +46,11 @@ class Inertia::Forum::Threads < Inertia::Forum::Page
   # A track's list says which track, and an exercise's which exercise, so that
   # each list has its own description in search results.
   def description
-    return DESCRIPTION unless category
+    return super unless category
     return category.description unless track
 
-    "#{about} in #{category_names.join(' - ')}, on Exercism's community forum. #{category.description}"
+    t("forum.threads.index.track_description",
+      about:, categories: category_names.join(" - "), category_description: category.description)
   end
 
   private
@@ -61,8 +59,8 @@ class Inertia::Forum::Threads < Inertia::Forum::Page
   # The heading's category, area, track and exercise
   def heading
     parts = category_names
-    parts = [ALL_THREADS] if parts.empty?
-    parts << (track.is_a?(Track) ? track.title : "General") if track
+    parts = [t("forum.threads.index.all_threads")] if parts.empty?
+    parts << (track.is_a?(Track) ? track.title : t("forum.general_track")) if track
     parts << exercise.title if exercise
     parts.join(" - ")
   end
@@ -70,10 +68,10 @@ class Inertia::Forum::Threads < Inertia::Forum::Page
   def category_names = [category&.parent&.name, category&.name].compact
 
   def about
-    return "Threads about the #{exercise.title} exercise on the #{track.title} track" if exercise
-    return "Threads about #{track.title}" if track.is_a?(Track)
+    return t("forum.threads.index.about_exercise", exercise: exercise.title, track: track.title) if exercise
+    return t("forum.threads.index.about_track", track: track.title) if track.is_a?(Track)
 
-    "Threads about no particular track"
+    t("forum.threads.index.about_no_track")
   end
 
   memoize

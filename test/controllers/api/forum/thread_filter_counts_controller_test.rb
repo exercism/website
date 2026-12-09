@@ -25,6 +25,18 @@ class API::Forum::ThreadFilterCountsControllerTest < API::BaseTestCase
     assert_equal 2, response.parsed_body.dig("mine", "started")
   end
 
+  test "counts the choices for a list in another locale" do
+    setup_user
+    category = Forum::Category.find(:programming)
+    create :forum_thread, category:, user: @current_user
+    create :forum_thread, user: @current_user
+
+    get api_forum_thread_filter_counts_path(list: "/de/forum/programming"), headers: @headers, as: :json
+
+    assert_response :ok
+    assert_equal 1, response.parsed_body.dig("mine", "started")
+  end
+
   test "a list the user can't see is a 404" do
     setup_user
 

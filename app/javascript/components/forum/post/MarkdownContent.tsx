@@ -12,6 +12,7 @@ import {
 } from '@/utils/forum/code-blocks'
 import { localizeTimes } from '@/utils/forum/local-time'
 import { drawMath, type MathClasses } from '@/utils/forum/math'
+import { pageLocale } from '@/utils/page-locale'
 import {
   decorateQuotes,
   handleQuoteClick,
@@ -38,7 +39,7 @@ export function MarkdownContent({ html, answerNumber }: MarkdownContentProps) {
 
   useEffect(() => {
     if (ref.current) {
-      localizeTimes(ref.current)
+      localizeTimes(ref.current, pageLocale())
     }
   }, [ref, html])
 

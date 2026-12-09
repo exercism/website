@@ -7,6 +7,7 @@ import { buildQuote } from '@/utils/forum/markdown-editing'
 import { threadRef } from '@/utils/forum/replying'
 import { replyPath, threadPath } from '@/utils/forum/urls'
 import { openReplyDock } from '@/hooks/forum/use-reply-dock'
+import { useAppTranslation } from '@/i18n/useAppTranslation'
 import { CopyIcon, QuoteIcon, ShareIcon } from '../icons'
 import styles from './QuoteSelection.module.css'
 
@@ -28,6 +29,7 @@ interface Selection {
  * (see PostModerationNote), but nobody can reply to either, so they have no toolbar.
  */
 export function QuoteSelection({ thread }: { thread: ForumThreadRef }) {
+  const { t } = useAppTranslation('components/forum/thread/QuoteSelection.tsx')
   const viewer = useViewer()
   const [selection, setSelection] = useState<Selection | null>(null)
 
@@ -75,7 +77,7 @@ export function QuoteSelection({ thread }: { thread: ForumThreadRef }) {
   return (
     <div
       role="toolbar"
-      aria-label="Selected text"
+      aria-label={t('selectedText')}
       className={styles.toolbar}
       style={{ top: selection.top, left: selection.left }}
       // Keep the selection alive: a mousedown on a button would otherwise clear it.
@@ -83,16 +85,16 @@ export function QuoteSelection({ thread }: { thread: ForumThreadRef }) {
     >
       <button type="button" onClick={handleQuote}>
         <QuoteIcon className={styles.icon} />
-        Quote
+        {t('quote')}
       </button>
       <button
         type="button"
         onClick={() =>
-          copy(buildQuote(selection.text, selection.handle), 'Quote copied.')
+          copy(buildQuote(selection.text, selection.handle), t('quoteCopied'))
         }
       >
         <CopyIcon className={styles.icon} />
-        Copy Quote
+        {t('copyQuote')}
       </button>
       <button
         type="button"
@@ -102,12 +104,12 @@ export function QuoteSelection({ thread }: { thread: ForumThreadRef }) {
               thread,
               selection.postNumber
             )}`,
-            'Link to this post copied.'
+            t('linkCopied')
           )
         }
       >
         <ShareIcon className={styles.icon} />
-        Share
+        {t('share')}
       </button>
     </div>
   )

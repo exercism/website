@@ -27,5 +27,5 @@ class Inertia::Forum::NewThread < Inertia::Forum::Page
   private
   attr_reader :category_id, :track_slug, :exercise_slug
 
-  def heading = "New thread"
+  def heading = t("forum.threads.new.heading")
 end

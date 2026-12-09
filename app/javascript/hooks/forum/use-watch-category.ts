@@ -2,11 +2,13 @@ import { router } from '@inertiajs/react'
 import type { ThreadsIndexProps } from '@/components/forum/types'
 import { useForumWrite } from '@/hooks/forum/use-forum-write'
 import { unwatchCategory, watchCategory } from '@/utils/forum/api'
+import { useAppTranslation } from '@/i18n/useAppTranslation'
 
 // Watches the category, or stops, and updates the list's
 // categoryViewerState. If the browser has moved to another category's list by
 // the time the API answers, the page stays as it is.
 export function useWatchCategory(categoryId: string, isWatching: boolean) {
+  const { t } = useAppTranslation('hooks/forum/use-watch-category.ts')
   const { busy, run } = useForumWrite()
 
   const toggle = () =>
@@ -20,7 +22,7 @@ export function useWatchCategory(categoryId: string, isWatching: boolean) {
         props: (current: Record<string, unknown>) =>
           withCategoryWatchChanged(current, categoryId, watching),
       })
-    }, "We couldn't change that. Please try again.")
+    }, t('saveFailed'))
 
   return { busy, toggle }
 }

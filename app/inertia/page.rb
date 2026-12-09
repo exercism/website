@@ -25,6 +25,7 @@ class Inertia::Page
   class_attribute :declared_component, :declared_stylesheets, :declared_access,
     :declared_meta_scope, :declared_canonical_url, instance_accessor: false
   class_attribute :declared_site_chrome, instance_accessor: false, default: true
+  class_attribute :declared_english_canonical, instance_accessor: false, default: false
 
   class << self
     # The React page in app/javascript/pages, such as "About/Show". Every page
@@ -58,6 +59,12 @@ class Inertia::Page
     # (canonical_url :about_url) or a block run on the page object
     # (canonical_url { helpers.track_exercise_url(track, exercise) }).
     def canonical_url(route_helper = nil, &block) = self.declared_canonical_url = block || route_helper
+
+    # For a page whose substance reads the same in every locale, such as forum
+    # posts, where only the interface around them is translated. Every
+    # locale's copy names the English URL as canonical and has no hreflang
+    # alternates, as english_canonical! does for a HAML view.
+    def english_canonical = self.declared_english_canonical = true
   end
 
   def component = self.class.declared_component
@@ -133,6 +140,7 @@ class Inertia::Page
   # (app/javascript/inertia/PageHead.tsx), worked out by the same helpers as
   # layouts/_page_meta_tags.html.haml.
   def meta
+    helpers.english_canonical! if self.class.declared_english_canonical
     canonical_url = helpers.canonical_url_for(self.canonical_url)
 
     {

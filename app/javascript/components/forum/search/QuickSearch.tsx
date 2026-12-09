@@ -7,6 +7,7 @@ import React, {
 } from 'react'
 import { readField, takeFilters } from '@/utils/forum/search-query'
 import { searchPath } from '@/utils/forum/urls'
+import { useAppTranslation } from '@/i18n/useAppTranslation'
 import { FilterFields } from './FilterFields'
 import { SearchBox, type Search } from './SearchBox'
 import { SearchModal } from './SearchModal'
@@ -20,6 +21,7 @@ import styles from './QuickSearch.module.css'
  * remove bubbles.
  */
 export function QuickSearch({ scope = null }: { scope?: SearchScope | null }) {
+  const { t } = useAppTranslation('components/forum/search/QuickSearch.tsx')
   const [text, setText] = useState('')
   // The filters that were typed or chosen.
   const [filters, setFilters] = useState<string[]>([])
@@ -100,8 +102,8 @@ export function QuickSearch({ scope = null }: { scope?: SearchScope | null }) {
       >
         <SearchBox
           id="forum-search"
-          label="Search the forum"
-          placeholder="Search all threads"
+          label={t('label')}
+          placeholder={t('placeholder')}
           thisCategory={scope?.filter}
           filters={bubbles}
           text={text}
@@ -123,7 +125,7 @@ export function QuickSearch({ scope = null }: { scope?: SearchScope | null }) {
             ref={popover}
             className={styles.popover}
             role="group"
-            aria-label="Filters"
+            aria-label={t('filters')}
           >
             <div className={styles.fields}>
               <FilterFields value={query} onChange={changeQuery} />
@@ -134,14 +136,14 @@ export function QuickSearch({ scope = null }: { scope?: SearchScope | null }) {
                 className="btn-default btn-s"
                 onClick={() => changeQuery('')}
               >
-                Clear
+                {t('clear')}
               </button>
               <button
                 type="submit"
                 className="btn-primary btn-s"
                 disabled={!hasQuery}
               >
-                Search
+                {t('search')}
               </button>
             </footer>
           </div>

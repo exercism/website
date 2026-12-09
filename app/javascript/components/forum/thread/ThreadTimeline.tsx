@@ -1,9 +1,11 @@
-import React, { type ReactNode } from 'react'
+import React from 'react'
+import { Trans } from 'react-i18next'
 import { Avatar } from '@/components/common/Avatar'
 import type { ForumPost, ForumThread } from '@/components/forum/types'
-import { pluralize } from '@/utils/forum/format'
+import { formatCount } from '@/utils/forum/format'
 import { isHiddenPost } from '@/utils/forum/hidden-post'
 import { userOrDeleted } from '@/utils/forum/users'
+import { useAppTranslation } from '@/i18n/useAppTranslation'
 import { RelativeTime } from '../common/RelativeTime'
 import styles from './ThreadTimeline.module.css'
 
@@ -19,31 +21,40 @@ export function ThreadTimeline({
   thread: ForumThread
   allPosts?: ForumPost[]
 }) {
+  const { t } = useAppTranslation('components/forum/thread/ThreadTimeline.tsx')
   // Everything but the first post and the last reply.
   const between = thread.postsCount - 2
   const people = allPosts && countAuthors(allPosts)
 
   return (
     <ol className={styles.timeline}>
-      <Person user={thread.author} did="started it" at={thread.createdAt} />
+      <Person user={thread.author} started at={thread.createdAt} />
       {between > 0 && (
         <li>
           <span className={styles.dot} aria-hidden="true" />
           <span>
             {people
-              ? `${pluralize(between, 'reply', 'replies')} from ${pluralize(
-                  people,
-                  'person',
-                  'people'
-                )}`
-              : pluralize(between, 'more reply', 'more replies')}
+              ? t('repliesFromPeople', {
+                  replies: t('replies', {
+                    count: between,
+                    formattedCount: formatCount(between),
+                  }),
+                  people: t('people', {
+                    count: people,
+                    formattedCount: formatCount(people),
+                  }),
+                })
+              : t('moreReplies', {
+                  count: between,
+                  formattedCount: formatCount(between),
+                })}
           </span>
         </li>
       )}
       {thread.postsCount > 1 && (
         <Person
           user={thread.lastPoster}
-          did="replied"
+          started={false}
           at={thread.lastPostedAt}
         />
       )}
@@ -53,11 +64,12 @@ export function ThreadTimeline({
 
 function Person({
   user,
-  did,
+  started,
   at,
 }: {
   user: ForumThread['author']
-  did: ReactNode
+  // Whether the user started the thread, or replied last.
+  started: boolean
   at: string
 }) {
   const { handle, avatarUrl } = userOrDeleted(user)
@@ -65,7 +77,12 @@ function Person({
     <li>
       <Avatar src={avatarUrl} className={styles.avatar} />
       <span className={styles.text}>
-        <strong>{handle}</strong> {did}
+        <Trans
+          i18nKey={started ? 'startedIt' : 'replied'}
+          ns="components/forum/thread/ThreadTimeline.tsx"
+          values={{ handle }}
+          components={{ strong: <strong /> }}
+        />
         <RelativeTime iso={at} long />
       </span>
     </li>

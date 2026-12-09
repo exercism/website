@@ -3,6 +3,7 @@ import { usePage } from '@inertiajs/react'
 import { Modal } from '@/components/modals/Modal'
 import { useSearchAsYouType } from '@/hooks/forum/use-search-as-you-type'
 import { takeFilters } from '@/utils/forum/search-query'
+import { useAppTranslation } from '@/i18n/useAppTranslation'
 import { CloseIcon } from '../icons'
 import theme from '../layout/ForumTheme.module.css'
 import { FilterFields } from './FilterFields'
@@ -29,6 +30,7 @@ export function SearchModal({
   thisCategory,
   onClose,
 }: SearchModalProps) {
+  const { t } = useAppTranslation('components/forum/search/SearchModal.tsx')
   // The filters are bubbles before the text. The fields below read and write both.
   const [{ filters, text }, setSearch] = useState<Search>(() =>
     takeFilters(initialText, true)
@@ -64,13 +66,13 @@ export function SearchModal({
       <form role="search" onSubmit={handleSubmit}>
         <header className={styles.header}>
           <h2 id="search-filters-title" className={styles.title}>
-            Search the forum
+            {t('title')}
           </h2>
           <button
             type="button"
             className={styles.close}
-            title="Close"
-            aria-label="Close"
+            title={t('close')}
+            aria-label={t('close')}
             onClick={onClose}
           >
             <CloseIcon />
@@ -78,8 +80,8 @@ export function SearchModal({
         </header>
         <SearchBox
           id="search-filters-text"
-          label="Search for"
-          placeholder="Search threads and posts"
+          label={t('label')}
+          placeholder={t('placeholder')}
           thisCategory={thisCategory}
           autoFocus
           filters={filters}

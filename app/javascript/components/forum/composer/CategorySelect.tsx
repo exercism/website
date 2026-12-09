@@ -1,5 +1,6 @@
 import React from 'react'
 import type { ForumCategory } from '@/components/forum/types'
+import { useAppTranslation } from '@/i18n/useAppTranslation'
 import { ForumSelect, categoryChoices } from '../common/ForumSelect'
 
 interface CategorySelectProps {
@@ -14,11 +15,14 @@ export function CategorySelect({
   value,
   onChange,
 }: CategorySelectProps) {
+  const { t } = useAppTranslation(
+    'components/forum/composer/CategorySelect.tsx'
+  )
   return (
     <ForumSelect<string | null>
-      ariaLabel="Category"
+      ariaLabel={t('category')}
       choices={[
-        { value: null, label: 'Choose a category' },
+        { value: null, label: t('chooseCategory') },
         ...categoryChoices(categories, (category) => category.id),
       ]}
       value={value}

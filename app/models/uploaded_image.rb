@@ -60,9 +60,9 @@ class UploadedImage < ApplicationRecord
 
   private
   def file_must_be_an_allowed_image
-    return errors.add(:file, "must be attached") unless file.attached?
+    return errors.add(:file, :not_attached) unless file.attached?
 
-    errors.add(:file, "must be a PNG, JPEG, GIF, WebP or SVG image") unless CONTENT_TYPES.include?(file.content_type)
-    errors.add(:file, "must be smaller than 5MB") if file.byte_size > MAX_SIZE
+    errors.add(:file, :not_an_image) unless CONTENT_TYPES.include?(file.content_type)
+    errors.add(:file, :too_big) if file.byte_size > MAX_SIZE
   end
 end

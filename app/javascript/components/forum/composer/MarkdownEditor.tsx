@@ -5,6 +5,7 @@ import React, {
   useState,
   type ReactNode,
 } from 'react'
+import { useAppTranslation } from '@/i18n/useAppTranslation'
 import type { MarkdownEditorProps } from './CodeMirrorEditor'
 import { EditorBox } from './EditorBox'
 import { EditorToolbar } from './EditorToolbar'
@@ -115,17 +116,24 @@ class LoadErrorBoundary extends Component<BoundaryProps, { failed: boolean }> {
     if (!this.state.failed) {
       return this.props.children
     }
-    return (
-      <div className={box.box}>
-        <div className={`${editor.host} ${styles.loading}`}>
-          <p className={styles.loadError} role="alert">
-            The editor didn&apos;t load.{' '}
-            <button type="button" onClick={this.props.onRetry}>
-              Try again
-            </button>
-          </p>
-        </div>
-      </div>
-    )
+    return <LoadError onRetry={this.props.onRetry} />
   }
+}
+
+function LoadError({ onRetry }: { onRetry: () => void }) {
+  const { t } = useAppTranslation(
+    'components/forum/composer/MarkdownEditor.tsx'
+  )
+  return (
+    <div className={box.box}>
+      <div className={`${editor.host} ${styles.loading}`}>
+        <p className={styles.loadError} role="alert">
+          {t('loadFailed')}{' '}
+          <button type="button" onClick={onRetry}>
+            {t('tryAgain')}
+          </button>
+        </p>
+      </div>
+    </div>
+  )
 }

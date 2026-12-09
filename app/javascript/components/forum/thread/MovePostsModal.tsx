@@ -1,4 +1,5 @@
 import React, { useEffect, useState, type FormEvent } from 'react'
+import { Trans } from 'react-i18next'
 import { router } from '@inertiajs/react'
 import { Avatar } from '@/components/common/Avatar'
 import { Modal } from '@/components/modals/Modal'
@@ -12,9 +13,10 @@ import { useForumWrite } from '@/hooks/forum/use-forum-write'
 import { usePostSelection } from '@/hooks/forum/use-post-selection'
 import { fetchQuickSearch } from '@/utils/forum/api'
 import { excerptFromHtml } from '@/utils/forum/excerpt'
-import { pluralize } from '@/utils/forum/format'
+import { formatCount } from '@/utils/forum/format'
 import { placeholderMovePosts } from '@/utils/forum/placeholders'
 import { userOrDeleted } from '@/utils/forum/users'
+import { useAppTranslation } from '@/i18n/useAppTranslation'
 import fields from '../common/Fields.module.css'
 import { CategorySelect } from '../composer/CategorySelect'
 import { MoveIcon, SearchIcon } from '../icons'
@@ -22,6 +24,7 @@ import theme from '../layout/ForumTheme.module.css'
 import styles from './MovePostsModal.module.css'
 
 const DEBOUNCE_MS = 250
+const NAMESPACE = 'components/forum/thread/MovePostsModal.tsx'
 
 type Destination = 'new' | 'existing'
 
@@ -41,6 +44,11 @@ export function MovePostsModal({
   categories: ForumCategory[]
   onClose: () => void
 }) {
+  const { t } = useAppTranslation('components/forum/thread/MovePostsModal.tsx')
+  const count = {
+    count: posts.length,
+    formattedCount: formatCount(posts.length),
+  }
   const [destination, setDestination] = useState<Destination>('new')
   const [title, setTitle] = useState('')
   const [categoryId, setCategoryId] = useState<string | null>(
@@ -74,7 +82,7 @@ export function MovePostsModal({
         stop()
         router.visit(path)
       },
-      "We couldn't move the posts. Please try again.",
+      t('moveFailed'),
       setProblem
     )
   }
@@ -93,14 +101,16 @@ export function MovePostsModal({
             <MoveIcon />
           </span>
           <div className={styles.titles}>
-            <p className={styles.eyebrow}>From “{thread.title}”</p>
+            <p className={styles.eyebrow}>
+              {t('from', { title: thread.title })}
+            </p>
             <h2 id="move-posts-title" className={styles.title}>
-              Move {pluralize(posts.length, 'post')}
+              {t('movePosts', count)}
             </h2>
           </div>
         </header>
 
-        <ul className={styles.posts} aria-label="The posts to move">
+        <ul className={styles.posts} aria-label={t('postsToMove')}>
           {posts.map((post) => {
             const author = userOrDeleted(post.author)
             return (
@@ -116,20 +126,12 @@ export function MovePostsModal({
         </ul>
 
         <fieldset className={styles.choices}>
-          <legend className={styles.label}>Move them to</legend>
+          <legend className={styles.label}>{t('moveThemTo')}</legend>
           <div className={styles.cards}>
             {(
               [
-                [
-                  'new',
-                  'A new thread',
-                  'Starts with the first post you chose.',
-                ],
-                [
-                  'existing',
-                  'An existing thread',
-                  'They go at its end, by date.',
-                ],
+                ['new', t('newThread'), t('newThreadHint')],
+                ['existing', t('existingThread'), t('existingThreadHint')],
               ] as const
             ).map(([value, label, hint]) => (
               <label key={value} className={styles.choice}>
@@ -152,21 +154,21 @@ export function MovePostsModal({
           <div className={`${styles.fields} ${fields.compact}`}>
             <div>
               <label htmlFor="move-title" className={styles.label}>
-                Title
+                {t('title')}
               </label>
               <input
                 id="move-title"
                 className={styles.input}
                 value={title}
                 maxLength={255}
-                placeholder="Add a descriptive title to give context"
+                placeholder={t('titlePlaceholder')}
                 autoFocus
                 onChange={(event) => setTitle(event.target.value)}
               />
             </div>
             <div>
               <div className={styles.label} aria-hidden="true">
-                Category
+                {t('category')}
               </div>
               <CategorySelect
                 categories={categories}
@@ -191,14 +193,14 @@ export function MovePostsModal({
 
         <footer className={styles.buttons}>
           <button type="button" className="btn-default btn-s" onClick={onClose}>
-            Cancel
+            {t('cancel')}
           </button>
           <button
             type="submit"
             className="btn-primary btn-s"
             disabled={!isReady || busy}
           >
-            {busy ? 'Moving…' : `Move ${pluralize(posts.length, 'post')}`}
+            {busy ? t('moving') : t('movePosts', count)}
           </button>
         </footer>
       </form>
@@ -217,6 +219,7 @@ function ThreadFinder({
   target: QuickSearchThread | null
   onChoose: (thread: QuickSearchThread) => void
 }) {
+  const { t } = useAppTranslation('components/forum/thread/MovePostsModal.tsx')
   const [text, setText] = useState('')
   const [found, setFound] = useState<QuickSearchThread[] | null>(null)
 
@@ -243,7 +246,7 @@ function ThreadFinder({
   return (
     <div className={styles.finder}>
       <label htmlFor="move-search" className={styles.label}>
-        Thread
+        {t('thread')}
       </label>
       <div className={styles.search}>
         <SearchIcon />
@@ -251,7 +254,7 @@ function ThreadFinder({
           id="move-search"
           type="search"
           className={styles.input}
-          placeholder="Search for a thread by its title"
+          placeholder={t('searchPlaceholder')}
           autoComplete="off"
           autoFocus
           value={text}
@@ -260,11 +263,11 @@ function ThreadFinder({
       </div>
       {found !== null && threads.length === 0 && (
         <p className={styles.none} role="status">
-          No matches found
+          {t('noMatches')}
         </p>
       )}
       {threads.length > 0 && (
-        <ul className={styles.threads} aria-label="Threads">
+        <ul className={styles.threads} aria-label={t('threads')}>
           {threads.map((found) => (
             <li key={found.id}>
               <label className={styles.thread}>
@@ -285,7 +288,12 @@ function ThreadFinder({
       )}
       {target && !threads.some(({ id }) => id === target.id) && (
         <p className={styles.chosen}>
-          Moving to <strong>{target.title}</strong>
+          <Trans
+            i18nKey="movingTo"
+            ns={NAMESPACE}
+            values={{ title: target.title }}
+            components={{ strong: <strong /> }}
+          />
         </p>
       )}
     </div>

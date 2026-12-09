@@ -6,8 +6,10 @@
 class API::Forum::BaseController < API::BaseController
   prepend_before_action :disable_caching!
 
+  # full_messages are whole sentences in the user's locale, such as "Your post
+  # is too long", for the forum to show as they are.
   rescue_from ActiveRecord::RecordInvalid do |e|
-    render_400(:failed_validations, errors: e.record.errors.as_json)
+    render_400(:failed_validations, errors: e.record.errors.as_json, full_messages: e.record.errors.full_messages)
   end
   rescue_from ::Forum::ThreadClosedError, with: -> { render_403(:forum_thread_closed) }
   rescue_from ::Forum::ThreadDeletedError, with: -> { render_403(:forum_thread_deleted) }

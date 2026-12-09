@@ -1,3 +1,5 @@
+import i18n from '@/i18n/i18n'
+
 // Thrown when a write is refused, with the reason to show the user, such as
 // "Title is too short (minimum is 5 characters)".
 export class ForumRequestError extends Error {}
@@ -5,7 +7,7 @@ export class ForumRequestError extends Error {}
 // Thrown when the user was logged out after the page loaded.
 export class LoggedOutError extends ForumRequestError {
   constructor() {
-    super("You've been logged out. Please log in and try again.")
+    super(i18n.t('utils/forum/errors.ts:loggedOut'))
   }
 }
 

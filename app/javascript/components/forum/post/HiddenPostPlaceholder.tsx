@@ -1,5 +1,6 @@
 import React from 'react'
 import type { ForumPost } from '@/components/forum/types'
+import { useAppTranslation } from '@/i18n/useAppTranslation'
 // The placeholder's rules replace some of the card's, so its module comes
 // after Post.module.css.
 import postStyles from './Post.module.css'
@@ -8,6 +9,9 @@ import styles from './HiddenPostPlaceholder.module.css'
 // A hidden reply keeps its place, so post numbers and links to it still work. It
 // says nothing about who wrote it.
 export function HiddenPostPlaceholder({ post }: { post: ForumPost }) {
+  const { t } = useAppTranslation(
+    'components/forum/post/HiddenPostPlaceholder.tsx'
+  )
   return (
     <article
       id={`post-${post.number}`}
@@ -16,13 +20,9 @@ export function HiddenPostPlaceholder({ post }: { post: ForumPost }) {
       data-post-id={post.id}
     >
       <span className={styles.avatar} aria-hidden="true" />
-      <p className={styles.placeholderText}>{hiddenPostText(post)}</p>
+      <p className={styles.placeholderText}>
+        {post.isBeingChecked ? t('beingChecked') : t('deletedByAuthor')}
+      </p>
     </article>
   )
-}
-
-function hiddenPostText(post: ForumPost): string {
-  if (post.isBeingChecked) return 'This is a post being checked'
-
-  return 'This post was deleted by its author'
 }

@@ -37,7 +37,7 @@ class Forum::Thread::SuggestSearchFilters
     matches = Track.active.where("slug ILIKE :like OR title ILIKE :like", like:).order(:title).limit(LIMIT)
     list = matches.map { |track| { kind: "track", label: track.title, insert: "track:#{track.slug}" } }
     if Forum::GENERAL_SLUG.start_with?(typed.downcase)
-      list.unshift({ kind: "track", label: "General", insert: "track:#{Forum::GENERAL_SLUG}" })
+      list.unshift({ kind: "track", label: I18n.t("forum.general_track"), insert: "track:#{Forum::GENERAL_SLUG}" })
     end
     list.first(LIMIT)
   end

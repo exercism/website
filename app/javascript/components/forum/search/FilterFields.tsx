@@ -4,6 +4,7 @@ import type { SearchIndexProps } from '@/components/forum/types'
 import { useViewer } from '@/hooks/forum/use-viewer'
 import { fetchSearchProps } from '@/utils/forum/search-props'
 import { searchPath } from '@/utils/forum/urls'
+import { useAppTranslation } from '@/i18n/useAppTranslation'
 import { LoadingSpinner } from '../common/LoadingSpinner'
 import { AdvancedSearch } from './AdvancedSearch'
 
@@ -18,6 +19,7 @@ export function FilterFields({
   value: string
   onChange: (value: string) => void
 }) {
+  const { t } = useAppTranslation('components/forum/search/FilterFields.tsx')
   const signedIn = useViewer() !== null
   const choices = useFilterChoices(usePage().version, value)
 
@@ -29,7 +31,7 @@ export function FilterFields({
       signedIn={signedIn}
     />
   ) : (
-    <LoadingSpinner label="Loading the filters" />
+    <LoadingSpinner label={t('loadingFilters')} />
   )
 }
 

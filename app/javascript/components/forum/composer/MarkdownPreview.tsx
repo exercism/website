@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react'
 import { previewMarkdown } from '@/utils/forum/api'
 import { reportError } from '@/utils/forum/report-error'
+import { useAppTranslation } from '@/i18n/useAppTranslation'
 import { MarkdownContent } from '../post/MarkdownContent'
 import styles from './MarkdownPreview.module.css'
 
@@ -29,6 +30,9 @@ export function loadPreviewRenderer(): Promise<{ renderPreview: Renderer }> {
  * footnotes, and other sites' images as links.
  */
 export function MarkdownPreview({ markdown }: { markdown: string }) {
+  const { t } = useAppTranslation(
+    'components/forum/composer/MarkdownPreview.tsx'
+  )
   const [render, setRender] = useState<Renderer | null>(null)
   const [server, setServer] = useState<{ markdown: string; html: string }>()
   // A failed request (a 429, for example) leaves the browser's render, and
@@ -92,11 +96,9 @@ export function MarkdownPreview({ markdown }: { markdown: string }) {
       {html !== '' ? (
         <MarkdownContent html={html} />
       ) : serverFailed && !render ? (
-        <p className={styles.unavailable}>Preview unavailable</p>
+        <p className={styles.unavailable}>{t('unavailable')}</p>
       ) : (
-        <p className={styles.placeholder}>
-          Your post will appear here as you write it.
-        </p>
+        <p className={styles.placeholder}>{t('placeholder')}</p>
       )}
     </div>
   )

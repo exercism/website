@@ -5,6 +5,7 @@ import React, {
   type ReactNode,
 } from 'react'
 import { useDragResize } from '@/hooks/forum/use-drag-resize'
+import { useAppTranslation } from '@/i18n/useAppTranslation'
 import {
   clampWriteWidth,
   DEFAULT_WRITE_WIDTH,
@@ -32,6 +33,7 @@ export function EditorHalves({
   // The Preview tab is open.
   isPreviewing: boolean
 }) {
+  const { t } = useAppTranslation('components/forum/composer/EditorHalves.tsx')
   // The text's share of the width, in percent.
   const [width, setWidth] = useState(loadWriteWidth)
   const root = useRef<HTMLDivElement>(null)
@@ -80,7 +82,7 @@ export function EditorHalves({
         className={styles.divider}
         role="separator"
         aria-orientation="vertical"
-        aria-label="Resize the preview"
+        aria-label={t('resize')}
         aria-valuenow={Math.round(width)}
         tabIndex={0}
         {...drag}

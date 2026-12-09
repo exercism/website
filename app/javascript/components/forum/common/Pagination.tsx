@@ -1,6 +1,7 @@
 import React from 'react'
 import { Link } from '@inertiajs/react'
 import type { PaginationMeta } from '@/components/forum/types'
+import { useAppTranslation } from '@/i18n/useAppTranslation'
 
 interface PaginationProps {
   meta: PaginationMeta
@@ -17,25 +18,26 @@ export function Pagination({
   hrefFor,
   only,
 }: PaginationProps) {
+  const { t } = useAppTranslation('components/forum/common/Pagination.tsx')
   if (total <= 1) {
     return null
   }
   return (
-    <nav className="c-pagination" aria-label="Pagination">
+    <nav className="c-pagination" aria-label={t('pagination')}>
       <div className="--pagination-lhs">
         {current > 1 && (
           <Link href={hrefFor(current - 1)} only={only} rel="prev">
-            Previous
+            {t('previous')}
           </Link>
         )}
       </div>
       <span className="text-14 text-textColor6">
-        Page {current} of {total}
+        {t('pageOf', { current, total })}
       </span>
       <div className="--pagination-rhs">
         {current < total && (
           <Link href={hrefFor(current + 1)} only={only} rel="next">
-            Next
+            {t('next')}
           </Link>
         )}
       </div>

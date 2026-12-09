@@ -177,6 +177,8 @@ export function togglePrefix(
   }
 }
 
+// Text inserted here becomes part of the post, which readers see in every
+// language, so it stays in English.
 const DETAILS_SUMMARY = 'Summary'
 const DETAILS_PLACEHOLDER = 'Hidden content'
 
@@ -330,6 +332,8 @@ export function insertAt(
 }
 
 // Turns a passage from someone's post into a markdown quote that names them.
+// The "wrote:" line is part of the post, so it stays in English, and
+// utils/forum/post-quotes.ts reads it back.
 export function buildQuote(passage: string, handle: string): string {
   const quoted = passage
     .trim()

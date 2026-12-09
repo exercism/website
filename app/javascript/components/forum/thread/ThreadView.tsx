@@ -1,10 +1,11 @@
 import React from 'react'
-import type { ForumPost, ThreadsShowProps } from '@/components/forum/types'
+import type { ThreadsShowProps } from '@/components/forum/types'
 import { THREAD_POSTS_PROPS } from '@/utils/forum/partial-reloads'
 import { threadPath, withPage } from '@/utils/forum/urls'
 import { isHiddenPost } from '@/utils/forum/hidden-post'
 import { canReplyTo, threadRef } from '@/utils/forum/replying'
 import { userOrDeleted } from '@/utils/forum/users'
+import { useAppTranslation } from '@/i18n/useAppTranslation'
 import { Pagination } from '../common/Pagination'
 import { ForumColumns } from '../layout/ForumColumns'
 import { Post } from '../post/Post'
@@ -25,11 +26,14 @@ export function ThreadView({
   moderation,
   postNumber,
 }: ThreadsShowProps) {
+  const { t } = useAppTranslation('components/forum/thread/ThreadView.tsx')
   const handlesByNumber = new Map(
     posts.results.map((post) => [
       post.number,
       isHiddenPost(post)
-        ? hiddenPostName(post)
+        ? post.isBeingChecked
+          ? t('postBeingChecked')
+          : t('deletedPost')
         : userOrDeleted(post.author).handle,
     ])
   )
@@ -51,10 +55,10 @@ export function ThreadView({
       >
         {thread.isDeleted && (
           <p className={styles.deletedNotice} role="status">
-            This thread was deleted by its author. Only moderators can see it.
+            {t('deletedNotice')}
           </p>
         )}
-        <section aria-label="Posts" className={styles.posts}>
+        <section aria-label={t('posts')} className={styles.posts}>
           {posts.results.map((post) => (
             <Post
               key={post.id}
@@ -80,7 +84,7 @@ export function ThreadView({
               target={{ thread: threadRef(thread) }}
               className="btn-primary btn-s"
             >
-              Reply to this thread
+              {t('replyToThisThread')}
             </ReplyLink>
           </div>
         )}
@@ -98,10 +102,4 @@ export function ThreadView({
       )}
     </div>
   )
-}
-
-function hiddenPostName(post: ForumPost): string {
-  if (post.isBeingChecked) return 'a post being checked'
-
-  return 'a deleted post'
 }

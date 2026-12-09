@@ -3,6 +3,7 @@ import type { ForumPost } from '@/components/forum/types'
 import { useThreadPageUpdates } from '@/hooks/forum/thread-page-updates'
 import { useViewer } from '@/hooks/forum/use-viewer'
 import { goToSignIn } from '@/utils/forum/sign-in'
+import { useAppTranslation } from '@/i18n/useAppTranslation'
 import { ActionTip } from '../common/ActionTip'
 import { FlagIcon } from '../icons'
 import { FlagModal } from './FlagModal'
@@ -19,6 +20,7 @@ export function FlagButton({
   post: ForumPost
   isReported: boolean
 }) {
+  const { t } = useAppTranslation('components/forum/post/FlagButton.tsx')
   const viewer = useViewer()
   const threadPage = useThreadPageUpdates()
   const [asking, setAsking] = useState(false)
@@ -34,14 +36,14 @@ export function FlagButton({
   return (
     <>
       <ActionTip
-        label={isReported ? 'You flagged this post' : 'Flag for a moderator'}
+        label={isReported ? t('youFlaggedThisPost') : t('flagForAModerator')}
       >
         <button
           type="button"
           className={`${styles.action} ${styles.iconOnly} ${styles.flag} ${
             isReported ? styles.flagged : ''
           }`}
-          aria-label="Flag for a moderator"
+          aria-label={t('flagForAModerator')}
           aria-pressed={isReported}
           aria-disabled={isReported || undefined}
           onClick={handleClick}

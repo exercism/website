@@ -3,6 +3,7 @@ import { openNewThreadModal } from '@/hooks/forum/use-new-thread-modal'
 import { useViewer } from '@/hooks/forum/use-viewer'
 import { isPlainLeftClick } from '@/utils/forum/plain-click'
 import { newThreadPath, type NewThreadDefaults } from '@/utils/forum/urls'
+import { useAppTranslation } from '@/i18n/useAppTranslation'
 import { preloadMarkdownEditor } from '../composer/MarkdownEditor'
 import { MessagesIcon } from '../icons'
 import styles from './NewThreadLink.module.css'
@@ -13,6 +14,7 @@ import styles from './NewThreadLink.module.css'
  * page sends them to sign in or to onboarding first.
  */
 export function NewThreadLink(defaults: NewThreadDefaults) {
+  const { t } = useAppTranslation('components/forum/layout/NewThreadLink.tsx')
   const viewer = useViewer()
 
   const handleClick = (event: MouseEvent<HTMLAnchorElement>) => {
@@ -33,7 +35,7 @@ export function NewThreadLink(defaults: NewThreadDefaults) {
       onFocus={viewer?.isOnboarded ? preloadMarkdownEditor : undefined}
     >
       <MessagesIcon className={styles.icon} />
-      Start new thread
+      {t('startNewThread')}
     </a>
   )
 }

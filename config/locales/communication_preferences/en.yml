@@ -1,6 +1,6 @@
 en:
   communication_preferences:
-    receive_product_updates: "Email me about big updates to Exercism (frequency: 4 - 12 per year)"
+    receive_product_updates: "Big updates to Exercism (frequency: 4 - 12 per year)"
     email_on_new_discussion_post: "Email me when a mentor comments on my solution"
     email_on_solution_approved: "Email me when a mentor approves my solution"
     email_on_new_solution_comment_for_solution_user: "Email me when someone comments on my published solution"
@@ -10,27 +10,27 @@ en:
     email_on_remind_mentor: "Email me when I am about to be timed out of a solution"
     email_on_mentor_heartbeat: "Email me with weekly mentor summaries"
 
-    email_on_mentor_started_discussion_notification: "Email me when a mentor starts mentoring my solution"
-    email_on_mentor_finished_discussion_notification: "Email me when a mentor finished a discussion on my solution"
-    email_on_mentor_replied_to_discussion_notification: "Email me when a mentor replies to a discussion on my solution"
+    email_on_mentor_started_discussion_notification: "A mentor starts mentoring my solution"
+    email_on_mentor_finished_discussion_notification: "A mentor finished a discussion on my solution"
+    email_on_mentor_replied_to_discussion_notification: "A mentor replies to a discussion on my solution"
 
-    email_on_nudge_student_to_reply_in_discussion_notification: "Email me when a mentor is waiting for me to reply to a discussion on my solution"
-    email_on_nudge_mentor_to_reply_in_discussion_notification: "Email me when a student is waiting for me to reply to a discussion on my solution"
-    email_on_student_timed_out_discussion_notification: "Email me when a discussion timed out due to the student not responding"
-    email_on_mentor_timed_out_discussion_notification: "Email me when a discussion timed out due to the mentor not responding"
+    email_on_nudge_student_to_reply_in_discussion_notification: "A mentor is waiting for me to reply to a discussion on my solution"
+    email_on_nudge_mentor_to_reply_in_discussion_notification: "A student is waiting for me to reply to a discussion on my solution"
+    email_on_student_timed_out_discussion_notification: "A discussion timed out due to the student not responding"
+    email_on_mentor_timed_out_discussion_notification: "A discussion timed out due to the mentor not responding"
 
-    email_on_student_replied_to_discussion_notification: "Email me when a student replies to a discussion I am mentoring"
-    email_on_student_finished_discussion_notification: "Email me when a student finished a discussion I am mentoring"
-    email_on_student_added_iteration_notification: "Email me when a student adds an iteration to a solution I am mentoring"
+    email_on_student_replied_to_discussion_notification: "A student replies to a discussion I am mentoring"
+    email_on_student_finished_discussion_notification: "A student finished a discussion I am mentoring"
+    email_on_student_added_iteration_notification: "A student adds an iteration to a solution I am mentoring"
 
-    email_on_automated_feedback_added_notification: "Email me when automated feedback is added to my solution"
+    email_on_automated_feedback_added_notification: "Automated feedback is added to my solution"
 
     email_on_nudge_notification: "Email me prompts about how to get the most out of Exercism"
-    email_about_fundraising_campaigns: "Email me about fundraising campaigns"
-    email_about_events: "Email me about events (e.g. Functional February) or interviews."
-    receive_onboarding_emails: "Email me with hints about how to make the most of Exercism"
+    email_about_fundraising_campaigns: "Fundraising campaigns"
+    email_about_events: "Events (e.g. Functional February) or interviews."
+    receive_onboarding_emails: "Hints about how to make the most of Exercism"
     email_about_insiders: "Email me about my Exercism Insiders membership"
 
-    email_on_general_update_notification: "Email me about other non-essential updates to my account"
-    email_on_acquired_badge_notification: "Email me when I unlock a new badge"
-    email_on_acquired_trophy_notification: "Email me when I unlock a new trophy"
+    email_on_general_update_notification: "Other non-essential updates to my account"
+    email_on_acquired_badge_notification: "I unlock a new badge"
+    email_on_acquired_trophy_notification: "I unlock a new trophy"

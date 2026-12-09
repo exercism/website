@@ -12,7 +12,7 @@ class API::Settings::CommunicationPreferencesControllerTest < API::BaseTestCase
 
     communication_preferences = { receive_product_updates: false }
 
-    8.times do
+    30.times do
       patch api_settings_communication_preferences_path(communication_preferences:), headers: @headers, as: :json
       assert_response :ok
     end

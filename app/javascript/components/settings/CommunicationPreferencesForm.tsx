@@ -1,18 +1,20 @@
 // i18n-key-prefix:
 // i18n-namespace: components/settings/CommunicationPreferencesForm.tsx
 import React, { useState, useCallback } from 'react'
-import { Icon, GraphicalIcon } from '@/components/common'
-import { FormButton } from '@/components/common/FormButton'
-import { CommunicationPreferences } from '@/components/types'
-import { useSettingsMutation } from './useSettingsMutation'
-import { FormMessage } from './FormMessage'
+import toast, { Toaster } from 'react-hot-toast'
+import { ToggleSwitch } from '@/components/common/ToggleSwitch'
+import {
+  CommunicationPreference,
+  CommunicationPreferences,
+} from '@/components/types'
+import { sendRequest } from '@/utils/send-request'
 import { useAppTranslation } from '@/i18n/useAppTranslation'
 
 type Links = {
   update: string
 }
 
-const DEFAULT_ERROR = new Error('Unable to change preferences')
+type Group = keyof CommunicationPreferences
 
 export default function CommunicationPreferencesForm({
   defaultPreferences,
@@ -25,103 +27,65 @@ export default function CommunicationPreferencesForm({
     'components/settings/CommunicationPreferencesForm.tsx'
   )
   const [preferences, setPreferences] = useState(defaultPreferences)
-  const { mutation, status, error } = useSettingsMutation({
-    endpoint: links.update,
-    method: 'PATCH',
-    body: {
-      communication_preferences: [
-        ...preferences.mentoring,
-        ...preferences.product,
-      ].reduce<Record<string, boolean>>((data, p) => {
-        data[p.key] = p.value
+  const [savingKeys, setSavingKeys] = useState<readonly string[]>([])
 
-        return data
-      }, {}),
-    },
-  })
+  const groups: { id: Group; title: string }[] = [
+    { id: 'mentor', title: t('mentor.title') },
+    { id: 'student', title: t('student.title') },
+    { id: 'achievements', title: t('achievements.title') },
+    { id: 'misc', title: t('misc.title') },
+  ]
 
-  const handleSubmit = useCallback(
-    (e) => {
-      e.preventDefault()
+  const setValue = useCallback((group: Group, key: string, value: boolean) => {
+    setPreferences((current) => ({
+      ...current,
+      [group]: current[group].map((p) => (p.key === key ? { ...p, value } : p)),
+    }))
+  }, [])
 
-      mutation()
-    },
-    [mutation]
-  )
+  const handleToggle = useCallback(
+    async (group: Group, preference: CommunicationPreference) => {
+      const { key } = preference
+      const value = !preference.value
 
-  const handlePreferenceChange = useCallback(
-    (changedPreference, key: keyof CommunicationPreferences) => {
-      return (e: React.ChangeEvent<HTMLInputElement>) => {
-        setPreferences({
-          ...preferences,
-          [key]: preferences[key].map((p) =>
-            p.key === changedPreference.key
-              ? { ...changedPreference, value: e.target.checked }
-              : p
-          ),
-        })
+      setValue(group, key, value)
+      setSavingKeys((current) => [...current, key])
+
+      try {
+        await sendRequest({
+          endpoint: links.update,
+          method: 'PATCH',
+          body: JSON.stringify({ communication_preferences: { [key]: value } }),
+        }).fetch
+      } catch {
+        setValue(group, key, !value)
+        toast.error(t('errorMessage'))
+      } finally {
+        setSavingKeys((current) => current.filter((k) => k !== key))
       }
     },
-    [preferences]
+    [links.update, setValue, t]
   )
 
   return (
-    <form data-turbo="false" onSubmit={handleSubmit}>
-      <h2>{t('mentoring.title')}</h2>
-      {preferences.mentoring.map((p) => (
-        <label className="c-checkbox-wrapper" key={p.key}>
-          <input
-            type="checkbox"
-            checked={p.value}
-            onChange={handlePreferenceChange(p, 'mentoring')}
-          />
-          <div className="row">
-            <div className="c-checkbox">
-              <GraphicalIcon icon="checkmark" />
+    <div className="c-communication-preferences">
+      {groups.map((group) => (
+        <div className="group" key={group.id}>
+          <h2>{group.title}</h2>
+          {preferences[group.id].map((p) => (
+            <div className="preference" key={p.key}>
+              <span id={`communication-preference-${p.key}`}>{p.label}</span>
+              <ToggleSwitch
+                checked={p.value}
+                disabled={savingKeys.includes(p.key)}
+                labelledBy={`communication-preference-${p.key}`}
+                onToggle={() => handleToggle(group.id, p)}
+              />
             </div>
-            {p.label}
-          </div>
-        </label>
+          ))}
+        </div>
       ))}
-      <h2>{t('product.title')}</h2>
-      {preferences.product.map((p) => (
-        <label className="c-checkbox-wrapper" key={p.key}>
-          <input
-            type="checkbox"
-            checked={p.value}
-            onChange={handlePreferenceChange(p, 'product')}
-          />
-          <div className="row">
-            <div className="c-checkbox">
-              <GraphicalIcon icon="checkmark" />
-            </div>
-            {p.label}
-          </div>
-        </label>
-      ))}
-      <div className="form-footer">
-        <FormButton status={status} className="btn-primary btn-m">
-          {t('formButton.changePreferences')}
-        </FormButton>
-        <FormMessage
-          status={status}
-          defaultError={DEFAULT_ERROR}
-          error={error}
-          SuccessMessage={SuccessMessage}
-        />
-      </div>
-    </form>
-  )
-}
-
-const SuccessMessage = () => {
-  const { t } = useAppTranslation(
-    'components/settings/CommunicationPreferencesForm.tsx'
-  )
-  return (
-    <div className="status success">
-      <Icon icon="completed-check-circle" alt={t('successMessage.alt')} />
-      {t('successMessage.updatedPreferences')}
+      <Toaster position="bottom-right" />
     </div>
   )
 }

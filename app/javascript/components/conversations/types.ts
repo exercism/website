@@ -13,6 +13,7 @@ export type ConversationSummary = {
   people: ConversationUser[]
   latestMessage: { authorHandle: string; excerpt: string } | null
   lastMessageAt: string | null
+  messageCount: number
   unreadCount: number
   isMuted: boolean
   links: { self: string }
@@ -41,13 +42,32 @@ export type Conversation = {
 // (conversations.copy in config/locales/views/conversations/en.yml).
 export type ConversationsCopy = {
   title: string
+  // The search above the list.
+  searchLabel: string
+  searchNoMatches: string
+  clearSearch: string
+  // Above the messages, and over them once the reader scrolls up.
+  loadEarlier: string
+  jumpToLatest: string
+  jumpToTop: string
+  newCount: string
+  // "%{count} messages", on the count in the list.
+  messageCount: string
   backToList: string
+  // The empty state's title, and its text for people who can or can't start a
+  // conversation.
   empty: string
+  emptyText: string
+  emptyTextCanStart: string
   unread: string
   muted: string
   mute: string
   unmute: string
   mutedExplanation: string
+  unmutedExplanation: string
+  // "Started by %{handle}", before when.
+  startedBy: string
+  conversationWith: string
   you: string
   newMessages: string
   noMessages: string
@@ -64,6 +84,7 @@ export type ConversationsCopy = {
   error: string
   newConversation: {
     button: string
+    buttonShort: string
     title: string
     whoAdmin: string
     whoSuperTrusted: string

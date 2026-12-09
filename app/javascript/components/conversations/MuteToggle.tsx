@@ -1,6 +1,8 @@
 import React, { useState } from 'react'
 import { useConversationRequest } from '@/hooks/conversations/use-conversation-request'
 import type { ConversationsCopy } from './types'
+import { ActionTip } from '../forum/common/ActionTip'
+import { BellIcon, BellOffIcon } from '../forum/icons'
 import styles from './Conversations.module.css'
 
 // Mutes or unmutes the conversation for the viewer. A muted conversation
@@ -26,17 +28,26 @@ export function MuteToggle({
   }
 
   return (
+    // The bell, at the end of the conversation's header. Its tooltip says
+    // what the setting does, and screen readers hear it when it changes.
     <div className={styles.mute}>
-      <button
-        type="button"
-        className="btn-default btn-s"
-        aria-pressed={isMuted}
-        disabled={isSending}
-        onClick={toggle}
+      <p className="sr-only" role="status">
+        {isMuted ? copy.mutedExplanation : copy.unmutedExplanation}
+      </p>
+      <ActionTip
+        label={isMuted ? copy.mutedExplanation : copy.unmutedExplanation}
       >
-        {isMuted ? copy.unmute : copy.mute}
-      </button>
-      {isMuted ? <p className={styles.hint}>{copy.mutedExplanation}</p> : null}
+        <button
+          type="button"
+          className={styles.muteButton}
+          aria-label={isMuted ? copy.unmute : copy.mute}
+          aria-pressed={isMuted}
+          disabled={isSending}
+          onClick={toggle}
+        >
+          {isMuted ? <BellOffIcon /> : <BellIcon />}
+        </button>
+      </ActionTip>
       {error ? <p className={styles.error}>{error}</p> : null}
     </div>
   )

@@ -1,6 +1,6 @@
 # The viewer's conversations for the list on /messages. Each one has the
 # other people in it, the latest message as a short excerpt, and how many
-# messages the viewer hasn't read.
+# messages it has and how many of them the viewer hasn't read.
 class SerializeConversations
   include Mandate
 
@@ -17,6 +17,7 @@ class SerializeConversations
         people: SerializeConversationUsers.(conversation.users.reject { |user| user.id == viewer.id }.sort_by(&:handle)),
         latest_message: latest_message(conversation),
         last_message_at: conversation.last_message_at&.iso8601,
+        message_count: message_counts.fetch(conversation.id, 0),
         unread_count: unread_counts.fetch(conversation.id, 0),
         is_muted: participant&.muted || false,
         links: { self: Exercism::Routes.conversation_path(conversation) }
@@ -39,6 +40,10 @@ class SerializeConversations
 
   memoize
   def conversation_ids = conversations.map(&:id)
+
+  # How many messages each conversation has, in one query.
+  memoize
+  def message_counts = Conversation::Message.where(conversation_id: conversation_ids).group(:conversation_id).count
 
   memoize
   def unread_counts = Conversation::RetrieveUnreadCounts.(viewer, conversation_ids)

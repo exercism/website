@@ -44,7 +44,7 @@ test("shows the message's HTML and author", () => {
   renderMessage()
 
   expect(screen.getByText('there').tagName).toBe('EM')
-  expect(screen.getByText('@alice')).toBeInTheDocument()
+  expect(screen.getByText('alice')).toBeInTheDocument()
 })
 
 test('marks an edited message', () => {

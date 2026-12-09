@@ -103,7 +103,7 @@ const synthwaveHighlightStyle = HighlightStyle.define([
       tags.modifier,
     ],
     color: yellow,
-    textShadow: '0 0 10px rgba(243, 159, 5, 0.6)',
+    textShadow: '0 0 2px #393a33, 0 0 8px #f39f05, 0 0 2px #f39f05',
   },
   {
     tag: [
@@ -114,17 +114,20 @@ const synthwaveHighlightStyle = HighlightStyle.define([
       tags.escape,
     ],
     color: cyan,
-    textShadow: '0 0 10px rgba(3, 237, 249, 0.6)',
+    textShadow:
+      '0 0 2px #001716, 0 0 3px #03edf9, 0 0 5px #03edf9, 0 0 8px #03edf9',
   },
   {
     tag: [tags.typeName, tags.className, tags.namespace, tags.self],
     color: red,
-    textShadow: '0 0 10px rgba(252, 31, 44, 0.6)',
+    textShadow:
+      '0 0 2px #000, 0 0 10px #fc1f2c, 0 0 5px #fc1f2c, 0 0 25px #fc1f2c',
   },
   {
     tag: [tags.name, tags.propertyName, tags.character],
     color: pink,
-    textShadow: '0 0 10px rgba(249, 42, 173, 0.45)',
+    textShadow:
+      '0 0 2px #100c0f, 0 0 8px #f92aad, 0 0 18px rgba(249, 42, 173, 0.6)',
   },
   { tag: tags.attributeName, color: yellow },
   {
@@ -148,6 +151,7 @@ const synthwaveHighlightStyle = HighlightStyle.define([
   {
     tag: [tags.tagName, tags.processingInstruction, tags.annotation, tags.meta],
     color: mint,
+    textShadow: '0 0 2px #100c0f, 0 0 10px #257c55',
   },
   { tag: [tags.url, tags.link], color: cyan, textDecoration: 'underline' },
   { tag: [tags.punctuation, tags.bracket, tags.separator], color: punctuation },

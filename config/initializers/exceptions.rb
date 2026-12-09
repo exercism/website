@@ -80,3 +80,5 @@ class GithubSolutionSyncerCreationError < RuntimeError; end
 class InvalidSVGError < RuntimeError; end
 
 class SVGTooComplexError < RuntimeError; end
+
+class ConversationNotAllowedError < RuntimeError; end

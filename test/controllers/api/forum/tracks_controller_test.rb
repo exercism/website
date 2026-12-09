@@ -32,4 +32,12 @@ class API::Forum::TracksControllerTest < API::BaseTestCase
     assert_includes cache_control, "max-age=43200"
     assert_includes cache_control, "s-maxage=600"
   end
+
+  test "varies on nothing per user and sets no cookie" do
+    get api_forum_tracks_path, headers: { "X-Exercism-Locale" => "fr" }, as: :json
+
+    refute_includes response.headers["Vary"].to_s.downcase, "x-exercism-locale"
+    refute_includes response.headers["Vary"].to_s.downcase, "cookie"
+    assert_nil response.headers["Set-Cookie"]
+  end
 end

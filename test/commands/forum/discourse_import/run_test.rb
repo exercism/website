@@ -258,7 +258,7 @@ class Forum::DiscourseImport::RunTest < ActiveSupport::TestCase
 
     stats = run!
 
-    assert_equal 0, Forum::Upload.count
+    assert_equal 0, UploadedImage.count
     assert_equal "setup.exe gone", Forum::Thread.find(1).posts.first.content_markdown
     assert_equal({ ".exe files" => 1, "missing files" => 1 }, stats[:uploads_left_out])
     assert_equal({ "exe" => 1, "pdf" => 1 }, stats[:non_image_uploads])
@@ -296,12 +296,25 @@ class Forum::DiscourseImport::RunTest < ActiveSupport::TestCase
     stats = run!
     run!(force: true)
 
-    upload = Forum::Upload.sole
+    upload = UploadedImage.sole
     assert_equal 5, upload.discourse_id
     assert_equal @bob, upload.user
     assert_equal "screenshot.png", upload.file.filename.to_s
     assert_equal 1, stats[:uploads_imported]
     assert_equal "Look: ![screenshot](#{upload.url})", Forum::Thread.find(1).posts.first.content_markdown
+    assert_equal [upload], Forum::Thread.find(1).posts.map { |post| post.uploaded_images.sole }.uniq
+  end
+
+  test "records an image that only an earlier version of a post shows" do
+    insert_discourse!(:uploads, id: 5, user_id: 2, original_filename: "screenshot.png", sha1: DISCOURSE_UPLOAD_SHA1, # rubocop:disable Naming/VariableNumber
+      extension: "png", url: "/uploads/default/original/1X/#{DISCOURSE_UPLOAD_SHA1}.png")
+    insert_discourse_topic!(id: 1, user_id: 1, raw: "No image now")
+    insert_discourse!(:post_revisions, post_id: 101, user_id: 1, number: 2,
+      modifications: { "raw" => ["Look: ![screenshot](#{DISCOURSE_UPLOAD_SHORT_URL})", "No image now"] }.to_yaml)
+
+    run!
+
+    assert_equal [UploadedImage.sole], Forum::Thread.find(1).posts.first.uploaded_images.to_a
   end
 
   test "can run again without making duplicates, and brings changed topics up to date" do

@@ -31,7 +31,7 @@ class Forum::DiscourseImport::Uploads
     row = source.upload(digest)
     return left_out!("uploads missing from Discourse's table") if row.nil?
 
-    upload = Forum::Upload.find_by(discourse_id: row[:id]) || import(row)
+    upload = UploadedImage.find_by(discourse_id: row[:id]) || import(row)
     upload&.url
   end
 

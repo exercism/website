@@ -30,6 +30,7 @@ The forum's PRs are merged into this branch. Each one adds what needs checking b
 - Sign in as someone who had unfinished drafts on Discourse. Open New thread (`components/forum/composer/ComposerModal.tsx`) and check it starts with their newest new topic draft, with its category, track and exercise. Open a thread they had started replying to and click Reply (`components/forum/composer/ReplyDock.tsx`), and check the reply holds their draft.
 - Sign in as someone who watched categories on Discourse, open those categories at `/forum/<slug>`, and check that the "Watch this category" switch (`components/forum/threads/CategoryWatchToggle.tsx`) is on.
 - Find an imported post that had `$$...$$` math on Discourse (about 13 old posts) and check that the formula renders as display math (`pages/Forum/Threads/Show.tsx`). Check that a post with a lone `$$` in text or code is unchanged.
+- After a trial import, run `UploadedImage.where.not(discourse_id: nil).where.missing(:references).count` in a console and check that it is 0, so the nightly cleanup (`app/commands/uploaded_image/delete_abandoned.rb`) won't delete any imported image. Then open an imported post that had an image and check that it still shows the day after.
 
 ## Flagging
 

@@ -12,7 +12,7 @@ class AddDiscourseIdsToForum < ActiveRecord::Migration[7.2]
     add_column :forum_posts, :discourse_id, :bigint
     add_index :forum_posts, :discourse_id, unique: true
 
-    add_column :forum_uploads, :discourse_id, :bigint
-    add_index :forum_uploads, :discourse_id, unique: true
+    add_column :uploaded_images, :discourse_id, :bigint
+    add_index :uploaded_images, :discourse_id, unique: true
   end
 end

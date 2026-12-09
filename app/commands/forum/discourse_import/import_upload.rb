@@ -1,6 +1,7 @@
-# Copies one Discourse image into our uploads, through Forum::Upload::Create,
-# so that the usual checks apply and SVGs become PNGs. The upload remembers
-# its Discourse id, so a later run finds it and doesn't copy it again.
+# Copies one Discourse image into an UploadedImage, through
+# UploadedImage::Create, so that the usual checks apply and SVGs become PNGs.
+# The image remembers its Discourse id, so a later run finds it and doesn't
+# copy it again.
 #
 # If the file can't come across (it isn't an image, it is missing, or the
 # checks refuse it), this raises UploadLeftOutError, and its message says
@@ -14,13 +15,13 @@ class Forum::DiscourseImport::ImportUpload
     raise left_out(".#{extension.presence || '(none)'} files") unless content_type
     raise left_out("missing files") if path.nil? || !File.file?(path)
 
-    # Forum::Upload::Create takes a file as a browser sends it, which Rails
+    # UploadedImage::Create takes a file as a browser sends it, which Rails
     # keeps in a Tempfile.
     tempfile = Tempfile.new(["discourse-upload", ".#{extension}"], binmode: true)
     IO.copy_stream(path, tempfile)
     tempfile.rewind
     file = ActionDispatch::Http::UploadedFile.new(tempfile:, filename:, type: content_type)
-    Forum::Upload::Create.(User.find(user_id), file, discourse_id: row[:id])
+    UploadedImage::Create.(User.find(user_id), file, discourse_id: row[:id])
   rescue ActiveRecord::RecordInvalid => e
     raise left_out("files refused by the checks (#{e.record.errors.full_messages.to_sentence})")
   ensure

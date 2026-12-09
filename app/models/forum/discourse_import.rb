@@ -134,7 +134,7 @@ module Forum::DiscourseImport
   REPLY_DRAFT_KEY = /\Atopic_(\d+)\z/
 
   # The old forum took only images, up to 4MB. These come across through
-  # Forum::Upload::Create. An upload of any other type stays as its name, and
+  # UploadedImage::Create. An upload of any other type stays as its name, and
   # the import's report counts the uploads in Discourse that aren't images.
   IMAGE_TYPES = {
     "png" => "image/png",

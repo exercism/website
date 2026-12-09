@@ -83,6 +83,9 @@ class Forum::DiscourseImport::ImportTopic
     post.save!(validate: false)
 
     replace_revisions!(post, history)
+    # The post's references count the images in its revisions, which are
+    # written after the post is saved.
+    post.update_uploaded_image_references
     replace_likes!(post, source)
     post
   end
@@ -116,6 +119,9 @@ class Forum::DiscourseImport::ImportTopic
       row.merge(post_id: post.id, number: index + 1, updated_at: row[:created_at])
     end
     Forum::PostRevision.insert_all!(rows)
+    # delete_all left the association loaded and empty, and insert_all doesn't
+    # add to it.
+    post.revisions.reset
   end
 
   # Likes by people who are now the ghost user are dropped, because one user

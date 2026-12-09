@@ -10,6 +10,7 @@ class Forum::Thread < ApplicationRecord
   belongs_to :user
   belongs_to :last_post_user, class_name: "User", optional: true
   belongs_to :resolution_post, class_name: "Forum::Post", optional: true
+  belongs_to :resolution_marked_by, class_name: "User", optional: true
   belongs_to :track, optional: true
   belongs_to :exercise, optional: true
 
@@ -121,6 +122,14 @@ class Forum::Thread < ApplicationRecord
 
   def resolved? = resolution_post_id.present?
 
+  # Only a thread's own page shows this, so it is counted when asked for.
+  def watchers_count = watches.watching.count
+
+  # The users in the threads' People columns, keyed by id, in one query.
+  def self.participants_by_id(threads)
+    User.includes(:profile).where(id: threads.flat_map(&:participant_ids).uniq).index_by(&:id)
+  end
+
   def pinned? = pinned_at.present?
   def closed? = closed_at.present?
   def deleted? = deleted_at.present?
@@ -173,6 +182,8 @@ class Forum::Thread < ApplicationRecord
   # Post numbers are never reused, so this can be higher than posts_count,
   # which counts the posts that haven't been deleted.
   def last_post_number = Forum::Post.where(thread_id: id).maximum(:number).to_i
+
+  def update_posters_later = Forum::Thread::UpdatePosters.defer(self)
 
   private
   # A thread about an exercise is also about that exercise's track.

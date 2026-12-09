@@ -1,0 +1,27 @@
+/* The spinner takes the place of the dropdown's arrow while the tracks load.
+   It is 12px in from the end, as the arrow is in a compact dropdown (see
+   Fields.module.css), which every track picker is in. */
+.tracks {
+    position: relative;
+    min-width: 0;
+}
+
+.loading :global(.c-single-select) > button > :global(.action-icon) {
+    visibility: hidden;
+}
+
+.spinner {
+    position: absolute;
+    inset-block-start: 50%;
+    inset-inline-end: 12px;
+    display: flex;
+    width: 14px;
+    height: 14px;
+    transform: translateY(-50%);
+    pointer-events: none;
+
+    > * {
+        width: 100%;
+        height: 100%;
+    }
+}

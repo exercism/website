@@ -47,6 +47,9 @@ jest.mock('@/hooks/forum/use-draft', () => ({
 jest.mock('@/hooks/forum/thread-page-updates', () => ({
   useThreadPageUpdates: () => ({ postAdded: jest.fn() }),
 }))
+jest.mock('@/hooks/forum/use-forum-tracks', () => ({
+  useForumTracks: () => mockTracks,
+}))
 jest.mock('@/hooks/forum/use-track-exercises', () => ({
   useTrackExercises: (slug: string | null) =>
     slug === 'python'
@@ -77,7 +80,7 @@ const category = (id: string, name: string): ForumCategory => ({
   isTrackSpecific: true,
 })
 
-const tracks = [
+const mockTracks = [
   {
     slug: 'python',
     title: 'Python',
@@ -111,7 +114,6 @@ function renderComposer(
       target={{
         kind: 'new-thread',
         categories: [category('using', 'Using')],
-        tracks,
         initialCategoryId: 'using',
         ...extra,
       }}
@@ -299,7 +301,7 @@ describe('Composer problems', () => {
   it('marks the title until it is changed', () => {
     render(
       <Composer
-        target={{ kind: 'new-thread', categories: [], tracks: [] }}
+        target={{ kind: 'new-thread', categories: [] }}
         onClose={jest.fn()}
       />
     )

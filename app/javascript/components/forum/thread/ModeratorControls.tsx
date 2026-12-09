@@ -14,6 +14,7 @@ import {
   categoryChoices,
   type SelectChoice,
 } from '../common/ForumSelect'
+import { ForumTracks } from '../common/ForumTracks'
 import { TrackPicker } from '../common/TrackPicker'
 import { usePostSelection } from '@/hooks/forum/use-post-selection'
 import { LockIcon, MoveIcon, PinIcon, ShieldIcon } from '../icons'
@@ -70,15 +71,19 @@ export function ModeratorControls({
         </dd>
         <dt>Track</dt>
         <dd>
-          <TrackPicker
-            ariaLabel="Track"
-            generalLabel="No track"
-            tracks={moderation.tracks}
-            value={thread.track?.slug ?? null}
-            currentTitle={thread.track?.title}
-            disabled={busy}
-            onChange={(trackSlug) => save({ trackSlug })}
-          />
+          <ForumTracks>
+            {(tracks) => (
+              <TrackPicker
+                ariaLabel="Track"
+                generalLabel="No track"
+                tracks={tracks}
+                value={thread.track?.slug ?? null}
+                current={thread.track}
+                disabled={busy}
+                onChange={(trackSlug) => save({ trackSlug })}
+              />
+            )}
+          </ForumTracks>
         </dd>
         <dt>Exercise</dt>
         <dd>

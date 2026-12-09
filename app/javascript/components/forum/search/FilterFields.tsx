@@ -7,7 +7,7 @@ import { searchPath } from '@/utils/forum/urls'
 import { LoadingSpinner } from '../common/LoadingSpinner'
 import { AdvancedSearch } from './AdvancedSearch'
 
-type Choices = Pick<SearchIndexProps, 'categories' | 'tracks'>
+type Choices = Pick<SearchIndexProps, 'categories'>
 
 // The advanced search's fields on any forum page. They read and write the
 // filters in the search's text.
@@ -26,7 +26,6 @@ export function FilterFields({
       value={value}
       onChange={onChange}
       categories={choices.categories}
-      tracks={choices.tracks}
       signedIn={signedIn}
     />
   ) : (
@@ -34,8 +33,9 @@ export function FilterFields({
   )
 }
 
-// The categories and tracks to choose from, which a thread page doesn't have. If
-// they can't load, the browser goes to the search page, with the search so far.
+// The categories to choose from, which a thread page doesn't have. If they
+// can't load, the browser goes to the search page, with the search so far. The
+// track picker loads the tracks itself.
 function useFilterChoices(version: string | null, q: string): Choices | null {
   const [choices, setChoices] = useState<Choices | null>(null)
   const latestQ = useRef(q)
@@ -43,7 +43,7 @@ function useFilterChoices(version: string | null, q: string): Choices | null {
 
   useEffect(() => {
     let live = true
-    fetchSearchProps(searchPath(), ['categories', 'tracks'], version)
+    fetchSearchProps(searchPath(), ['categories'], version)
       .then((props) => live && setChoices(props))
       .catch(
         () =>

@@ -34,8 +34,6 @@ export function ThreadView({
     ])
   )
 
-  const answer = posts.results.find((post) => post.isResolution)
-
   return (
     <div className={styles.page}>
       <ForumColumns
@@ -68,7 +66,6 @@ export function ThreadView({
                   ? handlesByNumber.get(post.replyToPostNumber)
                   : undefined
               }
-              answer={answer}
             />
           ))}
         </section>

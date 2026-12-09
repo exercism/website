@@ -1,10 +1,8 @@
 import React, { useEffect, useId, useRef, useState } from 'react'
 import type { MineFilter as Mine, ThreadStatus } from '@/components/forum/types'
+import { fetchFilterCounts, type FilterCounts } from '@/utils/forum/api'
 import { visitThreadList } from '@/utils/forum/partial-reloads'
-import {
-  PLACEHOLDER_MINE_COUNTS,
-  PLACEHOLDER_STATUS_COUNTS,
-} from '@/utils/forum/placeholders'
+import { reportError } from '@/utils/forum/report-error'
 import { FunnelIcon } from '../icons'
 import { ActionTip } from '../common/ActionTip'
 import { FilterMenuChoice } from './FilterMenuChoice'
@@ -29,6 +27,9 @@ interface ThreadFilterMenuProps {
   // For a signed-out visitor, who has no threads of their own to list. It is
   // called in place of the visit when those choices change. Solved and Unsolved
   // work for everyone. The choices have no counts.
+  // For a signed-in user, each choice shows how many threads it would list. The
+  // menu fetches the counts when it opens, so the list's own load doesn't pay for
+  // them.
   onChoose?: (selected: Mine[]) => void
 }
 
@@ -76,6 +77,10 @@ export function ThreadFilterMenu({
   useEffect(() => {
     requested.current = { mine: selected, status }
   }, [selected, status])
+
+  const counts = useFilterCounts(
+    open && !onChoose ? hrefFor(selected, status) : null
+  )
 
   const visit = (nextMine: Mine[], nextStatus: ThreadStatus | null) => {
     requested.current = { mine: nextMine, status: nextStatus }
@@ -134,7 +139,7 @@ export function ThreadFilterMenu({
               key={id}
               label={label}
               checked={selected.includes(id)}
-              count={onChoose ? undefined : PLACEHOLDER_MINE_COUNTS[id]}
+              count={counts?.mine[id]}
               onChange={() => toggle(id)}
             />
           ))}
@@ -144,7 +149,7 @@ export function ThreadFilterMenu({
               key={id}
               label={label}
               checked={status === id}
-              count={onChoose ? undefined : PLACEHOLDER_STATUS_COUNTS[id]}
+              count={counts?.status[id]}
               onChange={() => toggleStatus(id)}
             />
           ))}
@@ -161,4 +166,36 @@ export function ThreadFilterMenu({
       )}
     </div>
   )
+}
+
+// The counts for the list at `list`, or null while they load, after a failure, or
+// with no list. Each list's counts are fetched once while the menu is mounted.
+function useFilterCounts(list: string | null): FilterCounts | null {
+  const cache = useRef(new Map<string, FilterCounts>())
+  const [counts, setCounts] = useState<FilterCounts | null>(null)
+
+  useEffect(() => {
+    if (list === null) {
+      return
+    }
+    const cached = cache.current.get(list)
+    setCounts(cached ?? null)
+    if (cached) {
+      return
+    }
+    let current = true
+    fetchFilterCounts(list)
+      .then((fetched) => {
+        cache.current.set(list, fetched)
+        if (current) {
+          setCounts(fetched)
+        }
+      })
+      .catch(reportError)
+    return () => {
+      current = false
+    }
+  }, [list])
+
+  return list === null ? null : counts
 }

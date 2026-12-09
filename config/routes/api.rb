@@ -42,6 +42,7 @@ namespace :api do
     # Every write the forum's pages (see routes/website_en.rb) make, and what
     # else they need that isn't a page visit.
     namespace :forum do
+      get "threads/filter_counts" => "thread_filter_counts#show", as: :thread_filter_counts
       resources :threads, only: %i[show create update destroy] do
         resources :posts, only: [:create], controller: "threads/posts"
         resource :watch, only: %i[create destroy], controller: "threads/watches"
@@ -56,7 +57,7 @@ namespace :api do
         resource :report, only: [:create], controller: "posts/reports"
       end
 
-      resources :tracks, only: [], param: :slug do
+      resources :tracks, only: [:index], param: :slug do
         resources :exercises, only: [:index], controller: "tracks/exercises"
       end
 

@@ -25,6 +25,7 @@ class Forum::Post::DeleteTest < ActiveSupport::TestCase
     thread.update!(last_posted_at: last.created_at, last_post_user: last.user)
 
     Forum::Post::Delete.(last)
+    perform_enqueued_jobs
 
     thread.reload
     assert_equal first_user, thread.last_post_user

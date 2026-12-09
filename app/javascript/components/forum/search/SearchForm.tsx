@@ -1,10 +1,6 @@
 import React, { useEffect, useId, useState, type FormEvent } from 'react'
 import { router } from '@inertiajs/react'
-import type {
-  ForumCategory,
-  ForumTrackOption,
-  SearchQuery,
-} from '@/components/forum/types'
+import type { ForumCategory, SearchQuery } from '@/components/forum/types'
 import { useViewer } from '@/hooks/forum/use-viewer'
 import { searchPath } from '@/utils/forum/urls'
 import { AdvancedSearch } from './AdvancedSearch'
@@ -13,14 +9,13 @@ import styles from './SearchForm.module.css'
 
 interface SearchFormProps {
   categories: ForumCategory[]
-  tracks: ForumTrackOption[]
   query: SearchQuery
 }
 
 // The URL holds one q, with the words and filters in it. The advanced panel
 // reads and writes that same text, so the box and the panel always agree.
 // It is also a plain GET form, so search works before any JavaScript has loaded.
-export function SearchForm({ categories, tracks, query }: SearchFormProps) {
+export function SearchForm({ categories, query }: SearchFormProps) {
   const [text, setText] = useState(query.q)
   const [advanced, setAdvanced] = useState(false)
   const panelId = useId()
@@ -86,7 +81,6 @@ export function SearchForm({ categories, tracks, query }: SearchFormProps) {
             value={text}
             onChange={setText}
             categories={categories}
-            tracks={tracks}
             signedIn={signedIn}
           />
         </div>

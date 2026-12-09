@@ -4,7 +4,19 @@ import { router } from '@inertiajs/react'
 import { ThreadFilterMenu } from '@/components/forum/threads/ThreadFilterMenu'
 import type { MineFilter as Mine, ThreadStatus } from '@/components/forum/types'
 
+import { fetchFilterCounts } from '@/utils/forum/api'
+
 jest.mock('@inertiajs/react', () => ({ router: { get: jest.fn() } }))
+jest.mock('@/utils/forum/api', () => ({ fetchFilterCounts: jest.fn() }))
+jest.mock('@/utils/forum/report-error', () => ({ reportError: jest.fn() }))
+
+const mockFetchFilterCounts = fetchFilterCounts as jest.MockedFunction<
+  typeof fetchFilterCounts
+>
+const COUNTS = {
+  mine: { started: 2, involved: 5, watching: 3 },
+  status: { unsolved: 6, solved: 4 },
+}
 
 // The list's URL with both the user's own choices and the status.
 const statusHref = (mine: Mine[], status: ThreadStatus | null) =>
@@ -13,7 +25,11 @@ const statusHref = (mine: Mine[], status: ThreadStatus | null) =>
 const visited = () => (router.get as jest.Mock).mock.calls.map(([href]) => href)
 
 describe('ThreadFilterMenu', () => {
-  beforeEach(() => (router.get as jest.Mock).mockClear())
+  beforeEach(() => {
+    ;(router.get as jest.Mock).mockClear()
+    mockFetchFilterCounts.mockReset()
+    mockFetchFilterCounts.mockResolvedValue(COUNTS)
+  })
 
   const hrefFor = (selected: string[]) => `/forum?mine=${selected.join(',')}`
 
@@ -158,5 +174,40 @@ describe('ThreadFilterMenu', () => {
     fireEvent.click(screen.getByLabelText(/I'm watching/))
 
     expect(visited()[1]).toBe('/forum?mine=involved,watching&status=solved')
+  })
+
+  it('fetches the counts for the list when it opens', async () => {
+    render(
+      <ThreadFilterMenu
+        selected={['started']}
+        status={null}
+        hrefFor={hrefFor}
+      />
+    )
+    expect(mockFetchFilterCounts).not.toHaveBeenCalled()
+
+    openMenu()
+
+    // Each count is different, so each one names its choice.
+    expect(await screen.findByText('3')).toBeInTheDocument()
+    for (const count of ['2', '5', '6', '4']) {
+      expect(screen.getByText(count)).toBeInTheDocument()
+    }
+    expect(mockFetchFilterCounts).toHaveBeenCalledWith('/forum?mine=started')
+  })
+
+  it('fetches no counts for a signed-out visitor', () => {
+    render(
+      <ThreadFilterMenu
+        selected={[]}
+        status={null}
+        hrefFor={hrefFor}
+        onChoose={jest.fn()}
+      />
+    )
+
+    openMenu()
+
+    expect(mockFetchFilterCounts).not.toHaveBeenCalled()
   })
 })

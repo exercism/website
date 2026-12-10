@@ -33,5 +33,6 @@ class Exercise::RetrieveByTitle
     end
   end
 
+  memoize
   def downcased_word = word.downcase
 end

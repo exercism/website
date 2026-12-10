@@ -15,7 +15,6 @@ export default {
   posts: 'Posts',
   movePosts: 'Move posts',
   stopChoosingPosts: 'Stop choosing posts',
-  movePostsHint: 'Choose posts to move to a new or existing thread.',
   deleteThread: 'Delete thread',
   saveFailed: "We couldn't save that. Please try again.",
 }

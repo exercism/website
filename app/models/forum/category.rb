@@ -2,9 +2,9 @@
 # one needs a deploy. Their names and descriptions are in
 # config/locales/forum/categories.yml, so they are translated. Each has a key
 # that never changes, and threads, drafts and category watches store that key
-# in their category column (see Forum::Category::Type). A category's slug is in its list's URL, so when a
-# slug changes, add the old one to Forum::FORMER_CATEGORY_SLUGS. In JSON and
-# in the API's category_id params, a category's id is its key.
+# in their category column (see Forum::Category::Type). A category's slug is in
+# its list's URL, so changing a slug breaks links to its lists. In JSON and in
+# the API's category_id params, a category's id is its key.
 #
 # A top-level category can have subcategories (areas), as Bugs, problems and
 # questions does. A subcategory has its own key and takes its parent's flags.

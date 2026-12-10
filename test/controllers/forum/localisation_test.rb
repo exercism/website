@@ -65,12 +65,6 @@ class Forum::LocalisationTest < ActionDispatch::IntegrationTest
     assert_redirected_to "/de/forum/t/#{thread.slug}/#{thread.id}"
   end
 
-  test "an old category slug redirects within the locale" do
-    get "/de/forum/bugs-and-problems/translation"
-
-    assert_redirected_to "/de/forum/support/translation"
-  end
-
   test "English pages render on the server, and other locales in the browser" do
     InertiaRails::Configuration.any_instance.stubs(:ssr_bundle).returns(nil)
     stub_request(:post, SSR_URL).to_return(body: { head: [], body: SSR_BODY }.to_json)

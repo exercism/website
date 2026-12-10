@@ -532,36 +532,10 @@ class Forum::ThreadsControllerTest < ActionDispatch::IntegrationTest
     end
   end
 
-  test "the old category URLs redirect permanently, keeping the other filters" do
-    {
-      "/forum/c/support" => "/forum/support",
-      "/forum/c/bugs-and-problems" => "/forum/support",
-      "/forum/c/support/translation?track=ruby&exercise=bob" => "/forum/support/translation/ruby/bob",
-      "/forum/c/bugs-and-problems/translation?track=ruby&exercise=bob" => "/forum/support/translation/ruby/bob",
-      "/forum/c/support?track=general&order=top&page=2" => "/forum/support/general?order=top&page=2",
-      "/forum/c/off-topic?track=ruby" => "/forum/off-topic",
-      "/forum/support?track=ruby&mine=started" => "/forum/support/ruby?mine=started",
-      "/forum?track=ruby&status=solved" => "/forum?status=solved"
-    }.each do |old, new|
-      get old
+  test "a list ignores query keys that aren't its own" do
+    get "/forum/support?track=ruby&exercise=bob&use_route=about&controller=about"
 
-      assert_response :moved_permanently, old
-      assert_equal "http://test.exercism.org#{new}", response.location, old
-    end
-  end
-
-  test "the lists of Bugs and problems redirect to its new slug, keeping the query" do
-    {
-      "/forum/bugs-and-problems" => "/forum/support",
-      "/forum/bugs-and-problems/translation" => "/forum/support/translation",
-      "/forum/bugs-and-problems/translation/ruby/bob?order=top" => "/forum/support/translation/ruby/bob?order=top",
-      "/forum/bugs-and-problems/general?mine=started" => "/forum/support/general?mine=started"
-    }.each do |old, new|
-      get old
-
-      assert_response :moved_permanently, old
-      assert_equal "http://test.exercism.org#{new}", response.location, old
-    end
+    assert_response :ok
   end
 
   test "Questions has its own list" do
@@ -571,12 +545,6 @@ class Forum::ThreadsControllerTest < ActionDispatch::IntegrationTest
 
     assert_response :ok
     assert_equal([thread.id], inertia.props[:threads][:results].map { |t| t[:id] })
-  end
-
-  test "an old URL of a category the visitor can't see is a 404" do
-    get "/forum/c/building-exercism/moderators"
-
-    assert_response :not_found
   end
 
   test "a list's head tags name its track and exercise" do

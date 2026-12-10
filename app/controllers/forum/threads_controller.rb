@@ -1,6 +1,5 @@
 class Forum::ThreadsController < Forum::BaseController
   before_action :use_list!, only: :index
-  before_action :redirect_query_filters!, only: :index
 
   # The personal lists (unread, new and "mine") are for signed-in users.
   before_action :authenticate_user!, if: -> { action_name == "new" || (action_name == "index" && personal_list?) }
@@ -20,25 +19,6 @@ class Forum::ThreadsController < Forum::BaseController
       order: params[:order] == "top" ? :top : :latest, page: params[:page],
       mine:, status:, filter:
     )
-  end
-
-  # The lists used to be at /forum/c/<category>/<area>?track=<track>.
-  def redirect_old_list
-    slug = Forum::FORMER_CATEGORY_SLUGS.fetch(params[:slug], params[:slug])
-    category = Forum::Category.from_path([slug, params[:subslug]].compact.join("/"))
-    return render_404 unless category&.visible_to?(current_user)
-
-    redirect_to forum_category_path(category, kept_query.merge(track: params[:track], exercise: params[:exercise])),
-      status: :moved_permanently
-  end
-
-  # A category's slug changed, as Bugs and problems became Bugs, problems and
-  # questions at /forum/support. Its old URLs, such as
-  # /forum/bugs-and-problems/translation/ruby?order=top, go to the new ones.
-  def redirect_former_slug
-    path = [forum_root_path, Forum::FORMER_CATEGORY_SLUGS.fetch(params[:category]), params[:rest]].compact.join("/")
-    path = "#{path}?#{request.query_string}" if request.query_string.present?
-    redirect_to path, status: :moved_permanently
   end
 
   def show
@@ -69,20 +49,6 @@ class Forum::ThreadsController < Forum::BaseController
     @track = list.track
     @exercise = list.exercise
   end
-
-  # The track and exercise used to be in the query string. A track only
-  # applies to a category about tracks, so forum_category_path drops it
-  # anywhere else.
-  def redirect_query_filters!
-    return unless params.key?(:track) || params.key?(:exercise)
-
-    redirect_to forum_category_path(@category, kept_query.merge(
-      track: @track || params[:track], exercise: @exercise || params[:exercise]
-    )), status: :moved_permanently
-  end
-
-  # The choices that stay in the query string, such as the order and the page.
-  def kept_query = request.query_parameters.except("track", "exercise").symbolize_keys
 
   memoize
   def mine = params[:mine].to_s.split(",").uniq & Forum::Thread::Filter::MINE

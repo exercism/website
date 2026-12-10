@@ -38,11 +38,8 @@ module Forum
   # and tracks against them.
   #
   # The forum's own routes, which come where a category's slug would.
-  RESERVED_CATEGORY_SLUGS = %w[t c search new].freeze
+  RESERVED_CATEGORY_SLUGS = %w[t search new].freeze
 
-  # Categories' old slugs, and their slugs now. The routes redirect the old
-  # lists' URLs, so links to them keep working.
-  FORMER_CATEGORY_SLUGS = { "bugs-and-problems" => "support" }.freeze
   # The word that stands for "about no track" where a track's slug would be:
   # in a list's URL (/forum/programming/general) and in a search (track:general).
   GENERAL_SLUG = "general".freeze

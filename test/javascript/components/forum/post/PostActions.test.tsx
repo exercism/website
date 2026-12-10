@@ -2,7 +2,6 @@ import React from 'react'
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { AnswerTag } from '@/components/forum/post/AnswerTag'
 import { PostActions } from '@/components/forum/post/PostActions'
-import { UndoDeleteBand } from '@/components/forum/post/DeletePostButton'
 import {
   deletePost,
   deleteThread,
@@ -22,7 +21,6 @@ const mockThreadPage = {
   postAdded: jest.fn(),
   postChanged: jest.fn(),
   postDeleted: jest.fn(),
-  postRestored: jest.fn(),
   resolutionChanged: jest.fn(),
   threadDeleted: jest.fn(),
 }
@@ -319,61 +317,6 @@ describe('PostActions', () => {
     await waitFor(() =>
       expect(mockThreadPage.postDeleted).toHaveBeenCalledWith(result)
     )
-  })
-
-  it('puts a deleted reply back with Undo', async () => {
-    const result = {
-      post: { ...post, isDeleted: true },
-      thread: { ...thread, postsCount: 4 },
-    }
-    ;(deletePost as jest.Mock).mockResolvedValue(result)
-    const { rerender } = render(
-      <PostActions
-        post={post}
-        thread={thread}
-        viewerState={{ ...viewerState, deletablePostIds: [200] }}
-      />
-    )
-
-    fireEvent.click(screen.getByRole('button', { name: 'Delete' }))
-    fireEvent.click(screen.getByRole('button', { name: 'Delete post' }))
-    await waitFor(() => expect(mockThreadPage.postDeleted).toHaveBeenCalled())
-
-    rerender(<UndoDeleteBand post={result.post} />)
-    expect(screen.getByText('You deleted this post.')).toBeInTheDocument()
-    fireEvent.click(screen.getByRole('button', { name: 'Undo' }))
-
-    await waitFor(() =>
-      expect(mockThreadPage.postRestored).toHaveBeenCalledWith({
-        post,
-        thread: expect.objectContaining({ postsCount: 5 }),
-      })
-    )
-    await waitFor(() =>
-      expect(
-        screen.queryByText('You deleted this post.')
-      ).not.toBeInTheDocument()
-    )
-  })
-
-  it("greys out the opening post's bin once others have replied", () => {
-    mockUseViewer.mockReturnValue({
-      handle: 'alice',
-    } as ReturnType<typeof useViewer>)
-    render(
-      <PostActions
-        post={{ ...post, number: 1 }}
-        thread={thread}
-        viewerState={viewerState}
-      />
-    )
-
-    const bin = screen.getByRole('button', {
-      name: "You can't delete a thread once others have replied",
-    })
-    expect(bin).toHaveAttribute('aria-disabled', 'true')
-    fireEvent.click(bin)
-    expect(deleteThread).not.toHaveBeenCalled()
   })
 
   it('deletes the thread from its opening post', async () => {

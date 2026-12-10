@@ -133,7 +133,8 @@
 /* Answer */
 
 /* Just marked as the answer: a green ring spreads from the post and fades. */
-.justAnswered {
+.justAnswered,
+.justEdited {
     animation: jumped 1.8s ease-out;
 
     @media (prefers-reduced-motion: reduce) {
@@ -251,6 +252,19 @@
     border-radius: 0;
 }
 
+/* A flagged post's card has a dashed amber border, matching its band. It
+   has no actions, so it has no footer unless it was edited. */
+.flagged {
+    --post-border: var(--forum-amber);
+
+    border-style: dashed;
+
+    /* The edited note leaves an empty span when the post wasn't edited. */
+    .footer:not(:has(:not(:empty))) {
+        display: none;
+    }
+}
+
 /* A post others can't see yet, as its author sees it: everything apart from
    the band is faded, so it doesn't look published. */
 .faded > :not(.moderationNote) {
@@ -258,19 +272,12 @@
 }
 
 /* A deleted post's band is amber, as the other bands about posts others
-   can't see are, and so is its Undo. */
+   can't see are. */
 .deletedBand {
     --note-color: var(--forum-amber);
     --note-text: var(--forum-amber-text, var(--forum-amber));
 
     font-weight: 600;
-
-    button {
-        --hover-color: var(--forum-amber);
-
-        font-weight: 600;
-        color: inherit;
-    }
 }
 
 .needsAction {
@@ -289,6 +296,16 @@
 
 .moderationNote p {
     flex: 1 1 200px;
+}
+
+/* A flagged post's author reads "This post has been flagged" in bold, and the
+   rest at normal weight. */
+.moderationNote p.authorFlagged {
+    font-weight: 400;
+
+    strong {
+        font-weight: 600;
+    }
 }
 
 .moderationActions {

@@ -21,7 +21,7 @@ import { AnswerTag, UnmarkedTag } from './AnswerTag'
 import { HiddenPostPlaceholder } from './HiddenPostPlaceholder'
 import { MarkdownContent } from './MarkdownContent'
 import { PostModerationNote } from './PostModerationNote'
-import { UndoDeleteBand } from './DeletePostButton'
+import { DeletedBand } from './DeletePostButton'
 import { PostActions } from './PostActions'
 import { AuthorAvatar, AuthorName } from './PostAuthor'
 import { PostEditedNote } from './PostEditedNote'
@@ -41,6 +41,8 @@ export function Post({ post, thread, viewerState, replyToHandle }: PostProps) {
   const answerChanged = useJustChanged(post.isResolution)
   // The tag's emphasis is shorter.
   const justMarked = useJustChanged(post.isResolution, 900)
+  // Just edited: the post glows for a moment, as an answer does when marked.
+  const justEdited = useJustChanged(post.editedAt ?? null)
   const viewer = useViewer()
   const selection = usePostSelection()
   const { t } = useAppTranslation('components/forum/post/Post.tsx')
@@ -56,6 +58,13 @@ export function Post({ post, thread, viewerState, replyToHandle }: PostProps) {
   const isAuthor =
     viewer !== null &&
     author.handle.toLowerCase() === viewer.handle.toLowerCase()
+  // A flagged post, or one by an author whose posts are being checked, or
+  // a reported one, has an amber border, as its band is amber.
+  const isFlagged =
+    !!post.moderation &&
+    ['flagged', 'author_in_purgatory', 'reported'].includes(
+      post.moderation.state
+    )
   // Its author sees a post others can't see yet faded, so it doesn't look
   // published.
   const isFaded =
@@ -93,7 +102,9 @@ export function Post({ post, thread, viewerState, replyToHandle }: PostProps) {
         isResolution && answerChanged ? styles.justAnswered : ''
       } ${post.isDeleted ? styles.deleted : ''} ${
         canChoose ? styles.choosable : ''
-      } ${isChosen ? styles.chosen : ''} ${isFaded ? styles.faded : ''}`}
+      } ${isChosen ? styles.chosen : ''} ${isFaded ? styles.faded : ''} ${
+        justEdited ? styles.justEdited : ''
+      } ${isFlagged ? styles.flagged : ''}`}
       data-post-number={post.number}
       data-post-id={post.id}
       data-post-handle={author.handle}
@@ -121,10 +132,8 @@ export function Post({ post, thread, viewerState, replyToHandle }: PostProps) {
         </p>
       )}
       {/* A deleted post, which only moderators see, says so in a band across
-          the card's top, with Undo if they have just deleted it. */}
-      {post.isDeleted && (
-        <UndoDeleteBand post={post} message={t('deletedNote')} />
-      )}
+          the card's top. */}
+      {post.isDeleted && <DeletedBand message={t('deletedNote')} />}
       {/* Why others don't see it as normal, as a band across the card's
           top. */}
       {post.moderation && (
@@ -186,7 +195,9 @@ export function Post({ post, thread, viewerState, replyToHandle }: PostProps) {
         {isOriginal && <AnswerBox thread={thread} />}
         <footer className={styles.footer}>
           <PostEditedNote post={post} />
-          {!post.isDeleted && (
+          {/* A flagged post has no actions. Moderators decide on it in its
+              band. */}
+          {!post.isDeleted && !isFlagged && (
             <PostActions
               answerUnmarked={answerChanged && !isResolution}
               post={post}

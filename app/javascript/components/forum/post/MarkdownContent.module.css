@@ -139,8 +139,15 @@
             outline: 2px solid var(--colorPurpleToBrightPurple);
         }
 
-        /* A green tick for a moment. */
+        /* For a moment, a green tick and "Copied!" on a soft green, as the
+           copied link's button is (PostActions.module.css). */
         &.codeCopied {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            width: auto;
+            padding-inline: 8px;
+            background: var(--forum-green-soft);
             color: var(--textColorProgressTextCompleted);
 
             svg {
@@ -149,6 +156,19 @@
 
             svg + svg {
                 display: block;
+            }
+
+            /* The label, which is only for screen readers until now. */
+            :global(.sr-only) {
+                position: static;
+                width: auto;
+                height: auto;
+                margin: 0;
+                overflow: visible;
+                clip: auto;
+                white-space: nowrap;
+                font-size: 13px;
+                font-weight: 600;
             }
         }
     }

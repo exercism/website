@@ -24,28 +24,6 @@ export function placeholderPostsToCheck(pagePosts: ForumPost[]): number[] {
     .map((post) => post.number)
 }
 
-// Undoing the deletion of a reply. The server can't restore a post yet, so this
-// hands back the post as it was before it was deleted, and the thread with its
-// counts put back, and nothing is saved. A reload shows the post as deleted.
-export interface RestoredPost {
-  post: ForumPost
-  thread: ForumThread
-}
-
-export async function placeholderRestorePost(
-  before: ForumPost,
-  deleted: { thread: ForumThread }
-): Promise<RestoredPost> {
-  return {
-    post: before,
-    thread: {
-      ...deleted.thread,
-      postsCount: deleted.thread.postsCount + 1,
-      likesCount: deleted.thread.likesCount + before.likesCount,
-    },
-  }
-}
-
 // When a moderator deleted a thread. The server doesn't record it yet, so this
 // says it was when the thread was last posted in.
 export function placeholderThreadDeletedAt(thread: ForumThread): string {

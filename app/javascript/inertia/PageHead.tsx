@@ -6,6 +6,8 @@ import { Head } from '@inertiajs/react'
 // layouts/_page_meta_tags.html.haml on HAML pages.
 export type PageMeta = {
   title: string
+  // The title with the unread notification count in front, for the tab
+  documentTitle: string
   description: string
   url: string
   imageUrl: string
@@ -18,7 +20,7 @@ export type PageMeta = {
 // visit to another page Inertia replaces the tag instead of adding a second one.
 export function PageHead({ meta }: { meta: PageMeta }): JSX.Element {
   return (
-    <Head title={meta.title}>
+    <Head title={meta.documentTitle}>
       <meta
         head-key="description"
         name="description"

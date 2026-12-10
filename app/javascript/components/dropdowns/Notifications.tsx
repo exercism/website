@@ -12,6 +12,7 @@ import { Loading } from '../common/Loading'
 import { QueryStatus, useQueryClient } from '@tanstack/react-query'
 import { NotificationsChannel } from '@/channels/notificationsChannel'
 import { useAppTranslation } from '@/i18n/useAppTranslation'
+import { showNotificationsCountInTitle } from '@/utils/notifications-title'
 
 export type APIResponse = {
   results: NotificationType[]
@@ -134,6 +135,10 @@ export default function Notifications({
 
     setUnreadCount(resolvedData.meta.unreadCount)
   }, [resolvedData])
+
+  useEffect(() => {
+    showNotificationsCountInTitle(unreadCount)
+  }, [unreadCount])
 
   useEffect(() => {
     if (!connectionRef.current) {

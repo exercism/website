@@ -27,6 +27,7 @@ class AboutControllerTest < ActionDispatch::IntegrationTest
       },
       meta: {
         title: "About Exercism",
+        documentTitle: "About Exercism",
         description: "Learn about Exercism: our vision, mission, and strategy.",
         url: about_url,
         imageUrl: "#{Exercism.config.website_icons_host}/meta/og.png",

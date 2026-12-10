@@ -23,6 +23,7 @@ jest.mock('@inertiajs/react', () => ({
 
 const meta: PageMeta = {
   title: 'Tom & Jerry',
+  documentTitle: '(3) Tom & Jerry',
   description: 'A description',
   url: 'https://exercism.org/about',
   imageUrl: 'https://exercism-v3-icons.s3.eu-west-2.amazonaws.com/meta/og.png',
@@ -49,7 +50,7 @@ test('sets every page-specific tag, each with its own head-key', () => {
   render(<PageHead meta={meta} />)
 
   expect(tags(document.head)).toEqual([
-    { tag: 'title', key: null, name: null, value: 'Tom & Jerry' },
+    { tag: 'title', key: null, name: null, value: '(3) Tom & Jerry' },
     {
       tag: 'meta',
       key: 'description',

@@ -1,7 +1,7 @@
 -#
   The head tags that change from page to page. Inertia pages set the same tags
   with app/javascript/inertia/PageHead.tsx, from Inertia::Page#meta.
-%title= meta_title
+%title= document_title
 %meta{ name: "description", content: meta_description }
 - if canonical_url.present?
   %link{ rel: "canonical", href: canonical_url }

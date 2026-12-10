@@ -216,3 +216,9 @@ The forum's PRs are merged into this branch. Each one adds what needs checking b
 - Scroll to the bottom and wait two seconds. The conversation's unread count in the list should go, and the Messages count in the profile menu (`app/helpers/view_components/user_menu.rb`, shown by `components/dropdowns/LazyDropdown.tsx`) should drop by one without a reload.
 - Cmd-click a conversation with unread messages so it opens in a background tab, wait, then reload the list in your first tab: it should still be unread. Switch to the background tab, wait two seconds, and reload the list again: it should be read (`components/conversations/ReadingTracker.tsx`).
 - Send a reply in a conversation where the other person has sent a message you haven't loaded yet. That message should still count as unread.
+
+## Server-only preview
+
+- In a reply and in a new thread (`components/forum/composer/MarkdownPreview.tsx`), type `@` and a real handle, some `[math]\frac{1}{2}[/math]`, a code block and a heading. About half a second after you stop typing, the preview should show the mention as a link and draw the rest as the published post will. While you type, the previous render should stay on screen with no blank or flash, on both the Preview tab and the side panel (`components/forum/composer/EditorBox.tsx`).
+- Open a reply that has a saved draft. The preview should fill in straight away, without waiting for a pause.
+- In the network panel, type steadily for a few seconds and check that `POST /api/v2/forum/markdown/preview` goes out only when you pause, and that no `marked` or `render-preview` chunk loads when a composer opens (`components/forum/composer/MarkdownEditor.tsx`).

@@ -92,6 +92,8 @@ get "sitemap" => "sitemaps#index", as: :sitemap
 get "sitemap-general" => "sitemaps#general", as: :sitemap_general
 get "sitemap-profiles" => "sitemaps#profiles", as: :sitemap_profiles
 get "sitemap-tracks-:track_id" => "sitemaps#track", as: :sitemap_track
+get "sitemap-forum" => "sitemaps#forum", as: :sitemap_forum
+get "sitemap-forum-threads-:page" => "sitemaps#forum_threads", as: :sitemap_forum_threads, constraints: { page: /[1-9]\d*/ }
 
 get "ihid", to: 'pages#ihid'
 get "javascript-browser-test-runner-worker.mjs", to: 'pages#javascript_browser_test_runner_worker'

@@ -2,7 +2,8 @@
 # viewer, and the new-thread composer's data when it asks for new_thread.
 #
 # A page's canonical URL is its path without the query string, so ?page= and
-# ?order= don't make duplicates. The interface is translated and the posts
+# ?order= don't make duplicates. A thread's pages of posts each have their own
+# (see Inertia::Forum::Thread). The interface is translated and the posts
 # aren't, so every locale's copy of a page names the English URL as canonical
 # (see english_canonical in Inertia::Page).
 class Inertia::Forum::Page < Inertia::Page

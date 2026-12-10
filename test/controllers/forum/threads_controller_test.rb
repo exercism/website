@@ -43,6 +43,17 @@ class Forum::ThreadsControllerTest < ActionDispatch::IntegrationTest
     refute inertia.props[:moderation].key?(:tracks)
   end
 
+  test "a moderator gets the numbers of the posts to check on every page of the thread" do
+    thread = create :forum_thread
+    (Forum::Post::PER_PAGE + 1).times { create(:forum_post, thread:) }
+    flagged = create :forum_post, thread:, moderation_status: :flagged
+    sign_in! create(:user, roles: [:moderator])
+
+    get forum_thread_path(thread.slug, thread)
+
+    assert_equal [flagged.number], inertia.props[:moderation][:postsToCheck]
+  end
+
   test "a post's URL shows the page that holds it" do
     thread = create :forum_thread
     22.times { create :forum_post, thread: }

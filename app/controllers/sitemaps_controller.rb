@@ -50,6 +50,10 @@ class SitemapsController < ApplicationController
     Track.active.order('num_concepts DESC, num_exercises DESC').each do |track|
       locs << sitemap_track_url(track, format: :xml)
     end
+    locs << sitemap_forum_url(format: :xml)
+    (1..Forum::Thread::RetrieveForSitemap.num_sitemaps).each do |page|
+      locs << sitemap_forum_threads_url(page, format: :xml)
+    end
 
     xml = +%(<?xml version="1.0" encoding="UTF-8"?>\n<sitemapindex xmlns="#{SITEMAP_XMLNS}">\n)
     locs.each { |loc| xml << "  <sitemap>\n    <loc>#{xml_text(loc)}</loc>\n  </sitemap>\n" }
@@ -147,6 +151,29 @@ class SitemapsController < ApplicationController
           pages << [track_exercise_article_path(track, exercise, article), article.updated_at, :monthly, 0.75]
         end
       end
+    end
+
+    render xml: pages_to_xml(pages)
+  end
+
+  # The forum's thread lists, each by the URL that names it as canonical (see
+  # Inertia::Forum::Page).
+  def forum
+    pages = Forum::RetrieveSitemapLists.().map do |category, track, exercise, last_posted_at|
+      [forum_category_url(category, track:, exercise:), last_posted_at, :daily, category ? 0.7 : 0.8]
+    end
+
+    render xml: pages_to_xml(pages)
+  end
+
+  # Every page of each thread, by the URL that names it as canonical (see
+  # Inertia::Forum::Thread).
+  def forum_threads
+    pages = []
+    Forum::Thread::RetrieveForSitemap.(params[:page]).each do |thread, num_pages|
+      url = forum_thread_url(thread.slug, thread)
+      pages << [url, thread.last_posted_at, :weekly, 0.7]
+      (2..num_pages).each { |page| pages << ["#{url}?page=#{page}", thread.last_posted_at, :weekly, 0.6] }
     end
 
     render xml: pages_to_xml(pages)

@@ -64,6 +64,34 @@ class Forum::SsrTest < ActionDispatch::IntegrationTest
     assert_equal "http://test.exercism.org#{forum_thread_path(thread.slug, thread)}", props["canonicalUrl"]
   end
 
+  test "each page of a thread names itself as canonical, and a post's URL names the page that holds it" do
+    thread = create :forum_thread
+    (Forum::Post::PER_PAGE + 1).times { create(:forum_post, thread:) }
+    thread_url = "http://test.exercism.org#{forum_thread_path(thread.slug, thread)}"
+
+    get forum_thread_path(thread.slug, thread, page: 1)
+    assert_equal thread_url, inertia.props[:meta]["canonicalUrl"]
+
+    get forum_thread_path(thread.slug, thread, page: 2)
+    assert_equal "#{thread_url}?page=2", inertia.props[:meta]["canonicalUrl"]
+
+    get forum_thread_post_path(thread.slug, thread, Forum::Post::PER_PAGE + 1)
+    assert_equal "#{thread_url}?page=2", inertia.props[:meta]["canonicalUrl"]
+
+    get "/de#{forum_thread_path(thread.slug, thread, page: 2)}"
+    assert_equal "#{thread_url}?page=2", inertia.props[:meta]["canonicalUrl"]
+  end
+
+  test "a thread's breadcrumbs end at the thread's first page on every page" do
+    thread = create :forum_thread
+    (Forum::Post::PER_PAGE + 1).times { create(:forum_post, thread:) }
+
+    get forum_thread_path(thread.slug, thread, page: 2)
+
+    last = JSON.parse(inertia.props[:meta]["structuredData"])["itemListElement"].last
+    assert_equal "http://test.exercism.org#{forum_thread_path(thread.slug, thread)}", last["item"]
+  end
+
   test "a thread's head tags have its breadcrumbs as structured data" do
     area = Forum::Category.find(:support_translation)
     track = create :track, :random_slug, title: "Ruby"

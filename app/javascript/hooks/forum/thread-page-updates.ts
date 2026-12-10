@@ -27,7 +27,8 @@ import { categoryPath, threadPath } from '@/utils/forum/urls'
  *   thread, whose answer box quotes the answer.
  * - postDeleted: a reply leaves the page, and replies to it lose their link
  *   to it. An opening post its author deleted becomes a placeholder. The
- *   thread's counts, last poster and resolution change. If deleting the
+ *   thread's counts, last poster and resolution change, and the moderators'
+ *   box stops counting the post as one to check. If deleting the
  *   opening post deleted the thread, the browser goes to its category.
  * - resolutionChanged: the thread's resolution, and the posts that were or are
  *   now the resolution.
@@ -123,6 +124,13 @@ export function withPostDeleted(
     editablePostIds: without(props.viewerState.editablePostIds, postId),
     deletablePostIds: without(props.viewerState.deletablePostIds, postId),
   }
+  const deleted = props.posts.results.find(({ id }) => id === postId)
+  const moderation = props.moderation && {
+    ...props.moderation,
+    postsToCheck: props.moderation.postsToCheck.filter(
+      (number) => number !== deleted?.number
+    ),
+  }
   return {
     ...props,
     thread,
@@ -130,6 +138,7 @@ export function withPostDeleted(
       ? replacePosts(props.posts, [post])
       : removePost(props.posts, postId),
     viewerState: viewerState,
+    moderation,
   }
 }
 

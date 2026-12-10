@@ -1,4 +1,4 @@
-# A muted conversation sends no emails and adds nothing to the unread count.
+# A muted conversation sends no emails and never counts as unread.
 class Conversation::Mute
   include Mandate
 

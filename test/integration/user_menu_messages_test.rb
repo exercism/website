@@ -12,12 +12,15 @@ class UserMenuMessagesTest < ActionDispatch::IntegrationTest
     assert_nil link.at_css(".unread-count")
   end
 
-  test "the item shows the unread messages, leaving out muted conversations" do
+  test "the item shows how many conversations are unread, leaving out muted ones" do
     user = create :user
     sign_in!(user)
     other = create :user
     conversation = create :conversation, users: [user, other]
     2.times { create :conversation_message, conversation:, user: other }
+    third = create :user
+    group = create :conversation, users: [user, other, third]
+    create :conversation_message, conversation: group, user: third
     muted = create :conversation, users: [user, create(:user)]
     create :conversation_message, conversation: muted, user: muted.users.where.not(id: user.id).first
     Conversation::Mute.(muted, user)

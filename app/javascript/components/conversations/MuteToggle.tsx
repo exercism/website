@@ -7,7 +7,7 @@ import { BellIcon, BellOffIcon } from '../forum/icons'
 import styles from './Conversations.module.css'
 
 // Mutes or unmutes the conversation for the viewer. A muted conversation
-// sends no emails and doesn't count towards the unread messages.
+// sends no emails and never shows as unread.
 export function MuteToggle({
   url,
   isMuted: initiallyMuted,

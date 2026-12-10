@@ -113,8 +113,8 @@ class Conversation::DiscourseImport::RunTest < ActiveSupport::TestCase
 
     assert_no_enqueued_jobs { run! }
 
-    assert_equal 0, Conversation::CountUnreadMessages.(@alice)
-    assert_equal 0, Conversation::CountUnreadMessages.(@bob)
+    assert_equal 0, Conversation::CountUnreadConversations.(@alice)
+    assert_equal 0, Conversation::CountUnreadConversations.(@bob)
   end
 
   test "can run again, and only adds what is new" do

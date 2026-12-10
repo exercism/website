@@ -1,6 +1,6 @@
 # Emails someone about a new message in one of their conversations. It only
 # ever sends an email (see Conversation::Message::SendNotifications), because
-# the profile menu's Messages item shows the unread messages.
+# the profile menu's Messages item shows the unread conversations.
 #
 # The params hold ids and the sender's handle, not the records, so that the
 # email still works out its links if the message is deleted before it goes.

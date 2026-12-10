@@ -1,8 +1,11 @@
-# Works out the thread's post and like counts and its last post and People again, from the
-# posts that are shown (see Forum::Post.shown). posts_count always counts the
-# opening post, even once it is deleted or hidden, so the pages can take one off
-# it to count the replies. Disabling a post's author, or enabling them again,
-# calls this for each thread they posted in.
+# Works out the thread's post and like counts and its last post and People again.
+# posts_count is the number of posts everyone sees, the same posts a signed-out
+# visitor pages through (Forum::Post.listed_for): the opening post always, even
+# once it is deleted or hidden, so the pages can take one off it to count the
+# replies, and the replies that aren't waiting for Jev or by a disabled author.
+# The likes count the posts that are shown (see Forum::Post.shown). A post being
+# created, moderated, deleted or moved calls this, and disabling a post's author,
+# or enabling them again, calls it for each thread they posted in.
 class Forum::Thread::UpdateCounts
   include Mandate
 
@@ -19,5 +22,5 @@ class Forum::Thread::UpdateCounts
 
   private
   def shown_posts = Forum::Post.shown.where(thread_id: thread.id)
-  def counted_posts = shown_posts.or(Forum::Post.where(thread_id: thread.id, number: 1))
+  def counted_posts = Forum::Post.listed_for(nil).where(thread_id: thread.id)
 end

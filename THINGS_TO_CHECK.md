@@ -370,3 +370,10 @@ The forum's PRs are merged into this branch. Each one adds what needs checking b
 ## Watchers count
 
 - Open a thread (`pages/Forum/Threads/Show.tsx`) and note the "N watching" number in the header (`components/forum/thread/ThreadNumbers.tsx`). Toggle the eye button (`components/forum/thread/ThreadWatchToggle.tsx`) on and off: the number goes up by one and back down, and stays right after a reload. Muting a thread you were watching also takes one off. The number is now stored on the thread (`watchers_count`) in place of counted on each view.
+
+## Thread visibility flag and post counts
+
+- Run `bin/rails db:migrate` and `bin/rails forum:seed_dev`, then open `/forum` (`pages/Forum/Threads/Index.tsx`) signed out, as `check-student`, as `check-purgatory-author` and as `check-moderator`. The "Check:" threads for purgatory, disabled authors, waiting for Jev and flagged opening posts should be listed or missing exactly as `FORUM_CHECKS.md` describes, and the category cards' counts (`components/forum/threads/CategoryCard.tsx`) should match.
+- As `check-moderator`, flag the opening post of a thread with no replies from others, then sign out and check it leaves the list, and that its URL still opens with "This post has been hidden while it gets checked by moderators." (`components/forum/post/HiddenPostPlaceholder.tsx`). Approve it from the post's moderation band (`components/forum/post/PostModerationNote.tsx`) and check it comes back.
+- Disable a user who has replied to threads on the "Users to check" page, and check that the reply counts in the list (`components/forum/threads/ThreadRow.tsx`) and "Thread at a glance" (`components/forum/thread/ThreadNumbers.tsx`) drop by their replies once the background job has run. Enable them again and check the counts come back.
+- As an untrusted user, reply to a thread. Signed out, the thread's reply count and page count (`pages/Forum/Threads/Show.tsx`) should leave the reply out until Jev passes it, and the author should see their reply on the page.

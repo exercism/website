@@ -14,7 +14,9 @@ class Forum::Post < ApplicationRecord
   # Leaving it out stops every query from loading it, and it is as large as the post.
   self.ignored_columns += %w[search_vector]
 
-  belongs_to :thread, class_name: "Forum::Thread", counter_cache: :posts_count
+  # The thread's posts_count is the number of posts everyone sees, so
+  # Forum::Thread::UpdateCounts keeps it, and a counter cache would count every post.
+  belongs_to :thread, class_name: "Forum::Thread"
   belongs_to :user
   belongs_to :reply_to_post, class_name: "Forum::Post", optional: true
 
@@ -50,12 +52,15 @@ class Forum::Post < ApplicationRecord
 
   # The SQL for a post that others see as normal: Jev or a moderator has cleared
   # it (or it needs no check), and its author is neither in purgatory nor disabled.
-  def self.shown_to_others_sql
-    sanitize_sql_array([
-                         "forum_posts.moderation_status IN (?) AND NOT EXISTS (SELECT 1 FROM users WHERE users.id = forum_posts.user_id AND users.moderation_status IN (?))", # rubocop:disable Layout/LineLength
-                         Moderatable::VISIBLE_STATUSES.map { |status| moderation_statuses[status] },
-                         User.moderation_statuses.values_at("purgatory", "disabled")
-                       ])
+  # A query that names forum_posts differently, such as "replies", passes the name.
+  def self.shown_to_others_sql(posts = "forum_posts")
+    visible = Moderatable::VISIBLE_STATUSES.map { |status| moderation_statuses[status] }
+    restricted = User.moderation_statuses.values_at("purgatory", "disabled")
+    sanitize_sql_array([<<~SQL.squish, visible, restricted])
+      #{posts}.moderation_status IN (?) AND NOT EXISTS (
+        SELECT 1 FROM users WHERE users.id = #{posts}.user_id AND users.moderation_status IN (?)
+      )
+    SQL
   end
 
   # The SQL for Forum::Post.listed_for, which unread counts use too, so that they
@@ -166,17 +171,28 @@ class Forum::Post < ApplicationRecord
   def moderation_context = I18n.t("moderation.contexts.forum_post", title: thread.title)
   def moderation_replying_to = reply_to_post&.content_markdown
 
-  # Hiding or showing a post can change the thread's last poster and participants. A moderator
-  # rejecting a post deletes it, as Delete does.
+  # Hiding or showing a post can change whether its thread is listed, and the
+  # thread's counts, last poster and participants. A moderator rejecting a post
+  # deletes it, as Delete does.
   def moderation_status_changed!
     return Forum::Post::Delete.(self, actor: moderation_actor) if moderation_rejected?
 
-    thread.update_posters_later
+    Forum::Thread::UpdateVisibility.(thread)
+    Forum::Thread::UpdateCounts.(thread)
   end
 
-  # A disabled author's posts show as deleted, so their threads' counts are worked
-  # out again, as when a post is deleted. Enabling them again brings the counts back.
-  def self.moderation_author_status_changed!(user)
+  # An author in purgatory or disabled holds back their threads, and their
+  # replies stop keeping others' threads listed, so going into or out of either
+  # state changes the threads they started or replied to. A disabled author's
+  # posts show as deleted, so their threads' counts are worked out again, as
+  # when a post is deleted. Enabling them again brings the counts back.
+  def self.moderation_author_status_changed!(user, from:)
+    statuses = [from.to_s, user.moderation_status.to_s]
+    return unless statuses.intersect?(%w[purgatory disabled])
+
+    Forum::Thread::UpdateVisibilities.(Forum::Thread.started_or_replied_to_by(user))
+    return unless statuses.include?("disabled")
+
     Forum::Thread.where(id: where(user_id: user.id).select(:thread_id)).find_each do |thread|
       Forum::Thread::UpdateCounts.defer(thread)
     end

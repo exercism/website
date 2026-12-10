@@ -5,6 +5,10 @@ FactoryBot.define do
     user { create :user }
     title { "How do I solve this exercise?" }
     last_posted_at { Time.current }
+
+    # The commands keep a thread's visibility and posts_count as its posts and
+    # their authors change, and these factories write them directly.
+    after(:create) { |thread| Forum::Thread::UpdateVisibility.(thread) }
   end
 
   factory :forum_post, class: "Forum::Post" do
@@ -15,7 +19,12 @@ FactoryBot.define do
     moderation_status { :skipped }
 
     after(:create) do |post|
-      post.thread.update_column(:last_post_number, [post.thread.last_post_number, post.number].max)
+      thread = post.thread
+      thread.update_columns(
+        last_post_number: [thread.last_post_number, post.number].max,
+        posts_count: Forum::Post.listed_for(nil).where(thread_id: thread.id).count
+      )
+      Forum::Thread::UpdateVisibility.(thread)
     end
   end
 

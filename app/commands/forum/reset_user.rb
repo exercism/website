@@ -12,7 +12,9 @@ class Forum::ResetUser
   def call
     delete_held_posts!
     remove_likes!
+    involved_threads = Forum::Thread.started_or_replied_to_by(user).ids
     move_content_to_ghost!
+    update_visibility!(involved_threads)
     update_participants!
     delete_personal_records!
   end
@@ -49,6 +51,12 @@ class Forum::ResetUser
     Forum::Thread.where(resolution_marked_by_id: user.id).update_all(resolution_marked_by_id: User::GHOST_USER_ID)
     Forum::Post.where(user_id: user.id).update_all(user_id: User::GHOST_USER_ID)
     Forum::PostRevision.where(user_id: user.id).update_all(user_id: User::GHOST_USER_ID)
+  end
+
+  # A thread and a reply that are both the ghost user's now have the same
+  # author, so the reply stops keeping the thread listed.
+  def update_visibility!(thread_ids)
+    Forum::Thread::UpdateVisibilities.(Forum::Thread.where(id: thread_ids))
   end
 
   # Their posts are now the ghost user's, so the People columns change.

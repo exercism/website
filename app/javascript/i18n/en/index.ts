@@ -328,6 +328,7 @@ import utilsForumCodeBlocksTs from './utils-forum-code-blocks.ts'
 import utilsForumErrorsTs from './utils-forum-errors.ts'
 import utilsForumMathTs from './utils-forum-math.ts'
 import utilsForumPostQuotesTs from './utils-forum-post-quotes.ts'
+import utilsForumUsersTs from './utils-forum-users.ts'
 
 export default {
   'automation-batch': automationBatch,
@@ -836,4 +837,5 @@ export default {
   'utils/forum/errors.ts': utilsForumErrorsTs,
   'utils/forum/math.ts': utilsForumMathTs,
   'utils/forum/post-quotes.ts': utilsForumPostQuotesTs,
+  'utils/forum/users.ts': utilsForumUsersTs,
 }

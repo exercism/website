@@ -56,6 +56,18 @@ describe('ThreadRow', () => {
     expect(screen.getByTitle('alice')).toBeInTheDocument()
   })
 
+  it('names no starter while others can’t see the opening post', () => {
+    const { container } = render(
+      <ThreadRow
+        thread={thread({ author: null, participants: [user('erik')] })}
+        state={undefined}
+      />
+    )
+
+    expect(container.textContent).not.toContain('Started by')
+    expect(screen.getAllByTitle(/^\w+$/).map((p) => p.title)).toEqual(['erik'])
+  })
+
   it('says what its numbers are', () => {
     const { container } = render(
       <ThreadRow

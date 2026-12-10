@@ -4,12 +4,19 @@ class Forum::Post::Create
   initialize_with :thread, :user, :content_markdown, reply_to_post: nil
 
   def call
-    # Locking the thread gives each post the next number with no clashes.
-    # The lock reloads the thread, so a thread that was locked a moment ago
-    # refuses the reply, and one deleted a moment ago raises RecordNotFound.
-    # Deleting and moving posts lock the thread too, so the post being
-    # replied to is checked under the lock.
-    post = thread.with_lock do
+    post = create_post!
+    after_create(post)
+    post
+  end
+
+  private
+  # Locking the thread gives each post the next number with no clashes.
+  # The lock reloads the thread, so a thread that was locked a moment ago
+  # refuses the reply, and one deleted a moment ago raises RecordNotFound.
+  # Deleting and moving posts lock the thread too, so the post being
+  # replied to is checked under the lock.
+  def create_post!
+    thread.with_lock do
       raise Forum::ThreadLockedError unless thread.accepts_replies_from?(user)
 
       check_reply_to_post!
@@ -21,17 +28,17 @@ class Forum::Post::Create
       thread.update_columns(reputation_awarded: false, last_post_number: number)
       thread.posts.create!(user:, content_markdown:, reply_to_post:, number:)
     end
+  end
 
+  def after_create(post)
     thread.update_posters_later
     Moderation::Moderate.(post)
     post.copy_remote_images_later
     Forum::Thread::UpdateReading.(thread, user, post.number)
     Forum::Thread::AutoWatch.(thread, user)
     Forum::Draft.where(user:, key: Forum::Draft.reply_key(thread)).destroy_all
-    post
   end
 
-  private
   def check_reply_to_post!
     return unless reply_to_post
 

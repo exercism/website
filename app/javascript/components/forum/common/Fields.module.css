@@ -84,6 +84,17 @@
 }
 
 /* A category's icon on a tile in its colour, as on its card but smaller. */
+/* The smaller line above a closed dropdown's label, such as an area's
+   category. */
+.context {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-size: 14px;
+    line-height: 1.3;
+    color: var(--textColor6);
+}
+
 .iconTile {
     flex-shrink: 0;
     display: grid;

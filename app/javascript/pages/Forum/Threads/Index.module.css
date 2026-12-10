@@ -18,6 +18,11 @@
     flex-shrink: 0;
     display: flex;
     flex-wrap: wrap;
+
+    @media (max-width: 959px) {
+        flex-wrap: nowrap;
+    }
+
     align-items: center;
     gap: 12px;
 }
@@ -27,6 +32,21 @@
     min-width: 0;
     font-size: 20px;
     line-height: 1.4;
+
+    /* On a phone or tablet the categories dropdown says what is listed, so
+       the title is only for screen readers, and the eye goes with it. */
+    @media (max-width: 959px) {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+
+        > :not(h1) {
+            display: none;
+        }
+    }
 }
 
 .heading {

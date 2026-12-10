@@ -16,6 +16,9 @@ export interface SelectChoice<V> {
   nested?: boolean
   // What the closed dropdown says, if it isn't the label.
   selectedLabel?: string
+  // A smaller line above the closed dropdown's label, such as an area's
+  // category, so neither is cut short.
+  selectedContext?: string
   // Sets the colour of a category's square. Other choices have no square.
   toneClass?: string
   // A category's icon on a tile in its colour, as on its card, in place of
@@ -70,7 +73,12 @@ function Selected<V>({ option }: { option: SelectChoice<V> }) {
           <span className={`${fields.square} ${option.toneClass}`} />
         )
       )}
-      <div className="track-title">{option.selectedLabel ?? option.label}</div>
+      <div className="track-title">
+        {option.selectedContext && (
+          <span className={fields.context}>{option.selectedContext}</span>
+        )}
+        {option.selectedLabel ?? option.label}
+      </div>
     </>
   )
 }

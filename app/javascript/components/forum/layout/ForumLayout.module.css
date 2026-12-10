@@ -55,6 +55,12 @@
         color: var(--colorPurpleToBrightPurple);
     }
 
+    /* Centred over Start new thread on a phone, and a size smaller. */
+    @media (max-width: 719px) {
+        align-self: center;
+        font-size: 17px;
+    }
+
     &:hover {
         color: var(--colorPurpleToBrightPurple);
     }

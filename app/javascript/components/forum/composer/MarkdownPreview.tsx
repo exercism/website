@@ -1,101 +1,76 @@
-import React, { useEffect, useMemo, useState } from 'react'
+import React, { useEffect, useRef, useState } from 'react'
 import { previewMarkdown } from '@/utils/forum/api'
 import { reportError } from '@/utils/forum/report-error'
 import { useAppTranslation } from '@/i18n/useAppTranslation'
 import { MarkdownContent } from '../post/MarkdownContent'
 import styles from './MarkdownPreview.module.css'
 
-// The server's render waits for a pause in typing, as each one is a request.
-const SERVER_DELAY_MS = 1000
-
-type Renderer = (markdown: string) => string
-
-let rendererModule: Promise<{ renderPreview: Renderer }> | null = null
-
-// The browser's renderer (marked) is its own chunk, loaded with the editor.
-export function loadPreviewRenderer(): Promise<{ renderPreview: Renderer }> {
-  rendererModule ??= import('@/utils/forum/render-preview').catch(
-    (error: unknown) => {
-      rendererModule = null
-      throw error
-    }
-  )
-  return rendererModule
-}
+// Each render is a request, so the preview waits for a pause in typing.
+const DELAY_MS = 500
 
 /**
- * The composer's preview. The browser renders it on every keystroke, so it
- * keeps up with typing. Once the author pauses, the server's render replaces
- * it, so what they see matches the published post exactly: @mentions linked,
- * footnotes, and other sites' images as links.
+ * The composer's preview, rendered by the server (`Forum::Post::RenderMarkdown`)
+ * so that it matches the published post exactly, with @mentions linked. The
+ * last render stays on screen until the next one arrives.
  */
 export function MarkdownPreview({ markdown }: { markdown: string }) {
   const { t } = useAppTranslation(
     'components/forum/composer/MarkdownPreview.tsx'
   )
-  const [render, setRender] = useState<Renderer | null>(null)
-  const [server, setServer] = useState<{ markdown: string; html: string }>()
-  // A failed request (a 429, for example) leaves the browser's render, and
-  // the next edit tries again.
-  const [serverFailed, setServerFailed] = useState(false)
+  const [html, setHtml] = useState('')
+  // A failed request (a 429, for example) leaves the last render, and the
+  // next edit tries again.
+  const [failed, setFailed] = useState(false)
 
+  // Responses can arrive out of order. Numbering the requests lets a slow,
+  // older response be dropped once a newer one has been shown.
+  const lastRequest = useRef(0)
+  const lastShown = useRef(0)
+  // A draft opened in the composer is rendered at once, with no pause.
+  const isFirstRender = useRef(true)
+
+  // Drops any response that arrives after the composer closes.
+  const mounted = useRef(false)
   useEffect(() => {
-    let live = true
-    loadPreviewRenderer()
-      .then(({ renderPreview }) => live && setRender(() => renderPreview))
-      .catch(reportError)
+    mounted.current = true
     return () => {
-      live = false
+      mounted.current = false
     }
   }, [])
 
   useEffect(() => {
+    const delay = isFirstRender.current ? 0 : DELAY_MS
+    isFirstRender.current = false
+
     if (markdown.trim() === '') {
-      setServer(undefined)
-      setServerFailed(false)
+      lastShown.current = ++lastRequest.current
+      setHtml('')
+      setFailed(false)
       return
     }
-    let cancelled = false
+
     const timer = setTimeout(() => {
+      const id = ++lastRequest.current
       previewMarkdown(markdown)
-        .then((html) => {
-          if (!cancelled) {
-            setServer({ markdown, html })
-            setServerFailed(false)
-          }
+        .then((rendered) => {
+          if (!mounted.current || id <= lastShown.current) return
+          lastShown.current = id
+          setHtml(rendered)
+          setFailed(false)
         })
         .catch((error: unknown) => {
           reportError(error)
-          if (!cancelled) {
-            setServerFailed(true)
-          }
+          if (mounted.current && id > lastShown.current) setFailed(true)
         })
-    }, SERVER_DELAY_MS)
-    return () => {
-      cancelled = true
-      clearTimeout(timer)
-    }
+    }, delay)
+    return () => clearTimeout(timer)
   }, [markdown])
-
-  const browserHtml = useMemo(
-    () => (render ? render(markdown) : ''),
-    [render, markdown]
-  )
-
-  // The server's render while it is current, the browser's as the author
-  // types, and the last server render if the browser's can't load.
-  const html =
-    markdown.trim() === ''
-      ? ''
-      : server?.markdown === markdown
-      ? server.html
-      : browserHtml || server?.html || ''
 
   return (
     <div className={styles.preview}>
       {html !== '' ? (
         <MarkdownContent html={html} />
-      ) : serverFailed && !render ? (
+      ) : failed ? (
         <p className={styles.unavailable}>{t('unavailable')}</p>
       ) : (
         <p className={styles.placeholder}>{t('placeholder')}</p>

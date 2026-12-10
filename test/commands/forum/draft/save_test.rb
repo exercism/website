@@ -21,4 +21,16 @@ class Forum::Draft::SaveTest < ActiveSupport::TestCase
 
     assert_nil draft.category
   end
+
+  test "keeps only a user's most recently saved drafts" do
+    user = create :user
+    other = create :forum_draft, key: "reply-1"
+    oldest = create :forum_draft, user:, key: "reply-1", updated_at: 2.days.ago
+    kept = (2..Forum::Draft::MAX_PER_USER).map { |id| create :forum_draft, user:, key: "reply-#{id}", updated_at: 1.day.ago }
+
+    newest = Forum::Draft::Save.(user, "new-thread", { content_markdown: "Hi" })
+
+    assert_equal [*kept, newest, other].map(&:id).sort, Forum::Draft.pluck(:id).sort
+    refute Forum::Draft.exists?(oldest.id)
+  end
 end

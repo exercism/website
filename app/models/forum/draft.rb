@@ -6,6 +6,7 @@ class Forum::Draft < ApplicationRecord
 
   KEY_FORMAT = /\A(new-thread|reply-\d+)\z/
   MAX_CONTENT_LENGTH = 100_000
+  MAX_PER_USER = 50
 
   validates :key, format: { with: KEY_FORMAT }
   validates :title, length: { maximum: 255 }

@@ -69,6 +69,8 @@ export function Post({ post, thread, viewerState, replyToHandle }: PostProps) {
     ['flagged', 'author_in_purgatory', 'reported'].includes(
       post.moderation.state
     )
+  // Others still see a reported post as normal, so it keeps its actions.
+  const hasActions = !isFlagged || post.moderation?.state === 'reported'
   // Its author sees a post others can't see yet faded, so it doesn't look
   // published.
   const isFaded =
@@ -196,7 +198,7 @@ export function Post({ post, thread, viewerState, replyToHandle }: PostProps) {
           <PostEditedNote post={post} />
           {/* A flagged post has no actions. Moderators decide on it in its
               band. */}
-          {!isFlagged && (
+          {hasActions && (
             <PostActions
               answerUnmarked={answerChanged && !isResolution}
               post={post}

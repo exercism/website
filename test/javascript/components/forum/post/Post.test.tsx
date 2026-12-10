@@ -44,7 +44,7 @@ jest.mock('react-hot-toast', () => ({
   default: { error: jest.fn(), success: jest.fn() },
 }))
 jest.mock('@/components/forum/post/PostActions', () => ({
-  PostActions: () => null,
+  PostActions: () => <div data-testid="post-actions" />,
 }))
 jest.mock('@/components/forum/post/PostEditedNote', () => ({
   PostEditedNote: () => null,
@@ -322,6 +322,7 @@ describe('A post that others do not see as normal', () => {
     )
 
     expect(screen.getByText('This post needs checking')).toBeInTheDocument()
+    expect(screen.queryByTestId('post-actions')).not.toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Approve' })).toBeInTheDocument()
     await userEvent.click(screen.getByRole('button', { name: 'Delete' }))
     expect(decideOnReportedPost).not.toHaveBeenCalled()
@@ -423,6 +424,7 @@ describe('A post that others do not see as normal', () => {
     expect(
       screen.getByRole('button', { name: 'Disable user' })
     ).toBeInTheDocument()
+    expect(screen.getByTestId('post-actions')).toBeInTheDocument()
 
     await userEvent.click(screen.getByRole('button', { name: 'Approve' }))
 

@@ -1,7 +1,7 @@
 class API::Moderation::BlockedDomainsController < API::Moderation::BaseController
   def create
     block_domain = User::BlockDomain::Create.(params[:domain])
-    render_message "#{block_domain.domain} is now blocked."
+    render_message I18n.t("moderation.messages.domain_blocked", domain: block_domain.domain)
   rescue User::BlockDomain::Create::InvalidDomain => e
     render_400(:moderation_invalid_domain, message: e.message)
   end
@@ -11,6 +11,6 @@ class API::Moderation::BlockedDomainsController < API::Moderation::BaseControlle
     return render_404(:moderation_domain_not_blocked) unless block_domain
 
     block_domain.destroy!
-    render_message "#{block_domain.domain} is no longer blocked."
+    render_message I18n.t("moderation.messages.domain_unblocked", domain: block_domain.domain)
   end
 end

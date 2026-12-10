@@ -103,7 +103,7 @@ class Moderation::ReviewPostsControllerTest < ActionDispatch::IntegrationTest
     get moderation_review_posts_path
 
     listed = inertia.props[:posts].sole
-    assert_equal ["Forum post", "Forum post in \"Help with Bob\"", "Rude reply"], listed.values_at(:label, :context, :content)
+    assert_equal ["Forum post", "Forum post in “Help with Bob”", "Rude reply"], listed.values_at(:label, :context, :content)
     assert_equal "https://test.exercism.org/forum/t/#{thread.slug}/#{thread.id}/2", listed[:links][:context]
   end
 end

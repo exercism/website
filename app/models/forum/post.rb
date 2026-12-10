@@ -5,7 +5,7 @@ class Forum::Post < ApplicationRecord
   PER_PAGE = 20
   MAX_LENGTH = 100_000
 
-  self.moderation_label = "Forum post"
+  self.moderation_label_key = :forum_post
 
   # While Jev checks an untrusted author's post, only its author and moderators see it.
   AWAITING_CHECK_STATUSES = %i[unclassified unchecked_presume_unsafe].freeze
@@ -157,7 +157,7 @@ class Forum::Post < ApplicationRecord
   def moderation_type = number == 1 ? :forum_thread : :forum_reply
   def moderation_url = Exercism::Routes.forum_thread_post_url(thread.slug, thread, number)
   def moderation_thread_title = thread.title
-  def moderation_context = "Forum post in \"#{thread.title}\""
+  def moderation_context = I18n.t("moderation.contexts.forum_post", title: thread.title)
   def moderation_replying_to = reply_to_post&.content_markdown
 
   # Hiding or showing a post can change the thread's last poster and participants. A moderator

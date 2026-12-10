@@ -1,6 +1,7 @@
 import React from 'react'
 import { PostDialog } from '@/components/forum/common/PostDialog'
 import { CheckIcon, TrashLinesIcon } from '@/components/forum/icons'
+import { useAppTranslation } from '@/i18n/useAppTranslation'
 import deleteStyles from '../forum/post/DeletePostModal.module.css'
 
 // What a moderator is asked before an action, in the forum's dialog
@@ -20,6 +21,7 @@ export function ConfirmDialog({
   confirmation: Confirmation | null
   onClose: () => void
 }): JSX.Element {
+  const { t } = useAppTranslation('components/moderation/ConfirmDialog.tsx')
   const isRed = confirmation?.tone === 'red'
 
   return (
@@ -29,7 +31,7 @@ export function ConfirmDialog({
       tone={confirmation?.tone ?? 'red'}
       title={confirmation?.title ?? ''}
       description={confirmation?.description ?? ''}
-      cancelLabel="Cancel"
+      cancelLabel={t('cancel')}
       onClose={onClose}
       button={
         <button

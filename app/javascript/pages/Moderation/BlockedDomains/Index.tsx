@@ -1,4 +1,5 @@
 import React, { useState } from 'react'
+import { useAppTranslation } from '@/i18n/useAppTranslation'
 import { PageHead, type PageMeta } from '@/inertia/PageHead'
 import { ModerationLayout } from '@/components/moderation/ModerationLayout'
 import { LocalTime } from '@/inertia/BrowserOnly'
@@ -16,20 +17,19 @@ type Props = {
 }
 
 export default function Index({ domains, links, meta }: Props): JSX.Element {
+  const { t } = useAppTranslation('pages/Moderation/BlockedDomains/Index.tsx')
+
   return (
     <>
       <PageHead meta={meta} />
-      <h1>Blocked domains</h1>
+      <h1>{t('heading')}</h1>
 
-      <p className="mb-24">
-        Users with an email on one of these domains can&apos;t sign in or
-        donate.
-      </p>
+      <p className="mb-24">{t('intro')}</p>
 
       <BlockDomainForm url={links.block} />
 
       {domains.length === 0 ? (
-        <div className="c-admin-empty">No domains are blocked.</div>
+        <div className="c-admin-empty">{t('empty')}</div>
       ) : (
         <BlockedDomainsTable domains={domains} />
       )}
@@ -40,6 +40,7 @@ export default function Index({ domains, links, meta }: Props): JSX.Element {
 Index.layout = ModerationLayout
 
 function BlockDomainForm({ url }: { url: string }): JSX.Element {
+  const { t } = useAppTranslation('pages/Moderation/BlockedDomains/Index.tsx')
   const { isRunning, run } = useModerationAction()
   const [domain, setDomain] = useState('')
 
@@ -52,16 +53,16 @@ function BlockDomainForm({ url }: { url: string }): JSX.Element {
 
   return (
     <section className="c-admin-block-domain mb-32">
-      <h2>Block a domain</h2>
+      <h2>{t('blockForm.heading')}</h2>
       <form onSubmit={handleSubmit}>
         <div className="field">
-          <label htmlFor="block_domain_domain">Domain</label>
+          <label htmlFor="block_domain_domain">{t('blockForm.domain')}</label>
           <input
             type="text"
             id="block_domain_domain"
             value={domain}
             onChange={(event) => setDomain(event.target.value)}
-            placeholder="example.com"
+            placeholder={t('blockForm.placeholder')}
             required
             autoComplete="off"
             spellCheck={false}
@@ -72,7 +73,7 @@ function BlockDomainForm({ url }: { url: string }): JSX.Element {
           className="btn-primary btn-m"
           disabled={isRunning}
         >
-          Block
+          {t('blockForm.submit')}
         </button>
       </form>
     </section>
@@ -84,6 +85,7 @@ function BlockedDomainsTable({
 }: {
   domains: BlockedDomain[]
 }): JSX.Element {
+  const { t } = useAppTranslation('pages/Moderation/BlockedDomains/Index.tsx')
   const { isRunning, run } = useModerationAction()
   const [confirmation, setConfirmation] = useState<Confirmation | null>(null)
 
@@ -92,8 +94,8 @@ function BlockedDomainsTable({
       <table className="c-admin-table c-admin-blocked-domains">
         <thead>
           <tr>
-            <th>Domain</th>
-            <th>Blocked on</th>
+            <th>{t('table.domain')}</th>
+            <th>{t('table.blockedOn')}</th>
             <th></th>
           </tr>
         </thead>
@@ -111,17 +113,18 @@ function BlockedDomainsTable({
                   disabled={isRunning}
                   onClick={() =>
                     setConfirmation({
-                      title: `Stop blocking ${blockedDomain.domain}?`,
-                      description:
-                        'Users with an email on this domain will be able to sign in and donate again.',
-                      confirmLabel: 'Stop blocking',
+                      title: t('unblock.title', {
+                        domain: blockedDomain.domain,
+                      }),
+                      description: t('unblock.description'),
+                      confirmLabel: t('unblock.confirm'),
                       tone: 'red',
                       onConfirm: () =>
                         run(blockedDomain.links.remove, { method: 'DELETE' }),
                     })
                   }
                 >
-                  Remove
+                  {t('table.remove')}
                 </button>
               </td>
             </tr>

@@ -92,8 +92,14 @@ class Moderation::CheckContent
   def flag_result = Moderation::Flag.(content, author, jev_result, record:, context: description)
 
   # What moderators see the content called, such as "Mentoring post to bob on Ruby: Two Fer".
+  # A mentor's first reply has no record to describe it later, so we save the description
+  # in English, whichever language its author uses.
   memoize
-  def description = record ? record.moderation_context : in_reply_to.moderation_reply_context
+  def description
+    I18n.with_locale(I18n.default_locale) do
+      record ? record.moderation_context : in_reply_to.moderation_reply_context
+    end
+  end
 
   # A mentor's first reply is checked before it exists, so it replies to the student's request.
   def type = record ? record.moderation_type : :mentoring_first_reply

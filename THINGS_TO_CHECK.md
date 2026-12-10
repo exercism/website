@@ -266,3 +266,10 @@ The forum's PRs are merged into this branch. Each one adds what needs checking b
 - On the Review posts page (`components/moderation/PostCard.tsx`), click Reject on a flagged opening post: the modal says the thread and its replies will stay when someone else has replied, and that the whole thread will be deleted when nobody has. Check the thread afterwards.
 - Delete thread in the Moderator Controls panel (`thread/ModeratorControls.tsx`, `thread/DeleteThreadButton.tsx`) still deletes the whole thread with its replies.
 - In the Moderator Controls panel's Posts section, Move posts has no hint text under it.
+
+## Moderation pages in other languages
+
+- Switch the site to another language (for example German) and open Review posts, Users to check, Users and Blocked domains (`pages/Moderation/*/Index.tsx`, `components/moderation/*`). Until translations arrive the text stays English, and nothing should show a raw key such as `rejectConsequence.hidden`.
+- On Review posts, check the queue stepper, the "Posted ..., flagged ..." line, the reasons list with a reporter's history (`components/moderation/Reason.tsx`), and the three confirmation dialogs (`ConfirmDialog.tsx`).
+- On Users to check, check the "In purgatory, 3 days ago" status (`UserCard.tsx`), the stats row, "N other recent posts" and the moderation history lines.
+- Approve, reject, disable, block and unblock something: the message that appears at the top comes from `config/locales/moderation/en.yml`, and so do each post's label and context line ("Mentoring post to bob on Ruby: Two Fer", `Forum post in “title”`).

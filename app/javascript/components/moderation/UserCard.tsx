@@ -1,17 +1,20 @@
 import React, { useState } from 'react'
+import { Trans } from 'react-i18next'
 import { UserAvatar } from '@/components/user-identity/UserAvatar'
 import { LocalTime } from '@/inertia/BrowserOnly'
+import { useAppTranslation } from '@/i18n/useAppTranslation'
+import { formatNumber } from '@/utils/format-number'
 import { useModerationAction } from '@/hooks/moderation/use-moderation-action'
 import { ActionButton } from './ActionButton'
 import { ConfirmDialog, type Confirmation } from './ConfirmDialog'
 import { ContextLink } from './ContextLink'
 import { Reason } from './Reason'
-import { pluralize, trustLevelLabel } from './copy'
 import type { ReviewItem, UserToCheck } from './types'
 
 // One user who waits for a moderator's decision. A flagged user's card is
 // about one review item, which the moderator can dismiss.
 export function UserCard({ user }: { user: UserToCheck }): JSX.Element {
+  const { t } = useAppTranslation('components/moderation/UserCard.tsx')
   const { isRunning, run } = useModerationAction()
   const [confirmation, setConfirmation] = useState<Confirmation | null>(null)
   const { handle, links } = user
@@ -30,23 +33,36 @@ export function UserCard({ user }: { user: UserToCheck }): JSX.Element {
         <span
           className={`status --${user.isInPurgatory ? 'purgatory' : 'flagged'}`}
         >
-          {user.isInPurgatory ? 'In purgatory' : 'Flagged'}
           {user.since ? (
-            <>
-              , <LocalTime dateTime={user.since} format="fromNow" />
-            </>
-          ) : null}
+            <Trans
+              i18nKey={user.isInPurgatory ? 'inPurgatorySince' : 'flaggedSince'}
+              ns="components/moderation/UserCard.tsx"
+              components={{
+                since: <LocalTime dateTime={user.since} format="fromNow" />,
+              }}
+            />
+          ) : user.isInPurgatory ? (
+            t('inPurgatory')
+          ) : (
+            t('flagged')
+          )}
         </span>
       </header>
 
       <dl className="stats">
         <Stat
-          label="Joined"
+          label={t('stats.joined')}
           value={<LocalTime dateTime={user.joinedAt} format="monthYear" />}
         />
-        <Stat label="Trust" value={trustLevelLabel(user.trustLevel)} />
-        <Stat label="Reputation" value={user.reputation.toLocaleString('en')} />
-        <Stat label="Posts" value={posts.toLocaleString('en')} />
+        <Stat
+          label={t('stats.trust')}
+          value={t(`trustLevels.${user.trustLevel}`)}
+        />
+        <Stat
+          label={t('stats.reputation')}
+          value={formatNumber(user.reputation)}
+        />
+        <Stat label={t('stats.posts')} value={formatNumber(posts)} />
       </dl>
 
       {user.reasons.map((item) => (
@@ -56,7 +72,10 @@ export function UserCard({ user }: { user: UserToCheck }): JSX.Element {
       {user.recentContent.length > 0 ? (
         <details className="more">
           <summary>
-            {pluralize(user.recentContent.length, 'other recent post')}
+            {t('otherRecentPosts', {
+              count: user.recentContent.length,
+              formattedCount: formatNumber(user.recentContent.length),
+            })}
           </summary>
           <ul className="recent">
             {user.recentContent.map((content, index) => (
@@ -79,12 +98,23 @@ export function UserCard({ user }: { user: UserToCheck }): JSX.Element {
 
       {user.actions.length > 0 ? (
         <details className="more">
-          <summary>Moderation history</summary>
+          <summary>{t('moderationHistory')}</summary>
           <ul className="history">
             {user.actions.map((action) => (
               <li key={action.id}>
-                <LocalTime dateTime={action.createdAt} format="date" />:{' '}
-                {action.description} by {action.actorHandle}
+                <Trans
+                  i18nKey="historyEntry"
+                  ns="components/moderation/UserCard.tsx"
+                  values={{
+                    description: action.description,
+                    actor: action.actorHandle,
+                  }}
+                  components={{
+                    date: (
+                      <LocalTime dateTime={action.createdAt} format="date" />
+                    ),
+                  }}
+                />
               </li>
             ))}
           </ul>
@@ -93,27 +123,26 @@ export function UserCard({ user }: { user: UserToCheck }): JSX.Element {
 
       <footer>
         <ActionButton
-          label="Permanently Approve User"
+          label={t('approve.label')}
           disabled={isRunning}
           onClick={() =>
             setConfirmation({
-              title: `Approve ${handle}?`,
-              description: "They won't be checked again.",
-              confirmLabel: 'Permanently Approve User',
+              title: t('approve.title', { handle }),
+              description: t('approve.description'),
+              confirmLabel: t('approve.label'),
               tone: 'purple',
               onConfirm: () => run(links.approve),
             })
           }
         />
         <ActionButton
-          label="Disable User"
+          label={t('disable.label')}
           disabled={isRunning}
           onClick={() =>
             setConfirmation({
-              title: `Disable ${handle}?`,
-              description:
-                "They won't be able to sign in, and everything they wrote will be hidden.",
-              confirmLabel: 'Disable User',
+              title: t('disable.title', { handle }),
+              description: t('disable.description'),
+              confirmLabel: t('disable.label'),
               tone: 'red',
               onConfirm: () => run(links.disable),
             })
@@ -121,7 +150,7 @@ export function UserCard({ user }: { user: UserToCheck }): JSX.Element {
         />
         {links.dismiss ? (
           <ActionButton
-            label="Dismiss Flag"
+            label={t('dismiss')}
             disabled={isRunning}
             onClick={() => run(links.dismiss as string)}
           />
@@ -152,24 +181,34 @@ function Stat({
 
 // What got the user here: the reason, then what the content was and its text.
 function FlaggedText({ item }: { item: ReviewItem }): JSX.Element {
+  const { t } = useAppTranslation('components/moderation/UserCard.tsx')
+
   return (
     <section className="trigger">
-      <h3>What triggered the review</h3>
+      <h3>{t('whatTriggeredTheReview')}</h3>
       <ul className="reasons">
         <Reason item={item} />
       </ul>
       <div className="what">
         <span className="context">
-          {item.context ?? 'Something they wrote'}
+          {item.context ?? t('somethingTheyWrote')}
         </span>
         <span className="meta">
           {item.record ? (
             // One span, to keep the gaps of the .meta flex row out of the text
             <span>
-              Posted <LocalTime dateTime={item.record.postedAt} format="date" />
+              <Trans
+                i18nKey="posted"
+                ns="components/moderation/UserCard.tsx"
+                components={{
+                  date: (
+                    <LocalTime dateTime={item.record.postedAt} format="date" />
+                  ),
+                }}
+              />
             </span>
           ) : (
-            'Blocked from sending by our classifier.'
+            t('blockedByClassifier')
           )}
         </span>
         <ContextLink url={item.record?.url ?? null} />

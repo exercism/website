@@ -225,7 +225,12 @@ import componentsModalsUploadVideo from './components-modals-upload-video'
 import componentsModalsUploadVideoElements from './components-modals-upload-video-elements'
 import componentsModalsWelcomeModal from './components-modals-welcome-modal'
 import componentsModalsWelcomeToInsidersModalTsx from './components-modals-WelcomeToInsidersModal.tsx'
+import componentsModerationConfirmDialogTsx from './components-moderation-ConfirmDialog.tsx'
+import componentsModerationContextLinkTsx from './components-moderation-ContextLink.tsx'
 import componentsModerationPostCardTsx from './components-moderation-PostCard.tsx'
+import componentsModerationQueueTsx from './components-moderation-Queue.tsx'
+import componentsModerationReasonTsx from './components-moderation-Reason.tsx'
+import componentsModerationUserCardTsx from './components-moderation-UserCard.tsx'
 import componentsNotifications from './components-notifications-'
 import componentsNotificationsNotificationsList from './components-notifications-notifications-list'
 import componentsPerks from './components-perks'
@@ -310,6 +315,10 @@ import hooksForumUseWatchThreadTs from './hooks-forum-use-watch-thread.ts'
 import pagesForumPostsNewTsx from './pages-Forum-Posts-New.tsx'
 import pagesForumThreadsIndexTsx from './pages-Forum-Threads-Index.tsx'
 import pagesForumThreadsNewTsx from './pages-Forum-Threads-New.tsx'
+import pagesModerationBlockedDomainsIndexTsx from './pages-Moderation-BlockedDomains-Index.tsx'
+import pagesModerationReviewPostsIndexTsx from './pages-Moderation-ReviewPosts-Index.tsx'
+import pagesModerationReviewUsersIndexTsx from './pages-Moderation-ReviewUsers-Index.tsx'
+import pagesModerationUsersIndexTsx from './pages-Moderation-Users-Index.tsx'
 import sessionBatch1 from './session-batch-1'
 import sessionBatch2 from './session-batch-2'
 import sessionBatch3 from './session-batch-3'
@@ -681,7 +690,13 @@ export default {
   'components/modals/welcome-modal': componentsModalsWelcomeModal,
   'components/modals/WelcomeToInsidersModal.tsx':
     componentsModalsWelcomeToInsidersModalTsx,
+  'components/moderation/ConfirmDialog.tsx':
+    componentsModerationConfirmDialogTsx,
+  'components/moderation/ContextLink.tsx': componentsModerationContextLinkTsx,
   'components/moderation/PostCard.tsx': componentsModerationPostCardTsx,
+  'components/moderation/Queue.tsx': componentsModerationQueueTsx,
+  'components/moderation/Reason.tsx': componentsModerationReasonTsx,
+  'components/moderation/UserCard.tsx': componentsModerationUserCardTsx,
   'components/notifications/': componentsNotifications,
   'components/notifications/notifications-list':
     componentsNotificationsNotificationsList,
@@ -807,6 +822,11 @@ export default {
   'pages/Forum/Posts/New.tsx': pagesForumPostsNewTsx,
   'pages/Forum/Threads/Index.tsx': pagesForumThreadsIndexTsx,
   'pages/Forum/Threads/New.tsx': pagesForumThreadsNewTsx,
+  'pages/Moderation/BlockedDomains/Index.tsx':
+    pagesModerationBlockedDomainsIndexTsx,
+  'pages/Moderation/ReviewPosts/Index.tsx': pagesModerationReviewPostsIndexTsx,
+  'pages/Moderation/ReviewUsers/Index.tsx': pagesModerationReviewUsersIndexTsx,
+  'pages/Moderation/Users/Index.tsx': pagesModerationUsersIndexTsx,
   'session-batch-1': sessionBatch1,
   'session-batch-2': sessionBatch2,
   'session-batch-3': sessionBatch3,

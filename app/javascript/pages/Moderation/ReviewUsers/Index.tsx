@@ -1,4 +1,5 @@
 import React from 'react'
+import { useAppTranslation } from '@/i18n/useAppTranslation'
 import { PageHead, type PageMeta } from '@/inertia/PageHead'
 import { ModerationLayout } from '@/components/moderation/ModerationLayout'
 import { Queue } from '@/components/moderation/Queue'
@@ -11,24 +12,19 @@ type Props = {
 }
 
 export default function Index({ users, meta }: Props): JSX.Element {
+  const { t } = useAppTranslation('pages/Moderation/ReviewUsers/Index.tsx')
   const queue = [...users.inPurgatory, ...users.flagged]
 
   return (
     <>
       <PageHead meta={meta} />
-      <h1>Users to check</h1>
-      <p className="intro">
-        These users were flagged by our classifier or reported. A user in
-        purgatory has everything they wrote shown to others as pending until you
-        decide. Approve them if they&apos;re genuine, or disable them if
-        they&apos;re spamming or abusive.
-      </p>
+      <h1>{t('heading')}</h1>
+      <p className="intro">{t('intro')}</p>
 
       <Queue
         items={queue}
         itemKey={(user) => user.links.dismiss ?? user.handle}
         noun="user"
-        emptyText="Nobody needs checking."
       >
         {(user) => <UserCard user={user} />}
       </Queue>

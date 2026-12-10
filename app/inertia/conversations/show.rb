@@ -18,9 +18,7 @@ class Inertia::Conversations::Show < Inertia::Conversations::Page
       **super,
       conversation: computed { serialize_conversation },
       messages: computed { SerializeConversationMessages.(opening_messages, user) },
-      has_earlier_messages: computed do
-        opening_messages.any? && conversation.messages.where("id < ?", opening_messages.first.id).exists?
-      end,
+      has_earlier_messages: computed { earlier_messages? },
       last_read_message_id:,
       viewer_handle: user.handle
     }
@@ -49,6 +47,10 @@ class Inertia::Conversations::Show < Inertia::Conversations::Page
 
   memoize
   def opening_messages = Conversation::RetrieveOpeningMessages.(conversation, user, last_read_message_id)
+
+  def earlier_messages?
+    opening_messages.any? && conversation.messages.where("id < ?", opening_messages.first.id).exists?
+  end
 
   # Who started the conversation, and when: the first message there is.
   def starter

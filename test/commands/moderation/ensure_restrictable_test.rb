@@ -17,6 +17,12 @@ class Moderation::EnsureRestrictableTest < ActiveSupport::TestCase
     assert_raises(User::CannotBeRestrictedError) { Moderation::EnsureRestrictable.(system_user, create(:user)) }
   end
 
+  test "refuses the ghost user" do
+    ghost = create :user, :ghost
+
+    assert_raises(User::CannotBeRestrictedError) { Moderation::EnsureRestrictable.(ghost, create(:user)) }
+  end
+
   test "refuses restricting yourself" do
     user = create :user
 

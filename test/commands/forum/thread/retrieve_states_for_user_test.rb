@@ -56,4 +56,14 @@ class Forum::Thread::RetrieveStatesForUserTest < ActiveSupport::TestCase
     assert_equal 1, Forum::Thread::RetrieveStatesForUser.(member, [thread.id]).dig(thread.id, :unread_count)
     assert_equal 2, Forum::Thread::RetrieveStatesForUser.(moderator, [thread.id]).dig(thread.id, :unread_count)
   end
+
+  test "gives a moderator no unread count for a thread whose only unread post was deleted" do
+    moderator = create :user, roles: [:moderator]
+    thread = create :forum_thread
+    create(:forum_post, thread:)
+    create :forum_post, thread:, deleted_at: Time.current
+    create(:forum_thread_reading, user: moderator, thread:, last_read_post_number: 1)
+
+    assert_equal 0, Forum::Thread::RetrieveStatesForUser.(moderator, [thread.id]).dig(thread.id, :unread_count)
+  end
 end

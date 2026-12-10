@@ -384,3 +384,9 @@ The forum's PRs are merged into this branch. Each one adds what needs checking b
 - As an untrusted user, reply to a thread that `check-student` has read to the end. As `check-student`, the thread should not show as unread while Jev checks the reply. As `check-moderator`, having read the thread to the end, it should show as unread with a marker of 1, and clicking the row (`components/forum/threads/ThreadRow.tsx`) should open at the reply.
 - As the untrusted author, the thread should not show as unread after posting the reply.
 - Search for `in:unseen` on `/forum/search` (`pages/Forum/Search/Index.tsx`) as `check-student` and check the results match the Unread list.
+
+## Moderators' unread counts, posts to check and flagged threads
+
+- As `check-moderator`, open `/forum` (`pages/Forum/Threads/Index.tsx`). The unread numbers on the category cards (`components/forum/threads/CategoryCard.tsx`), the Unread tab and each row's marker (`components/forum/threads/ThreadStateMarker.tsx`) should look as before. A thread read to the end whose last post was then deleted now shows in the moderator's Unread list, with no number on its marker.
+- As `check-moderator`, open a thread with a flagged post, a post by an author in purgatory and a reported post. The box beside the thread (`ModeratorControls`) should count all three, and the amber bands (`components/forum/post/PostModerationNote.tsx`) should match.
+- Flag the opening post of a thread with no replies from others. Signed out and as `check-student`, its URL should now be a 404 (this replaces the "its URL still opens" check under "Thread visibility flag and post counts"). Its author and `check-moderator` should still open it, and once someone else's reply is shown as normal, everyone should open it, with the opening post as "This post has been hidden while it gets checked by moderators." (`components/forum/post/HiddenPostPlaceholder.tsx`).

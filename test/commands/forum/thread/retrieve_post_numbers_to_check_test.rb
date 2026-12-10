@@ -46,4 +46,12 @@ class Forum::Thread::RetrievePostNumbersToCheckTest < ActiveSupport::TestCase
 
     assert_empty Forum::Thread::RetrievePostNumbersToCheck.(thread)
   end
+
+  test "finds a flagged post by a disabled author" do
+    thread = create :forum_thread
+    create(:forum_post, thread:)
+    flagged = create :forum_post, thread:, moderation_status: :flagged, user: create(:user, moderation_status: :disabled)
+
+    assert_equal [flagged.number], Forum::Thread::RetrievePostNumbersToCheck.(thread)
+  end
 end

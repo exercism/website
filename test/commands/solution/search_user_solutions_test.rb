@@ -30,6 +30,34 @@ class Solution::SearchUserSolutionsTest < ActiveSupport::TestCase
     assert_equal [ruby_bob_solution, js_bob_solution], Solution::SearchUserSolutions.(user, criteria: "bo")
     assert_equal [ruby_bob_solution], Solution::SearchUserSolutions.(user, criteria: "ru bo")
     assert_equal [ruby_food_solution], Solution::SearchUserSolutions.(user, criteria: "r ch fo")
+    assert_equal [ruby_food_solution], Solution::SearchUserSolutions.(user, criteria: "FOOD")
+  end
+
+  test "filter: criteria matches translated exercise titles" do
+    user = create :user
+    track = create :track, title: "Ruby"
+    prime_factors = create(:practice_exercise, title: "Prime Factors", slug: "prime-factors", track:)
+    leap = create(:practice_exercise, title: "Leap", slug: "leap", track:)
+    prime_factors_solution = create :practice_solution, user:, exercise: prime_factors, num_stars: 2
+    leap_solution = create :practice_solution, user:, exercise: leap, num_stars: 1
+
+    with_published_translations({}) do
+      publish_translated_metadata!(:hu, track.translation_metadata_repo_name, {
+        "exercise:prime-factors:name" => "Prímtényezők",
+        "exercise:leap:name" => "Szökőév"
+      })
+
+      I18n.with_locale(:hu) do
+        assert_equal [prime_factors_solution], Solution::SearchUserSolutions.(user, criteria: "tényező")
+        assert_equal [prime_factors_solution], Solution::SearchUserSolutions.(user, criteria: "PRÍM")
+        assert_equal [prime_factors_solution], Solution::SearchUserSolutions.(user, criteria: "factor")
+        assert_equal [leap_solution], Solution::SearchUserSolutions.(user, criteria: "szökő ruby")
+        assert_equal [prime_factors_solution, leap_solution], Solution::SearchUserSolutions.(user, criteria: "ruby")
+        assert_empty Solution::SearchUserSolutions.(user, criteria: "tényező leap")
+      end
+
+      assert_empty Solution::SearchUserSolutions.(user, criteria: "tényező")
+    end
   end
 
   test "filter: track_slug" do

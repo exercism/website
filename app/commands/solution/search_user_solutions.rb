@@ -45,14 +45,18 @@ class Solution::SearchUserSolutions
   def filter_criteria!
     return if criteria.blank?
 
-    @solutions = @solutions.joins(exercise: :track)
-    criteria.strip.split(" ").each do |crit|
-      @solutions = @solutions.where(
-        "exercises.title ILIKE ? OR tracks.title ILIKE ?",
-        "%#{crit}%",
-        "%#{crit}%"
-      )
-    end
+    @solutions = @solutions.where(exercise_id: exercise_ids_matching_criteria)
+  end
+
+  # Translated exercise titles aren't in the database, so the user's exercises
+  # are matched in Ruby, against the title they see as well as the English one.
+  def exercise_ids_matching_criteria
+    words = criteria.split.map(&:downcase)
+
+    Exercise.where(id: user.solutions.select(:exercise_id)).includes(:track).select do |exercise|
+      names = [exercise.title, exercise[:title], exercise.track.title].map(&:downcase)
+      words.all? { |word| names.any? { |name| name.include?(word) } }
+    end.map(&:id)
   end
 
   def filter_track!

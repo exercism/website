@@ -150,7 +150,6 @@ export function CategoryCards({
         />
         {categories.map((cat) => {
           const isSelected = selectedTop?.id === cat.id
-          const areas = cat.subcategories ?? []
           return (
             <CategoryCard
               key={cat.id}

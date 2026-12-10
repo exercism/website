@@ -35,7 +35,7 @@ This is a list of things to check by hand in the forum and in private messages. 
 | `check-trusted-author`       | Trusted. `check-student` reported their reply.                                        |
 | `check-approved-author`      | Maturing. A moderator approved their flagged reply.                                   |
 | `check-rejected-author`      | Maturing. A moderator rejected their flagged reply.                                   |
-| `check-purgatory-author`     | In purgatory, with posts from before and a thread from after.                         |
+| `check-purgatory-author`     | In purgatory, with two threads and a reply in bob's thread.                           |
 | `check-purgatory-to-approve` | In purgatory. For trying Approve on an author in purgatory.                           |
 | `check-disabled-author`      | Disabled by a moderator, with a thread and a reply. Can't sign in.                    |
 | `check-pm-maintainer`        | A maintainer, so they can start conversations. Most messages checks are as them.      |
@@ -157,9 +157,9 @@ Deleting removes a post or thread for good, for everyone, moderators included, a
 
 47. **Rejected post.** Open `/forum/t/check-rejected-post/900040` as `check-student` and as `check-moderator`. A moderator rejected reply 2, which deleted it, so both see only the opening post. The thread's row on `/forum/programming` says 0 replies, with bob as the last poster.
 
-48. **Started before purgatory.** As `check-student`, find "Check: Started before its author went into purgatory" on `/forum/programming`: its row shows no author. Open `/forum/t/check-started-before-its-author-went-into-purgatory/900041`: the opening post and post 3 are "Post hidden", and bob's reply shows. As `check-purgatory-author`, both of your posts show with "This post has been flagged. Our moderators will check it shortly. It is hidden until then." As `check-moderator`, they have "This post needs checking" and the three buttons.
+48. **Thread by an author in purgatory.** bob has replied, so `check-student` finds "Check: Thread by an author in purgatory" on `/forum/programming`: its row shows no author. Open `/forum/t/check-thread-by-an-author-in-purgatory/900041`: the opening post and post 3 are "Post hidden", and bob's reply shows. As `check-purgatory-author`, both of your posts show with "This post has been flagged. Our moderators will check it shortly. It is hidden until then." As `check-moderator`, they have "This post needs checking" and the three buttons.
 
-49. **Started after purgatory.** `/forum/t/check-started-after-its-author-went-into-purgatory/900042` is a 404 for `check-student` and signed out, and isn't in their lists. It opens for `check-purgatory-author` and `check-moderator`.
+49. **Thread by an author in purgatory with no replies.** `/forum/t/check-thread-by-an-author-in-purgatory-with-no-replies/900042` is a 404 for `check-student` and signed out, and isn't in their lists. It opens for `check-purgatory-author` and `check-moderator`.
 
 50. **Reply by an author in purgatory.** As `check-student`, open `/forum/t/check-reply-by-an-author-in-purgatory/900043`. Reply 2 is "Post hidden" and alice's reply 3 shows. As `check-moderator`, click Delete on reply 2. A dialog asks first. Confirm: the reply leaves the page, and `check-purgatory-author` is still listed on `/moderation/review/users`.
 

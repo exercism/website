@@ -32,7 +32,6 @@ module User::Moderation
 
   def reload(*)
     clear_trust_level!
-    @purgatory_started_at = nil
     super
   end
 
@@ -60,13 +59,6 @@ module User::Moderation
 
   def disabled? = moderation_disabled?
   def in_purgatory? = moderation_purgatory?
-
-  # When the user last went into purgatory, or nil if they have been there since before moderation.
-  def purgatory_started_at
-    return nil unless in_purgatory?
-
-    @purgatory_started_at ||= ModerationAction.where(user_id: id, action: "purgatory").maximum(:created_at)
-  end
 
   # iHiD and the system user are never restricted, and count as trusted.
   def moderation_exempt? = id.in?([User::IHID_USER_ID, User::SYSTEM_USER_ID])

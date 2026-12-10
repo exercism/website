@@ -69,17 +69,18 @@ class Forum::Thread::VisibilityEventsTest < ActiveSupport::TestCase
     assert thread.reload.visible
   end
 
-  test "an author's threads started in purgatory are unlisted until they leave it" do
+  test "an author's threads are unlisted while they are in purgatory, and listed again when they leave it" do
     author = create :user
     before = create :forum_thread, user: author, created_at: 1.day.ago
     create :forum_post, thread: before, user: author
     Moderation::UpdateUserStatus.(author, :purgatory, User.system_user)
     after = create :forum_thread, user: author
     create :forum_post, thread: after, user: author
-    assert before.reload.visible
+    refute before.reload.visible
     refute after.reload.visible
 
     Moderation::UpdateUserStatus.(author.reload, :approved, @moderator)
+    assert before.reload.visible
     assert after.reload.visible
   end
 

@@ -1,8 +1,8 @@
 # Works out whether a thread is in everyone's lists, and stores it in
 # forum_threads.visible, so lists, counts and searches only read the flag.
 #
-# A thread is held back from others if its author is disabled, or started it
-# while in purgatory, or its opening post is waiting for Jev or flagged. It
+# A thread is held back from others if its author is in purgatory or disabled,
+# or its opening post is waiting for Jev or flagged. It
 # still shows once someone other than its author has a reply that others see
 # as normal, so the people who replied can get back to it. Its author and
 # moderators always see it (see Forum::Thread.listed_for).

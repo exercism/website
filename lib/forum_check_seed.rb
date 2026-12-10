@@ -475,22 +475,20 @@ class ForumCheckSeed
   # The authors start in good standing, so their posts are checked, and then
   # a report on one of their posts puts them in purgatory.
   def purgatory_threads!
-    before = thread!(900_041, "Started before its author went into purgatory", by: "check-purgatory-author", category: "programming",
-      body: "check-purgatory-author started this thread before someone reported them.",
+    replied = thread!(900_041, "Thread by an author in purgatory", by: "check-purgatory-author", category: "programming",
+      body: "check-purgatory-author is in purgatory, and bob has replied, so the thread stays visible.",
       replies: [["bob", "A reply from bob."], ["check-purgatory-author", "The author's own reply."]])
+    thread!(900_042, "Thread by an author in purgatory with no replies", by: "check-purgatory-author", category: "programming",
+      body: "check-purgatory-author is in purgatory, and nobody else has replied, so only they and moderators see it.")
     thread!(900_043, "Reply by an author in purgatory", by: "bob", category: "programming",
       body: "check-purgatory-author replied below, before they went into purgatory.",
       replies: [["check-purgatory-author", "A reply by an author who is now in purgatory."], ["alice", "A normal reply."]])
     to_approve = thread!(900_044, "Author in purgatory to approve", by: "check-purgatory-to-approve", category: "programming",
       body: "check-purgatory-to-approve is in purgatory. Approving them shows everything they wrote.",
       replies: [["bob", "A reply from bob."]])
-    report!(post(before, 3))
+    report!(post(replied, 3))
     report!(post(to_approve, 1))
     raise "check-purgatory-author isn't in purgatory" unless user("check-purgatory-author").reload.in_purgatory?
-
-    thread!(900_042, "Started after its author went into purgatory", by: "check-purgatory-author", category: "programming",
-      body: "check-purgatory-author started this thread while in purgatory, so only they and moderators see it.",
-      backdate: false)
   end
 
   def disabled_threads!

@@ -16,6 +16,7 @@ class Forum::Thread::ParseSearchQueryTest < ActiveSupport::TestCase
   end
 
   test "reads @handle and user:" do
+    create :user, handle: "alice"
     assert_equal %w[alice], parse("@alice").users
     assert_equal %w[alice bob], parse("user:alice,@bob").users
     assert_equal %w[alice], parse('user:"alice"').users
@@ -30,8 +31,9 @@ class Forum::Thread::ParseSearchQueryTest < ActiveSupport::TestCase
   end
 
   test "reads #category, #parent:sub and category:" do
-    assert_equal %w[ruby], parse("#ruby").categories
-    assert_equal %w[building-exercism/website], parse("#building-exercism:website").categories
+    assert_equal %w[programming], parse("#programming").categories
+    assert_equal %w[support support/questions], parse("#Support,support:questions").categories
+    assert_equal %w[building-exercism/moderators], parse("#building-exercism:moderators").categories
     assert_equal %w[building-exercism/website ruby], parse("category:building-exercism/website,Ruby").categories
   end
 
@@ -97,7 +99,24 @@ class Forum::Thread::ParseSearchQueryTest < ActiveSupport::TestCase
     assert_equal Date.new(2026, 6, 1), query.before
   end
 
+  test "searches for @word and #word that name no user or category" do
+    query = parse("@Override #include #programming:nothing @me")
+
+    assert_equal "@Override #include #programming:nothing", query.terms
+    assert_equal %w[me], query.users
+    assert_empty query.categories
+  end
+
+  test "always reads the long forms as filters, even for names that don't exist" do
+    query = parse("user:nobody category:nothing")
+
+    assert_equal %w[nobody], query.users
+    assert_equal %w[nothing], query.categories
+    assert_empty query.terms
+  end
+
   test "leaves unknown filters in the terms" do
+    create :user, handle: "alice"
     query = parse("colour:red @alice site:example.com")
     assert_equal "colour:red site:example.com", query.terms
     assert_equal %w[alice], query.users

@@ -1,8 +1,11 @@
 # Reads the text of a forum search into the words to look for and the filters
 # typed among them (see "Searching" in docs/context/forum.md for the syntax).
-# It doesn't look anything up, so "@alice" gives the handle "alice" whether or
-# not that user exists. A filter it doesn't recognise, or that has a value it
-# can't read, stays in the words, like "status:later".
+# A filter it doesn't recognise, or that has a value it can't read, stays in
+# the words, like "status:later". The short forms are words too unless they
+# name something, so "#include" and "@Override" can be searched for: "@alice"
+# is a filter only if alice is a user, and "#ruby" only if ruby is a category.
+# The long forms (user:alice, category:ruby) are always filters, and Search
+# finds nothing for a name that doesn't exist.
 #
 # `after` and `before` are dates from elsewhere, such as the API's own
 # parameters, and narrow the dates typed in the text. `after` is included and
@@ -42,8 +45,8 @@ class Forum::Thread::ParseSearchQuery
 
   def consume(token)
     case token
-    when /\A@([\w.-]+)\z/ then add(query.users, ::Regexp.last_match(1))
-    when /\A#(.+)\z/ then add_categories(::Regexp.last_match(1))
+    when /\A@([\w.-]+)\z/ then user?(::Regexp.last_match(1)) && add(query.users, ::Regexp.last_match(1))
+    when /\A#(.+)\z/ then categories?(::Regexp.last_match(1)) && add_categories(::Regexp.last_match(1))
     when /\A([a-z_]+):(.+)\z/i then filter(::Regexp.last_match(1).downcase,
       ::Regexp.last_match(2).delete_prefix('"').delete_suffix('"').strip)
     else false
@@ -96,6 +99,12 @@ class Forum::Thread::ParseSearchQuery
 
     values.each { |v| add(list, v) }
     true
+  end
+
+  def user?(handle) = handle.casecmp?("me") || User.exists?(handle:)
+
+  def categories?(value)
+    value.split(",").all? { |path| Forum::Category.from_path(path.strip.downcase.tr(":", "/")) }
   end
 
   # "#ruby", "#parent:sub" and "category:parent/sub" are category paths.

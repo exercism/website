@@ -4,7 +4,7 @@ class Forum::SerializeThreads
   initialize_with :threads
 
   def call
-    users = Forum::Thread.participants_by_id(threads)
-    threads.map { |thread| Forum::SerializeThreadSummary.(thread, users:) }
+    authors = Forum::Thread.participants_by_id(threads).transform_values { |user| Forum::SerializeAuthor.(user) }
+    threads.map { |thread| Forum::SerializeThreadSummary.(thread, authors:) }
   end
 end

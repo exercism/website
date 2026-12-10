@@ -6,11 +6,11 @@ class Forum::SerializeSearchResults
   initialize_with :threads, :matches, user: nil
 
   def call
-    users = Forum::Thread.participants_by_id(threads)
+    authors = Forum::Thread.participants_by_id(threads).transform_values { |user| Forum::SerializeAuthor.(user) }
     threads.map do |thread|
       post = matches[thread.id]
       {
-        thread: Forum::SerializeThreadSummary.(thread, users:),
+        thread: Forum::SerializeThreadSummary.(thread, authors:),
         post: post && readable?(post) ? serialize_post(post) : nil
       }
     end

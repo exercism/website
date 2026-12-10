@@ -1,9 +1,10 @@
-# A thread as it appears in a list. A list passes the participants' users, keyed
-# by id, so that it loads them in one query (see Forum::SerializeThreads).
+# A thread as it appears in a list. A list passes its people already
+# serialized, keyed by user id, so that it loads and serializes each person
+# once, however many of its threads they are in (see Forum::SerializeThreads).
 class Forum::SerializeThreadSummary
   include Mandate
 
-  initialize_with :thread, users: nil
+  initialize_with :thread, authors: nil
 
   def call
     {
@@ -13,8 +14,8 @@ class Forum::SerializeThreadSummary
       category: Forum::SerializeCategoryLabel.(thread.category).merge(is_track_specific: thread.category.track_specific?),
       track: thread.track && Forum::SerializeTrack.(thread.track),
       exercise: thread.exercise && serialize_exercise,
-      author: thread.first_post_pending_moderation? ? nil : Forum::SerializeAuthor.(thread.user),
-      last_poster: Forum::SerializeAuthor.(thread.last_post_user),
+      author: thread.first_post_pending_moderation? ? nil : author(thread.user),
+      last_poster: author(thread.last_post_user),
       participants:,
       posts_count: thread.posts_count,
       likes_count: thread.likes_count,
@@ -31,10 +32,12 @@ class Forum::SerializeThreadSummary
   end
 
   private
+  def author(user) = user && (authors&.fetch(user.id, nil) || Forum::SerializeAuthor.(user))
+
   # A participant whose account was deleted since is left out.
   def participants
-    found = users || User.includes(:profile).where(id: thread.participant_ids).index_by(&:id)
-    thread.participant_ids.filter_map { |id| found[id] }.map { |user| Forum::SerializeAuthor.(user) }
+    found = authors || User.includes(:profile).where(id: thread.participant_ids).to_h { |user| [user.id, author(user)] }
+    thread.participant_ids.filter_map { |id| found[id] }
   end
 
   def serialize_exercise

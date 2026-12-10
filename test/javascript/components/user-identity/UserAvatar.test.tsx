@@ -19,10 +19,10 @@ function mockFetch(flair: string | null) {
   }) as never
 }
 
-function renderAvatar() {
+function renderAvatar(props: { flair?: boolean } = {}) {
   return render(
     <QueryClientProvider client={new QueryClient()}>
-      <UserAvatar handle="iHiD" />
+      <UserAvatar handle="iHiD" {...props} />
     </QueryClientProvider>
   )
 }
@@ -50,6 +50,15 @@ test('draws no flair circle without a flair', async () => {
   mockFetch(null)
 
   renderAvatar()
+
+  await screen.findByAltText('Uploaded avatar of iHiD')
+  expect(screen.getAllByRole('img')).toHaveLength(1)
+})
+
+test('draws no flair circle when asked not to', async () => {
+  mockFetch('staff')
+
+  renderAvatar({ flair: false })
 
   await screen.findByAltText('Uploaded avatar of iHiD')
   expect(screen.getAllByRole('img')).toHaveLength(1)

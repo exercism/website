@@ -13,12 +13,15 @@ export type UserAvatarProps = {
   handle: string
   /** Wrap the avatar in a link to the user's profile, if they have one */
   link?: boolean
+  /** Draw the user's flair in a circle on the avatar's edge */
+  flair?: boolean
   className?: string
 }
 
 export function UserAvatar({
   handle,
   link = false,
+  flair = true,
   className,
 }: UserAvatarProps): JSX.Element {
   const { data } = useUserIdentity(handle)
@@ -28,7 +31,7 @@ export function UserAvatar({
     return <div className={`c-avatar ${className || ''}`} />
   }
 
-  const hasFlair = !!data.flair && data.flair in FLAIR_ICONS
+  const hasFlair = flair && !!data.flair && data.flair in FLAIR_ICONS
 
   const avatar = (
     <Avatar

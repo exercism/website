@@ -13,7 +13,7 @@ module ViewComponents
         className: "user-menu",
         html: safe_join(
           [
-            avatar(current_user),
+            avatar(current_user, flair: false),
             icon("more-vertical", I18n.t("components.user_menu.profile_menu_icon"))
           ]
         )
@@ -68,7 +68,7 @@ module ViewComponents
         Exercism::Routes.intro_profiles_path
 
       link_to profile_path do
-        avatar(current_user, alt: I18n.t("components.user_menu.avatar_alt")) +
+        avatar(current_user, alt: I18n.t("components.user_menu.avatar_alt"), flair: false) +
           tag.div(class: 'info') do
             # The external-link icon sits on the name, the thing the row opens.
             tag.div(class: 'name') do

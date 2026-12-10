@@ -336,7 +336,10 @@ describe('PostActions', () => {
     expect(toast.success).toHaveBeenCalledWith('Thread deleted.')
   })
 
-  it('says the replies stay when deleting the opening post keeps the thread', () => {
+  it('tells the author the replies stay when deleting their opening post keeps the thread', () => {
+    mockUseViewer.mockReturnValue({
+      handle: 'alice',
+    } as ReturnType<typeof useViewer>)
     render(
       <PostActions
         post={{ ...post, number: 1 }}
@@ -355,11 +358,14 @@ describe('PostActions', () => {
       screen.getByRole('button', { name: 'Delete post' })
     ).toBeInTheDocument()
     expect(
-      screen.getByText(/The thread and its replies will stay/)
+      screen.getByText(/your post will say “This post has been deleted”/)
     ).toBeInTheDocument()
   })
 
-  it('warns that deleting the opening post deletes all the replies too', () => {
+  it('warns the author that deleting their opening post deletes all the replies too', () => {
+    mockUseViewer.mockReturnValue({
+      handle: 'alice',
+    } as ReturnType<typeof useViewer>)
     render(
       <PostActions
         post={{ ...post, number: 1 }}
@@ -375,6 +381,61 @@ describe('PostActions', () => {
     ).toBeInTheDocument()
     expect(
       screen.getByText(/All of its replies will be deleted too/)
+    ).toBeInTheDocument()
+  })
+
+  it("asks a moderator about deleting someone else's opening post, and says the thread stays", () => {
+    mockUseViewer.mockReturnValue({
+      handle: 'iHiD',
+      isOnboarded: true,
+      isModerator: true,
+    })
+    render(
+      <PostActions
+        post={{ ...post, number: 1 }}
+        thread={thread}
+        viewerState={{
+          ...viewerState,
+          deletablePostIds: [200],
+          deletingOpeningPostDeletesThread: false,
+        }}
+      />
+    )
+
+    fireEvent.click(screen.getByRole('button', { name: 'Delete' }))
+
+    expect(screen.getByText('Delete this post?')).toBeInTheDocument()
+    expect(
+      screen.getByText(/the post will say “This post has been deleted”/)
+    ).toBeInTheDocument()
+    expect(
+      screen.getByRole('button', { name: 'Delete post' })
+    ).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /Delete thread/ })).toBeNull()
+  })
+
+  it("asks a moderator about deleting someone else's opening post, and says the thread goes with it when nobody else replied", () => {
+    mockUseViewer.mockReturnValue({
+      handle: 'iHiD',
+      isOnboarded: true,
+      isModerator: true,
+    })
+    render(
+      <PostActions
+        post={{ ...post, number: 1 }}
+        thread={thread}
+        viewerState={{ ...viewerState, deletablePostIds: [200] }}
+      />
+    )
+
+    fireEvent.click(screen.getByRole('button', { name: 'Delete' }))
+
+    expect(screen.getByText('Delete this post?')).toBeInTheDocument()
+    expect(
+      screen.getByText(/the thread will be deleted with it/)
+    ).toBeInTheDocument()
+    expect(
+      screen.getByRole('button', { name: 'Delete post' })
     ).toBeInTheDocument()
   })
 

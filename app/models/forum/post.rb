@@ -128,7 +128,7 @@ class Forum::Post < ApplicationRecord
   # the thread goes too.
   def deletable_by?(user) = (author?(user) || Forum.moderator?(user)) && !deleted?
 
-  def deletes_thread_for?(actor) = number == 1 && thread.deleted_with_opening_post_by?(actor)
+  def deletes_thread? = number == 1 && thread.deleted_with_opening_post?
 
   # Its review items stay, with what it said, as the moderators' record, and
   # any still open are closed, however the post is destroyed.
@@ -148,9 +148,12 @@ class Forum::Post < ApplicationRecord
 
   # Rejecting a forum post deletes it (see moderation_status_changed!).
   def moderation_reject_consequence
-    return "This post starts its thread, so the whole thread and all its replies will be deleted. This can't be undone." if number == 1
+    return "It will be deleted. This can't be undone." unless number == 1
+    if deletes_thread?
+      return "Nobody else has replied to this opening post, so the whole thread will be deleted. This can't be undone."
+    end
 
-    "It will be deleted. This can't be undone."
+    "This is the opening post. The replies will stay, and it will say “This post has been deleted”. This can't be undone."
   end
 
   def moderation_author = user
@@ -161,9 +164,9 @@ class Forum::Post < ApplicationRecord
   def moderation_replying_to = reply_to_post&.content_markdown
 
   # Hiding or showing a post can change the thread's last poster and participants. A moderator
-  # rejecting a post deletes it, and rejecting the opening post deletes the thread.
+  # rejecting a post deletes it, as Delete does.
   def moderation_status_changed!
-    return Forum::Post::Delete.(self, actor: moderation_actor, rejected: true) if moderation_rejected?
+    return Forum::Post::Delete.(self, actor: moderation_actor) if moderation_rejected?
 
     thread.update_posters_later
   end

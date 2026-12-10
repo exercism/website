@@ -28,4 +28,16 @@ export default {
       "Deleting the opening post deletes the whole thread. All of its replies will be deleted too. This can't be undone.",
     button: 'Delete thread and replies',
   },
+  othersOpeningPost: {
+    title: 'Delete this post?',
+    description:
+      "The thread and its replies will stay, and the post will say “This post has been deleted”. This can't be undone.",
+    button: 'Delete post',
+  },
+  othersOpeningPostDeletesThread: {
+    title: 'Delete this post?',
+    description:
+      "Nobody else has a reply that others can see, so the thread will be deleted with it. This can't be undone.",
+    button: 'Delete post',
+  },
 }

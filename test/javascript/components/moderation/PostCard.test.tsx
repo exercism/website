@@ -129,7 +129,7 @@ test('Reject says what rejecting will do, and sends it once confirmed', () => {
       post={{
         ...post,
         rejectConsequence:
-          "This post starts its thread, so the whole thread and all its replies will be deleted. This can't be undone.",
+          "Nobody else has replied to this opening post, so the whole thread will be deleted. This can't be undone.",
       }}
     />
   )
@@ -138,7 +138,7 @@ test('Reject says what rejecting will do, and sends it once confirmed', () => {
 
   expect(mockRun).not.toHaveBeenCalled()
   expect(
-    screen.getByText(/the whole thread and all its replies will be deleted/)
+    screen.getByText(/so the whole thread will be deleted/)
   ).toBeInTheDocument()
   userEvent.click(screen.getAllByRole('button', { name: 'Reject Post' })[1])
 

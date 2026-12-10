@@ -32,17 +32,22 @@ import styles from './Post.module.css'
 // purgatory usually has none, because the report put the author in purgatory.
 // Then Approve approves the author, as the "Users to check" page does, and
 // Delete deletes the post as the post's own Delete does. Deleting or rejecting
-// the opening post deletes the thread, and the browser goes to its category.
+// the opening post deletes the thread only when nobody else has replied, and
+// then the browser goes to its category.
 export function PostModerationNote({
   post,
   thread,
   moderation,
   isAuthor,
+  deletesThread,
 }: {
   post: ForumPost
   thread: ForumThread
   moderation: PostModeration
   isAuthor: boolean
+  // For the opening post: whether deleting it deletes the thread too
+  // (viewerState.deletingOpeningPostDeletesThread).
+  deletesThread: boolean
 }) {
   const { t } = useAppTranslation(
     'components/forum/post/PostModerationNote.tsx'
@@ -73,8 +78,8 @@ export function PostModerationNote({
     moderation.state
   )
 
-  // Deleting or rejecting the opening post deletes the whole thread, so the
-  // dialog says whether its replies go too, as DeletePostButton's does.
+  const deletesWholeThread = post.number === 1 && deletesThread
+  // For the opening post, the dialog says whether the thread stays.
   const deleteDialog =
     post.number !== 1
       ? {
@@ -82,16 +87,16 @@ export function PostModerationNote({
           description: t('deletePost.description'),
           button: t('deletePost.button'),
         }
-      : thread.postsCount > 1
+      : deletesWholeThread
       ? {
-          title: t('deleteThreadWithReplies.title'),
-          description: t('deleteThreadWithReplies.description'),
-          button: t('deleteThreadWithReplies.button'),
+          title: t('deleteOpeningPostAndThread.title'),
+          description: t('deleteOpeningPostAndThread.description'),
+          button: t('deleteOpeningPostAndThread.button'),
         }
       : {
-          title: t('deleteThread.title'),
-          description: t('deleteThread.description'),
-          button: t('deleteThread.button'),
+          title: t('deleteOpeningPost.title'),
+          description: t('deleteOpeningPost.description'),
+          button: t('deleteOpeningPost.button'),
         }
 
   const reload = () =>
@@ -141,7 +146,7 @@ export function PostModerationNote({
         reload()
         return
       }
-      if (post.number === 1) {
+      if (deletesWholeThread) {
         threadPage.threadDeleted(thread)
         toast.success(t('threadDeleted'))
       } else {
@@ -214,7 +219,6 @@ export function PostModerationNote({
           )}
         </div>
       )}
-      {/* Deleting or rejecting the opening post deletes the whole thread. */}
       {handle && (
         <>
           <PostDialog

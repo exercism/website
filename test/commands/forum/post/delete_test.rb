@@ -147,12 +147,23 @@ class Forum::Post::DeleteTest < ActiveSupport::TestCase
     assert Forum::Thread.listed_for(create(:user)).exists?(thread.id)
   end
 
-  test "a moderator deleting someone's opening post deletes the thread and its replies" do
+  test "a moderator deleting someone's opening post after someone else replied keeps the thread and clears the post" do
     thread = create :forum_thread
     first = create(:forum_post, thread:, user: thread.user)
     reply = create(:forum_post, thread:)
 
-    Forum::Post::Delete.(first, actor: create(:user, roles: [:moderator]))
+    assert_equal :opening_post_cleared, Forum::Post::Delete.(first, actor: create(:user, roles: [:moderator]))
+
+    assert first.reload.deleted?
+    assert Forum::Post.exists?(reply.id)
+  end
+
+  test "a moderator deleting someone's opening post when every reply is the author's deletes the thread and its replies" do
+    thread = create :forum_thread
+    first = create(:forum_post, thread:, user: thread.user)
+    reply = create(:forum_post, thread:, user: thread.user)
+
+    assert_equal :thread_deleted, Forum::Post::Delete.(first, actor: create(:user, roles: [:moderator]))
 
     refute Forum::Thread.exists?(thread.id)
     refute Forum::Post.exists?(reply.id)
@@ -204,12 +215,26 @@ class Forum::Post::DeleteTest < ActiveSupport::TestCase
     refute Forum::Post.exists?(waiting.id)
   end
 
-  test "rejecting an opening post closes the other posts' review items with the moderator" do
+  test "rejecting an opening post after someone else replied keeps the thread and clears the post" do
     create :user, :system
     moderator = create :user, roles: [:moderator]
     thread = create :forum_thread
     first = create(:forum_post, thread:, user: thread.user, moderation_status: :flagged)
     reply = create(:forum_post, thread:)
+
+    Moderation::UpdateContentStatus.(first, :rejected, actor: moderator)
+
+    assert first.reload.deleted?
+    assert Forum::Post.exists?(reply.id)
+    assert ModerationAction.exists?(subject: first, action: "content_rejected")
+  end
+
+  test "rejecting an opening post that deletes the thread closes the other posts' review items with the moderator" do
+    create :user, :system
+    moderator = create :user, roles: [:moderator]
+    thread = create :forum_thread
+    first = create(:forum_post, thread:, user: thread.user, moderation_status: :flagged)
+    reply = create(:forum_post, thread:, user: thread.user)
     Moderation::CreateReviewItem.(reply, reply.user, Moderation::Report.new(reporter: create(:user), reason: "Rude"),
       record: reply)
 

@@ -101,28 +101,26 @@ class Forum::PostTest < ActiveSupport::TestCase
     refute first.deletable_by?(create(:user))
   end
 
-  test "deletes_thread_for? unless the author deletes the opening post after someone else replies" do
+  test "deletes_thread? for the opening post until someone else replies" do
     thread = create :forum_thread
     first = create(:forum_post, thread:, user: thread.user)
     create(:forum_post, thread:, user: thread.user)
-    moderator = create :user, roles: [:moderator]
 
-    assert first.deletes_thread_for?(thread.user)
-    assert first.deletes_thread_for?(moderator)
-    assert first.deletes_thread_for?(nil)
+    assert first.deletes_thread?
 
     reply = create(:forum_post, thread:)
-    refute first.deletes_thread_for?(thread.user)
-    assert first.deletes_thread_for?(moderator)
-    refute reply.deletes_thread_for?(reply.user)
+    refute first.deletes_thread?
+    refute reply.deletes_thread?
   end
 
-  test "moderation_reject_consequence says rejecting an opening post deletes the whole thread" do
+  test "moderation_reject_consequence says whether rejecting an opening post deletes the thread" do
     thread = create :forum_thread
-    first = create(:forum_post, thread:)
-    reply = create(:forum_post, thread:)
+    first = create(:forum_post, thread:, user: thread.user)
 
-    assert_includes first.moderation_reject_consequence, "the whole thread and all its replies will be deleted"
+    assert_includes first.moderation_reject_consequence, "the whole thread will be deleted"
+
+    reply = create(:forum_post, thread:)
+    assert_includes first.reload.moderation_reject_consequence, "The replies will stay"
     assert_equal "It will be deleted. This can't be undone.", reply.moderation_reject_consequence
   end
 
@@ -201,7 +199,18 @@ class Forum::PostTest < ActiveSupport::TestCase
     assert_equal "rejected", item.resolution
   end
 
-  test "rejecting an opening post deletes the thread" do
+  test "rejecting an opening post deletes the thread when nobody else has replied" do
+    create :user, :system
+    thread = create :forum_thread
+    first = create :forum_post, thread:, user: thread.user, moderation_status: :flagged
+    create(:forum_post, thread:, user: thread.user)
+
+    Moderation::UpdateContentStatus.(first, :rejected, actor: create(:user, roles: [:moderator]))
+
+    refute Forum::Thread.exists?(thread.id)
+  end
+
+  test "rejecting an opening post after someone else replied keeps the thread" do
     create :user, :system
     thread = create :forum_thread
     first = create :forum_post, thread:, user: thread.user, moderation_status: :flagged
@@ -209,7 +218,8 @@ class Forum::PostTest < ActiveSupport::TestCase
 
     Moderation::UpdateContentStatus.(first, :rejected, actor: create(:user, roles: [:moderator]))
 
-    refute Forum::Thread.exists?(thread.id)
+    assert Forum::Thread.exists?(thread.id)
+    assert first.reload.deleted?
   end
 
   test "destroying a post however it happens closes its open review items and keeps them" do

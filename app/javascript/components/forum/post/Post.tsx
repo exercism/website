@@ -141,6 +141,7 @@ export function Post({ post, thread, viewerState, replyToHandle }: PostProps) {
           thread={thread}
           moderation={post.moderation}
           isAuthor={isAuthor}
+          deletesThread={viewerState?.deletingOpeningPostDeletesThread ?? true}
         />
       )}
       <AuthorAvatar author={author} />

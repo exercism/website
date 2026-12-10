@@ -1,18 +1,17 @@
 # Deletes a post, with its edit history, likes and notifications. A deleted
 # reply is removed. Posts that replied to it stay, without their reply link.
 #
-# Deleting the opening post deletes the whole thread, unless its author deletes
-# it after someone else has replied. Then the thread stays, so the replies still
-# make sense, and the post keeps its place with its content gone. When a
-# moderator deletes someone else's opening post, or rejects it, the thread goes.
-# So does a thread whose opening post was deleted, once the last reply from
-# someone else goes.
+# Deleting the opening post deletes the whole thread, unless someone else has
+# replied. Then the thread stays, so the replies still make sense, and the post
+# keeps its place with its content gone. This is the same for its author and
+# for moderators, and for rejecting it. A thread whose opening post was deleted
+# goes once the last reply from someone else goes.
 #
 # It returns what it did: :reply_removed, :opening_post_cleared or :thread_deleted.
 class Forum::Post::Delete
   include Mandate
 
-  initialize_with :post, actor: nil, rejected: false
+  initialize_with :post, actor: nil
 
   def call
     return delete_thread! if deletes_thread?
@@ -31,7 +30,7 @@ class Forum::Post::Delete
 
   private
   def opening_post? = post.number == 1
-  def deletes_thread? = opening_post? && (rejected || post.deletes_thread_for?(actor))
+  def deletes_thread? = post.deletes_thread?
 
   def delete_thread!
     Forum::Thread::Delete.(thread, actor:)

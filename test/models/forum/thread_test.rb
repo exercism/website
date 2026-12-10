@@ -51,10 +51,11 @@ class Forum::ThreadTest < ActiveSupport::TestCase
 
     refute thread.replied_to_by_others?
     assert thread.deletable_by?(thread.user)
-    assert thread.deleted_with_opening_post_by?(thread.user)
+    assert thread.deleted_with_opening_post?
 
     create(:forum_post, thread:)
     assert thread.replied_to_by_others?
+    refute thread.deleted_with_opening_post?
   end
 
   test "deletable_by? moderators, even after someone else replies" do

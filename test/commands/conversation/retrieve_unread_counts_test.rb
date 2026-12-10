@@ -10,9 +10,9 @@ class Conversation::RetrieveUnreadCountsTest < ActiveSupport::TestCase
     read = create :conversation, users: [alice, bob, carol]
     2.times { create :conversation_message, conversation: one, user: alice }
     create :conversation_message, conversation: muted, user: carol
-    create :conversation_message, conversation: read, user: alice
+    seen = create :conversation_message, conversation: read, user: alice
     Conversation::Mute.(muted, bob)
-    Conversation::MarkAsRead.(read, bob)
+    Conversation::UpdateReading.(read, bob, seen.id)
 
     counts = Conversation::RetrieveUnreadCounts.(bob, [one.id, muted.id, read.id])
 

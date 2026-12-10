@@ -1,6 +1,7 @@
-# Private messages, at /messages. Opening a conversation marks its messages
-# as read. Every write goes to API::ConversationsController and the
-# controllers beside it.
+# Private messages, at /messages. A message is read once it has been on the
+# viewer's screen, which the conversation page reports to
+# API::Conversations::ReadingsController. Every write goes to
+# API::ConversationsController and the controllers beside it.
 class ConversationsController < ApplicationController
   before_action :use_conversation!, only: :show
 
@@ -10,8 +11,6 @@ class ConversationsController < ApplicationController
 
   def show
     last_read_message_id = @conversation.participants.find_by(user: current_user).last_read_message_id
-    Conversation::MarkAsRead.(@conversation, current_user)
-
     render inertia_page: Inertia::Conversations::Show.new(current_user, @conversation, last_read_message_id:)
   end
 

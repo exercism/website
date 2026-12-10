@@ -12,13 +12,16 @@ class Conversation::Message::CreateTest < ActiveSupport::TestCase
     assert_equal message.created_at, conversation.reload.last_message_at
   end
 
-  test "the author has read their own message" do
+  test "the author's reading doesn't move, and their message isn't unread for them" do
     alice = create :user
-    conversation = create :conversation, users: [alice, create(:user)]
+    bob = create :user
+    conversation = create :conversation, users: [alice, bob]
+    create :conversation_message, conversation:, user: bob
 
-    message = Conversation::Message::Create.(conversation, alice, "Hello")
+    Conversation::Message::Create.(conversation, alice, "Hello")
 
-    assert_equal message.id, conversation.participants.find_by(user: alice).last_read_message_id
+    assert_equal 0, conversation.participants.find_by(user: alice).last_read_message_id
+    assert_equal({ conversation.id => 1 }, Conversation::RetrieveUnreadCounts.(alice, [conversation.id]))
   end
 
   test "only people in the conversation can write in it" do

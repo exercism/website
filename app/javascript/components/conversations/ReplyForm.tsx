@@ -1,6 +1,7 @@
 import React, { useState } from 'react'
 import { useConversationRequest } from '@/hooks/conversations/use-conversation-request'
 import { MessageEditor } from './MessageEditor'
+import { DiscardReplyModal } from './DiscardReplyModal'
 import type { ConversationMessage, ConversationsCopy } from './types'
 import styles from './Conversations.module.css'
 
@@ -32,6 +33,14 @@ export function ReplyForm({
     onSent(response.message)
   }
 
+  // Cancel closes the box. If something is written, it asks first.
+  const [isConfirming, setIsConfirming] = useState(false)
+  const closeBox = () => (document.activeElement as HTMLElement | null)?.blur()
+  const cancel = () => {
+    if (content.trim() === '') closeBox()
+    else setIsConfirming(true)
+  }
+
   return (
     <form
       className={styles.reply}
@@ -55,11 +64,30 @@ export function ReplyForm({
       />
       {error ? <p className={styles.error}>{error}</p> : null}
       <div className={styles.actions}>
-        <button type="submit" className="btn-primary btn-s" disabled={!canSend}>
-          {copy.send}
-        </button>
+        <span className={styles.replyButtons}>
+          <button type="button" className="btn-default btn-s" onClick={cancel}>
+            {copy.cancel}
+          </button>
+          <button
+            type="submit"
+            className="btn-primary btn-s"
+            disabled={!canSend}
+          >
+            {copy.send}
+          </button>
+        </span>
         <span className={styles.hint}>{copy.sendHint}</span>
       </div>
+      <DiscardReplyModal
+        open={isConfirming}
+        copy={copy}
+        onDiscard={() => {
+          setIsConfirming(false)
+          setContent('')
+          closeBox()
+        }}
+        onClose={() => setIsConfirming(false)}
+      />
     </form>
   )
 }

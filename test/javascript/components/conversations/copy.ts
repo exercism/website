@@ -45,6 +45,12 @@ export const copy: ConversationsCopy = {
   replyLabel: 'Your reply',
   replyPlaceholder: 'Write a reply.',
   send: 'Send',
+  discardReply: {
+    title: 'Discard your reply?',
+    description: "What you've written will be lost.",
+    keep: 'Keep writing',
+    discard: 'Discard',
+  },
   sendHint: 'Press Ctrl+Enter to send.',
   error: "That didn't work. Please try again.",
   newConversation: {

@@ -85,6 +85,12 @@ export type ConversationsCopy = {
   replyPlaceholder: string
   send: string
   sendHint: string
+  discardReply: {
+    title: string
+    description: string
+    keep: string
+    discard: string
+  }
   error: string
   newConversation: {
     button: string

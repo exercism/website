@@ -148,12 +148,9 @@ class Forum::Post < ApplicationRecord
 
   # Rejecting a forum post deletes it (see moderation_status_changed!).
   def moderation_reject_consequence
-    return "It will be deleted. This can't be undone." unless number == 1
-    if deletes_thread?
-      return "Nobody else has replied to this opening post, so the whole thread will be deleted. This can't be undone."
-    end
+    return :deleted unless number == 1
 
-    "This is the opening post. The replies will stay, and it will say “This post has been deleted”. This can't be undone."
+    deletes_thread? ? :thread_deleted : :opening_post_cleared
   end
 
   def moderation_author = user

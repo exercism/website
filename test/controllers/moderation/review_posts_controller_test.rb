@@ -63,7 +63,7 @@ class Moderation::ReviewPostsControllerTest < ActionDispatch::IntegrationTest
         postedAt: comment.created_at.iso8601,
         content: "Offensive words",
         flaggedAt: item.created_at.iso8601,
-        rejectConsequence: "Only staff will see it.",
+        rejectConsequence: "hidden",
         author: { handle: "the-author", avatarUrl: author.avatar_url, links: { profile: "/profiles/the-author" } },
         reasons: [{
           id: item.id,

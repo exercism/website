@@ -225,6 +225,7 @@ import componentsModalsUploadVideo from './components-modals-upload-video'
 import componentsModalsUploadVideoElements from './components-modals-upload-video-elements'
 import componentsModalsWelcomeModal from './components-modals-welcome-modal'
 import componentsModalsWelcomeToInsidersModalTsx from './components-modals-WelcomeToInsidersModal.tsx'
+import componentsModerationPostCardTsx from './components-moderation-PostCard.tsx'
 import componentsNotifications from './components-notifications-'
 import componentsNotificationsNotificationsList from './components-notifications-notifications-list'
 import componentsPerks from './components-perks'
@@ -680,6 +681,7 @@ export default {
   'components/modals/welcome-modal': componentsModalsWelcomeModal,
   'components/modals/WelcomeToInsidersModal.tsx':
     componentsModalsWelcomeToInsidersModalTsx,
+  'components/moderation/PostCard.tsx': componentsModerationPostCardTsx,
   'components/notifications/': componentsNotifications,
   'components/notifications/notifications-list':
     componentsNotificationsNotificationsList,

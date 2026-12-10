@@ -117,11 +117,11 @@ class Forum::PostTest < ActiveSupport::TestCase
     thread = create :forum_thread
     first = create(:forum_post, thread:, user: thread.user)
 
-    assert_includes first.moderation_reject_consequence, "the whole thread will be deleted"
+    assert_equal :thread_deleted, first.moderation_reject_consequence
 
     reply = create(:forum_post, thread:)
-    assert_includes first.reload.moderation_reject_consequence, "The replies will stay"
-    assert_equal "It will be deleted. This can't be undone.", reply.moderation_reject_consequence
+    assert_equal :opening_post_cleared, first.reload.moderation_reject_consequence
+    assert_equal :deleted, reply.moderation_reject_consequence
   end
 
   test "content_visible_to? nobody once the opening post is deleted" do

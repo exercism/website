@@ -5,6 +5,7 @@ import deleteStyles from '../forum/post/DeletePostModal.module.css'
 import { UserAvatar } from '@/components/user-identity/UserAvatar'
 import { LocalTime } from '@/inertia/BrowserOnly'
 import { useModerationAction } from '@/hooks/moderation/use-moderation-action'
+import { useAppTranslation } from '@/i18n/useAppTranslation'
 import { ActionButton } from './ActionButton'
 import { ConfirmDialog } from './ConfirmDialog'
 import { ContextLink } from './ContextLink'
@@ -13,7 +14,14 @@ import type { PostToCheck } from './types'
 
 // One post that waits for a moderator's decision.
 export function PostCard({ post }: { post: PostToCheck }): JSX.Element {
+  const { t } = useAppTranslation('components/moderation/PostCard.tsx')
   const { isRunning, run } = useModerationAction()
+  const rejectConsequence = {
+    hidden: t('rejectConsequence.hidden'),
+    deleted: t('rejectConsequence.deleted'),
+    opening_post_cleared: t('rejectConsequence.openingPostCleared'),
+    thread_deleted: t('rejectConsequence.threadDeleted'),
+  }[post.rejectConsequence]
   const [confirmingReject, setConfirmingReject] = useState(false)
   const [confirmingDisable, setConfirmingDisable] = useState(false)
   const { author } = post
@@ -73,7 +81,7 @@ export function PostCard({ post }: { post: PostToCheck }): JSX.Element {
         icon={<TrashLinesIcon />}
         tone="red"
         title="Reject this post?"
-        description={post.rejectConsequence}
+        description={rejectConsequence}
         cancelLabel="Cancel"
         onClose={() => setConfirmingReject(false)}
         button={

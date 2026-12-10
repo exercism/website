@@ -101,6 +101,14 @@
             width: 20px;
             height: 20px;
         }
+
+        /* Nothing to search for yet. Repeated to win over the buttons' hover. */
+        &:disabled:disabled {
+            background: none;
+            color: inherit;
+            opacity: 0.4;
+            cursor: default;
+        }
     }
 
     .ready.ready.ready {

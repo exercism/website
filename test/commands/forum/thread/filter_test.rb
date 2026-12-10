@@ -1,0 +1,101 @@
+require "test_helper"
+
+class Forum::Thread::FilterTest < ActiveSupport::TestCase
+  setup do
+    @support = Forum::Category.find(:support)
+    @area = Forum::Category.find(:support_translation)
+  end
+
+  test "lists a category's threads with its subcategories' threads" do
+    in_support = thread_in(@support)
+    in_area = thread_in(@area)
+    thread_in(Forum::Category.find(:off_topic))
+
+    assert_threads([in_support, in_area], category: @support)
+    assert_threads([in_area], category: @area)
+  end
+
+  test "leaves out the categories the user can't see" do
+    everyone = thread_in(@support)
+    moderators = thread_in(Forum::Category.find(:building_moderators))
+
+    assert_threads([everyone], user: nil)
+    assert_threads([everyone, moderators], user: create(:user, roles: [:moderator]))
+  end
+
+  test "filters by track, by no track, and by exercise" do
+    exercise = create :practice_exercise
+    track = exercise.track
+    about_exercise = thread_in(@support, track:, exercise:)
+    about_track = thread_in(@support, track:)
+    general = thread_in(@support)
+
+    assert_threads([about_exercise, about_track], track:)
+    assert_threads([general], track: Forum::Thread::Filter::GENERAL)
+    assert_threads([about_exercise], track:, exercise:)
+  end
+
+  test "lists the threads a user started, posted in or watches, combining the choices" do
+    user = create :user
+    started = thread_in(@support, user:)
+    involved = thread_in(@support)
+    create(:forum_post, thread: involved, user:)
+    watched = thread_in(@support)
+    create(:forum_thread_watch, thread: watched, user:)
+    thread_in(@support)
+
+    assert_threads([started], user:, mine: %w[started])
+    assert_threads([started, involved], user:, mine: %w[involved])
+    assert_threads([watched], user:, mine: %w[watching])
+    assert_threads([started, watched], user:, mine: %w[started watching nonsense])
+  end
+
+  test "ignores the mine and personal filters without a user" do
+    thread = thread_in(@support)
+
+    assert_threads([thread], mine: %w[started], filter: "unread")
+  end
+
+  test "filters by status" do
+    solved = thread_in(@support)
+    solved.update!(resolution_post: create(:forum_post, thread: solved, number: 2))
+    unsolved = thread_in(@support)
+
+    assert_threads([solved], status: "solved")
+    assert_threads([unsolved], status: "unsolved")
+    assert_threads([solved, unsolved], status: "nonsense")
+  end
+
+  test "lists the threads with posts after the user's last read one" do
+    user = create :user
+    unread = thread_in(@support)
+    create(:forum_post, thread: unread, number: 2)
+    create(:forum_thread_reading, thread: unread, user:, last_read_post_number: 1)
+    read = thread_in(@support)
+    create(:forum_thread_reading, thread: read, user:, last_read_post_number: 1)
+    thread_in(@support)
+
+    assert_threads([unread], user:, filter: "unread")
+  end
+
+  test "lists recent threads the user hasn't opened as new" do
+    user = create :user
+    fresh = thread_in(@support)
+    opened = thread_in(@support)
+    create(:forum_thread_reading, thread: opened, user:)
+    thread_in(@support, created_at: (Forum::NEW_THREAD_PERIOD + 1.day).ago)
+
+    assert_threads([fresh], user:, filter: "new")
+  end
+
+  private
+  def thread_in(category, **attributes)
+    create(:forum_thread, category:, **attributes).tap do |thread|
+      create(:forum_post, thread:, user: thread.user, number: 1)
+    end
+  end
+
+  def assert_threads(expected, **filters)
+    assert_equal expected.map(&:id).sort, Forum::Thread::Filter.(**filters).pluck(:id).sort, filters.inspect
+  end
+end

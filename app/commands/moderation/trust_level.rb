@@ -23,9 +23,11 @@ class Moderation::TrustLevel
   # Public so that the check on a student's mentors does not work out their
   # full level, which would send it round in circles.
   # Roles and counts are checked in order of cost, cheapest first.
-  # The mentor role is left out, as anyone can become a mentor.
+  # The mentor role is left out, as anyone can become a mentor. The ghost user
+  # can't go into purgatory, so it is trusted, and a report about its posts
+  # becomes a review item.
   def trusted?
-    user.moderation_exempt? || user.moderation_approved? || trusted_role? ||
+    user.moderation_exempt? || user.ghost? || user.moderation_approved? || trusted_role? ||
       enough_reputation?(TRUSTED_REPUTATION) ||
       num_forum_posts >= TRUSTED_FORUM_POSTS ||
       num_good_discussions_as_mentor >= TRUSTED_GOOD_DISCUSSIONS

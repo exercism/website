@@ -83,6 +83,17 @@ class Moderation::ReportContentTest < ActiveSupport::TestCase
     assert_equal [post], Moderation::RetrieveOpenItems.(:content).to_a.map(&:subject)
   end
 
+  test "a ghost user's post stays visible, its author stays out of purgatory, and a moderator gets an item" do
+    ghost = create :user, :ghost
+    post = create :forum_post, user: ghost, content_markdown: "Buy my course"
+
+    Moderation::ReportContent.(post, @reporter, "Spam")
+
+    assert post.reload.moderation_skipped?
+    assert ghost.reload.moderation_none?
+    assert_equal [post], Moderation::RetrieveOpenItems.(:content).to_a.map(&:subject)
+  end
+
   test "reports on approved content are ignored" do
     comment = create :solution_comment, moderation_status: :approved
 

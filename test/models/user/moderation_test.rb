@@ -66,6 +66,14 @@ class User::ModerationTest < ActiveSupport::TestCase
     refute untrusted(moderation_status: :approved).can_enter_purgatory?
     refute untrusted(moderation_status: :disabled).can_enter_purgatory?
     refute create(:user, :system).can_enter_purgatory?
+    refute create(:user, :ghost).can_enter_purgatory?
+  end
+
+  test "the ghost user is trusted, so reports about its posts go to a moderator" do
+    ghost = create :user, :ghost
+
+    assert ghost.trusted?
+    assert_equal :review_only, ghost.moderation_flag_outcome
   end
 
   test "moderation_flag_outcome follows trust level" do

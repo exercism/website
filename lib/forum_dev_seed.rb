@@ -1,20 +1,30 @@
+require_relative "dev_seed"
+require_relative "forum_check_seed"
+
 # Builds the sample forum for development, as bin/rails forum:seed_dev. It needs
 # the users from db/seeds.rb, and creates ihid-42, a moderator, if db:seed
-# hasn't. Running it again deletes every forum row and starts afresh.
+# hasn't. After the sample threads, ForumCheckSeed adds a thread for each
+# check in FORUM_CHECKS.md. Running it again deletes every forum row and
+# starts afresh.
 class ForumDevSeed
   MODERATOR = "ihid-42".freeze
   HANDLES = %W[iHiD erikSchierboom dem4ron alice bob #{MODERATOR}].freeze
 
   # Returns a summary of what it created.
   def run
-    clear!
-    create_threads!
-    skip_moderation!
-    add_likes!
-    add_readings!
-    add_watches!
+    DevSeed.without_background_jobs do
+      clear!
+      create_threads!
+      skip_moderation!
+      add_likes!
+      add_readings!
+      add_watches!
+      ForumCheckSeed.new.run
+      update_counts!
+    end
     "Created #{Forum::Thread.count} threads, " \
-         "#{Forum::Post.count} posts, #{Forum::Like.count} likes and #{Forum::ThreadWatch.count} watches."
+         "#{Forum::Post.count} posts, #{Forum::Like.count} likes and #{Forum::ThreadWatch.count} watches. " \
+         "FORUM_CHECKS.md lists what to check."
   end
 
   private
@@ -50,6 +60,7 @@ class ForumDevSeed
   def user(handle) = users.fetch(handle)
 
   def clear!
+    clear_moderation!
     forum_image_references = UploadedImage::Reference.where(referencer_type: [Forum::Post.name, Forum::Draft.name])
     forum_image_ids = forum_image_references.pluck(:uploaded_image_id)
     forum_image_references.delete_all
@@ -60,6 +71,24 @@ class ForumDevSeed
     Forum::Thread.delete_all
     # Images that something outside the forum shows, such as a message, stay.
     UploadedImage.where(id: forum_image_ids).where.missing(:references).find_each { |image| image.file.purge && image.destroy }
+  end
+
+  # What moderation recorded about forum posts. Nothing else deletes it, and
+  # the moderation pages would list items for posts that are gone.
+  def clear_moderation!
+    post = Forum::Post.name
+    ModerationItem.where(subject_type: post).or(ModerationItem.where(record_type: post)).delete_all
+    ModerationAction.where(subject_type: post).delete_all
+    ModerationCheck.where(record_type: post).delete_all
+  end
+
+  # The jobs that would work out each thread's counts and People column were
+  # dropped (see DevSeed.without_background_jobs), so they are worked out here.
+  def update_counts!
+    Forum::Thread.find_each do |thread|
+      Forum::Thread::UpdateCounts.(thread)
+      Forum::Thread::UpdatePosters.(thread)
+    end
   end
 
   # A category from its path, such as "support/account".

@@ -416,6 +416,8 @@ A record saved before references existed has none, so the nightly job would dele
 
 `bin/rails forum:seed_dev` replaces the forum's development data with sample threads in the fixed categories. They are about tracks and exercises that `db:seed` makes, so every filter shows something, and some are watched or muted by iHiD.
 
+After the sample threads it adds a thread for each check in `FORUM_CHECKS.md` (`lib/forum_check_seed.rb`), with users whose handles start `check-` and say what they are for. `bin/rails messages:seed_dev` adds a conversation for each of its messages checks (`lib/messages_dev_seed.rb`). These threads and conversations have fixed ids from 900001, so the list can link to them. Both seeds drop the jobs their commands queue (`DevSeed.without_background_jobs` in `lib/dev_seed.rb`), so Jev doesn't change the moderation states they set up and nobody gets emails, and the forum seed works out each thread's counts and People column itself.
+
 ### Search syntax
 
 The search box, the search page's `q` and the JSON search's `q` all take words and filters in one string. `Forum::Thread::ParseSearchQuery` turns the string into a `Forum::SearchQuery` (the words, and the filters as typed). `Forum::Thread::Search` looks up the users, categories and tracks and runs it. Filter names and values ignore case. A value can be in quotes (`user:"alice"`), and a list is separated by commas (`track:ruby,go` means either). A filter that isn't known, or has a value that can't be read (`status:later`, `min_posts:many`), stays in the words. Different filters all have to match.

@@ -234,13 +234,6 @@ namespace :forum do
     get ":post_number" => "threads#show", as: :thread_post
   end
 
-  # The lists' old URLs, which redirect to the ones below.
-  get "c/:slug(/:subslug)" => "threads#redirect_old_list", format: false
-
-  # A list's URL with a category's old slug (see Forum::FORMER_CATEGORY_SLUGS).
-  get ":category(/*rest)" => "threads#redirect_former_slug", format: false,
-    constraints: { category: Regexp.union(Forum::FORMER_CATEGORY_SLUGS.keys) }
-
   # A thread list: /forum/<category>[/<area>][/<track or general>[/<exercise>]].
   # The routes above take the words in Forum::RESERVED_CATEGORY_SLUGS, and
   # Forum::ResolveListPath works out what each part is. Build these URLs with

@@ -4,6 +4,10 @@ class Forum::Thread < ApplicationRecord
   AWAITING_CHECK_STATUS_NAMES = Forum::Post::AWAITING_CHECK_STATUSES.map(&:to_s).freeze
   private_constant :AWAITING_CHECK_STATUS_NAMES
   REPUTATION_WAIT = 7.days
+  # A thread queued for scoring isn't queued again until its job has had time
+  # to finish, with Sidekiq's retries, so a thread that keeps failing is tried
+  # once a day.
+  REPUTATION_REQUEUE_AFTER = 1.day
 
   # Postgres keeps search_vector up to date for the search (see Forum::Thread::Search).
   # Leaving it out stops every query from loading it.
@@ -57,6 +61,9 @@ class Forum::Thread < ApplicationRecord
   scope :awaiting_reputation, lambda {
     listed.where(reputation_awarded: false).
       where("forum_threads.resolution_post_id IS NOT NULL OR forum_threads.last_posted_at < ?", REPUTATION_WAIT.ago)
+  }
+  scope :not_queued_for_reputation, lambda {
+    where("forum_threads.reputation_queued_at IS NULL OR forum_threads.reputation_queued_at < ?", REPUTATION_REQUEUE_AFTER.ago)
   }
 
   # The SQL for a thread that only its author and moderators can see, until

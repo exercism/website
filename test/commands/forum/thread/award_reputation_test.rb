@@ -39,14 +39,24 @@ class Forum::Thread::AwardReputationTest < ActiveSupport::TestCase
     assert_equal :significant, token_for(removed).level
   end
 
-  test "leaves the thread waiting if Jev fails" do
+  test "raises and leaves the thread waiting if Jev fails, so the job is retried" do
     thread, helper = thread_with_helpers(1)
     stub_request(:post, Exercism.config.jev_api_url).to_return(status: 500)
 
-    Forum::Thread::AwardReputation.(thread)
+    assert_raises(Jev::Ask::Unavailable) { Forum::Thread::AwardReputation.(thread) }
 
     refute thread.reload.reputation_awarded?
     assert_nil token_for(helper)
+  end
+
+  test "clears the time the thread was queued, so a later reply can queue it again" do
+    thread, helper = thread_with_helpers(1)
+    thread.update_column(:reputation_queued_at, 1.minute.ago)
+    stub_jev_help!(contributions: { helper.handle => 1 })
+
+    Forum::Thread::AwardReputation.(thread)
+
+    assert_nil thread.reload.reputation_queued_at
   end
 
   test "raises if anything else fails" do

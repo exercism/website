@@ -2,6 +2,8 @@
 # Jev judges it (see Forum::Thread::DetermineHelpLevels). Tokens are never
 # lowered or removed. If someone already has a token for the thread and earns
 # a higher level, their token goes up to it.
+#
+# If Jev fails, this raises, and the thread stays waiting for its reputation.
 class Forum::Thread::AwardReputation
   include Mandate
 
@@ -11,9 +13,7 @@ class Forum::Thread::AwardReputation
 
   def call
     award_tokens!
-    thread.update_column(:reputation_awarded, true)
-  rescue Jev::Ask::Unavailable
-    # The flag stays false, so the next run tries again.
+    thread.update_columns(reputation_awarded: true, reputation_queued_at: nil)
   end
 
   private

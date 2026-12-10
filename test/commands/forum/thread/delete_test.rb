@@ -28,6 +28,39 @@ class Forum::Thread::DeleteTest < ActiveSupport::TestCase
     assert_equal 0, category.threads_count
   end
 
+  test "takes back notifications about its posts, and leaves their images for the nightly cleanup" do
+    thread = create :forum_thread
+    post = create(:forum_post, thread:)
+    notification = create :notification
+    notification.update_columns(moderated_content_type: "Forum::Post", moderated_content_id: post.id)
+    other_notification = create :notification
+    image = create :uploaded_image
+    UploadedImage::Reference.create!(uploaded_image: image, referencer: post)
+    image.update_column(:unreferenced_at, 1.week.ago)
+
+    Forum::Thread::Delete.(thread)
+
+    refute User::Notification.exists?(notification.id)
+    assert User::Notification.exists?(other_notification.id)
+    refute UploadedImage::Reference.exists?
+    assert_in_delta Time.current, image.reload.unreferenced_at, 5
+  end
+
+  test "clears the cached links of the reputation earned in it" do
+    thread = create :forum_thread
+    create(:forum_post, thread:, user: thread.user)
+    helper = create(:forum_post, thread:).user
+    token = User::ReputationToken::Create.(helper, :forum_help, thread:, level: :positive)
+    other_token = User::ReputationToken::Create.(helper, :forum_help, thread: create(:forum_thread), level: :positive)
+    other_token.rendering_data
+    cached = other_token.reload.rendering_data_cache
+
+    perform_enqueued_jobs { Forum::Thread::Delete.(thread) }
+
+    assert_equal({}, token.reload.rendering_data_cache)
+    assert_equal cached, other_token.reload.rendering_data_cache
+  end
+
   test "keeps posts in other threads that replied to its posts, without the link" do
     thread = create :forum_thread
     first = create(:forum_post, thread:)

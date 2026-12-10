@@ -2,6 +2,9 @@
 # Forum::Post::Delete does for one reply. Posts in other threads that replied
 # to one of its posts stay, without their reply link. Review items about its
 # posts keep what they said, as the moderators' record.
+#
+# A thread can have thousands of posts, so the rows go in a few statements,
+# with no callbacks for each post.
 class Forum::Thread::Delete
   include Mandate
 
@@ -13,15 +16,26 @@ class Forum::Thread::Delete
     thread.with_lock do
       Moderation::CloseItemsAboutDeletedContent.(posts, actor:)
       thread.update_columns(resolution_post_id: nil, resolution_marked_by_id: nil)
-      Forum::Post.where(reply_to_post_id: thread.posts.select(:id)).update_all(reply_to_post_id: nil)
+      Forum::Post.where(reply_to_post_id: post_ids).update_all(reply_to_post_id: nil)
       Forum::Draft.where(key: Forum::Draft.reply_key(thread)).destroy_all
-      posts.each(&:destroy!)
+      delete_posts!
       thread.destroy!
     end
     Forum::Thread::ForgetReputationLinks.defer(thread.id)
   end
 
   private
+  def delete_posts!
+    Forum::PostRevision.where(post_id: post_ids).delete_all
+    Forum::Like.where(post_id: post_ids).delete_all
+    User::Notification.where(moderated_content_type: Forum::Post.polymorphic_name, moderated_content_id: post_ids).delete_all
+    # Destroying a reference starts its image's day of grace.
+    UploadedImage::Reference.where(referencer: posts).destroy_all
+    Forum::Post.where(id: post_ids).delete_all
+  end
+
   memoize
-  def posts = thread.posts.includes(:uploaded_image_references, :likes, :revisions, :notifications).to_a
+  def posts = thread.posts.select(:id).to_a
+
+  def post_ids = posts.map(&:id)
 end

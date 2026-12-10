@@ -23,7 +23,7 @@ class Forum::Thread < ApplicationRecord
   # without its content.
   has_one :first_post_status, -> { where(number: 1).select(:id, :thread_id, :number, :moderation_status) },
     class_name: "Forum::Post", inverse_of: false, dependent: nil
-  has_many :readings, class_name: "Forum::ThreadReading", dependent: :destroy
+  has_many :readings, class_name: "Forum::ThreadReading", dependent: :delete_all
   has_many :watches, class_name: "Forum::ThreadWatch", dependent: :delete_all
   has_many :anonymous_views, class_name: "Forum::ThreadAnonymousView", dependent: :delete_all
 

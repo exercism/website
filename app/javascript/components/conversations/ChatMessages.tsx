@@ -245,7 +245,15 @@ export function ChatMessages({
           </ol>
         )}
       </div>
-      <div className={styles.chatFoot}>
+      <div
+        className={styles.chatFoot}
+        // The reply box grows upwards when it is clicked into. If the reader
+        // was at the latest message, it stays in view above the box.
+        onFocus={() => {
+          if (!isAtLatest.current) return
+          window.setTimeout(() => scrollToLatest(), 200)
+        }}
+      >
         {isAwayFromLatest ? (
           <button
             type="button"

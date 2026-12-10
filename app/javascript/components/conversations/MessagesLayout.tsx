@@ -1,4 +1,4 @@
-import React, { useState, type ReactNode } from 'react'
+import React, { useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { ActionTip } from '../forum/common/ActionTip'
 import theme from '../forum/layout/ForumTheme.module.css'
 import { Modal } from '@/components/modals/Modal'
@@ -54,10 +54,29 @@ export function MessagesLayout({
   })
   const showsRight = currentId !== undefined
 
+  // The site's menu stays at the top of the screen, and the list and the
+  // conversation's header stick below it, so they need its height. It
+  // changes with the announcement bar and the screen's width.
+  const page = useRef<HTMLDivElement>(null)
+  useLayoutEffect(() => {
+    const header = document.getElementById('site-header')
+    const element = page.current
+    if (!header || !element || typeof ResizeObserver === 'undefined') return
+    const measure = () =>
+      element.style.setProperty(
+        '--site-header-height',
+        `${header.offsetHeight}px`
+      )
+    measure()
+    const observer = new ResizeObserver(measure)
+    observer.observe(header)
+    return () => observer.disconnect()
+  }, [])
+
   return (
     // The forum's palette, so messages look like its posts. The page has no
     // footer, like the editor.
-    <div className={`${styles.page} ${theme.theme}`}>
+    <div className={`${styles.page} ${theme.theme}`} ref={page}>
       <div
         className={`lg-container ${styles.sides} ${
           showsRight ? styles.showsRight : ''

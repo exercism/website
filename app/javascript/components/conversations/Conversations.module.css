@@ -2,19 +2,36 @@
    white cards with 12px corners and light borders, Poppins at the forum's
    sizes, and its purple for what is new or chosen. */
 
+/* The right side's white panel reaches past the screen's edge, so the page
+   clips it. Clip, unlike hidden, keeps the sticky parts working. */
+.page {
+    overflow-x: clip;
+}
+
+/* The site's menu stays at the top of the screen, so it is there while the
+   page scrolls through a conversation. Below 1024px it already does
+   (site-header.css). */
+:global(body):has(.page) :global(#site-header) {
+    position: sticky;
+    top: 0;
+}
+
 /* No footer, as on the editor and the mentoring pages, so the page ends with
    the conversation. The site's own rule shows it, hence !important. */
 :global(body):has(.page) :global(#site-footer) {
     display: none !important;
 }
 
+/* One line at the size of the forum's card titles, cut with an ellipsis if it
+   still doesn't fit. */
 .conversationHeader h2.handles {
-    font-size: 20px;
+    overflow: hidden;
+    font-size: 16px;
     font-weight: 600;
-    line-height: 1.3;
+    line-height: 1.4;
     color: var(--textColor1);
-    /* Every name shows, on more lines if it needs them. */
-    white-space: normal;
+    text-overflow: ellipsis;
+    white-space: nowrap;
 }
 
 /* A phone puts the number of messages and the bell under the names, so the
@@ -23,22 +40,17 @@
     .conversationHeader {
         flex-wrap: wrap;
         row-gap: 8px;
-
-        h2.handles {
-            font-size: 18px;
-        }
     }
 
-    /* The names fill the first line, beside the avatar. */
-    .headerText {
-        flex: 1 1 calc(100% - 60px);
+    /* The names fill the first line. */
+    .conversationHeader .headerText {
+        flex: 1 1 100%;
     }
 
-    /* The number of messages and the bell share the second, in line with
-       the names. */
+    /* The number of messages and the bell share the second. */
     .conversationHeader .total {
         flex: 1;
-        margin-inline-start: 60px;
+        margin-inline-start: 0;
     }
 
     .headerDivider {
@@ -51,13 +63,10 @@
    its own scrollbar. A phone shows the list on its own, and the open
    conversation on its own. */
 .sides {
-    /* Below 1024px the site's menu stays at the top of the screen
-       (site-header.css), so what sticks here sticks below it. */
-    --stuck-top: 0px;
-
-    @media (max-width: 1023px) {
-        --stuck-top: 65px;
-    }
+    /* The site's menu stays at the top of the screen on these pages (see
+       below), so what sticks here sticks below it. MessagesLayout measures the
+       menu, which is taller with its announcement bar. */
+    --stuck-top: var(--site-header-height, 107px);
 
     display: grid;
     grid-template-columns: minmax(0, 1fr);
@@ -130,6 +139,25 @@
     /* A phone has no gap above the conversation, as its header sticks there. */
     @media (max-width: 959px) {
         padding-top: 16px;
+    }
+
+    /* A white panel behind the open conversation, from halfway across the gap
+       after the list to the right edge of the screen, with a line on its left.
+       The page clips what reaches past the screen (.page). */
+    @media (min-width: 960px) {
+        position: relative;
+        isolation: isolate;
+
+        &::before {
+            content: "";
+            position: absolute;
+            z-index: -1;
+            inset-block: 0;
+            left: -30px;
+            right: -100vw;
+            border-left: 1px solid var(--borderColor7);
+            background: var(--backgroundColorA);
+        }
     }
 }
 
@@ -370,7 +398,7 @@
     display: flex;
     flex: 1;
     flex-direction: column;
-    gap: 2px;
+    gap: 6px;
     min-width: 0;
 }
 
@@ -526,19 +554,6 @@
     }
 }
 
-/* The starter's avatar. */
-.starterAvatar {
-    flex-shrink: 0;
-    width: 40px;
-    height: 40px;
-
-    /* The same as the avatars in the list. */
-    :global(.c-avatar) {
-        width: 40px;
-        height: 40px;
-    }
-}
-
 /* "Your Private Messages", with its icon, the size of the forum's name in
    its bar. */
 .title {
@@ -569,58 +584,82 @@
     color: var(--colorPurpleToBrightPurple);
 }
 
-/* How many are new, in the list's purple, before the number of messages. */
+/* How many are new, after the number of messages: a small soft tag in the
+   forum's purple. */
 .newCount {
-    flex-shrink: 0;
-    margin-inline-start: auto;
-    padding: 2px 10px;
+    margin-inline-start: 8px;
+    padding: 2px 8px;
     border-radius: 9999px;
-    background: #604fcd;
-    font-size: 13px;
+    background: color-mix(
+        in srgb,
+        var(--colorPurpleToBrightPurple) 12%,
+        var(--backgroundColorA)
+    );
+    font-size: 12px;
     font-weight: 600;
-    color: #fff;
-    white-space: nowrap;
-
-    & + .total {
-        margin-inline-start: 0;
-    }
+    color: var(--colorPurpleToBrightPurple);
 }
 
-/* The number of messages, at the end of the header card. */
+/* The number of messages, at the end of the header card, as quiet as the
+   "Started by" line. */
 .total {
     flex-shrink: 0;
     margin-inline-start: auto;
-    font-size: 14px;
+    font-size: 13px;
+    font-weight: 500;
     color: var(--textColor6);
     white-space: nowrap;
 
     strong {
-        font-size: 18px;
-        font-weight: 600;
-        color: var(--textColor1);
+        font-weight: inherit;
+        color: inherit;
     }
 }
 
 .headerText {
+    flex: 1;
     display: flex;
     flex-direction: column;
-    gap: 6px;
+    gap: 2px;
     min-width: 0;
 }
 
 .started {
-    font-size: 14px;
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0 4px;
+    font-size: 13px;
     color: var(--textColor6);
 }
 
-/* Who it is with, on the page's background with a line under it, apart from
-   the messages below. */
+/* The starter's handle, with their avatar small before it. */
+.starter {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+
+    :global(.c-avatar) {
+        width: 18px;
+        height: 18px;
+    }
+}
+
+/* Who it is with, in a card of its own on a light tint, apart from the
+   messages below. */
 .conversationHeader {
     display: flex;
     align-items: center;
     gap: 16px;
-    padding: 0 0 24px;
-    border-bottom: 1px solid var(--borderColor5);
+    margin-bottom: 8px;
+    padding: 14px 20px;
+    border: 1px solid var(--borderColor7);
+    border-radius: 12px;
+    background: color-mix(
+        in srgb,
+        var(--backgroundColorD) 35%,
+        var(--backgroundColorA)
+    );
 }
 
 /* "Conversation with", lighter than the names after it. */
@@ -663,6 +702,35 @@
     }
 }
 
+/* Hovering on Edit or Delete tints the message they act on: purple for Edit
+   and red for Delete. The tint stays inside the message, so it never reaches
+   under the header above. On a wide screen the message takes back its side
+   padding, so its text lines up as before. */
+.message {
+    --tint: transparent;
+
+    border-radius: 10px;
+    background: var(--tint);
+    transition: background-color 0.15s ease-out;
+
+    @media (min-width: 720px) {
+        margin-inline: -12px;
+        padding-inline: 16px;
+    }
+
+    &:has(.messageActions button:hover) {
+        --tint: color-mix(
+            in srgb,
+            var(--colorPurpleToBrightPurple) 6%,
+            transparent
+        );
+    }
+
+    &:has(.messageActions .deleteAction:hover) {
+        --tint: color-mix(in srgb, #eb5757 7%, transparent);
+    }
+}
+
 .message > :global(.c-avatar) {
     width: 36px;
     height: 36px;
@@ -698,8 +766,10 @@
 }
 
 /* The time, at the end of the header. */
+/* The time, and Edit and Delete under it, end where the header's bell does. */
 .messageTime {
     margin-inline-start: auto;
+    margin-inline-end: 23px;
     white-space: nowrap;
 }
 
@@ -713,8 +783,9 @@
     display: flex;
     justify-content: flex-end;
     gap: 4px;
-    margin-top: 8px;
-    margin-inline-end: -6px;
+    /* Close under the text, so the buttons belong to it. */
+    margin-top: -6px;
+    margin-inline-end: 17px;
 
     button {
         --hover-color: var(--colorPurpleToBrightPurple);
@@ -742,7 +813,8 @@
 }
 
 /* The forum's red. */
-.deleteAction {
+/* Delete goes red on hover. Repeated to win over the other actions' purple. */
+.messageActions .deleteAction.deleteAction {
     --hover-color: #eb5757;
 }
 
@@ -1068,11 +1140,13 @@
     --chat-gap: 0px;
     --chat-padding: 0px;
 
+    /* On a wide screen it is a white panel that fills the right side of the
+       page (see .right), so its header and reply box are white to its edges. */
     @media (min-width: 960px) {
+        --page-background: var(--backgroundColorA);
         --chat-background: var(--backgroundColorA);
-        --chat-border: var(--borderColor7);
-        --chat-gap: 24px;
-        --chat-padding: 24px;
+        --chat-gap: 4px;
+        --chat-padding: 0px;
     }
 }
 
@@ -1095,13 +1169,15 @@
 }
 
 .chatHeadCard {
-    padding: 20px var(--chat-padding) 0;
+    padding: 16px var(--chat-padding) 0;
     border: 1px solid var(--chat-border);
     border-bottom: 0;
     border-radius: 12px 12px 0 0;
     background: var(--chat-background);
 }
 
+/* The messages start under the header, so a short conversation has its
+   space below them. */
 .chatBody {
     flex: 1;
     padding-inline: var(--chat-padding);
@@ -1131,18 +1207,14 @@
     margin-bottom: 0;
 }
 
-/* The reply box starts one line tall, with Send beside it, so the messages
-   have the room. It grows as the reply does. */
+/* The reply box starts one line tall and grows as the reply does, with the
+   hint and Send in a row under it, as in the forum's reply box. */
 .chatPanel .reply {
     flex-shrink: 0;
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    align-items: end;
-    gap: 6px 12px;
     margin-top: 12px;
     padding: 12px;
 
-    /* In the white card, the reply box only needs a line above it. */
+    /* In the white panel, the reply box only needs a line above it. */
     @media (min-width: 960px) {
         margin-top: 0;
         padding: 16px 0 0;
@@ -1156,20 +1228,29 @@
         max-height: 180px;
         padding-block: 9px;
         resize: none;
+        transition: min-height 0.15s ease-out;
+
+        /* Taller while it is being written in. The reply box sits at the
+           bottom of the screen, so it grows upwards. */
+        &:focus {
+            min-height: 120px;
+        }
     }
 
+    /* The hint on the left and Send on the right (see .reply), only while
+       the reply box is clicked into or has something written in it. */
     .actions {
-        display: contents;
+        display: none;
+        margin-top: 10px;
     }
 
-    .actions button {
-        height: 44px;
+    &:focus-within .actions,
+    &[data-filled] .actions {
+        display: flex;
     }
 
     .hint {
-        grid-column: 1;
-        padding-inline-start: 4px;
-        font-size: 12px;
+        font-size: 14px;
 
         /* A phone has no keyboard shortcut to show. */
         @media (max-width: 719px) {
@@ -1182,10 +1263,6 @@
         white-space: nowrap;
         overflow: hidden;
         text-overflow: ellipsis;
-    }
-
-    .error {
-        grid-column: 1 / -1;
     }
 }
 

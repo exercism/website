@@ -15,6 +15,7 @@ export const copy: ConversationsCopy = {
   jumpToTop: 'Jump to top',
   newCount: '%{count} new',
   messageCount: '%{count} messages',
+  messageCountOne: '%{count} message',
   empty: 'No messages yet',
   emptyText:
     'When someone sends you a message, your conversation with them will show here.',
@@ -28,7 +29,10 @@ export const copy: ConversationsCopy = {
   unmutedExplanation:
     "You'll get emails about new messages in this conversation.",
   startedBy: 'Started by %{handle}',
-  conversationWith: 'Conversation with',
+  conversationWith: 'Conversation between',
+  youInList: 'you',
+  and: 'and',
+  andOthers: 'and %{count} others',
   you: 'You',
   newMessages: 'New messages',
   noMessages: 'There are no messages in this conversation.',

@@ -71,8 +71,11 @@ export function ConversationList({
           <li key={conversation.id}>
             {/* The messages pages share their layout settings (see
                 Inertia::Conversations::Page), so this is an Inertia visit. */}
+            {/* preserveScroll, so the link doesn't scroll the page to the
+                top. The conversation scrolls to where it opens itself. */}
             <Link
               href={conversation.links.self}
+              preserveScroll
               className={classes.join(' ')}
               aria-current={isCurrent ? 'page' : undefined}
             >
@@ -116,10 +119,10 @@ export function ConversationList({
                   ) : (
                     <span
                       className={styles.messageCount}
-                      title={copy.messageCount.replace(
-                        '%{count}',
-                        String(conversation.messageCount)
-                      )}
+                      title={(conversation.messageCount === 1
+                        ? copy.messageCountOne
+                        : copy.messageCount
+                      ).replace('%{count}', String(conversation.messageCount))}
                     >
                       {conversation.messageCount}
                     </span>

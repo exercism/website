@@ -41,4 +41,15 @@ class Conversation::SearchRecipientsTest < ActiveSupport::TestCase
 
     assert_empty Conversation::SearchRecipients.(create(:user, :admin), " ")
   end
+
+  test "uses the handle prefix index" do
+    relation = Conversation::SearchRecipients.(create(:user, :admin), "ann")
+    plan = User.transaction do
+      # A table this small would otherwise get a sequential scan.
+      User.connection.execute("SET LOCAL enable_seqscan = off")
+      User.connection.select_values("EXPLAIN #{relation.to_sql}").join("\n")
+    end
+
+    assert_includes plan, "index_users_on_lower_handle_pattern"
+  end
 end

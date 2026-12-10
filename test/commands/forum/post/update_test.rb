@@ -58,4 +58,12 @@ class Forum::Post::UpdateTest < ActiveSupport::TestCase
 
     assert post.reload.moderation_checked?
   end
+
+  test "editing a post doesn't mean the thread is scored for reputation again" do
+    post = create :forum_post, thread: create(:forum_thread, reputation_awarded: true)
+
+    Forum::Post::Update.(post, post.user, "Second version")
+
+    assert post.thread.reload.reputation_awarded?
+  end
 end

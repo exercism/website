@@ -24,16 +24,19 @@ namespace :forum do
 
   # The database is a copy of Discourse's Postgres database (restored from a
   # backup or a snapshot), and the directory is a copy of Discourse's uploads
-  # folder, the one that holds "default". Pass "force" third to import every
-  # topic again. The connection is read-only, so the copy is never changed.
+  # folder, the one that holds "default". The scores file holds each old
+  # topic's reputation (see Forum::DiscourseImport::ReputationScores). Pass
+  # "force" fourth to import every topic again. The connection is read-only,
+  # so the copy is never changed.
   desc "Import the old Discourse forum. It can run again, and picks up where it stopped"
-  task :import_discourse, %i[database_url uploads_directory force] => :environment do |_, args|
+  task :import_discourse, %i[database_url uploads_directory reputation_scores force] => :environment do |_, args|
     connection = PG.connect(args.fetch(:database_url))
     connection.exec("SET default_transaction_read_only = on")
 
     stats = Forum::DiscourseImport::Run.(
       Forum::DiscourseImport::Source.new(connection),
       args.fetch(:uploads_directory),
+      reputation_scores_path: args.fetch(:reputation_scores),
       force: args[:force] == "force",
       output: $stdout
     )

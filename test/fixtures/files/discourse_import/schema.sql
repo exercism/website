@@ -77,6 +77,12 @@ CREATE TABLE topic_tags (
   tag_id integer NOT NULL
 );
 
+CREATE TABLE users (
+  id integer PRIMARY KEY,
+  username varchar(60) NOT NULL,
+  username_lower varchar(60) NOT NULL UNIQUE
+);
+
 CREATE TABLE single_sign_on_records (
   id serial PRIMARY KEY,
   user_id integer NOT NULL,

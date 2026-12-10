@@ -6,6 +6,7 @@ module Forum
   class CategoryModeratorsOnlyError < RuntimeError; end
   class OpeningPostNotMovableError < RuntimeError; end
   class MoveToSameThreadError < RuntimeError; end
+  class ThreadNotDeletableError < RuntimeError; end
 
   def self.table_name_prefix = 'forum_'
 

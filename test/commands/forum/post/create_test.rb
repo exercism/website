@@ -57,6 +57,20 @@ class Forum::Post::CreateTest < ActiveSupport::TestCase
     end
   end
 
+  test "checks the post it replies to as it is under the thread's lock" do
+    thread = create :forum_thread
+    create :forum_post, thread:, user: thread.user
+    reply_to = create(:forum_post, thread:)
+    Forum::Post.where(id: reply_to.id).delete_all
+
+    assert_raises(Forum::PostDeletedError) { Forum::Post::Create.(thread, create(:user), "Hi", reply_to_post: reply_to) }
+
+    moved = create(:forum_post, thread:)
+    Forum::Post.where(id: moved.id).update_all(thread_id: create(:forum_thread).id)
+
+    assert_raises(Forum::PostNotInThreadError) { Forum::Post::Create.(thread, create(:user), "Hi", reply_to_post: moved) }
+  end
+
   test "rejects a reply to a thread that was locked after it was loaded" do
     thread = create :forum_thread
     Forum::Thread.find(thread.id).update!(locked_at: Time.current)

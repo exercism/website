@@ -61,6 +61,18 @@ class Forum::Thread::DeleteTest < ActiveSupport::TestCase
     assert_equal cached, other_token.reload.rendering_data_cache
   end
 
+  test "checks the author may delete it under the lock, when asked to" do
+    thread = create :forum_thread
+    create(:forum_post, thread:, user: thread.user)
+    loaded = Forum::Thread.find(thread.id)
+    assert loaded.deletable_by?(thread.user)
+    # A reply that lands after the author loaded the thread, and before the delete.
+    create(:forum_post, thread:)
+
+    assert_raises(Forum::ThreadNotDeletableError) { Forum::Thread::Delete.(loaded, actor: thread.user, check_deletable: true) }
+    assert Forum::Thread.exists?(thread.id)
+  end
+
   test "keeps posts in other threads that replied to its posts, without the link" do
     thread = create :forum_thread
     first = create(:forum_post, thread:)

@@ -28,7 +28,7 @@ type Links = {
   mentorDiscussions: string
   createMentorRequest: string
   discordRedirectPath: string
-  forumRedirectPath: string
+  forumPath: string
   markVideoAsSeenEndpoint: string
 }
 

@@ -91,11 +91,11 @@
             %li= t('.faq_access.temporary_criterion_one_off_donation')
 
           %p
-            = t('.faq_access.support_html', forum_issue_link: 'https://forum.exercism.org').html_safe
+            = t('.faq_access.support_html', forum_issue_link: forum_root_url).html_safe
 
         %details
           %summary= t('.faq_paypal_github.question')
-          = t('.faq_paypal_github.answer_html', forum_issue_link: 'https://forum.exercism.org').html_safe
+          = t('.faq_paypal_github.answer_html', forum_issue_link: forum_root_url).html_safe
 
         %details
           %summary= t('.faq_cost.question')

@@ -26,11 +26,11 @@ class Forum::SerializeThreadSummaryTest < ActiveSupport::TestCase
           slug: exercise.slug, title: "Bob", icon_url: exercise.icon_url,
           url: "/tracks/#{exercise.track.slug}/exercises/#{exercise.slug}"
         },
-        author: { handle: "alice", avatar_url: author.avatar_url, flair: nil, reputation: "0", profile_url: nil },
-        last_poster: { handle: "bob", avatar_url: poster.avatar_url, flair: nil, reputation: "0", profile_url: nil },
+        author: { handle: "alice", avatar_url: author.avatar_url, flairs: [], reputation: 0, profile_url: nil },
+        last_poster: { handle: "bob", avatar_url: poster.avatar_url, flairs: [], reputation: 0, profile_url: nil },
         participants: [
-          { handle: "alice", avatar_url: author.avatar_url, flair: nil, reputation: "0", profile_url: nil },
-          { handle: "bob", avatar_url: poster.avatar_url, flair: nil, reputation: "0", profile_url: nil }
+          { handle: "alice", avatar_url: author.avatar_url, flairs: [], reputation: 0, profile_url: nil },
+          { handle: "bob", avatar_url: poster.avatar_url, flairs: [], reputation: 0, profile_url: nil }
         ],
         posts_count: 3,
         likes_count: 2,

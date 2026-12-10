@@ -42,8 +42,8 @@ jest.mock('react-hot-toast', () => ({ error: jest.fn(), success: jest.fn() }))
 const user = (handle: string): ForumUser => ({
   handle,
   avatarUrl: `https://example.com/${handle}.png`,
-  flair: null,
-  reputation: '0',
+  flairs: [],
+  reputation: 0,
   profileUrl: null,
 })
 

@@ -60,7 +60,6 @@ import componentsForumCommonExerciseSelectTsx from './components-forum-common-Ex
 import componentsForumCommonForumTracksTsx from './components-forum-common-ForumTracks.tsx'
 import componentsForumCommonPaginationTsx from './components-forum-common-Pagination.tsx'
 import componentsForumCommonPostDialogTsx from './components-forum-common-PostDialog.tsx'
-import componentsForumCommonRoleTagTsx from './components-forum-common-RoleTag.tsx'
 import componentsForumCommonSolvedMarkTsx from './components-forum-common-SolvedMark.tsx'
 import componentsForumCommonStatusTagTsx from './components-forum-common-StatusTag.tsx'
 import componentsForumCommonTrackPickerTsx from './components-forum-common-TrackPicker.tsx'
@@ -300,6 +299,7 @@ import componentsTrackIterationSummaryTsx from './components-track-IterationSumm
 import componentsTrackTrophiesTsx from './components-track-Trophies.tsx'
 import componentsTrackUnlockHelpButtonTsx from './components-track-UnlockHelpButton.tsx'
 import componentsUserIdentityUserAvatarTsx from './components-user-identity-UserAvatar.tsx'
+import componentsUserIdentityUserCredentialsTsx from './components-user-identity-UserCredentials.tsx'
 import componentsUserIdentityUserReputationTsx from './components-user-identity-UserReputation.tsx'
 import discussionBatch from './discussion-batch'
 import hooksForumUseAnswerToggleTs from './hooks-forum-use-answer-toggle.ts'
@@ -398,7 +398,6 @@ export default {
     componentsForumCommonForumTracksTsx,
   'components/forum/common/Pagination.tsx': componentsForumCommonPaginationTsx,
   'components/forum/common/PostDialog.tsx': componentsForumCommonPostDialogTsx,
-  'components/forum/common/RoleTag.tsx': componentsForumCommonRoleTagTsx,
   'components/forum/common/SolvedMark.tsx': componentsForumCommonSolvedMarkTsx,
   'components/forum/common/StatusTag.tsx': componentsForumCommonStatusTagTsx,
   'components/forum/common/TrackPicker.tsx':
@@ -796,6 +795,8 @@ export default {
   'components/track/UnlockHelpButton.tsx': componentsTrackUnlockHelpButtonTsx,
   'components/user-identity/UserAvatar.tsx':
     componentsUserIdentityUserAvatarTsx,
+  'components/user-identity/UserCredentials.tsx':
+    componentsUserIdentityUserCredentialsTsx,
   'components/user-identity/UserReputation.tsx':
     componentsUserIdentityUserReputationTsx,
   'discussion-batch': discussionBatch,

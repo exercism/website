@@ -6,14 +6,14 @@ class Forum::SerializeAuthorTest < ActiveSupport::TestCase
   end
 
   test "links the profile of a user with a public profile" do
-    user = create :user, handle: "bob", flair: :insider, reputation: 12_400
+    user = create :user, handle: "bob", flairs: %w[staff insider], reputation: 12_400
     create(:user_profile, user:)
 
     expected = {
       handle: "bob",
       avatar_url: user.avatar_url,
-      flair: :insider,
-      reputation: "12.4k",
+      flairs: %i[staff insider],
+      reputation: 12_400,
       profile_url: Exercism::Routes.profile_url(user)
     }
     assert_equal expected, Forum::SerializeAuthor.(user.reload)
@@ -25,6 +25,14 @@ class Forum::SerializeAuthorTest < ActiveSupport::TestCase
     result = Forum::SerializeAuthor.(user)
 
     assert_nil result[:profile_url]
-    assert_equal "0", result[:reputation]
+    assert_equal 0, result[:reputation]
+    assert_empty result[:flairs]
+  end
+
+  test "serializes many authors without a query each" do
+    users = Array.new(3) { |i| create :user, flairs: %w[insider], reputation: i * 1000 }
+    users = User.where(id: users.map(&:id)).includes(:profile).to_a
+
+    assert_no_queries { users.each { |user| Forum::SerializeAuthor.(user) } }
   end
 end

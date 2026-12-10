@@ -50,9 +50,32 @@ const CARDS: Record<
   },
 }
 
+export function isKnownFlair(flair: string): flair is Flair {
+  return flair in FLAIR_ICONS
+}
+
 export function FlairChip({ flair }: { flair: Flair }): JSX.Element | null {
+  if (!isKnownFlair(flair)) return null
+
+  return (
+    <FlairHoverCard flair={flair}>
+      <span className={`c-flair-chip --${flair}`} tabIndex={0}>
+        <FlairIcon flair={flair} />
+      </span>
+    </FlairHoverCard>
+  )
+}
+
+// The card that explains a flair. The child must be focusable, so that the
+// card also opens from the keyboard.
+export function FlairHoverCard({
+  flair,
+  children,
+}: {
+  flair: Flair
+  children: React.ReactElement
+}): JSX.Element {
   const { t } = useAppTranslation('components/common/FlairChip.tsx')
-  if (!(flair in FLAIR_ICONS)) return null
 
   return (
     <HoverCard
@@ -61,11 +84,15 @@ export function FlairChip({ flair }: { flair: Flair }): JSX.Element | null {
       subtitle={t(`flairs.${flair}.rarity`)}
       description={t(`flairs.${flair}.description`)}
     >
-      <span className={`c-flair-chip --${flair}`} tabIndex={0}>
-        <Icon icon={FLAIR_ICONS[flair]} alt={t(`flairs.${flair}.title`)} />
-      </span>
+      {children}
     </HoverCard>
   )
+}
+
+export function FlairIcon({ flair }: { flair: Flair }): JSX.Element {
+  const { t } = useAppTranslation('components/common/FlairChip.tsx')
+
+  return <Icon icon={FLAIR_ICONS[flair]} alt={t(`flairs.${flair}.title`)} />
 }
 
 export default FlairChip

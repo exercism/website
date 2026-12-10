@@ -13,6 +13,18 @@ class Forum::DiscourseImport::ConvertMarkdownTest < ActiveSupport::TestCase
     end
   end
 
+  # Answers with today's handles, as Forum::DiscourseImport::UserMap#handles does.
+  class FakeUsers
+    attr_reader :asked
+
+    def initialize(handles) = (@handles = handles) && (@asked = [])
+
+    def handles(usernames)
+      asked << usernames.map(&:downcase).uniq
+      @handles.slice(*usernames.map(&:downcase))
+    end
+  end
+
   # From Discourse's own tests of Upload.sha1_from_short_url.
   SHA1 = "bda2c513e1da04f7b4e99230851ea2aafeb8cc4e".freeze
   SHORT_URL = "upload://r3AYqESanERjladb4vBB7VsMBm6.png".freeze
@@ -156,6 +168,48 @@ class Forum::DiscourseImport::ConvertMarkdownTest < ActiveSupport::TestCase
     assert_equal "Costs $5 and $HOME or $x$.", convert("Costs $5 and $HOME or $x$.")
   end
 
+  test "leaves alone $$ with a space just inside it" do
+    raw = "Run echo $$ to see the shell's process id, then kill $$ to end it."
+
+    assert_equal raw, convert(raw)
+  end
+
+  test "leaves math alone when it is turned off" do
+    assert_equal "Where $$x^2$$ holds.", convert("Where $$x^2$$ holds.", math: false)
+  end
+
+  test "leaves indented code alone" do
+    raw = "Like this:\n\n    [quote]x[/quote] :smile:\n\n    echo $$x$$\n\nDone :smile:"
+
+    assert_equal "Like this:\n\n    [quote]x[/quote] :smile:\n\n    echo $$x$$\n\nDone 😄", convert(raw)
+  end
+
+  test "converts indented text in a list item and straight after a paragraph" do
+    raw = "- Item\n\n    More :smile:\n\nA line\n    carried on :smile:"
+
+    assert_equal "- Item\n\n    More 😄\n\nA line\n    carried on 😄", convert(raw)
+  end
+
+  test "leaves shortcodes inside other text alone" do
+    assert_equal "Foo::x::Bar and 🎉🚀 and 😄: done", convert("Foo::x::Bar and :tada::rocket: and :smile:: done")
+  end
+
+  test "takes the quote's author from username when Discourse wrote a full name" do
+    raw = "[quote=\"Alice Smith, post:3, topic:12, username:alice\"]\nHi\n[/quote]"
+
+    assert_equal "@alice wrote:\n> Hi", convert(raw)
+  end
+
+  test "mentions name the handle the person has today" do
+    users = FakeUsers.new("alice" => "alice-new", "bob" => "bob")
+    raw = "[quote=\"alice, post:3, topic:12\"]\nHi @Bob\n[/quote]\n\nThanks @alice, @carol and bob@example.com. `@alice`"
+
+    assert_equal "@alice-new wrote:\n> Hi @bob\n\nThanks @alice-new, @carol and bob@example.com. `@alice`", convert(raw, users:)
+    assert_equal [%w[alice bob carol]], users.asked.map(&:sort)
+  end
+
   private
-  def convert(raw, uploads = FakeUploads.new({}), polls: []) = Forum::DiscourseImport::ConvertMarkdown.(raw, uploads, polls:)
+  def convert(raw, uploads = FakeUploads.new({}), polls: [], users: nil, math: true)
+    Forum::DiscourseImport::ConvertMarkdown.(raw, uploads, polls:, users:, math:)
+  end
 end

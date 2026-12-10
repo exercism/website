@@ -14,19 +14,29 @@ class Conversation::DiscourseImport::Source
   end
 
   # Every user-to-user private message topic that wasn't deleted, with the
-  # Discourse ids of the people in it (sorted), and whether Discourse's
-  # tutorial bot is one of them or wrote in it.
+  # Discourse ids of the people in it (sorted), whether Discourse's tutorial
+  # bot is one of them or wrote in it, and whether it was sent to a group.
+  # Everyone in a group the topic was sent to is in it, as Discourse let the
+  # group's members read it. Discourse keeps only who is in each group now.
   def private_message_topics
     query(<<~SQL, [Conversation::DiscourseImport::DISCOBOT_USERNAME])
+      WITH people AS (
+        SELECT topic_id, user_id FROM #{table(:topic_allowed_users)}
+        UNION
+        SELECT tag.topic_id, gu.user_id
+        FROM #{table(:topic_allowed_groups)} tag
+        JOIN #{table(:group_users)} gu ON gu.group_id = tag.group_id
+      )
       SELECT t.id,
-             ARRAY_AGG(tau.user_id ORDER BY tau.user_id) AS user_ids,
+             ARRAY_AGG(people.user_id ORDER BY people.user_id) AS user_ids,
              BOOL_OR(u.username_lower = $1) OR EXISTS (
                SELECT 1 FROM #{table(:posts)} p JOIN #{table(:users)} pu ON pu.id = p.user_id
                WHERE p.topic_id = t.id AND pu.username_lower = $1
-             ) AS with_discobot
+             ) AS with_discobot,
+             EXISTS (SELECT 1 FROM #{table(:topic_allowed_groups)} tag WHERE tag.topic_id = t.id) AS sent_to_group
       FROM #{table(:topics)} t
-      JOIN #{table(:topic_allowed_users)} tau ON tau.topic_id = t.id
-      LEFT JOIN #{table(:users)} u ON u.id = tau.user_id
+      JOIN people ON people.topic_id = t.id
+      LEFT JOIN #{table(:users)} u ON u.id = people.user_id
       WHERE t.archetype = 'private_message' AND t.subtype = 'user_to_user' AND t.deleted_at IS NULL
       GROUP BY t.id
       ORDER BY t.id
@@ -49,6 +59,14 @@ class Conversation::DiscourseImport::Source
   def exercism_user_ids(user_ids)
     query(<<~SQL, [array(user_ids)]).to_h { |row| [row[:user_id], row[:external_id]] }
       SELECT user_id, external_id FROM #{table(:single_sign_on_records)} WHERE user_id = ANY($1::int[])
+    SQL
+  end
+
+  # Lowercased Discourse username => Discourse user id, for the usernames that
+  # exist.
+  def user_ids_by_username(usernames)
+    query(<<~SQL, [array(usernames.map(&:downcase).uniq)]).to_h { |row| [row[:username_lower], row[:id]] }
+      SELECT id, username_lower FROM #{table(:users)} WHERE username_lower = ANY($1::text[])
     SQL
   end
 

@@ -9,18 +9,17 @@
 # in one transaction, so a topic is either imported whole or not at all.
 #
 # Deleted content isn't imported, as deleting on our forum removes it. A
-# deleted or unlisted topic is left out, and removed if an earlier run imported
-# it. A deleted reply is left out. A deleted opening post of a topic that is
-# still there keeps its place with no content, as when its author deletes it
-# here (see Forum::Post::Delete).
+# deleted or unlisted topic is left out, and Run removes the thread if an
+# earlier run imported it. A deleted reply is left out. A deleted opening post
+# of a topic that is still there keeps its place with no content, as when its
+# author deletes it here (see Forum::Post::Delete).
 class Forum::DiscourseImport::ImportTopic
   include Mandate
 
   initialize_with :topic, :posts, :revisions, :likes, :answer, :destination, :users, :uploads, polls: {}
 
   def call
-    return remove_imported_thread! if topic_deleted?
-    return if first_post.nil?
+    return if topic_deleted? || first_post.nil?
 
     ActiveRecord::Base.transaction do
       thread = save_thread!
@@ -28,17 +27,14 @@ class Forum::DiscourseImport::ImportTopic
       imported = kept_posts.map { |post| save_post!(thread, post) }
       link_replies!(imported)
       finish_thread!(thread, imported)
+      Forum::Thread::UpdatePosters.(thread)
       thread
     end
   end
 
   private
   def save_thread!
-    thread = Forum::Thread.find_by(id: topic[:id])
-    # A thread written on our forum has this id, so the topic can't have it.
-    raise Forum::DiscourseImport::ThreadIdTakenError, "Thread #{topic[:id]} wasn't imported" if thread && !thread.discourse_id
-
-    thread ||= Forum::Thread.new(id: topic[:id])
+    thread = Forum::Thread.find_or_initialize_by(id: topic[:id])
     thread.assign_attributes(
       discourse_id: topic[:id],
       category: destination.category,
@@ -104,8 +100,15 @@ class Forum::DiscourseImport::ImportTopic
   # who made that edit. Discourse's revision N + 1 holds both the text before
   # and after an edit, so the "before" side is ours. Edits that didn't change
   # the text (a new title or category) aren't revisions of the post.
+  #
+  # Staff could hide a revision. Its "after" text is the next revision's
+  # "before", so neither of them comes across.
   def revision_rows(source)
-    revisions.fetch(source[:id], []).filter_map do |revision|
+    post_revisions = revisions.fetch(source[:id], [])
+    hidden = post_revisions.select { |revision| revision[:hidden] }.pluck(:number)
+    post_revisions.filter_map do |revision|
+      next if hidden.include?(revision[:number]) || hidden.include?(revision[:number] - 1)
+
       before = raw_before(revision[:modifications])
       next if before.nil?
 
@@ -183,7 +186,7 @@ class Forum::DiscourseImport::ImportTopic
   end
 
   # An old revision's polls aren't kept, so its polls show their options only.
-  def convert(raw, post_polls = []) = Forum::DiscourseImport::ConvertMarkdown.(raw, uploads, polls: post_polls)
+  def convert(raw, post_polls = []) = Forum::DiscourseImport::ConvertMarkdown.(raw, uploads, polls: post_polls, users:)
 
   # Pinned topics stay pinned, unless Discourse was about to unpin them.
   def pinned_at
@@ -204,14 +207,6 @@ class Forum::DiscourseImport::ImportTopic
   end
 
   def topic_deleted? = topic[:deleted_at].present? || (!topic[:visible] && Forum::DiscourseImport::LEAVE_OUT_UNLISTED)
-
-  # An earlier run imported the topic before Discourse deleted it. A thread
-  # written on our forum with this id is left alone.
-  def remove_imported_thread!
-    thread = Forum::Thread.find_by(id: topic[:id], discourse_id: topic[:id])
-    Forum::Thread::Delete.(thread) if thread
-    nil
-  end
 
   # A post hidden after flags, or deleted by its author (which Discourse
   # shows as "post deleted by author"), counts as deleted.

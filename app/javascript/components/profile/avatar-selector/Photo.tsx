@@ -1,7 +1,8 @@
 import React from 'react'
 import { Avatar } from '../../common'
 import { DeletePhotoButton } from './photo/DeletePhotoButton'
-import { User } from '../../types'
+import { Flair, User } from '../../types'
+import { AvatarFlair } from '@/components/user-identity/UserAvatar'
 import { useAppTranslation } from '@/i18n/useAppTranslation'
 import { Trans } from 'react-i18next'
 
@@ -11,11 +12,13 @@ type Links = {
 
 export const Photo = ({
   user,
+  flair = null,
   onAttach,
   onDelete,
   links,
 }: {
   user: User
+  flair?: Flair | null
   onAttach: (e: React.ChangeEvent<HTMLInputElement>) => void
   onDelete: (user: User) => void
   links: Links
@@ -25,7 +28,13 @@ export const Photo = ({
   return (
     <div className="c-avatar-selector">
       <label htmlFor="avatar">
-        <Avatar handle={user.handle} src={user.avatarUrl} />
+        <Avatar
+          handle={user.handle}
+          src={user.avatarUrl}
+          className={flair ? 'has-avatar-flair' : ''}
+        >
+          {flair ? <AvatarFlair flair={flair} /> : null}
+        </Avatar>
       </label>
       <div className="--details">
         <h2>{t('photo.yourProfilePicture')}</h2>

@@ -7,7 +7,7 @@ import { useUserIdentity, profilePath } from './useUserIdentity'
 // Rails' avatar helpers read the same file, so both show the same icon.
 import flairIcons from '../../../../config/flairs.json'
 
-const FLAIR_ICONS: Record<Flair, string> = flairIcons
+export const FLAIR_ICONS: Record<Flair, string> = flairIcons
 
 export type UserAvatarProps = {
   handle: string
@@ -48,7 +48,7 @@ export function UserAvatar({
   return <a href={profilePath(handle)}>{avatar}</a>
 }
 
-function AvatarFlair({ flair }: { flair: Flair }): JSX.Element {
+export function AvatarFlair({ flair }: { flair: Flair }): JSX.Element {
   const { t } = useAppTranslation('components/user-identity/UserAvatar.tsx')
   const title = t(`flair.${flair}`)
 

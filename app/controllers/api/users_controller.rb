@@ -25,6 +25,11 @@ class API::UsersController < API::BaseController
       )
     end
 
+    if params.dig(:user, :flair).present? &&
+       !User::SetFlair.(current_user, params.require(:user)[:flair])
+      return render_400(:invalid_flair)
+    end
+
     render json: {
       user: {
         handle: current_user.handle,

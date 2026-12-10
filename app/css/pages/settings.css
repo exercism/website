@@ -200,6 +200,19 @@
             }
         }
     }
+    .flair {
+        .c-single-select {
+            & > button {
+                @apply shadow-sm;
+            }
+            & ul {
+                @apply list-none ms-0;
+            }
+            & li {
+                @apply mb-0;
+            }
+        }
+    }
     & .pronouns-section {
         & .instructions {
             @apply mb-24;

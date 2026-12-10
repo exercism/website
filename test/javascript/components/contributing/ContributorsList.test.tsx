@@ -2,6 +2,7 @@ import React from 'react'
 import { render, screen } from '@testing-library/react'
 import '@testing-library/jest-dom/extend-expect'
 import ContributorsList from '@/components/contributing/ContributorsList'
+import type { Track } from '@/components/types'
 import { useList } from '@/hooks/use-list'
 import { usePaginatedRequestQuery } from '@/hooks/request-query'
 import { scrollToElementWithinContainer } from '@/utils/scroll-into-view'
@@ -13,7 +14,18 @@ jest.mock('@/utils/scroll-into-view', () => ({
   scrollToElementWithinContainer: jest.fn(),
 }))
 
-const tracks = [{ slug: 'ruby', title: 'Ruby', iconUrl: '' }]
+const tracks: Track[] = [
+  {
+    slug: 'ruby',
+    title: 'Ruby',
+    iconUrl: '',
+    course: false,
+    numConcepts: 0,
+    numExercises: 0,
+    numSolutions: 0,
+    links: { self: '', exercises: '', concepts: '' },
+  },
+]
 
 const renderWithPeriod = (period: string | undefined) => {
   const request = {

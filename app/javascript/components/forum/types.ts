@@ -348,9 +348,10 @@ export interface ThreadsShowProps extends ForumPageProps {
   posts: Paginated<ForumPost>
   // Null for a signed-out visitor.
   viewerState: ThreadViewerState | null
-  // For moderators: what the category dropdown offers. The track and exercise
-  // dropdowns fetch theirs.
-  moderation: { categories: ForumCategory[] } | null
+  // For moderators: what the category dropdown offers (the track and exercise
+  // dropdowns fetch theirs), and the numbers of the posts they have to decide
+  // on, on every page of the thread.
+  moderation: { categories: ForumCategory[]; postsToCheck: number[] } | null
   // Set for /forum/t/<slug>/<id>/<post number>.
   postNumber: number | null
   // Only sent to a partial reload that asks for it.

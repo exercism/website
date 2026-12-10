@@ -99,8 +99,10 @@ export function PostModerationNote({
           button: t('deleteOpeningPost.button'),
         }
 
+  // A decision also changes how many posts the moderators' box says are left
+  // to check, which is in the moderation prop.
   const reload = () =>
-    router.reload({ only: [...THREAD_POSTS_PROPS, 'thread'] })
+    router.reload({ only: [...THREAD_POSTS_PROPS, 'thread', 'moderation'] })
 
   const approve = () => {
     if (decidesOnAuthor) {

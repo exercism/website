@@ -9,6 +9,12 @@ class Forum::SearchControllerTest < ActionDispatch::IntegrationTest
     assert_inertia_props(results: nil, query: { q: "" })
   end
 
+  test "every search names the search page without its query as canonical" do
+    get "/de#{forum_search_path(q: 'hello', page: 2)}"
+
+    assert_equal "http://test.exercism.org/forum/search", inertia.props[:meta]["canonicalUrl"]
+  end
+
   test "searches with the text of the query, the viewer and the page" do
     thread = create :forum_thread, title: "Hello forum"
     create(:forum_post, thread:)

@@ -212,6 +212,20 @@ describe('withPostDeleted', () => {
     expect(updated.posts.meta.totalCount).toBe(2)
     expect(updated.viewerState?.deletablePostIds).toEqual([2])
   })
+
+  it("stops counting the post among the moderators' posts to check", () => {
+    const before = props({
+      viewerState,
+      moderation: { categories: [], postsToCheck: [2, 9] },
+    })
+
+    const updated = withPostDeleted(before, 2, {
+      post: null,
+      thread: thread(),
+    })
+
+    expect(updated.moderation?.postsToCheck).toEqual([9])
+  })
 })
 
 describe('withResolutionChanged', () => {

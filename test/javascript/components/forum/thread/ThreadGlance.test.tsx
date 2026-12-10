@@ -124,6 +124,7 @@ const moderation = {
       isTrackSpecific: false,
     },
   ],
+  postsToCheck: [] as number[],
 }
 const mockTracks = [
   {
@@ -348,30 +349,17 @@ describe('ThreadGlance', () => {
     })
 
     describe('posts that need checking', () => {
-      const pagePost = (number: number, state: string | null): ForumPost =>
-        ({
-          id: number,
-          number,
-          moderation: state ? { state, reviewItemId: null } : null,
-        } as ForumPost)
-
-      it('counts the posts on the page that need checking', () => {
+      it("counts the thread's posts that need checking", () => {
         render(
           <ThreadGlance
             thread={thread()}
             viewerState={viewerState}
-            moderation={moderation}
-            pagePosts={[
-              pagePost(1, null),
-              pagePost(2, 'flagged'),
-              pagePost(3, 'awaiting_check'),
-              pagePost(4, 'reported'),
-            ]}
+            moderation={{ ...moderation, postsToCheck: [2, 4, 31] }}
           />
         )
 
         expect(screen.getByRole('status')).toHaveTextContent(
-          '2 posts have been flagged'
+          '3 posts have been flagged'
         )
       })
 
@@ -381,7 +369,6 @@ describe('ThreadGlance', () => {
             thread={thread()}
             viewerState={viewerState}
             moderation={moderation}
-            pagePosts={[pagePost(1, null), pagePost(2, 'awaiting_check')]}
           />
         )
 

@@ -54,7 +54,6 @@ export function ThreadView({
             viewerState={viewerState}
             moderation={moderation}
             allPosts={posts.meta.totalPages <= 1 ? posts.results : undefined}
-            pagePosts={posts.results}
           />
         }
       >

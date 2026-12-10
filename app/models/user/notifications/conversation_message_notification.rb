@@ -9,6 +9,16 @@ class User::Notifications::ConversationMessageNotification < User::Notification
 
   def message = Conversation::Message.find_by(id: message_id)
 
+  # The email waits a while after the message (see
+  # Conversation::Message::SendNotifications), and goes only if the person
+  # hasn't read the message by then and hasn't muted the conversation since.
+  def email_should_send?
+    super && Conversation::Participant.unmuted.
+      where(conversation_id:, user_id:).
+      where("last_read_message_id < ?", message_id).
+      exists?
+  end
+
   def url = Exercism::Routes.conversation_url(conversation_id)
   def i18n_params = { sender_handle: }
 

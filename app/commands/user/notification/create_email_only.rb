@@ -1,3 +1,6 @@
+# Creates a notification that only sends an email and never shows in the
+# bell. With email_delay, the email waits that long, and the notification's
+# email_should_send? decides then whether it still goes.
 class User::Notification::CreateEmailOnly
   include Mandate
 
@@ -6,6 +9,7 @@ class User::Notification::CreateEmailOnly
   def call
     exercise = params.delete(:exercise)
     track = params.delete(:track) || exercise&.track
+    email_delay = params.delete(:email_delay)
 
     klass = "user/notifications/#{type}_notification".camelize.constantize
     notification = klass.new(
@@ -29,7 +33,11 @@ class User::Notification::CreateEmailOnly
     begin
       notification.save!
       notification.tap do
-        User::Notification::SendEmail.(notification)
+        if email_delay
+          User::Notification::SendEmail.defer(notification, wait: email_delay)
+        else
+          User::Notification::SendEmail.(notification)
+        end
       end
     rescue ActiveRecord::RecordNotUnique
       # If the notification is already created, then don't

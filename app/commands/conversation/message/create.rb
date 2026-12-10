@@ -16,7 +16,7 @@ class Conversation::Message::Create
       conversation.update!(last_message_at: message.created_at)
     end
     send_notifications_after_commit!
-    Conversation::NotifyParticipants.(conversation)
+    ConversationsChannel.broadcast_changed!(conversation)
     message
   end
 

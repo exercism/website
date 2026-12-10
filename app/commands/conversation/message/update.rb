@@ -7,7 +7,7 @@ class Conversation::Message::Update
     return message if content_markdown == message.content_markdown
 
     message.update!(content_markdown:, edited_at: Time.current)
-    Conversation::NotifyParticipants.(message.conversation)
+    ConversationsChannel.broadcast_changed!(message.conversation)
     message
   end
 end

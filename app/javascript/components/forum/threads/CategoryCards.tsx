@@ -118,11 +118,11 @@ export function CategoryCards({
         <ForumSelect<string>
           ariaLabel={t('categories')}
           choices={[
-            // Closed on all threads, it asks for a category.
+            // Closed on all threads, it says that all threads are showing.
             {
               value: '',
               label: t('allThreads'),
-              selectedLabel: t('chooseCategory'),
+              selectedLabel: t('showingAllThreads'),
               kind: 'all' as const,
             },
             // Each category, with its areas nested under it.
@@ -132,7 +132,8 @@ export function CategoryCards({
                 value: area.id,
                 label: area.name,
                 nested: true,
-                selectedLabel: `${cat.name} › ${area.name}`,
+                // Closed, the area's name is in full with its category above.
+                selectedContext: cat.name,
                 kind: categoryKind(cat),
                 toneClass: categoryToneClass(cat),
               })),

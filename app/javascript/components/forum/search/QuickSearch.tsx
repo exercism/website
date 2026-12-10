@@ -20,7 +20,14 @@ import styles from './QuickSearch.module.css'
  * removing that searches every thread. The filters icon opens fields that add and
  * remove bubbles.
  */
-export function QuickSearch({ scope = null }: { scope?: SearchScope | null }) {
+export function QuickSearch({
+  scope = null,
+  id = 'forum-search',
+}: {
+  scope?: SearchScope | null
+  // The box's id. The thread list has a second box on a phone.
+  id?: string
+}) {
   const { t } = useAppTranslation('components/forum/search/QuickSearch.tsx')
   const [text, setText] = useState('')
   // The filters that were typed or chosen.
@@ -101,7 +108,7 @@ export function QuickSearch({ scope = null }: { scope?: SearchScope | null }) {
         onKeyDown={handleKeyDown}
       >
         <SearchBox
-          id="forum-search"
+          id={id}
           label={t('label')}
           placeholder={t('placeholder')}
           thisCategory={scope?.filter}

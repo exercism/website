@@ -9,17 +9,36 @@ import { QuickSearch } from '../search/QuickSearch'
 import styles from './ForumActions.module.css'
 
 // The search box and the button to start a thread, in the breadcrumbs' row.
+// On a phone, the thread list has its search under its tabs instead
+// (PhoneSearch), and Start new thread takes the row here with its words.
 export function ForumActions({ className = '' }: { className?: string }) {
   const defaults = useNewThreadDefaults()
   const scope = useSearchScope()
+  const onList = usePage().component === 'Forum/Threads/Index'
 
   return (
-    <div className={`${styles.actions} ${className}`}>
+    <div
+      className={`${styles.actions} ${
+        onList ? styles.onList : ''
+      } ${className}`}
+    >
       <QuickSearch scope={scope} />
       <span className={styles.divider} aria-hidden="true" />
       <div className={styles.button}>
-        <NewThreadLink {...defaults} />
+        <NewThreadLink {...defaults} wide={onList} />
       </div>
+    </div>
+  )
+}
+
+// The thread list's search on a phone, under its tabs. A wide screen has it
+// in the forum's bar.
+export function PhoneSearch() {
+  const scope = useSearchScope()
+
+  return (
+    <div className={styles.phoneSearch}>
+      <QuickSearch scope={scope} id="forum-search-phone" />
     </div>
   )
 }

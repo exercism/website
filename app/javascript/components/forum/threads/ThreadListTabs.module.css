@@ -7,6 +7,23 @@
     border: 1px solid var(--borderColor7);
     border-radius: 10px;
     background: var(--backgroundColorA);
+
+    /* On a phone or tablet the tabs take the row, beside the filter button,
+       and share it evenly. */
+    @media (max-width: 959px) {
+        flex: 1;
+        min-width: 0;
+
+        .tab {
+            flex: 1 1 0;
+            justify-content: center;
+            padding-inline: 8px;
+            /* Near the size and weight of the dropdowns and search box around
+               them. */
+            font-size: 15px;
+            font-weight: 500;
+        }
+    }
 }
 
 .tab {

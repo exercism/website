@@ -22,6 +22,22 @@
         font-size: 16px;
     }
 
+    /* An area's two lines: the bar grows to hold them with room around,
+       and the area's name is a step up from its category's, not a leap. */
+    &.phoneSelect
+        :global(.c-single-select)
+        > button:has(:global(.track-title) > span) {
+        height: auto;
+        min-height: 40px;
+        padding-block: 7px;
+
+        :global(.track-title) {
+            font-size: 15px;
+            font-weight: 500;
+            line-height: 1.35;
+        }
+    }
+
     @media (min-width: 960px) {
         display: none;
     }
@@ -55,6 +71,21 @@
     display: flex;
     flex-direction: column;
     gap: 8px;
+
+    /* The same size as the categories dropdown above. Repeated to win over
+       the compact dropdown's size. */
+    &.outside :global(.c-single-select) > button {
+        font-size: 16px;
+    }
+
+    /* The track's icon is as wide as the category's tile above, and its name
+       starts where the category's does. */
+    &.outside
+        :global(.c-single-select > button :is(.c-track-icon, .c-icon.all)) {
+        width: 26px !important;
+        height: 26px !important;
+        margin-inline-end: 10px !important;
+    }
 
     &:empty {
         display: none;

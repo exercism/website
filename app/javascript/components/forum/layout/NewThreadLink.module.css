@@ -34,3 +34,22 @@
         display: block;
     }
 }
+
+/* Across the bar, with its icon and words, on a phone. Repeated to win over
+   the pencil-only rules above. */
+@media (max-width: 719px) {
+    .wide.wide.wide {
+        width: 100%;
+        padding-inline: 16px;
+        /* The same size as the dropdowns and search box under it. */
+        font-size: 16px;
+
+        .icon {
+            display: block;
+        }
+
+        .pencil {
+            display: none;
+        }
+    }
+}

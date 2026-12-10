@@ -13,7 +13,13 @@ import styles from './NewThreadLink.module.css'
  * current page instead. A visitor who can't post yet follows the link, and the
  * page sends them to sign in or to onboarding first.
  */
-export function NewThreadLink(defaults: NewThreadDefaults) {
+export function NewThreadLink({
+  wide = false,
+  ...defaults
+}: NewThreadDefaults & {
+  // Across the bar with its words on a phone, in place of the pencil.
+  wide?: boolean
+}) {
   const { t } = useAppTranslation('components/forum/layout/NewThreadLink.tsx')
   const viewer = useViewer()
 
@@ -28,7 +34,7 @@ export function NewThreadLink(defaults: NewThreadDefaults) {
   return (
     <a
       href={newThreadPath(defaults)}
-      className={`btn-primary btn-s ${styles.link}`}
+      className={`btn-primary btn-s ${styles.link} ${wide ? styles.wide : ''}`}
       onClick={handleClick}
       // The composer's editor loads while the pointer is on its way.
       onPointerEnter={viewer?.isOnboarded ? preloadMarkdownEditor : undefined}

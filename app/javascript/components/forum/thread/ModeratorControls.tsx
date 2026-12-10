@@ -1,4 +1,4 @@
-import React, { useId } from 'react'
+import React, { useId, useState } from 'react'
 import { useForumWrite } from '@/hooks/forum/use-forum-write'
 import { useThreadPageUpdates } from '@/hooks/forum/thread-page-updates'
 import { updateThreadKeys, type ThreadKeysChange } from '@/utils/forum/api'
@@ -27,11 +27,12 @@ type Moderation = NonNullable<ThreadsShowProps['moderation']>
 
 /**
  * The moderators' box beside the thread. It has the thread's category, track
- * and exercise as dropdowns, and buttons to close and pin it. Each change is
- * saved at once, and the page shows the thread that comes back. Closed and
- * Pinned are switches. The exercise
- * dropdown lists the exercises of the thread's track. Move posts lets them choose
- * posts to move to a new or another thread.
+ * and exercise as dropdowns, and Closed and Pinned as switches. Each change is
+ * saved at once, and the page shows the thread that comes back. While a change
+ * saves, only its own control is disabled, so the others don't grey out and
+ * back. Changing the track also disables the exercise, whose list it changes.
+ * The exercise dropdown lists the exercises of the thread's track. Move posts
+ * lets them choose posts to move to a new or another thread.
  */
 export function ModeratorControls({
   thread,
@@ -48,14 +49,25 @@ export function ModeratorControls({
   )
   const threadPage = useThreadPageUpdates()
   const { busy, run } = useForumWrite()
+  const [saving, setSaving] = useState<keyof ThreadKeysChange | null>(null)
   const selection = usePostSelection()
   const isSelecting = selection.threadId === thread.id
 
-  const save = (change: ThreadKeysChange) =>
+  const save = <K extends keyof ThreadKeysChange>(
+    key: K,
+    value: ThreadKeysChange[K]
+  ) => {
+    if (busy) {
+      return
+    }
+    setSaving(key)
     run(async () => {
-      const { thread: changed } = await updateThreadKeys(thread.id, change)
+      const { thread: changed } = await updateThreadKeys(thread.id, {
+        [key]: value,
+      })
       threadPage.threadChanged(changed)
-    }, t('saveFailed'))
+    }, t('saveFailed')).finally(() => setSaving(null))
+  }
 
   return (
     <section aria-labelledby="moderators-title" className={box.box}>
@@ -73,8 +85,8 @@ export function ModeratorControls({
               thread.category
             )}
             value={thread.category.id}
-            disabled={busy}
-            onChange={(categoryId) => save({ categoryId })}
+            disabled={saving === 'categoryId'}
+            onChange={(categoryId) => save('categoryId', categoryId)}
           />
         </dd>
         <dt>{t('track')}</dt>
@@ -87,8 +99,8 @@ export function ModeratorControls({
                 tracks={tracks}
                 value={thread.track?.slug ?? null}
                 current={thread.track}
-                disabled={busy}
-                onChange={(trackSlug) => save({ trackSlug })}
+                disabled={saving === 'trackSlug'}
+                onChange={(trackSlug) => save('trackSlug', trackSlug)}
               />
             )}
           </ForumTracks>
@@ -100,8 +112,8 @@ export function ModeratorControls({
             trackSlug={thread.track?.slug ?? null}
             value={thread.exercise?.slug ?? null}
             currentTitle={thread.exercise?.title}
-            disabled={busy}
-            onChange={(exerciseSlug) => save({ exerciseSlug })}
+            disabled={saving === 'exerciseSlug' || saving === 'trackSlug'}
+            onChange={(exerciseSlug) => save('exerciseSlug', exerciseSlug)}
           />
         </dd>
       </dl>
@@ -113,16 +125,16 @@ export function ModeratorControls({
           label={t('closed')}
           hint={t('closedHint')}
           checked={thread.isClosed}
-          disabled={busy}
-          onChange={(closed) => save({ closed })}
+          disabled={saving === 'closed'}
+          onChange={(closed) => save('closed', closed)}
         />
         <Switch
           icon={<PinIcon />}
           label={t('pinned')}
           hint={t('pinnedHint')}
           checked={thread.isPinned}
-          disabled={busy}
-          onChange={(pinned) => save({ pinned })}
+          disabled={saving === 'pinned'}
+          onChange={(pinned) => save('pinned', pinned)}
         />
       </div>
 

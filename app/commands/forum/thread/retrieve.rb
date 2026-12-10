@@ -9,7 +9,15 @@ class Forum::Thread::Retrieve
   def call
     threads = Forum::Thread::Filter.(category:, track:, exercise:, user:, mine:, status:, filter:).
       includes(:track, :exercise, :first_post_status, user: :profile, last_post_user: :profile)
-    threads = order.to_s == "top" ? threads.top_first : threads.latest_first
-    threads.page(page).per(per)
+    sorted(threads).page(page).per(per)
+  end
+
+  private
+  def sorted(threads)
+    return threads.top_first if order.to_s == "top"
+
+    # A thread is pinned in its category. All threads mixes every category, so
+    # there a pinned thread sorts like any other.
+    category ? threads.pinned_first.latest_first : threads.latest_first
   end
 end

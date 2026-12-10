@@ -43,7 +43,7 @@ class Forum::Thread::ParseSearchQueryTest < ActiveSupport::TestCase
 
   test "reads status:" do
     assert_equal %i[open resolved], parse("status:open status:RESOLVED").statuses
-    assert_equal %i[closed unresolved noreplies], parse("status:closed status:unresolved status:noreplies").statuses
+    assert_equal %i[locked unresolved noreplies], parse("status:locked status:unresolved status:noreplies").statuses
     assert_equal "status:later", parse("status:later").terms
     assert_empty parse("status:later").statuses
   end
@@ -116,7 +116,7 @@ class Forum::Thread::ParseSearchQueryTest < ActiveSupport::TestCase
 
   test "is case-insensitive about filter names and values" do
     assert_equal %w[ruby], parse("TRACK:Ruby").tracks
-    assert_equal %i[closed], parse("Status:Closed").statuses
+    assert_equal %i[locked], parse("Status:Locked").statuses
   end
 
   test "reads only the start of a very long query" do

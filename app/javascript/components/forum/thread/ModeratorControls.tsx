@@ -27,7 +27,7 @@ type Moderation = NonNullable<ThreadsShowProps['moderation']>
 
 /**
  * The moderators' box beside the thread. It has the thread's category, track
- * and exercise as dropdowns, and Closed and Pinned as switches. Each change is
+ * and exercise as dropdowns, and Locked and Pinned as switches. Each change is
  * saved at once, and the page shows the thread that comes back. While a change
  * saves, only its own control is disabled, so the others don't grey out and
  * back. Changing the track also disables the exercise, whose list it changes.
@@ -122,11 +122,11 @@ export function ModeratorControls({
       <div className={styles.switches}>
         <Switch
           icon={<LockIcon />}
-          label={t('closed')}
-          hint={t('closedHint')}
-          checked={thread.isClosed}
-          disabled={saving === 'closed'}
-          onChange={(closed) => save('closed', closed)}
+          label={t('locked')}
+          hint={t('lockedHint')}
+          checked={thread.isLocked}
+          disabled={saving === 'locked'}
+          onChange={(locked) => save('locked', locked)}
         />
         <Switch
           icon={<PinIcon />}

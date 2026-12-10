@@ -37,15 +37,26 @@ describe('QuoteSelection', () => {
   })
 
   it('offers to quote text selected in a post', () => {
-    render(<QuoteSelection thread={thread} />)
+    render(<QuoteSelection thread={thread} canReply />)
 
     selectTextOfPost({ deleted: false })
 
     expect(screen.getByRole('toolbar')).toBeInTheDocument()
   })
 
+  it('has no Quote for a viewer who cannot reply', () => {
+    render(<QuoteSelection thread={thread} canReply={false} />)
+
+    selectTextOfPost({ deleted: false })
+
+    expect(screen.queryByRole('button', { name: 'Quote' })).toBeNull()
+    expect(
+      screen.getByRole('button', { name: 'Copy Quote' })
+    ).toBeInTheDocument()
+  })
+
   it('ignores text selected in a deleted post', () => {
-    render(<QuoteSelection thread={thread} />)
+    render(<QuoteSelection thread={thread} canReply />)
 
     selectTextOfPost({ deleted: true })
 

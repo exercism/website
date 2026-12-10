@@ -56,8 +56,8 @@ class Forum::ThreadTest < ActiveSupport::TestCase
     assert thread.deletable_by?(create(:user, roles: [:moderator]))
   end
 
-  test "deletable_by? the author of a closed thread" do
-    thread = create :forum_thread, closed_at: Time.current
+  test "deletable_by? the author of a locked thread" do
+    thread = create :forum_thread, locked_at: Time.current
 
     assert thread.deletable_by?(thread.user)
   end

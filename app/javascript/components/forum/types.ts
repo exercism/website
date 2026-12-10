@@ -89,7 +89,7 @@ export interface ForumThreadSummary {
   viewsCount: number
   isResolved: boolean
   isPinned: boolean
-  isClosed: boolean
+  isLocked: boolean
   createdAt: string
   lastPostedAt: string
   links: { self: string }
@@ -228,7 +228,7 @@ export interface ThreadViewerState {
   editablePostIds: number[]
   deletablePostIds: number[]
   canMarkResolution: boolean
-  // False in a closed or deleted thread, except for a moderator in a closed one.
+  // False in a locked or deleted thread, except for a moderator in a locked one.
   canReply: boolean
   isWatching: boolean
   // Maturing and trusted users can report other people's posts.

@@ -19,7 +19,7 @@ class API::Forum::ThreadsController < API::Forum::BaseController
   end
   rescue_from(UnknownKey) { |error| render_404(error.type) }
 
-  # Raised when `closed` or `pinned` is neither true nor false.
+  # Raised when `locked` or `pinned` is neither true nor false.
   class InvalidFlag < StandardError; end
   rescue_from(InvalidFlag) { render_400(:forum_invalid_flag) }
 
@@ -50,7 +50,7 @@ class API::Forum::ThreadsController < API::Forum::BaseController
   end
 
   # Moderators sort and look after threads with this: they change a thread's
-  # category, track and exercise, and close, reopen, pin and unpin it (`closed`
+  # category, track and exercise, and lock, unlock, pin and unpin it (`locked`
   # and `pinned` are true or false). Only the keys in the request change, and a
   # null track_slug clears the track.
   def update
@@ -65,7 +65,7 @@ class API::Forum::ThreadsController < API::Forum::BaseController
 
   def changes
     {}.tap do |changes|
-      %i[closed pinned].each { |flag| changes[flag] = boolean_param(flag) if params.key?(flag) }
+      %i[locked pinned].each { |flag| changes[flag] = boolean_param(flag) if params.key?(flag) }
       changes[:category] = find_category if params.key?(:category_id)
       changes[:track] = find_track(params[:track_slug]) if params.key?(:track_slug)
       if params.key?(:exercise_slug)

@@ -28,7 +28,7 @@ const thread = (extra: Partial<ForumThreadSummary>) =>
     viewsCount: 10,
     isResolved: false,
     isPinned: false,
-    isClosed: false,
+    isLocked: false,
     createdAt: '2026-12-01T09:00:00Z',
     lastPostedAt: '2026-12-02T09:00:00Z',
     links: { self: '/forum/t/welcome/71' },

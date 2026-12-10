@@ -1,5 +1,5 @@
 module Forum
-  class ThreadClosedError < RuntimeError; end
+  class ThreadLockedError < RuntimeError; end
   class PostNotInThreadError < RuntimeError; end
   class ThreadDeletedError < RuntimeError; end
   class PostDeletedError < RuntimeError; end
@@ -71,7 +71,7 @@ module Forum
   end
 
   # The forum's moderators can see deleted content and the Moderators
-  # category, edit and delete anyone's posts, post and edit in closed threads, and mark
+  # category, edit and delete anyone's posts, post and edit in locked threads, and mark
   # any thread's resolution. This is access, so it comes from the moderator
   # role (see User::Roles), and is kept in this one place so that it is easy to
   # change.

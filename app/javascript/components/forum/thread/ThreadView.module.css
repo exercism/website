@@ -15,6 +15,29 @@
     margin-top: 16px;
 }
 
+/* Below the last post: a locked thread takes no replies, except from
+   moderators. */
+.lockedBar {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 16px;
+    padding: 12px 16px;
+    border: 1px solid var(--borderColor7);
+    border-radius: 8px;
+    background: var(--backgroundColorD);
+    font-size: 15px;
+    font-weight: 500;
+    line-height: 1.4;
+    color: var(--textColor6);
+}
+
+.lockedIcon {
+    flex-shrink: 0;
+    width: 18px;
+    height: 18px;
+}
+
 /* A deleted thread, which only moderators see: an amber bar across the whole
    page, joined to the breadcrumbs above it and above the title. It takes back
    the forum's top padding (ForumLayout.module.css) and reaches past the page's

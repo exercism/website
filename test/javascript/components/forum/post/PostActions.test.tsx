@@ -66,7 +66,7 @@ const thread = {
   id: 71,
   slug: 'welcome',
   title: 'Welcome',
-  isClosed: false,
+  isLocked: false,
 } as ForumThread
 const post = {
   id: 200,
@@ -275,11 +275,11 @@ describe('PostActions', () => {
     )
   })
 
-  it('has no reply link in a closed thread', () => {
+  it('has no reply link in a locked thread', () => {
     render(
       <PostActions
         post={post}
-        thread={{ ...thread, isClosed: true }}
+        thread={{ ...thread, isLocked: true }}
         viewerState={{ ...viewerState, canReply: false }}
       />
     )
@@ -287,11 +287,11 @@ describe('PostActions', () => {
     expect(screen.queryByRole('link')).not.toBeInTheDocument()
   })
 
-  it('has a reply link in a closed thread for a moderator', () => {
+  it('has a reply link in a locked thread for a moderator', () => {
     render(
       <PostActions
         post={post}
-        thread={{ ...thread, isClosed: true }}
+        thread={{ ...thread, isLocked: true }}
         viewerState={viewerState}
       />
     )

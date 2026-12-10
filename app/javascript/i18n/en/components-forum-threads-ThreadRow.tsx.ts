@@ -1,7 +1,7 @@
 // namespace: components/forum/threads/ThreadRow.tsx
 export default {
   pinned: 'Pinned',
-  closed: 'Closed',
+  locked: 'Locked',
   startedBy: 'Started by {{handle}}',
   replies_one: '<value>{{formattedCount}}</value><label> reply</label>',
   replies_other: '<value>{{formattedCount}}</value><label> replies</label>',

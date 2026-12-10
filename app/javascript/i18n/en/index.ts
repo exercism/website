@@ -113,7 +113,6 @@ import componentsForumThreadMovePostsModalTsx from './components-forum-thread-Mo
 import componentsForumThreadQuoteSelectionTsx from './components-forum-thread-QuoteSelection.tsx'
 import componentsForumThreadRestoreThreadModalTsx from './components-forum-thread-RestoreThreadModal.tsx'
 import componentsForumThreadThreadGlanceTsx from './components-forum-thread-ThreadGlance.tsx'
-import componentsForumThreadThreadHeaderTsx from './components-forum-thread-ThreadHeader.tsx'
 import componentsForumThreadThreadNumbersTsx from './components-forum-thread-ThreadNumbers.tsx'
 import componentsForumThreadThreadTimelineTsx from './components-forum-thread-ThreadTimeline.tsx'
 import componentsForumThreadThreadViewTsx from './components-forum-thread-ThreadView.tsx'
@@ -489,8 +488,6 @@ export default {
     componentsForumThreadRestoreThreadModalTsx,
   'components/forum/thread/ThreadGlance.tsx':
     componentsForumThreadThreadGlanceTsx,
-  'components/forum/thread/ThreadHeader.tsx':
-    componentsForumThreadThreadHeaderTsx,
   'components/forum/thread/ThreadNumbers.tsx':
     componentsForumThreadThreadNumbersTsx,
   'components/forum/thread/ThreadTimeline.tsx':

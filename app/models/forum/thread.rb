@@ -139,7 +139,7 @@ class Forum::Thread < ApplicationRecord
   end
 
   def pinned? = pinned_at.present?
-  def closed? = closed_at.present?
+  def locked? = locked_at.present?
   def deleted? = deleted_at.present?
 
   # A deleted thread is a 404 for everyone but moderators, its author included.
@@ -163,8 +163,8 @@ class Forum::Thread < ApplicationRecord
     user.in_purgatory? && (user.purgatory_started_at.nil? || created_at >= user.purgatory_started_at)
   end
 
-  # Once a thread is closed, only moderators can edit posts in it or reply to it.
-  def accepts_edits_from?(user) = !closed? || Forum.moderator?(user)
+  # Once a thread is locked, only moderators can edit posts in it or reply to it.
+  def accepts_edits_from?(user) = !locked? || Forum.moderator?(user)
   def accepts_replies_from?(user) = !deleted? && accepts_edits_from?(user)
 
   # As on Discourse, authors can delete their thread until someone else replies.

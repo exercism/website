@@ -12,7 +12,7 @@ export default {
   statuses: {
     any: 'Any status',
     open: 'Open',
-    closed: 'Closed',
+    locked: 'Locked',
     resolved: 'Solved',
     unresolved: 'Unsolved',
     noreplies: 'No replies',

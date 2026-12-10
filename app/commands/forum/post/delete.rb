@@ -26,6 +26,7 @@ class Forum::Post::Delete
       opening_post? ? clear_opening_post! : remove_reply!
       next delete_thread! if thread_left_without_others?
 
+      update_visibility!
       Forum::Thread::UpdateCounts.(thread)
       opening_post? ? :opening_post_cleared : :reply_removed
     end
@@ -42,6 +43,14 @@ class Forum::Post::Delete
 
   def thread_left_without_others?
     !opening_post? && Forum::Post.where(thread_id: thread.id, number: 1).not_deleted.none? && !thread.replied_to_by_others?
+  end
+
+  # An opening post is cleared, and its thread kept, only when someone else
+  # has a reply that everyone sees, so the thread is listed.
+  def update_visibility!
+    return Forum::Thread::UpdateVisibility.(thread, visibility: true) if opening_post?
+
+    Forum::Thread::UpdateVisibility.(thread)
   end
 
   def unmark_resolution!

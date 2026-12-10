@@ -138,7 +138,7 @@ class Forum::Post::CreateTest < ActiveSupport::TestCase
 
     assert post.reload.moderation_unchecked_presume_unsafe?
     assert_enqueued_with(job: MandateJob, args: ->(args) { args.first == "Moderation::CheckContent" })
-    assert_equal 2, thread.reload.posts_count
+    assert_equal 1, thread.reload.posts_count
   end
 
   test "a maturing author's reply shows while Jev checks it" do

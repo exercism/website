@@ -35,6 +35,9 @@ class ForumCheckSeed
     create_users!
     clear_moderation!
     create_threads!
+    # The seeds change posts' statuses and threads' start times directly,
+    # without the commands that keep each thread's visibility.
+    Forum::Thread::UpdateVisibilities.(Forum::Thread.all)
     Forum::Thread.where(id: DevSeed::FIRST_CHECK_ID..).update_all(reputation_awarded: true)
     add_student_readings!
     DevSeed.reset_ids!(Forum::Thread)

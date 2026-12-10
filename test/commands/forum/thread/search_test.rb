@@ -77,6 +77,7 @@ class Forum::Thread::SearchTest < ActiveSupport::TestCase
 
   test "leaves out threads with a flagged opening post" do
     @title_match.first_post.update_column(:moderation_status, :flagged)
+    Forum::Thread::UpdateVisibility.(@title_match)
 
     assert_equal [@post_match], Forum::Thread::Search.("borrow checker").to_a
   end

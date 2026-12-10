@@ -31,6 +31,7 @@ class Forum::Thread::MovePosts
       clear_answer!
     end
     update_counts!
+    update_visibility!
     delete_emptied_from_thread!
     reload_to_thread
   end
@@ -54,6 +55,7 @@ class Forum::Thread::MovePosts
   def create_to_thread!
     return if to_thread.persisted?
 
+    @created_to_thread = true
     to_thread.update!(
       user_id: posts.first.user_id,
       created_at: posts.first.created_at,
@@ -87,6 +89,17 @@ class Forum::Thread::MovePosts
   end
 
   def update_counts! = [from_thread, to_thread].each { |changed| Forum::Thread::UpdateCounts.(changed) }
+
+  # Every moved post is shown to others, so a new thread's opening post and
+  # author aren't held, and a moved reply by someone else lists the thread.
+  def update_visibility!
+    Forum::Thread::UpdateVisibility.(from_thread)
+    return Forum::Thread::UpdateVisibility.(to_thread, visibility: true) if listed_by_moved_posts?
+
+    Forum::Thread::UpdateVisibility.(to_thread)
+  end
+
+  def listed_by_moved_posts? = @created_to_thread || posts.any? { |post| post.user_id != to_thread.user_id }
 
   def delete_emptied_from_thread!
     return if from_thread.posts.where(number: 1).not_deleted.exists?

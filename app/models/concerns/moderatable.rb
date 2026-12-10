@@ -75,9 +75,10 @@ module Moderatable
     # every record. The moderation pages leave these records out for them.
     def moderation_unreadable_by(_moderator) = nil
 
-    # Moderation::UpdateUserStatus calls this after a user is disabled or enabled again,
-    # so the model can update anything that counts the user's records.
-    def moderation_author_status_changed!(_user) = nil
+    # Moderation::UpdateUserStatus calls this after a user's status changes, with
+    # the status they had before, so the model can update anything that depends
+    # on it, such as what counts the user's records.
+    def moderation_author_status_changed!(_user, **) = nil
   end
 
   def moderation_author = author

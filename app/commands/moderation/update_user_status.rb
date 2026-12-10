@@ -30,10 +30,9 @@ class Moderation::UpdateUserStatus
 
   private
   # Disabling hides everything the user wrote, and enabling them brings it back.
+  # Purgatory holds back what they write.
   def content_author_status_changed!
-    return unless disabling? || enabling?
-
-    Moderation.content_classes.each { |klass| klass.moderation_author_status_changed!(user) }
+    Moderation.content_classes.each { |klass| klass.moderation_author_status_changed!(user, from: previous_status) }
   end
 
   def guard_restrictable!

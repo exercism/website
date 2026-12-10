@@ -112,7 +112,9 @@ export default function Show({
                   </h2>
                   {starter ? (
                     // "Started by", then the starter's small avatar and handle.
-                    <p className={styles.started}>
+                    // A div, as the avatar is a div, which can't be inside a
+                    // paragraph in server-rendered HTML.
+                    <div className={styles.started}>
                       {startedBefore}
                       <span className={styles.starter}>
                         <Avatar
@@ -123,7 +125,7 @@ export default function Show({
                       </span>
                       {startedAfter}{' '}
                       <RelativeTime iso={starter.createdAt} long />
-                    </p>
+                    </div>
                   ) : null}
                 </div>
                 {/* How many messages, and a soft tag with how many are new,

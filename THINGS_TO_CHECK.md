@@ -253,3 +253,7 @@ The forum's PRs are merged into this branch. Each one adds what needs checking b
 - As the author of a thread whose opening post you deleted, with replies from you and one other person, have that person delete their reply: the thread is deleted, and the other person's browser goes to the category with "Thread deleted.".
 - As the author, delete the opening post of a thread whose only reply from someone else is waiting for Jev: the dialog says "Delete this thread?" and the thread goes.
 - Open a link to a deleted post's number (`thread/ScrollToPost.tsx`): the page where it was opens and scrolls to the post after it.
+
+## Seeds for checking
+
+- Run `bin/rails forum:seed_dev messages:seed_dev` on your development database (`lib/forum_dev_seed.rb`, `lib/forum_check_seed.rb`, `lib/messages_dev_seed.rb`). It should finish without errors, and `FORUM_CHECKS.md` lists a thread or conversation for each thing to check, with who to sign in as.

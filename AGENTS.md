@@ -127,7 +127,7 @@ rm -rf .built-assets/              # Clear asset cache if needed
 - Don't merge the forum's new design while `app/javascript/utils/forum/placeholders.ts` exists. It holds made-up data for features that aren't built, and the Flag button does nothing. "Before we merge" in `docs/context/forum.md` lists what to build first.
 - `Forum.moderator?(user)` decides who counts as a forum moderator (seeing the moderators' categories, editing and deleting anyone's posts and threads, marking any thread's answer). Deleting a forum post or thread removes it (see "Deleting posts and threads" in `docs/context/forum.md`). `Forum.audiences(user)` lists the categories' audiences a user belongs to.
 - Search uses Postgres full-text search on the generated `search_vector` columns of `forum_threads` and `forum_posts` (see "Searching" in `docs/context/forum.md`). Its tests run in the normal test transaction.
-- `bin/rails forum:seed_dev` replaces the forum's development data with sample threads.
+- `bin/rails forum:seed_dev` replaces the forum's development data with sample threads, and a thread for each check in `FORUM_CHECKS.md`. `bin/rails messages:seed_dev` adds the conversations for its messages checks.
 
 **Uploaded images:**
 

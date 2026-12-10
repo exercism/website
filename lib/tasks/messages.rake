@@ -1,4 +1,12 @@
 namespace :messages do
+  desc "Replace the conversations of the development users made for FORUM_CHECKS.md (development only)"
+  task seed_dev: :environment do
+    raise 'messages:seed_dev only runs in development' unless Rails.env.development?
+
+    require Rails.root.join('lib', 'messages_dev_seed').to_s
+    puts MessagesDevSeed.new.run
+  end
+
   # The database is a copy of Discourse's Postgres database (restored from a
   # backup or a snapshot), and the directory is a copy of Discourse's uploads
   # folder, the one that holds "default". The connection is read-only, so the

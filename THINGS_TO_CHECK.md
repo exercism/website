@@ -337,3 +337,10 @@ The forum's PRs are merged into this branch. Each one adds what needs checking b
 - As a moderator, move a thread with a track (`components/forum/thread/` moderators' box) to Off-topic: its track and exercise are cleared, and the track picker no longer applies.
 - Open `/forum/support/<an inactive track's slug>`: it is a 404. The track pickers list only active tracks, as before.
 - Write two posts in one thread, each with a footnote `[^1]` (`components/forum/post/MarkdownContent.tsx`): clicking each post's reference goes to that post's own note, and the note's back link returns to its own reference.
+
+## Markdown in posts and messages
+
+- Run `bin/rails messages:rerender` in development. Open a conversation at `/messages` (`pages/Conversations/Show.tsx`, `components/conversations/MessageItem.tsx`) and send a message with `[math]\frac{1}{2}[/math]` inline, `[math]` on a paragraph of its own, an image from another site (`![cat](https://upload.wikimedia.org/wikipedia/commons/3/3a/Cat03.jpg)`), and `<a href="/x" class="btn-primary" style="color:red">x</a>`. The math draws with KaTeX, the image shows as a link, and the HTML link has no button style or colour.
+- Open New conversation (`components/conversations/NewConversation.tsx`) and type the same text. The preview beside the editor (`components/forum/composer/MarkdownPreview.tsx`) should match the message once it is sent, including the math and the image link, and a `@handle` should stay plain text, as it does in the sent message.
+- In a forum reply (`components/forum/composer/ReplyDock.tsx`), write 21 short expressions such as `[math]x_1[/math]` in a row. The preview and the posted reply draw the first 20, and the 21st shows as `[math]x_21[/math]` text. Do the same with one expression over 500 characters, and with `[math]\def\a{x}\a[/math]`: both show as the text you wrote.
+- On `/forum/t/check-math/900004` (`FORUM_CHECKS.md`), check that the math still draws as before, in the light, sepia and dark themes.

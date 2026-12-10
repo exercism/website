@@ -52,6 +52,20 @@ describe('MarkdownPreview', () => {
     )
   })
 
+  it('renders with the renderMarkdown it is given', async () => {
+    const renderMessage = jest.fn(
+      async (markdown: string) => `<p>message: ${markdown}</p>`
+    )
+    render(<MarkdownPreview markdown="Hello" renderMarkdown={renderMessage} />)
+    await wait(0)
+
+    expect(renderMessage).toHaveBeenCalledWith('Hello')
+    expect(mockPreview).not.toHaveBeenCalled()
+    expect(screen.getByTestId('content')).toHaveTextContent(
+      '<p>message: Hello</p>'
+    )
+  })
+
   it('waits for a 500ms pause in typing before rendering an edit', async () => {
     mockPreview.mockImplementation(renderAsServer)
     const { rerender } = render(<MarkdownPreview markdown="Hello" />)

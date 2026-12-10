@@ -83,6 +83,7 @@ const page = (
       conversations: '/api/v2/conversations',
       create: '/api/v2/c',
       recipients: '/api/v2/r',
+      preview: '/api/v2/p',
     }}
   />
 )

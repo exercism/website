@@ -9,6 +9,6 @@ class API::Forum::MarkdownController < API::Forum::BaseController
     markdown = string_param(:content_markdown).to_s
     return render_400(:forum_preview_too_long) if markdown.length > ::Forum::Post::MAX_LENGTH
 
-    render json: { html: ::Forum::Post::RenderMarkdown.(markdown) }
+    render json: { html: ::Markdown::ParseForForum.(markdown) }
   end
 end

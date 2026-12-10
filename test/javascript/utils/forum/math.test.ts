@@ -130,18 +130,45 @@ describe('renderMath', () => {
   it('limits sizes and macro expansion', () => {
     const big = toDrawing(katex, '\\rule{1000em}{1000em}', true)
     expect(big).toEqual({
-      html: expect.stringContaining('border-right-width:20em'),
+      html: expect.stringContaining('border-right-width:10em'),
     })
 
-    const loop = toDrawing(katex, '\\def\\a{\\a\\a}\\a', true)
-    expect(loop).toEqual({
+    const many = toDrawing(katex, '\\iff'.repeat(100), true)
+    expect(many).toEqual({
       error: expect.stringMatching(/Too many expansions/),
     })
   })
 
+  it('refuses math that defines macros', () => {
+    for (const source of [
+      '\\def\\a{x}\\a',
+      '\\gdef\\a#1{#1#1}\\a{x}',
+      '\\newcommand{\\a}{x}\\a',
+      '\\let\\a=\\sqrt\\a{x}',
+    ]) {
+      expect(toDrawing(katex, source, true)).toEqual({
+        error: 'Math can’t define macros.',
+      })
+    }
+    expect(
+      toDrawing(katex, '\\left( \\leq \\longrightarrow \\deg \\right)', true)
+    ).toEqual({
+      html: expect.any(String),
+    })
+  })
+
+  it('draws the longest allowed math quickly', () => {
+    const nested = '\\sqrt{'.repeat(70) + 'x' + '}'.repeat(70)
+    expect(nested.length).toBeLessThanOrEqual(MAX_SOURCE_LENGTH)
+
+    const start = performance.now()
+    expect(toDrawing(katex, nested, true)).toEqual({ html: expect.any(String) })
+    expect(performance.now() - start).toBeLessThan(500)
+  })
+
   it('refuses very long math', () => {
     expect(toDrawing(katex, 'x'.repeat(MAX_SOURCE_LENGTH + 1), true)).toEqual({
-      error: 'Math can be up to 5,000 characters long.',
+      error: 'Math can be up to 500 characters long.',
     })
   })
 })

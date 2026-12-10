@@ -19,7 +19,8 @@ class Inertia::Conversations::Page < Inertia::Page
       links: {
         conversations: helpers.api_conversations_path,
         create: helpers.api_conversations_path,
-        recipients: helpers.recipients_api_conversations_path
+        recipients: helpers.recipients_api_conversations_path,
+        preview: helpers.markdown_preview_api_conversations_path
       }
     }
   end

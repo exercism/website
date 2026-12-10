@@ -1,12 +1,13 @@
-# Turns each image that is on another site into a link to it, in a post's
-# rendered HTML. The page would otherwise load the image from that site, which
-# shows the reader's address to whoever runs it. Forum::Post::CopyRemoteImages
-# copies the image into our uploaded images and rewrites the markdown, and
-# after that the post shows the image again.
+# Turns each image that is on another site into a link to it, in the rendered
+# HTML of a forum post or a private message. The page would otherwise load the
+# image from that site, which shows the reader's address to whoever runs it.
+# For a post, Forum::Post::CopyRemoteImages copies the image into our uploaded
+# images and rewrites the markdown, and after that the post shows the image
+# again.
 #
 # Images with a src that isn't a web address (such as data:) are dropped, with
 # their alt text left in their place.
-class Forum::Post::LinkRemoteImages
+class Markdown::LinkRemoteImages
   include Mandate
 
   initialize_with :html

@@ -1,7 +1,7 @@
 # Copies the images that a post takes from other sites into our uploaded
 # images, and rewrites the post's markdown to use the copies, as Discourse
 # does. Until then the post shows those images as links (see
-# Forum::Post::LinkRemoteImages), so a reader's browser never calls another
+# Markdown::LinkRemoteImages), so a reader's browser never calls another
 # site. A post's author can't make us
 # fetch from our own network, because UploadedImage::FetchRemote refuses
 # those addresses.
@@ -33,7 +33,7 @@ class Forum::Post::CopyRemoteImages
       # An edit since this job started has queued a job of its own.
       next unless post.content_markdown == markdown
 
-      post.update_columns(content_markdown: rewritten, content_html: Forum::Post::RenderMarkdown.(rewritten))
+      post.update_columns(content_markdown: rewritten, content_html: Markdown::ParseForForum.(rewritten))
       post.update_uploaded_image_references
     end
   end
@@ -42,7 +42,7 @@ class Forum::Post::CopyRemoteImages
   # The images are found in the rendered HTML, so that an address inside a
   # code block isn't taken for an image.
   def remote_urls(markdown)
-    html = Forum::Post::ScrubHTML.(Markdown::Parse.(markdown.to_s, **Forum::Post::RenderMarkdown::MARKDOWN_OPTIONS))
+    html = Markdown::Parse.(markdown.to_s, **Markdown::ParseForForum::PARSE_OPTIONS)
     Loofah.fragment(html).css("img").filter_map { |image| UploadedImage.remote_url_for(image["src"]) }.uniq
   end
 

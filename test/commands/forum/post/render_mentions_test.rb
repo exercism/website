@@ -5,7 +5,7 @@ class Forum::Post::RenderMentionsTest < ActiveSupport::TestCase
     user = create :user, handle: "alice"
     create :user_profile, user: user
 
-    html = Forum::Post::RenderMarkdown.("Thanks @alice!")
+    html = Markdown::ParseForForum.("Thanks @alice!")
 
     assert_equal %(<p>Thanks <a href="#{Exercism::Routes.profile_url(user)}" class="mention">@alice</a>!</p>\n), html
   end
@@ -13,19 +13,19 @@ class Forum::Post::RenderMentionsTest < ActiveSupport::TestCase
   test "bolds a user without a profile" do
     create :user, handle: "bob"
 
-    html = Forum::Post::RenderMarkdown.("Thanks @bob")
+    html = Markdown::ParseForForum.("Thanks @bob")
 
     assert_equal %(<p>Thanks <strong class="mention">@bob</strong></p>\n), html
   end
 
   test "leaves unknown handles as text" do
-    assert_equal "<p>Thanks @nobody-here</p>\n", Forum::Post::RenderMarkdown.("Thanks @nobody-here")
+    assert_equal "<p>Thanks @nobody-here</p>\n", Markdown::ParseForForum.("Thanks @nobody-here")
   end
 
   test "matches handles case-insensitively and shows the real casing" do
     create :user, handle: "ErikSchierboom"
 
-    html = Forum::Post::RenderMarkdown.("Hi @erikschierboom")
+    html = Markdown::ParseForForum.("Hi @erikschierboom")
 
     assert_equal %(<p>Hi <strong class="mention">@ErikSchierboom</strong></p>\n), html
   end
@@ -33,7 +33,7 @@ class Forum::Post::RenderMentionsTest < ActiveSupport::TestCase
   test "skips mentions in inline code and code blocks" do
     create :user, handle: "bob"
 
-    html = Forum::Post::RenderMarkdown.("Use `@bob` here\n\n```\n@bob\n```")
+    html = Markdown::ParseForForum.("Use `@bob` here\n\n```\n@bob\n```")
 
     refute_includes html, "mention"
     assert_includes html, "<code>@bob</code>"
@@ -43,7 +43,7 @@ class Forum::Post::RenderMentionsTest < ActiveSupport::TestCase
     create :user, handle: "bob"
     create :user, handle: "example"
 
-    html = Forum::Post::RenderMarkdown.("[ask @bob](https://example.com) or mail me@example.com")
+    html = Markdown::ParseForForum.("[ask @bob](https://example.com) or mail me@example.com")
 
     refute_includes html, "mention"
   end
@@ -51,14 +51,14 @@ class Forum::Post::RenderMentionsTest < ActiveSupport::TestCase
   test "skips disabled users" do
     create :user, handle: "gone", moderation_status: :disabled
 
-    assert_equal "<p>Hi @gone</p>\n", Forum::Post::RenderMarkdown.("Hi @gone")
+    assert_equal "<p>Hi @gone</p>\n", Markdown::ParseForForum.("Hi @gone")
   end
 
   test "mentions the system user but not the ghost user" do
     create :user, :system, handle: "exercism-agent"
     create :user, :ghost, handle: "exercism-ghost"
 
-    html = Forum::Post::RenderMarkdown.("Hi @exercism-agent and @exercism-ghost")
+    html = Markdown::ParseForForum.("Hi @exercism-agent and @exercism-ghost")
     assert_includes html, ">@exercism-agent<"
     refute_includes html, 'mention">@exercism-ghost'
   end
@@ -66,7 +66,7 @@ class Forum::Post::RenderMentionsTest < ActiveSupport::TestCase
   test "escapes the text around mentions" do
     create :user, handle: "bob"
 
-    html = Forum::Post::RenderMarkdown.("@bob 1 &lt; 2")
+    html = Markdown::ParseForForum.("@bob 1 &lt; 2")
 
     assert_equal %(<p><strong class="mention">@bob</strong> 1 &lt; 2</p>\n), html
   end

@@ -19,6 +19,25 @@ class Forum::Post::CreateTest < ActiveSupport::TestCase
     refute Forum::Draft.exists?(user:)
   end
 
+  test "renders the post before it locks the thread" do
+    thread = create :forum_thread
+    create(:forum_post, thread:)
+    locked = false
+    thread.define_singleton_method(:with_lock) do |&block|
+      locked = true
+      super(&block)
+    ensure
+      locked = false
+    end
+    rendered_while_locked = []
+    Markdown::ParseForForum.stubs(:call).with { rendered_while_locked << locked }.returns("<p>A reply</p>\n")
+
+    post = Forum::Post::Create.(thread, create(:user), "A reply")
+
+    assert_equal [false], rendered_while_locked
+    assert_equal "<p>A reply</p>\n", post.content_html
+  end
+
   test "works out the thread's last post and people in a job" do
     thread = create :forum_thread
     create(:forum_post, thread:)

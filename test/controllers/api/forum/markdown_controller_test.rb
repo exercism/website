@@ -10,7 +10,7 @@ class API::Forum::MarkdownControllerTest < API::BaseTestCase
       headers: @headers, as: :json
 
     assert_response :ok
-    assert_equal Forum::Post::RenderMarkdown.("# Title\n\n[x](https://example.com)"), response.parsed_body["html"]
+    assert_equal Markdown::ParseForForum.("# Title\n\n[x](https://example.com)"), response.parsed_body["html"]
     assert_includes response.parsed_body["html"], "nofollow"
   end
 

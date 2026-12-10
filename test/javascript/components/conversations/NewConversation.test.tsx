@@ -37,20 +37,29 @@ jest.mock('@/components/forum/composer/MarkdownEditor', () => ({
     label,
     value,
     onChange,
+    preview,
   }: {
     label: string
     value: string
     onChange: (value: string) => void
+    preview: React.ReactNode
   }) => (
-    <textarea
-      aria-label={label}
-      value={value}
-      onChange={(event) => onChange(event.target.value)}
-    />
+    <>
+      <textarea
+        aria-label={label}
+        value={value}
+        onChange={(event) => onChange(event.target.value)}
+      />
+      {preview}
+    </>
   ),
 }))
+const mockPreview = jest.fn()
 jest.mock('@/components/forum/composer/MarkdownPreview', () => ({
-  MarkdownPreview: () => null,
+  MarkdownPreview: (props: unknown) => {
+    mockPreview(props)
+    return null
+  },
 }))
 
 const mockFetch = fetchJSON as jest.Mock
@@ -58,6 +67,7 @@ const links = {
   conversations: '/api/v2/conversations',
   create: '/api/v2/conversations',
   recipients: '/api/v2/r',
+  preview: '/api/v2/p',
 }
 
 beforeEach(() => {
@@ -103,6 +113,21 @@ const choose = async (query: string, handle: string) => {
 }
 
 const existingText = /You already have a conversation with/
+
+test('the preview renders with the messages endpoint', async () => {
+  await open()
+  mockFetch.mockResolvedValue({ html: '<p>Hi</p>' })
+
+  const { renderMarkdown } = mockPreview.mock.lastCall[0] as {
+    renderMarkdown: (markdown: string) => Promise<string>
+  }
+
+  await expect(renderMarkdown('Hi')).resolves.toBe('<p>Hi</p>')
+  expect(mockFetch).toHaveBeenCalledWith('/api/v2/p', {
+    method: 'POST',
+    body: JSON.stringify({ content_markdown: 'Hi' }),
+  })
+})
 
 test('the form says who can be messaged', async () => {
   await open()

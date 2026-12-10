@@ -246,6 +246,7 @@ namespace :api do
     # pages (see ConversationsController).
     resources :conversations, only: %i[show create] do
       get :recipients, on: :collection
+      post "markdown/preview", on: :collection, to: "conversations/markdown#preview", as: :markdown_preview
       resources :messages, only: %i[index create update destroy], controller: "conversations/messages"
       resource :mute, only: %i[create destroy], controller: "conversations/mutes"
       resource :reading, only: %i[update], controller: "conversations/readings"

@@ -7,6 +7,16 @@ namespace :messages do
     puts MessagesDevSeed.new.run
   end
 
+  desc "Re-render every private message's HTML from its markdown, for example after the rendering rules change"
+  task rerender: :environment do
+    count = 0
+    Conversation::Message.find_each do |message|
+      message.render_content_html!
+      count += 1
+    end
+    puts "Re-rendered #{count} messages."
+  end
+
   # The database is a copy of Discourse's Postgres database (restored from a
   # backup or a snapshot), and the directory is a copy of Discourse's uploads
   # folder, the one that holds "default". The connection is read-only, so the

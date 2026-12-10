@@ -3,10 +3,11 @@ import i18n from '@/i18n/i18n'
 import { pageLocale } from '@/utils/page-locale'
 
 /**
- * Math in posts. The server renders each [math]...[/math] as its TeX, in a
- * <pre data-math="display"> when it is a paragraph on its own and a
- * <code data-math="inline"> otherwise (Forum::Post::InsertMath). In the
- * browser, after hydration, KaTeX draws each one in its place.
+ * Math in forum posts and private messages. The server renders each
+ * [math]...[/math] as its TeX, in a <pre data-math="display"> when it is a
+ * paragraph on its own and a <code data-math="inline"> otherwise
+ * (Markdown::InsertMath). In the browser, after hydration, KaTeX draws each one
+ * in its place.
  *
  * KaTeX, its stylesheet and its fonts are loaded the first time a page has
  * math (utils/forum/katex.ts), and never go in the main bundle or the
@@ -16,9 +17,18 @@ import { pageLocale } from '@/utils/page-locale'
 type Katex = typeof import('katex').default
 
 // Long or numerous expressions could slow the reader's tab, so a post draws at
-// most this many, and the rest stay as TeX.
-export const MAX_EXPRESSIONS = 200
-export const MAX_SOURCE_LENGTH = 5_000
+// most this many, and the rest stay as TeX. Markdown::ExtractMath applies the
+// same limits on the server, so these only matter for HTML rendered before it
+// did.
+export const MAX_EXPRESSIONS = 20
+export const MAX_SOURCE_LENGTH = 500
+
+// A macro can copy its argument many times over, so a few hundred characters
+// could make megabytes of HTML. Built-in macros don't copy their arguments, so
+// maxExpand is enough for them. This matches MACRO_DEFINITION in
+// Markdown::ExtractMath.
+const MACRO_DEFINITION =
+  /\\(?:[gex]?def|let|futurelet|global|long|(?:new|renew|provide)command)(?![a-zA-Z@])/
 
 export type MathClasses = Record<
   'mathDisplay' | 'mathInline' | 'mathInvalid' | 'mathError',
@@ -30,14 +40,15 @@ type Drawing = { html: string } | { error: string }
 // KaTeX's settings for text that anyone can write. `trust: false` turns off
 // the commands that add links, classes, ids, styles or images. `maxSize` (in
 // ems) and `maxExpand` stop an expression from drawing something huge or
-// expanding macros without end. `strict: 'ignore'` draws LaTeX that KaTeX
-// accepts but isn't standard, such as Unicode letters in math, without
-// warnings in the console.
+// expanding macros without end. Built-in commands such as \neq and \iff are
+// macros, and 500 characters of them with letters between need about 400
+// expansions. `strict: 'ignore'` draws LaTeX that KaTeX accepts but isn't
+// standard, such as Unicode letters in math, without warnings in the console.
 const OPTIONS: KatexOptions = {
   throwOnError: true,
   trust: false,
-  maxSize: 20,
-  maxExpand: 1000,
+  maxSize: 10,
+  maxExpand: 500,
   strict: 'ignore',
   output: 'htmlAndMathml',
 }
@@ -81,6 +92,9 @@ export function renderMath(
         max: MAX_SOURCE_LENGTH.toLocaleString(pageLocale()),
       }),
     }
+  }
+  if (MACRO_DEFINITION.test(source)) {
+    return { error: i18n.t('utils/forum/math.ts:definesMacro') }
   }
   try {
     return { html: katex.renderToString(source, { ...OPTIONS, displayMode }) }

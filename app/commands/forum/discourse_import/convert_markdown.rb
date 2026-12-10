@@ -19,19 +19,18 @@
 #   someone who has since changed their handle doesn't lead to whoever has
 #   the old one now. `users` finds the handles (see
 #   Forum::DiscourseImport::UserMap#handles).
-# - With `math`, display math written as $$...$$ (Discourse's math plugin)
+# - Display math written as $$...$$ (Discourse's math plugin)
 #   becomes [math]...[/math]: either on lines of its own, or as $$x^2$$ with
 #   no space inside the dollars, so that "echo $$ and kill $$" stays as it is.
 #   Single $...$ stays as text, because on a programming forum it is almost
-#   always a shell variable, a template string or a price. Messages don't
-#   draw math, so their import turns it off.
+#   always a shell variable, a template string or a price.
 #
 # Code blocks (fenced or indented) and inline code are left exactly as they
 # are.
 class Forum::DiscourseImport::ConvertMarkdown
   include Mandate
 
-  initialize_with :raw, :uploads, polls: [], users: nil, math: true
+  initialize_with :raw, :uploads, polls: [], users: nil
 
   def call
     text, code = protect_code(raw.to_s.gsub("\r\n", "\n"))
@@ -43,7 +42,7 @@ class Forum::DiscourseImport::ConvertMarkdown
     text = convert_bare_uploads(text)
     text = convert_emoji(text)
     text = convert_mentions(text)
-    text = convert_math(text) if math
+    text = convert_math(text)
     # The blocks above add blank lines around themselves.
     restore_code(text.gsub(/\n{3,}/, "\n\n").strip, code)
   end

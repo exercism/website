@@ -203,6 +203,8 @@ api_non_get_limit_proc = proc do |req|
   # A conversation page saves how far its reader has read at most every two
   # seconds while they scroll, and again after a failed save.
   next 60 if req.patch? && req.routed_to == 'api/conversations/readings#update'
+  # The New conversation composer sends these as the user types.
+  next 120 if req.post? && req.routed_to == 'api/conversations/markdown#preview'
   # People in a conversation may send, edit or delete several messages in a row.
   next 20 if req.routed_to.to_s.starts_with?('api/conversations')
 

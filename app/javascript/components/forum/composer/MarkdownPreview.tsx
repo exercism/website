@@ -9,11 +9,19 @@ import styles from './MarkdownPreview.module.css'
 const DELAY_MS = 500
 
 /**
- * The composer's preview, rendered by the server (`Forum::Post::RenderMarkdown`)
+ * The composer's preview, rendered by the server (`Markdown::ParseForForum`)
  * so that it matches the published post exactly, with @mentions linked. The
- * last render stays on screen until the next one arrives.
+ * New conversation form passes its own `renderMarkdown`, which uses the
+ * messages' rules (`Markdown::ParseForConversations`). The last render stays on
+ * screen until the next one arrives.
  */
-export function MarkdownPreview({ markdown }: { markdown: string }) {
+export function MarkdownPreview({
+  markdown,
+  renderMarkdown = previewMarkdown,
+}: {
+  markdown: string
+  renderMarkdown?: (markdown: string) => Promise<string>
+}): JSX.Element {
   const { t } = useAppTranslation(
     'components/forum/composer/MarkdownPreview.tsx'
   )
@@ -51,7 +59,7 @@ export function MarkdownPreview({ markdown }: { markdown: string }) {
 
     const timer = setTimeout(() => {
       const id = ++lastRequest.current
-      previewMarkdown(markdown)
+      renderMarkdown(markdown)
         .then((rendered) => {
           if (!mounted.current || id <= lastShown.current) return
           lastShown.current = id
@@ -64,7 +72,7 @@ export function MarkdownPreview({ markdown }: { markdown: string }) {
         })
     }, delay)
     return () => clearTimeout(timer)
-  }, [markdown])
+  }, [markdown, renderMarkdown])
 
   return (
     <div className={styles.preview}>

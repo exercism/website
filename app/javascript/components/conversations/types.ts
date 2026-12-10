@@ -48,6 +48,7 @@ export type ConversationsLinks = {
   conversations: string
   create: string
   recipients: string
+  preview: string
 }
 
 // Every string on the messages pages, translated by Rails

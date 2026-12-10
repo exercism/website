@@ -186,6 +186,9 @@
         line-height: 1.6;
 
         code {
+            /* A very long block scrolls inside itself, as in Discourse. The
+               header and Copy button sit above the code, so they stay put. */
+            max-height: 80vh;
             padding: 14px 16px;
             background: none;
             color: var(--textColor1);

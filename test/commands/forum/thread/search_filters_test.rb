@@ -48,6 +48,15 @@ class Forum::Thread::SearchFiltersTest < ActiveSupport::TestCase
     assert_equal [@a], found("category:support/translation mutex")
   end
 
+  test "@word and #word that name no user or category are searched for as words" do
+    code = thread("Includes in C", "Why does #include need angle brackets?", @alice, category: @other)
+    java = thread("Java annotations", "Should every method have @Override on it?", @bob, category: @other)
+
+    assert_equal [code], found("#include")
+    assert_equal [java], found("@Override")
+    assert_empty found("user:Override")
+  end
+
   test "a category that the searcher can't see finds nothing" do
     staff = Forum::Category.find(:building_moderators)
     secret = thread("Secret", "Mutex", @alice, category: staff)

@@ -62,6 +62,8 @@ export const copy: ConversationsCopy = {
   newConversation: {
     button: 'Start new conversation',
     buttonShort: 'Start new',
+    cannotStart:
+      "For everyone's safety, only high‑trust users can start conversations.",
     title: 'New conversation',
     whoAdmin: 'You can message anyone on Exercism.',
     whoSuperTrusted:

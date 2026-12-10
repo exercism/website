@@ -1,18 +1,53 @@
-.modal {
-    width: 1040px;
-    max-width: calc(100% - 32px);
+/* Wider than the forum's other dialogs, for the two versions side by side.
+   Repeated to win over their width. */
+.modal.modal.modal.modal {
+    width: min(1040px, calc(100vw - 32px));
+    max-width: none;
+
+    /* The dialog takes the focus when it opens, without a ring around it. */
+    &:focus {
+        outline: none;
+    }
 }
 
 .container {
     display: flex;
     flex-direction: column;
-    gap: 16px;
+    gap: 20px;
+
+    /* The gap sets the spacing here. */
+    > header {
+        margin-bottom: 0;
+    }
 }
 
 .title {
-    font-size: 20px;
-    font-weight: 600;
-    padding-inline-end: 32px;
+    flex: 1;
+}
+
+/* A small grey X at the top right, as in the forum's other dialogs. */
+.close {
+    flex-shrink: 0;
+    align-self: flex-start;
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    color: var(--textColor6);
+    transition: background-color 0.15s ease-out, color 0.15s ease-out;
+
+    svg {
+        width: 18px;
+        height: 18px;
+    }
+
+    &:hover,
+    &:focus-visible {
+        background: var(--backgroundColorD);
+        color: var(--textColor1);
+        outline: none;
+    }
 }
 
 .empty {

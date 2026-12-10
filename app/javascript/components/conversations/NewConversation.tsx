@@ -10,6 +10,7 @@ import type {
   ConversationUser,
   ConversationsCopy,
 } from './types'
+import { PrivateMessagesIcon } from './PrivateMessagesIcon'
 import styles from './Conversations.module.css'
 
 // The search waits for a pause in typing before it asks the server.
@@ -183,15 +184,18 @@ function ExistingConversationNotice({
     .split('%{link}')
 
   return (
-    <p className={styles.existingConversation} role="status">
-      {before}
-      {/* The modal closes, because the messages pages keep their layout
-          between visits. */}
-      <Link href={conversation.links.self} onClick={onOpen}>
-        {text.existingConversationLink}
-      </Link>
-      {after}
-    </p>
+    <div className={styles.existingConversation} role="status">
+      <PrivateMessagesIcon />
+      <p>
+        {before}
+        {/* The modal closes, because the messages pages keep their layout
+            between visits. */}
+        <Link href={conversation.links.self} onClick={onOpen}>
+          {text.existingConversationLink}
+        </Link>
+        {after}
+      </p>
+    </div>
   )
 }
 

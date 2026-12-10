@@ -147,7 +147,11 @@
             gap: 6px;
             width: auto;
             padding-inline: 8px;
-            background: var(--forum-green-soft);
+            background: color-mix(
+                in srgb,
+                var(--successColor) 6%,
+                var(--backgroundColorA)
+            );
             color: var(--textColorProgressTextCompleted);
 
             svg {

@@ -58,6 +58,61 @@ export function CategoryCards({
     ? categories.find((c) => c.id === category.parentId) ?? category
     : category
   const kept = { mine, status, order, filter }
+  const choose = (choices: ThreadListChoices) => {
+    setOpen(false)
+    visitList(choices)
+  }
+
+  // The area and track dropdowns for the selected category. Choosing one
+  // loads its list, so the phone's menu closes.
+  const filtersFor = (cat: ForumCategory) => {
+    const areas = cat.subcategories ?? []
+    return (
+      <>
+        {areas.length > 0 && (
+          <div className={`${styles.select} ${fields.compact}`}>
+            <ForumSelect<string>
+              ariaLabel={t('areaOf', { category: cat.name })}
+              choices={[
+                { value: cat.id, label: t('allAreas') },
+                ...areas.map(({ id, name }) => ({
+                  value: id,
+                  label: name,
+                })),
+              ]}
+              value={category?.id ?? cat.id}
+              onChange={(id) =>
+                choose({
+                  ...kept,
+                  category: areas.find((area) => area.id === id) ?? cat,
+                  track,
+                  exercise,
+                })
+              }
+            />
+          </div>
+        )}
+        {category?.isTrackSpecific && (
+          <div className={`${styles.select} ${fields.compact}`}>
+            <ForumTracks>
+              {(tracks) => (
+                <TrackPicker
+                  ariaLabel={t('track')}
+                  anyLabel={t('anyTrack')}
+                  tracks={tracks}
+                  value={track}
+                  current={selectedTrack}
+                  onChange={(slug) =>
+                    choose({ ...kept, category, track: slug })
+                  }
+                />
+              )}
+            </ForumTracks>
+          </div>
+        )}
+      </>
+    )
+  }
 
   return (
     <nav aria-label={t('categories')} className={styles.filters}>
@@ -68,12 +123,22 @@ export function CategoryCards({
         aria-controls="forum-category-cards"
         onClick={() => setOpen(!open)}
       >
-        {t('categoriesAndFilters')}
+        {t('categories')}
         <ChevronDownIcon className={styles.toggleIcon} />
       </button>
+      {/* On a phone, the selected category's dropdowns stay out from behind
+          the button. */}
+      {selectedTop && (
+        <div className={styles.outside}>{filtersFor(selectedTop)}</div>
+      )}
       <div
         id="forum-category-cards"
+        data-testid="category-cards"
         className={`${styles.cards} ${open ? styles.open : ''}`}
+        // Choosing a category, which is a link, closes the phone's menu.
+        onClick={(event) => {
+          if ((event.target as Element).closest('a')) setOpen(false)
+        }}
       >
         <CategoryCard
           href={threadListPath(kept)}
@@ -96,46 +161,11 @@ export function CategoryCards({
               current={isSelected}
               kind={categoryKind(cat)}
             >
-              {isSelected && areas.length > 0 && (
-                <div className={`${styles.select} ${fields.compact}`}>
-                  <ForumSelect<string>
-                    ariaLabel={t('areaOf', { category: cat.name })}
-                    choices={[
-                      { value: cat.id, label: t('allAreas') },
-                      ...areas.map(({ id, name }) => ({
-                        value: id,
-                        label: name,
-                      })),
-                    ]}
-                    value={category?.id ?? cat.id}
-                    onChange={(id) =>
-                      visitList({
-                        ...kept,
-                        category: areas.find((area) => area.id === id) ?? cat,
-                        track,
-                        exercise,
-                      })
-                    }
-                  />
-                </div>
-              )}
-              {isSelected && category?.isTrackSpecific && (
-                <div className={`${styles.select} ${fields.compact}`}>
-                  <ForumTracks>
-                    {(tracks) => (
-                      <TrackPicker
-                        ariaLabel={t('track')}
-                        anyLabel={t('anyTrack')}
-                        tracks={tracks}
-                        value={track}
-                        current={selectedTrack}
-                        onChange={(slug) =>
-                          visitList({ ...kept, category, track: slug })
-                        }
-                      />
-                    )}
-                  </ForumTracks>
-                </div>
+              {/* On a wide screen the area and track dropdowns are in
+                  the selected category's card. A phone has them under the
+                  Categories button instead (see below). */}
+              {isSelected && (
+                <div className={styles.inCard}>{filtersFor(cat)}</div>
               )}
             </CategoryCard>
           )

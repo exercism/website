@@ -115,6 +115,8 @@
     align-items: center;
     justify-content: space-between;
     gap: 12px;
+    /* With the column's 12px gap, 24px below, as above it. */
+    margin-bottom: 12px;
 }
 
 /* The list scrolls on its own, under the title and the search. The padding
@@ -245,6 +247,21 @@
     height: 38px;
     padding-inline: 16px;
     font-size: 15px;
+}
+
+/* For someone who can't start a conversation, as the site's disabled buttons
+   look. */
+.newButtonDisabled.newButtonDisabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+/* Why someone can't start one, in the forum's tooltip, narrow enough to
+   wrap the sentence over two lines. */
+.cannotStartTip.cannotStartTip {
+    max-width: 300px;
+    text-wrap: balance;
+    text-align: center;
 }
 
 .newIcon {
@@ -711,35 +728,15 @@
     }
 }
 
-/* Hovering on the viewer's own message marks it with a line, and hovering
-   on Edit or Delete gives it a light slate background. On a wide screen
+/* Hovering on a message marks it with a line. On a wide screen
    the message takes back its side padding, so its text lines up as before. */
 .message {
-    --tint: transparent;
-
     position: relative;
     isolation: isolate;
 
     @media (min-width: 720px) {
         margin-inline: -12px;
         padding-inline: 16px;
-    }
-
-    /* The tint, as a band across the whole panel, from its line on the left to
-       the screen's right edge. The page clips what reaches past the screen. */
-    &::before {
-        content: "";
-        position: absolute;
-        z-index: -1;
-        inset-block: 0;
-        left: -17px;
-        right: -100vw;
-        background: var(--tint);
-        transition: background-color 0.15s ease-out;
-
-        @media (max-width: 719px) {
-            left: -100vw;
-        }
     }
 
     /* Messages' text is the forum's dark slate, softer than its darkest text,
@@ -754,9 +751,8 @@
         transition: color 0.15s ease-out;
     }
 
-    /* The viewer's own message shows a purple line on its left on hover, and
-       its text darker, so it is clear which message Edit and Delete act on. */
-    /* Against the panel's line on the left, the full height of the message. */
+    /* The purple line, against the panel's line on the left, the full height
+       of the message. */
     &::after {
         content: "";
         position: absolute;
@@ -773,12 +769,17 @@
         transition: opacity 0.15s ease-out;
     }
 
-    &[data-own]:hover,
-    &[data-own]:focus-within {
+    /* Every message shows the line on hover. */
+    &:hover,
+    &:focus-within {
         &::after {
             opacity: 1;
         }
+    }
 
+    /* The viewer's own message also darkens its text. */
+    &[data-own]:hover,
+    &[data-own]:focus-within {
         :global(
                 .c-textual-content.c-textual-content.c-textual-content.c-textual-content
             ),
@@ -786,15 +787,6 @@
             :is(p, li, blockquote, strong, em, h1, h2, h3, h4) {
             color: var(--textColor1);
         }
-    }
-
-    /* Hovering on Edit or Delete gives the message a light slate background. */
-    &:has(.messageActions button:hover) {
-        --tint: color-mix(
-            in srgb,
-            var(--textColor5) 6%,
-            var(--backgroundColorA)
-        );
     }
 }
 
@@ -817,7 +809,7 @@
     flex-wrap: wrap;
     align-items: baseline;
     gap: 8px;
-    margin-bottom: 6px;
+    margin-bottom: 7px;
     font-size: 14px;
     color: var(--textColor6);
 }
@@ -838,8 +830,18 @@
     flex-shrink: 0;
     font-weight: 500;
     margin-inline-start: auto;
-    margin-inline-end: 23px;
+    /* Ends on the right edge of the conversation's card above. */
+    margin-inline-end: 0;
     white-space: nowrap;
+
+    @media (min-width: 720px) {
+        margin-inline-end: -4px;
+    }
+}
+
+/* With the actions before it, they take the space that pushes it right. */
+.messageActions + .messageTime {
+    margin-inline-start: 0;
 }
 
 .edited {
@@ -848,17 +850,19 @@
 
 /* Edit and Delete as icons, with the forum's post actions' hover: the icon
    takes a colour that hints at what it does, on a tint of it. */
-/* Edit and Delete under the time, ending where it and the header's bell do.
-   The bin's padding is taken back, so the icon itself ends on that line. They
-   show while the message is hovered, or while one of them has the keyboard's
-   focus. */
+/* Edit and Delete in the header, just left of the time. They show while the
+   message is hovered, or while one of them has the keyboard's focus. */
 .messageActions {
     display: flex;
     justify-content: flex-end;
     gap: 4px;
-    /* Close under the text, so the buttons belong to it. */
-    margin-top: -6px;
-    margin-inline-end: 17px;
+    /* Pushes them and the time to the right. The negative margins keep the
+       buttons' padding from making the header taller. */
+    margin-inline-start: auto;
+    margin-block: -4px;
+    /* Centred on the time's text, where the header lines the rest up by their
+       baselines. */
+    align-self: center;
     opacity: 0;
     transition: opacity 0.15s ease-out;
 
@@ -882,8 +886,7 @@
 
         display: inline-flex;
         align-items: center;
-        gap: 6px;
-        padding: 4px 6px;
+        padding: 4px;
         border-radius: 6px;
         font-size: 14px;
         font-weight: 500;
@@ -1158,14 +1161,32 @@
     color: var(--textColor6);
 }
 
-/* Under the people, when the viewer already has a conversation with them. */
+/* The editor sits 3px closer to the people field than the form's other parts
+   sit to each other. */
+.search + .composer {
+    margin-top: -3px;
+}
+
+/* Under the people, when the viewer already has a conversation with them.
+   It sits 5px closer to them than the form's other parts sit to each other. */
 .existingConversation {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-top: -5px;
     padding: 10px 14px;
     border-radius: 10px;
     background: var(--c-prominent-link-bg);
     font-size: 14px;
     line-height: 1.5;
     color: var(--textColor1);
+
+    /* The messages icon, the size of two lines of the text. */
+    svg {
+        flex-shrink: 0;
+        width: 24px;
+        height: 24px;
+    }
 
     a {
         font-weight: 600;

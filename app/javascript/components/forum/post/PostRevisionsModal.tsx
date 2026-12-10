@@ -6,7 +6,10 @@ import { fetchPostRevisions } from '@/utils/forum/api'
 import { reportError } from '@/utils/forum/report-error'
 import { buildPostEdits, type PostEdit } from '@/utils/forum/revision-diff'
 import { useAppTranslation } from '@/i18n/useAppTranslation'
-import { EditView } from './EditView'
+import { EditByline, EditView } from './EditView'
+import theme from '../layout/ForumTheme.module.css'
+import dialog from '../common/PostDialog.module.css'
+import { CloseIcon, PencilIcon } from '../icons'
 import styles from './PostRevisionsModal.module.css'
 
 interface PostRevisionsModalProps {
@@ -48,12 +51,32 @@ export function PostRevisionsModal({ post, onClose }: PostRevisionsModalProps) {
     <Modal
       open
       onClose={onClose}
-      closeButton
       contentLabel={t('title', { number: postNumber })}
-      ReactModalClassName={styles.modal}
+      className={dialog.overlay}
+      ReactModalClassName={`${dialog.modal} ${theme.theme} ${styles.modal}`}
     >
       <div className={styles.container}>
-        <h2 className={styles.title}>{t('title', { number: postNumber })}</h2>
+        {/* In the style of the forum's other dialogs (common/PostDialog.tsx),
+            with a pencil. */}
+        <header className={dialog.header}>
+          <span className={`${dialog.icon} ${dialog.purple}`}>
+            <PencilIcon />
+          </span>
+          <div className={`${dialog.titles} ${styles.title}`}>
+            <h2 className={dialog.title}>
+              {t('title', { number: postNumber })}
+            </h2>
+            {edits && edits.length > 0 && <EditByline edit={edits[selected]} />}
+          </div>
+          <button
+            type="button"
+            className={styles.close}
+            aria-label={t('close')}
+            onClick={onClose}
+          >
+            <CloseIcon />
+          </button>
+        </header>
         {failed && (
           <p role="alert" className={styles.failed}>
             {t('loadFailed')}{' '}
@@ -65,7 +88,12 @@ export function PostRevisionsModal({ post, onClose }: PostRevisionsModalProps) {
         {edits === null && !failed && <LoadingSpinner label={t('loading')} />}
         {edits?.length === 0 && <p className={styles.empty}>{t('empty')}</p>}
         {edits && edits.length > 0 && (
-          <EditView edits={edits} selected={selected} onSelect={setSelected} />
+          <EditView
+            edits={edits}
+            selected={selected}
+            onSelect={setSelected}
+            explainer={t('explainer')}
+          />
         )}
       </div>
     </Modal>

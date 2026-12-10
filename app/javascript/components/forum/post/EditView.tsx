@@ -8,16 +8,18 @@ import { useAppTranslation } from '@/i18n/useAppTranslation'
 import { RevisionDiff } from './RevisionDiff'
 import styles from './EditView.module.css'
 
-// One edit in PostRevisionsModal: who made it and when, buttons to step to the
-// other edits, and the two versions.
+// One edit in PostRevisionsModal: what the colours mean, buttons to step to
+// the other edits, and the two versions.
 export function EditView({
   edits,
   selected,
   onSelect,
+  explainer,
 }: {
   edits: PostEdit[]
   selected: number
   onSelect: (index: number) => void
+  explainer: string
 }) {
   const { t } = useAppTranslation('components/forum/post/EditView.tsx')
   const edit = edits[selected]
@@ -25,22 +27,14 @@ export function EditView({
   return (
     <>
       <div className={styles.header}>
-        <p className={styles.byline}>
-          <Trans
-            i18nKey="editedBy"
-            ns="components/forum/post/EditView.tsx"
-            values={{ handle: userOrDeleted(edit.editor).handle }}
-            components={{
-              strong: <strong />,
-              when: <RelativeTime iso={edit.editedAt} />,
-            }}
-          />
-        </p>
+        {/* What the colours mean. Who made the edit, and when, is under the
+            dialog's title (EditByline). */}
+        <p className={styles.explainer}>{explainer}</p>
         {edits.length > 1 && (
           <nav className={styles.stepper} aria-label={t('edits')}>
             <button
               type="button"
-              className="btn-enhanced btn-xs"
+              className="btn-default btn-xs"
               disabled={selected === 0}
               onClick={() => onSelect(selected - 1)}
             >
@@ -54,7 +48,7 @@ export function EditView({
             </span>
             <button
               type="button"
-              className="btn-enhanced btn-xs"
+              className="btn-default btn-xs"
               disabled={isLatest}
               onClick={() => onSelect(selected + 1)}
             >
@@ -74,5 +68,23 @@ export function EditView({
         }
       />
     </>
+  )
+}
+
+// Who made an edit and when, under PostRevisionsModal's title.
+export function EditByline({ edit }: { edit: PostEdit }) {
+  useAppTranslation('components/forum/post/EditView.tsx')
+  return (
+    <p className={styles.byline}>
+      <Trans
+        i18nKey="editedBy"
+        ns="components/forum/post/EditView.tsx"
+        values={{ handle: userOrDeleted(edit.editor).handle }}
+        components={{
+          strong: <strong />,
+          when: <RelativeTime iso={edit.editedAt} />,
+        }}
+      />
+    </p>
   )
 }

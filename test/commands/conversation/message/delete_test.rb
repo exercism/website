@@ -1,6 +1,8 @@
 require "test_helper"
 
 class Conversation::Message::DeleteTest < ActiveSupport::TestCase
+  include ActionCable::TestHelper
+
   test "deletes the message and moves the conversation back to the message before" do
     alice = create :user
     conversation = create :conversation, users: [alice, create(:user)]
@@ -22,5 +24,14 @@ class Conversation::Message::DeleteTest < ActiveSupport::TestCase
 
     assert Conversation.exists?(conversation.id)
     assert_nil conversation.reload.last_message_at
+  end
+
+  test "tells the people in the conversation" do
+    alice = create :user
+    bob = create :user
+    conversation = create :conversation, users: [alice, bob]
+    message = create(:conversation_message, conversation:, user: alice)
+
+    assert_broadcasts(ConversationsChannel.broadcasting_for(bob), 1) { Conversation::Message::Delete.(message) }
   end
 end

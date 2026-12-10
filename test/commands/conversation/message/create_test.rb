@@ -1,6 +1,8 @@
 require "test_helper"
 
 class Conversation::Message::CreateTest < ActiveSupport::TestCase
+  include ActionCable::TestHelper
+
   test "adds the message and moves the conversation's time" do
     alice = create :user
     conversation = create :conversation, users: [alice, create(:user)]
@@ -37,5 +39,15 @@ class Conversation::Message::CreateTest < ActiveSupport::TestCase
     assert_enqueued_jobs 1, only: MandateJob do
       Conversation::Message::Create.(conversation, alice, "Hello")
     end
+  end
+
+  test "tells the people in the conversation" do
+    alice = create :user
+    bob = create :user
+    conversation = create :conversation, users: [alice, bob]
+
+    Conversation::Message::Create.(conversation, alice, "Hello")
+
+    assert_broadcasts ConversationsChannel.broadcasting_for(bob), 1
   end
 end

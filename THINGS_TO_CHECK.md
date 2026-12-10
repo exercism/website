@@ -222,3 +222,12 @@ The forum's PRs are merged into this branch. Each one adds what needs checking b
 - In a reply and in a new thread (`components/forum/composer/MarkdownPreview.tsx`), type `@` and a real handle, some `[math]\frac{1}{2}[/math]`, a code block and a heading. About half a second after you stop typing, the preview should show the mention as a link and draw the rest as the published post will. While you type, the previous render should stay on screen with no blank or flash, on both the Preview tab and the side panel (`components/forum/composer/EditorBox.tsx`).
 - Open a reply that has a saved draft. The preview should fill in straight away, without waiting for a pause.
 - In the network panel, type steadily for a few seconds and check that `POST /api/v2/forum/markdown/preview` goes out only when you pause, and that no `marked` or `render-preview` chunk loads when a composer opens (`components/forum/composer/MarkdownEditor.tsx`).
+
+## Messages arrive live
+
+- Open the same conversation as two people in two browsers (`pages/Conversations/Show.tsx`). Send a message from one. Within a second or two it should appear at the bottom of the other, with no reload, and the conversation's row in both lists (`components/conversations/ConversationList.tsx`) should show it as the latest message (`hooks/conversations/use-conversation-updates.ts`, `ConversationsChannel`).
+- Edit and delete a message from one browser. The other should show the change without a reload.
+- With a different conversation open in the second browser, send a message from the first. Only the list in the second browser should change: that conversation moves to the top with an unread count.
+- On a phone-width window, stay on the list (`pages/Conversations/Index.tsx`) and have someone start a new conversation with you. It should appear at the top of the list.
+- Send a reply and check it shows once in your own window, not twice (`pages/Conversations/Show.tsx`).
+- As a third person who isn't in the conversation, keep `/messages` open while the others write. Nothing on your page should change.

@@ -293,6 +293,8 @@ export function ChatMessages({
               <li
                 key={message.id}
                 data-first-new={message.id === firstNewId || undefined}
+                // ReadingTracker watches other people's messages.
+                data-message-id={message.isOwn ? undefined : message.id}
               >
                 {message.id === firstNewId ? (
                   <div className={styles.newMarker}>{copy.newMessages}</div>

@@ -1,6 +1,7 @@
-# Adds a message to a conversation. The author has read their own message, so
-# it doesn't count as unread for them. Everyone else gets an email, unless
-# they muted the conversation or turned these emails off.
+# Adds a message to a conversation. Everyone else gets an email, unless they
+# muted the conversation or turned these emails off. The author's reading
+# doesn't move. Their own messages never count as unread, and they may not
+# have seen every message sent before theirs.
 class Conversation::Message::Create
   include Mandate
 
@@ -12,7 +13,6 @@ class Conversation::Message::Create
     Conversation.transaction do
       create_message!
       conversation.update!(last_message_at: message.created_at)
-      Conversation::MarkAsRead.(conversation, user)
     end
     send_notifications_after_commit!
     message

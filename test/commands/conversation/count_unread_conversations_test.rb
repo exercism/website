@@ -6,13 +6,13 @@ class Conversation::CountUnreadConversationsTest < ActiveSupport::TestCase
     bob = create :user
     conversation = create :conversation, users: [alice, bob]
     create :conversation_message, conversation:, user: alice
-    create :conversation_message, conversation:, user: alice
+    latest = create :conversation_message, conversation:, user: alice
     create :conversation_message, conversation:, user: bob
 
     assert_equal 1, Conversation::CountUnreadConversations.(bob)
     assert_equal 1, Conversation::CountUnreadConversations.(alice)
 
-    Conversation::MarkAsRead.(conversation, bob)
+    Conversation::UpdateReading.(conversation, bob, latest.id)
 
     assert_equal 0, Conversation::CountUnreadConversations.(bob)
   end

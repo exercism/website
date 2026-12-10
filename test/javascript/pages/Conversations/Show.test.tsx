@@ -31,7 +31,12 @@ const conversation = {
   id: 1,
   people: [person('bob')],
   isMuted: false,
-  links: { index: '/messages', messages: '/api/v2/m', mute: '/api/v2/mute' },
+  links: {
+    index: '/messages',
+    messages: '/api/v2/m',
+    mute: '/api/v2/mute',
+    reading: '/api/v2/reading',
+  },
 }
 
 const renderPage = (messages: ConversationMessage[], lastReadMessageId = 0) =>

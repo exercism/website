@@ -1,4 +1,12 @@
-import React, { lazy, Suspense, useLayoutEffect, useRef, useState } from 'react'
+import React, {
+  lazy,
+  Suspense,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from 'react'
+import { onMenuItemCount, withCount } from '@/utils/menu-item-count'
 import { DropdownButton } from './DropdownButton'
 import type { MenuButton } from './DropdownButton'
 import type { MenuItem, PendingAction } from './Dropdown'
@@ -7,16 +15,32 @@ const Dropdown = lazy(() => import('./Dropdown'))
 
 // Shows the menu button straight away while the menu itself loads. A click or
 // arrow key on the button in that time is replayed once the menu has loaded,
-// and focus moves to the real button, so neither is lost.
+// and focus moves to the real button, so neither is lost. A page can change
+// the count beside an item with setMenuItemCount.
 export function LazyDropdown({
   menuButton,
-  menuItems,
+  menuItems: initialMenuItems,
 }: {
   menuButton: MenuButton
   menuItems: MenuItem[]
 }): JSX.Element {
   const [pendingAction, setPendingAction] = useState<PendingAction | null>(null)
   const standInHadFocus = useRef(false)
+  const [menuItems, setMenuItems] = useState(initialMenuItems)
+
+  useEffect(
+    () =>
+      onMenuItemCount((name, count) =>
+        setMenuItems((items) =>
+          items.map((item) =>
+            item.className.split(' ').includes(name)
+              ? { ...item, html: withCount(item.html, count) }
+              : item
+          )
+        )
+      ),
+    []
+  )
 
   return (
     <Suspense

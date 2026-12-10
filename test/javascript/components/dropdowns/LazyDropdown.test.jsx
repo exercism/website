@@ -93,3 +93,24 @@ test('a click just after the menu has loaded, before it shows, is kept', async (
     await screen.findByRole('menuitem', { name: 'Item 1' })
   ).toBeInTheDocument()
 })
+
+test('a page can change the count beside an item', async () => {
+  const { setMenuItemCount } = require('@/utils/menu-item-count')
+  render(
+    <LazyDropdown
+      menuButton={menuButton}
+      menuItems={[
+        {
+          html: '<a href="/messages">Messages<span class="unread-count" title="Unread">3</span></a>',
+          className: 'opt messages',
+        },
+      ]}
+    />
+  )
+
+  act(() => setMenuItemCount('messages', 1))
+  fireEvent.click(await realButton())
+
+  await screen.findByRole('menuitem')
+  expect(screen.getByTitle('Unread')).toHaveTextContent('1')
+})

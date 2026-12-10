@@ -247,6 +247,7 @@ namespace :api do
       get :recipients, on: :collection
       resources :messages, only: %i[create update destroy], controller: "conversations/messages"
       resource :mute, only: %i[create destroy], controller: "conversations/mutes"
+      resource :reading, only: %i[update], controller: "conversations/readings"
     end
 
     # The writes behind the moderation pages (see app/controllers/moderation).

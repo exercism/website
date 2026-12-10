@@ -130,31 +130,29 @@ class Forum::ThreadTest < ActiveSupport::TestCase
     assert_empty Forum::Thread.listed_for(create(:user))
   end
 
-  test "threads started before the author went into purgatory stay listed, and later ones are hidden" do
+  test "going into purgatory holds back every thread the author started unless someone else has replied" do
     create :user, :system
     author = create :user
-    before = create :forum_thread, user: author, created_at: 2.days.ago
-    create :forum_post, thread: before, user: author
+    alone = create :forum_thread, user: author, created_at: 2.days.ago
+    create :forum_post, thread: alone, user: author
+    replied = create :forum_thread, user: author, created_at: 2.days.ago
+    create :forum_post, thread: replied, user: author
+    create :forum_post, thread: replied
     Moderation::UpdateUserStatus.(author, :purgatory, User.system_user)
-    after = create :forum_thread, user: author
-    create :forum_post, thread: after, user: author
+    later = create :forum_thread, user: author
+    create :forum_post, thread: later, user: author
     viewer = create :user
 
-    assert before.reload.visible_to?(viewer)
-    refute after.reload.visible_to?(viewer)
-    assert after.visible_to?(author.reload)
-    assert_equal [before], Forum::Thread.listed_for(viewer).to_a
-    assert_equal [before], Forum::Thread.listed.to_a
-    assert before.first_post_pending_moderation?
-  end
+    refute alone.reload.visible_to?(viewer)
+    refute later.reload.visible_to?(viewer)
+    assert replied.reload.visible_to?(viewer)
+    assert alone.visible_to?(author.reload)
+    assert_equal [replied], Forum::Thread.listed_for(viewer).to_a
+    assert_equal [replied], Forum::Thread.listed.to_a
+    assert replied.first_post_pending_moderation?
 
-  test "a user in purgatory with no record of going there has all their threads hidden" do
-    author = create :user, moderation_status: :purgatory
-    thread = create :forum_thread, user: author, created_at: 1.year.ago
-    create :forum_post, thread:, user: author
-
-    refute thread.reload.visible_to?(create(:user))
-    assert_empty Forum::Thread.listed_for(create(:user))
+    Moderation::UpdateUserStatus.(author.reload, :approved, create(:user, roles: [:moderator]))
+    assert_equal [alone, replied, later].map(&:id).sort, Forum::Thread.listed_for(viewer).ids.sort
   end
 
   test "a thread whose opening post is being checked is listed once someone else has replied" do

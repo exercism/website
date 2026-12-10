@@ -1,7 +1,7 @@
 require "test_helper"
 
 class Forum::Thread::UpdateVisibilityTest < ActiveSupport::TestCase
-  AUTHOR_STATES = %i[none approved purgatory_before purgatory_after purgatory_unrecorded disabled].freeze
+  AUTHOR_STATES = %i[none approved purgatory disabled].freeze
   OPENING_STATES = [*Forum::Post.moderation_statuses.keys.map(&:to_sym) - %i[rejected], :cleared, :missing].freeze
   REPLY_STATES = %i[
     none by_author visible_by_other waiting_by_other safe_by_other flagged_by_other
@@ -85,24 +85,11 @@ class Forum::Thread::UpdateVisibilityTest < ActiveSupport::TestCase
   # reply, each in its own thread.
   def build_every_case
     AUTHOR_STATES.product(OPENING_STATES, REPLY_STATES).map do |author_state, opening_state, reply_state|
-      thread = create :forum_thread, user: author_in(author_state), created_at: 1.day.ago
-      record_purgatory!(thread, author_state)
+      thread = create :forum_thread, user: create(:user, moderation_status: author_state)
       add_opening_post!(thread, opening_state)
       add_reply!(thread, reply_state)
       thread
     end
-  end
-
-  def author_in(state)
-    status = state.to_s.start_with?("purgatory") ? :purgatory : state
-    create :user, moderation_status: status
-  end
-
-  def record_purgatory!(thread, state)
-    went_in = { purgatory_before: 2.days.ago, purgatory_after: 1.hour.ago }[state]
-    return unless went_in
-
-    ModerationAction.create!(actor: User.system_user, user: thread.user, action: "purgatory", created_at: went_in)
   end
 
   def add_opening_post!(thread, state)
@@ -137,7 +124,7 @@ class Forum::Thread::UpdateVisibilityTest < ActiveSupport::TestCase
   end
 
   # The rule that lists, searches and counts worked out for every thread before
-  # the flag, as it was written then.
+  # the flag, with a purgatory author holding back all their threads.
   module OldRule
     def self.visible_to(user)
       threads = Forum::Thread.where(category: Forum::Category.visible_to(user))
@@ -177,15 +164,11 @@ class Forum::Thread::UpdateVisibilityTest < ActiveSupport::TestCase
       Forum::Thread.sanitize_sql_array([<<~SQL.squish, *moderation_sql_values])
         ((EXISTS (
           SELECT 1 FROM users authors
-          WHERE authors.id = #{threads}.user_id AND authors.moderation_status = :disabled
+          WHERE authors.id = #{threads}.user_id AND authors.moderation_status IN (:purgatory, :disabled)
         ) OR EXISTS (
           SELECT 1 FROM forum_posts first_posts
           WHERE first_posts.thread_id = #{threads}.id AND first_posts.number = 1
             AND first_posts.moderation_status IN (:awaiting_check)
-        ) OR EXISTS (
-          SELECT 1 FROM users authors
-          WHERE authors.id = #{threads}.user_id
-            AND authors.moderation_status = :purgatory AND #{threads}.created_at >= #{purgatory_started_sql}
         )) AND NOT (#{shown_replies_by_others_sql(threads)}))
       SQL
     end
@@ -212,15 +195,6 @@ class Forum::Thread::UpdateVisibilityTest < ActiveSupport::TestCase
               WHERE reply_authors.id = replies.user_id AND reply_authors.moderation_status IN (:purgatory, :disabled)
             )
         )
-      SQL
-    end
-
-    def self.purgatory_started_sql
-      <<~SQL.squish
-        COALESCE((
-          SELECT MAX(moderation_actions.created_at) FROM moderation_actions
-          WHERE moderation_actions.user_id = authors.id AND moderation_actions.action = 'purgatory'
-        ), '-infinity')
       SQL
     end
 

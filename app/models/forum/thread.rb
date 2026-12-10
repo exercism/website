@@ -65,17 +65,10 @@ class Forum::Thread < ApplicationRecord
   # The SQL for a thread held back by its author, as held_by_author? decides,
   # where `threads` names the thread in the query.
   def self.held_by_author_sql(threads)
-    sanitize_sql_array([<<~SQL.squish, User.moderation_statuses[:disabled], User.moderation_statuses[:purgatory]])
+    sanitize_sql_array([<<~SQL.squish, User.moderation_statuses.values_at(:purgatory, :disabled)])
       EXISTS (
         SELECT 1 FROM users authors
-        WHERE authors.id = #{threads}.user_id AND (
-          authors.moderation_status = ? OR (
-            authors.moderation_status = ? AND #{threads}.created_at >= COALESCE((
-              SELECT MAX(moderation_actions.created_at) FROM moderation_actions
-              WHERE moderation_actions.user_id = authors.id AND moderation_actions.action = 'purgatory'
-            ), '-infinity')
-          )
-        )
+        WHERE authors.id = #{threads}.user_id AND authors.moderation_status IN (?)
       )
     SQL
   end
@@ -143,17 +136,10 @@ class Forum::Thread < ApplicationRecord
     status == "flagged" || status.in?(AWAITING_CHECK_STATUS_NAMES) || user.in_purgatory? || user.disabled?
   end
 
-  # Its author is disabled, or started it while in purgatory. Threads started
-  # before the author went into purgatory stay, with their posts shown as being
-  # checked. A user with no record of going into purgatory has been there since
-  # before moderation, so all their threads count. Forum::Thread.held_by_author_sql
-  # matches this.
-  def held_by_author?(author = user)
-    return true if author.disabled?
-    return false unless author.in_purgatory?
-
-    author.purgatory_started_at.nil? || created_at >= author.purgatory_started_at
-  end
+  # Only new accounts go into purgatory, so all of a purgatory author's
+  # threads are held, as a disabled author's are.
+  # Forum::Thread.held_by_author_sql matches this.
+  def held_by_author?(author = user) = author.in_purgatory? || author.disabled?
 
   # These are the replies everyone, the thread's author included, sees as
   # normal. Forum::Thread::UpdateVisibilities matches this.

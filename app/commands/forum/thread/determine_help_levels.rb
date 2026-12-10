@@ -13,6 +13,12 @@ class Forum::Thread::DetermineHelpLevels
   # A whole thread takes Jev longer to read than a single post does.
   TIMEOUT_SECONDS = 30
 
+  # Caps what Jev reads of a long thread: the first posts, as the help usually
+  # comes early, and the answer. Only people with a post among these can earn
+  # a token.
+  MAX_POSTS = 50
+  MAX_POST_LENGTH = 3_000
+
   initialize_with :thread
 
   def call
@@ -42,7 +48,7 @@ class Forum::Thread::DetermineHelpLevels
   end
 
   def contribution_instructions(helper)
-    "Did @#{helper.handle} make a meaningful contribution to @#{opener.handle} being stuck in this thread, " \
+    "Did @#{helper.handle} make a meaningful contribution to @#{opener.handle} getting unstuck in this thread, " \
       "in comparison to the other people? Award 0 for no contribution, 1 for a positive contribution and 3 for " \
       "a significant contribution. If the response is about work done to fix something broken in Exercism's " \
       "ecosystem (e.g. updating an exercise, fixing a bug in tooling), award 0 points. If the contribution is " \
@@ -57,7 +63,7 @@ class Forum::Thread::DetermineHelpLevels
         {
           number: post.number,
           author: post.user.handle,
-          body: post.content_markdown,
+          body: post.content_markdown.truncate(MAX_POST_LENGTH),
           **(post.id == thread.resolution_post_id ? { marked_as_answer: true } : {})
         }
       end
@@ -89,8 +95,13 @@ class Forum::Thread::DetermineHelpLevels
   end
 
   # Only the posts everyone can read, so deleted posts and posts waiting for moderation are left out.
+  # The answer always goes in, even in a thread too long to send whole.
   memoize
-  def posts = thread.posts.shown_to_others.includes(:user).to_a
+  def posts
+    shown = thread.posts.shown_to_others.includes(:user)
+    answer = shown.find_by(id: thread.resolution_post_id) if thread.resolution_post_id
+    [*shown.limit(MAX_POSTS), answer].compact.uniq
+  end
 
   memoize
   def answers = Jev::Ask.(state, questions, timeout: TIMEOUT_SECONDS)

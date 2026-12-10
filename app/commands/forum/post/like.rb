@@ -3,9 +3,12 @@ class Forum::Post::Like
 
   initialize_with :post, :user
 
+  # The thread is locked first, as deleting a post or a thread does, so a like
+  # and a delete never wait on each other's locks. A post deleted meanwhile
+  # raises ActiveRecord::RecordNotFound.
   def call
-    ActiveRecord::Base.transaction do
-      like = Forum::Like.create_or_find_by!(post:, user:)
+    post.thread.with_lock do
+      like = Forum::Like.create_or_find_by!(post: Forum::Post.find(post.id), user:)
       increment! if like.previously_new_record?
     end
     post.reload

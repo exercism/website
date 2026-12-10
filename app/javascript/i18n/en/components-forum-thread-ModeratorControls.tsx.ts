@@ -11,7 +11,7 @@ export default {
   closed: 'Closed',
   closedHint: 'Nobody can reply',
   pinned: 'Pinned',
-  pinnedHint: 'At the top of its lists',
+  pinnedHint: 'At the top of its category',
   posts: 'Posts',
   movePosts: 'Move posts',
   stopChoosingPosts: 'Stop choosing posts',

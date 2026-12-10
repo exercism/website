@@ -42,10 +42,14 @@ class Forum::DiscourseImport::ImportTopicUsers
     stats[:watches_imported] += import_watches(rows)
   end
 
-  # Discourse counts the small actions it shows between posts ("closed this
-  # topic"), which aren't imported, so a reading can be past the thread's
-  # last post. It is cut back to the last post, so that the next post written
-  # here, which takes the number after it, shows as unread.
+  # Discourse numbers the small actions it shows between posts ("closed this
+  # topic") and deleted posts too, so a reading can be past the last post we
+  # imported. A reading is cut back to the thread's last_post_number, which
+  # keeps Discourse's highest number. That keeps a reading that was at the end
+  # of the topic on Discourse at the end here, which is what moderators'
+  # unread checks compare with, and the next post written here takes the
+  # number after it, so it shows as unread. Members compare with
+  # last_visible_post_number, so a reading past it still counts as read.
   def import_readings(rows)
     rows = rows.select { |row| row[:last_read_post_number].to_i.positive? }.
       group_by { |row| row.values_at(:user_id, :topic_id) }.
@@ -55,7 +59,7 @@ class Forum::DiscourseImport::ImportTopicUsers
     execute(<<~SQL, rows, :last_read_post_number, :first_visited_at, :last_visited_at)
       INSERT INTO forum_thread_readings (user_id, thread_id, last_read_post_number, created_at, updated_at)
       SELECT r.user_id, t.id,
-             LEAST(r.value, (SELECT MAX(p.number) FROM forum_posts p WHERE p.thread_id = t.id)),
+             LEAST(r.value, t.last_post_number),
              r.created_at, r.updated_at
       FROM #{rows_sql('int')} AS r(user_id, thread_id, value, created_at, updated_at)
       JOIN forum_threads t ON t.id = r.thread_id AND t.discourse_id = r.thread_id

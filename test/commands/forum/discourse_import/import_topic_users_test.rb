@@ -24,18 +24,30 @@ class Forum::DiscourseImport::ImportTopicUsersTest < ActiveSupport::TestCase
       action_code: "closed.enabled")
   end
 
-  test "imports reading positions, cut back to the thread's last post" do
+  test "imports reading positions, cut back to the thread's last_post_number" do
     insert_discourse!(:topic_users, user_id: 1, topic_id: 1, last_read_post_number: 3)
     insert_discourse!(:topic_users, user_id: 2, topic_id: 1, last_read_post_number: 1)
 
     stats = run!
 
-    assert_equal 2, reading(@alice).last_read_post_number
+    assert_equal 3, reading(@alice).last_read_post_number
     assert_equal 1, reading(@bob).last_read_post_number
     assert_equal 2, stats[:readings_imported]
     assert_equal 7, Forum::Thread.find(1).views_count
     assert_empty unread(@alice)
     assert_equal [1], unread(@bob).map(&:id)
+  end
+
+  test "keeps a reading at the end of the topic on Discourse read for moderators and members" do
+    insert_discourse!(:topic_users, user_id: 1, topic_id: 1, last_read_post_number: 3)
+    insert_discourse!(:topic_users, user_id: 2, topic_id: 1, last_read_post_number: 9)
+    run!
+
+    thread = Forum::Thread.find(1)
+    assert_equal [3, 2], [thread.last_post_number, thread.last_visible_post_number]
+    assert_equal [3, 3], [reading(@alice), reading(@bob)].map(&:last_read_post_number)
+    assert_operator reading(@alice).last_read_post_number, :>=, thread.last_post_number
+    assert_operator reading(@alice).last_read_post_number, :>=, thread.last_visible_post_number
   end
 
   test "shows a post written after the import as unread to someone who read to the end on Discourse" do

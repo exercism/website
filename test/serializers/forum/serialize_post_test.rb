@@ -158,6 +158,16 @@ class Forum::SerializePostTest < ActiveSupport::TestCase
     assert_equal 2, Forum::SerializePost.(reply, create(:user, roles: [:moderator]))[:reply_to_post_number]
   end
 
+  test "a reply to a reply waiting for Jev links to it only for those who see it" do
+    thread = create :forum_thread
+    create(:forum_post, thread:)
+    waiting = create :forum_post, thread:, moderation_status: :unchecked_presume_unsafe
+    reply = create :forum_post, thread:, reply_to_post: waiting
+
+    assert_nil Forum::SerializePost.(reply.reload, create(:user))[:reply_to_post_number]
+    assert_equal 2, Forum::SerializePost.(reply, waiting.user)[:reply_to_post_number]
+  end
+
   test "a reply to a deleted opening post still links to it" do
     thread = create :forum_thread
     deleted = create :forum_post, thread:, number: 1, deleted_at: Time.current

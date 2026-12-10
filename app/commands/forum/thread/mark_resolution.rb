@@ -9,6 +9,12 @@ class Forum::Thread::MarkResolution
     raise Forum::PostNotInThreadError unless post.thread_id == thread.id
     raise Forum::PostNotInThreadError if post.number == 1
 
-    thread.update!(resolution_post: post, resolution_marked_by: marked_by, reputation_awarded: false)
+    # The lock waits for a delete of the post or thread that is under way, and
+    # then the post is checked again.
+    thread.with_lock do
+      raise Forum::PostNotInThreadError unless Forum::Post.exists?(id: post.id, thread_id: thread.id)
+
+      thread.update!(resolution_post: post, resolution_marked_by: marked_by, reputation_awarded: false)
+    end
   end
 end

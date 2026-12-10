@@ -41,23 +41,21 @@ class API::Forum::PostsController < API::Forum::BaseController
   # the opening post deletes the thread (see Forum::Post::Delete).
   def destroy
     return render_403(:forum_post_not_deletable) unless @post.deletable_by?(current_user)
-    return delete_thread! if @post.deletes_thread_for?(current_user)
 
-    ::Forum::Post::Delete.(@post, actor: current_user)
-    render json: {
-      thread: ::Forum::SerializeThread.(@post.thread.reload),
-      post: @post.destroyed? ? nil : ::Forum::SerializePost.(@post.reload, current_user),
-      is_thread_deleted: false
-    }
+    # The thread as it was, in case the delete takes the thread with it.
+    thread_before = ::Forum::SerializeThread.(@post.thread)
+    case ::Forum::Post::Delete.(@post, actor: current_user)
+    when :thread_deleted
+      render json: { thread: thread_before, post: nil, is_thread_deleted: true }
+    when :opening_post_cleared
+      render json: { thread: serialized_thread, post: ::Forum::SerializePost.(@post.reload, current_user), is_thread_deleted: false }
+    else
+      render json: { thread: serialized_thread, post: nil, is_thread_deleted: false }
+    end
   end
 
   private
-  # The thread comes back as it was, so the client can take the user to its category.
-  def delete_thread!
-    thread = ::Forum::SerializeThread.(@post.thread)
-    ::Forum::Post::Delete.(@post, actor: current_user)
-    render json: { thread:, post: nil, is_thread_deleted: true }
-  end
+  def serialized_thread = ::Forum::SerializeThread.(@post.thread.reload)
 
   def parse_time(string)
     Time.iso8601(string.to_s) if string.present?

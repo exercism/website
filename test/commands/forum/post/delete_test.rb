@@ -135,11 +135,11 @@ class Forum::Post::DeleteTest < ActiveSupport::TestCase
     refute Forum::Thread.exists?(thread.id)
   end
 
-  test "an author clearing their flagged opening post puts the thread back in lists" do
+  test "an author clearing their flagged opening post leaves nothing to check" do
     create :user, :system
     thread = create :forum_thread
     first = create(:forum_post, thread:, user: thread.user, moderation_status: :flagged)
-    create(:forum_post, thread:, moderation_status: :flagged)
+    create(:forum_post, thread:)
 
     Forum::Post::Delete.(first, actor: thread.user)
 
@@ -167,5 +167,55 @@ class Forum::Post::DeleteTest < ActiveSupport::TestCase
     Forum::Post::Delete.(reply)
 
     assert thread.reload.reputation_awarded?
+  end
+
+  test "says what it did" do
+    thread = create :forum_thread
+    first = create(:forum_post, thread:, user: thread.user)
+    reply = create(:forum_post, thread:)
+    create(:forum_post, thread:)
+
+    assert_equal :reply_removed, Forum::Post::Delete.(reply, actor: reply.user)
+    assert_equal :opening_post_cleared, Forum::Post::Delete.(first, actor: thread.user)
+    assert_equal :thread_deleted, Forum::Post::Delete.(create(:forum_post, thread: create(:forum_thread)).reload)
+  end
+
+  test "deletes the thread once the last reply from someone else goes after its opening post was deleted" do
+    thread = create :forum_thread
+    first = create(:forum_post, thread:, user: thread.user)
+    create(:forum_post, thread:, user: thread.user)
+    reply = create(:forum_post, thread:)
+    other = create(:forum_post, thread:)
+    Forum::Post::Delete.(first, actor: thread.user)
+
+    assert_equal :reply_removed, Forum::Post::Delete.(reply.reload, actor: reply.user)
+    assert Forum::Thread.exists?(thread.id)
+
+    assert_equal :thread_deleted, Forum::Post::Delete.(other.reload, actor: other.user)
+    refute Forum::Thread.exists?(thread.id)
+  end
+
+  test "an author's delete deletes the thread when the only replies from others are ones they can't see" do
+    thread = create :forum_thread
+    first = create(:forum_post, thread:, user: thread.user)
+    waiting = create(:forum_post, thread:, moderation_status: :unchecked_presume_unsafe)
+
+    assert_equal :thread_deleted, Forum::Post::Delete.(first, actor: thread.user)
+    refute Forum::Post.exists?(waiting.id)
+  end
+
+  test "rejecting an opening post closes the other posts' review items with the moderator" do
+    create :user, :system
+    moderator = create :user, roles: [:moderator]
+    thread = create :forum_thread
+    first = create(:forum_post, thread:, user: thread.user, moderation_status: :flagged)
+    reply = create(:forum_post, thread:)
+    Moderation::CreateReviewItem.(reply, reply.user, Moderation::Report.new(reporter: create(:user), reason: "Rude"),
+      record: reply)
+
+    Moderation::UpdateContentStatus.(first, :rejected, actor: moderator)
+
+    refute Forum::Thread.exists?(thread.id)
+    assert_equal moderator, ModerationItem.find_by(subject: reply).resolved_by
   end
 end

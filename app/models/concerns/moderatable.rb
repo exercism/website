@@ -40,6 +40,10 @@ module Moderatable
   HIDDEN = :hidden
 
   included do
+    # Who is making a moderation decision, for the record's own follow-up
+    # work. Moderation::UpdateContentStatus sets it.
+    attr_accessor :moderation_actor
+
     enum :moderation_status, MODERATION_STATUSES, prefix: :moderation
 
     class_attribute :moderation_author_column, default: :user_id

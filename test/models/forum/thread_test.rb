@@ -41,15 +41,19 @@ class Forum::ThreadTest < ActiveSupport::TestCase
     refute thread.deletable_by?(thread.user)
   end
 
-  test "replied_to_by_others? leaves out the replies of disabled authors, and counts replies waiting for moderation" do
+  test "replied_to_by_others? counts only the replies the author sees as normal" do
     thread = create :forum_thread
     create(:forum_post, thread:, user: thread.user)
     create(:forum_post, thread:, user: thread.user)
     create(:forum_post, thread:, user: create(:user, moderation_status: :disabled))
+    create(:forum_post, thread:, moderation_status: :unchecked_presume_unsafe)
+    create(:forum_post, thread:, moderation_status: :flagged)
 
     refute thread.replied_to_by_others?
+    assert thread.deletable_by?(thread.user)
+    assert thread.deleted_with_opening_post_by?(thread.user)
 
-    create(:forum_post, thread:, moderation_status: :unchecked_presume_unsafe)
+    create(:forum_post, thread:)
     assert thread.replied_to_by_others?
   end
 
@@ -169,12 +173,19 @@ class Forum::ThreadTest < ActiveSupport::TestCase
     assert waiting.reload.visible_to?(reader)
   end
 
-  test "a disabled author's thread stays hidden whoever has replied" do
+  test "a disabled author's thread is hidden until someone else has a reply others see" do
+    reader = create :user
     thread = create :forum_thread, user: create(:user, moderation_status: :disabled)
     create :forum_post, thread:, user: thread.user
+    create(:forum_post, thread:, moderation_status: :flagged)
+
+    refute Forum::Thread.visible_to(reader).exists?(thread.id)
+    refute thread.visible_to?(reader)
+
     create(:forum_post, thread:)
 
-    refute Forum::Thread.visible_to(create(:user)).exists?(thread.id)
-    refute thread.visible_to?(create(:user))
+    assert Forum::Thread.listed_for(reader).exists?(thread.id)
+    assert thread.reload.visible_to?(reader)
+    assert thread.first_post_pending_moderation?
   end
 end

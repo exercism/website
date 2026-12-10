@@ -38,6 +38,12 @@ export default {
   deleteThread: {
     title: 'Delete this thread?',
     description:
+      "This post starts the thread, so the whole thread will be deleted. This can't be undone.",
+    button: 'Delete thread',
+  },
+  deleteThreadWithReplies: {
+    title: 'Delete this thread?',
+    description:
       "This post starts the thread, so the whole thread and all its replies will be deleted. This can't be undone.",
     button: 'Delete thread and replies',
   },

@@ -43,4 +43,14 @@ class Forum::Thread::MarkResolutionTest < ActiveSupport::TestCase
     Forum::Thread::UnmarkResolution.(thread)
     refute thread.reload.reputation_awarded?
   end
+
+  test "refuses a post deleted meanwhile" do
+    thread = create :forum_thread
+    create(:forum_post, thread:)
+    reply = create(:forum_post, thread:)
+    Forum::Post.find(reply.id).destroy!
+
+    assert_raises(Forum::PostNotInThreadError) { Forum::Thread::MarkResolution.(thread, reply, thread.user) }
+    refute thread.reload.resolved?
+  end
 end

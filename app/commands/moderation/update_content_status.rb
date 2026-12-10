@@ -29,6 +29,7 @@ class Moderation::UpdateContentStatus
   def change_status!
     return if record.moderation_status == new_status
 
+    record.moderation_actor = actor
     record.update_column(:moderation_status, new_status)
     record.moderation_status_changed!
   end

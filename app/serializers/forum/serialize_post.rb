@@ -68,14 +68,11 @@ class Forum::SerializePost
     hidden? && !post.moderation_status.to_sym.in?(Forum::Post::AWAITING_CHECK_STATUSES)
   end
 
-  # A disabled author's reply isn't on the page for anyone but moderators, as a
-  # deleted reply isn't, so nothing links to it (see Forum::Post.listed_for).
+  # Nothing links to a reply that isn't on the viewer's page, such as one by a
+  # disabled author, or one waiting for Jev (see Forum::Post.listed_for).
   def reply_to_post_number
     target = post.reply_to_post
-    return nil if target.nil?
-    return nil if target.number > 1 && target.user.disabled? && !Forum.moderator?(viewer)
-
-    target.number
+    target.number if target&.listed_for?(viewer)
   end
 
   def pending? = visibility == Moderatable::PENDING

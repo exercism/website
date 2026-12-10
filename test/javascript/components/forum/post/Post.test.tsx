@@ -348,7 +348,7 @@ describe('A post that others do not see as normal', () => {
           number: 1,
           moderation: { state: 'flagged', reviewItemId: 12 },
         }}
-        thread={thread}
+        thread={{ ...thread, postsCount: 3 }}
         viewerState={null}
       />
     )
@@ -363,7 +363,10 @@ describe('A post that others do not see as normal', () => {
 
     expect(decideOnReportedPost).toHaveBeenCalledWith(12, 'reject')
     await waitFor(() =>
-      expect(mockThreadPage.threadDeleted).toHaveBeenCalledWith(thread)
+      expect(mockThreadPage.threadDeleted).toHaveBeenCalledWith({
+        ...thread,
+        postsCount: 3,
+      })
     )
     expect(mockReload).not.toHaveBeenCalled()
     expect(toast.success).toHaveBeenCalledWith('Thread deleted.')
@@ -522,9 +525,9 @@ describe('A post that others do not see as normal', () => {
     )
 
     await userEvent.click(screen.getByRole('button', { name: 'Delete' }))
-    await userEvent.click(
-      screen.getByRole('button', { name: 'Delete thread and replies' })
-    )
+    // With no replies, the dialog doesn't mention them.
+    expect(screen.queryByText(/all its replies/)).toBeNull()
+    await userEvent.click(screen.getByRole('button', { name: 'Delete thread' }))
 
     expect(deletePost).toHaveBeenCalledWith(1)
     await waitFor(() =>

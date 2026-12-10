@@ -104,8 +104,10 @@ class User::ReputationTokens::ForumHelpTokenTest < ActiveSupport::TestCase
     create :forum_post, thread:, user: helper
     token = User::ReputationToken::Create.(helper, :forum_help, thread:, level: :solved)
     assert token.rendering_data[:internal_url].present?
+    # The helper's reply goes first, so they have no post left in the thread.
+    Forum::Post::Delete.(thread.posts.find_by(user: helper))
 
-    Forum::Thread::Delete.(thread)
+    perform_enqueued_jobs { Forum::Thread::Delete.(thread) }
 
     token = User::ReputationToken.find(token.id)
     assert_nil token.rendering_data[:internal_url]

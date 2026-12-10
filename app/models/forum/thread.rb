@@ -59,18 +59,20 @@ class Forum::Thread < ApplicationRecord
       where("forum_threads.resolution_post_id IS NOT NULL OR forum_threads.last_posted_at < ?", REPUTATION_WAIT.ago)
   }
 
-  # The SQL for a thread that only its author and moderators can see: its author
-  # is disabled, or its opening post is being checked and nobody else has replied
-  # (see shown_replies_by_others_sql). The opening post is being checked while it
-  # waits for Jev, or if its author was in purgatory when they started it.
-  # Threads started before the author went into purgatory stay, with their posts
-  # shown as pending moderation.
+  # The SQL for a thread that only its author and moderators can see, until
+  # someone else has replied (see shown_replies_by_others_sql): its author is
+  # disabled, or its opening post is being checked. The opening post is being
+  # checked while it waits for Jev, or if its author was in purgatory when they
+  # started it. Threads started before the author went into purgatory stay,
+  # with their posts shown as pending moderation. Once someone else has
+  # replied, the thread stays for everyone, so they can get back to it, with
+  # its opening post shown as deleted or as being checked.
   def self.hidden_from_others_sql
     sanitize_sql_array([<<~SQL.squish, *moderation_sql_values])
-      EXISTS (
+      ((EXISTS (
         SELECT 1 FROM users authors
         WHERE authors.id = forum_threads.user_id AND authors.moderation_status = :disabled
-      ) OR ((EXISTS (
+      ) OR EXISTS (
         SELECT 1 FROM forum_posts first_posts
         WHERE first_posts.thread_id = forum_threads.id AND first_posts.number = 1
           AND first_posts.moderation_status IN (:awaiting_check)
@@ -174,23 +176,23 @@ class Forum::Thread < ApplicationRecord
     user&.id == user_id || !hidden_from_others?
   end
 
-  # Others see the opening post as being checked, so lists show the thread with
-  # no author.
+  # Others see the opening post as being checked, or as deleted for a disabled
+  # author, so lists show the thread with no author.
   def first_post_pending_moderation?
     status = first_post_status&.moderation_status.to_s
-    status == "flagged" || status.in?(AWAITING_CHECK_STATUS_NAMES) || user.in_purgatory?
+    status == "flagged" || status.in?(AWAITING_CHECK_STATUS_NAMES) || user.in_purgatory? || user.disabled?
   end
 
   # See Forum::Thread.hidden_from_others_sql, which this matches.
   def hidden_from_others?
-    return true if user.disabled?
-
-    being_checked = first_post_status&.moderation_status.to_s.in?(AWAITING_CHECK_STATUS_NAMES) ||
-                    (user.in_purgatory? && (user.purgatory_started_at.nil? || created_at >= user.purgatory_started_at))
-    being_checked && !shown_replies_by_others?
+    hidden = user.disabled? ||
+             first_post_status&.moderation_status.to_s.in?(AWAITING_CHECK_STATUS_NAMES) ||
+             (user.in_purgatory? && (user.purgatory_started_at.nil? || created_at >= user.purgatory_started_at))
+    hidden && !shown_replies_by_others?
   end
 
-  # See Forum::Thread.shown_replies_by_others_sql, which this matches.
+  # See Forum::Thread.shown_replies_by_others_sql, which this matches. These are
+  # the replies everyone, the thread's author included, sees as normal.
   def shown_replies_by_others?
     Forum::Post.shown_to_others.where(thread_id: id).where.not(number: 1).where.not(user_id:).exists?
   end
@@ -208,9 +210,10 @@ class Forum::Thread < ApplicationRecord
     Forum.moderator?(user) || (user.id == user_id && !replied_to_by_others?)
   end
 
-  # Replies waiting for moderation count. A disabled author's replies don't,
-  # because nobody else sees them.
-  def replied_to_by_others? = Forum::Post.shown.where(thread_id: id).where.not(user_id:).exists?
+  # Only the replies the author sees as normal count. Replies waiting for Jev,
+  # flagged, or by authors in purgatory or disabled don't, and are deleted with
+  # the thread.
+  def replied_to_by_others? = shown_replies_by_others?
 
   # Deleting the opening post deletes the whole thread, unless its author
   # deletes it after someone else has replied (see Forum::Post::Delete).

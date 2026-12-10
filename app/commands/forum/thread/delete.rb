@@ -7,28 +7,21 @@ class Forum::Thread::Delete
 
   initialize_with :thread, actor: nil
 
+  # The lock makes a reply or an answer that arrives meanwhile wait, and then
+  # find the thread gone.
   def call
-    ActiveRecord::Base.transaction do
+    thread.with_lock do
       Moderation::CloseItemsAboutDeletedContent.(posts, actor:)
       thread.update_columns(resolution_post_id: nil, resolution_marked_by_id: nil)
       Forum::Post.where(reply_to_post_id: thread.posts.select(:id)).update_all(reply_to_post_id: nil)
       Forum::Draft.where(key: Forum::Draft.reply_key(thread)).destroy_all
-      forget_reputation_links!
       posts.each(&:destroy!)
       thread.destroy!
     end
+    Forum::Thread::ForgetReputationLinks.defer(thread.id)
   end
 
   private
-  # Reputation earned in the thread stays, but its cached copies link to the
-  # thread, so they are built again without the link.
-  def forget_reputation_links!
-    user_ids = posts.map(&:user_id).uniq
-    keys = user_ids.map { |user_id| "#{user_id}|forum_help|ForumThread##{thread.id}" }
-    User::ReputationTokens::ForumHelpToken.where(uniqueness_key: keys).update_all("rendering_data_cache = '{}'")
-    user_ids.each { |user_id| Exercism.redis_cache_client.del(User::ReputationToken.cache_hash_for(user_id)) }
-  end
-
   memoize
   def posts = thread.posts.includes(:uploaded_image_references, :likes, :revisions, :notifications).to_a
 end

@@ -211,4 +211,18 @@ class Forum::PostTest < ActiveSupport::TestCase
 
     refute Forum::Thread.exists?(thread.id)
   end
+
+  test "destroying a post however it happens closes its open review items and keeps them" do
+    create :user, :system
+    reply = create :forum_post
+    Moderation::CreateReviewItem.(reply, reply.user, Moderation::Report.new(reporter: create(:user), reason: "Rude"),
+      record: reply)
+
+    reply.destroy!
+
+    item = ModerationItem.sole
+    assert item.state_resolved?
+    assert_equal "deleted", item.resolution
+    assert_empty Moderation::RetrieveOpenItems.(:content)
+  end
 end

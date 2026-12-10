@@ -130,9 +130,19 @@ class Forum::Post < ApplicationRecord
 
   def deletes_thread_for?(actor) = number == 1 && thread.deleted_with_opening_post_by?(actor)
 
-  # Its review items stay, with what it said, as the moderators' record.
-  # Forum::Post::Delete and Forum::Thread::Delete close the open ones.
-  def settle_moderation_items! = nil
+  # Its review items stay, with what it said, as the moderators' record, and
+  # any still open are closed, however the post is destroyed.
+  # Forum::Post::Delete and Forum::Thread::Delete close them first, with the
+  # person who deleted it.
+  def settle_moderation_items! = Moderation::CloseItemsAboutDeletedContent.([self])
+
+  # Whether the post is in this person's list of the thread's posts, as
+  # Forum::Post.listed_for decides.
+  def listed_for?(viewer)
+    return true if number == 1 || Forum.moderator?(viewer) || author?(viewer)
+
+    !moderation_status.to_sym.in?(AWAITING_CHECK_STATUSES) && !user.disabled?
+  end
 
   def resolution? = thread.resolution_post_id == id
 
@@ -153,7 +163,7 @@ class Forum::Post < ApplicationRecord
   # Hiding or showing a post can change the thread's last poster and participants. A moderator
   # rejecting a post deletes it, and rejecting the opening post deletes the thread.
   def moderation_status_changed!
-    return Forum::Post::Delete.(self) if moderation_rejected?
+    return Forum::Post::Delete.(self, actor: moderation_actor, rejected: true) if moderation_rejected?
 
     thread.update_posters_later
   end

@@ -73,6 +73,27 @@ export function PostModerationNote({
     moderation.state
   )
 
+  // Deleting or rejecting the opening post deletes the whole thread, so the
+  // dialog says whether its replies go too, as DeletePostButton's does.
+  const deleteDialog =
+    post.number !== 1
+      ? {
+          title: t('deletePost.title'),
+          description: t('deletePost.description'),
+          button: t('deletePost.button'),
+        }
+      : thread.postsCount > 1
+      ? {
+          title: t('deleteThreadWithReplies.title'),
+          description: t('deleteThreadWithReplies.description'),
+          button: t('deleteThreadWithReplies.button'),
+        }
+      : {
+          title: t('deleteThread.title'),
+          description: t('deleteThread.description'),
+          button: t('deleteThread.button'),
+        }
+
   const reload = () =>
     router.reload({ only: [...THREAD_POSTS_PROPS, 'thread'] })
 
@@ -239,17 +260,9 @@ export function PostModerationNote({
         post={post}
         onClose={() => setAsking(null)}
         onDelete={reject}
-        title={
-          post.number === 1 ? t('deleteThread.title') : t('deletePost.title')
-        }
-        description={
-          post.number === 1
-            ? t('deleteThread.description')
-            : t('deletePost.description')
-        }
-        deleteLabel={
-          post.number === 1 ? t('deleteThread.button') : t('deletePost.button')
-        }
+        title={deleteDialog.title}
+        description={deleteDialog.description}
+        deleteLabel={deleteDialog.button}
       />
     </div>
   )

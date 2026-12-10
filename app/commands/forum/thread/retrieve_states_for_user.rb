@@ -25,12 +25,15 @@ class Forum::Thread::RetrieveStatesForUser
   def readings = Forum::ThreadReading.where(user_id: user.id, thread_id: threads.map(&:id)).index_by(&:thread_id)
 
   # Deleted posts leave gaps in the numbers, so the unread posts are counted,
-  # and only the ones the user sees (Forum::Post.listed_for).
+  # in the threads with something new for the user (Forum::Thread.unread_sql).
+  # Members count the posts everyone sees, and moderators every post they see.
   memoize
   def unread_counts
-    Forum::Post.not_deleted.listed_for(user).
+    Forum::Post.not_deleted.listed_for(Forum.moderator?(user) ? user : nil).
+      joins(:thread).
       joins("INNER JOIN forum_thread_readings ON forum_thread_readings.thread_id = forum_posts.thread_id").
       where(forum_thread_readings: { user_id: user.id }, thread_id: readings.keys).
+      where(Forum::Thread.unread_sql(user)).
       where("forum_posts.number > forum_thread_readings.last_read_post_number").
       group(:thread_id).
       count

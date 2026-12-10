@@ -377,3 +377,10 @@ The forum's PRs are merged into this branch. Each one adds what needs checking b
 - As `check-moderator`, flag the opening post of a thread with no replies from others, then sign out and check it leaves the list, and that its URL still opens with "This post has been hidden while it gets checked by moderators." (`components/forum/post/HiddenPostPlaceholder.tsx`). Approve it from the post's moderation band (`components/forum/post/PostModerationNote.tsx`) and check it comes back.
 - Disable a user who has replied to threads on the "Users to check" page, and check that the reply counts in the list (`components/forum/threads/ThreadRow.tsx`) and "Thread at a glance" (`components/forum/thread/ThreadNumbers.tsx`) drop by their replies once the background job has run. Enable them again and check the counts come back.
 - As an untrusted user, reply to a thread. Signed out, the thread's reply count and page count (`pages/Forum/Threads/Show.tsx`) should leave the reply out until Jev passes it, and the author should see their reply on the page.
+
+## Unread counts from the last post everyone sees
+
+- Run `bin/rails db:migrate`, then sign in as `check-student` and open `/forum` (`pages/Forum/Threads/Index.tsx`). The unread numbers on the category cards (`components/forum/threads/CategoryCard.tsx`), the Unread tab's count, the Unread list and each row's unread marker (`components/forum/threads/ThreadStateMarker.tsx`) should match what they showed before the migration.
+- As an untrusted user, reply to a thread that `check-student` has read to the end. As `check-student`, the thread should not show as unread while Jev checks the reply. As `check-moderator`, having read the thread to the end, it should show as unread with a marker of 1, and clicking the row (`components/forum/threads/ThreadRow.tsx`) should open at the reply.
+- As the untrusted author, the thread should not show as unread after posting the reply.
+- Search for `in:unseen` on `/forum/search` (`pages/Forum/Search/Index.tsx`) as `check-student` and check the results match the Unread list.

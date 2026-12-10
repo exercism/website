@@ -43,6 +43,8 @@ class Forum::DiscourseImport::RunTest < ActiveSupport::TestCase
     assert_equal 42, thread.views_count
     assert_equal [1, 2], thread.posts.map(&:number)
     assert_equal 2, thread.posts_count
+    # Discourse gave out number 4, so it isn't given out again, but the last post everyone sees is 2.
+    assert_equal [4, 2], [thread.last_post_number, thread.last_visible_post_number]
     assert_equal @bob, thread.last_post_user
 
     first, reply = thread.posts

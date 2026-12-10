@@ -83,20 +83,10 @@ class Forum::Thread::Filter
     end
   end
 
-  # Deleted posts leave gaps in the numbers, so this looks for a post that the
-  # user sees (Forum::Post.listed_for) after the last one read.
   def unread_threads(threads)
     threads.joins(:readings).
       where(forum_thread_readings: { user_id: user.id }).
-      where(<<~SQL.squish)
-        EXISTS (
-          SELECT 1 FROM forum_posts
-          WHERE forum_posts.thread_id = forum_threads.id
-            AND forum_posts.deleted_at IS NULL
-            AND (#{Forum::Post.listed_for_sql(user)})
-            AND forum_posts.number > forum_thread_readings.last_read_post_number
-        )
-      SQL
+      where(Forum::Thread.unread_sql(user))
   end
 
   def new_threads(threads)

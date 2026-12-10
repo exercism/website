@@ -53,8 +53,8 @@ function postBy(author: Partial<ForumUser>): ForumPost {
     author: {
       handle: 'alice',
       avatarUrl: '/avatars/1/1',
-      flair: null,
-      reputation: '16',
+      flairs: [],
+      reputation: 16,
       profileUrl: null,
       ...author,
     },
@@ -67,31 +67,45 @@ function postBy(author: Partial<ForumUser>): ForumPost {
 }
 
 describe('Post author', () => {
-  it('shows a Staff tag and the reputation beside their name', () => {
+  it('shows the reputation and every flair beside their name', () => {
     render(
       <Post
-        post={postBy({ handle: 'iHiD', flair: 'staff', reputation: '1,663' })}
+        post={postBy({
+          handle: 'iHiD',
+          flairs: ['staff', 'top_oss_contributor', 'lifetime_insider'],
+          reputation: 9800,
+        })}
         thread={thread}
         viewerState={null}
       />
     )
 
-    expect(screen.getByText('Staff')).toBeInTheDocument()
-    expect(screen.queryByAltText(/flair/)).toBeNull()
-    expect(screen.getByLabelText('1,663 reputation')).toHaveTextContent('1,663')
+    expect(screen.getByAltText('Reputation').parentElement).toHaveTextContent(
+      '9.8k'
+    )
+    expect(
+      screen.getAllByRole('img').map((img) => img.getAttribute('alt'))
+    ).toEqual(
+      expect.arrayContaining([
+        'Exercism staff',
+        'Top Contributor',
+        'Lifetime Insider',
+      ])
+    )
+    expect(screen.queryByText('Staff')).toBeNull()
   })
 
-  it("keeps an insider's flair icon", () => {
-    render(
+  it('shows no flair on the avatar', () => {
+    const { container } = render(
       <Post
-        post={postBy({ flair: 'insider' })}
+        post={postBy({ flairs: ['insider'] })}
         thread={thread}
         viewerState={null}
       />
     )
 
-    expect(screen.getByAltText(/flair/)).toBeInTheDocument()
-    expect(screen.queryByText('Staff')).toBeNull()
+    expect(container.querySelector('.c-avatar-flair')).toBeNull()
+    expect(screen.getAllByAltText('Insider')).toHaveLength(1)
   })
 
   it('shows no reputation for a deleted user', () => {
@@ -104,7 +118,7 @@ describe('Post author', () => {
     )
 
     expect(screen.getByText('deleted-user')).toBeInTheDocument()
-    expect(screen.queryByLabelText(/reputation/)).toBeNull()
+    expect(screen.queryByAltText('Reputation')).toBeNull()
   })
 
   it('links the name and avatar to the profile URL from the API', () => {

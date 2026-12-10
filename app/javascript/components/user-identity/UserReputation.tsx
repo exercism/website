@@ -82,7 +82,9 @@ export function UserReputation({
   )
 }
 
-function ReputationHoverCard({
+// The card that explains reputation. The child must be focusable, so that the
+// card also opens from the keyboard.
+export function ReputationHoverCard({
   value,
   children,
 }: {

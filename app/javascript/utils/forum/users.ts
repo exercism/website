@@ -4,8 +4,8 @@ import type { ForumUser } from '@/components/forum/types'
 const DELETED_USER: ForumUser = {
   handle: 'deleted-user',
   avatarUrl: 'https://assets.exercism.org/placeholders/user-avatar.svg',
-  flair: null,
-  reputation: '0',
+  flairs: [],
+  reputation: 0,
   profileUrl: null,
 }
 

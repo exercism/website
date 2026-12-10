@@ -14,8 +14,10 @@
 #
 # Footnotes keep the ids the markdown renderer gives them, so their links work:
 # fn-1 on the note's <li> and fnref-1 on the reference's <a>. The ids and the
-# links to them get the prefix "user-content-", so a post can't take an id that
-# the page uses itself. A post can't have any other id.
+# links to them get a prefix such as "user-content-3f2a9c1b-", so a post can't
+# take an id that the page uses itself. The middle part comes from the post's
+# HTML, so two posts on one page don't share footnote ids. A post can't have
+# any other id.
 class Forum::Post::ScrubHTML
   include Mandate
 
@@ -65,9 +67,12 @@ class Forum::Post::ScrubHTML
 
   # The ids were checked above, so each one is prefixed once, here.
   def prefix_footnote_references(node)
-    node["id"] = "#{ID_PREFIX}#{node['id']}" if node["id"].present?
-    node["href"] = "##{ID_PREFIX}#{node['href'].delete_prefix('#')}" if node.name == "a" && node["href"].to_s.match?(FOOTNOTE_LINK)
+    node["id"] = "#{id_prefix}#{node['id']}" if node["id"].present?
+    node["href"] = "##{id_prefix}#{node['href'].delete_prefix('#')}" if node.name == "a" && node["href"].to_s.match?(FOOTNOTE_LINK)
   end
+
+  memoize
+  def id_prefix = "user-content-#{Digest::SHA256.hexdigest(html.to_s).first(8)}-"
 
   def valid_datetime?(value)
     return Date.valid_date?(*value.split("-").map(&:to_i)) if value.match?(DATE)
@@ -85,10 +90,9 @@ class Forum::Post::ScrubHTML
   LANGUAGE_CLASS = /\Alanguage-[\w+#.-]+\z/
   DATE = /\A\d{4}-\d{2}-\d{2}\z/
   DATE_TIME = /\A\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d{1,3})?(Z|[+-]\d{2}:\d{2})\z/
-  ID_PREFIX = "user-content-".freeze
   NOTE_ID = /\Afn-[\w.-]+\z/
   REFERENCE_ID = /\Afnref-[\w.-]+\z/
   FOOTNOTE_LINK = /\A#(fn|fnref)-[\w.-]+\z/
-  private_constant :REMOVED_ELEMENTS, :ALLOWED_ATTRIBUTES, :LANGUAGE_CLASS, :DATE, :DATE_TIME, :ID_PREFIX, :NOTE_ID, :REFERENCE_ID,
+  private_constant :REMOVED_ELEMENTS, :ALLOWED_ATTRIBUTES, :LANGUAGE_CLASS, :DATE, :DATE_TIME, :NOTE_ID, :REFERENCE_ID,
     :FOOTNOTE_LINK
 end

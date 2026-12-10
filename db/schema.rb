@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.2].define(version: 2026_12_10_170713) do
+ActiveRecord::Schema[7.2].define(version: 2026_12_10_191114) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "citext"
   enable_extension "plpgsql"
@@ -648,6 +648,7 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_10_170713) do
     t.integer "moderation_status", limit: 2, default: 1, null: false
     t.bigint "discourse_id"
     t.index ["discourse_id"], name: "index_forum_posts_on_discourse_id", unique: true
+    t.index ["reply_to_post_id"], name: "index_forum_posts_on_reply_to_post_id"
     t.index ["search_vector"], name: "index_forum_posts_on_search_vector", using: :gin
     t.index ["thread_id", "number"], name: "index_forum_posts_on_thread_id_and_number", unique: true
     t.index ["thread_id"], name: "index_forum_posts_on_thread_id"
@@ -715,6 +716,7 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_10_170713) do
     t.index ["last_posted_at"], name: "index_forum_threads_on_last_posted_at"
     t.index ["likes_count", "posts_count"], name: "index_forum_threads_on_likes_count_and_posts_count"
     t.index ["resolution_marked_by_id"], name: "index_forum_threads_on_resolution_marked_by_id"
+    t.index ["resolution_post_id"], name: "index_forum_threads_on_resolution_post_id"
     t.index ["search_vector"], name: "index_forum_threads_on_search_vector", using: :gin
     t.index ["track_id"], name: "index_forum_threads_on_track_id"
     t.index ["user_id"], name: "index_forum_threads_on_user_id"

@@ -2,7 +2,7 @@ import React, { useState, useCallback } from 'react'
 import { Photo } from './avatar-selector/Photo'
 import { CroppingModal } from './avatar-selector/CroppingModal'
 import { useImageCrop } from './avatar-selector/use-image-crop'
-import { User } from '../types'
+import { Flair, User } from '../types'
 
 type Links = {
   update: string
@@ -11,9 +11,11 @@ type Links = {
 
 export default function AvatarSelector({
   defaultUser,
+  flair = null,
   links,
 }: {
   defaultUser: User
+  flair?: Flair | null
   links: Links
 }): JSX.Element {
   const [user, setUser] = useState(defaultUser)
@@ -27,6 +29,7 @@ export default function AvatarSelector({
     <React.Fragment>
       <Photo
         user={user}
+        flair={flair}
         onAttach={handleAttach}
         onDelete={handleUpdate}
         links={links}

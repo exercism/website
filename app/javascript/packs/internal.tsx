@@ -439,6 +439,7 @@ initReact({
     <Suspense fallback={RenderLoader()}>
       <PhotoForm
         defaultUser={camelizeKeysAs<User>(data.user)}
+        flairs={data.flairs}
         links={data.links}
       />
     </Suspense>

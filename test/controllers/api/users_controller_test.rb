@@ -82,6 +82,33 @@ class API::UsersControllerTest < API::BaseTestCase
     assert_response :ok
   end
 
+  test "update flair" do
+    setup_user
+    @current_user.update!(flairs: %i[founder insider], flair: :founder)
+
+    patch api_user_path, params: { user: { flair: "insider" } }, headers: @headers, as: :json
+
+    assert_response :ok
+    assert_equal :insider, @current_user.reload.flair
+  end
+
+  test "update flair rejects a flair the user doesn't hold" do
+    setup_user
+    @current_user.update!(flairs: %i[insider], flair: :insider)
+
+    patch api_user_path, params: { user: { flair: "founder" } }, headers: @headers, as: :json
+
+    assert_response :bad_request
+    expected = {
+      error: {
+        type: "invalid_flair",
+        message: I18n.t("api.errors.invalid_flair")
+      }
+    }
+    assert_equal expected.to_json, response.body
+    assert_equal :insider, @current_user.reload.flair
+  end
+
   #####################
   # Activate insiders #
   #####################

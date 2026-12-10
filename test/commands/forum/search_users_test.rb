@@ -28,4 +28,17 @@ class Forum::SearchUsersTest < ActiveSupport::TestCase
 
     assert_empty Forum::SearchUsers.(" ").to_a
   end
+
+  test "uses the handle prefix index" do
+    assert_includes query_plan(Forum::SearchUsers.("ruby")), "index_users_on_lower_handle_pattern"
+  end
+
+  private
+  def query_plan(relation)
+    User.transaction do
+      # A table this small would otherwise get a sequential scan.
+      User.connection.execute("SET LOCAL enable_seqscan = off")
+      User.connection.select_values("EXPLAIN #{relation.to_sql}").join("\n")
+    end
+  end
 end

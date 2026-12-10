@@ -8,12 +8,7 @@ class Conversation::RemoveUser
   initialize_with :user
 
   def call
-    conversations.each do |conversation|
-      Conversation.transaction do
-        conversation.lock!
-        remove_from!(conversation)
-      end
-    end
+    conversations.each { |conversation| conversation.with_lock { remove_from!(conversation) } }
   end
 
   private

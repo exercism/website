@@ -73,7 +73,7 @@ class ExerciseTest < ActiveSupport::TestCase
     pre_ex_3 = create(:concept_exercise)
     pre_ex_3.taught_concepts << conditionals
 
-    assert_equal [pre_ex_1, pre_ex_2], exercise.prerequisite_exercises
+    assert_equal [pre_ex_1, pre_ex_2], exercise.prerequisite_exercises.sort
   end
 
   test "difficulty_category" do

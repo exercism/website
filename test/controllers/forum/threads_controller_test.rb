@@ -20,6 +20,18 @@ class Forum::ThreadsControllerTest < ActionDispatch::IntegrationTest
     assert_no_inertia_prop :replyDraft
   end
 
+  test "a reputation token for a thread imported from Discourse links to the thread's page" do
+    thread = create :forum_thread, id: 104_579, discourse_id: 104_579, slug: "loops-in-ruby", title: "Loops in Ruby"
+    create(:forum_post, thread:)
+    token = User::ReputationToken::Create.(create(:user), :forum_help, thread:, level: :solved)
+
+    get URI(token.rendering_data[:internal_url]).path
+
+    assert_response :ok
+    assert_inertia_component "Forum/Threads/Show"
+    assert_equal "Loops in Ruby", inertia.props[:thread][:title]
+  end
+
   test "a moderator gets what the thread's dropdowns need, apart from the tracks" do
     category = Forum::Category.find(:off_topic)
     thread = create :forum_thread, category: category

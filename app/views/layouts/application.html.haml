@@ -13,6 +13,8 @@
     = render "layouts/page_meta_tags"
 
   %body{ class: body_class }
+    = render "layouts/signed_out_theme"
+
     = render ViewComponents::SiteHeader.new
 
     = render template: "layouts/turbo_frame"

@@ -39,6 +39,8 @@
     Inertia React root would keep running in the background, so every link
     leaves the page with a full page load.
   %body{ class: body_class, data: { turbo: "false" } }
+    = render "layouts/signed_out_theme"
+
     -#
       A page that fills the window leaves out the site header and footer
       (see without_site_chrome in Inertia::Page).

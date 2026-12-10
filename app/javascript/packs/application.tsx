@@ -618,7 +618,7 @@ export const mappings = {
   ),
   'common-theme-toggle-button': (
     data: Omit<ThemeToggleButtonProps, 'defaultTheme'> & {
-      default_theme: string
+      default_theme?: string
     }
   ): JSX.Element => (
     <Suspense fallback={<ThemeToggleButtonSkeleton />}>

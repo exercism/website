@@ -28,7 +28,7 @@ module ViewComponents
       return html if user_signed_in?
 
       # Cache the header for signed-out users to improve performance
-      cache_key = "site-header-4/#{TranslationRepo.cache_key}"
+      cache_key = "site-header-5/#{TranslationRepo.cache_key}"
       Rails.cache.fetch(cache_key, expires_in: 1.day) do
         html
       end
@@ -191,7 +191,8 @@ module ViewComponents
                 path: Exercism::Routes.community_path, offset: 20),
               generic_nav(I18n.t("components.site_header.nav.contribute"), submenu: CONTRIBUTE_SUBMENU,
                 path: Exercism::Routes.contributing_root_path, offset: 20),
-              generic_nav(I18n.t("components.site_header.nav.more"), submenu: MORE_SUBMENU, offset: 0)
+              generic_nav(I18n.t("components.site_header.nav.more"), submenu: MORE_SUBMENU, offset: 0),
+              ReactComponents::Common::ThemeToggleButton.new
             ]
           )
         end

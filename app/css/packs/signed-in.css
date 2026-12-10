@@ -16,7 +16,6 @@
 @import "../dropdowns/reputation";
 @import "../components/notification";
 @import "../components/notification-dot";
-@import "../components/theme-toggle-button";
 
 /* Track/exercise */
 @import "../modals/activate-track-mode";

@@ -1,6 +1,7 @@
 import React from 'react'
 import { Link } from '@inertiajs/react'
 import { Avatar } from '@/components/common/Avatar'
+import { LIST_PROPS } from '@/utils/conversations/list-props'
 import { ActionTip } from '../forum/common/ActionTip'
 import { BellOffIcon } from '../forum/icons'
 import type {
@@ -72,10 +73,14 @@ export function ConversationList({
             {/* The messages pages share their layout settings (see
                 Inertia::Conversations::Page), so this is an Inertia visit. */}
             {/* preserveScroll, so the link doesn't scroll the page to the
-                top. The conversation scrolls to where it opens itself. */}
+                top. The conversation scrolls to where it opens itself. The
+                list keeps the pages it has loaded, so the visit leaves it
+                out. */}
             <Link
               href={conversation.links.self}
               preserveScroll
+              preserveState
+              except={LIST_PROPS}
               className={classes.join(' ')}
               aria-current={isCurrent ? 'page' : undefined}
             >

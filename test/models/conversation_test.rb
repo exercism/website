@@ -5,9 +5,17 @@ class ConversationTest < ActiveSupport::TestCase
     alice = create :user
     bob = create :user
 
-    expected = [alice.id, bob.id].sort.join(",")
+    expected = Digest::SHA256.hexdigest([alice.id, bob.id].sort.join(","))
     assert_equal expected, Conversation.participants_key_for([bob, alice, bob])
     assert_equal expected, Conversation.participants_key_for([alice.id, bob.id])
+  end
+
+  test "a large group's key fits in the index" do
+    ids = Array.new(1000) { |i| 1_000_000_000 + i }
+
+    assert_nothing_raised do
+      Conversation.create!(participants_key: Conversation.participants_key_for(ids))
+    end
   end
 
   test "there is one conversation for each set of people" do
@@ -56,6 +64,13 @@ class ConversationTest < ActiveSupport::TestCase
     admin = create :user, :admin
 
     assert Conversation.may_start?(admin, [create(:user), create(:user)])
+  end
+
+  test "nobody can start a conversation with the system user or the ghost user" do
+    admin = create :user, :admin
+
+    refute Conversation.may_start?(admin, [create(:user, :system)])
+    refute Conversation.may_start?(admin, [create(:user), create(:user, :ghost)])
   end
 
   test "may_start_any?" do

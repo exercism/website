@@ -33,11 +33,28 @@ class ConversationsControllerTest < ActionDispatch::IntegrationTest
           links: { self: conversation_path(conversation) }
         }
       ],
+      hasMoreConversations: false,
       canStart: false,
       isAdmin: false,
-      links: { create: api_conversations_path, recipients: recipients_api_conversations_path }
+      links: {
+        conversations: api_conversations_path,
+        create: api_conversations_path,
+        existing: existing_api_conversations_path,
+        recipients: recipients_api_conversations_path
+      }
     )
     assert_equal "Your Private Messages", inertia.props[:copy][:title]
+  end
+
+  test "index sends the first page of conversations" do
+    alice = create :user
+    sign_in!(alice)
+    31.times { create :conversation, users: [alice, create(:user)] }
+
+    get conversations_path
+
+    assert_equal 30, inertia.props[:conversations].size
+    assert inertia.props[:hasMoreConversations]
   end
 
   test "index lets super-trusted people start conversations" do
@@ -71,6 +88,24 @@ class ConversationsControllerTest < ActionDispatch::IntegrationTest
     assert_equal api_conversation_reading_path(conversation), inertia.props[:conversation][:links][:reading]
     assert_equal first.id, participant.reload.last_read_message_id
     assert_equal "Messages with @bob | Exercism", inertia.props[:meta][:title]
+    assert_equal 2, inertia.props[:conversation][:messageCount]
+    assert_equal "bob", inertia.props[:conversation][:starter][:author][:handle]
+    assert_equal first.created_at.iso8601, inertia.props[:conversation][:starter][:createdAt]
+    refute inertia.props[:hasEarlierMessages]
+  end
+
+  test "show sends the latest messages, and says there are earlier ones" do
+    alice = create :user
+    sign_in!(alice)
+    bob = create :user
+    conversation = create :conversation, users: [alice, bob]
+    messages = create_list(:conversation_message, 55, conversation:, user: alice)
+
+    get conversation_path(conversation)
+
+    assert_equal messages.last(50).map(&:id), inertia.props[:messages].pluck(:id)
+    assert inertia.props[:hasEarlierMessages]
+    assert_equal 55, inertia.props[:conversation][:messageCount]
   end
 
   test "show is missing for people outside the conversation" do

@@ -151,7 +151,8 @@ class User < ApplicationRecord
 
   has_many :challenges, dependent: :destroy
 
-  # Private messages. User::ResetAccount deletes the user's conversations.
+  # Private messages. User::ResetAccount takes the user out of their
+  # conversations (Conversation::RemoveUser).
   has_many :conversation_participants, class_name: "Conversation::Participant", dependent: :destroy
   has_many :conversations, through: :conversation_participants
   has_many :watched_videos, class_name: "User::WatchedVideo", dependent: :destroy

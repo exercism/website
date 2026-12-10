@@ -85,7 +85,7 @@ class User::ResetAccount
     user.scratchpad_pages.delete_all
     user.solution_stars.delete_all
     user.challenges.delete_all
-    Conversation::DeleteForUser.(user)
+    Conversation::RemoveUser.(user)
   end
 
   def reset_badges!

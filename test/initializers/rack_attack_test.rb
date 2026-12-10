@@ -94,6 +94,22 @@ class RackAttackTest < Webhooks::BaseTestCase
     end
   end
 
+  test "a conversation's reading saves allow 60 requests a minute" do
+    freeze_time do
+      setup_user
+
+      assert_limit(60) { patch api_conversation_reading_path(0), headers: @headers, as: :json }
+    end
+  end
+
+  test "a conversation's other writes allow 20 requests a minute" do
+    freeze_time do
+      setup_user
+
+      assert_limit(20) { delete api_conversation_message_path(0, 0), headers: @headers, as: :json }
+    end
+  end
+
   test "the forum's track exercises allow 60 requests a minute for each IP address, signed in or not" do
     freeze_time do
       track = create :track, :random_slug

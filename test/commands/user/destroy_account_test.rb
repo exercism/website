@@ -99,7 +99,7 @@ class User::DestroyAccountTest < ActiveSupport::TestCase
     assert_nil submission_representation.reload.mentor_id
   end
 
-  test "deletes the user's conversations for everyone in them" do
+  test "takes the user out of their conversations, and keeps them for everyone else" do
     create :user, :ghost
     user = create :user
     other = create :user
@@ -109,9 +109,8 @@ class User::DestroyAccountTest < ActiveSupport::TestCase
 
     User::DestroyAccount.(user)
 
-    refute Conversation.exists?(conversation.id)
-    assert_equal 0, Conversation::Message.count
-    assert other.reload
+    assert_equal [other], conversation.reload.users
+    assert_equal [other.id], Conversation::Message.pluck(:user_id)
   end
 
   # Each of these columns has a foreign key to users, so a row left behind

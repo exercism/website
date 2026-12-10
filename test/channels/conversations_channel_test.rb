@@ -34,4 +34,40 @@ class ConversationsChannelTest < ActionCable::Channel::TestCase
       end
     end
   end
+
+  test ".broadcast_changed! sends a new or edited message as each person sees it" do
+    alice = create :user
+    bob = create :user
+    conversation = create :conversation, users: [alice, bob]
+    message = create :conversation_message, conversation:, user: alice
+
+    %i[message_created message_updated].each do |change|
+      for_alice = {
+        type: "conversations.changed", conversation_id: conversation.id, change:,
+        message: SerializeConversationMessage.(message, alice)
+      }
+      for_bob = for_alice.merge(message: SerializeConversationMessage.(message, bob))
+
+      assert_broadcast_on(ConversationsChannel.broadcasting_for(alice), for_alice) do
+        assert_broadcast_on(ConversationsChannel.broadcasting_for(bob), for_bob) do
+          ConversationsChannel.broadcast_changed!(conversation, change:, message:)
+        end
+      end
+    end
+  end
+
+  test ".broadcast_changed! sends the id of a deleted message" do
+    alice = create :user
+    conversation = create :conversation, users: [alice, create(:user)]
+    message = create :conversation_message, conversation:, user: alice
+    message.destroy!
+    expected = {
+      type: "conversations.changed", conversation_id: conversation.id,
+      change: :message_deleted, message_id: message.id
+    }
+
+    assert_broadcast_on(ConversationsChannel.broadcasting_for(alice), expected) do
+      ConversationsChannel.broadcast_changed!(conversation, change: :message_deleted, message:)
+    end
+  end
 end

@@ -5,10 +5,13 @@ import { useConversationRequest } from '@/hooks/conversations/use-conversation-r
 import { MarkdownEditor } from '../forum/composer/MarkdownEditor'
 import { MarkdownPreview } from '../forum/composer/MarkdownPreview'
 import { joinNames } from '@/utils/conversations/join-names'
+import { fetchJSON } from '@/utils/fetch-json'
+import { reportError } from '@/utils/forum/report-error'
 import type {
   ConversationSummary,
   ConversationUser,
   ConversationsCopy,
+  ConversationsLinks,
 } from './types'
 import { PrivateMessagesIcon } from './PrivateMessagesIcon'
 import styles from './Conversations.module.css'
@@ -19,8 +22,6 @@ const SEARCH_DELAY = 250
 // stopped choosing people, so it doesn't flash up between names.
 const EXISTING_DELAY = 500
 
-type Links = { create: string; recipients: string }
-
 // The form that the page's New conversation button opens: a search by handle
 // for the people to message, and the first message. If these people already
 // have a conversation, the message goes into it, and the page opens it.
@@ -28,21 +29,18 @@ export function NewConversationForm({
   copy,
   links,
   isAdmin,
-  conversations,
   onClose,
 }: {
   copy: ConversationsCopy
-  links: Links
+  links: ConversationsLinks
   isAdmin: boolean
-  // The viewer's conversations, to find one with the chosen people.
-  conversations: ConversationSummary[]
   onClose: () => void
 }): JSX.Element {
   const text = copy.newConversation
   const [people, setPeople] = useState<ConversationUser[]>([])
   const [query, setQuery] = useState('')
   const [content, setContent] = useState('')
-  const existing = useExistingConversation(people, query, conversations)
+  const existing = useExistingConversation(people, query, links.existing)
   const { isSending, error, send } = useConversationRequest(copy.error)
 
   const canStart = people.length > 0 && content.trim() !== '' && !isSending
@@ -130,11 +128,12 @@ export function NewConversationForm({
 }
 
 // The viewer's conversation with exactly the chosen people, no more and no
-// fewer, once they have stopped choosing for a moment.
+// fewer, once they have stopped choosing for a moment. The server finds it,
+// because the page may not have loaded it into the list.
 function useExistingConversation(
   people: ConversationUser[],
   query: string,
-  conversations: ConversationSummary[]
+  url: string
 ): ConversationSummary | null {
   const [existing, setExisting] = useState<ConversationSummary | null>(null)
 
@@ -143,25 +142,27 @@ function useExistingConversation(
     // Text in the search box means another name is on its way.
     if (people.length === 0 || query.trim() !== '') return
 
-    const key = handlesKey(people)
+    let isCurrent = true
+    const params = new URLSearchParams()
+    people.forEach((person) => params.append('handles[]', person.handle))
     const timer = setTimeout(() => {
-      setExisting(
-        conversations.find(
-          (conversation) => handlesKey(conversation.people) === key
-        ) ?? null
+      fetchJSON<{ conversation: ConversationSummary | null }>(
+        `${url}?${params}`,
+        { method: 'GET' }
       )
+        .then(({ conversation }) => {
+          if (isCurrent) setExisting(conversation)
+        })
+        .catch(reportError)
     }, EXISTING_DELAY)
-    return () => clearTimeout(timer)
-  }, [people, query, conversations])
+    return () => {
+      isCurrent = false
+      clearTimeout(timer)
+    }
+  }, [people, query, url])
 
   return existing
 }
-
-const handlesKey = (people: ConversationUser[]) =>
-  people
-    .map((person) => person.handle)
-    .sort()
-    .join(',')
 
 // Conversation::Start adds the message to the existing conversation, so this
 // says so, and offers to go there instead.

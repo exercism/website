@@ -1,6 +1,7 @@
 require_relative '../base_test_case'
 
 class API::Conversations::MessagesControllerTest < API::BaseTestCase
+  guard_incorrect_token! :api_conversation_messages_path, args: 1
   guard_incorrect_token! :api_conversation_messages_path, args: 1, method: :post
   guard_incorrect_token! :api_conversation_message_path, args: 2, method: :patch
   guard_incorrect_token! :api_conversation_message_path, args: 2, method: :delete
@@ -9,6 +10,40 @@ class API::Conversations::MessagesControllerTest < API::BaseTestCase
     setup_user
     @other = create :user
     @conversation = create :conversation, users: [@current_user, @other]
+  end
+
+  test "index gives the messages before an id, and whether there are more" do
+    conversation = @conversation
+    messages = create_list(:conversation_message, 53, conversation:, user: @current_user)
+
+    get api_conversation_messages_path(conversation, before: messages.last.id), headers: @headers, as: :json
+
+    assert_response :ok
+    assert_equal messages[2..51].map(&:id), response.parsed_body["messages"].pluck("id")
+    assert response.parsed_body["meta"]["has_more"]
+
+    get api_conversation_messages_path(conversation, before: messages[2].id), headers: @headers, as: :json
+
+    assert_equal messages[0..1].map(&:id), response.parsed_body["messages"].pluck("id")
+    refute response.parsed_body["meta"]["has_more"]
+  end
+
+  test "index gives the messages after an id" do
+    conversation = @conversation
+    messages = create_list(:conversation_message, 4, conversation:, user: @current_user)
+
+    get api_conversation_messages_path(conversation, after: messages[0].id, limit: 2), headers: @headers, as: :json
+
+    assert_equal messages[1..2].map(&:id), response.parsed_body["messages"].pluck("id")
+    assert response.parsed_body["meta"]["has_more"]
+  end
+
+  test "index is missing for people outside the conversation" do
+    conversation = create :conversation
+
+    get api_conversation_messages_path(conversation), headers: @headers, as: :json
+
+    assert_response :not_found
   end
 
   test "create adds a reply" do

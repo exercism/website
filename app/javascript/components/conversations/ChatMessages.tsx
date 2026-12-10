@@ -9,32 +9,28 @@ import { LoadingSpinner } from '../forum/common/LoadingSpinner'
 import type { ConversationMessage, ConversationsCopy } from './types'
 import styles from './Conversations.module.css'
 
-// How many messages show at first, and how many more each time the reader
-// reaches the top.
-const PAGE = 50
 // How far from the bottom counts as reading the latest messages, and from the
 // top as reading the first.
 const NEAR_BOTTOM = 200
-// How long the made-up wait for earlier messages lasts (see showEarlier).
-const PLACEHOLDER_LOAD_TIME = 500
 const NEAR_TOP = 200
 
 /**
  * A conversation as a chat that scrolls with the page. Its header sticks to
  * the top of the screen and the reply box to the bottom, and the messages
  * move between them. It opens on the first new message, or on the latest one.
- * Older messages load, 50 at a time, when the reader scrolls to the top, under
- * a white veil with a spinner, and the messages they were reading stay where
- * they were. Jump to latest shows once they scroll away from the
- * bottom, and Jump to top while they scroll up, away from the first message.
- * A message they send scrolls into view.
- *
- * TODO: The page has every message today. With a server that sends the latest
- * page, and older ones on request, this would ask for them in place of
- * showing more of what it has.
+ * The page has the latest messages. Earlier ones load when the reader scrolls
+ * to the top, under a white veil with a spinner, and the messages they were
+ * reading stay where they were. Jump to latest shows once they scroll away
+ * from the bottom, and Jump to top while they scroll up, away from the first
+ * message. A message they send scrolls into view, and so does one that
+ * arrives while they are at the bottom. One that arrives while they are
+ * reading further up leaves them where they are.
  */
 export function ChatMessages({
   messages,
+  hasEarlier,
+  onLoadEarlier,
+  onLoadAllEarlier,
   firstNewId,
   copy,
   header,
@@ -43,6 +39,12 @@ export function ChatMessages({
   renderMessage,
 }: {
   messages: ConversationMessage[]
+  // Whether the conversation has messages before the first one here.
+  hasEarlier: boolean
+  // Adds the page of messages before the first one. It rejects if it fails.
+  onLoadEarlier: () => Promise<void>
+  // Adds every message before the first one, for Jump to top.
+  onLoadAllEarlier: () => Promise<void>
   firstNewId?: number
   copy: ConversationsCopy
   // Stuck to the top of the screen.
@@ -56,13 +58,6 @@ export function ChatMessages({
   const top = useRef<HTMLDivElement>(null)
   const head = useRef<HTMLDivElement>(null)
   const list = useRef<HTMLOListElement>(null)
-  // Enough to include the first new message, with a few before it.
-  const [shown, setShown] = useState(() => {
-    const firstNew = messages.findIndex(({ id }) => id === firstNewId)
-    return firstNew === -1
-      ? PAGE
-      : Math.max(PAGE, messages.length - firstNew + 5)
-  })
   const [isAwayFromLatest, setIsAwayFromLatest] = useState(false)
   const [isAwayFromTop, setIsAwayFromTop] = useState(false)
   // Whether the reader has scrolled themselves, with the wheel, a finger or
@@ -95,20 +90,20 @@ export function ChatMessages({
       window.removeEventListener('keydown', keyScrolled)
     }
   }, [hasScrolled])
-  // The page's height before older messages were added, to keep the
-  // reader's place.
-  const heightBefore = useRef<number | null>(null)
+  // The message at the top of the list before earlier ones were added, and
+  // where it was on the screen, to keep the reader's place.
+  const anchor = useRef<{ id: number; top: number } | null>(null)
   // Set by Jump to top, which scrolls once every message is in place.
   const jumpsToTop = useRef(false)
-  const lastCount = useRef(messages.length)
+  const lastId = useRef(messages[messages.length - 1]?.id)
   const lastScrollY = useRef(0)
   // Whether the reader is at the latest message. While they are, the page
   // stays at the bottom as it grows, for example as avatars and fonts load.
   const isAtLatest = useRef(firstNewId === undefined)
   const root = useRef<HTMLDivElement>(null)
 
-  const visible = messages.slice(Math.max(0, messages.length - shown))
-  const hasEarlier = visible.length < messages.length
+  const firstId = messages[0]?.id
+  const latest = messages[messages.length - 1]
 
   const pageHeight = () => document.documentElement.scrollHeight
 
@@ -131,6 +126,9 @@ export function ChatMessages({
     (head.current?.offsetHeight ?? 0) -
     16
 
+  const messageElement = (id: number) =>
+    list.current?.querySelector(`[data-id="${id}"]`)
+
   // Opening the conversation: the first new message just under the header,
   // or the latest at the bottom.
   useLayoutEffect(() => {
@@ -145,30 +143,36 @@ export function ChatMessages({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
-  // Older messages were added above: keep the reader's place, unless they
+  // Earlier messages were added above: keep the reader's place, unless they
   // asked for the top.
   useLayoutEffect(() => {
     if (jumpsToTop.current) {
       jumpsToTop.current = false
-      heightBefore.current = null
+      anchor.current = null
       scrollToFirst()
-    } else if (heightBefore.current !== null) {
-      window.scrollBy(0, pageHeight() - heightBefore.current)
-      heightBefore.current = null
+    } else if (anchor.current) {
+      const element = messageElement(anchor.current.id)
+      if (element)
+        window.scrollBy(
+          0,
+          element.getBoundingClientRect().top - anchor.current.top
+        )
+      anchor.current = null
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [shown])
+  }, [firstId])
 
-  // A message sent here, or arriving, at the bottom: show it.
+  // A message at the bottom: the reader's own scrolls into view, and so does
+  // anyone's while the reader is at the latest message.
   useEffect(() => {
-    if (messages.length > lastCount.current) {
-      setShown((current) => current + (messages.length - lastCount.current))
-      scrollToLatest(true)
-    }
-    lastCount.current = messages.length
+    const isNew =
+      latest !== undefined &&
+      (lastId.current === undefined || latest.id > lastId.current)
+    lastId.current = latest?.id
+    if (isNew && (latest.isOwn || isAtLatest.current)) scrollToLatest(true)
     // scrollToLatest is a new function on every render.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [messages.length])
+  }, [latest?.id])
 
   useEffect(() => {
     const element = root.current
@@ -189,21 +193,31 @@ export function ChatMessages({
   const [spinnerTop, setSpinnerTop] = useState(0)
   const foot = useRef<HTMLDivElement>(null)
 
-  const showEarlier = () => {
-    if (!hasEarlier || isLoadingEarlier) return
+  const loadEarlier = async (load: () => Promise<void>) => {
     const above = head.current?.getBoundingClientRect().bottom ?? 0
     const below =
       foot.current?.getBoundingClientRect().top ?? window.innerHeight
     // The middle of that space. The spinner and its text centre on it.
     setSpinnerTop((above + below) / 2)
     setIsLoadingEarlier(true)
-    // TODO: The page has every message, so this waits a moment to stand in for
-    // asking the server for the earlier page (see the TODO above).
-    window.setTimeout(() => {
-      heightBefore.current = pageHeight()
-      setShown((current) => current + PAGE)
+    try {
+      await load()
+    } catch {
+      // Nothing was added, so there's no place to keep or top to jump to.
+      anchor.current = null
+      jumpsToTop.current = false
+    } finally {
       setIsLoadingEarlier(false)
-    }, PLACEHOLDER_LOAD_TIME)
+    }
+  }
+
+  const showEarlier = () => {
+    if (!hasEarlier || isLoadingEarlier || firstId === undefined) return
+    const first = messageElement(firstId)
+    anchor.current = first
+      ? { id: firstId, top: first.getBoundingClientRect().top }
+      : null
+    loadEarlier(onLoadEarlier)
   }
 
   // Reaching the top loads the earlier messages.
@@ -218,7 +232,7 @@ export function ChatMessages({
     return () => observer.disconnect()
     // showEarlier is a new function on every render.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [hasEarlier, shown])
+  }, [hasEarlier, firstId, isLoadingEarlier])
 
   useEffect(() => {
     const handleScroll = () => {
@@ -242,9 +256,10 @@ export function ChatMessages({
   }, [hasEarlier])
 
   const jumpToTop = () => {
+    if (isLoadingEarlier) return
     if (hasEarlier) {
       jumpsToTop.current = true
-      setShown(messages.length)
+      loadEarlier(onLoadAllEarlier)
     } else {
       const first = list.current?.firstElementChild
       if (first)
@@ -289,9 +304,10 @@ export function ChatMessages({
           empty
         ) : (
           <ol className={styles.messages} ref={list}>
-            {visible.map((message) => (
+            {messages.map((message) => (
               <li
                 key={message.id}
+                data-id={message.id}
                 data-first-new={message.id === firstNewId || undefined}
                 // ReadingTracker watches other people's messages.
                 data-message-id={message.isOwn ? undefined : message.id}

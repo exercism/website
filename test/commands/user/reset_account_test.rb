@@ -208,16 +208,18 @@ class User::ResetAccountTest < ActiveSupport::TestCase
     end
   end
 
-  test "deletes the user's conversations" do
+  test "takes the user out of their conversations" do
     user = create :user
     other = create :user
     conversation = create :conversation, users: [user, other]
     create :conversation_message, conversation:, user: other
+    create :conversation_message, conversation:, user: user
     others = create :conversation, users: [other, create(:user)]
 
     User::ResetAccount.(user)
 
-    refute Conversation.exists?(conversation.id)
+    assert_equal [other], conversation.reload.users
+    assert_equal [other.id], conversation.messages.pluck(:user_id)
     assert Conversation.exists?(others.id)
   end
 end

@@ -15,5 +15,8 @@ class Conversation::UpdateReading
 
   private
   memoize
-  def read_up_to = message_id.to_i.clamp(0, conversation.messages.maximum(:id) || 0)
+  def read_up_to = id.clamp(0, conversation.messages.maximum(:id) || 0)
+
+  # Anything other than a number, such as a list, reads nothing.
+  def id = message_id.is_a?(Integer) || message_id.is_a?(String) ? message_id.to_i : 0
 end

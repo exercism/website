@@ -3,6 +3,63 @@ require_relative 'base_test_case'
 class API::ConversationsControllerTest < API::BaseTestCase
   guard_incorrect_token! :api_conversations_path, method: :post
   guard_incorrect_token! :recipients_api_conversations_path
+  guard_incorrect_token! :api_conversations_path
+  guard_incorrect_token! :api_conversation_path, args: 1
+  guard_incorrect_token! :existing_api_conversations_path
+
+  test "index pages through the user's conversations" do
+    setup_user
+    conversations = Array.new(31) do |i|
+      create :conversation, users: [@current_user, create(:user)], last_message_at: i.hours.ago
+    end
+    create :conversation
+
+    get api_conversations_path, headers: @headers, as: :json
+
+    assert_response :ok
+    assert_equal conversations.first(30).map(&:id), response.parsed_body["conversations"].pluck("id")
+    assert response.parsed_body["meta"]["has_more"]
+
+    get api_conversations_path(after: conversations[29].id), headers: @headers, as: :json
+
+    assert_equal [conversations.last.id], response.parsed_body["conversations"].pluck("id")
+    refute response.parsed_body["meta"]["has_more"]
+  end
+
+  test "show gives one conversation as the list shows it" do
+    setup_user
+    conversation = create :conversation, users: [@current_user, create(:user)]
+
+    get api_conversation_path(conversation), headers: @headers, as: :json
+
+    assert_response :ok
+    assert_json_response({ conversation: SerializeConversations.([conversation], @current_user).first })
+  end
+
+  test "show is missing for people outside the conversation" do
+    setup_user
+
+    get api_conversation_path(create(:conversation)), headers: @headers, as: :json
+
+    assert_response :not_found
+  end
+
+  test "existing finds the conversation with exactly these people" do
+    setup_user(create(:user, :admin))
+    alice = create :user, handle: "alice"
+    bob = create :user, handle: "bob"
+    conversation = create :conversation, users: [@current_user, alice, bob]
+    create :conversation, users: [@current_user, alice]
+
+    get existing_api_conversations_path(handles: %w[bob Alice]), headers: @headers, as: :json
+
+    assert_response :ok
+    assert_equal conversation.id, response.parsed_body["conversation"]["id"]
+
+    get existing_api_conversations_path(handles: %w[bob]), headers: @headers, as: :json
+
+    assert_nil response.parsed_body["conversation"]
+  end
 
   test "recipients finds the people the user can message" do
     setup_user(create(:user, :maintainer))

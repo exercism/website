@@ -2,8 +2,9 @@ require "test_helper"
 
 class Moderation::SerializePostsToCheckTest < ActiveSupport::TestCase
   test "loads the cards in the same number of queries for one post of each kind or several" do
+    moderator = create :user, :admin
     num_queries = lambda do
-      items = Moderation::RetrieveOpenItems.(:content).to_a
+      items = Moderation::RetrieveOpenItems.(:content, moderator:).to_a
       count_queries { Moderation::SerializePostsToCheck.(items) }
     end
 

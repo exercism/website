@@ -18,6 +18,16 @@ describe('titleWithCount', () => {
   test('removes the count when there are no unread notifications', () => {
     expect(titleWithCount('(3) Exercism', 0)).toBe('Exercism')
   })
+
+  test('shows 99+ for more than 99 unread notifications', () => {
+    expect(titleWithCount('Exercism', 99)).toBe('(99) Exercism')
+    expect(titleWithCount('Exercism', 100)).toBe('(99+) Exercism')
+  })
+
+  test('replaces a 99+ count already in the title', () => {
+    expect(titleWithCount('(99+) Exercism', 4)).toBe('(4) Exercism')
+    expect(titleWithCount('(99+) Exercism', 0)).toBe('Exercism')
+  })
 })
 
 describe('showNotificationsCountInTitle', () => {

@@ -13,7 +13,10 @@ module MetaTagsHelper
   # unread notification count, as in "(3) Exercism", and the browser keeps the
   # count up to date (see app/javascript/utils/notifications-title.ts).
   def document_title(title = meta_title)
-    unread_notifications_count.positive? ? "(#{unread_notifications_count}) #{title}" : title
+    count = unread_notifications_count
+    return title unless count.positive?
+
+    "(#{count > 99 ? '99+' : count}) #{title}"
   end
 
   # The site header shows the same count, so this counts once per request.

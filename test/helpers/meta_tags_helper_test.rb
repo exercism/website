@@ -22,6 +22,13 @@ class MetaTagsHelperTest < ActionView::TestCase
     assert_equal "Exercism", document_title
   end
 
+  test "document_title shows 99+ for more than 99 unread notifications" do
+    self.current_user = create :user
+    Current.unread_notifications_count = 100
+
+    assert_equal "(99+) Exercism", document_title
+  end
+
   test "document_title has no count for a signed-out visitor" do
     assert_equal "Exercism", document_title
   end

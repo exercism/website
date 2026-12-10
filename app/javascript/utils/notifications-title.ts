@@ -4,7 +4,7 @@
 // so a MutationObserver puts the count back whenever the title changes. The
 // server renders the count into the title too (see document_title in
 // MetaTagsHelper), so it shows from the first paint.
-const COUNT_PREFIX = /^\(\d+\) /
+const COUNT_PREFIX = /^\(\d+\+?\) /
 
 let unreadCount = 0
 let observer: MutationObserver | null = null
@@ -12,7 +12,9 @@ let observer: MutationObserver | null = null
 export function titleWithCount(title: string, count: number): string {
   const titleWithoutCount = title.replace(COUNT_PREFIX, '')
 
-  return count > 0 ? `(${count}) ${titleWithoutCount}` : titleWithoutCount
+  if (count <= 0) return titleWithoutCount
+
+  return `(${count > 99 ? '99+' : count}) ${titleWithoutCount}`
 }
 
 // Setting the title changes the head again, so this only sets it when the

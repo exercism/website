@@ -12,6 +12,9 @@ jest.mock('@inertiajs/react', () => ({
   Link: ({ href, children }) => <a href={href}>{children}</a>,
 }))
 jest.mock('@/inertia/PageHead', () => ({ PageHead: () => null }))
+jest.mock('@/hooks/conversations/use-conversation-updates', () => ({
+  useConversationUpdates: jest.fn(),
+}))
 jest.mock('@/utils/fetch-json', () => ({ fetchJSON: jest.fn() }))
 const mockFetch = fetchJSON as jest.Mock
 
@@ -39,20 +42,22 @@ const conversation = {
   },
 }
 
+const page = (messages: ConversationMessage[], lastReadMessageId = 0) => (
+  <Show
+    copy={copy}
+    conversation={conversation}
+    messages={messages}
+    lastReadMessageId={lastReadMessageId}
+    meta={{} as PageMeta}
+    conversations={[]}
+    canStart={false}
+    isAdmin={false}
+    links={{ create: '/api/v2/c', recipients: '/api/v2/r' }}
+  />
+)
+
 const renderPage = (messages: ConversationMessage[], lastReadMessageId = 0) =>
-  render(
-    <Show
-      copy={copy}
-      conversation={conversation}
-      messages={messages}
-      lastReadMessageId={lastReadMessageId}
-      meta={{} as PageMeta}
-      conversations={[]}
-      canStart={false}
-      isAdmin={false}
-      links={{ create: '/api/v2/c', recipients: '/api/v2/r' }}
-    />
-  )
+  render(page(messages, lastReadMessageId))
 
 test('shows the people and the messages, with a marker before the new ones', () => {
   renderPage(
@@ -94,4 +99,20 @@ test('a reply appears at the bottom', async () => {
   )
   const items = screen.getAllByRole('listitem')
   expect(items[items.length - 1]).toHaveTextContent('A reply')
+})
+
+test('a reply that has already arrived with the other messages shows once', async () => {
+  let respond: (value: unknown) => void = () => {}
+  mockFetch.mockReturnValue(new Promise((resolve) => (respond = resolve)))
+  const { rerender } = renderPage([message(1, 'bob', 'Hi')])
+
+  await userEvent.type(screen.getByLabelText(copy.replyLabel), 'A reply')
+  await userEvent.click(screen.getByRole('button', { name: copy.send }))
+  rerender(page([message(1, 'bob', 'Hi'), message(4, 'me', 'A reply')]))
+  respond({ message: message(4, 'me', 'A reply') })
+
+  await waitFor(() =>
+    expect(screen.getByLabelText(copy.replyLabel)).toHaveValue('')
+  )
+  expect(screen.getAllByText('A reply')).toHaveLength(1)
 })

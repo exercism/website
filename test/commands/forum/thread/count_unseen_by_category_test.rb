@@ -29,6 +29,17 @@ class Forum::Thread::CountUnseenByCategoryTest < ActiveSupport::TestCase
       Forum::Thread::CountUnseenByCategory.([building], create(:user, roles: [:moderator])))
   end
 
+  test "adds up the counts it is given" do
+    user = create :user
+    parent = Forum::Category.find(:support)
+    other = Forum::Category.find(:off_topic)
+    per_category = { "unread" => { "support_translation" => 2 }, "new" => { "support" => 1, "programming" => 4 } }
+
+    counts = assert_no_queries { Forum::Thread::CountUnseenByCategory.([parent, other], user, per_category:) }
+
+    assert_equal({ all: 7, categories: { parent.id => 3, other.id => 0 } }, counts)
+  end
+
   test "is nil for a signed-out visitor" do
     assert_nil Forum::Thread::CountUnseenByCategory.([], nil)
   end

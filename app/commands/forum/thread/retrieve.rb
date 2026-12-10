@@ -7,8 +7,10 @@ class Forum::Thread::Retrieve
     user: nil, mine: [], status: nil, filter: nil
 
   def call
+    # Forum::SerializeThreads loads the starters and last posters with the
+    # People columns' users, in one query.
     threads = Forum::Thread::Filter.(category:, track:, exercise:, user:, mine:, status:, filter:).
-      includes(:track, :exercise, :first_post_status, user: :profile, last_post_user: :profile)
+      includes(:track, :exercise, :first_post_status)
     sorted(threads).page(page).per(per)
   end
 

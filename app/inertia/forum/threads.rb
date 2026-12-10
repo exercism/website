@@ -27,7 +27,7 @@ class Inertia::Forum::Threads < Inertia::Forum::Page
       threads: computed { SerializePaginatedCollection.(threads, serializer: ::Forum::SerializeThreads) },
       thread_states: computed { thread_states },
       counts: computed { category_counts },
-      tab_counts: computed { ::Forum::Thread::CountUnseen.(user, category:, track:, exercise:, mine:, status:) },
+      tab_counts: computed { tab_counts },
       category: computed { category && ::Forum::SerializeCategory.(category) },
       category_viewer_state: computed { ::Forum::SerializeCategoryViewerState.(category, user) },
       categories: computed { visible_categories },
@@ -92,9 +92,20 @@ class Inertia::Forum::Threads < Inertia::Forum::Page
   # camelized, which would turn a key such as off_topic into offTopic.
   # A signed-out visitor has none.
   def category_counts
-    counts = ::Forum::Thread::CountUnseenByCategory.(::Forum::Category.visible_to(user).reject(&:parent), user)
+    counts = ::Forum::Thread::CountUnseenByCategory.(
+      ::Forum::Category.visible_to(user).reject(&:parent), user, per_category: unseen_per_category
+    )
     return nil if counts.nil?
 
     { all: counts[:all], categories: counts[:categories].map { |id, count| { id:, count: } } }
   end
+
+  def tab_counts
+    ::Forum::Thread::CountUnseen.(user, category:, track:, exercise:, mine:, status:, per_category: unseen_per_category)
+  end
+
+  # The cards and the tabs both count the user's unread and new threads, so
+  # they share one count of each category's.
+  memoize
+  def unseen_per_category = ::Forum::Thread::CountUnseenPerCategory.(user)
 end

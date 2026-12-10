@@ -60,6 +60,8 @@ The forum's PRs are merged into this branch. Each one adds what needs checking b
 - Change a character in the token, and open a token from one thread on another thread's URL. Each should show a toast saying the link has expired or isn't valid, with no modal.
 - On the communication preferences page (`/settings/communication_preferences`), check that the Forum section has three options (new threads in categories I watch, new posts in threads I watch, mentions), and that turning each one off stops only its own emails (`components/settings/CommunicationPreferencesForm.tsx`).
 - Check that you get nothing about your own posts, and that someone without the moderator role gets nothing about a thread in the Moderators area of Building Exercism, even if they watch Building Exercism or are mentioned in it.
+- Reply to a watched thread as a user whose posts wait for Jev (an untrusted user). The watcher should see nothing in the dropdown and get no email until the reply is approved on the Review posts page (`pages/Moderation/ReviewPosts/Index.tsx`). Reject a held reply instead, and check that nothing ever comes.
+- Reply to a watched thread, then delete the reply within ten minutes. After a reload, the watcher's dropdown should no longer have the notification, and no email should come. Do the same, but disable the reply's author in place of deleting it, and check that no email comes.
 - Set a user's language to German, and send them a forum email. The email and its Unwatch link should be in German, and the link should open `/de/forum/t/<slug>/<id>?unwatch=...` with the modal in German (`components/forum/thread/UnwatchModal.tsx`). The forum's new strings show as their keys until the translation process has run on this PR.
 
 ## Bootcamp category

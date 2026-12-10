@@ -36,10 +36,9 @@ module User::Notifications::AboutForumPost
   def moderated_content = post
   def guard_params = "Forum::Post##{post.id}"
 
-  # The post may have been deleted, or the user may have lost access to the
-  # thread, in the minutes before the email goes.
-  def email_should_send? = super && post_visible?
-
-  private
-  def post_visible? = !post.deleted? && !thread.deleted? && thread.visible_to?(user)
+  # In the minutes before the email goes, the post may have been deleted,
+  # flagged or hidden because its author was disabled, or the user may have
+  # lost access to the thread. Deleting a reply or a thread deletes its
+  # notifications, so only a deleted opening post is left to check.
+  def email_should_send? = super && post.content_visible_to?(user)
 end

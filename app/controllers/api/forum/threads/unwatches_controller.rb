@@ -9,7 +9,7 @@ class API::Forum::Threads::UnwatchesController < API::Forum::BaseController
 
   def update
     ::Forum::Thread::Unwatch.(@token.thread, @token.user)
-    render json: { is_watching: false, watchers_count: @token.thread.watchers_count }
+    render json: { is_watching: false, watchers_count: @token.thread.reload.watchers_count }
   end
 
   private

@@ -51,6 +51,14 @@ class User::Notifications::ForumPostNotificationTest < ActiveSupport::TestCase
       moderators = create factory, status: :unread
       moderators.post.thread.update!(category: Forum::Category.find(:building_moderators))
       refute moderators.reload.email_should_send?
+
+      flagged = create factory, status: :unread
+      flagged.post.update_column(:moderation_status, :flagged)
+      refute flagged.reload.email_should_send?
+
+      disabled = create factory, status: :unread
+      disabled.post.user.update_column(:moderation_status, :disabled)
+      refute disabled.reload.email_should_send?
     end
   end
 

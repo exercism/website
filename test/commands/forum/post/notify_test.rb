@@ -154,16 +154,54 @@ class Forum::Post::NotifyTest < ActiveSupport::TestCase
     assert_equal [moderator], User::Notification.all.map(&:user)
   end
 
-  test "deleted posts and threads notify nobody" do
+  test "a deleted opening post notifies nobody" do
+    thread = create :forum_thread
+    create(:forum_thread_watch, thread:)
+    create(:forum_category_watch, category: thread.category)
+    create :user, handle: "alice"
+
+    Forum::Post::Notify.(create(:forum_post, thread:, number: 1, deleted_at: Time.current, content_markdown: "Hi @alice"))
+
+    refute User::Notification.exists?
+  end
+
+  test "a post deleted before the job runs notifies nobody" do
+    thread = create :forum_thread
+    create(:forum_thread_watch, thread:)
+    post = create(:forum_post, thread:, number: 2)
+
+    Forum::Post::Notify.defer(post)
+    Forum::Post::Delete.(post)
+    perform_enqueued_jobs(only: MandateJob)
+
+    refute User::Notification.exists?
+  end
+
+  test "a disabled author's post notifies nobody" do
     thread = create :forum_thread
     create(:forum_thread_watch, thread:)
     create :user, handle: "alice"
+    author = create :user, moderation_status: :disabled
 
-    Forum::Post::Notify.(create(:forum_post, thread:, deleted_at: Time.current, content_markdown: "Hi @alice"))
-    thread.update!(deleted_at: Time.current)
-    Forum::Post::Notify.(create(:forum_post, thread:, content_markdown: "Hi @alice"))
+    Forum::Post::Notify.(create(:forum_post, thread:, number: 2, user: author, content_markdown: "Hi @alice"))
 
     refute User::Notification.exists?
+  end
+
+  test "a reply in a thread held back from others notifies only those who can see the thread" do
+    thread_author = create :user
+    thread = create(:forum_thread, user: thread_author)
+    create(:forum_post, thread:, number: 1, user: thread_author, moderation_status: :flagged)
+    create(:forum_thread_watch, thread:)
+    create(:forum_thread_watch, thread:, user: thread_author)
+    moderator = create :user, roles: [:moderator]
+    create(:forum_thread_watch, thread:, user: moderator)
+
+    # A reply by the thread's own author doesn't bring the thread back into lists.
+    Forum::Post::Notify.(create(:forum_post, thread:, number: 2, user: thread_author))
+
+    refute thread.reload.visible?
+    assert_equal [moderator], User::Notification.all.map(&:user)
   end
 
   test "a busy thread notifies once until the user reads it" do

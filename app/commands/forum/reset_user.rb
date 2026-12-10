@@ -1,6 +1,7 @@
 # Clears a user's forum data when their account is reset or deleted
 # (User::ResetAccount). As with mentoring, their threads, posts and edits stay
 # in the forum under the ghost user, so the conversations still make sense.
+# If the user is in purgatory or disabled, their posts are deleted instead.
 # Their likes, readings, watches and drafts are deleted. UploadedImage::ResetUser
 # deals with their uploaded images afterwards.
 class Forum::ResetUser
@@ -9,6 +10,7 @@ class Forum::ResetUser
   initialize_with :user
 
   def call
+    delete_held_posts!
     remove_likes!
     move_content_to_ghost!
     update_participants!
@@ -16,6 +18,20 @@ class Forum::ResetUser
   end
 
   private
+  # Others see an author in purgatory's posts as being checked, and a disabled
+  # author's posts as deleted. The ghost user is neither, so its posts show to
+  # everyone. No moderator cleared these posts, so they go. Replies go first,
+  # and a post is looked up again each time, because deleting a post can take
+  # its thread, and the user's other posts in it, with it.
+  def delete_held_posts!
+    return unless user.in_purgatory? || user.disabled?
+
+    Forum::Post.where(user_id: user.id).order(number: :desc).pluck(:id).each do |id|
+      post = Forum::Post.find_by(id:)
+      Forum::Post::Delete.(post) if post && !post.deleted?
+    end
+  end
+
   def remove_likes!
     ActiveRecord::Base.transaction do
       liked_posts = Forum::Post.where(id: likes.select(:post_id))

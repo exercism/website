@@ -260,6 +260,7 @@ Deleting removes what was deleted. Nobody can undo it or see what it said, moder
 
 When a user resets or deletes their account, `User::ResetAccount` calls `Forum::ResetUser` (and `User::DestroyAccount` runs `User::ResetAccount` first). It follows how mentoring handles a deleted user, so the conversations still make sense:
 
+- If they are in purgatory or disabled, their posts are deleted first, each as Delete would delete it, so an opening post that others replied to stays as "This post has been deleted". Others don't see these posts as normal, and the ghost user's posts show to everyone. The ghost user can't be put in purgatory or disabled, and counts as trusted, so a report about one of its posts goes to a moderator as a review item.
 - Their threads, posts and post revisions move to the ghost user (`User::GHOST_USER_ID`), and so do `last_post_user_id` on any thread where they posted last and `resolution_marked_by_id` on any answer they marked. The People column of each thread they posted in is worked out again. Other people's likes on those posts stay.
 - Their likes are deleted, and each liked post's `likes_count`, and its thread's, goes down by one.
 - Their thread readings, thread watches, category watches and drafts are deleted.

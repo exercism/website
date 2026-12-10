@@ -34,6 +34,32 @@ class Forum::ResetUserTest < ActiveSupport::TestCase
     assert_equal 0, post.thread.reload.likes_count
   end
 
+  test "deletes the posts of a user in purgatory or disabled, because the ghost user's posts show to everyone" do
+    create :user, :ghost
+    category = Forum::Category.find(:off_topic)
+
+    %i[purgatory disabled].each do |status|
+      user = create :user
+      other = create :user
+      lone_thread = Forum::Thread::Create.(user, category, "Nobody replied", "Opening post")
+      answered_thread = Forum::Thread::Create.(user, category, "Someone replied", "Opening post")
+      Forum::Post::Create.(answered_thread, other, "A reply")
+      Forum::Post::Create.(answered_thread, user, "The user's reply")
+      others_thread = Forum::Thread::Create.(other, category, "Someone else's thread", "Their opening post")
+      reply_in_others_thread = Forum::Post::Create.(others_thread, user, "The user's reply")
+      Forum::Post.where(user_id: [user.id, other.id]).update_all(moderation_status: Forum::Post.moderation_statuses[:skipped])
+      user.update_column(:moderation_status, User.moderation_statuses[status])
+
+      Forum::ResetUser.(user.reload)
+
+      refute Forum::Thread.exists?(lone_thread.id), status
+      refute Forum::Post.exists?(reply_in_others_thread.id), status
+      assert Forum::Post.find_by(thread: answered_thread, number: 1).deleted?, status
+      assert_equal [other.id], answered_thread.posts.where(number: 2..).pluck(:user_id), status
+      assert_empty Forum::Post.shown_to_others.where(user_id: User::GHOST_USER_ID), status
+    end
+  end
+
   private
   def build_forum!
     @ghost = create :user, :ghost

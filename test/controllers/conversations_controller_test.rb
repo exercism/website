@@ -33,28 +33,15 @@ class ConversationsControllerTest < ActionDispatch::IntegrationTest
           links: { self: conversation_path(conversation) }
         }
       ],
-      hasMoreConversations: false,
       canStart: false,
       isAdmin: false,
       links: {
         conversations: api_conversations_path,
         create: api_conversations_path,
-        existing: existing_api_conversations_path,
         recipients: recipients_api_conversations_path
       }
     )
     assert_equal "Your Private Messages", inertia.props[:copy][:title]
-  end
-
-  test "index sends the first page of conversations" do
-    alice = create :user
-    sign_in!(alice)
-    31.times { create :conversation, users: [alice, create(:user)] }
-
-    get conversations_path
-
-    assert_equal 30, inertia.props[:conversations].size
-    assert inertia.props[:hasMoreConversations]
   end
 
   test "index lets super-trusted people start conversations" do

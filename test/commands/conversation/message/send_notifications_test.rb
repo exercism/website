@@ -62,6 +62,20 @@ class Conversation::Message::SendNotificationsTest < ActiveSupport::TestCase
     end
   end
 
+  test "sends no email about a message deleted by then" do
+    alice = create :user
+    bob = create :user
+    conversation = create :conversation, users: [alice, bob]
+    message = create :conversation_message, conversation:, user: alice
+
+    Conversation::Message::SendNotifications.(message)
+    Conversation::Message::Delete.(message)
+
+    assert_no_enqueued_emails do
+      perform_enqueued_jobs(only: MandateJob)
+    end
+  end
+
   test "sends no email to someone who muted the conversation by then" do
     alice = create :user
     bob = create :user

@@ -5,8 +5,6 @@ import { useConversationRequest } from '@/hooks/conversations/use-conversation-r
 import { MarkdownEditor } from '../forum/composer/MarkdownEditor'
 import { MarkdownPreview } from '../forum/composer/MarkdownPreview'
 import { joinNames } from '@/utils/conversations/join-names'
-import { fetchJSON } from '@/utils/fetch-json'
-import { reportError } from '@/utils/forum/report-error'
 import type {
   ConversationSummary,
   ConversationUser,
@@ -29,18 +27,21 @@ export function NewConversationForm({
   copy,
   links,
   isAdmin,
+  conversations,
   onClose,
 }: {
   copy: ConversationsCopy
   links: ConversationsLinks
   isAdmin: boolean
+  // The viewer's conversations, to find one with the chosen people.
+  conversations: ConversationSummary[]
   onClose: () => void
 }): JSX.Element {
   const text = copy.newConversation
   const [people, setPeople] = useState<ConversationUser[]>([])
   const [query, setQuery] = useState('')
   const [content, setContent] = useState('')
-  const existing = useExistingConversation(people, query, links.existing)
+  const existing = useExistingConversation(people, query, conversations)
   const { isSending, error, send } = useConversationRequest(copy.error)
 
   const canStart = people.length > 0 && content.trim() !== '' && !isSending
@@ -128,12 +129,11 @@ export function NewConversationForm({
 }
 
 // The viewer's conversation with exactly the chosen people, no more and no
-// fewer, once they have stopped choosing for a moment. The server finds it,
-// because the page may not have loaded it into the list.
+// fewer, once they have stopped choosing for a moment.
 function useExistingConversation(
   people: ConversationUser[],
   query: string,
-  url: string
+  conversations: ConversationSummary[]
 ): ConversationSummary | null {
   const [existing, setExisting] = useState<ConversationSummary | null>(null)
 
@@ -142,27 +142,25 @@ function useExistingConversation(
     // Text in the search box means another name is on its way.
     if (people.length === 0 || query.trim() !== '') return
 
-    let isCurrent = true
-    const params = new URLSearchParams()
-    people.forEach((person) => params.append('handles[]', person.handle))
+    const key = handlesKey(people)
     const timer = setTimeout(() => {
-      fetchJSON<{ conversation: ConversationSummary | null }>(
-        `${url}?${params}`,
-        { method: 'GET' }
+      setExisting(
+        conversations.find(
+          (conversation) => handlesKey(conversation.people) === key
+        ) ?? null
       )
-        .then(({ conversation }) => {
-          if (isCurrent) setExisting(conversation)
-        })
-        .catch(reportError)
     }, EXISTING_DELAY)
-    return () => {
-      isCurrent = false
-      clearTimeout(timer)
-    }
-  }, [people, query, url])
+    return () => clearTimeout(timer)
+  }, [people, query, conversations])
 
   return existing
 }
+
+const handlesKey = (people: ConversationUser[]) =>
+  people
+    .map((person) => person.handle)
+    .sort()
+    .join(',')
 
 // Conversation::Start adds the message to the existing conversation, so this
 // says so, and offers to go there instead.

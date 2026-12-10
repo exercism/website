@@ -23,29 +23,10 @@ beforeEach(() => mockFetch.mockReset())
 const ids = (list: { conversations: ConversationSummary[] }) =>
   list.conversations.map(({ id }) => id)
 
-test('loads the next page after the last conversation', async () => {
-  mockFetch.mockResolvedValue({
-    conversations: [conversation(1, 8)],
-    meta: { hasMore: false },
-  })
-  const initial = [conversation(3, 10), conversation(2, 9)]
-  const { result } = renderHook(() =>
-    useConversationList(initial, true, '/api/c')
-  )
-
-  act(() => result.current.loadMore())
-
-  await waitFor(() => expect(ids(result.current)).toEqual([3, 2, 1]))
-  expect(mockFetch).toHaveBeenCalledWith('/api/c?after=2', { method: 'GET' })
-  expect(result.current.hasMore).toBe(false)
-})
-
 test('moves a conversation that changed to its place', async () => {
   mockFetch.mockResolvedValue({ conversation: conversation(2, 11) })
   const initial = [conversation(3, 10), conversation(2, 9)]
-  const { result } = renderHook(() =>
-    useConversationList(initial, false, '/api/c')
-  )
+  const { result } = renderHook(() => useConversationList(initial, '/api/c'))
 
   act(() => result.current.refresh(2))
 
@@ -56,9 +37,7 @@ test('moves a conversation that changed to its place', async () => {
 test('drops a conversation the viewer is no longer in', async () => {
   mockFetch.mockRejectedValue(new Response('{}', { status: 404 }))
   const initial = [conversation(3, 10), conversation(2, 9)]
-  const { result } = renderHook(() =>
-    useConversationList(initial, false, '/api/c')
-  )
+  const { result } = renderHook(() => useConversationList(initial, '/api/c'))
 
   act(() => result.current.refresh(3))
 
@@ -67,9 +46,7 @@ test('drops a conversation the viewer is no longer in', async () => {
 
 test('sets the unread count of one conversation', () => {
   const initial = [conversation(3, 10), conversation(2, 9)]
-  const { result } = renderHook(() =>
-    useConversationList(initial, false, '/api/c')
-  )
+  const { result } = renderHook(() => useConversationList(initial, '/api/c'))
 
   act(() => result.current.setUnreadCount(2, 4))
 

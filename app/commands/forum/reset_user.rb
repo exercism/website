@@ -58,7 +58,9 @@ class Forum::ResetUser
 
   def delete_personal_records!
     Forum::ThreadReading.where(user_id: user.id).delete_all
+    watched_thread_ids = Forum::ThreadWatch.where(user_id: user.id).pluck(:thread_id)
     Forum::ThreadWatch.where(user_id: user.id).delete_all
+    Forum::Thread::UpdateWatchersCount.(watched_thread_ids)
     Forum::CategoryWatch.where(user_id: user.id).delete_all
     # Destroying each draft destroys its references to uploaded images.
     Forum::Draft.where(user_id: user.id).destroy_all

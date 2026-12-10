@@ -72,7 +72,7 @@ class Forum::DiscourseImport::ImportTopicUsers
       map { |_, same| same.max_by { |row| row[:notification_changed_at] || Time.current } }
     return 0 if rows.empty?
 
-    execute(<<~SQL, rows, :watching, :notification_changed_at, :notification_changed_at)
+    changed = execute(<<~SQL, rows, :watching, :notification_changed_at, :notification_changed_at)
       INSERT INTO forum_thread_watches (user_id, thread_id, watching, created_at, updated_at)
       SELECT r.user_id, t.id, r.value, r.created_at, r.updated_at
       FROM #{rows_sql('boolean')} AS r(user_id, thread_id, value, created_at, updated_at)
@@ -82,6 +82,8 @@ class Forum::DiscourseImport::ImportTopicUsers
       WHERE forum_thread_watches.watching <> EXCLUDED.watching
         AND forum_thread_watches.updated_at < EXCLUDED.updated_at
     SQL
+    Forum::Thread::UpdateWatchersCount.(rows.pluck(:topic_id)) if changed.positive?
+    changed
   end
 
   # Runs one of the statements above with the rows as five arrays, and

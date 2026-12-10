@@ -127,6 +127,8 @@ class Forum::ResetUserTest < ActiveSupport::TestCase
     refute Forum::ThreadReading.where(user_id: @user.id).exists?
     assert Forum::ThreadReading.where(user_id: @other.id).exists?
     refute Forum::ThreadWatch.where(user_id: @user.id).exists?
+    assert_equal 1, @own_thread.watchers_count
+    assert_equal 1, @others_thread.watchers_count
     assert_equal [@other.id], Forum::CategoryWatch.pluck(:user_id)
     refute Forum::Draft.where(user_id: @user.id).exists?
     refute UploadedImage::Reference.where(referencer: @draft).exists?

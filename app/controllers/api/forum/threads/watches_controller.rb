@@ -4,11 +4,11 @@ class API::Forum::Threads::WatchesController < API::Forum::BaseController
 
   def create
     ::Forum::Thread::Watch.(@thread, current_user)
-    render json: { is_watching: true, watchers_count: @thread.watchers_count }
+    render json: { is_watching: true, watchers_count: @thread.reload.watchers_count }
   end
 
   def destroy
     ::Forum::Thread::Unwatch.(@thread, current_user)
-    render json: { is_watching: false, watchers_count: @thread.watchers_count }
+    render json: { is_watching: false, watchers_count: @thread.reload.watchers_count }
   end
 end

@@ -366,3 +366,7 @@ The forum's PRs are merged into this branch. Each one adds what needs checking b
 - Choose a track, or tick a choice such as "Started" in the Filter dropdown (`components/forum/threads/ThreadFilterMenu.tsx`): the tabs' counts change to follow the filter, and the cards' counts stay the same.
 - Put a member who started a thread into purgatory from `/moderation` (`pages/Moderation/`), then, signed in as another member, check that their newer threads are missing from `/forum` and its counts. Flag the opening post of another thread: it leaves the list for everyone but its author and moderators. Reply to it as a third member, and it comes back.
 - On the lists and on `/forum/search?q=ruby` (`pages/Forum/Search/Index.tsx`), the People column (`components/forum/threads/ThreadRow.tsx`) and each row's author and last poster show the right avatars and link to the same profiles as before.
+
+## Watchers count
+
+- Open a thread (`pages/Forum/Threads/Show.tsx`) and note the "N watching" number in the header (`components/forum/thread/ThreadNumbers.tsx`). Toggle the eye button (`components/forum/thread/ThreadWatchToggle.tsx`) on and off: the number goes up by one and back down, and stays right after a reload. Muting a thread you were watching also takes one off. The number is now stored on the thread (`watchers_count`) in place of counted on each view.

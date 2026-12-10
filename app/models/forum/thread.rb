@@ -191,9 +191,6 @@ class Forum::Thread < ApplicationRecord
 
   def resolved? = resolution_post_id.present?
 
-  # Only a thread's own page shows this, so it is counted when asked for.
-  def watchers_count = watches.watching.count
-
   # The users in the threads' rows, keyed by id, in one query: each thread's
   # People column, and its starter and last poster, which it sets on threads
   # that haven't loaded them.

@@ -84,6 +84,13 @@ export const TestRunSummaryContainer = ({
   }, [handleQueued, testRun.status, testRun.submissionUuid])
 
   useEffect(() => {
+    // The faux submission only exists in the browser, to show "Running tests"
+    // until the real submission is created, so the server has nothing to stream.
+    if (testRun.submissionUuid === 'faux-submission') {
+      channel.current = undefined
+      return
+    }
+
     channel.current = new TestRunChannel(testRun, (updatedTestRun: TestRun) => {
       if (testRun.status !== TestRunStatus.QUEUED) {
         return

@@ -16,4 +16,13 @@ class MentorRequestChannelTest < ActionCable::Channel::TestCase
       MentorRequestChannel.broadcast!(request)
     end
   end
+
+  test "rejects an unknown mentor request" do
+    stub_connection(current_user: create(:user))
+
+    subscribe uuid: "unknown"
+
+    assert subscription.rejected?
+    assert_no_streams
+  end
 end

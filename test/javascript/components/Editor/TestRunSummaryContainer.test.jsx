@@ -7,6 +7,13 @@ import {
   TestRunStatus,
   TestStatus,
 } from '../../../../app/javascript/components/editor/types'
+import { TestRunChannel } from '../../../../app/javascript/channels/testRunChannel'
+
+jest.mock('../../../../app/javascript/channels/testRunChannel')
+
+beforeEach(() => {
+  TestRunChannel.mockClear()
+})
 
 test('hides cancel button if test run has resolved', async () => {
   render(
@@ -98,4 +105,47 @@ test('shows test failures', async () => {
   )
 
   expect(screen.getByText('Unable to run tests')).toBeInTheDocument()
+})
+
+test('subscribes to the test run of a real submission', async () => {
+  render(
+    <TestRunSummaryContainer
+      onUpdate={jest.fn()}
+      timeout={60000}
+      testRunner={{ averageTestDuration: 3 }}
+      testRun={{
+        id: null,
+        submissionUuid: '123',
+        status: TestRunStatus.QUEUED,
+        tests: [],
+        links: {
+          self: 'https://exercism.test/test_run',
+        },
+      }}
+    />
+  )
+
+  expect(TestRunChannel).toHaveBeenCalledTimes(1)
+  expect(TestRunChannel.mock.calls[0][0].submissionUuid).toBe('123')
+})
+
+test('does not subscribe for the faux submission', async () => {
+  render(
+    <TestRunSummaryContainer
+      onUpdate={jest.fn()}
+      timeout={60000}
+      testRunner={{ averageTestDuration: 3 }}
+      testRun={{
+        id: null,
+        submissionUuid: 'faux-submission',
+        status: TestRunStatus.QUEUED,
+        tests: [],
+        links: {
+          self: '',
+        },
+      }}
+    />
+  )
+
+  expect(TestRunChannel).not.toHaveBeenCalled()
 })

@@ -1,6 +1,7 @@
 class SolutionChannel < ApplicationCable::Channel
   def subscribed
-    solution = Solution.find_by!(uuid: params[:uuid])
+    solution = Solution.find_by(uuid: params[:uuid])
+    return reject unless solution
 
     # The student's iterations page uses this channel to update iterations as they are processed.
     unless solution.viewable_by?(current_user)

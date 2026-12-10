@@ -1,6 +1,7 @@
 class SolutionWithLatestIterationChannel < ApplicationCable::Channel
   def subscribed
-    solution = Solution.find_by!(uuid: params[:uuid])
+    solution = Solution.find_by(uuid: params[:uuid])
+    return reject unless solution
 
     # The editor's feedback modal and the mentoring session (for both the student and the mentor)
     # use this channel to show the latest iteration.

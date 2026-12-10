@@ -11,4 +11,13 @@ class IterationChannelTest < ActionCable::Channel::TestCase
     assert subscription.rejected?
     assert_no_streams
   end
+
+  test "rejects an unknown iteration" do
+    stub_connection(current_user: create(:user))
+
+    subscribe uuid: "unknown"
+
+    assert subscription.rejected?
+    assert_no_streams
+  end
 end

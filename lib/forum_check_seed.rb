@@ -356,16 +356,23 @@ class ForumCheckSeed
 
   def deletion_threads!
     replies = thread!(900_022, "Deleted replies", by: "alice", category: "programming",
-      body: "Two replies here were deleted.",
+      body: "Posts 2 and 4 were deleted, so the numbers jump from 1 to 3 and from 3 to 5.",
       replies: [["bob", "bob deleted this reply himself."], ["dem4ron", "A reply that wasn't deleted."],
-                ["erikSchierboom", "A moderator deleted this reply."]])
-    Forum::Post::Delete.(post(replies, 2))
-    Forum::Post::Delete.(post(replies, 4))
+                ["erikSchierboom", "A moderator deleted this reply."], ["check-student", "check-student's reply, to delete."]])
+    reply!(replies, "bob", "A reply to check-student's reply.", reply_to: post(replies, 5))
+    reply!(replies, "alice", "A reply to post 3.", reply_to: post(replies, 3))
+    backdate!(replies, 900_022)
+    Forum::Post::Delete.(post(replies, 2), actor: user("bob"))
+    Forum::Post::Delete.(post(replies, 4), actor: moderator)
 
-    deleted = thread!(900_023, "Deleted thread", by: "check-student", category: "programming",
-      body: "A moderator deleted this thread.",
-      replies: [["bob", "A reply in the deleted thread."]])
-    Forum::Thread::Delete.(deleted)
+    thread!(900_023, "Thread for a moderator to delete", by: "check-student", category: "programming",
+      body: "A moderator can delete this thread from their box beside it.",
+      replies: [["bob", "A reply that goes with the thread."]])
+
+    cleared = thread!(900_047, "Opening post deleted by its author", by: "check-student", category: "support/questions",
+      body: "check-student deleted this opening post after bob replied, so the thread stays.",
+      replies: [["bob", "bob's reply, which keeps the thread."], ["check-student", "check-student's own reply."]])
+    Forum::Post::Delete.(post(cleared, 1), actor: user("check-student"))
   end
 
   def moving_threads!
@@ -385,7 +392,7 @@ class ForumCheckSeed
       replies: [["alice", "A normal reply."], ["dem4ron", "A deleted reply."],
                 ["check-flagged-author", "A flagged reply."], ["erikSchierboom", "The answer, with a like and an edit."],
                 ["alice", "Another normal reply."]])
-    Forum::Post::Delete.(post(practice, 3))
+    Forum::Post::Delete.(post(practice, 3), actor: user("dem4ron"))
     report!(post(practice, 4))
     edit!(post(practice, 5), "erikSchierboom", "The answer, with a like and an edit (this is the edit).")
     Forum::Post::Like.(post(practice, 5), user("bob"))
@@ -425,9 +432,14 @@ class ForumCheckSeed
     flagged_thread!(900_036, "Flagged reply whose author to disable", author: "check-author-to-disable")
 
     opener = thread!(900_037, "Flagged opening post", by: "check-flagged-opener", category: "programming",
-      body: "Someone flagged this opening post, so the thread is in nobody's lists but its author's and moderators'.",
-      replies: [["bob", "A reply."]])
+      body: "Someone flagged this opening post and nobody else has replied, " \
+            "so the thread is in nobody's lists but its author's and moderators'.")
     report!(post(opener, 1))
+
+    answered = thread!(900_048, "Flagged opening post with a reply", by: "check-flagged-opener", category: "programming",
+      body: "Someone flagged this opening post, but bob has replied, so the thread is listed for everyone.",
+      replies: [["bob", "A reply that keeps the thread listed."]])
+    report!(post(answered, 1))
 
     reported = thread!(900_038, "Reported post by a trusted author", by: "bob", category: "programming",
       body: "check-student reported the reply below. Its author is trusted, so it stays visible while a moderator checks it.",
@@ -480,8 +492,10 @@ class ForumCheckSeed
 
   def disabled_threads!
     thread!(900_045, "Thread by a disabled author", by: "check-disabled-author", category: "programming",
-      body: "A moderator disabled the author of this thread.",
+      body: "A moderator disabled the author of this thread, and bob has replied, so the thread stays visible.",
       replies: [["bob", "A reply from bob."]])
+    thread!(900_049, "Thread by a disabled author with no replies", by: "check-disabled-author", category: "programming",
+      body: "A moderator disabled the author of this thread, and nobody else has replied, so only moderators see it.")
     thread!(900_046, "Reply by a disabled author", by: "bob", category: "programming",
       body: "A moderator disabled the author of the reply below.",
       replies: [["check-disabled-author", "A reply by an author who is now disabled."], ["alice", "A normal reply."]])

@@ -30,14 +30,14 @@ This is a list of things to check by hand in the forum and in private messages. 
 | `check-waiting-for-jev`      | Untrusted. Their posts are waiting for Jev, so others don't see them.                 |
 | `check-maturing-author`      | An Insider, so maturing. Their posts show while Jev checks them.                      |
 | `check-flagged-author`       | Maturing. Someone flagged three of their replies.                                     |
-| `check-flagged-opener`       | Maturing. Someone flagged their thread's opening post.                                |
+| `check-flagged-opener`       | Maturing. Someone flagged the opening posts of their two threads.                     |
 | `check-author-to-disable`    | Maturing, with a flagged reply. For trying Disable user.                              |
 | `check-trusted-author`       | Trusted. `check-student` reported their reply.                                        |
 | `check-approved-author`      | Maturing. A moderator approved their flagged reply.                                   |
 | `check-rejected-author`      | Maturing. A moderator rejected their flagged reply.                                   |
 | `check-purgatory-author`     | In purgatory, with posts from before and a thread from after.                         |
 | `check-purgatory-to-approve` | In purgatory. For trying Approve on an author in purgatory.                           |
-| `check-disabled-author`      | Disabled by a moderator. Can't sign in.                                               |
+| `check-disabled-author`      | Disabled by a moderator, with a thread and a reply. Can't sign in.                    |
 | `check-pm-maintainer`        | A maintainer, so they can start conversations. Most messages checks are as them.      |
 | `check-pm-student`           | A student, in one conversation that iHiD started.                                     |
 
@@ -93,92 +93,102 @@ All of these are as `check-student`, who has read every thread apart from two.
 
 21. **Category you watch.** Open `/forum/support`. The eye button after the title is on. Choose Account from the area dropdown (`/forum/support/account`): its button is on and locked, with the tooltip "You're watching every area of Bugs, problems and questions". On `/forum` there is no button.
 
-22. **Your thread with no replies.** Open `/forum/t/check-your-thread-with-no-replies/900020`. The opening post has Delete. Delete it and confirm: you land on `/forum/support/questions` and the thread isn't listed. Its URL is now a 404 for you. Reseed afterwards.
+22. **Your thread with no replies.** Open `/forum/t/check-your-thread-with-no-replies/900020` and click Delete on the opening post. A dialog asks "Delete this thread?" and says it can't be undone. Cancel, and nothing changes. Confirm: you land on `/forum/support/questions` with a "Thread deleted." toast, and the thread isn't listed. Its URL is now a 404 for everyone, moderators included. Reseed afterwards.
 
-23. **Your thread with replies.** Open `/forum/t/check-your-thread-with-replies/900021`. The opening post has Edit and no Delete, because bob has replied.
+23. **Your thread with replies.** Open `/forum/t/check-your-thread-with-replies/900021` and click Delete on the opening post. bob has replied, so the dialog says the thread and its replies will stay and your post will say "This post has been deleted". Confirm: a "Post deleted." toast shows, and the opening post becomes "This post has been deleted" with bob's reply still below it, for you, for `check-new-student` and for `check-moderator`. Reseed afterwards.
 
-24. **Filter counts.** Open `/forum/programming` and open the Filter dropdown. Each choice shows a number after a moment. Tick "Started by me" and the list's length matches the number it showed. Signed out, the choices have no numbers.
+24. **A moderator deleting someone's opening post.** As `check-moderator`, open `/forum/t/check-your-thread-with-replies/900021` and click Delete on the opening post. The dialog says "Delete this thread?", that all of its replies will be deleted too, and its button says "Delete thread and replies". Confirm: you land on `/forum/support/questions` with "Thread deleted.". Reseed afterwards.
+
+25. **Filter counts.** Open `/forum/programming` and open the Filter dropdown. Each choice shows a number after a moment. Tick "Started by me" and the list's length matches the number it showed. Signed out, the choices have no numbers.
 
 ## Deleting
 
-25. **Deleted replies.** As `check-student`, open `/forum/t/check-deleted-replies/900022`. Posts 2 and 4 are placeholders that say "Post deleted. This post was deleted by its author.", with no content, author, likes or actions. As `check-moderator`, both show what they said, marked as deleted.
+Deleting removes a post or thread for good, for everyone, moderators included, and each delete asks first in a dialog.
 
-26. **Deleted thread.** As `check-student` (its author), `/forum/t/check-deleted-thread/900023` is a 404, and it isn't in any list or search. As `check-moderator`, the thread opens with the bar "This thread was deleted by a moderator. Only moderators can see it." and a Restore thread button, and nobody can reply. Restore only changes the page for now, so a reload shows it deleted again.
+26. **Deleted replies.** As `check-student`, open `/forum/t/check-deleted-replies/900022`. Posts 2 and 4 are gone, with no placeholder, so the numbers go 1, 3, 5, 6, 7. `check-moderator` sees exactly the same. Post 7 says it replies to post 3. `/forum/t/check-deleted-replies/900022/2` opens the thread and scrolls to post 3. Now delete your own reply (post 5): the dialog says "This will remove the post from the thread. It cannot be undone." Confirm: the reply leaves the page, a "Post deleted." toast shows, and post 6 no longer says it replies to anyone. Reload: it is still gone, and the reply count in the glance box went down. Reply: your new post is number 8, never 5 or 7. Reseed afterwards.
+
+27. **Delete thread from the moderators' box.** As `check-moderator`, open `/forum/t/check-thread-for-a-moderator-to-delete/900023` and click Delete thread at the bottom of the moderators' box. The dialog says the whole thread will be deleted with all its replies. Cancel, and nothing changes. Confirm: you land on `/forum/programming` with "Thread deleted.", and the thread's URL is a 404 for everyone, you included. Reseed afterwards.
+
+28. **Opening post deleted by its author.** Open `/forum/t/check-opening-post-deleted-by-its-author/900047` as `check-student` (its author), as `check-new-student`, signed out and as `check-moderator`. Everyone sees "This post has been deleted" in place of the opening post, with no Edit, Like, Quote, Reply or Flag on it, and the two replies as normal. The thread's row on `/forum/support/questions` says 2 replies. Then, as `check-moderator`, delete bob's reply: only the author's own reply is left, so the whole thread goes, and you land on the category with "Thread deleted.". Reseed afterwards.
 
 ## Moving posts
 
-27. **Posts moved out.** Open `/forum/t/check-posts-moved-out-of-this-thread/900024`. It has posts 1, 2 and 5, with a gap where 3 and 4 were. Its row on `/forum/programming` says 2 replies, with bob as the last poster. `/forum/t/check-posts-moved-out-of-this-thread/900024/3` opens this page.
+29. **Posts moved out.** Open `/forum/t/check-posts-moved-out-of-this-thread/900024`. It has posts 1, 2 and 5, with a gap where 3 and 4 were. Its row on `/forum/programming` says 2 replies, with bob as the last poster. `/forum/t/check-posts-moved-out-of-this-thread/900024/3` opens this page.
 
-28. **Posts moved in.** Open `/forum/t/check-posts-moved-into-a-new-thread/900025` in Off-topic. dem4ron's post is the opening post and dem4ron is the thread's author. It kept its like and its edit history.
+30. **Posts moved in.** Open `/forum/t/check-posts-moved-into-a-new-thread/900025` in Off-topic. dem4ron's post is the opening post and dem4ron is the thread's author. It kept its like and its edit history.
 
-29. **Moving posts yourself.** As `check-moderator`, open `/forum/t/check-move-posts-yourself/900026` and click Move posts in the moderators' box. The opening post says it can't move, and the deleted reply (3) and the flagged reply (4) have no checkbox. Choose posts 2 and 5 (the answer, with a like and an edit) and move them to an existing thread, such as "Check: Likes". The browser opens that thread at the moved posts, which kept their like and edit history. Back in this thread, it shows as unsolved. Reseed afterwards.
+31. **Moving posts yourself.** As `check-moderator`, open `/forum/t/check-move-posts-yourself/900026` and click Move posts in the moderators' box. The opening post says it can't move, and the flagged reply (4) has no checkbox. There is no post 3, because it was deleted. Choose posts 2 and 6 and the answer (5, with a like and an edit), and move them to an existing thread, such as "Check: Likes". The browser opens that thread at the moved posts, which kept their like and edit history. Back in this thread, it shows as unsolved. Reseed afterwards.
 
-30. **The moderators' box.** As `check-moderator`, open `/forum/t/check-moderator-switches-and-dropdowns/900027`. The box below the glance box has Category, Track (Ruby, shown straight away) and Exercise (Two Fer), and the Locked and Pinned switches. Flip each switch: only that control waits, nothing else greys out, and the thread's tags change. Change the track: the exercise clears. Reseed afterwards.
+32. **The moderators' box.** As `check-moderator`, open `/forum/t/check-moderator-switches-and-dropdowns/900027`. The box below the glance box has Category, Track (Ruby, shown straight away) and Exercise (Two Fer), and the Locked and Pinned switches. Flip each switch: only that control waits, nothing else greys out, and the thread's tags change. Change the track: the exercise clears. Reseed afterwards.
 
 ## Who can see what
 
-31. **Bootcamp.** `/forum/t/check-bootcamp-thread/900028` opens for `check-bootcamper` and `check-moderator`, and is a 404 for `check-student` and signed out. On `/forum`, the bootcamper sees it in All threads with a Bootcamp label and a Bootcamp card. `check-student` has neither, and finds nothing searching "Bootcamp thread".
+33. **Bootcamp.** `/forum/t/check-bootcamp-thread/900028` opens for `check-bootcamper` and `check-moderator`, and is a 404 for `check-student` and signed out. On `/forum`, the bootcamper sees it in All threads with a Bootcamp label and a Bootcamp card. `check-student` has neither, and finds nothing searching "Bootcamp thread".
 
-32. **Moderators' area.** `/forum/t/check-moderators-thread/900029` opens for `check-moderator` and iHiD, and is a 404 for `check-maintainer-admin`, `check-maintainer` and `check-student`. On `/forum/building-exercism`, `check-moderator` has Moderators in the area dropdown and not Maintainer admins.
+34. **Moderators' area.** `/forum/t/check-moderators-thread/900029` opens for `check-moderator` and iHiD, and is a 404 for `check-maintainer-admin`, `check-maintainer` and `check-student`. On `/forum/building-exercism`, `check-moderator` has Moderators in the area dropdown and not Maintainer admins.
 
-33. **Maintainer admins' area.** `/forum/t/check-maintainer-admins-thread/900030` opens for `check-maintainer-admin` and iHiD, and is a 404 for `check-moderator`, `check-maintainer` and `check-student`. As `check-maintainer`, Building Exercism offers neither area. As iHiD, it offers both, and All threads lists both threads.
+35. **Maintainer admins' area.** `/forum/t/check-maintainer-admins-thread/900030` opens for `check-maintainer-admin` and iHiD, and is a 404 for `check-moderator`, `check-maintainer` and `check-student`. As `check-maintainer`, Building Exercism offers neither area. As iHiD, it offers both, and All threads lists both threads.
 
 ## Flagging
 
-34. **Flag buttons.** As `check-student`, open `/forum/t/check-flag-someone-s-post/900031`. alice's post and the maturing author's reply have a Flag button, and your own reply doesn't. As `check-new-student`, no post has one. Signed out, Flag takes you to sign in.
+36. **Flag buttons.** As `check-student`, open `/forum/t/check-flag-someone-s-post/900031`. alice's post and the maturing author's reply have a Flag button, and your own reply doesn't. As `check-new-student`, no post has one. Signed out, Flag takes you to sign in.
 
-35. **Flagging a post.** Still as `check-student` on the same thread, flag the maturing author's reply. "Something else" needs more text before Flag post works. Send it: the reply becomes "Post hidden. This post has been hidden while it gets checked by moderators." It stays hidden after a reload, signed out and for `check-new-student`. Reseed afterwards.
+37. **Flagging a post.** Still as `check-student` on the same thread, flag the maturing author's reply. "Something else" needs more text before Flag post works. Send it: the reply becomes "Post hidden. This post has been hidden while it gets checked by moderators." It stays hidden after a reload, signed out and for `check-new-student`. Reseed afterwards.
 
 ## Moderation states
 
-36. **Thread waiting for Jev.** `/forum/t/check-thread-waiting-for-jev/900032` is a 404 for `check-student` and signed out, and isn't in All threads, Programming's count or search. As `check-waiting-for-jev`, it opens with "Only you and the moderators can see this post until it has been checked.", with no Like, Reply or Flag. As `check-moderator`, it opens with "Only its author and the moderators can see this post until it has been checked."
+38. **Thread waiting for Jev.** `/forum/t/check-thread-waiting-for-jev/900032` is a 404 for `check-student` and signed out, and isn't in All threads, Programming's count or search. As `check-waiting-for-jev`, it opens with "Only you and the moderators can see this post until it has been checked.", with no Like, Reply or Flag. As `check-moderator`, it opens with "Only its author and the moderators can see this post until it has been checked."
 
-37. **Replies waiting for Jev.** As `check-student`, open `/forum/t/check-replies-waiting-for-jev/900033`. You see the opening post and the maturing author's reply (3), and the untrusted author's reply (2) is missing. The thread's row on `/forum/programming` still says 2 replies, with the maturing author as the last poster. As `check-waiting-for-jev`, reply 2 shows with the awaiting-check note. As `check-moderator`, both replies show.
+39. **Replies waiting for Jev.** As `check-student`, open `/forum/t/check-replies-waiting-for-jev/900033`. You see the opening post and the maturing author's reply (3), and the untrusted author's reply (2) is missing. The thread's row on `/forum/programming` still says 2 replies, with the maturing author as the last poster. As `check-waiting-for-jev`, reply 2 shows with the awaiting-check note. As `check-moderator`, both replies show.
 
-38. **Flagged reply, approve.** As `check-student`, open `/forum/t/check-flagged-reply-to-approve/900034`. Reply 2 is "Post hidden. This post has been hidden while it gets checked by moderators." As `check-flagged-author`, it shows with "This post has been flagged. Our moderators will check it shortly. It is hidden until then." and no Edit. As `check-moderator`, it shows with "This post needs checking" and Approve, Delete and Disable user. Click Approve, and `check-student` sees it as normal after a reload.
+40. **Flagged reply, approve.** As `check-student`, open `/forum/t/check-flagged-reply-to-approve/900034`. Reply 2 is "Post hidden. This post has been hidden while it gets checked by moderators." As `check-flagged-author`, it shows with "This post has been flagged. Our moderators will check it shortly. It is hidden until then." and no Edit. As `check-moderator`, it shows with "This post needs checking" and Approve, Delete and Disable user. Click Approve, and `check-student` sees it as normal after a reload.
 
-39. **Flagged reply, delete.** As `check-moderator`, open `/forum/t/check-flagged-reply-to-delete/900035` and click Delete on reply 2. Cancel, and nothing changes. Click it again and confirm: it shows as deleted, and it has gone from `/moderation/review/posts`.
+41. **Flagged reply, delete.** As `check-moderator`, open `/forum/t/check-flagged-reply-to-delete/900035` and click Delete on reply 2. A dialog asks first. Cancel, and nothing changes. Click it again and confirm: the reply leaves the page with a "Post deleted." toast, and it has gone from `/moderation/review/posts`.
 
-40. **Flagged reply, disable its author.** As `check-moderator`, open `/forum/t/check-flagged-reply-whose-author-to-disable/900036` and click Disable user on reply 2. Cancel, and nothing changes. Confirm: `check-author-to-disable` is listed as disabled on `/moderation/users`, and `check-student` sees the reply as deleted. Enable them again on `/moderation/users`, and the reply is back with its buttons.
+42. **Flagged reply, disable its author.** As `check-moderator`, open `/forum/t/check-flagged-reply-whose-author-to-disable/900036` and click Disable user on reply 2. A dialog names `check-author-to-disable`. Cancel, and nothing changes. Confirm: they are listed as disabled on `/moderation/users`, and `check-student` no longer sees the reply at all. Enable them again on `/moderation/users`, and the reply is back with its buttons.
 
-41. **Flagged opening post.** "Check: Flagged opening post" isn't in `check-student`'s or a signed-out visitor's lists or search, but `/forum/t/check-flagged-opening-post/900037` opens, with the opening post hidden while it gets checked. As `check-moderator`, the opening post has "This post needs checking" and the three buttons.
+43. **Flagged opening post.** Nobody else has replied, so "Check: Flagged opening post" isn't in `check-student`'s or a signed-out visitor's lists or search. Its URL `/forum/t/check-flagged-opening-post/900037` still opens, with the opening post as "Post hidden. This post has been hidden while it gets checked by moderators." As `check-moderator`, the opening post has "This post needs checking" and the three buttons. Click Delete: the dialog says the whole thread will be deleted. Confirm, and you land on the category. Reseed afterwards.
 
-42. **Reported post by a trusted author.** As `check-student`, open `/forum/t/check-reported-post-by-a-trusted-author/900038`. The reply shows as normal, with your Flag button red. Signed out it shows as normal too. As `check-moderator`, it has "This post needs checking" and the three buttons, and you can still like, quote, reply to it and mark it as the answer. Click Approve: the banner goes, and it leaves `/moderation/review/posts`.
+44. **Flagged opening post with a reply.** bob has replied, so "Check: Flagged opening post with a reply" is listed for `check-student` and signed out, with no author in its row. Open `/forum/t/check-flagged-opening-post-with-a-reply/900048`: the opening post is "Post hidden" and bob's reply shows as normal. As `check-flagged-opener`, delete your opening post: the dialog says the thread and its replies will stay. Confirm: everyone sees "This post has been deleted" in its place, and the thread stays listed. Reseed afterwards.
 
-43. **Approved post.** As `check-student`, open `/forum/t/check-approved-post/900039`. The reply shows as normal with your Flag button red. As `check-moderator` it has no banner.
+45. **Reported post by a trusted author.** As `check-student`, open `/forum/t/check-reported-post-by-a-trusted-author/900038`. The reply shows as normal, with your Flag button red. Signed out it shows as normal too. As `check-moderator`, it has "This post needs checking" and the three buttons, and you can still like, quote, reply to it and mark it as the answer. Click Approve: the banner goes, and it leaves `/moderation/review/posts`.
 
-44. **Rejected post.** Open `/forum/t/check-rejected-post/900040`. Reply 2 is "Post deleted". The thread's row on `/forum/programming` says 0 replies, with bob as the last poster.
+46. **Approved post.** As `check-student`, open `/forum/t/check-approved-post/900039`. The reply shows as normal with your Flag button red. As `check-moderator` it has no banner.
 
-45. **Started before purgatory.** As `check-student`, find "Check: Started before its author went into purgatory" on `/forum/programming`: its row shows no author. Open `/forum/t/check-started-before-its-author-went-into-purgatory/900041`: the opening post and post 3 are "Post hidden", and bob's reply shows. As `check-purgatory-author`, both of your posts show with "This post has been flagged. Our moderators will check it shortly. It is hidden until then." As `check-moderator`, they have "This post needs checking" and the three buttons.
+47. **Rejected post.** Open `/forum/t/check-rejected-post/900040` as `check-student` and as `check-moderator`. A moderator rejected reply 2, which deleted it, so both see only the opening post. The thread's row on `/forum/programming` says 0 replies, with bob as the last poster.
 
-46. **Started after purgatory.** `/forum/t/check-started-after-its-author-went-into-purgatory/900042` is a 404 for `check-student` and signed out, and isn't in their lists. It opens for `check-purgatory-author` and `check-moderator`.
+48. **Started before purgatory.** As `check-student`, find "Check: Started before its author went into purgatory" on `/forum/programming`: its row shows no author. Open `/forum/t/check-started-before-its-author-went-into-purgatory/900041`: the opening post and post 3 are "Post hidden", and bob's reply shows. As `check-purgatory-author`, both of your posts show with "This post has been flagged. Our moderators will check it shortly. It is hidden until then." As `check-moderator`, they have "This post needs checking" and the three buttons.
 
-47. **Reply by an author in purgatory.** As `check-student`, open `/forum/t/check-reply-by-an-author-in-purgatory/900043`. Reply 2 is "Post hidden" and alice's reply 3 shows. As `check-moderator`, click Delete on reply 2 and confirm: it shows as deleted, and `check-purgatory-author` is still listed on `/moderation/review/users`.
+49. **Started after purgatory.** `/forum/t/check-started-after-its-author-went-into-purgatory/900042` is a 404 for `check-student` and signed out, and isn't in their lists. It opens for `check-purgatory-author` and `check-moderator`.
 
-48. **Approving an author in purgatory.** As `check-moderator`, open `/forum/t/check-author-in-purgatory-to-approve/900044` and click Approve on the opening post. The confirmation names `check-purgatory-to-approve`. Confirm: `check-student` now sees the opening post, and the author has gone from `/moderation/review/users`.
+50. **Reply by an author in purgatory.** As `check-student`, open `/forum/t/check-reply-by-an-author-in-purgatory/900043`. Reply 2 is "Post hidden" and alice's reply 3 shows. As `check-moderator`, click Delete on reply 2. A dialog asks first. Confirm: the reply leaves the page, and `check-purgatory-author` is still listed on `/moderation/review/users`.
 
-49. **Thread by a disabled author.** `/forum/t/check-thread-by-a-disabled-author/900045` is a 404 for `check-student` and signed out. As `check-moderator`, it opens, with "Its author is disabled, so others see this post as deleted." on the opening post.
+51. **Approving an author in purgatory.** As `check-moderator`, open `/forum/t/check-author-in-purgatory-to-approve/900044` and click Approve on the opening post. A dialog (not a browser prompt) names `check-purgatory-to-approve`. Confirm: `check-student` now sees the opening post, and the author has gone from `/moderation/review/users`.
 
-50. **Reply by a disabled author.** As `check-student`, open `/forum/t/check-reply-by-a-disabled-author/900046`. Reply 2 is "Post deleted", and the thread's row on `/forum/programming` says 1 reply, with alice as the last poster. Signing in as `check-disabled-author` fails.
+52. **Thread by a disabled author.** bob has replied, so `/forum/t/check-thread-by-a-disabled-author/900045` opens for `check-student` and signed out, and is in their lists. The opening post says "This post has been deleted" and bob's reply shows as normal. As `check-moderator`, the opening post shows with "Its author is disabled, so others see this post as deleted."
 
-51. **The moderation pages.** As `check-moderator`, open `/moderation/review/posts`. It lists the open items as "Forum post", each with its thread's title, the text, the reason, who flagged it and a link that opens the post in its thread: the flagged replies in 900026, 900034, 900035 and 900036, the flagged opening post in 900037 and the reported reply in 900038. `/moderation/review/users` lists `check-purgatory-author` and `check-purgatory-to-approve`. `/moderation/users` lists `check-disabled-author` as disabled.
+53. **Thread by a disabled author with no replies.** `/forum/t/check-thread-by-a-disabled-author-with-no-replies/900049` is a 404 for `check-student` and signed out, and isn't in their lists or search. It opens for `check-moderator`.
+
+54. **Reply by a disabled author.** As `check-student`, open `/forum/t/check-reply-by-a-disabled-author/900046`. Reply 2 doesn't show at all, and alice's reply 3 does. The thread's row on `/forum/programming` says 1 reply, with alice as the last poster, and the thread isn't unread. As `check-moderator`, reply 2 shows with "Its author is disabled, so others see this post as deleted." Signing in as `check-disabled-author` fails.
+
+55. **The moderation pages.** As `check-moderator`, open `/moderation/review/posts`. It lists the open items as "Forum post", each with its thread's title, the text, the reason, who flagged it and a link that opens the post in its thread: the flagged replies in 900026, 900034, 900035 and 900036, the flagged opening posts in 900037 and 900048, and the reported reply in 900038. Press Reject Post on one: a dialog says what rejecting will do (the reply is deleted, or for an opening post the whole thread and its replies). `/moderation/review/users` lists `check-purgatory-author` and `check-purgatory-to-approve`. `/moderation/users` lists `check-disabled-author` as disabled.
 
 ## Private messages
 
-52. **Unread conversation.** As `check-pm-maintainer`, open the profile menu: Messages says 2, and its tooltip says "Unread conversations". Open `/messages`: the conversation with `check-pm-unread-sender` shows 3 unread. Open `/messages/900001`: it opens on the "New messages" marker above the last three messages. Wait two seconds with them on screen, and the menu count drops to 1 without a reload.
+56. **Unread conversation.** As `check-pm-maintainer`, open the profile menu: Messages says 2, and its tooltip says "Unread conversations". Open `/messages`: the conversation with `check-pm-unread-sender` shows 3 unread. Open `/messages/900001`: it opens on the "New messages" marker above the last three messages. Wait two seconds with them on screen, and the menu count drops to 1 without a reload.
 
-53. **Read conversation.** `/messages/900002` (with `check-pm-read-sender`) shows no unread count in the list and no "New messages" marker.
+57. **Read conversation.** `/messages/900002` (with `check-pm-read-sender`) shows no unread count in the list and no "New messages" marker.
 
-54. **Muted conversation.** In `/messages`, the conversation with `check-pm-muted-sender` shows a grey message count, not an unread count, and doesn't count in the menu. Open `/messages/900003` and unmute it: the menu count goes up by one. Mute it again.
+58. **Muted conversation.** In `/messages`, the conversation with `check-pm-muted-sender` shows a grey message count, not an unread count, and doesn't count in the menu. Open `/messages/900003` and unmute it: the menu count goes up by one. Mute it again.
 
-55. **Long conversation.** Open `/messages/900004` (60 messages with `check-pm-long-sender`). It opens on the "New messages" marker after message 30. Without scrolling, wait a few seconds and reload: the marker has moved down to the first message you hadn't scrolled to. Scroll to the bottom and wait two seconds: the conversation's unread count goes.
+59. **Long conversation.** Open `/messages/900004` (60 messages with `check-pm-long-sender`). It opens on the "New messages" marker after message 30. Without scrolling, wait a few seconds and reload: the marker has moved down to the first message you hadn't scrolled to. Scroll to the bottom and wait two seconds: the conversation's unread count goes.
 
-56. **Group conversation.** Open `/messages/900005`. The header and the list name all three other people, each message shows its author, and the title names them.
+60. **Group conversation.** Open `/messages/900005`. The header and the list name all three other people, each message shows its author, and the title names them.
 
-57. **Message content and your own messages.** Open `/messages/900006`. The first message shows bold, a link, a list and a highlighted code block, and the second shows the map image. The third says "Edited". Your own two messages have Edit and Delete, and the others' don't. Edit one, then delete one.
+61. **Message content and your own messages.** Open `/messages/900006`. The first message shows bold, a link, a list and a highlighted code block, and the second shows the map image. The third says "Edited". Your own two messages have Edit and Delete, and the others' don't. Edit one. Delete the other: it asks in a dialog, not a browser prompt.
 
-58. **A conversation you already have.** In `/messages`, click New conversation and choose `check-pm-read-sender`. Half a second later a notice says you already have a conversation with them, with a link that opens `/messages/900002`. Add `check-pm-group-a` and the notice goes.
+62. **A conversation you already have.** In `/messages`, click New conversation and choose `check-pm-read-sender`. Half a second later a notice says you already have a conversation with them, with a link that opens `/messages/900002`. Add `check-pm-group-a` and the notice goes.
 
-59. **As a student.** As `check-pm-student`, open `/messages`. There is no New conversation button. `/messages/900007` (from iHiD) has one unread message, and you can reply. `/messages/900001` is a 404.
+63. **As a student.** As `check-pm-student`, open `/messages`. There is no New conversation button. `/messages/900007` (from iHiD) has one unread message, and you can reply. `/messages/900001` is a 404.
 
-60. **Live messages.** Sign in as `check-pm-maintainer` in one window and `check-pm-read-sender` in a private window, and open `/messages/900002` in both. A message sent in one appears in the other within a second or two, with no reload. Edit and delete it, and the other window follows. With `/messages/900005` open in the second window, a message in 900002 only moves 900002 to the top of its list with an unread count.
+64. **Live messages.** Sign in as `check-pm-maintainer` in one window and `check-pm-read-sender` in a private window, and open `/messages/900002` in both. A message sent in one appears in the other within a second or two, with no reload. Edit and delete it, and the other window follows. With `/messages/900005` open in the second window, a message in 900002 only moves 900002 to the top of its list with an unread count.

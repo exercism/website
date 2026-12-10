@@ -92,9 +92,10 @@ module Moderatable
   # the model can update anything that depends on it.
   def moderation_status_changed! = nil
 
-  # What the moderation pages say rejecting the record will do, before a
-  # moderator confirms it.
-  def moderation_reject_consequence = "Only staff will see it."
+  # What rejecting the record will do, which the moderation pages say before a
+  # moderator confirms it. The page holds the wording for each, so it is
+  # translated: :hidden, :deleted, :opening_post_cleared or :thread_deleted.
+  def moderation_reject_consequence = :hidden
 
   # Called before the record is destroyed. A model can keep its items as the
   # moderators' record, as Forum::Post does.

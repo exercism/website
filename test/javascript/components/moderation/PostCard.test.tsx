@@ -17,7 +17,7 @@ const post: PostToCheck = {
   postedAt: '2026-12-02T10:00:00Z',
   content: 'Sign up to my course',
   flaggedAt: '2026-12-03T08:56:35Z',
-  rejectConsequence: 'Only staff will see it.',
+  rejectConsequence: 'hidden',
   author: {
     handle: 'bob',
     avatarUrl: 'https://example.com/bob.png',
@@ -128,8 +128,7 @@ test('Reject says what rejecting will do, and sends it once confirmed', () => {
     <PostCard
       post={{
         ...post,
-        rejectConsequence:
-          "Nobody else has replied to this opening post, so the whole thread will be deleted. This can't be undone.",
+        rejectConsequence: 'thread_deleted',
       }}
     />
   )
@@ -144,6 +143,21 @@ test('Reject says what rejecting will do, and sends it once confirmed', () => {
 
   expect(mockRun).toHaveBeenCalledWith('/api/v2/moderation/items/3/reject')
 })
+
+test.each([
+  ['hidden', 'Only staff will see it.'],
+  ['deleted', "It will be deleted. This can't be undone."],
+  ['opening_post_cleared', /The replies will stay/],
+] as const)(
+  'Reject says what rejecting will do when it is %s',
+  (rejectConsequence, wording) => {
+    render(<PostCard post={{ ...post, rejectConsequence }} />)
+
+    userEvent.click(screen.getByRole('button', { name: 'Reject Post' }))
+
+    expect(screen.getByText(wording)).toBeInTheDocument()
+  }
+)
 
 test('Disable User asks first in a dialog', () => {
   render(<PostCard post={post} />)

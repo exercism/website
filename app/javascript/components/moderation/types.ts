@@ -32,8 +32,13 @@ export type PostToCheck = {
   postedAt: string
   content: string | null
   flaggedAt: string
-  // What rejecting will do, which Reject's confirmation says.
-  rejectConsequence: string
+  // What rejecting will do, which Reject's confirmation says
+  // (Moderatable#moderation_reject_consequence).
+  rejectConsequence:
+    | 'hidden'
+    | 'deleted'
+    | 'opening_post_cleared'
+    | 'thread_deleted'
   author: { handle: string; avatarUrl: string; links: { profile: string } }
   reasons: ReviewItem[]
   links: {

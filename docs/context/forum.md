@@ -370,7 +370,7 @@ Every page sets `layout = ForumLayout`, a function declaration, as "Inertia page
 
 ## Footnotes
 
-`Forum::Post::ScrubHTML` drops every `id`, except on footnote elements: the `fn-*` id on a note's `<li>` and the `fnref-*` id on a reference's `<a>`. Those ids, and the `#fn-*` and `#fnref-*` links to them, get the prefix `user-content-`, so a post can't take an id that the page uses itself.
+`Forum::Post::ScrubHTML` drops every `id`, except on footnote elements: the `fn-*` id on a note's `<li>` and the `fnref-*` id on a reference's `<a>`. Those ids, and the `#fn-*` and `#fnref-*` links to them, get a prefix such as `user-content-3f2a9c1b-`, so a post can't take an id that the page uses itself. The middle of the prefix comes from a hash of the post's HTML, so two posts on one page don't share footnote ids.
 
 `Forum::Post::ScrubHTML` also removes `<audio>`, `<video>`, `<source>` and `<track>`, and keeps `src` only on `<img>`, so a post can't make the reader's browser load anything from another site (images from other sites are links until they are copied, see "Images from other sites"). Links written as HTML get `rel="nofollow"`, as markdown links do.
 

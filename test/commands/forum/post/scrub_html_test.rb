@@ -82,13 +82,25 @@ class Forum::Post::ScrubHTMLTest < ActiveSupport::TestCase
 
   test "keeps footnote links working, with prefixed ids" do
     html = Forum::Post::RenderMarkdown.("Text[^1] and more[^note].\n\n[^1]: First.\n[^note]: Second.\n")
+    prefix = html[/id="(user-content-\h{8}-)fnref-1"/, 1]
 
-    assert_includes html, %(<a href="#user-content-fn-1" id="user-content-fnref-1">1</a>)
-    assert_includes html, %(<a href="#user-content-fn-note" id="user-content-fnref-note">2</a>)
-    assert_includes html, %(<li id="user-content-fn-1">)
-    assert_includes html, %(<li id="user-content-fn-note">)
-    assert_includes html, %(<a href="#user-content-fnref-1">)
-    assert_includes html, %(<a href="#user-content-fnref-note">)
+    assert prefix
+    assert_includes html, %(<a href="##{prefix}fn-1" id="#{prefix}fnref-1">1</a>)
+    assert_includes html, %(<a href="##{prefix}fn-note" id="#{prefix}fnref-note">2</a>)
+    assert_includes html, %(<li id="#{prefix}fn-1">)
+    assert_includes html, %(<li id="#{prefix}fn-note">)
+    assert_includes html, %(<a href="##{prefix}fnref-1">)
+    assert_includes html, %(<a href="##{prefix}fnref-note">)
+  end
+
+  test "gives two posts' footnotes different ids, and the same post the same ids each time" do
+    ids = ->(markdown) { Nokogiri::HTML.fragment(Forum::Post::RenderMarkdown.(markdown)).css("[id]").map { |node| node["id"] } }
+
+    first = ids.("One[^1]\n\n[^1]: A note.\n")
+    second = ids.("Two[^1]\n\n[^1]: Another note.\n")
+
+    assert_empty first & second
+    assert_equal first, ids.("One[^1]\n\n[^1]: A note.\n")
   end
 
   test "keeps an id only on footnote elements" do
@@ -103,7 +115,8 @@ class Forum::Post::ScrubHTMLTest < ActiveSupport::TestCase
       <li id="fn-5">ok</li>
     HTML
 
-    assert_equal(["user-content-fn-5"], Nokogiri::HTML.fragment(html).css("[id]").map { |node| node["id"] })
+    assert_equal(1, Nokogiri::HTML.fragment(html).css("[id]").size)
+    assert_match(/\Auser-content-\h{8}-fn-5\z/, Nokogiri::HTML.fragment(html).at_css("[id]")["id"])
   end
 
   test "prefixes only links to footnotes" do
@@ -111,7 +124,7 @@ class Forum::Post::ScrubHTMLTest < ActiveSupport::TestCase
       %(<a href="#fn-1">a</a><a href="#site-header">b</a><a href="https://example.com/#fn-1">c</a><a href="#fnref-x y">d</a>)
     )
 
-    assert_includes html, %(<a href="#user-content-fn-1">a</a>)
+    assert_match %r{<a href="#user-content-\h{8}-fn-1">a</a>}, html
     assert_includes html, %(<a href="#site-header">b</a>)
     assert_includes html, %(<a href="https://example.com/#fn-1" rel="nofollow">c</a>)
     assert_includes html, %(<a href="#fnref-x%20y">d</a>)

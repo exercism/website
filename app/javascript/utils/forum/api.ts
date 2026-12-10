@@ -262,8 +262,10 @@ async function refusalFrom(error: unknown): Promise<ForumRequestError | null> {
     return new ForumRequestError(i18n.t('utils/forum/api.ts:tooFast'))
   }
   try {
+    // The error body comes straight from the Response, so its keys are still
+    // snake_case.
     const { error: reason } = await error.clone().json()
-    const [fullMessage] = reason.fullMessages ?? []
+    const [fullMessage] = reason.full_messages ?? []
     if (fullMessage) {
       return new ForumRequestError(fullMessage)
     }

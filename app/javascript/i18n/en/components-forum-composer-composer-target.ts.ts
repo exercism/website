@@ -18,6 +18,7 @@ export default {
     emptyPost: 'Write something before posting.',
     emptyEdit: 'Write something before saving.',
     tooLong: 'Your post is too long. The limit is {{max}} characters.',
+    stillUploading: 'Wait for your images to finish uploading.',
     loggedOut:
       "You've been logged out. Copy your post, then log in and try again.",
     publishFailed:

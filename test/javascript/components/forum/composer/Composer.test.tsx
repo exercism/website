@@ -242,6 +242,20 @@ describe('Composer reply heading', () => {
     )
   })
 
+  it("doesn't post while an image is still uploading", () => {
+    render(<Composer target={{ kind: 'reply', thread }} onClose={jest.fn()} />)
+    fireEvent.change(screen.getByLabelText('Content'), {
+      target: { value: '@maria Look:\n![Uploading cat.png (a1b2c3)…]()\n' },
+    })
+
+    fireEvent.click(screen.getByRole('button', { name: 'Post reply' }))
+
+    expect(screen.getByRole('alert')).toHaveTextContent(
+      'Wait for your images to finish uploading.'
+    )
+    expect(createPost).not.toHaveBeenCalled()
+  })
+
   it('starts with their @handle when the draft is empty', () => {
     render(
       <Composer

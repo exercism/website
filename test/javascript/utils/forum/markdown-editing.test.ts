@@ -6,11 +6,13 @@ import {
   completeMention,
   findMentionQuery,
   findDetailsBlock,
+  hasUploadPlaceholder,
   toggleDetails,
   toggleLink,
   togglePrefix,
   toggleWrap,
   unwrap,
+  uploadPlaceholder,
   wrapInCodeBlock,
   wrapInDetails,
   wrapSelection,
@@ -321,5 +323,16 @@ describe('inline formats and the spaces around a selection', () => {
     expect(toggleLink('see docs now', 3, 9).text).toBe(
       'see [docs](https://) now'
     )
+  })
+})
+
+describe('hasUploadPlaceholder', () => {
+  it('finds an image that is still uploading', () => {
+    expect(
+      hasUploadPlaceholder(
+        `Look:\n${uploadPlaceholder('a1b2c3', 'my [cat].png')}\n`
+      )
+    ).toBe(true)
+    expect(hasUploadPlaceholder('![Uploading cat.png](/cat.png)')).toBe(false)
   })
 })

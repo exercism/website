@@ -125,7 +125,7 @@ class ApplicationController < ActionController::Base
     return yield if request.xhr? && !request.inertia?
 
     begin
-      future = Concurrent::Promises.future do
+      @marking_notifications_as_read = Concurrent::Promises.future do
         Rails.application.executor.wrap do
           User::Notification::MarkRelevantAsRead.(current_user, request.path)
           User::Notification::MarkBatchAsRead.(current_user, [params[:notification_uuid]]) if params[:notification_uuid].present?
@@ -134,9 +134,17 @@ class ApplicationController < ActionController::Base
 
       yield
     ensure
-      future.value
+      @marking_notifications_as_read.value
     end
   end
+
+  # The page's unread count must leave out the notifications this request
+  # marks as read. The browser misses the broadcast that marking them sends,
+  # because the new page hasn't subscribed to NotificationsChannel yet.
+  def wait_for_notifications_to_be_marked_as_read!
+    @marking_notifications_as_read&.value
+  end
+  helper_method :wait_for_notifications_to_be_marked_as_read!
 
   def ensure_mentor!
     return if current_user&.mentor?

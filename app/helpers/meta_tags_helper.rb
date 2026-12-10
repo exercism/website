@@ -22,9 +22,10 @@ module MetaTagsHelper
   # The site header shows the same count, so this counts once per request.
   def unread_notifications_count
     return 0 unless user_signed_in?
+    return Current.unread_notifications_count unless Current.unread_notifications_count.nil?
 
-    Current.unread_notifications_count = current_user.notifications.unread.count if Current.unread_notifications_count.nil?
-    Current.unread_notifications_count
+    wait_for_notifications_to_be_marked_as_read! if respond_to?(:wait_for_notifications_to_be_marked_as_read!)
+    Current.unread_notifications_count = current_user.notifications.unread.count
   end
 
   def meta_description

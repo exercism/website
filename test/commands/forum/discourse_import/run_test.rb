@@ -274,7 +274,7 @@ class Forum::DiscourseImport::RunTest < ActiveSupport::TestCase
     assert_equal 0, Forum::Thread.count
   end
 
-  test "closes closed topics when they were closed, and deletes unlisted ones" do
+  test "locks closed topics from when they were closed, and deletes unlisted ones" do
     closed_at = 3.months.ago.change(usec: 0)
     insert_discourse_topic!(id: 1, user_id: 1, closed: true)
     insert_discourse!(:posts, id: 2, topic_id: 1, post_number: 2, user_id: -1, raw: "", post_type: 3,
@@ -283,7 +283,7 @@ class Forum::DiscourseImport::RunTest < ActiveSupport::TestCase
 
     run!
 
-    assert_equal closed_at, Forum::Thread.find(1).closed_at
+    assert_equal closed_at, Forum::Thread.find(1).locked_at
     assert Forum::Thread.find(2).deleted?
   end
 

@@ -25,7 +25,7 @@ type GlanceProps = Pick<
 /**
  * Beside the thread: its numbers, then a box with the exercise it is about, its
  * status and how it went. Its category is in the breadcrumbs. Moderators have a
- * second box, to change the category, track and exercise, and to close or pin
+ * second box, to change the category, track and exercise, and to lock or pin
  * the thread. Under 960px wide these are below the posts and the Reply button.
  */
 export function ThreadGlance({
@@ -47,8 +47,8 @@ export function ThreadGlance({
             {t('title')}
           </h2>
           <span className={styles.tags}>
-            {thread.isClosed && (
-              <span className={styles.tag}>{t('closed')}</span>
+            {thread.isLocked && (
+              <span className={styles.tag}>{t('locked')}</span>
             )}
             <StatusTag isSolved={thread.resolutionPost !== null} />
           </span>

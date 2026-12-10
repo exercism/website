@@ -64,10 +64,10 @@ class Forum::PostTest < ActiveSupport::TestCase
     refute post.editable_by?(nil)
   end
 
-  test "editable_by? in a closed thread only moderators" do
+  test "editable_by? in a locked thread only moderators" do
     author = create :user
     moderator = create :user, roles: [:moderator]
-    thread = create :forum_thread, closed_at: Time.current
+    thread = create :forum_thread, locked_at: Time.current
     post = create(:forum_post, thread:, user: author)
 
     refute post.editable_by?(author)
@@ -81,8 +81,8 @@ class Forum::PostTest < ActiveSupport::TestCase
     refute post.deletable_by?(post.user)
   end
 
-  test "deletable_by? the author of a reply, even in a closed thread, and moderators" do
-    thread = create :forum_thread, closed_at: Time.current
+  test "deletable_by? the author of a reply, even in a locked thread, and moderators" do
+    thread = create :forum_thread, locked_at: Time.current
     create(:forum_post, thread:, user: thread.user)
     reply = create(:forum_post, thread:)
 

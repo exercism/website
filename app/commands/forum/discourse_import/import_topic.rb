@@ -42,7 +42,7 @@ class Forum::DiscourseImport::ImportTopic
       slug: topic[:slug].presence || topic[:title].to_s.parameterize.first(100).presence || "thread",
       views_count: topic[:views].to_i,
       pinned_at:,
-      closed_at:,
+      locked_at:,
       deleted_at: thread_deleted_at,
       last_posted_at: topic[:created_at],
       # Old topics get their reputation from the scores the import is given
@@ -185,8 +185,8 @@ class Forum::DiscourseImport::ImportTopic
 
   # Discourse doesn't keep when a topic was closed on the topic itself, but
   # it writes a small action post ("closed this topic") at that moment.
-  # Archived topics are read-only, so they are closed here too.
-  def closed_at
+  # Archived topics are read-only, so they are locked here too.
+  def locked_at
     return unless topic[:closed] || topic[:archived]
 
     action = posts.select { |post| CLOSING_ACTIONS.include?(post[:action_code]) }.max_by { |post| post[:created_at] }

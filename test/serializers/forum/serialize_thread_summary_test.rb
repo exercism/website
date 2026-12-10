@@ -37,7 +37,7 @@ class Forum::SerializeThreadSummaryTest < ActiveSupport::TestCase
         views_count: 7,
         is_resolved: false,
         is_pinned: true,
-        is_closed: false,
+        is_locked: false,
         created_at: Time.current.iso8601,
         last_posted_at: Time.current.iso8601,
         links: { self: "/forum/t/hash-defaults/#{thread.id}" }

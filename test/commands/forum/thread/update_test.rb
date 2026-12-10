@@ -56,29 +56,29 @@ class Forum::Thread::UpdateTest < ActiveSupport::TestCase
     assert_raises(Forum::ThreadDeletedError) { Forum::Thread::Update.(thread, category: Forum::Category.find(:programming)) }
   end
 
-  test "closes and reopens a thread, and keeps the time of a thread that is already closed" do
+  test "locks and unlocks a thread, and keeps the time of a thread that is already locked" do
     thread = create :forum_thread
 
-    Forum::Thread::Update.(thread, closed: true)
-    closed_at = thread.reload.closed_at
-    assert closed_at
+    Forum::Thread::Update.(thread, locked: true)
+    locked_at = thread.reload.locked_at
+    assert locked_at
 
     travel 1.hour do
-      Forum::Thread::Update.(thread, closed: true)
-      assert_equal closed_at, thread.reload.closed_at
+      Forum::Thread::Update.(thread, locked: true)
+      assert_equal locked_at, thread.reload.locked_at
     end
 
-    Forum::Thread::Update.(thread, closed: false)
-    assert_nil thread.reload.closed_at
+    Forum::Thread::Update.(thread, locked: false)
+    assert_nil thread.reload.locked_at
   end
 
   test "pins and unpins a thread without changing anything else" do
     category = Forum::Category.find(:programming)
-    thread = create(:forum_thread, category:, closed_at: Time.current)
+    thread = create(:forum_thread, category:, locked_at: Time.current)
 
     Forum::Thread::Update.(thread, pinned: true)
     assert thread.reload.pinned?
-    assert thread.closed?
+    assert thread.locked?
     assert_equal category, thread.category
 
     Forum::Thread::Update.(thread, pinned: false)

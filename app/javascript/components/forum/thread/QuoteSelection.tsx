@@ -27,8 +27,16 @@ interface Selection {
  * "Share" copies a link to the post. Moderators can see a deleted post's text,
  * and authors and moderators can see a post that others don't see as normal
  * (see PostModerationNote), but nobody can reply to either, so they have no toolbar.
+ * A viewer who can't reply to the thread, such as a student in a locked one,
+ * has no Quote.
  */
-export function QuoteSelection({ thread }: { thread: ForumThreadRef }) {
+export function QuoteSelection({
+  thread,
+  canReply,
+}: {
+  thread: ForumThreadRef
+  canReply: boolean
+}) {
   const { t } = useAppTranslation('components/forum/thread/QuoteSelection.tsx')
   const viewer = useViewer()
   const [selection, setSelection] = useState<Selection | null>(null)
@@ -83,10 +91,12 @@ export function QuoteSelection({ thread }: { thread: ForumThreadRef }) {
       // Keep the selection alive: a mousedown on a button would otherwise clear it.
       onMouseDown={(event) => event.preventDefault()}
     >
-      <button type="button" onClick={handleQuote}>
-        <QuoteIcon className={styles.icon} />
-        {t('quote')}
-      </button>
+      {canReply && (
+        <button type="button" onClick={handleQuote}>
+          <QuoteIcon className={styles.icon} />
+          {t('quote')}
+        </button>
+      )}
       <button
         type="button"
         onClick={() =>

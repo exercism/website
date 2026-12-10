@@ -129,7 +129,7 @@ const FILTER = new RegExp(
     `(users?|started|created):${HANDLES}`,
     `(category|categories):${PATHS}`,
     `(tracks?|exercises?):${SLUGS}`,
-    'status:(open|closed|resolved|unresolved|noreplies)',
+    'status:(open|locked|resolved|unresolved|noreplies)',
     'in:(title|first|replies|likes|posted|started|watching|unseen|pinned)',
     'with:images',
     'order:(latest|oldest|likes|views|relevance)',

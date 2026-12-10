@@ -77,14 +77,14 @@ class API::Forum::Threads::PostsControllerTest < API::BaseTestCase
     assert_equal 0, thread.posts.count
   end
 
-  test "create is refused in a closed thread" do
+  test "create is refused in a locked thread" do
     setup_user
-    thread = create :forum_thread, closed_at: Time.current
+    thread = create :forum_thread, locked_at: Time.current
 
     post api_forum_thread_posts_path(thread), params: { content_markdown: "A reply" }, headers: @headers, as: :json
 
     assert_response :forbidden
-    assert_equal "forum_thread_closed", response.parsed_body.dig("error", "type")
+    assert_equal "forum_thread_locked", response.parsed_body.dig("error", "type")
     assert_equal 0, thread.posts.count
   end
 

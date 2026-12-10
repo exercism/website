@@ -1,4 +1,4 @@
-import React, { useState } from 'react'
+import React, { useEffect, useState } from 'react'
 import type { ForumThread, ThreadsShowProps } from '@/components/forum/types'
 import { THREAD_POSTS_PROPS } from '@/utils/forum/partial-reloads'
 import { threadPath, withPage } from '@/utils/forum/urls'
@@ -17,11 +17,12 @@ import { ThreadGlance } from './ThreadGlance'
 import { ThreadHeader } from './ThreadHeader'
 import { ThreadViewBeacon } from './ThreadViewBeacon'
 import { MovePostsBar } from './MovePostsBar'
-import { TrashIcon, UndoIcon } from '../icons'
+import { LockIcon, TrashIcon, UndoIcon } from '../icons'
 import { RelativeTime } from '../common/RelativeTime'
 import { RestoreThreadModal } from './RestoreThreadModal'
 import actions from '../post/PostActions.module.css'
 import { useForumWrite } from '@/hooks/forum/use-forum-write'
+import { useReplyDock } from '@/hooks/forum/use-reply-dock'
 import { useThreadPageUpdates } from '@/hooks/forum/thread-page-updates'
 import {
   placeholderRestoreThread,
@@ -41,6 +42,8 @@ export function ThreadView({
   postNumber,
 }: ThreadsShowProps) {
   const { t } = useAppTranslation('components/forum/thread/ThreadView.tsx')
+  const canReply = canReplyTo(thread, viewerState)
+  useCloseReplyDock(thread.id, canReply)
   const handlesByNumber = new Map(
     posts.results.map((post) => [
       post.number,
@@ -95,7 +98,13 @@ export function ThreadView({
           hrefFor={(page) => withPage(threadPath(thread), page)}
           only={THREAD_POSTS_PROPS}
         />
-        {canReplyTo(thread, viewerState) && (
+        {thread.isLocked && !thread.isDeleted && (
+          <p className={styles.lockedBar} role="status">
+            <LockIcon className={styles.lockedIcon} />
+            {canReply ? t('lockedForModerators') : t('locked')}
+          </p>
+        )}
+        {canReply && (
           <div className={styles.replyBar}>
             <ReplyLink
               target={{ thread: threadRef(thread) }}
@@ -108,7 +117,7 @@ export function ThreadView({
       </ForumColumns>
       <ReadingTracker threadId={thread.id} posts={posts.results} />
       <ThreadViewBeacon threadId={thread.id} />
-      <QuoteSelection thread={thread} />
+      <QuoteSelection thread={thread} canReply={canReply} />
       {postNumber && <ScrollToPost postNumber={postNumber} />}
       {moderation && (
         <MovePostsBar
@@ -119,6 +128,21 @@ export function ThreadView({
       )}
     </div>
   )
+}
+
+// A reply in the dock can't be published once the thread stops taking the
+// viewer's replies, such as when a moderator locks it while they write. The
+// dock keeps the draft.
+function useCloseReplyDock(threadId: number, canReply: boolean) {
+  useEffect(() => {
+    if (canReply) {
+      return
+    }
+    const { target, close } = useReplyDock.getState()
+    if (target?.thread.id === threadId && !target.edit) {
+      close()
+    }
+  }, [threadId, canReply])
 }
 
 // A deleted thread. Whoever just deleted it sees "You deleted this thread"

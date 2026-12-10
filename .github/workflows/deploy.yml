@@ -106,6 +106,7 @@ jobs:
           {
             echo "rails=$ECR_REGISTRY/${{ env.ecr_repository_rails }}:${{ github.sha }}"
             echo "nginx=$ECR_REGISTRY/${{ env.ecr_repository_nginx }}:${{ github.sha }}"
+            echo "anycable_go=$ECR_REGISTRY/${{ env.ecr_repository_anycable_go }}:$(awk -F: '/^FROM/ {print $2}' ${{ env.dockerfile_anycable_go }})"
             echo "bundler_version=$(awk '/BUNDLED WITH/ {getline;$1=$1;print}' Gemfile.lock)"
           } >> "$GITHUB_OUTPUT"
 
@@ -179,6 +180,23 @@ jobs:
           tags: |
             ${{ steps.images.outputs.nginx }}
             ${{ steps.login_to_ecr.outputs.registry }}/${{ env.ecr_repository_nginx }}:latest
+
+      ###############################
+      ###############################
+      # Build the AnyCable Go image #
+      ###############################
+      ###############################
+      # The image is tagged with the anycable-go version pinned in the
+      # Dockerfile, so the task definition names the version it runs. No layer
+      # cache, for the same reason as nginx.
+      - name: Build and Push AnyCable Go Docker
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc
+        with:
+          context: .
+          file: ${{ env.dockerfile_anycable_go }}
+          push: true
+          provenance: false
+          tags: ${{ steps.images.outputs.anycable_go }}
 
       ##################################
       ##################################
@@ -285,7 +303,7 @@ jobs:
         with:
           task-definition: ${{ steps.update_definition_for_anycable_ruby.outputs.task-definition }}
           container-name: anycable_go
-          image: "${{ steps.login_to_ecr.outputs.registry}}/anycable-go-pro:latest"
+          image: "${{ steps.images.outputs.anycable_go }}"
 
       - name: Update anycable | nginx container
         id: update_definition_for_anycable_nginx

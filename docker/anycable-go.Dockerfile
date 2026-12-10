@@ -1,1 +1,1 @@
-FROM anycable/anycable-go:1.6.16
+FROM anycable/anycable-go:1.6.22

@@ -1,6 +1,8 @@
 // namespace: components/forum/thread/ModeratorControls.tsx
 export default {
   title: 'Moderator Controls',
+  postsToCheck_one: '{{formattedCount}} post has been flagged',
+  postsToCheck_other: '{{formattedCount}} posts have been flagged',
   category: 'Category',
   track: 'Track',
   noTrack: 'No track',

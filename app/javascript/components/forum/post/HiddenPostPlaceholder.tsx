@@ -1,6 +1,8 @@
 import React from 'react'
 import type { ForumPost } from '@/components/forum/types'
 import { useAppTranslation } from '@/i18n/useAppTranslation'
+import { ShieldIcon, TrashIcon } from '../icons'
+import { UndoDeleteBand } from './DeletePostButton'
 // The placeholder's rules replace some of the card's, so its module comes
 // after Post.module.css.
 import postStyles from './Post.module.css'
@@ -19,7 +21,12 @@ export function HiddenPostPlaceholder({ post }: { post: ForumPost }) {
       data-post-number={post.number}
       data-post-id={post.id}
     >
-      <span className={styles.avatar} aria-hidden="true" />
+      <UndoDeleteBand post={post} />
+      {/* A grey icon where the avatar would be: a shield while it is being
+          checked, and a bin once it is deleted. */}
+      <span className={styles.avatar} aria-hidden="true">
+        {post.isBeingChecked ? <ShieldIcon /> : <TrashIcon />}
+      </span>
       <p className={styles.placeholderText}>
         {post.isBeingChecked ? t('beingChecked') : t('deletedByAuthor')}
       </p>

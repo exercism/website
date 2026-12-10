@@ -15,10 +15,55 @@
     margin-top: 16px;
 }
 
+/* A deleted thread, which only moderators see: an amber bar across the whole
+   page, joined to the breadcrumbs above it and above the title. It takes back
+   the forum's top padding (ForumLayout.module.css) and reaches past the page's
+   container to the screen's edges. */
+.deletedBar {
+    margin: -24px calc(50% - 50vw) 24px;
+    border-bottom: 1px solid
+        color-mix(in srgb, var(--forum-amber) 25%, transparent);
+    background: color-mix(
+        in srgb,
+        var(--forum-amber) 8%,
+        var(--backgroundColorA)
+    );
+}
+
 .deletedNotice {
-    margin-bottom: 16px;
-    padding: 12px 16px;
-    border-radius: 8px;
-    background: var(--forum-disabled);
-    color: var(--textColor6);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding-block: 10px;
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 1.4;
+    color: var(--forum-amber-text, var(--forum-amber));
+}
+
+/* Its posts, faded, so it is clear others don't see them. */
+.faded {
+    opacity: 0.5;
+}
+
+.deletedText {
+    flex: 1;
+    min-width: 0;
+}
+
+/* Restore thread, in the style of a post's own actions, such as Reply. It
+   takes back its padding, so its text lines up with the page's edge. */
+.restore.restore {
+    flex-shrink: 0;
+    margin-inline-end: -8px;
+    font-weight: 600;
+    color: inherit;
+
+    --hover-color: var(--forum-amber);
+}
+
+.deletedIcon {
+    flex-shrink: 0;
+    width: 18px;
+    height: 18px;
 }

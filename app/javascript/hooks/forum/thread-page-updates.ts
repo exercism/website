@@ -10,7 +10,7 @@ import type {
   ResolutionResult,
   WatchResult,
 } from '@/utils/forum/api'
-import { categoryPath, threadPath } from '@/utils/forum/urls'
+import { threadPath } from '@/utils/forum/urls'
 
 /**
  * Every change a write makes to the thread page's props is made here. A
@@ -37,7 +37,8 @@ import { categoryPath, threadPath } from '@/utils/forum/urls'
  *   server's count.
  * - postReported: the post as the server now sends it to the user who
  *   reported it, and its flag turns red.
- * - threadDeleted: the browser visits the thread's category.
+ * - threadDeleted: the page shows the thread as deleted, so whoever deleted it
+ *   can undo it.
  *
  * Each update is made in one step, with the props the page has at that moment.
  * If the browser has moved to another page by then, it changes nothing.
@@ -116,6 +117,25 @@ export function withPostDeleted(
     ...props.viewerState,
     editablePostIds: without(props.viewerState.editablePostIds, post.id),
     deletablePostIds: without(props.viewerState.deletablePostIds, post.id),
+  }
+  return {
+    ...props,
+    thread,
+    posts: replacePosts(props.posts, [post]),
+    viewerState: viewerState,
+  }
+}
+
+// A deleted reply put back. Its author, or the moderator who deleted it, can
+// edit and delete it again.
+export function withPostRestored(
+  props: PageProps,
+  { post, thread }: { post: ForumPost; thread: ForumThread }
+): PageProps {
+  const viewerState = props.viewerState && {
+    ...props.viewerState,
+    editablePostIds: union(props.viewerState.editablePostIds, [post.id]),
+    deletablePostIds: union(props.viewerState.deletablePostIds, [post.id]),
   }
   return {
     ...props,
@@ -238,6 +258,7 @@ export interface ThreadPageUpdates {
   postAdded: (result: ReplyResult) => void
   postChanged: (result: { post: ForumPost; thread: ForumThread }) => void
   postDeleted: (result: { post: ForumPost; thread: ForumThread }) => void
+  postRestored: (result: { post: ForumPost; thread: ForumThread }) => void
   resolutionChanged: (result: ResolutionResult) => void
   threadChanged: (thread: ForumThread) => void
   watchChanged: (threadId: number, result: WatchResult) => void
@@ -276,6 +297,10 @@ export function useThreadPageUpdates(): ThreadPageUpdates {
       updateThreadPage(result.thread.id, (props) =>
         withPostDeleted(props, result)
       ),
+    postRestored: (result) =>
+      updateThreadPage(result.thread.id, (props) =>
+        withPostRestored(props, result)
+      ),
     resolutionChanged: (result) =>
       updateThreadPage(result.thread.id, (props) =>
         withResolutionChanged(props, result)
@@ -290,6 +315,9 @@ export function useThreadPageUpdates(): ThreadPageUpdates {
       ),
     postReported: (post) =>
       updateThreadPage(post.threadId, (props) => withPostReported(props, post)),
-    threadDeleted: (thread) => router.visit(categoryPath(thread.category)),
+    threadDeleted: (thread) =>
+      updateThreadPage(thread.id, (props) =>
+        withThreadChanged(props, { ...thread, isDeleted: true })
+      ),
   }
 }

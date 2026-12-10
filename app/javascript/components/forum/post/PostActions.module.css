@@ -229,3 +229,25 @@
         transform: none;
     }
 }
+
+/* Undo, in a deleted post's band (DeletePostButton.tsx). It takes back its
+   padding, so its text lines up with the date, as the post's actions do. */
+.undo {
+    margin-inline-end: -8px;
+    font-weight: 500;
+    color: var(--textColor5);
+}
+
+/* A button that can't be used, but keeps its tooltip, which says why. */
+.action[aria-disabled="true"] {
+    opacity: 0.4;
+    cursor: not-allowed;
+
+    &:hover {
+        background: none;
+    }
+
+    &:hover svg {
+        color: inherit;
+    }
+}

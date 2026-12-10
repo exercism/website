@@ -21,6 +21,7 @@ import { AnswerTag, UnmarkedTag } from './AnswerTag'
 import { HiddenPostPlaceholder } from './HiddenPostPlaceholder'
 import { MarkdownContent } from './MarkdownContent'
 import { PostModerationNote } from './PostModerationNote'
+import { UndoDeleteBand } from './DeletePostButton'
 import { PostActions } from './PostActions'
 import { AuthorAvatar, AuthorName } from './PostAuthor'
 import { PostEditedNote } from './PostEditedNote'
@@ -52,6 +53,17 @@ export function Post({ post, thread, viewerState, replyToHandle }: PostProps) {
 
   const isResolution = post.isResolution
   const author = userOrDeleted(post.author)
+  const isAuthor =
+    viewer !== null &&
+    author.handle.toLowerCase() === viewer.handle.toLowerCase()
+  // Its author sees a post others can't see yet faded, so it doesn't look
+  // published.
+  const isFaded =
+    isAuthor &&
+    !!post.moderation &&
+    ['flagged', 'author_in_purgatory', 'awaiting_check'].includes(
+      post.moderation.state
+    )
   // The post that started the thread.
   const isOriginal = post.number === 1
   // A moderator is choosing posts to move. The opening post stays, as the thread
@@ -81,7 +93,7 @@ export function Post({ post, thread, viewerState, replyToHandle }: PostProps) {
         isResolution && answerChanged ? styles.justAnswered : ''
       } ${post.isDeleted ? styles.deleted : ''} ${
         canChoose ? styles.choosable : ''
-      } ${isChosen ? styles.chosen : ''}`}
+      } ${isChosen ? styles.chosen : ''} ${isFaded ? styles.faded : ''}`}
       data-post-number={post.number}
       data-post-id={post.id}
       data-post-handle={author.handle}
@@ -107,6 +119,20 @@ export function Post({ post, thread, viewerState, replyToHandle }: PostProps) {
           <LockIcon />
           {t('openingPostStays')}
         </p>
+      )}
+      {/* A deleted post, which only moderators see, says so in a band across
+          the card's top, with Undo if they have just deleted it. */}
+      {post.isDeleted && (
+        <UndoDeleteBand post={post} message={t('deletedNote')} />
+      )}
+      {/* Why others don't see it as normal, as a band across the card's
+          top. */}
+      {post.moderation && (
+        <PostModerationNote
+          post={post}
+          moderation={post.moderation}
+          isAuthor={isAuthor}
+        />
       )}
       <AuthorAvatar author={author} />
       <div className={styles.body}>
@@ -153,19 +179,6 @@ export function Post({ post, thread, viewerState, replyToHandle }: PostProps) {
             <RelativeTime iso={post.createdAt} />
           </Link>
         </header>
-        {post.isDeleted && (
-          <p className={styles.deletedNote}>{t('deletedNote')}</p>
-        )}
-        {post.moderation && (
-          <PostModerationNote
-            post={post}
-            moderation={post.moderation}
-            isAuthor={
-              viewer !== null &&
-              author.handle.toLowerCase() === viewer.handle.toLowerCase()
-            }
-          />
-        )}
         <MarkdownContent
           html={post.contentHtml}
           answerNumber={thread.resolutionPost?.number}

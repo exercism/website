@@ -16,7 +16,7 @@ import { PencilIcon, ReplyIcon, SquareTickIcon } from '../icons'
 import { ReplyLink } from './ReplyLink'
 import { ActionTip } from '../common/ActionTip'
 import { CopyLinkButton } from './CopyLinkButton'
-import { DeletePostButton } from './DeletePostButton'
+import { DeletePostButton, LockedDeleteButton } from './DeletePostButton'
 import { FlagButton } from './FlagButton'
 import { LikeButton } from './LikeButton'
 import styles from './PostActions.module.css'
@@ -64,6 +64,10 @@ export function PostActions({
     (viewerState?.canReport ?? true)
   const canReply =
     canReplyTo(thread, viewerState) && !post.isDeleted && !isModerated
+  // An author can't delete their thread once others have replied, as deleting
+  // the opening post deletes the thread. The bin stays, greyed out, to say so.
+  const deleteLocked =
+    !canDelete && isOwnPost && post.number === 1 && !thread.isDeleted
 
   return (
     <div className={styles.actions}>
@@ -105,6 +109,7 @@ export function PostActions({
         </ActionTip>
       )}
       {canDelete && <DeletePostButton post={post} thread={thread} />}
+      {deleteLocked && <LockedDeleteButton />}
       {!post.isDeleted && (
         <>
           {canFlag && (

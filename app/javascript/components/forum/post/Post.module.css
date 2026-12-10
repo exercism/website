@@ -180,7 +180,7 @@
 
 /* Deleted post, which only moderators see */
 
-/* A light grey card, faded apart from the note that says why. */
+/* A light grey card, faded apart from the band that says why. */
 .deleted {
     background: color-mix(
         in srgb,
@@ -188,7 +188,7 @@
         var(--backgroundColorA)
     );
 
-    .body > :not(.deletedNote) {
+    .body {
         opacity: 0.6;
     }
 
@@ -212,56 +212,140 @@
 
 /* Body, from the header to the footer */
 
-.deletedNote {
-    margin-bottom: 8px;
-    padding: 6px 12px;
-    border-radius: 6px;
-    background: color-mix(
-        in srgb,
-        var(--textColor6) 12%,
-        var(--backgroundColorA)
-    );
-    font-size: 14px;
-    color: var(--textColor5);
-}
-
+/* Why others don't see the post as normal: a band across the top of the
+   card, amber while it is being checked, and calm purple otherwise. */
 .moderationNote {
+    --note-color: var(--colorPurpleToBrightPurple);
+    --note-text: var(--textColor2);
+
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 8px 16px;
-    margin-bottom: 8px;
-    padding: 6px 12px;
-    border-radius: 6px;
+    grid-column: 1 / -1;
+    gap: 10px 12px;
+    margin: -16px -16px 0;
+    padding: 10px 16px;
+    border-bottom: 1px solid
+        color-mix(in srgb, var(--note-color) 25%, transparent);
+    border-radius: 11px 11px 0 0;
     background: color-mix(
         in srgb,
-        var(--textColor6) 12%,
+        var(--note-color) 7%,
         var(--backgroundColorA)
     );
-    font-size: 14px;
-    color: var(--textColor5);
+    font-size: 15px;
+    line-height: 1.4;
+    color: var(--note-text);
+}
+
+@media (min-width: 720px) {
+    .moderationNote {
+        margin: -20px -24px 0;
+        padding-inline: 24px;
+    }
+}
+
+/* Under the bar for choosing posts to move, it joins that bar. */
+.choose + .moderationNote {
+    margin-top: 0;
+    border-radius: 0;
+}
+
+/* A post others can't see yet, as its author sees it: everything apart from
+   the band is faded, so it doesn't look published. */
+.faded > :not(.moderationNote) {
+    opacity: 0.5;
+}
+
+/* A deleted post's band is amber, as the other bands about posts others
+   can't see are, and so is its Undo. */
+.deletedBand {
+    --note-color: var(--forum-amber);
+    --note-text: var(--forum-amber-text, var(--forum-amber));
+
+    font-weight: 600;
+
+    button {
+        --hover-color: var(--forum-amber);
+
+        font-weight: 600;
+        color: inherit;
+    }
+}
+
+.needsAction {
+    --note-color: var(--forum-amber);
+    --note-text: var(--forum-amber-text, var(--forum-amber));
+
+    font-weight: 600;
+}
+
+.moderationIcon {
+    flex-shrink: 0;
+    width: 18px;
+    height: 18px;
+    color: var(--note-color);
 }
 
 .moderationNote p {
-    flex: 1 1 240px;
+    flex: 1 1 200px;
 }
 
 .moderationActions {
     display: flex;
+    flex-wrap: wrap;
     gap: 8px;
 }
 
+/* White buttons on the note, each with an icon: Approve turns green on
+   hover, and Delete and Disable user are red. */
 .moderationButton {
-    padding: 2px 12px;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 32px;
+    padding: 0 12px;
     border: 1px solid var(--borderColor6);
-    border-radius: 6px;
+    border-radius: 8px;
     background: var(--backgroundColorA);
-    font-weight: 500;
+    font-size: 14px;
+    font-weight: 600;
     color: var(--textColor2);
+    transition: background-color 0.15s ease-out, border-color 0.15s ease-out,
+        color 0.15s ease-out;
+
+    svg {
+        width: 16px;
+        height: 16px;
+    }
+
+    &:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+    }
 }
 
-.moderationButton:hover:not(:disabled) {
-    background: var(--backgroundColorBtnSecondaryHover);
+.approveButton:hover:not(:disabled) {
+    border-color: var(--successColor);
+    background: color-mix(
+        in srgb,
+        var(--successColor) 8%,
+        var(--backgroundColorA)
+    );
+    color: var(--successColor);
+}
+
+.dangerButton {
+    color: var(--forum-red);
+
+    &:hover:not(:disabled) {
+        border-color: var(--forum-red);
+        background: color-mix(
+            in srgb,
+            var(--forum-red) 8%,
+            var(--backgroundColorA)
+        );
+    }
 }
 
 .body {

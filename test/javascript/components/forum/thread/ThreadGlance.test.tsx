@@ -321,5 +321,47 @@ describe('ThreadGlance', () => {
         expect(updateThreadKeys).toHaveBeenLastCalledWith(7, { pinned: false })
       )
     })
+
+    describe('posts that need checking', () => {
+      const pagePost = (number: number, state: string | null): ForumPost =>
+        ({
+          id: number,
+          number,
+          moderation: state ? { state, reviewItemId: null } : null,
+        } as ForumPost)
+
+      it('counts the posts on the page that need checking', () => {
+        render(
+          <ThreadGlance
+            thread={thread()}
+            viewerState={viewerState}
+            moderation={moderation}
+            pagePosts={[
+              pagePost(1, null),
+              pagePost(2, 'flagged'),
+              pagePost(3, 'awaiting_check'),
+              pagePost(4, 'reported'),
+            ]}
+          />
+        )
+
+        expect(screen.getByRole('status')).toHaveTextContent(
+          '2 posts have been flagged'
+        )
+      })
+
+      it('says nothing when none need checking', () => {
+        render(
+          <ThreadGlance
+            thread={thread()}
+            viewerState={viewerState}
+            moderation={moderation}
+            pagePosts={[pagePost(1, null), pagePost(2, 'awaiting_check')]}
+          />
+        )
+
+        expect(screen.queryByText(/been flagged/)).not.toBeInTheDocument()
+      })
+    })
   })
 })

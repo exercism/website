@@ -327,3 +327,13 @@ The forum's PRs are merged into this branch. Each one adds what needs checking b
 - Signed out, open a list with a thread whose opening post is being checked and which someone else replied to (`threads/ThreadRow.tsx`): the row has no "Started by" line and no avatar for the hidden author. In German, a post by a deleted user shows the translated name.
 - Open `/forum?page=99999999999999999999`, `/forum?page[a]=1`, `/forum/t/<slug>/<id>/99999999999999999999` and `/forum/search?q[a]=1`: each shows a page, not an error.
 - The lines above about old URLs redirecting (`/forum/c/...`, `?track=` on a list, `/forum/bugs-and-problems` and `/de/forum/bugs-and-problems`) no longer apply. Those redirects were removed, because those URLs only existed on this branch.
+
+## Review fixes: storage and performance
+
+- Rename a text file to `notes.png` and upload it in the composer (`components/forum/composer/CodeMirrorEditor.tsx`): the composer shows that it must be a PNG, JPEG, GIF, WebP or SVG image. A real PNG, JPEG, GIF, WebP and SVG still upload.
+- Type `@` and a few letters of a handle in the composer, and in the New conversation search on `/messages` (`components/conversations/`): the suggestions still come up, ignoring case.
+- Delete a long thread you started (with no replies from others) from the thread page (`components/forum/thread/`): it goes, and the page moves to its category. On a reputation page of someone who earned forum reputation in a deleted thread, the token shows without a link once Sidekiq has run.
+- Open `/moderation` review posts (`pages/Moderation/`) with reports about a forum post, a mentoring post, a mentoring request and a solution comment: each card shows its context and link as before.
+- As a moderator, move a thread with a track (`components/forum/thread/` moderators' box) to Off-topic: its track and exercise are cleared, and the track picker no longer applies.
+- Open `/forum/support/<an inactive track's slug>`: it is a 404. The track pickers list only active tracks, as before.
+- Write two posts in one thread, each with a footnote `[^1]` (`components/forum/post/MarkdownContent.tsx`): clicking each post's reference goes to that post's own note, and the note's back link returns to its own reference.

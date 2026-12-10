@@ -251,6 +251,7 @@ class API::Forum::PostsControllerTest < API::BaseTestCase
     first = create :forum_post, thread:, user: thread.user, content_markdown: "Hello **there**"
     second = create :forum_post, thread:, reply_to_post: first, user: @current_user
     third = create :forum_post, thread:, user: @current_user
+    travel 2.minutes
 
     get api_forum_posts_path(since: first.id), headers: @headers, as: :json
 
@@ -275,6 +276,7 @@ class API::Forum::PostsControllerTest < API::BaseTestCase
   test "the feed starts at the beginning without a cursor" do
     setup_user
     post = create :forum_post
+    travel 2.minutes
 
     get api_forum_posts_path, headers: @headers, as: :json
 
@@ -284,11 +286,13 @@ class API::Forum::PostsControllerTest < API::BaseTestCase
   test "the feed pages with limit and next_since" do
     setup_user
     posts = Array.new(3) { create :forum_post }
+    travel 2.minutes
 
     get api_forum_posts_path(limit: 2), headers: @headers, as: :json
 
     assert_equal(posts.first(2).map(&:id), response.parsed_body["posts"].map { |p| p["id"] })
     assert_equal({ "next_since" => posts[1].id, "has_more" => true }, response.parsed_body["meta"])
+    travel 2.minutes
 
     get api_forum_posts_path(limit: 2, since: posts[1].id), headers: @headers, as: :json
 
@@ -299,6 +303,7 @@ class API::Forum::PostsControllerTest < API::BaseTestCase
   test "the feed is empty and keeps the cursor when there is nothing new" do
     setup_user
     post = create :forum_post
+    travel 2.minutes
 
     get api_forum_posts_path(since: post.id), headers: @headers, as: :json
 
@@ -312,6 +317,7 @@ class API::Forum::PostsControllerTest < API::BaseTestCase
     create :forum_post, thread:, edited_at: Time.utc(2026, 12, 1)
     edited = create :forum_post, thread:, edited_at: Time.utc(2026, 12, 3, 10)
     create(:forum_post, thread:)
+    travel 2.minutes
 
     get api_forum_posts_path(edited_since: "2026-12-02T00:00:00Z"), headers: @headers, as: :json
 
@@ -321,6 +327,7 @@ class API::Forum::PostsControllerTest < API::BaseTestCase
 
   test "edited_since must be an ISO 8601 time" do
     setup_user
+    travel 2.minutes
 
     get api_forum_posts_path(edited_since: "yesterday"), headers: @headers, as: :json
 
@@ -334,6 +341,7 @@ class API::Forum::PostsControllerTest < API::BaseTestCase
     visible = create :forum_post
     create :forum_post, thread: create(:forum_thread, category: Forum::Category.find(:building_moderators))
     create :forum_post, thread: create(:forum_thread, category: Forum::Category.find(:building_maintainer_admins))
+    travel 2.minutes
 
     get api_forum_posts_path, headers: @headers, as: :json
 
@@ -344,6 +352,7 @@ class API::Forum::PostsControllerTest < API::BaseTestCase
     setup_user create(:user, roles: [:moderator])
     staff = create :forum_post, thread: create(:forum_thread, category: Forum::Category.find(:building_moderators))
     create :forum_post, thread: create(:forum_thread, category: Forum::Category.find(:building_maintainer_admins))
+    travel 2.minutes
 
     get api_forum_posts_path, headers: @headers, as: :json
 
@@ -354,6 +363,7 @@ class API::Forum::PostsControllerTest < API::BaseTestCase
     thread = create :forum_thread
     deleted = create(:forum_post, thread:, number: 1, deleted_at: Time.current)
     setup_user create(:user, roles: [:moderator])
+    travel 2.minutes
 
     get api_forum_posts_path, headers: @headers, as: :json
 
@@ -364,6 +374,7 @@ class API::Forum::PostsControllerTest < API::BaseTestCase
   test "the feed needs no onboarding" do
     setup_user(create(:user, :not_onboarded))
     post = create :forum_post
+    travel 2.minutes
 
     get api_forum_posts_path, headers: @headers, as: :json
 

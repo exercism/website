@@ -1,6 +1,7 @@
 FactoryBot.define do
   factory :forum_thread, class: "Forum::Thread" do
-    category { Forum::Category.find(:off_topic) }
+    # Only some categories keep a thread's track (see Forum::Thread).
+    category { Forum::Category.find(track ? :programming : :off_topic) }
     user { create :user }
     title { "How do I solve this exercise?" }
     last_posted_at { Time.current }

@@ -159,6 +159,9 @@ class Forum::Thread < ApplicationRecord
   before_validation do
     self.slug = title.to_s.parameterize.first(100).presence || "thread" if title_changed? || slug.blank?
     self.last_posted_at ||= Time.current
+    # Only some categories' lists are split by track, so a thread elsewhere,
+    # or moved there, would show a track no list can filter by.
+    self.track = self.exercise = nil if category && !category.track_specific?
   end
 
   def resolved? = resolution_post_id.present?

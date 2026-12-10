@@ -55,7 +55,7 @@ The scopes `Forum::Category.visible_to(user)` and `Forum::Thread.visible_to(user
 - `moderators_only_threads` means only moderators start threads in it, and anyone can reply (Announcements). The composer offers only the categories the user can start a thread in, and the API refuses the others with `forum_category_moderators_only`.
 - `track_specific` means the list has a track filter for it (Programming, Bugs, problems and questions, Building Exercism).
 
-A thread can name the website's `Track` (`track_id`) and an `Exercise` (`exercise_id`), and both are optional. An exercise must belong to the thread's track. A thread with no track is General. There are no free-form tags. Moderators change a thread's category, track and exercise from the thread page, which calls `PATCH /api/v2/forum/threads/:id` (see "Writes").
+A thread can name the website's `Track` (`track_id`) and an `Exercise` (`exercise_id`), and both are optional. An exercise must belong to the thread's track, and the track must be active. A thread in a category that isn't `track_specific` has no track or exercise, and moving a thread into one clears them. A thread with no track is General. There are no free-form tags. Moderators change a thread's category, track and exercise from the thread page, which calls `PATCH /api/v2/forum/threads/:id` (see "Writes").
 
 ## The thread list
 

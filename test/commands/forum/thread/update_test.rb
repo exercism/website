@@ -15,7 +15,7 @@ class Forum::Thread::UpdateTest < ActiveSupport::TestCase
 
   test "sets the track and exercise" do
     exercise = create :practice_exercise
-    thread = create :forum_thread
+    thread = create :forum_thread, category: Forum::Category.find(:programming)
 
     Forum::Thread::Update.(thread, track: exercise.track, exercise:)
 
@@ -42,6 +42,21 @@ class Forum::Thread::UpdateTest < ActiveSupport::TestCase
     Forum::Thread::Update.(thread, category:)
 
     assert_equal exercise, thread.reload.exercise
+  end
+
+  test "drops the track and exercise of a thread moved to a category without tracks, or given them there" do
+    exercise = create :practice_exercise
+    thread = create :forum_thread, track: exercise.track, exercise: exercise
+
+    Forum::Thread::Update.(thread, category: Forum::Category.find(:off_topic))
+
+    assert_nil thread.reload.track
+    assert_nil thread.exercise
+
+    Forum::Thread::Update.(thread, track: exercise.track, exercise:)
+
+    assert_nil thread.reload.track
+    assert_nil thread.exercise
   end
 
   test "refuses an exercise from another track" do

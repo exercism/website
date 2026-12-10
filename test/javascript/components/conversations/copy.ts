@@ -11,6 +11,7 @@ export const copy: ConversationsCopy = {
   searchNoMatches: 'No matches found',
   clearSearch: 'Clear the search',
   loadEarlier: 'Load earlier messages',
+  loadingEarlier: 'Loading earlier messages…',
   jumpToLatest: 'Jump to latest',
   jumpToTop: 'Jump to top',
   newCount: '%{count} new',
@@ -52,10 +53,11 @@ export const copy: ConversationsCopy = {
     discard: 'Discard',
   },
   sendHint: 'Press Ctrl+Enter to send.',
+  saveHint: 'Press Ctrl+Enter or ⌘+Enter to save.',
   error: "That didn't work. Please try again.",
   newConversation: {
     button: 'Start new conversation',
-    buttonShort: 'New',
+    buttonShort: 'Start new',
     title: 'New conversation',
     whoAdmin: 'You can message anyone on Exercism.',
     whoSuperTrusted:

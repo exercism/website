@@ -68,10 +68,13 @@ export function NewConversationForm({
         start()
       }}
     >
-      <h2 id="new-conversation-title">{text.title}</h2>
-      <p className={styles.hint}>
-        {isAdmin ? text.whoAdmin : text.whoSuperTrusted}
-      </p>
+      {/* The title, with who can be messaged close under it. */}
+      <header className={styles.newConversationHeader}>
+        <h2 id="new-conversation-title">{text.title}</h2>
+        <p className={styles.hint}>
+          {isAdmin ? text.whoAdmin : text.whoSuperTrusted}
+        </p>
+      </header>
 
       <PersonSearch
         copy={copy}

@@ -2,7 +2,6 @@ import React, { useState } from 'react'
 import { Avatar } from '@/components/common/Avatar'
 import { RelativeTime } from '@/components/forum/common/RelativeTime'
 import { useConversationRequest } from '@/hooks/conversations/use-conversation-request'
-import { ActionTip } from '../forum/common/ActionTip'
 import { PencilIcon, TrashIcon } from '../forum/icons'
 import { MarkdownContent } from '../forum/post/MarkdownContent'
 import { MessageEditor } from './MessageEditor'
@@ -33,7 +32,12 @@ export function MessageItem({
   }
 
   return (
-    <article className={styles.message} id={`message-${message.id}`}>
+    <article
+      className={styles.message}
+      id={`message-${message.id}`}
+      // The viewer's own messages show a border on hover (see .message).
+      data-own={message.isOwn || undefined}
+    >
       <Avatar src={message.author.avatarUrl} handle={message.author.handle} />
       <div className={styles.messageBody}>
         <header className={styles.messageHeader}>
@@ -72,27 +76,24 @@ export function MessageItem({
         {message.isOwn && !isEditing ? (
           // Icons with the forum's tooltips, as on a forum post.
           <span className={styles.messageActions}>
-            <ActionTip label={copy.edit}>
-              <button
-                type="button"
-                aria-label={copy.edit}
-                disabled={isSending}
-                onClick={() => setIsEditing(true)}
-              >
-                <PencilIcon />
-              </button>
-            </ActionTip>
-            <ActionTip label={copy.delete}>
-              <button
-                type="button"
-                className={styles.deleteAction}
-                aria-label={copy.delete}
-                disabled={isSending}
-                onClick={remove}
-              >
-                <TrashIcon />
-              </button>
-            </ActionTip>
+            {/* Each with its name beside its icon, so they need no tooltips. */}
+            <button
+              type="button"
+              disabled={isSending}
+              onClick={() => setIsEditing(true)}
+            >
+              <PencilIcon />
+              {copy.edit}
+            </button>
+            <button
+              type="button"
+              className={styles.deleteAction}
+              disabled={isSending}
+              onClick={remove}
+            >
+              <TrashIcon />
+              {copy.delete}
+            </button>
           </span>
         ) : null}
       </div>
@@ -144,17 +145,26 @@ function EditMessage({
         onSubmit={save}
       />
       {error ? <p className={styles.error}>{error}</p> : null}
-      <div className={styles.actions}>
-        <button
-          type="submit"
-          className="btn-primary btn-s"
-          disabled={isSending || content.trim() === ''}
-        >
-          {copy.save}
-        </button>
-        <button type="button" className="btn-default btn-s" onClick={onCancel}>
-          {copy.cancel}
-        </button>
+      {/* As in the reply box: the hint on the left, then Cancel and Save on
+          the right. */}
+      <div className={styles.editActions}>
+        <span className={styles.hint}>{copy.saveHint}</span>
+        <span className={styles.replyButtons}>
+          <button
+            type="button"
+            className="btn-default btn-s"
+            onClick={onCancel}
+          >
+            {copy.cancel}
+          </button>
+          <button
+            type="submit"
+            className="btn-primary btn-s"
+            disabled={isSending || content.trim() === ''}
+          >
+            {copy.save}
+          </button>
+        </span>
       </div>
     </form>
   )

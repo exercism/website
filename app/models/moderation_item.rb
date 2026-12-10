@@ -16,6 +16,20 @@ class ModerationItem < ApplicationRecord
   scope :undecided, -> { where(state: %i[open author_disabled]) }
   scope :for_users, -> { where(subject_type: "User") }
   scope :for_content, -> { where.not(subject_type: "User") }
+  # The items this moderator can open: neither the item's subject nor its record
+  # is one they can't open (see Moderatable.moderation_unreadable_by).
+  scope :readable_by, lambda { |moderator|
+    Moderation.content_classes.reduce(all) do |items, klass|
+      unreadable = klass.moderation_unreadable_by(moderator)
+      next items if unreadable.nil?
+
+      ids = unreadable.select(:id).to_sql
+      items.where(<<~SQL.squish, type: klass.name)
+        NOT (moderation_items.subject_type = :type AND moderation_items.subject_id IN (#{ids}))
+        AND (moderation_items.record_type IS NULL OR NOT (moderation_items.record_type = :type AND moderation_items.record_id IN (#{ids})))
+      SQL
+    end
+  }
 
   def user_item? = subject_type == "User"
 

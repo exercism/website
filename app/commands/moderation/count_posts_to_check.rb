@@ -2,5 +2,7 @@
 class Moderation::CountPostsToCheck
   include Mandate
 
-  def call = ModerationItem.open_items.for_content.count
+  initialize_with :moderator
+
+  def call = ModerationItem.open_items.for_content.readable_by(moderator).count
 end

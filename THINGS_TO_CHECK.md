@@ -287,3 +287,11 @@ The forum's PRs are merged into this branch. Each one adds what needs checking b
 - Open an imported post that mentions someone who changed their Exercism handle since, and check the mention links to their profile under the new handle (`pages/Forum/Threads/Show.tsx`). Check a quote from someone with a full name on Discourse says "@handle wrote:".
 - Open imported posts with C++ or Rust paths such as `Foo::x::Bar`, shell text with `$$`, and indented code blocks, and check each reads as on Discourse.
 - Make a thread on the forum in development and run the import: it should stop with `ForumInUseError`. Write a message at `/messages` and run the messages import: it should stop with `MessagesInUseError`.
+
+## Moderation and hidden posts
+
+- Signed out, search for the title of a thread whose opening post is flagged (or whose author is in purgatory or disabled) and which someone else has replied to (`pages/Forum/Search/Index.tsx`, `components/forum/search/SearchResults.tsx`): the result shows the title with no excerpt. As a moderator, the same search shows the excerpt.
+- Mark someone's reply as the answer, then flag it or disable its author. Signed out, the answer box under the opening post (`thread/AnswerBox.tsx`) shows no author and no text.
+- Put a user in purgatory who has a thread of their own, a thread someone else replied to, and a reply in someone else's thread, then reset their account from Settings. Their own thread is gone, the replied-to thread shows "This post has been deleted" in place of the opening post, and their reply is gone. Nothing they wrote shows under the ghost user.
+- On Naughty Users (`pages/Moderation/Users/Index.tsx`), try to disable the ghost user (`exercism-ghost`): it is refused. Flag a post by the ghost user: it stays visible and appears on Review posts.
+- As a maintainer admin, report a post in Building Exercism > Maintainer admins. A moderator who isn't a maintainer admin sees nothing for it on Review posts (`pages/Moderation/ReviewPosts/Index.tsx`), and the "Posts to check" count in the sidebar (`components/admin/AdminNav.tsx`) leaves it out. A moderator who is also a maintainer admin, or an admin, sees it.

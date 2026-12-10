@@ -233,6 +233,6 @@ class Forum::PostTest < ActiveSupport::TestCase
     item = ModerationItem.sole
     assert item.state_resolved?
     assert_equal "deleted", item.resolution
-    assert_empty Moderation::RetrieveOpenItems.(:content)
+    assert_empty Moderation::RetrieveOpenItems.(:content, moderator: create(:user, roles: [:moderator]))
   end
 end

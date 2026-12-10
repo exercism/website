@@ -7,7 +7,7 @@ class Moderation::SerializeUsersToCheck
 
   NUM_ACTIONS = 5
 
-  initialize_with :users_in_purgatory, :items
+  initialize_with :users_in_purgatory, :items, moderator: Mandate::NO_DEFAULT
 
   def call
     {
@@ -55,7 +55,7 @@ class Moderation::SerializeUsersToCheck
   def content_counts = Moderation::CountContentByType.(users)
 
   memoize
-  def recent_content = Moderation::RetrieveRecentContent.(users)
+  def recent_content = Moderation::RetrieveRecentContent.(users, moderator:)
 
   memoize
   def users = (users_in_purgatory + flagged_items.map(&:user)).uniq

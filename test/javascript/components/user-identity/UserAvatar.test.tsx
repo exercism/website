@@ -32,8 +32,8 @@ test('draws the flair icon on the avatar', async () => {
 
   renderAvatar()
 
-  const icon = await screen.findByAltText("Top OSS contributor's flair.")
-  expect(icon).toHaveAttribute('title', 'Top OSS contributor')
+  const icon = await screen.findByAltText("Top Contributor's flair.")
+  expect(icon).toHaveAttribute('title', 'Top Contributor')
   expect(icon.getAttribute('src')).toContain('flair-top-oss-contributor')
 })
 
@@ -42,7 +42,7 @@ test('founders show the same icon as on Rails pages', async () => {
 
   renderAvatar()
 
-  const icon = await screen.findByTitle('Founder')
+  const icon = await screen.findByTitle('Exercism founder')
   expect(icon.getAttribute('src')).toContain('flair-staff')
 })
 

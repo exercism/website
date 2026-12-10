@@ -63,11 +63,11 @@ const axisProps = {
   },
 }
 
-function scrollToElementWithinContainer(
+export function scrollToElementWithinContainer(
   element: HTMLElement,
   container: HTMLElement,
   axis: ScrollAxis
-) {
+): void {
   const elementRect = element.getBoundingClientRect()
   const containerRect = container.getBoundingClientRect()
 

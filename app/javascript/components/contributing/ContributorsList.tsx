@@ -1,11 +1,12 @@
 // i18n-namespace: components/contributing
-import React, { useCallback } from 'react'
+import React, { useCallback, useEffect, useRef } from 'react'
 import { Pagination } from '@/components/common'
 import { TrackSelect } from '@/components/common/TrackSelect'
 import type { PaginatedResult, Contributor, Track } from '@/components/types'
 import { ResultsZone } from '@/components/ResultsZone'
 import { FetchingBoundary } from '@/components/FetchingBoundary'
 import { scrollToTop } from '@/utils/scroll-to-top'
+import { scrollToElementWithinContainer } from '@/utils/scroll-into-view'
 import { usePaginatedRequestQuery, type Request } from '@/hooks/request-query'
 import { useDeepMemo } from '@/hooks/use-deep-memo'
 import { useList } from '@/hooks/use-list'
@@ -66,10 +67,21 @@ export default function ContributorsList({
 
   useQueryParams(request.query)
 
+  // On a phone the tabs don't all fit, and "All time" is selected by default
+  // but starts off the right edge of the strip.
+  const periodTabsRef = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    const tabs = periodTabsRef.current
+    const selected = tabs?.querySelector<HTMLElement>('.selected')
+    if (!tabs || !selected) return
+
+    scrollToElementWithinContainer(selected, tabs, 'X')
+  }, [request.query.period])
+
   return (
     <div>
       <div className="c-search-bar">
-        <div className="tabs overflow-x-auto">
+        <div className="tabs overflow-x-auto" ref={periodTabsRef}>
           <PeriodButton
             period="week"
             setPeriod={(period) => setQueryValue('period', period)}

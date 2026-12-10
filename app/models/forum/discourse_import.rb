@@ -145,6 +145,10 @@ module Forum::DiscourseImport
     "svg" => "image/svg+xml"
   }.freeze
 
+  # A topic that Discourse deleted, or unlisted, is left out. Its category may
+  # have been deleted too, so Run checks this before it places the topic.
+  def self.left_out_topic?(topic) = topic[:deleted_at].present? || (!topic[:visible] && LEAVE_OUT_UNLISTED)
+
   # Our category key for a Discourse category path, nil if its topics stay
   # out, or :unmapped if CATEGORIES doesn't say.
   def self.destination_key(discourse_path)

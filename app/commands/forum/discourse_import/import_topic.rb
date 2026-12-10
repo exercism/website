@@ -8,8 +8,9 @@
 # removes imported posts that are no longer in the topic. Everything happens
 # in one transaction, so a topic is either imported whole or not at all.
 #
-# Deleted content isn't imported, as deleting on our forum removes it. A
-# deleted or unlisted topic is left out, and Run removes the thread if an
+# Deleted content isn't imported, as deleting on our forum removes it. Run
+# leaves out a deleted or unlisted topic
+# (Forum::DiscourseImport.left_out_topic?), and removes the thread if an
 # earlier run imported it. A deleted reply is left out. A deleted opening post
 # of a topic that is still there keeps its place with no content, as when its
 # author deletes it here (see Forum::Post::Delete).
@@ -19,7 +20,7 @@ class Forum::DiscourseImport::ImportTopic
   initialize_with :topic, :posts, :revisions, :likes, :answer, :destination, :users, :uploads, polls: {}
 
   def call
-    return if topic_deleted? || first_post.nil?
+    return if first_post.nil?
 
     ActiveRecord::Base.transaction do
       thread = save_thread!
@@ -205,8 +206,6 @@ class Forum::DiscourseImport::ImportTopic
     action = posts.select { |post| CLOSING_ACTIONS.include?(post[:action_code]) }.max_by { |post| post[:created_at] }
     action ? action[:created_at] : topic[:updated_at]
   end
-
-  def topic_deleted? = topic[:deleted_at].present? || (!topic[:visible] && Forum::DiscourseImport::LEAVE_OUT_UNLISTED)
 
   # A post hidden after flags, or deleted by its author (which Discourse
   # shows as "post deleted by author"), counts as deleted.

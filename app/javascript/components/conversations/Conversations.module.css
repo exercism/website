@@ -74,7 +74,7 @@
     gap: 24px;
 
     @media (min-width: 960px) {
-        grid-template-columns: 440px minmax(0, 1fr);
+        grid-template-columns: 460px minmax(0, 1fr);
         gap: 60px;
     }
 
@@ -237,13 +237,19 @@
     color: var(--textColor5);
 }
 
-/* Start new conversation: the forum's primary button, short, with the
-   full name in a tooltip. Repeated to win over .btn-s. */
+/* Start new conversation: the site's primary button, with a pencil.
+   Repeated to win over .btn-s. */
 .newButton.newButton {
     flex-shrink: 0;
+    gap: 8px;
     height: 38px;
     padding-inline: 16px;
     font-size: 15px;
+}
+
+.newIcon {
+    width: 16px;
+    height: 16px;
 }
 
 .muteButton {
@@ -625,6 +631,8 @@
 }
 
 .started {
+    max-height: 40px;
+    overflow: hidden;
     display: flex;
     align-items: center;
     flex-wrap: wrap;
@@ -668,7 +676,8 @@
     color: var(--textColor6);
 }
 
-/* The email setting: the bell at the end of the header, after a short line. */
+/* The email setting: the bell at the end of the header, after a short line.
+   The messages' times, and Edit and Delete, end where it does. */
 .mute {
     flex-shrink: 0;
     display: flex;
@@ -702,32 +711,90 @@
     }
 }
 
-/* Hovering on Edit or Delete tints the message they act on: purple for Edit
-   and red for Delete. The tint stays inside the message, so it never reaches
-   under the header above. On a wide screen the message takes back its side
-   padding, so its text lines up as before. */
+/* Hovering on the viewer's own message marks it with a line, and hovering
+   on Edit or Delete gives it a light slate background. On a wide screen
+   the message takes back its side padding, so its text lines up as before. */
 .message {
     --tint: transparent;
 
-    border-radius: 10px;
-    background: var(--tint);
-    transition: background-color 0.15s ease-out;
+    position: relative;
+    isolation: isolate;
 
     @media (min-width: 720px) {
         margin-inline: -12px;
         padding-inline: 16px;
     }
 
+    /* The tint, as a band across the whole panel, from its line on the left to
+       the screen's right edge. The page clips what reaches past the screen. */
+    &::before {
+        content: "";
+        position: absolute;
+        z-index: -1;
+        inset-block: 0;
+        left: -17px;
+        right: -100vw;
+        background: var(--tint);
+        transition: background-color 0.15s ease-out;
+
+        @media (max-width: 719px) {
+            left: -100vw;
+        }
+    }
+
+    /* Messages' text is the forum's dark slate, softer than its darkest text,
+       so the viewer's own message can darken on hover. Repeated to win over
+       MarkdownContent's colour. */
+    :global(
+            .c-textual-content.c-textual-content.c-textual-content.c-textual-content
+        ),
+    :global(.c-textual-content)
+        :is(p, li, blockquote, strong, em, h1, h2, h3, h4) {
+        color: var(--textColor5);
+        transition: color 0.15s ease-out;
+    }
+
+    /* The viewer's own message shows a purple line on its left on hover, and
+       its text darker, so it is clear which message Edit and Delete act on. */
+    /* Against the panel's line on the left, the full height of the message. */
+    &::after {
+        content: "";
+        position: absolute;
+        inset-block: 0;
+        left: -18px;
+        width: 4px;
+
+        @media (max-width: 719px) {
+            left: 0;
+        }
+
+        background: var(--colorPurpleToBrightPurple);
+        opacity: 0;
+        transition: opacity 0.15s ease-out;
+    }
+
+    &[data-own]:hover,
+    &[data-own]:focus-within {
+        &::after {
+            opacity: 1;
+        }
+
+        :global(
+                .c-textual-content.c-textual-content.c-textual-content.c-textual-content
+            ),
+        :global(.c-textual-content)
+            :is(p, li, blockquote, strong, em, h1, h2, h3, h4) {
+            color: var(--textColor1);
+        }
+    }
+
+    /* Hovering on Edit or Delete gives the message a light slate background. */
     &:has(.messageActions button:hover) {
         --tint: color-mix(
             in srgb,
-            var(--colorPurpleToBrightPurple) 6%,
-            transparent
+            var(--textColor5) 6%,
+            var(--backgroundColorA)
         );
-    }
-
-    &:has(.messageActions .deleteAction:hover) {
-        --tint: color-mix(in srgb, #eb5757 7%, transparent);
     }
 }
 
@@ -766,8 +833,10 @@
 }
 
 /* The time, at the end of the header. */
-/* The time, and Edit and Delete under it, end where the header's bell does. */
+/* The time ends where the header's bell does. */
 .messageTime {
+    flex-shrink: 0;
+    font-weight: 500;
     margin-inline-start: auto;
     margin-inline-end: 23px;
     white-space: nowrap;
@@ -779,6 +848,10 @@
 
 /* Edit and Delete as icons, with the forum's post actions' hover: the icon
    takes a colour that hints at what it does, on a tint of it. */
+/* Edit and Delete under the time, ending where it and the header's bell do.
+   The bin's padding is taken back, so the icon itself ends on that line. They
+   show while the message is hovered, or while one of them has the keyboard's
+   focus. */
 .messageActions {
     display: flex;
     justify-content: flex-end;
@@ -786,13 +859,34 @@
     /* Close under the text, so the buttons belong to it. */
     margin-top: -6px;
     margin-inline-end: 17px;
+    opacity: 0;
+    transition: opacity 0.15s ease-out;
+
+    .message:hover &,
+    &:focus-within {
+        opacity: 1;
+    }
+
+    /* A touch screen has no hover, so they always show there. */
+    @media (hover: none) {
+        opacity: 1;
+    }
+
+    /* Bolder icons, as they only show while the message is hovered. */
+    svg {
+        stroke-width: 2.5;
+    }
 
     button {
         --hover-color: var(--colorPurpleToBrightPurple);
 
         display: inline-flex;
+        align-items: center;
+        gap: 6px;
         padding: 4px 6px;
         border-radius: 6px;
+        font-size: 14px;
+        font-weight: 500;
         color: var(--textColor6);
         transition: background-color 0.15s ease-out;
 
@@ -845,6 +939,31 @@
     margin-top: 8px;
 }
 
+/* The hint on the left, and Cancel and Save on the right, as in the reply
+   box. */
+.editActions {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: 10px;
+
+    .hint {
+        font-size: 14px;
+
+        /* A phone has no keyboard shortcut to show. */
+        @media (max-width: 719px) {
+            visibility: hidden;
+        }
+    }
+}
+
+/* Cancel, then Save or Send. */
+.replyButtons {
+    display: flex;
+    gap: 8px;
+}
+
 /* The reply box in a card, with Send at the end, like the forum's reply box. */
 .reply {
     padding: 16px 20px;
@@ -890,11 +1009,22 @@
 .newConversation {
     display: flex;
     flex-direction: column;
-    gap: 16px;
+    gap: 20px;
     padding: 24px;
     border: 1px solid var(--borderColor7);
     border-radius: 12px;
     background: var(--backgroundColorA);
+}
+
+.newConversationHeader {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+
+    .hint {
+        font-size: 15px;
+        line-height: 1.5;
+    }
 }
 
 .newConversation h2 {
@@ -912,7 +1042,7 @@
 .search label {
     font-size: 14px;
     font-weight: 600;
-    color: var(--textColor6);
+    color: var(--textColor2);
 }
 
 .dialogButtons {
@@ -1202,6 +1332,25 @@
     background: var(--page-background);
 }
 
+/* While the reader is up in the older messages, the header is slimmer and
+   drops "Started by". */
+.chatHead[data-compact] {
+    .conversationHeader {
+        padding-block: 8px;
+    }
+
+    .started {
+        max-height: 0;
+        opacity: 0;
+    }
+}
+
+.conversationHeader,
+.started {
+    transition: padding 0.2s ease-out, max-height 0.2s ease-out,
+        opacity 0.15s ease-out;
+}
+
 .chatHeadCard {
     padding: 16px var(--chat-padding) 0;
     border: 1px solid var(--chat-border);
@@ -1213,6 +1362,7 @@
 /* The messages start under the header, so a short conversation has its
    space below them. */
 .chatBody {
+    position: relative;
     flex: 1;
     padding-inline: var(--chat-padding);
     border-inline: 1px solid var(--chat-border);
@@ -1283,12 +1433,6 @@
         display: flex;
     }
 
-    /* Cancel, then Send. */
-    .replyButtons {
-        display: flex;
-        gap: 8px;
-    }
-
     .hint {
         font-size: 14px;
 
@@ -1306,31 +1450,62 @@
     }
 }
 
-/* At the top of the messages, while there are older ones. */
+/* At the top of the messages, while there are older ones. Reaching it loads
+   them. */
 .earlier {
-    display: flex;
-    justify-content: center;
-    padding: 16px 0 4px;
+    height: 1px;
 }
 
-/* Just above the reply box, once the reader scrolls up. */
+/* While earlier messages load: a white veil over the messages, with the
+   spinner kept in the middle of the screen as the messages scroll. */
+.loadingOverlay {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    background: color-mix(in srgb, var(--backgroundColorA) 70%, transparent);
+}
+
+/* ChatMessages sets its top, the middle of the messages on the screen. The
+   spinner's own padding is smaller here. */
+.loadingSpinner {
+    position: sticky;
+    transform: translateY(-50%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+
+    :global(.p-16) {
+        padding: 8px;
+    }
+}
+
+.loadingText {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--textColor5);
+}
+
+/* Just above the reply box, once the reader scrolls up: a quiet white button. */
 .jumpToLatest,
 .jumpToTop {
     position: absolute;
     bottom: calc(100% + 12px);
     left: 50%;
     z-index: 1;
-    padding: 6px 14px;
-    border-radius: 9999px;
-    background: #604fcd;
-    box-shadow: 0 6px 16px rgba(79, 72, 160, 0.3);
-    font-size: 13px;
-    font-weight: 600;
-    color: #fff;
+    padding: 5px 12px;
+    border: 1px solid var(--borderColor7);
+    border-radius: 8px;
+    background: var(--backgroundColorA);
+    box-shadow: 0 4px 12px rgba(79, 72, 160, 0.12);
+    font-size: 15px;
+    font-weight: 500;
+    color: var(--textColor5);
     transform: translateX(-50%);
+    transition: border-color 0.15s ease-out;
 
     &:hover {
-        background: color-mix(in srgb, #604fcd 85%, #000);
+        border-color: var(--textColor5);
     }
 }
 

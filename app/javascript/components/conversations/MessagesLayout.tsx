@@ -1,8 +1,7 @@
 import React, { useLayoutEffect, useRef, useState, type ReactNode } from 'react'
-import { ActionTip } from '../forum/common/ActionTip'
 import theme from '../forum/layout/ForumTheme.module.css'
 import { Modal } from '@/components/modals/Modal'
-import { CloseIcon, SearchIcon } from '../forum/icons'
+import { CloseIcon, PencilIcon, SearchIcon } from '../forum/icons'
 import { ConversationList } from './ConversationList'
 import { PrivateMessagesIcon } from './PrivateMessagesIcon'
 import { NewConversationForm } from './NewConversation'
@@ -90,16 +89,15 @@ export function MessagesLayout({
               {copy.title}
             </h1>
             {canStart ? (
-              <ActionTip label={copy.newConversation.button}>
-                <button
-                  type="button"
-                  className={`btn-primary btn-s ${styles.newButton}`}
-                  aria-label={copy.newConversation.button}
-                  onClick={() => setIsStarting(true)}
-                >
-                  {copy.newConversation.buttonShort}
-                </button>
-              </ActionTip>
+              <button
+                type="button"
+                className={`btn-primary btn-s ${styles.newButton}`}
+                aria-label={copy.newConversation.button}
+                onClick={() => setIsStarting(true)}
+              >
+                <PencilIcon className={styles.newIcon} />
+                {copy.newConversation.buttonShort}
+              </button>
             ) : null}
           </div>
           {conversations.length > 0 ? (

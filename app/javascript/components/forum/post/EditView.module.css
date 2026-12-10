@@ -30,7 +30,20 @@
     gap: 8px;
 }
 
+/* Square buttons, each with just its arrow. */
+.arrow.arrow {
+    width: 32px;
+    padding: 0;
+    justify-content: center;
+
+    svg {
+        width: 16px;
+        height: 16px;
+    }
+}
+
 .position {
+    margin-inline-end: 4px;
     font-size: 13px;
     color: var(--textColor5);
     white-space: nowrap;

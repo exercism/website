@@ -1,6 +1,7 @@
 # The viewer's conversations for the list on /messages. Each one has the
 # other people in it, the latest message as a short excerpt, and how many
-# messages it has and how many of them the viewer hasn't read.
+# messages it has and how many of them the viewer hasn't read. A muted
+# conversation has no unread messages.
 class SerializeConversations
   include Mandate
 

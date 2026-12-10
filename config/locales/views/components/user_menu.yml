@@ -5,7 +5,7 @@ en:
       profile_menu_icon: "Profile Menu"
       avatar_alt: "Your uploaded avatar"
       open_public_profile: "Open public profile"
-      unread_messages: "Unread messages"
+      unread_conversations: "Unread conversations"
       items:
         dashboard: "Dashboard"
         tracks: "Tracks"

@@ -23,6 +23,15 @@ class ImagesHelperTest < ActionView::TestCase
     refute_includes html, "c-avatar-flair"
   end
 
+  test "avatar draws no flair badge when asked not to" do
+    user = create :user, flair: :moderator
+
+    html = avatar(user, flair: false)
+
+    refute_includes html, "has-avatar-flair"
+    refute_includes html, "c-avatar-flair"
+  end
+
   test "avatar_link draws the user's flair on the avatar" do
     user = create :user, flair: :founder
 
@@ -38,6 +47,15 @@ class ImagesHelperTest < ActionView::TestCase
 
     html = avatar_link(user)
 
+    refute_includes html, "c-avatar-flair"
+  end
+
+  test "avatar_link draws no flair badge when asked not to" do
+    user = create :user, flair: :founder
+
+    html = avatar_link(user, flair: false)
+
+    refute_includes html, "has-avatar-flair"
     refute_includes html, "c-avatar-flair"
   end
 end

@@ -46,7 +46,7 @@
                 width: 180px;
             }
 
-            & .c-icon {
+            & .avatar-wrapper > .c-icon {
                 height: 64px;
                 width: 64px;
                 @apply absolute;

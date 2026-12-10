@@ -148,12 +148,6 @@
         .contributor {
             @apply text-16 font-semibold leading-150 text-textColor1;
             @apply flex items-center;
-
-            img {
-                width: 32px;
-                height: 32px;
-                @apply rounded-circle me-12;
-            }
         }
     }
 

@@ -2,31 +2,31 @@ module ImagesHelper
   # The React UserAvatar reads the same file, so both show the same icons.
   FLAIR_ICONS = JSON.parse(Rails.root.join("config", "flairs.json").read).symbolize_keys.freeze
 
-  def avatar(user, alt: nil, css_class: 'c-avatar', extra_css_class: nil)
+  def avatar(user, alt: nil, css_class: 'c-avatar', extra_css_class: nil, flair: true)
     tag.div(
-      class: [css_class, extra_css_class, avatar_flair_class(user)].compact.join(" "),
+      class: [css_class, extra_css_class, (avatar_flair_class(user) if flair)].compact.join(" "),
       style: "background-image:url(\"#{user.avatar_url}\")"
     ) do
       safe_join([
                   image_tag(user.avatar_url, alt: (alt || I18n.t("helpers.images.avatar_alt", handle: user.handle)).to_s,
                     class: "sr-only"),
-                  avatar_flair(user)
+                  (avatar_flair(user) if flair)
                 ])
     end
   end
 
-  def avatar_link(user, css_class: nil, **kwargs)
+  def avatar_link(user, css_class: nil, flair: true, **kwargs)
     link_to(
       profile_path(user),
       kwargs.merge(
-        class: ['c-avatar', css_class, avatar_flair_class(user)].compact.join(" "),
+        class: ['c-avatar', css_class, (avatar_flair_class(user) if flair)].compact.join(" "),
         style: "background-image:url(\"#{user.avatar_url}\")",
         "aria-title": I18n.t("helpers.images.profile_link_title", handle: user.handle)
       )
     ) do
       safe_join([
                   image_tag(user.avatar_url, alt: I18n.t("helpers.images.avatar_alt", handle: user.handle), class: "sr-only"),
-                  avatar_flair(user)
+                  (avatar_flair(user) if flair)
                 ])
     end
   end

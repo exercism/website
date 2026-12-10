@@ -93,4 +93,15 @@ class ViewComponents::HeaderTest < ActionView::TestCase
       assert_includes render(ViewComponents::SiteHeader.new), %(href="/tracks")
     end
   end
+
+  test "the signed-in user's own avatars show no flair badge" do
+    user = create :user, flair: :staff
+    sign_in!(user)
+
+    html = render(ViewComponents::SiteHeader.new)
+
+    assert_includes html, user.avatar_url
+    refute_includes html, "has-avatar-flair"
+    refute_includes html, "c-avatar-flair"
+  end
 end

@@ -45,6 +45,11 @@ en:
       reply_placeholder: "Write a reply. You can use Markdown."
       send: "Send"
       send_hint: "Press Ctrl+Enter or ⌘+Enter to send."
+      discard_reply:
+        title: "Discard your reply?"
+        description: "What you've written will be lost."
+        keep: "Keep writing"
+        discard: "Discard"
       error: "That didn't work. Please try again."
       new_conversation:
         button: "Start new conversation"

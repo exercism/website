@@ -1249,6 +1249,12 @@
         display: flex;
     }
 
+    /* Cancel, then Send. */
+    .replyButtons {
+        display: flex;
+        gap: 8px;
+    }
+
     .hint {
         font-size: 14px;
 

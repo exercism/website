@@ -32,6 +32,38 @@ class Forum::Post::CopyRemoteImagesTest < ActiveSupport::TestCase
     assert_equal %(<img src="#{urls[0]}" alt="A">\n\n![B](#{urls[1]} "Bee")), post.reload.content_markdown
   end
 
+  {
+    "a capitalised scheme and host" => "![](HTTPS://IMG.example.com/a.png)",
+    "the default port" => "![](https://img.example.com:443/a.png)",
+    "a space in angle brackets" => "![](<https://img.example.com/a b.png>)",
+    "a letter that isn't ASCII" => "![](https://img.example.com/caf\u00e9.png)",
+    "escaped brackets" => "![](https://img.example.com/a\\(1\\).png)",
+    "an entity in an img tag" => %(<img src="https://img.example.com/a.png?x=1&amp;y=2">),
+    "a reference" => "![A cat][cat]\n\n[cat]: https://img.example.com/a.png",
+    "brackets in the alt text" => "![A [small] cat](https://img.example.com/a.png)"
+  }.each do |form, markdown|
+    test "copies an image written with #{form}" do
+      Resolv.stubs(:getaddresses).returns(["93.184.216.34"])
+      stub_request(:get, /img\.example\.com/).to_return(body: PNG, headers: { "Content-Type" => "image/png" })
+      post = create :forum_post, content_markdown: markdown
+
+      Forum::Post::CopyRemoteImages.(post)
+
+      assert_equal 1, UploadedImage.count
+      assert_includes post.reload.content_html, %(<img src="#{UploadedImage.last.url}")
+    end
+  end
+
+  test "doesn't download an image whose address it can't find in the markdown" do
+    markdown = "![a [b [c]] d](https://img.example.com/a.png)"
+    post = create :forum_post, content_markdown: markdown
+    UploadedImage::FetchRemote.expects(:call).never
+
+    Forum::Post::CopyRemoteImages.(post)
+
+    assert_equal markdown, post.reload.content_markdown
+  end
+
   test "copies an image used twice once" do
     stub_image "https://img.example.com/cat.png"
     post = create :forum_post, content_markdown: "![](https://img.example.com/cat.png) ![](https://img.example.com/cat.png)"

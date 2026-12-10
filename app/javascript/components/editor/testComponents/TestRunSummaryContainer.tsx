@@ -43,7 +43,10 @@ export const TestRunSummaryContainer = ({
     },
     [onUpdate]
   )
-  const channel = useRef<TestRunChannel | undefined>(undefined)
+  // Read the latest handler through a ref so a new onUpdate doesn't
+  // resubscribe to the same test run.
+  const setTestRunRef = useRef(setTestRun)
+  setTestRunRef.current = setTestRun
   const timer = useRef<number | undefined>(undefined)
   const handleQueued = useCallback(() => {
     clearTimeout(timer.current)
@@ -78,35 +81,33 @@ export const TestRunSummaryContainer = ({
         break
       default:
         clearTimeout(timer.current)
-        channel.current?.disconnect()
         break
     }
   }, [handleQueued, testRun.status, testRun.submissionUuid])
 
+  // The faux submission only exists in the browser, to show "Running tests"
+  // until the real submission is created, so the server has nothing to stream.
+  const shouldSubscribe =
+    testRun.status === TestRunStatus.QUEUED &&
+    testRun.submissionUuid !== 'faux-submission'
+
   useEffect(() => {
-    // The faux submission only exists in the browser, to show "Running tests"
-    // until the real submission is created, so the server has nothing to stream.
-    if (testRun.submissionUuid === 'faux-submission') {
-      channel.current = undefined
+    if (!shouldSubscribe) {
       return
     }
 
-    channel.current = new TestRunChannel(testRun, (updatedTestRun: TestRun) => {
-      if (testRun.status !== TestRunStatus.QUEUED) {
-        return
+    let isSubscribed = true
+    const channel = new TestRunChannel(testRun, (updatedTestRun: TestRun) => {
+      if (isSubscribed) {
+        setTestRunRef.current(updatedTestRun)
       }
-
-      setTestRun(updatedTestRun)
     })
 
-    return () => channel.current?.disconnect()
-  }, [setTestRun, JSON.stringify(testRun)])
-
-  useEffect(() => {
     return () => {
-      channel.current?.disconnect()
+      isSubscribed = false
+      channel.disconnect()
     }
-  }, [channel])
+  }, [testRun.submissionUuid, shouldSubscribe])
 
   useEffect(() => {
     return () => {

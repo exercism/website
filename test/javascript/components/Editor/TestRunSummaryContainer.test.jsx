@@ -149,3 +149,86 @@ test('does not subscribe for the faux submission', async () => {
 
   expect(TestRunChannel).not.toHaveBeenCalled()
 })
+
+const queuedTestRun = {
+  id: null,
+  submissionUuid: '123',
+  status: TestRunStatus.QUEUED,
+  tests: [],
+  links: {
+    self: 'https://exercism.test/test_run',
+  },
+}
+
+const renderContainer = (testRun, onUpdate = jest.fn()) => {
+  const element = (testRun) => (
+    <TestRunSummaryContainer
+      onUpdate={onUpdate}
+      timeout={60000}
+      testRunner={{ averageTestDuration: 3 }}
+      testRun={testRun}
+    />
+  )
+  const { rerender, unmount } = render(element(testRun))
+
+  return {
+    rerender: (testRun) => rerender(element(testRun)),
+    unmount,
+  }
+}
+
+test('keeps one subscription while a queued test run changes', async () => {
+  const { rerender } = renderContainer(queuedTestRun)
+
+  rerender({ ...queuedTestRun, message: 'Still running' })
+
+  expect(TestRunChannel).toHaveBeenCalledTimes(1)
+  expect(TestRunChannel.mock.instances[0].disconnect).not.toHaveBeenCalled()
+})
+
+test('unsubscribes once the test run has a result', async () => {
+  const { rerender } = renderContainer(queuedTestRun)
+
+  rerender({ ...queuedTestRun, status: TestRunStatus.PASS })
+
+  expect(TestRunChannel).toHaveBeenCalledTimes(1)
+  expect(TestRunChannel.mock.instances[0].disconnect).toHaveBeenCalledTimes(1)
+})
+
+test('unsubscribes when the summary is removed', async () => {
+  const { unmount } = renderContainer(queuedTestRun)
+
+  unmount()
+
+  expect(TestRunChannel.mock.instances[0].disconnect).toHaveBeenCalledTimes(1)
+})
+
+test('does not subscribe to a test run that already has a result', async () => {
+  renderContainer({ ...queuedTestRun, status: TestRunStatus.FAIL })
+
+  expect(TestRunChannel).not.toHaveBeenCalled()
+})
+
+test('passes a received test run to onUpdate', async () => {
+  const onUpdate = jest.fn()
+  renderContainer(queuedTestRun, onUpdate)
+  const received = { ...queuedTestRun, status: TestRunStatus.PASS }
+
+  TestRunChannel.mock.calls[0][1](received)
+
+  expect(onUpdate).toHaveBeenCalledWith(received)
+})
+
+test('ignores a test run received after unsubscribing', async () => {
+  const onUpdate = jest.fn()
+  const { rerender } = renderContainer(queuedTestRun, onUpdate)
+  rerender({ ...queuedTestRun, status: TestRunStatus.CANCELLED })
+  onUpdate.mockClear()
+
+  TestRunChannel.mock.calls[0][1]({
+    ...queuedTestRun,
+    status: TestRunStatus.PASS,
+  })
+
+  expect(onUpdate).not.toHaveBeenCalled()
+})

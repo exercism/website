@@ -1,4 +1,4 @@
-import type { ForumPost, ForumThread } from '@/components/forum/types'
+import type { ForumPost } from '@/components/forum/types'
 
 /**
  * TODO: DO NOT MERGE until everything in this file is replaced.
@@ -22,19 +22,4 @@ export function placeholderPostsToCheck(pagePosts: ForumPost[]): number[] {
         STATES_TO_CHECK.includes(post.moderation.state)
     )
     .map((post) => post.number)
-}
-
-// When a moderator deleted a thread. The server doesn't record it yet, so this
-// says it was when the thread was last posted in.
-export function placeholderThreadDeletedAt(thread: ForumThread): string {
-  return thread.lastPostedAt
-}
-
-// Restoring a deleted thread, for moderators. The server can't do it yet, so
-// this hands back the thread as not deleted, and nothing is saved. A reload
-// shows it as deleted again.
-export async function placeholderRestoreThread(
-  thread: ForumThread
-): Promise<ForumThread> {
-  return { ...thread, isDeleted: false }
 }

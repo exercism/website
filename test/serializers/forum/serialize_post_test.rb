@@ -31,26 +31,19 @@ class Forum::SerializePostTest < ActiveSupport::TestCase
     end
   end
 
-  test "a deleted post is a placeholder for everyone but staff" do
+  test "a deleted opening post is a placeholder for everyone, moderators included" do
     thread = create :forum_thread
-    create(:forum_post, thread:)
-    deleted = create :forum_post, thread:, content_markdown: "Secret", likes_count: 3, deleted_at: Time.current
+    deleted = create :forum_post, thread:, number: 1, deleted_at: Time.current
 
-    [nil, deleted.user, create(:user)].each do |viewer|
+    [nil, deleted.user, create(:user), create(:user, roles: [:moderator])].each do |viewer|
       data = Forum::SerializePost.(deleted, viewer)
 
       assert data[:is_deleted]
-      assert_equal 2, data[:number]
+      assert_equal 1, data[:number]
       assert_nil data[:author]
+      assert_nil data[:moderation]
       assert_equal "", data[:content_markdown]
-      assert_equal "", data[:content_html]
-      assert_equal 0, data[:likes_count]
     end
-
-    moderator_view = Forum::SerializePost.(deleted, create(:user, roles: [:moderator]))
-    assert moderator_view[:is_deleted]
-    assert_equal "Secret", moderator_view[:content_markdown]
-    assert_equal deleted.user.handle, moderator_view[:author][:handle]
   end
 
   test "a flagged post is pending moderation for others, and shown to its author and moderators" do
@@ -110,7 +103,7 @@ class Forum::SerializePostTest < ActiveSupport::TestCase
 
     assert_equal "awaiting_check", Forum::SerializePost.(post, post.user)[:moderation][:state]
     assert_equal "awaiting_check", Forum::SerializePost.(post, create(:user, roles: [:moderator]))[:moderation][:state]
-    assert Forum::SerializePost.(post, create(:user))[:is_deleted]
+    assert Forum::SerializePost.(post, create(:user))[:is_being_checked]
   end
 
   test "a maturing author's post waiting for Jev is shown as normal" do
@@ -155,12 +148,21 @@ class Forum::SerializePostTest < ActiveSupport::TestCase
     assert_equal "author_disabled", Forum::SerializePost.(post, create(:user, roles: [:moderator]))[:moderation][:state]
   end
 
-  test "a reply to a deleted post still links to it" do
+  test "a reply to a disabled author's reply links to it for moderators only, as it isn't on the page for others" do
     thread = create :forum_thread
     create(:forum_post, thread:)
-    deleted = create :forum_post, thread:, deleted_at: Time.current
+    hidden = create :forum_post, thread:, user: create(:user, moderation_status: :disabled)
+    reply = create :forum_post, thread:, reply_to_post: hidden
+
+    assert_nil Forum::SerializePost.(reply.reload, nil)[:reply_to_post_number]
+    assert_equal 2, Forum::SerializePost.(reply, create(:user, roles: [:moderator]))[:reply_to_post_number]
+  end
+
+  test "a reply to a deleted opening post still links to it" do
+    thread = create :forum_thread
+    deleted = create :forum_post, thread:, number: 1, deleted_at: Time.current
     reply = create :forum_post, thread:, reply_to_post: deleted
 
-    assert_equal 2, Forum::SerializePost.(reply.reload, nil)[:reply_to_post_number]
+    assert_equal 1, Forum::SerializePost.(reply.reload, nil)[:reply_to_post_number]
   end
 end

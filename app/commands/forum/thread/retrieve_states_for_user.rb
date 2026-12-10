@@ -18,16 +18,17 @@ class Forum::Thread::RetrieveStatesForUser
   private
   memoize
   def threads
-    Forum::Thread.visible_to(user).not_deleted.where(id: Array(thread_ids).first(MAX_IDS)).select(:id, :created_at).to_a
+    Forum::Thread.visible_to(user).where(id: Array(thread_ids).first(MAX_IDS)).select(:id, :created_at).to_a
   end
 
   memoize
   def readings = Forum::ThreadReading.where(user_id: user.id, thread_id: threads.map(&:id)).index_by(&:thread_id)
 
-  # Deleted posts leave gaps in the numbers, so the unread posts are counted.
+  # Deleted posts leave gaps in the numbers, so the unread posts are counted,
+  # and only the ones the user sees (Forum::Post.listed_for).
   memoize
   def unread_counts
-    Forum::Post.not_deleted.
+    Forum::Post.not_deleted.listed_for(user).
       joins("INNER JOIN forum_thread_readings ON forum_thread_readings.thread_id = forum_posts.thread_id").
       where(forum_thread_readings: { user_id: user.id }, thread_id: readings.keys).
       where("forum_posts.number > forum_thread_readings.last_read_post_number").

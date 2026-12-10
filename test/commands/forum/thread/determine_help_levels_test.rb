@@ -41,13 +41,12 @@ class Forum::Thread::DetermineHelpLevelsTest < ActiveSupport::TestCase
     end
   end
 
-  test "leaves out deleted posts, posts waiting for moderation, the opener and the system and ghost users" do
+  test "leaves out posts waiting for moderation, the opener and the system and ghost users" do
     thread = create :forum_thread
     create :forum_post, thread:, user: thread.user
     helper = create :user
     create :forum_post, thread:, user: helper
     create :forum_post, thread:, user: thread.user
-    create :forum_post, thread:, deleted_at: Time.current
     create :forum_post, thread:, moderation_status: :unclassified
     create :forum_post, thread:, user: create(:user, :system)
     create :forum_post, thread:, user: create(:user, :ghost)
@@ -57,7 +56,7 @@ class Forum::Thread::DetermineHelpLevelsTest < ActiveSupport::TestCase
 
     assert_requested(:post, Exercism.config.jev_api_url) do |request|
       body = JSON.parse(request.body)
-      body["state"]["posts"].map { |post| post["number"] } == [1, 2, 3, 6, 7] &&
+      body["state"]["posts"].map { |post| post["number"] } == [1, 2, 3, 5, 6] &&
         body["questions"].keys == ["contribution:#{helper.handle}", "needs_help", "solver"]
     end
   end

@@ -9,16 +9,17 @@ class Forum::Post::Create
     raise Forum::PostPendingModerationError if reply_to_post && !reply_to_post.shown_to_others?
 
     # Locking the thread gives each post the next number with no clashes.
-    # Deleted posts keep their numbers, so posts_count can be lower.
-    # The lock reloads the thread, so a thread that was locked or deleted a
-    # moment ago refuses the reply.
+    # The lock reloads the thread, so a thread that was locked a moment ago
+    # refuses the reply, and one deleted a moment ago raises RecordNotFound.
     post = thread.with_lock do
-      raise Forum::ThreadDeletedError if thread.deleted?
       raise Forum::ThreadLockedError unless thread.accepts_replies_from?(user)
 
-      # A new post can change who helped, so the thread is scored for reputation again.
-      thread.update_column(:reputation_awarded, false)
-      thread.posts.create!(user:, content_markdown:, reply_to_post:, number: thread.last_post_number + 1)
+      # A new post can change who helped, so the thread is scored for reputation
+      # again. last_post_number is never lowered, so a deleted or moved post's
+      # number is never given out again.
+      number = thread.last_post_number + 1
+      thread.update_columns(reputation_awarded: false, last_post_number: number)
+      thread.posts.create!(user:, content_markdown:, reply_to_post:, number:)
     end
 
     thread.update_posters_later

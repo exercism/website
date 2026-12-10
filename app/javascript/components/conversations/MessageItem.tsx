@@ -2,8 +2,10 @@ import React, { useState } from 'react'
 import { Avatar } from '@/components/common/Avatar'
 import { RelativeTime } from '@/components/forum/common/RelativeTime'
 import { useConversationRequest } from '@/hooks/conversations/use-conversation-request'
-import { PencilIcon, TrashIcon } from '../forum/icons'
+import { PencilIcon, TrashIcon, TrashLinesIcon } from '../forum/icons'
 import { MarkdownContent } from '../forum/post/MarkdownContent'
+import { PostDialog } from '../forum/common/PostDialog'
+import deleteStyles from '../forum/post/DeletePostModal.module.css'
 import { MessageEditor } from './MessageEditor'
 import type { ConversationMessage, ConversationsCopy } from './types'
 import styles from './Conversations.module.css'
@@ -22,10 +24,12 @@ export function MessageItem({
   onDeleted: (id: number) => void
 }): JSX.Element {
   const [isEditing, setIsEditing] = useState(false)
+  const [confirmingDelete, setConfirmingDelete] = useState(false)
   const { isSending, error, send } = useConversationRequest(copy.error)
 
   const remove = async () => {
-    if (!message.links || !window.confirm(copy.confirmDelete)) return
+    setConfirmingDelete(false)
+    if (!message.links) return
 
     const response = await send(message.links.self, 'DELETE')
     if (response) onDeleted(message.id)
@@ -89,13 +93,31 @@ export function MessageItem({
               type="button"
               className={styles.deleteAction}
               disabled={isSending}
-              onClick={remove}
+              onClick={() => setConfirmingDelete(true)}
             >
               <TrashIcon />
               {copy.delete}
             </button>
           </span>
         ) : null}
+        <PostDialog
+          open={confirmingDelete}
+          icon={<TrashLinesIcon />}
+          tone="red"
+          title={copy.deleteMessage.title}
+          description={copy.deleteMessage.description}
+          cancelLabel={copy.cancel}
+          onClose={() => setConfirmingDelete(false)}
+          button={
+            <button
+              type="button"
+              className={`btn-s ${deleteStyles.delete}`}
+              onClick={remove}
+            >
+              {copy.deleteMessage.button}
+            </button>
+          }
+        />
       </div>
     </article>
   )

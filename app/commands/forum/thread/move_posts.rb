@@ -7,7 +7,7 @@
 # likes, edit history, review items, uploads and the replies to it go with it.
 # The moved posts keep their order, after the destination's last post. The
 # posts left behind keep their numbers, so the source has gaps where the moved
-# posts were, as it does for deleted posts.
+# posts were, as it does where posts were deleted.
 #
 # Both threads are locked only while the posts move. Their counts are worked
 # out afterwards, each under its own short lock, and their last posters in a job.
@@ -37,13 +37,11 @@ class Forum::Thread::MovePosts
 
   def check_threads!
     raise Forum::MoveToSameThreadError if to_thread.id == from_thread.id
-    raise Forum::ThreadDeletedError if from_thread.deleted? || to_thread.deleted?
   end
 
   def check_posts!
     raise Forum::PostNotInThreadError if posts.empty? || posts.size != post_ids.uniq.size
     raise Forum::OpeningPostNotMovableError if posts.any? { |post| post.number == 1 }
-    raise Forum::PostDeletedError if posts.any?(&:deleted?)
     raise Forum::PostPendingModerationError unless posts.all?(&:shown_to_others?)
   end
 
@@ -58,13 +56,15 @@ class Forum::Thread::MovePosts
     )
   end
 
-  # The numbers after the destination's last post are free, so each post can
-  # take its new number straight away.
+  # The numbers after the destination's last post number are free, so each post
+  # can take its new number straight away. The source keeps its last post
+  # number, so the moved posts' old numbers are never given out again.
   def move_posts!
     start = to_thread.last_post_number
     posts.each.with_index(start + 1) do |post, number|
       post.update_columns(thread_id: to_thread.id, number:)
     end
+    to_thread.update_column(:last_post_number, start + posts.size)
   end
 
   def clear_answer!

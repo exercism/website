@@ -18,16 +18,29 @@ class Forum::Thread::RetrieveStatesForUserTest < ActiveSupport::TestCase
     }, states)
   end
 
-  test "leaves deleted posts out of the unread count, and deleted threads out" do
+  test "counts the unread posts across the gaps that deleted posts leave, and leaves deleted threads out" do
     user = create :user
     thread = create :forum_thread
     posts = Array.new(4) { create :forum_post, thread: }
-    posts[2].update!(deleted_at: Time.current)
-    deleted = create :forum_thread, deleted_at: Time.current
+    Forum::Post::Delete.(posts[2])
+    deleted = create :forum_thread
+    Forum::Thread::Delete.(deleted)
     create :forum_thread_reading, user:, thread:, last_read_post_number: 1
 
     states = Forum::Thread::RetrieveStatesForUser.(user, [thread.id, deleted.id])
 
     assert_equal({ thread.id => { last_read_post_number: 1, unread_count: 2, is_new: false } }, states)
+  end
+
+  test "doesn't count a disabled author's reply, which the reader can't see, as unread" do
+    user = create :user
+    thread = create :forum_thread
+    create(:forum_post, thread:)
+    create :forum_post, thread:, user: create(:user, moderation_status: :disabled)
+    create :forum_thread_reading, user:, thread:, last_read_post_number: 1
+
+    states = Forum::Thread::RetrieveStatesForUser.(user, [thread.id])
+
+    assert_equal 0, states.dig(thread.id, :unread_count)
   end
 end

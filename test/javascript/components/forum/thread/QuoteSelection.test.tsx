@@ -10,11 +10,11 @@ jest.mock('@/hooks/forum/use-reply-dock', () => ({ openReplyDock: jest.fn() }))
 
 const thread = { id: 71, slug: 'welcome', title: 'Welcome' } as ForumThreadRef
 
-function selectTextOfPost({ deleted }: { deleted: boolean }) {
+function selectTextOfPost({ moderated }: { moderated: boolean }) {
   document.body.insertAdjacentHTML(
     'beforeend',
     `<article data-post-number="5" data-post-id="200" data-post-handle="alice"
-      ${deleted ? 'data-post-deleted="true"' : ''}>
+      ${moderated ? 'data-post-moderated="true"' : ''}>
       <div class="c-textual-content"><p>Some words</p></div>
     </article>`
   )
@@ -39,7 +39,7 @@ describe('QuoteSelection', () => {
   it('offers to quote text selected in a post', () => {
     render(<QuoteSelection thread={thread} canReply />)
 
-    selectTextOfPost({ deleted: false })
+    selectTextOfPost({ moderated: false })
 
     expect(screen.getByRole('toolbar')).toBeInTheDocument()
   })
@@ -47,7 +47,7 @@ describe('QuoteSelection', () => {
   it('has no Quote for a viewer who cannot reply', () => {
     render(<QuoteSelection thread={thread} canReply={false} />)
 
-    selectTextOfPost({ deleted: false })
+    selectTextOfPost({ moderated: false })
 
     expect(screen.queryByRole('button', { name: 'Quote' })).toBeNull()
     expect(
@@ -55,10 +55,10 @@ describe('QuoteSelection', () => {
     ).toBeInTheDocument()
   })
 
-  it('ignores text selected in a deleted post', () => {
+  it('ignores text selected in a post that others do not see as normal', () => {
     render(<QuoteSelection thread={thread} canReply />)
 
-    selectTextOfPost({ deleted: true })
+    selectTextOfPost({ moderated: true })
 
     expect(screen.queryByRole('toolbar')).not.toBeInTheDocument()
   })

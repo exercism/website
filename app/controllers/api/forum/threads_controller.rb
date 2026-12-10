@@ -58,7 +58,18 @@ class API::Forum::ThreadsController < API::Forum::BaseController
     render json: { thread: ::Forum::SerializeThread.(@thread.reload) }
   end
 
-  def destroy = delete_thread!(@thread)
+  # Moderators can delete any thread, and authors can delete theirs until
+  # someone else replies. The thread comes back as it was, so the client can take the user
+  # to its category.
+  def destroy
+    unless @thread.deletable_by?(current_user)
+      return render_403(@thread.user_id == current_user.id ? :forum_thread_has_replies : :forum_thread_not_deletable)
+    end
+
+    thread = ::Forum::SerializeThread.(@thread)
+    ::Forum::Thread::Delete.(@thread, actor: current_user)
+    render json: { thread: }
+  end
 
   private
   def per_page = (params[:per_page].presence || MAX_PER_PAGE).to_i.clamp(1, MAX_PER_PAGE)

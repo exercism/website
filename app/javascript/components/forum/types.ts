@@ -112,8 +112,6 @@ export interface ForumThread extends ForumThreadSummary {
   resolutionPost: ResolutionPostSummary | null
   // How many people are watching the thread.
   watchersCount: number
-  // Only moderators can see a deleted thread.
-  isDeleted: boolean
 }
 
 // Enough of a thread to link to it and to name it. A reply to the thread itself
@@ -134,8 +132,8 @@ export interface ForumPost {
   isResolution: boolean
   createdAt: string
   editedAt: string | null
-  // Everyone but moderators gets a deleted post as a placeholder, with no author
-  // or content.
+  // A placeholder with no author or content, for an opening post its author
+  // deleted, or for others, a post by a disabled author.
   isDeleted: boolean
   // Others see the post as being checked: it is flagged, or its author is in
   // purgatory. They get no author or content.
@@ -227,8 +225,14 @@ export interface ThreadViewerState {
   likedPostIds: number[]
   editablePostIds: number[]
   deletablePostIds: number[]
+  // False when the viewer is the thread's author and someone else has replied:
+  // then deleting the opening post keeps the thread and its replies.
+  deletingOpeningPostDeletesThread: boolean
+  // Moderators can delete any thread, and authors can while every reply is
+  // their own. The page offers it on a deleted opening post.
+  canDeleteThread: boolean
   canMarkResolution: boolean
-  // False in a locked or deleted thread, except for a moderator in a locked one.
+  // False in a locked thread, except for a moderator.
   canReply: boolean
   isWatching: boolean
   // Maturing and trusted users can report other people's posts.

@@ -6,11 +6,12 @@ import type {
   ThreadsShowProps,
 } from '@/components/forum/types'
 import type {
+  DeletePostResult,
   ReplyResult,
   ResolutionResult,
   WatchResult,
 } from '@/utils/forum/api'
-import { threadPath } from '@/utils/forum/urls'
+import { categoryPath, threadPath } from '@/utils/forum/urls'
 
 /**
  * Every change a write makes to the thread page's props is made here. A
@@ -24,8 +25,10 @@ import { threadPath } from '@/utils/forum/urls'
  *   the browser visits the post's URL instead.
  * - postChanged: the post's content, edit time and revision count, and the
  *   thread, whose answer box quotes the answer.
- * - postDeleted: the post becomes a placeholder, the writer can no longer edit
- *   or delete it, and the thread's counts, last poster and resolution change.
+ * - postDeleted: a reply leaves the page, and replies to it lose their link
+ *   to it. An opening post its author deleted becomes a placeholder. The
+ *   thread's counts, last poster and resolution change. If deleting the
+ *   opening post deleted the thread, the browser goes to its category.
  * - resolutionChanged: the thread's resolution, and the posts that were or are
  *   now the resolution.
  * - threadChanged: the thread, after a moderator changed its category, track
@@ -37,8 +40,7 @@ import { threadPath } from '@/utils/forum/urls'
  *   server's count.
  * - postReported: the post as the server now sends it to the user who
  *   reported it, and its flag turns red.
- * - threadDeleted: the page shows the thread as deleted, so whoever deleted it
- *   can undo it.
+ * - threadDeleted: the browser goes to the thread's category.
  *
  * Each update is made in one step, with the props the page has at that moment.
  * If the browser has moved to another page by then, it changes nothing.
@@ -109,19 +111,24 @@ export function withPostChanged(
   return { ...props, thread, posts: replacePosts(props.posts, [post]) }
 }
 
+// post is the placeholder of an opening post its author deleted, or null
+// when a reply was removed.
 export function withPostDeleted(
   props: PageProps,
-  { post, thread }: { post: ForumPost; thread: ForumThread }
+  postId: number,
+  { post, thread }: { post: ForumPost | null; thread: ForumThread }
 ): PageProps {
   const viewerState = props.viewerState && {
     ...props.viewerState,
-    editablePostIds: without(props.viewerState.editablePostIds, post.id),
-    deletablePostIds: without(props.viewerState.deletablePostIds, post.id),
+    editablePostIds: without(props.viewerState.editablePostIds, postId),
+    deletablePostIds: without(props.viewerState.deletablePostIds, postId),
   }
   return {
     ...props,
     thread,
-    posts: replacePosts(props.posts, [post]),
+    posts: post
+      ? replacePosts(props.posts, [post])
+      : removePost(props.posts, postId),
     viewerState: viewerState,
   }
 }
@@ -200,6 +207,26 @@ export function withLikeChanged(
   }
 }
 
+function removePost(
+  posts: ThreadsShowProps['posts'],
+  postId: number
+): ThreadsShowProps['posts'] {
+  const removed = posts.results.find(({ id }) => id === postId)
+  if (!removed) {
+    return posts
+  }
+  return {
+    results: posts.results
+      .filter(({ id }) => id !== postId)
+      .map((post) =>
+        post.replyToPostNumber === removed.number
+          ? { ...post, replyToPostNumber: null }
+          : post
+      ),
+    meta: { ...posts.meta, totalCount: Math.max(posts.meta.totalCount - 1, 0) },
+  }
+}
+
 function replacePosts(
   posts: ThreadsShowProps['posts'],
   changed: ForumPost[]
@@ -238,7 +265,7 @@ function updateThreadPage(
 export interface ThreadPageUpdates {
   postAdded: (result: ReplyResult) => void
   postChanged: (result: { post: ForumPost; thread: ForumThread }) => void
-  postDeleted: (result: { post: ForumPost; thread: ForumThread }) => void
+  postDeleted: (postId: number, result: DeletePostResult) => void
   resolutionChanged: (result: ResolutionResult) => void
   threadChanged: (thread: ForumThread) => void
   watchChanged: (threadId: number, result: WatchResult) => void
@@ -273,10 +300,12 @@ export function useThreadPageUpdates(): ThreadPageUpdates {
       updateThreadPage(result.post.threadId, (props) =>
         withPostChanged(props, result)
       ),
-    postDeleted: (result) =>
-      updateThreadPage(result.thread.id, (props) =>
-        withPostDeleted(props, result)
-      ),
+    postDeleted: (postId, result) =>
+      result.isThreadDeleted
+        ? router.visit(categoryPath(result.thread.category))
+        : updateThreadPage(result.thread.id, (props) =>
+            withPostDeleted(props, postId, result)
+          ),
     resolutionChanged: (result) =>
       updateThreadPage(result.thread.id, (props) =>
         withResolutionChanged(props, result)
@@ -291,9 +320,6 @@ export function useThreadPageUpdates(): ThreadPageUpdates {
       ),
     postReported: (post) =>
       updateThreadPage(post.threadId, (props) => withPostReported(props, post)),
-    threadDeleted: (thread) =>
-      updateThreadPage(thread.id, (props) =>
-        withThreadChanged(props, { ...thread, isDeleted: true })
-      ),
+    threadDeleted: (thread) => router.visit(categoryPath(thread.category)),
   }
 }

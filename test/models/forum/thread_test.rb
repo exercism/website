@@ -7,12 +7,16 @@ class Forum::ThreadTest < ActiveSupport::TestCase
     assert_equal "why-won-t-my-ruby-code-compile", thread.slug
   end
 
-  test "last_post_number counts deleted posts" do
+  test "last_post_number stays when the last post is deleted, so its number is never given out again" do
     thread = create :forum_thread
     create(:forum_post, thread:)
-    create :forum_post, thread:, deleted_at: Time.current
+    last = Forum::Post::Create.(thread, create(:user), "A reply")
 
-    assert_equal 2, thread.last_post_number
+    Forum::Post::Delete.(last)
+    reply = Forum::Post::Create.(thread.reload, create(:user), "Another reply")
+
+    assert_equal 3, reply.number
+    assert_equal 3, thread.reload.last_post_number
   end
 
   test "new_for_user? holds for recent threads without a reading" do
@@ -24,16 +28,7 @@ class Forum::ThreadTest < ActiveSupport::TestCase
     refute old_thread.new_for_user?(nil)
   end
 
-  test "visible_to? hides a deleted thread from everyone but staff" do
-    thread = create :forum_thread, deleted_at: Time.current
-
-    assert thread.visible_to?(create(:user, roles: [:moderator]))
-    refute thread.visible_to?(thread.user)
-    refute thread.visible_to?(create(:user))
-    refute thread.visible_to?(nil)
-  end
-
-  test "deletable_by? the author until someone else replies" do
+  test "deletable_by? the author while every reply is their own" do
     thread = create :forum_thread
     create(:forum_post, thread:, user: thread.user)
     create(:forum_post, thread:, user: thread.user)
@@ -42,11 +37,20 @@ class Forum::ThreadTest < ActiveSupport::TestCase
     refute thread.deletable_by?(create(:user))
     refute thread.deletable_by?(nil)
 
-    reply = create(:forum_post, thread:)
+    create(:forum_post, thread:)
     refute thread.deletable_by?(thread.user)
+  end
 
-    reply.update!(deleted_at: Time.current)
-    assert thread.deletable_by?(thread.user)
+  test "replied_to_by_others? leaves out the replies of disabled authors, and counts replies waiting for moderation" do
+    thread = create :forum_thread
+    create(:forum_post, thread:, user: thread.user)
+    create(:forum_post, thread:, user: thread.user)
+    create(:forum_post, thread:, user: create(:user, moderation_status: :disabled))
+
+    refute thread.replied_to_by_others?
+
+    create(:forum_post, thread:, moderation_status: :unchecked_presume_unsafe)
+    assert thread.replied_to_by_others?
   end
 
   test "deletable_by? moderators, even after someone else replies" do
@@ -60,26 +64,6 @@ class Forum::ThreadTest < ActiveSupport::TestCase
     thread = create :forum_thread, locked_at: Time.current
 
     assert thread.deletable_by?(thread.user)
-  end
-
-  test "deletable_by? nobody once it is deleted" do
-    thread = create :forum_thread, deleted_at: Time.current
-
-    refute thread.deletable_by?(thread.user)
-  end
-
-  test "resolution_markable_by? nobody once it is deleted" do
-    thread = create :forum_thread, deleted_at: Time.current
-
-    refute thread.resolution_markable_by?(thread.user)
-    refute thread.resolution_markable_by?(create(:user, roles: [:moderator]))
-  end
-
-  test "not_deleted leaves out deleted threads" do
-    thread = create :forum_thread
-    create :forum_thread, deleted_at: Time.current
-
-    assert_equal [thread], Forum::Thread.not_deleted.to_a
   end
 
   test "resolution_markable_by? the author and staff" do
@@ -161,5 +145,36 @@ class Forum::ThreadTest < ActiveSupport::TestCase
 
     refute thread.reload.visible_to?(create(:user))
     assert_empty Forum::Thread.listed_for(create(:user))
+  end
+
+  test "a thread whose opening post is being checked is listed once someone else has replied" do
+    create :user, :system
+    reader = create :user
+    flagged = create :forum_thread
+    create :forum_post, thread: flagged, user: flagged.user, moderation_status: :flagged
+    waiting = create :forum_thread
+    create :forum_post, thread: waiting, user: waiting.user, moderation_status: :unchecked_presume_unsafe
+
+    refute Forum::Thread.listed_for(reader).exists?(flagged.id)
+    refute Forum::Thread.visible_to(reader).exists?(waiting.id)
+    refute waiting.reload.visible_to?(reader)
+
+    create :forum_post, thread: flagged, user: flagged.user
+    refute Forum::Thread.listed_for(reader).exists?(flagged.id)
+
+    [flagged, waiting].each { |thread| create(:forum_post, thread:) }
+
+    assert_equal [flagged.id, waiting.id].sort, Forum::Thread.listed_for(reader).where(id: [flagged, waiting]).pluck(:id).sort
+    assert_equal [flagged.id, waiting.id].sort, Forum::Thread.listed.where(id: [flagged, waiting]).pluck(:id).sort
+    assert waiting.reload.visible_to?(reader)
+  end
+
+  test "a disabled author's thread stays hidden whoever has replied" do
+    thread = create :forum_thread, user: create(:user, moderation_status: :disabled)
+    create :forum_post, thread:, user: thread.user
+    create(:forum_post, thread:)
+
+    refute Forum::Thread.visible_to(create(:user)).exists?(thread.id)
+    refute thread.visible_to?(create(:user))
   end
 end

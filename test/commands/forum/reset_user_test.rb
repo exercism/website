@@ -52,15 +52,12 @@ class Forum::ResetUserTest < ActiveSupport::TestCase
     @others_thread = Forum::Thread::Create.(@other, category, "Someone else's thread", "Their opening post")
     @others_first_post = @others_thread.first_post
     @reply_in_others_thread = Forum::Post::Create.(@others_thread, @user, "The user's reply")
-    @deleted_post = Forum::Post::Create.(@others_thread, @other, "A post deleted later")
     Forum::Post::Create.(@others_thread, @other, "The last post")
 
-    # Likes by the user, including one on a post deleted later, and one by someone else.
+    # Likes by the user, and one by someone else.
     Forum::Post::Like.(@others_reply, @user)
     Forum::Post::Like.(@others_first_post, @user)
-    Forum::Post::Like.(@deleted_post, @user)
     Forum::Post::Like.(@own_first_post, @other)
-    Forum::Post::Delete.(@deleted_post)
 
     Forum::Thread::MarkResolution.(@others_thread, @reply_in_others_thread, @user)
 
@@ -98,7 +95,6 @@ class Forum::ResetUserTest < ActiveSupport::TestCase
     assert_equal [@other.id, @ghost.id], @others_thread.participant_ids
     assert_equal [@ghost.id, @other.id], @own_thread.participant_ids
     assert_equal 0, @others_first_post.reload.likes_count
-    assert_equal 0, @deleted_post.reload.likes_count
 
     refute Forum::Like.where(user_id: @user.id).exists?
     assert_equal 1, Forum::Like.count

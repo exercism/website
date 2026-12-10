@@ -26,14 +26,6 @@ class Forum::Thread::MarkResolutionTest < ActiveSupport::TestCase
     assert_raises(Forum::PostNotInThreadError) { Forum::Thread::MarkResolution.(thread, create(:forum_post, number: 2), thread.user) }
   end
 
-  test "rejects a deleted post" do
-    thread = create :forum_thread
-    create(:forum_post, thread:)
-    reply = create :forum_post, thread:, deleted_at: Time.current
-
-    assert_raises(Forum::PostDeletedError) { Forum::Thread::MarkResolution.(thread, reply, thread.user) }
-  end
-
   test "marking, changing or unmarking the answer means the thread is scored for reputation again" do
     thread = create :forum_thread, reputation_awarded: true
     create(:forum_post, thread:)

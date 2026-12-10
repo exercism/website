@@ -84,29 +84,30 @@ test('editing sends the new markdown', async () => {
   await waitFor(() => expect(onUpdated).toHaveBeenCalledWith(updated))
 })
 
-test('deleting asks first', async () => {
+test('deleting asks first in a dialog', async () => {
   mockFetch.mockResolvedValue({})
   const onDeleted = jest.fn()
-  const confirm = jest.spyOn(window, 'confirm').mockReturnValue(true)
   renderMessage({}, jest.fn(), onDeleted)
 
   await userEvent.click(screen.getByRole('button', { name: copy.delete }))
+  expect(mockFetch).not.toHaveBeenCalled()
+  expect(screen.getByText(copy.deleteMessage.description)).toBeInTheDocument()
+  await userEvent.click(
+    screen.getByRole('button', { name: copy.deleteMessage.button })
+  )
 
-  expect(confirm).toHaveBeenCalledWith(copy.confirmDelete)
   expect(mockFetch).toHaveBeenCalledWith('/api/v2/conversations/1/messages/5', {
     method: 'DELETE',
     body: undefined,
   })
   await waitFor(() => expect(onDeleted).toHaveBeenCalledWith(5))
-  confirm.mockRestore()
 })
 
-test('cancelling the question deletes nothing', async () => {
-  const confirm = jest.spyOn(window, 'confirm').mockReturnValue(false)
+test('cancelling the dialog deletes nothing', async () => {
   renderMessage()
 
   await userEvent.click(screen.getByRole('button', { name: copy.delete }))
+  await userEvent.click(screen.getByRole('button', { name: copy.cancel }))
 
   expect(mockFetch).not.toHaveBeenCalled()
-  confirm.mockRestore()
 })

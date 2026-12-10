@@ -50,12 +50,6 @@ class Forum::Thread::UpdateTest < ActiveSupport::TestCase
     assert_raises(ActiveRecord::RecordInvalid) { Forum::Thread::Update.(thread, exercise: create(:practice_exercise)) }
   end
 
-  test "refuses a deleted thread" do
-    thread = create :forum_thread, deleted_at: Time.current
-
-    assert_raises(Forum::ThreadDeletedError) { Forum::Thread::Update.(thread, category: Forum::Category.find(:programming)) }
-  end
-
   test "locks and unlocks a thread, and keeps the time of a thread that is already locked" do
     thread = create :forum_thread
 

@@ -1,8 +1,9 @@
-import React from 'react'
+import React, { useState } from 'react'
 import { UserAvatar } from '@/components/user-identity/UserAvatar'
 import { LocalTime } from '@/inertia/BrowserOnly'
 import { useModerationAction } from '@/hooks/moderation/use-moderation-action'
 import { ActionButton } from './ActionButton'
+import { ConfirmDialog, type Confirmation } from './ConfirmDialog'
 import { ContextLink } from './ContextLink'
 import { Reason } from './Reason'
 import { pluralize, trustLevelLabel } from './copy'
@@ -12,6 +13,7 @@ import type { ReviewItem, UserToCheck } from './types'
 // about one review item, which the moderator can dismiss.
 export function UserCard({ user }: { user: UserToCheck }): JSX.Element {
   const { isRunning, run } = useModerationAction()
+  const [confirmation, setConfirmation] = useState<Confirmation | null>(null)
   const { handle, links } = user
   const posts = user.contentCounts.reduce((sum, { count }) => sum + count, 0)
 
@@ -94,8 +96,12 @@ export function UserCard({ user }: { user: UserToCheck }): JSX.Element {
           label="Permanently Approve User"
           disabled={isRunning}
           onClick={() =>
-            run(links.approve, {
-              confirm: `Approve ${handle}? They won't be checked again.`,
+            setConfirmation({
+              title: `Approve ${handle}?`,
+              description: "They won't be checked again.",
+              confirmLabel: 'Permanently Approve User',
+              tone: 'purple',
+              onConfirm: () => run(links.approve),
             })
           }
         />
@@ -103,8 +109,13 @@ export function UserCard({ user }: { user: UserToCheck }): JSX.Element {
           label="Disable User"
           disabled={isRunning}
           onClick={() =>
-            run(links.disable, {
-              confirm: `Disable ${handle}? They won't be able to sign in.`,
+            setConfirmation({
+              title: `Disable ${handle}?`,
+              description:
+                "They won't be able to sign in, and everything they wrote will be hidden.",
+              confirmLabel: 'Disable User',
+              tone: 'red',
+              onConfirm: () => run(links.disable),
             })
           }
         />
@@ -116,6 +127,10 @@ export function UserCard({ user }: { user: UserToCheck }): JSX.Element {
           />
         ) : null}
       </footer>
+      <ConfirmDialog
+        confirmation={confirmation}
+        onClose={() => setConfirmation(null)}
+      />
     </article>
   )
 }

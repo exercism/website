@@ -483,13 +483,3 @@ export function TabsIcon({ className }: IconProps) {
     </StrokeIcon>
   )
 }
-
-// An arrow that turns back, for Undo.
-export function UndoIcon({ className }: IconProps) {
-  return (
-    <StrokeIcon className={className}>
-      <path d="M9 14 4 9l5-5" />
-      <path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5a5.5 5.5 0 0 1-5.5 5.5H11" />
-    </StrokeIcon>
-  )
-}

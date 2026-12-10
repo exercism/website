@@ -83,7 +83,6 @@ describe('openReplyDock', () => {
 
   describe('with a post being edited', () => {
     const edit = { id: 9, number: 6, initialMarkdown: 'Hello' }
-    const confirm = jest.spyOn(window, 'confirm')
 
     it('has no draft to load, and replying afterwards loads one', () => {
       openReplyDock({ thread, edit })
@@ -99,12 +98,14 @@ describe('openReplyDock', () => {
       openReplyDock({ thread, edit })
       useReplyDock.setState({ hasUnsavedEdit: true })
 
-      confirm.mockReturnValueOnce(false)
       openReplyDock(toBob)
       expect(useReplyDock.getState().target?.edit).toEqual(edit)
+      const discard = useReplyDock.getState().pendingDiscard
+      expect(discard).not.toBeNull()
 
-      confirm.mockReturnValueOnce(true)
-      openReplyDock(toBob)
+      // ReplyDock's dialog clears the question, then carries on.
+      useReplyDock.setState({ pendingDiscard: null, hasUnsavedEdit: false })
+      discard?.()
       expect(useReplyDock.getState().target).toEqual(toBob)
       expect(useReplyDock.getState().hasUnsavedEdit).toBe(false)
     })
@@ -112,22 +113,20 @@ describe('openReplyDock', () => {
     it('keeps its unsaved changes when Edit is pressed on it again', () => {
       openReplyDock({ thread, edit })
       useReplyDock.setState({ hasUnsavedEdit: true })
-      confirm.mockClear()
 
       openReplyDock({ thread, edit })
 
-      expect(confirm).not.toHaveBeenCalled()
+      expect(useReplyDock.getState().pendingDiscard).toBeNull()
       expect(useReplyDock.getState().hasUnsavedEdit).toBe(true)
     })
 
     it('adds a quote to it without asking', () => {
       openReplyDock({ thread, edit })
       useReplyDock.setState({ hasUnsavedEdit: true })
-      confirm.mockClear()
 
       openReplyDock(toBob, { markdown: '> one', handle: 'bob' })
 
-      expect(confirm).not.toHaveBeenCalled()
+      expect(useReplyDock.getState().pendingDiscard).toBeNull()
       expect(useReplyDock.getState().target?.edit).toEqual(edit)
       expect(useReplyDock.getState().quote?.markdown).toBe('> one')
     })

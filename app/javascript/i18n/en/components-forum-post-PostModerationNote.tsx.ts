@@ -24,13 +24,33 @@ export default {
   approve: 'Approve',
   delete: 'Delete',
   disableUser: 'Disable user',
-  confirmApprove:
-    "Approve {{handle}}? They won't be checked again, and everyone will see what they wrote.",
-  confirmDelete: 'Delete this post?',
-  confirmDisable:
-    "Disable {{handle}}? They won't be able to sign in, and everything they wrote will be hidden.",
+  approveUserDialog: {
+    title: 'Approve {{handle}}?',
+    description:
+      "They won't be checked again, and everyone will see what they wrote.",
+    button: 'Approve user',
+  },
+  deletePost: {
+    title: 'Delete this post?',
+    description: "It will be removed from the thread. This can't be undone.",
+    button: 'Delete post',
+  },
+  deleteThread: {
+    title: 'Delete this thread?',
+    description:
+      "This post starts the thread, so the whole thread and all its replies will be deleted. This can't be undone.",
+    button: 'Delete thread and replies',
+  },
+  disableUserDialog: {
+    title: 'Disable {{handle}}?',
+    description:
+      "They won't be able to sign in, and everything they wrote will be hidden.",
+    button: 'Disable user',
+  },
   approveFailed: "We couldn't approve {{handle}}. Please try again.",
   deleteFailed: "We couldn't delete this post. Please try again.",
+  postDeleted: 'Post deleted.',
+  threadDeleted: 'Thread deleted.',
   decideFailed: "We couldn't save that decision. Please try again.",
   disableFailed: "We couldn't disable {{handle}}. Please try again.",
 }

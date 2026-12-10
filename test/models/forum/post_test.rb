@@ -75,7 +75,7 @@ class Forum::PostTest < ActiveSupport::TestCase
   end
 
   test "editable_by? and deletable_by? nobody once it is deleted" do
-    post = create :forum_post, deleted_at: Time.current
+    post = create :forum_post, number: 1, deleted_at: Time.current
 
     refute post.editable_by?(post.user)
     refute post.deletable_by?(post.user)
@@ -91,19 +91,45 @@ class Forum::PostTest < ActiveSupport::TestCase
     assert reply.deletable_by?(create(:user, roles: [:moderator]))
   end
 
-  test "deletable_by? the opening post follows the thread's rule" do
+  test "deletable_by? the opening post's author and moderators, replies or not" do
     thread = create :forum_thread
     first = create(:forum_post, thread:, user: thread.user)
+    create(:forum_post, thread:)
 
     assert first.deletable_by?(thread.user)
-    create(:forum_post, thread:)
-    refute first.deletable_by?(thread.user)
+    assert first.deletable_by?(create(:user, roles: [:moderator]))
+    refute first.deletable_by?(create(:user))
   end
 
-  test "content_visible_to? shows a deleted post's content to moderators only" do
-    post = create :forum_post, deleted_at: Time.current
+  test "deletes_thread_for? unless the author deletes the opening post after someone else replies" do
+    thread = create :forum_thread
+    first = create(:forum_post, thread:, user: thread.user)
+    create(:forum_post, thread:, user: thread.user)
+    moderator = create :user, roles: [:moderator]
 
-    assert post.content_visible_to?(create(:user, roles: [:moderator]))
+    assert first.deletes_thread_for?(thread.user)
+    assert first.deletes_thread_for?(moderator)
+    assert first.deletes_thread_for?(nil)
+
+    reply = create(:forum_post, thread:)
+    refute first.deletes_thread_for?(thread.user)
+    assert first.deletes_thread_for?(moderator)
+    refute reply.deletes_thread_for?(reply.user)
+  end
+
+  test "moderation_reject_consequence says rejecting an opening post deletes the whole thread" do
+    thread = create :forum_thread
+    first = create(:forum_post, thread:)
+    reply = create(:forum_post, thread:)
+
+    assert_includes first.moderation_reject_consequence, "the whole thread and all its replies will be deleted"
+    assert_equal "It will be deleted. This can't be undone.", reply.moderation_reject_consequence
+  end
+
+  test "content_visible_to? nobody once the opening post is deleted" do
+    post = create :forum_post, number: 1, deleted_at: Time.current
+
+    refute post.content_visible_to?(create(:user, roles: [:moderator]))
     refute post.content_visible_to?(post.user)
     refute post.content_visible_to?(create(:user))
     refute post.content_visible_to?(nil)
@@ -128,18 +154,23 @@ class Forum::PostTest < ActiveSupport::TestCase
     assert reply.shown_to_others?
   end
 
-  test "listed_for leaves out posts waiting for Jev, apart from the author's own and for moderators" do
-    thread = create :forum_thread
+  test "listed_for leaves out posts waiting for Jev and disabled authors' replies, apart from the author's own and for moderators" do
+    disabled_user = create(:user, moderation_status: :disabled)
+    thread = create :forum_thread, user: disabled_user
+    opening = create :forum_post, thread:, user: disabled_user
     shown = create(:forum_post, thread:)
     waiting = create :forum_post, thread:, moderation_status: :unchecked_presume_unsafe
     unclassified = create :forum_post, thread:, moderation_status: :unclassified
     safe = create :forum_post, thread:, moderation_status: :unchecked_presume_safe
     flagged = create :forum_post, thread:, moderation_status: :flagged
+    purgatory = create :forum_post, thread:, user: create(:user, moderation_status: :purgatory)
+    disabled = create :forum_post, thread:, user: disabled_user
 
-    assert_equal [shown, safe, flagged], thread.posts.listed_for(nil).to_a
-    assert_equal [shown, safe, flagged], thread.posts.listed_for(create(:user)).to_a
-    assert_equal [shown, waiting, safe, flagged], thread.posts.listed_for(waiting.user).to_a
-    assert_equal [shown, waiting, unclassified, safe, flagged], thread.posts.listed_for(create(:user, roles: [:moderator])).to_a
+    assert_equal [opening, shown, safe, flagged, purgatory], thread.posts.listed_for(nil).to_a
+    assert_equal [opening, shown, safe, flagged, purgatory], thread.posts.listed_for(create(:user)).to_a
+    assert_equal [opening, shown, waiting, safe, flagged, purgatory], thread.posts.listed_for(waiting.user).to_a
+    assert_equal [opening, shown, waiting, unclassified, safe, flagged, purgatory, disabled],
+      thread.posts.listed_for(create(:user, roles: [:moderator])).to_a
   end
 
   test "shown_to_others leaves out posts that are waiting, flagged, or by authors in purgatory or disabled" do
@@ -154,14 +185,30 @@ class Forum::PostTest < ActiveSupport::TestCase
     assert_equal [shown, safe], thread.posts.shown_to_others.to_a
   end
 
-  test "rejecting a reply deletes it" do
+  test "rejecting a reply deletes it, and its review items record the rejection" do
     create :user, :system
     thread = create :forum_thread
     create :forum_post, thread:, user: thread.user
     reply = create :forum_post, thread:, moderation_status: :flagged
+    Moderation::CreateReviewItem.(reply, reply.user, Moderation::Report.new(reporter: create(:user), reason: "Rude"),
+      record: reply)
 
     Moderation::UpdateContentStatus.(reply, :rejected, actor: create(:user, roles: [:moderator]))
 
-    assert reply.reload.deleted?
+    refute Forum::Post.exists?(reply.id)
+    item = ModerationItem.sole
+    assert item.state_resolved?
+    assert_equal "rejected", item.resolution
+  end
+
+  test "rejecting an opening post deletes the thread" do
+    create :user, :system
+    thread = create :forum_thread
+    first = create :forum_post, thread:, user: thread.user, moderation_status: :flagged
+    create(:forum_post, thread:)
+
+    Moderation::UpdateContentStatus.(first, :rejected, actor: create(:user, roles: [:moderator]))
+
+    refute Forum::Thread.exists?(thread.id)
   end
 end

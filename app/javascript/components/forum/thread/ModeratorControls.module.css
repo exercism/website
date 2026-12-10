@@ -207,3 +207,12 @@
         height: 15px;
     }
 }
+
+/* Delete thread, in red, as the posts' own Delete is. */
+.danger {
+    color: var(--forum-red);
+
+    &:hover:not(:disabled) {
+        border-color: currentColor;
+    }
+}

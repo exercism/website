@@ -7,9 +7,7 @@ class Forum::SerializeThread
   def call
     Forum::SerializeThreadSummary.(thread).merge(
       resolution_post: resolution_post,
-      watchers_count: thread.watchers_count,
-      # Only moderators can see a deleted thread.
-      is_deleted: thread.deleted?
+      watchers_count: thread.watchers_count
     )
   end
 

@@ -13,7 +13,6 @@ class Forum::Thread::CountUnseenByCategoryTest < ActiveSupport::TestCase
     read = create :forum_thread, category: other
     create :forum_post, thread: read
     create :forum_thread_reading, user:, thread: read, last_read_post_number: 1
-    create :forum_thread, category: other, deleted_at: Time.current
     create :forum_thread, category: other, created_at: 1.year.ago
 
     counts = Forum::Thread::CountUnseenByCategory.([parent, other], user)

@@ -1,8 +1,12 @@
-import React from 'react'
+import React, { useState } from 'react'
+import { PostDialog } from '@/components/forum/common/PostDialog'
+import { TrashLinesIcon } from '@/components/forum/icons'
+import deleteStyles from '../forum/post/DeletePostModal.module.css'
 import { UserAvatar } from '@/components/user-identity/UserAvatar'
 import { LocalTime } from '@/inertia/BrowserOnly'
 import { useModerationAction } from '@/hooks/moderation/use-moderation-action'
 import { ActionButton } from './ActionButton'
+import { ConfirmDialog } from './ConfirmDialog'
 import { ContextLink } from './ContextLink'
 import { Reason } from './Reason'
 import type { PostToCheck } from './types'
@@ -10,6 +14,8 @@ import type { PostToCheck } from './types'
 // One post that waits for a moderator's decision.
 export function PostCard({ post }: { post: PostToCheck }): JSX.Element {
   const { isRunning, run } = useModerationAction()
+  const [confirmingReject, setConfirmingReject] = useState(false)
+  const [confirmingDisable, setConfirmingDisable] = useState(false)
   const { author } = post
 
   return (
@@ -54,20 +60,50 @@ export function PostCard({ post }: { post: PostToCheck }): JSX.Element {
         <ActionButton
           label="Reject Post"
           disabled={isRunning}
-          onClick={() =>
-            run(post.links.reject, { confirm: 'Reject this post?' })
-          }
+          onClick={() => setConfirmingReject(true)}
         />
         <ActionButton
           label="Disable User"
           disabled={isRunning}
-          onClick={() =>
-            run(post.links.disableAuthor, {
-              confirm: `Disable ${author.handle}? They won't be able to sign in, and everything they wrote will be hidden.`,
-            })
-          }
+          onClick={() => setConfirmingDisable(true)}
         />
       </footer>
+      <PostDialog
+        open={confirmingReject}
+        icon={<TrashLinesIcon />}
+        tone="red"
+        title="Reject this post?"
+        description={post.rejectConsequence}
+        cancelLabel="Cancel"
+        onClose={() => setConfirmingReject(false)}
+        button={
+          <button
+            type="button"
+            className={`btn-s ${deleteStyles.delete}`}
+            onClick={() => {
+              setConfirmingReject(false)
+              run(post.links.reject)
+            }}
+          >
+            Reject Post
+          </button>
+        }
+      />
+      <ConfirmDialog
+        confirmation={
+          confirmingDisable
+            ? {
+                title: `Disable ${author.handle}?`,
+                description:
+                  "They won't be able to sign in, and everything they wrote will be hidden.",
+                confirmLabel: 'Disable User',
+                tone: 'red',
+                onConfirm: () => run(post.links.disableAuthor),
+              }
+            : null
+        }
+        onClose={() => setConfirmingDisable(false)}
+      />
     </article>
   )
 }

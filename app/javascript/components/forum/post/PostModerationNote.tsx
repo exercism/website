@@ -1,18 +1,26 @@
-import React from 'react'
+import React, { useState } from 'react'
 import { router } from '@inertiajs/react'
-import type { ForumPost, PostModeration } from '@/components/forum/types'
+import toast from 'react-hot-toast'
+import type {
+  ForumPost,
+  ForumThread,
+  PostModeration,
+} from '@/components/forum/types'
 import { useForumWrite } from '@/hooks/forum/use-forum-write'
+import { useThreadPageUpdates } from '@/hooks/forum/thread-page-updates'
 import { useViewer } from '@/hooks/forum/use-viewer'
 import {
   approveUser,
   decideOnReportedPost,
   deletePost,
-  deleteThread,
   disableUser,
 } from '@/utils/forum/api'
 import { THREAD_POSTS_PROPS } from '@/utils/forum/partial-reloads'
 import { useAppTranslation } from '@/i18n/useAppTranslation'
 import { CheckIcon, ShieldIcon, TrashIcon } from '../icons'
+import { PostDialog } from '../common/PostDialog'
+import { DeletePostModal } from './DeletePostModal'
+import deleteStyles from './DeletePostModal.module.css'
 import styles from './Post.module.css'
 
 // Tells the post's author, or a moderator, why others don't see the post as
@@ -23,13 +31,16 @@ import styles from './Post.module.css'
 // The buttons act on the post's open review item. A post by an author in
 // purgatory usually has none, because the report put the author in purgatory.
 // Then Approve approves the author, as the "Users to check" page does, and
-// Delete deletes the post as the post's own Delete does.
+// Delete deletes the post as the post's own Delete does. Deleting or rejecting
+// the opening post deletes the thread, and the browser goes to its category.
 export function PostModerationNote({
   post,
+  thread,
   moderation,
   isAuthor,
 }: {
   post: ForumPost
+  thread: ForumThread
   moderation: PostModeration
   isAuthor: boolean
 }) {
@@ -37,6 +48,11 @@ export function PostModerationNote({
     'components/forum/post/PostModerationNote.tsx'
   )
   const { busy, run } = useForumWrite()
+  // The dialog that asks before a decision.
+  const [asking, setAsking] = useState<
+    'delete' | 'approveUser' | 'disableUser' | null
+  >(null)
+  const threadPage = useThreadPageUpdates()
   const viewer = useViewer()
   const reviewItemId = moderation.reviewItemId
   const handle = post.author?.handle
@@ -57,33 +73,37 @@ export function PostModerationNote({
     moderation.state
   )
 
-  // Deleting the opening post deletes the thread, so the thread reloads too.
   const reload = () =>
     router.reload({ only: [...THREAD_POSTS_PROPS, 'thread'] })
 
   const approve = () => {
     if (decidesOnAuthor) {
-      if (!handle) return
-      if (!window.confirm(t('confirmApprove', { handle }))) return
-
-      run(async () => {
-        await approveUser(handle)
-        reload()
-      }, t('approveFailed', { handle }))
+      setAsking('approveUser')
       return
     }
 
     decide('approve')
   }
 
+  const approveAuthor = () => {
+    setAsking(null)
+    if (!handle) return
+
+    run(async () => {
+      await approveUser(handle)
+      reload()
+    }, t('approveFailed', { handle }))
+  }
+
   const reject = () => {
-    if (!window.confirm(t('confirmDelete'))) return
+    setAsking(null)
     if (decidesOnAuthor) {
       run(async () => {
-        await (post.number === 1
-          ? deleteThread(post.threadId)
-          : deletePost(post.id))
-        reload()
+        const result = await deletePost(post.id)
+        threadPage.postDeleted(post.id, result)
+        toast.success(
+          result.isThreadDeleted ? t('threadDeleted') : t('postDeleted')
+        )
       }, t('deleteFailed'))
       return
     }
@@ -96,13 +116,23 @@ export function PostModerationNote({
 
     run(async () => {
       await decideOnReportedPost(reviewItemId, decision)
-      reload()
+      if (decision === 'approve') {
+        reload()
+        return
+      }
+      if (post.number === 1) {
+        threadPage.threadDeleted(thread)
+        toast.success(t('threadDeleted'))
+      } else {
+        reload()
+        toast.success(t('postDeleted'))
+      }
     }, t('decideFailed'))
   }
 
   const disableAuthor = () => {
+    setAsking(null)
     if (!handle) return
-    if (!window.confirm(t('confirmDisable', { handle }))) return
 
     run(async () => {
       await disableUser(handle)
@@ -146,7 +176,7 @@ export function PostModerationNote({
             type="button"
             className={`${styles.moderationButton} ${styles.dangerButton}`}
             disabled={busy}
-            onClick={reject}
+            onClick={() => setAsking('delete')}
           >
             <TrashIcon />
             {t('delete')}
@@ -156,13 +186,71 @@ export function PostModerationNote({
               type="button"
               className={`${styles.moderationButton} ${styles.dangerButton}`}
               disabled={busy}
-              onClick={disableAuthor}
+              onClick={() => setAsking('disableUser')}
             >
               {t('disableUser')}
             </button>
           )}
         </div>
       )}
+      {/* Deleting or rejecting the opening post deletes the whole thread. */}
+      {handle && (
+        <>
+          <PostDialog
+            open={asking === 'approveUser'}
+            post={post}
+            icon={<CheckIcon />}
+            tone="purple"
+            title={t('approveUserDialog.title', { handle })}
+            description={t('approveUserDialog.description')}
+            onClose={() => setAsking(null)}
+            button={
+              <button
+                type="button"
+                className="btn-primary btn-s"
+                onClick={approveAuthor}
+              >
+                {t('approveUserDialog.button')}
+              </button>
+            }
+          />
+          <PostDialog
+            open={asking === 'disableUser'}
+            post={post}
+            icon={<ShieldIcon />}
+            tone="red"
+            title={t('disableUserDialog.title', { handle })}
+            description={t('disableUserDialog.description')}
+            onClose={() => setAsking(null)}
+            button={
+              <button
+                type="button"
+                className={`btn-s ${deleteStyles.delete}`}
+                onClick={disableAuthor}
+              >
+                {t('disableUserDialog.button')}
+              </button>
+            }
+          />
+        </>
+      )}
+      <DeletePostModal
+        open={asking === 'delete'}
+        post={post}
+        onClose={() => setAsking(null)}
+        onDelete={reject}
+        title={
+          post.number === 1 ? t('deleteThread.title') : t('deletePost.title')
+        }
+        description={
+          post.number === 1
+            ? t('deleteThread.description')
+            : t('deletePost.description')
+        }
+        deleteLabel={
+          post.number === 1 ? t('deleteThread.button') : t('deletePost.button')
+        }
+      />
     </div>
   )
 }

@@ -1,6 +1,6 @@
 # Anyone who can read a post can read its edit history, signed out included,
-# as on Discourse. Staff-only threads, and deleted posts and threads, are a 404
-# to everyone but moderators.
+# as on Discourse. Threads in categories the user can't see, and a deleted
+# opening post, are a 404.
 class API::Forum::Posts::RevisionsController < API::Forum::BaseController
   skip_before_action :authenticate_user!
   skip_before_action :ensure_onboarded!

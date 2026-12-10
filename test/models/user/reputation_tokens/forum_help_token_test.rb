@@ -96,4 +96,20 @@ class User::ReputationTokens::ForumHelpTokenTest < ActiveSupport::TestCase
     assert_equal 5, rt.reload.value
     assert_equal 5, user.reload.reputation
   end
+
+  test "renders without a link once its thread is deleted, in every locale" do
+    helper = create :user
+    thread = create :forum_thread
+    create :forum_post, thread:, user: thread.user
+    create :forum_post, thread:, user: helper
+    token = User::ReputationToken::Create.(helper, :forum_help, thread:, level: :solved)
+    assert token.rendering_data[:internal_url].present?
+
+    Forum::Thread::Delete.(thread)
+
+    token = User::ReputationToken.find(token.id)
+    assert_nil token.rendering_data[:internal_url]
+    I18n.with_locale(:de) { assert_nil User::ReputationToken.find(token.id).rendering_data[:internal_url] }
+    assert_equal 5, helper.reload.reputation
+  end
 end

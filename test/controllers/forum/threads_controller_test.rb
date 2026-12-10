@@ -65,7 +65,9 @@ class Forum::ThreadsControllerTest < ActionDispatch::IntegrationTest
 
     assert_inertia_props(
       viewerState: {
-        likedPostIds: [theirs.id], editablePostIds: [first.id, reply.id], deletablePostIds: [reply.id],
+        likedPostIds: [theirs.id], editablePostIds: [first.id, reply.id], deletablePostIds: [first.id, reply.id],
+        deletingOpeningPostDeletesThread: false,
+        canDeleteThread: false,
         canMarkResolution: true,
         canReply: true,
         isWatching: false,
@@ -75,22 +77,59 @@ class Forum::ThreadsControllerTest < ActionDispatch::IntegrationTest
     )
   end
 
-  test "a deleted reply is a placeholder for everyone but moderators, its author included" do
+  test "a deleted opening post is a placeholder for everyone, moderators included" do
     thread = create :forum_thread
+    create(:forum_post, thread:, number: 1, deleted_at: Time.current)
     create(:forum_post, thread:)
-    deleted = create :forum_post, thread:, content_markdown: "Secret", deleted_at: Time.current
 
-    [nil, deleted.user].each do |user|
+    [nil, thread.user, create(:user, roles: [:moderator])].each do |user|
       sign_in!(user) if user
       get forum_thread_path(thread.slug, thread)
 
-      placeholder = inertia.props[:posts][:results].second
-      assert_equal [2, true, nil, ""], placeholder.values_at(:number, :isDeleted, :author, :contentMarkdown)
+      placeholder = inertia.props[:posts][:results].first
+      assert_equal [1, true, nil, ""], placeholder.values_at(:number, :isDeleted, :author, :contentMarkdown)
     end
+  end
+
+  test "a link to a deleted post opens the page where it was" do
+    thread = create :forum_thread
+    posts = Array.new(25) { create :forum_post, thread: }
+    Forum::Post::Delete.(posts[21])
+
+    get forum_thread_post_path(thread.slug, thread, 22)
+
+    assert_response :ok
+    assert_inertia_props(postNumber: 22)
+    assert_equal 2, inertia.props[:posts][:meta][:currentPage]
+  end
+
+  test "a disabled author's reply is left out for others, as a deleted one is, and a flagged one is being checked" do
+    thread = create :forum_thread
+    create(:forum_post, thread:)
+    flagged = create :forum_post, thread:, moderation_status: :flagged
+    disabled = create :forum_post, thread:, user: create(:user, moderation_status: :disabled)
+
+    get forum_thread_path(thread.slug, thread)
+    results = inertia.props[:posts][:results]
+    assert_equal([1, flagged.number], results.map { |p| p[:number] })
+    assert results.second[:isBeingChecked]
 
     sign_in! create(:user, roles: [:moderator])
     get forum_thread_path(thread.slug, thread)
-    assert_equal "Secret", inertia.props[:posts][:results].second[:contentMarkdown]
+    assert_equal([1, flagged.number, disabled.number], inertia.props[:posts][:results].map { |p| p[:number] })
+  end
+
+  test "an opening post waiting for Jev shows as being checked once someone else has replied" do
+    thread = create :forum_thread
+    create :forum_post, thread:, user: thread.user, moderation_status: :unchecked_presume_unsafe
+    create(:forum_post, thread:)
+
+    get forum_thread_path(thread.slug, thread)
+
+    assert_response :ok
+    opening, reply = inertia.props[:posts][:results]
+    assert_equal [1, true, false, nil], opening.values_at(:number, :isBeingChecked, :isDeleted, :author)
+    assert_equal "Here is my question.", reply[:contentMarkdown]
   end
 
   test "a reported post by a trusted author is reported to moderators, and normal for everyone else" do
@@ -116,23 +155,6 @@ class Forum::ThreadsControllerTest < ActionDispatch::IntegrationTest
     Moderation::ApprovePost.(reported, moderator)
     get forum_thread_path(thread.slug, thread)
     assert_nil inertia.props[:posts][:results].second[:moderation]
-  end
-
-  test "a deleted thread is a 404 for everyone but moderators, its author included" do
-    thread = create :forum_thread, deleted_at: Time.current
-    create(:forum_post, thread:, user: thread.user)
-
-    get forum_thread_path(thread.slug, thread)
-    assert_response :not_found
-
-    sign_in! thread.user
-    get forum_thread_path(thread.slug, thread)
-    assert_response :not_found
-
-    sign_in! create(:user, roles: [:moderator])
-    get forum_thread_path(thread.slug, thread)
-    assert_response :ok
-    assert inertia.props[:thread][:isDeleted]
   end
 
   test "loads the reply's draft when the dock asks for it" do
@@ -305,15 +327,6 @@ class Forum::ThreadsControllerTest < ActionDispatch::IntegrationTest
 
     assert_response :ok
     assert_inertia_props(filter: nil, mine: [])
-  end
-
-  test "the list leaves out deleted threads" do
-    thread = create :forum_thread
-    create :forum_thread, deleted_at: Time.current
-
-    get forum_root_path
-
-    assert_equal([thread.id], inertia.props[:threads][:results].map { |t| t[:id] })
   end
 
   test "the list can be read by a user who hasn't onboarded" do

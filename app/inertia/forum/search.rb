@@ -31,7 +31,7 @@ class Inertia::Forum::Search < Inertia::Forum::Page
     return nil if query.blank?
 
     matches = ::Forum::Thread::RetrieveSearchMatches.(threads.map(&:id), query, user:)
-    SerializePaginatedCollection.(threads, data: ::Forum::SerializeSearchResults.(threads, matches))
+    SerializePaginatedCollection.(threads, data: ::Forum::SerializeSearchResults.(threads, matches, user:))
   end
 
   memoize

@@ -75,6 +75,29 @@ class Forum::SearchControllerTest < ActionDispatch::IntegrationTest
     assert_equal([thread.id], inertia.props[:results][:results].map { |r| r[:thread][:id] })
   end
 
+  test "a match on the title of a thread whose opening post others can't read has no excerpt" do
+    thread = create :forum_thread, title: "Hello forum"
+    opening_post = create(:forum_post, thread:, user: thread.user, content_markdown: "Held text")
+    create(:forum_post, thread:, content_markdown: "A reply")
+
+    [
+      -> { opening_post.update_column(:moderation_status, :flagged) },
+      -> { thread.user.update_column(:moderation_status, User.moderation_statuses[:purgatory]) },
+      -> { thread.user.update_column(:moderation_status, User.moderation_statuses[:disabled]) }
+    ].each do |hold|
+      opening_post.update_column(:moderation_status, :skipped)
+      thread.user.update_column(:moderation_status, User.moderation_statuses[:none])
+      hold.()
+
+      get forum_search_path(q: "hello in:title")
+      assert_equal([[thread.id, nil]], inertia.props[:results][:results].map { |r| [r[:thread][:id], r[:post]] })
+    end
+
+    sign_in! create(:user, roles: [:moderator])
+    get forum_search_path(q: "hello in:title")
+    assert_equal "Held text", inertia.props[:results][:results].first.dig(:post, :excerpt)
+  end
+
   test "is never cached" do
     Forum::SearchController.any_instance.expects(:cache_public_action!).never
 

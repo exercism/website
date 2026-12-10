@@ -91,8 +91,6 @@ function Person({
 
 // The people who wrote the replies between the first post and the last reply.
 function countAuthors(posts: ForumPost[]): number {
-  const replies = posts
-    .filter((post) => !post.isDeleted && !isHiddenPost(post))
-    .slice(1, -1)
+  const replies = posts.filter((post) => !isHiddenPost(post)).slice(1, -1)
   return new Set(replies.map((post) => userOrDeleted(post.author).handle)).size
 }

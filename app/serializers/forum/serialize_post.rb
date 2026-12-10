@@ -1,10 +1,10 @@
-# A deleted reply stays in its place as a placeholder. Only moderators get what it
-# said, and who wrote it. Others get a placeholder in place of a post that is
-# pending moderation, and a deleted one in place of a disabled author's post (see
-# Moderatable#moderation_visibility_for). Authors and moderators get the post
-# with its moderation state, so the page can say why others don't see it.
-# Moderators also get a post's open review item, so they can approve or delete
-# a reported post that others still see as normal.
+# A post as the viewer sees it. Everyone gets a placeholder in place of an
+# opening post that its author deleted (see Forum::Post::Delete). Others get a
+# placeholder in place of a post that is pending moderation, and a deleted one in
+# place of a disabled author's post (see Moderatable#moderation_visibility_for).
+# Authors and moderators get the post with its moderation state, so the page can
+# say why others don't see it. Moderators also get a post's open review item, so
+# they can approve or delete a reported post that others still see as normal.
 #
 # To serialize many posts, pass review_item_ids from Forum::Post::RetrieveReviewItemIds,
 # so the items are found in one query.
@@ -21,7 +21,7 @@ class Forum::SerializePost
       thread_id: post.thread_id,
       number: post.number,
       author: Forum::SerializeAuthor.(post.user),
-      reply_to_post_number: post.reply_to_post&.number,
+      reply_to_post_number:,
       content_markdown: post.content_markdown,
       content_html: post.content_html,
       likes_count: post.likes_count,
@@ -29,7 +29,7 @@ class Forum::SerializePost
       is_resolution: post.resolution?,
       created_at: post.created_at.iso8601,
       edited_at: post.edited_at&.iso8601,
-      is_deleted: post.deleted?,
+      is_deleted: false,
       is_being_checked: false,
       moderation:
     }
@@ -50,14 +50,30 @@ class Forum::SerializePost
       is_resolution: false,
       created_at: post.created_at.iso8601,
       edited_at: nil,
-      is_deleted: hidden?,
-      is_being_checked: !hidden?,
+      is_deleted: shown_as_deleted?,
+      is_being_checked: !shown_as_deleted?,
       moderation: nil
     }
   end
 
   memoize
-  def hidden? = (post.deleted? && !Forum.moderator?(viewer)) || visibility == Moderatable::HIDDEN
+  def hidden? = post.deleted? || visibility == Moderatable::HIDDEN
+
+  # A post others don't see shows as being checked while it waits for Jev, as
+  # an opening post can in a thread others have replied to. A deleted post, or
+  # one by a disabled author, shows as deleted.
+  def shown_as_deleted?
+    return true if post.deleted? || post.user.disabled?
+
+    hidden? && !post.moderation_status.to_sym.in?(Forum::Post::AWAITING_CHECK_STATUSES)
+  end
+
+  # Nothing links to a reply that isn't on the viewer's page, such as one by a
+  # disabled author, or one waiting for Jev (see Forum::Post.listed_for).
+  def reply_to_post_number
+    target = post.reply_to_post
+    target.number if target&.listed_for?(viewer)
+  end
 
   def pending? = visibility == Moderatable::PENDING
 
@@ -77,7 +93,6 @@ class Forum::SerializePost
 
   memoize
   def moderation_state
-    return nil if post.deleted?
     return "awaiting_check" if post.moderation_status.to_sym.in?(Forum::Post::AWAITING_CHECK_STATUSES)
     return "flagged" if post.moderation_flagged?
     return "author_in_purgatory" if post.user.in_purgatory?

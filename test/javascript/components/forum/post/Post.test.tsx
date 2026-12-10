@@ -2,6 +2,7 @@
 import React from 'react'
 import { act, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import toast from 'react-hot-toast'
 import { Post } from '@/components/forum/post/Post'
 import type {
   ForumPost,
@@ -9,12 +10,12 @@ import type {
   ForumUser,
   ForumViewer,
   ResolutionPostSummary,
+  ThreadViewerState,
 } from '@/components/forum/types'
 import {
   approveUser,
   decideOnReportedPost,
   deletePost,
-  deleteThread,
   disableUser,
 } from '@/utils/forum/api'
 import { usePostSelection } from '@/hooks/forum/use-post-selection'
@@ -32,8 +33,15 @@ jest.mock('@/utils/forum/api', () => ({
   approveUser: jest.fn(),
   decideOnReportedPost: jest.fn(),
   deletePost: jest.fn(),
-  deleteThread: jest.fn(),
   disableUser: jest.fn(),
+}))
+const mockThreadPage = { postDeleted: jest.fn(), threadDeleted: jest.fn() }
+jest.mock('@/hooks/forum/thread-page-updates', () => ({
+  useThreadPageUpdates: () => mockThreadPage,
+}))
+jest.mock('react-hot-toast', () => ({
+  __esModule: true,
+  default: { error: jest.fn(), success: jest.fn() },
 }))
 jest.mock('@/components/forum/post/PostActions', () => ({
   PostActions: () => null,
@@ -199,37 +207,37 @@ describe('Original post of a solved thread', () => {
   })
 })
 
-describe('Deleted post', () => {
+describe('A deleted opening post', () => {
   it('shows a placeholder in its place, keeping its number', () => {
     const { container } = render(
       <Post
-        post={{ ...postBy({}), author: null, isDeleted: true }}
+        post={{ ...postBy({}), number: 1, author: null, isDeleted: true }}
         thread={thread}
         viewerState={null}
       />
     )
 
-    expect(screen.getByText('Post deleted').closest('p')).toHaveTextContent(
-      'Post deleted. This post was deleted by its author.'
-    )
-    expect(container.querySelector('#post-2')).toBeInTheDocument()
+    expect(container).toHaveTextContent(/^This post has been deleted$/)
+    expect(container.querySelector('#post-1')).toBeInTheDocument()
   })
 
-  it('shows moderators what it said, marked as deleted', () => {
-    render(
-      <Post
-        post={{ ...postBy({}), isDeleted: true }}
-        thread={thread}
-        viewerState={null}
-      />
-    )
+  it('offers its author Delete thread, and leaves moderators to their box', () => {
+    const viewerState = { canDeleteThread: true } as ThreadViewerState
+    const deleted = { ...postBy({}), number: 1, author: null, isDeleted: true }
 
+    mockViewer = { handle: 'alice', isModerator: false }
+    const { unmount } = render(
+      <Post post={deleted} thread={thread} viewerState={viewerState} />
+    )
     expect(
-      screen.getByText(
-        'This post was deleted by its author. Only moderators can see it.'
-      )
+      screen.getByRole('button', { name: 'Delete thread' })
     ).toBeInTheDocument()
-    expect(screen.getByText('alice')).toBeInTheDocument()
+    unmount()
+
+    mockViewer = { handle: 'mod', isModerator: true }
+    render(<Post post={deleted} thread={thread} viewerState={viewerState} />)
+    expect(screen.queryByRole('button', { name: 'Delete thread' })).toBeNull()
+    mockViewer = null
   })
 })
 
@@ -315,18 +323,53 @@ describe('A post that others do not see as normal', () => {
 
     expect(screen.getByText('This post needs checking')).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Approve' })).toBeInTheDocument()
-    const confirm = jest.spyOn(window, 'confirm').mockReturnValueOnce(false)
-    const button = screen.getByRole('button', { name: 'Delete' })
-    await userEvent.click(button)
+    await userEvent.click(screen.getByRole('button', { name: 'Delete' }))
     expect(decideOnReportedPost).not.toHaveBeenCalled()
+    expect(
+      screen.getByText(
+        "It will be removed from the thread. This can't be undone."
+      )
+    ).toBeInTheDocument()
 
-    confirm.mockReturnValueOnce(true)
-    await userEvent.click(button)
+    await userEvent.click(screen.getByRole('button', { name: 'Delete post' }))
 
-    expect(confirm).toHaveBeenLastCalledWith('Delete this post?')
     expect(decideOnReportedPost).toHaveBeenCalledWith(12, 'reject')
     await waitFor(() => expect(mockReload).toHaveBeenCalled())
-    confirm.mockRestore()
+    expect(toast.success).toHaveBeenCalledWith('Post deleted.')
+  })
+
+  it('goes to the category when a moderator deletes a flagged opening post', async () => {
+    mockViewer = { handle: 'mod', isModerator: true }
+    ;(decideOnReportedPost as jest.Mock).mockResolvedValue(undefined)
+    render(
+      <Post
+        post={{
+          ...postBy({}),
+          number: 1,
+          moderation: { state: 'flagged', reviewItemId: 12 },
+        }}
+        thread={{ ...thread, postsCount: 3 }}
+        viewerState={null}
+      />
+    )
+
+    await userEvent.click(screen.getByRole('button', { name: 'Delete' }))
+    expect(
+      screen.getByText(/the whole thread and all its replies will be deleted/)
+    ).toBeInTheDocument()
+    await userEvent.click(
+      screen.getByRole('button', { name: 'Delete thread and replies' })
+    )
+
+    expect(decideOnReportedPost).toHaveBeenCalledWith(12, 'reject')
+    await waitFor(() =>
+      expect(mockThreadPage.threadDeleted).toHaveBeenCalledWith({
+        ...thread,
+        postsCount: 3,
+      })
+    )
+    expect(mockReload).not.toHaveBeenCalled()
+    expect(toast.success).toHaveBeenCalledWith('Thread deleted.')
   })
 
   it('lets a moderator approve a reported post, which stays usable', async () => {
@@ -360,7 +403,6 @@ describe('A post that others do not see as normal', () => {
   it('lets a moderator disable the author of a flagged post once they confirm', async () => {
     mockViewer = { handle: 'mod', isModerator: true }
     ;(disableUser as jest.Mock).mockResolvedValue(undefined)
-    const confirm = jest.spyOn(window, 'confirm').mockReturnValueOnce(false)
     render(
       <Post
         post={{
@@ -372,19 +414,21 @@ describe('A post that others do not see as normal', () => {
       />
     )
 
-    const button = screen.getByRole('button', { name: 'Disable user' })
-    await userEvent.click(button)
+    await userEvent.click(screen.getByRole('button', { name: 'Disable user' }))
     expect(disableUser).not.toHaveBeenCalled()
+    expect(screen.getByText('Disable alice?')).toBeInTheDocument()
+    expect(
+      screen.getByText(
+        "They won't be able to sign in, and everything they wrote will be hidden."
+      )
+    ).toBeInTheDocument()
 
-    confirm.mockReturnValueOnce(true)
-    await userEvent.click(button)
-
-    expect(confirm).toHaveBeenLastCalledWith(
-      "Disable alice? They won't be able to sign in, and everything they wrote will be hidden."
+    await userEvent.click(
+      screen.getAllByRole('button', { name: 'Disable user' })[1]
     )
+
     expect(disableUser).toHaveBeenCalledWith('alice')
     await waitFor(() => expect(mockReload).toHaveBeenCalled())
-    confirm.mockRestore()
   })
 
   it('tells the author that moderators are checking their post while they are in purgatory', () => {
@@ -411,7 +455,6 @@ describe('A post that others do not see as normal', () => {
   it('lets a moderator approve the author of a post in purgatory once they confirm', async () => {
     mockViewer = { handle: 'mod', isModerator: true }
     ;(approveUser as jest.Mock).mockResolvedValue(undefined)
-    const confirm = jest.spyOn(window, 'confirm').mockReturnValueOnce(false)
     render(
       <Post
         post={{
@@ -427,26 +470,21 @@ describe('A post that others do not see as normal', () => {
     expect(
       screen.getByRole('button', { name: 'Disable user' })
     ).toBeInTheDocument()
-    const button = screen.getByRole('button', { name: 'Approve' })
-    await userEvent.click(button)
+    await userEvent.click(screen.getByRole('button', { name: 'Approve' }))
     expect(approveUser).not.toHaveBeenCalled()
+    expect(screen.getByText('Approve alice?')).toBeInTheDocument()
 
-    confirm.mockReturnValueOnce(true)
-    await userEvent.click(button)
+    await userEvent.click(screen.getByRole('button', { name: 'Approve user' }))
 
-    expect(confirm).toHaveBeenLastCalledWith(
-      "Approve alice? They won't be checked again, and everyone will see what they wrote."
-    )
     expect(approveUser).toHaveBeenCalledWith('alice')
     expect(decideOnReportedPost).not.toHaveBeenCalled()
     await waitFor(() => expect(mockReload).toHaveBeenCalled())
-    confirm.mockRestore()
   })
 
   it('lets a moderator delete a post in purgatory once they confirm', async () => {
     mockViewer = { handle: 'mod', isModerator: true }
-    ;(deletePost as jest.Mock).mockResolvedValue({})
-    const confirm = jest.spyOn(window, 'confirm').mockReturnValueOnce(false)
+    const result = { post: null, thread, isThreadDeleted: false }
+    ;(deletePost as jest.Mock).mockResolvedValue(result)
     render(
       <Post
         post={{
@@ -458,23 +496,21 @@ describe('A post that others do not see as normal', () => {
       />
     )
 
-    const button = screen.getByRole('button', { name: 'Delete' })
-    await userEvent.click(button)
+    await userEvent.click(screen.getByRole('button', { name: 'Delete' }))
     expect(deletePost).not.toHaveBeenCalled()
+    await userEvent.click(screen.getByRole('button', { name: 'Delete post' }))
 
-    confirm.mockReturnValueOnce(true)
-    await userEvent.click(button)
-
-    expect(confirm).toHaveBeenLastCalledWith('Delete this post?')
     expect(deletePost).toHaveBeenCalledWith(1)
-    await waitFor(() => expect(mockReload).toHaveBeenCalled())
-    confirm.mockRestore()
+    await waitFor(() =>
+      expect(mockThreadPage.postDeleted).toHaveBeenCalledWith(1, result)
+    )
+    expect(toast.success).toHaveBeenCalledWith('Post deleted.')
   })
 
   it('deletes the thread when a moderator deletes an opening post in purgatory', async () => {
     mockViewer = { handle: 'mod', isModerator: true }
-    ;(deleteThread as jest.Mock).mockResolvedValue({})
-    const confirm = jest.spyOn(window, 'confirm').mockReturnValue(true)
+    const result = { post: null, thread, isThreadDeleted: true }
+    ;(deletePost as jest.Mock).mockResolvedValue(result)
     render(
       <Post
         post={{
@@ -489,10 +525,15 @@ describe('A post that others do not see as normal', () => {
     )
 
     await userEvent.click(screen.getByRole('button', { name: 'Delete' }))
+    // With no replies, the dialog doesn't mention them.
+    expect(screen.queryByText(/all its replies/)).toBeNull()
+    await userEvent.click(screen.getByRole('button', { name: 'Delete thread' }))
 
-    expect(deleteThread).toHaveBeenCalledWith(71)
-    expect(deletePost).not.toHaveBeenCalled()
-    confirm.mockRestore()
+    expect(deletePost).toHaveBeenCalledWith(1)
+    await waitFor(() =>
+      expect(mockThreadPage.postDeleted).toHaveBeenCalledWith(1, result)
+    )
+    expect(toast.success).toHaveBeenCalledWith('Thread deleted.')
   })
 
   it('uses the review item of a post in purgatory when it has one', async () => {
@@ -535,7 +576,7 @@ describe('Choosing posts to move', () => {
     render(
       <>
         <Post
-          post={{ ...postBy({}), isDeleted: true }}
+          post={{ ...postBy({}), author: null, isDeleted: true }}
           thread={thread}
           viewerState={null}
         />

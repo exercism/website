@@ -13,10 +13,12 @@ class Moderation::UpdateContentStatus
   def call
     raise ArgumentError, "Unknown moderation status: #{new_status}" unless record.class.moderation_statuses.key?(new_status)
 
+    # The items close first, because rejecting a forum post deletes it, and
+    # deleting it closes any items still open as "deleted".
     ActiveRecord::Base.transaction do
+      close_open_items!
       change_status!
       log_action!
-      close_open_items!
     end
 
     hold_notifications!
@@ -28,6 +30,7 @@ class Moderation::UpdateContentStatus
   def change_status!
     return if record.moderation_status == new_status
 
+    record.moderation_actor = actor
     record.update_column(:moderation_status, new_status)
     record.moderation_status_changed!
   end

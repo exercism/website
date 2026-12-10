@@ -7,7 +7,6 @@ class AwardForumReputationJobTest < ActiveJob::TestCase
     quiet = create :forum_thread, last_posted_at: 8.days.ago
     create :forum_thread, last_posted_at: 6.days.ago
     create :forum_thread, last_posted_at: 8.days.ago, reputation_awarded: true
-    create :forum_thread, last_posted_at: 8.days.ago, deleted_at: Time.current
 
     Forum::Thread::AwardReputation.expects(:call).with(answered)
     Forum::Thread::AwardReputation.expects(:call).with(quiet)

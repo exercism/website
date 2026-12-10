@@ -59,6 +59,8 @@ function props(extra: Partial<ThreadsShowProps> = {}) {
       likedPostIds: [],
       editablePostIds: [1],
       deletablePostIds: [1],
+      deletingOpeningPostDeletesThread: true,
+      canDeleteThread: false,
       canMarkResolution: true,
       canReply: true,
       isWatching: false,
@@ -111,6 +113,8 @@ describe('withPostAdded', () => {
       likedPostIds: [],
       editablePostIds: [3],
       deletablePostIds: [3],
+      deletingOpeningPostDeletesThread: true,
+      canDeleteThread: false,
       canMarkResolution: true,
       canReply: true,
       isWatching: true,
@@ -163,32 +167,50 @@ describe('withPostChanged', () => {
 })
 
 describe('withPostDeleted', () => {
-  it('shows the placeholder and takes away what the writer could do with the post', () => {
-    const before = props({
-      viewerState: {
-        likedPostIds: [],
-        editablePostIds: [1, 2],
-        deletablePostIds: [1, 2],
-        canMarkResolution: true,
-        canReply: true,
-        isWatching: false,
-        canReport: false,
-        reportedPostIds: [],
-      },
-    })
-    const placeholder = post(2, { isDeleted: true, author: null })
-    const newThread = thread({ postsCount: 1 })
+  const viewerState = {
+    likedPostIds: [],
+    editablePostIds: [1, 2],
+    deletablePostIds: [1, 2],
+    deletingOpeningPostDeletesThread: true,
+    canDeleteThread: false,
+    canMarkResolution: true,
+    canReply: true,
+    isWatching: false,
+    canReport: false,
+    reportedPostIds: [],
+  }
 
-    const updated = withPostDeleted(before, {
-      post: placeholder,
+  it('removes a reply, its link from the replies to it, and what the writer could do with it', () => {
+    const before = props({ viewerState })
+    before.posts.results.push(post(3, { replyToPostNumber: 2 }))
+    before.posts.meta.totalCount = 3
+    const newThread = thread({ postsCount: 2 })
+
+    const updated = withPostDeleted(before, 2, {
+      post: null,
       thread: newThread,
     })
 
-    expect(updated.posts.results[1]).toBe(placeholder)
+    expect(updated.posts.results.map(({ id }) => id)).toEqual([1, 3])
+    expect(updated.posts.results[1].replyToPostNumber).toBeNull()
     expect(updated.thread).toBe(newThread)
     expect(updated.viewerState?.editablePostIds).toEqual([1])
     expect(updated.viewerState?.deletablePostIds).toEqual([1])
     expect(updated.posts.meta.totalCount).toBe(2)
+  })
+
+  it('shows the placeholder of an opening post its author deleted', () => {
+    const before = props({ viewerState })
+    const placeholder = post(1, { isDeleted: true, author: null })
+
+    const updated = withPostDeleted(before, 1, {
+      post: placeholder,
+      thread: thread(),
+    })
+
+    expect(updated.posts.results[0]).toBe(placeholder)
+    expect(updated.posts.meta.totalCount).toBe(2)
+    expect(updated.viewerState?.deletablePostIds).toEqual([2])
   })
 })
 
@@ -239,12 +261,7 @@ describe('withPostReported', () => {
     const page = props({
       posts: { ...props().posts, results: [post(1), post(2)] },
     })
-    const reported = post(2, {
-      isBeingChecked: true,
-      author: null,
-      contentHtml: '',
-      contentMarkdown: '',
-    })
+    const reported = post(2, { likesCount: 3 })
 
     const changed = withPostReported(page, reported)
 
@@ -315,6 +332,8 @@ describe('useThreadPageUpdates postAdded', () => {
       likedPostIds: [],
       editablePostIds: [3],
       deletablePostIds: [3],
+      deletingOpeningPostDeletesThread: true,
+      canDeleteThread: false,
       canMarkResolution: true,
       canReply: true,
       isWatching: true,
@@ -354,5 +373,41 @@ describe('useThreadPageUpdates postAdded', () => {
 
     expect(mockReplace).not.toHaveBeenCalled()
     expect(mockVisit).toHaveBeenCalledWith('/forum/t/hello/7/3')
+  })
+})
+
+describe('useThreadPageUpdates deletions', () => {
+  beforeEach(() => jest.clearAllMocks())
+
+  const deletedThread = thread({
+    category: {
+      id: 'programming',
+      slug: 'programming',
+      path: 'programming',
+      name: 'Programming',
+    },
+  })
+
+  it('goes to the category when deleting the opening post deleted the thread', () => {
+    mockUsePage.mockReturnValue({ props: props() })
+    const { result: hook } = renderHook(() => useThreadPageUpdates())
+
+    hook.current.postDeleted(1, {
+      post: null,
+      thread: deletedThread,
+      isThreadDeleted: true,
+    })
+
+    expect(mockReplace).not.toHaveBeenCalled()
+    expect(mockVisit).toHaveBeenCalledWith('/forum/programming')
+  })
+
+  it('goes to the category when a thread is deleted', () => {
+    mockUsePage.mockReturnValue({ props: props() })
+    const { result: hook } = renderHook(() => useThreadPageUpdates())
+
+    hook.current.threadDeleted(deletedThread)
+
+    expect(mockVisit).toHaveBeenCalledWith('/forum/programming')
   })
 })

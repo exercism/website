@@ -83,10 +83,9 @@ class Forum::CategoryTest < ActiveSupport::TestCase
     assert_equal Forum::Category.all, Forum::Category.visible_to(create(:user, roles: [:admin]))
   end
 
-  test "threads_count counts the category's own threads that aren't deleted" do
+  test "threads_count counts the category's own threads" do
     create :forum_thread, category: Forum::Category.find(:support)
     create :forum_thread, category: Forum::Category.find(:support_translation)
-    create :forum_thread, category: Forum::Category.find(:support_translation), deleted_at: Time.current
 
     assert_equal 1, Forum::Category.find(:support).threads_count
     assert_equal 1, Forum::Category.find(:support_translation).threads_count

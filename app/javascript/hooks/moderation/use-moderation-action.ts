@@ -14,8 +14,6 @@ const UNKNOWN_ERROR = 'That did not work. Please try again.'
 type ActionOptions = {
   method?: 'POST' | 'DELETE'
   body?: Record<string, string>
-  // Asks the moderator this question first, and does nothing if they cancel.
-  confirm?: string
 }
 
 type APIError = { type: string | null; message: string }
@@ -30,12 +28,7 @@ export function useModerationAction(): {
   const [isRunning, setIsRunning] = useState(false)
 
   const run = useCallback(
-    async (
-      url: string,
-      { method = 'POST', body = {}, confirm }: ActionOptions = {}
-    ) => {
-      if (confirm && !window.confirm(confirm)) return false
-
+    async (url: string, { method = 'POST', body = {} }: ActionOptions = {}) => {
       setIsRunning(true)
       try {
         const { message } = await fetchJSON<{ message: string }>(url, {

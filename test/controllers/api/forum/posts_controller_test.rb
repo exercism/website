@@ -65,7 +65,7 @@ class API::Forum::PostsControllerTest < API::BaseTestCase
 
   test "a deleted post is a 404 to edit, even for its author" do
     setup_user
-    forum_post = create :forum_post, user: @current_user, content_markdown: "Old", deleted_at: Time.current
+    forum_post = create :forum_post, number: 1, user: @current_user, content_markdown: "Old", deleted_at: Time.current
 
     patch api_forum_post_path(forum_post), params: { content_markdown: "New" }, headers: @headers, as: :json
 
@@ -95,7 +95,7 @@ class API::Forum::PostsControllerTest < API::BaseTestCase
     assert_equal "New", forum_post.reload.content_markdown
   end
 
-  test "the author can delete a reply, and gets the placeholder and the thread" do
+  test "the author can delete a reply, which is removed, and gets the thread" do
     setup_user
     thread = create :forum_thread
     create(:forum_post, thread:)
@@ -104,24 +104,10 @@ class API::Forum::PostsControllerTest < API::BaseTestCase
     delete api_forum_post_path(reply), headers: @headers, as: :json
 
     assert_response :ok
-    assert reply.reload.deleted?
-    refute thread.reload.deleted?
-    assert_equal({ "number" => 2, "is_deleted" => true, "author" => nil, "content_markdown" => "" },
-      response.parsed_body["post"].slice("number", "is_deleted", "author", "content_markdown"))
-    assert_equal thread.posts_count, response.parsed_body.dig("thread", "posts_count")
-  end
-
-  test "staff get what their own deleted reply said" do
-    setup_user create(:user, roles: [:moderator])
-    thread = create :forum_thread
-    create(:forum_post, thread:)
-    reply = create :forum_post, thread:, user: @current_user, content_markdown: "Secret"
-
-    delete api_forum_post_path(reply), headers: @headers, as: :json
-
-    assert_response :ok
-    assert_equal "Secret", response.parsed_body.dig("post", "content_markdown")
-    assert response.parsed_body.dig("post", "is_deleted")
+    refute Forum::Post.exists?(reply.id)
+    assert_nil response.parsed_body["post"]
+    refute response.parsed_body["is_thread_deleted"]
+    assert_equal 1, response.parsed_body.dig("thread", "posts_count")
   end
 
   test "deleting the resolution takes it off the thread" do
@@ -136,7 +122,6 @@ class API::Forum::PostsControllerTest < API::BaseTestCase
     assert_response :ok
     refute response.parsed_body.dig("thread", "is_resolved")
     assert_nil response.parsed_body.dig("thread", "resolution_post")
-    refute response.parsed_body.dig("post", "is_resolution")
   end
 
   test "the author can delete a reply in a locked thread" do
@@ -148,10 +133,10 @@ class API::Forum::PostsControllerTest < API::BaseTestCase
     delete api_forum_post_path(reply), headers: @headers, as: :json
 
     assert_response :ok
-    assert reply.reload.deleted?
+    refute Forum::Post.exists?(reply.id)
   end
 
-  test "deleting the opening post deletes the thread" do
+  test "deleting the opening post of a thread with no replies deletes the thread" do
     setup_user
     thread = create :forum_thread, user: @current_user
     first = create :forum_post, thread:, user: @current_user
@@ -159,22 +144,39 @@ class API::Forum::PostsControllerTest < API::BaseTestCase
     delete api_forum_post_path(first), headers: @headers, as: :json
 
     assert_response :ok
-    assert thread.reload.deleted?
-    assert response.parsed_body.dig("thread", "is_deleted")
+    refute Forum::Thread.exists?(thread.id)
+    assert response.parsed_body["is_thread_deleted"]
+    assert_nil response.parsed_body["post"]
     assert_equal thread.category.path_slug, response.parsed_body.dig("thread", "category", "path")
   end
 
-  test "the opening post can't be deleted once someone else has replied" do
+  test "an author deleting the opening post after a reply keeps the thread and gets the placeholder" do
     setup_user
     thread = create :forum_thread, user: @current_user
-    first = create :forum_post, thread:, user: @current_user
+    first = create :forum_post, thread:, user: @current_user, content_markdown: "My question"
     create(:forum_post, thread:)
 
     delete api_forum_post_path(first), headers: @headers, as: :json
 
-    assert_response :forbidden
-    assert_equal "forum_thread_has_replies", response.parsed_body.dig("error", "type")
-    refute thread.reload.deleted?
+    assert_response :ok
+    assert Forum::Thread.exists?(thread.id)
+    assert first.reload.deleted?
+    refute response.parsed_body["is_thread_deleted"]
+    assert_equal({ "number" => 1, "is_deleted" => true, "author" => nil, "content_markdown" => "" },
+      response.parsed_body["post"].slice("number", "is_deleted", "author", "content_markdown"))
+  end
+
+  test "a moderator deleting someone's opening post deletes the thread and its replies" do
+    setup_user create(:user, roles: [:moderator])
+    thread = create :forum_thread
+    first = create(:forum_post, thread:, user: thread.user)
+    create(:forum_post, thread:)
+
+    delete api_forum_post_path(first), headers: @headers, as: :json
+
+    assert_response :ok
+    refute Forum::Thread.exists?(thread.id)
+    assert response.parsed_body["is_thread_deleted"]
   end
 
   test "moderators can delete someone else's reply" do
@@ -186,7 +188,7 @@ class API::Forum::PostsControllerTest < API::BaseTestCase
     delete api_forum_post_path(reply), headers: @headers, as: :json
 
     assert_response :ok
-    assert reply.reload.deleted?
+    refute Forum::Post.exists?(reply.id)
   end
 
   test "other users can't delete a post" do
@@ -199,16 +201,16 @@ class API::Forum::PostsControllerTest < API::BaseTestCase
 
     assert_response :forbidden
     assert_equal "forum_post_not_deletable", response.parsed_body.dig("error", "type")
-    refute reply.reload.deleted?
+    assert Forum::Post.exists?(reply.id)
   end
 
-  test "a deleted post is a 404 to delete again, even for its author" do
+  test "a deleted opening post is a 404 to delete again, even for its author" do
     setup_user
-    thread = create :forum_thread
+    thread = create :forum_thread, user: @current_user
+    first = create :forum_post, thread:, user: @current_user, number: 1, deleted_at: Time.current
     create(:forum_post, thread:)
-    reply = create :forum_post, thread:, user: @current_user, deleted_at: Time.current
 
-    delete api_forum_post_path(reply), headers: @headers, as: :json
+    delete api_forum_post_path(first), headers: @headers, as: :json
 
     assert_response :not_found
   end
@@ -223,7 +225,7 @@ class API::Forum::PostsControllerTest < API::BaseTestCase
     delete api_forum_post_path(reply), headers: @headers, as: :json
 
     assert_response :too_many_requests
-    refute reply.reload.deleted?
+    assert Forum::Post.exists?(reply.id)
   end
 
   guard_incorrect_token! :api_forum_posts_path
@@ -248,7 +250,7 @@ class API::Forum::PostsControllerTest < API::BaseTestCase
     assert_equal(
       { "id" => thread.id, "title" => "A question", "slug" => thread.slug,
         "track_slug" => track.slug, "track_icon_url" => track.icon_url, "exercise_slug" => nil, "exercise_icon_url" => nil,
-        "is_locked" => false, "is_pinned" => false, "is_deleted" => false,
+        "is_locked" => false, "is_pinned" => false,
         "url" => Exercism::Routes.forum_thread_url(thread.slug, thread),
         "category" => { "id" => category.id, "slug" => category.slug, "path" => category.path_slug, "name" => category.name,
                         "parent" => { "id" => "support", "slug" => "support", "path" => "support",
@@ -314,11 +316,10 @@ class API::Forum::PostsControllerTest < API::BaseTestCase
     assert_equal "edited_since must be an ISO 8601 time.", response.parsed_body.dig("error", "message")
   end
 
-  test "the feed hides the staff categories and deleted threads from normal users" do
+  test "the feed hides the staff categories from normal users" do
     setup_user
     visible = create :forum_post
     create :forum_post, thread: create(:forum_thread, category: Forum::Category.find(:building_moderators))
-    create :forum_post, thread: create(:forum_thread, deleted_at: Time.current)
     create :forum_post, thread: create(:forum_thread, category: Forum::Category.find(:building_maintainer_admins))
 
     get api_forum_posts_path, headers: @headers, as: :json
@@ -326,38 +327,25 @@ class API::Forum::PostsControllerTest < API::BaseTestCase
     assert_equal([visible.id], response.parsed_body["posts"].map { |p| p["id"] })
   end
 
-  test "the feed gives moderators the Moderators category and deleted threads" do
+  test "the feed gives moderators the Moderators category" do
     setup_user create(:user, roles: [:moderator])
     staff = create :forum_post, thread: create(:forum_thread, category: Forum::Category.find(:building_moderators))
-    deleted = create :forum_post, thread: create(:forum_thread, deleted_at: Time.current)
     create :forum_post, thread: create(:forum_thread, category: Forum::Category.find(:building_maintainer_admins))
 
     get api_forum_posts_path, headers: @headers, as: :json
 
-    assert_equal([staff.id, deleted.id], response.parsed_body["posts"].map { |p| p["id"] })
-    assert_equal([false, true], response.parsed_body["posts"].map { |p| p.dig("thread", "is_deleted") })
+    assert_equal([staff.id], response.parsed_body["posts"].map { |p| p["id"] })
   end
 
-  test "the feed shows a deleted post as a placeholder to normal users" do
+  test "the feed shows a deleted opening post as a placeholder, to moderators too" do
     thread = create :forum_thread
-    deleted = create(:forum_post, thread:, content_markdown: "Secret words", deleted_at: Time.current)
-    setup_user
+    deleted = create(:forum_post, thread:, number: 1, deleted_at: Time.current)
+    setup_user create(:user, roles: [:moderator])
 
     get api_forum_posts_path, headers: @headers, as: :json
 
     post = response.parsed_body["posts"].find { |p| p["id"] == deleted.id }
     assert_equal ["", true, nil], [post["content_markdown"], post["is_deleted"], post["author"]]
-  end
-
-  test "the feed shows a deleted post in full to moderators" do
-    thread = create :forum_thread
-    deleted = create(:forum_post, thread:, content_markdown: "Secret words", deleted_at: Time.current)
-    setup_user create(:user, roles: [:moderator])
-
-    get api_forum_posts_path, headers: @headers, as: :json
-
-    post = response.parsed_body["posts"].find { |p| p["id"] == deleted.id }
-    assert_equal ["Secret words", true], [post["content_markdown"], post["is_deleted"]]
   end
 
   test "the feed needs no onboarding" do

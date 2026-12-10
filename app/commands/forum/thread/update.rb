@@ -11,8 +11,6 @@ class Forum::Thread::Update
   initialize_with :thread, category: nil, track: UNCHANGED, exercise: UNCHANGED, locked: UNCHANGED, pinned: UNCHANGED
 
   def call
-    raise Forum::ThreadDeletedError if thread.deleted?
-
     thread.with_lock do
       thread.category = category if category
       set_track_and_exercise

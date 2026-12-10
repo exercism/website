@@ -21,8 +21,7 @@ class Forum::BaseController < ApplicationController
   end
 
   # A thread in a category the user can't see is reported as missing, so that
-  # its existence stays private. So is a deleted thread, to everyone but
-  # moderators.
+  # its existence stays private.
   def use_thread!(id = params[:thread_id])
     @thread = Forum::Thread.includes(:track, :exercise, :first_post_status, user: :profile,
       last_post_user: :profile, resolution_post: { user: :profile }, resolution_marked_by: :profile).find_by(id:)

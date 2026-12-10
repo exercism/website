@@ -3,7 +3,7 @@
 # the filters typed in the search box (see Forum::Thread::ParseSearchQuery).
 # A thread matches if its title or any of its posts matches. Title matches
 # count double. A search with filters and no words lists the threads that meet
-# the filters. Deleted threads and posts are never searched, for anyone. Only
+# the filters. A deleted opening post is never searched, for anyone. Only
 # the threads in the user's lists are searched (Forum::Thread.listed_for), and
 # only the posts they can read (Forum::Post.readable_by_sql).
 # Restricted categories are searched only when `user` can see them (a

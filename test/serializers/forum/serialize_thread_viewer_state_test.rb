@@ -10,11 +10,13 @@ class Forum::SerializeThreadViewerStateTest < ActiveSupport::TestCase
     Forum::Post::Like.(theirs, user)
     Forum::Post::Like.(create(:forum_post), user)
 
-    # Someone else has replied, so the thread can't be deleted.
     assert_equal({
       liked_post_ids: [theirs.id],
       editable_post_ids: [first.id, reply.id],
-      deletable_post_ids: [reply.id],
+      deletable_post_ids: [first.id, reply.id],
+      # Someone else has replied, so deleting the opening post keeps the thread.
+      deleting_opening_post_deletes_thread: false,
+      can_delete_thread: false,
       can_mark_resolution: true,
       can_reply: true,
       is_watching: false,

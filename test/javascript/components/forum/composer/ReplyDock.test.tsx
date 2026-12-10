@@ -51,3 +51,21 @@ it('grows with the up arrow and keeps the height for next time', () => {
   expect(grip).toHaveAttribute('aria-valuenow', '490')
   expect(localStorage.getItem('forum:reply-dock-height')).toBe('490')
 })
+
+it('asks in a dialog before unsaved changes to a post are lost', () => {
+  resizeWindow(1000)
+  openDock()
+  const then = jest.fn()
+
+  act(() => {
+    useReplyDock.setState({ hasUnsavedEdit: true, pendingDiscard: then })
+  })
+  expect(
+    screen.getByText('Discard your changes to this post?')
+  ).toBeInTheDocument()
+  fireEvent.click(screen.getByRole('button', { name: 'Discard changes' }))
+
+  expect(then).toHaveBeenCalled()
+  expect(useReplyDock.getState().pendingDiscard).toBeNull()
+  expect(useReplyDock.getState().hasUnsavedEdit).toBe(false)
+})

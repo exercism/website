@@ -106,12 +106,12 @@ import componentsForumSearchSearchHelpTsx from './components-forum-search-Search
 import componentsForumSearchSearchModalTsx from './components-forum-search-SearchModal.tsx'
 import componentsForumSearchSearchModalResultsTsx from './components-forum-search-SearchModalResults.tsx'
 import componentsForumSearchSearchViewTsx from './components-forum-search-SearchView.tsx'
+import componentsForumThreadDeleteThreadButtonTsx from './components-forum-thread-DeleteThreadButton.tsx'
 import componentsForumThreadExerciseLinkTsx from './components-forum-thread-ExerciseLink.tsx'
 import componentsForumThreadModeratorControlsTsx from './components-forum-thread-ModeratorControls.tsx'
 import componentsForumThreadMovePostsBarTsx from './components-forum-thread-MovePostsBar.tsx'
 import componentsForumThreadMovePostsModalTsx from './components-forum-thread-MovePostsModal.tsx'
 import componentsForumThreadQuoteSelectionTsx from './components-forum-thread-QuoteSelection.tsx'
-import componentsForumThreadRestoreThreadModalTsx from './components-forum-thread-RestoreThreadModal.tsx'
 import componentsForumThreadThreadGlanceTsx from './components-forum-thread-ThreadGlance.tsx'
 import componentsForumThreadThreadNumbersTsx from './components-forum-thread-ThreadNumbers.tsx'
 import componentsForumThreadThreadTimelineTsx from './components-forum-thread-ThreadTimeline.tsx'
@@ -304,7 +304,6 @@ import componentsUserIdentityUserReputationTsx from './components-user-identity-
 import discussionBatch from './discussion-batch'
 import hooksForumUseAnswerToggleTs from './hooks-forum-use-answer-toggle.ts'
 import hooksForumUseForumCrumbsTs from './hooks-forum-use-forum-crumbs.ts'
-import hooksForumUseReplyDockTs from './hooks-forum-use-reply-dock.ts'
 import hooksForumUseWatchCategoryTs from './hooks-forum-use-watch-category.ts'
 import hooksForumUseWatchThreadTs from './hooks-forum-use-watch-thread.ts'
 import pagesForumPostsNewTsx from './pages-Forum-Posts-New.tsx'
@@ -474,6 +473,8 @@ export default {
   'components/forum/search/SearchModalResults.tsx':
     componentsForumSearchSearchModalResultsTsx,
   'components/forum/search/SearchView.tsx': componentsForumSearchSearchViewTsx,
+  'components/forum/thread/DeleteThreadButton.tsx':
+    componentsForumThreadDeleteThreadButtonTsx,
   'components/forum/thread/ExerciseLink.tsx':
     componentsForumThreadExerciseLinkTsx,
   'components/forum/thread/ModeratorControls.tsx':
@@ -484,8 +485,6 @@ export default {
     componentsForumThreadMovePostsModalTsx,
   'components/forum/thread/QuoteSelection.tsx':
     componentsForumThreadQuoteSelectionTsx,
-  'components/forum/thread/RestoreThreadModal.tsx':
-    componentsForumThreadRestoreThreadModalTsx,
   'components/forum/thread/ThreadGlance.tsx':
     componentsForumThreadThreadGlanceTsx,
   'components/forum/thread/ThreadNumbers.tsx':
@@ -801,7 +800,6 @@ export default {
   'discussion-batch': discussionBatch,
   'hooks/forum/use-answer-toggle.ts': hooksForumUseAnswerToggleTs,
   'hooks/forum/use-forum-crumbs.ts': hooksForumUseForumCrumbsTs,
-  'hooks/forum/use-reply-dock.ts': hooksForumUseReplyDockTs,
   'hooks/forum/use-watch-category.ts': hooksForumUseWatchCategoryTs,
   'hooks/forum/use-watch-thread.ts': hooksForumUseWatchThreadTs,
   'pages/Forum/Posts/New.tsx': pagesForumPostsNewTsx,

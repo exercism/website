@@ -35,22 +35,28 @@ class API::Forum::PostsController < API::Forum::BaseController
     render json: { post: ::Forum::SerializePost.(post, current_user), thread: ::Forum::SerializeThread.(post.thread.reload) }
   end
 
-  # A deleted reply stays in its place, so the response has it as the
-  # placeholder the thread page shows. The thread comes back for its counts and
-  # last post. Deleting the opening post deletes the thread, and then the
-  # response is only the thread.
+  # Deleting a reply removes it, and the thread comes back for its counts, last
+  # post and answer. If its author deletes the opening post after someone else
+  # has replied, the post comes back too, with its content gone. Otherwise deleting
+  # the opening post deletes the thread (see Forum::Post::Delete).
   def destroy
-    return delete_thread!(@post.thread) if @post.number == 1
     return render_403(:forum_post_not_deletable) unless @post.deletable_by?(current_user)
 
-    ::Forum::Post::Delete.(@post)
-    render json: {
-      post: ::Forum::SerializePost.(@post.reload, current_user),
-      thread: ::Forum::SerializeThread.(@post.thread)
-    }
+    # The thread as it was, in case the delete takes the thread with it.
+    thread_before = ::Forum::SerializeThread.(@post.thread)
+    case ::Forum::Post::Delete.(@post, actor: current_user)
+    when :thread_deleted
+      render json: { thread: thread_before, post: nil, is_thread_deleted: true }
+    when :opening_post_cleared
+      render json: { thread: serialized_thread, post: ::Forum::SerializePost.(@post.reload, current_user), is_thread_deleted: false }
+    else
+      render json: { thread: serialized_thread, post: nil, is_thread_deleted: false }
+    end
   end
 
   private
+  def serialized_thread = ::Forum::SerializeThread.(@post.thread.reload)
+
   def parse_time(string)
     Time.iso8601(string.to_s) if string.present?
   rescue ArgumentError

@@ -1,13 +1,9 @@
 import React from 'react'
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
+import toast from 'react-hot-toast'
 import { AnswerTag } from '@/components/forum/post/AnswerTag'
 import { PostActions } from '@/components/forum/post/PostActions'
-import {
-  deletePost,
-  deleteThread,
-  markResolution,
-  unmarkResolution,
-} from '@/utils/forum/api'
+import { deletePost, markResolution, unmarkResolution } from '@/utils/forum/api'
 import { openReplyDock } from '@/hooks/forum/use-reply-dock'
 import { copyToClipboard } from '@/utils/copyToClipboard'
 import { useViewer } from '@/hooks/forum/use-viewer'
@@ -33,7 +29,10 @@ jest.mock('@/utils/forum/api', () => ({
   markResolution: jest.fn(),
   unmarkResolution: jest.fn(),
   deletePost: jest.fn(),
-  deleteThread: jest.fn(),
+}))
+jest.mock('react-hot-toast', () => ({
+  __esModule: true,
+  default: { error: jest.fn(), success: jest.fn() },
 }))
 jest.mock('@/utils/copyToClipboard', () => ({
   copyToClipboard: jest.fn(async () => true),
@@ -65,6 +64,7 @@ const thread = {
   slug: 'welcome',
   title: 'Welcome',
   isLocked: false,
+  postsCount: 5,
 } as ForumThread
 const post = {
   id: 200,
@@ -78,6 +78,8 @@ const viewerState: ThreadViewerState = {
   likedPostIds: [],
   editablePostIds: [200],
   deletablePostIds: [],
+  deletingOpeningPostDeletesThread: true,
+  canDeleteThread: false,
   canMarkResolution: true,
   canReply: true,
   isWatching: false,
@@ -257,22 +259,6 @@ describe('PostActions', () => {
     expect(screen.queryByText('Link copied!')).not.toBeInTheDocument()
   })
 
-  it('shows only the likes, and no flag, in a deleted thread', () => {
-    render(
-      <PostActions
-        post={post}
-        thread={{ ...thread, isDeleted: true }}
-        viewerState={viewerState}
-      />
-    )
-
-    expect(screen.queryByTestId('flag')).not.toBeInTheDocument()
-    expect(screen.getByTestId('like')).toHaveAttribute(
-      'data-count-only',
-      'true'
-    )
-  })
-
   it('has no reply link in a locked thread', () => {
     render(
       <PostActions
@@ -297,8 +283,8 @@ describe('PostActions', () => {
     expect(screen.getByRole('link', { name: /Reply/ })).toBeInTheDocument()
   })
 
-  it('deletes a reply after confirming', async () => {
-    const result = { post: { ...post, isDeleted: true }, thread }
+  it('deletes a reply after confirming, and says so', async () => {
+    const result = { post: null, thread, isThreadDeleted: false }
     ;(deletePost as jest.Mock).mockResolvedValue(result)
     render(
       <PostActions
@@ -311,16 +297,69 @@ describe('PostActions', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Delete' }))
     expect(deletePost).not.toHaveBeenCalled()
     expect(screen.getByText('The text of the post')).toBeInTheDocument()
+    expect(
+      screen.getByText(
+        'This will remove the post from the thread. It cannot be undone.'
+      )
+    ).toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: 'Delete post' }))
 
     expect(deletePost).toHaveBeenCalledWith(200)
     await waitFor(() =>
-      expect(mockThreadPage.postDeleted).toHaveBeenCalledWith(result)
+      expect(mockThreadPage.postDeleted).toHaveBeenCalledWith(200, result)
     )
+    expect(toast.success).toHaveBeenCalledWith('Post deleted.')
   })
 
-  it('deletes the thread from its opening post', async () => {
-    ;(deleteThread as jest.Mock).mockResolvedValue({ thread })
+  it('deletes the thread from its opening post when it has no replies', async () => {
+    mockUseViewer.mockReturnValue({
+      handle: 'alice',
+    } as ReturnType<typeof useViewer>)
+    const lonely = { ...thread, postsCount: 1 }
+    const result = { post: null, thread: lonely, isThreadDeleted: true }
+    ;(deletePost as jest.Mock).mockResolvedValue(result)
+    render(
+      <PostActions
+        post={{ ...post, number: 1 }}
+        thread={lonely}
+        viewerState={{ ...viewerState, deletablePostIds: [200] }}
+      />
+    )
+
+    fireEvent.click(screen.getByRole('button', { name: 'Delete' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Delete thread' }))
+
+    expect(deletePost).toHaveBeenCalledWith(200)
+    await waitFor(() =>
+      expect(mockThreadPage.postDeleted).toHaveBeenCalledWith(200, result)
+    )
+    expect(toast.success).toHaveBeenCalledWith('Thread deleted.')
+  })
+
+  it('says the replies stay when deleting the opening post keeps the thread', () => {
+    render(
+      <PostActions
+        post={{ ...post, number: 1 }}
+        thread={thread}
+        viewerState={{
+          ...viewerState,
+          deletablePostIds: [200],
+          deletingOpeningPostDeletesThread: false,
+        }}
+      />
+    )
+
+    fireEvent.click(screen.getByRole('button', { name: 'Delete' }))
+
+    expect(
+      screen.getByRole('button', { name: 'Delete post' })
+    ).toBeInTheDocument()
+    expect(
+      screen.getByText(/The thread and its replies will stay/)
+    ).toBeInTheDocument()
+  })
+
+  it('warns that deleting the opening post deletes all the replies too', () => {
     render(
       <PostActions
         post={{ ...post, number: 1 }}
@@ -330,12 +369,13 @@ describe('PostActions', () => {
     )
 
     fireEvent.click(screen.getByRole('button', { name: 'Delete' }))
-    fireEvent.click(screen.getByRole('button', { name: 'Delete thread' }))
 
-    expect(deleteThread).toHaveBeenCalledWith(71)
-    await waitFor(() =>
-      expect(mockThreadPage.threadDeleted).toHaveBeenCalledWith(thread)
-    )
+    expect(
+      screen.getByRole('button', { name: 'Delete thread and replies' })
+    ).toBeInTheDocument()
+    expect(
+      screen.getByText(/All of its replies will be deleted too/)
+    ).toBeInTheDocument()
   })
 
   it('has no delete button on posts the viewer can not delete', () => {
@@ -346,18 +386,5 @@ describe('PostActions', () => {
     expect(
       screen.queryByRole('button', { name: 'Delete' })
     ).not.toBeInTheDocument()
-  })
-
-  it('has no actions on a deleted post', () => {
-    render(
-      <PostActions
-        post={{ ...post, isDeleted: true }}
-        thread={thread}
-        viewerState={{ ...viewerState, editablePostIds: [] }}
-      />
-    )
-
-    expect(screen.queryByRole('button')).not.toBeInTheDocument()
-    expect(screen.queryByRole('link')).not.toBeInTheDocument()
   })
 })

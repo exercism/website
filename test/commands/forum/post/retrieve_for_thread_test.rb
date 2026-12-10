@@ -24,11 +24,19 @@ class Forum::Post::RetrieveForThreadTest < ActiveSupport::TestCase
     assert_equal posts[2, 2], Forum::Post::RetrieveForThread.(thread, post_number: 99, per: 2).to_a
   end
 
-  test "includes deleted replies, which show as placeholders" do
+  test "includes a deleted opening post, which shows as a placeholder" do
     thread = create :forum_thread
     posts = Array.new(3) { create :forum_post, thread: }
-    posts[1].update!(deleted_at: Time.current)
+    posts[0].update!(deleted_at: Time.current)
 
     assert_equal posts, Forum::Post::RetrieveForThread.(thread).to_a
+  end
+
+  test "returns the page where a deleted post was" do
+    thread = create :forum_thread
+    posts = Array.new(5) { create :forum_post, thread: }
+    Forum::Post::Delete.(posts[2])
+
+    assert_equal [posts[3], posts[4]], Forum::Post::RetrieveForThread.(thread, post_number: 3, per: 2).to_a
   end
 end

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.2].define(version: 2026_12_10_161116) do
+ActiveRecord::Schema[7.2].define(version: 2026_12_10_170713) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "citext"
   enable_extension "plpgsql"
@@ -698,7 +698,6 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_10_161116) do
     t.virtual "search_vector", type: :tsvector, as: "to_tsvector('english'::regconfig, (title)::text)", stored: true
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
-    t.datetime "deleted_at"
     t.bigint "track_id"
     t.bigint "exercise_id"
     t.string "category", null: false
@@ -707,6 +706,7 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_10_161116) do
     t.bigint "discourse_id"
     t.datetime "discourse_updated_at"
     t.boolean "reputation_awarded", default: false, null: false
+    t.integer "last_post_number", default: 0, null: false
     t.index ["last_posted_at"], name: "index_forum_threads_awaiting_reputation", where: "(reputation_awarded = false)"
     t.index ["category", "last_posted_at"], name: "index_forum_threads_on_category_and_last_posted_at"
     t.index ["discourse_id"], name: "index_forum_threads_on_discourse_id", unique: true

@@ -18,7 +18,8 @@ import {
 import { ForumTracks } from '../common/ForumTracks'
 import { TrackPicker } from '../common/TrackPicker'
 import { usePostSelection } from '@/hooks/forum/use-post-selection'
-import { FlagIcon, LockIcon, MoveIcon, PinIcon } from '../icons'
+import { FlagIcon, LockIcon, MoveIcon, PinIcon, TrashIcon } from '../icons'
+import { DeleteThreadButton } from './DeleteThreadButton'
 import { formatCount } from '@/utils/forum/format'
 import box from './SidebarBox.module.css'
 import styles from './ModeratorControls.module.css'
@@ -32,7 +33,8 @@ type Moderation = NonNullable<ThreadsShowProps['moderation']>
  * saves, only its own control is disabled, so the others don't grey out and
  * back. Changing the track also disables the exercise, whose list it changes.
  * The exercise dropdown lists the exercises of the thread's track. Move posts
- * lets them choose posts to move to a new or another thread.
+ * lets them choose posts to move to a new or another thread, and Delete thread
+ * deletes it with all its posts, after asking.
  */
 export function ModeratorControls({
   thread,
@@ -152,6 +154,16 @@ export function ModeratorControls({
           {isSelecting ? t('stopChoosingPosts') : t('movePosts')}
         </button>
         <p className={styles.hint}>{t('movePostsHint')}</p>
+      </div>
+
+      <div className={styles.posts}>
+        <DeleteThreadButton
+          thread={thread}
+          className={`${styles.action} ${styles.danger}`}
+        >
+          <TrashIcon />
+          {t('deleteThread')}
+        </DeleteThreadButton>
       </div>
     </section>
   )

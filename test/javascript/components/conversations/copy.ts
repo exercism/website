@@ -42,7 +42,11 @@ export const copy: ConversationsCopy = {
   delete: 'Delete',
   save: 'Save',
   cancel: 'Cancel',
-  confirmDelete: 'Delete this message?',
+  deleteMessage: {
+    title: 'Delete this message?',
+    description: 'It will be deleted for everyone in the conversation.',
+    button: 'Delete message',
+  },
   replyLabel: 'Your reply',
   replyPlaceholder: 'Write a reply.',
   send: 'Send',

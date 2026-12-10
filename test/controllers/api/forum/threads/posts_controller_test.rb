@@ -100,11 +100,11 @@ class API::Forum::Threads::PostsControllerTest < API::BaseTestCase
     assert_equal 0, thread.posts.count
   end
 
-  test "create is refused for a reply to a deleted post" do
+  test "create is refused for a reply to a deleted opening post" do
     setup_user
     thread = create :forum_thread
+    deleted = create(:forum_post, thread:, number: 1, deleted_at: Time.current)
     create(:forum_post, thread:)
-    deleted = create(:forum_post, thread:, deleted_at: Time.current)
 
     post api_forum_thread_posts_path(thread), params: { content_markdown: "A reply", reply_to_post_id: deleted.id },
       headers: @headers, as: :json
@@ -158,25 +158,5 @@ class API::Forum::Threads::PostsControllerTest < API::BaseTestCase
     post api_forum_thread_posts_path(thread), params: { content_markdown: "A reply" }, headers: @headers, as: :json
 
     assert_response :not_found
-  end
-
-  test "create 404s for a deleted thread, even to its author" do
-    setup_user
-    thread = create :forum_thread, user: @current_user, deleted_at: Time.current
-
-    post api_forum_thread_posts_path(thread), params: { content_markdown: "A reply" }, headers: @headers, as: :json
-
-    assert_response :not_found
-  end
-
-  test "create is refused for moderators in a deleted thread" do
-    setup_user create(:user, roles: [:moderator])
-    thread = create :forum_thread, deleted_at: Time.current
-
-    post api_forum_thread_posts_path(thread), params: { content_markdown: "A reply" }, headers: @headers, as: :json
-
-    assert_response :forbidden
-    assert_equal "forum_thread_deleted", response.parsed_body.dig("error", "type")
-    assert_equal 0, thread.posts.count
   end
 end

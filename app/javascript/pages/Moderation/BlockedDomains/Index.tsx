@@ -3,6 +3,10 @@ import { PageHead, type PageMeta } from '@/inertia/PageHead'
 import { ModerationLayout } from '@/components/moderation/ModerationLayout'
 import { LocalTime } from '@/inertia/BrowserOnly'
 import { useModerationAction } from '@/hooks/moderation/use-moderation-action'
+import {
+  ConfirmDialog,
+  type Confirmation,
+} from '@/components/moderation/ConfirmDialog'
 import type { BlockedDomain } from '@/components/moderation/types'
 
 type Props = {
@@ -81,41 +85,53 @@ function BlockedDomainsTable({
   domains: BlockedDomain[]
 }): JSX.Element {
   const { isRunning, run } = useModerationAction()
+  const [confirmation, setConfirmation] = useState<Confirmation | null>(null)
 
   return (
-    <table className="c-admin-table c-admin-blocked-domains">
-      <thead>
-        <tr>
-          <th>Domain</th>
-          <th>Blocked on</th>
-          <th></th>
-        </tr>
-      </thead>
-      <tbody>
-        {domains.map((blockedDomain) => (
-          <tr key={blockedDomain.id}>
-            <td>{blockedDomain.domain}</td>
-            <td>
-              <LocalTime dateTime={blockedDomain.blockedAt} format="date" />
-            </td>
-            <td className="actions">
-              <button
-                type="button"
-                className="btn-default btn-xs"
-                disabled={isRunning}
-                onClick={() =>
-                  run(blockedDomain.links.remove, {
-                    method: 'DELETE',
-                    confirm: `Stop blocking ${blockedDomain.domain}?`,
-                  })
-                }
-              >
-                Remove
-              </button>
-            </td>
+    <>
+      <table className="c-admin-table c-admin-blocked-domains">
+        <thead>
+          <tr>
+            <th>Domain</th>
+            <th>Blocked on</th>
+            <th></th>
           </tr>
-        ))}
-      </tbody>
-    </table>
+        </thead>
+        <tbody>
+          {domains.map((blockedDomain) => (
+            <tr key={blockedDomain.id}>
+              <td>{blockedDomain.domain}</td>
+              <td>
+                <LocalTime dateTime={blockedDomain.blockedAt} format="date" />
+              </td>
+              <td className="actions">
+                <button
+                  type="button"
+                  className="btn-default btn-xs"
+                  disabled={isRunning}
+                  onClick={() =>
+                    setConfirmation({
+                      title: `Stop blocking ${blockedDomain.domain}?`,
+                      description:
+                        'Users with an email on this domain will be able to sign in and donate again.',
+                      confirmLabel: 'Stop blocking',
+                      tone: 'red',
+                      onConfirm: () =>
+                        run(blockedDomain.links.remove, { method: 'DELETE' }),
+                    })
+                  }
+                >
+                  Remove
+                </button>
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <ConfirmDialog
+        confirmation={confirmation}
+        onClose={() => setConfirmation(null)}
+      />
+    </>
   )
 }

@@ -76,9 +76,9 @@ class API::Forum::Posts::ReportsControllerTest < API::BaseTestCase
     assert_equal "forum_report_limit_reached", response.parsed_body.dig("error", "type")
   end
 
-  test "a deleted post is a 404" do
+  test "a deleted opening post is a 404" do
     setup_user(create(:user, roles: [:staff]))
-    post_record = create :forum_post, deleted_at: Time.current
+    post_record = create :forum_post, number: 1, deleted_at: Time.current
 
     post api_forum_post_report_path(post_record), headers: @headers, as: :json
 

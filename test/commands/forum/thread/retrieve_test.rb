@@ -66,10 +66,10 @@ class Forum::Thread::RetrieveTest < ActiveSupport::TestCase
     assert_equal [started, involved, watched], Forum::Thread::Retrieve.(user:, mine: %w[started involved watching]).to_a
   end
 
-  test "involved ignores posts that were deleted" do
+  test "involved ignores a deleted opening post" do
     user = create :user
-    thread = create :forum_thread
-    create :forum_post, thread:, user:, deleted_at: Time.current
+    thread = create :forum_thread, user: user
+    create :forum_post, thread:, user:, number: 1, deleted_at: Time.current
 
     assert_empty Forum::Thread::Retrieve.(user:, mine: %w[involved]).to_a
   end
@@ -123,15 +123,23 @@ class Forum::Thread::RetrieveTest < ActiveSupport::TestCase
     assert_equal [staff_thread], Forum::Thread::Retrieve.(user: create(:user, roles: [:moderator])).to_a
   end
 
-  test "unread skips deleted posts and deleted threads" do
+  test "unread skips the replies the reader can't see" do
+    user = create :user
+    thread = create :forum_thread
+    create(:forum_post, thread:)
+    create :forum_post, thread:, user: create(:user, moderation_status: :disabled)
+    create :forum_post, thread:, moderation_status: :unchecked_presume_unsafe
+    create :forum_thread_reading, user:, thread:, last_read_post_number: 1
+
+    assert_empty Forum::Thread::Retrieve.(user:, filter: "unread").to_a
+  end
+
+  test "unread skips the posts that were deleted" do
     user = create :user
     only_deleted_after = create :forum_thread
     2.times { create :forum_post, thread: only_deleted_after }
-    create :forum_post, thread: only_deleted_after, deleted_at: Time.current
-    deleted = create :forum_thread, deleted_at: Time.current
-    2.times { create :forum_post, thread: deleted }
+    Forum::Post::Delete.(create(:forum_post, thread: only_deleted_after))
     create :forum_thread_reading, user:, thread: only_deleted_after, last_read_post_number: 2
-    create :forum_thread_reading, user:, thread: deleted, last_read_post_number: 1
 
     assert_empty Forum::Thread::Retrieve.(user:, filter: "unread").to_a
   end
@@ -178,12 +186,5 @@ class Forum::Thread::RetrieveTest < ActiveSupport::TestCase
     threads = Forum::Thread::Retrieve.(page: 2, per: 2)
     assert_equal 1, threads.size
     assert_equal 3, threads.total_count
-  end
-
-  test "leaves out deleted threads" do
-    thread = create :forum_thread
-    create :forum_thread, deleted_at: Time.current
-
-    assert_equal [thread], Forum::Thread::Retrieve.().to_a
   end
 end

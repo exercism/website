@@ -11,22 +11,29 @@ import styles from './PostDialog.module.css'
 
 interface PostDialogProps {
   open: boolean
-  // The post it is about, whose first lines are shown.
-  post: ForumPost
+  // The post it is about, whose first lines are shown. A dialog about a whole
+  // thread has none.
+  post?: ForumPost
   icon: ReactNode
-  tone: 'red' | 'amber'
+  tone: 'red' | 'amber' | 'purple'
   title: string
   description: string
   // Between the post and the buttons.
   children?: ReactNode
   // Cancel comes before it.
   button: ReactNode
+  // In place of the forum's own Cancel, for a page with its own copy.
+  cancelLabel?: string
   onClose: () => void
   // Whether it shows the post's first lines. The flag dialog doesn't.
   showPost?: boolean
 }
 
-// A dialog about one post, for deleting it or flagging it. Cancel has the focus
+// The site's confirmation dialog, in the forum's style: about one post, for
+// deleting it or flagging it, or about anything else, such as a thread, a
+// message or a user. It shows the post's first lines unless the post is a
+// placeholder. Its styles carry the forum's colours with them, so it looks
+// the same on any page. Cancel has the focus
 // when it opens, so a stray Enter does nothing.
 export function PostDialog({
   open,
@@ -37,11 +44,13 @@ export function PostDialog({
   description,
   children,
   button,
+  cancelLabel,
   onClose,
   showPost = true,
 }: PostDialogProps) {
   const { t } = useAppTranslation('components/forum/common/PostDialog.tsx')
-  const author = userOrDeleted(post.author)
+  const shown =
+    showPost && post && !post.isDeleted && !post.isBeingChecked ? post : null
 
   return (
     <Modal
@@ -57,9 +66,11 @@ export function PostDialog({
       <header className={styles.header}>
         <span className={`${styles.icon} ${styles[tone]}`}>{icon}</span>
         <div className={styles.titles}>
-          <p className={styles.eyebrow}>
-            {t('postInThread', { number: post.number })}
-          </p>
+          {post && (
+            <p className={styles.eyebrow}>
+              {t('postInThread', { number: post.number })}
+            </p>
+          )}
           <h3 id="post-dialog-title" className={styles.title}>
             {title}
           </h3>
@@ -68,13 +79,16 @@ export function PostDialog({
       <p id="post-dialog-description" className={styles.description}>
         {description}
       </p>
-      {showPost && (
+      {shown && (
         <div className={styles.post}>
-          <Avatar src={author.avatarUrl} className={styles.avatar} />
+          <Avatar
+            src={userOrDeleted(shown.author).avatarUrl}
+            className={styles.avatar}
+          />
           <div className={styles.postText}>
-            <strong>{author.handle}</strong>
-            <RelativeTime iso={post.createdAt} />
-            <p>{excerptFromHtml(post.contentHtml)}</p>
+            <strong>{userOrDeleted(shown.author).handle}</strong>
+            <RelativeTime iso={shown.createdAt} />
+            <p>{excerptFromHtml(shown.contentHtml)}</p>
           </div>
         </div>
       )}
@@ -86,7 +100,7 @@ export function PostDialog({
           autoFocus
           onClick={onClose}
         >
-          {t('cancel')}
+          {cancelLabel ?? t('cancel')}
         </button>
         {button}
       </div>

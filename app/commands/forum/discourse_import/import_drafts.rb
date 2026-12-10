@@ -74,7 +74,7 @@ class Forum::DiscourseImport::ImportDrafts
   end
 
   def reply_attributes(topic_id, data)
-    thread = Forum::Thread.not_deleted.find_by(id: topic_id, discourse_id: topic_id)
+    thread = Forum::Thread.find_by(id: topic_id, discourse_id: topic_id)
     return if thread.nil?
 
     { key: Forum::Draft.reply_key(thread), content_markdown: markdown(data["reply"]) }

@@ -1,0 +1,50 @@
+import React from 'react'
+import { PostDialog } from '@/components/forum/common/PostDialog'
+import { CheckIcon, TrashLinesIcon } from '@/components/forum/icons'
+import deleteStyles from '../forum/post/DeletePostModal.module.css'
+
+// What a moderator is asked before an action, in the forum's dialog
+// (PostDialog). A red one is for actions that remove or block something.
+export type Confirmation = {
+  title: string
+  description: string
+  confirmLabel: string
+  tone: 'red' | 'purple'
+  onConfirm: () => void
+}
+
+export function ConfirmDialog({
+  confirmation,
+  onClose,
+}: {
+  confirmation: Confirmation | null
+  onClose: () => void
+}): JSX.Element {
+  const isRed = confirmation?.tone === 'red'
+
+  return (
+    <PostDialog
+      open={confirmation !== null}
+      icon={isRed ? <TrashLinesIcon /> : <CheckIcon />}
+      tone={confirmation?.tone ?? 'red'}
+      title={confirmation?.title ?? ''}
+      description={confirmation?.description ?? ''}
+      cancelLabel="Cancel"
+      onClose={onClose}
+      button={
+        <button
+          type="button"
+          className={
+            isRed ? `btn-s ${deleteStyles.delete}` : 'btn-primary btn-s'
+          }
+          onClick={() => {
+            onClose()
+            confirmation?.onConfirm()
+          }}
+        >
+          {confirmation?.confirmLabel}
+        </button>
+      }
+    />
+  )
+}

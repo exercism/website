@@ -4,6 +4,6 @@ export default {
   beingCheckedTitle: 'Post hidden',
   beingChecked:
     '. This post has been hidden while it gets checked by moderators.',
-  deletedTitle: 'Post deleted',
-  deletedByAuthor: '. This post was deleted by its author.',
+  deleted: 'This post has been deleted',
+  deleteThread: 'Delete thread',
 }

@@ -21,7 +21,6 @@ import { AnswerTag, UnmarkedTag } from './AnswerTag'
 import { HiddenPostPlaceholder } from './HiddenPostPlaceholder'
 import { MarkdownContent } from './MarkdownContent'
 import { PostModerationNote } from './PostModerationNote'
-import { DeletedBand } from './DeletePostButton'
 import { PostActions } from './PostActions'
 import { AuthorAvatar, AuthorName } from './PostAuthor'
 import { PostEditedNote } from './PostEditedNote'
@@ -47,10 +46,15 @@ export function Post({ post, thread, viewerState, replyToHandle }: PostProps) {
   const selection = usePostSelection()
   const { t } = useAppTranslation('components/forum/post/Post.tsx')
 
-  // Others see a post being checked as a message, and only moderators get
-  // a deleted post's content and author.
+  // A post being checked, or a deleted opening post, shows as a message.
   if (isHiddenPost(post)) {
-    return <HiddenPostPlaceholder post={post} />
+    return (
+      <HiddenPostPlaceholder
+        post={post}
+        thread={thread}
+        viewerState={viewerState}
+      />
+    )
   }
 
   const isResolution = post.isResolution
@@ -76,11 +80,10 @@ export function Post({ post, thread, viewerState, replyToHandle }: PostProps) {
   // The post that started the thread.
   const isOriginal = post.number === 1
   // A moderator is choosing posts to move. The opening post stays, as the thread
-  // would have no start without it. The server refuses deleted posts and posts
-  // that others don't see as normal, so they have no checkbox.
+  // would have no start without it. The server refuses posts that others don't
+  // see as normal, so they have no checkbox.
   const isChoosing = selection.threadId === thread.id
-  const canChoose =
-    isChoosing && !isOriginal && !post.isDeleted && !isModeratedPost(post)
+  const canChoose = isChoosing && !isOriginal && !isModeratedPost(post)
   const isChosen = canChoose && selection.postIds.includes(post.id)
 
   return (
@@ -100,17 +103,16 @@ export function Post({ post, thread, viewerState, replyToHandle }: PostProps) {
       id={`post-${post.number}`}
       className={`${styles.post} ${isResolution ? styles.resolution : ''} ${
         isResolution && answerChanged ? styles.justAnswered : ''
-      } ${post.isDeleted ? styles.deleted : ''} ${
-        canChoose ? styles.choosable : ''
-      } ${isChosen ? styles.chosen : ''} ${isFaded ? styles.faded : ''} ${
-        justEdited ? styles.justEdited : ''
-      } ${isFlagged ? styles.flagged : ''}`}
+      } ${canChoose ? styles.choosable : ''} ${isChosen ? styles.chosen : ''} ${
+        isFaded ? styles.faded : ''
+      } ${justEdited ? styles.justEdited : ''} ${
+        isFlagged ? styles.flagged : ''
+      }`}
       data-post-number={post.number}
       data-post-id={post.id}
       data-post-handle={author.handle}
       data-post-avatar={author.avatarUrl}
       data-post-answer={isResolution || undefined}
-      data-post-deleted={post.isDeleted || undefined}
       data-post-moderated={isModeratedPost(post) || undefined}
     >
       {canChoose && (
@@ -131,14 +133,12 @@ export function Post({ post, thread, viewerState, replyToHandle }: PostProps) {
           {t('openingPostStays')}
         </p>
       )}
-      {/* A deleted post, which only moderators see, says so in a band across
-          the card's top. */}
-      {post.isDeleted && <DeletedBand message={t('deletedNote')} />}
       {/* Why others don't see it as normal, as a band across the card's
           top. */}
       {post.moderation && (
         <PostModerationNote
           post={post}
+          thread={thread}
           moderation={post.moderation}
           isAuthor={isAuthor}
         />
@@ -175,9 +175,7 @@ export function Post({ post, thread, viewerState, replyToHandle }: PostProps) {
               justMarked={justMarked}
               post={post}
               thread={thread}
-              canUnmark={
-                (viewerState?.canMarkResolution ?? false) && !thread.isDeleted
-              }
+              canUnmark={viewerState?.canMarkResolution ?? false}
             />
           )}
           <Link
@@ -197,7 +195,7 @@ export function Post({ post, thread, viewerState, replyToHandle }: PostProps) {
           <PostEditedNote post={post} />
           {/* A flagged post has no actions. Moderators decide on it in its
               band. */}
-          {!post.isDeleted && !isFlagged && (
+          {!isFlagged && (
             <PostActions
               answerUnmarked={answerChanged && !isResolution}
               post={post}

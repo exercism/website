@@ -1,8 +1,7 @@
 # Full-text search of the forum for the automation. It finds the same things as
-# the search page (only the categories the user can see, and never deleted
-# threads and posts), reads `q` the same way (filters such as `track:ruby` and
-# `status:unresolved` work), and gives each result as the post that best
-# matched, in the shape of the posts feed.
+# the search page (only the categories the user can see), reads `q` the same
+# way (filters such as `track:ruby` and `status:unresolved` work), and gives
+# each result as the post that best matched, in the shape of the posts feed.
 #
 # `after` and `before` are dates (YYYY-MM-DD). The search starts at the beginning of
 # `after` and stops at the beginning of `before`.
@@ -53,7 +52,7 @@ class API::Forum::SearchController < API::Forum::BaseController
     matches = ::Forum::Thread::RetrieveSearchMatches.(threads.map(&:id), query, after: @after, before: @before, user: current_user)
     posts = threads.filter_map { |thread| matches[thread.id] }
     ActiveRecord::Associations::Preloader.new(
-      records: posts, associations: [{ thread: %i[track exercise] }, :reply_to_post, { user: :profile }]
+      records: posts, associations: [{ thread: %i[track exercise] }, { reply_to_post: :user }, { user: :profile }]
     ).()
     posts
   end

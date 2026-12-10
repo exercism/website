@@ -9,9 +9,13 @@ FactoryBot.define do
   factory :forum_post, class: "Forum::Post" do
     thread { create :forum_thread }
     user { create :user }
-    number { (thread.posts.maximum(:number) || 0) + 1 }
+    number { thread.reload.last_post_number + 1 }
     content_markdown { "Here is my question." }
     moderation_status { :skipped }
+
+    after(:create) do |post|
+      post.thread.update_column(:last_post_number, [post.thread.last_post_number, post.number].max)
+    end
   end
 
   factory :forum_draft, class: "Forum::Draft" do

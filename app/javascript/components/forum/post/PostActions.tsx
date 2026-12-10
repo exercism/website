@@ -114,12 +114,12 @@ export function PostActions({
           isReported={viewerState?.reportedPostIds.includes(post.id) ?? false}
         />
       )}
-      <CopyLinkButton post={post} thread={thread} />
       <LikeButton
         post={post}
         isLiked={viewerState?.likedPostIds.includes(post.id) ?? false}
         countOnly={isModerated}
       />
+      <CopyLinkButton post={post} thread={thread} />
       {canReply && (
         <ReplyLink
           target={{

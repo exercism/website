@@ -29,7 +29,7 @@ class Forum::Thread::DetermineHelpLevelsTest < ActiveSupport::TestCase
         } &&
         body["questions"].keys == %w[contribution:helper needs_help solver] &&
         contribution["type"] == "choice" && contribution["criteria"] == { "0" => nil, "1" => nil, "3" => nil } &&
-        contribution["instructions"].start_with?("Did @helper make a meaningful contribution to @stuck being stuck") &&
+        contribution["instructions"].start_with?("Did @helper make a meaningful contribution to @stuck getting unstuck") &&
         contribution["instructions"].end_with?("that does not help @stuck, award 0.") &&
         body["questions"]["needs_help"] == {
           "type" => "noul", "instructions" => "Is this conversation a student requiring help or guidance?"
@@ -58,6 +58,25 @@ class Forum::Thread::DetermineHelpLevelsTest < ActiveSupport::TestCase
       body = JSON.parse(request.body)
       body["state"]["posts"].map { |post| post["number"] } == [1, 2, 3, 5, 6] &&
         body["questions"].keys == ["contribution:#{helper.handle}", "needs_help", "solver"]
+    end
+  end
+
+  test "sends Jev the first posts of a long thread, cut short, and the answer" do
+    thread = create :forum_thread
+    create :forum_post, thread:, user: thread.user, content_markdown: "x" * 20
+    create :forum_post, thread:, user: create(:user, handle: "early")
+    create :forum_post, thread:, user: create(:user, handle: "late")
+    answer = create :forum_post, thread:, user: create(:user, handle: "answerer")
+    thread.update!(resolution_post: answer)
+    stub_jev_help!(contributions: { "early" => 1, "answerer" => 3 })
+
+    with_caps(max_posts: 2, max_post_length: 10) { Forum::Thread::DetermineHelpLevels.(thread) }
+
+    assert_requested(:post, Exercism.config.jev_api_url) do |request|
+      body = JSON.parse(request.body)
+      body["state"]["posts"].map { |post| post["number"] } == [1, 2, 4] &&
+        body["state"]["posts"].first["body"] == "#{'x' * 7}..." &&
+        body["questions"]["solver"]["criteria"].keys == %w[early answerer nobody]
     end
   end
 
@@ -125,5 +144,20 @@ class Forum::Thread::DetermineHelpLevelsTest < ActiveSupport::TestCase
     create :forum_post, thread:, user: thread.user
     helpers = Array.new(count) { create(:forum_post, thread:).user }
     [thread, *helpers]
+  end
+
+  def with_caps(max_posts:, max_post_length:)
+    klass = Forum::Thread::DetermineHelpLevels
+    original = [klass::MAX_POSTS, klass::MAX_POST_LENGTH]
+    silence_warnings do
+      klass.const_set(:MAX_POSTS, max_posts)
+      klass.const_set(:MAX_POST_LENGTH, max_post_length)
+    end
+    yield
+  ensure
+    silence_warnings do
+      klass.const_set(:MAX_POSTS, original[0])
+      klass.const_set(:MAX_POST_LENGTH, original[1])
+    end
   end
 end

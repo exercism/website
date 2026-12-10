@@ -12,7 +12,7 @@ let observer: MutationObserver | null = null
 export function titleWithCount(title: string, count: number): string {
   const titleWithoutCount = title.replace(COUNT_PREFIX, '')
 
-  if (count <= 0) return titleWithoutCount
+  if (!(count > 0)) return titleWithoutCount
 
   return `(${count > 99 ? '99+' : count}) ${titleWithoutCount}`
 }

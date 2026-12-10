@@ -16,7 +16,7 @@ module MetaTagsHelper
     count = unread_notifications_count
     return title unless count.positive?
 
-    "(#{count > 99 ? '99+' : count}) #{title}"
+    safe_join(["(#{count > 99 ? '99+' : count}) ", title])
   end
 
   # The site header shows the same count, so this counts once per request.

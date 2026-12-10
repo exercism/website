@@ -15,6 +15,13 @@ class MetaTagsHelperTest < ActionView::TestCase
     assert_equal "(2) Dashboard", document_title("Dashboard")
   end
 
+  test "document_title keeps an HTML-safe title as it is" do
+    self.current_user = create :user
+    create :notification, user: current_user, status: :unread
+
+    assert_equal "(1) Tom &amp; Jerry", document_title("Tom &amp; Jerry".html_safe)
+  end
+
   test "document_title has no count without unread notifications" do
     self.current_user = create :user
     create :notification, user: current_user, status: :read

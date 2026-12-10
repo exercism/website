@@ -19,6 +19,12 @@ describe('titleWithCount', () => {
     expect(titleWithCount('(3) Exercism', 0)).toBe('Exercism')
   })
 
+  test('has no count when the count is missing', () => {
+    expect(titleWithCount('(3) Exercism', undefined as unknown as number)).toBe(
+      'Exercism'
+    )
+  })
+
   test('shows 99+ for more than 99 unread notifications', () => {
     expect(titleWithCount('Exercism', 99)).toBe('(99) Exercism')
     expect(titleWithCount('Exercism', 100)).toBe('(99+) Exercism')

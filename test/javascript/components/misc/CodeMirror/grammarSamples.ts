@@ -702,6 +702,21 @@ greet name = do
 `,
   },
   {
+    slug: 'j',
+    language: 'j',
+    keyword: ['whi', 'while.'],
+    afterWord: ['x=. joinstr', 'joinstring'],
+    declared: ['gree', 'greeting'],
+    code: `NB. Greets someone
+greet=: monad define
+  greeting=. 'Hello, ' , y
+  if. 10 < # y do. greeting return. end.
+  ‸
+  'Hi'
+)
+`,
+  },
+  {
     slug: 'jq',
     language: 'jq',
     keyword: ['red', 'reduce'],

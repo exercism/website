@@ -186,6 +186,10 @@ const importLanguage = async (language: string): Promise<Extension> => {
       const { javascript } = await import('@codemirror/lang-javascript')
       return javascript()
     }
+    case 'j': {
+      const { j } = await import('@exercism/codemirror-lang-j')
+      return j()
+    }
     case 'jq': {
       const { jq } = await import('@exercism/codemirror-lang-jq')
       return jq()

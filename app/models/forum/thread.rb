@@ -48,7 +48,8 @@ class Forum::Thread < ApplicationRecord
   scope :listed, -> { not_deleted.where("NOT (#{unlisted_sql})") }
   # A deleted thread is in no list, for anyone.
   scope :not_deleted, -> { where(deleted_at: nil) }
-  scope :latest_first, -> { order(Arel.sql("pinned_at DESC NULLS LAST, last_posted_at DESC, id DESC")) }
+  scope :latest_first, -> { order(last_posted_at: :desc, id: :desc) }
+  scope :pinned_first, -> { order(Arel.sql("pinned_at DESC NULLS LAST")) }
   scope :top_first, -> { order(likes_count: :desc, posts_count: :desc, id: :desc) }
   scope :resolved, -> { where.not(resolution_post_id: nil) }
   scope :unresolved, -> { where(resolution_post_id: nil) }

@@ -9,6 +9,21 @@ class Forum::Thread::RetrieveTest < ActiveSupport::TestCase
     assert_equal [recent, old], Forum::Thread::Retrieve.().to_a
   end
 
+  test "a category lists its pinned threads first" do
+    category = Forum::Category.find(:support)
+    recent = create :forum_thread, category:, last_posted_at: 1.hour.ago
+    pinned = create :forum_thread, category:, last_posted_at: 2.days.ago, pinned_at: 3.days.ago
+
+    assert_equal [pinned, recent], Forum::Thread::Retrieve.(category:).to_a
+  end
+
+  test "all threads sorts a pinned thread like any other" do
+    recent = create :forum_thread, last_posted_at: 1.hour.ago
+    pinned = create :forum_thread, last_posted_at: 2.days.ago, pinned_at: 3.days.ago
+
+    assert_equal [recent, pinned], Forum::Thread::Retrieve.().to_a
+  end
+
   test "orders by likes for top" do
     few = create :forum_thread, likes_count: 1
     many = create :forum_thread, likes_count: 9

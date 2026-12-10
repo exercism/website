@@ -92,12 +92,13 @@ class Forum::ThreadTest < ActiveSupport::TestCase
     refute thread.resolution_markable_by?(nil)
   end
 
-  test "latest_first puts pinned threads first" do
+  test "pinned_first puts pinned threads first, and latest_first doesn't" do
     old = create :forum_thread, last_posted_at: 2.days.ago
     recent = create :forum_thread, last_posted_at: 1.hour.ago
     pinned = create :forum_thread, last_posted_at: 5.days.ago, pinned_at: 5.days.ago
 
-    assert_equal [pinned, recent, old], Forum::Thread.latest_first.to_a
+    assert_equal [pinned, recent, old], Forum::Thread.pinned_first.latest_first.to_a
+    assert_equal [recent, old, pinned], Forum::Thread.latest_first.to_a
   end
 
   test "visible_to? hides a thread waiting for Jev from everyone but its author and moderators" do

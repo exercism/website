@@ -262,14 +262,6 @@ class API::Forum::ThreadsControllerTest < API::BaseTestCase
     assert thread.closed?
   end
 
-  test "a pinned thread is first in the list" do
-    old = create :forum_thread, last_posted_at: 3.days.ago
-    newer = create :forum_thread, last_posted_at: 1.day.ago
-    old.update!(pinned_at: Time.current)
-
-    assert_equal [old, newer], Forum::Thread.where(id: [old.id, newer.id]).latest_first.to_a
-  end
-
   test "a moderator can still reply in a thread that is closed" do
     setup_user create(:user, roles: [:moderator])
     thread = create :forum_thread

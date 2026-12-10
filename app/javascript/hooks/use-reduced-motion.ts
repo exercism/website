@@ -1,17 +1,22 @@
 import { useEffect, useState } from 'react'
 
-const reducedMotionMedia = window.matchMedia('(prefers-reduced-motion: reduce)')
+const QUERY = '(prefers-reduced-motion: reduce)'
+
+// The server has no window, so a page rendered there starts with motion on
+// until the effect runs in the browser.
 export function useReducedMotion() {
   const [reducedMotion, setReducedMotion] = useState(
-    () => reducedMotionMedia.matches
+    () => typeof window !== 'undefined' && window.matchMedia(QUERY).matches
   )
 
   useEffect(() => {
+    const media = window.matchMedia(QUERY)
     const onChange = (e) => setReducedMotion(e.matches)
-    reducedMotionMedia.addEventListener('change', onChange)
+    setReducedMotion(media.matches)
+    media.addEventListener('change', onChange)
 
     return () => {
-      reducedMotionMedia.removeEventListener('change', onChange)
+      media.removeEventListener('change', onChange)
     }
   }, [])
 

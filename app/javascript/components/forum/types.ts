@@ -7,9 +7,9 @@ import type { PageMeta } from '@/inertia/PageHead'
 export interface ForumUser {
   handle: string
   avatarUrl: string
-  flair: Flair | null
-  // Formatted for display, such as "1.2k".
-  reputation: string
+  // Every flair the user has, in the order to show them.
+  flairs: Flair[]
+  reputation: number
   // The user's public profile, or null if they haven't made one.
   profileUrl: string | null
 }

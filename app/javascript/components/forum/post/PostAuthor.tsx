@@ -1,6 +1,5 @@
 import React from 'react'
-import { AvatarWithFlair } from '@/components/user-identity/UserAvatar'
-import { isStaff } from '@/components/forum/common/RoleTag'
+import { Avatar } from '@/components/common/Avatar'
 import type { ForumUser } from '@/components/forum/types'
 import styles from './PostAuthor.module.css'
 
@@ -8,13 +7,9 @@ import styles from './PostAuthor.module.css'
 // Users without a public profile have no page to link to.
 
 export function AuthorAvatar({ author }: { author: ForumUser }) {
-  // Staff have a tag beside their name in place of the flair.
-  const avatar = (
-    <AvatarWithFlair
-      src={author.avatarUrl}
-      flair={isStaff(author) ? null : author.flair}
-    />
-  )
+  // The flairs are in the chip beside the name (UserCredentials), so the
+  // avatar has none.
+  const avatar = <Avatar src={author.avatarUrl} />
   if (!author.profileUrl) {
     return <span className={styles.avatar}>{avatar}</span>
   }

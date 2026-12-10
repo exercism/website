@@ -194,6 +194,10 @@ class User < ApplicationRecord
     after_confirmation if confirmed?
   end
 
+  # These are checked many times on a page, such as once for each forum
+  # category, and method_missing would raise and rescue a NameError each time.
+  delegate(*User::Roles.instance_methods, :bootcamp_attendee?, :bootcamp_mentor?, to: :data)
+
   # If we don't know about this record, maybe the
   # user's data record has it instead?
   def method_missing(name, *args)

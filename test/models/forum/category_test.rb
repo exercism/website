@@ -83,6 +83,17 @@ class Forum::CategoryTest < ActiveSupport::TestCase
     assert_equal Forum::Category.all, Forum::Category.visible_to(create(:user, roles: [:admin]))
   end
 
+  test "visible_to works out the user's audiences once" do
+    user = create :user
+    Forum.expects(:audiences).with(user).once.returns(%i[everyone moderators])
+
+    visible = Forum::Category.visible_to(user).map(&:key)
+
+    assert_includes visible, "building_moderators"
+    refute_includes visible, "building_maintainer_admins"
+    refute_includes visible, "bootcamp"
+  end
+
   test "threads_count counts the category's own threads" do
     create :forum_thread, category: Forum::Category.find(:support)
     create :forum_thread, category: Forum::Category.find(:support_translation)

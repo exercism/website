@@ -24,6 +24,21 @@ class UserTest < ActiveSupport::TestCase
     end
   end
 
+  test "role and bootcamp checks reach the data record without raising" do
+    user = create :user, roles: [:moderator]
+    user.data.update!(bootcamp_mentor: true)
+    raised = []
+
+    TracePoint.new(:raise) { |tp| raised << tp.raised_exception }.enable do
+      assert user.moderator?
+      refute user.maintainer_admin?
+      assert user.bootcamp_mentor?
+      refute user.bootcamp_attendee?
+    end
+
+    assert_empty raised
+  end
+
   test "creates data" do
     user = create :user
     assert user.data

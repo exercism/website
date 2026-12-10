@@ -355,8 +355,8 @@ export async function fetchTrackExercises(
   return exercises
 }
 
-// A thread can only be deleted by its author, until someone else replies.
-// Deleting the opening post is the same thing.
+// Moderators can delete any thread, and authors can delete theirs until it
+// has a reply. The thread comes back as it was, to link to its category.
 export function deleteThread(threadId: number): Promise<{
   thread: ForumThread
 }> {
@@ -388,12 +388,17 @@ export function updatePost(
   return write('PATCH', `/posts/${postId}`, { contentMarkdown })
 }
 
-// The post comes back as the placeholder that the thread page shows. This is
-// for replies. The opening post is deleted with deleteThread.
-export function deletePost(postId: number): Promise<{
-  post: ForumPost
+// A deleted reply is removed, so post is null. If its author deletes the
+// opening post after someone has replied, the post comes back as the
+// placeholder that the thread page shows. Otherwise deleting the opening post
+// deletes the thread, and thread is the thread as it was.
+export interface DeletePostResult {
+  post: ForumPost | null
   thread: ForumThread
-}> {
+  isThreadDeleted: boolean
+}
+
+export function deletePost(postId: number): Promise<DeletePostResult> {
   return write('DELETE', `/posts/${postId}`)
 }
 

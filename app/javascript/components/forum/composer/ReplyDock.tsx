@@ -12,6 +12,9 @@ import {
 import { useDragResize } from '@/hooks/forum/use-drag-resize'
 import { useAppTranslation } from '@/i18n/useAppTranslation'
 import { LoadingSpinner } from '../common/LoadingSpinner'
+import { PostDialog } from '../common/PostDialog'
+import { TrashLinesIcon } from '../icons'
+import deleteStyles from '../post/DeletePostModal.module.css'
 import { Composer } from './Composer'
 import type { ComposerTarget } from './composer-target'
 import styles from './ReplyDock.module.css'
@@ -32,6 +35,7 @@ export function ReplyDock() {
   const quote = useReplyDock((state) => state.quote)
   const close = useReplyDock((state) => state.close)
   const hasUnsavedEdit = useReplyDock((state) => state.hasUnsavedEdit)
+  const pendingDiscard = useReplyDock((state) => state.pendingDiscard)
   const [height, setHeight] = useState<number | null>(null)
 
   useEffect(() => {
@@ -113,7 +117,7 @@ export function ReplyDock() {
               draft={draft}
               quote={quote}
               variant="docked"
-              onClose={() => confirmLosingEdit() && close()}
+              onClose={() => confirmLosingEdit(close)}
               onUnsavedEdit={(hasUnsavedEdit) =>
                 useReplyDock.setState({ hasUnsavedEdit })
               }
@@ -122,6 +126,30 @@ export function ReplyDock() {
           )}
         </div>
       </section>
+      <PostDialog
+        open={pendingDiscard !== null}
+        icon={<TrashLinesIcon />}
+        tone="red"
+        title={t('discardEdit.title')}
+        description={t('discardEdit.description')}
+        onClose={() => useReplyDock.setState({ pendingDiscard: null })}
+        button={
+          <button
+            type="button"
+            className={`btn-s ${deleteStyles.delete}`}
+            onClick={() => {
+              const discard = pendingDiscard
+              useReplyDock.setState({
+                pendingDiscard: null,
+                hasUnsavedEdit: false,
+              })
+              discard?.()
+            }}
+          >
+            {t('discardEdit.button')}
+          </button>
+        }
+      />
     </>
   )
 }

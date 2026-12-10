@@ -27,11 +27,11 @@ class Forum::Thread::UpdateReadingTest < ActiveSupport::TestCase
     assert_equal 2, Forum::Thread::UpdateReading.(thread, create(:user), 99).last_read_post_number
   end
 
-  test "clamps to the last post number, counting deleted posts" do
-    thread = thread_with_posts(3)
-    thread.posts.last.update!(deleted_at: Time.current)
+  test "clamps to the last post number, with gaps" do
+    thread = thread_with_posts(2)
+    create(:forum_post, thread:, number: 5)
 
-    assert_equal 3, Forum::Thread::UpdateReading.(thread, create(:user), 99).last_read_post_number
+    assert_equal 5, Forum::Thread::UpdateReading.(thread, create(:user), 99).last_read_post_number
   end
 
   private

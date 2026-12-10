@@ -97,15 +97,3 @@ test('shows a general message when the answer has none', async () => {
     'That did not work. Please try again.'
   )
 })
-
-test('does nothing if the moderator cancels the confirmation', async () => {
-  jest.spyOn(window, 'confirm').mockReturnValue(false)
-
-  const worked = await run('/api/v2/moderation/users/bob/disable', {
-    confirm: 'Disable bob?',
-  })
-
-  expect(worked).toBe(false)
-  expect(window.confirm).toHaveBeenCalledWith('Disable bob?')
-  expect(mockedFetchJSON).not.toHaveBeenCalled()
-})

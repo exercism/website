@@ -40,6 +40,10 @@ module Moderatable
   HIDDEN = :hidden
 
   included do
+    # Who is making a moderation decision, for the record's own follow-up
+    # work. Moderation::UpdateContentStatus sets it.
+    attr_accessor :moderation_actor
+
     enum :moderation_status, MODERATION_STATUSES, prefix: :moderation
 
     class_attribute :moderation_author_column, default: :user_id
@@ -47,7 +51,8 @@ module Moderatable
     class_attribute :moderation_label, default: "Post"
     class_attribute :moderation_type
 
-    has_many :moderation_items, as: :subject, dependent: :destroy
+    has_many :moderation_items, as: :subject, dependent: nil
+    before_destroy :settle_moderation_items!
 
     # The records that this person may see. Their own records always show.
     # Records of users in purgatory show too, as pending, so they are not filtered out here.
@@ -78,6 +83,14 @@ module Moderatable
   # Moderation::UpdateContentStatus calls this after it changes the record's status, so
   # the model can update anything that depends on it.
   def moderation_status_changed! = nil
+
+  # What the moderation pages say rejecting the record will do, before a
+  # moderator confirms it.
+  def moderation_reject_consequence = "Only staff will see it."
+
+  # Called before the record is destroyed. A model can keep its items as the
+  # moderators' record, as Forum::Post does.
+  def settle_moderation_items! = moderation_items.destroy_all
 
   # What the record replies to, so the check can see the conversation. Most records reply to nothing.
   def moderation_replying_to = nil

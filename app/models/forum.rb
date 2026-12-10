@@ -1,7 +1,6 @@
 module Forum
   class ThreadLockedError < RuntimeError; end
   class PostNotInThreadError < RuntimeError; end
-  class ThreadDeletedError < RuntimeError; end
   class PostDeletedError < RuntimeError; end
   class PostPendingModerationError < RuntimeError; end
   class CategoryModeratorsOnlyError < RuntimeError; end

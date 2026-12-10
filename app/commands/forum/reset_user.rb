@@ -16,12 +16,10 @@ class Forum::ResetUser
   end
 
   private
-  # A deleted post's likes are already off its thread's likes_count (see
-  # Forum::Post::Delete), so only likes on posts that aren't deleted come off it.
   def remove_likes!
     ActiveRecord::Base.transaction do
       liked_posts = Forum::Post.where(id: likes.select(:post_id))
-      liked_posts.where(deleted_at: nil).group(:thread_id).count.each do |thread_id, count|
+      liked_posts.group(:thread_id).count.each do |thread_id, count|
         Forum::Thread.where(id: thread_id).update_all(["likes_count = GREATEST(likes_count - ?, 0)", count])
       end
       liked_posts.where("likes_count > 0").update_all("likes_count = likes_count - 1")

@@ -2,8 +2,6 @@
 # what the report does (see Moderation::ReportContent).
 class API::Forum::Posts::ReportsController < API::Forum::BaseController
   before_action :use_post!
-  # Nobody can report what was deleted.
-  before_action -> { render_404(:forum_post_not_found) if @post.deleted? || @post.thread.deleted? }
 
   # The post comes back as the reporter now sees it. If the report flagged it,
   # or put its author in purgatory, it is pending moderation.

@@ -35,10 +35,4 @@ class API::Forum::Threads::ViewsControllerTest < API::BaseTestCase
 
     assert_response :not_found
   end
-
-  test "404s for a deleted thread" do
-    post api_forum_thread_views_path(create(:forum_thread, deleted_at: Time.current))
-
-    assert_response :not_found
-  end
 end

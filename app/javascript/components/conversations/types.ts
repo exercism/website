@@ -81,7 +81,7 @@ export type ConversationsCopy = {
   delete: string
   save: string
   cancel: string
-  confirmDelete: string
+  deleteMessage: { title: string; description: string; button: string }
   replyLabel: string
   replyPlaceholder: string
   send: string

@@ -41,7 +41,10 @@ en:
       delete: "Delete"
       save: "Save"
       cancel: "Cancel"
-      confirm_delete: "Delete this message for everyone in the conversation?"
+      delete_message:
+        title: "Delete this message?"
+        description: "It will be deleted for everyone in the conversation. This can't be undone."
+        button: "Delete message"
       reply_label: "Your reply"
       reply_placeholder: "Write a reply. You can use Markdown."
       send: "Send"

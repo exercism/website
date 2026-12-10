@@ -78,26 +78,21 @@ class Forum::Post::CreateTest < ActiveSupport::TestCase
     assert post.persisted?
   end
 
-  test "numbers the post after a deleted one" do
+  test "leaves the gap where a post was deleted" do
     thread = create :forum_thread
     create(:forum_post, thread:)
     Forum::Post::Delete.(create(:forum_post, thread:))
+    create(:forum_post, thread:, number: 3)
 
     post = Forum::Post::Create.(thread.reload, create(:user), "A reply")
 
-    assert_equal 3, post.number
-    assert_equal 2, thread.reload.posts_count
+    assert_equal 4, post.number
+    assert_equal [1, 3, 4], thread.posts.pluck(:number)
   end
 
-  test "rejects replies to deleted threads" do
-    thread = create :forum_thread, deleted_at: Time.current
-
-    assert_raises(Forum::ThreadDeletedError) { Forum::Post::Create.(thread, thread.user, "Hi") }
-  end
-
-  test "rejects a reply to a deleted post" do
+  test "rejects a reply to a deleted opening post" do
     thread = create :forum_thread
-    deleted = create :forum_post, thread:, deleted_at: Time.current
+    deleted = create :forum_post, thread:, number: 1, deleted_at: Time.current
 
     assert_raises(Forum::PostDeletedError) { Forum::Post::Create.(thread, create(:user), "Hi", reply_to_post: deleted) }
   end

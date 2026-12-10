@@ -32,6 +32,8 @@ export type PostToCheck = {
   postedAt: string
   content: string | null
   flaggedAt: string
+  // What rejecting will do, which Reject's confirmation says.
+  rejectConsequence: string
   author: { handle: string; avatarUrl: string; links: { profile: string } }
   reasons: ReviewItem[]
   links: {

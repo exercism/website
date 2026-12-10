@@ -7,12 +7,19 @@
 # the thread by its id and each post by its Discourse id, rewrites them, and
 # removes imported posts that are no longer in the topic. Everything happens
 # in one transaction, so a topic is either imported whole or not at all.
+#
+# Deleted content isn't imported, as deleting on our forum removes it. A
+# deleted or unlisted topic is left out, and removed if an earlier run imported
+# it. A deleted reply is left out. A deleted opening post of a topic that is
+# still there keeps its place with no content, as when its author deletes it
+# here (see Forum::Post::Delete).
 class Forum::DiscourseImport::ImportTopic
   include Mandate
 
   initialize_with :topic, :posts, :revisions, :likes, :answer, :destination, :users, :uploads, polls: {}
 
   def call
+    return remove_imported_thread! if topic_deleted?
     return if first_post.nil?
 
     ActiveRecord::Base.transaction do
@@ -43,7 +50,6 @@ class Forum::DiscourseImport::ImportTopic
       views_count: topic[:views].to_i,
       pinned_at:,
       locked_at:,
-      deleted_at: thread_deleted_at,
       last_posted_at: topic[:created_at],
       # Old topics get their reputation from the scores the import is given
       # (see ImportReputation), so the hourly job never scores them.
@@ -57,8 +63,8 @@ class Forum::DiscourseImport::ImportTopic
     thread
   end
 
-  # Posts that Discourse moved to another topic, or deleted for good. Posts
-  # written on our forum (with no Discourse id) are left alone.
+  # Posts that Discourse moved to another topic or deleted. Posts written on our
+  # forum (with no Discourse id) are left alone.
   def remove_stale_posts!(thread)
     stale = thread.posts.where.not(discourse_id: nil).where.not(discourse_id: kept_posts.pluck(:id))
     return unless stale.exists?
@@ -70,13 +76,14 @@ class Forum::DiscourseImport::ImportTopic
 
   def save_post!(thread, source)
     post = Forum::Post.find_or_initialize_by(discourse_id: source[:id])
-    history = revision_rows(source)
+    deleted = deleted?(source)
+    history = deleted ? [] : revision_rows(source)
     post.assign_attributes(
       thread:,
       user_id: users[source[:user_id]],
       number: source[:post_number],
-      content_markdown: convert(source[:raw], polls.fetch(source[:id], [])),
-      deleted_at: post_deleted_at(source),
+      content_markdown: deleted ? "" : convert(source[:raw], polls.fetch(source[:id], [])),
+      deleted_at: deleted ? deleted_at(source) : nil,
       edited_at: history.last&.fetch(:created_at),
       revisions_count: history.size,
       created_at: source[:created_at],
@@ -89,7 +96,7 @@ class Forum::DiscourseImport::ImportTopic
     # The post's references count the images in its revisions, which are
     # written after the post is saved.
     post.update_uploaded_image_references
-    replace_likes!(post, source)
+    replace_likes!(post, deleted ? [] : likes.fetch(source[:id], []))
     post
   end
 
@@ -129,9 +136,9 @@ class Forum::DiscourseImport::ImportTopic
 
   # Likes by people who are now the ghost user are dropped, because one user
   # can like a post only once.
-  def replace_likes!(post, source)
+  def replace_likes!(post, post_likes)
     post.likes.delete_all
-    rows = likes.fetch(source[:id], []).
+    rows = post_likes.
       reject { |like| users.ghost?(like[:user_id]) }.
       uniq { |like| users[like[:user_id]] }.
       map { |like| { post_id: post.id, user_id: users[like[:user_id]], created_at: like[:created_at], updated_at: like[:created_at] } }
@@ -149,12 +156,16 @@ class Forum::DiscourseImport::ImportTopic
   end
 
   # The counts and the latest post are worked out here, from the posts that
-  # aren't deleted, as Forum::Post::Delete keeps them.
+  # aren't deleted, as Forum::Thread::UpdateCounts works them out.
   def finish_thread!(thread, imported)
     shown = imported.reject(&:deleted?)
     last = shown.max_by(&:number) || imported.min_by(&:number)
     thread.update_columns(
-      posts_count: shown.size,
+      # A deleted opening post still counts, as Forum::Thread::UpdateCounts counts it.
+      posts_count: imported.size,
+      # Discourse numbered its deleted posts and small actions too, so none of
+      # their numbers is given out again.
+      last_post_number: [thread.last_post_number, *posts.pluck(:post_number)].max,
       likes_count: shown.sum(&:likes_count),
       last_posted_at: last.created_at,
       last_post_user_id: last.user_id,
@@ -163,13 +174,12 @@ class Forum::DiscourseImport::ImportTopic
     )
   end
 
-  # The opening post can't be the answer, and neither can a deleted post,
-  # as with Forum::Thread::MarkResolution.
+  # The opening post can't be the answer, as with Forum::Thread::MarkResolution.
   def resolution(imported)
     return if answer.nil?
 
     post = imported.find { |candidate| candidate.discourse_id == answer[:post_id] }
-    post if post && post.number != 1 && !post.deleted?
+    post if post && post.number != 1
   end
 
   # An old revision's polls aren't kept, so its polls show their options only.
@@ -193,20 +203,21 @@ class Forum::DiscourseImport::ImportTopic
     action ? action[:created_at] : topic[:updated_at]
   end
 
-  def thread_deleted_at
-    return topic[:deleted_at] if topic[:deleted_at]
+  def topic_deleted? = topic[:deleted_at].present? || (!topic[:visible] && Forum::DiscourseImport::LEAVE_OUT_UNLISTED)
 
-    topic[:updated_at] if !topic[:visible] && Forum::DiscourseImport::IMPORT_UNLISTED_AS_DELETED
+  # An earlier run imported the topic before Discourse deleted it. A thread
+  # written on our forum with this id is left alone.
+  def remove_imported_thread!
+    thread = Forum::Thread.find_by(id: topic[:id], discourse_id: topic[:id])
+    Forum::Thread::Delete.(thread) if thread
+    nil
   end
 
   # A post hidden after flags, or deleted by its author (which Discourse
-  # shows as "post deleted by author"), is deleted here.
-  def post_deleted_at(source)
-    return source[:deleted_at] if source[:deleted_at]
-    return source[:hidden_at] || source[:updated_at] if source[:hidden]
+  # shows as "post deleted by author"), counts as deleted.
+  def deleted?(source) = source[:deleted_at].present? || source[:hidden] || source[:user_deleted]
 
-    source[:updated_at] if source[:user_deleted]
-  end
+  def deleted_at(source) = source[:deleted_at] || source[:hidden_at] || source[:updated_at]
 
   def moderation_attributes
     return {} unless Forum::Post.column_names.include?("moderation_status")
@@ -214,9 +225,13 @@ class Forum::DiscourseImport::ImportTopic
     { moderation_status: Forum::DiscourseImport::POST_MODERATION_STATUS }
   end
 
+  # Only the opening post is kept when it is deleted.
   memoize
   def kept_posts
-    posts.select { |post| post[:post_type] == Forum::DiscourseImport::REGULAR_POST_TYPE && post[:raw].present? }
+    posts.select do |post|
+      post[:post_type] == Forum::DiscourseImport::REGULAR_POST_TYPE && post[:raw].present? &&
+        (post[:post_number] == 1 || !deleted?(post))
+    end
   end
 
   memoize

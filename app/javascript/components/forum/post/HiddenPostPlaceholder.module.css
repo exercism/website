@@ -38,6 +38,16 @@
     }
 }
 
+/* The message, with Delete thread at the end when there is one. */
+.row {
+    align-self: center;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
+
 .placeholderText {
     align-self: center;
     font-size: 15px;

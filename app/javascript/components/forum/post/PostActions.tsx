@@ -16,7 +16,7 @@ import { PencilIcon, ReplyIcon, SquareTickIcon } from '../icons'
 import { ReplyLink } from './ReplyLink'
 import { ActionTip } from '../common/ActionTip'
 import { CopyLinkButton } from './CopyLinkButton'
-import { DeletePostButton, LockedDeleteButton } from './DeletePostButton'
+import { DeletePostButton } from './DeletePostButton'
 import { FlagButton } from './FlagButton'
 import { LikeButton } from './LikeButton'
 import styles from './PostActions.module.css'
@@ -48,26 +48,15 @@ export function PostActions({
     !isOpeningPost &&
     // The answer's own tag unmarks it.
     !post.isResolution &&
-    !post.isDeleted &&
-    !thread.isDeleted &&
     !isModerated
   // Signed-out visitors see the button, and it takes them to sign in. Nobody can
-  // flag their own post, or a post in a deleted thread.
+  // flag their own post.
   const viewer = useViewer()
   const isOwnPost =
     viewer !== null &&
     post.author?.handle.toLowerCase() === viewer.handle.toLowerCase()
-  const canFlag =
-    !isOwnPost &&
-    !thread.isDeleted &&
-    !isModerated &&
-    (viewerState?.canReport ?? true)
-  const canReply =
-    canReplyTo(thread, viewerState) && !post.isDeleted && !isModerated
-  // An author can't delete their thread once others have replied, as deleting
-  // the opening post deletes the thread. The bin stays, greyed out, to say so.
-  const deleteLocked =
-    !canDelete && isOwnPost && post.number === 1 && !thread.isDeleted
+  const canFlag = !isOwnPost && !isModerated && (viewerState?.canReport ?? true)
+  const canReply = canReplyTo(thread, viewerState) && !isModerated
 
   return (
     <div className={styles.actions}>
@@ -108,25 +97,24 @@ export function PostActions({
           </button>
         </ActionTip>
       )}
-      {canDelete && <DeletePostButton post={post} thread={thread} />}
-      {deleteLocked && <LockedDeleteButton />}
-      {!post.isDeleted && (
-        <>
-          {canFlag && (
-            <FlagButton
-              post={post}
-              isReported={
-                viewerState?.reportedPostIds.includes(post.id) ?? false
-              }
-            />
-          )}
-          <CopyLinkButton post={post} thread={thread} />
-        </>
+      {canDelete && (
+        <DeletePostButton
+          post={post}
+          thread={thread}
+          deletesThread={viewerState?.deletingOpeningPostDeletesThread ?? true}
+        />
       )}
+      {canFlag && (
+        <FlagButton
+          post={post}
+          isReported={viewerState?.reportedPostIds.includes(post.id) ?? false}
+        />
+      )}
+      <CopyLinkButton post={post} thread={thread} />
       <LikeButton
         post={post}
         isLiked={viewerState?.likedPostIds.includes(post.id) ?? false}
-        countOnly={thread.isDeleted || isModerated}
+        countOnly={isModerated}
       />
       {canReply && (
         <ReplyLink

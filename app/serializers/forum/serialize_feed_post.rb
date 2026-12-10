@@ -1,6 +1,5 @@
 # A post with the thread it belongs to, for the JSON feeds that list posts from
-# many threads: the posts feed and search. Deleted posts are placeholders for
-# everyone but moderators (see Forum::SerializePost).
+# many threads: the posts feed and search.
 class Forum::SerializeFeedPost
   include Mandate
 
@@ -24,7 +23,6 @@ class Forum::SerializeFeedPost
       exercise_icon_url: thread.exercise&.icon_url,
       is_locked: thread.locked?,
       is_pinned: thread.pinned?,
-      is_deleted: thread.deleted?,
       url: Exercism::Routes.forum_thread_url(thread.slug, thread)
     }
   end

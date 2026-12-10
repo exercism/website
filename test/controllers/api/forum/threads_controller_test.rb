@@ -327,17 +327,7 @@ class API::Forum::ThreadsControllerTest < API::BaseTestCase
     refute_equal category, thread.reload.category
   end
 
-  test "update can't change a deleted thread" do
-    setup_user create(:user, roles: [:moderator])
-    thread = create :forum_thread, deleted_at: Time.current
-
-    patch api_forum_thread_path(thread), params: { category_id: "programming" }, headers: @headers, as: :json
-
-    assert_response :forbidden
-    assert_equal "forum_thread_deleted", response.parsed_body.dig("error", "type")
-  end
-
-  test "the author can delete their thread" do
+  test "the author can delete their thread while it has no replies" do
     setup_user
     thread = create :forum_thread, user: @current_user
     create(:forum_post, thread:, user: @current_user)
@@ -345,9 +335,20 @@ class API::Forum::ThreadsControllerTest < API::BaseTestCase
     delete api_forum_thread_path(thread), headers: @headers, as: :json
 
     assert_response :ok
-    assert thread.reload.deleted?
-    assert response.parsed_body.dig("thread", "is_deleted")
+    refute Forum::Thread.exists?(thread.id)
     assert_equal thread.category.path_slug, response.parsed_body.dig("thread", "category", "path")
+  end
+
+  test "the author can delete their thread with their own replies" do
+    setup_user
+    thread = create :forum_thread, user: @current_user
+    create(:forum_post, thread:, user: @current_user)
+    create(:forum_post, thread:, user: @current_user)
+
+    delete api_forum_thread_path(thread), headers: @headers, as: :json
+
+    assert_response :ok
+    refute Forum::Thread.exists?(thread.id)
   end
 
   test "the author can't delete a thread once someone else has replied" do
@@ -360,7 +361,7 @@ class API::Forum::ThreadsControllerTest < API::BaseTestCase
 
     assert_response :forbidden
     assert_equal "forum_thread_has_replies", response.parsed_body.dig("error", "type")
-    refute thread.reload.deleted?
+    assert Forum::Thread.exists?(thread.id)
   end
 
   test "other users can't delete a thread" do
@@ -372,18 +373,20 @@ class API::Forum::ThreadsControllerTest < API::BaseTestCase
 
     assert_response :forbidden
     assert_equal "forum_thread_not_deletable", response.parsed_body.dig("error", "type")
-    refute thread.reload.deleted?
+    assert Forum::Thread.exists?(thread.id)
   end
 
-  test "moderators can delete someone else's thread" do
+  test "moderators can delete someone else's thread, with its replies" do
     setup_user create(:user, roles: [:moderator])
     thread = create :forum_thread
     create(:forum_post, thread:, user: thread.user)
+    create(:forum_post, thread:)
 
     delete api_forum_thread_path(thread), headers: @headers, as: :json
 
     assert_response :ok
-    assert thread.reload.deleted?
+    refute Forum::Thread.exists?(thread.id)
+    assert_equal 0, Forum::Post.count
   end
 
   test "delete 404s for a thread in the moderators' category" do
@@ -393,16 +396,7 @@ class API::Forum::ThreadsControllerTest < API::BaseTestCase
     delete api_forum_thread_path(thread), headers: @headers, as: :json
 
     assert_response :not_found
-    refute thread.reload.deleted?
-  end
-
-  test "delete 404s for a deleted thread, even to its author" do
-    setup_user
-    thread = create :forum_thread, user: @current_user, deleted_at: Time.current
-
-    delete api_forum_thread_path(thread), headers: @headers, as: :json
-
-    assert_response :not_found
+    assert Forum::Thread.exists?(thread.id)
   end
 
   test "delete is limited to 10 a minute" do
@@ -413,7 +407,7 @@ class API::Forum::ThreadsControllerTest < API::BaseTestCase
     delete api_forum_thread_path(thread), headers: @headers, as: :json
 
     assert_response :too_many_requests
-    refute thread.reload.deleted?
+    assert Forum::Thread.exists?(thread.id)
   end
 
   guard_incorrect_token! :api_forum_thread_path, args: 1
@@ -448,30 +442,20 @@ class API::Forum::ThreadsControllerTest < API::BaseTestCase
   test "show is a 404 for a thread normal users can't see" do
     setup_user
     staff = create :forum_thread, category: Forum::Category.find(:building_moderators)
-    deleted = create :forum_thread, deleted_at: Time.current
 
-    [staff, deleted].each do |thread|
-      get api_forum_thread_path(thread), headers: @headers, as: :json
+    get api_forum_thread_path(staff), headers: @headers, as: :json
 
-      assert_response :not_found
-      assert_equal "forum_thread_not_found", response.parsed_body.dig("error", "type")
-    end
+    assert_response :not_found
+    assert_equal "forum_thread_not_found", response.parsed_body.dig("error", "type")
   end
 
-  test "show gives moderators thread in the moderators' categorys, deleted threads and deleted posts" do
+  test "show gives moderators threads in the moderators' category" do
     setup_user create(:user, roles: [:moderator])
     staff = create :forum_thread, category: Forum::Category.find(:building_moderators)
     create :forum_post, thread: staff
-    deleted = create :forum_thread, deleted_at: Time.current
-    create :forum_post, thread: deleted, content_markdown: "Gone", deleted_at: Time.current
 
     get api_forum_thread_path(staff), headers: @headers, as: :json
     assert_response :ok
-
-    get api_forum_thread_path(deleted), headers: @headers, as: :json
-    assert_response :ok
-    assert_equal(["Gone"], response.parsed_body["posts"].map { |p| p["content_markdown"] })
-    assert response.parsed_body.dig("thread", "is_deleted")
   end
 
   test "show needs no onboarding" do

@@ -75,7 +75,7 @@ class API::Forum::SearchControllerTest < API::BaseTestCase
     assert_response :not_found
   end
 
-  test "never searches deleted threads, even for moderators" do
+  test "never finds deleted threads, even for moderators" do
     setup_user create(:user, roles: [:moderator])
     Forum::Thread::Delete.(@older)
 

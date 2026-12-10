@@ -18,6 +18,7 @@ class Moderation::SerializePostsToCheck
       posted_at: record.created_at.iso8601,
       content: item.content_snapshot,
       flagged_at: item.created_at.iso8601,
+      reject_consequence: record.moderation_reject_consequence,
       author: {
         handle: item.user.handle,
         avatar_url: item.user.avatar_url,

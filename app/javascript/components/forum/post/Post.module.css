@@ -179,38 +179,6 @@
     }
 }
 
-/* Deleted post, which only moderators see */
-
-/* A light grey card, faded apart from the band that says why. */
-.deleted {
-    background: color-mix(
-        in srgb,
-        var(--textColor6) 5%,
-        var(--backgroundColorA)
-    );
-
-    .body {
-        opacity: 0.6;
-    }
-
-    /* Its links still work, and look the same on hover. The quotes and Copy
-       buttons in its text have their own hover styles, so they are only to
-       look at. PostAuthor.module.css fades the avatar and keeps the name's
-       colour. */
-    .replyTo:hover {
-        color: var(--textColor6) !important;
-    }
-
-    :global(a.mention):hover {
-        text-decoration: none !important;
-    }
-
-    [data-quote-post],
-    [class*="codeCopy"] {
-        pointer-events: none;
-    }
-}
-
 /* Body, from the header to the footer */
 
 /* Why others don't see the post as normal: a band across the top of the
@@ -269,15 +237,6 @@
    the band is faded, so it doesn't look published. */
 .faded > :not(.moderationNote) {
     opacity: 0.5;
-}
-
-/* A deleted post's band is amber, as the other bands about posts others
-   can't see are. */
-.deletedBand {
-    --note-color: var(--forum-amber);
-    --note-text: var(--forum-amber-text, var(--forum-amber));
-
-    font-weight: 600;
 }
 
 .needsAction {

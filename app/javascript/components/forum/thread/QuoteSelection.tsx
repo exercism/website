@@ -137,12 +137,7 @@ function readSelection(): Selection | null {
   const range = selection.getRangeAt(0)
   const startPost = closestPost(range.startContainer)
   const endPost = closestPost(range.endContainer)
-  if (
-    !startPost ||
-    startPost !== endPost ||
-    startPost.dataset.postDeleted ||
-    startPost.dataset.postModerated
-  ) {
+  if (!startPost || startPost !== endPost || startPost.dataset.postModerated) {
     return null
   }
   const rect = range.getBoundingClientRect()

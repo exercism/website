@@ -1,6 +1,5 @@
 # One page of a thread's posts, in order, as listed for the user (see
-# Forum::Post.listed_for). Deleted replies are included, and show as
-# placeholders. With post_number, it returns the page that holds that post,
+# Forum::Post.listed_for). With post_number, it returns the page that holds that post,
 # or the last page if the number is past the thread's last post.
 class Forum::Post::RetrieveForThread
   include Mandate
@@ -8,7 +7,7 @@ class Forum::Post::RetrieveForThread
   initialize_with :thread, user: nil, page: nil, post_number: nil, per: Forum::Post::PER_PAGE
 
   def call
-    posts.includes(:reply_to_post, user: :profile).page(page_number).per(per)
+    posts.includes({ reply_to_post: :user }, user: :profile).page(page_number).per(per)
   end
 
   private

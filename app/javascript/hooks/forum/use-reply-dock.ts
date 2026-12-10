@@ -1,6 +1,5 @@
 import { router } from '@inertiajs/react'
 import { create } from 'zustand'
-import i18n from '@/i18n/i18n'
 import type {
   ForumDraft,
   ForumThreadRef,
@@ -30,6 +29,9 @@ interface ReplyDockStore {
   quote: DockQuote | null
   // Whether the post being edited has changes that closing would lose.
   hasUnsavedEdit: boolean
+  // What to do once the user agrees to lose those changes. ReplyDock asks
+  // while it is set.
+  pendingDiscard: (() => void) | null
   close: () => void
 }
 
@@ -43,8 +45,15 @@ export const useReplyDock = create<ReplyDockStore>()((set) => ({
   draft: undefined,
   quote: null,
   hasUnsavedEdit: false,
+  pendingDiscard: null,
   close: () =>
-    set({ target: null, draft: undefined, quote: null, hasUnsavedEdit: false }),
+    set({
+      target: null,
+      draft: undefined,
+      quote: null,
+      hasUnsavedEdit: false,
+      pendingDiscard: null,
+    }),
 }))
 
 let nextQuoteId = 1
@@ -62,9 +71,19 @@ export function openReplyDock(
   }
   // A quote is added to a post that is being edited too.
   const keepsEdit = !!newQuote && current?.thread.id === target.thread.id
-  if (!keepsEdit && !confirmLosingEdit()) {
-    return
+  if (keepsEdit) {
+    showInDock(target, newQuote, true)
+  } else {
+    confirmLosingEdit(() => showInDock(target, newQuote, false))
   }
+}
+
+function showInDock(
+  target: ReplyDockTarget,
+  newQuote: Omit<DockQuote, 'id'> | undefined,
+  keepsEdit: boolean
+): void {
+  const { target: current } = useReplyDock.getState()
   const isSameThread =
     current?.thread.id === target.thread.id &&
     (keepsEdit || (!current.edit && !target.edit))
@@ -88,12 +107,14 @@ export function openReplyDock(
   }
 }
 
-// Asks before changes to a post are lost. True if there are none.
-export function confirmLosingEdit(): boolean {
-  return (
-    !useReplyDock.getState().hasUnsavedEdit ||
-    window.confirm(i18n.t('hooks/forum/use-reply-dock.ts:discardEdit'))
-  )
+// Does then straight away if the post being edited has no unsaved changes.
+// Otherwise ReplyDock asks first, and does it if the user agrees.
+export function confirmLosingEdit(then: () => void): void {
+  if (useReplyDock.getState().hasUnsavedEdit) {
+    useReplyDock.setState({ pendingDiscard: then })
+  } else {
+    then()
+  }
 }
 
 // The dock only opens from the thread's own page, which has the draft as an

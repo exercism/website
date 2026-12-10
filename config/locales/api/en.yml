@@ -24,7 +24,6 @@ en:
       forum_preview_too_long: "This post is too long to preview."
       forum_resolution_not_markable: "Only the thread's author or a moderator can mark a resolution."
       forum_thread_locked: "This thread is locked, so it can't take new replies."
-      forum_thread_deleted: "This thread has been deleted."
       forum_thread_has_replies: "You can't delete this thread, because other people have replied to it."
       forum_thread_not_deletable: "You can only delete your own threads."
       forum_thread_not_found: "This thread could not be found"

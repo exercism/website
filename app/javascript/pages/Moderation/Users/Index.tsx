@@ -4,6 +4,10 @@ import { PageHead, type PageMeta } from '@/inertia/PageHead'
 import { ModerationLayout } from '@/components/moderation/ModerationLayout'
 import { LocalTime } from '@/inertia/BrowserOnly'
 import { useModerationAction } from '@/hooks/moderation/use-moderation-action'
+import {
+  ConfirmDialog,
+  type Confirmation,
+} from '@/components/moderation/ConfirmDialog'
 import type {
   DisabledUser,
   ModerationAction,
@@ -88,13 +92,17 @@ function DisableUserForm({ url }: { url: string }): JSX.Element {
   const { isRunning, run } = useModerationAction()
   const [handle, setHandle] = useState('')
   const [reason, setReason] = useState('')
+  const [confirming, setConfirming] = useState(false)
 
   const handleSubmit = async (event: React.FormEvent) => {
     event.preventDefault()
 
+    setConfirming(true)
+  }
+
+  const disable = async () => {
     const isDisabled = await run(url, {
       body: { handle: handle.trim(), reason },
-      confirm: `Disable ${handle.trim()}?`,
     })
     if (!isDisabled) return
 
@@ -137,6 +145,21 @@ function DisableUserForm({ url }: { url: string }): JSX.Element {
           Disable
         </button>
       </form>
+      <ConfirmDialog
+        confirmation={
+          confirming
+            ? {
+                title: `Disable ${handle.trim()}?`,
+                description:
+                  "They won't be able to sign in, and everything they wrote will be hidden.",
+                confirmLabel: 'Disable',
+                tone: 'red',
+                onConfirm: disable,
+              }
+            : null
+        }
+        onClose={() => setConfirming(false)}
+      />
     </section>
   )
 }
@@ -151,45 +174,64 @@ function DisabledUsersTable({
   url: string
 }): JSX.Element {
   const { isRunning, run } = useModerationAction()
+  const [confirmation, setConfirmation] = useState<Confirmation | null>(null)
 
   return (
-    <table className="c-admin-table c-admin-restricted-users">
-      <thead>
-        <tr>
-          <SortHeader column="handle" title="Handle" sort={sort} url={url} />
-          <th>Name</th>
-          <SortHeader column="date" title="Last action" sort={sort} url={url} />
-          <th></th>
-        </tr>
-      </thead>
-      <tbody>
-        {users.map((user) => (
-          <tr key={user.handle}>
-            <td>
-              <a href={user.links.profile}>{user.handle}</a>
-            </td>
-            <td>{user.name}</td>
-            <td>
-              {user.latestActionAt ? (
-                <LocalTime dateTime={user.latestActionAt} format="date" />
-              ) : null}
-            </td>
-            <td className="actions">
-              <button
-                type="button"
-                className="btn-default btn-xs"
-                disabled={isRunning}
-                onClick={() =>
-                  run(user.links.enable, { confirm: `Enable ${user.handle}?` })
-                }
-              >
-                Enable
-              </button>
-            </td>
+    <>
+      <table className="c-admin-table c-admin-restricted-users">
+        <thead>
+          <tr>
+            <SortHeader column="handle" title="Handle" sort={sort} url={url} />
+            <th>Name</th>
+            <SortHeader
+              column="date"
+              title="Last action"
+              sort={sort}
+              url={url}
+            />
+            <th></th>
           </tr>
-        ))}
-      </tbody>
-    </table>
+        </thead>
+        <tbody>
+          {users.map((user) => (
+            <tr key={user.handle}>
+              <td>
+                <a href={user.links.profile}>{user.handle}</a>
+              </td>
+              <td>{user.name}</td>
+              <td>
+                {user.latestActionAt ? (
+                  <LocalTime dateTime={user.latestActionAt} format="date" />
+                ) : null}
+              </td>
+              <td className="actions">
+                <button
+                  type="button"
+                  className="btn-default btn-xs"
+                  disabled={isRunning}
+                  onClick={() =>
+                    setConfirmation({
+                      title: `Enable ${user.handle}?`,
+                      description:
+                        'They will be able to sign in again, and what they wrote will show again.',
+                      confirmLabel: 'Enable',
+                      tone: 'purple',
+                      onConfirm: () => run(user.links.enable),
+                    })
+                  }
+                >
+                  Enable
+                </button>
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <ConfirmDialog
+        confirmation={confirmation}
+        onClose={() => setConfirmation(null)}
+      />
+    </>
   )
 }
 

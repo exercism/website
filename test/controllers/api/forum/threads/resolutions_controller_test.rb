@@ -82,26 +82,6 @@ class API::Forum::Threads::ResolutionsControllerTest < API::BaseTestCase
     refute @thread.reload.resolved?
   end
 
-  test "a deleted post can't be marked as the resolution" do
-    setup_user(@author)
-    @reply.update!(deleted_at: Time.current)
-
-    patch api_forum_thread_resolution_path(@thread), params: { post_id: @reply.id }, headers: @headers, as: :json
-
-    assert_response :bad_request
-    refute @thread.reload.resolved?
-  end
-
-  test "a deleted thread can't be marked, even by staff" do
-    setup_user create(:user, roles: [:moderator])
-    @thread.update!(deleted_at: Time.current)
-
-    patch api_forum_thread_resolution_path(@thread), params: { post_id: @reply.id }, headers: @headers, as: :json
-
-    assert_response :forbidden
-    refute @thread.reload.resolved?
-  end
-
   test "a thread in the Moderators category is a 404 to everyone else" do
     setup_user(@author)
     @thread.update!(category: Forum::Category.find(:building_moderators))

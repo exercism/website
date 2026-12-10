@@ -8,9 +8,9 @@ export function isModeratedPost(post: Pick<ForumPost, 'moderation'>): boolean {
 }
 
 // A post that the viewer sees only as a message in its place: one pending
-// moderation, or a deleted one for everyone but moderators.
+// moderation, or a deleted one.
 export function isHiddenPost(
-  post: Pick<ForumPost, 'isDeleted' | 'isBeingChecked' | 'author'>
+  post: Pick<ForumPost, 'isDeleted' | 'isBeingChecked'>
 ): boolean {
-  return !!post.isBeingChecked || (post.isDeleted && !post.author)
+  return !!post.isBeingChecked || post.isDeleted
 }

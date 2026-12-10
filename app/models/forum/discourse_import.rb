@@ -78,8 +78,8 @@ module Forum::DiscourseImport
   POST_MODERATION_STATUS = :skipped
 
   # A Discourse topic hidden from the lists (unlisted, usually after flags) is
-  # imported as deleted, so only moderators see it.
-  IMPORT_UNLISTED_AS_DELETED = true
+  # left out, as deleted topics are.
+  LEAVE_OUT_UNLISTED = true
 
   # Discourse's own accounts. Its system user's posts become posts by our
   # system user. Everyone else without an Exercism account, and every

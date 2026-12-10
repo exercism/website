@@ -36,8 +36,8 @@ class Forum::Post::UpdateTest < ActiveSupport::TestCase
     assert_nil post.edited_at
   end
 
-  test "rejects a deleted post" do
-    post = create :forum_post, deleted_at: Time.current
+  test "rejects a deleted opening post" do
+    post = create :forum_post, number: 1, deleted_at: Time.current
 
     assert_raises(Forum::PostDeletedError) { Forum::Post::Update.(post, post.user, "New") }
   end

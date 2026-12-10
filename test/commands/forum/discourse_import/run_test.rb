@@ -41,15 +41,65 @@ class Forum::DiscourseImport::RunTest < ActiveSupport::TestCase
     assert_equal @ruby, thread.track
     assert_equal @alice, thread.user
     assert_equal 42, thread.views_count
-    assert_equal [1, 2, 4], thread.posts.map(&:number)
+    assert_equal [1, 2], thread.posts.map(&:number)
     assert_equal 2, thread.posts_count
     assert_equal @bob, thread.last_post_user
 
-    first, reply, deleted = thread.posts
+    first, reply = thread.posts
     assert_equal "<p>I am stuck on loops.</p>", first.content_html.strip
     assert_equal first, reply.reply_to_post
     assert_equal @bob, reply.user
-    assert deleted.deleted?
+  end
+
+  test "leaves out deleted and hidden replies" do
+    insert_discourse_topic!(id: 1, user_id: 1)
+    insert_discourse!(:posts, id: 2, topic_id: 1, post_number: 2, user_id: 2, raw: "Gone", deleted_at: 1.month.ago)
+    insert_discourse!(:posts, id: 3, topic_id: 1, post_number: 3, user_id: 2, raw: "Spam", hidden: true)
+    insert_discourse!(:posts, id: 4, topic_id: 1, post_number: 4, user_id: 2, raw: "(post deleted by author)",
+      user_deleted: true)
+    insert_discourse!(:posts, id: 5, topic_id: 1, post_number: 5, user_id: 2, raw: "Kept")
+    insert_discourse!(:posts, id: 6, topic_id: 1, post_number: 6, user_id: 2, raw: "Gone too", deleted_at: 1.day.ago)
+
+    run!
+
+    thread = Forum::Thread.find(1)
+    assert_equal [1, 5], thread.posts.map(&:number)
+    assert_equal 2, thread.posts_count
+    assert_equal 6, thread.last_post_number
+  end
+
+  test "keeps a deleted opening post's place with no content, as when its author deletes it here" do
+    insert_discourse!(:topics, id: 1, title: "Loops in Ruby", slug: "loops-in-ruby", user_id: 1, category_id: 10)
+    insert_discourse!(:posts, id: 101, topic_id: 1, post_number: 1, user_id: 1, raw: "(post deleted by author)",
+      user_deleted: true, updated_at: 1.month.ago)
+    insert_discourse!(:posts, id: 2, topic_id: 1, post_number: 2, user_id: 2, raw: "A reply")
+    insert_discourse!(:post_actions, post_id: 101, user_id: 2)
+
+    run!
+
+    first, reply = Forum::Thread.find(1).posts
+    assert first.deleted?
+    assert_equal "", first.content_markdown
+    assert_equal 0, first.likes_count
+    assert_equal "A reply", reply.content_markdown
+    # The deleted opening post still counts, so the thread shows one reply.
+    assert_equal 2, Forum::Thread.find(1).posts_count
+  end
+
+  test "leaves out deleted topics, and removes one that an earlier run imported" do
+    insert_discourse_topic!(id: 1, user_id: 1, deleted_at: 1.month.ago)
+    insert_discourse_topic!(id: 2, user_id: 1)
+
+    stats = run!
+
+    refute Forum::Thread.exists?(1)
+    assert_equal 1, stats[:left_out]
+
+    ActiveRecord::Base.connection.execute("UPDATE #{DISCOURSE_SCHEMA}.topics SET deleted_at = now(), updated_at = now() WHERE id = 2")
+    run!
+
+    refute Forum::Thread.exists?(2)
+    assert_equal 0, Forum::Post.count
   end
 
   test "gives posts by people without an Exercism account to the ghost user" do
@@ -274,7 +324,7 @@ class Forum::DiscourseImport::RunTest < ActiveSupport::TestCase
     assert_equal 0, Forum::Thread.count
   end
 
-  test "locks closed topics from when they were closed, and deletes unlisted ones" do
+  test "locks closed topics from when they were closed, and leaves out unlisted ones" do
     closed_at = 3.months.ago.change(usec: 0)
     insert_discourse_topic!(id: 1, user_id: 1, closed: true)
     insert_discourse!(:posts, id: 2, topic_id: 1, post_number: 2, user_id: -1, raw: "", post_type: 3,
@@ -284,7 +334,7 @@ class Forum::DiscourseImport::RunTest < ActiveSupport::TestCase
     run!
 
     assert_equal closed_at, Forum::Thread.find(1).locked_at
-    assert Forum::Thread.find(2).deleted?
+    refute Forum::Thread.exists?(2)
   end
 
   test "copies uploads once and points posts at the copy" do
@@ -387,7 +437,7 @@ class Forum::DiscourseImport::RunTest < ActiveSupport::TestCase
     thread = Forum::Thread.find(104_579)
     token = @bob.reputation_tokens.sole
     assert_instance_of User::ReputationTokens::ForumHelpToken, token
-    assert_equal thread, token.thread
+    assert_equal [thread.id, thread.slug], [token.thread_id, token.thread_slug]
     assert_equal :solved, token.level
     assert_equal 5, token.value
     assert_equal Date.new(2024, 3, 5), token.earned_on

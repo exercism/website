@@ -578,6 +578,7 @@ export type Contributor = {
   avatarUrl: string
   handle: string
   flair: Flair
+  flairs: Flair[]
   activity: string
   reputation: string
   links: {

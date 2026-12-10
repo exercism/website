@@ -12,6 +12,7 @@ class SerializeContributorTest < ActiveSupport::TestCase
       activity: "1 PR created",
       handle: user.handle,
       flair: user.flair,
+      flairs: user.flairs,
       reputation: "12",
       avatar_url: user.avatar_url,
       links: { profile: nil }
@@ -28,6 +29,14 @@ class SerializeContributorTest < ActiveSupport::TestCase
     contextual_data = User::ReputationToken::CalculateContextualData.(user.id)
     data = SerializeContributor.(user, rank: 0, contextual_data:)
     assert_equal Exercism::Routes.profile_url(user), data[:links][:profile]
+  end
+
+  test "serializes flairs" do
+    user = create :user, flairs: %i[staff moderator]
+
+    contextual_data = User::ReputationToken::CalculateContextualData.(user.id)
+    data = SerializeContributor.(user, rank: 0, contextual_data:)
+    assert_equal %i[staff moderator], data[:flairs]
   end
 
   test "reputation is formatted" do

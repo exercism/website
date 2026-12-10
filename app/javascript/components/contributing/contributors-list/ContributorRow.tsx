@@ -3,14 +3,17 @@
 import React from 'react'
 import { Contributor } from '../../types'
 import { Avatar, GraphicalIcon, Reputation } from '../../common'
+import { FlairChip } from '../../common/FlairChip'
 
 export const ContributorRow = ({
   contributor,
 }: {
   contributor: Contributor
 }): JSX.Element => {
+  const profile = contributor.links.profile
+
   return (
-    <RowWrapper profile={contributor.links.profile}>
+    <div className="contributor">
       <div className="rank hidden md:block text-16 md:text-14">
         #{contributor.rank}
       </div>
@@ -19,37 +22,29 @@ export const ContributorRow = ({
         <div className="flex-grow flex flex-col md:flex-row items-start md:items-center">
           <div className="info mb-4 md:mb-0">
             <h3 className="mb-4 md:mb-0">
-              {contributor.handle}
+              {profile ? (
+                <a href={profile} className="profile-link">
+                  {contributor.handle}
+                </a>
+              ) : (
+                contributor.handle
+              )}
               <span className="md:hidden text-textColor6 ms-8 text-14">
                 #{contributor.rank}
               </span>
             </h3>
             <p>{contributor.activity}</p>
           </div>
-          <Reputation value={contributor.reputation} type="primary" />
+          <div className="flairs-and-reputation">
+            {contributor.flairs.map((flair) => (
+              <FlairChip key={flair} flair={flair} />
+            ))}
+            <Reputation value={contributor.reputation} type="primary" />
+          </div>
         </div>
       </div>
-    </RowWrapper>
-  )
-}
-
-const RowWrapper = ({
-  profile,
-  children,
-}: React.PropsWithChildren<{ profile?: string }>) => {
-  return profile ? (
-    <a className="contributor" href={profile}>
-      {children}
       <GraphicalIcon
-        icon="chevron-right"
-        className="action-icon hidden lg:block"
-      />
-    </a>
-  ) : (
-    <div className="contributor">
-      {children}
-      <GraphicalIcon
-        icon="transparent"
+        icon={profile ? 'chevron-right' : 'transparent'}
         className="action-icon hidden lg:block"
       />
     </div>

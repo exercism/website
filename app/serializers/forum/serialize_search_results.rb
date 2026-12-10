@@ -3,7 +3,7 @@
 class Forum::SerializeSearchResults
   include Mandate
 
-  initialize_with :threads, :matches
+  initialize_with :threads, :matches, user: nil
 
   def call
     users = Forum::Thread.participants_by_id(threads)
@@ -11,12 +11,22 @@ class Forum::SerializeSearchResults
       post = matches[thread.id]
       {
         thread: Forum::SerializeThreadSummary.(thread, users:),
-        post: post && {
-          id: post.id,
-          number: post.number,
-          excerpt: Forum::Post::Excerpt.(post)
-        }
+        post: post && readable?(post) ? serialize_post(post) : nil
       }
     end
   end
+
+  private
+  def serialize_post(post)
+    {
+      id: post.id,
+      number: post.number,
+      excerpt: Forum::Post::Excerpt.(post)
+    }
+  end
+
+  # A thread can match on its title while the person searching can't read its
+  # opening post, such as one being checked by moderators. Then the result has
+  # no excerpt.
+  def readable?(post) = !post.deleted? && post.moderation_visibility_for(user) == Moderatable::VISIBLE
 end

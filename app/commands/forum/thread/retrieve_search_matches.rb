@@ -10,9 +10,9 @@ class Forum::Thread::RetrieveSearchMatches
   initialize_with :thread_ids, :query, after: nil, before: nil, user: nil
 
   def call
-    best = Forum::Post.where(id: best_post_ids).index_by(&:thread_id)
+    best = Forum::Post.includes(:user).where(id: best_post_ids).index_by(&:thread_id)
     missing = thread_ids - best.keys
-    Forum::Post.where(thread_id: missing, number: 1).find_each { |post| best[post.thread_id] = post } if missing.any?
+    Forum::Post.includes(:user).where(thread_id: missing, number: 1).find_each { |post| best[post.thread_id] = post } if missing.any?
     best
   end
 

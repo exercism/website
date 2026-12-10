@@ -14,8 +14,11 @@ class Forum::Post::Create
   # The lock reloads the thread, so a thread that was locked a moment ago
   # refuses the reply, and one deleted a moment ago raises RecordNotFound.
   # Deleting and moving posts lock the thread too, so the post being
-  # replied to is checked under the lock.
+  # replied to is checked under the lock. Rendering a long post takes a
+  # while, so it happens before the lock.
   def create_post!
+    content_html = Markdown::ParseForForum.(content_markdown)
+
     thread.with_lock do
       raise Forum::ThreadLockedError unless thread.accepts_replies_from?(user)
 
@@ -26,7 +29,7 @@ class Forum::Post::Create
       # number is never given out again.
       number = thread.last_post_number + 1
       thread.update_columns(reputation_awarded: false, last_post_number: number)
-      thread.posts.create!(user:, content_markdown:, reply_to_post:, number:)
+      thread.posts.create!(user:, content_markdown:, content_html:, reply_to_post:, number:)
     end
   end
 

@@ -13,6 +13,26 @@ class Conversation::MessageTest < ActiveSupport::TestCase
     assert_includes message.content_html, 'nofollow'
   end
 
+  test "renders with the strict rules, math and other sites' images as links" do
+    message = create :conversation_message,
+      content_markdown: %(<a href="/x" class="btn">x</a> [math]x^2[/math] ![cat](https://elsewhere.example.com/x.png))
+
+    refute_includes message.content_html, "class="
+    assert_includes message.content_html, %(<code data-math="inline">x^2</code>)
+    assert_includes message.content_html, %(<a href="https://elsewhere.example.com/x.png" rel="nofollow">cat</a>)
+  end
+
+  test "render_content_html! re-renders from the markdown without touching updated_at" do
+    message = create :conversation_message, content_markdown: "Hello"
+    message.update_column(:content_html, "<p>old</p>")
+    updated_at = message.reload.updated_at
+
+    message.render_content_html!
+
+    assert_equal "<p>Hello</p>\n", message.reload.content_html
+    assert_equal updated_at, message.updated_at
+  end
+
   test "needs some content" do
     message = build :conversation_message, content_markdown: ""
 

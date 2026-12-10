@@ -38,7 +38,8 @@ class ConversationsControllerTest < ActionDispatch::IntegrationTest
       links: {
         conversations: api_conversations_path,
         create: api_conversations_path,
-        recipients: recipients_api_conversations_path
+        recipients: recipients_api_conversations_path,
+        preview: markdown_preview_api_conversations_path
       }
     )
     assert_equal "Your Private Messages", inertia.props[:copy][:title]

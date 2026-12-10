@@ -96,7 +96,7 @@ class Forum::Post < ApplicationRecord
   uploaded_images_in :content_markdown
 
   # Used by forum:rerender_posts. It leaves updated_at alone, so the post doesn't look edited.
-  def render_content_html! = update_column(:content_html, Forum::Post::RenderMarkdown.(content_markdown))
+  def render_content_html! = update_column(:content_html, Markdown::ParseForForum.(content_markdown))
 
   # Copies the images from other sites into our uploaded images, in a job (see
   # Forum::Post::CopyRemoteImages). A post with no image syntax skips the job.
@@ -183,7 +183,11 @@ class Forum::Post < ApplicationRecord
   end
 
   private
+  # Forum::Post::Create renders the HTML before it locks the thread, so the
+  # lock is held only briefly. HTML set with the markdown is kept.
   def render_content_html
-    self.content_html = Forum::Post::RenderMarkdown.(content_markdown)
+    return if content_html_changed?
+
+    self.content_html = Markdown::ParseForForum.(content_markdown)
   end
 end

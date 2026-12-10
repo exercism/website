@@ -1,6 +1,6 @@
 require "test_helper"
 
-class Forum::Post::ScrubHTMLTest < ActiveSupport::TestCase
+class Markdown::ParseForForumTest < ActiveSupport::TestCase
   test "keeps what posts use" do
     markdown = <<~MD
       ## Heading
@@ -20,7 +20,7 @@ class Forum::Post::ScrubHTMLTest < ActiveSupport::TestCase
       ![A cat](/cat.png)
     MD
 
-    html = Forum::Post::RenderMarkdown.(markdown)
+    html = Markdown::ParseForForum.(markdown)
 
     assert_includes html, "<h3>Heading</h3>"
     assert_includes html, %(<code class="language-ruby">)
@@ -32,7 +32,7 @@ class Forum::Post::ScrubHTMLTest < ActiveSupport::TestCase
   test "keeps mentions" do
     create :user, handle: "someone"
 
-    assert_includes Forum::Post::RenderMarkdown.("Hi @someone"), %(class="mention">@someone</strong>)
+    assert_includes Markdown::ParseForForum.("Hi @someone"), %(class="mention">@someone</strong>)
   end
 
   {
@@ -52,7 +52,7 @@ class Forum::Post::ScrubHTMLTest < ActiveSupport::TestCase
     "a style element" => %(<style>body { display: none }</style>)
   }.each do |name, input|
     test "strips #{name}" do
-      html = Forum::Post::RenderMarkdown.(input)
+      html = Markdown::ParseForForum.(input)
 
       refute_match(/class=|id=|style=|data-|onerror|javascript:/i, html)
       refute_match(/<(form|input|button|textarea|select|iframe|script|object|embed|style)/i, html)
@@ -60,7 +60,7 @@ class Forum::Post::ScrubHTMLTest < ActiveSupport::TestCase
   end
 
   test "strips audio and video, and a src on anything but an image" do
-    html = Forum::Post::RenderMarkdown.(<<~HTML)
+    html = Markdown::ParseForForum.(<<~HTML)
       <video src="https://elsewhere.example/a.mp4" poster="https://elsewhere.example/a.png"><source src="https://elsewhere.example/b.mp4"><track src="https://elsewhere.example/c.vtt"></video>
       <audio src="https://elsewhere.example/a.mp3">Fallback</audio>
       <p src="https://elsewhere.example/d.png">Text</p>
@@ -71,7 +71,7 @@ class Forum::Post::ScrubHTMLTest < ActiveSupport::TestCase
   end
 
   test "gives links written as HTML rel=nofollow" do
-    html = Forum::Post::RenderMarkdown.(<<~HTML)
+    html = Markdown::ParseForForum.(<<~HTML)
       <a href="https://example.com/a">A</a> <a href="/b" rel="noopener">B</a> <a href="https://example.com/c" rel="nofollow">C</a>
     HTML
 
@@ -81,7 +81,7 @@ class Forum::Post::ScrubHTMLTest < ActiveSupport::TestCase
   end
 
   test "keeps footnote links working, with prefixed ids" do
-    html = Forum::Post::RenderMarkdown.("Text[^1] and more[^note].\n\n[^1]: First.\n[^note]: Second.\n")
+    html = Markdown::ParseForForum.("Text[^1] and more[^note].\n\n[^1]: First.\n[^note]: Second.\n")
     prefix = html[/id="(user-content-\h{8}-)fnref-1"/, 1]
 
     assert prefix
@@ -94,7 +94,7 @@ class Forum::Post::ScrubHTMLTest < ActiveSupport::TestCase
   end
 
   test "gives two posts' footnotes different ids, and the same post the same ids each time" do
-    ids = ->(markdown) { Nokogiri::HTML.fragment(Forum::Post::RenderMarkdown.(markdown)).css("[id]").map { |node| node["id"] } }
+    ids = ->(markdown) { Nokogiri::HTML.fragment(Markdown::ParseForForum.(markdown)).css("[id]").map { |node| node["id"] } }
 
     first = ids.("One[^1]\n\n[^1]: A note.\n")
     second = ids.("Two[^1]\n\n[^1]: Another note.\n")
@@ -104,7 +104,7 @@ class Forum::Post::ScrubHTMLTest < ActiveSupport::TestCase
   end
 
   test "keeps an id only on footnote elements" do
-    html = Forum::Post::ScrubHTML.(<<~HTML)
+    html = Markdown::Parse.(<<~HTML, strict: true)
       <p id="site-header">x</p>
       <li id="main">y</li>
       <a id="fn-1" href="/x">z</a>
@@ -120,8 +120,9 @@ class Forum::Post::ScrubHTMLTest < ActiveSupport::TestCase
   end
 
   test "prefixes only links to footnotes" do
-    html = Forum::Post::ScrubHTML.(
-      %(<a href="#fn-1">a</a><a href="#site-header">b</a><a href="https://example.com/#fn-1">c</a><a href="#fnref-x y">d</a>)
+    html = Markdown::Parse.(
+      %(<a href="#fn-1">a</a><a href="#site-header">b</a><a href="https://example.com/#fn-1">c</a><a href="#fnref-x y">d</a>),
+      strict: true
     )
 
     assert_match %r{<a href="#user-content-\h{8}-fn-1">a</a>}, html
@@ -131,11 +132,11 @@ class Forum::Post::ScrubHTMLTest < ActiveSupport::TestCase
   end
 
   test "keeps a time's date and date-time" do
-    assert_includes Forum::Post::RenderMarkdown.(%(<time datetime="2026-12-02T10:00:00Z">2 Dec 2026, 10:00 UTC</time>)),
+    assert_includes Markdown::ParseForForum.(%(<time datetime="2026-12-02T10:00:00Z">2 Dec 2026, 10:00 UTC</time>)),
       %(<time datetime="2026-12-02T10:00:00Z">2 Dec 2026, 10:00 UTC</time>)
-    assert_includes Forum::Post::RenderMarkdown.(%(<time datetime="2026-12-02">2 Dec 2026</time>)),
+    assert_includes Markdown::ParseForForum.(%(<time datetime="2026-12-02">2 Dec 2026</time>)),
       %(<time datetime="2026-12-02">2 Dec 2026</time>)
-    assert_includes Forum::Post::RenderMarkdown.(%(<time datetime="2026-12-02T19:00:00+09:00">x</time>)),
+    assert_includes Markdown::ParseForForum.(%(<time datetime="2026-12-02T19:00:00+09:00">x</time>)),
       %(<time datetime="2026-12-02T19:00:00+09:00">x</time>)
   end
 
@@ -144,14 +145,14 @@ class Forum::Post::ScrubHTMLTest < ActiveSupport::TestCase
     "javascript:alert(1)", " 2026-12-02"
   ].each do |value|
     test "strips the datetime #{value.inspect}" do
-      html = Forum::Post::RenderMarkdown.(%(<time datetime="#{value}">x</time>))
+      html = Markdown::ParseForForum.(%(<time datetime="#{value}">x</time>))
 
       assert_includes html, "<time>x</time>"
     end
   end
 
   test "strips a datetime that isn't on a time" do
-    html = Forum::Post::RenderMarkdown.(%(<span datetime="2026-12-02">x</span>))
+    html = Markdown::ParseForForum.(%(<span datetime="2026-12-02">x</span>))
 
     refute_includes html, "datetime"
   end
@@ -163,10 +164,19 @@ class Forum::Post::ScrubHTMLTest < ActiveSupport::TestCase
       https://www.youtube.com/watch?v=abc
       https://www.loom.com/share/abc
     ].each do |url|
-      html = Forum::Post::RenderMarkdown.("[video](#{url})")
+      html = Markdown::ParseForForum.("[video](#{url})")
 
       refute_match(/<iframe|<script|style=/, html)
       assert_includes html, %(href="#{url}")
     end
+  end
+
+  # The review found posts under the length limit that took 9 to 40 seconds.
+  test "renders a post of the longest length with many unclosed [math] quickly" do
+    markdown = ("[math]x\n\n" * 10_000).first(Forum::Post::MAX_LENGTH)
+
+    time = Benchmark.realtime { Markdown::ParseForForum.(markdown) }
+
+    assert_operator time, :<, 2
   end
 end

@@ -174,10 +174,6 @@ class Forum::DiscourseImport::ConvertMarkdownTest < ActiveSupport::TestCase
     assert_equal raw, convert(raw)
   end
 
-  test "leaves math alone when it is turned off" do
-    assert_equal "Where $$x^2$$ holds.", convert("Where $$x^2$$ holds.", math: false)
-  end
-
   test "leaves indented code alone" do
     raw = "Like this:\n\n    [quote]x[/quote] :smile:\n\n    echo $$x$$\n\nDone :smile:"
 
@@ -209,7 +205,7 @@ class Forum::DiscourseImport::ConvertMarkdownTest < ActiveSupport::TestCase
   end
 
   private
-  def convert(raw, uploads = FakeUploads.new({}), polls: [], users: nil, math: true)
-    Forum::DiscourseImport::ConvertMarkdown.(raw, uploads, polls:, users:, math:)
+  def convert(raw, uploads = FakeUploads.new({}), polls: [], users: nil)
+    Forum::DiscourseImport::ConvertMarkdown.(raw, uploads, polls:, users:)
   end
 end

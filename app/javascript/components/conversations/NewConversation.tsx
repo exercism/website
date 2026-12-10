@@ -1,10 +1,11 @@
-import React, { useEffect, useRef, useState } from 'react'
+import React, { useCallback, useEffect, useRef, useState } from 'react'
 import { Link, router } from '@inertiajs/react'
 import { Avatar } from '@/components/common/Avatar'
 import { useConversationRequest } from '@/hooks/conversations/use-conversation-request'
 import { MarkdownEditor } from '../forum/composer/MarkdownEditor'
 import { MarkdownPreview } from '../forum/composer/MarkdownPreview'
 import { joinNames } from '@/utils/conversations/join-names'
+import { fetchJSON } from '@/utils/fetch-json'
 import type {
   ConversationSummary,
   ConversationUser,
@@ -42,6 +43,18 @@ export function NewConversationForm({
   const [query, setQuery] = useState('')
   const [content, setContent] = useState('')
   const existing = useExistingConversation(people, query, conversations)
+  // The preview renders with the messages' rules, so it matches the message
+  // once it is sent.
+  const renderPreview = useCallback(
+    async (markdown: string) => {
+      const { html } = await fetchJSON<{ html: string }>(links.preview, {
+        method: 'POST',
+        body: JSON.stringify({ content_markdown: markdown }),
+      })
+      return html
+    },
+    [links.preview]
+  )
   const { isSending, error, send } = useConversationRequest(copy.error)
 
   const canStart = people.length > 0 && content.trim() !== '' && !isSending
@@ -105,7 +118,12 @@ export function NewConversationForm({
           placeholder={text.messagePlaceholder}
           onChange={setContent}
           onSubmit={start}
-          preview={<MarkdownPreview markdown={content} />}
+          preview={
+            <MarkdownPreview
+              markdown={content}
+              renderMarkdown={renderPreview}
+            />
+          }
         />
       </div>
 

@@ -1,12 +1,14 @@
-# Puts the expressions taken out by Forum::Post::ExtractMath back into the
+# Puts the expressions taken out by Markdown::ExtractMath back into the
 # rendered HTML, as text marked as math. An expression that is a paragraph on
 # its own becomes display math, <pre data-math="display">, and any other
 # becomes inline math, <code data-math="inline">. The browser draws them with
 # KaTeX (utils/forum/math.ts). Readers without JavaScript, search excerpts and
-# anything else that reads the HTML get the TeX, treated as code.
+# anything else that reads the HTML get the TeX, treated as code. An
+# expression that KaTeX won't draw goes back as the text the author wrote.
 #
-# This runs after the scrub, which removes any data-math a post writes itself.
-class Forum::Post::InsertMath
+# This runs after the strict scrub, which removes any data-math the markdown
+# writes itself.
+class Markdown::InsertMath
   include Mandate
 
   initialize_with :html, :expressions
@@ -17,7 +19,7 @@ class Forum::Post::InsertMath
     fragment = Loofah.fragment(html)
     fragment.css("p").each { |paragraph| insert_display(paragraph) }
     fragment.xpath(".//text()").each { |node| insert_inline(node) }
-    fragment.xpath(".//@*").each { |attribute| restore_source(attribute) }
+    fragment.xpath(".//@*").each { |attribute| restore_written(attribute) }
     # Without the default formatting, which adds a line break after a code
     # element at the end of a heading.
     fragment.to_html(save_with: Nokogiri::XML::Node::SaveOptions::AS_HTML)
@@ -25,10 +27,10 @@ class Forum::Post::InsertMath
 
   private
   def insert_display(paragraph)
-    source = expressions[paragraph.text.strip]
-    return unless source && paragraph.element_children.empty?
+    expression = expressions[paragraph.text.strip]
+    return unless expression&.drawn? && paragraph.element_children.empty?
 
-    paragraph.replace(math_node("pre", "display", source, paragraph.document))
+    paragraph.replace(math_node("pre", "display", expression.source, paragraph.document))
   end
 
   def insert_inline(node)
@@ -39,23 +41,26 @@ class Forum::Post::InsertMath
   end
 
   def inline_node(part, document)
-    source = expressions[part]
-    source ? math_node("code", "inline", source, document) : Nokogiri::XML::Text.new(part, document)
+    expression = expressions[part]
+    return Nokogiri::XML::Text.new(part, document) if expression.nil?
+    return Nokogiri::XML::Text.new(expression.written, document) unless expression.drawn?
+
+    math_node("code", "inline", expression.source, document)
   end
 
   # A token in an attribute, such as a link's address, goes back to the text
   # the author wrote. Markdown escapes a token in an address, so the escaped
   # form is replaced too. The text starts with "[", so it can't make an
   # address that the scrub would have removed.
-  def restore_source(attribute)
-    attribute.value = attribute.value.gsub(attribute_tokens) { |token| "[math]#{attribute_sources[token]}[/math]" }
+  def restore_written(attribute)
+    attribute.value = attribute.value.gsub(attribute_tokens) { |token| attribute_sources[token] }
   end
 
   memoize
   def attribute_sources
-    expressions.each_with_object({}) do |(token, source), sources|
-      sources[token] = source
-      sources[ERB::Util.url_encode(token)] = source
+    expressions.each_with_object({}) do |(token, expression), sources|
+      sources[token] = expression.written
+      sources[ERB::Util.url_encode(token)] = expression.written
     end
   end
 

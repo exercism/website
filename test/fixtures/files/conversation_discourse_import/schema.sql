@@ -53,3 +53,17 @@ CREATE TABLE uploads (
   extension varchar(10),
   url varchar NOT NULL
 );
+
+CREATE TABLE topic_allowed_groups (
+  id serial PRIMARY KEY,
+  group_id integer NOT NULL,
+  topic_id integer NOT NULL
+);
+
+CREATE TABLE group_users (
+  id serial PRIMARY KEY,
+  group_id integer NOT NULL,
+  user_id integer NOT NULL,
+  created_at timestamp NOT NULL,
+  updated_at timestamp NOT NULL
+);

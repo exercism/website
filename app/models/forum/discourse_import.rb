@@ -5,7 +5,7 @@
 # that changing one is a one-line edit followed by a run with `force`.
 module Forum::DiscourseImport
   class UnmappedCategoriesError < RuntimeError; end
-  class ThreadIdTakenError < RuntimeError; end
+  class ForumInUseError < RuntimeError; end
   class UploadLeftOutError < RuntimeError; end
 
   # Every public Discourse topic was sorted by hand into one of our categories,

@@ -25,7 +25,7 @@ class Forum::DiscourseImport::MapCategory
 
   def call
     return if key.nil?
-    return from_topic_map if topic_map_entry && rule_category.audience == :everyone
+    return from_topic_map if topic_map_entry && rule_category.visible_to?(nil)
 
     track = rule_category.track_specific? ? self.track : nil
     Destination.new(category: rule_category, track:, exercise: track && exercise(track), slugs_not_found: [])

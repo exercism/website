@@ -8,6 +8,7 @@ class Forum::DiscourseImport::UserMap
   def initialize(source)
     @source = source
     @user_ids = {}
+    @handles = {}
   end
 
   # Looks up many users at once, so that a batch of topics costs two queries.
@@ -33,8 +34,28 @@ class Forum::DiscourseImport::UserMap
 
   def ghost?(discourse_user_id) = self[discourse_user_id] == User::GHOST_USER_ID
 
+  # The handle today of each Discourse username's Exercism user, as
+  # { "alice" => "alice-new" }, with lowercased usernames as keys. A username
+  # that isn't a Discourse user, or whose user became the ghost or the system
+  # user, isn't in it.
+  def handles(usernames)
+    wanted = usernames.map(&:downcase).uniq
+    missing = wanted - @handles.keys
+    look_up_handles(missing) if missing.any?
+    @handles.slice(*wanted).compact
+  end
+
   private
   attr_reader :source, :user_ids
+
+  def look_up_handles(usernames)
+    discourse_ids = source.user_ids_by_username(usernames)
+    load(discourse_ids.values)
+    exercism_ids = discourse_ids.transform_values { |id| user_ids[id] }.
+      reject { |_, id| id.nil? || id == User::GHOST_USER_ID || id == User::SYSTEM_USER_ID }
+    current = User.where(id: exercism_ids.values).pluck(:id, :handle).to_h
+    usernames.each { |username| @handles[username] = current[exercism_ids[username]] }
+  end
 
   def exercism_user_id(discourse_user_id, external_id, existing)
     return User::SYSTEM_USER_ID if discourse_user_id == Forum::DiscourseImport::DISCOURSE_SYSTEM_USER_ID

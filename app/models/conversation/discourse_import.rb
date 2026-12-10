@@ -16,9 +16,6 @@ module Conversation::DiscourseImport
   # Discourse's tutorial bot, by its username.
   DISCOBOT_USERNAME = "discobot".freeze
 
-  # Discourse's system user. Its messages become messages from our system user.
-  DISCOURSE_SYSTEM_USER_ID = -1
-
   # The Discourse post type of a normal post. The others (moderator actions,
   # small actions such as "removed alice", and whispers) are left out.
   REGULAR_POST_TYPE = 1
@@ -34,4 +31,5 @@ module Conversation::DiscourseImport
   }.freeze
 
   class UploadLeftOutError < RuntimeError; end
+  class MessagesInUseError < RuntimeError; end
 end

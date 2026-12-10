@@ -24,6 +24,8 @@ class MessagesDevSeed
   }.freeze
 
   def run
+    raise "messages:seed_dev only runs in development" unless Rails.env.development?
+
     DevSeed.without_background_jobs do
       create_users!
       clear!

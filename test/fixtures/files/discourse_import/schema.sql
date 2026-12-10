@@ -198,3 +198,12 @@ CREATE TABLE poll_votes (
   created_at timestamp NOT NULL,
   updated_at timestamp NOT NULL
 );
+
+CREATE TABLE site_settings (
+  id serial PRIMARY KEY,
+  name varchar NOT NULL,
+  data_type integer NOT NULL,
+  value text,
+  created_at timestamp NOT NULL,
+  updated_at timestamp NOT NULL
+);

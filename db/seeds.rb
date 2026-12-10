@@ -1,11 +1,11 @@
-# Create system user
-User.find_by_id(User::SYSTEM_USER_ID) || User.create!(
+# Create system user. Its details are set again if it already exists.
+(User.find_by_id(User::SYSTEM_USER_ID) || User.create!(
   id: User::SYSTEM_USER_ID,
   handle: 'exercism-agent',
   email: "#{SecureRandom.uuid}@exercism.org",
   name: 'Exercism Agent',
   password: SecureRandom.uuid
-).tap do |u|
+)).tap do |u|
   u.update(
     github_username: 'exercism-agent',
     bio: "I am the public face of Exercism's autonomous agents.",
@@ -16,13 +16,13 @@ User.find_by_id(User::SYSTEM_USER_ID) || User.create!(
 end
 
 # Create ghost user
-User.find_by_id(User::GHOST_USER_ID) || User.create!(
+(User.find_by_id(User::GHOST_USER_ID) || User.create!(
   id: User::GHOST_USER_ID,
   handle: 'exercism-ghost',
   email: "#{SecureRandom.uuid}@exercism.org",
   name: 'Exercism Ghost',
   password: SecureRandom.uuid
-).tap do |u|
+)).tap do |u|
   u.update(
     github_username: 'exercism-ghost',
     bio: "I am the Ghost of old users who have left"

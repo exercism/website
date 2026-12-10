@@ -273,3 +273,17 @@ The forum's PRs are merged into this branch. Each one adds what needs checking b
 - On Review posts, check the queue stepper, the "Posted ..., flagged ..." line, the reasons list with a reporter's history (`components/moderation/Reason.tsx`), and the three confirmation dialogs (`ConfirmDialog.tsx`).
 - On Users to check, check the "In purgatory, 3 days ago" status (`UserCard.tsx`), the stats row, "N other recent posts" and the moderation history lines.
 - Approve, reject, disable, block and unblock something: the message that appears at the top comes from `config/locales/moderation/en.yml`, and so do each post's label and context line ("Mentoring post to bob on Ruby: Two Fer", `Forum post in “title”`).
+
+## Discourse import review fixes
+
+- Before the real run, check these against the restored copy of Discourse's database, because the tests only use the import's fixtures:
+  - `SELECT count(*) FROM post_revisions WHERE hidden`, then open a post with a hidden revision on the imported forum and check its "Edited" history (`components/forum/post/PostRevisionsModal.tsx`) leaves out both the hidden text and the text after it.
+  - `SELECT value FROM site_settings WHERE name = 'edit_history_visible_to_public'`. If it says `f`, no imported post will have an "Edited" history.
+  - `SELECT c.slug, p.slug AS parent FROM categories c LEFT JOIN categories p ON p.id = c.parent_category_id WHERE c.read_restricted OR p.read_restricted`. If any of these goes into a public category in `CATEGORIES`, the import will stop and name it.
+  - `SELECT g.name, count(DISTINCT tag.topic_id) AS topics, (SELECT count(*) FROM group_users gu WHERE gu.group_id = g.id) AS members FROM topic_allowed_groups tag JOIN groups g ON g.id = tag.group_id GROUP BY g.id, g.name`. Every member of each group listed will join that group's conversations, so a large group will make a large conversation.
+  - `SELECT external_id, count(*) FROM single_sign_on_records GROUP BY external_id HAVING count(*) > 1`, for the Exercism users with two Discourse accounts.
+  - The `removed`, `topics_sent_to_groups` and `topics_with_one_person` counts in each import's report.
+- After a trial import, open `/forum` (`pages/Forum/Threads/Index.tsx`) at full width and check that the People column (`threads/ThreadRow.tsx`) shows avatars on imported threads without running `forum:update_posters`.
+- Open an imported post that mentions someone who changed their Exercism handle since, and check the mention links to their profile under the new handle (`pages/Forum/Threads/Show.tsx`). Check a quote from someone with a full name on Discourse says "@handle wrote:".
+- Open imported posts with C++ or Rust paths such as `Foo::x::Bar`, shell text with `$$`, and indented code blocks, and check each reads as on Discourse.
+- Make a thread on the forum in development and run the import: it should stop with `ForumInUseError`. Write a message at `/messages` and run the messages import: it should stop with `MessagesInUseError`.

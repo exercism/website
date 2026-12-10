@@ -12,6 +12,8 @@ class ForumDevSeed
 
   # Returns a summary of what it created.
   def run
+    raise "forum:seed_dev only runs in development" unless Rails.env.development?
+
     DevSeed.without_background_jobs do
       clear!
       create_threads!

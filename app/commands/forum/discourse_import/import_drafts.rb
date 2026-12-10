@@ -85,7 +85,9 @@ class Forum::DiscourseImport::ImportDrafts
     path && Forum::DiscourseImport::MapCategory.(path, tags)
   end
 
-  def markdown(raw) = Forum::DiscourseImport::ConvertMarkdown.(raw.to_s, uploads).first(Forum::Draft::MAX_CONTENT_LENGTH).presence
+  def markdown(raw)
+    Forum::DiscourseImport::ConvertMarkdown.(raw.to_s, uploads, users:).first(Forum::Draft::MAX_CONTENT_LENGTH).presence
+  end
 
   def save(user_id, row, attributes)
     draft = Forum::Draft.find_or_initialize_by(user_id:, key: attributes.delete(:key))

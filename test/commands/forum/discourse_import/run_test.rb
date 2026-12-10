@@ -403,17 +403,120 @@ class Forum::DiscourseImport::RunTest < ActiveSupport::TestCase
     assert_equal 1, Forum::Thread.count
   end
 
-  test "reports a topic whose id a thread on our forum already has, and carries on" do
-    create :forum_thread, id: 1
+  test "refuses to run once a thread has been written here" do
+    create :forum_thread
+    insert_discourse_topic!(id: 1, user_id: 1)
+
+    assert_raises(Forum::DiscourseImport::ForumInUseError) { run! }
+
+    refute Forum::Thread.exists?(discourse_id: 1)
+  end
+
+  test "refuses to run once a post has been written in an imported thread" do
+    insert_discourse_topic!(id: 1, user_id: 1)
+    run!
+    create :forum_post, thread: Forum::Thread.find(1)
+
+    assert_raises(Forum::DiscourseImport::ForumInUseError) { run! }
+  end
+
+  test "stops before importing anything if a restricted Discourse category would go somewhere everyone sees" do
+    ActiveRecord::Base.connection.execute("UPDATE #{DISCOURSE_SCHEMA}.categories SET read_restricted = TRUE WHERE id = 4")
+    insert_discourse_topic!(id: 1, user_id: 1, category_id: 41)
+
+    error = assert_raises(Forum::DiscourseImport::UnmappedCategoriesError) { run! }
+
+    assert_includes error.message, "exercism/building-exercism"
+    assert_equal 0, Forum::Thread.count
+  end
+
+  test "imports a restricted Discourse category into a category only some people see" do
+    ActiveRecord::Base.connection.execute("UPDATE #{DISCOURSE_SCHEMA}.categories SET read_restricted = TRUE WHERE id IN (7, 661)")
+    insert_discourse_topic!(id: 1, user_id: 1, category_id: 662)
+
+    run!
+
+    assert_equal Forum::Category.find("bootcamp"), Forum::Thread.find(1).category
+  end
+
+  test "removes a thread whose topic was made private, moved to a category that stays out, or removed" do
     insert_discourse_topic!(id: 1, user_id: 1)
     insert_discourse_topic!(id: 2, user_id: 1)
+    insert_discourse_topic!(id: 3, user_id: 1)
+    insert_discourse_topic!(id: 4, user_id: 1)
+    run!
 
+    connection = ActiveRecord::Base.connection
+    connection.execute("UPDATE #{DISCOURSE_SCHEMA}.topics SET archetype = 'private_message', updated_at = now() WHERE id = 1")
+    connection.execute("UPDATE #{DISCOURSE_SCHEMA}.topics SET category_id = 7, updated_at = now() WHERE id = 2")
+    connection.execute("DELETE FROM #{DISCOURSE_SCHEMA}.topics WHERE id = 3")
+    stats = run!
+
+    assert_equal [4], Forum::Thread.pluck(:id)
+    assert_equal 3, stats[:removed]
+    assert_equal 1, stats[:unchanged]
+  end
+
+  test "keeps a thread whose topic failed this time" do
+    insert_discourse_topic!(id: 1, user_id: 1)
+    run!
+
+    ActiveRecord::Base.connection.execute("UPDATE #{DISCOURSE_SCHEMA}.topics SET updated_at = now() WHERE id = 1")
+    Forum::DiscourseImport::ImportTopic.stubs(:call).raises("Broken")
     stats = run!
 
     assert_equal 1, stats[:failed]
-    assert_equal 1, stats[:imported]
-    assert_equal 1, stats[:failures].first[:topic_id]
-    assert_match "ThreadIdTakenError", stats[:failures].first[:error]
+    assert_equal 0, stats[:removed]
+    assert Forum::Thread.exists?(1)
+  end
+
+  test "leaves out both sides of an edit that staff hid" do
+    insert_discourse_topic!(id: 1, user_id: 1, raw: "Fourth")
+    insert_discourse!(:post_revisions, post_id: 101, user_id: 1, number: 2, modifications: { "raw" => %w[First Second] }.to_yaml)
+    insert_discourse!(:post_revisions, post_id: 101, user_id: 1, number: 3, modifications: { "raw" => %w[Second Secret] }.to_yaml,
+      hidden: true)
+    insert_discourse!(:post_revisions, post_id: 101, user_id: 1, number: 4, modifications: { "raw" => %w[Secret Fourth] }.to_yaml)
+
+    run!
+
+    post = Forum::Post.find_by(discourse_id: 101)
+    assert_equal ["First"], post.revisions.map(&:content_markdown)
+    assert_equal 1, post.revisions_count
+  end
+
+  test "brings no edit history across if only staff could see it on Discourse" do
+    insert_discourse!(:site_settings, name: "edit_history_visible_to_public", data_type: 5, value: "f",
+      created_at: 1.year.ago, updated_at: 1.year.ago)
+    insert_discourse_topic!(id: 1, user_id: 1, raw: "Second")
+    insert_discourse!(:post_revisions, post_id: 101, user_id: 1, number: 2, modifications: { "raw" => %w[First Second] }.to_yaml)
+
+    run!
+
+    post = Forum::Post.find_by(discourse_id: 101)
+    assert_empty post.revisions
+    assert_nil post.edited_at
+  end
+
+  test "works out each thread's People column" do
+    insert_discourse_topic!(id: 1, user_id: 1)
+    insert_discourse!(:posts, id: 2, topic_id: 1, post_number: 2, user_id: 2, raw: "Reply")
+
+    run!
+
+    thread = Forum::Thread.find(1)
+    assert_equal [@alice.id, @bob.id], thread.participant_ids
+    assert_equal @bob, thread.last_post_user
+  end
+
+  test "mentions name the handle the person has today" do
+    insert_discourse!(:users, id: 1, username: "alice", username_lower: "alice")
+    @alice.update!(handle: "alice-new")
+    create :user, handle: "alice"
+    insert_discourse_topic!(id: 1, user_id: 2, raw: "Thanks @alice and @nobody")
+
+    run!
+
+    assert_equal "Thanks @alice-new and @nobody", Forum::Post.find_by(discourse_id: 101).content_markdown
   end
 
   test "moves the thread ids on, so new threads don't take an imported topic's id" do

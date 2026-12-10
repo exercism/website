@@ -132,15 +132,49 @@ class Conversation::DiscourseImport::RunTest < ActiveSupport::TestCase
     assert_equal 1, stats[:messages_skipped]
   end
 
-  test "adds to the conversation the people already have here" do
+  test "refuses to run once a message has been written here" do
     existing = create :conversation, users: [@alice, @bob]
     create :conversation_message, conversation: existing, user: @alice, content_markdown: "New here"
     insert_discourse_message_topic!(id: 10, user_ids: [1, 2], raw: "From Discourse")
 
+    assert_raises(Conversation::DiscourseImport::MessagesInUseError) { run! }
+
+    assert_equal 1, existing.messages.count
+  end
+
+  test "a message sent to a group goes to everyone in the group" do
+    insert_discourse_message_topic!(id: 10, user_ids: [1])
+    insert_discourse!(:topic_allowed_groups, group_id: 5, topic_id: 10)
+    insert_discourse!(:group_users, group_id: 5, user_id: 2)
+    insert_discourse!(:group_users, group_id: 5, user_id: 3)
+
+    stats = run!
+
+    assert_equal [@alice, @bob, @carol].map(&:id).sort, Conversation.sole.users.pluck(:id).sort
+    assert_equal 1, stats[:topics_sent_to_groups]
+  end
+
+  test "two Discourse accounts of one person are one person" do
+    insert_discourse_user!(4, "alice-again", @alice)
+    insert_discourse_message_topic!(id: 10, user_ids: [1, 2])
+    insert_discourse_message_topic!(id: 11, user_ids: [4, 2])
+    insert_discourse_message_topic!(id: 12, user_ids: [1, 4])
+
+    stats = run!
+
+    assert_equal [@alice, @bob].map(&:id).sort, Conversation.sole.users.pluck(:id).sort
+    assert_equal 2, Conversation.sole.messages.count
+    assert_equal 1, stats[:topics_with_one_person]
+    assert_empty stats[:failures]
+  end
+
+  test "mentions name the handle the person has today" do
+    @bob.update!(handle: "bob-new")
+    insert_discourse_message_topic!(id: 10, user_ids: [1, 2], raw: "Hi @bob, the cost is $$5 or $$6")
+
     run!
 
-    assert_equal [existing], Conversation.all.to_a
-    assert_equal 2, existing.messages.count
+    assert_equal "Hi @bob-new, the cost is $$5 or $$6", Conversation.sole.messages.sole.content_markdown
   end
 
   test "copies uploaded images into uploaded images once, referenced by each message" do

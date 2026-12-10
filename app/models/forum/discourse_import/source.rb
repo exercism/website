@@ -13,12 +13,14 @@ class Forum::DiscourseImport::Source
     end
   end
 
-  # Every category, with its path ("parent/child") and the id of the topic
-  # that describes it, which isn't imported.
+  # Every category, with its path ("parent/child"), the id of the topic that
+  # describes it, which isn't imported, and whether only some people could
+  # read it (read_restricted), on its own or through its parent.
   def categories
     query(<<~SQL)
       SELECT c.id, c.topic_id,
-             CASE WHEN p.id IS NULL THEN c.slug ELSE p.slug || '/' || c.slug END AS path
+             CASE WHEN p.id IS NULL THEN c.slug ELSE p.slug || '/' || c.slug END AS path,
+             c.read_restricted OR COALESCE(p.read_restricted, FALSE) AS read_restricted
       FROM #{table(:categories)} c
       LEFT JOIN #{table(:categories)} p ON p.id = c.parent_category_id
     SQL
@@ -79,15 +81,25 @@ class Forum::DiscourseImport::Source
     SQL
   end
 
-  # Each edit of a post, oldest first. Revisions that staff hid are left out.
-  # A revision's modifications are YAML, such as {"raw" => [before, after]}.
+  # Each edit of a post, oldest first, with whether staff hid it. A
+  # revision's modifications are YAML, such as {"raw" => [before, after]}.
   def revisions(post_ids)
     query(<<~SQL, [array(post_ids)])
-      SELECT post_id, number, user_id, modifications, created_at
+      SELECT post_id, number, user_id, modifications, hidden, created_at
       FROM #{table(:post_revisions)}
-      WHERE post_id = ANY($1::int[]) AND hidden = FALSE
+      WHERE post_id = ANY($1::int[])
       ORDER BY post_id, number
     SQL
+  end
+
+  # Whether everyone could see posts' edit history, from Discourse's
+  # edit_history_visible_to_public setting. A setting left at its default
+  # (true) has no row.
+  def edit_history_public?
+    row = query(<<~SQL, ["edit_history_visible_to_public"]).first
+      SELECT value FROM #{table(:site_settings)} WHERE name = $1
+    SQL
+    row.nil? || !%w[f false 0].include?(row[:value].to_s.strip.downcase)
   end
 
   def likes(post_ids)

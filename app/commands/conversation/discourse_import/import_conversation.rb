@@ -42,7 +42,7 @@ class Conversation::DiscourseImport::ImportConversation
     return if user_id.nil?
 
     uploads.user_id = user_id
-    content_markdown = Conversation::DiscourseImport::ConvertMarkdown.(post[:raw], uploads)
+    content_markdown = Forum::DiscourseImport::ConvertMarkdown.(post[:raw], uploads, users:, math: false)
     return if content_markdown.blank?
 
     conversation.messages.new(

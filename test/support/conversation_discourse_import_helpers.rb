@@ -61,6 +61,7 @@ module ConversationDiscourseImportHelpers
   TIMESTAMPED = {
     topics: %i[created_at updated_at],
     topic_allowed_users: %i[created_at updated_at],
-    posts: %i[created_at updated_at]
+    posts: %i[created_at updated_at],
+    group_users: %i[created_at updated_at]
   }.freeze
 end

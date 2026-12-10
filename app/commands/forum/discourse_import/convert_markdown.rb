@@ -1,9 +1,10 @@
 # Turns a Discourse post's raw markdown into ours. Discourse adds its own
 # syntax to markdown, so this rewrites the parts that our renderer would show
-# as text:
+# as text. The forum's posts and drafts and the private messages all use it.
 #
 # - [quote="alice, post:3, topic:12"]...[/quote] becomes "@alice wrote:" and a
-#   blockquote, the same as our Quote button writes.
+#   blockquote, the same as our Quote button writes. With full names on,
+#   Discourse writes [quote="Alice Smith, post:3, topic:12, username:alice"].
 # - [details="Summary"]...[/details] becomes a <details> block, the same as
 #   our Details button writes.
 # - [poll]...[/poll] becomes a list of the poll's options with their final
@@ -14,15 +15,23 @@
 #   to our copies. An upload we have no copy of becomes its name as text.
 # - Image sizes in alt text ("![photo|690x388](...)") are dropped.
 # - Common emoji shortcodes (:slight_smile:) become the emoji.
-# - Display math written as $$...$$ (Discourse's math plugin) becomes
-#   [math]...[/math]. Single $...$ stays as text, because on a programming forum
-#   it is almost always a shell variable, a template string or a price.
+# - @mentions name the Exercism user's handle today, so that a mention of
+#   someone who has since changed their handle doesn't lead to whoever has
+#   the old one now. `users` finds the handles (see
+#   Forum::DiscourseImport::UserMap#handles).
+# - With `math`, display math written as $$...$$ (Discourse's math plugin)
+#   becomes [math]...[/math]: either on lines of its own, or as $$x^2$$ with
+#   no space inside the dollars, so that "echo $$ and kill $$" stays as it is.
+#   Single $...$ stays as text, because on a programming forum it is almost
+#   always a shell variable, a template string or a price. Messages don't
+#   draw math, so their import turns it off.
 #
-# Code blocks and inline code are left exactly as they are.
+# Code blocks (fenced or indented) and inline code are left exactly as they
+# are.
 class Forum::DiscourseImport::ConvertMarkdown
   include Mandate
 
-  initialize_with :raw, :uploads, polls: []
+  initialize_with :raw, :uploads, polls: [], users: nil, math: true
 
   def call
     text, code = protect_code(raw.to_s.gsub("\r\n", "\n"))
@@ -33,7 +42,8 @@ class Forum::DiscourseImport::ConvertMarkdown
     text = convert_links(text)
     text = convert_bare_uploads(text)
     text = convert_emoji(text)
-    text = convert_math(text)
+    text = convert_mentions(text)
+    text = convert_math(text) if math
     # The blocks above add blank lines around themselves.
     restore_code(text.gsub(/\n{3,}/, "\n\n").strip, code)
   end
@@ -45,8 +55,41 @@ class Forum::DiscourseImport::ConvertMarkdown
   def protect_code(text)
     code = []
     text = text.gsub(FENCED_CODE) { placeholder(code, ::Regexp.last_match(0)) }
+    text = protect_indented_code(text, code)
     text = text.gsub(INLINE_CODE) { placeholder(code, ::Regexp.last_match(0)) }
     [text, code]
+  end
+
+  # An indented code block starts after a blank line. Indented lines straight
+  # after a paragraph carry the paragraph on, and indented lines after a list
+  # item are the item's own text. Blank lines inside a block belong to it if
+  # more code follows them.
+  def protect_indented_code(text, code)
+    output = []
+    block = nil
+    blanks = []
+    after_blank = true
+    in_list = false
+    text.split("\n", -1).each do |line|
+      if line.strip.empty?
+        (block ? blanks : output) << line
+        after_blank = true
+      elsif INDENTED_LINE.match?(line) && (block || (after_blank && !in_list))
+        block = (block || []) + blanks + [line]
+        blanks = []
+        after_blank = false
+      else
+        output << placeholder(code, block.join("\n")) if block
+        output.concat(blanks)
+        block = nil
+        blanks = []
+        in_list = LIST_ITEM.match?(line) || (in_list && INDENTED_LINE.match?(line))
+        output << line
+        after_blank = false
+      end
+    end
+    output << placeholder(code, block.join("\n")) if block
+    output.concat(blanks).join("\n")
   end
 
   def placeholder(code, snippet)
@@ -67,10 +110,18 @@ class Forum::DiscourseImport::ConvertMarkdown
   end
 
   def quote(attributes, body)
-    handle = attributes.to_s.split(",").first.to_s.strip
+    handle = quote_author(attributes)
     quoted = body.strip.gsub(/\n{3,}/, "\n\n").lines.map { |line| line.strip.empty? ? ">" : "> #{line.chomp}" }.join("\n")
     attribution = handle.present? ? "@#{handle} wrote:\n" : ""
     "\n\n#{attribution}#{quoted}\n\n"
+  end
+
+  # The first part names the author, or with full names on, their full name,
+  # and then the username is in a part of its own.
+  def quote_author(attributes)
+    parts = attributes.to_s.split(",").map(&:strip)
+    username = parts.find { |part| part.start_with?("username:") }&.delete_prefix("username:")
+    (username || parts.first).to_s.strip
   end
 
   def convert_polls(text)
@@ -122,12 +173,27 @@ class Forum::DiscourseImport::ConvertMarkdown
     text.gsub(UPLOAD_REFERENCE) { |reference| upload_url(reference) || reference }
   end
 
+  # Shortcodes written next to each other (":tada::rocket:") are all
+  # converted, but not ones inside other text, as in "Foo::x::Bar".
   def convert_emoji(text)
-    text.gsub(EMOJI_SHORTCODE) { |shortcode| EMOJI[::Regexp.last_match(1)] || shortcode }
+    text.gsub(EMOJI_RUN) do |run|
+      run.gsub(EMOJI_SHORTCODE) { |shortcode| EMOJI[::Regexp.last_match(1)] || shortcode }
+    end
+  end
+
+  def convert_mentions(text)
+    return text if users.nil?
+
+    usernames = text.scan(MENTION).flatten.uniq
+    return text if usernames.empty?
+
+    handles = users.handles(usernames)
+    text.gsub(MENTION) { |mention| handles[::Regexp.last_match(1).downcase]&.then { |handle| "@#{handle}" } || mention }
   end
 
   def convert_math(text)
-    text.gsub(MATH) { "[math]#{::Regexp.last_match(1)}[/math]" }
+    text = text.gsub(DISPLAY_MATH) { "[math]\n#{::Regexp.last_match(1)}\n[/math]" }
+    text.gsub(INLINE_DISPLAY_MATH) { "[math]#{::Regexp.last_match(1)}[/math]" }
   end
 
   def upload_reference?(target) = WHOLE_UPLOAD_REFERENCE.match?(target)
@@ -157,14 +223,22 @@ class Forum::DiscourseImport::ConvertMarkdown
 
   FENCED_CODE = /^ {0,3}(`{3,}|~{3,})[^\n]*\n.*?^ {0,3}\1[`~]*[ \t]*$/m
   INLINE_CODE = /`[^`\n]+`/
+  INDENTED_LINE = /\A(?: {4}|\t)/
+  LIST_ITEM = /\A {0,3}(?:[-*+]|\d+[.)])(?:[ \t]|\z)/
 
   # The innermost [quote], with no other [quote] inside it.
   QUOTE = %r{\[quote(?:=["']?([^\]"']*)["']?)?\]\n?((?:(?!\[quote[=\]]).)*?)\n?\[/quote\]}mi
   POLL = %r{\[poll([^\]]*)\]\n?(.*?)\[/poll\]}mi
   DETAILS = %r{\[details(?:=["']?([^\]"']*)["']?)?\]\n?((?:(?!\[details[=\]]).)*?)\n?\[/details\]}mi
 
-  # Display math. An unmatched $$ has no closing pair, so it stays as it is.
-  MATH = /\$\$(.+?)\$\$/m
+  # Display math with each $$ on a line of its own, or within one line with no
+  # space just inside either $$ and no digit after the closing one. An
+  # unmatched $$ stays as it is.
+  DISPLAY_MATH = /^[ \t]*\$\$[ \t]*\n(.+?)\n[ \t]*\$\$[ \t]*$/m
+  INLINE_DISPLAY_MATH = /\$\$(?=\S)([^\n]*?\S)\$\$(?!\d)/
+
+  # Discourse usernames, as in its own mention rule.
+  MENTION = %r{(?<![\w@./-])@(\w(?:[\w.-]*\w)?)}
 
   IMAGE = /!\[([^\]]*)\]\(([^)\s]+)((?:\s+"[^"]*")?)\)/
   LINK = /(?<!!)\[([^\]]*)\]\(([^)\s]+)\)/
@@ -183,6 +257,7 @@ class Forum::DiscourseImport::ConvertMarkdown
 
   # Discourse writes a skin tone after the name, as in ":wave:t2:".
   EMOJI_SHORTCODE = /:([a-z0-9_+-]+):(?:t\d:)?/
+  EMOJI_RUN = /(?<![\w:])(?:#{EMOJI_SHORTCODE})+(?!\w)/
 
   # The emoji people use most on Discourse. Any other shortcode stays as text.
   EMOJI = {
@@ -212,5 +287,6 @@ class Forum::DiscourseImport::ConvertMarkdown
   }.freeze
 
   private_constant :BASE_62_DIGITS, :FENCED_CODE, :INLINE_CODE, :QUOTE, :POLL, :DETAILS, :IMAGE, :LINK,
-    :DISCOURSE_ALT_SUFFIX, :UPLOAD_REFERENCE, :WHOLE_UPLOAD_REFERENCE, :EMOJI_SHORTCODE, :EMOJI, :MATH
+    :DISCOURSE_ALT_SUFFIX, :UPLOAD_REFERENCE, :WHOLE_UPLOAD_REFERENCE, :EMOJI_SHORTCODE, :EMOJI_RUN, :EMOJI,
+    :DISPLAY_MATH, :INLINE_DISPLAY_MATH, :MENTION, :INDENTED_LINE, :LIST_ITEM
 end

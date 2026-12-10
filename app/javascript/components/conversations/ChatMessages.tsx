@@ -5,6 +5,7 @@ import React, {
   useState,
   type ReactNode,
 } from 'react'
+import { LoadingSpinner } from '../forum/common/LoadingSpinner'
 import type { ConversationMessage, ConversationsCopy } from './types'
 import styles from './Conversations.module.css'
 
@@ -14,15 +15,17 @@ const PAGE = 50
 // How far from the bottom counts as reading the latest messages, and from the
 // top as reading the first.
 const NEAR_BOTTOM = 200
+// How long the made-up wait for earlier messages lasts (see showEarlier).
+const PLACEHOLDER_LOAD_TIME = 500
 const NEAR_TOP = 200
 
 /**
  * A conversation as a chat that scrolls with the page. Its header sticks to
  * the top of the screen and the reply box to the bottom, and the messages
  * move between them. It opens on the first new message, or on the latest one.
- * Older messages load, 50 at a time, when the reader scrolls to the top or
- * presses Load earlier messages, and the messages they were reading stay
- * where they were. Jump to latest shows once they scroll away from the
+ * Older messages load, 50 at a time, when the reader scrolls to the top, under
+ * a white veil with a spinner, and the messages they were reading stay where
+ * they were. Jump to latest shows once they scroll away from the
  * bottom, and Jump to top while they scroll up, away from the first message.
  * A message they send scrolls into view.
  *
@@ -62,6 +65,36 @@ export function ChatMessages({
   })
   const [isAwayFromLatest, setIsAwayFromLatest] = useState(false)
   const [isAwayFromTop, setIsAwayFromTop] = useState(false)
+  // Whether the reader has scrolled themselves, with the wheel, a finger or
+  // the keyboard. Until then the header stays full size, even where the page
+  // opened away from the latest message.
+  const [hasScrolled, setHasScrolled] = useState(false)
+  useEffect(() => {
+    if (hasScrolled) return
+    const scrolled = () => setHasScrolled(true)
+    const keyScrolled = (event: KeyboardEvent) => {
+      if (
+        [
+          'ArrowUp',
+          'ArrowDown',
+          'PageUp',
+          'PageDown',
+          'Home',
+          'End',
+          ' ',
+        ].includes(event.key)
+      )
+        scrolled()
+    }
+    window.addEventListener('wheel', scrolled, { passive: true })
+    window.addEventListener('touchmove', scrolled, { passive: true })
+    window.addEventListener('keydown', keyScrolled)
+    return () => {
+      window.removeEventListener('wheel', scrolled)
+      window.removeEventListener('touchmove', scrolled)
+      window.removeEventListener('keydown', keyScrolled)
+    }
+  }, [hasScrolled])
   // The page's height before older messages were added, to keep the
   // reader's place.
   const heightBefore = useRef<number | null>(null)
@@ -149,10 +182,28 @@ export function ChatMessages({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
+  // While the earlier messages load, a spinner shows in place of the button.
+  const [isLoadingEarlier, setIsLoadingEarlier] = useState(false)
+  // Where the spinner sits on the screen: the middle of the messages that
+  // show between the header and the reply box.
+  const [spinnerTop, setSpinnerTop] = useState(0)
+  const foot = useRef<HTMLDivElement>(null)
+
   const showEarlier = () => {
-    if (!hasEarlier) return
-    heightBefore.current = pageHeight()
-    setShown((current) => current + PAGE)
+    if (!hasEarlier || isLoadingEarlier) return
+    const above = head.current?.getBoundingClientRect().bottom ?? 0
+    const below =
+      foot.current?.getBoundingClientRect().top ?? window.innerHeight
+    // The middle of that space. The spinner and its text centre on it.
+    setSpinnerTop((above + below) / 2)
+    setIsLoadingEarlier(true)
+    // TODO: The page has every message, so this waits a moment to stand in for
+    // asking the server for the earlier page (see the TODO above).
+    window.setTimeout(() => {
+      heightBefore.current = pageHeight()
+      setShown((current) => current + PAGE)
+      setIsLoadingEarlier(false)
+    }, PLACEHOLDER_LOAD_TIME)
   }
 
   // Reaching the top loads the earlier messages.
@@ -203,9 +254,15 @@ export function ChatMessages({
 
   return (
     <div className={styles.chat} ref={root}>
-      <div className={styles.chatHead} ref={head}>
+      <div
+        className={styles.chatHead}
+        ref={head}
+        data-compact={(hasScrolled && isAwayFromLatest) || undefined}
+      >
         <div className={styles.chatHeadCard}>{header}</div>
-        {isAwayFromTop ? (
+        {/* Hidden while earlier messages load, so it doesn't cover the
+            spinner. */}
+        {isAwayFromTop && !isLoadingEarlier ? (
           <button
             type="button"
             className={styles.jumpToTop}
@@ -216,15 +273,16 @@ export function ChatMessages({
         ) : null}
       </div>
       <div className={styles.chatBody}>
-        {hasEarlier ? (
-          <div ref={top} className={styles.earlier}>
-            <button
-              type="button"
-              className="btn-default btn-xs"
-              onClick={showEarlier}
-            >
-              {copy.loadEarlier}
-            </button>
+        {/* Reaching this loads the earlier messages. */}
+        {hasEarlier ? <div ref={top} className={styles.earlier} /> : null}
+        {/* While they load, a white veil over the messages, with a spinner
+            in the middle of the screen. */}
+        {isLoadingEarlier ? (
+          <div className={styles.loadingOverlay}>
+            <div className={styles.loadingSpinner} style={{ top: spinnerTop }}>
+              <LoadingSpinner label={copy.loadingEarlier} />
+              <p className={styles.loadingText}>{copy.loadingEarlier}</p>
+            </div>
           </div>
         ) : null}
         {messages.length === 0 ? (
@@ -247,6 +305,7 @@ export function ChatMessages({
       </div>
       <div
         className={styles.chatFoot}
+        ref={foot}
         // The reply box grows upwards when it is clicked into. If the reader
         // was at the latest message, it stays in view above the box.
         onFocus={() => {

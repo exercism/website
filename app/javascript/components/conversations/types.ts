@@ -48,6 +48,7 @@ export type ConversationsCopy = {
   clearSearch: string
   // Above the messages, and over them once the reader scrolls up.
   loadEarlier: string
+  loadingEarlier: string
   jumpToLatest: string
   jumpToTop: string
   newCount: string
@@ -85,6 +86,7 @@ export type ConversationsCopy = {
   replyPlaceholder: string
   send: string
   sendHint: string
+  saveHint: string
   discardReply: {
     title: string
     description: string

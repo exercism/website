@@ -26,4 +26,17 @@ class Forum::SerializeCategoriesTest < ActiveSupport::TestCase
 
     assert_equal(["building_moderators"], result.first[:subcategories].map { |c| c[:id] })
   end
+
+  test "reads the threads counts from the cache once for all the categories" do
+    reads = 0
+    subscriber = ActiveSupport::Notifications.subscribe("cache_read.active_support") do |event|
+      reads += 1 if event.payload[:key] == Forum::Category::THREADS_COUNTS_CACHE_KEY
+    end
+
+    Forum::SerializeCategories.(Forum::Category.all)
+
+    assert_equal 1, reads
+  ensure
+    ActiveSupport::Notifications.unsubscribe(subscriber)
+  end
 end

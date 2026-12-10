@@ -1,7 +1,7 @@
 class Mentor::DiscussionPost < ApplicationRecord
   include Moderatable
 
-  self.moderation_label = "Mentoring post"
+  self.moderation_label_key = :mentoring_post
   self.moderation_type = :mentoring_post
 
   belongs_to :discussion, counter_cache: :num_posts
@@ -28,7 +28,8 @@ class Mentor::DiscussionPost < ApplicationRecord
 
   def moderation_context
     recipient = by_student? ? discussion.mentor : discussion.student
-    "Mentoring post to #{recipient.handle} on #{discussion.track_title}: #{discussion.exercise_title}"
+    I18n.t("moderation.contexts.mentoring_post", recipient: recipient.handle, track: discussion.track_title,
+      exercise: discussion.exercise_title)
   end
 
   def moderation_replying_to = previous_post&.content_markdown

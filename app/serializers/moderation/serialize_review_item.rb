@@ -13,7 +13,7 @@ class Moderation::SerializeReviewItem
       flagged_question: item.flagged_question,
       score: item.score&.to_f,
       content: item.content_snapshot.presence || record&.moderation_text,
-      context: item.context.presence || record&.moderation_context,
+      context: record&.moderation_context || item.context.presence,
       record: serialized_record,
       reporter: serialized_reporter,
       created_at: item.created_at.iso8601

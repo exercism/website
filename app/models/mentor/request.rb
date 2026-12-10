@@ -5,7 +5,7 @@ class Mentor::Request < ApplicationRecord
 
   self.moderation_author_column = :student_id
   self.moderation_text_column = :comment_markdown
-  self.moderation_label = "Mentoring request"
+  self.moderation_label_key = :mentoring_request
   self.moderation_type = :mentoring_request
 
   enum :status, { pending: 0, fulfilled: 1, cancelled: 2 }
@@ -69,11 +69,14 @@ class Mentor::Request < ApplicationRecord
 
   def to_param = uuid
   def moderation_author = student
-  def moderation_context = "Mentoring request on #{track_title}: #{exercise_title}"
+  def moderation_context = I18n.t("moderation.contexts.mentoring_request", track: track_title, exercise: exercise_title)
   def moderation_thread_title = "Mentoring on #{track_title}: #{exercise_title}"
 
   # A mentor's first reply is checked before it is saved, so this describes it for moderators.
-  def moderation_reply_context = "First reply to #{student_handle}'s mentoring request on #{track_title}: #{exercise_title}"
+  def moderation_reply_context
+    I18n.t("moderation.contexts.first_reply", student: student_handle, track: track_title, exercise: exercise_title)
+  end
+
   def status = super.to_sym
   def type = super.to_sym
 

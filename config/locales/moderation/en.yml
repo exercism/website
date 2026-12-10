@@ -1,0 +1,36 @@
+en:
+  moderation:
+    # What moderators see each kind of record called
+    labels:
+      post: Post
+      mentoring_request: Mentoring request
+      mentoring_post: Mentoring post
+      solution_comment: Solution comment
+      forum_post: Forum post
+    # What moderators see about a record, to tell it from the others
+    contexts:
+      mentoring_request: "Mentoring request on %{track}: %{exercise}"
+      first_reply: "First reply to %{student}'s mentoring request on %{track}: %{exercise}"
+      mentoring_post: "Mentoring post to %{recipient} on %{track}: %{exercise}"
+      solution_comment: "Comment on %{owner}'s solution to %{track}: %{exercise}"
+      forum_post: "Forum post in “%{title}”"
+    # The rows of a user's moderation history and the log of recent actions
+    actions:
+      none: Removed restrictions
+      purgatory: Put in purgatory
+      approved: Approved
+      disabled: Disabled
+      content_flagged: Flagged a post
+      content_approved: Approved a post
+      content_rejected: Rejected a post
+      dismissed: Dismissed a report
+    # What a moderator is told after a decision
+    messages:
+      domain_blocked: "%{domain} is now blocked."
+      domain_unblocked: "%{domain} is no longer blocked."
+      post_approved: Approved that post.
+      post_rejected: Rejected that post.
+      item_dismissed: Dismissed that item.
+      user_approved: "%{handle} is approved."
+      user_disabled: "%{handle} is now disabled."
+      user_reversed: "%{handle} is back to normal."

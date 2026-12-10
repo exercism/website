@@ -6,7 +6,6 @@ import { useThreadPageUpdates } from '@/hooks/forum/thread-page-updates'
 import type { DockQuote } from '@/hooks/forum/use-reply-dock'
 import { addQuote, swapReplyMention } from '@/utils/forum/markdown-editing'
 import { useAppTranslation } from '@/i18n/useAppTranslation'
-import { CloseIcon } from '../icons'
 import {
   draftKeyFor,
   headingFor,
@@ -154,10 +153,9 @@ export function Composer({
     onPublished?.()
   }
 
-  // The page has Close and the submit button in its header. The modal has an
-  // X there, and the submit button at the bottom with the draft's status
-  // beside it. The dock has Cancel and the submit button at the bottom.
-  // Closing keeps the draft.
+  // The page has Cancel and the submit button in its header. The modal and
+  // the dock have them at the bottom, the modal with the draft's status
+  // beside them. Cancelling keeps the draft.
   const isDock = variant === 'docked'
   // The dock sits on the thread page, which has its own h1.
   const Heading = isDock ? 'h2' : 'h1'
@@ -194,21 +192,10 @@ export function Composer({
                 className="btn-default btn-s"
                 onClick={onClose}
               >
-                {t('close')}
+                {t('cancel')}
               </button>
               {submitButton}
             </>
-          )}
-          {variant === 'modal' && (
-            <button
-              type="button"
-              className={styles.closeIcon}
-              title={t('close')}
-              aria-label={t('close')}
-              onClick={onClose}
-            >
-              <CloseIcon />
-            </button>
           )}
         </div>
       </header>
@@ -268,6 +255,9 @@ export function Composer({
       {variant === 'modal' && (
         <footer className={styles.footer}>
           <DraftIndicator status={draft.status} />
+          <button type="button" className="btn-default btn-s" onClick={onClose}>
+            {t('cancel')}
+          </button>
           {submitButton}
         </footer>
       )}

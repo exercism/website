@@ -189,8 +189,10 @@ export function SearchBox({
           </button>
           <button
             type="submit"
-            // Purple once there is something to search for.
+            // Purple once there is something to search for, and greyed out
+            // until then.
             className={`${styles.submit} ${canClear ? styles.ready : ''}`}
+            disabled={!canClear}
             title={t('search')}
             aria-label={t('search')}
           >

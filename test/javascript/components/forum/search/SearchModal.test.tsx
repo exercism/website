@@ -82,6 +82,33 @@ describe('SearchModal', () => {
     expect(screen.queryByRole('alert')).toBeNull()
   })
 
+  it('stays open and offers to try again when the filters fail to load', async () => {
+    const realLocation = window.location
+    const assign = jest.fn()
+    delete (window as any).location
+    ;(window as any).location = new URL('https://exercism.org/forum')
+    ;(window as any).location.assign = assign
+    const succeed = fetched.getMockImplementation()
+    fetched.mockImplementation(async (path: string) =>
+      path.includes('q=') ? succeed?.(path) : { ok: false, status: 500 }
+    )
+    render(<SearchModal initialText="mutex" onClose={jest.fn()} />)
+    const retry = await screen.findByRole('button', { name: 'Try again' })
+    expect(
+      screen.getByText("We couldn't load the filters.")
+    ).toBeInTheDocument()
+    await screen.findByText('Threads 1')
+
+    fetched.mockImplementation(succeed)
+    fireEvent.click(retry)
+
+    expect(
+      await screen.findByLabelText('Threads I started')
+    ).toBeInTheDocument()
+    expect(assign).not.toHaveBeenCalled()
+    ;(window as any).location = realLocation
+  })
+
   describe('when the page is older than the server', () => {
     const realLocation = window.location
     let assign: jest.Mock

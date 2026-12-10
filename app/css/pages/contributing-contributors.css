@@ -109,8 +109,34 @@
                 @apply flex items-center gap-8;
                 @apply md:ms-auto;
             }
+            & .c-react-wrapper-common-flair-chip {
+                width: 30px;
+                height: 30px;
+
+                @screen md {
+                    width: 34px;
+                    height: 34px;
+                }
+            }
             & .c-flair-chip {
                 @apply relative z-shadow;
+                width: 30px;
+                height: 30px;
+
+                @screen md {
+                    width: 34px;
+                    height: 34px;
+                }
+
+                & .c-icon {
+                    width: 20px;
+                    height: 20px;
+
+                    @screen md {
+                        width: 22px;
+                        height: 22px;
+                    }
+                }
             }
             & .c-primary-reputation {
                 transform: scale(0.8);

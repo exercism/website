@@ -63,10 +63,6 @@ class API::Forum::ThreadsController < API::Forum::BaseController
   private
   def per_page = (params[:per_page].presence || MAX_PER_PAGE).to_i.clamp(1, MAX_PER_PAGE)
 
-  def ensure_moderator!
-    render_403(:forum_moderator_required) unless ::Forum.moderator?(current_user)
-  end
-
   def changes
     {}.tap do |changes|
       %i[closed pinned].each { |flag| changes[flag] = boolean_param(flag) if params.key?(flag) }

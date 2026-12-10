@@ -55,9 +55,11 @@ export function Post({ post, thread, viewerState, replyToHandle }: PostProps) {
   // The post that started the thread.
   const isOriginal = post.number === 1
   // A moderator is choosing posts to move. The opening post stays, as the thread
-  // would have no start without it.
+  // would have no start without it. The server refuses deleted posts and posts
+  // that others don't see as normal, so they have no checkbox.
   const isChoosing = selection.threadId === thread.id
-  const canChoose = isChoosing && !isOriginal
+  const canChoose =
+    isChoosing && !isOriginal && !post.isDeleted && !isModeratedPost(post)
   const isChosen = canChoose && selection.postIds.includes(post.id)
 
   return (
@@ -100,7 +102,7 @@ export function Post({ post, thread, viewerState, replyToHandle }: PostProps) {
           {t('moveThisPost')}
         </label>
       )}
-      {isChoosing && !canChoose && (
+      {isChoosing && isOriginal && (
         <p className={`${styles.choose} ${styles.chooseLocked}`}>
           <LockIcon />
           {t('openingPostStays')}

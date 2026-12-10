@@ -11,10 +11,10 @@ import type {
 } from '@/components/forum/types'
 import { useForumWrite } from '@/hooks/forum/use-forum-write'
 import { usePostSelection } from '@/hooks/forum/use-post-selection'
-import { fetchQuickSearch } from '@/utils/forum/api'
+import { fetchQuickSearch, movePosts } from '@/utils/forum/api'
 import { excerptFromHtml } from '@/utils/forum/excerpt'
 import { formatCount } from '@/utils/forum/format'
-import { placeholderMovePosts } from '@/utils/forum/placeholders'
+import { threadPath } from '@/utils/forum/urls'
 import { userOrDeleted } from '@/utils/forum/users'
 import { useAppTranslation } from '@/i18n/useAppTranslation'
 import fields from '../common/Fields.module.css'
@@ -72,7 +72,7 @@ export function MovePostsModal({
     setProblem(null)
     run(
       async () => {
-        const { path } = await placeholderMovePosts(thread.id, {
+        const { thread: movedTo, postNumber } = await movePosts(thread.id, {
           postIds: posts.map((post) => post.id),
           to:
             destination === 'new'
@@ -80,7 +80,7 @@ export function MovePostsModal({
               : { threadId: (target as QuickSearchThread).id },
         })
         stop()
-        router.visit(path)
+        router.visit(threadPath(movedTo, postNumber))
       },
       t('moveFailed'),
       setProblem

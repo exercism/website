@@ -11,17 +11,22 @@ import { ActionTip } from '../common/ActionTip'
 import styles from './PostActions.module.css'
 
 // Deleting a reply removes it from the page. Deleting the opening post deletes
-// the thread and goes to its category, unless its author deletes it after
-// someone has replied: then the post shows as deleted, and the replies stay.
-// The server decides, so the page follows what comes back. A toast confirms
-// the deletion, as there is nothing left to see.
+// the thread and goes to its category, unless someone else has replied: then
+// the post shows as deleted, and the replies stay. The server decides, so the
+// page follows what comes back. A toast confirms the deletion, as there is
+// nothing left to see.
+//
+// A moderator deleting someone else's opening post is asked about the post.
+// Delete thread in ModeratorControls is how they delete a whole thread.
 export function DeletePostButton({
   post,
   thread,
   deletesThread,
+  isOwnPost,
 }: {
   post: ForumPost
   thread: ForumThread
+  isOwnPost: boolean
   // For the opening post: whether deleting it deletes the thread too
   // (viewerState.deletingOpeningPostDeletesThread).
   deletesThread: boolean
@@ -51,7 +56,17 @@ export function DeletePostButton({
       description: t('threadWithReplies.description'),
       button: t('threadWithReplies.button'),
     },
-  }[deletionKind(post, thread, deletesThread)]
+    othersOpeningPost: {
+      title: t('othersOpeningPost.title'),
+      description: t('othersOpeningPost.description'),
+      button: t('othersOpeningPost.button'),
+    },
+    othersOpeningPostDeletesThread: {
+      title: t('othersOpeningPostDeletesThread.title'),
+      description: t('othersOpeningPostDeletesThread.description'),
+      button: t('othersOpeningPostDeletesThread.button'),
+    },
+  }[deletionKind(post, thread, deletesThread, isOwnPost)]
 
   const remove = () => {
     setConfirming(false)
@@ -94,10 +109,22 @@ export function DeletePostButton({
 function deletionKind(
   post: ForumPost,
   thread: ForumThread,
-  deletesThread: boolean
-): 'reply' | 'openingPost' | 'thread' | 'threadWithReplies' {
+  deletesThread: boolean,
+  isOwnPost: boolean
+):
+  | 'reply'
+  | 'openingPost'
+  | 'thread'
+  | 'threadWithReplies'
+  | 'othersOpeningPost'
+  | 'othersOpeningPostDeletesThread' {
   if (post.number !== 1) {
     return 'reply'
+  }
+  if (!isOwnPost) {
+    return deletesThread
+      ? 'othersOpeningPostDeletesThread'
+      : 'othersOpeningPost'
   }
   if (!deletesThread) {
     return 'openingPost'

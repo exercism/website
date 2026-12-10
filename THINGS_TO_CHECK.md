@@ -257,3 +257,12 @@ The forum's PRs are merged into this branch. Each one adds what needs checking b
 ## Seeds for checking
 
 - Run `bin/rails forum:seed_dev messages:seed_dev` on your development database (`lib/forum_dev_seed.rb`, `lib/forum_check_seed.rb`, `lib/messages_dev_seed.rb`). It should finish without errors, and `FORUM_CHECKS.md` lists a thread or conversation for each thing to check, with who to sign in as.
+
+## Moderators deleting an opening post
+
+- As a moderator, click the bin on someone else's opening post in a thread where another person has replied (`post/DeletePostButton.tsx`): the modal says "Delete this post?" with "Delete post", and the thread and its replies stay, with "This post has been deleted" in the opening post's place.
+- As a moderator, click the bin on someone else's opening post in a thread with no replies, or only the author's own: the modal still says "Delete this post?" and "Delete post", says the thread will be deleted with it, and the page goes to the category with "Thread deleted.".
+- As a moderator, use Delete on the "This post needs checking" band of a flagged opening post (`post/PostModerationNote.tsx`), once in a thread with someone else's reply and once without: the first keeps the thread and shows the placeholder, and the second goes to the category.
+- On the Review posts page (`components/moderation/PostCard.tsx`), click Reject on a flagged opening post: the modal says the thread and its replies will stay when someone else has replied, and that the whole thread will be deleted when nobody has. Check the thread afterwards.
+- Delete thread in the Moderator Controls panel (`thread/ModeratorControls.tsx`, `thread/DeleteThreadButton.tsx`) still deletes the whole thread with its replies.
+- In the Moderator Controls panel's Posts section, Move posts has no hint text under it.

@@ -338,7 +338,7 @@ describe('A post that others do not see as normal', () => {
     expect(toast.success).toHaveBeenCalledWith('Post deleted.')
   })
 
-  it('goes to the category when a moderator deletes a flagged opening post', async () => {
+  it('goes to the category when a moderator deletes a flagged opening post nobody else replied to', async () => {
     mockViewer = { handle: 'mod', isModerator: true }
     ;(decideOnReportedPost as jest.Mock).mockResolvedValue(undefined)
     render(
@@ -354,12 +354,11 @@ describe('A post that others do not see as normal', () => {
     )
 
     await userEvent.click(screen.getByRole('button', { name: 'Delete' }))
+    expect(screen.getByText('Delete this post?')).toBeInTheDocument()
     expect(
-      screen.getByText(/the whole thread and all its replies will be deleted/)
+      screen.getByText(/the thread will be deleted with it/)
     ).toBeInTheDocument()
-    await userEvent.click(
-      screen.getByRole('button', { name: 'Delete thread and replies' })
-    )
+    await userEvent.click(screen.getByRole('button', { name: 'Delete post' }))
 
     expect(decideOnReportedPost).toHaveBeenCalledWith(12, 'reject')
     await waitFor(() =>
@@ -370,6 +369,37 @@ describe('A post that others do not see as normal', () => {
     )
     expect(mockReload).not.toHaveBeenCalled()
     expect(toast.success).toHaveBeenCalledWith('Thread deleted.')
+  })
+
+  it('keeps the thread when a moderator deletes a flagged opening post after someone else replied', async () => {
+    mockViewer = { handle: 'mod', isModerator: true }
+    ;(decideOnReportedPost as jest.Mock).mockResolvedValue(undefined)
+    render(
+      <Post
+        post={{
+          ...postBy({}),
+          number: 1,
+          moderation: { state: 'flagged', reviewItemId: 12 },
+        }}
+        thread={{ ...thread, postsCount: 3 }}
+        viewerState={
+          {
+            deletingOpeningPostDeletesThread: false,
+          } as ThreadViewerState
+        }
+      />
+    )
+
+    await userEvent.click(screen.getByRole('button', { name: 'Delete' }))
+    expect(
+      screen.getByText(/The thread and its replies will stay/)
+    ).toBeInTheDocument()
+    await userEvent.click(screen.getByRole('button', { name: 'Delete post' }))
+
+    expect(decideOnReportedPost).toHaveBeenCalledWith(12, 'reject')
+    await waitFor(() => expect(mockReload).toHaveBeenCalled())
+    expect(mockThreadPage.threadDeleted).not.toHaveBeenCalled()
+    expect(toast.success).toHaveBeenCalledWith('Post deleted.')
   })
 
   it('lets a moderator approve a reported post, which stays usable', async () => {
@@ -525,9 +555,10 @@ describe('A post that others do not see as normal', () => {
     )
 
     await userEvent.click(screen.getByRole('button', { name: 'Delete' }))
-    // With no replies, the dialog doesn't mention them.
-    expect(screen.queryByText(/all its replies/)).toBeNull()
-    await userEvent.click(screen.getByRole('button', { name: 'Delete thread' }))
+    expect(
+      screen.getByText(/the thread will be deleted with it/)
+    ).toBeInTheDocument()
+    await userEvent.click(screen.getByRole('button', { name: 'Delete post' }))
 
     expect(deletePost).toHaveBeenCalledWith(1)
     await waitFor(() =>

@@ -102,6 +102,7 @@ export function PostActions({
           post={post}
           thread={thread}
           deletesThread={viewerState?.deletingOpeningPostDeletesThread ?? true}
+          isOwnPost={isOwnPost}
         />
       )}
       {canFlag && (

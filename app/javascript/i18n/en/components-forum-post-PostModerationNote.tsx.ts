@@ -35,17 +35,17 @@ export default {
     description: "It will be removed from the thread. This can't be undone.",
     button: 'Delete post',
   },
-  deleteThread: {
-    title: 'Delete this thread?',
+  deleteOpeningPost: {
+    title: 'Delete this post?',
     description:
-      "This post starts the thread, so the whole thread will be deleted. This can't be undone.",
-    button: 'Delete thread',
+      "This post starts the thread. The thread and its replies will stay, and the post will say “This post has been deleted”. This can't be undone.",
+    button: 'Delete post',
   },
-  deleteThreadWithReplies: {
-    title: 'Delete this thread?',
+  deleteOpeningPostAndThread: {
+    title: 'Delete this post?',
     description:
-      "This post starts the thread, so the whole thread and all its replies will be deleted. This can't be undone.",
-    button: 'Delete thread and replies',
+      "This post starts the thread, and nobody else has a reply that others can see, so the thread will be deleted with it. This can't be undone.",
+    button: 'Delete post',
   },
   disableUserDialog: {
     title: 'Disable {{handle}}?',

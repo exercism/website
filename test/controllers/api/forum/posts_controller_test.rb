@@ -166,11 +166,24 @@ class API::Forum::PostsControllerTest < API::BaseTestCase
       response.parsed_body["post"].slice("number", "is_deleted", "author", "content_markdown"))
   end
 
-  test "a moderator deleting someone's opening post deletes the thread and its replies" do
+  test "a moderator deleting someone's opening post after someone else replied keeps the thread" do
     setup_user create(:user, roles: [:moderator])
     thread = create :forum_thread
     first = create(:forum_post, thread:, user: thread.user)
     create(:forum_post, thread:)
+
+    delete api_forum_post_path(first), headers: @headers, as: :json
+
+    assert_response :ok
+    assert Forum::Thread.exists?(thread.id)
+    assert first.reload.deleted?
+    refute response.parsed_body["is_thread_deleted"]
+  end
+
+  test "a moderator deleting someone's opening post with no other replies deletes the thread" do
+    setup_user create(:user, roles: [:moderator])
+    thread = create :forum_thread
+    first = create(:forum_post, thread:, user: thread.user)
 
     delete api_forum_post_path(first), headers: @headers, as: :json
 

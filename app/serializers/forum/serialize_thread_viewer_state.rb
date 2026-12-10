@@ -12,7 +12,7 @@ class Forum::SerializeThreadViewerState
       editable_post_ids: posts.select { |post| post.editable_by?(user) }.map(&:id),
       deletable_post_ids: posts.select { |post| post.deletable_by?(user) }.map(&:id),
       # What deleting the opening post would do, so the page can say so first.
-      deleting_opening_post_deletes_thread: thread.deleted_with_opening_post_by?(user),
+      deleting_opening_post_deletes_thread: thread.deleted_with_opening_post?,
       # Once the opening post is deleted, the page offers this in its place.
       can_delete_thread: thread.deletable_by?(user),
       can_mark_resolution: thread.resolution_markable_by?(user),

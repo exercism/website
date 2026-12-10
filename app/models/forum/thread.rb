@@ -215,9 +215,9 @@ class Forum::Thread < ApplicationRecord
   # the thread.
   def replied_to_by_others? = shown_replies_by_others?
 
-  # Deleting the opening post deletes the whole thread, unless its author
-  # deletes it after someone else has replied (see Forum::Post::Delete).
-  def deleted_with_opening_post_by?(user) = user&.id != user_id || !replied_to_by_others?
+  # Deleting the opening post deletes the whole thread until someone else
+  # replies. After that, the thread stays (see Forum::Post::Delete).
+  def deleted_with_opening_post? = !replied_to_by_others?
 
   def resolution_markable_by?(user)
     return false if user.nil?

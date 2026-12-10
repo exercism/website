@@ -25,10 +25,12 @@ interface ThreadRowProps {
 export function ThreadRow({ thread, state }: ThreadRowProps) {
   const { t } = useAppTranslation('components/forum/threads/ThreadRow.tsx')
   const replies = Math.max(thread.postsCount - 1, 0)
-  const author = userOrDeleted(thread.author)
-  const lastPoster = thread.lastPoster ?? author
+  // Null while others can't see the opening post, so the row names nobody.
+  const author = thread.author
+  const lastPoster = userOrDeleted(thread.lastPoster ?? author)
   // Up to five: the starter, the people who posted most, and the last poster.
-  const people = thread.participants.length > 0 ? thread.participants : [author]
+  const people =
+    thread.participants.length > 0 || !author ? thread.participants : [author]
 
   return (
     <li className={styles.item} data-thread-id={thread.id}>
@@ -58,9 +60,11 @@ export function ThreadRow({ thread, state }: ThreadRowProps) {
             <CategoryLabel category={thread.category} />
             <TrackLabel track={thread.track} />
             {thread.isResolved && <StatusTag isSolved />}
-            <span className={styles.author}>
-              {t('startedBy', { handle: author.handle })}
-            </span>
+            {author && (
+              <span className={styles.author}>
+                {t('startedBy', { handle: author.handle })}
+              </span>
+            )}
           </div>
         </div>
         <div className={styles.people}>

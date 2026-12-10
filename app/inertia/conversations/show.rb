@@ -1,7 +1,7 @@
 # One conversation and all its messages, with the reply box at the bottom
 # (pages/Conversations/Show.tsx). last_read_message_id is where the viewer had
 # read up to before this visit, so the page can mark the messages that are new
-# to them.
+# to them. The page moves it on as messages come on screen.
 class Inertia::Conversations::Show < Inertia::Conversations::Page
   component "Conversations/Show"
 
@@ -35,7 +35,8 @@ class Inertia::Conversations::Show < Inertia::Conversations::Page
       links: {
         index: helpers.conversations_path,
         messages: helpers.api_conversation_messages_path(conversation),
-        mute: helpers.api_conversation_mute_path(conversation)
+        mute: helpers.api_conversation_mute_path(conversation),
+        reading: helpers.api_conversation_reading_path(conversation)
       }
     }
   end

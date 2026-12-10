@@ -34,7 +34,7 @@ class API::Forum::SearchController < API::Forum::BaseController
   def use_track!
     return if params[:track].blank?
 
-    @track = ::Track.find_by(slug: params[:track])
+    @track = ::Track.active.find_by(slug: params[:track])
     render_404(:track_not_found) unless @track
   end
 

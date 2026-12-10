@@ -48,7 +48,7 @@ class Forum::ResolveListPath
   end
 
   memoize
-  def track = Track.find_by(slug: track_parts.first)
+  def track = Track.active.find_by(slug: track_parts.first)
 
   def exercise = track.exercises.find_by(slug: track_parts.second)
 

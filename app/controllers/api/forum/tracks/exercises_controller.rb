@@ -6,7 +6,7 @@ class API::Forum::Tracks::ExercisesController < API::Forum::BaseController
   skip_before_action :ensure_onboarded!
 
   def index
-    track = ::Track.find_by(slug: params[:track_slug])
+    track = ::Track.active.find_by(slug: params[:track_slug])
     return render_track_not_found if track.nil?
 
     render json: { exercises: ::Forum::SerializeExercises.(track.exercises.available.order(:title)) }

@@ -35,7 +35,7 @@ export type Conversation = {
   id: number
   people: ConversationUser[]
   isMuted: boolean
-  links: { index: string; messages: string; mute: string }
+  links: { index: string; messages: string; mute: string; reading: string }
 }
 
 // Every string on the messages pages, translated by Rails

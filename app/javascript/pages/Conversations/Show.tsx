@@ -6,6 +6,7 @@ import { MessageItem } from '@/components/conversations/MessageItem'
 import { MuteToggle } from '@/components/conversations/MuteToggle'
 import { RelativeTime } from '@/components/forum/common/RelativeTime'
 import { ReplyForm } from '@/components/conversations/ReplyForm'
+import { ReadingTracker } from '@/components/conversations/ReadingTracker'
 import { ChatMessages } from '@/components/conversations/ChatMessages'
 import {
   MessagesLayout,
@@ -88,6 +89,12 @@ export default function Show({
   return (
     <>
       <PageHead meta={meta} />
+      <ReadingTracker
+        key={conversation.id}
+        url={conversation.links.reading}
+        messages={messages}
+        lastReadMessageId={lastReadMessageId}
+      />
       <MessagesLayout {...list} currentId={conversation.id}>
         {/* A chat that scrolls with the page, with the header stuck to the
             top of the screen and the reply box to the bottom. */}

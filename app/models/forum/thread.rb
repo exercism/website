@@ -74,33 +74,56 @@ class Forum::Thread < ApplicationRecord
   # with their posts shown as pending moderation. Once someone else has
   # replied, the thread stays for everyone, so they can get back to it, with
   # its opening post shown as deleted or as being checked.
-  def self.hidden_from_others_sql
-    sanitize_sql_array([<<~SQL.squish, *moderation_sql_values])
-      ((EXISTS (
-        SELECT 1 FROM users authors
-        WHERE authors.id = forum_threads.user_id AND authors.moderation_status = :disabled
-      ) OR EXISTS (
-        SELECT 1 FROM forum_posts first_posts
-        WHERE first_posts.thread_id = forum_threads.id AND first_posts.number = 1
-          AND first_posts.moderation_status IN (:awaiting_check)
-      ) OR EXISTS (
-        SELECT 1 FROM users authors
-        WHERE authors.id = forum_threads.user_id
-          AND authors.moderation_status = :purgatory AND forum_threads.created_at >= #{purgatory_started_sql}
-      )) AND NOT (#{shown_replies_by_others_sql}))
-    SQL
-  end
+  def self.hidden_from_others_sql = "forum_threads.id IN (#{moderated_threads_sql(hidden_condition_sql('moderated'))})"
 
   # The SQL for a thread that is in nobody's lists but its author's and moderators':
   # it is hidden from others, or its opening post is flagged and nobody else has
   # replied.
-  def self.unlisted_sql
+  def self.unlisted_sql = "forum_threads.id IN (#{moderated_threads_sql(unlisted_condition_sql('moderated'))})"
+
+  # The threads that match the condition, which names the thread `moderated`.
+  # Every list checks every thread it might show, so the condition only runs
+  # for the few threads that moderation can hide: those started by an author
+  # in purgatory or disabled, and those with an opening post that is waiting
+  # for a check or flagged. Postgres works out this list once for each query.
+  def self.moderated_threads_sql(condition)
     sanitize_sql_array([<<~SQL.squish, *moderation_sql_values])
-      (#{hidden_from_others_sql}) OR (EXISTS (
+      SELECT moderated.id FROM forum_threads moderated
+      WHERE moderated.id IN (
+        SELECT authored.id FROM forum_threads authored
+        INNER JOIN users moderated_authors ON moderated_authors.id = authored.user_id
+        WHERE moderated_authors.moderation_status IN (:purgatory, :disabled)
+        UNION ALL
+        SELECT checked_posts.thread_id FROM forum_posts checked_posts
+        WHERE checked_posts.number = 1 AND checked_posts.moderation_status IN (:awaiting_check, :flagged)
+      ) AND (#{condition})
+    SQL
+  end
+
+  def self.hidden_condition_sql(threads)
+    sanitize_sql_array([<<~SQL.squish, *moderation_sql_values])
+      ((EXISTS (
+        SELECT 1 FROM users authors
+        WHERE authors.id = #{threads}.user_id AND authors.moderation_status = :disabled
+      ) OR EXISTS (
         SELECT 1 FROM forum_posts first_posts
-        WHERE first_posts.thread_id = forum_threads.id AND first_posts.number = 1
+        WHERE first_posts.thread_id = #{threads}.id AND first_posts.number = 1
+          AND first_posts.moderation_status IN (:awaiting_check)
+      ) OR EXISTS (
+        SELECT 1 FROM users authors
+        WHERE authors.id = #{threads}.user_id
+          AND authors.moderation_status = :purgatory AND #{threads}.created_at >= #{purgatory_started_sql}
+      )) AND NOT (#{shown_replies_by_others_sql(threads)}))
+    SQL
+  end
+
+  def self.unlisted_condition_sql(threads)
+    sanitize_sql_array([<<~SQL.squish, *moderation_sql_values])
+      (#{hidden_condition_sql(threads)}) OR (EXISTS (
+        SELECT 1 FROM forum_posts first_posts
+        WHERE first_posts.thread_id = #{threads}.id AND first_posts.number = 1
           AND first_posts.moderation_status = :flagged
-      ) AND NOT (#{shown_replies_by_others_sql}))
+      ) AND NOT (#{shown_replies_by_others_sql(threads)}))
     SQL
   end
 
@@ -108,12 +131,12 @@ class Forum::Thread < ApplicationRecord
   # other than its author. Once someone else has replied, a thread whose
   # opening post is being checked stays in everyone's lists, with the opening
   # post shown as being checked, so the conversation can carry on.
-  def self.shown_replies_by_others_sql
+  def self.shown_replies_by_others_sql(threads)
     sanitize_sql_array([<<~SQL.squish, *moderation_sql_values])
       EXISTS (
         SELECT 1 FROM forum_posts replies
-        WHERE replies.thread_id = forum_threads.id AND replies.number > 1
-          AND replies.user_id <> forum_threads.user_id
+        WHERE replies.thread_id = #{threads}.id AND replies.number > 1
+          AND replies.user_id <> #{threads}.user_id
           AND replies.moderation_status IN (:visible)
           AND NOT EXISTS (
             SELECT 1 FROM users reply_authors
@@ -143,7 +166,8 @@ class Forum::Thread < ApplicationRecord
       purgatory: User.moderation_statuses[:purgatory]
     }]
   end
-  private_class_method :purgatory_started_sql, :moderation_sql_values, :shown_replies_by_others_sql
+  private_class_method :moderated_threads_sql, :hidden_condition_sql, :unlisted_condition_sql,
+    :shown_replies_by_others_sql, :purgatory_started_sql, :moderation_sql_values
 
   # The condition for the threads that don't match the SQL, plus the user's own.
   def self.unless_own_sql(sql, user)
@@ -169,9 +193,16 @@ class Forum::Thread < ApplicationRecord
   # Only a thread's own page shows this, so it is counted when asked for.
   def watchers_count = watches.watching.count
 
-  # The users in the threads' People columns, keyed by id, in one query.
+  # The users in the threads' rows, keyed by id, in one query: each thread's
+  # People column, and its starter and last poster, which it sets on threads
+  # that haven't loaded them.
   def self.participants_by_id(threads)
-    User.includes(:profile).where(id: threads.flat_map(&:participant_ids).uniq).index_by(&:id)
+    ids = threads.flat_map { |thread| [thread.user_id, thread.last_post_user_id, *thread.participant_ids] }
+    users = User.includes(:profile).where(id: ids.compact.uniq).to_a
+    ActiveRecord::Associations::Preloader.new(
+      records: threads.to_a, associations: %i[user last_post_user], available_records: users
+    ).()
+    users.index_by(&:id)
   end
 
   def pinned? = pinned_at.present?

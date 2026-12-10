@@ -43,7 +43,8 @@ class Forum::SerializeThreadSummary
       slug: exercise.slug,
       title: exercise.title,
       icon_url: exercise.icon_url,
-      url: Exercism::Routes.track_exercise_path(exercise.track, exercise)
+      # A thread's exercise is always in its track, which lists have loaded.
+      url: Exercism::Routes.track_exercise_path(thread.track, exercise)
     }
   end
 end

@@ -39,7 +39,11 @@ class Rack::Attack::Request
   def forum_moderator?
     return false unless http_auth_token && routed_to&.start_with?('api/forum/')
 
-    Forum.moderator?(User::AuthToken.active.find_by(token: http_auth_token)&.user)
+    # One query loads the user with the roles from their data. A token is
+    # unique, and with a LIMIT, eager_load would add a second query.
+    user = User.eager_load(:data).joins(:auth_tokens).merge(User::AuthToken.active).
+      where(user_auth_tokens: { token: http_auth_token }).to_a.first
+    Forum.moderator?(user)
   end
 
   def http_auth_token

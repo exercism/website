@@ -138,6 +138,20 @@ class RackAttackTest < Webhooks::BaseTestCase
     end
   end
 
+  test "finds whether a forum request comes from a moderator in one query" do
+    moderator = create :user, roles: [:moderator]
+    token = create(:user_auth_token, user: moderator).token
+    student_token = create(:user_auth_token).token
+    request_for = lambda do |auth_token|
+      Rack::Attack::Request.new(Rack::MockRequest.env_for(api_forum_post_path(0), method: :delete,
+        "HTTP_AUTHORIZATION" => "Bearer #{auth_token}"))
+    end
+
+    assert_queries_count(1) { assert request_for.(token).forum_moderator? }
+    refute request_for.(student_token).forum_moderator?
+    refute request_for.("unknown").forum_moderator?
+  end
+
   test "moderators are still limited outside the forum" do
     freeze_time do
       setup_user create(:user, roles: [:moderator], reputation: 5)

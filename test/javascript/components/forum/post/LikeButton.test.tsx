@@ -7,7 +7,6 @@ import { useViewer } from '@/hooks/forum/use-viewer'
 import { likePost, unlikePost } from '@/utils/forum/api'
 import { ForumRequestError } from '@/utils/forum/errors'
 import { reportError } from '@/utils/forum/report-error'
-import { goToSignIn } from '@/utils/forum/sign-in'
 
 jest.mock('react-hot-toast', () => ({
   __esModule: true,
@@ -23,7 +22,6 @@ jest.mock('@/utils/forum/api', () => ({
   unlikePost: jest.fn(),
 }))
 jest.mock('@/utils/forum/report-error', () => ({ reportError: jest.fn() }))
-jest.mock('@/utils/forum/sign-in', () => ({ goToSignIn: jest.fn() }))
 
 const mockUseViewer = useViewer as jest.MockedFunction<typeof useViewer>
 const mockLikePost = likePost as jest.MockedFunction<typeof likePost>
@@ -124,13 +122,23 @@ describe('LikeButton', () => {
     await waitFor(() => expect(reportError).toHaveBeenCalledWith(failure))
   })
 
-  it('sends a signed-out visitor to sign in', () => {
+  it('shows a signed-out visitor the count as plain text', () => {
     mockUseViewer.mockReturnValue(null)
     render(<LikeButton post={postBy('alice')} isLiked={false} />)
 
-    fireEvent.click(likeButton())
+    expect(screen.queryByRole('button')).not.toBeInTheDocument()
+    expect(screen.getByLabelText('2 likes')).toHaveTextContent('2')
+  })
 
-    expect(goToSignIn).toHaveBeenCalled()
-    expect(mockLikePost).not.toHaveBeenCalled()
+  it('shows a signed-out visitor nothing when there are no likes', () => {
+    mockUseViewer.mockReturnValue(null)
+    const { container } = render(
+      <LikeButton
+        post={{ ...postBy('alice'), likesCount: 0 }}
+        isLiked={false}
+      />
+    )
+
+    expect(container).toBeEmptyDOMElement()
   })
 })

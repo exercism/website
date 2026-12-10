@@ -18,6 +18,7 @@ import { ThreadHeader } from './ThreadHeader'
 import { ThreadViewBeacon } from './ThreadViewBeacon'
 import { MovePostsBar } from './MovePostsBar'
 import { LockIcon } from '../icons'
+import { useViewer } from '@/hooks/forum/use-viewer'
 import { useReplyDock } from '@/hooks/forum/use-reply-dock'
 import styles from './ThreadView.module.css'
 
@@ -29,7 +30,11 @@ export function ThreadView({
   postNumber,
 }: ThreadsShowProps) {
   const { t } = useAppTranslation('components/forum/thread/ThreadView.tsx')
-  const canReply = canReplyTo(thread, viewerState)
+  const viewer = useViewer()
+  const canReply = canReplyTo(viewerState)
+  // The button takes a signed-out visitor to the reply page, which sends them
+  // to sign in and back, as Start new thread does.
+  const showReplyButton = canReply || (viewer === null && !thread.isLocked)
   useCloseReplyDock(thread.id, canReply)
   const handlesByNumber = new Map(
     posts.results.map((post) => [
@@ -83,7 +88,7 @@ export function ThreadView({
             {canReply ? t('lockedForModerators') : t('locked')}
           </p>
         )}
-        {canReply && (
+        {showReplyButton && (
           <div className={styles.replyBar}>
             <ReplyLink
               target={{ thread: threadRef(thread) }}

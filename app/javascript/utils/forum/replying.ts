@@ -1,16 +1,11 @@
 import type {
-  ForumThread,
   ForumThreadRef,
   ThreadViewerState,
 } from '@/components/forum/types'
 
-// Signed-out visitors have no viewerState. They see the reply links in an open
-// thread, and the reply page sends them to sign in.
-export function canReplyTo(
-  thread: ForumThread,
-  viewerState: ThreadViewerState | null
-): boolean {
-  return viewerState?.canReply ?? !thread.isLocked
+// Signed-out visitors have no viewerState, and can't reply.
+export function canReplyTo(viewerState: ThreadViewerState | null): boolean {
+  return viewerState?.canReply ?? false
 }
 
 // What the reply dock keeps of the thread it replies to.

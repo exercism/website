@@ -13,12 +13,11 @@ const thread = {
 describe('canReplyTo', () => {
   it("follows the viewer's state", () => {
     const viewerState = { canReply: false } as ThreadViewerState
-    expect(canReplyTo(thread, viewerState)).toBe(false)
+    expect(canReplyTo(viewerState)).toBe(false)
   })
 
-  it('lets a signed-out visitor reply to an open thread', () => {
-    expect(canReplyTo(thread, null)).toBe(true)
-    expect(canReplyTo({ ...thread, isLocked: true }, null)).toBe(false)
+  it('stops a signed-out visitor replying', () => {
+    expect(canReplyTo(null)).toBe(false)
   })
 })
 

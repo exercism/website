@@ -49,14 +49,17 @@ export function PostActions({
     // The answer's own tag unmarks it.
     !post.isResolution &&
     !isModerated
-  // Signed-out visitors see the button, and it takes them to sign in. Nobody can
-  // flag their own post.
+  // Signed-out visitors can't flag or reply. Nobody can flag their own post.
   const viewer = useViewer()
   const isOwnPost =
     viewer !== null &&
     post.author?.handle.toLowerCase() === viewer.handle.toLowerCase()
-  const canFlag = !isOwnPost && !isModerated && (viewerState?.canReport ?? true)
-  const canReply = canReplyTo(thread, viewerState) && !isModerated
+  const canFlag =
+    viewer !== null &&
+    !isOwnPost &&
+    !isModerated &&
+    (viewerState?.canReport ?? true)
+  const canReply = viewer !== null && canReplyTo(viewerState) && !isModerated
 
   return (
     <div className={styles.actions}>

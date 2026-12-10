@@ -31,8 +31,12 @@ jest.mock('@/components/forum/common/Pagination', () => ({
 jest.mock('@/components/forum/thread/QuoteSelection', () => ({
   QuoteSelection: () => null,
 }))
+let mockViewer: { handle: string; isOnboarded: boolean } | null = {
+  handle: 'iHiD',
+  isOnboarded: true,
+}
 jest.mock('@/hooks/forum/use-viewer', () => ({
-  useViewer: () => ({ handle: 'iHiD', isOnboarded: true }),
+  useViewer: () => mockViewer,
 }))
 
 const thread = {
@@ -44,17 +48,20 @@ const thread = {
 
 const viewerState = (canReply: boolean) => ({ canReply } as ThreadViewerState)
 
-function renderThread(canReply: boolean) {
+function renderThread(canReply: boolean | null) {
   const props = {
     thread,
     posts: { results: [], meta: { currentPage: 1, totalPages: 1 } },
-    viewerState: viewerState(canReply),
+    viewerState: canReply === null ? null : viewerState(canReply),
     moderation: null,
   } as unknown as ThreadsShowProps
   render(<ThreadView {...props} />)
 }
 
 describe('ThreadView in a locked thread', () => {
+  beforeEach(() => {
+    mockViewer = { handle: 'iHiD', isOnboarded: true }
+  })
   afterEach(() => useReplyDock.getState().close())
 
   it('tells a student it is locked, with no way to reply', () => {
@@ -62,6 +69,29 @@ describe('ThreadView in a locked thread', () => {
 
     expect(screen.getByText('This thread is locked')).toBeInTheDocument()
     expect(screen.queryByText('Reply to this thread')).toBeNull()
+  })
+
+  it('gives a signed-out visitor no way to reply to a locked thread', () => {
+    mockViewer = null
+    renderThread(null)
+
+    expect(screen.queryByText('Reply to this thread')).toBeNull()
+  })
+
+  it('links a signed-out visitor to the reply page in an open thread', () => {
+    mockViewer = null
+    const props = {
+      thread: { ...thread, isLocked: false },
+      posts: { results: [], meta: { currentPage: 1, totalPages: 1 } },
+      viewerState: null,
+      moderation: null,
+    } as unknown as ThreadsShowProps
+    render(<ThreadView {...props} />)
+
+    expect(screen.getByText('Reply to this thread')).toHaveAttribute(
+      'href',
+      expect.stringContaining('/forum/t/stuck/7/reply')
+    )
   })
 
   it('tells a moderator it is locked, and keeps their Reply', () => {

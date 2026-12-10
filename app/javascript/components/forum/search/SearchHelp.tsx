@@ -14,7 +14,7 @@ const FILTERS: { key: string; examples: string[] }[] = [
   { key: 'exercise', examples: ['exercise:two-fer'] },
   {
     key: 'status',
-    examples: ['status:open', 'closed', 'resolved', 'unresolved', 'noreplies'],
+    examples: ['status:open', 'locked', 'resolved', 'unresolved', 'noreplies'],
   },
   { key: 'pinned', examples: ['in:pinned'] },
   { key: 'where', examples: ['in:title', 'in:first', 'in:replies'] },

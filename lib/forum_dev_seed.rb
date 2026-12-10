@@ -27,7 +27,7 @@ class ForumDevSeed
 
   # db/seeds.rb doesn't create this user. Being a moderator, it sees the
   # moderator features: deleting and editing anyone's posts, and replying in
-  # closed threads.
+  # locked threads.
   def create_moderator!
     user = User.find_by(handle: MODERATOR)
     unless user
@@ -525,7 +525,7 @@ class ForumDevSeed
       {
         category: "building-exercism", by: "erikSchierboom",
         title: "Moderation tools we need before launch",
-        body: "We'll need at least hiding a post, closing a thread and a report button. Anything else?",
+        body: "We'll need at least hiding a post, locking a thread and a report button. Anything else?",
         replies: [
           ["dem4ron", "Moving a thread to another category."]
         ]

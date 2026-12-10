@@ -32,4 +32,23 @@ class Forum::PostsControllerTest < ActionDispatch::IntegrationTest
 
     assert_response :not_found
   end
+
+  test "new sends a student back to a locked thread" do
+    sign_in!
+    thread = create :forum_thread, locked_at: Time.current
+
+    get forum_new_thread_reply_path(thread.slug, thread)
+
+    assert_redirected_to forum_thread_path(thread.slug, thread)
+  end
+
+  test "new lets a moderator reply to a locked thread" do
+    sign_in! create(:user, roles: [:moderator])
+    thread = create :forum_thread, locked_at: Time.current
+
+    get forum_new_thread_reply_path(thread.slug, thread)
+
+    assert_response :ok
+    assert_inertia_component "Forum/Posts/New"
+  end
 end

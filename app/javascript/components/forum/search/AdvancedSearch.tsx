@@ -29,7 +29,7 @@ interface AdvancedSearchProps {
 }
 
 // The values of "status:". The labels are keys under "statuses".
-const STATUSES = ['', 'open', 'closed', 'resolved', 'unresolved', 'noreplies']
+const STATUSES = ['', 'open', 'locked', 'resolved', 'unresolved', 'noreplies']
 
 // The values of "order:". The labels are keys under "orders".
 const ORDERS = ['', 'latest', 'oldest', 'likes', 'views']

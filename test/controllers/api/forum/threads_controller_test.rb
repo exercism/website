@@ -222,25 +222,25 @@ class API::Forum::ThreadsControllerTest < API::BaseTestCase
     assert_equal [category, nil, nil], [thread.reload.category, thread.track, thread.exercise]
   end
 
-  test "update closes and reopens a thread" do
+  test "update locks and unlocks a thread" do
     setup_user create(:user, roles: [:moderator])
     thread = create :forum_thread
 
-    patch api_forum_thread_path(thread), params: { closed: true }, headers: @headers, as: :json
+    patch api_forum_thread_path(thread), params: { locked: true }, headers: @headers, as: :json
 
     assert_response :ok
-    assert thread.reload.closed?
-    assert response.parsed_body.dig("thread", "is_closed")
-    closed_at = thread.closed_at
+    assert thread.reload.locked?
+    assert response.parsed_body.dig("thread", "is_locked")
+    locked_at = thread.locked_at
 
-    patch api_forum_thread_path(thread), params: { closed: true }, headers: @headers, as: :json
-    assert_equal closed_at, thread.reload.closed_at
+    patch api_forum_thread_path(thread), params: { locked: true }, headers: @headers, as: :json
+    assert_equal locked_at, thread.reload.locked_at
 
-    patch api_forum_thread_path(thread), params: { closed: false }, headers: @headers, as: :json
+    patch api_forum_thread_path(thread), params: { locked: false }, headers: @headers, as: :json
 
     assert_response :ok
-    refute thread.reload.closed?
-    refute response.parsed_body.dig("thread", "is_closed")
+    refute thread.reload.locked?
+    refute response.parsed_body.dig("thread", "is_locked")
   end
 
   test "update pins and unpins a thread, and keeps the other keys" do
@@ -253,34 +253,34 @@ class API::Forum::ThreadsControllerTest < API::BaseTestCase
     assert_response :ok
     assert thread.reload.pinned?
     assert response.parsed_body.dig("thread", "is_pinned")
-    refute thread.closed?
+    refute thread.locked?
     assert_equal category, thread.category
 
-    patch api_forum_thread_path(thread), params: { pinned: false, closed: true }, headers: @headers, as: :json
+    patch api_forum_thread_path(thread), params: { pinned: false, locked: true }, headers: @headers, as: :json
 
     refute thread.reload.pinned?
-    assert thread.closed?
+    assert thread.locked?
   end
 
-  test "a moderator can still reply in a thread that is closed" do
+  test "a moderator can still reply in a thread that is locked" do
     setup_user create(:user, roles: [:moderator])
     thread = create :forum_thread
-    patch api_forum_thread_path(thread), params: { closed: true }, headers: @headers, as: :json
+    patch api_forum_thread_path(thread), params: { locked: true }, headers: @headers, as: :json
 
     post api_forum_thread_posts_path(thread), params: { content_markdown: "Still here" }, headers: @headers, as: :json
 
     assert_response :created
   end
 
-  test "update refuses closed and pinned that are not true or false" do
+  test "update refuses locked and pinned that are not true or false" do
     setup_user create(:user, roles: [:moderator])
     thread = create :forum_thread
 
-    patch api_forum_thread_path(thread), params: { closed: "maybe" }, headers: @headers, as: :json
+    patch api_forum_thread_path(thread), params: { locked: "maybe" }, headers: @headers, as: :json
 
     assert_response :bad_request
     assert_equal "forum_invalid_flag", response.parsed_body.dig("error", "type")
-    assert_equal "closed and pinned must be true or false.", response.parsed_body.dig("error", "message")
+    assert_equal "locked and pinned must be true or false.", response.parsed_body.dig("error", "message")
 
     patch api_forum_thread_path(thread), params: { pinned: nil }, headers: @headers, as: :json
 
@@ -288,15 +288,15 @@ class API::Forum::ThreadsControllerTest < API::BaseTestCase
     refute thread.reload.pinned?
   end
 
-  test "update refuses closing and pinning to normal users" do
+  test "update refuses locking and pinning to normal users" do
     setup_user
     thread = create :forum_thread, user: @current_user
 
-    patch api_forum_thread_path(thread), params: { closed: true, pinned: true }, headers: @headers, as: :json
+    patch api_forum_thread_path(thread), params: { locked: true, pinned: true }, headers: @headers, as: :json
 
     assert_response :forbidden
     assert_equal "forum_moderator_required", response.parsed_body.dig("error", "type")
-    refute thread.reload.closed?
+    refute thread.reload.locked?
     refute thread.pinned?
   end
 

@@ -67,12 +67,12 @@ class Forum::Thread::SearchFiltersTest < ActiveSupport::TestCase
     assert_empty found("track:nope")
   end
 
-  test "status: open, closed, resolved, unresolved and noreplies" do
-    @b.update!(closed_at: Time.current)
+  test "status: open, locked, resolved, unresolved and noreplies" do
+    @b.update!(locked_at: Time.current)
     @a.update!(resolution_post: @a.posts.find_by(number: 2))
 
     assert_equal [@a, @c].to_set, found("status:open").to_set
-    assert_equal [@b], found("status:closed")
+    assert_equal [@b], found("status:locked")
     assert_equal [@a], found("status:resolved")
     assert_equal [@b, @c].to_set, found("status:unresolved").to_set
     assert_equal [@c], found("status:noreplies")

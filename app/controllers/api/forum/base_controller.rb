@@ -11,7 +11,7 @@ class API::Forum::BaseController < API::BaseController
   rescue_from ActiveRecord::RecordInvalid do |e|
     render_400(:failed_validations, errors: e.record.errors.as_json, full_messages: e.record.errors.full_messages)
   end
-  rescue_from ::Forum::ThreadClosedError, with: -> { render_403(:forum_thread_closed) }
+  rescue_from ::Forum::ThreadLockedError, with: -> { render_403(:forum_thread_locked) }
   rescue_from ::Forum::ThreadDeletedError, with: -> { render_403(:forum_thread_deleted) }
   rescue_from ::Forum::PostNotInThreadError, with: -> { render_400(:forum_post_not_in_thread) }
   rescue_from ::Forum::CategoryModeratorsOnlyError, with: -> { render_403(:forum_category_moderators_only) }

@@ -22,7 +22,7 @@ describe('SearchHelp', () => {
 
     expect(screen.getByText('@alice or user:alice')).toBeVisible()
     expect(
-      screen.getByText('status:open, closed, resolved, unresolved or noreplies')
+      screen.getByText('status:open, locked, resolved, unresolved or noreplies')
     ).toBeVisible()
     expect(
       screen.getByText(/after: starts at the beginning of that period/)

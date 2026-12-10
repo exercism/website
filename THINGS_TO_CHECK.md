@@ -194,3 +194,11 @@ The forum's PRs are merged into this branch. Each one adds what needs checking b
 
 - Pin an old thread in a category. On that category's list (`pages/Forum/Threads/Index.tsx`, `components/forum/threads/ThreadRow.tsx`) it should be at the top, with its pin. On All threads it should sit where its last activity puts it, still with its pin.
 - As a moderator on a thread, press the Closed and Pinned switches in the moderators' box (`components/forum/thread/ModeratorControls.tsx`). Only the pressed switch should change. The category, track and exercise dropdowns should stay as they are, with no greying or flicker.
+
+## Locked threads
+
+- As a moderator, turn on the Locked switch in the moderators' box (`components/forum/thread/ModeratorControls.tsx`). The thread's glance box (`components/forum/thread/ThreadGlance.tsx`) and its row in the thread list (`components/forum/threads/ThreadRow.tsx`) should say Locked. Below the last post (`components/forum/thread/ThreadView.tsx`) there should be a bar saying the thread is locked and only moderators can reply, with "Reply to this thread" still under it. Reply on a post, quote some selected text, and publish: both should work.
+- As a student, open the same thread. Below the last post there should be a bar saying "This thread is locked", with no "Reply to this thread", no Reply on any post (`components/forum/post/PostActions.tsx`), and no Quote in the toolbar that appears when you select text (`components/forum/thread/QuoteSelection.tsx`). Copy Quote and Share should still be there.
+- As a student, open a thread's reply page (`/forum/t/<slug>/<id>/reply`) for a locked thread. It should send you back to the thread.
+- As a student, open the reply dock on an open thread (`components/forum/composer/ReplyDock.tsx`), type something, and click through to the thread list. The dock stays open there. Have a moderator lock the thread in another browser, then click back into the thread from the list: the dock should close. Once the moderator unlocks the thread, Reply should open the dock with your draft. If you publish from the dock while it is still open after the lock, the composer should show "This thread is locked, so it can't take new replies."
+- Search for `status:locked` in the forum search (`components/forum/search/AdvancedSearch.tsx`). It should find the locked thread.

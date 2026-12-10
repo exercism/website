@@ -93,8 +93,8 @@ class Forum::Thread::Search
   def filter_by_status(threads)
     search.statuses.each do |status|
       threads = case status
-                when :open then threads.where(closed_at: nil)
-                when :closed then threads.where.not(closed_at: nil)
+                when :open then threads.where(locked_at: nil)
+                when :locked then threads.where.not(locked_at: nil)
                 when :resolved then threads.resolved
                 when :unresolved then threads.unresolved
                 when :noreplies then threads.where("forum_threads.posts_count <= 1")

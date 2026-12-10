@@ -23,9 +23,9 @@ class Forum::SerializeThreadViewerStateTest < ActiveSupport::TestCase
     }, Forum::SerializeThreadViewerState.(thread, Forum::Post::RetrieveForThread.(thread), user))
   end
 
-  test "nothing can be edited in a closed thread, but replies can be deleted" do
+  test "nothing can be edited in a locked thread, but replies can be deleted" do
     user = create :user
-    thread = create :forum_thread, closed_at: Time.current
+    thread = create :forum_thread, locked_at: Time.current
     create(:forum_post, thread:)
     reply = create(:forum_post, thread:, user:)
 
@@ -36,9 +36,9 @@ class Forum::SerializeThreadViewerStateTest < ActiveSupport::TestCase
     refute actual[:can_mark_resolution]
   end
 
-  test "a moderator can edit and reply in a closed thread" do
+  test "a moderator can edit and reply in a locked thread" do
     moderator = create :user, roles: [:moderator]
-    thread = create :forum_thread, closed_at: Time.current
+    thread = create :forum_thread, locked_at: Time.current
     post = create(:forum_post, thread:)
 
     actual = Forum::SerializeThreadViewerState.(thread, [post], moderator)
@@ -47,8 +47,8 @@ class Forum::SerializeThreadViewerStateTest < ActiveSupport::TestCase
     assert actual[:can_reply]
   end
 
-  test "nobody else can reply in a closed thread" do
-    thread = create :forum_thread, closed_at: Time.current
+  test "nobody else can reply in a locked thread" do
+    thread = create :forum_thread, locked_at: Time.current
 
     refute Forum::SerializeThreadViewerState.(thread, [], create(:user))[:can_reply]
   end

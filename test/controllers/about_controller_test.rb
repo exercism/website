@@ -72,4 +72,12 @@ class AboutControllerTest < ActionDispatch::IntegrationTest
     assert_equal "true", response.headers["X-Inertia"]
     assert_equal "About/Show", response.parsed_body["component"]
   end
+
+  test "team carries its title on the frame for a Turbo frame request" do
+    get team_about_path, headers: { "Turbo-Frame" => "tf-main" }
+
+    assert_response :ok
+    assert_select "head", count: 0
+    assert_select "turbo-frame#tf-main[data-page-title=?]", "Exercism's Team"
+  end
 end

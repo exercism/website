@@ -18,7 +18,7 @@ class User::ReputationTokens::ForumHelpTokenTest < ActiveSupport::TestCase
       rt = user.reputation_tokens.first
 
       assert_instance_of User::ReputationTokens::ForumHelpToken, rt
-      assert_equal "Helped someone on the forum", rt.text
+      assert_equal "You helped someone get unstuck <strong>on the forum</strong>", rt.text
       assert_equal "#{user.id}|forum_help|ForumThread##{thread.id}", rt.uniqueness_key
       assert_equal :mentoring, rt.category
       assert_equal :helped_on_forum, rt.reason

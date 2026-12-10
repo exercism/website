@@ -59,4 +59,4 @@ en:
         You edited automation feedback for <strong>%{exercise_title}</strong>
     forum_help:
       1: >
-        Helped someone on the forum
+        You helped someone get unstuck <strong>on the forum</strong>

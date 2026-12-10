@@ -3,6 +3,7 @@
 # visitor pages through (Forum::Post.listed_for): the opening post always, even
 # once it is deleted or hidden, so the pages can take one off it to count the
 # replies, and the replies that aren't waiting for Jev or by a disabled author.
+# last_visible_post_number is the number of the last of those posts.
 # The likes count the posts that are shown (see Forum::Post.shown). A post being
 # created, moderated, deleted or moved calls this, and disabling a post's author,
 # or enabling them again, calls it for each thread they posted in.
@@ -15,12 +16,11 @@ class Forum::Thread::UpdateCounts
 
   def call
     thread.with_lock do
-      thread.update_columns(posts_count: counted_posts.count, likes_count: shown_posts.sum(:likes_count))
+      thread.update_columns(**Forum::Post.everyone_sees_counts(thread.id), likes_count: shown_posts.sum(:likes_count))
     end
     thread.update_posters_later
   end
 
   private
   def shown_posts = Forum::Post.shown.where(thread_id: thread.id)
-  def counted_posts = Forum::Post.listed_for(nil).where(thread_id: thread.id)
 end

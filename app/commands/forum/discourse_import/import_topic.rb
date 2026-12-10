@@ -167,7 +167,7 @@ class Forum::DiscourseImport::ImportTopic
     last = shown.max_by(&:number) || imported.min_by(&:number)
     thread.update_columns(
       # The posts everyone sees, as Forum::Thread::UpdateCounts counts them.
-      posts_count: Forum::Post.listed_for(nil).where(thread_id: thread.id).count,
+      **Forum::Post.everyone_sees_counts(thread.id),
       # Discourse numbered its deleted posts and small actions too, so none of
       # their numbers is given out again.
       last_post_number: [thread.last_post_number, *posts.pluck(:post_number)].max,

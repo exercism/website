@@ -43,4 +43,17 @@ class Forum::Thread::RetrieveStatesForUserTest < ActiveSupport::TestCase
 
     assert_equal 0, states.dig(thread.id, :unread_count)
   end
+
+  test "counts a reply waiting for Jev as unread only for moderators" do
+    member = create :user
+    moderator = create :user, roles: [:moderator]
+    thread = create :forum_thread
+    create(:forum_post, thread:)
+    create(:forum_post, thread:)
+    create :forum_post, thread:, moderation_status: :unchecked_presume_unsafe
+    [member, moderator].each { |user| create(:forum_thread_reading, user:, thread:, last_read_post_number: 1) }
+
+    assert_equal 1, Forum::Thread::RetrieveStatesForUser.(member, [thread.id]).dig(thread.id, :unread_count)
+    assert_equal 2, Forum::Thread::RetrieveStatesForUser.(moderator, [thread.id]).dig(thread.id, :unread_count)
+  end
 end

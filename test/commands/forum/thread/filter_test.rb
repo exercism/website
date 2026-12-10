@@ -78,6 +78,17 @@ class Forum::Thread::FilterTest < ActiveSupport::TestCase
     assert_threads([unread], user:, filter: "unread")
   end
 
+  test "leaves a thread with only a reply waiting for Jev out of a member's unread list, and keeps it in a moderator's" do
+    member = create :user
+    moderator = create :user, roles: [:moderator]
+    thread = thread_in(@support)
+    create(:forum_post, thread:, number: 2, moderation_status: :unchecked_presume_unsafe)
+    [member, moderator].each { |user| create(:forum_thread_reading, thread:, user:, last_read_post_number: 1) }
+
+    assert_threads([], user: member, filter: "unread")
+    assert_threads([thread], user: moderator, filter: "unread")
+  end
+
   test "lists recent threads the user hasn't opened as new" do
     user = create :user
     fresh = thread_in(@support)

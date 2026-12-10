@@ -108,6 +108,25 @@ class Forum::Thread < ApplicationRecord
     ["(#{sql}) OR forum_threads.user_id = ?", user.id]
   end
 
+  # The SQL for a thread, joined to the user's reading, with a post after the
+  # last one they read. Members compare the reading with the last post everyone
+  # sees, so a reply waiting for Jev doesn't leave a thread unread. Their own
+  # hidden replies don't count, as writing a post moves its author's reading to
+  # it (Forum::Post::Create). Moderators also see replies waiting for Jev and
+  # disabled authors' replies, so for them this looks for a post.
+  def self.unread_sql(user)
+    return "forum_threads.last_visible_post_number > forum_thread_readings.last_read_post_number" unless Forum.moderator?(user)
+
+    <<~SQL.squish
+      EXISTS (
+        SELECT 1 FROM forum_posts
+        WHERE forum_posts.thread_id = forum_threads.id
+          AND forum_posts.deleted_at IS NULL
+          AND forum_posts.number > forum_thread_readings.last_read_post_number
+      )
+    SQL
+  end
+
   validates :category, presence: true
   validates :title, presence: true, length: { minimum: 5, maximum: 255 }
   validate :exercise_belongs_to_track

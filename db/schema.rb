@@ -713,6 +713,7 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_11_000000) do
     t.datetime "reputation_queued_at"
     t.integer "watchers_count", default: 0, null: false
     t.boolean "visible", default: true, null: false
+    t.integer "last_visible_post_number", default: 0, null: false
     t.index ["last_posted_at"], name: "index_forum_threads_awaiting_reputation", where: "(reputation_awarded = false)"
     t.index ["category", "last_posted_at"], name: "index_forum_threads_on_category_and_last_posted_at"
     t.index ["discourse_id"], name: "index_forum_threads_on_discourse_id", unique: true

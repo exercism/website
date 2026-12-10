@@ -63,8 +63,7 @@ class Forum::Post < ApplicationRecord
     SQL
   end
 
-  # The SQL for Forum::Post.listed_for, which unread counts use too, so that they
-  # only count the posts the reader sees.
+  # The SQL for Forum::Post.listed_for, for queries that combine it with other conditions.
   def self.listed_for_sql(user)
     return "TRUE" if Forum.moderator?(user)
 
@@ -75,6 +74,14 @@ class Forum::Post < ApplicationRecord
       ))
     SQL
     user ? sanitize_sql_array(["((#{listed}) OR forum_posts.user_id = ?)", user.id]) : listed
+  end
+
+  # The thread's posts_count and last_visible_post_number: how many posts
+  # everyone sees, and the number of the last of them. Lists compare readings
+  # with the number, so a reply waiting for Jev doesn't leave a thread unread.
+  def self.everyone_sees_counts(thread_id)
+    count, last = listed_for(nil).where(thread_id:).pick(Arel.sql("COUNT(*)"), Arel.sql("COALESCE(MAX(forum_posts.number), 0)"))
+    { posts_count: count, last_visible_post_number: last }
   end
 
   # A moderator can't open the posts in an area they can't see, such as

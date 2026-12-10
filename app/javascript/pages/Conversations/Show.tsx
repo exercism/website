@@ -39,10 +39,29 @@ export default function Show({
 
   // The first message started the conversation.
   const starter = messages[0]
-  // Their avatar, or someone in it if there are no messages yet.
-  const starterUser = starter?.author ?? conversation.people[0]
+
+  // The viewer, then everyone else: "you and alice", "you, alice and bob",
+  // or in a big group the first three and how many others.
+  const names = [
+    copy.youInList,
+    ...conversation.people.map((person) => person.handle),
+  ]
+  const allNames = joinNames(names, copy.and)
+  const shownNames =
+    names.length > 5
+      ? `${names.slice(0, 3).join(', ')} ${copy.andOthers.replace(
+          '%{count}',
+          String(names.length - 3)
+        )}`
+      : allNames
+
+  // "Started by %{handle}", split around the handle.
+  const [startedBefore, startedAfter = ''] = copy.startedBy.split('%{handle}')
+
   // "%{count} messages", with the number in bold.
-  const [before, after] = copy.messageCount.split('%{count}')
+  const [before, after] = (
+    messages.length === 1 ? copy.messageCountOne : copy.messageCount
+  ).split('%{count}')
 
   const firstNewId = messages.find(
     (message) => !message.isOwn && message.id > lastReadMessageId
@@ -81,46 +100,43 @@ export default function Show({
             copy={copy}
             header={
               <header className={styles.conversationHeader}>
-                <span className={styles.starterAvatar}>
-                  {starterUser ? (
-                    <Avatar
-                      src={starterUser.avatarUrl}
-                      handle={starterUser.handle}
-                    />
-                  ) : null}
-                </span>
                 <div className={styles.headerText}>
                   {/* Under the page's heading. */}
-                  <h2 className={styles.handles}>
+                  {/* One line. A big group names three people and how many
+                      others, and its tooltip names everyone. */}
+                  <h2 className={styles.handles} title={allNames}>
                     <span className={styles.conversationWith}>
                       {copy.conversationWith}{' '}
                     </span>
-                    {conversation.people.length === 0
-                      ? copy.you
-                      : conversation.people
-                          .map((person) => person.handle)
-                          .join(', ')}
+                    {shownNames}
                   </h2>
                   {starter ? (
+                    // "Started by", then the starter's small avatar and handle.
                     <p className={styles.started}>
-                      {copy.startedBy.replace(
-                        '%{handle}',
-                        starter.author.handle
-                      )}{' '}
+                      {startedBefore}
+                      <span className={styles.starter}>
+                        <Avatar
+                          src={starter.author.avatarUrl}
+                          handle={starter.author.handle}
+                        />
+                        {starter.author.handle}
+                      </span>
+                      {startedAfter}{' '}
                       <RelativeTime iso={starter.createdAt} long />
                     </p>
                   ) : null}
                 </div>
-                {/* How many messages, at the end of the card. */}
-                {newCount > 0 ? (
-                  <span className={styles.newCount}>
-                    {copy.newCount.replace('%{count}', String(newCount))}
-                  </span>
-                ) : null}
+                {/* How many messages, and a soft tag with how many are new,
+                    at the end of the card. */}
                 <p className={styles.total}>
                   {before}
                   <strong>{messages.length}</strong>
                   {after}
+                  {newCount > 0 ? (
+                    <span className={styles.newCount}>
+                      {copy.newCount.replace('%{count}', String(newCount))}
+                    </span>
+                  ) : null}
                 </p>
                 <span className={styles.headerDivider} aria-hidden="true" />
                 {/* Whether the viewer gets emails about it. */}
@@ -152,4 +168,10 @@ export default function Show({
       </MessagesLayout>
     </>
   )
+}
+
+// "a and b", or "a, b and c".
+function joinNames(names: string[], and: string): string {
+  if (names.length <= 1) return names.join('')
+  return `${names.slice(0, -1).join(', ')} ${and} ${names[names.length - 1]}`
 }

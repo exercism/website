@@ -53,6 +53,7 @@ export type ConversationsCopy = {
   newCount: string
   // "%{count} messages", on the count in the list.
   messageCount: string
+  messageCountOne: string
   backToList: string
   // The empty state's title, and its text for people who can or can't start a
   // conversation.
@@ -68,6 +69,9 @@ export type ConversationsCopy = {
   // "Started by %{handle}", before when.
   startedBy: string
   conversationWith: string
+  youInList: string
+  and: string
+  andOthers: string
   you: string
   newMessages: string
   noMessages: string

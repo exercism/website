@@ -6,8 +6,8 @@ class API::Forum::ThreadFilterCountsController < API::Forum::BaseController
   skip_before_action :ensure_onboarded!
 
   def show
-    uri = URI.parse(params[:list].to_s)
-    query = Rack::Utils.parse_query(uri.query)
+    uri = URI.parse(string_param(:list).to_s)
+    query = list_query(uri)
     list = resolve_list(uri.path)
     return render_404(:forum_list_not_found) if list == :missing
 
@@ -18,11 +18,16 @@ class API::Forum::ThreadFilterCountsController < API::Forum::BaseController
       status: query["status"].presence_in(::Forum::Thread::Filter::STATUSES),
       filter: query["filter"].presence_in(::Forum::Thread::Filter::PERSONAL_FILTERS)
     )
-  rescue URI::InvalidURIError
+  rescue URI::InvalidURIError, Rack::QueryParser::QueryLimitError
     render_404(:forum_list_not_found)
   end
 
   private
+  # A choice given twice, or with bytes that aren't UTF-8, is left out.
+  def list_query(uri)
+    Rack::Utils.parse_query(uri.query).select { |_key, value| value.is_a?(String) && value.valid_encoding? }
+  end
+
   # nil for the list of all threads. A list in another locale, such as
   # /de/forum/programming, counts the same threads as the English one.
   def resolve_list(path)

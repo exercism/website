@@ -6,8 +6,8 @@ class API::Forum::Threads::PostsController < API::Forum::BaseController
   # The thread comes back for its new counts and last post, and the viewer's
   # state for what the writer can now do with their new post.
   def create
-    reply_to_post = ::Forum::Post.find_by(id: params[:reply_to_post_id]) if params[:reply_to_post_id].present?
-    post = ::Forum::Post::Create.(@thread, current_user, params[:content_markdown], reply_to_post:)
+    reply_to_post = ::Forum::Post.find_by(id: number_param(:reply_to_post_id)) if params[:reply_to_post_id].present?
+    post = ::Forum::Post::Create.(@thread, current_user, string_param(:content_markdown), reply_to_post:)
     thread = @thread.reload
 
     render json: {

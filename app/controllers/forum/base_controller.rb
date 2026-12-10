@@ -2,6 +2,8 @@
 # needs a user asks for one with authenticate_user! and ensure_onboarded!.
 # Each page is a page object in app/inertia/forum.
 class Forum::BaseController < ApplicationController
+  include ScalarParams
+
   skip_before_action :authenticate_user!
   skip_before_action :ensure_onboarded!
 

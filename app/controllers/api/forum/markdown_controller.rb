@@ -6,8 +6,9 @@ class API::Forum::MarkdownController < API::Forum::BaseController
   rate_limit_for_user :forum_preview, max: 120, within: 1.minute
 
   def preview
-    return render_400(:forum_preview_too_long) if params[:content_markdown].to_s.length > ::Forum::Post::MAX_LENGTH
+    markdown = string_param(:content_markdown).to_s
+    return render_400(:forum_preview_too_long) if markdown.length > ::Forum::Post::MAX_LENGTH
 
-    render json: { html: ::Forum::Post::RenderMarkdown.(params[:content_markdown]) }
+    render json: { html: ::Forum::Post::RenderMarkdown.(markdown) }
   end
 end

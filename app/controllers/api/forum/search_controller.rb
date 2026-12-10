@@ -27,14 +27,14 @@ class API::Forum::SearchController < API::Forum::BaseController
   def use_category!
     return if params[:category].blank?
 
-    @category = ::Forum::Category.from_path(params[:category])
+    @category = ::Forum::Category.from_path(string_param(:category))
     render_404(:forum_category_not_found) unless @category&.visible_to?(current_user)
   end
 
   def use_track!
     return if params[:track].blank?
 
-    @track = ::Track.active.find_by(slug: params[:track])
+    @track = ::Track.active.find_by(slug: string_param(:track))
     render_404(:track_not_found) unless @track
   end
 
@@ -42,7 +42,7 @@ class API::Forum::SearchController < API::Forum::BaseController
   def threads
     ::Forum::Thread::Search.(
       query, category: @category, track: @track, user: current_user, after: @after, before: @before,
-      page: params[:page], per: per_page
+      page: number_param(:page), per: per_page
     )
   end
 
@@ -57,6 +57,6 @@ class API::Forum::SearchController < API::Forum::BaseController
     posts
   end
 
-  def query = params[:q].to_s.strip
-  def per_page = (params[:per_page].presence || MAX_PER_PAGE).to_i.clamp(1, MAX_PER_PAGE)
+  def query = string_param(:q).to_s.strip
+  def per_page = (number_param(:per_page) || MAX_PER_PAGE).clamp(1, MAX_PER_PAGE)
 end

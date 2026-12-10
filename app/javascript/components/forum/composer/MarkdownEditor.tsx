@@ -9,7 +9,6 @@ import { useAppTranslation } from '@/i18n/useAppTranslation'
 import type { MarkdownEditorProps } from './CodeMirrorEditor'
 import { EditorBox } from './EditorBox'
 import { EditorToolbar } from './EditorToolbar'
-import { loadPreviewRenderer } from './MarkdownPreview'
 import box from './EditorBox.module.css'
 // The frame lays the text out where the editor will show it.
 import editor from './CodeMirrorEditor.module.css'
@@ -58,8 +57,6 @@ function loadEditor() {
 // Starts loading the editor before a composer opens, such as when the pointer
 // reaches a Reply or New thread link. Loading it twice costs nothing.
 export function preloadMarkdownEditor(): void {
-  // The preview's renderer comes too.
-  loadPreviewRenderer().catch(() => {})
   loadEditor().catch(() => {
     // A failed preload is retried when the composer opens.
     editorModule = null

@@ -45,6 +45,9 @@ class Forum::DiscourseImport::ImportTopic
       closed_at:,
       deleted_at: thread_deleted_at,
       last_posted_at: topic[:created_at],
+      # Old topics get their reputation from the scores the import is given
+      # (see ImportReputation), so the hourly job never scores them.
+      reputation_awarded: true,
       created_at: topic[:created_at],
       updated_at: topic[:updated_at]
     )

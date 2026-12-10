@@ -200,6 +200,14 @@ class Forum::DiscourseImport::Source
     SQL
   end
 
+  # Lowercased Discourse username => Discourse user id, for the usernames that
+  # exist. Discourse usernames are unique whatever their case.
+  def user_ids_by_username(usernames)
+    query(<<~SQL, [array(usernames.map(&:downcase).uniq)]).to_h { |row| [row[:username_lower], row[:id]] }
+      SELECT id, username_lower FROM #{table(:users)} WHERE username_lower = ANY($1::text[])
+    SQL
+  end
+
   # The upload with this SHA1.
   def upload(digest)
     query(<<~SQL, [digest]).first

@@ -1,10 +1,11 @@
 # Imports every Discourse topic, in batches in id order, and then how far
 # each person has read each topic, and the topics they watched or muted (see
 # ImportTopicUsers), the categories they watched (ImportCategoryUsers) and
-# their unfinished drafts (ImportDrafts). It counts the tag watches and mutes,
-# which our forum has no place for (CountTagUsers), and the uploads that
-# aren't images, which the old forum only allowed (see
-# Forum::DiscourseImport::IMAGE_TYPES). It can run again at any time: a
+# their unfinished drafts (ImportDrafts). It gives the people who helped in
+# each topic their reputation, from the scores file (ImportReputation). It
+# counts the tag watches and mutes, which our forum has no place for
+# (CountTagUsers), and the uploads that aren't images, which the old forum
+# only allowed (see Forum::DiscourseImport::IMAGE_TYPES). It can run again at any time: a
 # thread that is up to date with its topic is skipped, so a run that stops
 # part way picks up where it stopped, and a later run imports only what
 # changed on Discourse since. `force` imports every topic again, which is
@@ -19,10 +20,11 @@ class Forum::DiscourseImport::Run
   include Mandate
 
   initialize_with :source, :uploads_directory, force: false, output: nil,
-    topic_map_path: Forum::DiscourseImport::TOPIC_MAP_PATH
+    topic_map_path: Forum::DiscourseImport::TOPIC_MAP_PATH, reputation_scores_path: nil
 
   def call
     check_categories!
+    read_reputation_scores!
 
     last_id = 0
     loop do
@@ -36,10 +38,11 @@ class Forum::DiscourseImport::Run
       log "Topics up to #{last_id}: #{summary}"
     end
 
+    reputation = Forum::DiscourseImport::ImportReputation.(source, users, reputation_scores, output:)
     topic_users = Forum::DiscourseImport::ImportTopicUsers.(source, users, output:)
     category_users = Forum::DiscourseImport::ImportCategoryUsers.(source, users, categories, output:)
     drafts = Forum::DiscourseImport::ImportDrafts.(source, users, uploads, categories, output:)
-    stats.merge(topic_users, category_users, drafts, tag_users: Forum::DiscourseImport::CountTagUsers.(source),
+    stats.merge(reputation, topic_users, category_users, drafts, tag_users: Forum::DiscourseImport::CountTagUsers.(source),
       uploads_imported: uploads.imported_count, uploads_left_out: uploads.left_out,
       non_image_uploads: source.non_image_upload_counts(Forum::DiscourseImport::IMAGE_TYPES.keys))
   end
@@ -57,6 +60,9 @@ class Forum::DiscourseImport::Run
       "Discourse categories with no place: #{unmapped.sort.join(', ').presence || 'none'}. " \
       "Our categories that don't exist: #{missing.sort.join(', ').presence || 'none'}."
   end
+
+  # A mistake in the scores file stops the import before it starts.
+  def read_reputation_scores! = reputation_scores
 
   def import_batch(ids)
     topics = source.topics(ids)
@@ -118,6 +124,9 @@ class Forum::DiscourseImport::Run
 
   memoize
   def topic_map = Forum::DiscourseImport::TopicMap.new(topic_map_path)
+
+  memoize
+  def reputation_scores = Forum::DiscourseImport::ReputationScores.new(reputation_scores_path)
 
   memoize
   def users = Forum::DiscourseImport::UserMap.new(source)

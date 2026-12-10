@@ -1,5 +1,5 @@
 # Imports the old Discourse forum (forum.exercism.org) into this forum.
-# `bin/rails "forum:import_discourse[<database url>,<uploads directory>]"`
+# `bin/rails "forum:import_discourse[<database url>,<uploads directory>,<reputation scores>]"`
 # runs it (see Forum::DiscourseImport::Run), and docs/context/forum.md
 # describes it. The settings below hold the choices that are still open, so
 # that changing one is a one-line edit followed by a run with `force`.

@@ -313,3 +313,17 @@ The forum's PRs are merged into this branch. Each one adds what needs checking b
 - Turn the network off in the browser's dev tools for a while, send messages from the other browser, then turn it back on. The missed messages appear.
 - Reset an account that is in a group conversation, then open that conversation as someone else: their messages are gone, the rest stay, and the conversation is still in the list.
 - Send a message to someone, and check (in Sidekiq or the mail preview) that their email waits ten minutes, and doesn't go if they read the message, or you delete it, within that time.
+
+## Review fixes: what users see
+
+- Start a thread whose title is too short through the API or a stale page, and check the composer (`components/forum/composer/Composer.tsx`) shows the server's sentence, such as "Title is too short", in the alert, not a generic failure (`utils/forum/api.ts`).
+- As a moderator, report a trusted user's post, then open its thread (`components/forum/post/Post.tsx`): the post has its amber band with Approve and Delete (`post/PostModerationNote.tsx`) and its usual Reply, Like and Edit actions (`post/PostActions.tsx`).
+- As a moderator, move the last reply out of a thread whose opening post its author deleted (`thread/MovePostsModal.tsx`): the source thread is gone from the list. Move a post someone replied to into another thread: neither thread shows an "in reply to" link pointing at an unrelated post.
+- With the network tab set to block `/forum/search` requests for the filters, open the search modal from the forum bar (`search/QuickSearch.tsx`, `search/SearchModal.tsx`) and open its filters: they say they couldn't load and offer Try again, and the browser stays on the page (`search/FilterFields.tsx`).
+- Search for `#include` and `@Override` on `/forum/search` (`pages/Forum/Search/Index.tsx`): threads with those words come back. `#programming` and `@<a real handle>` still filter.
+- Post `<video src="https://example.com/a.mp4"></video>`, `<audio src="https://example.com/a.mp3"></audio>` and `<a href="https://example.com">x</a>`: the media is gone, and the link has `rel="nofollow"` (`post/MarkdownContent.tsx` shows the HTML).
+- Post images from another site written as `![](HTTPS://IMG.EXAMPLE.COM/a.png)`, `![](<https://host/a b.png>)` and as a reference (`![x][r]` with `[r]: https://...`): after the background job runs, each shows as an image, not a link.
+- Paste a large image into the composer (`composer/CodeMirrorEditor.tsx`) and press Post straight away: the composer says to wait for images to finish uploading, and posts once the upload is done.
+- Signed out, open a list with a thread whose opening post is being checked and which someone else replied to (`threads/ThreadRow.tsx`): the row has no "Started by" line and no avatar for the hidden author. In German, a post by a deleted user shows the translated name.
+- Open `/forum?page=99999999999999999999`, `/forum?page[a]=1`, `/forum/t/<slug>/<id>/99999999999999999999` and `/forum/search?q[a]=1`: each shows a page, not an error.
+- The lines above about old URLs redirecting (`/forum/c/...`, `?track=` on a list, `/forum/bugs-and-problems` and `/de/forum/bugs-and-problems`) no longer apply. Those redirects were removed, because those URLs only existed on this branch.

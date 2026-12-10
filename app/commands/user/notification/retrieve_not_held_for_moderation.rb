@@ -1,5 +1,7 @@
-# The notifications that User::Notification#held_for_moderation? would not hold.
-# For each kind of content, every notification looks its content up by primary key,
+# The notifications that moderation is not holding back. A notification is held while it is
+# pending and its content holds notifications. An unread notification about content that
+# became held is still in the recipient's list, so it can always be marked as read.
+# For each kind of content, every pending notification looks its content up by primary key,
 # so this stays cheap for a user with many notifications.
 class User::Notification::RetrieveNotHeldForModeration
   include Mandate
@@ -14,7 +16,9 @@ class User::Notification::RetrieveNotHeldForModeration
 
   private
   def held_about(klass)
-    table[:moderated_content_type].eq(klass.polymorphic_name).and(holding_content(klass).arel.exists)
+    table[:status].eq(User::Notification.statuses[:pending]).
+      and(table[:moderated_content_type].eq(klass.polymorphic_name)).
+      and(holding_content(klass).arel.exists)
   end
 
   def holding_content(klass) = klass.holding_notifications.where(klass.arel_table[:id].eq(table[:moderated_content_id]))

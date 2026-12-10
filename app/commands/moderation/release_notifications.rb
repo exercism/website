@@ -10,5 +10,5 @@ class Moderation::ReleaseNotifications
   end
 
   private
-  def activate!(notification) = User::Notification::Activate.(notification)
+  def activate!(notification) = User::Notification::Activate.defer(notification, wait: User::Notification::Activate::DELAY)
 end

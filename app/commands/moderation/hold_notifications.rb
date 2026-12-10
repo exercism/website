@@ -1,7 +1,7 @@
-# Once content is flagged or rejected, or its author goes into purgatory or is disabled, people shouldn't see
-# notifications about it until a moderator clears it. Their unread notifications go back to pending,
-# so they leave the dropdown and the email waits. Rejected content is never cleared, so its
-# notifications are never released.
+# Once content is flagged, rejected or edited back into Jev's queue, or its author goes into purgatory
+# or is disabled, people shouldn't see notifications about it until it is cleared. Their unread
+# notifications go back to pending, so they leave the dropdown and the email waits. Rejected content
+# is never cleared, so its notifications are never released.
 class Moderation::HoldNotifications
   include Mandate
 
@@ -27,6 +27,8 @@ class Moderation::HoldNotifications
 
   # If the caller's transaction rolls back, the notifications were never held, so nobody is told.
   def broadcast_changes!(user_ids)
+    return if user_ids.empty?
+
     ActiveRecord.after_all_transactions_commit do
       User.where(id: user_ids).find_each { |user| NotificationsChannel.broadcast_changed!(user) }
     end

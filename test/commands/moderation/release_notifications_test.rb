@@ -15,9 +15,28 @@ class Moderation::ReleaseNotificationsTest < ActiveSupport::TestCase
     post.update_column(:moderation_status, :checked)
 
     Moderation::ReleaseNotifications.(Moderation::RetrieveNotificationsAboutContent.(post))
+    perform_notification_activations
 
     assert notification.reload.unread?
     assert other_notification.reload.pending?
+  end
+
+  test "activates a released notification after the same wait as a new one" do
+    post = create :mentor_discussion_post, moderation_status: :unchecked_presume_unsafe
+    notification = pending_notification_for(post)
+    post.update_column(:moderation_status, :checked)
+
+    freeze_time do
+      args_matcher = ->(job_args) { job_args[0] == User::Notification::Activate.name }
+      assert_enqueued_with job: MandateJob, at: Time.current + User::Notification::Activate::DELAY, args: args_matcher do
+        Moderation::ReleaseNotifications.(Moderation::RetrieveNotificationsAboutContent.(post))
+      end
+    end
+    assert notification.reload.pending?
+
+    perform_notification_activations
+
+    assert notification.reload.unread?
   end
 
   test "leaves notifications pending while the content still holds them" do
@@ -36,6 +55,7 @@ class Moderation::ReleaseNotificationsTest < ActiveSupport::TestCase
     author.update_column(:moderation_status, :approved)
 
     Moderation::ReleaseNotifications.(Moderation::RetrieveNotificationsAboutUser.(author))
+    perform_notification_activations
 
     assert notification.reload.unread?
   end

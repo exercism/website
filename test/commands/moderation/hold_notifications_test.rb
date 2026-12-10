@@ -54,7 +54,8 @@ class Moderation::HoldNotificationsTest < ActiveSupport::TestCase
     assert notification.reload.pending?
     assert_no_email_sent_for(notification)
 
-    assert_email_scheduled { Moderation::UpdateContentStatus.(post, :approved, actor: @moderator) }
+    Moderation::UpdateContentStatus.(post, :approved, actor: @moderator)
+    assert_email_scheduled { perform_notification_activations }
     assert notification.reload.unread?
     assert_email_sent_for(notification)
   end
@@ -141,7 +142,8 @@ class Moderation::HoldNotificationsTest < ActiveSupport::TestCase
     assert notification.reload.pending?
     assert_no_email_sent_for(notification)
 
-    assert_email_scheduled { Moderation::UpdateUserStatus.(author, :approved, @moderator) }
+    Moderation::UpdateUserStatus.(author, :approved, @moderator)
+    assert_email_scheduled { perform_notification_activations }
     assert notification.reload.unread?
     assert_email_sent_for(notification)
   end
@@ -156,7 +158,8 @@ class Moderation::HoldNotificationsTest < ActiveSupport::TestCase
     assert notification.reload.pending?
     assert_no_email_sent_for(notification)
 
-    assert_email_scheduled { Moderation::UpdateUserStatus.(author, :none, @moderator) }
+    Moderation::UpdateUserStatus.(author, :none, @moderator)
+    assert_email_scheduled { perform_notification_activations }
     assert notification.reload.unread?
     assert_email_sent_for(notification)
   end

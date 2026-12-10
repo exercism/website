@@ -41,6 +41,19 @@ class User::Notifications::MarkBatchAsReadTest < ActiveSupport::TestCase
     assert ordinary.reload.read?
   end
 
+  test "marks an unread notification about held content as read, and leaves a pending one pending" do
+    user = create :user
+    unread = create :mentor_replied_to_discussion_notification, status: :unread, user:,
+      params: { discussion_post: create(:mentor_discussion_post, moderation_status: :flagged) }
+    pending = create :mentor_replied_to_discussion_notification, status: :pending, user:,
+      params: { discussion_post: create(:mentor_discussion_post, moderation_status: :flagged) }
+
+    User::Notification::MarkBatchAsRead.(user, [unread.uuid, pending.uuid])
+
+    assert unread.reload.read?
+    assert pending.reload.pending?
+  end
+
   # Pending notifications about flagged, rejected and purgatory-authored content, plus one ordinary pending one.
   def create_held_and_ordinary_notifications(user)
     flagged = create(:mentor_discussion_post, moderation_status: :flagged)

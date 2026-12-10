@@ -101,6 +101,7 @@ class Moderation::UpdateUserStatusTest < ActiveSupport::TestCase
     [notification, other_notification].each { |n| User::Notification::Activate.(n) }
 
     Moderation::UpdateUserStatus.(author, :approved, create(:user))
+    perform_notification_activations
 
     assert notification.reload.unread?
     assert other_notification.reload.pending?
@@ -125,6 +126,7 @@ class Moderation::UpdateUserStatusTest < ActiveSupport::TestCase
       actor = to == :purgatory ? User.system_user : create(:user)
 
       Moderation::UpdateUserStatus.(author, to, actor)
+      perform_notification_activations
 
       assert_equal expected, notification.reload.status, "#{from} to #{to}"
     end
@@ -142,6 +144,7 @@ class Moderation::UpdateUserStatusTest < ActiveSupport::TestCase
     Moderation::UpdateUserStatus.(author, :disabled, create(:user))
     assert notification.reload.pending?
     Moderation::UpdateUserStatus.(author, :none, create(:user))
+    perform_notification_activations
 
     assert notification.reload.unread?
   end

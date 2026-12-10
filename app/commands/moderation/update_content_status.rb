@@ -50,7 +50,7 @@ class Moderation::UpdateContentStatus
   end
 
   def hold_notifications!
-    return unless new_status.in?(%w[flagged rejected])
+    return unless new_status.to_sym.in?(Moderatable::HOLDING_NOTIFICATIONS_STATUSES)
 
     Moderation::HoldNotifications.(notifications_about_record)
   end

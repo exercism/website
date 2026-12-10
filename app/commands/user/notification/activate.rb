@@ -1,6 +1,10 @@
 class User::Notification::Activate
   include Mandate
 
+  # How long a new or released notification waits before it shows. A reader who is
+  # already on the page has it marked as read in that time, so it never pops into the dropdown.
+  DELAY = 5.seconds
+
   # How long we wait after a notification becomes visible before emailing it.
   # If the user reads it in that time, User::SendEmail skips the email.
   EMAIL_DELAY = 10.minutes

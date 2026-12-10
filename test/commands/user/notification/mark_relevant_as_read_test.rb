@@ -61,4 +61,18 @@ class User::Notifications::MarkRelevantAsReadTest < ActiveSupport::TestCase
     assert held.reload.pending?
     assert ordinary.reload.read?
   end
+
+  test "marks an unread notification about held content as read, and leaves a pending one pending" do
+    user = create :user
+    unread = create :mentor_replied_to_discussion_notification, status: :unread, user:,
+      params: { discussion_post: create(:mentor_discussion_post, moderation_status: :flagged) }
+    pending = create :mentor_replied_to_discussion_notification, status: :pending, user:,
+      params: { discussion_post: create(:mentor_discussion_post, moderation_status: :flagged) }
+    pending.update_columns(path: unread.path)
+
+    User::Notification::MarkRelevantAsRead.(user, unread.path)
+
+    assert unread.reload.read?
+    assert pending.reload.pending?
+  end
 end

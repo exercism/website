@@ -24,6 +24,16 @@ class User::Notification::RetrieveNotHeldForModerationTest < ActiveSupport::Test
       User::Notification::RetrieveNotHeldForModeration.(user.notifications).order(:id).to_a
   end
 
+  test "keeps an unread notification about held content" do
+    user = create :user
+    unread = create :mentor_replied_to_discussion_notification, status: :unread, user:,
+      params: { discussion_post: create(:mentor_discussion_post, moderation_status: :flagged) }
+    create :mentor_replied_to_discussion_notification, status: :pending, user:,
+      params: { discussion_post: create(:mentor_discussion_post, moderation_status: :flagged) }
+
+    assert_equal [unread], User::Notification::RetrieveNotHeldForModeration.(user.notifications).to_a
+  end
+
   test "keeps a notification about other content that has the same id as held content" do
     user = create :user
     post = create :mentor_discussion_post, moderation_status: :flagged

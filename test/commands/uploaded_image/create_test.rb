@@ -33,6 +33,17 @@ class UploadedImage::CreateTest < ActiveSupport::TestCase
     assert_equal 0, UploadedImage.count
   end
 
+  test "rejects a file that isn't an image, whatever type and name it is sent with" do
+    ["just some text", "%PDF-1.7 a document", "PK\x03\x04 an archive".b].each do |content|
+      error = assert_raises ActiveRecord::RecordInvalid do
+        UploadedImage::Create.(create(:user), file(content, "image/png", "photo.png"))
+      end
+
+      assert_equal ["must be a PNG, JPEG, GIF, WebP or SVG image"], error.record.errors[:file]
+    end
+    assert_equal 0, UploadedImage.count
+  end
+
   test "rejects an SVG that can't be converted in time" do
     UploadedImage::ConvertSVG.stubs(:call).raises(SVGTooComplexError)
 

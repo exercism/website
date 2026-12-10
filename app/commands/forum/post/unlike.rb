@@ -3,8 +3,9 @@ class Forum::Post::Unlike
 
   initialize_with :post, :user
 
+  # The thread is locked first, as in Forum::Post::Like.
   def call
-    ActiveRecord::Base.transaction do
+    post.thread.with_lock do
       deleted = Forum::Like.where(post:, user:).delete_all
       decrement! if deleted.positive?
     end

@@ -57,7 +57,6 @@ const mockFetch = fetchJSON as jest.Mock
 const links = {
   conversations: '/api/v2/conversations',
   create: '/api/v2/conversations',
-  existing: '/api/v2/e',
   recipients: '/api/v2/r',
 }
 
@@ -77,12 +76,17 @@ const conversation = (id: number, handles: string[]): ConversationSummary => ({
   links: { self: `/messages/${id}` },
 })
 
-const open = async (isAdmin = false, onClose = jest.fn()) => {
+const open = async (
+  isAdmin = false,
+  conversations: ConversationSummary[] = [],
+  onClose = jest.fn()
+) => {
   render(
     <NewConversationForm
       copy={copy}
       links={links}
       isAdmin={isAdmin}
+      conversations={conversations}
       onClose={onClose}
     />
   )
@@ -233,27 +237,22 @@ test('the suggestions close on Escape', async () => {
 })
 
 test('says when the viewer already has a conversation with exactly these people', async () => {
-  mockFetch.mockImplementation((url: string) => {
-    if (url.startsWith(links.existing))
-      return Promise.resolve({
-        conversation: conversation(2, ['alice', 'bob']),
-      })
-
-    return Promise.resolve({
+  mockFetch.mockImplementation((url: string) =>
+    Promise.resolve({
       users: url.includes('q=ali') ? [person('alice')] : [person('bob')],
     })
-  })
+  )
   const onClose = jest.fn()
-  await open(false, onClose)
+  await open(
+    false,
+    [conversation(1, ['alice']), conversation(2, ['alice', 'bob'])],
+    onClose
+  )
 
   await choose('bo', 'bob')
   await choose('ali', 'alice')
 
   const notice = await screen.findByText(existingText)
-  expect(mockFetch).toHaveBeenCalledWith(
-    '/api/v2/e?handles%5B%5D=bob&handles%5B%5D=alice',
-    { method: 'GET' }
-  )
   expect(notice).toHaveTextContent(
     'You already have a conversation with alice and bob. Your message will be added to that conversation. Click here to go to that conversation instead.'
   )
@@ -263,21 +262,12 @@ test('says when the viewer already has a conversation with exactly these people'
   expect(onClose).toHaveBeenCalled()
 })
 
-test('says nothing when the server finds no conversation with these people', async () => {
-  mockFetch.mockImplementation((url: string) =>
-    Promise.resolve(
-      url.startsWith(links.existing)
-        ? { conversation: null }
-        : { users: [person('bob')] }
-    )
-  )
-  await open()
+test('says nothing for a conversation with more people than were chosen', async () => {
+  mockFetch.mockResolvedValue({ users: [person('bob')] })
+  await open(false, [conversation(2, ['alice', 'bob'])])
 
   await choose('bo', 'bob')
   await new Promise((resolve) => setTimeout(resolve, 700))
 
-  expect(mockFetch).toHaveBeenCalledWith('/api/v2/e?handles%5B%5D=bob', {
-    method: 'GET',
-  })
   expect(screen.queryByText(existingText)).not.toBeInTheDocument()
 })

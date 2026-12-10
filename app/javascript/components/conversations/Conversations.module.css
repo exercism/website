@@ -1455,12 +1455,6 @@
     }
 }
 
-/* At the end of the list, while there are more conversations. Reaching it
-   loads them. */
-.loadMore {
-    min-height: 1px;
-}
-
 /* At the top of the messages, while there are older ones. Reaching it loads
    them. */
 .earlier {

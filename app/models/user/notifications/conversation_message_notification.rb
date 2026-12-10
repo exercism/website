@@ -3,7 +3,7 @@
 # the profile menu's Messages item shows the unread conversations.
 #
 # The params hold ids and the sender's handle, not the records, so that the
-# email still works out its links if the message is deleted before it goes.
+# notification still loads after the message is deleted.
 class User::Notifications::ConversationMessageNotification < User::Notification
   params :message_id, :conversation_id, :sender_handle
 
@@ -12,8 +12,9 @@ class User::Notifications::ConversationMessageNotification < User::Notification
   # The email waits a while after the message (see
   # Conversation::Message::SendNotifications), and goes only if the person
   # hasn't read the message by then and hasn't muted the conversation since.
+  # A message deleted meanwhile sends nothing.
   def email_should_send?
-    super && Conversation::Participant.unmuted.
+    super && message.present? && Conversation::Participant.unmuted.
       where(conversation_id:, user_id:).
       where("last_read_message_id < ?", message_id).
       exists?

@@ -1,3 +1,3 @@
-// The props of the conversation list on the messages pages, as
-// Inertia::Conversations::Page names them, for partial reloads.
-export const LIST_PROPS = ['conversations', 'has_more_conversations']
+// The prop with the conversation list on the messages pages, as
+// Inertia::Conversations::Page names it, for partial reloads.
+export const LIST_PROPS = ['conversations']

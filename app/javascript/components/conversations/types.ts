@@ -47,7 +47,6 @@ export type Conversation = {
 export type ConversationsLinks = {
   conversations: string
   create: string
-  existing: string
   recipients: string
 }
 

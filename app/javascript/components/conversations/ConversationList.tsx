@@ -74,8 +74,7 @@ export function ConversationList({
                 Inertia::Conversations::Page), so this is an Inertia visit. */}
             {/* preserveScroll, so the link doesn't scroll the page to the
                 top. The conversation scrolls to where it opens itself. The
-                list keeps the pages it has loaded, so the visit leaves it
-                out. */}
+                list keeps itself up to date, so the visit leaves it out. */}
             <Link
               href={conversation.links.self}
               preserveScroll

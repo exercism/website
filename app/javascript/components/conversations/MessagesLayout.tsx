@@ -1,10 +1,4 @@
-import React, {
-  useEffect,
-  useLayoutEffect,
-  useRef,
-  useState,
-  type ReactNode,
-} from 'react'
+import React, { useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import theme from '../forum/layout/ForumTheme.module.css'
 import { Modal } from '@/components/modals/Modal'
 import { CloseIcon, PencilIcon, SearchIcon } from '../forum/icons'
@@ -12,7 +6,6 @@ import { ConversationList } from './ConversationList'
 import { ActionTip } from '../forum/common/ActionTip'
 import { PrivateMessagesIcon } from './PrivateMessagesIcon'
 import { NewConversationForm } from './NewConversation'
-import { LoadingSpinner } from '../forum/common/LoadingSpinner'
 import type { ConversationList as List } from '@/hooks/conversations/use-conversation-list'
 import type {
   ConversationSummary,
@@ -24,9 +17,7 @@ import styles from './Conversations.module.css'
 // The props both messages pages get (see Inertia::Conversations::Page).
 export type MessagesListProps = {
   copy: ConversationsCopy
-  // The first page of them.
   conversations: ConversationSummary[]
-  hasMoreConversations: boolean
   // Admins, maintainers, supermentors and moderators can start conversations.
   canStart: boolean
   isAdmin: boolean
@@ -37,8 +28,7 @@ export type MessagesListProps = {
  * The messages pages: the title, Start new conversation, the search and the
  * conversations on the left, and the open one on the right. The page scrolls
  * the open conversation, and the list stays in place with its own scrollbar.
- * The list loads more conversations as the reader reaches its end. Start new
- * conversation opens its form in a modal. A phone shows one side at a time:
+ * Start new conversation opens its form in a modal. A phone shows one side at a time:
  * the list on its own page, and the conversation on its.
  */
 export function MessagesLayout({
@@ -59,8 +49,7 @@ export function MessagesLayout({
   const { conversations } = list
   const [isStarting, setIsStarting] = useState(false)
   // Narrows the list to conversations with these words in a person's handle
-  // or name, or in the latest message. It searches the conversations loaded
-  // so far.
+  // or name, or in the latest message.
   const [search, setSearch] = useState('')
   const words = search.toLowerCase().split(/\s+/).filter(Boolean)
   const shown = conversations.filter((conversation) => {
@@ -181,13 +170,6 @@ export function MessagesLayout({
                 currentId={currentId}
               />
             ) : null}
-            {list.hasMore ? (
-              <LoadMore
-                isLoading={list.isLoadingMore}
-                label={copy.title}
-                onReach={list.loadMore}
-              />
-            ) : null}
           </div>
         </nav>
         <div className={styles.right}>{children}</div>
@@ -205,43 +187,10 @@ export function MessagesLayout({
           copy={copy}
           links={links}
           isAdmin={isAdmin}
+          conversations={conversations}
           onClose={() => setIsStarting(false)}
         />
       </Modal>
-    </div>
-  )
-}
-
-// At the end of the list. Scrolling it into view loads the next page.
-function LoadMore({
-  isLoading,
-  label,
-  onReach,
-}: {
-  isLoading: boolean
-  label: string
-  onReach: () => void
-}): JSX.Element {
-  const sentinel = useRef<HTMLDivElement>(null)
-  const reach = useRef(onReach)
-  reach.current = onReach
-
-  // Made again after each load, so that a sentinel still in view loads the
-  // page after.
-  useEffect(() => {
-    const element = sentinel.current
-    if (!element || isLoading || typeof IntersectionObserver === 'undefined')
-      return
-    const observer = new IntersectionObserver(
-      ([entry]) => entry.isIntersecting && reach.current()
-    )
-    observer.observe(element)
-    return () => observer.disconnect()
-  }, [isLoading])
-
-  return (
-    <div ref={sentinel} className={styles.loadMore}>
-      {isLoading ? <LoadingSpinner label={label} /> : null}
     </div>
   )
 }

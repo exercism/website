@@ -77,13 +77,11 @@ const page = (
     lastReadMessageId={lastReadMessageId}
     meta={{} as PageMeta}
     conversations={[]}
-    hasMoreConversations={false}
     canStart={false}
     isAdmin={false}
     links={{
       conversations: '/api/v2/conversations',
       create: '/api/v2/c',
-      existing: '/api/v2/e',
       recipients: '/api/v2/r',
     }}
   />

@@ -19,15 +19,10 @@ type Props = MessagesListProps & { meta: PageMeta }
 export default function Index({
   meta,
   conversations,
-  hasMoreConversations,
   ...rest
 }: Props): JSX.Element {
   const isWide = useMediaQuery('(min-width: 960px)')
-  const list = useConversationList(
-    conversations,
-    hasMoreConversations,
-    rest.links.conversations
-  )
+  const list = useConversationList(conversations, rest.links.conversations)
   const latest = list.conversations[0]
   useConversationUpdates({
     onListChanged: (ids) => ids.forEach(list.refresh),

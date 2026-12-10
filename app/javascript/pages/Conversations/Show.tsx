@@ -53,14 +53,9 @@ export default function Show({
   lastReadMessageId,
   meta,
   conversations,
-  hasMoreConversations,
   ...rest
 }: Props): JSX.Element {
-  const list = useConversationList(
-    conversations,
-    hasMoreConversations,
-    rest.links.conversations
-  )
+  const list = useConversationList(conversations, rest.links.conversations)
   // Set by the open conversation, to hear its changes.
   const onChange: OnChange = useRef(undefined)
   useConversationUpdates({

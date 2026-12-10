@@ -165,6 +165,20 @@ class UploadedImage::FetchRemoteTest < ActiveSupport::TestCase
     assert_refused("https://img.example.com/a.png", "the image is too big")
   end
 
+  test "gives up when the whole fetch takes too long, even if each step is quick" do
+    stub_public_dns
+    stub_request(:get, "https://img.example.com/a.png").to_return do
+      sleep 1
+      { body: PNG, headers: { "Content-Type" => "image/png" } }
+    end
+
+    original = UploadedImage::FetchRemote::TOTAL_TIMEOUT
+    silence_warnings { UploadedImage::FetchRemote.const_set(:TOTAL_TIMEOUT, 0.1) }
+    assert_refused("https://img.example.com/a.png", "the download took too long")
+  ensure
+    silence_warnings { UploadedImage::FetchRemote.const_set(:TOTAL_TIMEOUT, original) }
+  end
+
   test "stops reading a file that grows past the limit, whatever its headers say" do
     stub_public_dns
     stub_request(:get, "https://img.example.com/a.png").to_return(

@@ -9,6 +9,7 @@ class SerializeContributor
       activity:,
       handle: user.handle,
       flair: user.flair,
+      flairs: user.flairs,
       reputation: User::FormatReputation.(reputation),
       avatar_url: user.avatar_url,
       links: {

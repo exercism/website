@@ -19,7 +19,7 @@ module Components
             sign_in!(mentor)
             visit mentoring_discussion_path(discussion)
             click_on "Scratchpad"
-            fill_in_editor "# Hello"
+            fill_in_editor "# Hello", within: "#panel-scratchpad"
             assert_text "Unsaved"
             click_on "Save"
             assert_no_text "Unsaved"
@@ -45,7 +45,7 @@ module Components
               assert_text "Strings"
               assert_text "Elixir"
               assert_css "img[src='#{track.icon_url}']"
-              assert_editor_text "# Some notes"
+              assert_editor_text "# Some notes", within: "#panel-scratchpad"
               assert_no_text "Unsaved"
             end
           end
@@ -64,7 +64,7 @@ module Components
             sign_in!(mentor)
             visit mentoring_discussion_path(discussion)
             click_on "Scratchpad"
-            fill_in_editor "# Hello"
+            fill_in_editor "# Hello", within: "#panel-scratchpad"
             assert_text "Unsaved"
             click_on "Save"
             assert_no_text "Unsaved"
@@ -84,9 +84,9 @@ module Components
             sign_in!(mentor)
             visit mentoring_discussion_path(discussion)
             click_on "Scratchpad"
-            fill_in_editor "# Hello"
+            fill_in_editor "# Hello", within: "#panel-scratchpad"
             click_on "Revert"
-            assert_editor_text "# Some notes"
+            assert_editor_text "# Some notes", within: "#panel-scratchpad"
           end
         end
       end

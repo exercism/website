@@ -222,7 +222,7 @@ module Flows
         assert_text "Please update this comment to tell a mentor what you'd like to learn in this exercise"
         find_all(".post").last.hover
         click_on "Edit"
-        fill_in_editor "# Edited"
+        fill_in_editor "# Edited", within: ".post"
         click_on "Update"
         assert_css "h3", text: "Edited"
       end

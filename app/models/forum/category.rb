@@ -67,7 +67,17 @@ class Forum::Category
     parent&.subcategories&.find { |category| category.slug == slug }
   end
 
-  def self.visible_to(user) = all.select { |category| category.visible_to?(user) }
+  # A subcategory is visible to the people in its own audience who can also
+  # see its parent, and the parent comes first in ALL.
+  def self.visible_to(user)
+    audiences = Forum.audiences(user)
+    all.each_with_object([]) do |category, visible|
+      next unless audiences.include?(category.audience)
+      next if category.parent && visible.exclude?(category.parent)
+
+      visible << category
+    end
+  end
 
   # The number of threads in each category, keyed by the category's key. A
   # thread that waits for moderation is in no count, for anyone
@@ -110,7 +120,7 @@ class Forum::Category
   # Anyone can reply in a category, but only moderators can start threads in
   # one that is moderators-only, such as Announcements.
   def accepts_threads_from?(user) = !moderators_only_threads? || Forum.moderator?(user)
-  def visible_to?(user) = Forum.audiences(user).include?(audience) && (parent.nil? || parent.visible_to?(user))
+  def visible_to?(user) = self.class.visible_to(user).include?(self)
 
   # The path of the category's list below /forum, such as "programming" or
   # "support/translation" (see Forum.list_path_segments).

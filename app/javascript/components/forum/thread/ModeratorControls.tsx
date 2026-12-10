@@ -153,7 +153,6 @@ export function ModeratorControls({
           <MoveIcon />
           {isSelecting ? t('stopChoosingPosts') : t('movePosts')}
         </button>
-        <p className={styles.hint}>{t('movePostsHint')}</p>
       </div>
 
       <div className={styles.posts}>

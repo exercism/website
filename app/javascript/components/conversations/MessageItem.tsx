@@ -55,31 +55,35 @@ export function MessageItem({
           {message.editedAt ? (
             <span className={styles.edited}>({copy.edited})</span>
           ) : null}
-          {/* Edit and Delete, left of the time, while the message is hovered. */}
-          {message.isOwn && !isEditing ? (
-            <span className={styles.messageActions}>
-              {/* Icons only, with their names for screen readers. */}
-              <button
-                type="button"
-                disabled={isSending}
-                onClick={() => setIsEditing(true)}
-                aria-label={copy.edit}
-                title={copy.edit}
-              >
-                <PencilIcon />
-              </button>
-              <button
-                type="button"
-                className={styles.deleteAction}
-                disabled={isSending}
-                onClick={() => setConfirmingDelete(true)}
-                aria-label={copy.delete}
-                title={copy.delete}
-              >
-                <TrashIcon />
-              </button>
-            </span>
-          ) : null}
+          {/* Edit and Delete, left of the time, while the message is hovered.
+              Others' messages have the box empty, as it pushes the time
+              right. */}
+          <span className={styles.messageActions}>
+            {message.isOwn && !isEditing ? (
+              <>
+                {/* Icons only, with their names for screen readers. */}
+                <button
+                  type="button"
+                  disabled={isSending}
+                  onClick={() => setIsEditing(true)}
+                  aria-label={copy.edit}
+                  title={copy.edit}
+                >
+                  <PencilIcon />
+                </button>
+                <button
+                  type="button"
+                  className={styles.deleteAction}
+                  disabled={isSending}
+                  onClick={() => setConfirmingDelete(true)}
+                  aria-label={copy.delete}
+                  title={copy.delete}
+                >
+                  <TrashIcon />
+                </button>
+              </>
+            ) : null}
+          </span>
           {/* At the top right, as on a forum post. */}
           <span className={styles.messageTime}>
             <RelativeTime iso={message.createdAt} />

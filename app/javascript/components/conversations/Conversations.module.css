@@ -724,20 +724,14 @@
     @media (min-width: 720px) {
         grid-template-columns: 44px minmax(0, 1fr);
         gap: 16px;
-        padding: 16px 4px;
+        padding-block: 16px;
     }
 }
 
-/* Hovering on a message marks it with a line. On a wide screen
-   the message takes back its side padding, so its text lines up as before. */
+/* Hovering on a message marks it with a line. */
 .message {
     position: relative;
     isolation: isolate;
-
-    @media (min-width: 720px) {
-        margin-inline: -12px;
-        padding-inline: 16px;
-    }
 
     /* Messages' text is the forum's dark slate, softer than its darkest text,
        so the viewer's own message can darken on hover. Repeated to win over
@@ -757,7 +751,7 @@
         content: "";
         position: absolute;
         inset-block: 0;
-        left: -18px;
+        left: -30px;
         width: 4px;
 
         @media (max-width: 719px) {
@@ -829,19 +823,7 @@
 .messageTime {
     flex-shrink: 0;
     font-weight: 500;
-    margin-inline-start: auto;
-    /* Ends on the right edge of the conversation's card above. */
-    margin-inline-end: 0;
     white-space: nowrap;
-
-    @media (min-width: 720px) {
-        margin-inline-end: -4px;
-    }
-}
-
-/* With the actions before it, they take the space that pushes it right. */
-.messageActions + .messageTime {
-    margin-inline-start: 0;
 }
 
 .edited {
@@ -856,8 +838,10 @@
     display: flex;
     justify-content: flex-end;
     gap: 4px;
-    /* Pushes them and the time to the right. The negative margins keep the
-       buttons' padding from making the header taller. */
+    /* Pushes them and the time to the right. It is there on every message,
+       empty on others' messages, so the time needs no margin of its own. The
+       negative margins keep the buttons' padding from making the header
+       taller. */
     margin-inline-start: auto;
     margin-block: -4px;
     /* Centred on the time's text, where the header lines the rest up by their
@@ -1519,7 +1503,7 @@
     border-radius: 8px;
     background: var(--backgroundColorA);
     box-shadow: 0 4px 12px rgba(79, 72, 160, 0.12);
-    font-size: 15px;
+    font-size: 13px;
     font-weight: 500;
     color: var(--textColor5);
     transform: translateX(-50%);

@@ -289,6 +289,24 @@ export function ArrowDownIcon({ className }: IconProps) {
   )
 }
 
+export function ArrowLeftIcon({ className }: IconProps) {
+  return (
+    <StrokeIcon className={className}>
+      <path d="M19 12H5" />
+      <path d="m12 19-7-7 7-7" />
+    </StrokeIcon>
+  )
+}
+
+export function ArrowRightIcon({ className }: IconProps) {
+  return (
+    <StrokeIcon className={className}>
+      <path d="M5 12h14" />
+      <path d="m12 5 7 7-7 7" />
+    </StrokeIcon>
+  )
+}
+
 export function BellIcon({ className }: IconProps) {
   return (
     <StrokeIcon className={className}>

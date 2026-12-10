@@ -5,6 +5,7 @@ import type { PostEdit } from '@/utils/forum/revision-diff'
 import { userOrDeleted } from '@/utils/forum/users'
 import { pageLocale } from '@/utils/page-locale'
 import { useAppTranslation } from '@/i18n/useAppTranslation'
+import { ArrowLeftIcon, ArrowRightIcon } from '../icons'
 import { RevisionDiff } from './RevisionDiff'
 import styles from './EditView.module.css'
 
@@ -31,15 +32,9 @@ export function EditView({
             dialog's title (EditByline). */}
         <p className={styles.explainer}>{explainer}</p>
         {edits.length > 1 && (
+          // Where this edit is, then arrows to step to the older and newer
+          // ones.
           <nav className={styles.stepper} aria-label={t('edits')}>
-            <button
-              type="button"
-              className="btn-default btn-xs"
-              disabled={selected === 0}
-              onClick={() => onSelect(selected - 1)}
-            >
-              {t('older')}
-            </button>
             <span className={styles.position}>
               {t('position', {
                 number: (selected + 1).toLocaleString(pageLocale()),
@@ -48,11 +43,23 @@ export function EditView({
             </span>
             <button
               type="button"
-              className="btn-default btn-xs"
+              className={`btn-default btn-xs ${styles.arrow}`}
+              disabled={selected === 0}
+              onClick={() => onSelect(selected - 1)}
+              aria-label={t('older')}
+              title={t('older')}
+            >
+              <ArrowLeftIcon />
+            </button>
+            <button
+              type="button"
+              className={`btn-default btn-xs ${styles.arrow}`}
               disabled={isLatest}
               onClick={() => onSelect(selected + 1)}
+              aria-label={t('newer')}
+              title={t('newer')}
             >
-              {t('newer')}
+              <ArrowRightIcon />
             </button>
           </nav>
         )}

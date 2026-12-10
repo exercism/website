@@ -4,9 +4,11 @@ import userEvent from '@testing-library/user-event'
 import '@testing-library/jest-dom/extend-expect'
 import { MuteToggle } from '@/components/conversations/MuteToggle'
 import { fetchJSON } from '@/utils/fetch-json'
+import { router } from '@inertiajs/react'
 import { copy } from './copy'
 
 jest.mock('@/utils/fetch-json', () => ({ fetchJSON: jest.fn() }))
+jest.mock('@inertiajs/react', () => ({ router: { reload: jest.fn() } }))
 const mockFetch = fetchJSON as jest.Mock
 
 test('mutes, then unmutes', async () => {
@@ -24,6 +26,8 @@ test('mutes, then unmutes', async () => {
     await screen.findByRole('button', { name: copy.unmute })
   ).toHaveAttribute('aria-pressed', 'true')
   expect(screen.getByText(copy.mutedExplanation)).toBeInTheDocument()
+  // The list beside the conversation shows it as muted.
+  expect(router.reload).toHaveBeenCalledWith({ only: ['conversations'] })
 
   await userEvent.click(screen.getByRole('button', { name: copy.unmute }))
 

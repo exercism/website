@@ -35,6 +35,9 @@ export function ReplyForm({
   return (
     <form
       className={styles.reply}
+      // While something is written, Send stays, even when the box isn't
+      // clicked into.
+      data-filled={content.trim() !== '' || undefined}
       onSubmit={(event) => {
         event.preventDefault()
         reply()

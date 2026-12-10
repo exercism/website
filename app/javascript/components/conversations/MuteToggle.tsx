@@ -1,4 +1,5 @@
 import React, { useState } from 'react'
+import { router } from '@inertiajs/react'
 import { useConversationRequest } from '@/hooks/conversations/use-conversation-request'
 import type { ConversationsCopy } from './types'
 import { ActionTip } from '../forum/common/ActionTip'
@@ -24,7 +25,10 @@ export function MuteToggle({
       url,
       isMuted ? 'DELETE' : 'POST'
     )
-    if (response) setIsMuted(response.muted)
+    if (!response) return
+    setIsMuted(response.muted)
+    // The list beside the conversation shows which are muted, so it reloads.
+    router.reload({ only: ['conversations'] })
   }
 
   return (

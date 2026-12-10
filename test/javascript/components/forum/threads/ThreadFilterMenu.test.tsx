@@ -108,22 +108,22 @@ describe('ThreadFilterMenu', () => {
     )
 
     openMenu()
-    expect(screen.getByRole('checkbox', { name: 'Solved' })).toBeChecked()
-    fireEvent.click(screen.getByRole('checkbox', { name: 'Unsolved' }))
+    expect(screen.getByRole('checkbox', { name: 'Answered' })).toBeChecked()
+    fireEvent.click(screen.getByRole('checkbox', { name: 'Unanswered' }))
     expect(router.get).toHaveBeenLastCalledWith(
       '/forum?mine=started&status=unsolved',
       {},
       expect.anything()
     )
 
-    // Each choice starts from the last one asked for, Unsolved here.
-    fireEvent.click(screen.getByRole('checkbox', { name: 'Solved' }))
+    // Each choice starts from the last one asked for, Unanswered here.
+    fireEvent.click(screen.getByRole('checkbox', { name: 'Answered' }))
     expect(router.get).toHaveBeenLastCalledWith(
       '/forum?mine=started&status=solved',
       {},
       expect.anything()
     )
-    fireEvent.click(screen.getByRole('checkbox', { name: 'Solved' }))
+    fireEvent.click(screen.getByRole('checkbox', { name: 'Answered' }))
     expect(router.get).toHaveBeenLastCalledWith(
       '/forum?mine=started&status=null',
       {},
@@ -148,7 +148,7 @@ describe('ThreadFilterMenu', () => {
 
     fireEvent.click(screen.getByLabelText(/Started by me/))
     fireEvent.click(screen.getByLabelText(/I'm watching/))
-    fireEvent.click(screen.getByLabelText(/^Unsolved/))
+    fireEvent.click(screen.getByLabelText(/^Unanswered/))
 
     expect(visited()).toEqual([
       '/forum?mine=started&status=',

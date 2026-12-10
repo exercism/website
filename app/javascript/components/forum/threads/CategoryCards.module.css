@@ -4,41 +4,27 @@
     display: flex;
     flex-direction: column;
     gap: 10px;
+
+    /* On a phone the dropdowns sit closer to the search box above and the
+       list's title below than the page's usual spacing. */
+    @media (max-width: 959px) {
+        margin-block: -8px;
+    }
 }
 
-/* Section: Phone toggle */
+/* Section: Phone dropdown */
 
-/* On a phone the cards fold behind this button. */
-.toggle {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    min-height: 44px;
-    padding: 0 16px;
-    border: 1px solid var(--borderColor6);
-    border-radius: 8px;
-    background: var(--backgroundColorA);
-    font-size: 15px;
-    font-weight: 600;
-    color: var(--textColor1);
-    cursor: pointer;
-
-    &[aria-expanded="true"] .toggleIcon {
-        transform: rotate(180deg);
+/* On a phone the categories are a dropdown, in place of the cards. */
+.phoneSelect {
+    /* The same size as the search box's text above it. Repeated to win over
+       the compact dropdown's size. */
+    &.phoneSelect :global(.c-single-select) > button {
+        font-size: 16px;
     }
 
     @media (min-width: 960px) {
         display: none;
     }
-}
-
-.toggleIcon {
-    flex-shrink: 0;
-    width: 18px;
-    height: 18px;
-    color: var(--textColor6);
-    transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 /* Section: Cards */
@@ -53,14 +39,10 @@
     }
 }
 
-.open {
-    display: flex;
-}
-
 /* Section: Dropdowns */
 
 /* The selected category's area and track dropdowns: in its card on a wide
-   screen, and under the Categories button on a phone. */
+   screen, and under the categories dropdown on a phone. */
 .inCard {
     display: none;
 
@@ -72,6 +54,7 @@
 .outside {
     display: flex;
     flex-direction: column;
+    gap: 8px;
 
     &:empty {
         display: none;

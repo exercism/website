@@ -1,4 +1,4 @@
-import React, { useState } from 'react'
+import React from 'react'
 import type {
   ForumCategory,
   ForumTrack,
@@ -13,9 +13,8 @@ import { ForumTracks } from '@/components/forum/common/ForumTracks'
 import { TrackPicker } from '@/components/forum/common/TrackPicker'
 import { visitThreadList } from '@/utils/forum/partial-reloads'
 import { threadListPath, type ThreadListChoices } from '@/utils/forum/urls'
-import { categoryKind } from '../categories/category-tone'
+import { categoryKind, categoryToneClass } from '../categories/category-tone'
 import fields from '../common/Fields.module.css'
-import { ChevronDownIcon } from '../icons'
 import { CategoryCard } from './CategoryCard'
 import { useAppTranslation } from '@/i18n/useAppTranslation'
 import styles from './CategoryCards.module.css'
@@ -53,20 +52,18 @@ export function CategoryCards({
   filter,
 }: CategoryCardsProps) {
   const { t } = useAppTranslation('components/forum/threads/CategoryCards.tsx')
-  const [open, setOpen] = useState(false)
-  const selectedTop = category?.parentId
-    ? categories.find((c) => c.id === category.parentId) ?? category
-    : category
+  // The selected top-level category, from the list, which has its areas. The
+  // page's own copy of the category doesn't.
+  const selectedTop = category
+    ? categories.find((c) => c.id === (category.parentId ?? category.id)) ??
+      category
+    : null
   const kept = { mine, status, order, filter }
-  const choose = (choices: ThreadListChoices) => {
-    setOpen(false)
-    visitList(choices)
-  }
 
-  // The area and track dropdowns for the selected category. Choosing one
-  // loads its list, so the phone's menu closes.
-  const filtersFor = (cat: ForumCategory) => {
-    const areas = cat.subcategories ?? []
+  // The area and track dropdowns for the selected category. A phone has the
+  // areas in its categories dropdown instead.
+  const filtersFor = (cat: ForumCategory, withAreas = true) => {
+    const areas = withAreas ? cat.subcategories ?? [] : []
     return (
       <>
         {areas.length > 0 && (
@@ -82,7 +79,7 @@ export function CategoryCards({
               ]}
               value={category?.id ?? cat.id}
               onChange={(id) =>
-                choose({
+                visitList({
                   ...kept,
                   category: areas.find((area) => area.id === id) ?? cat,
                   track,
@@ -103,7 +100,7 @@ export function CategoryCards({
                   value={track}
                   current={selectedTrack}
                   onChange={(slug) =>
-                    choose({ ...kept, category, track: slug })
+                    visitList({ ...kept, category, track: slug })
                   }
                 />
               )}
@@ -116,30 +113,54 @@ export function CategoryCards({
 
   return (
     <nav aria-label={t('categories')} className={styles.filters}>
-      <button
-        type="button"
-        className={styles.toggle}
-        aria-expanded={open}
-        aria-controls="forum-category-cards"
-        onClick={() => setOpen(!open)}
-      >
-        {t('categories')}
-        <ChevronDownIcon className={styles.toggleIcon} />
-      </button>
-      {/* On a phone, the selected category's dropdowns stay out from behind
-          the button. */}
+      {/* On a phone, a dropdown of the categories takes the cards' place. */}
+      <div className={`${styles.phoneSelect} ${fields.compact}`}>
+        <ForumSelect<string>
+          ariaLabel={t('categories')}
+          choices={[
+            // Closed on all threads, it asks for a category.
+            {
+              value: '',
+              label: t('allThreads'),
+              selectedLabel: t('chooseCategory'),
+              kind: 'all' as const,
+            },
+            // Each category, with its areas nested under it.
+            ...categories.flatMap((cat) => [
+              { value: cat.id, label: cat.name, kind: categoryKind(cat) },
+              ...(cat.subcategories ?? []).map((area) => ({
+                value: area.id,
+                label: area.name,
+                nested: true,
+                selectedLabel: `${cat.name} › ${area.name}`,
+                kind: categoryKind(cat),
+                toneClass: categoryToneClass(cat),
+              })),
+            ]),
+          ]}
+          value={category?.id ?? ''}
+          onChange={(id) => {
+            const area = categories
+              .flatMap((cat) => cat.subcategories ?? [])
+              .find((sub) => sub.id === id)
+            // An area keeps the track and exercise, as its dropdown on a wide
+            // screen does. A category resets them, as its card does.
+            visitList(
+              area
+                ? { ...kept, category: area, track, exercise }
+                : {
+                    ...kept,
+                    category: categories.find((cat) => cat.id === id) ?? null,
+                  }
+            )
+          }}
+        />
+      </div>
+      {/* On a phone, the selected category's track dropdown. */}
       {selectedTop && (
-        <div className={styles.outside}>{filtersFor(selectedTop)}</div>
+        <div className={styles.outside}>{filtersFor(selectedTop, false)}</div>
       )}
-      <div
-        id="forum-category-cards"
-        data-testid="category-cards"
-        className={`${styles.cards} ${open ? styles.open : ''}`}
-        // Choosing a category, which is a link, closes the phone's menu.
-        onClick={(event) => {
-          if ((event.target as Element).closest('a')) setOpen(false)
-        }}
-      >
+      <div data-testid="category-cards" className={styles.cards}>
         <CategoryCard
           href={threadListPath(kept)}
           name={t('allThreads')}
@@ -162,7 +183,7 @@ export function CategoryCards({
             >
               {/* On a wide screen the area and track dropdowns are in
                   the selected category's card. A phone has them under the
-                  Categories button instead (see below). */}
+                  categories dropdown instead (see above). */}
               {isSelected && (
                 <div className={styles.inCard}>{filtersFor(cat)}</div>
               )}

@@ -5,8 +5,8 @@ import { CategoryCards } from '@/components/forum/threads/CategoryCards'
 import type { ForumCategory } from '@/components/forum/types'
 
 // The cards, which hold the selected category's dropdowns on a wide screen. A
-// phone shows a copy of them under the Categories button, which CSS hides on
-// a wide screen.
+// phone has a dropdown of the categories instead, with the track dropdown
+// under it, and CSS hides those on a wide screen.
 const cards = () => within(screen.getByTestId('category-cards'))
 
 jest.mock('@inertiajs/react', () => ({
@@ -202,18 +202,29 @@ describe('CategoryCards', () => {
     )
   })
 
-  it('folds the cards behind a button on a phone', () => {
-    renderFilters()
+  it("has a phone's dropdown of categories, with each one's areas under it", () => {
+    renderFilters({ category: building, track: 'ruby' })
 
-    const toggle = screen.getByRole('button', {
-      name: 'Categories',
-    })
-    expect(toggle).toHaveAttribute('aria-expanded', 'false')
-    fireEvent.click(toggle)
-    expect(toggle).toHaveAttribute('aria-expanded', 'true')
+    const phone = screen.getByRole('group', { name: 'Categories' })
+    expect(phone).toHaveTextContent('Building')
+    fireEvent.click(within(phone).getByRole('button'))
+    expect(within(phone).getByRole('radio', { name: 'Tooling' })).toBeTruthy()
 
-    // Choosing a category closes them again.
-    fireEvent.click(cards().getByRole('link', { name: /Using/ }))
-    expect(toggle).toHaveAttribute('aria-expanded', 'false')
+    // An area keeps the track.
+    fireEvent.click(within(phone).getByRole('radio', { name: 'Website' }))
+    expect(router.get).toHaveBeenLastCalledWith(
+      '/forum/building/website/ruby',
+      {},
+      expect.objectContaining({ preserveState: true })
+    )
+
+    // A category drops it.
+    fireEvent.click(within(phone).getByRole('button'))
+    fireEvent.click(within(phone).getByRole('radio', { name: /Using/ }))
+    expect(router.get).toHaveBeenLastCalledWith(
+      '/forum/using',
+      {},
+      expect.objectContaining({ preserveState: true })
+    )
   })
 })

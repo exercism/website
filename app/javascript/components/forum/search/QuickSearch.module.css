@@ -2,7 +2,12 @@
     position: relative;
     flex: 1;
     min-width: 0;
-    max-width: 470px;
+
+    /* On a phone or tablet it takes the row's width, beside Start new
+       thread's icon. */
+    @media (min-width: 720px) {
+        max-width: 470px;
+    }
 }
 
 /* The filters, under the box, with a point towards their icon. */

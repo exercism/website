@@ -1,5 +1,6 @@
 // namespace: components/forum/post/HiddenPostPlaceholder.tsx
 export default {
-  beingChecked: 'This is a post being checked',
+  beingChecked:
+    'This post has been hidden while it gets checked by moderators.',
   deletedByAuthor: 'This post was deleted by its author',
 }

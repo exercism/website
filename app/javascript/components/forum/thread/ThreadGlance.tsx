@@ -2,6 +2,7 @@ import React from 'react'
 import { Link } from '@inertiajs/react'
 import type { ForumPost, ThreadsShowProps } from '@/components/forum/types'
 import { threadListPath } from '@/utils/forum/urls'
+import { placeholderPostsToCheck } from '@/utils/forum/placeholders'
 import { useAppTranslation } from '@/i18n/useAppTranslation'
 import { StatusTag } from '../common/StatusTag'
 import { ExerciseLink } from './ExerciseLink'
@@ -17,6 +18,8 @@ type GlanceProps = Pick<
 > & {
   // All of the thread's posts, or undefined if they take more than one page.
   allPosts?: ForumPost[]
+  // The posts on the page.
+  pagePosts?: ForumPost[]
 }
 
 /**
@@ -30,6 +33,7 @@ export function ThreadGlance({
   viewerState,
   moderation,
   allPosts,
+  pagePosts = [],
 }: GlanceProps) {
   const { t } = useAppTranslation('components/forum/thread/ThreadGlance.tsx')
   const { category, track, exercise } = thread
@@ -69,7 +73,11 @@ export function ThreadGlance({
         <ThreadTimeline thread={thread} allPosts={allPosts} />
       </section>
       {moderation && (
-        <ModeratorControls thread={thread} moderation={moderation} />
+        <ModeratorControls
+          thread={thread}
+          moderation={moderation}
+          postsToCheck={placeholderPostsToCheck(pagePosts)}
+        />
       )}
     </>
   )

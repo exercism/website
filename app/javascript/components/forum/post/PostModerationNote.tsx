@@ -12,6 +12,7 @@ import {
 } from '@/utils/forum/api'
 import { THREAD_POSTS_PROPS } from '@/utils/forum/partial-reloads'
 import { useAppTranslation } from '@/i18n/useAppTranslation'
+import { CheckIcon, ShieldIcon, TrashIcon } from '../icons'
 import styles from './Post.module.css'
 
 // Tells the post's author, or a moderator, why others don't see the post as
@@ -45,6 +46,11 @@ export function PostModerationNote({
     !!viewer?.isModerator &&
     !isAuthor
   const canDecide = reviewItemId !== null || decidesOnAuthor
+  // A post others can't see, or that a moderator has to decide on, is amber,
+  // for its author and for moderators. Anything else gets a calm purple note.
+  const needsAction = ['flagged', 'author_in_purgatory', 'reported'].includes(
+    moderation.state
+  )
 
   // Deleting the opening post deletes the thread, so the thread reloads too.
   const reload = () =>
@@ -101,10 +107,13 @@ export function PostModerationNote({
 
   return (
     <div
-      className={styles.moderationNote}
+      className={`${styles.moderationNote} ${
+        needsAction ? styles.needsAction : ''
+      }`}
       data-moderation-state={moderation.state}
       data-post-id={post.id}
     >
+      <ShieldIcon className={styles.moderationIcon} />
       <p>
         {isAuthor
           ? t(`forAuthor.${moderation.state}`)
@@ -114,24 +123,26 @@ export function PostModerationNote({
         <div className={styles.moderationActions}>
           <button
             type="button"
-            className={styles.moderationButton}
+            className={`${styles.moderationButton} ${styles.approveButton}`}
             disabled={busy}
             onClick={approve}
           >
+            <CheckIcon />
             {t('approve')}
           </button>
           <button
             type="button"
-            className={styles.moderationButton}
+            className={`${styles.moderationButton} ${styles.dangerButton}`}
             disabled={busy}
             onClick={reject}
           >
+            <TrashIcon />
             {t('delete')}
           </button>
           {handle && (
             <button
               type="button"
-              className={styles.moderationButton}
+              className={`${styles.moderationButton} ${styles.dangerButton}`}
               disabled={busy}
               onClick={disableAuthor}
             >

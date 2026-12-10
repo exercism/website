@@ -63,12 +63,41 @@
 /* A popup, in the style of the dialogs. They repeat the class to win over
    react-hot-toast's own styles. */
 .toast.toast.toast {
-    padding: 8px 12px;
+    gap: 4px;
+    max-width: min(520px, calc(100vw - 32px));
+    padding: 10px 14px;
     border: 1px solid var(--borderColor7);
     border-radius: 12px;
     background: var(--backgroundColorA);
     box-shadow: 0 12px 32px rgba(79, 72, 160, 0.18);
     font-size: 15px;
     font-weight: 500;
+    line-height: 1.4;
     color: var(--textColor1);
+}
+
+/* A light tint and border of the icon's colour, so an error and a success
+   are told apart at a glance. */
+.toastError.toastError.toastError {
+    border-color: color-mix(in srgb, var(--forum-red) 35%, transparent);
+    background: color-mix(
+        in srgb,
+        var(--forum-red) 6%,
+        var(--backgroundColorA)
+    );
+}
+
+.toastSuccess.toastSuccess.toastSuccess {
+    border-color: color-mix(in srgb, var(--successColor) 35%, transparent);
+    background: color-mix(
+        in srgb,
+        var(--successColor) 6%,
+        var(--backgroundColorA)
+    );
+}
+
+/* In the middle of the screen, where it is seen. Repeated to win over the
+   library's own top. */
+.toaster.toaster {
+    top: calc(50% - 28px) !important;
 }

@@ -18,7 +18,8 @@ import {
 import { ForumTracks } from '../common/ForumTracks'
 import { TrackPicker } from '../common/TrackPicker'
 import { usePostSelection } from '@/hooks/forum/use-post-selection'
-import { LockIcon, MoveIcon, PinIcon, ShieldIcon } from '../icons'
+import { FlagIcon, LockIcon, MoveIcon, PinIcon } from '../icons'
+import { formatCount } from '@/utils/forum/format'
 import box from './SidebarBox.module.css'
 import styles from './ModeratorControls.module.css'
 
@@ -35,9 +36,12 @@ type Moderation = NonNullable<ThreadsShowProps['moderation']>
 export function ModeratorControls({
   thread,
   moderation,
+  postsToCheck,
 }: {
   thread: ForumThread
   moderation: Moderation
+  // The numbers of the posts a moderator has to decide on, in order.
+  postsToCheck: number[]
 }) {
   const { t } = useAppTranslation(
     'components/forum/thread/ModeratorControls.tsx'
@@ -56,9 +60,9 @@ export function ModeratorControls({
   return (
     <section aria-labelledby="moderators-title" className={box.box}>
       <h2 id="moderators-title" className={box.title}>
-        <ShieldIcon className={styles.titleIcon} />
         {t('title')}
       </h2>
+      {postsToCheck.length > 0 && <PostsToCheck numbers={postsToCheck} />}
       <dl className={`${styles.editor} ${fields.compact}`}>
         <dt>{t('category')}</dt>
         <dd>
@@ -138,6 +142,26 @@ export function ModeratorControls({
         <p className={styles.hint}>{t('movePostsHint')}</p>
       </div>
     </section>
+  )
+}
+
+// How many of the thread's posts a moderator has to decide on, in amber like
+// the band on each of them.
+function PostsToCheck({ numbers }: { numbers: number[] }) {
+  const { t } = useAppTranslation(
+    'components/forum/thread/ModeratorControls.tsx'
+  )
+
+  return (
+    <div className={styles.toCheck} role="status">
+      <FlagIcon className={styles.toCheckIcon} />
+      <span className={styles.toCheckText}>
+        {t('postsToCheck', {
+          count: numbers.length,
+          formattedCount: formatCount(numbers.length),
+        })}
+      </span>
+    </div>
   )
 }
 

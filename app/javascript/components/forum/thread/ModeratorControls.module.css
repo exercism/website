@@ -1,8 +1,32 @@
-/* The shield before the title. */
-.titleIcon {
-    width: 18px;
-    height: 18px;
-    color: var(--colorPurpleToBrightPurple);
+/* How many posts need checking, in amber like the band on each of them. */
+.toCheck {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 12px;
+    border: 1px solid color-mix(in srgb, var(--forum-amber) 30%, transparent);
+    border-radius: 10px;
+    background: color-mix(
+        in srgb,
+        var(--forum-amber) 8%,
+        var(--backgroundColorA)
+    );
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--forum-amber-text, var(--forum-amber));
+}
+
+/* Filled in, as a post's flag is once it has been reported. */
+.toCheckIcon {
+    flex-shrink: 0;
+    width: 16px;
+    height: 16px;
+    fill: currentColor;
+}
+
+.toCheckText {
+    flex: 1;
+    min-width: 0;
 }
 
 /* The dropdowns, each under its label at the box's full width. */

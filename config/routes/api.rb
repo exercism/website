@@ -50,6 +50,7 @@ namespace :api do
         resources :posts, only: [:create], controller: "threads/posts"
         resource :watch, only: %i[create destroy], controller: "threads/watches"
         resource :resolution, only: %i[update destroy], controller: "threads/resolutions"
+        resource :move, only: [:create], controller: "threads/moves"
         resource :reading, only: [:update], controller: "threads/readings"
         resources :views, only: [:create], controller: "threads/views"
       end

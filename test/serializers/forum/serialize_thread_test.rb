@@ -6,7 +6,7 @@ class Forum::SerializeThreadTest < ActiveSupport::TestCase
     2.times { create :forum_thread_watch, thread:, watching: true }
     create :forum_thread_watch, thread:, watching: false
 
-    assert_equal 2, Forum::SerializeThread.(thread)[:watchers_count]
+    assert_equal 2, Forum::SerializeThread.(thread.reload)[:watchers_count]
   end
 
   test "summarises the answer, with who marked it" do

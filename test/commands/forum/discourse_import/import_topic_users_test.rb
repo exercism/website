@@ -91,6 +91,7 @@ class Forum::DiscourseImport::ImportTopicUsersTest < ActiveSupport::TestCase
     assert_nil Forum::ThreadWatch.find_by(user: dave)
     assert_equal 2, stats[:watches_imported]
     assert_equal 2, stats[:readings_imported]
+    assert_equal 1, Forum::Thread.find(1).watchers_count
   end
 
   test "keeps a newer choice made on our forum, and takes a newer one from Discourse" do
@@ -105,6 +106,8 @@ class Forum::DiscourseImport::ImportTopicUsersTest < ActiveSupport::TestCase
 
     refute Forum::ThreadWatch.find_by(user: @alice, thread_id: 1).watching?
     refute Forum::ThreadWatch.find_by(user: @alice, thread_id: 2).watching?
+    assert_equal 0, Forum::Thread.find(1).watchers_count
+    assert_equal 0, Forum::Thread.find(2).watchers_count
   end
 
   test "leaves out the ghost user and topics that weren't imported" do

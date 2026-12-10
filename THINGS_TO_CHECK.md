@@ -349,3 +349,7 @@ The forum's PRs are merged into this branch. Each one adds what needs checking b
 
 - Signed in as a bootcamp member, a moderator and a maintainer admin in turn, open `/forum`, `/forum/programming` and `/forum?order=top` (`pages/Forum/Threads/Index.tsx`). Each sees the same categories in the cards as before (Bootcamp, Moderators and Maintainer admins as their roles allow), with the same unread and new counts, and the lists load faster.
 - Run the Discourse import again on a copy of the forum database. Topics 29, 30, 31, 33, 86560, 86561 and 86562 are counted under `left_out`, and `failed` no longer lists them.
+
+## Code block height
+
+- Open a thread with a very long code block, such as http://local.exercism.io:3020/forum/t/107252 in the local import database. The block (`components/forum/post/MarkdownContent.module.css`) should stop at 80% of the window height and scroll up and down inside itself, with the language header and Copy button staying at the top. A long line still scrolls sideways. Short blocks keep their natural height. Check the same in a private message (`components/conversations/MessageItem.tsx`) and in the composer preview (`components/forum/composer/MarkdownPreview.tsx`).

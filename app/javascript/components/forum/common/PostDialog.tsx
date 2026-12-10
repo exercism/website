@@ -22,6 +22,8 @@ interface PostDialogProps {
   // Cancel comes before it.
   button: ReactNode
   onClose: () => void
+  // Whether it shows the post's first lines. The flag dialog doesn't.
+  showPost?: boolean
 }
 
 // A dialog about one post, for deleting it or flagging it. Cancel has the focus
@@ -36,6 +38,7 @@ export function PostDialog({
   children,
   button,
   onClose,
+  showPost = true,
 }: PostDialogProps) {
   const { t } = useAppTranslation('components/forum/common/PostDialog.tsx')
   const author = userOrDeleted(post.author)
@@ -65,14 +68,16 @@ export function PostDialog({
       <p id="post-dialog-description" className={styles.description}>
         {description}
       </p>
-      <div className={styles.post}>
-        <Avatar src={author.avatarUrl} className={styles.avatar} />
-        <div className={styles.postText}>
-          <strong>{author.handle}</strong>
-          <RelativeTime iso={post.createdAt} />
-          <p>{excerptFromHtml(post.contentHtml)}</p>
+      {showPost && (
+        <div className={styles.post}>
+          <Avatar src={author.avatarUrl} className={styles.avatar} />
+          <div className={styles.postText}>
+            <strong>{author.handle}</strong>
+            <RelativeTime iso={post.createdAt} />
+            <p>{excerptFromHtml(post.contentHtml)}</p>
+          </div>
         </div>
-      </div>
+      )}
       {children}
       <div className={styles.buttons}>
         <button

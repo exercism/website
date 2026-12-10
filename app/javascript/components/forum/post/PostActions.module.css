@@ -115,6 +115,35 @@
     }
 }
 
+/* The flag just used: it pops as it turns red. */
+.justFlagged .icon {
+    animation: flagPop 0.5s ease-out;
+}
+
+@keyframes flagPop {
+    0% {
+        transform: scale(1) rotate(0);
+    }
+
+    40% {
+        transform: scale(1.45) rotate(-12deg);
+    }
+
+    70% {
+        transform: scale(0.92) rotate(6deg);
+    }
+
+    100% {
+        transform: scale(1) rotate(0);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .justFlagged .icon {
+        animation: none;
+    }
+}
+
 .liked {
     color: var(--forum-red);
 
@@ -230,16 +259,9 @@
     }
 }
 
-/* Undo, in a deleted post's band (DeletePostButton.tsx). It takes back its
-   padding, so its text lines up with the date, as the post's actions do. */
-.undo {
-    margin-inline-end: -8px;
-    font-weight: 500;
-    color: var(--textColor5);
-}
-
-/* A button that can't be used, but keeps its tooltip, which says why. */
-.action[aria-disabled="true"] {
+/* A button that can't be used, but keeps its tooltip, which says why. A
+   reported post's flag stays red and solid, as it shows the report. */
+.action[aria-disabled="true"]:not(.flagged) {
     opacity: 0.4;
     cursor: not-allowed;
 
@@ -250,4 +272,35 @@
     &:hover svg {
         color: inherit;
     }
+}
+
+/* The popup after flagging, in the amber of a flagged post's band. Repeated to
+   win over the forum's popup style (layout/ForumLayout.module.css). */
+.flagToast.flagToast.flagToast.flagToast {
+    gap: 8px;
+    max-width: min(520px, calc(100vw - 32px));
+    padding: 10px 14px;
+    border: 1px solid color-mix(in srgb, var(--forum-amber) 35%, transparent);
+    border-radius: 12px;
+    background: color-mix(
+        in srgb,
+        var(--forum-amber) 8%,
+        var(--backgroundColorA)
+    );
+    box-shadow: 0 12px 32px rgba(79, 72, 160, 0.18);
+    font-size: 15px;
+    line-height: 1.4;
+    color: var(--forum-amber-text, var(--forum-amber));
+}
+
+.flagToastIcon {
+    flex-shrink: 0;
+    width: 18px;
+    height: 18px;
+    color: var(--forum-amber);
+    fill: currentColor;
+}
+
+.flagToastText strong {
+    font-weight: 600;
 }

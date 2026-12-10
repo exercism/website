@@ -63,6 +63,7 @@ export function FlagModal({
       post={post}
       icon={<FlagIcon />}
       tone="amber"
+      showPost={false}
       title={t('title')}
       description={t('description')}
       onClose={onClose}

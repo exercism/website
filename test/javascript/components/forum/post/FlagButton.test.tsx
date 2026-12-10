@@ -43,7 +43,8 @@ describe('FlagButton', () => {
 
     fireEvent.click(flag())
     expect(reportPost).not.toHaveBeenCalled()
-    expect(screen.getByText('Buy my book')).toBeInTheDocument()
+    // The dialog doesn't repeat the post.
+    expect(screen.queryByText('Buy my book')).toBeNull()
     expect(send()).toBeDisabled()
 
     fireEvent.click(screen.getByLabelText('Spam or advertising'))
@@ -59,7 +60,7 @@ describe('FlagButton', () => {
       200,
       'Spam or advertising: The third time today'
     )
-    expect(screen.queryByText('Buy my book')).toBeNull()
+    expect(screen.queryByRole('dialog')).toBeNull()
   })
 
   it('needs more info for something else', () => {

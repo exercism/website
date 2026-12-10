@@ -3,13 +3,14 @@ export default {
   forAuthor: {
     awaiting_check:
       'Only you and the moderators can see this post until it has been checked.',
-    flagged:
-      'Only you and the moderators can see this post until it has been checked.',
-    author_in_purgatory:
-      'Only you and the moderators can see this post until it has been checked.',
     author_disabled: 'Others see this post as deleted.',
     // Only moderators get this state, so this shows on a moderator's own post.
     reported: 'This post needs checking',
+  },
+  // A flagged post, as its author sees it: the first part in bold.
+  flaggedForAuthor: {
+    title: 'This post has been flagged',
+    body: '. Our moderators will check it shortly. It is hidden until then.',
   },
   forModerators: {
     awaiting_check:

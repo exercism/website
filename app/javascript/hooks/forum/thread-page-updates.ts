@@ -126,25 +126,6 @@ export function withPostDeleted(
   }
 }
 
-// A deleted reply put back. Its author, or the moderator who deleted it, can
-// edit and delete it again.
-export function withPostRestored(
-  props: PageProps,
-  { post, thread }: { post: ForumPost; thread: ForumThread }
-): PageProps {
-  const viewerState = props.viewerState && {
-    ...props.viewerState,
-    editablePostIds: union(props.viewerState.editablePostIds, [post.id]),
-    deletablePostIds: union(props.viewerState.deletablePostIds, [post.id]),
-  }
-  return {
-    ...props,
-    thread,
-    posts: replacePosts(props.posts, [post]),
-    viewerState: viewerState,
-  }
-}
-
 export function withResolutionChanged(
   props: PageProps,
   { thread, posts }: ResolutionResult
@@ -258,7 +239,6 @@ export interface ThreadPageUpdates {
   postAdded: (result: ReplyResult) => void
   postChanged: (result: { post: ForumPost; thread: ForumThread }) => void
   postDeleted: (result: { post: ForumPost; thread: ForumThread }) => void
-  postRestored: (result: { post: ForumPost; thread: ForumThread }) => void
   resolutionChanged: (result: ResolutionResult) => void
   threadChanged: (thread: ForumThread) => void
   watchChanged: (threadId: number, result: WatchResult) => void
@@ -296,10 +276,6 @@ export function useThreadPageUpdates(): ThreadPageUpdates {
     postDeleted: (result) =>
       updateThreadPage(result.thread.id, (props) =>
         withPostDeleted(props, result)
-      ),
-    postRestored: (result) =>
-      updateThreadPage(result.thread.id, (props) =>
-        withPostRestored(props, result)
       ),
     resolutionChanged: (result) =>
       updateThreadPage(result.thread.id, (props) =>

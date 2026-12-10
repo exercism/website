@@ -3,23 +3,18 @@ import type { ForumPost, ForumThreadRef } from '@/components/forum/types'
 import { useForumWrite } from '@/hooks/forum/use-forum-write'
 import { useThreadPageUpdates } from '@/hooks/forum/thread-page-updates'
 import { deletePost, deleteThread } from '@/utils/forum/api'
-import { placeholderRestorePost } from '@/utils/forum/placeholders'
-import {
-  forgetRecentlyDeleted,
-  markRecentlyDeleted,
-  markThreadRecentlyDeleted,
-  useRecentlyDeleted,
-} from '@/hooks/forum/use-recently-deleted'
+import { markThreadRecentlyDeleted } from '@/hooks/forum/use-recently-deleted'
 import { useAppTranslation } from '@/i18n/useAppTranslation'
 import { DeletePostModal } from './DeletePostModal'
-import { TrashIcon, UndoIcon } from '../icons'
+import { TrashIcon } from '../icons'
 import { ActionTip } from '../common/ActionTip'
 import styles from './PostActions.module.css'
 import postStyles from './Post.module.css'
 
-// Deleting a reply leaves a placeholder in its place, with a band across its
-// top that has Undo (UndoDeleteBand). Deleting the opening post deletes the
-// thread, and the page shows it as deleted, with Undo (thread/ThreadView.tsx).
+// Deleting a reply is final: it leaves a placeholder in its place, and
+// moderators still see it, with a band that says so (DeletedBand). Deleting
+// the opening post deletes the thread, and the page shows it as deleted, with
+// Undo (thread/ThreadView.tsx).
 export function DeletePostButton({
   post,
   thread,
@@ -41,9 +36,7 @@ export function DeletePostButton({
         markThreadRecentlyDeleted(thread.id)
         threadPage.threadDeleted(deleted)
       } else {
-        const deleted = await deletePost(post.id)
-        markRecentlyDeleted({ before: post, thread: deleted.thread })
-        threadPage.postDeleted(deleted)
+        threadPage.postDeleted(await deletePost(post.id))
       }
     }, t('deleteFailed'))
   }
@@ -76,50 +69,13 @@ export function DeletePostButton({
   )
 }
 
-// A band across the top of a deleted reply, in the style of the moderation
-// band. If the viewer has just deleted it, it has Undo, which puts the reply
-// back, until they leave the page or reload it. Moderators always see the
-// band on a deleted post, with the message they pass.
-export function UndoDeleteBand({
-  post,
-  message,
-}: {
-  post: ForumPost
-  message?: string
-}) {
-  const { t } = useAppTranslation('components/forum/post/DeletePostButton.tsx')
-  const recent = useRecentlyDeleted(post.id)
-  const threadPage = useThreadPageUpdates()
-  const { busy, run } = useForumWrite()
-  if (!recent && message === undefined) return null
-
-  const undo = () =>
-    recent &&
-    run(async () => {
-      threadPage.postRestored(
-        await placeholderRestorePost(recent.before, { thread: recent.thread })
-      )
-      forgetRecentlyDeleted(post.id)
-    }, t('post.restoreFailed'))
-
+// A band across the top of a deleted post, which only moderators see, in the
+// style of the moderation band.
+export function DeletedBand({ message }: { message: string }) {
   return (
     <div className={`${postStyles.moderationNote} ${postStyles.deletedBand}`}>
       <TrashIcon className={postStyles.moderationIcon} />
-      <p>{message ?? t('post.deleted')}</p>
-      {recent && (
-        <div className={postStyles.moderationActions}>
-          {/* In the style of the post's own actions, such as Reply. */}
-          <button
-            type="button"
-            className={`${styles.action} ${styles.undo}`}
-            disabled={busy}
-            onClick={undo}
-          >
-            <UndoIcon className={styles.icon} />
-            {t('post.undo')}
-          </button>
-        </div>
-      )}
+      <p>{message}</p>
     </div>
   )
 }

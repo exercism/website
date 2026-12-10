@@ -1,0 +1,6 @@
+-# Signed-out pages are cached for everyone, so a visitor's theme is applied here from their browser.
+- unless user_signed_in?
+  :javascript
+    try {
+      document.body.className = document.body.className.replace(/\btheme-\S+/, "theme-" + (localStorage.getItem("signed-out-theme") || "light"))
+    } catch (e) {}

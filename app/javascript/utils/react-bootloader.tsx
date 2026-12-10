@@ -96,9 +96,14 @@ function initEventListeners() {
     const bodyClass = event.detail.fetchResponse.response.headers.get(
       'exercism-body-class'
     )
-    if (bodyClass) {
-      document.body.className = bodyClass
-    }
+    if (!bodyClass) return
+
+    // A signed-out visitor's theme is stored in their browser, so we keep it
+    const theme = document.body.className.match(/theme-\S+/)?.[0]
+    document.body.className =
+      theme && bodyClass.includes('user-signed_out')
+        ? bodyClass.replace(/theme-\S+/, theme)
+        : bodyClass
   })
 
   document.addEventListener('turbo:before-fetch-request', () => {

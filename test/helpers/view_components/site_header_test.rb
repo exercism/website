@@ -72,6 +72,14 @@ class ViewComponents::HeaderTest < ActionView::TestCase
     assert_includes html, "Jiki!"
   end
 
+  test "signed-out visitors get the theme toggle" do
+    def view.path_for_locale(locale) = Locale::SwapInPath.("/", locale)
+    html = render(ViewComponents::SiteHeader.new)
+
+    assert_includes html, %(data-react-id="common-theme-toggle-button")
+    assert_includes html, %(data-react-data="{}")
+  end
+
   test "submenu links are locale-prefixed" do
     catalog = { components: { nav_submenus: { learn: { tracks: { title: "Nyelvi kurzusok" } } } } }
 

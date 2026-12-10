@@ -133,4 +133,55 @@ class Forum::Thread::MovePostsTest < ActiveSupport::TestCase
     assert_raises(ActiveRecord::RecordInvalid) { Forum::Thread::MovePosts.([@first.id], @source, destination) }
     assert_equal [@source, 2], [@first.reload.thread, @first.number]
   end
+
+  test "drops reply links between moved posts and posts left behind" do
+    moved_reply = create :forum_post, thread: @source, reply_to_post: @kept
+    reply_to_moved = create :forum_post, thread: @source, reply_to_post: @first
+    reply_within_move = create :forum_post, thread: @source, reply_to_post: @first
+    destination = create :forum_thread
+    create :forum_post, thread: destination
+
+    Forum::Thread::MovePosts.([@first.id, moved_reply.id, reply_within_move.id], @source, destination)
+
+    assert_nil moved_reply.reload.reply_to_post_id
+    assert_nil reply_to_moved.reload.reply_to_post_id
+    assert_equal @first.id, reply_within_move.reload.reply_to_post_id
+  end
+
+  test "deletes the source when its opening post was deleted and the last reply from someone else moves" do
+    source = create :forum_thread
+    opening = create :forum_post, thread: source, user: source.user
+    reply = create :forum_post, thread: source
+    Forum::Post::Delete.(opening)
+    destination = create :forum_thread
+    create :forum_post, thread: destination
+
+    Forum::Thread::MovePosts.([reply.id], source, destination)
+
+    refute Forum::Thread.exists?(source.id)
+    assert_equal destination, reply.reload.thread
+  end
+
+  test "keeps the source when its opening post was deleted and someone else's reply stays" do
+    source = create :forum_thread
+    opening = create :forum_post, thread: source, user: source.user
+    moved = create :forum_post, thread: source
+    create :forum_post, thread: source
+    Forum::Post::Delete.(opening)
+    destination = create :forum_thread
+    create :forum_post, thread: destination
+
+    Forum::Thread::MovePosts.([moved.id], source, destination)
+
+    assert Forum::Thread.exists?(source.id)
+  end
+
+  test "works out the destination's reputation again" do
+    destination = create :forum_thread, reputation_awarded: true
+    create :forum_post, thread: destination
+
+    Forum::Thread::MovePosts.([@first.id], @source, destination)
+
+    refute destination.reload.reputation_awarded?
+  end
 end

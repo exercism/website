@@ -39,7 +39,7 @@ export function MessageItem({
     <article
       className={styles.message}
       id={`message-${message.id}`}
-      // The viewer's own messages show a border on hover (see .message).
+      // The viewer's own messages darken their text on hover (see .message).
       data-own={message.isOwn || undefined}
     >
       <Avatar src={message.author.avatarUrl} handle={message.author.handle} />
@@ -54,6 +54,31 @@ export function MessageItem({
           )}
           {message.editedAt ? (
             <span className={styles.edited}>({copy.edited})</span>
+          ) : null}
+          {/* Edit and Delete, left of the time, while the message is hovered. */}
+          {message.isOwn && !isEditing ? (
+            <span className={styles.messageActions}>
+              {/* Icons only, with their names for screen readers. */}
+              <button
+                type="button"
+                disabled={isSending}
+                onClick={() => setIsEditing(true)}
+                aria-label={copy.edit}
+                title={copy.edit}
+              >
+                <PencilIcon />
+              </button>
+              <button
+                type="button"
+                className={styles.deleteAction}
+                disabled={isSending}
+                onClick={() => setConfirmingDelete(true)}
+                aria-label={copy.delete}
+                title={copy.delete}
+              >
+                <TrashIcon />
+              </button>
+            </span>
           ) : null}
           {/* At the top right, as on a forum post. */}
           <span className={styles.messageTime}>
@@ -76,30 +101,6 @@ export function MessageItem({
           <MarkdownContent html={message.contentHtml} />
         )}
         {error ? <p className={styles.error}>{error}</p> : null}
-        {/* Edit and Delete at the bottom right, as a forum post's actions. */}
-        {message.isOwn && !isEditing ? (
-          // Icons with the forum's tooltips, as on a forum post.
-          <span className={styles.messageActions}>
-            {/* Each with its name beside its icon, so they need no tooltips. */}
-            <button
-              type="button"
-              disabled={isSending}
-              onClick={() => setIsEditing(true)}
-            >
-              <PencilIcon />
-              {copy.edit}
-            </button>
-            <button
-              type="button"
-              className={styles.deleteAction}
-              disabled={isSending}
-              onClick={() => setConfirmingDelete(true)}
-            >
-              <TrashIcon />
-              {copy.delete}
-            </button>
-          </span>
-        ) : null}
         <PostDialog
           open={confirmingDelete}
           icon={<TrashLinesIcon />}

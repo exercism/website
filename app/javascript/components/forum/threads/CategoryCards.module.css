@@ -59,6 +59,33 @@
 
 /* Section: Dropdowns */
 
+/* The selected category's area and track dropdowns: in its card on a wide
+   screen, and under the Categories button on a phone. */
+.inCard {
+    display: none;
+
+    @media (min-width: 960px) {
+        display: block;
+    }
+}
+
+.outside {
+    display: flex;
+    flex-direction: column;
+
+    &:empty {
+        display: none;
+    }
+
+    @media (min-width: 960px) {
+        display: none;
+    }
+
+    .select {
+        padding: 0;
+    }
+}
+
 /* The area and track dropdowns, in the selected category's card. */
 .select {
     display: flex;

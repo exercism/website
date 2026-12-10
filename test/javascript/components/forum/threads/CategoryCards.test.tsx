@@ -4,6 +4,11 @@ import { router } from '@inertiajs/react'
 import { CategoryCards } from '@/components/forum/threads/CategoryCards'
 import type { ForumCategory } from '@/components/forum/types'
 
+// The cards, which hold the selected category's dropdowns on a wide screen. A
+// phone shows a copy of them under the Categories button, which CSS hides on
+// a wide screen.
+const cards = () => within(screen.getByTestId('category-cards'))
+
 jest.mock('@inertiajs/react', () => ({
   Link: ({
     only,
@@ -136,7 +141,7 @@ describe('CategoryCards', () => {
   it("shows Building's areas in a dropdown, keeping the track", () => {
     renderFilters({ category: website, track: 'ruby' })
 
-    const areas = screen.getByRole('group', { name: 'Area of Building' })
+    const areas = cards().getByRole('group', { name: 'Area of Building' })
     expect(areas).toHaveTextContent('Website')
     fireEvent.click(within(areas).getByRole('button'))
     fireEvent.click(within(areas).getByRole('radio', { name: 'All areas' }))
@@ -151,7 +156,7 @@ describe('CategoryCards', () => {
   it('keeps the exercise when the area changes', () => {
     renderFilters({ category: website, track: 'ruby', exercise: 'bob' })
 
-    const areas = screen.getByRole('group', { name: 'Area of Building' })
+    const areas = cards().getByRole('group', { name: 'Area of Building' })
     fireEvent.click(within(areas).getByRole('button'))
     fireEvent.click(within(areas).getByRole('radio', { name: 'All areas' }))
 
@@ -165,8 +170,8 @@ describe('CategoryCards', () => {
   it('shows no areas or track for a category that is not selected', () => {
     renderFilters({ category: categories[0] })
 
-    expect(screen.queryByRole('group', { name: /Area/ })).toBeNull()
-    expect(screen.getAllByRole('group', { name: 'Track' })).toHaveLength(1)
+    expect(cards().queryByRole('group', { name: /Area/ })).toBeNull()
+    expect(cards().getAllByRole('group', { name: 'Track' })).toHaveLength(1)
   })
 
   it('shows no track filter when the category is not about tracks', () => {
@@ -175,13 +180,13 @@ describe('CategoryCards', () => {
       category: category('off_topic', 'Off-topic'),
     })
 
-    expect(screen.queryByRole('group', { name: 'Track' })).toBeNull()
+    expect(cards().queryByRole('group', { name: 'Track' })).toBeNull()
   })
 
   it('changes the track with a partial reload of the list', () => {
     renderFilters({ category: categories[0] })
 
-    const picker = screen.getByRole('group', { name: 'Track' })
+    const picker = cards().getByRole('group', { name: 'Track' })
     expect(picker).toHaveTextContent('Any track')
     fireEvent.click(within(picker).getByRole('button'))
     expect(within(picker).queryByRole('radio', { name: /General/ })).toBeNull()
@@ -201,10 +206,14 @@ describe('CategoryCards', () => {
     renderFilters()
 
     const toggle = screen.getByRole('button', {
-      name: 'Categories and filters',
+      name: 'Categories',
     })
     expect(toggle).toHaveAttribute('aria-expanded', 'false')
     fireEvent.click(toggle)
     expect(toggle).toHaveAttribute('aria-expanded', 'true')
+
+    // Choosing a category closes them again.
+    fireEvent.click(cards().getByRole('link', { name: /Using/ }))
+    expect(toggle).toHaveAttribute('aria-expanded', 'false')
   })
 })

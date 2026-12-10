@@ -22,28 +22,37 @@
     grid-column: 2;
 }
 
+/* The first and last lines get the same space, so the text sits evenly. */
+.label + * {
+    padding-block-start: 10px;
+}
+
 .side > :last-child {
-    padding-block-end: 6px;
-    border-radius: 0 0 6px 6px;
+    padding-block-end: 10px;
+    border-radius: 0 0 10px 10px;
 }
 
 .label {
     grid-row: 1;
     position: sticky;
     top: 0;
-    padding: 6px 12px;
-    background: var(--backgroundColorD);
-    border-radius: 6px 6px 0 0;
+    padding: 10px 14px;
+    background: color-mix(
+        in srgb,
+        var(--backgroundColorD) 60%,
+        var(--backgroundColorA)
+    );
+    border-radius: 10px 10px 0 0;
     font-family: var(--body-font);
     font-size: 13px;
     font-weight: 600;
-    color: var(--textColor5);
+    color: var(--textColor2);
 }
 
 .line,
 .filler {
     min-block-size: calc(1em * 1.5);
-    padding-inline: 12px;
+    padding-inline: 14px;
 }
 
 .line {
@@ -56,18 +65,27 @@
     background: var(--backgroundColorD);
 }
 
+/* The changed lines, on half-strength tints so the highlights stand out. */
 .removed {
-    background: var(--diffLightRed);
+    background: color-mix(
+        in srgb,
+        var(--diffLightRed) 50%,
+        var(--backgroundColorA)
+    );
 }
 
 .added {
-    background: var(--diffLightGreen);
+    background: color-mix(
+        in srgb,
+        var(--diffLightGreen) 50%,
+        var(--backgroundColorA)
+    );
 }
 
 .removedText,
 .addedText {
     text-decoration: none;
-    border-radius: 4px;
+    border-radius: 2px;
 }
 
 .removedText {

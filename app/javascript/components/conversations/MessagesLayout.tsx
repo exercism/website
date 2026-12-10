@@ -3,6 +3,7 @@ import theme from '../forum/layout/ForumTheme.module.css'
 import { Modal } from '@/components/modals/Modal'
 import { CloseIcon, PencilIcon, SearchIcon } from '../forum/icons'
 import { ConversationList } from './ConversationList'
+import { ActionTip } from '../forum/common/ActionTip'
 import { PrivateMessagesIcon } from './PrivateMessagesIcon'
 import { NewConversationForm } from './NewConversation'
 import type { ConversationSummary, ConversationsCopy } from './types'
@@ -98,7 +99,25 @@ export function MessagesLayout({
                 <PencilIcon className={styles.newIcon} />
                 {copy.newConversation.buttonShort}
               </button>
-            ) : null}
+            ) : (
+              // Shown greyed out, with why on hover. aria-disabled keeps it
+              // focusable and hoverable, so the tooltip still shows.
+              <ActionTip
+                label={copy.newConversation.cannotStart}
+                className={styles.cannotStartTip}
+                placement="bottom"
+              >
+                <button
+                  type="button"
+                  className={`btn-primary btn-s --disabled ${styles.newButton} ${styles.newButtonDisabled}`}
+                  aria-disabled="true"
+                  aria-label={`${copy.newConversation.button}. ${copy.newConversation.cannotStart}`}
+                >
+                  <PencilIcon className={styles.newIcon} />
+                  {copy.newConversation.buttonShort}
+                </button>
+              </ActionTip>
+            )}
           </div>
           {conversations.length > 0 ? (
             <div className={styles.searchBox}>

@@ -97,6 +97,7 @@ export type ConversationsCopy = {
   newConversation: {
     button: string
     buttonShort: string
+    cannotStart: string
     title: string
     whoAdmin: string
     whoSuperTrusted: string

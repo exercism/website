@@ -6,9 +6,17 @@
     gap: 12px;
 }
 
+.explainer {
+    font-size: 15px;
+    line-height: 1.55;
+    color: var(--textColor5);
+}
+
+/* Under the dialog's title, as the other dialogs' descriptions. */
 .byline {
-    font-size: 14px;
-    color: var(--textColor6);
+    font-size: 15px;
+    line-height: 1.55;
+    color: var(--textColor5);
 
     strong {
         font-weight: 600;

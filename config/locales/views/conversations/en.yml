@@ -59,6 +59,7 @@ en:
       new_conversation:
         button: "Start new conversation"
         button_short: "Start new"
+        cannot_start: "For everyone's safety, only high‑trust users can start conversations."
         title: "New conversation"
         who_admin: "You can message anyone with an Exercism account. The messages will be private between you."
         who_super_trusted: "You can message anyone with an Exercism account. The messages will be private between you."

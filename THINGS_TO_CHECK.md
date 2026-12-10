@@ -344,3 +344,8 @@ The forum's PRs are merged into this branch. Each one adds what needs checking b
 - Open New conversation (`components/conversations/NewConversation.tsx`) and type the same text. The preview beside the editor (`components/forum/composer/MarkdownPreview.tsx`) should match the message once it is sent, including the math and the image link, and a `@handle` should stay plain text, as it does in the sent message.
 - In a forum reply (`components/forum/composer/ReplyDock.tsx`), write 21 short expressions such as `[math]x_1[/math]` in a row. The preview and the posted reply draw the first 20, and the 21st shows as `[math]x_21[/math]` text. Do the same with one expression over 500 characters, and with `[math]\def\a{x}\a[/math]`: both show as the text you wrote.
 - On `/forum/t/check-math/900004` (`FORUM_CHECKS.md`), check that the math still draws as before, in the light, sepia and dark themes.
+
+## Thread list speed and the Discourse import
+
+- Signed in as a bootcamp member, a moderator and a maintainer admin in turn, open `/forum`, `/forum/programming` and `/forum?order=top` (`pages/Forum/Threads/Index.tsx`). Each sees the same categories in the cards as before (Bootcamp, Moderators and Maintainer admins as their roles allow), with the same unread and new counts, and the lists load faster.
+- Run the Discourse import again on a copy of the forum database. Topics 29, 30, 31, 33, 86560, 86561 and 86562 are counted under `left_out`, and `failed` no longer lists them.

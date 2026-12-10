@@ -120,6 +120,8 @@ class Forum::DiscourseImport::Run
   end
 
   def import_topic(topic, posts, revisions, likes, polls, answer, tags)
+    return count(:left_out) if Forum::DiscourseImport.left_out_topic?(topic)
+
     destination = Forum::DiscourseImport::MapCategory.(
       categories.dig(topic[:category_id], :path).to_s, tags,
       topic_map_entry: topic_map[topic[:id]], private_message: topic[:archetype] == "private_message"

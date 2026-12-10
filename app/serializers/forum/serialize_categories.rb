@@ -6,8 +6,9 @@ class Forum::SerializeCategories
   initialize_with :categories
 
   def call
+    threads_counts = Forum::Category.threads_counts
     categories.reject(&:parent).map do |category|
-      Forum::SerializeCategory.(category, subcategories: category.subcategories & categories)
+      Forum::SerializeCategory.(category, subcategories: category.subcategories & categories, threads_counts:)
     end
   end
 end

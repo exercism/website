@@ -34,4 +34,20 @@ class Forum::SerializeThreadTest < ActiveSupport::TestCase
     assert_nil summary[:author]
     assert_equal "", summary[:excerpt]
   end
+
+  test "leaves out the answer's author and text while it waits for Jev, or if its author is disabled" do
+    thread = create :forum_thread
+    create :forum_post, thread:, user: thread.user
+    answer = create(:forum_post, thread:)
+    Forum::Thread::MarkResolution.(thread, answer, thread.user)
+
+    answer.update_column(:moderation_status, :unchecked_presume_unsafe)
+    summary = Forum::SerializeThread.(thread.reload)[:resolution_post]
+    assert_equal [nil, ""], [summary[:author], summary[:excerpt]]
+
+    answer.update_column(:moderation_status, :skipped)
+    answer.user.update_column(:moderation_status, User.moderation_statuses[:disabled])
+    summary = Forum::SerializeThread.(thread.reload)[:resolution_post]
+    assert_equal [nil, ""], [summary[:author], summary[:excerpt]]
+  end
 end

@@ -103,9 +103,6 @@ class Forum::Post < ApplicationRecord
 
   def deleted? = deleted_at.present?
   def author?(user) = user.present? && user.id == user_id
-  # Others see the post as pending moderation: it is flagged, or its author is in purgatory.
-  def pending_moderation? = moderation_flagged? || user.in_purgatory?
-
   # Others see the post as normal, so they can like, quote and reply to it, and
   # mark it as the answer.
   def shown_to_others? = !deleted? && moderation_visibility_for(nil) == Moderatable::VISIBLE

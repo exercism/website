@@ -359,3 +359,10 @@ The forum's PRs are merged into this branch. Each one adds what needs checking b
 - Signed out, open a thread (`pages/Forum/Threads/Show.tsx`). Each post's actions (`components/forum/post/PostActions.tsx`) show Copy link and, if the post has likes, the heart with its count as plain text (`components/forum/post/LikeButton.tsx`), with no hover or click. A post with no likes shows no heart. There is no Flag or Reply on any post, and selecting text shows no Quote (`components/forum/thread/QuoteSelection.tsx`).
 - At the bottom, "Reply to this thread" (`components/forum/thread/ThreadView.tsx`) is still there in an open thread and takes you to sign in, then back to the reply page. A locked thread shows no button.
 - Signed in, check Flag, Reply, Like and Quote work as before.
+
+## Thread list queries
+
+- Signed in as an ordinary member (not a moderator), open `/forum`, `/forum/programming`, `/forum/support/translation`, `/forum?order=top`, `/forum?filter=unread` and `/forum?filter=new` (`pages/Forum/Threads/Index.tsx`). The Unread and New counts in the tabs (`components/forum/threads/ThreadListTabs.tsx`) match the number of threads each tab lists, and the counts on the category cards (`components/forum/threads/CategoryCards.tsx`) are the same as the tabs' counts on that category's list.
+- Choose a track, or tick a choice such as "Started" in the Filter dropdown (`components/forum/threads/ThreadFilterMenu.tsx`): the tabs' counts change to follow the filter, and the cards' counts stay the same.
+- Put a member who started a thread into purgatory from `/moderation` (`pages/Moderation/`), then, signed in as another member, check that their newer threads are missing from `/forum` and its counts. Flag the opening post of another thread: it leaves the list for everyone but its author and moderators. Reply to it as a third member, and it comes back.
+- On the lists and on `/forum/search?q=ruby` (`pages/Forum/Search/Index.tsx`), the People column (`components/forum/threads/ThreadRow.tsx`) and each row's author and last poster show the right avatars and link to the same profiles as before.

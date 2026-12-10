@@ -13,19 +13,22 @@ class Forum::Post::Delete
 
   initialize_with :post, actor: nil
 
+  # Every check happens under the thread's lock, so a reply that arrives
+  # meanwhile either waits or is counted, and never goes with the thread. A
+  # post deleted meanwhile raises ActiveRecord::RecordNotFound.
   def call
-    return delete_thread! if deletes_thread?
-
-    # The lock keeps a new reply or answer from landing on the post meanwhile.
     thread.with_lock do
+      post.reload
+      next delete_thread! if deletes_thread?
+
       Moderation::CloseItemsAboutDeletedContent.([post], actor:)
       unmark_resolution!
       opening_post? ? clear_opening_post! : remove_reply!
-    end
-    return delete_thread! if thread_left_without_others?
+      next delete_thread! if thread_left_without_others?
 
-    Forum::Thread::UpdateCounts.(thread)
-    opening_post? ? :opening_post_cleared : :reply_removed
+      Forum::Thread::UpdateCounts.(thread)
+      opening_post? ? :opening_post_cleared : :reply_removed
+    end
   end
 
   private
@@ -63,5 +66,7 @@ class Forum::Post::Delete
     )
   end
 
+  # Kept from before post.reload, which would load the thread again.
+  memoize
   def thread = post.thread
 end

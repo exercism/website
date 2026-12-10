@@ -8,12 +8,15 @@
 class Forum::Thread::Delete
   include Mandate
 
-  initialize_with :thread, actor: nil
+  initialize_with :thread, actor: nil, check_deletable: false
 
   # The lock makes a reply or an answer that arrives meanwhile wait, and then
-  # find the thread gone.
+  # find the thread gone. With check_deletable, the actor's right to delete it
+  # is checked under the lock, so a reply that arrived just before still counts.
   def call
     thread.with_lock do
+      raise Forum::ThreadNotDeletableError if check_deletable && !thread.deletable_by?(actor)
+
       Moderation::CloseItemsAboutDeletedContent.(posts, actor:)
       thread.update_columns(resolution_post_id: nil, resolution_marked_by_id: nil)
       Forum::Post.where(reply_to_post_id: post_ids).update_all(reply_to_post_id: nil)

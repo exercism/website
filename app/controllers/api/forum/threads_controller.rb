@@ -67,8 +67,10 @@ class API::Forum::ThreadsController < API::Forum::BaseController
     end
 
     thread = ::Forum::SerializeThread.(@thread)
-    ::Forum::Thread::Delete.(@thread, actor: current_user)
+    ::Forum::Thread::Delete.(@thread, actor: current_user, check_deletable: true)
     render json: { thread: }
+  rescue ::Forum::ThreadNotDeletableError
+    render_403(:forum_thread_has_replies)
   end
 
   private

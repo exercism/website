@@ -206,6 +206,27 @@ class Forum::Post::DeleteTest < ActiveSupport::TestCase
     refute Forum::Thread.exists?(thread.id)
   end
 
+  test "decides whether the thread goes from the replies there are under the lock" do
+    thread = create :forum_thread
+    first = create(:forum_post, thread:, user: thread.user)
+    loaded = Forum::Post.find(first.id)
+    assert loaded.deletes_thread?
+    # A reply that lands after the author loaded the post, and before the delete.
+    reply = create(:forum_post, thread:)
+
+    assert_equal :opening_post_cleared, Forum::Post::Delete.(loaded, actor: thread.user)
+    assert Forum::Post.exists?(reply.id)
+  end
+
+  test "refuses a post that was deleted after it was loaded" do
+    thread = create :forum_thread
+    create(:forum_post, thread:, user: thread.user)
+    reply = create(:forum_post, thread:)
+    Forum::Post.where(id: reply.id).delete_all
+
+    assert_raises(ActiveRecord::RecordNotFound) { Forum::Post::Delete.(reply, actor: reply.user) }
+  end
+
   test "an author's delete deletes the thread when the only replies from others are ones they can't see" do
     thread = create :forum_thread
     first = create(:forum_post, thread:, user: thread.user)

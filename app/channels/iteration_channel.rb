@@ -1,6 +1,7 @@
 class IterationChannel < ApplicationCable::Channel
   def subscribed
-    iteration = Iteration.find_by!(uuid: params[:uuid])
+    iteration = Iteration.find_by(uuid: params[:uuid])
+    return reject unless iteration
 
     unless iteration.viewable_by?(current_user)
       reject

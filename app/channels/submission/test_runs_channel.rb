@@ -2,7 +2,8 @@ class Submission::TestRunsChannel < ApplicationCable::Channel
   def subscribed
     return reject unless current_user
 
-    submission = current_user.submissions.find_by!(uuid: params[:submission_uuid])
+    submission = current_user.submissions.find_by(uuid: params[:submission_uuid])
+    return reject unless submission
 
     # Don't use persisted objects for stream_for
     stream_for submission.id

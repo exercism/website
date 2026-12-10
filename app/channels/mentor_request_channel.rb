@@ -1,6 +1,7 @@
 class MentorRequestChannel < ApplicationCable::Channel
   def subscribed
-    mentor_request = Mentor::Request.find_by!(uuid: params[:uuid])
+    mentor_request = Mentor::Request.find_by(uuid: params[:uuid])
+    return reject unless mentor_request
 
     stream_for mentor_request
   end

@@ -4,7 +4,8 @@ class DiscussionPostListChannel < ApplicationCable::Channel
   end
 
   def subscribed
-    discussion = Mentor::Discussion.find_by!(uuid: params[:discussion_uuid])
+    discussion = Mentor::Discussion.find_by(uuid: params[:discussion_uuid])
+    return reject unless discussion
 
     return unless discussion.viewable_by?(current_user)
 

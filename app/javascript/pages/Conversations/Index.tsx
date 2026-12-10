@@ -7,6 +7,7 @@ import {
 } from '@/components/conversations/MessagesLayout'
 import { LoadingSpinner } from '@/components/forum/common/LoadingSpinner'
 import { useMediaQuery } from '@/hooks/use-media-query'
+import { useConversationUpdates } from '@/hooks/conversations/use-conversation-updates'
 
 type Props = MessagesListProps & { meta: PageMeta }
 
@@ -16,6 +17,7 @@ type Props = MessagesListProps & { meta: PageMeta }
 export default function Index({ meta, ...list }: Props): JSX.Element {
   const isWide = useMediaQuery('(min-width: 960px)')
   const latest = list.conversations[0]
+  useConversationUpdates()
 
   useEffect(() => {
     if (isWide && latest) {

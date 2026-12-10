@@ -12,5 +12,6 @@ class Conversation::Message::Delete
       message.destroy!
       conversation.update!(last_message_at: conversation.messages.maximum(:created_at))
     end
+    Conversation::NotifyParticipants.(conversation)
   end
 end

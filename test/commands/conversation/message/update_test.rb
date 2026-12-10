@@ -1,6 +1,8 @@
 require "test_helper"
 
 class Conversation::Message::UpdateTest < ActiveSupport::TestCase
+  include ActionCable::TestHelper
+
   test "changes the content and marks the message as edited" do
     message = create :conversation_message, content_markdown: "Helo"
 
@@ -25,5 +27,13 @@ class Conversation::Message::UpdateTest < ActiveSupport::TestCase
     message = create :conversation_message
 
     assert_raises(ActiveRecord::RecordInvalid) { Conversation::Message::Update.(message, "") }
+  end
+
+  test "tells the people in the conversation, if the message changed" do
+    message = create :conversation_message, content_markdown: "Helo"
+    stream = ConversationsChannel.broadcasting_for(message.conversation.users.last)
+
+    assert_no_broadcasts(stream) { Conversation::Message::Update.(message, "Helo") }
+    assert_broadcasts(stream, 1) { Conversation::Message::Update.(message, "Hello") }
   end
 end

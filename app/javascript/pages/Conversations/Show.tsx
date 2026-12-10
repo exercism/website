@@ -8,6 +8,7 @@ import { RelativeTime } from '@/components/forum/common/RelativeTime'
 import { ReplyForm } from '@/components/conversations/ReplyForm'
 import { ReadingTracker } from '@/components/conversations/ReadingTracker'
 import { ChatMessages } from '@/components/conversations/ChatMessages'
+import { useConversationUpdates } from '@/hooks/conversations/use-conversation-updates'
 import {
   MessagesLayout,
   type MessagesListProps,
@@ -38,6 +39,7 @@ export default function Show({
   const { copy } = list
   const [messages, setMessages] = useState(initialMessages)
   useEffect(() => setMessages(initialMessages), [initialMessages])
+  useConversationUpdates(conversation.id)
 
   // The first message started the conversation.
   const starter = messages[0]
@@ -83,8 +85,14 @@ export default function Show({
     )
   const remove = (id: number) =>
     setMessages((current) => current.filter((message) => message.id !== id))
+  // The messages may have loaded again with this one before the reply form
+  // hears back.
   const add = (message: ConversationMessage) =>
-    setMessages((current) => [...current, message])
+    setMessages((current) =>
+      current.some(({ id }) => id === message.id)
+        ? current
+        : [...current, message]
+    )
 
   return (
     <>

@@ -47,7 +47,8 @@ class Conversation::SearchRecipientsTest < ActiveSupport::TestCase
     plan = User.transaction do
       # A table this small would otherwise get a sequential scan.
       User.connection.execute("SET LOCAL enable_seqscan = off")
-      User.connection.select_values("EXPLAIN #{relation.to_sql}").join("\n")
+      # On so few rows, the order by handle can pick the plain handle index.
+      User.connection.select_values("EXPLAIN #{relation.unscope(:order, :limit).to_sql}").join("\n")
     end
 
     assert_includes plan, "index_users_on_lower_handle_pattern"

@@ -442,7 +442,7 @@ module Components
           visit mentoring_discussion_path(discussion)
           find_all(".post").last.hover
           click_on "Edit"
-          fill_in_editor "# Edited"
+          fill_in_editor "# Edited", within: ".post"
           click_on "Update"
         end
 
@@ -468,7 +468,7 @@ module Components
           visit mentoring_discussion_path(discussion)
           find_all(".post").last.hover
           click_on "Edit"
-          fill_in_editor ""
+          fill_in_editor "", within: ".post"
           accept_alert { click_on "Delete" }
         end
 

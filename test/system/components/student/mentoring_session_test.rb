@@ -69,7 +69,7 @@ module Components
           visit track_exercise_mentor_discussion_path(track, exercise, discussion)
           find_all(".post").last.hover
           click_on "Edit"
-          fill_in_editor ""
+          fill_in_editor "", within: ".post"
           accept_alert { click_on "Delete" }
         end
 
@@ -146,7 +146,7 @@ module Components
           visit track_exercise_mentor_discussion_path(track, exercise, discussion)
           find_all(".post").last.hover
           click_on "Edit"
-          fill_in_editor "# Edited"
+          fill_in_editor "# Edited", within: ".post"
           click_on "Update"
         end
 
@@ -189,7 +189,7 @@ module Components
           visit track_exercise_mentor_discussion_path(track, exercise, discussion)
           find_all(".post").last.hover
           click_on "Edit"
-          fill_in_editor ""
+          fill_in_editor "", within: ".post"
         end
 
         assert_no_button "Delete"
@@ -216,7 +216,7 @@ module Components
           visit track_exercise_mentor_discussion_path(track, exercise, discussion)
           find_all(".post").last.hover
           click_on "Edit"
-          fill_in_editor "# Edited"
+          fill_in_editor "# Edited", within: ".post"
           click_on "Update"
         end
 

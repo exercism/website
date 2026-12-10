@@ -1,14 +1,13 @@
 import React from 'react'
 import { act, render } from '@testing-library/react'
-import { router } from '@inertiajs/react'
 import { ReadingTracker } from '@/components/conversations/ReadingTracker'
 import type { ConversationMessage } from '@/components/conversations/types'
 import { fetchJSON } from '@/utils/fetch-json'
 import { setMenuItemCount } from '@/utils/menu-item-count'
 
-jest.mock('@inertiajs/react', () => ({ router: { reload: jest.fn() } }))
 jest.mock('@/utils/fetch-json', () => ({ fetchJSON: jest.fn() }))
 jest.mock('@/utils/menu-item-count', () => ({ setMenuItemCount: jest.fn() }))
+jest.mock('@/utils/forum/report-error', () => ({ reportError: jest.fn() }))
 const mockFetch = fetchJSON as jest.Mock
 
 // Each IntersectionObserver the tracker makes, so a test can say which
@@ -25,6 +24,7 @@ class FakeObserver {
 }
 
 let visibility: DocumentVisibilityState = 'visible'
+const onSaved = jest.fn()
 
 beforeEach(() => {
   jest.useFakeTimers()
@@ -39,7 +39,8 @@ beforeEach(() => {
     configurable: true,
   })
   mockFetch.mockReset()
-  mockFetch.mockResolvedValue({ unreadConversationsCount: 2 })
+  mockFetch.mockResolvedValue({ unreadCount: 1, unreadConversationsCount: 2 })
+  onSaved.mockReset()
 })
 
 afterEach(() => {
@@ -77,6 +78,7 @@ test('saves the latest message seen, then updates the counts', async () => {
       url="/api/reading"
       messages={[message(1), message(2), message(3)]}
       lastReadMessageId={1}
+      onSaved={onSaved}
     />
   )
 
@@ -90,7 +92,7 @@ test('saves the latest message seen, then updates the counts', async () => {
     body: JSON.stringify({ message_id: 3 }),
   })
   expect(setMenuItemCount).toHaveBeenCalledWith('messages', 2)
-  expect(router.reload).toHaveBeenCalledWith({ only: ['conversations'] })
+  expect(onSaved).toHaveBeenCalledWith(1)
 })
 
 test('saves nothing until a new message is on screen', async () => {
@@ -99,6 +101,7 @@ test('saves nothing until a new message is on screen', async () => {
       url="/api/reading"
       messages={[message(1), message(2)]}
       lastReadMessageId={1}
+      onSaved={onSaved}
     />
   )
 
@@ -115,6 +118,7 @@ test('a message on screen in a hidden tab is read once the tab is shown', async 
       url="/api/reading"
       messages={[message(1), message(2)]}
       lastReadMessageId={1}
+      onSaved={onSaved}
     />
   )
 
@@ -140,6 +144,7 @@ test('watches a message that arrives while the conversation is open', async () =
       url="/api/reading"
       messages={[message(1), message(2, true)]}
       lastReadMessageId={1}
+      onSaved={onSaved}
     />
   )
   expect(observers).toHaveLength(0)
@@ -149,6 +154,7 @@ test('watches a message that arrives while the conversation is open', async () =
       url="/api/reading"
       messages={[message(1), message(2, true), message(3)]}
       lastReadMessageId={1}
+      onSaved={onSaved}
     />
   )
   comesOnScreen(3)
@@ -158,4 +164,32 @@ test('watches a message that arrives while the conversation is open', async () =
     method: 'PATCH',
     body: JSON.stringify({ message_id: 3 }),
   })
+})
+
+test('tries a failed save again', async () => {
+  mockFetch.mockRejectedValueOnce(new Response('', { status: 429 }))
+  render(
+    <ReadingTracker
+      url="/api/reading"
+      messages={[message(1), message(2)]}
+      lastReadMessageId={1}
+      onSaved={onSaved}
+    />
+  )
+
+  comesOnScreen(2)
+  await flush()
+  expect(mockFetch).toHaveBeenCalledTimes(1)
+  expect(onSaved).not.toHaveBeenCalled()
+
+  await act(async () => {
+    jest.advanceTimersByTime(10000)
+  })
+
+  expect(mockFetch).toHaveBeenCalledTimes(2)
+  expect(mockFetch).toHaveBeenLastCalledWith('/api/reading', {
+    method: 'PATCH',
+    body: JSON.stringify({ message_id: 2 }),
+  })
+  expect(onSaved).toHaveBeenCalledWith(1)
 })

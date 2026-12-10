@@ -35,7 +35,20 @@ export type Conversation = {
   id: number
   people: ConversationUser[]
   isMuted: boolean
+  // All its messages, though the page has only some of them.
+  messageCount: number
+  // The author and time of its first message.
+  starter: { author: ConversationUser; createdAt: string } | null
+  // messages is where the page asks for more messages, and where a reply goes.
   links: { index: string; messages: string; mute: string; reading: string }
+}
+
+// The links the messages pages share (see Inertia::Conversations::Page).
+export type ConversationsLinks = {
+  conversations: string
+  create: string
+  existing: string
+  recipients: string
 }
 
 // Every string on the messages pages, translated by Rails

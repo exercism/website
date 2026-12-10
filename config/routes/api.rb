@@ -241,11 +241,13 @@ namespace :api do
       end
     end
 
-    # Private messages: the search for people to message and the writes
-    # behind the messages pages (see ConversationsController).
-    resources :conversations, only: %i[create] do
+    # Private messages: the pages of conversations and messages, the search
+    # for people to message and the writes behind the messages pages (see
+    # ConversationsController).
+    resources :conversations, only: %i[index show create] do
       get :recipients, on: :collection
-      resources :messages, only: %i[create update destroy], controller: "conversations/messages"
+      get :existing, on: :collection
+      resources :messages, only: %i[index create update destroy], controller: "conversations/messages"
       resource :mute, only: %i[create destroy], controller: "conversations/mutes"
       resource :reading, only: %i[update], controller: "conversations/readings"
     end

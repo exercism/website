@@ -13,7 +13,7 @@ class Conversation::SearchRecipients
     return User.none unless Conversation.may_start_any?(user)
 
     users = User.where_starts_with(:handle, prefix).
-      where.not(id: [user.id, User::SYSTEM_USER_ID, User::GHOST_USER_ID]).
+      where.not(id: [user.id, *Conversation::UNREACHABLE_USER_IDS]).
       includes(:profile).
       order(:handle).
       limit(LIMIT)

@@ -213,7 +213,7 @@ class Conversation::DiscourseImport::RunTest < ActiveSupport::TestCase
     insert_discourse_message_topic!(id: 10, user_ids: [1, 2], raw: "![shot](#{DISCOURSE_UPLOAD_SHORT_URL})")
     run!
 
-    Conversation::DeleteForUser.(@alice)
+    Conversation::RemoveUser.(@alice)
 
     assert_empty UploadedImage.sole.references
     travel 25.hours do

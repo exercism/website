@@ -304,3 +304,13 @@ The forum's PRs are merged into this branch. Each one adds what needs checking b
 - Tooltips across the site have the new card style from `app/javascript/components/misc/Tooltip.tsx` and `app/css/tooltips/generic.css`, in light and dark mode. Hover the exercise and concept widgets on a track page, the trophies, the status dots in the student's exercise list, a contributing task, and the locked tooltips on community solutions and dig deeper (`app/views/tracks/community_solutions/tooltip_locked.html.haml`, `app/views/tracks/dig_deeper/tooltip_locked.html.haml`): the card, border, shadow and arrow look right, and the text is readable.
 - As a moderator, open a thread with more than one page where a flagged post is on another page: the moderators' box (`thread/ModeratorControls.tsx`) counts it. Approve a flagged post from its band (`post/PostModerationNote.tsx`) and the count goes down; delete one and it goes down too.
 - View the source of a thread's second page (`?page=2`): its canonical link is the `?page=2` URL. A post's URL on that page has the same canonical link.
+
+## Private messages review
+
+- Open a conversation with more than 50 messages (`bin/rails messages:seed_dev` adds some) at `/messages/:id` (`pages/Conversations/Show.tsx`, `components/conversations/ChatMessages.tsx`). Scroll up: earlier messages load under the spinner and the message you were reading stays in place, with no buttons for pages. Jump to top goes to the very first message. The count in the header is the whole conversation's.
+- With the list on the left (`components/conversations/MessagesLayout.tsx`), have more than 30 conversations and scroll to the end of the list: more load. Click a conversation further down, and the list keeps the conversations it had loaded.
+- Open the same conversation as two users in two browsers. Send, edit and delete messages as one, and check that the other sees each change without the page reloading. Scroll up in the second browser while the first sends: the second stays where it is and Jump to latest shows. At the bottom, the new message comes into view.
+- Open a conversation with new messages, and check that "New messages" stays above the first one while you read, and goes once you reply.
+- Turn the network off in the browser's dev tools for a while, send messages from the other browser, then turn it back on. The missed messages appear.
+- Reset an account that is in a group conversation, then open that conversation as someone else: their messages are gone, the rest stay, and the conversation is still in the list.
+- Send a message to someone, and check (in Sidekiq or the mail preview) that their email waits ten minutes, and doesn't go if they read the message within that time.

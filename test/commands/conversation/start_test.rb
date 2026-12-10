@@ -61,6 +61,16 @@ class Conversation::StartTest < ActiveSupport::TestCase
     assert_equal 0, Conversation.count
   end
 
+  test "nobody can message the system user or the ghost user" do
+    admin = create :user, :admin
+    system = create :user, :system
+    ghost = create :user, :ghost
+
+    assert_raises(ConversationNotAllowedError) { Conversation::Start.(admin, [system], "Hi") }
+    assert_raises(ConversationNotAllowedError) { Conversation::Start.(admin, [create(:user), ghost], "Hi") }
+    assert_equal 0, Conversation.count
+  end
+
   test "an empty message creates nothing" do
     admin = create :user, :admin
 

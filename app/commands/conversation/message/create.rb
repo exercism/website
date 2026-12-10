@@ -1,8 +1,9 @@
 # Adds a message to a conversation. Everyone with a messages page open sees it
-# arrive. Everyone else gets an email, unless they muted the conversation or
-# turned these emails off. The author's reading
-# doesn't move. Their own messages never count as unread, and they may not
-# have seen every message sent before theirs.
+# arrive. Ten minutes later, everyone else who hasn't read it by then gets an
+# email, unless they muted the conversation or turned these emails off (see
+# Conversation::Message::SendNotifications). The author's reading doesn't
+# move. Their own messages never count as unread, and they may not have seen
+# every message sent before theirs.
 class Conversation::Message::Create
   include Mandate
 
@@ -16,7 +17,7 @@ class Conversation::Message::Create
       conversation.update!(last_message_at: message.created_at)
     end
     send_notifications_after_commit!
-    Conversation::NotifyParticipants.(conversation)
+    Conversation::NotifyParticipants.(conversation, change: :message_created, message:)
     message
   end
 

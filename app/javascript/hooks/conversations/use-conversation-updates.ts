@@ -1,42 +1,59 @@
 import { useEffect, useRef } from 'react'
-import { router } from '@inertiajs/react'
+import type { ConversationChange } from '@/channels/conversationsChannel'
 
-// Each reload is a request to the page's controller, and counts toward the
-// user's limit of 60 requests a minute. So reloads are at least this far apart.
-const MIN_GAP = 1000
+// Each list update is a request to the API, and counts toward the user's
+// limit of 60 requests a minute, along with the page's reading saves (up to
+// 30 a minute). So list updates are at least this far apart.
+const MIN_GAP = 2000
+
+export type ConversationUpdates = {
+  // The open conversation, if there is one.
+  openId?: number
+  // A change to the open conversation, as soon as it arrives.
+  onOpenChanged?: (change: ConversationChange) => void
+  // The conversations that changed, so the list can load them again.
+  onListChanged: (ids: number[]) => void
+  // The connection came back after dropping, and anything sent meanwhile was
+  // lost.
+  onReconnect: () => void
+}
 
 /**
- * Keeps a messages page up to date as people write. When one of the viewer's
- * conversations changes, the page loads the list again, and the messages too
- * if it is the open conversation. Changes close together make one reload.
+ * Keeps a messages page up to date as people write. The open conversation
+ * gets each change as it comes, with the message in it. The list hears which
+ * conversations changed, and changes close together come in one go.
  */
-export function useConversationUpdates(openId?: number): void {
+export function useConversationUpdates(updates: ConversationUpdates): void {
   // In a ref, so that moving to another conversation keeps the subscription.
-  const open = useRef(openId)
-  open.current = openId
+  const latest = useRef(updates)
+  latest.current = updates
 
   useEffect(() => {
     let channel: { disconnect: () => void } | null = null
     let isMounted = true
     let timer: ReturnType<typeof setTimeout> | null = null
-    let lastReloadAt = 0
-    const props = new Set<string>()
+    let lastFlushAt = 0
+    const changedIds = new Set<number>()
 
-    const reload = () => {
+    const flush = () => {
       timer = null
-      lastReloadAt = Date.now()
-      router.reload({ only: [...props] })
-      props.clear()
+      lastFlushAt = Date.now()
+      latest.current.onListChanged([...changedIds])
+      changedIds.clear()
     }
 
-    const changed = (conversationId: number) => {
-      props.add('conversations')
-      if (conversationId === open.current) props.add('messages')
+    const changed = (change: ConversationChange) => {
+      if (change.conversationId === latest.current.openId)
+        latest.current.onOpenChanged?.(change)
+
+      changedIds.add(change.conversationId)
       timer ??= setTimeout(
-        reload,
-        Math.max(0, lastReloadAt + MIN_GAP - Date.now())
+        flush,
+        Math.max(0, lastFlushAt + MIN_GAP - Date.now())
       )
     }
+
+    const reconnected = () => latest.current.onReconnect()
 
     // The consumer uses window when its module loads, so it is only imported
     // in the browser.
@@ -44,7 +61,7 @@ export function useConversationUpdates(openId?: number): void {
       ({ ConversationsChannel }) => {
         if (!isMounted) return
 
-        channel = new ConversationsChannel(changed)
+        channel = new ConversationsChannel(changed, reconnected)
       }
     )
 

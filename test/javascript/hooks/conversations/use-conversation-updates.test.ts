@@ -1,33 +1,43 @@
 import { act, renderHook } from '@testing-library/react'
-import { router } from '@inertiajs/react'
 import { useConversationUpdates } from '@/hooks/conversations/use-conversation-updates'
-
-jest.mock('@inertiajs/react', () => ({ router: { reload: jest.fn() } }))
+import type { ConversationChange } from '@/channels/conversationsChannel'
 
 const mockDisconnect = jest.fn()
-let mockOnChange: (conversationId: number) => void = () => {}
+let mockOnChange: (change: ConversationChange) => void = () => {}
+let mockOnReconnect: () => void = () => {}
 jest.mock('@/channels/conversationsChannel', () => ({
-  ConversationsChannel: jest.fn().mockImplementation((onChange) => {
-    mockOnChange = onChange
-    return { disconnect: mockDisconnect }
-  }),
+  ConversationsChannel: jest
+    .fn()
+    .mockImplementation((onChange, onReconnect) => {
+      mockOnChange = onChange
+      mockOnReconnect = onReconnect
+      return { disconnect: mockDisconnect }
+    }),
 }))
 
-const reload = router.reload as jest.Mock
+const onOpenChanged = jest.fn()
+const onListChanged = jest.fn()
+const onReconnect = jest.fn()
 
 // Waits for the channel's module to load.
 const subscribe = async (openId?: number) => {
-  const view = renderHook(({ id }) => useConversationUpdates(id), {
-    initialProps: { id: openId },
-  })
+  const view = renderHook(
+    ({ id }: { id?: number }) =>
+      useConversationUpdates({
+        openId: id,
+        onOpenChanged,
+        onListChanged,
+        onReconnect,
+      }),
+    { initialProps: { id: openId } }
+  )
   await act(() => Promise.resolve())
   return view
 }
 
 const change = (conversationId: number) =>
   act(() => {
-    mockOnChange(conversationId)
-    jest.runOnlyPendingTimers()
+    mockOnChange({ conversationId })
   })
 
 beforeEach(() => {
@@ -37,20 +47,27 @@ beforeEach(() => {
 })
 afterEach(() => jest.useRealTimers())
 
-test('reloads the list when another conversation changes', async () => {
+test('passes a change to the open conversation straight away', async () => {
+  await subscribe(1)
+  const created = {
+    conversationId: 1,
+    change: 'message_created',
+    message: { id: 5 },
+  } as ConversationChange
+
+  act(() => mockOnChange(created))
+
+  expect(onOpenChanged).toHaveBeenCalledWith(created)
+})
+
+test('tells only the list about changes to other conversations', async () => {
   await subscribe(1)
 
   change(2)
+  act(() => jest.runOnlyPendingTimers())
 
-  expect(reload).toHaveBeenCalledWith({ only: ['conversations'] })
-})
-
-test('reloads the list and the messages when the open conversation changes', async () => {
-  await subscribe(1)
-
-  change(1)
-
-  expect(reload).toHaveBeenCalledWith({ only: ['conversations', 'messages'] })
+  expect(onOpenChanged).not.toHaveBeenCalled()
+  expect(onListChanged).toHaveBeenCalledWith([2])
 })
 
 test('follows the open conversation without subscribing again', async () => {
@@ -59,26 +76,32 @@ test('follows the open conversation without subscribing again', async () => {
   rerender({ id: 2 })
   change(2)
 
-  expect(reload).toHaveBeenCalledWith({ only: ['conversations', 'messages'] })
+  expect(onOpenChanged).toHaveBeenCalledWith({ conversationId: 2 })
   expect(mockDisconnect).not.toHaveBeenCalled()
 })
 
-test('makes one reload for changes close together', async () => {
+test('tells the list about changes close together in one go', async () => {
   await subscribe(1)
 
   change(2)
-  act(() => {
-    mockOnChange(1)
-    mockOnChange(3)
-  })
-  expect(reload).toHaveBeenCalledTimes(1)
+  act(() => jest.runOnlyPendingTimers())
+  change(1)
+  change(3)
+  change(1)
+  expect(onListChanged).toHaveBeenCalledTimes(1)
 
-  act(() => jest.advanceTimersByTime(1000))
+  act(() => jest.advanceTimersByTime(2000))
 
-  expect(reload).toHaveBeenCalledTimes(2)
-  expect(reload).toHaveBeenLastCalledWith({
-    only: ['conversations', 'messages'],
-  })
+  expect(onListChanged).toHaveBeenCalledTimes(2)
+  expect(onListChanged).toHaveBeenLastCalledWith([1, 3])
+})
+
+test('says when the connection comes back', async () => {
+  await subscribe(1)
+
+  act(() => mockOnReconnect())
+
+  expect(onReconnect).toHaveBeenCalled()
 })
 
 test('unsubscribes when the page goes', async () => {

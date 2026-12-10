@@ -5,9 +5,31 @@ import '@testing-library/jest-dom/extend-expect'
 import { router } from '@inertiajs/react'
 import { NewConversationForm } from '@/components/conversations/NewConversation'
 import { fetchJSON } from '@/utils/fetch-json'
+import type { ConversationSummary } from '@/components/conversations/types'
 import { copy, person } from './copy'
 
-jest.mock('@inertiajs/react', () => ({ router: { visit: jest.fn() } }))
+jest.mock('@inertiajs/react', () => ({
+  router: { visit: jest.fn() },
+  Link: ({
+    href,
+    onClick,
+    children,
+  }: {
+    href: string
+    onClick: () => void
+    children: React.ReactNode
+  }) => (
+    <a
+      href={href}
+      onClick={(event) => {
+        event.preventDefault()
+        onClick()
+      }}
+    >
+      {children}
+    </a>
+  ),
+}))
 jest.mock('@/utils/fetch-json', () => ({ fetchJSON: jest.fn() }))
 // CodeMirror needs a real browser, so the forum's editor is a textarea here.
 jest.mock('@/components/forum/composer/MarkdownEditor', () => ({
@@ -39,16 +61,44 @@ beforeEach(() => {
   ;(router.visit as jest.Mock).mockReset()
 })
 
-const open = async (isAdmin = false) => {
+const conversation = (id: number, handles: string[]): ConversationSummary => ({
+  id,
+  people: handles.map(person),
+  latestMessage: null,
+  lastMessageAt: null,
+  messageCount: 1,
+  unreadCount: 0,
+  isMuted: false,
+  links: { self: `/messages/${id}` },
+})
+
+const open = async (
+  isAdmin = false,
+  conversations: ConversationSummary[] = [],
+  onClose = jest.fn()
+) => {
   render(
     <NewConversationForm
       copy={copy}
       links={links}
       isAdmin={isAdmin}
-      onCancel={jest.fn()}
+      conversations={conversations}
+      onClose={onClose}
     />
   )
 }
+
+const choose = async (query: string, handle: string) => {
+  await userEvent.type(
+    screen.getByLabelText(copy.newConversation.searchLabel),
+    query
+  )
+  await userEvent.click(
+    await screen.findByRole('button', { name: new RegExp(handle) })
+  )
+}
+
+const existingText = /You already have a conversation with/
 
 test('the form says who can be messaged', async () => {
   await open()
@@ -159,4 +209,61 @@ test("shows the API's error", async () => {
 
   expect(await screen.findByText('Not allowed')).toBeInTheDocument()
   expect(router.visit).not.toHaveBeenCalled()
+})
+
+test('the suggestions close on Escape', async () => {
+  mockFetch.mockResolvedValue({ users: [person('alice')] })
+  await open()
+
+  await userEvent.type(
+    screen.getByLabelText(copy.newConversation.searchLabel),
+    'ali'
+  )
+  expect(
+    await screen.findByRole('button', { name: /alice/ })
+  ).toBeInTheDocument()
+  await userEvent.type(
+    screen.getByLabelText(copy.newConversation.searchLabel),
+    '{esc}'
+  )
+
+  expect(
+    screen.queryByRole('button', { name: /alice/ })
+  ).not.toBeInTheDocument()
+})
+
+test('says when the viewer already has a conversation with exactly these people', async () => {
+  mockFetch.mockImplementation((url: string) =>
+    Promise.resolve({
+      users: url.includes('q=ali') ? [person('alice')] : [person('bob')],
+    })
+  )
+  const onClose = jest.fn()
+  await open(
+    false,
+    [conversation(1, ['alice']), conversation(2, ['alice', 'bob'])],
+    onClose
+  )
+
+  await choose('bo', 'bob')
+  await choose('ali', 'alice')
+
+  const notice = await screen.findByText(existingText)
+  expect(notice).toHaveTextContent(
+    'You already have a conversation with alice and bob. Your message will be added to that conversation. Click here to go to that conversation instead.'
+  )
+  const link = screen.getByRole('link', { name: 'Click here' })
+  expect(link).toHaveAttribute('href', '/messages/2')
+  await userEvent.click(link)
+  expect(onClose).toHaveBeenCalled()
+})
+
+test('says nothing for a conversation with more people than were chosen', async () => {
+  mockFetch.mockResolvedValue({ users: [person('bob')] })
+  await open(false, [conversation(2, ['alice', 'bob'])])
+
+  await choose('bo', 'bob')
+  await new Promise((resolve) => setTimeout(resolve, 700))
+
+  expect(screen.queryByText(existingText)).not.toBeInTheDocument()
 })

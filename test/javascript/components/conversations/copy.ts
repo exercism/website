@@ -67,6 +67,9 @@ export const copy: ConversationsCopy = {
     messageLabel: 'Message',
     messagePlaceholder: 'Write your message.',
     start: 'Start conversation',
+    existingConversation:
+      'You already have a conversation with %{handles}. Your message will be added to that conversation. %{link} to go to that conversation instead.',
+    existingConversationLink: 'Click here',
   },
 }
 

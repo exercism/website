@@ -80,14 +80,13 @@ module ViewComponents
       end
     end
 
-    # The count leaves out muted conversations (see Conversation::CountUnreadMessages).
     def messages_item
-      count = Conversation::CountUnreadMessages.(current_user)
+      count = Conversation::CountUnreadConversations.(current_user)
       label = I18n.t("components.user_menu.items.messages")
       return link_to(label, Exercism::Routes.conversations_path) if count.zero?
 
       link_to Exercism::Routes.conversations_path do
-        safe_join([label, tag.span(count, class: "unread-count", title: I18n.t("components.user_menu.unread_messages"))])
+        safe_join([label, tag.span(count, class: "unread-count", title: I18n.t("components.user_menu.unread_conversations"))])
       end
     end
 

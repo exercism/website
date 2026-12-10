@@ -999,14 +999,48 @@
     }
 }
 
-/* The matches, as the forum's suggestions are. */
+/* The people box and its suggestions, which float over the form below it. */
+.searchField {
+    position: relative;
+}
+
+/* The matches, as the forum's mention suggestions are (MentionMenu). */
 .results {
-    overflow: hidden;
+    position: absolute;
+    top: calc(100% + 4px);
+    inset-inline: 0;
+    z-index: 10;
+    max-height: 280px;
+    overflow-y: auto;
     border: 1px solid var(--borderColor7);
     border-radius: 10px;
+    background: var(--backgroundColorA);
+    box-shadow: 0 12px 32px rgba(79, 72, 160, 0.18);
 
     li + li {
         border-top: 1px solid var(--borderColor7);
+    }
+}
+
+.noResults {
+    padding: 10px 12px;
+    font-size: 14px;
+    color: var(--textColor6);
+}
+
+/* Under the people, when the viewer already has a conversation with them. */
+.existingConversation {
+    padding: 10px 14px;
+    border-radius: 10px;
+    background: var(--c-prominent-link-bg);
+    font-size: 14px;
+    line-height: 1.5;
+    color: var(--textColor1);
+
+    a {
+        font-weight: 600;
+        color: var(--colorPurpleToBrightPurple);
+        text-decoration: underline;
     }
 }
 

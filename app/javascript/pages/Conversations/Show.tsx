@@ -15,6 +15,7 @@ import type {
   Conversation,
   ConversationMessage,
 } from '@/components/conversations/types'
+import { joinNames } from '@/utils/conversations/join-names'
 import styles from '../../components/conversations/Conversations.module.css'
 
 type Props = MessagesListProps & {
@@ -170,10 +171,4 @@ export default function Show({
       </MessagesLayout>
     </>
   )
-}
-
-// "a and b", or "a, b and c".
-function joinNames(names: string[], and: string): string {
-  if (names.length <= 1) return names.join('')
-  return `${names.slice(0, -1).join(', ')} ${and} ${names[names.length - 1]}`
 }

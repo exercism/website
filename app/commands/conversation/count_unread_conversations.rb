@@ -1,6 +1,7 @@
-# The number shown next to Messages in the profile menu: the messages from
-# other people that the user hasn't read, in conversations they haven't muted.
-class Conversation::CountUnreadMessages
+# The number shown next to Messages in the profile menu: the conversations
+# with messages from other people that the user hasn't read. Muted
+# conversations never count as unread.
+class Conversation::CountUnreadConversations
   include Mandate
 
   initialize_with :user
@@ -11,6 +12,7 @@ class Conversation::CountUnreadMessages
       where(p: { user_id: user.id, muted: false }).
       where("conversation_messages.id > p.last_read_message_id").
       where.not(user_id: user.id).
-      count
+      distinct.
+      count(:conversation_id)
   end
 end

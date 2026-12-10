@@ -105,5 +105,9 @@ export type ConversationsCopy = {
     messageLabel: string
     messagePlaceholder: string
     start: string
+    // "You already have a conversation with %{handles}. ... %{link} ...",
+    // with existingConversationLink as the link's text.
+    existingConversation: string
+    existingConversationLink: string
   }
 }

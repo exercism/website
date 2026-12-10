@@ -161,7 +161,8 @@ export function MessagesLayout({
           copy={copy}
           links={links}
           isAdmin={isAdmin}
-          onCancel={() => setIsStarting(false)}
+          conversations={conversations}
+          onClose={() => setIsStarting(false)}
         />
       </Modal>
     </div>

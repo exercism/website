@@ -50,6 +50,20 @@ class API::Moderation::ItemsControllerTest < API::BaseTestCase
     assert_nil Forum::SerializePost.(forum_post, @moderator)[:moderation]
   end
 
+  test "refuses moderators an item about a post in an area they can't see" do
+    setup_user(@moderator)
+    thread = create :forum_thread, category: Forum::Category.find(:building_maintainer_admins)
+    forum_post = create :forum_post, thread:, user: create(:user, roles: [:maintainer_admin])
+    Moderation::ReportContent.(forum_post, create(:user, roles: [:maintainer_admin]), "Rude")
+    item = forum_post.reload.moderation_items.sole
+
+    post reject_api_moderation_item_path(item), headers: @headers, as: :json
+
+    assert_response :conflict
+    assert Forum::Post.exists?(forum_post.id)
+    assert item.reload.state_open?
+  end
+
   test "reject rejects the post" do
     setup_user(@moderator)
 

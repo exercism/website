@@ -72,6 +72,15 @@ class Forum::Post < ApplicationRecord
     user ? sanitize_sql_array(["((#{listed}) OR forum_posts.user_id = ?)", user.id]) : listed
   end
 
+  # A moderator can't open the posts in an area they can't see, such as
+  # Maintainer admins (see Forum.audiences).
+  def self.moderation_unreadable_by(moderator)
+    hidden = Forum::Category.all - Forum::Category.visible_to(moderator)
+    return nil if hidden.empty?
+
+    where(thread_id: Forum::Thread.where(category: hidden).select(:id))
+  end
+
   # The SQL for a post whose content this person can read. Moderators read every
   # post, and authors read their own.
   def self.readable_by_sql(user)

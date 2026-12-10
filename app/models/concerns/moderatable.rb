@@ -71,6 +71,10 @@ module Moderatable
   class_methods do
     def moderation_label = I18n.t("moderation.labels.#{moderation_label_key}")
 
+    # The records this moderator can't open, as a scope, or nil if they can open
+    # every record. The moderation pages leave these records out for them.
+    def moderation_unreadable_by(_moderator) = nil
+
     # Moderation::UpdateUserStatus calls this after a user is disabled or enabled again,
     # so the model can update anything that counts the user's records.
     def moderation_author_status_changed!(_user) = nil

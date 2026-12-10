@@ -80,7 +80,7 @@ class Moderation::ReportContentTest < ActiveSupport::TestCase
     assert post.reload.moderation_flagged?
     item = ModerationItem.last
     assert_equal [post, post, @reporter, "Buy my course"], [item.subject, item.record, item.reporter, item.content_snapshot]
-    assert_equal [post], Moderation::RetrieveOpenItems.(:content).to_a.map(&:subject)
+    assert_equal [post], Moderation::RetrieveOpenItems.(:content, moderator: create(:user, roles: [:moderator])).to_a.map(&:subject)
   end
 
   test "a ghost user's post stays visible, its author stays out of purgatory, and a moderator gets an item" do
@@ -91,7 +91,7 @@ class Moderation::ReportContentTest < ActiveSupport::TestCase
 
     assert post.reload.moderation_skipped?
     assert ghost.reload.moderation_none?
-    assert_equal [post], Moderation::RetrieveOpenItems.(:content).to_a.map(&:subject)
+    assert_equal [post], Moderation::RetrieveOpenItems.(:content, moderator: create(:user, roles: [:moderator])).to_a.map(&:subject)
   end
 
   test "reports on approved content are ignored" do

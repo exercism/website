@@ -237,6 +237,7 @@ The forum uses the website's moderation, as mentoring and solution comments do. 
 - **Unread.** Unread counts and the Unread list count only the posts the reader sees, with the thread page's rule (`Forum::Post.listed_for_sql`), so a reply waiting for Jev or by a disabled author never leaves a thread unread.
 - **Search.** Only the posts the person searching can read are searched (`Forum::Post.readable_by_sql`). A thread can still match on its title, and then the search page shows no excerpt if the person searching can't read its opening post (`Forum::SerializeSearchResults`).
 - **Counts.** Posts waiting for moderation count as normal in `posts_count`, `last_posted_at` and `last_post_user`. Disabling an author, or enabling them again, works out the counts of every thread they posted in again (`Forum::Thread::UpdateCounts`, through `Forum::Post.moderation_author_status_changed!`).
+- **The moderation pages.** A moderator sees review items, and the recent posts on Users to check, only for forum posts in categories they can see. So only maintainer admins see posts from the Maintainer admins area there, count them in the sidebar, or approve and reject them (`Forum::Post.moderation_unreadable_by`, `ModerationItem.readable_by`).
 - **Trust levels.** `Moderation::TrustLevel` counts a user's forum posts that others can see.
 - **Notifications.** The forum sends no notifications yet. When it does, they go through `User::Notification::Create` and wait for moderation as mentoring's do.
 

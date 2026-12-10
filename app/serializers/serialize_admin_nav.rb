@@ -29,7 +29,7 @@ class SerializeAdminNav
       url: item.url,
       is_selected: item.selected?(controller_path),
       is_external: !!item.external,
-      count: item.open_count
+      count: item.open_count(user)
     }
   end
 

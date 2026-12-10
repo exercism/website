@@ -20,7 +20,7 @@ class API::Moderation::ItemsController < API::Moderation::BaseController
 
   private
   def use_open_item!
-    @item = ModerationItem.find_by(id: params[:id])
+    @item = ModerationItem.readable_by(current_user).find_by(id: params[:id])
 
     render_already_handled unless @item&.state_open?
   end

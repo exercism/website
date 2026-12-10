@@ -8,8 +8,8 @@ module ViewComponents
         def url = path.is_a?(Symbol) ? Exercism::Routes.send(path) : path
         def visible_to?(user) = visible.nil? || visible.(user)
         def selected?(controller_path) = controllers.include?(controller_path)
-        # The number of things to do, shown as a badge. Items without a count return 0.
-        def open_count = counter ? counter.() : 0
+        # The number of things this user has to do, shown as a badge. Items without a count return 0.
+        def open_count(user) = counter ? counter.(user) : 0
       end
 
       Group = Struct.new(:title, :level, :items, keyword_init: true) do
@@ -58,13 +58,13 @@ module ViewComponents
             Item.new(
               title: "Users to check", icon: "lock", path: :moderation_review_users_path,
               controllers: %w[moderation/review_users],
-              counter: -> { Moderation::CountUsersToCheck.() },
+              counter: ->(user) { Moderation::CountUsersToCheck.(user) },
               description: "Decide on users in purgatory and other users flagged for review."
             ),
             Item.new(
               title: "Posts to check", icon: "comment", path: :moderation_review_posts_path,
               controllers: %w[moderation/review_posts],
-              counter: -> { Moderation::CountPostsToCheck.() },
+              counter: ->(user) { Moderation::CountPostsToCheck.(user) },
               description: "Approve or reject posts that were flagged or reported."
             ),
             Item.new(
@@ -164,7 +164,8 @@ module ViewComponents
       end
 
       def item_link(item)
-        link_html(item.title, item.icon, item.url, item.selected?(controller_path), external: item.external, count: item.open_count)
+        link_html(item.title, item.icon, item.url, item.selected?(controller_path), external: item.external,
+          count: item.open_count(current_user))
       end
 
       def count_badge(count)

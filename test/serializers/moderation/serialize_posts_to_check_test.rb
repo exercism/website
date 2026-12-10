@@ -1,0 +1,37 @@
+require "test_helper"
+
+class Moderation::SerializePostsToCheckTest < ActiveSupport::TestCase
+  test "loads the cards in the same number of queries for one post of each kind or several" do
+    num_queries = lambda do
+      items = Moderation::RetrieveOpenItems.(:content).to_a
+      count_queries { Moderation::SerializePostsToCheck.(items) }
+    end
+
+    report_one_of_each!
+    for_one = num_queries.()
+    3.times { report_one_of_each! }
+
+    assert_equal for_one, num_queries.()
+  end
+
+  private
+  def report_one_of_each!
+    thread = create :forum_thread
+    create :forum_post, thread:, user: thread.user
+    [
+      create(:forum_post, thread:),
+      create(:mentor_discussion_post),
+      create(:mentor_request),
+      create(:solution_comment)
+    ].each do |record|
+      Moderation::CreateReviewItem.(record, record.moderation_author, report_cause(reporter: create(:user)), record:)
+    end
+  end
+
+  def count_queries(&)
+    count = 0
+    counter = ->(*, payload) { count += 1 unless payload[:name].in?(%w[SCHEMA TRANSACTION]) }
+    ActiveSupport::Notifications.subscribed(counter, "sql.active_record", &)
+    count
+  end
+end

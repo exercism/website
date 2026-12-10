@@ -293,11 +293,11 @@ export interface ThreadKeysChange {
   categoryId?: string
   trackSlug?: string | null
   exerciseSlug?: string | null
-  closed?: boolean
+  locked?: boolean
   pinned?: boolean
 }
 
-// Moderators sort, close and pin a thread with this.
+// Moderators sort, lock and pin a thread with this.
 export function updateThreadKeys(
   threadId: number,
   change: ThreadKeysChange

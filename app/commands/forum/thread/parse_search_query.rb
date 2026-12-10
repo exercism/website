@@ -15,7 +15,7 @@ class Forum::Thread::ParseSearchQuery
 
   MAX_LENGTH = 300
 
-  STATUSES = %w[open closed resolved unresolved noreplies].freeze
+  STATUSES = %w[open locked resolved unresolved noreplies].freeze
   SCOPES = { "title" => :title, "first" => :first, "replies" => :replies }.freeze
   PERSONAL = %w[likes posted started watching unseen].freeze
   ORDERS = %w[latest oldest likes views relevance].freeze

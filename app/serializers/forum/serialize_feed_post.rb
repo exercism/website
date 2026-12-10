@@ -22,7 +22,7 @@ class Forum::SerializeFeedPost
       track_icon_url: thread.track&.icon_url,
       exercise_slug: thread.exercise&.slug,
       exercise_icon_url: thread.exercise&.icon_url,
-      is_closed: thread.closed?,
+      is_locked: thread.locked?,
       is_pinned: thread.pinned?,
       is_deleted: thread.deleted?,
       url: Exercism::Routes.forum_thread_url(thread.slug, thread)

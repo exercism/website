@@ -6,7 +6,7 @@ const thread = {
   slug: 'welcome',
   title: 'Welcome',
   author: null,
-  isClosed: false,
+  isLocked: false,
   isDeleted: false,
   postsCount: 3,
 } as unknown as ForumThread
@@ -19,7 +19,7 @@ describe('canReplyTo', () => {
 
   it('lets a signed-out visitor reply to an open thread', () => {
     expect(canReplyTo(thread, null)).toBe(true)
-    expect(canReplyTo({ ...thread, isClosed: true }, null)).toBe(false)
+    expect(canReplyTo({ ...thread, isLocked: true }, null)).toBe(false)
     expect(canReplyTo({ ...thread, isDeleted: true }, null)).toBe(false)
   })
 })

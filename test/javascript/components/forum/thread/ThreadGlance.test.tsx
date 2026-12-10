@@ -77,7 +77,7 @@ const thread = (extra: Partial<ForumThread> = {}): ForumThread =>
     likesCount: 9,
     viewsCount: 128,
     isResolved: true,
-    isClosed: false,
+    isLocked: false,
     createdAt: '2026-12-03T01:00:00Z',
     lastPostedAt: '2026-12-03T02:00:00Z',
     resolutionPost: { id: 40, number: 4 },
@@ -174,15 +174,15 @@ describe('ThreadGlance', () => {
     )
   })
 
-  it('says whether the thread is solved, and whether it is closed', () => {
+  it('says whether the thread is solved, and whether it is locked', () => {
     const { unmount } = renderGlance()
     expect(screen.getByText('Solved')).toBeInTheDocument()
-    expect(screen.queryByText('Closed')).toBeNull()
+    expect(screen.queryByText('Locked')).toBeNull()
     unmount()
 
-    renderGlance(thread({ resolutionPost: null, isClosed: true }))
+    renderGlance(thread({ resolutionPost: null, isLocked: true }))
     expect(screen.getByText('Unsolved')).toBeInTheDocument()
-    expect(screen.getByText('Closed')).toBeInTheDocument()
+    expect(screen.getByText('Locked')).toBeInTheDocument()
   })
 
   it('shows the numbers', () => {
@@ -287,21 +287,21 @@ describe('ThreadGlance', () => {
       )
     })
 
-    it('closes an open thread and reopens a closed one', async () => {
+    it('locks an open thread and unlocks a locked one', async () => {
       ;(updateThreadKeys as jest.Mock).mockResolvedValue({ thread: thread() })
       const { unmount } = renderModerator()
 
-      fireEvent.click(screen.getByRole('switch', { name: 'Closed' }))
+      fireEvent.click(screen.getByRole('switch', { name: 'Locked' }))
       await waitFor(() =>
-        expect(updateThreadKeys).toHaveBeenLastCalledWith(7, { closed: true })
+        expect(updateThreadKeys).toHaveBeenLastCalledWith(7, { locked: true })
       )
       unmount()
 
-      renderModerator(thread({ isClosed: true }))
-      expect(screen.getByRole('switch', { name: 'Closed' })).toBeChecked()
-      fireEvent.click(screen.getByRole('switch', { name: 'Closed' }))
+      renderModerator(thread({ isLocked: true }))
+      expect(screen.getByRole('switch', { name: 'Locked' })).toBeChecked()
+      fireEvent.click(screen.getByRole('switch', { name: 'Locked' }))
       await waitFor(() =>
-        expect(updateThreadKeys).toHaveBeenLastCalledWith(7, { closed: false })
+        expect(updateThreadKeys).toHaveBeenLastCalledWith(7, { locked: false })
       )
     })
 
@@ -332,7 +332,7 @@ describe('ThreadGlance', () => {
       fireEvent.click(screen.getByRole('switch', { name: 'Pinned' }))
 
       expect(screen.getByRole('switch', { name: 'Pinned' })).toBeDisabled()
-      expect(screen.getByRole('switch', { name: 'Closed' })).toBeEnabled()
+      expect(screen.getByRole('switch', { name: 'Locked' })).toBeEnabled()
       for (const name of ['Category', 'Track', 'Exercise']) {
         expect(
           within(screen.getByRole('group', { name })).getByRole('button')

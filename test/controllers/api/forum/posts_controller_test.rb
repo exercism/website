@@ -19,9 +19,9 @@ class API::Forum::PostsControllerTest < API::BaseTestCase
     assert_equal forum_post.thread_id, response.parsed_body.dig("thread", "id")
   end
 
-  test "a moderator can edit someone else's post in a closed thread, and the revision records them" do
+  test "a moderator can edit someone else's post in a locked thread, and the revision records them" do
     setup_user create(:user, roles: [:moderator])
-    forum_post = create :forum_post, content_markdown: "Old", thread: create(:forum_thread, closed_at: Time.current)
+    forum_post = create :forum_post, content_markdown: "Old", thread: create(:forum_thread, locked_at: Time.current)
 
     patch api_forum_post_path(forum_post), params: { content_markdown: "New" }, headers: @headers, as: :json
 
@@ -41,10 +41,10 @@ class API::Forum::PostsControllerTest < API::BaseTestCase
     assert_equal "Old", forum_post.reload.content_markdown
   end
 
-  test "an author can't edit a post in a closed thread" do
+  test "an author can't edit a post in a locked thread" do
     setup_user
     forum_post = create :forum_post, user: @current_user, content_markdown: "Old",
-      thread: create(:forum_thread, closed_at: Time.current)
+      thread: create(:forum_thread, locked_at: Time.current)
 
     patch api_forum_post_path(forum_post), params: { content_markdown: "New" }, headers: @headers, as: :json
 
@@ -139,9 +139,9 @@ class API::Forum::PostsControllerTest < API::BaseTestCase
     refute response.parsed_body.dig("post", "is_resolution")
   end
 
-  test "the author can delete a reply in a closed thread" do
+  test "the author can delete a reply in a locked thread" do
     setup_user
-    thread = create :forum_thread, closed_at: Time.current
+    thread = create :forum_thread, locked_at: Time.current
     create(:forum_post, thread:)
     reply = create :forum_post, thread:, user: @current_user
 
@@ -248,7 +248,7 @@ class API::Forum::PostsControllerTest < API::BaseTestCase
     assert_equal(
       { "id" => thread.id, "title" => "A question", "slug" => thread.slug,
         "track_slug" => track.slug, "track_icon_url" => track.icon_url, "exercise_slug" => nil, "exercise_icon_url" => nil,
-        "is_closed" => false, "is_pinned" => false, "is_deleted" => false,
+        "is_locked" => false, "is_pinned" => false, "is_deleted" => false,
         "url" => Exercism::Routes.forum_thread_url(thread.slug, thread),
         "category" => { "id" => category.id, "slug" => category.slug, "path" => category.path_slug, "name" => category.name,
                         "parent" => { "id" => "support", "slug" => "support", "path" => "support",

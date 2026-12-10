@@ -11,4 +11,7 @@ export default {
   restoreFailed: "We couldn't restore this thread. Please try again.",
   posts: 'Posts',
   replyToThisThread: 'Reply to this thread',
+  locked: 'This thread is locked',
+  lockedForModerators:
+    'This thread is locked. Only moderators can reply to it.',
 }

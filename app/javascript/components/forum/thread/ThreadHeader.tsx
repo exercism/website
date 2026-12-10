@@ -1,6 +1,5 @@
 import React from 'react'
 import type { ForumThread, ThreadViewerState } from '@/components/forum/types'
-import { useAppTranslation } from '@/i18n/useAppTranslation'
 import { ThreadWatchToggle } from './ThreadWatchToggle'
 import styles from './ThreadHeader.module.css'
 
@@ -12,7 +11,6 @@ export function ThreadHeader({
   thread: ForumThread
   viewerState: ThreadViewerState | null
 }) {
-  const { t } = useAppTranslation('components/forum/thread/ThreadHeader.tsx')
   return (
     <header className={styles.header}>
       <div className={styles.titleRow}>
@@ -22,7 +20,6 @@ export function ThreadHeader({
           isWatching={viewerState?.isWatching ?? false}
         />
       </div>
-      {thread.isClosed && <p className={styles.closed}>{t('closed')}</p>}
     </header>
   )
 }

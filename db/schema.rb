@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.2].define(version: 2026_12_09_215722) do
+ActiveRecord::Schema[7.2].define(version: 2026_12_10_161116) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "citext"
   enable_extension "plpgsql"
@@ -694,7 +694,7 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_09_215722) do
     t.bigint "last_post_user_id"
     t.bigint "resolution_post_id"
     t.datetime "pinned_at"
-    t.datetime "closed_at"
+    t.datetime "locked_at"
     t.virtual "search_vector", type: :tsvector, as: "to_tsvector('english'::regconfig, (title)::text)", stored: true
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false

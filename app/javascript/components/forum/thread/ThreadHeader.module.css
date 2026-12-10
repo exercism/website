@@ -24,9 +24,3 @@
     line-height: inherit;
     color: var(--textColor1);
 }
-
-.closed {
-    margin-top: 12px;
-    font-size: 14px;
-    color: var(--textColor6);
-}

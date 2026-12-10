@@ -104,14 +104,14 @@ class Forum::Post < ApplicationRecord
       moderation_visibility_for(user) == Moderatable::VISIBLE
   end
 
-  # Authors can edit their posts. Moderators can edit anyone's, closed threads included.
+  # Authors can edit their posts. Moderators can edit anyone's, locked threads included.
   # Nobody edits a flagged post while a moderator decides on it.
   def editable_by?(user)
     (author?(user) || Forum.moderator?(user)) && !deleted? && !moderation_flagged? && !thread.deleted? &&
       thread.accepts_edits_from?(user)
   end
 
-  # Authors can delete their replies even in closed threads, and moderators can
+  # Authors can delete their replies even in locked threads, and moderators can
   # delete anyone's. Deleting the opening post deletes the thread, so the
   # thread's rule applies to it.
   def deletable_by?(user)

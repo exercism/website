@@ -10,7 +10,7 @@ export function canReplyTo(
   thread: ForumThread,
   viewerState: ThreadViewerState | null
 ): boolean {
-  return viewerState?.canReply ?? (!thread.isClosed && !thread.isDeleted)
+  return viewerState?.canReply ?? (!thread.isLocked && !thread.isDeleted)
 }
 
 // What the reply dock keeps of the thread it replies to.

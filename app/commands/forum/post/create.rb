@@ -10,11 +10,11 @@ class Forum::Post::Create
 
     # Locking the thread gives each post the next number with no clashes.
     # Deleted posts keep their numbers, so posts_count can be lower.
-    # The lock reloads the thread, so a thread that was closed or deleted a
+    # The lock reloads the thread, so a thread that was locked or deleted a
     # moment ago refuses the reply.
     post = thread.with_lock do
       raise Forum::ThreadDeletedError if thread.deleted?
-      raise Forum::ThreadClosedError unless thread.accepts_replies_from?(user)
+      raise Forum::ThreadLockedError unless thread.accepts_replies_from?(user)
 
       # A new post can change who helped, so the thread is scored for reputation again.
       thread.update_column(:reputation_awarded, false)

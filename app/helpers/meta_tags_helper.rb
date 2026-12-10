@@ -9,6 +9,25 @@ module MetaTagsHelper
     content_for?(:meta_title) ? content_for(:meta_title) : "Exercism"
   end
 
+  # The title shown in the browser tab. It starts with the signed-in user's
+  # unread notification count, as in "(3) Exercism", and the browser keeps the
+  # count up to date (see app/javascript/utils/notifications-title.ts).
+  def document_title(title = meta_title)
+    count = unread_notifications_count
+    return title unless count.positive?
+
+    safe_join(["(#{count > 99 ? '99+' : count}) ", title])
+  end
+
+  # The site header shows the same count, so this counts once per request.
+  def unread_notifications_count
+    return 0 unless user_signed_in?
+    return Current.unread_notifications_count unless Current.unread_notifications_count.nil?
+
+    wait_for_notifications_to_be_marked_as_read! if respond_to?(:wait_for_notifications_to_be_marked_as_read!)
+    Current.unread_notifications_count = current_user.notifications.unread.count
+  end
+
   def meta_description
     content_for?(:meta_description) ? content_for(:meta_description) : I18n.t("helpers.meta_tags.default_description")
   end

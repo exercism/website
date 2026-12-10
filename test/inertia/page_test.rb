@@ -4,6 +4,7 @@ class Inertia::PageTest < ActiveSupport::TestCase
   # Stands in for the view context the renderer hands a page
   class ViewContext
     def meta_title = "Exercism"
+    def document_title(title) = "(3) #{title}"
     def meta_description = "The default description"
     def meta_url = "https://exercism.org/test-pages"
     def meta_image_url = "https://exercism.org/og.png"
@@ -83,6 +84,18 @@ class Inertia::PageTest < ActiveSupport::TestCase
 
     assert_equal "Test pages", meta[:title]
     assert_equal "All about tests", meta[:description]
+  end
+
+  test "the tab's title starts with the unread notification count" do
+    page_class = Class.new(Inertia::Page) do
+      component "TestPages/Show"
+      access :public
+    end
+
+    meta = render(page_class)[:props][:meta]
+
+    assert_equal "Test pages", meta[:title]
+    assert_equal "(3) Test pages", meta[:document_title]
   end
 
   test "meta_scope replaces the component's locale scope" do

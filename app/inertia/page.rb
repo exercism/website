@@ -130,9 +130,11 @@ class Inertia::Page
   # layouts/_page_meta_tags.html.haml.
   def meta
     canonical_url = helpers.canonical_url_for(self.canonical_url)
+    title = self.title || helpers.meta_title
 
     {
-      title: title || helpers.meta_title,
+      title:,
+      document_title: helpers.document_title(title),
       description: description || helpers.meta_description,
       url: helpers.meta_url,
       image_url: image_url || helpers.meta_image_url,

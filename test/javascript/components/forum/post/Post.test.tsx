@@ -1,6 +1,6 @@
 /* eslint-disable testing-library/no-container, testing-library/no-node-access, testing-library/prefer-presence-queries -- These tests check markup that has no accessible role, such as which links point to a profile and the anchor id of a post. */
 import React from 'react'
-import { render, screen, waitFor } from '@testing-library/react'
+import { act, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { Post } from '@/components/forum/post/Post'
 import type {
@@ -17,6 +17,7 @@ import {
   deleteThread,
   disableUser,
 } from '@/utils/forum/api'
+import { usePostSelection } from '@/hooks/forum/use-post-selection'
 
 let mockViewer: Partial<ForumViewer> | null = null
 const mockReload = jest.fn()
@@ -506,5 +507,43 @@ describe('A post that others do not see as normal', () => {
 
     expect(decideOnReportedPost).toHaveBeenCalledWith(12, 'approve')
     expect(approveUser).not.toHaveBeenCalled()
+  })
+})
+
+describe('Choosing posts to move', () => {
+  beforeEach(() => {
+    mockViewer = { handle: 'mod', isModerator: true }
+    act(() => usePostSelection.getState().start(71))
+  })
+  afterEach(() => act(() => usePostSelection.getState().stop()))
+
+  it('offers a reply', () => {
+    render(<Post post={postBy({})} thread={thread} viewerState={null} />)
+
+    expect(
+      screen.getByRole('checkbox', { name: 'Move this post' })
+    ).toBeInTheDocument()
+  })
+
+  it('offers no deleted post, and no post being checked', () => {
+    render(
+      <>
+        <Post
+          post={{ ...postBy({}), isDeleted: true }}
+          thread={thread}
+          viewerState={null}
+        />
+        <Post
+          post={{
+            ...postBy({}),
+            moderation: { state: 'flagged', reviewItemId: 3 },
+          }}
+          thread={thread}
+          viewerState={null}
+        />
+      </>
+    )
+
+    expect(screen.queryByRole('checkbox')).toBeNull()
   })
 })

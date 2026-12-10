@@ -29,6 +29,10 @@ class API::Forum::BaseController < API::BaseController
     super
   end
 
+  def ensure_moderator!
+    render_403(:forum_moderator_required) unless ::Forum.moderator?(current_user)
+  end
+
   def disable_caching!
     response.headers["Cache-Control"] = "private, no-store"
   end

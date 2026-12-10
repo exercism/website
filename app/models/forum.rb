@@ -5,6 +5,8 @@ module Forum
   class PostDeletedError < RuntimeError; end
   class PostPendingModerationError < RuntimeError; end
   class CategoryModeratorsOnlyError < RuntimeError; end
+  class OpeningPostNotMovableError < RuntimeError; end
+  class MoveToSameThreadError < RuntimeError; end
 
   def self.table_name_prefix = 'forum_'
 

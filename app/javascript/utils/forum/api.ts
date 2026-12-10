@@ -414,6 +414,22 @@ export function unmarkResolution(threadId: number): Promise<ResolutionResult> {
   return write('DELETE', `/threads/${threadId}/resolution`)
 }
 
+// Where a moderator moves a thread's replies: the end of another thread, or a
+// new thread that the first of them starts.
+export interface PostsMove {
+  postIds: number[]
+  to: { threadId: number } | { title: string; categoryId: string }
+}
+
+// The post number is the first moved post's in its new thread, for the browser
+// to visit.
+export function movePosts(
+  threadId: number,
+  move: PostsMove
+): Promise<{ thread: ForumThread; postNumber: number }> {
+  return write('POST', `/threads/${threadId}/move`, move)
+}
+
 // The thread list's search dropdown. Signed-out visitors can use it.
 export function fetchQuickSearch(q: string): Promise<QuickSearchResult> {
   return request('GET', `/search/quick?q=${encodeURIComponent(q)}`)

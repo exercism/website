@@ -62,4 +62,15 @@ class Forum::Post::DeleteTest < ActiveSupport::TestCase
 
     assert_equal 1, thread.reload.posts_count
   end
+
+  test "deleting a post doesn't mean the thread is scored for reputation again, even if it was the answer" do
+    thread = create :forum_thread, reputation_awarded: true
+    create(:forum_post, thread:)
+    reply = create(:forum_post, thread:)
+    thread.update!(resolution_post: reply)
+
+    Forum::Post::Delete.(reply)
+
+    assert thread.reload.reputation_awarded?
+  end
 end

@@ -374,7 +374,137 @@ class Forum::DiscourseImport::RunTest < ActiveSupport::TestCase
     assert_operator create(:forum_thread).id, :>, 5000
   end
 
+  test "gives the scored people reputation for the imported thread, earned on the day of its last post" do
+    insert_discourse!(:users, id: 1, username: "Alice", username_lower: "alice")
+    insert_discourse!(:users, id: 2, username: "Bob", username_lower: "bob")
+    insert_discourse_topic!(id: 104_579, user_id: 1, title: "Loops in Ruby", category_id: 10)
+    insert_discourse!(:posts, id: 2, topic_id: 104_579, post_number: 2, user_id: 2, raw: "Use each.",
+      created_at: Time.utc(2024, 3, 5, 12), updated_at: Time.utc(2024, 3, 5, 12))
+    scores = write_scores!({ topic_id: 104_579, url: "https://forum.exercism.org/t/loops-in-ruby/104579", points: { "Bob" => 5 } })
+
+    stats = run!(reputation_scores_path: scores.path)
+
+    thread = Forum::Thread.find(104_579)
+    token = @bob.reputation_tokens.sole
+    assert_instance_of User::ReputationTokens::ForumHelpToken, token
+    assert_equal thread, token.thread
+    assert_equal :solved, token.level
+    assert_equal 5, token.value
+    assert_equal Date.new(2024, 3, 5), token.earned_on
+    assert_equal @ruby, token.track
+    assert_empty @alice.reputation_tokens
+    assert_equal 1, stats[:reputation_tokens_created]
+  ensure
+    scores&.unlink
+  end
+
+  test "links each token to the imported thread's page on this forum" do
+    insert_discourse!(:users, id: 2, username: "Bob", username_lower: "bob")
+    insert_discourse_topic!(id: 104_579, user_id: 1, title: "Loops in Ruby")
+    scores = write_scores!({ topic_id: 104_579, points: { "Bob" => 1 } })
+
+    run!(reputation_scores_path: scores.path)
+
+    thread = Forum::Thread.find(104_579)
+    url = @bob.reputation_tokens.sole.rendering_data[:internal_url]
+    assert_equal Exercism::Routes.forum_thread_url(thread.slug, thread), url
+    assert_equal "/forum/t/loops-in-ruby/104579", URI(url).path
+  ensure
+    scores&.unlink
+  end
+
+  test "maps each level and finds usernames whatever their case" do
+    carol = create :user
+    link_discourse_user!(3, carol)
+    insert_discourse!(:users, id: 1, username: "Alice", username_lower: "alice")
+    insert_discourse!(:users, id: 2, username: "Bob", username_lower: "bob")
+    insert_discourse!(:users, id: 3, username: "Carol", username_lower: "carol")
+    insert_discourse_topic!(id: 1, user_id: 1)
+    scores = write_scores!({ topic_id: 1, points: { "alice" => 1, "BOB" => 3, "Carol" => 5 } })
+
+    run!(reputation_scores_path: scores.path)
+
+    assert_equal :positive, @alice.reputation_tokens.sole.level
+    assert_equal :significant, @bob.reputation_tokens.sole.level
+    assert_equal :solved, carol.reputation_tokens.sole.level
+  ensure
+    scores&.unlink
+  end
+
+  test "skips and counts people who can't be mapped, and topics that weren't imported" do
+    insert_discourse!(:users, id: 2, username: "Bob", username_lower: "bob")
+    insert_discourse!(:users, id: 99, username: "NoAccount", username_lower: "noaccount")
+    insert_discourse!(:users, id: -1, username: "system", username_lower: "system")
+    insert_discourse_topic!(id: 1, user_id: 1)
+    scores = write_scores!(
+      { topic_id: 1, points: { "Bob" => 3, "NoAccount" => 3, "system" => 1, "nobody" => 5 } },
+      { topic_id: 2, points: { "Bob" => 5 } }
+    )
+
+    stats = run!(reputation_scores_path: scores.path)
+
+    assert_equal 1, User::ReputationToken.count
+    assert_equal :significant, @bob.reputation_tokens.sole.level
+    assert_equal 1, stats[:reputation_tokens_created]
+    assert_equal 3, stats[:reputation_people_not_found]
+    assert_equal 1, stats[:reputation_topics]
+    assert_equal 1, stats[:reputation_topics_not_imported]
+  ensure
+    scores&.unlink
+  end
+
+  test "marks every imported thread as awarded, scored or not, so the hourly job never scores it" do
+    insert_discourse!(:users, id: 2, username: "Bob", username_lower: "bob")
+    insert_discourse_topic!(id: 1, user_id: 1)
+    insert_discourse_topic!(id: 2, user_id: 1)
+    scores = write_scores!({ topic_id: 1, points: { "Bob" => 1 } })
+
+    run!(reputation_scores_path: scores.path)
+
+    assert Forum::Thread.find(1).reputation_awarded?
+    assert Forum::Thread.find(2).reputation_awarded?
+    assert_empty Forum::Thread.awaiting_reputation
+  ensure
+    scores&.unlink
+  end
+
+  test "gives no token twice when it runs again" do
+    insert_discourse!(:users, id: 2, username: "Bob", username_lower: "bob")
+    insert_discourse_topic!(id: 1, user_id: 1)
+    scores = write_scores!({ topic_id: 1, points: { "Bob" => 3 } })
+    run!(reputation_scores_path: scores.path)
+
+    stats = run!(force: true, reputation_scores_path: scores.path)
+
+    assert_equal 1, @bob.reputation_tokens.count
+    assert_equal 3, @bob.reload.reputation
+    assert_equal 0, stats[:reputation_tokens_created]
+    assert_equal 1, stats[:reputation_tokens_existing]
+  ensure
+    scores&.unlink
+  end
+
+  test "stops before importing anything if the scores file has a value that isn't a level" do
+    insert_discourse_topic!(id: 1, user_id: 1)
+    scores = write_scores!({ topic_id: 1, points: { "Bob" => 2 } })
+
+    assert_raises(Forum::DiscourseImport::ReputationScores::InvalidPointsError) do
+      run!(reputation_scores_path: scores.path)
+    end
+
+    assert_equal 0, Forum::Thread.count
+  ensure
+    scores&.unlink
+  end
+
   private
-  def run!(force: false) = Forum::DiscourseImport::Run.(discourse_source, DISCOURSE_UPLOADS, force:,
-    topic_map_path: DISCOURSE_TOPIC_MAP)
+  def run!(force: false, reputation_scores_path: nil) = Forum::DiscourseImport::Run.(discourse_source, DISCOURSE_UPLOADS,
+    force:, topic_map_path: DISCOURSE_TOPIC_MAP, reputation_scores_path:)
+
+  def write_scores!(*rows)
+    file = Tempfile.new(["reputation_scores", ".jsonl"])
+    rows.each { |row| file.puts(row.to_json) }
+    file.close
+    file
+  end
 end

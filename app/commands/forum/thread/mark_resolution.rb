@@ -11,6 +11,6 @@ class Forum::Thread::MarkResolution
     raise Forum::PostNotInThreadError if post.number == 1
     raise Forum::PostDeletedError if post.deleted?
 
-    thread.update!(resolution_post: post, resolution_marked_by: marked_by)
+    thread.update!(resolution_post: post, resolution_marked_by: marked_by, reputation_awarded: false)
   end
 end

@@ -43,4 +43,13 @@ class API::Forum::Tracks::ExercisesControllerTest < API::BaseTestCase
     assert_response :not_found
     assert_equal "track_not_found", response.parsed_body.dig("error", "type")
   end
+
+  test "404s for an inactive track" do
+    setup_user
+    track = create :track, :random_slug, active: false
+
+    get api_forum_track_exercises_path(track.slug), headers: @headers, as: :json
+
+    assert_response :not_found
+  end
 end

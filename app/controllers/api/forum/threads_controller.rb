@@ -101,7 +101,7 @@ class API::Forum::ThreadsController < API::Forum::BaseController
   def find_track(slug)
     return nil if slug.blank?
 
-    ::Track.find_by(slug:) || raise(UnknownKey, :track_not_found)
+    ::Track.active.find_by(slug:) || raise(UnknownKey, :track_not_found)
   end
 
   def find_exercise(track, slug)

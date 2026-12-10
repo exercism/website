@@ -45,6 +45,12 @@ class Forum::ResolveListPathTest < ActiveSupport::TestCase
     end
   end
 
+  test "an inactive track has no list" do
+    inactive = create :track, :random_slug, active: false
+
+    assert_nil Forum::ResolveListPath.(["support", inactive.slug])
+  end
+
   test "an area wins over a track with its slug, and the clash is reported" do
     create :track, slug: "translation"
     Sentry.expects(:capture_message).with(regexp_matches(/translation is also a track's slug/), anything)

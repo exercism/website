@@ -152,6 +152,13 @@ class API::Forum::ThreadsControllerTest < API::BaseTestCase
 
     post api_forum_threads_path, params: {
       category_id: category.id, title: "A thread about Bob", content_markdown: "Hello",
+      track_slug: create(:track, :random_slug, active: false).slug
+    }, headers: @headers, as: :json
+    assert_response :not_found
+    assert_equal "track_not_found", response.parsed_body.dig("error", "type")
+
+    post api_forum_threads_path, params: {
+      category_id: category.id, title: "A thread about Bob", content_markdown: "Hello",
       track_slug: create(:track, :random_slug).slug, exercise_slug: "nope"
     }, headers: @headers, as: :json
     assert_response :not_found

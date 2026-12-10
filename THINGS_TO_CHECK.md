@@ -189,3 +189,8 @@ The forum's PRs are merged into this branch. Each one adds what needs checking b
 - While choosing, a deleted reply and a flagged reply should have no "Move this post" checkbox, and the opening post should say it can't move.
 - Check both threads in the thread list (`components/forum/threads/ThreadRow.tsx`): the counts and last poster should match what the threads show.
 - On a German thread (`/de/forum/t/...`), move a reply to a new thread and then another to an existing thread. The browser should open each destination with `/de` still in the URL (`components/forum/thread/MovePostsModal.tsx`).
+
+## Pinned threads and the moderators' switches
+
+- Pin an old thread in a category. On that category's list (`pages/Forum/Threads/Index.tsx`, `components/forum/threads/ThreadRow.tsx`) it should be at the top, with its pin. On All threads it should sit where its last activity puts it, still with its pin.
+- As a moderator on a thread, press the Closed and Pinned switches in the moderators' box (`components/forum/thread/ModeratorControls.tsx`). Only the pressed switch should change. The category, track and exercise dropdowns should stay as they are, with no greying or flicker.

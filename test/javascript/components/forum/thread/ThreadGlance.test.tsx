@@ -322,6 +322,29 @@ describe('ThreadGlance', () => {
       )
     })
 
+    it('disables only the switch that is saving', async () => {
+      let finish: (value: { thread: ForumThread }) => void = () => {}
+      ;(updateThreadKeys as jest.Mock).mockReturnValue(
+        new Promise((resolve) => (finish = resolve))
+      )
+      renderModerator(thread({ isPinned: false }))
+
+      fireEvent.click(screen.getByRole('switch', { name: 'Pinned' }))
+
+      expect(screen.getByRole('switch', { name: 'Pinned' })).toBeDisabled()
+      expect(screen.getByRole('switch', { name: 'Closed' })).toBeEnabled()
+      for (const name of ['Category', 'Track', 'Exercise']) {
+        expect(
+          within(screen.getByRole('group', { name })).getByRole('button')
+        ).toBeEnabled()
+      }
+
+      finish({ thread: thread({ isPinned: true }) })
+      await waitFor(() =>
+        expect(screen.getByRole('switch', { name: 'Pinned' })).toBeEnabled()
+      )
+    })
+
     describe('posts that need checking', () => {
       const pagePost = (number: number, state: string | null): ForumPost =>
         ({

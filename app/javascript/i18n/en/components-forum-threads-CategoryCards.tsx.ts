@@ -2,6 +2,7 @@
 export default {
   categories: 'Categories',
   allThreads: 'All threads',
+  chooseCategory: 'Choose a category',
   allThreadsDescription: 'Everything, newest activity first.',
   areaOf: 'Area of {{category}}',
   allAreas: 'All areas',

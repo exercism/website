@@ -1,7 +1,7 @@
 // namespace: components/forum/post/AnswerBox.tsx
 export default {
-  solvedBy: 'Solved by <strong>{{handle}}</strong>',
-  solved: 'Solved',
-  markedAsSolvedBy: 'Marked as solved by {{handle}}',
+  solvedBy: 'Answered by <strong>{{handle}}</strong>',
+  solved: 'Answered',
+  markedAsSolvedBy: 'Marked as answered by {{handle}}',
   goToTheAnswer: 'Go to the answer',
 }

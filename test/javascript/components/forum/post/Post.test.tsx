@@ -185,7 +185,7 @@ describe('Original post of a solved thread', () => {
 
     expect(screen.getByText('kenji').closest('a')).toBeNull()
     expect(
-      screen.getByText('Marked as solved by erikschierboom')
+      screen.getByText('Marked as answered by erikschierboom')
     ).toBeInTheDocument()
     expect(
       screen.getByRole('link', { name: 'Go to the answer' })
@@ -202,7 +202,7 @@ describe('Original post of a solved thread', () => {
       />
     )
 
-    expect(screen.getByText('Solved')).toBeInTheDocument()
+    expect(screen.getByText('Answered')).toBeInTheDocument()
     expect(screen.queryByText('kenji')).toBeNull()
   })
 })

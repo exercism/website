@@ -83,6 +83,29 @@
     background: var(--tone);
 }
 
+/* A category's icon on a tile in its colour, as on its card but smaller. */
+.iconTile {
+    flex-shrink: 0;
+    display: grid;
+    place-items: center;
+    width: 26px;
+    height: 26px;
+    margin-inline-end: 10px;
+    border-radius: 6px;
+    background: color-mix(in srgb, var(--tone) 14%, transparent);
+    color: var(--tone);
+
+    svg {
+        width: 16px;
+        height: 16px;
+    }
+}
+
+.withIcon {
+    display: flex;
+    align-items: center;
+}
+
 .category {
     display: flex;
     align-items: baseline;
@@ -104,6 +127,24 @@
         inset-inline-start: 4px;
         width: 2px;
         background: var(--borderColor7);
+    }
+}
+
+/* Under a category with an icon tile: the text lines up with the category's
+   name, and the line runs down from the middle of its tile. */
+.nested.underIcon {
+    display: flex;
+    align-items: center;
+    padding-inline-start: 36px;
+
+    &::before {
+        inset-inline-start: 12px;
+    }
+
+    /* Smaller than a category's square, as an area is a part of it. */
+    .square {
+        width: 7px;
+        height: 7px;
     }
 }
 

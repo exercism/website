@@ -5,7 +5,7 @@ import { isPlainLeftClick } from '@/utils/forum/plain-click'
 import { newThreadPath, type NewThreadDefaults } from '@/utils/forum/urls'
 import { useAppTranslation } from '@/i18n/useAppTranslation'
 import { preloadMarkdownEditor } from '../composer/MarkdownEditor'
-import { MessagesIcon } from '../icons'
+import { MessagesIcon, PencilIcon } from '../icons'
 import styles from './NewThreadLink.module.css'
 
 /**
@@ -35,6 +35,8 @@ export function NewThreadLink(defaults: NewThreadDefaults) {
       onFocus={viewer?.isOnboarded ? preloadMarkdownEditor : undefined}
     >
       <MessagesIcon className={styles.icon} />
+      {/* A phone shows only a pencil (see the styles). */}
+      <PencilIcon className={styles.pencil} />
       {t('startNewThread')}
     </a>
   )

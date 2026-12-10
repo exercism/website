@@ -22,11 +22,11 @@ export default {
       text: 'Try another choice in Filter, or another tab or category.',
     },
     solved: {
-      title: 'No solved threads here',
+      title: 'No answered threads here',
       text: 'Try another choice in Filter, or another tab or category.',
     },
     unsolved: {
-      title: 'No unsolved threads here',
+      title: 'No unanswered threads here',
       text: 'Try another choice in Filter, or another tab or category.',
     },
     unread: {

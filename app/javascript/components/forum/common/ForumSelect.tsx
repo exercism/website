@@ -1,7 +1,12 @@
 import React from 'react'
 import { SingleSelect } from '@/components/common/SingleSelect'
 import type { ForumCategory } from '@/components/forum/types'
-import { categoryToneClass } from '../categories/category-tone'
+import { CategoryIcon } from '../categories/CategoryIcon'
+import {
+  categoryToneClass,
+  toneClass,
+  type CategoryKind,
+} from '../categories/category-tone'
 import fields from './Fields.module.css'
 
 export interface SelectChoice<V> {
@@ -13,6 +18,9 @@ export interface SelectChoice<V> {
   selectedLabel?: string
   // Sets the colour of a category's square. Other choices have no square.
   toneClass?: string
+  // A category's icon on a tile in its colour, as on its card, in place of
+  // the square. "all" is All threads.
+  kind?: CategoryKind | 'all'
 }
 
 interface ForumSelectProps<V> {
@@ -55,8 +63,12 @@ export function ForumSelect<V>({
 function Selected<V>({ option }: { option: SelectChoice<V> }) {
   return (
     <>
-      {option.toneClass && (
-        <span className={`${fields.square} ${option.toneClass}`} />
+      {option.kind ? (
+        <IconTile kind={option.kind} />
+      ) : (
+        option.toneClass && (
+          <span className={`${fields.square} ${option.toneClass}`} />
+        )
       )}
       <div className="track-title">{option.selectedLabel ?? option.label}</div>
     </>
@@ -64,17 +76,39 @@ function Selected<V>({ option }: { option: SelectChoice<V> }) {
 }
 
 function Option<V>({ option }: { option: SelectChoice<V> }) {
+  if (option.kind && !option.nested) {
+    return (
+      <div className={`title ${fields.withIcon}`}>
+        <IconTile kind={option.kind} />
+        {option.label}
+      </div>
+    )
+  }
+
   return (
     <div
       className={`title ${option.nested ? fields.nested : ''} ${
-        option.toneClass && !option.nested ? fields.category : ''
-      }`}
+        option.nested && option.kind ? fields.underIcon : ''
+      } ${option.toneClass && !option.nested ? fields.category : ''}`}
     >
-      {option.toneClass && !option.nested && (
+      {/* A category's square, or an area's under a category's icon. */}
+      {option.toneClass && (!option.nested || option.kind) && (
         <span className={`${fields.square} ${option.toneClass}`} />
       )}
       {option.label}
     </div>
+  )
+}
+
+// A category's icon on a small tile in its colour.
+function IconTile({ kind }: { kind: CategoryKind | 'all' }) {
+  return (
+    <span
+      className={`${fields.iconTile} ${toneClass(kind)}`}
+      aria-hidden="true"
+    >
+      <CategoryIcon kind={kind} />
+    </span>
   )
 }
 

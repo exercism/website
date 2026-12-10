@@ -6,6 +6,6 @@
 # Forum::Thread::ParseSearchQuery).
 class Forum::SearchController < Forum::BaseController
   def index
-    render inertia_page: Inertia::Forum::Search.new(current_user, query: params[:q].to_s.strip, page: params[:page])
+    render inertia_page: Inertia::Forum::Search.new(current_user, query: string_param(:q).to_s.strip, page: number_param(:page))
   end
 end

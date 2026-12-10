@@ -4,6 +4,8 @@
 # from a post's edit history, the view beacon, the quick search, the list of
 # tracks and a track's exercises.
 class API::Forum::BaseController < API::BaseController
+  include ScalarParams
+
   prepend_before_action :disable_caching!
 
   # full_messages are whole sentences in the user's locale, such as "Your post

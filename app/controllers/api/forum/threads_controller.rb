@@ -27,7 +27,7 @@ class API::Forum::ThreadsController < API::Forum::BaseController
   # the automation to read a whole thread. Posts are in the same shape as the
   # posts feed, so each one has its thread too.
   def show
-    posts = ::Forum::Post::RetrieveForThread.(@thread, user: current_user, page: params[:page], per: per_page)
+    posts = ::Forum::Post::RetrieveForThread.(@thread, user: current_user, page: number_param(:page), per: per_page)
 
     render json: {
       thread: ::Forum::SerializeThread.(@thread),
@@ -42,7 +42,7 @@ class API::Forum::ThreadsController < API::Forum::BaseController
 
     track = find_track(params[:track_slug])
     thread = ::Forum::Thread::Create.(
-      current_user, category, params[:title], params[:content_markdown],
+      current_user, category, string_param(:title), string_param(:content_markdown),
       track:, exercise: find_exercise(track, params[:exercise_slug])
     )
 
@@ -74,7 +74,7 @@ class API::Forum::ThreadsController < API::Forum::BaseController
   end
 
   private
-  def per_page = (params[:per_page].presence || MAX_PER_PAGE).to_i.clamp(1, MAX_PER_PAGE)
+  def per_page = (number_param(:per_page) || MAX_PER_PAGE).clamp(1, MAX_PER_PAGE)
 
   def changes
     {}.tap do |changes|

@@ -17,19 +17,19 @@ class API::Forum::PostsController < API::Forum::BaseController
     return render_400(:forum_invalid_time) if params[:edited_since].present? && edited_since.nil?
 
     feed = ->(since, limit) { ::Forum::Post::RetrieveFeed.(current_user, since:, edited_since:, limit:) }
-    posts = feed.(params[:since], params[:limit] || ::Forum::Post::RetrieveFeed::MAX_LIMIT).to_a
+    posts = feed.(since, number_param(:limit) || ::Forum::Post::RetrieveFeed::MAX_LIMIT).to_a
     last_id = posts.last&.id
 
     render json: {
       posts: ::Forum::SerializeFeedPosts.(posts, current_user),
-      meta: { next_since: last_id || params[:since]&.to_i, has_more: last_id.present? && feed.(last_id, 1).exists? }
+      meta: { next_since: last_id || since, has_more: last_id.present? && feed.(last_id, 1).exists? }
     }
   end
 
   def update
     return render_403(:forum_post_not_editable) unless @post.editable_by?(current_user)
 
-    post = ::Forum::Post::Update.(@post, current_user, params[:content_markdown])
+    post = ::Forum::Post::Update.(@post, current_user, string_param(:content_markdown))
     # The thread comes back too, because the post may be its answer, which the
     # thread's answer box quotes.
     render json: { post: ::Forum::SerializePost.(post, current_user), thread: ::Forum::SerializeThread.(post.thread.reload) }
@@ -56,6 +56,7 @@ class API::Forum::PostsController < API::Forum::BaseController
 
   private
   def serialized_thread = ::Forum::SerializeThread.(@post.thread.reload)
+  def since = number_param(:since, min: 0, max: MAX_BIGINT)
 
   def parse_time(string)
     Time.iso8601(string.to_s) if string.present?

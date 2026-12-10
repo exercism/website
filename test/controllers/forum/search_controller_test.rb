@@ -19,7 +19,7 @@ class Forum::SearchControllerTest < ActionDispatch::IntegrationTest
     thread = create :forum_thread, title: "Hello forum"
     create(:forum_post, thread:)
     Forum::Thread::Search.expects(:call).
-      with("hello track:ruby", user: nil, page: "2").
+      with("hello track:ruby", user: nil, page: 2).
       returns(Forum::Thread.where(id: thread.id).page(1))
 
     get forum_search_path(q: " hello track:ruby ", page: 2)

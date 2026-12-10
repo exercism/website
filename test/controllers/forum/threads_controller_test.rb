@@ -287,7 +287,7 @@ class Forum::ThreadsControllerTest < ActionDispatch::IntegrationTest
 
   test "the list orders by top and pages" do
     Forum::Thread::Retrieve.expects(:call).
-      with(category: nil, track: nil, exercise: nil, order: :top, page: "2", user: nil, mine: [], status: nil, filter: nil).
+      with(category: nil, track: nil, exercise: nil, order: :top, page: 2, user: nil, mine: [], status: nil, filter: nil).
       returns(Forum::Thread.page(2))
 
     get forum_root_path(order: "top", page: 2)

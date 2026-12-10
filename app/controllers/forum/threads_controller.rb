@@ -16,14 +16,14 @@ class Forum::ThreadsController < Forum::BaseController
     render inertia_page: Inertia::Forum::Threads.new(
       current_user,
       category: @category, track: @track, exercise: @exercise,
-      order: params[:order] == "top" ? :top : :latest, page: params[:page],
+      order: params[:order] == "top" ? :top : :latest, page: number_param(:page),
       mine:, status:, filter:
     )
   end
 
   def show
     render inertia_page: Inertia::Forum::Thread.new(
-      current_user, @thread, page: params[:page], post_number: params[:post_number]
+      current_user, @thread, page: number_param(:page), post_number: number_param(:post_number)
     )
   end
 
@@ -32,9 +32,9 @@ class Forum::ThreadsController < Forum::BaseController
   def new
     render inertia_page: Inertia::Forum::NewThread.new(
       current_user,
-      category_id: params[:category].presence,
-      track_slug: params[:track].presence,
-      exercise_slug: params[:exercise].presence
+      category_id: string_param(:category).presence,
+      track_slug: string_param(:track).presence,
+      exercise_slug: string_param(:exercise).presence
     )
   end
 
@@ -51,10 +51,10 @@ class Forum::ThreadsController < Forum::BaseController
   end
 
   memoize
-  def mine = params[:mine].to_s.split(",").uniq & Forum::Thread::Filter::MINE
+  def mine = string_param(:mine).to_s.split(",").uniq & Forum::Thread::Filter::MINE
 
-  def status = params[:status].presence_in(Forum::Thread::Filter::STATUSES)
-  def filter = params[:filter].presence_in(Forum::Thread::Filter::PERSONAL_FILTERS)
+  def status = string_param(:status).presence_in(Forum::Thread::Filter::STATUSES)
+  def filter = string_param(:filter).presence_in(Forum::Thread::Filter::PERSONAL_FILTERS)
   def personal_list? = filter.present? || mine.any?
 
   # The slug is only there for people. Old and mistyped ones go to the real one.

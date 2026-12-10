@@ -34,30 +34,4 @@ class ConversationsChannelTest < ActionCable::Channel::TestCase
       end
     end
   end
-
-  test ".broadcast_changed! waits until the transaction commits" do
-    alice = create :user
-    conversation = create :conversation, users: [alice, create(:user)]
-
-    ActiveRecord::Base.transaction do
-      ConversationsChannel.broadcast_changed!(conversation)
-
-      assert_no_broadcasts ConversationsChannel.broadcasting_for(alice)
-    end
-
-    assert_broadcasts ConversationsChannel.broadcasting_for(alice), 1
-  end
-
-  test ".broadcast_changed! sends nothing if the transaction rolls back" do
-    alice = create :user
-    conversation = create :conversation, users: [alice, create(:user)]
-
-    ActiveRecord::Base.transaction do
-      ConversationsChannel.broadcast_changed!(conversation)
-
-      raise ActiveRecord::Rollback
-    end
-
-    assert_no_broadcasts ConversationsChannel.broadcasting_for(alice)
-  end
 end

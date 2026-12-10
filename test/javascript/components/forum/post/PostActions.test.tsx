@@ -145,11 +145,11 @@ describe('PostActions', () => {
     expect(flagButton()).toBeNull()
   })
 
-  it('has a Flag button for a signed-out visitor', () => {
+  it('has no Flag button for a signed-out visitor', () => {
     mockUseViewer.mockReturnValue(null)
     render(<PostActions post={post} thread={thread} viewerState={null} />)
 
-    expect(flagButton()).toHaveTextContent('Flag')
+    expect(flagButton()).toBeNull()
   })
 
   it('marks a post as the answer and updates the page', async () => {
@@ -224,13 +224,12 @@ describe('PostActions', () => {
   it("leaves out what a visitor can't do", () => {
     render(<PostActions post={post} thread={thread} viewerState={null} />)
 
-    // The flag takes a visitor to sign in.
     expect(
       screen.getAllByRole('button').filter((button) => !button.dataset.testid)
     ).toEqual([
       screen.getByRole('button', { name: 'Copy a link to this post' }),
     ])
-    expect(screen.getByRole('link', { name: 'Reply' })).toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: 'Reply' })).toBeNull()
   })
 
   it('copies a link to the post and says so', async () => {

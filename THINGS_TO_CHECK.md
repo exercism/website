@@ -353,3 +353,9 @@ The forum's PRs are merged into this branch. Each one adds what needs checking b
 ## Code block height
 
 - Open a thread with a very long code block, such as http://local.exercism.io:3020/forum/t/107252 in the local import database. The block (`components/forum/post/MarkdownContent.module.css`) should stop at 80% of the window height and scroll up and down inside itself, with the language header and Copy button staying at the top. A long line still scrolls sideways. Short blocks keep their natural height. Check the same in a private message (`components/conversations/MessageItem.tsx`) and in the composer preview (`components/forum/composer/MarkdownPreview.tsx`).
+
+## Signed-out visitors on a thread
+
+- Signed out, open a thread (`pages/Forum/Threads/Show.tsx`). Each post's actions (`components/forum/post/PostActions.tsx`) show Copy link and, if the post has likes, the heart with its count as plain text (`components/forum/post/LikeButton.tsx`), with no hover or click. A post with no likes shows no heart. There is no Flag or Reply on any post, and selecting text shows no Quote (`components/forum/thread/QuoteSelection.tsx`).
+- At the bottom, "Reply to this thread" (`components/forum/thread/ThreadView.tsx`) is still there in an open thread and takes you to sign in, then back to the reply page. A locked thread shows no button.
+- Signed in, check Flag, Reply, Like and Quote work as before.

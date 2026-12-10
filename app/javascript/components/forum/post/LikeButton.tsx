@@ -4,13 +4,12 @@ import { useForumWrite } from '@/hooks/forum/use-forum-write'
 import { useThreadPageUpdates } from '@/hooks/forum/thread-page-updates'
 import { useViewer } from '@/hooks/forum/use-viewer'
 import { likePost, unlikePost } from '@/utils/forum/api'
-import { goToSignIn } from '@/utils/forum/sign-in'
 import { useAppTranslation } from '@/i18n/useAppTranslation'
 import { HeartIcon } from '../icons'
 import styles from './PostActions.module.css'
 
 // The server refuses likes on your own posts, and on every post in a deleted
-// thread (countOnly), so those show only the count.
+// thread (countOnly), so those show only the count. So do signed-out visitors.
 export function LikeButton({
   post,
   isLiked,
@@ -36,10 +35,16 @@ export function LikeButton({
     setCount(post.likesCount)
   }, [isLiked, post.likesCount])
 
+  // A signed-out visitor can't like, so they see the count only, and nothing
+  // when there are no likes.
+  if (!viewer && count === 0) {
+    return null
+  }
+
   if (
     countOnly ||
-    (viewer &&
-      post.author?.handle.toLowerCase() === viewer.handle.toLowerCase())
+    !viewer ||
+    post.author?.handle.toLowerCase() === viewer.handle.toLowerCase()
   ) {
     return (
       <span className={styles.likeCount} aria-label={t('likes', { count })}>
@@ -57,10 +62,6 @@ export function LikeButton({
   }
 
   const toggleLike = async () => {
-    if (!viewer) {
-      goToSignIn()
-      return
-    }
     await run(async () => {
       setJustLiked(!liked)
       show(!liked, count + (liked ? -1 : 1))

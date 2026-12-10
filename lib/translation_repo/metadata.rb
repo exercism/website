@@ -16,6 +16,16 @@ module TranslationRepo
       catalogs[key] = read_metadata(locale, repo_name)
     end
 
+    # Downcased, so searches can match them without rescanning the catalog.
+    # Example: { "prime-factors" => "prímtényezők" }
+    def exercise_names(locale, repo_name)
+      catalogs = metadata_catalogs
+      key = [locale.to_sym, repo_name.to_s, :exercise_names]
+      return catalogs[key] if catalogs.key?(key)
+
+      catalogs[key] = read_exercise_names(locale, repo_name)
+    end
+
     def metadata_text(locale, repo_name, unit_id)
       text = metadata(locale, repo_name)[unit_id.to_s]
       text if text.is_a?(String) && text.present?
@@ -33,6 +43,14 @@ module TranslationRepo
       version = self.version
       @metadata_catalogs = [version, {}] unless @metadata_catalogs && @metadata_catalogs.first == version
       @metadata_catalogs.last
+    end
+
+    def read_exercise_names(locale, repo_name)
+      metadata(locale, repo_name).each_with_object({}) do |(unit_id, text), names|
+        next unless unit_id.start_with?("exercise:") && unit_id.end_with?(":name") && text.is_a?(String)
+
+        names[unit_id.delete_prefix("exercise:").delete_suffix(":name")] = text.downcase
+      end
     end
 
     def read_metadata(locale, repo_name)

@@ -46,12 +46,9 @@ class Solution::SearchUserSolutions
     return if criteria.blank?
 
     @solutions = @solutions.joins(exercise: :track)
-    criteria.strip.split(" ").each do |crit|
-      @solutions = @solutions.where(
-        "exercises.title ILIKE ? OR tracks.title ILIKE ?",
-        "%#{crit}%",
-        "%#{crit}%"
-      )
+    criteria.strip.split(" ").each do |word|
+      @solutions = @solutions.where(exercise_id: Exercise::RetrieveByTitle.(word, solved_tracks)).
+        or(@solutions.where("tracks.title ILIKE ?", "%#{word}%"))
     end
   end
 
@@ -114,4 +111,7 @@ class Solution::SearchUserSolutions
       @solutions = @solutions.order(num_stars: :desc, id: :desc)
     end
   end
+
+  memoize
+  def solved_tracks = Track.where(id: Exercise.where(id: user.solutions.select(:exercise_id)).select(:track_id)).to_a
 end

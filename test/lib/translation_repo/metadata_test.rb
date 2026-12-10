@@ -48,6 +48,27 @@ class TranslationRepo::MetadataTest < ActiveSupport::TestCase
     end
   end
 
+  test "exercise_names lists the downcased exercise names, memoised per version" do
+    with_published_translations({}) do
+      publish_translated_metadata!(:hu, "ruby", {
+        "track:blurb" => "Egy dinamikus nyelv",
+        "exercise:prime-factors:name" => "Prímtényezők",
+        "exercise:prime-factors:blurb" => "Bontsd prímtényezőkre",
+        "concept:strings:name" => "Szövegek"
+      })
+
+      assert_equal({ "prime-factors" => "prímtényezők" }, TranslationRepo.exercise_names(:hu, "ruby"))
+      assert_empty TranslationRepo.exercise_names(:en, "ruby")
+      assert_empty TranslationRepo.exercise_names(:hu, "python")
+
+      File.write(TranslationRepo.metadata_path(:hu, "ruby"), { "exercise:leap:name" => "Szökőév" }.to_json)
+      assert_equal({ "prime-factors" => "prímtényezők" }, TranslationRepo.exercise_names(:hu, "ruby"))
+
+      commit_translations!
+      assert_equal({ "leap" => "szökőév" }, TranslationRepo.exercise_names(:hu, "ruby"))
+    end
+  end
+
   test "an unparseable metadata catalog is reported and read as empty" do
     with_published_translations({}) do
       write_translation!(TranslationRepo.metadata_path(:hu, "ruby"), "{ nope")

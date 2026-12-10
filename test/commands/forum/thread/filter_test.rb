@@ -89,6 +89,15 @@ class Forum::Thread::FilterTest < ActiveSupport::TestCase
     assert_threads([thread], user: moderator, filter: "unread")
   end
 
+  test "keeps a thread in a moderator's unread list after its last post is deleted, as its number isn't given out again" do
+    moderator = create :user, roles: [:moderator]
+    thread = thread_in(@support)
+    create(:forum_post, thread:, number: 2, deleted_at: Time.current)
+    create(:forum_thread_reading, thread:, user: moderator, last_read_post_number: 1)
+
+    assert_threads([thread], user: moderator, filter: "unread")
+  end
+
   test "lists recent threads the user hasn't opened as new" do
     user = create :user
     fresh = thread_in(@support)

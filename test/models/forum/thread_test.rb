@@ -103,16 +103,21 @@ class Forum::ThreadTest < ActiveSupport::TestCase
     assert_equal [thread], Forum::Thread.visible_to(thread.user).to_a
   end
 
-  test "a thread with a flagged opening post can be opened, but is in nobody's lists but its author's and moderators'" do
+  test "a thread held only by a flagged opening post is hidden from everyone but its author and moderators" do
     thread = create :forum_thread
     create :forum_post, thread:, user: thread.user, moderation_status: :flagged
     viewer = create :user
+    moderator = create :user, roles: [:moderator]
 
-    assert thread.reload.visible_to?(viewer)
+    refute thread.reload.visible_to?(viewer)
+    refute thread.visible_to?(nil)
+    assert thread.visible_to?(thread.user)
+    assert thread.visible_to?(moderator)
+    assert_empty Forum::Thread.visible_to(viewer)
     assert_empty Forum::Thread.listed_for(viewer)
     assert_empty Forum::Thread.listed
     assert_equal [thread], Forum::Thread.listed_for(thread.user).to_a
-    assert_equal [thread], Forum::Thread.listed_for(create(:user, roles: [:moderator])).to_a
+    assert_equal [thread], Forum::Thread.listed_for(moderator).to_a
   end
 
   test "a disabled author's threads are hidden from everyone but moderators" do

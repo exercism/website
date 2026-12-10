@@ -27,6 +27,8 @@ class Forum::Thread::UpdateVisibilityTest < ActiveSupport::TestCase
     end
   end
 
+  # Anyone who can open a thread has it in their lists, so both match the old
+  # rule's lists.
   test "the lists and who can open a thread are the same as with the rule the flag replaced" do
     create :user, :system
     threads = build_every_case
@@ -36,11 +38,11 @@ class Forum::Thread::UpdateVisibilityTest < ActiveSupport::TestCase
     author = threads.first.user
 
     [nil, member, author, moderator].each do |viewer|
-      assert_equal OldRule.listed_for(viewer).ids.sort, Forum::Thread.listed_for(viewer).ids.sort
-      assert_equal OldRule.visible_to(viewer).ids.sort, Forum::Thread.visible_to(viewer).ids.sort
-      open = OldRule.visible_to(viewer).ids
+      listed = OldRule.listed_for(viewer).ids
+      assert_equal listed.sort, Forum::Thread.listed_for(viewer).ids.sort
+      assert_equal listed.sort, Forum::Thread.visible_to(viewer).ids.sort
       threads.each do |thread|
-        assert_equal open.include?(thread.id), Forum::Thread.find(thread.id).visible_to?(viewer)
+        assert_equal listed.include?(thread.id), Forum::Thread.find(thread.id).visible_to?(viewer)
       end
     end
     assert_equal OldRule.listed.ids.sort, Forum::Thread.listed.ids.sort

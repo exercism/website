@@ -31,23 +31,17 @@ class Forum::Thread < ApplicationRecord
   has_many :watches, class_name: "Forum::ThreadWatch", dependent: :delete_all
   has_many :anonymous_views, class_name: "Forum::ThreadAnonymousView", dependent: :delete_all
 
-  # What the user can open: the threads in the categories they can see. Others
-  # can't open a thread that is out of lists (see Forum::Thread::UpdateVisibility),
-  # unless the only thing holding it is a flagged opening post, which they see
-  # as being checked. Moderators see every thread, and authors their own.
+  # What the user can open, and the threads in their lists, searches and counts:
+  # the threads in the categories they can see. Others can't open a thread that
+  # is out of lists (see Forum::Thread::UpdateVisibility). Moderators see every
+  # thread, and authors their own.
   scope :visible_to, lambda { |user|
-    threads = where(category: Forum::Category.visible_to(user))
-    next threads if Forum.moderator?(user)
-
-    threads.where(*Forum::Thread.or_own_sql(openable_sql, user))
-  }
-  # The threads in this person's lists, searches and counts.
-  scope :listed_for, lambda { |user|
     threads = where(category: Forum::Category.visible_to(user))
     next threads if Forum.moderator?(user)
 
     threads.where(*Forum::Thread.or_own_sql("forum_threads.visible", user))
   }
+  scope :listed_for, ->(user) { visible_to(user) }
   # The threads in everyone's lists, for the counts that are the same for everyone.
   scope :listed, -> { where(visible: true) }
   scope :started_or_replied_to_by, lambda { |user|
@@ -67,21 +61,6 @@ class Forum::Thread < ApplicationRecord
   scope :not_queued_for_reputation, lambda {
     where("forum_threads.reputation_queued_at IS NULL OR forum_threads.reputation_queued_at < ?", REPUTATION_REQUEUE_AFTER.ago)
   }
-
-  # The SQL for a thread that others can open. A thread out of lists has no
-  # reply from anyone else that others see, so only its opening post and its
-  # author can be holding it. If its author isn't held, its opening post is
-  # flagged, and others see that post as being checked.
-  def self.openable_sql
-    sanitize_sql_array([<<~SQL.squish, Forum::Post.moderation_statuses[:flagged]])
-      forum_threads.visible OR forum_threads.id IN (
-        SELECT flagged_posts.thread_id FROM forum_posts flagged_posts
-        INNER JOIN forum_threads flagged_threads ON flagged_threads.id = flagged_posts.thread_id
-        WHERE flagged_posts.number = 1 AND flagged_posts.moderation_status = ?
-          AND NOT #{held_by_author_sql('flagged_threads')}
-      )
-    SQL
-  end
 
   # The SQL for a thread held back by its author, as held_by_author? decides,
   # where `threads` names the thread in the query.
@@ -112,19 +91,12 @@ class Forum::Thread < ApplicationRecord
   # last one they read. Members compare the reading with the last post everyone
   # sees, so a reply waiting for Jev doesn't leave a thread unread. Their own
   # hidden replies don't count, as writing a post moves its author's reading to
-  # it (Forum::Post::Create). Moderators also see replies waiting for Jev and
-  # disabled authors' replies, so for them this looks for a post.
+  # it (Forum::Post::Create). Moderators see every post, so they compare it with
+  # the last number given out. Deleting the last post leaves that number unused,
+  # so the thread then stays unread for moderators with nothing new to read.
   def self.unread_sql(user)
-    return "forum_threads.last_visible_post_number > forum_thread_readings.last_read_post_number" unless Forum.moderator?(user)
-
-    <<~SQL.squish
-      EXISTS (
-        SELECT 1 FROM forum_posts
-        WHERE forum_posts.thread_id = forum_threads.id
-          AND forum_posts.deleted_at IS NULL
-          AND forum_posts.number > forum_thread_readings.last_read_post_number
-      )
-    SQL
+    column = Forum.moderator?(user) ? "last_post_number" : "last_visible_post_number"
+    "forum_threads.#{column} > forum_thread_readings.last_read_post_number"
   end
 
   validates :category, presence: true
@@ -157,13 +129,11 @@ class Forum::Thread < ApplicationRecord
   def locked? = locked_at.present?
 
   # A thread out of lists is a 404 for everyone but its author and moderators,
-  # unless only a flagged opening post holds it (see Forum::Thread.openable_sql,
-  # which this matches).
+  # as Forum::Thread.visible_to decides.
   def visible_to?(user)
     return false unless category.visible_to?(user)
-    return true if Forum.moderator?(user) || user&.id == user_id
 
-    visible? || (first_post_status.present? && first_post_status.moderation_flagged? && !held_by_author?)
+    visible? || Forum.moderator?(user) || user&.id == user_id
   end
 
   # Others see the opening post as being checked, or as deleted for a disabled

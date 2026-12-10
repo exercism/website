@@ -13,19 +13,24 @@ class Forum::Thread::RetrievePostNumbersToCheck
 
   private
   # A post waiting for Jev isn't a moderator's decision yet.
+  # Joining users would make Postgres hash the whole users table, so each
+  # condition on the author looks up the few users with that status instead
+  # (index_users_on_moderation_status).
   def posts
-    thread.posts.not_deleted.joins(:user).
+    thread.posts.not_deleted.
       where.not(moderation_status: Forum::Post::AWAITING_CHECK_STATUSES)
   end
 
   def flagged = posts.where(moderation_status: :flagged)
 
-  def by_author_in_purgatory = posts.where(users: { moderation_status: :purgatory })
+  def by_author_in_purgatory = posts.where(user_id: authors(:purgatory))
 
   # While a post's author is disabled, the post shows as deleted, and its items
   # wait outside the queue.
   def reported
-    posts.where.not(users: { moderation_status: :disabled }).
+    posts.where.not(user_id: authors(:disabled)).
       where(id: ModerationItem.open_items.where(subject_type: Forum::Post.name).select(:subject_id))
   end
+
+  def authors(moderation_status) = User.where(moderation_status:).select(:id)
 end

@@ -23,6 +23,11 @@ env:
   ecr_repository_nginx: "webserver-nginx"
   dockerfile_nginx: "docker/nginx.Dockerfile"
 
+  # The AnyCable Pro image isn't built here. Each version is copied by hand
+  # from AnyCable's registry into this ECR repository, tagged with its version.
+  ecr_repository_anycable_go_pro: "anycable-go-pro"
+  anycable_go_pro_version: "1.6.22"
+
   ecr_repository_anycable_go: "anycable-go"
   dockerfile_anycable_go: "docker/anycable-go.Dockerfile"
 
@@ -285,7 +290,7 @@ jobs:
         with:
           task-definition: ${{ steps.update_definition_for_anycable_ruby.outputs.task-definition }}
           container-name: anycable_go
-          image: "${{ steps.login_to_ecr.outputs.registry}}/anycable-go-pro:latest"
+          image: "${{ steps.login_to_ecr.outputs.registry }}/${{ env.ecr_repository_anycable_go_pro }}:${{ env.anycable_go_pro_version }}"
 
       - name: Update anycable | nginx container
         id: update_definition_for_anycable_nginx

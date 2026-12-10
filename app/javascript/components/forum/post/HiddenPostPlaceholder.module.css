@@ -10,13 +10,34 @@
     }
 }
 
-/* An empty space where the avatar would be. */
+/* A grey circle with an icon where the avatar would be. */
 .avatar {
-    display: block;
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: var(--backgroundColorD);
+    color: var(--textColor6);
+
+    svg {
+        width: 18px;
+        height: 18px;
+    }
+
+    @media (min-width: 720px) {
+        width: 44px;
+        height: 44px;
+
+        svg {
+            width: 20px;
+            height: 20px;
+        }
+    }
 }
 
 .placeholderText {
-    font-size: 14px;
-    font-style: italic;
+    align-self: center;
+    font-size: 15px;
     color: var(--textColor6);
 }

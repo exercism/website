@@ -16,8 +16,14 @@ import theme from './ForumTheme.module.css'
 const TOAST_OPTIONS = {
   duration: 4000,
   className: styles.toast,
-  success: { iconTheme: { primary: 'var(--successColor)', secondary: '#fff' } },
-  error: { iconTheme: { primary: 'var(--forum-red)', secondary: '#fff' } },
+  success: {
+    className: `${styles.toast} ${styles.toastSuccess}`,
+    iconTheme: { primary: 'var(--successColor)', secondary: '#fff' },
+  },
+  error: {
+    className: `${styles.toast} ${styles.toastError}`,
+    iconTheme: { primary: 'var(--forum-red)', secondary: '#fff' },
+  },
 }
 
 // Every forum page sets `layout = ForumLayout`. Inertia keeps it mounted
@@ -55,7 +61,11 @@ export function ForumLayout({ children }: { children: ReactNode }) {
       <div className={`lg-container ${styles.main}`}>{children}</div>
       <ReplyDock />
       <NewThreadModal />
-      <Toaster position="top-center" toastOptions={TOAST_OPTIONS} />
+      <Toaster
+        position="top-center"
+        containerClassName={styles.toaster}
+        toastOptions={TOAST_OPTIONS}
+      />
     </div>
   )
 }

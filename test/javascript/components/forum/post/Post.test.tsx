@@ -243,7 +243,9 @@ describe('A post being checked', () => {
       />
     )
 
-    expect(container).toHaveTextContent(/^This is a post being checked$/)
+    expect(container).toHaveTextContent(
+      /^This post has been hidden while it gets checked by moderators\.$/
+    )
     expect(container.querySelector('#post-2')).not.toBeNull()
     expect(container.querySelector('img')).toBeNull()
   })
@@ -290,7 +292,9 @@ describe('A post that others do not see as normal', () => {
     )
 
     expect(
-      screen.getByText('This post is being checked by moderators')
+      screen.getByText(
+        'Only you and the moderators can see this post until it has been checked.'
+      )
     ).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Delete' })).toBeNull()
   })
@@ -397,7 +401,9 @@ describe('A post that others do not see as normal', () => {
     )
 
     expect(
-      screen.getByText('This post is being checked by moderators')
+      screen.getByText(
+        'Only you and the moderators can see this post until it has been checked.'
+      )
     ).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Approve' })).toBeNull()
   })

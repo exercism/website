@@ -10,10 +10,8 @@ export default {
   },
   post: {
     title: 'Delete this post?',
-    description: 'It will show as deleted by its author.',
+    description:
+      'This will remove the post from the thread. It cannot be undone.',
     button: 'Delete post',
-    deleted: 'You deleted this post.',
-    undo: 'Undo',
-    restoreFailed: "We couldn't restore your post. Please try again.",
   },
 }

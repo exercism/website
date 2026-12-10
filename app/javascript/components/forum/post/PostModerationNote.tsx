@@ -48,6 +48,11 @@ export function PostModerationNote({
   const canDecide = reviewItemId !== null || decidesOnAuthor
   // A post others can't see, or that a moderator has to decide on, is amber,
   // for its author and for moderators. Anything else gets a calm purple note.
+  // Flagged, or by an author whose posts are all being checked. Others see it
+  // as being checked.
+  const isFlagged = ['flagged', 'author_in_purgatory'].includes(
+    moderation.state
+  )
   const needsAction = ['flagged', 'author_in_purgatory', 'reported'].includes(
     moderation.state
   )
@@ -114,11 +119,18 @@ export function PostModerationNote({
       data-post-id={post.id}
     >
       <ShieldIcon className={styles.moderationIcon} />
-      <p>
-        {isAuthor
-          ? t(`forAuthor.${moderation.state}`)
-          : t(`forModerators.${moderation.state}`)}
-      </p>
+      {isAuthor && isFlagged ? (
+        <p className={styles.authorFlagged}>
+          <strong>{t('flaggedForAuthor.title')}</strong>
+          {t('flaggedForAuthor.body')}
+        </p>
+      ) : (
+        <p>
+          {isAuthor
+            ? t(`forAuthor.${moderation.state}`)
+            : t(`forModerators.${moderation.state}`)}
+        </p>
+      )}
       {canDecide && (
         <div className={styles.moderationActions}>
           <button

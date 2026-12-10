@@ -209,9 +209,9 @@ describe('Deleted post', () => {
       />
     )
 
-    expect(
-      screen.getByText('This post was deleted by its author')
-    ).toBeInTheDocument()
+    expect(screen.getByText('Post deleted').closest('p')).toHaveTextContent(
+      'Post deleted. This post was deleted by its author.'
+    )
     expect(container.querySelector('#post-2')).toBeInTheDocument()
   })
 
@@ -244,7 +244,7 @@ describe('A post being checked', () => {
     )
 
     expect(container).toHaveTextContent(
-      /^This post has been hidden while it gets checked by moderators\.$/
+      /^Post hidden\. This post has been hidden while it gets checked by moderators\.$/
     )
     expect(container.querySelector('#post-2')).not.toBeNull()
     expect(container.querySelector('img')).toBeNull()
@@ -292,10 +292,10 @@ describe('A post that others do not see as normal', () => {
     )
 
     expect(
-      screen.getByText(
-        'Only you and the moderators can see this post until it has been checked.'
-      )
-    ).toBeInTheDocument()
+      screen.getByText('This post has been flagged').closest('p')
+    ).toHaveTextContent(
+      'This post has been flagged. Our moderators will check it shortly. It is hidden until then.'
+    )
     expect(screen.queryByRole('button', { name: 'Delete' })).toBeNull()
   })
 
@@ -401,10 +401,10 @@ describe('A post that others do not see as normal', () => {
     )
 
     expect(
-      screen.getByText(
-        'Only you and the moderators can see this post until it has been checked.'
-      )
-    ).toBeInTheDocument()
+      screen.getByText('This post has been flagged').closest('p')
+    ).toHaveTextContent(
+      'This post has been flagged. Our moderators will check it shortly. It is hidden until then.'
+    )
     expect(screen.queryByRole('button', { name: 'Approve' })).toBeNull()
   })
 

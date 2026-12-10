@@ -28,9 +28,7 @@ class Moderation::HoldNotifications
   # If the caller's transaction rolls back, the notifications were never held, so nobody is told.
   def broadcast_changes!(user_ids)
     ActiveRecord.after_all_transactions_commit do
-      User.where(id: user_ids).find_each { |user| broadcast_changed!(user) }
+      User.where(id: user_ids).find_each { |user| NotificationsChannel.broadcast_changed!(user) }
     end
   end
-
-  def broadcast_changed!(user) = NotificationsChannel.broadcast_changed!(user)
 end

@@ -11,8 +11,9 @@ require "resolv"
 #   goes to the address that was checked, so the name can't resolve to
 #   something else a moment later. A redirect gets the same checks, and there
 #   are only a few of them.
-# - A timeout for each step and for the whole download, and a cap on the size
-#   while the body streams in.
+# - A timeout for each step, and one for the whole fetch, from the lookup to
+#   the last byte, so a server that answers slowly can't hold the job. A cap
+#   on the size while the body streams in.
 # - The content type must be an image type we accept (or SVG, which
 #   UploadedImage::Create turns into a PNG).
 #
@@ -41,7 +42,14 @@ class UploadedImage::FetchRemote
   initialize_with :url
 
   def call
-    @deadline = monotonic_now + TOTAL_TIMEOUT
+    Timeout.timeout(TOTAL_TIMEOUT, Error, "the download took too long") { fetch }
+  rescue Timeout::Error, SocketError, SystemCallError, OpenSSL::SSL::SSLError, Net::HTTPError, Net::HTTPBadResponse,
+         Net::HTTPHeaderSyntaxError, Zlib::Error, IOError => e
+    raise Error, "could not download the image (#{e.class})"
+  end
+
+  private
+  def fetch
     uri = parse(url)
     (MAX_REDIRECTS + 1).times do
       response = request(uri)
@@ -50,12 +58,8 @@ class UploadedImage::FetchRemote
       uri = redirect_target(uri, response[:redirect])
     end
     raise Error, "too many redirects"
-  rescue Timeout::Error, SocketError, SystemCallError, OpenSSL::SSL::SSLError, Net::HTTPError, Net::HTTPBadResponse,
-         Net::HTTPHeaderSyntaxError, Zlib::Error, IOError => e
-    raise Error, "could not download the image (#{e.class})"
   end
 
-  private
   def parse(string)
     uri = URI.parse(string.to_s.strip)
     raise Error, "not an http or https URL" unless uri.is_a?(URI::HTTP) && uri.host.present?
@@ -105,7 +109,6 @@ class UploadedImage::FetchRemote
     response.read_body do |chunk|
       body << chunk
       raise Error, "the image is too big" if body.bytesize > UploadedImage::MAX_SIZE
-      raise Error, "the download took too long" if monotonic_now > @deadline
     end
     body
   end
@@ -149,6 +152,4 @@ class UploadedImage::FetchRemote
 
     true
   end
-
-  def monotonic_now = Process.clock_gettime(Process::CLOCK_MONOTONIC)
 end

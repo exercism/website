@@ -31,14 +31,48 @@ class Conversation::Message::SendNotificationsTest < ActiveSupport::TestCase
     assert_equal 0, User::Notifications::ConversationMessageNotification.count
   end
 
-  test "sends the email" do
+  test "sends the email ten minutes later" do
     alice = create :user
     bob = create :user
     conversation = create :conversation, users: [alice, bob]
     message = create :conversation_message, conversation:, user: alice
 
+    freeze_time do
+      assert_enqueued_with(job: MandateJob, at: 10.minutes.from_now) do
+        Conversation::Message::SendNotifications.(message)
+      end
+    end
+
     assert_enqueued_emails 1 do
-      Conversation::Message::SendNotifications.(message)
+      perform_enqueued_jobs(only: MandateJob)
+    end
+  end
+
+  test "sends no email to someone who has read the message by then" do
+    alice = create :user
+    bob = create :user
+    conversation = create :conversation, users: [alice, bob]
+    message = create :conversation_message, conversation:, user: alice
+
+    Conversation::Message::SendNotifications.(message)
+    Conversation::UpdateReading.(conversation, bob, message.id)
+
+    assert_no_enqueued_emails do
+      perform_enqueued_jobs(only: MandateJob)
+    end
+  end
+
+  test "sends no email to someone who muted the conversation by then" do
+    alice = create :user
+    bob = create :user
+    conversation = create :conversation, users: [alice, bob]
+    message = create :conversation_message, conversation:, user: alice
+
+    Conversation::Message::SendNotifications.(message)
+    Conversation::Mute.(conversation, bob)
+
+    assert_no_enqueued_emails do
+      perform_enqueued_jobs(only: MandateJob)
     end
   end
 
@@ -49,8 +83,10 @@ class Conversation::Message::SendNotificationsTest < ActiveSupport::TestCase
     conversation = create :conversation, users: [alice, bob]
     message = create :conversation_message, conversation:, user: alice
 
+    Conversation::Message::SendNotifications.(message)
+
     assert_no_enqueued_emails do
-      Conversation::Message::SendNotifications.(message)
+      perform_enqueued_jobs(only: MandateJob)
     end
   end
 end

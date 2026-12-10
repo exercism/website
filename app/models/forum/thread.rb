@@ -82,10 +82,11 @@ class Forum::Thread < ApplicationRecord
   def self.unlisted_sql = "forum_threads.id IN (#{moderated_threads_sql(unlisted_condition_sql('moderated'))})"
 
   # The threads that match the condition, which names the thread `moderated`.
-  # Every list checks every thread it might show, so the condition only runs
-  # for the few threads that moderation can hide: those started by an author
-  # in purgatory or disabled, and those with an opening post that is waiting
-  # for a check or flagged. Postgres works out this list once for each query.
+  # A list checks each thread it might show against the moderation rules, so
+  # the condition runs only for the few threads that moderation can hide: those
+  # started by an author in purgatory or disabled, and those with an opening
+  # post that is waiting for a check or flagged. Postgres finds them once for
+  # each query, and every other thread is a lookup in that list.
   def self.moderated_threads_sql(condition)
     sanitize_sql_array([<<~SQL.squish, *moderation_sql_values])
       SELECT moderated.id FROM forum_threads moderated

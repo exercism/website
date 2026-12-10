@@ -66,4 +66,35 @@ describe('the forum API', () => {
 
     global.Response = original
   })
+
+  it("shows the server's message when a post fails validation", async () => {
+    class FakeResponse {
+      constructor(public status: number, private body: unknown) {}
+      clone() {
+        return this
+      }
+      async json() {
+        return this.body
+      }
+    }
+    const original = global.Response
+    global.Response = FakeResponse as unknown as typeof Response
+    mockSendRequest.mockReturnValue({
+      fetch: Promise.reject(
+        new FakeResponse(400, {
+          error: {
+            type: 'failed_validations',
+            message: 'Something went wrong',
+            full_messages: ['Your post is too long'],
+          },
+        })
+      ),
+    })
+
+    await expect(createPost(3, 'Hello', null)).rejects.toThrow(
+      'Your post is too long'
+    )
+
+    global.Response = original
+  })
 })

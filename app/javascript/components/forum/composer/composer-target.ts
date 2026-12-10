@@ -8,7 +8,10 @@ import type {
   ReplyTo,
 } from '@/components/forum/types'
 import type { ThreadPageUpdates } from '@/hooks/forum/thread-page-updates'
-import { replyMention } from '@/utils/forum/markdown-editing'
+import {
+  hasUploadPlaceholder,
+  replyMention,
+} from '@/utils/forum/markdown-editing'
 import {
   createPost,
   createThread,
@@ -216,6 +219,15 @@ export function validate(
           : i18n.t(
               'components/forum/composer/composer-target.ts:problems.emptyPost'
             ),
+      field: 'contentMarkdown',
+    }
+  }
+  // The placeholder would be published in place of the image.
+  if (hasUploadPlaceholder(contentMarkdown)) {
+    return {
+      message: i18n.t(
+        'components/forum/composer/composer-target.ts:problems.stillUploading'
+      ),
       field: 'contentMarkdown',
     }
   }

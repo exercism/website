@@ -415,3 +415,8 @@ export function completeMention(
 export function uploadPlaceholder(id: string, fileName: string): string {
   return `![Uploading ${fileName.replace(/[[\]]/g, '')} (${id})…]()`
 }
+
+// Whether the text still has an image that is uploading.
+export function hasUploadPlaceholder(text: string): boolean {
+  return /!\[Uploading [^\]]* \([a-z0-9]+\)…\]\(\)/.test(text)
+}

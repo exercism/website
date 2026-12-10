@@ -8,6 +8,10 @@
 # its time zone, such as "2026-12-02" or "2026-12-02T10:00:00Z". The browser
 # shows that time in each reader's own time zone.
 #
+# Only an <img> keeps a src, so that Forum::Post::LinkRemoteImages can turn an
+# image from another site into a link. Audio and video are removed, as their
+# src would make the reader's browser call another site.
+#
 # Footnotes keep the ids the markdown renderer gives them, so their links work:
 # fn-1 on the note's <li> and fnref-1 on the reference's <a>. The ids and the
 # links to them get the prefix "user-content-", so a post can't take an id that
@@ -33,10 +37,21 @@ class Forum::Post::ScrubHTML
 
       node.attribute_nodes.each { |attr| attr.remove unless allowed_attribute?(node, attr) }
       prefix_footnote_references(node)
+      add_nofollow(node)
     end
   end
 
+  # Markdown links get rel="nofollow" from the renderer, and links written as
+  # HTML get it here.
+  def add_nofollow(node)
+    return unless node.name == "a" && node["href"].present?
+    return if node["href"].start_with?("#")
+
+    node["rel"] = [*node["rel"].to_s.split, "nofollow"].uniq.join(" ")
+  end
+
   def allowed_attribute?(node, attr)
+    return node.name == "img" if attr.name == "src"
     return true if ALLOWED_ATTRIBUTES.include?(attr.name)
     return valid_datetime?(attr.value) if attr.name == "datetime" && node.name == "time"
     return footnote_id?(node, attr.value) if attr.name == "id"
@@ -63,7 +78,9 @@ class Forum::Post::ScrubHTML
     false
   end
 
-  REMOVED_ELEMENTS = %w[form input button textarea select option iframe frame object embed script style link meta].freeze
+  REMOVED_ELEMENTS = %w[
+    form input button textarea select option iframe frame object embed script style link meta audio video source track
+  ].freeze
   ALLOWED_ATTRIBUTES = %w[href target rel src alt width height].freeze
   LANGUAGE_CLASS = /\Alanguage-[\w+#.-]+\z/
   DATE = /\A\d{4}-\d{2}-\d{2}\z/

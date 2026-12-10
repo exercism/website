@@ -59,6 +59,27 @@ class Forum::Post::ScrubHTMLTest < ActiveSupport::TestCase
     end
   end
 
+  test "strips audio and video, and a src on anything but an image" do
+    html = Forum::Post::RenderMarkdown.(<<~HTML)
+      <video src="https://elsewhere.example/a.mp4" poster="https://elsewhere.example/a.png"><source src="https://elsewhere.example/b.mp4"><track src="https://elsewhere.example/c.vtt"></video>
+      <audio src="https://elsewhere.example/a.mp3">Fallback</audio>
+      <p src="https://elsewhere.example/d.png">Text</p>
+    HTML
+
+    refute_match(/<(video|audio|source|track)|elsewhere/i, html)
+    assert_includes html, "<p>Text</p>"
+  end
+
+  test "gives links written as HTML rel=nofollow" do
+    html = Forum::Post::RenderMarkdown.(<<~HTML)
+      <a href="https://example.com/a">A</a> <a href="/b" rel="noopener">B</a> <a href="https://example.com/c" rel="nofollow">C</a>
+    HTML
+
+    assert_includes html, %(<a href="https://example.com/a" rel="nofollow">A</a>)
+    assert_includes html, %(<a href="/b" rel="noopener nofollow">B</a>)
+    assert_includes html, %(<a href="https://example.com/c" rel="nofollow">C</a>)
+  end
+
   test "keeps footnote links working, with prefixed ids" do
     html = Forum::Post::RenderMarkdown.("Text[^1] and more[^note].\n\n[^1]: First.\n[^note]: Second.\n")
 
@@ -92,7 +113,7 @@ class Forum::Post::ScrubHTMLTest < ActiveSupport::TestCase
 
     assert_includes html, %(<a href="#user-content-fn-1">a</a>)
     assert_includes html, %(<a href="#site-header">b</a>)
-    assert_includes html, %(<a href="https://example.com/#fn-1">c</a>)
+    assert_includes html, %(<a href="https://example.com/#fn-1" rel="nofollow">c</a>)
     assert_includes html, %(<a href="#fnref-x%20y">d</a>)
   end
 

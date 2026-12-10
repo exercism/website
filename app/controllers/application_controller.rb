@@ -124,18 +124,29 @@ class ApplicationController < ActionController::Base
     # marks that page's notifications as read like a full page load does.
     return yield if request.xhr? && !request.inertia?
 
+    # With code reloading on (in development), the two threads deadlock when
+    # a file changes during the request: the reload waits for the request to
+    # finish, the promise's executor waits for the reload, and the request
+    # waits for the promise. So development marks them in the request.
+    if Rails.application.config.enable_reloading
+      mark_relevant_notifications_as_read!
+      return yield
+    end
+
     begin
       @marking_notifications_as_read = Concurrent::Promises.future do
-        Rails.application.executor.wrap do
-          User::Notification::MarkRelevantAsRead.(current_user, request.path)
-          User::Notification::MarkBatchAsRead.(current_user, [params[:notification_uuid]]) if params[:notification_uuid].present?
-        end
+        Rails.application.executor.wrap { mark_relevant_notifications_as_read! }
       end
 
       yield
     ensure
       @marking_notifications_as_read.value
     end
+  end
+
+  def mark_relevant_notifications_as_read!
+    User::Notification::MarkRelevantAsRead.(current_user, request.path)
+    User::Notification::MarkBatchAsRead.(current_user, [params[:notification_uuid]]) if params[:notification_uuid].present?
   end
 
   # The page's unread count must leave out the notifications this request

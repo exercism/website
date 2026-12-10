@@ -62,6 +62,10 @@ module Flows
           NotificationsChannel.broadcast_changed!(user)
           assert_title(/\A\(2\) /)
 
+          within("#site-footer") { click_on "Our team" }
+          assert_current_path team_about_path
+          assert_title "(2) Exercism's Team"
+
           visit about_path
           assert_title "(2) About Exercism"
         end

@@ -78,8 +78,19 @@ function initEventListeners() {
     Promise.allSettled(promises).then(() => e.detail.resume())
   })
 
+  // Turbo doesn't change the page title when it swaps in a frame, so the
+  // frame layout carries the new page's title in data-page-title.
+  document.addEventListener('turbo:before-frame-render', (e: Event) => {
+    if (!(e instanceof CustomEvent)) return
+
+    const title = e.detail.newFrame.dataset.pageTitle
+    if (title) {
+      document.title = title
+    }
+  })
+
   // This changes any extra things that need changing from the
-  // turbo frame, such as body class or page title
+  // turbo frame, such as the body class
   document.addEventListener('turbo:frame-render', (e) => {
     const event = e as CustomEvent<TurboFrameRenderDetail>
     const bodyClass = event.detail.fetchResponse.response.headers.get(

@@ -1,4 +1,4 @@
-= turbo_frame_tag "tf-main", "data-turbo-action": :advance do
+= turbo_frame_tag "tf-main", "data-turbo-action": :advance, "data-page-title": meta_title do
   = yield :stylesheets
   -# A nested layout (such as admin) wraps the page in content_for :content.
   = content_for?(:content) ? yield(:content) : yield

@@ -70,8 +70,7 @@ module Flows
         use_capybara_host do
           sign_in!(author)
           visit track_exercise_solution_path(exercise.track, exercise, author.handle)
-          find_all(".comment").last.hover
-          click_on "Edit"
+          click_edit_on_last_comment
           fill_in_editor "# Edited", within: ".comment"
           click_on "Update"
 
@@ -94,8 +93,7 @@ module Flows
         use_capybara_host do
           sign_in!(author)
           visit track_exercise_solution_path(exercise.track, exercise, author.handle)
-          find_all(".comment").last.hover
-          click_on "Edit"
+          click_edit_on_last_comment
           fill_in_editor "", within: ".comment"
           accept_alert { click_on "Delete" }
 
@@ -116,6 +114,15 @@ module Flows
 
           assert_text "No one has commented on this solution"
         end
+      end
+
+      private
+      # The comment form above the comments loads after the page. If it appears
+      # after the hover, it pushes the comment out from under the mouse and the
+      # Edit button hides again, so this hovers until the button shows.
+      def click_edit_on_last_comment
+        comment = find_all(".comment").last
+        comment.synchronize { comment.hover.click_on "Edit" }
       end
     end
   end

@@ -98,6 +98,9 @@ class Forum::Thread::SearchFiltersTest < ActiveSupport::TestCase
     assert_equal [@b, @c].to_set, found("status:unresolved").to_set
     assert_equal [@c], found("status:noreplies")
     assert_equal [@c], found("status:open status:unresolved")
+    assert_equal [@a], found("status:solved")
+    assert_equal [@a], found("status:answered")
+    assert_equal [@b, @c].to_set, found("status:unsolved").to_set
   end
 
   test "in:pinned" do

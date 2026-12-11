@@ -11,7 +11,7 @@ import styles from './ThreadFilterMenu.module.css'
 
 const CHOICES: Mine[] = ['started', 'involved', 'watching']
 
-const STATUSES: ThreadStatus[] = ['unsolved', 'solved']
+const STATUSES: ThreadStatus[] = ['unresolved', 'resolved']
 
 interface ThreadFilterMenuProps {
   selected: Mine[]
@@ -19,7 +19,7 @@ interface ThreadFilterMenuProps {
   // The list's URL when a choice is changed, with the other filters kept.
   hrefFor: (selected: Mine[], status: ThreadStatus | null) => string
   // For a signed-out visitor, who has no threads of their own to list. It is
-  // called in place of the visit when those choices change. Solved and Unsolved
+  // called in place of the visit when those choices change. Resolved and Unresolved
   // work for everyone. The choices have no counts.
   // For a signed-in user, each choice shows how many threads it would list. The
   // menu fetches the counts when it opens, so the list's own load doesn't pay for
@@ -28,8 +28,8 @@ interface ThreadFilterMenuProps {
 }
 
 // The "Filter" dropdown, which narrows the list to the user's own threads, and
-// to solved or unsolved ones. With more than one of the user's own on, the list
-// shows the threads that match any of them. Solved and Unsolved replace each
+// to resolved or unresolved ones. With more than one of the user's own on, the list
+// shows the threads that match any of them. Resolved and Unresolved replace each
 // other. The menu stays open while choices are changed.
 export function ThreadFilterMenu({
   selected,
@@ -148,7 +148,7 @@ export function ThreadFilterMenu({
           {STATUSES.map((id) => (
             <FilterMenuChoice
               key={id}
-              label={id === 'solved' ? t('solved') : t('unsolved')}
+              label={id === 'resolved' ? t('resolved') : t('unresolved')}
               checked={status === id}
               count={counts?.status[id]}
               onChange={() => toggleStatus(id)}

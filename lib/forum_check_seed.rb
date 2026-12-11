@@ -228,7 +228,7 @@ class ForumCheckSeed
 
       </details>
 
-      <details><summary>The answer, with code</summary>
+      <details><summary>The resolution, with code</summary>
 
       ```ruby
       total = numbers.shift
@@ -323,10 +323,10 @@ class ForumCheckSeed
     Forum::Post::Like.(post(liked, 2), user("alice"))
     long.posts.where(number: [3, 30]).find_each { |p| Forum::Post::Like.(p, user(tester)) }
 
-    solved = thread!(900_010, "Solved by its author", by: tester, category: "programming", track: "ruby",
+    solved = thread!(900_010, "Resolved by its author", by: tester, category: "programming", track: "ruby",
       body: "How do I count words in a string?",
       replies: [["bob", "Have you tried `split`?"], ["alice", <<~MD]])
-        Use `tally` on the words. The answer box shouldn't show the code or the spoiler below.
+        Use `tally` on the words. The resolution box shouldn't show the code or the spoiler below.
 
         ```ruby
         text.downcase.scan(/\\w+/).tally
@@ -340,10 +340,10 @@ class ForumCheckSeed
       MD
     Forum::Thread::MarkResolution.(solved, post(solved, 3), user(tester))
 
-    on_page_two = thread!(900_011, "Solved by a moderator, answer on page 2", by: "bob", category: "programming",
-      body: "The answer to this thread is post 24, on the second page.",
+    on_page_two = thread!(900_011, "Resolved by a moderator, resolution on page 2", by: "bob", category: "programming",
+      body: "The resolution of this thread is post 24, on the second page.",
       replies: (2..26).map do |n|
-        [%w[alice dem4ron erikSchierboom][n % 3], n == 24 ? "This is the answer, post 24." : "This is post #{n}."]
+        [%w[alice dem4ron erikSchierboom][n % 3], n == 24 ? "This is the resolution, post 24." : "This is post #{n}."]
       end)
     Forum::Thread::MarkResolution.(on_page_two, post(on_page_two, 24), moderator)
 
@@ -428,11 +428,11 @@ class ForumCheckSeed
     practice = thread!(900_026, "Move posts yourself", by: "bob", category: "programming",
       body: "Moderators can practise moving posts here.",
       replies: [["alice", "A normal reply."], ["dem4ron", "A deleted reply."],
-                ["check-flagged-author", "A flagged reply."], ["erikSchierboom", "The answer, with a like and an edit."],
+                ["check-flagged-author", "A flagged reply."], ["erikSchierboom", "The resolution, with a like and an edit."],
                 ["alice", "Another normal reply."]])
     Forum::Post::Delete.(post(practice, 3), actor: user("dem4ron"))
     report!(post(practice, 4))
-    edit!(post(practice, 5), "erikSchierboom", "The answer, with a like and an edit (this is the edit).")
+    edit!(post(practice, 5), "erikSchierboom", "The resolution, with a like and an edit (this is the edit).")
     Forum::Post::Like.(post(practice, 5), user("bob"))
     Forum::Thread::MarkResolution.(practice.reload, post(practice, 5), user("bob"))
 

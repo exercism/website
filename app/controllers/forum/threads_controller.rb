@@ -67,7 +67,7 @@ class Forum::ThreadsController < Forum::BaseController
   memoize
   def mine = string_param(:mine).to_s.split(",").uniq & Forum::Thread::Filter::MINE
 
-  def status = string_param(:status).presence_in(Forum::Thread::Filter::STATUSES)
+  def status = Forum::Thread::Filter.normalize_status(string_param(:status))
   def filter = string_param(:filter).presence_in(Forum::Thread::Filter::PERSONAL_FILTERS)
   def personal_list? = filter.present? || mine.any?
 

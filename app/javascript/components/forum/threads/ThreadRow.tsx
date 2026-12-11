@@ -60,7 +60,7 @@ export function ThreadRow({ thread, state }: ThreadRowProps) {
           <div className={styles.meta}>
             <CategoryLabel category={thread.category} />
             <TrackLabel track={thread.track} />
-            {thread.isResolved && <StatusTag isSolved />}
+            {thread.isResolved && <StatusTag isResolved />}
             {author && (
               <span className={styles.author}>
                 {t('startedBy', { handle: author.handle })}

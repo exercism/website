@@ -214,19 +214,19 @@ Don't run the seeds against the import database, because the forum seed deletes 
 
 ## Thread states
 
-13. **Solved by its author.**
+13. **Resolved by its author.**
     State: `bin/forum-check-state <you> member`.
-    Open `/forum/t/check-solved-by-its-author/900010`, which is your thread.
-    alice's reply has a green border and "Marked as the answer".
-    Under the opening post, the answer box says "Solved by alice", "Marked as solved by" you and starts with "Use tally on the words", with no code and no spoiler text.
-    Its arrow goes to the answer.
-    As the author you can unmark it, and the thread shows as unsolved without a reload.
+    Open `/forum/t/check-resolved-by-its-author/900010`, which is your thread.
+    alice's reply has a green border and "Marked as the resolution".
+    Under the opening post, the resolution box says "Resolved by alice", "Resolution marked by" you and starts with "Use tally on the words", with no code and no spoiler text.
+    Its arrow goes to the resolution.
+    As the author you can unmark it, and the thread shows as unresolved without a reload.
     Reseed afterwards.
 
-14. **Answer on page 2.**
+14. **Resolution on page 2.**
     State: `bin/forum-check-state <you> member`.
-    Open `/forum/t/check-solved-by-a-moderator-answer-on-page-2/900011`.
-    Page 1's answer box says "Marked as solved by check-moderator" and quotes post 24.
+    Open `/forum/t/check-resolved-by-a-moderator-resolution-on-page-2/900011`.
+    Page 1's resolution box says "Resolution marked by check-moderator" and quotes post 24.
     Its arrow loads page 2 and scrolls to post 24.
 
 15. **Pinned thread.**
@@ -385,9 +385,9 @@ Deleting removes a post or thread for good, for everyone, moderators included, a
     Open `/forum/t/check-move-posts-yourself/900026` and click Move posts in the Moderator Controls box.
     The opening post says it can't move, and the flagged reply (4) has no checkbox.
     There is no post 3, because it was deleted.
-    Choose posts 2 and 6 and the answer (5, with a like and an edit), and move them to an existing thread, such as "Check: Likes".
+    Choose posts 2 and 6 and the resolution (5, with a like and an edit), and move them to an existing thread, such as "Check: Likes".
     The browser opens that thread at the moved posts, which kept their like and edit history.
-    Back in this thread, it shows as unsolved.
+    Back in this thread, it shows as unresolved.
     Reseed afterwards.
 
 35. **The moderators' box.**
@@ -506,7 +506,7 @@ Deleting removes a post or thread for good, for everyone, moderators included, a
     Open `/forum/t/check-reported-post-by-a-trusted-author/900038`.
     The reply shows as normal, with your Flag button red, because you reported it.
     Signed out it shows as normal too.
-    With `bin/forum-check-state <you> moderator`, it has "This post needs checking" and the three buttons, and you can still like, quote, reply to it and mark it as the answer.
+    With `bin/forum-check-state <you> moderator`, it has "This post needs checking" and the three buttons, and you can still like, quote, reply to it and mark it as the resolution.
     Click Approve: the band goes, and it leaves `/moderation/review/posts`.
     Reseed afterwards.
 
@@ -572,7 +572,7 @@ Deleting removes a post or thread for good, for everyone, moderators included, a
 
 58. **Your own posts in purgatory.**
     State: `bin/forum-check-state <you> purgatory` (this doesn't apply to iHiD's account).
-    Open `/forum/t/check-solved-by-its-author/900010`, your thread.
+    Open `/forum/t/check-resolved-by-its-author/900010`, your thread.
     Your opening post shows with "This post has been flagged. Our moderators will check it shortly. It is hidden until then.", with no buttons.
     Set yourself back with `bin/forum-check-state <you> member` before the next check.
 

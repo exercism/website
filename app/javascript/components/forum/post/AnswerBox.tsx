@@ -7,8 +7,8 @@ import { ArrowDownIcon } from '../icons'
 import { PostLink } from './PostLink'
 import styles from './AnswerBox.module.css'
 
-// Under the original post of a solved thread: who solved it, who marked it as
-// solved and how the answer starts, wherever the answer is in the thread. The
+// Under the original post of a resolved thread: who resolved it, who marked the
+// resolution and how it starts, wherever the resolution is in the thread. The
 // arrow's link covers the box, so all of it goes to the answer.
 export function AnswerBox({ thread }: { thread: ForumThread }) {
   const { t } = useAppTranslation('components/forum/post/AnswerBox.tsx')
@@ -24,19 +24,19 @@ export function AnswerBox({ thread }: { thread: ForumThread }) {
         <span>
           {answer.author ? (
             <Trans
-              i18nKey="solvedBy"
+              i18nKey="resolvedBy"
               ns="components/forum/post/AnswerBox.tsx"
               values={{ handle: answer.author.handle }}
               components={{ strong: <strong /> }}
             />
           ) : (
-            t('solved')
+            t('resolved')
           )}
         </span>
         <span className={styles.jump}>
           {answer.markedBy && (
             <span className={styles.markedBy}>
-              {t('markedAsSolvedBy', { handle: answer.markedBy.handle })}
+              {t('markedAsResolvedBy', { handle: answer.markedBy.handle })}
             </span>
           )}
           <PostLink
@@ -44,7 +44,7 @@ export function AnswerBox({ thread }: { thread: ForumThread }) {
             number={answer.number}
             className={styles.link}
           >
-            <span className="sr-only">{t('goToTheAnswer')}</span>
+            <span className="sr-only">{t('goToTheResolution')}</span>
             <ArrowDownIcon className={styles.arrow} />
           </PostLink>
         </span>

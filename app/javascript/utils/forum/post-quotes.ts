@@ -102,7 +102,7 @@ function buildHead(
     if (source.dataset.postAnswer) {
       head.append(
         textElement(
-          i18n.t('utils/forum/post-quotes.ts:answer'),
+          i18n.t('utils/forum/post-quotes.ts:resolution'),
           classes.quoteAnswer
         )
       )

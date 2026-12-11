@@ -436,13 +436,13 @@ class Forum::ThreadsControllerTest < ActionDispatch::IntegrationTest
     assert_equal(expected_counts(programming: 3), inertia.props[:counts])
   end
 
-  test "status lists solved or unsolved threads for anyone" do
+  test "status lists resolved or unresolved threads for anyone" do
     category = Forum::Category.find(:programming)
     solved = create(:forum_thread, category:)
     solved.update!(resolution_post: create(:forum_post, thread: solved))
     unsolved = create(:forum_thread, category:)
 
-    { "solved" => solved, "unsolved" => unsolved }.each do |status, thread|
+    { "resolved" => solved, "unresolved" => unsolved }.each do |status, thread|
       get forum_root_path(status:)
 
       assert_inertia_props(status:)
@@ -452,6 +452,21 @@ class Forum::ThreadsControllerTest < ActionDispatch::IntegrationTest
     get forum_root_path(status: "nonsense")
     assert_inertia_props(status: nil)
     assert_equal 2, inertia.props[:threads][:results].size
+  end
+
+  test "the old status names still work" do
+    category = Forum::Category.find(:programming)
+    solved = create(:forum_thread, category:)
+    solved.update!(resolution_post: create(:forum_post, thread: solved))
+    unsolved = create(:forum_thread, category:)
+
+    { "solved" => [solved, "resolved"], "answered" => [solved, "resolved"],
+      "unsolved" => [unsolved, "unresolved"] }.each do |old, (thread, status)|
+      get forum_root_path(status: old)
+
+      assert_inertia_props(status:)
+      assert_equal([thread.id], inertia.props[:threads][:results].map { |t| t[:id] })
+    end
   end
 
   test "a category shows its subcategories' threads" do

@@ -171,7 +171,9 @@ export function Post({ post, thread, viewerState, replyToHandle }: PostProps) {
           {!isResolution && answerChanged && <UnmarkedTag />}
           <span role="status" className="sr-only">
             {answerChanged &&
-              (isResolution ? t('markedAsTheAnswer') : t('noLongerTheAnswer'))}
+              (isResolution
+                ? t('markedAsTheResolution')
+                : t('noLongerTheResolution'))}
           </span>
           {isResolution && (
             <AnswerTag

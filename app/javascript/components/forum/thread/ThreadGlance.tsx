@@ -57,7 +57,7 @@ export function ThreadGlance({
                 </span>
               </ActionTip>
             )}
-            <StatusTag isSolved={thread.resolutionPost !== null} />
+            <StatusTag isResolved={thread.resolutionPost !== null} />
           </span>
         </div>
         {track && exercise && (

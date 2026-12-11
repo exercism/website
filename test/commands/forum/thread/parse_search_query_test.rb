@@ -51,6 +51,7 @@ class Forum::Thread::ParseSearchQueryTest < ActiveSupport::TestCase
   test "reads status:" do
     assert_equal %i[open resolved], parse("status:open status:RESOLVED").statuses
     assert_equal %i[locked unresolved noreplies], parse("status:locked status:unresolved status:noreplies").statuses
+    assert_equal %i[resolved unresolved], parse("status:solved status:unsolved status:answered").statuses
     assert_equal "status:later", parse("status:later").terms
     assert_empty parse("status:later").statuses
   end

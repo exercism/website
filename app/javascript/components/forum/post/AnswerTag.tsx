@@ -5,8 +5,8 @@ import { useAppTranslation } from '@/i18n/useAppTranslation'
 import { CheckIcon, CloseIcon } from '../icons'
 import styles from './AnswerTag.module.css'
 
-// The "Marked as the answer" tag on the post that solved the thread. For someone
-// who can unmark it, the tag turns into "Unmark as answer" when they point at it.
+// The "Marked as the resolution" tag on the post that resolved the thread. For someone
+// who can unmark it, the tag turns into "Unmark as resolution" when they point at it.
 export function AnswerTag({
   post,
   thread,
@@ -24,7 +24,7 @@ export function AnswerTag({
   const label = (
     <span className={styles.label}>
       <CheckIcon />
-      {t('markedAsTheAnswer')}
+      {t('markedAsTheResolution')}
     </span>
   )
 
@@ -48,7 +48,7 @@ export function AnswerTag({
       {label}
       <span className={styles.unmark}>
         <CloseIcon />
-        {t('unmarkAsAnswer')}
+        {t('unmarkAsResolution')}
       </span>
     </button>
   )
@@ -59,7 +59,7 @@ export function UnmarkedTag() {
   const { t } = useAppTranslation('components/forum/post/AnswerTag.tsx')
   return (
     <span className={`${styles.tag} ${styles.unmarked}`}>
-      {t('noLongerTheAnswer')}
+      {t('noLongerTheResolution')}
     </span>
   )
 }

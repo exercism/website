@@ -380,7 +380,7 @@ export function ShareIcon({ className }: IconProps) {
   )
 }
 
-// A tick in a square. The forum's sign for a solved thread and its answer.
+// A tick in a square. The forum's sign for a resolved thread and its resolution.
 export function SquareTickIcon({ className }: IconProps) {
   return (
     <StrokeIcon className={className}>

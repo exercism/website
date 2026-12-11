@@ -65,7 +65,7 @@ class Forum::Thread::ParseSearchQuery
     when "track", "tracks" then add_list(query.tracks, value) { |v| SLUG.match?(v) ? v.downcase : nil }
     when "exercise", "exercises" then add_list(query.exercises, value) { |v| SLUG.match?(v) ? v.downcase : nil }
     when "locale", "locales" then add_list(query.locales, value) { |v| thread_locale(v) }
-    when "status" then one_of(query.statuses, value, STATUSES)
+    when "status" then one_of(query.statuses, Forum::Thread::Filter::STATUS_ALIASES.fetch(value.downcase, value), STATUSES)
     when "in" then in_filter(value.downcase)
     when "with" then value.casecmp?("images") && (query.images = true)
     when "order" then ORDERS.include?(value.downcase) && (query.order = value.downcase.to_sym)

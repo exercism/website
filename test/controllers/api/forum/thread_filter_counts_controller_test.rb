@@ -9,11 +9,11 @@ class API::Forum::ThreadFilterCountsControllerTest < API::BaseTestCase
     create :forum_thread, category:, user: @current_user
     create :forum_thread, user: @current_user
 
-    get api_forum_thread_filter_counts_path(list: "/forum/programming?status=unsolved"), headers: @headers, as: :json
+    get api_forum_thread_filter_counts_path(list: "/forum/programming?status=unresolved"), headers: @headers, as: :json
 
     assert_response :ok
     assert_equal({ "started" => 1, "involved" => 0, "watching" => 0 }, response.parsed_body["mine"])
-    assert_equal({ "solved" => 0, "unsolved" => 1 }, response.parsed_body["status"])
+    assert_equal({ "resolved" => 0, "unresolved" => 1 }, response.parsed_body["status"])
   end
 
   test "counts every thread for the list of all threads" do

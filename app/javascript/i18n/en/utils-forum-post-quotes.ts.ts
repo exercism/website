@@ -2,5 +2,5 @@
 export default {
   quoteHead: '{{handle}}:',
   goToPost: "Go to {{handle}}'s post",
-  answer: '✓ Answer',
+  resolution: '✓ Resolution',
 }

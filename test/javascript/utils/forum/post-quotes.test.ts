@@ -58,13 +58,13 @@ describe('decorateQuotes', () => {
   it('marks a quote of the answer when it runs again', () => {
     const reply = buildThread('a Hash for this')
     decorateQuotes(reply, classes)
-    expect(reply).not.toHaveTextContent('Answer')
+    expect(reply).not.toHaveTextContent('Resolution')
 
     const source = document.querySelector<HTMLElement>('[data-post-number="2"]')
     source!.dataset.postAnswer = 'true'
     decorateQuotes(reply, classes)
 
-    expect(reply).toHaveTextContent('Answer')
+    expect(reply).toHaveTextContent('Resolution')
     expect(reply.querySelectorAll('.quote')).toHaveLength(1)
     expect(reply.querySelectorAll('.head')).toHaveLength(1)
   })

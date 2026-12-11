@@ -21,12 +21,12 @@ export default {
       title: 'None of your threads are here',
       text: 'Try another choice in Filter, or another tab or category.',
     },
-    solved: {
-      title: 'No answered threads here',
+    resolved: {
+      title: 'No resolved threads here',
       text: 'Try another choice in Filter, or another tab or category.',
     },
-    unsolved: {
-      title: 'No unanswered threads here',
+    unresolved: {
+      title: 'No unresolved threads here',
       text: 'Try another choice in Filter, or another tab or category.',
     },
     unread: {

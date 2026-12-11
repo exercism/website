@@ -70,6 +70,8 @@ class Forum::Thread::FilterTest < ActiveSupport::TestCase
     solved.update!(resolution_post: create(:forum_post, thread: solved, number: 2))
     unsolved = thread_in(@support)
 
+    assert_threads([solved], status: "resolved")
+    assert_threads([unsolved], status: "unresolved")
     assert_threads([solved], status: "solved")
     assert_threads([unsolved], status: "unsolved")
     assert_threads([solved, unsolved], status: "nonsense")

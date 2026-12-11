@@ -64,13 +64,13 @@ export function PostActions({
   return (
     <div className={styles.actions}>
       {canMarkResolution && (
-        <ActionTip label={t('markAsTheAnswer')}>
+        <ActionTip label={t('markAsTheResolution')}>
           <button
             type="button"
             className={`${styles.action} ${styles.iconOnly} ${styles.answer} ${
               answerUnmarked ? styles.justUnmarked : ''
             }`}
-            aria-label={t('markAsTheAnswer')}
+            aria-label={t('markAsTheResolution')}
             onClick={toggle}
             disabled={busy}
           >

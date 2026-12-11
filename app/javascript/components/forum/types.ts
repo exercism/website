@@ -318,7 +318,7 @@ export interface ForumPageProps {
 }
 
 export type MineFilter = 'started' | 'involved' | 'watching'
-export type ThreadStatus = 'solved' | 'unsolved'
+export type ThreadStatus = 'resolved' | 'unresolved'
 
 // The threads that wait for the user (unread and new together), as shown on the
 // category cards, with one for each top-level category.

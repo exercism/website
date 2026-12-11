@@ -7,7 +7,7 @@ class Forum::Thread::CountFilterChoices
 
   initialize_with :user, category: nil, track: nil, exercise: nil, locale: nil, mine: [], status: nil, filter: nil
 
-  # { mine: { "started" => 2, ... }, status: { "solved" => 4, "unsolved" => 6 } }
+  # { mine: { "started" => 2, ... }, status: { "resolved" => 4, "unresolved" => 6 } }
   def call
     {
       mine: Forum::Thread::Filter::MINE.index_with { |choice| count(mine: [choice], status:) },

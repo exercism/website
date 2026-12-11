@@ -12,7 +12,7 @@ class Forum::Thread::CountUnseenTest < ActiveSupport::TestCase
 
     assert_equal({ "unread" => 1, "new" => 2 }, Forum::Thread::CountUnseen.(user))
     assert_equal({ "unread" => 1, "new" => 1 }, Forum::Thread::CountUnseen.(user, category:))
-    assert_equal({ "unread" => 0, "new" => 0 }, Forum::Thread::CountUnseen.(user, category:, status: "solved"))
+    assert_equal({ "unread" => 0, "new" => 0 }, Forum::Thread::CountUnseen.(user, category:, status: "resolved"))
   end
 
   test "adds up the counts per category when the list is filtered by no more than its category" do
@@ -37,7 +37,7 @@ class Forum::Thread::CountUnseenTest < ActiveSupport::TestCase
 
     assert_equal({ "unread" => 0, "new" => 1 },
       Forum::Thread::CountUnseen.(user, category:, track: Forum::Thread::Filter::GENERAL, per_category:))
-    assert_equal({ "unread" => 0, "new" => 0 }, Forum::Thread::CountUnseen.(user, category:, status: "solved", per_category:))
+    assert_equal({ "unread" => 0, "new" => 0 }, Forum::Thread::CountUnseen.(user, category:, status: "resolved", per_category:))
     assert_equal({ "unread" => 0, "new" => 0 }, Forum::Thread::CountUnseen.(user, category:, mine: ["started"], per_category:))
   end
 

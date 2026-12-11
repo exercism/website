@@ -14,10 +14,10 @@ class Forum::Thread::CountFilterChoicesTest < ActiveSupport::TestCase
 
     counts = Forum::Thread::CountFilterChoices.(user, category:)
     assert_equal({ "started" => 1, "involved" => 1, "watching" => 1 }, counts[:mine])
-    assert_equal({ "solved" => 1, "unsolved" => 2 }, counts[:status])
+    assert_equal({ "resolved" => 1, "unresolved" => 2 }, counts[:status])
 
-    counts = Forum::Thread::CountFilterChoices.(user, category:, mine: ["started"], status: "solved")
+    counts = Forum::Thread::CountFilterChoices.(user, category:, mine: ["started"], status: "resolved")
     assert_equal({ "started" => 0, "involved" => 1, "watching" => 1 }, counts[:mine])
-    assert_equal({ "solved" => 0, "unsolved" => 1 }, counts[:status])
+    assert_equal({ "resolved" => 0, "unresolved" => 1 }, counts[:status])
   end
 end

@@ -2,15 +2,17 @@ import React from 'react'
 import { useAppTranslation } from '@/i18n/useAppTranslation'
 import styles from './StatusTag.module.css'
 
-// Says whether a thread has an answer.
-export function StatusTag({ isSolved }: { isSolved: boolean }) {
+// Says whether a thread is resolved.
+export function StatusTag({ isResolved }: { isResolved: boolean }) {
   const { t } = useAppTranslation('components/forum/common/StatusTag.tsx')
 
   return (
     <span
-      className={`${styles.tag} ${isSolved ? styles.solved : styles.unsolved}`}
+      className={`${styles.tag} ${
+        isResolved ? styles.resolved : styles.unresolved
+      }`}
     >
-      {isSolved ? t('solved') : t('unsolved')}
+      {isResolved ? t('resolved') : t('unresolved')}
     </span>
   )
 }

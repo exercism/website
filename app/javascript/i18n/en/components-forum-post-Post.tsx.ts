@@ -1,8 +1,8 @@
 // namespace: components/forum/post/Post.tsx
 export default {
   replyingTo: 'replying to {{name}}',
-  markedAsTheAnswer: 'Marked as the answer',
-  noLongerTheAnswer: 'No longer the answer',
+  markedAsTheResolution: 'Marked as the resolution',
+  noLongerTheResolution: 'No longer the resolution',
   moveThisPost: 'Move this post',
   openingPostStays: "The opening post stays with its thread, so it can't move",
 }

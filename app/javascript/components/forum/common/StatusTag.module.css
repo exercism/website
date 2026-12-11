@@ -7,14 +7,14 @@
     white-space: nowrap;
 }
 
-.solved {
+.resolved {
     background: var(--forum-green-soft);
     color: var(--forum-green-text, var(--textColorProgressTextCompleted));
 }
 
 /* The forum's gold, so it reads apart from the amber of flags and the red of
    errors. */
-.unsolved {
+.unresolved {
     background: var(--forum-gold-soft);
     color: var(--forum-gold);
 }

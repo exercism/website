@@ -15,7 +15,7 @@ const mockFetchFilterCounts = fetchFilterCounts as jest.MockedFunction<
 >
 const COUNTS = {
   mine: { started: 2, involved: 5, watching: 3 },
-  status: { unsolved: 6, solved: 4 },
+  status: { unresolved: 6, resolved: 4 },
 }
 
 // The list's URL with both the user's own choices and the status.
@@ -98,32 +98,32 @@ describe('ThreadFilterMenu', () => {
     )
   })
 
-  it('lists solved or unsolved threads, one at a time', () => {
+  it('lists resolved or unresolved threads, one at a time', () => {
     render(
       <ThreadFilterMenu
         selected={['started']}
-        status="solved"
+        status="resolved"
         hrefFor={(mine, status) => `/forum?mine=${mine}&status=${status}`}
       />
     )
 
     openMenu()
-    expect(screen.getByRole('checkbox', { name: 'Answered' })).toBeChecked()
-    fireEvent.click(screen.getByRole('checkbox', { name: 'Unanswered' }))
+    expect(screen.getByRole('checkbox', { name: 'Resolved' })).toBeChecked()
+    fireEvent.click(screen.getByRole('checkbox', { name: 'Unresolved' }))
     expect(router.get).toHaveBeenLastCalledWith(
-      '/forum?mine=started&status=unsolved',
+      '/forum?mine=started&status=unresolved',
       {},
       expect.anything()
     )
 
-    // Each choice starts from the last one asked for, Unanswered here.
-    fireEvent.click(screen.getByRole('checkbox', { name: 'Answered' }))
+    // Each choice starts from the last one asked for, Unresolved here.
+    fireEvent.click(screen.getByRole('checkbox', { name: 'Resolved' }))
     expect(router.get).toHaveBeenLastCalledWith(
-      '/forum?mine=started&status=solved',
+      '/forum?mine=started&status=resolved',
       {},
       expect.anything()
     )
-    fireEvent.click(screen.getByRole('checkbox', { name: 'Answered' }))
+    fireEvent.click(screen.getByRole('checkbox', { name: 'Resolved' }))
     expect(router.get).toHaveBeenLastCalledWith(
       '/forum?mine=started&status=null',
       {},
@@ -148,12 +148,12 @@ describe('ThreadFilterMenu', () => {
 
     fireEvent.click(screen.getByLabelText(/Started by me/))
     fireEvent.click(screen.getByLabelText(/I'm watching/))
-    fireEvent.click(screen.getByLabelText(/^Unanswered/))
+    fireEvent.click(screen.getByLabelText(/^Unresolved/))
 
     expect(visited()).toEqual([
       '/forum?mine=started&status=',
       '/forum?mine=started,watching&status=',
-      '/forum?mine=started,watching&status=unsolved',
+      '/forum?mine=started,watching&status=unresolved',
     ])
   })
 
@@ -167,13 +167,13 @@ describe('ThreadFilterMenu', () => {
     rerender(
       <ThreadFilterMenu
         selected={['involved']}
-        status="solved"
+        status="resolved"
         hrefFor={statusHref}
       />
     )
     fireEvent.click(screen.getByLabelText(/I'm watching/))
 
-    expect(visited()[1]).toBe('/forum?mine=involved,watching&status=solved')
+    expect(visited()[1]).toBe('/forum?mine=involved,watching&status=resolved')
   })
 
   it('fetches the counts for the list when it opens', async () => {

@@ -165,7 +165,7 @@ describe('Post author', () => {
   })
 })
 
-describe('Original post of a solved thread', () => {
+describe('Original post of a resolved thread', () => {
   const original = { ...postBy({}), number: 1 }
   const solved = (resolutionPost: Partial<ResolutionPostSummary>) =>
     ({
@@ -180,20 +180,20 @@ describe('Original post of a solved thread', () => {
       },
     } as ForumThread)
 
-  it('shows who solved it, who marked it and how the answer starts', () => {
+  it('shows who resolved it, who marked it and how the resolution starts', () => {
     render(<Post post={original} thread={solved({})} viewerState={null} />)
 
     expect(screen.getByText('kenji').closest('a')).toBeNull()
     expect(
-      screen.getByText('Marked as answered by erikschierboom')
+      screen.getByText('Resolution marked by erikschierboom')
     ).toBeInTheDocument()
     expect(
-      screen.getByRole('link', { name: 'Go to the answer' })
+      screen.getByRole('link', { name: 'Go to the resolution' })
     ).toHaveAttribute('href', '/forum/t/welcome/71/3')
     expect(screen.getByText('Use a Hash.')).toBeInTheDocument()
   })
 
-  it('says only that it is solved while the answer is being checked', () => {
+  it('says only that it is resolved while the resolution is being checked', () => {
     render(
       <Post
         post={original}
@@ -202,7 +202,7 @@ describe('Original post of a solved thread', () => {
       />
     )
 
-    expect(screen.getByText('Answered')).toBeInTheDocument()
+    expect(screen.getByText('Resolved')).toBeInTheDocument()
     expect(screen.queryByText('kenji')).toBeNull()
   })
 })

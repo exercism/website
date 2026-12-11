@@ -153,14 +153,16 @@ describe('PostActions', () => {
     expect(flagButton()).toBeNull()
   })
 
-  it('marks a post as the answer and updates the page', async () => {
+  it('marks a post as the resolution and updates the page', async () => {
     const result = { thread, posts: [post] }
     ;(markResolution as jest.Mock).mockResolvedValue(result)
     render(
       <PostActions post={post} thread={thread} viewerState={viewerState} />
     )
 
-    fireEvent.click(screen.getByRole('button', { name: 'Mark as the answer' }))
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Mark as the resolution' })
+    )
 
     expect(markResolution).toHaveBeenCalledWith(71, 200)
     await waitFor(() =>
@@ -168,7 +170,7 @@ describe('PostActions', () => {
     )
   })
 
-  it('unmarks the answer from its tag and updates the page', async () => {
+  it('unmarks the resolution from its tag and updates the page', async () => {
     const result = { thread, posts: [post] }
     ;(unmarkResolution as jest.Mock).mockResolvedValue(result)
     render(
@@ -181,7 +183,7 @@ describe('PostActions', () => {
     )
 
     fireEvent.click(
-      screen.getByRole('button', { name: /Unmark as the answer/ })
+      screen.getByRole('button', { name: /Unmark as the resolution/ })
     )
 
     expect(unmarkResolution).toHaveBeenCalledWith(71)
@@ -190,7 +192,7 @@ describe('PostActions', () => {
     )
   })
 
-  it('has no tick on the answer itself', () => {
+  it('has no tick on the resolution itself', () => {
     render(
       <PostActions
         post={{ ...post, isResolution: true }}
@@ -200,7 +202,7 @@ describe('PostActions', () => {
     )
 
     expect(
-      screen.queryByRole('button', { name: /as the answer/ })
+      screen.queryByRole('button', { name: /as the resolution/ })
     ).not.toBeInTheDocument()
   })
 

@@ -7,18 +7,27 @@
 # The filters combine. A track is a Track, or GENERAL for threads about no
 # track, and an exercise is one of the track's exercises. The mine filter
 # takes any of "started", "involved" and "watching", and lists the threads
-# that match any one of them. A locale lists a Translation language's threads. The status is "solved" or "unsolved". The
-# unread and new filters are the personal lists. The mine, unread and new
+# that match any one of them. A locale lists a Translation language's threads. The status is "resolved" or "unresolved" (the old
+# "solved" and "unsolved" still work). The unread and new filters are the personal lists. The mine, unread and new
 # filters need a user.
 class Forum::Thread::Filter
   include Mandate
 
   GENERAL = :general
   MINE = %w[started involved watching].freeze
-  STATUSES = %w[solved unsolved].freeze
+  STATUSES = %w[resolved unresolved].freeze
+  # What the forum called these statuses before it said "resolved". Old links use them.
+  STATUS_ALIASES = { "solved" => "resolved", "unsolved" => "unresolved", "answered" => "resolved" }.freeze
   PERSONAL_FILTERS = %w[unread new].freeze
 
   initialize_with category: nil, track: nil, exercise: nil, locale: nil, user: nil, mine: [], status: nil, filter: nil
+
+  # The status as the forum names it now, or nil if it isn't one.
+  def self.normalize_status(status)
+    status = status.to_s
+    status = STATUS_ALIASES.fetch(status, status)
+    status.presence_in(STATUSES)
+  end
 
   def call
     threads = Forum::Thread.listed_for(user)
@@ -67,9 +76,9 @@ class Forum::Thread::Filter
   end
 
   def filter_by_status(threads)
-    case status.to_s
-    when "solved" then threads.resolved
-    when "unsolved" then threads.unresolved
+    case self.class.normalize_status(status)
+    when "resolved" then threads.resolved
+    when "unresolved" then threads.unresolved
     else threads
     end
   end

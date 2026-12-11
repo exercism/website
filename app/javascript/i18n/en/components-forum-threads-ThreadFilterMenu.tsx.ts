@@ -5,7 +5,7 @@ export default {
   startedByMe: 'Started by me',
   involved: "I'm involved in",
   watching: "I'm watching",
-  unsolved: 'Unanswered',
-  solved: 'Answered',
+  unresolved: 'Unresolved',
+  resolved: 'Resolved',
   clear: 'Clear',
 }

@@ -48,7 +48,12 @@ class Forum::Thread < ApplicationRecord
     where(user_id: user.id).or(where(id: Forum::Post.where(user_id: user.id).where("forum_posts.number > 1").select(:thread_id)))
   }
   scope :latest_first, -> { order(last_posted_at: :desc, id: :desc) }
-  scope :pinned_first, -> { order(Arel.sql("pinned_at DESC NULLS LAST")) }
+  # A pin only counts in the list of the category the thread is in, so a thread
+  # pinned in an area doesn't jump to the top of its parent's list.
+  scope :pinned_first, lambda { |category|
+    pinned_here = sanitize_sql_array(["CASE WHEN forum_threads.category = ? THEN pinned_at END", category.key.to_s])
+    order(Arel.sql("#{pinned_here} DESC NULLS LAST"))
+  }
   scope :top_first, -> { order(likes_count: :desc, posts_count: :desc, id: :desc) }
   scope :resolved, -> { where.not(resolution_post_id: nil) }
   scope :unresolved, -> { where(resolution_post_id: nil) }

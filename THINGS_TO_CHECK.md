@@ -193,6 +193,7 @@ The forum's PRs are merged into this branch. Each one adds what needs checking b
 ## Pinned threads and the moderators' switches
 
 - Pin an old thread in a category. On that category's list (`pages/Forum/Threads/Index.tsx`, `components/forum/threads/ThreadRow.tsx`) it should be at the top, with its pin. On All threads it should sit where its last activity puts it, still with its pin.
+- Pin an old thread in an area, such as Translation. It should be at the top of the area's list, and of its language's list, but in the parent's "All areas" list (Bugs, problems and questions) it should sit where its last activity puts it, still with its pin.
 - As a moderator on a thread, press the Closed and Pinned switches in the moderators' box (`components/forum/thread/ModeratorControls.tsx`). Only the pressed switch should change. The category, track and exercise dropdowns should stay as they are, with no greying or flicker.
 
 ## Locked threads

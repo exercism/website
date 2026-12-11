@@ -4,6 +4,70 @@ class API::ConversationsControllerTest < API::BaseTestCase
   guard_incorrect_token! :api_conversations_path, method: :post
   guard_incorrect_token! :recipients_api_conversations_path
   guard_incorrect_token! :api_conversation_path, args: 1
+  guard_incorrect_token! :api_conversations_path
+
+  test "index gives the conversations with a message since a time, oldest message first" do
+    setup_user
+    old = create :conversation, users: [@current_user, create(:user)], last_message_at: 2.days.ago
+    newer = create :conversation, users: [@current_user, create(:user)], last_message_at: 1.hour.ago
+    newest = create :conversation, users: [@current_user, create(:user)], last_message_at: 1.minute.ago
+    create :conversation, last_message_at: 1.minute.ago
+
+    get api_conversations_path(updated_since: 1.day.ago.iso8601), headers: @headers, as: :json
+
+    assert_response :ok
+    assert_equal [newer.id, newest.id], response.parsed_body["conversations"].pluck("id")
+    assert_equal JSON.parse(SerializeConversations.([newer.reload], @current_user).first.to_json),
+      response.parsed_body["conversations"].first
+    assert_equal newest.reload.last_message_at.iso8601(6), response.parsed_body.dig("meta", "next_updated_since")
+    refute response.parsed_body.dig("meta", "has_more")
+
+    get api_conversations_path, headers: @headers, as: :json
+    assert_equal [old.id, newer.id, newest.id], response.parsed_body["conversations"].pluck("id")
+  end
+
+  test "index pages with its cursor" do
+    setup_user
+    conversations = [3, 2, 1].map do |hours|
+      create :conversation, users: [@current_user, create(:user)], last_message_at: hours.hours.ago
+    end
+
+    get api_conversations_path(limit: 2), headers: @headers, as: :json
+    assert_equal conversations.first(2).map(&:id), response.parsed_body["conversations"].pluck("id")
+    assert response.parsed_body.dig("meta", "has_more")
+
+    get api_conversations_path(limit: 2, updated_since: response.parsed_body.dig("meta", "next_updated_since")), headers: @headers,
+      as: :json
+    assert_equal [conversations.last.id], response.parsed_body["conversations"].pluck("id")
+    refute response.parsed_body.dig("meta", "has_more")
+  end
+
+  test "index refuses a time that isn't ISO 8601" do
+    setup_user
+
+    get api_conversations_path(updated_since: "yesterday"), headers: @headers, as: :json
+
+    assert_response :bad_request
+    assert_equal "conversation_invalid_time", response.parsed_body.dig("error", "type")
+  end
+
+  test "reading conversations and messages with a token marks nothing as read" do
+    setup_user
+    other = create :user
+    conversation = create :conversation, users: [@current_user, other]
+    message = create :conversation_message, conversation:, user: other
+    conversation.update!(last_message_at: message.created_at)
+    notification = create :conversation_message_notification, user: @current_user, status: :unread,
+      params: { message_id: message.id, conversation_id: conversation.id, sender_handle: other.handle }
+
+    get api_conversations_path, headers: @headers, as: :json
+    get api_conversation_path(conversation), headers: @headers, as: :json
+    get api_conversation_messages_path(conversation), headers: @headers, as: :json
+
+    assert_equal [message.id], response.parsed_body["messages"].pluck("id")
+    assert_equal 0, conversation.participants.find_by(user: @current_user).last_read_message_id
+    assert notification.reload.unread?
+  end
 
   test "show gives one conversation as the list shows it" do
     setup_user

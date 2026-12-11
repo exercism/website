@@ -11,8 +11,13 @@ class API::Forum::PostsController < API::Forum::BaseController
   # `meta.next_since` is the last id returned. The caller passes it as `since`
   # to get the next page, and `meta.has_more` says whether there is one.
   # `edited_since` (an ISO 8601 time) limits the feed to posts edited after
-  # that time, and pages in the same way.
+  # that time, and pages in the same way. `since=latest` returns no posts, and
+  # `meta.next_since` is the newest post the feed would return now.
   def index
+    if params[:since] == "latest"
+      return render json: { posts: [], meta: { next_since: ::Forum::Post::RetrieveLatestFeedId.(current_user), has_more: false } }
+    end
+
     edited_since = parse_time(params[:edited_since])
     return render_400(:forum_invalid_time) if params[:edited_since].present? && edited_since.nil?
 

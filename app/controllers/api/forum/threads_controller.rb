@@ -1,7 +1,7 @@
 class API::Forum::ThreadsController < API::Forum::BaseController
   rate_limit_for_user :forum_threads, max: 5, within: 10.minutes, only: :create
   rate_limit_for_user :forum_deletes, max: 10, within: 1.minute, only: :destroy
-  skip_before_action :ensure_onboarded!, only: :show
+  skip_before_action :ensure_onboarded!, only: %i[index show]
   before_action -> { use_thread!(params[:id]) }, only: %i[show update destroy]
   before_action :ensure_moderator!, only: :update
 
@@ -22,6 +22,26 @@ class API::Forum::ThreadsController < API::Forum::BaseController
   # Raised when `locked` or `pinned` is neither true nor false.
   class InvalidFlag < StandardError; end
   rescue_from(InvalidFlag) { render_400(:forum_invalid_flag) }
+
+  # Every thread the user can see, or every thread in a category (`category` is
+  # a key such as `support_translation` or a path such as `support/translation`),
+  # for the automation to read them all. They are sorted by their latest post,
+  # newest first, or oldest first with `order=oldest`. Paging oldest first never
+  # misses a thread, because a thread with a new post moves to the end.
+  def index
+    category = find_listed_category
+    return render_404(:forum_category_not_found) if params[:category].present? && category.nil?
+
+    threads = ::Forum::Thread::Filter.(category:, user: current_user).
+      includes(:track, :exercise, :first_post_status, :resolution_marked_by, resolution_post: { user: :profile }).
+      order(last_posted_at: index_direction, id: index_direction).
+      page(number_param(:page)).per(per_page)
+    authors = ::Forum::Thread.participants_by_id(threads).transform_values { |user| ::Forum::SerializeAuthor.(user) }
+
+    render json: SerializePaginatedCollection.(
+      threads, data: threads.map { |thread| ::Forum::SerializeThread.(thread, authors:) }
+    ).transform_keys { |key| key == :results ? :threads : key }
+  end
 
   # A thread with a page of its posts (`page`, and `per_page` up to 100), for
   # the automation to read a whole thread. Posts are in the same shape as the
@@ -75,6 +95,15 @@ class API::Forum::ThreadsController < API::Forum::BaseController
 
   private
   def per_page = (number_param(:per_page) || MAX_PER_PAGE).clamp(1, MAX_PER_PAGE)
+  def index_direction = string_param(:order) == "oldest" ? :asc : :desc
+
+  def find_listed_category
+    return nil if params[:category].blank?
+
+    key = string_param(:category)
+    category = ::Forum::Category.find_by(key:) || ::Forum::Category.from_path(key)
+    category&.visible_to?(current_user) ? category : nil
+  end
 
   def changes
     {}.tap do |changes|

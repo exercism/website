@@ -31,6 +31,7 @@ en:
       uploaded_image_invalid: "The upload must be a file"
       conversation_not_allowed: "You can't start a conversation with these people."
       conversation_not_found: "This conversation could not be found"
+      conversation_invalid_time: "Times must be written in ISO 8601, such as 2026-12-11T09:00:00Z."
       conversation_recipients_not_found: "We couldn't find everyone you chose. Please check their handles."
       conversation_message_not_found: "This message could not be found"
       conversation_message_not_own: "You can only change your own messages."

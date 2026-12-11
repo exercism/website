@@ -1,11 +1,12 @@
-# A thread at the top of its own page.
+# A thread at the top of its own page. A list of threads passes its people
+# already serialized, as Forum::SerializeThreads does.
 class Forum::SerializeThread
   include Mandate
 
-  initialize_with :thread
+  initialize_with :thread, authors: nil
 
   def call
-    Forum::SerializeThreadSummary.(thread).merge(
+    Forum::SerializeThreadSummary.(thread, authors:).merge(
       resolution_post: resolution_post,
       watchers_count: thread.watchers_count
     )

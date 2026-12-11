@@ -72,7 +72,12 @@ module Forum
   # any thread's resolution. This is access, so it comes from the moderator
   # role (see User::Roles), and is kept in this one place so that it is easy to
   # change.
-  def self.moderator?(user) = !!user&.moderator?
+  def self.moderator?(user) = !!user&.moderator? || all_access?(user)
+
+  # Exercism's own automation acts as the system user (exercism-agent), and it
+  # needs to read and look after every part of the forum, whatever roles the
+  # account has.
+  def self.all_access?(user) = !!user&.system?
 
   # The audiences of the categories the user can see (see
   # Forum::Category#audience). Everyone sees the categories for everyone. The
@@ -80,8 +85,11 @@ module Forum
   # bootcamp_attendees and bootcamp_mentors groups did on Discourse (see
   # User::SetDiscourseGroups), and so do moderators. Moderators and maintainer
   # admins each have their own category, and admins are both. A moderator who
-  # isn't a maintainer admin can't see the maintainer admins' category.
+  # isn't a maintainer admin can't see the maintainer admins' category. The
+  # system user sees every category.
   def self.audiences(user)
+    return Forum::Category::AUDIENCES.dup if all_access?(user)
+
     audiences = [:everyone]
     audiences << :bootcamp if user&.bootcamp_attendee? || user&.bootcamp_mentor? || moderator?(user)
     audiences << :moderators if moderator?(user)

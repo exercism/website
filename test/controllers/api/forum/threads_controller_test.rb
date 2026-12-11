@@ -500,4 +500,79 @@ class API::Forum::ThreadsControllerTest < API::BaseTestCase
     get api_forum_thread_path(thread), headers: @headers, as: :json
     assert_response :ok
   end
+
+  test "index lists every thread the user can see, latest activity first, in the shape of thread show" do
+    setup_user
+    older = create :forum_thread, last_posted_at: 2.days.ago
+    newer = create :forum_thread, last_posted_at: 1.hour.ago
+    [older, newer].each { |thread| create :forum_post, thread: }
+    create :forum_thread, category: Forum::Category.find(:building_moderators)
+
+    get api_forum_threads_path, headers: @headers, as: :json
+
+    assert_response :ok
+    assert_equal [newer.id, older.id], response.parsed_body["threads"].pluck("id")
+    assert_equal JSON.parse(Forum::SerializeThread.(newer).to_json), response.parsed_body["threads"].first
+    assert_equal({ "current_page" => 1, "total_count" => 2, "total_pages" => 1 }, response.parsed_body["meta"])
+  end
+
+  test "index lists a category by its key or its path, with its subcategories" do
+    setup_user
+    translation = create :forum_thread, category: Forum::Category.find(:support_translation)
+    support = create :forum_thread, category: Forum::Category.find(:support)
+    create :forum_thread
+
+    get api_forum_threads_path(category: "support_translation"), headers: @headers, as: :json
+    assert_equal [translation.id], response.parsed_body["threads"].pluck("id")
+
+    get api_forum_threads_path(category: "support/translation"), headers: @headers, as: :json
+    assert_equal [translation.id], response.parsed_body["threads"].pluck("id")
+
+    get api_forum_threads_path(category: "support", order: "oldest"), headers: @headers, as: :json
+    assert_equal [translation.id, support.id], response.parsed_body["threads"].pluck("id")
+  end
+
+  test "index sorts oldest first and pages" do
+    setup_user
+    threads = [3, 2, 1].map { |days| create :forum_thread, last_posted_at: days.days.ago }
+
+    get api_forum_threads_path(order: "oldest", per_page: 2, page: 2), headers: @headers, as: :json
+
+    assert_equal [threads.last.id], response.parsed_body["threads"].pluck("id")
+    assert_equal 2, response.parsed_body.dig("meta", "total_pages")
+  end
+
+  test "index is a 404 for a category that doesn't exist or the user can't see" do
+    setup_user
+
+    get api_forum_threads_path(category: "nope"), headers: @headers, as: :json
+    assert_response :not_found
+    assert_equal "forum_category_not_found", response.parsed_body.dig("error", "type")
+
+    get api_forum_threads_path(category: "building_moderators"), headers: @headers, as: :json
+    assert_response :not_found
+  end
+
+  test "index needs a signed-in user" do
+    get api_forum_threads_path, as: :json
+
+    assert_response :unauthorized
+  end
+
+  test "the system user sees every area and can look after threads" do
+    setup_user create(:user, :system)
+    areas = %i[building_maintainer_admins building_moderators bootcamp].map do |key|
+      create(:forum_thread, category: Forum::Category.find(key)).tap { |thread| create :forum_post, thread: }
+    end
+
+    get api_forum_threads_path(order: "oldest"), headers: @headers, as: :json
+    assert_equal areas.map(&:id), response.parsed_body["threads"].pluck("id")
+
+    get api_forum_thread_path(areas.first), headers: @headers, as: :json
+    assert_response :ok
+
+    patch api_forum_thread_path(areas.first), params: { locked: true }, headers: @headers, as: :json
+    assert_response :ok
+    assert areas.first.reload.locked?
+  end
 end

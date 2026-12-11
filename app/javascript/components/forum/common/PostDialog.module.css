@@ -2,6 +2,16 @@
    page behind. These repeat their class to win over the site's .c-modal. */
 .overlay.overlay.overlay {
     background: rgba(19, 11, 67, 0.45);
+
+    /* On a phone it sits in the top part of the screen, nearer what it's
+       about, in place of the middle of a tall screen. Over the reply box it
+       sits just under the editor's toolbar. */
+    @media (max-width: 719px) {
+        :global(.--modal-container) {
+            align-items: flex-start;
+            padding-top: 150px;
+        }
+    }
 }
 
 .modal.modal.modal {

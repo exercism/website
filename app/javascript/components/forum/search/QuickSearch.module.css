@@ -46,6 +46,40 @@
     }
 }
 
+/* The panel's title, with a button to close it on the right. */
+.popoverHead {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px 12px 0 20px;
+}
+
+.popoverTitle {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--textColor1);
+}
+
+.closeFilters {
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    color: var(--textColor6);
+
+    svg {
+        width: 18px;
+        height: 18px;
+    }
+
+    &:hover {
+        background: var(--backgroundColorD);
+        color: var(--textColor1);
+    }
+}
+
 .fields {
     padding: 16px 20px;
 

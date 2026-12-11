@@ -130,7 +130,8 @@ export function UserCard({ user }: { user: UserToCheck }): JSX.Element {
           disabled={isRunning}
           onClick={() =>
             setConfirmation({
-              title: t('approve.title', { handle }),
+              eyebrow: handle,
+              title: t('approve.title'),
               description: t('approve.description'),
               confirmLabel: t('approve.label'),
               tone: 'purple',
@@ -144,7 +145,8 @@ export function UserCard({ user }: { user: UserToCheck }): JSX.Element {
           disabled={isRunning}
           onClick={() =>
             setConfirmation({
-              title: t('disable.title', { handle }),
+              eyebrow: handle,
+              title: t('disable.title'),
               description: t('disable.description'),
               confirmLabel: t('disable.label'),
               tone: 'red',

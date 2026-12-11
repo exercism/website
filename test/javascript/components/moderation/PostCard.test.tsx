@@ -164,7 +164,8 @@ test('Disable User asks first in a dialog', () => {
 
   userEvent.click(screen.getByRole('button', { name: 'Disable user' }))
   expect(mockRun).not.toHaveBeenCalled()
-  expect(screen.getByText('Disable bob?')).toBeInTheDocument()
+  expect(screen.getByText('Disable this user?')).toBeInTheDocument()
+  expect(screen.getByText('bob', { selector: 'p' })).toBeInTheDocument()
   userEvent.click(screen.getAllByRole('button', { name: 'Disable user' })[1])
 
   expect(mockRun).toHaveBeenCalledWith('/api/v2/moderation/users/bob/disable')

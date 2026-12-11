@@ -191,7 +191,7 @@ test('Approve and Disable ask first in a dialog', () => {
     screen.getByRole('button', { name: 'Permanently approve user' })
   )
   expect(mockRun).not.toHaveBeenCalled()
-  expect(screen.getByText('Approve gh-onboard-test?')).toBeInTheDocument()
+  expect(screen.getByText('Approve this user?')).toBeInTheDocument()
   userEvent.click(
     screen.getAllByRole('button', { name: 'Permanently approve user' })[1]
   )
@@ -200,7 +200,7 @@ test('Approve and Disable ask first in a dialog', () => {
   )
 
   userEvent.click(screen.getByRole('button', { name: 'Disable user' }))
-  expect(screen.getByText('Disable gh-onboard-test?')).toBeInTheDocument()
+  expect(screen.getByText('Disable this user?')).toBeInTheDocument()
   userEvent.click(screen.getAllByRole('button', { name: 'Disable user' })[1])
   expect(mockRun).toHaveBeenLastCalledWith(
     '/api/v2/moderation/users/gh-onboard-test/disable'

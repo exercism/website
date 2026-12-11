@@ -22,7 +22,7 @@ export default {
     handlePlaceholder: 'Their Exercism handle',
     reason: 'Reason (optional)',
     submit: 'Disable',
-    confirmTitle: 'Disable {{handle}}?',
+    confirmTitle: 'Disable this user?',
     confirmDescription:
       "They won't be able to sign in, and everything they wrote will be hidden.",
   },
@@ -33,7 +33,7 @@ export default {
   },
   enable: {
     label: 'Enable',
-    title: 'Enable {{handle}}?',
+    title: 'Enable this user?',
     description:
       'They will be able to sign in again, and what they wrote will show again.',
   },

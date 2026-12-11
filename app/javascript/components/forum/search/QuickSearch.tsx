@@ -12,6 +12,7 @@ import { FilterFields } from './FilterFields'
 import { SearchBox, type Search } from './SearchBox'
 import { SearchModal } from './SearchModal'
 import type { SearchScope } from '@/hooks/forum/use-search-scope'
+import { CloseIcon } from '../icons'
 import styles from './QuickSearch.module.css'
 
 /**
@@ -134,6 +135,20 @@ export function QuickSearch({
             role="group"
             aria-label={t('filters')}
           >
+            <header className={styles.popoverHead}>
+              <h2 className={styles.popoverTitle}>{t('filters')}</h2>
+              <button
+                type="button"
+                className={styles.closeFilters}
+                aria-label={t('closeFilters')}
+                onClick={() => {
+                  setShowFilters(false)
+                  filtersButton.current?.focus()
+                }}
+              >
+                <CloseIcon />
+              </button>
+            </header>
             <div className={styles.fields}>
               <FilterFields value={query} onChange={changeQuery} />
             </div>

@@ -115,7 +115,8 @@ export function PostCard({ post }: { post: PostToCheck }): JSX.Element {
         confirmation={
           confirmingDisable
             ? {
-                title: t('disable.title', { handle: author.handle }),
+                eyebrow: author.handle,
+                title: t('disable.title'),
                 description: t('disable.description'),
                 confirmLabel: t('disable.label'),
                 tone: 'red',

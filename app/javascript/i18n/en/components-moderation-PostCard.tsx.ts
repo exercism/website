@@ -9,7 +9,7 @@ export default {
   cancel: 'Cancel',
   disable: {
     label: 'Disable user',
-    title: 'Disable {{handle}}?',
+    title: 'Disable this user?',
     description:
       "They won't be able to sign in, and everything they wrote will be hidden.",
   },

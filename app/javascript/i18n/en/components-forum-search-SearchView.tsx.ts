@@ -7,6 +7,6 @@ export default {
     title: 'No matches found',
     text: 'Try fewer words or fewer filters.',
   },
-  results_one: '{{formattedCount}} result',
-  results_other: '{{formattedCount}} results',
+  results_one: 'Showing {{formattedCount}} result',
+  results_other: 'Showing {{formattedCount}} results',
 }

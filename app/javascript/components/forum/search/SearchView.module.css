@@ -5,7 +5,34 @@
 }
 
 .count {
-    font-size: 14px;
-    color: var(--textColor6);
-    margin-bottom: 8px;
+    margin: 16px 0;
+    font-size: 15px;
+    line-height: 1.2;
+    color: var(--textColor2);
+
+    /* Smaller on a phone, with less space around it. */
+    @media (max-width: 719px) {
+        margin: 10px 0;
+        font-size: 14px;
+    }
+}
+
+/* The forum's search bar across the page. */
+.searchBar > form {
+    max-width: none;
+}
+
+/* Search tips, at the end of the title's row. Its own padding would push
+   it in from the bar's end, and a phone leaves it out. */
+.tips {
+    align-self: center;
+
+    button {
+        height: auto;
+        padding-inline-end: 0;
+    }
+
+    @media (max-width: 719px) {
+        display: none;
+    }
 }

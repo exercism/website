@@ -1,14 +1,17 @@
+/* Closer to the page's top and to the search bar under it than the page's
+   own padding would put it. */
 .heading {
     display: flex;
     flex-wrap: wrap;
-    align-items: flex-start;
+    align-items: center;
     justify-content: space-between;
     gap: 16px;
-    margin-bottom: 20px;
+    margin-top: -8px;
+    margin-bottom: 12px;
 }
 
 .title {
-    font-size: 24px;
+    font-size: 20px;
     font-weight: 600;
     color: var(--textColor1);
     line-height: 1.25;

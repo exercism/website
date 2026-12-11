@@ -102,7 +102,6 @@ import componentsForumSearchFilterFieldsTsx from './components-forum-search-Filt
 import componentsForumSearchQuickSearchTsx from './components-forum-search-QuickSearch.tsx'
 import componentsForumSearchSearchBoxTsx from './components-forum-search-SearchBox.tsx'
 import componentsForumSearchSearchBubblesTsx from './components-forum-search-SearchBubbles.tsx'
-import componentsForumSearchSearchFormTsx from './components-forum-search-SearchForm.tsx'
 import componentsForumSearchSearchHelpTsx from './components-forum-search-SearchHelp.tsx'
 import componentsForumSearchSearchModalTsx from './components-forum-search-SearchModal.tsx'
 import componentsForumSearchSearchModalResultsTsx from './components-forum-search-SearchModalResults.tsx'
@@ -482,7 +481,6 @@ export default {
   'components/forum/search/SearchBox.tsx': componentsForumSearchSearchBoxTsx,
   'components/forum/search/SearchBubbles.tsx':
     componentsForumSearchSearchBubblesTsx,
-  'components/forum/search/SearchForm.tsx': componentsForumSearchSearchFormTsx,
   'components/forum/search/SearchHelp.tsx': componentsForumSearchSearchHelpTsx,
   'components/forum/search/SearchModal.tsx':
     componentsForumSearchSearchModalTsx,

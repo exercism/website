@@ -67,6 +67,7 @@ class Forum::Thread::UpdateReadingTest < ActiveSupport::TestCase
     assert notification.reload.pending?
 
     Moderation::UpdateContentStatus.(post, :checked)
+    perform_notification_activations
     assert notification.reload.unread?
 
     Forum::Thread::UpdateReading.(thread.reload, user, 2)

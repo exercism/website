@@ -109,6 +109,7 @@ class Forum::Thread::NotifyTest < ActiveSupport::TestCase
     assert notification.reload.pending?
 
     Moderation::UpdateContentStatus.(thread.first_post, :checked)
+    perform_notification_activations
 
     assert thread.reload.visible?
     assert notification.reload.unread?
@@ -126,8 +127,8 @@ class Forum::Thread::NotifyTest < ActiveSupport::TestCase
     User::Notification::Activate.(notification)
     assert notification.reload.pending?
 
-    author.update_column(:moderation_status, :approved)
-    Moderation::ReleaseNotifications.(author)
+    Moderation::UpdateUserStatus.(author, :approved, create(:user))
+    perform_notification_activations
 
     assert notification.reload.unread?
   end

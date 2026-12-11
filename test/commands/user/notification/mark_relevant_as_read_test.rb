@@ -75,4 +75,14 @@ class User::Notifications::MarkRelevantAsReadTest < ActiveSupport::TestCase
     assert unread.reload.read?
     assert pending.reload.pending?
   end
+
+  test "marks a pending notification about held content as read when the user can see the content" do
+    user = create :user, roles: [:moderator]
+    notification = create :mentor_replied_to_discussion_notification, status: :pending, user:,
+      params: { discussion_post: create(:mentor_discussion_post, moderation_status: :flagged) }
+
+    User::Notification::MarkRelevantAsRead.(user, notification.path)
+
+    assert notification.reload.read?
+  end
 end

@@ -102,6 +102,11 @@
             height: 20px;
         }
 
+        /* A phone's keyboard has its own search key, which submits the box. */
+        @media (max-width: 719px) {
+            display: none;
+        }
+
         /* Nothing to search for yet. Repeated to win over the buttons' hover. */
         &:disabled:disabled {
             background: none;

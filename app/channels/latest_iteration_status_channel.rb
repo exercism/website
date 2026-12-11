@@ -1,5 +1,7 @@
 class LatestIterationStatusChannel < ApplicationCable::Channel
   def subscribed
+    return reject unless current_user
+
     solution = current_user.submissions.find_by(uuid: params[:uuid])
     return reject unless solution
 

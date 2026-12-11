@@ -19,4 +19,14 @@ class LatestIterationStatusChannelTest < ActionCable::Channel::TestCase
     assert subscription.rejected?
     assert_no_streams
   end
+
+  test "rejects a signed-out connection" do
+    submission = create :submission
+    stub_connection(current_user: nil)
+
+    subscribe uuid: submission.uuid
+
+    assert subscription.rejected?
+    assert_no_streams
+  end
 end

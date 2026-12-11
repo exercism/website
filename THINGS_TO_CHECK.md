@@ -526,3 +526,9 @@ The forum's PRs are merged into this branch. Each one adds what needs checking b
 - With "reduce motion" turned on in the operating system, the page moves at once, and the highlight stays for a moment and then goes, without fading.
 - Try it after loading the page directly and after reaching it from the thread list.
 - Load the page with a footnote's id in the address (copy it from the address bar after a click): the browser scrolls to it, and it is highlighted.
+
+## Bare URLs in posts and messages become links
+
+- Write a forum post containing a bare URL such as "see https://exercism.org/tracks/ruby." and check it renders as a link without the full stop (`app/javascript/components/forum`'s post and composer preview).
+- Do the same in a new private message.
+- Run `bin/rails forum:rerender_posts` and `bin/rails messages:rerender` so existing posts and messages pick this up.

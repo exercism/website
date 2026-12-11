@@ -8,9 +8,11 @@ class Markdown::ParseDoc
     render: { unsafe: true, attributes: true }
   }.freeze
 
-  initialize_with :text
+  # autolink turns a bare URL such as https://example.com or www.example.com
+  # into a link, as GitHub does.
+  initialize_with :text, autolink: false
 
   def call
-    Commonmarker.parse(text, options: OPTIONS)
+    Commonmarker.parse(text, options: autolink ? OPTIONS.merge(extension: OPTIONS[:extension].merge(autolink: true)) : OPTIONS)
   end
 end

@@ -195,4 +195,28 @@ class Markdown::ParseForForumTest < ActiveSupport::TestCase
     assert_includes html, %(href="https://example.com/:rocket:")
     assert_includes html, "go 🚀"
   end
+
+  test "links bare URLs, leaving trailing punctuation out" do
+    html = Markdown::ParseForForum.(
+      "anyway: https://exercism.org/tracks/bash/exercises/game-of-life/solutions/k8s3dnih9. " \
+      "See www.example.com/a, and (https://example.com/b)."
+    )
+
+    assert_includes html, %(<a href="https://exercism.org/tracks/bash/exercises/game-of-life/solutions/k8s3dnih9" rel="nofollow">https://exercism.org/tracks/bash/exercises/game-of-life/solutions/k8s3dnih9</a>.)
+    assert_includes html, %(href="http://www.example.com/a")
+    assert_includes html, %(href="https://example.com/b")
+    assert_includes html, "</a>)."
+  end
+
+  test "does not link bare URLs in code" do
+    html = Markdown::ParseForForum.("`https://example.com/a`\n\n```\nhttps://example.com/b\n```")
+
+    refute_includes html, "<a "
+  end
+
+  test "does not autolink disallowed protocols" do
+    html = Markdown::ParseForForum.("javascript:alert(1) and data:text/html,hi")
+
+    refute_includes html, "<a "
+  end
 end

@@ -8,7 +8,8 @@ class Markdown::ParseForConversations
 
   initialize_with :markdown
 
-  PARSE_OPTIONS = { strict: true, strip_h1: false, lower_heading_levels_by: 2, nofollow_links: true, heading_ids: false }.freeze
+  PARSE_OPTIONS = { strict: true, strip_h1: false, lower_heading_levels_by: 2, nofollow_links: true, heading_ids: false,
+                    autolink: true }.freeze
 
   def call
     text, expressions = Markdown::ExtractMath.(markdown.to_s)

@@ -9,7 +9,8 @@ class Markdown::ParseForForum
   initialize_with :markdown
 
   # Posts are written by anyone, so their links get rel="nofollow".
-  PARSE_OPTIONS = { strict: true, strip_h1: false, lower_heading_levels_by: 1, nofollow_links: true, heading_ids: false }.freeze
+  PARSE_OPTIONS = { strict: true, strip_h1: false, lower_heading_levels_by: 1, nofollow_links: true, heading_ids: false,
+                    autolink: true }.freeze
 
   def call
     text, expressions = Markdown::ExtractMath.(markdown.to_s)

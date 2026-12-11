@@ -56,4 +56,10 @@ class Markdown::ParseForConversationsTest < ActiveSupport::TestCase
 
     assert_includes html, "Thanks 👍 <code>:+1:</code>"
   end
+
+  test "links bare URLs" do
+    html = Markdown::ParseForConversations.("see https://example.com/a.")
+
+    assert_includes html, %(<a href="https://example.com/a" target="_blank" rel="noreferrer nofollow">https://example.com/a</a>.)
+  end
 end

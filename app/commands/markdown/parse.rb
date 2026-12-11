@@ -12,7 +12,7 @@ class Markdown::Parse
   # private messages (see StrictScrubber). A strict parse never embeds videos,
   # because the players' iframes and styles are what it removes.
   initialize_with :text, nofollow_links: false, strip_h1: true, lower_heading_levels_by: 1, heading_ids: true, embeds: true,
-    strict: false
+    strict: false, autolink: false
 
   def call
     return "" if text.blank?
@@ -60,7 +60,7 @@ class Markdown::Parse
 
   memoize
   def raw_html
-    doc = Markdown::Render.(text, :doc, strip_h1:, lower_heading_levels_by:)
+    doc = Markdown::Render.(text, :doc, strip_h1:, lower_heading_levels_by:, autolink:)
     Markdown::RenderHTML.(doc, nofollow_links:, heading_ids:)
   end
 

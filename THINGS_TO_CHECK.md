@@ -580,3 +580,9 @@ The forum's PRs are merged into this branch. Each one adds what needs checking b
   Its row (`components/forum/threads/ThreadRow.tsx`) should have no unread number (`components/forum/threads/ThreadStateMarker.tsx`), and clicking it should still open it at the first post you haven't read.
 - Watch it with the eye button on the thread page (`components/forum/thread/ThreadWatchToggle.tsx`), go back to the list, and it should now be in Unread with its number.
 - As a moderator, no thread in Unread should open with nothing new to read, including imported threads whose last post on Discourse was a "closed this topic" note.
+
+## Dropdown ids on server-rendered pages
+
+- Open the thread list signed in (`/forum/off-topic?filter=unread`, `app/javascript/pages/Forum/Threads/Index.tsx`) with the browser console open, and check that React reports no hydration mismatch.
+  The category, track and exercise dropdowns (`app/javascript/components/forum/common/ForumSelect.tsx`, built on `app/javascript/components/common/SingleSelect.tsx`) now get their `aria-controls` id from React's `useId` in `app/javascript/components/dropdowns/useDropdown.tsx`.
+- Do the same on a thread page as a moderator, and check that each dropdown still opens, and that the arrow keys and Enter work in it.

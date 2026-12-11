@@ -1,12 +1,5 @@
-import React, {
-  useState,
-  useEffect,
-  useMemo,
-  useRef,
-  KeyboardEvent,
-} from 'react'
+import React, { useState, useEffect, useId, useRef, KeyboardEvent } from 'react'
 import { usePanel, PanelOptions } from '../../hooks/use-panel'
-import { v4 as uuidv4 } from 'uuid'
 
 export type DropdownAttributes = {
   buttonAttributes: ButtonAttributes
@@ -48,9 +41,9 @@ export const useDropdown = (
     usePanel(panelOptions || {})
   const menuItemElementsRef = useRef<HTMLLIElement[]>([])
   const [focusIndex, setFocusIndex] = useState<number | null | undefined>()
-  const id = useMemo(() => {
-    return uuidv4()
-  }, [])
+  // useId gives the server render and the browser's first render the same id,
+  // so a page rendered on the server hydrates without a mismatch.
+  const id = useId()
 
   const handleButtonKeyDown = (e: React.KeyboardEvent) => {
     switch (e.key) {

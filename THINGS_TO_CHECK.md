@@ -256,7 +256,8 @@ The forum's PRs are merged into this branch. Each one adds what needs checking b
 
 ## Seeds for checking
 
-- Run `bin/rails forum:seed_dev messages:seed_dev` on your development database (`lib/forum_dev_seed.rb`, `lib/forum_check_seed.rb`, `lib/messages_dev_seed.rb`). It should finish without errors, and `FORUM_CHECKS.md` lists a thread or conversation for each thing to check, with who to sign in as.
+- Run `TESTER=<your handle> bin/rails forum:seed_dev messages:seed_dev` on your development database (`lib/forum_dev_seed.rb`, `lib/forum_check_seed.rb`, `lib/messages_dev_seed.rb`).
+  It should finish without errors, and `FORUM_CHECKS.md` lists a thread or conversation for each thing to check, with the state to set with `bin/forum-check-state`.
 
 ## Moderators deleting an opening post
 
@@ -373,25 +374,32 @@ The forum's PRs are merged into this branch. Each one adds what needs checking b
 
 ## Thread visibility flag and post counts
 
-- Run `bin/rails db:migrate` and `bin/rails forum:seed_dev`, then open `/forum` (`pages/Forum/Threads/Index.tsx`) signed out, as `check-student`, as `check-purgatory-author` and as `check-moderator`. The "Check:" threads for purgatory, disabled authors, waiting for Jev and flagged opening posts should be listed or missing exactly as `FORUM_CHECKS.md` describes, and the category cards' counts (`components/forum/threads/CategoryCard.tsx`) should match.
+- Run `bin/rails db:migrate` and `bin/rails forum:seed_dev`, then open `/forum` (`pages/Forum/Threads/Index.tsx`) signed out, as a member, as `check-purgatory-author` and as a moderator (`bin/forum-check-state`). The "Check:" threads for purgatory, disabled authors, waiting for Jev and flagged opening posts should be listed or missing exactly as `FORUM_CHECKS.md` describes, and the category cards' counts (`components/forum/threads/CategoryCard.tsx`) should match.
 - As `check-moderator`, flag the opening post of a thread with no replies from others, then sign out and check it leaves the list, and that its URL still opens with "This post has been hidden while it gets checked by moderators." (`components/forum/post/HiddenPostPlaceholder.tsx`). Approve it from the post's moderation band (`components/forum/post/PostModerationNote.tsx`) and check it comes back.
 - Disable a user who has replied to threads on the "Users to check" page, and check that the reply counts in the list (`components/forum/threads/ThreadRow.tsx`) and "Thread at a glance" (`components/forum/thread/ThreadNumbers.tsx`) drop by their replies once the background job has run. Enable them again and check the counts come back.
 - As an untrusted user, reply to a thread. Signed out, the thread's reply count and page count (`pages/Forum/Threads/Show.tsx`) should leave the reply out until Jev passes it, and the author should see their reply on the page.
 
 ## Unread counts from the last post everyone sees
 
-- Run `bin/rails db:migrate`, then sign in as `check-student` and open `/forum` (`pages/Forum/Threads/Index.tsx`). The unread numbers on the category cards (`components/forum/threads/CategoryCard.tsx`), the Unread tab's count, the Unread list and each row's unread marker (`components/forum/threads/ThreadStateMarker.tsx`) should match what they showed before the migration.
-- As an untrusted user, reply to a thread that `check-student` has read to the end. As `check-student`, the thread should not show as unread while Jev checks the reply. As `check-moderator`, having read the thread to the end, it should show as unread with a marker of 1, and clicking the row (`components/forum/threads/ThreadRow.tsx`) should open at the reply.
+- Run `bin/rails db:migrate`, then sign in as the tester (the seeds' `TESTER`, as a `member`) and open `/forum` (`pages/Forum/Threads/Index.tsx`). The unread numbers on the category cards (`components/forum/threads/CategoryCard.tsx`), the Unread tab's count, the Unread list and each row's unread marker (`components/forum/threads/ThreadStateMarker.tsx`) should match what they showed before the migration.
+- As an untrusted user, reply to a thread that the tester (the seeds' `TESTER`, as a `member`) has read to the end. As `check-student`, the thread should not show as unread while Jev checks the reply. As `check-moderator`, having read the thread to the end, it should show as unread with a marker of 1, and clicking the row (`components/forum/threads/ThreadRow.tsx`) should open at the reply.
 - As the untrusted author, the thread should not show as unread after posting the reply.
-- Search for `in:unseen` on `/forum/search` (`pages/Forum/Search/Index.tsx`) as `check-student` and check the results match the Unread list.
+- Search for `in:unseen` on `/forum/search` (`pages/Forum/Search/Index.tsx`) as the tester (the seeds' `TESTER`, as a `member`) and check the results match the Unread list.
 
 ## Moderators' unread counts, posts to check and flagged threads
 
 - As `check-moderator`, open `/forum` (`pages/Forum/Threads/Index.tsx`). The unread numbers on the category cards (`components/forum/threads/CategoryCard.tsx`), the Unread tab and each row's marker (`components/forum/threads/ThreadStateMarker.tsx`) should look as before. A thread read to the end whose last post was then deleted now shows in the moderator's Unread list, with no number on its marker.
 - As `check-moderator`, open a thread with a flagged post, a post by an author in purgatory and a reported post. The box beside the thread (`ModeratorControls`) should count all three, and the amber bands (`components/forum/post/PostModerationNote.tsx`) should match.
-- Flag the opening post of a thread with no replies from others. Signed out and as `check-student`, its URL should now be a 404 (this replaces the "its URL still opens" check under "Thread visibility flag and post counts"). Its author and `check-moderator` should still open it, and once someone else's reply is shown as normal, everyone should open it, with the opening post as "This post has been hidden while it gets checked by moderators." (`components/forum/post/HiddenPostPlaceholder.tsx`).
+- Flag the opening post of a thread with no replies from others. Signed out and as the tester (the seeds' `TESTER`, as a `member`), its URL should now be a 404 (this replaces the "its URL still opens" check under "Thread visibility flag and post counts"). Its author and `check-moderator` should still open it, and once someone else's reply is shown as normal, everyone should open it, with the opening post as "This post has been hidden while it gets checked by moderators." (`components/forum/post/HiddenPostPlaceholder.tsx`).
 
 ## Threads by authors in purgatory
 
 - Start two threads as an untrusted member, and reply to one of them as someone else. Then put the member in purgatory by flagging one of their posts. As another member, the thread with the reply stays in `/forum` (`pages/Forum/Threads/Index.tsx`) with no author in its row, its opening post shown as being checked and the reply as normal (`components/forum/post/HiddenPostPlaceholder.tsx`). The other thread is a 404 and missing from lists and counts. As the author and as a moderator, both open. Approve the member as a moderator: both threads show to everyone as normal.
-- Run `bin/rails forum:seed_dev` and follow checks 48 and 49 in `FORUM_CHECKS.md`, which now use "Check: Thread by an author in purgatory" (900041) and "Check: Thread by an author in purgatory with no replies" (900042).
+- Run the seeds and follow checks 51 and 52 in `FORUM_CHECKS.md`, which now use "Check: Thread by an author in purgatory" (900041) and "Check: Thread by an author in purgatory with no replies" (900042).
+
+## Forum checks with one signed-in tester
+
+- Run `TESTER=<your handle> bin/rails forum:seed_dev messages:seed_dev`, then `bin/forum-check-state <your handle> moderator` and `member` (`bin/forum-check-state`, `lib/dev_seed.rb`).
+  Each command should finish in under a second, and a reload should show the Moderator Controls box (`components/forum/thread/ModeratorControls.tsx`) on `/forum/t/check-move-posts-yourself/900026` only as a moderator.
+- Work through a few checks in `FORUM_CHECKS.md` with a Claude Code session, as its first section describes, and check that it records each result in `~/forum-checks-progress.md`.
+- Open `/forum/t/check-code-blocks/900002` and `/messages/900006`, and check that the 120-line code blocks stop at 80% of the window's height (`components/forum/post/MarkdownContent.module.css`).

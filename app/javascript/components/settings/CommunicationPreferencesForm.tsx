@@ -78,7 +78,7 @@ export default function CommunicationPreferencesForm({
 
   return (
     <form data-turbo="false" onSubmit={handleSubmit}>
-      {GROUPS.map((group) => (
+      {GROUPS.filter((group) => preferences[group].length > 0).map((group) => (
         <React.Fragment key={group}>
           <h2>{titles[group]}</h2>
           {preferences[group].map((p) => (

@@ -22,6 +22,19 @@ class Forum::Thread::NotifyTest < ActiveSupport::TestCase
     assert_equal 3, User::Notification.count
   end
 
+  test "before the forum opens, a new thread notifies only admins" do
+    close_forum!
+    category = Forum::Category.find(:programming)
+    thread = create(:forum_thread, category:)
+    create(:forum_post, thread:, number: 1)
+    admin = create(:forum_category_watch, category:, user: create(:user, :admin)).user
+    create(:forum_category_watch, category:)
+
+    Forum::Thread::Notify.(thread)
+
+    assert_equal admin, User::Notification.sole.user
+  end
+
   test "Forum::Thread::Create queues it, and the author hears nothing" do
     category = Forum::Category.find(:programming)
     watcher = create(:forum_category_watch, category:).user

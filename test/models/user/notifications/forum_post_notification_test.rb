@@ -67,6 +67,13 @@ class User::Notifications::ForumPostNotificationTest < ActiveSupport::TestCase
     end
   end
 
+  test "the email doesn't go if the forum has closed to the user" do
+    notification = create :forum_post_notification, status: :unread
+    close_forum!
+
+    refute notification.reload.email_should_send?
+  end
+
   test "each type of email follows its own preference" do
     {
       forum_post_notification: :email_on_forum_post_notification,

@@ -11,6 +11,8 @@
 #   moderation, it may be what holds the thread back, and its notifications
 #   wait for the check (see User::Notifications::AboutForum#moderated_content),
 #   so then only the category's audience counts.
+# - anyone who can't use the forum yet. Before it opens (see
+#   Forum.available_to?), only admins can.
 class Forum::Post::RetrieveNotifiableUsers
   include Mandate
 
@@ -26,7 +28,7 @@ class Forum::Post::RetrieveNotifiableUsers
 
     ids = user_ids.uniq - [post.user_id] - muted_ids
     ids -= notified_ids if skip_notified
-    User.where(id: ids).includes(:data).select { |user| can_see_thread?(user) }
+    User.where(id: ids).includes(:data).select { |user| ::Forum.available_to?(user) && can_see_thread?(user) }
   end
 
   private

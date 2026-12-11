@@ -38,7 +38,8 @@ module User::Notifications::AboutForum
 
   # In the minutes before the email goes, the post may have been deleted,
   # flagged or hidden because its author was disabled, or the user may have
-  # lost access to the thread. Deleting a reply or a thread deletes its
-  # notifications, so only a deleted opening post is left to check.
-  def email_should_send? = super && post.content_visible_to?(user)
+  # lost access to the thread or to the forum (see Forum.available_to?).
+  # Deleting a reply or a thread deletes its notifications, so only a deleted
+  # opening post is left to check.
+  def email_should_send? = super && ::Forum.available_to?(user) && post.content_visible_to?(user)
 end

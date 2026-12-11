@@ -59,6 +59,22 @@ class Forum::Post::NotifyTest < ActiveSupport::TestCase
     assert_equal 2, User::Notification.count
   end
 
+  test "before the forum opens, a post notifies only admins" do
+    close_forum!
+    thread = create :forum_thread
+    admin = create :user, :admin, handle: "admin"
+    member = create :user, handle: "member"
+    [admin, member].each { |user| create(:forum_thread_watch, thread:, user:) }
+    mentioned_admin = create :user, :admin, handle: "mentioned-admin"
+    create :user, handle: "mentioned-member"
+    post = create(:forum_post, thread:, user: trusted_author, number: 2,
+      content_markdown: "Hi @mentioned-admin and @mentioned-member")
+
+    Forum::Post::Notify.(post)
+
+    assert_equal [admin, mentioned_admin].sort_by(&:id), User::Notification.all.map(&:user).sort_by(&:id)
+  end
+
   test "a mention in a thread the person muted sends nothing" do
     thread = create :forum_thread
     alice = create :user, handle: "alice"

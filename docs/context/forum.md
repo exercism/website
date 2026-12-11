@@ -48,6 +48,8 @@ While the forum is off:
   `/r/forum` redirects the same way.
   The header's Forum item (`ViewComponents::SiteHeader#discover_submenu`) and the footer's link to Building Exercism point at Discourse for everyone but admins.
   The signed-out header and the footer are cached with the switch in their keys.
+- Forum notifications and their emails go only to admins (`Forum::Post::RetrieveNotifiableUsers`), and the forum's section of the email preferences shows only to them (`SerializeCommunicationPreferences`).
+  If the forum closes again before an email goes, `User::Notifications::AboutForum#email_should_send?` stops it.
 - The text in `help_pages` (`config/locales/exercises/en.yml`, the HELP.md given with each downloaded exercise) and the welcome email (`config/locales/views/mailers/notifications_mailer.yml`) links to forum.exercism.org.
   These are plain text with no switch, so they change to `exercism.org/forum` when the forum opens.
 

@@ -66,7 +66,10 @@
 /* A narrow editor (a phone) keeps all ten tools on one row: tighter, and
    scrolling sideways if they still don't fit. */
 @container editor (max-width: 420px) {
+    /* Not the date picker's anchor here, or the sideways scroll would cut it
+       off. It opens under the whole bar instead (EditorBox.module.css). */
     .toolbar {
+        position: static;
         flex-wrap: nowrap;
         gap: 2px;
         padding-inline: 4px;

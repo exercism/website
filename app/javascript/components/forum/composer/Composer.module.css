@@ -163,6 +163,15 @@
         min-height: 0;
     }
 
+    /* On a phone the dock fills the screen, but the box starts at a normal
+       height and grows as the text does, with the buttons under it. */
+    @media (max-width: 640px) {
+        .editorArea {
+            flex: 0 1 auto;
+            min-height: 260px;
+        }
+    }
+
     .footer {
         gap: 8px;
     }

@@ -560,14 +560,24 @@ export default function CodeMirrorEditor({
       return
     }
     setDateSelection(null)
-    applyResult(
-      insertAt(
-        view.state.doc.toString(),
-        dateSelection.start,
-        dateSelection.end,
-        html
-      )
-    )
+    const text = view.state.doc.toString()
+    // A space keeps it apart from a word or tag straight before it.
+    const before = text[dateSelection.start - 1]
+    const spaced = before && !/\s/.test(before) ? ` ${html}` : html
+    applyResult(insertAt(text, dateSelection.start, dateSelection.end, spaced))
+    // Once the picker has gone and the box has grown, the date is scrolled
+    // into view, however far down the text it went.
+    requestAnimationFrame(() => {
+      const current = viewRef.current
+      if (current) {
+        current.dispatch({
+          effects: EditorView.scrollIntoView(
+            current.state.selection.main.head,
+            { y: 'center' }
+          ),
+        })
+      }
+    })
   }
 
   return (

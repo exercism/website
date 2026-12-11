@@ -11,6 +11,13 @@
     border: 1px solid var(--borderColor7);
     border-radius: 10px;
     box-shadow: 0 12px 32px rgba(79, 72, 160, 0.18);
+
+    /* In a narrow editor (a phone) it spans the editor's width. */
+    @container editor (max-width: 420px) {
+        right: 4px;
+        width: auto;
+        max-width: none;
+    }
 }
 
 .fields {
@@ -38,6 +45,7 @@
 .hint {
     margin-top: 8px;
     font-size: 12px;
+    line-height: 1.4;
     color: var(--textColor6);
 }
 

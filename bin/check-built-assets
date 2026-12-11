@@ -1,0 +1,79 @@
+#!/usr/bin/env node
+
+// Checks a folder of compiled assets, as deployed to the asset host, and
+// fails if a JS import, a CSS url() or a manifest entry names a file that
+// isn't in it.
+//
+// Usage: bin/check-built-assets <folder>
+
+const fs = require('fs')
+const path = require('path')
+
+const root = process.argv[2]
+if (!root || !fs.existsSync(root)) {
+  console.error('Usage: bin/check-built-assets <folder>')
+  process.exit(2)
+}
+
+const IMPORT_PATTERN = /\b(?:from|import)\s*\(?\s*["'](\.{1,2}\/[^"']+)["']/g
+const CSS_URL_PATTERN = /url\(\s*["']?\/assets\/([^"')?#]+)/g
+
+const problems = []
+let checkedImports = 0
+let checkedUrls = 0
+
+function filesIn(dir) {
+  return fs.readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
+    const file = path.join(dir, entry.name)
+    return entry.isDirectory() ? filesIn(file) : [file]
+  })
+}
+
+function report(file, target) {
+  problems.push(`${path.relative(root, file)} refers to missing ${target}`)
+}
+
+const files = filesIn(root)
+
+for (const file of files.filter((f) => f.endsWith('.js') || f.endsWith('.mjs'))) {
+  const content = fs.readFileSync(file, 'utf8')
+  for (const [, target] of content.matchAll(IMPORT_PATTERN)) {
+    checkedImports++
+    if (!fs.existsSync(path.join(path.dirname(file), target))) report(file, target)
+  }
+}
+
+for (const file of files.filter((f) => f.endsWith('.css'))) {
+  const content = fs.readFileSync(file, 'utf8')
+  for (const [, target] of content.matchAll(CSS_URL_PATTERN)) {
+    checkedUrls++
+    if (!fs.existsSync(path.join(root, target))) report(file, `/assets/${target}`)
+  }
+}
+
+const manifestPath = path.join(root, '.manifest.json')
+if (!fs.existsSync(manifestPath)) {
+  problems.push('.manifest.json is missing')
+}
+const manifest = fs.existsSync(manifestPath)
+  ? JSON.parse(fs.readFileSync(manifestPath, 'utf8'))
+  : {}
+
+for (const [logicalPath, entry] of Object.entries(manifest)) {
+  const digestedPath = typeof entry === 'string' ? entry : entry.digested_path
+  if (!fs.existsSync(path.join(root, digestedPath))) {
+    problems.push(`.manifest.json maps ${logicalPath} to missing ${digestedPath}`)
+  }
+}
+
+console.log(
+  `Checked ${checkedImports} JS imports, ${checkedUrls} CSS urls and ${
+    Object.keys(manifest).length
+  } manifest entries in ${files.length} files.`
+)
+
+if (problems.length > 0) {
+  console.error(`${problems.length} problems:`)
+  problems.forEach((problem) => console.error(`  ${problem}`))
+  process.exit(1)
+}

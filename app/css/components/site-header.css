@@ -477,6 +477,15 @@ body.keyboard-navigation .nav-element:hover .arrow {
             }
         }
 
+        /* Signed out, the logo, language switcher, auth buttons and
+         * "Explore" label are wider than most phones, and the whole page
+         * widened to fit them. The button keeps its icon and aria-label. */
+        & .exercism-link {
+            @apply me-12;
+        }
+        & .explore-menu > span {
+            @apply hidden;
+        }
         /* Leave room for the close button beside the name. */
         & .user-menu-dropdown li.profile a {
             padding-inline-end: 52px;
@@ -529,10 +538,6 @@ body.namespace-docs {
         @apply bg-backgroundColorA;
         @apply border-0;
 
-        & .exercism-link {
-            @apply me-32;
-        }
-
         & .docs-search {
             /* TODO: Readd once implemented */
             /* @apply block; */
@@ -547,10 +552,6 @@ body.namespace-about {
     & #site-header {
         @apply bg-backgroundColorA;
         @apply border-0;
-
-        & .exercism-link {
-            @apply me-32;
-        }
     }
 }
 
@@ -558,6 +559,11 @@ body:not(.controller-pages.action-index) {
     #site-header {
         .auth-buttons + .c-react-wrapper-dropdowns-dropdown {
             @apply min-w-[135px] lg:min-w-[0];
+
+            /* Matches the icon-only Explore button on phones. */
+            @media screen and (max-width: 500px) {
+                min-width: 60px;
+            }
         }
     }
 }

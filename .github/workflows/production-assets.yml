@@ -1,0 +1,59 @@
+name: Production assets
+
+# The other jobs serve assets through Propshaft's development server, which
+# names and finds files differently from a production build. This builds the
+# assets the way the deploy does and checks that every file they refer to
+# exists.
+on:
+  pull_request:
+    paths:
+      - app/javascript/esbuild.js
+      - config/initializers/assets.rb
+      - Gemfile.lock
+      - package.json
+      - pnpm-lock.yaml
+      - docker/rails.Dockerfile
+      - bin/check-built-assets
+      - .github/workflows/production-assets.yml
+
+permissions:
+  contents: read
+
+concurrency:
+  group: production-assets-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    name: Build and check the production assets
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069
+
+      - name: Resolve the bundler version
+        id: images
+        run: echo "bundler_version=$(awk '/BUNDLED WITH/ {getline;$1=$1;print}' Gemfile.lock)" >> "$GITHUB_OUTPUT"
+
+      # The same build as the deploy's "Copy assets from Dockerfile" step. It
+      # reads the deploy's cache but never writes to it.
+      - name: Build the assets
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc
+        with:
+          context: .
+          file: docker/rails.Dockerfile
+          target: assets
+          outputs: type=local,dest=assets
+          build-args: |
+            BUNDLER_VERSION=${{ steps.images.outputs.bundler_version }}
+            WEBSITE_ASSETS_HOST=https://assets.exercism.org
+            SENTRY_JS_DSN=https://public@sentry.invalid/1
+          cache-from: type=gha,scope=rails
+
+      - name: Check the assets
+        run: bin/check-built-assets assets

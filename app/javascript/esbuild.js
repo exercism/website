@@ -33,7 +33,7 @@ function build() {
       bundle: true,
       sourcemap: true,
       format: 'esm',
-      // chunkNames: '[name]-[hash]-1',
+      chunkNames: '[name]-[hash].digested',
       splitting: true,
       minify: process.env.NODE_ENV === 'production',
       outdir: '.built-assets',

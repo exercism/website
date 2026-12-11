@@ -26,7 +26,7 @@ RUN bundle config set frozen 'true' && \
     bundle config set without 'development test' && \
     bundle config set path "${BUNDLE_PATH}"
 
-RUN gem install propshaft -v 0.4.0 --no-document --install-dir=$BUNDLE_PATH
+RUN gem install propshaft -v 1.3.2 --no-document --install-dir=$BUNDLE_PATH
 RUN gem install nokogiri -v 1.18.8 --no-document --install-dir=$BUNDLE_PATH
 RUN gem install anycable -v 1.6.0 --no-document --install-dir=$BUNDLE_PATH
 RUN gem install oj -v 3.14.3 --no-document --install-dir=$BUNDLE_PATH

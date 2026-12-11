@@ -359,6 +359,7 @@ export const grammars: Record<string, Grammar> = {
     requires: ['xml'],
   },
   j: { load: () => import('@exercism/highlightjs-j') },
+  'dyalog-apl': { load: () => import('@exercism/highlightjs-dyalog-apl') },
 }
 
 export const aliases: Record<string, string> = {
@@ -577,4 +578,6 @@ export const aliases: Record<string, string> = {
   'red/system': 'red',
   bal: 'ballerina',
   ijs: 'j',
+  dyalog: 'dyalog-apl',
+  apl: 'dyalog-apl',
 }

@@ -74,7 +74,7 @@ class NotificationTest < ActiveSupport::TestCase
 
     notification = User::Notifications::AddedToContributorsPageNotification.create!(user:)
 
-    assert_equal "http://test.exercism.org/assets/icons/contributors-8873894d89a89d8a22512b9253d17a57b91df2d7.svg",
+    assert_equal "http://test.exercism.org/assets/icons/contributors-aaacf637.svg",
       notification.image_url
   end
 
@@ -84,7 +84,7 @@ class NotificationTest < ActiveSupport::TestCase
 
     notification = User::Notifications::AddedToContributorsPageNotification.create!(user:)
 
-    assert_equal "/my-assets/assets/icons/contributors-8873894d89a89d8a22512b9253d17a57b91df2d7.svg",
+    assert_equal "/my-assets/assets/icons/contributors-aaacf637.svg",
       notification.image_url
   end
 end

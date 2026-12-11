@@ -403,6 +403,21 @@ end.
 `,
   },
   {
+    slug: 'dyalog-apl',
+    language: 'dyalog-apl',
+    keyword: [':Whi', ':While'],
+    afterWord: ['x←⎕UC', '⎕UCS'],
+    declared: ['gree', 'greeting'],
+    code: `⍝ Greets someone
+Greet←{
+    greeting←'Hello, ',⍵
+    10<≢⍵:greeting
+    ‸
+    'Hi'
+}
+`,
+  },
+  {
     slug: 'elixir',
     language: 'elixir',
     keyword: ['unl', 'unless'],

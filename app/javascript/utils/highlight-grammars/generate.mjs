@@ -56,6 +56,7 @@ const EXTRA_GRAMMARS = [
   ["red", "highlightjs-redbol"],
   ["ballerina", "@ballerina/highlightjs-ballerina"],
   ["j", "@exercism/highlightjs-j"],
+  ["dyalog-apl", "@exercism/highlightjs-dyalog-apl"],
 ];
 
 // highlight.js's own index registers its languages in this order.

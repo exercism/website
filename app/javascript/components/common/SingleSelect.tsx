@@ -1,5 +1,5 @@
 // i18n-namespace: components/common/SingleSelect.tsx
-import React, { useCallback } from 'react'
+import React, { useCallback, useEffect } from 'react'
 import { Icon } from './Icon'
 import { useDropdown } from '../dropdowns/useDropdown'
 import { useAppTranslation } from '@/i18n/useAppTranslation'
@@ -12,6 +12,7 @@ export const SingleSelect = <T extends unknown>({
   OptionComponent,
   className = '',
   disabled = false,
+  closeOnScroll = false,
 }: {
   value: T
   options: readonly T[]
@@ -20,6 +21,8 @@ export const SingleSelect = <T extends unknown>({
   OptionComponent: React.ComponentType<{ option: T }>
   className?: string
   disabled?: boolean
+  // Whether the list closes when the page scrolls, as the forum's do.
+  closeOnScroll?: boolean
 }): JSX.Element => {
   const { t } = useAppTranslation('components/common/SingleSelect.tsx')
   const {
@@ -39,6 +42,16 @@ export const SingleSelect = <T extends unknown>({
       offset: 8,
     }
   )
+  // Scrolling the list itself doesn't scroll the page, so it stays open.
+  useEffect(() => {
+    if (!open || !closeOnScroll) {
+      return
+    }
+    const close = () => setOpen(false)
+    window.addEventListener('scroll', close, { passive: true })
+    return () => window.removeEventListener('scroll', close)
+  }, [open, closeOnScroll, setOpen])
+
   const handleChange = useCallback(
     (option: T) => {
       setValue(option)

@@ -25,30 +25,50 @@
     width: min(520px, calc(100vw - 32px));
     max-height: 70vh;
     overflow-y: auto;
-    padding: 16px;
+    padding: 16px 20px 20px;
     background: var(--backgroundColorA);
     border: 1px solid var(--borderColor7);
     border-radius: 12px;
-    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+    /* As the forum's other menus. */
+    box-shadow: 0 12px 32px rgba(79, 72, 160, 0.18);
     font-size: 14px;
+    line-height: 1.5;
     color: var(--textColor2);
+
+    /* Each filter or operator as inline code, as in a post. */
+    /* A whole piece of code moves to the next line when it doesn't fit. */
+    code {
+        display: inline-block;
+        padding: 0 6px;
+        border-radius: 4px;
+        background: var(--backgroundColorD);
+        font-size: 13px;
+        color: var(--textColor1);
+        white-space: nowrap;
+    }
 }
 
 .intro {
-    margin-bottom: 12px;
+    margin-bottom: 14px;
+    padding-bottom: 14px;
+    border-bottom: 1px solid var(--borderColor7);
+    color: var(--textColor5);
 }
 
 .list {
     display: grid;
-    gap: 10px;
+    /* As wide as the panel, so the code wraps inside it. */
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+}
+
+/* The filters, then what they do. */
+.item dt {
+    line-height: 1.9;
+    color: var(--textColor6);
 }
 
 .item dd {
     margin: 2px 0 0;
-    color: var(--textColor6);
-}
-
-.item code {
-    font-size: 13px;
-    overflow-wrap: anywhere;
+    color: var(--textColor5);
 }

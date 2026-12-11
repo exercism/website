@@ -20,13 +20,18 @@ describe('SearchHelp', () => {
     render(<SearchHelp />)
     fireEvent.click(screen.getByRole('button', { name: 'Search tips' }))
 
-    expect(screen.getByText('@alice or user:alice')).toBeVisible()
-    expect(
-      screen.getByText('status:open, locked, resolved, unresolved or noreplies')
-    ).toBeVisible()
-    expect(
-      screen.getByText(/after: starts at the beginning of that period/)
-    ).toBeVisible()
+    // Each filter is its own piece of code, joined in plain text.
+    const region = screen.getByRole('region')
+    expect(region).toHaveTextContent('@alice or user:alice')
+    expect(screen.getByText('@alice', { selector: 'code' })).toBeVisible()
+    expect(screen.getByText('user:alice', { selector: 'code' })).toBeVisible()
+    expect(region).toHaveTextContent(
+      'status:open, locked, resolved, unresolved or noreplies'
+    )
+    expect(region).toHaveTextContent(
+      'after: starts at the beginning of that period'
+    )
+    expect(screen.getByText('after:', { selector: 'code' })).toBeVisible()
     expect(screen.getByRole('region')).toHaveTextContent(
       'Use “quotes” for a phrase, or for either word and -word to leave one out.'
     )

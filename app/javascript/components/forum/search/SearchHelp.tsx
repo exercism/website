@@ -107,19 +107,26 @@ export function SearchHelp() {
             {FILTERS.map(({ key, examples }) => (
               <div key={key} className={styles.item}>
                 <dt>
-                  <code>
-                    {examples.length === 1
-                      ? examples[0]
-                      : t(
-                          `examples.or${examples.length}`,
-                          Object.fromEntries(
-                            examples.map((example, i) => [LETTERS[i], example])
-                          )
-                        )}
-                  </code>
+                  {examples.length === 1 ? (
+                    <code>{examples[0]}</code>
+                  ) : (
+                    <Trans
+                      i18nKey={`examples.or${examples.length}`}
+                      ns="components/forum/search/SearchHelp.tsx"
+                      values={Object.fromEntries(
+                        examples.map((example, i) => [LETTERS[i], example])
+                      )}
+                      components={{ code: <code /> }}
+                    />
+                  )}
                 </dt>
                 <dd>
-                  {t(`meanings.${key}`, { after: 'after:', before: 'before:' })}
+                  <Trans
+                    i18nKey={`meanings.${key}`}
+                    ns="components/forum/search/SearchHelp.tsx"
+                    values={{ after: 'after:', before: 'before:' }}
+                    components={{ code: <code /> }}
+                  />
                 </dd>
               </div>
             ))}

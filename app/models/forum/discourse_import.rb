@@ -114,9 +114,10 @@ module Forum::DiscourseImport
 
   # category_users.notification_level and tag_users.notification_level use the
   # levels above, and one more: watching first post (4) tells someone about
-  # each new topic, but not its replies. Our category watches tell people about
-  # every post, so only watching (3) becomes a category watch. Our forum has no
-  # category mutes and no tags, so the import counts the rest and reports them.
+  # each new topic, but not its replies. Our category watch tells people about
+  # each new thread, so both watching (3) and watching first post (4) become a
+  # category watch. Our forum has no category mutes and no tags, so the import
+  # counts those and reports them.
   WATCHING_FIRST_POST_LEVEL = 4
 
   # Watches on these Discourse categories aren't brought over, because their

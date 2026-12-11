@@ -50,16 +50,25 @@ class Forum::DiscourseImport::ImportCategoryUsersTest < ActiveSupport::TestCase
     assert_equal 5, stats[:category_watches_left_out]
   end
 
-  test "counts the mutes and the watches of first posts, which have no place here" do
+  test "imports watching first post as a category watch" do
+    insert_discourse!(:category_users, user_id: 1, category_id: 20, notification_level: 4)
+    insert_discourse!(:category_users, user_id: 2, category_id: 661, notification_level: 4)
+
+    stats = run!
+
+    assert_equal [[@alice.id, "announcements"], [@bob.id, "bootcamp"]].sort,
+      Forum::CategoryWatch.pluck(:user_id, :category).map { |user_id, category| [user_id, category.key] }.sort
+    assert_equal 2, stats[:category_watches_imported]
+  end
+
+  test "counts the mutes, which have no place here" do
     insert_discourse!(:category_users, user_id: 1, category_id: 20, notification_level: 0)
     insert_discourse!(:category_users, user_id: 2, category_id: 20, notification_level: 0)
-    insert_discourse!(:category_users, user_id: 1, category_id: 21, notification_level: 4)
 
     stats = run!
 
     assert_equal 0, Forum::CategoryWatch.count
     assert_equal 2, stats[:category_mutes_left_out]
-    assert_equal 1, stats[:category_first_post_watches_left_out]
   end
 
   test "can run again, and keeps the watches people already have" do

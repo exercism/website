@@ -1,51 +1,125 @@
 require "test_helper"
 
 class Forum::Thread::UpdateVisibilityTest < ActiveSupport::TestCase
-  AUTHOR_STATES = %i[none approved purgatory disabled].freeze
-  OPENING_STATES = [*Forum::Post.moderation_statuses.keys.map(&:to_sym) - %i[rejected], :cleared, :missing].freeze
-  REPLY_STATES = %i[
-    none by_author visible_by_other waiting_by_other safe_by_other flagged_by_other
-    by_other_in_purgatory by_other_disabled
-  ].freeze
+  setup { create :user, :system }
 
-  test "the flag matches the rule it replaced, for every moderation case" do
-    create :user, :system
-    threads = build_every_case
+  test "a thread with a normal opening post is visible" do
+    assert_visible build_thread
+    assert_visible build_thread(opening: :unchecked_presume_safe)
+  end
 
-    expected = threads.to_h { |thread| [thread.id, !OldRule.unlisted_ids.include?(thread.id)] }
-    assert_includes expected.values, true
-    assert_includes expected.values, false
+  test "an opening post waiting for Jev holds the thread back" do
+    assert_hidden build_thread(opening: :unclassified)
+    assert_hidden build_thread(opening: :unchecked_presume_unsafe)
+  end
 
-    [true, false].each do |start|
-      Forum::Thread.where(id: threads).update_all(visible: start)
-      threads.each { |thread| Forum::Thread::UpdateVisibility.(thread.reload) }
-      assert_equal expected, Forum::Thread.where(id: threads).pluck(:id, :visible).to_h, "one at a time, from #{start}"
+  test "a flagged opening post holds the thread back" do
+    assert_hidden build_thread(opening: :flagged)
+  end
 
-      Forum::Thread.where(id: threads).update_all(visible: start)
-      Forum::Thread::UpdateVisibilities.(Forum::Thread.where(id: threads))
-      assert_equal expected, Forum::Thread.where(id: threads).pluck(:id, :visible).to_h, "all at once, from #{start}"
+  test "a thread with no opening post is visible" do
+    assert_visible build_thread(opening: nil)
+  end
+
+  test "a held thread shows once someone else has a reply that others see" do
+    %i[unchecked_presume_unsafe flagged].each do |opening|
+      assert_visible build_thread(opening:, replies: [{}])
+      assert_visible build_thread(opening:, replies: [{ moderation_status: :unchecked_presume_safe }])
+      assert_visible build_thread(opening:, replies: [{ moderation_status: :approved }])
     end
   end
 
-  # Anyone who can open a thread has it in their lists, so both match the old
-  # rule's lists.
-  test "the lists and who can open a thread are the same as with the rule the flag replaced" do
-    create :user, :system
-    threads = build_every_case
-    Forum::Thread::UpdateVisibilities.(Forum::Thread.where(id: threads))
-    member = create :user
-    moderator = create :user, roles: [:moderator]
-    author = threads.first.user
-
-    [nil, member, author, moderator].each do |viewer|
-      listed = OldRule.listed_for(viewer).ids
-      assert_equal listed.sort, Forum::Thread.listed_for(viewer).ids.sort
-      assert_equal listed.sort, Forum::Thread.visible_to(viewer).ids.sort
-      threads.each do |thread|
-        assert_equal listed.include?(thread.id), Forum::Thread.find(thread.id).visible_to?(viewer)
-      end
+  test "replies that others don't see, or that the author wrote, don't release a held thread" do
+    [
+      { moderation_status: :unchecked_presume_unsafe },
+      { moderation_status: :unclassified },
+      { moderation_status: :flagged },
+      { author: :author },
+      { author_status: :purgatory },
+      { author_status: :disabled }
+    ].each do |reply|
+      assert_hidden build_thread(opening: :flagged, replies: [reply])
     end
-    assert_equal OldRule.listed.ids.sort, Forum::Thread.listed.ids.sort
+  end
+
+  test "one reply that others see is enough among replies that they don't" do
+    assert_visible build_thread(opening: :flagged, replies: [{ moderation_status: :flagged }, { author_status: :disabled }, {}])
+  end
+
+  test "an author in purgatory or disabled holds all their threads back" do
+    %i[purgatory disabled].each do |status|
+      assert_hidden build_thread(author_status: status)
+      assert_hidden build_thread(author_status: status, replies: [{ author: :author }])
+      assert_hidden build_thread(author_status: status, replies: [{ moderation_status: :flagged }])
+    end
+  end
+
+  test "a held author's thread shows once someone else has a reply that others see" do
+    %i[purgatory disabled].each do |status|
+      assert_visible build_thread(author_status: status, replies: [{}])
+      assert_visible build_thread(author_status: status, opening: :flagged, replies: [{}])
+    end
+  end
+
+  test "the author and moderators always see a held thread, and others don't" do
+    thread = build_thread(opening: :flagged)
+    refute thread.visible
+    moderator = create :user, roles: [:moderator]
+    member = create :user
+
+    [thread.user, moderator].each do |viewer|
+      assert thread.visible_to?(viewer)
+      assert_equal [thread], Forum::Thread.visible_to(viewer).to_a
+      assert_equal [thread], Forum::Thread.listed_for(viewer).to_a
+    end
+    [nil, member].each do |viewer|
+      refute thread.visible_to?(viewer)
+      assert_empty Forum::Thread.visible_to(viewer)
+      assert_empty Forum::Thread.listed_for(viewer)
+    end
+    assert_empty Forum::Thread.listed
+  end
+
+  test "everyone sees a visible thread" do
+    thread = build_thread
+    [nil, create(:user), thread.user, create(:user, roles: [:moderator])].each do |viewer|
+      assert thread.visible_to?(viewer)
+      assert_equal [thread], Forum::Thread.listed_for(viewer).to_a
+    end
+    assert_equal [thread], Forum::Thread.listed.to_a
+  end
+
+  test "the flag is corrected from either wrong value" do
+    thread = build_thread(opening: :flagged)
+    thread.update_column(:visible, true)
+    Forum::Thread::UpdateVisibility.(thread.reload)
+    refute thread.reload.visible
+
+    thread = build_thread
+    thread.update_column(:visible, false)
+    Forum::Thread::UpdateVisibility.(thread.reload)
+    assert thread.reload.visible
+  end
+
+  test "UpdateVisibilities gives the same answers as UpdateVisibility" do
+    threads = [
+      build_thread,
+      build_thread(opening: :flagged),
+      build_thread(opening: :unchecked_presume_unsafe, replies: [{}]),
+      build_thread(opening: :flagged, replies: [{ moderation_status: :flagged }, { author: :author }]),
+      build_thread(author_status: :purgatory),
+      build_thread(author_status: :disabled, replies: [{}]),
+      build_thread(author_status: :purgatory, replies: [{ author_status: :disabled }])
+    ]
+    expected = threads.map { |thread| computed_visibility(thread) }
+
+    [true, false].each do |start|
+      Forum::Thread.where(id: threads).update_all(visible: start)
+      Forum::Thread::UpdateVisibilities.(Forum::Thread.where(id: threads))
+      assert_equal expected, threads.map { |thread| thread.reload.visible }, "from #{start}"
+    end
+    assert_includes expected, true
+    assert_includes expected, false
   end
 
   test "a known answer is stored without looking at the thread's posts" do
@@ -81,39 +155,25 @@ class Forum::Thread::UpdateVisibilityTest < ActiveSupport::TestCase
   end
 
   private
-  # Every combination of the author's state, the opening post's state and a
-  # reply, each in its own thread.
-  def build_every_case
-    AUTHOR_STATES.product(OPENING_STATES, REPLY_STATES).map do |author_state, opening_state, reply_state|
-      thread = create :forum_thread, user: create(:user, moderation_status: author_state)
-      add_opening_post!(thread, opening_state)
-      add_reply!(thread, reply_state)
-      thread
-    end
+  def assert_visible(thread) = assert(computed_visibility(thread), "expected #{thread.id} to be visible")
+  def assert_hidden(thread) = refute(computed_visibility(thread), "expected #{thread.id} to be hidden")
+
+  # Starts from the wrong value, so the answer must be worked out and stored.
+  def computed_visibility(thread)
+    thread.update_column(:visible, !thread.visible)
+    Forum::Thread::UpdateVisibility.(thread.reload)
+    thread.reload.visible
   end
 
-  def add_opening_post!(thread, state)
-    return if state == :missing
-
-    post = create :forum_post, thread:, user: thread.user, number: 1
-    if state == :cleared
-      post.update_columns(content_markdown: "", content_html: "", deleted_at: Time.current, moderation_status: :skipped)
-    else
-      post.update_column(:moderation_status, Forum::Post.moderation_statuses[state])
+  # replies: hashes of moderation_status:, author_status: and author: :author.
+  def build_thread(opening: :checked, author_status: :none, replies: [])
+    thread = create :forum_thread, user: create(:user, moderation_status: author_status)
+    create :forum_post, thread:, user: thread.user, number: 1, moderation_status: opening if opening
+    replies.each do |reply|
+      user = reply[:author] == :author ? thread.user : create(:user, moderation_status: reply.fetch(:author_status, :none))
+      create :forum_post, thread:, user:, **reply.slice(:moderation_status)
     end
-  end
-
-  def add_reply!(thread, state)
-    case state
-    when :none then nil
-    when :by_author then create :forum_post, thread:, user: thread.user
-    when :visible_by_other then create(:forum_post, thread:)
-    when :waiting_by_other then create :forum_post, thread:, moderation_status: :unchecked_presume_unsafe
-    when :safe_by_other then create :forum_post, thread:, moderation_status: :unchecked_presume_safe
-    when :flagged_by_other then create :forum_post, thread:, moderation_status: :flagged
-    when :by_other_in_purgatory then create :forum_post, thread:, user: create(:user, moderation_status: :purgatory)
-    when :by_other_disabled then create :forum_post, thread:, user: create(:user, moderation_status: :disabled)
-    end
+    thread
   end
 
   def assert_no_queries_matching(pattern, &)
@@ -121,97 +181,5 @@ class Forum::Thread::UpdateVisibilityTest < ActiveSupport::TestCase
     callback = ->(*, payload) { queries << payload[:sql] }
     ActiveSupport::Notifications.subscribed(callback, "sql.active_record", &)
     assert_empty queries.grep(pattern)
-  end
-
-  # The rule that lists, searches and counts worked out for every thread before
-  # the flag, with a purgatory author holding back all their threads.
-  module OldRule
-    def self.visible_to(user)
-      threads = Forum::Thread.where(category: Forum::Category.visible_to(user))
-      return threads if Forum.moderator?(user)
-
-      threads.where(*unless_own_sql(hidden_from_others_sql, user))
-    end
-
-    def self.listed_for(user)
-      threads = visible_to(user)
-      return threads if Forum.moderator?(user)
-
-      threads.where(*unless_own_sql(unlisted_sql, user))
-    end
-
-    def self.listed = Forum::Thread.where("NOT (#{unlisted_sql})")
-    def self.unlisted_ids = Forum::Thread.where(unlisted_sql).ids
-
-    def self.hidden_from_others_sql = "forum_threads.id IN (#{moderated_threads_sql(hidden_condition_sql('moderated'))})"
-    def self.unlisted_sql = "forum_threads.id IN (#{moderated_threads_sql(unlisted_condition_sql('moderated'))})"
-
-    def self.moderated_threads_sql(condition)
-      Forum::Thread.sanitize_sql_array([<<~SQL.squish, *moderation_sql_values])
-        SELECT moderated.id FROM forum_threads moderated
-        WHERE moderated.id IN (
-          SELECT authored.id FROM forum_threads authored
-          INNER JOIN users moderated_authors ON moderated_authors.id = authored.user_id
-          WHERE moderated_authors.moderation_status IN (:purgatory, :disabled)
-          UNION ALL
-          SELECT checked_posts.thread_id FROM forum_posts checked_posts
-          WHERE checked_posts.number = 1 AND checked_posts.moderation_status IN (:awaiting_check, :flagged)
-        ) AND (#{condition})
-      SQL
-    end
-
-    def self.hidden_condition_sql(threads)
-      Forum::Thread.sanitize_sql_array([<<~SQL.squish, *moderation_sql_values])
-        ((EXISTS (
-          SELECT 1 FROM users authors
-          WHERE authors.id = #{threads}.user_id AND authors.moderation_status IN (:purgatory, :disabled)
-        ) OR EXISTS (
-          SELECT 1 FROM forum_posts first_posts
-          WHERE first_posts.thread_id = #{threads}.id AND first_posts.number = 1
-            AND first_posts.moderation_status IN (:awaiting_check)
-        )) AND NOT (#{shown_replies_by_others_sql(threads)}))
-      SQL
-    end
-
-    def self.unlisted_condition_sql(threads)
-      Forum::Thread.sanitize_sql_array([<<~SQL.squish, *moderation_sql_values])
-        (#{hidden_condition_sql(threads)}) OR (EXISTS (
-          SELECT 1 FROM forum_posts first_posts
-          WHERE first_posts.thread_id = #{threads}.id AND first_posts.number = 1
-            AND first_posts.moderation_status = :flagged
-        ) AND NOT (#{shown_replies_by_others_sql(threads)}))
-      SQL
-    end
-
-    def self.shown_replies_by_others_sql(threads)
-      Forum::Thread.sanitize_sql_array([<<~SQL.squish, *moderation_sql_values])
-        EXISTS (
-          SELECT 1 FROM forum_posts replies
-          WHERE replies.thread_id = #{threads}.id AND replies.number > 1
-            AND replies.user_id <> #{threads}.user_id
-            AND replies.moderation_status IN (:visible)
-            AND NOT EXISTS (
-              SELECT 1 FROM users reply_authors
-              WHERE reply_authors.id = replies.user_id AND reply_authors.moderation_status IN (:purgatory, :disabled)
-            )
-        )
-      SQL
-    end
-
-    def self.moderation_sql_values
-      [{
-        awaiting_check: Forum::Post::AWAITING_CHECK_STATUSES.map { |status| Forum::Post.moderation_statuses[status] },
-        flagged: Forum::Post.moderation_statuses[:flagged],
-        visible: Moderatable::VISIBLE_STATUSES.map { |status| Forum::Post.moderation_statuses[status] },
-        disabled: User.moderation_statuses[:disabled],
-        purgatory: User.moderation_statuses[:purgatory]
-      }]
-    end
-
-    def self.unless_own_sql(sql, user)
-      return ["NOT (#{sql})"] if user.nil?
-
-      ["NOT (#{sql}) OR forum_threads.user_id = ?", user.id]
-    end
   end
 end

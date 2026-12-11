@@ -69,6 +69,16 @@ class Forum::Post::CreateTest < ActiveSupport::TestCase
     end
   end
 
+  test "fetches the titles of the post's links later" do
+    thread = create :forum_thread
+
+    assert_enqueued_with(job: MandateJob, args: ->(args) { args.first == "LinkTitle::FetchForContent" }) do
+      Forum::Post::Create.(thread, create(:user), "See https://example.com")
+    end
+    LinkTitle::FetchForContent.expects(:defer).never
+    Forum::Post::Create.(thread, create(:user), "No links")
+  end
+
   test "records the post it replies to" do
     thread = create :forum_thread
     first = create(:forum_post, thread:)

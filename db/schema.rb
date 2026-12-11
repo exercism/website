@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.2].define(version: 2026_12_11_171540) do
+ActiveRecord::Schema[7.2].define(version: 2026_12_11_185922) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "citext"
   enable_extension "plpgsql"
@@ -863,6 +863,15 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_11_171540) do
     t.index ["solution_id"], name: "fk_rails_5d9f1bf4bd"
     t.index ["submission_id"], name: "index_iterations_on_submission_id", unique: true
     t.index ["uuid"], name: "iterations_uuid"
+  end
+
+  create_table "link_titles", force: :cascade do |t|
+    t.text "url", null: false
+    t.string "title"
+    t.datetime "fetched_at", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["url"], name: "index_link_titles_on_url", unique: true
   end
 
   create_table "mailshots", force: :cascade do |t|

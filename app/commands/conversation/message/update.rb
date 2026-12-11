@@ -8,6 +8,7 @@ class Conversation::Message::Update
 
     message.update!(content_markdown:, edited_at: Time.current)
     Conversation::NotifyParticipants.(message.conversation, change: :message_updated, message:)
+    message.fetch_link_titles_later
     message
   end
 end

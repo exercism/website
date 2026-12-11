@@ -16,6 +16,14 @@ class Conversation::Message < ApplicationRecord
 
   def edited? = edited_at.present?
 
+  # Fetches the titles of other sites' pages that the message links to, in a
+  # job (see LinkTitle::FetchForContent).
+  def fetch_link_titles_later
+    return unless content_markdown.match?(Forum::Post::LINK)
+
+    LinkTitle::FetchForContent.defer(self)
+  end
+
   # Used by messages:rerender. It leaves updated_at alone, so the message doesn't look edited.
   def render_content_html! = update_column(:content_html, Markdown::ParseForConversations.(content_markdown))
 

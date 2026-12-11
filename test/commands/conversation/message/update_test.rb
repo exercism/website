@@ -15,6 +15,14 @@ class Conversation::Message::UpdateTest < ActiveSupport::TestCase
     end
   end
 
+  test "fetches the titles of the edited message's links later" do
+    message = create :conversation_message
+
+    assert_enqueued_with(job: MandateJob, args: ->(args) { args.first == "LinkTitle::FetchForContent" }) do
+      Conversation::Message::Update.(message, "See https://example.com")
+    end
+  end
+
   test "an unchanged message isn't marked as edited" do
     message = create :conversation_message, content_markdown: "Hello"
 

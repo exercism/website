@@ -795,3 +795,27 @@ These need the optional import database from the setup, signed in as iHiD.
 88. **Emoji in a private message.**
     Open New conversation at `/messages`, type `:+1` and choose 👍.
     The preview and the sent message show 👍.
+
+## Link titles
+
+89. **Links to Exercism pages.**
+    State: `bin/forum-check-state <you> member`.
+    Open any thread and click Reply.
+    Type `See http://local.exercism.io:3020/tracks/ruby for more.` and, on a line of its own, `http://local.exercism.io:3020/tracks/ruby/exercises/bob`.
+    Within a second the preview shows "Ruby on Exercism" inside the sentence and "Bob in Ruby on Exercism" on its own line, and both still go to those pages.
+    Add `[my link](http://local.exercism.io:3020/tracks/ruby)`: it stays "my link".
+    Add a link to your own profile: it shows "<your handle>'s profile on Exercism".
+    Post the reply, and it shows the same titles.
+
+90. **Links to other sites.**
+    This needs Sidekiq, which `bin/dev` runs.
+    State: `bin/forum-check-state <you> member`.
+    Reply to any thread with `Read https://www.ruby-lang.org/en/ today.`
+    The preview and the new post show the address at first.
+    Reload the page a few seconds later: the link shows the page's title, and still goes to the same address.
+    Reply again with a link to a PDF or an image: it keeps showing the address.
+
+91. **Link titles in a private message.**
+    Open New conversation at `/messages` and send a message with `http://local.exercism.io:3020/tracks/ruby` and `https://www.ruby-lang.org/en/` on their own lines.
+    The preview shows "Ruby on Exercism" and the other address.
+    Reload a few seconds after sending: the second link shows the Ruby site's title.

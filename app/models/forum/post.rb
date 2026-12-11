@@ -4,6 +4,7 @@ class Forum::Post < ApplicationRecord
 
   PER_PAGE = 20
   MAX_LENGTH = 100_000
+  LINK = %r{https?://|www\.}i
 
   self.moderation_label_key = :forum_post
 
@@ -116,6 +117,14 @@ class Forum::Post < ApplicationRecord
     return unless content_markdown.match?(/!\[|<img/i)
 
     Forum::Post::CopyRemoteImages.defer(self)
+  end
+
+  # Fetches the titles of other sites' pages that the post links to, in a job
+  # (see LinkTitle::FetchForContent).
+  def fetch_link_titles_later
+    return unless content_markdown.match?(LINK)
+
+    LinkTitle::FetchForContent.defer(self)
   end
 
   # The post's revisions count too, so an image edited out of a post still

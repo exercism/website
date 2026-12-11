@@ -27,6 +27,14 @@ class Forum::Post::UpdateTest < ActiveSupport::TestCase
     refute_equal moderator, post.user
   end
 
+  test "fetches the titles of the edited post's links later" do
+    post = create :forum_post
+
+    assert_enqueued_with(job: MandateJob, args: ->(args) { args.first == "LinkTitle::FetchForContent" }) do
+      Forum::Post::Update.(post, post.user, "See www.example.com")
+    end
+  end
+
   test "does nothing if the content is unchanged" do
     post = create :forum_post, content_markdown: "Same"
 

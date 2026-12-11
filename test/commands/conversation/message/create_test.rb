@@ -41,6 +41,15 @@ class Conversation::Message::CreateTest < ActiveSupport::TestCase
     end
   end
 
+  test "fetches the titles of the message's links later" do
+    alice = create :user
+    conversation = create :conversation, users: [alice, create(:user)]
+
+    assert_enqueued_with(job: MandateJob, args: ->(args) { args.first == "LinkTitle::FetchForContent" }) do
+      Conversation::Message::Create.(conversation, alice, "See https://example.com")
+    end
+  end
+
   test "tells the people in the conversation" do
     alice = create :user
     bob = create :user

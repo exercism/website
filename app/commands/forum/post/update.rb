@@ -10,6 +10,7 @@ class Forum::Post::Update
 
     Moderation::Moderate.(post, edited: true)
     post.copy_remote_images_later
+    post.fetch_link_titles_later
     Forum::Post::NotifyMentionedUsers.defer(post)
     post
   end

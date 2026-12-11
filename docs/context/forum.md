@@ -529,7 +529,7 @@ The site has one markdown parser, `Markdown::Parse`. Forum posts and private mes
 - `Markdown::ParseForForum` renders forum posts. `Forum::Post` calls it whenever a post's markdown changes, and the composer's preview endpoint calls it too. `Forum::Post::Create` renders the post before it locks the thread, so the lock is held only briefly.
 - `Markdown::ParseForConversations` renders private messages. `Conversation::Message` calls it whenever a message's markdown changes, and the New conversation preview (`POST /api/v2/conversations/markdown/preview`, `API::Conversations::MarkdownController`) calls it too.
 
-Both parse with `strict: true`, which adds the strict scrub (`Markdown::Parse::StrictScrubber`) after the site's usual one, and never embeds videos, so a video link stays a link. Only code keeps a class (its `language-*`), and every `style`, `data-*` attribute and event handler goes, as do forms, iframes, scripts and style elements. Both commands add math (see "The composer") and show other sites' images as links (see "Images from other sites"). Both show emoji and track shortcodes (see "Emoji and track shortcodes"). Only forum posts link @mentions (`Forum::Post::RenderMentions`). Links get `rel="nofollow"`. Post headings start at `<h2>` and message headings at `<h3>`, without ids. Mentoring and the rest of the site use plain `Markdown::Parse`.
+Both parse with `strict: true`, which adds the strict scrub (`Markdown::Parse::StrictScrubber`) after the site's usual one, and never embeds videos, so a video link stays a link. Only code keeps a class (its `language-*`), and every `style`, `data-*` attribute and event handler goes, as do forms, iframes, scripts and style elements. Both commands add math (see "The composer") and show other sites' images as links (see "Images from other sites"). Both show emoji and track shortcodes (see "Emoji and track shortcodes"). Both show page titles in place of bare links (see "Link titles"). Only forum posts link @mentions (`Forum::Post::RenderMentions`). Links get `rel="nofollow"`. Post headings start at `<h2>` and message headings at `<h3>`, without ids. Mentoring and the rest of the site use plain `Markdown::Parse`.
 
 When the rendering rules change, `bin/rails forum:rerender_posts` and `bin/rails messages:rerender` render every post's and message's stored HTML again. Neither changes `updated_at`.
 
@@ -584,7 +584,47 @@ The strict scrub also removes `<audio>`, `<video>`, `<source>` and `<track>`, an
 
 A post can take an image from another site (`![](https://elsewhere/x.png)` or an `<img src>`). Until we have a copy, the post shows that image as a link, so the reader's browser never calls the other site (`Markdown::LinkRemoteImages`, run by `Markdown::ParseForForum`). A private message shows it as a link in the same way (`Markdown::ParseForConversations`), and nothing copies a message's images, so they stay links. After a post is created or edited, `Forum::Post::CopyRemoteImages` runs in a Sidekiq job on the `background` queue. It downloads each image (up to 10 a post) with `UploadedImage::FetchRemote`, saves it with `UploadedImage::Create` (so SVGs become PNGs and the usual size and type limits apply), and rewrites the post's markdown and HTML to the image's URL. The rewrite makes no revision and leaves `edited_at` alone. The markdown can spell an address in several ways (`HTTPS://Host:443/`, `<a b.png>`, `a\(1\).png`, `&amp;`, a reference definition), and the job matches them all. If it can't find an address in the markdown, it doesn't download the image. If an image can't be copied, the markdown keeps the original address and the post keeps showing a link. Each copy keeps the address it came from in `uploaded_images.origin`. If the post's author already has a copy of that address, the job uses it and downloads nothing, so editing a post, or an edit that arrives while the job is copying, never makes a second copy.
 
-`FetchRemote` guards against server-side request forgery. It allows only http and https on ports 80 and 443. It resolves the host and refuses any address that isn't public (private, loopback, link-local such as the cloud metadata address, shared, multicast and reserved ranges, and IPv4 addresses written inside IPv6). It connects to the address it checked, and applies the same checks to each of at most 3 redirects. It has timeouts, a size cap while the body streams in, and a content type check.
+`FetchRemote` guards against server-side request forgery, with the guards in `FetchFromPublicWeb`, which `LinkTitle::FetchRemote` shares (see "Link titles"). It allows only http and https on ports 80 and 443. It resolves the host and refuses any address that isn't public (private, loopback, link-local such as the cloud metadata address, shared, multicast and reserved ranges, and IPv4 addresses written inside IPv6). It connects to the address it checked, and applies the same checks to each of at most 3 redirects. It has timeouts, a size cap while the body streams in, and a content type check.
+
+## Link titles
+
+When a post or a message links to a page with a bare address, such as `https://exercism.org/tracks/bash` written on its own, the link shows the page's title in place of the address.
+The link still goes to the same address.
+A link whose text the author wrote, as in `[my solution](https://...)`, keeps that text.
+`Markdown::ShowLinkTitles` does this as the last step of `Markdown::ParseForForum` and `Markdown::ParseForConversations`, so a title never turns into an emoji, a mention or math.
+`Markdown::RetrieveBareLinks` finds the links that show their own address.
+Titles are set as text, so the HTML escapes them, and each is cut to 150 characters.
+
+An Exercism page's title comes from our own data, with no fetching (`Markdown::RetrieveExercismLinkTitles`).
+It knows tracks, exercises, published solutions, profiles, docs pages and forum threads, with or without a locale in the path.
+A link to an imported thread's old address on Discourse (`https://forum.exercism.org/t/<slug>/<id>`) shows the thread's title, because imported threads keep their ids.
+Only pages that everyone can see get a title, so a link to a thread in the moderators' categories or to an unpublished solution shows its address.
+The titles are worded as the pages' own `<title>`s, such as "k8s3dnih9's solution for Conway's Game of Life in Bash on Exercism", and are always in the default locale, because the stored HTML is the same for every reader.
+The composer's preview shows these titles straight away.
+If a track, exercise or thread is renamed, the posts that link to it keep the old title until they are rendered again.
+
+Another site's title is fetched after the post or message is saved.
+`Forum::Post::Create`, `Forum::Post::Update`, `Conversation::Message::Create` and `Conversation::Message::Update` queue `LinkTitle::FetchForContent` on the `background` queue if the markdown has an address in it.
+The job fetches the title of up to 10 bare links (`LinkTitle::Fetch`), then renders the post's or message's HTML again with `render_content_html!`, which leaves `updated_at` alone.
+Readers see the title the next time they load the page, because nothing tells open pages about it.
+Until then, and in the preview, the link shows its address.
+
+`link_titles` keeps each address's title with the time it was fetched, so many posts can link to one page and the page is fetched once.
+A fetch that found no title is kept too, with no title.
+A title is fetched again after 30 days, and a failure after a day.
+If a page that had a title can't be read the next time, it keeps the old title.
+Rendering reads this table and never fetches.
+Addresses over 2,000 characters and our own sites are never fetched.
+
+`LinkTitle::FetchRemote` reads the title.
+A HEAD request doesn't return the title, so it makes a GET and stops reading after the first 64KB.
+It takes the page's `og:title`, or else its `<title>`.
+Anything that isn't HTML has no title.
+It has the same guards as copying images (see "Images from other sites"), because both inherit from `FetchFromPublicWeb`.
+The page's images and other files are never loaded, by us or by readers' browsers.
+
+Nothing fetches other sites' titles for posts and messages saved before link titles existed.
+`bin/rails forum:rerender_posts` and `bin/rails messages:rerender` give them the Exercism titles, and any other titles already fetched.
 
 ## The composer
 

@@ -16,7 +16,7 @@ class Conversation::Message::Create
       create_message!
       conversation.update!(last_message_at: message.created_at)
     end
-    send_notifications_after_commit!
+    queue_jobs_after_commit!
     Conversation::NotifyParticipants.(conversation, change: :message_created, message:)
     message
   end
@@ -25,10 +25,13 @@ class Conversation::Message::Create
   def create_message! = message
 
   # If this runs inside a bigger transaction (as when Conversation::Start
-  # creates the conversation), the job waits until that commits, so that it
+  # creates the conversation), the jobs wait until that commits, so that they
   # can find the message.
-  def send_notifications_after_commit!
-    ActiveRecord.after_all_transactions_commit { Conversation::Message::SendNotifications.defer(message) }
+  def queue_jobs_after_commit!
+    ActiveRecord.after_all_transactions_commit do
+      Conversation::Message::SendNotifications.defer(message)
+      message.fetch_link_titles_later
+    end
   end
 
   memoize

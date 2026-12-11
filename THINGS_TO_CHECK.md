@@ -529,7 +529,7 @@ The forum's PRs are merged into this branch. Each one adds what needs checking b
 
 ## Bare URLs in posts and messages become links
 
-- Write a forum post containing a bare URL such as "see https://exercism.org/tracks/ruby." and check it renders as a link without the full stop (`app/javascript/components/forum`'s post and composer preview).
+- Write a forum post containing a bare URL such as "see https://exercism.org/tracks/ruby." and check it renders as a link without the full stop (`app/javascript/components/forum`'s post and composer preview). The link shows the page's title, as "Bare links show the title of the page" describes.
 - Do the same in a new private message.
 - Run `bin/rails forum:rerender_posts` and `bin/rails messages:rerender` so existing posts and messages pick this up.
 
@@ -549,3 +549,14 @@ The forum's PRs are merged into this branch. Each one adds what needs checking b
 
 - Open the thread list (`pages/Forum/Threads/Index.tsx`), scroll down, open an unread thread and press Back. The list should be at the same scroll position and in the same order, and the thread should show as read, with the counts updated (`hooks/forum/use-refresh-on-return.ts`).
 - From a thread, press Back to the list, then Forward to the thread, then click a link to a list. The list should load once, with no extra reload.
+
+## Bare links show the title of the page
+
+- Work through checks 89 to 91 in `FORUM_CHECKS.md` (the post's `MarkdownContent.tsx`, the composer's `MarkdownPreview.tsx` and the messages' `MessageItem.tsx`).
+- A bare link to an Exercism track, exercise, published solution, profile, docs page or forum thread shows that page's title, worked out from our own data when the post or message is rendered (`Markdown::ShowLinkTitles`).
+- A bare link to another site shows the address until a Sidekiq job (`LinkTitle::FetchForContent`) has fetched the page's title, and the title after that.
+  The post or message doesn't update live, so a reload shows it.
+- A link to an old Discourse thread (`https://forum.exercism.org/t/<slug>/<id>`) in an imported post shows the thread's title once the posts are rendered again.
+- Run `bin/rails forum:rerender_posts` and `bin/rails messages:rerender` so existing posts and messages show Exercism titles.
+  Nothing fetches other sites' titles for existing posts and messages.
+- If a track, exercise or thread is renamed, posts keep the old title until they are rendered again.

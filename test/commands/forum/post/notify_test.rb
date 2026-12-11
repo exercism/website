@@ -202,9 +202,8 @@ class Forum::Post::NotifyTest < ActiveSupport::TestCase
   test "edits can't take a post past 10 mention notifications in total" do
     thread = create :forum_thread
     users = Array.new(15) { |i| create :user, handle: "user#{i}" }
-    post = create(:forum_post, thread:, user: trusted_author, number: 2, content_markdown: users.first(8).map do |user|
-      "@#{user.handle}"
-    end.join(" "))
+    content_markdown = users.first(8).map { |user| "@#{user.handle}" }.join(" ")
+    post = create(:forum_post, thread:, user: trusted_author, number: 2, content_markdown:)
     Forum::Post::Notify.(post)
 
     Forum::Post::Update.(post, post.user, users.last(7).map { |user| "@#{user.handle}" }.join(" "))

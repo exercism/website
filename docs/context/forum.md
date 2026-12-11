@@ -193,7 +193,19 @@ A new-thread notification stores the thread, and shows its opening post.
 - Someone who watches the category and is mentioned in a new thread's opening post gets both the new-thread notification and the mention.
 - Nobody hears about their own post, a deleted opening post, a post by a disabled author, a thread they muted, or a thread they can't see (`Forum::Thread#visible_to?`). A mute stops mentions too. If a post or its thread is deleted before `Forum::Post::Notify` runs, the job finds nothing and is dropped.
 - Mentions come from the post's rendered HTML. `Forum::Post::RenderMentions` gives each mention of a real user the `mention` class, and `Forum::Post::RetrieveMentionedUsers` reads them back, so mentions in code and links don't count. When a post is edited, `Forum::Post::Update` defers `NotifyMentionedUsers` again, and only people mentioned for the first time hear about it.
+- A post notifies at most 10 people through mentions, as on Discourse (`Forum::Post::NotifyMentionedUsers::MAX_NOTIFIED`).
+  Only the first 10 distinct people mentioned in a version can hear about it, and the people after them still show as mentions.
+  An edit can notify newly mentioned people only while the post has had fewer than 10 mention notifications, so edits can't take it past 10 in total.
+- If the post's author is untrusted (`User#untrusted?`), their mentions notify nobody.
+  Their thread still notifies the category's watchers, and their reply still notifies the thread's watchers.
+  The trust level is checked when the job runs.
+  An untrusted author's post is held until Jev clears it, and the watchers' notifications wait with it, but no mention notifications were made, so clearing the post sends none.
+  If the author edits the post after becoming maturing or trusted, the edit notifies the people it mentions.
 - To stop a busy thread sending an email for every reply, someone who has an unread forum notification about a thread gets no more new-post notifications about it until they read it. A mention isn't held back by this. Every forum notification's `path` is the thread's path, and `Forum::Thread::UpdateReading` marks the thread's notifications read whenever someone reads it, so the next post notifies them again.
+- Reading a thread marks its notifications read only if the reader can see their post (`User::Notification::MarkRelevantAsRead`).
+  A pending notification about a post the reader can see is marked read too, so a post made while the reader has the thread open never shows in the dropdown or sends an email.
+  If the post, or a new thread's opening post, is held for moderation and hidden from the reader, its notification stays pending.
+  Once the post is cleared, the notification shows as normal, and the reader's next visit to the thread marks it read.
 - The notification's `moderated_content` is the post, so if the post is held for moderation (waiting for Jev, flagged, or by an author in purgatory), the notification waits with it and nothing shows in the dropdown. A post that is held can be what keeps its thread out of lists, so for a held post only the category's audience is checked. A rejected post is deleted, and its notifications go with it.
 - A new-thread notification's `moderated_content` is the thread's opening post.
   The things that hold the opening post (waiting for Jev, flagged, or an author in purgatory) are the things that hold the thread back from others, so the notification waits while the thread is held back.

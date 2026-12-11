@@ -2,6 +2,7 @@ require "test_helper"
 
 class Conversation::DiscourseImport::RunTest < ActiveSupport::TestCase
   include ConversationDiscourseImportHelpers
+  include ActionMailer::TestHelper
 
   setup do
     create_discourse_schema!
@@ -175,6 +176,24 @@ class Conversation::DiscourseImport::RunTest < ActiveSupport::TestCase
     run!
 
     assert_equal "Hi @bob-new, the cost is $$5 or $$6", Conversation.sole.messages.sole.content_markdown
+  end
+
+  test "sends no email and creates no notification, even once the jobs it queued have run" do
+    insert_discourse_upload!(id: 7, filename: "screenshot.png", digest: DISCOURSE_UPLOAD_SHA1, extension: "png")
+    image = "/uploads/default/original/1X/#{DISCOURSE_UPLOAD_SHA1}.png"
+    insert_discourse_message_topic!(id: 10, user_ids: [1, 2], raw: "Hi @bob ![shot](#{image})")
+    insert_discourse_post!(id: 1002, topic_id: 10, user_id: 2, raw: "Hi @alice", created_at: 1.year.ago)
+    insert_discourse_message_topic!(id: 11, user_ids: [1, 2, 3])
+    # Creating the test's users queued their confirmation emails.
+    clear_enqueued_jobs
+
+    assert_no_emails do
+      run!
+      perform_enqueued_jobs_until_empty
+    end
+
+    assert_equal 2, Conversation.count
+    assert_empty User::Notification.all
   end
 
   test "copies uploaded images into uploaded images once, referenced by each message" do

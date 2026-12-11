@@ -2,6 +2,7 @@ require "test_helper"
 
 class Forum::DiscourseImport::RunTest < ActiveSupport::TestCase
   include DiscourseImportHelpers
+  include ActionMailer::TestHelper
 
   setup do
     create_discourse_schema!
@@ -689,6 +690,46 @@ class Forum::DiscourseImport::RunTest < ActiveSupport::TestCase
     assert Forum::Thread.find(1).reputation_awarded?
     assert Forum::Thread.find(2).reputation_awarded?
     assert_empty Forum::Thread.awaiting_reputation
+  ensure
+    scores&.unlink
+  end
+
+  test "sends no email and creates no notification, even once the jobs it queued have run" do
+    insert_discourse!(:users, id: 1, username: "Alice", username_lower: "alice")
+    insert_discourse!(:users, id: 2, username: "Bob", username_lower: "bob")
+    insert_discourse!(:uploads, id: 5, user_id: 2, original_filename: "screenshot.png", sha1: DISCOURSE_UPLOAD_SHA1, # rubocop:disable Naming/VariableNumber
+      extension: "png", url: "/uploads/default/original/1X/#{DISCOURSE_UPLOAD_SHA1}.png")
+    insert_discourse_topic!(id: 1, user_id: 1, raw: "Help, @bob! ![screenshot](#{DISCOURSE_UPLOAD_SHORT_URL})")
+    insert_discourse!(:posts, id: 2, topic_id: 1, post_number: 2, user_id: 2, raw: "@alice, use each. ![x](https://example.com/x.png)",
+      reply_to_post_number: 1)
+    insert_discourse!(:post_actions, post_id: 2, user_id: 1)
+    insert_discourse!(:discourse_solved_solved_topics, id: 7, topic_id: 1, answer_post_id: 2, accepter_user_id: 1)
+    insert_discourse!(:discourse_solved_topic_answers, solved_topic_id: 7, answer_post_id: 2, accepter_user_id: 1)
+    insert_discourse_topic!(id: 2, user_id: 2, category_id: 41)
+    insert_discourse!(:topic_users, user_id: 1, topic_id: 1, last_read_post_number: 2, notification_level: 3)
+    insert_discourse!(:topic_users, user_id: 2, topic_id: 1, last_read_post_number: 1, notification_level: 0)
+    insert_discourse!(:category_users, user_id: 1, category_id: 661, notification_level: 3)
+    insert_discourse!(:category_users, user_id: 2, category_id: 661, notification_level: 4)
+    insert_discourse!(:drafts, user_id: 1, draft_key: "topic_1", data: { reply: "Thanks @bob" }.to_json)
+    scores = write_scores!({ topic_id: 1, points: { "Bob" => 5, "Alice" => 1 } })
+    # Creating the test's users queued their confirmation emails.
+    clear_enqueued_jobs
+
+    assert_no_emails do
+      run!(reputation_scores_path: scores.path)
+      # A second run removes the thread whose topic is gone.
+      ActiveRecord::Base.connection.execute("DELETE FROM #{DISCOURSE_SCHEMA}.posts WHERE topic_id = 2")
+      ActiveRecord::Base.connection.execute("DELETE FROM #{DISCOURSE_SCHEMA}.topics WHERE id = 2")
+      run!(force: true, reputation_scores_path: scores.path)
+      perform_enqueued_jobs_until_empty
+    end
+
+    refute Forum::Thread.exists?(2)
+    assert_equal 2, User::ReputationToken.count
+    assert_empty User::Notification.all
+    assert User::ReputationToken.all.all?(&:seen?)
+    contributor = Badge.find_by_slug!(:contributor) # rubocop:disable Rails/DynamicFindBy
+    assert_equal [true, true], User::AcquiredBadge.where(badge: contributor, user: [@alice, @bob]).pluck(:revealed)
   ensure
     scores&.unlink
   end

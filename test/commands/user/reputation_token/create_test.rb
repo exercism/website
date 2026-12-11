@@ -134,6 +134,20 @@ class User::ReputationToken::CreateTest < ActiveSupport::TestCase
     assert_includes user.reload.badges.map(&:class), Badges::ContributorBadge
   end
 
+  test "with notify: false, the token is seen and the badge comes revealed, with nothing queued" do
+    user = create :user
+    discussion = create :mentor_discussion, :mentor_finished, mentor: user
+    clear_enqueued_jobs
+
+    token = User::ReputationToken::Create.(user, :mentored, discussion:, notify: false)
+
+    assert token.seen?
+    assert user.reload.acquired_badges.sole.revealed?
+    assert_includes user.badges.map(&:class), Badges::ContributorBadge
+    assert_empty user.notifications
+    assert_no_enqueued_jobs
+  end
+
   test "does not award contributor token if category is publishing" do
     user = create :user
     solution = create(:practice_solution, :published, user:)

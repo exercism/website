@@ -1,14 +1,14 @@
 # Brings across the categories people watched on Discourse, from its
-# category_users, as rows in forum_category_watches. Watching (3) becomes a
-# watch on the category the topics went to. Watches on Discourse categories
+# category_users, as rows in forum_category_watches. Watching (3) and
+# watching first post (4) both become a watch on the category the topics went
+# to, because a category watch here tells someone about each new thread. Watches on Discourse categories
 # that went into a much broader category here stay out (see
 # Forum::DiscourseImport::CATEGORY_WATCHES_LEFT_OUT), as do watches on
 # categories that weren't imported, and watches by people who became the ghost
 # or system user.
 #
-# Our forum has no category mutes and no "new topics only" watch, so this
-# counts Discourse's mutes (0) and "watching first post" (4) rows and reports
-# them.
+# Our forum has no category mutes, so this counts Discourse's mutes (0) and
+# reports them.
 #
 # It can run again at any time, and a watch someone already has is left as
 # it is. A watch someone stopped here comes back if the import runs again,
@@ -37,7 +37,6 @@ class Forum::DiscourseImport::ImportCategoryUsers
     watches = rows.filter_map do |row|
       case row[:notification_level]
       when Forum::DiscourseImport::MUTED_LEVEL then count(:category_mutes_left_out)
-      when Forum::DiscourseImport::WATCHING_FIRST_POST_LEVEL then count(:category_first_post_watches_left_out)
       else watch_row(row)
       end
     end
@@ -82,7 +81,7 @@ class Forum::DiscourseImport::ImportCategoryUsers
   def stats
     {
       category_watches_imported: 0, category_watches_left_out: 0,
-      category_mutes_left_out: 0, category_first_post_watches_left_out: 0
+      category_mutes_left_out: 0
     }
   end
 

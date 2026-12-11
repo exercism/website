@@ -62,15 +62,18 @@ export function Post({ post, thread, viewerState, replyToHandle }: PostProps) {
   const isAuthor =
     viewer !== null &&
     author.handle.toLowerCase() === viewer.handle.toLowerCase()
-  // A flagged post, or one by an author whose posts are being checked, or
-  // a reported one, has an amber border, as its band is amber.
+  // A flagged post, one by an author whose posts are being checked, a reported
+  // one or one waiting for Jev has a dashed amber border, as its band is amber.
   const isFlagged =
     !!post.moderation &&
-    ['flagged', 'author_in_purgatory', 'reported'].includes(
+    ['flagged', 'author_in_purgatory', 'reported', 'awaiting_check'].includes(
       post.moderation.state
     )
-  // Others still see a reported post as normal, so it keeps its actions.
-  const hasActions = !isFlagged || post.moderation?.state === 'reported'
+  // Others still see a reported post as normal, so it keeps its actions. The
+  // author of a post waiting for Jev can still edit or delete it.
+  const hasActions =
+    !post.moderation ||
+    !['flagged', 'author_in_purgatory'].includes(post.moderation.state)
   // Its author sees a post others can't see yet faded, so it doesn't look
   // published.
   const isFaded =

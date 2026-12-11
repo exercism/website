@@ -31,7 +31,10 @@ export default function ThemeToggleButton({
     <div className="me-36">
       <button
         onClick={(e) => {
-          explicitTheme === 'theme-light' || explicitTheme === 'theme-sepia'
+          explicitTheme === 'theme-light' ||
+          explicitTheme === 'theme-sepia' ||
+          explicitTheme === 'theme-pink' ||
+          explicitTheme === 'theme-paper'
             ? switchToDarkTheme(e)
             : switchToLightTheme(e)
         }}
@@ -43,7 +46,10 @@ export default function ThemeToggleButton({
             readOnly
             checked={
               explicitTheme === 'theme-dark' ||
-              explicitTheme === 'theme-accessibility-dark'
+              explicitTheme === 'theme-accessibility-dark' ||
+              explicitTheme === 'theme-matrix' ||
+              explicitTheme === 'theme-amber' ||
+              explicitTheme === 'theme-synthwave'
             }
           />
           <span className="slider round" />

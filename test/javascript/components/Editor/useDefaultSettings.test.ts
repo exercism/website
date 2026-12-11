@@ -4,7 +4,7 @@ import {
   parseStoredEditorSettings,
   useDefaultSettings,
 } from '@/components/editor/useDefaultSettings'
-import { Keybindings } from '@/components/editor/types'
+import { Keybindings, Themes } from '@/components/editor/types'
 
 beforeEach(() => {
   localStorage.clear()
@@ -91,6 +91,51 @@ test('falls back to the defaults when the saved value is not valid JSON', () => 
     wrap: 'on',
     tabBehavior: 'captured',
   })
+})
+
+test('uses the Matrix editor theme with the Matrix site theme', () => {
+  document.body.classList.add('theme-matrix')
+
+  const { result } = renderHook(() => useDefaultSettings(trackSettings))
+
+  expect(result.current[0].theme).toBe(Themes.MATRIX)
+  document.body.classList.remove('theme-matrix')
+})
+
+test('uses the Pink editor theme with the Pink site theme', () => {
+  document.body.classList.add('theme-pink')
+
+  const { result } = renderHook(() => useDefaultSettings(trackSettings))
+
+  expect(result.current[0].theme).toBe(Themes.PINK)
+  document.body.classList.remove('theme-pink')
+})
+
+test('uses the Paper editor theme with the Paper site theme', () => {
+  document.body.classList.add('theme-paper')
+
+  const { result } = renderHook(() => useDefaultSettings(trackSettings))
+
+  expect(result.current[0].theme).toBe(Themes.PAPER)
+  document.body.classList.remove('theme-paper')
+})
+
+test('uses the Amber editor theme with the Amber site theme', () => {
+  document.body.classList.add('theme-amber')
+
+  const { result } = renderHook(() => useDefaultSettings(trackSettings))
+
+  expect(result.current[0].theme).toBe(Themes.AMBER)
+  document.body.classList.remove('theme-amber')
+})
+
+test('uses the Synthwave editor theme with the Synthwave site theme', () => {
+  document.body.classList.add('theme-synthwave')
+
+  const { result } = renderHook(() => useDefaultSettings(trackSettings))
+
+  expect(result.current[0].theme).toBe(Themes.SYNTHWAVE)
+  document.body.classList.remove('theme-synthwave')
 })
 
 describe('parseStoredEditorSettings', () => {

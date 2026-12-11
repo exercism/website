@@ -81,6 +81,11 @@ export type WrapSetting = 'off' | 'on'
 export enum Themes {
   LIGHT = 'light',
   DARK = 'material-ocean',
+  MATRIX = 'matrix',
+  PINK = 'pink',
+  PAPER = 'paper',
+  AMBER = 'amber',
+  SYNTHWAVE = 'synthwave',
 }
 
 export type TabBehavior = 'captured' | 'default'

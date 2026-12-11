@@ -55,6 +55,11 @@ function getThemeSetting() {
   if (!body) return
 
   const currentTheme = body.classList.value.match(/theme-\S+/)?.[0]
+  if (currentTheme === 'theme-matrix') return Themes.MATRIX
+  if (currentTheme === 'theme-pink') return Themes.PINK
+  if (currentTheme === 'theme-paper') return Themes.PAPER
+  if (currentTheme === 'theme-amber') return Themes.AMBER
+  if (currentTheme === 'theme-synthwave') return Themes.SYNTHWAVE
   if (
     (currentTheme === 'theme-system' && prefersDark) ||
     currentTheme === 'theme-dark'

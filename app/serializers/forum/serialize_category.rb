@@ -15,8 +15,10 @@ class Forum::SerializeCategory
       threads_count: counts.fetch(category.key, 0),
       audience: category.audience,
       is_moderators_only_threads: category.moderators_only_threads?,
-      is_track_specific: category.track_specific?
+      is_track_specific: category.track_specific?,
+      is_locale_specific: category.locale_specific?
     }.tap do |data|
+      data[:locales] = Forum.thread_locales_with_names if category.locale_specific?
       data[:subcategories] = subcategories.map { |c| Forum::SerializeCategory.(c, threads_counts: counts) } unless subcategories.nil?
     end
   end

@@ -287,7 +287,7 @@ class Forum::ThreadsControllerTest < ActionDispatch::IntegrationTest
 
   test "the list orders by top and pages" do
     Forum::Thread::Retrieve.expects(:call).
-      with(category: nil, track: nil, exercise: nil, order: :top, page: 2, user: nil, mine: [], status: nil, filter: nil).
+      with(category: nil, track: nil, exercise: nil, locale: nil, order: :top, page: 2, user: nil, mine: [], status: nil, filter: nil).
       returns(Forum::Thread.page(2))
 
     get forum_root_path(order: "top", page: 2)
@@ -409,7 +409,7 @@ class Forum::ThreadsControllerTest < ActionDispatch::IntegrationTest
     assert_equal "support", inertia.props[:category][:path]
     listed = inertia.props[:categories].find { |c| c[:id] == category.id }
     assert_equal(
-      %w[questions translation accessibility content account other].map { |slug| "support/#{slug}" },
+      %w[questions translation accessibility exercises-and-content account other].map { |slug| "support/#{slug}" },
       listed[:subcategories].map { |c| c[:path] }
     )
     assert_equal([thread.id], inertia.props[:threads][:results].map { |t| t[:id] })
@@ -496,23 +496,50 @@ class Forum::ThreadsControllerTest < ActionDispatch::IntegrationTest
     assert_equal([on_bob.id], inertia.props[:threads][:results].map { |t| t[:id] })
   end
 
-  test "an area comes before the track" do
-    category = Forum::Category.find(:support)
-    area = Forum::Category.find(:support_translation)
+  test "an area comes before the track, and only Exercises & Content has tracks" do
+    area = Forum::Category.find(:support_content)
     track = create :track, :random_slug
     in_area = create(:forum_thread, category: area, track:)
-    create(:forum_thread, category:, track:)
+    create(:forum_thread, category: area)
 
-    get "/forum/support/translation/#{track.slug}"
+    get "/forum/support/exercises-and-content/#{track.slug}"
 
     assert_equal area.id, inertia.props[:category][:id]
     assert_inertia_props(track: track.slug)
     assert_equal([in_area.id], inertia.props[:threads][:results].map { |t| t[:id] })
 
     get "/forum/support/#{track.slug}"
+    assert_response :not_found
 
-    assert_equal category.id, inertia.props[:category][:id]
-    assert_equal 2, inertia.props[:threads][:results].size
+    get "/forum/support/translation/#{track.slug}"
+    assert_response :not_found
+  end
+
+  test "an area's old slug redirects to its list, keeping the track and the query" do
+    track = create :track, :random_slug
+
+    get "/forum/support/content/#{track.slug}?order=top"
+
+    assert_redirected_to "/forum/support/exercises-and-content/#{track.slug}?order=top"
+    assert_response :moved_permanently
+  end
+
+  test "a Translation list can be filtered by language, with a pinned thread first" do
+    area = Forum::Category.find(:support_translation)
+    pinned = create(:forum_thread, category: area, locale: "pt-BR", pinned_at: 1.day.ago, last_posted_at: 3.days.ago)
+    newer = create(:forum_thread, category: area, locale: "pt-BR", last_posted_at: 1.hour.ago)
+    create(:forum_thread, category: area, locale: "de", pinned_at: 1.day.ago)
+    create(:forum_thread, category: area)
+
+    get "/forum/support/translation/pt-BR"
+
+    assert_response :ok
+    assert_inertia_props(locale: "pt-BR")
+    assert_equal([pinned.id, newer.id], inertia.props[:threads][:results].map { |t| t[:id] })
+    assert_includes inertia.props[:meta]["title"], "português do Brasil (Brazilian Portuguese)"
+
+    get "/forum/support/translation/xx"
+    assert_response :not_found
   end
 
   test "a list path that names nothing is a 404" do

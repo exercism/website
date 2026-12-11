@@ -70,8 +70,10 @@ class SitemapsControllerTest < ActionDispatch::IntegrationTest
   test "forum sitemap lists the thread lists a signed-out visitor can see, with their last post" do
     track = create :track, slug: "ruby"
     exercise = create(:practice_exercise, track:, slug: "bob")
-    create :forum_thread, category: Forum::Category.find(:support_translation), track:, exercise:,
+    create :forum_thread, category: Forum::Category.find(:support_content), track:, exercise:,
       last_posted_at: Time.utc(2026, 3, 1)
+    create :forum_thread, category: Forum::Category.find(:support_translation), locale: "pt-BR",
+      last_posted_at: Time.utc(2026, 1, 1)
     create :forum_thread, category: Forum::Category.find(:programming), last_posted_at: Time.utc(2026, 4, 1)
     create :forum_thread, category: Forum::Category.find(:off_topic), track:, last_posted_at: Time.utc(2026, 2, 1)
     create :forum_thread, category: Forum::Category.find(:building_moderators), last_posted_at: Time.utc(2026, 5, 1)
@@ -86,11 +88,11 @@ class SitemapsControllerTest < ActionDispatch::IntegrationTest
     assert_equal({
       base => Time.utc(2026, 4, 1).xmlschema,
       "#{base}/support" => Time.utc(2026, 3, 1).xmlschema,
-      "#{base}/support/ruby" => Time.utc(2026, 3, 1).xmlschema,
-      "#{base}/support/ruby/bob" => Time.utc(2026, 3, 1).xmlschema,
-      "#{base}/support/translation" => Time.utc(2026, 3, 1).xmlschema,
-      "#{base}/support/translation/ruby" => Time.utc(2026, 3, 1).xmlschema,
-      "#{base}/support/translation/ruby/bob" => Time.utc(2026, 3, 1).xmlschema,
+      "#{base}/support/exercises-and-content" => Time.utc(2026, 3, 1).xmlschema,
+      "#{base}/support/exercises-and-content/ruby" => Time.utc(2026, 3, 1).xmlschema,
+      "#{base}/support/exercises-and-content/ruby/bob" => Time.utc(2026, 3, 1).xmlschema,
+      "#{base}/support/translation" => Time.utc(2026, 1, 1).xmlschema,
+      "#{base}/support/translation/pt-BR" => Time.utc(2026, 1, 1).xmlschema,
       "#{base}/programming" => Time.utc(2026, 4, 1).xmlschema,
       "#{base}/programming/general" => Time.utc(2026, 4, 1).xmlschema,
       "#{base}/off-topic" => Time.utc(2026, 2, 1).xmlschema

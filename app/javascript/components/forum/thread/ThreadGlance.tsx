@@ -32,7 +32,7 @@ export function ThreadGlance({
   allPosts,
 }: GlanceProps) {
   const { t } = useAppTranslation('components/forum/thread/ThreadGlance.tsx')
-  const { category, track, exercise } = thread
+  const { category, track, exercise, locale, localeName } = thread
 
   return (
     <>
@@ -63,6 +63,16 @@ export function ThreadGlance({
               ) : (
                 track.title
               )}
+            </dd>
+          </dl>
+        )}
+        {locale && (
+          <dl className={styles.list}>
+            <dt>{t('language')}</dt>
+            <dd>
+              <Link href={threadListPath({ category, locale })}>
+                {localeName ?? locale}
+              </Link>
             </dd>
           </dl>
         )}

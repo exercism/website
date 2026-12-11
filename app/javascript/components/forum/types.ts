@@ -34,8 +34,19 @@ export interface ForumCategory {
   isModeratorsOnlyThreads: boolean
   // Threads here can be about a track, so the list has a track filter.
   isTrackSpecific: boolean
+  // Threads here can be about a language, so the list has a language filter.
+  isLocaleSpecific: boolean
+  // The languages threads here can be about. Present when isLocaleSpecific.
+  locales?: ForumLocale[]
   // Present on top-level categories.
   subcategories?: ForumCategory[]
+}
+
+// A language a Translation thread can be about, such as
+// { code: 'pt-BR', name: 'português do Brasil (Brazilian Portuguese)' }.
+export interface ForumLocale {
+  code: string
+  name: string
 }
 
 // The category as it appears on a thread: enough to link to it. A
@@ -47,7 +58,13 @@ export interface ForumCategoryRef {
   name: string
   // Threads here can be about a track, so its list can be filtered by track.
   isTrackSpecific?: boolean
-  parent?: Omit<ForumCategoryRef, 'parent' | 'isTrackSpecific'> | null
+  // Threads here can be about a language, so its list can be filtered by
+  // language.
+  isLocaleSpecific?: boolean
+  parent?: Omit<
+    ForumCategoryRef,
+    'parent' | 'isTrackSpecific' | 'isLocaleSpecific'
+  > | null
 }
 
 export interface ForumTrack {
@@ -79,6 +96,9 @@ export interface ForumThreadSummary {
   category: ForumCategoryRef
   track: ForumTrack | null
   exercise: ForumThreadExercise | null
+  // The language a Translation thread is about, such as "pt-BR", and its name.
+  locale: string | null
+  localeName: string | null
   author: ForumUser | null
   lastPoster: ForumUser | null
   // The people in the list's People column: the starter first, then the people
@@ -252,6 +272,7 @@ export interface ForumDraft {
   categoryId?: string | null
   trackSlug?: string | null
   exerciseSlug?: string | null
+  locale?: string | null
   contentMarkdown: string
 }
 
@@ -330,6 +351,8 @@ export interface ThreadsIndexProps extends ForumPageProps {
   selectedTrack: ForumTrack | null
   // One of the track's exercises, or null.
   exercise: ForumExercise | null
+  // The language a Translation list is filtered by, such as "pt-BR", or null.
+  locale: string | null
   mine: MineFilter[]
   status: ThreadStatus | null
   order: ThreadOrder
@@ -362,6 +385,7 @@ export interface ThreadsNewProps extends NewThread, ForumPageProps {
   initialCategoryId: string | null
   initialTrackSlug: string | null
   initialExerciseSlug: string | null
+  initialLocale: string | null
 }
 
 export interface PostsNewProps extends ForumPageProps {

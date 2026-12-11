@@ -41,6 +41,7 @@ function category(
     audience: 'everyone',
     isModeratorsOnlyThreads: false,
     isTrackSpecific: false,
+    isLocaleSpecific: false,
     subcategories: [],
     ...extra,
   }
@@ -50,10 +51,12 @@ const website = category('building_website', 'Website', {
   parentId: 'building',
   path: 'building/website',
   isTrackSpecific: true,
+  isLocaleSpecific: false,
 })
 const building = category('building', 'Building', {
   path: 'building',
   isTrackSpecific: true,
+  isLocaleSpecific: false,
   subcategories: [
     category('building_tooling', 'Tooling', {
       parentId: 'building',
@@ -181,6 +184,31 @@ describe('CategoryCards', () => {
     })
 
     expect(cards().queryByRole('group', { name: 'Track' })).toBeNull()
+  })
+
+  it('shows a language filter in place of the track for an area about languages', () => {
+    const translation = category('support_translation', 'Translation', {
+      parentId: 'building',
+      path: 'building/translation',
+      isLocaleSpecific: true,
+      locales: [
+        { code: 'de', name: 'Deutsch (German)' },
+        { code: 'pt-BR', name: 'português do Brasil (Brazilian Portuguese)' },
+      ],
+    })
+    renderFilters({ category: translation, track: 'ruby' })
+
+    expect(cards().queryByRole('group', { name: 'Track' })).toBeNull()
+    const picker = cards().getByRole('group', { name: 'Language' })
+    expect(picker).toHaveTextContent('Any language')
+    fireEvent.click(within(picker).getByRole('button'))
+    fireEvent.click(within(picker).getByRole('radio', { name: /Deutsch/ }))
+
+    expect(router.get).toHaveBeenCalledWith(
+      '/forum/building/translation/de',
+      {},
+      expect.objectContaining({ preserveState: true })
+    )
   })
 
   it('changes the track with a partial reload of the list', () => {

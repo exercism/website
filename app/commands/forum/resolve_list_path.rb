@@ -3,26 +3,33 @@
 # problems does), the next part may be one of them. In a category about
 # tracks, the next part is a track's slug, or "general" for threads about no
 # track, and the part after a track is one of its exercises. For example,
-# %w[support translation ruby bob].
+# %w[support exercises-and-content ruby bob]. In a category about languages,
+# the next part is a locale, as in %w[support translation pt-BR].
 #
 # It returns nil for a path that names nothing, so the caller can 404. It
-# doesn't check who can see the category.
+# doesn't check who can see the category. A list found by an area's old slug
+# has old_slug set, so the caller can redirect to the list's current URL.
 class Forum::ResolveListPath
   include Mandate
 
-  List = Data.define(:category, :track, :exercise)
+  List = Data.define(:category, :track, :exercise, :locale, :old_slug) do
+    def initialize(category:, track: nil, exercise: nil, locale: nil, old_slug: false)
+      super
+    end
+  end
 
   initialize_with :segments
 
   def call
     return unless top_category
-    return List.new(category:, track: nil, exercise: nil) if track_parts.empty?
+    return list if track_parts.empty?
+    return locale_list if category.locale_specific?
     return unless category.track_specific? && track_parts.size <= 2
     return general_list if track_parts.first == Forum::GENERAL_SLUG
     return unless track
-    return List.new(category:, track:, exercise: nil) if track_parts.size == 1
+    return list(track:) if track_parts.size == 1
 
-    List.new(category:, track:, exercise:) if exercise
+    list(track:, exercise:) if exercise
   end
 
   private
@@ -34,7 +41,14 @@ class Forum::ResolveListPath
     slug = segments.second
     return unless slug
 
-    top_category.subcategories.find { |category| category.slug == slug }.tap { |found| report_if_track(slug) if found }
+    top_category.subcategories.find { |category| category.slug?(slug) }.tap { |found| report_if_track(slug) if found }
+  end
+
+  def list(**) = List.new(category:, old_slug: area.present? && area.slug != segments.second, **)
+
+  def locale_list
+    locale = Forum::THREAD_LOCALES.find { |code| code == track_parts.first }
+    list(locale:) if locale && track_parts.size == 1
   end
 
   def category = area || top_category
@@ -44,7 +58,7 @@ class Forum::ResolveListPath
 
   def general_list
     report_if_track(Forum::GENERAL_SLUG)
-    List.new(category:, track: Forum::Thread::Filter::GENERAL, exercise: nil) if track_parts.size == 1
+    list(track: Forum::Thread::Filter::GENERAL) if track_parts.size == 1
   end
 
   memoize

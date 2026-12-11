@@ -37,11 +37,13 @@ export function replyPath(
   return replyToPostNumber ? `${base}?to=${replyToPostNumber}` : base
 }
 
-// What the composer starts with. The track and exercise are slugs.
+// What the composer starts with. The track and exercise are slugs, and the
+// locale is a Translation thread's language, such as "pt-BR".
 export interface NewThreadDefaults {
   categoryId?: string
   trackSlug?: string | null
   exerciseSlug?: string | null
+  locale?: string | null
 }
 
 export function newThreadPath(defaults: NewThreadDefaults = {}): string {
@@ -55,6 +57,9 @@ export function newThreadPath(defaults: NewThreadDefaults = {}): string {
   if (defaults.exerciseSlug) {
     query.set('exercise', defaults.exerciseSlug)
   }
+  if (defaults.locale) {
+    query.set('locale', defaults.locale)
+  }
   const qs = query.toString()
   return qs ? `${forumPath()}/new?${qs}` : `${forumPath()}/new`
 }
@@ -67,14 +72,21 @@ export function categoryPath(category: Pick<ForumCategoryRef, 'path'>): string {
 
 // What the thread list shows. Everything is in the URL, and a filter that
 // isn't set is left out, so each list has one URL. The category, track and
-// exercise are in the path, and the other choices in the query string.
+// exercise (or the language) are in the path, and the other choices in the
+// query string.
 export interface ThreadListChoices {
-  category?: Pick<ForumCategoryRef, 'path' | 'isTrackSpecific'> | null
+  category?: Pick<
+    ForumCategoryRef,
+    'path' | 'isTrackSpecific' | 'isLocaleSpecific'
+  > | null
   // A track's slug, or "general" for threads about no track. It applies only
   // to a category about tracks.
   track?: string | null
   // An exercise's slug. It applies only with a track.
   exercise?: string | null
+  // A language's code, such as "pt-BR". It applies only to a category about
+  // languages (Translation).
+  locale?: string | null
   mine?: MineFilter[]
   status?: ThreadStatus | null
   order?: ThreadOrder
@@ -105,17 +117,20 @@ export function threadListPath(choices: ThreadListChoices = {}): string {
 }
 
 // /forum/<category>/<track>/<exercise>, with "general" as the track for
-// threads about no track.
+// threads about no track, or /forum/<category>/<locale>.
 function threadListBase({
   category,
   track,
   exercise,
+  locale,
 }: ThreadListChoices): string {
   if (!category) {
     return forumPath()
   }
   const parts = [categoryPath(category)]
-  if (track && category.isTrackSpecific) {
+  if (locale && category.isLocaleSpecific) {
+    parts.push(locale)
+  } else if (track && category.isTrackSpecific) {
     parts.push(track)
     if (exercise && track !== 'general') {
       parts.push(exercise)
@@ -131,7 +146,7 @@ export function threadListTabPath(
   tab: ThreadOrder | PersonalThreadFilter,
   current: Pick<
     ThreadListChoices,
-    'category' | 'track' | 'exercise' | 'mine' | 'status'
+    'category' | 'track' | 'exercise' | 'locale' | 'mine' | 'status'
   >
 ): string {
   if (tab === 'unread' || tab === 'new') {

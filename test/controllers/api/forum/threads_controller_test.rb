@@ -166,6 +166,39 @@ class API::Forum::ThreadsControllerTest < API::BaseTestCase
     assert_equal 0, Forum::Thread.count
   end
 
+  test "create sets a Translation thread's language, and refuses an unknown one" do
+    setup_user
+
+    post api_forum_threads_path, params: {
+      category_id: "support_translation", title: "Glossary for pt-BR", content_markdown: "Hello", locale: "pt-BR"
+    }, headers: @headers, as: :json
+
+    assert_response :created
+    assert_equal "pt-BR", Forum::Thread.last.locale
+    assert_equal "pt-BR", response.parsed_body.dig("thread", "locale")
+
+    %w[xx en].each do |locale|
+      post api_forum_threads_path, params: {
+        category_id: "support_translation", title: "Glossary for #{locale}", content_markdown: "Hello", locale:
+      }, headers: @headers, as: :json
+      assert_response :bad_request
+      assert_equal "forum_invalid_locale", response.parsed_body.dig("error", "type")
+    end
+    assert_equal 1, Forum::Thread.count
+  end
+
+  test "create drops a track outside Exercises & Content and a language outside Translation" do
+    setup_user
+
+    post api_forum_threads_path, params: {
+      category_id: "support_questions", title: "A question about Ruby", content_markdown: "Hello",
+      track_slug: create(:track, :random_slug).slug, locale: "de"
+    }, headers: @headers, as: :json
+
+    assert_response :created
+    assert_equal [nil, nil], [Forum::Thread.last.track, Forum::Thread.last.locale]
+  end
+
   test "create keeps moderators-only categories for moderators" do
     category = Forum::Category.find(:announcements)
     params = { category_id: category.id, title: "Announcing something", content_markdown: "Hello" }
@@ -227,6 +260,34 @@ class API::Forum::ThreadsControllerTest < API::BaseTestCase
     patch api_forum_thread_path(thread), params: { track_slug: nil }, headers: @headers, as: :json
     assert_response :ok
     assert_equal [category, nil, nil], [thread.reload.category, thread.track, thread.exercise]
+  end
+
+  test "a moderator can set and clear a Translation thread's language" do
+    setup_user create(:user, roles: [:moderator])
+    thread = create :forum_thread, category: Forum::Category.find(:support_translation)
+
+    patch api_forum_thread_path(thread), params: { locale: "de" }, headers: @headers, as: :json
+    assert_response :ok
+    assert_equal "de", thread.reload.locale
+    assert_equal "de", response.parsed_body.dig("thread", "locale")
+
+    patch api_forum_thread_path(thread), params: { locale: "nope" }, headers: @headers, as: :json
+    assert_response :bad_request
+    assert_equal "forum_invalid_locale", response.parsed_body.dig("error", "type")
+
+    patch api_forum_thread_path(thread), params: { locale: nil }, headers: @headers, as: :json
+    assert_response :ok
+    assert_nil thread.reload.locale
+  end
+
+  test "moving a thread out of Translation clears its language" do
+    setup_user create(:user, roles: [:moderator])
+    thread = create :forum_thread, category: Forum::Category.find(:support_translation), locale: "de"
+
+    patch api_forum_thread_path(thread), params: { category_id: "support_other" }, headers: @headers, as: :json
+
+    assert_response :ok
+    assert_nil thread.reload.locale
   end
 
   test "update locks and unlocks a thread" do
@@ -530,6 +591,22 @@ class API::Forum::ThreadsControllerTest < API::BaseTestCase
 
     get api_forum_threads_path(category: "support", order: "oldest"), headers: @headers, as: :json
     assert_equal [translation.id, support.id], response.parsed_body["threads"].pluck("id")
+  end
+
+  test "index lists one Translation language, and refuses an unknown one" do
+    setup_user
+    translation = Forum::Category.find(:support_translation)
+    pt_br = create :forum_thread, category: translation, locale: "pt-BR"
+    create :forum_thread, category: translation, locale: "de"
+
+    # Route helpers treat locale as the URL's locale prefix, so the query is written out.
+    get "#{api_forum_threads_path}?category=support/translation&locale=pt-BR", headers: @headers, as: :json
+    assert_equal [pt_br.id], response.parsed_body["threads"].pluck("id")
+    assert_equal "pt-BR", response.parsed_body["threads"].first["locale"]
+
+    get "#{api_forum_threads_path}?locale=xx", headers: @headers, as: :json
+    assert_response :bad_request
+    assert_equal "forum_invalid_locale", response.parsed_body.dig("error", "type")
   end
 
   test "index sorts oldest first and pages" do

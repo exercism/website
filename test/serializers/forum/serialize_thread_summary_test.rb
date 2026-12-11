@@ -3,7 +3,7 @@ require "test_helper"
 class Forum::SerializeThreadSummaryTest < ActiveSupport::TestCase
   test "serializes a thread" do
     freeze_time do
-      category = Forum::Category.find(:support_translation)
+      category = Forum::Category.find(:support_content)
       author = create :user, handle: "alice"
       poster = create :user, handle: "bob"
       thread = create :forum_thread, category:, user: author, last_post_user: poster, title: "Hash defaults",
@@ -17,8 +17,8 @@ class Forum::SerializeThreadSummaryTest < ActiveSupport::TestCase
         slug: "hash-defaults",
         title: "Hash defaults",
         category: {
-          id: "support_translation", slug: "translation", path: "support/translation", name: "Translation",
-          is_track_specific: true,
+          id: "support_content", slug: "exercises-and-content", path: "support/exercises-and-content",
+          name: "Exercises & Content", is_track_specific: true, is_locale_specific: false,
           parent: { id: "support", slug: "support", path: "support", name: "Bugs, problems and questions" }
         },
         track: { slug: exercise.track.slug, title: exercise.track.title, icon_url: exercise.track.icon_url },
@@ -26,6 +26,8 @@ class Forum::SerializeThreadSummaryTest < ActiveSupport::TestCase
           slug: exercise.slug, title: "Bob", icon_url: exercise.icon_url,
           url: "/tracks/#{exercise.track.slug}/exercises/#{exercise.slug}"
         },
+        locale: nil,
+        locale_name: nil,
         author: { handle: "alice", avatar_url: author.avatar_url, flairs: [], reputation: 0, profile_url: nil },
         last_poster: { handle: "bob", avatar_url: poster.avatar_url, flairs: [], reputation: 0, profile_url: nil },
         participants: [
@@ -45,6 +47,15 @@ class Forum::SerializeThreadSummaryTest < ActiveSupport::TestCase
 
       assert_equal expected, Forum::SerializeThreadSummary.(thread.reload)
     end
+  end
+
+  test "has a Translation thread's language" do
+    thread = create :forum_thread, category: Forum::Category.find(:support_translation), locale: "pt-BR"
+
+    summary = Forum::SerializeThreadSummary.(thread)
+
+    assert_equal ["pt-BR", "português do Brasil (Brazilian Portuguese)"], summary.values_at(:locale, :locale_name)
+    assert summary[:category][:is_locale_specific]
   end
 
   test "has no author while the opening post is being checked" do

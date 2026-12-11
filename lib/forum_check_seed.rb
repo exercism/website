@@ -84,10 +84,10 @@ class ForumCheckSeed
   # Each thread starts an hour after the one before, so they are listed in
   # the order of FORUM_CHECKS.md, newest last, and the newest started an hour
   # ago. Replies come five minutes apart.
-  def thread!(id, title, by:, category:, body:, replies: [], track: nil, exercise: nil, backdate: true)
+  def thread!(id, title, by:, category:, body:, replies: [], track: nil, exercise: nil, locale: nil, backdate: true)
     thread = DevSeed.with_id(Forum::Thread, id) do
       Forum::Thread::Create.(user(by), category_at(category), "Check: #{title}", body,
-        track: find_track(track), exercise: exercise && find_track(track)&.exercises&.find_by(slug: exercise))
+        track: find_track(track), exercise: exercise && find_track(track)&.exercises&.find_by(slug: exercise), locale:)
     end
     settle!(thread.first_post, by)
     replies.each { |handle, text| reply!(thread, handle, text) }
@@ -134,6 +134,7 @@ class ForumCheckSeed
     moving_threads!
     audience_threads!
     moderation_threads!
+    area_threads!
   end
 
   def content_threads!
@@ -447,6 +448,21 @@ class ForumCheckSeed
       body: "Only moderators can see this thread.")
     thread!(900_030, "Maintainer admins' thread", by: "check-maintainer-admin", category: "building-exercism/maintainer-admins",
       body: "Only maintainer admins and admins can see this thread.")
+  end
+
+  # Only Exercises & Content threads are about a track, and only Translation
+  # threads are about a language. Each language has a pinned glossary thread,
+  # which is older than the other threads, so pinning is what puts it first.
+  def area_threads!
+    glossary = thread!(900_050, "Glossary pt-BR", by: "erikSchierboom", category: "support/translation", locale: "pt-BR",
+      body: "The terms we use when translating Exercism into Brazilian Portuguese.")
+    Forum::Thread::Update.(glossary, pinned: true)
+    thread!(900_051, "Translation question pt-BR", by: "alice", category: "support/translation", locale: "pt-BR",
+      body: "How should we translate \"mentoring\"?")
+    thread!(900_052, "Translation question de", by: "bob", category: "support/translation", locale: "de",
+      body: "Should we use \"du\" or \"Sie\"?")
+    thread!(900_053, "Exercise content problem", by: "alice", category: "support/exercises-and-content", track: "ruby",
+      exercise: "two-fer", body: "The instructions for Two Fer don't match its tests.")
   end
 
   def moderation_threads!

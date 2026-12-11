@@ -10,12 +10,13 @@ class Forum::ThreadsController < Forum::BaseController
   before_action :cache_public_page!, only: %i[index show]
 
   # The one list of threads, at /forum and /forum/<category>/... (see
-  # Forum::ResolveListPath). The category, area, track and exercise are in the
-  # path, and the "mine", status and sort choices are in the query string.
+  # Forum::ResolveListPath). The category, area, track and exercise (or
+  # locale) are in the path, and the "mine", status and sort choices are in
+  # the query string.
   def index
     render inertia_page: Inertia::Forum::Threads.new(
       current_user,
-      category: @category, track: @track, exercise: @exercise,
+      category: @category, track: @track, exercise: @exercise, locale: @locale,
       order: params[:order] == "top" ? :top : :latest, page: number_param(:page),
       mine:, status:, filter:
     )
@@ -28,13 +29,15 @@ class Forum::ThreadsController < Forum::BaseController
   end
 
   # The track and exercise slugs prefill the composer, so that a track's or an
-  # exercise's page can link to a new thread about it.
+  # exercise's page can link to a new thread about it. The locale does the
+  # same for a language's list of Translation threads.
   def new
     render inertia_page: Inertia::Forum::NewThread.new(
       current_user,
       category_id: string_param(:category).presence,
       track_slug: string_param(:track).presence,
-      exercise_slug: string_param(:exercise).presence
+      exercise_slug: string_param(:exercise).presence,
+      locale: string_param(:locale).presence_in(Forum::THREAD_LOCALES)
     )
   end
 
@@ -44,10 +47,18 @@ class Forum::ThreadsController < Forum::BaseController
 
     list = Forum::ResolveListPath.(params.values_at(:category, :first, :second, :third).compact)
     return render_404 unless list&.category&.visible_to?(current_user)
+    return redirect_to_current_list(list) if list.old_slug
 
     @category = list.category
     @track = list.track
     @exercise = list.exercise
+    @locale = list.locale
+  end
+
+  def redirect_to_current_list(list)
+    redirect_to forum_category_path(
+      list.category, track: list.track, exercise: list.exercise, language: list.locale, **request.query_parameters
+    ), status: :moved_permanently
   end
 
   memoize

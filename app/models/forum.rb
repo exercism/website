@@ -32,7 +32,9 @@ module Forum
 
   # A thread list's URL is /forum/<category>, then the area of a category with
   # areas, then the track (or "general" for threads about no track), then the
-  # exercise. For example, /forum/support/translation/ruby/bob.
+  # exercise. For example, /forum/support/exercises-and-content/ruby/bob. In a
+  # category about languages, the language's code comes where the track would,
+  # as in /forum/support/translation/pt-BR.
   # Forum::ResolveListPath reads these URLs. Each word below has its own
   # meaning where it stands, so a category or track with that slug could never
   # be listed. test/models/forum/reserved_slugs_test.rb checks the categories
@@ -48,17 +50,37 @@ module Forum
   # The words that come where a track's slug would: "general" and the areas'
   # slugs.
   RESERVED_TRACK_SLUGS = [
-    GENERAL_SLUG, 'questions', 'translation', 'accessibility', 'content', 'account', 'other', 'maintainer-admins', 'moderators'
+    GENERAL_SLUG, 'questions', 'translation', 'accessibility', 'exercises-and-content', 'content', 'account', 'other',
+    'maintainer-admins', 'moderators'
   ].freeze
+
+  # The languages a Translation thread can be about: every locale the website
+  # is served in (config/i18n.json), apart from English, which everything is
+  # translated from.
+  THREAD_LOCALES = (LocaleConfig::SERVED - [LocaleConfig::DEFAULT]).map(&:to_s).freeze
+
+  # A Translation thread's language, by the name its translators use, with the
+  # English name for everyone else, such as "Deutsch (German)".
+  def self.locale_name(locale)
+    name = Locale::Name.(locale)
+    name.native == name.english ? name.native : "#{name.native} (#{name.english})"
+  end
+
+  # Each locale a Translation thread can be about, with its name, in the order
+  # of their names.
+  def self.thread_locales_with_names
+    THREAD_LOCALES.map { |code| { code:, name: locale_name(code) } }.sort_by { |locale| locale[:name].downcase }
+  end
 
   # The parts of a thread list's path below /forum. The track is a Track,
   # Forum::Thread::Filter::GENERAL or a slug, and the exercise is an Exercise
   # or a slug. They only apply to a category about tracks, and an exercise
-  # needs a track.
-  def self.list_path_segments(category, track: nil, exercise: nil)
+  # needs a track. The locale only applies to a category about languages.
+  def self.list_path_segments(category, track: nil, exercise: nil, locale: nil)
     return [] unless category
 
     segments = [category.parent&.slug, category.slug].compact
+    return segments << locale.to_s if category.locale_specific? && locale.present?
     return segments unless category.track_specific? && track.present?
 
     track_slug = track.respond_to?(:slug) ? track.slug : track.to_s

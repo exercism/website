@@ -58,6 +58,7 @@ const thread = (extra: Partial<ForumThread> = {}): ForumThread =>
       path: 'programming',
       name: 'Programming',
       isTrackSpecific: true,
+      isLocaleSpecific: false,
       parent: null,
     },
     track: {
@@ -110,6 +111,7 @@ const moderation = {
       audience: 'everyone' as const,
       isModeratorsOnlyThreads: false,
       isTrackSpecific: true,
+      isLocaleSpecific: false,
     },
     {
       id: 'off_topic',
@@ -122,6 +124,7 @@ const moderation = {
       audience: 'everyone' as const,
       isModeratorsOnlyThreads: false,
       isTrackSpecific: false,
+      isLocaleSpecific: false,
     },
   ],
   postsToCheck: [] as number[],

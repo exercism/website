@@ -6,4 +6,6 @@ export default {
   track: 'Track (optional)',
   noTrack: 'No track',
   exercise: 'Exercise (optional)',
+  language: 'Language (optional)',
+  noLanguage: 'No particular language',
 }

@@ -31,7 +31,7 @@
 class Forum::Thread::Search
   include Mandate
 
-  initialize_with :query, category: nil, track: nil, user: nil, after: nil, before: nil, page: 1, per: Forum::Thread::PER_PAGE
+  initialize_with :query, category: nil, track: nil, locale: nil, user: nil, after: nil, before: nil, page: 1, per: Forum::Thread::PER_PAGE
 
   ORDERS = {
     latest: "forum_threads.last_posted_at DESC, forum_threads.id DESC",
@@ -50,6 +50,7 @@ class Forum::Thread::Search
       includes(:track, :exercise, :first_post_status, user: :profile, last_post_user: :profile)
     threads = filter_by_category(threads)
     threads = filter_by_track(threads)
+    threads = filter_by_locale(threads)
     threads = filter_by_status(threads)
     threads = filter_by_people(threads)
     threads = filter_by_counts(threads)
@@ -87,6 +88,12 @@ class Forum::Thread::Search
       threads = threads.where(track_id: ids)
     end
     threads = threads.where(exercise_id: Exercise.where(slug: search.exercises).select(:id)) if search.exercises.any?
+    threads
+  end
+
+  def filter_by_locale(threads)
+    threads = threads.where(locale:) if locale
+    threads = threads.where(locale: search.locales) if search.locales.any?
     threads
   end
 

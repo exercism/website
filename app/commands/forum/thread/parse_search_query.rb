@@ -64,6 +64,7 @@ class Forum::Thread::ParseSearchQuery
     when "category", "categories" then add_categories(value)
     when "track", "tracks" then add_list(query.tracks, value) { |v| SLUG.match?(v) ? v.downcase : nil }
     when "exercise", "exercises" then add_list(query.exercises, value) { |v| SLUG.match?(v) ? v.downcase : nil }
+    when "locale", "locales" then add_list(query.locales, value) { |v| thread_locale(v) }
     when "status" then one_of(query.statuses, value, STATUSES)
     when "in" then in_filter(value.downcase)
     when "with" then value.casecmp?("images") && (query.images = true)
@@ -100,6 +101,9 @@ class Forum::Thread::ParseSearchQuery
     values.each { |v| add(list, v) }
     true
   end
+
+  # "pt-br" finds pt-BR, so the case needn't be typed right.
+  def thread_locale(value) = Forum::THREAD_LOCALES.find { |locale| locale.casecmp?(value) }
 
   def user?(handle) = handle.casecmp?("me") || User.exists?(handle:)
 

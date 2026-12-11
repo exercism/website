@@ -78,6 +78,7 @@ const category = (id: string, name: string): ForumCategory => ({
   audience: 'everyone',
   isModeratorsOnlyThreads: false,
   isTrackSpecific: true,
+  isLocaleSpecific: false,
 })
 
 const mockTracks = [
@@ -146,7 +147,7 @@ describe('Composer track and exercise', () => {
   it('starts with the draft’s choices when it has any', () => {
     renderComposer(
       { initialTrackSlug: 'python' },
-      { title: '', trackSlug: 'ruby', contentMarkdown: '' }
+      { title: '', categoryId: 'using', trackSlug: 'ruby', contentMarkdown: '' }
     )
 
     expect(trackPicker()).toHaveTextContent('Ruby')
@@ -198,8 +199,69 @@ describe('Composer track and exercise', () => {
         categoryId: 'using',
         trackSlug: 'python',
         exerciseSlug: 'sieve',
+        locale: null,
         contentMarkdown: 'Hello',
       })
+    )
+  })
+})
+
+describe('Composer language', () => {
+  const translation: ForumCategory = {
+    ...category('translation', 'Translation'),
+    isTrackSpecific: false,
+    isLocaleSpecific: true,
+    locales: [
+      { code: 'de', name: 'Deutsch (German)' },
+      { code: 'pt-BR', name: 'português do Brasil (Brazilian Portuguese)' },
+    ],
+  }
+
+  function renderTranslation(initialLocale: string | null = null) {
+    return render(
+      <Composer
+        target={{
+          kind: 'new-thread',
+          categories: [category('using', 'Using'), translation],
+          initialCategoryId: 'translation',
+          initialLocale,
+        }}
+        onClose={jest.fn()}
+      />
+    )
+  }
+
+  beforeEach(() => jest.clearAllMocks())
+
+  it('offers a language in place of the track in a category about languages', () => {
+    renderTranslation('pt-BR')
+
+    expect(
+      screen.getByRole('group', { name: 'Language (optional)' })
+    ).toHaveTextContent('português do Brasil (Brazilian Portuguese)')
+    expect(
+      screen.queryByRole('group', { name: 'Track (optional)' })
+    ).not.toBeInTheDocument()
+  })
+
+  it('sends the language when the thread is created', async () => {
+    ;(createThread as jest.Mock).mockResolvedValue({
+      thread: { slug: 'hello', id: 3 },
+    })
+    renderTranslation('de')
+
+    fireEvent.change(screen.getByLabelText('Title'), {
+      target: { value: 'Du or Sie?' },
+    })
+    fireEvent.change(screen.getByLabelText('Content'), {
+      target: { value: 'Hello' },
+    })
+    fireEvent.click(screen.getByRole('button', { name: 'Create thread' }))
+
+    await waitFor(() =>
+      expect(createThread).toHaveBeenCalledWith(
+        expect.objectContaining({ categoryId: 'translation', locale: 'de' })
+      )
     )
   })
 })

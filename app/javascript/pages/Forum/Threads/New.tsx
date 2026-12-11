@@ -19,6 +19,7 @@ export default function New({
   initialCategoryId,
   initialTrackSlug,
   initialExerciseSlug,
+  initialLocale,
   meta,
 }: ThreadsNewProps) {
   const { t } = useAppTranslation('pages/Forum/Threads/New.tsx')
@@ -35,6 +36,7 @@ export default function New({
               categoryId: initialCategoryId ?? undefined,
               trackSlug: initialTrackSlug,
               exerciseSlug: initialExerciseSlug,
+              locale: initialLocale,
             },
             newThread: { categories, draft },
           }),

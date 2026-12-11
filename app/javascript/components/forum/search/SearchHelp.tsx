@@ -12,6 +12,7 @@ const FILTERS: { key: string; examples: string[] }[] = [
   { key: 'category', examples: ['#ruby', '#parent:sub'] },
   { key: 'track', examples: ['track:ruby', 'track:general'] },
   { key: 'exercise', examples: ['exercise:two-fer'] },
+  { key: 'locale', examples: ['locale:pt-BR'] },
   {
     key: 'status',
     examples: ['status:open', 'locked', 'resolved', 'unresolved', 'noreplies'],

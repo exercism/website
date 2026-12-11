@@ -10,6 +10,7 @@ import type {
 } from '@/components/forum/types'
 import { ForumSelect } from '@/components/forum/common/ForumSelect'
 import { ForumTracks } from '@/components/forum/common/ForumTracks'
+import { LocalePicker } from '@/components/forum/common/LocalePicker'
 import { TrackPicker } from '@/components/forum/common/TrackPicker'
 import { visitThreadList } from '@/utils/forum/partial-reloads'
 import { threadListPath, type ThreadListChoices } from '@/utils/forum/urls'
@@ -30,6 +31,8 @@ interface CategoryCardsProps {
   selectedTrack: ForumTrack | null
   // The exercise's slug, when the list is of one exercise's threads.
   exercise?: string | null
+  // The language's code, when the list is of one language's threads.
+  locale?: string | null
   mine: MineFilter[]
   status: ThreadStatus | null
   order: ThreadOrder
@@ -37,8 +40,10 @@ interface CategoryCardsProps {
 }
 
 // The cards on the left of the thread list. Choosing a category goes to its
-// list and resets the track and exercise. Choosing an area keeps them, and
-// choosing a track resets the exercise. The other filters stay.
+// list and resets the track and exercise. Choosing an area keeps them if the
+// area is about tracks, and choosing a track resets the exercise. The other
+// filters stay. A language only applies to Translation, so choosing anything
+// else drops it.
 export function CategoryCards({
   categories,
   category,
@@ -46,6 +51,7 @@ export function CategoryCards({
   track,
   selectedTrack,
   exercise = null,
+  locale = null,
   mine,
   status,
   order,
@@ -60,8 +66,9 @@ export function CategoryCards({
     : null
   const kept = { mine, status, order, filter }
 
-  // The area and track dropdowns for the selected category. A phone has the
-  // areas in its categories dropdown instead.
+  // The area dropdown for the selected category, and the track or language
+  // dropdown for the selected category or area. A phone has the areas in its
+  // categories dropdown instead.
   const filtersFor = (cat: ForumCategory, withAreas = true) => {
     const areas = withAreas ? cat.subcategories ?? [] : []
     return (
@@ -105,6 +112,19 @@ export function CategoryCards({
                 />
               )}
             </ForumTracks>
+          </div>
+        )}
+        {category?.isLocaleSpecific && category.locales && (
+          <div className={`${styles.select} ${fields.compact}`}>
+            <LocalePicker
+              ariaLabel={t('language')}
+              noneLabel={t('anyLanguage')}
+              locales={category.locales}
+              value={locale}
+              onChange={(code) =>
+                visitList({ ...kept, category, locale: code })
+              }
+            />
           </div>
         )}
       </>

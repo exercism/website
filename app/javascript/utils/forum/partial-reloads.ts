@@ -6,7 +6,7 @@ import { router } from '@inertiajs/react'
 
 // The props that differ between the pages of a list of threads. The meta prop
 // holds the page's title, description and canonical URL, which name the
-// category, track and exercise. A test in
+// category, track and exercise or locale. A test in
 // test/controllers/forum/threads_controller_test.rb checks this list against
 // the page object's props.
 export const THREAD_LIST_PROPS = [
@@ -19,6 +19,7 @@ export const THREAD_LIST_PROPS = [
   'track',
   'selected_track',
   'exercise',
+  'locale',
   'mine',
   'status',
   'order',

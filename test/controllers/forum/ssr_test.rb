@@ -93,7 +93,7 @@ class Forum::SsrTest < ActionDispatch::IntegrationTest
   end
 
   test "a thread's head tags have its breadcrumbs as structured data" do
-    area = Forum::Category.find(:support_translation)
+    area = Forum::Category.find(:support_content)
     track = create :track, :random_slug, title: "Ruby"
     exercise = create(:practice_exercise, track:, slug: "bob", title: "Bob")
     thread = create :forum_thread, category: area, track:, exercise:, title: "</script> Hello"
@@ -108,12 +108,21 @@ class Forum::SsrTest < ActionDispatch::IntegrationTest
     assert_equal([
                    ["Forum", "#{base}/forum"],
                    ["Bugs, problems and questions", "#{base}/forum/support"],
-                   ["Translation", "#{base}/forum/support/translation"],
-                   ["Ruby", "#{base}/forum/support/translation/#{track.slug}"],
-                   ["Bob", "#{base}/forum/support/translation/#{track.slug}/bob"],
+                   ["Exercises & Content", "#{base}/forum/support/exercises-and-content"],
+                   ["Ruby", "#{base}/forum/support/exercises-and-content/#{track.slug}"],
+                   ["Bob", "#{base}/forum/support/exercises-and-content/#{track.slug}/bob"],
                    ["</script> Hello", "#{base}#{forum_thread_path(thread.slug, thread)}"]
                  ], data["itemListElement"].map { |item| [item["name"], item["item"]] })
     assert_equal (1..6).to_a, data["itemListElement"].pluck("position")
+  end
+
+  test "a Translation thread's breadcrumbs end with its language" do
+    thread = create :forum_thread, category: Forum::Category.find(:support_translation), locale: "de"
+
+    get forum_thread_path(thread.slug, thread)
+
+    crumbs = JSON.parse(inertia.props[:meta]["structuredData"])["itemListElement"].map { |item| [item["name"], item["item"]] }
+    assert_equal ["Deutsch (German)", "http://test.exercism.org/forum/support/translation/de"], crumbs[3]
   end
 
   test "a thread's breadcrumbs leave out a track in a category that isn't about tracks" do

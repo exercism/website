@@ -7,12 +7,12 @@ class API::Forum::DraftsControllerTest < API::BaseTestCase
     setup_user
 
     put api_forum_draft_path("new-thread"),
-      params: { title: "Draft", track_slug: "ruby", exercise_slug: "bob", content_markdown: "Hi" },
+      params: { title: "Draft", track_slug: "ruby", exercise_slug: "bob", locale: "de", content_markdown: "Hi" },
       headers: @headers, as: :json
     assert_response :ok
     draft = response.parsed_body["draft"]
-    assert_equal %w[new-thread Draft ruby bob Hi],
-      draft.values_at("key", "title", "track_slug", "exercise_slug", "content_markdown")
+    assert_equal %w[new-thread Draft ruby bob de Hi],
+      draft.values_at("key", "title", "track_slug", "exercise_slug", "locale", "content_markdown")
 
     delete api_forum_draft_path("new-thread"), headers: @headers, as: :json
     assert_response :ok

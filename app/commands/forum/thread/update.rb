@@ -1,5 +1,5 @@
-# Moves a thread to another category, sets which track and exercise it is
-# about, and locks or pins it. Moderators use it to sort and look after
+# Moves a thread to another category, sets which track and exercise (or which
+# language) it is about, and locks or pins it. Moderators use it to sort and look after
 # threads. Only the keys that are given change. Changing the track clears the
 # exercise, unless a new one is given, because an exercise belongs to one
 # track. Closing or pinning a thread that already is leaves its time alone.
@@ -8,12 +8,14 @@ class Forum::Thread::Update
 
   UNCHANGED = Object.new.freeze
 
-  initialize_with :thread, category: nil, track: UNCHANGED, exercise: UNCHANGED, locked: UNCHANGED, pinned: UNCHANGED
+  initialize_with :thread, category: nil, track: UNCHANGED, exercise: UNCHANGED, locale: UNCHANGED,
+    locked: UNCHANGED, pinned: UNCHANGED
 
   def call
     thread.with_lock do
       thread.category = category if category
       set_track_and_exercise
+      thread.locale = locale unless locale == UNCHANGED
       thread.locked_at = flag_time(locked, thread.locked_at) unless locked == UNCHANGED
       thread.pinned_at = flag_time(pinned, thread.pinned_at) unless pinned == UNCHANGED
       thread.save!

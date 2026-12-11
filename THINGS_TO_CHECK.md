@@ -19,7 +19,7 @@ The forum's PRs are merged into this branch. Each one adds what needs checking b
 
 ## Discourse import
 
-- After a trial import, open `/forum` (`pages/Forum/Threads/Index.tsx`) and check that the imported threads are listed in the categories, tracks and exercises given by the topic map (`db/data/forum_discourse_topic_map.jsonl`), with the right counts in the category cards. Check a few under `/forum/support/content` and `/forum/programming/ruby`. The run's report lists any track or exercise slug in the map that no longer exists, under `topic_map_slugs_not_found`.
+- After a trial import, open `/forum` (`pages/Forum/Threads/Index.tsx`) and check that the imported threads are listed in the categories, tracks and exercises given by the topic map (`db/data/forum_discourse_topic_map.jsonl`), with the right counts in the category cards. Check a few under `/forum/support/exercises-and-content` and `/forum/programming/ruby`. The run's report lists any track or exercise slug in the map that no longer exists, under `topic_map_slugs_not_found`.
 - Open some old threads at `/forum/t/<slug>/<id>`, using the same slug and id as on forum.exercism.org (`pages/Forum/Threads/Show.tsx`), including a long one with `/<post number>` on the end. Compare each with the original: the posts and their order, the authors, quotes (`utils/forum/post-quotes.ts`), `[details]` blocks, code blocks, emoji, images, the likes on each post (`components/forum/post/LikeButton.tsx`), the green answer and its box (`components/forum/thread/AnswerBox.tsx`), the "Edited" history (`components/forum/post/PostRevisionsModal.tsx`), and the numbers in "Thread at a glance" (`components/forum/thread/ThreadGlance.tsx`).
 - Check that threads by people who have deleted their Exercism account show the ghost user, that a closed Discourse topic is closed here, and that deleted posts show as placeholders.
 - Search for a few phrases from old threads at `/forum/search` (`pages/Forum/Search/Index.tsx`) and with the quick search box (`components/forum/layout/QuickSearch.tsx`).
@@ -60,7 +60,7 @@ The forum's PRs are merged into this branch. Each one adds what needs checking b
 
 ## Category URLs
 
-- Click through the category cards, the area dropdown and the track dropdown on `/forum` (`components/forum/threads/ThreadFilters.tsx`). The address bar should show `/forum/programming`, `/forum/programming/ruby`, `/forum/bugs-and-problems/translation`, `/forum/bugs-and-problems/translation/ruby` and `/forum/bugs-and-problems/ruby`, with Latest, Top, Unread, New and the "Filter" dropdown (`threads/ThreadListTabs.tsx`, `threads/MineFilter.tsx`) adding only `?order=`, `?filter=`, `?mine=` and `?status=`.
+- Click through the category cards, the area dropdown and the track dropdown on `/forum` (`components/forum/threads/ThreadFilters.tsx`). The address bar should show `/forum/programming`, `/forum/programming/ruby`, `/forum/support/translation`, `/forum/support/translation/pt-BR` and `/forum/support/exercises-and-content/ruby`, with Latest, Top, Unread, New and the "Filter" dropdown (`threads/ThreadListTabs.tsx`, `threads/MineFilter.tsx`) adding only `?order=`, `?filter=`, `?mine=` and `?status=`.
 - Open `/forum/programming/general` and `/forum/programming/<track>/<exercise>` for an exercise with threads (`pages/Forum/Threads/Index.tsx`). The heading should name the track and exercise, and the list should only have their threads. Start a new thread from there and check that the composer has the track and exercise filled in (`layout/ForumActions.tsx`).
 - Open a thread about an exercise (`pages/Forum/Threads/Show.tsx`). The breadcrumbs (`layout/use-forum-crumbs.ts`) should end with the track and then the exercise, and each should open its list. The track link in "Thread at a glance" (`thread/ThreadGlance.tsx`) should open the track's list.
 - Old URLs should redirect: `/forum/c/programming?track=ruby&order=top` to `/forum/programming/ruby?order=top`, and `/forum/c/bugs-and-problems/translation` to `/forum/bugs-and-problems/translation`.
@@ -74,9 +74,9 @@ The forum's PRs are merged into this branch. Each one adds what needs checking b
 ## Categories in code
 
 - Run the migration on your development database, then `bin/rails forum:seed_dev`. It should finish without errors, and `/forum` (`pages/Forum/Threads/Index.tsx`) should show the same category cards as before, with each thread still in its category and the counts on the cards (`components/forum/threads/ThreadFilters.tsx`) unchanged.
-- Choose "Bugs, problems and questions" on `/forum`. Its card should have the new description, and the address bar should show `/forum/support`. Its area dropdown should list Questions first, then Translation, Accessibility, Content, Account and Other. Translation's description should read "Translating Exercism, and problems with translations." in the composer's category dropdown (`components/forum/composer/CategorySelect.tsx`) and on `/forum/support/translation`.
+- Choose "Bugs, problems and questions" on `/forum`. Its card should have the new description, and the address bar should show `/forum/support`. Its area dropdown should list Questions first, then Translation, Accessibility, Exercises & Content, Account and Other. Translation's description should read "Translating Exercism, and problems with translations." in the composer's category dropdown (`components/forum/composer/CategorySelect.tsx`) and on `/forum/support/translation`.
 - Start a thread in Questions from the New thread modal, and check that it shows at `/forum/support/questions` and under "Bugs, problems and questions" in All threads, with that category's colour and icon (`components/forum/categories/category-tone.ts`).
-- Open old links: `/forum/bugs-and-problems`, `/forum/bugs-and-problems/translation/ruby?order=top` and `/forum/c/bugs-and-problems/account`. Each should redirect to the same list under `/forum/support`, keeping `?order=top`.
+- Open old links: `/forum/bugs-and-problems`, `/forum/bugs-and-problems/content/ruby?order=top` and `/forum/c/bugs-and-problems/account`. Each should redirect to the same list under `/forum/support` (Content's under `/forum/support/exercises-and-content`), keeping `?order=top`.
 - Start a thread in an area from the New thread modal (`components/forum/composer/ComposerModal.tsx`), close the modal before posting, reopen it, and check that the draft kept its category. Post it, then as a moderator move it to another category with the Category dropdown in "Thread at a glance" (`components/forum/thread/ThreadKeysEditor.tsx`).
 - Turn "Watch this category" and "Watch this area" on and off on a list (`components/forum/threads/CategoryWatchToggle.tsx`), and reload to check that the switch keeps its state.
 - As a maintainer admin (the `maintainer_admin` role) who isn't a moderator, choose Building Exercism on `/forum`. The area dropdown should offer Maintainer admins and not Moderators. Start a thread in Maintainer admins, and check that it shows in All threads and in the counts, and that `/forum/building-exercism/maintainer-admins` lists it.
@@ -413,3 +413,19 @@ The forum's PRs are merged into this branch. Each one adds what needs checking b
 - With a token for any user, a GET of `/api/v2/forum/threads?category=support/translation` on the development server, with an `Authorization: Bearer <token>` header, should list that user's visible Translation threads, and `/api/v2/forum/posts?since=latest` should return no posts and a `next_since`.
 - With your own token, call `/api/v2/conversations?updated_since=<a recent time>` and `/api/v2/conversations/<id>/messages` for a conversation with an unread message, then open `/messages` (`pages/Conversations/`).
   The conversation should still show as unread.
+
+## Track filter only for Exercises & Content, and a language for Translation
+
+- On `/forum`, choose "Bugs, problems and questions" (`components/forum/threads/CategoryCards.tsx`).
+  With All areas, Questions, Accessibility, Account and Other, the card has no track dropdown.
+  With Exercises & Content it has the track dropdown, and the address bar shows `/forum/support/exercises-and-content`.
+  With Translation it has a language dropdown ("Any language" and each language the site is served in, such as "Deutsch (German)") in place of the track dropdown (`components/forum/common/LocalePicker.tsx`).
+- Choose a language: the address bar shows `/forum/support/translation/pt-BR`, the heading ends with the language (`pages/Forum/Threads/Index.tsx`), and the pinned glossary thread is first.
+- Open `/forum/support/content` and `/forum/support/content/ruby?order=top`: each redirects to the same list under `/forum/support/exercises-and-content`.
+  `/forum/support/ruby` and `/forum/support/translation/ruby` are 404s.
+- From a language's list, start a new thread (`components/forum/composer/NewThreadFields.tsx`): the Language dropdown is filled in, and there is no Track or Exercise dropdown.
+  Change the category to Exercises & Content, and the Track and Exercise dropdowns take its place.
+- As a moderator, open a Translation thread (`components/forum/thread/ModeratorControls.tsx`): the box has a Language dropdown and no Track or Exercise.
+  Change the language, and the breadcrumbs (`hooks/forum/use-forum-crumbs.ts`) and the Language line in "Thread at a glance" (`components/forum/thread/ThreadGlance.tsx`) follow.
+- Search for `locale:pt-BR` (`components/forum/search/SearchBox.tsx`): it becomes a bubble and finds only Brazilian Portuguese Translation threads.
+- After a trial import, check that topics from Discourse's `i18n-<locale>` categories have their language, such as `/forum/support/translation/pt-BR` listing the old `i18n-pt-br` topics.

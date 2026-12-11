@@ -98,6 +98,23 @@ describe('forum URLs', () => {
     expect(threadListPath({ track: 'ruby' })).toBe('/forum')
   })
 
+  it('puts the language in the path for a category about languages', () => {
+    const translation = {
+      path: 'support/translation',
+      isTrackSpecific: false,
+      isLocaleSpecific: true,
+    }
+    expect(threadListPath({ category: translation, locale: 'pt-BR' })).toBe(
+      '/forum/support/translation/pt-BR'
+    )
+    expect(
+      threadListPath({
+        category: { path: 'off-topic', isTrackSpecific: false },
+        locale: 'pt-BR',
+      })
+    ).toBe('/forum/off-topic')
+  })
+
   it('adds the page, leaving out page 1', () => {
     expect(withPage('/forum', 1)).toBe('/forum')
     expect(withPage('/forum', 2)).toBe('/forum?page=2')

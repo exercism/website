@@ -11,8 +11,12 @@ class Forum::SerializeThreadSummary
       id: thread.id,
       slug: thread.slug,
       title: thread.title,
-      category: Forum::SerializeCategoryLabel.(thread.category).merge(is_track_specific: thread.category.track_specific?),
+      category: Forum::SerializeCategoryLabel.(thread.category).merge(
+        is_track_specific: thread.category.track_specific?, is_locale_specific: thread.category.locale_specific?
+      ),
       track: thread.track && Forum::SerializeTrack.(thread.track),
+      locale: thread.locale,
+      locale_name: thread.locale && Forum.locale_name(thread.locale),
       exercise: thread.exercise && serialize_exercise,
       author: thread.first_post_pending_moderation? ? nil : author(thread.user),
       last_poster: author(thread.last_post_user),

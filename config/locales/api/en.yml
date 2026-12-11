@@ -7,6 +7,7 @@ en:
       forum_invalid_date: "Dates must be written as YYYY-MM-DD."
       forum_invalid_draft_key: "The draft key must be new-thread or reply-<thread id>"
       forum_invalid_flag: "locked and pinned must be true or false."
+      forum_invalid_locale: "That isn't one of the languages Exercism is translated into."
       forum_invalid_time: "edited_since must be an ISO 8601 time."
       forum_list_not_found: "That list of threads doesn't exist."
       forum_own_post_not_likeable: "You cannot like your own post"

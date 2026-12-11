@@ -16,6 +16,7 @@ import {
   type SelectChoice,
 } from '../common/ForumSelect'
 import { ForumTracks } from '../common/ForumTracks'
+import { LocalePicker } from '../common/LocalePicker'
 import { TrackPicker } from '../common/TrackPicker'
 import { usePostSelection } from '@/hooks/forum/use-post-selection'
 import { FlagIcon, LockIcon, MoveIcon, PinIcon, TrashIcon } from '../icons'
@@ -27,8 +28,9 @@ import styles from './ModeratorControls.module.css'
 type Moderation = NonNullable<ThreadsShowProps['moderation']>
 
 /**
- * The moderators' box beside the thread. It has the thread's category, track
- * and exercise as dropdowns, and Locked and Pinned as switches. Each change is
+ * The moderators' box beside the thread. It has the thread's category, and its
+ * track and exercise (in a category about tracks) or its language (in
+ * Translation), as dropdowns, and Locked and Pinned as switches. Each change is
  * saved at once, and the page shows the thread that comes back. While a change
  * saves, only its own control is disabled, so the others don't grey out and
  * back. Changing the track also disables the exercise, whose list it changes.
@@ -54,6 +56,9 @@ export function ModeratorControls({
   const [saving, setSaving] = useState<keyof ThreadKeysChange | null>(null)
   const selection = usePostSelection()
   const isSelecting = selection.threadId === thread.id
+  const locales = moderation.categories
+    .flatMap((c) => [c, ...(c.subcategories ?? [])])
+    .find((c) => c.id === thread.category.id)?.locales
 
   const save = <K extends keyof ThreadKeysChange>(
     key: K,
@@ -91,33 +96,52 @@ export function ModeratorControls({
             onChange={(categoryId) => save('categoryId', categoryId)}
           />
         </dd>
-        <dt>{t('track')}</dt>
-        <dd>
-          <ForumTracks>
-            {(tracks) => (
-              <TrackPicker
-                ariaLabel={t('track')}
-                generalLabel={t('noTrack')}
-                tracks={tracks}
-                value={thread.track?.slug ?? null}
-                current={thread.track}
-                disabled={saving === 'trackSlug'}
-                onChange={(trackSlug) => save('trackSlug', trackSlug)}
+        {thread.category.isLocaleSpecific && locales && (
+          <>
+            <dt>{t('language')}</dt>
+            <dd>
+              <LocalePicker
+                ariaLabel={t('language')}
+                noneLabel={t('noLanguage')}
+                locales={locales}
+                value={thread.locale}
+                disabled={saving === 'locale'}
+                onChange={(locale) => save('locale', locale)}
               />
-            )}
-          </ForumTracks>
-        </dd>
-        <dt>{t('exercise')}</dt>
-        <dd>
-          <ExerciseSelect
-            ariaLabel={t('exercise')}
-            trackSlug={thread.track?.slug ?? null}
-            value={thread.exercise?.slug ?? null}
-            currentTitle={thread.exercise?.title}
-            disabled={saving === 'exerciseSlug' || saving === 'trackSlug'}
-            onChange={(exerciseSlug) => save('exerciseSlug', exerciseSlug)}
-          />
-        </dd>
+            </dd>
+          </>
+        )}
+        {thread.category.isTrackSpecific && (
+          <>
+            <dt>{t('track')}</dt>
+            <dd>
+              <ForumTracks>
+                {(tracks) => (
+                  <TrackPicker
+                    ariaLabel={t('track')}
+                    generalLabel={t('noTrack')}
+                    tracks={tracks}
+                    value={thread.track?.slug ?? null}
+                    current={thread.track}
+                    disabled={saving === 'trackSlug'}
+                    onChange={(trackSlug) => save('trackSlug', trackSlug)}
+                  />
+                )}
+              </ForumTracks>
+            </dd>
+            <dt>{t('exercise')}</dt>
+            <dd>
+              <ExerciseSelect
+                ariaLabel={t('exercise')}
+                trackSlug={thread.track?.slug ?? null}
+                value={thread.exercise?.slug ?? null}
+                currentTitle={thread.exercise?.title}
+                disabled={saving === 'exerciseSlug' || saving === 'trackSlug'}
+                onChange={(exerciseSlug) => save('exerciseSlug', exerciseSlug)}
+              />
+            </dd>
+          </>
+        )}
       </dl>
 
       <h3 className={styles.subtitle}>{t('thread')}</h3>

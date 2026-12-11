@@ -16,6 +16,9 @@ en:
         about_exercise: Threads about the %{exercise} exercise on the %{track} track
         about_track: Threads about %{track}
         about_no_track: Threads about no particular track
+        # For example: "Threads about Deutsch (German), on Exercism's
+        # community forum. Questions and ideas about translating Exercism."
+        locale_description: "Threads about %{language}, on Exercism's community forum. %{category_description}"
       new:
         heading: New thread
     posts:

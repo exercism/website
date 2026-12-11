@@ -226,12 +226,27 @@ class Forum::DiscourseImport::RunTest < ActiveSupport::TestCase
 
     stats = run!
 
-    assert_equal Forum::Category.find("off_topic"), Forum::Thread.find(901).category
+    assert_equal Forum::Category.find("programming"), Forum::Thread.find(901).category
     assert_nil Forum::Thread.find(901).track
     assert_equal @ruby, Forum::Thread.find(902).track
     assert_nil Forum::Thread.find(902).exercise
     assert_equal({ "track no-such-track" => 1, "exercise no-such-track/no-such-exercise" => 1,
                    "exercise ruby/no-such-exercise" => 1 }, stats[:topic_map_slugs_not_found])
+  end
+
+  test "keeps a topic map's track only in a category about tracks" do
+    map = Tempfile.new(["topic_map", ".jsonl"])
+    map.write({ id: 905, category: "support_other", track: "ruby" }.to_json)
+    map.close
+    insert_discourse_topic!(id: 905, user_id: 1)
+
+    stats = Forum::DiscourseImport::Run.(discourse_source, DISCOURSE_UPLOADS, topic_map_path: map.path)
+
+    assert_equal Forum::Category.find("support_other"), Forum::Thread.find(905).category
+    assert_nil Forum::Thread.find(905).track
+    assert_empty stats[:topic_map_slugs_not_found]
+  ensure
+    map&.unlink
   end
 
   test "keeps a topic in the topic map out, or in Bootcamp, if its Discourse category says so" do
@@ -263,11 +278,15 @@ class Forum::DiscourseImport::RunTest < ActiveSupport::TestCase
   test "sends translation topics to Translation" do
     insert_discourse_category!(30, "i18n")
     insert_discourse_category!(31, "i18n-hu", parent_category_id: 30)
+    insert_discourse_category!(32, "i18n-pt-br", parent_category_id: 30)
     insert_discourse_topic!(id: 1, user_id: 1, category_id: 31)
+    insert_discourse_topic!(id: 2, user_id: 1, category_id: 32)
+    insert_discourse_topic!(id: 3, user_id: 1, category_id: 30)
 
     run!
 
-    assert_equal Forum::Category.find("support_translation"), Forum::Thread.find(1).category
+    assert_equal [Forum::Category.find("support_translation")], Forum::Thread.where(id: [1, 2, 3]).map(&:category).uniq
+    assert_equal({ 1 => "hu", 2 => "pt-BR", 3 => nil }, Forum::Thread.where(id: [1, 2, 3]).to_h { |t| [t.id, t.locale] })
   end
 
   test "leaves out private categories, private messages and category descriptions" do

@@ -34,6 +34,7 @@ export default function Index({
   track,
   selectedTrack,
   exercise,
+  locale,
   mine,
   status,
   order,
@@ -46,6 +47,7 @@ export default function Index({
     category,
     track,
     exercise: exercise?.slug ?? null,
+    locale,
     mine,
     status,
     order,
@@ -73,6 +75,7 @@ export default function Index({
             track={track}
             selectedTrack={selectedTrack}
             exercise={exercise?.slug ?? null}
+            locale={locale}
             mine={mine}
             status={status}
             order={order}
@@ -83,10 +86,18 @@ export default function Index({
         <div className={styles.top}>
           <div className={styles.title}>
             <h1 className={styles.heading}>
-              {headingFor(category, parent, track, selectedTrack, exercise, {
-                allThreads: t('allThreads'),
-                general: t('general'),
-              })}
+              {headingFor(
+                category,
+                parent,
+                track,
+                selectedTrack,
+                exercise,
+                locale,
+                {
+                  allThreads: t('allThreads'),
+                  general: t('general'),
+                }
+              )}
             </h1>
             {category && (
               <CategoryWatchToggle
@@ -158,13 +169,15 @@ export default function Index({
   )
 }
 
-// "Bugs, problems and questions › Translation › Ruby › Bob", for the list as filtered.
+// "Bugs, problems and questions › Exercises & Content › Ruby › Bob", for the
+// list as filtered, or "... › Translation › Deutsch (German)".
 function headingFor(
   category: ForumCategory | null,
   parent: ForumCategory | null,
   track: string | null,
   selectedTrack: ForumTrack | null,
   exercise: ForumExercise | null,
+  locale: string | null,
   labels: { allThreads: string; general: string }
 ): string {
   const parts = [parent?.name, category?.name ?? labels.allThreads]
@@ -175,6 +188,11 @@ function headingFor(
   }
   if (exercise) {
     parts.push(exercise.title)
+  }
+  if (locale) {
+    parts.push(
+      category?.locales?.find(({ code }) => code === locale)?.name ?? locale
+    )
   }
   return parts.filter(Boolean).join(' › ')
 }

@@ -103,11 +103,13 @@ module Forum::DiscourseImport
   # How many topics each batch reads from Discourse.
   BATCH_SIZE = 100
 
-  # topic_users.notification_level. Watching (3) becomes a watch and muted (0)
-  # becomes a mute. Tracking (2) and regular (1) become nothing: neither
-  # sends a notification for each new post, and a thread with no watch row
-  # is how our forum treats both.
+  # topic_users.notification_level. Watching (3) and tracking (2) become a
+  # watch, and muted (0) becomes a mute. Discourse counted a topic as unread
+  # only at tracking or watching, and our Unread list holds the threads someone
+  # watches, so both carry over. Regular (1) becomes nothing, which is how our
+  # forum treats a thread someone has only read.
   MUTED_LEVEL = 0
+  TRACKING_LEVEL = 2
   WATCHING_LEVEL = 3
 
   # How many topic_users rows each batch reads from Discourse.

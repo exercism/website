@@ -110,6 +110,7 @@ It holds real people's posts, so nothing from it goes into commits, issues or sc
 
 1. Stop any `bin/dev` that is running, because only one site should run at a time.
 2. After each pull, migrate it: `DATABASE_URL=postgres://exercism:exercism@localhost:5432/exercism_pg_forum_import bin/rails db:migrate`.
+   If it was imported before tracked topics became watches, add those watches once from the Discourse copy it was imported from: `DATABASE_URL=postgres://exercism:exercism@localhost:5432/exercism_pg_forum_import bin/rails "forum:import_discourse_watches[<the Discourse copy's database URL>]"`.
 3. Start the site on it: `DATABASE_URL=postgres://exercism:exercism@localhost:5432/exercism_pg_forum_import bin/dev`.
    `bin/dev` starts Sidekiq with the same `DATABASE_URL`, so background jobs write to the same database.
 4. Sign in as iHiD (`ihid@exercism.org` / `password`), or as any imported user with `<handle lowercased>@example.com` / `password`.
@@ -270,14 +271,17 @@ Don't run the seeds against the import database, because the forum seed deletes 
 
 ## Reading, watching and your own threads
 
-The seed marks every thread as read by you, apart from two.
+The seed marks every thread as read by you, apart from three.
 
 20. **Unread posts.**
     State: `bin/forum-check-state <you> member`.
     Open `/forum?filter=unread`.
-    It lists only "Check: Unread posts", marked "3 unread posts".
+    It lists only "Check: Unread posts", marked "3 unread posts", because only a thread you watch can be unread.
     Click it: the thread opens at post 4.
     Scroll to the end, go back to the list, and it has gone from Unread.
+    Open `/forum/programming` and find "Check: Newer posts in a thread you don't watch".
+    It has no unread marker and isn't in Unread, though it has posts you haven't read.
+    Click it: the thread opens at post 3, where you left off.
 
 21. **New thread.**
     State: `bin/forum-check-state <you> member`.
@@ -773,6 +777,7 @@ These need the optional import database from the setup, signed in as iHiD.
 84. **Thread lists at volume.**
     Open `/forum`, `/forum/programming` and `/forum?order=top`.
     Each loads quickly, the People column shows avatars, and the Unread and New counts in the tabs match what each tab lists.
+    Open `/forum?filter=unread`: it lists only threads iHiD watches, as many as Discourse's Unread tab showed, and each one opens at a post he hasn't read.
 
 ## Emoji and track shortcodes
 

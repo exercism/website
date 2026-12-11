@@ -108,8 +108,8 @@ class Forum::Thread::RetrieveTest < ActiveSupport::TestCase
     read = create :forum_thread
     2.times { create :forum_post, thread: read }
     create :forum_thread
-    create :forum_thread_reading, user:, thread: unread, last_read_post_number: 1
-    create :forum_thread_reading, user:, thread: read, last_read_post_number: 2
+    create :forum_thread_reading, :watched, user:, thread: unread, last_read_post_number: 1
+    create :forum_thread_reading, :watched, user:, thread: read, last_read_post_number: 2
 
     assert_equal [unread], Forum::Thread::Retrieve.(user:, filter: "unread").to_a
   end
@@ -139,7 +139,7 @@ class Forum::Thread::RetrieveTest < ActiveSupport::TestCase
     create(:forum_post, thread:)
     create :forum_post, thread:, user: create(:user, moderation_status: :disabled)
     create :forum_post, thread:, moderation_status: :unchecked_presume_unsafe
-    create :forum_thread_reading, user:, thread:, last_read_post_number: 1
+    create :forum_thread_reading, :watched, user:, thread:, last_read_post_number: 1
 
     assert_empty Forum::Thread::Retrieve.(user:, filter: "unread").to_a
   end
@@ -149,7 +149,7 @@ class Forum::Thread::RetrieveTest < ActiveSupport::TestCase
     only_deleted_after = create :forum_thread
     2.times { create :forum_post, thread: only_deleted_after }
     Forum::Post::Delete.(create(:forum_post, thread: only_deleted_after))
-    create :forum_thread_reading, user:, thread: only_deleted_after, last_read_post_number: 2
+    create :forum_thread_reading, :watched, user:, thread: only_deleted_after, last_read_post_number: 2
 
     assert_empty Forum::Thread::Retrieve.(user:, filter: "unread").to_a
   end

@@ -356,13 +356,13 @@ class Forum::ThreadsControllerTest < ActionDispatch::IntegrationTest
     thread = create :forum_thread
     3.times { create :forum_post, thread: }
     sign_in!
-    create :forum_thread_reading, user: @current_user, thread:, last_read_post_number: 1
+    create :forum_thread_reading, :watched, user: @current_user, thread:, last_read_post_number: 1
 
     get forum_root_path
 
     assert_inertia_props(viewer: { handle: @current_user.handle, isOnboarded: true, isModerator: false })
     assert_equal(
-      { "lastReadPostNumber" => 1, "unreadCount" => 2, "isNew" => false },
+      { "lastReadPostNumber" => 1, "unreadCount" => 2, "hasNewerPosts" => true, "isNew" => false },
       inertia.props[:threadStates][thread.id.to_s]
     )
   end
@@ -372,7 +372,7 @@ class Forum::ThreadsControllerTest < ActionDispatch::IntegrationTest
     3.times { create :forum_post, thread: unread }
     fresh = create :forum_thread
     sign_in!
-    create :forum_thread_reading, user: @current_user, thread: unread, last_read_post_number: 1
+    create :forum_thread_reading, :watched, user: @current_user, thread: unread, last_read_post_number: 1
 
     get forum_root_path(filter: "unread")
     assert_inertia_props(filter: "unread")

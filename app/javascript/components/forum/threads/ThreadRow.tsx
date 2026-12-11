@@ -112,9 +112,10 @@ const STAT_PARTS = {
   label: <span className={styles.statLabel} />,
 }
 
-// A thread with unread posts opens at the first of them.
+// A thread with posts after the reader's reading opens at the first of them,
+// whether or not they watch it.
 function firstUnread(state?: ThreadState): number | undefined {
-  return state && !state.isNew && state.unreadCount > 0
+  return state && !state.isNew && state.hasNewerPosts
     ? (state.lastReadPostNumber ?? 0) + 1
     : undefined
 }

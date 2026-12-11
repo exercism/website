@@ -1,5 +1,5 @@
 # Brings across Discourse's topic_users: how far each person has read each
-# topic, and the topics they watched or muted. Without the readings, the
+# topic, and the topics they watched, tracked or muted. Without the readings, the
 # Unread list would start empty for everyone, and the New list would hold
 # every recent thread, including the ones people have already read.
 #
@@ -12,10 +12,15 @@
 # back. A watch or mute changes only if Discourse's choice is newer than the
 # one we have. It doesn't touch views_count, which the import takes from
 # Discourse's topic views.
+#
+# With missing_watches_only, it only adds the watches for topics someone
+# tracked or watched on Discourse and has no watch or mute for here, and
+# changes no reading. bin/rails forum:import_discourse_watches runs it that
+# way, to add watches to a forum that is already in use.
 class Forum::DiscourseImport::ImportTopicUsers
   include Mandate
 
-  initialize_with :source, :users, output: nil
+  initialize_with :source, :users, output: nil, missing_watches_only: false
 
   def call
     last_id = 0
@@ -38,7 +43,7 @@ class Forum::DiscourseImport::ImportTopicUsers
       row.merge(user_id:) unless SKIPPED_USER_IDS.include?(user_id)
     end
 
-    stats[:readings_imported] += import_readings(rows)
+    stats[:readings_imported] += import_readings(rows) unless missing_watches_only
     stats[:watches_imported] += import_watches(rows)
   end
 
@@ -74,6 +79,7 @@ class Forum::DiscourseImport::ImportTopicUsers
       map { |row| row.merge(watching: WATCH_LEVELS[row[:notification_level]]) }.
       group_by { |row| row.values_at(:user_id, :topic_id) }.
       map { |_, same| same.max_by { |row| row[:notification_changed_at] || Time.current } }
+    rows = rows.select { |row| row[:watching] } if missing_watches_only
     return 0 if rows.empty?
 
     changed = execute(<<~SQL, rows, :watching, :notification_changed_at, :notification_changed_at)
@@ -81,13 +87,21 @@ class Forum::DiscourseImport::ImportTopicUsers
       SELECT r.user_id, t.id, r.value, r.created_at, r.updated_at
       FROM #{rows_sql('boolean')} AS r(user_id, thread_id, value, created_at, updated_at)
       JOIN forum_threads t ON t.id = r.thread_id AND t.discourse_id = r.thread_id
+      #{watch_conflict_sql}
+    SQL
+    Forum::Thread::UpdateWatchersCount.(rows.pluck(:topic_id)) if changed.positive?
+    changed
+  end
+
+  def watch_conflict_sql
+    return "ON CONFLICT (user_id, thread_id) DO NOTHING" if missing_watches_only
+
+    <<~SQL
       ON CONFLICT (user_id, thread_id) DO UPDATE
       SET watching = EXCLUDED.watching, updated_at = EXCLUDED.updated_at
       WHERE forum_thread_watches.watching <> EXCLUDED.watching
         AND forum_thread_watches.updated_at < EXCLUDED.updated_at
     SQL
-    Forum::Thread::UpdateWatchersCount.(rows.pluck(:topic_id)) if changed.positive?
-    changed
   end
 
   # Runs one of the statements above with the rows as five arrays, and
@@ -121,6 +135,7 @@ class Forum::DiscourseImport::ImportTopicUsers
 
   WATCH_LEVELS = {
     Forum::DiscourseImport::WATCHING_LEVEL => true,
+    Forum::DiscourseImport::TRACKING_LEVEL => true,
     Forum::DiscourseImport::MUTED_LEVEL => false
   }.freeze
   SKIPPED_USER_IDS = [User::GHOST_USER_ID, User::SYSTEM_USER_ID].freeze

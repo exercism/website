@@ -87,16 +87,10 @@ class Forum::Thread::Filter
     return threads if user.nil?
 
     case filter.to_s
-    when "unread" then unread_threads(threads)
+    when "unread" then threads.unread_for(user)
     when "new" then new_threads(threads)
     else threads
     end
-  end
-
-  def unread_threads(threads)
-    threads.joins(:readings).
-      where(forum_thread_readings: { user_id: user.id }).
-      where(Forum::Thread.unread_sql(user))
   end
 
   def new_threads(threads)

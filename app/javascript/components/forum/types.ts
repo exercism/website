@@ -238,6 +238,7 @@ export type PersonalThreadFilter = 'unread' | 'new'
 export interface ThreadState {
   unreadCount: number
   lastReadPostNumber: number | null
+  hasNewerPosts: boolean
   isNew: boolean
 }
 

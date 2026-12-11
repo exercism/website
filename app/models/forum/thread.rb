@@ -85,16 +85,33 @@ class Forum::Thread < ApplicationRecord
     ["(#{sql}) OR forum_threads.user_id = ?", user.id]
   end
 
+  # The threads that are unread for the user: they watch the thread, and it has
+  # a post after the last one they read. A thread they opened but don't watch
+  # keeps its reading, so it still opens where they left off, but isn't
+  # unread, as on Discourse, which counted only tracked and watched topics.
+  scope :unread_for, lambda { |user|
+    joins(:readings).where(forum_thread_readings: { user_id: user.id }).
+      joins(:watches).where(forum_thread_watches: { user_id: user.id, watching: true }).
+      where(newer_than_reading_sql(user))
+  }
+
   # The SQL for a thread, joined to the user's reading, with a post after the
   # last one they read. Members compare the reading with the last post everyone
   # sees, so a reply waiting for Jev doesn't leave a thread unread. Their own
   # hidden replies don't count, as writing a post moves its author's reading to
-  # it (Forum::Post::Create). Moderators see every post, so they compare it with
-  # the last number given out. Deleting the last post leaves that number unused,
-  # so the thread then stays unread for moderators with nothing new to read.
-  def self.unread_sql(user)
-    column = Forum.moderator?(user) ? "last_post_number" : "last_visible_post_number"
-    "forum_threads.#{column} > forum_thread_readings.last_read_post_number"
+  # it (Forum::Post::Create). Moderators see every post. The last number given
+  # out can belong to a deleted post, or to a Discourse small action that wasn't
+  # imported, so for them a post must really be there.
+  def self.newer_than_reading_sql(user)
+    return "forum_threads.last_visible_post_number > forum_thread_readings.last_read_post_number" unless Forum.moderator?(user)
+
+    <<~SQL.squish
+      forum_threads.last_post_number > forum_thread_readings.last_read_post_number AND EXISTS (
+        SELECT 1 FROM forum_posts newer_posts
+        WHERE newer_posts.thread_id = forum_threads.id AND newer_posts.deleted_at IS NULL
+          AND newer_posts.number > forum_thread_readings.last_read_post_number
+      )
+    SQL
   end
 
   validates :category, presence: true

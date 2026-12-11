@@ -152,14 +152,16 @@ class Forum::DiscourseImport::Source
 
   # The next rows of topic_users after this id, in id order: how far each
   # user has read each topic, and their notification level for it. It reads
-  # only the rows with a reading, a watch or a mute.
+  # only the rows with a reading, a watch, tracking or a mute.
   def topic_users_after(id, limit)
-    query(<<~SQL, [id, limit, Forum::DiscourseImport::MUTED_LEVEL, Forum::DiscourseImport::WATCHING_LEVEL])
+    levels = [Forum::DiscourseImport::MUTED_LEVEL, Forum::DiscourseImport::TRACKING_LEVEL,
+              Forum::DiscourseImport::WATCHING_LEVEL]
+    query(<<~SQL, [id, limit, array(levels)])
       SELECT id, user_id, topic_id, last_read_post_number, notification_level, first_visited_at,
              COALESCE(notifications_changed_at, last_visited_at, first_visited_at) AS notification_changed_at,
              last_visited_at
       FROM #{table(:topic_users)}
-      WHERE id > $1 AND (last_read_post_number > 0 OR notification_level IN ($3, $4))
+      WHERE id > $1 AND (last_read_post_number > 0 OR notification_level = ANY($3::int[]))
       ORDER BY id
       LIMIT $2
     SQL

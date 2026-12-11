@@ -77,16 +77,29 @@ class Forum::Thread::FilterTest < ActiveSupport::TestCase
     assert_threads([solved, unsolved], status: "nonsense")
   end
 
-  test "lists the threads with posts after the user's last read one" do
+  test "lists the threads the user watches with posts after their last read one" do
     user = create :user
     unread = thread_in(@support)
     create(:forum_post, thread: unread, number: 2)
-    create(:forum_thread_reading, thread: unread, user:, last_read_post_number: 1)
+    create(:forum_thread_reading, :watched, thread: unread, user:)
     read = thread_in(@support)
-    create(:forum_thread_reading, thread: read, user:, last_read_post_number: 1)
+    create(:forum_thread_reading, :watched, thread: read, user:)
     thread_in(@support)
 
     assert_threads([unread], user:, filter: "unread")
+  end
+
+  test "leaves out the threads the user has read but doesn't watch or has muted" do
+    user = create :user
+    unwatched = thread_in(@support)
+    muted = thread_in(@support)
+    [unwatched, muted].each do |thread|
+      create(:forum_post, thread:, number: 2)
+      create(:forum_thread_reading, thread:, user:, last_read_post_number: 1)
+    end
+    create(:forum_thread_watch, thread: muted, user:, watching: false)
+
+    assert_threads([], user:, filter: "unread")
   end
 
   test "leaves a thread with only a reply waiting for Jev out of a member's unread list, and keeps it in a moderator's" do
@@ -94,19 +107,22 @@ class Forum::Thread::FilterTest < ActiveSupport::TestCase
     moderator = create :user, roles: [:moderator]
     thread = thread_in(@support)
     create(:forum_post, thread:, number: 2, moderation_status: :unchecked_presume_unsafe)
-    [member, moderator].each { |user| create(:forum_thread_reading, thread:, user:, last_read_post_number: 1) }
+    [member, moderator].each { |user| create(:forum_thread_reading, :watched, thread:, user:) }
 
     assert_threads([], user: member, filter: "unread")
     assert_threads([thread], user: moderator, filter: "unread")
   end
 
-  test "keeps a thread in a moderator's unread list after its last post is deleted, as its number isn't given out again" do
+  test "leaves a thread out of a moderator's unread list when its last number belongs to no post" do
     moderator = create :user, roles: [:moderator]
-    thread = thread_in(@support)
-    create(:forum_post, thread:, number: 2, deleted_at: Time.current)
-    create(:forum_thread_reading, thread:, user: moderator, last_read_post_number: 1)
+    deleted = thread_in(@support)
+    create(:forum_post, thread: deleted, number: 2, deleted_at: Time.current)
+    # As for a Discourse topic that ended with a small action, which isn't imported.
+    small_action = thread_in(@support)
+    small_action.update_columns(last_post_number: 2)
+    [deleted, small_action].each { |thread| create(:forum_thread_reading, :watched, thread:, user: moderator) }
 
-    assert_threads([thread], user: moderator, filter: "unread")
+    assert_threads([], user: moderator, filter: "unread")
   end
 
   test "lists recent threads the user hasn't opened as new" do

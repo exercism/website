@@ -46,4 +46,21 @@ namespace :forum do
   ensure
     connection&.close
   end
+
+  # Adds a watch for each topic someone tracked or watched on Discourse, if
+  # they have no watch or mute for its thread here. It changes nothing else,
+  # so it can run on a forum that is already in use, and run again safely.
+  desc "Add the watches for the Discourse topics people tracked or watched, to a forum that was already imported"
+  task :import_discourse_watches, %i[database_url] => :environment do |_, args|
+    connection = PG.connect(args.fetch(:database_url))
+    connection.exec("SET default_transaction_read_only = on")
+
+    source = Forum::DiscourseImport::Source.new(connection)
+    stats = Forum::DiscourseImport::ImportTopicUsers.(
+      source, Forum::DiscourseImport::UserMap.new(source), missing_watches_only: true, output: $stdout
+    )
+    puts "Done: #{stats[:watches_imported]} watches added"
+  ensure
+    connection&.close
+  end
 end

@@ -49,5 +49,10 @@ FactoryBot.define do
     user { create :user }
     thread { create :forum_thread }
     last_read_post_number { 1 }
+
+    # Only a thread the reader watches can be unread (Forum::Thread.unread_for).
+    trait :watched do
+      after(:create) { |reading| create :forum_thread_watch, user: reading.user, thread: reading.thread }
+    end
   end
 end

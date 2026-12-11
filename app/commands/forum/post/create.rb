@@ -40,6 +40,7 @@ class Forum::Post::Create
     Forum::Thread::UpdateReading.(thread, user, post.number)
     Forum::Thread::AutoWatch.(thread, user)
     Forum::Draft.where(user:, key: Forum::Draft.reply_key(thread)).destroy_all
+    Forum::Post::Notify.defer(post)
   end
 
   def check_reply_to_post!

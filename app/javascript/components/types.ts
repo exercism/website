@@ -687,6 +687,7 @@ export type CommunicationPreference = {
 
 export type CommunicationPreferences = {
   mentoring: readonly CommunicationPreference[]
+  forum: readonly CommunicationPreference[]
   product: readonly CommunicationPreference[]
 }
 

@@ -1762,6 +1762,9 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_11_171540) do
     t.boolean "email_on_student_timed_out_discussion_notification", default: true, null: false
     t.boolean "receive_onboarding_emails", default: true, null: false
     t.boolean "email_on_conversation_message_notification", default: true, null: false
+    t.boolean "email_on_forum_post_notification", default: true, null: false
+    t.boolean "email_on_forum_thread_notification", default: true, null: false
+    t.boolean "email_on_forum_mention_notification", default: true, null: false
     t.index ["token"], name: "index_user_communication_preferences_on_token"
     t.index ["user_id"], name: "fk_rails_65642a5510"
   end

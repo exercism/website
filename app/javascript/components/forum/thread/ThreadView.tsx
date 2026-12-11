@@ -20,6 +20,7 @@ import { MovePostsBar } from './MovePostsBar'
 import { LockIcon } from '../icons'
 import { useViewer } from '@/hooks/forum/use-viewer'
 import { useReplyDock } from '@/hooks/forum/use-reply-dock'
+import { UnwatchModal } from './UnwatchModal'
 import styles from './ThreadView.module.css'
 
 export function ThreadView({
@@ -28,6 +29,7 @@ export function ThreadView({
   viewerState,
   moderation,
   postNumber,
+  unwatch,
 }: ThreadsShowProps) {
   const { t } = useAppTranslation('components/forum/thread/ThreadView.tsx')
   const viewer = useViewer()
@@ -103,6 +105,7 @@ export function ThreadView({
       <ThreadViewBeacon threadId={thread.id} />
       <QuoteSelection thread={thread} canReply={canReply} />
       {postNumber && <ScrollToPost postNumber={postNumber} />}
+      {unwatch && <UnwatchModal threadId={thread.id} unwatch={unwatch} />}
       {moderation && (
         <MovePostsBar
           thread={thread}

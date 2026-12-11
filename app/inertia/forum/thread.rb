@@ -9,13 +9,15 @@ class Inertia::Forum::Thread < Inertia::Forum::Page
   canonical_url { posts.current_page > 1 ? "#{thread_url}?page=#{posts.current_page}" : thread_url }
 
   # post_number is the post the URL points at, if any. The page holding it is
-  # shown, and the browser scrolls to it.
-  def initialize(user, thread, page:, post_number:)
+  # shown, and the browser scrolls to it. unwatch_token comes from the Unwatch
+  # link in a forum email.
+  def initialize(user, thread, page:, post_number:, unwatch_token: nil)
     super(user)
 
     @thread = thread
     @page = page
     @post_number = post_number
+    @unwatch_token = unwatch_token
   end
 
   def props
@@ -26,6 +28,7 @@ class Inertia::Forum::Thread < Inertia::Forum::Page
       viewer_state: computed { ::Forum::SerializeThreadViewerState.(thread, posts, user) },
       moderation: computed { moderation_props },
       post_number: post_number&.to_i,
+      unwatch: computed { unwatch_props },
       reply_draft: optional { ::Forum::SerializeDraft.(::Forum::Draft.find_by(user:, key: ::Forum::Draft.reply_key(thread))) }
     }
   end
@@ -43,7 +46,7 @@ class Inertia::Forum::Thread < Inertia::Forum::Page
   end
 
   private
-  attr_reader :thread, :page, :post_number
+  attr_reader :thread, :page, :post_number, :unwatch_token
 
   def breadcrumbs
     [[t("forum.name"), helpers.forum_root_url], *category_crumbs, *track_crumbs, *locale_crumbs, [thread.title_text, thread_url]]
@@ -79,6 +82,27 @@ class Inertia::Forum::Thread < Inertia::Forum::Page
     return nil unless ::Forum.moderator?(user)
 
     { categories: visible_categories, posts_to_check: ::Forum::Thread::RetrievePostNumbersToCheck.(thread) }
+  end
+
+  # The Unwatch link in a forum email opens the thread, and the page asks the
+  # reader to confirm, because mail scanners open links but never press
+  # buttons. The link works without signing in, so the token says who it is
+  # for. If the email was about a new thread, the token names the category,
+  # and the modal offers to stop watching it. The buttons send the token to
+  # the API, which checks it again.
+  def unwatch_props
+    return nil if unwatch_token.nil?
+
+    read = ::Forum::UnwatchToken.read(unwatch_token)
+    return { is_valid: false } unless read&.thread&.id == thread.id
+
+    category = read.category
+    {
+      is_valid: true,
+      token: unwatch_token,
+      category: category && { id: category.key, name: category.name },
+      is_viewer: user.present? && user.id == read.user.id
+    }
   end
 
   def serialize_posts

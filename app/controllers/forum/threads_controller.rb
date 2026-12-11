@@ -7,7 +7,9 @@ class Forum::ThreadsController < Forum::BaseController
 
   before_action -> { use_thread!(params[:id]) }, only: :show
   before_action :redirect_to_canonical_slug!, only: :show
-  before_action :cache_public_page!, only: %i[index show]
+  # A forum email's Unwatch link carries the reader's own token (see
+  # Inertia::Forum::Thread), so that page is never cached.
+  before_action :cache_public_page!, only: %i[index show], unless: -> { params.key?(:unwatch) }
 
   # The one list of threads, at /forum and /forum/<category>/... (see
   # Forum::ResolveListPath). The category, area, track and exercise (or
@@ -24,7 +26,8 @@ class Forum::ThreadsController < Forum::BaseController
 
   def show
     render inertia_page: Inertia::Forum::Thread.new(
-      current_user, @thread, page: number_param(:page), post_number: number_param(:post_number)
+      current_user, @thread, page: number_param(:page), post_number: number_param(:post_number),
+      unwatch_token: string_param(:unwatch)
     )
   end
 
@@ -72,6 +75,8 @@ class Forum::ThreadsController < Forum::BaseController
   def redirect_to_canonical_slug!
     return if params[:slug] == @thread.slug
 
-    redirect_to [forum_thread_path(@thread.slug, @thread), params[:post_number]].compact.join("/"), status: :moved_permanently
+    path = [forum_thread_path(@thread.slug, @thread), params[:post_number]].compact.join("/")
+    path = "#{path}?#{request.query_string}" if request.query_string.present?
+    redirect_to path, status: :moved_permanently
   end
 end

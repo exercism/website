@@ -1,0 +1,10 @@
+= intro
+\
+= excerpt
+\
+#{t('.view_thread')}: #{view_url}
+- if unwatch_url
+  #{t('.unwatch')}: #{unwatch_url}
+\
+- why.each do |line|
+  = line

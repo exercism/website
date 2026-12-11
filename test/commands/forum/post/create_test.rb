@@ -61,6 +61,14 @@ class Forum::Post::CreateTest < ActiveSupport::TestCase
     refute Forum::ThreadWatch.find_by!(user: muter, thread:).watching?
   end
 
+  test "tells people about the post" do
+    thread = create :forum_thread
+
+    assert_enqueued_with(job: MandateJob, args: ->(args) { args.first == "Forum::Post::Notify" }) do
+      Forum::Post::Create.(thread, create(:user), "A reply")
+    end
+  end
+
   test "records the post it replies to" do
     thread = create :forum_thread
     first = create(:forum_post, thread:)

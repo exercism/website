@@ -9,7 +9,7 @@ class Forum::ThreadsControllerTest < ActionDispatch::IntegrationTest
 
     assert_response :ok
     assert_inertia_component "Forum/Threads/Show"
-    assert_inertia_props(viewerState: nil, postNumber: nil)
+    assert_inertia_props(viewerState: nil, postNumber: nil, unwatch: nil)
     assert_equal "Hello forum", inertia.props[:thread][:title]
     assert_equal "support", inertia.props[:thread][:category][:parent][:id]
     assert_equal([1], inertia.props[:posts][:results].map { |p| p[:number] })
@@ -204,6 +204,63 @@ class Forum::ThreadsControllerTest < ActionDispatch::IntegrationTest
 
     get forum_thread_post_path("wrong", thread, 3)
     assert_redirected_to forum_thread_post_path(thread.slug, thread, 3)
+
+    get forum_thread_path("wrong", thread, unwatch: "abc")
+    assert_redirected_to forum_thread_path(thread.slug, thread, unwatch: "abc")
+  end
+
+  test "an email's unwatch link opens the thread with what its modal needs, and changes nothing" do
+    watch = create :forum_thread_watch
+    thread = watch.thread
+    token = Forum::UnwatchToken.generate(watch.user, thread, nil)
+    Forum::ThreadsController.any_instance.expects(:cache_public_action!).never
+
+    get forum_thread_path(thread.slug, thread, unwatch: token)
+
+    assert_response :ok
+    assert_inertia_component "Forum/Threads/Show"
+    assert_equal({ "isValid" => true, "token" => token, "category" => nil, "isViewer" => false }, inertia.props[:unwatch])
+    assert watch.reload.watching?
+  end
+
+  test "an unwatch link knows when the person it is for is signed in" do
+    watch = create :forum_thread_watch
+    thread = watch.thread
+    token = Forum::UnwatchToken.generate(watch.user, thread, nil)
+
+    sign_in!
+    get forum_thread_path(thread.slug, thread, unwatch: token)
+    refute inertia.props[:unwatch][:isViewer]
+
+    sign_in!(watch.user)
+    get forum_thread_path(thread.slug, thread, unwatch: token)
+    assert inertia.props[:unwatch][:isViewer]
+  end
+
+  test "an unwatch link from a new-thread email offers the category" do
+    thread = create :forum_thread
+    category_watch = create(:forum_category_watch, category: thread.category)
+    token = Forum::UnwatchToken.generate(category_watch.user, thread, thread.category)
+
+    get forum_thread_path(thread.slug, thread, unwatch: token)
+
+    assert_equal({ "id" => thread.category.key, "name" => thread.category.name }, inertia.props[:unwatch][:category])
+    assert category_watch.reload
+  end
+
+  test "a bad unwatch token, or one for another thread, is not valid" do
+    watch = create :forum_thread_watch
+    thread = watch.thread
+    token = Forum::UnwatchToken.generate(watch.user, thread, nil)
+    other = create :forum_thread
+
+    get forum_thread_path(thread.slug, thread, unwatch: "#{token}x")
+    assert_response :ok
+    assert_equal({ "isValid" => false }, inertia.props[:unwatch])
+
+    get forum_thread_path(other.slug, other, unwatch: token)
+    assert_equal({ "isValid" => false }, inertia.props[:unwatch])
+    assert watch.reload.watching?
   end
 
   test "a thread in the moderators' category is a 404 for everyone but moderators" do

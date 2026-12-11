@@ -282,11 +282,39 @@ class Forum::DiscourseImport::RunTest < ActiveSupport::TestCase
     insert_discourse_topic!(id: 1, user_id: 1, category_id: 31)
     insert_discourse_topic!(id: 2, user_id: 1, category_id: 32)
     insert_discourse_topic!(id: 3, user_id: 1, category_id: 30)
+    [1, 2, 3].each { |id| insert_discourse!(:posts, id: (id * 100) + 2, topic_id: id, post_number: 2, user_id: 2, raw: "A reply.") }
 
     run!
 
     assert_equal [Forum::Category.find("support_translation")], Forum::Thread.where(id: [1, 2, 3]).map(&:category).uniq
     assert_equal({ 1 => "hu", 2 => "pt-BR", 3 => nil }, Forum::Thread.where(id: [1, 2, 3]).to_h { |t| [t.id, t.locale] })
+  end
+
+  test "imports every thread unpinned, and unpins one that an earlier run imported as pinned" do
+    insert_discourse_topic!(id: 1, user_id: 1, pinned_at: 1.year.ago)
+
+    run!
+    assert_nil Forum::Thread.find(1).pinned_at
+
+    Forum::Thread.find(1).update_columns(pinned_at: Time.current)
+    run!(force: true)
+    assert_nil Forum::Thread.find(1).pinned_at
+  end
+
+  test "leaves out translation topics that nobody replied to" do
+    insert_discourse_category!(30, "i18n")
+    insert_discourse_category!(31, "i18n-de", parent_category_id: 30)
+    insert_discourse_topic!(id: 1, user_id: 1, category_id: 31)
+    insert_discourse_topic!(id: 2, user_id: 1, category_id: 31)
+    insert_discourse!(:posts, id: 202, topic_id: 2, post_number: 2, user_id: 2, raw: "A reply.")
+    insert_discourse_topic!(id: 3, user_id: 1, category_id: 31)
+    insert_discourse!(:posts, id: 302, topic_id: 3, post_number: 2, user_id: 2, raw: "Gone.", deleted_at: 1.year.ago)
+    insert_discourse_topic!(id: 4, user_id: 1, category_id: 41)
+
+    stats = run!
+
+    assert_equal [2, 4], Forum::Thread.order(:id).pluck(:id)
+    assert_equal 2, stats[:left_out]
   end
 
   test "leaves out private categories, private messages and category descriptions" do

@@ -37,6 +37,21 @@ class Forum::DiscourseImport::ImportDraftsTest < ActiveSupport::TestCase
     assert_equal 1, stats[:drafts_left_out]
   end
 
+  # Drafts are imported outside a transaction, so the file is uploaded as
+  # soon as the image is saved.
+  test "stores the file of an image that only a draft shows" do
+    insert_discourse!(:uploads, id: 5, user_id: 1, original_filename: "screenshot.png", sha1: DISCOURSE_UPLOAD_SHA1, # rubocop:disable Naming/VariableNumber
+      extension: "png", url: "/uploads/default/original/1X/#{DISCOURSE_UPLOAD_SHA1}.png")
+    insert_draft!("new_topic",
+      { action: "createTopic", title: "Look", reply: "![shot](#{DISCOURSE_UPLOAD_SHORT_URL})", categoryId: 10 })
+
+    run!
+
+    file = UploadedImage.sole.file
+    assert file.service.exist?(file.key)
+    assert_equal File.binread("#{DISCOURSE_UPLOADS}/default/original/1X/#{DISCOURSE_UPLOAD_SHA1}.png"), file.download
+  end
+
   test "keeps the text of a new topic draft for a category that isn't imported" do
     insert_draft!("new_topic", { action: "createTopic", title: "For staff", reply: "Hello", categoryId: 7 })
 

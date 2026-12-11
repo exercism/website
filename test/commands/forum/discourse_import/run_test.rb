@@ -428,6 +428,22 @@ class Forum::DiscourseImport::RunTest < ActiveSupport::TestCase
     assert_equal [upload], Forum::Thread.find(1).posts.map { |post| post.uploaded_images.sole }.uniq
   end
 
+  # The topic is imported in a transaction, and Active Storage uploads the
+  # file when that transaction commits, so the copy of the file must still be
+  # there then.
+  test "stores the file of each image it copies" do
+    insert_discourse!(:uploads, id: 5, user_id: 2, original_filename: "screenshot.png", sha1: DISCOURSE_UPLOAD_SHA1, # rubocop:disable Naming/VariableNumber
+      extension: "png", url: "/uploads/default/original/1X/#{DISCOURSE_UPLOAD_SHA1}.png")
+    insert_discourse_topic!(id: 1, user_id: 1, raw: "Look: ![screenshot|690x388](#{DISCOURSE_UPLOAD_SHORT_URL})")
+
+    stats = run!
+
+    assert_empty stats[:failures]
+    file = UploadedImage.sole.file
+    assert file.service.exist?(file.key)
+    assert_equal File.binread("#{DISCOURSE_UPLOADS}/default/original/1X/#{DISCOURSE_UPLOAD_SHA1}.png"), file.download
+  end
+
   test "records an image that only an earlier version of a post shows" do
     insert_discourse!(:uploads, id: 5, user_id: 2, original_filename: "screenshot.png", sha1: DISCOURSE_UPLOAD_SHA1, # rubocop:disable Naming/VariableNumber
       extension: "png", url: "/uploads/default/original/1X/#{DISCOURSE_UPLOAD_SHA1}.png")

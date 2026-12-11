@@ -25,7 +25,14 @@ class Forum::DiscourseImport::ImportUpload
   rescue ActiveRecord::RecordInvalid => e
     raise left_out("files refused by the checks (#{e.record.errors.full_messages.to_sentence})")
   ensure
-    tempfile&.close!
+    # A topic is imported in a transaction, and Active Storage uploads the
+    # file when that transaction commits, so the Tempfile stays until then.
+    # Outside a transaction, the upload has happened already and the
+    # Tempfile goes now.
+    if tempfile
+      ActiveRecord::Base.current_transaction.after_commit { tempfile.close! }
+      ActiveRecord::Base.current_transaction.after_rollback { tempfile.close! }
+    end
   end
 
   private

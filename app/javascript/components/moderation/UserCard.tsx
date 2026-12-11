@@ -1,5 +1,6 @@
 import React, { useState } from 'react'
 import { Trans } from 'react-i18next'
+import { CheckIcon } from '@/components/forum/icons'
 import { UserAvatar } from '@/components/user-identity/UserAvatar'
 import { LocalTime } from '@/inertia/BrowserOnly'
 import { useAppTranslation } from '@/i18n/useAppTranslation'
@@ -124,6 +125,8 @@ export function UserCard({ user }: { user: UserToCheck }): JSX.Element {
       <footer>
         <ActionButton
           label={t('approve.label')}
+          icon={<CheckIcon />}
+          tone="approve"
           disabled={isRunning}
           onClick={() =>
             setConfirmation({
@@ -137,6 +140,7 @@ export function UserCard({ user }: { user: UserToCheck }): JSX.Element {
         />
         <ActionButton
           label={t('disable.label')}
+          tone="danger"
           disabled={isRunning}
           onClick={() =>
             setConfirmation({

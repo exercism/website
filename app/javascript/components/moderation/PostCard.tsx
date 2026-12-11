@@ -1,7 +1,7 @@
 import React, { useState } from 'react'
 import { Trans } from 'react-i18next'
 import { PostDialog } from '@/components/forum/common/PostDialog'
-import { TrashLinesIcon } from '@/components/forum/icons'
+import { CheckIcon, TrashIcon, TrashLinesIcon } from '@/components/forum/icons'
 import deleteStyles from '../forum/post/DeletePostModal.module.css'
 import { UserAvatar } from '@/components/user-identity/UserAvatar'
 import { LocalTime } from '@/inertia/BrowserOnly'
@@ -71,16 +71,21 @@ export function PostCard({ post }: { post: PostToCheck }): JSX.Element {
       <footer>
         <ActionButton
           label={t('approve')}
+          icon={<CheckIcon />}
+          tone="approve"
           disabled={isRunning}
           onClick={() => run(post.links.approve)}
         />
         <ActionButton
           label={t('reject')}
+          icon={<TrashIcon />}
+          tone="danger"
           disabled={isRunning}
           onClick={() => setConfirmingReject(true)}
         />
         <ActionButton
           label={t('disable.label')}
+          tone="danger"
           disabled={isRunning}
           onClick={() => setConfirmingDisable(true)}
         />

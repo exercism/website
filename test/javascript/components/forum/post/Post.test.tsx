@@ -75,6 +75,23 @@ function postBy(author: Partial<ForumUser>): ForumPost {
   return post as ForumPost
 }
 
+describe('Post reply line', () => {
+  it('links to the post replied to on its own line, outside the header', () => {
+    const { container } = render(
+      <Post
+        post={{ ...postBy({}), number: 5, replyToPostNumber: 3 }}
+        thread={thread}
+        viewerState={null}
+        replyToHandle="bob"
+      />
+    )
+
+    const link = screen.getByRole('link', { name: 'replying to bob' })
+    expect(link).toHaveAttribute('href', expect.stringContaining('/3'))
+    expect(container.querySelector('header')).not.toContainElement(link)
+  })
+})
+
 describe('Post author', () => {
   it('shows the reputation and every flair beside their name', () => {
     render(

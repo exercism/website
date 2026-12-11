@@ -89,8 +89,8 @@ class Markdown::ParseForForumTest < ActiveSupport::TestCase
     assert_includes html, %(<a href="##{prefix}fn-note" id="#{prefix}fnref-note">2</a>)
     assert_includes html, %(<li id="#{prefix}fn-1">)
     assert_includes html, %(<li id="#{prefix}fn-note">)
-    assert_includes html, %(<a href="##{prefix}fnref-1">)
-    assert_includes html, %(<a href="##{prefix}fnref-note">)
+    assert_includes html, %(<a href="##{prefix}fnref-1">↩\uFE0E</a>)
+    assert_includes html, %(<a href="##{prefix}fnref-note">↩\uFE0E</a>)
   end
 
   test "gives two posts' footnotes different ids, and the same post the same ids each time" do

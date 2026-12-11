@@ -33,6 +33,14 @@
     flex-direction: column;
     gap: 16px;
     min-width: 0;
+
+    /* With nothing to show on a phone, it leaves no gap below the main
+       column. */
+    @media (max-width: 719px) {
+        &:not(:has(> :not([data-phone-hidden]))) {
+            display: none;
+        }
+    }
 }
 
 /* The header has its own space below it. */

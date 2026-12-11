@@ -4,7 +4,9 @@
 # becomes inline math, <code data-math="inline">. The browser draws them with
 # KaTeX (utils/forum/math.ts). Readers without JavaScript, search excerpts and
 # anything else that reads the HTML get the TeX, treated as code. An
-# expression that KaTeX won't draw goes back as the text the author wrote.
+# expression that KaTeX won't draw (see Markdown::ExtractMath) becomes plain
+# inline code, which the browser leaves as it is, so it reads as TeX, as an
+# expression that KaTeX fails to draw does.
 #
 # This runs after the strict scrub, which removes any data-math the markdown
 # writes itself.
@@ -43,7 +45,7 @@ class Markdown::InsertMath
   def inline_node(part, document)
     expression = expressions[part]
     return Nokogiri::XML::Text.new(part, document) if expression.nil?
-    return Nokogiri::XML::Text.new(expression.written, document) unless expression.drawn?
+    return code_node(expression.source, document) unless expression.drawn?
 
     math_node("code", "inline", expression.source, document)
   end
@@ -72,6 +74,10 @@ class Markdown::InsertMath
       node["data-math"] = style
       node.content = source
     end
+  end
+
+  def code_node(source, document)
+    Nokogiri::XML::Node.new("code", document).tap { |node| node.content = source }
   end
 
   memoize

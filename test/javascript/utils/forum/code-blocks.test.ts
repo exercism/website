@@ -30,7 +30,20 @@ describe('addCodeHeads', () => {
       Array.from(body.querySelectorAll('.head > span')).map(
         (span) => span.textContent
       )
-    ).toEqual(['C#', 'Ruby', 'Code'])
+    ).toEqual(['C#', 'Ruby', ''])
+  })
+
+  it('shows no language for plain text, only the Copy button', () => {
+    const body = build(
+      '<pre><code class="language-plain">a</code></pre><pre><code class="language-plaintext">b</code></pre>'
+    )
+
+    expect(
+      Array.from(body.querySelectorAll('.head > span')).map(
+        (span) => span.textContent
+      )
+    ).toEqual(['', ''])
+    expect(body.querySelectorAll('.head button')).toHaveLength(2)
   })
 
   it('leaves inline code alone', () => {

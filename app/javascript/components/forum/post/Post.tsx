@@ -156,17 +156,6 @@ export function Post({ post, thread, viewerState, replyToHandle }: PostProps) {
               flairs={post.author.flairs}
             />
           )}
-          {post.replyToPostNumber && post.replyToPostNumber > 1 && (
-            <PostLink
-              thread={thread}
-              number={post.replyToPostNumber}
-              className={styles.replyTo}
-            >
-              {t('replyingTo', {
-                name: replyToHandle ?? `#${post.replyToPostNumber}`,
-              })}
-            </PostLink>
-          )}
           <span className={styles.spacer} />
           {!isResolution && answerChanged && <UnmarkedTag />}
           <span role="status" className="sr-only">
@@ -191,6 +180,16 @@ export function Post({ post, thread, viewerState, replyToHandle }: PostProps) {
             <RelativeTime iso={post.createdAt} />
           </Link>
         </header>
+        {/* On its own line, so the header doesn't wrap on a phone. */}
+        {post.replyToPostNumber && post.replyToPostNumber > 1 && (
+          <p className={styles.replyTo}>
+            <PostLink thread={thread} number={post.replyToPostNumber}>
+              {t('replyingTo', {
+                name: replyToHandle ?? `#${post.replyToPostNumber}`,
+              })}
+            </PostLink>
+          </p>
+        )}
         <MarkdownContent
           html={post.contentHtml}
           answerNumber={thread.resolutionPost?.number}

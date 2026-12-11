@@ -264,11 +264,11 @@ class ForumCheckSeed
     limits = (1..21).map { |n| "[math]x_{#{n}}[/math]" }.join(" ")
     long_expression = (1..130).map { |n| "x_{#{n}}" }.join("+")
     reply!(Forum::Thread.find(900_004), "bob", <<~MD)
-      A post draws at most 20 expressions, so the 21st shows as text: #{limits}
+      A post draws at most 20 expressions, so the 21st shows as code: #{limits}
 
-      An expression over 500 characters shows as text: [math]#{long_expression}[/math]
+      An expression over 500 characters shows as code: [math]#{long_expression}[/math]
 
-      An expression that defines a macro shows as text: [math]\\def\\a{x}\\a[/math]
+      An expression that defines a macro shows as code: [math]\\def\\a{x}\\a[/math]
     MD
     backdate!(Forum::Thread.find(900_004), 900_004)
 

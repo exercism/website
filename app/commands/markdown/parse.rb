@@ -119,6 +119,7 @@ class Markdown::Parse
       end
 
       node.attribute_nodes.each { |attr| attr.remove unless allowed_attribute?(node, attr) }
+      show_back_link_as_text(node)
       prefix_footnote_references(node)
       add_nofollow(node)
       CONTINUE
@@ -149,6 +150,15 @@ class Markdown::Parse
       (node.name == "li" && value.match?(NOTE_ID)) || (node.name == "a" && value.match?(REFERENCE_ID))
     end
 
+    # Some fonts have no ↩, and the browser then draws it as a large emoji. The
+    # variation selector asks for the plain arrow.
+    def show_back_link_as_text(node)
+      return unless node.name == "a" && node["href"].to_s.match?(BACK_LINK)
+
+      arrow = node.children.first
+      arrow.content = arrow.content.sub(/\A↩(?!\uFE0E)/, "↩\uFE0E") if arrow&.text?
+    end
+
     # The ids were checked above, so each one is prefixed once, here.
     def prefix_footnote_references(node)
       node["id"] = "#{id_prefix}#{node['id']}" if node["id"].present?
@@ -174,8 +184,9 @@ class Markdown::Parse
     NOTE_ID = /\Afn-[\w.-]+\z/
     REFERENCE_ID = /\Afnref-[\w.-]+\z/
     FOOTNOTE_LINK = /\A#(fn|fnref)-[\w.-]+\z/
+    BACK_LINK = /\A#fnref-[\w.-]+\z/
     private_constant :REMOVED_ELEMENTS, :ALLOWED_ATTRIBUTES, :LANGUAGE_CLASS, :DATE, :DATE_TIME, :NOTE_ID, :REFERENCE_ID,
-      :FOOTNOTE_LINK
+      :FOOTNOTE_LINK, :BACK_LINK
   end
   private_constant :StrictScrubber
 end

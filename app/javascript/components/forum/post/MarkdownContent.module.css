@@ -80,6 +80,56 @@
         color: inherit;
     }
 
+    /* The site's .c-textual-content sets every element to 16px with a tall
+       line, which would make a footnote's number full size and push its line
+       apart. */
+    :is(sup, sub) {
+        font-size: 0.75em;
+        line-height: 0;
+    }
+
+    /* Footnotes, and the references that link to them. Only footnotes have
+       ids in a post (see Markdown::Parse). The site header is sticky, so a
+       jump stops below it. */
+    [id] {
+        scroll-margin-top: 80px;
+    }
+
+    sup > a[id] {
+        padding: 0 2px;
+        text-decoration: none;
+    }
+
+    :target,
+    sup:has(> a:target) {
+        border-radius: 4px;
+        background: color-mix(
+            in srgb,
+            var(--colorPurpleToBrightPurple) 15%,
+            transparent
+        );
+    }
+
+    section:has(> ol > li[id]) {
+        margin-top: 16px;
+        padding-top: 12px;
+        border-top: 1px solid var(--forum-code-border);
+        font-size: 14px;
+        color: var(--textColor6);
+
+        ol {
+            margin-bottom: 0;
+        }
+
+        li > p {
+            margin-bottom: 4px;
+        }
+
+        li > p > a:last-child {
+            text-decoration: none;
+        }
+    }
+
     /* A spoiler: a card with a clickable summary row, whose chevron turns
        when it opens. The hidden part sits under a divider, padded as a code
        block is. */

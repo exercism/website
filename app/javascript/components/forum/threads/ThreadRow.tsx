@@ -68,24 +68,6 @@ export function ThreadRow({ thread, state }: ThreadRowProps) {
             )}
           </div>
         </div>
-        {/* On a phone, who started it leads the line of counts. */}
-        {author && (
-          <div className={styles.phoneAuthor}>
-            <Trans
-              ns="components/forum/threads/ThreadRow.tsx"
-              i18nKey="startedByWithAvatar"
-              values={{ handle: author.handle }}
-              components={{
-                avatar: (
-                  <Avatar
-                    src={author.avatarUrl}
-                    className={styles.phoneAvatar}
-                  />
-                ),
-              }}
-            />
-          </div>
-        )}
         <div className={styles.people}>
           {people.map(({ handle, avatarUrl }) => (
             <span key={handle} title={handle}>

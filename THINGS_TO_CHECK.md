@@ -501,3 +501,16 @@ The forum's PRs are merged into this branch. Each one adds what needs checking b
 - Under the opening post, the box says "Resolved by <author>" and "Resolution marked by <you>" (`post/AnswerBox.tsx`). In "Thread at a glance" (`thread/ThreadGlance.tsx`) the status is "Resolved" or "Unresolved".
 - Quote the resolution in another reply, and the quote's header says "Resolution" (`utils/forum/post-quotes.ts`).
 - In the search box (`search/SearchModal.tsx`, `search/AdvancedSearch.tsx`), the status choices are Resolved and Unresolved, and the help (`search/SearchHelp.tsx`) lists `status:resolved` and `status:unresolved`. Searching `status:solved`, `status:unsolved` or `status:answered` still works.
+
+## Nicole's notes: plain code, footnotes, math the forum won't draw, and the thread on a phone
+
+- Run `bin/rails forum:rerender_posts` (or reseed with `TESTER=<your handle> bin/rails forum:seed_dev`) so the posts' HTML is rendered again, then work through checks 1, 3, 6, 8, 9 and 64 in `FORUM_CHECKS.md`.
+- On `/forum/t/check-code-blocks/900002`, the plain block's bar has only the Copy button (`app/javascript/utils/forum/code-blocks.ts`).
+- On `/forum/t/check-markdown-formatting/900001`, the footnote number is small and raised, and the notes sit under a line in smaller grey text (`app/javascript/components/forum/post/MarkdownContent.module.css`).
+  Clicking the number jumps to the note, highlighted and below the site header, and the ↩ jumps back to the number.
+  Try it after loading the page directly and after reaching it from the thread list.
+- On bob's reply on `/forum/t/check-math/900004`, the 21st expression, the long one and the one with `\def` show as their TeX in inline code, with no `[math]` (`app/commands/markdown/insert_math.rb`).
+- On `/forum/t/check-mentions-and-quotes/900006`, post 4's "replying to bob" is a small line above its text (`app/javascript/components/forum/post/Post.tsx`).
+- At phone width, on `/forum/t/check-long-thread-that-paginates/900007?page=3`, "Thread at a glance" and its counts are gone (`app/javascript/components/forum/thread/ThreadGlance.tsx`), and "Reply to this thread" fills the width under the centred pager (`app/javascript/components/forum/thread/ThreadView.module.css`).
+  As a moderator, the moderators' box still shows there.
+- At phone width, on `/forum`, each row shows only its title and tags (`app/javascript/components/forum/threads/ThreadRow.tsx`).

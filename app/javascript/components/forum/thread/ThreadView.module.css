@@ -13,6 +13,14 @@
     display: flex;
     justify-content: flex-end;
     margin-top: 16px;
+
+    /* On a phone, the button fills the width under the centred pager. */
+    @media (max-width: 719px) {
+        > * {
+            flex: 1;
+            justify-content: center;
+        }
+    }
 }
 
 /* Below the last post: a locked thread takes no replies, except from

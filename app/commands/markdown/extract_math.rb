@@ -11,8 +11,8 @@
 # KaTeX draws at most MAX_EXPRESSIONS expressions in a post or message, each
 # up to MAX_LENGTH characters, and none that defines a macro. A macro can copy
 # its argument many times over, so a few hundred characters could make
-# megabytes of HTML and freeze the reader's tab. Any other expression is put
-# back exactly as the author wrote it, [math] and all.
+# megabytes of HTML and freeze the reader's tab. Markdown::InsertMath shows any
+# other expression as its TeX in inline code.
 #
 # Returns the markdown with the tokens, and a hash of each token's Expression.
 class Markdown::ExtractMath

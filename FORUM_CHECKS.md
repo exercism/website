@@ -127,7 +127,9 @@ Don't run the seeds against the import database, because the forum seed deletes 
    State: `bin/forum-check-state <you> member`.
    Open `/forum/t/check-markdown-formatting/900001`.
    The heading, bold, italic, inline code, link, nested list, numbered list, blockquote, table, emoji and footnote should all be styled.
-   The footnote's number should jump to its note at the bottom and back.
+   The footnote's number is small and raised, and the notes sit under a line at the bottom of the post, in smaller grey text.
+   The footnote's number should jump to its note, which is highlighted and not hidden under the site header, and the ↩ should jump back to the number.
+   The ↩ is a plain arrow, not a large emoji.
    bob's reply has its own footnote, and its number jumps to bob's note, not the opening post's.
    The meetup time should show in your own time zone and language, not "15:00 UTC".
 
@@ -140,7 +142,8 @@ Don't run the seeds against the import database, because the forum seed deletes 
 3. **Code blocks.**
    State: `bin/forum-check-state <you> member`.
    Open `/forum/t/check-code-blocks/900002`.
-   Each block has a bar with its language (none for the plain one) and a Copy button that copies the code.
+   Each block has a bar with its language and a Copy button that copies the code.
+   The plain block's bar has only the Copy button, with no "Plain" or other label.
    The colours should be the forum's own.
    The long bash line should scroll inside its block on a phone, without the page scrolling sideways.
    dem4ron's block of 120 lines stops at 70% of the window's height and scrolls up and down inside itself, with its bar and Copy button staying at the top.
@@ -166,8 +169,8 @@ Don't run the seeds against the import database, because the forum seed deletes 
 6. **Math limits.**
    State: `bin/forum-check-state <you> member`.
    On `/forum/t/check-math/900004`, look at bob's reply.
-   The first 20 expressions draw, and the 21st shows as `[math]x_{21}[/math]` text.
-   The expression over 500 characters and the one with `\def` show as the text bob wrote.
+   The first 20 expressions draw, and the 21st shows as `x_{21}` in inline code, with no `[math]`.
+   The expression over 500 characters and the one with `\def` show as their TeX in inline code, and the long one wraps inside the post.
 
 7. **Images.**
    State: `bin/forum-check-state <you> member`.
@@ -180,7 +183,8 @@ Don't run the seeds against the import database, because the forum seed deletes 
    Open `/forum/t/check-mentions-and-quotes/900006`.
    The mention of you and `@bob` are links to your profiles, and `@someone-who-does-not-exist` is plain text.
    Post 3 shows the quote as one block with alice's avatar and name, and clicking it scrolls to the opening post and outlines it.
-   Post 4 says it replies to bob, and clicking that scrolls to post 2.
+   Post 4 has a small "replying to bob" line above its text, and clicking it scrolls to post 2.
+   On a phone, post 4's header (name, reputation and time) stays on one line beside the avatar.
 
 9. **Pagination.**
    State: `bin/forum-check-state <you> member`.
@@ -189,6 +193,7 @@ Don't run the seeds against the import database, because the forum seed deletes 
    Then open `/forum/t/check-long-thread-that-paginates/900007/35`: page 2 opens and scrolls to post 35, which is outlined for a moment.
    `/forum/t/check-long-thread-that-paginates/900007/999` shows page 3.
    The glance box's timeline doesn't say how many people wrote the replies in between, because the posts are on several pages.
+   On a phone, open `/forum/t/check-long-thread-that-paginates/900007?page=3`: there is no "Thread at a glance" and no box of counts, the pager is centred under the last post, and "Reply to this thread" is a full-width button under the pager.
 
 10. **Edit history.**
     State: `bin/forum-check-state <you> member`.
@@ -593,7 +598,7 @@ Deleting removes a post or thread for good, for everyone, moderators included, a
     Open `/forum/t/check-likes/900009` and click Reply to this thread.
     Type `@bob`, `[math]\frac{1}{2}[/math]`, a code block and a heading.
     About half a second after you stop typing, the preview shows the mention as a link and draws the rest as the published post will, with no blank or flash while you type.
-    Write 21 expressions such as `[math]x_1[/math]` in a row: the preview draws the first 20 and shows the 21st as text.
+    Write 21 expressions such as `[math]x_1[/math]` in a row: the preview draws the first 20 and shows the 21st as inline code.
     Press Cancel, which keeps the draft.
 
 61. **Dates and images in the composer.**
@@ -618,7 +623,8 @@ Deleting removes a post or thread for good, for everyone, moderators included, a
 64. **Phones.**
     State: `bin/forum-check-state <you> member`.
     At phone width, open `/forum`, `/forum/programming`, `/forum/t/check-code-blocks/900002` and `/forum/search?q=check`.
-    The thread list's rows, the "Categories and filters" button, the thread page with its glance box below the posts, and the search fit with nothing scrolling sideways.
+    The thread list's rows, the "Categories and filters" button, the thread page and the search fit with nothing scrolling sideways.
+    Each thread row shows only its title and tags, with no "Started by", counts or time.
 
 65. **German.**
     This needs the translations: `git clone --depth 1 --single-branch https://github.com/exercism/i18n.git /opt/exercism/efs/repos/i18n`.

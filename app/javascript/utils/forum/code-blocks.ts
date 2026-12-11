@@ -8,8 +8,10 @@ export type CodeBlockClasses = Record<
 
 const COPIED_MS = 1600
 
-// Languages whose name isn't their code with a capital letter. Plain text
-// gets its name from the translations.
+// The renderer gives a block with no language the class `language-plain`.
+const PLAIN_TEXT = ['plain', 'plaintext', 'text', 'txt']
+
+// Languages whose name isn't their code with a capital letter.
 const LANGUAGE_NAMES: Record<string, string> = {
   bash: 'Shell',
   cpp: 'C++',
@@ -49,7 +51,7 @@ const COPY_ICONS =
 
 /**
  * Puts each code block of a post in a box, under a bar with its language and a
- * Copy button. It works on the HTML, so the server renders the bar too and the
+ * Copy button. A block of plain text has no language in its bar. It works on the HTML, so the server renders the bar too and the
  * page doesn't move when its JavaScript runs. The HTML is already scrubbed, and
  * the language is limited to safe characters. Display math is a <pre> too, and
  * gets no bar.
@@ -64,11 +66,7 @@ export function addCodeHeads(html: string, classes: CodeBlockClasses): string {
     const language = pre.match(/^<pre[^>]*>\s*<code[^>]*language-([\w+#.-]+)/)
     return (
       `<div class="${classes.codeBlock}"><div class="${classes.codeHead}">` +
-      `<span>${
-        language
-          ? languageName(language[1])
-          : i18n.t('utils/forum/code-blocks.ts:code')
-      }</span>` +
+      `<span>${language ? languageName(language[1]) : ''}</span>` +
       `<button type="button" class="${classes.codeCopy}" data-copy-code title="${copyCode}">` +
       `${COPY_ICONS}<span class="sr-only" role="status">${copyCode}</span></button></div>${pre}</div>`
     )
@@ -98,8 +96,8 @@ export function handleCodeCopyClick(
 
 function languageName(language: string): string {
   const key = language.toLowerCase()
-  if (key === 'plaintext') {
-    return i18n.t('utils/forum/code-blocks.ts:plainText')
+  if (PLAIN_TEXT.includes(key)) {
+    return ''
   }
   return LANGUAGE_NAMES[key] ?? key.charAt(0).toUpperCase() + key.slice(1)
 }

@@ -355,10 +355,16 @@
 }
 
 .replyTo {
-    color: var(--textColor6);
+    margin-bottom: 6px;
+    font-size: 13px;
+    line-height: 1.4;
 
-    &:hover {
-        color: var(--colorPurpleToBrightPurple);
+    a {
+        color: var(--textColor6);
+
+        &:hover {
+            color: var(--colorPurpleToBrightPurple);
+        }
     }
 }
 

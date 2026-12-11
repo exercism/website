@@ -4,6 +4,7 @@ namespace :messages do
     raise 'messages:seed_dev only runs in development' unless Rails.env.development?
 
     require Rails.root.join('lib', 'messages_dev_seed').to_s
+    Site::Settings.instance.update!(messages_enabled: true)
     puts MessagesDevSeed.new.run
   end
 

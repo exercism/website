@@ -10,6 +10,7 @@ class Cache::KeyForFooter
     parts << user_part
     parts << stripe_version
     parts << TranslationRepo.cache_key
+    parts << (Site::Settings.forum_enabled? ? "forum" : "discourse")
     parts << "v4"
 
     parts.join(':')

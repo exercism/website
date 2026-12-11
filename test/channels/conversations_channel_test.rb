@@ -11,6 +11,20 @@ class ConversationsChannelTest < ActionCable::Channel::TestCase
     assert_has_stream_for user
   end
 
+  test "while messages are closed, everyone but admins is rejected" do
+    close_messages!
+
+    stub_connection current_user: create(:user)
+    subscribe
+    assert subscription.rejected?
+
+    admin = create :user, :admin
+    stub_connection current_user: admin
+    subscribe
+    assert subscription.confirmed?
+    assert_has_stream_for admin
+  end
+
   test "a signed-out visitor is rejected" do
     stub_connection current_user: nil
 

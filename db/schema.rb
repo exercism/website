@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.2].define(version: 2026_12_11_160957) do
+ActiveRecord::Schema[7.2].define(version: 2026_12_11_171540) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "citext"
   enable_extension "plpgsql"
@@ -1231,6 +1231,8 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_11_160957) do
     t.integer "maintenance_banner_minutes", default: 5, null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.boolean "forum_enabled", default: false, null: false
+    t.boolean "messages_enabled", default: false, null: false
   end
 
   create_table "site_tags", force: :cascade do |t|

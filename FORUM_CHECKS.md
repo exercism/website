@@ -26,6 +26,8 @@ Someone on the team (iHiD, Nicole (`nicolechalmers`) or anyone else) runs a Clau
 1. Your development database needs the users and tracks from `db:seed`.
    If it doesn't have them yet, run `bin/rails db:setup` once.
 2. Run `bin/rails db:migrate` after each pull.
+   The forum and private messages are open to everyone only while their switches are on at http://local.exercism.io:3020/admin/site_settings.
+   Development databases have both on, and both seeds turn them on again.
 3. Seed the forum and messages, naming yourself as the tester:
 
    ```

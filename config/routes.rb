@@ -38,6 +38,22 @@ Rails.application.routes.draw do
     { use_route: route, **%i[category first second third].zip(segments).to_h, **options }
   end
 
+  # Links into the forum from the rest of the site. Until the forum opens
+  # (Site::Settings.forum_enabled?), they go to the old forum on Discourse,
+  # where each imported thread has the same slug and id. Use the _url helpers,
+  # because a _path helper drops the old forum's host.
+  direct :forum_link do
+    Site::Settings.forum_enabled? ? { use_route: "forum_root" } : "https://forum.exercism.org"
+  end
+
+  direct :forum_thread_link do |slug, id|
+    if Site::Settings.forum_enabled?
+      { use_route: "forum_thread", slug:, id: }
+    else
+      "https://forum.exercism.org/t/#{slug}/#{id}"
+    end
+  end
+
   draw(:website_en)
   draw(:special)
 end

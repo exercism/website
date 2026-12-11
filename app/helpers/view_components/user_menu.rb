@@ -38,7 +38,7 @@ module ViewComponents
           className: "opt site-link" },
         { html: link_to(I18n.t("components.user_menu.items.donate"), Exercism::Routes.donate_path),
           className: "opt site-link donate" },
-        { html: messages_item, className: "opt messages" },
+        ({ html: messages_item, className: "opt messages" } if Conversation.available_to?(current_user)),
         { html: link_to(I18n.t("components.user_menu.items.public_profile"), profile_path), className: "opt" },
         { html: link_to(I18n.t("components.user_menu.items.your_journey"), Exercism::Routes.journey_path), className: "opt" },
         { html: link_to(I18n.t("components.user_menu.items.settings"), Exercism::Routes.settings_path), className: "opt" },

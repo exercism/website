@@ -573,3 +573,7 @@ unless Doorkeeper::Application.exists?(name: "Jiki")
     confidential: true
   )
 end
+
+# Production keeps the forum and messages closed until they launch. Locally
+# they are open, so they can be worked on.
+Site::Settings.instance.update!(forum_enabled: true, messages_enabled: true)

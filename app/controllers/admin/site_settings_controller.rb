@@ -17,6 +17,6 @@ class Admin::SiteSettingsController < Admin::BaseController
 
   private
   def site_settings_params
-    params.require(:site_settings).permit(:maintenance_banner_enabled, :maintenance_banner_minutes)
+    params.require(:site_settings).permit(:maintenance_banner_enabled, :maintenance_banner_minutes, :forum_enabled, :messages_enabled)
   end
 end

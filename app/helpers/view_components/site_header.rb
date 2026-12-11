@@ -28,7 +28,7 @@ module ViewComponents
       return html if user_signed_in?
 
       # Cache the header for signed-out users to improve performance
-      cache_key = "site-header-6/#{TranslationRepo.cache_key}"
+      cache_key = "site-header-6/#{TranslationRepo.cache_key}/#{Site::Settings.forum_enabled?}"
       Rails.cache.fetch(cache_key, expires_in: 1.day) do
         html
       end
@@ -118,7 +118,7 @@ module ViewComponents
               generic_nav(I18n.t("components.site_header.nav.learn"), section: "learn", submenu: LEARN_SUBMENU,
                 path: Exercism::Routes.tracks_path,
                 has_view: true),
-              generic_nav(I18n.t("components.site_header.nav.discover"), section: "discover", submenu: DISCOVER_SUBMENU,
+              generic_nav(I18n.t("components.site_header.nav.discover"), section: "discover", submenu: discover_submenu,
                 path: Exercism::Routes.community_path, offset: 20),
               generic_nav(I18n.t("components.site_header.nav.contribute"), section: "contribute", submenu: CONTRIBUTE_SUBMENU,
                 path: Exercism::Routes.contributing_root_path, offset: 20),
@@ -194,7 +194,7 @@ module ViewComponents
             [
               generic_nav(I18n.t("components.site_header.nav.learn"), section: "learn", submenu: LEARN_SUBMENU,
                 path: Exercism::Routes.tracks_path),
-              generic_nav(I18n.t("components.site_header.nav.discover"), section: "discover", submenu: DISCOVER_SUBMENU,
+              generic_nav(I18n.t("components.site_header.nav.discover"), section: "discover", submenu: discover_submenu,
                 path: Exercism::Routes.community_path, offset: 20),
               generic_nav(I18n.t("components.site_header.nav.contribute"), section: "contribute", submenu: CONTRIBUTE_SUBMENU,
                 path: Exercism::Routes.contributing_root_path, offset: 20),
@@ -202,6 +202,16 @@ module ViewComponents
             ]
           )
         end
+      end
+    end
+
+    # Until the forum opens, everyone but admins is sent to the old forum on
+    # Discourse.
+    def discover_submenu
+      return DISCOVER_SUBMENU if ::Forum.available_to?(current_user)
+
+      DISCOVER_SUBMENU.map do |item|
+        item[:view] == :forum ? item.merge(path: "https://forum.exercism.org", external: true) : item
       end
     end
 

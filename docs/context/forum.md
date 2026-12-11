@@ -33,6 +33,37 @@ Some of the forum's new design has no functionality behind it yet, so the branch
 | Components and their types    | `app/javascript/components/forum/`, with CSS modules beside the components |
 | Hooks and helpers             | `app/javascript/hooks/forum/`, `app/javascript/utils/forum/`               |
 
+## Opening the forum and messages
+
+The forum and private messages go to production before they open, so they each have a switch on the admin page at `/admin/site_settings` (`Admin::SiteSettingsController`).
+`Site::Settings.forum_enabled?` and `Site::Settings.messages_enabled?` read them from a cached copy of the settings row, which every save clears, so a change takes effect on the next request.
+Both are off in production until an admin turns them on.
+`Forum.available_to?(user)` and `Conversation.available_to?(user)` say whether someone may use each one: everyone while it is on, and only admins while it is off, so iHiD can check production before launch.
+
+While the forum is off:
+
+- Every forum page (`Forum::BaseController`) and every forum endpoint (`API::Forum::BaseController`), the automation's included, is a 404 for everyone but admins.
+  The API checks before authentication, so a signed-out request gets the same 404.
+- The sitemap index leaves out the forum's sitemaps, and `/sitemap-forum` and `/sitemap-forum-threads-<page>` are 404s for everyone, because sitemaps are cached for everyone.
+- Links into the forum from the rest of the site go to the old forum on Discourse.
+  The views use `forum_link_url` and `forum_thread_link_url` (`config/routes.rb`), which give `/forum` and its threads once the forum is on and `https://forum.exercism.org` until then.
+  Imported threads keep their Discourse slugs and ids, so a thread's link works on both.
+  Use the `_url` helpers, because a `_path` helper drops the old forum's host.
+  `/r/forum` redirects the same way.
+  The header's Forum item (`ViewComponents::SiteHeader#discover_submenu`) and the footer's link to Building Exercism point at Discourse for everyone but admins.
+  The signed-out header and the footer are cached with the switch in their keys.
+- The text in `help_pages` (`config/locales/exercises/en.yml`, the HELP.md given with each downloaded exercise) and the welcome email (`config/locales/views/mailers/notifications_mailer.yml`) links to forum.exercism.org.
+  These are plain text with no switch, so they change to `exercism.org/forum` when the forum opens.
+
+While messages are off, the messages pages (`ConversationsController`) and their API (`API::Conversations::BaseController`) are 404s for everyone but admins, `ConversationsChannel` turns them away, and the profile menu leaves out Messages and its count (`ViewComponents::UserMenu`).
+
+Background jobs and emails carry on as normal, because only admins can make anything that needs them.
+The import commands don't look at the switches.
+
+In tests both are on, because `test/test_helper.rb` makes the settings row start with them on.
+A test turns one off with `close_forum!` or `close_messages!`.
+`db:seed`, `forum:seed_dev` and `messages:seed_dev` turn them on in development.
+
 ## Pages
 
 | URL                                                             | Action                           | Page object                 | Component             |

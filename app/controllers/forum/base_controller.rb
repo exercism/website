@@ -6,6 +6,7 @@ class Forum::BaseController < ApplicationController
 
   skip_before_action :authenticate_user!
   skip_before_action :ensure_onboarded!
+  before_action :ensure_forum_available!
 
   # The forum's React components translate their text with useAppTranslation,
   # which can only render English on the server until
@@ -15,6 +16,10 @@ class Forum::BaseController < ApplicationController
   inertia_config(ssr_enabled: -> { ENV["DISABLE_INERTIA_SSR"] != "true" && I18n.locale == I18n.default_locale })
 
   private
+  def ensure_forum_available!
+    render_404 unless ::Forum.available_to?(current_user)
+  end
+
   # Nothing purges these pages, so a signed-out visitor's copy can be this old.
   # cache_public_action! does nothing for a signed-in user, so pages with their
   # data, or with restricted categories' content, are never public.

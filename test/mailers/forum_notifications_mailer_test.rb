@@ -13,7 +13,8 @@ class ForumNotificationsMailerTest < ActionMailer::TestCase
     assert_equal [user.email], email.to
     assert_equal "New post in “Loops in Ruby?”", email.subject
     html = email.html_part.body.to_s
-    assert_includes html, "alice posted in “Loops in Ruby?”"
+    assert_includes html, "@alice posted in the “Loops in Ruby?” thread."
+    assert_includes html, "There&#39;s a new post in a thread you&#39;re following."
     assert_includes html, "Try each &amp; see"
     assert_includes html, "View thread"
     assert_includes html, notification.url.gsub("&", "&amp;")
@@ -40,7 +41,8 @@ class ForumNotificationsMailerTest < ActionMailer::TestCase
 
     assert_equal "alice started a new thread titled “Hello?” in Questions", email.subject
     html = email.html_part.body.to_s
-    assert_includes html, "alice started a new thread titled “Hello?” in Questions"
+    assert_includes html, "@alice started a new thread titled “Hello?” in the “Questions” category."
+    assert_includes html, "New thread in a category you&#39;re watching."
     assert_includes html, "Is this thing on?"
     assert_includes html, "because you watch “Bugs, problems and questions” on the forum."
     assert_includes html, "key=email_on_forum_thread_notification"
@@ -58,6 +60,8 @@ class ForumNotificationsMailerTest < ActionMailer::TestCase
 
     assert_equal "alice mentioned you in “Loops in Ruby”", email.subject
     html = email.html_part.body.to_s
+    assert_includes html, "@alice mentioned you in the “Loops in Ruby” thread."
+    assert_includes html, "You were mentioned on the forum."
     assert_includes html, "View thread"
     assert_includes html, "because alice mentioned you on the forum."
     assert_includes html, "key=email_on_forum_mention_notification"

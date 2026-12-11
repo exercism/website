@@ -27,6 +27,28 @@ module DevSeed
     user.reload
   end
 
+  # The person who works through FORUM_CHECKS.md stays signed in as
+  # themselves, so the seeds give them the threads, replies, readings and
+  # conversations the checks need. TESTER=<handle> names them.
+  def self.tester_handle = ENV.fetch("TESTER", "iHiD")
+
+  # The tester, created as a new member if they aren't in this database.
+  # An existing tester keeps their roles, because bin/forum-check-state sets
+  # them for each check.
+  def self.tester! = User.find_by(handle: tester_handle) || user!(tester_handle)
+
+  # Seeding has the tester report posts and get messages from maintainers,
+  # which a new member can't do, so they are a maintainer while it runs and
+  # get their own roles back afterwards.
+  def self.with_trusted_tester
+    tester = tester!
+    roles = tester.roles.to_a
+    tester.update!(roles: (roles + [:maintainer]).uniq)
+    yield tester.reload
+  ensure
+    tester&.reload&.update!(roles:) if roles
+  end
+
   # The commands the seeds call queue jobs: Jev's checks, emails, and copying
   # other sites' images. Development's Sidekiq would run them, so Jev would
   # change the moderation states the seeds set up, and people would get

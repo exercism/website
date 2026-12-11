@@ -1,0 +1,94 @@
+#!/usr/bin/env bash
+#
+# Sets a development user's roles and moderation state for one check in
+# FORUM_CHECKS.md, straight in Postgres, so it takes a moment and the person
+# checking can stay signed in. The site reads these columns on every request,
+# so a reload shows the new state.
+#
+#   bin/forum-check-state <handle> <state>
+#   bin/forum-check-state nicolechalmers moderator
+#
+# It uses DATABASE_URL if it is set, and exercism_pg_development otherwise.
+
+set -euo pipefail
+
+usage() {
+  cat >&2 <<'USAGE'
+Usage: bin/forum-check-state <handle> <state>
+
+States:
+  member            A trusted member with no roles, who can flag posts.
+  new-member        An untrusted member with no roles, who can't flag posts.
+  maturing          An Insider with no roles, whose posts show while Jev checks them.
+  purgatory         An untrusted member in purgatory.
+  moderator         The moderator role only.
+  maintainer        The maintainer role only.
+  maintainer-admin  The maintainer_admin role only.
+  bootcamper        A trusted member who attends the bootcamp.
+  admin             The admin, maintainer and supermentor roles, as iHiD has in development.
+USAGE
+  exit 1
+}
+
+[[ $# -eq 2 ]] || usage
+handle=$1
+state=$2
+
+# users.moderation_status: none 0, purgatory 1, approved 2.
+# user_data.insiders_status: unset 0, active 4.
+bootcamp=false
+insiders=0
+case $state in
+  member) roles='[]'; status=2 ;;
+  new-member) roles='[]'; status=0 ;;
+  maturing) roles='[]'; status=0; insiders=4 ;;
+  purgatory) roles='[]'; status=1 ;;
+  moderator) roles='["moderator"]'; status=2 ;;
+  maintainer) roles='["maintainer"]'; status=2 ;;
+  maintainer-admin) roles='["maintainer_admin"]'; status=2 ;;
+  bootcamper) roles='[]'; status=2; bootcamp=true ;;
+  admin) roles='["admin","maintainer","supermentor"]'; status=2 ;;
+  *) usage ;;
+esac
+
+if [[ -n ${DATABASE_URL:-} ]]; then
+  connection=("$DATABASE_URL")
+else
+  connection=(-h "${PGHOST:-localhost}" -p "${PGPORT:-5432}" -U "${PGUSER:-exercism}" exercism_pg_development)
+  export PGPASSWORD=${PGPASSWORD:-exercism}
+fi
+
+user_id=$(psql "${connection[@]}" -X -q -At -v ON_ERROR_STOP=1 -v handle="$handle" <<'SQL'
+SELECT id FROM users WHERE handle = :'handle';
+SQL
+)
+if [[ -z $user_id ]]; then
+  echo "No user has the handle $handle. Run the seeds with TESTER=$handle to create them." >&2
+  exit 1
+fi
+
+psql "${connection[@]}" -X -q -At -v ON_ERROR_STOP=1 -v user_id="$user_id" -v roles="$roles" -v status="$status" \
+  -v insiders="$insiders" -v bootcamp="$bootcamp" <<'SQL'
+UPDATE users SET moderation_status = :status, updated_at = NOW() WHERE id = :user_id;
+UPDATE user_data
+SET roles = CAST(:'roles' AS json), insiders_status = :insiders,
+    bootcamp_attendee = :bootcamp, bootcamp_mentor = false, updated_at = NOW()
+WHERE user_id = :user_id;
+
+-- iHiD's account (1530) is never moderated, so it always counts as trusted.
+-- Anyone else is trusted through reputation or forum posts, whatever their state.
+SELECT CASE
+  WHEN :user_id = 1530 AND :'status' IN ('0', '1') THEN
+    'Warning: iHiD''s account is never moderated, so it stays trusted in this state.'
+  WHEN :'status' IN ('0', '1') AND (
+    (SELECT reputation FROM users WHERE id = :user_id) >= 10 OR
+    (SELECT count(*) FROM forum_posts WHERE user_id = :user_id AND deleted_at IS NULL) >= 10
+  ) THEN
+    'Warning: this user has 10 or more reputation or forum posts, so they count as maturing or trusted.'
+END AS warning \gset
+\if :{?warning}
+  \echo :warning
+\endif
+SQL
+
+echo "$handle is now: $state"

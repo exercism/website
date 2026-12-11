@@ -1,18 +1,17 @@
 require_relative "dev_seed"
 
 # Creates a private conversation for each check in the messages section of
-# FORUM_CHECKS.md, as bin/rails messages:seed_dev. Most are read by
-# check-pm-maintainer, who can start conversations because maintainers are
-# super-trusted. Each conversation has a fixed id from DevSeed::FIRST_CHECK_ID,
+# FORUM_CHECKS.md, as bin/rails messages:seed_dev. The tester (see
+# DevSeed.tester_handle) is in all of them but the last. Each conversation
+# has a fixed id from DevSeed::FIRST_CHECK_ID,
 # so the list can link to it. Running it again deletes every conversation that
 # one of its users is in, and starts afresh. Other conversations stay.
 class MessagesDevSeed
-  # Everyone but the student is a maintainer, so they can all start
-  # conversations with each other. Only an admin can start one with a
-  # student, so iHiD starts the student's conversation.
+  # The senders are maintainers, so they can all start conversations with
+  # each other. Only an admin can start one with a student, so check-pm-admin
+  # starts the one the tester reads as a student.
   USERS = {
-    "check-pm-maintainer" => [:maintainer],
-    "check-pm-student" => [],
+    "check-pm-admin" => [:admin],
     "check-pm-unread-sender" => [:maintainer],
     "check-pm-read-sender" => [:maintainer],
     "check-pm-muted-sender" => [:maintainer],
@@ -27,10 +26,13 @@ class MessagesDevSeed
     raise "messages:seed_dev only runs in development" unless Rails.env.development?
 
     DevSeed.without_background_jobs do
-      create_users!
-      clear!
-      create_conversations!
-      DevSeed.reset_ids!(Conversation)
+      DevSeed.with_trusted_tester do |tester|
+        @tester = tester
+        create_users!
+        clear!
+        create_conversations!
+        DevSeed.reset_ids!(Conversation)
+      end
     end
     "Created #{Conversation.where(id: DevSeed::FIRST_CHECK_ID..).count} conversations to check, " \
       "with #{Conversation::Message.where(conversation_id: DevSeed::FIRST_CHECK_ID..).count} messages."
@@ -38,16 +40,18 @@ class MessagesDevSeed
 
   private
   def user(handle) = @users[handle] || User.find_by!(handle:)
-  def viewer = user("check-pm-maintainer")
+  def tester = @tester.handle
+  def viewer = @tester
 
   def create_users!
-    @users = USERS.to_h { |handle, roles| [handle, DevSeed.user!(handle, roles:)] }
+    @users = USERS.to_h { |handle, roles| [handle, DevSeed.user!(handle, roles:)] }.merge(tester => @tester)
   end
 
   # Destroying each conversation destroys its messages' references to
   # uploaded images.
   def clear!
-    Conversation.where(id: Conversation::Participant.where(user_id: @users.values.map(&:id)).select(:conversation_id)).destroy_all
+    seeded_ids = @users.values.map(&:id) - [@tester.id]
+    Conversation.where(id: Conversation::Participant.where(user_id: seeded_ids).select(:conversation_id)).destroy_all
   end
 
   # Each conversation starts an hour after the one before, and its messages
@@ -75,47 +79,48 @@ class MessagesDevSeed
   end
 
   def create_conversations!
-    unread = conversation!(900_001, "check-pm-unread-sender", ["check-pm-maintainer"], [
+    unread = conversation!(900_001, "check-pm-unread-sender", [tester], [
                              ["check-pm-unread-sender", "Hi! Do you have a minute to look at the Ruby track's new exercise?"],
-                             ["check-pm-maintainer", "Sure, send it over."],
+                             [tester, "Sure, send it over."],
                              ["check-pm-unread-sender", "It's the one about parsing log lines."],
                              ["check-pm-unread-sender", "The tests are in the PR."],
                              ["check-pm-unread-sender", "These last three messages are unread."]
                            ])
-    read!(unread, "check-pm-maintainer", up_to: 2)
+    read!(unread, tester, up_to: 2)
 
-    read = conversation!(900_002, "check-pm-maintainer", ["check-pm-read-sender"], [
-                           ["check-pm-maintainer", "Thanks for reviewing my PR yesterday."],
+    read = conversation!(900_002, tester, ["check-pm-read-sender"], [
+                           [tester, "Thanks for reviewing my PR yesterday."],
                            ["check-pm-read-sender", "No problem. It looked good."],
-                           ["check-pm-maintainer", "I've merged it."],
+                           [tester, "I've merged it."],
                            ["check-pm-read-sender", "Great. You've read every message here."]
                          ])
-    read!(read, "check-pm-maintainer")
+    read!(read, tester)
     read!(read, "check-pm-read-sender")
 
-    muted = conversation!(900_003, "check-pm-muted-sender", ["check-pm-maintainer"], [
+    muted = conversation!(900_003, "check-pm-muted-sender", [tester], [
                             ["check-pm-muted-sender", "This conversation is muted, so it never counts as unread."],
                             ["check-pm-muted-sender", "These two messages haven't been read."]
                           ])
     Conversation::Mute.(muted, viewer)
 
-    long = conversation!(900_004, "check-pm-long-sender", ["check-pm-maintainer"],
-      (1..60).map { |n| [n.odd? ? "check-pm-long-sender" : "check-pm-maintainer", "Message #{n} of 60."] })
-    read!(long, "check-pm-maintainer", up_to: 30)
+    long = conversation!(900_004, "check-pm-long-sender", [tester],
+      (1..60).map { |n| [n.odd? ? "check-pm-long-sender" : tester, "Message #{n} of 60."] })
+    read!(long, tester, up_to: 30)
 
-    group = conversation!(900_005, "check-pm-maintainer", %w[check-pm-group-a check-pm-group-b check-pm-group-c], [
-                            ["check-pm-maintainer", "Welcome, all three of you. This is a group conversation."],
+    group = conversation!(900_005, tester, %w[check-pm-group-a check-pm-group-b check-pm-group-c], [
+                            [tester, "Welcome, all three of you. This is a group conversation."],
                             ["check-pm-group-a", "Hello from a."],
                             ["check-pm-group-b", "Hello from b."],
                             ["check-pm-group-c", "Hello from c."]
                           ])
-    read!(group, "check-pm-maintainer")
+    read!(group, tester)
 
     image = UploadedImage.create!(
       user: user("check-pm-rich-sender"),
       file: { io: File.open(Rails.root.join("app", "images", "world-map.png")), filename: "world-map.png", content_type: "image/png" }
     )
-    rich = conversation!(900_006, "check-pm-rich-sender", ["check-pm-maintainer"], [
+    long_code = (1..120).map { |n| "puts #{n}" }.join("\n")
+    rich = conversation!(900_006, "check-pm-rich-sender", [tester], [
                            ["check-pm-rich-sender", <<~MD],
                              Some **bold**, a [link](https://exercism.org) and a list:
 
@@ -128,17 +133,31 @@ class MessagesDevSeed
                            MD
                            ["check-pm-rich-sender", "An image:\n\n![A map of the world](#{image.url})"],
                            ["check-pm-rich-sender", "The first version of this message."],
-                           ["check-pm-maintainer", "Your own message, which you can edit or delete."],
-                           ["check-pm-maintainer", "The first version of your own message."]
+                           [tester, "Your own message, which you can edit or delete."],
+                           [tester, "The first version of your own message."],
+                           ["check-pm-rich-sender", <<~MD],
+                             Math inline, [math]\\frac{1}{2}[/math], and as a paragraph of its own:
+
+                             [math]\\sum_{i=1}^{n} i = \\frac{n(n+1)}{2}[/math]
+
+                             An image from another site, which stays a link: ![A cat](https://upload.wikimedia.org/wikipedia/commons/3/3a/Cat03.jpg)
+
+                             <a href="https://exercism.org" class="btn-primary" style="color:red">A link written as HTML</a>
+                           MD
+                           ["check-pm-rich-sender", "A long code block:\n\n```ruby\n#{long_code}\n```"]
                          ])
     messages = rich.messages.order(:id).to_a
     Conversation::Message::Update.(messages[2], "This message was edited by its author.")
     Conversation::Message::Update.(messages[4], "Your own message, which you edited.")
-    read!(rich, "check-pm-maintainer")
+    read!(rich, tester)
 
-    student = conversation!(900_007, "iHiD", ["check-pm-student"], [
-                              ["iHiD", "Hi! An admin can start a conversation with a student, and the student can reply."]
+    student = conversation!(900_007, "check-pm-admin", [tester], [
+                              ["check-pm-admin", "Hi! An admin can start a conversation with a student, and the student can reply."]
                             ])
-    read!(student, "iHiD")
+    read!(student, "check-pm-admin")
+
+    conversation!(900_008, "check-pm-group-a", ["check-pm-group-b"], [
+                    ["check-pm-group-a", "The tester isn't in this conversation, so it is a 404 for them."]
+                  ])
   end
 end

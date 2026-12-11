@@ -11,8 +11,6 @@ class ForumCheckSeed
   # approved users are trusted, Insiders are maturing, and anyone else is
   # untrusted.
   USERS = {
-    "check-student" => { approved: true },
-    "check-new-student" => {},
     "check-moderator" => { roles: [:moderator] },
     "check-maintainer" => { roles: [:maintainer] },
     "check-maintainer-admin" => { roles: [:maintainer_admin] },
@@ -32,6 +30,14 @@ class ForumCheckSeed
   }.freeze
 
   def run
+    DevSeed.with_trusted_tester do |tester|
+      @tester = tester
+      seed!
+    end
+  end
+
+  private
+  def seed!
     create_users!
     clear_moderation!
     create_threads!
@@ -39,17 +45,17 @@ class ForumCheckSeed
     # without the commands that keep each thread's visibility.
     Forum::Thread::UpdateVisibilities.(Forum::Thread.all)
     Forum::Thread.where(id: DevSeed::FIRST_CHECK_ID..).update_all(reputation_awarded: true)
-    add_student_readings!
+    add_tester_readings!
     DevSeed.reset_ids!(Forum::Thread)
   end
 
-  private
   # Jev leaves these authors' posts waiting, as he would while he checks them.
   # Every other post is checked, so others see it as normal until the seed
   # does something else to it.
   LEFT_WAITING = %w[check-waiting-for-jev check-maturing-author].freeze
 
   def user(handle) = @users[handle] || User.find_by!(handle:)
+  def tester = @tester.handle
   def category_at(path) = Forum::Category.from_path(path) || raise("forum:seed_dev has no category #{path}")
 
   # A track from db:seed, or nil if it isn't there, so the thread is about no track.
@@ -131,7 +137,7 @@ class ForumCheckSeed
   end
 
   def content_threads!
-    thread!(900_001, "Markdown formatting", by: "alice", category: "programming", body: <<~MD)
+    thread!(900_001, "Markdown formatting", by: "alice", category: "programming", body: <<~MD,
       ## A heading
 
       Some **bold**, some *italic*, some `inline code` and a [link to Exercism](https://exercism.org).
@@ -158,41 +164,59 @@ class ForumCheckSeed
 
       [^1]: The footnote's text, linked back to where it was used.
     MD
+      replies: [["bob", <<~MD]])
+        This reply has its own footnote.[^1]
 
-    thread!(900_002, "Code blocks", by: "bob", category: "programming", track: "ruby", body: <<~MD, replies: [["alice", <<~MD2]])
-      Ruby:
+        <video src="https://example.com/a.mp4"></video>
+        <audio src="https://example.com/a.mp3"></audio>
 
-      ```ruby
-      def two_fer(name = "you")
-        "One for \#{name}, one for me."
-      end
-      ```
+        <a href="https://exercism.org" class="btn-primary" style="color:red">A link written as HTML</a>
 
-      Python:
+        [^1]: The reply's own note, not the opening post's.
+      MD
 
-      ```python
-      def is_prime(n):
-          return n > 1 and all(n % d for d in range(2, int(n ** 0.5) + 1))
-      ```
+    long_code = (1..120).map { |n| "puts \"This is line #{n} of 120\"" }.join("\n")
+    thread!(900_002, "Code blocks", by: "bob", category: "programming", track: "ruby",
+      body: <<~MD, replies: [["alice", <<~MD2], ["dem4ron", <<~MD3]])
+        Ruby:
 
-      No language:
+        ```ruby
+        def two_fer(name = "you")
+          "One for \#{name}, one for me."
+        end
+        ```
 
-      ```
-      Error: the token you provided is invalid
-      ```
+        Python:
 
-      A very long line, which should scroll inside its block:
+        ```python
+        def is_prime(n):
+            return n > 1 and all(n % d for d in range(2, int(n ** 0.5) + 1))
+        ```
 
-      ```bash
-      exercism download --track=ruby --exercise=two-fer --force && cd ~/exercism/ruby/two-fer && bundle exec ruby two_fer_test.rb --verbose --seed 12345
-      ```
-    MD
-      And a shell one in a reply:
+        No language:
 
-      ```bash
-      ls *.rb | entr -c ruby *_test.rb
-      ```
-    MD2
+        ```
+        Error: the token you provided is invalid
+        ```
+
+        A very long line, which should scroll inside its block:
+
+        ```bash
+        exercism download --track=ruby --exercise=two-fer --force && cd ~/exercism/ruby/two-fer && bundle exec ruby two_fer_test.rb --verbose --seed 12345
+        ```
+      MD
+        And a shell one in a reply:
+
+        ```bash
+        ls *.rb | entr -c ruby *_test.rb
+        ```
+      MD2
+        A block of 120 lines, which stops at 80% of the window's height and scrolls inside itself:
+
+        ```ruby
+        #{long_code}
+        ```
+      MD3
 
     thread!(900_003, "Spoilers", by: "dem4ron", category: "programming", body: <<~MD, replies: [["bob", <<~MD2]])
       Try *Wordy* before opening these.
@@ -236,6 +260,16 @@ class ForumCheckSeed
 
       [math]a_1 + a_2 + a_3 + a_4 + a_5 + a_6 + a_7 + a_8 + a_9 + a_{10} + a_{11} + a_{12} + a_{13} + a_{14} + a_{15} + a_{16} + a_{17} + a_{18} + a_{19} + a_{20} = \\sum_{i=1}^{20} a_i[/math]
     MD
+    limits = (1..21).map { |n| "[math]x_{#{n}}[/math]" }.join(" ")
+    long_expression = (1..130).map { |n| "x_{#{n}}" }.join("+")
+    reply!(Forum::Thread.find(900_004), "bob", <<~MD)
+      A post draws at most 20 expressions, so the 21st shows as text: #{limits}
+
+      An expression over 500 characters shows as text: [math]#{long_expression}[/math]
+
+      An expression that defines a macro shows as text: [math]\\def\\a{x}\\a[/math]
+    MD
+    backdate!(Forum::Thread.find(900_004), 900_004)
 
     image = UploadedImage.create!(
       user: user("alice"),
@@ -252,7 +286,7 @@ class ForumCheckSeed
     MD
 
     mentions = thread!(900_006, "Mentions and quotes", by: "alice", category: "programming", body: <<~MD,
-      Mentions: @check-student, @bob and @someone-who-does-not-exist.
+      Mentions: @#{tester}, @bob and @someone-who-does-not-exist.
 
       The best way to learn a language is to write a lot of small programs in it, and to read other people's.
     MD
@@ -281,14 +315,14 @@ class ForumCheckSeed
 
     liked = thread!(900_009, "Likes", by: "dem4ron", category: "off-topic",
       body: "Everyone liked this opening post.",
-      replies: [["bob", "check-student liked this reply, so its heart is filled in for them."],
+      replies: [["bob", "#{tester} liked this reply, so its heart is filled in for them."],
                 ["alice", "Nobody liked this reply."]])
-    %w[alice bob erikSchierboom check-student check-trusted-author].each { |h| Forum::Post::Like.(post(liked, 1), user(h)) }
-    Forum::Post::Like.(post(liked, 2), user("check-student"))
+    ["alice", "bob", "erikSchierboom", tester, "check-trusted-author"].each { |h| Forum::Post::Like.(post(liked, 1), user(h)) }
+    Forum::Post::Like.(post(liked, 2), user(tester))
     Forum::Post::Like.(post(liked, 2), user("alice"))
-    long.posts.where(number: [3, 30]).find_each { |p| Forum::Post::Like.(p, user("check-student")) }
+    long.posts.where(number: [3, 30]).find_each { |p| Forum::Post::Like.(p, user(tester)) }
 
-    solved = thread!(900_010, "Solved by its author", by: "check-student", category: "programming", track: "ruby",
+    solved = thread!(900_010, "Solved by its author", by: tester, category: "programming", track: "ruby",
       body: "How do I count words in a string?",
       replies: [["bob", "Have you tried `split`?"], ["alice", <<~MD]])
         Use `tally` on the words. The answer box shouldn't show the code or the spoiler below.
@@ -303,7 +337,7 @@ class ForumCheckSeed
 
         </details>
       MD
-    Forum::Thread::MarkResolution.(solved, post(solved, 3), user("check-student"))
+    Forum::Thread::MarkResolution.(solved, post(solved, 3), user(tester))
 
     on_page_two = thread!(900_011, "Solved by a moderator, answer on page 2", by: "bob", category: "programming",
       body: "The answer to this thread is post 24, on the second page.",
@@ -332,50 +366,50 @@ class ForumCheckSeed
 
   def reading_threads!
     thread!(900_016, "Unread posts", by: "bob", category: "programming",
-      body: "check-student has read up to post 3 of this thread.",
+      body: "#{tester} has read up to post 3 of this thread.",
       replies: (2..6).map { |n| [%w[alice dem4ron][n % 2], "This is post #{n}."] })
 
     thread!(900_017, "New thread you haven't opened", by: "alice", category: "off-topic",
-      body: "check-student has never opened this thread.")
+      body: "#{tester} has never opened this thread.")
 
     watched = thread!(900_018, "Thread you watch", by: "dem4ron", category: "programming",
-      body: "check-student watches this thread without having written in it.")
-    Forum::Thread::Watch.(watched, user("check-student"))
+      body: "#{tester} watches this thread without having written in it.")
+    Forum::Thread::Watch.(watched, user(tester))
 
     muted = thread!(900_019, "Thread you muted", by: "alice", category: "programming",
-      body: "check-student replied here, then muted the thread.",
-      replies: [["check-student", "My reply, from before I muted it."]])
-    Forum::Thread::Unwatch.(muted, user("check-student"))
+      body: "#{tester} replied here, then muted the thread.",
+      replies: [[tester, "My reply, from before I muted it."]])
+    Forum::Thread::Unwatch.(muted, user(tester))
 
-    thread!(900_020, "Your thread with no replies", by: "check-student", category: "support/questions",
-      body: "Nobody else has replied, so check-student can delete this thread.")
+    thread!(900_020, "Your thread with no replies", by: tester, category: "support/questions",
+      body: "Nobody else has replied, so #{tester} can delete this thread.")
 
-    thread!(900_021, "Your thread with replies", by: "check-student", category: "support/questions",
-      body: "Someone else has replied, so check-student can't delete this thread.",
+    thread!(900_021, "Your thread with replies", by: tester, category: "support/questions",
+      body: "Someone else has replied, so #{tester} can't delete this thread.",
       replies: [["bob", "A reply from someone else."]])
 
-    Forum::Category::Watch.(category_at("support"), user("check-student"))
+    Forum::Category::Watch.(category_at("support"), user(tester))
   end
 
   def deletion_threads!
     replies = thread!(900_022, "Deleted replies", by: "alice", category: "programming",
       body: "Posts 2 and 4 were deleted, so the numbers jump from 1 to 3 and from 3 to 5.",
       replies: [["bob", "bob deleted this reply himself."], ["dem4ron", "A reply that wasn't deleted."],
-                ["erikSchierboom", "A moderator deleted this reply."], ["check-student", "check-student's reply, to delete."]])
-    reply!(replies, "bob", "A reply to check-student's reply.", reply_to: post(replies, 5))
+                ["erikSchierboom", "A moderator deleted this reply."], [tester, "#{tester}'s reply, to delete."]])
+    reply!(replies, "bob", "A reply to #{tester}'s reply.", reply_to: post(replies, 5))
     reply!(replies, "alice", "A reply to post 3.", reply_to: post(replies, 3))
     backdate!(replies, 900_022)
     Forum::Post::Delete.(post(replies, 2), actor: user("bob"))
     Forum::Post::Delete.(post(replies, 4), actor: moderator)
 
-    thread!(900_023, "Thread for a moderator to delete", by: "check-student", category: "programming",
+    thread!(900_023, "Thread for a moderator to delete", by: "alice", category: "programming",
       body: "A moderator can delete this thread from their box beside it.",
       replies: [["bob", "A reply that goes with the thread."]])
 
-    cleared = thread!(900_047, "Opening post deleted by its author", by: "check-student", category: "support/questions",
-      body: "check-student deleted this opening post after bob replied, so the thread stays.",
-      replies: [["bob", "bob's reply, which keeps the thread."], ["check-student", "check-student's own reply."]])
-    Forum::Post::Delete.(post(cleared, 1), actor: user("check-student"))
+    cleared = thread!(900_047, "Opening post deleted by its author", by: tester, category: "support/questions",
+      body: "#{tester} deleted this opening post after bob replied, so the thread stays.",
+      replies: [["bob", "bob's reply, which keeps the thread."], [tester, "#{tester}'s own reply."]])
+    Forum::Post::Delete.(post(cleared, 1), actor: user(tester))
   end
 
   def moving_threads!
@@ -418,7 +452,7 @@ class ForumCheckSeed
   def moderation_threads!
     thread!(900_031, "Flag someone's post", by: "alice", category: "programming",
       body: "A trusted author's opening post.",
-      replies: [["check-maturing-author", "A maturing author's reply."], ["check-student", "check-student's own reply."]])
+      replies: [["check-maturing-author", "A maturing author's reply."], [tester, "#{tester}'s own reply."]])
 
     thread!(900_032, "Thread waiting for Jev", by: "check-waiting-for-jev", category: "programming",
       body: "An untrusted author's new thread, which Jev hasn't checked yet.")
@@ -445,14 +479,14 @@ class ForumCheckSeed
     report!(post(answered, 1))
 
     reported = thread!(900_038, "Reported post by a trusted author", by: "bob", category: "programming",
-      body: "check-student reported the reply below. Its author is trusted, so it stays visible while a moderator checks it.",
-      replies: [["check-trusted-author", "A trusted author's reply that check-student reported."]])
-    report!(post(reported, 2), by: "check-student")
+      body: "#{tester} reported the reply below. Its author is trusted, so it stays visible while a moderator checks it.",
+      replies: [["check-trusted-author", "A trusted author's reply that #{tester} reported."]])
+    report!(post(reported, 2), by: tester)
 
     approved = thread!(900_039, "Approved post", by: "bob", category: "programming",
-      body: "check-student flagged the reply below, and a moderator approved it.",
+      body: "#{tester} flagged the reply below, and a moderator approved it.",
       replies: [["check-approved-author", "A reply that a moderator approved."]])
-    report!(post(approved, 2), by: "check-student")
+    report!(post(approved, 2), by: tester)
     Moderation::ApprovePost.(post(approved, 2).reload, moderator)
 
     rejected = thread!(900_040, "Rejected post", by: "bob", category: "programming",
@@ -503,11 +537,10 @@ class ForumCheckSeed
     Moderation::UpdateUserStatus.(user("check-disabled-author"), :disabled, moderator)
   end
 
-  # check-student has read every thread they can see, apart from the ones
-  # about reading.
-  def add_student_readings!
-    student = user("check-student")
-    Forum::Thread.visible_to(student).where.not(id: [900_016, 900_017]).find_each do |thread|
+  # The tester has read every thread, apart from the ones about reading.
+  def add_tester_readings!
+    student = user(tester)
+    Forum::Thread.where.not(id: [900_016, 900_017]).find_each do |thread|
       Forum::Thread::UpdateReading.(thread, student, thread.last_post_number)
     end
     Forum::Thread::UpdateReading.(Forum::Thread.find(900_016), student, 3)

@@ -544,3 +544,8 @@ The forum's PRs are merged into this branch. Each one adds what needs checking b
 - In a mentoring discussion (`AddDiscussionPostForm.tsx`, `DiscussionPostEdit.tsx`), write a post containing a bare URL and open the preview. The URL should be a link, as it is once saved.
 - Do the same for the request comment on `StartDiscussionPanel.tsx` and for representation feedback (`RepresentationFeedbackEditor.tsx` and the preview modal in `MentoringConversation.tsx`).
 - Community solution comments (`NewCommentForm.tsx`, `CommentEdit.tsx`) still preview as before.
+
+## Lists refresh the read state when you go Back to them
+
+- Open the thread list (`pages/Forum/Threads/Index.tsx`), scroll down, open an unread thread and press Back. The list should be at the same scroll position and in the same order, and the thread should show as read, with the counts updated (`hooks/forum/use-refresh-on-return.ts`).
+- From a thread, press Back to the list, then Forward to the thread, then click a link to a list. The list should load once, with no extra reload.

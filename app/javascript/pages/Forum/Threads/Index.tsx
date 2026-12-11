@@ -45,7 +45,7 @@ export default function Index({
   const { t } = useAppTranslation('pages/Forum/Threads/Index.tsx')
   const viewer = useViewer()
   // Back from a thread shows what was read there.
-  useRefreshOnReturn(['threads', 'thread_states', 'counts', 'tab_counts'])
+  useRefreshOnReturn(['thread_states', 'counts', 'tab_counts'])
   const current = {
     category,
     track,

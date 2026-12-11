@@ -47,6 +47,12 @@ class Iteration::DiscussionPostTest < ActiveSupport::TestCase
     assert_equal html, post.content_html
   end
 
+  test "links bare URLs without the trailing full stop" do
+    post = create :mentor_discussion_post, content_markdown: "See https://exercism.org/tracks/ruby."
+
+    assert_includes post.content_html, '<a href="https://exercism.org/tracks/ruby">https://exercism.org/tracks/ruby</a>.'
+  end
+
   test "#by_student? returns true if post from student" do
     student = create :user
     solution = create :concept_solution, user: student

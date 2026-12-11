@@ -16,7 +16,7 @@ class Mentor::DiscussionPost < ApplicationRecord
 
   validates :content_markdown, presence: true
 
-  has_markdown_field :content, strip_h1: false, lower_heading_levels_by: 2
+  has_markdown_field :content, strip_h1: false, lower_heading_levels_by: 2, autolink: true
 
   before_create do
     self.uuid = SecureRandom.compact_uuid

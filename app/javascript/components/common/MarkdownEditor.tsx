@@ -22,6 +22,7 @@ export default function MarkdownEditor({
   defaultValue = '',
   value = '',
   options = {},
+  autolink = false,
 }: {
   contextId?: string
   url?: string
@@ -30,6 +31,7 @@ export default function MarkdownEditor({
   value?: string
   onChange?: (value: string) => void
   options?: EasyMDE.Options
+  autolink?: boolean
 }): JSX.Element {
   const { t } = useAppTranslation('components/common/MarkdownEditor.tsx')
   const getInstance = useCallback(
@@ -95,6 +97,7 @@ export default function MarkdownEditor({
             parse_options: {
               strip_h1: false,
               lower_heading_levels_by: 2,
+              autolink,
             },
             markdown: markdown,
           }),
@@ -112,7 +115,7 @@ export default function MarkdownEditor({
       },
       ...options,
     }
-  }, [contextId, options, url, isBelowLgWidth, t])
+  }, [contextId, options, url, isBelowLgWidth, t, autolink])
 
   return (
     <SimpleMDE

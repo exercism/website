@@ -43,7 +43,7 @@ class Mentor::Request < ApplicationRecord
   validates :comment_markdown, presence: true, if: :validate_comment_markdown?
   attr_accessor :v2
 
-  has_markdown_field :comment, strip_h1: false, lower_heading_levels_by: 2
+  has_markdown_field :comment, strip_h1: false, lower_heading_levels_by: 2, autolink: true
 
   delegate :title, :slug, to: :track, prefix: :track
   delegate :handle, :avatar_url, to: :student, prefix: :student

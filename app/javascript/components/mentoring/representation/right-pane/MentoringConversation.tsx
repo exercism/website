@@ -64,6 +64,7 @@ export default function MentoringConversation({
           parse_options: {
             strip_h1: false,
             lower_heading_levels_by: 2,
+            autolink: true,
           },
           markdown,
         }),

@@ -532,3 +532,9 @@ The forum's PRs are merged into this branch. Each one adds what needs checking b
 - Write a forum post containing a bare URL such as "see https://exercism.org/tracks/ruby." and check it renders as a link without the full stop (`app/javascript/components/forum`'s post and composer preview).
 - Do the same in a new private message.
 - Run `bin/rails forum:rerender_posts` and `bin/rails messages:rerender` so existing posts and messages pick this up.
+
+## Bare URLs in mentoring become links
+
+- Post a mentoring discussion message containing a bare URL such as "see https://exercism.org/tracks/ruby." and check it renders as a link without the full stop.
+- Do the same in a student's request comment (`app/javascript/components/mentoring/request/StartDiscussionPanel.tsx`, whose preview does not autolink yet) and in a representation's feedback (`app/javascript/components/mentoring/representation/right-pane/RepresentationFeedbackEditor.tsx`, whose preview does).
+- Existing mentoring posts, requests and feedback keep their stored HTML until they are saved again.

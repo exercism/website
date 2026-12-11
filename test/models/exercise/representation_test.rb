@@ -3,6 +3,12 @@ require 'test_helper'
 class Exercise::RepresentationTest < ActiveSupport::TestCase
   include MarkdownFieldMatchers
 
+  test "links bare URLs in feedback" do
+    representation = create(:exercise_representation, feedback_markdown: "See https://exercism.org/tracks/ruby.")
+
+    assert_includes representation.feedback_html, '<a href="https://exercism.org/tracks/ruby">'
+  end
+
   test "has markdown fields for feedback" do
     assert_markdown_field(:exercise_representation, :feedback)
   end

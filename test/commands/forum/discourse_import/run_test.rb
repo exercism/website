@@ -104,6 +104,17 @@ class Forum::DiscourseImport::RunTest < ActiveSupport::TestCase
     assert_equal 0, Forum::Post.count
   end
 
+  test "leaves out the announcement that the forum was moving" do
+    insert_discourse_topic!(id: 107_614, user_id: 1)
+    insert_discourse_topic!(id: 2, user_id: 1)
+
+    stats = run!
+
+    refute Forum::Thread.exists?(107_614)
+    assert Forum::Thread.exists?(2)
+    assert_equal 1, stats[:left_out]
+  end
+
   test "leaves out deleted topics in categories that Discourse has since deleted" do
     insert_discourse_topic!(id: 1, user_id: 1, category_id: 999, deleted_at: 1.month.ago)
     insert_discourse_topic!(id: 2, user_id: 1)

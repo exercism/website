@@ -234,7 +234,7 @@ class Forum::DiscourseImport::RunTest < ActiveSupport::TestCase
                    "exercise ruby/no-such-exercise" => 1 }, stats[:topic_map_slugs_not_found])
   end
 
-  test "keeps a topic map's track only in a category about tracks" do
+  test "keeps a topic map's track in a category without a track filter" do
     map = Tempfile.new(["topic_map", ".jsonl"])
     map.write({ id: 905, category: "support_other", track: "ruby" }.to_json)
     map.close
@@ -243,7 +243,7 @@ class Forum::DiscourseImport::RunTest < ActiveSupport::TestCase
     stats = Forum::DiscourseImport::Run.(discourse_source, DISCOURSE_UPLOADS, topic_map_path: map.path)
 
     assert_equal Forum::Category.find("support_other"), Forum::Thread.find(905).category
-    assert_nil Forum::Thread.find(905).track
+    assert_equal @ruby, Forum::Thread.find(905).track
     assert_empty stats[:topic_map_slugs_not_found]
   ensure
     map&.unlink

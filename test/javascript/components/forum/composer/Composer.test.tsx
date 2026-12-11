@@ -204,6 +204,42 @@ describe('Composer track and exercise', () => {
       })
     )
   })
+
+  it('sends no track in a category without a track filter', async () => {
+    ;(createThread as jest.Mock).mockResolvedValue({
+      thread: { slug: 'hello', id: 3 },
+    })
+    render(
+      <Composer
+        target={{
+          kind: 'new-thread',
+          categories: [
+            {
+              ...category('announcements', 'Announcements'),
+              isTrackSpecific: false,
+            },
+          ],
+          initialCategoryId: 'announcements',
+          initialTrackSlug: 'python',
+        }}
+        onClose={jest.fn()}
+      />
+    )
+
+    fireEvent.change(screen.getByLabelText('Title'), {
+      target: { value: 'A new track' },
+    })
+    fireEvent.change(screen.getByLabelText('Content'), {
+      target: { value: 'Hello' },
+    })
+    fireEvent.click(screen.getByRole('button', { name: 'Create thread' }))
+
+    await waitFor(() =>
+      expect(createThread).toHaveBeenCalledWith(
+        expect.objectContaining({ trackSlug: null, exerciseSlug: null })
+      )
+    )
+  })
 })
 
 describe('Composer language', () => {

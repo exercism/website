@@ -187,16 +187,17 @@ class API::Forum::ThreadsControllerTest < API::BaseTestCase
     assert_equal 1, Forum::Thread.count
   end
 
-  test "create drops a track outside Exercises & Content and a language outside Translation" do
+  test "create keeps a track outside Exercises & Content and drops a language outside Translation" do
     setup_user
+    track = create(:track, :random_slug)
 
     post api_forum_threads_path, params: {
       category_id: "support_questions", title: "A question about Ruby", content_markdown: "Hello",
-      track_slug: create(:track, :random_slug).slug, locale: "de"
+      track_slug: track.slug, locale: "de"
     }, headers: @headers, as: :json
 
     assert_response :created
-    assert_equal [nil, nil], [Forum::Thread.last.track, Forum::Thread.last.locale]
+    assert_equal [track, nil], [Forum::Thread.last.track, Forum::Thread.last.locale]
   end
 
   test "create keeps moderators-only categories for moderators" do

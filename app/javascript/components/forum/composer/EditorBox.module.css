@@ -32,6 +32,8 @@
 /* Narrow screens have the tabs on a row above the tools, and no layout buttons.
    From 960px everything is on one row. */
 .bar {
+    /* A narrow editor's date picker opens under it. */
+    position: relative;
     flex-shrink: 0;
     border-bottom: 1px solid var(--borderColor7);
 

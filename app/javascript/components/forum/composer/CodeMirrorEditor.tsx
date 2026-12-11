@@ -1,5 +1,4 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import toast from 'react-hot-toast'
 import { Annotation, EditorState, Prec } from '@codemirror/state'
 import {
   drawSelection,
@@ -47,6 +46,8 @@ import {
   type MentionQuery,
 } from '@/utils/forum/markdown-editing'
 import { DatePicker } from './DatePicker'
+import { CloseIcon } from '../icons'
+import problemStyles from './UploadProblem.module.css'
 import { EmojiMenu } from './EmojiMenu'
 import { MentionMenu } from './MentionMenu'
 import { EditorBox, type EditorPreview } from './EditorBox'
@@ -295,6 +296,19 @@ export default function CodeMirrorEditor({
     [chooseMention, handleEmojiKey]
   )
 
+  // Why the last image didn't upload, under the toolbar for a moment, as long
+  // as the forum's toasts last.
+  const [uploadProblem, setUploadProblem] = useState<string | null>(null)
+  const problemTimer = useRef<ReturnType<typeof setTimeout> | undefined>(
+    undefined
+  )
+  const showUploadProblem = useCallback((message: string) => {
+    setUploadProblem(message)
+    clearTimeout(problemTimer.current)
+    problemTimer.current = setTimeout(() => setUploadProblem(null), 4000)
+  }, [])
+  useEffect(() => () => clearTimeout(problemTimer.current), [])
+
   const uploadFiles = useCallback(
     (files: File[]) => {
       const view = viewRef.current
@@ -323,7 +337,7 @@ export default function CodeMirrorEditor({
             if (error instanceof UploadRejectedError) {
               // The server's reason completes the sentence, such as
               // "must be a valid SVG image".
-              toast.error(
+              showUploadProblem(
                 t('upload.rejected', {
                   fileName: file.name,
                   reason: error.message,
@@ -332,7 +346,7 @@ export default function CodeMirrorEditor({
               return
             }
             reportError(error)
-            toast.error(
+            showUploadProblem(
               t('upload.failed', {
                 fileName: file.name,
                 reason: refusalMessage(error, t('upload.tryAgain')),
@@ -342,7 +356,7 @@ export default function CodeMirrorEditor({
       })
       return true
     },
-    [t]
+    [t, showUploadProblem]
   )
 
   // Make the editor once.
@@ -560,14 +574,24 @@ export default function CodeMirrorEditor({
       return
     }
     setDateSelection(null)
-    applyResult(
-      insertAt(
-        view.state.doc.toString(),
-        dateSelection.start,
-        dateSelection.end,
-        html
-      )
-    )
+    const text = view.state.doc.toString()
+    // A space keeps it apart from a word or tag straight before it.
+    const before = text[dateSelection.start - 1]
+    const spaced = before && !/\s/.test(before) ? ` ${html}` : html
+    applyResult(insertAt(text, dateSelection.start, dateSelection.end, spaced))
+    // Once the picker has gone and the box has grown, the date is scrolled
+    // into view, however far down the text it went.
+    requestAnimationFrame(() => {
+      const current = viewRef.current
+      if (current) {
+        current.dispatch({
+          effects: EditorView.scrollIntoView(
+            current.state.selection.main.head,
+            { y: 'center' }
+          ),
+        })
+      }
+    })
   }
 
   return (
@@ -594,6 +618,18 @@ export default function CodeMirrorEditor({
           />
           {dateSelection && (
             <DatePicker onInsert={insertDate} onClose={closeDatePicker} />
+          )}
+          {uploadProblem && (
+            <p
+              role="alert"
+              className={problemStyles.problem}
+              onClick={() => setUploadProblem(null)}
+            >
+              <span className={problemStyles.icon} aria-hidden>
+                <CloseIcon />
+              </span>
+              {uploadProblem}
+            </p>
           )}
         </EditorToolbar>
       }

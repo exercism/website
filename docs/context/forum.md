@@ -82,7 +82,7 @@ The languages are the locales the website is served in, apart from English (`For
 A thread in a category that isn't `locale_specific` has no locale, and moving a thread out of Translation clears it.
 The API refuses any other locale with `forum_invalid_locale`.
 `Forum::SerializeCategory` sends a `locale_specific` category's languages in `locales`, so every dropdown that offers them reads them from the categories it already has.
-Each language has a pinned glossary thread, and a pinned thread sorts first in its language's list as it does in its category's.
+Each language has a pinned glossary thread, and a pinned thread sorts first in its language's list, because the language's list is the Translation area's list.
 
 ## The thread list
 
@@ -421,7 +421,11 @@ The `english` configuration stems words, so "locks" finds "lock", and it drops o
 
 ### Looking after threads
 
-`PATCH /api/v2/forum/threads/:id` is for moderators only (see "Writes"). With `locked: true` it locks the thread, so that only moderators can reply or edit in it, and `locked: false` unlocks it. With `pinned: true` it pins the thread, which then sorts first in its category's list (and its parent's, for an area), and `pinned: false` unpins it. All threads mixes every category, so there a pinned thread sorts by its latest activity like any other. It does not change the other keys, and locking or pinning a thread that already is leaves its time alone. The same endpoint sorts a thread (`category_id`, `track_slug`, `exercise_slug`, `locale`).
+`PATCH /api/v2/forum/threads/:id` is for moderators only (see "Writes"). With `locked: true` it locks the thread, so that only moderators can reply or edit in it, and `locked: false` unlocks it. With `pinned: true` it pins the thread, which then sorts first in the list of the category it is in, and `pinned: false` unpins it.
+A pin only counts in that list, so a thread pinned in an area sorts by its latest activity in its parent's "All areas" list.
+All threads mixes every category, so there a pinned thread sorts by its latest activity like any other.
+It does not change the other keys, and locking or pinning a thread that already is leaves its time alone.
+The same endpoint sorts a thread (`category_id`, `track_slug`, `exercise_slug`, `locale`).
 
 ### Rate limits
 

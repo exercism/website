@@ -18,8 +18,9 @@ class Forum::Thread::Retrieve
   def sorted(threads)
     return threads.top_first if order.to_s == "top"
 
-    # A thread is pinned in its category. All threads mixes every category, so
-    # there a pinned thread sorts like any other.
-    category ? threads.pinned_first.latest_first : threads.latest_first
+    # A thread is pinned in its own category only, so in a parent category's list
+    # a thread pinned in an area sorts like any other. All threads mixes every
+    # category, so there a pinned thread sorts like any other.
+    category ? threads.pinned_first(category).latest_first : threads.latest_first
   end
 end

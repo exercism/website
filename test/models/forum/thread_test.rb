@@ -106,7 +106,7 @@ class Forum::ThreadTest < ActiveSupport::TestCase
     recent = create :forum_thread, last_posted_at: 1.hour.ago
     pinned = create :forum_thread, last_posted_at: 5.days.ago, pinned_at: 5.days.ago
 
-    assert_equal [pinned, recent, old], Forum::Thread.pinned_first.latest_first.to_a
+    assert_equal [pinned, recent, old], Forum::Thread.pinned_first(pinned.category).latest_first.to_a
     assert_equal [recent, old, pinned], Forum::Thread.latest_first.to_a
   end
 

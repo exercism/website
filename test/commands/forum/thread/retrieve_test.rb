@@ -17,6 +17,16 @@ class Forum::Thread::RetrieveTest < ActiveSupport::TestCase
     assert_equal [pinned, recent], Forum::Thread::Retrieve.(category:).to_a
   end
 
+  test "a parent category sorts a thread pinned in an area like any other" do
+    parent = Forum::Category.find(:support)
+    area = parent.subcategories.first
+    recent = create :forum_thread, category: area, last_posted_at: 1.hour.ago
+    pinned = create :forum_thread, category: area, last_posted_at: 2.days.ago, pinned_at: 3.days.ago
+
+    assert_equal [recent, pinned], Forum::Thread::Retrieve.(category: parent).to_a
+    assert_equal [pinned, recent], Forum::Thread::Retrieve.(category: area).to_a
+  end
+
   test "all threads sorts a pinned thread like any other" do
     recent = create :forum_thread, last_posted_at: 1.hour.ago
     pinned = create :forum_thread, last_posted_at: 2.days.ago, pinned_at: 3.days.ago

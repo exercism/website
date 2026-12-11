@@ -260,11 +260,16 @@ export async function publish(
   const { contentMarkdown } = data
   switch (target.kind) {
     case 'new-thread': {
+      // The track picker is hidden in a category without a track filter, so a
+      // track chosen before switching to such a category stays out of it.
+      const hasTrack = target.categories
+        .flatMap((c) => [c, ...(c.subcategories ?? [])])
+        .some((c) => c.id === data.categoryId && c.isTrackSpecific)
       const { thread } = await createThread({
         title: data.title.trim(),
         categoryId: data.categoryId,
-        trackSlug: data.trackSlug,
-        exerciseSlug: data.exerciseSlug,
+        trackSlug: hasTrack ? data.trackSlug : null,
+        exerciseSlug: hasTrack ? data.exerciseSlug : null,
         locale: data.locale,
         contentMarkdown,
       })

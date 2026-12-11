@@ -335,7 +335,7 @@ The forum's PRs are merged into this branch. Each one adds what needs checking b
 - Type `@` and a few letters of a handle in the composer, and in the New conversation search on `/messages` (`components/conversations/`): the suggestions still come up, ignoring case.
 - Delete a long thread you started (with no replies from others) from the thread page (`components/forum/thread/`): it goes, and the page moves to its category. On a reputation page of someone who earned forum reputation in a deleted thread, the token shows without a link once Sidekiq has run.
 - Open `/moderation` review posts (`pages/Moderation/`) with reports about a forum post, a mentoring post, a mentoring request and a solution comment: each card shows its context and link as before.
-- As a moderator, move a thread with a track (`components/forum/thread/` moderators' box) to Off-topic: its track and exercise are cleared, and the track picker no longer applies.
+- As a moderator, move a thread with a track (`components/forum/thread/` moderators' box) to Off-topic: the track picker no longer applies, and the thread keeps its track and exercise.
 - Open `/forum/support/<an inactive track's slug>`: it is a 404. The track pickers list only active tracks, as before.
 - Write two posts in one thread, each with a footnote `[^1]` (`components/forum/post/MarkdownContent.tsx`): clicking each post's reference goes to that post's own note, and the note's back link returns to its own reference.
 
@@ -429,3 +429,14 @@ The forum's PRs are merged into this branch. Each one adds what needs checking b
   Change the language, and the breadcrumbs (`hooks/forum/use-forum-crumbs.ts`) and the Language line in "Thread at a glance" (`components/forum/thread/ThreadGlance.tsx`) follow.
 - Search for `locale:pt-BR` (`components/forum/search/SearchBox.tsx`): it becomes a bubble and finds only Brazilian Portuguese Translation threads.
 - After a trial import, check that topics from Discourse's `i18n-<locale>` categories have their language, such as `/forum/support/translation/pt-BR` listing the old `i18n-pt-br` topics.
+
+## Threads keep their track in every category
+
+- After a trial import, open Announcements (`pages/Forum/Threads/Index.tsx`).
+  Each announcement of a new track shows its track's icon in its row (`components/forum/threads/ThreadRow.tsx`).
+- Open one of those announcements: "Thread at a glance" (`components/forum/thread/ThreadGlance.tsx`) shows the track, without a link.
+- As a moderator, move a Programming thread with a track to Off-topic (`components/forum/thread/ModeratorControls.tsx`).
+  The Track and Exercise dropdowns go, and the row in the Off-topic list still shows the track.
+  Move it back to Programming, and the dropdowns show the same track and exercise.
+- In the composer (`components/forum/composer/NewThreadFields.tsx`), choose Programming and a track, then switch to Off-topic and create the thread.
+  The new thread has no track.

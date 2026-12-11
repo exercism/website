@@ -395,7 +395,7 @@ Deleting removes a post or thread for good, for everyone, moderators included, a
     Move posts has no hint text under it.
     Flip each switch: only that control waits, nothing else greys out, and the thread's tags change.
     Change the track: the exercise clears.
-    Move the thread to Off-topic: its track and exercise are cleared.
+    Move the thread to Off-topic: the Track and Exercise dropdowns go, and "Thread at a glance" still shows the exercise.
     Reseed afterwards.
 
 ## Who can see what

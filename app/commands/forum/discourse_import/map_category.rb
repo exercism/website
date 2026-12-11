@@ -2,8 +2,7 @@
 # exercise it is about. Returns nil for a topic that stays out of the import.
 #
 # A topic in the topic map (see Forum::DiscourseImport::TopicMap) takes its
-# category, track and exercise from the map. The track and exercise are kept
-# only in a category about tracks, as Forum::Thread keeps them. If no track or
+# category, track and exercise from the map, in any category. If no track or
 # exercise has the map's slug, the thread has none, and the destination lists
 # the slug in slugs_not_found for the import's report.
 #
@@ -42,10 +41,6 @@ class Forum::DiscourseImport::MapCategory
   def from_topic_map
     entry = topic_map_entry
     category = Forum::Category.find(entry.category_key)
-    unless category.track_specific?
-      return Destination.new(category:, track: nil, exercise: nil, locale: locale_for(category), slugs_not_found: [])
-    end
-
     track = Track.find_by(slug: entry.track_slug) if entry.track_slug
     exercise = track.exercises.find_by(slug: entry.exercise_slug) if track && entry.exercise_slug
 
@@ -53,7 +48,7 @@ class Forum::DiscourseImport::MapCategory
     slugs_not_found << "track #{entry.track_slug}" if entry.track_slug && track.nil?
     slugs_not_found << "exercise #{entry.track_slug}/#{entry.exercise_slug}" if entry.exercise_slug && exercise.nil?
 
-    Destination.new(category:, track:, exercise:, locale: nil, slugs_not_found:)
+    Destination.new(category:, track:, exercise:, locale: locale_for(category), slugs_not_found:)
   end
 
   def locale_for(category)

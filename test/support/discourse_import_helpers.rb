@@ -56,6 +56,7 @@ module DiscourseImportHelpers
     discourse_solved_solved_topics: { created_at: -> { 1.year.ago }, updated_at: -> { 1.year.ago } },
     discourse_solved_topic_answers: { created_at: -> { 1.year.ago }, updated_at: -> { 1.year.ago } },
     tag_users: { created_at: -> { 1.year.ago }, updated_at: -> { 1.year.ago } },
+    notifications: { created_at: -> { 1.week.ago }, updated_at: -> { 1.week.ago } },
     drafts: { created_at: -> { 1.month.ago }, updated_at: -> { 1.month.ago } },
     polls: { created_at: -> { 1.year.ago }, updated_at: -> { 1.year.ago } },
     poll_options: { digest: -> { SecureRandom.hex(16) }, created_at: -> { 1.year.ago }, updated_at: -> { 1.year.ago } },

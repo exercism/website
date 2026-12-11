@@ -169,6 +169,7 @@ test.each([
   ['racket', '(define (square x) (* x x))'],
   ['lfe', '(defun square (x) (* x x))'],
   ['rescript', 'let x = 1'],
+  ['j', 'mean=: +/ % #  NB. average'],
   ['dyalog-apl', 'Square←{⍵×⍵}'],
 ])('loads and highlights %s', async (language, code) => {
   const { element, code: block } = codeBlock(language, code)

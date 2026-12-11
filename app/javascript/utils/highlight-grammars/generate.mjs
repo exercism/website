@@ -55,6 +55,7 @@ const EXTRA_GRAMMARS = [
   ["pyret", "@exercism/highlightjs-pyret"],
   ["red", "highlightjs-redbol"],
   ["ballerina", "@ballerina/highlightjs-ballerina"],
+  ["j", "@exercism/highlightjs-j"],
   ["dyalog-apl", "@exercism/highlightjs-dyalog-apl"],
 ];
 

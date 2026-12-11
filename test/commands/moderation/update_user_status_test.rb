@@ -191,7 +191,11 @@ class Moderation::UpdateUserStatusTest < ActiveSupport::TestCase
       Moderation::UpdateUserStatus.(user, status, create(:user))
 
       assert_equal(resolution ? "resolved" : "open", item.reload.state)
-      assert_equal resolution, item.resolution
+      if resolution.nil?
+        assert_nil item.resolution
+      else
+        assert_equal resolution, item.resolution
+      end
     end
   end
 

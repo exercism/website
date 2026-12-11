@@ -78,7 +78,7 @@ class AboutControllerTest < ActionDispatch::IntegrationTest
     get team_about_path, headers: { "Turbo-Frame" => "tf-main" }
 
     assert_response :ok
-    assert_select "head", count: 0
+    refute_match(/<head[\s>]/, response.body)
     assert_select "turbo-frame#tf-main[data-page-title=?]", "Exercism's Team"
   end
 end

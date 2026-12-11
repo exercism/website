@@ -19,13 +19,13 @@
     }
 
     @media (min-width: 720px) {
-        grid-template-columns: 44px minmax(0, 1fr);
+        grid-template-columns: 40px minmax(0, 1fr);
         gap: 16px;
         padding: 20px 24px;
 
         :global(.c-avatar) {
-            width: 44px;
-            height: 44px;
+            width: 40px;
+            height: 40px;
         }
     }
 
@@ -350,7 +350,7 @@
     align-items: center;
     gap: 8px;
     padding: 7px 0;
-    margin-bottom: 12px;
+    margin-bottom: 6px;
     font-size: 14px;
 }
 

@@ -20,8 +20,7 @@ class Submission::TestRun < ApplicationRecord
     self.uuid = SecureRandom.uuid unless self.uuid
 
     if self.message.present? && self.message.bytesize > MESSAGE_MAX_LEN
-      self.message = self.message.byteslice(0,
-        MESSAGE_MAX_LEN - 1).scrub('')
+      self.message = self.message.byteslice(0, MESSAGE_MAX_LEN - 1).scrub('')
     end
 
     self.message = self.message.delete("\0") if self.message

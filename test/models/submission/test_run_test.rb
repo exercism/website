@@ -294,4 +294,19 @@ class Submission::TestRunTest < ActiveSupport::TestCase
 
     assert test_run.message.bytesize < 65_536
   end
+
+  test "truncated message is valid UTF-8 when the cut falls inside a character" do
+    message = "#{'a' * 65_534}‘"
+    test_run = create(:submission_test_run, raw_results: { message: })
+
+    assert test_run.reload.message.valid_encoding?
+    assert test_run.message.bytesize < 65_536
+  end
+
+  test "removes null bytes from message and output" do
+    test_run = create(:submission_test_run, raw_results: { message: "foo\u0000bar", output: "baz\u0000qux" })
+
+    assert_equal "foobar", test_run.reload.message
+    assert_equal "bazqux", test_run.output
+  end
 end

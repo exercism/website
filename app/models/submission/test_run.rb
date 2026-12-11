@@ -19,7 +19,15 @@ class Submission::TestRun < ApplicationRecord
     self.status = raw_results.fetch(:status, :error) unless self.status
     self.uuid = SecureRandom.uuid unless self.uuid
 
-    self.message = self.message.byteslice(0, MESSAGE_MAX_LEN - 1) if self.message.present? && self.message.bytesize > MESSAGE_MAX_LEN
+    if self.message.present? && self.message.bytesize > MESSAGE_MAX_LEN
+      # The cut can split a multi-byte character, so scrub drops the broken half.
+      self.message = self.message.byteslice(0, MESSAGE_MAX_LEN - 1).scrub('')
+    end
+
+    # A test runner's results can contain null bytes (for example from a
+    # student's output), which can't be saved into the database.
+    self.message = self.message.delete("\0") if self.message
+    self.output = self.output.delete("\0") if self.output
 
     self.ops_status = 400 if ops_success? && !raw_results[:status]
 

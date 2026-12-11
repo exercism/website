@@ -13,7 +13,9 @@ require_relative 'image_build' if ENV['EXERCISM_IMAGE_BUILD']
 
 module Website
   class Application < Rails::Application
-    config.load_defaults 7.0
+    config.load_defaults 8.1
+    config.active_record.run_after_transaction_callbacks_in_order_defined = false
+    config.action_controller.action_on_path_relative_redirect = :log
 
     config.active_job.queue_adapter = :sidekiq
 

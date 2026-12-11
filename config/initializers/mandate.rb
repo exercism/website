@@ -1,5 +1,5 @@
 require 'mandate'
-require 'application_job'
+require Rails.root.join('app', "jobs", "application_job").to_s
 
 class MandateJob < ApplicationJob
   class MandateJobNeedsRequeuing < RuntimeError

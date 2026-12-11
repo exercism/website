@@ -243,6 +243,31 @@ class API::Forum::PostsControllerTest < API::BaseTestCase
 
   guard_incorrect_token! :api_forum_posts_path
 
+  test "the feed with since=latest gives no posts and the newest post the user's feed would return" do
+    setup_user
+    seen = create :forum_post
+    create :forum_post, thread: create(:forum_thread, category: Forum::Category.find(:building_moderators))
+    travel 2.minutes
+    settling = create :forum_post
+
+    get api_forum_posts_path(since: "latest"), headers: @headers, as: :json
+
+    assert_response :ok
+    assert_equal({ "posts" => [], "meta" => { "next_since" => seen.id, "has_more" => false } }, response.parsed_body)
+
+    travel 2.minutes
+    get api_forum_posts_path(since: seen.id), headers: @headers, as: :json
+    assert_equal [settling.id], response.parsed_body["posts"].pluck("id")
+  end
+
+  test "the feed with since=latest gives 0 when there are no posts" do
+    setup_user
+
+    get api_forum_posts_path(since: "latest"), headers: @headers, as: :json
+
+    assert_equal({ "next_since" => 0, "has_more" => false }, response.parsed_body["meta"])
+  end
+
   test "the feed gives posts after the cursor, oldest first, with their threads" do
     setup_user
     category = Forum::Category.find(:support_translation)

@@ -46,7 +46,7 @@ namespace :api do
     # else they need that isn't a page visit.
     namespace :forum do
       get "threads/filter_counts" => "thread_filter_counts#show", as: :thread_filter_counts
-      resources :threads, only: %i[show create update destroy] do
+      resources :threads, only: %i[index show create update destroy] do
         resources :posts, only: [:create], controller: "threads/posts"
         resource :watch, only: %i[create destroy], controller: "threads/watches"
         resource :resolution, only: %i[update destroy], controller: "threads/resolutions"
@@ -244,7 +244,7 @@ namespace :api do
     # Private messages: a conversation for the list, the pages of messages,
     # the search for people to message and the writes behind the messages
     # pages (see ConversationsController).
-    resources :conversations, only: %i[show create] do
+    resources :conversations, only: %i[index show create] do
       get :recipients, on: :collection
       post "markdown/preview", on: :collection, to: "conversations/markdown#preview", as: :markdown_preview
       resources :messages, only: %i[index create update destroy], controller: "conversations/messages"

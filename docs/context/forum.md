@@ -49,6 +49,7 @@ Each category has a key that never changes, such as `programming` or `support_tr
 Each category has an audience and two flags. A subcategory takes its parent's flags.
 
 - `audience` limits the category to one group of users, and it is a 404 for everyone else. `everyone` is the default. `bootcamp` is for the bootcamp's attendees and mentors (`bootcamp_attendee` and `bootcamp_mentor` on the user's data), as the Discourse groups were, and for moderators. `moderators` is for moderators (`moderator?`, which admins have too). `maintainer_admins` is for maintainer admins (`maintainer_admin?`, which admins have too). Plain maintainers and moderators who aren't maintainer admins can't see the Maintainer admins area. `Forum.audiences(user)` lists the audiences a user belongs to. A subcategory has its own audience, and only the people who can see its parent can see it. To add a group of users, add an audience to `Forum::Category::AUDIENCES` and say in `Forum.audiences` who belongs to it.
+  The system user (`exercism-agent`) is in every audience (see "Who can see and do what").
 
 The scopes `Forum::Category.visible_to(user)` and `Forum::Thread.visible_to(user)` apply the audiences everywhere: every thread list and its counts (`Forum::Thread::Filter`), the thread page, search, the API, category watches and the categories offered in the composer and to moderators sorting a thread. So a bootcamp member sees Bootcamp threads in All threads and its count, a moderator sees Bootcamp and Moderators threads there too, and a maintainer admin sees Maintainer admins threads. A signed-out visitor sees only the categories for everyone, so the cached copy of a list is the same for every signed-out visitor, and signed-in users' lists are never cached (see Caching).
 
@@ -211,6 +212,8 @@ The thread's `lastReadPostNumber` is not on the page. The server marks the write
 
 - Anyone can read the forum, and so can users who haven't onboarded. `Forum::BaseController` skips both checks, and a controller that needs a user calls `authenticate_user!` and `ensure_onboarded!`. Both are the application's own, so a sign-in redirect, a 404 or a rate limit is an ordinary response. If an Inertia visit gets one, the browser loads the visited URL as a normal page (`inertia/page-load-fallback.ts`).
 - `Forum.moderator?` decides who counts as a forum moderator: a user with the website's `moderator` role (admins count too). Moderators can see the Moderators area and Bootcamp. They can't see the Maintainer admins area unless they are also maintainer admins. They can edit and delete anyone's posts and threads in the categories they can see, reply and edit in locked threads, and mark any thread's resolution.
+- The system user (user 1, `exercism-agent`) can see and do everything in the forum, whatever roles its account has.
+  `Forum.all_access?` decides this, and `Forum.moderator?` and `Forum.audiences` both use it, so it counts as a moderator and sees every area, the Maintainer admins area included.
 - A moderator's edit of someone else's post makes a revision that records the moderator as the editor, so the edit history shows who made each edit. `viewerState` has `editablePostIds` (every post, for a moderator), `deletablePostIds`, `canMarkResolution` and `canReply`.
 - `viewer` is shared with every page: the signed-in user (`handle`, `isOnboarded`, `isModerator`), or null. Read it with `useViewer()`. A page's other per-user props (`threadStates`, `viewerState`) are empty or null for a signed-out visitor.
 - A link that opens a composer only does so for a user who can post. Anyone else follows the link, and the page sends them to sign in or to onboarding. A signed-out visitor who presses Like goes to `/users/sign_in?auth_return_to=` and comes back.
@@ -285,6 +288,15 @@ Most forum foreign keys to users have no `on_delete`. If a new one is added, `Fo
 - **Emails.** Each new message makes an email-only notification for everyone else who hasn't muted the conversation, so nothing shows in the bell (`Conversation::Message::SendNotifications`). The email waits ten minutes, as a bell notification's does, and goes only if by then the message still exists, the person still hasn't read it and they haven't muted the conversation (`User::Notifications::ConversationMessageNotification#email_should_send?`).
 - **Rate limits.** Reading saves allow 60 a minute, and the conversations' other writes 20 (`config/initializers/rack_attack.rb`). Every request, reads included, also counts toward the site-wide 60 a minute for each user.
 - **Leaving.** When someone resets or deletes their account, `Conversation::RemoveUser` deletes their messages and takes them out of each conversation. Everyone else keeps the conversation and their own messages, and the conversation takes the key of the people left, unless they already have a conversation of their own. A conversation with no messages left is deleted.
+- **The automation's reads.** `GET /api/v2/conversations?updated_since=<ISO 8601 time>&limit=<up to 100>` gives the user's conversations with a message after that time, oldest message first (`Conversation::RetrieveUpdatedForUser`).
+  Without `updated_since`, it starts with the user's oldest conversation.
+  It returns `{ conversations, meta: { next_updated_since, has_more } }`.
+  Each conversation is in the list's shape (`SerializeConversations`), with `people` (everyone in it apart from the user), `last_message_at` and `links.self`.
+  To read on, the caller passes `meta.next_updated_since` as the next `updated_since`.
+  A time that isn't ISO 8601 is a 400 (`conversation_invalid_time`).
+  An edit doesn't move a conversation's `last_message_at`, so only new messages bring a conversation back.
+  The automation then reads the messages with `GET /api/v2/conversations/:id/messages`, and only the people in a conversation can read it.
+  None of the API's GET requests mark anything as read: only `PATCH /api/v2/conversations/:id/reading` moves a reading position, and `API::BaseController` skips marking notifications as read.
 - **The search.** The search above the list matches the viewer's conversations in the browser. The new conversation form looks in the same list for a conversation with exactly the chosen people.
 
 ## Head tags
@@ -327,17 +339,19 @@ A post with earlier versions shows "Edited" and when, from its `edited_at`, with
 
 ## The automation account's API
 
-Exercism's own automation (a watcher that polls the forum every 3 minutes, and the translation scripts) works through the JSON API as the website's system user (user 1, `exercism-agent`). It is an onboarded user with the `moderator` role, and it uses a Bearer `User::AuthToken`. People can mention it like any other user. Everything on this page's writes is open to it. These endpoints are the ones that only the automation needs.
+Exercism's own automation (a watcher that polls the forum every 3 minutes, and the translation scripts) works through the JSON API as the website's system user (user 1, `exercism-agent`). It is an onboarded user, and it uses a Bearer `User::AuthToken`.
+It has every forum permission through `Forum.all_access?`, so it sees every area and can do anything a moderator can (see "Who can see and do what"). People can mention it like any other user. Everything on this page's writes is open to it. These endpoints are the ones that only the automation needs.
 
 ### Reading
 
 All of the reads need a signed-in user, and none needs an onboarded one. Each applies the same visibility rules as the pages through the scopes `Forum::Thread.visible_to(user)` and `Forum::Post.visible_to(user)` and `Forum::Category.visible_to(user)`: a category with an audience is a 404 or missing for everyone outside it, a post waiting for Jev or a disabled author's reply is missing, a post being checked is a placeholder, and a deleted opening post is a placeholder for everyone (see "Deleting posts and threads"). Like every forum endpoint, they are never cached.
 
-| What       | Endpoint                                                                                 | Response                                                              |
-| ---------- | ---------------------------------------------------------------------------------------- | --------------------------------------------------------------------- |
-| New posts  | `GET /api/v2/forum/posts?since=<post id>&limit=<up to 100>&edited_since=<ISO 8601 time>` | `{ posts, meta: { next_since, has_more } }`                           |
-| One thread | `GET /api/v2/forum/threads/:id?page=&per_page=<up to 100>`                               | `{ thread, posts, meta: { current_page, total_count, total_pages } }` |
-| Categories | `GET /api/v2/forum/categories`                                                           | `{ categories }`, the tree that `Forum::SerializeCategories` makes    |
+| What       | Endpoint                                                                                   | Response                                                              |
+| ---------- | ------------------------------------------------------------------------------------------ | --------------------------------------------------------------------- |
+| New posts  | `GET /api/v2/forum/posts?since=<post id>&limit=<up to 100>&edited_since=<ISO 8601 time>`   | `{ posts, meta: { next_since, has_more } }`                           |
+| Threads    | `GET /api/v2/forum/threads?category=<key or path>&order=oldest&page=&per_page=<up to 100>` | `{ threads, meta: { current_page, total_count, total_pages } }`       |
+| One thread | `GET /api/v2/forum/threads/:id?page=&per_page=<up to 100>`                                 | `{ thread, posts, meta: { current_page, total_count, total_pages } }` |
+| Categories | `GET /api/v2/forum/categories`                                                             | `{ categories }`, the tree that `Forum::SerializeCategories` makes    |
 
 Each post in `posts` is a `Forum::SerializePost` (`id`, `thread_id`, `number`, `author`, `reply_to_post_number`, `content_markdown`, `content_html`, `likes_count`, `revisions_count`, `is_resolution`, `created_at`, `edited_at`, `is_deleted`) with a `thread` added (`Forum::SerializeFeedPost`): its `id`, `title`, `slug`, `category` (with its `parent`), `track_slug`, `track_icon_url`, `exercise_slug`, `exercise_icon_url`, `is_locked`, `is_pinned` and `url`.
 
@@ -346,6 +360,18 @@ The posts feed gives posts with an id greater than `since` (0 if it is missing),
 Edits show up in the feed's `edited_at`. `edited_since` limits the feed to posts edited after a time, and it pages with the same `since` cursor, so the watcher can keep its own `since` and ask `?edited_since=<last poll time>` as well. A deleted post leaves the feed, so the watcher notices a deletion when it rereads the thread.
 
 The thread's `posts` come in post number order, in the same shape as the feed.
+
+`since=latest` returns no posts, and its `meta.next_since` is the highest post id the feed would return to the caller now (0 if there is none), with `has_more` false.
+It leaves out posts still in the feed's settle time, so the feed returns them on the next poll.
+The automation uses it to start reading from now without paging through the forum's history.
+
+The list of threads gives every thread the user can see, each in the shape of the thread in thread show (`Forum::SerializeThread`), with no posts.
+`category` is a key such as `support_translation` or a path such as `support/translation`, and a parent category includes its subcategories' threads.
+Without `category`, it lists every category the user can see.
+A category that doesn't exist, or that the user can't see, is a 404 (`forum_category_not_found`).
+The threads are sorted by their latest post, newest first, and `order=oldest` sorts them oldest first.
+Pinned threads sort like any other.
+Paging oldest first never misses a thread, because a thread with a new post moves to the end.
 
 ### Searching
 

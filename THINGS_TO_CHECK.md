@@ -403,3 +403,13 @@ The forum's PRs are merged into this branch. Each one adds what needs checking b
   Each command should finish in under a second, and a reload should show the Moderator Controls box (`components/forum/thread/ModeratorControls.tsx`) on `/forum/t/check-move-posts-yourself/900026` only as a moderator.
 - Work through a few checks in `FORUM_CHECKS.md` with a Claude Code session, as its first section describes, and check that it records each result in `~/forum-checks-progress.md`.
 - Open `/forum/t/check-code-blocks/900002` and `/messages/900006`, and check that the 120-line code blocks stop at 80% of the window's height (`components/forum/post/MarkdownContent.module.css`).
+
+## The automation's API reads and the system user's permissions
+
+- There is nothing new to see in a browser.
+  The changes are API endpoints for the automation, and `exercism-agent` gets every forum permission.
+- Sign in as the system user (user 1) in development and open `/forum` (`pages/Forum/Threads/Index.tsx`).
+  The Maintainer admins, Moderators and Bootcamp areas should all be listed, and the Moderator Controls box (`components/forum/thread/ModeratorControls.tsx`) should show on a thread.
+- With a token for any user, a GET of `/api/v2/forum/threads?category=support/translation` on the development server, with an `Authorization: Bearer <token>` header, should list that user's visible Translation threads, and `/api/v2/forum/posts?since=latest` should return no posts and a `next_since`.
+- With your own token, call `/api/v2/conversations?updated_since=<a recent time>` and `/api/v2/conversations/<id>/messages` for a conversation with an unread message, then open `/messages` (`pages/Conversations/`).
+  The conversation should still show as unread.

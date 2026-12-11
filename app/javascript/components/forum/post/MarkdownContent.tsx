@@ -10,6 +10,7 @@ import {
   handleCodeCopyClick,
   type CodeBlockClasses,
 } from '@/utils/forum/code-blocks'
+import { addSpoilerSummaries } from '@/utils/forum/spoilers'
 import { localizeTimes } from '@/utils/forum/local-time'
 import { drawMath, type MathClasses } from '@/utils/forum/math'
 import { pageLocale } from '@/utils/page-locale'
@@ -56,7 +57,7 @@ export function MarkdownContent({ html, answerNumber }: MarkdownContentProps) {
   }, [ref, html, answerNumber])
 
   const content = useMemo(
-    () => addCodeHeads(html, styles as CodeBlockClasses),
+    () => addCodeHeads(addSpoilerSummaries(html), styles as CodeBlockClasses),
     [html]
   )
 

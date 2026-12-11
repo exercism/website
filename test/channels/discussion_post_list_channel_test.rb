@@ -19,4 +19,14 @@ class DiscussionPostListChannelTest < ActionCable::Channel::TestCase
     assert subscription.rejected?
     assert_no_streams
   end
+
+  test "rejects a user who can't view the discussion" do
+    discussion = create :mentor_discussion
+    stub_connection(current_user: create(:user))
+
+    subscribe discussion_uuid: discussion.uuid
+
+    assert subscription.rejected?
+    assert_no_streams
+  end
 end

@@ -282,7 +282,7 @@ describe('A post that others do not see as normal', () => {
     jest.clearAllMocks()
   })
 
-  it('tells its author that only they and the moderators can see it', () => {
+  it('tells its author that the post is being checked', () => {
     mockViewer = { handle: 'alice', isModerator: false }
     render(
       <Post
@@ -296,9 +296,7 @@ describe('A post that others do not see as normal', () => {
     )
 
     expect(
-      screen.getByText(
-        'Only you and the moderators can see this post until it has been checked.'
-      )
+      screen.getByText('This post is being checked by our moderation systems')
     ).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Approve' })).toBeNull()
   })

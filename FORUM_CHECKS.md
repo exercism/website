@@ -454,8 +454,8 @@ Deleting removes a post or thread for good, for everyone, moderators included, a
 41. **Thread waiting for Jev.**
     State: `bin/forum-check-state <you> member`.
     `/forum/t/check-thread-waiting-for-jev/900032` is a 404, and the thread isn't in All threads, Programming's count or search.
-    With `bin/forum-check-state <you> moderator`, it opens with "Only its author and the moderators can see this post until it has been checked."
-    In a private window, sign in as `check-waiting-for-jev`: it opens with "Only you and the moderators can see this post until it has been checked.", with no Like heart, Reply or Flag.
+    With `bin/forum-check-state <you> moderator`, it opens with "This post is being checked by our moderation systems".
+    In a private window, sign in as `check-waiting-for-jev`: it opens with "This post is being checked by our moderation systems", with no Like heart, Reply or Flag.
     The timeline in "Thread at a glance" starts with "Thread started", and names nobody.
 
 42. **Replies waiting for Jev.**

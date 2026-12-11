@@ -113,4 +113,9 @@
         flex: 1;
         min-width: 0;
     }
+
+    /* The second dropdown sits 8px under the first, not a full card padding. */
+    & + & {
+        margin-top: -6px;
+    }
 }

@@ -9,7 +9,7 @@ gem 'jsbundling-rails'
 gem 'vite_rails'
 gem 'inertia_rails'
 gem 'turbo-rails'
-gem 'propshaft', '0.4.0' # Changing this will break stuff. Work needed.
+gem 'propshaft', '1.3.2'
 gem 'base64'
 
 gem 'pg', '~> 1.5'

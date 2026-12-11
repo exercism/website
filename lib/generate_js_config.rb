@@ -10,7 +10,7 @@ module GenerateJSConfig
     File.write(
       Rails.root / 'app' / 'javascript' / '.config' / 'manifest.json',
       Propshaft::Assembly.new(Rails.application.config.assets).load_path.manifest.
-        to_json
+        transform_values(&:digested_path).to_json
     )
   end
 

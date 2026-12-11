@@ -177,6 +177,22 @@ class Forum::DiscourseImport::Source
     SQL
   end
 
+  # The next unread notifications after this id, in id order, of the given
+  # types, about a post in a topic.
+  def unread_notifications_after(id, limit, types)
+    query(<<~SQL, [id, limit, array(types)])
+      SELECT id, notification_type, user_id, topic_id, post_number, created_at
+      FROM #{table(:notifications)}
+      WHERE id > $1 AND NOT "read" AND notification_type = ANY($3::int[])
+        AND topic_id IS NOT NULL AND post_number IS NOT NULL
+      ORDER BY id
+      LIMIT $2
+    SQL
+  end
+
+  # Older copies of Discourse's database were exported without notifications.
+  def notifications? = table_exists?(:notifications)
+
   # The next rows of category_users after this id, in id order, with a
   # watch, a "watching first post" or a mute.
   def category_users_after(id, limit)

@@ -1,7 +1,8 @@
 # Imports every Discourse topic, in batches in id order, and then how far
 # each person has read each topic, and the topics they watched or muted (see
 # ImportTopicUsers), the categories they watched (ImportCategoryUsers) and
-# their unfinished drafts (ImportDrafts). It gives the people who helped in
+# their unfinished drafts (ImportDrafts) and their unread notifications
+# (ImportNotifications), which send no emails. It gives the people who helped in
 # each topic their reputation, from the scores file (ImportReputation). It
 # counts the tag watches and mutes, which our forum has no place for
 # (CountTagUsers), and the uploads that aren't images, which the old forum
@@ -34,6 +35,7 @@ class Forum::DiscourseImport::Run
   def call
     check_forum_not_in_use!
     check_categories!
+    check_notifications!
     read_reputation_scores!
 
     last_id = 0
@@ -53,7 +55,9 @@ class Forum::DiscourseImport::Run
     topic_users = Forum::DiscourseImport::ImportTopicUsers.(source, users, output:)
     category_users = Forum::DiscourseImport::ImportCategoryUsers.(source, users, categories, output:)
     drafts = Forum::DiscourseImport::ImportDrafts.(source, users, uploads, categories, output:)
-    stats.merge(reputation, topic_users, category_users, drafts, tag_users: Forum::DiscourseImport::CountTagUsers.(source),
+    # After the watches and mutes, so that a muted thread brings no notifications.
+    notifications = Forum::DiscourseImport::ImportNotifications.(source, users, output:)
+    stats.merge(reputation, topic_users, category_users, drafts, notifications, tag_users: Forum::DiscourseImport::CountTagUsers.(source),
       uploads_imported: uploads.imported_count, uploads_left_out: uploads.left_out,
       non_image_uploads: source.non_image_upload_counts(Forum::DiscourseImport::IMAGE_TYPES.keys))
   end
@@ -81,6 +85,15 @@ class Forum::DiscourseImport::Run
       "Our categories that don't exist: #{missing.sort.join(', ').presence || 'none'}. " \
       "Restricted Discourse categories that would go into a category everyone sees: " \
       "#{made_public.sort.join(', ').presence || 'none'}."
+  end
+
+  # The notifications are read at the end, so a copy of the database without
+  # them stops the import before it starts.
+  def check_notifications!
+    return if source.notifications?
+
+    raise Forum::DiscourseImport::MissingNotificationsError,
+      "The copy of Discourse's database has no notifications table, so people's unread notifications can't come across."
   end
 
   def public_destination?(path)

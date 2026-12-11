@@ -147,6 +147,20 @@ CREATE TABLE tag_users (
   updated_at timestamp NOT NULL
 );
 
+CREATE TABLE notifications (
+  id serial PRIMARY KEY,
+  notification_type integer NOT NULL,
+  user_id integer NOT NULL,
+  data varchar(1000) NOT NULL DEFAULT '{}',
+  read boolean NOT NULL DEFAULT false,
+  created_at timestamp NOT NULL,
+  updated_at timestamp NOT NULL,
+  topic_id integer,
+  post_number integer,
+  post_action_id integer,
+  high_priority boolean NOT NULL DEFAULT false
+);
+
 CREATE TABLE drafts (
   id serial PRIMARY KEY,
   user_id integer NOT NULL,

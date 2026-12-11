@@ -476,6 +476,15 @@ class Forum::DiscourseImport::RunTest < ActiveSupport::TestCase
     assert_equal 1, Forum::Thread.count
   end
 
+  test "stops before importing anything if the database has no notifications" do
+    ActiveRecord::Base.connection.execute("DROP TABLE #{DISCOURSE_SCHEMA}.notifications")
+    insert_discourse_topic!(id: 1, user_id: 1)
+
+    assert_raises(Forum::DiscourseImport::MissingNotificationsError) { run! }
+
+    assert_equal 0, Forum::Thread.count
+  end
+
   test "refuses to run once a thread has been written here" do
     create :forum_thread
     insert_discourse_topic!(id: 1, user_id: 1)

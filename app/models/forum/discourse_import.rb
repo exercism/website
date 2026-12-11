@@ -7,6 +7,7 @@ module Forum::DiscourseImport
   class UnmappedCategoriesError < RuntimeError; end
   class ForumInUseError < RuntimeError; end
   class UploadLeftOutError < RuntimeError; end
+  class MissingNotificationsError < RuntimeError; end
 
   # Every public Discourse topic was sorted by hand into one of our categories,
   # with its track and exercise, by reading its title and opening post. This
@@ -131,6 +132,23 @@ module Forum::DiscourseImport
   # How many drafts and category_users rows each batch reads from Discourse.
   DRAFTS_BATCH_SIZE = 1_000
   CATEGORY_USERS_BATCH_SIZE = 5_000
+
+  # notifications.notification_type for the unread notifications that come
+  # across, and the notification each becomes here. Discourse sends "posted"
+  # to the people who watch a topic, and to the people who watch its category
+  # or one of its tags when the topic is new, so "posted" about an opening post
+  # becomes a new thread. Likes, badges, private messages and the other types
+  # stay out.
+  NOTIFICATION_TYPES = {
+    1 => :forum_mention, # mentioned
+    3 => :forum_mention, # quoted
+    2 => :forum_post, # replied
+    9 => :forum_post, # posted
+    17 => :forum_thread # watching first post
+  }.freeze
+
+  # How many notifications each batch reads from Discourse.
+  NOTIFICATIONS_BATCH_SIZE = 1_000
 
   # Discourse's draft keys: "new_topic" (or "new_topic_<n>" since Discourse
   # allowed several) for a new topic, and "topic_<id>" for a reply. Drafts of

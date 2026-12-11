@@ -3,6 +3,8 @@ class SitemapsController < ApplicationController
   private_constant :SITEMAP_XMLNS
 
   skip_before_action :authenticate_user!
+  # Before the caching, so that the 404 isn't cached once the forum opens.
+  before_action :ensure_forum_enabled!, only: %i[forum forum_threads]
   before_action :cache_sitemap!, except: [:robots_txt]
   before_action :cache_robots_txt!, only: [:robots_txt]
 
@@ -50,9 +52,11 @@ class SitemapsController < ApplicationController
     Track.active.order('num_concepts DESC, num_exercises DESC').each do |track|
       locs << sitemap_track_url(track, format: :xml)
     end
-    locs << sitemap_forum_url(format: :xml)
-    (1..Forum::Thread::RetrieveForSitemap.num_sitemaps).each do |page|
-      locs << sitemap_forum_threads_url(page, format: :xml)
+    if Site::Settings.forum_enabled?
+      locs << sitemap_forum_url(format: :xml)
+      (1..Forum::Thread::RetrieveForSitemap.num_sitemaps).each do |page|
+        locs << sitemap_forum_threads_url(page, format: :xml)
+      end
     end
 
     xml = +%(<?xml version="1.0" encoding="UTF-8"?>\n<sitemapindex xmlns="#{SITEMAP_XMLNS}">\n)
@@ -180,6 +184,12 @@ class SitemapsController < ApplicationController
   end
 
   private
+  # Sitemaps are cached for everyone, so admins' access to the forum before it
+  # opens doesn't apply here.
+  def ensure_forum_enabled!
+    render_404 unless Site::Settings.forum_enabled?
+  end
+
   def forum_locale_disallows
     (I18n.available_locales - [I18n.default_locale]).map { |locale| "Disallow: /#{locale}/forum" }.join("\n")
   end

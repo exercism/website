@@ -27,6 +27,10 @@ class Conversation < ApplicationRecord
     Digest::SHA256.hexdigest(ids.join(","))
   end
 
+  # Until messages open (Site::Settings.messages_enabled?), they are only
+  # there for admins to check, and everyone else gets a 404.
+  def self.available_to?(user) = Site::Settings.messages_enabled? || !!user&.admin?
+
   def self.super_trusted?(user) = user.maintainer? || user.supermentor? || user.moderator?
 
   def self.may_start_any?(user) = user.admin? || super_trusted?(user)

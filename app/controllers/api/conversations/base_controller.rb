@@ -3,6 +3,7 @@
 # as missing, so that its existence stays private.
 class API::Conversations::BaseController < API::BaseController
   prepend_before_action :disable_caching!
+  prepend_before_action :ensure_messages_available!
 
   rescue_from ActiveRecord::RecordInvalid do |e|
     render_400(:failed_validations, errors: e.record.errors.as_json)
@@ -10,6 +11,13 @@ class API::Conversations::BaseController < API::BaseController
   rescue_from(ConversationNotAllowedError) { render_403(:conversation_not_allowed) }
 
   private
+  # This runs before authentication, so that a signed-out request gets the
+  # same 404 as anyone else's, so it finds the user from the token itself.
+  def ensure_messages_available!
+    authenticate_user
+    render_404 unless Conversation.available_to?(current_user)
+  end
+
   def use_conversation!
     @conversation = Conversation.find_by(id: params[:conversation_id])
     render_404(:conversation_not_found) unless @conversation&.participant?(current_user)

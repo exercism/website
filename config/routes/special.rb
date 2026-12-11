@@ -179,7 +179,7 @@ get "r/twitter", to: redirect("https://twitter.com/exercism_io"), as: :twitter_r
 get "r/youtube", to: redirect("https://youtube.com/@exercism_org"), as: :youtube_redirect
 get "r/twitch", to: redirect("https://twitch.tv/exercismlive"), as: :twitch_redirect
 get "r/youtube-community", to: redirect("https://youtube.com/@ExercismCommunity"), as: :youtube_community_redirect
-get "r/forum", to: redirect("/forum"), as: :forum_redirect
+get "r/forum", to: redirect { |_params, _request| Exercism::Routes.forum_link_url }, as: :forum_redirect
 get "r/t", to: redirect("/about/testimonials"), as: :testimonials_redirect
 
 # Licences

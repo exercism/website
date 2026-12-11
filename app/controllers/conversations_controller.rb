@@ -3,6 +3,9 @@
 # API::Conversations::ReadingsController. Every write goes to
 # API::ConversationsController and the controllers beside it.
 class ConversationsController < ApplicationController
+  # Before authentication, so that a signed-out visitor gets the same 404 as
+  # anyone else, and isn't sent to sign in.
+  prepend_before_action :ensure_messages_available!
   before_action :use_conversation!, only: :show
 
   def index
@@ -15,6 +18,10 @@ class ConversationsController < ApplicationController
   end
 
   private
+  def ensure_messages_available!
+    render_404 unless Conversation.available_to?(current_user)
+  end
+
   # A conversation the user isn't in is reported as missing, so that its
   # existence stays private.
   def use_conversation!

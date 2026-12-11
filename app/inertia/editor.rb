@@ -68,7 +68,7 @@ class Inertia::Editor < Inertia::Page
         mentoring_request: Exercism::Routes.track_exercise_mentor_request_path(track, exercise),
         create_mentor_request: Exercism::Routes.api_solution_mentor_requests_path(solution.uuid),
         discord_redirect_path: Exercism::Routes.discord_redirect_path,
-        forum_path: Exercism::Routes.forum_root_path,
+        forum_path: Exercism::Routes.forum_link_url,
         mark_video_as_seen_endpoint:
       },
       iteration: iteration ? {

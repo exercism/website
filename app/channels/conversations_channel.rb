@@ -23,6 +23,7 @@ class ConversationsChannel < ApplicationCable::Channel
 
   def subscribed
     return reject unless current_user
+    return reject unless Conversation.available_to?(current_user)
 
     stream_for current_user
   end

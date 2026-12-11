@@ -17,7 +17,7 @@
             = graphical_icon "external-site-discord", css_class: '!filter-none'
             %span= t('.main_section.discord_button')
 
-          = link_to forum_root_path, class: "btn-enhanced btn-l sm:w-[fit-content]", data: { turbo: false } do
+          = link_to forum_link_url, class: "btn-enhanced btn-l sm:w-[fit-content]", data: { turbo: false } do
             %span= t('.main_section.forum_button')
             = graphical_icon "arrow-right"
 

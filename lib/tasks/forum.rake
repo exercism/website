@@ -4,6 +4,7 @@ namespace :forum do
     raise 'forum:seed_dev only runs in development' unless Rails.env.development?
 
     require Rails.root.join('lib', 'forum_dev_seed').to_s
+    Site::Settings.instance.update!(forum_enabled: true)
     puts ForumDevSeed.new.run
   end
 

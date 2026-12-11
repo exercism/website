@@ -48,4 +48,21 @@ class Site::SettingsTest < ActiveSupport::TestCase
 
     refute Site::Settings.maintenance_banner_enabled?
   end
+
+  test "the forum and messages are closed until an admin opens them" do
+    assert_equal "false", Site::Settings.columns_hash["forum_enabled"].default
+    assert_equal "false", Site::Settings.columns_hash["messages_enabled"].default
+  end
+
+  test "the forum and messages flags change as soon as the settings do" do
+    close_forum!
+    close_messages!
+    refute Site::Settings.forum_enabled?
+    refute Site::Settings.messages_enabled?
+
+    Site::Settings.instance.update!(forum_enabled: true, messages_enabled: true)
+
+    assert Site::Settings.forum_enabled?
+    assert Site::Settings.messages_enabled?
+  end
 end

@@ -14,7 +14,7 @@ The forum's PRs are merged into this branch. Each one adds what needs checking b
 
 ## The r/forum redirect
 
-- Visit `/r/forum` and check that it redirects to `/forum` on the same site (the forum's thread list, `app/javascript/pages/Forum/Threads/Index.tsx`), not to the old Discourse forum.
+- With "Open the forum" on at `/admin/site_settings`, visit `/r/forum` and check that it redirects to `/forum` on the same site (the forum's thread list, `app/javascript/pages/Forum/Threads/Index.tsx`), not to the old Discourse forum.
 - Click the forum links that use this redirect and check they land on `/forum`: the community page button (`app/views/community/show.html.haml`), the nav submenu (`app/helpers/view_components/nav_helpers/nav_submenus.rb`), the Discord settings page link (`app/views/settings/integrations.html.haml`) and the editor's Get Help panel (`app/javascript/components/editor/GetHelp/GetHelpPanelComponents/GetHelpPanelCommunityHelp.tsx`).
 
 ## Discourse import
@@ -466,3 +466,15 @@ The forum's PRs are merged into this branch. Each one adds what needs checking b
 - After the trial import, sign in as someone who helped on Discourse and open the reputation dropdown (`components/dropdowns/Reputation.tsx`).
   The imported forum help tokens are listed without the unseen marker, and the header shows no new badge to reveal (`app/helpers/view_components/site_header.rb`), even for someone who got the Contributor badge from the import.
 - Pick someone who had a category on "Watching First Post" on Discourse, and check that the category's page shows it as watched for them (`components/forum/threads/CategoryWatchToggle.tsx`).
+
+## Switches to open the forum and messages
+
+- Run `bin/rails db:migrate`: it adds `forum_enabled` and `messages_enabled` to `site_settings`, and turns both on in development.
+- Open http://local.exercism.io:3020/admin/site_settings (`app/views/admin/site_settings/edit.html.haml`) and turn off "Open the forum".
+  In a private window, signed out, `/forum` and `/api/v2/forum/threads` are 404s, and the header's Discover menu (`app/helpers/view_components/site_header.rb`) links Forum to forum.exercism.org in a new tab.
+  The Community page's forum button (`app/views/community/show.html.haml`), the footer's Building Exercism link (`app/views/components/footer/shared.html.haml`) and `/r/forum` go to forum.exercism.org too.
+  Signed in as an admin, `/forum` works and the header's Forum item goes to `/forum`.
+- Turn off "Open private messages".
+  Signed in as a non-admin, `/messages` is a 404 and the profile menu (`app/helpers/view_components/user_menu.rb`) has no Messages item.
+  As an admin, `/messages` and the Messages item still work.
+- Turn both back on and check that `/forum`, `/messages` and the links work again straight away.

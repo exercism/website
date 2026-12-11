@@ -101,6 +101,10 @@ module Forum
   # account has.
   def self.all_access?(user) = !!user&.system?
 
+  # Until the forum opens (Site::Settings.forum_enabled?), it is only there
+  # for admins to check, and everyone else gets a 404.
+  def self.available_to?(user) = Site::Settings.forum_enabled? || !!user&.admin?
+
   # The audiences of the categories the user can see (see
   # Forum::Category#audience). Everyone sees the categories for everyone. The
   # bootcamp's attendees and mentors see the Bootcamp category, as the

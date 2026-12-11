@@ -91,6 +91,13 @@ Mocha.configure do |c|
   c.stubbing_non_public_method = :prevent
 end
 
+# Tests run with the forum and messages open, as they will be once they
+# launch. A test can close one with close_forum! or close_messages!. The
+# columns default to off, so this sets the default for the row that
+# Site::Settings.instance creates.
+Site::Settings.attribute :forum_enabled, :boolean, default: true
+Site::Settings.attribute :messages_enabled, :boolean, default: true
+
 # The app treats the user with User::SYSTEM_USER_ID (1) as the system user,
 # which never receives reputation, notifications and so on. On a fresh test
 # database (as in CI), the first user built by a factory would get id 1 and
@@ -605,6 +612,9 @@ class ActiveSupport::TestCase
 
     assert_equal expected, user.data.reload.cache[key.to_s]
   end
+
+  def close_forum! = Site::Settings.instance.update!(forum_enabled: false)
+  def close_messages! = Site::Settings.instance.update!(messages_enabled: false)
 
   def reset_user_cache(user)
     user.data.reload.update!(cache: nil)

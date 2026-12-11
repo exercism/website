@@ -7,6 +7,7 @@ class API::Forum::BaseController < API::BaseController
   include ScalarParams
 
   prepend_before_action :disable_caching!
+  prepend_before_action :ensure_forum_available!
 
   # full_messages are whole sentences in the user's locale, such as "Your post
   # is too long", for the forum to show as they are.
@@ -20,6 +21,13 @@ class API::Forum::BaseController < API::BaseController
   rescue_from ::Forum::PostPendingModerationError, with: -> { render_400(:forum_post_pending_moderation) }
 
   private
+  # This runs before authentication, so that a signed-out request gets the
+  # same 404 as anyone else's, so it finds the user from the token itself.
+  def ensure_forum_available!
+    authenticate_user
+    render_404 unless ::Forum.available_to?(current_user)
+  end
+
   # Moderators have no forum limits (the site-wide 60 requests a minute for
   # each user still applies). They are trusted, and Exercism's own automation,
   # which can reply to many threads in one go, acts as a moderator. See also

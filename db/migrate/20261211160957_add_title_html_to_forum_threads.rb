@@ -1,4 +1,4 @@
-class AddTitleHtmlToForumThreads < ActiveRecord::Migration[7.2]
+class AddTitleHTMLToForumThreads < ActiveRecord::Migration[7.2]
   def up
     return if Rails.env.production?
 

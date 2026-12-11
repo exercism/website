@@ -1,6 +1,9 @@
 require "test_helper"
 
 class Forum::Post::NotifyTest < ActiveSupport::TestCase
+  # An untrusted author's mentions notify nobody, and a new user is untrusted.
+  def trusted_author = create(:user, moderation_status: :approved)
+
   test "a reply notifies the thread's watchers, but not the author" do
     thread = create :forum_thread
     author = create :user
@@ -33,7 +36,8 @@ class Forum::Post::NotifyTest < ActiveSupport::TestCase
     bob = create :user, handle: "bob"
     create :user, handle: "carol"
     create(:forum_thread_watch, thread:, user: bob)
-    post = create(:forum_post, thread:, number: 2, content_markdown: "Thanks @alice and @Bob, but not `@carol` in code")
+    post = create(:forum_post, thread:, user: trusted_author, number: 2,
+      content_markdown: "Thanks @alice and @Bob, but not `@carol` in code")
 
     Forum::Post::Notify.(post)
 
@@ -46,7 +50,7 @@ class Forum::Post::NotifyTest < ActiveSupport::TestCase
     mentioned = create :user, handle: "mentioned"
     watcher = create :user
     [mentioned, watcher].each { |user| create(:forum_thread_watch, thread:, user:) }
-    post = create(:forum_post, thread:, number: 2, content_markdown: "Hi @mentioned")
+    post = create(:forum_post, thread:, user: trusted_author, number: 2, content_markdown: "Hi @mentioned")
 
     Forum::Post::Notify.(post)
 
@@ -60,7 +64,7 @@ class Forum::Post::NotifyTest < ActiveSupport::TestCase
     alice = create :user, handle: "alice"
     create(:forum_thread_watch, thread:, user: alice, watching: false)
 
-    Forum::Post::Notify.(create(:forum_post, thread:, number: 2, content_markdown: "Hi @alice"))
+    Forum::Post::Notify.(create(:forum_post, thread:, user: trusted_author, number: 2, content_markdown: "Hi @alice"))
 
     refute User::Notification.exists?
   end
@@ -72,7 +76,7 @@ class Forum::Post::NotifyTest < ActiveSupport::TestCase
 
     Forum::Post::Notify.(create(:forum_post, thread:, number: 2))
     Forum::Post::Notify.(create(:forum_post, thread:, number: 3))
-    Forum::Post::Notify.(create(:forum_post, thread:, number: 4, content_markdown: "Over to you, @alice"))
+    Forum::Post::Notify.(create(:forum_post, thread:, user: trusted_author, number: 4, content_markdown: "Over to you, @alice"))
 
     assert_equal 1, User::Notifications::ForumPostNotification.count
     assert_equal 1, User::Notifications::ForumMentionNotification.count
@@ -84,7 +88,7 @@ class Forum::Post::NotifyTest < ActiveSupport::TestCase
     bob = create :user, handle: "bob"
     carol = create :user, handle: "carol"
     create(:forum_thread_watch, thread:, user: carol)
-    post = create(:forum_post, thread:, number: 2, content_markdown: "Hi @alice")
+    post = create(:forum_post, thread:, user: trusted_author, number: 2, content_markdown: "Hi @alice")
     Forum::Post::Notify.(post)
 
     assert_enqueued_with(job: MandateJob, args: ->(args) { args.first == "Forum::Post::NotifyMentionedUsers" }) do
@@ -115,7 +119,7 @@ class Forum::Post::NotifyTest < ActiveSupport::TestCase
     create(:forum_thread_watch, thread:)
     create :user, handle: "outsider"
 
-    Forum::Post::Notify.(create(:forum_post, thread:, number: 2, content_markdown: "Hi @outsider"))
+    Forum::Post::Notify.(create(:forum_post, thread:, user: trusted_author, number: 2, content_markdown: "Hi @outsider"))
 
     assert_equal [moderator], User::Notification.all.map(&:user)
   end
@@ -125,7 +129,8 @@ class Forum::Post::NotifyTest < ActiveSupport::TestCase
     create(:forum_thread_watch, thread:)
     create :user, handle: "alice"
 
-    Forum::Post::Notify.(create(:forum_post, thread:, number: 1, deleted_at: Time.current, content_markdown: "Hi @alice"))
+    Forum::Post::Notify.(create(:forum_post, thread:, user: trusted_author, number: 1, deleted_at: Time.current,
+      content_markdown: "Hi @alice"))
 
     refute User::Notification.exists?
   end
@@ -180,5 +185,48 @@ class Forum::Post::NotifyTest < ActiveSupport::TestCase
     Forum::Thread::UpdateReading.(thread.reload, user, 3)
     Forum::Post::Notify.(create(:forum_post, thread:, number: 4))
     assert_equal 2, User::Notifications::ForumPostNotification.count
+  end
+
+  test "only the first 10 people mentioned hear about it, and the rest still show as mentions" do
+    thread = create :forum_thread
+    users = Array.new(12) { |i| create :user, handle: "user#{i}" }
+    content = (users.map { |user| "@#{user.handle}" } + ["@user0"]).join(" ")
+    post = create(:forum_post, thread:, user: trusted_author, number: 2, content_markdown: content)
+
+    Forum::Post::Notify.(post)
+
+    assert_equal users.first(10).map(&:id).sort, User::Notifications::ForumMentionNotification.pluck(:user_id).sort
+    assert_equal 12, Loofah.fragment(post.content_html).css(".mention").map(&:text).uniq.size
+  end
+
+  test "edits can't take a post past 10 mention notifications in total" do
+    thread = create :forum_thread
+    users = Array.new(15) { |i| create :user, handle: "user#{i}" }
+    post = create(:forum_post, thread:, user: trusted_author, number: 2, content_markdown: users.first(8).map do |user|
+      "@#{user.handle}"
+    end.join(" "))
+    Forum::Post::Notify.(post)
+
+    Forum::Post::Update.(post, post.user, users.last(7).map { |user| "@#{user.handle}" }.join(" "))
+    Forum::Post::NotifyMentionedUsers.(post.reload)
+
+    assert_equal (users.first(8) + users.last(7).first(2)).map(&:id).sort,
+      User::Notifications::ForumMentionNotification.pluck(:user_id).sort
+  end
+
+  test "an untrusted author's mentions notify nobody, but the thread's watchers still hear about the post" do
+    thread = create :forum_thread
+    create :user, handle: "alice"
+    watcher = create(:forum_thread_watch, thread:).user
+    author = create :user, roles: []
+    post = create(:forum_post, thread:, number: 2, user: author, content_markdown: "Hi @alice",
+      moderation_status: :unchecked_presume_unsafe)
+
+    Forum::Post::Notify.(post)
+    Forum::Post::NotifyMentionedUsers.(post)
+    Moderation::UpdateContentStatus.(post, :checked)
+
+    assert_equal [watcher], User::Notification.all.map(&:user)
+    assert_instance_of User::Notifications::ForumPostNotification, User::Notification.sole
   end
 end

@@ -46,7 +46,7 @@ class Forum::Thread::NotifyTest < ActiveSupport::TestCase
     thread = create(:forum_thread, category:)
     alice = create :user, handle: "alice"
     create(:forum_category_watch, category:, user: alice)
-    post = create(:forum_post, thread:, number: 1, content_markdown: "Hi @alice")
+    post = create(:forum_post, thread:, number: 1, user: create(:user, moderation_status: :approved), content_markdown: "Hi @alice")
 
     Forum::Post::Notify.(post)
     Forum::Thread::Notify.(thread)

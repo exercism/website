@@ -224,6 +224,13 @@ describe('ThreadGlance', () => {
     expect(screen.getByText('2 more replies')).toBeInTheDocument()
   })
 
+  it('names nobody as the starter when the server leaves the author out', () => {
+    renderGlance(thread({ author: null, postsCount: 1 }))
+
+    expect(screen.getByText('Thread started')).toBeInTheDocument()
+    expect(screen.queryByText(/Deleted user/)).not.toBeInTheDocument()
+  })
+
   it('only says who started a thread without replies', () => {
     renderGlance(thread({ postsCount: 1 }))
 

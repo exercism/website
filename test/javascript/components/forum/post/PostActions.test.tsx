@@ -49,9 +49,7 @@ jest.mock('@/components/forum/post/FlagButton', () => ({
 }))
 jest.mock('@/hooks/forum/use-viewer', () => ({ useViewer: jest.fn() }))
 jest.mock('@/components/forum/post/LikeButton', () => ({
-  LikeButton: ({ countOnly }: { countOnly?: boolean }) => (
-    <span data-testid="like" data-count-only={countOnly} />
-  ),
+  LikeButton: () => <span data-testid="like" />,
 }))
 jest.mock('@/components/forum/post/ReplyLink', () => ({
   ReplyLink: ({ children }: { children: React.ReactNode }) => (
@@ -439,6 +437,28 @@ describe('PostActions', () => {
     expect(
       screen.getByRole('button', { name: 'Delete post' })
     ).toBeInTheDocument()
+  })
+
+  it('has no Like on a post that others do not see yet', () => {
+    const held = {
+      ...post,
+      moderation: { state: 'awaiting_check' },
+    } as ForumPost
+    const { unmount } = render(
+      <PostActions post={held} thread={thread} viewerState={viewerState} />
+    )
+
+    expect(screen.queryByTestId('like')).not.toBeInTheDocument()
+    unmount()
+
+    const reported = {
+      ...post,
+      moderation: { state: 'reported' },
+    } as ForumPost
+    render(
+      <PostActions post={reported} thread={thread} viewerState={viewerState} />
+    )
+    expect(screen.getByTestId('like')).toBeInTheDocument()
   })
 
   it('has no delete button on posts the viewer can not delete', () => {

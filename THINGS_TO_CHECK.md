@@ -560,3 +560,8 @@ The forum's PRs are merged into this branch. Each one adds what needs checking b
 - Run `bin/rails forum:rerender_posts` and `bin/rails messages:rerender` so existing posts and messages show Exercism titles.
   Nothing fetches other sites' titles for existing posts and messages.
 - If a track, exercise or thread is renamed, posts keep the old title until they are rendered again.
+
+## Posts waiting for Jev stay out of sight
+
+- After `bin/rails forum:seed_dev`, as a plain member on `/forum/programming`, the row for "Check: Replies waiting for Jev" has no avatar for `check-waiting-for-jev` in its People column (`app/javascript/components/forum/threads/ThreadRow.tsx`, worked out by `Forum::Thread::UpdatePosters`).
+- Signed in as `check-waiting-for-jev` on `/forum/t/check-thread-waiting-for-jev/900032`, the timeline in "Thread at a glance" starts with "Thread started" and names nobody (`app/javascript/components/forum/thread/ThreadTimeline.tsx`), and the opening post has no Like heart (`app/javascript/components/forum/post/PostActions.tsx`).

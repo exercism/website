@@ -452,13 +452,15 @@ Deleting removes a post or thread for good, for everyone, moderators included, a
     State: `bin/forum-check-state <you> member`.
     `/forum/t/check-thread-waiting-for-jev/900032` is a 404, and the thread isn't in All threads, Programming's count or search.
     With `bin/forum-check-state <you> moderator`, it opens with "Only its author and the moderators can see this post until it has been checked."
-    In a private window, sign in as `check-waiting-for-jev`: it opens with "Only you and the moderators can see this post until it has been checked.", with no Like, Reply or Flag.
+    In a private window, sign in as `check-waiting-for-jev`: it opens with "Only you and the moderators can see this post until it has been checked.", with no Like heart, Reply or Flag.
+    The timeline in "Thread at a glance" starts with "Thread started", and names nobody.
 
 42. **Replies waiting for Jev.**
     State: `bin/forum-check-state <you> member`.
     Open `/forum/t/check-replies-waiting-for-jev/900033`.
     You see the opening post and the maturing author's reply (3), and the untrusted author's reply (2) is missing.
     The thread's row on `/forum/programming` says 1 reply, with the maturing author as the last poster, and the thread isn't unread.
+    The row's People column has no avatar for `check-waiting-for-jev`.
     With `bin/forum-check-state <you> moderator`, both replies show.
     In a private window, as `check-waiting-for-jev`, reply 2 shows with the note that only you and the moderators can see it.
 

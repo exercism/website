@@ -50,13 +50,6 @@ describe('LikeButton', () => {
     expect(screen.getByLabelText('2 likes')).toBeInTheDocument()
   })
 
-  it('shows the count without a button when countOnly', () => {
-    render(<LikeButton post={postBy('alice')} isLiked={false} countOnly />)
-
-    expect(screen.queryByRole('button')).not.toBeInTheDocument()
-    expect(screen.getByLabelText('2 likes')).toBeInTheDocument()
-  })
-
   it('likes the post at once, then shows the count from the server', async () => {
     mockLikePost.mockResolvedValue(7)
     render(<LikeButton post={postBy('alice')} isLiked={false} />)

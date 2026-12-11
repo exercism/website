@@ -1,6 +1,7 @@
 // namespace: components/forum/thread/ThreadTimeline.tsx
 export default {
   startedIt: '<strong>{{handle}}</strong> started it',
+  threadStarted: 'Thread started',
   replied: '<strong>{{handle}}</strong> replied',
   repliesFromPeople: '{{replies}} from {{people}}',
   replies_one: '{{formattedCount}} reply',

@@ -8,16 +8,14 @@ import { useAppTranslation } from '@/i18n/useAppTranslation'
 import { HeartIcon } from '../icons'
 import styles from './PostActions.module.css'
 
-// The server refuses likes on your own posts, and on every post in a deleted
-// thread (countOnly), so those show only the count. So do signed-out visitors.
+// The server refuses likes on your own posts, so those show only the count.
+// So do signed-out visitors.
 export function LikeButton({
   post,
   isLiked,
-  countOnly = false,
 }: {
   post: ForumPost
   isLiked: boolean
-  countOnly?: boolean
 }) {
   const { t } = useAppTranslation('components/forum/post/LikeButton.tsx')
   const viewer = useViewer()
@@ -42,7 +40,6 @@ export function LikeButton({
   }
 
   if (
-    countOnly ||
     !viewer ||
     post.author?.handle.toLowerCase() === viewer.handle.toLowerCase()
   ) {

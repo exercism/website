@@ -72,6 +72,22 @@ function Person({
   started: boolean
   at: string
 }) {
+  const { t } = useAppTranslation('components/forum/thread/ThreadTimeline.tsx')
+
+  // The server leaves out the starter while others see the opening post as
+  // being checked, so nobody is named, not even to the author.
+  if (started && !user) {
+    return (
+      <li>
+        <span className={styles.dot} aria-hidden="true" />
+        <span className={styles.text}>
+          {t('threadStarted')}
+          <RelativeTime iso={at} long />
+        </span>
+      </li>
+    )
+  }
+
   const { handle, avatarUrl } = userOrDeleted(user)
   return (
     <li>

@@ -11,6 +11,11 @@ import {
   type CodeBlockClasses,
 } from '@/utils/forum/code-blocks'
 import { addSpoilerSummaries } from '@/utils/forum/spoilers'
+import {
+  handleFootnoteClick,
+  highlightFootnoteInUrl,
+  type FootnoteClasses,
+} from '@/utils/forum/footnotes'
 import { localizeTimes } from '@/utils/forum/local-time'
 import { drawMath, type MathClasses } from '@/utils/forum/math'
 import { pageLocale } from '@/utils/page-locale'
@@ -56,6 +61,12 @@ export function MarkdownContent({ html, answerNumber }: MarkdownContentProps) {
     }
   }, [ref, html, answerNumber])
 
+  useEffect(() => {
+    if (ref.current) {
+      highlightFootnoteInUrl(ref.current, styles as FootnoteClasses)
+    }
+  }, [ref])
+
   const content = useMemo(
     () => addCodeHeads(addSpoilerSummaries(html), styles as CodeBlockClasses),
     [html]
@@ -64,6 +75,9 @@ export function MarkdownContent({ html, answerNumber }: MarkdownContentProps) {
   const handleClick = (event: MouseEvent) => {
     handleCodeCopyClick(event.target, styles as CodeBlockClasses)
     handleQuoteClick(event)
+    if (ref.current) {
+      handleFootnoteClick(event, ref.current, styles as FootnoteClasses)
+    }
   }
 
   return (

@@ -89,8 +89,9 @@
     }
 
     /* Footnotes, and the references that link to them. Only footnotes have
-       ids in a post (see Markdown::Parse). The site header is sticky, so a
-       jump stops below it. */
+       ids in a post (see Markdown::Parse). The site header is sticky on a
+       phone, so a jump from another page stops below it. A click on a
+       footnote link moves the page in utils/forum/footnotes.ts. */
     [id] {
         scroll-margin-top: 80px;
     }
@@ -100,14 +101,16 @@
         text-decoration: none;
     }
 
-    :target,
-    sup:has(> a:target) {
+    /* Highlights a footnote or its reference for a moment after a jump to it
+       (utils/forum/footnotes.ts). The browser doesn't update :target when
+       the page sets the hash itself, so this is a class. */
+    .footnoteJumped {
         border-radius: 4px;
-        background: color-mix(
-            in srgb,
-            var(--colorPurpleToBrightPurple) 15%,
-            transparent
-        );
+        animation: footnote-jumped 2.2s ease-out;
+
+        @media (prefers-reduced-motion: reduce) {
+            animation-timing-function: steps(1, jump-end);
+        }
     }
 
     section:has(> ol > li[id]) {
@@ -600,5 +603,20 @@
 
     :global(.katex-display) {
         padding-bottom: 2px;
+    }
+}
+
+@keyframes footnote-jumped {
+    0%,
+    45% {
+        background: color-mix(
+            in srgb,
+            var(--colorPurpleToBrightPurple) 25%,
+            transparent
+        );
+    }
+
+    100% {
+        background: transparent;
     }
 }

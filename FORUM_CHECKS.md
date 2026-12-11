@@ -128,7 +128,9 @@ Don't run the seeds against the import database, because the forum seed deletes 
    Open `/forum/t/check-markdown-formatting/900001`.
    The heading, bold, italic, inline code, link, nested list, numbered list, blockquote, table, emoji and footnote should all be styled.
    The footnote's number is small and raised, and the notes sit under a line at the bottom of the post, in smaller grey text.
-   The footnote's number should jump to its note, which is highlighted and not hidden under the site header, and the ↩ should jump back to the number.
+   Clicking the footnote's number highlights its note, and the ↩ highlights the number.
+   If the target is already on screen, the page doesn't move.
+   Otherwise the page scrolls just far enough to show it, not hidden under the site header or the reply dock.
    The ↩ is a plain arrow, not a large emoji.
    bob's reply has its own footnote, and its number jumps to bob's note, not the opening post's.
    The meetup time should show in your own time zone and language, not "15:00 UTC".

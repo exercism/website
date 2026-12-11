@@ -94,6 +94,7 @@ export function ReplyDock() {
       <section
         className={styles.dock}
         style={heightStyle}
+        data-reply-dock
         aria-label={target.edit ? t('editLabel') : t('replyLabel')}
       >
         <div

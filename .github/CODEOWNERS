@@ -1,6 +1,8 @@
 Gemfile*  @iHiD
 Rakefile  @iHiD
 config/   @iHiD
+# Listing a path with no owner lets copy and translation changes merge without a code owner's review.
+config/locales/
 db/       @iHiD
 docker/   @iHiD
 .github   @iHiD

@@ -273,8 +273,9 @@
     gap: 8px;
 }
 
-/* White buttons on the note, each with an icon: Approve turns green on
-   hover, and Delete and Disable user are red. */
+/* White buttons on the note: Approve is slate and turns green on hover, and
+   Delete and Disable user are red. On hover only the border changes colour,
+   and the background stays white. */
 .moderationButton {
     display: inline-flex;
     align-items: center;
@@ -301,13 +302,12 @@
     }
 }
 
+.approveButton {
+    color: var(--textColor5);
+}
+
 .approveButton:hover:not(:disabled) {
     border-color: var(--successColor);
-    background: color-mix(
-        in srgb,
-        var(--successColor) 8%,
-        var(--backgroundColorA)
-    );
     color: var(--successColor);
 }
 
@@ -316,11 +316,6 @@
 
     &:hover:not(:disabled) {
         border-color: var(--forum-red);
-        background: color-mix(
-            in srgb,
-            var(--forum-red) 8%,
-            var(--backgroundColorA)
-        );
     }
 }
 

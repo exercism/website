@@ -16,6 +16,8 @@ If part of the forum's new design has no functionality behind it yet, it is list
 - For iHiD: what should the author of a thread waiting for Jev see (check 41 in `FORUM_CHECKS.md`, signed in as `check-waiting-for-jev` on `/forum/t/check-thread-waiting-for-jev/900032`)? Nicole isn't sure, and noticed two things:
   - "Thread at a glance" says "Deleted user started it". The server leaves out a thread's author while its opening post is being checked, and the timeline falls back to the deleted-user name, which tells the author they've been deleted. Should the author and the moderators see the real name (a server change), or should the line leave out who started it?
   - The post shows an empty heart, though the check expects no Like. Nobody else can see the post, so it can't be liked. Should the heart go?
+- For iHiD: a thread row's People column names the authors of replies the reader can't see. On `/forum/programming`, as a plain member, the row for "Check: Replies waiting for Jev" shows a third avatar whose tooltip says `check-waiting-for-jev`, though that reply is hidden until Jev checks it (check 42 in `FORUM_CHECKS.md`). It gives away that someone posted something waiting to be checked. The proposed fix is on the server: the list's People leaves out the authors of posts the reader can't see.
+- For iHiD: should the header row of a thread list (Thread, People, Replies, Views, Activity) stick to the top of the window as you scroll, so the numbers on the right keep their labels? On a long list the header scrolls away, and the columns of bare numbers are hard to tell apart (`threads/ThreadList.tsx`, on `/forum`).
 
 ## Where things are
 

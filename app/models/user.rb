@@ -35,7 +35,7 @@ class User < ApplicationRecord
   has_one :bootcamp_data, dependent: :destroy, class_name: "User::BootcampData"
   has_one :profile, dependent: :destroy
   has_one :preferences, dependent: :destroy
-  has_one :communication_preferences, dependent: :destroy
+  has_one :communication_preferences, dependent: :destroy, inverse_of: :user
 
   has_many :course_enrollments, dependent: :nullify
 

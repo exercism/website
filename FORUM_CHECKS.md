@@ -143,7 +143,7 @@ Don't run the seeds against the import database, because the forum seed deletes 
    Each block has a bar with its language (none for the plain one) and a Copy button that copies the code.
    The colours should be the forum's own.
    The long bash line should scroll inside its block on a phone, without the page scrolling sideways.
-   dem4ron's block of 120 lines stops at 80% of the window's height and scrolls up and down inside itself, with its bar and Copy button staying at the top.
+   dem4ron's block of 120 lines stops at 70% of the window's height and scrolls up and down inside itself, with its bar and Copy button staying at the top.
    The short blocks keep their natural height.
 
 4. **Spoilers.**
@@ -674,7 +674,7 @@ Your Messages count in the profile menu includes any other unread conversations 
     The first message shows bold, a link, a list and a highlighted code block, and the second shows the map image.
     The third says "Edited".
     The sixth draws its math with KaTeX, shows the cat as a link, and its HTML link has no button style or colour.
-    The last has a code block of 120 lines that stops at 80% of the window's height and scrolls inside itself.
+    The last has a code block of 120 lines that stops at 70% of the window's height and scrolls inside itself.
     Your own two messages have Edit and Delete, and the others' don't.
     Edit one.
     Delete the other: it asks in a dialog, not a browser prompt.
@@ -753,7 +753,7 @@ These need the optional import database from the setup, signed in as iHiD.
 
 82. **Real threads.**
     Open a long imported thread, such as http://local.exercism.io:3020/forum/t/107252.
-    Its pages load quickly, its long code block stops at 80% of the window's height, and the avatars show.
+    Its pages load quickly, its long code block stops at 70% of the window's height, and the avatars show.
 
 83. **Flair and reputation.**
     Open an imported thread with posts by people with several flairs, one flair and none.

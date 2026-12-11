@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react'
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import toast from 'react-hot-toast'
 import { Annotation, EditorState, Prec } from '@codemirror/state'
 import {
@@ -23,6 +23,14 @@ import { refusalMessage } from '@/utils/forum/errors'
 import { reportError } from '@/utils/forum/report-error'
 import type { ForumUser } from '@/components/forum/types'
 import { useAppTranslation } from '@/i18n/useAppTranslation'
+import { useForumTracks } from '@/hooks/forum/use-forum-tracks'
+import {
+  emojiSuggestions,
+  findEmojiQuery,
+  shortcodeInsert,
+  type EmojiQuery,
+  type EmojiSuggestion,
+} from '@/utils/forum/emoji'
 import {
   completeMention,
   findDetailsBlock,
@@ -39,6 +47,7 @@ import {
   type MentionQuery,
 } from '@/utils/forum/markdown-editing'
 import { DatePicker } from './DatePicker'
+import { EmojiMenu } from './EmojiMenu'
 import { MentionMenu } from './MentionMenu'
 import { EditorBox, type EditorPreview } from './EditorBox'
 import { EditorToolbar, type Format } from './EditorToolbar'
@@ -100,7 +109,8 @@ const fromProps = Annotation.define<boolean>()
 /**
  * The composer's markdown editor: CodeMirror, with markdown highlighting,
  * undo and redo, a formatting toolbar whose buttons turn formats on and off,
- * image upload (paste, drop or the image button) and @-mention autocomplete.
+ * image upload (paste, drop or the image button), and autocomplete for
+ * @-mentions and for :emoji: and :lang-<track>: shortcodes.
  * It is its own chunk, loaded by MarkdownEditor when a composer first opens.
  */
 export default function CodeMirrorEditor({
@@ -124,7 +134,15 @@ export default function CodeMirrorEditor({
   const [mention, setMention] = useState<MentionQuery | null>(null)
   const [mentionUsers, setMentionUsers] = useState<ForumUser[]>([])
   const [activeMention, setActiveMention] = useState(0)
-  const [mentionPosition, setMentionPosition] = useState({ top: 0, left: 0 })
+  const [emoji, setEmoji] = useState<EmojiQuery | null>(null)
+  const [activeEmoji, setActiveEmoji] = useState(0)
+  // Where the open menu sits: under the "@" or the ":".
+  const [menuPosition, setMenuPosition] = useState({ top: 0, left: 0 })
+  const tracks = useForumTracks()
+  const emojiFound = useMemo(
+    () => (emoji ? emojiSuggestions(emoji.query, tracks ?? []) : []),
+    [emoji, tracks]
+  )
   // Where the date goes. The picker takes the focus, so the editor's
   // selection is kept from when it opened.
   const [dateSelection, setDateSelection] = useState<{
@@ -140,8 +158,20 @@ export default function CodeMirrorEditor({
     mention,
     mentionUsers,
     activeMention,
+    emoji,
+    emojiFound,
+    activeEmoji,
   })
-  latest.current = { onChange, onSubmit, mention, mentionUsers, activeMention }
+  latest.current = {
+    onChange,
+    onSubmit,
+    mention,
+    mentionUsers,
+    activeMention,
+    emoji,
+    emojiFound,
+    activeEmoji,
+  }
 
   const applyResult = useCallback((result: EditResult) => {
     const view = viewRef.current
@@ -193,12 +223,58 @@ export default function CodeMirrorEditor({
     [applyResult]
   )
 
+  const chooseEmoji = useCallback(
+    (suggestion: EmojiSuggestion) => {
+      const view = viewRef.current
+      const current = latest.current.emoji
+      if (!view || !current) {
+        return
+      }
+      applyResult(
+        insertAt(
+          view.state.doc.toString(),
+          current.start,
+          view.state.selection.main.head,
+          shortcodeInsert(suggestion)
+        )
+      )
+      setEmoji(null)
+    },
+    [applyResult]
+  )
+
+  // Arrow keys, Enter, Tab and Escape drive the emoji menu while it shows.
+  const handleEmojiKey = useCallback(
+    (event: KeyboardEvent): boolean => {
+      const { emoji, emojiFound, activeEmoji } = latest.current
+      if (!emoji || emojiFound.length === 0) {
+        return false
+      }
+      if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+        const step = event.key === 'ArrowDown' ? 1 : -1
+        setActiveEmoji(
+          (index) => (index + step + emojiFound.length) % emojiFound.length
+        )
+      } else if (event.key === 'Enter' || event.key === 'Tab') {
+        chooseEmoji(emojiFound[Math.min(activeEmoji, emojiFound.length - 1)])
+      } else if (event.key === 'Escape') {
+        event.stopPropagation()
+        setEmoji(null)
+      } else {
+        return false
+      }
+      event.preventDefault()
+      return true
+    },
+    [chooseEmoji]
+  )
+
   // Arrow keys, Enter, Tab and Escape drive the mention menu while it shows.
   const handleMentionKey = useCallback(
     (event: KeyboardEvent): boolean => {
       const { mention, mentionUsers, activeMention } = latest.current
       if (!mention || mentionUsers.length === 0) {
-        return false
+        return handleEmojiKey(event)
       }
       if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
         const step = event.key === 'ArrowDown' ? 1 : -1
@@ -216,7 +292,7 @@ export default function CodeMirrorEditor({
       event.preventDefault()
       return true
     },
-    [chooseMention]
+    [chooseMention, handleEmojiKey]
   )
 
   const uploadFiles = useCallback(
@@ -293,7 +369,10 @@ export default function CodeMirrorEditor({
               drop: (event) =>
                 uploadFiles([...(event.dataTransfer?.files ?? [])]) &&
                 (event.preventDefault(), true),
-              blur: () => setMention(null),
+              blur: () => {
+                setMention(null)
+                setEmoji(null)
+              },
             })
           ),
           Prec.high(
@@ -335,6 +414,7 @@ export default function CodeMirrorEditor({
                 current.join() === formats.join() ? current : formats
               )
               updateMention(update.view)
+              updateEmoji(update.view)
             }
           }),
         ],
@@ -392,6 +472,9 @@ export default function CodeMirrorEditor({
     }
   }, [mention])
 
+  // A new query's first match is the one Enter picks.
+  useEffect(() => setActiveEmoji(0), [emoji])
+
   // Finds the @handle being typed, and places the menu under its "@".
   const updateMention = (view: EditorView) => {
     const cursor = view.state.selection.main
@@ -403,12 +486,33 @@ export default function CodeMirrorEditor({
         ? current
         : found
     )
-    if (!found) {
-      return
+    if (found) {
+      placeMenu(view, found.start)
     }
+  }
+
+  // Finds the :shortcode being typed outside code, and places the menu under
+  // its ":".
+  const updateEmoji = (view: EditorView) => {
+    const cursor = view.state.selection.main
+    const found =
+      cursor.empty && !inCode(view.state, cursor.head)
+        ? findEmojiQuery(view.state.doc.toString(), cursor.head)
+        : null
+    setEmoji((current) =>
+      current?.start === found?.start && current?.query === found?.query
+        ? current
+        : found
+    )
+    if (found) {
+      placeMenu(view, found.start)
+    }
+  }
+
+  const placeMenu = (view: EditorView, start: number) => {
     view.requestMeasure({
       read: () => {
-        const coords = view.coordsAtPos(found.start)
+        const coords = view.coordsAtPos(start)
         const wrap = wrapRef.current?.getBoundingClientRect()
         return coords && wrap
           ? { top: coords.bottom - wrap.top + 4, left: coords.left - wrap.left }
@@ -416,7 +520,7 @@ export default function CodeMirrorEditor({
       },
       write: (position) => {
         if (position) {
-          setMentionPosition(position)
+          setMenuPosition(position)
         }
       },
     })
@@ -500,8 +604,16 @@ export default function CodeMirrorEditor({
           <MentionMenu
             users={mentionUsers}
             activeIndex={activeMention}
-            position={mentionPosition}
+            position={menuPosition}
             onChoose={chooseMention}
+          />
+        )}
+        {emoji && (
+          <EmojiMenu
+            suggestions={emojiFound}
+            activeIndex={activeEmoji}
+            position={menuPosition}
+            onChoose={chooseEmoji}
           />
         )}
       </div>
@@ -582,6 +694,24 @@ function enclosingNode(
   }
   return null
 }
+
+// Whether the cursor is in inline code or a code block, where a shortcode
+// stays as it is written.
+function inCode(state: EditorState, position: number): boolean {
+  for (
+    let node: ReturnType<ReturnType<typeof syntaxTree>['resolveInner']> | null =
+      syntaxTree(state).resolveInner(position, -1);
+    node;
+    node = node.parent
+  ) {
+    if (CODE_NODES.includes(node.name)) {
+      return true
+    }
+  }
+  return false
+}
+
+const CODE_NODES = ['InlineCode', 'FencedCode', 'CodeBlock']
 
 // The formats the cursor or selection is inside, for the toolbar to show.
 function activeFormats(state: EditorState): Format[] {

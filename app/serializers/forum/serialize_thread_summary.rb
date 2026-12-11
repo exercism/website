@@ -11,6 +11,7 @@ class Forum::SerializeThreadSummary
       id: thread.id,
       slug: thread.slug,
       title: thread.title,
+      title_html: thread.title_html,
       category: Forum::SerializeCategoryLabel.(thread.category).merge(
         is_track_specific: thread.category.track_specific?, is_locale_specific: thread.category.locale_specific?
       ),

@@ -1,0 +1,8 @@
+/* A track's icon sits in the line like an emoji. */
+.title :global(img.lang-icon) {
+    display: inline;
+    width: 1.1em;
+    height: 1.1em;
+    margin: 0 0.1em;
+    vertical-align: -0.15em;
+}

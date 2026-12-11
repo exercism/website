@@ -103,6 +103,14 @@ class Forum::Thread < ApplicationRecord
     self.locale = nil if category && !category.locale_specific?
   end
 
+  # Before save, as the Discourse import saves without validating.
+  before_save do
+    self.title_html = Markdown::ParseForumTitle.(title) if title_changed? || title_html.nil?
+  end
+
+  # The title for places that take only text, such as the page's <title>.
+  def title_text = Markdown::ParseForumTitle.(title, plain_text: true)
+
   def resolved? = resolution_post_id.present?
 
   # The users in the threads' rows, keyed by id, in one query: each thread's

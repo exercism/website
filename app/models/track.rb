@@ -70,6 +70,7 @@ class Track < ApplicationRecord
 
   after_save_commit do
     self.class.reset_num_active!
+    Markdown::RetrieveLanguageIcons.reset!
   end
 
   def to_param = slug

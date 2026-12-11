@@ -1,5 +1,6 @@
 import React from 'react'
 import type { ForumThread, ThreadViewerState } from '@/components/forum/types'
+import { ThreadTitle } from '../common/ThreadTitle'
 import { ThreadWatchToggle } from './ThreadWatchToggle'
 import styles from './ThreadHeader.module.css'
 
@@ -14,7 +15,9 @@ export function ThreadHeader({
   return (
     <header className={styles.header}>
       <div className={styles.titleRow}>
-        <h1 className={styles.title}>{thread.title}</h1>
+        <h1 className={styles.title}>
+          <ThreadTitle html={thread.titleHtml} />
+        </h1>
         <ThreadWatchToggle
           threadId={thread.id}
           isWatching={viewerState?.isWatching ?? false}

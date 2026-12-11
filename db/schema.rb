@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.2].define(version: 2026_12_11_153721) do
+ActiveRecord::Schema[7.2].define(version: 2026_12_11_160957) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "citext"
   enable_extension "plpgsql"
@@ -716,6 +716,7 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_11_153721) do
     t.boolean "visible", default: true, null: false
     t.integer "last_visible_post_number", default: 0, null: false
     t.string "locale"
+    t.text "title_html"
     t.index ["last_posted_at"], name: "index_forum_threads_awaiting_reputation", where: "(reputation_awarded = false)"
     t.index ["category", "last_posted_at"], name: "index_forum_threads_on_category_and_last_posted_at"
     t.index ["discourse_id"], name: "index_forum_threads_on_discourse_id", unique: true

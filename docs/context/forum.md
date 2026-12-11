@@ -442,9 +442,44 @@ The site has one markdown parser, `Markdown::Parse`. Forum posts and private mes
 - `Markdown::ParseForForum` renders forum posts. `Forum::Post` calls it whenever a post's markdown changes, and the composer's preview endpoint calls it too. `Forum::Post::Create` renders the post before it locks the thread, so the lock is held only briefly.
 - `Markdown::ParseForConversations` renders private messages. `Conversation::Message` calls it whenever a message's markdown changes, and the New conversation preview (`POST /api/v2/conversations/markdown/preview`, `API::Conversations::MarkdownController`) calls it too.
 
-Both parse with `strict: true`, which adds the strict scrub (`Markdown::Parse::StrictScrubber`) after the site's usual one, and never embeds videos, so a video link stays a link. Only code keeps a class (its `language-*`), and every `style`, `data-*` attribute and event handler goes, as do forms, iframes, scripts and style elements. Both commands add math (see "The composer") and show other sites' images as links (see "Images from other sites"). Only forum posts link @mentions (`Forum::Post::RenderMentions`). Links get `rel="nofollow"`. Post headings start at `<h2>` and message headings at `<h3>`, without ids. Mentoring and the rest of the site use plain `Markdown::Parse`.
+Both parse with `strict: true`, which adds the strict scrub (`Markdown::Parse::StrictScrubber`) after the site's usual one, and never embeds videos, so a video link stays a link. Only code keeps a class (its `language-*`), and every `style`, `data-*` attribute and event handler goes, as do forms, iframes, scripts and style elements. Both commands add math (see "The composer") and show other sites' images as links (see "Images from other sites"). Both show emoji and track shortcodes (see "Emoji and track shortcodes"). Only forum posts link @mentions (`Forum::Post::RenderMentions`). Links get `rel="nofollow"`. Post headings start at `<h2>` and message headings at `<h3>`, without ids. Mentoring and the rest of the site use plain `Markdown::Parse`.
 
 When the rendering rules change, `bin/rails forum:rerender_posts` and `bin/rails messages:rerender` render every post's and message's stored HTML again. Neither changes `updated_at`.
+
+## Emoji and track shortcodes
+
+Posts, messages and thread titles can hold Discourse-style shortcodes.
+An emoji shortcode such as `:rocket:`, `:slight_smile:` or `:+1:` shows as the emoji.
+A track shortcode, `:lang-<track slug>:` such as `:lang-ruby:`, shows as the track's icon (`Track#icon_url`) at the size of the text, with the track's title as its alt text and tooltip.
+Every active track has one.
+Only known shortcodes change, so `:not_an_emoji:`, `:lang-nope:` and `Foo::x::Bar` stay as written.
+A shortcode must start the text or follow a space or a character other than a letter, digit or colon, and shortcodes written together (`:tada::rocket:`) all change.
+Discourse wrote a skin tone after the name (`:wave:t3:`), and that works too.
+The stored markdown and the stored title keep the shortcodes, so changing the table changes what old posts show once they are rendered again.
+
+`config/emoji.json` maps each shortcode name to its emoji.
+It was generated once from GitHub's gemoji (`db/emoji.json`, MIT licence, kept in the file's `licence` key), with the names Discourse uses that gemoji lacks, such as `slight_smile` and `nerd`.
+Ruby (`Markdown::ReplaceShortcodes`) and the composer's autocomplete (`utils/forum/emoji.ts`) both read it.
+`Markdown::RetrieveLanguageIcons` gives each active track's title and icon by slug from `Rails.cache`, so rendering doesn't query the tracks.
+Saving a track clears it, and it expires after an hour so that a newly drawn icon replaces the fallback.
+
+`Markdown::RenderShortcodes` changes the shortcodes in a post's or message's HTML, as the last step before math goes back in.
+It leaves code spans, code blocks and attributes alone, so a link's address keeps its shortcode.
+It runs after the strict scrub and after `Markdown::LinkRemoteImages`, so the track icons keep their `lang-icon` class and stay images.
+
+A thread's title is plain text, not markdown.
+`Markdown::ParseForumTitle` escapes it and changes its shortcodes, and `Forum::Thread` stores the result in `title_html` whenever the title changes, including in the Discourse import.
+Lists, the thread's heading, search results and the Move posts search show `titleHtml` through `components/forum/common/ThreadTitle.tsx`.
+Places that only take text, such as the page's `<title>`, the breadcrumbs' structured data and moderation notes, use `Forum::Thread#title_text`.
+It has the emoji and drops track shortcodes, with any doubled spaces tidied.
+The slug comes from the title as written, so `:rocket:` gives `rocket` in the slug.
+
+In the composer, typing `:` and two characters outside code (such as `:ro`) opens `EmojiMenu` below the `:`, with up to eight emoji and tracks that match.
+Names that start with what was typed come first, an exact match before the others, then tracks by slug, then names with a later word that matches.
+Typing `:lang` offers only tracks.
+Arrow keys, Enter, Tab and Escape work as in the mention menu, and so does the mouse.
+Choosing one inserts its shortcode and a space (`:rocket: `), as choosing a mention inserts the handle, and the preview shows the emoji.
+The composer gets the tracks from `useForumTracks`, as the track pickers do.
 
 ## Footnotes
 

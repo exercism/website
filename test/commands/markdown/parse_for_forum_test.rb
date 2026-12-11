@@ -179,4 +179,22 @@ class Markdown::ParseForForumTest < ActiveSupport::TestCase
 
     assert_operator time, :<, 2
   end
+
+  test "turns shortcodes into emoji and track icons outside code" do
+    track = create :track, slug: "ruby", title: "Ruby"
+
+    html = Markdown::ParseForForum.("Ship it :rocket: in :lang-ruby: and `:rocket:`\n\n```\n:tada:\n```")
+
+    assert_includes html, "Ship it 🚀 in "
+    assert_includes html, %(<img src="#{track.icon_url}" alt="Ruby" title="Ruby" class="lang-icon">)
+    assert_includes html, "<code>:rocket:</code>"
+    assert_includes html, ":tada:"
+  end
+
+  test "leaves shortcodes in links' addresses alone" do
+    html = Markdown::ParseForForum.("[go :rocket:](https://example.com/:rocket:)")
+
+    assert_includes html, %(href="https://example.com/:rocket:")
+    assert_includes html, "go 🚀"
+  end
 end

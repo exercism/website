@@ -459,12 +459,10 @@ The forum's PRs are merged into this branch. Each one adds what needs checking b
 
 - This changes tests only, so there is nothing to try in a browser.
 
-## The import sends nothing, and brings "watching first post" across as a category watch
+## The import sends no forum or message emails, and brings "watching first post" across as a category watch
 
 - Before the real run, run a trial import with Sidekiq running and mail going to a catcher, then let the queues empty.
-  No email should arrive, and `User::Notification.count` in a console should be the same as before the import.
-- After the trial import, sign in as someone who helped on Discourse and open the reputation dropdown (`components/dropdowns/Reputation.tsx`).
-  The imported forum help tokens are listed without the unseen marker, and the header shows no new badge to reveal (`app/helpers/view_components/site_header.rb`), even for someone who got the Contributor badge from the import.
+  The only emails should be badge ones (someone helped on Discourse getting the Contributor badge), and `User::Notification.where.not(type: %w[User::Notifications::AcquiredBadgeNotification User::Notifications::AddedToContributorsPageNotification])` in a console should have the same count as before the import.
 - Pick someone who had a category on "Watching First Post" on Discourse, and check that the category's page shows it as watched for them (`components/forum/threads/CategoryWatchToggle.tsx`).
 
 ## Switches to open the forum and messages

@@ -4,9 +4,6 @@
 # imported thread, so it links to the thread's page here, and it was earned
 # on the day of the thread's last post.
 #
-# Nobody is told: the tokens arrive already seen, and a Contributor badge they
-# earn is awarded without a notification or an email.
-#
 # It can run again at any time: someone already holding a token for a thread
 # keeps it as it is. A person whose Discourse username isn't found, or who
 # became the ghost or system user, gets nothing and is counted in the report.
@@ -45,8 +42,7 @@ class Forum::DiscourseImport::ImportReputation
   def award!(thread, user, level)
     return count(:reputation_people_not_found) if user.nil? || user.ghost? || user.system?
 
-    token = User::ReputationToken::Create.(user, :forum_help, thread:, level:, earned_on: thread.last_posted_at.to_date,
-      notify: false)
+    token = User::ReputationToken::Create.(user, :forum_help, thread:, level:, earned_on: thread.last_posted_at.to_date)
     count(token.previously_new_record? ? :reputation_tokens_created : :reputation_tokens_existing)
   end
 

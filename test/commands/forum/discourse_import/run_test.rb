@@ -694,7 +694,7 @@ class Forum::DiscourseImport::RunTest < ActiveSupport::TestCase
     scores&.unlink
   end
 
-  test "sends no email and creates no notification, even once the jobs it queued have run" do
+  test "sends no forum or message notifications or emails, even once the jobs it queued have run" do
     insert_discourse!(:users, id: 1, username: "Alice", username_lower: "alice")
     insert_discourse!(:users, id: 2, username: "Bob", username_lower: "bob")
     insert_discourse!(:uploads, id: 5, user_id: 2, original_filename: "screenshot.png", sha1: DISCOURSE_UPLOAD_SHA1, # rubocop:disable Naming/VariableNumber
@@ -715,23 +715,25 @@ class Forum::DiscourseImport::RunTest < ActiveSupport::TestCase
     # Creating the test's users queued their confirmation emails.
     clear_enqueued_jobs
 
-    assert_no_emails do
-      run!(reputation_scores_path: scores.path)
-      # A second run removes the thread whose topic is gone.
-      ActiveRecord::Base.connection.execute("DELETE FROM #{DISCOURSE_SCHEMA}.posts WHERE topic_id = 2")
-      ActiveRecord::Base.connection.execute("DELETE FROM #{DISCOURSE_SCHEMA}.topics WHERE id = 2")
-      run!(force: true, reputation_scores_path: scores.path)
-      perform_enqueued_jobs_until_empty
-    end
+    emails_before = ActionMailer::Base.deliveries.size
+    run!(reputation_scores_path: scores.path)
+    # A second run removes the thread whose topic is gone.
+    ActiveRecord::Base.connection.execute("DELETE FROM #{DISCOURSE_SCHEMA}.posts WHERE topic_id = 2")
+    ActiveRecord::Base.connection.execute("DELETE FROM #{DISCOURSE_SCHEMA}.topics WHERE id = 2")
+    run!(force: true, reputation_scores_path: scores.path)
+    perform_enqueued_jobs_until_empty
 
     refute Forum::Thread.exists?(2)
     assert_equal 2, User::ReputationToken.count
-    assert_empty User::Notification.all
-    assert User::ReputationToken.all.all?(&:seen?)
-    contributor = Badge.find_by_slug!(:contributor) # rubocop:disable Rails/DynamicFindBy
-    assert_equal [true, true], User::AcquiredBadge.where(badge: contributor, user: [@alice, @bob]).pluck(:revealed)
+    assert_only_badge_notifications_and_emails(emails_before)
   ensure
     scores&.unlink
+  end
+
+  def assert_only_badge_notifications_and_emails(emails_before)
+    badge_types = %w[User::Notifications::AcquiredBadgeNotification User::Notifications::AddedToContributorsPageNotification]
+    assert_empty User::Notification.where.not(type: badge_types)
+    assert_operator ActionMailer::Base.deliveries.size - emails_before, :<=, User::Notification.count
   end
 
   test "gives no token twice when it runs again" do

@@ -92,20 +92,6 @@ class User::AcquiredBadge::CreateTest < ActiveSupport::TestCase
     User::AcquiredBadge::Create.(user, :contributor, send_email: false)
   end
 
-  test "with notify: false, the badge comes revealed, with no notification, email or job" do
-    user = create :user
-    force_award!(user)
-    create :contributor_badge
-    User::Notification::Create.expects(:call).never
-    User::Notification::CreateEmailOnly.expects(:call).never
-    clear_enqueued_jobs
-
-    badge = User::AcquiredBadge::Create.(user, :contributor, notify: false)
-
-    assert badge.revealed?
-    assert_no_enqueued_jobs
-  end
-
   test "resets user cache" do
     user = create :user
     create :contributor_badge

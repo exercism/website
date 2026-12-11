@@ -79,6 +79,8 @@ class Forum::ResetUserTest < ActiveSupport::TestCase
     @others_first_post = @others_thread.first_post
     @reply_in_others_thread = Forum::Post::Create.(@others_thread, @user, "The user's reply")
     Forum::Post::Create.(@others_thread, @other, "The last post")
+    # Jev has checked the posts, so the People columns name their authors.
+    Forum::Post.find_each { |post| Moderation::UpdateContentStatus.(post, :checked) }
 
     # Likes by the user, and one by someone else.
     Forum::Post::Like.(@others_reply, @user)

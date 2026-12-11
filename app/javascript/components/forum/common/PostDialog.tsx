@@ -27,6 +27,9 @@ interface PostDialogProps {
   onClose: () => void
   // Whether it shows the post's first lines. The flag dialog doesn't.
   showPost?: boolean
+  // The small line above the title, such as the handle of a user, for a
+  // dialog that isn't about a post.
+  eyebrow?: string
 }
 
 // The site's confirmation dialog, in the forum's style: about one post, for
@@ -47,6 +50,7 @@ export function PostDialog({
   cancelLabel,
   onClose,
   showPost = true,
+  eyebrow,
 }: PostDialogProps) {
   const { t } = useAppTranslation('components/forum/common/PostDialog.tsx')
   const shown =
@@ -66,9 +70,9 @@ export function PostDialog({
       <header className={styles.header}>
         <span className={`${styles.icon} ${styles[tone]}`}>{icon}</span>
         <div className={styles.titles}>
-          {post && (
+          {(post || eyebrow) && (
             <p className={styles.eyebrow}>
-              {t('postInThread', { number: post.number })}
+              {post ? t('postInThread', { number: post.number }) : eyebrow}
             </p>
           )}
           <h3 id="post-dialog-title" className={styles.title}>

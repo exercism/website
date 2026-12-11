@@ -8,7 +8,7 @@ class Forum::Thread::CountUnseenTest < ActiveSupport::TestCase
     create :forum_thread
     unread = create(:forum_thread, category:)
     2.times { create :forum_post, thread: unread }
-    create :forum_thread_reading, user:, thread: unread, last_read_post_number: 1
+    create :forum_thread_reading, :watched, user:, thread: unread, last_read_post_number: 1
 
     assert_equal({ "unread" => 1, "new" => 2 }, Forum::Thread::CountUnseen.(user))
     assert_equal({ "unread" => 1, "new" => 1 }, Forum::Thread::CountUnseen.(user, category:))

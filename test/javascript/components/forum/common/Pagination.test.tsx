@@ -19,11 +19,16 @@ describe('pagesToShow', () => {
   })
 
   test('collapses long gaps to an ellipsis', () => {
-    expect(pagesToShow(6, 12)).toEqual([1, null, 5, 6, 7, null, 12])
+    expect(pagesToShow(8, 20)).toEqual([1, null, 6, 7, 8, 9, 10, null, 20])
   })
 
   test('shows a single missing page in place of an ellipsis', () => {
-    expect(pagesToShow(4, 12)).toEqual([1, 2, 3, 4, 5, null, 12])
+    expect(pagesToShow(5, 20)).toEqual([1, 2, 3, 4, 5, 6, 7, null, 20])
+  })
+
+  test('numbers five pages in a row at either end', () => {
+    expect(pagesToShow(1, 217)).toEqual([1, 2, 3, 4, 5, null, 217])
+    expect(pagesToShow(217, 217)).toEqual([1, null, 213, 214, 215, 216, 217])
   })
 })
 

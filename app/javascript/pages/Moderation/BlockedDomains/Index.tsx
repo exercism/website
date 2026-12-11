@@ -113,9 +113,8 @@ function BlockedDomainsTable({
                   disabled={isRunning}
                   onClick={() =>
                     setConfirmation({
-                      title: t('unblock.title', {
-                        domain: blockedDomain.domain,
-                      }),
+                      eyebrow: blockedDomain.domain,
+                      title: t('unblock.title'),
                       description: t('unblock.description'),
                       confirmLabel: t('unblock.confirm'),
                       tone: 'red',

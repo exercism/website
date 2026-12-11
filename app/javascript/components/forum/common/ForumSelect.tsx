@@ -56,6 +56,9 @@ export function ForumSelect<V>({
         value={selected}
         setValue={(choice) => onChange(choice.value)}
         disabled={disabled}
+        // On a phone, a list left open would hang over the page as it
+        // scrolls, so scrolling closes it.
+        closeOnScroll
         SelectedComponent={Selected}
         OptionComponent={Option}
       />

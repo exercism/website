@@ -14,7 +14,7 @@ import theme from './ForumTheme.module.css'
 
 // The icons are in the same green and red as the rest of the forum.
 const TOAST_OPTIONS = {
-  duration: 4000,
+  duration: 3000,
   className: styles.toast,
   success: {
     className: `${styles.toast} ${styles.toastSuccess}`,

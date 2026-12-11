@@ -25,8 +25,8 @@ class Forum::DiscourseImport::ImportTopicUsersTest < ActiveSupport::TestCase
   end
 
   test "imports reading positions, cut back to the thread's last_post_number" do
-    insert_discourse!(:topic_users, user_id: 1, topic_id: 1, last_read_post_number: 3)
-    insert_discourse!(:topic_users, user_id: 2, topic_id: 1, last_read_post_number: 1)
+    insert_discourse!(:topic_users, user_id: 1, topic_id: 1, last_read_post_number: 3, notification_level: 3)
+    insert_discourse!(:topic_users, user_id: 2, topic_id: 1, last_read_post_number: 1, notification_level: 3)
 
     stats = run!
 
@@ -51,7 +51,7 @@ class Forum::DiscourseImport::ImportTopicUsersTest < ActiveSupport::TestCase
   end
 
   test "shows a post written after the import as unread to someone who read to the end on Discourse" do
-    insert_discourse!(:topic_users, user_id: 1, topic_id: 1, last_read_post_number: 3)
+    insert_discourse!(:topic_users, user_id: 1, topic_id: 1, last_read_post_number: 3, notification_level: 3)
     run!
 
     thread = Forum::Thread.find(1)

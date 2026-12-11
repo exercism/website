@@ -3,13 +3,13 @@ export default {
   // For example: "Posted 3 Dec 2026, flagged 2 days ago"
   postedAndFlagged: 'Posted <posted/>, flagged <flagged/>',
   whyItWasFlagged: 'Why it was flagged',
-  approve: 'Approve Post',
-  reject: 'Reject Post',
+  approve: 'Approve post',
+  reject: 'Reject post',
   rejectTitle: 'Reject this post?',
   cancel: 'Cancel',
   disable: {
-    label: 'Disable User',
-    title: 'Disable {{handle}}?',
+    label: 'Disable user',
+    title: 'Disable this user?',
     description:
       "They won't be able to sign in, and everything they wrote will be hidden.",
   },

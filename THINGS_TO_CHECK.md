@@ -23,7 +23,7 @@ The forum's PRs are merged into this branch. Each one adds what needs checking b
 - Open some old threads at `/forum/t/<slug>/<id>`, using the same slug and id as on forum.exercism.org (`pages/Forum/Threads/Show.tsx`), including a long one with `/<post number>` on the end. Compare each with the original: the posts and their order, the authors, quotes (`utils/forum/post-quotes.ts`), `[details]` blocks, code blocks, emoji, images, the likes on each post (`components/forum/post/LikeButton.tsx`), the green resolution and its box (`components/forum/thread/AnswerBox.tsx`), the "Edited" history (`components/forum/post/PostRevisionsModal.tsx`), and the numbers in "Thread at a glance" (`components/forum/thread/ThreadGlance.tsx`).
 - Check that threads by people who have deleted their Exercism account show the ghost user, that a closed Discourse topic is closed here, and that deleted posts show as placeholders.
 - Search for a few phrases from old threads at `/forum/search` (`pages/Forum/Search/Index.tsx`) and with the quick search box (`components/forum/layout/QuickSearch.tsx`).
-- Sign in as someone who used the Discourse forum and open the Unread and New tabs at `/forum?filter=unread` and `/forum?filter=new` (`components/forum/threads/ThreadListTabs.tsx`). Unread should list the threads with posts after where you stopped reading on Discourse, and New should leave out the recent threads you read there. Check that a thread you watched on Discourse is in "Your threads" > Watching (`components/forum/threads/MineFilter.tsx`) with the switch on (`components/forum/thread/WatchToggle.tsx`), and that a thread you muted has it off.
+- Sign in as someone who used the Discourse forum and open the Unread and New tabs at `/forum?filter=unread` and `/forum?filter=new` (`components/forum/threads/ThreadListTabs.tsx`). Unread should list the threads you watched on Discourse with posts after where you stopped reading there (tracked topics aren't imported, so they aren't in Unread), and New should leave out the recent threads you read there. Check that a thread you watched on Discourse is in "Your threads" > Watching (`components/forum/threads/MineFilter.tsx`) with the switch on (`components/forum/thread/WatchToggle.tsx`), and that a thread you muted has it off.
 - As a moderator, check that unlisted and deleted Discourse topics show with the deleted notice, and that nothing from the staff or oss-management categories was imported. Check that every topic from Discourse's bootcamp categories is in the Bootcamp category (`/forum/bootcamp`), and that a user without `bootcamp_attendee` or `bootcamp_mentor` gets a 404 there. Check that the topics from the `i18n` categories are in Translation (`/forum/support/translation`).
 - Open https://forum.exercism.org/t/3024 and its imported thread side by side, and check that the poll in the first post (`pages/Forum/Threads/Show.tsx`) shows as a list of its options with their final votes and percentages, under "Poll from the old forum (closed)".
 - Open imported posts with images and check that each image shows (`pages/Forum/Threads/Show.tsx`). Check that `non_image_uploads` in the run's report is empty. If it isn't, Discourse holds uploads of other types, which came across as their names only.
@@ -561,9 +561,22 @@ The forum's PRs are merged into this branch. Each one adds what needs checking b
   Nothing fetches other sites' titles for existing posts and messages.
 - If a track, exercise or thread is renamed, posts keep the old title until they are rendered again.
 
+## Posts waiting for Jev stay out of sight
+
+- After `bin/rails forum:seed_dev`, as a plain member on `/forum/programming`, the row for "Check: Replies waiting for Jev" has no avatar for `check-waiting-for-jev` in its People column (`app/javascript/components/forum/threads/ThreadRow.tsx`, worked out by `Forum::Thread::UpdatePosters`).
+- Signed in as `check-waiting-for-jev` on `/forum/t/check-thread-waiting-for-jev/900032`, the timeline in "Thread at a glance" starts with "Thread started" and names nobody (`app/javascript/components/forum/thread/ThreadTimeline.tsx`), and the opening post has no Like heart (`app/javascript/components/forum/post/PostActions.tsx`).
+
 ## Pages paint with their styles on the first load
 
 - With Chrome's network throttled to "3G", load a conversation (`/messages/<id>`, `app/javascript/pages/Conversations/Show.tsx`), the messages list (`/messages`, `pages/Conversations/Index.tsx`), the forum (`/forum`, `pages/Forum/Threads/Index.tsx`) and a forum thread (`pages/Forum/Threads/Show.tsx`).
 - The first paint should be the styled page, with no huge black icon and no blank content area before it.
 - The page's own CSS and JavaScript now load from tags in the head (`inertia_page_asset_tags` in `app/helpers/inertia_helper.rb`, used by `app/views/layouts/inertia.html.haml`).
 - This only shows on a production build, because the Vite dev server adds each page's CSS from JavaScript.
+
+## Unread means watched
+
+- Open `/forum?filter=unread` (`pages/Forum/Threads/Index.tsx`): it should list only threads you watch, and the Unread tab's count (`components/forum/threads/ThreadListTabs.tsx`) and each category card's count (`components/forum/threads/CategoryCard.tsx`) should match it.
+- Find a thread you opened but don't watch, with posts after the one you read.
+  Its row (`components/forum/threads/ThreadRow.tsx`) should have no unread number (`components/forum/threads/ThreadStateMarker.tsx`), and clicking it should still open it at the first post you haven't read.
+- Watch it with the eye button on the thread page (`components/forum/thread/ThreadWatchToggle.tsx`), go back to the list, and it should now be in Unread with its number.
+- As a moderator, no thread in Unread should open with nothing new to read, including imported threads whose last post on Discourse was a "closed this topic" note.

@@ -7,6 +7,8 @@ import deleteStyles from '../forum/post/DeletePostModal.module.css'
 // What a moderator is asked before an action, in the forum's dialog
 // (PostDialog). A red one is for actions that remove or block something.
 export type Confirmation = {
+  // Who or what it's about, such as a handle, above the title.
+  eyebrow?: string
   title: string
   description: string
   confirmLabel: string
@@ -29,6 +31,7 @@ export function ConfirmDialog({
       open={confirmation !== null}
       icon={isRed ? <TrashLinesIcon /> : <CheckIcon />}
       tone={confirmation?.tone ?? 'red'}
+      eyebrow={confirmation?.eyebrow}
       title={confirmation?.title ?? ''}
       description={confirmation?.description ?? ''}
       cancelLabel={t('cancel')}

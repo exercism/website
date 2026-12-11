@@ -276,15 +276,20 @@ table.c-admin-blocked-domains {
     @apply text-14 text-textColor6;
 }
 
-/* The moderation queues show one user or post at a time. */
+/* The moderation queues show one user or post at a time. The arrows sit on
+   the right, above the card's top corner, with the position before them. */
 .c-moderation-queue {
     max-width: 760px;
 
     & .stepper {
-        @apply flex items-center gap-12 mb-12;
+        @apply flex items-center justify-end gap-8 mb-12;
 
         & button {
-            @apply px-10;
+            @apply flex items-center justify-center;
+            width: 36px;
+            height: 36px;
+            padding: 0;
+            @apply rounded-8;
 
             & .c-icon {
                 height: 14px;
@@ -293,14 +298,16 @@ table.c-admin-blocked-domains {
         }
 
         & .position {
-            @apply text-15 text-textColor6 tabular-nums;
+            @apply text-14 text-textColor6 tabular-nums me-4;
+            order: -1;
         }
     }
 }
 
+/* As wide as the moderation queues' cards, so the text lines up with them. */
 .c-admin-content p.intro {
     @apply text-16 leading-150 text-textColor6 mb-24;
-    max-width: 680px;
+    max-width: 760px;
 }
 
 /* One user or post that waits for a moderator's decision. */
@@ -451,7 +458,7 @@ table.c-admin-blocked-domains {
     }
 
     & > footer {
-        @apply flex justify-end gap-12 px-24 py-16 mt-8;
+        @apply flex flex-wrap justify-end gap-8 px-24 py-16 mt-8;
         @apply border-t-1 border-borderColor7;
     }
 
@@ -459,5 +466,44 @@ table.c-admin-blocked-domains {
         & .stats {
             @apply grid-cols-2;
         }
+    }
+}
+
+/* A decision on a queued user or post, as on a forum post's moderation band:
+   a small white button. Approve is slate, and turns green on hover. Reject and
+   Disable user are red. On hover only the border changes colour. */
+.c-moderation-action {
+    @apply inline-flex items-center gap-6 rounded-8;
+    @apply border-1 border-borderColor6 bg-backgroundColorA;
+    @apply text-14 font-semibold text-textColor5;
+    height: 36px;
+    padding: 0 14px;
+    transition: border-color 0.15s ease-out, color 0.15s ease-out;
+
+    & svg {
+        width: 16px;
+        height: 16px;
+    }
+
+    &:disabled {
+        @apply opacity-60 cursor-not-allowed;
+    }
+
+    &.--approve:hover:not(:disabled) {
+        border-color: var(--successColor);
+        color: var(--successColor);
+    }
+
+    &.--danger {
+        @apply text-danger;
+    }
+
+    &.--danger:hover:not(:disabled) {
+        @apply border-danger;
+    }
+
+    &.--default:hover:not(:disabled) {
+        border-color: var(--colorPurpleToBrightPurple);
+        color: var(--colorPurpleToBrightPurple);
     }
 }

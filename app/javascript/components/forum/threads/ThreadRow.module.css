@@ -12,10 +12,6 @@
     padding: 14px 16px;
     transition: background-color 0.15s ease-out;
 
-    &:visited .title {
-        color: var(--textColor5);
-    }
-
     &:hover,
     &:focus-visible {
         background: var(--backgroundColorF);
@@ -67,6 +63,11 @@
     font-size: 16px;
     line-height: 1.25;
     color: var(--textColor1);
+}
+
+.title.read {
+    font-weight: 500;
+    color: var(--textColor6);
 }
 
 .pin {

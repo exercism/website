@@ -61,8 +61,18 @@
     }
 }
 
+/* As the composer's errors: red text on a light red box. */
 .problem {
-    margin-top: 8px;
+    margin-top: 12px;
+    padding: 8px 12px;
+    border-radius: 8px;
+    background: color-mix(in srgb, var(--forum-red) 9%, transparent);
     font-size: 14px;
+    line-height: 1.5;
     color: var(--forum-red);
+}
+
+/* Flag post, before the form is complete. */
+.incomplete {
+    opacity: 0.5;
 }

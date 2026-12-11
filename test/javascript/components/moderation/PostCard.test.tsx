@@ -118,7 +118,7 @@ test('has no link to the context when the post has none', () => {
 test('Approve sends the decision', () => {
   render(<PostCard post={post} />)
 
-  userEvent.click(screen.getByRole('button', { name: 'Approve Post' }))
+  userEvent.click(screen.getByRole('button', { name: 'Approve post' }))
 
   expect(mockRun).toHaveBeenCalledWith('/api/v2/moderation/items/3/approve')
 })
@@ -133,13 +133,13 @@ test('Reject says what rejecting will do, and sends it once confirmed', () => {
     />
   )
 
-  userEvent.click(screen.getByRole('button', { name: 'Reject Post' }))
+  userEvent.click(screen.getByRole('button', { name: 'Reject post' }))
 
   expect(mockRun).not.toHaveBeenCalled()
   expect(
     screen.getByText(/so the whole thread will be deleted/)
   ).toBeInTheDocument()
-  userEvent.click(screen.getAllByRole('button', { name: 'Reject Post' })[1])
+  userEvent.click(screen.getAllByRole('button', { name: 'Reject post' })[1])
 
   expect(mockRun).toHaveBeenCalledWith('/api/v2/moderation/items/3/reject')
 })
@@ -153,7 +153,7 @@ test.each([
   (rejectConsequence, wording) => {
     render(<PostCard post={{ ...post, rejectConsequence }} />)
 
-    userEvent.click(screen.getByRole('button', { name: 'Reject Post' }))
+    userEvent.click(screen.getByRole('button', { name: 'Reject post' }))
 
     expect(screen.getByText(wording)).toBeInTheDocument()
   }
@@ -162,10 +162,11 @@ test.each([
 test('Disable User asks first in a dialog', () => {
   render(<PostCard post={post} />)
 
-  userEvent.click(screen.getByRole('button', { name: 'Disable User' }))
+  userEvent.click(screen.getByRole('button', { name: 'Disable user' }))
   expect(mockRun).not.toHaveBeenCalled()
-  expect(screen.getByText('Disable bob?')).toBeInTheDocument()
-  userEvent.click(screen.getAllByRole('button', { name: 'Disable User' })[1])
+  expect(screen.getByText('Disable this user?')).toBeInTheDocument()
+  expect(screen.getByText('bob', { selector: 'p' })).toBeInTheDocument()
+  userEvent.click(screen.getAllByRole('button', { name: 'Disable user' })[1])
 
   expect(mockRun).toHaveBeenCalledWith('/api/v2/moderation/users/bob/disable')
 })

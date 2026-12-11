@@ -161,9 +161,8 @@ function DisableUserForm({ url }: { url: string }): JSX.Element {
         confirmation={
           confirming
             ? {
-                title: t('disableForm.confirmTitle', {
-                  handle: handle.trim(),
-                }),
+                eyebrow: handle.trim(),
+                title: t('disableForm.confirmTitle'),
                 description: t('disableForm.confirmDescription'),
                 confirmLabel: t('disableForm.submit'),
                 tone: 'red',
@@ -230,7 +229,8 @@ function DisabledUsersTable({
                   disabled={isRunning}
                   onClick={() =>
                     setConfirmation({
-                      title: t('enable.title', { handle: user.handle }),
+                      eyebrow: user.handle,
+                      title: t('enable.title'),
                       description: t('enable.description'),
                       confirmLabel: t('enable.label'),
                       tone: 'purple',

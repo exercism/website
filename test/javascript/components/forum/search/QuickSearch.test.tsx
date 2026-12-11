@@ -208,4 +208,16 @@ describe('QuickSearch', () => {
       expect(screen.queryByText(/Results for/)).toBeNull()
     })
   })
+
+  it("starts with the search page's search, and searches in place", () => {
+    const onSearch = jest.fn()
+    render(<QuickSearch initialQuery="@alice check" onSearch={onSearch} />)
+    expect(box()).toHaveValue('check')
+    expect(bubbles()).toEqual(['@alice'])
+
+    fireEvent.submit(screen.getByRole('search'))
+
+    expect(onSearch).toHaveBeenCalledWith('@alice check')
+    expect(screen.queryByText(/Results for:/)).toBeNull()
+  })
 })

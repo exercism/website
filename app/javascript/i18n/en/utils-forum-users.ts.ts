@@ -1,4 +1,4 @@
 // namespace: utils/forum/users.ts
 export default {
-  deletedUser: 'deleted user',
+  deletedUser: 'Deleted user',
 }

@@ -22,13 +22,13 @@ export default {
   // For example: "3 Dec 2026: Disabled by alice"
   historyEntry: '<date/>: {{description}} by {{actor}}',
   approve: {
-    label: 'Permanently Approve User',
-    title: 'Approve {{handle}}?',
+    label: 'Permanently approve user',
+    title: 'Approve this user?',
     description: "They won't be checked again.",
   },
   disable: {
-    label: 'Disable User',
-    title: 'Disable {{handle}}?',
+    label: 'Disable user',
+    title: 'Disable this user?',
     description:
       "They won't be able to sign in, and everything they wrote will be hidden.",
   },

@@ -15,7 +15,7 @@ export default {
     remove: 'Remove',
   },
   unblock: {
-    title: 'Stop blocking {{domain}}?',
+    title: 'Stop blocking this domain?',
     description:
       'Users with an email on this domain will be able to sign in and donate again.',
     confirm: 'Stop blocking',

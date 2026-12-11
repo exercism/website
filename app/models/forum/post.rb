@@ -199,18 +199,20 @@ class Forum::Post < ApplicationRecord
 
   # An author in purgatory or disabled holds back their threads, and their
   # replies stop keeping others' threads listed, so going into or out of either
-  # state changes the threads they started or replied to. A disabled author's
-  # posts show as deleted, so their threads' counts are worked out again, as
-  # when a post is deleted. Enabling them again brings the counts back.
+  # state changes the threads they started or replied to. Others don't see
+  # their posts as normal, so the threads' People columns leave them out. A
+  # disabled author's posts show as deleted, so their threads' counts are
+  # worked out again, as when a post is deleted, which does the People column
+  # too. Enabling them again brings the counts back.
   def self.moderation_author_status_changed!(user, from:)
     statuses = [from.to_s, user.moderation_status.to_s]
     return unless statuses.intersect?(%w[purgatory disabled])
 
     Forum::Thread::UpdateVisibilities.(Forum::Thread.started_or_replied_to_by(user))
-    return unless statuses.include?("disabled")
+    disabled = statuses.include?("disabled")
 
     Forum::Thread.where(id: where(user_id: user.id).select(:thread_id)).find_each do |thread|
-      Forum::Thread::UpdateCounts.defer(thread)
+      disabled ? Forum::Thread::UpdateCounts.defer(thread) : thread.update_posters_later
     end
   end
 

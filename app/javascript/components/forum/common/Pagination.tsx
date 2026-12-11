@@ -13,13 +13,16 @@ interface PaginationProps {
   only: string[]
 }
 
-// The pages to number: the first, the last, and the current one with its
-// neighbours. A gap of one page shows that page, and a longer gap shows "…".
+// The pages to number: the first, the last, and five in a row around the
+// current one, which move along at either end, so page 1 of 217 shows
+// 1 2 3 4 5 … 217. A gap of one page shows that page, and a longer gap
+// shows "…".
 export function pagesToShow(current: number, total: number): (number | null)[] {
-  const wanted = new Set([1, total, current - 1, current, current + 1])
-  const pages = [...wanted]
-    .filter((page) => page >= 1 && page <= total)
-    .sort((a, b) => a - b)
+  const start = Math.max(1, Math.min(current - AROUND, total - AROUND * 2))
+  const end = Math.min(total, start + AROUND * 2)
+  const wanted = new Set([1, total])
+  for (let page = start; page <= end; page++) wanted.add(page)
+  const pages = [...wanted].sort((a, b) => a - b)
   const shown: (number | null)[] = []
   pages.forEach((page, index) => {
     const previous = pages[index - 1]
@@ -32,6 +35,8 @@ export function pagesToShow(current: number, total: number): (number | null)[] {
   })
   return shown
 }
+
+const AROUND = 2
 
 // The site's own Pagination uses buttons. These are links, so that search
 // engines can follow them.

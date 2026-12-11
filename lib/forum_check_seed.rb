@@ -366,9 +366,14 @@ class ForumCheckSeed
   end
 
   def reading_threads!
-    thread!(900_016, "Unread posts", by: "bob", category: "programming",
-      body: "#{tester} has read up to post 3 of this thread.",
+    unread = thread!(900_016, "Unread posts", by: "bob", category: "programming",
+      body: "#{tester} watches this thread and has read up to post 3.",
       replies: (2..6).map { |n| [%w[alice dem4ron][n % 2], "This is post #{n}."] })
+    Forum::Thread::Watch.(unread, user(tester))
+
+    thread!(900_054, "Newer posts in a thread you don't watch", by: "bob", category: "programming",
+      body: "#{tester} has read up to post 2 of this thread, and doesn't watch it.",
+      replies: (2..4).map { |n| [%w[alice dem4ron][n % 2], "This is post #{n}."] })
 
     thread!(900_017, "New thread you haven't opened", by: "alice", category: "off-topic",
       body: "#{tester} has never opened this thread.")
@@ -556,9 +561,10 @@ class ForumCheckSeed
   # The tester has read every thread, apart from the ones about reading.
   def add_tester_readings!
     student = user(tester)
-    Forum::Thread.where.not(id: [900_016, 900_017]).find_each do |thread|
+    Forum::Thread.where.not(id: [900_016, 900_017, 900_054]).find_each do |thread|
       Forum::Thread::UpdateReading.(thread, student, thread.last_post_number)
     end
     Forum::Thread::UpdateReading.(Forum::Thread.find(900_016), student, 3)
+    Forum::Thread::UpdateReading.(Forum::Thread.find(900_054), student, 2)
   end
 end

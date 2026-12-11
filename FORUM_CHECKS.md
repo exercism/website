@@ -270,14 +270,17 @@ Don't run the seeds against the import database, because the forum seed deletes 
 
 ## Reading, watching and your own threads
 
-The seed marks every thread as read by you, apart from two.
+The seed marks every thread as read by you, apart from three.
 
 20. **Unread posts.**
     State: `bin/forum-check-state <you> member`.
     Open `/forum?filter=unread`.
-    It lists only "Check: Unread posts", marked "3 unread posts".
+    It lists only "Check: Unread posts", marked "3 unread posts", because only a thread you watch can be unread.
     Click it: the thread opens at post 4.
     Scroll to the end, go back to the list, and it has gone from Unread.
+    Open `/forum/programming` and find "Check: Newer posts in a thread you don't watch".
+    It has no unread marker and isn't in Unread, though it has posts you haven't read.
+    Click it: the thread opens at post 3, where you left off.
 
 21. **New thread.**
     State: `bin/forum-check-state <you> member`.
@@ -452,13 +455,15 @@ Deleting removes a post or thread for good, for everyone, moderators included, a
     State: `bin/forum-check-state <you> member`.
     `/forum/t/check-thread-waiting-for-jev/900032` is a 404, and the thread isn't in All threads, Programming's count or search.
     With `bin/forum-check-state <you> moderator`, it opens with "Only its author and the moderators can see this post until it has been checked."
-    In a private window, sign in as `check-waiting-for-jev`: it opens with "Only you and the moderators can see this post until it has been checked.", with no Like, Reply or Flag.
+    In a private window, sign in as `check-waiting-for-jev`: it opens with "Only you and the moderators can see this post until it has been checked.", with no Like heart, Reply or Flag.
+    The timeline in "Thread at a glance" starts with "Thread started", and names nobody.
 
 42. **Replies waiting for Jev.**
     State: `bin/forum-check-state <you> member`.
     Open `/forum/t/check-replies-waiting-for-jev/900033`.
     You see the opening post and the maturing author's reply (3), and the untrusted author's reply (2) is missing.
     The thread's row on `/forum/programming` says 1 reply, with the maturing author as the last poster, and the thread isn't unread.
+    The row's People column has no avatar for `check-waiting-for-jev`.
     With `bin/forum-check-state <you> moderator`, both replies show.
     In a private window, as `check-waiting-for-jev`, reply 2 shows with the note that only you and the moderators can see it.
 
@@ -771,6 +776,7 @@ These need the optional import database from the setup, signed in as iHiD.
 84. **Thread lists at volume.**
     Open `/forum`, `/forum/programming` and `/forum?order=top`.
     Each loads quickly, the People column shows avatars, and the Unread and New counts in the tabs match what each tab lists.
+    Open `/forum?filter=unread`: it lists only threads iHiD watches, and each one opens at a post he hasn't read.
 
 ## Emoji and track shortcodes
 

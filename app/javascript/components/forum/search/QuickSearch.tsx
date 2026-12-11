@@ -12,6 +12,7 @@ import { FilterFields } from './FilterFields'
 import { SearchBox, type Search } from './SearchBox'
 import { SearchModal } from './SearchModal'
 import type { SearchScope } from '@/hooks/forum/use-search-scope'
+import { CloseIcon } from '../icons'
 import styles from './QuickSearch.module.css'
 
 /**
@@ -23,15 +24,22 @@ import styles from './QuickSearch.module.css'
 export function QuickSearch({
   scope = null,
   id = 'forum-search',
+  initialQuery = '',
+  onSearch,
 }: {
   scope?: SearchScope | null
   // The box's id. The thread list has a second box on a phone.
   id?: string
+  // The search page starts the box with its search.
+  initialQuery?: string
+  // In place of showing the results in a modal, as the search page does.
+  onSearch?: (query: string) => void
 }) {
   const { t } = useAppTranslation('components/forum/search/QuickSearch.tsx')
-  const [text, setText] = useState('')
+  const initial = takeFilters(initialQuery, true)
+  const [text, setText] = useState(initial.text)
   // The filters that were typed or chosen.
-  const [filters, setFilters] = useState<string[]>([])
+  const [filters, setFilters] = useState<string[]>(initial.filters)
   const [removedCategory, setRemovedCategory] = useState<string | null>(null)
   // Another category takes the place of the one being read.
   const category =
@@ -48,6 +56,24 @@ export function QuickSearch({
   const root = useRef<HTMLFormElement>(null)
   const popover = useRef<HTMLDivElement>(null)
   const filtersButton = useRef<HTMLButtonElement>(null)
+
+  // A new search on the search page (Back and Forward, for example) fills the
+  // box again.
+  useEffect(() => {
+    const next = takeFilters(initialQuery, true)
+    setText(next.text)
+    setFilters(next.filters)
+  }, [initialQuery])
+
+  // The filters modal sends people to the search page with #filters if it
+  // can't load the filters, so they open there.
+  useEffect(() => {
+    if (onSearch && window.location.hash === '#filters') {
+      setShowFilters(true)
+    }
+    // Only when the page first loads.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
 
   useEffect(() => {
     if (!showFilters) {
@@ -93,7 +119,11 @@ export function QuickSearch({
     // A filter at the end of the text is finished too.
     changeQuery(query)
     setShowFilters(false)
-    setSearched(query)
+    if (onSearch) {
+      onSearch(query)
+    } else {
+      setSearched(query)
+    }
   }
 
   return (
@@ -134,6 +164,20 @@ export function QuickSearch({
             role="group"
             aria-label={t('filters')}
           >
+            <header className={styles.popoverHead}>
+              <h2 className={styles.popoverTitle}>{t('filters')}</h2>
+              <button
+                type="button"
+                className={styles.closeFilters}
+                aria-label={t('closeFilters')}
+                onClick={() => {
+                  setShowFilters(false)
+                  filtersButton.current?.focus()
+                }}
+              >
+                <CloseIcon />
+              </button>
+            </header>
             <div className={styles.fields}>
               <FilterFields value={query} onChange={changeQuery} />
             </div>

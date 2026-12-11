@@ -45,7 +45,16 @@ describe('FlagButton', () => {
     expect(reportPost).not.toHaveBeenCalled()
     // The dialog doesn't repeat the post.
     expect(screen.queryByText('Buy my book')).toBeNull()
-    expect(send()).toBeDisabled()
+    expect(send()).toHaveAttribute('aria-disabled', 'true')
+
+    // Sending it too early says what's missing, and sends nothing.
+    fireEvent.click(send())
+    expect(
+      screen.getByText(
+        "Tell us what's wrong with this post by selecting an option from the list above."
+      )
+    ).toBeInTheDocument()
+    expect(reportPost).not.toHaveBeenCalled()
 
     fireEvent.click(screen.getByLabelText('Spam or advertising'))
     fireEvent.change(screen.getByLabelText('More info (optional)'), {
@@ -67,13 +76,21 @@ describe('FlagButton', () => {
     render(<FlagButton post={post} isReported={false} />)
     fireEvent.click(flag())
     fireEvent.click(screen.getByLabelText('Something else'))
-    expect(send()).toBeDisabled()
+    expect(send()).toHaveAttribute('aria-disabled', 'true')
+    fireEvent.click(send())
+    expect(
+      screen.getByText("Tell the moderators what's wrong with it.")
+    ).toBeInTheDocument()
+    expect(reportPost).not.toHaveBeenCalled()
 
     fireEvent.change(screen.getByLabelText('More info'), {
       target: { value: 'It is a copy of my post' },
     })
 
-    expect(send()).toBeEnabled()
+    expect(send()).toHaveAttribute('aria-disabled', 'false')
+    expect(
+      screen.queryByText("Tell the moderators what's wrong with it.")
+    ).toBeNull()
   })
 
   it('keeps the modal open and says why when moderation refuses', async () => {

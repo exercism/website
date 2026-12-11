@@ -30,7 +30,7 @@ class User::Notification::Create
     begin
       notification.save!
       notification.tap do
-        User::Notification::Activate.defer(notification, wait: 5.seconds)
+        User::Notification::Activate.defer(notification, wait: User::Notification::Activate::DELAY)
 
         NotificationsChannel.broadcast_pending!(user, notification)
       end

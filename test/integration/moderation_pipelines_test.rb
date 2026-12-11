@@ -244,6 +244,25 @@ class ModerationPipelinesTest < ActionDispatch::IntegrationTest
     end
   end
 
+  test "an untrusted author's edit takes back the unread notification about the post until Jev passes it" do
+    post = create :mentor_discussion_post, author: untrusted_user, moderation_status: :checked
+    notification = create :mentor_replied_to_discussion_notification, params: { discussion_post: post }
+    User::Notification::Activate.(notification)
+    assert notification.reload.unread?
+
+    Mentor::DiscussionPost::Update.(post, "Edited text")
+
+    assert post.reload.moderation_unchecked_presume_unsafe?
+    assert notification.reload.pending?
+
+    jev_says jev_passed
+    perform_enqueued_jobs(only: ->(job) { job[:args].first == Moderation::CheckContent.name })
+    perform_notification_activations
+
+    assert post.reload.moderation_checked?
+    assert notification.reload.unread?
+  end
+
   # Moderator decisions
 
   test "approving a flagged post dismisses all its reports and counts them as dismissed for each reporter" do
@@ -279,6 +298,7 @@ class ModerationPipelinesTest < ActionDispatch::IntegrationTest
     assert notification.reload.pending?
 
     Moderation::UpdateContentStatus.(post, :approved, actor: create(:user, roles: [:moderator]))
+    perform_notification_activations
 
     assert notification.reload.unread?
   end
@@ -295,6 +315,7 @@ class ModerationPipelinesTest < ActionDispatch::IntegrationTest
     assert notification.reload.pending?
 
     Moderation::ApproveUser.(mentor, create(:user, roles: [:moderator]))
+    perform_notification_activations
 
     assert mentor.reload.moderation_approved?
     assert notification.reload.unread?

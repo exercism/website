@@ -19,6 +19,7 @@ class Moderation::UpdateContentStatus
       close_open_items!
     end
 
+    hold_notifications!
     release_notifications!
     notify_moderators!
   end
@@ -48,10 +49,16 @@ class Moderation::UpdateContentStatus
     record.moderation_items.undecided.find_each { |item| item.close!(actor: acting_user, **item_outcome) }
   end
 
+  def hold_notifications!
+    return unless new_status.to_sym.in?(Moderatable::HOLDING_NOTIFICATIONS_STATUSES)
+
+    Moderation::HoldNotifications.(notifications_about_record)
+  end
+
   def release_notifications!
     return unless new_status.in?(RELEASING)
 
-    Moderation::ReleaseNotifications.(record)
+    Moderation::ReleaseNotifications.(notifications_about_record)
   end
 
   # Only these statuses change what the moderation pages show.
@@ -69,6 +76,7 @@ class Moderation::UpdateContentStatus
   end
 
   def approving? = new_status == "approved"
+  def notifications_about_record = Moderation::RetrieveNotificationsAboutContent.(record)
 
   memoize
   def new_status = status.to_s

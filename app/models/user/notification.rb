@@ -38,6 +38,10 @@ class User::Notification < ApplicationRecord
     unread? || email_only?
   end
 
+  # If moderation takes a notification back, it goes back to pending, and its scheduled email waits.
+  # When the notification is released, User::Notification::Activate schedules the email again.
+  def email_held? = pending?
+
   def status = super.to_sym
 
   # Subclasses return the content that a moderator may still reject. The notification waits until it is cleared.

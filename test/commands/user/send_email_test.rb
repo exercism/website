@@ -42,7 +42,7 @@ class User::SendEmailTest < ActiveSupport::TestCase
   test "only sends if unread or email only" do
     notification = create(:notification, :pending)
     refute_email_sent(notification)
-    assert notification.email_skipped?
+    assert notification.email_pending?
 
     notification = create(:notification, :read)
     refute_email_sent(notification)
@@ -68,6 +68,14 @@ class User::SendEmailTest < ActiveSupport::TestCase
     refute_email_sent(notification)
 
     notification = create(:notification, :unread, email_status: :pending)
+    assert_email_sent(notification)
+  end
+
+  test "sends the email of a pending notification once it becomes unread" do
+    notification = create(:notification, :pending)
+    refute_email_sent(notification)
+
+    notification.update_column(:status, :unread)
     assert_email_sent(notification)
   end
 

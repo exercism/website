@@ -528,6 +528,13 @@ class ActiveSupport::TestCase
     assert_no_enqueued_jobs
   end
 
+  # Released notifications activate after User::Notification::Activate::DELAY. This runs just
+  # those activations, and leaves the emails they schedule waiting.
+  def perform_notification_activations
+    activation = ->(job) { job[:args].first == User::Notification::Activate.name }
+    travel(User::Notification::Activate::DELAY) { perform_enqueued_jobs(only: activation) }
+  end
+
   # Fragment caching is off across the suite, so a `cache` block in a view just
   # yields and its cached branch never runs. Wrap an assertion in this to
   # exercise the real thing.

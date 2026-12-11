@@ -90,6 +90,7 @@ class Moderation::CheckContentTest < ActiveSupport::TestCase
 
     Moderation::CheckWithJev.expects(:call).returns(jev_passed)
     Moderation::CheckContent.(record: post)
+    perform_notification_activations
 
     assert notification.reload.unread?
   end

@@ -11,4 +11,7 @@ module Emailable
   # add custom logic for whether an email should
   # be sent (see User::Notification for example)
   def email_should_send? = true
+
+  # While this is true, the email waits. Its status stays pending, so a later attempt can still send it.
+  def email_held? = false
 end

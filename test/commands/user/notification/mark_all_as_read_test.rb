@@ -27,4 +27,41 @@ class User::Notifications::MarkAllAsReadTest < ActiveSupport::TestCase
 
     User::Notification::MarkAllAsRead.(user)
   end
+
+  test "leaves notifications held for moderation pending" do
+    user = create :user
+    held, ordinary = create_held_and_ordinary_notifications(user)
+    NotificationsChannel.expects(:broadcast_changed!).with(user)
+
+    User::Notification::MarkAllAsRead.(user)
+
+    assert_equal([:pending] * 3, held.map { |n| n.reload.status })
+    assert ordinary.reload.read?
+  end
+
+  test "marks an unread notification about held content as read, and leaves a pending one pending" do
+    user = create :user
+    unread = create :mentor_replied_to_discussion_notification, status: :unread, user:,
+      params: { discussion_post: create(:mentor_discussion_post, moderation_status: :flagged) }
+    pending = create :mentor_replied_to_discussion_notification, status: :pending, user:,
+      params: { discussion_post: create(:mentor_discussion_post, moderation_status: :flagged) }
+
+    User::Notification::MarkAllAsRead.(user)
+
+    assert unread.reload.read?
+    assert pending.reload.pending?
+  end
+
+  # Pending notifications about flagged, rejected and purgatory-authored content, plus one ordinary pending one.
+  def create_held_and_ordinary_notifications(user)
+    flagged = create(:mentor_discussion_post, moderation_status: :flagged)
+    rejected = create(:mentor_discussion_post, moderation_status: :rejected)
+    purgatory = create(:mentor_discussion_post, author: create(:user, moderation_status: :purgatory))
+    held = [flagged, rejected, purgatory].map do |post|
+      create :mentor_replied_to_discussion_notification, status: :pending, user:, params: { discussion_post: post }
+    end
+    ordinary = create :mentor_replied_to_discussion_notification, status: :pending, user:,
+      params: { discussion_post: create(:mentor_discussion_post) }
+    [held, ordinary]
+  end
 end

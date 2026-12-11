@@ -15,6 +15,7 @@ class Moderation::ApprovePostTest < ActiveSupport::TestCase
     assert notification.reload.pending?
 
     Moderation::ApprovePost.(@post, @moderator, reason: "Fine")
+    perform_notification_activations
 
     assert @post.reload.moderation_approved?
     item = ModerationItem.where(subject: @post).first

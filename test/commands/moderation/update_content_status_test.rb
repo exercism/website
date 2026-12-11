@@ -27,6 +27,7 @@ class Moderation::UpdateContentStatusTest < ActiveSupport::TestCase
     assert notification.reload.pending?
 
     Moderation::UpdateContentStatus.(post, :approved, actor: @moderator)
+    perform_notification_activations
 
     assert notification.reload.unread?
   end
@@ -61,6 +62,7 @@ class Moderation::UpdateContentStatusTest < ActiveSupport::TestCase
     assert_no_difference -> { ModerationAction.count } do
       Moderation::UpdateContentStatus.(post, :checked, actor: @moderator)
     end
+    perform_notification_activations
 
     assert post.reload.moderation_checked?
     assert notification.reload.unread?

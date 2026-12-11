@@ -113,6 +113,12 @@ export async function decideOnReportedPost(
   )
 }
 
+// A moderator approves a post that is waiting for Jev, so everyone sees it, as
+// they would once Jev passed it.
+export async function approvePost(postId: number): Promise<void> {
+  await write('POST', `/posts/${postId}/approval`)
+}
+
 // Approves the user through the moderation pages' API, as Permanently Approve
 // User does. That takes them out of purgatory, shows everything they wrote, and
 // stops the checks on what they write.

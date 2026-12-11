@@ -454,9 +454,11 @@ Deleting removes a post or thread for good, for everyone, moderators included, a
 41. **Thread waiting for Jev.**
     State: `bin/forum-check-state <you> member`.
     `/forum/t/check-thread-waiting-for-jev/900032` is a 404, and the thread isn't in All threads, Programming's count or search.
-    With `bin/forum-check-state <you> moderator`, it opens with "This post is being checked by our moderation systems".
-    In a private window, sign in as `check-waiting-for-jev`: it opens with "This post is being checked by our moderation systems", with no Like heart, Reply or Flag.
+    With `bin/forum-check-state <you> moderator`, it opens with "This post is being checked by our moderation systems", in an amber band with Approve, Delete and Disable user, and the post has a dashed amber border.
+    In a private window, sign in as `check-waiting-for-jev`: it opens with the same note and border but no buttons, with no Like heart, Reply or Flag.
     The timeline in "Thread at a glance" starts with "Thread started", and names nobody.
+    As the moderator, click Approve: the band goes, and with `bin/forum-check-state <you> member` the thread is in All threads and opens as normal.
+    Reseed afterwards.
 
 42. **Replies waiting for Jev.**
     State: `bin/forum-check-state <you> member`.
@@ -465,7 +467,10 @@ Deleting removes a post or thread for good, for everyone, moderators included, a
     The thread's row on `/forum/programming` says 1 reply, with the maturing author as the last poster, and the thread isn't unread.
     The row's People column has no avatar for `check-waiting-for-jev`.
     With `bin/forum-check-state <you> moderator`, both replies show.
-    In a private window, as `check-waiting-for-jev`, reply 2 shows with the note that only you and the moderators can see it.
+    In a private window, as `check-waiting-for-jev`, reply 2 shows with "This post is being checked by our moderation systems" and a dashed amber border, with no buttons in the band.
+    As the moderator, reply 2 has Approve, Delete and Disable user in its band.
+    Click Delete: a modal asks first, and once you confirm, reply 2 is gone.
+    Reseed afterwards.
 
 43. **Flagged reply, approve.**
     State: `bin/forum-check-state <you> member`.

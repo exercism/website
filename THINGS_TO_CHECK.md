@@ -586,3 +586,16 @@ The forum's PRs are merged into this branch. Each one adds what needs checking b
 - Open the thread list signed in (`/forum/off-topic?filter=unread`, `app/javascript/pages/Forum/Threads/Index.tsx`) with the browser console open, and check that React reports no hydration mismatch.
   The category, track and exercise dropdowns (`app/javascript/components/forum/common/ForumSelect.tsx`, built on `app/javascript/components/common/SingleSelect.tsx`) now get their `aria-controls` id from React's `useId` in `app/javascript/components/dropdowns/useDropdown.tsx`.
 - Do the same on a thread page as a moderator, and check that each dropdown still opens, and that the arrow keys and Enter work in it.
+
+## Moderators decide on posts waiting for Jev
+
+- As an untrusted author, start a thread and reply in another (`app/javascript/components/forum/composer/Composer.tsx`).
+  Each post has a dashed amber border and an amber band that says "This post is being checked by our moderation systems", with no buttons (`app/javascript/components/forum/post/Post.tsx`, `app/javascript/components/forum/post/PostModerationNote.tsx`).
+  You can still edit and delete them (`app/javascript/components/forum/post/PostActions.tsx`).
+- Before Jev has checked them (stop Sidekiq, or use the `check-waiting-for-jev` posts from `bin/rails forum:seed_dev`), open them as a moderator.
+  Each has the same border and band, with Approve, Delete and Disable user.
+- Click Approve on the reply: the band goes, and another member sees the reply, with the thread's reply count up by one.
+  Anyone watching the thread gets the notification that waited for the check.
+- Click Approve on the opening post: the thread appears in another member's lists.
+- Click Delete on another post waiting for Jev: the same modal as for a flagged post asks first, and an opening post with no other replies takes its thread with it.
+- Click Disable user: the same dialog as for a flagged post asks first.

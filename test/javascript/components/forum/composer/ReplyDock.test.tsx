@@ -60,9 +60,7 @@ it('asks in a dialog before unsaved changes to a post are lost', () => {
   act(() => {
     useReplyDock.setState({ hasUnsavedEdit: true, pendingDiscard: then })
   })
-  expect(
-    screen.getByText('Discard your changes to this post?')
-  ).toBeInTheDocument()
+  expect(screen.getByText('Discard your changes?')).toBeInTheDocument()
   fireEvent.click(screen.getByRole('button', { name: 'Discard changes' }))
 
   expect(then).toHaveBeenCalled()

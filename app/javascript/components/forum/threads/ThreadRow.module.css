@@ -26,15 +26,25 @@
         }
     }
 
+    /* On a phone, the title and tags, then one line of who started it, the
+       counts and the last activity, the same size, with dots between. */
     @media (max-width: 719px) {
-        grid-template-columns: auto auto auto 1fr;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: baseline;
+        row-gap: 8px;
+        column-gap: 0;
 
         .main {
-            grid-column: 1 / -1;
+            flex-basis: 100%;
         }
 
-        .activity {
-            text-align: end;
+        .phoneAuthor ~ .stat::before,
+        .stat + .stat::before,
+        .stat + .activity::before {
+            content: "·";
+            margin-inline: 6px;
+            color: var(--textColor6);
         }
     }
 
@@ -128,9 +138,29 @@
     font-size: 13px;
     color: var(--textColor6);
 
-    @media (min-width: 1200px) {
+    /* A phone has it with the counts (phoneAuthor), and a wide screen has
+       the avatars. */
+    @media (max-width: 719px), (min-width: 1200px) {
         display: none;
     }
+}
+
+.phoneAuthor {
+    display: inline-flex;
+    align-items: center;
+    font-size: 14px;
+    color: var(--textColor6);
+
+    @media (min-width: 720px) {
+        display: none;
+    }
+}
+
+.phoneAvatar.phoneAvatar {
+    flex-shrink: 0;
+    width: 18px;
+    height: 18px;
+    margin-inline: 6px 5px;
 }
 
 /* Section: Counts and activity */

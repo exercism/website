@@ -12,6 +12,13 @@ Some of the forum's new design has no functionality behind it yet, so the branch
 | --------------------- | ------------------------------ | ------------------------------------------------------------------- |
 | The Watch switch      | `thread/ThreadWatchToggle.tsx` | Backend: notifications for watched threads. Nothing sends them yet. |
 
+### Design to come back to
+
+- On a phone, a thread row's line of who started it and its counts ("Started by erikSchierboom · 1 reply · 3 views · 23d", in `threads/ThreadRow.tsx`) wraps one item at a time when the handle is long, so a line can start with a dot. The proposed fix groups the replies, views and time so they move to the next line together, with a gap in place of the dot before them.
+- For iHiD: the footnote links and their ↩ links back in a post don't behave as expected (check 1 in `FORUM_CHECKS.md`, on `/forum/t/check-markdown-formatting/900001`). Nicole recorded what happens: https://www.loom.com/share/d6f43bd5bd4b4f3f8bd9c66ad8dbb3ee
+- For iHiD: a code block with no language shows "Plain" in its bar (check 3 in `FORUM_CHECKS.md`, on `/forum/t/check-code-blocks/900002`). It should show no language, with only the Copy button. The renderer gives such a block the class `language-plain`, and `languageName()` in `app/javascript/utils/forum/code-blocks.ts` only treats `plaintext` as plain text, so it capitalises `plain`. Treating `plain` the same way as `plaintext`, and showing no label for both, will fix it.
+- For iHiD: a long code block is too tall (check 3 in `FORUM_CHECKS.md`, dem4ron's 120-line block on `/forum/t/check-code-blocks/900002`). It stops at 80% of the window's height (`max-height: 80vh` in `post/MarkdownContent.module.css`), so on a large screen it fills almost the whole page and the post around it gets lost. Nicole proposes `max-height: min(50vh, 480px)`, which shows about 12 lines and keeps the scrolling inside the block and the bar at its top.
+
 ## Where things are
 
 | What                          | Where                                                                      |

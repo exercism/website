@@ -328,6 +328,7 @@ import utilsForumCodeBlocksTs from './utils-forum-code-blocks.ts'
 import utilsForumErrorsTs from './utils-forum-errors.ts'
 import utilsForumMathTs from './utils-forum-math.ts'
 import utilsForumPostQuotesTs from './utils-forum-post-quotes.ts'
+import utilsForumSpoilersTs from './utils-forum-spoilers.ts'
 import utilsForumUsersTs from './utils-forum-users.ts'
 
 export default {
@@ -837,5 +838,6 @@ export default {
   'utils/forum/errors.ts': utilsForumErrorsTs,
   'utils/forum/math.ts': utilsForumMathTs,
   'utils/forum/post-quotes.ts': utilsForumPostQuotesTs,
+  'utils/forum/spoilers.ts': utilsForumSpoilersTs,
   'utils/forum/users.ts': utilsForumUsersTs,
 }

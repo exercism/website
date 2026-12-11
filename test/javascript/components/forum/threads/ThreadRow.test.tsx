@@ -78,7 +78,8 @@ describe('ThreadRow', () => {
 
     expect(container.textContent).toContain('1 reply')
     expect(container.textContent).toContain('1.2K views')
-    expect(screen.getByText('Started by alice')).toBeInTheDocument()
+    // Once with the tags, and once with the counts on a phone. CSS shows one.
+    expect(screen.getAllByText('Started by alice')).toHaveLength(2)
     expect(screen.getByRole('img', { name: 'Pinned' })).toBeInTheDocument()
   })
 

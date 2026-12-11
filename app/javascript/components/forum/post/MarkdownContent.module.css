@@ -80,6 +80,106 @@
         color: inherit;
     }
 
+    /* A spoiler: a card with a clickable summary row, whose chevron turns
+       when it opens. The hidden part sits under a divider, padded as a code
+       block is. */
+    details {
+        margin-bottom: 12px;
+        overflow: hidden;
+        border: 1px solid var(--forum-code-border);
+        border-radius: 10px;
+        background: var(--forum-code-background);
+
+        &:last-child {
+            margin-bottom: 0;
+        }
+
+        &[open] > summary {
+            border-bottom: 1px solid var(--forum-code-border);
+
+            &::before {
+                transform: rotate(90deg);
+            }
+
+            &::after {
+                mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z'/%3E%3Ccircle cx='12' cy='12' r='3'/%3E%3C/svg%3E");
+            }
+        }
+
+        > :not(summary) {
+            margin-inline: 16px;
+        }
+
+        > summary + *,
+        > :first-child:not(summary) {
+            margin-top: 14px;
+        }
+
+        /* Repeated to win over a code block's own :last-child margin. */
+        > :last-child:last-child:not(summary) {
+            margin-bottom: 14px;
+        }
+    }
+
+    summary {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 10px 14px;
+        background: var(--backgroundColorD);
+        font-weight: 600;
+        color: var(--textColor2);
+        cursor: pointer;
+        list-style: none;
+        user-select: none;
+
+        &::-webkit-details-marker {
+            display: none;
+        }
+
+        &::before {
+            content: "";
+            flex-shrink: 0;
+            width: 12px;
+            height: 12px;
+            background: currentColor;
+            mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M8 3l9 9-9 9'/%3E%3C/svg%3E")
+                center / contain no-repeat;
+            transition: transform 0.15s ease;
+        }
+
+        /* A closed eye, which opens with the spoiler (the watch buttons'
+           icons, in forum/icons). */
+        &::after {
+            content: "";
+            flex-shrink: 0;
+            width: 18px;
+            height: 18px;
+            margin-inline-start: auto;
+            background: var(--textColor6);
+            mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m15 18-.722-3.25'/%3E%3Cpath d='M2 8a10.645 10.645 0 0 0 20 0'/%3E%3Cpath d='m20 15-1.726-2.05'/%3E%3Cpath d='m4 15 1.726-2.05'/%3E%3Cpath d='m9 18 .722-3.25'/%3E%3C/svg%3E")
+                center / contain no-repeat;
+        }
+
+        &:hover {
+            color: var(--colorPurpleToBrightPurple);
+        }
+
+        &:focus {
+            outline: none;
+        }
+
+        &:focus-visible {
+            outline: 2px solid var(--colorPurpleToBrightPurple);
+            outline-offset: -2px;
+        }
+    }
+
+    /* The chevron points the other way in a right-to-left page. */
+    &:dir(rtl) summary::before {
+        scale: -1 1;
+    }
+
     /* A code block (utils/forum/code-blocks.ts): a bar with the language and a
        Copy button, then the code in the palette's colours. */
     .codeBlock {

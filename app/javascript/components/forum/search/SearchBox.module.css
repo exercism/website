@@ -12,6 +12,10 @@
     height: 40px;
     padding-inline: 12px 5px;
     border: 1px solid var(--borderColor7);
+
+    @media (max-width: 479px) {
+        padding-inline-start: 10px;
+    }
     border-radius: 10px;
     background: var(--backgroundColorA);
 
@@ -53,8 +57,9 @@
     color: var(--textColor6);
     pointer-events: none;
 
+    /* On a phone, the same space on each side of the icon. */
     @media (max-width: 479px) {
-        margin-inline-end: 4px;
+        margin-inline-end: 10px;
     }
 }
 

@@ -17,11 +17,18 @@ class Conversation::DiscourseImport::ImportUpload
     raise left_out(".#{extension.presence || '(none)'} files") unless content_type
     raise left_out("missing files") if path.nil? || !File.file?(path)
 
-    File.open(path, "rb") do |io|
-      UploadedImage.create!(user_id:, origin: self.class.origin_for(row), file: { io:, filename:, content_type: })
-    end
+    io = File.open(path, "rb")
+    UploadedImage.create!(user_id:, origin: self.class.origin_for(row), file: { io:, filename:, content_type: })
   rescue ActiveRecord::RecordInvalid => e
     raise left_out("files refused by the checks (#{e.record.errors.full_messages.to_sentence})")
+  ensure
+    # A conversation is imported in a transaction, and Active Storage reads
+    # the file when that transaction commits, so the file stays open until
+    # then.
+    if io
+      ActiveRecord::Base.current_transaction.after_commit { io.close }
+      ActiveRecord::Base.current_transaction.after_rollback { io.close }
+    end
   end
 
   private

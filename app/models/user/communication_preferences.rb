@@ -1,5 +1,5 @@
 class User::CommunicationPreferences < ApplicationRecord
-  belongs_to :user
+  belongs_to :user, inverse_of: :communication_preferences
 
   def self.keys = self.mentoring_keys + self.forum_keys + self.product_keys
 

@@ -22,12 +22,28 @@
         font-weight: 600;
         color: var(--textColor1);
     }
+
+    /* The handle and "1h ago" each move to the next line whole, without
+       splitting. */
+    strong,
+    time {
+        white-space: nowrap;
+    }
 }
 
 .stepper {
     display: flex;
     align-items: center;
     gap: 8px;
+
+    /* On a phone it has its own line, with the arrows on the right. */
+    @media (max-width: 719px) {
+        flex-basis: 100%;
+
+        .position {
+            margin-inline-end: auto;
+        }
+    }
 }
 
 /* Square buttons, each with just its arrow. */

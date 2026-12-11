@@ -184,12 +184,16 @@ describe('ThreadGlance', () => {
   it('says whether the thread is solved, and whether it is locked', () => {
     const { unmount } = renderGlance()
     expect(screen.getByText('Answered')).toBeInTheDocument()
-    expect(screen.queryByText('Locked')).toBeNull()
+    expect(
+      screen.queryByRole('img', { name: 'This thread is locked' })
+    ).toBeNull()
     unmount()
 
     renderGlance(thread({ resolutionPost: null, isLocked: true }))
     expect(screen.getByText('Unanswered')).toBeInTheDocument()
-    expect(screen.getByText('Locked')).toBeInTheDocument()
+    expect(
+      screen.getByRole('img', { name: 'This thread is locked' })
+    ).toBeInTheDocument()
   })
 
   it('shows the numbers', () => {

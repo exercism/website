@@ -3,7 +3,9 @@ import { Link } from '@inertiajs/react'
 import type { ForumPost, ThreadsShowProps } from '@/components/forum/types'
 import { threadListPath } from '@/utils/forum/urls'
 import { useAppTranslation } from '@/i18n/useAppTranslation'
+import { ActionTip } from '../common/ActionTip'
 import { StatusTag } from '../common/StatusTag'
+import { LockIcon } from '../icons'
 import { ExerciseLink } from './ExerciseLink'
 import { ModeratorControls } from './ModeratorControls'
 import { ThreadNumbers } from './ThreadNumbers'
@@ -44,7 +46,16 @@ export function ThreadGlance({
           </h2>
           <span className={styles.tags}>
             {thread.isLocked && (
-              <span className={styles.tag}>{t('locked')}</span>
+              <ActionTip label={t('locked')}>
+                <span
+                  className={styles.lock}
+                  role="img"
+                  aria-label={t('locked')}
+                  tabIndex={0}
+                >
+                  <LockIcon />
+                </span>
+              </ActionTip>
             )}
             <StatusTag isSolved={thread.resolutionPost !== null} />
           </span>

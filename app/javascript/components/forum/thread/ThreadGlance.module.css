@@ -12,14 +12,28 @@
     gap: 6px;
 }
 
-.tag {
-    padding: 0 8px;
+/* A locked thread's padlock, which names itself in a tooltip. */
+.lock {
+    display: grid;
+    place-items: center;
+    width: 22px;
+    height: 22px;
     border-radius: 6px;
     background: var(--backgroundColorD);
-    font-size: 13px;
-    font-weight: 600;
-    line-height: 22px;
     color: var(--textColor5);
+
+    svg {
+        width: 14px;
+        height: 14px;
+    }
+
+    &:focus {
+        outline: none;
+    }
+
+    &:focus-visible {
+        outline: 2px solid var(--colorPurpleToBrightPurple);
+    }
 }
 
 /* The track, for a thread without an exercise. */

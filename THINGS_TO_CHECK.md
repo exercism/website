@@ -565,3 +565,10 @@ The forum's PRs are merged into this branch. Each one adds what needs checking b
 
 - After `bin/rails forum:seed_dev`, as a plain member on `/forum/programming`, the row for "Check: Replies waiting for Jev" has no avatar for `check-waiting-for-jev` in its People column (`app/javascript/components/forum/threads/ThreadRow.tsx`, worked out by `Forum::Thread::UpdatePosters`).
 - Signed in as `check-waiting-for-jev` on `/forum/t/check-thread-waiting-for-jev/900032`, the timeline in "Thread at a glance" starts with "Thread started" and names nobody (`app/javascript/components/forum/thread/ThreadTimeline.tsx`), and the opening post has no Like heart (`app/javascript/components/forum/post/PostActions.tsx`).
+
+## Pages paint with their styles on the first load
+
+- With Chrome's network throttled to "3G", load a conversation (`/messages/<id>`, `app/javascript/pages/Conversations/Show.tsx`), the messages list (`/messages`, `pages/Conversations/Index.tsx`), the forum (`/forum`, `pages/Forum/Threads/Index.tsx`) and a forum thread (`pages/Forum/Threads/Show.tsx`).
+- The first paint should be the styled page, with no huge black icon and no blank content area before it.
+- The page's own CSS and JavaScript now load from tags in the head (`inertia_page_asset_tags` in `app/helpers/inertia_helper.rb`, used by `app/views/layouts/inertia.html.haml`).
+- This only shows on a production build, because the Vite dev server adds each page's CSS from JavaScript.

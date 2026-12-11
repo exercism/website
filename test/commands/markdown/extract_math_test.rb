@@ -85,23 +85,52 @@ class Markdown::ExtractMathTest < ActiveSupport::TestCase
     assert expressions.values.first.drawn?
   end
 
-  # A regex that looked for a [/math] after every [math] took seconds on these.
-  test "takes linear time on text with many unclosed [math]" do
-    unclosed = "[math]#{'x' * 14}\n\n" * 5_000
-    closed_at_end = ["[math]#{'x ' * 7}" * 5_000, "[math]y[/math]"].join("\n\n")
+  # A regex that looked for a [/math] after every [math] searched to the end
+  # of the text once per [math], and took seconds on a long post.
+  test "searches the text a fixed number of times however many [math] it has" do
+    unclosed = "[math]#{'x' * 14}\n\n" * 200
+    closed_at_end = ["[math]#{'x ' * 7}" * 200, "[math]y[/math]"].join("\n\n")
 
-    [unclosed, closed_at_end].each do |markdown|
-      time = Benchmark.realtime { Markdown::ExtractMath.(markdown) }
+    [unclosed, closed_at_end].each do |text|
+      markdown = SearchCountingString.new(text)
 
-      assert_operator time, :<, 0.5
+      Markdown::ExtractMath.(markdown)
+
+      assert_operator markdown.searched_bytes, :<=, 4 * markdown.bytesize
     end
   end
 
-  test "takes linear time with many expressions and code spans" do
-    markdown = "`[math]a[/math]` [math]b[/math] " * 3_000
+  test "searches the text and parses it once with many expressions and code spans" do
+    markdown = SearchCountingString.new("`[math]a[/math]` [math]b[/math] " * 200)
+    doc = Markdown::ParseDoc.(markdown.to_str)
+    Markdown::ParseDoc.expects(:call).once.returns(doc)
 
-    time = Benchmark.realtime { Markdown::ExtractMath.(markdown) }
+    text, expressions = Markdown::ExtractMath.(markdown)
 
-    assert_operator time, :<, 1
+    assert_equal 200, expressions.size
+    assert_equal 200, text.scan("`[math]a[/math]`").size
+    assert_operator markdown.searched_bytes, :<=, 4 * markdown.bytesize
+  end
+
+  # Adds up how much of the text each search covers. Other ways of searching
+  # the whole text raise, so a new one can't slip past the count.
+  class SearchCountingString < String
+    def searched_bytes = @searched_bytes.to_i
+
+    def byteindex(pattern, offset = 0)
+      super.tap { |found| count_search((found || bytesize) - offset) }
+    end
+
+    def match?(pattern, pos = 0)
+      count_search(bytesize - pos)
+      super
+    end
+
+    %i[=~ match scan gsub gsub! sub sub! index rindex byterindex split partition rpartition].each do |name|
+      define_method(name) { |*| raise "This test doesn't count searches made with String##{name}" }
+    end
+
+    private
+    def count_search(bytes) = @searched_bytes = searched_bytes + bytes
   end
 end

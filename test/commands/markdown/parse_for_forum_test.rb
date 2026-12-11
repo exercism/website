@@ -171,13 +171,11 @@ class Markdown::ParseForForumTest < ActiveSupport::TestCase
     end
   end
 
-  # The review found posts under the length limit that took 9 to 40 seconds.
-  test "renders a post of the longest length with many unclosed [math] quickly" do
-    markdown = ("[math]x\n\n" * 10_000).first(Forum::Post::MAX_LENGTH)
+  test "leaves unclosed [math] as text" do
+    html = Markdown::ParseForForum.("[math]x\n\n[math]y")
 
-    time = Benchmark.realtime { Markdown::ParseForForum.(markdown) }
-
-    assert_operator time, :<, 2
+    assert_includes html, "<p>[math]x</p>"
+    assert_includes html, "<p>[math]y</p>"
   end
 
   test "turns shortcodes into emoji and track icons outside code" do

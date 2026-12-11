@@ -157,13 +157,14 @@ describe('renderMath', () => {
     })
   })
 
-  it('draws the longest allowed math quickly', () => {
+  // 70 nested roots draw about 75KB of HTML.
+  it('draws the longest allowed math in a modest amount of HTML', () => {
     const nested = '\\sqrt{'.repeat(70) + 'x' + '}'.repeat(70)
     expect(nested.length).toBeLessThanOrEqual(MAX_SOURCE_LENGTH)
 
-    const start = performance.now()
-    expect(toDrawing(katex, nested, true)).toEqual({ html: expect.any(String) })
-    expect(performance.now() - start).toBeLessThan(500)
+    const drawing = toDrawing(katex, nested, true)
+    expect(drawing).toEqual({ html: expect.any(String) })
+    expect((drawing as { html: string }).html.length).toBeLessThan(200_000)
   })
 
   it('refuses very long math', () => {

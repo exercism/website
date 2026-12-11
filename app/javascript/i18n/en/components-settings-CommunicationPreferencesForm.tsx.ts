@@ -1,8 +1,8 @@
 // namespace: components/settings/CommunicationPreferencesForm.tsx
 export default {
-  'mentoring.title': 'Mentoring',
-  'product.title': 'Product',
-  'formButton.changePreferences': 'Change preferences',
-  'successMessage.updatedPreferences': 'Your preferences have been updated',
-  'successMessage.alt': 'Success',
+  'mentor.title': 'Mentoring (as a mentor)',
+  'student.title': 'Mentoring (as a student)',
+  'achievements.title': 'Achievements',
+  'misc.title': 'Misc',
+  errorMessage: 'Your preference could not be saved. Please try again.',
 }

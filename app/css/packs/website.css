@@ -30,6 +30,7 @@
 @import "../components/locale-banner";
 @import "../components/nav-bar";
 @import "../components/toggle-button";
+@import "../components/toggle-switch";
 @import "../components/header-with-bg";
 @import "../components/badge";
 @import "../components/bg-img";

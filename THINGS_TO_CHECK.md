@@ -454,3 +454,7 @@ The forum's PRs are merged into this branch. Each one adds what needs checking b
 
 - After an import, open Translation (`pages/Forum/Threads/Index.tsx`).
   The "[German Review] Glossary" style threads that nobody replied to are gone, and no imported thread shows a pin.
+
+## The [math] and KaTeX speed tests no longer time themselves
+
+- This changes tests only, so there is nothing to try in a browser.

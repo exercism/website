@@ -11,18 +11,19 @@ const FOOTNOTE_HTML =
   '</li>\n</ol>\n</section>'
 
 describe('MarkdownContent', () => {
-  it('leaves footnote links to the browser, so they jump to the note and back', () => {
+  it('links each footnote to its note and back, and handles the click itself so the browser makes no jump', () => {
     render(<MarkdownContent html={FOOTNOTE_HTML} />)
 
     const reference = screen.getByRole('link', { name: '1' })
     const note = document.getElementById('user-content-ab12cd34-fn-1')
     expect(reference).toHaveAttribute('href', '#user-content-ab12cd34-fn-1')
     expect(note?.tagName).toBe('LI')
-    expect(fireEvent.click(reference)).toBe(true)
+    expect(fireEvent.click(reference)).toBe(false)
+    expect(note?.className).toMatch(/footnoteJumped/)
 
     const backLink = screen.getByRole('link', { name: '\u21a9\ufe0e' })
     expect(backLink).toHaveAttribute('href', `#${reference.id}`)
     expect(note).toContainElement(backLink)
-    expect(fireEvent.click(backLink)).toBe(true)
+    expect(fireEvent.click(backLink)).toBe(false)
   })
 })

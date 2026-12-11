@@ -167,6 +167,9 @@ module Forum::DiscourseImport
     :unmapped
   end
 
+  # Discourse's i18n categories, whose topics nobody replied to are left out.
+  def self.translation_category?(discourse_path) = destination_key(discourse_path) == "support_translation"
+
   def self.track_category?(discourse_path)
     parent, child = discourse_path.split("/", 2)
     child.present? && parent == TRACK_CATEGORY_PARENT

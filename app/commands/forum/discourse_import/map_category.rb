@@ -23,7 +23,7 @@
 class Forum::DiscourseImport::MapCategory
   include Mandate
 
-  Destination = Struct.new(:category, :track, :exercise, :locale, :slugs_not_found, keyword_init: true)
+  Destination = Struct.new(:category, :track, :exercise, :locale, :slugs_not_found, :translation_category, keyword_init: true)
 
   initialize_with :discourse_path, :tags, topic_map_entry: nil, private_message: false
 
@@ -33,7 +33,8 @@ class Forum::DiscourseImport::MapCategory
 
     track = rule_category.track_specific? ? self.track : nil
     Destination.new(
-      category: rule_category, track:, exercise: track && exercise(track), locale: locale_for(rule_category), slugs_not_found: []
+      category: rule_category, track:, exercise: track && exercise(track), locale: locale_for(rule_category), slugs_not_found: [],
+      translation_category: translation_category?
     )
   end
 
@@ -48,8 +49,11 @@ class Forum::DiscourseImport::MapCategory
     slugs_not_found << "track #{entry.track_slug}" if entry.track_slug && track.nil?
     slugs_not_found << "exercise #{entry.track_slug}/#{entry.exercise_slug}" if entry.exercise_slug && exercise.nil?
 
-    Destination.new(category:, track:, exercise:, locale: locale_for(category), slugs_not_found:)
+    Destination.new(category:, track:, exercise:, locale: locale_for(category), slugs_not_found:,
+      translation_category: translation_category?)
   end
+
+  def translation_category? = !private_message && Forum::DiscourseImport.translation_category?(discourse_path)
 
   def locale_for(category)
     return unless category.locale_specific? && !private_message

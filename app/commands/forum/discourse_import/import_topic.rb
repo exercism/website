@@ -14,6 +14,12 @@
 # earlier run imported it. A deleted reply is left out. A deleted opening post
 # of a topic that is still there keeps its place with no content, as when its
 # author deletes it here (see Forum::Post::Delete).
+#
+# A topic in one of Discourse's translation categories that nobody replied to
+# (such as the "[German Review] Glossary" posts) isn't imported.
+#
+# Every thread comes across unpinned, so a rerun unpins one that an earlier run
+# imported as pinned.
 class Forum::DiscourseImport::ImportTopic
   include Mandate
 
@@ -21,6 +27,7 @@ class Forum::DiscourseImport::ImportTopic
 
   def call
     return if first_post.nil?
+    return if destination.translation_category && kept_posts.size == 1
 
     ActiveRecord::Base.transaction do
       thread = save_thread!
@@ -47,7 +54,7 @@ class Forum::DiscourseImport::ImportTopic
       title: topic[:title].to_s.first(255),
       slug: topic[:slug].presence || topic[:title].to_s.parameterize.first(100).presence || "thread",
       views_count: topic[:views].to_i,
-      pinned_at:,
+      pinned_at: nil,
       locked_at:,
       last_posted_at: topic[:created_at],
       # Old topics get their reputation from the scores the import is given
@@ -190,14 +197,6 @@ class Forum::DiscourseImport::ImportTopic
 
   # An old revision's polls aren't kept, so its polls show their options only.
   def convert(raw, post_polls = []) = Forum::DiscourseImport::ConvertMarkdown.(raw, uploads, polls: post_polls, users:)
-
-  # Pinned topics stay pinned, unless Discourse was about to unpin them.
-  def pinned_at
-    return if topic[:pinned_at].nil?
-    return if topic[:pinned_until] && topic[:pinned_until] < Time.current
-
-    topic[:pinned_at]
-  end
 
   # Discourse doesn't keep when a topic was closed on the topic itself, but
   # it writes a small action post ("closed this topic") at that moment.

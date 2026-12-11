@@ -449,3 +449,8 @@ The forum's PRs are merged into this branch. Each one adds what needs checking b
 - Try checks 85 to 88 in `FORUM_CHECKS.md`: the menu is `components/forum/composer/EmojiMenu.tsx`, opened by `components/forum/composer/CodeMirrorEditor.tsx`, and titles show through `components/forum/common/ThreadTitle.tsx`.
 - Check the track icons' size and position in posts (`components/forum/post/MarkdownContent.module.css`) and in titles (`components/forum/common/ThreadTitle.module.css`), in the light, sepia and dark themes.
 - After a trial import, open an old post that used emoji such as `:slight_smile:` or `:track_python:`: it shows 🙂 and Python's icon.
+
+## The import leaves out empty translation topics and unpins everything
+
+- After an import, open Translation (`pages/Forum/Threads/Index.tsx`).
+  The "[German Review] Glossary" style threads that nobody replied to are gone, and no imported thread shows a pin.

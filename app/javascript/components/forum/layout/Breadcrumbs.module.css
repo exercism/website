@@ -57,9 +57,11 @@
     gap: 4px;
     min-width: 0;
     font-weight: 500;
-    color: var(--colorPurpleToBrightPurple);
+    /* Grey, and purple on hover. */
+    color: var(--textColor5);
 
     &:hover {
+        color: var(--colorPurpleToBrightPurple);
         text-decoration: underline;
     }
 }

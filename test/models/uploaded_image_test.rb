@@ -7,6 +7,30 @@ class UploadedImageTest < ActiveSupport::TestCase
     assert_match %r{/rails/active_storage/blobs/proxy/.+/screenshot\.png\z}, upload.url
   end
 
+  test "shortens a filename that is too long to store" do
+    name = "pako-#{'eNqNVltvmzAU' * 75}.png"
+    tempfile = Tempfile.new(["upload", ".png"], binmode: true)
+    IO.copy_stream(Rails.root.join("app", "images", "favicon.png"), tempfile)
+    tempfile.rewind
+    file = ActionDispatch::Http::UploadedFile.new(tempfile:, filename: name, type: "image/png")
+
+    upload = UploadedImage.create!(user: create(:user), file:).reload
+
+    assert_equal 255, upload.file.filename.to_s.length
+    assert_equal "#{name.first(251)}.png", upload.file.filename.to_s
+  ensure
+    tempfile&.close!
+  end
+
+  test "shortens a long filename given with the file's contents" do
+    io = File.open(Rails.root.join("app", "images", "favicon.png"), "rb")
+    upload = UploadedImage.create!(user: create(:user), file: { io:, filename: "#{'a' * 300}.jpeg", content_type: "image/png" }).reload
+
+    assert_equal "#{'a' * 250}.jpeg", upload.file.filename.to_s
+  ensure
+    io&.close
+  end
+
   test "rejects other files" do
     file = Rack::Test::UploadedFile.new(StringIO.new("hello"), "text/plain", original_filename: "notes.txt")
     upload = UploadedImage.new(user: create(:user), file:)

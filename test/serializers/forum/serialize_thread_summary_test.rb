@@ -31,6 +31,7 @@ class Forum::SerializeThreadSummaryTest < ActiveSupport::TestCase
         locale_name: nil,
         author: { handle: "alice", avatar_url: author.avatar_url, flairs: [], reputation: 0, profile_url: nil },
         last_poster: { handle: "bob", avatar_url: poster.avatar_url, flairs: [], reputation: 0, profile_url: nil },
+        is_last_post_reply: false,
         participants: [
           { handle: "alice", avatar_url: author.avatar_url, flairs: [], reputation: 0, profile_url: nil },
           { handle: "bob", avatar_url: poster.avatar_url, flairs: [], reputation: 0, profile_url: nil }
@@ -70,5 +71,28 @@ class Forum::SerializeThreadSummaryTest < ActiveSupport::TestCase
     thread = create :forum_thread, participant_ids: [0]
 
     assert_empty Forum::SerializeThreadSummary.(thread)[:participants]
+  end
+
+  test "says the last post isn't a reply while it is still the opening post" do
+    thread = create :forum_thread, last_posted_at: 1.hour.ago
+    opening = create :forum_post, thread:, user: thread.user
+    create(:forum_post, thread:)
+    thread.update_columns(posts_count: 2, last_post_user_id: thread.user_id, last_posted_at: opening.created_at)
+
+    refute Forum::SerializeThreadSummary.(thread.reload)[:is_last_post_reply]
+
+    # A thread created before its last post was ever worked out has a last post
+    # from a moment before the opening post.
+    thread.update_columns(last_posted_at: opening.created_at - 0.001)
+    refute Forum::SerializeThreadSummary.(thread.reload)[:is_last_post_reply]
+  end
+
+  test "says the last post is a reply, even when the starter wrote it" do
+    thread = create :forum_thread
+    create :forum_post, thread:, user: thread.user
+    reply = create :forum_post, thread:, user: thread.user
+    thread.update_columns(posts_count: 2, last_post_user_id: thread.user_id, last_posted_at: reply.created_at)
+
+    assert Forum::SerializeThreadSummary.(thread.reload)[:is_last_post_reply]
   end
 end

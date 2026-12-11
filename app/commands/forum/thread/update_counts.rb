@@ -1,4 +1,5 @@
-# Works out the thread's post and like counts and its last post and People again.
+# Works out the thread's post and like counts and its last post again, and
+# defers working out its People column.
 # posts_count is the number of posts everyone sees, the same posts a signed-out
 # visitor pages through (Forum::Post.listed_for): the opening post always, even
 # once it is deleted or hidden, so the pages can take one off it to count the
@@ -17,6 +18,7 @@ class Forum::Thread::UpdateCounts
   def call
     thread.with_lock do
       thread.update_columns(**Forum::Post.everyone_sees_counts(thread.id), likes_count: shown_posts.sum(:likes_count))
+      Forum::Thread::UpdateLastPost.(thread)
     end
     thread.update_posters_later
   end

@@ -610,3 +610,10 @@ The forum's PRs are merged into this branch. Each one adds what needs checking b
 - Check that a user whose only post a moderator rejected doesn't get the Discourser badge.
 - Check that someone who already had the Discourser badge from Discourse still has it.
 - Create a track in development (`Track::Create`) and check it no longer calls Discourse to make a category.
+
+## The latest reply shows at once
+
+- Reply to a thread that someone else started (`components/forum/composer/ReplyDock.tsx`). Without a reload, the timeline in "Thread at a glance" (`components/forum/thread/ThreadTimeline.tsx`) should end with you replying just now. The thread should be at the top of its list, with you as its last poster (`components/forum/threads/ThreadRow.tsx`). Both should show while Sidekiq is stopped, because they no longer wait for `Forum::Thread::UpdatePosters`.
+- Open a thread with no replies, and one where only a reply waiting for Jev comes after the opening post. The timeline should say only who started it, with no "replied" line.
+- Reply to your own thread: the timeline should say you started it and that you replied.
+- Delete the last reply in a thread as a moderator. Its list row and timeline should name the reply before it straight away.

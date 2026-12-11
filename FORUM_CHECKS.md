@@ -323,7 +323,8 @@ Deleting removes a post or thread for good, for everyone, moderators included, a
 
 26. **Your thread with no replies.**
     State: `bin/forum-check-state <you> member`.
-    Open `/forum/t/check-your-thread-with-no-replies/900020` and click Delete on the opening post.
+    Open `/forum/t/check-your-thread-with-no-replies/900020`: the timeline in "Thread at a glance" says only that you started it, with no "replied" line.
+    Click Delete on the opening post.
     A dialog asks "Delete this thread?" and says it can't be undone.
     Cancel, and nothing changes.
     Confirm: you land on `/forum/support/questions` with a "Thread deleted." toast, and the thread isn't listed.
@@ -355,6 +356,9 @@ Deleting removes a post or thread for good, for everyone, moderators included, a
     Confirm: the reply leaves the page, a "Post deleted." toast shows, and post 6 no longer says it replies to anyone.
     Reload: it is still gone, and the reply count in the glance box went down.
     Reply: your new post is number 8, never 5 or 7.
+    Without a reload, the timeline in "Thread at a glance" ends with you replying just now.
+    On `/forum/programming`, the thread is at the top, with you as the last poster.
+    Both show at once, before any background job runs.
     After `bin/forum-check-state <you> moderator`, you see exactly the same posts.
     Reseed afterwards.
 

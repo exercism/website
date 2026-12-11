@@ -10,7 +10,9 @@ If part of the forum's new design has no functionality behind it yet, it is list
 
 ### Design to come back to
 
-Nothing is listed at the moment.
+- For iHiD: should "Thread at a glance" show "Track: Ruby" at all? A thread with a track and no exercise shows the track there as a plain "Track:" label and a link (`thread/ThreadGlance.tsx`). Nicole doesn't think it belongs there, and as it stands it looks unfinished beside the box's styled tag, exercise card and timeline. The track also shows after a moderator moves the thread to a category without tracks, such as Off-topic (check 35 in `FORUM_CHECKS.md`, `/forum/t/check-moderator-switches-and-dropdowns/900027`).
+- For iHiD: do we want a flair icon for bootcamp members? The credentials chip beside an author's name shows icons for other groups (such as maintainers, mentors and Insiders), but a bootcamper gets only their reputation (check 36 in `FORUM_CHECKS.md`, `check-bootcamper` on `/forum/t/check-bootcamp-thread/900028`).
+- For iHiD: for a moderator on Building Exercism (`/forum/building-exercism`), should the area dropdown start on Moderators in place of "All areas"? (Check 37 in `FORUM_CHECKS.md`.)
 
 ## Where things are
 

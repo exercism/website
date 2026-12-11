@@ -6,6 +6,9 @@ export default {
   sending: 'Sending…',
   flagPost: 'Flag post',
   whatsWrong: "What's wrong with it?",
+  chooseReason:
+    "Tell us what's wrong with this post by selecting an option from the list above.",
+  describeIt: "Tell the moderators what's wrong with it.",
   reasons: {
     spam: 'Spam or advertising',
     rude: 'Rude or disrespectful',

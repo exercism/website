@@ -28,13 +28,22 @@ export function FlagModal({
   const [details, setDetails] = useState('')
   const { busy, run } = useForumWrite()
   const [problem, setProblem] = useState<string | null>(null)
+  // Whether they've tried to send it before it was complete. From then on, the
+  // form says what it's missing.
+  const [triedEarly, setTriedEarly] = useState(false)
   // "Something else" says nothing by itself.
   const needsDetails = reason === 'other'
-  const isComplete = reason !== '' && (!needsDetails || details.trim() !== '')
+  const missingReason = reason === ''
+  const missingDetails = needsDetails && details.trim() === ''
+  const isComplete = !missingReason && !missingDetails
 
   const send = async (event: FormEvent) => {
     event.preventDefault()
-    if (busy || !isComplete) {
+    if (busy) {
+      return
+    }
+    if (!isComplete) {
+      setTriedEarly(true)
       return
     }
     setProblem(null)
@@ -71,8 +80,11 @@ export function FlagModal({
         <button
           type="submit"
           form="flag-form"
-          className="btn-primary btn-s"
-          disabled={busy || !isComplete}
+          // It looks faded until the form is complete, but a click still
+          // works, to say what's missing.
+          className={`btn-primary btn-s ${isComplete ? '' : styles.incomplete}`}
+          aria-disabled={!isComplete}
+          disabled={busy}
         >
           {busy ? t('sending') : t('flagPost')}
         </button>
@@ -104,7 +116,14 @@ export function FlagModal({
           placeholder={t('detailsPlaceholder')}
           value={details}
           onChange={(event) => setDetails(event.target.value)}
+          aria-invalid={triedEarly && missingDetails}
         />
+        {/* What's missing, under the box, as the forum's other errors show. */}
+        {triedEarly && !isComplete && (
+          <p role="alert" className={styles.problem}>
+            {missingReason ? t('chooseReason') : t('describeIt')}
+          </p>
+        )}
         {problem && (
           <p role="alert" className={styles.problem}>
             {problem}

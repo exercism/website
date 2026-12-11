@@ -25,8 +25,8 @@ class Forum::DiscourseImport::ImportTopicUsersTest < ActiveSupport::TestCase
   end
 
   test "imports reading positions, cut back to the thread's last_post_number" do
-    insert_discourse!(:topic_users, user_id: 1, topic_id: 1, last_read_post_number: 3, notification_level: 2)
-    insert_discourse!(:topic_users, user_id: 2, topic_id: 1, last_read_post_number: 1, notification_level: 2)
+    insert_discourse!(:topic_users, user_id: 1, topic_id: 1, last_read_post_number: 3, notification_level: 3)
+    insert_discourse!(:topic_users, user_id: 2, topic_id: 1, last_read_post_number: 1, notification_level: 3)
 
     stats = run!
 
@@ -51,7 +51,7 @@ class Forum::DiscourseImport::ImportTopicUsersTest < ActiveSupport::TestCase
   end
 
   test "shows a post written after the import as unread to someone who read to the end on Discourse" do
-    insert_discourse!(:topic_users, user_id: 1, topic_id: 1, last_read_post_number: 3, notification_level: 2)
+    insert_discourse!(:topic_users, user_id: 1, topic_id: 1, last_read_post_number: 3, notification_level: 3)
     run!
 
     thread = Forum::Thread.find(1)
@@ -85,7 +85,7 @@ class Forum::DiscourseImport::ImportTopicUsersTest < ActiveSupport::TestCase
     assert_equal 2, Forum::ThreadReading.count
   end
 
-  test "turns watching and tracking into a watch and muted into a mute" do
+  test "turns watching into a watch and muted into a mute" do
     carol = create :user
     dave = create :user
     link_discourse_user!(3, carol)
@@ -99,41 +99,11 @@ class Forum::DiscourseImport::ImportTopicUsersTest < ActiveSupport::TestCase
 
     assert Forum::ThreadWatch.find_by(user: @alice).watching?
     refute Forum::ThreadWatch.find_by(user: @bob).watching?
-    assert Forum::ThreadWatch.find_by(user: carol).watching?
+    assert_nil Forum::ThreadWatch.find_by(user: carol)
     assert_nil Forum::ThreadWatch.find_by(user: dave)
-    assert_equal 3, stats[:watches_imported]
+    assert_equal 2, stats[:watches_imported]
     assert_equal 2, stats[:readings_imported]
-    assert_equal 2, Forum::Thread.find(1).watchers_count
-  end
-
-  test "only adds the missing watches when asked, leaving readings, watches and mutes alone" do
-    carol = create :user
-    link_discourse_user!(3, carol)
-    insert_discourse_topic!(id: 2, user_id: 1, title: "Another topic")
-    insert_discourse!(:topic_users, user_id: 1, topic_id: 1, notification_level: 2, last_read_post_number: 2)
-    insert_discourse!(:topic_users, user_id: 1, topic_id: 2, notification_level: 3, notifications_changed_at: 1.day.ago)
-    insert_discourse!(:topic_users, user_id: 2, topic_id: 1, notification_level: 3, notifications_changed_at: 1.day.ago)
-    insert_discourse!(:topic_users, user_id: 3, topic_id: 1, notification_level: 0)
-    run!
-    # As the import brought them across before tracking became a watch.
-    Forum::ThreadWatch.where(user: @alice, thread_id: 1).delete_all
-    Forum::ThreadReading.where(user: @alice).delete_all
-    Forum::ThreadWatch.find_by(user: @alice, thread_id: 2).update!(watching: false, updated_at: 1.week.ago)
-    Forum::ThreadWatch.find_by(user: @bob).update!(watching: false, updated_at: 1.week.ago)
-    Forum::Thread::UpdateWatchersCount.([1, 2])
-
-    2.times do
-      Forum::DiscourseImport::ImportTopicUsers.(discourse_source, Forum::DiscourseImport::UserMap.new(discourse_source),
-        missing_watches_only: true)
-    end
-
-    assert Forum::ThreadWatch.find_by(user: @alice, thread_id: 1).watching?
-    refute Forum::ThreadWatch.find_by(user: @alice, thread_id: 2).watching?
-    refute Forum::ThreadWatch.find_by(user: @bob).watching?
-    refute Forum::ThreadWatch.find_by(user: carol).watching?
-    assert_equal 0, Forum::ThreadReading.where(user: @alice).count
     assert_equal 1, Forum::Thread.find(1).watchers_count
-    assert_equal 0, Forum::Thread.find(2).watchers_count
   end
 
   test "keeps a newer choice made on our forum, and takes a newer one from Discourse" do

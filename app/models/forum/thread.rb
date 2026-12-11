@@ -88,7 +88,7 @@ class Forum::Thread < ApplicationRecord
   # The threads that are unread for the user: they watch the thread, and it has
   # a post after the last one they read. A thread they opened but don't watch
   # keeps its reading, so it still opens where they left off, but isn't
-  # unread, as on Discourse, which counted only tracked and watched topics.
+  # unread.
   scope :unread_for, lambda { |user|
     joins(:readings).where(forum_thread_readings: { user_id: user.id }).
       joins(:watches).where(forum_thread_watches: { user_id: user.id, watching: true }).

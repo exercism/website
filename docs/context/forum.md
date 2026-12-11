@@ -161,12 +161,12 @@ The cards and the tabs both count the user's unread and new threads.
 The page counts them once for each category (`Forum::Thread::CountUnseenPerCategory`), and the cards add those counts up.
 If the list has no filter beyond its category, the tabs add them up too, and otherwise `CountUnseen` counts the list itself.
 
-A thread is unread if the user watches it and it has a post after the last one they read (`Forum::Thread.unread_for`), as on Discourse, where only tracked and watched topics counted.
+A thread is unread if the user watches it and it has a post after the last one they read (`Forum::Thread.unread_for`).
 A thread the user has opened but doesn't watch, or has muted, keeps its reading, so its row still opens at the first post after it (`hasNewerPosts`), but it isn't in Unread, in the counts, or marked with a number.
 A thread is new if it was started in the last 14 days (`Forum::NEW_THREAD_PERIOD`) and the user has never opened it, watched or not, as on Discourse.
 The unread and new threads never overlap, because an unread thread has a reading.
 A reader can have read thousands of threads, so the unread counts start from the threads they watch, and compare each reading with the thread's `last_visible_post_number`, the number of the last post everyone sees, without looking through the posts (`Forum::Thread.newer_than_reading_sql`).
-On the imported data, for a reader with about 4,700 readings and 2,000 watches, the count takes under 20ms.
+On the imported data, the count takes a few milliseconds for a reader with about 6,000 readings, and under 20ms even with 2,000 watches.
 
 Above the list, on the right, are the Latest, Top, Unread and New tabs, and a "Filter" dropdown with a checkbox for each `mine` choice, and for Unresolved and Resolved, which replace each other (`ThreadFilterMenu`). On their left, the list's `<h1>` names the category, area and track. Signed-out visitors see Unread, New and the dropdown too. Their choice stays in the browser (`useSignedOutChoice`), and the list shows an empty state that offers to log in and then opens the chosen list. `EmptyThreads` has every empty state.
 
@@ -717,12 +717,11 @@ The import runs before the forum opens, and its code will be deleted after the r
   `last_read_post_number` becomes the reading in `forum_thread_readings`, so the Unread and New lists carry on from Discourse.
   Discourse numbers its small actions too, so a reading past the thread's last imported post is cut back to that post, and the next post written here shows as unread.
   A reading only moves forwards, as in `Forum::Thread::UpdateReading`, and it doesn't add to `views_count`, which comes from the topic's views.
-  A notification level of watching (3) or tracking (2) becomes a watch, and muted (0) becomes a mute.
-  Discourse counted a topic as unread only at tracking or watching, and our Unread list holds the threads someone watches, so both carry over.
-  Regular (1) gets no row.
+  A notification level of watching (3) becomes a watch, and muted (0) becomes a mute.
+  Tracking (2) and regular (1) get no row, because neither tells someone about every new post.
+  So a topic someone only tracked on Discourse isn't in their Unread list here, because Unread holds only the threads they watch.
   A watch or mute changes on a later run only if Discourse's `notifications_changed_at` is newer than ours.
   Rows for topics that weren't imported, and for the ghost and system users, are left out.
-  `bin/rails "forum:import_discourse_watches[<database url>]"` runs only this step's watches on a forum that is already in use, for an import made before tracking became a watch: it adds a watch for each topic someone tracked or watched, if they have no watch or mute for its thread here, updates `watchers_count`, and changes nothing else, so it can run again safely.
 - **Category watches.** `ImportCategoryUsers` reads `category_users`.
   A category watch here tells someone about each new thread in the category, so both watching (3) and watching first post (4) become a row in `forum_category_watches` for the category the topics went to.
   Watches on the track categories, and on the categories in `CATEGORY_WATCHES_LEFT_OUT`, stay out, because their topics go into a much broader category here.

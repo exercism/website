@@ -23,6 +23,8 @@ class Submission::TestRun < ApplicationRecord
       self.message = self.message.byteslice(0, MESSAGE_MAX_LEN - 1).scrub('')
     end
 
+    # A test runner's results can contain null bytes (for example from a
+    # student's output), which can't be saved into the database.
     self.message = self.message.delete("\0") if self.message
     self.output = self.output.delete("\0") if self.output
 

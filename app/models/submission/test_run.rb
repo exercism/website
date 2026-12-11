@@ -20,6 +20,7 @@ class Submission::TestRun < ApplicationRecord
     self.uuid = SecureRandom.uuid unless self.uuid
 
     if self.message.present? && self.message.bytesize > MESSAGE_MAX_LEN
+      # The cut can split a multi-byte character, so scrub drops the broken half.
       self.message = self.message.byteslice(0, MESSAGE_MAX_LEN - 1).scrub('')
     end
 

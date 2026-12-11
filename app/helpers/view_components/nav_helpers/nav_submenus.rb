@@ -79,7 +79,8 @@ module ViewComponents
           title: -> { I18n.t("components.nav_submenus.discover.forum.title") },
           description: -> { I18n.t("components.nav_submenus.discover.forum.description") },
           path: -> { Exercism::Routes.forum_root_path },
-          icon: :discourser,
+          icon: :forum,
+          icon_filter: "textColor6",
           view: :forum
         }
       ].freeze

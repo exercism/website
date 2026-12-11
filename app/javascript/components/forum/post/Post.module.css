@@ -326,6 +326,21 @@
 
 .body {
     min-width: 0;
+
+    /* On a phone, the header sits beside the avatar and the post's text and
+       actions use the card's full width under them both. */
+    @media (max-width: 719px) {
+        display: contents;
+
+        > :not(.header) {
+            grid-column: 1 / -1;
+        }
+
+        > .header {
+            align-self: center;
+            margin-bottom: 0;
+        }
+    }
 }
 
 .header {

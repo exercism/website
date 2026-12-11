@@ -40,6 +40,14 @@ module ViewComponents
 
       DISCOVER_SUBMENU = [
         {
+          title: -> { I18n.t("components.nav_submenus.discover.forum.title") },
+          description: -> { I18n.t("components.nav_submenus.discover.forum.description") },
+          path: -> { Exercism::Routes.forum_root_path },
+          icon: :forum,
+          icon_filter: "textColor6",
+          view: :forum
+        },
+        {
           title: -> { I18n.t("components.nav_submenus.discover.perks.title") },
           description: -> { I18n.t("components.nav_submenus.discover.perks.description") },
           path: -> { Exercism::Routes.perks_path },
@@ -74,14 +82,6 @@ module ViewComponents
           icon: 'external-site-discord-blue',
           view: :discord,
           external: true
-        },
-        {
-          title: -> { I18n.t("components.nav_submenus.discover.forum.title") },
-          description: -> { I18n.t("components.nav_submenus.discover.forum.description") },
-          path: -> { Exercism::Routes.forum_root_path },
-          icon: :forum,
-          icon_filter: "textColor6",
-          view: :forum
         }
       ].freeze
 

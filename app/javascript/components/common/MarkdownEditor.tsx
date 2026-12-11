@@ -12,6 +12,13 @@ export type MarkdownEditorHandle = {
   focus: () => void
 }
 
+// Names a markdown field on the server, which previews with the same options
+// as the model that will store it.
+export type MarkdownRenderer =
+  | 'mentor_discussion_post'
+  | 'mentor_request_comment'
+  | 'representation_feedback'
+
 export default function MarkdownEditor({
   contextId,
   onChange = () => null,
@@ -22,7 +29,7 @@ export default function MarkdownEditor({
   defaultValue = '',
   value = '',
   options = {},
-  autolink = false,
+  renderer,
 }: {
   contextId?: string
   url?: string
@@ -31,7 +38,7 @@ export default function MarkdownEditor({
   value?: string
   onChange?: (value: string) => void
   options?: EasyMDE.Options
-  autolink?: boolean
+  renderer?: MarkdownRenderer
 }): JSX.Element {
   const { t } = useAppTranslation('components/common/MarkdownEditor.tsx')
   const getInstance = useCallback(
@@ -94,11 +101,14 @@ export default function MarkdownEditor({
           endpoint: url,
           method: 'POST',
           body: JSON.stringify({
-            parse_options: {
-              strip_h1: false,
-              lower_heading_levels_by: 2,
-              autolink,
-            },
+            ...(renderer
+              ? { renderer }
+              : {
+                  parse_options: {
+                    strip_h1: false,
+                    lower_heading_levels_by: 2,
+                  },
+                }),
             markdown: markdown,
           }),
         })
@@ -115,7 +125,7 @@ export default function MarkdownEditor({
       },
       ...options,
     }
-  }, [contextId, options, url, isBelowLgWidth, t, autolink])
+  }, [contextId, options, url, isBelowLgWidth, t, renderer])
 
   return (
     <SimpleMDE

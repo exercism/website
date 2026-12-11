@@ -25,6 +25,7 @@ export const DiscussionPostEdit = ({
           onDelete={onDelete}
           onCancel={onCancel}
           defaultError={DEFAULT_ERROR}
+          renderer="mentor_discussion_post"
         />
       </div>
     </div>

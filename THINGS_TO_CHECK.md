@@ -538,3 +538,9 @@ The forum's PRs are merged into this branch. Each one adds what needs checking b
 - Post a mentoring discussion message containing a bare URL such as "see https://exercism.org/tracks/ruby." and check it renders as a link without the full stop.
 - Do the same in a student's request comment (`app/javascript/components/mentoring/request/StartDiscussionPanel.tsx`, whose preview does not autolink yet) and in a representation's feedback (`app/javascript/components/mentoring/representation/right-pane/RepresentationFeedbackEditor.tsx`, whose preview does).
 - Existing mentoring posts, requests and feedback keep their stored HTML until they are saved again.
+
+## Mentoring previews match saved rendering
+
+- In a mentoring discussion (`AddDiscussionPostForm.tsx`, `DiscussionPostEdit.tsx`), write a post containing a bare URL and open the preview. The URL should be a link, as it is once saved.
+- Do the same for the request comment on `StartDiscussionPanel.tsx` and for representation feedback (`RepresentationFeedbackEditor.tsx` and the preview modal in `MentoringConversation.tsx`).
+- Community solution comments (`NewCommentForm.tsx`, `CommentEdit.tsx`) still preview as before.

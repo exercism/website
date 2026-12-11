@@ -57,7 +57,7 @@ export function RepresentationFeedbackEditor({
         onChange={onChange}
         editorDidMount={handleEditorDidMount}
         value={value}
-        autolink
+        renderer="representation_feedback"
       />
 
       <div className="editor-footer">

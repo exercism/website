@@ -61,11 +61,7 @@ export default function MentoringConversation({
         )?.content,
         method: 'POST',
         body: JSON.stringify({
-          parse_options: {
-            strip_h1: false,
-            lower_heading_levels_by: 2,
-            autolink: true,
-          },
+          renderer: 'representation_feedback',
           markdown,
         }),
       })

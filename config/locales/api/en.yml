@@ -49,6 +49,7 @@ en:
       invalid_auth_token: "The auth token provided is invalid"
       invalid_mentor_student_relationship: "There is not a valid relationship between you and this student"
       iteration_not_found: "The iteration you specified does not exist"
+      invalid_renderer: "This markdown renderer is not recognized"
       profile_not_found: "This profile could not be found"
       resource_not_found: "This URL was not recognized"
       solution_not_found: "This solution could not be found"

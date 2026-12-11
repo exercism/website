@@ -13,6 +13,9 @@ If part of the forum's new design has no functionality behind it yet, it is list
 - For iHiD: should "Thread at a glance" show "Track: Ruby" at all? A thread with a track and no exercise shows the track there as a plain "Track:" label and a link (`thread/ThreadGlance.tsx`). Nicole doesn't think it belongs there, and as it stands it looks unfinished beside the box's styled tag, exercise card and timeline. The track also shows after a moderator moves the thread to a category without tracks, such as Off-topic (check 35 in `FORUM_CHECKS.md`, `/forum/t/check-moderator-switches-and-dropdowns/900027`).
 - For iHiD: do we want a flair icon for bootcamp members? The credentials chip beside an author's name shows icons for other groups (such as maintainers, mentors and Insiders), but a bootcamper gets only their reputation (check 36 in `FORUM_CHECKS.md`, `check-bootcamper` on `/forum/t/check-bootcamp-thread/900028`).
 - For iHiD: for a moderator on Building Exercism (`/forum/building-exercism`), should the area dropdown start on Moderators in place of "All areas"? (Check 37 in `FORUM_CHECKS.md`.)
+- For iHiD: what should the author of a thread waiting for Jev see (check 41 in `FORUM_CHECKS.md`, signed in as `check-waiting-for-jev` on `/forum/t/check-thread-waiting-for-jev/900032`)? Nicole isn't sure, and noticed two things:
+  - "Thread at a glance" says "Deleted user started it". The server leaves out a thread's author while its opening post is being checked, and the timeline falls back to the deleted-user name, which tells the author they've been deleted. Should the author and the moderators see the real name (a server change), or should the line leave out who started it?
+  - The post shows an empty heart, though the check expects no Like. Nobody else can see the post, so it can't be liked. Should the heart go?
 
 ## Where things are
 

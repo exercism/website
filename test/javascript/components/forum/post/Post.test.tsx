@@ -143,7 +143,7 @@ describe('Post author', () => {
       />
     )
 
-    expect(screen.getByText('deleted user')).toBeInTheDocument()
+    expect(screen.getByText('Deleted user')).toBeInTheDocument()
     expect(screen.queryByAltText('Reputation')).toBeNull()
   })
 

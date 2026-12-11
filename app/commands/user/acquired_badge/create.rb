@@ -1,9 +1,7 @@
 class User::AcquiredBadge::Create
   include Mandate
 
-  # With notify: false, the badge arrives already revealed, with no
-  # notification and no email.
-  initialize_with :user, :slug, send_email: true, notify: true
+  initialize_with :user, :slug, send_email: true
 
   def call
     # Check to see if it exists already before
@@ -19,9 +17,16 @@ class User::AcquiredBadge::Create
     begin
       User::AcquiredBadge.create!(
         user:,
-        badge:,
-        revealed: !notify
-      ).tap { |uab| notify!(uab) if notify }
+        badge:
+      ).tap do |uab|
+        if badge.send_email_on_acquisition? && send_email
+          User::Notification::CreateEmailOnly.(user, :acquired_badge,
+            user_acquired_badge: uab)
+        end
+
+        User::Notification::Create.(user, badge.notification_key) if badge.notification_key.present?
+        User::ResetCache.defer(user, :has_unrevealed_badges?)
+      end
 
     # Guard against the race condition
     # and return the badge if it's been created
@@ -35,16 +40,6 @@ class User::AcquiredBadge::Create
   end
 
   private
-  def notify!(uab)
-    if badge.send_email_on_acquisition? && send_email
-      User::Notification::CreateEmailOnly.(user, :acquired_badge,
-        user_acquired_badge: uab)
-    end
-
-    User::Notification::Create.(user, badge.notification_key) if badge.notification_key.present?
-    User::ResetCache.defer(user, :has_unrevealed_badges?)
-  end
-
   memoize
   def badge
     Badge.find_by_slug!(slug) # rubocop:disable Rails/DynamicFindBy

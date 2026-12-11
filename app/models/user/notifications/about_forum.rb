@@ -1,12 +1,11 @@
-# What the three forum notifications share. Each one is about a post: a new
-# thread in a category the user watches (ForumThreadNotification), a new post
-# in a thread they watch (ForumPostNotification), or a post that mentions them
-# (ForumMentionNotification). Forum::Post::Notify decides who gets which.
-module User::Notifications::AboutForumPost
+# What the three forum notifications share: a new thread in a category the
+# user watches (ForumThreadNotification), a new post in a thread they watch
+# (ForumPostNotification), and a post that mentions them
+# (ForumMentionNotification). Each one has a thread and a post to show. For a
+# new thread, the post is its opening post.
+module User::Notifications::AboutForum
   extend ActiveSupport::Concern
 
-  # The forum's notification types, most specific first. Someone who qualifies
-  # for more than one about the same post gets only the first.
   TYPES = %w[
     User::Notifications::ForumMentionNotification
     User::Notifications::ForumThreadNotification
@@ -18,10 +17,8 @@ module User::Notifications::AboutForumPost
     # the thread at any post marks the notification read (see
     # Forum::Thread::UpdateReading).
     before_validation on: :create do
-      self.path = User::Notifications::AboutForumPost.path_for(thread)
+      self.path = User::Notifications::AboutForum.path_for(thread)
     end
-
-    delegate :thread, to: :post
   end
 
   def self.path_for(thread) = Exercism::Routes.forum_thread_path(thread.slug, thread)
@@ -33,6 +30,9 @@ module User::Notifications::AboutForumPost
 
   def image_type = :avatar
   def image_url = post.user.avatar_url
+
+  # While the post is held for moderation, the notification waits with it
+  # (see User::Notification#held_for_moderation? and Moderation::ReleaseNotifications).
   def moderated_content = post
   def guard_params = "Forum::Post##{post.id}"
 

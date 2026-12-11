@@ -17,15 +17,20 @@ class User::Notifications::ForumPostNotificationTest < ActiveSupport::TestCase
     assert_equal "/forum/t/#{thread.slug}/#{thread.id}", notification.path
   end
 
-  test "a new thread says who started it and in which category" do
+  test "a new thread says who started it, its title and its category" do
+    user = create :user
     author = create :user, handle: "alice"
-    thread = create :forum_thread, category: Forum::Category.find(:support_questions)
+    thread = create :forum_thread, title: "Hello?", category: Forum::Category.find(:support_questions)
     post = create(:forum_post, thread:, user: author, number: 1)
 
-    notification = User::Notifications::ForumThreadNotification.create!(user: create(:user),
-      params: { post:, watched_category_key: "support" })
+    notification = User::Notifications::ForumThreadNotification.create!(user:,
+      params: { thread:, watched_category_key: "support" })
 
-    assert_equal "<strong>alice</strong> started a thread in “<strong>Questions</strong>”", notification.text
+    assert_equal "#{user.id}|forum_thread|Forum::Thread##{thread.id}", notification.uniqueness_key
+    assert_equal "<strong>alice</strong> started a new thread titled “<strong>Hello?</strong>” in <strong>Questions</strong>",
+      notification.text
+    assert_equal post, notification.post
+    assert_equal post, notification.moderated_content
     assert_equal Forum::Category.find(:support), notification.watched_category
     assert_equal "/forum/t/#{thread.slug}/#{thread.id}", notification.path
   end

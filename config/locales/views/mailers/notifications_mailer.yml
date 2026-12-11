@@ -2,8 +2,8 @@ en:
   notifications_mailer:
     forum_thread:
       title: "New thread"
-      subject: "%{author_handle} started “%{thread_title}” in “%{category_name}”"
-      intro: "%{author_handle} started “%{thread_title}” in “%{category_name}”"
+      subject: "%{author_handle} started a new thread titled “%{thread_title}” in %{category_name}"
+      intro: "%{author_handle} started a new thread titled “%{thread_title}” in %{category_name}"
       why: "You're getting this email because you watch “%{category_name}” on the forum. We email you once about each new thread in it."
     forum_post:
       title: "New post"

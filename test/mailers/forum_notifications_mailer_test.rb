@@ -32,15 +32,16 @@ class ForumNotificationsMailerTest < ActionMailer::TestCase
     author = create :user, handle: "alice"
     category = Forum::Category.find(:support_questions)
     thread = create(:forum_thread, title: "Hello?", category:)
-    post = create(:forum_post, thread:, user: author, number: 1)
-    notification = create(:forum_thread_notification, user:, params: { post:, watched_category_key: "support" },
+    create(:forum_post, thread:, user: author, number: 1, content_markdown: "Is this thing on?")
+    notification = create(:forum_thread_notification, user:, params: { thread:, watched_category_key: "support" },
       status: :unread)
 
     email = NotificationsMailer.with(notification:).forum_thread
 
-    assert_equal "alice started “Hello?” in “Questions”", email.subject
+    assert_equal "alice started a new thread titled “Hello?” in Questions", email.subject
     html = email.html_part.body.to_s
-    assert_includes html, "alice started “Hello?” in “Questions”"
+    assert_includes html, "alice started a new thread titled “Hello?” in Questions"
+    assert_includes html, "Is this thing on?"
     assert_includes html, "because you watch “Bugs, problems and questions” on the forum."
     assert_includes html, "key=email_on_forum_thread_notification"
     assert_equal Forum::Category.find(:support), Forum::UnwatchToken.read(unwatch_token(html)).category

@@ -14,6 +14,7 @@ class Forum::Thread::Create
       )
       Forum::Post::Create.(thread, user, content_markdown)
       Forum::Draft.where(user:, key: Forum::Draft::NEW_THREAD_KEY).destroy_all
+      Forum::Thread::Notify.defer(thread)
       thread.reload
     end
   end

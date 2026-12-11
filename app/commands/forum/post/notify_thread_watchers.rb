@@ -23,8 +23,8 @@ class Forum::Post::NotifyThreadWatchers
 
   def unread_ids
     User::Notification.pending_or_unread.
-      where(type: User::Notifications::AboutForumPost::TYPES, user_id: watcher_ids,
-        path: User::Notifications::AboutForumPost.path_for(thread)).
+      where(type: User::Notifications::AboutForum::TYPES, user_id: watcher_ids,
+        path: User::Notifications::AboutForum.path_for(thread)).
       pluck(:user_id)
   end
 end

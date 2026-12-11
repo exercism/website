@@ -95,7 +95,7 @@ en:
     # Forum
     forum_thread:
       1: >
-        <strong>%{author_handle}</strong> started a thread in “<strong>%{category_name}</strong>”
+        <strong>%{author_handle}</strong> started a new thread titled “<strong>%{thread_title}</strong>” in <strong>%{category_name}</strong>
     forum_post:
       1: >
         <strong>%{author_handle}</strong> posted in “<strong>%{thread_title}</strong>”

@@ -4,21 +4,28 @@
 #   (a disabled author's posts show to others as deleted),
 # - the post's author,
 # - anyone who muted the thread,
-# - anyone who already has a notification about this post, so each person
-#   hears about a post once (see Forum::Post::Notify),
+# - unless skip_notified is false, anyone who already has a mention or
+#   new-post notification about this post, so each person hears about a post
+#   once (see Forum::Post::Notify),
 # - anyone who can't see the thread. If the post itself is held for
 #   moderation, it may be what holds the thread back, and its notifications
-#   wait for the check (see moderated_content), so then only the category's
-#   audience counts.
+#   wait for the check (see User::Notifications::AboutForum#moderated_content),
+#   so then only the category's audience counts.
 class Forum::Post::RetrieveNotifiableUsers
   include Mandate
 
-  initialize_with :post, :user_ids
+  NOTIFIED_TYPES = %w[
+    User::Notifications::ForumMentionNotification
+    User::Notifications::ForumPostNotification
+  ].freeze
+
+  initialize_with :post, :user_ids, skip_notified: true
 
   def call
     return [] if post.deleted? || post.user.disabled?
 
-    ids = user_ids.uniq - [post.user_id] - muted_ids - notified_ids
+    ids = user_ids.uniq - [post.user_id] - muted_ids
+    ids -= notified_ids if skip_notified
     User.where(id: ids).includes(:data).select { |user| can_see_thread?(user) }
   end
 
@@ -32,7 +39,7 @@ class Forum::Post::RetrieveNotifiableUsers
   def muted_ids = Forum::ThreadWatch.where(thread:, watching: false).pluck(:user_id)
 
   def notified_ids
-    User::Notification.where(type: User::Notifications::AboutForumPost::TYPES,
+    User::Notification.where(type: NOTIFIED_TYPES,
       moderated_content_type: Forum::Post.polymorphic_name, moderated_content_id: post.id).pluck(:user_id)
   end
 end

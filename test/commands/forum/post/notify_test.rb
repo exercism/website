@@ -17,44 +17,14 @@ class Forum::Post::NotifyTest < ActiveSupport::TestCase
     assert_equal post, notification.post
   end
 
-  test "a new thread notifies the watchers of its category and of its parent" do
-    parent = Forum::Category.find(:support)
-    area = Forum::Category.find(:support_translation)
-    thread = create :forum_thread, category: area
-    parent_watcher = create(:forum_category_watch, category: parent).user
-    area_watcher = create(:forum_category_watch, category: area).user
-    both_watcher = create(:forum_category_watch, category: parent).user
-    create(:forum_category_watch, category: area, user: both_watcher)
-
-    Forum::Post::Notify.(create(:forum_post, thread:, number: 1))
-
-    notifications = User::Notifications::ForumThreadNotification.all.index_by(&:user)
-    assert_equal [parent_watcher, area_watcher, both_watcher].sort_by(&:id), notifications.keys.sort_by(&:id)
-    assert_equal parent, notifications[parent_watcher].watched_category
-    assert_equal area, notifications[area_watcher].watched_category
-    assert_equal area, notifications[both_watcher].watched_category
-    assert_equal 3, User::Notification.count
-  end
-
-  test "a reply doesn't notify the category's watchers" do
+  test "a post doesn't notify the category's watchers, even a new thread's opening post" do
     thread = create :forum_thread
     create(:forum_category_watch, category: thread.category)
 
+    Forum::Post::Notify.(create(:forum_post, thread:, number: 1))
     Forum::Post::Notify.(create(:forum_post, thread:, number: 2))
 
     refute User::Notification.exists?
-  end
-
-  test "a new thread made with Forum::Thread::Create notifies its category's watchers" do
-    category = Forum::Category.find(:programming)
-    watcher = create(:forum_category_watch, category:).user
-    author = create :user
-
-    thread = Forum::Thread::Create.(author, category, "Hello", "Hi everyone")
-    Forum::Post::Notify.(thread.first_post)
-
-    assert_equal [watcher], User::Notifications::ForumThreadNotification.all.map(&:user)
-    assert_equal 1, User::Notification.count
   end
 
   test "a post notifies everyone it mentions, whether or not they watch the thread" do
@@ -71,21 +41,17 @@ class Forum::Post::NotifyTest < ActiveSupport::TestCase
     assert_equal 2, User::Notification.count
   end
 
-  test "each person hears about a post once: a mention beats a new thread, which beats a new post" do
-    category = Forum::Category.find(:programming)
-    thread = create(:forum_thread, category:)
+  test "each person hears about a post once: a mention beats a new post" do
+    thread = create :forum_thread
     mentioned = create :user, handle: "mentioned"
-    category_watcher = create :user
-    [mentioned, category_watcher].each do |user|
-      create(:forum_category_watch, category:, user:)
-      create(:forum_thread_watch, thread:, user:)
-    end
-    post = create(:forum_post, thread:, number: 1, content_markdown: "Hi @mentioned")
+    watcher = create :user
+    [mentioned, watcher].each { |user| create(:forum_thread_watch, thread:, user:) }
+    post = create(:forum_post, thread:, number: 2, content_markdown: "Hi @mentioned")
 
     Forum::Post::Notify.(post)
 
     assert_instance_of User::Notifications::ForumMentionNotification, User::Notification.find_by!(user: mentioned)
-    assert_instance_of User::Notifications::ForumThreadNotification, User::Notification.find_by!(user: category_watcher)
+    assert_instance_of User::Notifications::ForumPostNotification, User::Notification.find_by!(user: watcher)
     assert_equal 2, User::Notification.count
   end
 
@@ -145,11 +111,11 @@ class Forum::Post::NotifyTest < ActiveSupport::TestCase
     category = Forum::Category.find(:building_moderators)
     thread = create(:forum_thread, category:)
     moderator = create :user, roles: [:moderator]
-    create(:forum_category_watch, category:, user: moderator)
-    create(:forum_category_watch, category:)
+    create(:forum_thread_watch, thread:, user: moderator)
+    create(:forum_thread_watch, thread:)
     create :user, handle: "outsider"
 
-    Forum::Post::Notify.(create(:forum_post, thread:, number: 1, content_markdown: "Hi @outsider"))
+    Forum::Post::Notify.(create(:forum_post, thread:, number: 2, content_markdown: "Hi @outsider"))
 
     assert_equal [moderator], User::Notification.all.map(&:user)
   end
@@ -157,7 +123,6 @@ class Forum::Post::NotifyTest < ActiveSupport::TestCase
   test "a deleted opening post notifies nobody" do
     thread = create :forum_thread
     create(:forum_thread_watch, thread:)
-    create(:forum_category_watch, category: thread.category)
     create :user, handle: "alice"
 
     Forum::Post::Notify.(create(:forum_post, thread:, number: 1, deleted_at: Time.current, content_markdown: "Hi @alice"))

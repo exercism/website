@@ -11,10 +11,10 @@ FactoryBot.define do
   factory :forum_thread_notification, class: "User::Notifications::ForumThreadNotification" do
     user
     params do
-      post = create(:forum_post, number: 1)
+      thread = create(:forum_post, number: 1).thread
       {
-        post:,
-        watched_category_key: post.thread.category.key
+        thread:,
+        watched_category_key: thread.category.key
       }
     end
   end

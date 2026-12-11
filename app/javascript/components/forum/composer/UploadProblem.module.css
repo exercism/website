@@ -1,0 +1,43 @@
+/* Why an image didn't upload, just under the editor's toolbar, as the forum's
+   error toasts look. It opens where the date picker does. */
+.problem {
+    position: absolute;
+    top: calc(100% + 4px);
+    inset-inline: 4px;
+    z-index: 110;
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 10px 14px;
+    border: 1px solid color-mix(in srgb, var(--forum-red) 35%, transparent);
+    border-radius: 12px;
+    background: color-mix(
+        in srgb,
+        var(--forum-red) 6%,
+        var(--backgroundColorA)
+    );
+    box-shadow: 0 12px 32px rgba(79, 72, 160, 0.18);
+    font-size: 15px;
+    font-weight: 500;
+    line-height: 1.4;
+    color: var(--textColor1);
+    cursor: pointer;
+}
+
+/* A white cross on a red circle, as the toast's icon is. */
+.icon {
+    flex-shrink: 0;
+    display: grid;
+    place-items: center;
+    width: 20px;
+    height: 20px;
+    margin-top: 1px;
+    border-radius: 50%;
+    background: var(--forum-red);
+    color: #fff;
+
+    svg {
+        width: 12px;
+        height: 12px;
+    }
+}

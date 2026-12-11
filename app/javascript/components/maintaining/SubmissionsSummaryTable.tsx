@@ -48,18 +48,20 @@ export function SubmissionsSummaryTable({
 
   useEffect(() => {
     const received = (event: SubmissionEvent) => {
-      const existingSubmissions = [...stateSubmissions]
-      const existingIndex = existingSubmissions.findIndex(
-        (submission) => submission.uuid === event.submission.uuid
-      )
+      setSubmissions((stateSubmissions) => {
+        const existingSubmissions = [...stateSubmissions]
+        const existingIndex = existingSubmissions.findIndex(
+          (submission) => submission.uuid === event.submission.uuid
+        )
 
-      if (existingIndex !== -1) {
-        existingSubmissions[existingIndex] = event.submission
-      } else {
-        existingSubmissions.unshift(event.submission)
-      }
+        if (existingIndex !== -1) {
+          existingSubmissions[existingIndex] = event.submission
+        } else {
+          existingSubmissions.unshift(event.submission)
+        }
 
-      setSubmissions(existingSubmissions)
+        return existingSubmissions
+      })
     }
 
     const subscription = consumer.subscriptions.create(
@@ -67,7 +69,7 @@ export function SubmissionsSummaryTable({
       { received }
     )
     return () => unsubscribeFromWebsocketsSoon(subscription)
-  })
+  }, [])
 
   return (
     <table>

@@ -92,7 +92,9 @@ export interface ForumThreadExercise extends ForumExercise {
 export interface ForumThreadSummary {
   id: number
   slug: string
+  // As written, with any shortcodes. titleHtml shows them as emoji and icons.
   title: string
+  titleHtml: string
   category: ForumCategoryRef
   track: ForumTrack | null
   exercise: ForumThreadExercise | null
@@ -212,6 +214,7 @@ export interface SearchQuery {
 export interface QuickSearchThread {
   id: number
   title: string
+  titleHtml: string
   path: string
   category: string
   isResolved: boolean

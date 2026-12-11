@@ -1,7 +1,8 @@
 # Renders a private message's markdown to the HTML stored in content_html. The
 # New conversation preview uses this too, so it matches the saved message.
-# Messages get the same strict scrub, [math] (see Markdown::ExtractMath) and
-# other sites' images as links as forum posts, without @mentions.
+# Messages get the same strict scrub, shortcodes, [math] (see
+# Markdown::ExtractMath) and other sites' images as links as forum posts,
+# without @mentions.
 class Markdown::ParseForConversations
   include Mandate
 
@@ -12,6 +13,7 @@ class Markdown::ParseForConversations
   def call
     text, expressions = Markdown::ExtractMath.(markdown.to_s)
     html = Markdown::Parse.(text, **PARSE_OPTIONS)
-    Markdown::InsertMath.(Markdown::LinkRemoteImages.(html), expressions)
+    html = Markdown::RenderShortcodes.(Markdown::LinkRemoteImages.(html))
+    Markdown::InsertMath.(html, expressions)
   end
 end

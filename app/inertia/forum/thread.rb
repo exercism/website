@@ -46,7 +46,7 @@ class Inertia::Forum::Thread < Inertia::Forum::Page
   attr_reader :thread, :page, :post_number
 
   def breadcrumbs
-    [[t("forum.name"), helpers.forum_root_url], *category_crumbs, *track_crumbs, *locale_crumbs, [thread.title, thread_url]]
+    [[t("forum.name"), helpers.forum_root_url], *category_crumbs, *track_crumbs, *locale_crumbs, [thread.title_text, thread_url]]
   end
 
   def category_crumbs = [thread.category.parent, thread.category].compact.map { |c| [c.name, helpers.forum_category_url(c)] }
@@ -68,7 +68,7 @@ class Inertia::Forum::Thread < Inertia::Forum::Page
     [[::Forum.locale_name(thread.locale), helpers.forum_category_url(thread.category, language: thread.locale)]]
   end
 
-  def heading = thread.title
+  def heading = thread.title_text
 
   def thread_url = "#{helpers.request.base_url}#{helpers.forum_thread_path(thread.slug, thread)}"
 

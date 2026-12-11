@@ -8,6 +8,7 @@ class Forum::SerializeQuickSearchThread
     {
       id: thread.id,
       title: thread.title,
+      title_html: thread.title_html,
       path: Exercism::Routes.forum_thread_path(thread.slug, thread),
       category: thread.category.name,
       is_resolved: thread.resolved?

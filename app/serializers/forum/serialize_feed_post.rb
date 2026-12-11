@@ -15,6 +15,7 @@ class Forum::SerializeFeedPost
     {
       id: thread.id,
       title: thread.title,
+      title_html: thread.title_html,
       slug: thread.slug,
       category: Forum::SerializeCategoryLabel.(thread.category),
       track_slug: thread.track&.slug,

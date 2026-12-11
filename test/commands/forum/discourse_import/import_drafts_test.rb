@@ -22,14 +22,14 @@ class Forum::DiscourseImport::ImportDraftsTest < ActiveSupport::TestCase
   test "imports the newest new topic draft, with its category, track and exercise" do
     insert_draft!("new_topic_1", { action: "createTopic", title: "Older idea", reply: "Old", categoryId: 10 },
       updated_at: 2.months.ago)
-    insert_draft!("new_topic_2", { action: "createTopic", title: "Stuck on Two Fer", reply: "I tried :smile:",
+    insert_draft!("new_topic_2", { action: "createTopic", title: "Stuck on Two Fer", reply: "I tried :track_ruby:",
                                    categoryId: 10, tags: ["two-fer"] })
 
     stats = run!
 
     draft = Forum::Draft.find_by!(user: @alice, key: Forum::Draft::NEW_THREAD_KEY)
     assert_equal "Stuck on Two Fer", draft.title
-    assert_equal "I tried 😄", draft.content_markdown
+    assert_equal "I tried :lang-ruby:", draft.content_markdown
     assert_equal Forum::Category.find("programming"), draft.category
     assert_equal "ruby", draft.track_slug
     assert_equal "two-fer", draft.exercise_slug

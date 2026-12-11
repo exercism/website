@@ -54,7 +54,7 @@ class Forum::DiscourseImport::ConvertPoll
   def body_lines = body.to_s.lines.map(&:strip)
 
   # Discourse keeps each option as HTML. Emoji are images with the shortcode
-  # as their alt text, which ConvertMarkdown then turns into the emoji.
+  # as their alt text, which the renderer then shows as the emoji.
   def option_text(html)
     text = html.to_s.gsub(EMOJI_IMAGE) { ::Regexp.last_match(1) }.gsub(/<[^>]*>/, "")
     CGI.unescapeHTML(text).squish

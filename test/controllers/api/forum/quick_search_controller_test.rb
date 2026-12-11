@@ -12,7 +12,8 @@ class API::Forum::QuickSearchControllerTest < API::BaseTestCase
 
     assert_response :ok
     assert_equal [
-      { "id" => @thread.id, "title" => "Borrow checker trouble", "path" => "/forum/t/#{@thread.slug}/#{@thread.id}",
+      { "id" => @thread.id, "title" => "Borrow checker trouble", "title_html" => "Borrow checker trouble",
+        "path" => "/forum/t/#{@thread.slug}/#{@thread.id}",
         "category" => "Programming", "is_resolved" => false }
     ], response.parsed_body["threads"]
     assert_empty response.parsed_body["suggestions"]

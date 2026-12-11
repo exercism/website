@@ -52,6 +52,7 @@ const thread = (extra: Partial<ForumThread> = {}): ForumThread =>
     id: 7,
     slug: 'stuck-on-bob',
     title: 'Stuck on Bob',
+    titleHtml: 'Stuck on Bob',
     category: {
       id: 'programming',
       slug: 'programming',

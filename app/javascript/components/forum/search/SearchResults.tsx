@@ -5,6 +5,7 @@ import { RelativeTime } from '@/components/forum/common/RelativeTime'
 import type { ForumSearchResult } from '@/components/forum/types'
 import { threadPath } from '@/utils/forum/urls'
 import { CategoryLabel } from '../categories/CategoryLabel'
+import { ThreadTitle } from '../common/ThreadTitle'
 import { TrackLabel } from '../common/TrackLabel'
 import styles from './SearchResults.module.css'
 
@@ -18,7 +19,7 @@ export function SearchResults({ results }: { results: ForumSearchResult[] }) {
             href={threadPath(thread, post?.number)}
             className={styles.result}
           >
-            <span className={styles.title}>{thread.title}</span>
+            <ThreadTitle html={thread.titleHtml} className={styles.title} />
             <span className={styles.meta}>
               <CategoryLabel category={thread.category} />
               <TrackLabel track={thread.track} />

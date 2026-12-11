@@ -102,7 +102,7 @@ class Forum::DiscourseImport::ConvertMarkdownTest < ActiveSupport::TestCase
       Which track next?
 
       - Rust: 3 votes (60%)
-      - Go 😄: 2 votes (40%)
+      - Go :smile:: 2 votes (40%)
 
       5 people voted.
 
@@ -135,8 +135,12 @@ class Forum::DiscourseImport::ConvertMarkdownTest < ActiveSupport::TestCase
     assert_equal "![logo](https://example.com/logo.png)", convert("![logo|100x100, 50%](https://example.com/logo.png)")
   end
 
-  test "turns known emoji shortcodes into emoji" do
-    assert_equal "Thanks 🙂 👋 :not_an_emoji:", convert("Thanks :slight_smile: :wave:t3: :not_an_emoji:")
+  test "keeps emoji shortcodes for the renderer" do
+    assert_equal "Thanks :slight_smile: :wave:t3:", convert("Thanks :slight_smile: :wave:t3:")
+  end
+
+  test "turns Discourse's track emoji into track shortcodes" do
+    assert_equal "I love :lang-python: and :lang-common-lisp:", convert("I love :track_python: and :track_common_lisp:")
   end
 
   test "leaves code alone" do
@@ -175,19 +179,19 @@ class Forum::DiscourseImport::ConvertMarkdownTest < ActiveSupport::TestCase
   end
 
   test "leaves indented code alone" do
-    raw = "Like this:\n\n    [quote]x[/quote] :smile:\n\n    echo $$x$$\n\nDone :smile:"
+    raw = "Like this:\n\n    [quote]x[/quote] :track_go:\n\n    echo $$x$$\n\nDone :track_go:"
 
-    assert_equal "Like this:\n\n    [quote]x[/quote] :smile:\n\n    echo $$x$$\n\nDone 😄", convert(raw)
+    assert_equal "Like this:\n\n    [quote]x[/quote] :track_go:\n\n    echo $$x$$\n\nDone :lang-go:", convert(raw)
   end
 
   test "converts indented text in a list item and straight after a paragraph" do
-    raw = "- Item\n\n    More :smile:\n\nA line\n    carried on :smile:"
+    raw = "- Item\n\n    More :track_go:\n\nA line\n    carried on :track_go:"
 
-    assert_equal "- Item\n\n    More 😄\n\nA line\n    carried on 😄", convert(raw)
+    assert_equal "- Item\n\n    More :lang-go:\n\nA line\n    carried on :lang-go:", convert(raw)
   end
 
-  test "leaves shortcodes inside other text alone" do
-    assert_equal "Foo::x::Bar and 🎉🚀 and 😄: done", convert("Foo::x::Bar and :tada::rocket: and :smile:: done")
+  test "leaves track emoji inside other text alone" do
+    assert_equal "Foo::track_go::Bar", convert("Foo::track_go::Bar")
   end
 
   test "takes the quote's author from username when Discourse wrote a full name" do

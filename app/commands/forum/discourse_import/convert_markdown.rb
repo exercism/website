@@ -14,7 +14,9 @@
 # - Uploads (upload://<base62 sha1>.png and /uploads/default/... URLs) point
 #   to our copies. An upload we have no copy of becomes its name as text.
 # - Image sizes in alt text ("![photo|690x388](...)") are dropped.
-# - Common emoji shortcodes (:slight_smile:) become the emoji.
+# - Discourse's track emoji (:track_python:) become our track shortcodes
+#   (:lang-python:). Other shortcodes stay as they are, and the renderer
+#   shows them as emoji (see Markdown::RenderShortcodes).
 # - @mentions name the Exercism user's handle today, so that a mention of
 #   someone who has since changed their handle doesn't lead to whoever has
 #   the old one now. `users` finds the handles (see
@@ -40,7 +42,7 @@ class Forum::DiscourseImport::ConvertMarkdown
     text = convert_images(text)
     text = convert_links(text)
     text = convert_bare_uploads(text)
-    text = convert_emoji(text)
+    text = convert_track_emoji(text)
     text = convert_mentions(text)
     text = convert_math(text)
     # The blocks above add blank lines around themselves.
@@ -172,12 +174,8 @@ class Forum::DiscourseImport::ConvertMarkdown
     text.gsub(UPLOAD_REFERENCE) { |reference| upload_url(reference) || reference }
   end
 
-  # Shortcodes written next to each other (":tada::rocket:") are all
-  # converted, but not ones inside other text, as in "Foo::x::Bar".
-  def convert_emoji(text)
-    text.gsub(EMOJI_RUN) do |run|
-      run.gsub(EMOJI_SHORTCODE) { |shortcode| EMOJI[::Regexp.last_match(1)] || shortcode }
-    end
+  def convert_track_emoji(text)
+    text.gsub(TRACK_EMOJI) { ":lang-#{::Regexp.last_match(1).tr('_', '-')}:" }
   end
 
   def convert_mentions(text)
@@ -254,38 +252,9 @@ class Forum::DiscourseImport::ConvertMarkdown
 
   WHOLE_UPLOAD_REFERENCE = /\A(?:#{UPLOAD_REFERENCE})\z/
 
-  # Discourse writes a skin tone after the name, as in ":wave:t2:".
-  EMOJI_SHORTCODE = /:([a-z0-9_+-]+):(?:t\d:)?/
-  EMOJI_RUN = /(?<![\w:])(?:#{EMOJI_SHORTCODE})+(?!\w)/
-
-  # The emoji people use most on Discourse. Any other shortcode stays as text.
-  EMOJI = {
-    "slight_smile" => "🙂", "smile" => "😄", "smiley" => "😃", "grinning" => "😀", "grin" => "😁",
-    "laughing" => "😆", "sweat_smile" => "😅", "joy" => "😂", "rofl" => "🤣", "wink" => "😉",
-    "blush" => "😊", "innocent" => "😇", "upside_down_face" => "🙃", "relieved" => "😌",
-    "heart_eyes" => "😍", "smiling_face_with_three_hearts" => "🥰", "thinking" => "🤔",
-    "neutral_face" => "😐", "expressionless" => "😑", "roll_eyes" => "🙄", "smirk" => "😏",
-    "confused" => "😕", "slightly_frowning_face" => "🙁", "frowning" => "😦", "cry" => "😢",
-    "sob" => "😭", "scream" => "😱", "flushed" => "😳", "sweat" => "😓", "sunglasses" => "😎",
-    "nerd_face" => "🤓", "partying_face" => "🥳", "exploding_head" => "🤯", "face_with_monocle" => "🧐",
-    "stuck_out_tongue" => "😛", "stuck_out_tongue_winking_eye" => "😜", "zany_face" => "🤪",
-    "facepalm" => "🤦", "man_facepalming" => "🤦‍♂️", "woman_facepalming" => "🤦‍♀️", "shrug" => "🤷",
-    "+1" => "👍", "thumbsup" => "👍", "-1" => "👎", "thumbsdown" => "👎", "clap" => "👏",
-    "wave" => "👋", "pray" => "🙏", "raised_hands" => "🙌", "muscle" => "💪", "ok_hand" => "👌",
-    "point_up" => "☝️", "point_right" => "👉", "eyes" => "👀", "heart" => "❤️", "purple_heart" => "💜",
-    "blue_heart" => "💙", "green_heart" => "💚", "yellow_heart" => "💛", "orange_heart" => "🧡",
-    "broken_heart" => "💔", "sparkles" => "✨", "star" => "⭐", "star_struck" => "🤩", "fire" => "🔥",
-    "tada" => "🎉", "rocket" => "🚀", "bulb" => "💡", "warning" => "⚠️", "white_check_mark" => "✅",
-    "heavy_check_mark" => "✔️", "x" => "❌", "question" => "❓", "exclamation" => "❗",
-    "100" => "💯", "bug" => "🐛", "robot" => "🤖", "wrench" => "🔧", "hammer" => "🔨",
-    "books" => "📚", "memo" => "📝", "pencil" => "✏️", "link" => "🔗", "computer" => "💻",
-    "coffee" => "☕", "trophy" => "🏆", "gift" => "🎁", "beers" => "🍻", "cake" => "🍰",
-    "see_no_evil" => "🙈", "hugs" => "🤗", "slightly_smiling_face" => "🙂", "disappointed" => "😞",
-    "worried" => "😟", "grimacing" => "😬", "astonished" => "😲", "open_mouth" => "😮",
-    "heavy_plus_sign" => "➕", "arrow_right" => "➡️", "arrow_up" => "⬆️", "arrow_down" => "⬇️"
-  }.freeze
+  TRACK_EMOJI = /(?<![\w:]):track_([a-z0-9_]+):/
 
   private_constant :BASE_62_DIGITS, :FENCED_CODE, :INLINE_CODE, :QUOTE, :POLL, :DETAILS, :IMAGE, :LINK,
-    :DISCOURSE_ALT_SUFFIX, :UPLOAD_REFERENCE, :WHOLE_UPLOAD_REFERENCE, :EMOJI_SHORTCODE, :EMOJI_RUN, :EMOJI,
+    :DISCOURSE_ALT_SUFFIX, :UPLOAD_REFERENCE, :WHOLE_UPLOAD_REFERENCE, :TRACK_EMOJI,
     :DISPLAY_MATH, :INLINE_DISPLAY_MATH, :MENTION, :INDENTED_LINE, :LIST_ITEM
 end

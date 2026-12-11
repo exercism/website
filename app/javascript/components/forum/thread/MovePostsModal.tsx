@@ -10,6 +10,7 @@ import type {
   QuickSearchThread,
 } from '@/components/forum/types'
 import { useForumWrite } from '@/hooks/forum/use-forum-write'
+import { ThreadTitle } from '@/components/forum/common/ThreadTitle'
 import { usePostSelection } from '@/hooks/forum/use-post-selection'
 import { fetchQuickSearch, movePosts } from '@/utils/forum/api'
 import { excerptFromHtml } from '@/utils/forum/excerpt'
@@ -278,7 +279,9 @@ function ThreadFinder({
                   onChange={() => onChoose(found)}
                 />
                 <span>
-                  <strong>{found.title}</strong>
+                  <strong>
+                    <ThreadTitle html={found.titleHtml} />
+                  </strong>
                   <span className={styles.hint}>{found.category}</span>
                 </span>
               </label>

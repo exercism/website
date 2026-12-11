@@ -50,4 +50,10 @@ class Markdown::ParseForConversationsTest < ActiveSupport::TestCase
 
     assert_equal "<p>Hi @someone</p>\n", Markdown::ParseForConversations.("Hi @someone")
   end
+
+  test "turns shortcodes into emoji outside code" do
+    html = Markdown::ParseForConversations.("Thanks :+1: `:+1:`")
+
+    assert_includes html, "Thanks 👍 <code>:+1:</code>"
+  end
 end

@@ -16,6 +16,7 @@ class Forum::SerializeThreadSummaryTest < ActiveSupport::TestCase
         id: thread.id,
         slug: "hash-defaults",
         title: "Hash defaults",
+        title_html: "Hash defaults",
         category: {
           id: "support_content", slug: "exercises-and-content", path: "support/exercises-and-content",
           name: "Exercises & Content", is_track_specific: true, is_locale_specific: false,

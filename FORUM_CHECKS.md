@@ -761,3 +761,27 @@ These need the optional import database from the setup, signed in as iHiD.
 84. **Thread lists at volume.**
     Open `/forum`, `/forum/programming` and `/forum?order=top`.
     Each loads quickly, the People column shows avatars, and the Unread and New counts in the tabs match what each tab lists.
+
+## Emoji and track shortcodes
+
+85. **Emoji and track icons in a reply.**
+    State: `bin/forum-check-state <you> member`.
+    Open any thread and click Reply.
+    Type `:ro`: a menu of emoji opens under the `:`, with 🚀 `:rocket:` in it.
+    Move with the arrow keys and press Enter: `:rocket: ` goes in, and the preview shows 🚀.
+    Type `:lang-ru` and click Ruby's icon with the mouse: `:lang-ruby: ` goes in, and the preview shows Ruby's icon in the line of text.
+    Type `` `:ro `` inside backticks: no menu opens.
+    Post the reply: it shows 🚀 and Ruby's icon, and hovering the icon shows "Ruby".
+
+86. **Shortcodes that stay as text.**
+    In the same reply, write `Foo::x::Bar`, `:not_an_emoji:`, `:lang-nope:` and `` `:rocket:` ``.
+    All four show exactly as written, the last one as code.
+
+87. **A thread title with shortcodes.**
+    Start a new thread titled `Shipping :rocket: with :lang-ruby:`.
+    The thread's heading and its row in the list show 🚀 and Ruby's icon.
+    The browser tab's title reads "Shipping 🚀 with | Exercism".
+
+88. **Emoji in a private message.**
+    Open New conversation at `/messages`, type `:+1` and choose 👍.
+    The preview and the sent message show 👍.

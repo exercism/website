@@ -7,6 +7,26 @@ class Forum::ThreadTest < ActiveSupport::TestCase
     assert_equal "why-won-t-my-ruby-code-compile", thread.slug
   end
 
+  test "keeps the title as written and renders it" do
+    track = create :track, slug: "ruby", title: "Ruby"
+    thread = create :forum_thread, title: "Ship it :rocket: with :lang-ruby: <now>"
+
+    assert_equal "Ship it :rocket: with :lang-ruby: <now>", thread.title
+    icon = %(<img src="#{track.icon_url}" alt="Ruby" title="Ruby" class="lang-icon">)
+    assert_equal "Ship it 🚀 with #{icon} &lt;now&gt;", thread.title_html
+    assert_equal "Ship it 🚀 with <now>", thread.title_text
+
+    thread.update!(title: "Done :tada:")
+    assert_equal "Done 🎉", thread.title_html
+  end
+
+  test "renders the title when saved without validation, as the Discourse import does" do
+    thread = build :forum_thread, title: "Imported :wave:", slug: "imported"
+    thread.save!(validate: false)
+
+    assert_equal "Imported 👋", thread.reload.title_html
+  end
+
   test "last_post_number stays when the last post is deleted, so its number is never given out again" do
     thread = create :forum_thread
     create(:forum_post, thread:)

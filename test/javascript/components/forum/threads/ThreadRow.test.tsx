@@ -17,6 +17,7 @@ const thread = (extra: Partial<ForumThreadSummary>) =>
     id: 71,
     slug: 'welcome',
     title: 'Welcome',
+    titleHtml: 'Welcome',
     category: { id: 'programming', slug: 'programming', name: 'Programming' },
     track: null,
     exercise: null,
@@ -36,6 +37,25 @@ const thread = (extra: Partial<ForumThreadSummary>) =>
   } as ForumThreadSummary)
 
 describe('ThreadRow', () => {
+  it('shows the rendered title, with its emoji and track icons', () => {
+    render(
+      <ThreadRow
+        thread={thread({
+          title: 'Hi :wave: :lang-ruby:',
+          titleHtml:
+            'Hi 👋 <img src="/ruby.svg" alt="Ruby" title="Ruby" class="lang-icon"> &lt;b&gt;',
+        })}
+        state={undefined}
+      />
+    )
+
+    expect(screen.getByText(/Hi 👋/)).toHaveTextContent('Hi 👋 <b>')
+    expect(screen.getByRole('img', { name: 'Ruby' })).toHaveAttribute(
+      'src',
+      '/ruby.svg'
+    )
+  })
+
   it('shows everyone in the People column, in order', () => {
     const handles = ['alice', 'bob', 'carol', 'dave', 'erik']
     render(

@@ -9,6 +9,7 @@ import { formatCount } from '@/utils/forum/format'
 import { threadPath } from '@/utils/forum/urls'
 import { userOrDeleted } from '@/utils/forum/users'
 import { CategoryLabel } from '../categories/CategoryLabel'
+import { ThreadTitle } from '../common/ThreadTitle'
 import { TrackLabel } from '../common/TrackLabel'
 import { PinIcon } from '../icons'
 import { ThreadStateMarker } from './ThreadStateMarker'
@@ -53,7 +54,7 @@ export function ThreadRow({ thread, state }: ThreadRowProps) {
             {thread.isLocked && (
               <span className={styles.locked}>{t('locked')}</span>
             )}
-            <span className={styles.title}>{thread.title}</span>
+            <ThreadTitle html={thread.titleHtml} className={styles.title} />
             <ThreadStateMarker state={state} />
           </div>
           <div className={styles.meta}>

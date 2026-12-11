@@ -63,6 +63,7 @@ const thread = {
   id: 71,
   slug: 'welcome',
   title: 'Welcome',
+  titleHtml: 'Welcome',
   isLocked: false,
   postsCount: 5,
 } as ForumThread

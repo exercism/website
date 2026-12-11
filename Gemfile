@@ -3,7 +3,7 @@ source 'https://rubygems.org'
 ruby '4.0.7'
 
 # Service/framework dependencies
-gem 'rails', '~> 7.2.0'
+gem 'rails', '~> 8.1.0'
 gem 'cssbundling-rails'
 gem 'jsbundling-rails'
 gem 'vite_rails'
@@ -68,7 +68,7 @@ gem 'devise', '~> 5.0'
 
 # Dates, numbers, plural rules and ActiveRecord errors per locale.
 # Which of its locales get loaded is decided in config/initializers/locale.rb
-gem 'rails-i18n', '~> 7.0'
+gem 'rails-i18n', '~> 8.0'
 gem 'doorkeeper', '~> 5.8'
 
 # Omniauth
@@ -119,7 +119,7 @@ end
 
 group :test do
   gem 'capybara', '>= 2.15'
-  gem 'minitest', '< 6' # minitest 6 breaks Rails 7.1's test runner
+  gem 'minitest'
   gem 'minitest-retry'
   gem 'mocha'
   gem 'selenium-webdriver'
@@ -147,7 +147,7 @@ gem 'toml', '~> 0.3.0'
 gem 'ruby-openai'
 
 # json 3 drops the quirks_mode option Rails 7.1's encoder passes
-gem 'json', '< 3'
+gem 'json'
 
 # connection_pool 3 takes keyword arguments only; Rails 7.1's RedisCacheStore passes a hash
-gem 'connection_pool', '< 3'
+gem 'connection_pool'

@@ -340,6 +340,14 @@
 .content {
     overflow-wrap: anywhere;
 
+    /* Text with no spaces, such as math too long to draw, breaks where it
+       must, so it doesn't run off the post. Something resets the inherited
+       value on these, so they set it themselves. */
+    &.content.content
+        :is(p, li, blockquote, h1, h2, h3, h4, h5, h6, dd, dt, summary) {
+        overflow-wrap: anywhere;
+    }
+
     &.content.content :global(.mention) {
         font-weight: 600;
     }
@@ -498,12 +506,49 @@
    rules lose to KaTeX's own sizing rules, which have more classes. */
 .content.content :is(.mathDisplay, .mathInline) * {
     font-size: inherit;
+    line-height: inherit;
 }
 
+/* KaTeX's own line height. The post's 1.6 at math's larger size would make
+   each line with math in it taller than the rest. */
 .content.content :is(.mathDisplay, .mathInline) :global(.katex) {
     font-size: 1.21em;
+    line-height: 1.2;
 }
 
 .content.content :is(.mathDisplay, .mathInline) :global(.katex .vlist-s) {
     font-size: 1px;
+}
+
+/* A wide equation or line of code has a thin scrollbar that always shows,
+   even where the system hides scrollbars until you scroll (as macOS does),
+   so it's clear there's more to see. It only shows when there is. */
+.content.content.content :is(.mathDisplay, pre code) {
+    &::-webkit-scrollbar {
+        width: 6px;
+        height: 6px;
+    }
+
+    &::-webkit-scrollbar-track {
+        background: transparent;
+    }
+
+    &::-webkit-scrollbar-thumb {
+        border-radius: 3px;
+        /* A see-through grey, so it suits every theme. */
+        background: rgb(156 163 175 / 60%);
+    }
+
+    &::-webkit-scrollbar-thumb:hover {
+        background: rgb(107 114 128 / 80%);
+    }
+}
+
+/* A wide equation's scrollbar sits close under it, with room below it. */
+.content.content.content .mathDisplay {
+    margin-bottom: 20px;
+
+    :global(.katex-display) {
+        padding-bottom: 2px;
+    }
 }

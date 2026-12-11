@@ -1,6 +1,7 @@
 # Full-text search of the forum for the automation. It finds the same things as
 # the search page (only the categories the user can see), reads `q` the same
-# way (filters such as `track:ruby` and `status:unresolved` work), and gives
+# way (filters such as `track:ruby`, `locale:pt-BR` and `status:unresolved`
+# work), and gives
 # each result as the post that best matched, in the shape of the posts feed.
 #
 # `after` and `before` are dates (YYYY-MM-DD). The search starts at the beginning of
@@ -12,6 +13,7 @@ class API::Forum::SearchController < API::Forum::BaseController
   before_action :use_dates!
   before_action :use_category!
   before_action :use_track!
+  before_action :use_locale!
 
   def index
     render json: SerializePaginatedCollection.(threads, data: ::Forum::SerializeFeedPosts.(match_posts, current_user))
@@ -38,10 +40,17 @@ class API::Forum::SearchController < API::Forum::BaseController
     render_404(:track_not_found) unless @track
   end
 
+  def use_locale!
+    return if params[:locale].blank?
+
+    @locale = string_param(:locale).presence_in(::Forum::THREAD_LOCALES)
+    render_400(:forum_invalid_locale) unless @locale
+  end
+
   memoize
   def threads
     ::Forum::Thread::Search.(
-      query, category: @category, track: @track, user: current_user, after: @after, before: @before,
+      query, category: @category, track: @track, locale: @locale, user: current_user, after: @after, before: @before,
       page: number_param(:page), per: per_page
     )
   end

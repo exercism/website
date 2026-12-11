@@ -42,6 +42,7 @@ class Forum::DiscourseImport::ImportTopic
       category: destination.category,
       track: destination.track,
       exercise: destination.exercise,
+      locale: destination.locale,
       user_id: users[topic[:user_id]],
       title: topic[:title].to_s.first(255),
       slug: topic[:slug].presence || topic[:title].to_s.parameterize.first(100).presence || "thread",

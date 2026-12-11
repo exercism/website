@@ -44,22 +44,24 @@ export function PhoneSearch() {
 }
 
 // On a thread list, a new thread starts in the list's category, track and
-// exercise, unless only moderators can start threads there.
+// exercise or language, unless only moderators can start threads there.
 function useNewThreadDefaults(): NewThreadDefaults {
   const page = usePage<{
     category?: ForumCategory | null
     track?: string | null
     exercise?: ForumExercise | null
+    locale?: string | null
   }>()
   const viewer = useViewer()
   if (page.component !== 'Forum/Threads/Index') return {}
 
-  const { category, track, exercise } = page.props
+  const { category, track, exercise, locale } = page.props
   if (!category) return {}
   if (category.isModeratorsOnlyThreads && !viewer?.isModerator) return {}
   return {
     categoryId: category.id,
     trackSlug: track && track !== 'general' ? track : undefined,
     exerciseSlug: exercise?.slug,
+    locale,
   }
 }

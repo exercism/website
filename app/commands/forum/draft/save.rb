@@ -11,6 +11,7 @@ class Forum::Draft::Save
       category: Forum::Category.find_by(key: params[:category_id]),
       track_slug: params[:track_slug].presence&.to_s,
       exercise_slug: params[:exercise_slug].presence&.to_s,
+      locale: params[:locale].to_s.presence_in(Forum::THREAD_LOCALES),
       content_markdown: params[:content_markdown]
     )
     destroy_oldest_drafts! if created

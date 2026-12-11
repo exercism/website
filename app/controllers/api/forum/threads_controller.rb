@@ -23,16 +23,21 @@ class API::Forum::ThreadsController < API::Forum::BaseController
   class InvalidFlag < StandardError; end
   rescue_from(InvalidFlag) { render_400(:forum_invalid_flag) }
 
+  # Raised when `locale` isn't one of Forum::THREAD_LOCALES.
+  class InvalidLocale < StandardError; end
+  rescue_from(InvalidLocale) { render_400(:forum_invalid_locale) }
+
   # Every thread the user can see, or every thread in a category (`category` is
   # a key such as `support_translation` or a path such as `support/translation`),
-  # for the automation to read them all. They are sorted by their latest post,
-  # newest first, or oldest first with `order=oldest`. Paging oldest first never
-  # misses a thread, because a thread with a new post moves to the end.
+  # for the automation to read them all. `locale` narrows them to one
+  # Translation language. They are sorted by their latest post, newest first,
+  # or oldest first with `order=oldest`. Paging oldest first never misses a
+  # thread, because a thread with a new post moves to the end.
   def index
     category = find_listed_category
     return render_404(:forum_category_not_found) if params[:category].present? && category.nil?
 
-    threads = ::Forum::Thread::Filter.(category:, user: current_user).
+    threads = ::Forum::Thread::Filter.(category:, locale: find_locale, user: current_user).
       includes(:track, :exercise, :first_post_status, :resolution_marked_by, resolution_post: { user: :profile }).
       order(last_posted_at: index_direction, id: index_direction).
       page(number_param(:page)).per(per_page)
@@ -63,16 +68,16 @@ class API::Forum::ThreadsController < API::Forum::BaseController
     track = find_track(params[:track_slug])
     thread = ::Forum::Thread::Create.(
       current_user, category, string_param(:title), string_param(:content_markdown),
-      track:, exercise: find_exercise(track, params[:exercise_slug])
+      track:, exercise: find_exercise(track, params[:exercise_slug]), locale: find_locale
     )
 
     render json: { thread: ::Forum::SerializeThread.(thread) }, status: :created
   end
 
   # Moderators sort and look after threads with this: they change a thread's
-  # category, track and exercise, and lock, unlock, pin and unpin it (`locked`
-  # and `pinned` are true or false). Only the keys in the request change, and a
-  # null track_slug clears the track.
+  # category, track and exercise or locale, and lock, unlock, pin and unpin it
+  # (`locked` and `pinned` are true or false). Only the keys in the request
+  # change, and a null track_slug or locale clears it.
   def update
     ::Forum::Thread::Update.(@thread, **changes)
     render json: { thread: ::Forum::SerializeThread.(@thread.reload) }
@@ -110,6 +115,7 @@ class API::Forum::ThreadsController < API::Forum::BaseController
       %i[locked pinned].each { |flag| changes[flag] = boolean_param(flag) if params.key?(flag) }
       changes[:category] = find_category if params.key?(:category_id)
       changes[:track] = find_track(params[:track_slug]) if params.key?(:track_slug)
+      changes[:locale] = find_locale if params.key?(:locale)
       if params.key?(:exercise_slug)
         track = changes.key?(:track) ? changes[:track] : @thread.track
         changes[:exercise] = find_exercise(track, params[:exercise_slug])
@@ -131,6 +137,14 @@ class API::Forum::ThreadsController < API::Forum::BaseController
     return nil if slug.blank?
 
     ::Track.active.find_by(slug:) || raise(UnknownKey, :track_not_found)
+  end
+
+  # A blank locale means no locale.
+  def find_locale
+    locale = string_param(:locale)
+    return nil if locale.blank?
+
+    locale.presence_in(::Forum::THREAD_LOCALES) || raise(InvalidLocale)
   end
 
   def find_exercise(track, slug)

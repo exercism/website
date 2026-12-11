@@ -47,8 +47,9 @@ module Forum::DiscourseImport
     "social" => "off_topic",
     "uncategorized" => "off_topic",
 
-    # Every translation category goes into Translation. Our forum has no
-    # locale on a thread.
+    # Every translation category goes into Translation. A topic in a
+    # language's category (i18n/i18n-<locale>) is about that language (see
+    # MapCategory).
     "exercism/i18n" => "support_translation",
     "i18n" => "support_translation",
     "i18n/*" => "support_translation",

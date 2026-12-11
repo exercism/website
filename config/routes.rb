@@ -22,14 +22,18 @@ Rails.application.routes.draw do
     draw(:website)
   end
 
-  # The URL of a category's thread list, with its track and exercise, such as
-  # forum_category_path(category, track:, exercise:, order: "top"). Without a
+  # The URL of a category's thread list, with its track and exercise or its
+  # language, such as forum_category_path(category, track:, exercise:, order: "top")
+  # or forum_category_path(category, language: "pt-BR"). The option isn't called
+  # locale, because that is the locale prefix of the URL. Without a
   # category it is the list of all threads. Rails doesn't allow direct inside a
   # scope, so this is outside the locale scope, and the routes it uses are
   # inside it, so its URLs carry the locale.
   direct :forum_category do |category, options = {}|
     options = options.symbolize_keys
-    segments = Forum.list_path_segments(category, track: options.delete(:track), exercise: options.delete(:exercise))
+    segments = Forum.list_path_segments(
+      category, track: options.delete(:track), exercise: options.delete(:exercise), locale: options.delete(:language)
+    )
     route = segments.any? ? "forum_list" : "forum_root"
     { use_route: route, **%i[category first second third].zip(segments).to_h, **options }
   end

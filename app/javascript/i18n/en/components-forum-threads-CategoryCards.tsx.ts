@@ -8,4 +8,6 @@ export default {
   allAreas: 'All areas',
   track: 'Track',
   anyTrack: 'Any track',
+  language: 'Language',
+  anyLanguage: 'Any language',
 }

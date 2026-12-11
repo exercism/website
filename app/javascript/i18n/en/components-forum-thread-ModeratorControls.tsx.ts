@@ -7,6 +7,8 @@ export default {
   track: 'Track',
   noTrack: 'No track',
   exercise: 'Exercise',
+  language: 'Language',
+  noLanguage: 'No particular language',
   thread: 'Thread',
   locked: 'Locked',
   lockedHint: 'Nobody can reply',

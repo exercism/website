@@ -43,6 +43,11 @@ class Forum::Thread::ParseSearchQueryTest < ActiveSupport::TestCase
     assert_equal %w[two-fer], parse("exercise:two-fer").exercises
   end
 
+  test "reads locale:, in any case, and leaves an unknown one in the words" do
+    assert_equal %w[pt-BR de], parse("locale:pt-br,DE").locales
+    assert_equal "locale:xx", parse("locale:xx").terms
+  end
+
   test "reads status:" do
     assert_equal %i[open resolved], parse("status:open status:RESOLVED").statuses
     assert_equal %i[locked unresolved noreplies], parse("status:locked status:unresolved status:noreplies").statuses

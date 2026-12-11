@@ -25,8 +25,8 @@ class Forum::ReservedSlugsTest < ActiveSupport::TestCase
     assert_empty Forum::Category.top_level.map(&:slug) & Forum::RESERVED_CATEGORY_SLUGS
   end
 
-  test "the reserved track words are general and the areas' slugs" do
-    areas = Forum::Category.all.select(&:parent).map(&:slug)
+  test "the reserved track words are general and the areas' slugs, old and new" do
+    areas = Forum::Category.all.select(&:parent).flat_map { |area| [area.slug, *area.old_slugs] }
 
     assert_equal ["general", *areas].sort, Forum::RESERVED_TRACK_SLUGS.sort
   end

@@ -8,7 +8,7 @@ class Forum::Thread::SearchFiltersTest < ActiveSupport::TestCase
     @alice = create :user, handle: "alice-s", roles: [:staff]
     @bob = create :user, handle: "bob-s", roles: [:staff]
     @parent = Forum::Category.find(:support)
-    @sub = Forum::Category.find(:support_translation)
+    @sub = Forum::Category.find(:support_content)
     @other = Forum::Category.find(:programming)
     @ruby = create :track, :random_slug
     @python = create :track, :random_slug
@@ -42,10 +42,22 @@ class Forum::Thread::SearchFiltersTest < ActiveSupport::TestCase
 
   test "#category finds a parent's subcategories, #parent:sub only the subcategory" do
     assert_equal [@a], found("#support")
-    assert_equal [@a], found("#support:translation")
+    assert_equal [@a], found("#support:exercises-and-content")
+    assert_equal [@a], found("#support:content")
     assert_equal [@b, @c].to_set, found("#programming").to_set
     assert_empty found("#nothing-s")
-    assert_equal [@a], found("category:support/translation mutex")
+    assert_equal [@a], found("category:support/exercises-and-content mutex")
+  end
+
+  test "locale: finds Translation threads about that language" do
+    translation = Forum::Category.find(:support_translation)
+    pt_br = Forum::Thread::Create.(@alice, translation, "Glossary", "Mutex terms.", locale: "pt-BR")
+    Forum::Thread::Create.(@alice, translation, "Glossário", "Mutex terms.", locale: "de")
+
+    assert_equal [pt_br], found("locale:pt-BR")
+    assert_equal [pt_br], found("locale:pt-br mutex")
+    assert_equal [pt_br], found("mutex", locale: "pt-BR")
+    assert_empty found("locale:pt-BR python")
   end
 
   test "@word and #word that name no user or category are searched for as words" do

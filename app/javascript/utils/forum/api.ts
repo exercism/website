@@ -280,6 +280,7 @@ export interface NewThreadData {
   categoryId: string | null
   trackSlug: string | null
   exerciseSlug: string | null
+  locale: string | null
   contentMarkdown: string
 }
 
@@ -289,12 +290,14 @@ export function createThread(data: NewThreadData): Promise<{
   return write('POST', '/threads', data)
 }
 
-// A moderator changes where a thread belongs. Only the keys given change, and a
-// null trackSlug clears the track (and so the exercise).
+// A moderator changes where a thread belongs. Only the keys given change, a
+// null trackSlug clears the track (and so the exercise), and a null locale
+// clears the language.
 export interface ThreadKeysChange {
   categoryId?: string
   trackSlug?: string | null
   exerciseSlug?: string | null
+  locale?: string | null
   locked?: boolean
   pinned?: boolean
 }

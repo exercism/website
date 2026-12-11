@@ -29,6 +29,7 @@ function category(
     audience: 'everyone',
     isModeratorsOnlyThreads: false,
     isTrackSpecific: false,
+    isLocaleSpecific: false,
     subcategories: [],
     ...extra,
   }

@@ -7,7 +7,7 @@
 # The filters combine. A track is a Track, or GENERAL for threads about no
 # track, and an exercise is one of the track's exercises. The mine filter
 # takes any of "started", "involved" and "watching", and lists the threads
-# that match any one of them. The status is "solved" or "unsolved". The
+# that match any one of them. A locale lists a Translation language's threads. The status is "solved" or "unsolved". The
 # unread and new filters are the personal lists. The mine, unread and new
 # filters need a user.
 class Forum::Thread::Filter
@@ -18,7 +18,7 @@ class Forum::Thread::Filter
   STATUSES = %w[solved unsolved].freeze
   PERSONAL_FILTERS = %w[unread new].freeze
 
-  initialize_with category: nil, track: nil, exercise: nil, user: nil, mine: [], status: nil, filter: nil
+  initialize_with category: nil, track: nil, exercise: nil, locale: nil, user: nil, mine: [], status: nil, filter: nil
 
   def call
     threads = Forum::Thread.listed_for(user)
@@ -26,6 +26,7 @@ class Forum::Thread::Filter
     threads = threads.where(category: [category, *category.subcategories]) if category
     threads = filter_by_track(threads)
     threads = threads.where(exercise_id: exercise.id) if exercise
+    threads = threads.where(locale:) if locale
     threads = filter_by_mine(threads)
     threads = filter_by_status(threads)
     filter_by_personal_list(threads)

@@ -7,7 +7,8 @@
 # the API's category_id params, a category's id is its key.
 #
 # A top-level category can have subcategories (areas), as Bugs, problems and
-# questions does. A subcategory has its own key and takes its parent's flags.
+# questions does. A subcategory has its own key, and has its own flags as well
+# as its parent's.
 class Forum::Category
   # An audience limits a category to one group of users, and the category is
   # a 404 for everyone else. Forum.audiences says which groups a user belongs
@@ -19,6 +20,11 @@ class Forum::Category
   #   reply, as in Announcements.
   # - track_specific: threads can be about a track, so the list has a track
   #   filter and each track has its own list.
+  # - locale_specific: threads can be about one of the languages Exercism is
+  #   served in (Forum::THREAD_LOCALES), so the list has a language filter and
+  #   each language has its own list.
+  # - old_slugs: slugs the category had before, whose URLs redirect to its
+  #   current one.
   # - audience: one of AUDIENCES, or :everyone if it is left out. A
   #   subcategory is visible to the people in its own audience who can also
   #   see its parent.
@@ -26,12 +32,12 @@ class Forum::Category
     { key: "announcements", slug: "announcements-and-behind-the-scenes", moderators_only_threads: true },
     { key: "programming", slug: "programming", track_specific: true },
     {
-      key: "support", slug: "support", track_specific: true,
+      key: "support", slug: "support",
       subcategories: [
         { key: "support_questions", slug: "questions" },
-        { key: "support_translation", slug: "translation" },
+        { key: "support_translation", slug: "translation", locale_specific: true },
         { key: "support_accessibility", slug: "accessibility" },
-        { key: "support_content", slug: "content" },
+        { key: "support_content", slug: "exercises-and-content", old_slugs: %w[content], track_specific: true },
         { key: "support_account", slug: "account" },
         { key: "support_other", slug: "other" }
       ]
@@ -58,13 +64,13 @@ class Forum::Category
   def self.find_by(key:) = all.find { |category| category.key == key.to_s }
   def self.find(key) = find_by(key:) || raise(ActiveRecord::RecordNotFound, "No forum category #{key}")
 
-  # Finds a category from "slug" or "parent/slug".
+  # Finds a category from "slug" or "parent/slug". An old slug finds it too.
   def self.from_path(path)
     parent_slug, slug = path.to_s.split("/", 2)
     parent = top_level.find { |category| category.slug == parent_slug }
     return parent if slug.nil?
 
-    parent&.subcategories&.find { |category| category.slug == slug }
+    parent&.subcategories&.find { |category| category.slug?(slug) }
   end
 
   # A subcategory is visible to the people in its own audience who can also
@@ -89,17 +95,19 @@ class Forum::Category
     end
   end
 
-  attr_reader :key, :slug, :parent, :subcategories, :audience
+  attr_reader :key, :slug, :old_slugs, :parent, :subcategories, :audience
 
-  def initialize(key:, slug:, parent: nil, subcategories: [],
-                 moderators_only_threads: false, track_specific: false, audience: :everyone)
+  def initialize(key:, slug:, parent: nil, subcategories: [], old_slugs: [],
+                 moderators_only_threads: false, track_specific: false, locale_specific: false, audience: :everyone)
     raise ArgumentError, "Unknown audience #{audience}" unless AUDIENCES.include?(audience)
 
     @key = key
     @slug = slug
+    @old_slugs = old_slugs.freeze
     @parent = parent
     @moderators_only_threads = moderators_only_threads
     @track_specific = track_specific
+    @locale_specific = locale_specific
     @audience = audience
     @subcategories = subcategories.map { |sub| self.class.new(**sub, parent: self) }.freeze
     freeze
@@ -113,9 +121,12 @@ class Forum::Category
   def description = I18n.t(key, scope: "forum.categories.descriptions")
   def to_param = key
 
-  # A subcategory takes these from its parent.
+  # A subcategory has these if its parent does.
   def moderators_only_threads? = @moderators_only_threads || !!parent&.moderators_only_threads?
   def track_specific? = @track_specific || !!parent&.track_specific?
+  def locale_specific? = @locale_specific || !!parent&.locale_specific?
+
+  def slug?(word) = word == slug || old_slugs.include?(word)
 
   # Anyone can reply in a category, but only moderators can start threads in
   # one that is moderators-only, such as Announcements.

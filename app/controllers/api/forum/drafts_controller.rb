@@ -20,5 +20,5 @@ class API::Forum::DraftsController < API::Forum::BaseController
     render_400(:forum_invalid_draft_key) unless ::Forum::Draft::KEY_FORMAT.match?(params[:key].to_s)
   end
 
-  def draft_params = params.permit(:title, :category_id, :track_slug, :exercise_slug, :content_markdown)
+  def draft_params = params.permit(:title, :category_id, :track_slug, :exercise_slug, :locale, :content_markdown)
 end

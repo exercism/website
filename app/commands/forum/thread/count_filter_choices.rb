@@ -5,7 +5,7 @@
 class Forum::Thread::CountFilterChoices
   include Mandate
 
-  initialize_with :user, category: nil, track: nil, exercise: nil, mine: [], status: nil, filter: nil
+  initialize_with :user, category: nil, track: nil, exercise: nil, locale: nil, mine: [], status: nil, filter: nil
 
   # { mine: { "started" => 2, ... }, status: { "solved" => 4, "unsolved" => 6 } }
   def call
@@ -17,6 +17,6 @@ class Forum::Thread::CountFilterChoices
 
   private
   def count(mine:, status:)
-    Forum::Thread::Filter.(category:, track:, exercise:, user:, mine:, status:, filter:).count
+    Forum::Thread::Filter.(category:, track:, exercise:, locale:, user:, mine:, status:, filter:).count
   end
 end

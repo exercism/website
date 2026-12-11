@@ -26,13 +26,22 @@ class Forum::Thread::FilterTest < ActiveSupport::TestCase
   test "filters by track, by no track, and by exercise" do
     exercise = create :practice_exercise
     track = exercise.track
-    about_exercise = thread_in(@support, track:, exercise:)
-    about_track = thread_in(@support, track:)
-    general = thread_in(@support)
+    programming = Forum::Category.find(:programming)
+    about_exercise = thread_in(programming, track:, exercise:)
+    about_track = thread_in(programming, track:)
+    general = thread_in(programming)
 
     assert_threads([about_exercise, about_track], track:)
     assert_threads([general], track: Forum::Thread::Filter::GENERAL)
     assert_threads([about_exercise], track:, exercise:)
+  end
+
+  test "filters by language" do
+    pt_br = thread_in(@area, locale: "pt-BR")
+    thread_in(@area, locale: "de")
+    thread_in(@area)
+
+    assert_threads([pt_br], category: @area, locale: "pt-BR")
   end
 
   test "lists the threads a user started, posted in or watches, combining the choices" do

@@ -32,12 +32,29 @@ class Forum::CategoryTest < ActiveSupport::TestCase
   end
 
   test "subcategories take their parent's flags" do
-    translation = Forum::Category.find(:support_translation)
+    moderators = Forum::Category.find(:building_moderators)
 
-    assert translation.track_specific?
-    assert_equal Forum::Category.find(:support), translation.parent
+    assert moderators.track_specific?
+    assert_equal Forum::Category.find(:building), moderators.parent
     refute Forum::Category.find(:off_topic).track_specific?
     assert Forum::Category.find(:announcements).moderators_only_threads?
+  end
+
+  test "in Bugs, problems and questions, only Exercises & Content is about tracks, and only Translation about languages" do
+    support = Forum::Category.find(:support)
+
+    assert_equal %w[support_content], support.subcategories.select(&:track_specific?).map(&:key)
+    assert_equal %w[support_translation], support.subcategories.select(&:locale_specific?).map(&:key)
+    refute support.track_specific?
+    refute support.locale_specific?
+  end
+
+  test "an area's old slug still finds it" do
+    content = Forum::Category.find(:support_content)
+
+    assert_equal "Exercises & Content", content.name
+    assert_equal content, Forum::Category.from_path("support/exercises-and-content")
+    assert_equal content, Forum::Category.from_path("support/content")
   end
 
   test "a signed-out visitor and a plain user see the categories for everyone" do

@@ -21,6 +21,7 @@ export function NewThreadModal() {
             initialCategoryId: defaults.categoryId,
             initialTrackSlug: defaults.trackSlug,
             initialExerciseSlug: defaults.exerciseSlug,
+            initialLocale: defaults.locale,
           }}
           draft={newThread.draft}
           onClose={close}

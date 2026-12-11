@@ -128,7 +128,7 @@ const FILTER = new RegExp(
     `#${PATHS}`,
     `(users?|started|created):${HANDLES}`,
     `(category|categories):${PATHS}`,
-    `(tracks?|exercises?):${SLUGS}`,
+    `(tracks?|exercises?|locales?):${SLUGS}`,
     'status:(open|locked|resolved|unresolved|noreplies)',
     'in:(title|first|replies|likes|posted|started|watching|unseen|pinned)',
     'with:images',

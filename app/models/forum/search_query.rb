@@ -3,7 +3,7 @@
 # paths and slugs are kept as typed. Forum::Thread::Search looks them up.
 class Forum::SearchQuery
   ATTRIBUTES = %i[
-    terms users started_by categories tracks exercises statuses scopes personal pinned images
+    terms users started_by categories tracks exercises locales statuses scopes personal pinned images
     min_posts max_posts min_views max_views after before order
   ].freeze
 
@@ -16,6 +16,7 @@ class Forum::SearchQuery
     @categories = []
     @tracks = []
     @exercises = []
+    @locales = []
     @statuses = []
     @scopes = []
     @personal = []

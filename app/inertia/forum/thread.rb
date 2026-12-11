@@ -31,7 +31,7 @@ class Inertia::Forum::Thread < Inertia::Forum::Page
   end
 
   # The trail to the thread for search engines: the forum, the category, its
-  # area, the track and the exercise, each with its list's URL.
+  # area, the track and the exercise (or the language), each with its list's URL.
   def structured_data
     {
       "@context": "https://schema.org",
@@ -45,7 +45,9 @@ class Inertia::Forum::Thread < Inertia::Forum::Page
   private
   attr_reader :thread, :page, :post_number
 
-  def breadcrumbs = [[t("forum.name"), helpers.forum_root_url], *category_crumbs, *track_crumbs, [thread.title, thread_url]]
+  def breadcrumbs
+    [[t("forum.name"), helpers.forum_root_url], *category_crumbs, *track_crumbs, *locale_crumbs, [thread.title, thread_url]]
+  end
 
   def category_crumbs = [thread.category.parent, thread.category].compact.map { |c| [c.name, helpers.forum_category_url(c)] }
 
@@ -58,6 +60,12 @@ class Inertia::Forum::Thread < Inertia::Forum::Page
     return [track] unless thread.exercise
 
     [track, [thread.exercise.title, helpers.forum_category_url(category, track: thread.track, exercise: thread.exercise)]]
+  end
+
+  def locale_crumbs
+    return [] unless thread.locale && thread.category.locale_specific?
+
+    [[::Forum.locale_name(thread.locale), helpers.forum_category_url(thread.category, language: thread.locale)]]
   end
 
   def heading = thread.title

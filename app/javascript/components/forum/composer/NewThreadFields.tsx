@@ -3,6 +3,7 @@ import type { ForumCategory } from '@/components/forum/types'
 import { useAppTranslation } from '@/i18n/useAppTranslation'
 import { ExerciseSelect } from '../common/ExerciseSelect'
 import { ForumTracks } from '../common/ForumTracks'
+import { LocalePicker } from '../common/LocalePicker'
 import { TrackPicker } from '../common/TrackPicker'
 import fields from '../common/Fields.module.css'
 import { CategorySelect } from './CategorySelect'
@@ -17,10 +18,11 @@ interface NewThreadFieldsProps {
   onChange: (changes: Partial<ComposerData>) => void
 }
 
-// A new thread's title, category, track and exercise, above the editor.
+// A new thread's title and category, above the editor, with the track and
+// exercise for a category about tracks, or the language for Translation.
 export function NewThreadFields({
   categories,
-  data: { title, categoryId, trackSlug, exerciseSlug },
+  data: { title, categoryId, trackSlug, exerciseSlug, locale },
   invalidField,
   onChange,
 }: NewThreadFieldsProps) {
@@ -29,6 +31,9 @@ export function NewThreadFields({
   )
   const isInvalid = (field: Problem['field']) =>
     invalidField === field || undefined
+  const category = categories
+    .flatMap((c) => [c, ...(c.subcategories ?? [])])
+    .find((c) => c.id === categoryId)
 
   return (
     <div className={`${styles.fields} ${fields.compact}`}>
@@ -56,6 +61,46 @@ export function NewThreadFields({
           onChange={(id) => onChange({ categoryId: id })}
         />
       </div>
+      {category?.isLocaleSpecific && category.locales && (
+        <div>
+          <div className={styles.label} aria-hidden="true">
+            {t('language')}
+          </div>
+          <LocalePicker
+            ariaLabel={t('language')}
+            noneLabel={t('noLanguage')}
+            locales={category.locales}
+            value={locale}
+            onChange={(code) => onChange({ locale: code })}
+          />
+        </div>
+      )}
+      {category?.isTrackSpecific && (
+        <TrackFields
+          trackSlug={trackSlug}
+          exerciseSlug={exerciseSlug}
+          onChange={onChange}
+        />
+      )}
+    </div>
+  )
+}
+
+function TrackFields({
+  trackSlug,
+  exerciseSlug,
+  onChange,
+}: {
+  trackSlug: string | null
+  exerciseSlug: string | null
+  onChange: NewThreadFieldsProps['onChange']
+}) {
+  const { t } = useAppTranslation(
+    'components/forum/composer/NewThreadFields.tsx'
+  )
+
+  return (
+    <>
       <div>
         <div className={styles.label} aria-hidden="true">
           {t('track')}
@@ -90,6 +135,6 @@ export function NewThreadFields({
           dropUnlisted
         />
       </div>
-    </div>
+    </>
   )
 }

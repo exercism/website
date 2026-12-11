@@ -7,10 +7,12 @@ class Inertia::Forum::Threads < Inertia::Forum::Page
   access :public
 
   # track is a Track, Forum::Thread::Filter::GENERAL for threads about no
-  # track, or nil. exercise is one of the track's exercises, or nil.
-  def initialize(user, category:, track:, order:, page:, mine:, status:, filter:, exercise: nil)
+  # track, or nil. exercise is one of the track's exercises, or nil. locale is
+  # one of Forum::THREAD_LOCALES, or nil.
+  def initialize(user, category:, track:, order:, page:, mine:, status:, filter:, exercise: nil, locale: nil)
     super(user)
 
+    @locale = locale
     @category = category
     @track = track
     @exercise = exercise
@@ -36,6 +38,7 @@ class Inertia::Forum::Threads < Inertia::Forum::Page
       # chosen track, for the heading and the picker's first render.
       selected_track: track.is_a?(Track) ? ::Forum::SerializeTrack.(track) : nil,
       exercise: exercise && { slug: exercise.slug, title: exercise.title },
+      locale:,
       mine:,
       status:,
       order:,
@@ -47,6 +50,7 @@ class Inertia::Forum::Threads < Inertia::Forum::Page
   # each list has its own description in search results.
   def description
     return super unless category
+    return t("forum.threads.index.locale_description", language: language_name, category_description: category.description) if locale
     return category.description unless track
 
     t("forum.threads.index.track_description",
@@ -54,16 +58,19 @@ class Inertia::Forum::Threads < Inertia::Forum::Page
   end
 
   private
-  attr_reader :category, :track, :exercise, :order, :page, :mine, :status, :filter
+  attr_reader :category, :track, :exercise, :locale, :order, :page, :mine, :status, :filter
 
-  # The heading's category, area, track and exercise
+  # The heading's category, area, track and exercise, or language
   def heading
     parts = category_names
     parts = [t("forum.threads.index.all_threads")] if parts.empty?
     parts << (track.is_a?(Track) ? track.title : t("forum.general_track")) if track
     parts << exercise.title if exercise
+    parts << language_name if locale
     parts.join(" - ")
   end
+
+  def language_name = ::Forum.locale_name(locale)
 
   def category_names = [category&.parent&.name, category&.name].compact
 
@@ -77,7 +84,7 @@ class Inertia::Forum::Threads < Inertia::Forum::Page
   memoize
   def threads
     ::Forum::Thread::Retrieve.(
-      category:, track:, exercise:, order:, page:, user:, mine:, status:, filter:
+      category:, track:, exercise:, locale:, order:, page:, user:, mine:, status:, filter:
     )
   end
 
@@ -101,7 +108,7 @@ class Inertia::Forum::Threads < Inertia::Forum::Page
   end
 
   def tab_counts
-    ::Forum::Thread::CountUnseen.(user, category:, track:, exercise:, mine:, status:, per_category: unseen_per_category)
+    ::Forum::Thread::CountUnseen.(user, category:, track:, exercise:, locale:, mine:, status:, per_category: unseen_per_category)
   end
 
   # The cards and the tabs both count the user's unread and new threads, so

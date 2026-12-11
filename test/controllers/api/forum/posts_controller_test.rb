@@ -271,8 +271,7 @@ class API::Forum::PostsControllerTest < API::BaseTestCase
   test "the feed gives posts after the cursor, oldest first, with their threads" do
     setup_user
     category = Forum::Category.find(:support_translation)
-    track = create :track, :random_slug
-    thread = create :forum_thread, category:, track:, user: create(:user, handle: "asker"), title: "A question"
+    thread = create :forum_thread, category:, locale: "de", user: create(:user, handle: "asker"), title: "A question"
     first = create :forum_post, thread:, user: thread.user, content_markdown: "Hello **there**"
     second = create :forum_post, thread:, reply_to_post: first, user: @current_user
     third = create :forum_post, thread:, user: @current_user
@@ -288,8 +287,8 @@ class API::Forum::PostsControllerTest < API::BaseTestCase
     assert_equal Forum::SerializePost.(second, @current_user).keys.map(&:to_s).sort, (post.keys - ["thread"]).sort
     assert_equal(
       { "id" => thread.id, "title" => "A question", "slug" => thread.slug,
-        "track_slug" => track.slug, "track_icon_url" => track.icon_url, "exercise_slug" => nil, "exercise_icon_url" => nil,
-        "is_locked" => false, "is_pinned" => false,
+        "track_slug" => nil, "track_icon_url" => nil, "exercise_slug" => nil, "exercise_icon_url" => nil,
+        "locale" => "de", "is_locked" => false, "is_pinned" => false,
         "url" => Exercism::Routes.forum_thread_url(thread.slug, thread),
         "category" => { "id" => category.id, "slug" => category.slug, "path" => category.path_slug, "name" => category.name,
                         "parent" => { "id" => "support", "slug" => "support", "path" => "support",

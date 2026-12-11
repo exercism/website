@@ -706,19 +706,58 @@ Your Messages count in the profile menu includes any other unread conversations 
     Run `bin/forum-check-state <you> admin` and open http://local.exercism.io:3020/sidekiq/scheduled: the email job for `check-pm-read-sender` waits ten minutes.
     If `check-pm-read-sender` reads the message in a private window within those ten minutes, no email goes when the job runs.
 
+## Areas and languages
+
+77. **Tracks only in Exercises & Content.**
+    State: `bin/forum-check-state <you> member`.
+    Open `/forum/support`: the card has the area dropdown and no track dropdown.
+    Choose Exercises & Content in the area dropdown: a track dropdown appears, and the address bar shows `/forum/support/exercises-and-content`.
+    Choose Ruby: "Check: Exercise content problem" is listed.
+    Choose Questions: the track dropdown goes, and so does `ruby` from the address bar.
+    `/forum/support/content/ruby` redirects to `/forum/support/exercises-and-content/ruby`, and `/forum/support/ruby` is a 404.
+
+78. **Languages in Translation.**
+    State: `bin/forum-check-state <you> member`.
+    Open `/forum/support/translation`: the card has a language dropdown in place of the track dropdown, starting with "Any language".
+    Choose "português do Brasil (Brazilian Portuguese)": the address bar shows `/forum/support/translation/pt-BR`, and the heading ends with that name.
+    "Check: Glossary pt-BR" is first because it is pinned, although "Check: Translation question pt-BR" is newer.
+    "Check: Translation question de" isn't listed.
+    Open the glossary thread: the breadcrumbs and "Thread at a glance" name the language, and each links back to the language's list.
+
+79. **Starting a Translation thread.**
+    State: `bin/forum-check-state <you> member`.
+    On `/forum/support/translation/de`, click Start new thread.
+    The Language dropdown says "Deutsch (German)", and there is no Track or Exercise dropdown.
+    Change the category to Exercises & Content: the Language dropdown goes, and Track and Exercise appear.
+    Change it back to Translation, post the thread, and check that it shows on `/forum/support/translation/de`.
+    Reseed afterwards.
+
+80. **Setting a thread's language as a moderator.**
+    State: `bin/forum-check-state <you> moderator`.
+    Open `/forum/t/check-translation-question-de/900052`.
+    The Moderator Controls box has a Language dropdown and no Track or Exercise.
+    Change the language to "français (French)": the breadcrumbs and "Thread at a glance" follow.
+    Move the thread to Questions: the Language dropdown goes, and the thread has no language.
+    Reseed afterwards.
+
+81. **Searching by language.**
+    State: `bin/forum-check-state <you> member`.
+    Search for `locale:pt-BR` and press Enter.
+    It becomes a bubble, and only the two pt-BR threads are found.
+
 ## With the full import database
 
 These need the optional import database from the setup, signed in as iHiD.
 
-77. **Real threads.**
+82. **Real threads.**
     Open a long imported thread, such as http://local.exercism.io:3020/forum/t/107252.
     Its pages load quickly, its long code block stops at 80% of the window's height, and the avatars show.
 
-78. **Flair and reputation.**
+83. **Flair and reputation.**
     Open an imported thread with posts by people with several flairs, one flair and none.
     Beside each author's name, the chip shows the reputation and one icon for each flair, and someone with no flairs gets just the reputation.
     Hover and tab to the reputation and each icon: each opens the same card as on a profile page.
 
-79. **Thread lists at volume.**
+84. **Thread lists at volume.**
     Open `/forum`, `/forum/programming` and `/forum?order=top`.
     Each loads quickly, the People column shows avatars, and the Unread and New counts in the tabs match what each tab lists.

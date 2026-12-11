@@ -36,6 +36,7 @@ export type ComposerTarget =
       initialCategoryId?: string
       initialTrackSlug?: string | null
       initialExerciseSlug?: string | null
+      initialLocale?: string | null
     }
   | { kind: 'reply'; thread: ForumThreadRef; replyTo?: ReplyTo }
   | {
@@ -51,6 +52,7 @@ export interface ComposerData {
   categoryId: string | null
   trackSlug: string | null
   exerciseSlug: string | null
+  locale: string | null
   contentMarkdown: string
 }
 
@@ -141,6 +143,7 @@ export function initialData(
       categoryId: draft.categoryId ?? null,
       trackSlug: draft.trackSlug ?? null,
       exerciseSlug: draft.trackSlug ? draft.exerciseSlug ?? null : null,
+      locale: draft.locale ?? null,
       contentMarkdown: draft.contentMarkdown ?? '',
     }
   }
@@ -154,6 +157,7 @@ export function initialData(
       target.kind === 'new-thread' && target.initialTrackSlug
         ? target.initialExerciseSlug ?? null
         : null,
+    locale: target.kind === 'new-thread' ? target.initialLocale ?? null : null,
     contentMarkdown: initialContent(target),
   }
 }
@@ -166,7 +170,8 @@ function isEmptyDraft(draft: ForumDraft): boolean {
     (draft.contentMarkdown ?? '').trim() === '' &&
     !draft.categoryId &&
     !draft.trackSlug &&
-    !draft.exerciseSlug
+    !draft.exerciseSlug &&
+    !draft.locale
   )
 }
 
@@ -260,6 +265,7 @@ export async function publish(
         categoryId: data.categoryId,
         trackSlug: data.trackSlug,
         exerciseSlug: data.exerciseSlug,
+        locale: data.locale,
         contentMarkdown,
       })
       router.visit(threadPath(thread))

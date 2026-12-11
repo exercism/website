@@ -606,7 +606,7 @@ class ForumDevSeed
         body: "In dark mode the failing test text is hard to read against the panel's background."
       },
       {
-        category: "support", track: "go", by: "alice",
+        category: "support/exercises-and-content", track: "go", by: "alice",
         title: "Go test runner shows the wrong line number",
         body: "When a test fails, the Go runner reports a line that is one too low.",
         replies: [["dem4ron", "I can reproduce this with the Hello World exercise."]]

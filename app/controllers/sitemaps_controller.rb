@@ -159,8 +159,8 @@ class SitemapsController < ApplicationController
   # The forum's thread lists, each by the URL that names it as canonical (see
   # Inertia::Forum::Page).
   def forum
-    pages = Forum::RetrieveSitemapLists.().map do |category, track, exercise, last_posted_at|
-      [forum_category_url(category, track:, exercise:), last_posted_at, :daily, category ? 0.7 : 0.8]
+    pages = Forum::RetrieveSitemapLists.().map do |category, track, exercise, locale, last_posted_at|
+      [forum_category_url(category, track:, exercise:, language: locale), last_posted_at, :daily, category ? 0.7 : 0.8]
     end
 
     render xml: pages_to_xml(pages)

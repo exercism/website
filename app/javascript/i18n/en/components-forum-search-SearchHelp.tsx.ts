@@ -16,6 +16,7 @@ export default {
     category: 'A category, or a subcategory under its parent',
     track: 'A track, or threads about no track',
     exercise: 'An exercise',
+    locale: 'A language, for Translation threads',
     status: 'Thread status',
     pinned: 'Pinned threads',
     where: 'Only titles, opening posts or replies',

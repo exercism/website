@@ -94,6 +94,7 @@ class Forum::Thread < ApplicationRecord
 
   validates :category, presence: true
   validates :title, presence: true, length: { minimum: 5, maximum: 255 }
+  validates :locale, inclusion: { in: Forum::THREAD_LOCALES }, allow_nil: true
   validate :exercise_belongs_to_track
 
   before_validation do
@@ -102,6 +103,7 @@ class Forum::Thread < ApplicationRecord
     # Only some categories' lists are split by track, so a thread elsewhere,
     # or moved there, would show a track no list can filter by.
     self.track = self.exercise = nil if category && !category.track_specific?
+    self.locale = nil if category && !category.locale_specific?
   end
 
   def resolved? = resolution_post_id.present?

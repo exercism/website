@@ -54,7 +54,12 @@ export function ThreadRow({ thread, state }: ThreadRowProps) {
             {thread.isLocked && (
               <span className={styles.locked}>{t('locked')}</span>
             )}
-            <ThreadTitle html={thread.titleHtml} className={styles.title} />
+            <ThreadTitle
+              html={thread.titleHtml}
+              className={`${styles.title} ${
+                readToEnd(state) ? styles.read : ''
+              }`}
+            />
             <ThreadStateMarker state={state} />
           </div>
           <div className={styles.meta}>
@@ -110,6 +115,12 @@ export function ThreadRow({ thread, state }: ThreadRowProps) {
 const STAT_PARTS = {
   value: <span className={styles.statValue} />,
   label: <span className={styles.statLabel} />,
+}
+
+// A thread the reader has read to the end, watched or not, has a lighter
+// title, so threads with something new stand out without a count.
+function readToEnd(state?: ThreadState): boolean {
+  return !!state && state.lastReadPostNumber !== null && !state.hasNewerPosts
 }
 
 // A thread with posts after the reader's reading opens at the first of them,

@@ -561,4 +561,9 @@ Done')
       assert_equal expected, Markdown::Parse.("![Tic](tic.#{extension}?raw=true)")
     end
   end
+
+  test "leaves bare URLs as text unless autolink is on" do
+    refute_includes Markdown::Parse.("see https://example.com/a"), "<a "
+    assert_includes Markdown::Parse.("see https://example.com/a", autolink: true), %(href="https://example.com/a")
+  end
 end

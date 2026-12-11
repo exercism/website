@@ -8,6 +8,7 @@
     "@codemirror/commands": "^6.11.2",
     "@codemirror/lang-go": "^6.0.1",
     "@codemirror/lang-javascript": "^6.2.5",
+    "@codemirror/lang-markdown": "^6.5.3",
     "@codemirror/lang-python": "^6.2.1",
     "@codemirror/lang-sql": "^6.10.0",
     "@codemirror/language": "^6.13.1",
@@ -179,6 +180,7 @@
     "i18next": "^27.2.10",
     "i18next-browser-languagedetector": "^8.3.1",
     "jquery": "^3.8.0",
+    "katex": "0.19.1",
     "localforage": "^1.10.0",
     "lodash": "^4.18.1",
     "marked": "^15.0.12",
@@ -217,7 +219,8 @@
     "vite-plugin-ruby": "^5.2.6",
     "xstate": "^5.33.4",
     "xxhashjs": "^0.2.2",
-    "yaml": "^2.9.1"
+    "yaml": "^2.9.1",
+    "zustand": "^5.1.0"
   },
   "version": "0.1.0",
   "devDependencies": {

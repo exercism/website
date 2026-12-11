@@ -13,8 +13,10 @@ import i18nConfig from '../../../config/i18n.json'
 // Each entry matches a URL's pathname, without any locale prefix.
 export const INERTIA_PATHS: RegExp[] = [
   /^\/about$/,
+  /^\/messages(\/[^/]+)?$/,
   /^\/moderation\/(review\/(users|posts)|users|blocked_domains)$/,
   /^\/tracks\/[^/]+\/exercises\/[^/]+\/edit$/,
+  /^\/forum(\/|$)/,
 ]
 
 // The prefixes that Rails puts on localized paths, such as /de/about.
@@ -42,10 +44,18 @@ export function isInertiaUrl(
   return paths.some((path) => path.test(pathname))
 }
 
-function removeLocale(pathname: string): string {
+export function removeLocale(pathname: string): string {
   const [, first, ...rest] = pathname.split('/')
 
   return LOCALES.includes(first) ? `/${rest.join('/')}` : pathname
+}
+
+// The locale prefix of a path, such as "de" for /de/forum, or null for a path
+// without one.
+export function pathLocale(pathname: string): string | null {
+  const [, first] = pathname.split('/')
+
+  return LOCALES.includes(first) ? first : null
 }
 
 function removeTrailingSlash(pathname: string): string {

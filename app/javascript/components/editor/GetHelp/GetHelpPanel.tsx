@@ -8,7 +8,7 @@ import { Track } from '@/components/types'
 export type GetHelpPanelProps = {
   helpHtml: string
   assignment: Assignment
-  links: Record<'discordRedirectPath' | 'forumRedirectPath', string>
+  links: Record<'discordRedirectPath' | 'forumPath', string>
   track: Pick<Track, 'title' | 'iconUrl'>
 }
 

@@ -6,7 +6,7 @@ class API::Moderation::UsersController < API::Moderation::BaseController
   def approve
     return render_already_handled if @user.moderation_approved?
 
-    decide "#{@user.handle} is approved." do
+    decide I18n.t("moderation.messages.user_approved", handle: @user.handle) do
       ::Moderation::ApproveUser.(@user, current_user, reason: params[:reason])
     end
   end
@@ -14,7 +14,7 @@ class API::Moderation::UsersController < API::Moderation::BaseController
   def disable
     return render_already_handled if @user.disabled?
 
-    decide "#{@user.handle} is now disabled." do
+    decide I18n.t("moderation.messages.user_disabled", handle: @user.handle) do
       ::Moderation::UpdateUserStatus.(@user, :disabled, current_user, reason: params[:reason])
     end
   end
@@ -22,7 +22,7 @@ class API::Moderation::UsersController < API::Moderation::BaseController
   def reverse
     return render_already_handled unless @user.disabled?
 
-    decide "#{@user.handle} is back to normal." do
+    decide I18n.t("moderation.messages.user_reversed", handle: @user.handle) do
       ::Moderation::UpdateUserStatus.(@user, :none, current_user, reason: params[:reason])
     end
   end

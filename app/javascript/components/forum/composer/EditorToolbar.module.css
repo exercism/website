@@ -1,0 +1,85 @@
+/*
+ * Icons in three groups: inline formatting, blocks, then Image and Date at the
+ * end. Each button's name is its aria-label and its tooltip. The date picker
+ * opens under the toolbar.
+ */
+.toolbar {
+    position: relative;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px;
+    padding: 6px 8px;
+}
+
+.group {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+
+    & + & {
+        padding-inline-start: 8px;
+        margin-inline-start: 4px;
+        border-inline-start: 1px solid var(--borderColor7);
+    }
+}
+
+.button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    border-radius: 6px;
+    color: var(--textColor5);
+    transition: background-color 0.12s ease-out, color 0.12s ease-out;
+
+    &:hover {
+        background: var(--backgroundColorD);
+        color: var(--textColor1);
+    }
+
+    &:focus-visible {
+        outline: 2px solid var(--colorPurpleToBrightPurple);
+        outline-offset: 1px;
+    }
+
+    &:disabled {
+        cursor: default;
+        opacity: 0.5;
+        background: none;
+    }
+
+    /* On: the cursor is inside this format. */
+    &[aria-pressed="true"] {
+        background: color-mix(in srgb, #604fcd 14%, transparent);
+        color: var(--colorPurpleToBrightPurple);
+    }
+}
+
+.icon {
+    flex-shrink: 0;
+    width: 16px;
+    height: 16px;
+}
+
+/* A narrow editor (a phone) keeps all ten tools on one row: tighter, and
+   scrolling sideways if they still don't fit. */
+@container editor (max-width: 420px) {
+    .toolbar {
+        flex-wrap: nowrap;
+        gap: 2px;
+        padding-inline: 4px;
+        overflow-x: auto;
+        scrollbar-width: none;
+    }
+
+    .group + .group {
+        padding-inline-start: 2px;
+        margin-inline-start: 2px;
+    }
+
+    .button {
+        width: 30px;
+    }
+}

@@ -26,7 +26,8 @@ class Moderation::SerializeUsersToCheckTest < ActiveSupport::TestCase
       content_counts: [
         { label: "Mentoring post", count: 1 },
         { label: "Solution comment", count: 1 },
-        { label: "Mentoring request", count: 0 }
+        { label: "Mentoring request", count: 0 },
+        { label: "Forum post", count: 0 }
       ],
       reasons: [{
         id: item.id,
@@ -73,12 +74,13 @@ class Moderation::SerializeUsersToCheckTest < ActiveSupport::TestCase
   end
 
   test "loads the cards' lists in the same number of queries for one user or several" do
+    moderator = create :user, roles: [:moderator]
     num_queries = lambda do
       users = Moderation::RetrieveUsersInPurgatory.().to_a
-      items = Moderation::RetrieveOpenItems.(:users).to_a
+      items = Moderation::RetrieveOpenItems.(:users, moderator:).to_a
       users.each(&:trust_level)
 
-      count_queries { Moderation::SerializeUsersToCheck.(users, items) }
+      count_queries { Moderation::SerializeUsersToCheck.(users, items, moderator:) }
     end
 
     flag_user_with_content!
@@ -90,9 +92,11 @@ class Moderation::SerializeUsersToCheckTest < ActiveSupport::TestCase
 
   private
   def serialize
+    moderator = create :user, roles: [:moderator]
     Moderation::SerializeUsersToCheck.(
       Moderation::RetrieveUsersInPurgatory.().to_a,
-      Moderation::RetrieveOpenItems.(:users).to_a
+      Moderation::RetrieveOpenItems.(:users, moderator:).to_a,
+      moderator:
     )
   end
 

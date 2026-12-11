@@ -1,0 +1,68 @@
+/* The list's name on the left, and the sort tabs and "Filter" on the right.
+   Without room for one row, the name goes above them. */
+.top {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-bottom: 16px;
+
+    @media (min-width: 1200px) {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+        gap: 24px;
+    }
+}
+
+.tools {
+    flex-shrink: 0;
+    display: flex;
+    flex-wrap: wrap;
+
+    @media (max-width: 959px) {
+        flex-wrap: nowrap;
+    }
+
+    align-items: center;
+    gap: 12px;
+}
+
+/* The eye follows the title's last word. */
+.title {
+    min-width: 0;
+    font-size: 20px;
+    line-height: 1.4;
+
+    /* On a phone or tablet the categories dropdown says what is listed, so
+       the title is only for screen readers, and the eye goes with it. */
+    @media (max-width: 959px) {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+
+        > :not(h1) {
+            display: none;
+        }
+    }
+}
+
+.heading {
+    display: inline;
+    /* Room for the eye, so it stays with the last word. */
+    padding-inline-end: 38px;
+    font-size: inherit;
+    font-weight: 600;
+    line-height: inherit;
+    color: var(--textColor1);
+}
+
+.panel {
+    margin-bottom: 16px;
+    background: var(--backgroundColorA);
+    border: 1px solid var(--borderColor7);
+    border-radius: 12px;
+    overflow: hidden;
+}

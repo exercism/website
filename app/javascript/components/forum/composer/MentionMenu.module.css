@@ -1,0 +1,37 @@
+.menu {
+    position: absolute;
+    z-index: 110;
+    min-width: 200px;
+    max-width: 280px;
+    padding: 4px;
+    background: var(--backgroundColorA);
+    border: 1px solid var(--borderColor7);
+    border-radius: 10px;
+    box-shadow: 0 12px 32px rgba(79, 72, 160, 0.18);
+}
+
+.option {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    padding: 6px 8px;
+    border-radius: 6px;
+    font-size: 14px;
+    text-align: start;
+}
+
+.active {
+    background: var(--backgroundColorBtnSecondaryHover);
+    color: var(--colorPurpleToBrightPurple);
+}
+
+/* EmojiMenu's emoji and track icons, the size of MentionMenu's avatars. */
+.emoji {
+    display: inline-flex;
+    justify-content: center;
+    width: 22px;
+    height: 22px;
+    font-size: 18px;
+    line-height: 22px;
+}

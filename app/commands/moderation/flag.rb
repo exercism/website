@@ -55,6 +55,8 @@ class Moderation::Flag
   end
 
   def review_item?
+    return false if flag_record?
+
     review_only? || (flag_content? && record.nil?)
   end
 

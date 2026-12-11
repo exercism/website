@@ -1,0 +1,70 @@
+.results {
+    display: flex;
+    flex-direction: column;
+    background: var(--backgroundColorA);
+    border: 1px solid var(--borderColor7);
+    border-radius: 12px;
+    overflow: hidden;
+
+    li + li {
+        border-top: 1px solid var(--borderColor7);
+    }
+}
+
+.result {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 16px;
+
+    &:hover,
+    &:focus-visible {
+        /* Lighter than the tags, so they still show. */
+        background: color-mix(
+            in srgb,
+            var(--backgroundColorD) 45%,
+            transparent
+        );
+        outline: none;
+
+        .title {
+            color: var(--colorPurpleToBrightPurple);
+        }
+    }
+}
+
+.title {
+    overflow-wrap: anywhere;
+    font-weight: 600;
+    font-size: 16px;
+    color: var(--textColor1);
+}
+
+.meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+}
+
+.date {
+    font-size: 13px;
+    color: var(--textColor6);
+}
+
+.excerpt {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
+    max-width: 80ch;
+    font-size: 15px;
+    line-height: 1.55;
+    color: var(--textColor5);
+
+    mark {
+        background: var(--backgroundColorTracksListState);
+        color: inherit;
+        border-radius: 2px;
+    }
+}

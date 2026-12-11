@@ -1,0 +1,45 @@
+.empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 56px 24px;
+    text-align: center;
+}
+
+.icon {
+    display: grid;
+    place-items: center;
+    width: 48px;
+    height: 48px;
+    margin-bottom: 16px;
+    border-radius: 12px;
+    background: var(--backgroundColorBtnSecondaryHover);
+    color: var(--colorPurpleToBrightPurple);
+
+    svg {
+        width: 24px;
+        height: 24px;
+    }
+}
+
+.title {
+    font-size: 18px;
+    font-weight: 600;
+    line-height: 1.4;
+    color: var(--textColor1);
+}
+
+.text {
+    max-width: 420px;
+    margin-top: 4px;
+    font-size: 15px;
+    line-height: 1.55;
+    text-wrap: balance;
+    color: var(--textColor6);
+}
+
+.actions {
+    display: flex;
+    gap: 8px;
+    margin-top: 20px;
+}

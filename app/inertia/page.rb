@@ -25,6 +25,7 @@ class Inertia::Page
   class_attribute :declared_component, :declared_stylesheets, :declared_access,
     :declared_meta_scope, :declared_canonical_url, instance_accessor: false
   class_attribute :declared_site_chrome, instance_accessor: false, default: true
+  class_attribute :declared_english_canonical, instance_accessor: false, default: false
 
   class << self
     # The React page in app/javascript/pages, such as "About/Show". Every page
@@ -58,6 +59,12 @@ class Inertia::Page
     # (canonical_url :about_url) or a block run on the page object
     # (canonical_url { helpers.track_exercise_url(track, exercise) }).
     def canonical_url(route_helper = nil, &block) = self.declared_canonical_url = block || route_helper
+
+    # For a page whose substance reads the same in every locale, such as forum
+    # posts, where only the interface around them is translated. Every
+    # locale's copy names the English URL as canonical and has no hreflang
+    # alternates, as english_canonical! does for a HAML view.
+    def english_canonical = self.declared_english_canonical = true
   end
 
   def component = self.class.declared_component
@@ -76,6 +83,10 @@ class Inertia::Page
   def title = meta_translation(:meta_title)
   def description = meta_translation(:meta_description)
   def image_url = nil
+
+  # Structured data for search engines, as a schema.org hash, such as a
+  # BreadcrumbList. PageHead writes it into a JSON-LD script tag.
+  def structured_data = nil
 
   def canonical_url
     case (url = self.class.declared_canonical_url)
@@ -129,6 +140,7 @@ class Inertia::Page
   # (app/javascript/inertia/PageHead.tsx), worked out by the same helpers as
   # layouts/_page_meta_tags.html.haml.
   def meta
+    helpers.english_canonical! if self.class.declared_english_canonical
     canonical_url = helpers.canonical_url_for(self.canonical_url)
     title = self.title || helpers.meta_title
 
@@ -140,7 +152,12 @@ class Inertia::Page
       image_url: image_url || helpers.meta_image_url,
       canonical_url:,
       alternates: helpers.hreflang_alternates_for(canonical_url).map { |hreflang, href| { hreflang:, href: } }
-    }
+    }.tap do |meta|
+      # A string, so that the prop transformer leaves its keys alone. It goes
+      # into a script tag, so json_escape stops a "</script>" in a title from
+      # ending the tag.
+      meta[:structured_data] = ERB::Util.json_escape(structured_data.to_json) if structured_data
+    end
   end
 
   # Wraps a prop whose keys are data, such as a hash keyed by file path, so the
@@ -161,6 +178,14 @@ class Inertia::Page
   def computed(&block)
     page = self
     -> { page.instance_exec(&block) }
+  end
+
+  # A prop left out of every response until a partial reload asks for it by
+  # name, such as reply_draft: optional { serialize(draft) }. As with
+  # computed, the block runs on the page object.
+  def optional(&block)
+    page = self
+    InertiaRails.optional { page.instance_exec(&block) }
   end
 
   # Every string under a locale scope, as a hash for props. The English strings

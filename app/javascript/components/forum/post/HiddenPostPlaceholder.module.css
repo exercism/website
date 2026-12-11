@@ -1,0 +1,63 @@
+/* A lightly white card with a dashed outline in place of the post's card
+   (Post.module.css). */
+.placeholder {
+    padding: 12px 16px;
+    border-style: dashed;
+    border-color: var(--borderColor6);
+    /* White, but a little see-through, so it sits back from the real posts. */
+    background: color-mix(in srgb, var(--backgroundColorA) 70%, transparent);
+
+    @media (min-width: 720px) {
+        padding: 12px 24px;
+    }
+}
+
+/* A grey circle with an icon where the avatar would be. */
+.avatar {
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: var(--backgroundColorD);
+    color: var(--textColor6);
+
+    svg {
+        width: 18px;
+        height: 18px;
+    }
+
+    @media (min-width: 720px) {
+        width: 44px;
+        height: 44px;
+
+        svg {
+            width: 20px;
+            height: 20px;
+        }
+    }
+}
+
+/* The message, with Delete thread at the end when there is one. */
+.row {
+    align-self: center;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.placeholderText {
+    align-self: center;
+    font-size: 15px;
+    color: var(--textColor6);
+    line-height: 1.4;
+}
+
+/* "Post hidden" or "Post deleted" in bold, as a flagged post's author reads
+   "This post has been flagged" (Post.module.css). */
+.placeholderText strong {
+    font-weight: 500;
+    color: var(--textColor2);
+}

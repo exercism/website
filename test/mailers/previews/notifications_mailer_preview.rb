@@ -47,6 +47,12 @@ class NotificationsMailerPreview < ActionMailer::Preview
     ).acquired_badge
   end
 
+  def conversation_message
+    NotificationsMailer.with(
+      notification: User::Notifications::ConversationMessageNotification.last
+    ).conversation_message
+  end
+
   def acquired_trophy
     NotificationsMailer.with(
       notification: User::Notifications::AcquiredTrophyNotification.first
@@ -159,5 +165,31 @@ class NotificationsMailerPreview < ActionMailer::Preview
     NotificationsMailer.with(
       notification: User::Notifications::StudentTimedOutDiscussionMentorNotification.first
     ).student_timed_out_discussion_mentor
+  end
+
+  # The forum previews show the latest posts as if they went to iHiD. Run
+  # bin/rails forum:seed_dev first, so there are posts.
+  def forum_thread
+    thread = Forum::Post.not_deleted.where(number: 1).order(:id).last.thread
+    NotificationsMailer.with(notification: forum_preview_notification(:forum_thread,
+      thread:, watched_category_key: thread.category.key)).forum_thread
+  end
+
+  def forum_post
+    post = Forum::Post.not_deleted.where.not(number: 1).order(:id).last
+    NotificationsMailer.with(notification: forum_preview_notification(:forum_post, post:)).forum_post
+  end
+
+  def forum_mention
+    post = Forum::Post.not_deleted.where.not(number: 1).order(:id).last
+    NotificationsMailer.with(notification: forum_preview_notification(:forum_mention, post:)).forum_mention
+  end
+
+  private
+  def forum_preview_notification(type, **params)
+    "User::Notifications::#{type.to_s.camelize}Notification".constantize.new(
+      user: User.find_by(handle: "iHiD") || User.first,
+      params:
+    )
   end
 end

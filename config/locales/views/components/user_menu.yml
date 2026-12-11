@@ -5,6 +5,7 @@ en:
       profile_menu_icon: "Profile Menu"
       avatar_alt: "Your uploaded avatar"
       open_public_profile: "Open public profile"
+      unread_conversations: "Unread conversations"
       items:
         dashboard: "Dashboard"
         tracks: "Tracks"
@@ -12,6 +13,7 @@ en:
         community: "Community"
         insiders: "Insiders 💜"
         donate: "Donate"
+        messages: "Messages"
         public_profile: "Public Profile"
         your_journey: "Your Journey"
         settings: "Settings"

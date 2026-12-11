@@ -39,6 +39,23 @@ class Moderation::ReviewPostsControllerTest < ActionDispatch::IntegrationTest
     assert_empty inertia.props[:posts]
   end
 
+  test "lists posts in the Maintainer admins area only for moderators who can see it" do
+    create :user, :system
+    thread = create :forum_thread, category: Forum::Category.find(:building_maintainer_admins)
+    forum_post = create :forum_post, thread:, user: create(:user, roles: [:maintainer_admin]), content_markdown: "Admins only"
+    Moderation::ReportContent.(forum_post, create(:user, roles: [:maintainer_admin]), "Rude")
+
+    sign_in!(create(:user, roles: [:moderator]))
+    get moderation_review_posts_path
+    assert_empty inertia.props[:posts]
+    assert_equal 0, posts_to_check_count
+
+    sign_in!(create(:user, roles: %i[moderator maintainer_admin]))
+    get moderation_review_posts_path
+    assert_equal ["Admins only"], inertia.props[:posts].pluck(:content)
+    assert_equal 1, posts_to_check_count
+  end
+
   test "lists flagged posts with reasons, the text as flagged, the reporter's history and links" do
     create :user, :system
     sign_in!(create(:user, roles: [:moderator]))
@@ -63,6 +80,7 @@ class Moderation::ReviewPostsControllerTest < ActionDispatch::IntegrationTest
         postedAt: comment.created_at.iso8601,
         content: "Offensive words",
         flaggedAt: item.created_at.iso8601,
+        rejectConsequence: "hidden",
         author: { handle: "the-author", avatarUrl: author.avatar_url, links: { profile: "/profiles/the-author" } },
         reasons: [{
           id: item.id,
@@ -89,5 +107,25 @@ class Moderation::ReviewPostsControllerTest < ActionDispatch::IntegrationTest
         }
       }]
     )
+  end
+
+  test "lists a reported forum post with a link to it in its thread" do
+    create :user, :system
+    sign_in!(create(:user, roles: [:moderator]))
+    thread = create :forum_thread, title: "Help with Bob"
+    create(:forum_post, thread:)
+    post = create :forum_post, thread:, user: create(:user, roles: [:staff]), content_markdown: "Rude reply"
+    Moderation::ReportContent.(post, create(:user, roles: [:staff]), nil)
+
+    get moderation_review_posts_path
+
+    listed = inertia.props[:posts].sole
+    assert_equal ["Forum post", "Forum post in “Help with Bob”", "Rude reply"], listed.values_at(:label, :context, :content)
+    assert_equal "https://test.exercism.org/forum/t/#{thread.slug}/#{thread.id}/2", listed[:links][:context]
+  end
+
+  private
+  def posts_to_check_count
+    inertia.props[:adminNav][:groups].flat_map { |group| group[:items] }.find { |item| item[:title] == "Posts to check" }[:count]
   end
 end

@@ -9,7 +9,7 @@ export function GetHelpPanelCommunityHelp({
   links,
 }: Record<
   'links',
-  Record<'forumRedirectPath' | 'discordRedirectPath', string>
+  Record<'forumPath' | 'discordRedirectPath', string>
 >): JSX.Element {
   const { t } = useAppTranslation('components/editor/GetHelp')
   return (
@@ -44,7 +44,7 @@ export function GetHelpPanelCommunityHelp({
             'getHelpPanelComponents.getHelpPanelCommunityHelp.forumDescription'
           )}
           icon="discourser"
-          link={links.forumRedirectPath}
+          link={links.forumPath}
         />
       </div>
     </GetHelpAccordionSkeleton>

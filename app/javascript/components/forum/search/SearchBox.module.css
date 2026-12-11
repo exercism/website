@@ -1,0 +1,178 @@
+/* Section: The box */
+
+.root {
+    position: relative;
+}
+
+/* An icon, the filters' bubbles, the text and the buttons, in one box. */
+.box {
+    position: relative;
+    display: flex;
+    align-items: center;
+    height: 40px;
+    padding-inline: 12px 5px;
+    border: 1px solid var(--borderColor7);
+
+    @media (max-width: 479px) {
+        padding-inline-start: 10px;
+    }
+    border-radius: 10px;
+    background: var(--backgroundColorA);
+
+    &:has(input:focus) {
+        border-color: var(--colorPurpleToBrightPurple);
+        box-shadow: 0 0 0 3px var(--c-prominent-link-bg);
+    }
+
+    /* The classes are repeated to win over the site's input styles. */
+    &.box.box.box input {
+        flex: 1;
+        /* Room for "Search" beside a bubble on a phone. */
+        min-width: 52px;
+        height: 100%;
+        padding: 0;
+        appearance: none;
+        border: 0;
+        background: none;
+        box-shadow: none;
+        /* Safari on a phone zooms in on a field with smaller text than this. */
+        font-size: 16px;
+
+        /* The box has its own clear button. */
+        &::-webkit-search-cancel-button {
+            display: none;
+        }
+
+        @media (min-width: 720px) {
+            font-size: 15px;
+        }
+    }
+}
+
+.icon {
+    flex-shrink: 0;
+    width: 18px;
+    height: 18px;
+    margin-inline-end: 8px;
+    color: var(--textColor6);
+    pointer-events: none;
+
+    /* On a phone, the same space on each side of the icon. */
+    @media (max-width: 479px) {
+        margin-inline-end: 10px;
+    }
+}
+
+/* Section: Buttons */
+
+/* Clear, when there is something to clear, the filters, and search. */
+.buttons {
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+
+    button {
+        display: grid;
+        place-items: center;
+        width: 28px;
+        height: 28px;
+        border-radius: 6px;
+        color: var(--textColor6);
+    }
+
+    svg {
+        width: 16px;
+        height: 16px;
+    }
+
+    button:hover,
+    button:focus-visible,
+    button[aria-expanded="true"] {
+        background: var(--backgroundColorD);
+        color: var(--colorPurpleToBrightPurple);
+        outline: none;
+    }
+
+    /* The chevron mirrors in right-to-left languages. */
+    .submit svg:dir(rtl) {
+        transform: scaleX(-1);
+    }
+
+    .submit {
+        margin-inline-start: 4px;
+        transition: background-color 0.15s ease-out, color 0.15s ease-out;
+
+        svg {
+            width: 20px;
+            height: 20px;
+        }
+
+        /* A phone's keyboard has its own search key, which submits the box. */
+        @media (max-width: 719px) {
+            display: none;
+        }
+
+        /* Nothing to search for yet. Repeated to win over the buttons' hover. */
+        &:disabled:disabled {
+            background: none;
+            color: inherit;
+            opacity: 0.4;
+            cursor: default;
+        }
+    }
+
+    .ready.ready.ready {
+        background: #604fcd;
+        color: #fff;
+
+        &:hover,
+        &:focus-visible {
+            background: color-mix(in srgb, #604fcd 85%, #000);
+        }
+    }
+}
+
+/* Section: Progress bar */
+
+/* A bar that slides along the bottom of the box while it searches. The track
+   keeps it inside the round corners. */
+.track {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    border-radius: 9px;
+    pointer-events: none;
+}
+
+.progress {
+    position: absolute;
+    bottom: 0;
+    inset-inline-start: 0;
+    width: 40%;
+    height: 3px;
+    border-radius: 3px;
+    background: var(--colorPurpleToBrightPurple);
+    opacity: 0;
+    transition: opacity 0.2s;
+    pointer-events: none;
+}
+
+.searching {
+    opacity: 1;
+    animation: slide 0.9s ease-in-out infinite;
+
+    @media (prefers-reduced-motion: reduce) {
+        width: 100%;
+        animation: none;
+    }
+}
+
+@keyframes slide {
+    from {
+        transform: translateX(-100%);
+    }
+
+    to {
+        transform: translateX(250%);
+    }
+}

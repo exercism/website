@@ -1,0 +1,202 @@
+/*
+ * The forum's dropdowns: the website's single-select (.c-single-select), for
+ * tracks (TrackPicker) and plain lists (ForumSelect). By default it sizes
+ * itself to its text and has a shadow. In the forum it fills its column,
+ * cuts long text with an ellipsis and is flat. It is 48px tall, or 40px
+ * inside .compact (below), which every forum dropdown is in, so a row of
+ * fields lines up.
+ */
+.picker {
+    min-width: 0;
+
+    :global(.c-single-select) {
+        width: 100%;
+        flex-shrink: 1;
+    }
+
+    :global(.c-single-select) > button {
+        min-width: 0;
+        height: 48px;
+        padding-inline: 16px;
+        border-color: var(--borderColor7);
+        border-radius: 10px;
+        box-shadow: none;
+        color: var(--textColor1);
+
+        &:hover:not(:disabled),
+        &:focus,
+        &[aria-expanded="true"] {
+            border-color: var(--colorPurpleToBrightPurple);
+            outline: none;
+        }
+    }
+
+    /* The site blurs a disabled dropdown. Here it is greyed out instead. */
+    :global(.c-single-select) > button:disabled {
+        filter: none;
+        background: var(--forum-disabled);
+        color: var(--textColor6);
+
+        > :global(.action-icon) {
+            opacity: 0.4;
+        }
+    }
+
+    :global(.c-single-select) > button > :global(.value) {
+        display: flex;
+        align-items: center;
+        flex: 1;
+        min-width: 0;
+        overflow: hidden;
+    }
+
+    :global(.track-title) {
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    :global(.c-single-select) > button > :global(.action-icon) {
+        flex-shrink: 0;
+        width: 13px;
+        height: 13px;
+        margin-inline-start: 12px;
+    }
+
+    /* The list opens at least as wide as the field, and at most 360px. */
+    :global(.c-single-select) > :global(.--options) {
+        max-width: min(360px, 90vw);
+        border: 1px solid var(--borderColor7);
+        border-radius: 10px;
+        box-shadow: 0 12px 32px rgba(79, 72, 160, 0.18);
+    }
+}
+
+/* A category's colour, as on the threads' tags. */
+.square {
+    flex-shrink: 0;
+    width: 10px;
+    height: 10px;
+    margin-inline-end: 8px;
+    border-radius: 2px;
+    background: var(--tone);
+}
+
+/* A category's icon on a tile in its colour, as on its card but smaller. */
+/* The smaller line above a closed dropdown's label, such as an area's
+   category. */
+.context {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-size: 14px;
+    line-height: 1.3;
+    color: var(--textColor6);
+}
+
+.iconTile {
+    flex-shrink: 0;
+    display: grid;
+    place-items: center;
+    width: 26px;
+    height: 26px;
+    margin-inline-end: 10px;
+    border-radius: 6px;
+    background: color-mix(in srgb, var(--tone) 14%, transparent);
+    color: var(--tone);
+
+    svg {
+        width: 16px;
+        height: 16px;
+    }
+}
+
+.withIcon {
+    display: flex;
+    align-items: center;
+}
+
+.category {
+    display: flex;
+    align-items: baseline;
+    font-weight: 500 !important;
+    color: var(--textColor1);
+}
+
+/* An area, under its category. A line down from the category's square joins them,
+   so the rows are closer together. */
+.nested {
+    position: relative;
+    padding-inline-start: 18px;
+    color: var(--textColor6);
+
+    &::before {
+        content: "";
+        position: absolute;
+        inset-block: -6px;
+        inset-inline-start: 4px;
+        width: 2px;
+        background: var(--borderColor7);
+    }
+}
+
+/* Under a category with an icon tile: the text lines up with the category's
+   name, and the line runs down from the middle of its tile. */
+.nested.underIcon {
+    display: flex;
+    align-items: center;
+    padding-inline-start: 36px;
+
+    &::before {
+        inset-inline-start: 12px;
+    }
+
+    /* Smaller than a category's square, as an area is a part of it. */
+    .square {
+        width: 7px;
+        height: 7px;
+    }
+}
+
+.picker :global(.c-single-select .row):has(.nested) {
+    min-height: 32px;
+}
+
+/* The chosen one. */
+.picker :global(.c-single-select input:checked + .row) .category,
+.picker :global(.c-single-select input:checked + .row) .nested {
+    color: var(--colorPurpleToBrightPurple);
+}
+
+/*
+ * For dropdowns inside a card (the category cards and the box beside a thread)
+ * or a form (the composer and the search filters). The site's dropdown is
+ * sized for a toolbar (48px, with 16px text), which is larger than the text
+ * around it. The site's rules for the icons and rows are very specific, so
+ * these need !important.
+ */
+.compact {
+    .picker :global(.c-single-select) > button {
+        height: 40px;
+        padding-inline: 12px;
+        font-size: 14px;
+    }
+
+    :global(.c-single-select .row) {
+        min-height: 36px;
+        padding: 6px 12px !important;
+        font-size: 14px !important;
+    }
+
+    :global(.c-single-select :is(.c-track-icon, .c-icon.all)) {
+        width: 24px !important;
+        height: 24px !important;
+        margin-inline-end: 8px !important;
+    }
+
+    .picker :global(.c-single-select) > button > :global(.action-icon) {
+        width: 12px;
+        height: 12px;
+    }
+}

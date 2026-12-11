@@ -1,0 +1,1521 @@
+/* The private messages pages (pages/Conversations), in the forum's new style:
+   white cards with 12px corners and light borders, Poppins at the forum's
+   sizes, and its purple for what is new or chosen. */
+
+/* The right side's white panel reaches past the screen's edge, so the page
+   clips it. Clip, unlike hidden, keeps the sticky parts working. */
+.page {
+    overflow-x: clip;
+}
+
+/* The site's menu stays at the top of the screen, so it is there while the
+   page scrolls through a conversation. Below 1024px it already does
+   (site-header.css). */
+:global(body):has(.page) :global(#site-header) {
+    position: sticky;
+    top: 0;
+}
+
+/* No footer, as on the editor and the mentoring pages, so the page ends with
+   the conversation. The site's own rule shows it, hence !important. */
+:global(body):has(.page) :global(#site-footer) {
+    display: none !important;
+}
+
+/* One line at the size of the forum's card titles, cut with an ellipsis if it
+   still doesn't fit. */
+.conversationHeader h2.handles {
+    overflow: hidden;
+    font-size: 16px;
+    font-weight: 600;
+    line-height: 1.4;
+    color: var(--textColor1);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* A phone puts the number of messages and the bell under the names, so the
+   names have the width. */
+@media (max-width: 719px) {
+    .conversationHeader {
+        flex-wrap: wrap;
+        row-gap: 8px;
+    }
+
+    /* The names fill the first line. */
+    .conversationHeader .headerText {
+        flex: 1 1 100%;
+    }
+
+    /* The number of messages and the bell share the second. */
+    .conversationHeader .total {
+        flex: 1;
+        margin-inline-start: 0;
+    }
+
+    .headerDivider {
+        display: none;
+    }
+}
+
+/* The conversations on the left and the open one on the right, from 960px.
+   The page scrolls the open conversation, and the list stays in place with
+   its own scrollbar. A phone shows the list on its own, and the open
+   conversation on its own. */
+.sides {
+    /* The site's menu stays at the top of the screen on these pages (see
+       below), so what sticks here sticks below it. MessagesLayout measures the
+       menu, which is taller with its announcement bar. */
+    --stuck-top: var(--site-header-height, 107px);
+
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-items: start;
+    gap: 24px;
+
+    @media (min-width: 960px) {
+        grid-template-columns: 460px minmax(0, 1fr);
+        gap: 60px;
+    }
+
+    @media (max-width: 959px) {
+        .right {
+            display: none;
+        }
+
+        &.showsRight {
+            .left {
+                display: none;
+            }
+
+            .right {
+                display: block;
+            }
+        }
+    }
+}
+
+.left {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    min-width: 0;
+    padding-block: 24px;
+
+    @media (min-width: 960px) {
+        position: sticky;
+        top: var(--stuck-top);
+        height: calc(100dvh - var(--stuck-top));
+    }
+}
+
+/* The title, with Start new conversation at its end. */
+.leftHeader {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    /* With the column's 12px gap, 24px below, as above it. */
+    margin-bottom: 12px;
+}
+
+/* The list scrolls on its own, under the title and the search. The padding
+   keeps the cards' borders clear of its edges. */
+.listScroll {
+    flex: 1;
+    min-height: 0;
+    margin: -4px;
+    padding: 4px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+
+    /* A phone scrolls the page instead. */
+    @media (max-width: 959px) {
+        overflow: visible;
+    }
+}
+
+.right {
+    min-width: 0;
+
+    /* A phone has no gap above the conversation, as its header sticks there. */
+    @media (max-width: 959px) {
+        padding-top: 16px;
+    }
+
+    /* A white panel behind the open conversation, from halfway across the gap
+       after the list to the right edge of the screen, with a line on its left.
+       The page clips what reaches past the screen (.page). */
+    @media (min-width: 960px) {
+        position: relative;
+        isolation: isolate;
+
+        &::before {
+            content: "";
+            position: absolute;
+            z-index: -1;
+            inset-block: 0;
+            left: -30px;
+            right: -100vw;
+            border-left: 1px solid var(--borderColor7);
+            background: var(--backgroundColorA);
+        }
+    }
+}
+
+/* The search, like the forum's search box. */
+.searchBox {
+    position: relative;
+    flex-shrink: 0;
+
+    .searchIcon {
+        position: absolute;
+        inset-block: 0;
+        inset-inline-start: 12px;
+        width: 18px;
+        height: 18px;
+        margin-block: auto;
+        color: var(--textColor6);
+        pointer-events: none;
+    }
+
+    /* Repeated to win over the site's input styles. */
+    input {
+        width: 100%;
+        height: 40px;
+        padding: 0 40px 0 38px;
+        border: 1px solid var(--borderColor7);
+        border-radius: 10px;
+        background: var(--backgroundColorA);
+        box-shadow: none;
+        font-size: 15px;
+        color: var(--textColor1);
+
+        &:focus {
+            border-color: var(--colorPurpleToBrightPurple);
+            box-shadow: 0 0 0 3px var(--c-prominent-link-bg);
+            outline: none;
+        }
+    }
+}
+
+/* The forum's clear button, in place of the browser's own. */
+.searchBox input::-webkit-search-cancel-button {
+    display: none;
+}
+
+.clearSearch {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-end: 6px;
+    display: grid;
+    place-items: center;
+    width: 28px;
+    height: 28px;
+    margin-block: auto;
+    border-radius: 6px;
+    color: var(--textColor6);
+
+    /* The X, the same size as the forum's. */
+    svg {
+        width: 16px;
+        height: 16px;
+    }
+
+    &:hover,
+    &:focus-visible {
+        background: var(--backgroundColorD);
+        color: var(--colorPurpleToBrightPurple);
+        outline: none;
+    }
+}
+
+.noMatches {
+    padding: 10px 12px;
+    border-radius: 8px;
+    background: var(--forum-disabled, #f3f4f7);
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--textColor5);
+}
+
+/* Start new conversation: the site's primary button, with a pencil.
+   Repeated to win over .btn-s. */
+.newButton.newButton {
+    flex-shrink: 0;
+    gap: 8px;
+    height: 38px;
+    padding-inline: 16px;
+    font-size: 15px;
+}
+
+/* For someone who can't start a conversation, as the site's disabled buttons
+   look. */
+.newButtonDisabled.newButtonDisabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+/* Why someone can't start one, in the forum's tooltip, narrow enough to
+   wrap the sentence over two lines. */
+.cannotStartTip.cannotStartTip {
+    max-width: 300px;
+    text-wrap: balance;
+    text-align: center;
+}
+
+.newIcon {
+    width: 16px;
+    height: 16px;
+}
+
+.muteButton {
+    display: inline-flex;
+    padding: 6px;
+    border-radius: 6px;
+    color: var(--textColor6);
+    transition: background-color 0.15s ease-out;
+
+    &:hover:not(:disabled) {
+        background: color-mix(
+            in srgb,
+            var(--colorPurpleToBrightPurple) 8%,
+            transparent
+        );
+        color: var(--colorPurpleToBrightPurple);
+    }
+
+    /* Muted: the icon stays purple, so it shows the setting. */
+    &[aria-pressed="true"] {
+        color: var(--colorPurpleToBrightPurple);
+    }
+
+    &:disabled {
+        opacity: 0.6;
+    }
+
+    svg {
+        width: 18px;
+        height: 18px;
+    }
+}
+
+/* The editor in New conversation, tall enough for a first message. */
+.composer {
+    /* The forum composer's fonts (Composer.module.css). */
+    --editor-font: "Source Code Pro", monospace;
+    --editor-font-size: 15px;
+
+    height: 300px;
+}
+
+/* No conversations: an icon, a title and a line of text, in the middle of a
+   card, as the forum's empty lists are (forum/common/EmptyState.tsx). */
+.empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 56px 24px;
+    border: 1px solid var(--borderColor7);
+    border-radius: 12px;
+    background: var(--backgroundColorA);
+    text-align: center;
+}
+
+.emptyIcon {
+    display: grid;
+    place-items: center;
+    width: 48px;
+    height: 48px;
+    margin-bottom: 16px;
+    border-radius: 12px;
+    background: var(--backgroundColorBtnSecondaryHover);
+    color: var(--colorPurpleToBrightPurple);
+
+    svg {
+        width: 24px;
+        height: 24px;
+    }
+}
+
+.emptyTitle {
+    font-size: 18px;
+    font-weight: 600;
+    line-height: 1.4;
+    color: var(--textColor1);
+}
+
+.emptyText {
+    max-width: 420px;
+    margin-top: 4px;
+    font-size: 15px;
+    line-height: 1.55;
+    text-wrap: balance;
+    color: var(--textColor6);
+}
+
+.hint {
+    font-size: 14px;
+    color: var(--textColor6);
+}
+
+.error {
+    margin-top: 8px;
+    padding: 8px 12px;
+    border-radius: 8px;
+    background: color-mix(in srgb, #d0021b 9%, transparent);
+    font-size: 14px;
+    color: #c8102e;
+}
+
+.actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin-top: 12px;
+}
+
+/* The list of conversations. Each is a card, as the categories are on the
+   forum's thread list (CategoryCard), and the open one has their purple border
+   and tint. */
+
+.list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.row {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 12px 14px;
+    border: 1px solid var(--borderColor7);
+    border-radius: 12px;
+    background: var(--backgroundColorA);
+    color: var(--textColor2);
+    transition: border-color 0.15s ease-out;
+
+    &:hover {
+        border-color: var(--borderColor6);
+    }
+
+    &:focus-visible {
+        outline: 2px solid var(--colorPurpleToBrightPurple);
+        outline-offset: 2px;
+    }
+}
+
+.current,
+.current:hover {
+    border-color: var(--colorPurpleToBrightPurple);
+    background: color-mix(
+        in srgb,
+        var(--colorPurpleToBrightPurple) 5%,
+        var(--backgroundColorA)
+    );
+}
+
+.rowText {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 0;
+}
+
+/* Who, then Muted, on the top line, and the latest message, then how many
+   messages, on the bottom one. */
+.rowTop,
+.rowBottom {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+}
+
+/* The names stop short of the count's column below them. The muted bell sits in
+   that column, over the count. */
+.rowTop .handles {
+    margin-inline-end: 28px;
+}
+
+.rowTop:has(.mutedIcon) .handles {
+    margin-inline-end: 8px;
+}
+
+.rowTop .handles {
+    flex: 1;
+    font-size: 15px;
+}
+
+.rowBottom {
+    font-size: 13px;
+    color: var(--textColor6);
+}
+
+/* New messages: the excerpt is darker, as an unread thread's title is. */
+.unread .excerpt {
+    font-weight: 500;
+    color: var(--textColor2);
+}
+
+.excerpt {
+    overflow: hidden;
+    font-size: 14px;
+    line-height: 1.5;
+    color: var(--textColor6);
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+/* The same as the unread count on a thread in the forum (ThreadStateMarker). */
+.unreadCount {
+    flex-shrink: 0;
+    margin-inline-start: auto;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 20px;
+    height: 20px;
+    padding: 0 6px;
+    border-radius: 9999px;
+    background: #604fcd;
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1;
+    color: #fff;
+}
+
+/* How many messages, when none are new: the same size as the new count, in
+   bold grey. */
+.messageCount {
+    flex-shrink: 0;
+    min-width: 20px;
+    margin-inline-start: auto;
+    font-size: 13px;
+    font-weight: 600;
+    text-align: center;
+    color: var(--textColor5);
+}
+
+/* Muted: the crossed-out bell, in grey. */
+.mutedIcon {
+    flex-shrink: 0;
+    display: inline-flex;
+    justify-content: center;
+    /* The count's width, so the bell is centred over it. */
+    width: 20px;
+    color: var(--textColor6);
+
+    svg {
+        width: 16px;
+        height: 16px;
+    }
+}
+
+/* People */
+
+.people {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+}
+
+.avatars {
+    display: flex;
+    flex-shrink: 0;
+}
+
+.avatars :global(.c-avatar) {
+    width: 36px;
+    height: 36px;
+    box-shadow: 0 0 0 2px var(--backgroundColorA);
+}
+
+.avatars :global(.c-avatar) + :global(.c-avatar) {
+    margin-inline-start: -10px;
+}
+
+.handles {
+    overflow: hidden;
+    font-size: 16px;
+    font-weight: 600;
+    line-height: 1.4;
+    color: var(--textColor1);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* A conversation */
+
+/* Back to the list, as the forum's breadcrumbs go back on a phone. */
+.back {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    margin-bottom: 16px;
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--textColor6);
+
+    &::before {
+        content: "‹";
+        font-size: 18px;
+        line-height: 1;
+    }
+
+    &:hover {
+        color: var(--colorPurpleToBrightPurple);
+    }
+
+    /* The list is beside the conversation. */
+    @media (min-width: 960px) {
+        display: none;
+    }
+}
+
+/* "Your Private Messages", with its icon, the size of the forum's name in
+   its bar. */
+.title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 18px;
+    font-weight: 600;
+    line-height: 1.5;
+    white-space: nowrap;
+    color: var(--textColor1);
+
+    svg {
+        flex-shrink: 0;
+        width: 24px;
+        height: 24px;
+    }
+}
+
+/* The Streamline icon in the forum's purple, with a light tint of it. */
+.privateMessagesIcon {
+    --icon-light: color-mix(
+        in srgb,
+        var(--colorPurpleToBrightPurple) 35%,
+        var(--backgroundColorA)
+    );
+
+    color: var(--colorPurpleToBrightPurple);
+}
+
+/* How many are new, after the number of messages: a small soft tag in the
+   forum's purple. */
+.newCount {
+    margin-inline-start: 8px;
+    padding: 2px 8px;
+    border-radius: 9999px;
+    background: color-mix(
+        in srgb,
+        var(--colorPurpleToBrightPurple) 12%,
+        var(--backgroundColorA)
+    );
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--colorPurpleToBrightPurple);
+}
+
+/* The number of messages, at the end of the header card, as quiet as the
+   "Started by" line. */
+.total {
+    flex-shrink: 0;
+    margin-inline-start: auto;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--textColor6);
+    white-space: nowrap;
+
+    strong {
+        font-weight: inherit;
+        color: inherit;
+    }
+}
+
+.headerText {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+}
+
+.started {
+    max-height: 40px;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0 4px;
+    font-size: 13px;
+    color: var(--textColor6);
+}
+
+/* The starter's handle, with their avatar small before it. */
+.starter {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+
+    :global(.c-avatar) {
+        width: 18px;
+        height: 18px;
+    }
+}
+
+/* Who it is with, in a card of its own on a light tint, apart from the
+   messages below. */
+.conversationHeader {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 8px;
+    padding: 14px 20px;
+    border: 1px solid var(--borderColor7);
+    border-radius: 12px;
+    background: color-mix(
+        in srgb,
+        var(--backgroundColorD) 35%,
+        var(--backgroundColorA)
+    );
+}
+
+/* "Conversation with", lighter than the names after it. */
+.conversationWith {
+    font-weight: 400;
+    color: var(--textColor6);
+}
+
+/* The email setting: the bell at the end of the header, after a short line.
+   The messages' times, and Edit and Delete, end where it does. */
+.mute {
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+}
+
+.headerDivider {
+    flex-shrink: 0;
+    width: 1px;
+    height: 24px;
+    background: var(--borderColor5);
+}
+
+.messages {
+    display: flex;
+    flex-direction: column;
+    margin-bottom: 16px;
+}
+
+/* The messages sit one after another, with space between them and no lines. */
+.message {
+    display: grid;
+    grid-template-columns: 36px minmax(0, 1fr);
+    gap: 12px;
+    padding: 14px 0;
+
+    @media (min-width: 720px) {
+        grid-template-columns: 44px minmax(0, 1fr);
+        gap: 16px;
+        padding-block: 16px;
+    }
+}
+
+/* Hovering on a message marks it with a line. */
+.message {
+    position: relative;
+    isolation: isolate;
+
+    /* Messages' text is the forum's dark slate, softer than its darkest text,
+       so the viewer's own message can darken on hover. Repeated to win over
+       MarkdownContent's colour. */
+    :global(
+            .c-textual-content.c-textual-content.c-textual-content.c-textual-content
+        ),
+    :global(.c-textual-content)
+        :is(p, li, blockquote, strong, em, h1, h2, h3, h4) {
+        color: var(--textColor5);
+        transition: color 0.15s ease-out;
+    }
+
+    /* The purple line, against the panel's line on the left, the full height
+       of the message. */
+    &::after {
+        content: "";
+        position: absolute;
+        inset-block: 0;
+        left: -30px;
+        width: 4px;
+
+        @media (max-width: 719px) {
+            left: 0;
+        }
+
+        background: var(--colorPurpleToBrightPurple);
+        opacity: 0;
+        transition: opacity 0.15s ease-out;
+    }
+
+    /* Every message shows the line on hover. */
+    &:hover,
+    &:focus-within {
+        &::after {
+            opacity: 1;
+        }
+    }
+
+    /* The viewer's own message also darkens its text. */
+    &[data-own]:hover,
+    &[data-own]:focus-within {
+        :global(
+                .c-textual-content.c-textual-content.c-textual-content.c-textual-content
+            ),
+        :global(.c-textual-content)
+            :is(p, li, blockquote, strong, em, h1, h2, h3, h4) {
+            color: var(--textColor1);
+        }
+    }
+}
+
+.message > :global(.c-avatar) {
+    width: 36px;
+    height: 36px;
+
+    @media (min-width: 720px) {
+        width: 44px;
+        height: 44px;
+    }
+}
+
+.messageBody {
+    min-width: 0;
+}
+
+.messageHeader {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 8px;
+    margin-bottom: 7px;
+    font-size: 14px;
+    color: var(--textColor6);
+}
+
+.author {
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--textColor1);
+
+    &:is(a):hover {
+        color: var(--colorPurpleToBrightPurple);
+    }
+}
+
+/* The time, at the end of the header. */
+/* The time ends where the header's bell does. */
+.messageTime {
+    flex-shrink: 0;
+    font-weight: 500;
+    white-space: nowrap;
+}
+
+.edited {
+    font-size: 13px;
+}
+
+/* Edit and Delete as icons, with the forum's post actions' hover: the icon
+   takes a colour that hints at what it does, on a tint of it. */
+/* Edit and Delete in the header, just left of the time. They show while the
+   message is hovered, or while one of them has the keyboard's focus. */
+.messageActions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 4px;
+    /* Pushes them and the time to the right. It is there on every message,
+       empty on others' messages, so the time needs no margin of its own. The
+       negative margins keep the buttons' padding from making the header
+       taller. */
+    margin-inline-start: auto;
+    margin-block: -4px;
+    /* Centred on the time's text, where the header lines the rest up by their
+       baselines. */
+    align-self: center;
+    opacity: 0;
+    transition: opacity 0.15s ease-out;
+
+    .message:hover &,
+    &:focus-within {
+        opacity: 1;
+    }
+
+    /* A touch screen has no hover, so they always show there. */
+    @media (hover: none) {
+        opacity: 1;
+    }
+
+    /* Bolder icons, as they only show while the message is hovered. */
+    svg {
+        stroke-width: 2.5;
+    }
+
+    button {
+        --hover-color: var(--colorPurpleToBrightPurple);
+
+        display: inline-flex;
+        align-items: center;
+        padding: 4px;
+        border-radius: 6px;
+        font-size: 14px;
+        font-weight: 500;
+        color: var(--textColor6);
+        transition: background-color 0.15s ease-out;
+
+        &:hover:not(:disabled) {
+            background: color-mix(in srgb, var(--hover-color) 8%, transparent);
+            color: var(--hover-color);
+        }
+
+        &:disabled {
+            opacity: 0.6;
+        }
+    }
+
+    svg {
+        width: 16px;
+        height: 16px;
+    }
+}
+
+/* The forum's red. */
+/* Delete goes red on hover. Repeated to win over the other actions' purple. */
+.messageActions .deleteAction.deleteAction {
+    --hover-color: #eb5757;
+}
+
+/* Where the new messages start: a pill on a purple line. */
+.newMarker {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 8px 0 12px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--colorPurpleToBrightPurple);
+
+    &::before,
+    &::after {
+        content: "";
+        flex-grow: 1;
+        border-top: 1px solid
+            color-mix(
+                in srgb,
+                var(--colorPurpleToBrightPurple) 40%,
+                transparent
+            );
+    }
+}
+
+.editForm {
+    margin-top: 8px;
+}
+
+/* The hint on the left, and Cancel and Save on the right, as in the reply
+   box. */
+.editActions {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: 10px;
+
+    .hint {
+        font-size: 14px;
+
+        /* A phone has no keyboard shortcut to show. */
+        @media (max-width: 719px) {
+            visibility: hidden;
+        }
+    }
+}
+
+/* Cancel, then Save or Send. */
+.replyButtons {
+    display: flex;
+    gap: 8px;
+}
+
+/* The reply box in a card, with Send at the end, like the forum's reply box. */
+.reply {
+    padding: 16px 20px;
+    border: 1px solid var(--borderColor7);
+    border-radius: 12px;
+    background: var(--backgroundColorA);
+
+    .actions {
+        flex-direction: row-reverse;
+        justify-content: space-between;
+    }
+}
+
+/* Repeated to win over the site's textarea styles. */
+.editor.editor.editor {
+    display: block;
+    width: 100%;
+    min-height: 96px;
+    max-height: 60vh;
+    padding: 12px 16px;
+    border: 1px solid var(--borderColor7);
+    border-radius: 10px;
+    background: var(--backgroundColorA);
+    box-shadow: none;
+    font-size: 15px;
+    line-height: 1.6;
+    color: var(--textColor1);
+    resize: vertical;
+
+    &::placeholder {
+        color: var(--textColor6);
+    }
+
+    &:focus {
+        border-color: var(--colorPurpleToBrightPurple);
+        box-shadow: 0 0 0 3px var(--c-prominent-link-bg);
+        outline: none;
+    }
+}
+
+/* Starting a conversation, in a card like the forum's search filters. */
+
+.newConversation {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    padding: 24px;
+    border: 1px solid var(--borderColor7);
+    border-radius: 12px;
+    background: var(--backgroundColorA);
+}
+
+.newConversationHeader {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+
+    .hint {
+        font-size: 15px;
+        line-height: 1.5;
+    }
+}
+
+.newConversation h2 {
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--textColor1);
+}
+
+.search {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.search label {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--textColor2);
+}
+
+.dialogButtons {
+    justify-content: flex-end;
+    margin-top: 8px;
+}
+
+/* The chosen people and the text, in one box that grows to fit them. */
+.peopleBox {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    min-height: 40px;
+    padding: 5px 12px;
+    border: 1px solid var(--borderColor7);
+    border-radius: 10px;
+    background: var(--backgroundColorA);
+
+    &:has(input:focus) {
+        border-color: var(--colorPurpleToBrightPurple);
+        box-shadow: 0 0 0 3px var(--c-prominent-link-bg);
+    }
+
+    /* Repeated to win over the site's input styles. */
+    input.peopleInput.peopleInput {
+        flex: 1;
+        min-width: 120px;
+        height: 28px;
+        padding: 0;
+        border: 0;
+        background: none;
+        box-shadow: none;
+        font-size: 15px;
+        color: var(--textColor1);
+
+        &:focus {
+            outline: none;
+        }
+
+        &::-webkit-search-cancel-button {
+            display: none;
+        }
+    }
+}
+
+/* The chosen people, as the forum's search bubbles. */
+.chosen {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.chosen li {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    height: 28px;
+    padding-inline: 4px 6px;
+    border-radius: 14px;
+    background: var(--c-prominent-link-bg);
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--colorPurpleToBrightPurple);
+}
+
+.chosen :global(.c-avatar),
+.results :global(.c-avatar) {
+    width: 22px;
+    height: 22px;
+}
+
+.chosen button {
+    display: grid;
+    place-items: center;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    color: inherit;
+
+    &:hover {
+        background: var(--colorPurpleToBrightPurple);
+        color: var(--backgroundColorA);
+    }
+}
+
+/* The people box and its suggestions, which float over the form below it. */
+.searchField {
+    position: relative;
+}
+
+/* The matches, as the forum's mention suggestions are (MentionMenu). */
+.results {
+    position: absolute;
+    top: calc(100% + 4px);
+    inset-inline: 0;
+    z-index: 10;
+    max-height: 280px;
+    overflow-y: auto;
+    border: 1px solid var(--borderColor7);
+    border-radius: 10px;
+    background: var(--backgroundColorA);
+    box-shadow: 0 12px 32px rgba(79, 72, 160, 0.18);
+
+    li + li {
+        border-top: 1px solid var(--borderColor7);
+    }
+}
+
+.noResults {
+    padding: 10px 12px;
+    font-size: 14px;
+    color: var(--textColor6);
+}
+
+/* The editor sits 3px closer to the people field than the form's other parts
+   sit to each other. */
+.search + .composer {
+    margin-top: -3px;
+}
+
+/* Under the people, when the viewer already has a conversation with them.
+   It sits 5px closer to them than the form's other parts sit to each other. */
+.existingConversation {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-top: -5px;
+    padding: 10px 14px;
+    border-radius: 10px;
+    background: var(--c-prominent-link-bg);
+    font-size: 14px;
+    line-height: 1.5;
+    color: var(--textColor1);
+
+    /* The messages icon, the size of two lines of the text. */
+    svg {
+        flex-shrink: 0;
+        width: 24px;
+        height: 24px;
+    }
+
+    a {
+        font-weight: 600;
+        color: var(--colorPurpleToBrightPurple);
+        text-decoration: underline;
+    }
+}
+
+.results button {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    padding: 8px 12px;
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--textColor1);
+    text-align: start;
+}
+
+.results button:hover {
+    background: var(--backgroundColorD);
+}
+
+.name {
+    font-weight: 400;
+    color: var(--textColor6);
+}
+
+/* New conversation's modal, like the forum's dialogs. These repeat their
+   class to win over the site's .c-modal. */
+.modalOverlay.modalOverlay.modalOverlay {
+    background: rgba(19, 11, 67, 0.45);
+}
+
+.modal.modal.modal.modal {
+    /* Wide enough for the text and its preview side by side. */
+    width: min(960px, calc(100vw - 32px));
+    max-height: calc(100dvh - 48px);
+    margin: auto;
+    overflow-y: auto;
+    padding: 24px;
+    border-radius: 16px;
+    background: var(--backgroundColorA);
+    box-shadow: 0 20px 48px rgba(19, 11, 67, 0.25);
+
+    @media (min-width: 720px) {
+        padding: 32px;
+    }
+
+    /* The modal is the card. */
+    .newConversation {
+        padding: 0;
+        border: 0;
+        background: none;
+    }
+
+    .newConversation h2 {
+        font-size: 24px;
+        font-weight: 700;
+        line-height: 1.2;
+    }
+}
+
+/* A conversation's avatar in the list: whoever wrote the latest message. */
+.pile {
+    position: relative;
+    flex-shrink: 0;
+    width: 40px;
+    height: 40px;
+
+    :global(.c-avatar) {
+        width: 40px;
+        height: 40px;
+    }
+}
+
+/* A group: a light purple circle with a people icon, in place of an avatar. */
+.groupIcon {
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: color-mix(
+        in srgb,
+        var(--colorPurpleToBrightPurple) 15%,
+        var(--backgroundColorA)
+    );
+    color: var(--colorPurpleToBrightPurple);
+    --icon-light: color-mix(
+        in srgb,
+        var(--colorPurpleToBrightPurple) 40%,
+        var(--backgroundColorA)
+    );
+
+    svg {
+        width: 26px;
+        height: 26px;
+    }
+}
+
+/* Whoever wrote the latest message, small on the group icon's corner. */
+.latestAvatar {
+    position: absolute;
+    inset-inline-end: -6px;
+    bottom: -5px;
+    border-radius: 50%;
+    box-shadow: 0 0 0 2px var(--backgroundColorA);
+
+    .pile & :global(.c-avatar) {
+        width: 22px;
+        height: 22px;
+    }
+}
+
+/* The open conversation's card is tinted, so the small avatar's ring matches
+   it. */
+.current .latestAvatar {
+    box-shadow: 0 0 0 2px
+        color-mix(
+            in srgb,
+            var(--colorPurpleToBrightPurple) 5%,
+            var(--backgroundColorA)
+        );
+}
+
+/* A conversation as a chat that scrolls with the page. On a wide screen it
+   is a white card, apart from the page and the list beside it. Its header and
+   reply box stick to the screen with a gap above and below, so they draw the
+   card's top and bottom, and the messages its sides. */
+.chatPanel {
+    --page-background: var(--backgroundColorB, #fbfcfe);
+    --chat-background: var(--page-background);
+    --chat-border: transparent;
+    --chat-gap: 0px;
+    --chat-padding: 0px;
+
+    /* On a wide screen it is a white panel that fills the right side of the
+       page (see .right), so its header and reply box are white to its edges. */
+    @media (min-width: 960px) {
+        --page-background: var(--backgroundColorA);
+        --chat-background: var(--backgroundColorA);
+        --chat-gap: 4px;
+        --chat-padding: 0px;
+    }
+}
+
+/* At least as tall as the screen, so the reply box is at the bottom of it
+   even when there are only a few messages. */
+.chat {
+    display: flex;
+    flex-direction: column;
+    min-height: calc(100dvh - var(--stuck-top));
+}
+
+/* The conversation's header, stuck to the top of the screen below a strip of
+   the page. */
+.chatHead {
+    position: sticky;
+    top: var(--stuck-top);
+    z-index: 2;
+    padding-top: var(--chat-gap);
+    background: var(--page-background);
+}
+
+/* While the reader is up in the older messages, the header is slimmer and
+   drops "Started by". */
+.chatHead[data-compact] {
+    .conversationHeader {
+        padding-block: 8px;
+    }
+
+    .started {
+        max-height: 0;
+        opacity: 0;
+    }
+}
+
+.conversationHeader,
+.started {
+    transition: padding 0.2s ease-out, max-height 0.2s ease-out,
+        opacity 0.15s ease-out;
+}
+
+.chatHeadCard {
+    padding: 16px var(--chat-padding) 0;
+    border: 1px solid var(--chat-border);
+    border-bottom: 0;
+    border-radius: 12px 12px 0 0;
+    background: var(--chat-background);
+}
+
+/* The messages start under the header, so a short conversation has its
+   space below them. */
+.chatBody {
+    position: relative;
+    flex: 1;
+    padding-inline: var(--chat-padding);
+    border-inline: 1px solid var(--chat-border);
+    background: var(--chat-background);
+}
+
+/* The reply box, stuck to the bottom of the screen above a strip of the
+   page. */
+.chatFoot {
+    position: sticky;
+    bottom: 0;
+    z-index: 2;
+    padding-bottom: var(--chat-gap);
+    background: var(--page-background);
+}
+
+.chatFootCard {
+    padding: 0 var(--chat-padding) 16px;
+    border: 1px solid var(--chat-border);
+    border-top: 0;
+    border-radius: 0 0 12px 12px;
+    background: var(--chat-background);
+}
+
+.chatPanel .messages {
+    margin-bottom: 0;
+}
+
+/* The reply box starts one line tall and grows as the reply does, with the
+   hint and Send in a row under it, as in the forum's reply box. */
+.chatPanel .reply {
+    flex-shrink: 0;
+    margin-top: 12px;
+    padding: 12px;
+
+    /* In the white panel, the reply box only needs a line above it. */
+    @media (min-width: 960px) {
+        margin-top: 0;
+        padding: 16px 0 0;
+        border: 0;
+        border-top: 1px solid var(--borderColor5);
+        border-radius: 0;
+    }
+
+    .editor.editor.editor {
+        min-height: 44px;
+        max-height: 180px;
+        padding-block: 9px;
+        resize: none;
+        transition: min-height 0.15s ease-out;
+
+        /* Taller while it is being written in. The reply box sits at the
+           bottom of the screen, so it grows upwards. */
+        &:focus {
+            min-height: 120px;
+        }
+    }
+
+    /* The hint on the left and Send on the right (see .reply), only while
+       the reply box is clicked into or has something written in it. */
+    .actions {
+        display: none;
+        margin-top: 10px;
+    }
+
+    &:focus-within .actions,
+    &[data-filled] .actions {
+        display: flex;
+    }
+
+    .hint {
+        font-size: 14px;
+
+        /* A phone has no keyboard shortcut to show. */
+        @media (max-width: 719px) {
+            display: none;
+        }
+    }
+
+    /* The placeholder stays on one line. */
+    .editor::placeholder {
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+}
+
+/* At the top of the messages, while there are older ones. Reaching it loads
+   them. */
+.earlier {
+    height: 1px;
+}
+
+/* While earlier messages load: a white veil over the messages, with the
+   spinner kept in the middle of the screen as the messages scroll. */
+.loadingOverlay {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    background: color-mix(in srgb, var(--backgroundColorA) 70%, transparent);
+}
+
+/* ChatMessages sets its top, the middle of the messages on the screen. The
+   spinner's own padding is smaller here. */
+.loadingSpinner {
+    position: sticky;
+    transform: translateY(-50%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+
+    :global(.p-16) {
+        padding: 8px;
+    }
+}
+
+.loadingText {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--textColor5);
+}
+
+/* Just above the reply box, once the reader scrolls up: a quiet white button. */
+.jumpToLatest,
+.jumpToTop {
+    position: absolute;
+    bottom: calc(100% + 12px);
+    left: 50%;
+    z-index: 1;
+    padding: 5px 12px;
+    border: 1px solid var(--borderColor7);
+    border-radius: 8px;
+    background: var(--backgroundColorA);
+    box-shadow: 0 4px 12px rgba(79, 72, 160, 0.12);
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--textColor5);
+    transform: translateX(-50%);
+    transition: border-color 0.15s ease-out;
+
+    &:hover {
+        border-color: var(--textColor5);
+    }
+}
+
+/* Just below the header, while the reader scrolls up. */
+.jumpToTop {
+    top: calc(100% + 12px);
+    bottom: auto;
+}

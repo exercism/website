@@ -32,6 +32,22 @@ class Admin::SiteSettingsControllerTest < ActionDispatch::IntegrationTest
     refute Site::Settings.instance.maintenance_banner_enabled?
   end
 
+  test "update opens and closes the forum and messages" do
+    close_forum!
+    close_messages!
+
+    patch admin_site_settings_url, params: { site_settings: { forum_enabled: "1", messages_enabled: "1" } }
+
+    assert_redirected_to edit_admin_site_settings_url
+    assert Site::Settings.forum_enabled?
+    assert Site::Settings.messages_enabled?
+
+    patch admin_site_settings_url, params: { site_settings: { forum_enabled: "0", messages_enabled: "0" } }
+
+    refute Site::Settings.forum_enabled?
+    refute Site::Settings.messages_enabled?
+  end
+
   test "update rejects invalid minutes" do
     patch admin_site_settings_url, params: { site_settings: { maintenance_banner_minutes: "0" } }
 

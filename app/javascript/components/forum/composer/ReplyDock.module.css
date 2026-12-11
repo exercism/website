@@ -1,0 +1,76 @@
+.spacer {
+    height: var(--dock-height);
+
+    @media (max-width: 640px) {
+        display: none;
+    }
+}
+
+.dock {
+    position: fixed;
+    inset-block-end: 0;
+    inset-inline: 0;
+    z-index: 50;
+    height: var(--dock-height);
+    display: flex;
+    flex-direction: column;
+    background: var(--backgroundColorA);
+    border-top: 1px solid var(--borderColor7);
+    border-radius: 14px 14px 0 0;
+    box-shadow: 0 -8px 24px rgba(var(--shadowColorMain), 0.15);
+    animation: slideUp 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+
+    @media (prefers-reduced-motion: reduce) {
+        animation: none;
+    }
+
+    /* On phones the dock takes the whole screen, so it ignores the dragged height. */
+    @media (max-width: 640px) {
+        inset-block-start: 0;
+        height: auto;
+        border-top: 0;
+        border-radius: 0;
+    }
+}
+
+@keyframes slideUp {
+    from {
+        transform: translateY(100%);
+    }
+}
+
+/* It lies over the top edge of the composer's header. */
+.handle {
+    position: absolute;
+    z-index: 1;
+    inset-block-start: 0;
+    inset-inline: 0;
+    display: flex;
+    justify-content: center;
+    height: 10px;
+    padding-top: 5px;
+    cursor: ns-resize;
+    touch-action: none;
+
+    &:focus-visible {
+        outline: 2px solid var(--colorPurpleToBrightPurple);
+        outline-offset: -2px;
+    }
+
+    @media (max-width: 640px) {
+        display: none;
+    }
+}
+
+.grip {
+    width: 44px;
+    height: 4px;
+    border-radius: 9999px;
+    background: var(--borderColor6);
+}
+
+.body {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+}

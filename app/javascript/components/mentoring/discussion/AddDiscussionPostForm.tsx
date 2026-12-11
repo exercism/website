@@ -55,6 +55,7 @@ export const AddDiscussionPostForm = ({
       onExpanded={handleExpanded}
       onCompressed={handleCompressed}
       defaultError={DEFAULT_ERROR}
+      renderer="mentor_discussion_post"
     />
   )
 }

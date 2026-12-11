@@ -13,6 +13,9 @@ export type PageMeta = {
   imageUrl: string
   canonicalUrl: string | null
   alternates: { hreflang: string; href: string }[]
+  // JSON-LD for search engines, such as a thread's BreadcrumbList. The server
+  // escapes it for a script tag.
+  structuredData?: string | null
 }
 
 // Sets the head tags that change from page to page. Every Inertia page renders
@@ -57,6 +60,14 @@ export function PageHead({ meta }: { meta: PageMeta }): JSX.Element {
         name="twitter:image"
         content={meta.imageUrl}
       />
+
+      {meta.structuredData ? (
+        <script
+          head-key="structured-data"
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: meta.structuredData }}
+        />
+      ) : null}
 
       <meta head-key="og:title" property="og:title" content={meta.title} />
       <meta head-key="og:url" property="og:url" content={meta.url} />

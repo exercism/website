@@ -1,0 +1,37 @@
+// namespace: components/forum/search/AdvancedSearch.tsx
+export default {
+  category: 'Category',
+  allCategories: 'All categories',
+  track: 'Track',
+  anyTrack: 'Any track',
+  exercise: 'Exercise',
+  anyExercise: 'Any exercise',
+  postedBy: 'Posted by',
+  handle: 'Handle',
+  status: 'Status',
+  statuses: {
+    any: 'Any status',
+    open: 'Open',
+    locked: 'Locked',
+    resolved: 'Resolved',
+    unresolved: 'Unresolved',
+    noreplies: 'No replies',
+  },
+  sortBy: 'Sort by',
+  orders: {
+    relevance: 'Most relevant',
+    latest: 'Latest activity',
+    oldest: 'Oldest first',
+    likes: 'Most liked',
+    views: 'Most viewed',
+  },
+  postedAfter: 'Posted after',
+  postedBefore: 'Posted before',
+  minPosts: 'At least this many posts',
+  yourThreads: {
+    label: 'Your threads',
+    posted: 'Threads I posted in',
+    started: 'Threads I started',
+    watching: "Threads I'm watching",
+  },
+}

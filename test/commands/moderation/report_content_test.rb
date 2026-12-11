@@ -61,6 +61,39 @@ class Moderation::ReportContentTest < ActiveSupport::TestCase
     end
   end
 
+  test "a second report from the same person changes nothing" do
+    comment = create :solution_comment, author: create(:user, roles: [:staff])
+    Moderation::ReportContent.(comment, @reporter, "Rude")
+
+    Moderation::ReportContent.(comment, @reporter, "Spam")
+
+    assert_equal 1, ModerationItem.count
+  end
+
+  test "a forum post goes to the moderators" do
+    author = create :user, roles: []
+    author.data.update!(insiders_status: :active)
+    post = create :forum_post, user: author.reload, content_markdown: "Buy my course"
+
+    Moderation::ReportContent.(post, @reporter, "Spam")
+
+    assert post.reload.moderation_flagged?
+    item = ModerationItem.last
+    assert_equal [post, post, @reporter, "Buy my course"], [item.subject, item.record, item.reporter, item.content_snapshot]
+    assert_equal [post], Moderation::RetrieveOpenItems.(:content, moderator: create(:user, roles: [:moderator])).to_a.map(&:subject)
+  end
+
+  test "a ghost user's post stays visible, its author stays out of purgatory, and a moderator gets an item" do
+    ghost = create :user, :ghost
+    post = create :forum_post, user: ghost, content_markdown: "Buy my course"
+
+    Moderation::ReportContent.(post, @reporter, "Spam")
+
+    assert post.reload.moderation_skipped?
+    assert ghost.reload.moderation_none?
+    assert_equal [post], Moderation::RetrieveOpenItems.(:content, moderator: create(:user, roles: [:moderator])).to_a.map(&:subject)
+  end
+
   test "reports on approved content are ignored" do
     comment = create :solution_comment, moderation_status: :approved
 

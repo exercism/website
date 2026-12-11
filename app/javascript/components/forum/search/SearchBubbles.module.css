@@ -1,0 +1,53 @@
+/* The filters, before a search box's text. With too many to fit, they scroll. */
+.bubbles {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    min-width: 0;
+    max-width: 65%;
+    margin-inline-end: 6px;
+    overflow-x: auto;
+    scrollbar-width: none;
+}
+
+.bubble {
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    height: 26px;
+    padding-inline: 10px 4px;
+    border-radius: 13px;
+    background: var(--c-prominent-link-bg);
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--colorPurpleToBrightPurple);
+
+    span {
+        max-width: 160px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        line-height: 1.6;
+    }
+
+    button {
+        display: grid;
+        place-items: center;
+        width: 18px;
+        height: 18px;
+        margin-inline-start: 2px;
+        border-radius: 50%;
+
+        &:hover,
+        &:focus-visible {
+            background: var(--colorPurpleToBrightPurple);
+            color: var(--backgroundColorA);
+            outline: none;
+        }
+    }
+
+    svg {
+        width: 10px;
+        height: 10px;
+    }
+}

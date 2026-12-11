@@ -1,0 +1,306 @@
+.actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 4px;
+    /* Takes back the last button's padding, so its text lines up with the date. */
+    margin-inline: auto -8px;
+}
+
+/* On hover the icon changes colour, on a subtle tint of it that goes behind the
+   text too. Reply's text changes with its icon. Each action's colour hints at what it
+   does. */
+.action {
+    --hover-color: var(--colorPurpleToBrightPurple);
+
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 8px;
+    border-radius: 6px;
+    font-size: 14px;
+    color: var(--textColor6);
+    transition: background-color 0.15s ease-out;
+
+    &:hover:not(:disabled) {
+        background: color-mix(in srgb, var(--hover-color) 8%, transparent);
+    }
+
+    &:hover:not(:disabled) svg {
+        color: var(--hover-color);
+    }
+
+    &:disabled {
+        opacity: 0.6;
+    }
+}
+
+.likeCount {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 8px;
+    font-size: 14px;
+    color: var(--textColor6);
+}
+
+.icon {
+    width: 16px;
+    height: 16px;
+}
+
+.iconOnly {
+    position: relative;
+    gap: 0;
+    padding-inline: 6px;
+}
+
+.delete {
+    --hover-color: var(--forum-red);
+}
+
+.like {
+    --hover-color: var(--forum-red);
+}
+
+.flag {
+    --hover-color: var(--forum-amber);
+}
+
+.answer {
+    --hover-color: var(--textColorProgressTextCompleted);
+}
+
+/* On hover every icon grows a little, and the heart and the flag fill in. The link and the reply arrow are
+   only lines, so theirs get thicker, and the arrowhead fills in. Touch screens
+   keep :hover after a tap, which would make a removed like look like it's
+   still there, so this is only for a real pointer. */
+@media (hover: hover) {
+    .action:hover:not(:disabled) svg {
+        transform: scale(1.15);
+    }
+
+    .like:hover .icon,
+    .flag:hover .icon {
+        fill: currentColor;
+    }
+
+    .reply:hover {
+        color: var(--hover-color);
+        /* The letter spacing makes up for the wider letters, so nothing moves. */
+        font-weight: 500;
+        letter-spacing: -0.1px;
+    }
+
+    .copy:hover .icon,
+    .reply:hover .icon {
+        stroke-width: 3;
+    }
+
+    .reply:hover .icon path:first-child {
+        fill: currentColor;
+    }
+}
+
+.flagged {
+    --hover-color: var(--forum-red);
+
+    color: var(--forum-red);
+    /* A report can't be taken back, so a flagged post's button does nothing. */
+    cursor: default;
+
+    .icon {
+        fill: currentColor;
+    }
+}
+
+/* The flag just used: it pops as it turns red. */
+.justFlagged .icon {
+    animation: flagPop 0.5s ease-out;
+}
+
+@keyframes flagPop {
+    0% {
+        transform: scale(1) rotate(0);
+    }
+
+    40% {
+        transform: scale(1.45) rotate(-12deg);
+    }
+
+    70% {
+        transform: scale(0.92) rotate(6deg);
+    }
+
+    100% {
+        transform: scale(1) rotate(0);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .justFlagged .icon {
+        animation: none;
+    }
+}
+
+.liked {
+    color: var(--forum-red);
+
+    .icon {
+        fill: currentColor;
+    }
+}
+
+.answerIcon {
+    width: 20px;
+    height: 20px;
+}
+
+.copied {
+    --hover-color: var(--textColorProgressTextCompleted);
+
+    background: var(--forum-green-soft);
+    color: var(--textColorProgressTextCompleted);
+}
+
+.copiedTip {
+    position: absolute;
+    bottom: calc(100% + 6px);
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 13px;
+    font-weight: 600;
+    white-space: nowrap;
+    pointer-events: none;
+}
+
+/*
+ * Click effects. Every action's icon shrinks while it is pressed. Then a new
+ * like makes the heart pop with a ring around it, and the copied link's tick pops
+ * in.
+ */
+.action svg {
+    transition: color 0.15s ease-out, transform 0.12s ease-out;
+}
+
+.action:active:not(:disabled) svg {
+    transform: scale(0.8);
+}
+
+.justLiked {
+    position: relative;
+
+    .icon {
+        animation: pop 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* The ring, centred on the heart. */
+    &::after {
+        content: "";
+        position: absolute;
+        top: calc(50% - 14px);
+        inset-inline-start: 2px;
+        width: 28px;
+        height: 28px;
+        border: 2px solid var(--forum-red);
+        border-radius: 50%;
+        opacity: 0;
+        pointer-events: none;
+        animation: ring 0.5s ease-out;
+    }
+}
+
+/* The answer's tick, back after it was unmarked. */
+.justUnmarked .answerIcon {
+    animation: pop 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.copied .icon {
+    animation: pop 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes pop {
+    0% {
+        transform: scale(0.5);
+    }
+
+    45% {
+        transform: scale(1.35);
+    }
+
+    100% {
+        transform: scale(1);
+    }
+}
+
+@keyframes ring {
+    0% {
+        opacity: 0.7;
+        transform: scale(0.4);
+    }
+
+    100% {
+        opacity: 0;
+        transform: scale(1.3);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .action svg,
+    .action::after {
+        animation: none !important;
+        transition: none;
+    }
+
+    .action:hover:not(:disabled) svg,
+    .action:active:not(:disabled) svg {
+        transform: none;
+    }
+}
+
+/* A button that can't be used, but keeps its tooltip, which says why. A
+   reported post's flag stays red and solid, as it shows the report. */
+.action[aria-disabled="true"]:not(.flagged) {
+    opacity: 0.4;
+    cursor: not-allowed;
+
+    &:hover {
+        background: none;
+    }
+
+    &:hover svg {
+        color: inherit;
+    }
+}
+
+/* The popup after flagging, in the amber of a flagged post's band. Repeated to
+   win over the forum's popup style (layout/ForumLayout.module.css). */
+.flagToast.flagToast.flagToast.flagToast {
+    gap: 8px;
+    max-width: min(520px, calc(100vw - 32px));
+    padding: 10px 14px;
+    border: 1px solid color-mix(in srgb, var(--forum-amber) 35%, transparent);
+    border-radius: 12px;
+    background: color-mix(
+        in srgb,
+        var(--forum-amber) 8%,
+        var(--backgroundColorA)
+    );
+    box-shadow: 0 12px 32px rgba(79, 72, 160, 0.18);
+    font-size: 15px;
+    line-height: 1.4;
+    color: var(--forum-amber-text, var(--forum-amber));
+}
+
+.flagToastIcon {
+    flex-shrink: 0;
+    width: 18px;
+    height: 18px;
+    color: var(--forum-amber);
+    fill: currentColor;
+}
+
+.flagToastText strong {
+    font-weight: 600;
+}

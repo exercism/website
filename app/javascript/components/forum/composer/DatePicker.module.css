@@ -1,0 +1,49 @@
+/* It opens under the toolbar, and never gets wider than the screen. */
+.picker {
+    position: absolute;
+    top: calc(100% + 4px);
+    left: 4px;
+    z-index: 110;
+    width: 320px;
+    max-width: calc(100vw - 32px);
+    padding: 12px;
+    background: var(--backgroundColorA);
+    border: 1px solid var(--borderColor7);
+    border-radius: 10px;
+    box-shadow: 0 12px 32px rgba(79, 72, 160, 0.18);
+}
+
+.fields {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.field {
+    display: flex;
+    flex: 1 1 130px;
+    flex-direction: column;
+    gap: 4px;
+    font-size: 13px;
+    color: var(--textColor5);
+
+    & input {
+        width: 100%;
+        padding: 4px 8px;
+        font-size: 14px;
+        color: var(--textColor1);
+    }
+}
+
+.hint {
+    margin-top: 8px;
+    font-size: 12px;
+    color: var(--textColor6);
+}
+
+.buttons {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    margin-top: 12px;
+}

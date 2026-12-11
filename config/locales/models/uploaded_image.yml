@@ -1,0 +1,12 @@
+en:
+  activerecord:
+    errors:
+      models:
+        uploaded_image:
+          attributes:
+            file:
+              not_attached: must be attached
+              not_an_image: must be a PNG, JPEG, GIF, WebP or SVG image
+              too_big: must be smaller than 5MB
+              invalid_svg: must be a valid SVG image
+              svg_too_complex: is an SVG image too complex for us to convert

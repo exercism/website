@@ -1,0 +1,115 @@
+.diff {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    column-gap: 12px;
+    max-height: 60vh;
+    overflow: auto;
+    font-family: "Source Code Pro", monospace;
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+/* On a wide screen the sides' lines sit directly in the grid. */
+.side {
+    display: contents;
+}
+
+.beforeSide > * {
+    grid-column: 1;
+}
+
+.afterSide > * {
+    grid-column: 2;
+}
+
+/* The first and last lines get the same space, so the text sits evenly. */
+.label + * {
+    padding-block-start: 10px;
+}
+
+.side > :last-child {
+    padding-block-end: 10px;
+    border-radius: 0 0 10px 10px;
+}
+
+.label {
+    grid-row: 1;
+    position: sticky;
+    top: 0;
+    padding: 10px 14px;
+    background: color-mix(
+        in srgb,
+        var(--backgroundColorD) 60%,
+        var(--backgroundColorA)
+    );
+    border-radius: 10px 10px 0 0;
+    font-family: var(--body-font);
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--textColor2);
+}
+
+.line,
+.filler {
+    min-block-size: calc(1em * 1.5);
+    padding-inline: 14px;
+}
+
+.line {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    background: var(--backgroundColorI);
+}
+
+.filler {
+    background: var(--backgroundColorD);
+}
+
+/* The changed lines, on half-strength tints so the highlights stand out. */
+.removed {
+    background: color-mix(
+        in srgb,
+        var(--diffLightRed) 50%,
+        var(--backgroundColorA)
+    );
+}
+
+.added {
+    background: color-mix(
+        in srgb,
+        var(--diffLightGreen) 50%,
+        var(--backgroundColorA)
+    );
+}
+
+.removedText,
+.addedText {
+    text-decoration: none;
+    border-radius: 2px;
+}
+
+.removedText {
+    background: var(--diffDarkRed);
+}
+
+.addedText {
+    background: var(--diffDarkGreen);
+}
+
+@media (max-width: 640px) {
+    .diff {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        max-height: none;
+        overflow: visible;
+    }
+
+    .side {
+        display: block;
+    }
+
+    .filler {
+        display: none;
+    }
+}

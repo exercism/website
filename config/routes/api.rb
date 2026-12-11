@@ -39,6 +39,45 @@ namespace :api do
     # Analytics events reported by the browser.
     resources :events, only: [:create]
 
+    # Images added in a composer, such as the forum's.
+    resources :uploaded_images, only: [:create]
+
+    # Every write the forum's pages (see routes/website_en.rb) make, and what
+    # else they need that isn't a page visit.
+    namespace :forum do
+      get "threads/filter_counts" => "thread_filter_counts#show", as: :thread_filter_counts
+      resources :threads, only: %i[index show create update destroy] do
+        resources :posts, only: [:create], controller: "threads/posts"
+        resource :watch, only: %i[create destroy], controller: "threads/watches"
+        resource :unwatch, only: [:update], controller: "threads/unwatches"
+        resource :resolution, only: %i[update destroy], controller: "threads/resolutions"
+        resource :move, only: [:create], controller: "threads/moves"
+        resource :reading, only: [:update], controller: "threads/readings"
+        resources :views, only: [:create], controller: "threads/views"
+      end
+
+      resources :posts, only: %i[index update destroy] do
+        resources :revisions, only: [:index], controller: "posts/revisions"
+        resource :like, only: %i[create destroy], controller: "posts/likes"
+        resource :report, only: [:create], controller: "posts/reports"
+      end
+
+      resources :tracks, only: [:index], param: :slug do
+        resources :exercises, only: [:index], controller: "tracks/exercises"
+      end
+
+      resources :categories, only: [:index] do
+        resource :watch, only: %i[create destroy], controller: "categories/watches"
+        resource :unwatch, only: [:update], controller: "categories/unwatches"
+      end
+      get "search" => "search#index"
+      get "search/quick" => "quick_search#index", as: :quick_search
+
+      resources :drafts, only: %i[update destroy], param: :key
+      post "markdown/preview" => "markdown#preview"
+      get "users/autocomplete" => "users#autocomplete"
+    end
+
     namespace :payments do
       # resources :payments, only: [:create]
       resources :payment_intents, only: [:create] do
@@ -202,6 +241,17 @@ namespace :api do
         patch :finish, on: :member
         resources :posts, only: %i[index create update destroy], controller: "solutions/mentor_discussion_posts", param: :uuid
       end
+    end
+
+    # Private messages: a conversation for the list, the pages of messages,
+    # the search for people to message and the writes behind the messages
+    # pages (see ConversationsController).
+    resources :conversations, only: %i[index show create] do
+      get :recipients, on: :collection
+      post "markdown/preview", on: :collection, to: "conversations/markdown#preview", as: :markdown_preview
+      resources :messages, only: %i[index create update destroy], controller: "conversations/messages"
+      resource :mute, only: %i[create destroy], controller: "conversations/mutes"
+      resource :reading, only: %i[update], controller: "conversations/readings"
     end
 
     # The writes behind the moderation pages (see app/controllers/moderation).

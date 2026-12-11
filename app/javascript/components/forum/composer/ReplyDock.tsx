@@ -1,0 +1,171 @@
+import React, { useEffect, useState, type CSSProperties } from 'react'
+import {
+  clampDockHeight,
+  loadDockHeight,
+  saveDockHeight,
+} from '@/utils/forum/dock-height'
+import {
+  confirmLosingEdit,
+  useReplyDock,
+  type ReplyDockTarget,
+} from '@/hooks/forum/use-reply-dock'
+import { useDragResize } from '@/hooks/forum/use-drag-resize'
+import { useAppTranslation } from '@/i18n/useAppTranslation'
+import { LoadingSpinner } from '../common/LoadingSpinner'
+import { PostDialog } from '../common/PostDialog'
+import { TrashLinesIcon } from '../icons'
+import deleteStyles from '../post/DeletePostModal.module.css'
+import { Composer } from './Composer'
+import type { ComposerTarget } from './composer-target'
+import styles from './ReplyDock.module.css'
+
+const KEYBOARD_STEP = 40
+
+/**
+ * The composer for replies and edits, docked to the bottom of the screen so
+ * the reader can keep scrolling the thread while writing. The forum layout
+ * renders it, so it stays open across forum pages. Dragging the top edge
+ * resizes it. On phones it takes the whole screen. A spacer the same height as
+ * the dock sits at the end of the page, so the last post can scroll above it.
+ */
+export function ReplyDock() {
+  const { t } = useAppTranslation('components/forum/composer/ReplyDock.tsx')
+  const target = useReplyDock((state) => state.target)
+  const draft = useReplyDock((state) => state.draft)
+  const quote = useReplyDock((state) => state.quote)
+  const close = useReplyDock((state) => state.close)
+  const hasUnsavedEdit = useReplyDock((state) => state.hasUnsavedEdit)
+  const pendingDiscard = useReplyDock((state) => state.pendingDiscard)
+  const [height, setHeight] = useState<number | null>(null)
+
+  useEffect(() => {
+    if (target && height === null) {
+      setHeight(loadDockHeight(window.innerHeight))
+    }
+  }, [target, height])
+
+  // A window that gets shorter would leave the dock taller than the screen.
+  useEffect(() => {
+    const fit = () =>
+      setHeight((current) =>
+        current === null ? null : clampDockHeight(current, window.innerHeight)
+      )
+    window.addEventListener('resize', fit)
+    return () => window.removeEventListener('resize', fit)
+  }, [])
+
+  // An edit has no draft, so the browser asks before the page closes. The dock
+  // stays open on the forum's other pages.
+  useEffect(() => {
+    if (!hasUnsavedEdit) {
+      return
+    }
+    const ask = (event: BeforeUnloadEvent) => event.preventDefault()
+    window.addEventListener('beforeunload', ask)
+    return () => window.removeEventListener('beforeunload', ask)
+  }, [hasUnsavedEdit])
+
+  const drag = useDragResize({
+    size: height ?? 0,
+    resize: (next) => {
+      const clamped = clampDockHeight(next, window.innerHeight)
+      setHeight(clamped)
+      return clamped
+    },
+    save: saveDockHeight,
+    sizeAt: (event) => window.innerHeight - event.clientY,
+    keyStep: (key) =>
+      key === 'ArrowUp'
+        ? KEYBOARD_STEP
+        : key === 'ArrowDown'
+        ? -KEYBOARD_STEP
+        : 0,
+  })
+
+  if (!target || height === null) {
+    return null
+  }
+
+  const heightStyle = { '--dock-height': `${height}px` } as CSSProperties
+
+  return (
+    <>
+      <div className={styles.spacer} style={heightStyle} aria-hidden="true" />
+      <section
+        className={styles.dock}
+        style={heightStyle}
+        data-reply-dock
+        aria-label={target.edit ? t('editLabel') : t('replyLabel')}
+      >
+        <div
+          className={styles.handle}
+          role="separator"
+          aria-orientation="horizontal"
+          aria-label={t('resize')}
+          aria-valuenow={Math.round(height)}
+          tabIndex={0}
+          {...drag}
+        >
+          <span className={styles.grip} />
+        </div>
+        <div className={styles.body}>
+          {draft === undefined ? (
+            <LoadingSpinner label={t('loadingDraft')} />
+          ) : (
+            <Composer
+              key={target.edit ? `edit-${target.edit.id}` : target.thread.id}
+              target={composerTarget(target)}
+              draft={draft}
+              quote={quote}
+              variant="docked"
+              onClose={() => confirmLosingEdit(close)}
+              onUnsavedEdit={(hasUnsavedEdit) =>
+                useReplyDock.setState({ hasUnsavedEdit })
+              }
+              onPublished={close}
+            />
+          )}
+        </div>
+      </section>
+      <PostDialog
+        open={pendingDiscard !== null}
+        icon={<TrashLinesIcon />}
+        tone="red"
+        title={t('discardEdit.title')}
+        description={t('discardEdit.description')}
+        onClose={() => useReplyDock.setState({ pendingDiscard: null })}
+        button={
+          <button
+            type="button"
+            className={`btn-s ${deleteStyles.delete}`}
+            onClick={() => {
+              const discard = pendingDiscard
+              useReplyDock.setState({
+                pendingDiscard: null,
+                hasUnsavedEdit: false,
+              })
+              discard?.()
+            }}
+          >
+            {t('discardEdit.button')}
+          </button>
+        }
+      />
+    </>
+  )
+}
+
+function composerTarget({
+  thread,
+  replyTo,
+  edit,
+}: ReplyDockTarget): ComposerTarget {
+  return edit
+    ? {
+        kind: 'edit',
+        thread,
+        post: { id: edit.id, number: edit.number },
+        initialMarkdown: edit.initialMarkdown,
+      }
+    : { kind: 'reply', thread, replyTo }
+}

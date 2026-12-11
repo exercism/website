@@ -5,6 +5,7 @@ import { MutationStatus } from '@tanstack/react-query'
 import {
   default as MarkdownEditor,
   MarkdownEditorHandle,
+  MarkdownRenderer,
 } from './MarkdownEditor'
 import { FormFooter } from './markdown-editor-form/FormFooter'
 import { ErrorBoundary, useErrorHandler } from '../ErrorBoundary'
@@ -43,6 +44,7 @@ export const MarkdownEditorForm = ({
   error,
   defaultError,
   action,
+  renderer,
 }: {
   expanded: boolean
   onSubmit: () => void
@@ -56,6 +58,7 @@ export const MarkdownEditorForm = ({
   error: unknown
   defaultError: Error
   action: MarkdownEditorFormAction
+  renderer?: MarkdownRenderer
 }): JSX.Element => {
   const [editor, setEditor] = useState<MarkdownEditorHandle | null>(null)
   const classNames = [
@@ -140,6 +143,7 @@ export const MarkdownEditorForm = ({
           value={value}
           onChange={handleChange}
           editorDidMount={handleEditorDidMount}
+          renderer={renderer}
         />
         {expanded ? (
           <FormFooter

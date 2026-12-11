@@ -99,6 +99,20 @@ class User::DestroyAccountTest < ActiveSupport::TestCase
     assert_nil submission_representation.reload.mentor_id
   end
 
+  test "takes the user out of their conversations, and keeps them for everyone else" do
+    create :user, :ghost
+    user = create :user
+    other = create :user
+    conversation = create :conversation, users: [user, other]
+    create :conversation_message, conversation:, user: other
+    create :conversation_message, conversation:, user: user
+
+    User::DestroyAccount.(user)
+
+    assert_equal [other], conversation.reload.users
+    assert_equal [other.id], Conversation::Message.pluck(:user_id)
+  end
+
   # Each of these columns has a foreign key to users, so a row left behind
   # will stop the account from being deleted. When a new foreign key to users
   # is added, make User::DestroyAccount remove or reassign its rows, then add it here.
@@ -109,6 +123,8 @@ class User::DestroyAccountTest < ActiveSupport::TestCase
       community_stories.interviewer_id
       community_videos.author_id
       community_videos.submitted_by_id
+      conversation_messages.user_id
+      conversation_participants.user_id
       donations_payments.user_id
       donations_subscriptions.user_id
       exercise_approach_authorships.user_id
@@ -121,6 +137,16 @@ class User::DestroyAccountTest < ActiveSupport::TestCase
       exercise_contributorships.user_id
       exercise_representations.feedback_author_id
       exercise_representations.feedback_editor_id
+      forum_category_watches.user_id
+      forum_drafts.user_id
+      forum_likes.user_id
+      forum_post_revisions.user_id
+      forum_posts.user_id
+      forum_thread_readings.user_id
+      forum_thread_watches.user_id
+      forum_threads.last_post_user_id
+      forum_threads.resolution_marked_by_id
+      forum_threads.user_id
       github_team_members.user_id
       mentor_discussion_posts.user_id
       mentor_discussions.mentor_id
@@ -143,6 +169,7 @@ class User::DestroyAccountTest < ActiveSupport::TestCase
       submission_representations.mentored_by_id
       track_concept_authorships.user_id
       track_concept_contributorships.user_id
+      uploaded_images.user_id
       user_acquired_badges.user_id
       user_activities.user_id
       user_auth_tokens.user_id

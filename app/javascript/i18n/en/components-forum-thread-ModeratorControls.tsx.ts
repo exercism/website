@@ -1,0 +1,22 @@
+// namespace: components/forum/thread/ModeratorControls.tsx
+export default {
+  title: 'Moderator Controls',
+  postsToCheck_one: '{{formattedCount}} post has been flagged',
+  postsToCheck_other: '{{formattedCount}} posts have been flagged',
+  category: 'Category',
+  track: 'Track',
+  noTrack: 'No track',
+  exercise: 'Exercise',
+  language: 'Language',
+  noLanguage: 'No particular language',
+  thread: 'Thread',
+  locked: 'Locked',
+  lockedHint: 'Nobody can reply',
+  pinned: 'Pinned',
+  pinnedHint: 'At the top of its category',
+  posts: 'Posts',
+  movePosts: 'Move posts',
+  stopChoosingPosts: 'Stop choosing posts',
+  deleteThread: 'Delete thread',
+  saveFailed: "We couldn't save that. Please try again.",
+}

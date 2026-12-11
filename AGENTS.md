@@ -10,7 +10,7 @@ When you learn something new about working in this repo, record it here if it is
 
 Exercism Website is a Ruby on Rails app (Ruby 4.0.7) with a React/TypeScript frontend. The two halves meet through server-rendered HAML views that mount React components and pass props as JSON:
 
-- **Backend**: Rails controllers stay thin and delegate business logic to Mandate **commands** in `app/commands/`. Data leaving the app is shaped by **serializers** (`docs/context/serializers.md`) and **assemblers** (`docs/context/assemblers.md`) so API and SSR responses stay consistent.
+- **Backend**: Rails controllers stay thin and delegate business logic to Mandate **commands** in `app/commands/`. Data leaving the app is shaped by **serializers** (`docs/context/serializers.md`). **Assemblers** (`docs/context/assemblers.md`) are only for data that a page and an API endpoint both use.
 - **View layer**: HAML templates in `app/views/` render **ViewComponents** (server-side, encapsulated logic, see `docs/context/view-components.md`) and mount **React components** (`app/javascript/components/`, `docs/context/react-components.md`).
 - **Frontend**: React/TypeScript in `app/javascript/`, styled with PostCSS + Tailwind (`app/css/`, `tailwind.config.js`), built with esbuild (`app/javascript/esbuild.js`).
 - **Routing**: three surfaces: standard user-facing routes, `/api` (Bearer-auth public/CLI/frontend endpoints, `config/routes/api.rb`), and `/spi` (internal AWS Lambda callbacks, no app-level auth, `config/routes/spi.rb`).
@@ -24,6 +24,7 @@ For comprehensive documentation about the application architecture, setup, and p
 - `commands.md` - Mandate command pattern documentation
 - `API.md` - API architecture and authentication patterns
 - `SPI.md` - Internal service endpoints
+- `forum.md` - Exercism's forum and its Inertia pages
 - `testing/` - Comprehensive testing patterns and examples
   - `testing/screenshots.md` - Screenshot generation and visual testing with AI analysis
 - And more component-specific documentation
@@ -120,6 +121,21 @@ rm -rf .built-assets/              # Clear asset cache if needed
 - Always use Bearer token authentication for API
 - Delegate business logic to commands, keep controllers thin
 
+**Forum:**
+
+- Exercism's forum lives in the `Forum` namespace with `forum_` tables, and its pages are Inertia pages. `docs/context/forum.md` describes how it is laid out. Inside that namespace `Thread` means `Forum::Thread`, so write `::Thread` for Ruby's. `Discourse::RetrieveThreads` still reads the old Discourse forum.
+- Don't merge the forum while "Before we merge" in `docs/context/forum.md` lists anything. It lists the parts of the new design that have no functionality behind them yet.
+- `Forum.moderator?(user)` decides who counts as a forum moderator (seeing the moderators' categories, editing and deleting anyone's posts and threads, marking any thread's resolution). Deleting a forum post or thread removes it (see "Deleting posts and threads" in `docs/context/forum.md`). `Forum.audiences(user)` lists the categories' audiences a user belongs to.
+- Search uses Postgres full-text search on the generated `search_vector` columns of `forum_threads` and `forum_posts` (see "Searching" in `docs/context/forum.md`). Its tests run in the normal test transaction.
+- `bin/rails forum:seed_dev` replaces the forum's development data with sample threads, and a thread for each check in `FORUM_CHECKS.md`. `bin/rails messages:seed_dev` adds the conversations for its messages checks.
+
+**Uploaded images:**
+
+- An image that someone adds in a composer, such as the forum's, is an `UploadedImage`, with its file in Active Storage. Composers send it to `POST /api/v2/uploaded_images` (`API::UploadedImagesController`, 20 per user in 10 minutes), which returns Markdown that embeds it by URL. `UploadedImage::Create` checks the size and that the content is an accepted image, and turns SVGs into PNGs.
+- A model whose Markdown can show these images includes `UsesUploadedImages` and names the field, as in `uploaded_images_in :content_markdown`. Each save that changes the field records the images it shows in `uploaded_image_references`, which has a polymorphic `referencer`. A model can override `uploaded_images_markdown` to count more text, as `Forum::Post` does with its revisions. `test/models/concerns/uses_uploaded_images_test.rb` fails if a model with a `*_markdown` column neither includes the concern nor is listed as having no image uploads.
+- Every night, `UploadedImage::DeleteAbandoned` deletes images that nothing has referenced for 24 hours, with their files. A referencer has no foreign key, so delete records with `destroy` where you can. The nightly job also clears references to records deleted without callbacks.
+- When an account is reset or deleted, `UploadedImage::ResetUser` moves the user's images that something still shows to the ghost user and destroys the rest. `docs/context/forum.md` covers how the forum uses images, including copying images from other sites (`UploadedImage::FetchRemote`).
+
 **Access levels:**
 
 - `User::Roles` defines three access levels, highest first: `admin?` (anything with personal data or that acts on users), `maintainer_admin?` (running the site and the org) and `maintainer?` (track maintainers). Each level implies the ones below it.
@@ -170,6 +186,7 @@ The site is moving from Turbo, HAML and React islands to Inertia.js, one page at
 - Every page declares `access :public` (a signed-out visitor can reach it) or `access :private`. There is no default, and a page without one raises when it renders. `access` says who can reach the page and doesn't cache anything. Response headers such as caching belong to the controller, which calls `cache_public_action!` itself (for example `before_action :cache_public_action!` in `AboutController`). The page object answers `public?`.
 - `stylesheets :about, :track` names the stylesheets a HAML view would load. The macro exists because the page CSS is still global and shared with Turbo pages. The aim is to move away from it as pages move to CSS modules (and as https://github.com/exercism/website/issues/13215 moves CSS to Vite). New Inertia components should use CSS modules.
 - `without_site_chrome` is for a page that fills the window, such as the editor. The layout leaves out the site header and footer.
+- `english_canonical` is for a page whose substance reads the same in every locale, such as the forum's posts. As `english_canonical!` does for a HAML view, every locale's copy names the English URL as canonical and has no hreflang alternates.
 - To move a page to Inertia, also add its path to `INERTIA_PATHS` in `app/javascript/utils/inertia-paths.ts`, a list of regular expressions for pathnames without a locale prefix (for example `/^\/forum\/threads\/[^/]+$/`). Turbo can't swap in an Inertia page, so a link from a Turbo page to a path in the list is a full page load. The list doesn't need to be perfect. A page missing from it only costs one extra request, because Turbo fetches the page and then reloads it in full, and a wrong entry only costs a full page load where Turbo would have swapped the page in.
 - Each page sets its own head tags (title, description, canonical, hreflang alternates, Twitter and Open Graph) by rendering `<PageHead meta={meta} />` from `app/javascript/inertia/PageHead.tsx`. `Inertia::Page` adds the `meta` prop, worked out with the same helpers as `layouts/_page_meta_tags.html.haml`. The title and description come from `<scope>.meta_title` and `<scope>.meta_description` in the locale files. The scope comes from the component, so `"About/Show"` reads `about.show` and `"Tracks/Exercises/Edit"` reads `tracks.exercises.edit`, and `meta_scope "..."` replaces it. If the English locale has no such key, the page gets the HAML layout's default. To interpolate values into both strings, define `meta_params` to return them. `canonical_url :about_url` calls that route helper on each request, and `canonical_url { helpers.track_exercise_url(track, exercise) }` runs the block on the page object. A page can also define `title`, `description`, `canonical_url` or `image_url` as instance methods, and these replace the convention. The Inertia layout renders only the tags every page shares, plus the page's own tags from the server render (`inertia_ssr_head`).
 - Props reach React with camelCase keys. If a prop's keys are data, such as file paths, wrap it in `raw_keys` so they keep their names. For translated text, pass `translations("locale.scope")`, which translates each string under the scope with Rails `t()`. Pass links from Rails route helpers.

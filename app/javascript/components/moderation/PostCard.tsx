@@ -1,15 +1,30 @@
-import React from 'react'
+import React, { useState } from 'react'
+import { Trans } from 'react-i18next'
+import { PostDialog } from '@/components/forum/common/PostDialog'
+import { TrashLinesIcon } from '@/components/forum/icons'
+import deleteStyles from '../forum/post/DeletePostModal.module.css'
 import { UserAvatar } from '@/components/user-identity/UserAvatar'
 import { LocalTime } from '@/inertia/BrowserOnly'
 import { useModerationAction } from '@/hooks/moderation/use-moderation-action'
+import { useAppTranslation } from '@/i18n/useAppTranslation'
 import { ActionButton } from './ActionButton'
+import { ConfirmDialog } from './ConfirmDialog'
 import { ContextLink } from './ContextLink'
 import { Reason } from './Reason'
 import type { PostToCheck } from './types'
 
 // One post that waits for a moderator's decision.
 export function PostCard({ post }: { post: PostToCheck }): JSX.Element {
+  const { t } = useAppTranslation('components/moderation/PostCard.tsx')
   const { isRunning, run } = useModerationAction()
+  const rejectConsequence = {
+    hidden: t('rejectConsequence.hidden'),
+    deleted: t('rejectConsequence.deleted'),
+    opening_post_cleared: t('rejectConsequence.openingPostCleared'),
+    thread_deleted: t('rejectConsequence.threadDeleted'),
+  }[post.rejectConsequence]
+  const [confirmingReject, setConfirmingReject] = useState(false)
+  const [confirmingDisable, setConfirmingDisable] = useState(false)
   const { author } = post
 
   return (
@@ -24,8 +39,16 @@ export function PostCard({ post }: { post: PostToCheck }): JSX.Element {
               the row's gaps out of it. */}
           <span className="meta">
             <span>
-              Posted <LocalTime dateTime={post.postedAt} format="date" />,
-              flagged <LocalTime dateTime={post.flaggedAt} format="fromNow" />
+              <Trans
+                i18nKey="postedAndFlagged"
+                ns="components/moderation/PostCard.tsx"
+                components={{
+                  posted: <LocalTime dateTime={post.postedAt} format="date" />,
+                  flagged: (
+                    <LocalTime dateTime={post.flaggedAt} format="fromNow" />
+                  ),
+                }}
+              />
             </span>
           </span>
         </div>
@@ -37,7 +60,7 @@ export function PostCard({ post }: { post: PostToCheck }): JSX.Element {
       </div>
       <div className="content">{post.content}</div>
 
-      <h3>Why it was flagged</h3>
+      <h3>{t('whyItWasFlagged')}</h3>
 
       <ul className="reasons">
         {post.reasons.map((item) => (
@@ -47,27 +70,56 @@ export function PostCard({ post }: { post: PostToCheck }): JSX.Element {
 
       <footer>
         <ActionButton
-          label="Approve Post"
+          label={t('approve')}
           disabled={isRunning}
           onClick={() => run(post.links.approve)}
         />
         <ActionButton
-          label="Reject Post"
+          label={t('reject')}
           disabled={isRunning}
-          onClick={() =>
-            run(post.links.reject, { confirm: 'Reject this post?' })
-          }
+          onClick={() => setConfirmingReject(true)}
         />
         <ActionButton
-          label="Disable User"
+          label={t('disable.label')}
           disabled={isRunning}
-          onClick={() =>
-            run(post.links.disableAuthor, {
-              confirm: `Disable ${author.handle}? They won't be able to sign in, and everything they wrote will be hidden.`,
-            })
-          }
+          onClick={() => setConfirmingDisable(true)}
         />
       </footer>
+      <PostDialog
+        open={confirmingReject}
+        icon={<TrashLinesIcon />}
+        tone="red"
+        title={t('rejectTitle')}
+        description={rejectConsequence}
+        cancelLabel={t('cancel')}
+        onClose={() => setConfirmingReject(false)}
+        button={
+          <button
+            type="button"
+            className={`btn-s ${deleteStyles.delete}`}
+            onClick={() => {
+              setConfirmingReject(false)
+              run(post.links.reject)
+            }}
+          >
+            {t('reject')}
+          </button>
+        }
+      />
+      <ConfirmDialog
+        confirmation={
+          confirmingDisable
+            ? {
+                title: t('disable.title', { handle: author.handle }),
+                description: t('disable.description'),
+                confirmLabel: t('disable.label'),
+                tone: 'red',
+                onConfirm: () => run(post.links.disableAuthor),
+              }
+            : null
+        }
+        onClose={() => setConfirmingDisable(false)}
+      />
     </article>
   )
 }

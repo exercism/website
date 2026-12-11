@@ -4,7 +4,7 @@
 .c-mentoring-link-tooltip {
     max-width: 390px;
 
-    @apply leading-150 text-unnamed15;
+    @apply leading-150 text-textColor5;
     @apply py-8 px-12;
     & h3 {
         @apply text-16  font-semibold mb-6;

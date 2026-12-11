@@ -1,0 +1,25 @@
+.new,
+.unread {
+    vertical-align: 1px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 20px;
+    padding: 0 8px;
+    border-radius: 9999px;
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.new {
+    background: var(--backgroundColorTracksListState);
+    color: var(--textColorCAlert);
+}
+
+.unread {
+    min-width: 20px;
+    padding: 0 6px;
+    background: #604fcd;
+    color: #fff;
+}

@@ -31,7 +31,7 @@
         %h2{ class: '!mb-4' }= t('.discord.heading')
         - if current_user.discord_uid.present?
           %p.text-16.leading-140.mb-16
-            = t('.discord.linked_info_html', forum_link: link_to(t('.discord.forum_link_text'), forum_redirect_url, class: 'text-linkColor font-semibold')).html_safe
+            = t('.discord.linked_info_html', forum_link: link_to(t('.discord.forum_link_text'), forum_link_url, class: 'text-linkColor font-semibold')).html_safe
           = button_to t('.discord.disconnect_button'), disconnect_discord_settings_path, form_class: "discord-btn", class: "btn-enhanced btn-m", method: :delete, data: { turbo: false }
         - else
           %p.text-16.leading-140.mb-16

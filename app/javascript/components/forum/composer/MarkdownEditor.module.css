@@ -1,0 +1,27 @@
+/* While CodeMirror loads: the text, laid out as the editor will show it. */
+.loading {
+    padding: 12px 16px;
+    font-family: var(--editor-font, inherit);
+    font-size: var(--editor-font-size, 15px);
+    line-height: 1.65;
+}
+
+.loadingText {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    color: var(--textColor2);
+}
+
+.loadingPlaceholder {
+    color: var(--textColor6);
+}
+
+.loadError {
+    color: var(--textColor5);
+
+    button {
+        font-weight: 600;
+        color: var(--colorPurpleToBrightPurple);
+        text-decoration: underline;
+    }
+}

@@ -3,6 +3,7 @@ import { useMutation } from '@tanstack/react-query'
 import { sendRequest } from '../../utils/send-request'
 import { typecheck } from '../../utils/typecheck'
 import { MarkdownEditorForm } from './MarkdownEditorForm'
+import type { MarkdownRenderer } from './MarkdownEditor'
 
 type MutationAction = 'update' | 'delete'
 
@@ -20,12 +21,14 @@ export const EditListItemForm = <T extends ListItem>({
   onDelete,
   onCancel,
   defaultError,
+  renderer,
 }: {
   item: T
   onUpdate?: (item: T) => void
   onDelete?: (item: T) => void
   onCancel: () => void
   defaultError: Error
+  renderer?: MarkdownRenderer
 }): JSX.Element => {
   const [value, setValue] = useState(item.contentMarkdown)
 
@@ -93,6 +96,7 @@ export const EditListItemForm = <T extends ListItem>({
       error={error}
       defaultError={defaultError}
       action="edit"
+      renderer={renderer}
     />
   )
 }

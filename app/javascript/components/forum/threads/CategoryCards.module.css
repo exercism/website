@@ -1,0 +1,121 @@
+/* Section: Column */
+
+.filters {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+
+    /* On a phone the dropdowns sit closer to the search box above and the
+       list's title below than the page's usual spacing. */
+    @media (max-width: 959px) {
+        margin-block: -8px;
+    }
+}
+
+/* Section: Phone dropdown */
+
+/* On a phone the categories are a dropdown, in place of the cards. */
+.phoneSelect {
+    /* The same size as the tabs under it. Repeated to win over the compact
+       dropdown's size. */
+    &.phoneSelect :global(.c-single-select) > button {
+        font-size: 15px;
+    }
+
+    /* An area's two lines: the bar grows to hold them with room around,
+       and the area's name is the size of the other dropdowns' text. */
+    &.phoneSelect
+        :global(.c-single-select)
+        > button:has(:global(.track-title) > span) {
+        height: auto;
+        min-height: 40px;
+        padding-block: 7px;
+
+        :global(.track-title) {
+            font-size: 15px;
+            font-weight: 500;
+            line-height: 1.35;
+        }
+    }
+
+    @media (min-width: 960px) {
+        display: none;
+    }
+}
+
+/* Section: Cards */
+
+.cards {
+    display: none;
+    flex-direction: column;
+    gap: 8px;
+
+    @media (min-width: 960px) {
+        display: flex;
+    }
+}
+
+/* Section: Dropdowns */
+
+/* The selected category's area and track dropdowns: in its card on a wide
+   screen, and under the categories dropdown on a phone. */
+.inCard {
+    display: none;
+
+    @media (min-width: 960px) {
+        display: block;
+    }
+}
+
+.outside {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+
+    /* The same size as the categories dropdown above. Repeated to win over
+       the compact dropdown's size. */
+    &.outside :global(.c-single-select) > button {
+        font-size: 15px;
+    }
+
+    /* The track's icon is as wide as the category's tile above, and its name
+       starts where the category's does. */
+    &.outside
+        :global(.c-single-select > button :is(.c-track-icon, .c-icon.all)) {
+        width: 26px !important;
+        height: 26px !important;
+        margin-inline-end: 10px !important;
+    }
+
+    &:empty {
+        display: none;
+    }
+
+    @media (min-width: 960px) {
+        display: none;
+    }
+
+    .select {
+        padding: 0;
+    }
+}
+
+/* The area and track dropdowns, in the selected category's card. */
+.select {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 0 14px 14px;
+    font-size: 13px;
+    color: var(--textColor6);
+
+    > * {
+        flex: 1;
+        min-width: 0;
+    }
+
+    /* The second dropdown sits 8px under the first, not a full card padding. */
+    & + & {
+        margin-top: -6px;
+    }
+}

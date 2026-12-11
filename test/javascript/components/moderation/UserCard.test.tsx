@@ -176,27 +176,42 @@ test('describes a report with the reporter and their history', () => {
   )
 })
 
-test('the buttons send the decision', () => {
+test('Dismiss Flag sends the decision straight away', () => {
+  render(<UserCard user={flagged} />)
+
+  userEvent.click(screen.getByRole('button', { name: 'Dismiss Flag' }))
+
+  expect(mockRun).toHaveBeenCalledWith('/api/v2/moderation/items/2/dismiss')
+})
+
+test('Approve and Disable ask first in a dialog', () => {
   render(<UserCard user={flagged} />)
 
   userEvent.click(
     screen.getByRole('button', { name: 'Permanently Approve User' })
   )
-  userEvent.click(screen.getByRole('button', { name: 'Disable User' }))
-  userEvent.click(screen.getByRole('button', { name: 'Dismiss Flag' }))
+  expect(mockRun).not.toHaveBeenCalled()
+  expect(screen.getByText('Approve gh-onboard-test?')).toBeInTheDocument()
+  userEvent.click(
+    screen.getAllByRole('button', { name: 'Permanently Approve User' })[1]
+  )
+  expect(mockRun).toHaveBeenLastCalledWith(
+    '/api/v2/moderation/users/gh-onboard-test/approve'
+  )
 
-  expect(mockRun).toHaveBeenNthCalledWith(
-    1,
-    '/api/v2/moderation/users/gh-onboard-test/approve',
-    { confirm: "Approve gh-onboard-test? They won't be checked again." }
+  userEvent.click(screen.getByRole('button', { name: 'Disable User' }))
+  expect(screen.getByText('Disable gh-onboard-test?')).toBeInTheDocument()
+  userEvent.click(screen.getAllByRole('button', { name: 'Disable User' })[1])
+  expect(mockRun).toHaveBeenLastCalledWith(
+    '/api/v2/moderation/users/gh-onboard-test/disable'
   )
-  expect(mockRun).toHaveBeenNthCalledWith(
-    2,
-    '/api/v2/moderation/users/gh-onboard-test/disable',
-    { confirm: "Disable gh-onboard-test? They won't be able to sign in." }
-  )
-  expect(mockRun).toHaveBeenNthCalledWith(
-    3,
-    '/api/v2/moderation/items/2/dismiss'
-  )
+})
+
+test('cancelling the dialog does nothing', () => {
+  render(<UserCard user={flagged} />)
+
+  userEvent.click(screen.getByRole('button', { name: 'Disable User' }))
+  userEvent.click(screen.getByRole('button', { name: 'Cancel' }))
+
+  expect(mockRun).not.toHaveBeenCalled()
 })

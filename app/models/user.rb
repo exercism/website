@@ -35,7 +35,7 @@ class User < ApplicationRecord
   has_one :bootcamp_data, dependent: :destroy, class_name: "User::BootcampData"
   has_one :profile, dependent: :destroy
   has_one :preferences, dependent: :destroy
-  has_one :communication_preferences, dependent: :destroy
+  has_one :communication_preferences, dependent: :destroy, inverse_of: :user
 
   has_many :course_enrollments, dependent: :nullify
 
@@ -150,6 +150,11 @@ class User < ApplicationRecord
   has_many :github_team_memberships, class_name: "Github::TeamMember", dependent: :destroy
 
   has_many :challenges, dependent: :destroy
+
+  # Private messages. User::ResetAccount takes the user out of their
+  # conversations (Conversation::RemoveUser).
+  has_many :conversation_participants, class_name: "Conversation::Participant", dependent: :destroy
+  has_many :conversations, through: :conversation_participants
   has_many :watched_videos, class_name: "User::WatchedVideo", dependent: :destroy
 
   has_many :bootcamp_solutions, dependent: :destroy, class_name: "Bootcamp::Solution"
@@ -188,6 +193,10 @@ class User < ApplicationRecord
 
     after_confirmation if confirmed?
   end
+
+  # These are checked many times on a page, such as once for each forum
+  # category, and method_missing would raise and rescue a NameError each time.
+  delegate(*User::Roles.instance_methods, :bootcamp_attendee?, :bootcamp_mentor?, to: :data)
 
   # If we don't know about this record, maybe the
   # user's data record has it instead?

@@ -1,0 +1,218 @@
+/* How many posts need checking, in amber like the band on each of them. */
+.toCheck {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 12px;
+    border: 1px solid color-mix(in srgb, var(--forum-amber) 30%, transparent);
+    border-radius: 10px;
+    background: color-mix(
+        in srgb,
+        var(--forum-amber) 8%,
+        var(--backgroundColorA)
+    );
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--forum-amber-text, var(--forum-amber));
+}
+
+/* Filled in, as a post's flag is once it has been reported. */
+.toCheckIcon {
+    flex-shrink: 0;
+    width: 16px;
+    height: 16px;
+    fill: currentColor;
+}
+
+.toCheckText {
+    flex: 1;
+    min-width: 0;
+}
+
+/* The dropdowns, each under its label at the box's full width. */
+.editor {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    font-size: 14px;
+
+    dt {
+        font-weight: 500;
+        color: var(--textColor6);
+    }
+
+    dd {
+        min-width: 0;
+        margin-bottom: 8px;
+    }
+
+    dd:last-child {
+        margin-bottom: 0;
+    }
+}
+
+/* "Thread" and "Posts", which split the box's tools by what they act on. */
+.subtitle {
+    margin-top: 4px;
+    padding-top: 16px;
+    border-top: 1px solid var(--borderColor7);
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--textColor1);
+}
+
+.switches {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.switchRow {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.switchIcon {
+    flex-shrink: 0;
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    background: var(--backgroundColorD);
+    color: var(--textColor5);
+
+    svg {
+        width: 16px;
+        height: 16px;
+    }
+}
+
+.switchText {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.switchLabel {
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 1.4;
+    color: var(--textColor1);
+}
+
+.hint {
+    font-size: 13px;
+    line-height: 1.4;
+    color: var(--textColor6);
+}
+
+/* A track with a knob, which slides to the end and turns purple when on. */
+.switch {
+    position: relative;
+    flex-shrink: 0;
+    width: 40px;
+    height: 24px;
+    border-radius: 9999px;
+    background: var(--borderColor5);
+    transition: background-color 0.2s ease-out;
+
+    &::after {
+        content: "";
+        position: absolute;
+        top: 3px;
+        inset-inline-start: 3px;
+        width: 18px;
+        height: 18px;
+        border-radius: 50%;
+        background: #fff;
+        box-shadow: 0 1px 3px rgba(19, 11, 67, 0.25);
+        transition: transform 0.2s ease-out;
+    }
+
+    &[aria-checked="true"] {
+        background: var(--colorPurpleToBrightPurple);
+
+        &::after {
+            transform: translateX(16px);
+        }
+    }
+
+    &[aria-checked="true"]:dir(rtl)::after {
+        transform: translateX(-16px);
+    }
+
+    &:focus-visible {
+        outline: 2px solid var(--colorPurpleToBrightPurple);
+        outline-offset: 2px;
+    }
+
+    &:disabled {
+        opacity: 0.6;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        &,
+        &::after {
+            transition: none;
+        }
+    }
+}
+
+.posts {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+/* Move posts: the same height and border as the dropdowns above, with the
+   corners of the site's buttons. */
+.action {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    height: 40px;
+    border: 1px solid var(--borderColor7);
+    border-radius: 5px;
+    background: var(--backgroundColorA);
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--textColor1);
+    transition: border-color 0.15s ease-out, background-color 0.15s ease-out,
+        color 0.15s ease-out;
+
+    &:hover:not(:disabled),
+    &:focus-visible {
+        border-color: var(--colorPurpleToBrightPurple);
+        background: var(--backgroundColorD);
+        color: var(--colorPurpleToBrightPurple);
+        outline: none;
+    }
+
+    &:disabled {
+        opacity: 0.6;
+    }
+
+    &[aria-pressed="true"] {
+        border-color: var(--colorPurpleToBrightPurple);
+        background: var(--backgroundColorD);
+        color: var(--colorPurpleToBrightPurple);
+    }
+
+    svg {
+        width: 15px;
+        height: 15px;
+    }
+}
+
+/* Delete thread, in red, as the posts' own Delete is. */
+.danger {
+    color: var(--forum-red);
+
+    &:hover:not(:disabled) {
+        border-color: currentColor;
+    }
+}

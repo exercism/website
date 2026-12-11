@@ -1,0 +1,59 @@
+/* The title, and the category, track and exercise (or language) dropdowns. */
+.label {
+    display: block;
+    margin-bottom: 6px;
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.4;
+    color: var(--textColor6);
+}
+
+.fields {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+
+    > * {
+        min-width: 0;
+    }
+
+    @media (min-width: 720px) {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    /* Category, track and exercise side by side, under the title. */
+    @media (min-width: 1100px) {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .titleField {
+        grid-column: 1 / -1;
+    }
+
+    .titleField.titleField.titleField input {
+        width: 100%;
+        height: 40px;
+        padding: 0 12px;
+        border: 1px solid var(--borderColor7);
+        border-radius: 10px;
+        /* Safari on a phone zooms in on a field with smaller text than this. */
+        font-size: 16px;
+
+        @media (min-width: 720px) {
+            font-size: 15px;
+        }
+
+        &:focus {
+            border-color: var(--colorPurpleToBrightPurple);
+            box-shadow: 0 0 0 3px var(--c-prominent-link-bg);
+        }
+    }
+
+    /* The field to fix. */
+    input[aria-invalid="true"],
+    [data-invalid] :global(.c-single-select) > button {
+        border-color: var(--forum-red) !important;
+        box-shadow: 0 0 0 3px
+            color-mix(in srgb, var(--forum-red) 12%, transparent) !important;
+    }
+}

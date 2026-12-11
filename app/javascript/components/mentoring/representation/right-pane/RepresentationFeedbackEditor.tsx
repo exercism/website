@@ -57,6 +57,7 @@ export function RepresentationFeedbackEditor({
         onChange={onChange}
         editorDidMount={handleEditorDidMount}
         value={value}
+        renderer="representation_feedback"
       />
 
       <div className="editor-footer">

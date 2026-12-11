@@ -65,6 +65,12 @@ class Mentor::RequestTest < ActiveSupport::TestCase
     assert_equal [unlocked, locked_by_mentor], Mentor::Request.unlocked_for(mentor)
   end
 
+  test "links bare URLs in the comment" do
+    request = create(:mentor_request, comment_markdown: "See https://exercism.org/tracks/ruby.")
+
+    assert_includes request.comment_html, '<a href="https://exercism.org/tracks/ruby">'
+  end
+
   test "validates comment_markdown correctly" do
     refute build(:mentor_request, comment_markdown: "").valid?
 

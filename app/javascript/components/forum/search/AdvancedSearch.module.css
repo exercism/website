@@ -1,0 +1,73 @@
+/* The columns stay equal, and a long name in a dropdown is cut off. */
+.panel {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-items: start;
+    gap: 16px 12px;
+
+    @media (min-width: 720px) {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    @media (min-width: 1000px) {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
+
+/* Repeated to win over the site's input styles. */
+.panel.panel.panel .input {
+    width: 100%;
+    height: 40px;
+    padding: 0 12px;
+    border: 1px solid var(--borderColor7);
+    border-radius: 10px;
+    box-shadow: none;
+    /* Safari on a phone zooms in on a field with smaller text than this. */
+    font-size: 16px;
+
+    @media (min-width: 720px) {
+        font-size: 14px;
+    }
+
+    &:focus {
+        border-color: var(--colorPurpleToBrightPurple);
+        box-shadow: 0 0 0 3px var(--c-prominent-link-bg);
+    }
+}
+
+.options {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 4px 16px;
+    min-width: 0;
+
+    @media (min-width: 720px) {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
+
+/* The class is repeated to win over the field's label. */
+.optionsLabel.optionsLabel {
+    grid-column: 1 / -1;
+    margin-bottom: 0;
+}
+
+.checkbox {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 32px;
+    font-size: 14px;
+    color: var(--textColor2);
+    cursor: pointer;
+
+    input {
+        width: 18px;
+        height: 18px;
+        flex-shrink: 0;
+        box-shadow: none;
+        accent-color: var(--colorPurpleToBrightPurple);
+        cursor: pointer;
+    }
+}

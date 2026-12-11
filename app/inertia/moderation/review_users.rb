@@ -9,7 +9,8 @@ class Inertia::Moderation::ReviewUsers < Inertia::Moderation::Page
   def users
     Moderation::SerializeUsersToCheck.(
       Moderation::RetrieveUsersInPurgatory.().to_a,
-      Moderation::RetrieveOpenItems.(:users).to_a
+      Moderation::RetrieveOpenItems.(:users, moderator: user).to_a,
+      moderator: user
     )
   end
 end

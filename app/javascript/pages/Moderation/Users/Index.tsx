@@ -1,9 +1,15 @@
 import React, { useState } from 'react'
+import { Trans } from 'react-i18next'
 import { Link } from '@inertiajs/react'
+import { useAppTranslation } from '@/i18n/useAppTranslation'
 import { PageHead, type PageMeta } from '@/inertia/PageHead'
 import { ModerationLayout } from '@/components/moderation/ModerationLayout'
 import { LocalTime } from '@/inertia/BrowserOnly'
 import { useModerationAction } from '@/hooks/moderation/use-moderation-action'
+import {
+  ConfirmDialog,
+  type Confirmation,
+} from '@/components/moderation/ConfirmDialog'
 import type {
   DisabledUser,
   ModerationAction,
@@ -33,26 +39,35 @@ export default function Index({
   links,
   meta,
 }: Props): JSX.Element {
+  const { t } = useAppTranslation('pages/Moderation/Users/Index.tsx')
+
   return (
     <>
       <PageHead meta={meta} />
-      <h1>Naughty Users</h1>
+      <h1>{t('heading')}</h1>
 
       <p className="mb-24">
-        Disabled users can&apos;t sign in, and everything they wrote is hidden
-        from others. Stripe automatically disables accounts that attempt{' '}
-        <a href={CARD_TESTING_URL} target="_blank" rel="noopener noreferrer">
-          card testing
-        </a>
-        .
+        <Trans
+          i18nKey="intro"
+          ns="pages/Moderation/Users/Index.tsx"
+          components={{
+            cardTesting: (
+              <a
+                href={CARD_TESTING_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+              />
+            ),
+          }}
+        />
       </p>
 
       <DisableUserForm url={links.disable} />
 
       <section className="mb-32">
-        <h2>Disabled users</h2>
+        <h2>{t('disabledUsers.heading')}</h2>
         {users.results.length === 0 ? (
-          <div className="c-admin-empty">Nobody is disabled.</div>
+          <div className="c-admin-empty">{t('disabledUsers.empty')}</div>
         ) : (
           <>
             <DisabledUsersTable
@@ -71,9 +86,9 @@ export default function Index({
       </section>
 
       <section className="mt-32">
-        <h2>Recent actions</h2>
+        <h2>{t('recentActions.heading')}</h2>
         {recentActions.length === 0 ? (
-          <div className="c-admin-empty">No actions yet.</div>
+          <div className="c-admin-empty">{t('recentActions.empty')}</div>
         ) : (
           <RecentActionsTable actions={recentActions} />
         )}
@@ -85,16 +100,21 @@ export default function Index({
 Index.layout = ModerationLayout
 
 function DisableUserForm({ url }: { url: string }): JSX.Element {
+  const { t } = useAppTranslation('pages/Moderation/Users/Index.tsx')
   const { isRunning, run } = useModerationAction()
   const [handle, setHandle] = useState('')
   const [reason, setReason] = useState('')
+  const [confirming, setConfirming] = useState(false)
 
   const handleSubmit = async (event: React.FormEvent) => {
     event.preventDefault()
 
+    setConfirming(true)
+  }
+
+  const disable = async () => {
     const isDisabled = await run(url, {
       body: { handle: handle.trim(), reason },
-      confirm: `Disable ${handle.trim()}?`,
     })
     if (!isDisabled) return
 
@@ -104,23 +124,23 @@ function DisableUserForm({ url }: { url: string }): JSX.Element {
 
   return (
     <section className="c-admin-restrict-user mb-32">
-      <h2>Disable a user</h2>
+      <h2>{t('disableForm.heading')}</h2>
       <form onSubmit={handleSubmit}>
         <div className="field">
-          <label htmlFor="restrict_handle">Handle</label>
+          <label htmlFor="restrict_handle">{t('disableForm.handle')}</label>
           <input
             type="text"
             id="restrict_handle"
             value={handle}
             onChange={(event) => setHandle(event.target.value)}
-            placeholder="Their Exercism handle"
+            placeholder={t('disableForm.handlePlaceholder')}
             required
             autoComplete="off"
             spellCheck={false}
           />
         </div>
         <div className="field">
-          <label htmlFor="restrict_reason">Reason (optional)</label>
+          <label htmlFor="restrict_reason">{t('disableForm.reason')}</label>
           <input
             type="text"
             id="restrict_reason"
@@ -134,9 +154,25 @@ function DisableUserForm({ url }: { url: string }): JSX.Element {
           className="btn-primary btn-m"
           disabled={isRunning}
         >
-          Disable
+          {t('disableForm.submit')}
         </button>
       </form>
+      <ConfirmDialog
+        confirmation={
+          confirming
+            ? {
+                title: t('disableForm.confirmTitle', {
+                  handle: handle.trim(),
+                }),
+                description: t('disableForm.confirmDescription'),
+                confirmLabel: t('disableForm.submit'),
+                tone: 'red',
+                onConfirm: disable,
+              }
+            : null
+        }
+        onClose={() => setConfirming(false)}
+      />
     </section>
   )
 }
@@ -150,46 +186,70 @@ function DisabledUsersTable({
   sort: Sort
   url: string
 }): JSX.Element {
+  const { t } = useAppTranslation('pages/Moderation/Users/Index.tsx')
   const { isRunning, run } = useModerationAction()
+  const [confirmation, setConfirmation] = useState<Confirmation | null>(null)
 
   return (
-    <table className="c-admin-table c-admin-restricted-users">
-      <thead>
-        <tr>
-          <SortHeader column="handle" title="Handle" sort={sort} url={url} />
-          <th>Name</th>
-          <SortHeader column="date" title="Last action" sort={sort} url={url} />
-          <th></th>
-        </tr>
-      </thead>
-      <tbody>
-        {users.map((user) => (
-          <tr key={user.handle}>
-            <td>
-              <a href={user.links.profile}>{user.handle}</a>
-            </td>
-            <td>{user.name}</td>
-            <td>
-              {user.latestActionAt ? (
-                <LocalTime dateTime={user.latestActionAt} format="date" />
-              ) : null}
-            </td>
-            <td className="actions">
-              <button
-                type="button"
-                className="btn-default btn-xs"
-                disabled={isRunning}
-                onClick={() =>
-                  run(user.links.enable, { confirm: `Enable ${user.handle}?` })
-                }
-              >
-                Enable
-              </button>
-            </td>
+    <>
+      <table className="c-admin-table c-admin-restricted-users">
+        <thead>
+          <tr>
+            <SortHeader
+              column="handle"
+              title={t('table.handle')}
+              sort={sort}
+              url={url}
+            />
+            <th>{t('table.name')}</th>
+            <SortHeader
+              column="date"
+              title={t('table.lastAction')}
+              sort={sort}
+              url={url}
+            />
+            <th></th>
           </tr>
-        ))}
-      </tbody>
-    </table>
+        </thead>
+        <tbody>
+          {users.map((user) => (
+            <tr key={user.handle}>
+              <td>
+                <a href={user.links.profile}>{user.handle}</a>
+              </td>
+              <td>{user.name}</td>
+              <td>
+                {user.latestActionAt ? (
+                  <LocalTime dateTime={user.latestActionAt} format="date" />
+                ) : null}
+              </td>
+              <td className="actions">
+                <button
+                  type="button"
+                  className="btn-default btn-xs"
+                  disabled={isRunning}
+                  onClick={() =>
+                    setConfirmation({
+                      title: t('enable.title', { handle: user.handle }),
+                      description: t('enable.description'),
+                      confirmLabel: t('enable.label'),
+                      tone: 'purple',
+                      onConfirm: () => run(user.links.enable),
+                    })
+                  }
+                >
+                  {t('enable.label')}
+                </button>
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <ConfirmDialog
+        confirmation={confirmation}
+        onClose={() => setConfirmation(null)}
+      />
+    </>
   )
 }
 
@@ -237,6 +297,8 @@ function PageLinks({
   sort: Sort
   url: string
 }): JSX.Element | null {
+  const { t } = useAppTranslation('pages/Moderation/Users/Index.tsx')
+
   if (numPages <= 1) return null
 
   const pageUrl = (number: number) => {
@@ -248,18 +310,16 @@ function PageLinks({
   }
 
   return (
-    <nav className="c-admin-page-links" aria-label="Pages of disabled users">
+    <nav className="c-admin-page-links" aria-label={t('pagination.label')}>
       {page > 1 ? (
         <Link href={pageUrl(page - 1)} className="btn-default btn-xs">
-          Previous
+          {t('pagination.previous')}
         </Link>
       ) : null}
-      <span>
-        Page {page} of {numPages}
-      </span>
+      <span>{t('pagination.pageOf', { current: page, total: numPages })}</span>
       {page < numPages ? (
         <Link href={pageUrl(page + 1)} className="btn-default btn-xs">
-          Next
+          {t('pagination.next')}
         </Link>
       ) : null}
     </nav>
@@ -271,15 +331,17 @@ function RecentActionsTable({
 }: {
   actions: ModerationAction[]
 }): JSX.Element {
+  const { t } = useAppTranslation('pages/Moderation/Users/Index.tsx')
+
   return (
     <table className="c-admin-table">
       <thead>
         <tr>
-          <th>When</th>
-          <th>By</th>
-          <th>Action</th>
-          <th>User</th>
-          <th>Reason</th>
+          <th>{t('recentActions.when')}</th>
+          <th>{t('recentActions.by')}</th>
+          <th>{t('recentActions.action')}</th>
+          <th>{t('recentActions.user')}</th>
+          <th>{t('recentActions.reason')}</th>
         </tr>
       </thead>
       <tbody>

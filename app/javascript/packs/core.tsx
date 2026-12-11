@@ -6,7 +6,9 @@ import '@hotwired/turbo-rails'
 document.addEventListener('turbo:load', () => (window.turboLoaded = true))
 
 import { initInertiaPaths } from '@/utils/inertia-paths'
+import { initNavSection } from '@/utils/nav-section'
 initInertiaPaths()
+initNavSection()
 
 import { initLocalePrefLinks } from '@/utils/locale-pref-cookie'
 import { initLocaleBanner } from '@/utils/locale-banner'

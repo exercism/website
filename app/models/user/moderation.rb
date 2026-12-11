@@ -63,6 +63,11 @@ module User::Moderation
   # iHiD and the system user are never restricted, and count as trusted.
   def moderation_exempt? = id.in?([User::IHID_USER_ID, User::SYSTEM_USER_ID])
 
+  # The ghost user holds what every reset or deleted account wrote, so restricting it
+  # would hide all of that. It isn't exempt, so a report about one of its posts
+  # still reaches a moderator.
+  def moderation_restrictable? = !moderation_exempt? && !ghost?
+
   # A moderator has set this status, so the system never overrides it.
   def moderation_decided? = moderation_approved? || moderation_disabled?
 
@@ -75,5 +80,5 @@ module User::Moderation
   def can_report? = !disabled? && !untrusted?
 
   # Reports are still recorded for users who are already in purgatory, but they do not enter it again.
-  def can_enter_purgatory? = moderation_none? && !moderation_exempt?
+  def can_enter_purgatory? = moderation_none? && moderation_restrictable?
 end

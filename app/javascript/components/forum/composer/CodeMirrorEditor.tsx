@@ -1,0 +1,763 @@
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import toast from 'react-hot-toast'
+import { Annotation, EditorState, Prec } from '@codemirror/state'
+import {
+  drawSelection,
+  EditorView,
+  keymap,
+  placeholder as placeholderExtension,
+} from '@codemirror/view'
+import { defaultKeymap, history, historyKeymap } from '@codemirror/commands'
+import {
+  ensureSyntaxTree,
+  syntaxHighlighting,
+  syntaxTree,
+} from '@codemirror/language'
+import { markdown } from '@codemirror/lang-markdown'
+import {
+  autocompleteUsers,
+  uploadImage,
+  UploadRejectedError,
+} from '@/utils/forum/api'
+import { refusalMessage } from '@/utils/forum/errors'
+import { reportError } from '@/utils/forum/report-error'
+import type { ForumUser } from '@/components/forum/types'
+import { useAppTranslation } from '@/i18n/useAppTranslation'
+import { useForumTracks } from '@/hooks/forum/use-forum-tracks'
+import {
+  emojiSuggestions,
+  findEmojiQuery,
+  shortcodeInsert,
+  type EmojiQuery,
+  type EmojiSuggestion,
+} from '@/utils/forum/emoji'
+import {
+  completeMention,
+  findDetailsBlock,
+  findMentionQuery,
+  insertAt,
+  toggleDetails,
+  toggleLink,
+  togglePrefix,
+  toggleWrap,
+  unwrap,
+  uploadPlaceholder,
+  wrapInCodeBlock,
+  type EditResult,
+  type MentionQuery,
+} from '@/utils/forum/markdown-editing'
+import { DatePicker } from './DatePicker'
+import { EmojiMenu } from './EmojiMenu'
+import { MentionMenu } from './MentionMenu'
+import { EditorBox, type EditorPreview } from './EditorBox'
+import { EditorToolbar, type Format } from './EditorToolbar'
+import { markdownHighlight } from './markdown-highlight'
+import styles from './CodeMirrorEditor.module.css'
+
+const MENTION_DELAY_MS = 300
+
+export interface MarkdownEditorProps {
+  value: string
+  onChange: (value: string) => void
+  // Ctrl/Cmd+Enter.
+  onSubmit: () => void
+  placeholder?: string
+  autoFocus?: boolean
+  // What screen readers call the text box. Without it, the forum's own name.
+  label?: string
+  // Puts the preview in the editor's box.
+  preview: EditorPreview
+}
+
+type Apply = (text: string, start: number, end: number) => EditResult
+
+// What each format does to the text and the selection. Each one turns off
+// again when it is already on, so a second click undoes the first.
+const APPLY: Record<Format, Apply> = {
+  bold: (t, s, e) => toggleWrap(t, s, e, '**'),
+  italic: (t, s, e) => toggleWrap(t, s, e, '_'),
+  code: (t, s, e) => toggleWrap(t, s, e, '`'),
+  codeBlock: wrapInCodeBlock,
+  link: toggleLink,
+  quote: (t, s, e) => togglePrefix(t, s, e, '> '),
+  list: (t, s, e) => togglePrefix(t, s, e, '- '),
+  details: toggleDetails,
+}
+
+const SHORTCUTS: Partial<Record<Format, string>> = {
+  bold: 'b',
+  italic: 'i',
+  code: 'e',
+  link: 'k',
+}
+
+// The syntax tree's names for the formats a toolbar button can show as on.
+const ACTIVE_NODES: Record<string, Format> = {
+  StrongEmphasis: 'bold',
+  Emphasis: 'italic',
+  InlineCode: 'code',
+  FencedCode: 'codeBlock',
+  Link: 'link',
+  BlockQuote: 'quote',
+  BulletList: 'list',
+}
+
+// A change that came from the value prop, not from typing, so it isn't sent
+// back up through onChange.
+const fromProps = Annotation.define<boolean>()
+
+/**
+ * The composer's markdown editor: CodeMirror, with markdown highlighting,
+ * undo and redo, a formatting toolbar whose buttons turn formats on and off,
+ * image upload (paste, drop or the image button), and autocomplete for
+ * @-mentions and for :emoji: and :lang-<track>: shortcodes.
+ * It is its own chunk, loaded by MarkdownEditor when a composer first opens.
+ */
+export default function CodeMirrorEditor({
+  value,
+  onChange,
+  onSubmit,
+  placeholder,
+  autoFocus,
+  label,
+  preview,
+}: MarkdownEditorProps) {
+  const { t } = useAppTranslation(
+    'components/forum/composer/CodeMirrorEditor.tsx'
+  )
+  const hostRef = useRef<HTMLDivElement>(null)
+  const wrapRef = useRef<HTMLDivElement>(null)
+  const viewRef = useRef<EditorView | null>(null)
+  const fileInputRef = useRef<HTMLInputElement>(null)
+
+  const [active, setActive] = useState<Format[]>([])
+  const [mention, setMention] = useState<MentionQuery | null>(null)
+  const [mentionUsers, setMentionUsers] = useState<ForumUser[]>([])
+  const [activeMention, setActiveMention] = useState(0)
+  const [emoji, setEmoji] = useState<EmojiQuery | null>(null)
+  const [activeEmoji, setActiveEmoji] = useState(0)
+  // Where the open menu sits: under the "@" or the ":".
+  const [menuPosition, setMenuPosition] = useState({ top: 0, left: 0 })
+  const tracks = useForumTracks()
+  const emojiFound = useMemo(
+    () => (emoji ? emojiSuggestions(emoji.query, tracks ?? []) : []),
+    [emoji, tracks]
+  )
+  // Where the date goes. The picker takes the focus, so the editor's
+  // selection is kept from when it opened.
+  const [dateSelection, setDateSelection] = useState<{
+    start: number
+    end: number
+  } | null>(null)
+
+  // The editor is made once, so its handlers read the latest props and state
+  // through this ref.
+  const latest = useRef({
+    onChange,
+    onSubmit,
+    mention,
+    mentionUsers,
+    activeMention,
+    emoji,
+    emojiFound,
+    activeEmoji,
+  })
+  latest.current = {
+    onChange,
+    onSubmit,
+    mention,
+    mentionUsers,
+    activeMention,
+    emoji,
+    emojiFound,
+    activeEmoji,
+  }
+
+  const applyResult = useCallback((result: EditResult) => {
+    const view = viewRef.current
+    if (!view) {
+      return
+    }
+    view.dispatch({
+      changes: minimalChange(view.state.doc.toString(), result.text),
+      selection: { anchor: result.selectionStart, head: result.selectionEnd },
+      scrollIntoView: true,
+      userEvent: 'input.format',
+    })
+    view.focus()
+  }, [])
+
+  const runFormat = useCallback(
+    (format: Format) => {
+      const view = viewRef.current
+      if (!view) {
+        return false
+      }
+      const { from, to } = view.state.selection.main
+      applyResult(
+        removeFormat(view.state, format) ??
+          APPLY[format](view.state.doc.toString(), from, to)
+      )
+      return true
+    },
+    [applyResult]
+  )
+
+  const chooseMention = useCallback(
+    (user: ForumUser) => {
+      const view = viewRef.current
+      const current = latest.current.mention
+      if (!view || !current) {
+        return
+      }
+      applyResult(
+        completeMention(
+          view.state.doc.toString(),
+          current,
+          view.state.selection.main.head,
+          user.handle
+        )
+      )
+      setMention(null)
+    },
+    [applyResult]
+  )
+
+  const chooseEmoji = useCallback(
+    (suggestion: EmojiSuggestion) => {
+      const view = viewRef.current
+      const current = latest.current.emoji
+      if (!view || !current) {
+        return
+      }
+      applyResult(
+        insertAt(
+          view.state.doc.toString(),
+          current.start,
+          view.state.selection.main.head,
+          shortcodeInsert(suggestion)
+        )
+      )
+      setEmoji(null)
+    },
+    [applyResult]
+  )
+
+  // Arrow keys, Enter, Tab and Escape drive the emoji menu while it shows.
+  const handleEmojiKey = useCallback(
+    (event: KeyboardEvent): boolean => {
+      const { emoji, emojiFound, activeEmoji } = latest.current
+      if (!emoji || emojiFound.length === 0) {
+        return false
+      }
+      if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+        const step = event.key === 'ArrowDown' ? 1 : -1
+        setActiveEmoji(
+          (index) => (index + step + emojiFound.length) % emojiFound.length
+        )
+      } else if (event.key === 'Enter' || event.key === 'Tab') {
+        chooseEmoji(emojiFound[Math.min(activeEmoji, emojiFound.length - 1)])
+      } else if (event.key === 'Escape') {
+        event.stopPropagation()
+        setEmoji(null)
+      } else {
+        return false
+      }
+      event.preventDefault()
+      return true
+    },
+    [chooseEmoji]
+  )
+
+  // Arrow keys, Enter, Tab and Escape drive the mention menu while it shows.
+  const handleMentionKey = useCallback(
+    (event: KeyboardEvent): boolean => {
+      const { mention, mentionUsers, activeMention } = latest.current
+      if (!mention || mentionUsers.length === 0) {
+        return handleEmojiKey(event)
+      }
+      if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+        const step = event.key === 'ArrowDown' ? 1 : -1
+        setActiveMention(
+          (index) => (index + step + mentionUsers.length) % mentionUsers.length
+        )
+      } else if (event.key === 'Enter' || event.key === 'Tab') {
+        chooseMention(mentionUsers[activeMention])
+      } else if (event.key === 'Escape') {
+        event.stopPropagation()
+        setMention(null)
+      } else {
+        return false
+      }
+      event.preventDefault()
+      return true
+    },
+    [chooseMention, handleEmojiKey]
+  )
+
+  const uploadFiles = useCallback(
+    (files: File[]) => {
+      const view = viewRef.current
+      const images = files.filter((file) => file.type.startsWith('image/'))
+      if (images.length === 0 || !view) {
+        return false
+      }
+      images.forEach((file) => {
+        const id = Math.random().toString(36).slice(2, 8)
+        const placeholder = uploadPlaceholder(id, file.name)
+        const { from, to } = view.state.selection.main
+        // Images go on their own line.
+        const atLineStart =
+          from === 0 || view.state.sliceDoc(from - 1, from) === '\n'
+        const insert = `${atLineStart ? '' : '\n'}${placeholder}\n`
+        view.dispatch({
+          changes: { from, to, insert },
+          selection: { anchor: from + insert.length },
+          userEvent: 'input.paste',
+        })
+
+        uploadImage(file)
+          .then((upload) => replacePlaceholder(placeholder, upload.markdown))
+          .catch((error: unknown) => {
+            replacePlaceholder(placeholder, '')
+            if (error instanceof UploadRejectedError) {
+              // The server's reason completes the sentence, such as
+              // "must be a valid SVG image".
+              toast.error(
+                t('upload.rejected', {
+                  fileName: file.name,
+                  reason: error.message,
+                })
+              )
+              return
+            }
+            reportError(error)
+            toast.error(
+              t('upload.failed', {
+                fileName: file.name,
+                reason: refusalMessage(error, t('upload.tryAgain')),
+              })
+            )
+          })
+      })
+      return true
+    },
+    [t]
+  )
+
+  // Make the editor once.
+  useEffect(() => {
+    const host = hostRef.current
+    if (!host) {
+      return
+    }
+    const shortcuts = Object.entries(SHORTCUTS).map(([format, key]) => ({
+      key: `Mod-${key}`,
+      run: () => runFormat(format as Format),
+    }))
+    const view = new EditorView({
+      parent: host,
+      state: EditorState.create({
+        doc: value,
+        extensions: [
+          Prec.highest(
+            EditorView.domEventHandlers({
+              keydown: (event) => handleMentionKey(event),
+              paste: (event) =>
+                uploadFiles([...(event.clipboardData?.files ?? [])]) &&
+                (event.preventDefault(), true),
+              drop: (event) =>
+                uploadFiles([...(event.dataTransfer?.files ?? [])]) &&
+                (event.preventDefault(), true),
+              blur: () => {
+                setMention(null)
+                setEmoji(null)
+              },
+            })
+          ),
+          Prec.high(
+            keymap.of([
+              {
+                key: 'Mod-Enter',
+                run: () => {
+                  latest.current.onSubmit()
+                  return true
+                },
+              },
+              ...shortcuts,
+            ])
+          ),
+          history(),
+          // CodeMirror draws the cursor and the selection itself, so they
+          // look the same in every browser and the cursor is one line tall.
+          drawSelection(),
+          keymap.of([...defaultKeymap, ...historyKeymap]),
+          // Lists and quotes carry on when Enter is pressed in them.
+          markdown(),
+          syntaxHighlighting(markdownHighlight),
+          EditorView.lineWrapping,
+          placeholderExtension(placeholder ?? ''),
+          EditorView.contentAttributes.of({
+            'aria-label': label ?? t('contentLabel'),
+            'aria-multiline': 'true',
+          }),
+          EditorView.updateListener.of((update) => {
+            if (
+              update.docChanged &&
+              !update.transactions.some((tr) => tr.annotation(fromProps))
+            ) {
+              latest.current.onChange(update.state.doc.toString())
+            }
+            if (update.docChanged || update.selectionSet) {
+              const formats = activeFormats(update.state)
+              setActive((current) =>
+                current.join() === formats.join() ? current : formats
+              )
+              updateMention(update.view)
+              updateEmoji(update.view)
+            }
+          }),
+        ],
+      }),
+    })
+    viewRef.current = view
+    if (autoFocus) {
+      view.dispatch({ selection: { anchor: view.state.doc.length } })
+      view.focus()
+    }
+    return () => {
+      view.destroy()
+      viewRef.current = null
+    }
+    // The editor is made once. Later values arrive through the effect below.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+
+  // A value from outside, such as a quote added to the reply or a draft that
+  // loaded, replaces the text. Typing never comes back here changed.
+  useEffect(() => {
+    const view = viewRef.current
+    if (!view) {
+      return
+    }
+    const current = view.state.doc.toString()
+    if (value !== current) {
+      view.dispatch({
+        changes: minimalChange(current, value),
+        annotations: fromProps.of(true),
+      })
+    }
+  }, [value])
+
+  useEffect(() => {
+    // The last query's users would otherwise stay, and Enter would pick one.
+    setMentionUsers([])
+    if (!mention || mention.query.length === 0) {
+      return
+    }
+    let cancelled = false
+    const timer = setTimeout(() => {
+      autocompleteUsers(mention.query)
+        .then((users) => {
+          if (!cancelled) {
+            setMentionUsers(users.slice(0, 8))
+            setActiveMention(0)
+          }
+        })
+        .catch(reportError)
+    }, MENTION_DELAY_MS)
+    return () => {
+      cancelled = true
+      clearTimeout(timer)
+    }
+  }, [mention])
+
+  // A new query's first match is the one Enter picks.
+  useEffect(() => setActiveEmoji(0), [emoji])
+
+  // Finds the @handle being typed, and places the menu under its "@".
+  const updateMention = (view: EditorView) => {
+    const cursor = view.state.selection.main
+    const found = cursor.empty
+      ? findMentionQuery(view.state.doc.toString(), cursor.head)
+      : null
+    setMention((current) =>
+      current?.start === found?.start && current?.query === found?.query
+        ? current
+        : found
+    )
+    if (found) {
+      placeMenu(view, found.start)
+    }
+  }
+
+  // Finds the :shortcode being typed outside code, and places the menu under
+  // its ":".
+  const updateEmoji = (view: EditorView) => {
+    const cursor = view.state.selection.main
+    const found =
+      cursor.empty && !inCode(view.state, cursor.head)
+        ? findEmojiQuery(view.state.doc.toString(), cursor.head)
+        : null
+    setEmoji((current) =>
+      current?.start === found?.start && current?.query === found?.query
+        ? current
+        : found
+    )
+    if (found) {
+      placeMenu(view, found.start)
+    }
+  }
+
+  const placeMenu = (view: EditorView, start: number) => {
+    view.requestMeasure({
+      read: () => {
+        const coords = view.coordsAtPos(start)
+        const wrap = wrapRef.current?.getBoundingClientRect()
+        return coords && wrap
+          ? { top: coords.bottom - wrap.top + 4, left: coords.left - wrap.left }
+          : null
+      },
+      write: (position) => {
+        if (position) {
+          setMenuPosition(position)
+        }
+      },
+    })
+  }
+
+  const replacePlaceholder = (placeholder: string, replacement: string) => {
+    const view = viewRef.current
+    if (!view) {
+      return
+    }
+    const from = view.state.doc.toString().indexOf(placeholder)
+    if (from === -1) {
+      return
+    }
+    view.dispatch({
+      changes: { from, to: from + placeholder.length, insert: replacement },
+    })
+  }
+
+  const openDatePicker = () => {
+    const view = viewRef.current
+    if (!view) {
+      return
+    }
+    const { from, to } = view.state.selection.main
+    setDateSelection({ start: from, end: to })
+  }
+
+  const closeDatePicker = useCallback(() => {
+    setDateSelection(null)
+    viewRef.current?.focus()
+  }, [])
+
+  const insertDate = (html: string) => {
+    const view = viewRef.current
+    if (!dateSelection || !view) {
+      return
+    }
+    setDateSelection(null)
+    applyResult(
+      insertAt(
+        view.state.doc.toString(),
+        dateSelection.start,
+        dateSelection.end,
+        html
+      )
+    )
+  }
+
+  return (
+    <EditorBox
+      preview={preview}
+      toolbar={
+        <EditorToolbar
+          active={active}
+          onFormat={runFormat}
+          onImage={() => fileInputRef.current?.click()}
+          onDate={dateSelection ? closeDatePicker : openDatePicker}
+          dateOpen={dateSelection !== null}
+        >
+          <input
+            ref={fileInputRef}
+            type="file"
+            accept="image/*"
+            multiple
+            hidden
+            onChange={(event) => {
+              uploadFiles([...(event.target.files ?? [])])
+              event.target.value = ''
+            }}
+          />
+          {dateSelection && (
+            <DatePicker onInsert={insertDate} onClose={closeDatePicker} />
+          )}
+        </EditorToolbar>
+      }
+    >
+      <div ref={wrapRef} className={styles.inputWrap}>
+        <div ref={hostRef} className={styles.host} />
+        {mention && (
+          <MentionMenu
+            users={mentionUsers}
+            activeIndex={activeMention}
+            position={menuPosition}
+            onChoose={chooseMention}
+          />
+        )}
+        {emoji && (
+          <EmojiMenu
+            suggestions={emojiFound}
+            activeIndex={activeEmoji}
+            position={menuPosition}
+            onChoose={chooseEmoji}
+          />
+        )}
+      </div>
+    </EditorBox>
+  )
+}
+
+// A format whose button shows as on is turned off by a click, wherever the
+// cursor is inside it: in a bold word, in a link's URL. The syntax tree says
+// where the format starts and ends, and which part of it is the text to keep.
+// The markers each node keeps its text between.
+const REMOVABLE: Partial<Record<Format, { node: string; mark: string }>> = {
+  bold: { node: 'StrongEmphasis', mark: 'EmphasisMark' },
+  italic: { node: 'Emphasis', mark: 'EmphasisMark' },
+  code: { node: 'InlineCode', mark: 'CodeMark' },
+  link: { node: 'Link', mark: 'LinkMark' },
+  codeBlock: { node: 'FencedCode', mark: 'CodeMark' },
+}
+
+function removeFormat(state: EditorState, format: Format): EditResult | null {
+  const removable = REMOVABLE[format]
+  if (!removable) {
+    return null
+  }
+  const { from, to } = state.selection.main
+  const node = enclosingNode(state, removable.node, from, to)
+  if (!node) {
+    return null
+  }
+  // A code block keeps its code, without the fences and the language.
+  const keep =
+    format === 'codeBlock'
+      ? node.getChild('CodeText') ?? { from: node.from, to: node.from }
+      : keptBetweenMarks(node.getChildren(removable.mark))
+  if (!keep) {
+    return null
+  }
+  return unwrap(
+    state.doc.toString(),
+    { from: node.from, to: node.to },
+    { from: keep.from, to: keep.to },
+    from,
+    to
+  )
+}
+
+// The text between the first two markers: "**" and "**", or a link's "["
+// and "]" (its URL comes after, and goes).
+function keptBetweenMarks(marks: { from: number; to: number }[]) {
+  if (marks.length < 2) {
+    return null
+  }
+  return { from: marks[0].to, to: marks[1].from }
+}
+
+// The innermost node of that type holding the whole selection.
+function enclosingNode(
+  state: EditorState,
+  name: string,
+  from: number,
+  to: number
+) {
+  const tree =
+    ensureSyntaxTree(state, state.doc.length, 50) ?? syntaxTree(state)
+  for (const side of [1, -1] as const) {
+    for (
+      let node: ReturnType<typeof tree.resolveInner> | null = tree.resolveInner(
+        from,
+        side
+      );
+      node;
+      node = node.parent
+    ) {
+      if (node.name === name && node.from <= from && node.to >= to) {
+        return node
+      }
+    }
+  }
+  return null
+}
+
+// Whether the cursor is in inline code or a code block, where a shortcode
+// stays as it is written.
+function inCode(state: EditorState, position: number): boolean {
+  for (
+    let node: ReturnType<ReturnType<typeof syntaxTree>['resolveInner']> | null =
+      syntaxTree(state).resolveInner(position, -1);
+    node;
+    node = node.parent
+  ) {
+    if (CODE_NODES.includes(node.name)) {
+      return true
+    }
+  }
+  return false
+}
+
+const CODE_NODES = ['InlineCode', 'FencedCode', 'CodeBlock']
+
+// The formats the cursor or selection is inside, for the toolbar to show.
+function activeFormats(state: EditorState): Format[] {
+  const found = new Set<Format>()
+  const { head } = state.selection.main
+  for (
+    let node: ReturnType<ReturnType<typeof syntaxTree>['resolveInner']> | null =
+      syntaxTree(state).resolveInner(head, -1);
+    node;
+    node = node.parent
+  ) {
+    const format = ACTIVE_NODES[node.name]
+    if (format) {
+      found.add(format)
+    }
+  }
+  // The parser sees <details> and </details> as separate blocks, so the
+  // text says whether the cursor is between them.
+  if (findDetailsBlock(state.doc.toString(), head, head)) {
+    found.add('details')
+  }
+  return [...found].sort()
+}
+
+// The smallest change that turns `before` into `after`, so undo restores just
+// the part that changed and the view doesn't jump.
+function minimalChange(before: string, after: string) {
+  let start = 0
+  while (
+    start < before.length &&
+    start < after.length &&
+    before[start] === after[start]
+  ) {
+    start++
+  }
+  let end = 0
+  while (
+    end < before.length - start &&
+    end < after.length - start &&
+    before[before.length - 1 - end] === after[after.length - 1 - end]
+  ) {
+    end++
+  }
+  return {
+    from: start,
+    to: before.length - end,
+    insert: after.slice(start, after.length - end),
+  }
+}

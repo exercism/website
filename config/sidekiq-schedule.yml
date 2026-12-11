@@ -41,6 +41,17 @@ mark_outdated_reputation_year_periods:
   queue: reputation
   args: ["year"]
 
+# 3:15am every day
+delete_abandoned_uploaded_images:
+  cron: "15 3 * * *"
+  class: "DeleteAbandonedUploadedImagesJob"
+  queue: dribble
+
+delete_expired_forum_anonymous_views:
+  cron: "15 3 * * *"
+  class: "DeleteExpiredForumAnonymousViewsJob"
+  queue: dribble
+
 # 3:30am every day
 sweep_metrics:
   cron: "30 3 * * *"
@@ -100,6 +111,12 @@ update_median_wait_times:
 nudge_users_to_request_mentoring:
   cron: "12 * * * *"
   class: "NudgeUsersToRequestMentoringJob"
+  queue: dribble
+
+# 20mins past every hour
+award_forum_reputation:
+  cron: "20 * * * *"
+  class: "AwardForumReputationJob"
   queue: dribble
 
 # At start of every hour

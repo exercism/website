@@ -141,4 +141,18 @@ class Moderation::FlagTest < ActiveSupport::TestCase
     item = ModerationItem.sole
     assert_equal [author, nil, 0.9], [item.subject, item.record, item.score.to_f]
   end
+
+  test "a report on a forum post follows the author's trust level" do
+    trusted = create :forum_post, user: create(:user, roles: [:staff])
+    maturing = create :forum_post, user: maturing_user
+    untrusted = create :forum_post, user: create(:user, roles: [])
+
+    [trusted, maturing, untrusted].each { |post| Moderation::Flag.(post.content_markdown, post.user, report_cause, record: post) }
+
+    assert trusted.reload.moderation_skipped?
+    assert maturing.reload.moderation_flagged?
+    assert untrusted.reload.moderation_skipped?
+    assert untrusted.user.reload.in_purgatory?
+    assert_equal [trusted, maturing], ModerationItem.for_content.order(:id).map(&:subject)
+  end
 end

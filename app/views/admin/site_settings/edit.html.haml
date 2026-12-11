@@ -22,5 +22,19 @@
     = form.number_field :maintenance_banner_minutes, min: 1, step: 1
     .hint The banner says Exercism will be offline for about this many minutes.
 
+  %h2.text-h4.mb-12 Launches
+
+  .field
+    %label
+      = form.check_box :forum_enabled, class: "me-8"
+      Open the forum
+    .hint Everyone can use the forum at /forum, and links across the site go to it in place of forum.exercism.org. While this is off, only admins can open the forum, and everyone else gets a 404.
+
+  .field
+    %label
+      = form.check_box :messages_enabled, class: "me-8"
+      Open private messages
+    .hint Everyone can use private messages at /messages, and the profile menu shows Messages. While this is off, only admins can use them, and everyone else gets a 404.
+
   .actions
     = form.button "Save settings", class: "btn-primary btn-m"

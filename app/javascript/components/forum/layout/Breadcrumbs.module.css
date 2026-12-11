@@ -1,0 +1,110 @@
+/* Section: The trail */
+
+/* One line of links. If they don't fit, the long ones are cut with an ellipsis. */
+.breadcrumbs {
+    min-width: 0;
+    font-size: 14px;
+    line-height: 1.5;
+
+    ol {
+        display: flex;
+        align-items: center;
+        min-width: 0;
+        overflow: hidden;
+    }
+
+    li {
+        display: flex;
+        align-items: center;
+        min-width: 0;
+        white-space: nowrap;
+    }
+
+    li.short {
+        flex-shrink: 0;
+    }
+
+    li + li::before {
+        content: "/";
+        flex-shrink: 0;
+        margin-inline: 16px;
+        font-size: 15px;
+        color: var(--textColor7);
+    }
+
+    /* On a phone or a small tablet the trail is only the last link, back to
+       the page above this one. */
+    @media (max-width: 899px) {
+        li:not(:last-child) {
+            display: none;
+        }
+
+        li + li::before {
+            display: none;
+        }
+
+        .back {
+            display: block;
+        }
+    }
+}
+
+/* Section: Links */
+
+.link {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    min-width: 0;
+    font-weight: 500;
+    /* Grey, and purple on hover. */
+    color: var(--textColor5);
+
+    &:hover {
+        color: var(--colorPurpleToBrightPurple);
+        text-decoration: underline;
+    }
+}
+
+/* The forum's name is a little larger than the rest, and bolder. */
+.breadcrumbs li:first-child .link {
+    font-size: 16px;
+    font-weight: 600;
+}
+
+.forumIcon {
+    flex-shrink: 0;
+    width: 18px;
+    height: 18px;
+    margin-inline-end: 2px;
+    color: var(--colorPurpleToBrightPurple);
+
+    /* The back arrow is there instead. */
+    @media (max-width: 899px) {
+        display: none;
+    }
+}
+
+.breadcrumbs li:first-child .link:not(:hover) {
+    color: var(--textColor1);
+}
+
+/* Section: Label and back arrow */
+
+.label {
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.back {
+    display: none;
+    flex-shrink: 0;
+    width: 16px;
+    height: 16px;
+    margin-inline-start: -4px;
+}
+
+/* The chevron points back in a right-to-left page too. */
+:global([dir="rtl"]) .back {
+    transform: scaleX(-1);
+}

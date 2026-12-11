@@ -182,6 +182,10 @@ end
 
 resources :favorites, only: [:index]
 
+# Private messages. The code calls them conversations, to keep them apart from
+# the AI assistant's chat messages.
+resources :conversations, only: %i[index show], path: "messages"
+
 resource :user_onboarding, only: %i[show create update], controller: "user_onboarding"
 resource :journey, only: [:show], controller: "journey" do
   member do
@@ -214,6 +218,28 @@ root to: "pages#index"
 ###################
 resources :partners, only: [:show]
 resources :perks, only: %i[index]
+
+#########
+# Forum #
+#########
+namespace :forum do
+  root to: "threads#index"
+  get "search" => "search#index", as: :search
+  get "new" => "threads#new", as: :new_thread
+
+  # The ids are numeric, so a post number never matches "reply".
+  scope "t/:slug/:id", constraints: { id: /\d+/, post_number: /\d+/ } do
+    get "/" => "threads#show", as: :thread
+    get "reply" => "posts#new", as: :new_thread_reply
+    get ":post_number" => "threads#show", as: :thread_post
+  end
+
+  # A thread list: /forum/<category>[/<area>][/<track or general>[/<exercise>]].
+  # The routes above take the words in Forum::RESERVED_CATEGORY_SLUGS, and
+  # Forum::ResolveListPath works out what each part is. Build these URLs with
+  # forum_category_path.
+  get ":category(/:first(/:second(/:third)))" => "threads#index", as: :list, format: false
+end
 
 ###############
 # About Pages #

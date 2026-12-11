@@ -98,6 +98,7 @@ export const StartDiscussionPanel = ({
         error={error}
         defaultError={DEFAULT_ERROR}
         action="new"
+        renderer="mentor_request_comment"
       />
       <LockedSolutionMentoringNote links={links} request={request} />
     </section>

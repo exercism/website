@@ -3,6 +3,7 @@ import { sendRequest } from '../../utils/send-request'
 import { useMutation } from '@tanstack/react-query'
 import { typecheck } from '../../utils/typecheck'
 import { MarkdownEditorForm } from './MarkdownEditorForm'
+import type { MarkdownRenderer } from './MarkdownEditor'
 
 export const NewListItemForm = <T extends unknown>({
   endpoint,
@@ -12,6 +13,7 @@ export const NewListItemForm = <T extends unknown>({
   onExpanded,
   onCompressed,
   defaultError,
+  renderer,
 }: {
   endpoint: string
   expanded: boolean
@@ -20,6 +22,7 @@ export const NewListItemForm = <T extends unknown>({
   onExpanded?: () => void
   onCompressed?: () => void
   defaultError: Error
+  renderer?: MarkdownRenderer
 }): JSX.Element => {
   const [value, setValue] = useState(() => {
     try {
@@ -93,6 +96,7 @@ export const NewListItemForm = <T extends unknown>({
       error={error}
       defaultError={defaultError}
       action="new"
+      renderer={renderer}
     />
   )
 }

@@ -1,0 +1,176 @@
+/* The composer */
+
+.composer {
+    --editor-font: "Source Code Pro", monospace;
+    --editor-font-size: 15px;
+
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    width: 100%;
+    min-height: 100%;
+    padding: 16px;
+
+    @media (min-width: 960px) {
+        padding: 24px 32px;
+    }
+}
+
+.error {
+    padding: 8px 12px;
+    border-radius: 8px;
+    background: color-mix(in srgb, var(--forum-red) 9%, transparent);
+    color: var(--forum-red);
+    font-size: 14px;
+}
+
+/* The editor, with the preview in its box. */
+.editorArea {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    min-height: 360px;
+
+    > * {
+        flex: 1;
+    }
+}
+
+/* The header */
+
+.header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--borderColor7);
+}
+
+.heading {
+    flex: 1 1 240px;
+    min-width: 0;
+}
+
+.title {
+    font-size: 20px;
+    font-weight: 600;
+    line-height: 1.25;
+    color: var(--textColor1);
+}
+
+.headerActions {
+    margin-inline-start: auto;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+/* The footer */
+
+.footer {
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 8px;
+    margin-top: 4px;
+}
+
+/* The dock's footer. A phone has no room for the hint. */
+.hint {
+    margin-inline-end: auto;
+    font-size: 14px;
+    color: var(--textColor6);
+
+    a {
+        text-decoration: underline;
+        text-underline-offset: 3px;
+
+        &:hover {
+            color: var(--colorPurpleToBrightPurple);
+        }
+    }
+
+    @media (max-width: 640px) {
+        display: none;
+    }
+}
+
+/* The variants: the standalone page, the modal and the dock */
+
+/* The page around it already has padding. */
+.standalone {
+    padding: 0;
+}
+
+/* In the modal the editor takes the space that is left, so the button at the
+   bottom is always in view. A short screen still scrolls. */
+.modal {
+    --editor-min-height: 160px;
+    --editor-text-min-height: 100px;
+
+    @media (min-width: 720px) {
+        height: 100%;
+        min-height: 560px;
+    }
+
+    .editorArea {
+        min-height: 0;
+    }
+}
+
+/* The docked reply composer fills the dock, however tall the user makes it. */
+.docked {
+    --editor-min-height: 120px;
+    --editor-text-min-height: 80px;
+
+    max-width: 1440px;
+    margin-inline: auto;
+    height: 100%;
+    min-height: 0;
+    gap: 8px;
+    padding: 0 16px 12px;
+
+    @media (min-width: 960px) {
+        padding: 0 32px 16px;
+    }
+
+    /* Below the dock's grip. */
+    .header {
+        flex-shrink: 0;
+        flex-wrap: nowrap;
+        /* With the 8px gap below, the same space above and below the title. */
+        padding: 12px 0 4px;
+        border: 0;
+    }
+
+    .heading {
+        flex: 1;
+    }
+
+    .title {
+        overflow: hidden;
+        font-size: 17px;
+        /* Room for the tails of letters such as g and y. */
+        line-height: 1.5;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .editorArea {
+        min-height: 0;
+    }
+
+    .footer {
+        gap: 8px;
+    }
+
+    /* At the top right. The margins keep the header's height the same without
+       it. */
+    .headerDraft {
+        margin: -4px 0;
+        white-space: nowrap;
+    }
+}

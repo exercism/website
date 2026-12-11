@@ -1,0 +1,26 @@
+.header {
+    margin-bottom: 16px;
+}
+
+/* The eye follows the title's last word. */
+.titleRow {
+    font-size: 22px;
+    line-height: 1.3;
+    text-wrap: balance;
+    /* A title can be one long unbroken string, such as a pasted error. */
+    overflow-wrap: anywhere;
+
+    @media (min-width: 720px) {
+        font-size: 24px;
+    }
+}
+
+.title {
+    display: inline;
+    /* Room for the eye, so it stays with the last word. */
+    padding-inline-end: 38px;
+    font-size: inherit;
+    font-weight: 600;
+    line-height: inherit;
+    color: var(--textColor1);
+}

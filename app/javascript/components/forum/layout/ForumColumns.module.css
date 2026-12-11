@@ -1,0 +1,71 @@
+.columns {
+    --sidebar-width: 260px;
+
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
+
+    @media (min-width: 960px) {
+        grid-template-columns: minmax(0, 1fr) var(--sidebar-width);
+        gap: 32px;
+    }
+}
+
+/* On the left of the main column, and above it on a phone. */
+.start {
+    --sidebar-width: 320px;
+
+    .sidebar {
+        order: -1;
+    }
+
+    @media (min-width: 960px) {
+        grid-template-columns: var(--sidebar-width) minmax(0, 1fr);
+    }
+}
+
+.main {
+    min-width: 0;
+}
+
+.sidebar {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    min-width: 0;
+
+    /* With nothing to show on a phone, it leaves no gap below the main
+       column. */
+    @media (max-width: 719px) {
+        &:not(:has(> :not([data-phone-hidden]))) {
+            display: none;
+        }
+    }
+}
+
+/* The header has its own space below it. */
+.header {
+    order: -2;
+    min-width: 0;
+    margin-bottom: -24px;
+}
+
+@media (min-width: 960px) {
+    .withHeader {
+        grid-template-rows: auto 1fr;
+        row-gap: 0;
+
+        .header {
+            grid-area: 1 / 1;
+            margin-bottom: 0;
+        }
+
+        .main {
+            grid-area: 2 / 1;
+        }
+
+        .sidebar {
+            grid-area: 1 / 2 / span 2;
+        }
+    }
+}

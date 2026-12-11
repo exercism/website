@@ -16,7 +16,7 @@ describe('GetHelpPanel tests', () => {
         <GetHelpPanel
           assignment={MOCK_DATA.ASSIGNMENT}
           helpHtml={MOCK_DATA.HELP}
-          links={{ discordRedirectPath: '', forumRedirectPath: '' }}
+          links={{ discordRedirectPath: '', forumPath: '' }}
           track={{
             title: 'Ruby',
             iconUrl: '',

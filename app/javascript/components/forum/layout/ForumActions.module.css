@@ -1,0 +1,41 @@
+.actions {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.divider {
+    flex-shrink: 0;
+    width: 1px;
+    height: 24px;
+    background: var(--borderColor5);
+}
+
+/* Start new thread keeps its size beside the search box. */
+.button {
+    flex-shrink: 0;
+}
+
+/* On a phone, the thread list shows Start new thread across the bar, and its
+   search under its tabs (PhoneSearch). */
+@media (max-width: 719px) {
+    .onList {
+        > :global(form[role="search"]),
+        .divider {
+            display: none;
+        }
+
+        .button {
+            flex: 1;
+        }
+    }
+}
+
+.phoneSearch {
+    display: flex;
+    margin-bottom: 16px;
+
+    @media (min-width: 720px) {
+        display: none;
+    }
+}

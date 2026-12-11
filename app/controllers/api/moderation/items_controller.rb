@@ -5,22 +5,22 @@ class API::Moderation::ItemsController < API::Moderation::BaseController
 
   def approve
     ::Moderation::ApprovePost.(@item.subject, current_user, reason: params[:reason])
-    render_message "Approved that post."
+    render_message I18n.t("moderation.messages.post_approved")
   end
 
   def reject
     ::Moderation::UpdateContentStatus.(@item.subject, :rejected, actor: current_user, reason: params[:reason])
-    render_message "Rejected that post."
+    render_message I18n.t("moderation.messages.post_rejected")
   end
 
   def dismiss
     ::Moderation::DismissItem.(@item, current_user, reason: params[:reason])
-    render_message "Dismissed that item."
+    render_message I18n.t("moderation.messages.item_dismissed")
   end
 
   private
   def use_open_item!
-    @item = ModerationItem.find_by(id: params[:id])
+    @item = ModerationItem.readable_by(current_user).find_by(id: params[:id])
 
     render_already_handled unless @item&.state_open?
   end

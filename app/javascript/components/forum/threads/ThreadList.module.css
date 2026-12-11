@@ -1,0 +1,39 @@
+/* The list panel around it has the border and the background. */
+.table {
+    /* The heading and the rows share these. The People column fits five
+       overlapping 28px avatars. */
+    --thread-columns: minmax(0, 1fr) 64px 64px 72px;
+
+    @media (min-width: 1200px) {
+        --thread-columns: minmax(0, 1fr) 108px 64px 64px 72px;
+    }
+
+    overflow: hidden;
+}
+
+.head {
+    display: none;
+
+    @media (min-width: 720px) {
+        display: grid;
+        grid-template-columns: var(--thread-columns);
+        gap: 24px;
+        padding: 14px 24px 10px;
+        border-bottom: 2px solid var(--borderColor7);
+        font-size: 13px;
+        font-weight: 500;
+        color: var(--textColor6);
+    }
+}
+
+.people {
+    display: none;
+
+    @media (min-width: 1200px) {
+        display: block;
+    }
+}
+
+.numeric {
+    text-align: center;
+}

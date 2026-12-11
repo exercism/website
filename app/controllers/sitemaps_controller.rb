@@ -3,6 +3,8 @@ class SitemapsController < ApplicationController
   private_constant :SITEMAP_XMLNS
 
   skip_before_action :authenticate_user!
+  # Before the caching, so that the 404 isn't cached once the forum opens.
+  before_action :ensure_forum_enabled!, only: %i[forum forum_threads]
   before_action :cache_sitemap!, except: [:robots_txt]
   before_action :cache_robots_txt!, only: [:robots_txt]
 
@@ -26,6 +28,11 @@ class SitemapsController < ApplicationController
   # declare their English URL as canonical (see MetaTagsHelper), and this keeps
   # crawlers off the locale copies. The pattern needs a segment before /tracks/,
   # so the English URLs stay crawlable. It covers each solution and the index.
+  #
+  # The forum is the same: its posts aren't translated, and its pages declare
+  # their English URL as canonical (see Inertia::Forum::Page). A wildcard
+  # would also match an English thread with "forum" in its URL, so each
+  # locale gets its own line.
   def robots_txt
     render plain: <<~ROBOTS
       User-agent: *
@@ -33,6 +40,7 @@ class SitemapsController < ApplicationController
       Disallow: /*/users/
       Disallow: /*/tracks/*/exercises/*/solutions
       Disallow: /adverts/
+      #{forum_locale_disallows}
       Allow: /
 
       Sitemap: #{sitemap_url(format: :xml)}
@@ -43,6 +51,12 @@ class SitemapsController < ApplicationController
     locs = [sitemap_general_url(format: :xml), sitemap_profiles_url(format: :xml)]
     Track.active.order('num_concepts DESC, num_exercises DESC').each do |track|
       locs << sitemap_track_url(track, format: :xml)
+    end
+    if Site::Settings.forum_enabled?
+      locs << sitemap_forum_url(format: :xml)
+      (1..Forum::Thread::RetrieveForSitemap.num_sitemaps).each do |page|
+        locs << sitemap_forum_threads_url(page, format: :xml)
+      end
     end
 
     xml = +%(<?xml version="1.0" encoding="UTF-8"?>\n<sitemapindex xmlns="#{SITEMAP_XMLNS}">\n)
@@ -146,7 +160,40 @@ class SitemapsController < ApplicationController
     render xml: pages_to_xml(pages)
   end
 
+  # The forum's thread lists, each by the URL that names it as canonical (see
+  # Inertia::Forum::Page).
+  def forum
+    pages = Forum::RetrieveSitemapLists.().map do |category, track, exercise, locale, last_posted_at|
+      [forum_category_url(category, track:, exercise:, language: locale), last_posted_at, :daily, category ? 0.7 : 0.8]
+    end
+
+    render xml: pages_to_xml(pages)
+  end
+
+  # Every page of each thread, by the URL that names it as canonical (see
+  # Inertia::Forum::Thread).
+  def forum_threads
+    pages = []
+    Forum::Thread::RetrieveForSitemap.(params[:page]).each do |thread, num_pages|
+      url = forum_thread_url(thread.slug, thread)
+      pages << [url, thread.last_posted_at, :weekly, 0.7]
+      (2..num_pages).each { |page| pages << ["#{url}?page=#{page}", thread.last_posted_at, :weekly, 0.6] }
+    end
+
+    render xml: pages_to_xml(pages)
+  end
+
   private
+  # Sitemaps are cached for everyone, so admins' access to the forum before it
+  # opens doesn't apply here.
+  def ensure_forum_enabled!
+    render_404 unless Site::Settings.forum_enabled?
+  end
+
+  def forum_locale_disallows
+    (I18n.available_locales - [I18n.default_locale]).map { |locale| "Disallow: /#{locale}/forum" }.join("\n")
+  end
+
   # Sitemaps are crawler-only and exist to be re-read roughly daily, so
   # a day of staleness costs nothing and keeps the expensive per-track
   # queries off the origin almost entirely. There is no purge path: these

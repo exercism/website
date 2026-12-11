@@ -1,0 +1,92 @@
+/* Both labels share one grid cell, so the tag keeps its width when they swap. */
+.tag {
+    display: inline-grid;
+    padding: 0 8px;
+    border: 1px solid transparent;
+    border-radius: 6px;
+    background: var(--forum-green-soft);
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 22px;
+    white-space: nowrap;
+    color: var(--forum-green-text, var(--textColorProgressTextCompleted));
+    transition: background-color 0.4s ease-out, border-color 0.4s ease-out,
+        color 0.4s ease-out;
+
+    svg {
+        flex-shrink: 0;
+        width: 12px;
+        height: 12px;
+        stroke-width: 3;
+    }
+}
+
+.label,
+.unmark {
+    grid-area: 1 / 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+}
+
+.unmark {
+    visibility: hidden;
+}
+
+/* White with a green border. It doesn't turn into "Unmark as answer" yet, as the
+   pointer can still be on it. */
+.justMarked {
+    border-color: var(--successColor);
+    background: var(--backgroundColorA);
+    animation: answerPop 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+
+    @media (prefers-reduced-motion: reduce) {
+        animation: none;
+    }
+}
+
+/* In the tag's place for a moment after it is unmarked. */
+.unmarked {
+    background: var(--forum-disabled);
+    color: var(--textColor6);
+    animation: unmarked 1.8s ease-out forwards;
+}
+
+@keyframes unmarked {
+    0%,
+    100% {
+        opacity: 0;
+    }
+
+    12%,
+    80% {
+        opacity: 1;
+    }
+}
+
+@keyframes answerPop {
+    0% {
+        transform: scale(0.6);
+    }
+
+    50% {
+        transform: scale(1.15);
+    }
+}
+
+.canUnmark:hover,
+.canUnmark:focus-visible {
+    background: var(--forum-disabled);
+    color: var(--textColor6);
+    outline: none;
+    transition: none;
+
+    .label {
+        visibility: hidden;
+    }
+
+    .unmark {
+        visibility: visible;
+    }
+}

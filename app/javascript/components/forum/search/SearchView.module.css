@@ -1,0 +1,11 @@
+.message {
+    padding: 32px 16px;
+    text-align: center;
+    color: var(--textColor6);
+}
+
+.count {
+    font-size: 14px;
+    color: var(--textColor6);
+    margin-bottom: 8px;
+}

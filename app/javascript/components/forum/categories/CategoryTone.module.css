@@ -1,0 +1,29 @@
+/*
+ * Each category's colour, as --tone. The light themes take theirs from
+ * ForumTheme.module.css. The fallbacks here are for the dark themes: mid-tones
+ * with at least 3:1 contrast on the dark background. Tints come from
+ * color-mix() over the theme's own background.
+ */
+.announcements {
+    --tone: var(--forum-tone-purple, #7c6cf0);
+}
+
+.programming {
+    --tone: var(--forum-tone-blue, #2e8af0);
+}
+
+.bugs {
+    --tone: var(--forum-tone-red, #e5484d);
+}
+
+.building {
+    --tone: var(--forum-tone-green, #12a594);
+}
+
+.offTopic {
+    --tone: var(--forum-tone-amber, #c7741f);
+}
+
+.other {
+    --tone: var(--forum-tone-purple, #7c6cf0);
+}

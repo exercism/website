@@ -1,0 +1,92 @@
+import React, {
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  type MouseEvent,
+} from 'react'
+import { useHighlighting } from '@/hooks/use-syntax-highlighting'
+import {
+  addCodeHeads,
+  handleCodeCopyClick,
+  type CodeBlockClasses,
+} from '@/utils/forum/code-blocks'
+import { addSpoilerSummaries } from '@/utils/forum/spoilers'
+import {
+  handleFootnoteClick,
+  highlightFootnoteInUrl,
+  type FootnoteClasses,
+} from '@/utils/forum/footnotes'
+import { localizeTimes } from '@/utils/forum/local-time'
+import { drawMath, type MathClasses } from '@/utils/forum/math'
+import { pageLocale } from '@/utils/page-locale'
+import {
+  decorateQuotes,
+  handleQuoteClick,
+  type QuoteClasses,
+} from '@/utils/forum/post-quotes'
+import styles from './MarkdownContent.module.css'
+
+interface MarkdownContentProps {
+  html: string
+  // The thread's answer. Quotes of it are marked, so they are redrawn when it
+  // changes.
+  answerNumber?: number
+}
+
+// The server renders the HTML from the post's markdown. The browser colours
+// its code blocks, shows its dates and times in the reader's time zone, and
+// links its quotes to the posts they came from. The server can't know that time
+// zone, so it renders the UTC text, and the rewrite happens in an effect, after
+// hydration. KaTeX draws the math in the same way. It runs before the browser
+// paints, so once KaTeX has loaded, the composer's preview doesn't flash the
+// TeX on each keystroke.
+export function MarkdownContent({ html, answerNumber }: MarkdownContentProps) {
+  const ref = useHighlighting<HTMLDivElement>(html)
+
+  useEffect(() => {
+    if (ref.current) {
+      localizeTimes(ref.current, pageLocale())
+    }
+  }, [ref, html])
+
+  useLayoutEffect(
+    () =>
+      ref.current ? drawMath(ref.current, styles as MathClasses) : undefined,
+    [ref, html]
+  )
+
+  useEffect(() => {
+    if (ref.current) {
+      decorateQuotes(ref.current, styles as QuoteClasses)
+    }
+  }, [ref, html, answerNumber])
+
+  useEffect(() => {
+    if (ref.current) {
+      highlightFootnoteInUrl(ref.current, styles as FootnoteClasses)
+    }
+  }, [ref])
+
+  const content = useMemo(
+    () => addCodeHeads(addSpoilerSummaries(html), styles as CodeBlockClasses),
+    [html]
+  )
+
+  const handleClick = (event: MouseEvent) => {
+    handleCodeCopyClick(event.target, styles as CodeBlockClasses)
+    handleQuoteClick(event)
+    if (ref.current) {
+      handleFootnoteClick(event, ref.current, styles as FootnoteClasses)
+    }
+  }
+
+  return (
+    // The keyboard uses the buttons in the quotes and code blocks.
+    <div
+      ref={ref}
+      className={`c-textual-content --base ${styles.content}`}
+      onClick={handleClick}
+      dangerouslySetInnerHTML={{ __html: content }}
+    />
+  )
+}

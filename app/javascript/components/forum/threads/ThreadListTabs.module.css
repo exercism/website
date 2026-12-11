@@ -1,0 +1,58 @@
+.tabs {
+    flex-shrink: 0;
+    display: flex;
+    gap: 4px;
+    height: 40px;
+    padding: 3px;
+    border: 1px solid var(--borderColor7);
+    border-radius: 10px;
+    background: var(--backgroundColorA);
+
+    /* On a phone or tablet the tabs take the row, beside the filter button,
+       and share it evenly. */
+    @media (max-width: 959px) {
+        flex: 1;
+        min-width: 0;
+
+        .tab {
+            flex: 1 1 0;
+            justify-content: center;
+            padding-inline: 8px;
+            /* The same size as the dropdowns above, and near their weight. */
+            font-size: 15px;
+            font-weight: 500;
+        }
+    }
+}
+
+.tab {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 0 14px;
+    border-radius: 7px;
+    font-size: 14px;
+    font-weight: 600;
+    white-space: nowrap;
+    color: var(--textColor6);
+
+    small {
+        font-size: 12px;
+        font-weight: 500;
+        opacity: 0.8;
+    }
+
+    @media (max-width: 479px) {
+        padding: 0 10px;
+    }
+
+    &:hover {
+        color: var(--textColor1);
+    }
+}
+
+.active,
+.active:hover {
+    background: var(--backgroundColorBtnSecondaryHover);
+    color: var(--colorPurpleToBrightPurple);
+}

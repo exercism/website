@@ -1,7 +1,7 @@
 class User::CommunicationPreferences < ApplicationRecord
-  belongs_to :user
+  belongs_to :user, inverse_of: :communication_preferences
 
-  def self.keys = self.mentoring_keys + self.product_keys
+  def self.keys = self.mentoring_keys + self.forum_keys + self.product_keys
 
   def self.mentoring_keys
     %i[
@@ -19,11 +19,20 @@ class User::CommunicationPreferences < ApplicationRecord
     ]
   end
 
+  def self.forum_keys
+    %i[
+      email_on_forum_thread_notification
+      email_on_forum_post_notification
+      email_on_forum_mention_notification
+    ]
+  end
+
   def self.product_keys
     %i[
       email_on_acquired_badge_notification
       email_on_acquired_trophy_notification
       email_on_general_update_notification
+      email_on_conversation_message_notification
       email_on_nudge_notification
       email_about_fundraising_campaigns
       email_about_events

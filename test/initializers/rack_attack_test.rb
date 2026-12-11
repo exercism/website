@@ -80,6 +80,109 @@ class RackAttackTest < Webhooks::BaseTestCase
     end
   end
 
+  test "the forum's composer preview allows 120 requests a minute" do
+    freeze_time do
+      setup_user
+
+      120.times do
+        post api_forum_markdown_preview_path, params: { content_markdown: "x" }, headers: @headers, as: :json
+        assert_response :ok
+      end
+
+      post api_forum_markdown_preview_path, params: { content_markdown: "x" }, headers: @headers, as: :json
+      assert_response :too_many_requests
+    end
+  end
+
+  test "a conversation's reading saves allow 60 requests a minute" do
+    freeze_time do
+      setup_user
+
+      assert_limit(60) { patch api_conversation_reading_path(0), headers: @headers, as: :json }
+    end
+  end
+
+  test "a conversation's other writes allow 20 requests a minute" do
+    freeze_time do
+      setup_user
+
+      assert_limit(20) { delete api_conversation_message_path(0, 0), headers: @headers, as: :json }
+    end
+  end
+
+  test "the forum's track exercises allow 60 requests a minute for each IP address, signed in or not" do
+    freeze_time do
+      track = create :track, :random_slug
+
+      60.times do
+        get api_forum_track_exercises_path(track.slug), as: :json
+        assert_response :ok
+      end
+
+      get api_forum_track_exercises_path(track.slug), as: :json
+      assert_response :too_many_requests
+    end
+  end
+
+  test "the forum's deletes and resolution changes allow 10 requests a minute" do
+    freeze_time do
+      setup_user
+
+      10.times do
+        delete api_forum_post_path(0), headers: @headers, as: :json
+        assert_response :not_found
+      end
+
+      10.times do
+        patch api_forum_thread_resolution_path(0), headers: @headers, as: :json
+        assert_response :not_found
+      end
+
+      patch api_forum_thread_resolution_path(0), headers: @headers, as: :json
+      assert_response :too_many_requests
+    end
+  end
+
+  test "the forum's endpoints have no per-token limit for moderators" do
+    freeze_time do
+      setup_user create(:user, roles: [:moderator])
+
+      12.times do
+        delete api_forum_post_path(0), headers: @headers, as: :json
+        assert_response :not_found
+      end
+    end
+  end
+
+  test "finds whether a forum request comes from a moderator in one query" do
+    moderator = create :user, roles: [:moderator]
+    token = create(:user_auth_token, user: moderator).token
+    student_token = create(:user_auth_token).token
+    request_for = lambda do |auth_token|
+      Rack::Attack::Request.new(Rack::MockRequest.env_for(api_forum_post_path(0), method: :delete,
+        "HTTP_AUTHORIZATION" => "Bearer #{auth_token}"))
+    end
+
+    assert_queries_count(1) { assert request_for.(token).forum_moderator? }
+    refute request_for.(student_token).forum_moderator?
+    refute request_for.("unknown").forum_moderator?
+  end
+
+  test "moderators are still limited outside the forum" do
+    freeze_time do
+      setup_user create(:user, roles: [:moderator], reputation: 5)
+
+      # Moderators are super trusted, so their limit is raised, but not lifted
+      (5 * User::DetermineRateLimitMultiplier::SUPER_TRUSTED).times do
+        put api_user_path, params: { user: User.find(@current_user.id) }, headers: @headers, as: :json
+        assert_response :success
+      end
+
+      put api_user_path, params: { user: User.find(@current_user.id) }, headers: @headers, as: :json
+      assert_response :too_many_requests
+    end
+  end
+
   test "rate limit uses route, not path for throttling" do
     freeze_time do
       user = create :user

@@ -32,6 +32,20 @@ class Rack::Attack::Request
     "#{routed_to}|#{request_method}|#{user_id ? "user:#{user_id}" : client_ip}"
   end
 
+  # Moderators have no per-token limits on the forum's endpoints, because
+  # they are trusted and the forum's automation acts as one. The token is only
+  # looked up for forum routes, so no other request pays for it.
+  memoize
+  def forum_moderator?
+    return false unless http_auth_token && routed_to&.start_with?('api/forum/')
+
+    # One query loads the user with the roles from their data. A token is
+    # unique, and with a LIMIT, eager_load would add a second query.
+    user = User.eager_load(:data).joins(:auth_tokens).merge(User::AuthToken.active).
+      where(user_auth_tokens: { token: http_auth_token }).to_a.first
+    Forum.moderator?(user)
+  end
+
   def http_auth_token
     auth_header = env['HTTP_AUTHORIZATION']
     auth_header&.match(/^Bearer\s+(.+)$/)&.captures&.first
@@ -130,6 +144,26 @@ Rack::Attack.throttle("Unauthenticated crawling of expensive endpoints", limit: 
   "unauthenticated-crawl|#{req.client_ip}"
 end
 
+# The forum bar's search dropdown sends a request as someone types, so people
+# on a shared network share this limit.
+Rack::Attack.throttle('API - forum quick search', limit: 90, period: 1.minute) do |req|
+  next unless req.get?
+  next unless req.normalised_path.starts_with?('/api/v2/forum/search/quick')
+
+  req.client_ip
+end
+
+# The search page's advanced panel loads a track's exercises when a visitor picks
+# a track, signed in or not, so the endpoint is limited for each IP address.
+Rack::Attack.throttle('API - forum track exercises', limit: 60, period: 1.minute) do |req|
+  next unless req.get?
+  next unless req.routed_to == 'api/forum/tracks/exercises#index'
+
+  req.client_ip
+end
+
+FORUM_DELETE_ROUTES = %w[api/forum/threads#destroy api/forum/posts#destroy api/forum/threads/resolutions#destroy].freeze
+
 api_non_get_limit_proc = proc do |req|
   next 4 if req.post? && req.routed_to == 'api/iterations#create'
   next 12 if req.post? && req.routed_to == 'api/solutions/submissions#create'
@@ -147,6 +181,32 @@ api_non_get_limit_proc = proc do |req|
   next 30 if req.post? && req.routed_to == 'api/events#create'
   # A moderator who is working through the queue makes one decision every few seconds.
   next 60 if req.routed_to.to_s.starts_with?('api/moderation/')
+  # Signed-out forum readers send one of these per thread they open, keyed by
+  # IP, so people on a shared network share this limit.
+  next 30 if req.post? && req.routed_to == 'api/forum/threads/views#create'
+  # Someone may paste several images into a forum post at once. Each user
+  # also has a limit over 10 minutes (see API::UploadedImagesController).
+  next 20 if req.post? && req.routed_to == 'api/uploaded_images#create'
+  # The forum's composer sends these as the user types.
+  next 120 if req.post? && req.routed_to == 'api/forum/markdown#preview'
+  next 120 if (req.put? || req.patch?) && req.routed_to == 'api/forum/drafts#update'
+  # A forum reader saves how far they have read every two seconds while
+  # scrolling, and may like several posts in a row.
+  next 60 if req.patch? && req.routed_to == 'api/forum/threads/readings#update'
+  # The forum's writes have their own per-user limits too (see
+  # API::Forum::ThreadsController and the controllers beside it). Creating
+  # threads and replies and editing posts stay at the default of 5.
+  next 10 if req.delete? && FORUM_DELETE_ROUTES.include?(req.routed_to)
+  next 10 if req.patch? && req.routed_to == 'api/forum/threads/resolutions#update'
+  next 30 if req.post? && req.routed_to == 'api/forum/posts/likes#create'
+  next 30 if req.delete? && req.routed_to == 'api/forum/posts/likes#destroy'
+  # A conversation page saves how far its reader has read at most every two
+  # seconds while they scroll, and again after a failed save.
+  next 60 if req.patch? && req.routed_to == 'api/conversations/readings#update'
+  # The New conversation composer sends these as the user types.
+  next 120 if req.post? && req.routed_to == 'api/conversations/markdown#preview'
+  # People in a conversation may send, edit or delete several messages in a row.
+  next 20 if req.routed_to.to_s.starts_with?('api/conversations')
 
   5
 end
@@ -173,6 +233,7 @@ Rack::Attack.throttle("API - POST/PATCH/PUT/DELETE", limit: with_user_multiplier
 
   next unless req.post? || req.patch? || req.put? || req.delete?
   next unless req.normalised_path.starts_with?('/api')
+  next if req.forum_moderator?
 
   req.throttle_key
 end

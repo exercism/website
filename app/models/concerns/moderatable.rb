@@ -4,7 +4,8 @@
 # The model can set these class attributes:
 # - moderation_author_column: the foreign key of the person who wrote it (default user_id)
 # - moderation_text_column: the column that holds the text (default content_markdown)
-# - moderation_label: what moderators see this kind of record called (default "Post")
+# - moderation_label_key: names the translation of what moderators see this kind of record called
+#   (default :post, in moderation.labels)
 #
 # The model can also define moderation_url, which links a moderator to the record where it is shown,
 # and moderation_context, which tells a moderator what the record is, such as
@@ -42,14 +43,19 @@ module Moderatable
   HIDDEN = :hidden
 
   included do
+    # Who is making a moderation decision, for the record's own follow-up
+    # work. Moderation::UpdateContentStatus sets it.
+    attr_accessor :moderation_actor
+
     enum :moderation_status, MODERATION_STATUSES, prefix: :moderation
 
     class_attribute :moderation_author_column, default: :user_id
     class_attribute :moderation_text_column, default: :content_markdown
-    class_attribute :moderation_label, default: "Post"
+    class_attribute :moderation_label_key, default: :post
     class_attribute :moderation_type
 
-    has_many :moderation_items, as: :subject, dependent: :destroy
+    has_many :moderation_items, as: :subject, dependent: nil
+    before_destroy :settle_moderation_items!
 
     # The records whose notifications wait. Keep this in step with holds_notifications?.
     scope :holding_notifications, lambda {
@@ -70,13 +76,40 @@ module Moderatable
     }
   end
 
+  class_methods do
+    def moderation_label = I18n.t("moderation.labels.#{moderation_label_key}")
+
+    # The records this moderator can't open, as a scope, or nil if they can open
+    # every record. The moderation pages leave these records out for them.
+    def moderation_unreadable_by(_moderator) = nil
+
+    # Moderation::UpdateUserStatus calls this after a user's status changes, with
+    # the status they had before, so the model can update anything that depends
+    # on it, such as what counts the user's records.
+    def moderation_author_status_changed!(_user, **) = nil
+  end
+
   def moderation_author = author
   def moderation_author_id = self[moderation_author_column]
 
+  delegate :moderation_label, to: :class
   def moderation_text = public_send(moderation_text_column)
 
   def moderation_url = nil
   def moderation_context = moderation_label
+  # Moderation::UpdateContentStatus calls this after it changes the record's status, so
+  # the model can update anything that depends on it.
+  def moderation_status_changed! = nil
+
+  # What rejecting the record will do, which the moderation pages say before a
+  # moderator confirms it. The page holds the wording for each, so it is
+  # translated: :hidden, :deleted, :opening_post_cleared or :thread_deleted.
+  def moderation_reject_consequence = :hidden
+
+  # Called before the record is destroyed. A model can keep its items as the
+  # moderators' record, as Forum::Post does.
+  def settle_moderation_items! = moderation_items.destroy_all
+
   # What the record replies to, so the check can see the conversation. Most records reply to nothing.
   def moderation_replying_to = nil
 

@@ -1,0 +1,386 @@
+/* Card */
+
+.post {
+    --post-border: var(--forum-post-border, var(--borderColor7));
+    --post-highlight: var(--colorPurpleToBrightPurple);
+
+    display: grid;
+    grid-template-columns: 36px minmax(0, 1fr);
+    gap: 12px;
+    padding: 16px;
+    border: 1px solid var(--post-border);
+    border-radius: 12px;
+    background: var(--backgroundColorA);
+    scroll-margin-top: 80px;
+
+    :global(.c-avatar) {
+        width: 36px;
+        height: 36px;
+    }
+
+    @media (min-width: 720px) {
+        grid-template-columns: 40px minmax(0, 1fr);
+        gap: 16px;
+        padding: 20px 24px;
+
+        :global(.c-avatar) {
+            width: 40px;
+            height: 40px;
+        }
+    }
+
+    /* Outlines the post for a moment after a jump to it
+       (utils/forum/jump-to-post.ts). */
+    &[data-jumped] {
+        animation: jumped 2.2s ease-out;
+
+        @media (prefers-reduced-motion: reduce) {
+            animation: none;
+        }
+    }
+}
+
+/* Choosing posts to move */
+
+.choosable {
+    cursor: pointer;
+
+    &:hover {
+        border-color: var(--colorPurpleToBrightPurple);
+    }
+}
+
+/* A purple ring outside the border, so nothing moves. */
+.chosen {
+    border-color: var(--colorPurpleToBrightPurple);
+    background: color-mix(
+        in srgb,
+        var(--backgroundColorD) 50%,
+        var(--backgroundColorA)
+    );
+    box-shadow: 0 0 0 2px var(--colorPurpleToBrightPurple);
+}
+
+/* A strip across the top of the card, with the checkbox and its label. The
+   margins take it to the card's edges. */
+.choose {
+    grid-column: 1 / -1;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: -16px -16px 0;
+    padding: 10px 16px;
+    border-bottom: 1px solid var(--borderColor7);
+    border-radius: 11px 11px 0 0;
+    background: var(--forum-disabled);
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.4;
+    color: var(--textColor5);
+    cursor: pointer;
+
+    @media (min-width: 720px) {
+        margin: -20px -24px 0;
+        padding-inline: 24px;
+    }
+
+    input {
+        width: 18px;
+        height: 18px;
+        margin: 0;
+        accent-color: var(--colorPurpleToBrightPurple);
+        cursor: inherit;
+    }
+}
+
+/* The opening post, which can't move: a soft amber note with a lock. */
+.chooseLocked {
+    border-bottom-color: color-mix(
+        in srgb,
+        var(--forum-amber) 25%,
+        transparent
+    );
+    background: color-mix(
+        in srgb,
+        var(--forum-amber) 10%,
+        var(--backgroundColorA)
+    );
+    font-weight: 500;
+    color: var(--forum-amber-text, var(--forum-amber));
+    cursor: default;
+
+    svg {
+        flex-shrink: 0;
+        width: 16px;
+        height: 16px;
+    }
+}
+
+.chooseOn {
+    border-bottom-color: color-mix(
+        in srgb,
+        var(--colorPurpleToBrightPurple) 30%,
+        transparent
+    );
+    background: color-mix(
+        in srgb,
+        var(--colorPurpleToBrightPurple) 12%,
+        var(--backgroundColorA)
+    );
+    color: var(--colorPurpleToBrightPurple);
+}
+
+/* Answer */
+
+/* Just marked as the answer: a green ring spreads from the post and fades. */
+.justAnswered,
+.justEdited {
+    animation: jumped 1.8s ease-out;
+
+    @media (prefers-reduced-motion: reduce) {
+        animation: none;
+    }
+}
+
+@keyframes jumped {
+    0%,
+    45% {
+        border-color: var(--post-highlight);
+        box-shadow: 0 0 0 4px
+            color-mix(in srgb, var(--post-highlight) 22%, transparent);
+    }
+
+    100% {
+        border-color: var(--post-border);
+        box-shadow: 0 0 0 0 transparent;
+    }
+}
+
+/* The thread's answer has a thicker, green border. Its padding is 1px less, so
+   nothing moves when a post is marked. */
+.resolution {
+    --post-border: var(--successColor);
+    --post-highlight: var(--successColor);
+
+    padding: 15px;
+    border-width: 2px;
+
+    @media (min-width: 720px) {
+        padding: 19px 23px;
+    }
+
+    .choose {
+        margin: -15px -15px 0;
+        border-radius: 10px 10px 0 0;
+
+        @media (min-width: 720px) {
+            margin: -19px -23px 0;
+        }
+    }
+}
+
+/* Body, from the header to the footer */
+
+/* Why others don't see the post as normal: a band across the top of the
+   card, amber while it is being checked, and calm purple otherwise. */
+.moderationNote {
+    --note-color: var(--colorPurpleToBrightPurple);
+    --note-text: var(--textColor2);
+
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    grid-column: 1 / -1;
+    gap: 10px 12px;
+    margin: -16px -16px 0;
+    padding: 10px 16px;
+    border-bottom: 1px solid
+        color-mix(in srgb, var(--note-color) 25%, transparent);
+    border-radius: 11px 11px 0 0;
+    background: color-mix(
+        in srgb,
+        var(--note-color) 7%,
+        var(--backgroundColorA)
+    );
+    font-size: 15px;
+    line-height: 1.4;
+    color: var(--note-text);
+}
+
+@media (min-width: 720px) {
+    .moderationNote {
+        margin: -20px -24px 0;
+        padding-inline: 24px;
+    }
+}
+
+/* Under the bar for choosing posts to move, it joins that bar. */
+.choose + .moderationNote {
+    margin-top: 0;
+    border-radius: 0;
+}
+
+/* A flagged post's card has a dashed amber border, matching its band. It
+   has no actions, so it has no footer unless it was edited. */
+.flagged {
+    --post-border: var(--forum-amber);
+
+    border-style: dashed;
+
+    /* The edited note leaves an empty span when the post wasn't edited. */
+    .footer:not(:has(:not(:empty))) {
+        display: none;
+    }
+}
+
+/* A post others can't see yet, as its author sees it: everything apart from
+   the band is faded, so it doesn't look published. */
+.faded > :not(.moderationNote) {
+    opacity: 0.5;
+}
+
+.needsAction {
+    --note-color: var(--forum-amber);
+    --note-text: var(--forum-amber-text, var(--forum-amber));
+
+    font-weight: 600;
+}
+
+.moderationIcon {
+    flex-shrink: 0;
+    width: 18px;
+    height: 18px;
+    color: var(--note-color);
+}
+
+.moderationNote p {
+    flex: 1 1 200px;
+}
+
+/* A flagged post's author reads "This post has been flagged" in bold, and the
+   rest at normal weight. */
+.moderationNote p.authorFlagged {
+    font-weight: 400;
+
+    strong {
+        font-weight: 600;
+    }
+}
+
+.moderationActions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+/* White buttons on the note, each with an icon: Approve turns green on
+   hover, and Delete and Disable user are red. */
+.moderationButton {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 32px;
+    padding: 0 12px;
+    border: 1px solid var(--borderColor6);
+    border-radius: 8px;
+    background: var(--backgroundColorA);
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--textColor2);
+    transition: background-color 0.15s ease-out, border-color 0.15s ease-out,
+        color 0.15s ease-out;
+
+    svg {
+        width: 16px;
+        height: 16px;
+    }
+
+    &:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+    }
+}
+
+.approveButton:hover:not(:disabled) {
+    border-color: var(--successColor);
+    background: color-mix(
+        in srgb,
+        var(--successColor) 8%,
+        var(--backgroundColorA)
+    );
+    color: var(--successColor);
+}
+
+.dangerButton {
+    color: var(--forum-red);
+
+    &:hover:not(:disabled) {
+        border-color: var(--forum-red);
+        background: color-mix(
+            in srgb,
+            var(--forum-red) 8%,
+            var(--backgroundColorA)
+        );
+    }
+}
+
+.body {
+    min-width: 0;
+
+    /* On a phone, the header sits beside the avatar and the post's text and
+       actions use the card's full width under them both. */
+    @media (max-width: 719px) {
+        display: contents;
+
+        > :not(.header) {
+            grid-column: 1 / -1;
+        }
+
+        > .header {
+            align-self: center;
+            padding: 0;
+            margin-bottom: 0;
+        }
+    }
+}
+
+.header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 0;
+    margin-bottom: 6px;
+    font-size: 14px;
+}
+
+.replyTo {
+    margin-bottom: 6px;
+    font-size: 13px;
+    line-height: 1.4;
+
+    a {
+        color: var(--textColor6);
+
+        &:hover {
+            color: var(--colorPurpleToBrightPurple);
+        }
+    }
+}
+
+.spacer {
+    flex: 1;
+}
+
+.timestamp {
+    color: var(--textColor6);
+}
+
+.footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-top: 12px;
+}

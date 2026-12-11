@@ -1,0 +1,33 @@
+en:
+  forum:
+    categories:
+      names:
+        announcements: Announcements and behind the scenes
+        programming: Programming
+        support: Bugs, problems and questions
+        support_questions: Questions
+        support_translation: Translation
+        support_accessibility: Accessibility
+        support_content: "Exercises & Content"
+        support_account: Account
+        support_other: Other
+        building: Building Exercism
+        building_maintainer_admins: Maintainer admins
+        building_moderators: Moderators
+        off_topic: Off-topic
+        bootcamp: Bootcamp
+      descriptions:
+        announcements: News and updates from the Exercism team.
+        programming: Stuck on an exercise, discussing a solution, learning a language.
+        support: Something on Exercism is broken, or you have a question about using it.
+        support_questions: How to use Exercism, such as whether there is a dark mode.
+        support_translation: Translating Exercism, and problems with translations.
+        support_accessibility: Something is hard to see, read or use.
+        support_content: Mistakes in exercises, concepts and docs.
+        support_account: Logging in, settings and your profile.
+        support_other: Any other problem.
+        building: Tracks, exercises, tooling, translation and the website.
+        building_maintainer_admins: For Exercism's maintainer admins.
+        building_moderators: For Exercism's moderators.
+        off_topic: Everything else.
+        bootcamp: For the people who took part in the Exercism Bootcamp.

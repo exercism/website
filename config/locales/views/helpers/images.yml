@@ -5,10 +5,10 @@ en:
       profile_link_title: "Link to %{handle}'s profile"
       flair:
         alt: "%{title}'s flair"
-        insider: An Exercism Insider
-        lifetime_insider: A lifetime Insider
-        founder: Founder
-        staff: Staff
-        top_oss_contributor: Top OSS contributor
+        insider: Insider
+        lifetime_insider: Lifetime Insider
+        founder: Exercism founder
+        staff: Exercism staff
+        top_oss_contributor: Top Contributor
         moderator: Moderator
         supermentor: Supermentor

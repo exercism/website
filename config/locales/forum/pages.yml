@@ -1,0 +1,29 @@
+en:
+  forum:
+    # The forum's name, as the first breadcrumb
+    name: Forum
+    # The title of every forum page, after the page's own heading
+    title: "%{heading} | Exercism"
+    # A list or search filter for threads about no particular track
+    general_track: General
+    threads:
+      index:
+        meta_description: Ask questions, share what you're learning and talk with the Exercism community.
+        all_threads: All threads
+        # For example: "Threads about Ruby in Programming, on Exercism's
+        # community forum. Stuck on an exercise, ..."
+        track_description: "%{about} in %{categories}, on Exercism's community forum. %{category_description}"
+        about_exercise: Threads about the %{exercise} exercise on the %{track} track
+        about_track: Threads about %{track}
+        about_no_track: Threads about no particular track
+        # For example: "Threads about Deutsch (German), on Exercism's
+        # community forum. Questions and ideas about translating Exercism."
+        locale_description: "Threads about %{language}, on Exercism's community forum. %{category_description}"
+      new:
+        heading: New thread
+    posts:
+      new:
+        heading: Reply
+    search:
+      index:
+        heading: Search the forum

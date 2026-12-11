@@ -1,0 +1,109 @@
+.main {
+    padding-top: 24px;
+    padding-bottom: 64px;
+}
+
+/* The site leaves 200px above its footer. The forum has its own space there. */
+:global(body):has(.main) :global(#site-footer) {
+    margin-top: 0;
+}
+
+/* A row across the page with a line under it, like the breadcrumbs on track and exercise
+   pages. */
+.crumbs {
+    padding-block: 10px;
+    border-bottom: 1px solid var(--borderColor7);
+}
+
+/* The trail on the left, and the search box and Start new thread button on the right.
+   On a phone they go below the trail. */
+.crumbsRow {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+
+    @media (min-width: 720px) {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+        gap: 24px;
+    }
+}
+
+.actions {
+    @media (min-width: 720px) {
+        flex: 0 1 690px;
+        justify-content: flex-end;
+    }
+}
+
+/* The thread list has the forum's name in place of the trail, a little
+   larger than the trail's first link. */
+.name {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 18px;
+    font-weight: 600;
+    line-height: 1.5;
+    white-space: nowrap;
+    color: var(--textColor1);
+
+    svg {
+        width: 20px;
+        height: 20px;
+        color: var(--colorPurpleToBrightPurple);
+    }
+
+    /* Centred over Start new thread on a phone, and a size smaller. */
+    @media (max-width: 719px) {
+        align-self: center;
+        font-size: 17px;
+    }
+
+    &:hover {
+        color: var(--colorPurpleToBrightPurple);
+    }
+}
+
+/* A popup, in the style of the dialogs. They repeat the class to win over
+   react-hot-toast's own styles. */
+.toast.toast.toast {
+    gap: 4px;
+    max-width: min(520px, calc(100vw - 32px));
+    padding: 10px 14px;
+    border: 1px solid var(--borderColor7);
+    border-radius: 12px;
+    background: var(--backgroundColorA);
+    box-shadow: 0 12px 32px rgba(79, 72, 160, 0.18);
+    font-size: 15px;
+    font-weight: 500;
+    line-height: 1.4;
+    color: var(--textColor1);
+}
+
+/* A light tint and border of the icon's colour, so an error and a success
+   are told apart at a glance. */
+.toastError.toastError.toastError {
+    border-color: color-mix(in srgb, var(--forum-red) 35%, transparent);
+    background: color-mix(
+        in srgb,
+        var(--forum-red) 6%,
+        var(--backgroundColorA)
+    );
+}
+
+.toastSuccess.toastSuccess.toastSuccess {
+    border-color: color-mix(in srgb, var(--successColor) 35%, transparent);
+    background: color-mix(
+        in srgb,
+        var(--successColor) 6%,
+        var(--backgroundColorA)
+    );
+}
+
+/* In the middle of the screen, where it is seen. Repeated to win over the
+   library's own top. */
+.toaster.toaster {
+    top: calc(50% - 28px) !important;
+}

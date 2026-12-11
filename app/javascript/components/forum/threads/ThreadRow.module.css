@@ -1,0 +1,170 @@
+/* Section: Row */
+
+.item + .item {
+    border-top: 1px solid var(--borderColor7);
+}
+
+.row {
+    display: grid;
+    grid-template-columns: 1fr auto auto auto;
+    align-items: center;
+    gap: 4px 16px;
+    padding: 14px 16px;
+    transition: background-color 0.15s ease-out;
+
+    &:visited .title {
+        color: var(--textColor5);
+    }
+
+    &:hover,
+    &:focus-visible {
+        background: var(--backgroundColorF);
+        outline: none;
+
+        .title {
+            color: var(--colorPurpleToBrightPurple);
+        }
+    }
+
+    /* On a phone, only the title and tags. The counts and the last activity
+       are left out, so a row stays short. */
+    @media (max-width: 719px) {
+        display: block;
+
+        .stat,
+        .activity {
+            display: none;
+        }
+    }
+
+    @media (min-width: 720px) {
+        grid-template-columns: var(--thread-columns);
+        gap: 24px;
+        padding-inline: 24px;
+    }
+}
+
+/* Section: Title line */
+
+.main {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 0;
+}
+
+.titleLine {
+    line-height: 1.25;
+
+    > * + * {
+        margin-inline-start: 8px;
+    }
+}
+
+.title {
+    overflow-wrap: anywhere;
+    font-weight: 600;
+    font-size: 16px;
+    line-height: 1.25;
+    color: var(--textColor1);
+}
+
+.pin {
+    display: inline-flex;
+    vertical-align: -2px;
+    color: var(--colorPurpleToBrightPurple);
+
+    svg {
+        width: 16px;
+        height: 16px;
+    }
+}
+
+.locked {
+    display: inline-block;
+    vertical-align: 1px;
+    padding: 0 8px;
+    border-radius: 6px;
+    background: var(--backgroundColorD);
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 22px;
+    color: var(--textColor5);
+}
+
+/* Section: People */
+
+/* Overlapping avatars. On a narrower screen "Started by" takes
+   their place. */
+.people {
+    display: none;
+
+    @media (min-width: 1200px) {
+        display: flex;
+    }
+
+    > * + * {
+        margin-inline-start: -8px;
+    }
+}
+
+.avatar {
+    width: 28px;
+    height: 28px;
+    box-shadow: 0 0 0 2px var(--backgroundColorA);
+}
+
+/* Section: Category, track and author */
+
+.meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 8px;
+}
+
+.author {
+    font-size: 13px;
+    color: var(--textColor6);
+
+    /* A wide screen has the avatars, and a phone leaves it out. */
+    @media (max-width: 719px), (min-width: 1200px) {
+        display: none;
+    }
+}
+
+/* Section: Counts and activity */
+
+.stat {
+    font-size: 14px;
+    color: var(--textColor6);
+    font-variant-numeric: tabular-nums;
+
+    @media (min-width: 720px) {
+        text-align: center;
+
+        /* The column's heading says it. Screen readers still read it. */
+        .statLabel {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            overflow: hidden;
+            clip-path: inset(50%);
+        }
+    }
+}
+
+.statValue {
+    color: var(--textColor6);
+}
+
+.activity {
+    font-size: 14px;
+    color: var(--textColor6);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+
+    @media (min-width: 720px) {
+        text-align: center;
+    }
+}

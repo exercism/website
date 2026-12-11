@@ -1,4 +1,5 @@
 import React from 'react'
+import { useAppTranslation } from '@/i18n/useAppTranslation'
 import { PageHead, type PageMeta } from '@/inertia/PageHead'
 import { ModerationLayout } from '@/components/moderation/ModerationLayout'
 import { PostCard } from '@/components/moderation/PostCard'
@@ -8,22 +9,15 @@ import type { PostToCheck } from '@/components/moderation/types'
 type Props = { posts: PostToCheck[]; meta: PageMeta }
 
 export default function Index({ posts, meta }: Props): JSX.Element {
+  const { t } = useAppTranslation('pages/Moderation/ReviewPosts/Index.tsx')
+
   return (
     <>
       <PageHead meta={meta} />
-      <h1>Posts to check</h1>
-      <p className="intro">
-        These posts were flagged by our classifier or reported. Approve a post
-        if it&apos;s fine. It stays visible and its reports are dismissed.
-        Reject it if it breaks the rules, and only staff will see it.
-      </p>
+      <h1>{t('heading')}</h1>
+      <p className="intro">{t('intro')}</p>
 
-      <Queue
-        items={posts}
-        itemKey={(post) => post.id}
-        noun="post"
-        emptyText="No posts need checking."
-      >
+      <Queue items={posts} itemKey={(post) => post.id} noun="post">
         {(post) => <PostCard post={post} />}
       </Queue>
     </>

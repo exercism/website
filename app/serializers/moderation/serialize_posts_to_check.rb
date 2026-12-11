@@ -5,10 +5,27 @@ class Moderation::SerializePostsToCheck
   initialize_with :items
 
   def call
+    preload_contexts!
     items.group_by(&:subject).map { |record, record_items| serialize_post(record, record_items) }
   end
 
   private
+  # Each kind of post reads its context and link from the records around it.
+  # An item loads its subject and its record as separate objects, so both get them.
+  SUBJECT_PRELOADS = {
+    "Forum::Post" => :thread,
+    "Mentor::DiscussionPost" => [:author, { discussion: %i[mentor student exercise track] }],
+    "Mentor::Request" => %i[track exercise],
+    "Solution::Comment" => { solution: %i[user exercise track] }
+  }.freeze
+  private_constant :SUBJECT_PRELOADS
+
+  def preload_contexts!
+    items.flat_map { |item| [item.subject, item.record] }.compact.group_by(&:class).each do |klass, records|
+      ActiveRecord::Associations::Preloader.new(records:, associations: SUBJECT_PRELOADS.fetch(klass.name, [])).()
+    end
+  end
+
   def serialize_post(record, record_items)
     item = record_items.first
     {
@@ -18,6 +35,7 @@ class Moderation::SerializePostsToCheck
       posted_at: record.created_at.iso8601,
       content: item.content_snapshot,
       flagged_at: item.created_at.iso8601,
+      reject_consequence: record.moderation_reject_consequence,
       author: {
         handle: item.user.handle,
         avatar_url: item.user.avatar_url,

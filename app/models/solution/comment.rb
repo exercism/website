@@ -1,7 +1,7 @@
 class Solution::Comment < ApplicationRecord
   include Moderatable
 
-  self.moderation_label = "Solution comment"
+  self.moderation_label_key = :solution_comment
   self.moderation_type = :solution_comment
 
   belongs_to :solution, counter_cache: :num_comments
@@ -20,6 +20,7 @@ class Solution::Comment < ApplicationRecord
   def moderation_thread_title = "#{solution.user.handle}'s solution to #{solution.track.title}: #{solution.exercise.title}"
 
   def moderation_context
-    "Comment on #{solution.user.handle}'s solution to #{solution.track.title}: #{solution.exercise.title}"
+    I18n.t("moderation.contexts.solution_comment", owner: solution.user.handle, track: solution.track.title,
+      exercise: solution.exercise.title)
   end
 end

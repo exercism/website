@@ -1,6 +1,6 @@
 class Exercise::Representation < ApplicationRecord
   serialize :mapping, coder: JSON
-  has_markdown_field :feedback
+  has_markdown_field :feedback, autolink: true
 
   belongs_to :exercise
   belongs_to :oldest_solution, class_name: "Solution", optional: true

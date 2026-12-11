@@ -1,25 +1,28 @@
-# Create system user
-User.find_by_id(User::SYSTEM_USER_ID) || User.create!(
+# Create system user. Its details are set again if it already exists.
+(User.find_by_id(User::SYSTEM_USER_ID) || User.create!(
   id: User::SYSTEM_USER_ID,
-  handle: 'exercism-bot',
+  handle: 'exercism-agent',
   email: "#{SecureRandom.uuid}@exercism.org",
-  name: 'Exercism Bot',
+  name: 'Exercism Agent',
   password: SecureRandom.uuid
-).tap do |u|
+)).tap do |u|
   u.update(
-    github_username: 'exercism-bot',
-    bio: "I am the Exercism Bot"
+    github_username: 'exercism-agent',
+    bio: "I am the public face of Exercism's autonomous agents.",
+    roles: %i[moderator]
   )
+  u.confirm
+  u.update!(accepted_privacy_policy_at: Time.current, accepted_terms_at: Time.current)
 end
 
 # Create ghost user
-User.find_by_id(User::GHOST_USER_ID) || User.create!(
+(User.find_by_id(User::GHOST_USER_ID) || User.create!(
   id: User::GHOST_USER_ID,
   handle: 'exercism-ghost',
   email: "#{SecureRandom.uuid}@exercism.org",
   name: 'Exercism Ghost',
   password: SecureRandom.uuid
-).tap do |u|
+)).tap do |u|
   u.update(
     github_username: 'exercism-ghost',
     bio: "I am the Ghost of old users who have left"
@@ -570,3 +573,7 @@ unless Doorkeeper::Application.exists?(name: "Jiki")
     confidential: true
   )
 end
+
+# Production keeps the forum and messages closed until they launch. Locally
+# they are open, so they can be worked on.
+Site::Settings.instance.update!(forum_enabled: true, messages_enabled: true)

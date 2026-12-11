@@ -21,6 +21,11 @@ class InertiaSsrTest < ActionController::TestCase
     without_site_chrome
   end
 
+  class StyledPage < Inertia::Page
+    component "Forum/Threads/Index"
+    access :public
+  end
+
   class UndeclaredAccessPage < Inertia::Page
     component "About/Show"
   end
@@ -30,6 +35,7 @@ class InertiaSsrTest < ActionController::TestCase
 
     def show = render(inertia_page: Page.new)
     def full_window = render(inertia_page: FullWindowPage.new)
+    def styled = render(inertia_page: StyledPage.new)
     def undeclared_access = render(inertia_page: UndeclaredAccessPage.new)
   end
 
@@ -40,6 +46,7 @@ class InertiaSsrTest < ActionController::TestCase
       routes.draw do
         get "show", to: "inertia_ssr_test/test#show"
         get "full_window", to: "inertia_ssr_test/test#full_window"
+        get "styled", to: "inertia_ssr_test/test#styled"
         get "undeclared_access", to: "inertia_ssr_test/test#undeclared_access"
       end
     end
@@ -92,6 +99,23 @@ class InertiaSsrTest < ActionController::TestCase
     assert_response :ok
     assert_select "#site-header", count: 0
     assert_select "#site-footer", count: 0
+  end
+
+  test "the head loads the page's own CSS and JavaScript with the entrypoint" do
+    stub_ssr_server
+    entries = ViteRuby.instance.manifest.resolve_entries("~/pages/Forum/Threads/Index.tsx")
+
+    get :styled
+
+    # The page's CSS modules, so the page rendered on the server first paints
+    # with its styles
+    assert_operator entries[:stylesheets].size, :>, 0
+    entries[:stylesheets].each do |path|
+      assert_select "head link[rel=stylesheet][href=?]", path
+    end
+    entries[:scripts].each do |path|
+      assert_select "head link[rel=modulepreload][href=?]", path
+    end
   end
 
   test "a page that doesn't declare its access doesn't render" do

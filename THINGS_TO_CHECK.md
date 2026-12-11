@@ -560,3 +560,10 @@ The forum's PRs are merged into this branch. Each one adds what needs checking b
 - Run `bin/rails forum:rerender_posts` and `bin/rails messages:rerender` so existing posts and messages show Exercism titles.
   Nothing fetches other sites' titles for existing posts and messages.
 - If a track, exercise or thread is renamed, posts keep the old title until they are rendered again.
+
+## Pages paint with their styles on the first load
+
+- With Chrome's network throttled to "3G", load a conversation (`/messages/<id>`, `app/javascript/pages/Conversations/Show.tsx`), the messages list (`/messages`, `pages/Conversations/Index.tsx`), the forum (`/forum`, `pages/Forum/Threads/Index.tsx`) and a forum thread (`pages/Forum/Threads/Show.tsx`).
+- The first paint should be the styled page, with no huge black icon and no blank content area before it.
+- The page's own CSS and JavaScript now load from tags in the head (`inertia_page_asset_tags` in `app/helpers/inertia_helper.rb`, used by `app/views/layouts/inertia.html.haml`).
+- This only shows on a production build, because the Vite dev server adds each page's CSS from JavaScript.

@@ -16,14 +16,14 @@
 
 /* On a phone the categories are a dropdown, in place of the cards. */
 .phoneSelect {
-    /* The same size as the search box's text above it. Repeated to win over
-       the compact dropdown's size. */
+    /* The same size as the tabs under it. Repeated to win over the compact
+       dropdown's size. */
     &.phoneSelect :global(.c-single-select) > button {
-        font-size: 16px;
+        font-size: 15px;
     }
 
     /* An area's two lines: the bar grows to hold them with room around,
-       and the area's name is a step up from its category's, not a leap. */
+       and the area's name is the size of the other dropdowns' text. */
     &.phoneSelect
         :global(.c-single-select)
         > button:has(:global(.track-title) > span) {
@@ -75,7 +75,7 @@
     /* The same size as the categories dropdown above. Repeated to win over
        the compact dropdown's size. */
     &.outside :global(.c-single-select) > button {
-        font-size: 16px;
+        font-size: 15px;
     }
 
     /* The track's icon is as wide as the category's tile above, and its name

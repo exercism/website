@@ -18,8 +18,7 @@
             flex: 1 1 0;
             justify-content: center;
             padding-inline: 8px;
-            /* Near the size and weight of the dropdowns and search box around
-               them. */
+            /* The same size as the dropdowns above, and near their weight. */
             font-size: 15px;
             font-weight: 500;
         }

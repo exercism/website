@@ -1,20 +1,20 @@
 en:
   notifications_mailer:
     forum_thread:
-      title: "New thread"
+      title: "New thread in a category you're watching."
       subject: "%{author_handle} started a new thread titled “%{thread_title}” in %{category_name}"
-      intro: "%{author_handle} started a new thread titled “%{thread_title}” in %{category_name}"
+      intro: "@%{author_handle} started a new thread titled “%{thread_title}” in the “%{category_name}” category."
       why: "You're getting this email because you watch “%{category_name}” on the forum. We email you once about each new thread in it."
     forum_post:
-      title: "New post"
+      title: "There's a new post in a thread you're following."
       subject: "New post in “%{thread_title}”"
-      intro: "%{author_handle} posted in “%{thread_title}”"
+      intro: "@%{author_handle} posted in the “%{thread_title}” thread."
       why: "You're getting this email because you watch this thread."
       batching: "If more people reply, we'll wait until you've read the thread before we email you about it again."
     forum_mention:
-      title: "You were mentioned"
+      title: "You were mentioned on the forum."
       subject: "%{author_handle} mentioned you in “%{thread_title}”"
-      intro: "%{author_handle} mentioned you in “%{thread_title}”"
+      intro: "@%{author_handle} mentioned you in the “%{thread_title}” thread."
       why: "You're getting this email because %{author_handle} mentioned you on the forum."
     forum_email:
       view_thread: "View thread"

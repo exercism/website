@@ -1,10 +1,12 @@
-= intro
+= title.html_safe
 \
-= excerpt
+= intro.html_safe
 \
-#{t('.view_thread')}: #{view_url}
+= excerpt.html_safe
+\
+= "#{t('.view_thread')}: #{view_url}".html_safe
 - if unwatch_url
-  #{t('.unwatch')}: #{unwatch_url}
+  = "#{t('.unwatch')}: #{unwatch_url}".html_safe
 \
 - why.each do |line|
-  = line
+  = line.html_safe

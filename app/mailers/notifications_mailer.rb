@@ -374,15 +374,16 @@ class NotificationsMailer < ApplicationMailer
     post = notification.post
     thread = post.thread
     @i18n_params = notification.i18n_params
+    @title = t(".title")
     # What the _forum_email partial shows.
     @forum_email = {
+      title: @title,
       intro: t(".intro", **@i18n_params),
       excerpt: CGI.unescapeHTML(ActionController::Base.helpers.strip_tags(post.content_html)).squish.truncate(400),
       view_url: notification.url,
       unwatch_url: unwatch_token && forum_thread_url(thread.slug, thread, unwatch: unwatch_token)
     }
 
-    @title = t(".title")
     @unsubscribe_key = notification.email_communication_preferences_key.to_sym
     transactional_mail(@user, t(".subject", **@i18n_params))
   end

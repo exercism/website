@@ -21,6 +21,7 @@ class UploadedImage < ApplicationRecord
 
   scope :abandoned, -> { where(unreferenced_at: ...ABANDONED_AFTER.ago).where.missing(:references) }
 
+  before_validation :shorten_filename
   validate :file_must_be_an_allowed_image
 
   def url = Exercism::Routes.rails_storage_proxy_url(file)
@@ -59,6 +60,26 @@ class UploadedImage < ApplicationRecord
   private_constant :PROXY_URL_PATH
 
   private
+  # active_storage_blobs.filename holds 255 characters, and some diagram tools
+  # name an image after its encoded source, such as "pako:eNqNVltvmzAU...png"
+  # at 900 characters.
+  def shorten_filename
+    blob = file.blob if file.attached?
+    return unless blob&.new_record? && blob.filename.to_s.length > MAX_FILENAME_LENGTH
+
+    blob.filename = shortened(blob.filename)
+  end
+
+  def shortened(filename)
+    extension = filename.extension_with_delimiter
+    extension = "" if extension.length > MAX_EXTENSION_LENGTH
+    filename.base.first(MAX_FILENAME_LENGTH - extension.length) + extension
+  end
+
+  MAX_FILENAME_LENGTH = 255
+  MAX_EXTENSION_LENGTH = 10
+  private_constant :MAX_FILENAME_LENGTH, :MAX_EXTENSION_LENGTH
+
   def file_must_be_an_allowed_image
     return errors.add(:file, :not_attached) unless file.attached?
 

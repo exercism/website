@@ -216,6 +216,21 @@ class Conversation::DiscourseImport::RunTest < ActiveSupport::TestCase
     assert_equal 1, stats[:uploads_imported]
   end
 
+  # The conversation is imported in a transaction, and Active Storage uploads
+  # the file when that transaction commits, so the file must still be open
+  # then.
+  test "stores the file of each image it copies" do
+    insert_discourse_upload!(id: 7, filename: "screenshot.png", digest: DISCOURSE_UPLOAD_SHA1, extension: "png")
+    insert_discourse_message_topic!(id: 10, user_ids: [1, 2], raw: "![screenshot|690x388](#{DISCOURSE_UPLOAD_SHORT_URL})")
+
+    stats = run!
+
+    assert_empty stats[:failures]
+    file = UploadedImage.sole.file
+    assert file.service.exist?(file.key)
+    assert_equal File.binread("#{DISCOURSE_UPLOADS}/default/original/1X/#{DISCOURSE_UPLOAD_SHA1}.png"), file.download
+  end
+
   test "an upload that can't come across stays as its name" do
     insert_discourse_upload!(id: 8, filename: "notes.pdf", digest: "a" * 40, extension: "pdf")
     insert_discourse_message_topic!(id: 10, user_ids: [1, 2],

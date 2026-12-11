@@ -2,6 +2,6 @@
 export default {
   resolvedBy: 'Resolved by <strong>{{handle}}</strong>',
   resolved: 'Resolved',
-  markedAsResolvedBy: 'Resolution marked by {{handle}}',
+  markedAsResolvedBy: 'Resolved by {{handle}}',
   goToTheResolution: 'Go to the resolution',
 }

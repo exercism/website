@@ -87,12 +87,6 @@
     color: var(--textColor1);
 }
 
-/* The category is in the normal text colour. An area or a track after
-   them is purple. */
-.breadcrumbs li:nth-child(2) .link:not(:hover) {
-    color: var(--textColor5);
-}
-
 /* Section: Label and back arrow */
 
 .label {

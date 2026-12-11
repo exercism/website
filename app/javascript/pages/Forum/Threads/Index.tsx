@@ -15,6 +15,7 @@ import type {
   ForumTrack,
   ThreadsIndexProps,
 } from '@/components/forum/types'
+import { useRefreshOnReturn } from '@/hooks/forum/use-refresh-on-return'
 import { useSignedOutChoice } from '@/hooks/forum/use-signed-out-choice'
 import { useViewer } from '@/hooks/forum/use-viewer'
 import { THREAD_LIST_PROPS } from '@/utils/forum/partial-reloads'
@@ -43,6 +44,8 @@ export default function Index({
 }: ThreadsIndexProps) {
   const { t } = useAppTranslation('pages/Forum/Threads/Index.tsx')
   const viewer = useViewer()
+  // Back from a thread shows what was read there.
+  useRefreshOnReturn(['threads', 'thread_states', 'counts', 'tab_counts'])
   const current = {
     category,
     track,

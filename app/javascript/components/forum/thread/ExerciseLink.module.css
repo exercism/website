@@ -1,7 +1,7 @@
-/* The exercise, as one big link. It has a slight tint of the light blue circle
-   in exercise icons, which is a little stronger on hover. */
+/* The exercise, as one big link. It has a slight tint of the forum's purple,
+   which is a little stronger on hover, when its border turns purple. */
 .exercise {
-    --tone: #009fd9;
+    --tone: var(--colorPurpleToBrightPurple);
 
     display: flex;
     align-items: center;
@@ -10,14 +10,13 @@
     border: 1px solid var(--borderColor7);
     border-radius: 10px;
     background: color-mix(in srgb, var(--tone) 5%, var(--backgroundColorA));
-    transition: border-color 0.15s ease-out, background-color 0.15s ease-out,
-        box-shadow 0.15s ease-out;
+    transition: border-color 0.15s ease-out, background-color 0.15s ease-out;
 
+    /* As the forum's buttons do, the border turns purple, with no shadow. */
     &:hover,
     &:focus-visible {
-        border-color: var(--borderColor6);
+        border-color: var(--colorPurpleToBrightPurple);
         background: color-mix(in srgb, var(--tone) 8%, var(--backgroundColorA));
-        box-shadow: 0 2px 8px rgba(var(--shadowColorMain), 0.18);
         outline: none;
     }
 }
@@ -36,9 +35,9 @@
 .exerciseTitle {
     display: block;
     font-size: 16px;
-    font-weight: 700;
+    font-weight: 600;
     line-height: 1.4;
-    color: var(--textColor1);
+    color: var(--textColor2);
 }
 
 .exerciseTrack {

@@ -201,7 +201,7 @@ describe('Original post of a resolved thread', () => {
     render(<Post post={original} thread={solved({})} viewerState={null} />)
 
     expect(screen.getByText('kenji').closest('a')).toBeNull()
-    expect(screen.getByText('Resolved by erikschierboom')).toBeInTheDocument()
+    expect(screen.getByText('Jump to post')).toBeInTheDocument()
     expect(
       screen.getByRole('link', { name: 'Go to the resolution' })
     ).toHaveAttribute('href', '/forum/t/welcome/71/3')

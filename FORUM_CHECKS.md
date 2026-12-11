@@ -225,7 +225,7 @@ Don't run the seeds against the import database, because the forum seed deletes 
     State: `bin/forum-check-state <you> member`.
     Open `/forum/t/check-resolved-by-its-author/900010`, which is your thread.
     alice's reply has a green border and "Marked as the resolution".
-    Under the opening post, the resolution box says "Resolved by alice", a second "Resolved by" for you and starts with "Use tally on the words", with no code and no spoiler text.
+    Under the opening post, the resolution box says "Resolved by alice", "Jump to post" on the right, and starts with "Use tally on the words", with no code and no spoiler text.
     Its arrow goes to the resolution.
     As the author you can unmark it, and the thread shows as unresolved without a reload.
     Reseed afterwards.

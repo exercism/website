@@ -39,12 +39,7 @@ class Forum::Post::RenderMentions
     handles = candidates.flat_map { |node| node.content.scan(MENTION) }.flatten.map(&:downcase).uniq
     return {} if handles.empty?
 
-    # users.handle is a citext column, which compares without case.
-    User.where(handle: handles).
-      where.not(moderation_status: :disabled).
-      where.not(id: User::GHOST_USER_ID).
-      includes(:profile).
-      index_by { |user| user.handle.downcase }
+    Forum::Post::RetrieveMentionableUsers.(handles).includes(:profile).index_by { |user| user.handle.downcase }
   end
 
   memoize

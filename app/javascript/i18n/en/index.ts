@@ -118,6 +118,7 @@ import componentsForumThreadThreadNumbersTsx from './components-forum-thread-Thr
 import componentsForumThreadThreadTimelineTsx from './components-forum-thread-ThreadTimeline.tsx'
 import componentsForumThreadThreadViewTsx from './components-forum-thread-ThreadView.tsx'
 import componentsForumThreadThreadWatchToggleTsx from './components-forum-thread-ThreadWatchToggle.tsx'
+import componentsForumThreadUnwatchModalTsx from './components-forum-thread-UnwatchModal.tsx'
 import componentsForumThreadsCategoryCardTsx from './components-forum-threads-CategoryCard.tsx'
 import componentsForumThreadsCategoryCardsTsx from './components-forum-threads-CategoryCards.tsx'
 import componentsForumThreadsCategoryWatchToggleTsx from './components-forum-threads-CategoryWatchToggle.tsx'
@@ -509,6 +510,8 @@ export default {
   'components/forum/thread/ThreadView.tsx': componentsForumThreadThreadViewTsx,
   'components/forum/thread/ThreadWatchToggle.tsx':
     componentsForumThreadThreadWatchToggleTsx,
+  'components/forum/thread/UnwatchModal.tsx':
+    componentsForumThreadUnwatchModalTsx,
   'components/forum/threads/CategoryCard.tsx':
     componentsForumThreadsCategoryCardTsx,
   'components/forum/threads/CategoryCards.tsx':

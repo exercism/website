@@ -349,6 +349,22 @@ export async function fetchTracks(): Promise<ForumTrack[]> {
   return tracks
 }
 
+// The modal that a forum email's Unwatch link opens uses these. The person may
+// not be signed in, so the token from the email says who they are.
+export async function unwatchThreadWithToken(
+  threadId: number,
+  token: string
+): Promise<WatchResult> {
+  return write<WatchResult>('PATCH', `/threads/${threadId}/unwatch`, { token })
+}
+
+export async function unwatchCategoryWithToken(
+  categoryId: string,
+  token: string
+): Promise<void> {
+  await write('PATCH', `/categories/${categoryId}/unwatch`, { token })
+}
+
 // The exercises that the composer and the moderator's dropdown offer.
 export async function fetchTrackExercises(
   trackSlug: string

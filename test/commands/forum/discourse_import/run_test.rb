@@ -716,24 +716,34 @@ class Forum::DiscourseImport::RunTest < ActiveSupport::TestCase
     clear_enqueued_jobs
 
     emails_before = ActionMailer::Base.deliveries.size
-    run!(reputation_scores_path: scores.path)
-    # A second run removes the thread whose topic is gone.
-    ActiveRecord::Base.connection.execute("DELETE FROM #{DISCOURSE_SCHEMA}.posts WHERE topic_id = 2")
-    ActiveRecord::Base.connection.execute("DELETE FROM #{DISCOURSE_SCHEMA}.topics WHERE id = 2")
-    run!(force: true, reputation_scores_path: scores.path)
-    perform_enqueued_jobs_until_empty
+    emails = []
+    record_email = ->(*, payload) { emails << [payload[:mailer], payload[:action].to_s] }
+    ActiveSupport::Notifications.subscribed(record_email, "process.action_mailer") do
+      run!(reputation_scores_path: scores.path)
+      # A second run removes the thread whose topic is gone.
+      ActiveRecord::Base.connection.execute("DELETE FROM #{DISCOURSE_SCHEMA}.posts WHERE topic_id = 2")
+      ActiveRecord::Base.connection.execute("DELETE FROM #{DISCOURSE_SCHEMA}.topics WHERE id = 2")
+      run!(force: true, reputation_scores_path: scores.path)
+      perform_enqueued_jobs_until_empty
+    end
 
     refute Forum::Thread.exists?(2)
     assert_equal 2, User::ReputationToken.count
-    assert_only_badge_notifications_and_emails(emails_before)
+    assert_only_badge_notifications_and_emails(emails, ActionMailer::Base.deliveries.size - emails_before)
   ensure
     scores&.unlink
   end
 
-  def assert_only_badge_notifications_and_emails(emails_before)
+  # emails holds the mailer and method of each email built, as [mailer, method].
+  def assert_only_badge_notifications_and_emails(emails, delivered_count)
     badge_types = %w[User::Notifications::AcquiredBadgeNotification User::Notifications::AddedToContributorsPageNotification]
     assert_empty User::Notification.where.not(type: badge_types)
-    assert_operator ActionMailer::Base.deliveries.size - emails_before, :<=, User::Notification.count
+
+    badge_emails = [%w[NotificationsMailer acquired_badge], %w[NotificationsMailer added_to_contributors_page]]
+    assert_equal emails.size, delivered_count
+    assert_empty emails - badge_emails
+    refute_includes emails.map(&:last), "conversation_message"
+    assert_empty emails.map(&:last).grep(/forum/)
   end
 
   test "gives no token twice when it runs again" do

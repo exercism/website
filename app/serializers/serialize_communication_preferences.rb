@@ -6,6 +6,9 @@ class SerializeCommunicationPreferences
   def call
     {
       mentoring: serialize(User::CommunicationPreferences.mentoring_keys),
+      # Before the forum opens (see Forum.available_to?), its emails go only to
+      # admins, so nobody else sees its section.
+      forum: ::Forum.available_to?(preferences.user) ? serialize(User::CommunicationPreferences.forum_keys) : [],
       product: serialize(User::CommunicationPreferences.product_keys)
     }
   end

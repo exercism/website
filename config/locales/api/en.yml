@@ -37,6 +37,7 @@ en:
       conversation_message_not_found: "This message could not be found"
       conversation_message_not_own: "You can only change your own messages."
       conversation_preview_too_long: "This message is too long to preview."
+      forum_unwatch_token_invalid: "This unwatch link isn't valid."
       not_supermentor: "You do not have supermentor permissions"
       not_automator: "You do not have automator permissions for this track"
       not_maintainer: "You do not have maintainer permissions"

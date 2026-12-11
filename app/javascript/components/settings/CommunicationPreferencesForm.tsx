@@ -14,6 +14,13 @@ type Links = {
 
 const DEFAULT_ERROR = new Error('Unable to change preferences')
 
+// The sections of the form, in order.
+const GROUPS: (keyof CommunicationPreferences)[] = [
+  'mentoring',
+  'forum',
+  'product',
+]
+
 export default function CommunicationPreferencesForm({
   defaultPreferences,
   links,
@@ -24,15 +31,19 @@ export default function CommunicationPreferencesForm({
   const { t } = useAppTranslation(
     'components/settings/CommunicationPreferencesForm.tsx'
   )
+  const titles: Record<keyof CommunicationPreferences, string> = {
+    mentoring: t('mentoring.title'),
+    forum: t('forum.title'),
+    product: t('product.title'),
+  }
   const [preferences, setPreferences] = useState(defaultPreferences)
   const { mutation, status, error } = useSettingsMutation({
     endpoint: links.update,
     method: 'PATCH',
     body: {
-      communication_preferences: [
-        ...preferences.mentoring,
-        ...preferences.product,
-      ].reduce<Record<string, boolean>>((data, p) => {
+      communication_preferences: GROUPS.flatMap(
+        (group) => preferences[group]
+      ).reduce<Record<string, boolean>>((data, p) => {
         data[p.key] = p.value
 
         return data
@@ -67,37 +78,25 @@ export default function CommunicationPreferencesForm({
 
   return (
     <form data-turbo="false" onSubmit={handleSubmit}>
-      <h2>{t('mentoring.title')}</h2>
-      {preferences.mentoring.map((p) => (
-        <label className="c-checkbox-wrapper" key={p.key}>
-          <input
-            type="checkbox"
-            checked={p.value}
-            onChange={handlePreferenceChange(p, 'mentoring')}
-          />
-          <div className="row">
-            <div className="c-checkbox">
-              <GraphicalIcon icon="checkmark" />
-            </div>
-            {p.label}
-          </div>
-        </label>
-      ))}
-      <h2>{t('product.title')}</h2>
-      {preferences.product.map((p) => (
-        <label className="c-checkbox-wrapper" key={p.key}>
-          <input
-            type="checkbox"
-            checked={p.value}
-            onChange={handlePreferenceChange(p, 'product')}
-          />
-          <div className="row">
-            <div className="c-checkbox">
-              <GraphicalIcon icon="checkmark" />
-            </div>
-            {p.label}
-          </div>
-        </label>
+      {GROUPS.filter((group) => preferences[group].length > 0).map((group) => (
+        <React.Fragment key={group}>
+          <h2>{titles[group]}</h2>
+          {preferences[group].map((p) => (
+            <label className="c-checkbox-wrapper" key={p.key}>
+              <input
+                type="checkbox"
+                checked={p.value}
+                onChange={handlePreferenceChange(p, group)}
+              />
+              <div className="row">
+                <div className="c-checkbox">
+                  <GraphicalIcon icon="checkmark" />
+                </div>
+                {p.label}
+              </div>
+            </label>
+          ))}
+        </React.Fragment>
       ))}
       <div className="form-footer">
         <FormButton status={status} className="btn-primary btn-m">

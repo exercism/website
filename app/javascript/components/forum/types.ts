@@ -380,6 +380,8 @@ export interface ThreadsShowProps extends ForumPageProps {
   moderation: { categories: ForumCategory[]; postsToCheck: number[] } | null
   // Set for /forum/t/<slug>/<id>/<post number>.
   postNumber: number | null
+  // Set when the URL has a forum email's ?unwatch= token.
+  unwatch: ThreadUnwatch | null
   // Only sent to a partial reload that asks for it.
   replyDraft?: ForumDraft | null
 }
@@ -396,3 +398,15 @@ export interface PostsNewProps extends ForumPageProps {
   replyTo: ReplyTo | null
   draft: ForumDraft | null
 }
+
+// The category is set if the email was about a new thread in a category the
+// person watches. isViewer says whether the signed-in user is the person the email
+// went to.
+export type ThreadUnwatch =
+  | { isValid: false }
+  | {
+      isValid: true
+      token: string
+      category: { id: string; name: string } | null
+      isViewer: boolean
+    }

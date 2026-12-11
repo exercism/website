@@ -16,11 +16,11 @@ export default ({
         return
       }
 
-      setValue(value + 1)
+      setValue((value) => value + 1)
     })
 
     return () => connection.disconnect()
-  }, [value])
+  }, [metricType])
 
   return <>{value.toLocaleString()}</>
 }

@@ -1,7 +1,10 @@
 import React from 'react'
-import { render, screen } from '@testing-library/react'
+import { act, render, screen } from '@testing-library/react'
 import '@testing-library/jest-dom/extend-expect'
-import { IterationSummary } from '../../../../app/javascript/components/track/IterationSummary'
+import IterationSummaryWithWebsockets, {
+  IterationSummary,
+} from '../../../../app/javascript/components/track/IterationSummary'
+import consumer from '../../../../app/javascript/utils/action-cable-consumer'
 import { createIteration } from '../../factories/IterationFactory'
 import {
   SubmissionMethod,
@@ -102,4 +105,27 @@ test('renders out of date notice', async () => {
   )
 
   expect(screen.getByText('Outdated')).toBeInTheDocument()
+})
+
+test('keeps one subscription while the iteration updates', () => {
+  const create = jest
+    .spyOn(consumer.subscriptions, 'create')
+    .mockReturnValue({ unsubscribe: jest.fn() } as never)
+  const iteration = createIteration({ idx: 2 })
+  render(
+    <IterationSummaryWithWebsockets
+      iteration={iteration}
+      showSubmissionMethod={false}
+      showFeedbackIndicator={false}
+      showTestsStatusAsButton={false}
+    />
+  )
+  const { received } = create.mock.calls[0][1] as {
+    received: (data: unknown) => void
+  }
+
+  act(() => received({ iteration: { ...iteration, isPublished: true } }))
+
+  expect(screen.getByText('Published')).toBeInTheDocument()
+  expect(create).toHaveBeenCalledTimes(1)
 })

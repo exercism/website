@@ -21,7 +21,12 @@ class ForumNotificationsMailerTest < ActionMailer::TestCase
     assert_includes html, "You&#39;re getting this email because you watch this thread."
     assert_includes html, "we&#39;ll wait until you&#39;ve read the thread"
     assert_includes html, "key=email_on_forum_post_notification"
-    assert_includes email.text_part.body.to_s, "Unwatch: http"
+    text = email.text_part.body.to_s
+    assert_includes text, "There's a new post in a thread you're following."
+    assert_includes text, "@alice posted in the “Loops in Ruby?” thread."
+    assert_includes text, "Unwatch: http"
+    assert_includes text, "Try each & see"
+    assert_includes text, "You're getting this email because you watch this thread."
 
     read = Forum::UnwatchToken.read(unwatch_token(html))
     assert_equal [user, thread, nil], [read.user, read.thread, read.category]

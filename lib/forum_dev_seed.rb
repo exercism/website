@@ -69,7 +69,8 @@ class ForumDevSeed
     forum_image_ids = forum_image_references.pluck(:uploaded_image_id)
     forum_image_references.delete_all
     Forum::Thread.update_all(resolution_post_id: nil, resolution_marked_by_id: nil)
-    [Forum::ThreadAnonymousView, Forum::ThreadReading, Forum::ThreadWatch, Forum::CategoryWatch, Forum::Like, Forum::PostRevision, Forum::Draft].each(&:delete_all)
+    [Forum::ThreadReputationCheck, Forum::ThreadAnonymousView, Forum::ThreadReading, Forum::ThreadWatch, Forum::CategoryWatch,
+     Forum::Like, Forum::PostRevision, Forum::Draft].each(&:delete_all)
     Forum::Post.update_all(reply_to_post_id: nil)
     Forum::Post.delete_all
     Forum::Thread.delete_all

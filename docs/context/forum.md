@@ -363,6 +363,11 @@ So each reader gets the posts they are allowed to see, as on a page load.
 - **Names.** A live prop's name is in camelCase in the page object. The browser looks for the name among the page's props, which are in camelCase, and never reloads one that it doesn't find.
 - **Back.** Inertia doesn't refresh live props when Back restores a page.
 
+The thread lists do the same with `threads`, `threadStates`, `counts` and `tabCounts`.
+
+- **What a list listens to.** Each category has a stream (`Forum::Category#live_stream`). A list listens to the categories it covers that the viewer can see. `Forum::Thread::NotifyReaders` sends to the thread's category as well as to the thread, and to both categories when a thread moves between them. Likes, edits and reports don't show in a list, so they pass `lists: false`. A category's list hears nothing from other categories, so its cards' counts for them change only with its own.
+- **Rows never move by themselves.** If the same threads come back in the same order, the rows show their new details. If the threads or their order have changed, the rows stay where they are and still show their new details and unread marks, and a bar at the bottom of the screen says "2 new or updated threads" (`threads/ThreadListChangedBar.tsx`). Its Show button shows the new list. If threads only left the list or changed places, the bar says "The list has changed". `hooks/forum/use-held-threads.ts` holds the rows. A list that the reader asks for, such as another page or the same tab again, shows at once.
+
 Messages has its own channel (see "Private messages").
 
 ## Who can see and do what
@@ -503,7 +508,7 @@ Because the HTML is cached, `ThreadViewBeacon` tells the server when someone vie
 
 ## Props and the API
 
-A partial reload (`router.reload({ only })`) names props as the page object gives them, in snake_case (`new_thread`, `reply_draft`, `thread_states`), apart from live props, which are in camelCase (see "Live updates"). The server picks the props first and camelCases their keys after. `utils/forum/partial-reloads.ts` holds the lists that pages reuse.
+A partial reload (`router.reload({ only })`) names props as the page object gives them, in snake_case (`new_thread`, `reply_draft`, `selected_track`), apart from live props, which are in camelCase (see "Live updates"). The server picks the props first and camelCases their keys after. `utils/forum/partial-reloads.ts` holds the lists that pages reuse.
 
 `utils/forum/api.ts` sends snake_case bodies and returns camelCase results. `sendRequest` camelCases the response with `humps`, and Inertia's prop transformer (`config/initializers/inertia_rails.rb`) spells keys the same way (`contentHtml`), so a post has the same keys whether it came from a page or from the API.
 

@@ -14,7 +14,7 @@ jest.mock('@inertiajs/react', () => ({
   },
 }))
 
-const only = ['thread_states', 'counts', 'tab_counts']
+const only = ['threadStates', 'counts', 'tabCounts']
 const visit = (type: string) =>
   mockListeners.slice().forEach((l) => l({ detail: { type } }))
 

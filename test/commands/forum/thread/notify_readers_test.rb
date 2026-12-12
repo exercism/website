@@ -77,7 +77,30 @@ class Forum::Thread::NotifyReadersTest < ActiveSupport::TestCase
     end
   end
 
+  test "tells the thread's category, unless the lists don't show the change" do
+    assert_broadcasts category_stream(@thread.category), 1 do
+      Forum::Thread::NotifyReaders.(@thread)
+    end
+
+    assert_no_broadcasts_to_lists { Forum::Post::Like.(@reply, @moderator) }
+    assert_no_broadcasts_to_lists { Forum::Post::Unlike.(@reply, @moderator) }
+  end
+
+  test "tells both categories when a thread moves between them" do
+    from = @thread.category
+    to = Forum::Category.find(:programming)
+
+    assert_broadcasts category_stream(from), 1 do
+      assert_broadcasts category_stream(to), 1 do
+        Forum::Thread::Update.(@thread, category: to)
+      end
+    end
+  end
+
   private
+  def assert_no_broadcasts_to_lists(&) = assert_no_broadcasts(category_stream(@thread.category), &)
+  def category_stream(category) = "inertia:forum_category:#{category.key}"
+
   def assert_notifies(*threads, &block)
     threads = [@thread] if threads.empty?
     before = threads.map { |thread| broadcasts(stream(thread)).size }

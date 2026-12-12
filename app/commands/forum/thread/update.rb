@@ -12,7 +12,9 @@ class Forum::Thread::Update
     locked: UNCHANGED, pinned: UNCHANGED
 
   def call
+    moved_from = nil
     thread.with_lock do
+      moved_from = thread.category
       thread.category = category if category
       set_track_and_exercise
       thread.locale = locale unless locale == UNCHANGED
@@ -20,7 +22,7 @@ class Forum::Thread::Update
       thread.pinned_at = flag_time(pinned, thread.pinned_at) unless pinned == UNCHANGED
       thread.save!
     end
-    Forum::Thread::NotifyReaders.(thread)
+    Forum::Thread::NotifyReaders.(thread, moved_from:)
     thread
   end
 

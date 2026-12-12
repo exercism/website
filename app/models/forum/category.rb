@@ -121,6 +121,10 @@ class Forum::Category
   def description = I18n.t(key, scope: "forum.categories.descriptions")
   def to_param = key
 
+  # What the lists with this category's threads listen to (see
+  # Forum::Thread::NotifyReaders).
+  def live_stream = ["forum_category", key]
+
   # A subcategory has these if its parent does.
   def moderators_only_threads? = @moderators_only_threads || !!parent&.moderators_only_threads?
   def track_specific? = @track_specific || !!parent&.track_specific?

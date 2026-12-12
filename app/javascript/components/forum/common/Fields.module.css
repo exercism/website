@@ -64,6 +64,10 @@
         margin-inline-start: 12px;
     }
 
+    :global(.c-single-select .--filter input:focus) {
+        border-color: var(--colorPurpleToBrightPurple) !important;
+    }
+
     /* The list opens at least as wide as the field, and at most 360px. */
     :global(.c-single-select) > :global(.--options) {
         max-width: min(360px, 90vw);
@@ -198,5 +202,11 @@
     .picker :global(.c-single-select) > button > :global(.action-icon) {
         width: 12px;
         height: 12px;
+    }
+
+    @media (min-width: 720px) {
+        :global(.c-single-select .--filter input) {
+            font-size: 14px !important;
+        }
     }
 }

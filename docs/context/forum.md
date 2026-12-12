@@ -273,6 +273,12 @@ A thread moved to a category without a track filter keeps its track and exercise
 
 Every dropdown in the forum is the website's `SingleSelect`, never a native `<select>`: `TrackPicker` for tracks and `ForumSelect` (`components/forum/common/ForumSelect.tsx`) for categories, exercises and other plain lists, with each area indented under its category. `components/forum/common/Fields.module.css` styles them all the same way: they fill their column, cut long names with an ellipsis, are flat and are 40px tall (`compact`).
 
+A track picker's open list starts with a box that filters the tracks by title as you type.
+Titles that start with the text come first, and Enter in the box picks the first match.
+It is the `filter` prop of `SingleSelect` and `TrackSelect`, and the other dropdowns don't set it.
+While there is text in the box, "Any track" and "No track" are left out.
+On a touch screen, the box takes the focus once it is tapped, so the keyboard doesn't cover the list.
+
 ## The breadcrumb trail
 
 Every page but the thread list starts with a trail of links from the forum's front page to the page above the one being shown (`hooks/forum/use-forum-crumbs.ts`). It leaves out the page itself, because the page's title is just below. A thread about no track ends with General if the reader came from a list filtered by General.

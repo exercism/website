@@ -120,6 +120,73 @@ class Forum::Thread::SearchTest < ActiveSupport::TestCase
     assert_empty Forum::Thread::Search.('"checker borrow"').to_a
   end
 
+  test "matches the start of the last word in titles and posts" do
+    loops = create_thread("Programming with loops", "Nothing here.")
+
+    assert_equal [loops], Forum::Thread::Search.("programmin").to_a
+    assert_equal [loops], Forum::Thread::Search.("with programmin").to_a
+    assert_equal [@post_match], Forum::Thread::Search.("borrow functio").to_a
+    assert_equal [@post_match], Forum::Thread::Search.("functio order:latest").to_a
+    assert_empty Forum::Thread::Search.("mutex functio").to_a
+    assert_empty Forum::Thread::Search.("functio borrow").to_a
+  end
+
+  test "lists threads with the whole word before those with a longer one" do
+    whole = create_thread("Weekend plans", "Let's have some fun.")
+    title = create_thread("Functional languages", "Which do you like?")
+    title.update!(last_posted_at: 1.day.ago)
+    whole.update!(last_posted_at: 2.days.ago)
+
+    assert_equal [whole, title, @post_match], Forum::Thread::Search.("fun").to_a
+  end
+
+  test "keeps the newest threads with the whole word when many have a longer one" do
+    whole = create_thread("Weekend plans", "Let's have some fun.")
+    filler = create_thread("Practice", "Nothing here.")
+    insert_posts(filler, Forum::Thread::Search::MAX_SCORED_MATCHES, "A function")
+
+    assert_equal [whole, filler], Forum::Thread::Search.("fun").to_a
+  end
+
+  test "matches the start of a word from three letters" do
+    assert_equal [@post_match], Forum::Thread::Search.("fun").to_a
+    assert_empty Forum::Thread::Search.("fu").to_a
+  end
+
+  test "matches a last word in quotes or left out only as typed" do
+    assert_empty Forum::Thread::Search.('"functio"').to_a
+    assert_empty Forum::Thread::Search.('"my functio').to_a
+    assert_equal [@title_match, @post_match].to_set, Forum::Thread::Search.("borrow checker -functio").to_set
+    assert_equal [@title_match, @post_match].to_set, Forum::Thread::Search.("borrow checker - functio").to_set
+    assert_equal [@title_match], Forum::Thread::Search.("borrow checker -function").to_a
+  end
+
+  test "matches the start of the last word after quotes, or and a minus sign" do
+    assert_equal [@post_match], Forum::Thread::Search.('"borrow checker" functio').to_a
+    assert_equal [@resolved, @post_match].to_set, Forum::Thread::Search.("mutex or functio").to_set
+    assert_empty Forum::Thread::Search.("-rejects functio").to_a
+  end
+
+  test "matches the start of a word with punctuation in it" do
+    thread = create_thread("Sean O'Brien uses Enum.map", "It's a two-fer.")
+
+    ["o'brie", "enum.ma", "two-fe", "enum,"].each do |query|
+      assert_equal [thread], Forum::Thread::Search.(query).to_a, query
+    end
+    ["fun'ctio", "fun\\ctio", "fun:*", "fun&ctio", "fun|x", "fun!(", "'fun", "fun' | 'x", "fun\\"].each do |query|
+      Forum::Thread::Search.(query).to_a
+    end
+  end
+
+  test "picks the post with the whole word, then the latest with a longer one" do
+    partial = create :forum_post, thread: @resolved, user: @user, content_markdown: "It is functional."
+    latest = create :forum_post, thread: @resolved, user: @user, content_markdown: "Write a function."
+    assert_equal latest, Forum::Thread::RetrieveSearchMatches.([@resolved.id], "functio")[@resolved.id]
+
+    partial.update!(content_markdown: "This is fun.")
+    assert_equal partial, Forum::Thread::RetrieveSearchMatches.([@resolved.id], "fun")[@resolved.id]
+  end
+
   test "does not read the query as SQL" do
     assert_empty Forum::Thread::Search.("'; DROP TABLE forum_posts; --").to_a
     assert_empty Forum::Thread::Search.("a & b | !(").to_a

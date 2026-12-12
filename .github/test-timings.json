@@ -410,7 +410,6 @@
   "test/commands/user/retrieve_role_holders_test.rb": 0.6,
   "test/commands/user/send_email_test.rb": 2.64,
   "test/commands/user/set_discord_roles_test.rb": 0.39,
-  "test/commands/user/set_discourse_groups_test.rb": 1.29,
   "test/commands/user/set_github_username_test.rb": 0.17,
   "test/commands/user/set_locale_test.rb": 0.12,
   "test/commands/user/set_sign_up_answers_test.rb": 0.11,

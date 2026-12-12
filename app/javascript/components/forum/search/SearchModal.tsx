@@ -60,6 +60,7 @@ export function SearchModal({
       open
       onClose={onClose}
       className={styles.overlay}
+      containerClassName={styles.container}
       ReactModalClassName={`${styles.modal} ${theme.theme}`}
       aria={{ labelledby: 'search-filters-title' }}
     >

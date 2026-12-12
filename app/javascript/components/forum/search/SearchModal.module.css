@@ -6,24 +6,34 @@
     background: rgba(19, 11, 67, 0.45);
 }
 
+/* The overlay scrolls, with its scrollbar where the page's usually is. */
+.container.container.container {
+    align-items: flex-start;
+    overflow-y: scroll;
+}
+
+:global(body):has(.container) {
+    overflow: hidden;
+}
+
 .modal.modal.modal.modal {
     /* Held to the top corner, because the signed-out site header can make the
        page wider than a phone's screen. */
     width: 100vw;
-    height: 100dvh;
-    margin: 0 auto auto 0;
+    max-width: 100%;
+    min-height: 100dvh;
+    margin: 0 auto 0 0;
     max-height: none;
     padding: 16px;
-    overflow-y: auto;
+    overflow-y: visible;
     border-radius: 0;
     background: var(--backgroundColorA);
 
     @media (min-width: 720px) {
         /* Held near the top, so the search box stays still as the drawer opens. */
-        margin: min(72px, 8dvh) auto auto;
+        margin: min(72px, 8dvh) auto 24px;
         width: min(920px, calc(100vw - 48px));
-        height: auto;
-        max-height: calc(100dvh - min(72px, 8dvh) - 24px);
+        min-height: 0;
         padding: 24px 32px;
         border: 1px solid var(--borderColor7);
         border-radius: 16px;

@@ -599,3 +599,7 @@ The forum's PRs are merged into this branch. Each one adds what needs checking b
 - Click Approve on the opening post: the thread appears in another member's lists.
 - Click Delete on another post waiting for Jev: the same modal as for a flagged post asks first, and an opening post with no other replies takes its thread with it.
 - Click Disable user: the same dialog as for a flagged post asks first.
+
+## Quoting a triple-clicked paragraph
+
+- In Chrome, Safari and Firefox, triple-click the last paragraph of a post, then a paragraph in the middle of one (`components/forum/thread/QuoteSelection.tsx`). Each time the toolbar should appear above the paragraph, and Quote should quote just that paragraph.

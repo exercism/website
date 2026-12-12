@@ -38,13 +38,26 @@ class Forum::Post::CreateTest < ActiveSupport::TestCase
     assert_equal "<p>A reply</p>\n", post.content_html
   end
 
-  test "works out the thread's last post and people in a job" do
+  test "works out the thread's people in a job" do
     thread = create :forum_thread
     create(:forum_post, thread:)
 
     assert_enqueued_with(job: MandateJob, args: [Forum::Thread::UpdatePosters.name, thread]) do
       Forum::Post::Create.(thread, create(:user), "A reply")
     end
+  end
+
+  test "makes the reply the thread's last post straight away" do
+    thread = create :forum_thread, last_posted_at: 1.day.ago
+    create(:forum_post, thread:, user: thread.user)
+    user = create :user
+
+    post = Forum::Post::Create.(thread, user, "A reply")
+
+    thread = Forum::Thread.includes(:first_post_status).find(thread.id)
+    assert_equal user, thread.last_post_user
+    assert_equal post.reload.created_at, thread.last_posted_at
+    assert thread.last_post_reply?
   end
 
   test "watches the thread for the writer, unless they muted it" do

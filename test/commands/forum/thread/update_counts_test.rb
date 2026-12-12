@@ -37,4 +37,19 @@ class Forum::Thread::UpdateCountsTest < ActiveSupport::TestCase
     Forum::Thread::UpdateCounts.(thread)
     assert_equal [3, 3], [thread.reload.posts_count, thread.last_visible_post_number]
   end
+
+  test "works out the last post straight away when the last reply is deleted" do
+    thread = create :forum_thread
+    create :forum_post, thread:, user: thread.user
+    reply = create(:forum_post, thread:)
+    last = create(:forum_post, thread:)
+    thread.update_columns(last_post_user_id: last.user_id, last_posted_at: last.created_at)
+
+    last.destroy!
+    Forum::Thread::UpdateCounts.(thread)
+
+    thread.reload
+    assert_equal reply.user, thread.last_post_user
+    assert_equal reply.created_at, thread.last_posted_at
+  end
 end

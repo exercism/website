@@ -21,6 +21,7 @@ class Forum::SerializeThreadSummary
       exercise: thread.exercise && serialize_exercise,
       author: thread.first_post_pending_moderation? ? nil : author(thread.user),
       last_poster: author(thread.last_post_user),
+      is_last_post_reply: thread.last_post_reply?,
       participants:,
       posts_count: thread.posts_count,
       likes_count: thread.likes_count,

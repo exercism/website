@@ -1,8 +1,9 @@
-# Works out a thread's last post, from the posts that are shown (see
-# Forum::Post.shown), and the people in the list's People column. Creating a post,
-# deleting one, a moderator deciding on one and its author going into or out of
-# purgatory or being disabled defer this (Forum::Thread#update_posters_later), so
-# the thread list lags a moment behind.
+# Works out the people in the list's People column, and the thread's last post
+# again (Forum::Thread::UpdateLastPost). Creating a post, deleting one, a
+# moderator deciding on one and its author going into or out of purgatory or
+# being disabled defer this (Forum::Thread#update_posters_later), so the People
+# column lags behind by the job's delay. Creating a post and
+# Forum::Thread::UpdateCounts set the last post straight away.
 #
 # The participants are up to five user ids, as on Discourse: the thread's
 # starter first, then the people who posted most, with the last poster last.
@@ -19,22 +20,11 @@ class Forum::Thread::UpdatePosters
   initialize_with :thread
 
   def call
-    return if last_post.nil?
-
-    thread.update_columns(
-      last_posted_at: last_post.created_at,
-      last_post_user_id: last_post.user_id,
-      participant_ids:
-    )
+    Forum::Thread::UpdateLastPost.(thread)
+    thread.update_columns(participant_ids:)
   end
 
   private
-  memoize
-  def posts = thread.posts.shown
-
-  memoize
-  def last_post = posts.reorder(number: :desc).first
-
   memoize
   def posts_shown_to_others = thread.posts.shown_to_others
 

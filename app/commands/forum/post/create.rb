@@ -24,12 +24,22 @@ class Forum::Post::Create
 
       check_reply_to_post!
 
-      # A new post can change who helped, so the thread is scored for reputation
-      # again. last_post_number is never lowered, so a deleted or moved post's
-      # number is never given out again.
+      # last_post_number is never lowered, so a deleted or moved post's number is
+      # never given out again.
       number = thread.last_post_number + 1
-      thread.update_columns(reputation_awarded: false, last_post_number: number)
-      thread.posts.create!(user:, content_markdown:, content_html:, reply_to_post:, number:)
+      post = thread.posts.create!(user:, content_markdown:, content_html:, reply_to_post:, number:)
+
+      # A new post can change who helped, so the thread is scored for reputation
+      # again. The new post is the thread's last post, which the lists and
+      # "Thread at a glance" show at once. Only the People column waits for
+      # Forum::Thread::UpdatePosters.
+      thread.update_columns(
+        reputation_awarded: false,
+        last_post_number: number,
+        last_posted_at: post.created_at,
+        last_post_user_id: post.user_id
+      )
+      post
     end
   end
 

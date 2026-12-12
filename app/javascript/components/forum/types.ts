@@ -103,6 +103,9 @@ export interface ForumThreadSummary {
   localeName: string | null
   author: ForumUser | null
   lastPoster: ForumUser | null
+  // Whether the last post (lastPoster, lastPostedAt) is a reply. If it isn't,
+  // the last post is the opening post.
+  isLastPostReply: boolean
   // The people in the list's People column: the starter first, then the people
   // who posted most, with the last poster last. Up to five.
   participants: ForumUser[]

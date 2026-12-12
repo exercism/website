@@ -120,8 +120,8 @@
                             var(--backgroundColorA)
                         ),
                         linear-gradient(#2200ff, #9e00ff) !important;
-                    background-origin: border-box;
-                    background-clip: padding-box, border-box;
+                    background-origin: border-box !important;
+                    background-clip: padding-box, border-box !important;
                     .nav-dropdown-view-content {
                         display: flex;
                         flex-direction: column;

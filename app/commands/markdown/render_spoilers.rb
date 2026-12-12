@@ -18,11 +18,12 @@
 #
 # Each closing marker pairs with the nearest opening marker of the same kind
 # in the same element, so every tag opened here is closed in the same element.
-# Markers in code stay as they are, and so does a marker with no partner. This
-# runs after the strict scrub, which removes the class and attributes from
-# anything an author writes, so only the markers make a spoiler. The saved
-# HTML is the same in every language, so the page gives each spoiler its
-# "Reveal spoiler" label (labelSpoilers in utils/forum/spoilers.ts).
+# Markers in code stay as they are, and so do escaped markers and a marker with
+# no partner. This runs after the strict scrub, which removes the class and
+# attributes from anything an author writes, so only the markers make a
+# spoiler. The saved HTML is the same in every language, so the page gives
+# each spoiler its "Reveal spoiler" label (labelSpoilers in
+# utils/forum/spoilers.ts).
 class Markdown::RenderSpoilers
   include Mandate
 
@@ -34,7 +35,7 @@ class Markdown::RenderSpoilers
     parts = html.split(TOKEN)
     pair!(parts)
     # A heading with no partner shows its marker as a paragraph.
-    parts.map { |part| part.sub(BLOCK_MARKER, '<p>\k<marker></p>') }.join
+    parts.map { |part| part.sub(BLOCK_MARKER, '<p>\k<marker></p>') }.join.delete(ESCAPED)
   end
 
   private
@@ -73,7 +74,8 @@ class Markdown::RenderSpoilers
     inline: [%(<span #{ATTRIBUTES}>), "</span>"]
   }.freeze
   BLOCK = Markdown::SeparateSpoilerMarkers::BLOCK
-  MARKER = %r{\[/?spoiler\]}i
+  ESCAPED = Markdown::SeparateSpoilerMarkers::ESCAPED
+  MARKER = %r{\[#{ESCAPED}?/?spoiler\]}i
   BLOCK_MARKER = %r{\A<h\d>(?<block>#{BLOCK})(?<marker>\[(?<closing>/?)spoiler\])</h\d>\z}i
   INLINE_MARKER = %r{\A\[(?<closing>/?)spoiler\]\z}i
   # The scrub escapes every < and > in text and attributes, so each < starts a
@@ -82,5 +84,5 @@ class Markdown::RenderSpoilers
   TOKEN = %r{(<h\d>#{BLOCK}\[/?spoiler\]</h\d>|<[^>]*>|\[/?spoiler\])}i
   VOID = %w[area br col embed hr img input source track wbr].freeze
   CODE = %w[code pre].freeze
-  private_constant :ATTRIBUTES, :TAGS, :BLOCK, :MARKER, :BLOCK_MARKER, :INLINE_MARKER, :TAG, :TOKEN, :VOID, :CODE
+  private_constant :ATTRIBUTES, :TAGS, :BLOCK, :ESCAPED, :MARKER, :BLOCK_MARKER, :INLINE_MARKER, :TAG, :TOKEN, :VOID, :CODE
 end

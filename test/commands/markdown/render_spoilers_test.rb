@@ -75,7 +75,57 @@ class Markdown::RenderSpoilersTest < ActiveSupport::TestCase
     assert_equal "<p>[spoiler] alone</p>", render("[spoiler] alone")
     assert_equal "<p>a [/spoiler] b</p>", render("a [/spoiler] b")
     assert_equal "<p>[spoiler] <span #{ATTRIBUTES}> x </span></p>", render("[spoiler] [spoiler] x [/spoiler]")
-    assert_equal "<p>Before</p><p>[SPOILER]</p><p>After</p>", render("Before\n[SPOILER]\nAfter").gsub(/>\s+</, "><")
+    assert_equal "<p>Before\n[SPOILER]\nAfter</p>", render("Before\n[SPOILER]\nAfter")
+  end
+
+  test "markers that pair within a paragraph make an inline spoiler" do
+    assert_equal "<p>Guess\n<span #{ATTRIBUTES}>a C\n</span></p>", render("Guess\n[spoiler]a C\n[/spoiler]")
+    assert_equal "<p>Code: <span #{ATTRIBUTES}>\nputs 42</span></p>", render("Code: [spoiler]\nputs 42[/spoiler]")
+  end
+
+  test "a spoiler around a code block closed at the end of its last line" do
+    html = render("[spoiler]\n```\nputs 42```\n[/spoiler]\nAfter")
+
+    assert_equal %(<div #{ATTRIBUTES}><pre><code class="language-plain">puts 42\n</code></pre></div><p>After</p>),
+      html.gsub(/>\s+</, "><")
+  end
+
+  test "a spoiler's closing marker ends a code block left open" do
+    html = render("[spoiler]\n```\nputs 42\n[/spoiler]\nAfter")
+
+    assert_equal %(<div #{ATTRIBUTES}><pre><code class="language-plain">puts 42\n</code></pre></div><p>After</p>),
+      html.gsub(/>\s+</, "><")
+  end
+
+  test "the markdown after an ended code block is read again" do
+    html = render("[spoiler]\n```\na\n[/spoiler]\n```\nb\n```")
+
+    code = ->(text) { %(<pre><code class="language-plain">#{text}\n</code></pre>) }
+    assert_equal %(<div #{ATTRIBUTES}>#{code.('a')}</div>#{code.('b')}), html.gsub(/>\s+</, "><")
+  end
+
+  test "a spoiler's closing marker ends a code block in a quote" do
+    html = render("> [spoiler]\n> ~~~~\n> a\n> [/spoiler]")
+
+    assert_equal %(<blockquote><div #{ATTRIBUTES}><pre><code class="language-plain">a\n</code></pre></div></blockquote>),
+      html.gsub(/>\s+</, "><")
+  end
+
+  test "a spoiler can hold a code block that shows the markers" do
+    html = render("[spoiler]\n```\n[spoiler]\nx\n[/spoiler]\n```\n[/spoiler]")
+
+    assert_equal %(<div #{ATTRIBUTES}><pre><code class="language-plain">[spoiler]\nx\n[/spoiler]\n</code></pre></div>),
+      html.gsub(/>\s+</, "><")
+  end
+
+  test "a closing marker in a code block outside a spoiler stays in the code" do
+    assert_equal %(<pre><code class="language-plain">[/spoiler]\n</code></pre>), render("```\n[/spoiler]\n```")
+  end
+
+  test "escaped markers stay as text" do
+    assert_equal "<p>[spoiler]x[/spoiler]</p>", render("\\[spoiler]x\\[/spoiler]")
+    assert_equal "<p>[spoiler]\nx\n[/spoiler]</p>", render("\\[spoiler]\nx\n\\[/spoiler]")
+    assert_equal %(<pre><code class="language-plain">\\[spoiler]\n</code></pre>), render("```\n\\[spoiler]\n```")
   end
 
   test "an author can't make a spoiler with HTML" do

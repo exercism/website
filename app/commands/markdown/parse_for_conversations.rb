@@ -2,8 +2,9 @@
 # New conversation preview uses this too, so it matches the saved message.
 # Messages get the same strict scrub, shortcodes, [math] (see
 # Markdown::ExtractMath), other sites' images as links and link titles (see
-# Markdown::ShowLinkTitles) and [spoiler] (see Markdown::RenderSpoilers) as
-# forum posts, without @mentions.
+# Markdown::ShowLinkTitles), [spoiler] (see Markdown::RenderSpoilers) and
+# closed code blocks (see Markdown::CloseTrailingFences) as forum posts,
+# without @mentions.
 class Markdown::ParseForConversations
   include Mandate
 
@@ -13,7 +14,7 @@ class Markdown::ParseForConversations
                     autolink: true }.freeze
 
   def call
-    text, expressions = Markdown::ExtractMath.(markdown.to_s)
+    text, expressions = Markdown::ExtractMath.(Markdown::CloseTrailingFences.(markdown.to_s))
     html = Markdown::Parse.(Markdown::SeparateSpoilerMarkers.(text), **PARSE_OPTIONS)
     html = Markdown::RenderShortcodes.(Markdown::LinkRemoteImages.(html))
     # Link titles go in last, so a title never turns into a spoiler.

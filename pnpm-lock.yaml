@@ -338,8 +338,8 @@ importers:
         specifier: ^1.0.2
         version: 1.0.2
       '@exercism/codemirror-lang-j':
-        specifier: ^1.0.1
-        version: 1.0.1
+        specifier: ^1.1.0
+        version: 1.1.0
       '@exercism/codemirror-lang-java':
         specifier: ^1.0.1
         version: 1.0.1
@@ -497,8 +497,8 @@ importers:
         specifier: ^1.0.1
         version: 1.0.1(@typescript/typescript6@6.0.2)
       '@exercism/highlightjs-j':
-        specifier: ^1.0.1
-        version: 1.0.1(@typescript/typescript6@6.0.2)
+        specifier: ^1.1.0
+        version: 1.1.0(@typescript/typescript6@6.0.2)
       '@exercism/highlightjs-lfe':
         specifier: ^1.0.1
         version: 1.0.1(@typescript/typescript6@6.0.2)
@@ -2131,8 +2131,8 @@ packages:
   '@exercism/codemirror-lang-idris@1.0.2':
     resolution: {integrity: sha512-Cq0wFyiBmbJOcSvnIEcRawKw1d/7hex2xjc1JWCst1tzkaxQB4380Mp+ihoBJGXjioYy3QyWFwbiIDn8vqkWqA==}
 
-  '@exercism/codemirror-lang-j@1.0.1':
-    resolution: {integrity: sha512-2PM0lXJ/VPmEZgKnToLG660HwWH6hws/hsmX/76vfZmePFT8oRTqv105ARb/J/RI0f5MG2QWTHe1sTuk28RTfw==}
+  '@exercism/codemirror-lang-j@1.1.0':
+    resolution: {integrity: sha512-+qSuhs3BzWKKIdYuqrIyrxv8rglBr6mPE/IXaGHHP00NpUk0IL7JkfK7xi29YjvpYCH1NfhrIZIq9JCcuoWs2g==}
 
   '@exercism/codemirror-lang-java@1.0.1':
     resolution: {integrity: sha512-aLsJmaKOizwn5UCyvV+1DCGBj56NjVMtl63sf9XJcHl6ADcfKch8t6wWgRprYmpHRB0BLFXuSYahwu83csSp+A==}
@@ -2308,8 +2308,8 @@ packages:
     peerDependencies:
       typescript: ^5.4.5
 
-  '@exercism/highlightjs-j@1.0.1':
-    resolution: {integrity: sha512-qyMsXlpMCReDKZz/8yQSDXKHa1ikZ5fFNMiVy4joZ0S3ZGmahOIYaecMKJJmV2g0+1OYus3WwFJxi4sYM6YkwA==}
+  '@exercism/highlightjs-j@1.1.0':
+    resolution: {integrity: sha512-NH2bWBuvYXKQuCsCiH8FUYyAA224h0nXUZrRAdYndI3pzWi6aQmjkvbb+wXKX6q7zxMLL9LxYkAMMJfEBqQ8Pg==}
     peerDependencies:
       typescript: ^5.4.5
 
@@ -8655,7 +8655,7 @@ snapshots:
       '@lezer/highlight': 1.2.5
       '@lezer/lr': '@exercism/lezer-lr@1.4.1301'
 
-  '@exercism/codemirror-lang-j@1.0.1':
+  '@exercism/codemirror-lang-j@1.1.0':
     dependencies:
       '@codemirror/autocomplete': 6.20.4
       '@codemirror/language': 6.13.1
@@ -9067,7 +9067,7 @@ snapshots:
     dependencies:
       typescript: '@typescript/typescript6@6.0.2'
 
-  '@exercism/highlightjs-j@1.0.1(@typescript/typescript6@6.0.2)':
+  '@exercism/highlightjs-j@1.1.0(@typescript/typescript6@6.0.2)':
     dependencies:
       typescript: '@typescript/typescript6@6.0.2'
 

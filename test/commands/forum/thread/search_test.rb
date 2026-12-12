@@ -166,9 +166,48 @@ class Forum::Thread::SearchTest < ActiveSupport::TestCase
     assert_equal reply, matches[@post_match.id]
   end
 
+  test "relevance scores only the newest matching posts, and the other orders list every match" do
+    old = create_thread("Stack overflow", "Recursion, recursion and more recursion.")
+    filler = create_thread("Practice", "Nothing here.")
+    strong = create_thread("Recursion depth", "Recursion again, recursion everywhere.")
+    weak = create_thread("Tail calls", "This uses recursion.")
+    # With the opening posts of strong and weak, these are the newest
+    # matches, which leaves out the old thread's post.
+    insert_posts(filler, Forum::Thread::Search::MAX_SCORED_MATCHES - 2, "Recursion")
+
+    results = Forum::Thread::Search.("recursion")
+    assert_equal [filler, strong, weak], results.to_a
+    assert_equal 3, results.total_count
+
+    latest = Forum::Thread::Search.("recursion order:latest")
+    assert_equal [filler, strong, weak, old].to_set, latest.to_set
+    assert_equal 4, latest.total_count
+  end
+
+  test "relevance scores the newest matches in the threads that meet the filters" do
+    track = create :track, :random_slug
+    in_track = create_thread("Track question", "Recursion in this track.")
+    in_track.update!(track:)
+    other = create_thread("Other question", "Nothing here.")
+    insert_posts(other, Forum::Thread::Search::MAX_SCORED_MATCHES, "Recursion")
+
+    assert_equal [other], Forum::Thread::Search.("recursion").to_a
+    assert_equal [in_track], Forum::Thread::Search.("recursion", track:).to_a
+  end
+
   private
   def create_thread(title, body, category: @ruby)
     Forum::Thread::Create.(@user, category, title, body)
+  end
+
+  # Adds `count` replies to `thread`, faster than creating each one.
+  def insert_posts(thread, count, content)
+    Forum::Post.insert_all(Array.new(count) do |i|
+      {
+        thread_id: thread.id, user_id: @user.id, number: i + 2, content_markdown: content, content_html: "<p>#{content}</p>",
+        moderation_status: Forum::Post.moderation_statuses[:skipped], created_at: Time.current, updated_at: Time.current
+      }
+    end)
   end
 
   test "searches the bootcamp category for bootcamp members only" do

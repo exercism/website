@@ -28,6 +28,15 @@
 # in it. A thread whose opening post is outside the period still matches on a
 # later post inside it. `category` and `track` filter the same way as typing
 # them in the search box.
+#
+# To rank by relevance, Postgres scores each match with ts_rank, which reads
+# the match's whole search_vector. A common word such as "test" matches
+# thousands of posts, so relevance scores only the newest matches: the
+# MAX_SCORED_MATCHES newest posts and the MAX_SCORED_MATCHES newest titles that
+# match and meet the filters. "Newest" goes by id, so Postgres can read back
+# through the primary key and stop once it has enough. The results, and their count, are the threads
+# those matches belong to. The other orders don't use the score, so they list
+# every thread that matches.
 class Forum::Thread::Search
   include Mandate
 
@@ -41,21 +50,17 @@ class Forum::Thread::Search
     relevance: "search_score DESC, forum_threads.last_posted_at DESC"
   }.freeze
 
+  # Scoring these takes a few milliseconds, even for a word in every post.
+  MAX_SCORED_MATCHES = 100
+
   def call
     return empty if search.empty? || hits_sql.nil? || (search.personal.any? && user.nil?)
 
-    threads = Forum::Thread.listed_for(user).
+    filtered_threads.
       joins(Arel.sql("INNER JOIN (#{hits_sql}) forum_search_hits ON forum_search_hits.thread_id = forum_threads.id")).
       select("forum_threads.*, forum_search_hits.score AS search_score").
-      includes(:track, :exercise, :first_post_status, user: :profile, last_post_user: :profile)
-    threads = filter_by_category(threads)
-    threads = filter_by_track(threads)
-    threads = filter_by_locale(threads)
-    threads = filter_by_status(threads)
-    threads = filter_by_people(threads)
-    threads = filter_by_counts(threads)
-    threads = filter_by_personal_list(threads)
-    threads.order(Arel.sql(ORDERS.fetch(search.order || :relevance))).page(page).per(per)
+      includes(:track, :exercise, :first_post_status, user: :profile, last_post_user: :profile).
+      order(Arel.sql(ORDERS.fetch(order))).page(page).per(per)
   end
 
   private
@@ -63,6 +68,21 @@ class Forum::Thread::Search
 
   memoize
   def search = Forum::Thread::ParseSearchQuery.(query.to_s, after:, before:)
+
+  def order = search.order || :relevance
+
+  # The threads in the user's lists that meet the filters about threads.
+  memoize
+  def filtered_threads
+    threads = Forum::Thread.listed_for(user)
+    threads = filter_by_category(threads)
+    threads = filter_by_track(threads)
+    threads = filter_by_locale(threads)
+    threads = filter_by_status(threads)
+    threads = filter_by_people(threads)
+    threads = filter_by_counts(threads)
+    filter_by_personal_list(threads)
+  end
 
   def filter_by_category(threads)
     if search.categories.any?
@@ -148,17 +168,13 @@ class Forum::Thread::Search
   end
 
   # A title counts unless the search is about who wrote posts or what they have.
+  # It counts double.
   def title_hits_sql
     return nil if search.about_posts?
 
     conditions = date_conditions("forum_threads.created_at")
-    if search.terms.present?
-      tsquery = Forum.search_query_sql(search.terms)
-      conditions << "forum_threads.search_vector @@ #{tsquery}"
-      "SELECT id AS thread_id, ts_rank(search_vector, #{tsquery}) * 2 AS score FROM forum_threads WHERE #{conditions.join(' AND ')}"
-    else
-      "SELECT id AS thread_id, 0::real AS score FROM forum_threads WHERE #{conditions.join(' AND ')}"
-    end
+    conditions << "forum_threads.search_vector @@ #{tsquery}" if search.terms.present?
+    scores_sql("forum_threads", "forum_threads.id", conditions, weight: 2)
   end
 
   def post_hits_sql
@@ -166,9 +182,26 @@ class Forum::Thread::Search
     return nil unless search.terms.present? || search.post_filters?
 
     conditions = Forum::Thread::BuildSearchPostConditions.(search, user:)
-    score = search.terms.present? ? "ts_rank(search_vector, #{Forum.search_query_sql(search.terms)})" : "0::real"
-    "SELECT thread_id, #{score} AS score FROM forum_posts WHERE #{conditions.join(' AND ')}"
+    scores_sql("forum_posts", "forum_posts.thread_id", conditions, weight: 1)
   end
+
+  # Each matching row of `table` as a thread_id and a score. The newest
+  # MAX_SCORED_MATCHES rows in the filtered threads get a ts_rank score when
+  # the search has words and is in relevance order. Otherwise every match
+  # counts, with a score of 0.
+  def scores_sql(table, thread_id, conditions, weight:)
+    return "SELECT #{thread_id} AS thread_id, 0::real AS score FROM #{table} WHERE #{conditions.join(' AND ')}" unless scored?
+
+    conditions += ["#{thread_id} IN (#{filtered_threads.select(:id).to_sql})"]
+    newest = "SELECT #{thread_id} AS thread_id, #{table}.search_vector FROM #{table} " \
+             "WHERE #{conditions.join(' AND ')} " \
+             "ORDER BY #{table}.id DESC LIMIT #{MAX_SCORED_MATCHES}"
+    "SELECT thread_id, ts_rank(search_vector, #{tsquery}) * #{weight} AS score FROM (#{newest}) forum_search_newest"
+  end
+
+  def scored? = search.terms.present? && order == :relevance
+
+  def tsquery = Forum.search_query_sql(search.terms)
 
   def date_conditions(column)
     conditions = ["TRUE"]

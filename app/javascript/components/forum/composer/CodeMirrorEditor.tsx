@@ -752,6 +752,8 @@ function inCode(state: EditorState, position: number): boolean {
 
 const CODE_NODES = ['InlineCode', 'FencedCode', 'CodeBlock']
 
+const SPOILER_MARKER = /^\[\/?spoiler\]$/i
+
 // The formats the cursor or selection is inside, for the toolbar to show.
 function activeFormats(state: EditorState): Format[] {
   const found = new Set<Format>()
@@ -763,6 +765,13 @@ function activeFormats(state: EditorState): Format[] {
     node = node.parent
   ) {
     const format = ACTIVE_NODES[node.name]
+    // Markdown reads [spoiler] and [/spoiler] as links with no address.
+    if (
+      format === 'link' &&
+      SPOILER_MARKER.test(state.doc.sliceString(node.from, node.to))
+    ) {
+      continue
+    }
     if (format) {
       found.add(format)
     }

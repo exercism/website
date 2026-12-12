@@ -2,7 +2,7 @@ import { router } from '@inertiajs/react'
 
 // A partial reload's `only` names the props as the page object gives them, in
 // snake_case. The server picks the props first and camelCases their keys after,
-// so the page then reads them as threadStates, postNumber and so on. A live prop
+// so the page then reads them as selectedTrack, postNumber and so on. A live prop
 // is in camelCase already (see live in app/inertia/page.rb).
 
 // The props that differ between the pages of a list of threads. The meta prop
@@ -12,9 +12,9 @@ import { router } from '@inertiajs/react'
 // the page object's props.
 export const THREAD_LIST_PROPS = [
   'threads',
-  'thread_states',
+  'threadStates',
   'counts',
-  'tab_counts',
+  'tabCounts',
   'category',
   'category_viewer_state',
   'track',

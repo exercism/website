@@ -15,7 +15,7 @@ en:
     email_on_mentor_replied_to_discussion_notification: "A mentor replies to a discussion on my solution"
 
     email_on_nudge_student_to_reply_in_discussion_notification: "A mentor is waiting for me to reply to a discussion on my solution"
-    email_on_nudge_mentor_to_reply_in_discussion_notification: "A student is waiting for me to reply to a discussion on my solution"
+    email_on_nudge_mentor_to_reply_in_discussion_notification: "A student is waiting for me to reply to a discussion"
     email_on_student_timed_out_discussion_notification: "A discussion timed out due to the student not responding"
     email_on_mentor_timed_out_discussion_notification: "A discussion timed out due to the mentor not responding"
 

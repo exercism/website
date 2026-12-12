@@ -35,6 +35,7 @@ export function NewThreadLink({
     <a
       href={newThreadPath(defaults)}
       className={`btn-primary btn-s ${styles.link} ${wide ? styles.wide : ''}`}
+      data-shortcut="new-thread"
       onClick={handleClick}
       // The composer's editor loads while the pointer is on its way.
       onPointerEnter={viewer?.isOnboarded ? preloadMarkdownEditor : undefined}

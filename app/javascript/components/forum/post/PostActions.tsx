@@ -84,6 +84,7 @@ export function PostActions({
             type="button"
             className={`${styles.action} ${styles.iconOnly}`}
             aria-label={t('edit')}
+            data-shortcut="edit"
             onPointerEnter={preloadMarkdownEditor}
             onClick={() =>
               openReplyDock({
@@ -134,6 +135,7 @@ export function PostActions({
                 },
           }}
           className={`${styles.action} ${styles.reply}`}
+          shortcut="reply"
         >
           <ReplyIcon className={styles.icon} />
           {t('reply')}

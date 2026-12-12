@@ -38,6 +38,7 @@ export function ThreadRow({ thread, state }: ThreadRowProps) {
       <Link
         href={threadPath(thread, firstUnread(state))}
         className={styles.row}
+        data-shortcut-item
       >
         <div className={styles.main}>
           <div className={styles.titleLine}>

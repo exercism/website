@@ -18,6 +18,7 @@ export function SearchResults({ results }: { results: ForumSearchResult[] }) {
           <Link
             href={threadPath(thread, post?.number)}
             className={styles.result}
+            data-shortcut-item
           >
             <ThreadTitle html={thread.titleHtml} className={styles.title} />
             <span className={styles.meta}>

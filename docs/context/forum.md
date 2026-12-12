@@ -567,6 +567,17 @@ The forum has its own palette in the light themes. `layout/ForumTheme.module.css
 
 Every page sets `layout = ForumLayout`, a function declaration, as "Inertia pages" in `AGENTS.md` requires. Inertia keeps `ForumLayout` mounted between pages. It holds the reply dock, the new-thread modal and the toasts.
 
+## Keyboard shortcuts
+
+The forum has the same keyboard shortcuts as Discourse, from `useForumShortcuts` (`hooks/forum/use-forum-shortcuts.ts`), which `ForumLayout` calls.
+Pressing `?` lists them in `layout/ShortcutsModal.tsx`, which also has a switch that turns the others off, kept in `localStorage`.
+They do nothing while the reader is in a field or the composer, or while a modal is open.
+
+`j` and `k` move the browser's focus through the elements marked `data-shortcut-item` (the thread rows, search results and posts), and the selected one is the one with the focus.
+The keys that act on a thread or post click the button or link marked with `data-shortcut`, such as `data-shortcut="like"`, so they follow its rules about who can use it.
+If the button isn't on the page, the key does nothing.
+To add a shortcut, bind it in `useForumShortcuts` and list it in `ShortcutsModal`.
+
 ## Rendering posts and messages
 
 The site has one markdown parser, `Markdown::Parse`. Forum posts and private messages are written by anyone, so they render through two commands built on it, which store the result in each record's `content_html`:

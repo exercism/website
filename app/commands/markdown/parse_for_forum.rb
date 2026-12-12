@@ -4,7 +4,8 @@
 # [math] (see Markdown::ExtractMath), other sites' images as links, until
 # they are copied (see Forum::Post::CopyRemoteImages), the titles of the pages
 # that bare links point to (see Markdown::ShowLinkTitles), and [spoiler] (see
-# Markdown::RenderSpoilers).
+# Markdown::RenderSpoilers). It closes code blocks left open at a line that
+# ends in a fence (see Markdown::CloseTrailingFences).
 class Markdown::ParseForForum
   include Mandate
 
@@ -15,7 +16,7 @@ class Markdown::ParseForForum
                     autolink: true }.freeze
 
   def call
-    text, expressions = Markdown::ExtractMath.(markdown.to_s)
+    text, expressions = Markdown::ExtractMath.(Markdown::CloseTrailingFences.(markdown.to_s))
     html = Markdown::Parse.(Markdown::SeparateSpoilerMarkers.(text), **PARSE_OPTIONS)
     html = Forum::Post::RenderMentions.(Markdown::LinkRemoteImages.(html))
     # After the images are linked, so the track icons stay images.

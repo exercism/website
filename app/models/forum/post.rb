@@ -2,7 +2,7 @@ class Forum::Post < ApplicationRecord
   include Moderatable
   include UsesUploadedImages
 
-  PER_PAGE = 20
+  PER_PAGE = 40
   MAX_LENGTH = 100_000
   LINK = %r{https?://|www\.}i
 

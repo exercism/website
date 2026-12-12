@@ -56,12 +56,13 @@ class Forum::ThreadsControllerTest < ActionDispatch::IntegrationTest
 
   test "a post's URL shows the page that holds it" do
     thread = create :forum_thread
-    22.times { create :forum_post, thread: }
+    last_number = Forum::Post::PER_PAGE + 2
+    last_number.times { create :forum_post, thread: }
 
-    get forum_thread_post_path(thread.slug, thread, 22)
+    get forum_thread_post_path(thread.slug, thread, last_number)
 
-    assert_inertia_props(postNumber: 22)
-    assert_equal([21, 22], inertia.props[:posts][:results].map { |p| p[:number] })
+    assert_inertia_props(postNumber: last_number)
+    assert_equal([Forum::Post::PER_PAGE + 1, last_number], inertia.props[:posts][:results].map { |p| p[:number] })
   end
 
   test "has what the signed-in user can do" do
@@ -104,13 +105,14 @@ class Forum::ThreadsControllerTest < ActionDispatch::IntegrationTest
 
   test "a link to a deleted post opens the page where it was" do
     thread = create :forum_thread
-    posts = Array.new(25) { create :forum_post, thread: }
-    Forum::Post::Delete.(posts[21])
+    deleted_number = Forum::Post::PER_PAGE + 2
+    posts = Array.new(deleted_number + 3) { create :forum_post, thread: }
+    Forum::Post::Delete.(posts[deleted_number - 1])
 
-    get forum_thread_post_path(thread.slug, thread, 22)
+    get forum_thread_post_path(thread.slug, thread, deleted_number)
 
     assert_response :ok
-    assert_inertia_props(postNumber: 22)
+    assert_inertia_props(postNumber: deleted_number)
     assert_equal 2, inertia.props[:posts][:meta][:currentPage]
   end
 

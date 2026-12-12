@@ -19,8 +19,11 @@ export function excerptFromHtml(html: string, maxLength = MAX_LENGTH): string {
     .replace(/<blockquote[\s\S]*?<\/blockquote>/g, ' ')
     .replace(/<p>(?:<[^>]+>)?@[\w-]+(?:<\/[^>]+>)? wrote:<\/p>/g, ' ')
     .replace(/<\/(?:p|li|h\d|pre|div|td|th|summary)>|<br\s*\/?>/g, ' ')
-    .replace(/<[^>]*>/g, '')
-    .replace(/&(?:lt|gt|quot|#39|nbsp|amp);/g, (entity) => ENTITIES[entity])
+    // Tags and entities go in one pass, so an entity like &lt; never turns
+    // back into a tag.
+    .replace(/<[^>]*>|&(?:lt|gt|quot|#39|nbsp|amp);/g, (match) =>
+      match.startsWith('<') ? '' : ENTITIES[match]
+    )
     .replace(/\s+/g, ' ')
     .trim()
   if (text.length <= maxLength) {

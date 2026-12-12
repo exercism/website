@@ -34,8 +34,10 @@ class Forum::Post::Create
       # "Thread at a glance" show at once. Only the People column waits for
       # Forum::Thread::UpdatePosters.
       thread.update_columns(
-        reputation_awarded: false, last_post_number: number,
-        last_posted_at: post.created_at, last_post_user_id: post.user_id
+        reputation_awarded: false,
+        last_post_number: number,
+        last_posted_at: post.created_at,
+        last_post_user_id: post.user_id
       )
       post
     end

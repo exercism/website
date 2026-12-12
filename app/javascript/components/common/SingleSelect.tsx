@@ -13,6 +13,20 @@ export type SelectFilter<T> = {
   textOf: (option: T) => string
 }
 
+// The options that start with the text come first, so "r" offers R before Arturo.
+function matchingOptions<T>(
+  options: readonly T[],
+  textOf: (option: T) => string,
+  needle: string
+): T[] {
+  const position = (option: T) => textOf(option).toLowerCase().indexOf(needle)
+
+  return [
+    ...options.filter((option) => position(option) === 0),
+    ...options.filter((option) => position(option) > 0),
+  ]
+}
+
 export const SingleSelect = <T extends unknown>({
   options: allOptions,
   value,
@@ -40,9 +54,7 @@ export const SingleSelect = <T extends unknown>({
   const needle = query.trim().toLowerCase()
   const options =
     filter && needle
-      ? allOptions.filter((o) =>
-          filter.textOf(o).toLowerCase().includes(needle)
-        )
+      ? matchingOptions(allOptions, filter.textOf, needle)
       : allOptions
   const {
     buttonAttributes,

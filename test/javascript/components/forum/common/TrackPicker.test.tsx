@@ -4,20 +4,22 @@ import userEvent from '@testing-library/user-event'
 import { TrackPicker } from '@/components/forum/common/TrackPicker'
 import { ForumSelect } from '@/components/forum/common/ForumSelect'
 
-const tracks = ['C', 'JavaScript', 'Racket', 'TypeScript'].map((title) => ({
-  slug: title.toLowerCase(),
-  title,
-  iconUrl: `https://example.test/${title}.svg`,
-}))
+const tracksCalled = (...titles: string[]) =>
+  titles.map((title) => ({
+    slug: title.toLowerCase(),
+    title,
+    iconUrl: `https://example.test/${title}.svg`,
+  }))
+const tracks = tracksCalled('C', 'JavaScript', 'Racket', 'TypeScript')
 
 const onChange = jest.fn()
 
-function renderPicker() {
+function renderPicker(titles?: string[]) {
   render(
     <TrackPicker
       ariaLabel="Track"
       anyLabel="Any track"
-      tracks={tracks}
+      tracks={titles ? tracksCalled(...titles) : tracks}
       value={null}
       onChange={onChange}
     />
@@ -119,24 +121,58 @@ describe('TrackPicker', () => {
     expect(options()).toHaveLength(4)
   })
 
-  it('does not submit a form around it on Enter', async () => {
-    const onSubmit = jest.fn((e: React.FormEvent) => e.preventDefault())
-    render(
-      <form onSubmit={onSubmit}>
-        <TrackPicker
-          ariaLabel="Track"
-          tracks={tracks}
-          value="c"
-          onChange={onChange}
-        />
-        <button type="submit">Search</button>
-      </form>
-    )
-    await userEvent.click(screen.getAllByRole('button')[0])
-    await userEvent.type(box(), 'script{enter}')
+  it('puts titles that start with the text first, each group in its own order', async () => {
+    renderPicker(['Arturo', 'Clojure', 'R', 'Racket', 'Ruby'])
+    await userEvent.click(picker())
+    await userEvent.type(box(), 'r')
 
-    expect(onSubmit).not.toHaveBeenCalled()
+    expect(options()).toEqual(['R', 'Racket', 'Ruby', 'Arturo', 'Clojure'])
   })
+
+  it('picks the first match on Enter', async () => {
+    renderPicker(['Arturo', 'R', 'Racket'])
+    await userEvent.click(picker())
+    await userEvent.type(box(), 'r{enter}')
+
+    expect(onChange).toHaveBeenCalledTimes(1)
+    expect(onChange).toHaveBeenCalledWith('r')
+    expect(screen.queryByRole('textbox')).toBeNull()
+  })
+
+  it.each([
+    ['nothing typed', '{enter}'],
+    ['only spaces typed', '  {enter}'],
+    ['no matches', 'zzz{enter}'],
+  ])('does nothing on Enter with %s', async (_, text) => {
+    renderPicker()
+    await userEvent.click(picker())
+    await userEvent.type(box(), text)
+
+    expect(onChange).not.toHaveBeenCalled()
+    expect(box()).toBeInTheDocument()
+  })
+
+  it.each(['script{enter}', 'zzz{enter}', '{enter}'])(
+    'does not submit a form around it when you type "%s"',
+    async (text) => {
+      const onSubmit = jest.fn((e: React.FormEvent) => e.preventDefault())
+      render(
+        <form onSubmit={onSubmit}>
+          <TrackPicker
+            ariaLabel="Track"
+            tracks={tracks}
+            value="c"
+            onChange={onChange}
+          />
+          <button type="submit">Search</button>
+        </form>
+      )
+      await userEvent.click(screen.getAllByRole('button')[0])
+      await userEvent.type(box(), text)
+
+      expect(onSubmit).not.toHaveBeenCalled()
+    }
+  )
 
   it('leaves the focus alone when opened by touch', () => {
     renderPicker()

@@ -106,6 +106,9 @@ export const useDropdown = (
       case 'Enter':
         // Enter would submit a form around the dropdown.
         e.preventDefault()
+        if (filterElementRef.current?.value.trim() && itemLength > 0) {
+          onItemSelect?.(0)
+        }
 
         break
       case 'Tab':

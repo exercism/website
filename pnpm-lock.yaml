@@ -832,9 +832,6 @@ importers:
       use-memory-value:
         specifier: ^1.2.0
         version: 1.2.0(localforage@1.10.0)(react-fast-compare@3.2.4)(react@19.3.1)
-      uuid:
-        specifier: ^14.0.3
-        version: 14.0.3
       vite:
         specifier: ^8.4.1
         version: 8.4.1(@types/node@26.6.2)(esbuild@0.28.2)(jiti@1.21.7)(yaml@2.9.1)
@@ -965,9 +962,6 @@ importers:
       '@types/ua-parser-js':
         specifier: ^0.7.39
         version: 0.7.39
-      '@types/uuid':
-        specifier: ^8.3.4
-        version: 8.3.4
       '@types/xxhashjs':
         specifier: ^0.2.4
         version: 0.2.4
@@ -3034,9 +3028,6 @@ packages:
 
   '@types/ua-parser-js@0.7.39':
     resolution: {integrity: sha512-P/oDfpofrdtF5xw433SPALpdSchtJmY7nsJItf8h3KXqOslkbySh8zq4dSWXH2oTjRvJ5PczVEoCZPow6GicLg==}
-
-  '@types/uuid@8.3.4':
-    resolution: {integrity: sha512-c/I8ZRb51j+pYGAu5CrFMRxqZ2ke4y2grEBO5AUjgSkSk+qT2Ea+OdWElz/OiMf5MNpn2b17kuVBwZLQJXzihw==}
 
   '@types/xxhashjs@0.2.4':
     resolution: {integrity: sha512-E2+ZoJY2JjmVPN0iQM5gJvZkk98O2PYXSi6HrciEk3EKF34+mauEk/HgwTeCz+2r8HXHMKpucrwy4qTT12OPaQ==}
@@ -6917,10 +6908,6 @@ packages:
   utrie@1.0.2:
     resolution: {integrity: sha512-1MLa5ouZiOmQzUbjbu9VmjLzn1QLXBhwpUa7kdLUQK+KQ5KA9I1vk5U4YHe/X2Ch7PYnJfWuWT+VbuxbGwljhw==}
 
-  uuid@14.0.3:
-    resolution: {integrity: sha512-Sc5u1VVln93y1Xnz4R+CunOZc7R9LUcTmhj7Rc7Eg3HVcf7rVn2FOoa812fe0W8p3jD7xeoGSYbfqCGGH2B6xw==}
-    hasBin: true
-
   v8-compile-cache@2.4.0:
     resolution: {integrity: sha512-ocyWc3bAHBB/guyqJQVI5o4BZkPhznPYUG2ea80Gond/BgNWpap8TOmLSeeQG7bnh2KMISxskdADG59j7zruhw==}
 
@@ -9909,8 +9896,6 @@ snapshots:
       '@types/jest': 27.5.2
 
   '@types/ua-parser-js@0.7.39': {}
-
-  '@types/uuid@8.3.4': {}
 
   '@types/xxhashjs@0.2.4':
     dependencies:
@@ -14189,8 +14174,6 @@ snapshots:
   utrie@1.0.2:
     dependencies:
       base64-arraybuffer: 1.0.2
-
-  uuid@14.0.3: {}
 
   v8-compile-cache@2.4.0: {}
 

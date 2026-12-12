@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react'
 import type { ForumPost } from '@/components/forum/types'
+import { PAGE_GONE_EVENT } from '@/inertia/page-load-fallback'
 import { useViewer } from '@/hooks/forum/use-viewer'
 import { updateReading } from '@/utils/forum/api'
 import { reportError } from '@/utils/forum/report-error'
@@ -9,7 +10,7 @@ const SAVE_DELAY_MS = 2000
 /**
  * Records the furthest post the signed-in user has scrolled to, so thread lists
  * can show what is unread. It watches the posts on the page and saves at most
- * once every two seconds.
+ * once every two seconds. Once the thread has gone, there is nothing to save.
  */
 export function ReadingTracker({
   threadId,
@@ -33,7 +34,7 @@ export function ReadingTracker({
       timer = null
       if (furthestSeen.current > lastSaved.current) {
         lastSaved.current = furthestSeen.current
-        updateReading(threadId, furthestSeen.current).catch(reportError)
+        updateReading(threadId, furthestSeen.current).catch(reportSaveError)
       }
     }
 
@@ -64,7 +65,17 @@ export function ReadingTracker({
         observers.forEach((observer) => observer.observe(element))
       )
 
+    const stop = () => {
+      observers.forEach((observer) => observer.disconnect())
+      if (timer) {
+        clearTimeout(timer)
+        timer = null
+      }
+    }
+    document.addEventListener(PAGE_GONE_EVENT, stop)
+
     return () => {
+      document.removeEventListener(PAGE_GONE_EVENT, stop)
       observers.forEach((observer) => observer.disconnect())
       if (timer) {
         clearTimeout(timer)
@@ -74,4 +85,12 @@ export function ReadingTracker({
   }, [isSignedIn, threadId, postIds])
 
   return null
+}
+
+// The thread can be deleted just before a save, and before the page hears of it.
+function reportSaveError(error: unknown): void {
+  if (error instanceof Response && error.status === 404) {
+    return
+  }
+  reportError(error)
 }

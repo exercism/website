@@ -337,7 +337,7 @@ Each user's writes are limited with `rate_limit_for_user` in the API controllers
 
 `hooks/forum/thread-page-updates.ts` makes every change to the thread page's props after a write. A component calls the API and then one named update, and never changes props itself. Each update is made in one step with `router.replace`, using the props the page has at that moment. If the browser has moved to another page by then, it changes nothing.
 
-- `postAdded` adds the reply to the page, replaces the thread (counts, last poster), adds the post to the writer's `editablePostIds` and `deletablePostIds`, and sets `postNumber` so the page scrolls to it. It changes the URL to the post's URL in the history entry Inertia manages, without a request, so Back and Forward still work. It clears the page's `replyDraft`, because the server deletes the draft. If the reader isn't on the thread's last page, or that page is full (`posts.meta.perPage`), it visits the post's URL instead.
+- `postAdded` adds the reply to the page (or replaces it, if a live refresh brought it first), replaces the thread (counts, last poster), adds the post to the writer's `editablePostIds` and `deletablePostIds`, and sets `postNumber` so the page scrolls to it. It changes the URL to the post's URL in the history entry Inertia manages, without a request, so Back and Forward still work. It clears the page's `replyDraft`, because the server deletes the draft. If the reader isn't on the thread's last page, or that page is full (`posts.meta.perPage`), it visits the post's URL instead. Changing the URL makes Inertia drop a live refresh that is under way, so it then asks for the live props again.
 - `postChanged` replaces the edited post and the thread, because the thread's resolution box quotes the resolution.
 - `postDeleted` takes a removed reply off the page, and takes its number out of the replies to it on the page. For an opening post its author deleted, it puts the placeholder in its place. It replaces the thread (counts, last poster, resolution), and takes the post out of `editablePostIds` and `deletablePostIds`. If deleting the opening post deleted the thread, it visits the thread's category.
 - `resolutionChanged` replaces the thread and the posts whose flag changed.
@@ -348,6 +348,22 @@ Each user's writes are limited with `rate_limit_for_user` in the API controllers
 - `threadDeleted` visits the thread's category.
 
 The thread's `lastReadPostNumber` is not on the page. The server marks the writer's new reply as read.
+
+### Live updates
+
+A signed-in reader's thread page keeps itself up to date while it is open.
+`thread`, `posts`, `viewerState` and `moderation` are Inertia live props (`live` in `app/inertia/page.rb`), and they listen to the thread's stream.
+When something on the thread changes, the server sends that stream a message that says only that there was a change, and the browser reloads those props through the page's controller.
+So each reader gets the posts they are allowed to see, as on a page load.
+
+- **Sending.** `Forum::Thread::NotifyReaders` sends the message once the transaction has committed. Most of the forum's writes skip callbacks, so every command that changes what the page shows calls it. A new one has to call it too. `test/commands/forum/thread/notify_readers_test.rb` lists the writes.
+- **What the reader sees.** A new reply appears at the end of the last page. If that page is full, only the pagination changes. Edits, deletions, likes, the resolution and moderators' decisions change in place. `postNumber` isn't live, so the page doesn't scroll, and the reply dock is in the layout, so whatever is being written stays.
+- **Listening.** `InertiaChannel` takes signed-in users only, and only stream names signed by the server. The page uses the socket that the rest of the site's channels use (`inertia/live-transport.ts`). Signed-out visitors' pages are cached, so their props are ordinary computed ones.
+- **A refresh that fails.** The page stays as it is, and the next change refreshes it (`inertia/page-load-fallback.ts`). A 404 means the thread was deleted or the reader can't see it any more. Then `ThreadView` says so in a toast and goes to the thread's category, with the reply dock still open. `ReadingTracker` drops a save it hadn't sent yet.
+- **Names.** A live prop's name is in camelCase in the page object. The browser looks for the name among the page's props, which are in camelCase, and never reloads one that it doesn't find.
+- **Back.** Inertia doesn't refresh live props when Back restores a page.
+
+Messages has its own channel (see "Private messages").
 
 ## Who can see and do what
 
@@ -487,7 +503,7 @@ Because the HTML is cached, `ThreadViewBeacon` tells the server when someone vie
 
 ## Props and the API
 
-A partial reload (`router.reload({ only })`) names props as the page object gives them, in snake_case (`new_thread`, `reply_draft`, `thread_states`). The server picks the props first and camelCases their keys after. `utils/forum/partial-reloads.ts` holds the lists that pages reuse.
+A partial reload (`router.reload({ only })`) names props as the page object gives them, in snake_case (`new_thread`, `reply_draft`, `thread_states`), apart from live props, which are in camelCase (see "Live updates"). The server picks the props first and camelCases their keys after. `utils/forum/partial-reloads.ts` holds the lists that pages reuse.
 
 `utils/forum/api.ts` sends snake_case bodies and returns camelCase results. `sendRequest` camelCases the response with `humps`, and Inertia's prop transformer (`config/initializers/inertia_rails.rb`) spells keys the same way (`contentHtml`), so a post has the same keys whether it came from a page or from the API.
 

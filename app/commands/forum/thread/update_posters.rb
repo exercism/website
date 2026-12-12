@@ -22,6 +22,7 @@ class Forum::Thread::UpdatePosters
   def call
     Forum::Thread::UpdateLastPost.(thread)
     thread.update_columns(participant_ids:)
+    Forum::Thread::NotifyReaders.(thread)
   end
 
   private

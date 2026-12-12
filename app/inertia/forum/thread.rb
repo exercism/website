@@ -3,6 +3,9 @@
 # Each page of posts has its own canonical URL, such as /forum/t/<slug>/<id>?page=2,
 # so search engines index the posts on every page. A post's URL names the page
 # that holds the post.
+#
+# The page keeps itself up to date while it is open (see
+# Forum::Thread::NotifyReaders). post_number isn't live, as it scrolls the page.
 class Inertia::Forum::Thread < Inertia::Forum::Page
   component "Forum/Threads/Show"
   access :public
@@ -23,10 +26,10 @@ class Inertia::Forum::Thread < Inertia::Forum::Page
   def props
     {
       **super,
-      thread: computed { ::Forum::SerializeThread.(thread) },
-      posts: computed { serialize_posts },
-      viewer_state: computed { ::Forum::SerializeThreadViewerState.(thread, posts, user) },
-      moderation: computed { moderation_props },
+      thread: live(thread) { ::Forum::SerializeThread.(thread) },
+      posts: live(thread) { serialize_posts },
+      viewerState: live(thread) { ::Forum::SerializeThreadViewerState.(thread, posts, user) },
+      moderation: live(thread) { moderation_props },
       post_number: post_number&.to_i,
       unwatch: computed { unwatch_props },
       reply_draft: optional { ::Forum::SerializeDraft.(::Forum::Draft.find_by(user:, key: ::Forum::Draft.reply_key(thread))) }

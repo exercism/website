@@ -1,10 +1,13 @@
 import React, { useEffect } from 'react'
+import { router } from '@inertiajs/react'
+import toast from 'react-hot-toast'
 import type { ThreadsShowProps } from '@/components/forum/types'
 import { THREAD_POSTS_PROPS } from '@/utils/forum/partial-reloads'
-import { threadPath, withPage } from '@/utils/forum/urls'
+import { categoryPath, threadPath, withPage } from '@/utils/forum/urls'
 import { isHiddenPost } from '@/utils/forum/hidden-post'
 import { canReplyTo, threadRef } from '@/utils/forum/replying'
 import { userOrDeleted } from '@/utils/forum/users'
+import { PAGE_GONE_EVENT } from '@/inertia/page-load-fallback'
 import { useAppTranslation } from '@/i18n/useAppTranslation'
 import { Pagination } from '../common/Pagination'
 import { ForumColumns } from '../layout/ForumColumns'
@@ -38,6 +41,7 @@ export function ThreadView({
   // to sign in and back, as Start new thread does.
   const showReplyButton = canReply || (viewer === null && !thread.isLocked)
   useCloseReplyDock(thread.id, canReply)
+  useLeaveWhenGone(categoryPath(thread.category), t('gone'))
   const handlesByNumber = new Map(
     posts.results.map((post) => [
       post.number,
@@ -130,4 +134,18 @@ function useCloseReplyDock(threadId: number, canReply: boolean) {
       close()
     }
   }, [threadId, canReply])
+}
+
+// Someone deleted the thread while it was open, or the viewer can't see it any
+// more, so this goes to its category, as it does for whoever deleted it. The
+// dock stays open with whatever the viewer was writing.
+function useLeaveWhenGone(href: string, message: string) {
+  useEffect(() => {
+    const leave = () => {
+      toast(message)
+      router.visit(href)
+    }
+    document.addEventListener(PAGE_GONE_EVENT, leave)
+    return () => document.removeEventListener(PAGE_GONE_EVENT, leave)
+  }, [href, message])
 }

@@ -12,6 +12,7 @@ class Forum::Post::Update
     post.copy_remote_images_later
     post.fetch_link_titles_later
     Forum::Post::NotifyMentionedUsers.defer(post)
+    Forum::Thread::NotifyReaders.(post.thread)
     post
   end
 

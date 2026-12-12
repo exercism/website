@@ -25,6 +25,7 @@ class Forum::Thread::Delete
       thread.destroy!
     end
     Forum::Thread::ForgetReputationLinks.defer(thread.id)
+    Forum::Thread::NotifyReaders.(thread)
   end
 
   private

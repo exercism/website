@@ -188,6 +188,16 @@ class Inertia::Page
     InertiaRails.optional { page.instance_exec(&block) }
   end
 
+  # A computed prop that stays up to date while the page is open. When one of the
+  # streams is broadcast to, as in InertiaRails.broadcast(thread), the browser
+  # asks for the prop again with a partial reload. Write its name in camelCase,
+  # such as viewerState, because the browser looks the name up among the page's
+  # props, and would never find viewer_state.
+  def live(*streams, &block)
+    page = self
+    InertiaRails.live(streams:) { page.instance_exec(&block) }
+  end
+
   # Every string under a locale scope, as a hash for props. The English strings
   # give the list of keys, and each one goes through t() on its own in the
   # current locale. A key missing from a translation behaves as it does in a

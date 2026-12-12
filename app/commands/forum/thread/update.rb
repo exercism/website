@@ -20,6 +20,7 @@ class Forum::Thread::Update
       thread.pinned_at = flag_time(pinned, thread.pinned_at) unless pinned == UNCHANGED
       thread.save!
     end
+    Forum::Thread::NotifyReaders.(thread)
     thread
   end
 

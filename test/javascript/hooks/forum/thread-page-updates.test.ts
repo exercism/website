@@ -20,11 +20,13 @@ import type {
 
 const mockReplace = jest.fn()
 const mockVisit = jest.fn()
+const mockReload = jest.fn()
 const mockUsePage = jest.fn()
 jest.mock('@inertiajs/react', () => ({
   router: {
     replace: (...args: unknown[]) => mockReplace(...args),
     visit: (...args: unknown[]) => mockVisit(...args),
+    reload: (...args: unknown[]) => mockReload(...args),
   },
   usePage: () => mockUsePage(),
 }))
@@ -137,6 +139,18 @@ describe('withPostAdded', () => {
     expect(updated.viewerState?.isWatching).toBe(true)
     expect(updated.postNumber).toBe(3)
     expect(updated.replyDraft).toBeNull()
+  })
+
+  it('adds nothing twice if a live refresh brought the post first', () => {
+    const refreshed = props({ thread: thread({ postsCount: 3 }) })
+    refreshed.posts.results.push(post(3))
+    refreshed.posts.meta.totalCount = 3
+
+    const updated = withPostAdded(refreshed, result)
+
+    expect(updated.posts.results.map((p) => p.id)).toEqual([1, 2, 3])
+    expect(updated.posts.meta.totalCount).toBe(3)
+    expect(updated.postNumber).toBe(3)
   })
 
   it('leaves out the reply draft if the page has none', () => {
@@ -375,6 +389,27 @@ describe('useThreadPageUpdates postAdded', () => {
         preserveState: true,
       })
     )
+
+    // Changing the URL drops a live refresh that is under way.
+    expect(mockReload).not.toHaveBeenCalled()
+    mockReplace.mock.calls[0][0].onSuccess()
+    expect(mockReload).toHaveBeenCalledWith({
+      only: ['thread', 'posts', 'viewerState', 'moderation'],
+      preserveErrors: true,
+    })
+  })
+
+  it('stays on a page that its live refresh has filled with the reply', () => {
+    const refreshed = props()
+    refreshed.posts.results.push(reply)
+    refreshed.posts.meta.perPage = 3
+    mockUsePage.mockReturnValue({ props: refreshed })
+    const { result: hook } = renderHook(() => useThreadPageUpdates())
+
+    hook.current.postAdded(result)
+
+    expect(mockVisit).not.toHaveBeenCalled()
+    expect(mockReplace).toHaveBeenCalledTimes(1)
   })
 
   it('visits the post if the page is full', () => {

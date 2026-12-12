@@ -1,6 +1,7 @@
 import React from 'react'
 import { createInertiaApp } from '@inertiajs/react'
 import { initSentry } from '@/utils/sentry'
+import { liveTransport } from '@/inertia/live-transport'
 import { PageProvider } from '@/inertia/PageProvider'
 import { initPageLoadFallback } from '@/inertia/page-load-fallback'
 import { DEFAULT_LOCALE, pageLocale } from '@/utils/page-locale'
@@ -40,5 +41,6 @@ if (typeof window !== 'undefined') {
 createInertiaApp({
   pages: '../pages',
   strictMode: true,
+  live: liveTransport,
   withApp: (app) => <PageProvider>{app}</PageProvider>,
 })

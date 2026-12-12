@@ -1,5 +1,6 @@
 # Asks Jev who helped the thread's opener, and returns the level of reputation
 # token each helper earns, keyed by user. People who didn't help are left out.
+# Jev's answers are kept in a Forum::ThreadReputationCheck, so we can explain the result.
 class Forum::Thread::DetermineHelpLevels
   include Mandate
 
@@ -23,12 +24,17 @@ class Forum::Thread::DetermineHelpLevels
 
   def call
     return {} if helpers.empty?
+
+    levels.tap { record_check! }
+  end
+
+  private
+  def levels
     return {} unless needs_help?
 
     helpers.index_with { |helper| level_for(helper) }.compact
   end
 
-  private
   def level_for(helper)
     return :solved if helper == solver
 
@@ -86,6 +92,26 @@ class Forum::Thread::DetermineHelpLevels
     }
   rescue KeyError, TypeError, NoMethodError => e
     raise Jev::Ask::Unavailable, "Jev sent an answer we couldn't read: #{e.message}"
+  end
+
+  def record_check!
+    Forum::ThreadReputationCheck.create!(
+      thread:,
+      answers: {
+        needs_help: answers["needs_help"],
+        solver: with_user_ids(answers["solver"]),
+        contributions: helpers.to_h { |helper| [helper.id, answers[contribution_key(helper)]] }
+      }
+    )
+  end
+
+  # Handles can change, and shouldn't be kept once an account is deleted.
+  def with_user_ids(answer)
+    ids = helpers.to_h { |helper| [helper.handle, helper.id] }
+    answer.merge(
+      "choice" => ids.fetch(answer["choice"], answer["choice"]),
+      "probabilities" => answer["probabilities"]&.transform_keys { |handle| ids.fetch(handle, handle) }
+    )
   end
 
   # Everyone who posted, apart from the opener and the system and ghost users.

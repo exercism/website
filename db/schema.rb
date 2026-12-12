@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.2].define(version: 2026_12_12_191046) do
+ActiveRecord::Schema[7.2].define(version: 2026_12_12_202128) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "citext"
   enable_extension "plpgsql"
@@ -675,6 +675,13 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_12_191046) do
     t.datetime "updated_at", null: false
     t.index ["thread_id", "user_id"], name: "index_forum_thread_readings_on_thread_id_and_user_id"
     t.index ["user_id", "thread_id"], name: "index_forum_thread_readings_on_user_id_and_thread_id", unique: true
+  end
+
+  create_table "forum_thread_reputation_checks", force: :cascade do |t|
+    t.bigint "thread_id", null: false
+    t.jsonb "answers", null: false
+    t.datetime "created_at", null: false
+    t.index ["thread_id"], name: "index_forum_thread_reputation_checks_on_thread_id"
   end
 
   create_table "forum_thread_watches", force: :cascade do |t|

@@ -87,6 +87,7 @@ class Forum::Thread::DetermineHelpLevelsTest < ActiveSupport::TestCase
 
     assert_empty Forum::Thread::DetermineHelpLevels.(thread)
     assert_not_requested(:post, Exercism.config.jev_api_url)
+    refute Forum::ThreadReputationCheck.exists?
   end
 
   test "gives the solver solved, and the others a level from their contribution" do
@@ -136,6 +137,56 @@ class Forum::Thread::DetermineHelpLevelsTest < ActiveSupport::TestCase
 
     stub_jev_help!(contributions: {})
     assert_raises(Jev::Ask::Unavailable) { Forum::Thread::DetermineHelpLevels.(thread) }
+    refute Forum::ThreadReputationCheck.exists?
+  end
+
+  test "keeps Jev's answers, with user ids in place of handles" do
+    thread, solver, helper = thread_with_helpers(2)
+    stub_jev_help!(
+      solver: solver.handle,
+      solver_probabilities: { solver.handle => 0.7, helper.handle => 0.1, "nobody" => 0.2 },
+      contributions: { solver.handle => 3, helper.handle => 0 }
+    )
+
+    Forum::Thread::DetermineHelpLevels.(thread)
+
+    check = Forum::ThreadReputationCheck.sole
+    assert_equal thread, check.thread
+    assert_equal({
+      "needs_help" => { "type" => "noul", "noul" => 0.9 },
+      "solver" => {
+        "type" => "choice", "choice" => solver.id,
+        "probabilities" => { solver.id.to_s => 0.7, helper.id.to_s => 0.1, "nobody" => 0.2 }
+      },
+      "contributions" => {
+        solver.id.to_s => { "type" => "choice", "choice" => "3" },
+        helper.id.to_s => { "type" => "choice", "choice" => "0" }
+      }
+    }, check.answers)
+  end
+
+  test "keeps Jev's answers when nobody earns anything" do
+    thread, helper = thread_with_helpers(1)
+    stub_jev_help!(needs_help: 0.1, contributions: { helper.handle => 3 })
+
+    assert_empty Forum::Thread::DetermineHelpLevels.(thread)
+
+    answers = Forum::ThreadReputationCheck.sole.answers
+    assert_equal 0.1, answers["needs_help"]["noul"]
+    assert_equal "nobody", answers["solver"]["choice"]
+    assert_equal "3", answers["contributions"][helper.id.to_s]["choice"]
+  end
+
+  test "keeps a record of each scoring" do
+    thread, helper = thread_with_helpers(1)
+
+    [0, 3].each do |contribution|
+      stub_jev_help!(contributions: { helper.handle => contribution })
+      Forum::Thread::DetermineHelpLevels.(thread.reload)
+    end
+
+    checks = Forum::ThreadReputationCheck.where(thread:).order(:id)
+    assert_equal(%w[0 3], checks.map { |check| check.answers["contributions"][helper.id.to_s]["choice"] })
   end
 
   private

@@ -87,6 +87,30 @@ class ForumNotificationsMailerTest < ActionMailer::TestCase
     end
   end
 
+  test "forum emails hide spoilers and details blocks" do
+    user = create :user
+    thread = create :forum_thread
+    content_markdown = "The answer is [spoiler]forty-two[/spoiler].\n\n<details><summary>Hint</summary>\n\nuse a loop\n\n</details>"
+    post = create(:forum_post, thread:, number: 2, content_markdown:)
+    opening_post = create(:forum_post, thread: create(:forum_thread), number: 1, content_markdown:)
+
+    emails = [
+      NotificationsMailer.with(notification: create(:forum_post_notification, user:, params: { post: })).forum_post,
+      NotificationsMailer.with(notification: create(:forum_mention_notification, user:, params: { post: })).forum_mention,
+      NotificationsMailer.with(notification: create(:forum_thread_notification, user:,
+        params: { thread: opening_post.thread, watched_category_key: "support" })).forum_thread
+    ]
+
+    emails.each do |email|
+      [email.html_part.body.to_s, email.text_part.body.to_s].each do |body|
+        assert_includes body, "The answer is (spoiler hidden, view it on Exercism)."
+        refute_includes body, "forty-two"
+        refute_includes body, "Hint"
+        refute_includes body, "use a loop"
+      end
+    end
+  end
+
   private
   def unwatch_url(html) = html[/href="([^"]+\?unwatch=[^"]*)"/, 1].gsub("&amp;", "&")
   def unwatch_token(html) = Rack::Utils.parse_query(URI(unwatch_url(html)).query)["unwatch"]

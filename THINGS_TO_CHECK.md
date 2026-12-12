@@ -14,6 +14,7 @@ The forum's PRs are merged into this branch. Each one adds what needs checking b
 - Check a `<details>` block still shows its "Spoiler" summary, and that a blurred spoiler inside one reveals on click once the block is open.
 - Send a private message with an inline and a block spoiler (`components/conversations/MessageItem.tsx`), and check they blur and reveal as in a post.
 - Search for a word near a spoiler (`components/forum/search`) and check the excerpt leaves the spoiler out. Mark a reply containing a spoiler as the answer and check the answer box (`post/AnswerBox.tsx`) leaves it out too.
+- Preview the new-message email (`/rails/mailers/notifications_mailer/conversation_message`) and the forum emails (`forum_post`, `forum_mention` and `forum_thread`) for a message and a post with an inline spoiler, a block spoiler and a `<details>` block. Check each one shows "(spoiler hidden, view it on Exercism)" in place of every spoiler, in both the HTML and the plain-text parts, and that the rest of the message still reads well in the plain-text part, with each link's address after its text.
 
 ## Large pastes
 

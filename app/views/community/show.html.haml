@@ -26,12 +26,13 @@
           = t('.main_section.recent_forum_topics')
 
         - @forum_threads.each do |thread|
-          = link_to thread.url, class: 'flex items-center bg-backgroundColorA px-20 py-12 shadow-smZ1 rounded-8 mb-8' do
-            = image_tag thread.poster_avatar_url, alt: "", class: 'me-8 h-[32px] w-[32px] rounded-circle'
+          - poster = thread.last_post_user || thread.user
+          = link_to forum_thread_link_url(thread.slug, thread.id), class: 'flex items-center bg-backgroundColorA px-20 py-12 shadow-smZ1 rounded-8 mb-8' do
+            = image_tag poster.avatar_url, alt: "", class: 'me-8 h-[32px] w-[32px] rounded-circle'
             .flex.flex-col.mr-auto
               %h5.text-h5= thread.title
               .text-textColor6.leading-150
-                = t('.main_section.latest_post_by', poster_username: thread.poster_username)
+                = t('.main_section.latest_post_by', poster_username: poster.handle)
             .message-count
               = graphical_icon "message-bubble-square"
               = thread.posts_count

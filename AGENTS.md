@@ -123,7 +123,7 @@ rm -rf .built-assets/              # Clear asset cache if needed
 
 **Forum:**
 
-- Exercism's forum lives in the `Forum` namespace with `forum_` tables, and its pages are Inertia pages. `docs/context/forum.md` describes how it is laid out. Inside that namespace `Thread` means `Forum::Thread`, so write `::Thread` for Ruby's. `Discourse::RetrieveThreads` still reads the old Discourse forum.
+- Exercism's forum lives in the `Forum` namespace with `forum_` tables, and its pages are Inertia pages. `docs/context/forum.md` describes how it is laid out. Inside that namespace `Thread` means `Forum::Thread`, so write `::Thread` for Ruby's.
 - Don't merge the forum while "Before we merge" in `docs/context/forum.md` lists anything. It lists the parts of the new design that have no functionality behind them yet.
 - `Forum.moderator?(user)` decides who counts as a forum moderator (seeing the moderators' categories, editing and deleting anyone's posts and threads, marking any thread's resolution). Deleting a forum post or thread removes it (see "Deleting posts and threads" in `docs/context/forum.md`). `Forum.audiences(user)` lists the categories' audiences a user belongs to.
 - Search uses Postgres full-text search on the generated `search_vector` columns of `forum_threads` and `forum_posts` (see "Searching" in `docs/context/forum.md`). Its tests run in the normal test transaction.

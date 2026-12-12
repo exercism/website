@@ -33,7 +33,6 @@
 @import "../components/exercise-dot";
 @import "../components/widgets/exercise";
 @import "../components/difficulty-tag";
-@import "../components/community-solution";
 @import "../components/community-solutions-list";
 @import "../components/exercise-header";
 @import "../components/completed-exercise-heading";

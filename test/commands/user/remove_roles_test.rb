@@ -33,7 +33,7 @@ class User::RemoveRolesTest < ActiveSupport::TestCase
     assert_equal updated_at, user.updated_at
   end
 
-  test "updates discourse roles" do
+  test "updates discord roles" do
     user = create :user, roles: [:staff]
 
     User::SetDiscordRoles.expects(:defer).with(user)

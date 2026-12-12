@@ -6,7 +6,6 @@ class Courses::FrontEndFundamentals < Courses::Course
   def enable_for_user!(user)
     user.update!(bootcamp_attendee: true)
     User::SetDiscordRoles.defer(user)
-    User::SetDiscourseGroups.defer(user)
 
     user.create_bootcamp_data! unless user.bootcamp_data
     user.bootcamp_data.update!(

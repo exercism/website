@@ -35,7 +35,7 @@ class User::AddRolesTest < ActiveSupport::TestCase
     assert_equal updated_at, user.updated_at
   end
 
-  test "updates discourse roles" do
+  test "updates discord roles" do
     user = create :user, roles: []
 
     User::SetDiscordRoles.expects(:defer).with(user)

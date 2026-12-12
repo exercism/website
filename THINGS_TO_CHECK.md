@@ -603,3 +603,10 @@ The forum's PRs are merged into this branch. Each one adds what needs checking b
 ## Quoting a triple-clicked paragraph
 
 - In Chrome, Safari and Firefox, triple-click the last paragraph of a post, then a paragraph in the middle of one (`components/forum/thread/QuoteSelection.tsx`). Each time the toolbar should appear above the paragraph, and Quote should quote just that paragraph.
+
+## Stopping calls to Discourse
+
+- Sign in as a new user who has never posted, and post a reply in a forum thread (`components/forum/composer/ReplyDock.tsx`). If the account is trusted, check that the Discourser badge ("Joined Exercism's forum") appears at `/journey/badges` once Sidekiq has run. If the account is untrusted, check that the badge appears only after Jev passes the post or a moderator approves it.
+- Check that a user whose only post a moderator rejected doesn't get the Discourser badge.
+- Check that someone who already had the Discourser badge from Discourse still has it.
+- Create a track in development (`Track::Create`) and check it no longer calls Discourse to make a category.

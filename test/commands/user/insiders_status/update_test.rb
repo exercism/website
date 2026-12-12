@@ -28,7 +28,6 @@ class User::InsidersStatus::UpdateTest < ActiveSupport::TestCase
     User::InsidersStatus::DetermineEligibilityStatus.expects(:call).returns(:ineligible)
 
     User::SetDiscordRoles.expects(:defer).with(user)
-    User::SetDiscourseGroups.expects(:defer).with(user)
     User::Notification::Create.expects(:defer).never
     User::UpdateFlair.expects(:defer).with(user)
     User::NotifyJikiOfInsiderChange.expects(:defer).with(user, :deactivated)
@@ -64,7 +63,6 @@ class User::InsidersStatus::UpdateTest < ActiveSupport::TestCase
       User::InsidersStatus::DetermineEligibilityStatus.expects(:call).returns(:ineligible)
 
       User::SetDiscordRoles.expects(:defer).with(user)
-      User::SetDiscourseGroups.expects(:defer).with(user)
       User::Notification::Create.expects(:defer).never
       User::UpdateFlair.expects(:defer).with(user)
 
@@ -82,7 +80,6 @@ class User::InsidersStatus::UpdateTest < ActiveSupport::TestCase
       User::InsidersStatus::DetermineEligibilityStatus.expects(:call).returns(status)
 
       User::SetDiscordRoles.expects(:defer).with(user).never
-      User::SetDiscourseGroups.expects(:defer).with(user).never
       User::Notification::Create.expects(:defer).never
 
       User::InsidersStatus::Update.(user)
@@ -107,8 +104,6 @@ class User::InsidersStatus::UpdateTest < ActiveSupport::TestCase
     last_payment = create(:payments_payment, created_at: Time.current - 20.days, user:,
       amount_in_cents: Insiders::MINIMUM_AMOUNT_IN_CENTS)
 
-    User::SetDiscourseGroups.stubs(:defer)
-
     perform_enqueued_jobs { User::InsidersStatus::Update.(user.reload) }
     assert user.insider?
 
@@ -127,8 +122,6 @@ class User::InsidersStatus::UpdateTest < ActiveSupport::TestCase
 
   test "ineligible: user is no longer insider when there are no payments" do
     user = create :user, insiders_status: :active
-
-    User::SetDiscourseGroups.stubs(:defer)
 
     perform_enqueued_jobs do
       User::InsidersStatus::Update.(user)

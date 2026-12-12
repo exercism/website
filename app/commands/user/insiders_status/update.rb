@@ -44,7 +44,6 @@ class User::InsidersStatus::Update
       # If someone was an insider but they are no longer eligible,
       # we need to revert a load of bits
       User::SetDiscordRoles.defer(user)
-      User::SetDiscourseGroups.defer(user)
       User::UpdateFlair.defer(user)
       User::NotifyJikiOfInsiderChange.defer(user, :deactivated)
 

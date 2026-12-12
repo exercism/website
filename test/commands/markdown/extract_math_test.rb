@@ -11,11 +11,8 @@ class Markdown::ExtractMathTest < ActiveSupport::TestCase
     assert_equal "So #{expressions.keys.first} and #{expressions.keys.last}.", markdown
   end
 
-  test "gives each render its own tokens" do
-    first = Markdown::ExtractMath.("[math]x[/math]").last.keys.first
-    second = Markdown::ExtractMath.("[math]x[/math]").last.keys.first
-
-    refute_equal first, second
+  test "numbers the tokens" do
+    assert_equal ["\u{E000}0\u{E001}", "\u{E000}1\u{E001}"], Markdown::ExtractMath.("[math]x[/math] [math]y[/math]").last.keys
   end
 
   test "leaves math in code and raw HTML blocks as it is" do

@@ -42,6 +42,17 @@ class Markdown::RenderSpoilersTest < ActiveSupport::TestCase
     assert_equal "<p><em>a [spoiler]b</em> c[/spoiler]</p>", render("*a [spoiler]b* c[/spoiler]")
   end
 
+  test "an opening marker at the end of a line of text starts a block spoiler" do
+    assert_equal "<p>Hello</p><div #{ATTRIBUTES}><p>foo</p></div>", render("Hello [spoiler]\n\nfoo\n\n[/spoiler]").gsub(/>\s+</, "><")
+  end
+
+  test "a closing marker at the start of a line of text ends a block spoiler" do
+    html = render("[spoiler]\n```ruby\nputs 42\n```\n[/spoiler] more text")
+
+    assert_equal %(<div #{ATTRIBUTES}><pre><code class="language-ruby">puts 42\n</code></pre></div><p>more text</p>),
+      html.gsub(/>\s+</, "><")
+  end
+
   test "a spoiler inside a spoiler" do
     html = render("[spoiler]\nOuter [spoiler]inner[/spoiler]\n\nMore\n[/spoiler]")
 

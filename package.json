@@ -20,7 +20,7 @@
     "@codemirror/view": "^6.44.2",
     "@exercism/codemirror-lang-8th": "^1.0.1",
     "@exercism/codemirror-lang-abap": "^1.0.1",
-    "@exercism/codemirror-lang-arturo": "^1.0.1",
+    "@exercism/codemirror-lang-arturo": "^1.0.2",
     "@exercism/codemirror-lang-assembly": "^1.0.1",
     "@exercism/codemirror-lang-awk": "^3.0.1",
     "@exercism/codemirror-lang-ballerina": "^1.0.1",

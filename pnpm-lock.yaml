@@ -251,8 +251,8 @@ importers:
         specifier: ^1.0.1
         version: 1.0.1
       '@exercism/codemirror-lang-arturo':
-        specifier: ^1.0.1
-        version: 1.0.1
+        specifier: ^1.0.2
+        version: 1.0.2
       '@exercism/codemirror-lang-assembly':
         specifier: ^1.0.1
         version: 1.0.1
@@ -2038,8 +2038,8 @@ packages:
   '@exercism/codemirror-lang-abap@1.0.1':
     resolution: {integrity: sha512-3QZdLspeDvQVX6OItdCzIM8HwmOV845ATBmbgtpgjvZhtc1Co9tOnk9v5ckNG6Tpo50ZVKdN9b9h+upC0RZb4A==}
 
-  '@exercism/codemirror-lang-arturo@1.0.1':
-    resolution: {integrity: sha512-u1wGVilJHzYsgvfx/MCMVuxMeRafX29Czjx052RqGZElDdMk3Pwet72wEeZ/BvlwKj26PPLe4PFTAReg76Y3Mg==}
+  '@exercism/codemirror-lang-arturo@1.0.2':
+    resolution: {integrity: sha512-Pocm6EXseV5Ffmx3GIALQzGMZipGaVCZhHwjhdYMbyxspqifB2v3JewGKC0LYLV+YY01+kYmpNIxbhZnACkp8A==}
 
   '@exercism/codemirror-lang-assembly@1.0.1':
     resolution: {integrity: sha512-j5DE99Dvhfk1867GES7FDgyVIWrKUVKgT291rC90ZT2uFv8kLFdNWoOR5NWw2XZ1sTeN+tlQKfqeTtw9K5LPtQ==}
@@ -8393,7 +8393,7 @@ snapshots:
       '@lezer/highlight': 1.2.5
       '@lezer/lr': '@exercism/lezer-lr@1.4.1301'
 
-  '@exercism/codemirror-lang-arturo@1.0.1':
+  '@exercism/codemirror-lang-arturo@1.0.2':
     dependencies:
       '@codemirror/autocomplete': 6.20.4
       '@codemirror/language': 6.13.1

@@ -16,6 +16,7 @@ en:
       subject: "%{author_handle} mentioned you in “%{thread_title}”"
       intro: "@%{author_handle} mentioned you in the “%{thread_title}” thread."
       why: "You're getting this email because %{author_handle} mentioned you on the forum."
+    spoiler_hidden: "(spoiler hidden, view it on Exercism)"
     forum_email:
       view_thread: "View thread"
       unwatch: "Unwatch"

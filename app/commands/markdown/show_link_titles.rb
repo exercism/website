@@ -26,7 +26,8 @@ class Markdown::ShowLinkTitles
       title = titles[link["href"]]
       link.content = title.truncate(LinkTitle::MAX_TITLE_LENGTH) if title.present?
     end
-    # As in Markdown::InsertMath, which runs before this.
+    # Without the default formatting, which adds a line break after a code
+    # element at the end of a heading.
     fragment.to_html(save_with: Nokogiri::XML::Node::SaveOptions::AS_HTML)
   end
 

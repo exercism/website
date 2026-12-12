@@ -15,13 +15,17 @@ class Forum::SerializeSearchResultsTest < ActiveSupport::TestCase
 
       </details>
 
-      Then it worked.
+      Then it worked, [spoiler]with map[/spoiler].
+
+      [spoiler]
+      The other secret
+      [/spoiler]
     MD
 
     result = Forum::SerializeSearchResults.([post.thread], { post.thread_id => post }).first
 
     assert_equal post.thread_id, result[:thread][:id]
-    assert_equal({ id: post.id, number: 1, excerpt: 'I tried "this": Then it worked.' }, result[:post])
+    assert_equal({ id: post.id, number: 1, excerpt: 'I tried "this": Then it worked, .' }, result[:post])
   end
 
   test "excerpts leave out display math, as they do code, and show inline math as its TeX" do

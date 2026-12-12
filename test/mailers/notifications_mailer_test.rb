@@ -173,6 +173,28 @@ class NotificationsMailerTest < ActionMailer::TestCase
     assert_includes email.html_part.body.to_s, "https://test.exercism.org/messages/#{conversation.id}"
   end
 
+  test "conversation_message hides spoilers and details blocks" do
+    alice = create :user
+    content_markdown = "See [the docs](https://example.com/docs). The answer is [spoiler]forty-two[/spoiler].\n\n" \
+                       "<details><summary>Hint</summary>\n\nuse a loop\n\n</details>"
+    message = create(:conversation_message, content_markdown:)
+    notification = create :conversation_message_notification, status: :email_only, user: alice,
+      params: { message_id: message.id, conversation_id: message.conversation_id, sender_handle: message.user.handle }
+
+    email = NotificationsMailer.with(notification:).conversation_message
+    email.deliver_now
+
+    html = email.html_part.body.to_s
+    assert_includes html, "<em>(spoiler hidden, view it on Exercism)</em>"
+    text = email.text_part.body.to_s
+    assert_includes text, "See the docs (https://example.com/docs). The answer is (spoiler hidden, view it on Exercism)."
+    [html, text].each do |body|
+      refute_includes body, "forty-two"
+      refute_includes body, "Hint"
+      refute_includes body, "use a loop"
+    end
+  end
+
   test "conversation_message sends nothing once the message is deleted" do
     alice = create :user
     message = create :conversation_message

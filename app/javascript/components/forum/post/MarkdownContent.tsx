@@ -2,6 +2,7 @@ import React, {
   useEffect,
   useLayoutEffect,
   useMemo,
+  type KeyboardEvent,
   type MouseEvent,
 } from 'react'
 import { useHighlighting } from '@/hooks/use-syntax-highlighting'
@@ -10,7 +11,6 @@ import {
   handleCodeCopyClick,
   type CodeBlockClasses,
 } from '@/utils/forum/code-blocks'
-import { addSpoilerSummaries } from '@/utils/forum/spoilers'
 import {
   handleFootnoteClick,
   highlightFootnoteInUrl,
@@ -24,6 +24,12 @@ import {
   handleQuoteClick,
   type QuoteClasses,
 } from '@/utils/forum/post-quotes'
+import {
+  addSpoilerSummaries,
+  handleSpoilerClick,
+  handleSpoilerKey,
+  labelSpoilers,
+} from '@/utils/forum/spoilers'
 import styles from './MarkdownContent.module.css'
 
 interface MarkdownContentProps {
@@ -39,7 +45,7 @@ interface MarkdownContentProps {
 // zone, so it renders the UTC text, and the rewrite happens in an effect, after
 // hydration. KaTeX draws the math in the same way. It runs before the browser
 // paints, so once KaTeX has loaded, the composer's preview doesn't flash the
-// TeX on each keystroke.
+// TeX on each keystroke. A spoiler stays blurred until it is clicked.
 export function MarkdownContent({ html, answerNumber }: MarkdownContentProps) {
   const ref = useHighlighting<HTMLDivElement>(html)
 
@@ -68,11 +74,21 @@ export function MarkdownContent({ html, answerNumber }: MarkdownContentProps) {
   }, [ref])
 
   const content = useMemo(
-    () => addCodeHeads(addSpoilerSummaries(html), styles as CodeBlockClasses),
+    () =>
+      labelSpoilers(
+        addCodeHeads(addSpoilerSummaries(html), styles as CodeBlockClasses)
+      ),
     [html]
   )
 
   const handleClick = (event: MouseEvent) => {
+    // The first click on a spoiler only reveals it, so a link or a quote
+    // inside it isn't followed by accident.
+    if (handleSpoilerClick(event.target)) {
+      event.preventDefault()
+      event.stopPropagation()
+      return
+    }
     handleCodeCopyClick(event.target, styles as CodeBlockClasses)
     handleQuoteClick(event)
     if (ref.current) {
@@ -80,12 +96,16 @@ export function MarkdownContent({ html, answerNumber }: MarkdownContentProps) {
     }
   }
 
+  const handleKeyDown = (event: KeyboardEvent) => handleSpoilerKey(event)
+
   return (
-    // The keyboard uses the buttons in the quotes and code blocks.
+    // The keyboard uses the buttons in the quotes and code blocks, and the
+    // spoilers, which are buttons until they are revealed.
     <div
       ref={ref}
       className={`c-textual-content --base ${styles.content}`}
       onClick={handleClick}
+      onKeyDown={handleKeyDown}
       dangerouslySetInnerHTML={{ __html: content }}
     />
   )

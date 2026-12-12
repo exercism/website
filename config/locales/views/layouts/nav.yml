@@ -21,7 +21,7 @@ en:
         see_all_button: See all
         last_touched: Last touched %{time_ago}
       favorites:
-        heading: Your Favourites
+        heading: Your Favorites
         intro: Store your favorite solutions from around Exercism and learn from
           them later.
         empty_state:

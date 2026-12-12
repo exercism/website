@@ -254,6 +254,11 @@
         @apply shadow-none;
     }
 
+    /* The padding on the menus' spans stretches the badge over the avatar. */
+    .nav-element .c-avatar-flair {
+        padding: 5%;
+    }
+
     #journey-view {
         @apply absolute overflow-hidden;
         @apply flex;

@@ -2,6 +2,9 @@
 # (pages/Forum/Threads/Index.tsx). The category, track, exercise, "mine",
 # status and sort choices all come from the URL. Each choice is a partial reload, so the
 # props that hit the database are computed props.
+#
+# The threads and the counts stay up to date while the page is open. They listen
+# to each category the list covers (see Forum::Thread::NotifyReaders).
 class Inertia::Forum::Threads < Inertia::Forum::Page
   component "Forum/Threads/Index"
   access :public
@@ -26,10 +29,10 @@ class Inertia::Forum::Threads < Inertia::Forum::Page
   def props
     {
       **super,
-      threads: computed { SerializePaginatedCollection.(threads, serializer: ::Forum::SerializeThreads) },
-      thread_states: computed { thread_states },
-      counts: computed { category_counts },
-      tab_counts: computed { tab_counts },
+      threads: live(*streams) { SerializePaginatedCollection.(threads, serializer: ::Forum::SerializeThreads) },
+      threadStates: live(*streams) { thread_states },
+      counts: live(*streams) { category_counts },
+      tabCounts: live(*streams) { tab_counts },
       category: computed { category && ::Forum::SerializeCategory.(category) },
       category_viewer_state: computed { ::Forum::SerializeCategoryViewerState.(category, user) },
       categories: computed { visible_categories },
@@ -86,6 +89,15 @@ class Inertia::Forum::Threads < Inertia::Forum::Page
     ::Forum::Thread::Retrieve.(
       category:, track:, exercise:, locale:, order:, page:, user:, mine:, status:, filter:
     )
+  end
+
+  # A parent category's list includes its areas' threads. The viewer only hears
+  # about the categories they can see.
+  memoize
+  def streams
+    visible = ::Forum::Category.visible_to(user)
+    visible &= [category, *category.subcategories] if category
+    visible.map(&:live_stream)
   end
 
   # The user's unread and new markers for the page's threads

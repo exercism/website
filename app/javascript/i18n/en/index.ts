@@ -124,6 +124,7 @@ import componentsForumThreadsCategoryWatchToggleTsx from './components-forum-thr
 import componentsForumThreadsEmptyThreadsTsx from './components-forum-threads-EmptyThreads.tsx'
 import componentsForumThreadsThreadFilterMenuTsx from './components-forum-threads-ThreadFilterMenu.tsx'
 import componentsForumThreadsThreadListTsx from './components-forum-threads-ThreadList.tsx'
+import componentsForumThreadsThreadListChangedBarTsx from './components-forum-threads-ThreadListChangedBar.tsx'
 import componentsForumThreadsThreadListTabsTsx from './components-forum-threads-ThreadListTabs.tsx'
 import componentsForumThreadsThreadRowTsx from './components-forum-threads-ThreadRow.tsx'
 import componentsForumThreadsThreadStateMarkerTsx from './components-forum-threads-ThreadStateMarker.tsx'
@@ -522,6 +523,8 @@ export default {
     componentsForumThreadsThreadFilterMenuTsx,
   'components/forum/threads/ThreadList.tsx':
     componentsForumThreadsThreadListTsx,
+  'components/forum/threads/ThreadListChangedBar.tsx':
+    componentsForumThreadsThreadListChangedBarTsx,
   'components/forum/threads/ThreadListTabs.tsx':
     componentsForumThreadsThreadListTabsTsx,
   'components/forum/threads/ThreadRow.tsx': componentsForumThreadsThreadRowTsx,

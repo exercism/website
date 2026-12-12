@@ -105,6 +105,25 @@ class Forum::ThreadsControllerTest < ActionDispatch::IntegrationTest
     assert_equal ["inertia:#{thread.to_gid_param}"], channels.map { |name| InertiaRails::LiveStream.verified(name) }.uniq
   end
 
+  test "a signed-in reader's list listens to the categories it covers that they can see" do
+    get forum_root_path
+    assert_empty inertia.live_props
+
+    sign_in!
+    get forum_root_path
+    assert_equal %w[counts tabCounts threadStates threads], inertia.live_props.keys.sort
+    assert_empty inertia.live_props.keys - inertia.props.keys
+    assert_equal Forum::Category.visible_to(@current_user).map(&:key).sort, live_categories
+    refute_includes live_categories, "building_moderators"
+
+    get forum_category_path(Forum::Category.find(:building))
+    assert_equal %w[building], live_categories
+
+    sign_in! create(:user, roles: [:moderator])
+    get forum_category_path(Forum::Category.find(:building))
+    assert_equal %w[building building_moderators], live_categories
+  end
+
   test "a deleted opening post is a placeholder for everyone, moderators included" do
     thread = create :forum_thread
     create(:forum_post, thread:, number: 1, deleted_at: Time.current)
@@ -720,7 +739,7 @@ class Forum::ThreadsControllerTest < ActionDispatch::IntegrationTest
     sign_in!
 
     get "/forum/programming", params: { filter: "new", mine: "started", page: 2 }
-    inertia_reload_only :threads, :thread_states, :counts, :tab_counts, :category, :category_viewer_state, :track, :mine, :status,
+    inertia_reload_only :threads, :threadStates, :counts, :tabCounts, :category, :category_viewer_state, :track, :mine, :status,
       :order, :filter
 
     assert_inertia_props(order: "latest", filter: "new", mine: ["started"])
@@ -738,7 +757,8 @@ class Forum::ThreadsControllerTest < ActionDispatch::IntegrationTest
 
     get forum_root_path
 
-    assert_equal (inertia.props.keys.map { |key| key.to_s.underscore } - shared).sort, reloaded.sort
+    # Live props are in camelCase, and the others in snake_case.
+    assert_equal (inertia.props.keys.map { |key| key.to_s.underscore } - shared).sort, reloaded.map(&:underscore).sort
   end
 
   test "a partial reload of the list brings its new exercise and head tags" do
@@ -847,5 +867,11 @@ class Forum::ThreadsControllerTest < ActionDispatch::IntegrationTest
     get forum_root_path
     assert_equal([general_thread.id, staff_thread.id].sort, inertia.props[:threads][:results].map { |t| t[:id] }.sort)
     assert_equal 2, inertia.props[:counts]["all"]
+  end
+
+  def live_categories
+    inertia.live_props[:threads][:listeners].map do |listener|
+      InertiaRails::LiveStream.verified(listener[:channel][:name]).delete_prefix("inertia:forum_category:")
+    end.sort
   end
 end

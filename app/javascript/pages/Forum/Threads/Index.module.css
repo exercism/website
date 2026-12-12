@@ -60,6 +60,8 @@
 }
 
 .panel {
+    /* Clear of the site header, which stays at the top on a phone. */
+    scroll-margin-top: 80px;
     margin-bottom: 16px;
     background: var(--backgroundColorA);
     border: 1px solid var(--borderColor7);

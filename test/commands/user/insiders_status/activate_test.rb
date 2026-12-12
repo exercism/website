@@ -91,25 +91,7 @@ class User::InsidersStatus::ActivateTest < ActiveSupport::TestCase
   test "set discord roles when changing status to active_lifetime" do
     user = create :user, :admin
 
-    User::SetDiscourseGroups.expects(:defer)
-
-    user.update(insiders_status: :eligible_lifetime)
-    User::InsidersStatus::Activate.(user)
-  end
-
-  test "set discourse groups when changing status to active" do
-    user = create :user
-
-    User::SetDiscourseGroups.expects(:defer).with(user)
-
-    user.update(insiders_status: :eligible)
-    User::InsidersStatus::Activate.(user)
-  end
-
-  test "set discourse groups when changing status to active_lifetime" do
-    user = create :user, :admin
-
-    User::SetDiscourseGroups.expects(:defer).with(user)
+    User::SetDiscordRoles.expects(:defer).with(user)
 
     user.update(insiders_status: :eligible_lifetime)
     User::InsidersStatus::Activate.(user)
@@ -119,7 +101,6 @@ class User::InsidersStatus::ActivateTest < ActiveSupport::TestCase
     user = create :user, insiders_status: :eligible_lifetime
 
     User::SetDiscordRoles.stubs(:defer)
-    User::SetDiscourseGroups.stubs(:defer)
 
     badges = user.reload.badges.map(&:class)
     refute_includes badges, Badges::InsiderBadge
@@ -180,7 +161,6 @@ class User::InsidersStatus::ActivateTest < ActiveSupport::TestCase
     user = create :user, insiders_status: :eligible
 
     User::SetDiscordRoles.stubs(:defer)
-    User::SetDiscourseGroups.stubs(:defer)
 
     refute_includes user.reload.badges.map(&:class), Badges::InsiderBadge
 

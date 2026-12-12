@@ -189,12 +189,14 @@ class Forum::Post < ApplicationRecord
 
   # Hiding or showing a post can change whether its thread is listed, and the
   # thread's counts, last poster and participants. A moderator rejecting a post
-  # deletes it, as Delete does.
+  # deletes it, as Delete does. Once others can see an author's first post, they
+  # have joined the forum (see Badges::DiscourserBadge).
   def moderation_status_changed!
     return Forum::Post::Delete.(self, actor: moderation_actor) if moderation_rejected?
 
     Forum::Thread::UpdateVisibility.(thread)
     Forum::Thread::UpdateCounts.(thread)
+    self.class.award_discourser_badge_later(user, context: self)
   end
 
   # An author in purgatory or disabled holds back their threads, and their
@@ -213,6 +215,16 @@ class Forum::Post < ApplicationRecord
 
     Forum::Thread.where(id: where(user_id: user.id).select(:thread_id)).find_each do |thread|
       disabled ? Forum::Thread::UpdateCounts.defer(thread) : thread.update_posters_later
+    end
+
+    # Coming out of purgatory shows their posts to others.
+    award_discourser_badge_later(user) unless user.in_purgatory? || user.disabled?
+  end
+
+  # The job runs once the status change is saved, so it sees the post as others do.
+  def self.award_discourser_badge_later(user, context: nil)
+    ActiveRecord.after_all_transactions_commit do
+      AwardBadgeJob.perform_later(user, :discourser, context:)
     end
   end
 

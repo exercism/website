@@ -11,16 +11,44 @@ class Badges::DiscourserBadgeTest < ActiveSupport::TestCase
     assert_nil badge.notification_key
   end
 
-  test "award_to?" do
+  test "award_to? once others can see a post by the user" do
+    badge = create :discourser_badge
     user = create :user
+    refute badge.award_to?(user)
+
+    post = create :forum_post, user:, moderation_status: :unchecked_presume_unsafe
+    refute badge.award_to?(user)
+
+    post.update_column(:moderation_status, :checked)
+    assert badge.award_to?(user)
+  end
+
+  test "award_to? not for posts held back from others" do
     badge = create :discourser_badge
 
-    # Not registered with Discourse
-    stub_request(:get, "https://forum.exercism.org/users/by-external/#{user.id}").to_raise(DiscourseApi::NotFoundError)
-    refute badge.award_to?(user.reload)
+    %i[unclassified unchecked_presume_unsafe flagged rejected].each do |moderation_status|
+      user = create :user
+      create(:forum_post, user:, moderation_status:)
+      refute badge.award_to?(user), moderation_status
+    end
 
-    # Registered with Discourse
-    stub_request(:get, "https://forum.exercism.org/users/by-external/#{user.id}").to_return(status: 200, body: { user: { id: 123 } }.to_json, headers: { "content-type": "application/json; charset=utf-8" }) # rubocop:disable Layout/LineLength
-    assert badge.award_to?(user.reload)
+    purgatory = create :user, moderation_status: :purgatory
+    create :forum_post, user: purgatory
+    refute badge.award_to?(purgatory)
+
+    deleted = create :user
+    create :forum_post, user: deleted, deleted_at: Time.current
+    refute badge.award_to?(deleted)
+  end
+
+  test "worth_queuing? for a post others can see, until the user has the badge" do
+    badge = create :discourser_badge
+    post = create :forum_post
+    assert Badges::DiscourserBadge.worth_queuing?(post:)
+
+    refute Badges::DiscourserBadge.worth_queuing?(post: create(:forum_post, moderation_status: :unchecked_presume_unsafe))
+
+    create(:user_acquired_badge, user: post.user, badge:)
+    refute Badges::DiscourserBadge.worth_queuing?(post: post.reload)
   end
 end

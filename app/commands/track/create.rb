@@ -16,7 +16,6 @@ class Track::Create
     ).tap do |track|
       # We need to force_sync due to the synced_to_git_sha value set to the HEAD commit
       Git::SyncTrack.(track, force_sync: true)
-      Track::CreateForumCategory.(track)
       Track::SetFileSystemPermissions.(track)
     end
   rescue ActiveRecord::RecordNotUnique

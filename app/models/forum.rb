@@ -108,11 +108,10 @@ module Forum
   # The audiences of the categories the user can see (see
   # Forum::Category#audience). Everyone sees the categories for everyone. The
   # bootcamp's attendees and mentors see the Bootcamp category, as the
-  # bootcamp_attendees and bootcamp_mentors groups did on Discourse (see
-  # User::SetDiscourseGroups), and so do moderators. Moderators and maintainer
-  # admins each have their own category, and admins are both. A moderator who
-  # isn't a maintainer admin can't see the maintainer admins' category. The
-  # system user sees every category.
+  # bootcamp_attendees and bootcamp_mentors groups did on Discourse, and so do
+  # moderators. Moderators and maintainer admins each have their own category,
+  # and admins are both. A moderator who isn't a maintainer admin can't see the
+  # maintainer admins' category. The system user sees every category.
   def self.audiences(user)
     return Forum::Category::AUDIENCES.dup if all_access?(user)
 

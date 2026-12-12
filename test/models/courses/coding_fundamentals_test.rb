@@ -5,7 +5,6 @@ class Courses::CodingFundamentalsTest < ActiveSupport::TestCase
     user = create :user
 
     User::SetDiscordRoles.expects(:defer).with(user)
-    User::SetDiscourseGroups.expects(:defer).with(user)
 
     # TODO: Assert email
 

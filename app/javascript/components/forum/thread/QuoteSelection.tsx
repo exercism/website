@@ -134,28 +134,74 @@ function readSelection(): Selection | null {
   if (text.trim() === '') {
     return null
   }
-  const range = selection.getRangeAt(0)
-  const startPost = closestPost(range.startContainer)
-  const endPost = closestPost(range.endContainer)
-  if (!startPost || startPost !== endPost || startPost.dataset.postModerated) {
+  const range = withinContent(selection.getRangeAt(0))
+  if (!range) {
+    return null
+  }
+  const post = postContent(range.startContainer)?.closest<HTMLElement>(
+    '[data-post-number]'
+  )
+  if (!post || post.dataset.postModerated) {
     return null
   }
   const rect = range.getBoundingClientRect()
   return {
     text,
-    handle: startPost.dataset.postHandle ?? '',
-    postId: Number(startPost.dataset.postId),
-    postNumber: Number(startPost.dataset.postNumber),
+    handle: post.dataset.postHandle ?? '',
+    postId: Number(post.dataset.postId),
+    postNumber: Number(post.dataset.postNumber),
     top: rect.top + window.scrollY - 54,
     left: rect.left + window.scrollX + rect.width / 2,
   }
 }
 
-function closestPost(node: Node): HTMLElement | null {
+/**
+ * Returns the range trimmed to one post's text, or null if it takes in text
+ * outside that post. A triple-click in Chrome or Safari selects a whole
+ * paragraph by ending the range at the start of the next block. For the last
+ * paragraph of a post, that block is outside the post's text, such as the
+ * post's footer or the next post, but the range takes in none of its text.
+ */
+function withinContent(range: Range): Range | null {
+  const content =
+    postContent(range.startContainer) ?? postContent(range.endContainer)
+  if (!content) {
+    return null
+  }
+  const startsInside = content.contains(range.startContainer)
+  const endsInside = content.contains(range.endContainer)
+  if (startsInside && endsInside) {
+    return range
+  }
+
+  const before = document.createRange()
+  const after = document.createRange()
+  if (!startsInside) {
+    before.setStart(range.startContainer, range.startOffset)
+    before.setEnd(content, 0)
+  }
+  if (!endsInside) {
+    after.setStart(content, content.childNodes.length)
+    after.setEnd(range.endContainer, range.endOffset)
+  }
+  if (before.toString().trim() !== '' || after.toString().trim() !== '') {
+    return null
+  }
+
+  const trimmed = range.cloneRange()
+  if (!startsInside) {
+    trimmed.setStart(content, 0)
+  }
+  if (!endsInside) {
+    trimmed.setEnd(content, content.childNodes.length)
+  }
+  return trimmed
+}
+
+function postContent(node: Node): HTMLElement | null {
   const element = node instanceof HTMLElement ? node : node.parentElement
   return (
-    element
-      ?.closest<HTMLElement>('[data-post-number] .c-textual-content')
-      ?.closest('[data-post-number]') ?? null
+    element?.closest<HTMLElement>('[data-post-number] .c-textual-content') ??
+    null
   )
 }

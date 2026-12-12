@@ -252,7 +252,7 @@ A link to another post (`PostLink`) scrolls to it if it is on the page, and load
 Each code block has a bar with its language and a Copy button (`utils/forum/code-blocks.ts`), and the forum's own syntax colours.
 A block of plain text (`plain`, which the renderer gives a block with no language, `plaintext`, `text` or `txt`) has only the Copy button in its bar.
 
-Selecting text in a post shows a toolbar: Quote, Copy Quote, and Share, which copies a link to the post. Each post also has a button that copies its link.
+Selecting text in a post shows a toolbar: Quote, Copy Quote, and Share, which copies a link to the post. Triple-clicking a paragraph shows it too. Chrome and Safari end that selection at the start of the next block, which after a post's last paragraph is the post's footer, so the toolbar trims the selection to the post's text when everything outside it is blank (`withinContent` in `thread/QuoteSelection.tsx`). Each post also has a button that copies its link.
 
 A moderator can lock a thread with the Locked switch. In a locked thread, everyone but moderators loses every way to reply: the posts' Reply buttons, "Reply to this thread", the Quote button in the selection toolbar and the reply page, which sends them back to the thread. If a student's reply dock is open for a thread when it stops taking their replies, `ThreadView` closes the dock, and the draft stays. Below the last post, a bar says the thread is locked, and for moderators it adds that only moderators can reply. The server refuses a reply from anyone else with `forum_thread_locked`. The thread's glance box and its row in the thread list are tagged Locked.
 

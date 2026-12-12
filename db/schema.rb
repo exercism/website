@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.2].define(version: 2026_12_11_185922) do
+ActiveRecord::Schema[7.2].define(version: 2026_12_12_130606) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "citext"
   enable_extension "plpgsql"
@@ -672,7 +672,7 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_11_185922) do
     t.integer "last_read_post_number", default: 0, null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
-    t.index ["thread_id"], name: "index_forum_thread_readings_on_thread_id"
+    t.index ["thread_id", "user_id"], name: "index_forum_thread_readings_on_thread_id_and_user_id"
     t.index ["user_id", "thread_id"], name: "index_forum_thread_readings_on_user_id_and_thread_id", unique: true
   end
 

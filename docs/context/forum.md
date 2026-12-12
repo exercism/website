@@ -167,6 +167,7 @@ A thread the user has opened but doesn't watch, or has muted, keeps its reading,
 A thread is new if it was started in the last 14 days (`Forum::NEW_THREAD_PERIOD`) and the user has never opened it, watched or not, as on Discourse.
 The unread and new threads never overlap, because an unread thread has a reading.
 A reader can have read thousands of threads, so the unread counts start from the threads they watch, and compare each reading with the thread's `last_visible_post_number`, the number of the last post everyone sees, without looking through the posts (`Forum::Thread.newer_than_reading_sql`).
+Readings are indexed on `(thread_id, user_id)` as well as `(user_id, thread_id)`. They are mostly written in thread order, so Postgres can choose to find each reading through the thread's index, and with the user in that index the lookup still reads only the one reading, and not every reader's.
 On the imported data, the count takes a few milliseconds for a reader with about 6,000 readings, and under 20ms even with 2,000 watches.
 
 Above the list, on the right, are the Latest, Top, Unread and New tabs, and a "Filter" dropdown with a checkbox for each `mine` choice, and for Unresolved and Resolved, which replace each other (`ThreadFilterMenu`). On their left, the list's `<h1>` names the category, area and track. Signed-out visitors see Unread, New and the dropdown too. Their choice stays in the browser (`useSignedOutChoice`), and the list shows an empty state that offers to log in and then opens the chosen list. `EmptyThreads` has every empty state.

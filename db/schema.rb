@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.2].define(version: 2026_12_12_130606) do
+ActiveRecord::Schema[7.2].define(version: 2026_12_12_191046) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "citext"
   enable_extension "plpgsql"
@@ -648,6 +648,7 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_12_130606) do
     t.datetime "deleted_at"
     t.integer "moderation_status", limit: 2, default: 1, null: false
     t.bigint "discourse_id"
+    t.index "to_tsvector('simple'::regconfig, content_markdown)", name: "index_forum_posts_on_simple_content_markdown", using: :gin
     t.index ["discourse_id"], name: "index_forum_posts_on_discourse_id", unique: true
     t.index ["moderation_status", "thread_id"], name: "index_forum_posts_opening_on_moderation_status", where: "(number = 1)"
     t.index ["reply_to_post_id"], name: "index_forum_posts_on_reply_to_post_id"
@@ -717,6 +718,7 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_12_130606) do
     t.integer "last_visible_post_number", default: 0, null: false
     t.string "locale"
     t.text "title_html"
+    t.index "to_tsvector('simple'::regconfig, (title)::text)", name: "index_forum_threads_on_simple_title", using: :gin
     t.index ["last_posted_at"], name: "index_forum_threads_awaiting_reputation", where: "(reputation_awarded = false)"
     t.index ["category", "last_posted_at"], name: "index_forum_threads_on_category_and_last_posted_at"
     t.index ["discourse_id"], name: "index_forum_threads_on_discourse_id", unique: true

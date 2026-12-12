@@ -16,6 +16,11 @@
 # treats as filler, such as "how" and "to", are ignored, so a query made only
 # of those finds nothing.
 #
+# The last word may still be being typed, so it also matches the words that
+# start with it: "fun" finds "function" (see
+# Forum::Thread::BuildPartialWordCondition). In relevance order, threads that
+# have the whole word come before threads that only have a longer one.
+#
 # A filter about posts (a person, replies only, images, and the personal ones
 # "in:likes" and "in:posted") means the search looks at posts and not titles.
 # The thread must have a post that meets all of them, and the words must be in
@@ -34,9 +39,11 @@
 # thousands of posts, so relevance scores only the newest matches: the
 # MAX_SCORED_MATCHES newest posts and the MAX_SCORED_MATCHES newest titles that
 # match and meet the filters. "Newest" goes by id, so Postgres can read back
-# through the primary key and stop once it has enough. The results, and their count, are the threads
-# those matches belong to. The other orders don't use the score, so they list
-# every thread that matches.
+# through the primary key and stop once it has enough. The newest
+# MAX_SCORED_MATCHES posts and titles that match the last word as the start of
+# a word are added to these, without a ts_rank score. The results, and their
+# count, are the threads those matches belong to. The other orders don't use
+# the score, so they list every thread that matches.
 class Forum::Thread::Search
   include Mandate
 
@@ -47,7 +54,7 @@ class Forum::Thread::Search
     oldest: "forum_threads.created_at ASC, forum_threads.id ASC",
     likes: "forum_threads.likes_count DESC, forum_threads.last_posted_at DESC",
     views: "forum_threads.views_count DESC, forum_threads.last_posted_at DESC",
-    relevance: "search_score DESC, forum_threads.last_posted_at DESC"
+    relevance: "search_score DESC NULLS LAST, forum_search_hits.partial_score DESC NULLS LAST, forum_threads.last_posted_at DESC"
   }.freeze
 
   # Scoring these takes a few milliseconds, even for a word in every post.
@@ -161,45 +168,78 @@ class Forum::Thread::Search
   # "in:title" together with "@alice".
   memoize
   def hits_sql
-    parts = [title_hits_sql, post_hits_sql].compact
+    parts = [*title_hits_sqls, *post_hits_sqls]
     return nil if parts.empty?
 
-    "SELECT thread_id, SUM(score) AS score FROM (#{parts.join(' UNION ALL ')}) forum_search_scores GROUP BY thread_id"
+    "SELECT thread_id, SUM(score) AS score, SUM(partial_score) AS partial_score " \
+      "FROM (#{parts.join(' UNION ALL ')}) forum_search_scores GROUP BY thread_id"
   end
 
   # A title counts unless the search is about who wrote posts or what they have.
   # It counts double.
-  def title_hits_sql
-    return nil if search.about_posts?
+  def title_hits_sqls
+    return [] if search.about_posts?
 
     conditions = date_conditions("forum_threads.created_at")
-    conditions << "forum_threads.search_vector @@ #{tsquery}" if search.terms.present?
-    scores_sql("forum_threads", "forum_threads.id", conditions, weight: 2)
+    hits_sqls("forum_threads", "forum_threads.id", conditions, weight: 2)
   end
 
-  def post_hits_sql
-    return nil if search.scopes.include?(:title)
-    return nil unless search.terms.present? || search.post_filters?
+  def post_hits_sqls
+    return [] if search.scopes.include?(:title)
+    return [] unless search.terms.present? || search.post_filters?
 
     conditions = Forum::Thread::BuildSearchPostConditions.(search, user:)
-    scores_sql("forum_posts", "forum_posts.thread_id", conditions, weight: 1)
+    hits_sqls("forum_posts", "forum_posts.thread_id", conditions, weight: 1)
   end
 
-  # Each matching row of `table` as a thread_id and a score. The newest
-  # MAX_SCORED_MATCHES rows in the filtered threads get a ts_rank score when
-  # the search has words and is in relevance order. Otherwise every match
-  # counts, with a score of 0.
-  def scores_sql(table, thread_id, conditions, weight:)
-    return "SELECT #{thread_id} AS thread_id, 0::real AS score FROM #{table} WHERE #{conditions.join(' AND ')}" unless scored?
+  # The rows of `table` that match, each as a thread_id, a score and a
+  # partial_score: those that have the words as typed, then those that have a
+  # word starting with the last one. Without words, every row that meets the
+  # conditions matches.
+  def hits_sqls(table, thread_id, conditions, weight:)
+    return [unscored_sql(table, thread_id, conditions)] if search.terms.blank?
 
+    whole = conditions + ["#{table}.search_vector @@ #{tsquery}"]
+    partial = partial_matches_sql(table)
+    if order == :relevance
+      hits = [whole_scores_sql(table, thread_id, whole, weight)]
+      hits << partial_scores_sql(partial, thread_id, conditions, weight) if partial
+    else
+      hits = [unscored_sql(table, thread_id, whole)]
+      hits << unscored_sql(partial, thread_id, conditions) if partial
+    end
+    hits
+  end
+
+  # Stands in for `table`, with only the rows that have a word starting with
+  # the last one. OFFSET 0 makes Postgres find these first, with the GIN index.
+  # Without it, Postgres often reads the rows another way and parses the text
+  # of each one to check it, which is slow.
+  def partial_matches_sql(table)
+    partial_word = Forum::Thread::BuildPartialWordCondition.(search.terms, table)
+    "(SELECT * FROM #{table} WHERE #{partial_word} OFFSET 0) #{table}" if partial_word
+  end
+
+  def unscored_sql(from, thread_id, conditions)
+    "SELECT #{thread_id} AS thread_id, 0::real AS score, 0 AS partial_score FROM #{from} WHERE #{conditions.join(' AND ')}"
+  end
+
+  def whole_scores_sql(table, thread_id, conditions, weight)
+    newest = newest_sql("#{thread_id} AS thread_id, #{table}.search_vector", table, thread_id, conditions)
+    "SELECT thread_id, ts_rank(search_vector, #{tsquery}) * #{weight} AS score, NULL::integer AS partial_score " \
+      "FROM (#{newest}) forum_search_newest"
+  end
+
+  def partial_scores_sql(from, thread_id, conditions, weight)
+    newest = newest_sql("#{thread_id} AS thread_id", from, thread_id, conditions)
+    "SELECT thread_id, NULL::real AS score, #{weight} AS partial_score FROM (#{newest}) forum_search_newest_partial"
+  end
+
+  # The newest MAX_SCORED_MATCHES matching rows in the filtered threads.
+  def newest_sql(columns, from, thread_id, conditions)
     conditions += ["#{thread_id} IN (#{filtered_threads.select(:id).to_sql})"]
-    newest = "SELECT #{thread_id} AS thread_id, #{table}.search_vector FROM #{table} " \
-             "WHERE #{conditions.join(' AND ')} " \
-             "ORDER BY #{table}.id DESC LIMIT #{MAX_SCORED_MATCHES}"
-    "SELECT thread_id, ts_rank(search_vector, #{tsquery}) * #{weight} AS score FROM (#{newest}) forum_search_newest"
+    "SELECT #{columns} FROM #{from} WHERE #{conditions.join(' AND ')} ORDER BY id DESC LIMIT #{MAX_SCORED_MATCHES}"
   end
-
-  def scored? = search.terms.present? && order == :relevance
 
   def tsquery = Forum.search_query_sql(search.terms)
 

@@ -24,11 +24,17 @@ module Forum
   SEARCH_CONFIG = "english".freeze
   SEARCH_QUERY_LENGTH = 200
 
+  # The configuration that matches the start of a word. It doesn't stem, so
+  # "programmin" finds "programming", which "english" stores as "program".
+  SEARCH_PARTIAL_CONFIG = "simple".freeze
+
   # The SQL that turns what someone typed into a search query, for the
   # search_vector columns.
   def self.search_query_sql(terms)
-    ApplicationRecord.sanitize_sql_array(["websearch_to_tsquery('#{SEARCH_CONFIG}', ?)", terms.to_s.squish.first(SEARCH_QUERY_LENGTH)])
+    ApplicationRecord.sanitize_sql_array(["websearch_to_tsquery('#{SEARCH_CONFIG}', ?)", search_text(terms)])
   end
+
+  def self.search_text(terms) = terms.to_s.squish.first(SEARCH_QUERY_LENGTH)
 
   # A thread list's URL is /forum/<category>, then the area of a category with
   # areas, then the track (or "general" for threads about no track), then the

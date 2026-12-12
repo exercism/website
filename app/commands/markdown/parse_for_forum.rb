@@ -16,7 +16,7 @@ class Markdown::ParseForForum
 
   def call
     text, expressions = Markdown::ExtractMath.(markdown.to_s)
-    html = Markdown::Parse.(text, **PARSE_OPTIONS)
+    html = Markdown::Parse.(Markdown::SeparateSpoilerMarkers.(text), **PARSE_OPTIONS)
     html = Forum::Post::RenderMentions.(Markdown::LinkRemoteImages.(html))
     # After the images are linked, so the track icons stay images.
     html = Markdown::RenderShortcodes.(html)

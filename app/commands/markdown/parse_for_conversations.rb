@@ -14,7 +14,7 @@ class Markdown::ParseForConversations
 
   def call
     text, expressions = Markdown::ExtractMath.(markdown.to_s)
-    html = Markdown::Parse.(text, **PARSE_OPTIONS)
+    html = Markdown::Parse.(Markdown::SeparateSpoilerMarkers.(text), **PARSE_OPTIONS)
     html = Markdown::RenderShortcodes.(Markdown::LinkRemoteImages.(html))
     # Link titles go in last, so a title never turns into a spoiler.
     Markdown::ShowLinkTitles.(Markdown::RenderSpoilers.(Markdown::InsertMath.(html, expressions)))

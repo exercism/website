@@ -29,6 +29,19 @@ class Markdown::RenderSpoilersTest < ActiveSupport::TestCase
     assert_equal "<p>Before</p><div #{ATTRIBUTES}><p>One</p><p>Two</p></div><p>After</p>", html.gsub(/>\s+</, "><")
   end
 
+  test "markers on lines of their own make a block spoiler" do
+    assert_equal "<div #{ATTRIBUTES}><p>One</p></div>", render("[spoiler]\nOne\n[/spoiler]").gsub(/>\s+</, "><")
+  end
+
+  test "a block spoiler in a quote" do
+    assert_equal "<blockquote><div #{ATTRIBUTES}><p>x</p><p>y</p></div></blockquote>",
+      render("> [spoiler]\n> x\n>\n> y\n> [/spoiler]").gsub(/>\s+</, "><")
+  end
+
+  test "markers pair only within the same element" do
+    assert_equal "<p><em>a [spoiler]b</em> c[/spoiler]</p>", render("*a [spoiler]b* c[/spoiler]")
+  end
+
   test "a spoiler inside a spoiler" do
     html = render("[spoiler]\nOuter [spoiler]inner[/spoiler]\n\nMore\n[/spoiler]")
 
@@ -44,12 +57,14 @@ class Markdown::RenderSpoilersTest < ActiveSupport::TestCase
   test "markers in code stay as written" do
     assert_equal "<p><code>[spoiler]x[/spoiler]</code></p>", render("`[spoiler]x[/spoiler]`")
     assert_includes render("```\n[spoiler]x[/spoiler]\n```"), "[spoiler]x[/spoiler]"
+    assert_equal %(<pre><code class="language-plain">[spoiler]\n</code></pre>), render("```\n[spoiler]\n```")
   end
 
   test "a marker without a partner stays as text" do
     assert_equal "<p>[spoiler] alone</p>", render("[spoiler] alone")
     assert_equal "<p>a [/spoiler] b</p>", render("a [/spoiler] b")
     assert_equal "<p>[spoiler] <span #{ATTRIBUTES}> x </span></p>", render("[spoiler] [spoiler] x [/spoiler]")
+    assert_equal "<p>Before</p><p>[SPOILER]</p><p>After</p>", render("Before\n[SPOILER]\nAfter").gsub(/>\s+</, "><")
   end
 
   test "an author can't make a spoiler with HTML" do

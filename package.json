@@ -93,7 +93,7 @@
     "@exercism/codemirror-lang-yamlscript": "^1.0.2",
     "@exercism/codemirror-lang-zig": "^1.0.3",
     "@exercism/highlightjs-8th": "^1.0.1",
-    "@exercism/highlightjs-arturo": "^1.0.1",
+    "@exercism/highlightjs-arturo": "^1.0.2",
     "@exercism/highlightjs-cairo": "^1.0.1",
     "@exercism/highlightjs-cfml": "^1.0.1",
     "@exercism/highlightjs-dyalog-apl": "^1.0.1",

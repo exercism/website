@@ -470,8 +470,8 @@ importers:
         specifier: ^1.0.1
         version: 1.0.1(@typescript/typescript6@6.0.2)
       '@exercism/highlightjs-arturo':
-        specifier: ^1.0.1
-        version: 1.0.1(@typescript/typescript6@6.0.2)
+        specifier: ^1.0.2
+        version: 1.0.2(@typescript/typescript6@6.0.2)
       '@exercism/highlightjs-cairo':
         specifier: ^1.0.1
         version: 1.0.1(@typescript/typescript6@6.0.2)
@@ -2259,8 +2259,8 @@ packages:
     peerDependencies:
       typescript: ^5.4.5
 
-  '@exercism/highlightjs-arturo@1.0.1':
-    resolution: {integrity: sha512-gMtHhorL5khunoHz8dY08UEyXtLYEpPxLUtYqbvTU6tf70l0rppgs1H4HfYln8XMbOJrxasOtdZpcr1e88Mr8w==}
+  '@exercism/highlightjs-arturo@1.0.2':
+    resolution: {integrity: sha512-JJn7tJiXrJn/IpM1pB+kdZx/4xBxvY4MIi5EfpeY4HL6UoDbbXXNvslas9aTev8fkw6aeEri1Yx2OyUHuaVzeg==}
     peerDependencies:
       typescript: ^5.5.3
 
@@ -9020,7 +9020,7 @@ snapshots:
     dependencies:
       typescript: '@typescript/typescript6@6.0.2'
 
-  '@exercism/highlightjs-arturo@1.0.1(@typescript/typescript6@6.0.2)':
+  '@exercism/highlightjs-arturo@1.0.2(@typescript/typescript6@6.0.2)':
     dependencies:
       typescript: '@typescript/typescript6@6.0.2'
 

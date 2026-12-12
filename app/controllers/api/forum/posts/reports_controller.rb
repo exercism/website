@@ -7,6 +7,7 @@ class API::Forum::Posts::ReportsController < API::Forum::BaseController
   # or put its author in purgatory, it is pending moderation.
   def create
     ::Moderation::ReportContent.(@post, current_user, params[:reason].presence)
+    ::Forum::Thread::NotifyReaders.(@post.thread)
     render json: { post: ::Forum::SerializePost.(@post.reload, current_user) }
   rescue ::Moderation::ReportContent::NotAllowed => e
     render_error(403, :forum_post_not_reportable, message: e.message)

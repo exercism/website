@@ -88,6 +88,23 @@ class Forum::ThreadsControllerTest < ActionDispatch::IntegrationTest
     )
   end
 
+  test "a signed-in reader's page listens for changes to the thread, and a signed-out visitor's doesn't" do
+    thread = create :forum_thread
+    create(:forum_post, thread:)
+
+    get forum_thread_path(thread.slug, thread)
+    assert_empty inertia.live_props
+
+    sign_in!
+    get forum_thread_path(thread.slug, thread)
+    assert_equal %w[moderation posts thread viewerState], inertia.live_props.keys.sort
+    # The browser only reloads a live prop if it finds it on the page by name.
+    assert_empty inertia.live_props.keys - inertia.props.keys
+
+    channels = inertia.live_props.values.flat_map { |prop| prop[:listeners] }.map { |listener| listener[:channel][:name] }
+    assert_equal ["inertia:#{thread.to_gid_param}"], channels.map { |name| InertiaRails::LiveStream.verified(name) }.uniq
+  end
+
   test "a deleted opening post is a placeholder for everyone, moderators included" do
     thread = create :forum_thread
     create(:forum_post, thread:, number: 1, deleted_at: Time.current)

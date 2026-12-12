@@ -21,6 +21,7 @@ class Forum::Thread::UpdateCounts
       Forum::Thread::UpdateLastPost.(thread)
     end
     thread.update_posters_later
+    Forum::Thread::NotifyReaders.(thread)
   end
 
   private

@@ -11,6 +11,7 @@ class Forum::Post::Like
       like = Forum::Like.create_or_find_by!(post: Forum::Post.find(post.id), user:)
       increment! if like.previously_new_record?
     end
+    Forum::Thread::NotifyReaders.(post.thread)
     post.reload
   end
 

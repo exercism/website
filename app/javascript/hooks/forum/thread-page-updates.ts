@@ -11,6 +11,7 @@ import type {
   ResolutionResult,
   WatchResult,
 } from '@/utils/forum/api'
+import { THREAD_LIVE_PROPS } from '@/utils/forum/partial-reloads'
 import { categoryPath, threadPath } from '@/utils/forum/urls'
 
 /**
@@ -19,10 +20,11 @@ import { categoryPath, threadPath } from '@/utils/forum/urls'
  * the API returned. The thread page is never reloaded, so what each write
  * changes on it is listed here:
  *
- * - postAdded: the post joins the page, the thread's counts and last poster
- *   change, the writer can edit and delete the post, and the page scrolls to
- *   it. The URL becomes the post's URL. If the post doesn't fit on the page,
- *   the browser visits the post's URL instead.
+ * - postAdded: the post joins the page, unless a live refresh has already
+ *   brought it. The thread's counts and last poster change, the writer can
+ *   edit and delete the post, and the page scrolls to it. The URL becomes the
+ *   post's URL. If the post doesn't fit on the page, the browser visits the
+ *   post's URL instead.
  * - postChanged: the post's content, edit time and revision count, and the
  *   thread, whose answer box quotes the answer.
  * - postDeleted: a reply leaves the page, and replies to it lose their link
@@ -71,6 +73,10 @@ export function hasRoomForReply({ posts }: ThreadsShowProps): boolean {
   )
 }
 
+function hasPost({ posts }: ThreadsShowProps, postId: number): boolean {
+  return posts.results.some(({ id }) => id === postId)
+}
+
 export function withPostAdded(
   props: PageProps,
   { post, thread, viewerState: writerState }: ReplyResult
@@ -90,13 +96,15 @@ export function withPostAdded(
   return {
     ...props,
     thread,
-    posts: {
-      results: [...props.posts.results, post],
-      meta: {
-        ...props.posts.meta,
-        totalCount: props.posts.meta.totalCount + 1,
-      },
-    },
+    posts: hasPost(props, post.id)
+      ? replacePosts(props.posts, [post])
+      : {
+          results: [...props.posts.results, post],
+          meta: {
+            ...props.posts.meta,
+            totalCount: props.posts.meta.totalCount + 1,
+          },
+        },
     viewerState: viewerState,
     // The page scrolls to the post in postNumber.
     postNumber: post.number,
@@ -260,15 +268,22 @@ const without = (ids: number[], id: number) => ids.filter((i) => i !== id)
 function updateThreadPage(
   threadId: number,
   change: (props: PageProps) => PageProps,
-  url?: string
+  { url, onSuccess }: { url?: string; onSuccess?: () => void } = {}
 ): void {
   router.replace({
     preserveScroll: true,
     preserveState: true,
     ...(url ? { url } : {}),
+    ...(onSuccess ? { onSuccess } : {}),
     props: (current: Record<string, unknown>) =>
       isThreadPage(current, threadId) ? change(current) : current,
   })
+}
+
+// Inertia drops a live refresh that is under way when the URL changes, and it
+// may have held someone else's reply. This asks again, as a live refresh does.
+function refreshThreadPage(): void {
+  router.reload({ only: THREAD_LIVE_PROPS, preserveErrors: true })
 }
 
 export interface ThreadPageUpdates {
@@ -295,12 +310,14 @@ export function useThreadPageUpdates(): ThreadPageUpdates {
   return {
     postAdded: (result) => {
       const { props } = current.current
-      if (isThreadPage(props, result.thread.id) && hasRoomForReply(props)) {
-        updateThreadPage(
-          result.thread.id,
-          (p) => withPostAdded(p, result),
-          threadPath(result.thread, result.post.number)
-        )
+      if (
+        isThreadPage(props, result.thread.id) &&
+        (hasPost(props, result.post.id) || hasRoomForReply(props))
+      ) {
+        updateThreadPage(result.thread.id, (p) => withPostAdded(p, result), {
+          url: threadPath(result.thread, result.post.number),
+          onSuccess: refreshThreadPage,
+        })
       } else {
         router.visit(threadPath(result.thread, result.post.number))
       }

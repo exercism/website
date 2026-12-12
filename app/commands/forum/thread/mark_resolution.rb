@@ -16,5 +16,6 @@ class Forum::Thread::MarkResolution
 
       thread.update!(resolution_post: post, resolution_marked_by: marked_by, reputation_awarded: false)
     end
+    Forum::Thread::NotifyReaders.(thread)
   end
 end

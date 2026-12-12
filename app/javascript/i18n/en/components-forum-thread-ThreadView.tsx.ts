@@ -5,6 +5,7 @@ export default {
   deletedPost: 'a deleted post',
   posts: 'Posts',
   replyToThisThread: 'Reply to this thread',
+  gone: 'This thread is no longer available',
   locked: 'This thread is locked',
   lockedForModerators:
     'This thread is locked. Only moderators can reply to it.',

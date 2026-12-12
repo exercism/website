@@ -171,10 +171,8 @@ class Forum::Thread::SearchTest < ActiveSupport::TestCase
     filler = create_thread("Practice", "Nothing here.")
     strong = create_thread("Recursion depth", "Recursion again, recursion everywhere.")
     weak = create_thread("Tail calls", "This uses recursion.")
-    old.posts.update_all(created_at: 3.days.ago)
-    [strong, weak].each { |thread| thread.posts.update_all(created_at: 1.hour.ago) }
-    # With the two posts above, these are the newest matches, which leaves out
-    # the old thread's post.
+    # With the opening posts of strong and weak, these are the newest
+    # matches, which leaves out the old thread's post.
     insert_posts(filler, Forum::Thread::Search::MAX_SCORED_MATCHES - 2, "Recursion")
 
     results = Forum::Thread::Search.("recursion")
@@ -190,7 +188,6 @@ class Forum::Thread::SearchTest < ActiveSupport::TestCase
     track = create :track, :random_slug
     in_track = create_thread("Track question", "Recursion in this track.")
     in_track.update!(track:)
-    in_track.posts.update_all(created_at: 2.days.ago)
     other = create_thread("Other question", "Nothing here.")
     insert_posts(other, Forum::Thread::Search::MAX_SCORED_MATCHES, "Recursion")
 
@@ -203,12 +200,12 @@ class Forum::Thread::SearchTest < ActiveSupport::TestCase
     Forum::Thread::Create.(@user, category, title, body)
   end
 
-  # Adds `count` replies from a day ago to `thread`, faster than creating each one.
+  # Adds `count` replies to `thread`, faster than creating each one.
   def insert_posts(thread, count, content)
     Forum::Post.insert_all(Array.new(count) do |i|
       {
         thread_id: thread.id, user_id: @user.id, number: i + 2, content_markdown: content, content_html: "<p>#{content}</p>",
-        moderation_status: Forum::Post.moderation_statuses[:skipped], created_at: 1.day.ago, updated_at: 1.day.ago
+        moderation_status: Forum::Post.moderation_statuses[:skipped], created_at: Time.current, updated_at: Time.current
       }
     end)
   end

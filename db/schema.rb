@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.2].define(version: 2026_12_12_132848) do
+ActiveRecord::Schema[7.2].define(version: 2026_12_12_130606) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "citext"
   enable_extension "plpgsql"
@@ -648,7 +648,6 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_12_132848) do
     t.datetime "deleted_at"
     t.integer "moderation_status", limit: 2, default: 1, null: false
     t.bigint "discourse_id"
-    t.index ["created_at"], name: "index_forum_posts_on_created_at"
     t.index ["discourse_id"], name: "index_forum_posts_on_discourse_id", unique: true
     t.index ["moderation_status", "thread_id"], name: "index_forum_posts_opening_on_moderation_status", where: "(number = 1)"
     t.index ["reply_to_post_id"], name: "index_forum_posts_on_reply_to_post_id"
@@ -673,7 +672,7 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_12_132848) do
     t.integer "last_read_post_number", default: 0, null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
-    t.index ["thread_id"], name: "index_forum_thread_readings_on_thread_id"
+    t.index ["thread_id", "user_id"], name: "index_forum_thread_readings_on_thread_id_and_user_id"
     t.index ["user_id", "thread_id"], name: "index_forum_thread_readings_on_user_id_and_thread_id", unique: true
   end
 

@@ -33,7 +33,8 @@
 # the match's whole search_vector. A common word such as "test" matches
 # thousands of posts, so relevance scores only the newest matches: the
 # MAX_SCORED_MATCHES newest posts and the MAX_SCORED_MATCHES newest titles that
-# match and meet the filters. The results, and their count, are the threads
+# match and meet the filters. "Newest" goes by id, so Postgres can read back
+# through the primary key and stop once it has enough. The results, and their count, are the threads
 # those matches belong to. The other orders don't use the score, so they list
 # every thread that matches.
 class Forum::Thread::Search
@@ -194,7 +195,7 @@ class Forum::Thread::Search
     conditions += ["#{thread_id} IN (#{filtered_threads.select(:id).to_sql})"]
     newest = "SELECT #{thread_id} AS thread_id, #{table}.search_vector FROM #{table} " \
              "WHERE #{conditions.join(' AND ')} " \
-             "ORDER BY #{table}.created_at DESC, #{table}.id DESC LIMIT #{MAX_SCORED_MATCHES}"
+             "ORDER BY #{table}.id DESC LIMIT #{MAX_SCORED_MATCHES}"
     "SELECT thread_id, ts_rank(search_vector, #{tsquery}) * #{weight} AS score FROM (#{newest}) forum_search_newest"
   end
 

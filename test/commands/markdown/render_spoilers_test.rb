@@ -90,6 +90,27 @@ class Markdown::RenderSpoilersTest < ActiveSupport::TestCase
       html.gsub(/>\s+</, "><")
   end
 
+  test "a spoiler's closing marker ends a code block left open" do
+    html = render("[spoiler]\n```\nputs 42\n[/spoiler]\nAfter")
+
+    assert_equal %(<div #{ATTRIBUTES}><pre><code class="language-plain">puts 42\n</code></pre></div><p>After</p>),
+      html.gsub(/>\s+</, "><")
+  end
+
+  test "the markdown after an ended code block is read again" do
+    html = render("[spoiler]\n```\na\n[/spoiler]\n```\nb\n```")
+
+    code = ->(text) { %(<pre><code class="language-plain">#{text}\n</code></pre>) }
+    assert_equal %(<div #{ATTRIBUTES}>#{code.('a')}</div>#{code.('b')}), html.gsub(/>\s+</, "><")
+  end
+
+  test "a spoiler's closing marker ends a code block in a quote" do
+    html = render("> [spoiler]\n> ~~~~\n> a\n> [/spoiler]")
+
+    assert_equal %(<blockquote><div #{ATTRIBUTES}><pre><code class="language-plain">a\n</code></pre></div></blockquote>),
+      html.gsub(/>\s+</, "><")
+  end
+
   test "a spoiler can hold a code block that shows the markers" do
     html = render("[spoiler]\n```\n[spoiler]\nx\n[/spoiler]\n```\n[/spoiler]")
 

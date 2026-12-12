@@ -1,11 +1,20 @@
 // i18n-namespace: components/common/SingleSelect.tsx
-import React, { useCallback, useEffect } from 'react'
+import React, { useCallback, useEffect, useState } from 'react'
+import { GraphicalIcon } from './GraphicalIcon'
 import { Icon } from './Icon'
 import { useDropdown } from '../dropdowns/useDropdown'
 import { useAppTranslation } from '@/i18n/useAppTranslation'
 
+// A box at the top of the open list that filters the options as you type.
+export type SelectFilter<T> = {
+  label: string
+  noMatchesLabel: string
+  // The text to match. An option with no text only shows while the box is empty.
+  textOf: (option: T) => string
+}
+
 export const SingleSelect = <T extends unknown>({
-  options,
+  options: allOptions,
   value,
   setValue,
   SelectedComponent,
@@ -13,6 +22,7 @@ export const SingleSelect = <T extends unknown>({
   className = '',
   disabled = false,
   closeOnScroll = false,
+  filter,
 }: {
   value: T
   options: readonly T[]
@@ -23,13 +33,23 @@ export const SingleSelect = <T extends unknown>({
   disabled?: boolean
   // Whether the list closes when the page scrolls, as the forum's do.
   closeOnScroll?: boolean
+  filter?: SelectFilter<T>
 }): JSX.Element => {
   const { t } = useAppTranslation('components/common/SingleSelect.tsx')
+  const [query, setQuery] = useState('')
+  const needle = query.trim().toLowerCase()
+  const options =
+    filter && needle
+      ? allOptions.filter((o) =>
+          filter.textOf(o).toLowerCase().includes(needle)
+        )
+      : allOptions
   const {
     buttonAttributes,
     panelAttributes,
     listAttributes,
     itemAttributes,
+    filterAttributes,
     setOpen,
     open,
   } = useDropdown(
@@ -40,8 +60,15 @@ export const SingleSelect = <T extends unknown>({
     {
       placement: 'bottom-start',
       offset: 8,
-    }
+    },
+    filter !== undefined
   )
+  useEffect(() => {
+    if (!open) {
+      setQuery('')
+    }
+  }, [open])
+
   // Scrolling the list itself doesn't scroll the page, so it stays open.
   useEffect(() => {
     if (!open || !closeOnScroll) {
@@ -83,7 +110,24 @@ export const SingleSelect = <T extends unknown>({
         />
       </button>
       {open ? (
-        <div {...panelAttributes} className="--options">
+        <div
+          {...panelAttributes}
+          className={filter ? '--options --filterable' : '--options'}
+        >
+          {filter ? (
+            <div className="--filter">
+              <GraphicalIcon icon="search" />
+              <input
+                {...filterAttributes}
+                type="text"
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                placeholder={filter.label}
+                aria-label={filter.label}
+                autoComplete="off"
+              />
+            </div>
+          ) : null}
           <ul {...listAttributes}>
             {options.map((option, i) => {
               return (
@@ -102,6 +146,11 @@ export const SingleSelect = <T extends unknown>({
               )
             })}
           </ul>
+          {filter ? (
+            <div role="status" className="--no-matches">
+              {options.length === 0 ? filter.noMatchesLabel : null}
+            </div>
+          ) : null}
         </div>
       ) : null}
     </div>

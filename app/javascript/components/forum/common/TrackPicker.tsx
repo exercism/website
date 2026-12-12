@@ -99,6 +99,12 @@ export function TrackPicker({
         value={selected}
         setValue={(choice) => onChange(choice.slug)}
         disabled={disabled}
+        filter={{
+          label: t('filterTracks'),
+          noMatchesLabel: t('noMatches'),
+          // "Any track" would otherwise match "rac", for Racket.
+          textOf: (choice) => (choice.slug ? choice.title : ''),
+        }}
         SelectedComponent={SelectedChoice}
         OptionComponent={OptionChoice}
       />

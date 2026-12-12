@@ -75,6 +75,7 @@ minimumReleaseAgeExclude:
   - "@exercism/codemirror-lang-dyalog-apl@1.0.1"
   - "@exercism/highlightjs-dyalog-apl@1.0.1"
   - "@exercism/codemirror-lang-arturo@1.0.2"
+  - "@exercism/highlightjs-arturo@1.0.2"
 
 patchedDependencies:
   "@sector-labs/postcss-inline-class@0.0.6": patches/@sector-labs__postcss-inline-class@0.0.6.patch

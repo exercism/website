@@ -22,16 +22,16 @@ class CommunityControllerTest < ActionDispatch::IntegrationTest
     create :forum_thread, title: "An older but popular thread", last_posted_at: 3.days.ago, likes_count: 9
     create :forum_thread, title: "A moderators' thread", last_posted_at: 1.minute.ago,
       category: Forum::Category.find(:building_moderators)
-    create :forum_thread, title: "A deleted thread", last_posted_at: 1.minute.ago, deleted_at: Time.current
+    create(:forum_thread, title: "A hidden thread", last_posted_at: 1.minute.ago).update_column(:visible, false)
 
     get community_path
 
     assert_response :ok
-    assert_select "a[href='#{forum_thread_path(latest.slug, latest)}']", text: /The latest thread/
-    assert_select "a[href='#{forum_thread_path(recent.slug, recent)}']", text: /A recent thread/
+    assert_select "a[href='#{forum_thread_url(latest.slug, latest)}']", text: /The latest thread/
+    assert_select "a[href='#{forum_thread_url(recent.slug, recent)}']", text: /A recent thread/
     assert_select "a", text: /Latest post by poster/
     assert_select "a", text: /An older but popular thread/, count: 0
     assert_select "a", text: /A moderators' thread/, count: 0
-    assert_select "a", text: /A deleted thread/, count: 0
+    assert_select "a", text: /A hidden thread/, count: 0
   end
 end

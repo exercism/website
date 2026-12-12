@@ -82,9 +82,25 @@ class TracksControllerTest < ActionDispatch::IntegrationTest
     get track_url(track)
 
     assert_response :ok
-    assert_select "a[href='#{forum_thread_path(thread.slug, thread)}']", text: /Help with Ruby blocks/
+    assert_select "a[href='#{forum_thread_url(thread.slug, thread)}']", text: /Help with Ruby blocks/
     assert_select "a[href='/forum/programming/ruby']"
     assert_select "a", text: /Unrelated thread/, count: 0
+  end
+
+  test "show: links to the old forum while the forum is closed" do
+    close_forum!
+    track = create :track, active: true, slug: "ruby"
+    create(:hello_world_exercise, track:)
+    thread = create(:forum_thread, track: track, title: "Help with Ruby blocks")
+    user = create :user
+    create(:user_track, user:, track:)
+    sign_in!(user)
+
+    get track_url(track)
+
+    assert_response :ok
+    assert_select "a[href='https://forum.exercism.org/t/#{thread.slug}/#{thread.id}']", text: /Help with Ruby blocks/
+    assert_select "a[href='https://forum.exercism.org/c/programming/ruby']"
   end
 
   test "show: has no forum section if no thread is about the track" do

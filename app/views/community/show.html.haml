@@ -27,7 +27,7 @@
 
         - @forum_threads.each do |thread|
           - poster = thread.last_post_user || thread.user
-          = link_to forum_thread_path(thread.slug, thread), class: 'flex items-center bg-backgroundColorA px-20 py-12 shadow-smZ1 rounded-8 mb-8' do
+          = link_to forum_thread_link_url(thread.slug, thread.id), class: 'flex items-center bg-backgroundColorA px-20 py-12 shadow-smZ1 rounded-8 mb-8' do
             = image_tag poster.avatar_url, alt: "", class: 'me-8 h-[32px] w-[32px] rounded-circle'
             .flex.flex-col.mr-auto
               %h5.text-h5= thread.title

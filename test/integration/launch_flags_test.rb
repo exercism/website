@@ -104,16 +104,16 @@ class LaunchFlagsTest < ActionDispatch::IntegrationTest
 
   test "while the forum is closed, links go to the old forum" do
     close_forum!
+    thread = create :forum_thread
 
-    Discourse::RetrieveThreads.stubs(:call).returns([])
     get community_path
     assert_includes response.body, %(href="https://forum.exercism.org")
+    assert_includes response.body, %(href="https://forum.exercism.org/t/#{thread.slug}/#{thread.id}")
     assert_includes response.body, %(href="https://forum.exercism.org/c/exercism/4")
     refute_includes response.body, "/forum\""
   end
 
   test "once the forum opens, links go to it" do
-    Discourse::RetrieveThreads.stubs(:call).returns([])
     get community_path
 
     assert_includes response.body, %(href="http://test.exercism.org/forum")

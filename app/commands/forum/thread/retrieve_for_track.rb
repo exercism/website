@@ -5,5 +5,5 @@ class Forum::Thread::RetrieveForTrack
 
   initialize_with :track, count: 3
 
-  def call = Forum::Thread::Retrieve.(track:, per: count)
+  def call = Forum::Thread::Retrieve.(track:, per: count).includes(:user, :last_post_user)
 end

@@ -7,7 +7,7 @@ class Forum::Thread::RetrieveForTrackTest < ActiveSupport::TestCase
     recent = create :forum_thread, track: track, last_posted_at: 1.hour.ago
     create :forum_thread
     create :forum_thread, track: create(:track, slug: "python")
-    create :forum_thread, track: track, deleted_at: Time.current
+    create(:forum_thread, track: track, last_posted_at: 1.minute.ago).update_column(:visible, false)
 
     assert_equal [recent, old], Forum::Thread::RetrieveForTrack.(track).to_a
   end

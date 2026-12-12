@@ -83,6 +83,7 @@ import componentsForumComposerReplyDockTsx from './components-forum-composer-Rep
 import componentsForumLayoutBreadcrumbsTsx from './components-forum-layout-Breadcrumbs.tsx'
 import componentsForumLayoutForumLayoutTsx from './components-forum-layout-ForumLayout.tsx'
 import componentsForumLayoutNewThreadLinkTsx from './components-forum-layout-NewThreadLink.tsx'
+import componentsForumLayoutShortcutsModalTsx from './components-forum-layout-ShortcutsModal.tsx'
 import componentsForumPostAnswerBoxTsx from './components-forum-post-AnswerBox.tsx'
 import componentsForumPostAnswerTagTsx from './components-forum-post-AnswerTag.tsx'
 import componentsForumPostCopyLinkButtonTsx from './components-forum-post-CopyLinkButton.tsx'
@@ -452,6 +453,8 @@ export default {
     componentsForumLayoutForumLayoutTsx,
   'components/forum/layout/NewThreadLink.tsx':
     componentsForumLayoutNewThreadLinkTsx,
+  'components/forum/layout/ShortcutsModal.tsx':
+    componentsForumLayoutShortcutsModalTsx,
   'components/forum/post/AnswerBox.tsx': componentsForumPostAnswerBoxTsx,
   'components/forum/post/AnswerTag.tsx': componentsForumPostAnswerTagTsx,
   'components/forum/post/CopyLinkButton.tsx':

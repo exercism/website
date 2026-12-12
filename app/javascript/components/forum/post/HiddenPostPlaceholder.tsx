@@ -34,6 +34,8 @@ export function HiddenPostPlaceholder({
     <article
       id={`post-${post.number}`}
       className={`${postStyles.post} ${styles.placeholder}`}
+      tabIndex={-1}
+      data-shortcut-item
       data-post-number={post.number}
       data-post-id={post.id}
     >

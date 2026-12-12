@@ -31,6 +31,15 @@
             color: var(--colorPurpleToBrightPurple);
         }
     }
+
+    /* A bar at the start of the selected result. */
+    &:focus-visible {
+        box-shadow: inset 3px 0 0 var(--colorPurpleToBrightPurple);
+
+        &:dir(rtl) {
+            box-shadow: inset -3px 0 0 var(--colorPurpleToBrightPurple);
+        }
+    }
 }
 
 .title {

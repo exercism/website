@@ -113,6 +113,8 @@ export function Post({ post, thread, viewerState, replyToHandle }: PostProps) {
       } ${justEdited ? styles.justEdited : ''} ${
         isFlagged ? styles.flagged : ''
       }`}
+      tabIndex={-1}
+      data-shortcut-item
       data-post-number={post.number}
       data-post-id={post.id}
       data-post-handle={author.handle}

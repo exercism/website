@@ -92,7 +92,7 @@ export function QuoteSelection({
       onMouseDown={(event) => event.preventDefault()}
     >
       {canReply && (
-        <button type="button" onClick={handleQuote}>
+        <button type="button" data-shortcut="quote" onClick={handleQuote}>
           <QuoteIcon className={styles.icon} />
           {t('quote')}
         </button>

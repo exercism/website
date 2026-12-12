@@ -34,11 +34,7 @@ export function AnswerBox({ thread }: { thread: ForumThread }) {
           )}
         </span>
         <span className={styles.jump}>
-          {answer.markedBy && (
-            <span className={styles.markedBy}>
-              {t('markedAsResolvedBy', { handle: answer.markedBy.handle })}
-            </span>
-          )}
+          <span className={styles.markedBy}>{t('jumpToPost')}</span>
           <PostLink
             thread={thread}
             number={answer.number}

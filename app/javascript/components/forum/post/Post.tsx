@@ -153,7 +153,7 @@ export function Post({ post, thread, viewerState, replyToHandle }: PostProps) {
       <div className={styles.body}>
         <header className={styles.header}>
           <AuthorName author={author} />
-          {post.author && (
+          {post.author && post.author.reputation !== null && (
             <UserCredentials
               reputation={post.author.reputation}
               flairs={post.author.flairs}

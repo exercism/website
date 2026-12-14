@@ -167,6 +167,34 @@ class Iteration::GenerateSnippetTest < ActiveJob::TestCase
     end
   end
 
+  test "crops the main file of a solution that is too large for Rosetta" do
+    Git::Exercise.any_instance.stubs(solution_filepaths: ["missing.rb", "src/main.rb"])
+    submission = create :submission
+    create :submission_file, submission:, filename: "a.rb", content: "helper"
+    create :submission_file, submission:, filename: "./src/main.rb", content: "# comment\n#{"#{"é" * 300}\n" * 1000}"
+    iteration = create :iteration, submission:, snippet: "old snippet", snippet_version: 1
+
+    Iteration::GenerateSnippet.(iteration)
+
+    expected = ["# comment", *Array.new(14, "é" * 200)].join("\n")
+    assert_equal expected, iteration.reload.snippet
+    assert_nil iteration.snippet_version
+    assert_equal expected, iteration.solution.reload.snippet
+    assert_not_requested :post, Exercism.config.rosetta_url
+  end
+
+  test "crops the first file by name if a large solution has none of the exercise's files" do
+    Git::Exercise.any_instance.stubs(solution_filepaths: ["missing.rb"])
+    submission = create :submission
+    create :submission_file, submission:, filename: "b.rb", content: "x" * 200_000
+    create :submission_file, submission:, filename: "a.rb", content: "first by name"
+    iteration = create(:iteration, submission:)
+
+    Iteration::GenerateSnippet.(iteration)
+
+    assert_equal "first by name", iteration.reload.snippet
+  end
+
   test "doesn't call Rosetta for an iteration with no files" do
     iteration = create :iteration, submission: create(:submission)
 

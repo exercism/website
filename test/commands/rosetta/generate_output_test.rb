@@ -49,8 +49,16 @@ class Rosetta::GenerateOutputTest < ActiveSupport::TestCase
     refute output.key?("snippet")
   end
 
-  test "doesn't send a request that is too large" do
-    solution_files = { "bob.rb" => "x" * Rosetta::GenerateOutput::MAX_BODY_BYTES }
+  test "sends a solution of exactly the limit, counting the bytes of names and contents" do
+    stub_rosetta!(snippet: { snippet: "code", version: 2 })
+    solution_files = { "bob.rb" => "é" * 99_990, "a.rb" => "x" * 10 }
+    assert_equal(Rosetta::GenerateOutput::MAX_SOLUTION_BYTES, solution_files.sum { |file| file.join.bytesize })
+
+    assert_equal "code", Rosetta::GenerateOutput.(create(:submission), "snippet", solution_files, {})["snippet"]
+  end
+
+  test "doesn't send a solution over the limit" do
+    solution_files = { "bob.rb" => "é" * 99_990, "a.rb" => "x" * 11 }
 
     assert_empty Rosetta::GenerateOutput.(create(:submission), "snippet", solution_files, {})
     assert_not_requested :post, Exercism.config.rosetta_url

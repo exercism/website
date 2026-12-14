@@ -6,6 +6,8 @@ class Iteration::GenerateSnippet
   initialize_with :iteration, retries_count: 0
 
   MAX_RETRIES = 3
+  MAX_LINES = 15
+  MAX_LINE_LENGTH = 200
   SnippetGeneratorTemporarilyUnavailable = Class.new(StandardError)
 
   def call
@@ -16,9 +18,9 @@ class Iteration::GenerateSnippet
     # that's probably worth investigating
     return unless iteration
     return if solution_files.empty?
-    return unless output["snippet"]
+    return unless snippet
 
-    iteration.update_columns(snippet: output["snippet"], snippet_version: output["version"])
+    iteration.update_columns(snippet:, snippet_version: output["version"])
     Solution::UpdateSnippet.(iteration.solution)
   rescue JSON::GeneratorError => e
     # Silently drop things where we can't parse characters in the resulting JSON.
@@ -35,6 +37,16 @@ class Iteration::GenerateSnippet
 
   private
   delegate :submission, to: :iteration
+
+  # Picks and crops the main file as Rosetta does for a file it can't parse.
+  def cropped_main_file
+    filename = submission.exercise_repo.solution_filepaths.find { |path| solution_files.key?(path) } || solution_files.keys.min
+    solution_files[filename].each_line(chomp: true).first(MAX_LINES).map { |line| line[0, MAX_LINE_LENGTH] }.join("\n")
+  end
+
+  # The output is empty if the solution is too large for Rosetta.
+  memoize
+  def snippet = output.empty? ? cropped_main_file : output["snippet"]
 
   memoize
   def output = Rosetta::GenerateOutput.(submission, "snippet", solution_files, exercise_files)

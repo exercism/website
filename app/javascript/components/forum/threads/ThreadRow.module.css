@@ -4,6 +4,30 @@
     border-top: 1px solid var(--borderColor7);
 }
 
+/* Just brought in or moved by Show: the row lights up once and fades. */
+.highlighted {
+    animation: highlighted 2s ease-out;
+
+    @media (prefers-reduced-motion: reduce) {
+        animation: none;
+    }
+}
+
+@keyframes highlighted {
+    0%,
+    40% {
+        background: color-mix(
+            in srgb,
+            var(--colorPurpleToBrightPurple) 10%,
+            transparent
+        );
+    }
+
+    100% {
+        background: transparent;
+    }
+}
+
 .row {
     display: grid;
     grid-template-columns: 1fr auto auto auto;

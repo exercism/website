@@ -60,16 +60,24 @@ export function hasChanged({ applied, latest }: HeldThreads): boolean {
   return !isSameOrder(applied, latest)
 }
 
-// How many threads are new to the list or have a newer last post. A thread that
+// The threads that are new to the list or have a newer last post. A thread that
 // only moved up from the next page, because another one was deleted, is neither.
-export function countChanged({ applied, latest }: HeldThreads): number {
+export function changedIds({ applied, latest }: HeldThreads): number[] {
   const newest = applied
     .map(({ lastPostedAt }) => lastPostedAt)
     .reduce((a, b) => (a > b ? a : b), '')
-  return latest.filter(({ id, lastPostedAt }) => {
-    const before = applied.find((thread) => thread.id === id)
-    return before ? before.lastPostedAt !== lastPostedAt : lastPostedAt > newest
-  }).length
+  return latest
+    .filter(({ id, lastPostedAt }) => {
+      const before = applied.find((thread) => thread.id === id)
+      return before
+        ? before.lastPostedAt !== lastPostedAt
+        : lastPostedAt > newest
+    })
+    .map(({ id }) => id)
+}
+
+export function countChanged(held: HeldThreads): number {
+  return changedIds(held).length
 }
 
 function isSameOrder(
@@ -94,6 +102,8 @@ export function useHeldThreads(
   states: ThreadStates
   hasChanged: boolean
   changedCount: number
+  // The threads that Show will bring in or move, so their rows can be marked.
+  changedIds: number[]
   apply: () => void
 } {
   const { url } = usePage()
@@ -143,6 +153,7 @@ export function useHeldThreads(
     states: held.states,
     hasChanged: hasChanged(held),
     changedCount: countChanged(held),
+    changedIds: changedIds(held),
     apply: () =>
       setSaved(({ url, latest, latestStates }) =>
         applyLatest(url, latest, latestStates)

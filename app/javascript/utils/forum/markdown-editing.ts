@@ -448,6 +448,8 @@ export function replyMention(handle: string): string {
 
 // Adds a quote of `handle`'s post to the reply at the cursor, as its own
 // paragraph, and puts the cursor after it, so a second quote follows the first.
+// If text follows, the cursor gets a line of its own, with an empty line above
+// and below, so what is typed next doesn't run into that text.
 // The quote names them with an @mention, so if the text is still only the
 // reply's opening @mention of the same person, the quote replaces it and they
 // are mentioned once.
@@ -465,7 +467,7 @@ export function addQuote(
     : text.slice(cursor).replace(/^\s*(\n|$)/, '')
   const upToCursor = before === '' ? quote : `${before}\n\n${quote}`
   return {
-    text: upToCursor + after,
+    text: after === '' ? upToCursor : `${upToCursor}\n\n${after}`,
     selectionStart: upToCursor.length,
     selectionEnd: upToCursor.length,
   }

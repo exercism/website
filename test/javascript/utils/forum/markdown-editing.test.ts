@@ -131,15 +131,25 @@ describe('addQuote', () => {
   })
 
   it('goes at the cursor, as its own paragraph', () => {
-    expect(quoteAt('One|\n\nTwo')).toBe(`One\n\n${quote}|Two`)
-    expect(quoteAt('One\n\n|\n\nTwo')).toBe(`One\n\n${quote}|Two`)
-    expect(quoteAt('One\n|Two')).toBe(`One\n\n${quote}|Two`)
-    expect(quoteAt('|One')).toBe(`${quote}|One`)
-    expect(quoteAt('One|Two')).toBe(`One\n\n${quote}|Two`)
+    expect(quoteAt('One|\n\nTwo')).toBe(`One\n\n${quote}|\n\nTwo`)
+    expect(quoteAt('One\n\n|\n\nTwo')).toBe(`One\n\n${quote}|\n\nTwo`)
+    expect(quoteAt('One\n|Two')).toBe(`One\n\n${quote}|\n\nTwo`)
+    expect(quoteAt('|One')).toBe(`${quote}|\n\nOne`)
+    expect(quoteAt('One|Two')).toBe(`One\n\n${quote}|\n\nTwo`)
+  })
+
+  it('adds no empty lines when only spaces follow', () => {
+    expect(quoteAt('One|\n \n')).toBe(`One\n\n${quote}|`)
+  })
+
+  it('adds no more empty lines for a second quote', () => {
+    expect(quoteAt(quoteAt('One|\n\nTwo'))).toBe(
+      `One\n\n${quote}${quote}|\n\nTwo`
+    )
   })
 
   it("keeps the next line's indent", () => {
-    expect(quoteAt('One|\n\n    code')).toBe(`One\n\n${quote}|    code`)
+    expect(quoteAt('One|\n\n    code')).toBe(`One\n\n${quote}|\n\n    code`)
   })
 })
 

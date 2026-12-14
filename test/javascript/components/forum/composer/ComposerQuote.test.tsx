@@ -70,7 +70,7 @@ describe('quoting into an open reply', () => {
 
     addQuote(FIRST)
 
-    expect(text(view)).toBe(`One\n\n${FIRST.markdown}Two`)
+    expect(text(view)).toBe(`One\n\n${FIRST.markdown}\n\nTwo`)
   })
 
   it('puts the focus back in the editor, with the cursor after the quote', () => {
@@ -96,7 +96,7 @@ describe('quoting into an open reply', () => {
     addQuote(FIRST)
     addQuote(SECOND)
 
-    expect(text(view)).toBe(`One\n\n${FIRST.markdown}${SECOND.markdown}Two`)
+    expect(text(view)).toBe(`One\n\n${FIRST.markdown}${SECOND.markdown}\n\nTwo`)
   })
 
   it('keeps text that is selected in the editor', () => {
@@ -105,7 +105,7 @@ describe('quoting into an open reply', () => {
 
     addQuote(FIRST)
 
-    expect(text(view)).toBe(`One\n\n${FIRST.markdown}Two`)
+    expect(text(view)).toBe(`One\n\n${FIRST.markdown}\n\nTwo`)
   })
 
   it('is undone in one step', () => {

@@ -54,6 +54,15 @@ class UserTest < ActiveSupport::TestCase
     assert user.communication_preferences
   end
 
+  test "creates both sets of preferences before the transaction commits" do
+    User.transaction do
+      user = create :user
+
+      assert user.preferences.persisted?
+      assert user.communication_preferences.persisted?
+    end
+  end
+
   test "defaults name to handle correctly" do
     name = "Someone"
     handle = "soooomeone"

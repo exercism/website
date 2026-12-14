@@ -72,6 +72,9 @@ export const SingleSelect = <T extends unknown>({
     {
       placement: 'bottom-start',
       offset: 8,
+      // A list with a filter box always drops down, so the box you type in
+      // doesn't jump above its button.
+      flip: filter === undefined,
     },
     filter !== undefined
   )
@@ -80,6 +83,23 @@ export const SingleSelect = <T extends unknown>({
       setQuery('')
     }
   }, [open])
+
+  // The list opens scrolled to the chosen option, which shows as chosen, so a
+  // long list doesn't hide what's picked.
+  const listId = listAttributes.id
+  useEffect(() => {
+    if (!open) {
+      return
+    }
+    const frame = requestAnimationFrame(() => {
+      document
+        .getElementById(listId)
+        ?.querySelector('input:checked')
+        ?.closest('li')
+        ?.scrollIntoView({ block: 'nearest' })
+    })
+    return () => cancelAnimationFrame(frame)
+  }, [open, listId])
 
   // Scrolling the list itself doesn't scroll the page, so it stays open.
   useEffect(() => {

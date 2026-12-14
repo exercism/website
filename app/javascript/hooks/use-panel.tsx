@@ -12,6 +12,9 @@ import type { Placement, OffsetOptions } from '@floating-ui/react-dom'
 export type PanelOptions = {
   placement?: Placement
   offset?: OffsetOptions
+  // Whether the panel moves to the other side of its button when there isn't
+  // room. A panel that doesn't stays where it is, and the page scrolls.
+  flip?: boolean
 }
 
 const DEFAULT_OPTIONS: PanelOptions = {
@@ -20,7 +23,11 @@ const DEFAULT_OPTIONS: PanelOptions = {
 }
 
 export function usePanel(options: PanelOptions = DEFAULT_OPTIONS) {
-  const { placement = 'bottom', offset: offsetOptions = 0 } = options
+  const {
+    placement = 'bottom',
+    offset: offsetOptions = 0,
+    flip: canFlip = true,
+  } = options
 
   const [open, setOpen] = useState(false)
   const [buttonElement, setButtonElement] = useState<HTMLElement | null>(null)
@@ -29,7 +36,7 @@ export function usePanel(options: PanelOptions = DEFAULT_OPTIONS) {
     placement,
     middleware: [
       offset(offsetOptions),
-      flip(),
+      ...(canFlip ? [flip()] : []),
       shift({ limiter: limitShift() }),
     ],
     elements: { reference: buttonElement, floating: panelElement },

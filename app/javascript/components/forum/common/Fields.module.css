@@ -64,6 +64,20 @@
         margin-inline-start: 12px;
     }
 
+    /* The option the arrow keys are on: the light purple of a hovered row,
+       with a purple ring that follows its rounded corners, in place of the
+       browser's blue outline. */
+    :global(.c-single-select > .--options li:focus-visible),
+    :global(.c-single-select > .--options li.focus-visible) {
+        outline: none;
+    }
+
+    :global(.c-single-select > .--options li:focus-visible .row),
+    :global(.c-single-select > .--options li.focus-visible .row) {
+        background: var(--backgroundColorD);
+        box-shadow: inset 0 0 0 2px var(--colorPurpleToBrightPurple);
+    }
+
     :global(.c-single-select .--filter input:focus) {
         border-color: var(--colorPurpleToBrightPurple) !important;
     }
@@ -209,4 +223,10 @@
             font-size: 14px !important;
         }
     }
+}
+
+/* No track's icon: an empty hexagon in light grey. */
+.emptyHexagon {
+    flex-shrink: 0;
+    color: var(--borderColor5);
 }

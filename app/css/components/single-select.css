@@ -77,8 +77,11 @@
     & > .--options.--filterable {
         @apply flex flex-col;
         overflow: hidden;
-        /* A list that shrank as you type could move the box. */
-        height: 50vh;
+        /* It shows seven options before it scrolls: seven 36px rows, the
+           40px box and its 8px margin, the 8px padding above and below, and
+           the 1px border. It always drops down (SingleSelect), so the box
+           stays put when fewer options make it shorter. */
+        max-height: min(50vh, calc(7 * 36px + 40px + 8px + 16px + 2px));
 
         & > ul {
             @apply overflow-y-auto;

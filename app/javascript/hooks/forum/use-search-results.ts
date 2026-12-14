@@ -41,18 +41,15 @@ export function useSearchResults(version: string | null) {
         if (request !== latest.current) {
           return
         }
-        setState((current) => ({
+        setState({
           q,
-          results: [
-            ...(page > 1 && current ? current.results : []),
-            ...(results?.results ?? []),
-          ],
+          results: results?.results ?? [],
           totalCount: results?.meta.totalCount ?? 0,
           page,
           totalPages: results?.meta.totalPages ?? 1,
           loading: false,
           failed: false,
-        }))
+        })
       })
       .catch((error) => {
         if (request !== latest.current) {
@@ -73,7 +70,12 @@ export function useSearchResults(version: string | null) {
   return {
     state,
     search: (q: string) => load(q, 1),
-    showMore: () => state && load(state.q, state.page + 1),
+    goToPage: (page: number) => {
+      // The request could be for another search, which this would replace.
+      if (state && !state.loading) {
+        load(state.q, page)
+      }
+    },
     clear: () => {
       latest.current += 1
       setState(null)

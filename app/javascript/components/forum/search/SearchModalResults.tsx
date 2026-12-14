@@ -1,10 +1,11 @@
-import React, { type MouseEvent } from 'react'
+import React, { useEffect, useRef, type MouseEvent } from 'react'
 import type { SearchState } from '@/hooks/forum/use-search-results'
 import { formatCount } from '@/utils/forum/format'
 import { isPlainLeftClick } from '@/utils/forum/plain-click'
 import { useAppTranslation } from '@/i18n/useAppTranslation'
 import { EmptyState } from '../common/EmptyState'
 import { LoadingSpinner } from '../common/LoadingSpinner'
+import { Pagination } from '../common/Pagination'
 import { SearchIcon } from '../icons'
 import { SearchResults } from './SearchResults'
 import styles from './SearchModalResults.module.css'
@@ -13,18 +14,34 @@ import styles from './SearchModalResults.module.css'
 // is searched for, it says what to do.
 export function SearchModalResults({
   state,
-  onShowMore,
+  onPageChange,
   onRetry,
   onLeave,
 }: {
   state: SearchState | null
-  onShowMore: () => void
+  onPageChange: (page: number) => void
   onRetry: () => void
   onLeave: () => void
 }) {
   const { t } = useAppTranslation(
     'components/forum/search/SearchModalResults.tsx'
   )
+  const root = useRef<HTMLDivElement>(null)
+  // The clicked page control can disappear, which would lose the focus, and
+  // Escape would stop closing the modal. So the results take it.
+  const changePage = (page: number) => {
+    root.current?.focus({ preventScroll: true })
+    onPageChange(page)
+  }
+  // Only a change of page has the focus here, and not a search being typed.
+  const shown = state?.results
+  const hasFailed = state?.failed
+  useEffect(() => {
+    if (root.current && document.activeElement === root.current) {
+      root.current.scrollIntoView({ behavior: 'instant' })
+    }
+  }, [shown, hasFailed])
+
   // A link in the results goes to its page, without the modal over it. This runs
   // before the link's own handler, which cancels the click.
   const handleClick = (event: MouseEvent<HTMLDivElement>) => {
@@ -48,7 +65,12 @@ export function SearchModalResults({
   const { results, totalCount, page, totalPages, loading, failed } = state
 
   return (
-    <div className={styles.results} onClickCapture={handleClick}>
+    <div
+      ref={root}
+      tabIndex={-1}
+      className={styles.results}
+      onClickCapture={handleClick}
+    >
       {failed && (
         <p role="alert" className={styles.failed}>
           {t('failed')}{' '}
@@ -76,14 +98,13 @@ export function SearchModalResults({
       {loading && results.length === 0 && (
         <LoadingSpinner label={t('searching')} />
       )}
-      {!loading && page < totalPages && (
-        <button
-          type="button"
-          className={`btn-default btn-s ${styles.more}`}
-          onClick={onShowMore}
-        >
-          {t('showMore')}
-        </button>
+      {results.length > 0 && (
+        <div className={loading ? styles.loading : undefined}>
+          <Pagination
+            meta={{ currentPage: page, totalCount, totalPages }}
+            onPageChange={changePage}
+          />
+        </div>
       )}
     </div>
   )

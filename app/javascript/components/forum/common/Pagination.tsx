@@ -5,13 +5,17 @@ import { useAppTranslation } from '@/i18n/useAppTranslation'
 import { ChevronLeftIcon, ChevronRightIcon } from '../icons'
 import styles from './Pagination.module.css'
 
-interface PaginationProps {
-  meta: PaginationMeta
-  // Builds the link for a page number.
-  hrefFor: (page: number) => string
-  // The props that differ between pages.
-  only: string[]
-}
+type PaginationProps = { meta: PaginationMeta } & PageTarget
+
+type PageTarget =
+  | {
+      // Builds the link for a page number.
+      hrefFor: (page: number) => string
+      // The props that differ between pages.
+      only: string[]
+    }
+  // Changes the page without a visit, as in the search modal.
+  | { onPageChange: (page: number) => void }
 
 // The pages to number: the first, the last, and five in a row around the
 // current one, which move along at either end, so page 1 of 217 shows
@@ -38,12 +42,11 @@ export function pagesToShow(current: number, total: number): (number | null)[] {
 
 const AROUND = 2
 
-// The site's own Pagination uses buttons. These are links, so that search
-// engines can follow them.
+// The site's own Pagination uses buttons. These are links where pages have
+// URLs, so that search engines can follow them.
 export function Pagination({
   meta: { currentPage: current, totalPages: total },
-  hrefFor,
-  only,
+  ...target
 }: PaginationProps) {
   const { t } = useAppTranslation('components/forum/common/Pagination.tsx')
   if (total <= 1) {
@@ -52,15 +55,15 @@ export function Pagination({
   return (
     <nav className={styles.pagination} aria-label={t('pagination')}>
       {current > 1 ? (
-        <Link
-          href={hrefFor(current - 1)}
-          only={only}
+        <PageControl
+          target={target}
+          page={current - 1}
           rel="prev"
           className={styles.step}
         >
           <ChevronLeftIcon className={styles.stepIcon} />
           <span className={styles.stepLabel}>{t('previous')}</span>
-        </Link>
+        </PageControl>
       ) : (
         <span />
       )}
@@ -81,32 +84,64 @@ export function Pagination({
                   {page}
                 </span>
               ) : (
-                <Link
-                  href={hrefFor(page)}
-                  only={only}
+                <PageControl
+                  target={target}
+                  page={page}
                   className={styles.page}
                   aria-label={t('page', { page })}
                 >
                   {page}
-                </Link>
+                </PageControl>
               )}
             </li>
           )
         )}
       </ol>
       {current < total ? (
-        <Link
-          href={hrefFor(current + 1)}
-          only={only}
+        <PageControl
+          target={target}
+          page={current + 1}
           rel="next"
           className={styles.step}
         >
           <span className={styles.stepLabel}>{t('next')}</span>
           <ChevronRightIcon className={styles.stepIcon} />
-        </Link>
+        </PageControl>
       ) : (
         <span />
       )}
     </nav>
+  )
+}
+
+function PageControl({
+  target,
+  page,
+  rel,
+  children,
+  ...props
+}: {
+  target: PageTarget
+  page: number
+  rel?: string
+  className: string
+  'aria-label'?: string
+  children: React.ReactNode
+}) {
+  if ('onPageChange' in target) {
+    return (
+      <button
+        type="button"
+        onClick={() => target.onPageChange(page)}
+        {...props}
+      >
+        {children}
+      </button>
+    )
+  }
+  return (
+    <Link href={target.hrefFor(page)} only={target.only} rel={rel} {...props}>
+      {children}
+    </Link>
   )
 }

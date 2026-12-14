@@ -6,6 +6,9 @@ class Inertia::Forum::Search < Inertia::Forum::Page
   component "Forum/Search/Index"
   access :public
 
+  PER_PAGE = 15
+  private_constant :PER_PAGE
+
   def initialize(user, query:, page:)
     super(user)
 
@@ -35,5 +38,5 @@ class Inertia::Forum::Search < Inertia::Forum::Page
   end
 
   memoize
-  def threads = ::Forum::Thread::Search.(query, user:, page:)
+  def threads = ::Forum::Thread::Search.(query, user:, page:, per: PER_PAGE)
 end

@@ -13,5 +13,4 @@ export default {
     text: 'Check the spelling, try different words, or remove a filter.',
   },
   searching: 'Searching',
-  showMore: 'Show more',
 }

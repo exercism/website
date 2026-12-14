@@ -84,6 +84,26 @@
 }
 
 @media (max-width: 719px) {
+    /* A long row of pages gets narrower to fit the screen. */
+    .pages {
+        min-width: 0;
+    }
+
+    .pages li {
+        width: 36px;
+        min-width: min-content;
+    }
+
+    .page {
+        width: 100%;
+        min-width: 0;
+        padding-inline: 2px;
+    }
+
+    .pages .gap {
+        width: 20px;
+    }
+
     .stepLabel {
         position: absolute;
         width: 1px;

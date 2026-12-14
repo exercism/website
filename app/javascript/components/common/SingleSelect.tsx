@@ -27,6 +27,20 @@ function matchingOptions<T>(
   ]
 }
 
+// Scrolls as little as it takes to show the item. scrollIntoView would scroll
+// the page too, which closes a list that has closeOnScroll.
+function scrollWithin(scroller: HTMLElement, item: HTMLElement) {
+  const top = scroller.getBoundingClientRect().top + scroller.clientTop
+  const bottom = top + scroller.clientHeight
+  const { top: itemTop, bottom: itemBottom } = item.getBoundingClientRect()
+
+  if (itemTop < top) {
+    scroller.scrollTop -= top - itemTop
+  } else if (itemBottom > bottom) {
+    scroller.scrollTop += itemBottom - bottom
+  }
+}
+
 export const SingleSelect = <T extends unknown>({
   options: allOptions,
   value,
@@ -85,21 +99,25 @@ export const SingleSelect = <T extends unknown>({
   }, [open])
 
   // The list opens scrolled to the chosen option, which shows as chosen, so a
-  // long list doesn't hide what's picked.
+  // long list doesn't hide what's picked. An arrow key opens the list with the
+  // focus on an option, which stays in view instead.
   const listId = listAttributes.id
+  const hasFilter = filter !== undefined
   useEffect(() => {
     if (!open) {
       return
     }
     const frame = requestAnimationFrame(() => {
-      document
-        .getElementById(listId)
-        ?.querySelector('input:checked')
-        ?.closest('li')
-        ?.scrollIntoView({ block: 'nearest' })
+      const list = document.getElementById(listId)
+      const chosen = list?.querySelector('input:checked')?.closest('li')
+      const scroller = hasFilter ? list : list?.parentElement
+      if (!chosen || !scroller || list?.contains(document.activeElement)) {
+        return
+      }
+      scrollWithin(scroller, chosen)
     })
     return () => cancelAnimationFrame(frame)
-  }, [open, listId])
+  }, [open, listId, hasFilter])
 
   // Scrolling the list itself doesn't scroll the page, so it stays open.
   useEffect(() => {

@@ -28,27 +28,25 @@ export default function ThemeToggleButton({
   )
 
   return (
-    <div className="me-36">
-      <button
-        onClick={(e) => {
-          explicitTheme === 'theme-light' || explicitTheme === 'theme-sepia'
-            ? switchToDarkTheme(e)
-            : switchToLightTheme(e)
-        }}
-        className="toggle-button"
-      >
-        <label className="switch">
-          <input
-            type="checkbox"
-            readOnly
-            checked={
-              explicitTheme === 'theme-dark' ||
-              explicitTheme === 'theme-accessibility-dark'
-            }
-          />
-          <span className="slider round" />
-        </label>
-      </button>
-    </div>
+    <button
+      onClick={(e) => {
+        explicitTheme === 'theme-light' || explicitTheme === 'theme-sepia'
+          ? switchToDarkTheme(e)
+          : switchToLightTheme(e)
+      }}
+      className="toggle-button"
+    >
+      <label className="switch">
+        <input
+          type="checkbox"
+          readOnly
+          checked={
+            explicitTheme === 'theme-dark' ||
+            explicitTheme === 'theme-accessibility-dark'
+          }
+        />
+        <span className="slider round" />
+      </label>
+    </button>
   )
 }

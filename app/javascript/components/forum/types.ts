@@ -9,7 +9,8 @@ export interface ForumUser {
   avatarUrl: string
   // Every flair the user has, in the order to show them.
   flairs: Flair[]
-  reputation: number
+  // null for exercism-agent and the ghost user.
+  reputation: number | null
   // The user's public profile, or null if they haven't made one.
   profileUrl: string | null
 }

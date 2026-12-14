@@ -136,6 +136,19 @@ describe('Post author', () => {
     expect(screen.getAllByAltText('Insider')).toHaveLength(1)
   })
 
+  it('shows no chip for an author without a reputation', () => {
+    render(
+      <Post
+        post={postBy({ handle: 'exercism-agent', reputation: null })}
+        thread={thread}
+        viewerState={null}
+      />
+    )
+
+    expect(screen.getByText('exercism-agent')).toBeInTheDocument()
+    expect(screen.queryByAltText('Reputation')).toBeNull()
+  })
+
   it('shows no reputation for a deleted user', () => {
     render(
       <Post

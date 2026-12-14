@@ -29,6 +29,17 @@ class Forum::SerializeAuthorTest < ActiveSupport::TestCase
     assert_empty result[:flairs]
   end
 
+  %i[system ghost].each do |trait|
+    test "has no reputation or flairs for the #{trait} user" do
+      user = create :user, trait, flairs: %w[moderator], reputation: 10
+
+      result = Forum::SerializeAuthor.(user)
+
+      assert_nil result[:reputation]
+      assert_empty result[:flairs]
+    end
+  end
+
   test "serializes many authors without a query each" do
     users = Array.new(3) { |i| create :user, flairs: %w[insider], reputation: i * 1000 }
     users = User.where(id: users.map(&:id)).includes(:profile).to_a

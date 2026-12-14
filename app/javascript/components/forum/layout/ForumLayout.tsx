@@ -61,11 +61,7 @@ export function ForumLayout({ children }: { children: ReactNode }) {
       <div className={`lg-container ${styles.main}`}>{children}</div>
       <ReplyDock />
       <NewThreadModal />
-      <Toaster
-        position="top-center"
-        containerClassName={styles.toaster}
-        toastOptions={TOAST_OPTIONS}
-      />
+      <Toaster position="bottom-center" toastOptions={TOAST_OPTIONS} />
     </div>
   )
 }

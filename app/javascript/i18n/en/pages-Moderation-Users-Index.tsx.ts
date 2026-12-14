@@ -43,10 +43,4 @@ export default {
     description:
       'They will be able to sign in again, and what they wrote will show again.',
   },
-  pagination: {
-    label: 'Pages of disabled users',
-    previous: 'Previous',
-    next: 'Next',
-    pageOf: 'Page {{current}} of {{total}}',
-  },
 }

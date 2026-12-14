@@ -35,7 +35,11 @@
             @apply rounded-8;
         }
 
-        & a:not(.btn):not([class*="btn-"]):not(.card) {
+        /* Links in the text. The forum's page controls keep their own colours. */
+        &
+            a:not(.btn):not([class*="btn-"]):not(.card):not(
+                .c-admin-pagination *
+            ) {
             @apply text-prominentLinkColor font-medium;
         }
     }

@@ -3,6 +3,7 @@ import { Trans } from 'react-i18next'
 import { Link, router } from '@inertiajs/react'
 import { useAppTranslation } from '@/i18n/useAppTranslation'
 import { GraphicalIcon } from '@/components/common/GraphicalIcon'
+import { Pagination } from '@/components/forum/common/Pagination'
 import { PageHead, type PageMeta } from '@/inertia/PageHead'
 import { ModerationLayout } from '@/components/moderation/ModerationLayout'
 import { LocalTime } from '@/inertia/BrowserOnly'
@@ -85,13 +86,16 @@ export default function Index({
               criteria={criteria}
               url={links.self}
             />
-            <PageLinks
-              page={users.meta.currentPage}
-              numPages={users.meta.totalPages}
-              sort={sort}
-              criteria={criteria}
-              url={links.self}
-            />
+            {/* The forum's page controls, in their own colours. */}
+            <div className="c-admin-pagination">
+              <Pagination
+                meta={users.meta}
+                hrefFor={(page) =>
+                  listUrl(links.self, { sort, criteria, page })
+                }
+                only={['users']}
+              />
+            </div>
           </>
         )}
       </section>
@@ -351,41 +355,6 @@ function SortHeader({
         {title}
       </Link>
     </th>
-  )
-}
-
-function PageLinks({
-  page,
-  numPages,
-  sort,
-  criteria,
-  url,
-}: ListParams & {
-  page: number
-  numPages: number
-  url: string
-}): JSX.Element | null {
-  const { t } = useAppTranslation('pages/Moderation/Users/Index.tsx')
-
-  if (numPages <= 1) return null
-
-  const pageUrl = (number: number) =>
-    listUrl(url, { sort, criteria, page: number })
-
-  return (
-    <nav className="c-admin-page-links" aria-label={t('pagination.label')}>
-      {page > 1 ? (
-        <Link href={pageUrl(page - 1)} className="btn-default btn-xs">
-          {t('pagination.previous')}
-        </Link>
-      ) : null}
-      <span>{t('pagination.pageOf', { current: page, total: numPages })}</span>
-      {page < numPages ? (
-        <Link href={pageUrl(page + 1)} className="btn-default btn-xs">
-          {t('pagination.next')}
-        </Link>
-      ) : null}
-    </nav>
   )
 }
 

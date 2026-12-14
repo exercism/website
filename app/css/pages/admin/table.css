@@ -281,12 +281,6 @@ table.c-admin-blocked-domains {
     }
 }
 
-/* The links between the pages of a long table. */
-.c-admin-page-links {
-    @apply flex items-center gap-12 mt-16;
-    @apply text-14 text-textColor6;
-}
-
 /* The moderation queues show one user or post at a time. The arrows sit on
    the right, above the card's top corner, with the position before them. */
 .c-moderation-queue {

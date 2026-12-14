@@ -39,8 +39,7 @@ export function CategoryWatchToggle({
   return (
     <WatchButton
       label={t('watch', { name })}
-      watching={t('watching', { name })}
-      noLongerWatching={t('noLongerWatching', { name })}
+      watching={t('watching')}
       tip={
         within
           ? t('tipWatchingWithin', { name: within })
@@ -51,7 +50,6 @@ export function CategoryWatchToggle({
       isWatching={isWatching || within !== null}
       busy={busy}
       locked={within !== null}
-      messageBelow
       onToggle={toggle}
     />
   )

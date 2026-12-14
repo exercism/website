@@ -67,22 +67,6 @@
     }
 }
 
-/* Words that name what is watched can be long, so they go under the row that
-   the title is in, and cover none of its controls. The row is positioned. */
-.messageBelow {
-    position: static;
-
-    .message {
-        top: 100%;
-        inset-inline: 0 auto;
-        max-width: 100%;
-        padding: 0;
-        /* One line fits in the 16px gap under the row. */
-        line-height: 16px;
-        white-space: normal;
-    }
-}
-
 @keyframes watching {
     0%,
     100% {

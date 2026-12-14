@@ -92,6 +92,25 @@ describe('CategoryWatchToggle', () => {
     }
   )
 
+  it('says the result of a click beside the button', () => {
+    ;(useViewer as jest.Mock).mockReturnValue({ handle: 'iHiD' })
+    const toggle = (isWatching: boolean) => (
+      <CategoryWatchToggle
+        name="Building"
+        category={building}
+        {...unfiltered}
+        viewerState={{ isWatching, watchingWithin: null }}
+      />
+    )
+    const { rerender } = render(toggle(false))
+
+    rerender(toggle(true))
+    expect(screen.getByRole('status')).toHaveTextContent(/^Watching$/)
+
+    rerender(toggle(false))
+    expect(screen.getByRole('status')).toHaveTextContent(/^No longer watching$/)
+  })
+
   it('names an area with its category', () => {
     ;(useViewer as jest.Mock).mockReturnValue({ handle: 'iHiD' })
     render(

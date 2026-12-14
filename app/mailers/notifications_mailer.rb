@@ -133,7 +133,7 @@ class NotificationsMailer < ApplicationMailer
   def nudge_to_request_mentoring
     @notification = params[:notification]
     @user = @notification.user
-    @unsubscribe_key = :email_on_nudge_notification
+    @unsubscribe_key = :receive_onboarding_emails
 
     subject = t(".subject")
     @title = t(".title")

@@ -5,5 +5,5 @@ class User::Notifications::NudgeToRequestMentoringNotification < User::Notificat
   def icon_filter = "none"
   def guard_params = ""
 
-  def email_communication_preferences_key = :email_on_nudge_notification
+  def email_communication_preferences_key = :receive_onboarding_emails
 end

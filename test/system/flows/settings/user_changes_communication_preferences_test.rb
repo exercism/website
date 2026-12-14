@@ -13,11 +13,12 @@ module Flows
           sign_in!(user)
 
           visit communication_preferences_settings_path
-          find('label', text: I18n.t('communication_preferences.email_on_mentor_started_discussion_notification')).click
-          click_on "Change preferences"
+          find("button[role=switch][aria-labelledby=communication-preference-email_on_mentor_started_discussion_notification]").click
 
-          assert_text "Your preferences have been updated"
+          assert_selector "button[role=switch][aria-checked=false]:not([disabled])"
         end
+
+        refute user.communication_preferences.reload.email_on_mentor_started_discussion_notification
       end
     end
   end

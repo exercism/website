@@ -1,0 +1,52 @@
+.c-toggle-switch {
+    @apply relative flex-shrink-0 overflow-hidden;
+    @apply cursor-pointer border-none;
+    width: 44px;
+    height: 24px;
+    border-radius: 12px;
+    background: theme(colors.gray);
+
+    &::before {
+        content: "";
+        @apply absolute inset-0;
+        background: linear-gradient(
+            135deg,
+            theme(colors.purple) 0%,
+            theme(colors.purpleDarkened) 100%
+        );
+        opacity: 0;
+        transition: opacity 0.3s ease;
+    }
+
+    &::after {
+        content: "";
+        @apply absolute bg-white rounded-circle;
+        top: 2px;
+        inset-inline-start: 2px;
+        width: 20px;
+        height: 20px;
+        transition: transform 0.3s ease;
+        z-index: 1;
+    }
+
+    &.--active {
+        &::before {
+            opacity: 1;
+        }
+        &::after {
+            transform: translateX(20px);
+        }
+    }
+
+    [dir="rtl"] &.--active::after {
+        transform: translateX(-20px);
+    }
+
+    &:disabled {
+        @apply cursor-wait opacity-60;
+    }
+
+    &:focus-visible {
+        @apply outline outline-2 outline-offset-2 outline-purple;
+    }
+}

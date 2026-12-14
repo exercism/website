@@ -5,7 +5,7 @@
     max-height: 60vh;
     overflow: auto;
     font-family: "Source Code Pro", monospace;
-    font-size: 13px;
+    font-size: 15px;
     line-height: 1.5;
 }
 
@@ -44,7 +44,7 @@
     );
     border-radius: 10px 10px 0 0;
     font-family: var(--body-font);
-    font-size: 13px;
+    font-size: 14px;
     font-weight: 600;
     color: var(--textColor2);
 }

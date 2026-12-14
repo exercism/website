@@ -3,7 +3,7 @@ import { Trans } from 'react-i18next'
 import type { ForumDraft } from '@/components/forum/types'
 import { useDraft } from '@/hooks/forum/use-draft'
 import { useThreadPageUpdates } from '@/hooks/forum/thread-page-updates'
-import type { DockQuote } from '@/hooks/forum/use-reply-dock'
+import { useReplyDock, type DockQuote } from '@/hooks/forum/use-reply-dock'
 import { addQuote, swapReplyMention } from '@/utils/forum/markdown-editing'
 import { useAppTranslation } from '@/i18n/useAppTranslation'
 import {
@@ -125,9 +125,14 @@ export function Composer({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [serialized])
 
+  // A deleted thread takes no replies (ThreadView).
+  const goneThreadId = useReplyDock((state) => state.goneThreadId)
+  const isThreadGone =
+    target.kind !== 'new-thread' && target.thread.id === goneThreadId
+
   const handleSubmit = async (event?: FormEvent) => {
     event?.preventDefault()
-    if (processing) {
+    if (processing || isThreadGone) {
       return
     }
     const invalid = validate(target, data)
@@ -163,7 +168,7 @@ export function Composer({
     <button
       type="submit"
       className={`btn-primary ${isDock ? 'btn-xs' : 'btn-s'}`}
-      disabled={processing}
+      disabled={processing || isThreadGone}
     >
       {submitButtonLabel(target, processing)}
     </button>

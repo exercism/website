@@ -1,6 +1,5 @@
-import React, { useEffect } from 'react'
+import React, { useEffect, useState } from 'react'
 import { router } from '@inertiajs/react'
-import toast from 'react-hot-toast'
 import type { ThreadsShowProps } from '@/components/forum/types'
 import { THREAD_POSTS_PROPS } from '@/utils/forum/partial-reloads'
 import { categoryPath, threadPath, withPage } from '@/utils/forum/urls'
@@ -20,7 +19,8 @@ import { ThreadGlance } from './ThreadGlance'
 import { ThreadHeader } from './ThreadHeader'
 import { ThreadViewBeacon } from './ThreadViewBeacon'
 import { MovePostsBar } from './MovePostsBar'
-import { LockIcon } from '../icons'
+import { LockIcon, TrashLinesIcon } from '../icons'
+import { PostDialog } from '../common/PostDialog'
 import { useViewer } from '@/hooks/forum/use-viewer'
 import { useReplyDock } from '@/hooks/forum/use-reply-dock'
 import { UnwatchModal } from './UnwatchModal'
@@ -41,7 +41,13 @@ export function ThreadView({
   // to sign in and back, as Start new thread does.
   const showReplyButton = canReply || (viewer === null && !thread.isLocked)
   useCloseReplyDock(thread.id, canReply)
-  useLeaveWhenGone(categoryPath(thread.category), t('gone'))
+  const isGone = useIsGone(thread.id)
+  const [isGoneDialogOpen, setIsGoneDialogOpen] = useState(false)
+  useEffect(() => setIsGoneDialogOpen(isGone), [isGone])
+  // The dialog only mentions the reply box when it is open on this thread.
+  const isReplying = useReplyDock(
+    (state) => state.target?.thread.id === thread.id
+  )
   const handlesByNumber = new Map(
     posts.results.map((post) => [
       post.number,
@@ -110,6 +116,28 @@ export function ThreadView({
       <QuoteSelection thread={thread} canReply={canReply} />
       {postNumber && <ScrollToPost postNumber={postNumber} />}
       {unwatch && <UnwatchModal threadId={thread.id} unwatch={unwatch} />}
+      <PostDialog
+        open={isGoneDialogOpen}
+        icon={<TrashLinesIcon />}
+        tone="red"
+        title={t('goneDialog.title')}
+        description={t(
+          isReplying
+            ? 'goneDialog.descriptionReplying'
+            : 'goneDialog.description'
+        )}
+        cancelLabel={t('goneDialog.close')}
+        onClose={() => setIsGoneDialogOpen(false)}
+        button={
+          <button
+            type="button"
+            className="btn-primary btn-s"
+            onClick={() => router.visit(categoryPath(thread.category))}
+          >
+            {t('goneDialog.backToCategory')}
+          </button>
+        }
+      />
       {moderation && (
         <MovePostsBar
           thread={thread}
@@ -139,13 +167,18 @@ function useCloseReplyDock(threadId: number, canReply: boolean) {
 // Someone deleted the thread while it was open, or the viewer can't see it any
 // more, so this goes to its category, as it does for whoever deleted it. The
 // dock stays open with whatever the viewer was writing.
-function useLeaveWhenGone(href: string, message: string) {
+// Whether the thread was deleted, or hidden from the reader, while the page
+// was open. The page stays, so a reply being written can still be copied, and
+// the dock can't post it.
+function useIsGone(threadId: number): boolean {
+  const [isGone, setIsGone] = useState(false)
   useEffect(() => {
-    const leave = () => {
-      toast(message)
-      router.visit(href)
+    const gone = () => {
+      setIsGone(true)
+      useReplyDock.setState({ goneThreadId: threadId })
     }
-    document.addEventListener(PAGE_GONE_EVENT, leave)
-    return () => document.removeEventListener(PAGE_GONE_EVENT, leave)
-  }, [href, message])
+    document.addEventListener(PAGE_GONE_EVENT, gone)
+    return () => document.removeEventListener(PAGE_GONE_EVENT, gone)
+  }, [threadId])
+  return isGone
 }

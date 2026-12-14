@@ -5,11 +5,22 @@
 
     /* On a phone it sits in the top part of the screen, nearer what it's
        about, in place of the middle of a tall screen. Over the reply box it
-       sits just under the editor's toolbar. */
+       sits just under the editor's toolbar. The space above it shrinks when a
+       tall dialog, such as the flag form, needs the room for its buttons. */
     @media (max-width: 719px) {
         :global(.--modal-container) {
-            align-items: flex-start;
-            padding-top: 150px;
+            flex-direction: column;
+            justify-content: flex-start;
+            padding: 16px 0;
+
+            &::before {
+                content: "";
+                flex: 0 1 134px;
+            }
+        }
+
+        :global(.--modal-content) {
+            flex-shrink: 0;
         }
     }
 }

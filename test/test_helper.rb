@@ -417,6 +417,10 @@ class ActiveSupport::TestCase
   ###################
   # Tooling Helpers #
   ###################
+  def stub_rosetta!(outputs)
+    stub_request(:post, Exercism.config.rosetta_url).to_return(status: 200, body: outputs.to_json)
+  end
+
   def create_test_runner_job!(submission, execution_status: nil, results: nil, git_sha: nil)
     results ? execution_output = { "results.json" => results.to_json } : execution_output = nil
     create_tooling_job!(

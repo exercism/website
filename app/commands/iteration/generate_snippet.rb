@@ -6,9 +6,10 @@ class Iteration::GenerateSnippet
   initialize_with :iteration, retries_count: 0
 
   MAX_RETRIES = 3
-  # The extractor Lambda times out after 3 seconds, which very large files can
-  # hit. The snippet only uses the first lines, so we send just the start.
-  MAX_SOURCE_CODE_CHARACTERS = 20_000
+  MAX_LINES = 15
+  MAX_LINE_LENGTH = 200
+  # The snippet columns hold 1,500 characters.
+  MAX_SNIPPET_LENGTH = 1500
   SnippetGeneratorTemporarilyUnavailable = Class.new(StandardError)
 
   def call
@@ -18,22 +19,10 @@ class Iteration::GenerateSnippet
     # in Iteration::Create but if we see missing snippets,
     # that's probably worth investigating
     return unless iteration
+    return if solution_files.empty?
+    return unless snippet
 
-    file = main_file
-    return unless file
-
-    snippet = RestClient.post(
-      Exercism.config.snippet_generator_url,
-      {
-        language: iteration.track.slug,
-        source_code: file.content[0, MAX_SOURCE_CODE_CHARACTERS]
-      }.to_json,
-      { content_type: :json, accept: :json }
-    ).body
-
-    snippet = "#{snippet[0, 1400]}\n\n..." if snippet.length > 1400
-
-    iteration.update_column(:snippet, snippet)
+    iteration.update_columns(snippet:, snippet_version: output["version"])
     Solution::UpdateSnippet.(iteration.solution)
   rescue JSON::GeneratorError => e
     # Silently drop things where we can't parse characters in the resulting JSON.
@@ -49,18 +38,25 @@ class Iteration::GenerateSnippet
   end
 
   private
-  # The first submitted file named in the exercise's solution files, in the
-  # order of that list (tracks list the implementation before any header).
-  # Falls back to the first file saved.
-  def main_file
-    files = iteration.submission.files.to_a
-    solution_filepaths = iteration.submission.exercise_repo.solution_filepaths
+  delegate :submission, to: :iteration
 
-    solution_filepaths.each do |path|
-      file = files.find { |f| f.filename.delete_prefix("./") == path }
-      return file if file
-    end
-
-    files.first
+  # Picks and crops the main file as Rosetta does for a file it can't parse.
+  def cropped_main_file
+    filename = submission.exercise_repo.solution_filepaths.find { |path| solution_files.key?(path) } || solution_files.keys.min
+    solution_files[filename].each_line(chomp: true).first(MAX_LINES).map { |line| line[0, MAX_LINE_LENGTH] }.join("\n")
   end
+
+  # The output is empty if the solution is too large for Rosetta.
+  memoize
+  def snippet = (output.empty? ? cropped_main_file : output["snippet"])&.slice(0, MAX_SNIPPET_LENGTH)
+
+  memoize
+  def output = Rosetta::GenerateOutput.(submission, "snippet", solution_files, exercise_files)
+
+  # Some filenames start with "./", but the paths in the exercise's config never do.
+  memoize
+  def solution_files = submission.files.to_h { |file| [file.filename.delete_prefix("./"), file.content] }
+
+  # Rosetta finds the solution's main file from the exercise's config.
+  def exercise_files = { ".meta/config.json" => submission.exercise_repo.config.to_json }
 end

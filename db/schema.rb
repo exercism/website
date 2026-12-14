@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.2].define(version: 2026_12_14_120324) do
+ActiveRecord::Schema[7.2].define(version: 2026_12_14_173923) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "citext"
   enable_extension "plpgsql"
@@ -872,6 +872,7 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_14_120324) do
     t.integer "idx", limit: 2, null: false
     t.string "snippet", limit: 1500
     t.integer "num_loc"
+    t.integer "snippet_version", limit: 2
     t.index ["created_at", "solution_id"], name: "index_iterations_on_created_at_and_solution_id"
     t.index ["solution_id"], name: "fk_rails_5d9f1bf4bd"
     t.index ["submission_id"], name: "index_iterations_on_submission_id", unique: true

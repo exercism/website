@@ -512,3 +512,22 @@ export function TabsIcon({ className }: IconProps) {
     </StrokeIcon>
   )
 }
+
+export function KeyboardIcon({ className }: IconProps) {
+  return (
+    <StrokeIcon className={className}>
+      <rect width="20" height="16" x="2" y="4" rx="2" />
+      <path d="M6 8h.01M10 8h.01M14 8h.01M18 8h.01M6 12h.01M10 12h.01M14 12h.01M18 12h.01M7 16h10" />
+    </StrokeIcon>
+  )
+}
+
+export function KebabIcon({ className }: IconProps) {
+  return (
+    <StrokeIcon className={className}>
+      <circle cx="12" cy="5" r="1" />
+      <circle cx="12" cy="12" r="1" />
+      <circle cx="12" cy="19" r="1" />
+    </StrokeIcon>
+  )
+}

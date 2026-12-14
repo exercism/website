@@ -4,6 +4,7 @@ import type { ForumCategory, ForumExercise } from '@/components/forum/types'
 import { useSearchScope } from '@/hooks/forum/use-search-scope'
 import { useViewer } from '@/hooks/forum/use-viewer'
 import type { NewThreadDefaults } from '@/utils/forum/urls'
+import { ForumMenu } from './ForumMenu'
 import { NewThreadLink } from './NewThreadLink'
 import { QuickSearch } from '../search/QuickSearch'
 import styles from './ForumActions.module.css'
@@ -27,6 +28,7 @@ export function ForumActions({ className = '' }: { className?: string }) {
       <div className={styles.button}>
         <NewThreadLink {...defaults} wide={onList} />
       </div>
+      <ForumMenu />
     </div>
   )
 }

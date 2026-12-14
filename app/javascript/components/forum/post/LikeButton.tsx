@@ -83,6 +83,7 @@ export function LikeButton({
       } ${justLiked ? styles.justLiked : ''}`}
       onClick={toggleLike}
       aria-pressed={liked}
+      data-shortcut="like"
       aria-label={liked ? t('unlikeThisPost') : t('likeThisPost')}
     >
       <HeartIcon className={styles.icon} />

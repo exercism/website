@@ -22,6 +22,15 @@
         }
     }
 
+    /* A bar at the start of the selected row. */
+    &:focus-visible {
+        box-shadow: inset 3px 0 0 var(--colorPurpleToBrightPurple);
+
+        &:dir(rtl) {
+            box-shadow: inset -3px 0 0 var(--colorPurpleToBrightPurple);
+        }
+    }
+
     /* On a phone, only the title and tags. The counts and the last activity
        are left out, so a row stays short. */
     @media (max-width: 719px) {

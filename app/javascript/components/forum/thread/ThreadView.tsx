@@ -95,6 +95,7 @@ export function ThreadView({
             <ReplyLink
               target={{ thread: threadRef(thread) }}
               className="btn-primary btn-s"
+              shortcut="reply-to-thread"
             >
               {t('replyToThisThread')}
             </ReplyLink>

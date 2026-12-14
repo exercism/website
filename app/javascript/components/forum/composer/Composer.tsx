@@ -172,6 +172,7 @@ export function Composer({
   return (
     <form
       className={`${styles.composer} ${styles[variant]}`}
+      data-composer
       onSubmit={handleSubmit}
     >
       <header className={styles.header}>

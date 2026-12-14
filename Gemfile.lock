@@ -750,7 +750,6 @@ DEPENDENCIES
   capybara (>= 2.15)
   coinbase_commerce!
   commonmarker (= 3.0.0)
-  connection_pool
   crawler_detect
   cssbundling-rails
   devise (~> 5.0)
@@ -766,12 +765,10 @@ DEPENDENCIES
   image_processing (~> 1.2)
   inertia_rails
   jsbundling-rails
-  json
   kaminari
   listen (>= 3.0.5, < 4.0)
   mandate (~> 2.0)
   mini_magick
-  minitest
   minitest-retry
   mocha
   octokit

@@ -119,7 +119,6 @@ end
 
 group :test do
   gem 'capybara', '>= 2.15'
-  gem 'minitest'
   gem 'minitest-retry'
   gem 'mocha'
   gem 'selenium-webdriver'
@@ -145,9 +144,3 @@ gem 'rubyzip', '~> 3.4'
 
 gem 'toml', '~> 0.3.0'
 gem 'ruby-openai'
-
-# json 3 drops the quirks_mode option Rails 7.1's encoder passes
-gem 'json'
-
-# connection_pool 3 takes keyword arguments only; Rails 7.1's RedisCacheStore passes a hash
-gem 'connection_pool'

@@ -29,6 +29,10 @@ class Inertia::Forum::Page < Inertia::Page
   private
   attr_reader :user
 
+  # Signed-out visitors' pages are cached, so only a signed-in user's page stays
+  # up to date.
+  def live(*, &) = user ? super : computed(&)
+
   # What the composer needs to write a new thread.
   def new_thread_props
     {

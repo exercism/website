@@ -4,12 +4,15 @@ import { Toaster } from 'react-hot-toast'
 import { NewThreadModal } from '../composer/NewThreadModal'
 import { ReplyDock } from '../composer/ReplyDock'
 import { useForumCrumbs } from '@/hooks/forum/use-forum-crumbs'
+import { useForumShortcuts } from '@/hooks/forum/use-forum-shortcuts'
+import { GoHint } from './GoHint'
 import { useToastOffset } from '@/hooks/forum/use-toast-offset'
 import { forumPath } from '@/utils/forum/urls'
 import { useAppTranslation } from '@/i18n/useAppTranslation'
 import { MessagesIcon } from '../icons'
 import { Breadcrumbs } from './Breadcrumbs'
 import { ForumActions } from './ForumActions'
+import { ShortcutsModal } from './ShortcutsModal'
 import styles from './ForumLayout.module.css'
 import theme from './ForumTheme.module.css'
 
@@ -35,6 +38,7 @@ const TOAST_OPTIONS = {
 export function ForumLayout({ children }: { children: ReactNode }) {
   const { t } = useAppTranslation('components/forum/layout/ForumLayout.tsx')
   const crumbs = useForumCrumbs()
+  const shortcuts = useForumShortcuts()
   const toastOffset = useToastOffset()
   const { component } = usePage()
   // The thread list's cards show where you are. The new-thread page is only
@@ -63,6 +67,8 @@ export function ForumLayout({ children }: { children: ReactNode }) {
       <div className={`lg-container ${styles.main}`}>{children}</div>
       <ReplyDock />
       <NewThreadModal />
+      <ShortcutsModal {...shortcuts} />
+      <GoHint isShown={shortcuts.isGoPending} />
       {/* Above the site footer when it is in view (useToastOffset). */}
       <Toaster
         position="bottom-center"

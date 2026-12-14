@@ -136,6 +136,19 @@ describe('Post author', () => {
     expect(screen.getAllByAltText('Insider')).toHaveLength(1)
   })
 
+  it('shows no chip for an author without a reputation', () => {
+    render(
+      <Post
+        post={postBy({ handle: 'exercism-agent', reputation: null })}
+        thread={thread}
+        viewerState={null}
+      />
+    )
+
+    expect(screen.getByText('exercism-agent')).toBeInTheDocument()
+    expect(screen.queryByAltText('Reputation')).toBeNull()
+  })
+
   it('shows no reputation for a deleted user', () => {
     render(
       <Post
@@ -203,9 +216,7 @@ describe('Original post of a resolved thread', () => {
     render(<Post post={original} thread={solved({})} viewerState={null} />)
 
     expect(screen.getByText('kenji').closest('a')).toBeNull()
-    expect(
-      screen.getByText('Resolution marked by erikschierboom')
-    ).toBeInTheDocument()
+    expect(screen.getByText('Jump to post')).toBeInTheDocument()
     expect(
       screen.getByRole('link', { name: 'Go to the resolution' })
     ).toHaveAttribute('href', '/forum/t/welcome/71/3')

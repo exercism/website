@@ -42,17 +42,11 @@ While the forum is off:
 - Every forum page (`Forum::BaseController`) and every forum endpoint (`API::Forum::BaseController`), the automation's included, is a 404 for everyone but admins.
   The API checks before authentication, so a signed-out request gets the same 404.
 - The sitemap index leaves out the forum's sitemaps, and `/sitemap-forum` and `/sitemap-forum-threads-<page>` are 404s for everyone, because sitemaps are cached for everyone.
-- Links into the forum from the rest of the site go to the old forum on Discourse.
-  The views use `forum_link_url` and `forum_thread_link_url` (`config/routes.rb`), which give `/forum` and its threads once the forum is on and `https://forum.exercism.org` until then.
-  Imported threads keep their Discourse slugs and ids, so a thread's link works on both.
-  Use the `_url` helpers, because a `_path` helper drops the old forum's host.
-  `/r/forum` redirects the same way.
-  The header's Forum item (`ViewComponents::SiteHeader#discover_submenu`) and the footer's link to Building Exercism point at Discourse for everyone but admins.
-  The signed-out header and the footer are cached with the switch in their keys.
+- Links into the forum from the rest of the site always go to the new forum, whatever the switch says. The views use `forum_link_url` and `forum_thread_link_url` (`config/routes.rb`), `forum_category_path` and `forum_search_path`. Nothing links to forum.exercism.org, which redirects to the new forum.
+  `/r/forum` redirects to `/forum`.
 - Forum notifications and their emails go only to admins (`Forum::Post::RetrieveNotifiableUsers`), and the forum's section of the email preferences shows only to them (`SerializeCommunicationPreferences`).
   If the forum closes again before an email goes, `User::Notifications::AboutForum#email_should_send?` stops it.
-- The text in `help_pages` (`config/locales/exercises/en.yml`, the HELP.md given with each downloaded exercise) and the welcome email (`config/locales/views/mailers/notifications_mailer.yml`) links to forum.exercism.org.
-  These are plain text with no switch, so they change to `exercism.org/forum` when the forum opens.
+- The text in `help_pages` (`config/locales/exercises/en.yml`, the HELP.md given with each downloaded exercise) and the welcome email (`config/locales/views/mailers/notifications_mailer.yml`) link to `exercism.org/forum`.
 
 While messages are off, the messages pages (`ConversationsController`) and their API (`API::Conversations::BaseController`) are 404s for everyone but admins, `ConversationsChannel` turns them away, and the profile menu leaves out Messages and its count (`ViewComponents::UserMenu`).
 
@@ -262,7 +256,7 @@ Selecting text in a post shows a toolbar: Quote, Copy Quote, and Share, which co
 
 A moderator can lock a thread with the Locked switch. In a locked thread, everyone but moderators loses every way to reply: the posts' Reply buttons, "Reply to this thread", the Quote button in the selection toolbar and the reply page, which sends them back to the thread. If a student's reply dock is open for a thread when it stops taking their replies, `ThreadView` closes the dock, and the draft stays. Below the last post, a bar says the thread is locked, and for moderators it adds that only moderators can reply. The server refuses a reply from anyone else with `forum_thread_locked`. The thread's glance box and its row in the thread list are tagged Locked.
 
-Beside the author's name is a chip with their reputation and an icon for each of their flairs (`components/user-identity/UserCredentials.tsx`, which any page on the site can use). The reputation and each icon open the site's hover cards, on hover and on focus. `Forum::SerializeAuthor` sends `reputation` as a number, so that the chip can shorten it in the reader's locale, and `flairs` in the order to show them. Both are columns on `users`, so they cost no queries. The post's avatar has no flair, because the chip shows it.
+Beside the author's name is a chip with their reputation and an icon for each of their flairs (`components/user-identity/UserCredentials.tsx`, which any page on the site can use). The reputation and each icon open the site's hover cards, on hover and on focus. `Forum::SerializeAuthor` sends `reputation` as a number, so that the chip can shorten it in the reader's locale, and `flairs` in the order to show them. Both are columns on `users`, so they cost no queries. `exercism-agent` and the ghost user have no chip: `Forum::SerializeAuthor` sends null as their reputation and no flairs. The post's avatar has no flair, because the chip shows it.
 
 Beside the thread (`ThreadGlance`) are the numbers of posts, views, likes and people watching, and below them a box. The box has a link to the exercise if the thread is about one, the status, the track if there is no exercise (a link to the track's list only in a `track_specific` category), and a short timeline (who started it, the replies in between, who replied last). The timeline says who replied last only if the thread's last post is a reply (`isLastPostReply`). Every reply is posted after the opening post, so the last post is a reply if it is later than the opening post (`Forum::Thread#last_post_reply?`). If the starter replied last, the timeline names them twice.
 While others see the opening post as being checked, the server leaves out the thread's author, and the timeline's first line says "Thread started" without naming anyone, even to the author. The timeline says how many people wrote the replies in between only when all the posts are on one page. Under 960px wide, they are below the posts and the Reply button.
@@ -275,6 +269,12 @@ A thread moved to a category without a track filter keeps its track and exercise
 `moderation` has the categories they offer, and is null for everyone else. The track dropdown fetches its tracks (see "Tracks in the pickers"). Below them, under "Thread", Locked and Pinned are switches, and under "Posts" is Move posts (see "Moving posts"). Each change goes to `PATCH /api/v2/forum/threads/:id` and the page shows the thread that comes back (`threadChanged`). While a change saves, only its own control is disabled (and the exercise dropdown, while the track saves), so the other controls don't grey out and back. The exercise dropdown lists the exercises of the thread's track, from `GET /api/v2/forum/tracks/:slug/exercises`. Each dropdown sits under its label at the box's full width.
 
 Every dropdown in the forum is the website's `SingleSelect`, never a native `<select>`: `TrackPicker` for tracks and `ForumSelect` (`components/forum/common/ForumSelect.tsx`) for categories, exercises and other plain lists, with each area indented under its category. `components/forum/common/Fields.module.css` styles them all the same way: they fill their column, cut long names with an ellipsis, are flat and are 40px tall (`compact`).
+
+A track picker's open list starts with a box that filters the tracks by title as you type.
+Titles that start with the text come first, and Enter in the box picks the first match.
+It is the `filter` prop of `SingleSelect` and `TrackSelect`, and the other dropdowns don't set it.
+While there is text in the box, "Any track" and "No track" are left out.
+On a touch screen, the box takes the focus once it is tapped, so the keyboard doesn't cover the list.
 
 ## The breadcrumb trail
 
@@ -340,7 +340,7 @@ Each user's writes are limited with `rate_limit_for_user` in the API controllers
 
 `hooks/forum/thread-page-updates.ts` makes every change to the thread page's props after a write. A component calls the API and then one named update, and never changes props itself. Each update is made in one step with `router.replace`, using the props the page has at that moment. If the browser has moved to another page by then, it changes nothing.
 
-- `postAdded` adds the reply to the page, replaces the thread (counts, last poster), adds the post to the writer's `editablePostIds` and `deletablePostIds`, and sets `postNumber` so the page scrolls to it. It changes the URL to the post's URL in the history entry Inertia manages, without a request, so Back and Forward still work. It clears the page's `replyDraft`, because the server deletes the draft. If the reader isn't on the thread's last page, or that page is full (`posts.meta.perPage`), it visits the post's URL instead.
+- `postAdded` adds the reply to the page (or replaces it, if a live refresh brought it first), replaces the thread (counts, last poster), adds the post to the writer's `editablePostIds` and `deletablePostIds`, and sets `postNumber` so the page scrolls to it. It changes the URL to the post's URL in the history entry Inertia manages, without a request, so Back and Forward still work. It clears the page's `replyDraft`, because the server deletes the draft. If the reader isn't on the thread's last page, or that page is full (`posts.meta.perPage`), it visits the post's URL instead. Changing the URL makes Inertia drop a live refresh that is under way, so it then asks for the live props again.
 - `postChanged` replaces the edited post and the thread, because the thread's resolution box quotes the resolution.
 - `postDeleted` takes a removed reply off the page, and takes its number out of the replies to it on the page. For an opening post its author deleted, it puts the placeholder in its place. It replaces the thread (counts, last poster, resolution), and takes the post out of `editablePostIds` and `deletablePostIds`. If deleting the opening post deleted the thread, it visits the thread's category.
 - `resolutionChanged` replaces the thread and the posts whose flag changed.
@@ -351,6 +351,27 @@ Each user's writes are limited with `rate_limit_for_user` in the API controllers
 - `threadDeleted` visits the thread's category.
 
 The thread's `lastReadPostNumber` is not on the page. The server marks the writer's new reply as read.
+
+### Live updates
+
+A signed-in reader's thread page keeps itself up to date while it is open.
+`thread`, `posts`, `viewerState` and `moderation` are Inertia live props (`live` in `app/inertia/page.rb`), and they listen to the thread's stream.
+When something on the thread changes, the server sends that stream a message that says only that there was a change, and the browser reloads those props through the page's controller.
+So each reader gets the posts they are allowed to see, as on a page load.
+
+- **Sending.** `Forum::Thread::NotifyReaders` sends the message once the transaction has committed. Most of the forum's writes skip callbacks, so every command that changes what the page shows calls it. A new one has to call it too. `test/commands/forum/thread/notify_readers_test.rb` lists the writes.
+- **What the reader sees.** A new reply appears at the end of the last page. If that page is full, only the pagination changes. Edits, deletions, likes, the resolution and moderators' decisions change in place. `postNumber` isn't live, so the page doesn't scroll, and the reply dock is in the layout, so whatever is being written stays.
+- **Listening.** `InertiaChannel` takes signed-in users only, and only stream names signed by the server. The page uses the socket that the rest of the site's channels use (`inertia/live-transport.ts`). Signed-out visitors' pages are cached, so their props are ordinary computed ones.
+- **A refresh that fails.** The page stays as it is, and the next change refreshes it (`inertia/page-load-fallback.ts`). A 404 means the thread was deleted or the reader can't see it any more. Then the page stays, and `ThreadView` says so in a dialog with "Back to category" and "Close". The reply dock stays open, so whatever was being written can be copied, but its publish button is disabled (`goneThreadId` in `useReplyDock`) until the server sends the thread's page again, as when a hidden thread comes back. `ReadingTracker` stops saving, and drops a save it hadn't sent yet.
+- **Names.** A live prop's name is in camelCase in the page object. The browser looks for the name among the page's props, which are in camelCase, and never reloads one that it doesn't find.
+- **Back.** Inertia doesn't refresh live props when Back restores a page.
+
+The thread lists do the same with `threads`, `threadStates`, `counts` and `tabCounts`.
+
+- **What a list listens to.** Each category has a stream (`Forum::Category#live_stream`). A list listens to the categories it covers that the viewer can see. `Forum::Thread::NotifyReaders` sends to the thread's category as well as to the thread, and to both categories when a thread moves between them. Likes, edits and reports don't show in a list, so they pass `lists: false`. A category's list hears nothing from other categories, so its cards' counts for them change only with its own.
+- **Rows never move by themselves.** If the same threads come back in the same order, the rows show their new details. If the threads or their order have changed, the rows stay where they are and still show their new details and unread marks, and a bar at the bottom of the screen says "2 new or updated threads" (`threads/ThreadListChangedBar.tsx`). Its Show button shows the new list. The rows of the new and updated threads then light up once and fade (`changedIds`), unless the reader prefers reduced motion. If threads only left the list or changed places, the bar says "The list has changed". `hooks/forum/use-held-threads.ts` holds the rows. A list that the reader asks for, such as another page or the same tab again, shows at once.
+
+Messages has its own channel (see "Private messages").
 
 ## Who can see and do what
 
@@ -490,7 +511,7 @@ Because the HTML is cached, `ThreadViewBeacon` tells the server when someone vie
 
 ## Props and the API
 
-A partial reload (`router.reload({ only })`) names props as the page object gives them, in snake_case (`new_thread`, `reply_draft`, `thread_states`). The server picks the props first and camelCases their keys after. `utils/forum/partial-reloads.ts` holds the lists that pages reuse.
+A partial reload (`router.reload({ only })`) names props as the page object gives them, in snake_case (`new_thread`, `reply_draft`, `selected_track`), apart from live props, which are in camelCase (see "Live updates"). The server picks the props first and camelCases their keys after. `utils/forum/partial-reloads.ts` holds the lists that pages reuse.
 
 `utils/forum/api.ts` sends snake_case bodies and returns camelCase results. `sendRequest` camelCases the response with `humps`, and Inertia's prop transformer (`config/initializers/inertia_rails.rb`) spells keys the same way (`contentHtml`), so a post has the same keys whether it came from a page or from the API.
 
@@ -584,6 +605,17 @@ Every forum page and component must work at phone, tablet and desktop widths. Ch
 The forum has its own palette in the light themes. `layout/ForumTheme.module.css` sets it by replacing some of the website's colour variables inside the layout and the composer modal. The dark themes keep the website's colours.
 
 Every page sets `layout = ForumLayout`, a function declaration, as "Inertia pages" in `AGENTS.md` requires. Inertia keeps `ForumLayout` mounted between pages. It holds the reply dock, the new-thread modal and the toasts, which show at the bottom center of the window, or just above the site footer while it is in view (`useToastOffset`).
+
+## Keyboard shortcuts
+
+The forum has the same keyboard shortcuts as Discourse, from `useForumShortcuts` (`hooks/forum/use-forum-shortcuts.ts`), which `ForumLayout` calls.
+Pressing `?` lists them in `layout/ShortcutsModal.tsx`, which also has a switch that turns the others off, kept in `localStorage`.
+They do nothing while the reader is in a field or the composer, or while a modal is open.
+
+`j` and `k` move the browser's focus through the elements marked `data-shortcut-item` (the thread rows, search results and posts), and the selected one is the one with the focus.
+The keys that act on a thread or post click the button or link marked with `data-shortcut`, such as `data-shortcut="like"`, so they follow its rules about who can use it.
+If the button isn't on the page, the key does nothing.
+To add a shortcut, bind it in `useForumShortcuts` and list it in `ShortcutsModal`.
 
 ## Rendering posts and messages
 
@@ -824,7 +856,7 @@ Filters about posts (a user, `in:replies`, `with:images`, `in:likes`, `in:posted
 
 ### Quick search and the search page
 
-The forum's bar (`QuickSearch`) and the search modal (`SearchModal`) have the same search box (`search/SearchBox.tsx`), which shows its filters as bubbles before the text. In a category's list and on a thread page the bar's box starts with "This category" (`useSearchScope`), and removing that bubble searches all threads. A filter typed in the box, such as `@iHiD`, becomes a bubble at the next space (`takeFilters`), and typing another category replaces "This category". Backspace at the start of the text removes the last bubble. The bar lists no results. Enter or the search button shows them in a modal. There is no search inside one thread. The icon at the end of the box opens a popover with the advanced search's fields (`search/FilterFields.tsx`), which add and remove bubbles. In the modal, the icon opens the same fields in a drawer above the results. Half a second after any change to its text or fields, it searches again.
+The forum's bar (`QuickSearch`) and the search modal (`SearchModal`) have the same search box (`search/SearchBox.tsx`), which shows its filters as bubbles before the text. In a category's list and on a thread page the bar's box starts with "This category" (`useSearchScope`), and removing that bubble searches all threads. A filter typed in the box, such as `@iHiD`, becomes a bubble at the next space (`takeFilters`), and typing another category replaces "This category". Backspace at the start of the text removes the last bubble. The bar lists no results. Enter or the search button shows them in a modal. There is no search inside one thread. The icon at the end of the box opens a popover with the advanced search's fields (`search/FilterFields.tsx`), which add and remove bubbles. In the modal, the icon opens the same fields in a drawer above the results. Half a second after any change to its text or fields, it searches again. The modal and the search page show 15 results a page (`Inertia::Forum::Search`). The modal's page controls replace its results and leave the URL alone.
 
 If the last word starts a filter (`#`, `@` or `track:`), the box waits a quarter of a second and calls `GET /api/v2/forum/search/quick?q=` with that word. The response has `suggestions` for it (`Forum::Thread::SuggestSearchFilters`), and picking one makes it a bubble in place of that word. The endpoint also gives up to five `threads` for other text, which the box doesn't use. Signed-out visitors can use it, and Rack::Attack limits it to 90 calls a minute for each IP address. `GET /api/v2/forum/tracks/:slug/exercises` is also public, for the advanced panel's exercise dropdown, and Rack::Attack limits it to 60 calls a minute for each IP address.
 

@@ -1,4 +1,6 @@
 import React, { useEffect, useState, type CSSProperties } from 'react'
+import { router } from '@inertiajs/react'
+import type { ThreadsShowProps } from '@/components/forum/types'
 import {
   clampDockHeight,
   loadDockHeight,
@@ -37,6 +39,7 @@ export function ReplyDock() {
   const hasUnsavedEdit = useReplyDock((state) => state.hasUnsavedEdit)
   const pendingDiscard = useReplyDock((state) => state.pendingDiscard)
   const [height, setHeight] = useState<number | null>(null)
+  useThreadsComingBack()
 
   useEffect(() => {
     if (target && height === null) {
@@ -168,4 +171,21 @@ function composerTarget({
         initialMarkdown: edit.initialMarkdown,
       }
     : { kind: 'reply', thread, replyTo }
+}
+
+// A thread that was hidden or moved can come back. Once the server has sent its
+// page again, it takes replies again. Back only restores the page from history,
+// which says nothing about the thread, and it doesn't count as a success.
+function useThreadsComingBack() {
+  useEffect(
+    () =>
+      router.on('success', ({ detail: { page } }) => {
+        const { thread } = page.props as unknown as Partial<ThreadsShowProps>
+        const { goneThreadId } = useReplyDock.getState()
+        if (thread && thread.id === goneThreadId) {
+          useReplyDock.setState({ goneThreadId: null })
+        }
+      }),
+    []
+  )
 }

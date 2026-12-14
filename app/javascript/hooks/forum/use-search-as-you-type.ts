@@ -9,7 +9,7 @@ const DEBOUNCE_MS = 500
  * first query searches straight away. `run` searches at once, as Enter does.
  */
 export function useSearchAsYouType(query: string, version: string | null) {
-  const { state, search, showMore, clear } = useSearchResults(version)
+  const { state, search, goToPage, clear } = useSearchResults(version)
   const searched = useRef<string | null>(null)
   // The bar in the box shows through the pause as well as the request.
   const [waiting, setWaiting] = useState(false)
@@ -44,5 +44,5 @@ export function useSearchAsYouType(query: string, version: string | null) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [query])
 
-  return { state, showMore, run, waiting }
+  return { state, goToPage, run, waiting }
 }

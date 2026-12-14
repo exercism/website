@@ -1,7 +1,7 @@
 import React from 'react'
 import { TrackIcon } from './TrackIcon'
 import { GraphicalIcon } from './GraphicalIcon'
-import { SingleSelect } from './SingleSelect'
+import { SingleSelect, type SelectFilter } from './SingleSelect'
 
 type Size = 'inline' | 'single' | 'multi' | 'large'
 
@@ -57,6 +57,7 @@ export const TrackSelect = <T extends Track>({
   SelectedComponent = DefaultSelectedComponent,
   OptionComponent = DefaultOptionComponent,
   disabled,
+  filter,
 }: {
   tracks: readonly T[]
   value: T
@@ -65,12 +66,14 @@ export const TrackSelect = <T extends Track>({
   SelectedComponent?: React.ComponentType<{ option: T }>
   OptionComponent?: React.ComponentType<{ option: T }>
   disabled?: boolean
+  filter?: SelectFilter<T>
 }): JSX.Element => {
   return (
     <SingleSelect<T>
       options={tracks}
       value={value}
       disabled={disabled}
+      filter={filter}
       setValue={setValue}
       SelectedComponent={SelectedComponent}
       OptionComponent={OptionComponent}

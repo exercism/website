@@ -3,7 +3,17 @@ import { act, fireEvent, render, screen } from '@testing-library/react'
 import { ReplyDock } from '@/components/forum/composer/ReplyDock'
 import { useReplyDock } from '@/hooks/forum/use-reply-dock'
 
-jest.mock('@inertiajs/react', () => ({ router: { reload: jest.fn() } }))
+type SuccessEvent = { detail: { page: { props: Record<string, unknown> } } }
+let mockPageLoaded: (event: SuccessEvent) => void
+jest.mock('@inertiajs/react', () => ({
+  router: {
+    reload: jest.fn(),
+    on: (_name: string, callback: (event: SuccessEvent) => void) => {
+      mockPageLoaded = callback
+      return () => undefined
+    },
+  },
+}))
 jest.mock('@/components/forum/composer/Composer', () => ({
   Composer: () => null,
 }))
@@ -68,4 +78,18 @@ it('asks in a dialog before unsaved changes to a post are lost', () => {
   expect(then).toHaveBeenCalled()
   expect(useReplyDock.getState().pendingDiscard).toBeNull()
   expect(useReplyDock.getState().hasUnsavedEdit).toBe(false)
+})
+
+it('lets a deleted thread take replies again only once its page loads again', () => {
+  openDock()
+  act(() => useReplyDock.setState({ goneThreadId: 7 }))
+  const load = (props: Record<string, unknown>) =>
+    act(() => mockPageLoaded({ detail: { page: { props } } }))
+
+  load({ threads: { results: [] } })
+  load({ thread: { id: 8 } })
+  expect(useReplyDock.getState().goneThreadId).toBe(7)
+
+  load({ thread: { id: 7 } })
+  expect(useReplyDock.getState().goneThreadId).toBeNull()
 })

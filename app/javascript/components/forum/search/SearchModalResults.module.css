@@ -4,6 +4,8 @@
     flex-direction: column;
     gap: 12px;
     min-height: min(420px, 50vh);
+    scroll-margin-top: 16px;
+    outline: none;
 }
 
 .count {
@@ -11,8 +13,18 @@
     color: var(--textColor6);
 }
 
-.more {
-    align-self: center;
+/* The space under the page controls matches the space above them (the list's
+   gap and the controls' margin), which is more than the modal's padding. */
+.pages {
+    padding-bottom: 20px;
+
+    @media (min-width: 720px) {
+        padding-bottom: 12px;
+    }
+}
+
+.loading {
+    opacity: 0.5;
 }
 
 .failed {

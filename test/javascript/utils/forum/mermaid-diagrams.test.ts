@@ -1,6 +1,7 @@
 /* eslint-disable testing-library/no-node-access -- These helpers work on plain HTML. */
 import mermaid from 'mermaid'
-import { addCodeHeads } from '@/utils/forum/code-blocks'
+import { copyToClipboard } from '@/utils/copyToClipboard'
+import { addCodeHeads, handleCodeCopyClick } from '@/utils/forum/code-blocks'
 import {
   currentDiagramTheme,
   drawDiagrams,
@@ -9,6 +10,8 @@ import {
   MAX_SOURCE_LENGTH,
   type DiagramClasses,
 } from '@/utils/forum/mermaid-diagrams'
+
+jest.mock('@/utils/copyToClipboard', () => ({ copyToClipboard: jest.fn() }))
 
 jest.mock('mermaid', () => ({
   __esModule: true,
@@ -245,6 +248,21 @@ describe('handleDiagramToggleClick', () => {
     handleDiagramToggleClick(toggle)
     expect(block.dataset.diagramState).toBe('shown')
     expect(toggle.textContent).toBe('Show source')
+  })
+})
+
+describe('copying a diagram', () => {
+  it('copies the diagram’s source while the diagram is shown', async () => {
+    const source = uniqueSource()
+    const root = build(mermaidBlock(source))
+    drawDiagrams(root, classes)
+    await settle()
+
+    const block = root.querySelector<HTMLElement>('.block')!
+    expect(block.dataset.diagramState).toBe('shown')
+    handleCodeCopyClick(block.querySelector('[data-copy-code]')!, codeClasses)
+
+    expect(copyToClipboard).toHaveBeenCalledWith(source)
   })
 })
 

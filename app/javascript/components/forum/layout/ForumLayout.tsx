@@ -4,6 +4,7 @@ import { Toaster } from 'react-hot-toast'
 import { NewThreadModal } from '../composer/NewThreadModal'
 import { ReplyDock } from '../composer/ReplyDock'
 import { useForumCrumbs } from '@/hooks/forum/use-forum-crumbs'
+import { useToastOffset } from '@/hooks/forum/use-toast-offset'
 import { forumPath } from '@/utils/forum/urls'
 import { useAppTranslation } from '@/i18n/useAppTranslation'
 import { MessagesIcon } from '../icons'
@@ -34,6 +35,7 @@ const TOAST_OPTIONS = {
 export function ForumLayout({ children }: { children: ReactNode }) {
   const { t } = useAppTranslation('components/forum/layout/ForumLayout.tsx')
   const crumbs = useForumCrumbs()
+  const toastOffset = useToastOffset()
   const { component } = usePage()
   // The thread list's cards show where you are. The new-thread page is only
   // there for a moment, before its modal opens over the list.
@@ -61,7 +63,12 @@ export function ForumLayout({ children }: { children: ReactNode }) {
       <div className={`lg-container ${styles.main}`}>{children}</div>
       <ReplyDock />
       <NewThreadModal />
-      <Toaster position="bottom-center" toastOptions={TOAST_OPTIONS} />
+      {/* Above the site footer when it is in view (useToastOffset). */}
+      <Toaster
+        position="bottom-center"
+        toastOptions={TOAST_OPTIONS}
+        containerStyle={{ bottom: toastOffset }}
+      />
     </div>
   )
 }

@@ -583,7 +583,7 @@ Every forum page and component must work at phone, tablet and desktop widths. Ch
 
 The forum has its own palette in the light themes. `layout/ForumTheme.module.css` sets it by replacing some of the website's colour variables inside the layout and the composer modal. The dark themes keep the website's colours.
 
-Every page sets `layout = ForumLayout`, a function declaration, as "Inertia pages" in `AGENTS.md` requires. Inertia keeps `ForumLayout` mounted between pages. It holds the reply dock, the new-thread modal and the toasts, which show at the bottom center of the window.
+Every page sets `layout = ForumLayout`, a function declaration, as "Inertia pages" in `AGENTS.md` requires. Inertia keeps `ForumLayout` mounted between pages. It holds the reply dock, the new-thread modal and the toasts, which show at the bottom center of the window, or just above the site footer while it is in view (`useToastOffset`).
 
 ## Rendering posts and messages
 

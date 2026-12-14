@@ -2,9 +2,9 @@
 # forum_posts: it isn't deleted, the person searching can read it (see
 # Forum::Post.readable_by_sql), it was written by the people asked for, it is
 # an opening post or a reply if the search says so, it has images if the search
-# says so, it was written in the period asked for, and (when there are words)
-# it matches them. `user` is the person searching, for "@me", "in:likes" and
-# "in:posted".
+# says so, and it was written in the period asked for. The caller adds the
+# condition for the words. `user` is the person searching, for "@me",
+# "in:likes" and "in:posted".
 class Forum::Thread::BuildSearchPostConditions
   include Mandate
 
@@ -24,7 +24,6 @@ class Forum::Thread::BuildSearchPostConditions
     conditions << sql("forum_posts.content_markdown ~* ?", IMAGE) if search.images
     conditions.concat(personal_conditions)
     conditions.concat(date_conditions)
-    conditions << "forum_posts.search_vector @@ #{Forum.search_query_sql(search.terms)}" if search.terms.present?
     conditions
   end
 

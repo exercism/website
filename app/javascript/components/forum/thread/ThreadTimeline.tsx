@@ -22,8 +22,11 @@ export function ThreadTimeline({
   allPosts?: ForumPost[]
 }) {
   const { t } = useAppTranslation('components/forum/thread/ThreadTimeline.tsx')
+  // A thread can count a reply while its stored last post is still the opening
+  // post. Then nobody is named as replying.
+  const replied = thread.postsCount > 1 && thread.isLastPostReply
   // Everything but the first post and the last reply.
-  const between = thread.postsCount - 2
+  const between = replied ? thread.postsCount - 2 : 0
   const people = allPosts && countAuthors(allPosts)
 
   return (
@@ -51,7 +54,7 @@ export function ThreadTimeline({
           </span>
         </li>
       )}
-      {thread.postsCount > 1 && (
+      {replied && (
         <Person
           user={thread.lastPoster}
           started={false}

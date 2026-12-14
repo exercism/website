@@ -61,6 +61,16 @@ class Forum::Thread::DeleteTest < ActiveSupport::TestCase
     assert_equal cached, other_token.reload.rendering_data_cache
   end
 
+  test "keeps the records of how it was scored for reputation" do
+    thread = create :forum_thread
+    create(:forum_post, thread:, user: thread.user)
+    check = Forum::ThreadReputationCheck.create!(thread:, answers: {})
+
+    Forum::Thread::Delete.(thread)
+
+    assert_equal thread.id, check.reload.thread_id
+  end
+
   test "checks the author may delete it under the lock, when asked to" do
     thread = create :forum_thread
     create(:forum_post, thread:, user: thread.user)

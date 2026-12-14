@@ -125,24 +125,6 @@ send_mentor_discussion_nudges:
   class: "SendMentorDiscussionNudgesJob"
   queue: dribble
 
-# At start of every day
-update_day_metrics:
-  cron: "0 0 * * *"
-  class: "UpdateDayMetricsJob"
-  queue: metrics
-
-# At start of every month
-update_month_metrics:
-  cron: "0 0 1 * *"
-  class: "UpdateMonthMetricsJob"
-  queue: metrics
-
-# Every 15 minutes
-update_last_hour_metrics:
-  cron: "*/15 0 * * *"
-  class: "UpdateLastHourMetricsJob"
-  queue: metrics
-
 # Every 10 minutes
 sync_translations:
   cron: "*/10 * * * *"

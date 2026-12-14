@@ -12,6 +12,8 @@ import { preloadMarkdownEditor } from '../composer/MarkdownEditor'
 interface ReplyLinkProps {
   target: ReplyDockTarget
   className?: string
+  // The link's data-shortcut, for useForumShortcuts.
+  shortcut?: 'reply' | 'reply-to-thread'
   children: ReactNode
 }
 
@@ -21,7 +23,12 @@ interface ReplyLinkProps {
  * tab" still follow the link. So does a visitor who can't post yet, and the
  * page sends them to sign in or to onboarding first.
  */
-export function ReplyLink({ target, className, children }: ReplyLinkProps) {
+export function ReplyLink({
+  target,
+  className,
+  shortcut,
+  children,
+}: ReplyLinkProps) {
   const viewer = useViewer()
 
   const handleClick = (event: MouseEvent<HTMLAnchorElement>) => {
@@ -36,6 +43,7 @@ export function ReplyLink({ target, className, children }: ReplyLinkProps) {
     <a
       href={replyPath(target.thread, target.replyTo?.number)}
       className={className}
+      data-shortcut={shortcut}
       onClick={handleClick}
       // The composer's editor loads while the pointer is on its way.
       onPointerEnter={viewer?.isOnboarded ? preloadMarkdownEditor : undefined}

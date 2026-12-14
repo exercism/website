@@ -13,6 +13,7 @@ import type {
   ThreadViewerState,
 } from '@/components/forum/types'
 import {
+  approvePost,
   approveUser,
   decideOnReportedPost,
   deletePost,
@@ -30,6 +31,7 @@ jest.mock('@inertiajs/react', () => ({
 }))
 jest.mock('@/utils/forum/api', () => ({
   ...jest.requireActual('@/utils/forum/api'),
+  approvePost: jest.fn(),
   approveUser: jest.fn(),
   decideOnReportedPost: jest.fn(),
   deletePost: jest.fn(),
@@ -134,6 +136,19 @@ describe('Post author', () => {
     expect(screen.getAllByAltText('Insider')).toHaveLength(1)
   })
 
+  it('shows no chip for an author without a reputation', () => {
+    render(
+      <Post
+        post={postBy({ handle: 'exercism-agent', reputation: null })}
+        thread={thread}
+        viewerState={null}
+      />
+    )
+
+    expect(screen.getByText('exercism-agent')).toBeInTheDocument()
+    expect(screen.queryByAltText('Reputation')).toBeNull()
+  })
+
   it('shows no reputation for a deleted user', () => {
     render(
       <Post
@@ -201,9 +216,7 @@ describe('Original post of a resolved thread', () => {
     render(<Post post={original} thread={solved({})} viewerState={null} />)
 
     expect(screen.getByText('kenji').closest('a')).toBeNull()
-    expect(
-      screen.getByText('Resolution marked by erikschierboom')
-    ).toBeInTheDocument()
+    expect(screen.getByText('Jump to post')).toBeInTheDocument()
     expect(
       screen.getByRole('link', { name: 'Go to the resolution' })
     ).toHaveAttribute('href', '/forum/t/welcome/71/3')
@@ -282,7 +295,7 @@ describe('A post that others do not see as normal', () => {
     jest.clearAllMocks()
   })
 
-  it('tells its author that only they and the moderators can see it', () => {
+  it('tells its author that the post is being checked', () => {
     mockViewer = { handle: 'alice', isModerator: false }
     render(
       <Post
@@ -296,11 +309,65 @@ describe('A post that others do not see as normal', () => {
     )
 
     expect(
-      screen.getByText(
-        'Only you and the moderators can see this post until it has been checked.'
-      )
+      screen.getByText('This post is being checked by our moderation systems')
     ).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Approve' })).toBeNull()
+    // They can still edit or delete it.
+    expect(screen.getByTestId('post-actions')).toBeInTheDocument()
+  })
+
+  it('lets a moderator approve a post waiting for Jev', async () => {
+    mockViewer = { handle: 'mod', isModerator: true }
+    ;(approvePost as jest.Mock).mockResolvedValue(undefined)
+    render(
+      <Post
+        post={{
+          ...postBy({}),
+          moderation: { state: 'awaiting_check', reviewItemId: null },
+        }}
+        thread={thread}
+        viewerState={null}
+      />
+    )
+
+    expect(
+      screen.getByText('This post is being checked by our moderation systems')
+    ).toBeInTheDocument()
+    expect(
+      screen.getByRole('button', { name: 'Disable user' })
+    ).toBeInTheDocument()
+    await userEvent.click(screen.getByRole('button', { name: 'Approve' }))
+
+    expect(approvePost).toHaveBeenCalledWith(1)
+    expect(approveUser).not.toHaveBeenCalled()
+    expect(decideOnReportedPost).not.toHaveBeenCalled()
+    await waitFor(() => expect(mockReload).toHaveBeenCalled())
+  })
+
+  it('lets a moderator delete a post waiting for Jev once they confirm', async () => {
+    mockViewer = { handle: 'mod', isModerator: true }
+    const result = { post: null, thread, isThreadDeleted: false }
+    ;(deletePost as jest.Mock).mockResolvedValue(result)
+    render(
+      <Post
+        post={{
+          ...postBy({}),
+          moderation: { state: 'awaiting_check', reviewItemId: null },
+        }}
+        thread={thread}
+        viewerState={null}
+      />
+    )
+
+    await userEvent.click(screen.getByRole('button', { name: 'Delete' }))
+    expect(deletePost).not.toHaveBeenCalled()
+    await userEvent.click(screen.getByRole('button', { name: 'Delete post' }))
+
+    expect(deletePost).toHaveBeenCalledWith(1)
+    await waitFor(() =>
+      expect(mockThreadPage.postDeleted).toHaveBeenCalledWith(1, result)
+    )
+    expect(toast.success).toHaveBeenCalledWith('Post deleted.')
   })
 
   it('tells the author that moderators are checking a flagged post', () => {

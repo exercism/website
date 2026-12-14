@@ -8,7 +8,7 @@ class API::Forum::Categories::UnwatchesController < API::Forum::BaseController
   before_action :use_unwatch_token!
 
   def update
-    ::Forum::Category::Unwatch.(@token.category, @token.user)
+    ::Forum::Category::Unwatch.(@token.category, @token.user, filter: @token.filter)
     render json: { is_watching: false }
   end
 

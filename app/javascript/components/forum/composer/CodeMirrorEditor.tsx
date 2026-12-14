@@ -34,10 +34,12 @@ import {
   completeMention,
   findDetailsBlock,
   findMentionQuery,
+  findSpoiler,
   insertAt,
   toggleDetails,
   toggleLink,
   togglePrefix,
+  toggleSpoiler,
   toggleWrap,
   unwrap,
   uploadPlaceholder,
@@ -83,6 +85,7 @@ const APPLY: Record<Format, Apply> = {
   quote: (t, s, e) => togglePrefix(t, s, e, '> '),
   list: (t, s, e) => togglePrefix(t, s, e, '- '),
   details: toggleDetails,
+  spoiler: toggleSpoiler,
 }
 
 const SHORTCUTS: Partial<Record<Format, string>> = {
@@ -749,6 +752,8 @@ function inCode(state: EditorState, position: number): boolean {
 
 const CODE_NODES = ['InlineCode', 'FencedCode', 'CodeBlock']
 
+const SPOILER_MARKER = /^\[\/?spoiler\]$/i
+
 // The formats the cursor or selection is inside, for the toolbar to show.
 function activeFormats(state: EditorState): Format[] {
   const found = new Set<Format>()
@@ -760,6 +765,13 @@ function activeFormats(state: EditorState): Format[] {
     node = node.parent
   ) {
     const format = ACTIVE_NODES[node.name]
+    // Markdown reads [spoiler] and [/spoiler] as links with no address.
+    if (
+      format === 'link' &&
+      SPOILER_MARKER.test(state.doc.sliceString(node.from, node.to))
+    ) {
+      continue
+    }
     if (format) {
       found.add(format)
     }
@@ -768,6 +780,10 @@ function activeFormats(state: EditorState): Format[] {
   // text says whether the cursor is between them.
   if (findDetailsBlock(state.doc.toString(), head, head)) {
     found.add('details')
+  }
+  // Markdown has no spoilers, so the text says whether the cursor is in one.
+  if (findSpoiler(state.doc.toString(), head, head)) {
+    found.add('spoiler')
   }
   return [...found].sort()
 }

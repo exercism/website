@@ -8,6 +8,14 @@ The forum's PRs are merged into this branch. Each one adds what needs checking b
 
 ## Spoilers
 
+- In the composer (`components/forum/composer/CodeMirrorEditor.tsx`, `EditorToolbar.tsx`), select a few words and click the Spoiler button (the crossed-out eye). The words get `[spoiler]...[/spoiler]` around them, the button shows as pressed while the cursor is inside, and clicking it again gives back the original text. Select several lines, including a code block, and check the markers go on lines of their own.
+- Check the preview (`composer/MarkdownPreview.tsx`) shows the spoiler blurred, and that clicking it there reveals it.
+- In a published post (`components/forum/post/MarkdownContent.tsx`), check an inline spoiler and a block spoiler around a code block are blurred, can't be selected or copied, and reveal on click. Check a link inside a spoiler isn't followed by the first click, and that Tab reaches a spoiler and Enter or Space reveals it. Check both light and dark themes.
+- Check a `<details>` block still shows its "Spoiler" summary, and that a blurred spoiler inside one reveals on click once the block is open.
+- Send a private message with an inline and a block spoiler (`components/conversations/MessageItem.tsx`), and check they blur and reveal as in a post.
+- Search for a word near a spoiler (`components/forum/search`) and check the excerpt leaves the spoiler out. Mark a reply containing a spoiler as the answer and check the answer box (`post/AnswerBox.tsx`) leaves it out too.
+- Preview the new-message email (`/rails/mailers/notifications_mailer/conversation_message`) and the forum emails (`forum_post`, `forum_mention` and `forum_thread`) for a message and a post with an inline spoiler, a block spoiler and a `<details>` block. Check each one shows "(spoiler hidden, view it on Exercism)" in place of every spoiler, in both the HTML and the plain-text parts, and that the rest of the message still reads well in the plain-text part, with each link's address after its text.
+
 ## Large pastes
 
 ## Spellcheck
@@ -28,7 +36,7 @@ The forum's PRs are merged into this branch. Each one adds what needs checking b
 - Open https://forum.exercism.org/t/3024 and its imported thread side by side, and check that the poll in the first post (`pages/Forum/Threads/Show.tsx`) shows as a list of its options with their final votes and percentages, under "Poll from the old forum (closed)".
 - Open imported posts with images and check that each image shows (`pages/Forum/Threads/Show.tsx`). Check that `non_image_uploads` in the run's report is empty. If it isn't, Discourse holds uploads of other types, which came across as their names only.
 - Sign in as someone who had unfinished drafts on Discourse. Open New thread (`components/forum/composer/ComposerModal.tsx`) and check it starts with their newest new topic draft, with its category, track and exercise. Open a thread they had started replying to and click Reply (`components/forum/composer/ReplyDock.tsx`), and check the reply holds their draft.
-- Sign in as someone who watched categories on Discourse, open those categories at `/forum/<slug>`, and check that the "Watch this category" switch (`components/forum/threads/CategoryWatchToggle.tsx`) is on.
+- Sign in as someone who watched categories on Discourse, open those categories at `/forum/<slug>`, and check that the eye button after the title (`components/forum/threads/CategoryWatchToggle.tsx`) is on.
 - Find an imported post that had `$$...$$` math on Discourse (about 13 old posts) and check that the formula renders as display math (`pages/Forum/Threads/Show.tsx`). Check that a post with a lone `$$` in text or code is unchanged.
 - After a trial import, run `UploadedImage.where.not(discourse_id: nil).where.missing(:references).count` in a console and check that it is 0, so the nightly cleanup (`app/commands/uploaded_image/delete_abandoned.rb`) won't delete any imported image. Then open an imported post that had an image and check that it still shows the day after.
 
@@ -41,11 +49,11 @@ The forum's PRs are merged into this branch. Each one adds what needs checking b
 
 ## Category watching
 
-- Signed in, open a category's list (such as `/forum/programming`) and click the eye button after the title (`threads/CategoryWatchToggle.tsx`, `common/WatchButton.tsx`). Its tooltip then says "You are watching this category. Click to unwatch." Reload the page and check that it is still on, then turn it off.
-- Watch Bugs and problems, then pick an area such as Account from its dropdown. The button should be on and locked, with the tooltip "You're watching every area of Bugs and problems". Stop watching Bugs and problems, and check that the area's button now works.
+- Signed in, open a category's list (such as `/forum/programming`) and click the eye button after the title (`threads/CategoryWatchToggle.tsx`, `common/WatchButton.tsx`). A toast says "Watching “Programming”", and the button's tooltip then says "Unwatch “Programming”". Reload the page and check that it is still on, then turn it off. A toast says "No longer watching “Programming”".
+- Watch Bugs and problems, then pick an area such as Account from its dropdown. The button should be on and locked, with the tooltip "You're watching all of “Bugs, problems and questions”". Stop watching Bugs and problems, and check that the area's button now works.
 - Signed out, click the button on a category's list and check that it takes you to sign in.
 - On a phone, check that the button fits after a long title. On All threads there should be no button.
-- The thread page has an eye button on the right of its title (`thread/WatchToggle.tsx`).
+- The thread page has an eye button on the right of its title (`thread/ThreadWatchToggle.tsx`). Clicking it shows a toast that says "Watching thread" or "No longer watching".
 
 ## Emails for watched threads and categories
 
@@ -59,7 +67,7 @@ The forum's PRs are merged into this branch. Each one adds what needs checking b
 - In a new-post email, click View thread and check that it opens the post and marks the notification read. Click Unwatch while signed out. It should open the thread at `/forum/t/<slug>/<id>?unwatch=...` (`pages/Forum/Threads/Show.tsx`), with a modal over it asking "Stop emails about this thread?" (`components/forum/thread/UnwatchModal.tsx`), and opening it should change nothing. Press Keep watching, and check that the modal closes, `?unwatch=` leaves the address bar, and a reload doesn't open it again. Open the link again and press Unwatch. A toast should say you won't get more emails about the thread, and you should stay on the thread. Signed in as that user, the thread's eye button (`components/forum/thread/ThreadWatchToggle.tsx`) should turn off straight away.
 - In a new-thread email, click Unwatch. The modal should ask "Stop emails about new threads in “<category>”?". Press Unwatch, and check that the toast names the category and that the category's eye button (`components/forum/threads/CategoryWatchToggle.tsx`) is off.
 - Change a character in the token, and open a token from one thread on another thread's URL. Each should show a toast saying the link has expired or isn't valid, with no modal.
-- On the communication preferences page (`/settings/communication_preferences`), check that the Forum section has three options (new threads in categories I watch, new posts in threads I watch, mentions), and that turning each one off stops only its own emails (`components/settings/CommunicationPreferencesForm.tsx`).
+- On the communication preferences page (`/settings/communication_preferences`), check that the Forum section has three options (new threads in the parts of the forum I watch, new posts in threads I watch, mentions), and that turning each one off stops only its own emails (`components/settings/CommunicationPreferencesForm.tsx`).
 - Check that you get nothing about your own posts, and that someone without the moderator role gets nothing about a thread in the Moderators area of Building Exercism, even if they watch Building Exercism or are mentioned in it.
 - Reply to a watched thread as a user whose posts wait for Jev (an untrusted user). The watcher should see nothing in the dropdown and get no email until the reply is approved on the Review posts page (`pages/Moderation/ReviewPosts/Index.tsx`). Reject a held reply instead, and check that nothing ever comes.
 - Reply to a watched thread, then delete the reply within ten minutes. After a reload, the watcher's dropdown should no longer have the notification, and no email should come. Do the same, but disable the reply's author in place of deleting it, and check that no email comes.
@@ -94,7 +102,7 @@ The forum's PRs are merged into this branch. Each one adds what needs checking b
 - Start a thread in Questions from the New thread modal, and check that it shows at `/forum/support/questions` and under "Bugs, problems and questions" in All threads, with that category's colour and icon (`components/forum/categories/category-tone.ts`).
 - Open old links: `/forum/bugs-and-problems`, `/forum/bugs-and-problems/content/ruby?order=top` and `/forum/c/bugs-and-problems/account`. Each should redirect to the same list under `/forum/support` (Content's under `/forum/support/exercises-and-content`), keeping `?order=top`.
 - Start a thread in an area from the New thread modal (`components/forum/composer/ComposerModal.tsx`), close the modal before posting, reopen it, and check that the draft kept its category. Post it, then as a moderator move it to another category with the Category dropdown in "Thread at a glance" (`components/forum/thread/ThreadKeysEditor.tsx`).
-- Turn "Watch this category" and "Watch this area" on and off on a list (`components/forum/threads/CategoryWatchToggle.tsx`), and reload to check that the switch keeps its state.
+- Turn the eye button on and off on a category's list and an area's list (`components/forum/threads/CategoryWatchToggle.tsx`), and reload to check that the button keeps its state.
 - As a maintainer admin (the `maintainer_admin` role) who isn't a moderator, choose Building Exercism on `/forum`. The area dropdown should offer Maintainer admins and not Moderators. Start a thread in Maintainer admins, and check that it shows in All threads and in the counts, and that `/forum/building-exercism/maintainer-admins` lists it.
 - As a plain maintainer (the `maintainer` role only), check that Building Exercism offers neither area, that `/forum/building-exercism/maintainer-admins` and `/forum/building-exercism/moderators` are 404s, that the maintainer admins' thread is a 404 at its URL (`pages/Forum/Threads/Show.tsx`), and that searching for its title at `/forum/search` (`pages/Forum/Search/Index.tsx`) and in the quick search box (`components/forum/layout/QuickSearch.tsx`) finds nothing.
 - As a moderator who isn't a maintainer admin, check that Building Exercism offers Moderators and not Maintainer admins, that the maintainer admins' thread is a 404 and missing from All threads and search, and that Bootcamp still shows. Start a thread in Moderators and check the plain maintainer and the maintainer admin can't see it.
@@ -116,7 +124,7 @@ The forum's PRs are merged into this branch. Each one adds what needs checking b
 
 - This PR changes some of what "Flagging" above describes. A flagged post now shows as "This is a post being checked", it stays the thread's last post, its author and moderators still see it, and a report on a trusted author's post leaves it visible. Check those lines against the steps below.
 - Jev checks posts in a Sidekiq job, so run `bin/dev` with Sidekiq, and use three accounts: an untrusted one (a new account with no reputation, forum posts or mentoring), a maturing one (an Insider) and a moderator.
-- As the untrusted author, start a thread and reply in another (`components/forum/composer/Composer.tsx`). Straight after posting, each post shows with "Only you and the moderators can see this post until it has been checked." (`components/forum/post/PostModerationNote.tsx`), with no Like, Reply or Flag button and no quote toolbar (`components/forum/post/PostActions.tsx`, `components/forum/thread/QuoteSelection.tsx`). Your new thread is in your own lists. Once Jev passes them, the note goes on a reload.
+- As the untrusted author, start a thread and reply in another (`components/forum/composer/Composer.tsx`). Straight after posting, each post shows with "This post is being checked by our moderation systems" (`components/forum/post/PostModerationNote.tsx`), with no Like, Reply or Flag button and no quote toolbar (`components/forum/post/PostActions.tsx`, `components/forum/thread/QuoteSelection.tsx`). Your new thread is in your own lists. Once Jev passes them, the note goes on a reload.
 - As a reader (another signed-in account, and signed out), open the same threads while the untrusted author's posts wait for Jev. The new thread is a 404 and is missing from All threads, its category's count and `/forum/search` (`pages/Forum/Threads/Index.tsx`, `pages/Forum/Search/Index.tsx`). The reply is missing from its thread, though the thread's reply count and last poster already include it (`components/forum/threads/ThreadRow.tsx`).
 - As the maturing author, reply in a thread. The reader sees the reply at once. Edit it and it stays visible while Jev checks it again.
 - As a trusted user, flag the maturing author's reply (`components/forum/post/FlagModal.tsx`). The reply becomes "This is a post being checked" for you, the reader and signed out (`components/forum/post/HiddenPostPlaceholder.tsx`). As the maturing author, you still see it, with the banner "This post is being checked by moderators", and you can't edit it. Flag a trusted user's post, and it stays as it was, with a red flag. The reader, signed-out visitors and its author also see it as normal.
@@ -147,7 +155,7 @@ The forum's PRs are merged into this branch. Each one adds what needs checking b
 
 - Signed in, open a category's list and open the Filter dropdown (`threads/ThreadFilterMenu.tsx`). Each choice shows a number after a moment. Tick "Started by me" and check that the list's length matches the number it showed, and that the status numbers now count only your threads. Signed out, the choices have no numbers.
 - On a thread page, check the "watching" number in the numbers above the glance box (`thread/ThreadNumbers.tsx`). Click the eye button after the title (`thread/ThreadWatchToggle.tsx`): the number goes up by one, and down again when you mute it.
-- As a moderator, mark a reply in someone else's thread as the resolution. The box under the opening post says "Resolved by <author>", "Resolution marked by <you>" and the resolution's first lines (`post/AnswerBox.tsx`). Edit the resolution and check that the box shows the new first lines. Put a spoiler (`details`) and a code block in the resolution, and check that neither shows in the box.
+- As a moderator, mark a reply in someone else's thread as the resolution. The box under the opening post says "Resolved by <author>", "Jump to post" on the right and the resolution's first lines (`post/AnswerBox.tsx`). Edit the resolution and check that the box shows the new first lines. Put a spoiler (`details`) and a code block in the resolution, and check that neither shows in the box.
 - In a thread with more than 20 posts, mark a post on the second page as the resolution, then open the first page. The box shows who resolved it and the first lines, and its arrow goes to the resolution.
 - On the thread list at full width (1200px or more), check that the People column shows the starter first, the most frequent posters, and the last poster last, up to five avatars (`threads/ThreadRow.tsx`). Run `bin/rails forum:update_posters` first on existing development data, so older threads have their participants.
 - In a console, make a test user who starts a thread, replies elsewhere, likes a post, marks a resolution, watches a thread and a category, leaves a draft and uploads an image, then run `User::DestroyAccount.(user)`. Check that their thread and posts show the ghost user on the thread page and in the list's People column, and that the like counts in the list and on the posts went down by one (`app/commands/forum/reset_user.rb`).
@@ -485,9 +493,8 @@ The forum's PRs are merged into this branch. Each one adds what needs checking b
 
 - Run `bin/rails db:migrate`: it adds `forum_enabled` and `messages_enabled` to `site_settings`, and turns both on in development.
 - Open http://local.exercism.io:3020/admin/site_settings (`app/views/admin/site_settings/edit.html.haml`) and turn off "Open the forum".
-  In a private window, signed out, `/forum` and `/api/v2/forum/threads` are 404s, and the header's Discover menu (`app/helpers/view_components/site_header.rb`) links Forum to forum.exercism.org in a new tab.
-  The Community page's forum button (`app/views/community/show.html.haml`), the footer's Building Exercism link (`app/views/components/footer/shared.html.haml`) and `/r/forum` go to forum.exercism.org too.
-  Signed in as an admin, `/forum` works and the header's Forum item goes to `/forum`.
+  In a private window, signed out, `/forum` and `/api/v2/forum/threads` are 404s.
+  Signed in as an admin, `/forum` works.
 - Turn off "Open private messages".
   Signed in as a non-admin, `/messages` is a 404 and the profile menu (`app/helpers/view_components/user_menu.rb`) has no Messages item.
   As an admin, `/messages` and the Messages item still work.
@@ -498,7 +505,7 @@ The forum's PRs are merged into this branch. Each one adds what needs checking b
 - Open a list with a resolved thread (`components/forum/threads/ThreadRow.tsx`, `common/StatusTag.tsx`). The tag says "Resolved". Open the Filter dropdown (`threads/ThreadFilterMenu.tsx`). It has "Unresolved" and "Resolved", and choosing one changes the address to `?status=unresolved` or `?status=resolved`. An old `?status=solved` link still works and shows "Resolved" ticked.
 - With a filter that matches nothing (Resolved, in a category with no resolved threads), the empty message says "No resolved threads here" (`threads/EmptyThreads.tsx`).
 - As a thread's author, hover over a reply. The action says "Mark as the resolution" (`post/PostActions.tsx`). Once it's marked, the tag says "Marked as the resolution" and turns into "Unmark as resolution" on hover (`post/AnswerTag.tsx`). Unmark it, and the tag says "No longer the resolution".
-- Under the opening post, the box says "Resolved by <author>" and "Resolution marked by <you>" (`post/AnswerBox.tsx`). In "Thread at a glance" (`thread/ThreadGlance.tsx`) the status is "Resolved" or "Unresolved".
+- Under the opening post, the box says "Resolved by <author>" and "Jump to post" on the right (`post/AnswerBox.tsx`). In "Thread at a glance" (`thread/ThreadGlance.tsx`) the status is "Resolved" or "Unresolved".
 - Quote the resolution in another reply, and the quote's header says "Resolution" (`utils/forum/post-quotes.ts`).
 - In the search box (`search/SearchModal.tsx`, `search/AdvancedSearch.tsx`), the status choices are Resolved and Unresolved, and the help (`search/SearchHelp.tsx`) lists `status:resolved` and `status:unresolved`. Searching `status:solved`, `status:unsolved` or `status:answered` still works.
 
@@ -586,3 +593,34 @@ The forum's PRs are merged into this branch. Each one adds what needs checking b
 - Open the thread list signed in (`/forum/off-topic?filter=unread`, `app/javascript/pages/Forum/Threads/Index.tsx`) with the browser console open, and check that React reports no hydration mismatch.
   The category, track and exercise dropdowns (`app/javascript/components/forum/common/ForumSelect.tsx`, built on `app/javascript/components/common/SingleSelect.tsx`) now get their `aria-controls` id from React's `useId` in `app/javascript/components/dropdowns/useDropdown.tsx`.
 - Do the same on a thread page as a moderator, and check that each dropdown still opens, and that the arrow keys and Enter work in it.
+
+## Moderators decide on posts waiting for Jev
+
+- As an untrusted author, start a thread and reply in another (`app/javascript/components/forum/composer/Composer.tsx`).
+  Each post has a dashed amber border and an amber band that says "This post is being checked by our moderation systems", with no buttons (`app/javascript/components/forum/post/Post.tsx`, `app/javascript/components/forum/post/PostModerationNote.tsx`).
+  You can still edit and delete them (`app/javascript/components/forum/post/PostActions.tsx`).
+- Before Jev has checked them (stop Sidekiq, or use the `check-waiting-for-jev` posts from `bin/rails forum:seed_dev`), open them as a moderator.
+  Each has the same border and band, with Approve, Delete and Disable user.
+- Click Approve on the reply: the band goes, and another member sees the reply, with the thread's reply count up by one.
+  Anyone watching the thread gets the notification that waited for the check.
+- Click Approve on the opening post: the thread appears in another member's lists.
+- Click Delete on another post waiting for Jev: the same modal as for a flagged post asks first, and an opening post with no other replies takes its thread with it.
+- Click Disable user: the same dialog as for a flagged post asks first.
+
+## Quoting a triple-clicked paragraph
+
+- In Chrome, Safari and Firefox, triple-click the last paragraph of a post, then a paragraph in the middle of one (`components/forum/thread/QuoteSelection.tsx`). Each time the toolbar should appear above the paragraph, and Quote should quote just that paragraph.
+
+## Stopping calls to Discourse
+
+- Sign in as a new user who has never posted, and post a reply in a forum thread (`components/forum/composer/ReplyDock.tsx`). If the account is trusted, check that the Discourser badge ("Joined Exercism's forum") appears at `/journey/badges` once Sidekiq has run. If the account is untrusted, check that the badge appears only after Jev passes the post or a moderator approves it.
+- Check that a user whose only post a moderator rejected doesn't get the Discourser badge.
+- Check that someone who already had the Discourser badge from Discourse still has it.
+- Create a track in development (`Track::Create`) and check it no longer calls Discourse to make a category.
+
+## The latest reply shows at once
+
+- Reply to a thread that someone else started (`components/forum/composer/ReplyDock.tsx`). Without a reload, the timeline in "Thread at a glance" (`components/forum/thread/ThreadTimeline.tsx`) should end with you replying just now. The thread should be at the top of its list, with you as its last poster (`components/forum/threads/ThreadRow.tsx`). Both should show while Sidekiq is stopped, because they no longer wait for `Forum::Thread::UpdatePosters`.
+- Open a thread with no replies, and one where only a reply waiting for Jev comes after the opening post. The timeline should say only who started it, with no "replied" line.
+- Reply to your own thread: the timeline should say you started it and that you replied.
+- Delete the last reply in a thread as a moderator. Its list row and timeline should name the reply before it straight away.

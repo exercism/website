@@ -16,8 +16,6 @@ module Pages
         user_track.unlocked_concept_exercises
         UserTrack::GenerateSummaryData.expects(:call).never
 
-        stub_latest_track_forum_threads(track)
-
         use_capybara_host do
           sign_in!(user)
 
@@ -42,8 +40,6 @@ module Pages
 
         user = create :user
         create(:user_track, user:, track:)
-
-        stub_latest_track_forum_threads(track)
 
         use_capybara_host do
           sign_in!(user)
@@ -75,8 +71,6 @@ module Pages
 
         user = create :user
         create(:user_track, user:, track:)
-
-        stub_latest_track_forum_threads(track)
 
         use_capybara_host do
           sign_in!(user)

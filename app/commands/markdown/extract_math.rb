@@ -14,6 +14,9 @@
 # megabytes of HTML and freeze the reader's tab. Markdown::InsertMath shows any
 # other expression as its TeX in inline code.
 #
+# Each token is a number between two private-use characters. An author who
+# types one only repeats an expression from the same post.
+#
 # Returns the markdown with the tokens, and a hash of each token's Expression.
 class Markdown::ExtractMath
   include Mandate
@@ -70,7 +73,7 @@ class Markdown::ExtractMath
     drawn = drawable?(source)
     @drawn_count = drawn_count + 1 if drawn
     written = markdown.byteslice(opening, ending - opening)
-    "\u{E000}#{nonce}-#{expressions.size}\u{E001}".tap do |token|
+    "\u{E000}#{expressions.size}\u{E001}".tap do |token|
       expressions[token] = Expression.new(source:, written:, drawn:)
     end
   end
@@ -99,36 +102,12 @@ class Markdown::ExtractMath
   memoize
   def expressions = {}
 
-  # The tokens can't be guessed, so a post can't write one itself.
-  memoize
-  def nonce = SecureRandom.hex(4)
-
   def protected?(offset)
     protected_ranges.bsearch { |range| range.end >= offset }&.cover?(offset)
   end
 
-  # The byte ranges of the code and raw HTML blocks in the markdown, in order.
-  # They don't overlap, so a binary search finds the one around an offset.
   memoize
-  def protected_ranges
-    ranges = []
-    Markdown::ParseDoc.(markdown).walk do |node|
-      next unless PROTECTED_NODES.include?(node.type)
-
-      position = node.source_position
-      ranges << (byte_offset(position[:start_line], position[:start_column])..byte_offset(position[:end_line], position[:end_column]))
-    end
-    ranges.sort_by(&:begin)
-  end
-
-  def byte_offset(line, column) = line_starts.fetch(line - 1, markdown.bytesize) + column - 1
-
-  memoize
-  def line_starts
-    starts = [0]
-    markdown.each_line { |line| starts << (starts.last + line.bytesize) }
-    starts
-  end
+  def protected_ranges = Markdown::RetrieveCodeRanges.(markdown)
 
   OPENING = /\[math\]/i
   CLOSING = %r{\[/math\]}i
@@ -139,7 +118,5 @@ class Markdown::ExtractMath
   # KaTeX reads a command's name as a backslash followed by letters and @, so
   # \define is another command and passes.
   MACRO_DEFINITION = /\\(?:[gex]?def|let|futurelet|global|long|(?:new|renew|provide)command)(?![a-zA-Z@])/
-  PROTECTED_NODES = %i[code code_block html_block].freeze
-  private_constant :OPENING, :CLOSING, :OPENING_SIZE, :CLOSING_SIZE, :BLANK_LINE, :BACKSLASH, :MACRO_DEFINITION,
-    :PROTECTED_NODES
+  private_constant :OPENING, :CLOSING, :OPENING_SIZE, :CLOSING_SIZE, :BLANK_LINE, :BACKSLASH, :MACRO_DEFINITION
 end

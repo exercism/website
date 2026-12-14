@@ -25,7 +25,7 @@ class Forum::Thread < ApplicationRecord
   has_one :first_post, -> { where(number: 1) }, class_name: "Forum::Post", inverse_of: :thread, dependent: nil
   # Only what lists need to know about the opening post, so they can preload it
   # without its content.
-  has_one :first_post_status, -> { where(number: 1).select(:id, :thread_id, :number, :moderation_status) },
+  has_one :first_post_status, -> { where(number: 1).select(:id, :thread_id, :number, :moderation_status, :created_at) },
     class_name: "Forum::Post", inverse_of: false, dependent: nil
   has_many :readings, class_name: "Forum::ThreadReading", dependent: :delete_all
   has_many :watches, class_name: "Forum::ThreadWatch", dependent: :delete_all
@@ -157,6 +157,10 @@ class Forum::Thread < ApplicationRecord
 
     visible? || Forum.moderator?(user) || user&.id == user_id
   end
+
+  # Whether the thread's last post (last_posted_at and last_post_user) is a reply.
+  # Every reply is posted after the opening post, so it is a reply if it is later.
+  def last_post_reply? = first_post_status.present? && last_posted_at > first_post_status.created_at
 
   # Others see the opening post as being checked, or as deleted for a disabled
   # author, so lists show the thread with no author.

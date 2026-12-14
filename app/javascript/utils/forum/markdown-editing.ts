@@ -319,6 +319,104 @@ export function wrapInDetails(
   }
 }
 
+export interface Spoiler {
+  // From "[spoiler]" to the end of "[/spoiler]".
+  start: number
+  end: number
+  // Where the text between the markers starts and ends.
+  innerStart: number
+  innerEnd: number
+}
+
+const SPOILER_MARKER = /\[spoiler\]|\[\/spoiler\]/gi
+const SPOILER_OPEN = '[spoiler]'
+const SPOILER_CLOSE = '[/spoiler]'
+
+// The innermost [spoiler]...[/spoiler] around the selection, if there is one.
+// Markdown has no syntax for spoilers, so the markers are paired in the text.
+export function findSpoiler(
+  text: string,
+  start: number,
+  end: number
+): Spoiler | null {
+  const open: { start: number; end: number }[] = []
+  for (const match of text.matchAll(SPOILER_MARKER)) {
+    const at = match.index ?? 0
+    if (!match[0].startsWith('[/')) {
+      open.push({ start: at, end: at + match[0].length })
+      continue
+    }
+    const opening = open.pop()
+    if (!opening || opening.start > start || at + match[0].length < end) {
+      continue
+    }
+    // Later pairs that hold the selection are outer ones, so the first wins.
+    return {
+      start: opening.start,
+      end: at + match[0].length,
+      innerStart: opening.end,
+      innerEnd: at,
+    }
+  }
+  return null
+}
+
+// Turns a spoiler on or off. Within a line it wraps the selection inline:
+// "[spoiler]text[/spoiler]". A selection over several lines takes in the whole
+// of each line, and the markers go on lines of their own, so the spoiler can
+// hold paragraphs and code blocks. Off removes the markers, and the line
+// breaks that on added, so on then off gives back the text it started with.
+export function toggleSpoiler(
+  text: string,
+  start: number,
+  end: number
+): EditResult {
+  const spoiler = findSpoiler(text, start, end)
+  if (spoiler) {
+    return removeSpoiler(text, spoiler, start, end)
+  }
+  if (!text.slice(start, end).includes('\n')) {
+    const trimmed = trimSelection(text, start, end)
+    return wrapSelection(
+      text,
+      trimmed.start,
+      trimmed.end,
+      SPOILER_OPEN,
+      SPOILER_CLOSE
+    )
+  }
+  const lineStart = text.lastIndexOf('\n', start - 1) + 1
+  const nextBreak = text.indexOf('\n', end)
+  const lineEnd = nextBreak === -1 ? text.length : nextBreak
+  return wrapSelection(
+    text,
+    lineStart,
+    lineEnd,
+    `${SPOILER_OPEN}\n`,
+    `\n${SPOILER_CLOSE}`
+  )
+}
+
+function removeSpoiler(
+  text: string,
+  spoiler: Spoiler,
+  start: number,
+  end: number
+): EditResult {
+  const block =
+    text[spoiler.innerStart] === '\n' && text[spoiler.innerEnd - 1] === '\n'
+  const from = spoiler.innerStart + (block ? 1 : 0)
+  const keep = { from, to: Math.max(from, spoiler.innerEnd - (block ? 1 : 0)) }
+  const clamp = (at: number) => Math.min(Math.max(at, keep.from), keep.to)
+  return unwrap(
+    text,
+    { from: spoiler.start, to: spoiler.end },
+    keep,
+    clamp(start),
+    clamp(end)
+  )
+}
+
 // Inserts `insertion` at the cursor, replacing any selection.
 export function insertAt(
   text: string,

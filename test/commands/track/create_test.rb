@@ -3,7 +3,6 @@ require "test_helper"
 class Track::CreateTest < ActiveSupport::TestCase
   test "creates track" do
     repo_url = TestHelpers.git_repo_url("track")
-    Track::CreateForumCategory.stubs(:call)
     Track::SetFileSystemPermissions.stubs(:call)
 
     Track::Create.('ruby', repo_url:)
@@ -22,7 +21,6 @@ class Track::CreateTest < ActiveSupport::TestCase
   end
 
   test "syncs track" do
-    Track::CreateForumCategory.stubs(:call)
     Track::SetFileSystemPermissions.stubs(:call)
 
     Track::Create.('ruby', repo_url: TestHelpers.git_repo_url("track"))
@@ -32,22 +30,13 @@ class Track::CreateTest < ActiveSupport::TestCase
     assert_equal track.git.practice_exercises.count, track.practice_exercises.count
   end
 
-  test "adds track to forum" do
-    Track::CreateForumCategory.expects(:call).once
-    Track::SetFileSystemPermissions.stubs(:call)
-
-    Track::Create.('ruby', repo_url: TestHelpers.git_repo_url("track"))
-  end
-
   test "sets file system permissions" do
     Track::SetFileSystemPermissions.expects(:call).once
-    Track::CreateForumCategory.stubs(:call)
 
     Track::Create.('ruby', repo_url: TestHelpers.git_repo_url("track"))
   end
 
   test "idempotent" do
-    Track::CreateForumCategory.stubs(:call)
     Track::SetFileSystemPermissions.stubs(:call)
 
     assert_idempotent_command do
@@ -56,7 +45,6 @@ class Track::CreateTest < ActiveSupport::TestCase
   end
 
   test "use http repo url when not passed in" do
-    Track::CreateForumCategory.stubs(:call)
     Track::SetFileSystemPermissions.stubs(:call)
     Git::SyncTrack.stubs(:call)
 

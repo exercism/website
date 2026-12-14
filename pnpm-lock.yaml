@@ -251,8 +251,8 @@ importers:
         specifier: ^1.0.1
         version: 1.0.1
       '@exercism/codemirror-lang-arturo':
-        specifier: ^1.0.1
-        version: 1.0.1
+        specifier: ^1.0.2
+        version: 1.0.2
       '@exercism/codemirror-lang-assembly':
         specifier: ^1.0.1
         version: 1.0.1
@@ -338,8 +338,8 @@ importers:
         specifier: ^1.0.2
         version: 1.0.2
       '@exercism/codemirror-lang-j':
-        specifier: ^1.0.1
-        version: 1.0.1
+        specifier: ^1.1.0
+        version: 1.1.0
       '@exercism/codemirror-lang-java':
         specifier: ^1.0.1
         version: 1.0.1
@@ -470,8 +470,8 @@ importers:
         specifier: ^1.0.1
         version: 1.0.1(@typescript/typescript6@6.0.2)
       '@exercism/highlightjs-arturo':
-        specifier: ^1.0.1
-        version: 1.0.1(@typescript/typescript6@6.0.2)
+        specifier: ^1.0.2
+        version: 1.0.2(@typescript/typescript6@6.0.2)
       '@exercism/highlightjs-cairo':
         specifier: ^1.0.1
         version: 1.0.1(@typescript/typescript6@6.0.2)
@@ -497,8 +497,8 @@ importers:
         specifier: ^1.0.1
         version: 1.0.1(@typescript/typescript6@6.0.2)
       '@exercism/highlightjs-j':
-        specifier: ^1.0.1
-        version: 1.0.1(@typescript/typescript6@6.0.2)
+        specifier: ^1.1.0
+        version: 1.1.0(@typescript/typescript6@6.0.2)
       '@exercism/highlightjs-lfe':
         specifier: ^1.0.1
         version: 1.0.1(@typescript/typescript6@6.0.2)
@@ -559,6 +559,9 @@ importers:
       '@hotwired/turbo-rails':
         specifier: 7.3.0
         version: 7.3.0
+      '@inertiajs/core':
+        specifier: ^3.11.0
+        version: 3.11.0
       '@inertiajs/react':
         specifier: ^3.11.0
         version: 3.11.0(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -832,9 +835,6 @@ importers:
       use-memory-value:
         specifier: ^1.2.0
         version: 1.2.0(localforage@1.10.0)(react-fast-compare@3.2.4)(react@19.3.1)
-      uuid:
-        specifier: ^14.0.3
-        version: 14.0.3
       vite:
         specifier: ^8.4.1
         version: 8.4.1(@types/node@26.6.2)(esbuild@0.28.2)(jiti@1.21.7)(yaml@2.9.1)
@@ -965,9 +965,6 @@ importers:
       '@types/ua-parser-js':
         specifier: ^0.7.39
         version: 0.7.39
-      '@types/uuid':
-        specifier: ^8.3.4
-        version: 8.3.4
       '@types/xxhashjs':
         specifier: ^0.2.4
         version: 0.2.4
@@ -2044,8 +2041,8 @@ packages:
   '@exercism/codemirror-lang-abap@1.0.1':
     resolution: {integrity: sha512-3QZdLspeDvQVX6OItdCzIM8HwmOV845ATBmbgtpgjvZhtc1Co9tOnk9v5ckNG6Tpo50ZVKdN9b9h+upC0RZb4A==}
 
-  '@exercism/codemirror-lang-arturo@1.0.1':
-    resolution: {integrity: sha512-u1wGVilJHzYsgvfx/MCMVuxMeRafX29Czjx052RqGZElDdMk3Pwet72wEeZ/BvlwKj26PPLe4PFTAReg76Y3Mg==}
+  '@exercism/codemirror-lang-arturo@1.0.2':
+    resolution: {integrity: sha512-Pocm6EXseV5Ffmx3GIALQzGMZipGaVCZhHwjhdYMbyxspqifB2v3JewGKC0LYLV+YY01+kYmpNIxbhZnACkp8A==}
 
   '@exercism/codemirror-lang-assembly@1.0.1':
     resolution: {integrity: sha512-j5DE99Dvhfk1867GES7FDgyVIWrKUVKgT291rC90ZT2uFv8kLFdNWoOR5NWw2XZ1sTeN+tlQKfqeTtw9K5LPtQ==}
@@ -2131,8 +2128,8 @@ packages:
   '@exercism/codemirror-lang-idris@1.0.2':
     resolution: {integrity: sha512-Cq0wFyiBmbJOcSvnIEcRawKw1d/7hex2xjc1JWCst1tzkaxQB4380Mp+ihoBJGXjioYy3QyWFwbiIDn8vqkWqA==}
 
-  '@exercism/codemirror-lang-j@1.0.1':
-    resolution: {integrity: sha512-2PM0lXJ/VPmEZgKnToLG660HwWH6hws/hsmX/76vfZmePFT8oRTqv105ARb/J/RI0f5MG2QWTHe1sTuk28RTfw==}
+  '@exercism/codemirror-lang-j@1.1.0':
+    resolution: {integrity: sha512-+qSuhs3BzWKKIdYuqrIyrxv8rglBr6mPE/IXaGHHP00NpUk0IL7JkfK7xi29YjvpYCH1NfhrIZIq9JCcuoWs2g==}
 
   '@exercism/codemirror-lang-java@1.0.1':
     resolution: {integrity: sha512-aLsJmaKOizwn5UCyvV+1DCGBj56NjVMtl63sf9XJcHl6ADcfKch8t6wWgRprYmpHRB0BLFXuSYahwu83csSp+A==}
@@ -2265,8 +2262,8 @@ packages:
     peerDependencies:
       typescript: ^5.4.5
 
-  '@exercism/highlightjs-arturo@1.0.1':
-    resolution: {integrity: sha512-gMtHhorL5khunoHz8dY08UEyXtLYEpPxLUtYqbvTU6tf70l0rppgs1H4HfYln8XMbOJrxasOtdZpcr1e88Mr8w==}
+  '@exercism/highlightjs-arturo@1.0.2':
+    resolution: {integrity: sha512-JJn7tJiXrJn/IpM1pB+kdZx/4xBxvY4MIi5EfpeY4HL6UoDbbXXNvslas9aTev8fkw6aeEri1Yx2OyUHuaVzeg==}
     peerDependencies:
       typescript: ^5.5.3
 
@@ -2308,8 +2305,8 @@ packages:
     peerDependencies:
       typescript: ^5.4.5
 
-  '@exercism/highlightjs-j@1.0.1':
-    resolution: {integrity: sha512-qyMsXlpMCReDKZz/8yQSDXKHa1ikZ5fFNMiVy4joZ0S3ZGmahOIYaecMKJJmV2g0+1OYus3WwFJxi4sYM6YkwA==}
+  '@exercism/highlightjs-j@1.1.0':
+    resolution: {integrity: sha512-NH2bWBuvYXKQuCsCiH8FUYyAA224h0nXUZrRAdYndI3pzWi6aQmjkvbb+wXKX6q7zxMLL9LxYkAMMJfEBqQ8Pg==}
     peerDependencies:
       typescript: ^5.4.5
 
@@ -3034,9 +3031,6 @@ packages:
 
   '@types/ua-parser-js@0.7.39':
     resolution: {integrity: sha512-P/oDfpofrdtF5xw433SPALpdSchtJmY7nsJItf8h3KXqOslkbySh8zq4dSWXH2oTjRvJ5PczVEoCZPow6GicLg==}
-
-  '@types/uuid@8.3.4':
-    resolution: {integrity: sha512-c/I8ZRb51j+pYGAu5CrFMRxqZ2ke4y2grEBO5AUjgSkSk+qT2Ea+OdWElz/OiMf5MNpn2b17kuVBwZLQJXzihw==}
 
   '@types/xxhashjs@0.2.4':
     resolution: {integrity: sha512-E2+ZoJY2JjmVPN0iQM5gJvZkk98O2PYXSi6HrciEk3EKF34+mauEk/HgwTeCz+2r8HXHMKpucrwy4qTT12OPaQ==}
@@ -6917,10 +6911,6 @@ packages:
   utrie@1.0.2:
     resolution: {integrity: sha512-1MLa5ouZiOmQzUbjbu9VmjLzn1QLXBhwpUa7kdLUQK+KQ5KA9I1vk5U4YHe/X2Ch7PYnJfWuWT+VbuxbGwljhw==}
 
-  uuid@14.0.3:
-    resolution: {integrity: sha512-Sc5u1VVln93y1Xnz4R+CunOZc7R9LUcTmhj7Rc7Eg3HVcf7rVn2FOoa812fe0W8p3jD7xeoGSYbfqCGGH2B6xw==}
-    hasBin: true
-
   v8-compile-cache@2.4.0:
     resolution: {integrity: sha512-ocyWc3bAHBB/guyqJQVI5o4BZkPhznPYUG2ea80Gond/BgNWpap8TOmLSeeQG7bnh2KMISxskdADG59j7zruhw==}
 
@@ -8406,7 +8396,7 @@ snapshots:
       '@lezer/highlight': 1.2.5
       '@lezer/lr': '@exercism/lezer-lr@1.4.1301'
 
-  '@exercism/codemirror-lang-arturo@1.0.1':
+  '@exercism/codemirror-lang-arturo@1.0.2':
     dependencies:
       '@codemirror/autocomplete': 6.20.4
       '@codemirror/language': 6.13.1
@@ -8655,7 +8645,7 @@ snapshots:
       '@lezer/highlight': 1.2.5
       '@lezer/lr': '@exercism/lezer-lr@1.4.1301'
 
-  '@exercism/codemirror-lang-j@1.0.1':
+  '@exercism/codemirror-lang-j@1.1.0':
     dependencies:
       '@codemirror/autocomplete': 6.20.4
       '@codemirror/language': 6.13.1
@@ -9033,7 +9023,7 @@ snapshots:
     dependencies:
       typescript: '@typescript/typescript6@6.0.2'
 
-  '@exercism/highlightjs-arturo@1.0.1(@typescript/typescript6@6.0.2)':
+  '@exercism/highlightjs-arturo@1.0.2(@typescript/typescript6@6.0.2)':
     dependencies:
       typescript: '@typescript/typescript6@6.0.2'
 
@@ -9067,7 +9057,7 @@ snapshots:
     dependencies:
       typescript: '@typescript/typescript6@6.0.2'
 
-  '@exercism/highlightjs-j@1.0.1(@typescript/typescript6@6.0.2)':
+  '@exercism/highlightjs-j@1.1.0(@typescript/typescript6@6.0.2)':
     dependencies:
       typescript: '@typescript/typescript6@6.0.2'
 
@@ -9909,8 +9899,6 @@ snapshots:
       '@types/jest': 27.5.2
 
   '@types/ua-parser-js@0.7.39': {}
-
-  '@types/uuid@8.3.4': {}
 
   '@types/xxhashjs@0.2.4':
     dependencies:
@@ -14189,8 +14177,6 @@ snapshots:
   utrie@1.0.2:
     dependencies:
       base64-arraybuffer: 1.0.2
-
-  uuid@14.0.3: {}
 
   v8-compile-cache@2.4.0: {}
 

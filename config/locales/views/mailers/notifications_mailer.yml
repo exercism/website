@@ -1,9 +1,9 @@
 en:
   notifications_mailer:
     forum_thread:
-      title: "New thread in a category you're watching."
+      title: "New thread in “%{watched_name}”."
       subject: "%{author_handle} started a new thread titled “%{thread_title}” in %{category_name}"
-      intro: "@%{author_handle} started a new thread titled “%{thread_title}” in the “%{category_name}” category."
+      intro: "@%{author_handle} started a new thread titled “%{thread_title}” in “%{category_name}”."
       why: "You're getting this email because you watch “%{category_name}” on the forum. We email you once about each new thread in it."
     forum_post:
       title: "There's a new post in a thread you're following."
@@ -16,6 +16,7 @@ en:
       subject: "%{author_handle} mentioned you in “%{thread_title}”"
       intro: "@%{author_handle} mentioned you in the “%{thread_title}” thread."
       why: "You're getting this email because %{author_handle} mentioned you on the forum."
+    spoiler_hidden: "(spoiler hidden, view it on Exercism)"
     forum_email:
       view_thread: "View thread"
       unwatch: "Unwatch"
@@ -365,7 +366,7 @@ en:
           <img src="%{youtube_thumbnail_url}" style="width:100%; display:block" />
         </a>
 
-        If you ever get stuck or have questions, don't hesitate to post in [our forum](https://forum.exercism.org).  
+        If you ever get stuck or have questions, don't hesitate to post in [our forum](https://exercism.org/forum).  
         Our community is friendly and supportive, and we're always happy to help.  
         We believe that learning is a collaborative effort and that we can all learn from each other.
 

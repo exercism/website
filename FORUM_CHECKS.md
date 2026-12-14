@@ -225,7 +225,7 @@ Don't run the seeds against the import database, because the forum seed deletes 
     State: `bin/forum-check-state <you> member`.
     Open `/forum/t/check-resolved-by-its-author/900010`, which is your thread.
     alice's reply has a green border and "Marked as the resolution".
-    Under the opening post, the resolution box says "Resolved by alice", "Resolution marked by" you and starts with "Use tally on the words", with no code and no spoiler text.
+    Under the opening post, the resolution box says "Resolved by alice", "Jump to post" on the right, and starts with "Use tally on the words", with no code and no spoiler text.
     Its arrow goes to the resolution.
     As the author you can unmark it, and the thread shows as unresolved without a reload.
     Reseed afterwards.
@@ -233,7 +233,7 @@ Don't run the seeds against the import database, because the forum seed deletes 
 14. **Resolution on page 2.**
     State: `bin/forum-check-state <you> member`.
     Open `/forum/t/check-resolved-by-a-moderator-resolution-on-page-2/900011`.
-    Page 1's resolution box says "Resolution marked by check-moderator" and quotes post 24.
+    Page 1's resolution box says "Resolved by check-moderator" for who marked it and quotes post 24.
     Its arrow loads page 2 and scrolls to post 24.
 
 15. **Pinned thread.**
@@ -294,7 +294,8 @@ The seed marks every thread as read by you, apart from three.
     Open `/forum/t/check-thread-you-watch/900018`.
     The eye button after the title is on and the watching number counts you.
     It is in `/forum?mine=watching`.
-    Turn it off and on, and the number follows, and stays right after a reload.
+    Turn it off and on.
+    The number follows, toasts say "No longer watching" and "Watching thread", and the number stays right after a reload.
 
 23. **Thread you muted.**
     State: `bin/forum-check-state <you> member`.
@@ -307,7 +308,7 @@ The seed marks every thread as read by you, apart from three.
     State: `bin/forum-check-state <you> member`.
     Open `/forum/support`.
     The eye button after the title is on.
-    Choose Account from the area dropdown (`/forum/support/account`): its button is on and locked, with the tooltip "You're watching every area of Bugs, problems and questions".
+    Choose Account from the area dropdown (`/forum/support/account`): its button is on and locked, with the tooltip "You're watching all of “Bugs, problems and questions”".
     On `/forum` there is no button.
 
 25. **Filter counts.**
@@ -323,7 +324,8 @@ Deleting removes a post or thread for good, for everyone, moderators included, a
 
 26. **Your thread with no replies.**
     State: `bin/forum-check-state <you> member`.
-    Open `/forum/t/check-your-thread-with-no-replies/900020` and click Delete on the opening post.
+    Open `/forum/t/check-your-thread-with-no-replies/900020`: the timeline in "Thread at a glance" says only that you started it, with no "replied" line.
+    Click Delete on the opening post.
     A dialog asks "Delete this thread?" and says it can't be undone.
     Cancel, and nothing changes.
     Confirm: you land on `/forum/support/questions` with a "Thread deleted." toast, and the thread isn't listed.
@@ -355,6 +357,9 @@ Deleting removes a post or thread for good, for everyone, moderators included, a
     Confirm: the reply leaves the page, a "Post deleted." toast shows, and post 6 no longer says it replies to anyone.
     Reload: it is still gone, and the reply count in the glance box went down.
     Reply: your new post is number 8, never 5 or 7.
+    Without a reload, the timeline in "Thread at a glance" ends with you replying just now.
+    On `/forum/programming`, the thread is at the top, with you as the last poster.
+    Both show at once, before any background job runs.
     After `bin/forum-check-state <you> moderator`, you see exactly the same posts.
     Reseed afterwards.
 
@@ -454,9 +459,11 @@ Deleting removes a post or thread for good, for everyone, moderators included, a
 41. **Thread waiting for Jev.**
     State: `bin/forum-check-state <you> member`.
     `/forum/t/check-thread-waiting-for-jev/900032` is a 404, and the thread isn't in All threads, Programming's count or search.
-    With `bin/forum-check-state <you> moderator`, it opens with "Only its author and the moderators can see this post until it has been checked."
-    In a private window, sign in as `check-waiting-for-jev`: it opens with "Only you and the moderators can see this post until it has been checked.", with no Like heart, Reply or Flag.
+    With `bin/forum-check-state <you> moderator`, it opens with "This post is being checked by our moderation systems", in an amber band with Approve, Delete and Disable user, and the post has a dashed amber border.
+    In a private window, sign in as `check-waiting-for-jev`: it opens with the same note and border but no buttons, with no Like heart, Reply or Flag.
     The timeline in "Thread at a glance" starts with "Thread started", and names nobody.
+    As the moderator, click Approve: the band goes, and with `bin/forum-check-state <you> member` the thread is in All threads and opens as normal.
+    Reseed afterwards.
 
 42. **Replies waiting for Jev.**
     State: `bin/forum-check-state <you> member`.
@@ -465,7 +472,10 @@ Deleting removes a post or thread for good, for everyone, moderators included, a
     The thread's row on `/forum/programming` says 1 reply, with the maturing author as the last poster, and the thread isn't unread.
     The row's People column has no avatar for `check-waiting-for-jev`.
     With `bin/forum-check-state <you> moderator`, both replies show.
-    In a private window, as `check-waiting-for-jev`, reply 2 shows with the note that only you and the moderators can see it.
+    In a private window, as `check-waiting-for-jev`, reply 2 shows with "This post is being checked by our moderation systems" and a dashed amber border, with no buttons in the band.
+    As the moderator, reply 2 has Approve, Delete and Disable user in its band.
+    Click Delete: a modal asks first, and once you confirm, reply 2 is gone.
+    Reseed afterwards.
 
 43. **Flagged reply, approve.**
     State: `bin/forum-check-state <you> member`.

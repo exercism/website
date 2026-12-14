@@ -1,27 +1,33 @@
 import { router } from '@inertiajs/react'
-import type { ThreadsIndexProps } from '@/components/forum/types'
+import type { ThreadsIndexProps, WatchedList } from '@/components/forum/types'
 import { useForumWrite } from '@/hooks/forum/use-forum-write'
 import { unwatchCategory, watchCategory } from '@/utils/forum/api'
 import { useAppTranslation } from '@/i18n/useAppTranslation'
 
-// Watches the category, or stops, and updates the list's
-// categoryViewerState. If the browser has moved to another category's list by
+// Watches the list, or stops, and updates the page's
+// categoryViewerState. If the browser has moved to another list by
 // the time the API answers, the page stays as it is.
-export function useWatchCategory(categoryId: string, isWatching: boolean) {
+// onSaved gets whether they now watch it.
+export function useWatchCategory(
+  list: WatchedList,
+  isWatching: boolean,
+  onSaved: (isWatching: boolean) => void
+) {
   const { t } = useAppTranslation('hooks/forum/use-watch-category.ts')
   const { busy, run } = useForumWrite()
 
   const toggle = () =>
     run(async () => {
       const watching = isWatching
-        ? await unwatchCategory(categoryId)
-        : await watchCategory(categoryId)
+        ? await unwatchCategory(list)
+        : await watchCategory(list)
       router.replace({
         preserveScroll: true,
         preserveState: true,
         props: (current: Record<string, unknown>) =>
-          withCategoryWatchChanged(current, categoryId, watching),
+          withCategoryWatchChanged(current, list, watching),
       })
+      onSaved(watching)
     }, t('saveFailed'))
 
   return { busy, toggle }
@@ -29,11 +35,17 @@ export function useWatchCategory(categoryId: string, isWatching: boolean) {
 
 export function withCategoryWatchChanged(
   props: Record<string, unknown>,
-  categoryId: string,
+  list: WatchedList,
   isWatching: boolean
 ): Record<string, unknown> {
-  const { category, categoryViewerState } = props as Partial<ThreadsIndexProps>
-  if (category?.id !== categoryId || !categoryViewerState) {
+  const { category, track, exercise, locale, categoryViewerState } =
+    props as unknown as ThreadsIndexProps
+  const isSameList =
+    category?.id === list.categoryId &&
+    track === list.track &&
+    (exercise?.slug ?? null) === list.exercise &&
+    locale === list.locale
+  if (!isSameList || !categoryViewerState) {
     return props
   }
   return {

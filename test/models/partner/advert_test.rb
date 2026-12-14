@@ -1,6 +1,15 @@
 require "test_helper"
 
 class Partner::AdvertTest < ActiveSupport::TestCase
+  test "url must start with http:// or https://" do
+    assert build(:advert, url: "https://example.com/offer").valid?
+    assert build(:advert, url: "http://example.com/offer").valid?
+
+    refute build(:advert, url: "example.com/offer").valid?
+    refute build(:advert, url: "/offer").valid?
+    refute build(:advert, url: "javascript:alert(1)").valid?
+  end
+
   test "for_track returns an advert without track slugs" do
     track = create :track
     advert = create :advert, status: :active

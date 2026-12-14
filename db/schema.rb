@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.2].define(version: 2026_12_11_185922) do
+ActiveRecord::Schema[7.2].define(version: 2026_12_14_173923) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "citext"
   enable_extension "plpgsql"
@@ -592,8 +592,12 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_11_185922) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.string "category", null: false
+    t.bigint "track_id"
+    t.bigint "exercise_id"
+    t.string "locale"
+    t.boolean "general", default: false, null: false
     t.index ["category"], name: "index_forum_category_watches_on_category"
-    t.index ["user_id", "category"], name: "index_forum_category_watches_on_user_id_and_category", unique: true
+    t.index ["user_id", "category", "track_id", "exercise_id", "locale", "general"], name: "index_forum_category_watches_on_user_id_and_list", unique: true, nulls_not_distinct: true
     t.index ["user_id"], name: "index_forum_category_watches_on_user_id"
   end
 
@@ -648,6 +652,7 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_11_185922) do
     t.datetime "deleted_at"
     t.integer "moderation_status", limit: 2, default: 1, null: false
     t.bigint "discourse_id"
+    t.index "to_tsvector('simple'::regconfig, content_markdown)", name: "index_forum_posts_on_simple_content_markdown", using: :gin
     t.index ["discourse_id"], name: "index_forum_posts_on_discourse_id", unique: true
     t.index ["moderation_status", "thread_id"], name: "index_forum_posts_opening_on_moderation_status", where: "(number = 1)"
     t.index ["reply_to_post_id"], name: "index_forum_posts_on_reply_to_post_id"
@@ -672,8 +677,15 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_11_185922) do
     t.integer "last_read_post_number", default: 0, null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
-    t.index ["thread_id"], name: "index_forum_thread_readings_on_thread_id"
+    t.index ["thread_id", "user_id"], name: "index_forum_thread_readings_on_thread_id_and_user_id"
     t.index ["user_id", "thread_id"], name: "index_forum_thread_readings_on_user_id_and_thread_id", unique: true
+  end
+
+  create_table "forum_thread_reputation_checks", force: :cascade do |t|
+    t.bigint "thread_id", null: false
+    t.jsonb "answers", null: false
+    t.datetime "created_at", null: false
+    t.index ["thread_id"], name: "index_forum_thread_reputation_checks_on_thread_id"
   end
 
   create_table "forum_thread_watches", force: :cascade do |t|
@@ -717,6 +729,7 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_11_185922) do
     t.integer "last_visible_post_number", default: 0, null: false
     t.string "locale"
     t.text "title_html"
+    t.index "to_tsvector('simple'::regconfig, (title)::text)", name: "index_forum_threads_on_simple_title", using: :gin
     t.index ["last_posted_at"], name: "index_forum_threads_awaiting_reputation", where: "(reputation_awarded = false)"
     t.index ["category", "last_posted_at"], name: "index_forum_threads_on_category_and_last_posted_at"
     t.index ["discourse_id"], name: "index_forum_threads_on_discourse_id", unique: true
@@ -859,6 +872,7 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_11_185922) do
     t.integer "idx", limit: 2, null: false
     t.string "snippet", limit: 1500
     t.integer "num_loc"
+    t.integer "snippet_version", limit: 2
     t.index ["created_at", "solution_id"], name: "index_iterations_on_created_at_and_solution_id"
     t.index ["solution_id"], name: "fk_rails_5d9f1bf4bd"
     t.index ["submission_id"], name: "index_iterations_on_submission_id", unique: true
@@ -2159,6 +2173,8 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_11_185922) do
   add_foreign_key "exercise_taught_concepts", "exercises"
   add_foreign_key "exercise_taught_concepts", "track_concepts"
   add_foreign_key "exercises", "tracks"
+  add_foreign_key "forum_category_watches", "exercises"
+  add_foreign_key "forum_category_watches", "tracks"
   add_foreign_key "forum_category_watches", "users"
   add_foreign_key "forum_drafts", "users"
   add_foreign_key "forum_likes", "forum_posts", column: "post_id"

@@ -192,6 +192,19 @@ class API::Forum::PostsControllerTest < API::BaseTestCase
     assert response.parsed_body["is_thread_deleted"]
   end
 
+  test "a moderator can delete a reply waiting for Jev" do
+    setup_user create(:user, roles: [:moderator])
+    thread = create :forum_thread
+    create(:forum_post, thread:, user: thread.user)
+    reply = create(:forum_post, thread:, moderation_status: :unchecked_presume_unsafe)
+
+    delete api_forum_post_path(reply), headers: @headers, as: :json
+
+    assert_response :ok
+    refute Forum::Post.exists?(reply.id)
+    assert Forum::Thread.exists?(thread.id)
+  end
+
   test "moderators can delete someone else's reply" do
     setup_user create(:user, roles: [:moderator])
     thread = create :forum_thread

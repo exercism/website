@@ -2,8 +2,10 @@
 # composer's preview uses this too, so it matches the saved post. It adds
 # @mentions, emoji and track shortcodes (see Markdown::RenderShortcodes),
 # [math] (see Markdown::ExtractMath), other sites' images as links, until
-# they are copied (see Forum::Post::CopyRemoteImages), and the titles of the
-# pages that bare links point to (see Markdown::ShowLinkTitles).
+# they are copied (see Forum::Post::CopyRemoteImages), the titles of the pages
+# that bare links point to (see Markdown::ShowLinkTitles), and [spoiler] (see
+# Markdown::RenderSpoilers). It closes code blocks left open at a line that
+# ends in a fence (see Markdown::CloseTrailingFences).
 class Markdown::ParseForForum
   include Mandate
 
@@ -14,11 +16,12 @@ class Markdown::ParseForForum
                     autolink: true }.freeze
 
   def call
-    text, expressions = Markdown::ExtractMath.(markdown.to_s)
-    html = Markdown::Parse.(text, **PARSE_OPTIONS)
+    text, expressions = Markdown::ExtractMath.(Markdown::CloseTrailingFences.(markdown.to_s))
+    html = Markdown::Parse.(Markdown::SeparateSpoilerMarkers.(text), **PARSE_OPTIONS)
     html = Forum::Post::RenderMentions.(Markdown::LinkRemoteImages.(html))
     # After the images are linked, so the track icons stay images.
     html = Markdown::RenderShortcodes.(html)
-    Markdown::ShowLinkTitles.(Markdown::InsertMath.(html, expressions))
+    # Link titles go in last, so a title never turns into a spoiler.
+    Markdown::ShowLinkTitles.(Markdown::RenderSpoilers.(Markdown::InsertMath.(html, expressions)))
   end
 end

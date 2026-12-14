@@ -4,11 +4,11 @@ import type { ForumTrack } from '@/components/forum/types'
 import { useAppTranslation } from '@/i18n/useAppTranslation'
 import fields from './Fields.module.css'
 
-// An entry in the dropdown. "all" shows the all-tracks icon, "track" shows the
-// track's icon, and "plain" (General, or a track that is no longer offered)
-// has no icon.
+// An entry in the dropdown. "all" (Any track) shows the generic track icon,
+// "none" (No track) an empty hexagon, "track" the track's icon, and "plain" (a
+// track that is no longer offered) no icon.
 interface Choice {
-  kind: 'all' | 'track' | 'plain'
+  kind: 'all' | 'none' | 'track' | 'plain'
   // The track's slug, or the value the entry stands for ("general" or null).
   slug: string | null
   title: string
@@ -70,7 +70,7 @@ export function TrackPicker({
     }
     if (generalLabel) {
       list.push({
-        kind: 'plain',
+        kind: 'none',
         slug: null,
         title: generalLabel,
         iconUrl: '',
@@ -99,6 +99,17 @@ export function TrackPicker({
         value={selected}
         setValue={(choice) => onChange(choice.slug)}
         disabled={disabled}
+        filter={{
+          label: t('filterTracks'),
+          noMatchesLabel: (
+            <span className={fields.noMatches}>
+              <EmptyHexagon />
+              {t('noMatches')}
+            </span>
+          ),
+          // "Any track" would otherwise match "rac", for Racket.
+          textOf: (choice) => (choice.slug ? choice.title : ''),
+        }}
         SelectedComponent={SelectedChoice}
         OptionComponent={OptionChoice}
       />
@@ -114,7 +125,7 @@ function unlistedChoice(
   noTrackLabel: string
 ): Choice {
   if (value === GENERAL) {
-    return { kind: 'plain', slug: value, title: noTrackLabel, iconUrl: '' }
+    return { kind: 'none', slug: value, title: noTrackLabel, iconUrl: '' }
   }
   if (current?.slug === value) {
     return { kind: 'track', ...current }
@@ -124,7 +135,28 @@ function unlistedChoice(
 
 function Logo({ choice }: { choice: Choice }) {
   if (choice.kind === 'plain') return null
+  if (choice.kind === 'none') return <EmptyHexagon />
   return <TrackLogo track={choice} />
+}
+
+// The outline of a track icon with nothing in it, in light grey, for No track
+// and for the message when the filter matches no tracks.
+// It has the generic icon's class, so it is the same size.
+function EmptyHexagon() {
+  return (
+    <svg
+      className={`c-icon all ${fields.emptyHexagon}`}
+      viewBox="0 0 42 42"
+      fill="none"
+      aria-hidden
+    >
+      <path
+        d="M19.25 1.01c1.08-.62 2.42-.62 3.5 0l14.69 8.48a3.5 3.5 0 0 1 1.75 3.03v16.96a3.5 3.5 0 0 1-1.75 3.03L22.75 40.99c-1.08.62-2.42.62-3.5 0L4.56 32.51a3.5 3.5 0 0 1-1.75-3.03V12.52a3.5 3.5 0 0 1 1.75-3.03L19.25 1.01Z"
+        stroke="currentColor"
+        strokeWidth="1.5"
+      />
+    </svg>
+  )
 }
 
 function SelectedChoice({ option }: { option: Choice }) {

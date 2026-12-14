@@ -120,6 +120,73 @@ class Forum::Thread::SearchTest < ActiveSupport::TestCase
     assert_empty Forum::Thread::Search.('"checker borrow"').to_a
   end
 
+  test "matches the start of the last word in titles and posts" do
+    loops = create_thread("Programming with loops", "Nothing here.")
+
+    assert_equal [loops], Forum::Thread::Search.("programmin").to_a
+    assert_equal [loops], Forum::Thread::Search.("with programmin").to_a
+    assert_equal [@post_match], Forum::Thread::Search.("borrow functio").to_a
+    assert_equal [@post_match], Forum::Thread::Search.("functio order:latest").to_a
+    assert_empty Forum::Thread::Search.("mutex functio").to_a
+    assert_empty Forum::Thread::Search.("functio borrow").to_a
+  end
+
+  test "lists threads with the whole word before those with a longer one" do
+    whole = create_thread("Weekend plans", "Let's have some fun.")
+    title = create_thread("Functional languages", "Which do you like?")
+    title.update!(last_posted_at: 1.day.ago)
+    whole.update!(last_posted_at: 2.days.ago)
+
+    assert_equal [whole, title, @post_match], Forum::Thread::Search.("fun").to_a
+  end
+
+  test "keeps the newest threads with the whole word when many have a longer one" do
+    whole = create_thread("Weekend plans", "Let's have some fun.")
+    filler = create_thread("Practice", "Nothing here.")
+    insert_posts(filler, Forum::Thread::Search::MAX_SCORED_MATCHES, "A function")
+
+    assert_equal [whole, filler], Forum::Thread::Search.("fun").to_a
+  end
+
+  test "matches the start of a word from three letters" do
+    assert_equal [@post_match], Forum::Thread::Search.("fun").to_a
+    assert_empty Forum::Thread::Search.("fu").to_a
+  end
+
+  test "matches a last word in quotes or left out only as typed" do
+    assert_empty Forum::Thread::Search.('"functio"').to_a
+    assert_empty Forum::Thread::Search.('"my functio').to_a
+    assert_equal [@title_match, @post_match].to_set, Forum::Thread::Search.("borrow checker -functio").to_set
+    assert_equal [@title_match, @post_match].to_set, Forum::Thread::Search.("borrow checker - functio").to_set
+    assert_equal [@title_match], Forum::Thread::Search.("borrow checker -function").to_a
+  end
+
+  test "matches the start of the last word after quotes, or and a minus sign" do
+    assert_equal [@post_match], Forum::Thread::Search.('"borrow checker" functio').to_a
+    assert_equal [@resolved, @post_match].to_set, Forum::Thread::Search.("mutex or functio").to_set
+    assert_empty Forum::Thread::Search.("-rejects functio").to_a
+  end
+
+  test "matches the start of a word with punctuation in it" do
+    thread = create_thread("Sean O'Brien uses Enum.map", "It's a two-fer.")
+
+    ["o'brie", "enum.ma", "two-fe", "enum,"].each do |query|
+      assert_equal [thread], Forum::Thread::Search.(query).to_a, query
+    end
+    ["fun'ctio", "fun\\ctio", "fun:*", "fun&ctio", "fun|x", "fun!(", "'fun", "fun' | 'x", "fun\\"].each do |query|
+      Forum::Thread::Search.(query).to_a
+    end
+  end
+
+  test "picks the post with the whole word, then the latest with a longer one" do
+    partial = create :forum_post, thread: @resolved, user: @user, content_markdown: "It is functional."
+    latest = create :forum_post, thread: @resolved, user: @user, content_markdown: "Write a function."
+    assert_equal latest, Forum::Thread::RetrieveSearchMatches.([@resolved.id], "functio")[@resolved.id]
+
+    partial.update!(content_markdown: "This is fun.")
+    assert_equal partial, Forum::Thread::RetrieveSearchMatches.([@resolved.id], "fun")[@resolved.id]
+  end
+
   test "does not read the query as SQL" do
     assert_empty Forum::Thread::Search.("'; DROP TABLE forum_posts; --").to_a
     assert_empty Forum::Thread::Search.("a & b | !(").to_a
@@ -166,9 +233,48 @@ class Forum::Thread::SearchTest < ActiveSupport::TestCase
     assert_equal reply, matches[@post_match.id]
   end
 
+  test "relevance scores only the newest matching posts, and the other orders list every match" do
+    old = create_thread("Stack overflow", "Recursion, recursion and more recursion.")
+    filler = create_thread("Practice", "Nothing here.")
+    strong = create_thread("Recursion depth", "Recursion again, recursion everywhere.")
+    weak = create_thread("Tail calls", "This uses recursion.")
+    # With the opening posts of strong and weak, these are the newest
+    # matches, which leaves out the old thread's post.
+    insert_posts(filler, Forum::Thread::Search::MAX_SCORED_MATCHES - 2, "Recursion")
+
+    results = Forum::Thread::Search.("recursion")
+    assert_equal [filler, strong, weak], results.to_a
+    assert_equal 3, results.total_count
+
+    latest = Forum::Thread::Search.("recursion order:latest")
+    assert_equal [filler, strong, weak, old].to_set, latest.to_set
+    assert_equal 4, latest.total_count
+  end
+
+  test "relevance scores the newest matches in the threads that meet the filters" do
+    track = create :track, :random_slug
+    in_track = create_thread("Track question", "Recursion in this track.")
+    in_track.update!(track:)
+    other = create_thread("Other question", "Nothing here.")
+    insert_posts(other, Forum::Thread::Search::MAX_SCORED_MATCHES, "Recursion")
+
+    assert_equal [other], Forum::Thread::Search.("recursion").to_a
+    assert_equal [in_track], Forum::Thread::Search.("recursion", track:).to_a
+  end
+
   private
   def create_thread(title, body, category: @ruby)
     Forum::Thread::Create.(@user, category, title, body)
+  end
+
+  # Adds `count` replies to `thread`, faster than creating each one.
+  def insert_posts(thread, count, content)
+    Forum::Post.insert_all(Array.new(count) do |i|
+      {
+        thread_id: thread.id, user_id: @user.id, number: i + 2, content_markdown: content, content_html: "<p>#{content}</p>",
+        moderation_status: Forum::Post.moderation_statuses[:skipped], created_at: Time.current, updated_at: Time.current
+      }
+    end)
   end
 
   test "searches the bootcamp category for bootcamp members only" do

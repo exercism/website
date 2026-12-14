@@ -6,6 +6,12 @@ export default {
   disabledUsers: {
     heading: 'Disabled users',
     empty: 'Nobody is disabled.',
+    noMatches: 'No disabled users match your search.',
+  },
+  search: {
+    label: 'Search disabled users by handle or name',
+    placeholder: 'Search by handle or name',
+    submit: 'Search',
   },
   recentActions: {
     heading: 'Recent actions',
@@ -36,11 +42,5 @@ export default {
     title: 'Enable this user?',
     description:
       'They will be able to sign in again, and what they wrote will show again.',
-  },
-  pagination: {
-    label: 'Pages of disabled users',
-    previous: 'Previous',
-    next: 'Next',
-    pageOf: 'Page {{current}} of {{total}}',
   },
 }

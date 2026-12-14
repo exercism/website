@@ -336,6 +336,8 @@ class NotificationsMailer < ApplicationMailer
     @user = notification.user
     @sender = @message.user
     @conversation_url = notification.url
+    @message_html = email_safe_html(@message.content_html)
+    @message_text = email_text(@message_html)
 
     subject = t(".subject", sender_handle: @sender.handle)
     @unsubscribe_key = :email_on_conversation_message_notification
@@ -346,12 +348,12 @@ class NotificationsMailer < ApplicationMailer
   # The Unwatch link opens the thread, which asks the reader to confirm. It
   # works without signing in, because its token says who and what (see
   # Forum::UnwatchToken). For a new thread, it offers to stop watching the
-  # category.
+  # category, or the part of it that they watch.
   def forum_thread
     notification = params[:notification]
-    @watched_category = notification.watched_category
+    @watched_list_name = notification.watched_list_name
     forum_mail(notification, unwatch_token: Forum::UnwatchToken.generate(notification.user, notification.thread,
-      @watched_category))
+      notification.watched_category, notification.watched_filter), title_params: { watched_name: @watched_list_name })
   end
 
   def forum_post
@@ -369,22 +371,37 @@ class NotificationsMailer < ApplicationMailer
   def mentoring_subject(key, **) = "#{MENTORING_SUBJECT_PREFIX} #{t(key, **)}"
 
   private
-  def forum_mail(notification, unwatch_token:)
+  def forum_mail(notification, unwatch_token:, title_params: {})
     @user = notification.user
     post = notification.post
     thread = post.thread
     @i18n_params = notification.i18n_params
-    @title = t(".title")
+    @title = t(".title", **title_params)
     # What the _forum_email partial shows.
     @forum_email = {
       title: @title,
       intro: t(".intro", **@i18n_params),
-      excerpt: CGI.unescapeHTML(ActionController::Base.helpers.strip_tags(post.content_html)).squish.truncate(400),
+      excerpt: CGI.unescapeHTML(ActionController::Base.helpers.strip_tags(email_safe_html(post.content_html))).squish.
+        truncate(400),
       view_url: notification.url,
       unwatch_url: unwatch_token && forum_thread_url(thread.slug, thread, unwatch: unwatch_token)
     }
 
     @unsubscribe_key = notification.email_communication_preferences_key.to_sym
     transactional_mail(@user, t(".subject", **@i18n_params))
+  end
+
+  # Every email that shows a post or a message puts its content through this,
+  # so the email never gives away a spoiler or a collapsed <details> block.
+  def email_safe_html(html) = Markdown::HideSpoilers.(html, t("notifications_mailer.spoiler_hidden"))
+
+  # Links keep their address, as "the docs (https://...)", because the text
+  # part has nothing to click.
+  def email_text(html)
+    fragment = Loofah.fragment(html.to_s)
+    fragment.css("a[href]").each do |link|
+      link.add_next_sibling(Nokogiri::XML::Text.new(" (#{link['href']})", fragment.document)) unless link.text.strip == link["href"]
+    end
+    fragment.to_text(encode_special_chars: false).gsub(/\n{3,}/, "\n\n").strip
   end
 end

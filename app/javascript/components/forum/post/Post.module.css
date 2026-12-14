@@ -29,6 +29,14 @@
         }
     }
 
+    &:focus {
+        outline: none;
+    }
+
+    &:focus-visible {
+        box-shadow: 0 0 0 3px var(--colorPurpleToBrightPurple);
+    }
+
     /* Outlines the post for a moment after a jump to it
        (utils/forum/jump-to-post.ts). */
     &[data-jumped] {

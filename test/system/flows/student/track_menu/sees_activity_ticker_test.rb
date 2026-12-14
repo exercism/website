@@ -15,8 +15,6 @@ module Flows
           create(:user_track, user: @user, track: @track)
 
           @request_context = { country_code: "JP", coordinates: [35.6837, 139.6805] }
-
-          stub_latest_track_forum_threads(@track)
         end
 
         test "user sees submit_submission activity" do

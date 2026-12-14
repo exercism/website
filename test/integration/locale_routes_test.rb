@@ -18,7 +18,6 @@ class LocaleRoutesTest < ActionDispatch::IntegrationTest
       [:get, "/hu/users/auth/github/callback"],
       [:post, "/hu/webhooks/stripe"],
       [:post, "/hu/webhooks/push_updates"],
-      [:get, "/hu/discourse/sso"],
       [:get, "/hu/admin"],
       [:get, "/hu/moderation/users"],
       [:get, "/hu/challenges/48in24"],

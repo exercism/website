@@ -1,7 +1,11 @@
 import React from 'react'
 import { render, screen } from '@testing-library/react'
 import '@testing-library/jest-dom'
-import { Pagination, pagesToShow } from '@/components/forum/common/Pagination'
+import {
+  Pagination,
+  itemsToShow,
+  pagesToShow,
+} from '@/components/forum/common/Pagination'
 
 jest.mock('@inertiajs/react', () => ({
   Link: ({
@@ -65,5 +69,38 @@ describe('Pagination', () => {
     )
     expect(screen.queryByRole('link', { name: 'Previous' })).toBeNull()
     expect(screen.getByText('1')).toHaveAttribute('aria-current', 'page')
+  })
+})
+
+describe('itemsToShow', () => {
+  it('numbers one page fewer on a phone', () => {
+    expect(pagesToShow(7, 13, 4)).toEqual([1, null, 6, 7, 8, 9, null, 13])
+    expect(itemsToShow(7, 13)).toEqual([
+      { page: 1, on: 'both' },
+      { page: null, on: 'wide' },
+      { page: 5, on: 'wide' },
+      { page: null, on: 'phone' },
+      { page: 6, on: 'both' },
+      { page: 7, on: 'both' },
+      { page: 8, on: 'both' },
+      { page: 9, on: 'both' },
+      { page: null, on: 'both' },
+      { page: 13, on: 'both' },
+    ])
+  })
+
+  it('moves a "…" to where each screen needs it', () => {
+    expect(itemsToShow(5, 20)).toEqual([
+      { page: 1, on: 'both' },
+      { page: 2, on: 'wide' },
+      { page: 3, on: 'wide' },
+      { page: null, on: 'phone' },
+      { page: 4, on: 'both' },
+      { page: 5, on: 'both' },
+      { page: 6, on: 'both' },
+      { page: 7, on: 'both' },
+      { page: null, on: 'both' },
+      { page: 20, on: 'both' },
+    ])
   })
 })

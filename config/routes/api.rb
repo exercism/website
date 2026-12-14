@@ -60,6 +60,7 @@ namespace :api do
         resources :revisions, only: [:index], controller: "posts/revisions"
         resource :like, only: %i[create destroy], controller: "posts/likes"
         resource :report, only: [:create], controller: "posts/reports"
+        resource :approval, only: [:create], controller: "posts/approvals"
       end
 
       resources :tracks, only: [:index], param: :slug do

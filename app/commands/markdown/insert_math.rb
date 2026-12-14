@@ -8,8 +8,14 @@
 # inline code, which the browser leaves as it is, so it reads as TeX, as an
 # expression that KaTeX fails to draw does.
 #
+# A token in a tag, such as in a link's address, goes back to the text the
+# author wrote. Markdown percent-encodes a token in an address, so that form
+# is replaced too. The text starts with "[", so it can't make an address that
+# the scrub would have removed.
+#
 # This runs after the strict scrub, which removes any data-math the markdown
-# writes itself.
+# writes itself. The scrub escapes every < and > in text and attributes, so
+# each < starts a tag and the next > ends it.
 class Markdown::InsertMath
   include Mandate
 
@@ -18,68 +24,51 @@ class Markdown::InsertMath
   def call
     return html if expressions.empty?
 
-    fragment = Loofah.fragment(html)
-    fragment.css("p").each { |paragraph| insert_display(paragraph) }
-    fragment.xpath(".//text()").each { |node| insert_inline(node) }
-    fragment.xpath(".//@*").each { |attribute| restore_written(attribute) }
-    # Without the default formatting, which adds a line break after a code
-    # element at the end of a heading.
-    fragment.to_html(save_with: Nokogiri::XML::Node::SaveOptions::AS_HTML)
+    html.gsub(PART) do |part|
+      if (token = Regexp.last_match(:display))
+        expression = expressions[token]
+        expression&.drawn? ? math("pre", "display", expression.source) : "<p>#{inline(token)}</p>"
+      elsif part.start_with?("<")
+        restore_written(part)
+      else
+        inline(part)
+      end
+    end
   end
 
   private
-  def insert_display(paragraph)
-    expression = expressions[paragraph.text.strip]
-    return unless expression&.drawn? && paragraph.element_children.empty?
+  def inline(token)
+    expression = expressions[token]
+    return token if expression.nil?
+    return "<code>#{escape(expression.source)}</code>" unless expression.drawn?
 
-    paragraph.replace(math_node("pre", "display", expression.source, paragraph.document))
+    math("code", "inline", expression.source)
   end
 
-  def insert_inline(node)
-    return unless node.content.match?(tokens)
-
-    parts = node.content.split(/(#{tokens})/).reject(&:empty?)
-    node.replace(Nokogiri::XML::NodeSet.new(node.document, parts.map { |part| inline_node(part, node.document) }))
+  # In an address, the written text is percent-encoded as Nokogiri would
+  # encode it.
+  def restore_written(tag)
+    tag.
+      gsub(TOKEN) { |token| written(token) || token }.
+      gsub(ENCODED_TOKEN) { |encoded| written(CGI.unescape(encoded)) { |text| text.gsub(/[^!-~]/) { |char| ERB::Util.url_encode(char) } } || encoded }
   end
 
-  def inline_node(part, document)
-    expression = expressions[part]
-    return Nokogiri::XML::Text.new(part, document) if expression.nil?
-    return code_node(expression.source, document) unless expression.drawn?
+  def written(token)
+    text = expressions[token]&.written
+    return if text.nil?
 
-    math_node("code", "inline", expression.source, document)
+    escape(block_given? ? yield(text) : text, ATTRIBUTE_ESCAPES)
   end
 
-  # A token in an attribute, such as a link's address, goes back to the text
-  # the author wrote. Markdown escapes a token in an address, so the escaped
-  # form is replaced too. The text starts with "[", so it can't make an
-  # address that the scrub would have removed.
-  def restore_written(attribute)
-    attribute.value = attribute.value.gsub(attribute_tokens) { |token| attribute_sources[token] }
-  end
+  def math(name, style, source) = %(<#{name} data-math="#{style}">#{escape(source)}</#{name}>)
 
-  memoize
-  def attribute_sources
-    expressions.each_with_object({}) do |(token, expression), sources|
-      sources[token] = expression.written
-      sources[ERB::Util.url_encode(token)] = expression.written
-    end
-  end
+  def escape(text, escapes = TEXT_ESCAPES) = text.gsub(Regexp.union(escapes.keys), escapes)
 
-  memoize
-  def attribute_tokens = Regexp.union(attribute_sources.keys)
-
-  def math_node(name, style, source, document)
-    Nokogiri::XML::Node.new(name, document).tap do |node|
-      node["data-math"] = style
-      node.content = source
-    end
-  end
-
-  def code_node(source, document)
-    Nokogiri::XML::Node.new("code", document).tap { |node| node.content = source }
-  end
-
-  memoize
-  def tokens = Regexp.union(expressions.keys)
+  TOKEN = /\u{E000}\d+\u{E001}/
+  ENCODED_TOKEN = /%EE%80%80\d+%EE%80%81/
+  # A paragraph that holds only a token, any other tag, or a token in text.
+  PART = %r{<p>(?<display>#{TOKEN.source})</p>|<[^>]*>|#{TOKEN.source}}
+  TEXT_ESCAPES = { "&" => "&amp;", "<" => "&lt;", ">" => "&gt;" }.freeze
+  ATTRIBUTE_ESCAPES = TEXT_ESCAPES.merge('"' => "&quot;").freeze
+  private_constant :TOKEN, :ENCODED_TOKEN, :PART, :TEXT_ESCAPES, :ATTRIBUTE_ESCAPES
 end

@@ -1,8 +1,7 @@
 // namespace: components/forum/post/PostModerationNote.tsx
 export default {
   forAuthor: {
-    awaiting_check:
-      'Only you and the moderators can see this post until it has been checked.',
+    awaiting_check: 'This post is being checked by our moderation systems',
     author_disabled: 'Others see this post as deleted.',
     // Only moderators get this state, so this shows on a moderator's own post.
     reported: 'This post needs checking',
@@ -13,8 +12,7 @@ export default {
     body: '. Our moderators will check it shortly. It is hidden until then.',
   },
   forModerators: {
-    awaiting_check:
-      'Only its author and the moderators can see this post until it has been checked.',
+    awaiting_check: 'This post is being checked by our moderation systems',
     flagged: 'This post needs checking',
     author_in_purgatory: 'This post needs checking',
     author_disabled:

@@ -7,9 +7,11 @@ import {
   findMentionQuery,
   findDetailsBlock,
   hasUploadPlaceholder,
+  findSpoiler,
   toggleDetails,
   toggleLink,
   togglePrefix,
+  toggleSpoiler,
   toggleWrap,
   unwrap,
   uploadPlaceholder,
@@ -334,5 +336,70 @@ describe('hasUploadPlaceholder', () => {
       )
     ).toBe(true)
     expect(hasUploadPlaceholder('![Uploading cat.png](/cat.png)')).toBe(false)
+  })
+})
+
+describe('toggleSpoiler', () => {
+  it('wraps a selection within a line inline, leaving spaces outside', () => {
+    expect(toggleSpoiler('it is 42 ok', 6, 9)).toEqual({
+      text: 'it is [spoiler]42[/spoiler] ok',
+      selectionStart: 15,
+      selectionEnd: 17,
+    })
+  })
+
+  it('inserts empty markers with the cursor between them', () => {
+    expect(toggleSpoiler('', 0, 0)).toEqual({
+      text: '[spoiler][/spoiler]',
+      selectionStart: 9,
+      selectionEnd: 9,
+    })
+  })
+
+  it('puts the markers on their own lines around whole lines', () => {
+    const text = 'Intro\n```\ncode\n```\nEnd'
+    expect(toggleSpoiler(text, 7, 16)).toEqual({
+      text: 'Intro\n[spoiler]\n```\ncode\n```\n[/spoiler]\nEnd',
+      selectionStart: 16,
+      selectionEnd: 28,
+    })
+  })
+
+  it('gives back the text it started with when clicked twice', () => {
+    for (const [text, start, end] of [
+      ['it is 42 ok', 6, 8],
+      ['', 0, 0],
+      ['Intro\n```\ncode\n```\nEnd', 7, 16],
+    ] as const) {
+      const on = toggleSpoiler(text, start, end)
+      const off = toggleSpoiler(on.text, on.selectionStart, on.selectionEnd)
+      expect(off.text).toBe(text)
+    }
+  })
+
+  it('turns off from anywhere inside, keeping the cursor on the same text', () => {
+    expect(toggleSpoiler('a [spoiler]secret[/spoiler] b', 14, 14)).toEqual({
+      text: 'a secret b',
+      selectionStart: 5,
+      selectionEnd: 5,
+    })
+  })
+})
+
+describe('findSpoiler', () => {
+  it('finds the innermost spoiler around the cursor, in any case', () => {
+    const text = '[SPOILER]a [spoiler]b[/spoiler] c[/Spoiler]'
+    expect(findSpoiler(text, 20, 20)).toEqual({
+      start: 11,
+      end: 31,
+      innerStart: 20,
+      innerEnd: 21,
+    })
+    expect(findSpoiler(text, 33, 33)?.start).toBe(0)
+  })
+
+  it('finds nothing outside a spoiler or for an unclosed one', () => {
+    expect(findSpoiler('x [spoiler]y[/spoiler]', 1, 1)).toBeNull()
+    expect(findSpoiler('[spoiler] y', 10, 10)).toBeNull()
   })
 })

@@ -29,6 +29,7 @@
 @import "../components/language-switcher";
 @import "../components/locale-banner";
 @import "../components/nav-bar";
+@import "../components/community-solution";
 @import "../components/toggle-button";
 @import "../components/header-with-bg";
 @import "../components/badge";

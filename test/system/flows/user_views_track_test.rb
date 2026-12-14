@@ -63,7 +63,6 @@ module Flows
 
     test "shows syllabus if track has course" do
       track = create :track, course: true
-      stub_latest_track_forum_threads(track)
 
       use_capybara_host do
         visit track_path(track)
@@ -83,7 +82,6 @@ module Flows
       create :github_team_member, user:, team_name: track.github_team_name
       create(:user_track, track:, user:)
       create(:hello_world_solution, :completed, track:, user:)
-      stub_latest_track_forum_threads(track)
 
       use_capybara_host do
         sign_in!(user.reload)

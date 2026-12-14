@@ -63,7 +63,6 @@ import componentsForumCommonPostDialogTsx from './components-forum-common-PostDi
 import componentsForumCommonSolvedMarkTsx from './components-forum-common-SolvedMark.tsx'
 import componentsForumCommonStatusTagTsx from './components-forum-common-StatusTag.tsx'
 import componentsForumCommonTrackPickerTsx from './components-forum-common-TrackPicker.tsx'
-import componentsForumCommonWatchButtonTsx from './components-forum-common-WatchButton.tsx'
 import componentsForumComposerCategorySelectTsx from './components-forum-composer-CategorySelect.tsx'
 import componentsForumComposerCodeMirrorEditorTsx from './components-forum-composer-CodeMirrorEditor.tsx'
 import componentsForumComposerComposerTargetTs from './components-forum-composer-composer-target.ts'
@@ -82,7 +81,10 @@ import componentsForumComposerNewThreadModalTsx from './components-forum-compose
 import componentsForumComposerReplyDockTsx from './components-forum-composer-ReplyDock.tsx'
 import componentsForumLayoutBreadcrumbsTsx from './components-forum-layout-Breadcrumbs.tsx'
 import componentsForumLayoutForumLayoutTsx from './components-forum-layout-ForumLayout.tsx'
+import componentsForumLayoutForumMenuTsx from './components-forum-layout-ForumMenu.tsx'
+import componentsForumLayoutGoHintTsx from './components-forum-layout-GoHint.tsx'
 import componentsForumLayoutNewThreadLinkTsx from './components-forum-layout-NewThreadLink.tsx'
+import componentsForumLayoutShortcutsModalTsx from './components-forum-layout-ShortcutsModal.tsx'
 import componentsForumPostAnswerBoxTsx from './components-forum-post-AnswerBox.tsx'
 import componentsForumPostAnswerTagTsx from './components-forum-post-AnswerTag.tsx'
 import componentsForumPostCopyLinkButtonTsx from './components-forum-post-CopyLinkButton.tsx'
@@ -124,6 +126,7 @@ import componentsForumThreadsCategoryWatchToggleTsx from './components-forum-thr
 import componentsForumThreadsEmptyThreadsTsx from './components-forum-threads-EmptyThreads.tsx'
 import componentsForumThreadsThreadFilterMenuTsx from './components-forum-threads-ThreadFilterMenu.tsx'
 import componentsForumThreadsThreadListTsx from './components-forum-threads-ThreadList.tsx'
+import componentsForumThreadsThreadListChangedBarTsx from './components-forum-threads-ThreadListChangedBar.tsx'
 import componentsForumThreadsThreadListTabsTsx from './components-forum-threads-ThreadListTabs.tsx'
 import componentsForumThreadsThreadRowTsx from './components-forum-threads-ThreadRow.tsx'
 import componentsForumThreadsThreadStateMarkerTsx from './components-forum-threads-ThreadStateMarker.tsx'
@@ -413,8 +416,6 @@ export default {
   'components/forum/common/StatusTag.tsx': componentsForumCommonStatusTagTsx,
   'components/forum/common/TrackPicker.tsx':
     componentsForumCommonTrackPickerTsx,
-  'components/forum/common/WatchButton.tsx':
-    componentsForumCommonWatchButtonTsx,
   'components/forum/composer/CategorySelect.tsx':
     componentsForumComposerCategorySelectTsx,
   'components/forum/composer/CodeMirrorEditor.tsx':
@@ -450,8 +451,12 @@ export default {
     componentsForumLayoutBreadcrumbsTsx,
   'components/forum/layout/ForumLayout.tsx':
     componentsForumLayoutForumLayoutTsx,
+  'components/forum/layout/ForumMenu.tsx': componentsForumLayoutForumMenuTsx,
+  'components/forum/layout/GoHint.tsx': componentsForumLayoutGoHintTsx,
   'components/forum/layout/NewThreadLink.tsx':
     componentsForumLayoutNewThreadLinkTsx,
+  'components/forum/layout/ShortcutsModal.tsx':
+    componentsForumLayoutShortcutsModalTsx,
   'components/forum/post/AnswerBox.tsx': componentsForumPostAnswerBoxTsx,
   'components/forum/post/AnswerTag.tsx': componentsForumPostAnswerTagTsx,
   'components/forum/post/CopyLinkButton.tsx':
@@ -522,6 +527,8 @@ export default {
     componentsForumThreadsThreadFilterMenuTsx,
   'components/forum/threads/ThreadList.tsx':
     componentsForumThreadsThreadListTsx,
+  'components/forum/threads/ThreadListChangedBar.tsx':
+    componentsForumThreadsThreadListChangedBarTsx,
   'components/forum/threads/ThreadListTabs.tsx':
     componentsForumThreadsThreadListTabsTsx,
   'components/forum/threads/ThreadRow.tsx': componentsForumThreadsThreadRowTsx,

@@ -1,7 +1,7 @@
 FactoryBot.define do
   factory :advert, class: "Partner::Advert" do
     partner { create :partner }
-    url { SecureRandom.hex }
+    url { "https://example.com/#{SecureRandom.hex}" }
     base_text { "Try it" }
     emphasised_text { "It's great" }
 

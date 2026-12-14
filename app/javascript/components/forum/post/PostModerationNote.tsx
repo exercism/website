@@ -10,6 +10,7 @@ import { useForumWrite } from '@/hooks/forum/use-forum-write'
 import { useThreadPageUpdates } from '@/hooks/forum/thread-page-updates'
 import { useViewer } from '@/hooks/forum/use-viewer'
 import {
+  approvePost,
   approveUser,
   decideOnReportedPost,
   deletePost,
@@ -26,12 +27,15 @@ import styles from './Post.module.css'
 // Tells the post's author, or a moderator, why others don't see the post as
 // normal. It also tells moderators that someone reported a post that others
 // still see as normal. A moderator can approve or delete a flagged or reported
-// post here, or a post by an author in purgatory, or disable its author.
+// post here, a post by an author in purgatory or a post waiting for Jev, or
+// disable its author.
 //
 // The buttons act on the post's open review item. A post by an author in
 // purgatory usually has none, because the report put the author in purgatory.
 // Then Approve approves the author, as the "Users to check" page does, and
-// Delete deletes the post as the post's own Delete does. Deleting or rejecting
+// Delete deletes the post as the post's own Delete does. A post waiting for Jev
+// has no review item either. Approve shows it to everyone, as Jev passing it
+// would, and Delete deletes it in the same way. Deleting or rejecting
 // the opening post deletes the thread only when nobody else has replied, and
 // then the browser goes to its category.
 export function PostModerationNote({
@@ -66,7 +70,11 @@ export function PostModerationNote({
     moderation.state === 'author_in_purgatory' &&
     !!viewer?.isModerator &&
     !isAuthor
-  const canDecide = reviewItemId !== null || decidesOnAuthor
+  const decidesOnWaitingPost =
+    moderation.state === 'awaiting_check' && !!viewer?.isModerator && !isAuthor
+  // These have no review item, so the buttons act on the post or its author.
+  const decidesWithoutItem = decidesOnAuthor || decidesOnWaitingPost
+  const canDecide = reviewItemId !== null || decidesWithoutItem
   // A post others can't see, or that a moderator has to decide on, is amber,
   // for its author and for moderators. Anything else gets a calm purple note.
   // Flagged, or by an author whose posts are all being checked. Others see it
@@ -74,9 +82,12 @@ export function PostModerationNote({
   const isFlagged = ['flagged', 'author_in_purgatory'].includes(
     moderation.state
   )
-  const needsAction = ['flagged', 'author_in_purgatory', 'reported'].includes(
-    moderation.state
-  )
+  const needsAction = [
+    'flagged',
+    'author_in_purgatory',
+    'reported',
+    'awaiting_check',
+  ].includes(moderation.state)
 
   const deletesWholeThread = post.number === 1 && deletesThread
   // For the opening post, the dialog says whether the thread stays.
@@ -109,6 +120,13 @@ export function PostModerationNote({
       setAsking('approveUser')
       return
     }
+    if (decidesOnWaitingPost) {
+      run(async () => {
+        await approvePost(post.id)
+        reload()
+      }, t('decideFailed'))
+      return
+    }
 
     decide('approve')
   }
@@ -125,7 +143,7 @@ export function PostModerationNote({
 
   const reject = () => {
     setAsking(null)
-    if (decidesOnAuthor) {
+    if (decidesWithoutItem) {
       run(async () => {
         const result = await deletePost(post.id)
         threadPage.postDeleted(post.id, result)

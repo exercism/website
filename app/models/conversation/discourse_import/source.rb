@@ -54,7 +54,7 @@ class Conversation::DiscourseImport::Source
   end
 
   # Discourse user id => the Exercism user id that Discourse got when the
-  # user signed in with Exercism (DiscourseController sends it as the
+  # user signed in with Exercism (the website sent it as the
   # external_id).
   def exercism_user_ids(user_ids)
     query(<<~SQL, [array(user_ids)]).to_h { |row| [row[:user_id], row[:external_id]] }

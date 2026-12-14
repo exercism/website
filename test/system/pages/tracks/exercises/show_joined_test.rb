@@ -156,7 +156,6 @@ module Pages
           create(:user_dismissed_introducer, slug: "track-welcome-modal-#{track.slug}", user:)
           create(:user_track, user:, track:)
           create(:hello_world_solution, :completed, track:, user:)
-          stub_latest_track_forum_threads(track)
 
           use_capybara_host do
             sign_in!(user.reload)

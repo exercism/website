@@ -23,6 +23,7 @@ const thread = (extra: Partial<ForumThreadSummary>) =>
     exercise: null,
     author: user('alice'),
     lastPoster: user('erik'),
+    isLastPostReply: true,
     participants: [],
     postsCount: 6,
     likesCount: 0,

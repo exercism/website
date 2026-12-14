@@ -75,6 +75,7 @@ const thread = (extra: Partial<ForumThread> = {}): ForumThread =>
     },
     author: user('maria'),
     lastPoster: user('kenji'),
+    isLastPostReply: true,
     postsCount: 4,
     likesCount: 9,
     viewsCount: 128,
@@ -235,6 +236,32 @@ describe('ThreadGlance', () => {
     renderGlance(thread({ postsCount: 1 }))
 
     expect(screen.getAllByRole('listitem')).toHaveLength(1)
+  })
+
+  it('says nobody replied while the last post is still the opening post', () => {
+    renderGlance(
+      thread({
+        postsCount: 2,
+        lastPoster: user('maria'),
+        isLastPostReply: false,
+      })
+    )
+
+    expect(screen.getAllByRole('listitem')).toHaveLength(1)
+    expect(screen.queryByText(/replied/)).not.toBeInTheDocument()
+  })
+
+  it('says the starter replied when their reply is the last post', () => {
+    renderGlance(
+      thread({
+        postsCount: 2,
+        lastPoster: user('maria'),
+        isLastPostReply: true,
+      })
+    )
+
+    expect(screen.getAllByRole('listitem')).toHaveLength(2)
+    expect(screen.getAllByText('maria')).toHaveLength(2)
   })
 
   describe('for a moderator', () => {

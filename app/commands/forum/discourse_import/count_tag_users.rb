@@ -1,7 +1,7 @@
 # Counts the tags people watched or muted on Discourse (its tag_users), for
 # the import's report. Our forum has no tags. A thread names a track and an
-# exercise in their place (see MapCategory), and nobody can watch a track or
-# an exercise yet, so these aren't imported. The counts say what they would
+# exercise in their place (see MapCategory), and nobody can watch one across
+# every category, so these aren't imported. The counts say what they would
 # become:
 #
 #   { watching: { tracks: 120, exercises: 4, other: 30 },

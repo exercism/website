@@ -111,6 +111,17 @@ export function DetailsIcon({ className }: IconProps) {
   )
 }
 
+export function SpoilerIcon({ className }: IconProps) {
+  return (
+    <StrokeIcon className={className}>
+      <path d="M10.733 5.076a10.744 10.744 0 0 1 11.205 6.575 1 1 0 0 1 0 .696 10.747 10.747 0 0 1-1.444 2.49" />
+      <path d="M14.084 14.158a3 3 0 0 1-4.242-4.242" />
+      <path d="M17.479 17.499a10.75 10.75 0 0 1-15.417-5.151 1 1 0 0 1 0-.696 10.75 10.75 0 0 1 4.446-5.143" />
+      <path d="m2 2 20 20" />
+    </StrokeIcon>
+  )
+}
+
 export function BugIcon({ className }: IconProps) {
   return (
     <StrokeIcon className={className}>
@@ -498,6 +509,25 @@ export function TabsIcon({ className }: IconProps) {
     <StrokeIcon className={className}>
       <rect width="18" height="16" x="3" y="4" rx="2" />
       <path d="M3 9h18" />
+    </StrokeIcon>
+  )
+}
+
+export function KeyboardIcon({ className }: IconProps) {
+  return (
+    <StrokeIcon className={className}>
+      <rect width="20" height="16" x="2" y="4" rx="2" />
+      <path d="M6 8h.01M10 8h.01M14 8h.01M18 8h.01M6 12h.01M10 12h.01M14 12h.01M18 12h.01M7 16h10" />
+    </StrokeIcon>
+  )
+}
+
+export function KebabIcon({ className }: IconProps) {
+  return (
+    <StrokeIcon className={className}>
+      <circle cx="12" cy="5" r="1" />
+      <circle cx="12" cy="12" r="1" />
+      <circle cx="12" cy="19" r="1" />
     </StrokeIcon>
   )
 }

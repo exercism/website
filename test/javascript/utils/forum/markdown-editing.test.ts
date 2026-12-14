@@ -104,8 +104,8 @@ describe('addQuote', () => {
 
   // "|" marks the cursor, before and after.
   const quoteAt = (marked: string) => {
-    const cursor = marked.indexOf('|')
-    const result = addQuote(marked.replace('|', ''), quote, 'alice', cursor)
+    const [before, after] = marked.split('|')
+    const result = addQuote(before + after, quote, 'alice', before.length)
     expect(result.selectionStart).toBe(result.selectionEnd)
     return `${result.text.slice(0, result.selectionEnd)}|${result.text.slice(
       result.selectionEnd

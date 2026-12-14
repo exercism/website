@@ -1,4 +1,7 @@
 - track = user_track.track
+- track_link = link_to(track.title, track_path(track))
+- exercises_link = link_to t('.exercise_plural', count: user_track.num_exercises), track_exercises_path(track)
+
 .join-box
   .icons
     = track_icon track
@@ -7,7 +10,15 @@
   %h3
     = t('.title', exercise_title: exercise.title)
   %p.mb-12
-    = t('.description_html', track_title: track.title, track_link: link_to(track.title, track_path(track)), num_concepts: user_track.num_concepts, concept_link: (safe_join([link_to(t('.concept_plural', count: user_track.num_concepts), track_concepts_path(track)), ', ']) if track.course?), num_exercises: user_track.num_exercises, exercise_link: link_to(t('.exercise_plural', count: user_track.num_exercises), track_exercises_path(track))).html_safe
+    - if track.course?
+      = t('.description_with_two_links_html',
+          track_link: track_link,
+          concepts_link: link_to(t('.concept_plural', count: user_track.num_concepts), track_concepts_path(track)),
+          exercises_link: exercises_link)
+    - else
+      = t('.description_with_one_link_html',
+          track_link: track_link,
+          exercises_link: exercises_link)
 
   .buttons
     = link_to t('.signup_button'), new_user_registration_path, class: 'btn-primary btn-m'

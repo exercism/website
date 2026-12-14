@@ -10,7 +10,7 @@ export default {
   results_other: '{{formattedCount}} results',
   noMatches: {
     title: 'No matches found',
-    text: 'Try fewer words or fewer filters.',
+    text: 'Check the spelling, try different words, or remove a filter.',
   },
   searching: 'Searching',
   showMore: 'Show more',

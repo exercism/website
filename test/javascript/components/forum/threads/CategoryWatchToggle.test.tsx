@@ -66,6 +66,32 @@ describe('CategoryWatchToggle', () => {
     expect(watchCategory).toHaveBeenCalledWith(wholeBuilding)
   })
 
+  it.each([
+    [false, null, 'Watch “Building › Rust”'],
+    [true, null, 'Unwatch “Building › Rust”'],
+    [false, 'Building', "You're watching all of “Building”"],
+  ])(
+    'has a tooltip for isWatching %s within %s',
+    async (isWatching, watchingWithin, tip) => {
+      ;(useViewer as jest.Mock).mockReturnValue({ handle: 'iHiD' })
+      render(
+        <CategoryWatchToggle
+          name="Building › Rust"
+          category={building}
+          {...unfiltered}
+          track="rust"
+          viewerState={{ isWatching, watchingWithin }}
+        />
+      )
+
+      fireEvent.mouseEnter(
+        screen.getByRole('button', { name: 'Watch “Building › Rust”' })
+      )
+
+      expect(await screen.findByRole('tooltip')).toHaveTextContent(tip)
+    }
+  )
+
   it('names an area with its category', () => {
     ;(useViewer as jest.Mock).mockReturnValue({ handle: 'iHiD' })
     render(

@@ -49,7 +49,7 @@ The forum's PRs are merged into this branch. Each one adds what needs checking b
 
 ## Category watching
 
-- Signed in, open a category's list (such as `/forum/programming`) and click the eye button after the title (`threads/CategoryWatchToggle.tsx`, `common/WatchButton.tsx`). Its tooltip then says "You are watching “Programming”. Click to unwatch." Reload the page and check that it is still on, then turn it off.
+- Signed in, open a category's list (such as `/forum/programming`) and click the eye button after the title (`threads/CategoryWatchToggle.tsx`, `common/WatchButton.tsx`). Its tooltip then says "Unwatch “Programming”". Reload the page and check that it is still on, then turn it off.
 - Watch Bugs and problems, then pick an area such as Account from its dropdown. The button should be on and locked, with the tooltip "You're watching all of “Bugs, problems and questions”". Stop watching Bugs and problems, and check that the area's button now works.
 - Signed out, click the button on a category's list and check that it takes you to sign in.
 - On a phone, check that the button fits after a long title. On All threads there should be no button.

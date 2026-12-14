@@ -38,15 +38,15 @@ export function CategoryWatchToggle({
 
   return (
     <WatchButton
-      label={t('label', { name })}
+      label={t('watch', { name })}
       watching={t('watching', { name })}
       noLongerWatching={t('noLongerWatching', { name })}
       tip={
         within
           ? t('tipWatchingWithin', { name: within })
           : isWatching
-          ? t('tipWatching', { name })
-          : t('tipNotWatching', { name })
+          ? t('unwatch', { name })
+          : t('watch', { name })
       }
       isWatching={isWatching || within !== null}
       busy={busy}

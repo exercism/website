@@ -15,12 +15,12 @@ class Forum::SerializeAuthor
     {
       handle: user.handle,
       avatar_url: user.avatar_url,
-      flairs: placeholder? ? [] : user.flairs,
-      reputation: placeholder? ? nil : user.reputation,
+      flairs: internal_user? ? [] : user.flairs,
+      reputation: internal_user? ? nil : user.reputation,
       profile_url: user.profile ? Exercism::Routes.profile_url(user) : nil
     }
   end
 
   private
-  def placeholder? = user.system? || user.ghost?
+  def internal_user? = user.system? || user.ghost?
 end

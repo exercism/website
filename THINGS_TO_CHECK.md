@@ -493,9 +493,8 @@ The forum's PRs are merged into this branch. Each one adds what needs checking b
 
 - Run `bin/rails db:migrate`: it adds `forum_enabled` and `messages_enabled` to `site_settings`, and turns both on in development.
 - Open http://local.exercism.io:3020/admin/site_settings (`app/views/admin/site_settings/edit.html.haml`) and turn off "Open the forum".
-  In a private window, signed out, `/forum` and `/api/v2/forum/threads` are 404s, and the header's Discover menu (`app/helpers/view_components/site_header.rb`) links Forum to forum.exercism.org in a new tab.
-  The Community page's forum button (`app/views/community/show.html.haml`), the footer's Building Exercism link (`app/views/components/footer/shared.html.haml`) and `/r/forum` go to forum.exercism.org too.
-  Signed in as an admin, `/forum` works and the header's Forum item goes to `/forum`.
+  In a private window, signed out, `/forum` and `/api/v2/forum/threads` are 404s.
+  Signed in as an admin, `/forum` works.
 - Turn off "Open private messages".
   Signed in as a non-admin, `/messages` is a 404 and the profile menu (`app/helpers/view_components/user_menu.rb`) has no Messages item.
   As an admin, `/messages` and the Messages item still work.

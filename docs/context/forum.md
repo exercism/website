@@ -42,17 +42,11 @@ While the forum is off:
 - Every forum page (`Forum::BaseController`) and every forum endpoint (`API::Forum::BaseController`), the automation's included, is a 404 for everyone but admins.
   The API checks before authentication, so a signed-out request gets the same 404.
 - The sitemap index leaves out the forum's sitemaps, and `/sitemap-forum` and `/sitemap-forum-threads-<page>` are 404s for everyone, because sitemaps are cached for everyone.
-- Links into the forum from the rest of the site go to the old forum on Discourse.
-  The views use `forum_link_url` and `forum_thread_link_url` (`config/routes.rb`), which give `/forum` and its threads once the forum is on and `https://forum.exercism.org` until then.
-  Imported threads keep their Discourse slugs and ids, so a thread's link works on both.
-  Use the `_url` helpers, because a `_path` helper drops the old forum's host.
-  `/r/forum` redirects the same way.
-  The header's Forum item (`ViewComponents::SiteHeader#discover_submenu`) and the footer's link to Building Exercism point at Discourse for everyone but admins.
-  The signed-out header and the footer are cached with the switch in their keys.
+- Links into the forum from the rest of the site always go to the new forum, whatever the switch says. The views use `forum_link_url` and `forum_thread_link_url` (`config/routes.rb`), `forum_category_path` and `forum_search_path`. Nothing links to forum.exercism.org, which redirects to the new forum.
+  `/r/forum` redirects to `/forum`.
 - Forum notifications and their emails go only to admins (`Forum::Post::RetrieveNotifiableUsers`), and the forum's section of the email preferences shows only to them (`SerializeCommunicationPreferences`).
   If the forum closes again before an email goes, `User::Notifications::AboutForum#email_should_send?` stops it.
-- The text in `help_pages` (`config/locales/exercises/en.yml`, the HELP.md given with each downloaded exercise) and the welcome email (`config/locales/views/mailers/notifications_mailer.yml`) links to forum.exercism.org.
-  These are plain text with no switch, so they change to `exercism.org/forum` when the forum opens.
+- The text in `help_pages` (`config/locales/exercises/en.yml`, the HELP.md given with each downloaded exercise) and the welcome email (`config/locales/views/mailers/notifications_mailer.yml`) link to `exercism.org/forum`.
 
 While messages are off, the messages pages (`ConversationsController`) and their API (`API::Conversations::BaseController`) are 404s for everyone but admins, `ConversationsChannel` turns them away, and the profile menu leaves out Messages and its count (`ViewComponents::UserMenu`).
 

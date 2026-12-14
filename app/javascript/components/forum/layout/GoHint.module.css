@@ -49,6 +49,30 @@
     color: var(--textColor1);
 }
 
+/* A row of keys is part of the one line on a wide screen. */
+.row {
+    display: contents;
+}
+
+/* On a narrow screen, "Go to:" has its own line, then three keys, then the
+   last two, each row centred. */
+@media (max-width: 719px) {
+    .hint.hint {
+        flex-direction: column;
+        gap: 8px;
+    }
+
+    .label {
+        margin-bottom: 4px;
+    }
+
+    .row {
+        display: flex;
+        justify-content: center;
+        gap: 16px;
+    }
+}
+
 .item {
     white-space: nowrap;
 }

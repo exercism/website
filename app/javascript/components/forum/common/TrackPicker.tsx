@@ -101,7 +101,12 @@ export function TrackPicker({
         disabled={disabled}
         filter={{
           label: t('filterTracks'),
-          noMatchesLabel: t('noMatches'),
+          noMatchesLabel: (
+            <span className={fields.noMatches}>
+              <EmptyHexagon />
+              {t('noMatches')}
+            </span>
+          ),
           // "Any track" would otherwise match "rac", for Racket.
           textOf: (choice) => (choice.slug ? choice.title : ''),
         }}
@@ -134,7 +139,8 @@ function Logo({ choice }: { choice: Choice }) {
   return <TrackLogo track={choice} />
 }
 
-// The outline of a track icon with nothing in it, in light grey, for No track.
+// The outline of a track icon with nothing in it, in light grey, for No track
+// and for the message when the filter matches no tracks.
 // It has the generic icon's class, so it is the same size.
 function EmptyHexagon() {
   return (

@@ -8,7 +8,8 @@ import { useAppTranslation } from '@/i18n/useAppTranslation'
 // A box at the top of the open list that filters the options as you type.
 export type SelectFilter<T> = {
   label: string
-  noMatchesLabel: string
+  // Text, or text with an icon, as the forum's track dropdown has.
+  noMatchesLabel: React.ReactNode
   // The text to match. An option with no text only shows while the box is empty.
   textOf: (option: T) => string
 }

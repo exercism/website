@@ -233,3 +233,29 @@
     flex-shrink: 0;
     color: var(--borderColor5);
 }
+
+/* "No tracks found", with the empty hexagon lined up with the tracks' icons
+   above it. */
+.noMatches {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-inline-start: 4px;
+
+    .emptyHexagon {
+        width: 32px;
+        height: 32px;
+    }
+}
+
+.compact .noMatches {
+    gap: 8px;
+    /* Under the icon in the closed dropdown's button, which is 8px further
+       out than the list's own padding. */
+    margin-inline-start: -8px;
+
+    .emptyHexagon {
+        width: 24px;
+        height: 24px;
+    }
+}

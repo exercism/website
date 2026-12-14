@@ -115,15 +115,16 @@ class Iteration::GenerateSnippetTest < ActiveJob::TestCase
     end
   end
 
-  test "stores Rosetta's longest snippet in full" do
+  test "cuts a long snippet to 1,500 characters" do
     snippet = Array.new(15) { "é" * 200 }.join("\n")
     stub_rosetta!(snippet: { snippet:, version: 2 })
     iteration = create :iteration, submission: @submission
 
     Iteration::GenerateSnippet.(iteration)
 
-    assert_equal snippet, iteration.reload.snippet
-    assert_equal snippet, iteration.solution.reload.snippet
+    assert_equal 1500, iteration.reload.snippet.length
+    assert_equal snippet[0, 1500], iteration.snippet
+    assert_equal snippet[0, 1500], iteration.solution.reload.snippet
   end
 
   test "stores the snippet of a file that doesn't parse" do
@@ -176,11 +177,21 @@ class Iteration::GenerateSnippetTest < ActiveJob::TestCase
 
     Iteration::GenerateSnippet.(iteration)
 
-    expected = ["# comment", *Array.new(14, "é" * 200)].join("\n")
+    expected = ["# comment", *Array.new(14, "é" * 200)].join("\n")[0, 1500]
     assert_equal expected, iteration.reload.snippet
     assert_nil iteration.snippet_version
     assert_equal expected, iteration.solution.reload.snippet
     assert_not_requested :post, Exercism.config.rosetta_url
+  end
+
+  test "crops a large file to its first 15 lines" do
+    submission = create :submission
+    create :submission_file, submission:, content: "line\n" * 50_000
+    iteration = create(:iteration, submission:)
+
+    Iteration::GenerateSnippet.(iteration)
+
+    assert_equal Array.new(15, "line").join("\n"), iteration.reload.snippet
   end
 
   test "crops the first file by name if a large solution has none of the exercise's files" do

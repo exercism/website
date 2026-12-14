@@ -8,6 +8,8 @@ class Iteration::GenerateSnippet
   MAX_RETRIES = 3
   MAX_LINES = 15
   MAX_LINE_LENGTH = 200
+  # The snippet columns hold 1,500 characters.
+  MAX_SNIPPET_LENGTH = 1500
   SnippetGeneratorTemporarilyUnavailable = Class.new(StandardError)
 
   def call
@@ -46,7 +48,7 @@ class Iteration::GenerateSnippet
 
   # The output is empty if the solution is too large for Rosetta.
   memoize
-  def snippet = output.empty? ? cropped_main_file : output["snippet"]
+  def snippet = (output.empty? ? cropped_main_file : output["snippet"])&.slice(0, MAX_SNIPPET_LENGTH)
 
   memoize
   def output = Rosetta::GenerateOutput.(submission, "snippet", solution_files, exercise_files)

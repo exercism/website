@@ -870,7 +870,7 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_14_173923) do
     t.string "uuid", limit: 255, null: false
     t.datetime "deleted_at", precision: 0
     t.integer "idx", limit: 2, null: false
-    t.text "snippet"
+    t.string "snippet", limit: 1500
     t.integer "num_loc"
     t.integer "snippet_version", limit: 2
     t.index ["created_at", "solution_id"], name: "index_iterations_on_created_at_and_solution_id"
@@ -1366,7 +1366,7 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_14_173923) do
     t.integer "status", limit: 2, default: 0, null: false
     t.string "iteration_status", limit: 255
     t.integer "mentoring_status", limit: 2, default: 0, null: false
-    t.text "snippet"
+    t.string "snippet", limit: 1500
     t.integer "num_iterations", limit: 2, default: 0, null: false
     t.string "type", limit: 255, null: false
     t.string "public_uuid", limit: 255, null: false

@@ -3,7 +3,9 @@ export default {
   title: 'Keyboard shortcuts',
   close: 'Close',
   useShortcuts: 'Use keyboard shortcuts',
-  useShortcutsHint: 'When this is off, only ? works, to open this list.',
+  // The ⋮ menu is the forum's "more" menu, beside Start new thread.
+  useShortcutsHint:
+    'When this is off, every shortcut is off. Turn them back on from Keyboard shortcuts, in the ⋮ menu beside Start new thread.',
   joins: {
     or: 'or',
     then: 'then',

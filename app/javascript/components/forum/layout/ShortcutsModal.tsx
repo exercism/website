@@ -81,7 +81,9 @@ export function ShortcutsModal({
           <span id={`${id}-switch`} className={controls.switchLabel}>
             {t('useShortcuts')}
           </span>
-          <span className={controls.hint}>{t('useShortcutsHint')}</span>
+          <span className={`${controls.hint} ${styles.hint}`}>
+            {t('useShortcutsHint')}
+          </span>
         </span>
         <button
           type="button"

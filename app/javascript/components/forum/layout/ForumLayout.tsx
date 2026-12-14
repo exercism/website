@@ -5,6 +5,7 @@ import { NewThreadModal } from '../composer/NewThreadModal'
 import { ReplyDock } from '../composer/ReplyDock'
 import { useForumCrumbs } from '@/hooks/forum/use-forum-crumbs'
 import { useForumShortcuts } from '@/hooks/forum/use-forum-shortcuts'
+import { GoHint } from './GoHint'
 import { forumPath } from '@/utils/forum/urls'
 import { useAppTranslation } from '@/i18n/useAppTranslation'
 import { MessagesIcon } from '../icons'
@@ -65,6 +66,7 @@ export function ForumLayout({ children }: { children: ReactNode }) {
       <ReplyDock />
       <NewThreadModal />
       <ShortcutsModal {...shortcuts} />
+      <GoHint isShown={shortcuts.isGoPending} />
       <Toaster
         position="top-center"
         containerClassName={styles.toaster}

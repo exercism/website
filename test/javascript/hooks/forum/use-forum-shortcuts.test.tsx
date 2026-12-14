@@ -1,8 +1,12 @@
 import React from 'react'
-import { fireEvent, render, screen } from '@testing-library/react'
+import { act, fireEvent, render, screen } from '@testing-library/react'
 import { router } from '@inertiajs/react'
+import { GoHint } from '@/components/forum/layout/GoHint'
 import { ShortcutsModal } from '@/components/forum/layout/ShortcutsModal'
-import { useForumShortcuts } from '@/hooks/forum/use-forum-shortcuts'
+import {
+  openShortcutsList,
+  useForumShortcuts,
+} from '@/hooks/forum/use-forum-shortcuts'
 
 let mockPage = { component: 'Forum/Threads/Show', url: '/forum/t/stuck/7' }
 jest.mock('@inertiajs/react', () => ({
@@ -18,6 +22,7 @@ function Page({ children }: { children?: React.ReactNode }) {
     <>
       {children}
       <ShortcutsModal {...shortcuts} />
+      <GoHint isShown={shortcuts.isGoPending} />
     </>
   )
 }
@@ -195,6 +200,17 @@ describe('useForumShortcuts', () => {
     expect(router.visit).toHaveBeenCalledTimes(5)
   })
 
+  it('says which keys can follow g until the next key', () => {
+    render(<Page />)
+
+    type('g')
+    expect(screen.getByRole('status')).toHaveTextContent(
+      'Go to:hHomelLatestnNewuUnreadtTop'
+    )
+    type('n')
+    expect(screen.queryByText('Go to:')).toBeNull()
+  })
+
   it('goes back to the list that the reader came from', () => {
     mockPage = {
       component: 'Forum/Threads/Index',
@@ -263,13 +279,13 @@ describe('useForumShortcuts', () => {
       </Page>
     )
     const toggle = () => {
-      type('?', document.body)
       fireEvent.click(
         screen.getByRole('switch', { name: 'Use keyboard shortcuts' })
       )
       fireEvent.click(screen.getByRole('button', { name: 'Close' }))
     }
 
+    type('?', document.body)
     toggle()
     type('R', document.body)
     expect(pressed).not.toHaveBeenCalled()
@@ -282,6 +298,10 @@ describe('useForumShortcuts', () => {
     )
     type('R', document.body)
     expect(pressed).not.toHaveBeenCalled()
+    // Turned off, ? is off too, and the Keyboard shortcuts link opens the list.
+    type('?', document.body)
+    expect(screen.queryByRole('switch')).toBeNull()
+    act(() => openShortcutsList())
 
     toggle()
     type('R', document.body)

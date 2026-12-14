@@ -1,0 +1,61 @@
+/* A small bar at the bottom of the screen, in the toasts' card style, with
+   the keys as in the shortcuts list. */
+.hint {
+    position: fixed;
+    inset-inline: 0;
+    bottom: 24px;
+    z-index: 60;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 6px 14px;
+    width: max-content;
+    max-width: calc(100vw - 32px);
+    margin-inline: auto;
+    padding: 10px 16px;
+    border: 1px solid var(--borderColor7);
+    border-radius: 12px;
+    background: var(--backgroundColorA);
+    /* An even glow on every side, close to the card, so it stands out over
+       the list. */
+    box-shadow: 0 0 16px rgba(79, 72, 160, 0.22),
+        0 0 2px rgba(79, 72, 160, 0.16);
+    font-size: 14px;
+    color: var(--textColor2);
+    animation: rise 0.15s ease-out;
+
+    @media (prefers-reduced-motion: reduce) {
+        animation: none;
+    }
+
+    kbd {
+        display: inline-block;
+        min-width: 22px;
+        margin-inline-end: 6px;
+        padding: 0 6px;
+        border: 1px solid var(--borderColor6);
+        border-radius: 6px;
+        background: var(--backgroundColorD);
+        font-size: 13px;
+        line-height: 20px;
+        text-align: center;
+        color: var(--textColor1);
+    }
+}
+
+.label {
+    font-weight: 600;
+    color: var(--textColor1);
+}
+
+.item {
+    white-space: nowrap;
+}
+
+@keyframes rise {
+    from {
+        opacity: 0;
+        transform: translateY(6px);
+    }
+}

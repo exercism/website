@@ -1,0 +1,74 @@
+/* A square button with three dots, beside Start new thread. */
+.button {
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border: 1px solid var(--borderColor6);
+    border-radius: 8px;
+    background: var(--backgroundColorA);
+    color: var(--textColor5);
+
+    svg {
+        width: 20px;
+        height: 20px;
+    }
+
+    &:hover,
+    &[aria-expanded="true"] {
+        border-color: var(--colorPurpleToBrightPurple);
+        color: var(--colorPurpleToBrightPurple);
+    }
+
+    &:focus-visible {
+        outline: 2px solid var(--colorPurpleToBrightPurple);
+        outline-offset: 2px;
+    }
+}
+
+/* As the forum's dropdown lists look. */
+.panel {
+    display: flex;
+    flex-direction: column;
+    min-width: 240px;
+    padding: 8px;
+    border: 1px solid var(--borderColor6);
+    border-radius: 10px;
+    background: var(--backgroundColorA);
+    box-shadow: 0 12px 32px rgba(79, 72, 160, 0.18);
+
+    a,
+    button {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        /* As the options in the forum's dropdowns: regular weight in slate,
+           with taller rows. */
+        padding: 10px 12px;
+        border-radius: 8px;
+        font-size: 15px;
+        font-weight: 400;
+        line-height: 1.5;
+        text-align: start;
+        color: var(--textColor5);
+
+        &:hover,
+        &:focus-visible {
+            outline: none;
+            background: var(--backgroundColorD);
+            color: var(--colorPurpleToBrightPurple);
+        }
+    }
+
+    hr {
+        margin: 6px 4px;
+        border: 0;
+        border-top: 1px solid var(--borderColor7);
+    }
+}
+
+.icon {
+    flex-shrink: 0;
+    width: 18px;
+    height: 18px;
+}

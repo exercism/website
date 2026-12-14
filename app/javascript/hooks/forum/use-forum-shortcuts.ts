@@ -5,9 +5,26 @@ import { loadSetting, saveSetting } from '@/utils/forum/local-storage'
 import { forumPath, threadListPath } from '@/utils/forum/urls'
 
 const SETTING = 'forum-shortcuts'
+// The forum menu (ForumMenu) asks for the list with this event.
+const OPEN_EVENT = 'forum:open-shortcuts'
+
+export function openShortcutsList(): void {
+  window.dispatchEvent(new Event(OPEN_EVENT))
+}
+const GO_WAIT_MS = 2000
+// Where g, then each key, goes.
+const GO_PLACES = {
+  h: () => forumPath(),
+  l: () => threadListPath({ order: 'latest' }),
+  n: () => threadListPath({ filter: 'new' }),
+  u: () => threadListPath({ filter: 'unread' }),
+  t: () => threadListPath({ order: 'top' }),
+}
 const THREAD_LIST = 'Forum/Threads/Index'
 
 export interface ForumShortcuts {
+  // Whether g was just pressed, so a hint can say which keys come next.
+  isGoPending: boolean
   isOpen: boolean
   onClose: () => void
   isEnabled: boolean
@@ -24,6 +41,7 @@ export function useForumShortcuts(): ForumShortcuts {
   const { component, url } = usePage()
   const [isOpen, setIsOpen] = useState(false)
   const [isEnabled, setIsEnabled] = useState(true)
+  const [isGoPending, setIsGoPending] = useState(false)
   const listUrl = useRef<string | null>(null)
 
   useEffect(() => setIsEnabled(loadSetting(SETTING) !== 'off'), [])
@@ -35,10 +53,16 @@ export function useForumShortcuts(): ForumShortcuts {
   }, [component, url])
 
   useEffect(() => {
-    // Turned off, this one still opens the modal, which turns them back on.
-    bind('?', () => setIsOpen(true))
+    const open = () => setIsOpen(true)
+    window.addEventListener(OPEN_EVENT, open)
+    return () => window.removeEventListener(OPEN_EVENT, open)
+  }, [])
 
+  useEffect(() => {
+    // Turned off, every shortcut is off, ? too (WCAG 2.1.4). The Keyboard
+    // shortcuts link opens the list, which turns them back on.
     if (isEnabled) {
+      bind('?', () => setIsOpen(true))
       bind('j', () => selectItem(1), { repeats: true })
       bind('k', () => selectItem(-1), { repeats: true })
       bind('o', () => selectedItem()?.closest('a')?.click())
@@ -46,19 +70,23 @@ export function useForumShortcuts(): ForumShortcuts {
       bind('c', () => press('new-thread'))
       bind('r', () => press('reply', selectedItem()))
       bind('shift+r', () => press('reply-to-thread'))
-      bind('l', () => press('like', selectedItem()))
+      bind('l', () => (goTo('l') ? null : press('like', selectedItem())))
       bind('e', () => press('edit', selectedItem()))
       bind('q', () => press('quote'))
       bind('u', () => {
+        if (goTo('u')) {
+          return
+        }
         if (component !== THREAD_LIST) {
           router.visit(listUrl.current ?? forumPath())
         }
       })
-      bind('g h', () => router.visit(forumPath()))
-      bind('g l', () => router.visit(threadListPath({ order: 'latest' })))
-      bind('g n', () => router.visit(threadListPath({ filter: 'new' })))
-      bind('g u', () => router.visit(threadListPath({ filter: 'unread' })))
-      bind('g t', () => router.visit(threadListPath({ order: 'top' })))
+      // g, then within two seconds h, l, n, u or t. l and u do their own job
+      // unless g came first.
+      bind('g', startGo)
+      bind('h', () => goTo('h'))
+      bind('n', () => goTo('n'))
+      bind('t', () => goTo('t'))
     }
 
     return () => {
@@ -66,7 +94,46 @@ export function useForumShortcuts(): ForumShortcuts {
     }
   }, [component, isEnabled])
 
+  // After g, the next key has two seconds, while the hint shows. Any other
+  // key ends the wait.
+  const goTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
+  const isGoPendingRef = useRef(false)
+  const endGo = () => {
+    clearTimeout(goTimer.current)
+    isGoPendingRef.current = false
+    setIsGoPending(false)
+  }
+  function startGo() {
+    clearTimeout(goTimer.current)
+    isGoPendingRef.current = true
+    setIsGoPending(true)
+    goTimer.current = setTimeout(endGo, GO_WAIT_MS)
+  }
+  // Whether the key went somewhere, which it only does straight after g.
+  function goTo(key: keyof typeof GO_PLACES): boolean {
+    if (!isGoPendingRef.current) {
+      return false
+    }
+    endGo()
+    router.visit(GO_PLACES[key]())
+    return true
+  }
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== 'g' && event.key !== 'Shift') {
+        // The key's own binding runs after this, so it still sees g.
+        setTimeout(endGo)
+      }
+    }
+    document.addEventListener('keydown', onKeyDown)
+    return () => {
+      document.removeEventListener('keydown', onKeyDown)
+      clearTimeout(goTimer.current)
+    }
+  }, [])
+
   return {
+    isGoPending,
     isOpen,
     onClose: () => setIsOpen(false),
     isEnabled,

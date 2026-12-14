@@ -441,27 +441,34 @@ export function buildQuote(passage: string, handle: string): string {
   return `@${handle} wrote:\n${quoted}\n\n`
 }
 
-// Puts a quote at the end of the text, on its own paragraph.
-export function appendBlock(text: string, block: string): string {
-  if (text.trim() === '') {
-    return block
-  }
-  return `${text.replace(/\s*$/, '')}\n\n${block}`
-}
-
 // The text a reply to someone's post starts with.
 export function replyMention(handle: string): string {
   return `@${handle} `
 }
 
-// Adds a quote of `handle`'s post to the reply. The quote names them with an
-// @mention, so if the text is still only the reply's opening @mention of the
-// same person, the quote replaces it and they are mentioned once.
-export function addQuote(text: string, quote: string, handle: string): string {
-  if (text.trim() === `@${handle}`) {
-    return quote
+// Adds a quote of `handle`'s post to the reply at the cursor, as its own
+// paragraph, and puts the cursor after it, so a second quote follows the first.
+// The quote names them with an @mention, so if the text is still only the
+// reply's opening @mention of the same person, the quote replaces it and they
+// are mentioned once.
+export function addQuote(
+  text: string,
+  quote: string,
+  handle: string,
+  cursor = text.length
+): EditResult {
+  const isOnlyMention = text.trim() === `@${handle}`
+  const before = isOnlyMention ? '' : text.slice(0, cursor).trimEnd()
+  // The next line keeps its indent, which can be part of a list or code.
+  const after = isOnlyMention
+    ? ''
+    : text.slice(cursor).replace(/^\s*(\n|$)/, '')
+  const upToCursor = before === '' ? quote : `${before}\n\n${quote}`
+  return {
+    text: upToCursor + after,
+    selectionStart: upToCursor.length,
+    selectionEnd: upToCursor.length,
   }
-  return appendBlock(text, quote)
 }
 
 // Moves a reply's opening @mention to a new post's author, if the user hasn't

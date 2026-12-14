@@ -1,6 +1,5 @@
 import {
   addQuote,
-  appendBlock,
   buildQuote,
   swapReplyMention,
   completeMention,
@@ -75,13 +74,6 @@ describe('buildQuote', () => {
   })
 })
 
-describe('appendBlock', () => {
-  it('adds the block as its own paragraph', () => {
-    expect(appendBlock('Hello  \n', '> quote\n')).toBe('Hello\n\n> quote\n')
-    expect(appendBlock('', '> quote\n')).toBe('> quote\n')
-  })
-})
-
 describe('findMentionQuery', () => {
   it('finds the handle being typed', () => {
     expect(findMentionQuery('hi @ali', 7)).toEqual({ query: 'ali', start: 3 })
@@ -110,21 +102,44 @@ describe('completeMention', () => {
 describe('addQuote', () => {
   const quote = '@alice wrote:\n> Thanks\n\n'
 
+  // "|" marks the cursor, before and after.
+  const quoteAt = (marked: string) => {
+    const cursor = marked.indexOf('|')
+    const result = addQuote(marked.replace('|', ''), quote, 'alice', cursor)
+    expect(result.selectionStart).toBe(result.selectionEnd)
+    return `${result.text.slice(0, result.selectionEnd)}|${result.text.slice(
+      result.selectionEnd
+    )}`
+  }
+
   // Replying to alice starts the text with "@alice ", and the quote names her
   // again, so she would be mentioned twice.
   it('replaces a lone reply mention, so the author is mentioned once', () => {
-    expect(addQuote('@alice ', quote, 'alice')).toBe(quote)
+    expect(quoteAt('@alice |')).toBe(`${quote}|`)
+    expect(quoteAt('|@alice ')).toBe(`${quote}|`)
   })
 
   it('keeps a mention of someone else', () => {
-    expect(addQuote('@bob ', quote, 'alice')).toBe(`@bob\n\n${quote}`)
+    expect(quoteAt('@bob |')).toBe(`@bob\n\n${quote}|`)
   })
 
-  it('adds the quote after anything the user has written', () => {
-    expect(addQuote('@alice I agree', quote, 'alice')).toBe(
+  it('goes at the end when there is no cursor', () => {
+    expect(addQuote('@alice I agree  \n', quote, 'alice').text).toBe(
       `@alice I agree\n\n${quote}`
     )
-    expect(addQuote('', quote, 'alice')).toBe(quote)
+    expect(addQuote('', quote, 'alice').text).toBe(quote)
+  })
+
+  it('goes at the cursor, as its own paragraph', () => {
+    expect(quoteAt('One|\n\nTwo')).toBe(`One\n\n${quote}|Two`)
+    expect(quoteAt('One\n\n|\n\nTwo')).toBe(`One\n\n${quote}|Two`)
+    expect(quoteAt('One\n|Two')).toBe(`One\n\n${quote}|Two`)
+    expect(quoteAt('|One')).toBe(`${quote}|One`)
+    expect(quoteAt('One|Two')).toBe(`One\n\n${quote}|Two`)
+  })
+
+  it("keeps the next line's indent", () => {
+    expect(quoteAt('One|\n\n    code')).toBe(`One\n\n${quote}|    code`)
   })
 })
 

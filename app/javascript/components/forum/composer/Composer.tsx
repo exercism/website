@@ -20,7 +20,7 @@ import {
   type Problem,
 } from './composer-target'
 import { DraftIndicator } from './DraftIndicator'
-import { MarkdownEditor } from './MarkdownEditor'
+import { MarkdownEditor, type MarkdownEditorHandle } from './MarkdownEditor'
 import { MarkdownPreview } from './MarkdownPreview'
 import { NewThreadFields } from './NewThreadFields'
 import styles from './Composer.module.css'
@@ -79,13 +79,21 @@ export function Composer({
     }))
 
   // Quotes arrive from the thread page's Quote button while the dock is open.
+  // They go at the editor's cursor, or at the end if it is still loading.
+  const editor = useRef<MarkdownEditorHandle>(null)
   const addedQuoteId = useRef<number | null>(null)
   useEffect(() => {
     if (!quote || addedQuoteId.current === quote.id) {
       return
     }
     addedQuoteId.current = quote.id
-    setContent((current) => addQuote(current, quote.markdown, quote.handle))
+    if (editor.current) {
+      editor.current.insertQuote(quote)
+    } else {
+      setContent(
+        (current) => addQuote(current, quote.markdown, quote.handle).text
+      )
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [quote])
 
@@ -226,6 +234,7 @@ export function Composer({
         data-invalid={problem?.field === 'contentMarkdown' || undefined}
       >
         <MarkdownEditor
+          handleRef={editor}
           value={content}
           // A new thread starts at its title.
           autoFocus={target.kind !== 'new-thread'}

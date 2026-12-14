@@ -1,4 +1,12 @@
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import React, {
+  useCallback,
+  useEffect,
+  useImperativeHandle,
+  useMemo,
+  useRef,
+  useState,
+  type Ref,
+} from 'react'
 import { Annotation, EditorState, Prec } from '@codemirror/state'
 import {
   drawSelection,
@@ -31,6 +39,7 @@ import {
   type EmojiSuggestion,
 } from '@/utils/forum/emoji'
 import {
+  addQuote,
   completeMention,
   findDetailsBlock,
   findMentionQuery,
@@ -59,6 +68,10 @@ import styles from './CodeMirrorEditor.module.css'
 
 const MENTION_DELAY_MS = 300
 
+export interface MarkdownEditorHandle {
+  insertQuote: (quote: { markdown: string; handle: string }) => void
+}
+
 export interface MarkdownEditorProps {
   value: string
   onChange: (value: string) => void
@@ -70,6 +83,8 @@ export interface MarkdownEditorProps {
   label?: string
   // Puts the preview in the editor's box.
   preview: EditorPreview
+  // Null until the editor has loaded.
+  handleRef?: Ref<MarkdownEditorHandle>
 }
 
 type Apply = (text: string, start: number, end: number) => EditResult
@@ -125,6 +140,7 @@ export default function CodeMirrorEditor({
   autoFocus,
   label,
   preview,
+  handleRef,
 }: MarkdownEditorProps) {
   const { t } = useAppTranslation(
     'components/forum/composer/CodeMirrorEditor.tsx'
@@ -190,6 +206,29 @@ export default function CodeMirrorEditor({
     })
     view.focus()
   }, [])
+
+  useImperativeHandle(
+    handleRef,
+    () => ({
+      insertQuote: ({ markdown, handle }) => {
+        const view = viewRef.current
+        if (!view) {
+          return
+        }
+        // The editor keeps its selection while the reader selects text in a
+        // post. Text selected in the editor stays, with the quote after it.
+        const text = view.state.doc.toString()
+        const cursor = view.state.selection.main.to
+        const result = addQuote(text, markdown, handle, cursor)
+        view.dispatch({
+          changes: minimalChange(text, result.text),
+          selection: { anchor: result.selectionEnd },
+          userEvent: 'input.quote',
+        })
+      },
+    }),
+    []
+  )
 
   const runFormat = useCallback(
     (format: Format) => {
@@ -450,8 +489,8 @@ export default function CodeMirrorEditor({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
-  // A value from outside, such as a quote added to the reply or a draft that
-  // loaded, replaces the text. Typing never comes back here changed.
+  // A value from outside, such as an @mention moved to another post's author,
+  // replaces the text. Typing never comes back here changed.
   useEffect(() => {
     const view = viewRef.current
     if (!view) {

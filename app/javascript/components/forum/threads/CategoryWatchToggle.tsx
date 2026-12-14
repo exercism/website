@@ -7,53 +7,72 @@ import { useWatchCategory } from '@/hooks/forum/use-watch-category'
 import { useAppTranslation } from '@/i18n/useAppTranslation'
 import { WatchButton } from '../common/WatchButton'
 
-// The eye button that watches the listed category. Watching a
-// category covers all its areas, so an area of a watched category has the button
-// on and locked.
+// The eye button that watches exactly the list in the page's heading: the
+// category, or its threads about a track, an exercise or a language. A watch
+// on a wider list covers this one, so the button is then on and locked.
 export function CategoryWatchToggle({
   category,
   parent,
+  track,
+  exercise,
+  locale,
   viewerState,
 }: {
   category: ForumCategory
   parent: ForumCategory | null
+  track: string | null
+  exercise: string | null
+  locale: string | null
   viewerState: CategoryViewerState | null
 }) {
   const { t } = useAppTranslation(
     'components/forum/threads/CategoryWatchToggle.tsx'
   )
   const isWatching = viewerState?.isWatching ?? false
-  const { busy, toggle } = useWatchCategory(category.id, isWatching)
-
-  if (parent && viewerState?.isWatchingParent) {
-    return (
-      <WatchButton
-        label={t('area.label')}
-        watching={t('area.watching')}
-        tip={t('area.tipWatchingParent', { category: parent.name })}
-        isWatching
-        busy={false}
-        locked
-        onToggle={toggle}
-      />
-    )
-  }
+  const { busy, toggle } = useWatchCategory(
+    { categoryId: category.id, track, exercise, locale },
+    isWatching
+  )
+  const within = viewerState?.watchingWithin ?? null
+  const text =
+    track || locale
+      ? {
+          label: t('list.label'),
+          watching: t('list.watching'),
+          tipWatching: t('list.tipWatching'),
+          tipNotWatching: t('list.tipNotWatching'),
+          tipWithin: t('list.tipWatchingWithin', { list: within }),
+        }
+      : parent
+      ? {
+          label: t('area.label'),
+          watching: t('area.watching'),
+          tipWatching: t('area.tipWatching'),
+          tipNotWatching: t('area.tipNotWatching'),
+          tipWithin: t('area.tipWatchingParent', { category: within }),
+        }
+      : {
+          label: t('category.label'),
+          watching: t('category.watching'),
+          tipWatching: t('category.tipWatching'),
+          tipNotWatching: t('category.tipNotWatching'),
+          tipWithin: '',
+        }
 
   return (
     <WatchButton
-      label={parent ? t('area.label') : t('category.label')}
-      watching={parent ? t('area.watching') : t('category.watching')}
+      label={text.label}
+      watching={text.watching}
       tip={
-        parent
-          ? isWatching
-            ? t('area.tipWatching')
-            : t('area.tipNotWatching')
+        within
+          ? text.tipWithin
           : isWatching
-          ? t('category.tipWatching')
-          : t('category.tipNotWatching')
+          ? text.tipWatching
+          : text.tipNotWatching
       }
-      isWatching={isWatching}
+      isWatching={isWatching || within !== null}
       busy={busy}
+      locked={within !== null}
       onToggle={toggle}
     />
   )

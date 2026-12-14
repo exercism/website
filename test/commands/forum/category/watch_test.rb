@@ -17,4 +17,16 @@ class Forum::Category::WatchTest < ActiveSupport::TestCase
 
     assert_equal 1, Forum::CategoryWatch.count
   end
+
+  test "a watch on a track's list is separate from the whole category's" do
+    user = create :user
+    track = create :track
+    category = Forum::Category.find(:programming)
+
+    2.times { Forum::Category::Watch.(category, user) }
+    2.times { Forum::Category::Watch.(category, user, filter: { track_id: track.id }) }
+    2.times { Forum::Category::Watch.(category, user, filter: { general: true }) }
+
+    assert_equal [{}, { track_id: track.id }, { general: true }], Forum::CategoryWatch.order(:id).map(&:filter)
+  end
 end

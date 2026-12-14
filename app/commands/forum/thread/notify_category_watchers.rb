@@ -1,5 +1,7 @@
-# Tells the people who watch a new thread's category, or its parent if the
-# category is an area, about the thread (User::Notifications::ForumThreadNotification).
+# Tells the people who watch a list that shows a new thread about the thread
+# (User::Notifications::ForumThreadNotification). The list can be the thread's
+# category, its parent if the category is an area, or either one narrowed to
+# the thread's track, exercise or language.
 #
 # If the opening post is held for moderation, the thread is held back from
 # others, and the notifications wait with the post until it is cleared (see
@@ -11,21 +13,23 @@ class Forum::Thread::NotifyCategoryWatchers
 
   def call
     recipients.each do |user|
-      User::Notification::Create.(user, :forum_thread, thread:, watched_category_key: watched_categories[user.id].key)
+      watch = watches[user.id]
+      User::Notification::Create.(user, :forum_thread, thread:, watched_category_key: watch.category.key, watched_filter: watch.filter)
     end
   end
 
   private
   def recipients
-    Forum::Post::RetrieveNotifiableUsers.(thread.first_post, watched_categories.keys, skip_notified: false)
+    Forum::Post::RetrieveNotifiableUsers.(thread.first_post, watches.keys, skip_notified: false)
   end
 
-  # The user ids of the people who watch the thread's category or its parent,
-  # with the category they watch. The area wins if they watch both.
+  # One watch for each person, by their user id. If several of their watches
+  # match the thread, the narrowest list wins.
   memoize
-  def watched_categories
-    category = thread.category
-    watches = Forum::CategoryWatch.where(category: [category.parent, category].compact)
-    watches.sort_by { |watch| watch.category == category ? 1 : 0 }.to_h { |watch| [watch.user_id, watch.category] }
+  def watches
+    Forum::CategoryWatch.covering(
+      thread.category,
+      track_id: thread.track_id, exercise_id: thread.exercise_id, locale: thread.locale, general: thread.track_id.nil?
+    ).sort_by(&:specificity).index_by(&:user_id)
   end
 end

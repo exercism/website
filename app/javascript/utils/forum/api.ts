@@ -15,6 +15,7 @@ import type {
   QuickSearchResult,
   ThreadStatus,
   ThreadViewerState,
+  WatchedList,
 } from '@/components/forum/types'
 
 export { ForumRequestError }
@@ -331,21 +332,37 @@ export async function unwatchThread(threadId: number): Promise<WatchResult> {
   return write<WatchResult>('DELETE', `/threads/${threadId}/watch`)
 }
 
-// Both return whether the user is now watching the category.
-export async function watchCategory(categoryId: string): Promise<boolean> {
+// Both return whether the user is now watching the list.
+export async function watchCategory(list: WatchedList): Promise<boolean> {
   const { isWatching } = await write<{ isWatching: boolean }>(
     'POST',
-    `/categories/${categoryId}/watch`
+    categoryWatchPath(list)
   )
   return isWatching
 }
 
-export async function unwatchCategory(categoryId: string): Promise<boolean> {
+export async function unwatchCategory(list: WatchedList): Promise<boolean> {
   const { isWatching } = await write<{ isWatching: boolean }>(
     'DELETE',
-    `/categories/${categoryId}/watch`
+    categoryWatchPath(list)
   )
   return isWatching
+}
+
+function categoryWatchPath(list: WatchedList): string {
+  const query = new URLSearchParams()
+  if (list.track) {
+    query.set('track_slug', list.track)
+  }
+  if (list.exercise) {
+    query.set('exercise_slug', list.exercise)
+  }
+  if (list.locale) {
+    query.set('locale', list.locale)
+  }
+  const qs = query.toString()
+  const path = `/categories/${list.categoryId}/watch`
+  return qs ? `${path}?${qs}` : path
 }
 
 // The tracks that the track pickers offer. ForumTracks fetches them once for

@@ -54,6 +54,21 @@ class ForumNotificationsMailerTest < ActionMailer::TestCase
     assert_equal Forum::Category.find(:support), Forum::UnwatchToken.read(unwatch_token(html)).category
   end
 
+  test "a new thread in a watched track's list names the list, and its unwatch link stops that watch" do
+    track = create :track, title: "Ruby"
+    thread = create(:forum_thread, category: Forum::Category.find(:programming), track:)
+    create(:forum_post, thread:, number: 1)
+    create(:forum_category_watch, category: thread.category, track:)
+    Forum::Thread::Notify.(thread)
+
+    email = NotificationsMailer.with(notification: User::Notification.sole).forum_thread
+
+    html = email.html_part.body.to_s
+    assert_includes html, "because you watch “Programming › Ruby” on the forum."
+    read = Forum::UnwatchToken.read(unwatch_token(html))
+    assert_equal [thread.category, { track_id: track.id }], [read.category, read.filter]
+  end
+
   test "a mention" do
     user = create :user
     author = create :user, handle: "alice"

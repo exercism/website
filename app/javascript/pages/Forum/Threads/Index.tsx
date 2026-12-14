@@ -104,9 +104,12 @@ export default function Index({
             </h1>
             {category && (
               <CategoryWatchToggle
-                key={category.id}
+                key={[category.id, track, exercise?.slug, locale].join('/')}
                 category={category}
                 parent={parent}
+                track={track}
+                exercise={exercise?.slug ?? null}
+                locale={locale}
                 viewerState={categoryViewerState}
               />
             )}

@@ -132,4 +132,54 @@ class Forum::Thread::NotifyTest < ActiveSupport::TestCase
 
     assert notification.reload.unread?
   end
+
+  test "a watch on a filtered list only hears about the threads in that list" do
+    ruby = create :track
+    bob = create(:practice_exercise, track: ruby)
+    rust = create :track, slug: "rust"
+    building = Forum::Category.find(:building)
+    ruby_watcher = create(:forum_category_watch, category: building, track: ruby).user
+    bob_watcher = create(:forum_category_watch, category: building, track: ruby, exercise: bob).user
+    general_watcher = create(:forum_category_watch, category: building, general: true).user
+    whole_watcher = create(:forum_category_watch, category: building).user
+    create(:forum_category_watch, category: Forum::Category.find(:programming), track: ruby)
+
+    assert_equal [ruby_watcher, whole_watcher], notified(category: building, track: ruby)
+    assert_equal [ruby_watcher, bob_watcher, whole_watcher], notified(category: building, track: ruby, exercise: bob)
+    assert_equal [whole_watcher], notified(category: building, track: rust)
+    assert_equal [general_watcher, whole_watcher], notified(category: building)
+  end
+
+  test "a watch on a language's list only hears about threads in that language" do
+    category = Forum::Category.find(:support_translation)
+    german_watcher = create(:forum_category_watch, category:, locale: "de").user
+
+    assert_equal [german_watcher], notified(category:, locale: "de")
+    assert_empty notified(category:, locale: "hu")
+    assert_empty notified(category:)
+  end
+
+  test "someone whose watches all match hears once, from the narrowest one" do
+    track = create :track
+    exercise = create(:practice_exercise, track:)
+    category = Forum::Category.find(:programming)
+    user = create :user
+    create(:forum_category_watch, user:, category:, track:, exercise:)
+    create(:forum_category_watch, user:, category:)
+    create(:forum_category_watch, user:, category:, track:)
+
+    assert_equal [user], notified(category:, track:, exercise:)
+
+    notification = User::Notification.sole
+    assert_equal category, notification.watched_category
+    assert_equal({ track_id: track.id, exercise_id: exercise.id }, notification.watched_filter)
+  end
+
+  private
+  def notified(**)
+    thread = create(:forum_thread, **)
+    create(:forum_post, thread:, number: 1)
+    Forum::Thread::Notify.(thread)
+    User::Notification.all.select { |notification| notification.thread == thread }.map(&:user).sort_by(&:id)
+  end
 end

@@ -40,6 +40,9 @@ function category(
 const building = category('building', 'Building')
 const website = category('building_website', 'Website', 'building')
 
+const unfiltered = { track: null, exercise: null, locale: null }
+const wholeBuilding = { categoryId: 'building', ...unfiltered }
+
 describe('CategoryWatchToggle', () => {
   beforeEach(() => jest.clearAllMocks())
 
@@ -50,7 +53,8 @@ describe('CategoryWatchToggle', () => {
       <CategoryWatchToggle
         category={building}
         parent={null}
-        viewerState={{ isWatching: false, isWatchingParent: false }}
+        {...unfiltered}
+        viewerState={{ isWatching: false, watchingWithin: null }}
       />
     )
 
@@ -59,7 +63,7 @@ describe('CategoryWatchToggle', () => {
     fireEvent.click(toggle)
 
     await waitFor(() => expect(router.replace).toHaveBeenCalled())
-    expect(watchCategory).toHaveBeenCalledWith('building')
+    expect(watchCategory).toHaveBeenCalledWith(wholeBuilding)
   })
 
   it('calls an area an area', () => {
@@ -68,7 +72,8 @@ describe('CategoryWatchToggle', () => {
       <CategoryWatchToggle
         category={website}
         parent={building}
-        viewerState={{ isWatching: true, isWatchingParent: false }}
+        {...unfiltered}
+        viewerState={{ isWatching: true, watchingWithin: null }}
       />
     )
 
@@ -83,7 +88,8 @@ describe('CategoryWatchToggle', () => {
       <CategoryWatchToggle
         category={website}
         parent={building}
-        viewerState={{ isWatching: false, isWatchingParent: true }}
+        {...unfiltered}
+        viewerState={{ isWatching: false, watchingWithin: 'Building' }}
       />
     )
 
@@ -95,12 +101,52 @@ describe('CategoryWatchToggle', () => {
     expect(unwatchCategory).not.toHaveBeenCalled()
   })
 
+  it('watches only the filtered list', async () => {
+    ;(useViewer as jest.Mock).mockReturnValue({ handle: 'iHiD' })
+    ;(watchCategory as jest.Mock).mockResolvedValue(true)
+    render(
+      <CategoryWatchToggle
+        category={building}
+        parent={null}
+        {...unfiltered}
+        track="rust"
+        viewerState={{ isWatching: false, watchingWithin: null }}
+      />
+    )
+
+    fireEvent.click(screen.getByRole('button', { name: 'Watch this list' }))
+
+    await waitFor(() => expect(router.replace).toHaveBeenCalled())
+    expect(watchCategory).toHaveBeenCalledWith({
+      ...wholeBuilding,
+      track: 'rust',
+    })
+  })
+
+  it('locks a filtered list inside a watched one', () => {
+    ;(useViewer as jest.Mock).mockReturnValue({ handle: 'iHiD' })
+    render(
+      <CategoryWatchToggle
+        category={building}
+        parent={null}
+        {...unfiltered}
+        track="rust"
+        viewerState={{ isWatching: false, watchingWithin: 'Building' }}
+      />
+    )
+
+    const toggle = screen.getByRole('button', { name: 'Watch this list' })
+    expect(toggle).toHaveAttribute('aria-pressed', 'true')
+    expect(toggle).toHaveAttribute('aria-disabled', 'true')
+  })
+
   it('sends a signed-out visitor to sign in', () => {
     ;(useViewer as jest.Mock).mockReturnValue(null)
     render(
       <CategoryWatchToggle
         category={building}
         parent={null}
+        {...unfiltered}
         viewerState={null}
       />
     )
@@ -115,17 +161,21 @@ describe('CategoryWatchToggle', () => {
 describe('withCategoryWatchChanged', () => {
   const props = {
     category: building,
-    categoryViewerState: { isWatching: false, isWatchingParent: false },
+    ...unfiltered,
+    categoryViewerState: { isWatching: false, watchingWithin: null },
   }
 
   it('sets isWatching on the same category', () => {
-    expect(withCategoryWatchChanged(props, 'building', true)).toEqual({
+    expect(withCategoryWatchChanged(props, wholeBuilding, true)).toEqual({
       ...props,
-      categoryViewerState: { isWatching: true, isWatchingParent: false },
+      categoryViewerState: { isWatching: true, watchingWithin: null },
     })
   })
 
-  it('leaves another category alone', () => {
-    expect(withCategoryWatchChanged(props, 'off_topic', true)).toBe(props)
+  it('leaves another category, or another list in the category, alone', () => {
+    for (const other of [{ categoryId: 'off_topic' }, { track: 'rust' }]) {
+      const list = { ...wholeBuilding, ...other }
+      expect(withCategoryWatchChanged(props, list, true)).toBe(props)
+    }
   })
 })

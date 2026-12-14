@@ -348,12 +348,12 @@ class NotificationsMailer < ApplicationMailer
   # The Unwatch link opens the thread, which asks the reader to confirm. It
   # works without signing in, because its token says who and what (see
   # Forum::UnwatchToken). For a new thread, it offers to stop watching the
-  # category.
+  # category, or the part of it that they watch.
   def forum_thread
     notification = params[:notification]
-    @watched_category = notification.watched_category
+    @watched_list_name = notification.watched_list_name
     forum_mail(notification, unwatch_token: Forum::UnwatchToken.generate(notification.user, notification.thread,
-      @watched_category))
+      notification.watched_category, notification.watched_filter))
   end
 
   def forum_post

@@ -6,6 +6,12 @@ export default {
   disabledUsers: {
     heading: 'Disabled users',
     empty: 'Nobody is disabled.',
+    noMatches: 'No disabled users match your search.',
+  },
+  search: {
+    label: 'Search disabled users by handle or name',
+    placeholder: 'Search by handle or name',
+    submit: 'Search',
   },
   recentActions: {
     heading: 'Recent actions',

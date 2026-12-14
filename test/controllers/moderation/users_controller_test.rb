@@ -51,6 +51,7 @@ class Moderation::UsersControllerTest < ActionDispatch::IntegrationTest
         meta: { currentPage: 1, totalCount: 1, totalPages: 1 }
       },
       sort: { column: nil, direction: nil },
+      criteria: nil,
       links: { self: "/moderation/users", disable: "/api/v2/moderation/users" }
     )
   end
@@ -63,6 +64,16 @@ class Moderation::UsersControllerTest < ActionDispatch::IntegrationTest
 
     assert_equal %w[carl beth alan], inertia.props[:users][:results].pluck(:handle)
     assert_equal({ "column" => "handle", "direction" => "desc" }, inertia.props[:sort])
+  end
+
+  test "searches the disabled users" do
+    sign_in!(create(:user, roles: [:moderator]))
+    %w[beth alan bethany].each { |handle| create :user, handle:, name: "Someone", moderation_status: :disabled }
+
+    get moderation_users_path(criteria: "beth", sort: "handle", dir: "desc")
+
+    assert_equal %w[bethany beth], inertia.props[:users][:results].pluck(:handle)
+    assert_equal "beth", inertia.props[:criteria]
   end
 
   test "shows the 20 most recent actions with their reasons" do

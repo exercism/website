@@ -1,6 +1,6 @@
 import React, { useState } from 'react'
 import { Trans } from 'react-i18next'
-import { Link } from '@inertiajs/react'
+import { Link, router } from '@inertiajs/react'
 import { useAppTranslation } from '@/i18n/useAppTranslation'
 import { PageHead, type PageMeta } from '@/inertia/PageHead'
 import { ModerationLayout } from '@/components/moderation/ModerationLayout'
@@ -21,6 +21,9 @@ const CARD_TESTING_URL =
 type SortColumn = 'handle' | 'date'
 type Sort = { column: string | null; direction: string | null }
 
+// What the list shows, which every link to it keeps.
+type ListParams = { sort: Sort; criteria: string | null }
+
 type Props = {
   users: {
     results: DisabledUser[]
@@ -28,6 +31,7 @@ type Props = {
   }
   recentActions: ModerationAction[]
   sort: Sort
+  criteria: string | null
   links: { self: string; disable: string }
   meta: PageMeta
 }
@@ -36,6 +40,7 @@ export default function Index({
   users,
   recentActions,
   sort,
+  criteria,
   links,
   meta,
 }: Props): JSX.Element {
@@ -66,19 +71,24 @@ export default function Index({
 
       <section className="mb-32">
         <h2>{t('disabledUsers.heading')}</h2>
+        <SearchForm sort={sort} criteria={criteria} url={links.self} />
         {users.results.length === 0 ? (
-          <div className="c-admin-empty">{t('disabledUsers.empty')}</div>
+          <div className="c-admin-empty">
+            {t(criteria ? 'disabledUsers.noMatches' : 'disabledUsers.empty')}
+          </div>
         ) : (
           <>
             <DisabledUsersTable
               users={users.results}
               sort={sort}
+              criteria={criteria}
               url={links.self}
             />
             <PageLinks
               page={users.meta.currentPage}
               numPages={users.meta.totalPages}
               sort={sort}
+              criteria={criteria}
               url={links.self}
             />
           </>
@@ -176,13 +186,65 @@ function DisableUserForm({ url }: { url: string }): JSX.Element {
   )
 }
 
+function listUrl(
+  url: string,
+  { sort, criteria, page }: ListParams & { page?: number }
+): string {
+  const params = new URLSearchParams()
+  if (page) params.set('page', String(page))
+  if (sort.column) params.set('sort', sort.column)
+  if (sort.direction) params.set('dir', sort.direction)
+  if (criteria) params.set('criteria', criteria)
+
+  const query = params.toString()
+
+  return query ? `${url}?${query}` : url
+}
+
+function SearchForm({
+  sort,
+  criteria,
+  url,
+}: ListParams & { url: string }): JSX.Element {
+  const { t } = useAppTranslation('pages/Moderation/Users/Index.tsx')
+  const [value, setValue] = useState(criteria ?? '')
+
+  const handleSubmit = (event: React.FormEvent) => {
+    event.preventDefault()
+
+    router.get(
+      listUrl(url, { sort, criteria: value.trim() }),
+      {},
+      { preserveState: true, preserveScroll: true }
+    )
+  }
+
+  return (
+    <form role="search" className="c-search-bar mb-16" onSubmit={handleSubmit}>
+      <input
+        type="search"
+        className="--search"
+        value={value}
+        onChange={(event) => setValue(event.target.value)}
+        aria-label={t('search.label')}
+        placeholder={t('search.placeholder')}
+        autoComplete="off"
+        spellCheck={false}
+      />
+      <button type="submit" className="btn-default btn-m">
+        {t('search.submit')}
+      </button>
+    </form>
+  )
+}
+
 function DisabledUsersTable({
   users,
   sort,
+  criteria,
   url,
-}: {
+}: ListParams & {
   users: DisabledUser[]
-  sort: Sort
   url: string
 }): JSX.Element {
   const { t } = useAppTranslation('pages/Moderation/Users/Index.tsx')
@@ -198,6 +260,7 @@ function DisabledUsersTable({
               column="handle"
               title={t('table.handle')}
               sort={sort}
+              criteria={criteria}
               url={url}
             />
             <th>{t('table.name')}</th>
@@ -205,6 +268,7 @@ function DisabledUsersTable({
               column="date"
               title={t('table.lastAction')}
               sort={sort}
+              criteria={criteria}
               url={url}
             />
             <th></th>
@@ -258,11 +322,11 @@ function SortHeader({
   column,
   title,
   sort,
+  criteria,
   url,
-}: {
+}: ListParams & {
   column: SortColumn
   title: string
-  sort: Sort
   url: string
 }): JSX.Element {
   const state =
@@ -271,12 +335,12 @@ function SortHeader({
       : sort.direction === 'desc'
       ? 'descending'
       : 'ascending'
-  const nextDirection = state === 'ascending' ? 'desc' : 'asc'
+  const direction = state === 'ascending' ? 'desc' : 'asc'
 
   return (
     <th aria-sort={state}>
       <Link
-        href={`${url}?sort=${column}&dir=${nextDirection}`}
+        href={listUrl(url, { sort: { column, direction }, criteria })}
         className="sort"
         preserveScroll
       >
@@ -290,24 +354,19 @@ function PageLinks({
   page,
   numPages,
   sort,
+  criteria,
   url,
-}: {
+}: ListParams & {
   page: number
   numPages: number
-  sort: Sort
   url: string
 }): JSX.Element | null {
   const { t } = useAppTranslation('pages/Moderation/Users/Index.tsx')
 
   if (numPages <= 1) return null
 
-  const pageUrl = (number: number) => {
-    const params = new URLSearchParams({ page: String(number) })
-    if (sort.column) params.set('sort', sort.column)
-    if (sort.direction) params.set('dir', sort.direction)
-
-    return `${url}?${params}`
-  }
+  const pageUrl = (number: number) =>
+    listUrl(url, { sort, criteria, page: number })
 
   return (
     <nav className="c-admin-page-links" aria-label={t('pagination.label')}>

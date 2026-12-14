@@ -83,9 +83,12 @@
     }
 
     /* The list opens at least as wide as the field, and at most 360px. */
+    /* 4px under the field, with a border close to the field's own, so the
+       list reads as part of it. */
     :global(.c-single-select) > :global(.--options) {
+        margin-top: -4px;
         max-width: min(360px, 90vw);
-        border: 1px solid var(--borderColor7);
+        border: 1px solid var(--borderColor6);
         border-radius: 10px;
         box-shadow: 0 12px 32px rgba(79, 72, 160, 0.18);
     }

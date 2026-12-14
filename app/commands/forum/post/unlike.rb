@@ -9,6 +9,7 @@ class Forum::Post::Unlike
       deleted = Forum::Like.where(post:, user:).delete_all
       decrement! if deleted.positive?
     end
+    Forum::Thread::NotifyReaders.(post.thread)
     post.reload
   end
 

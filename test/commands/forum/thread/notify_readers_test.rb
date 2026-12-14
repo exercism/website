@@ -1,0 +1,90 @@
+require "test_helper"
+
+# Every write that changes what a thread's page shows tells the people who have
+# it open.
+class Forum::Thread::NotifyReadersTest < ActiveSupport::TestCase
+  include ActionCable::TestHelper
+
+  setup do
+    create :user, :system
+    @thread = create :forum_thread
+    @opening = create :forum_post, thread: @thread, user: @thread.user
+    @reply = create :forum_post, thread: @thread
+    @moderator = create :user, roles: [:moderator]
+  end
+
+  test "says only that something changed" do
+    assert_broadcast_on(stream(@thread), { __inertia: { event: "refresh" } }) do
+      Forum::Thread::NotifyReaders.(@thread)
+    end
+  end
+
+  test "waits until the transaction commits" do
+    ActiveRecord::Base.transaction do
+      Forum::Thread::NotifyReaders.(@thread)
+
+      assert_no_broadcasts stream(@thread)
+    end
+
+    assert_broadcasts stream(@thread), 1
+  end
+
+  test "a new reply" do
+    assert_notifies { Forum::Post::Create.(@thread, create(:user), "Hello") }
+  end
+
+  test "an edit" do
+    assert_notifies { Forum::Post::Update.(@reply, @reply.user, "Something else") }
+  end
+
+  test "deleting a reply, an opening post and a thread" do
+    assert_notifies { Forum::Post::Delete.(create(:forum_post, thread: @thread)) }
+    assert_notifies { Forum::Post::Delete.(@opening) }
+    assert_notifies { Forum::Thread::Delete.(@thread) }
+  end
+
+  test "liking and unliking" do
+    assert_notifies { Forum::Post::Like.(@reply, @moderator) }
+    assert_notifies { Forum::Post::Unlike.(@reply, @moderator) }
+  end
+
+  test "marking and unmarking the resolution" do
+    assert_notifies { Forum::Thread::MarkResolution.(@thread, @reply, @moderator) }
+    assert_notifies { Forum::Thread::UnmarkResolution.(@thread) }
+  end
+
+  test "a moderator changing the thread" do
+    assert_notifies { Forum::Thread::Update.(@thread, locked: true) }
+  end
+
+  test "moving posts, in both threads" do
+    other = create(:forum_post).thread
+
+    assert_notifies(@thread, other) { Forum::Thread::MovePosts.([@reply.id], @thread, other) }
+  end
+
+  test "flagging and approving a post" do
+    assert_notifies { Moderation::UpdateContentStatus.(@reply, :flagged) }
+    assert_notifies { Moderation::UpdateContentStatus.(@reply, :approved, actor: @moderator) }
+  end
+
+  test "an author going into purgatory and being disabled" do
+    assert_notifies do
+      perform_enqueued_jobs { Moderation::UpdateUserStatus.(@reply.user, :purgatory, User.system_user) }
+    end
+    assert_notifies do
+      perform_enqueued_jobs { Moderation::UpdateUserStatus.(@reply.user, :disabled, @moderator) }
+    end
+  end
+
+  private
+  def assert_notifies(*threads, &block)
+    threads = [@thread] if threads.empty?
+    before = threads.map { |thread| broadcasts(stream(thread)).size }
+    yield
+
+    threads.zip(before) { |thread, count| assert_operator broadcasts(stream(thread)).size, :>, count }
+  end
+
+  def stream(thread) = "inertia:#{thread.to_gid_param}"
+end

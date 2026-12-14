@@ -559,6 +559,9 @@ importers:
       '@hotwired/turbo-rails':
         specifier: 7.3.0
         version: 7.3.0
+      '@inertiajs/core':
+        specifier: ^3.11.0
+        version: 3.11.0
       '@inertiajs/react':
         specifier: ^3.11.0
         version: 3.11.0(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)

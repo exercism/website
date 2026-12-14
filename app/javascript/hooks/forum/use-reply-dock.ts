@@ -32,6 +32,9 @@ interface ReplyDockStore {
   // What to do once the user agrees to lose those changes. ReplyDock asks
   // while it is set.
   pendingDiscard: (() => void) | null
+  // A thread that was deleted while its page was open. Its replies can't be
+  // posted, but what was written stays in the dock to copy.
+  goneThreadId: number | null
   close: () => void
 }
 
@@ -46,6 +49,7 @@ export const useReplyDock = create<ReplyDockStore>()((set) => ({
   quote: null,
   hasUnsavedEdit: false,
   pendingDiscard: null,
+  goneThreadId: null,
   close: () =>
     set({
       target: null,

@@ -73,4 +73,41 @@
             }
         }
     }
+    /* The filter box stays put while the options below it scroll. */
+    & > .--options.--filterable {
+        @apply flex flex-col;
+        overflow: hidden;
+        /* It shows seven options before it scrolls: seven 36px rows, the
+           40px box and its 8px margin, the 8px padding above and below, and
+           the 1px border. It always drops down (SingleSelect), so the box
+           stays put when fewer options make it shorter. */
+        max-height: min(50vh, calc(7 * 36px + 40px + 8px + 16px + 2px));
+
+        & > ul {
+            @apply overflow-y-auto;
+        }
+
+        & > .--filter {
+            @apply relative flex-shrink-0 mb-8;
+
+            & .c-icon {
+                @apply absolute start-12 w-[16px] h-[16px];
+                top: 50%;
+                transform: translateY(-50%);
+                filter: var(--textColor6-filter);
+                pointer-events: none;
+            }
+
+            & input {
+                @apply w-100 ps-36 pe-12;
+                height: 40px;
+                /* Safari on a phone zooms in on a field with smaller text. */
+                font-size: 16px;
+            }
+        }
+
+        & > .--no-matches:not(:empty) {
+            @apply py-8 px-12 text-14 text-textColor6;
+        }
+    }
 }

@@ -366,6 +366,21 @@ describe('Composer reply heading', () => {
     expect(screen.getByLabelText('Content')).toHaveValue('@maria ')
   })
 
+  it('adds a quote at the end while the editor is loading', () => {
+    render(
+      <Composer
+        target={{ kind: 'reply', thread }}
+        draft={{ contentMarkdown: 'One' }}
+        quote={{ id: 1, markdown: '@kenji wrote:\n> Hi\n\n', handle: 'kenji' }}
+        onClose={jest.fn()}
+      />
+    )
+
+    expect(screen.getByLabelText('Content')).toHaveValue(
+      'One\n\n@kenji wrote:\n> Hi\n\n'
+    )
+  })
+
   it('keeps the button disabled after the reply is posted', async () => {
     ;(createPost as jest.Mock).mockResolvedValue({ post: { id: 9 } })
     render(

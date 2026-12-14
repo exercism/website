@@ -6,7 +6,10 @@ import React, {
   type ReactNode,
 } from 'react'
 import { useAppTranslation } from '@/i18n/useAppTranslation'
-import type { MarkdownEditorProps } from './CodeMirrorEditor'
+import type {
+  MarkdownEditorHandle,
+  MarkdownEditorProps,
+} from './CodeMirrorEditor'
 import { EditorBox } from './EditorBox'
 import { EditorToolbar } from './EditorToolbar'
 import box from './EditorBox.module.css'
@@ -14,7 +17,7 @@ import box from './EditorBox.module.css'
 import editor from './CodeMirrorEditor.module.css'
 import styles from './MarkdownEditor.module.css'
 
-export type { MarkdownEditorProps }
+export type { MarkdownEditorHandle, MarkdownEditorProps }
 
 /**
  * The composer's editor. CodeMirror is large and only a composer needs it, so

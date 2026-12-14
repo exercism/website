@@ -46,6 +46,45 @@ class Moderation::RetrieveDisabledUsersTest < ActiveSupport::TestCase
     assert_equal [b, a], Moderation::RetrieveDisabledUsers.(sort: "handle", dir: "desc")
   end
 
+  test "searches handles and names, ignoring case" do
+    by_handle = create :user, handle: "spam-king", name: "Alan", moderation_status: :disabled
+    by_name = create :user, handle: "beth", name: "Queen of Spam", moderation_status: :disabled
+    create :user, handle: "carl", name: "Carl", moderation_status: :disabled
+    create :user, handle: "spam-free", name: "Dora"
+
+    assert_equal [by_name, by_handle], Moderation::RetrieveDisabledUsers.(criteria: "SPAM", sort: "handle")
+  end
+
+  test "searches for every word, in the handle or the name" do
+    user = create :user, handle: "alan-99", name: "Alan Jones", moderation_status: :disabled
+    create :user, handle: "alan-12", name: "Alan Smith", moderation_status: :disabled
+
+    assert_equal [user], Moderation::RetrieveDisabledUsers.(criteria: " jones  99 ")
+  end
+
+  test "searches for wildcard characters as they are typed" do
+    user = create :user, name: "a_b", moderation_status: :disabled
+    create :user, name: "a-b", moderation_status: :disabled
+
+    assert_equal [user], Moderation::RetrieveDisabledUsers.(criteria: "a_b")
+    assert_empty Moderation::RetrieveDisabledUsers.(criteria: "%")
+  end
+
+  test "lists everyone for a blank search" do
+    user = create :user, moderation_status: :disabled
+
+    assert_equal [user], Moderation::RetrieveDisabledUsers.(criteria: " ")
+  end
+
+  test "paginates a search" do
+    3.times { |i| create :user, handle: "spam-#{i}", moderation_status: :disabled }
+    create :user, handle: "other", name: "Other", moderation_status: :disabled
+
+    users = Moderation::RetrieveDisabledUsers.(criteria: "spam", sort: "handle", page: 2, per: 2)
+    assert_equal %w[spam-2], users.map(&:handle)
+    assert_equal 3, users.total_count
+  end
+
   test "paginates" do
     create_list :user, 3, moderation_status: :disabled
 

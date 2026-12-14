@@ -102,36 +102,12 @@ class LaunchFlagsTest < ActionDispatch::IntegrationTest
     assert_response :not_found
   end
 
-  test "while the forum is closed, links go to the old forum" do
-    close_forum!
-    thread = create :forum_thread
-
-    get community_path
-    assert_includes response.body, %(href="https://forum.exercism.org")
-    assert_includes response.body, %(href="https://forum.exercism.org/t/#{thread.slug}/#{thread.id}")
-    assert_includes response.body, %(href="https://forum.exercism.org/c/exercism/4")
-    refute_includes response.body, "/forum\""
-  end
-
   test "once the forum opens, links go to it" do
     get community_path
 
     assert_includes response.body, %(href="http://test.exercism.org/forum")
     assert_includes response.body, %(href="/forum/building-exercism")
-    refute_includes response.body, %(href="https://forum.exercism.org")
-    refute_includes response.body, %(href="https://forum.exercism.org/c/exercism/4")
-  end
-
-  test "while the forum is closed, the header sends everyone but admins to the old forum" do
-    close_forum!
-    sign_in!
-
-    get tracks_path
-    assert_includes response.body, %(href="https://forum.exercism.org")
-
-    sign_in!(create(:user, :admin))
-    get tracks_path
-    refute_includes response.body, %(href="https://forum.exercism.org")
+    refute_includes response.body, "forum.exercism.org"
   end
 
   test "while messages are closed, the user menu leaves them out for everyone but admins" do

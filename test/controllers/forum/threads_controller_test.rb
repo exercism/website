@@ -286,6 +286,15 @@ class Forum::ThreadsControllerTest < ActionDispatch::IntegrationTest
     assert category_watch.reload
   end
 
+  test "an unwatch link from a filtered watch's email names the list" do
+    thread = create :forum_thread, category: Forum::Category.find(:programming)
+    token = Forum::UnwatchToken.generate(create(:user), thread, thread.category, { track_id: create(:track, title: "Ruby").id })
+
+    get forum_thread_path(thread.slug, thread, unwatch: token)
+
+    assert_equal({ "id" => "programming", "name" => "Programming › Ruby" }, inertia.props[:unwatch][:category])
+  end
+
   test "a bad unwatch token, or one for another thread, is not valid" do
     watch = create :forum_thread_watch
     thread = watch.thread
@@ -725,7 +734,25 @@ class Forum::ThreadsControllerTest < ActionDispatch::IntegrationTest
 
     get "/forum/off-topic"
 
-    assert_equal({ "isWatching" => true, "isWatchingParent" => false }, inertia.props[:categoryViewerState])
+    assert_equal({ "isWatching" => true, "watchingWithin" => nil }, inertia.props[:categoryViewerState])
+  end
+
+  test "a filtered list says whether the user watches exactly that list, or a wider one" do
+    track = create :track, title: "Ruby"
+    user = create :user
+    create(:forum_category_watch, user:, category: Forum::Category.find(:programming), track:)
+    create :practice_exercise, track:, slug: "bob"
+    sign_in!(user)
+
+    {
+      "/forum/programming" => [false, nil],
+      "/forum/programming/ruby" => [true, nil],
+      "/forum/programming/ruby/bob" => [false, "Programming › Ruby"],
+      "/forum/programming/general" => [false, nil]
+    }.each do |path, (is_watching, watching_within)|
+      get path
+      assert_equal({ "isWatching" => is_watching, "watchingWithin" => watching_within }, inertia.props[:categoryViewerState])
+    end
   end
 
   test "the list of all threads has no category viewer state" do

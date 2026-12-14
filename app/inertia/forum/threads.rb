@@ -34,7 +34,7 @@ class Inertia::Forum::Threads < Inertia::Forum::Page
       counts: live(*streams) { category_counts },
       tabCounts: live(*streams) { tab_counts },
       category: computed { category && ::Forum::SerializeCategory.(category) },
-      category_viewer_state: computed { ::Forum::SerializeCategoryViewerState.(category, user) },
+      category_viewer_state: computed { category_viewer_state },
       categories: computed { visible_categories },
       track: track.is_a?(Track) ? track.slug : track&.to_s,
       # The track picker fetches the list itself, so the page sends only the
@@ -88,6 +88,12 @@ class Inertia::Forum::Threads < Inertia::Forum::Page
   def threads
     ::Forum::Thread::Retrieve.(
       category:, track:, exercise:, locale:, order:, page:, user:, mine:, status:, filter:
+    )
+  end
+
+  def category_viewer_state
+    ::Forum::SerializeCategoryViewerState.(
+      category, user, filter: ::Forum::CategoryWatch.filter_for(track:, exercise:, locale:)
     )
   end
 

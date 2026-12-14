@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.2].define(version: 2026_12_12_202128) do
+ActiveRecord::Schema[7.2].define(version: 2026_12_14_120324) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "citext"
   enable_extension "plpgsql"
@@ -592,8 +592,12 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_12_202128) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.string "category", null: false
+    t.bigint "track_id"
+    t.bigint "exercise_id"
+    t.string "locale"
+    t.boolean "general", default: false, null: false
     t.index ["category"], name: "index_forum_category_watches_on_category"
-    t.index ["user_id", "category"], name: "index_forum_category_watches_on_user_id_and_category", unique: true
+    t.index ["user_id", "category", "track_id", "exercise_id", "locale", "general"], name: "index_forum_category_watches_on_user_id_and_list", unique: true, nulls_not_distinct: true
     t.index ["user_id"], name: "index_forum_category_watches_on_user_id"
   end
 
@@ -2168,6 +2172,8 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_12_202128) do
   add_foreign_key "exercise_taught_concepts", "exercises"
   add_foreign_key "exercise_taught_concepts", "track_concepts"
   add_foreign_key "exercises", "tracks"
+  add_foreign_key "forum_category_watches", "exercises"
+  add_foreign_key "forum_category_watches", "tracks"
   add_foreign_key "forum_category_watches", "users"
   add_foreign_key "forum_drafts", "users"
   add_foreign_key "forum_likes", "forum_posts", column: "post_id"

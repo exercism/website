@@ -43,7 +43,8 @@ class Forum::DiscourseImport::ImportCategoryUsers
     watches = watches.uniq { |watch| watch.values_at(:user_id, :category) }
     return if watches.empty?
 
-    stats[:category_watches_imported] += Forum::CategoryWatch.insert_all(watches, unique_by: %i[user_id category]).length
+    stats[:category_watches_imported] += Forum::CategoryWatch.insert_all(watches,
+      unique_by: :index_forum_category_watches_on_user_id_and_list).length
   end
 
   def watch_row(row)

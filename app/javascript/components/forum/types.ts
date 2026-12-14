@@ -332,12 +332,22 @@ export interface ThreadCounts {
   categories: { id: string; count: number }[]
 }
 
-// Whether the signed-in user watches the category being listed. Watching a
-// top-level category covers its areas, so an area also says whether the user
-// watches its parent.
+// Whether the signed-in user watches the list being shown, which is a category
+// or the part of it about a track, an exercise or a language. watchingWithin
+// names a wider list they watch, which includes this one.
 export interface CategoryViewerState {
   isWatching: boolean
-  isWatchingParent: boolean
+  watchingWithin: string | null
+}
+
+// What a category watch covers. With no track or locale, it is the whole
+// category.
+export interface WatchedList {
+  categoryId: string
+  // A track's slug, or "general" for threads about no track.
+  track: string | null
+  exercise: string | null
+  locale: string | null
 }
 
 export interface ThreadsIndexProps extends ForumPageProps {
@@ -405,7 +415,8 @@ export interface PostsNewProps extends ForumPageProps {
 }
 
 // The category is set if the email was about a new thread in a category the
-// person watches. isViewer says whether the signed-in user is the person the email
+// person watches. If they watch only part of it, the name says which part, such
+// as "Programming › Ruby". isViewer says whether the signed-in user is the person the email
 // went to.
 export type ThreadUnwatch =
   | { isValid: false }

@@ -294,7 +294,8 @@ The seed marks every thread as read by you, apart from three.
     Open `/forum/t/check-thread-you-watch/900018`.
     The eye button after the title is on and the watching number counts you.
     It is in `/forum?mine=watching`.
-    Turn it off and on, and the number follows, and stays right after a reload.
+    Turn it off and on.
+    The number follows, toasts say "No longer watching" and "Watching thread", and the number stays right after a reload.
 
 23. **Thread you muted.**
     State: `bin/forum-check-state <you> member`.
@@ -307,7 +308,7 @@ The seed marks every thread as read by you, apart from three.
     State: `bin/forum-check-state <you> member`.
     Open `/forum/support`.
     The eye button after the title is on.
-    Choose Account from the area dropdown (`/forum/support/account`): its button is on and locked, with the tooltip "You're watching every area of Bugs, problems and questions".
+    Choose Account from the area dropdown (`/forum/support/account`): its button is on and locked, with the tooltip "You're watching all of “Bugs, problems and questions”".
     On `/forum` there is no button.
 
 25. **Filter counts.**

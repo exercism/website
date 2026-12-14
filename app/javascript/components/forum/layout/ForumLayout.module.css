@@ -101,9 +101,3 @@
         var(--backgroundColorA)
     );
 }
-
-/* In the middle of the screen, where it is seen. Repeated to win over the
-   library's own top. */
-.toaster.toaster {
-    top: calc(50% - 28px) !important;
-}

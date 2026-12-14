@@ -25,7 +25,7 @@ en:
 
     email_on_automated_feedback_added_notification: "Email me when automated feedback is added to my solution"
 
-    email_on_forum_thread_notification: "Email me about new threads in forum categories I watch"
+    email_on_forum_thread_notification: "Email me about new threads in the parts of the forum I watch"
     email_on_forum_post_notification: "Email me about new posts in forum threads I watch"
     email_on_forum_mention_notification: "Email me when someone mentions me on the forum"
 

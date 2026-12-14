@@ -164,9 +164,6 @@ function useCloseReplyDock(threadId: number, canReply: boolean) {
   }, [threadId, canReply])
 }
 
-// Someone deleted the thread while it was open, or the viewer can't see it any
-// more, so this goes to its category, as it does for whoever deleted it. The
-// dock stays open with whatever the viewer was writing.
 // Whether the thread was deleted, or hidden from the reader, while the page
 // was open. The page stays, so a reply being written can still be copied, and
 // the dock can't post it.

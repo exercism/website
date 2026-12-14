@@ -15,7 +15,7 @@ module Flows
         end
       end
 
-      test "a thread deleted while it is open goes to its category" do
+      test "a thread deleted while it is open stays on the page, and a dialog says so" do
         use_capybara_host do
           thread = visit_thread
 
@@ -23,8 +23,12 @@ module Flows
           # the browser logs.
           expecting_errors do
             ::Forum::Thread::Delete.(thread)
-            assert_text "This thread is no longer available"
-            assert_current_path "/forum/off-topic"
+            assert_text "This thread has been deleted"
+            assert_current_path forum_thread_path(thread.slug, thread)
+
+            click_on "Close"
+            assert_no_text "This thread has been deleted"
+            assert_text "The opening post"
           end
         end
       end

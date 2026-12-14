@@ -92,6 +92,36 @@ describe('pasting a large block of text', () => {
     expect(latest).toBe(`Intro${CODE}`)
   })
 
+  it('focuses the "Code block" button when it opens', () => {
+    render(<Editor />)
+    paste(CODE)
+    expect(
+      within(screen.getByRole('dialog')).getByRole('button', {
+        name: 'Code block',
+      })
+    ).toHaveFocus()
+  })
+
+  it('pastes nothing if the author clicks outside it', () => {
+    render(<Editor />)
+    paste(CODE)
+    // The overlay has no role or label to find it by.
+    // eslint-disable-next-line testing-library/no-node-access
+    const overlay = screen.getByRole('dialog').parentElement as HTMLElement
+    fireEvent.mouseDown(overlay)
+    fireEvent.mouseUp(overlay)
+    fireEvent.click(overlay)
+    expect(screen.queryByText('Paste this as code?')).not.toBeInTheDocument()
+    expect(latest).toBe('Intro')
+  })
+
+  it('pastes straight in, with no question, inside a code block', () => {
+    render(<Editor initial={'```\nputs 1'} />)
+    paste(CODE)
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    expect(latest).toContain(CODE)
+  })
+
   it("doesn't ask about a short paste", () => {
     render(<Editor />)
     paste('one\ntwo')

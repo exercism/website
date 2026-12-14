@@ -1,17 +1,14 @@
 import React from 'react'
 import { usePanel } from '@/hooks/use-panel'
 import { openShortcutsList } from '@/hooks/forum/use-forum-shortcuts'
-import { useViewer } from '@/hooks/forum/use-viewer'
-import { threadListPath } from '@/utils/forum/urls'
 import { useAppTranslation } from '@/i18n/useAppTranslation'
 import { KebabIcon, KeyboardIcon } from '../icons'
 import styles from './ForumMenu.module.css'
 
-// The forum's "more" menu, beside Start new thread: the reader's own lists
-// and the keyboard shortcuts.
+// The forum's "more" menu, beside Start new thread. For now it has the
+// keyboard shortcuts.
 export function ForumMenu(): JSX.Element {
   const { t } = useAppTranslation('components/forum/layout/ForumMenu.tsx')
-  const viewer = useViewer()
   const { open, setOpen, buttonAttributes, panelAttributes } = usePanel({
     placement: 'bottom-end',
     offset: 4,
@@ -37,12 +34,6 @@ export function ForumMenu(): JSX.Element {
           role="menu"
           onKeyDown={(event) => event.key === 'Escape' && setOpen(false)}
         >
-          {viewer && (
-            <a role="menuitem" href={threadListPath({ mine: ['watching'] })}>
-              {t('watchingThreads')}
-            </a>
-          )}
-          {viewer && <hr />}
           <button
             type="button"
             role="menuitem"

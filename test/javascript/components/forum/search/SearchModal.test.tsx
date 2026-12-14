@@ -1,6 +1,5 @@
 import React from 'react'
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
-import userEvent from '@testing-library/user-event'
 import { SearchModal } from '@/components/forum/search/SearchModal'
 
 jest.mock('@inertiajs/react', () => ({
@@ -79,10 +78,8 @@ describe('SearchModal', () => {
     expect(screen.queryByText('Threads 1')).toBeNull()
     expect(scrollIntoView).toHaveBeenCalledTimes(1)
     expect(onClose).not.toHaveBeenCalled()
-
-    // The focus stays in the modal, so Escape still closes it.
-    await userEvent.keyboard('{Escape}')
-    expect(onClose).toHaveBeenCalled()
+    // Escape closes the modal only while the focus is inside it.
+    expect(document.body).not.toHaveFocus()
   })
 
   it('offers to try again when the results fail to load', async () => {

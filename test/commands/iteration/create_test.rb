@@ -318,7 +318,7 @@ class Iteration::CreateTest < ActiveSupport::TestCase
     submission = create(:submission, solution:)
     create(:submission_file, submission:)
 
-    stub_request(:post, Exercism.config.snippet_generator_url)
+    stub_rosetta!(snippet: {})
     stub_request(:post, Exercism.config.lines_of_code_counter_url).
       to_return(status: 200, body: "{\"counts\":{\"code\":77,\"blanks\":9,\"comments\":0},\"files\":[\"Anagram.fs\"]}", headers: {})
 
@@ -334,7 +334,7 @@ class Iteration::CreateTest < ActiveSupport::TestCase
     submission = create(:submission, solution:)
     create(:submission_file, submission:)
 
-    stub_request(:post, Exercism.config.snippet_generator_url)
+    stub_rosetta!(snippet: {})
     stub_request(:post, Exercism.config.lines_of_code_counter_url).
       to_return(status: 200, body: "{\"counts\":{\"code\":77,\"blanks\":9,\"comments\":0},\"files\":[\"Anagram.fs\"]}", headers: {})
 
@@ -351,7 +351,7 @@ class Iteration::CreateTest < ActiveSupport::TestCase
     submission = create(:submission, solution:)
     create(:submission_file, submission:)
 
-    stub_request(:post, Exercism.config.snippet_generator_url)
+    stub_rosetta!(snippet: {})
     stub_request(:post, Exercism.config.lines_of_code_counter_url).
       to_return(status: 200, body: "{\"counts\":{\"code\":77,\"blanks\":9,\"comments\":0},\"files\":[\"Anagram.fs\"]}", headers: {})
 
@@ -370,7 +370,7 @@ class Iteration::CreateTest < ActiveSupport::TestCase
     submission = create(:submission, solution:)
     create(:submission_file, submission:)
 
-    stub_request(:post, Exercism.config.snippet_generator_url)
+    stub_rosetta!(snippet: {})
     stub_request(:post, Exercism.config.lines_of_code_counter_url).
       to_return(status: 200, body: "{\"counts\":{\"code\":13,\"blanks\":9,\"comments\":0},\"files\":[\"Anagram.fs\"]}", headers: {})
 

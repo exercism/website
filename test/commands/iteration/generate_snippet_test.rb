@@ -2,17 +2,11 @@ require "test_helper"
 
 class Iteration::GenerateSnippetTest < ActiveJob::TestCase
   setup do
-    code = "Some source code"
     @snippet = "Some generated snippet"
-
-    stub_request(:post, Exercism.config.snippet_generator_url).
-      with(
-        body: "{\"language\":\"ruby\",\"source_code\":\"#{code}\"}"
-      ).
-      to_return(status: 200, body: @snippet, headers: {})
+    stub_rosetta!(snippet: { snippet: @snippet, version: 2 })
 
     @submission = create :submission
-    create :submission_file, submission: @submission, content: code
+    create :submission_file, submission: @submission, content: "Some source code"
   end
 
   test "snippet is updated for iteration and solution" do
@@ -21,6 +15,7 @@ class Iteration::GenerateSnippetTest < ActiveJob::TestCase
     Iteration::GenerateSnippet.(iteration)
 
     assert_equal @snippet, iteration.reload.snippet
+    assert_equal 2, iteration.snippet_version
     assert_equal @snippet, iteration.solution.reload.snippet
   end
 
@@ -120,67 +115,64 @@ class Iteration::GenerateSnippetTest < ActiveJob::TestCase
     end
   end
 
-  test "handle long snippets" do
-    code = "Some source code"
-    snippet = "Some generated snippet#{"x" * 1500}"
-
-    stub_request(:post, Exercism.config.snippet_generator_url).
-      with(
-        body: "{\"language\":\"ruby\",\"source_code\":\"#{code}\"}"
-      ).
-      to_return(status: 200, body: snippet, headers: {})
-
+  test "stores Rosetta's longest snippet in full" do
+    snippet = Array.new(15) { "é" * 200 }.join("\n")
+    stub_rosetta!(snippet: { snippet:, version: 2 })
     iteration = create :iteration, submission: @submission
 
     Iteration::GenerateSnippet.(iteration)
-    snippet = iteration.reload.snippet
-    assert snippet.ends_with?("\n\n...")
-    assert_equal 1405, snippet.length
+
+    assert_equal snippet, iteration.reload.snippet
+    assert_equal snippet, iteration.solution.reload.snippet
   end
 
-  test "sends the exercise's main solution file when there are several files" do
-    Git::Exercise.any_instance.stubs(solution_filepaths: ["foobar.cpp", "foobar.h"])
-    create :submission_file, submission: @submission, filename: "foobar.h", content: "header"
-    create :submission_file, submission: @submission, filename: "foobar.cpp", content: "implementation"
+  test "stores the snippet of a file that doesn't parse" do
+    stub_rosetta!(snippet: { snippet: @snippet, version: 2, error: { type: "parse_error" } })
     iteration = create :iteration, submission: @submission
-
-    stub_request(:post, Exercism.config.snippet_generator_url).
-      with(body: "{\"language\":\"ruby\",\"source_code\":\"implementation\"}").
-      to_return(status: 200, body: "main snippet", headers: {})
 
     Iteration::GenerateSnippet.(iteration)
 
-    assert_equal "main snippet", iteration.reload.snippet
+    assert_equal @snippet, iteration.reload.snippet
+    assert_equal 2, iteration.snippet_version
   end
 
-  test "matches the main solution file when its filename starts with ./" do
-    Git::Exercise.any_instance.stubs(solution_filepaths: ["src/lib.rs"])
-    create :submission_file, submission: @submission, filename: "src/helper.rs", content: "helper"
-    create :submission_file, submission: @submission, filename: "./src/lib.rs", content: "library"
-    iteration = create :iteration, submission: @submission
-
-    stub_request(:post, Exercism.config.snippet_generator_url).
-      with(body: "{\"language\":\"ruby\",\"source_code\":\"library\"}").
-      to_return(status: 200, body: "lib snippet", headers: {})
+  test "keeps the stored snippet if Rosetta returns no snippet" do
+    stub_rosetta!(snippet: { version: 2, error: { type: "internal_error" } })
+    iteration = create :iteration, submission: @submission, snippet: "old snippet", snippet_version: 1
+    iteration.solution.update!(snippet: "old snippet")
 
     Iteration::GenerateSnippet.(iteration)
 
-    assert_equal "lib snippet", iteration.reload.snippet
+    assert_equal "old snippet", iteration.reload.snippet
+    assert_equal 1, iteration.snippet_version
+    assert_equal "old snippet", iteration.solution.reload.snippet
   end
 
-  test "sends only the first 20,000 characters of a long file" do
+  test "sends every whole file and the exercise's config" do
     long_code = "é" * 25_000
     submission = create :submission
-    create :submission_file, submission: submission, content: long_code
-    iteration = create :iteration, submission: submission
-
-    stub = stub_request(:post, Exercism.config.snippet_generator_url).
-      with { |request| JSON.parse(request.body)["source_code"] == "é" * 20_000 }.
-      to_return(status: 200, body: "truncated snippet", headers: {})
+    create :submission_file, submission:, filename: "bob.rb", content: long_code
+    create :submission_file, submission:, filename: "./src/helper.rb", content: "helper"
+    iteration = create(:iteration, submission:)
 
     Iteration::GenerateSnippet.(iteration)
 
-    assert_requested stub
-    assert_equal "truncated snippet", iteration.reload.snippet
+    assert_requested(:post, Exercism.config.rosetta_url) do |request|
+      body = JSON.parse(request.body)
+      config = JSON.parse(body["exercise_files"][".meta/config.json"])
+
+      assert_equal ["snippet"], body["outputs"]
+      assert_equal({ "bob.rb" => long_code, "src/helper.rb" => "helper" }, body["solution_files"])
+      assert_equal submission.exercise_repo.solution_filepaths, config["files"]["solution"]
+    end
+  end
+
+  test "doesn't call Rosetta for an iteration with no files" do
+    iteration = create :iteration, submission: create(:submission)
+
+    Iteration::GenerateSnippet.(iteration)
+
+    assert_not_requested :post, Exercism.config.rosetta_url
+    assert_nil iteration.reload.snippet
   end
 end

@@ -6,9 +6,6 @@ class Iteration::GenerateSnippet
   initialize_with :iteration, retries_count: 0
 
   MAX_RETRIES = 3
-  # The extractor Lambda times out after 3 seconds, which very large files can
-  # hit. The snippet only uses the first lines, so we send just the start.
-  MAX_SOURCE_CODE_CHARACTERS = 20_000
   SnippetGeneratorTemporarilyUnavailable = Class.new(StandardError)
 
   def call
@@ -18,22 +15,10 @@ class Iteration::GenerateSnippet
     # in Iteration::Create but if we see missing snippets,
     # that's probably worth investigating
     return unless iteration
+    return if solution_files.empty?
+    return unless output["snippet"]
 
-    file = main_file
-    return unless file
-
-    snippet = RestClient.post(
-      Exercism.config.snippet_generator_url,
-      {
-        language: iteration.track.slug,
-        source_code: file.content[0, MAX_SOURCE_CODE_CHARACTERS]
-      }.to_json,
-      { content_type: :json, accept: :json }
-    ).body
-
-    snippet = "#{snippet[0, 1400]}\n\n..." if snippet.length > 1400
-
-    iteration.update_column(:snippet, snippet)
+    iteration.update_columns(snippet: output["snippet"], snippet_version: output["version"])
     Solution::UpdateSnippet.(iteration.solution)
   rescue JSON::GeneratorError => e
     # Silently drop things where we can't parse characters in the resulting JSON.
@@ -49,18 +34,15 @@ class Iteration::GenerateSnippet
   end
 
   private
-  # The first submitted file named in the exercise's solution files, in the
-  # order of that list (tracks list the implementation before any header).
-  # Falls back to the first file saved.
-  def main_file
-    files = iteration.submission.files.to_a
-    solution_filepaths = iteration.submission.exercise_repo.solution_filepaths
+  delegate :submission, to: :iteration
 
-    solution_filepaths.each do |path|
-      file = files.find { |f| f.filename.delete_prefix("./") == path }
-      return file if file
-    end
+  memoize
+  def output = Rosetta::GenerateOutput.(submission, "snippet", solution_files, exercise_files)
 
-    files.first
-  end
+  # Some filenames start with "./", but the paths in the exercise's config never do.
+  memoize
+  def solution_files = submission.files.to_h { |file| [file.filename.delete_prefix("./"), file.content] }
+
+  # Rosetta finds the solution's main file from the exercise's config.
+  def exercise_files = { ".meta/config.json" => submission.exercise_repo.config.to_json }
 end

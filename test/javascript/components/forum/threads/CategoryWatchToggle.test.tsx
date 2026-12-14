@@ -1,6 +1,7 @@
 import React from 'react'
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { router } from '@inertiajs/react'
+import toast from 'react-hot-toast'
 import { CategoryWatchToggle } from '@/components/forum/threads/CategoryWatchToggle'
 import type { ForumCategory } from '@/components/forum/types'
 import { withCategoryWatchChanged } from '@/hooks/forum/use-watch-category'
@@ -14,6 +15,7 @@ jest.mock('@/utils/forum/api', () => ({
   watchCategory: jest.fn(),
   unwatchCategory: jest.fn(),
 }))
+jest.mock('@/utils/forum/report-error', () => ({ reportError: jest.fn() }))
 jest.mock('@/utils/forum/sign-in', () => ({ goToSignIn: jest.fn() }))
 jest.mock('react-hot-toast', () => ({ error: jest.fn(), success: jest.fn() }))
 
@@ -64,6 +66,7 @@ describe('CategoryWatchToggle', () => {
 
     await waitFor(() => expect(router.replace).toHaveBeenCalled())
     expect(watchCategory).toHaveBeenCalledWith(wholeBuilding)
+    expect(toast.success).toHaveBeenCalledWith('Watching “Building”')
   })
 
   it.each([
@@ -92,23 +95,49 @@ describe('CategoryWatchToggle', () => {
     }
   )
 
-  it('says the result of a click beside the button', () => {
+  it('says in a toast that it stopped, once that is saved', async () => {
     ;(useViewer as jest.Mock).mockReturnValue({ handle: 'iHiD' })
-    const toggle = (isWatching: boolean) => (
+    ;(unwatchCategory as jest.Mock).mockResolvedValue(false)
+    render(
       <CategoryWatchToggle
         name="Building"
         category={building}
         {...unfiltered}
-        viewerState={{ isWatching, watchingWithin: null }}
+        viewerState={{ isWatching: true, watchingWithin: null }}
       />
     )
-    const { rerender } = render(toggle(false))
 
-    rerender(toggle(true))
-    expect(screen.getByRole('status')).toHaveTextContent(/^Watching$/)
+    fireEvent.click(screen.getByRole('button'))
+    expect(toast.success).not.toHaveBeenCalled()
 
-    rerender(toggle(false))
-    expect(screen.getByRole('status')).toHaveTextContent(/^No longer watching$/)
+    await waitFor(() =>
+      expect(toast.success).toHaveBeenCalledWith(
+        'No longer watching “Building”'
+      )
+    )
+    expect(toast.success).toHaveBeenCalledTimes(1)
+  })
+
+  it('shows only the error if the change is not saved', async () => {
+    ;(useViewer as jest.Mock).mockReturnValue({ handle: 'iHiD' })
+    ;(watchCategory as jest.Mock).mockRejectedValue(new Error('offline'))
+    render(
+      <CategoryWatchToggle
+        name="Building"
+        category={building}
+        {...unfiltered}
+        viewerState={{ isWatching: false, watchingWithin: null }}
+      />
+    )
+
+    fireEvent.click(screen.getByRole('button'))
+
+    await waitFor(() =>
+      expect(toast.error).toHaveBeenCalledWith(
+        "We couldn't change that. Please try again."
+      )
+    )
+    expect(toast.success).not.toHaveBeenCalled()
   })
 
   it('names an area with its category', () => {

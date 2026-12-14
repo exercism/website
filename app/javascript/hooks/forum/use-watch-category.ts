@@ -7,7 +7,12 @@ import { useAppTranslation } from '@/i18n/useAppTranslation'
 // Watches the list, or stops, and updates the page's
 // categoryViewerState. If the browser has moved to another list by
 // the time the API answers, the page stays as it is.
-export function useWatchCategory(list: WatchedList, isWatching: boolean) {
+// onSaved gets whether they now watch it.
+export function useWatchCategory(
+  list: WatchedList,
+  isWatching: boolean,
+  onSaved: (isWatching: boolean) => void
+) {
   const { t } = useAppTranslation('hooks/forum/use-watch-category.ts')
   const { busy, run } = useForumWrite()
 
@@ -22,6 +27,7 @@ export function useWatchCategory(list: WatchedList, isWatching: boolean) {
         props: (current: Record<string, unknown>) =>
           withCategoryWatchChanged(current, list, watching),
       })
+      onSaved(watching)
     }, t('saveFailed'))
 
   return { busy, toggle }

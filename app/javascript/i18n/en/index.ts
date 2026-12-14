@@ -63,7 +63,6 @@ import componentsForumCommonPostDialogTsx from './components-forum-common-PostDi
 import componentsForumCommonSolvedMarkTsx from './components-forum-common-SolvedMark.tsx'
 import componentsForumCommonStatusTagTsx from './components-forum-common-StatusTag.tsx'
 import componentsForumCommonTrackPickerTsx from './components-forum-common-TrackPicker.tsx'
-import componentsForumCommonWatchButtonTsx from './components-forum-common-WatchButton.tsx'
 import componentsForumComposerCategorySelectTsx from './components-forum-composer-CategorySelect.tsx'
 import componentsForumComposerCodeMirrorEditorTsx from './components-forum-composer-CodeMirrorEditor.tsx'
 import componentsForumComposerComposerTargetTs from './components-forum-composer-composer-target.ts'
@@ -413,8 +412,6 @@ export default {
   'components/forum/common/StatusTag.tsx': componentsForumCommonStatusTagTsx,
   'components/forum/common/TrackPicker.tsx':
     componentsForumCommonTrackPickerTsx,
-  'components/forum/common/WatchButton.tsx':
-    componentsForumCommonWatchButtonTsx,
   'components/forum/composer/CategorySelect.tsx':
     componentsForumComposerCategorySelectTsx,
   'components/forum/composer/CodeMirrorEditor.tsx':

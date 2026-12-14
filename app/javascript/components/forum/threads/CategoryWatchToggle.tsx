@@ -1,4 +1,5 @@
 import React from 'react'
+import toast from 'react-hot-toast'
 import type {
   CategoryViewerState,
   ForumCategory,
@@ -32,14 +33,17 @@ export function CategoryWatchToggle({
   const isWatching = viewerState?.isWatching ?? false
   const { busy, toggle } = useWatchCategory(
     { categoryId: category.id, track, exercise, locale },
-    isWatching
+    isWatching,
+    (watching) =>
+      toast.success(
+        watching ? t('watching', { name }) : t('noLongerWatching', { name })
+      )
   )
   const within = viewerState?.watchingWithin ?? null
 
   return (
     <WatchButton
       label={t('watch', { name })}
-      watching={t('watching')}
       tip={
         within
           ? t('tipWatchingWithin', { name: within })

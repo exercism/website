@@ -174,14 +174,26 @@ describe('TrackPicker', () => {
     }
   )
 
-  it('leaves the focus alone when opened by touch', () => {
-    renderPicker()
-    const click = new MouseEvent('click', { bubbles: true })
-    Object.defineProperty(click, 'pointerType', { value: 'touch' })
-    fireEvent(picker(), click)
+  it.each(['mouse', 'touch'])(
+    'puts the cursor in the box each time it is opened by %s',
+    (pointerType) => {
+      renderPicker()
+      const clickPicker = () => {
+        const click = new MouseEvent('click', { bubbles: true })
+        Object.defineProperty(click, 'pointerType', { value: pointerType })
+        fireEvent(picker(), click)
+      }
 
-    expect(box()).not.toHaveFocus()
-  })
+      clickPicker()
+      expect(box()).toHaveFocus()
+
+      clickPicker()
+      expect(screen.queryByRole('textbox')).toBeNull()
+
+      clickPicker()
+      expect(box()).toHaveFocus()
+    }
+  )
 })
 
 it('other dropdowns have no filter box, and open on their first option', () => {

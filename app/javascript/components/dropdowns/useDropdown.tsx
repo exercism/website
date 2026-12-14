@@ -1,11 +1,4 @@
-import React, {
-  useState,
-  useEffect,
-  useId,
-  useRef,
-  KeyboardEvent,
-  MouseEvent,
-} from 'react'
+import React, { useState, useEffect, useId, useRef, KeyboardEvent } from 'react'
 import { usePanel, PanelOptions } from '../../hooks/use-panel'
 
 export type DropdownAttributes = {
@@ -24,7 +17,7 @@ type ButtonAttributes = {
   'aria-expanded': boolean | undefined
   ref: (element: HTMLButtonElement) => void
   onKeyDown: (e: KeyboardEvent) => void
-  onClick: (e?: MouseEvent) => void
+  onClick: () => void
 }
 
 type ItemAttributes = {
@@ -65,14 +58,11 @@ export const useDropdown = (
   // so a page rendered on the server hydrates without a mismatch.
   const id = useId()
 
-  const handleButtonClick = (e?: React.MouseEvent) => {
+  const handleButtonClick = () => {
     setOpen(!open)
 
     if (hasFilter && !open) {
-      // On a touch screen, focusing the box would open the keyboard over the list.
-      const isTouch =
-        (e?.nativeEvent as PointerEvent | undefined)?.pointerType === 'touch'
-      setFocusIndex(isTouch ? undefined : 'filter')
+      setFocusIndex('filter')
     }
   }
 

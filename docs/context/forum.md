@@ -271,7 +271,7 @@ A track picker's open list starts with a box that filters the tracks by title as
 Titles that start with the text come first, and Enter in the box picks the first match.
 It is the `filter` prop of `SingleSelect` and `TrackSelect`, and the other dropdowns don't set it.
 While there is text in the box, "Any track" and "No track" are left out.
-On a touch screen, the box takes the focus once it is tapped, so the keyboard doesn't cover the list.
+The box takes the focus whenever the list opens, by mouse, keyboard or touch, so you can type straight away.
 
 ## The breadcrumb trail
 

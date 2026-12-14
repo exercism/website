@@ -307,7 +307,7 @@ The seed marks every thread as read by you, apart from three.
     State: `bin/forum-check-state <you> member`.
     Open `/forum/support`.
     The eye button after the title is on.
-    Choose Account from the area dropdown (`/forum/support/account`): its button is on and locked, with the tooltip "You're watching every area of Bugs, problems and questions".
+    Choose Account from the area dropdown (`/forum/support/account`): its button is on and locked, with the tooltip "You're watching all of “Bugs, problems and questions”".
     On `/forum` there is no button.
 
 25. **Filter counts.**

@@ -1,6 +1,8 @@
 /* The list's name on the left, and the sort tabs and "Filter" on the right.
    Without room for one row, the name goes above them. */
 .top {
+    /* The watch button's message sits below this row. */
+    position: relative;
     display: flex;
     flex-direction: column;
     gap: 12px;

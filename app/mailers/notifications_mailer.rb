@@ -353,7 +353,7 @@ class NotificationsMailer < ApplicationMailer
     notification = params[:notification]
     @watched_list_name = notification.watched_list_name
     forum_mail(notification, unwatch_token: Forum::UnwatchToken.generate(notification.user, notification.thread,
-      notification.watched_category, notification.watched_filter))
+      notification.watched_category, notification.watched_filter), title_params: { watched_name: @watched_list_name })
   end
 
   def forum_post
@@ -371,12 +371,12 @@ class NotificationsMailer < ApplicationMailer
   def mentoring_subject(key, **) = "#{MENTORING_SUBJECT_PREFIX} #{t(key, **)}"
 
   private
-  def forum_mail(notification, unwatch_token:)
+  def forum_mail(notification, unwatch_token:, title_params: {})
     @user = notification.user
     post = notification.post
     thread = post.thread
     @i18n_params = notification.i18n_params
-    @title = t(".title")
+    @title = t(".title", **title_params)
     # What the _forum_email partial shows.
     @forum_email = {
       title: @title,

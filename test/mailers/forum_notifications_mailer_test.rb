@@ -46,8 +46,8 @@ class ForumNotificationsMailerTest < ActionMailer::TestCase
 
     assert_equal "alice started a new thread titled “Hello?” in Questions", email.subject
     html = email.html_part.body.to_s
-    assert_includes html, "@alice started a new thread titled “Hello?” in the “Questions” category."
-    assert_includes html, "New thread in a category you&#39;re watching."
+    assert_includes html, "@alice started a new thread titled “Hello?” in “Questions”."
+    assert_includes html, "New thread in “Bugs, problems and questions”."
     assert_includes html, "Is this thing on?"
     assert_includes html, "because you watch “Bugs, problems and questions” on the forum."
     assert_includes html, "key=email_on_forum_thread_notification"
@@ -64,6 +64,7 @@ class ForumNotificationsMailerTest < ActionMailer::TestCase
     email = NotificationsMailer.with(notification: User::Notification.sole).forum_thread
 
     html = email.html_part.body.to_s
+    assert_includes html, "New thread in “Programming › Ruby”."
     assert_includes html, "because you watch “Programming › Ruby” on the forum."
     read = Forum::UnwatchToken.read(unwatch_token(html))
     assert_equal [thread.category, { track_id: track.id }], [read.category, read.filter]

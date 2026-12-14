@@ -40,9 +40,10 @@ class Forum::CategoryWatch < ApplicationRecord
   # A narrower list sorts after the wider lists that include it.
   def specificity = [filter.size, category.parent ? 1 : 0]
 
-  # Such as "Programming › Ruby › Bob"
+  # Such as "Programming › Ruby › Bob", as in the list's heading
   def list_name
     [
+      category.parent&.name,
       category.name,
       (I18n.t("forum.general_track") if general?),
       track&.title,

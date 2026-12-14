@@ -51,14 +51,14 @@ describe('CategoryWatchToggle', () => {
     ;(watchCategory as jest.Mock).mockResolvedValue(true)
     render(
       <CategoryWatchToggle
+        name="Building"
         category={building}
-        parent={null}
         {...unfiltered}
         viewerState={{ isWatching: false, watchingWithin: null }}
       />
     )
 
-    const toggle = screen.getByRole('button', { name: 'Watch this category' })
+    const toggle = screen.getByRole('button', { name: 'Watch “Building”' })
     expect(toggle).toHaveAttribute('aria-pressed', 'false')
     fireEvent.click(toggle)
 
@@ -66,19 +66,19 @@ describe('CategoryWatchToggle', () => {
     expect(watchCategory).toHaveBeenCalledWith(wholeBuilding)
   })
 
-  it('calls an area an area', () => {
+  it('names an area with its category', () => {
     ;(useViewer as jest.Mock).mockReturnValue({ handle: 'iHiD' })
     render(
       <CategoryWatchToggle
+        name="Building › Website"
         category={website}
-        parent={building}
         {...unfiltered}
         viewerState={{ isWatching: true, watchingWithin: null }}
       />
     )
 
     expect(
-      screen.getByRole('button', { name: 'Watch this area' })
+      screen.getByRole('button', { name: 'Watch “Building › Website”' })
     ).toHaveAttribute('aria-pressed', 'true')
   })
 
@@ -86,14 +86,16 @@ describe('CategoryWatchToggle', () => {
     ;(useViewer as jest.Mock).mockReturnValue({ handle: 'iHiD' })
     render(
       <CategoryWatchToggle
+        name="Building › Website"
         category={website}
-        parent={building}
         {...unfiltered}
         viewerState={{ isWatching: false, watchingWithin: 'Building' }}
       />
     )
 
-    const toggle = screen.getByRole('button', { name: 'Watch this area' })
+    const toggle = screen.getByRole('button', {
+      name: 'Watch “Building › Website”',
+    })
     expect(toggle).toHaveAttribute('aria-pressed', 'true')
     expect(toggle).toHaveAttribute('aria-disabled', 'true')
     fireEvent.click(toggle)
@@ -106,15 +108,17 @@ describe('CategoryWatchToggle', () => {
     ;(watchCategory as jest.Mock).mockResolvedValue(true)
     render(
       <CategoryWatchToggle
+        name="Building › Rust"
         category={building}
-        parent={null}
         {...unfiltered}
         track="rust"
         viewerState={{ isWatching: false, watchingWithin: null }}
       />
     )
 
-    fireEvent.click(screen.getByRole('button', { name: 'Watch this list' }))
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Watch “Building › Rust”' })
+    )
 
     await waitFor(() => expect(router.replace).toHaveBeenCalled())
     expect(watchCategory).toHaveBeenCalledWith({
@@ -127,15 +131,17 @@ describe('CategoryWatchToggle', () => {
     ;(useViewer as jest.Mock).mockReturnValue({ handle: 'iHiD' })
     render(
       <CategoryWatchToggle
+        name="Building › Rust"
         category={building}
-        parent={null}
         {...unfiltered}
         track="rust"
         viewerState={{ isWatching: false, watchingWithin: 'Building' }}
       />
     )
 
-    const toggle = screen.getByRole('button', { name: 'Watch this list' })
+    const toggle = screen.getByRole('button', {
+      name: 'Watch “Building › Rust”',
+    })
     expect(toggle).toHaveAttribute('aria-pressed', 'true')
     expect(toggle).toHaveAttribute('aria-disabled', 'true')
   })
@@ -144,14 +150,14 @@ describe('CategoryWatchToggle', () => {
     ;(useViewer as jest.Mock).mockReturnValue(null)
     render(
       <CategoryWatchToggle
+        name="Building"
         category={building}
-        parent={null}
         {...unfiltered}
         viewerState={null}
       />
     )
 
-    fireEvent.click(screen.getByRole('button', { name: 'Watch this category' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Watch “Building”' }))
 
     expect(goToSignIn).toHaveBeenCalled()
     expect(watchCategory).not.toHaveBeenCalled()

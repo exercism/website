@@ -11,15 +11,16 @@ import { WatchButton } from '../common/WatchButton'
 // category, or its threads about a track, an exercise or a language. A watch
 // on a wider list covers this one, so the button is then on and locked.
 export function CategoryWatchToggle({
+  name,
   category,
-  parent,
   track,
   exercise,
   locale,
   viewerState,
 }: {
+  // The page's heading, such as "Building Exercism › Rust".
+  name: string
   category: ForumCategory
-  parent: ForumCategory | null
   track: string | null
   exercise: string | null
   locale: string | null
@@ -34,45 +35,23 @@ export function CategoryWatchToggle({
     isWatching
   )
   const within = viewerState?.watchingWithin ?? null
-  const text =
-    track || locale
-      ? {
-          label: t('list.label'),
-          watching: t('list.watching'),
-          tipWatching: t('list.tipWatching'),
-          tipNotWatching: t('list.tipNotWatching'),
-          tipWithin: t('list.tipWatchingWithin', { list: within }),
-        }
-      : parent
-      ? {
-          label: t('area.label'),
-          watching: t('area.watching'),
-          tipWatching: t('area.tipWatching'),
-          tipNotWatching: t('area.tipNotWatching'),
-          tipWithin: t('area.tipWatchingParent', { category: within }),
-        }
-      : {
-          label: t('category.label'),
-          watching: t('category.watching'),
-          tipWatching: t('category.tipWatching'),
-          tipNotWatching: t('category.tipNotWatching'),
-          tipWithin: '',
-        }
 
   return (
     <WatchButton
-      label={text.label}
-      watching={text.watching}
+      label={t('label', { name })}
+      watching={t('watching', { name })}
+      noLongerWatching={t('noLongerWatching', { name })}
       tip={
         within
-          ? text.tipWithin
+          ? t('tipWatchingWithin', { name: within })
           : isWatching
-          ? text.tipWatching
-          : text.tipNotWatching
+          ? t('tipWatching', { name })
+          : t('tipNotWatching', { name })
       }
       isWatching={isWatching || within !== null}
       busy={busy}
       locked={within !== null}
+      messageBelow
       onToggle={toggle}
     />
   )

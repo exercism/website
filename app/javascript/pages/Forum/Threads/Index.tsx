@@ -64,6 +64,15 @@ export default function Index({
   const parent = category?.parentId
     ? categories.find((c) => c.id === category.parentId) ?? null
     : null
+  const heading = headingFor(
+    category,
+    parent,
+    track,
+    selectedTrack,
+    exercise,
+    locale,
+    { allThreads: t('allThreads'), general: t('general') }
+  )
 
   return (
     <>
@@ -88,25 +97,12 @@ export default function Index({
       >
         <div className={styles.top}>
           <div className={styles.title}>
-            <h1 className={styles.heading}>
-              {headingFor(
-                category,
-                parent,
-                track,
-                selectedTrack,
-                exercise,
-                locale,
-                {
-                  allThreads: t('allThreads'),
-                  general: t('general'),
-                }
-              )}
-            </h1>
+            <h1 className={styles.heading}>{heading}</h1>
             {category && (
               <CategoryWatchToggle
                 key={[category.id, track, exercise?.slug, locale].join('/')}
+                name={heading}
                 category={category}
-                parent={parent}
                 track={track}
                 exercise={exercise?.slug ?? null}
                 locale={locale}

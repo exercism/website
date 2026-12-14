@@ -40,7 +40,7 @@ class Forum::SerializeCategoryViewerStateTest < ActiveSupport::TestCase
     assert_equal({ is_watching: true, watching_within: nil }, state.())
 
     create(:forum_category_watch, user:, category:, track:)
-    assert_equal({ is_watching: true, watching_within: "#{category.name} › Ruby" }, state.())
+    assert_equal({ is_watching: true, watching_within: "Bugs, problems and questions › #{category.name} › Ruby" }, state.())
 
     create(:forum_category_watch, user:, category: category.parent)
     assert_equal({ is_watching: true, watching_within: category.parent.name }, state.())

@@ -1,4 +1,4 @@
-import React from 'react'
+import React, { useEffect, useRef, useState } from 'react'
 import { Pagination } from '@/components/forum/common/Pagination'
 import { ForumLayout } from '@/components/forum/layout/ForumLayout'
 import { ForumColumns } from '@/components/forum/layout/ForumColumns'
@@ -8,6 +8,7 @@ import { CategoryWatchToggle } from '@/components/forum/threads/CategoryWatchTog
 import { EmptyThreads } from '@/components/forum/threads/EmptyThreads'
 import { ThreadFilterMenu } from '@/components/forum/threads/ThreadFilterMenu'
 import { ThreadList } from '@/components/forum/threads/ThreadList'
+import { ThreadListChangedBar } from '@/components/forum/threads/ThreadListChangedBar'
 import { ThreadListTabs } from '@/components/forum/threads/ThreadListTabs'
 import type {
   ForumCategory,
@@ -15,6 +16,7 @@ import type {
   ForumTrack,
   ThreadsIndexProps,
 } from '@/components/forum/types'
+import { useHeldThreads } from '@/hooks/forum/use-held-threads'
 import { useRefreshOnReturn } from '@/hooks/forum/use-refresh-on-return'
 import { useSignedOutChoice } from '@/hooks/forum/use-signed-out-choice'
 import { useViewer } from '@/hooks/forum/use-viewer'
@@ -45,7 +47,30 @@ export default function Index({
   const { t } = useAppTranslation('pages/Forum/Threads/Index.tsx')
   const viewer = useViewer()
   // Back from a thread shows what was read there.
-  useRefreshOnReturn(['thread_states', 'counts', 'tab_counts'])
+  useRefreshOnReturn(['threadStates', 'counts', 'tabCounts'])
+  const list = useHeldThreads(threads.results, threadStates)
+  const listRef = useRef<HTMLElement>(null)
+  // The rows that Show brought in or moved, which light up once.
+  const [shownIds, setShownIds] = useState<number[]>([])
+  // Cleared once the light has faded, so the next Show lights them up again.
+  useEffect(() => {
+    if (shownIds.length === 0) return
+    const timer = setTimeout(() => setShownIds([]), 2000)
+    return () => clearTimeout(timer)
+  }, [shownIds])
+  // The new threads are at the top, which can be off the screen. The browser
+  // scrolls to follow a row that moves, so this waits for the next frame.
+  const showChanges = () => {
+    const isScrolledPast =
+      (listRef.current?.getBoundingClientRect().top ?? 0) < 0
+    setShownIds(list.changedIds)
+    list.apply()
+    if (isScrolledPast) {
+      requestAnimationFrame(() =>
+        listRef.current?.scrollIntoView({ block: 'start' })
+      )
+    }
+  }
   const current = {
     category,
     track,
@@ -143,10 +168,11 @@ export default function Index({
         </div>
         {/* On a phone the search is here, under the tabs. */}
         <PhoneSearch />
-        <section className={styles.panel}>
+        <section ref={listRef} className={styles.panel}>
           <ThreadList
-            threads={needsSignIn ? [] : threads.results}
-            states={threadStates}
+            threads={needsSignIn ? [] : list.threads}
+            states={list.states}
+            highlightedIds={shownIds}
             empty={
               <EmptyThreads
                 {...shown}
@@ -160,6 +186,12 @@ export default function Index({
             }
           />
         </section>
+        {list.hasChanged && (
+          <ThreadListChangedBar
+            count={list.changedCount}
+            onShow={showChanges}
+          />
+        )}
         {!needsSignIn && (
           <Pagination
             meta={threads.meta}

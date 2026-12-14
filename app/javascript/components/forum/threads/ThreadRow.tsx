@@ -20,10 +20,12 @@ interface ThreadRowProps {
   thread: ForumThreadSummary
   // Undefined for a signed-out visitor.
   state?: ThreadState
+  // Lights up once, when Show has just brought the thread in or moved it.
+  isHighlighted?: boolean
 }
 
 // The whole row is one link, to the thread.
-export function ThreadRow({ thread, state }: ThreadRowProps) {
+export function ThreadRow({ thread, state, isHighlighted }: ThreadRowProps) {
   const { t } = useAppTranslation('components/forum/threads/ThreadRow.tsx')
   const replies = Math.max(thread.postsCount - 1, 0)
   // Null while others can't see the opening post, so the row names nobody.
@@ -34,7 +36,10 @@ export function ThreadRow({ thread, state }: ThreadRowProps) {
     thread.participants.length > 0 || !author ? thread.participants : [author]
 
   return (
-    <li className={styles.item} data-thread-id={thread.id}>
+    <li
+      className={`${styles.item} ${isHighlighted ? styles.highlighted : ''}`}
+      data-thread-id={thread.id}
+    >
       <Link
         href={threadPath(thread, firstUnread(state))}
         className={styles.row}

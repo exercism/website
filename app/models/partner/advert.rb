@@ -7,6 +7,8 @@ class Partner::Advert < ApplicationRecord
 
   serialize :track_slugs, coder: JSON
 
+  validates :url, format: { with: %r{\Ahttps?://}i }
+
   # The chosen advert is cached for a day. The selection below is random, which
   # makes every render of a page containing an advert unique and therefore
   # impossible to cache at the CDN. Caching the decision costs us nothing now

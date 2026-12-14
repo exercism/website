@@ -244,6 +244,17 @@ table.c-admin-roles {
     & button[type="submit"] {
         height: 48px;
     }
+
+    /* On a phone, the fields and the button fill the box. */
+    @media (max-width: 719px) {
+        & .field,
+        & input[type="text"],
+        & .c-select,
+        & input[type="submit"],
+        & button[type="submit"] {
+            @apply w-100;
+        }
+    }
 }
 
 table.c-admin-restricted-users,

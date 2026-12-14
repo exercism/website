@@ -2,6 +2,7 @@ import React, { useState } from 'react'
 import { Trans } from 'react-i18next'
 import { Link, router } from '@inertiajs/react'
 import { useAppTranslation } from '@/i18n/useAppTranslation'
+import { GraphicalIcon } from '@/components/common/GraphicalIcon'
 import { PageHead, type PageMeta } from '@/inertia/PageHead'
 import { ModerationLayout } from '@/components/moderation/ModerationLayout'
 import { LocalTime } from '@/inertia/BrowserOnly'
@@ -95,7 +96,8 @@ export default function Index({
         )}
       </section>
 
-      <section className="mt-32">
+      {/* Too wide for a phone, which shows only the disabled users. */}
+      <section className="mt-32 hidden md:block">
         <h2>{t('recentActions.heading')}</h2>
         {recentActions.length === 0 ? (
           <div className="c-admin-empty">{t('recentActions.empty')}</div>
@@ -231,8 +233,10 @@ function SearchForm({
         autoComplete="off"
         spellCheck={false}
       />
-      <button type="submit" className="btn-default btn-m">
-        {t('search.submit')}
+      {/* An icon on a phone, where the box needs the room. */}
+      <button type="submit" className="btn-default btn-m search-submit">
+        <GraphicalIcon icon="search" className="md:hidden" />
+        <span className="sr-only md:not-sr-only">{t('search.submit')}</span>
       </button>
     </form>
   )

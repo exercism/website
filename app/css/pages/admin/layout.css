@@ -30,17 +30,52 @@
             @apply mb-24;
         }
 
+        /* The search button's corners match the search box's. */
+        & .c-search-bar .search-submit {
+            @apply rounded-8;
+        }
+
         & a:not(.btn):not([class*="btn-"]):not(.card) {
             @apply text-prominentLinkColor font-medium;
         }
     }
 
-    @media (max-width: 1023px) {
-        & > .lg-container {
-            @apply flex-col gap-24;
+    /* On a phone, the page's own last margin is the only space above the
+       footer (md, the width at which pages such as the moderation users page
+       hide their widest tables). */
+    @media (max-width: 767px) {
+        @apply pb-0;
+
+        /* A search box leaves room for its placeholder beside its button,
+           which is a square with an icon (md, as the icon). */
+        & .c-search-bar input.--search:not(:last-child) {
+            @apply me-12;
         }
+        & .c-search-bar .search-submit {
+            @apply w-[48px] px-0 justify-center flex-shrink-0;
+
+            & .c-icon {
+                width: 20px;
+                height: 20px;
+                margin: 0;
+                filter: var(--textColor2-filter);
+            }
+        }
+    }
+
+    @media (max-width: 1023px) {
+        /* The page is as wide as the screen, so a wide table can't push it
+           off the side. */
+        & > .lg-container {
+            @apply flex-col items-stretch gap-24;
+        }
+        /* Above the page, so it scrolls away with it. */
         & .c-admin-nav {
-            @apply w-100;
+            @apply w-100 static;
+        }
+        /* A wide table scrolls sideways on its own. */
+        & table.c-admin-table {
+            @apply block overflow-x-auto;
         }
     }
 }
@@ -99,5 +134,11 @@
                 filter: var(--c-prominent-link-icon-filter);
             }
         }
+    }
+}
+
+@media (max-width: 767px) {
+    body:has(.c-admin-layout) #site-footer {
+        margin-top: 32px;
     }
 }

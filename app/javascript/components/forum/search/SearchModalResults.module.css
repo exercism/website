@@ -13,6 +13,16 @@
     color: var(--textColor6);
 }
 
+/* The space under the page controls matches the space above them (the list's
+   gap and the controls' margin), which is more than the modal's padding. */
+.pages {
+    padding-bottom: 20px;
+
+    @media (min-width: 720px) {
+        padding-bottom: 12px;
+    }
+}
+
 .loading {
     opacity: 0.5;
 }

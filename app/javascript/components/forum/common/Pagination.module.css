@@ -83,7 +83,17 @@
     }
 }
 
+@media (min-width: 720px) {
+    .phoneOnly {
+        display: none;
+    }
+}
+
 @media (max-width: 719px) {
+    .wideOnly {
+        display: none;
+    }
+
     /* A long row of pages gets narrower to fit the screen. */
     .pages {
         min-width: 0;
@@ -113,9 +123,12 @@
         white-space: nowrap;
     }
 
+    /* As arrows, a soft fill keeps them from getting lost beside the pages. */
     .step {
         width: 36px;
         justify-content: center;
         padding: 0;
+        background: var(--backgroundColorD);
+        color: var(--textColor2);
     }
 }

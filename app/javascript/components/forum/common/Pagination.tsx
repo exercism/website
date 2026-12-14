@@ -17,13 +17,18 @@ type PageTarget =
   // Changes the page without a visit, as in the search modal.
   | { onPageChange: (page: number) => void }
 
-// The pages to number: the first, the last, and five in a row around the
-// current one, which move along at either end, so page 1 of 217 shows
-// 1 2 3 4 5 … 217. A gap of one page shows that page, and a longer gap
+// The pages to number: the first, the last, and five (or `inRow`) in a row
+// around the current one, which move along at either end, so page 1 of 217
+// shows 1 2 3 4 5 … 217. A gap of one page shows that page, and a longer gap
 // shows "…".
-export function pagesToShow(current: number, total: number): (number | null)[] {
-  const start = Math.max(1, Math.min(current - AROUND, total - AROUND * 2))
-  const end = Math.min(total, start + AROUND * 2)
+export function pagesToShow(
+  current: number,
+  total: number,
+  inRow = IN_ROW
+): (number | null)[] {
+  const before = Math.floor((inRow - 1) / 2)
+  const start = Math.max(1, Math.min(current - before, total - inRow + 1))
+  const end = Math.min(total, start + inRow - 1)
   const wanted = new Set([1, total])
   for (let page = start; page <= end; page++) wanted.add(page)
   const pages = [...wanted].sort((a, b) => a - b)
@@ -40,7 +45,51 @@ export function pagesToShow(current: number, total: number): (number | null)[] {
   return shown
 }
 
-const AROUND = 2
+const IN_ROW = 5
+// A phone numbers one page fewer, which leaves room for the arrows.
+const IN_ROW_ON_PHONE = 4
+
+type ShownItem = { page: number | null; on: 'both' | 'wide' | 'phone' }
+
+// Both lists of pages in one, each item marked with the screens it shows on,
+// because the server doesn't know the screen's width. A "…" belongs to the
+// page after it.
+export function itemsToShow(current: number, total: number): ShownItem[] {
+  const lists = {
+    wide: pagesToShow(current, total),
+    phone: pagesToShow(current, total, IN_ROW_ON_PHONE),
+  }
+  const shown = (list: (number | null)[]) => {
+    const pages = new Set<number>()
+    const gapsBefore = new Set<number>()
+    list.forEach((page, index) => {
+      if (page === null) gapsBefore.add(list[index + 1] as number)
+      else pages.add(page)
+    })
+    return { pages, gapsBefore }
+  }
+  const wide = shown(lists.wide)
+  const phone = shown(lists.phone)
+  const on = (inWide: boolean, onPhone: boolean): ShownItem['on'] =>
+    inWide && onPhone ? 'both' : inWide ? 'wide' : 'phone'
+  const items: ShownItem[] = []
+  ;[...new Set([...wide.pages, ...phone.pages])]
+    .sort((a, b) => a - b)
+    .forEach((page) => {
+      const gapWide = wide.gapsBefore.has(page)
+      const gapPhone = phone.gapsBefore.has(page)
+      if (gapWide || gapPhone)
+        items.push({ page: null, on: on(gapWide, gapPhone) })
+      items.push({ page, on: on(wide.pages.has(page), phone.pages.has(page)) })
+    })
+  return items
+}
+
+const onClass = {
+  both: '',
+  wide: styles.wideOnly,
+  phone: styles.phoneOnly,
+}
 
 // The site's own Pagination uses buttons. These are links where pages have
 // URLs, so that search engines can follow them.
@@ -68,13 +117,17 @@ export function Pagination({
         <span />
       )}
       <ol className={styles.pages}>
-        {pagesToShow(current, total).map((page, index) =>
+        {itemsToShow(current, total).map(({ page, on }, index) =>
           page === null ? (
-            <li key={`gap-${index}`} className={styles.gap} aria-hidden>
+            <li
+              key={`gap-${index}`}
+              className={`${styles.gap} ${onClass[on]}`}
+              aria-hidden
+            >
               …
             </li>
           ) : (
-            <li key={page}>
+            <li key={page} className={onClass[on]}>
               {page === current ? (
                 <span
                   className={`${styles.page} ${styles.current}`}

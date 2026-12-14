@@ -99,7 +99,7 @@ export function SearchModalResults({
         <LoadingSpinner label={t('searching')} />
       )}
       {results.length > 0 && (
-        <div className={loading ? styles.loading : undefined}>
+        <div className={`${styles.pages} ${loading ? styles.loading : ''}`}>
           <Pagination
             meta={{ currentPage: page, totalCount, totalPages }}
             onPageChange={changePage}

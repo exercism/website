@@ -225,6 +225,7 @@ export default function CodeMirrorEditor({
           selection: { anchor: result.selectionEnd },
           userEvent: 'input.quote',
         })
+        view.focus()
       },
     }),
     []

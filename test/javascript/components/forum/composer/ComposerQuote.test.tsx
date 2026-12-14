@@ -51,8 +51,8 @@ function reply(quote: DockQuote | null) {
   )
 }
 
-function openReply() {
-  const { rerender } = render(reply(null))
+function openReply(initialQuote: DockQuote | null = null) {
+  const { rerender } = render(reply(initialQuote))
   const content = screen.getByLabelText('Post content (markdown)')
   const view = EditorView.findFromDOM(content) as EditorView
   return { view, addQuote: (quote: DockQuote) => rerender(reply(quote)) }
@@ -71,6 +71,22 @@ describe('quoting into an open reply', () => {
     addQuote(FIRST)
 
     expect(text(view)).toBe(`One\n\n${FIRST.markdown}Two`)
+  })
+
+  it('puts the focus back in the editor, with the cursor after the quote', () => {
+    const { view, addQuote } = openReply()
+    act(() => {
+      view.dispatch({ selection: { anchor: 3 } })
+      view.contentDOM.blur()
+    })
+    expect(view.contentDOM).not.toHaveFocus()
+
+    addQuote(FIRST)
+
+    expect(view.contentDOM).toHaveFocus()
+    expect(view.state.selection.main.head).toBe(
+      `One\n\n${FIRST.markdown}`.length
+    )
   })
 
   it('puts a second quote after the first', () => {
@@ -100,5 +116,13 @@ describe('quoting into an open reply', () => {
     act(() => void undo(view))
 
     expect(text(view)).toBe('One\n\nTwo')
+  })
+
+  it('takes the focus when the quote opens the reply', () => {
+    const { view } = openReply(FIRST)
+
+    expect(text(view)).toBe(`One\n\nTwo\n\n${FIRST.markdown}`)
+    expect(view.contentDOM).toHaveFocus()
+    expect(view.state.selection.main.head).toBe(view.state.doc.length)
   })
 })

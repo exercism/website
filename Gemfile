@@ -52,6 +52,8 @@ gem 'ostruct'
 gem 'image_processing', '~> 1.2'
 gem 'friendly_id', '~> 5.4.0'
 gem 'sidekiq', '~> 7.2'
+# Sidekiq 7's scheduler calls connection_pool's TimedStack#pop with a positional timeout, which connection_pool 3 rejects
+gem 'connection_pool', '< 3'
 gem 'sidekiq-failures'
 gem 'sidekiq-scheduler'
 

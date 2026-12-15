@@ -4,7 +4,7 @@
 # doing. If the test still hasn't finished GRACE seconds later (for example,
 # because its teardown hangs too), the run stops.
 module SystemTestWatchdog
-  LIMIT = 90
+  LIMIT = 30
   GRACE = 60
 
   class TimedOut < StandardError; end

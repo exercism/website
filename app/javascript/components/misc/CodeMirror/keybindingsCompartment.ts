@@ -147,7 +147,12 @@ export const loadKeybindings = async (
 ): Promise<Extension> => {
   switch (keybindings) {
     case Keybindings.VIM: {
-      const { vim, getCM } = await import('@replit/codemirror-vim')
+      const [{ vim, getCM, Vim }, { defineVisualIncrement }] =
+        await Promise.all([
+          import('@replit/codemirror-vim'),
+          import('./vimVisualIncrement'),
+        ])
+      defineVisualIncrement(Vim)
       // The status bar shows the mode (--INSERT-- and so on), any keys of a
       // command typed so far, and the : command line.
       return [

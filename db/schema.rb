@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.2].define(version: 2026_12_15_191545) do
+ActiveRecord::Schema[7.2].define(version: 2026_12_15_191842) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "citext"
   enable_extension "plpgsql"
@@ -729,6 +729,8 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_15_191545) do
     t.integer "last_visible_post_number", default: 0, null: false
     t.string "locale"
     t.text "title_html"
+    t.datetime "last_activity_at"
+    t.datetime "agent_pending_since"
     t.index "to_tsvector('simple'::regconfig, (title)::text)", name: "index_forum_threads_on_simple_title", using: :gin
     t.index ["last_posted_at"], name: "index_forum_threads_awaiting_reputation", where: "(reputation_awarded = false)"
     t.index ["category", "last_posted_at"], name: "index_forum_threads_on_category_and_last_posted_at"
@@ -742,6 +744,7 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_15_191545) do
     t.index ["search_vector"], name: "index_forum_threads_on_search_vector", using: :gin
     t.index ["track_id"], name: "index_forum_threads_on_track_id"
     t.index ["user_id"], name: "index_forum_threads_on_user_id"
+    t.index ["agent_pending_since"], name: "index_forum_threads_on_agent_pending_since", where: "(agent_pending_since IS NOT NULL)"
   end
 
   create_table "friendly_id_slugs", force: :cascade do |t|
@@ -790,7 +793,12 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_15_191545) do
     t.datetime "opened_at", precision: 0, null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.datetime "last_activity_at"
+    t.datetime "agent_pending_since"
+    t.boolean "private_repo", default: false, null: false
     t.index ["node_id"], name: "index_github_issues_on_node_id", unique: true
+    t.index ["agent_pending_since"], name: "index_github_issues_on_agent_pending_since", where: "(agent_pending_since IS NOT NULL)"
+    t.index ["repo", "number"], name: "index_github_issues_on_repo_and_number"
   end
 
   create_table "github_organization_members", force: :cascade do |t|
@@ -823,9 +831,14 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_15_191545) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.integer "state", limit: 2, default: 1, null: false
+    t.datetime "last_activity_at"
+    t.datetime "agent_pending_since"
+    t.boolean "private_repo", default: false, null: false
     t.index ["author_username", "state"], name: "index_github_pull_requests_on_author_username_and_state"
     t.index ["merged_by_username", "state"], name: "index_github_pull_requests_on_merged_by_username_and_state"
     t.index ["node_id"], name: "index_github_pull_requests_on_node_id", unique: true
+    t.index ["agent_pending_since"], name: "index_github_pull_requests_on_agent_pending_since", where: "(agent_pending_since IS NOT NULL)"
+    t.index ["repo", "number"], name: "index_github_pull_requests_on_repo_and_number"
   end
 
   create_table "github_team_members", force: :cascade do |t|

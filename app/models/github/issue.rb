@@ -1,4 +1,6 @@
 class Github::Issue < ApplicationRecord
+  include TracksActivity
+
   enum :status, { open: 0, closed: 1 }, prefix: true
 
   has_many :labels,

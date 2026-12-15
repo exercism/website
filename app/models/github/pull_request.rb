@@ -1,5 +1,6 @@
 class Github::PullRequest < ApplicationRecord
   extend Mandate::Memoize
+  include TracksActivity
 
   serialize :data, coder: JSON
 

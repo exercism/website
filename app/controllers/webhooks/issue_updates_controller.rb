@@ -15,7 +15,9 @@ module Webhooks
         repo: params[:repository][:full_name],
         labels: params[:issue][:labels].map { |label| label[:name] },
         opened_at: params[:issue][:created_at].present? ? Time.parse(params[:issue][:created_at]).utc : nil,
-        opened_by_username: params[:issue][:user][:login]
+        opened_by_username: params[:issue][:user][:login],
+        private_repo: params[:repository][:private] == true,
+        received_at: Time.current
       )
 
       head :no_content

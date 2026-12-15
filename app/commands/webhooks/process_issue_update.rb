@@ -11,6 +11,6 @@ class Webhooks::ProcessIssueUpdate
 
   private
   def valid_action?
-    %w[opened edited deleted closed reopened labeled unlabeled transferred].include?(params[:action])
+    %w[opened edited deleted closed reopened labeled unlabeled transferred assigned unassigned].include?(params[:action])
   end
 end

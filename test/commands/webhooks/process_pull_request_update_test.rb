@@ -1,8 +1,9 @@
 require "test_helper"
 
 class Webhooks::ProcessPullRequestUpdateTest < ActiveSupport::TestCase
-  %w[closed edited opened reopened labeled unlabeled].each do |action|
-    test "should not process pull request when action is #{action}" do
+  %w[closed edited opened reopened labeled unlabeled synchronize ready_for_review review_requested assigned
+     unassigned].each do |action|
+    test "should process pull request when action is #{action}" do
       pull_request_update = {
         action:,
         login: 'user22',
@@ -20,9 +21,8 @@ class Webhooks::ProcessPullRequestUpdateTest < ActiveSupport::TestCase
     end
   end
 
-  %w[assigned auto_merge_disabled auto_merge_enabled converted_to_draft
-     locked ready_for_review review_request_removed review_requested
-     synchronize unassigned unlocked].each do |action|
+  %w[auto_merge_disabled auto_merge_enabled converted_to_draft
+     locked review_request_removed unlocked].each do |action|
     test "should not process pull request when action is #{action}" do
       pull_request_update = {
         action:,

@@ -278,4 +278,60 @@ class ProcessPullRequestUpdateJobTest < ActiveJob::TestCase
 
     assert_equal 3, Github::PullRequestReview.find_each.size
   end
+
+  test "records the opening at the pull request's own time" do
+    RestClient.unstub(:get)
+    stub_request(:get, "https://api.github.com/repos/exercism/fsharp/pulls/1347/reviews?per_page=100").
+      to_return(status: 200, body: [].to_json, headers: { 'Content-Type' => 'application/json' })
+
+    ProcessPullRequestUpdateJob.perform_now(**activity_update(action: "opened", private_repo: true))
+
+    pull_request = Github::PullRequest.find_by(node_id: "PR_1")
+    assert_equal Time.utc(2026, 12, 1, 10), pull_request.agent_pending_since
+    assert pull_request.private_repo?
+  end
+
+  %w[synchronize ready_for_review review_requested assigned unassigned].each do |action|
+    test "records #{action} at the time it arrived and keeps the reviews" do
+      pull_request = create :github_pull_request, node_id: "PR_1", repo: "exercism/fsharp", number: 1347
+      create :github_pull_request_review, pull_request:, node_id: "R_1"
+
+      ProcessPullRequestUpdateJob.perform_now(**activity_update(action:))
+
+      assert_equal Time.utc(2026, 12, 1, 11), pull_request.reload.agent_pending_since
+      assert_equal ["R_1"], pull_request.reviews.pluck(:node_id)
+    end
+  end
+
+  test "doesn't record an edit as activity" do
+    RestClient.unstub(:get)
+    stub_request(:get, "https://api.github.com/repos/exercism/fsharp/pulls/1347/reviews?per_page=100").
+      to_return(status: 200, body: [].to_json, headers: { 'Content-Type' => 'application/json' })
+
+    ProcessPullRequestUpdateJob.perform_now(**activity_update(action: "edited"))
+
+    refute Github::PullRequest.find_by(node_id: "PR_1").agent_pending?
+  end
+
+  private
+  def activity_update(action:, **extra)
+    {
+      action:,
+      author_username: 'user22',
+      url: 'https://api.github.com/repos/exercism/fsharp/pulls/1347',
+      html_url: 'https://github.com/exercism/fsharp/pull/1347',
+      labels: [],
+      repo: 'exercism/fsharp',
+      node_id: 'PR_1',
+      title: "The cat sat on the mat",
+      created_at: Time.utc(2026, 12, 1, 10),
+      number: 1347,
+      merged: false,
+      merged_at: nil,
+      merged_by_username: nil,
+      state: 'open',
+      received_at: Time.utc(2026, 12, 1, 11),
+      **extra
+    }
+  end
 end

@@ -1,5 +1,7 @@
 # Inside the Forum namespace, Thread means this class. Use ::Thread for Ruby's.
 class Forum::Thread < ApplicationRecord
+  include TracksActivity
+
   PER_PAGE = 30
   AWAITING_CHECK_STATUS_NAMES = Forum::Post::AWAITING_CHECK_STATUSES.map(&:to_s).freeze
   private_constant :AWAITING_CHECK_STATUS_NAMES

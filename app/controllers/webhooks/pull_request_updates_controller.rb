@@ -20,7 +20,9 @@ module Webhooks
         closed_at: params[:pull_request][:closed_at].present? ? Time.parse(params[:pull_request][:closed_at]).utc : nil,
         merged_at: params[:pull_request][:merged_at].present? ? Time.parse(params[:pull_request][:merged_at]).utc : nil,
         merged: params[:pull_request][:merged],
-        merged_by_username: params[:pull_request][:merged_by].present? ? params[:pull_request][:merged_by][:login] : nil
+        merged_by_username: params[:pull_request][:merged_by].present? ? params[:pull_request][:merged_by][:login] : nil,
+        private_repo: params[:repository][:private] == true,
+        received_at: Time.current
       )
 
       head :no_content

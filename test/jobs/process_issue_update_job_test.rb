@@ -48,4 +48,53 @@ class ProcessIssueUpdateJobTest < ActiveJob::TestCase
 
     refute Github::Issue.where(node_id: "MDU6SXNzdWU3MjM2MjUwMTI=").any?
   end
+
+  test "records the opening at the issue's own time" do
+    ProcessIssueUpdateJob.perform_now(
+      action: "opened", node_id: "I_1", html_url: 'https://github.com/exercism/ruby/issues/999', number: 999,
+      title: "grep is failing", state: "OPEN", repo: "exercism/ruby", labels: [],
+      opened_at: Time.utc(2026, 12, 1, 10), opened_by_username: "SleeplessByte",
+      private_repo: true, received_at: Time.utc(2026, 12, 1, 11)
+    )
+
+    issue = Github::Issue.find_by(node_id: "I_1")
+    assert_equal Time.utc(2026, 12, 1, 10), issue.agent_pending_since
+    assert issue.private_repo?
+  end
+
+  %w[closed reopened labeled unlabeled assigned unassigned].each do |action|
+    test "records #{action} at the time it arrived" do
+      ProcessIssueUpdateJob.perform_now(
+        action:, node_id: "I_1", html_url: 'https://github.com/exercism/ruby/issues/999', number: 999,
+        title: "grep is failing", state: "OPEN", repo: "exercism/ruby", labels: [],
+        opened_at: Time.utc(2026, 12, 1, 10), opened_by_username: "SleeplessByte", received_at: Time.utc(2026, 12, 1, 11)
+      )
+
+      assert_equal Time.utc(2026, 12, 1, 11), Github::Issue.find_by(node_id: "I_1").agent_pending_since
+    end
+  end
+
+  %w[edited transferred].each do |action|
+    test "doesn't record #{action} as activity" do
+      ProcessIssueUpdateJob.perform_now(
+        action:, node_id: "I_1", html_url: 'https://github.com/exercism/ruby/issues/999', number: 999,
+        title: "grep is failing", state: "OPEN", repo: "exercism/ruby", labels: [],
+        opened_at: Time.utc(2026, 12, 1, 10), opened_by_username: "SleeplessByte", received_at: Time.utc(2026, 12, 1, 11)
+      )
+
+      refute Github::Issue.find_by(node_id: "I_1").agent_pending?
+    end
+  end
+
+  test "keeps the private flag when the update doesn't say" do
+    issue = create :github_issue, node_id: "I_1", private_repo: true
+
+    ProcessIssueUpdateJob.perform_now(
+      action: "edited", node_id: "I_1", html_url: issue.github_url, number: issue.number,
+      title: "grep is failing", state: "OPEN", repo: issue.repo, labels: [],
+      opened_at: issue.opened_at, opened_by_username: "SleeplessByte"
+    )
+
+    assert issue.reload.private_repo?
+  end
 end

@@ -44,6 +44,7 @@ class Forum::Post::Create
   end
 
   def after_create(post)
+    thread.record_activity!(post.created_at)
     thread.update_posters_later
     Moderation::Moderate.(post)
     post.copy_remote_images_later

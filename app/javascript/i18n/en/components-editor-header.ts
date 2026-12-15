@@ -23,6 +23,8 @@ export default {
     "A series of radio buttons to configure the Exercism's code editor",
   keyboardShortcuts: 'Keyboard Shortcuts',
   'settings.manageVimrc': 'You can <0>manage a custom vimrc file</0>',
+  'settings.manageVimrcKeyboardHint':
+    'Press Enter on this row to manage your vimrc file.',
   'vimrc.title': 'Your vimrc',
   'vimrc.instructions':
     'Add key mappings, one per line, using map, noremap or unmap and their n, v, x, o and i forms. Other lines are skipped.',

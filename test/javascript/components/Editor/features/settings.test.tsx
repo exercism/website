@@ -3,7 +3,7 @@ jest.mock(
 )
 
 import React from 'react'
-import { waitFor, screen } from '@testing-library/react'
+import { waitFor, screen, fireEvent } from '@testing-library/react'
 import { render } from '../../../test-utils'
 import '@testing-library/jest-dom/extend-expect'
 import Editor from '../../../../../app/javascript/components/Editor'
@@ -160,4 +160,18 @@ test('saves a vimrc when vim is chosen', async () => {
   await waitFor(() => {
     expect(screen.queryByLabelText(/Add key mappings/)).not.toBeInTheDocument()
   })
+})
+
+test('tells keyboard users how to open the vimrc', async () => {
+  render(<Editor {...buildEditor()} />)
+
+  userEvent.click(screen.getByAltText('Settings'))
+  userEvent.click(await screen.findByLabelText('Vim'))
+
+  const row = screen.getByRole('menuitem', {
+    name: /Press Enter on this row to manage your vimrc file/,
+  })
+  fireEvent.keyDown(row, { key: 'Enter' })
+
+  expect(await screen.findByLabelText(/Add key mappings/)).toBeInTheDocument()
 })

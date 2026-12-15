@@ -157,20 +157,25 @@ export function Settings({
       set: (keybinding) => setLocalKeybindings(keybinding as Keybindings),
       footer:
         localKeybindings === Keybindings.VIM ? (
-          <Trans
-            i18nKey="settings.manageVimrc"
-            ns="components/editor/header"
-            components={[
-              <button
-                key="vimrc"
-                type="button"
-                onClick={() => {
-                  setOpen(false)
-                  setVimrcModalOpen(true)
-                }}
-              />,
-            ]}
-          />
+          <>
+            <Trans
+              i18nKey="settings.manageVimrc"
+              ns="components/editor/header"
+              components={[
+                <button
+                  key="vimrc"
+                  type="button"
+                  onClick={() => {
+                    setOpen(false)
+                    setVimrcModalOpen(true)
+                  }}
+                />,
+              ]}
+            />
+            <span className="sr-only">
+              {t('settings.manageVimrcKeyboardHint')}
+            </span>
+          </>
         ) : null,
     },
     {

@@ -117,20 +117,20 @@ class UserTrack::ExternalTest < ActiveSupport::TestCase
     # wip and deprecated exercises are not included
     track.update(course: true)
     user_track = UserTrack::External.new(track)
-    assert_equal [
+    assert_equal_arrays [
       beta_concept_exercise,
       active_concept_exercise,
       beta_practice_exercise,
       active_practice_exercise
-    ].map(&:slug).sort, user_track.exercises.map(&:slug).sort
+    ].map(&:slug), user_track.exercises.map(&:slug)
 
     # concept exercises are excluded when track does not have course
     track.update(course: false)
     user_track = UserTrack::External.new(track)
-    assert_equal [
+    assert_equal_arrays [
       beta_practice_exercise,
       active_practice_exercise
-    ].map(&:slug).sort, user_track.exercises.map(&:slug).sort
+    ].map(&:slug), user_track.exercises.map(&:slug)
   end
 
   test "concept_exercises" do
@@ -147,10 +147,10 @@ class UserTrack::ExternalTest < ActiveSupport::TestCase
     # wip and deprecated exercises are not included
     track.update(course: true)
     user_track = UserTrack::External.new(track)
-    assert_equal [
+    assert_equal_arrays [
       beta_concept_exercise,
       active_concept_exercise
-    ].map(&:slug).sort, user_track.concept_exercises.map(&:slug).sort
+    ].map(&:slug), user_track.concept_exercises.map(&:slug)
 
     # concept exercises are excluded when track does not have course
     track.update(course: false)
@@ -172,18 +172,18 @@ class UserTrack::ExternalTest < ActiveSupport::TestCase
     # wip and deprecated exercises are not included
     track.update(course: true)
     user_track = UserTrack::External.new(track)
-    assert_equal [
+    assert_equal_arrays [
       beta_practice_exercise,
       active_practice_exercise
-    ].map(&:slug).sort, user_track.practice_exercises.map(&:slug).sort
+    ].map(&:slug), user_track.practice_exercises.map(&:slug)
 
     # practice exercises are included when track does not have course
     track.update(course: false)
     user_track = UserTrack::External.new(track)
-    assert_equal [
+    assert_equal_arrays [
       beta_practice_exercise,
       active_practice_exercise
-    ].map(&:slug).sort, user_track.practice_exercises.map(&:slug).sort
+    ].map(&:slug), user_track.practice_exercises.map(&:slug)
   end
 
   test "concept_exercises_for_concept" do
@@ -217,8 +217,8 @@ class UserTrack::ExternalTest < ActiveSupport::TestCase
     pe_1 = create(:practice_exercise, :random_slug, track:)
     pe_1.practiced_concepts << c_1
 
-    expected = [ce_1, ce_2].map(&:slug).sort
-    assert_equal expected, user_track.concept_exercises_for_concept(c_1).map(&:slug).sort
+    expected = [ce_1, ce_2].map(&:slug)
+    assert_equal_arrays expected, user_track.concept_exercises_for_concept(c_1).map(&:slug)
   end
 
   test "practice_exercises_for_concept" do
@@ -252,8 +252,8 @@ class UserTrack::ExternalTest < ActiveSupport::TestCase
     ce_1 = create(:concept_exercise, :random_slug, track:)
     ce_1.taught_concepts << c_1
 
-    expected = [pe_1, pe_2].map(&:slug).sort
-    assert_equal expected, user_track.practice_exercises_for_concept(c_1).map(&:slug).sort
+    expected = [pe_1, pe_2].map(&:slug)
+    assert_equal_arrays expected, user_track.practice_exercises_for_concept(c_1).map(&:slug)
   end
 
   test "course?" do

@@ -14,7 +14,7 @@ class Forum::Thread::NotifyTest < ActiveSupport::TestCase
     Forum::Thread::Notify.(thread)
 
     notifications = User::Notifications::ForumThreadNotification.all.index_by(&:user)
-    assert_equal [parent_watcher, area_watcher, both_watcher].sort_by(&:id), notifications.keys.sort_by(&:id)
+    assert_equal_arrays [parent_watcher, area_watcher, both_watcher], notifications.keys
     assert_equal thread, notifications[parent_watcher].thread
     assert_equal parent, notifications[parent_watcher].watched_category
     assert_equal area, notifications[area_watcher].watched_category
@@ -64,8 +64,8 @@ class Forum::Thread::NotifyTest < ActiveSupport::TestCase
     Forum::Post::Notify.(post)
     Forum::Thread::Notify.(thread)
 
-    assert_equal %w[ForumMentionNotification ForumThreadNotification],
-      User::Notification.where(user: alice).map { |n| n.class.name.demodulize }.sort
+    assert_equal_arrays(%w[ForumMentionNotification ForumThreadNotification],
+      User::Notification.where(user: alice).map { |n| n.class.name.demodulize })
   end
 
   test "the Moderators area only notifies moderators" do
@@ -144,17 +144,17 @@ class Forum::Thread::NotifyTest < ActiveSupport::TestCase
     whole_watcher = create(:forum_category_watch, category: building).user
     create(:forum_category_watch, category: Forum::Category.find(:programming), track: ruby)
 
-    assert_equal [ruby_watcher, whole_watcher], notified(category: building, track: ruby)
-    assert_equal [ruby_watcher, bob_watcher, whole_watcher], notified(category: building, track: ruby, exercise: bob)
-    assert_equal [whole_watcher], notified(category: building, track: rust)
-    assert_equal [general_watcher, whole_watcher], notified(category: building)
+    assert_equal_arrays [ruby_watcher, whole_watcher], notified(category: building, track: ruby)
+    assert_equal_arrays [ruby_watcher, bob_watcher, whole_watcher], notified(category: building, track: ruby, exercise: bob)
+    assert_equal_arrays [whole_watcher], notified(category: building, track: rust)
+    assert_equal_arrays [general_watcher, whole_watcher], notified(category: building)
   end
 
   test "a watch on a language's list only hears about threads in that language" do
     category = Forum::Category.find(:support_translation)
     german_watcher = create(:forum_category_watch, category:, locale: "de").user
 
-    assert_equal [german_watcher], notified(category:, locale: "de")
+    assert_equal_arrays [german_watcher], notified(category:, locale: "de")
     assert_empty notified(category:, locale: "hu")
     assert_empty notified(category:)
   end
@@ -168,7 +168,7 @@ class Forum::Thread::NotifyTest < ActiveSupport::TestCase
     create(:forum_category_watch, user:, category:)
     create(:forum_category_watch, user:, category:, track:)
 
-    assert_equal [user], notified(category:, track:, exercise:)
+    assert_equal_arrays [user], notified(category:, track:, exercise:)
 
     notification = User::Notification.sole
     assert_equal category, notification.watched_category
@@ -180,6 +180,6 @@ class Forum::Thread::NotifyTest < ActiveSupport::TestCase
     thread = create(:forum_thread, **)
     create(:forum_post, thread:, number: 1)
     Forum::Thread::Notify.(thread)
-    User::Notification.all.select { |notification| notification.thread == thread }.map(&:user).sort_by(&:id)
+    User::Notification.all.select { |notification| notification.thread == thread }.map(&:user)
   end
 end

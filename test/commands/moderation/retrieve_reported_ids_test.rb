@@ -15,7 +15,7 @@ class Moderation::RetrieveReportedIdsTest < ActiveSupport::TestCase
 
     actual = Moderation::RetrieveReportedIds.([trusted, untrusted, unreported], @reporter)
 
-    assert_equal [trusted.id, untrusted.id].sort, actual.sort
+    assert_equal_arrays [trusted.id, untrusted.id], actual
   end
 
   test "leaves out other people's reports" do

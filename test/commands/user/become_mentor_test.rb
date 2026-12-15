@@ -11,7 +11,7 @@ class User::BecomeMentorTest < ActiveSupport::TestCase
 
     User::BecomeMentor.(user, %w[csharp fsharp])
     assert user.mentor?
-    assert_equal [csharp, fsharp], user.mentored_tracks.sort
+    assert_equal_arrays [csharp, fsharp], user.mentored_tracks
   end
 
   test "skips if user is a mentor already" do

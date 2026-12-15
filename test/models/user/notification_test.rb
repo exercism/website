@@ -14,7 +14,7 @@ class NotificationTest < ActiveSupport::TestCase
     assert_equal [pending], User::Notification.pending
     assert_equal [unread], User::Notification.unread
     assert_equal [read], User::Notification.read
-    assert_equal [pending, unread], User::Notification.pending_or_unread.sort_by(&:id)
+    assert_equal_arrays [pending, unread], User::Notification.pending_or_unread
   end
 
   test "read!" do

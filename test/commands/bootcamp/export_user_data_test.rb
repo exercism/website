@@ -73,7 +73,7 @@ class Bootcamp::ExportUserDataTest < ActiveSupport::TestCase
 
     files = unzip(Bootcamp::ExportUserData.(user))
 
-    assert_equal %w[custom-functions/plain.jiki custom-functions/starts_with.jiki], files.keys.sort
+    assert_equal_arrays %w[custom-functions/plain.jiki custom-functions/starts_with.jiki], files.keys
     assert_equal "function my#plain do\n  return 1\nend", files["custom-functions/plain.jiki"]
     assert_equal <<~JIKI.chomp, files["custom-functions/starts_with.jiki"]
       // Description: Checks a prefix
@@ -113,6 +113,6 @@ class Bootcamp::ExportUserDataTest < ActiveSupport::TestCase
     end
 
     names = unzip(Bootcamp::ExportUserData.(user)).keys.map { |k| k.delete_prefix("custom-functions/").delete_suffix(".jiki") }
-    assert_equal %w[a_b a_b-2 a_b-3 function function-2 h_llo_w_rld], names.sort
+    assert_equal_arrays %w[a_b a_b-2 a_b-3 function function-2 h_llo_w_rld], names
   end
 end

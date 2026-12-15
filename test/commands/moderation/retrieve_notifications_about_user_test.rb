@@ -7,7 +7,7 @@ class Moderation::RetrieveNotificationsAboutUserTest < ActiveSupport::TestCase
     about_comment = notification_about(create(:solution_comment, author:))
     notification_about(create(:mentor_discussion_post))
 
-    assert_equal [about_post, about_comment].sort_by(&:id),
+    assert_equal_arrays [about_post, about_comment],
       Moderation::RetrieveNotificationsAboutUser.(author).order(:id).to_a
   end
 

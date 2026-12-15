@@ -144,6 +144,6 @@ class Git::ProblemSpecificationsCopyTest < ActiveSupport::TestCase
       zebra-puzzle
       zipper
     ]
-    assert_equal expected, git.exercises.map(&:slug).sort
+    assert_equal_arrays expected, git.exercises.map(&:slug)
   end
 end

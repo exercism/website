@@ -172,7 +172,7 @@ class Forum::ThreadTest < ActiveSupport::TestCase
     assert replied.first_post_pending_moderation?
 
     Moderation::UpdateUserStatus.(author.reload, :approved, create(:user, roles: [:moderator]))
-    assert_equal [alone, replied, later].map(&:id).sort, Forum::Thread.listed_for(viewer).ids.sort
+    assert_equal_arrays [alone, replied, later].map(&:id), Forum::Thread.listed_for(viewer).ids
   end
 
   test "a thread whose opening post is being checked is listed once someone else has replied" do
@@ -192,8 +192,8 @@ class Forum::ThreadTest < ActiveSupport::TestCase
 
     [flagged, waiting].each { |thread| create(:forum_post, thread:) }
 
-    assert_equal [flagged.id, waiting.id].sort, Forum::Thread.listed_for(reader).where(id: [flagged, waiting]).pluck(:id).sort
-    assert_equal [flagged.id, waiting.id].sort, Forum::Thread.listed.where(id: [flagged, waiting]).pluck(:id).sort
+    assert_equal_arrays [flagged.id, waiting.id], Forum::Thread.listed_for(reader).where(id: [flagged, waiting]).pluck(:id)
+    assert_equal_arrays [flagged.id, waiting.id], Forum::Thread.listed.where(id: [flagged, waiting]).pluck(:id)
     assert waiting.reload.visible_to?(reader)
   end
 

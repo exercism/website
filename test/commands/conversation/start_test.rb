@@ -8,7 +8,7 @@ class Conversation::StartTest < ActiveSupport::TestCase
 
     conversation = Conversation::Start.(admin, [alice, bob], "Hi both")
 
-    assert_equal [admin, alice, bob].map(&:id).sort, conversation.users.pluck(:id).sort
+    assert_equal_arrays [admin, alice, bob].map(&:id), conversation.users.pluck(:id)
     assert_equal ["Hi both"], conversation.messages.pluck(:content_markdown)
     assert_equal admin, conversation.messages.first.user
   end

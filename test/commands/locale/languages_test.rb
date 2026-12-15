@@ -5,7 +5,7 @@ class Locale::LanguagesTest < ActiveSupport::TestCase
     codes = Locale::Languages.(:hu)[:live].map(&:code)
 
     assert_equal %w[hu en], codes.first(2)
-    assert_equal LocaleConfig::SERVED.map(&:to_s).sort, codes.sort
+    assert_equal_arrays LocaleConfig::SERVED.map(&:to_s), codes
   end
 
   test "english leads when it is not the locale being read" do

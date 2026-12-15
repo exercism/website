@@ -297,7 +297,7 @@ class API::Forum::PostsControllerTest < API::BaseTestCase
     assert_equal({ "next_since" => third.id, "has_more" => false }, response.parsed_body["meta"])
     post = response.parsed_body["posts"].first
     assert_equal [2, 1, @current_user.handle], [post["number"], post["reply_to_post_number"], post.dig("author", "handle")]
-    assert_equal Forum::SerializePost.(second, @current_user).keys.map(&:to_s).sort, (post.keys - ["thread"]).sort
+    assert_equal_arrays Forum::SerializePost.(second, @current_user).keys.map(&:to_s), (post.keys - ["thread"])
     assert_equal(
       { "id" => thread.id, "title" => "A question", "title_html" => "A question", "slug" => thread.slug,
         "track_slug" => nil, "track_icon_url" => nil, "exercise_slug" => nil, "exercise_icon_url" => nil,

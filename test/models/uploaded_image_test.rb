@@ -45,7 +45,7 @@ class UploadedImageTest < ActiveSupport::TestCase
     create :uploaded_image
     text = "![](#{upload.url}) and [a link](#{linked.url})\n\n```\n#{upload.url}\n```"
 
-    assert_equal [upload, linked].sort, UploadedImage.in_text(text).sort
+    assert_equal_arrays [upload, linked], UploadedImage.in_text(text)
   end
 
   test "in_text ignores forged addresses and other attachments" do

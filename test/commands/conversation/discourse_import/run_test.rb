@@ -25,10 +25,10 @@ class Conversation::DiscourseImport::RunTest < ActiveSupport::TestCase
     stats = run!
 
     conversation = Conversation.sole
-    assert_equal [@alice, @bob].map(&:id).sort, conversation.users.pluck(:id).sort
+    assert_equal_arrays [@alice, @bob].map(&:id), conversation.users.pluck(:id)
     assert_equal ["First topic", "Second topic", "Reply"], conversation.messages.order(:created_at).pluck(:content_markdown)
     assert_equal [@bob, @alice, @bob].map(&:id), conversation.messages.order(:created_at).pluck(:user_id)
-    assert_equal [1001, 1101, 1002].sort, conversation.messages.pluck(:discourse_post_id).sort
+    assert_equal_arrays [1001, 1101, 1002], conversation.messages.pluck(:discourse_post_id)
     assert_equal conversation.messages.maximum(:created_at), conversation.last_message_at
     assert_equal 2, stats[:topics]
     assert_equal 1, stats[:sets_of_people]
@@ -151,7 +151,7 @@ class Conversation::DiscourseImport::RunTest < ActiveSupport::TestCase
 
     stats = run!
 
-    assert_equal [@alice, @bob, @carol].map(&:id).sort, Conversation.sole.users.pluck(:id).sort
+    assert_equal_arrays [@alice, @bob, @carol].map(&:id), Conversation.sole.users.pluck(:id)
     assert_equal 1, stats[:topics_sent_to_groups]
   end
 
@@ -163,7 +163,7 @@ class Conversation::DiscourseImport::RunTest < ActiveSupport::TestCase
 
     stats = run!
 
-    assert_equal [@alice, @bob].map(&:id).sort, Conversation.sole.users.pluck(:id).sort
+    assert_equal_arrays [@alice, @bob].map(&:id), Conversation.sole.users.pluck(:id)
     assert_equal 2, Conversation.sole.messages.count
     assert_equal 1, stats[:topics_with_one_person]
     assert_empty stats[:failures]
@@ -212,7 +212,7 @@ class Conversation::DiscourseImport::RunTest < ActiveSupport::TestCase
     assert_equal "https://forum.exercism.org/uploads/default/original/1X/#{DISCOURSE_UPLOAD_SHA1}.png", image.origin
     assert_equal "image/png", image.file.content_type
     assert_equal "![screenshot](#{image.url})", first.content_markdown
-    assert_equal [first.id, again.id].sort, image.references.where(referencer_type: "Conversation::Message").pluck(:referencer_id).sort
+    assert_equal_arrays [first.id, again.id], image.references.where(referencer_type: "Conversation::Message").pluck(:referencer_id)
     assert_equal 1, stats[:uploads_imported]
   end
 

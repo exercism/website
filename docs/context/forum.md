@@ -350,7 +350,7 @@ Each user's writes are limited with `rate_limit_for_user` in the API controllers
 - `postReported` replaces a flagged post with the message that a moderator is checking it.
 - `threadDeleted` visits the thread's category.
 
-The thread's `lastReadPostNumber` is not on the page. The server marks the writer's new reply as read.
+The thread's `lastReadPostNumber` is not on the page. The server marks the writer's new reply as read. `Shift+l` asks for it with `GET /api/v2/forum/threads/:id/reading` (see "Keyboard shortcuts").
 
 ### Live updates
 
@@ -616,6 +616,19 @@ They do nothing while the reader is in a field or the composer, or while a modal
 The keys that act on a thread or post click the button or link marked with `data-shortcut`, such as `data-shortcut="like"`, so they follow its rules about who can use it.
 If the button isn't on the page, the key does nothing.
 To add a shortcut, bind it in `useForumShortcuts` and list it in `ShortcutsModal`.
+
+`g` then `j` or `k` opens the next or previous thread in the last thread list the reader had open, at the post its row links to, as on Discourse.
+The hook remembers that list's threads while the forum stays open, and `u` uses the same record to go back to the list.
+On the list itself, or on a thread that isn't in the list, these keys open the list's first thread.
+If the reader hasn't opened a list since the forum loaded, they do nothing.
+
+`Shift+l` asks the server how far the reader has read the thread (`GET /api/v2/forum/threads/:id/reading`) and goes to the first post after that.
+If the post is on this page, it scrolls to it and selects it, and otherwise it visits the post's URL, which shows the page that holds it.
+Once everything is read, it goes to the last post.
+
+`Shift+c` puts the focus back in the reply dock's editor, with the cursor where it was, as Discourse's "Return to composer" does.
+It sends `requestEditorFocus` (`utils/forum/editor-focus.ts`), because CodeMirror must take the focus itself to keep its cursor.
+If the dock is closed, it does nothing.
 
 ## Rendering posts and messages
 

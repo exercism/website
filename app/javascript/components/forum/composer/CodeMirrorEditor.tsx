@@ -27,6 +27,7 @@ import {
   UploadRejectedError,
 } from '@/utils/forum/api'
 import { refusalMessage } from '@/utils/forum/errors'
+import { onEditorFocusRequest } from '@/utils/forum/editor-focus'
 import { reportError } from '@/utils/forum/report-error'
 import type { ForumUser } from '@/components/forum/types'
 import { useAppTranslation } from '@/i18n/useAppTranslation'
@@ -482,7 +483,9 @@ export default function CodeMirrorEditor({
       view.dispatch({ selection: { anchor: view.state.doc.length } })
       view.focus()
     }
+    const stopListening = onEditorFocusRequest(host, () => view.focus())
     return () => {
+      stopListening()
       view.destroy()
       viewRef.current = null
     }
@@ -678,7 +681,7 @@ export default function CodeMirrorEditor({
       }
     >
       <div ref={wrapRef} className={styles.inputWrap}>
-        <div ref={hostRef} className={styles.host} />
+        <div ref={hostRef} className={styles.host} data-markdown-editor />
         {mention && (
           <MentionMenu
             users={mentionUsers}

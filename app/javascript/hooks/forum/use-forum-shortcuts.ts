@@ -1,8 +1,23 @@
 import { useEffect, useRef, useState } from 'react'
 import { router, usePage } from '@inertiajs/react'
 import Mousetrap from 'mousetrap'
+import type {
+  ForumSharedProps,
+  PaginationMeta,
+  ThreadsIndexProps,
+  ThreadsShowProps,
+} from '@/components/forum/types'
+import { fetchReading } from '@/utils/forum/api'
+import { requestEditorFocus } from '@/utils/forum/editor-focus'
+import { jumpToPost } from '@/utils/forum/jump-to-post'
 import { loadSetting, saveSetting } from '@/utils/forum/local-storage'
-import { forumPath, threadListPath } from '@/utils/forum/urls'
+import { reportError } from '@/utils/forum/report-error'
+import {
+  forumPath,
+  threadListPath,
+  threadPath,
+  threadRowPath,
+} from '@/utils/forum/urls'
 
 const SETTING = 'forum-shortcuts'
 // The forum menu (ForumMenu) asks for the list with this event.
@@ -22,6 +37,21 @@ const GO_PLACES = {
 }
 const THREAD_LIST = 'Forum/Threads/Index'
 
+type PageProps = Partial<ThreadsIndexProps & ThreadsShowProps> &
+  ForumSharedProps &
+  Record<string, unknown>
+
+// Where each thread in the last list opens, in the list's order.
+interface LastList {
+  url: string
+  threads: { id: number; path: string }[]
+}
+
+interface ThreadPage {
+  thread: { id: number; slug: string }
+  meta: PaginationMeta
+}
+
 export interface ForumShortcuts {
   // Whether g was just pressed, so a hint can say which keys come next.
   isGoPending: boolean
@@ -38,19 +68,34 @@ export interface ForumShortcuts {
  * `data-shortcut`, so a button that isn't there does nothing.
  */
 export function useForumShortcuts(): ForumShortcuts {
-  const { component, url } = usePage()
+  const { component, url, props } = usePage<PageProps>()
   const [isOpen, setIsOpen] = useState(false)
   const [isEnabled, setIsEnabled] = useState(true)
   const [isGoPending, setIsGoPending] = useState(false)
-  const listUrl = useRef<string | null>(null)
+  const lastList = useRef<LastList | null>(null)
+  // The thread on screen, for g j, g k and Shift+l.
+  const threadPage = useRef<ThreadPage | null>(null)
+  const isSignedIn = useRef(false)
 
   useEffect(() => setIsEnabled(loadSetting(SETTING) !== 'off'), [])
 
+  const { threads, threadStates, thread, posts, viewer } = props
   useEffect(() => {
-    if (component === THREAD_LIST) {
-      listUrl.current = url
+    if (component === THREAD_LIST && threads) {
+      lastList.current = {
+        url,
+        threads: threads.results.map((listed) => ({
+          id: listed.id,
+          path: threadRowPath(listed, threadStates?.[listed.id]),
+        })),
+      }
     }
-  }, [component, url])
+    threadPage.current =
+      component !== THREAD_LIST && thread && posts
+        ? { thread, meta: posts.meta }
+        : null
+    isSignedIn.current = !!viewer
+  }, [component, url, threads, threadStates, thread, posts, viewer])
 
   useEffect(() => {
     const open = () => setIsOpen(true)
@@ -63,13 +108,15 @@ export function useForumShortcuts(): ForumShortcuts {
     // shortcuts link opens the list, which turns them back on.
     if (isEnabled) {
       bind('?', () => setIsOpen(true))
-      bind('j', () => selectItem(1), { repeats: true })
-      bind('k', () => selectItem(-1), { repeats: true })
+      bind('j', () => goTo('j') || selectItem(1), { repeats: true })
+      bind('k', () => goTo('k') || selectItem(-1), { repeats: true })
       bind('o', () => selectedItem()?.closest('a')?.click())
       bind('/', focusSearch)
       bind('c', () => press('new-thread'))
       bind('r', () => press('reply', selectedItem()))
       bind('shift+r', () => press('reply-to-thread'))
+      bind('shift+c', focusReplyDock)
+      bind('shift+l', goToFirstUnread)
       bind('l', () => (goTo('l') ? null : press('like', selectedItem())))
       bind('e', () => press('edit', selectedItem()))
       bind('q', () => press('quote'))
@@ -78,11 +125,11 @@ export function useForumShortcuts(): ForumShortcuts {
           return
         }
         if (component !== THREAD_LIST) {
-          router.visit(listUrl.current ?? forumPath())
+          router.visit(lastList.current?.url ?? forumPath())
         }
       })
-      // g, then within two seconds h, l, n, u or t. l and u do their own job
-      // unless g came first.
+      // g, then within two seconds h, l, n, u, t, j or k. l, u, j and k do
+      // their own job unless g came first.
       bind('g', startGo)
       bind('h', () => goTo('h'))
       bind('n', () => goTo('n'))
@@ -109,14 +156,47 @@ export function useForumShortcuts(): ForumShortcuts {
     setIsGoPending(true)
     goTimer.current = setTimeout(endGo, GO_WAIT_MS)
   }
-  // Whether the key went somewhere, which it only does straight after g.
-  function goTo(key: keyof typeof GO_PLACES): boolean {
+  // Whether the key was for g, which it only is straight after g. g j and g k
+  // go nowhere if the reader hasn't opened a thread list.
+  function goTo(key: keyof typeof GO_PLACES | 'j' | 'k'): boolean {
     if (!isGoPendingRef.current) {
       return false
     }
     endGo()
-    router.visit(GO_PLACES[key]())
+    const path =
+      key === 'j'
+        ? threadBeside(1)
+        : key === 'k'
+        ? threadBeside(-1)
+        : GO_PLACES[key]()
+    if (path) {
+      router.visit(path)
+    }
     return true
+  }
+  // As on Discourse, a thread that isn't in the list goes to the list's first
+  // thread.
+  function threadBeside(step: 1 | -1): string | null {
+    const list = lastList.current
+    if (!list) {
+      return null
+    }
+    const index = list.threads.findIndex(
+      ({ id }) => id === threadPage.current?.thread.id
+    )
+    return (
+      (index === -1 ? list.threads[0] : list.threads[index + step])?.path ??
+      null
+    )
+  }
+  function goToFirstUnread() {
+    const page = threadPage.current
+    if (!page || !isSignedIn.current) {
+      return
+    }
+    fetchReading(page.thread.id)
+      .then((lastRead) => showFirstUnread(page, lastRead))
+      .catch(reportError)
   }
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
@@ -195,6 +275,30 @@ function selectItem(step: 1 | -1): void {
   next?.focus({ preventScroll: true })
   // A post can be taller than the screen, so it is read from its top.
   next?.scrollIntoView({ block: next.matches('a') ? 'nearest' : 'start' })
+}
+
+// The first unread post can be on another page of the thread. Once everything
+// is read, it shows the last post.
+function showFirstUnread({ thread, meta }: ThreadPage, lastRead: number): void {
+  const numbers = [
+    ...document.querySelectorAll<HTMLElement>('article[data-post-number]'),
+  ].map((post) => Number(post.dataset.postNumber))
+  const next = numbers.find((number) => number > lastRead)
+  const isThisPage =
+    next !== undefined && (meta.currentPage === 1 || numbers[0] <= lastRead + 1)
+  const isAllRead = next === undefined && meta.currentPage >= meta.totalPages
+  const number = isThisPage ? next : isAllRead ? numbers.at(-1) : undefined
+
+  if (number === undefined) {
+    router.visit(threadPath(thread, lastRead + 1))
+  } else if (jumpToPost(number)) {
+    document.getElementById(`post-${number}`)?.focus({ preventScroll: true })
+  }
+}
+
+// Shift+c, as on Discourse, goes back to a reply that is open in the dock.
+function focusReplyDock(): void {
+  requestEditorFocus(document.querySelector('[data-reply-dock]'))
 }
 
 function press(shortcut: string, within: ParentNode | null = document): void {

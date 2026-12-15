@@ -54,8 +54,8 @@
     display: contents;
 }
 
-/* On a narrow screen, "Go to:" has its own line, then three keys, then the
-   last two, each row centred. */
+/* On a narrow screen, "Go to:" has its own line, then each row of keys,
+   centred. */
 @media (max-width: 719px) {
     .hint.hint {
         flex-direction: column;

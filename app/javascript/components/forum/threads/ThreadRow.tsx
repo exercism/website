@@ -6,7 +6,7 @@ import { StatusTag } from '@/components/forum/common/StatusTag'
 import { RelativeTime } from '@/components/forum/common/RelativeTime'
 import type { ForumThreadSummary, ThreadState } from '@/components/forum/types'
 import { formatCount } from '@/utils/forum/format'
-import { threadPath } from '@/utils/forum/urls'
+import { threadRowPath } from '@/utils/forum/urls'
 import { userOrDeleted } from '@/utils/forum/users'
 import { CategoryLabel } from '../categories/CategoryLabel'
 import { ThreadTitle } from '../common/ThreadTitle'
@@ -41,7 +41,7 @@ export function ThreadRow({ thread, state, isHighlighted }: ThreadRowProps) {
       data-thread-id={thread.id}
     >
       <Link
-        href={threadPath(thread, firstUnread(state))}
+        href={threadRowPath(thread, state)}
         className={styles.row}
         data-shortcut-item
       >
@@ -127,12 +127,4 @@ const STAT_PARTS = {
 // title, so threads with something new stand out without a count.
 function readToEnd(state?: ThreadState): boolean {
   return !!state && state.lastReadPostNumber !== null && !state.hasNewerPosts
-}
-
-// A thread with posts after the reader's reading opens at the first of them,
-// whether or not they watch it.
-function firstUnread(state?: ThreadState): number | undefined {
-  return state && !state.isNew && state.hasNewerPosts
-    ? (state.lastReadPostNumber ?? 0) + 1
-    : undefined
 }

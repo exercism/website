@@ -39,6 +39,9 @@ export type PostToCheck = {
     | 'deleted'
     | 'opening_post_cleared'
     | 'thread_deleted'
+    | 'title_restored'
+  // What rejecting an edit puts back, such as a thread's old title.
+  replacedText: string | null
   author: { handle: string; avatarUrl: string; links: { profile: string } }
   reasons: ReviewItem[]
   links: {

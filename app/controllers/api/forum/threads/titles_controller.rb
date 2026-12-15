@@ -5,7 +5,7 @@ class API::Forum::Threads::TitlesController < API::Forum::BaseController
   def update
     return render_403(:forum_thread_title_not_editable) unless @thread.title_editable_by?(current_user)
 
-    ::Forum::Thread::UpdateTitle.(@thread, string_param(:title).to_s.strip)
+    ::Forum::Thread::UpdateTitle.(@thread, string_param(:title).to_s.strip, actor: current_user)
     render json: { thread: ::Forum::SerializeThread.(@thread.reload) }
   end
 end

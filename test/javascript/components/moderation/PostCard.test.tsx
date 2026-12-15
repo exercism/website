@@ -18,6 +18,7 @@ const post: PostToCheck = {
   content: 'Sign up to my course',
   flaggedAt: '2026-12-03T08:56:35Z',
   rejectConsequence: 'hidden',
+  replacedText: null,
   author: {
     handle: 'bob',
     avatarUrl: 'https://example.com/bob.png',
@@ -169,4 +170,28 @@ test('Disable User asks first in a dialog', () => {
   userEvent.click(screen.getAllByRole('button', { name: 'Disable user' })[1])
 
   expect(mockRun).toHaveBeenCalledWith('/api/v2/moderation/users/bob/disable')
+})
+
+test("A thread's new title names the title on its buttons, and Reject says the old title comes back", () => {
+  render(
+    <PostCard
+      post={{
+        ...post,
+        rejectConsequence: 'title_restored',
+        replacedText: 'How do I solve Two Fer?',
+      }}
+    />
+  )
+
+  expect(
+    screen.getByRole('button', { name: 'Approve title' })
+  ).toBeInTheDocument()
+  userEvent.click(screen.getByRole('button', { name: 'Reject title' }))
+
+  expect(screen.getByText('Reject this title?')).toBeInTheDocument()
+  expect(
+    screen.getByText(
+      'The thread will go back to its old title, “How do I solve Two Fer?”.'
+    )
+  ).toBeInTheDocument()
 })

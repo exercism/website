@@ -22,7 +22,14 @@ export function PostCard({ post }: { post: PostToCheck }): JSX.Element {
     deleted: t('rejectConsequence.deleted'),
     opening_post_cleared: t('rejectConsequence.openingPostCleared'),
     thread_deleted: t('rejectConsequence.threadDeleted'),
+    title_restored: t('rejectConsequence.titleRestored', {
+      title: post.replacedText,
+    }),
   }[post.rejectConsequence]
+  // A thread's new title is an edit, so the buttons name the title.
+  const isTitle = post.rejectConsequence === 'title_restored'
+  const approveLabel = isTitle ? t('approveTitle') : t('approve')
+  const rejectLabel = isTitle ? t('rejectEditedTitle') : t('reject')
   const [confirmingReject, setConfirmingReject] = useState(false)
   const [confirmingDisable, setConfirmingDisable] = useState(false)
   const { author } = post
@@ -70,14 +77,14 @@ export function PostCard({ post }: { post: PostToCheck }): JSX.Element {
 
       <footer>
         <ActionButton
-          label={t('approve')}
+          label={approveLabel}
           icon={<CheckIcon />}
           tone="approve"
           disabled={isRunning}
           onClick={() => run(post.links.approve)}
         />
         <ActionButton
-          label={t('reject')}
+          label={rejectLabel}
           icon={<TrashIcon />}
           tone="danger"
           disabled={isRunning}
@@ -94,7 +101,7 @@ export function PostCard({ post }: { post: PostToCheck }): JSX.Element {
         open={confirmingReject}
         icon={<TrashLinesIcon />}
         tone="red"
-        title={t('rejectTitle')}
+        title={isTitle ? t('rejectEditedTitleQuestion') : t('rejectTitle')}
         description={rejectConsequence}
         cancelLabel={t('cancel')}
         onClose={() => setConfirmingReject(false)}
@@ -107,7 +114,7 @@ export function PostCard({ post }: { post: PostToCheck }): JSX.Element {
               run(post.links.reject)
             }}
           >
-            {t('reject')}
+            {rejectLabel}
           </button>
         }
       />

@@ -7,6 +7,7 @@ en:
       mentoring_post: Mentoring post
       solution_comment: Solution comment
       forum_post: Forum post
+      forum_thread_title: Forum thread title
     # What moderators see about a record, to tell it from the others
     contexts:
       mentoring_request: "Mentoring request on %{track}: %{exercise}"
@@ -14,6 +15,7 @@ en:
       mentoring_post: "Mentoring post to %{recipient} on %{track}: %{exercise}"
       solution_comment: "Comment on %{owner}'s solution to %{track}: %{exercise}"
       forum_post: "Forum post in “%{title}”"
+      forum_thread_title: "New title of the forum thread “%{title}”"
     # The rows of a user's moderation history and the log of recent actions
     actions:
       none: Removed restrictions
@@ -24,12 +26,16 @@ en:
       content_approved: Approved a post
       content_rejected: Rejected a post
       dismissed: Dismissed a report
+      edit_approved: Approved an edit
+      edit_rejected: Rejected an edit
     # What a moderator is told after a decision
     messages:
       domain_blocked: "%{domain} is now blocked."
       domain_unblocked: "%{domain} is no longer blocked."
       post_approved: Approved that post.
       post_rejected: Rejected that post.
+      edit_approved: Approved that edit.
+      edit_rejected: Rejected that edit, and put back what it replaced.
       item_dismissed: Dismissed that item.
       user_approved: "%{handle} is approved."
       user_disabled: "%{handle} is now disabled."

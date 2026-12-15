@@ -36,6 +36,8 @@ class Moderation::SerializePostsToCheck
       content: item.content_snapshot,
       flagged_at: item.created_at.iso8601,
       reject_consequence: record.moderation_reject_consequence,
+      # What rejecting an edit puts back, such as a thread's old title.
+      replaced_text: item.replaced_text,
       author: {
         handle: item.user.handle,
         avatar_url: item.user.avatar_url,

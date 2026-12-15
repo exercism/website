@@ -131,4 +131,43 @@ class API::Moderation::ItemsControllerTest < API::BaseTestCase
     assert_json_response({ error: { type: "moderation_item_about_user", message: "Approve or disable the user instead." } })
     assert item.reload.state_open?
   end
+
+  test "approving a thread's new title keeps it, and changes nothing else" do
+    setup_user(@moderator)
+    thread, item = flagged_title!
+
+    post approve_api_moderation_item_path(item), headers: @headers, as: :json
+
+    assert_response :ok
+    assert_json_response({ message: "Approved that edit." })
+    assert item.reload.state_resolved?
+    assert_equal "A new title", thread.reload.title
+    assert thread.first_post.moderation_checked?
+    assert_equal "edit_approved", ModerationAction.last.action
+  end
+
+  test "rejecting a thread's new title puts the old one back, and leaves the post alone" do
+    setup_user(@moderator)
+    thread, item = flagged_title!
+
+    post reject_api_moderation_item_path(item), headers: @headers, as: :json
+
+    assert_response :ok
+    assert_json_response({ message: "Rejected that edit, and put back what it replaced." })
+    assert item.reload.state_resolved?
+    assert_equal "An old title", thread.reload.title
+    assert thread.first_post.moderation_checked?
+    assert thread.visible?
+    assert_equal "edit_rejected", ModerationAction.last.action
+  end
+
+  private
+  def flagged_title!
+    author = create :user, roles: []
+    thread = create :forum_thread, user: author, title: "A new title"
+    opening = create :forum_post, thread:, user: author, moderation_status: :checked
+    Moderation::CheckWithJev.stubs(:call).returns(jev_flagged)
+    Moderation::CheckReplacement.(subject: thread, author:, text: "A new title", replaced_text: "An old title", record: opening)
+    [thread, ModerationItem.find_by!(subject: thread)]
+  end
 end

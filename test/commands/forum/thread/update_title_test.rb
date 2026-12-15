@@ -30,4 +30,28 @@ class Forum::Thread::UpdateTitleTest < ActiveSupport::TestCase
     assert_raises(ActiveRecord::RecordInvalid) { Forum::Thread::UpdateTitle.(thread, "Hi") }
     assert_equal "An old title", thread.reload.title
   end
+
+  test "a rename by the author is sent to Jev" do
+    author = create :user, roles: []
+    thread = create :forum_thread, user: author, title: "An old title"
+    opening = create :forum_post, thread:, user: author
+
+    assert_enqueued_with(job: MandateJob, args: lambda { |args|
+      args.first == "Moderation::CheckReplacement" &&
+        args.second.slice(:subject, :author, :text, :replaced_text, :record) ==
+          { subject: thread, author:, text: "A new title", replaced_text: "An old title", record: opening }
+    }) do
+      Forum::Thread::UpdateTitle.(thread, "A new title", actor: author)
+    end
+  end
+
+  test "a rename by a moderator, or without an actor, isn't sent to Jev" do
+    thread = create :forum_thread
+    create :forum_post, thread:, user: thread.user
+
+    assert_no_enqueued_jobs(only: MandateJob) do
+      Forum::Thread::UpdateTitle.(thread, "A new title", actor: create(:user, roles: [:moderator]))
+      Forum::Thread::UpdateTitle.(thread, "A newer title")
+    end
+  end
 end

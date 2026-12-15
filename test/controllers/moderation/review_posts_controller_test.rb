@@ -81,6 +81,7 @@ class Moderation::ReviewPostsControllerTest < ActionDispatch::IntegrationTest
         content: "Offensive words",
         flaggedAt: item.created_at.iso8601,
         rejectConsequence: "hidden",
+        replacedText: nil,
         author: { handle: "the-author", avatarUrl: author.avatar_url, links: { profile: "/profiles/the-author" } },
         reasons: [{
           id: item.id,

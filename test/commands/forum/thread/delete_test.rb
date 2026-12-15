@@ -106,4 +106,17 @@ class Forum::Thread::DeleteTest < ActiveSupport::TestCase
     assert_equal "deleted", item.resolution
     assert_equal "Spam spam spam", item.content_snapshot
   end
+
+  test "closes a review item about its title" do
+    create :user, :system
+    thread = create :forum_thread, title: "A spammy title"
+    post = create(:forum_post, thread:, user: thread.user)
+    Moderation::CreateReviewItem.(thread, thread.user, jev_flagged, text: thread.title, record: post, replaced_text: "An old title")
+
+    Forum::Thread::Delete.(thread)
+
+    item = ModerationItem.sole
+    assert item.state_resolved?
+    assert_equal "deleted", item.resolution
+  end
 end

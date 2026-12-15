@@ -8,7 +8,8 @@
 #
 # A top-level category can have subcategories (areas), as Bugs, problems and
 # questions does. A subcategory has its own key, and has its own flags as well
-# as its parent's.
+# as its parent's. A subcategory can set track_specific: false to turn off its
+# parent's track filter.
 class Forum::Category
   # An audience limits a category to one group of users, and the category is
   # a 404 for everyone else. Forum.audiences says which groups a user belongs
@@ -45,7 +46,7 @@ class Forum::Category
     {
       key: "building", slug: "building-exercism", track_specific: true,
       subcategories: [
-        { key: "building_forum", slug: "forum" },
+        { key: "building_forum", slug: "forum", track_specific: false },
         { key: "building_maintainer_admins", slug: "maintainer-admins", audience: :maintainer_admins },
         { key: "building_moderators", slug: "moderators", audience: :moderators }
       ]
@@ -99,7 +100,7 @@ class Forum::Category
   attr_reader :key, :slug, :old_slugs, :parent, :subcategories, :audience
 
   def initialize(key:, slug:, parent: nil, subcategories: [], old_slugs: [],
-                 moderators_only_threads: false, track_specific: false, locale_specific: false, audience: :everyone)
+                 moderators_only_threads: false, track_specific: nil, locale_specific: false, audience: :everyone)
     raise ArgumentError, "Unknown audience #{audience}" unless AUDIENCES.include?(audience)
 
     @key = key
@@ -126,9 +127,10 @@ class Forum::Category
   # Forum::Thread::NotifyReaders).
   def live_stream = ["forum_category", key]
 
-  # A subcategory has these if its parent does.
+  # A subcategory has these if its parent does, except that it can set
+  # track_specific itself.
   def moderators_only_threads? = @moderators_only_threads || !!parent&.moderators_only_threads?
-  def track_specific? = @track_specific || !!parent&.track_specific?
+  def track_specific? = @track_specific.nil? ? !!parent&.track_specific? : @track_specific
   def locale_specific? = @locale_specific || !!parent&.locale_specific?
 
   def slug?(word) = word == slug || old_slugs.include?(word)

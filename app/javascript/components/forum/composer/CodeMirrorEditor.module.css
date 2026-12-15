@@ -1,6 +1,9 @@
-/* The text, with the mention menu placed over it. */
+/* The open mention or emoji menu, over everything, modals included. */
+.menuLayer {
+    z-index: 110;
+}
+
 .inputWrap {
-    position: relative;
     flex: 1;
     display: flex;
     min-height: 0;

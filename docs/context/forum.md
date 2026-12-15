@@ -662,6 +662,8 @@ Typing `:lang` offers only tracks.
 Arrow keys, Enter, Tab and Escape work as in the mention menu, and so does the mouse.
 Choosing one inserts its shortcode and a space (`:rocket: `), as choosing a mention inserts the handle, and the preview shows the emoji.
 The composer gets the tracks from `useForumTracks`, as the track pickers do.
+The emoji and mention menus render in a portal on the page's body (Floating UI), so a long menu never makes the composer scroll.
+Each opens below the `:` or `@`, or above it if there's no room below.
 
 ## Footnotes
 

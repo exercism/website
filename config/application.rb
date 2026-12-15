@@ -14,6 +14,7 @@ require_relative 'image_build' if ENV['EXERCISM_IMAGE_BUILD']
 module Website
   class Application < Rails::Application
     config.load_defaults 8.1
+    config.yjit = true
 
     config.active_job.queue_adapter = :sidekiq
 

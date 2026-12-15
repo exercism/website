@@ -9,10 +9,25 @@ import '@testing-library/jest-dom/extend-expect'
 import Editor from '../../../../../app/javascript/components/Editor'
 import { buildEditor } from './buildEditor'
 import userEvent from '@testing-library/user-event'
+import { rest } from 'msw'
+import { setupServer } from 'msw/node'
 import { EDITOR_SETTINGS_STORAGE_KEY } from '../../../../../app/javascript/components/editor/useDefaultSettings'
+
+let savedSettings: unknown = null
+const server = setupServer(
+  rest.patch('https://exercism.test/settings', (req, res, ctx) => {
+    savedSettings = req.body
+
+    return res(ctx.json({}))
+  })
+)
+
+beforeAll(() => server.listen())
+afterAll(() => server.close())
 
 beforeEach(() => {
   localStorage.clear()
+  savedSettings = null
 })
 
 test('change theme', async () => {
@@ -116,4 +131,33 @@ test('falls back to the defaults when the saved settings are corrupt', () => {
 
   expect(screen.getByText('Wrap: on')).toBeInTheDocument()
   expect(screen.getByText('Tab behavior: captured')).toBeInTheDocument()
+})
+
+test('saves a vimrc when vim is chosen', async () => {
+  render(<Editor {...buildEditor()} />)
+
+  userEvent.click(screen.getByAltText('Settings'))
+  expect(
+    screen.queryByText('manage a custom vimrc file')
+  ).not.toBeInTheDocument()
+
+  userEvent.click(await screen.findByLabelText('Vim'))
+  userEvent.click(
+    screen.getByRole('button', { name: 'manage a custom vimrc file' })
+  )
+
+  const textarea = await screen.findByLabelText(/Add key mappings/)
+  userEvent.type(textarea, 'map <Space> <C-F>{enter}set number')
+  expect(await screen.findByText('set number')).toBeInTheDocument()
+
+  userEvent.click(screen.getByRole('button', { name: 'Save' }))
+
+  await waitFor(() => {
+    expect(savedSettings).toEqual({
+      user: { vimrc: 'map <Space> <C-F>\nset number' },
+    })
+  })
+  await waitFor(() => {
+    expect(screen.queryByLabelText(/Add key mappings/)).not.toBeInTheDocument()
+  })
 })

@@ -61,6 +61,7 @@
 
 /* Misc */
 @import "../modals/bug-report";
+@import "../modals/vimrc";
 @import "../components/markdown-editor";
 @import "../modals/generic-confirmation";
 @import "../modals/generic-destructive";

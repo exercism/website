@@ -186,10 +186,19 @@ body:has(#page-editor, .c-editor-skeleton) {
             @apply z-dropdown;
 
             & .setting {
-                @apply flex items-center justify-between;
+                @apply flex flex-wrap items-center justify-between;
                 @apply mb-16;
                 &:last-child {
                     @apply mb-0;
+                }
+
+                & .footer {
+                    @apply w-fill mt-8;
+                    @apply text-15 leading-150 text-textColor6;
+
+                    & button {
+                        @apply text-prominentLinkColor font-medium underline;
+                    }
                 }
 
                 /* The dialog shrinks to its min-content width, so any

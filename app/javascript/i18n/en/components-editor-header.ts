@@ -22,4 +22,12 @@ export default {
   'settings.editorConfigurationLabel':
     "A series of radio buttons to configure the Exercism's code editor",
   keyboardShortcuts: 'Keyboard Shortcuts',
+  'settings.manageVimrc': 'You can <0>manage a custom vimrc file</0>',
+  'vimrc.title': 'Your vimrc',
+  'vimrc.instructions':
+    'Add key mappings, one per line, using map, noremap or unmap and their n, v, x, o and i forms. Other lines are skipped.',
+  'vimrc.skipped': 'These lines will be skipped:',
+  'vimrc.line': 'Line {{number}}:',
+  'vimrc.save': 'Save',
+  'vimrc.cancel': 'Cancel',
 }

@@ -44,10 +44,10 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
-  # The daily run restarts tasks that have been running since the last deploy,
+  # The scheduled run restarts tasks that have been running for a day or more,
   # so a process that has grown is replaced. See the check job below.
   schedule:
-    - cron: 0 1 * * *
+    - cron: 0 */2 * * *
 
 # Nothing in this job reads or writes the repository through the Actions
 # token: AWS and Cloudflare are reached with their own credentials.
@@ -78,9 +78,10 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       # A push to main deploys and restarts every task. If main's newest
-      # commit is less than a day old, the scheduled run has nothing to
-      # restart, and every restart costs the processes their warmed-up state.
-      - name: Skip the scheduled run if main was deployed in the last day
+      # commit is less than a day old, the scheduled run skips the deploy,
+      # because every restart costs the processes their warmed-up state.
+      # Once main has been quiet for a day, each scheduled run deploys.
+      - name: Skip the scheduled run if main had a commit in the last day
         id: decide
         env:
           EVENT_NAME: ${{ github.event_name }}
@@ -359,7 +360,8 @@ jobs:
       #
       # A healthy rollout takes about 7 minutes. Boot runs migrations, an i18n
       # sync capped at 6 minutes and EFS cache warming, and the health-check
-      # grace period is 10 minutes, so 20 minutes leaves headroom.
+      # grace period is 10 minutes, so 20 minutes leaves headroom while staying
+      # well inside the 2-hourly schedule.
       #
       # Sidekiq and the locale-redirect Worker deploy after this step. If the
       # web tier doesn't roll out, they won't deploy either. That is intended,

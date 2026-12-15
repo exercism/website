@@ -618,12 +618,12 @@ GEM
       logger
     show_me_the_cookies (6.0.0)
       capybara (>= 2, < 4)
-    sidekiq (7.3.9)
-      base64
-      connection_pool (>= 2.3.0)
-      logger
-      rack (>= 2.2.4)
-      redis-client (>= 0.22.2)
+    sidekiq (8.1.8)
+      connection_pool (>= 3.0.0)
+      json (>= 2.16.0)
+      logger (>= 1.7.0)
+      rack (>= 3.2.0)
+      redis-client (>= 0.29.0)
     sidekiq-failures (1.1.0)
       sidekiq (>= 4.0.0)
     sidekiq-scheduler (6.0.2)
@@ -803,7 +803,7 @@ DEPENDENCIES
   sentry-rails
   sentry-ruby
   show_me_the_cookies
-  sidekiq (~> 7.2)
+  sidekiq (~> 8.1)
   sidekiq-failures
   sidekiq-scheduler
   skylight

@@ -105,10 +105,11 @@ class SerializeExerciseAssignment
     plain_text(header).strip.gsub(/^(^\d+)\.\s*(.*)/, '\2')
   end
 
-  # The wrap width matches the old Commonmarker default, so that the
-  # re-parsed hints keep the same line breaks.
+  # Width 0 keeps the author's line breaks. If Commonmarker wrapped the text,
+  # it could break `seq[i + size - 1]` before the "-", and the re-parsed
+  # line would become a list item.
   def commonmark(node)
-    node.to_commonmark(options: { render: { width: 120 } })
+    node.to_commonmark(options: { render: { width: 0 } })
   end
 
   def plain_text(node)

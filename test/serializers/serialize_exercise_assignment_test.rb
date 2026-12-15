@@ -9,7 +9,7 @@ class SerializeExerciseAssignmentTest < ActiveSupport::TestCase
     expected = [
       <<~HINT
         <ul>
-        <li>The <a href=\"http://ruby-for-beginners.rubymonstas.org/built_in_classes/strings.html\" target=\"_blank\" rel=\"noreferrer\">rubymostas strings guide</a> has a nice\nintroduction to Ruby strings.</li>\n<li>The <code>String</code> object has many useful <a href=\"https://ruby-doc.org/core-2.7.0/String.html\" target=\"_blank\" rel=\"noreferrer\">built-in methods</a>.</li>
+        <li>The <a href=\"http://ruby-for-beginners.rubymonstas.org/built_in_classes/strings.html\" target=\"_blank\" rel=\"noreferrer\">rubymostas strings guide</a> has a nice introduction to Ruby strings.</li>\n<li>The <code>String</code> object has many useful <a href=\"https://ruby-doc.org/core-2.7.0/String.html\" target=\"_blank\" rel=\"noreferrer\">built-in methods</a>.</li>
         </ul>
       HINT
     ]
@@ -117,8 +117,7 @@ class SerializeExerciseAssignmentTest < ActiveSupport::TestCase
       <pre><code class=\"language-ruby\">LogLineParser.log_level('[ERROR]: Invalid operation')
       // Returns: \"error\"\n</code></pre>
     HINT_2
-      <p>Implement the <code>LogLineParser.reformat</code> method that reformats the log line, putting the message first and the log level
-      after it in parentheses:</p>
+      <p>Implement the <code>LogLineParser.reformat</code> method that reformats the log line, putting the message first and the log level after it in parentheses:</p>
       <pre><code class=\"language-ruby\">LogLineParser.reformat('[INFO]: Operation completed')
       // Returns: \"Operation completed (info)\"
       </code></pre>
@@ -134,20 +133,16 @@ class SerializeExerciseAssignmentTest < ActiveSupport::TestCase
 
     expected = [[<<~HINT_1], [<<~HINT_2], [<<~HINT_3]]
       <ul>
-      <li>There are different ways to search for text in a string, which can be found on the <a href=\"https://ruby-doc.org/core-2.7.0/String.html\" target=\"_blank\" rel=\"noreferrer\">Ruby language official
-      documentation</a>.</li>
+      <li>There are different ways to search for text in a string, which can be found on the <a href=\"https://ruby-doc.org/core-2.7.0/String.html\" target=\"_blank\" rel=\"noreferrer\">Ruby language official documentation</a>.</li>
       <li>There are <a href=\"https://ruby-doc.org/core-2.7.0/String.html#method-i-strip\" target=\"_blank\" rel=\"noreferrer\">built in methods</a> to strip white space.</li>
       </ul>
     HINT_1
       <ul>
-      <li>Ruby <code>String</code> objects have a <a href=\"https://ruby-doc.org/core-2.7.0/String.html#method-i-downcase\" target=\"_blank\" rel=\"noreferrer\">method</a> to perform this
-      operation.</li>
+      <li>Ruby <code>String</code> objects have a <a href=\"https://ruby-doc.org/core-2.7.0/String.html#method-i-downcase\" target=\"_blank\" rel=\"noreferrer\">method</a> to perform this operation.</li>
       </ul>
     HINT_2
       <ul>
-      <li>There are several ways to <a href=\"http://ruby-for-beginners.rubymonstas.org/built_in_classes/strings.html\" target=\"_blank\" rel=\"noreferrer\">concatenate
-      strings</a>, but the preferred one is usually
-      <a href=\"http://ruby-for-beginners.rubymonstas.org/built_in_classes/strings.html\" target=\"_blank\" rel=\"noreferrer\">string interpolation</a>
+      <li>There are several ways to <a href=\"http://ruby-for-beginners.rubymonstas.org/built_in_classes/strings.html\" target=\"_blank\" rel=\"noreferrer\">concatenate strings</a>, but the preferred one is usually <a href=\"http://ruby-for-beginners.rubymonstas.org/built_in_classes/strings.html\" target=\"_blank\" rel=\"noreferrer\">string interpolation</a>
       </li>
       </ul>
     HINT_3
@@ -328,5 +323,32 @@ class SerializeExerciseAssignmentTest < ActiveSupport::TestCase
       <p>The typespec should explain that the function accepts a single argument, a non-negative integer, and returns a string.</p>
     TEXT
     assert_equal expected_text, task[:text]
+  end
+
+  test "serialize long lines without breaking code spans" do
+    solution = create :concept_solution
+
+    instructions = <<~INSTRUCTIONS.strip
+      # Instructions
+
+      Implement `sliding_window(seq, size)` as a **stateful generator** that returns an iterator function yielding consecutive slices of length `size` from `seq`.
+      Each slice should be a sequence table containing `seq[i]` through `seq[i + size - 1]`.
+
+      ## 1. Slide the window
+
+      Implement `sliding_window(seq, size)` as a **stateful generator** that returns an iterator function yielding consecutive slices of length `size` from `seq`.
+      Each slice should be a sequence table containing `seq[i]` through `seq[i + size - 1]`.
+    INSTRUCTIONS
+
+    solution.git_exercise.stubs(:instructions).returns(instructions)
+
+    serialized = SerializeExerciseAssignment.(solution)
+
+    expected = <<~HTML
+      <p>Implement <code>sliding_window(seq, size)</code> as a <strong>stateful generator</strong> that returns an iterator function yielding consecutive slices of length <code>size</code> from <code>seq</code>.
+      Each slice should be a sequence table containing <code>seq[i]</code> through <code>seq[i + size - 1]</code>.</p>
+    HTML
+    assert_equal expected, serialized[:overview]
+    assert_equal expected, serialized[:tasks].first[:text]
   end
 end

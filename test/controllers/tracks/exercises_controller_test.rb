@@ -376,7 +376,7 @@ class Tracks::ExercisesControllerTest < ActionDispatch::IntegrationTest
 
     assert_response :success
     assert_select "turbo-frame#tf-main"
-    assert_select "head", count: 0
+    refute_match(/<head[\s>]/, response.body)
   end
 
   test "edit: creates a solution if one is missing" do

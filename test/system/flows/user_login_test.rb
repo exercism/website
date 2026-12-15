@@ -119,6 +119,8 @@ module Flows
         click_on "Log In"
         find('label', text: "I accept Exercism's Terms of Service").click
         find('label', text: "I accept Exercism's Privacy Policy").click
+        assert_checked_field "I accept Exercism's Terms of Service", visible: :all
+        assert_checked_field "I accept Exercism's Privacy Policy", visible: :all
         click_on "Save & Get Started"
 
         assert_text "Join the Ruby Track", wait: 10

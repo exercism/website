@@ -22,9 +22,9 @@ type Props = {
       smallTeam: Text
       ethics: Text
     }
-    donateSection: Text & { donateButton: string; tasksButton: string }
+    donateSection: Text & { donateButton: string }
   }
-  links: { donate: string; contributingTasks: string }
+  links: { donate: string }
   aboutNav: AboutNavProps
   meta: PageMeta
 }
@@ -157,13 +157,6 @@ export default function Show({
               <div className="grid grid-cols-1 md:grid-cols-2-auto gap-24">
                 <a className="btn-l btn-primary" href={links.donate}>
                   <span>{copy.donateSection.donateButton}</span>
-                </a>
-                <a
-                  className="btn-l btn-enhanced"
-                  href={links.contributingTasks}
-                >
-                  <span>{copy.donateSection.tasksButton}</span>
-                  <GraphicalIcon icon="arrow-right" />
                 </a>
               </div>
             </div>

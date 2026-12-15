@@ -22,7 +22,6 @@ class Track < ApplicationRecord
   has_many :documents # rubocop:disable Rails/HasManyOrHasOneDependent
 
   # TODO: Pre-launch: remove dependent: :destroy
-  has_many :tasks, class_name: "Github::Task", dependent: :destroy
 
   has_many :github_team_members, class_name: "Github::TeamMember", dependent: :destroy
 

@@ -112,34 +112,6 @@
                     & p {
                         @apply text-p-base mb-10;
                     }
-                    & .issues {
-                        @apply flex items-center;
-                        @apply text-15 leading-160;
-                        @apply text-textColor2 font-semibold;
-                        @apply mb-12;
-
-                        & .c-icon {
-                            height: 15px;
-                            width: 15px;
-                            filter: var(--textColor6-filter);
-                            @apply me-12;
-                        }
-                    }
-                    & .track-icons {
-                        @apply flex mb-12;
-                        & .c-track-icon {
-                            height: 48px;
-                            width: 48px;
-                            @apply me-12;
-                        }
-                    }
-                    & .tracks-list {
-                        @apply text-textColor6 font-medium;
-                        @apply text-15 leading-160;
-                        @apply mb-16;
-                    }
-                    & .c-prominent-link {
-                    }
                 }
             }
         }

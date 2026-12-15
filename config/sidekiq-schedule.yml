@@ -85,9 +85,9 @@ analyze_tables:
   queue: dribble
 
 # 1am Tuesday
-sync_issues_and_tasks:
+sync_issues:
   cron: "0 1 * * 2"
-  class: "SyncIssuesAndTasksJob"
+  class: "SyncIssuesJob"
   queue: dribble
 
 # 1am Wednesday

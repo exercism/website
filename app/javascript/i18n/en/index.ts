@@ -29,7 +29,6 @@ import componentsCommunity from './components-community'
 import componentsCommunitySolutions from './components-community-solutions'
 import componentsConceptMap from './components-concept-map'
 import componentsContributing from './components-contributing'
-import componentsContributingTasksListTask from './components-contributing-tasks-list-task'
 import componentsDonations from './components-donations'
 import componentsDonationsStripeFormUseStripeFormTs from './components-donations-stripe-form-useStripeForm.ts'
 import componentsDonationsSubscriptionForm from './components-donations-subscription-form'
@@ -294,7 +293,6 @@ import componentsTooltipsAutomationLockedTooltipTsx from './components-tooltips-
 import componentsTooltipsConceptTooltipTsx from './components-tooltips-ConceptTooltip.tsx'
 import componentsTooltipsExerciseTooltipTsx from './components-tooltips-ExerciseTooltip.tsx'
 import componentsTooltipsStudentTooltip from './components-tooltips-studentTooltip'
-import componentsTooltipsTaskTooltip from './components-tooltips-task-tooltip'
 import componentsTooltipsToolingTooltipTsx from './components-tooltips-ToolingTooltip.tsx'
 import componentsTooltipsUserTooltipTsx from './components-tooltips-UserTooltip.tsx'
 import componentsTrack from './components-track'
@@ -373,8 +371,6 @@ export default {
   'components/community-solutions': componentsCommunitySolutions,
   'components/concept-map': componentsConceptMap,
   'components/contributing': componentsContributing,
-  'components/contributing/tasks-list/task':
-    componentsContributingTasksListTask,
   'components/donations': componentsDonations,
   'components/donations/stripe-form/useStripeForm.ts':
     componentsDonationsStripeFormUseStripeFormTs,
@@ -803,7 +799,6 @@ export default {
   'components/tooltips/ExerciseTooltip.tsx':
     componentsTooltipsExerciseTooltipTsx,
   'components/tooltips/student-tooltip': componentsTooltipsStudentTooltip,
-  'components/tooltips/task-tooltip': componentsTooltipsTaskTooltip,
   'components/tooltips/ToolingTooltip.tsx': componentsTooltipsToolingTooltipTsx,
   'components/tooltips/UserTooltip.tsx': componentsTooltipsUserTooltipTsx,
   'components/track': componentsTrack,

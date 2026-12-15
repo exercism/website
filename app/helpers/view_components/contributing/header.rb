@@ -59,8 +59,7 @@ module ViewComponents
             data: scroll_into_view(:tasks)
           ) do
             graphical_icon(:tasks) +
-              tag.span(I18n.t("components.contributing.header.explore_tasks")) +
-              tag.span(number_with_delimiter(tasks_size), class: 'count')
+              tag.span(I18n.t("components.contributing.header.explore_tasks"))
           end,
 
           link_to(
@@ -86,11 +85,6 @@ module ViewComponents
 
       def guard!
         raise "Incorrect track nav tab" unless TABS.include?(selected_tab)
-      end
-
-      memoize
-      def tasks_size
-        number_with_delimiter(Github::Task.count)
       end
 
       memoize

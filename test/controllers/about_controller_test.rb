@@ -8,7 +8,7 @@ class AboutControllerTest < ActionDispatch::IntegrationTest
     assert_inertia_component "About/Show"
     assert_inertia_props(
       copy: I18n.t("about.show").deep_transform_keys { |key| key.to_s.camelize(:lower) }.deep_symbolize_keys,
-      links: { donate: donate_path, contributingTasks: contributing_tasks_path },
+      links: { donate: donate_path },
       aboutNav: {
         copy: {
           aboutExercism: "About Exercism",

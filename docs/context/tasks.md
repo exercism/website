@@ -19,6 +19,24 @@ The website records the items and notes when anything happens on them.
 
 Only `exercism-agent` creates tasks and changes them.
 
+## The page
+
+`/contributing/tasks` (`Contributing::TasksController#index`) is an Inertia page in the forum's style.
+Its page object is `Inertia::Contributing::Tasks`, and its React page is `pages/Contributing/Tasks/Index.tsx`, with its components in `components/tasks/`.
+Anyone can see it, and a signed-out visitor's copy is cached for ten minutes, as the forum's lists are.
+
+- Each person sees only the items they could open themselves (`TaskItem.visible_to`), and a task with none of them is hidden from them.
+  Forum threads follow `Forum::Thread.visible_to(user)`.
+  The website doesn't know who can open a private repo, so items in private repos are hidden from everyone on the page.
+- `Task::Filter` applies the filters, which are all in the query string:
+  `mine` (`waiting_on`, `contributed` or `watching`, for the signed-in person's own lists, which need sign-in), `waiting_on` and `person` (handles), `repo` (a full name such as `exercism/ruby`) and `track` (a slug).
+  `person` lists the tasks waiting on the person or that they contributed to.
+  `track` matches GitHub items in the track's repos (`Track.slug_from_repo`) and forum threads about the track.
+- `Task::Retrieve` lists the latest activity on the visible items first, 30 to a page.
+- `Task::SerializeForViewer` gives each task its visible items, who it is waiting on, its contributors and whether the viewer watches it.
+  A task is outdated while one of its visible items has `agent_pending_since` set, and the row shows "New activity" with the earliest of those times.
+- Anyone signed in can watch or unwatch a task they can see with `POST` and `DELETE /api/v2/tasks/:uuid/watch`, which return `{ is_watching }`.
+
 ## The agent's API
 
 `exercism-agent` uses these endpoints with its Bearer token.

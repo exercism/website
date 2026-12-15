@@ -79,6 +79,7 @@ class SitemapsController < ApplicationController
 
       [contributing_root_url, Date.new(2022, 3, 1), :monthly, 0.9],
       [contributing_contributors_url, Date.new(2022, 3, 1), :daily, 0.7],
+      [contributing_tasks_url, Date.new(2022, 3, 1), :daily, 0.7],
       [mentoring_url, Date.new(2022, 3, 1), :monthly, 0.9],
       [donate_url, Date.new(2022, 3, 1), :monthly, 0.9],
 

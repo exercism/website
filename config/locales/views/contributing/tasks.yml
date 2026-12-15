@@ -1,0 +1,6 @@
+en:
+  contributing:
+    tasks:
+      index:
+        meta_title: Tasks
+        meta_description: See the work happening across Exercism's GitHub issues, pull requests and forum threads, and who each task is waiting on.

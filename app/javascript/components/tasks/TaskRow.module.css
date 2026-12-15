@@ -1,0 +1,161 @@
+/* Section: Row */
+
+.row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: start;
+    gap: 12px 16px;
+    padding: 16px;
+
+    & + & {
+        border-top: 1px solid var(--borderColor7);
+    }
+
+    @media (min-width: 720px) {
+        grid-template-columns: var(--task-columns);
+        gap: 24px;
+        padding-inline: 24px;
+    }
+}
+
+/* Section: Task */
+
+.main {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-width: 0;
+}
+
+.titleLine {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 10px;
+}
+
+.title {
+    overflow-wrap: anywhere;
+    font-size: 16px;
+    font-weight: 600;
+    line-height: 1.35;
+    color: var(--textColor1);
+}
+
+/* While something on the task hasn't been looked at, in the forum's gold. */
+.outdated {
+    padding: 0 8px;
+    border-radius: 6px;
+    background: var(--forum-gold-soft);
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 22px;
+    white-space: nowrap;
+    color: var(--forum-gold);
+}
+
+.tracks {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.items {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.contributors {
+    font-size: 13px;
+    line-height: 1.45;
+    color: var(--textColor6);
+}
+
+/* Section: Waiting on */
+
+.waitingOn {
+    grid-column: 1 / -1;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+
+    @media (min-width: 720px) {
+        grid-column: auto;
+        display: block;
+        padding-top: 1px;
+    }
+}
+
+/* The column's heading names it on wide screens. */
+.columnLabel {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--textColor6);
+
+    @media (min-width: 720px) {
+        display: none;
+    }
+}
+
+.people {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 10px;
+
+    @media (min-width: 720px) {
+        flex-direction: column;
+    }
+}
+
+.person {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--textColor2);
+}
+
+.avatar {
+    flex-shrink: 0;
+    width: 24px;
+    height: 24px;
+}
+
+.handle {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.nobody {
+    font-size: 14px;
+    color: var(--textColor6);
+}
+
+/* Section: Activity and watching */
+
+.activity {
+    display: none;
+
+    @media (min-width: 720px) {
+        display: block;
+        padding-top: 2px;
+        font-size: 14px;
+        text-align: center;
+        color: var(--textColor6);
+    }
+}
+
+.watch {
+    grid-column: 2;
+    grid-row: 1;
+
+    @media (min-width: 720px) {
+        grid-column: auto;
+        grid-row: auto;
+        margin-top: -6px;
+    }
+}

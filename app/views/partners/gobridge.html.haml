@@ -13,7 +13,7 @@
       .btns.flex.flex-col.md:flex-row.md:items-center
         = link_to t('.header.mentor_button'), mentoring_path, class: 'btn-primary btn-m mb-16 md:mb-0 md:me-16'
         = link_to t('.header.learn_button'), track_path('go'), class: 'btn-secondary btn-m md:ms-16'
-        -# = link_to "Contribute to the Track", contributing_tasks_path(track_slug: "go"), class: 'btn-secondary btn-m'
+        -# = link_to "Contribute to the Track", contributing_tasks_path(track: "go"), class: 'btn-secondary btn-m'
 
   %article
     %section.mentoring-section.pt-40.md:pt-56.mb-16.md:mb-48
@@ -78,7 +78,7 @@
             .text-h3= t('.contributing_section.mentor_box.title')
             = graphical_icon "arrow-right"
 
-          = link_to contributing_tasks_path(track_slug: "go"), class: 'box e-hover-grow' do
+          = link_to contributing_tasks_path(track: "go"), class: 'box e-hover-grow' do
             = graphical_icon "tasks", category: 'graphics'
             .tag= t('.contributing_section.build_box.tag')
             .text-h3= t('.contributing_section.build_box.title')

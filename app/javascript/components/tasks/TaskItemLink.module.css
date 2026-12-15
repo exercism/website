@@ -1,0 +1,55 @@
+/* A line for each item: its icon, where it is, its title and a dot if it has
+   activity that hasn't been looked at. The title is cut short to fit. */
+.item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+    max-width: 100%;
+    font-size: 14px;
+    line-height: 1.5;
+    color: var(--textColor6);
+
+    &:hover .title {
+        color: var(--colorPurpleToBrightPurple);
+        text-decoration: underline;
+    }
+}
+
+.icon {
+    flex-shrink: 0;
+    width: 15px;
+    height: 15px;
+}
+
+/* The colours GitHub gives each state. */
+.open .icon {
+    color: var(--successColor);
+}
+
+.closed .icon,
+.merged .icon,
+.thread .icon {
+    color: var(--colorPurpleToBrightPurple);
+}
+
+.where {
+    flex-shrink: 0;
+    font-weight: 500;
+    color: var(--textColor5);
+}
+
+.title {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.pending {
+    flex-shrink: 0;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--forum-gold);
+}

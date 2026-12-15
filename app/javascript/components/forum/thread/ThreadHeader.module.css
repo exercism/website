@@ -23,4 +23,22 @@
     font-weight: 600;
     line-height: inherit;
     color: var(--textColor1);
+
+    /* Room for the pencil too. */
+    &.editable {
+        padding-inline-end: 70px;
+    }
+}
+
+/* The eye reaches back into the title's room with its own negative margin.
+   The pencil follows it, and this margin takes the pencil back into the room
+   too, so the buttons never wrap onto a line of their own. */
+.buttons {
+    display: inline-flex;
+    align-items: center;
+    vertical-align: middle;
+
+    &.editable {
+        margin-inline-start: -32px;
+    }
 }

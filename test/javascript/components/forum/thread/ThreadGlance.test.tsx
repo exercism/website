@@ -93,6 +93,7 @@ const viewerState = {
   deletablePostIds: [],
   deletingOpeningPostDeletesThread: true,
   canDeleteThread: false,
+  canEditTitle: false,
   canMarkResolution: false,
   canReply: true,
   isWatching: true,

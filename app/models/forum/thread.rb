@@ -184,6 +184,9 @@ class Forum::Thread < ApplicationRecord
   def accepts_edits_from?(user) = !locked? || Forum.moderator?(user)
   def accepts_replies_from?(user) = accepts_edits_from?(user)
 
+  # Whoever can edit the opening post can edit the title: its author, and moderators.
+  def title_editable_by?(user) = !!first_post&.editable_by?(user)
+
   # Moderators can delete any thread. Authors can delete their thread, with
   # their own replies, until someone else replies. After that, deleting the
   # opening post leaves the replies in place.

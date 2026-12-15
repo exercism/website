@@ -53,6 +53,10 @@ class Forum::Thread::NotifyReadersTest < ActiveSupport::TestCase
     assert_notifies { Forum::Thread::UnmarkResolution.(@thread) }
   end
 
+  test "renaming the thread" do
+    assert_notifies { Forum::Thread::UpdateTitle.(@thread, "A new title") }
+  end
+
   test "a moderator changing the thread" do
     assert_notifies { Forum::Thread::Update.(@thread, locked: true) }
   end

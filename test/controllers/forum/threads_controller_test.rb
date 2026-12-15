@@ -80,6 +80,7 @@ class Forum::ThreadsControllerTest < ActionDispatch::IntegrationTest
         likedPostIds: [theirs.id], editablePostIds: [first.id, reply.id], deletablePostIds: [first.id, reply.id],
         deletingOpeningPostDeletesThread: false,
         canDeleteThread: false,
+        canEditTitle: true,
         canMarkResolution: true,
         canReply: true,
         isWatching: false,

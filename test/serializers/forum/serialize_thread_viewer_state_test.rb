@@ -17,6 +17,7 @@ class Forum::SerializeThreadViewerStateTest < ActiveSupport::TestCase
       # Someone else has replied, so deleting the opening post keeps the thread.
       deleting_opening_post_deletes_thread: false,
       can_delete_thread: false,
+      can_edit_title: true,
       can_mark_resolution: true,
       can_reply: true,
       is_watching: false,
@@ -35,6 +36,7 @@ class Forum::SerializeThreadViewerStateTest < ActiveSupport::TestCase
 
     assert_empty actual[:editable_post_ids]
     assert_equal [reply.id], actual[:deletable_post_ids]
+    refute actual[:can_edit_title]
     refute actual[:can_mark_resolution]
   end
 
@@ -46,6 +48,7 @@ class Forum::SerializeThreadViewerStateTest < ActiveSupport::TestCase
     actual = Forum::SerializeThreadViewerState.(thread, [post], moderator)
 
     assert_equal [post.id], actual[:editable_post_ids]
+    assert actual[:can_edit_title]
     assert actual[:can_reply]
   end
 

@@ -11,23 +11,16 @@ class Forum::Thread::UpdateTitleTest < ActiveSupport::TestCase
     assert_equal "a-new-title", thread.slug
   end
 
-  test "the opening post goes through moderation again" do
+  test "a new title doesn't hide the thread or its opening post" do
     author = create :user, roles: []
     thread = create :forum_thread, user: author
     opening = create :forum_post, thread:, user: author, moderation_status: :checked
+    create :forum_post, thread:, user: create(:user)
 
     Forum::Thread::UpdateTitle.(thread, "A new title")
 
-    assert opening.reload.moderation_unchecked_presume_unsafe?
-  end
-
-  test "a title that hasn't changed is not checked again" do
-    thread = create :forum_thread
-    opening = create :forum_post, thread:, user: thread.user, moderation_status: :checked
-
-    Forum::Thread::UpdateTitle.(thread, thread.title)
-
     assert opening.reload.moderation_checked?
+    assert thread.reload.visible?
   end
 
   test "a title that is too short is refused" do

@@ -184,8 +184,14 @@ class Forum::Thread < ApplicationRecord
   def accepts_edits_from?(user) = !locked? || Forum.moderator?(user)
   def accepts_replies_from?(user) = accepts_edits_from?(user)
 
-  # Whoever can edit the opening post can edit the title: its author, and moderators.
-  def title_editable_by?(user) = !!first_post&.editable_by?(user)
+  # Authors can rename their threads, locked ones included, and moderators can
+  # rename any thread. Nobody renames a thread while its opening post is
+  # flagged or deleted.
+  def title_editable_by?(user)
+    return false if user.nil? || first_post.nil? || first_post.deleted? || first_post.moderation_flagged?
+
+    user.id == user_id || Forum.moderator?(user)
+  end
 
   # Moderators can delete any thread. Authors can delete their thread, with
   # their own replies, until someone else replies. After that, deleting the

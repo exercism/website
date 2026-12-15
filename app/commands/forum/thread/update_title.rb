@@ -1,5 +1,4 @@
-# Renames a thread. Jev checks a thread's title with its opening post, so the
-# opening post is checked again, as it is when its content is edited.
+# Renames a thread.
 class Forum::Thread::UpdateTitle
   include Mandate
 
@@ -8,7 +7,6 @@ class Forum::Thread::UpdateTitle
   def call
     return thread unless update_title!
 
-    Moderation::Moderate.(thread.first_post, edited: true)
     Forum::Thread::NotifyReaders.(thread)
     thread
   end

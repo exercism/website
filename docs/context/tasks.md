@@ -4,6 +4,55 @@ Tasks are an org-wide list of the work happening across Exercism's GitHub issues
 Exercism's agent (`exercism-agent`, the system user) groups these items into tasks and says who each task is waiting on.
 The website records the items and notes when anything happens on them.
 
+## Tasks
+
+`Task` is a top-level model with a `uuid` and a `title`.
+
+- `task_items` (`TaskItem`) links a task to any number of GitHub issues, GitHub pull requests and forum threads, through a polymorphic `item`.
+  An item belongs to one task at most, so linking it to a task moves it from any other.
+  `Github::Issue`, `Github::PullRequest` and `Forum::Thread` each have `task`.
+- `task_people` (`TaskPerson`) holds the people a task is waiting on (`waiting_on`) and its contributors (`contributor`).
+  People are website users.
+- `task_watches` (`TaskWatch`) holds who watches a task, with a `watching` flag.
+  A row with `watching: false` means the user chose to unwatch it.
+  When someone is added to `waiting_on` or the contributors, `Task::AutoWatch` starts them watching, unless they already have a row.
+
+Only `exercism-agent` creates tasks and changes them.
+
+## The agent's API
+
+`exercism-agent` uses these endpoints with its Bearer token.
+Everyone else gets a 403 (`task_agent_only`).
+Items are named by a type (`github_issue`, `github_pull_request` or `forum_thread`) and the website's id.
+People are named as `{ "handle": "..." }` or `{ "github_username": "..." }`, and a request that names someone without an account is a 400 (`task_unknown_people`) that lists them in `names`.
+
+| What                            | Endpoint                                                                | Response                                                                                                |
+| ------------------------------- | ----------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
+| Pending items                   | `GET /api/v2/tasks/pending_items?page=&per_page=<up to 100>`            | `{ items, meta: { current_page, total_count, total_pages } }`, the earliest `agent_pending_since` first |
+| Create a task                   | `POST /api/v2/tasks` with `title` and `items: [{ type, id }]`           | `{ task }` (201)                                                                                        |
+| Change its title                | `PATCH /api/v2/tasks/:uuid` with `title`                                | `{ task }`                                                                                              |
+| Link an item                    | `POST /api/v2/tasks/:uuid/items` with `type` and `id`                   | `{ task }`                                                                                              |
+| Unlink an item                  | `DELETE /api/v2/tasks/:uuid/items/:type/:id`                            | `{ task }`                                                                                              |
+| Change its people               | `PATCH /api/v2/tasks/:uuid/people` with `waiting_on` and `contributors` | `{ task }`                                                                                              |
+| Mark an item handled            | `PATCH /api/v2/tasks/items/:type/:id/handled` with `last_activity_at`   | `{ cleared, item }`                                                                                     |
+| Mark an item as needing no task | `PATCH /api/v2/tasks/items/:type/:id/no_task` with `last_activity_at`   | `{ cleared, item }`                                                                                     |
+
+`waiting_on` replaces the list, and `contributors` adds to it.
+A key that is left out leaves its list alone.
+
+Each item (`Task::SerializeItem`) has its `type`, `id`, `title`, `url`, `last_activity_at` and `agent_pending_since`, and the `task` it belongs to or null.
+An issue or pull request also has `repo`, `number`, `state` and `is_private`, and a thread has `category` and `is_visible`.
+The times keep their microseconds.
+A task (`Task::Serialize`) has its `uuid`, `title`, the handles in `waiting_on` and `contributors`, and its `items`.
+
+To mark an item handled, the agent sends back the `last_activity_at` it read.
+If nothing newer has arrived, the website clears `agent_pending_since` and `cleared` is true.
+If something newer has arrived, `agent_pending_since` stays as it is, so the next run reads from there again, and `cleared` is false.
+Marking an item as needing no task also unlinks it from its task.
+
+The website stores no comment text.
+The agent reads forum posts through the forum's API and GitHub comments from GitHub itself.
+
 ## Activity
 
 `github_issues`, `github_pull_requests` and `forum_threads` include `TracksActivity`, which gives them two columns:

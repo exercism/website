@@ -113,3 +113,8 @@ en:
       invalid_community_video_url: "We could not find a YouTube or Vimeo video matching this URL"
       invalid_discussion_status: "The discussion status is invalid"
       could_not_generate_coupon_code: "Could not generate a coupon code"
+      task_agent_only: "Only Exercism's agent can change tasks"
+      task_not_found: "This task could not be found"
+      task_item_not_found: "This issue, pull request or forum thread could not be found"
+      task_unknown_people: "Some of these people don't have an Exercism account"
+      task_invalid_last_activity_at: "Send last_activity_at as it was read, in ISO 8601"

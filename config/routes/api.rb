@@ -42,6 +42,20 @@ namespace :api do
     # Images added in a composer, such as the forum's.
     resources :uploaded_images, only: [:create]
 
+    # exercism-agent's API for tasks (see docs/context/tasks.md).
+    namespace :tasks do
+      resources :pending_items, only: [:index]
+      scope "items/:type/:id", constraints: { type: /github_issue|github_pull_request|forum_thread/ } do
+        patch :handled, to: "handled_items#update", as: :handled_item
+        patch :no_task, to: "items_needing_no_task#update", as: :item_needing_no_task
+      end
+    end
+    resources :tasks, only: %i[create update], param: :uuid do
+      resources :items, only: [:create], controller: "tasks/items"
+      delete "items/:type/:id", to: "tasks/items#destroy", as: :item
+      resource :people, only: [:update], controller: "tasks/people"
+    end
+
     # Every write the forum's pages (see routes/website_en.rb) make, and what
     # else they need that isn't a page visit.
     namespace :forum do

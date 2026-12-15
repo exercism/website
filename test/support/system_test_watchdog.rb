@@ -9,11 +9,13 @@ module SystemTestWatchdog
 
   class TimedOut < StandardError; end
 
-  def run
+  # minitest-retry runs every attempt inside one call to `run`, so the timer
+  # starts in before_setup and stops in after_teardown, once per attempt.
+  def before_setup
     test_name = "#{self.class.name}##{name}"
     test_thread = Thread.current
 
-    watchdog = Thread.new do
+    @watchdog = Thread.new do
       sleep LIMIT
       SystemTestWatchdog.report("#{test_name} has run for #{LIMIT}s, so it will fail.")
       test_thread.raise(TimedOut, "#{test_name} ran for longer than #{LIMIT}s")
@@ -24,8 +26,12 @@ module SystemTestWatchdog
     end
 
     super
+  end
+
+  def after_teardown
+    super
   ensure
-    watchdog&.kill
+    @watchdog&.kill
   end
 
   def self.report(message)

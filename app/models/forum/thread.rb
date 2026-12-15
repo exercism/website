@@ -184,13 +184,13 @@ class Forum::Thread < ApplicationRecord
   def accepts_edits_from?(user) = !locked? || Forum.moderator?(user)
   def accepts_replies_from?(user) = accepts_edits_from?(user)
 
-  # Authors can rename their threads, locked ones included, and moderators can
+  # Authors can rename their threads until they are locked, and moderators can
   # rename any thread. Nobody renames a thread while its opening post is
   # flagged or deleted.
   def title_editable_by?(user)
     return false if user.nil? || first_post.nil? || first_post.deleted? || first_post.moderation_flagged?
 
-    user.id == user_id || Forum.moderator?(user)
+    (user.id == user_id || Forum.moderator?(user)) && accepts_edits_from?(user)
   end
 
   # Moderators can delete any thread. Authors can delete their thread, with

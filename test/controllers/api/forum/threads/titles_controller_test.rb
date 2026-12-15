@@ -40,14 +40,14 @@ class API::Forum::Threads::TitlesControllerTest < API::BaseTestCase
     assert_equal "An old title", @thread.reload.title
   end
 
-  test "the author can rename their locked thread" do
+  test "the author can't rename a locked thread" do
     setup_user(@author)
     @thread.update!(locked_at: Time.current)
 
     patch api_forum_thread_title_path(@thread), params: { title: "A new title" }, headers: @headers, as: :json
 
-    assert_response :ok
-    assert_equal "A new title", @thread.reload.title
+    assert_response :forbidden
+    assert_equal "An old title", @thread.reload.title
   end
 
   test "nobody can rename a thread while its opening post is flagged" do

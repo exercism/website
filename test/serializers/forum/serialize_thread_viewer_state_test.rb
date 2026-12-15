@@ -51,13 +51,13 @@ class Forum::SerializeThreadViewerStateTest < ActiveSupport::TestCase
     assert actual[:can_reply]
   end
 
-  test "the author can rename their locked thread, and nobody else can" do
+  test "only a moderator can rename a locked thread" do
     author = create :user
     thread = create :forum_thread, user: author, locked_at: Time.current
     post = create(:forum_post, thread:, user: author)
 
-    assert Forum::SerializeThreadViewerState.(thread, [post], author)[:can_edit_title]
-    refute Forum::SerializeThreadViewerState.(thread, [post], create(:user))[:can_edit_title]
+    refute Forum::SerializeThreadViewerState.(thread, [post], author)[:can_edit_title]
+    assert Forum::SerializeThreadViewerState.(thread, [post], create(:user, roles: [:moderator]))[:can_edit_title]
   end
 
   test "nobody else can reply in a locked thread" do

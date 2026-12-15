@@ -57,7 +57,7 @@ module Forum
   # slugs.
   RESERVED_TRACK_SLUGS = [
     GENERAL_SLUG, 'questions', 'translation', 'accessibility', 'exercises-and-content', 'content', 'account', 'other',
-    'maintainer-admins', 'moderators'
+    'forum', 'maintainer-admins', 'moderators'
   ].freeze
 
   # The languages a Translation thread can be about: every locale the website

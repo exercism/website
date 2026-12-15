@@ -45,6 +45,7 @@ class Forum::Category
     {
       key: "building", slug: "building-exercism", track_specific: true,
       subcategories: [
+        { key: "building_forum", slug: "forum" },
         { key: "building_maintainer_admins", slug: "maintainer-admins", audience: :maintainer_admins },
         { key: "building_moderators", slug: "moderators", audience: :moderators }
       ]

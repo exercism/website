@@ -106,6 +106,12 @@ They fetch each item's `updatedAt` from GitHub, and `Github::RepairMissedActivit
 An open item that the website didn't know before the resync is marked too, because its `opened` webhook was missed.
 An item from before activity was tracked (with no `last_activity_at`) starts from GitHub's time without being marked.
 
+## The backfill
+
+`bin/rails tasks:backfill` (`Task::MarkOpenGithubItemsPending`) marks every open issue and pull request in the org's public repos as pending once, so that `exercism-agent` sorts them into tasks.
+It uses the issues and pull requests the website already has, so running the weekly syncs first makes the list current.
+It keeps an item's earlier unhandled activity.
+
 ## Private repos
 
 The org webhooks also deliver events from private repos.

@@ -13,7 +13,17 @@ class API::Forum::CategoriesControllerTest < API::BaseTestCase
     assert_equal(%w[announcements programming support building off_topic], categories.map { |c| c["id"] })
     assert_equal(%w[support_questions support_translation support_accessibility support_content support_account support_other],
       categories.find { |c| c["id"] == "support" }["subcategories"].map { |c| c["id"] })
-    assert_empty(categories.find { |c| c["id"] == "building" }["subcategories"])
+    assert_equal(["building_forum"], categories.find { |c| c["id"] == "building" }["subcategories"].map { |c| c["id"] })
+  end
+
+  test "index says which categories have a track filter" do
+    setup_user
+
+    get api_forum_categories_path, headers: @headers, as: :json
+
+    building = response.parsed_body["categories"].find { |c| c["id"] == "building" }
+    assert building["is_track_specific"]
+    refute building["subcategories"].find { |c| c["id"] == "building_forum" }["is_track_specific"]
   end
 
   test "index gives moderators the Moderators category and the Bootcamp category too" do
@@ -24,8 +34,9 @@ class API::Forum::CategoriesControllerTest < API::BaseTestCase
     categories = response.parsed_body["categories"]
     assert_equal(%w[announcements programming support building off_topic bootcamp], categories.map { |c| c["id"] })
     building = categories.find { |c| c["id"] == "building" }
-    assert_equal(["building_moderators"], building["subcategories"].map { |c| c["id"] })
-    assert_equal "moderators", building.dig("subcategories", 0, "audience")
+    assert_equal(%w[building_forum building_moderators], building["subcategories"].map { |c| c["id"] })
+    assert_equal "moderators", building.dig("subcategories", 1, "audience")
+    assert_equal([false, true], building["subcategories"].map { |c| c["is_track_specific"] })
   end
 
   test "index gives maintainer admins the Maintainer admins category" do
@@ -34,7 +45,7 @@ class API::Forum::CategoriesControllerTest < API::BaseTestCase
     get api_forum_categories_path, headers: @headers, as: :json
 
     building = response.parsed_body["categories"].find { |c| c["id"] == "building" }
-    assert_equal(["building_maintainer_admins"], building["subcategories"].map { |c| c["id"] })
+    assert_equal(%w[building_forum building_maintainer_admins], building["subcategories"].map { |c| c["id"] })
   end
 
   test "index needs no onboarding" do

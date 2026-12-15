@@ -25,6 +25,14 @@ class Forum::SerializeCategoriesTest < ActiveSupport::TestCase
     assert_equal :bootcamp, result.last[:audience]
   end
 
+  test "says which categories have a track filter" do
+    building = Forum::SerializeCategories.([Forum::Category.find(:building), Forum::Category.find(:building_forum),
+                                            Forum::Category.find(:building_moderators)]).first
+
+    assert building[:is_track_specific]
+    assert_equal [false, true], building[:subcategories].pluck(:is_track_specific)
+  end
+
   test "leaves out the subcategories that aren't given" do
     result = Forum::SerializeCategories.([Forum::Category.find(:building), Forum::Category.find(:building_moderators)])
 

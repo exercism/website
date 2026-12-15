@@ -12,6 +12,7 @@ class User::DestroyAccount
 
     reassign_content_to_ghost!
     detach_from_content!
+    leave_tasks!
     user.destroy
   end
 
@@ -28,6 +29,12 @@ class User::DestroyAccount
     CommunityStory.where(interviewer: user).update_all(interviewer_id: User::GHOST_USER_ID)
     CommunityStory.where(interviewee: user).update_all(interviewee_id: User::GHOST_USER_ID)
     SiteUpdate.where(author: user).update_all(author_id: User::GHOST_USER_ID)
+  end
+
+  # Tasks stop waiting on the user and stop listing them as a contributor.
+  def leave_tasks!
+    TaskPerson.where(user:).delete_all
+    TaskWatch.where(user:).delete_all
   end
 
   def detach_from_content!

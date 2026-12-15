@@ -60,9 +60,9 @@ class Mentor::RequestTest < ActiveSupport::TestCase
     locked = create :mentor_request
     create :mentor_request_lock, request: locked
 
-    assert_equal [locked_by_mentor, locked], Mentor::Request.locked
+    assert_equal_arrays [locked_by_mentor, locked], Mentor::Request.locked
     assert_equal [unlocked], Mentor::Request.unlocked
-    assert_equal [unlocked, locked_by_mentor], Mentor::Request.unlocked_for(mentor)
+    assert_equal_arrays [unlocked, locked_by_mentor], Mentor::Request.unlocked_for(mentor)
   end
 
   test "links bare URLs in the comment" do

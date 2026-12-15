@@ -136,7 +136,7 @@ class Mentor::Request::RetrieveTest < ActiveSupport::TestCase
     third = create(:mentor_request, solution:)
 
     assert_equal [first, second, third], Mentor::Request::Retrieve.(mentor: user)
-    assert_equal [first, second, third], Mentor::Request::Retrieve.(mentor: user, sorted: false).sort_by(&:id)
+    assert_equal_arrays [first, second, third], Mentor::Request::Retrieve.(mentor: user, sorted: false)
   end
 
   test "pagination works" do
@@ -215,7 +215,7 @@ class Mentor::Request::RetrieveTest < ActiveSupport::TestCase
       create :mentor_request, moderation_status: status, solution: create(:concept_solution, track: mentored_track)
     end
 
-    assert_equal visible.sort_by(&:id), Mentor::Request::Retrieve.(mentor:).sort_by(&:id)
+    assert_equal_arrays visible, Mentor::Request::Retrieve.(mentor:)
   end
 
   test "does not retrieve disabled students' requests" do

@@ -37,7 +37,7 @@ class Moderation::RetrieveRecentContentTest < ActiveSupport::TestCase
     assert_equal [public_post], Moderation::RetrieveRecentContent.([user], moderator:).fetch(user.id)
 
     maintainer_admin = create :user, roles: %i[moderator maintainer_admin]
-    assert_equal [admins_post, public_post].to_set,
-      Moderation::RetrieveRecentContent.([user], moderator: maintainer_admin).fetch(user.id).to_set
+    assert_equal_arrays [admins_post, public_post],
+      Moderation::RetrieveRecentContent.([user], moderator: maintainer_admin).fetch(user.id)
   end
 end

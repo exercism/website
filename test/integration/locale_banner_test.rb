@@ -7,7 +7,7 @@ class LocaleBannerTest < ActionDispatch::IntegrationTest
     assert_response :ok
     data = banner_data
 
-    assert_equal LocaleConfig::SERVED.map(&:to_s).sort, data.keys.sort
+    assert_equal_arrays LocaleConfig::SERVED.map(&:to_s), data.keys
     assert_equal "English", data["en"]["name"]
     assert_equal "magyar", data["hu"]["name"]
     assert_equal "ltr", data["hu"]["dir"]

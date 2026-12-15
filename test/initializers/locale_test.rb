@@ -6,7 +6,7 @@ class LocaleInitializerTest < ActiveSupport::TestCase
 
     # pt-PT is loaded from rails-i18n's `pt` files by config/locales/rails_i18n_aliases.rb.
     expected = I18n.available_locales.map(&:to_s) - ["pt-PT"]
-    assert_equal expected.sort, rails_i18n.map { |path| File.basename(path, ".yml") }.sort
+    assert_equal_arrays(expected, rails_i18n.map { |path| File.basename(path, ".yml") })
   end
 
   test "pt-PT has rails-i18n's European Portuguese dates, numbers and plural rule" do

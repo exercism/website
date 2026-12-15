@@ -44,8 +44,8 @@ class API::Jiki::EntitledUsersControllerTest < API::BaseTestCase
     assert_response :ok
 
     body = response.parsed_body
-    assert_equal [insider.id, lifetime.id].sort, body["insider_ids"].sort
-    assert_equal [bootcamper.id, mentor.id].sort, body["bootcamp_member_ids"].sort
+    assert_equal_arrays [insider.id, lifetime.id], body["insider_ids"]
+    assert_equal_arrays [bootcamper.id, mentor.id], body["bootcamp_member_ids"]
   end
 
   test "returns empty arrays when no entitled users" do

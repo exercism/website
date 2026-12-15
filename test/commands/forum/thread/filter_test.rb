@@ -143,6 +143,6 @@ class Forum::Thread::FilterTest < ActiveSupport::TestCase
   end
 
   def assert_threads(expected, **filters)
-    assert_equal expected.map(&:id).sort, Forum::Thread::Filter.(**filters).pluck(:id).sort, filters.inspect
+    assert_equal_arrays expected.map(&:id), Forum::Thread::Filter.(**filters).pluck(:id), filters.inspect
   end
 end

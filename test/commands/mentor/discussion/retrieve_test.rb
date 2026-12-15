@@ -152,12 +152,12 @@ class Mentor::Discussion::RetrieveTest < ActiveSupport::TestCase
     end
 
     assert_equal 9, Mentor::Discussion::Retrieve.(mentor, :all).size
-    assert_equal [
+    assert_equal_arrays [
       bob_leap, bob_bowling, bob_food_chain, bobby_leap, bobby_bowling, bobby_food_chain, margaret_bowling
-    ], Mentor::Discussion::Retrieve.(mentor, :all, criteria: "bo").map(&:solution).sort
-    assert_equal [
+    ], Mentor::Discussion::Retrieve.(mentor, :all, criteria: "bo").map(&:solution)
+    assert_equal_arrays [
       margaret_leap, margaret_bowling, margaret_food_chain
-    ], Mentor::Discussion::Retrieve.(mentor, :all, criteria: "mar").map(&:solution).sort
+    ], Mentor::Discussion::Retrieve.(mentor, :all, criteria: "mar").map(&:solution)
   end
 
   test "filter by exclude_uuid" do

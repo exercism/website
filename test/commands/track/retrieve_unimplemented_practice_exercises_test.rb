@@ -10,7 +10,7 @@ class Track::RetrieveUnimplementedPracticeExercisesTest < ActiveSupport::TestCas
 
     unimplemented_exercise_slugs = Track::RetrieveUnimplementedPracticeExercises.(track).map(&:slug)
 
-    assert_equal %w[anagram leap], unimplemented_exercise_slugs.sort
+    assert_equal_arrays %w[anagram leap], unimplemented_exercise_slugs
   end
 
   test "does not include implemented exercises" do
@@ -25,7 +25,7 @@ class Track::RetrieveUnimplementedPracticeExercisesTest < ActiveSupport::TestCas
 
     unimplemented_exercise_slugs = Track::RetrieveUnimplementedPracticeExercises.(track).map(&:slug)
 
-    assert_equal %w[bob forth], unimplemented_exercise_slugs.sort
+    assert_equal_arrays %w[bob forth], unimplemented_exercise_slugs
   end
 
   test "includes unimplemented" do
@@ -40,7 +40,7 @@ class Track::RetrieveUnimplementedPracticeExercisesTest < ActiveSupport::TestCas
 
     unimplemented_exercise_slugs = Track::RetrieveUnimplementedPracticeExercises.(track).map(&:slug)
 
-    assert_equal %w[bob forth], unimplemented_exercise_slugs.sort
+    assert_equal_arrays %w[bob forth], unimplemented_exercise_slugs
   end
 
   test "includes foregone exercises when git commit is missing" do
@@ -52,6 +52,6 @@ class Track::RetrieveUnimplementedPracticeExercisesTest < ActiveSupport::TestCas
 
     unimplemented_exercise_slugs = Track::RetrieveUnimplementedPracticeExercises.(track).map(&:slug)
 
-    assert_equal %w[alphametics anagram], unimplemented_exercise_slugs.sort
+    assert_equal_arrays %w[alphametics anagram], unimplemented_exercise_slugs
   end
 end

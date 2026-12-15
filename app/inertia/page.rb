@@ -146,7 +146,9 @@ class Inertia::Page
 
     {
       title:,
-      document_title: helpers.document_title(title),
+      # React sets the tab's title as text, so it must not carry the HTML
+      # escapes that the helper adds (such as &#39; for an apostrophe).
+      document_title: CGI.unescapeHTML(helpers.document_title(title).to_str),
       description: description || helpers.meta_description,
       url: helpers.meta_url,
       image_url: image_url || helpers.meta_image_url,

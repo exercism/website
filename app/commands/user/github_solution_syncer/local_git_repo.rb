@@ -45,6 +45,7 @@ class User::GithubSolutionSyncer
 
     def branch_name = @new_branch_name
 
+    memoize
     def base_branch_name
       client.branch(repo, @base_branch_name)
       @base_branch_name
@@ -58,20 +59,16 @@ class User::GithubSolutionSyncer
     def repo = syncer.repo_full_name
 
     def clone_repo
+      # Older versions of git only take a repo's object format (SHA-1 or
+      # SHA-256) from a clone if the repo has a commit, so make sure it has one.
+      FindOrCreateBranch.(repo, base_branch_name, token)
+
       # Manually do this as we don't want the working dir logic
-      system("git", "clone", "--depth=1", repo_url, @path, exception: true)
+      system("git", "clone", "--depth=1", "--branch", base_branch_name, repo_url, @path, exception: true)
 
       # Make sure we have the right user set
       git "config", "user.name", User::GithubSolutionSyncer::BOT_NAME
       git "config", "user.email", User::GithubSolutionSyncer::BOT_EMAIL
-
-      begin
-        git("checkout", base_branch_name)
-      rescue RuntimeError
-        git "checkout", "-b", base_branch_name
-        git "commit", "--allow-empty", "-m", "Initial empty commit"
-        git "push", "origin", base_branch_name
-      end
     end
 
     def create_branch

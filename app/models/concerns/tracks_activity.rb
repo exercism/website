@@ -5,6 +5,9 @@ module TracksActivity
 
   included do
     scope :agent_pending, -> { where.not(agent_pending_since: nil) }
+
+    has_one :task_item, class_name: "TaskItem", as: :item, dependent: nil
+    has_one :task, through: :task_item
   end
 
   # agent_pending_since never moves forward, so an older comment that arrives

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.2].define(version: 2026_12_15_191842) do
+ActiveRecord::Schema[7.2].define(version: 2026_12_15_193007) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "citext"
   enable_extension "plpgsql"
@@ -732,11 +732,12 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_15_191842) do
     t.datetime "last_activity_at"
     t.datetime "agent_pending_since"
     t.index "to_tsvector('simple'::regconfig, (title)::text)", name: "index_forum_threads_on_simple_title", using: :gin
-    t.index ["last_posted_at"], name: "index_forum_threads_awaiting_reputation", where: "(reputation_awarded = false)"
+    t.index ["agent_pending_since"], name: "index_forum_threads_on_agent_pending_since", where: "(agent_pending_since IS NOT NULL)"
     t.index ["category", "last_posted_at"], name: "index_forum_threads_on_category_and_last_posted_at"
     t.index ["discourse_id"], name: "index_forum_threads_on_discourse_id", unique: true
     t.index ["exercise_id"], name: "index_forum_threads_on_exercise_id"
     t.index ["last_post_user_id"], name: "index_forum_threads_on_last_post_user_id"
+    t.index ["last_posted_at"], name: "index_forum_threads_awaiting_reputation", where: "(reputation_awarded = false)"
     t.index ["last_posted_at"], name: "index_forum_threads_on_last_posted_at"
     t.index ["likes_count", "posts_count"], name: "index_forum_threads_on_likes_count_and_posts_count"
     t.index ["resolution_marked_by_id"], name: "index_forum_threads_on_resolution_marked_by_id"
@@ -744,7 +745,6 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_15_191842) do
     t.index ["search_vector"], name: "index_forum_threads_on_search_vector", using: :gin
     t.index ["track_id"], name: "index_forum_threads_on_track_id"
     t.index ["user_id"], name: "index_forum_threads_on_user_id"
-    t.index ["agent_pending_since"], name: "index_forum_threads_on_agent_pending_since", where: "(agent_pending_since IS NOT NULL)"
   end
 
   create_table "friendly_id_slugs", force: :cascade do |t|
@@ -796,8 +796,8 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_15_191842) do
     t.datetime "last_activity_at"
     t.datetime "agent_pending_since"
     t.boolean "private_repo", default: false, null: false
-    t.index ["node_id"], name: "index_github_issues_on_node_id", unique: true
     t.index ["agent_pending_since"], name: "index_github_issues_on_agent_pending_since", where: "(agent_pending_since IS NOT NULL)"
+    t.index ["node_id"], name: "index_github_issues_on_node_id", unique: true
     t.index ["repo", "number"], name: "index_github_issues_on_repo_and_number"
   end
 
@@ -834,10 +834,10 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_15_191842) do
     t.datetime "last_activity_at"
     t.datetime "agent_pending_since"
     t.boolean "private_repo", default: false, null: false
+    t.index ["agent_pending_since"], name: "index_github_pull_requests_on_agent_pending_since", where: "(agent_pending_since IS NOT NULL)"
     t.index ["author_username", "state"], name: "index_github_pull_requests_on_author_username_and_state"
     t.index ["merged_by_username", "state"], name: "index_github_pull_requests_on_merged_by_username_and_state"
     t.index ["node_id"], name: "index_github_pull_requests_on_node_id", unique: true
-    t.index ["agent_pending_since"], name: "index_github_pull_requests_on_agent_pending_since", where: "(agent_pending_since IS NOT NULL)"
     t.index ["repo", "number"], name: "index_github_pull_requests_on_repo_and_number"
   end
 
@@ -1509,6 +1509,44 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_15_191842) do
     t.index ["track_id", "exercise_id"], name: "index_submissions_on_track_id_and_exercise_id"
     t.index ["track_id", "tests_status"], name: "index_submissions_on_track_id_and_tests_status"
     t.index ["uuid"], name: "index_submissions_on_uuid", unique: true
+  end
+
+  create_table "task_items", force: :cascade do |t|
+    t.bigint "task_id", null: false
+    t.string "item_type", null: false
+    t.bigint "item_id", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["item_type", "item_id"], name: "index_task_items_on_item", unique: true
+    t.index ["task_id"], name: "index_task_items_on_task_id"
+  end
+
+  create_table "task_people", force: :cascade do |t|
+    t.bigint "task_id", null: false
+    t.bigint "user_id", null: false
+    t.integer "role", limit: 2, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["task_id", "role", "user_id"], name: "index_task_people_on_task_id_and_role_and_user_id", unique: true
+    t.index ["user_id"], name: "index_task_people_on_user_id"
+  end
+
+  create_table "task_watches", force: :cascade do |t|
+    t.bigint "task_id", null: false
+    t.bigint "user_id", null: false
+    t.boolean "watching", default: true, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["task_id"], name: "index_task_watches_on_task_id"
+    t.index ["user_id", "task_id"], name: "index_task_watches_on_user_id_and_task_id", unique: true
+  end
+
+  create_table "tasks", force: :cascade do |t|
+    t.string "uuid", null: false
+    t.string "title", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["uuid"], name: "index_tasks_on_uuid", unique: true
   end
 
   create_table "team_invitations", force: :cascade do |t|
@@ -2246,6 +2284,11 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_15_191842) do
   add_foreign_key "submission_test_runs", "submissions"
   add_foreign_key "submissions", "exercise_approaches", column: "approach_id", on_delete: :nullify
   add_foreign_key "submissions", "solutions"
+  add_foreign_key "task_items", "tasks", on_delete: :cascade
+  add_foreign_key "task_people", "tasks", on_delete: :cascade
+  add_foreign_key "task_people", "users", on_delete: :cascade
+  add_foreign_key "task_watches", "tasks", on_delete: :cascade
+  add_foreign_key "task_watches", "users", on_delete: :cascade
   add_foreign_key "team_invitations", "teams"
   add_foreign_key "team_memberships", "teams"
   add_foreign_key "team_solutions", "exercises"

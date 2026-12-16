@@ -167,6 +167,8 @@ class User::DestroyAccountTest < ActiveSupport::TestCase
       solutions.user_id
       submission_representations.mentor_id
       submission_representations.mentored_by_id
+      task_people.user_id
+      task_watches.user_id
       track_concept_authorships.user_id
       track_concept_contributorships.user_id
       uploaded_images.user_id
@@ -196,5 +198,17 @@ class User::DestroyAccountTest < ActiveSupport::TestCase
     end
 
     assert_empty foreign_keys - handled
+  end
+
+  test "leaves the user's tasks" do
+    user = create :user
+    task = create :task
+    Task::UpdatePeople.(task, waiting_on: [user], contributors: [user])
+
+    User::DestroyAccount.(user)
+
+    assert_empty TaskPerson.all
+    assert_empty TaskWatch.all
+    assert Task.exists?(task.id)
   end
 end

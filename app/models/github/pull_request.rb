@@ -20,4 +20,6 @@ class Github::PullRequest < ApplicationRecord
   def data = super.deep_symbolize_keys
 
   def state = super.to_sym
+
+  def github_url = "https://github.com/#{repo}/pull/#{number}"
 end

@@ -1,0 +1,124 @@
+# Keeps .github/test-timings.json up to date. tests.yml reads the file to
+# split the Ruby tests into batches of equal length, and each batch uploads
+# the times it recorded as a test-timings-* artifact.
+#
+# Once a week, this workflow takes the artifacts of the last 5 successful
+# Tests runs on main, and gives each test file its median time across them
+# (see .github/scripts/update-test-timings.rb). If a test file was added or
+# removed, or the times moved by more than 20% overall, it opens a PR with
+# the new file. If that PR is still open, it updates it.
+#
+# Main only takes changes through PRs with passing checks. GitHub doesn't run
+# workflows on a PR opened with the built-in GITHUB_TOKEN, so that PR's
+# checks would never report. The job opens the PR with a token for the
+# Exercism i18n GitHub App, limited to this repo. The app's id is the
+# organisation variable EXERCISM_I18N_APP_ID and its private key the
+# organisation secret EXERCISM_I18N_APP_PRIVATE_KEY.
+#
+# Merging the PR starts a Tests run on main, which this workflow doesn't
+# react to, so nothing loops.
+
+name: Update test timings
+
+on:
+  schedule:
+    - cron: 0 6 * * 1 # Mondays at 06:00 UTC
+  workflow_dispatch:
+
+permissions:
+  actions: read
+  contents: read
+
+concurrency:
+  group: update-test-timings
+
+jobs:
+  update:
+    if: github.repository == 'exercism/website'
+
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      # A run counts only if it uploaded one artifact for each batch. Runs
+      # with a second attempt are skipped, because a retried batch can leave
+      # two sets of times behind.
+      - name: Download timings from recent runs
+        id: download
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RUNS: 5
+        run: |
+          set -euo pipefail
+          count=0
+          for id in $(gh run list --workflow tests.yml --branch main --event push --status success --limit 30 \
+                        --json databaseId,attempt --jq '.[] | select(.attempt == 1) | .databaseId'); do
+            batches=$(gh api "repos/$GH_REPO/actions/runs/$id/jobs?per_page=100" --paginate \
+                        --jq '.jobs[] | select(.name | test("^(ruby|system)-tests \\(")) | .id' | wc -l)
+            dir="$RUNNER_TEMP/runs/$(printf '%02d' "$count")-$id"
+            mkdir -p "$dir"
+            gh run download "$id" --pattern 'test-timings-*' --dir "$dir" || true
+            artifacts=$(find "$dir" -name test-timings.json | wc -l)
+            if [ "$batches" -eq 0 ] || [ "$artifacts" -ne "$batches" ]; then
+              echo "Skipping run $id: $artifacts timings for $batches batches"
+              rm -rf "$dir"
+              continue
+            fi
+
+            count=$((count + 1))
+            if [ "$count" -eq "$RUNS" ]; then
+              break
+            fi
+          done
+
+          if [ "$count" -lt "$RUNS" ]; then
+            echo "::error::Found $count complete runs, and need $RUNS."
+            exit 1
+          fi
+
+      - name: Rebuild the timings file
+        id: rebuild
+        run: |
+          set -euo pipefail
+          summary=$(ruby .github/scripts/update-test-timings.rb .github/test-timings.json "$RUNNER_TEMP"/runs/*)
+          echo "$summary"
+          echo "summary=$summary" >> "$GITHUB_OUTPUT"
+          if git diff --quiet; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Mint a token for this repo
+        if: steps.rebuild.outputs.changed == 'true'
+        id: app-token
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          app-id: ${{ vars.EXERCISM_I18N_APP_ID }}
+          private-key: ${{ secrets.EXERCISM_I18N_APP_PRIVATE_KEY }}
+          owner: exercism
+          repositories: website
+          permission-contents: write
+          permission-pull-requests: write
+
+      - name: Open or update the PR
+        if: steps.rebuild.outputs.changed == 'true'
+        uses: peter-evans/create-pull-request@3ffccacd46053766916f087ce41d627c0b8cf2d1 # v8.1.3
+        with:
+          token: ${{ steps.app-token.outputs.token }}
+          add-paths: .github/test-timings.json
+          branch: update-test-timings
+          delete-branch: true
+          committer: "github-actions[bot] <41898282+github-actions[bot]@users.noreply.github.com>"
+          author: "github-actions[bot] <41898282+github-actions[bot]@users.noreply.github.com>"
+          commit-message: Update test timings
+          title: Update test timings
+          body: |
+            This PR updates `.github/test-timings.json`, which CI uses to split the Ruby tests into batches of equal length. The times are the median of the last 5 successful Tests runs on main.
+
+            ${{ steps.rebuild.outputs.summary }}
+
+            The [Update test timings](${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}) workflow opened this PR, and will update it each week until it is merged.

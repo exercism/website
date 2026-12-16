@@ -161,6 +161,18 @@ class API::Moderation::ItemsControllerTest < API::BaseTestCase
     assert_equal "edit_rejected", ModerationAction.last.action
   end
 
+  test "rejecting a flagged title after the author renamed again leaves the current title" do
+    setup_user(@moderator)
+    thread, item = flagged_title!
+    thread.update!(title: "A newer title")
+
+    post reject_api_moderation_item_path(item), headers: @headers, as: :json
+
+    assert_response :ok
+    assert item.reload.state_resolved?
+    assert_equal "A newer title", thread.reload.title
+  end
+
   private
   def flagged_title!
     author = create :user, roles: []

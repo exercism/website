@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useRef, useContext } from 'react'
+import React, { useEffect, useState, useContext } from 'react'
 import { shortFromNow, fromNow } from '../../utils/time'
 import { SubmissionMethodIcon } from './iteration-summary/SubmissionMethodIcon'
 import { AnalysisStatusSummary } from './iteration-summary/AnalysisStatusSummary'
@@ -30,7 +30,6 @@ export default function IterationSummaryWithWebsockets({
   ...props
 }: IterationSummaryProps): JSX.Element {
   const [iteration, setIteration] = useState(initialIteration)
-  const channel = useRef<IterationChannel | undefined>(undefined)
 
   useEffect(() => {
     const iterationChannel = new IterationChannel(
@@ -40,12 +39,10 @@ export default function IterationSummaryWithWebsockets({
       }
     )
 
-    channel.current = iterationChannel
-
     return () => {
       iterationChannel.disconnect()
     }
-  }, [channel, iteration, setIteration])
+  }, [iteration.uuid])
 
   useEffect(() => {
     setIteration(initialIteration)

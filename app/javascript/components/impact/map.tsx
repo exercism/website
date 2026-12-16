@@ -201,7 +201,7 @@ export default ({
     })
 
     return () => connection.disconnect()
-  }, [metrics])
+  }, [trackTitle])
 
   return (
     /* TODO: Remove this height */

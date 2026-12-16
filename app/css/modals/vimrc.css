@@ -37,6 +37,25 @@
         border-radius: 10px;
         transition: border-color 0.15s ease-out, box-shadow 0.15s ease-out;
 
+        /* Its scrollbar always shows once it has more lines than fit, as the
+           skipped list's does. */
+        /* 6px wide and 9px in from the box's edge, as the skipped list's
+           is: the thumb's transparent border makes the gap. */
+        &::-webkit-scrollbar {
+            width: 15px;
+        }
+        &::-webkit-scrollbar-thumb {
+            border-right: 9px solid transparent;
+            /* 3px round once the border is clipped away. */
+            border-radius: 3px 12px 12px 3px;
+            background: var(--borderColor5);
+            background-clip: padding-box;
+        }
+        &::-webkit-scrollbar-track {
+            background: transparent;
+            margin-block: 8px;
+        }
+
         &:focus {
             outline: none;
             border-color: var(--colorPurpleToBrightPurple);
@@ -61,8 +80,35 @@
         @apply text-textColor2;
 
         & p {
-            @apply font-semibold mb-4;
+            @apply font-semibold mb-10;
             color: var(--vimrc-amber);
+        }
+        /* About five lines, then the list scrolls, so a long one doesn't
+           push the buttons off the screen. */
+        & ul {
+            max-height: 150px;
+            overflow-y: auto;
+            /* The scrollbar sits near the box's edge, not inside its padding. */
+            margin-inline-end: -7px;
+            padding-inline-end: 7px;
+
+            /* A styled scrollbar always shows in Chrome and Safari, where the
+               system's own hides until the list is scrolled, so it's clear
+               there are more lines. */
+            &::-webkit-scrollbar {
+                width: 6px;
+            }
+            &::-webkit-scrollbar-thumb {
+                border-radius: 3px;
+                background: color-mix(
+                    in srgb,
+                    var(--vimrc-amber) 40%,
+                    transparent
+                );
+            }
+            &::-webkit-scrollbar-track {
+                background: transparent;
+            }
         }
         & li + li {
             margin-top: 4px;

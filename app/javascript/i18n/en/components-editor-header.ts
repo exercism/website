@@ -28,7 +28,8 @@ export default {
   'vimrc.title': 'Your vimrc',
   'vimrc.instructions':
     'Add key mappings, one per line, using map, noremap or unmap and their n, v, x, o and i forms. Other lines are skipped.',
-  'vimrc.skipped': 'These lines will be skipped:',
+  'vimrc.skipped_one': '{{count}} line will be skipped:',
+  'vimrc.skipped_other': '{{count}} lines will be skipped:',
   'vimrc.line': 'Line {{number}}:',
   'vimrc.save': 'Save',
   'vimrc.cancel': 'Cancel',

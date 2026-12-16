@@ -64,7 +64,7 @@ export function VimrcModal({
         />
         {skipped.length > 0 ? (
           <div className="skipped">
-            <p>{t('vimrc.skipped')}</p>
+            <p>{t('vimrc.skipped', { count: skipped.length })}</p>
             <ul>
               {skipped.map((line) => (
                 <li key={line.number}>

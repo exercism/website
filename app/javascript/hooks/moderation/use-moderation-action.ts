@@ -1,7 +1,7 @@
 import { useCallback, useState } from 'react'
 import { fetchJSON } from '@/utils/fetch-json'
 import { requestPropsReload } from '@/utils/moderation/reload-props'
-import { useFlash } from '@/components/admin/Flash'
+import toast from 'react-hot-toast'
 
 // The server tells every moderation page when something changes, and that
 // includes the page that made the change. If that message doesn't arrive, the
@@ -24,7 +24,6 @@ export function useModerationAction(): {
   isRunning: boolean
   run: (url: string, options?: ActionOptions) => Promise<boolean>
 } {
-  const { showFlash } = useFlash()
   const [isRunning, setIsRunning] = useState(false)
 
   const run = useCallback(
@@ -35,7 +34,7 @@ export function useModerationAction(): {
           method,
           body: JSON.stringify(body),
         })
-        showFlash('notice', message)
+        toast.success(message)
         requestPropsReload(RELOAD_FALLBACK)
 
         return true
@@ -43,10 +42,8 @@ export function useModerationAction(): {
         const error = await readError(thrown)
 
         // Another moderator got there first, which isn't a mistake by this one.
-        showFlash(
-          error.type === ALREADY_HANDLED ? 'notice' : 'alert',
-          error.message
-        )
+        if (error.type === ALREADY_HANDLED) toast(error.message)
+        else toast.error(error.message)
         requestPropsReload()
 
         return false
@@ -54,7 +51,7 @@ export function useModerationAction(): {
         setIsRunning(false)
       }
     },
-    [showFlash]
+    []
   )
 
   return { isRunning, run }

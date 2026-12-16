@@ -25,4 +25,21 @@
         box-shadow: 0 0 0 3px var(--c-prominent-link-bg);
         outline: none;
     }
+
+    /* Too short to save: red, focused or not. */
+    &[aria-invalid="true"] {
+        border-color: var(--forum-red);
+
+        &:focus {
+            box-shadow: 0 0 0 3px
+                color-mix(in srgb, var(--forum-red) 15%, transparent);
+        }
+    }
+}
+
+.error {
+    margin-top: 8px;
+    font-size: 14px;
+    line-height: 1.5;
+    color: var(--forum-red);
 }

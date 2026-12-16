@@ -62,10 +62,24 @@ export function PostCard({ post }: { post: PostToCheck }): JSX.Element {
         <ContextLink url={post.links.context} />
       </header>
 
-      <div className="what">
-        <span className="context">{post.context}</span>
-      </div>
-      <div className="content">{post.content}</div>
+      {/* A renamed thread's titles say what it is, below. */}
+      {isTitle && post.replacedText ? null : (
+        <div className="what">
+          <span className="context">{post.context}</span>
+        </div>
+      )}
+      {/* A renamed thread shows its old title, which rejecting brings back,
+          above the new one. */}
+      {isTitle && post.replacedText ? (
+        <div className="titles">
+          <p className="label">{t('oldTitle')}</p>
+          <div className="content replaced">{post.replacedText}</div>
+          <p className="label">{t('newTitle')}</p>
+          <div className="content">{post.content}</div>
+        </div>
+      ) : (
+        <div className="content">{post.content}</div>
+      )}
 
       <h3>{t('whyItWasFlagged')}</h3>
 

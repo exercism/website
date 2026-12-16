@@ -54,5 +54,9 @@ describe('EditTitleButton', () => {
     await userEvent.type(input, 'Hi')
 
     expect(screen.getByRole('button', { name: 'Save' })).toBeDisabled()
+    expect(screen.getByRole('alert')).toHaveTextContent(
+      'Give your thread a title of at least 5 characters.'
+    )
+    expect(input).toHaveAttribute('aria-invalid', 'true')
   })
 })

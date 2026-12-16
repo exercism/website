@@ -9,6 +9,8 @@ export default {
   approveTitle: 'Approve title',
   rejectEditedTitle: 'Reject title',
   rejectEditedTitleQuestion: 'Reject this title?',
+  oldTitle: 'Old title',
+  newTitle: 'New title',
   cancel: 'Cancel',
   disable: {
     label: 'Disable user',

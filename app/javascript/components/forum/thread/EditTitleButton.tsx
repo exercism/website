@@ -1,4 +1,4 @@
-import React, { useRef, useState } from 'react'
+import React, { useId, useRef, useState } from 'react'
 import toast from 'react-hot-toast'
 import type { ForumThread } from '@/components/forum/types'
 import { useForumWrite } from '@/hooks/forum/use-forum-write'
@@ -24,7 +24,9 @@ export function EditTitleButton({ thread }: { thread: ForumThread }) {
   const { busy, run } = useForumWrite()
   const threadPage = useThreadPageUpdates()
   const trimmed = title.trim()
-  const canSave = trimmed.length >= MIN_LENGTH && !busy
+  const isTooShort = trimmed.length < MIN_LENGTH
+  const canSave = !isTooShort && !busy
+  const errorId = useId()
 
   const open = () => {
     setTitle(thread.title)
@@ -84,6 +86,8 @@ export function EditTitleButton({ thread }: { thread: ForumThread }) {
           aria-label={t('titleLabel')}
           value={title}
           maxLength={MAX_LENGTH}
+          aria-invalid={isTooShort}
+          aria-describedby={isTooShort ? errorId : undefined}
           onChange={(e) => setTitle(e.target.value)}
           onKeyDown={(e) => {
             if (e.key === 'Enter') {
@@ -92,6 +96,11 @@ export function EditTitleButton({ thread }: { thread: ForumThread }) {
             }
           }}
         />
+        {isTooShort ? (
+          <p id={errorId} role="alert" className={styles.error}>
+            {t('tooShort', { count: MIN_LENGTH })}
+          </p>
+        ) : null}
       </PostDialog>
     </span>
   )

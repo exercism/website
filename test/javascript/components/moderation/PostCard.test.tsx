@@ -186,6 +186,8 @@ test("A thread's new title names the title on its buttons, and Reject says the o
   expect(
     screen.getByRole('button', { name: 'Approve title' })
   ).toBeInTheDocument()
+  expect(screen.getByText('Old title')).toBeInTheDocument()
+  expect(screen.getByText('How do I solve Two Fer?')).toBeInTheDocument()
   userEvent.click(screen.getByRole('button', { name: 'Reject title' }))
 
   expect(screen.getByText('Reject this title?')).toBeInTheDocument()

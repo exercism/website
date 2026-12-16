@@ -1,12 +1,16 @@
 import { act, renderHook } from '@testing-library/react'
+import toast from 'react-hot-toast'
 import { useModerationAction } from '@/hooks/moderation/use-moderation-action'
 import { fetchJSON } from '@/utils/fetch-json'
 import { requestPropsReload } from '@/utils/moderation/reload-props'
 
-const mockShowFlash = jest.fn()
-jest.mock('@/components/admin/Flash', () => ({
-  useFlash: () => ({ flash: null, showFlash: mockShowFlash }),
-}))
+jest.mock('react-hot-toast', () => {
+  const mockToast = Object.assign(jest.fn(), {
+    success: jest.fn(),
+    error: jest.fn(),
+  })
+  return { __esModule: true, default: mockToast }
+})
 jest.mock('@/utils/fetch-json', () => ({ fetchJSON: jest.fn() }))
 jest.mock('@/utils/moderation/reload-props', () => ({
   requestPropsReload: jest.fn(),
@@ -49,7 +53,7 @@ test('sends the decision, shows the message and reloads the props', async () => 
     '/api/v2/moderation/users/bob/approve',
     { method: 'POST', body: '{"reason":"Fine"}' }
   )
-  expect(mockShowFlash).toHaveBeenCalledWith('notice', 'bob is approved.')
+  expect(toast.success).toHaveBeenCalledWith('bob is approved.')
   expect(requestPropsReload).toHaveBeenCalledWith(1500)
 })
 
@@ -64,10 +68,7 @@ test('says so gently when another moderator got there first, and reloads at once
   const worked = await run('/api/v2/moderation/items/3/approve')
 
   expect(worked).toBe(false)
-  expect(mockShowFlash).toHaveBeenCalledWith(
-    'notice',
-    'Someone has already dealt with this.'
-  )
+  expect(toast).toHaveBeenCalledWith('Someone has already dealt with this.')
   expect(requestPropsReload).toHaveBeenCalledWith()
 })
 
@@ -81,10 +82,7 @@ test('shows other errors as alerts', async () => {
 
   await run('/api/v2/moderation/users')
 
-  expect(mockShowFlash).toHaveBeenCalledWith(
-    'alert',
-    'That user cannot be restricted.'
-  )
+  expect(toast.error).toHaveBeenCalledWith('That user cannot be restricted.')
 })
 
 test('shows a general message when the answer has none', async () => {
@@ -92,8 +90,7 @@ test('shows a general message when the answer has none', async () => {
 
   await run('/api/v2/moderation/users')
 
-  expect(mockShowFlash).toHaveBeenCalledWith(
-    'alert',
+  expect(toast.error).toHaveBeenCalledWith(
     'That did not work. Please try again.'
   )
 })

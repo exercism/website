@@ -198,8 +198,6 @@ namespace :api do
 
     resources :contributors, only: [:index]
 
-    resources :tasks, only: [:index]
-
     resources :docs, only: [:index]
 
     resources :streaming_events, only: [:index]

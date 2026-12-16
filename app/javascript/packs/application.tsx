@@ -22,7 +22,6 @@ import type {
   SharePlatform,
   Metric,
 } from '@/components/types'
-import type { Request as ContributingTasksRequest } from '@/components/contributing/TasksList'
 import type { TrackData as ProfileCommunitySolutionsListTrackData } from '@/components/profile/CommunitySolutionsList'
 import type { Category as ProfileContributionsListCategory } from '@/components/profile/ContributionsList'
 import type { Links as SolutionViewLinks } from '@/components/common/SolutionView'
@@ -193,7 +192,6 @@ const CommentsList = lazy(
 const ContributorsList = lazy(
   () => import('@/components/contributing/ContributorsList')
 )
-const TasksList = lazy(() => import('@/components/contributing/TasksList'))
 
 const PaymentPending = lazy(
   () => import('@/components/insiders/PaymentPending')
@@ -471,14 +469,6 @@ export const mappings = {
     <Suspense fallback={RenderLoader()}>
       <ContributorsList
         request={camelizeKeysAs<Request>(data.request)}
-        tracks={camelizeKeysAs<readonly Track[]>(data.tracks)}
-      />
-    </Suspense>
-  ),
-  'contributing-tasks-list': (data: any): JSX.Element => (
-    <Suspense fallback={RenderLoader()}>
-      <TasksList
-        request={camelizeKeysAs<ContributingTasksRequest>(data.request)}
         tracks={camelizeKeysAs<readonly Track[]>(data.tracks)}
       />
     </Suspense>

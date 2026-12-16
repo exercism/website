@@ -45,7 +45,7 @@ en:
           title: Start mentoring Go students
         build_box:
           tag: Build.
-          title: Golang has %{num_tasks} tasks available to work on
+          title: Help build the Go track
         donate_box:
           tag: Donate.
           title: Donate to help us improve the Go track

@@ -46,13 +46,3 @@ en:
                 Representers help us spot identical solutions so that we can reuse
                 feedback. Simpler than analyzers but fun and interesting to
                 reason about.
-      tasks_section:
-        issues_needed_help:
-          one: "1 issue needs help"
-          other: "%{count} issues need help"
-        tracks_list:
-          more_tracks: "+ %{count} more"
-          needs_help: "need help"
-        explore_issues:
-          one: "Explore 1 issue"
-          other: "Explore %{count} issues"

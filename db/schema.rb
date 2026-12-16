@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.2].define(version: 2026_12_14_173923) do
+ActiveRecord::Schema[7.2].define(version: 2026_12_15_191545) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "citext"
   enable_extension "plpgsql"
@@ -826,26 +826,6 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_14_173923) do
     t.index ["author_username", "state"], name: "index_github_pull_requests_on_author_username_and_state"
     t.index ["merged_by_username", "state"], name: "index_github_pull_requests_on_merged_by_username_and_state"
     t.index ["node_id"], name: "index_github_pull_requests_on_node_id", unique: true
-  end
-
-  create_table "github_tasks", force: :cascade do |t|
-    t.string "uuid", limit: 255, null: false
-    t.string "title", limit: 255, null: false
-    t.string "repo", limit: 255, null: false
-    t.string "issue_url", limit: 255, null: false
-    t.citext "opened_by_username"
-    t.datetime "opened_at", precision: 0, null: false
-    t.integer "action", limit: 2, default: 0
-    t.integer "knowledge", limit: 2, default: 0
-    t.integer "area", limit: 2, default: 0
-    t.integer "size", limit: 2, default: 0
-    t.integer "type", limit: 2, default: 0
-    t.bigint "track_id"
-    t.datetime "created_at", null: false
-    t.datetime "updated_at", null: false
-    t.index ["issue_url"], name: "index_github_tasks_on_issue_url", unique: true
-    t.index ["track_id"], name: "index_github_tasks_on_track_id"
-    t.index ["uuid"], name: "index_github_tasks_on_uuid", unique: true
   end
 
   create_table "github_team_members", force: :cascade do |t|
@@ -2197,7 +2177,6 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_14_173923) do
   add_foreign_key "forum_threads", "users", column: "resolution_marked_by_id", on_delete: :nullify
   add_foreign_key "github_issue_labels", "github_issues"
   add_foreign_key "github_pull_request_reviews", "github_pull_requests"
-  add_foreign_key "github_tasks", "tracks"
   add_foreign_key "github_team_members", "tracks"
   add_foreign_key "github_team_members", "users"
   add_foreign_key "mentor_discussion_posts", "iterations"

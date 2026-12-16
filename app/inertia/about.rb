@@ -8,7 +8,7 @@ class Inertia::About < Inertia::Page
   def props
     {
       copy: translations("about.show"),
-      links: { donate: helpers.donate_path, contributing_tasks: helpers.contributing_tasks_path },
+      links: { donate: helpers.donate_path },
       about_nav: {
         copy: translations("components.about_nav"),
         links: {

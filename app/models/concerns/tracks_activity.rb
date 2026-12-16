@@ -10,16 +10,23 @@ module TracksActivity
     has_one :task, through: :task_item
   end
 
-  # agent_pending_since never moves forward, so an older comment that arrives
-  # late moves it back to that comment.
-  def record_activity!(occurred_at = nil)
-    received_at = Time.current
-    occurred_at ||= received_at
+  class_methods do
+    # Records activity on every item in the scope, such as
+    # Github::Issue.where(id:).record_activity!. agent_pending_since never
+    # moves forward, so an older comment that arrives late moves it back.
+    def record_activity!(occurred_at = nil)
+      received_at = Time.current
+      occurred_at ||= received_at
 
-    self.class.where(id:).update_all([
-                                       "last_activity_at = ?, agent_pending_since = LEAST(COALESCE(agent_pending_since, ?), ?)",
-                                       received_at, occurred_at, occurred_at
-                                     ])
+      update_all([
+                   "last_activity_at = ?, agent_pending_since = LEAST(COALESCE(agent_pending_since, ?), ?)",
+                   received_at, occurred_at, occurred_at
+                 ])
+    end
+  end
+
+  def record_activity!(occurred_at = nil)
+    self.class.where(id:).record_activity!(occurred_at)
     reload
   end
 

@@ -39,4 +39,49 @@ class API::Settings::UserPreferencesControllerTest < API::BaseTestCase
     assert_response :ok
     assert_equal "dark", @current_user.preferences.reload.theme
   end
+
+  test "update sets the matrix theme" do
+    setup_user
+
+    patch api_settings_user_preferences_path(user_preferences: { theme: "matrix" }), headers: @headers, as: :json
+
+    assert_response :ok
+    assert_equal "matrix", @current_user.preferences.reload.theme
+  end
+
+  test "update sets the pink theme" do
+    setup_user
+
+    patch api_settings_user_preferences_path(user_preferences: { theme: "pink" }), headers: @headers, as: :json
+
+    assert_response :ok
+    assert_equal "pink", @current_user.preferences.reload.theme
+  end
+
+  test "update sets the paper theme" do
+    setup_user
+
+    patch api_settings_user_preferences_path(user_preferences: { theme: "paper" }), headers: @headers, as: :json
+
+    assert_response :ok
+    assert_equal "paper", @current_user.preferences.reload.theme
+  end
+
+  test "update sets the amber theme" do
+    setup_user
+
+    patch api_settings_user_preferences_path(user_preferences: { theme: "amber" }), headers: @headers, as: :json
+
+    assert_response :ok
+    assert_equal "amber", @current_user.preferences.reload.theme
+  end
+
+  test "update sets the synthwave theme" do
+    setup_user
+
+    patch api_settings_user_preferences_path(user_preferences: { theme: "synthwave" }), headers: @headers, as: :json
+
+    assert_response :ok
+    assert_equal "synthwave", @current_user.preferences.reload.theme
+  end
 end

@@ -4,14 +4,24 @@ const THEMES = [
   'theme-system',
   'theme-sepia',
   'theme-accessibility-dark',
+  'theme-matrix',
+  'theme-pink',
+  'theme-paper',
+  'theme-amber',
+  'theme-synthwave',
 ] as const
 export interface ThemeData {
-  theme: typeof THEMES[number]
+  theme: (typeof THEMES)[number]
   explicitTheme:
     | 'theme-dark'
     | 'theme-light'
     | 'theme-sepia'
     | 'theme-accessibility-dark'
+    | 'theme-matrix'
+    | 'theme-pink'
+    | 'theme-paper'
+    | 'theme-amber'
+    | 'theme-synthwave'
 }
 
 export function getExplicitTheme(

@@ -11,4 +11,9 @@ export default {
   'themeButton.themes.system': 'System',
   'themeButton.themes.sepia': 'Low Contrast',
   'themeButton.themes.accessibility-dark': 'Accessibility dark',
+  'themeButton.themes.matrix': 'Matrix',
+  'themeButton.themes.pink': 'Pink',
+  'themeButton.themes.paper': 'Paper',
+  'themeButton.themes.amber': 'Amber',
+  'themeButton.themes.synthwave': 'Synthwave',
 }

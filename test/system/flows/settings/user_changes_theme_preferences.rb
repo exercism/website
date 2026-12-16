@@ -22,6 +22,21 @@ module Flows
           find("#sepia-theme").click
           assert page.has_css?('body.theme-sepia')
 
+          find("#matrix-theme").click
+          assert page.has_css?('body.theme-matrix')
+
+          find("#pink-theme").click
+          assert page.has_css?('body.theme-pink')
+
+          find("#paper-theme").click
+          assert page.has_css?('body.theme-paper')
+
+          find("#amber-theme").click
+          assert page.has_css?('body.theme-amber')
+
+          find("#synthwave-theme").click
+          assert page.has_css?('body.theme-synthwave')
+
           find("#light-theme").click
           assert page.has_css?('body.theme-light')
 

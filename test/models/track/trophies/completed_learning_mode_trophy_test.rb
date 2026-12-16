@@ -65,6 +65,6 @@ class Track::Trophies::CompletedLearningModeTrophyTest < ActiveSupport::TestCase
     # Ignore all tracks with learning mode enabled
     other_track.update(course: true)
     trophy.reseed!
-    assert_equal [track.slug, other_track.slug].sort, trophy.valid_track_slugs.sort
+    assert_equal_arrays [track.slug, other_track.slug], trophy.valid_track_slugs
   end
 end

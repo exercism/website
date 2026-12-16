@@ -26,7 +26,7 @@ class TranslationRepo::SyncTest < ActiveSupport::TestCase
     assert sync!
 
     assert_equal head, TranslationRepo.version
-    assert_equal ALL_LOCALES, checked_out
+    assert_equal_arrays ALL_LOCALES, checked_out
     assert File.exist?(TranslationRepo.root / ".git" / "shallow")
     assert_equal "1", `git -C #{TranslationRepo.root} rev-list --count HEAD`.strip
   end
@@ -40,7 +40,7 @@ class TranslationRepo::SyncTest < ActiveSupport::TestCase
     sync!
 
     assert_equal head, TranslationRepo.version
-    assert_equal (ALL_LOCALES + %w[locales/ar/website/backend.json]).sort, checked_out
+    assert_equal_arrays ALL_LOCALES + %w[locales/ar/website/backend.json], checked_out
     assert_equal({ "a" => "hu2" }, JSON.parse(File.read(TranslationRepo.backend_catalog_path(:hu))))
   end
 
@@ -48,7 +48,7 @@ class TranslationRepo::SyncTest < ActiveSupport::TestCase
     sync!
     with_available_locales(:hu) { sync! }
 
-    assert_equal ALL_LOCALES, checked_out
+    assert_equal_arrays ALL_LOCALES, checked_out
   end
 
   test "a second sync skips while the first holds the lock" do
@@ -191,6 +191,6 @@ class TranslationRepo::SyncTest < ActiveSupport::TestCase
   def head = `git -C #{@upstream} rev-parse HEAD`.strip
 
   def checked_out
-    Dir.chdir(TranslationRepo.root) { Dir.glob("{locales.json,locales/**/*}").select { |f| File.file?(f) } }.sort
+    Dir.chdir(TranslationRepo.root) { Dir.glob("{locales.json,locales/**/*}").select { |f| File.file?(f) } }
   end
 end

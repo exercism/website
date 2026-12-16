@@ -98,7 +98,7 @@ class Forum::ThreadsControllerTest < ActionDispatch::IntegrationTest
 
     sign_in!
     get forum_thread_path(thread.slug, thread)
-    assert_equal %w[moderation posts thread viewerState], inertia.live_props.keys.sort
+    assert_equal_arrays %w[moderation posts thread viewerState], inertia.live_props.keys
     # The browser only reloads a live prop if it finds it on the page by name.
     assert_empty inertia.live_props.keys - inertia.props.keys
 
@@ -112,17 +112,17 @@ class Forum::ThreadsControllerTest < ActionDispatch::IntegrationTest
 
     sign_in!
     get forum_root_path
-    assert_equal %w[counts tabCounts threadStates threads], inertia.live_props.keys.sort
+    assert_equal_arrays %w[counts tabCounts threadStates threads], inertia.live_props.keys
     assert_empty inertia.live_props.keys - inertia.props.keys
-    assert_equal Forum::Category.visible_to(@current_user).map(&:key).sort, live_categories
+    assert_equal_arrays Forum::Category.visible_to(@current_user).map(&:key), live_categories
     refute_includes live_categories, "building_moderators"
 
     get forum_category_path(Forum::Category.find(:building))
-    assert_equal %w[building], live_categories
+    assert_equal_arrays %w[building building_forum building_snippets building_representations], live_categories
 
     sign_in! create(:user, roles: [:moderator])
     get forum_category_path(Forum::Category.find(:building))
-    assert_equal %w[building building_moderators], live_categories
+    assert_equal_arrays %w[building building_forum building_snippets building_representations building_moderators], live_categories
   end
 
   test "a deleted opening post is a placeholder for everyone, moderators included" do
@@ -454,10 +454,11 @@ class Forum::ThreadsControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "the list shows each restricted area of Building Exercism to its own audience" do
+    open_areas = %w[building-exercism/forum building-exercism/snippets building-exercism/representations]
     {
-      create(:user) => [],
-      create(:user, roles: [:moderator]) => ["building-exercism/moderators"],
-      create(:user, roles: [:maintainer_admin]) => ["building-exercism/maintainer-admins"]
+      create(:user) => open_areas,
+      create(:user, roles: [:moderator]) => [*open_areas, "building-exercism/moderators"],
+      create(:user, roles: [:maintainer_admin]) => [*open_areas, "building-exercism/maintainer-admins"]
     }.each do |user, paths|
       sign_in! user
       get forum_root_path
@@ -478,7 +479,7 @@ class Forum::ThreadsControllerTest < ActionDispatch::IntegrationTest
     get forum_root_path(mine: "started,watching,bogus")
 
     assert_inertia_props(mine: %w[started watching])
-    assert_equal([started.id, watched.id].sort, inertia.props[:threads][:results].map { |t| t[:id] }.sort)
+    assert_equal_arrays([started.id, watched.id], inertia.props[:threads][:results].map { |t| t[:id] })
     assert_equal({ "unread" => 0, "new" => 2 }, inertia.props[:tabCounts])
     assert_equal(expected_counts(programming: 3), inertia.props[:counts])
   end
@@ -787,7 +788,7 @@ class Forum::ThreadsControllerTest < ActionDispatch::IntegrationTest
     get forum_root_path
 
     # Live props are in camelCase, and the others in snake_case.
-    assert_equal (inertia.props.keys.map { |key| key.to_s.underscore } - shared).sort, reloaded.map(&:underscore).sort
+    assert_equal_arrays (inertia.props.keys.map { |key| key.to_s.underscore } - shared), reloaded.map(&:underscore)
   end
 
   test "a partial reload of the list brings its new exercise and head tags" do
@@ -876,7 +877,7 @@ class Forum::ThreadsControllerTest < ActionDispatch::IntegrationTest
       sign_in! user
       get forum_root_path
       assert_equal(%w[announcements programming support building off_topic bootcamp], inertia.props[:categories].map { |c| c[:id] })
-      assert_equal([general_thread.id, bootcamp_thread.id].sort, inertia.props[:threads][:results].map { |t| t[:id] }.sort)
+      assert_equal_arrays([general_thread.id, bootcamp_thread.id], inertia.props[:threads][:results].map { |t| t[:id] })
       assert_equal 2, inertia.props[:counts]["all"]
       assert_equal 1, inertia.props[:counts]["categories"].find { |c| c["id"] == "bootcamp" }["count"]
     end
@@ -894,13 +895,13 @@ class Forum::ThreadsControllerTest < ActionDispatch::IntegrationTest
 
     sign_in! create(:user, roles: [:moderator])
     get forum_root_path
-    assert_equal([general_thread.id, staff_thread.id].sort, inertia.props[:threads][:results].map { |t| t[:id] }.sort)
+    assert_equal_arrays([general_thread.id, staff_thread.id], inertia.props[:threads][:results].map { |t| t[:id] })
     assert_equal 2, inertia.props[:counts]["all"]
   end
 
   def live_categories
     inertia.live_props[:threads][:listeners].map do |listener|
       InertiaRails::LiveStream.verified(listener[:channel][:name]).delete_prefix("inertia:forum_category:")
-    end.sort
+    end
   end
 end

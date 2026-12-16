@@ -24,8 +24,8 @@ class Forum::Thread::SearchFiltersTest < ActiveSupport::TestCase
   def found(query, **options) = Forum::Thread::Search.(query, **options).to_a
 
   test "@handle and user: find threads with posts by that user" do
-    assert_equal [@a, @b, @c].to_set, found("@alice-s").to_set
-    assert_equal [@a, @b].to_set, found("user:bob-s").to_set
+    assert_equal_arrays [@a, @b, @c], found("@alice-s")
+    assert_equal_arrays [@a, @b], found("user:bob-s")
     assert_equal [@b], found("@alice-s mutex replied").to_a
     assert_empty found("@nobody")
   end
@@ -36,7 +36,7 @@ class Forum::Thread::SearchFiltersTest < ActiveSupport::TestCase
   end
 
   test "started: finds threads that the user started" do
-    assert_equal [@a, @c].to_set, found("started:@alice-s").to_set
+    assert_equal_arrays [@a, @c], found("started:@alice-s")
     assert_equal [@a], found("started:alice-s mutex")
   end
 
@@ -44,7 +44,7 @@ class Forum::Thread::SearchFiltersTest < ActiveSupport::TestCase
     assert_equal [@a], found("#support")
     assert_equal [@a], found("#support:exercises-and-content")
     assert_equal [@a], found("#support:content")
-    assert_equal [@b, @c].to_set, found("#programming").to_set
+    assert_equal_arrays [@b, @c], found("#programming")
     assert_empty found("#nothing-s")
     assert_equal [@a], found("category:support/exercises-and-content mutex")
   end
@@ -80,9 +80,9 @@ class Forum::Thread::SearchFiltersTest < ActiveSupport::TestCase
 
   test "track:, track:general and exercise:" do
     assert_equal [@a], found("track:#{@ruby.slug}")
-    assert_equal [@a, @b].to_set, found("track:#{@ruby.slug},#{@python.slug}").to_set
+    assert_equal_arrays [@a, @b], found("track:#{@ruby.slug},#{@python.slug}")
     assert_equal [@c], found("track:general")
-    assert_equal [@a, @c].to_set, found("track:general,#{@ruby.slug}").to_set
+    assert_equal_arrays [@a, @c], found("track:general,#{@ruby.slug}")
     assert_equal [@a], found("exercise:two-fer-s")
     assert_empty found("track:#{@python.slug} exercise:two-fer-s")
     assert_empty found("track:nope")
@@ -92,15 +92,15 @@ class Forum::Thread::SearchFiltersTest < ActiveSupport::TestCase
     @b.update!(locked_at: Time.current)
     @a.update!(resolution_post: @a.posts.find_by(number: 2))
 
-    assert_equal [@a, @c].to_set, found("status:open").to_set
+    assert_equal_arrays [@a, @c], found("status:open")
     assert_equal [@b], found("status:locked")
     assert_equal [@a], found("status:resolved")
-    assert_equal [@b, @c].to_set, found("status:unresolved").to_set
+    assert_equal_arrays [@b, @c], found("status:unresolved")
     assert_equal [@c], found("status:noreplies")
     assert_equal [@c], found("status:open status:unresolved")
     assert_equal [@a], found("status:solved")
     assert_equal [@a], found("status:answered")
-    assert_equal [@b, @c].to_set, found("status:unsolved").to_set
+    assert_equal_arrays [@b, @c], found("status:unsolved")
   end
 
   test "in:pinned" do
@@ -115,7 +115,7 @@ class Forum::Thread::SearchFiltersTest < ActiveSupport::TestCase
   end
 
   test "in:first and in:replies look at opening posts and replies" do
-    assert_equal [@a, @b].to_set, found("mutex in:first").to_set
+    assert_equal_arrays [@a, @b], found("mutex in:first")
     assert_equal [@b], found("mutex in:replies")
     assert_equal [@a], found("in:replies @bob-s")
     assert_equal [@a], found("Alice in:first")
@@ -131,7 +131,7 @@ class Forum::Thread::SearchFiltersTest < ActiveSupport::TestCase
     @c.update!(views_count: 50)
     @a.update!(views_count: 10)
 
-    assert_equal [@a, @b].to_set, found("min_posts:2").to_set
+    assert_equal_arrays [@a, @b], found("min_posts:2")
     assert_equal [@c], found("max_posts:1")
     assert_equal [@c], found("min_views:20")
     assert_equal [@a], found("max_views:20 min_posts:1 started:alice-s")
@@ -147,7 +147,7 @@ class Forum::Thread::SearchFiltersTest < ActiveSupport::TestCase
     stamp.(@b, Time.utc(2026, 3, 9, 12))
     stamp.(@c, Time.utc(2026, 12, 5, 12))
 
-    assert_equal [@b, @c].to_set, found("after:2026").to_set
+    assert_equal_arrays [@b, @c], found("after:2026")
     assert_equal [@a], found("before:2026")
     assert_empty found("before:2025")
     assert_equal [@b], found("after:2026-03 before:2026-04")
@@ -155,7 +155,7 @@ class Forum::Thread::SearchFiltersTest < ActiveSupport::TestCase
     assert_empty found("after:2026-03-09 before:2026-03-09")
     travel_to Time.utc(2026, 12, 6, 12) do
       assert_equal [@c], found("after:2")
-      assert_equal [@a, @b].to_set, found("before:100").to_set
+      assert_equal_arrays [@a, @b], found("before:100")
     end
   end
 
@@ -192,9 +192,9 @@ class Forum::Thread::SearchFiltersTest < ActiveSupport::TestCase
   end
 
   test "in:posted finds threads the user posted in, and in:started those they started" do
-    assert_equal [@a, @b, @c].to_set, found("in:posted", user: @alice).to_set
-    assert_equal [@a, @b].to_set, found("in:posted", user: @bob).to_set
-    assert_equal [@a, @c].to_set, found("in:started", user: @alice).to_set
+    assert_equal_arrays [@a, @b, @c], found("in:posted", user: @alice)
+    assert_equal_arrays [@a, @b], found("in:posted", user: @bob)
+    assert_equal_arrays [@a, @c], found("in:started", user: @alice)
     assert_equal [@b], found("in:started", user: @bob)
   end
 
@@ -203,7 +203,7 @@ class Forum::Thread::SearchFiltersTest < ActiveSupport::TestCase
     Forum::ThreadWatch.find_or_initialize_by(user: @alice, thread: @a).update!(watching: false)
 
     # Writing in a thread starts a watch, so Alice watches @b as well.
-    assert_equal [@b, @c].to_set, found("in:watching", user: @alice).to_set
+    assert_equal_arrays [@b, @c], found("in:watching", user: @alice)
   end
 
   test "in:unseen finds threads with unread posts" do
@@ -219,7 +219,7 @@ class Forum::Thread::SearchFiltersTest < ActiveSupport::TestCase
 
   test "@me is the person searching" do
     assert_equal [@b], found("@me with:images", user: @alice)
-    assert_equal [@a, @c].to_set, found("started:@me", user: @alice).to_set
+    assert_equal_arrays [@a, @c], found("started:@me", user: @alice)
   end
 
   test "a filter-only search finds the best post for each thread" do
@@ -237,7 +237,7 @@ class Forum::Thread::SearchFiltersTest < ActiveSupport::TestCase
     staff = Forum::Category.find(:building_moderators)
     thread("Staff chat", "Hello", @alice, category: staff)
 
-    assert_equal [@a, @b].to_set, found("min_posts:0").to_set
+    assert_equal_arrays [@a, @b], found("min_posts:0")
     assert_equal 3, found("min_posts:0", user: create(:user, roles: [:moderator])).size
   end
 

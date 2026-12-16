@@ -41,7 +41,7 @@ class Forum::Post::NotifyTest < ActiveSupport::TestCase
 
     Forum::Post::Notify.(post)
 
-    assert_equal [alice, bob].sort_by(&:id), User::Notifications::ForumMentionNotification.all.map(&:user).sort_by(&:id)
+    assert_equal_arrays [alice, bob], User::Notifications::ForumMentionNotification.all.map(&:user)
     assert_equal 2, User::Notification.count
   end
 
@@ -72,7 +72,7 @@ class Forum::Post::NotifyTest < ActiveSupport::TestCase
 
     Forum::Post::Notify.(post)
 
-    assert_equal [admin, mentioned_admin].sort_by(&:id), User::Notification.all.map(&:user).sort_by(&:id)
+    assert_equal_arrays [admin, mentioned_admin], User::Notification.all.map(&:user)
   end
 
   test "a mention in a thread the person muted sends nothing" do
@@ -112,7 +112,7 @@ class Forum::Post::NotifyTest < ActiveSupport::TestCase
     end
     Forum::Post::NotifyMentionedUsers.(post.reload)
 
-    assert_equal [alice, bob].sort_by(&:id), User::Notifications::ForumMentionNotification.all.map(&:user).sort_by(&:id)
+    assert_equal_arrays [alice, bob], User::Notifications::ForumMentionNotification.all.map(&:user)
     assert_equal [carol], User::Notifications::ForumPostNotification.all.map(&:user)
     assert_equal 3, User::Notification.count
   end
@@ -211,7 +211,7 @@ class Forum::Post::NotifyTest < ActiveSupport::TestCase
 
     Forum::Post::Notify.(post)
 
-    assert_equal users.first(10).map(&:id).sort, User::Notifications::ForumMentionNotification.pluck(:user_id).sort
+    assert_equal_arrays users.first(10).map(&:id), User::Notifications::ForumMentionNotification.pluck(:user_id)
     assert_equal 12, Loofah.fragment(post.content_html).css(".mention").map(&:text).uniq.size
   end
 
@@ -225,8 +225,8 @@ class Forum::Post::NotifyTest < ActiveSupport::TestCase
     Forum::Post::Update.(post, post.user, users.last(7).map { |user| "@#{user.handle}" }.join(" "))
     Forum::Post::NotifyMentionedUsers.(post.reload)
 
-    assert_equal (users.first(8) + users.last(7).first(2)).map(&:id).sort,
-      User::Notifications::ForumMentionNotification.pluck(:user_id).sort
+    assert_equal_arrays (users.first(8) + users.last(7).first(2)).map(&:id),
+      User::Notifications::ForumMentionNotification.pluck(:user_id)
   end
 
   test "an untrusted author's mentions notify nobody, but the thread's watchers still hear about the post" do

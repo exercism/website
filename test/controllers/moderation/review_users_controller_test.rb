@@ -87,6 +87,6 @@ class Moderation::ReviewUsersControllerTest < ActionDispatch::IntegrationTest
 
     inertia_reload_except(:meta)
 
-    assert_equal %w[adminNav errors users], inertia.props.keys.sort
+    assert_equal_arrays %w[adminNav errors users], inertia.props.keys
   end
 end

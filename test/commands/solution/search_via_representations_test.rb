@@ -273,9 +273,9 @@ class Solution::SearchViaRepresentationsTest < ActiveSupport::TestCase
     solution_1.published_exercise_representation.update!(prestigious_solution: solution_1)
     solution_2.published_exercise_representation.update!(prestigious_solution: solution_2)
 
-    assert_equal [solution_1.id, solution_2.id].sort, Solution::SearchViaRepresentations.(exercise, criteria: "al").map(&:id).sort
-    assert_equal [solution_1.id, solution_2.id].sort, Solution::SearchViaRepresentations.(exercise, criteria: "  a ").map(&:id).sort
-    assert_equal [solution_1.id, solution_2.id].sort, Solution::SearchViaRepresentations.(exercise, criteria: "").map(&:id).sort
+    assert_equal_arrays [solution_1.id, solution_2.id], Solution::SearchViaRepresentations.(exercise, criteria: "al").map(&:id)
+    assert_equal_arrays [solution_1.id, solution_2.id], Solution::SearchViaRepresentations.(exercise, criteria: "  a ").map(&:id)
+    assert_equal_arrays [solution_1.id, solution_2.id], Solution::SearchViaRepresentations.(exercise, criteria: "").map(&:id)
   end
 
   test "criteria: shows the matching user's solution, not the featured one" do

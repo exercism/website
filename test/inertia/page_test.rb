@@ -4,7 +4,8 @@ class Inertia::PageTest < ActiveSupport::TestCase
   # Stands in for the view context the renderer hands a page
   class ViewContext
     def meta_title = "Exercism"
-    def document_title(title) = "(3) #{title}"
+    # Escapes the title as the real helper does when it adds the count
+    def document_title(title) = ActionController::Base.helpers.safe_join(["(3) ", title])
     def meta_description = "The default description"
     def meta_url = "https://exercism.org/test-pages"
     def meta_image_url = "https://exercism.org/og.png"
@@ -162,6 +163,19 @@ class Inertia::PageTest < ActiveSupport::TestCase
     assert_equal "My title", meta[:title]
     assert_equal "My description", meta[:description]
     assert_equal "https://exercism.org/mine", meta[:canonical_url]
+  end
+
+  test "the tab's title has no HTML escapes" do
+    page_class = Class.new(Inertia::Page) do
+      component "TestPages/Show"
+      access :public
+
+      def title = "We're moving off Discourse - what do we keep? <b> & more"
+    end
+
+    meta = render(page_class)[:props][:meta]
+
+    assert_equal "(3) We're moving off Discourse - what do we keep? <b> & more", meta[:document_title]
   end
 
   test "render_in passes the component, props, layout and view data" do

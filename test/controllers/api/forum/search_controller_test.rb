@@ -24,7 +24,7 @@ class API::Forum::SearchControllerTest < API::BaseTestCase
 
     assert_response :ok
     posts = response.parsed_body["results"]
-    assert_equal [@older.id, @newer.id].sort, posts.map { |p| p.dig("thread", "id") }.sort
+    assert_equal_arrays([@older.id, @newer.id], posts.map { |p| p.dig("thread", "id") })
     post = posts.find { |p| p.dig("thread", "id") == @older.id }
     assert_equal @older.first_post.id, post["id"]
     assert_equal JSON.parse(Forum::SerializeFeedPost.(@older.first_post, @current_user).to_json), post

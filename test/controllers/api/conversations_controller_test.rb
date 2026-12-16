@@ -117,7 +117,7 @@ class API::ConversationsControllerTest < API::BaseTestCase
     assert_response :created
     conversation = Conversation.last
     assert_json_response({ conversation: { id: conversation.id, links: { self: conversation_path(conversation) } } })
-    assert_equal [@current_user, alice].map(&:id).sort, conversation.users.pluck(:id).sort
+    assert_equal_arrays [@current_user, alice].map(&:id), conversation.users.pluck(:id)
     assert_equal ["Hi Alice"], conversation.messages.pluck(:content_markdown)
   end
 

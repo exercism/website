@@ -6,7 +6,6 @@ import styles from './MentionMenu.module.css'
 interface EmojiMenuProps {
   suggestions: EmojiSuggestion[]
   activeIndex: number
-  position: { top: number; left: number }
   onChoose: (suggestion: EmojiSuggestion) => void
 }
 
@@ -15,7 +14,6 @@ interface EmojiMenuProps {
 export function EmojiMenu({
   suggestions,
   activeIndex,
-  position,
   onChoose,
 }: EmojiMenuProps) {
   const { t } = useAppTranslation('components/forum/composer/EmojiMenu.tsx')
@@ -23,12 +21,7 @@ export function EmojiMenu({
     return null
   }
   return (
-    <ul
-      className={styles.menu}
-      style={position}
-      role="listbox"
-      aria-label={t('label')}
-    >
+    <ul className={styles.menu} role="listbox" aria-label={t('label')}>
       {suggestions.map((suggestion, index) => (
         <li
           key={suggestion.shortcode}

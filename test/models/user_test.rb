@@ -210,7 +210,7 @@ class UserTest < ActiveSupport::TestCase
     create :user_acquired_badge, revealed: true, user:, badge: common_badge
     create :user_acquired_badge, revealed: false, user:, badge: ultimate_badge
 
-    assert_equal [common_badge, rare_badge], user.revealed_badges.sort_by(&:name)
+    assert_equal_arrays [common_badge, rare_badge], user.revealed_badges
   end
 
   test "featured_badges only returns revealed badges" do
@@ -453,11 +453,11 @@ class UserTest < ActiveSupport::TestCase
     assert_equal [team_member_1], user.reload.github_team_memberships
 
     team_member_2 = create(:github_team_member, user:)
-    assert_equal [team_member_1, team_member_2].sort, user.reload.github_team_memberships.sort
+    assert_equal_arrays [team_member_1, team_member_2], user.reload.github_team_memberships
 
     # Sanity check: other user
     create :github_team_member, user: other_user
-    assert_equal [team_member_1, team_member_2].sort, user.reload.github_team_memberships.sort
+    assert_equal_arrays [team_member_1, team_member_2], user.reload.github_team_memberships
   end
 
   test "insider?" do

@@ -7,7 +7,7 @@ class UserMenuLanguageSwitcherTest < ActionDispatch::IntegrationTest
     get "/tracks"
 
     assert_response :ok
-    assert_equal LocaleConfig::SERVED.map(&:to_s).sort, menu_locales.sort
+    assert_equal_arrays LocaleConfig::SERVED.map(&:to_s), menu_locales
   end
 
   test "the trigger shows the language in use, and its row is marked current" do

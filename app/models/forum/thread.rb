@@ -31,17 +31,25 @@ class Forum::Thread < ApplicationRecord
   has_many :watches, class_name: "Forum::ThreadWatch", dependent: :delete_all
   has_many :anonymous_views, class_name: "Forum::ThreadAnonymousView", dependent: :delete_all
 
-  # What the user can open, and the threads in their lists, searches and counts:
-  # the threads in the categories they can see. Others can't open a thread that
-  # is out of lists (see Forum::Thread::UpdateVisibility). Moderators see every
-  # thread, and authors their own.
+  # What the user can open: the threads in the categories they can see. Others
+  # can't open a thread that is out of lists (see Forum::Thread::UpdateVisibility).
+  # Moderators can open every thread, and authors their own.
   scope :visible_to, lambda { |user|
     threads = where(category: Forum::Category.visible_to(user))
     next threads if Forum.moderator?(user)
 
     threads.where(*Forum::Thread.or_own_sql("forum_threads.visible", user))
   }
-  scope :listed_for, ->(user) { visible_to(user) }
+  # The threads in the user's lists, searches and counts. A disabled author's
+  # thread that others can't see has nothing left for a moderator to decide, so
+  # it is in nobody's lists.
+  scope :listed_for, lambda { |user|
+    threads = visible_to(user)
+    next threads unless Forum.moderator?(user)
+
+    threads.where("forum_threads.visible OR forum_threads.user_id NOT IN (?)",
+      User.where(moderation_status: :disabled).select(:id))
+  }
   # The threads in everyone's lists, for the counts that are the same for everyone.
   scope :listed, -> { where(visible: true) }
   scope :started_or_replied_to_by, lambda { |user|

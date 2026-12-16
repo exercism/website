@@ -148,6 +148,17 @@ class Forum::SerializePostTest < ActiveSupport::TestCase
     assert_equal "author_disabled", Forum::SerializePost.(post, create(:user, roles: [:moderator]))[:moderation][:state]
   end
 
+  test "a flagged post by a disabled author no longer needs checking" do
+    create :user, :system
+    post = create :forum_post, user: maturing_user, content_markdown: "Buy my course"
+    Moderation::ReportContent.(post, create(:user, roles: [:staff]), "Spam")
+    assert post.reload.moderation_flagged?
+    Moderation::UpdateUserStatus.(post.user, :disabled, create(:user, roles: [:moderator]))
+
+    data = Forum::SerializePost.(post.reload, create(:user, roles: [:moderator]))
+    assert_equal({ state: "author_disabled", review_item_id: nil }, data[:moderation])
+  end
+
   test "a reply to a disabled author's reply links to it for moderators only, as it isn't on the page for others" do
     thread = create :forum_thread
     create(:forum_post, thread:)

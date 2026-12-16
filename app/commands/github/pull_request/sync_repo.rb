@@ -5,7 +5,8 @@ class Github::PullRequest::SyncRepo
 
   def call
     pull_requests.each do |pr|
-      Github::PullRequest::CreateOrUpdate.(
+      missed_opening = missed_opening?(pr)
+      record = Github::PullRequest::CreateOrUpdate.(
         pr[:node_id],
         number: pr[:number],
         title: pr[:title],
@@ -14,12 +15,21 @@ class Github::PullRequest::SyncRepo
         repo: pr[:repo],
         reviews: pr[:reviews],
         state: pr[:state].downcase.to_sym,
-        data: pr
+        private_repo: pr[:private_repo],
+        data: pr.except(:updated_at, :private_repo)
       )
+      Github::RepairMissedActivity.(record, pr[:updated_at], missed_opening:)
     end
   end
 
   private
+  def missed_opening?(pull_request)
+    pull_request[:state].casecmp?("open") && known_node_ids.exclude?(pull_request[:node_id])
+  end
+
+  memoize
+  def known_node_ids = Github::PullRequest.where(repo:).pluck(:node_id).to_set
+
   memoize
   def pull_requests
     cursor = nil
@@ -42,6 +52,7 @@ class Github::PullRequest::SyncRepo
       query {
         repository(owner: "#{repo_owner}", name: "#{repo_name}") {
           nameWithOwner
+          isPrivate
           pullRequests(first: 100, #{%(, after: "#{cursor}") if cursor}) {
             nodes {
               id
@@ -49,6 +60,7 @@ class Github::PullRequest::SyncRepo
               title
               number
               createdAt
+              updatedAt
               closedAt
               state
               merged
@@ -112,6 +124,8 @@ class Github::PullRequest::SyncRepo
         merged: pr[:merged],
         merged_at: pr[:mergedAt].present? ? Time.parse(pr[:mergedAt]).utc : nil,
         merged_by_username: pr[:mergedBy].present? ? pr[:mergedBy][:login] : nil,
+        updated_at: pr[:updatedAt].present? ? Time.parse(pr[:updatedAt]).utc : nil,
+        private_repo: response[:data][:repository][:isPrivate] == true,
         reviews: pr[:reviews][:nodes].map do |node|
           {
             node_id: node[:id],

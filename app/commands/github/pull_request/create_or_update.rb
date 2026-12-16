@@ -12,13 +12,20 @@ class Github::PullRequest::CreateOrUpdate
     log_merge_metrics!(pull_request) if pull_request.just_created? && pull_request.merged?
 
     pull_request.tap do |pr|
-      pr.update!(attributes.merge(reviews: reviews(pr)))
+      pr.update!(attributes.except(:reviews).merge(reviews_attributes(pr)))
 
       log_merge_metrics!(pr) if pr.state_previously_changed? && pr.merged?
     end
   end
 
   private
+  # A pull request's reviews are left as they are when the update doesn't list them.
+  def reviews_attributes(pull_request)
+    return {} unless attributes.key?(:reviews)
+
+    { reviews: reviews(pull_request) }
+  end
+
   def reviews(pull_request)
     attributes[:reviews].to_a.map do |review|
       Github::PullRequestReview::CreateOrUpdate.(pull_request, review[:node_id], review[:reviewer_username])

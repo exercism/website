@@ -55,6 +55,8 @@ class Webhooks::PullRequestUpdatesControllerTest < Webhooks::BaseTestCase
   end
 
   test "create for merged pr should process pr update when signature is valid" do
+    freeze_time
+
     payload = {
       action: 'closed',
       pull_request: {
@@ -95,13 +97,17 @@ class Webhooks::PullRequestUpdatesControllerTest < Webhooks::BaseTestCase
       closed_at: nil,
       merged_at: Time.parse("2019-05-28T08:03:01Z").utc,
       merged: true,
-      merged_by_username: 'merger68'
+      merged_by_username: 'merger68',
+      private_repo: false,
+      received_at: Time.current
     )
 
     post webhooks_pull_request_updates_path, headers: headers(payload), as: :json, params: payload
   end
 
   test "create for unmerged pr should process pr update when signature is valid" do
+    freeze_time
+
     payload = {
       action: 'opened',
       pull_request: {
@@ -139,13 +145,17 @@ class Webhooks::PullRequestUpdatesControllerTest < Webhooks::BaseTestCase
       closed_at: nil,
       merged_at: nil,
       merged: false,
-      merged_by_username: nil
+      merged_by_username: nil,
+      private_repo: false,
+      received_at: Time.current
     )
 
     post webhooks_pull_request_updates_path, headers: headers(payload), as: :json, params: payload
   end
 
   test "create for closed pr should process pr update when signature is valid" do
+    freeze_time
+
     payload = {
       action: 'closed',
       pull_request: {
@@ -183,7 +193,9 @@ class Webhooks::PullRequestUpdatesControllerTest < Webhooks::BaseTestCase
       closed_at: Time.parse("2019-05-20T08:44:11Z").utc,
       merged_at: nil,
       merged: false,
-      merged_by_username: nil
+      merged_by_username: nil,
+      private_repo: false,
+      received_at: Time.current
     )
 
     post webhooks_pull_request_updates_path, headers: headers(payload), as: :json, params: payload

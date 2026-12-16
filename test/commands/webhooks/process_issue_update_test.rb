@@ -1,7 +1,7 @@
 require "test_helper"
 
 class Webhooks::ProcessIssueUpdateTest < ActiveSupport::TestCase
-  valid_actions = %w[opened edited deleted closed reopened labeled unlabeled transferred]
+  valid_actions = %w[opened edited deleted closed reopened labeled unlabeled transferred assigned unassigned]
   valid_actions.each do |action|
     test "should enqueue process issue update job when action is #{action}" do
       assert_enqueued_jobs 1, only: ProcessIssueUpdateJob do
@@ -20,7 +20,7 @@ class Webhooks::ProcessIssueUpdateTest < ActiveSupport::TestCase
     end
   end
 
-  invalid_actions = %w[pinned unpinned assigned unassigned locked milestoned demilestoned]
+  invalid_actions = %w[pinned unpinned locked milestoned demilestoned]
   invalid_actions.each do |action|
     test "should not enqueue process issue update job when action is #{action}" do
       assert_no_enqueued_jobs only: ProcessIssueUpdateJob do

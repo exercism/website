@@ -25,6 +25,7 @@ For comprehensive documentation about the application architecture, setup, and p
 - `API.md` - API architecture and authentication patterns
 - `SPI.md` - Internal service endpoints
 - `forum.md` - Exercism's forum and its Inertia pages
+- `tasks.md` - Tasks, and the activity the website records on GitHub issues, pull requests and forum threads
 - `testing/` - Comprehensive testing patterns and examples
   - `testing/screenshots.md` - Screenshot generation and visual testing with AI analysis
 - And more component-specific documentation

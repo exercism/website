@@ -22,7 +22,8 @@ class Github::Issue::CreateOrUpdate
       repo: attributes[:repo],
       opened_at: attributes[:opened_at],
       opened_by_username: attributes[:opened_by_username],
-      labels: labels(issue)
+      labels: labels(issue),
+      **attributes.slice(:private_repo)
     )
 
     issue

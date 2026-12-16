@@ -395,4 +395,46 @@ class Github::Issue::SyncRepoTest < ActiveSupport::TestCase
 
     assert elapsed >= 4.seconds
   end
+
+  test "marks issues with missed activity and new open issues" do
+    known = create :github_issue, node_id: "I_known", number: 1, last_activity_at: Time.utc(2026, 12, 1, 10)
+    response = {
+      data: {
+        repository: {
+          nameWithOwner: 'exercism/ruby',
+          isPrivate: false,
+          issues: {
+            nodes: [
+              {
+                id: "I_known", number: 1, title: "Known", state: "OPEN", createdAt: "2026-11-01T10:00:00Z",
+                updatedAt: "2026-12-02T10:00:00Z", author: { login: "iHiD" }, labels: { nodes: [] }
+              },
+              {
+                id: "I_new", number: 2, title: "New", state: "OPEN", createdAt: "2026-12-03T10:00:00Z",
+                updatedAt: "2026-12-03T10:00:00Z", author: { login: "iHiD" }, labels: { nodes: [] }
+              },
+              {
+                id: "I_new_closed", number: 3, title: "New and closed", state: "CLOSED", createdAt: "2020-12-03T10:00:00Z",
+                updatedAt: "2020-12-04T10:00:00Z", author: { login: "iHiD" }, labels: { nodes: [] }
+              }
+            ],
+            pageInfo: { hasNextPage: false, endCursor: 'Y3Vyc29y' }
+          }
+        },
+        rateLimit: { remaining: 4989, resetAt: '2021-03-10T15:32:50Z' }
+      }
+    }
+
+    RestClient.unstub(:post)
+    stub_request(:post, "https://api.github.com/graphql").
+      to_return(status: 200, body: response.to_json, headers: { 'Content-Type': 'application/json' })
+
+    Github::Issue::SyncRepo.('exercism/ruby')
+
+    assert_equal Time.utc(2026, 12, 2, 10), known.reload.agent_pending_since
+    assert_equal Time.utc(2026, 12, 3, 10), Github::Issue.find_by(node_id: "I_new").agent_pending_since
+    closed = Github::Issue.find_by(node_id: "I_new_closed")
+    refute closed.agent_pending?
+    assert_equal Time.utc(2020, 12, 4, 10), closed.last_activity_at
+  end
 end

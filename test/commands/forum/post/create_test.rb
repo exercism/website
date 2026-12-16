@@ -19,6 +19,17 @@ class Forum::Post::CreateTest < ActiveSupport::TestCase
     refute Forum::Draft.exists?(user:)
   end
 
+  test "records the post as activity on its thread" do
+    thread = create :forum_thread
+    create(:forum_post, thread:)
+
+    post = Forum::Post::Create.(thread, create(:user), "A reply")
+
+    thread.reload
+    assert_equal post.created_at, thread.agent_pending_since
+    assert thread.last_activity_at
+  end
+
   test "renders the post before it locks the thread" do
     thread = create :forum_thread
     create(:forum_post, thread:)

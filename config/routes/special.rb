@@ -19,6 +19,7 @@ namespace :webhooks do
   resource :github_sponsors, only: [:create]
 
   resource :issue_updates, only: [:create]
+  resource :activity_updates, only: [:create]
   resource :membership_updates, only: [:create]
   resource :push_updates, only: [:create]
   resource :pull_request_updates, only: [:create]

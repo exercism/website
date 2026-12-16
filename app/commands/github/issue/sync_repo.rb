@@ -5,7 +5,8 @@ class Github::Issue::SyncRepo
 
   def call
     issues.each do |issue|
-      Github::Issue::CreateOrUpdate.(
+      missed_opening = missed_opening?(issue)
+      record = Github::Issue::CreateOrUpdate.(
         issue[:node_id],
         number: issue[:number],
         title: issue[:title],
@@ -13,12 +14,19 @@ class Github::Issue::SyncRepo
         repo: issue[:repo],
         labels: issue[:labels],
         opened_at: issue[:opened_at],
-        opened_by_username: issue[:opened_by_username]
+        opened_by_username: issue[:opened_by_username],
+        private_repo: issue[:private_repo]
       )
+      Github::RepairMissedActivity.(record, issue[:updated_at], missed_opening:)
     end
   end
 
   private
+  def missed_opening?(issue) = issue[:state].casecmp?("open") && known_node_ids.exclude?(issue[:node_id])
+
+  memoize
+  def known_node_ids = Github::Issue.where(repo:).pluck(:node_id).to_set
+
   memoize
   def issues
     cursor = nil
@@ -40,6 +48,7 @@ class Github::Issue::SyncRepo
       {
         repository(owner: "#{repo_owner}", name: "#{repo_name}") {
           nameWithOwner
+          isPrivate
           issues(first: 100 #{%(, after: "#{cursor}") if cursor}) {
             nodes {
               id
@@ -47,6 +56,7 @@ class Github::Issue::SyncRepo
               title
               state
               createdAt
+              updatedAt
               author {
                 login
               }
@@ -82,7 +92,9 @@ class Github::Issue::SyncRepo
         repo: response[:data][:repository][:nameWithOwner],
         labels: issue[:labels][:nodes].map { |label| label[:name] },
         opened_at: issue[:createdAt].present? ? Time.parse(issue[:createdAt]).utc : nil,
-        opened_by_username: issue[:author].present? ? issue[:author][:login] : nil
+        opened_by_username: issue[:author].present? ? issue[:author][:login] : nil,
+        updated_at: issue[:updatedAt].present? ? Time.parse(issue[:updatedAt]).utc : nil,
+        private_repo: response[:data][:repository][:isPrivate] == true
       }
     end
   end

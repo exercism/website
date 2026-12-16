@@ -4,7 +4,8 @@ export type Reporter = {
   handle: string
   numReports: number | null
   numDismissedReports: number | null
-  links: { profile: string }
+  // Null when they have no public profile, so the handle shows as bold text.
+  links: { profile: string | null }
 }
 
 // One reason a moderator needs to look at a user or a post.
@@ -42,7 +43,12 @@ export type PostToCheck = {
     | 'title_restored'
   // What rejecting an edit puts back, such as a thread's old title.
   replacedText: string | null
-  author: { handle: string; avatarUrl: string; links: { profile: string } }
+  author: {
+    handle: string
+    avatarUrl: string
+    // Null when they have no public profile, so the handle shows as bold text.
+    links: { profile: string | null }
+  }
   reasons: ReviewItem[]
   links: {
     context: string | null

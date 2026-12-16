@@ -8,7 +8,7 @@ class Moderation::RetrieveOpenItems
 
   initialize_with :about, moderator: Mandate::NO_DEFAULT, limit: DEFAULT_LIMIT
 
-  def call = items.includes(:subject, :record, :user, :reporter).order(:id).limit(limit)
+  def call = items.includes(:subject, :record, user: :profile, reporter: :profile).order(:id).limit(limit)
 
   private
   def items

@@ -39,9 +39,13 @@ export function PostCard({ post }: { post: PostToCheck }): JSX.Element {
       <header>
         <UserAvatar handle={author.handle} />
         <div className="who">
-          <a href={author.links.profile} className="handle">
-            {author.handle}
-          </a>
+          {author.links.profile ? (
+            <a href={author.links.profile} className="handle">
+              {author.handle}
+            </a>
+          ) : (
+            <strong className="handle">{author.handle}</strong>
+          )}
           {/* .meta is a flex row, so the sentence goes in one span to keep
               the row's gaps out of it. */}
           <span className="meta">

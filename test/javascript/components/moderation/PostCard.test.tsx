@@ -197,3 +197,18 @@ test("A thread's new title names the title on its buttons, and Reject says the o
     )
   ).toBeInTheDocument()
 })
+
+test('an author without a public profile is bold text, with no link', () => {
+  render(
+    <PostCard
+      post={{
+        ...post,
+        author: { ...post.author, links: { profile: null } },
+        reasons: [],
+      }}
+    />
+  )
+
+  expect(screen.getByText('bob').tagName).toBe('STRONG')
+  expect(screen.queryByRole('link', { name: 'bob' })).not.toBeInTheDocument()
+})

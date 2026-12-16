@@ -56,11 +56,25 @@ class Moderation::ReviewPostsControllerTest < ActionDispatch::IntegrationTest
     assert_equal 1, posts_to_check_count
   end
 
+  test "has no profile links for an author or a reporter without a public profile" do
+    create :user, :system
+    sign_in!(create(:user, roles: [:moderator]))
+    comment = create :solution_comment, author: create(:user, roles: [:staff])
+    Moderation::ReportContent.(comment, create(:user, roles: [:staff]), "Rude")
+
+    get moderation_review_posts_path
+
+    card = inertia.props[:posts].sole
+    assert_nil card.dig(:author, :links, :profile)
+    assert_nil card[:reasons].sole.dig(:reporter, :links, :profile)
+  end
+
   test "lists flagged posts with reasons, the text as flagged, the reporter's history and links" do
     create :user, :system
     sign_in!(create(:user, roles: [:moderator]))
     reporter = create :user, handle: "the-reporter", roles: [:staff]
     author = create :user, handle: "the-author", roles: [:staff]
+    [reporter, author].each { |user| create :user_profile, user: }
     comment = create :solution_comment, author:, content_markdown: "Offensive words"
     Moderation::ReportContent.(comment, reporter, "Rude")
     dismissed = Moderation::CreateReviewItem.(create(:solution_comment, author:), author, report_cause(reporter:, reason: "Wrong"))

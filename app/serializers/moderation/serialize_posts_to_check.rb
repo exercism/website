@@ -41,7 +41,8 @@ class Moderation::SerializePostsToCheck
       author: {
         handle: item.user.handle,
         avatar_url: item.user.avatar_url,
-        links: { profile: Exercism::Routes.profile_path(item.user.handle) }
+        # A user without a public profile has no page to link to.
+        links: { profile: item.user.profile? ? Exercism::Routes.profile_path(item.user.handle) : nil }
       },
       reasons: record_items.map { |record_item| reasons_by_id.fetch(record_item.id) },
       links: {

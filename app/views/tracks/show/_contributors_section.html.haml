@@ -21,4 +21,4 @@
   .cta
     %h3= t('.cta.we_love_contributors_html').html_safe
     %p= t('.cta.exercism_relies_on_open_source')
-    = link_to t('.cta.contribute_link', track_title: track.title), contributing_tasks_path(track_slug: track.slug)
+    = link_to t('.cta.contribute_link', track_title: track.title), contributing_tasks_path(track: track.slug)

@@ -288,6 +288,13 @@ import componentsStudentRequestMentoringButtonTsx from './components-student-Req
 import componentsStudentTracksList from './components-student-tracks-list'
 import componentsStudentTracksListTsx from './components-student-TracksList.tsx'
 import componentsStudentUpdateExerciseNoticeTsx from './components-student-UpdateExerciseNotice.tsx'
+import componentsTasksEmptyTasksTsx from './components-tasks-EmptyTasks.tsx'
+import componentsTasksTaskItemLinkTsx from './components-tasks-TaskItemLink.tsx'
+import componentsTasksTaskListTsx from './components-tasks-TaskList.tsx'
+import componentsTasksTaskRowTsx from './components-tasks-TaskRow.tsx'
+import componentsTasksTaskSidebarTsx from './components-tasks-TaskSidebar.tsx'
+import componentsTasksTasksLayoutTsx from './components-tasks-TasksLayout.tsx'
+import componentsTasksTaskWatchToggleTsx from './components-tasks-TaskWatchToggle.tsx'
 import componentsTest from './components-test'
 import componentsTooltipsAutomationLockedTooltipTsx from './components-tooltips-AutomationLockedTooltip.tsx'
 import componentsTooltipsConceptTooltipTsx from './components-tooltips-ConceptTooltip.tsx'
@@ -314,6 +321,7 @@ import hooksForumUseAnswerToggleTs from './hooks-forum-use-answer-toggle.ts'
 import hooksForumUseForumCrumbsTs from './hooks-forum-use-forum-crumbs.ts'
 import hooksForumUseWatchCategoryTs from './hooks-forum-use-watch-category.ts'
 import hooksForumUseWatchThreadTs from './hooks-forum-use-watch-thread.ts'
+import pagesContributingTasksIndexTsx from './pages-Contributing-Tasks-Index.tsx'
 import pagesForumPostsNewTsx from './pages-Forum-Posts-New.tsx'
 import pagesForumThreadsIndexTsx from './pages-Forum-Threads-Index.tsx'
 import pagesForumThreadsNewTsx from './pages-Forum-Threads-New.tsx'
@@ -792,6 +800,13 @@ export default {
   'components/student/TracksList.tsx': componentsStudentTracksListTsx,
   'components/student/UpdateExerciseNotice.tsx':
     componentsStudentUpdateExerciseNoticeTsx,
+  'components/tasks/EmptyTasks.tsx': componentsTasksEmptyTasksTsx,
+  'components/tasks/TaskItemLink.tsx': componentsTasksTaskItemLinkTsx,
+  'components/tasks/TaskList.tsx': componentsTasksTaskListTsx,
+  'components/tasks/TaskRow.tsx': componentsTasksTaskRowTsx,
+  'components/tasks/TaskSidebar.tsx': componentsTasksTaskSidebarTsx,
+  'components/tasks/TasksLayout.tsx': componentsTasksTasksLayoutTsx,
+  'components/tasks/TaskWatchToggle.tsx': componentsTasksTaskWatchToggleTsx,
   'components/test': componentsTest,
   'components/tooltips/AutomationLockedTooltip.tsx':
     componentsTooltipsAutomationLockedTooltipTsx,
@@ -827,6 +842,7 @@ export default {
   'hooks/forum/use-forum-crumbs.ts': hooksForumUseForumCrumbsTs,
   'hooks/forum/use-watch-category.ts': hooksForumUseWatchCategoryTs,
   'hooks/forum/use-watch-thread.ts': hooksForumUseWatchThreadTs,
+  'pages/Contributing/Tasks/Index.tsx': pagesContributingTasksIndexTsx,
   'pages/Forum/Posts/New.tsx': pagesForumPostsNewTsx,
   'pages/Forum/Threads/Index.tsx': pagesForumThreadsIndexTsx,
   'pages/Forum/Threads/New.tsx': pagesForumThreadsNewTsx,

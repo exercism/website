@@ -54,6 +54,7 @@ namespace :api do
       resources :items, only: [:create], controller: "tasks/items"
       delete "items/:type/:id", to: "tasks/items#destroy", as: :item
       resource :people, only: [:update], controller: "tasks/people"
+      resource :watch, only: %i[create destroy], controller: "tasks/watches"
     end
 
     # Every write the forum's pages (see routes/website_en.rb) make, and what

@@ -110,9 +110,7 @@ end
 namespace :contributing do
   root to: "dashboard#show"
   resources :contributors, only: [:index]
-  get "tasks", as: :tasks, to: redirect(status: 302) { |params, _req|
-    [params[:locale], "contributing"].compact.join("/").prepend("/")
-  }
+  resources :tasks, only: [:index]
 end
 
 resource :community, only: %i[show], controller: "community"

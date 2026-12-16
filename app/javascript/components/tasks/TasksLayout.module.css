@@ -1,0 +1,14 @@
+/* Back to the contributing pages, on the right of the page's name. */
+.contributing {
+    font-size: 15px;
+    font-weight: 500;
+    color: var(--textColor6);
+
+    &:hover {
+        color: var(--colorPurpleToBrightPurple);
+    }
+
+    @media (max-width: 719px) {
+        align-self: center;
+    }
+}

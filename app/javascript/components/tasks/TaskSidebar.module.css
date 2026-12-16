@@ -1,0 +1,59 @@
+.sidebar {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.cards {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+/* The dropdowns, in a card like the lists'. */
+.filters {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 14px;
+    background: var(--backgroundColorA);
+    border: 1px solid var(--borderColor7);
+    border-radius: 12px;
+}
+
+.filtersHeading {
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 1.35;
+    color: var(--textColor1);
+}
+
+.field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.label {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--textColor6);
+}
+
+/* On a phone or tablet the lists and the filters sit above the tasks, so
+   they take less room: two cards to a row, and two dropdowns to a row. */
+@media (max-width: 959px) {
+    .cards {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .filters {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .filtersHeading {
+        grid-column: 1 / -1;
+    }
+}

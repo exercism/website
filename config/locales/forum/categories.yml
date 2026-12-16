@@ -13,6 +13,8 @@ en:
         support_other: Other
         building: Building Exercism
         building_forum: Forum
+        building_snippets: Snippets
+        building_representations: Representations
         building_maintainer_admins: Maintainer admins
         building_moderators: Moderators
         off_topic: Off-topic
@@ -29,6 +31,8 @@ en:
         support_other: Any other problem.
         building: Tracks, exercises, tooling, translation and the website.
         building_forum: Building and improving Exercism's forum.
+        building_snippets: The code shown on solution cards, and the rules that make it.
+        building_representations: How solutions are represented, so mentors' feedback can be shared between them.
         building_maintainer_admins: For Exercism's maintainer admins.
         building_moderators: For Exercism's moderators.
         off_topic: Everything else.

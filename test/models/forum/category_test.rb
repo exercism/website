@@ -44,7 +44,8 @@ class Forum::CategoryTest < ActiveSupport::TestCase
     building = Forum::Category.find(:building)
 
     assert building.track_specific?
-    assert_equal %w[building_maintainer_admins building_moderators], building.subcategories.select(&:track_specific?).map(&:key).sort
+    assert_equal %w[building_maintainer_admins building_moderators building_representations building_snippets],
+      building.subcategories.select(&:track_specific?).map(&:key).sort
     refute Forum::Category.find(:building_forum).track_specific?
   end
 

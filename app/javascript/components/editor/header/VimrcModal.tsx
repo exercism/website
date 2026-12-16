@@ -68,28 +68,31 @@ export function VimrcModal({
             <ul>
               {skipped.map((line) => (
                 <li key={line.number}>
-                  {t('vimrc.line', { number: line.number })}{' '}
+                  <span className="number">
+                    {t('vimrc.line', { number: line.number })}
+                  </span>{' '}
                   <code>{line.text}</code>
                 </li>
               ))}
             </ul>
           </div>
         ) : null}
+        {/* Cancel first and Save at the end, as in the site's dialogs. */}
         <div className="buttons">
+          <FormButton
+            type="button"
+            status={status}
+            onClick={onClose}
+            className="btn-default btn-s"
+          >
+            {t('vimrc.cancel')}
+          </FormButton>
           <FormButton
             type="submit"
             status={status}
             className="btn-primary btn-s"
           >
             {t('vimrc.save')}
-          </FormButton>
-          <FormButton
-            type="button"
-            status={status}
-            onClick={onClose}
-            className="btn-enhanced btn-s"
-          >
-            {t('vimrc.cancel')}
           </FormButton>
         </div>
         <ErrorBoundary>

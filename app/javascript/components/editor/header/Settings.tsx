@@ -216,7 +216,9 @@ export function Settings({
     setOpen,
   } = useDropdown(optionsToShow.length, undefined, {
     placement: 'bottom-end',
-    offset: { mainAxis: 8, crossAxis: -8 },
+    // Past the cog's end, so the panel's pointer (editor.css) clears its
+    // rounded corner and sits under the cog.
+    offset: { mainAxis: 10, crossAxis: 12 },
   })
 
   useEffect(() => {

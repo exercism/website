@@ -47,6 +47,8 @@ class Forum::Category
       key: "building", slug: "building-exercism", track_specific: true,
       subcategories: [
         { key: "building_forum", slug: "forum", track_specific: false },
+        { key: "building_snippets", slug: "snippets" },
+        { key: "building_representations", slug: "representations" },
         { key: "building_maintainer_admins", slug: "maintainer-admins", audience: :maintainer_admins },
         { key: "building_moderators", slug: "moderators", audience: :moderators }
       ]

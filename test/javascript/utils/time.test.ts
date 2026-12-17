@@ -156,6 +156,15 @@ test('shortFromNow for 2 months', () => {
   expect(shortFromNow(time)).toEqual('2mo ago')
 })
 
+test('durationFromSeconds follows the page locale', () => {
+  setPageLocale('de')
+  expect(durationFromSeconds(60 * 60 * 7)).toEqual('7 Stunden')
+  expect(durationFromSeconds(60 * 60 * 24 * 35)).toEqual('1 Monat')
+
+  setPageLocale('ja')
+  expect(durationFromSeconds(60 * 60 * 7)).toEqual('7 時間')
+})
+
 test('durationFromSeconds for 43 seconds', () => {
   expect(durationFromSeconds(43)).toEqual('43 seconds')
 })

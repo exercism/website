@@ -123,7 +123,12 @@ export function MarkdownContent({ html, answerNumber }: MarkdownContentProps) {
         dangerouslySetInnerHTML={{ __html: content }}
       />
       {hoveredSpoiler ? (
-        <ActionTip label={t('clickToReveal')} reference={hoveredSpoiler} open />
+        <ActionTip
+          label={t('clickToReveal')}
+          reference={hoveredSpoiler}
+          open
+          followCursor
+        />
       ) : null}
     </>
   )

@@ -11,6 +11,7 @@ export function ActionTip({
   placement,
   reference,
   open,
+  followCursor = false,
   children,
 }: {
   label: string
@@ -23,13 +24,15 @@ export function ActionTip({
   // place of children. It shows while open is true.
   reference?: HTMLElement | null
   open?: boolean
+  // Sits just above the pointer, for a large element such as a spoiler.
+  followCursor?: boolean
   children?: ReactElement
 }) {
   return (
     <GenericTooltip
       content={label}
       className={`text-14 font-medium ${className ?? ''}`.trim()}
-      followCursor={false}
+      followCursor={followCursor ? 'both' : false}
       disabled={disabled}
       placement={placement}
       reference={reference}

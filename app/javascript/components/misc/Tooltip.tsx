@@ -42,8 +42,9 @@ export type TooltipProps = {
   // Lets the pointer move into the tooltip, for content with links or buttons.
   interactive?: boolean
   disabled?: boolean
-  // Moves the tooltip sideways to stay above the pointer.
-  followCursor?: boolean
+  // Moves the tooltip sideways to stay above the pointer, or with 'both' to
+  // sit just above the pointer wherever it is.
+  followCursor?: boolean | 'both'
   // Shows the tooltip from props instead of on hover and focus.
   open?: boolean
   // How long the pointer must stay on or off the reference before the
@@ -151,7 +152,10 @@ export const Tooltip = ({
     useFocus(context, { enabled: interactionsEnabled }),
     useDismiss(context, { enabled: interactionsEnabled, referencePress: true }),
     useRole(context, { role: 'tooltip', enabled: !interactive }),
-    useClientPoint(context, { enabled: followCursor, axis: 'x' }),
+    useClientPoint(context, {
+      enabled: followCursor !== false,
+      axis: followCursor === 'both' ? 'both' : 'x',
+    }),
   ])
 
   const { isMounted, styles: transitionStyles } = useTransitionStyles(context, {

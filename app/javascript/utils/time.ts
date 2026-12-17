@@ -1,6 +1,6 @@
 import type { ConfigType } from 'dayjs'
-import pluralize from 'pluralize'
 import { localisedDayjs, shortRelative } from './dayjs-locale'
+import { pageLocale } from './page-locale'
 
 const SECONDS_PER_MINUTE = 60
 const SECONDS_PER_HOUR = SECONDS_PER_MINUTE * 60
@@ -22,7 +22,11 @@ export function durationFromSeconds(seconds: number): string {
   const duration = (limit: number, unitDivider: number, unit: string) => {
     if (seconds < limit) {
       const units = Math.floor(seconds / unitDivider)
-      return `${units} ${pluralize(unit, units)}`
+      return new Intl.NumberFormat(pageLocale(), {
+        style: 'unit',
+        unit,
+        unitDisplay: 'long',
+      }).format(units)
     }
 
     return null

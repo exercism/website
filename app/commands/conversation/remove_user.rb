@@ -31,7 +31,7 @@ class Conversation::RemoveUser
   end
 
   def participants_key_for(conversation)
-    key = Conversation.participants_key_for(conversation.participants.pluck(:user_id))
+    key = Conversation::DetermineParticipantsKey.(conversation.participants.pluck(:user_id))
     return key unless Conversation.where(participants_key: key).where.not(id: conversation.id).exists?
 
     # The key can't be the digest of any set of people.

@@ -10,8 +10,15 @@ class LinkTitle::FetchForContent
 
   # A post with more links than this shows the rest as addresses.
   MAX_LINKS = 10
+  LINK = %r{https?://|www\.}i
 
   initialize_with :record
+
+  def self.defer(record, ...)
+    return unless record.content_markdown.match?(LINK)
+
+    super
+  end
 
   def call
     return if record.content_markdown.blank?

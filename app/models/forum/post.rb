@@ -4,7 +4,6 @@ class Forum::Post < ApplicationRecord
 
   PER_PAGE = 40
   MAX_LENGTH = 100_000
-  LINK = %r{https?://|www\.}i
 
   self.moderation_label_key = :forum_post
 
@@ -46,11 +45,6 @@ class Forum::Post < ApplicationRecord
     sanitize_sql_array(["((#{listed}) OR forum_posts.user_id = ?)", user.id])
   end
 
-  def self.everyone_sees_counts(thread_id)
-    count, last = listed_for(nil).where(thread_id:).pick(Arel.sql("COUNT(*)"), Arel.sql("COALESCE(MAX(forum_posts.number), 0)"))
-    { posts_count: count, last_visible_post_number: last }
-  end
-
   def self.moderation_unreadable_by(moderator)
     hidden = Forum::Category.all - Forum::Category.visible_to(moderator)
     return nil if hidden.empty?
@@ -72,18 +66,6 @@ class Forum::Post < ApplicationRecord
 
   # update_column leaves updated_at alone, so the post doesn't look edited.
   def render_content_html! = update_column(:content_html, Markdown::ParseForForum.(content_markdown))
-
-  def copy_remote_images_later
-    return unless content_markdown.match?(/!\[|<img/i)
-
-    Forum::Post::CopyRemoteImages.defer(self)
-  end
-
-  def fetch_link_titles_later
-    return unless content_markdown.match?(LINK)
-
-    LinkTitle::FetchForContent.defer(self)
-  end
 
   # An image edited out of a post still shows in its edit history.
   def uploaded_images_markdown = [content_markdown, *revisions.pluck(:content_markdown)].join("\n")
@@ -130,34 +112,9 @@ class Forum::Post < ApplicationRecord
   def moderation_context = I18n.t("moderation.contexts.forum_post", title: thread.title_text)
   def moderation_replying_to = reply_to_post&.content_markdown
 
-  def moderation_status_changed!
-    return Forum::Post::Delete.(self, actor: moderation_actor) if moderation_rejected?
+  def moderation_status_changed! = Forum::Post::HandleModerationStatusChange.(self)
 
-    Forum::Thread::UpdateVisibility.(thread)
-    Forum::Thread::UpdateCounts.(thread)
-    self.class.award_discourser_badge_later(user, context: self)
-  end
-
-  def self.moderation_author_status_changed!(user, from:)
-    statuses = [from.to_s, user.moderation_status.to_s]
-    return unless statuses.intersect?(%w[purgatory disabled])
-
-    Forum::Thread::UpdateVisibilities.(Forum::Thread.started_or_replied_to_by(user))
-    disabled = statuses.include?("disabled")
-
-    Forum::Thread.where(id: where(user_id: user.id).select(:thread_id)).find_each do |thread|
-      disabled ? Forum::Thread::UpdateCounts.defer(thread) : thread.update_posters_later
-    end
-
-    award_discourser_badge_later(user) unless user.in_purgatory? || user.disabled?
-  end
-
-  # After commit, so the job sees the post as others do.
-  def self.award_discourser_badge_later(user, context: nil)
-    ActiveRecord.after_all_transactions_commit do
-      AwardBadgeJob.perform_later(user, :discourser, context:)
-    end
-  end
+  def self.moderation_author_status_changed!(user, from:) = Forum::Post::HandleAuthorModerationStatusChange.(user, from:)
 
   private
   # Forum::Post::Create renders the HTML before it locks the thread, so keep HTML set with the markdown.

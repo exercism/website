@@ -43,7 +43,7 @@ class Forum::DiscourseImport::Run
   end
 
   def check_categories!
-    unmapped = categories.values.pluck(:path).select { |path| Forum::DiscourseImport.destination_key(path) == :unmapped }
+    unmapped = categories.values.pluck(:path).select { |path| Forum::DiscourseImport::DetermineDestinationKey.(path) == :unmapped }
     missing = [
       *Forum::DiscourseImport::CATEGORIES.values, *topic_map.category_keys,
       Forum::DiscourseImport::TRACK_CATEGORY_DESTINATION, Forum::DiscourseImport::PRIVATE_MESSAGES_CATEGORY
@@ -68,7 +68,7 @@ class Forum::DiscourseImport::Run
   end
 
   def public_destination?(path)
-    key = Forum::DiscourseImport.destination_key(path)
+    key = Forum::DiscourseImport::DetermineDestinationKey.(path)
     return false if key.nil? || key == :unmapped
 
     !!Forum::Category.find_by(key:)&.visible_to?(nil)
@@ -103,7 +103,7 @@ class Forum::DiscourseImport::Run
   end
 
   def import_topic(topic, posts, revisions, likes, polls, answer, tags)
-    return count(:left_out) if Forum::DiscourseImport.left_out_topic?(topic)
+    return count(:left_out) if left_out_topic?(topic)
 
     destination = Forum::DiscourseImport::MapCategory.(
       categories.dig(topic[:category_id], :path).to_s, tags,
@@ -135,6 +135,12 @@ class Forum::DiscourseImport::Run
     kept_topic_ids << topic[:id]
     count(:unchanged)
     true
+  end
+
+  def left_out_topic?(topic)
+    topic[:deleted_at].present? ||
+      (!topic[:visible] && Forum::DiscourseImport::LEAVE_OUT_UNLISTED) ||
+      Forum::DiscourseImport::LEFT_OUT_TOPIC_IDS.include?(topic[:id])
   end
 
   def remove_threads_not_imported!

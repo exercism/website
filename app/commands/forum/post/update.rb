@@ -7,8 +7,8 @@ class Forum::Post::Update
     return post unless update_content!
 
     Moderation::Moderate.(post, edited: true)
-    post.copy_remote_images_later
-    post.fetch_link_titles_later
+    Forum::Post::CopyRemoteImages.defer(post)
+    LinkTitle::FetchForContent.defer(post)
     Forum::Post::NotifyMentionedUsers.defer(post)
     Forum::Thread::NotifyReaders.(post.thread, lists: false)
     post

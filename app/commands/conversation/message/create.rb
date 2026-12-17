@@ -22,7 +22,7 @@ class Conversation::Message::Create
   def queue_jobs_after_commit!
     ActiveRecord.after_all_transactions_commit do
       Conversation::Message::SendNotifications.defer(message)
-      message.fetch_link_titles_later
+      LinkTitle::FetchForContent.defer(message)
     end
   end
 

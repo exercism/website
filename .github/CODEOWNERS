@@ -3,6 +3,8 @@ Rakefile  @iHiD
 config/   @iHiD
 # Listing a path with no owner lets copy and translation changes merge without a code owner's review.
 config/locales/
+config/routes.rb
+config/routes/
 db/       @iHiD
 docker/   @iHiD
 .github   @iHiD

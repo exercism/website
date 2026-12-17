@@ -293,18 +293,12 @@ class ForumCheckSeed
     MD
       replies: [["bob", "I agree that reading other people's code teaches a lot."]])
     reply!(mentions, "dem4ron", <<~MD, reply_to: post(mentions, 1))
-      alice wrote:
+      @alice wrote:
       > The best way to learn a language is to write a lot of small programs in it, and to read other people's.
 
       This quote is from the opening post, so clicking it jumps there.
     MD
     reply!(mentions, "erikSchierboom", "This reply replies to bob's post, so it says so above it.", reply_to: post(mentions, 2))
-    reply!(mentions, "dem4ron", <<~MD)
-      @bob wrote:
-      > I agree that reading other people's code teaches a lot.
-
-      This quote is written the older way, with an @mention.
-    MD
     backdate!(mentions, 900_006)
   end
 

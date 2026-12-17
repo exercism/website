@@ -484,15 +484,14 @@ export function insertAt(
 
 // Turns a passage from someone's post into a markdown quote that names them.
 // The "wrote:" line is part of the post, so it stays in English, and
-// utils/forum/post-quotes.ts reads it back. It names them without an
-// @mention, as Discourse does, so quoting someone doesn't notify them.
+// utils/forum/post-quotes.ts reads it back.
 export function buildQuote(passage: string, handle: string): string {
   const quoted = passage
     .trim()
     .split('\n')
     .map((line) => `> ${line}`)
     .join('\n')
-  return `${handle} wrote:\n${quoted}\n\n`
+  return `@${handle} wrote:\n${quoted}\n\n`
 }
 
 // Adds a quote to the reply at the cursor, as its own paragraph, and puts the

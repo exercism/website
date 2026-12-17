@@ -12,14 +12,6 @@ describe('excerptFromHtml', () => {
   it('leaves out the passages a post quotes', () => {
     expect(
       excerptFromHtml(
-        '<p>maria wrote:</p><blockquote><p>Help</p></blockquote><p>Sure.</p>'
-      )
-    ).toBe('Sure.')
-  })
-
-  it('leaves out older quotes that start with an @mention', () => {
-    expect(
-      excerptFromHtml(
         '<p><strong class="mention">@maria</strong> wrote:</p><blockquote><p>Help</p></blockquote><p>Sure.</p>'
       )
     ).toBe('Sure.')

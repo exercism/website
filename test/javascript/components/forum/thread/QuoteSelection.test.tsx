@@ -112,7 +112,7 @@ describe('QuoteSelection', () => {
 
     expect(openReplyDock).toHaveBeenCalledWith(
       expect.anything(),
-      expect.objectContaining({ markdown: 'alice wrote:\n> Some words\n\n' })
+      expect.objectContaining({ markdown: '@alice wrote:\n> Some words\n\n' })
     )
   })
 

@@ -70,7 +70,7 @@ describe('wrapInDetails', () => {
 describe('buildQuote', () => {
   it('quotes each line and names the author', () => {
     expect(buildQuote(' first\nsecond ', 'alice')).toBe(
-      'alice wrote:\n> first\n> second\n\n'
+      '@alice wrote:\n> first\n> second\n\n'
     )
   })
 })
@@ -101,7 +101,7 @@ describe('completeMention', () => {
 })
 
 describe('addQuote', () => {
-  const quote = 'alice wrote:\n> Thanks\n\n'
+  const quote = '@alice wrote:\n> Thanks\n\n'
 
   // "|" marks the cursor, before and after.
   const quoteAt = (marked: string) => {

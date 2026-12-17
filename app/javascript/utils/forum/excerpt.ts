@@ -17,7 +17,7 @@ const ENTITIES: Record<string, string> = {
 export function excerptFromHtml(html: string, maxLength = MAX_LENGTH): string {
   const text = removeSpoilers(html)
     .replace(/<blockquote[\s\S]*?<\/blockquote>/g, ' ')
-    .replace(/<p>(?:<[^>]+>)?@?[\w-]+(?:<\/[^>]+>)? wrote:<\/p>/g, ' ')
+    .replace(/<p>(?:<[^>]+>)?@[\w-]+(?:<\/[^>]+>)? wrote:<\/p>/g, ' ')
     .replace(/<\/(?:p|li|h\d|pre|div|td|th|summary)>|<br\s*\/?>/g, ' ')
     // Tags and entities go in one pass, so an entity like &lt; never turns
     // back into a tag.

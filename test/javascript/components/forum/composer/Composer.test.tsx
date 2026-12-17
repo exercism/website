@@ -373,18 +373,36 @@ describe('Composer reply heading', () => {
     expect(screen.getByLabelText('Content')).toHaveValue('')
   })
 
-  it('adds a quote at the end while the editor is loading', () => {
+  it('starts a reply to a quoted post with only the quote', () => {
     render(
       <Composer
-        target={{ kind: 'reply', thread }}
-        draft={{ contentMarkdown: 'One' }}
-        quote={{ id: 1, markdown: 'kenji wrote:\n> Hi\n\n' }}
+        target={{
+          kind: 'reply',
+          thread,
+          replyTo: { id: 2, number: 2, handle: 'kenji' },
+        }}
+        quote={{ id: 1, markdown: '@kenji wrote:\n> Hi\n\n' }}
         onClose={jest.fn()}
       />
     )
 
     expect(screen.getByLabelText('Content')).toHaveValue(
-      'One\n\nkenji wrote:\n> Hi\n\n'
+      '@kenji wrote:\n> Hi\n\n'
+    )
+  })
+
+  it('adds a quote at the end while the editor is loading', () => {
+    render(
+      <Composer
+        target={{ kind: 'reply', thread }}
+        draft={{ contentMarkdown: 'One' }}
+        quote={{ id: 1, markdown: '@kenji wrote:\n> Hi\n\n' }}
+        onClose={jest.fn()}
+      />
+    )
+
+    expect(screen.getByLabelText('Content')).toHaveValue(
+      'One\n\n@kenji wrote:\n> Hi\n\n'
     )
   })
 

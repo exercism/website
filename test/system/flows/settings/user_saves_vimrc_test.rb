@@ -20,7 +20,7 @@ module Flows
           find("label", text: "Vim").click
           click_on "manage a custom vimrc file"
           fill_in "vimrc", with: "map <Space> <C-F>\nset number"
-          assert_text "These lines will be skipped:"
+          assert_text "1 line will be skipped:"
           click_on "Save"
 
           assert_no_css ".m-vimrc"

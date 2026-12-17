@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.2].define(version: 2026_12_15_222410) do
+ActiveRecord::Schema[7.2].define(version: 2026_12_17_130556) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "citext"
   enable_extension "plpgsql"
@@ -652,6 +652,7 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_15_222410) do
     t.datetime "deleted_at"
     t.integer "moderation_status", limit: 2, default: 1, null: false
     t.bigint "discourse_id"
+    t.integer "moderation_status_before_author_disabled", limit: 2
     t.index "to_tsvector('simple'::regconfig, content_markdown)", name: "index_forum_posts_on_simple_content_markdown", using: :gin
     t.index ["discourse_id"], name: "index_forum_posts_on_discourse_id", unique: true
     t.index ["moderation_status", "thread_id"], name: "index_forum_posts_opening_on_moderation_status", where: "(number = 1)"
@@ -916,6 +917,7 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_15_222410) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.integer "moderation_status", limit: 2, default: 1, null: false
+    t.integer "moderation_status_before_author_disabled", limit: 2
     t.index ["discussion_id"], name: "index_mentor_discussion_posts_on_discussion_id"
     t.index ["iteration_id"], name: "index_mentor_discussion_posts_on_iteration_id"
     t.index ["user_id"], name: "index_mentor_discussion_posts_on_user_id"
@@ -971,6 +973,7 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_15_222410) do
     t.datetime "updated_at", null: false
     t.boolean "external", default: false, null: false
     t.integer "moderation_status", limit: 2, default: 1, null: false
+    t.integer "moderation_status_before_author_disabled", limit: 2
     t.index ["exercise_id", "status"], name: "index_mentor_requests_on_exercise_id_and_status"
     t.index ["exercise_id"], name: "index_mentor_requests_on_exercise_id"
     t.index ["solution_id"], name: "index_mentor_requests_on_solution_id"
@@ -1313,6 +1316,7 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_15_222410) do
     t.datetime "updated_at", precision: 0, null: false
     t.string "uuid", limit: 255, null: false
     t.integer "moderation_status", limit: 2, default: 1, null: false
+    t.integer "moderation_status_before_author_disabled", limit: 2
     t.index ["solution_id"], name: "fk_rails_f34a457d42"
     t.index ["user_id"], name: "index_solution_comments_on_user_id"
     t.index ["uuid"], name: "index_solution_comments_on_uuid", unique: true

@@ -89,7 +89,7 @@ class Forum::SearchControllerTest < ActionDispatch::IntegrationTest
     [
       -> { opening_post.update_column(:moderation_status, :flagged) },
       -> { thread.user.update_column(:moderation_status, User.moderation_statuses[:purgatory]) },
-      -> { thread.user.update_column(:moderation_status, User.moderation_statuses[:disabled]) }
+      -> { opening_post.update_column(:moderation_status, :author_disabled) }
     ].each do |hold|
       opening_post.update_column(:moderation_status, :skipped)
       thread.user.update_column(:moderation_status, User.moderation_statuses[:none])

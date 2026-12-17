@@ -222,8 +222,9 @@ class Mentor::Request::RetrieveTest < ActiveSupport::TestCase
     mentored_track = create :track
     mentor = create :user
     create :user_track_mentorship, user: mentor, track: mentored_track
-    solution = create :concept_solution, track: mentored_track, user: create(:user, moderation_status: :disabled)
+    solution = create :concept_solution, track: mentored_track
     create :mentor_request, solution: solution
+    disable_user!(solution.user)
 
     assert_empty Mentor::Request::Retrieve.(mentor:)
   end

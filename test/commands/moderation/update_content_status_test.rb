@@ -53,6 +53,16 @@ class Moderation::UpdateContentStatusTest < ActiveSupport::TestCase
     assert @post.moderation_approved?
   end
 
+  test "while the author is disabled, a new status is kept for when they are enabled" do
+    Moderation::UpdateUserStatus.(@post.author, :disabled, @moderator)
+
+    Moderation::UpdateContentStatus.(@post.reload, :approved, actor: @moderator)
+
+    assert @post.reload.moderation_author_disabled?
+    Moderation::UpdateUserStatus.(@post.author, :none, @moderator)
+    assert @post.reload.moderation_approved?
+  end
+
   test "setting checked sends held notifications without logging an action" do
     post = create :mentor_discussion_post, moderation_status: :unchecked_presume_unsafe
     notification = create :mentor_replied_to_discussion_notification, params: { discussion_post: post }

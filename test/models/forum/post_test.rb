@@ -152,8 +152,8 @@ class Forum::PostTest < ActiveSupport::TestCase
     assert reply.shown_to_others?
   end
 
-  test "listed_for leaves out posts waiting for Jev and disabled authors' replies, apart from the author's own and for moderators" do
-    disabled_user = create(:user, moderation_status: :disabled)
+  test "listed_for leaves out posts waiting for Jev, apart from the author's own and for moderators, and disabled authors' replies" do
+    disabled_user = create(:user)
     thread = create :forum_thread, user: disabled_user
     opening = create :forum_post, thread:, user: disabled_user
     shown = create(:forum_post, thread:)
@@ -162,13 +162,18 @@ class Forum::PostTest < ActiveSupport::TestCase
     safe = create :forum_post, thread:, moderation_status: :unchecked_presume_safe
     flagged = create :forum_post, thread:, moderation_status: :flagged
     purgatory = create :forum_post, thread:, user: create(:user, moderation_status: :purgatory)
-    disabled = create :forum_post, thread:, user: disabled_user
+    create :forum_post, thread:, user: disabled_user
+    disable_user!(disabled_user)
+    moderator = create(:user, roles: [:moderator])
 
     assert_equal [opening, shown, safe, flagged, purgatory], thread.posts.listed_for(nil).to_a
     assert_equal [opening, shown, safe, flagged, purgatory], thread.posts.listed_for(create(:user)).to_a
     assert_equal [opening, shown, waiting, safe, flagged, purgatory], thread.posts.listed_for(waiting.user).to_a
-    assert_equal [opening, shown, waiting, unclassified, safe, flagged, purgatory, disabled],
-      thread.posts.listed_for(create(:user, roles: [:moderator])).to_a
+    assert_equal [opening, shown, waiting, unclassified, safe, flagged, purgatory], thread.posts.listed_for(moderator).to_a
+    thread.posts.each do |post|
+      assert_equal thread.posts.listed_for(moderator).include?(post), post.listed_for?(moderator)
+      assert_equal thread.posts.listed_for(nil).include?(post), post.listed_for?(nil)
+    end
   end
 
   test "shown_to_others leaves out posts that are waiting, flagged, or by authors in purgatory or disabled" do
@@ -178,7 +183,7 @@ class Forum::PostTest < ActiveSupport::TestCase
     create :forum_post, thread:, moderation_status: :unchecked_presume_unsafe
     create :forum_post, thread:, moderation_status: :flagged
     create :forum_post, thread:, user: create(:user, moderation_status: :purgatory)
-    create :forum_post, thread:, user: create(:user, moderation_status: :disabled)
+    create :forum_post, thread:, moderation_status: :author_disabled
 
     assert_equal [shown, safe], thread.posts.shown_to_others.to_a
   end

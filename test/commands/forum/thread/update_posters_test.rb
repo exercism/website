@@ -23,7 +23,7 @@ class Forum::Thread::UpdatePostersTest < ActiveSupport::TestCase
 
     thread.posts.update_all(moderation_status: :skipped)
     Forum::Post::Delete.(deleted_post)
-    disabled.update_column(:moderation_status, :disabled)
+    disable_user!(disabled)
     Forum::Thread::UpdatePosters.(thread)
 
     assert_equal [starter.id], thread.reload.participant_ids

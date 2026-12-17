@@ -86,7 +86,7 @@ class Forum::Thread::NotifyTest < ActiveSupport::TestCase
     create(:forum_post, thread: deleted, number: 1, deleted_at: Time.current)
     create(:forum_category_watch, category: deleted.category)
     disabled = create :forum_thread
-    create(:forum_post, thread: disabled, number: 1, user: create(:user, moderation_status: :disabled))
+    create(:forum_post, thread: disabled, number: 1, moderation_status: :author_disabled)
 
     Forum::Thread::Notify.(deleted)
     Forum::Thread::Notify.(disabled)

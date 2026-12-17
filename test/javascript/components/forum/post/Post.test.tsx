@@ -543,8 +543,38 @@ describe('A post that others do not see as normal', () => {
       screen.getAllByRole('button', { name: 'Disable user' })[1]
     )
 
-    expect(disableUser).toHaveBeenCalledWith('alice')
+    expect(disableUser).toHaveBeenCalledWith('alice', 1)
     await waitFor(() => expect(mockReload).toHaveBeenCalled())
+  })
+
+  it('goes to the category when a moderator disables the author of an opening post nobody else replied to', async () => {
+    mockViewer = { handle: 'mod', isModerator: true }
+    ;(disableUser as jest.Mock).mockResolvedValue(undefined)
+    render(
+      <Post
+        post={{
+          ...postBy({}),
+          number: 1,
+          moderation: { state: 'flagged', reviewItemId: 12 },
+        }}
+        thread={{ ...thread, postsCount: 3 }}
+        viewerState={null}
+      />
+    )
+
+    await userEvent.click(screen.getByRole('button', { name: 'Disable user' }))
+    await userEvent.click(
+      screen.getAllByRole('button', { name: 'Disable user' })[1]
+    )
+
+    expect(disableUser).toHaveBeenCalledWith('alice', 1)
+    await waitFor(() =>
+      expect(mockThreadPage.threadDeleted).toHaveBeenCalledWith({
+        ...thread,
+        postsCount: 3,
+      })
+    )
+    expect(mockReload).not.toHaveBeenCalled()
   })
 
   it('tells the author that moderators are checking their post while they are in purgatory', () => {

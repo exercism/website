@@ -181,8 +181,12 @@ export function PostModerationNote({
     if (!handle) return
 
     run(async () => {
-      await disableUser(handle)
-      reload()
+      await disableUser(handle, post.id)
+      if (deletesWholeThread) {
+        threadPage.threadDeleted(thread)
+      } else {
+        reload()
+      }
     }, t('disableFailed', { handle }))
   }
 

@@ -72,13 +72,14 @@ class Moderation::CheckContentTest < ActiveSupport::TestCase
     end
   end
 
-  test "a disabled author's record stays unchecked" do
-    author = create :user, moderation_status: :disabled
-    comment = create :solution_comment, author:, moderation_status: :unchecked_presume_unsafe
+  test "a disabled author's record stays hidden, and goes back to unchecked when they are enabled" do
+    comment = create :solution_comment, moderation_status: :unchecked_presume_unsafe
+    disable_user!(comment.author)
     Moderation::CheckWithJev.expects(:call).never
 
-    assert_equal :unchecked_presume_unsafe, Moderation::CheckContent.(record: comment)
+    assert_equal :author_disabled, Moderation::CheckContent.(record: comment.reload)
 
+    Moderation::UpdateUserStatus.(comment.author, :approved, create(:user, roles: [:moderator]))
     assert comment.reload.moderation_unchecked_presume_unsafe?
   end
 

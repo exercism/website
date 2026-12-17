@@ -81,6 +81,26 @@ class Moderation::ModerateTest < ActiveJob::TestCase
     end
   end
 
+  test "content saved as its author is disabled is hidden, and gets its provisional status back when they are enabled" do
+    author = create :user, roles: []
+    comment = create :solution_comment, author:, moderation_status: :unclassified
+    author.update_column(:moderation_status, User.moderation_statuses[:disabled])
+
+    assert_no_enqueued_jobs { Moderation::Moderate.(comment) }
+
+    assert comment.reload.moderation_author_disabled?
+    Moderation::RestoreContentByAuthor.(author)
+    assert comment.reload.moderation_unchecked_presume_unsafe?
+  end
+
+  test "a disabled author's content is left alone when a moderator edits it" do
+    comment = create :solution_comment, moderation_status: :author_disabled
+
+    assert_no_enqueued_jobs { Moderation::Moderate.(comment, edited: true) }
+
+    assert comment.reload.moderation_author_disabled?
+  end
+
   test "the create command queues the check" do
     author = create :user, roles: []
     solution = create :practice_solution

@@ -64,8 +64,9 @@ class Mentor::Request::Retrieve
         select(:student_id)
     )
 
-    # Do not show requests from students in purgatory or disabled
-    @requests = @requests.where.not(student_id: User.in_purgatory_or_disabled.select(:id))
+    # Do not show requests from students in purgatory. A disabled student's
+    # requests are hidden by their moderation status.
+    @requests = @requests.where.not(student_id: User.in_purgatory.select(:id))
 
     if exercise_slug.present?
       filter_exercises!

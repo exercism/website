@@ -1,11 +1,12 @@
 # Works out whether a thread is in everyone's lists, and stores it in
 # forum_threads.visible, so lists, counts and searches only read the flag.
 #
-# A thread is held back from others if its author is in purgatory or disabled,
-# or its opening post is waiting for Jev or flagged. It
+# A thread is held back from others if its author is in purgatory, or its
+# opening post is waiting for Jev, flagged or by a disabled author. It
 # still shows once someone other than its author has a reply that others see
 # as normal, so the people who replied can get back to it. Its author and
-# moderators always see it (see Forum::Thread.listed_for).
+# moderators can always open it (see Forum::Thread.visible_to), and
+# Forum::Thread.listed_for decides which moderators' lists it is in.
 #
 # Every event that can change the answer calls this. A caller that already
 # knows the answer passes visibility:, and it is stored as it is.
@@ -14,7 +15,7 @@
 class Forum::Thread::UpdateVisibility
   include Mandate
 
-  HELD_OPENING_POST_STATUSES = [*Forum::Post::AWAITING_CHECK_STATUSES, :flagged].map(&:to_s).freeze
+  HELD_OPENING_POST_STATUSES = [*Forum::Post::AWAITING_CHECK_STATUSES, :flagged, :author_disabled].map(&:to_s).freeze
 
   initialize_with :thread, visibility: nil
 

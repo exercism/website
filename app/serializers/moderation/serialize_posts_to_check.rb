@@ -49,7 +49,9 @@ class Moderation::SerializePostsToCheck
         context: record.moderation_url,
         approve: Exercism::Routes.approve_api_moderation_item_path(item),
         reject: Exercism::Routes.reject_api_moderation_item_path(item),
-        disable_author: Exercism::Routes.disable_api_moderation_user_path(item.user.handle)
+        disable_author: Exercism::Routes.disable_api_moderation_user_path(
+          item.user.handle, content_type: item.subject_type, content_id: item.subject_id
+        )
       }
     }
   end

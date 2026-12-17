@@ -45,8 +45,7 @@ class Forum::SerializeThreadTest < ActiveSupport::TestCase
     summary = Forum::SerializeThread.(thread.reload)[:resolution_post]
     assert_equal [nil, ""], [summary[:author], summary[:excerpt]]
 
-    answer.update_column(:moderation_status, :skipped)
-    answer.user.update_column(:moderation_status, User.moderation_statuses[:disabled])
+    answer.update_column(:moderation_status, :author_disabled)
     summary = Forum::SerializeThread.(thread.reload)[:resolution_post]
     assert_equal [nil, ""], [summary[:author], summary[:excerpt]]
   end

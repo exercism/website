@@ -8,16 +8,14 @@ class Forum::Thread::UpdateCountsTest < ActiveSupport::TestCase
     reply = create :forum_post, thread:, user: author, likes_count: 2
     thread.update_columns(likes_count: 3, last_post_user_id: author.id, last_posted_at: reply.created_at)
 
-    author.update_column(:moderation_status, User.moderation_statuses[:disabled])
-    Forum::Thread::UpdateCounts.(thread)
+    disable_user!(author)
     perform_enqueued_jobs
 
     thread.reload
     assert_equal [1, 1, 1, first.user],
       [thread.posts_count, thread.last_visible_post_number, thread.likes_count, thread.last_post_user]
 
-    author.update_column(:moderation_status, User.moderation_statuses[:none])
-    Forum::Thread::UpdateCounts.(thread)
+    Moderation::UpdateUserStatus.(author, :approved, create(:user, roles: [:moderator]))
     perform_enqueued_jobs
 
     thread.reload

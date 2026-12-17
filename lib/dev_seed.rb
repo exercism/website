@@ -22,6 +22,7 @@ module DevSeed
       accepted_privacy_policy_at: user.accepted_privacy_policy_at || Time.current,
       accepted_terms_at: user.accepted_terms_at || Time.current
     )
+    Moderation::RestoreContentByAuthor.(user) if user.disabled?
     user.update_column(:moderation_status, User.moderation_statuses[:none])
     user.data.update_columns({ bootcamp_attendee: false, insiders_status: User::Data.insiders_statuses[:unset] }.merge(data))
     user.reload

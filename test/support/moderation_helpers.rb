@@ -18,6 +18,9 @@ module ModerationHelpers
     )
   end
 
+  # Disables the user as a moderator does, which hides everything they have written.
+  def disable_user!(user) = Moderation::UpdateUserStatus.(user, :disabled, create(:user, roles: [:moderator]))
+
   def maturing_user
     create(:user, roles: []).tap { |user| user.data.update!(insiders_status: :active) }.reload
   end

@@ -166,6 +166,7 @@ class Forum::Thread::UpdateVisibilityTest < ActiveSupport::TestCase
   end
 
   # replies: hashes of moderation_status:, author_status: and author: :author.
+  # A disabled author's posts get the author_disabled status, as disabling them does.
   def build_thread(opening: :checked, author_status: :none, replies: [])
     thread = create :forum_thread, user: create(:user, moderation_status: author_status)
     create :forum_post, thread:, user: thread.user, number: 1, moderation_status: opening if opening
@@ -173,6 +174,7 @@ class Forum::Thread::UpdateVisibilityTest < ActiveSupport::TestCase
       user = reply[:author] == :author ? thread.user : create(:user, moderation_status: reply.fetch(:author_status, :none))
       create :forum_post, thread:, user:, **reply.slice(:moderation_status)
     end
+    User.where(id: thread.posts.select(:user_id), moderation_status: :disabled).find_each { Moderation::HideContentByAuthor.(it) }
     thread
   end
 

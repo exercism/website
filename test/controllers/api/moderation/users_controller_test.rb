@@ -32,6 +32,66 @@ class API::Moderation::UsersControllerTest < API::BaseTestCase
     assert_equal [@moderator, "Spam"], [ModerationAction.last.actor, ModerationAction.last.reason]
   end
 
+  test "disabling a user from a forum post rejects the post, which deletes it" do
+    create :user, :system
+    user = create :user, handle: "someone"
+    thread = create :forum_thread
+    create(:forum_post, thread:, user: thread.user)
+    reply = create :forum_post, thread:, user:, moderation_status: :flagged
+    other = create(:forum_post, thread:, user:)
+
+    post disable_api_moderation_user_path("someone"), params: { content_type: "Forum::Post", content_id: reply.id },
+      headers: @headers, as: :json
+
+    assert_response :ok
+    assert user.reload.disabled?
+    refute Forum::Post.exists?(reply.id)
+    assert other.reload.moderation_author_disabled?
+  end
+
+  test "disabling a user from other content rejects it, and it stays rejected if they are enabled again" do
+    user = create :user, handle: "someone"
+    comment = create :solution_comment, author: user, moderation_status: :flagged
+    other = create :solution_comment, author: user, moderation_status: :checked
+
+    post disable_api_moderation_user_path("someone"), params: { content_type: "Solution::Comment", content_id: comment.id },
+      headers: @headers, as: :json
+    post reverse_api_moderation_user_path("someone"), headers: @headers, as: :json
+
+    assert comment.reload.moderation_rejected?
+    assert other.reload.moderation_checked?
+    assert_equal "content_rejected", ModerationAction.find_by(subject: comment).action
+  end
+
+  test "disabling a user rejects nothing that someone else wrote, or that the moderator can't open" do
+    user = create :user, handle: "someone"
+    others = create :solution_comment, moderation_status: :checked
+    thread = create :forum_thread, category: Forum::Category.find(:building_maintainer_admins)
+    hidden = create :forum_post, thread:, user:, moderation_status: :flagged
+
+    post disable_api_moderation_user_path("someone"), params: { content_type: "Solution::Comment", content_id: others.id },
+      headers: @headers, as: :json
+    Moderation::UpdateUserStatus.(user, :none, @moderator)
+    post disable_api_moderation_user_path("someone"), params: { content_type: "Forum::Post", content_id: hidden.id },
+      headers: @headers, as: :json
+
+    assert user.reload.disabled?
+    assert others.reload.moderation_checked?
+    assert hidden.reload.moderation_author_disabled?
+    assert_equal "flagged", Forum::Post.moderation_statuses.key(hidden.moderation_status_before_author_disabled)
+  end
+
+  test "disabling iHiD from his content rejects nothing" do
+    ihid = create :user, id: User::IHID_USER_ID, handle: "ihid"
+    comment = create :solution_comment, author: ihid, moderation_status: :flagged
+
+    post disable_api_moderation_user_path("ihid"), params: { content_type: "Solution::Comment", content_id: comment.id },
+      headers: @headers, as: :json
+
+    assert_response :bad_request
+    assert comment.reload.moderation_flagged?
+  end
+
   test "create refuses iHiD and the moderator themselves" do
     ihid = create :user, id: User::IHID_USER_ID, handle: "ihid"
 

@@ -49,17 +49,18 @@ class Forum::Thread::RetrieveStatesForUserTest < ActiveSupport::TestCase
     assert_equal({ thread.id => { last_read_post_number: 1, unread_count: 2, has_newer_posts: true, is_new: false } }, states)
   end
 
-  test "doesn't count a disabled author's reply, which the reader can't see, as unread" do
-    user = create :user
+  test "doesn't count a disabled author's reply, which nobody sees, as unread" do
     thread = create :forum_thread
     create(:forum_post, thread:)
-    create :forum_post, thread:, user: create(:user, moderation_status: :disabled)
-    create :forum_thread_reading, :watched, user:, thread:, last_read_post_number: 1
+    create :forum_post, thread:, moderation_status: :author_disabled
 
-    states = Forum::Thread::RetrieveStatesForUser.(user, [thread.id])
+    [create(:user), create(:user, roles: [:moderator])].each do |user|
+      create(:forum_thread_reading, :watched, user:, thread:, last_read_post_number: 1)
+      states = Forum::Thread::RetrieveStatesForUser.(user, [thread.id])
 
-    assert_equal 0, states.dig(thread.id, :unread_count)
-    refute states.dig(thread.id, :has_newer_posts)
+      assert_equal 0, states.dig(thread.id, :unread_count)
+      refute states.dig(thread.id, :has_newer_posts)
+    end
   end
 
   test "counts a reply waiting for Jev as unread only for moderators" do

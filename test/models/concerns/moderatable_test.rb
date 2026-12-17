@@ -14,6 +14,7 @@ class ModeratableTest < ActiveSupport::TestCase
     assert_equal :hidden, comment_by(create(:user), :unchecked_presume_unsafe).moderation_visibility_for(viewer)
     assert_equal :hidden, comment_by(create(:user), :unclassified).moderation_visibility_for(viewer)
     assert_equal :hidden, comment_by(create(:user), :rejected).moderation_visibility_for(viewer)
+    assert_equal :hidden, comment_by(create(:user), :author_disabled).moderation_visibility_for(viewer)
   end
 
   test "open_to_flagging? is false once a moderator has approved or rejected it" do
@@ -25,21 +26,20 @@ class ModeratableTest < ActiveSupport::TestCase
 
   test "awaiting_check? is true for the two unchecked states only" do
     %i[unchecked_presume_unsafe unchecked_presume_safe].each { |status| assert comment_by(create(:user), status).awaiting_check? }
-    %i[skipped unclassified checked flagged approved rejected].each do |status|
+    %i[skipped unclassified checked flagged approved rejected author_disabled].each do |status|
       refute comment_by(create(:user), status).awaiting_check?
     end
   end
 
-  test "the author's state wins over the content's state" do
+  test "an author in purgatory wins over the content's state" do
     viewer = create :user
 
     assert_equal :pending, comment_by(create(:user, moderation_status: :purgatory)).moderation_visibility_for(viewer)
-    assert_equal :hidden, comment_by(create(:user, moderation_status: :disabled)).moderation_visibility_for(viewer)
-    assert_equal :hidden, comment_by(create(:user, moderation_status: :disabled), :approved).moderation_visibility_for(viewer)
+    assert_equal :pending, comment_by(create(:user, moderation_status: :purgatory), :approved).moderation_visibility_for(viewer)
   end
 
   test "authors always see their own content and moderators see everything" do
-    author = create :user, moderation_status: :disabled
+    author = create :user
     comment = comment_by(author, :rejected)
 
     assert_equal :visible, comment.moderation_visibility_for(author)
@@ -55,7 +55,7 @@ class ModeratableTest < ActiveSupport::TestCase
              comment_by(create(:user, moderation_status: :purgatory)), comment_by(viewer, :rejected)]
     comment_by(create(:user), :unchecked_presume_unsafe)
     comment_by(create(:user), :rejected)
-    comment_by(create(:user, moderation_status: :disabled))
+    comment_by(create(:user), :author_disabled)
     comment_by(author, :unchecked_presume_unsafe)
 
     assert_equal_arrays shown.map(&:id), Solution::Comment.visible_to(viewer).pluck(:id)
@@ -68,6 +68,7 @@ class ModeratableTest < ActiveSupport::TestCase
     assert comment_by(create(:user), :flagged).holds_notifications?
     assert comment_by(create(:user, moderation_status: :purgatory)).holds_notifications?
     assert comment_by(create(:user), :unclassified).holds_notifications?
+    assert comment_by(create(:user), :author_disabled).holds_notifications?
     refute comment_by(create(:user), :unchecked_presume_safe).holds_notifications?
     refute comment_by(create(:user), :checked).holds_notifications?
   end

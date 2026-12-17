@@ -118,7 +118,7 @@ class Moderation::ReviewPostsControllerTest < ActionDispatch::IntegrationTest
           context: comment.moderation_url,
           approve: approve_api_moderation_item_path(item),
           reject: reject_api_moderation_item_path(item),
-          disableAuthor: disable_api_moderation_user_path("the-author")
+          disableAuthor: disable_api_moderation_user_path("the-author", content_type: "Solution::Comment", content_id: comment.id)
         }
       }]
     )

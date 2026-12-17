@@ -3,6 +3,7 @@ export default {
   heading: {
     newThread: 'New thread',
     reply: 'Reply to {{handle}}',
+    replyToThread: 'Reply to this thread',
     edit: 'Edit post #{{number}}',
   },
   submit: {

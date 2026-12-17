@@ -108,3 +108,11 @@
         --forum-tone-amber: #b86412;
     }
 }
+
+/* The sepia theme is a filter over the page, which turns the light themes'
+   pale lavender outlines nearly into the background's yellow. A grey outline
+   comes out as a clear tan, so code blocks, diagrams and tables keep their
+   edges. */
+:global(.theme-sepia) .theme {
+    --forum-code-border: #b4b4b4;
+}

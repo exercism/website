@@ -805,6 +805,20 @@ A post or a private message can hold math written as `[math]...[/math]`, such as
 `ExtractMath` applies these limits on the server, and `InsertMath` shows any other expression as its TeX in plain inline code (`<code>`, with no `data-math`), as an expression that KaTeX can't draw shows.
 `math.ts` checks them again for HTML rendered before the limits. An expression that KaTeX can't draw shows its TeX with KaTeX's message after it. KaTeX's version is pinned. Upgrade it whenever it has a security advisory.
 
+A ` ```mermaid ` block renders on the server as an ordinary code block, so readers without JavaScript see its source.
+In the browser, after hydration, `MarkdownContent` draws each diagram under its source and hides the source behind a "Show source" button (`utils/forum/mermaid-diagrams.ts`).
+Mermaid is about 1MB, so it is loaded with a dynamic import only on a page with a diagram, and it must never go in the main bundle or the composer chunk.
+It runs with `securityLevel: "strict"` and no HTML labels, and its `secure` list stops a diagram's own directives or frontmatter changing those settings or the theme.
+A post draws at most 10 diagrams of up to 10,000 characters each, and the rest stay as code.
+The diagrams use Mermaid's `default` theme in the light theme, `neutral` in sepia and `dark` in the dark theme, each with some colours of our own (`MERMAID_THEMES`), and they are drawn again when the reader changes theme.
+The accessibility dark theme inverts a light page, so it uses the light theme's diagrams.
+On a narrow screen a diagram shrinks to 75% of its full size at most, so its text stays readable, and then scrolls sideways in its box.
+A diagram that can't be drawn shows Mermaid's message under its source.
+Each diagram is an image named by its `accTitle` and `accDescr`, or by its type.
+When the composer's preview changes a diagram, the last drawing stays on screen until the new one is ready, and fades if that takes more than a moment.
+Drawings are cached by source and theme, so an edit elsewhere in the text doesn't draw them again.
+Upgrade Mermaid whenever it has a security advisory.
+
 ## Deleting abandoned images
 
 An author can upload an image to the composer and never post it, or take it out of a draft. To find these images, `Forum::Post` and `Forum::Draft` include `UsesUploadedImages`, which records the images each one shows in `uploaded_image_references`, as Discourse does with its upload references. Each row names the image and its referencer (a post, a draft, or anything else that includes the concern).

@@ -580,10 +580,10 @@
     font-size: 1px;
 }
 
-/* A wide equation or line of code has a thin scrollbar that always shows,
+/* A wide equation, diagram or line of code has a thin scrollbar that always shows,
    even where the system hides scrollbars until you scroll (as macOS does),
    so it's clear there's more to see. It only shows when there is. */
-.content.content.content :is(.mathDisplay, pre code) {
+.content.content.content :is(.mathDisplay, .diagram, pre code) {
     &::-webkit-scrollbar {
         width: 6px;
         height: 6px;
@@ -610,6 +610,12 @@
 
     :global(.katex-display) {
         padding-bottom: 2px;
+    }
+}
+
+@keyframes diagram-stale {
+    to {
+        opacity: 0.5;
     }
 }
 
@@ -663,5 +669,83 @@
     &:focus-visible {
         outline: 2px solid var(--colorPurpleToBrightPurple);
         outline-offset: 2px;
+    }
+}
+
+/* A Mermaid diagram (utils/forum/mermaid-diagrams.ts), drawn under its source
+   in the code block. The source is hidden while the diagram shows. */
+.content.content.content {
+    .codeBlock[data-diagram-state="shown"] > pre,
+    .codeBlock[data-diagram-state="source"] > [data-diagram] {
+        display: none;
+    }
+
+    /* Until the first drawing is ready, the source keeps its space unseen. */
+    .codeBlock[data-diagram-state="pending"] > pre {
+        visibility: hidden;
+    }
+
+    .diagram {
+        display: flex;
+        justify-content: safe center;
+        overflow-x: auto;
+        padding: 16px;
+        background: var(--backgroundColorA);
+
+        svg {
+            height: auto;
+        }
+    }
+
+    /* When the preview changes, the last drawing stays until the new one is
+       ready. Most take a few milliseconds, so it only fades if one takes
+       longer, and doesn't flicker. */
+    [data-diagram][data-stale] {
+        animation: diagram-stale 0.15s 0.15s both;
+    }
+
+    /* A box inside the card, under the source, with a soft amber outline. */
+    .diagramError {
+        margin: 0 16px 16px;
+        padding: 12px 16px 14px;
+        border: 1px solid
+            color-mix(in srgb, var(--textColorCAlert) 25%, transparent);
+        border-radius: 10px;
+        background: var(--backgroundColorCAlert);
+        color: var(--textColorCAlert);
+        font-size: 14px;
+
+        p {
+            margin-bottom: 6px;
+            font-weight: 600;
+        }
+
+        pre {
+            white-space: pre-wrap;
+            font-size: 13px;
+            color: inherit;
+        }
+    }
+
+    .diagramToggle {
+        margin-inline-start: auto;
+        padding: 4px 8px;
+        border-radius: 6px;
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--textColor6);
+
+        &:hover {
+            background: var(--backgroundColorA);
+            color: var(--colorPurpleToBrightPurple);
+        }
+
+        &:focus {
+            outline: none;
+        }
+
+        &:focus-visible {
+            outline: 2px solid var(--colorPurpleToBrightPurple);
+        }
     }
 }

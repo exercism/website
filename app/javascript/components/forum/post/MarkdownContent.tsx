@@ -23,6 +23,13 @@ import { localizeTimes } from '@/utils/forum/local-time'
 import { drawMath, type MathClasses } from '@/utils/forum/math'
 import { pageLocale } from '@/utils/page-locale'
 import {
+  drawDiagrams,
+  findDiagramSources,
+  handleDiagramToggleClick,
+  watchDiagramTheme,
+  type DiagramClasses,
+} from '@/utils/forum/mermaid-diagrams'
+import {
   decorateQuotes,
   handleQuoteClick,
   type QuoteClasses,
@@ -49,7 +56,8 @@ interface MarkdownContentProps {
 // zone, so it renders the UTC text, and the rewrite happens in an effect, after
 // hydration. KaTeX draws the math in the same way. It runs before the browser
 // paints, so once KaTeX has loaded, the composer's preview doesn't flash the
-// TeX on each keystroke. A spoiler stays blurred until it is clicked.
+// TeX on each keystroke. Mermaid diagrams are drawn the same way, as they need
+// a browser to measure their text. A spoiler stays blurred until it is clicked.
 export function MarkdownContent({ html, answerNumber }: MarkdownContentProps) {
   const ref = useHighlighting<HTMLDivElement>(html)
 
@@ -64,6 +72,23 @@ export function MarkdownContent({ html, answerNumber }: MarkdownContentProps) {
       ref.current ? drawMath(ref.current, styles as MathClasses) : undefined,
     [ref, html]
   )
+
+  useLayoutEffect(() => {
+    const root = ref.current
+    if (!root || findDiagramSources(root).length === 0) {
+      return
+    }
+    const classes = styles as DiagramClasses
+    let cancel = drawDiagrams(root, classes)
+    const stopWatching = watchDiagramTheme(() => {
+      cancel()
+      cancel = drawDiagrams(root, classes)
+    })
+    return () => {
+      cancel()
+      stopWatching()
+    }
+  }, [ref, html])
 
   useEffect(() => {
     if (ref.current) {
@@ -99,6 +124,7 @@ export function MarkdownContent({ html, answerNumber }: MarkdownContentProps) {
       return
     }
     handleCodeCopyClick(event.target, styles as CodeBlockClasses)
+    handleDiagramToggleClick(event.target)
     handleQuoteClick(event)
     if (ref.current) {
       handleFootnoteClick(event, ref.current, styles as FootnoteClasses)

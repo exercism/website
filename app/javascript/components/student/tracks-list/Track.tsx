@@ -12,7 +12,10 @@ export const Track = ({ track }: { track: StudentTrack }): JSX.Element => {
   const { t } = useAppTranslation('components/student/tracks-list')
 
   return (
-    <a className="--track" href={track.webUrl}>
+    <a
+      className={`--track ${track.isJoined ? '--joined-track' : ''}`}
+      href={track.webUrl}
+    >
       <div className="--icon">
         <TrackIcon iconUrl={track.iconUrl} title={track.title} />
       </div>

@@ -28,25 +28,20 @@ export const List = ({
     )
   }
 
-  const joinedTracks = data.filter((track) => track.isJoined)
-  const unjoinedTracks = data.filter((track) => !track.isJoined)
+  // One list, with the tracks the student has joined first. Their cards
+  // stand out (tracks.css).
+  const tracks = [
+    ...data.filter((track) => track.isJoined),
+    ...data.filter((track) => !track.isJoined),
+  ]
 
   return (
     <div className="--tracks">
-      {joinedTracks.length !== 0 ? (
-        <div className="joined-tracks">
-          {joinedTracks.map((track) => {
-            return <Track key={track.slug} track={track} />
-          })}
-        </div>
-      ) : null}
-      {unjoinedTracks.length !== 0 ? (
-        <div className="unjoined-tracks">
-          {unjoinedTracks.map((track) => {
-            return <Track key={track.slug} track={track} />
-          })}
-        </div>
-      ) : null}
+      <div className="all-tracks">
+        {tracks.map((track) => (
+          <Track key={track.slug} track={track} />
+        ))}
+      </div>
     </div>
   )
 }

@@ -49,8 +49,10 @@
                 position: relative;
             }
 
+            /* 15px, as the newer designs' fields and buttons are. */
             & input.--search {
                 box-shadow: var(--box-shadow-control);
+                font-size: 15px;
             }
 
             /* The filter panel drops down over the page as a card, lined up with the container */
@@ -123,18 +125,68 @@
                     }
                 }
 
+                /* At the end of the panel, under a line across its full
+                   width (the margin takes back the panel's padding). */
                 & .--buttons {
                     display: flex;
-                    gap: 16px;
-                    margin-top: 48px;
+                    justify-content: flex-end;
+                    gap: 12px;
+                    margin: 24px -24px 0;
+                    padding: 16px 24px 0;
+                    border-top: 1px solid var(--borderColor7);
                 }
             }
 
-            & .--filter-btn {
+            /* All, In progress and Not started, as the forum's tabs are. */
+            & .--status-filter {
+                display: none;
+                flex-shrink: 0;
+                gap: 4px;
+                height: 48px;
+                margin-inline-end: 24px;
+                padding: 4px;
+                /* The same border and shadow as the search box and Filter by. */
                 border: 1px solid var(--buttonBorderColor2);
                 border-radius: 8px;
                 background: var(--backgroundColorA);
                 box-shadow: var(--box-shadow-control);
+
+                @media (min-width: 768px) {
+                    display: flex;
+                }
+
+                & button {
+                    display: inline-flex;
+                    align-items: center;
+                    padding: 0 14px;
+                    border-radius: 5px;
+                    font-size: 15px;
+                    font-weight: 500;
+                    white-space: nowrap;
+                    color: var(--textColor6);
+
+                    &:hover {
+                        color: var(--textColor1);
+                    }
+
+                    &[aria-pressed="true"],
+                    &[aria-pressed="true"]:hover {
+                        background: var(--backgroundColorBtnSecondaryHover);
+                        color: var(--colorPurpleToBrightPurple);
+                        font-weight: 600;
+                    }
+                }
+            }
+
+            /* Last in the bar, so it lines up with the cards' right edge
+               (the site's search bar gives it a margin for what followed). */
+            & .--filter-btn {
+                margin-inline-end: 0;
+                border: 1px solid var(--buttonBorderColor2);
+                border-radius: 8px;
+                background: var(--backgroundColorA);
+                box-shadow: var(--box-shadow-control);
+                font-size: 15px;
                 font-weight: 500;
                 transition: border-color 0.15s;
 
@@ -151,38 +203,6 @@
                 }
             }
 
-            & .--state {
-                display: none;
-                align-items: center;
-                gap: 20px;
-                height: 48px;
-                margin-inline-end: 24px;
-                padding-inline: 20px;
-                border-radius: 8px;
-                background: var(--backgroundColorTracksListState);
-
-                & p {
-                    font-size: 16px;
-                    font-weight: 500;
-                    color: var(--textColorTracksListState);
-                }
-
-                & .--reset-btn {
-                    height: auto;
-                    padding: 0;
-                    border: none;
-                    font-size: 15px;
-                    color: var(--colorPurpleToBrightPurple);
-
-                    & .c-icon {
-                        width: 16px;
-                        height: 16px;
-                        margin-inline-end: 6px;
-                        filter: var(--purple-to-bright-purple-filter);
-                    }
-                }
-            }
-
             & .c-single-select {
                 display: none;
                 margin-inline-start: auto;
@@ -193,22 +213,17 @@
             }
 
             @media (min-width: 1024px) {
-                & .--filter-btn {
-                    margin-inline-end: 24px;
-                }
-
-                & .--state,
                 & .c-single-select {
                     display: flex;
                 }
             }
         }
 
-        /* Joined tracks sit in their own group above the rest */
-        & .joined-tracks,
-        & .unjoined-tracks {
+        /* Every track in one grid, with the joined ones first */
+        & .all-tracks {
             display: grid;
             gap: 16px;
+            margin-bottom: 96px;
 
             @media (min-width: 1024px) {
                 grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -217,14 +232,6 @@
             @media (min-width: 1200px) {
                 grid-template-columns: repeat(3, minmax(0, 1fr));
             }
-        }
-
-        & .joined-tracks {
-            margin-bottom: 56px;
-        }
-
-        & .unjoined-tracks {
-            margin-bottom: 96px;
         }
 
         & .--track {
@@ -243,6 +250,30 @@
                 border-color: var(--borderColorCardHover);
                 box-shadow: var(--box-shadow-card-hover);
                 outline: none;
+            }
+
+            /* A track the student has joined: a faint purple fill and a
+               purple outline, so it stands out from the rest. */
+            &.--joined-track {
+                border-color: color-mix(
+                    in srgb,
+                    var(--colorPurpleToBrightPurple) 35%,
+                    transparent
+                );
+                background: color-mix(
+                    in srgb,
+                    var(--colorPurpleToBrightPurple) 4%,
+                    var(--backgroundColorA)
+                );
+
+                &:hover,
+                &:focus-visible {
+                    border-color: color-mix(
+                        in srgb,
+                        var(--colorPurpleToBrightPurple) 60%,
+                        transparent
+                    );
+                }
             }
 
             /* The icon is a square as tall as the text beside it */
@@ -301,9 +332,16 @@
                     line-height: 1.5;
                 }
 
+                /* Yellow, so it is clearly not the blue Joined tag or the
+                   purple of a joined card. */
                 & .--learning-mode {
-                    background: var(--backgroundColorTagPurple);
-                    color: var(--textColorTagPurple);
+                    background: #fff8e1;
+                    color: #8a6d24;
+
+                    :is(.theme-dark, .theme-accessibility-dark) & {
+                        background: rgba(242, 195, 91, 0.1);
+                        color: #e3bf6e;
+                    }
                 }
 
                 & .--new {
@@ -349,6 +387,7 @@
                 display: flex;
                 flex-wrap: wrap;
                 gap: 4px 24px;
+                margin-top: 2px;
                 font-size: 14px;
                 line-height: 1.5;
                 color: var(--textColor6);
@@ -390,7 +429,7 @@
                 flex-wrap: wrap;
                 gap: 6px;
                 max-height: 26px;
-                margin-top: 16px;
+                margin-top: 12px;
                 overflow: hidden;
 
                 & li {
@@ -406,7 +445,7 @@
             }
 
             & .--last-touched {
-                margin-top: 4px;
+                margin-top: 9px;
                 font-size: 13px;
                 color: var(--textColor7);
             }
@@ -461,5 +500,45 @@
         border-radius: 14px;
         background: var(--backgroundColorA);
         box-shadow: var(--box-shadow-card);
+    }
+}
+
+/* "Showing all N tracks" above the list, on the right, as plain text, with
+   "Reset filters" beside it when a filter is on (TagsFilter.tsx). */
+.tracks-list .tracks-list-state {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: -12px;
+    margin-bottom: 16px;
+
+    &:empty {
+        display: none;
+    }
+
+    & .--state {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+
+        & p {
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--textColor6);
+        }
+
+        & .--reset-btn {
+            display: flex;
+            align-items: center;
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--colorPurpleToBrightPurple);
+
+            & .c-icon {
+                width: 14px;
+                height: 14px;
+                margin-inline-end: 6px;
+                filter: var(--purple-to-bright-purple-filter);
+            }
+        }
     }
 }

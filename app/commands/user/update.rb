@@ -5,7 +5,7 @@ class User::Update
   initialize_with :user, :params
 
   def call
-    Exercism.without_bullet do
+    Bullet.skip do
       ApplicationRecord.transaction do
         @user.update(user_params)
         @user.profile.update(profile_params) if has_profile?

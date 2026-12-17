@@ -59,7 +59,7 @@ class ApplicationController < ActionController::Base
     # Deal with things that bullet complains should be
     # n+1'd by just loading them here.
     @__bullet_current_user ||=
-      Exercism.without_bullet do
+      Bullet.skip do
         super.tap do |u|
           u&.avatar_url
           u&.profile?

@@ -9,7 +9,7 @@ module Components
       create(:user_dismissed_introducer, user:, slug: "welcome-modal")
 
       use_capybara_host do
-        Exercism.without_bullet do
+        without_bullet do
           sign_in!(user)
           visit dashboard_path
 
@@ -23,7 +23,7 @@ module Components
       create(:user_dismissed_introducer, user:, slug: "welcome-modal")
 
       use_capybara_host do
-        Exercism.without_bullet do
+        without_bullet do
           sign_in!(user)
           visit dashboard_path
 
@@ -43,7 +43,7 @@ module Components
       create(:user_dismissed_introducer, user:, slug: "welcome-modal")
 
       use_capybara_host do
-        Exercism.without_bullet do
+        without_bullet do
           sign_in!(user)
           visit dashboard_path
 
@@ -64,7 +64,7 @@ module Components
       create(:user_dismissed_introducer, user:, slug: "welcome-modal")
 
       use_capybara_host do
-        Exercism.without_bullet do
+        without_bullet do
           sign_in!(user)
           visit dashboard_path
 
@@ -78,7 +78,7 @@ module Components
       create(:user_dismissed_introducer, user:, slug: "welcome-modal")
 
       use_capybara_host do
-        Exercism.without_bullet do
+        without_bullet do
           sign_in!(user)
           visit dashboard_path
 
@@ -91,7 +91,7 @@ module Components
       user = create :user, seniority: nil, created_at: signed_up_before_cutoff
 
       use_capybara_host do
-        Exercism.without_bullet do
+        without_bullet do
           sign_in!(user)
           visit dashboard_path
 

@@ -361,7 +361,7 @@ module Components
         submission = create(:submission, solution:)
         create(:iteration, solution:, submission:)
 
-        Exercism.without_bullet do
+        without_bullet do
           use_capybara_host do
             sign_in!(student)
             visit track_exercise_mentor_discussion_path(track, exercise, discussion)

@@ -18,7 +18,7 @@ class Settings::GithubSyncerController < ApplicationController
         commit_as_user
       ]
     syncer = current_user.github_solution_syncer
-    updated = Exercism.without_bullet do
+    updated = Bullet.skip do
       syncer.update(params.require(:github_solution_syncer).permit(permitted))
     end
     return if updated

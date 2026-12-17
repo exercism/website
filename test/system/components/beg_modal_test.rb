@@ -8,7 +8,7 @@ module Components
       user = setup_user
 
       use_capybara_host do
-        Exercism.without_bullet do
+        without_bullet do
           sign_in!(user)
           visit dashboard_path
 
@@ -23,7 +23,7 @@ module Components
       User.any_instance.stubs(total_donated_in_dollars: 1)
 
       use_capybara_host do
-        Exercism.without_bullet do
+        without_bullet do
           sign_in!(user)
           visit dashboard_path
 
@@ -38,7 +38,7 @@ module Components
       user.solutions.last.destroy
 
       use_capybara_host do
-        Exercism.without_bullet do
+        without_bullet do
           sign_in!(user)
           visit dashboard_path
 
@@ -52,7 +52,7 @@ module Components
       User.any_instance.stubs(current_subscription?: true)
 
       use_capybara_host do
-        Exercism.without_bullet do
+        without_bullet do
           sign_in!(user)
           visit dashboard_path
 
@@ -66,7 +66,7 @@ module Components
       User.any_instance.stubs(donated_in_last_35_days?: true)
 
       use_capybara_host do
-        Exercism.without_bullet do
+        without_bullet do
           sign_in!(user)
           visit dashboard_path
 

@@ -24,7 +24,7 @@ import { PostModerationNote } from './PostModerationNote'
 import { PostActions } from './PostActions'
 import { AuthorAvatar, AuthorName } from './PostAuthor'
 import { PostEditedNote } from './PostEditedNote'
-import { LockIcon } from '../icons'
+import { CornerLeftUpIcon, LockIcon } from '../icons'
 import styles from './Post.module.css'
 
 interface PostProps {
@@ -177,6 +177,20 @@ export function Post({ post, thread, viewerState, replyToHandle }: PostProps) {
               canUnmark={viewerState?.canMarkResolution ?? false}
             />
           )}
+          {/* Beside the time, with an arrow curving up to the post it replies to. On
+              a phone it drops to a line of its own. */}
+          {post.replyToPostNumber && post.replyToPostNumber > 1 && (
+            <PostLink
+              thread={thread}
+              number={post.replyToPostNumber}
+              className={styles.replyTo}
+            >
+              <CornerLeftUpIcon className={styles.replyToIcon} />
+              {t('replyingTo', {
+                name: replyToHandle ?? `#${post.replyToPostNumber}`,
+              })}
+            </PostLink>
+          )}
           <Link
             href={threadPath(thread, post.number)}
             only={THREAD_POSTS_PROPS}
@@ -185,16 +199,6 @@ export function Post({ post, thread, viewerState, replyToHandle }: PostProps) {
             <RelativeTime iso={post.createdAt} />
           </Link>
         </header>
-        {/* On its own line, so the header doesn't wrap on a phone. */}
-        {post.replyToPostNumber && post.replyToPostNumber > 1 && (
-          <p className={styles.replyTo}>
-            <PostLink thread={thread} number={post.replyToPostNumber}>
-              {t('replyingTo', {
-                name: replyToHandle ?? `#${post.replyToPostNumber}`,
-              })}
-            </PostLink>
-          </p>
-        )}
         <MarkdownContent
           html={post.contentHtml}
           answerNumber={thread.resolutionPost?.number}

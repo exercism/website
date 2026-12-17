@@ -246,7 +246,7 @@ While a moderator checks the resolution, it has no author and an empty excerpt.
 `forum_threads.resolution_marked_by_id` records who marked the resolution (the thread's author or a moderator).
 Unmarking or deleting the resolution clears it, and deleting that user's account sets it to null.
 
-A reply to a post other than the first has a small "replying to bob" line above its text, linking to that post, so the header doesn't wrap on a phone.
+A reply to a post other than the first has a small "In response to bob" link in its header, before the time, with an arrow curving up to that post. On a phone it drops to a line of its own under the name, so the header doesn't wrap.
 A link to another post (`PostLink`) scrolls to it if it is on the page, and loads its page if not. The post is outlined for a moment (`utils/forum/jump-to-post.ts`). A quote made with the Quote button ("@handle wrote:" and a blockquote) is shown as one block with the person's avatar and name. `utils/forum/post-quotes.ts` does this in the browser. It looks for the quoted words in that person's posts on the page, and if it finds them, clicking the quote jumps to the post.
 
 Each code block has a bar with its language and a Copy button (`utils/forum/code-blocks.ts`), and the forum's own syntax colours.

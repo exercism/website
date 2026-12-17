@@ -185,7 +185,7 @@ Don't run the seeds against the import database, because the forum seed deletes 
    Open `/forum/t/check-mentions-and-quotes/900006`.
    The mention of you and `@bob` are links to your profiles, and `@someone-who-does-not-exist` is plain text.
    Post 3 shows the quote as one block with alice's avatar and name, and clicking it scrolls to the opening post and outlines it.
-   Post 4 has a small "replying to bob" line above its text, and clicking it scrolls to post 2.
+   Post 4 has a small "In response to bob" link beside its time, and clicking it scrolls to post 2.
    On a phone, post 4's header (name, reputation and time) stays on one line beside the avatar.
 
 9. **Pagination.**

@@ -291,6 +291,17 @@ export function TrashLinesIcon({ className }: IconProps) {
   )
 }
 
+// An arrow that comes from the right and curves up, pointing at something
+// above and to the left, such as the post a reply answers.
+export function CornerLeftUpIcon({ className }: IconProps) {
+  return (
+    <StrokeIcon className={className}>
+      <path d="m14 9-5-5-5 5" />
+      <path d="M20 20h-7a4 4 0 0 1-4-4V4" />
+    </StrokeIcon>
+  )
+}
+
 export function ArrowDownIcon({ className }: IconProps) {
   return (
     <StrokeIcon className={className}>

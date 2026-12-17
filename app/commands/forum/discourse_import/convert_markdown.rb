@@ -3,8 +3,10 @@
 # as text. The forum's posts and drafts and the private messages all use it.
 #
 # - [quote="alice, post:3, topic:12"]...[/quote] becomes "@alice wrote:" and a
-#   blockquote, the same as our Quote button writes. With full names on,
-#   Discourse writes [quote="Alice Smith, post:3, topic:12, username:alice"].
+#   blockquote. The forum shows it as a quote, as it does the Quote button's
+#   "alice wrote:", and the @ lets the mentions below map the handle. With
+#   full names on, Discourse writes
+#   [quote="Alice Smith, post:3, topic:12, username:alice"].
 # - [details="Summary"]...[/details] becomes a <details> block, the same as
 #   our Details button writes.
 # - [poll]...[/poll] becomes a list of the poll's options with their final

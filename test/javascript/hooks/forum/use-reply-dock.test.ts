@@ -31,9 +31,9 @@ describe('openReplyDock', () => {
 
   it('gives each quote a new id, and keeps the post being replied to', () => {
     openReplyDock(toAlice)
-    openReplyDock(toBob, { markdown: '> one', handle: 'bob' })
+    openReplyDock(toBob, { markdown: '> one' })
     const first = useReplyDock.getState().quote
-    openReplyDock(toBob, { markdown: '> one', handle: 'bob' })
+    openReplyDock(toBob, { markdown: '> one' })
 
     expect(useReplyDock.getState().target).toEqual(toAlice)
     expect(useReplyDock.getState().quote?.markdown).toBe('> one')
@@ -41,7 +41,7 @@ describe('openReplyDock', () => {
   })
 
   it('opens on the quoted post when it was closed', () => {
-    openReplyDock(toBob, { markdown: '> one', handle: 'bob' })
+    openReplyDock(toBob, { markdown: '> one' })
 
     expect(useReplyDock.getState().target).toEqual(toBob)
   })
@@ -124,7 +124,7 @@ describe('openReplyDock', () => {
       openReplyDock({ thread, edit })
       useReplyDock.setState({ hasUnsavedEdit: true })
 
-      openReplyDock(toBob, { markdown: '> one', handle: 'bob' })
+      openReplyDock(toBob, { markdown: '> one' })
 
       expect(useReplyDock.getState().pendingDiscard).toBeNull()
       expect(useReplyDock.getState().target?.edit).toEqual(edit)

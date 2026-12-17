@@ -2,13 +2,13 @@ import i18n from '@/i18n/i18n'
 import { jumpToPost } from './jump-to-post'
 
 // What buildQuote writes above a quote. It is part of the post, so it stays in
-// English whatever the reader's language.
-const ATTRIBUTION = /^@([\w-]+) wrote:$/
+// English whatever the reader's language. Older quotes start with an @mention.
+const ATTRIBUTION = /^@?([\w-]+) wrote:$/
 // How much of a quote has to be in a post for the post to be its source.
 const MATCH_LENGTH = 40
 
 /**
- * Turns each "@handle wrote:" paragraph and the quote under it into one block,
+ * Turns each "handle wrote:" paragraph and the quote under it into one block,
  * headed by the person's avatar and name. If the quoted post is on the page,
  * clicking the block jumps to it, and a quote of the thread's answer says so.
  * The posts are read from the page, so call this in an effect. It can run again

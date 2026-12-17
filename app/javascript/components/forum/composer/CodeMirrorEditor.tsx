@@ -91,7 +91,7 @@ import theme from '../layout/ForumTheme.module.css'
 const MENTION_DELAY_MS = 300
 
 export interface MarkdownEditorHandle {
-  insertQuote: (quote: { markdown: string; handle: string }) => void
+  insertQuote: (quote: { markdown: string }) => void
 }
 
 export interface MarkdownEditorProps {
@@ -285,7 +285,7 @@ export default function CodeMirrorEditor({
   useImperativeHandle(
     handleRef,
     () => ({
-      insertQuote: ({ markdown, handle }) => {
+      insertQuote: ({ markdown }) => {
         const view = viewRef.current
         if (!view) {
           return
@@ -294,7 +294,7 @@ export default function CodeMirrorEditor({
         // post. Text selected in the editor stays, with the quote after it.
         const text = view.state.doc.toString()
         const cursor = view.state.selection.main.to
-        const result = addQuote(text, markdown, handle, cursor)
+        const result = addQuote(text, markdown, cursor)
         view.dispatch({
           changes: minimalChange(text, result.text),
           selection: { anchor: result.selectionEnd },

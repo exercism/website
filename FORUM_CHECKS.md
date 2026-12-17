@@ -187,6 +187,7 @@ Don't run the seeds against the import database, because the forum seed deletes 
    Post 3 shows the quote as one block with alice's avatar and name, and clicking it scrolls to the opening post and outlines it.
    Post 4 has a small "replying to bob" line above its text, and clicking it scrolls to post 2.
    On a phone, post 4's header (name, reputation and time) stays on one line beside the avatar.
+   Post 5 quotes bob in the older way ("@bob wrote:"), and shows the quote as one block with bob's avatar and name, like post 3's.
 
 9. **Pagination.**
    State: `bin/forum-check-state <you> member`.

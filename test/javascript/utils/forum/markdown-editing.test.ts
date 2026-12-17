@@ -1,7 +1,6 @@
 import {
   addQuote,
   buildQuote,
-  swapReplyMention,
   completeMention,
   findMentionQuery,
   findDetailsBlock,
@@ -71,7 +70,7 @@ describe('wrapInDetails', () => {
 describe('buildQuote', () => {
   it('quotes each line and names the author', () => {
     expect(buildQuote(' first\nsecond ', 'alice')).toBe(
-      '@alice wrote:\n> first\n> second\n\n'
+      'alice wrote:\n> first\n> second\n\n'
     )
   })
 })
@@ -102,34 +101,21 @@ describe('completeMention', () => {
 })
 
 describe('addQuote', () => {
-  const quote = '@alice wrote:\n> Thanks\n\n'
+  const quote = 'alice wrote:\n> Thanks\n\n'
 
   // "|" marks the cursor, before and after.
   const quoteAt = (marked: string) => {
     const [before, after] = marked.split('|')
-    const result = addQuote(before + after, quote, 'alice', before.length)
+    const result = addQuote(before + after, quote, before.length)
     expect(result.selectionStart).toBe(result.selectionEnd)
     return `${result.text.slice(0, result.selectionEnd)}|${result.text.slice(
       result.selectionEnd
     )}`
   }
 
-  // Replying to alice starts the text with "@alice ", and the quote names her
-  // again, so she would be mentioned twice.
-  it('replaces a lone reply mention, so the author is mentioned once', () => {
-    expect(quoteAt('@alice |')).toBe(`${quote}|`)
-    expect(quoteAt('|@alice ')).toBe(`${quote}|`)
-  })
-
-  it('keeps a mention of someone else', () => {
-    expect(quoteAt('@bob |')).toBe(`@bob\n\n${quote}|`)
-  })
-
   it('goes at the end when there is no cursor', () => {
-    expect(addQuote('@alice I agree  \n', quote, 'alice').text).toBe(
-      `@alice I agree\n\n${quote}`
-    )
-    expect(addQuote('', quote, 'alice').text).toBe(quote)
+    expect(addQuote('I agree  \n', quote).text).toBe(`I agree\n\n${quote}`)
+    expect(addQuote('', quote).text).toBe(quote)
   })
 
   it('goes at the cursor, as its own paragraph', () => {
@@ -152,18 +138,6 @@ describe('addQuote', () => {
 
   it("keeps the next line's indent", () => {
     expect(quoteAt('One|\n\n    code')).toBe(`One\n\n${quote}|\n\n    code`)
-  })
-})
-
-describe('swapReplyMention', () => {
-  it("moves an untouched mention to the new post's author", () => {
-    expect(swapReplyMention('@alice ', 'alice', 'bob')).toBe('@bob ')
-    expect(swapReplyMention('', undefined, 'bob')).toBe('@bob ')
-    expect(swapReplyMention('@alice ', 'alice', undefined)).toBe('')
-  })
-
-  it('keeps anything the user has written', () => {
-    expect(swapReplyMention('@alice hi', 'alice', 'bob')).toBe('@alice hi')
   })
 })
 

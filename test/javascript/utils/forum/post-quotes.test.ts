@@ -16,14 +16,19 @@ const classes: QuoteClasses = {
   quoteArrow: 'arrow',
 }
 
-function buildThread(quoted: string): HTMLElement {
+const OLDER_ATTRIBUTION = '<strong class="mention">@Maria</strong> wrote:'
+
+function buildThread(
+  quoted: string,
+  attribution = 'Maria wrote:'
+): HTMLElement {
   document.body.innerHTML = `
     <article data-post-number="2" data-post-handle="Maria" data-post-avatar="/maria.png">
       <div class="c-textual-content"><p>Use a <code>Hash</code>
         for this.</p></div>
     </article>
     <article data-post-number="3" data-post-handle="kenji">
-      <div class="c-textual-content" id="reply"><p><strong class="mention">@Maria</strong> wrote:</p>
+      <div class="c-textual-content" id="reply"><p>${attribution}</p>
         <blockquote><p>${quoted}</p></blockquote><p>Thanks!</p></div>
     </article>`
   return document.getElementById('reply') as HTMLElement
@@ -45,6 +50,15 @@ describe('decorateQuotes', () => {
       preventDefault: jest.fn(),
     })
     expect(jumpToPost).toHaveBeenCalledWith(2)
+  })
+
+  it('shows an older quote that starts with an @mention the same way', () => {
+    const reply = buildThread('a Hash for this', OLDER_ATTRIBUTION)
+    decorateQuotes(reply, classes)
+
+    const quote = reply.querySelector('.quote') as HTMLElement
+    expect(quote).toHaveTextContent(/^Maria:↑\s*a Hash for this$/)
+    expect(reply.querySelector('.mention')).toBeNull()
   })
 
   it('links to nothing when no post has the words', () => {

@@ -25,16 +25,8 @@ jest.mock('@/hooks/forum/use-forum-tracks', () => ({
   useForumTracks: () => [],
 }))
 
-const FIRST: DockQuote = {
-  id: 1,
-  markdown: '@alice wrote:\n> First\n\n',
-  handle: 'alice',
-}
-const SECOND: DockQuote = {
-  id: 2,
-  markdown: '@alice wrote:\n> Second\n\n',
-  handle: 'alice',
-}
+const FIRST: DockQuote = { id: 1, markdown: 'alice wrote:\n> First\n\n' }
+const SECOND: DockQuote = { id: 2, markdown: 'alice wrote:\n> Second\n\n' }
 
 function reply(quote: DockQuote | null) {
   return (

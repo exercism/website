@@ -8,10 +8,7 @@ import type {
   ReplyTo,
 } from '@/components/forum/types'
 import type { ThreadPageUpdates } from '@/hooks/forum/thread-page-updates'
-import {
-  hasUploadPlaceholder,
-  replyMention,
-} from '@/utils/forum/markdown-editing'
+import { hasUploadPlaceholder } from '@/utils/forum/markdown-editing'
 import {
   createPost,
   createThread,
@@ -73,13 +70,6 @@ export function draftKeyFor(target: ComposerTarget): DraftKey | null {
     case 'edit':
       return null
   }
-}
-
-// The author of the post a reply answers. A reply to the thread names no one.
-export function replyHandle({
-  replyTo,
-}: Extract<ComposerTarget, { kind: 'reply' }>): string | undefined {
-  return replyTo?.handle
 }
 
 export function headingFor(target: ComposerTarget): string {
@@ -174,16 +164,7 @@ function isEmptyDraft(draft: ForumDraft): boolean {
 }
 
 function initialContent(target: ComposerTarget): string {
-  switch (target.kind) {
-    case 'new-thread':
-      return ''
-    case 'reply': {
-      const handle = replyHandle(target)
-      return handle ? replyMention(handle) : ''
-    }
-    case 'edit':
-      return target.initialMarkdown
-  }
+  return target.kind === 'edit' ? target.initialMarkdown : ''
 }
 
 export function validate(
@@ -208,11 +189,7 @@ export function validate(
       }
     }
   }
-  // A reply that is only the @mention it started with says nothing.
-  const handle = target.kind === 'reply' ? replyHandle(target) : undefined
-  const isOnlyMention =
-    handle !== undefined && contentMarkdown.trim() === `@${handle}`
-  if (contentMarkdown.trim() === '' || isOnlyMention) {
+  if (contentMarkdown.trim() === '') {
     return {
       message:
         target.kind === 'edit'

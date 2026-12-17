@@ -354,7 +354,7 @@ describe('Composer reply heading', () => {
     expect(createPost).not.toHaveBeenCalled()
   })
 
-  it("starts with the @handle of the post's author when the draft is empty", () => {
+  it("names the post's author in the heading and starts empty", () => {
     render(
       <Composer
         target={{
@@ -367,26 +367,10 @@ describe('Composer reply heading', () => {
       />
     )
 
-    expect(screen.getByLabelText('Content')).toHaveValue('@kenji ')
-  })
-
-  it("doesn't post a reply to a post that is only the @mention", () => {
-    render(
-      <Composer
-        target={{
-          kind: 'reply',
-          thread,
-          replyTo: { id: 2, number: 2, handle: 'kenji' },
-        }}
-        onClose={jest.fn()}
-      />
-    )
-
-    fireEvent.click(screen.getByRole('button', { name: 'Post reply' }))
-
-    expect(screen.getByRole('alert')).toHaveTextContent(
-      'Write something before posting.'
-    )
+    expect(
+      screen.getByRole('heading', { name: 'Reply to kenji' })
+    ).toBeInTheDocument()
+    expect(screen.getByLabelText('Content')).toHaveValue('')
   })
 
   it('adds a quote at the end while the editor is loading', () => {
@@ -394,13 +378,13 @@ describe('Composer reply heading', () => {
       <Composer
         target={{ kind: 'reply', thread }}
         draft={{ contentMarkdown: 'One' }}
-        quote={{ id: 1, markdown: '@kenji wrote:\n> Hi\n\n', handle: 'kenji' }}
+        quote={{ id: 1, markdown: 'kenji wrote:\n> Hi\n\n' }}
         onClose={jest.fn()}
       />
     )
 
     expect(screen.getByLabelText('Content')).toHaveValue(
-      'One\n\n@kenji wrote:\n> Hi\n\n'
+      'One\n\nkenji wrote:\n> Hi\n\n'
     )
   })
 

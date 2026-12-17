@@ -484,62 +484,35 @@ export function insertAt(
 
 // Turns a passage from someone's post into a markdown quote that names them.
 // The "wrote:" line is part of the post, so it stays in English, and
-// utils/forum/post-quotes.ts reads it back.
+// utils/forum/post-quotes.ts reads it back. It names them without an
+// @mention, as Discourse does, so quoting someone doesn't notify them.
 export function buildQuote(passage: string, handle: string): string {
   const quoted = passage
     .trim()
     .split('\n')
     .map((line) => `> ${line}`)
     .join('\n')
-  return `@${handle} wrote:\n${quoted}\n\n`
+  return `${handle} wrote:\n${quoted}\n\n`
 }
 
-// The text a reply to someone's post starts with.
-export function replyMention(handle: string): string {
-  return `@${handle} `
-}
-
-// Adds a quote of `handle`'s post to the reply at the cursor, as its own
-// paragraph, and puts the cursor after it, so a second quote follows the first.
+// Adds a quote to the reply at the cursor, as its own paragraph, and puts the
+// cursor after it, so a second quote follows the first.
 // If text follows, the cursor gets a line of its own, with an empty line above
 // and below, so what is typed next doesn't run into that text.
-// The quote names them with an @mention, so if the text is still only the
-// reply's opening @mention of the same person, the quote replaces it and they
-// are mentioned once.
 export function addQuote(
   text: string,
   quote: string,
-  handle: string,
   cursor = text.length
 ): EditResult {
-  const isOnlyMention = text.trim() === `@${handle}`
-  const before = isOnlyMention ? '' : text.slice(0, cursor).trimEnd()
+  const before = text.slice(0, cursor).trimEnd()
   // The next line keeps its indent, which can be part of a list or code.
-  const after = isOnlyMention
-    ? ''
-    : text.slice(cursor).replace(/^\s*(\n|$)/, '')
+  const after = text.slice(cursor).replace(/^\s*(\n|$)/, '')
   const upToCursor = before === '' ? quote : `${before}\n\n${quote}`
   return {
     text: after === '' ? upToCursor : `${upToCursor}\n\n${after}`,
     selectionStart: upToCursor.length,
     selectionEnd: upToCursor.length,
   }
-}
-
-// Moves a reply's opening @mention to a new post's author, if the user hasn't
-// written anything else yet.
-export function swapReplyMention(
-  text: string,
-  previousHandle?: string,
-  handle?: string
-): string {
-  const untouched =
-    text.trim() === '' ||
-    (previousHandle !== undefined && text.trim() === `@${previousHandle}`)
-  if (!untouched) {
-    return text
-  }
-  return handle ? replyMention(handle) : ''
 }
 
 export interface MentionQuery {

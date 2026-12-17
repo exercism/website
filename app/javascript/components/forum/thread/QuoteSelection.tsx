@@ -67,10 +67,7 @@ export function QuoteSelection({
     }
     openReplyDock(
       { thread: threadRef(thread), replyTo },
-      {
-        markdown: buildQuote(selection.text, selection.handle),
-        handle: selection.handle,
-      }
+      { markdown: buildQuote(selection.text, selection.handle) }
     )
     window.getSelection()?.removeAllRanges()
   }

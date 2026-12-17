@@ -4,6 +4,8 @@ import { Keybindings, Themes, EditorSettings } from '../types'
 import { useDropdown } from '../../dropdowns/useDropdown'
 import { FeaturesContext } from '../../Editor'
 import { useAppTranslation } from '@/i18n/useAppTranslation'
+import { Trans } from 'react-i18next'
+import { VimrcModal } from './VimrcModal'
 
 const THEMES = [
   { label: 'Light', value: Themes.LIGHT },
@@ -31,12 +33,13 @@ type SettingProp = {
   value: string | Keybindings
   options: { label: string; value: string | Keybindings }[]
   set: (value: string) => void
+  footer?: React.ReactNode
 }
 
 const Setting = React.forwardRef<
   HTMLLIElement,
   React.HTMLProps<HTMLLIElement> & SettingProp
->(({ title, options, value, set, ...props }, ref) => {
+>(({ title, options, value, set, footer, ...props }, ref) => {
   const handleKeyDown = useCallback(
     (e) => {
       const index = options.findIndex((option) => option.value === value)
@@ -91,6 +94,7 @@ const Setting = React.forwardRef<
           </label>
         ))}
       </div>
+      {footer ? <div className="footer">{footer}</div> : null}
     </li>
   )
 })
@@ -98,13 +102,20 @@ const Setting = React.forwardRef<
 export function Settings({
   settings,
   setSettings,
+  vimrc,
+  setVimrc,
+  updateVimrcEndpoint,
 }: {
   settings: EditorSettings
   setSettings: (settings: EditorSettings) => void
+  vimrc: string
+  setVimrc: (vimrc: string) => void
+  updateVimrcEndpoint: string
 }): JSX.Element {
   const { t } = useAppTranslation('components/editor/header')
   const features = useContext(FeaturesContext)
   const [localKeybindings, setLocalKeybindings] = useState(settings.keybindings)
+  const [vimrcModalOpen, setVimrcModalOpen] = useState(false)
   const handleThemeChange = useCallback(
     (theme) => {
       setSettings({ ...settings, theme: theme })
@@ -144,6 +155,28 @@ export function Settings({
         label: t(`settings.${keybinding.label.toLowerCase()}`),
       })),
       set: (keybinding) => setLocalKeybindings(keybinding as Keybindings),
+      footer:
+        localKeybindings === Keybindings.VIM ? (
+          <>
+            <Trans
+              i18nKey="settings.manageVimrc"
+              ns="components/editor/header"
+              components={[
+                <button
+                  key="vimrc"
+                  type="button"
+                  onClick={() => {
+                    setOpen(false)
+                    setVimrcModalOpen(true)
+                  }}
+                />,
+              ]}
+            />
+            <span className="sr-only">
+              {t('settings.manageVimrcKeyboardHint')}
+            </span>
+          </>
+        ) : null,
     },
     {
       title: t('settings.wrap'),
@@ -180,9 +213,12 @@ export function Settings({
     listAttributes,
     itemAttributes,
     open,
+    setOpen,
   } = useDropdown(optionsToShow.length, undefined, {
     placement: 'bottom-end',
-    offset: { mainAxis: 8, crossAxis: -8 },
+    // Past the cog's end, so the panel's pointer (editor.css) clears its
+    // rounded corner and sits under the cog.
+    offset: { mainAxis: 10, crossAxis: 12 },
   })
 
   useEffect(() => {
@@ -222,6 +258,15 @@ export function Settings({
             })}
           </ul>
         </div>
+      ) : null}
+      {vimrcModalOpen ? (
+        <VimrcModal
+          open
+          onClose={() => setVimrcModalOpen(false)}
+          vimrc={vimrc}
+          onSave={setVimrc}
+          endpoint={updateVimrcEndpoint}
+        />
       ) : null}
     </React.Fragment>
   )

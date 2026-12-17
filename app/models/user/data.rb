@@ -9,6 +9,8 @@ class User::Data < ApplicationRecord
   belongs_to :user
   belongs_to :sign_up_track, class_name: "Track", optional: true
 
+  validates :vimrc, length: { maximum: 10_000 }
+
   enum :insiders_status, {
     unset: 0,
     ineligible: 1,

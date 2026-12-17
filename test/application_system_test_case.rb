@@ -6,11 +6,20 @@ require "test_helper"
 require_relative "./support/websockets_helpers"
 require_relative "./support/capybara_helpers"
 require_relative "./support/chrome_storage_reset"
+require_relative "./support/system_test_watchdog"
 
 class ApplicationSystemTestCase < ActionDispatch::SystemTestCase
   include WebsocketsHelpers
   include CapybaraHelpers
   include Devise::Test::IntegrationHelpers
+
+  if ENV["EXERCISM_CI"]
+    prepend SystemTestWatchdog
+
+    # Shows each test's result in the log as it finishes, so a cancelled
+    # job's log shows how far the run got.
+    $stdout.sync = true
+  end
 
   # Temporary fix: https://github.com/titusfortner/webdrivers/issues/247
   # Webdrivers::Chromedriver.required_version = "134.0.6998.166"

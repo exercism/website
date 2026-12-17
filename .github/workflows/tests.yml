@@ -299,7 +299,7 @@ jobs:
           TEST_TIMINGS_FILE: test-timings.json
         run: |
           bundle exec rails test:prepare
-          bundle exec rails test ${{ matrix.tests }}
+          bundle exec rails test --verbose ${{ matrix.tests }}
 
       - name: Upload test timings
         if: always()

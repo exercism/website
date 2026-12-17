@@ -4,7 +4,7 @@ import type { ForumDraft } from '@/components/forum/types'
 import { useDraft } from '@/hooks/forum/use-draft'
 import { useThreadPageUpdates } from '@/hooks/forum/thread-page-updates'
 import { useReplyDock, type DockQuote } from '@/hooks/forum/use-reply-dock'
-import { addQuote, swapReplyMention } from '@/utils/forum/markdown-editing'
+import { addQuote } from '@/utils/forum/markdown-editing'
 import { useAppTranslation } from '@/i18n/useAppTranslation'
 import {
   draftKeyFor,
@@ -12,7 +12,6 @@ import {
   initialData,
   publish,
   publishProblem,
-  replyHandle,
   submitButtonLabel,
   validate,
   type ComposerData,
@@ -90,9 +89,7 @@ export function Composer({
     if (editor.current) {
       editor.current.insertQuote(quote)
     } else {
-      setContent(
-        (current) => addQuote(current, quote.markdown, quote.handle).text
-      )
+      setContent((current) => addQuote(current, quote.markdown).text)
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [quote])
@@ -104,21 +101,6 @@ export function Composer({
     // onUnsavedEdit is a new function on every render.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [hasUnsavedEdit])
-
-  // Pressing Reply on another post while the dock is open moves the reply to
-  // that post. If the text is still only the old @mention, the mention follows.
-  const replyToHandle =
-    target.kind === 'reply' ? replyHandle(target) : undefined
-  const previousReplyToHandle = useRef(replyToHandle)
-  useEffect(() => {
-    if (previousReplyToHandle.current === replyToHandle) {
-      return
-    }
-    const previous = previousReplyToHandle.current
-    previousReplyToHandle.current = replyToHandle
-    setContent((current) => swapReplyMention(current, previous, replyToHandle))
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [replyToHandle])
 
   // Any change to what the composer opened with (typing, a quote,
   // an upload) is saved to the draft.

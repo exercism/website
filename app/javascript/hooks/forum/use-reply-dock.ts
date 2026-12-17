@@ -18,8 +18,6 @@ export interface DockQuote {
   // A new id for every quote, so quoting the same passage twice adds it twice.
   id: number
   markdown: string
-  // The quoted post's author.
-  handle: string
 }
 
 interface ReplyDockStore {

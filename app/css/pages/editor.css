@@ -525,8 +525,10 @@ body:has(#page-editor, .c-editor-skeleton) {
                         @apply mt-0;
                     }
 
-                    h4 {
-                        @apply mt-20;
+                    h4,
+                    h5,
+                    h6 {
+                        @apply text-h6 mt-20 mb-8;
                     }
                 }
                 & .instructions {

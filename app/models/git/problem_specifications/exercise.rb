@@ -7,9 +7,9 @@ class Git::ProblemSpecifications::Exercise
 
   git_filepath :deprecated, file: ".deprecated"
   git_filepath :canonical_data, file: "canonical-data.json"
-  git_filepath :description, file: "description.md"
-  git_filepath :instructions, file: "instructions.md"
-  git_filepath :introduction, file: "introduction.md"
+  git_filepath :description, file: "description.md", translatable: true
+  git_filepath :instructions, file: "instructions.md", translatable: true
+  git_filepath :introduction, file: "introduction.md", translatable: true
   git_filepath :metadata, file: "metadata.toml"
 
   attr_reader :slug
@@ -40,11 +40,12 @@ class Git::ProblemSpecifications::Exercise
   memoize
   def deprecated? = deprecated_exists?
 
-  memoize
   def description_html
-    return Markdown::Parse.(description) if description.present?
+    I18n.with_locale(docs_translated? ? I18n.locale : I18n.default_locale) do
+      next Markdown::Parse.(description) if description.present?
 
-    Markdown::Parse.(introduction.to_s) + Markdown::Parse.(instructions.to_s)
+      Markdown::Parse.(introduction.to_s) + Markdown::Parse.(instructions.to_s)
+    end
   end
 
   memoize
@@ -56,6 +57,12 @@ class Git::ProblemSpecifications::Exercise
   attr_reader :repo
 
   def absolute_filepath(filepath) = "#{dir}/#{filepath}"
+
+  def docs_translated?
+    return description_translated? if description_exists?
+
+    introduction_translated? && instructions_translated?
+  end
 
   memoize
   def file_entries

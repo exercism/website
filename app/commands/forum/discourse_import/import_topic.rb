@@ -1,25 +1,3 @@
-# Imports one Discourse topic as a thread, with its posts, their edit
-# history and likes, and its accepted answer as the thread's resolution. The
-# thread keeps the topic's id and slug, and each post keeps its post number,
-# so /t/<slug>/<id>/<number> on Discourse matches /forum/t/<slug>/<id>/<number>.
-#
-# Running it again for the same topic brings the thread up to date: it finds
-# the thread by its id and each post by its Discourse id, rewrites them, and
-# removes imported posts that are no longer in the topic. Everything happens
-# in one transaction, so a topic is either imported whole or not at all.
-#
-# Deleted content isn't imported, as deleting on our forum removes it. Run
-# leaves out a deleted or unlisted topic
-# (Forum::DiscourseImport.left_out_topic?), and removes the thread if an
-# earlier run imported it. A deleted reply is left out. A deleted opening post
-# of a topic that is still there keeps its place with no content, as when its
-# author deletes it here (see Forum::Post::Delete).
-#
-# A topic in one of Discourse's translation categories that nobody replied to
-# (such as the "[German Review] Glossary" posts) isn't imported.
-#
-# Every thread comes across unpinned, so a rerun unpins one that an earlier run
-# imported as pinned.
 class Forum::DiscourseImport::ImportTopic
   include Mandate
 
@@ -57,20 +35,16 @@ class Forum::DiscourseImport::ImportTopic
       pinned_at: nil,
       locked_at:,
       last_posted_at: topic[:created_at],
-      # Old topics get their reputation from the scores the import is given
-      # (see ImportReputation), so the hourly job never scores them.
+      # ImportReputation scores old topics, so the hourly job must never score them.
       reputation_awarded: true,
       created_at: topic[:created_at],
       updated_at: topic[:updated_at]
     )
-    # Discourse checked the topic when it was written. Our rules (such as the
-    # title's minimum length) mustn't keep an old topic out.
+    # Discourse checked the topic when it was written, so our newer rules mustn't keep it out.
     thread.save!(validate: false)
     thread
   end
 
-  # Posts that Discourse moved to another topic or deleted. Posts written on our
-  # forum (with no Discourse id) are left alone.
   def remove_stale_posts!(thread)
     stale = thread.posts.where.not(discourse_id: nil).where.not(discourse_id: kept_posts.pluck(:id))
     return unless stale.exists?
@@ -99,20 +73,14 @@ class Forum::DiscourseImport::ImportTopic
     post.save!(validate: false)
 
     replace_revisions!(post, history)
-    # The post's references count the images in its revisions, which are
-    # written after the post is saved.
+    # The post's image references count its revisions, so this runs after they are written.
     post.update_uploaded_image_references
     replace_likes!(post, deleted ? [] : likes.fetch(source[:id], []))
     post
   end
 
-  # Our revision N holds the text that the Nth edit replaced, and the person
-  # who made that edit. Discourse's revision N + 1 holds both the text before
-  # and after an edit, so the "before" side is ours. Edits that didn't change
-  # the text (a new title or category) aren't revisions of the post.
-  #
-  # Staff could hide a revision. Its "after" text is the next revision's
-  # "before", so neither of them comes across.
+  # Our revision N holds the text the Nth edit replaced, the "before" side of Discourse's revision N + 1.
+  # A hidden revision's text is also the next revision's "before", so neither comes across.
   def revision_rows(source)
     post_revisions = revisions.fetch(source[:id], [])
     hidden = post_revisions.select { |revision| revision[:hidden] }.pluck(:number)
@@ -142,13 +110,10 @@ class Forum::DiscourseImport::ImportTopic
       row.merge(post_id: post.id, number: index + 1, updated_at: row[:created_at])
     end
     Forum::PostRevision.insert_all!(rows)
-    # delete_all left the association loaded and empty, and insert_all doesn't
-    # add to it.
+    # delete_all leaves the association loaded and empty, and insert_all doesn't add to it.
     post.revisions.reset
   end
 
-  # Likes by people who are now the ghost user are dropped, because one user
-  # can like a post only once.
   def replace_likes!(post, post_likes)
     post.likes.delete_all
     rows = post_likes.
@@ -168,16 +133,13 @@ class Forum::DiscourseImport::ImportTopic
     end
   end
 
-  # The counts and the latest post are worked out here, from the posts that
-  # aren't deleted, as Forum::Thread::UpdateCounts works them out.
+  # Works out the counts as Forum::Thread::UpdateCounts does. Keep the two in step.
   def finish_thread!(thread, imported)
     shown = imported.reject(&:deleted?)
     last = shown.max_by(&:number) || imported.min_by(&:number)
     thread.update_columns(
-      # The posts everyone sees, as Forum::Thread::UpdateCounts counts them.
       **Forum::Post.everyone_sees_counts(thread.id),
-      # Discourse numbered its deleted posts and small actions too, so none of
-      # their numbers is given out again.
+      # Discourse numbered deleted posts and small actions too, so none of their numbers is reused.
       last_post_number: [thread.last_post_number, *posts.pluck(:post_number)].max,
       likes_count: shown.sum(&:likes_count),
       last_posted_at: last.created_at,
@@ -195,12 +157,9 @@ class Forum::DiscourseImport::ImportTopic
     post if post && post.number != 1
   end
 
-  # An old revision's polls aren't kept, so its polls show their options only.
   def convert(raw, post_polls = []) = Forum::DiscourseImport::ConvertMarkdown.(raw, uploads, polls: post_polls, users:)
 
-  # Discourse doesn't keep when a topic was closed on the topic itself, but
-  # it writes a small action post ("closed this topic") at that moment.
-  # Archived topics are read-only, so they are locked here too.
+  # Discourse records when a topic was closed only as a small action post.
   def locked_at
     return unless topic[:closed] || topic[:archived]
 
@@ -208,8 +167,6 @@ class Forum::DiscourseImport::ImportTopic
     action ? action[:created_at] : topic[:updated_at]
   end
 
-  # A post hidden after flags, or deleted by its author (which Discourse
-  # shows as "post deleted by author"), counts as deleted.
   def deleted?(source) = source[:deleted_at].present? || source[:hidden] || source[:user_deleted]
 
   def deleted_at(source) = source[:deleted_at] || source[:hidden_at] || source[:updated_at]
@@ -220,7 +177,6 @@ class Forum::DiscourseImport::ImportTopic
     { moderation_status: Forum::DiscourseImport::POST_MODERATION_STATUS }
   end
 
-  # Only the opening post is kept when it is deleted.
   memoize
   def kept_posts
     posts.select do |post|

@@ -1,34 +1,3 @@
-# Turns a Discourse post's raw markdown into ours. Discourse adds its own
-# syntax to markdown, so this rewrites the parts that our renderer would show
-# as text. The forum's posts and drafts and the private messages all use it.
-#
-# - [quote="alice, post:3, topic:12"]...[/quote] becomes "@alice wrote:" and a
-#   blockquote, the same as our Quote button writes. With full names on,
-#   Discourse writes [quote="Alice Smith, post:3, topic:12, username:alice"].
-# - [details="Summary"]...[/details] becomes a <details> block, the same as
-#   our Details button writes.
-# - [poll]...[/poll] becomes a list of the poll's options with their final
-#   results, marked as a closed poll from the old forum. `polls` holds the
-#   post's polls (see Forum::DiscourseImport::Source#polls). Without them (in
-#   a draft or an old revision), the list has the options and no results.
-# - Uploads (upload://<base62 sha1>.png and /uploads/default/... URLs) point
-#   to our copies. An upload we have no copy of becomes its name as text.
-# - Image sizes in alt text ("![photo|690x388](...)") are dropped.
-# - Discourse's track emoji (:track_python:) become our track shortcodes
-#   (:lang-python:). Other shortcodes stay as they are, and the renderer
-#   shows them as emoji (see Markdown::RenderShortcodes).
-# - @mentions name the Exercism user's handle today, so that a mention of
-#   someone who has since changed their handle doesn't lead to whoever has
-#   the old one now. `users` finds the handles (see
-#   Forum::DiscourseImport::UserMap#handles).
-# - Display math written as $$...$$ (Discourse's math plugin)
-#   becomes [math]...[/math]: either on lines of its own, or as $$x^2$$ with
-#   no space inside the dollars, so that "echo $$ and kill $$" stays as it is.
-#   Single $...$ stays as text, because on a programming forum it is almost
-#   always a shell variable, a template string or a price.
-#
-# Code blocks (fenced or indented) and inline code are left exactly as they
-# are.
 class Forum::DiscourseImport::ConvertMarkdown
   include Mandate
 
@@ -50,9 +19,6 @@ class Forum::DiscourseImport::ConvertMarkdown
   end
 
   private
-  # Swaps each code block and code span for a placeholder, so that nothing
-  # below changes code. The placeholders use characters from Unicode's
-  # private use area, which posts don't contain.
   def protect_code(text)
     code = []
     text = text.gsub(FENCED_CODE) { placeholder(code, ::Regexp.last_match(0)) }
@@ -61,10 +27,7 @@ class Forum::DiscourseImport::ConvertMarkdown
     [text, code]
   end
 
-  # An indented code block starts after a blank line. Indented lines straight
-  # after a paragraph carry the paragraph on, and indented lines after a list
-  # item are the item's own text. Blank lines inside a block belong to it if
-  # more code follows them.
+  # Indented lines after a paragraph or a list item carry it on, so they aren't code.
   def protect_indented_code(text, code)
     output = []
     block = nil
@@ -117,8 +80,6 @@ class Forum::DiscourseImport::ConvertMarkdown
     "\n\n#{attribution}#{quoted}\n\n"
   end
 
-  # The first part names the author, or with full names on, their full name,
-  # and then the username is in a part of its own.
   def quote_author(attributes)
     parts = attributes.to_s.split(",").map(&:strip)
     username = parts.find { |part| part.start_with?("username:") }&.delete_prefix("username:")
@@ -157,7 +118,6 @@ class Forum::DiscourseImport::ConvertMarkdown
     end
   end
 
-  # Discourse writes attachments as "[report.pdf|attachment](upload://...)".
   def convert_links(text)
     text.gsub(LINK) do |link|
       label, target = ::Regexp.last_match.captures
@@ -169,7 +129,6 @@ class Forum::DiscourseImport::ConvertMarkdown
     end
   end
 
-  # Uploads outside markdown images and links, such as <img src="upload://...">.
   def convert_bare_uploads(text)
     text.gsub(UPLOAD_REFERENCE) { |reference| upload_url(reference) || reference }
   end
@@ -200,7 +159,6 @@ class Forum::DiscourseImport::ConvertMarkdown
     digest && uploads.url_for(digest)
   end
 
-  # The upload's SHA1, which Discourse finds uploads by.
   def digest_for(reference)
     match = UPLOAD_REFERENCE.match(reference)
     return match[:digest] if match[:digest]
@@ -208,8 +166,7 @@ class Forum::DiscourseImport::ConvertMarkdown
     digest_from_base_62(match[:short] || match[:short_path])
   end
 
-  # Discourse's short upload URLs hold the file's SHA1 written in base 62
-  # (Upload.sha1_from_base62_encoded in Discourse).
+  # Mirrors Upload.sha1_from_base62_encoded in Discourse.
   def digest_from_base_62(encoded)
     number = encoded.each_char.reduce(0) { |sum, char| (sum * 62) + BASE_62_DIGITS.index(char) }
     hex = number.to_s(16)
@@ -223,24 +180,18 @@ class Forum::DiscourseImport::ConvertMarkdown
   INDENTED_LINE = /\A(?: {4}|\t)/
   LIST_ITEM = /\A {0,3}(?:[-*+]|\d+[.)])(?:[ \t]|\z)/
 
-  # The innermost [quote], with no other [quote] inside it.
   QUOTE = %r{\[quote(?:=["']?([^\]"']*)["']?)?\]\n?((?:(?!\[quote[=\]]).)*?)\n?\[/quote\]}mi
   POLL = %r{\[poll([^\]]*)\]\n?(.*?)\[/poll\]}mi
   DETAILS = %r{\[details(?:=["']?([^\]"']*)["']?)?\]\n?((?:(?!\[details[=\]]).)*?)\n?\[/details\]}mi
 
-  # Display math with each $$ on a line of its own, or within one line with no
-  # space just inside either $$ and no digit after the closing one. An
-  # unmatched $$ stays as it is.
   DISPLAY_MATH = /^[ \t]*\$\$[ \t]*\n(.+?)\n[ \t]*\$\$[ \t]*$/m
   INLINE_DISPLAY_MATH = /\$\$(?=\S)([^\n]*?\S)\$\$(?!\d)/
 
-  # Discourse usernames, as in its own mention rule.
   MENTION = %r{(?<![\w@./-])@(\w(?:[\w.-]*\w)?)}
 
   IMAGE = /!\[([^\]]*)\]\(([^)\s]+)((?:\s+"[^"]*")?)\)/
   LINK = /(?<!!)\[([^\]]*)\]\(([^)\s]+)\)/
 
-  # "|690x388", "|690x388, 50%", "|attachment", "|video" and "|audio".
   DISCOURSE_ALT_SUFFIX = /\|(?:\d+x\d+(?:,\s*\d+%)?|attachment|video|audio)\z/
 
   UPLOAD_REFERENCE = %r{

@@ -1,14 +1,4 @@
-# Works out what a thread list's path means, from the parts after /forum. The
-# first part is a top-level category. If the category has areas (as Bugs and
-# problems does), the next part may be one of them. In a category about
-# tracks, the next part is a track's slug, or "general" for threads about no
-# track, and the part after a track is one of its exercises. For example,
-# %w[support exercises-and-content ruby bob]. In a category about languages,
-# the next part is a locale, as in %w[support translation pt-BR].
-#
-# It returns nil for a path that names nothing, so the caller can 404. It
-# doesn't check who can see the category. A list found by an area's old slug
-# has old_slug set, so the caller can redirect to the list's current URL.
+# The caller must check that the user can see the category.
 class Forum::ResolveListPath
   include Mandate
 
@@ -53,7 +43,6 @@ class Forum::ResolveListPath
 
   def category = area || top_category
 
-  # The parts after the category: the track and the exercise.
   def track_parts = segments.drop(area ? 2 : 1)
 
   def general_list
@@ -66,10 +55,7 @@ class Forum::ResolveListPath
 
   def exercise = track.exercises.find_by(slug: track_parts.second)
 
-  # An area's slug and "general" come where a track's slug would, so a track
-  # with the same slug would have no list of its own. Forum::RESERVED_TRACK_SLUGS
-  # lists these words, and a test checks every track we know of against them.
-  # This tells us if a new track takes one.
+  # A track with an area's slug or "general" as its slug would have no list of its own.
   def report_if_track(word)
     return unless Track.exists?(slug: word)
 

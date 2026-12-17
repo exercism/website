@@ -1,5 +1,3 @@
-# Edits a post's content and keeps the version it replaces as a revision.
-# People it mentions for the first time hear about it.
 class Forum::Post::Update
   include Mandate
 
@@ -17,8 +15,7 @@ class Forum::Post::Update
   end
 
   private
-  # The lock reloads the post, so two edits that arrive together each keep
-  # the version they replace. Returns whether the content changed.
+  # The lock reloads the post, so two edits that arrive together each keep the version they replace.
   def update_content!
     post.with_lock do
       raise Forum::PostDeletedError if post.deleted?

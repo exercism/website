@@ -1,20 +1,3 @@
-# Brings across the posts people had started on Discourse and not finished,
-# from its drafts, so that their composers open with the text they left.
-#
-# - A new topic draft becomes the user's new thread draft, with its title, and
-#   the category, track and exercise its category and tags give (see
-#   MapCategory). Discourse lets someone keep several new topic drafts, and
-#   our forum keeps one, so the newest one wins. A draft for a category that
-#   isn't imported keeps its text and has no category.
-# - A reply draft becomes the user's draft for that thread. Drafts for topics
-#   that weren't imported, or were deleted, stay out.
-# - Drafts of edits and of private messages stay out, because our edits have
-#   no drafts and private messages aren't imported.
-#
-# The text is converted as posts are (see ConvertMarkdown). It can run again
-# at any time. A draft changes only if Discourse's draft is newer than ours,
-# so a draft someone carried on writing here is kept. A draft someone
-# published or deleted here comes back if the import runs again.
 class Forum::DiscourseImport::ImportDrafts
   include Mandate
 
@@ -35,8 +18,7 @@ class Forum::DiscourseImport::ImportDrafts
   end
 
   private
-  # Leaves out all but each user's newest new topic draft in the batch. A
-  # newer one in a later batch replaces it when it is saved.
+  # A newer new topic draft in a later batch still replaces this one when it is saved.
   def newest_only(rows)
     new_topics, others = rows.partition { |row| Forum::DiscourseImport::NEW_TOPIC_DRAFT_KEY.match?(row[:draft_key]) }
     newest = new_topics.group_by { |row| row[:user_id] }.values.map { |same| same.max_by { |row| row[:updated_at] } }
@@ -112,7 +94,7 @@ class Forum::DiscourseImport::ImportDrafts
 
   def log(message) = output&.puts(message)
 
-  # Discourse's composer actions. Older drafts may have none.
+  # Older Discourse drafts have no action.
   NEW_TOPIC_ACTIONS = [nil, "createTopic"].freeze
   REPLY_ACTIONS = [nil, "reply"].freeze
   SKIPPED_USER_IDS = [User::GHOST_USER_ID, User::SYSTEM_USER_ID].freeze

@@ -1,9 +1,3 @@
-# Returns { thread_id => { last_read_post_number:, unread_count:, has_newer_posts:, is_new: } }.
-#
-# A thread with posts after the user's reading opens at the first of them
-# (has_newer_posts), whether or not they watch it. Only a thread that is
-# unread for them (Forum::Thread.unread_for) shows how many posts they haven't
-# read (unread_count).
 class Forum::Thread::RetrieveStatesForUser
   include Mandate
 
@@ -36,9 +30,8 @@ class Forum::Thread::RetrieveStatesForUser
     Forum::ThreadWatch.watching.where(user_id: user.id, thread_id: readings.keys).pluck(:thread_id).to_set
   end
 
-  # Deleted posts leave gaps in the numbers, so the posts after the reading are
-  # counted. Members count the posts everyone sees, as their unread list does
-  # (Forum::Thread.newer_than_reading_sql), and moderators every post.
+  # Post numbers have gaps, so the posts are counted.
+  # This must match Forum::Thread.newer_than_reading_sql.
   memoize
   def newer_post_counts
     Forum::Post.not_deleted.listed_for(Forum.moderator?(user) ? user : nil).

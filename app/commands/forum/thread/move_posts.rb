@@ -1,20 +1,3 @@
-# Moves a moderator's chosen replies out of a thread, to the end of another
-# thread or to a new one. For a new thread, pass an unsaved Forum::Thread with
-# its title and category. The first moved post becomes its opening post, and
-# that post's author becomes its author.
-#
-# A post moves by changing its thread and number. Its id stays the same, so its
-# likes, edit history, review items and uploads go with it. A reply link between
-# a moved post and one left behind would point at a number in the wrong thread,
-# so it is dropped.
-# The moved posts keep their order, after the destination's last post. The
-# posts left behind keep their numbers, so the source has gaps where the moved
-# posts were, as it does where posts were deleted.
-#
-# Both threads are locked only while the posts move. Their counts are worked
-# out afterwards, each under its own short lock, and their last posters in a job.
-# If the source's opening post was deleted and the last reply from someone else
-# moves out, the source is deleted, as Forum::Post::Delete does.
 class Forum::Thread::MovePosts
   include Mandate
 
@@ -30,6 +13,7 @@ class Forum::Thread::MovePosts
       drop_reply_links!
       clear_answer!
     end
+    # These run after the transaction, so the threads are locked only while the posts move.
     update_counts!
     update_visibility!
     delete_emptied_from_thread!
@@ -37,9 +21,7 @@ class Forum::Thread::MovePosts
   end
 
   private
-  # Locking in id order means two moves between the same threads wait for each
-  # other, and never deadlock. A new thread doesn't exist yet, so nobody else
-  # can be holding it.
+  # Locking in id order stops two moves between the same threads deadlocking.
   def lock_threads! = [from_thread, to_thread].select(&:persisted?).sort_by(&:id).each(&:lock!)
 
   def check_threads!
@@ -64,10 +46,6 @@ class Forum::Thread::MovePosts
     )
   end
 
-  # The numbers after the destination's last post number are free, so each post
-  # can take its new number straight away. The source keeps its last post
-  # number, so the moved posts' old numbers are never given out again. The
-  # destination has new helpers to judge, so its reputation is worked out again.
   def move_posts!
     start = to_thread.last_post_number
     posts.each.with_index(start + 1) do |post, number|
@@ -90,8 +68,8 @@ class Forum::Thread::MovePosts
 
   def update_counts! = [from_thread, to_thread].each { |changed| Forum::Thread::UpdateCounts.(changed) }
 
-  # Every moved post is shown to others, so a new thread's opening post and
-  # author aren't held, and a moved reply by someone else lists the thread.
+  # Every moved post is shown to others, so a new thread, or a moved reply by
+  # someone other than the author, lists the thread.
   def update_visibility!
     Forum::Thread::UpdateVisibility.(from_thread)
     return Forum::Thread::UpdateVisibility.(to_thread, visibility: true) if listed_by_moved_posts?

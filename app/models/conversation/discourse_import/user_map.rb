@@ -1,7 +1,3 @@
-# Finds the Exercism user for each Discourse user, as the forum's import does
-# (see Forum::DiscourseImport::UserMap), except that a Discourse user with no
-# Exercism account, or whose account has been deleted, has none (nil), so the
-# import can leave out their conversations.
 class Conversation::DiscourseImport::UserMap < Forum::DiscourseImport::UserMap
   def [](discourse_user_id)
     return nil if discourse_user_id.nil?

@@ -1,17 +1,3 @@
-# Brings across Discourse's topic_users: how far each person has read each
-# topic, and the topics they watched or muted. Without the readings, the
-# Unread list would start empty for everyone, and the New list would hold
-# every recent thread, including the ones people have already read.
-#
-# It reads the table in large batches and writes each batch with two
-# statements, after the topics are imported. Rows for topics that weren't
-# imported, and for people who became the ghost or system user, are left out.
-#
-# It can run again at any time. A reading only moves forwards, as with
-# Forum::Thread::UpdateReading, so a reading made on our forum is never moved
-# back. A watch or mute changes only if Discourse's choice is newer than the
-# one we have. It doesn't touch views_count, which the import takes from
-# Discourse's topic views.
 class Forum::DiscourseImport::ImportTopicUsers
   include Mandate
 
@@ -42,14 +28,7 @@ class Forum::DiscourseImport::ImportTopicUsers
     stats[:watches_imported] += import_watches(rows)
   end
 
-  # Discourse numbers the small actions it shows between posts ("closed this
-  # topic") and deleted posts too, so a reading can be past the last post we
-  # imported. A reading is cut back to the thread's last_post_number, which
-  # keeps Discourse's highest number. That keeps a reading that was at the end
-  # of the topic on Discourse at the end here, which is what moderators'
-  # unread checks compare with, and the next post written here takes the
-  # number after it, so it shows as unread. Members compare with
-  # last_visible_post_number, so a reading past it still counts as read.
+  # Discourse numbers small actions and deleted posts too, so a reading can be past our last post.
   def import_readings(rows)
     rows = rows.select { |row| row[:last_read_post_number].to_i.positive? }.
       group_by { |row| row.values_at(:user_id, :topic_id) }.
@@ -90,9 +69,6 @@ class Forum::DiscourseImport::ImportTopicUsers
     changed
   end
 
-  # Runs one of the statements above with the rows as five arrays, and
-  # returns how many rows it inserted or changed. If Discourse has no time
-  # for a row, it uses the current time.
   def execute(sql, rows, value, created_at, updated_at)
     now = Time.current
     columns = [
@@ -106,8 +82,6 @@ class Forum::DiscourseImport::ImportTopicUsers
     connection.exec_update(sql, "Discourse import", columns.map { |values| array_bind(values) })
   end
 
-  # The five arrays as a table: user id, thread id, the value, created_at
-  # and updated_at.
   def rows_sql(value_type) = "unnest($1::bigint[], $2::bigint[], $3::#{value_type}[], $4::timestamp[], $5::timestamp[])"
 
   def array_bind(values)

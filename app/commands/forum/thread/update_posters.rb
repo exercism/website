@@ -1,15 +1,3 @@
-# Works out the people in the list's People column, and the thread's last post
-# again (Forum::Thread::UpdateLastPost). Creating a post, deleting one, a
-# moderator deciding on one and its author going into or out of purgatory or
-# being disabled defer this (Forum::Thread#update_posters_later), so the People
-# column lags behind by the job's delay. Creating a post and
-# Forum::Thread::UpdateCounts set the last post straight away.
-#
-# The participants are up to five user ids, as on Discourse: the thread's
-# starter first, then the people who posted most, with the last poster last.
-# Every reader sees the same column, so it names only the authors of posts that
-# everyone sees as normal (Forum::Post.shown_to_others). A reply waiting for Jev
-# would otherwise tell readers that someone posted something being checked.
 class Forum::Thread::UpdatePosters
   include Mandate
 
@@ -26,6 +14,7 @@ class Forum::Thread::UpdatePosters
   end
 
   private
+  # Every reader sees the same column, so it must not reveal a reply waiting for Jev.
   memoize
   def posts_shown_to_others = thread.posts.shown_to_others
 
@@ -36,7 +25,6 @@ class Forum::Thread::UpdatePosters
     [starter, *frequent_poster_ids.excluding(starter, last).first(room), last].compact.uniq
   end
 
-  # Ties go to whoever posted first.
   def frequent_poster_ids
     posts_shown_to_others.reorder(nil).group(:user_id).
       order(Arel.sql("COUNT(*) DESC, MIN(forum_posts.number) ASC")).

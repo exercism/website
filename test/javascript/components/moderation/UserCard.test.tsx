@@ -93,6 +93,13 @@ beforeEach(() => {
   mockRun.mockClear()
 })
 
+test('a user without a public profile is bold text, with no link', () => {
+  render(<UserCard user={{ ...bob, links: { ...bob.links, profile: null } }} />)
+
+  expect(screen.getByText('bob').tagName).toBe('STRONG')
+  expect(screen.queryByRole('link', { name: 'bob' })).not.toBeInTheDocument()
+})
+
 test('describes a user in purgatory and why they are there', () => {
   render(<UserCard user={bob} />)
 

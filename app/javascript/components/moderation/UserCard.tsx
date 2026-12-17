@@ -26,9 +26,13 @@ export function UserCard({ user }: { user: UserToCheck }): JSX.Element {
       <header>
         <UserAvatar handle={handle} />
         <div className="who">
-          <a href={links.profile} className="handle">
-            {handle}
-          </a>
+          {links.profile ? (
+            <a href={links.profile} className="handle">
+              {handle}
+            </a>
+          ) : (
+            <strong className="handle">{handle}</strong>
+          )}
           {user.name ? <span className="meta">{user.name}</span> : null}
         </div>
         <span

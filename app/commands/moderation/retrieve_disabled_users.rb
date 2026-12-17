@@ -29,5 +29,7 @@ class Moderation::RetrieveDisabledUsers
     end
   end
 
-  def disabled_users = User.where(moderation_status: :disabled).select("users.*", "#{LATEST_ACTION_SQL} AS latest_action_at")
+  def disabled_users
+    User.where(moderation_status: :disabled).includes(:profile).select("users.*", "#{LATEST_ACTION_SQL} AS latest_action_at")
+  end
 end

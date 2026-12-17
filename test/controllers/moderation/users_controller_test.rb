@@ -33,7 +33,7 @@ class Moderation::UsersControllerTest < ActionDispatch::IntegrationTest
 
   test "lists disabled users with a link to enable each" do
     sign_in!(create(:user, roles: [:moderator]))
-    create :user, handle: "disabled-one", name: "Disabled One", moderation_status: :disabled
+    create :user_profile, user: create(:user, handle: "disabled-one", name: "Disabled One", moderation_status: :disabled)
     create :user, handle: "approved-one", moderation_status: :approved
     create :user, handle: "purgatory-one", moderation_status: :purgatory
     create :user, handle: "active-one"

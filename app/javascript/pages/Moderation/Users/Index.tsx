@@ -286,7 +286,11 @@ function DisabledUsersTable({
           {users.map((user) => (
             <tr key={user.handle}>
               <td>
-                <a href={user.links.profile}>{user.handle}</a>
+                {user.links.profile ? (
+                  <a href={user.links.profile}>{user.handle}</a>
+                ) : (
+                  <strong>{user.handle}</strong>
+                )}
               </td>
               <td>{user.name}</td>
               <td>

@@ -2,9 +2,12 @@ import React, {
   useEffect,
   useLayoutEffect,
   useMemo,
+  useState,
   type KeyboardEvent,
   type MouseEvent,
 } from 'react'
+import { ActionTip } from '../common/ActionTip'
+import { useAppTranslation } from '@/i18n/useAppTranslation'
 import { useHighlighting } from '@/hooks/use-syntax-highlighting'
 import {
   addCodeHeads,
@@ -28,6 +31,7 @@ import {
   addSpoilerSummaries,
   handleSpoilerClick,
   handleSpoilerKey,
+  hiddenSpoilerAt,
   labelSpoilers,
 } from '@/utils/forum/spoilers'
 import styles from './MarkdownContent.module.css'
@@ -81,12 +85,17 @@ export function MarkdownContent({ html, answerNumber }: MarkdownContentProps) {
     [html]
   )
 
+  // The hidden spoiler under the pointer, which the site's tooltip points at.
+  const { t } = useAppTranslation('utils/forum/spoilers.ts')
+  const [hoveredSpoiler, setHoveredSpoiler] = useState<HTMLElement | null>(null)
+
   const handleClick = (event: MouseEvent) => {
     // The first click on a spoiler only reveals it, so a link or a quote
     // inside it isn't followed by accident.
     if (handleSpoilerClick(event.target)) {
       event.preventDefault()
       event.stopPropagation()
+      setHoveredSpoiler(null)
       return
     }
     handleCodeCopyClick(event.target, styles as CodeBlockClasses)
@@ -101,12 +110,26 @@ export function MarkdownContent({ html, answerNumber }: MarkdownContentProps) {
   return (
     // The keyboard uses the buttons in the quotes and code blocks, and the
     // spoilers, which are buttons until they are revealed.
-    <div
-      ref={ref}
-      className={`c-textual-content --base ${styles.content}`}
-      onClick={handleClick}
-      onKeyDown={handleKeyDown}
-      dangerouslySetInnerHTML={{ __html: content }}
-    />
+    <>
+      <div
+        ref={ref}
+        className={`c-textual-content --base ${styles.content}`}
+        onClick={handleClick}
+        onKeyDown={handleKeyDown}
+        onMouseOver={(event) =>
+          setHoveredSpoiler(hiddenSpoilerAt(event.target))
+        }
+        onMouseLeave={() => setHoveredSpoiler(null)}
+        dangerouslySetInnerHTML={{ __html: content }}
+      />
+      {hoveredSpoiler ? (
+        <ActionTip
+          label={t('clickToReveal')}
+          reference={hoveredSpoiler}
+          open
+          followCursor
+        />
+      ) : null}
+    </>
   )
 }

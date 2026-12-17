@@ -11,6 +11,19 @@ const FOOTNOTE_HTML =
   '</li>\n</ol>\n</section>'
 
 describe('MarkdownContent', () => {
+  it("shows the site's tooltip on a hidden spoiler, until it is revealed", async () => {
+    render(
+      <MarkdownContent html='<p><span class="spoiler" role="button" tabindex="0">42</span></p>' />
+    )
+    const spoiler = screen.getByRole('button', { name: 'Reveal spoiler' })
+
+    fireEvent.mouseOver(spoiler)
+    expect(await screen.findByText('Click to reveal')).toBeInTheDocument()
+
+    fireEvent.click(spoiler)
+    expect(screen.queryByText('Click to reveal')).toBeNull()
+  })
+
   it('links each footnote to its note and back, and handles the click itself so the browser makes no jump', () => {
     render(<MarkdownContent html={FOOTNOTE_HTML} />)
 

@@ -309,6 +309,15 @@ class UserTrackTest < ActiveSupport::TestCase
     assert_equal concept.slug, ut.send(:summary).concept(concept.slug).slug
   end
 
+  test "responds to the summary's methods without building the summary" do
+    ut = create :user_track
+    UserTrack::Summary.expects(:new).never
+
+    assert_respond_to ut, :exercise_unlocked?
+    refute_respond_to ut, :not_a_summary_method
+    assert_respond_to UserTrack.allocate, :exercise_unlocked?
+  end
+
   test "summary is memoized" do
     ut = create :user_track
     UserTrack::Summary.expects(:new).returns(mock).once

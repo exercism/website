@@ -23,6 +23,7 @@ class User::DestroyAccount
     ModerationAction.where(actor: user).update_all(actor_id: User::GHOST_USER_ID)
     Exercise::Representation.where(feedback_author: user).update_all(feedback_author_id: User::GHOST_USER_ID)
     Exercise::Representation.where(feedback_editor: user).update_all(feedback_editor_id: User::GHOST_USER_ID)
+    Exercise::Representation.where(draft_feedback_author: user).update_all(draft_feedback_author_id: User::GHOST_USER_ID)
     CommunityVideo.where(submitted_by: user).update_all(submitted_by_id: User::GHOST_USER_ID)
     BlogPost.where(author: user).update_all(author_id: User::GHOST_USER_ID)
     CommunityStory.where(interviewer: user).update_all(interviewer_id: User::GHOST_USER_ID)

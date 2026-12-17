@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.2].define(version: 2026_12_15_222410) do
+ActiveRecord::Schema[7.2].define(version: 2026_12_17_184444) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "citext"
   enable_extension "plpgsql"
@@ -521,7 +521,9 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_15_222410) do
     t.bigint "prestigious_solution_id"
     t.integer "prestigious_solution_num_loc"
     t.integer "prestigious_solution_author_track_reputation"
+    t.bigint "draft_feedback_author_id"
     t.index ["ast_digest"], name: "index_exercise_representations_on_ast_digest"
+    t.index ["draft_feedback_author_id"], name: "index_exercise_representations_draft_feedback_author", where: "(draft_feedback_author_id IS NOT NULL)"
     t.index ["exercise_id", "ast_digest", "representer_version", "exercise_version"], name: "exercise_representations_guard", unique: true
     t.index ["exercise_id", "num_published_solutions", "id"], name: "index_exercise_representations_published_popular", order: { num_published_solutions: :desc }, where: "(num_published_solutions > 0)"
     t.index ["exercise_id", "prestigious_solution_author_track_reputation", "id"], name: "index_exercise_representations_published_reputation", order: { prestigious_solution_author_track_reputation: "DESC NULLS LAST" }, where: "(num_published_solutions > 0)"
@@ -2169,6 +2171,7 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_15_222410) do
   add_foreign_key "exercise_representations", "exercises"
   add_foreign_key "exercise_representations", "submissions", column: "source_submission_id"
   add_foreign_key "exercise_representations", "tracks"
+  add_foreign_key "exercise_representations", "users", column: "draft_feedback_author_id"
   add_foreign_key "exercise_representations", "users", column: "feedback_author_id"
   add_foreign_key "exercise_representations", "users", column: "feedback_editor_id"
   add_foreign_key "exercise_tags", "exercises"

@@ -157,6 +157,8 @@ class Exercise::Representation::CreateOrUpdateTest < ActiveSupport::TestCase
     # Assert that the feedback has been copied from the newer reprsentation as a draft
     assert_nil new_representation.feedback_markdown
     assert_equal old_representation.feedback_markdown, new_representation.draft_feedback_markdown
+    assert_equal old_representation.feedback_author, new_representation.draft_feedback_author
+    assert_nil new_representation.feedback_author
   end
 
   test "feedback is saved as draft if exercise version has changed" do
@@ -175,6 +177,8 @@ class Exercise::Representation::CreateOrUpdateTest < ActiveSupport::TestCase
     # Assert that the feedback has been copied from the newer reprsentation as a draft
     assert_nil new_representation.feedback_markdown
     assert_equal old_representation.feedback_markdown, new_representation.draft_feedback_markdown
+    assert_equal old_representation.feedback_author, new_representation.draft_feedback_author
+    assert_nil new_representation.feedback_author
   end
 
   test "feedback is not copied for different submission" do

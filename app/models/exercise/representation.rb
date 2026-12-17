@@ -8,6 +8,7 @@ class Exercise::Representation < ApplicationRecord
   belongs_to :source_submission, class_name: "Submission"
   belongs_to :feedback_author, optional: true, class_name: "User"
   belongs_to :feedback_editor, optional: true, class_name: "User"
+  belongs_to :draft_feedback_author, optional: true, class_name: "User"
   belongs_to :track, optional: true
   has_one :solution, through: :source_submission
 

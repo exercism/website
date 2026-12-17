@@ -1,0 +1,27 @@
+/* The site's toasts, in the forum's style (ForumLayout.module.css): a white
+   card with a thin border and a soft purple shadow, and a green or red icon.
+   Pass TOAST_OPTIONS from utils/toast-options.ts to a Toaster to use it. They
+   repeat the class to win over react-hot-toast's own styles. */
+.c-site-toast.c-site-toast.c-site-toast {
+    gap: 4px;
+    max-width: min(520px, calc(100vw - 32px));
+    padding: 10px 14px;
+    border: 1px solid var(--borderColor7);
+    border-radius: 12px;
+    background: var(--backgroundColorA);
+    box-shadow: 0 12px 32px rgba(79, 72, 160, 0.18);
+    font-size: 15px;
+    font-weight: 500;
+    line-height: 1.4;
+    color: var(--textColor1);
+    align-items: center;
+    text-align: center;
+
+    /* The message, centred in the bar beside its icon. */
+    [role="status"] {
+        justify-content: center;
+        align-items: center;
+        margin: 0 6px;
+        text-align: center;
+    }
+}

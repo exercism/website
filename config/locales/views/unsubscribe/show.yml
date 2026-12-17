@@ -5,9 +5,11 @@ en:
       single_email_unsubscribe:
         heading: Unsubscribe from this email
         button: Unsubscribe from email
+        done: Unsubscribed
       all_emails_unsubscribe:
         heading: Unsubscribe from all emails
         button: Unsubscribe from all emails
+        done: Unsubscribed from all
       manage_notifications:
         heading_signed_in: Manage all your notifications
         heading_signed_out: Manage all your notifications

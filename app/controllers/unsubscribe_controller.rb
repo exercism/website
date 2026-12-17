@@ -18,7 +18,9 @@ class UnsubscribeController < ApplicationController
 
   def all
     User::UnsubscribeFromAllEmails.(@communication_preferences.user)
-    redirect_to({ action: :show, token: @token }, notice: "You have been unsubscribed from all emails successfully")
+    # The email the page was opened for still shows, as unsubscribed.
+    redirect_to({ action: :show, token: @token, key: @email_key.presence }.compact,
+      notice: "You have been unsubscribed from all emails successfully")
   end
 
   private

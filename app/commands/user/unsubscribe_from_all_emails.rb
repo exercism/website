@@ -29,7 +29,9 @@ class User::UnsubscribeFromAllEmails
       email_about_events: false,
       receive_onboarding_emails: false,
       email_about_insiders: false,
-      email_on_conversation_message_notification: false
+      email_on_conversation_message_notification: false,
+      # Every other email, such as the forum's, so a new one isn't missed.
+      **User::CommunicationPreferences.keys.index_with(false)
     )
   end
 end

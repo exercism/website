@@ -32,6 +32,7 @@
 @import "../components/community-solution";
 @import "../components/toggle-button";
 @import "../components/toggle-switch";
+@import "../components/site-toast";
 @import "../components/header-with-bg";
 @import "../components/badge";
 @import "../components/bg-img";

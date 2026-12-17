@@ -5,34 +5,53 @@
     %article
       %h1= t('.title')
 
-      .flex-col.items-start.mb-16
-        = flash_messages
+      -# Signed in, the preferences form below shows the message as a toast.
+      - unless user_signed_in?
+        .flex-col.items-start.mb-16
+          = flash_messages
+
+      -#
+        The text is on the left and the button on the right, or the button is
+        under the text on a phone. Once an email is off, its button says so
+        and can't be clicked.
+      - keys = User::CommunicationPreferences.keys.map(&:to_s)
+      - email_off = keys.include?(@email_key.to_s) && !@communication_preferences.public_send(@email_key)
+      - all_off = keys.none? { |key| @communication_preferences.public_send(key) }
 
       - if @email_key.present?
         %section
-          %h2= t('.single_email_unsubscribe.heading')
-          %p.text-p-large.mb-12
-            = I18n.t("communication_preferences.#{@email_key}")
+          %div{ class: "flex flex-col gap-16 md:flex-row md:items-center md:justify-between md:gap-24" }
+            %div
+              %h2{ class: "!mb-8" }= t('.single_email_unsubscribe.heading')
+              %p.text-p-large
+                = I18n.t("communication_preferences.#{@email_key}")
 
-          .flex.items-center
-            = form_with url: unsubscribe_path, method: :patch do
+            = form_with url: unsubscribe_path, method: :patch, class: "flex-shrink-0" do
               = hidden_field_tag :token, @token
               = hidden_field_tag :key, @email_key
               = hidden_field_tag "communication_preferences[#{@email_key}]", false
-              = button_tag t('.single_email_unsubscribe.button'), class: 'btn-m btn-primary'
+              - if email_off
+                = button_tag t('.single_email_unsubscribe.done'), type: 'button', disabled: true, class: 'btn-m btn-default unsubscribed'
+              - else
+                = button_tag t('.single_email_unsubscribe.button'), class: 'btn-m btn-primary md:min-w-[272px]'
 
       %section
-        %h2= t('.all_emails_unsubscribe.heading')
+        %div{ class: "flex flex-col gap-16 md:flex-row md:items-center md:justify-between md:gap-24" }
+          %h2{ class: "!mb-0" }= t('.all_emails_unsubscribe.heading')
 
-        .flex.items-center
-          = form_with url: all_unsubscribe_path, method: :patch do
+          = form_with url: all_unsubscribe_path, method: :patch, class: "flex-shrink-0" do
             = hidden_field_tag :token, @token
-            = button_tag t('.all_emails_unsubscribe.button'), class: 'btn-m btn-default'
+            -# So the page still shows the email it was opened for afterwards.
+            = hidden_field_tag :key, @email_key if @email_key.present?
+            - if all_off
+              = button_tag t('.all_emails_unsubscribe.done'), type: 'button', disabled: true, class: 'btn-m btn-default unsubscribed'
+            - else
+              = button_tag t('.all_emails_unsubscribe.button'), class: 'btn-m btn-default md:min-w-[272px]'
 
       - if user_signed_in?
         %section
           %h2= t('.manage_notifications.heading_signed_in')
-          = render ReactComponents::Settings::CommunicationPreferencesForm.new
+          = render ReactComponents::Settings::CommunicationPreferencesForm.new(notice:, alert:)
 
       - else
         %section.flex.flex-col.items-start

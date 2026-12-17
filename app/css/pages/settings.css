@@ -6,7 +6,9 @@
     & .lg-container {
         @apply flex flex-col lg:flex-row lg:items-start;
         @apply pt-24 lg:pt-32;
-        @apply mb-80;
+        /* On a phone, the last card's own margin is enough space above the
+           footer (see the footer's margin at the end of this file). */
+        @apply mb-0 md:mb-80;
     }
     & nav.settings-nav {
         @apply shadow-lg rounded-8;
@@ -497,4 +499,22 @@
             }
         }
     }
+}
+
+@media (max-width: 767px) {
+    body:has(.page-settings) #site-footer {
+        margin-top: 32px;
+    }
+}
+
+/* An unsubscribe button once its email is off: a quiet, unclickable
+   "Unsubscribed" in slate. */
+#page-settings-unsubscribe button.unsubscribed:disabled {
+    @apply cursor-default;
+    @apply border-borderColor6 text-textColor6;
+    /* Over the site's fade for disabled buttons, which would make it hard to
+       read. */
+    opacity: 1 !important;
+    filter: none !important;
+    box-shadow: none;
 }

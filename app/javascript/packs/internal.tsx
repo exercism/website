@@ -532,6 +532,8 @@ initReact({
           data.preferences
         )}
         links={data.links}
+        notice={data.notice}
+        alert={data.alert}
       />
     </Suspense>
   ),

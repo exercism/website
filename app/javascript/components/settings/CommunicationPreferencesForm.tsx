@@ -1,6 +1,6 @@
 // i18n-key-prefix:
 // i18n-namespace: components/settings/CommunicationPreferencesForm.tsx
-import React, { useState, useCallback } from 'react'
+import React, { useState, useCallback, useEffect } from 'react'
 import toast, { Toaster } from 'react-hot-toast'
 import { ToggleSwitch } from '@/components/common/ToggleSwitch'
 import {
@@ -9,6 +9,7 @@ import {
 } from '@/components/types'
 import { sendRequest } from '@/utils/send-request'
 import { useAppTranslation } from '@/i18n/useAppTranslation'
+import { TOAST_OPTIONS } from '@/utils/toast-options'
 
 type Links = {
   update: string
@@ -19,15 +20,26 @@ type Group = keyof CommunicationPreferences
 export default function CommunicationPreferencesForm({
   defaultPreferences,
   links,
+  notice,
+  alert,
 }: {
   defaultPreferences: CommunicationPreferences
   links: Links
+  // A message from the page, such as the unsubscribe page's, shown as a toast.
+  notice?: string | null
+  alert?: string | null
 }): JSX.Element {
   const { t } = useAppTranslation(
     'components/settings/CommunicationPreferencesForm.tsx'
   )
   const [preferences, setPreferences] = useState(defaultPreferences)
   const [savingKeys, setSavingKeys] = useState<readonly string[]>([])
+
+  // A fixed id, so the message shows once even if this runs twice.
+  useEffect(() => {
+    if (notice) toast.success(notice, { id: 'page-notice' })
+    if (alert) toast.error(alert, { id: 'page-alert' })
+  }, [notice, alert])
 
   const groups: { id: Group; title: string }[] = [
     { id: 'mentor', title: t('mentor.title') },
@@ -87,7 +99,7 @@ export default function CommunicationPreferencesForm({
           ))}
         </div>
       ))}
-      <Toaster position="bottom-right" />
+      <Toaster position="bottom-center" toastOptions={TOAST_OPTIONS} />
     </div>
   )
 }

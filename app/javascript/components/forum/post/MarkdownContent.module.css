@@ -680,6 +680,11 @@
         display: none;
     }
 
+    /* Until the first drawing is ready, the source keeps its space unseen. */
+    .codeBlock[data-diagram-state="pending"] > pre {
+        visibility: hidden;
+    }
+
     .diagram {
         display: flex;
         justify-content: safe center;
@@ -699,9 +704,13 @@
         animation: diagram-stale 0.15s 0.15s both;
     }
 
+    /* A box inside the card, under the source, with a soft amber outline. */
     .diagramError {
-        padding: 10px 14px 14px;
-        border-top: 1px solid var(--forum-code-border);
+        margin: 0 16px 16px;
+        padding: 12px 16px 14px;
+        border: 1px solid
+            color-mix(in srgb, var(--textColorCAlert) 25%, transparent);
+        border-radius: 10px;
         background: var(--backgroundColorCAlert);
         color: var(--textColorCAlert);
         font-size: 14px;

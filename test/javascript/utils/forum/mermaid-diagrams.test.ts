@@ -87,6 +87,16 @@ describe('drawDiagrams', () => {
     expect(block.dataset.diagramState).toBe('shown')
   })
 
+  it('keeps the source out of sight until a new diagram is drawn', async () => {
+    const root = build(mermaidBlock(uniqueSource()))
+    drawDiagrams(root, classes)
+
+    const block = root.querySelector<HTMLElement>('.block')!
+    expect(block.dataset.diagramState).toBe('pending')
+    await settle()
+    expect(block.dataset.diagramState).toBe('shown')
+  })
+
   it('uses the strict security settings, and stops diagrams changing them', async () => {
     const root = build(mermaidBlock(uniqueSource()))
     drawDiagrams(root, classes)

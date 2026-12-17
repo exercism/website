@@ -76,6 +76,9 @@ const MERMAID_THEMES: Record<
       actorLineColor: '#a99ff0',
       edgeLabelBackground: '#302b42',
       clusterBkg: '#3a3557',
+      // Mermaid's dark theme gives shapes a light grey shadow, which shows as
+      // a white glow on the forum's dark background.
+      dropShadow: 'none',
     },
   },
 }
@@ -318,12 +321,31 @@ export function drawDiagrams(
     }
     if (last[index]) {
       showDrawing(code, last[index], classes, true)
+    } else {
+      // With nothing drawn here yet, such as when the preview tab opens, the
+      // source is hidden but keeps its space until the drawing is ready, so
+      // it doesn't flash up first.
+      markPending(code, classes)
     }
-    drawDiagram(source, theme).then(show, () => undefined)
+    drawDiagram(source, theme).then(show, () => clearPending(code, classes))
   })
 
   return () => {
     cancelled = true
+  }
+}
+
+function markPending(code: HTMLElement, classes: DiagramClasses): void {
+  const block = code.closest<HTMLElement>(`.${classes.codeBlock}`)
+  if (block && !block.dataset.diagramState) {
+    block.dataset.diagramState = 'pending'
+  }
+}
+
+function clearPending(code: HTMLElement, classes: DiagramClasses): void {
+  const block = code.closest<HTMLElement>(`.${classes.codeBlock}`)
+  if (block?.dataset.diagramState === 'pending') {
+    delete block.dataset.diagramState
   }
 }
 

@@ -57,4 +57,27 @@ class AwardBadgeJobTest < ActiveJob::TestCase
       AwardBadgeJob.perform_later(user, :new_years_resolution, context: iteration)
     end
   end
+
+  test "waits for the transaction to commit" do
+    user = create :user
+
+    ActiveRecord::Base.transaction do
+      AwardBadgeJob.perform_later(user, :member)
+
+      assert_no_enqueued_jobs only: AwardBadgeJob
+    end
+
+    assert_enqueued_jobs 1, only: AwardBadgeJob
+  end
+
+  test "isn't queued if the transaction rolls back" do
+    user = create :user
+
+    ActiveRecord::Base.transaction do
+      AwardBadgeJob.perform_later(user, :member)
+      raise ActiveRecord::Rollback
+    end
+
+    assert_no_enqueued_jobs only: AwardBadgeJob
+  end
 end

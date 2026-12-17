@@ -5,7 +5,7 @@
   = render ViewComponents::Track::Header.new(@track, :about)
 
   - if @user_track.external?
-    %header.track-header.c-header-with-bg
+    %header.track-header
       .lg-container.container
         .info.md:me-64.flex.flex-col
           %h1.text-h1= t('.header.title', track_title: @track.title)
@@ -17,15 +17,15 @@
             - url = user_signed_in? ? join_track_path(@track) : User::GenerateNewSessionPath.(request, controller)
             - method = user_signed_in? ? :post : :get
             - elem = user_signed_in? ? :button_to : :link_to
-            = send(elem, url, method: method, class: "btn-primary btn-l mb-24 sm:mb-0 sm:me-24 w-100 sm:w-auto", rel: "nofollow") do
+            = send(elem, url, method: method, class: "btn-primary btn-l btn-soft mb-24 sm:mb-0 sm:me-24 w-100 sm:w-auto", rel: "nofollow") do
               = graphical_icon(:plus)
               %span= t('.header.join_track_button', track_title: @track.title)
 
             - if @track.course?
-              = link_to track_concepts_path(@track), class: "btn-secondary btn-l" do
+              = link_to track_concepts_path(@track), class: "btn-secondary btn-l btn-soft" do
                 = t('.header.explore_concepts_button')
             - else
-              = link_to track_exercises_path(@track), class: "btn-secondary btn-l" do
+              = link_to track_exercises_path(@track), class: "btn-secondary btn-l btn-soft" do
                 = t('.header.explore_exercises_button')
 
           - if @track.slug == "go"
@@ -39,7 +39,7 @@
         .graphics.hidden.md:grid
           = track_icon(@track)
 
-  %section.about-section.pb-48.md:pb-64
+  %section.about-section
     .lg-container
       .inner.flex-col.md:flex-row
         .info.mb-32.md:mb-0
@@ -69,18 +69,14 @@
           %hr.c-divider
           %p= t('.exercises_section.subtitle')
 
+          -# The cards don't show the viewer's progress: this page is cached per track.
           .exercises
             - @showcase_exercises.each do |exercise|
-              = link_to track_exercise_path(@track, exercise), class: 'exercise' do
-                = exercise_icon exercise
-                .exercise-info
-                  %h3= exercise.title
-                  %p= exercise.blurb
-                = graphical_icon :'chevron-right', css_class: "action-icon"
+              = ReactComponents::Common::ExerciseWidget.new(exercise, nil, render_track: false)
 
           = render ViewComponents::ProminentLink.new(t('.exercises_section.all_exercises_link', track_title: @track.title), track_exercises_path(@track))
 
-        = srcset_tag "screenshots/exercise-about.webp", [400, 632, 800, 1264], [[:lg, "50vw"], "0vw"], alt: "", class: 'hidden lg:block', width: 1264, height: 1180
+        = srcset_tag "screenshots/exercise-about.webp", [400, 632, 800, 1264], [[:lg, "50vw"], "0vw"], alt: "", width: 1264, height: 1180
 
   = render "tracks/about/key_features", track: @track
   = render "tracks/about/concepts", track: @track

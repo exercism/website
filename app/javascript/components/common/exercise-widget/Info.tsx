@@ -57,50 +57,58 @@ export const Info = ({
 
         {solution && solution.isOutOfDate ? <Outdated /> : null}
       </div>
+      {exercise.isRecommended && !isSkinny ? (
+        <div className="--recommended-tag">
+          {t('exerciseStatusTag.recommended')}
+        </div>
+      ) : null}
+      {renderBlurb && !isSkinny ? (
+        <div className="--blurb">{exercise.blurb}</div>
+      ) : null}
       {isSkinny ? null : (
         <div className="--data">
-          {solution ? (
-            <SolutionStatusTag status={solution.status} size="small" />
-          ) : (
-            <ExerciseStatusTag exercise={exercise} size="small" />
-          )}
-          {solution ? null : exercise.type == 'practice' ? (
+          <div className="--status">
+            {solution ? (
+              <SolutionStatusTag status={solution.status} size="small" />
+            ) : (
+              <ExerciseStatusTag exercise={exercise} size="small" />
+            )}
+
+            {solution && solution.numIterations > 0 ? (
+              <div className="--iterations-count">
+                <GraphicalIcon icon="iteration" />
+                {t('info.iterationsCount', { count: solution.numIterations })}
+              </div>
+            ) : null}
+
+            {solution && solution.mentoringStatus == 'requested' ? (
+              <Icon
+                icon="mentoring-status-requested"
+                alt={t('mentoringStatus.requested')}
+                className="--mentoring-status"
+              />
+            ) : solution && solution.mentoringStatus == 'in_progress' ? (
+              <Icon
+                icon="mentoring-status-in-progress"
+                alt={t('mentoringStatus.inProgress')}
+                className="--mentoring-status"
+              />
+            ) : solution && solution.mentoringStatus == 'finished' ? (
+              <Icon
+                icon="mentoring-status-finished"
+                alt={t('mentoringStatus.finished')}
+                className="--mentoring-status"
+              />
+            ) : null}
+          </div>
+
+          {exercise.type == 'practice' ? (
             <Difficulty difficulty={exercise.difficulty} size="small" />
           ) : (
             <ExerciseTypeTag type={exercise.type} size="small" />
           )}
-
-          {solution && solution.mentoringStatus == 'requested' ? (
-            <Icon
-              icon="mentoring-status-requested"
-              alt={t('mentoringStatus.requested')}
-              className="--mentoring-status"
-            />
-          ) : solution && solution.mentoringStatus == 'in_progress' ? (
-            <Icon
-              icon="mentoring-status-in-progress"
-              alt={t('mentoringStatus.inProgress')}
-              className="--mentoring-status"
-            />
-          ) : solution && solution.mentoringStatus == 'finished' ? (
-            <Icon
-              icon="mentoring-status-finished"
-              alt={t('mentoringStatus.finished')}
-              className="--mentoring-status"
-            />
-          ) : null}
-
-          {solution && solution.numIterations > 0 ? (
-            <div className="--iterations-count">
-              <GraphicalIcon icon="iteration" />
-              {t('info.iterationsCount', { count: solution.numIterations })}
-            </div>
-          ) : null}
         </div>
       )}
-      {renderBlurb && !isSkinny ? (
-        <div className="--blurb">{exercise.blurb}</div>
-      ) : null}
     </div>
   )
 }

@@ -6,4 +6,9 @@
 
 #page-community-solutions-index
   = render ViewComponents::Track::ExerciseHeader.new(@exercise, @solution, @user_track, :community_solutions)
+  - if @solution&.completed? && !@solution.out_of_date?
+    .lg-container
+      %section.c-completed-exercise-heading
+        .text= t('tracks.exercise_header.completed_heading.text', exercise_title: @exercise.title)
+        = render ViewComponents::ProminentLink.new(t('tracks.exercise_header.completed_heading.discover_more_link'), track_exercises_path(@track))
   = render ReactComponents::Track::ExerciseCommunitySolutionsList.new(@exercise, params)

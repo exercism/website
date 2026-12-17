@@ -1,0 +1,367 @@
+/* The Dig Deeper tab (track/DigDeeper.tsx): the introduction and community videos on
+ * the left, the deep-dive video, approaches and articles on the right.
+ * Plain CSS, using the theme variables. */
+
+.c-dig-deeper {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 40px;
+    align-items: start;
+    padding-bottom: 64px;
+
+    @media (min-width: 1024px) {
+        grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+    }
+
+    /* The introduction, or a note that there isn't one yet */
+    & .introduction {
+        margin-bottom: 32px;
+    }
+
+    & .introduction-card,
+    & .deep-dive-video {
+        padding: 20px;
+        border: 1px solid var(--borderColorCard);
+        border-radius: 14px;
+        background: var(--backgroundColorA);
+        box-shadow: var(--box-shadow-card);
+
+        @media (min-width: 1024px) {
+            padding: 24px 28px;
+        }
+    }
+
+    & .introduction-card {
+        & h2 {
+            margin-bottom: 8px;
+            font-size: 24px;
+            font-weight: 700;
+            line-height: 1.3;
+            color: var(--textColor1);
+        }
+
+        & .none {
+            margin-bottom: 14px;
+            font-size: 17px;
+            line-height: 1.5;
+            color: var(--textColor6);
+        }
+
+        & .contribute {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--textColor7);
+
+            & a {
+                display: inline-flex;
+                align-items: center;
+                font-weight: 600;
+                color: var(--colorPurpleToBrightPurple);
+            }
+
+            & .action-icon {
+                width: 13px;
+                height: 13px;
+                margin-inline-start: 2px;
+                filter: var(--purple-to-bright-purple-filter);
+            }
+        }
+    }
+
+    & .introduction-footer {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 12px 0;
+        color: var(--textColor6);
+
+        & .credits {
+            display: flex;
+            align-items: center;
+        }
+
+        & .credits-text {
+            font-weight: 600;
+            line-height: 150%;
+            color: var(--textColor1);
+        }
+
+        & .edit-link {
+            display: none;
+            align-items: center;
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--colorPurpleToBrightPurple);
+
+            @media (min-width: 400px) {
+                display: flex;
+            }
+
+            & .github-icon {
+                width: 18px;
+                height: 18px;
+                margin-inline-end: 8px;
+            }
+
+            & .action-icon {
+                width: 12px;
+                height: 12px;
+                margin-inline-start: 8px;
+                filter: var(--purple-to-bright-purple-filter);
+            }
+        }
+    }
+
+    /* Each section starts with its icon on a soft purple square, a title and a line about it */
+    & .dig-deeper-section-header {
+        display: flex;
+        align-items: flex-start;
+        gap: 14px;
+        margin-bottom: 18px;
+
+        & .icon {
+            display: grid;
+            flex-shrink: 0;
+            place-items: center;
+            width: 44px;
+            height: 44px;
+            border-radius: 12px;
+            background: var(--backgroundColorExerciseSoftPurple);
+
+            & .c-icon {
+                width: 28px;
+                height: 28px;
+            }
+        }
+
+        & h3 {
+            font-size: 20px;
+            font-weight: 700;
+            line-height: 1.3;
+            color: var(--textColor1);
+        }
+
+        & .description {
+            margin-top: 2px;
+            font-size: 14px;
+            line-height: 1.5;
+            color: var(--textColor6);
+        }
+    }
+
+    /* Community videos, as clickable cards */
+    & .video-card {
+        display: flex;
+        align-items: center;
+        gap: 18px;
+        width: 100%;
+        margin-bottom: 12px;
+        padding: 14px 18px 14px 14px;
+        border: 1px solid var(--borderColorCard);
+        border-radius: 14px;
+        background: var(--backgroundColorA);
+        box-shadow: var(--box-shadow-card);
+        text-align: start;
+        transition: border-color 0.15s, box-shadow 0.15s;
+
+        &:hover,
+        &:focus-visible {
+            border-color: var(--borderColorCardHover);
+            box-shadow: var(--box-shadow-card-hover);
+            outline: none;
+
+            & .expand-icon {
+                opacity: 1;
+            }
+        }
+
+        & .thumbnail {
+            flex-shrink: 0;
+            width: 120px;
+            aspect-ratio: 16 / 9;
+            border-radius: 10px;
+            object-fit: cover;
+
+            @media (min-width: 1024px) {
+                width: 168px;
+            }
+        }
+
+        & .info {
+            flex-grow: 1;
+            min-width: 0;
+        }
+
+        & h5 {
+            margin-bottom: 8px;
+            font-size: 16px;
+            font-weight: 700;
+            line-height: 1.35;
+            color: var(--textColor1);
+        }
+
+        & .author {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--textColor7);
+
+            & .avatar {
+                width: 24px;
+                height: 24px;
+            }
+        }
+
+        & .expand-icon {
+            flex-shrink: 0;
+            width: 24px;
+            height: 24px;
+            filter: var(--textColor6-filter);
+            opacity: 0.75;
+        }
+    }
+
+    & .community-videos-footer {
+        font-size: 14px;
+        color: var(--textColor6);
+
+        & button {
+            font-weight: 600;
+            color: var(--colorPurpleToBrightPurple);
+        }
+    }
+
+    /* "There are no Community Videos for Lasagna." in a dashed box */
+    & .dig-deeper-no-content {
+        display: flex;
+        flex-direction: column;
+        width: 100%;
+        padding: 14px 16px;
+        border: 1px dashed var(--borderColorCard);
+        border-radius: 10px;
+        background: var(--backgroundColorA);
+        font-size: 14px;
+        color: var(--textColor6);
+
+        & .title {
+            margin-bottom: 4px;
+            font-weight: 600;
+            color: var(--textColor5);
+        }
+
+        & .body {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+
+            & button {
+                font-weight: 600;
+                color: var(--colorPurpleToBrightPurple);
+            }
+        }
+    }
+
+    & .deep-dive-video {
+        margin-bottom: 32px;
+
+        & h3 {
+            margin-bottom: 8px;
+            font-size: 20px;
+            font-weight: 700;
+            line-height: 1.3;
+            color: var(--textColor1);
+        }
+
+        & p {
+            margin-bottom: 16px;
+            font-size: 15px;
+            line-height: 1.55;
+            color: var(--textColor5);
+        }
+
+        & .player {
+            width: 100%;
+        }
+    }
+
+    & .dig-deeper-section {
+        margin-bottom: 32px;
+
+        & .snippets {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr);
+            gap: 0 16px;
+
+            @media (min-width: 768px) {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+
+            @media (min-width: 1024px) {
+                grid-template-columns: minmax(0, 1fr);
+            }
+        }
+    }
+
+    /* Approach and article cards, with a code snippet on top */
+    & .dig-deeper-snippet {
+        display: block;
+        margin-bottom: 16px;
+        padding: 16px 20px;
+        border: 1px solid var(--borderColorCard);
+        border-radius: 14px;
+        background: var(--backgroundColorA);
+        box-shadow: var(--box-shadow-card);
+        transition: border-color 0.15s, box-shadow 0.15s;
+
+        &:hover {
+            border-color: var(--borderColorCardHover);
+            box-shadow: var(--box-shadow-card-hover);
+        }
+
+        & pre {
+            margin-bottom: 16px;
+            padding: 16px;
+            border: 1px solid var(--borderColor7);
+            border-radius: 10px;
+            background: var(--backgroundColorB);
+
+            /* Eight lines of code: (14px * 1.6) * 8 */
+            & > code {
+                display: block;
+                max-height: 180px;
+                overflow: hidden;
+            }
+
+            & > .snippet-html {
+                display: block;
+                overflow: hidden;
+            }
+        }
+
+        & h5 {
+            margin-bottom: 2px;
+            font-size: 17px;
+            font-weight: 700;
+            line-height: 1.4;
+            color: var(--textColor1);
+        }
+
+        & p {
+            margin-bottom: 12px;
+            font-size: 15px;
+            line-height: 1.55;
+            color: var(--textColor6);
+        }
+
+        & .credits-text {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--textColor1);
+        }
+    }
+}

@@ -1,10 +1,15 @@
-@import "../styles";
+/* The exercise overview page (tracks/exercises/show): the progress timeline in a card on
+ * the left, the learning goals and instructions on the right. Plain CSS, using the theme variables. */
 
 body.namespace-tracks,
 body.namespace-.controller-tracks {
     .auth-buttons {
         a.btn-secondary {
-            @apply sm:flex hidden;
+            display: none;
+
+            @media (min-width: 640px) {
+                display: flex;
+            }
         }
     }
 }
@@ -16,477 +21,672 @@ body.namespace-tracks.controller-exercises.action-show {
 }
 
 #page-exercise-show {
-    & section.completed-info {
-        @apply bg-backgroundColorA py-24 px-32 shadow-lg rounded-8 mb-20;
+    padding-bottom: 72px;
 
-        & h3 {
-            @apply text-20 font-semibold leading-140;
+    /* Two columns from 1024px: the progress card takes 40% */
+    & .columns {
+        display: flex;
+        flex-direction: column;
+        gap: 32px;
+
+        @media (min-width: 1024px) {
+            flex-direction: row;
+            align-items: flex-start;
+        }
+    }
+
+    & .progress-column {
+        flex-shrink: 0;
+
+        @media (min-width: 1024px) {
+            width: 40%;
+        }
+    }
+
+    & .main-column {
+        flex-grow: 1;
+        min-width: 0;
+    }
+
+    & .progress-card,
+    & .github-syncer-card,
+    & .deep-dive-card,
+    & section.completed-info,
+    & section.taught-concepts,
+    & section.instructions {
+        border: 1px solid var(--borderColorCard);
+        border-radius: 14px;
+        background: var(--backgroundColorA);
+        box-shadow: var(--box-shadow-card);
+    }
+
+    & .progress-card {
+        padding: 20px;
+
+        @media (min-width: 1024px) {
+            padding: 24px 28px;
+        }
+    }
+
+    & .github-syncer-card {
+        margin-top: 16px;
+    }
+
+    & .deep-dive-card {
+        margin-top: 24px;
+        padding: 20px;
+
+        @media (min-width: 1024px) {
+            padding: 24px 28px;
         }
 
-        & .progressed-concepts {
-            @apply mb-16;
-            & .c-react-wrapper-student-exercise-status-dot {
-                @apply ms-8;
+        & h3 {
+            margin-bottom: 4px;
+            font-size: 18px;
+            font-weight: 700;
+            line-height: 1.35;
+            color: var(--textColor1);
+        }
+
+        & p {
+            margin-bottom: 16px;
+            font-size: 15px;
+            line-height: 1.55;
+            color: var(--textColor5);
+        }
+    }
+
+    & .docs-link {
+        margin: 16px 0 0 4px;
+
+        & .c-prominent-link {
+            font-size: 15px;
+            font-weight: 600;
+        }
+    }
+
+    /* "You've completed Lasagna." as a green band across the top of the progress card */
+    & .progress-card > .c-completed-exercise-heading {
+        margin: -20px -20px 22px;
+        padding: 12px 20px;
+        border: none;
+        border-bottom: 1px solid var(--borderColorExerciseCompleted);
+        border-radius: 13px 13px 0 0;
+        font-size: 14px;
+
+        @media (min-width: 1024px) {
+            margin: -24px -28px 22px;
+            padding: 12px 28px;
+        }
+
+        &::before {
+            display: none;
+        }
+
+        & .c-prominent-link {
+            font-size: 14px;
+            color: var(--textColor5);
+
+            & .c-icon {
+                filter: var(--textColor5-filter);
             }
         }
-        & .c-prominent-link {
-            @apply mb-24;
-        }
     }
-    & .tutorial-introduction {
-        @apply shadow-lg rounded-8 bg-backgroundColorB;
-        @apply py-16 px-32 mb-24;
-        @apply text-p-large;
-        & strong {
-            @apply font-medium text-textColor2;
-        }
-    }
+
+    /* Learning goals, before and after completing the exercise */
+    & section.completed-info,
     & section.taught-concepts {
-        @apply bg-backgroundColorA py-16 px-32 shadow-lg rounded-8 mb-20;
+        margin-bottom: 24px;
+        padding: 20px;
+
+        @media (min-width: 1024px) {
+            padding: 24px 28px;
+        }
 
         & h3 {
-            @apply text-20 font-semibold leading-140;
+            margin-bottom: 4px;
+            font-size: 17px;
+            font-weight: 700;
+            line-height: 1.4;
+            color: var(--textColor1);
         }
+
+        & p {
+            margin-bottom: 12px;
+            font-size: 15px;
+            line-height: 1.55;
+            color: var(--textColor5);
+
+            & a {
+                font-weight: 600;
+                color: var(--colorPurpleToBrightPurple);
+            }
+
+            & strong {
+                font-weight: 600;
+                color: var(--textColor1);
+            }
+        }
+    }
+
+    & section.completed-info {
+        & .unlocks {
+            & p {
+                margin: 16px 0 8px;
+                font-size: 14px;
+                font-weight: 600;
+                color: var(--textColor1);
+            }
+
+            & .unlocked {
+                display: flex;
+                flex-wrap: wrap;
+                gap: 8px;
+            }
+        }
+    }
+
+    & section.taught-concepts {
         & .concepts {
-            @apply flex flex-wrap;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
 
             & .concept {
-                @apply flex items-center border-1 border-unnamed15;
-                @apply py-8 px-16 me-8 bg-backgroundColorA rounded-8 shadow-base;
-                @apply text-14 font-semibold;
-                & .c-concept-icon {
-                    @apply me-8;
-                }
-            }
-        }
-        & .c-prominent-link {
-            @apply mb-24;
-        }
-        & .explanation {
-            @apply bg-unnamed15 py-12 px-24 rounded-8;
-            @apply text-16 leading-paragraph font-medium;
+                display: inline-flex;
+                align-items: center;
+                gap: 8px;
+                padding: 6px 12px 6px 6px;
+                border: 1px solid var(--borderColorCard);
+                border-radius: 10px;
+                background: var(--backgroundColorA);
+                font-size: 14px;
+                font-weight: 600;
+                color: var(--textColor1);
+                transition: border-color 0.15s;
 
-            & a {
-                @apply text-prominentLinkColor;
-            }
-        }
-    }
-
-    & section.latest-iteration {
-        @apply bg-backgroundColorA shadow-lg rounded-8 mb-32;
-        @apply py-24 px-32;
-
-        & header {
-            @apply flex mb-20;
-
-            & .info {
-                @apply flex-grow;
-
-                & h2 {
-                    @apply text-h3 mb-6;
-                }
-                & p {
-                    @apply text-16 leading-160;
-                    & .essential {
-                        @apply text-red font-semibold;
-                    }
-                    & .actionable {
-                        @apply text-textColor3 font-semibold;
-                    }
-                    & .non-actionable {
-                        @apply text-textColor6 font-semibold;
-                    }
-                    & strong {
-                        @apply font-semibold;
-                    }
-                    & a {
-                        @apply inline-flex items-center;
-                        @apply font-medium text-prominentLinkColor;
-                        & .c-icon {
-                            @apply filter-prominentLinkColor;
-                            height: 12px;
-                            width: 12px;
-                            @apply ms-8;
-                            @apply filter-textColor6;
-                        }
-                    }
-                }
-            }
-            & > .c-icon.spinner {
-                @apply ms-24 filter-textColor6;
-                height: 24px;
-                width: 24px;
-                @apply filter-textColor6;
-                animation: spin 3s linear infinite;
-            }
-            & .status {
-                @apply mt-16 me-16 rounded-circle;
-                @apply flex-shrink-0;
-                height: 8px;
-                width: 8px;
-                overflow: hidden;
-
-                &.passed {
-                    @apply text-darkGreen bg-darkGreen;
-                }
-                &.failed {
-                    @apply text-red bg-red;
-                }
-            }
-        }
-
-        & a.iteration {
-            @apply rounded-8 shadow-sm border-1 border-borderColor5;
-            @apply py-8 px-24 mb-16;
-            @apply flex items-center;
-
-            & .action-icon {
-                height: 16px;
-                width: 16px;
-                @apply ms-64;
-                @apply filter-textColor6;
-            }
-        }
-
-        & .next-steps {
-            @apply border-t-1 border-borderColor7 mt-32;
-            @apply grid grid-cols-2;
-
-            & .community-solutions,
-            & .mentoring {
-                @apply pt-24;
-                @apply flex flex-col items-center;
-                @apply text-center;
-
-                & .header-icon {
-                    width: 48px;
-                    height: 48px;
-                    @apply mb-12;
-                }
-                & h3 {
-                    @apply text-h4 mb-6;
-                }
-
-                & p {
-                    @apply text-16 leading-160 mb-20;
-                }
-            }
-            & .community-solutions {
-                @apply pe-32;
-                @apply border-e-1 border-borderColor7;
-                & p {
-                    @apply mb-20;
-                }
-            }
-
-            & .mentoring {
-                @apply ps-32;
-                & p {
-                    @apply mb-16;
-                }
-                & .c-combo-button {
-                    @apply mb-16;
-                }
-                & .learn-more {
-                    @apply flex items-center;
-                    @apply font-semibold text-prominentLinkColor text-14 leading-170;
-                    & .c-icon {
-                        height: 14px;
-                        width: 14px;
-                        @apply ms-8 filter-prominentLinkColor;
-                    }
+                &:hover {
+                    border-color: var(--borderColorCardHover);
                 }
             }
         }
     }
 
+    /* The introduction and instructions */
     & section.instructions {
-        @apply mb-32 bg-backgroundColorA rounded-8 shadow-lg;
-        & .source {
-            @apply mt-24;
-            & hr {
-                @apply mb-16;
+        margin-bottom: 20px;
+        padding: 20px;
+
+        @media (min-width: 1024px) {
+            padding: 24px 32px;
+        }
+
+        & .introduction {
+            margin-bottom: 32px;
+            padding-bottom: 8px;
+            border-bottom: 1px solid var(--borderColor7);
+        }
+
+        & .introduction-content {
+            margin-bottom: 32px;
+        }
+
+        & .tutorial-intro {
+            margin-bottom: 24px;
+
+            & p {
+                margin-bottom: 12px;
             }
+        }
+
+        &.c-textual-content {
+            & h2 {
+                font-size: 24px;
+                font-weight: 700;
+                color: var(--textColor1);
+            }
+
+            & h3 {
+                margin: 24px 0 8px;
+                font-size: 18px;
+                font-weight: 700;
+                color: var(--textColor1);
+            }
+
+            & p,
+            & li {
+                font-size: 16px;
+                line-height: 1.65;
+                color: var(--textColor5);
+            }
+
             & a {
-                @apply inline-flex items-center;
+                font-weight: 500;
+                color: var(--colorPurpleToBrightPurple);
+            }
+
+            & strong,
+            & em,
+            & a {
+                font-size: inherit;
+                line-height: inherit;
+            }
+
+            & pre {
+                margin: 16px 0 20px;
+                padding: 16px 20px;
+                border: 1px solid var(--borderColor7);
+                border-radius: 10px;
+                background: var(--backgroundColorB);
+            }
+
+            & pre,
+            & pre code {
+                font-size: 15px;
+                line-height: 1.65;
+            }
+
+            & pre code {
+                padding: 0;
+                background: none;
+            }
+
+            & :not(pre) > code {
+                padding: 1px 6px;
+                border-radius: 5px;
+                background: var(--backgroundColorExerciseSoftPurple);
+                font-size: 0.9em;
+                color: var(--textColor1);
+            }
+        }
+
+        & .source {
+            margin-top: 24px;
+
+            & hr {
+                margin-bottom: 16px;
+            }
+
+            & a {
+                display: inline-flex;
+                align-items: center;
+
                 & .c-icon {
-                    height: 12px;
                     width: 12px;
-                    @apply ms-6;
+                    height: 12px;
+                    margin-inline-start: 6px;
                 }
             }
         }
     }
+
+    /* The authors and GitHub row (c-extra-info) needs space before the next section */
     & section.extra-info {
-        @apply flex flex-row items-center mb-40;
-        a {
-            @apply xs:flex hidden items-center;
-            @apply text-15 text-textColor6 font-medium;
-            @apply ms-auto;
-
-            .c-icon {
-                filter: var(--textColor6-filter);
-            }
-
-            .github-icon {
-                height: 22px;
-                width: 22px;
-                @apply me-16;
-            }
-            .action-icon {
-                height: 12px;
-                width: 12px;
-                @apply ms-12;
-            }
-        }
+        margin-bottom: 40px;
     }
+
+    /* The progress timeline: each step has an icon on a line down the left */
     & .action-box {
-        @apply relative;
-        @apply border-s-1 border-borderColor6 ps-24;
+        position: relative;
+        padding-inline-start: 24px;
+        border-inline-start: 1px solid var(--borderColor6);
 
         & + .action-box {
-            @apply pt-24;
-            &:before {
-                @apply mt-24;
+            padding-top: 24px;
+
+            &::before {
+                margin-top: 24px;
             }
         }
 
         &.locked + .action-box {
-            @apply pt-16;
-            &:before {
-                @apply mt-16;
-            }
-        }
+            padding-top: 16px;
 
-        &.pending:before,
-        &.locked:before,
-        &.completed:before {
-            @apply absolute start-[-12px] top-[2px];
-            @apply rounded-circle bg-backgroundColorA;
-            @apply w-[24px] h-[24px];
-            content: "";
-        }
-
-        &.pending {
             &::before {
-                content: "";
-                display: block;
-                background-image: url("graphics/minus.svg");
-                background-repeat: no-repeat;
-                background-position: center;
-                background-size: 70% 70%;
-                background-color: #e1ebff;
-            }
-        }
-        &.locked {
-            &:before {
-                background-image: url("data:image/svg+xml;base64,PHN2ZyB2aWV3Qm94PSIwIDAgNjQgNjQiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxjaXJjbGUgY3g9IjMyIiBjeT0iMzIiIHI9IjMyIiBmaWxsPSIjRTFFQkZGIi8+CjxwYXRoIGZpbGwtcnVsZT0iZXZlbm9kZCIgY2xpcC1ydWxlPSJldmVub2RkIiBkPSJNMjMuNjE5IDMxLjIxNDRDMjMuNjE5IDMwLjM4NTkgMjQuMjkwNiAyOS43MTQ0IDI1LjExOSAyOS43MTQ0SDM4Ljg4MUMzOS43MDk0IDI5LjcxNDQgNDAuMzgwOSAzMC4zODU5IDQwLjM4MDkgMzEuMjE0NFY0MS45Mjg2QzQwLjM4MDkgNDIuNzU3MSAzOS43MDk0IDQzLjQyODYgMzguODgwOSA0My40Mjg2SDI1LjExOUMyNC4yOTA2IDQzLjQyODYgMjMuNjE5IDQyLjc1NzEgMjMuNjE5IDQxLjkyODZWMzEuMjE0NFoiIHN0cm9rZT0iIzVDNTU4OSIgc3Ryb2tlLXdpZHRoPSIxLjUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPgo8cGF0aCBkPSJNMjYuNjY2NyAyOS43MTQ0VjI1LjkwNDlDMjYuNjY2NyAyMi45NTkzIDI5LjA1NDUgMjAuNTcxNSAzMiAyMC41NzE1QzM0Ljk0NTUgMjAuNTcxNSAzNy4zMzMzIDIyLjk1OTMgMzcuMzMzMyAyNS45MDQ5VjI5LjcxNDQiIHN0cm9rZT0iIzVDNTU4OSIgc3Ryb2tlLXdpZHRoPSIxLjUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPgo8cGF0aCBkPSJNMzIgMzUuODA5NkMzMS43ODk2IDM1LjgwOTYgMzEuNjE5IDM1Ljk4MDEgMzEuNjE5IDM2LjE5MDVDMzEuNjE5IDM2LjQwMDkgMzEuNzg5NiAzNi41NzE1IDMyIDM2LjU3MTVDMzIuMjEwNCAzNi41NzE1IDMyLjM4MSAzNi40MDA5IDMyLjM4MSAzNi4xOTA1QzMyLjM4MTIgMzYuMDg5NCAzMi4zNDEyIDM1Ljk5MjQgMzIuMjY5NyAzNS45MjA5QzMyLjE5ODIgMzUuODQ5MyAzMi4xMDExIDM1LjgwOTMgMzIgMzUuODA5NlYzNS44MDk2IiBzdHJva2U9IiM1QzU1ODkiIHN0cm9rZS13aWR0aD0iMS41IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz4KPC9zdmc+Cg==");
-            }
-            h3 {
-                @apply text-textColor6 text-h5 mb-0;
-            }
-        }
-        &.completed {
-            &:before {
-                background-image: url("data:image/svg+xml;base64,PHN2ZwogIGlkPSJjb21wbGV0ZWQtY2hlY2stY2lyY2xlIgogIHZpZXdCb3g9IjAgMCA1MTIgNTEyIgogIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyIKICBjbGFzc05hbWU9ImNvbXBsZXRlLWljb24iCj4KICA8cGF0aAogICAgZD0ibTI1NiAwYy0xNDEuMTY0MDYyIDAtMjU2IDExNC44MzU5MzgtMjU2IDI1NnMxMTQuODM1OTM4IDI1NiAyNTYgMjU2IDI1Ni0xMTQuODM1OTM4IDI1Ni0yNTYtMTE0LjgzNTkzOC0yNTYtMjU2LTI1NnptMCAwIgogICAgZmlsbD0iIzU5RDJBRSIKICAvPgogIDxwYXRoCiAgICBkPSJtMzg1Ljc1IDIwMS43NS0xMzguNjY3OTY5IDEzOC42NjQwNjJjLTQuMTYwMTU2IDQuMTYwMTU3LTkuNjIxMDkzIDYuMjUzOTA3LTE1LjA4MjAzMSA2LjI1MzkwN3MtMTAuOTIxODc1LTIuMDkzNzUtMTUuMDgyMDMxLTYuMjUzOTA3bC02OS4zMzIwMzEtNjkuMzMyMDMxYy04LjM0Mzc1LTguMzM5ODQzLTguMzQzNzUtMjEuODI0MjE5IDAtMzAuMTY0MDYyIDguMzM5ODQzLTguMzQzNzUgMjEuODIwMzEyLTguMzQzNzUgMzAuMTY0MDYyIDBsNTQuMjUgNTQuMjUgMTIzLjU4NTkzOC0xMjMuNTgyMDMxYzguMzM5ODQzLTguMzQzNzUgMjEuODIwMzEyLTguMzQzNzUgMzAuMTY0MDYyIDAgOC4zMzk4NDQgOC4zMzk4NDMgOC4zMzk4NDQgMjEuODIwMzEyIDAgMzAuMTY0MDYyem0wIDAiCiAgICBmaWxsPSIyNjI4MkQiCiAgLz4KPC9zdmc+Cg==");
-            }
-            h3 {
-                /*@apply text-textColor6 text-h5 mb-0;*/
+                margin-top: 16px;
             }
         }
 
-        .action-box-content {
-            & > *:last-child {
-                @apply !mb-0;
+        &.pending::before,
+        &.locked::before,
+        &.completed::before {
+            content: "";
+            position: absolute;
+            inset-inline-start: -12px;
+            top: 2px;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background-color: var(--backgroundColorA);
+        }
+
+        /* The current step: a progress ring with a dot in the middle. Its arc
+         * shows --progress (0 to 1), set where there is something to count,
+         * such as the exercises that unlock a locked exercise. */
+        &.pending::before,
+        & .inner-box.pending::before {
+            display: block;
+            background: radial-gradient(
+                    closest-side,
+                    var(--colorPurpleToBrightPurple) 18%,
+                    var(--backgroundColorA) 22% 60%,
+                    transparent 63% 85%,
+                    var(--backgroundColorA) 88%
+                ),
+                conic-gradient(
+                    var(--colorPurpleToBrightPurple)
+                        calc(var(--progress, 0) * 1turn),
+                    var(--backgroundColorTagPurple) 0
+                );
+        }
+
+        &.locked {
+            &::before {
+                background-image: url("data:image/svg+xml;base64,PHN2ZyB2aWV3Qm94PSIwIDAgNjQgNjQiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxwYXRoIGZpbGwtcnVsZT0iZXZlbm9kZCIgY2xpcC1ydWxlPSJldmVub2RkIiBkPSJNMjMuNjE5IDMxLjIxNDRDMjMuNjE5IDMwLjM4NTkgMjQuMjkwNiAyOS43MTQ0IDI1LjExOSAyOS43MTQ0SDM4Ljg4MUMzOS43MDk0IDI5LjcxNDQgNDAuMzgwOSAzMC4zODU5IDQwLjM4MDkgMzEuMjE0NFY0MS45Mjg2QzQwLjM4MDkgNDIuNzU3MSAzOS43MDk0IDQzLjQyODYgMzguODgwOSA0My40Mjg2SDI1LjExOUMyNC4yOTA2IDQzLjQyODYgMjMuNjE5IDQyLjc1NzEgMjMuNjE5IDQxLjkyODZWMzEuMjE0NFoiIHN0cm9rZT0iIzc2NzA5RiIgc3Ryb2tlLXdpZHRoPSIxLjUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPgo8cGF0aCBkPSJNMjYuNjY2NyAyOS43MTQ0VjI1LjkwNDlDMjYuNjY2NyAyMi45NTkzIDI5LjA1NDUgMjAuNTcxNSAzMiAyMC41NzE1QzM0Ljk0NTUgMjAuNTcxNSAzNy4zMzMzIDIyLjk1OTMgMzcuMzMzMyAyNS45MDQ5VjI5LjcxNDQiIHN0cm9rZT0iIzc2NzA5RiIgc3Ryb2tlLXdpZHRoPSIxLjUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPgo8cGF0aCBkPSJNMzIgMzUuODA5NkMzMS43ODk2IDM1LjgwOTYgMzEuNjE5IDM1Ljk4MDEgMzEuNjE5IDM2LjE5MDVDMzEuNjE5IDM2LjQwMDkgMzEuNzg5NiAzNi41NzE1IDMyIDM2LjU3MTVDMzIuMjEwNCAzNi41NzE1IDMyLjM4MSAzNi40MDA5IDMyLjM4MSAzNi4xOTA1QzMyLjM4MTIgMzYuMDg5NCAzMi4zNDEyIDM1Ljk5MjQgMzIuMjY5NyAzNS45MjA5QzMyLjE5ODIgMzUuODQ5MyAzMi4xMDExIDM1LjgwOTMgMzIgMzUuODA5NlYzNS44MDk2IiBzdHJva2U9IiM3NjcwOUYiIHN0cm9rZS13aWR0aD0iMS41IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz4KPC9zdmc+Cg==");
+                background-color: var(--backgroundColorTagPurple);
+            }
+
+            & h3 {
+                margin-bottom: 0;
+                font-size: 16px;
+                font-weight: 600;
+                color: var(--textColor7);
             }
         }
+
+        /* Completed steps: a white tick on the one green */
+        &.completed::before {
+            background-image: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+PGNpcmNsZSBjeD0iMTIiIGN5PSIxMiIgcj0iMTIiIGZpbGw9IiMzNDlGN0YiLz48cGF0aCBkPSJNNyAxMi41bDMuMiAzLjJMMTcgOSIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjIuNCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+PC9zdmc+");
+            background-size: contain;
+        }
+
+        & .action-box-content > *:last-child {
+            margin-bottom: 0 !important;
+        }
+
         & .inner-box {
-            @apply relative flex ms-10;
-            @apply border-s-1 border-borderColor6;
+            position: relative;
+            display: flex;
+            margin-inline-start: 10px;
+            border-inline-start: 1px solid var(--borderColor6);
 
             & + .inner-box {
-                @apply pt-24;
-                &:before {
-                    @apply mt-24;
+                padding-top: 24px;
+
+                &::before {
+                    margin-top: 24px;
                 }
             }
 
-            &:before {
-                @apply absolute start-[-11px] top-[0px];
-                @apply rounded-circle bg-backgroundColorA;
-                @apply w-[20px] h-[20px];
+            &::before {
                 content: "";
+                position: absolute;
+                inset-inline-start: -11px;
+                top: 0;
+                width: 20px;
+                height: 20px;
+                border-radius: 50%;
+                background-color: var(--backgroundColorA);
             }
 
-            &.in-progress {
-                &:before {
-                    background-image: url("data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjAiIGhlaWdodD0iMjAiIHZpZXdCb3g9IjAgMCAyMCAyMCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPHBhdGggZmlsbC1ydWxlPSJldmVub2RkIiBjbGlwLXJ1bGU9ImV2ZW5vZGQiIGQ9Ik0xMCAxOEMxNC40MTgzIDE4IDE4IDE0LjQxODMgMTggMTBDMTggNS41ODE3MiAxNC40MTgzIDIgMTAgMkM1LjU4MTcyIDIgMiA1LjU4MTcyIDIgMTBDMiAxNC40MTgzIDUuNTgxNzIgMTggMTAgMThaTTEwIDIwQzE1LjUyMjggMjAgMjAgMTUuNTIyOCAyMCAxMEMyMCA0LjQ3NzE1IDE1LjUyMjggMCAxMCAwQzQuNDc3MTUgMCAwIDQuNDc3MTUgMCAxMEMwIDE1LjUyMjggNC40NzcxNSAyMCAxMCAyMFoiIGZpbGw9ImJsYWNrIi8+CjxwYXRoIGQ9Ik03LjUgMTBDNy41IDEwLjgyODQgNi44Mjg0MyAxMS41IDYgMTEuNUM1LjE3MTU3IDExLjUgNC41IDEwLjgyODQgNC41IDEwQzQuNSA5LjE3MTYgNS4xNzE1NyA4LjUgNiA4LjVDNi44Mjg0MyA4LjUgNy41IDkuMTcxNiA3LjUgMTBaIiBmaWxsPSJibGFjayIvPgo8cGF0aCBkPSJNMTEuNSAxMEMxMS41IDEwLjgyODQgMTAuODI4NCAxMS41IDEwIDExLjVDOS4xNzE2IDExLjUgOC41IDEwLjgyODQgOC41IDEwQzguNSA5LjE3MTYgOS4xNzE2IDguNSAxMCA4LjVDMTAuODI4NCA4LjUgMTEuNSA5LjE3MTYgMTEuNSAxMFoiIGZpbGw9ImJsYWNrIi8+CjxwYXRoIGQ9Ik0xNS41IDEwQzE1LjUgMTAuODI4NCAxNC44Mjg0IDExLjUgMTQgMTEuNUMxMy4xNzE2IDExLjUgMTIuNSAxMC44Mjg0IDEyLjUgMTBDMTIuNSA5LjE3MTYgMTMuMTcxNiA4LjUgMTQgOC41QzE0LjgyODQgOC41IDE1LjUgOS4xNzE2IDE1LjUgMTBaIiBmaWxsPSJibGFjayIvPgo8L3N2Zz4KCg==");
-                }
+            &.in-progress::before {
+                background-image: url("data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjAiIGhlaWdodD0iMjAiIHZpZXdCb3g9IjAgMCAyMCAyMCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPHBhdGggZmlsbC1ydWxlPSJldmVub2RkIiBjbGlwLXJ1bGU9ImV2ZW5vZGQiIGQ9Ik0xMCAxOEMxNC40MTgzIDE4IDE4IDE0LjQxODMgMTggMTBDMTggNS41ODE3MiAxNC40MTgzIDIgMTAgMkM1LjU4MTcyIDIgMiA1LjU4MTcyIDIgMTBDMiAxNC40MTgzIDUuNTgxNzIgMTggMTAgMThaTTEwIDIwQzE1LjUyMjggMjAgMjAgMTUuNTIyOCAyMCAxMEMyMCA0LjQ3NzE1IDE1LjUyMjggMCAxMCAwQzQuNDc3MTUgMCAwIDQuNDc3MTUgMCAxMEMwIDE1LjUyMjggNC40NzcxNSAyMCAxMCAyMFoiIGZpbGw9ImJsYWNrIi8+CjxwYXRoIGQ9Ik03LjUgMTBDNy41IDEwLjgyODQgNi44Mjg0MyAxMS41IDYgMTEuNUM1LjE3MTU3IDExLjUgNC41IDEwLjgyODQgNC41IDEwQzQuNSA5LjE3MTYgNS4xNzE1NyA4LjUgNiA4LjVDNi44Mjg0MyA4LjUgNy41IDkuMTcxNiA3LjUgMTBaIiBmaWxsPSJibGFjayIvPgo8cGF0aCBkPSJNMTEuNSAxMEMxMS41IDEwLjgyODQgMTAuODI4NCAxMS41IDEwIDExLjVDOS4xNzE2IDExLjUgOC41IDEwLjgyODQgOC41IDEwQzguNSA5LjE3MTYgOS4xNzE2IDguNSAxMCA4LjVDMTAuODI4NCA4LjUgMTEuNSA5LjE3MTYgMTEuNSAxMFoiIGZpbGw9ImJsYWNrIi8+CjxwYXRoIGQ9Ik0xNS41IDEwQzE1LjUgMTAuODI4NCAxNC44Mjg0IDExLjUgMTQgMTEuNUMxMy4xNzE2IDExLjUgMTIuNSAxMC44Mjg0IDEyLjUgMTBDMTIuNSA5LjE3MTYgMTMuMTcxNiA4LjUgMTQgOC41QzE0LjgyODQgOC41IDE1LjUgOS4xNzE2IDE1LjUgMTBaIiBmaWxsPSJibGFjayIvPgo8L3N2Zz4KCg==");
             }
-            &.pending {
-                &:before {
-                    background-image: url("data:image/svg+xml;base64,PHN2ZyBpZD0ibWludXMtY2lyY2xlIiB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+CiAgPGRlZnM+CiAgICA8c3R5bGU+CiAgICAgIC5hIHsKICAgICAgICBmaWxsOiBub25lOwogICAgICAgIHN0cm9rZTogY3VycmVudENvbG9yOwogICAgICAgIHN0cm9rZS1saW5lY2FwOiByb3VuZDsKICAgICAgICBzdHJva2UtbGluZWpvaW46IHJvdW5kOwogICAgICAgIHN0cm9rZS13aWR0aDogMS41cHg7CiAgICAgIH0KICAgIDwvc3R5bGU+CiAgPC9kZWZzPgogIDx0aXRsZT5zdWJ0cmFjdC1jaXJjbGU8L3RpdGxlPgogIDxsaW5lIGNsYXNzPSJhIiB4MT0iNy41IiB5MT0iMTIiIHgyPSIxNi41IiB5Mj0iMTIiIC8+CiAgPGNpcmNsZSBjbGFzcz0iYSIgY3g9IjEyIiBjeT0iMTIiIHI9IjExLjI1IiAvPgo8L3N2Zz4K");
-                }
-            }
+
             &.locked {
-                &:before {
-                    background-image: url("data:image/svg+xml;base64,PHN2ZyB2aWV3Qm94PSIwIDAgNjQgNjQiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxjaXJjbGUgY3g9IjMyIiBjeT0iMzIiIHI9IjMyIiBmaWxsPSIjRTFFQkZGIi8+CjxwYXRoIGZpbGwtcnVsZT0iZXZlbm9kZCIgY2xpcC1ydWxlPSJldmVub2RkIiBkPSJNMjMuNjE5IDMxLjIxNDRDMjMuNjE5IDMwLjM4NTkgMjQuMjkwNiAyOS43MTQ0IDI1LjExOSAyOS43MTQ0SDM4Ljg4MUMzOS43MDk0IDI5LjcxNDQgNDAuMzgwOSAzMC4zODU5IDQwLjM4MDkgMzEuMjE0NFY0MS45Mjg2QzQwLjM4MDkgNDIuNzU3MSAzOS43MDk0IDQzLjQyODYgMzguODgwOSA0My40Mjg2SDI1LjExOUMyNC4yOTA2IDQzLjQyODYgMjMuNjE5IDQyLjc1NzEgMjMuNjE5IDQxLjkyODZWMzEuMjE0NFoiIHN0cm9rZT0iIzVDNTU4OSIgc3Ryb2tlLXdpZHRoPSIxLjUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPgo8cGF0aCBkPSJNMjYuNjY2NyAyOS43MTQ0VjI1LjkwNDlDMjYuNjY2NyAyMi45NTkzIDI5LjA1NDUgMjAuNTcxNSAzMiAyMC41NzE1QzM0Ljk0NTUgMjAuNTcxNSAzNy4zMzMzIDIyLjk1OTMgMzcuMzMzMyAyNS45MDQ5VjI5LjcxNDQiIHN0cm9rZT0iIzVDNTU4OSIgc3Ryb2tlLXdpZHRoPSIxLjUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPgo8cGF0aCBkPSJNMzIgMzUuODA5NkMzMS43ODk2IDM1LjgwOTYgMzEuNjE5IDM1Ljk4MDEgMzEuNjE5IDM2LjE5MDVDMzEuNjE5IDM2LjQwMDkgMzEuNzg5NiAzNi41NzE1IDMyIDM2LjU3MTVDMzIuMjEwNCAzNi41NzE1IDMyLjM4MSAzNi40MDA5IDMyLjM4MSAzNi4xOTA1QzMyLjM4MTIgMzYuMDg5NCAzMi4zNDEyIDM1Ljk5MjQgMzIuMjY5NyAzNS45MjA5QzMyLjE5ODIgMzUuODQ5MyAzMi4xMDExIDM1LjgwOTMgMzIgMzUuODA5NlYzNS44MDk2IiBzdHJva2U9IiM1QzU1ODkiIHN0cm9rZS13aWR0aD0iMS41IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz4KPC9zdmc+Cg==");
+                &::before {
+                    background-image: url("data:image/svg+xml;base64,PHN2ZyB2aWV3Qm94PSIwIDAgNjQgNjQiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxwYXRoIGZpbGwtcnVsZT0iZXZlbm9kZCIgY2xpcC1ydWxlPSJldmVub2RkIiBkPSJNMjMuNjE5IDMxLjIxNDRDMjMuNjE5IDMwLjM4NTkgMjQuMjkwNiAyOS43MTQ0IDI1LjExOSAyOS43MTQ0SDM4Ljg4MUMzOS43MDk0IDI5LjcxNDQgNDAuMzgwOSAzMC4zODU5IDQwLjM4MDkgMzEuMjE0NFY0MS45Mjg2QzQwLjM4MDkgNDIuNzU3MSAzOS43MDk0IDQzLjQyODYgMzguODgwOSA0My40Mjg2SDI1LjExOUMyNC4yOTA2IDQzLjQyODYgMjMuNjE5IDQyLjc1NzEgMjMuNjE5IDQxLjkyODZWMzEuMjE0NFoiIHN0cm9rZT0iIzc2NzA5RiIgc3Ryb2tlLXdpZHRoPSIxLjUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPgo8cGF0aCBkPSJNMjYuNjY2NyAyOS43MTQ0VjI1LjkwNDlDMjYuNjY2NyAyMi45NTkzIDI5LjA1NDUgMjAuNTcxNSAzMiAyMC41NzE1QzM0Ljk0NTUgMjAuNTcxNSAzNy4zMzMzIDIyLjk1OTMgMzcuMzMzMyAyNS45MDQ5VjI5LjcxNDQiIHN0cm9rZT0iIzc2NzA5RiIgc3Ryb2tlLXdpZHRoPSIxLjUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPgo8cGF0aCBkPSJNMzIgMzUuODA5NkMzMS43ODk2IDM1LjgwOTYgMzEuNjE5IDM1Ljk4MDEgMzEuNjE5IDM2LjE5MDVDMzEuNjE5IDM2LjQwMDkgMzEuNzg5NiAzNi41NzE1IDMyIDM2LjU3MTVDMzIuMjEwNCAzNi41NzE1IDMyLjM4MSAzNi40MDA5IDMyLjM4MSAzNi4xOTA1QzMyLjM4MTIgMzYuMDg5NCAzMi4zNDEyIDM1Ljk5MjQgMzIuMjY5NyAzNS45MjA5QzMyLjE5ODIgMzUuODQ5MyAzMi4xMDExIDM1LjgwOTMgMzIgMzUuODA5NlYzNS44MDk2IiBzdHJva2U9IiM3NjcwOUYiIHN0cm9rZS13aWR0aD0iMS41IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz4KPC9zdmc+Cg==");
+                    background-color: var(--backgroundColorTagPurple);
                 }
-                h3 {
-                    @apply text-textColor6 text-h5 mb-0;
-                }
-            }
-            &.completed {
-                &:before {
-                    background-image: url("data:image/svg+xml;base64,PHN2ZwogIGlkPSJjb21wbGV0ZWQtY2hlY2stY2lyY2xlIgogIHZpZXdCb3g9IjAgMCA1MTIgNTEyIgogIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyIKICBjbGFzc05hbWU9ImNvbXBsZXRlLWljb24iCj4KICA8cGF0aAogICAgZD0ibTI1NiAwYy0xNDEuMTY0MDYyIDAtMjU2IDExNC44MzU5MzgtMjU2IDI1NnMxMTQuODM1OTM4IDI1NiAyNTYgMjU2IDI1Ni0xMTQuODM1OTM4IDI1Ni0yNTYtMTE0LjgzNTkzOC0yNTYtMjU2LTI1NnptMCAwIgogICAgZmlsbD0iIzU5RDJBRSIKICAvPgogIDxwYXRoCiAgICBkPSJtMzg1Ljc1IDIwMS43NS0xMzguNjY3OTY5IDEzOC42NjQwNjJjLTQuMTYwMTU2IDQuMTYwMTU3LTkuNjIxMDkzIDYuMjUzOTA3LTE1LjA4MjAzMSA2LjI1MzkwN3MtMTAuOTIxODc1LTIuMDkzNzUtMTUuMDgyMDMxLTYuMjUzOTA3bC02OS4zMzIwMzEtNjkuMzMyMDMxYy04LjM0Mzc1LTguMzM5ODQzLTguMzQzNzUtMjEuODI0MjE5IDAtMzAuMTY0MDYyIDguMzM5ODQzLTguMzQzNzUgMjEuODIwMzEyLTguMzQzNzUgMzAuMTY0MDYyIDBsNTQuMjUgNTQuMjUgMTIzLjU4NTkzOC0xMjMuNTgyMDMxYzguMzM5ODQzLTguMzQzNzUgMjEuODIwMzEyLTguMzQzNzUgMzAuMTY0MDYyIDAgOC4zMzk4NDQgOC4zMzk4NDMgOC4zMzk4NDQgMjEuODIwMzEyIDAgMzAuMTY0MDYyem0wIDAiCiAgICBmaWxsPSIyNjI4MkQiCiAgLz4KPC9zdmc+Cg==");
-                }
-                h3 {
-                    /*@apply text-textColor6 text-h5 mb-0;*/
+
+                & h3 {
+                    margin-bottom: 0;
+                    font-size: 16px;
+                    font-weight: 600;
+                    color: var(--textColor7);
                 }
             }
 
-            .inner-box-content {
-                @apply ms-20 mt-[-2px];
+            &.completed::before {
+                background-image: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+PGNpcmNsZSBjeD0iMTIiIGN5PSIxMiIgcj0iMTIiIGZpbGw9IiMzNDlGN0YiLz48cGF0aCBkPSJNNyAxMi41bDMuMiAzLjJMMTcgOSIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjIuNCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+PC9zdmc+");
+                background-size: contain;
+            }
+
+            & .inner-box-content {
+                margin-top: -2px;
+                margin-inline-start: 20px;
+
                 & > *:last-child {
-                    @apply !mb-0;
+                    margin-bottom: 0 !important;
                 }
+            }
+
+            & .text-h6 {
+                font-size: 15px;
+                font-weight: 600;
+                line-height: 1.4;
+                color: var(--textColor1);
+            }
+
+            & p {
+                font-size: 14px;
+            }
+
+            & p a {
+                border: none;
+                font-weight: 600;
+                color: var(--colorPurpleToBrightPurple);
             }
         }
 
         & .prereqs {
-            @apply flex flex-wrap gap-4;
-
-            & .c-exercise-widget {
-                @apply me-8 mb-8;
-                &.--published,
-                &.--completed {
-                    &.--skinny {
-                        @apply outline outline-2 outline-darkGreen;
-                    }
-                }
-            }
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
         }
+
         & h4 {
-            @apply text-label-code-caps mb-12 text-textColor6;
+            margin: 18px 0 8px;
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--textColor1);
         }
 
         & .editor-btn {
-            @apply mb-16;
+            gap: 8px;
+            margin-bottom: 4px;
         }
 
-        .c-copy-text-to-clipboard {
-            @apply border-btnBorder;
+        /* The CLI download command, as a soft code box */
+        & .c-copy-text-to-clipboard {
+            padding: 10px 12px;
+            border: 1px solid var(--borderColorCard);
+            border-radius: 10px;
+            background: var(--backgroundColorB);
+            font-size: 13px;
+            color: var(--textColor1);
+
+            & .c-icon {
+                width: 18px;
+                height: 18px;
+                margin-inline-start: 12px;
+                filter: var(--purple-to-bright-purple-filter);
+            }
         }
 
         & .c-cli-walkthrough-button {
-            @apply mb-16;
-        }
-        & .cli-btn {
-            @apply font-mono font-normal text-14 mb-16;
-        }
-        & .c-prominent-link {
-            @apply mt-16;
+            margin-bottom: 12px;
         }
 
-        & .complete {
-            & button {
-                @apply w-100;
-            }
+        & .c-prominent-link {
+            margin-top: 12px;
         }
+
+        & .complete button {
+            width: 100%;
+        }
+
         & .publish-section {
-            @apply text-16 leading-160 mb-16;
-            .c-react-wrapper-student-unpublish-solution-modal-button,
-            .c-react-wrapper-student-change-published-iteration-modal-button {
-                @apply inline-block;
+            margin-bottom: 16px;
+            font-size: 15px;
+            line-height: 1.55;
+            color: var(--textColor5);
+
+            & .c-react-wrapper-student-unpublish-solution-modal-button,
+            & .c-react-wrapper-student-change-published-iteration-modal-button {
+                display: inline-block;
+
+                /* Purple text links, like the other links in the timeline */
+                & > button {
+                    border: none;
+                    font-weight: 600;
+                    color: var(--colorPurpleToBrightPurple);
+                }
             }
+
             & .c-community-solution {
-                @apply mt-16;
+                margin-top: 16px;
             }
         }
     }
 
-    .join-box {
-        @apply bg-backgroundColorA shadow-lg py-20 px-20 rounded-8 lg:py-24 lg:px-32;
-
+    & .join-box {
         & .icons {
-            @apply flex items-center;
-            @apply mb-12;
+            display: flex;
+            align-items: center;
+            margin-bottom: 12px;
 
             & .c-track-icon,
             & .c-icon {
-                height: 48px;
                 width: 48px;
+                height: 48px;
             }
+
             & .c-icon.plus {
-                height: 16px;
                 width: 16px;
-                @apply mx-12;
+                height: 16px;
+                margin: 0 12px;
             }
         }
+
+        & h3 {
+            margin-bottom: 6px;
+            font-size: 20px;
+        }
+
         & p {
-            & a {
-                @apply font-semibold;
-            }
+            margin-bottom: 16px;
         }
+
         & .buttons {
+            display: grid;
+            gap: 10px;
+
             & .btn-primary {
-                @apply w-100;
-            }
-            & > :first-child {
-                @apply mb-12;
+                width: 100%;
             }
         }
     }
 
-    .action-box h3,
-    .join-box h3 {
-        @apply flex items-center text-h4 mb-4;
+    & .action-box h3,
+    & .join-box h3 {
+        display: flex;
+        align-items: center;
+        margin-bottom: 6px;
+        font-weight: 700;
+        line-height: 1.35;
+        color: var(--textColor1);
     }
-    .action-box p,
-    .join-box p {
-        @apply text-16 leading-160 text-textColor2;
 
-        a {
-            @apply font-medium text-prominentLinkColor;
+    & .action-box h3 {
+        font-size: 18px;
+    }
+
+    & .action-box.locked h3 {
+        margin-bottom: 0;
+        font-size: 16px;
+        font-weight: 600;
+        color: var(--textColor7);
+    }
+
+    & .action-box p,
+    & .join-box p {
+        font-size: 15px;
+        line-height: 1.55;
+        color: var(--textColor5);
+
+        & a {
+            font-weight: 600;
+            color: var(--colorPurpleToBrightPurple);
         }
 
-        strong {
-            @apply font-medium;
-            a {
-                @apply border-b-2 border-prominentLinkColor text-prominentLinkColor;
+        & strong {
+            font-weight: 600;
+            color: var(--textColor1);
+
+            & a {
+                border-bottom: 2px solid var(--colorPurpleToBrightPurple);
             }
         }
     }
 
-    a.latest-iteration-link {
-        @apply rounded-8 shadow-sm border-1 border-borderColor5;
-        @apply py-8 px-24;
-        @apply flex items-center;
+    & a.latest-iteration-link {
+        display: flex;
+        align-items: center;
+        margin-top: 4px;
+        padding: 10px 12px;
+        border: 1px solid var(--borderColorCard);
+        border-radius: 10px;
+        transition: border-color 0.15s;
 
-        h3 {
-            @apply text-h5;
+        &:hover {
+            border-color: var(--borderColorCardHover);
         }
 
-        .--published,
-        .--latest,
-        .--upload-method-icon {
-            @apply hidden;
+        & h3 {
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        & .--published,
+        & .--latest,
+        & .--upload-method-icon {
+            display: none;
         }
     }
 }
 
 /* The advert floats over the top of the page, so on small screens it would
    cover the breadcrumbs and header. There's no room for it there, so we hide it. */
+#page-exercise-show .advert-container {
+    position: relative;
+    z-index: 1;
+}
+
 #page-exercise-show.has-advert,
 #page-concept-show.has-advert {
-    .c-react-wrapper-student-update-exercise-notice,
-    .c-completed-exercise-heading {
-        @apply lg:max-w-[calc(100%-340px)];
+    .c-react-wrapper-student-update-exercise-notice {
+        @media (min-width: 1024px) {
+            max-width: calc(100% - 340px);
+        }
     }
+
     .c-perk-a {
-        @apply hidden lg:flex;
-        @apply absolute top-20;
+        display: none;
+        position: absolute;
+        top: 20px;
         right: var(--container-padding-x);
         width: var(--c-perk-a-width);
+
+        @media (min-width: 1024px) {
+            display: flex;
+        }
+    }
+}
+
+/* The concept page keeps its completed heading clear of the advert */
+#page-concept-show.has-advert .c-completed-exercise-heading {
+    @media (min-width: 1024px) {
+        max-width: calc(100% - 340px);
     }
 }

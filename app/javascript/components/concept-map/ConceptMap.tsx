@@ -33,8 +33,11 @@ export default function ConceptMap({
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const fontLoaded = useFontLoaded('Poppins')
   const [activeSlug, setActiveSlug] = useState<string | null>(null)
+  // A concept only clears the highlight if it is still the active one, as the
+  // next concept may already have taken over (its tooltip can close later).
   const unsetActiveSlug = useCallback(
-    () => setActiveSlug(null),
+    (slug: string) =>
+      setActiveSlug((current) => (current === slug ? null : current)),
     [setActiveSlug]
   )
 
@@ -60,7 +63,9 @@ export default function ConceptMap({
 
   return (
     <>
-      <figure className="c-concepts-map">
+      <figure
+        className={`c-concepts-map${activeSlug === null ? '' : ' --focused'}`}
+      >
         <div className="track">
           {levels.map((layer, i: number) => (
             <div key={`layer-${i}`} className="layer">
@@ -80,7 +85,7 @@ export default function ConceptMap({
                       tooltipUrl={concept.tooltipUrl}
                       exercisesData={exercisesData[slug]}
                       handleEnter={() => setActiveSlug(slug)}
-                      handleLeave={unsetActiveSlug}
+                      handleLeave={() => unsetActiveSlug(slug)}
                       status={status[slug] ?? 'unavailable'}
                       isActive={isActive}
                     />

@@ -4,7 +4,7 @@ import '@testing-library/jest-dom/extend-expect'
 import { ExerciseStatusTag } from '../../../../../app/javascript/components/common/exercise-widget/ExerciseStatusTag'
 import { Exercise } from '../../../../../app/javascript/components/types'
 
-test('renders recommended when exercise is recommended', async () => {
+test('renders available when exercise is recommended', async () => {
   const exercise: Exercise = {
     slug: 'lasagna',
     type: 'practice',
@@ -26,9 +26,9 @@ test('renders recommended when exercise is recommended', async () => {
 
   expect(container.firstChild).toHaveAttribute(
     'class',
-    'c-exercise-status-tag --recommended --small'
+    'c-exercise-status-tag --available --small'
   )
-  expect(screen.getByText('Recommended')).toBeInTheDocument()
+  expect(screen.getByText('Available')).toBeInTheDocument()
 })
 
 test('renders available when exercise is available', async () => {

@@ -1,199 +1,453 @@
-@import "../styles";
+/* The "Your iterations" tab (tracks/iterations/index, student/IterationsList):
+ * each iteration is a card whose header opens it to show the code beside the
+ * analysis, tests and backup tabs. Plain CSS, using the theme variables. */
 
 #page-iterations-index {
+    padding-bottom: 64px;
+
+    /* No iterations yet: a centred message with the two ways to start */
     & section.zero-state {
-        @apply flex flex-col items-center;
-        @apply rounded-8;
-        background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg'%3e%3crect width='100%25' height='100%25' fill='none' rx='8' ry='8' stroke='%23C8D5EF' stroke-width='3' stroke-dasharray='16%2c16' stroke-dashoffset='4' stroke-linecap='round'/%3e%3c/svg%3e");
-        @apply py-48 px-32 mb-32;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        max-width: 640px;
+        margin: 8px auto 32px;
+        text-align: center;
 
         & h2 {
-            @apply text-h2 mb-12 text-center;
+            margin-bottom: 8px;
+            font-size: 24px;
+            font-weight: 700;
+            line-height: 1.3;
+            color: var(--textColor1);
         }
+
         & p {
-            @apply text-18 leading-170 text-center mb-28;
             max-width: 640px;
+            margin-bottom: 24px;
+            font-size: 16px;
+            line-height: 1.6;
+            color: var(--textColor5);
         }
+
         & .box {
-            @apply flex flex-col gap-32;
-            @apply md:grid md:gap-x-32 md:gap-y-0;
-            @apply md:grid-cols-[max-content_minmax(0,1fr)];
-            @apply md:grid-rows-[auto_auto];
-            @apply border-2 border-purple rounded-12;
-            @apply py-24 px-32 mb-24;
-            background: var(--backgroundColorExternalCTA);
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
             width: 100%;
-            /* Fits both column headings on one line in longer locales */
-            max-width: 760px;
-            & h4 {
-                @apply text-label-code-caps mb-12;
+            margin-bottom: 20px;
+            padding: 24px;
+            border: 1px solid var(--borderColorCard);
+            border-radius: 14px;
+            background: var(--backgroundColorA);
+            box-shadow: var(--box-shadow-card);
+            text-align: start;
+
+            @media (min-width: 768px) {
+                display: grid;
+                grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+                grid-template-rows: auto auto;
+                gap: 0 24px;
             }
+
+            & h4 {
+                margin-bottom: 10px;
+                font-size: 14px;
+                font-weight: 600;
+                color: var(--textColor1);
+            }
+
             /* Headings share a baseline and controls share one, so a heading
                that wraps grows the gap between the rows rather than pushing
                one column's control out of line with the other's. */
             & .editor,
             & .cli {
-                @apply md:grid md:grid-rows-subgrid;
                 grid-row: span 2;
-                /* minmax(0,1fr): without it the implicit track sizes to its
-                   content and a long command escapes the column. */
-                @apply md:grid-cols-[minmax(0,1fr)];
+                min-width: 0;
+
+                @media (min-width: 768px) {
+                    display: grid;
+                    grid-template-rows: subgrid;
+                    /* minmax(0,1fr): without it the implicit track sizes to its
+                       content and a long command escapes the column. */
+                    grid-template-columns: minmax(0, 1fr);
+                }
+
                 & > h4 {
-                    @apply self-start;
+                    align-self: start;
                 }
+
                 & > *:last-child {
-                    @apply self-end;
+                    align-self: end;
                 }
             }
-            & .editor {
-                @apply min-w-0;
+
+            & .editor-btn {
+                gap: 8px;
+                width: 100%;
             }
-            .cli {
-                @apply overflow-hidden md:overflow-visible;
-                @apply min-w-0;
+
+            & .cli {
+                overflow: hidden;
+
+                @media (min-width: 768px) {
+                    overflow: visible;
+                }
+
                 & .c-copy-text-to-clipboard {
-                    @apply w-100 min-w-0;
+                    width: 100%;
+                    min-width: 0;
+                    padding: 10px 12px;
+                    border: 1px solid var(--borderColorCard);
+                    border-radius: 10px;
+                    background: var(--backgroundColorB);
+                    font-size: 13px;
+
                     /* The command truncates; without this the flex text child
                        forces the box past the column and out of the border. */
                     & > .text {
-                        @apply min-w-0;
+                        min-width: 0;
+                    }
+
+                    & .c-icon {
+                        width: 18px;
+                        height: 18px;
+                        filter: var(--purple-to-bright-purple-filter);
                     }
                 }
             }
         }
     }
+
     & section.iterations {
         & .iteration {
-            @apply relative;
-            @apply mb-16 shadow-lg rounded-8;
-            @apply flex flex-col;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            margin-bottom: 16px;
+            overflow: hidden;
+            border: 1px solid var(--borderColorCard);
+            border-radius: 14px;
+            background: var(--backgroundColorA);
+            box-shadow: var(--box-shadow-card);
+
+            &[open] > .header {
+                border-bottom: 1px solid var(--borderColor7);
+            }
 
             & .header {
+                cursor: pointer;
+
                 & .--summary-inner {
-                    @apply flex items-center py-12 px-24;
-                    .c-icon {
-                        @apply filter-textColor6;
-                    }
+                    display: flex;
+                    align-items: center;
+                    gap: 16px;
+                    padding: 16px 20px;
                 }
 
                 & .opener {
-                    @apply ps-24 ms-32;
-                    @apply border-s-1 border-borderColor5;
+                    flex-shrink: 0;
                 }
+
                 & .--closed-icon,
                 & .--open-icon {
-                    height: 32px;
-                    width: 32px;
-
-                    @apply flex flex-shrink-0 items-center justify-center;
-                    @apply border-borderColor4 border-1 rounded-circle;
-                    @apply text-textColor6;
+                    display: flex;
+                    flex-shrink: 0;
+                    align-items: center;
+                    justify-content: center;
+                    width: 28px;
+                    height: 28px;
+                    border-radius: 8px;
+                    transition: background-color 0.15s;
 
                     & .c-icon {
-                        height: 14px;
                         width: 14px;
-                        @apply filter-textColor6;
+                        height: 14px;
+                        filter: var(--textColor6-filter);
+                    }
+                }
+
+                &:hover .--closed-icon,
+                &:hover .--open-icon {
+                    background: var(--backgroundColorExerciseSoftPurple);
+                }
+            }
+
+            /* The summary line: method icon, name and tags, then the test and analysis status */
+            & .c-iteration-summary {
+                gap: 16px;
+
+                & > .--upload-method-icon {
+                    flex-shrink: 0;
+                    width: 40px;
+                    height: 40px;
+                    margin: 0;
+                    padding: 10px;
+                    border-radius: 10px;
+                    background: var(--backgroundColorExerciseSoftPurple);
+                    filter: none;
+                }
+
+                & > .--info {
+                    min-width: 0;
+
+                    & > .--idx {
+                        gap: 8px;
+
+                        & > h3 {
+                            margin: 0;
+                            font-size: 17px;
+                            font-weight: 700;
+                            line-height: 1.4;
+                            color: var(--textColor1);
+                        }
+                    }
+
+                    & > .--details {
+                        margin-top: 2px;
+                        font-size: 13px;
+                        font-weight: 500;
+                        line-height: 1.5;
+                        color: var(--textColor7);
+                    }
+                }
+
+                & .c-iteration-processing-status {
+                    & .--status {
+                        margin-inline-start: 6px;
+                        font-family: inherit;
+                        font-size: 13px;
+                        font-weight: 600;
+                    }
+                }
+
+                & .--feedback {
+                    gap: 6px;
+                    margin: 0;
+                    padding: 0;
+                    border: none;
+
+                    & .c-icon {
+                        margin: 0;
+                    }
+
+                    & .--count {
+                        display: inline-grid;
+                        place-items: center;
+                        min-width: 20px;
+                        height: 20px;
+                        margin: 0;
+                        padding: 0 6px;
+                        border: none;
+                        border-radius: 6px;
+                        background: var(--backgroundColorTag);
+                        font-family: inherit;
+                        font-size: 12px;
+                        font-weight: 600;
+                        line-height: 1;
+                        color: var(--textColorTag);
+
+                        & + .--count {
+                            margin: 0;
+                            padding: 0 6px;
+                            border: none;
+                        }
+
+                        /* Essential keeps its red, on a soft tint that works in both themes; recommended is the gold tag */
+                        &.--essential {
+                            background: rgba(208, 59, 59, 0.12);
+                            color: #d03b3b;
+                        }
+
+                        &.--actionable {
+                            background: var(--backgroundColorTagGold);
+                            color: var(--textColorTagGold);
+                        }
                     }
                 }
             }
+
             & .deleted {
-                @apply p-32;
-                @apply text-16 text-textColor6 text-center;
+                padding: 32px;
+                text-align: center;
+                font-size: 16px;
+                color: var(--textColor6);
             }
+
+            /* The code on the left, the information tabs on the right */
             & .content {
-                @apply flex-grow;
-                @apply flex items-stretch;
-                @apply border-t-1 border-borderColor7;
-                @apply mb-32;
-                max-height: calc(95vh - 80px);
+                display: flex;
+                flex-direction: column;
+                flex-grow: 1;
+
+                @media (min-width: 1024px) {
+                    flex-direction: row;
+                    align-items: stretch;
+                    max-height: calc(95vh - 80px);
+                }
 
                 & .files,
                 & .information {
-                    @apply overflow-auto;
+                    min-width: 0;
+                    overflow: auto;
                 }
 
                 & .files {
-                    @apply flex-grow;
+                    flex: 1.15 1 0;
                 }
 
                 & .information {
-                    @apply w-1-3 flex-grow-0 flex-shrink-0;
-                    @apply border-s-1 border-borderColor7;
-                    @apply flex flex-col;
+                    display: flex;
+                    flex: 1 1 0;
+                    flex-direction: column;
+                    border-top: 1px solid var(--borderColor7);
 
-                    & .tabs {
-                        @apply flex;
-                        @apply px-24 py-16;
+                    @media (min-width: 1024px) {
+                        border-top: none;
+                        border-inline-start: 1px solid var(--borderColor7);
+                    }
+
+                    /* Analysis, Tests and Backup as underlined tabs */
+                    & > .tabs {
+                        display: flex;
+                        overflow-y: hidden;
+                        align-items: center;
+                        gap: 4px;
+                        padding: 0 12px;
+                        border-bottom: 1px solid var(--borderColor7);
+
                         & .c-tab {
-                            line-height: 38px;
+                            gap: 7px;
+                            margin: 0;
+                            padding: 10px 10px 9px;
+                            border-bottom: 2px solid transparent;
+                            border-radius: 0;
+                            background: none;
+                            font-size: 14px;
+                            font-weight: 500;
+                            line-height: 1.5;
+                            color: var(--textColor6);
+
+                            &:hover {
+                                color: var(--textColor1);
+                            }
+
+                            & .c-icon {
+                                width: 16px;
+                                height: 16px;
+                                margin: 0;
+                            }
+
+                            &.selected {
+                                border-bottom-color: var(
+                                    --colorPurpleToBrightPurple
+                                );
+                                font-weight: 600;
+                                color: var(--colorPurpleToBrightPurple);
+
+                                & .c-icon {
+                                    filter: var(
+                                        --purple-to-bright-purple-filter
+                                    );
+                                }
+                            }
                         }
 
                         & .options-button {
-                            @apply py-6 px-12 ms-auto;
-                            @apply shadow-xsZ1 rounded-8;
+                            display: grid;
+                            place-items: center;
+                            width: 32px;
+                            height: 32px;
+                            margin-inline-start: auto;
+                            border-radius: 8px;
+                            transition: background-color 0.15s;
 
-                            .c-icon {
-                                @apply filter-textColor6;
+                            &:hover {
+                                background: var(
+                                    --backgroundColorExerciseSoftPurple
+                                );
+                            }
+
+                            & .c-icon {
+                                width: 16px;
+                                height: 16px;
+                                filter: var(--textColor6-filter);
                             }
                         }
                     }
+
                     & .panels {
-                        @apply overflow-auto;
+                        overflow: auto;
                     }
+
                     & .analysis-panel {
-                        @apply px-24 pb-16;
+                        padding: 20px;
                     }
+
                     & .tests-panel {
-                        @apply pb-16;
+                        padding-bottom: 16px;
                     }
 
                     & .automated-feedback-pending,
                     & .automated-feedback-absent,
                     & .test-runner-disabled {
-                        @apply flex flex-col items-center;
-                        @apply py-24;
+                        display: flex;
+                        flex-direction: column;
+                        align-items: center;
+                        padding: 12px 8px;
+                        text-align: center;
 
                         & h3 {
-                            @apply text-18 leading-regular font-semibold text-textColor1;
-                            @apply mb-12 text-center;
                             max-width: 280px;
+                            margin-bottom: 8px;
+                            font-size: 16px;
+                            font-weight: 700;
+                            line-height: 1.4;
+                            color: var(--textColor1);
                         }
+
                         & p {
-                            @apply text-16 leading-huge text-center;
-                            max-width: 360px;
+                            max-width: 36ch;
+                            font-size: 14px;
+                            line-height: 1.55;
+                            color: var(--textColor6);
                         }
+
                         & .upsell {
-                            @apply border-1 border-borderColor6;
-                            @apply rounded-8;
-                            @apply py-8 px-16;
-                            @apply text-textColor6 leading-150;
-                            @apply text-center;
+                            padding: 8px 16px;
+                            border: 1px solid var(--borderColorCard);
+                            border-radius: 10px;
+                            line-height: 1.5;
+                            color: var(--textColor6);
+
                             & a {
-                                @apply underline;
+                                text-decoration: underline;
                             }
                         }
                     }
-                    & .automated-feedback-pending {
-                        & .c-icon {
-                            height: 24px;
-                            width: 24px;
-                            @apply mb-16 text-orange;
-                        }
+
+                    & .automated-feedback-pending .c-icon {
+                        width: 24px;
+                        height: 24px;
+                        margin-bottom: 16px;
                     }
 
                     & .automated-feedback-absent {
                         & .c-icon {
-                            height: 120px;
-                            width: 120px;
-                            @apply mb-16;
+                            width: 96px;
+                            height: 96px;
+                            margin-bottom: 8px;
                         }
+
                         & p {
-                            @apply mb-24;
+                            margin-bottom: 16px;
                         }
                     }
+
                     & .representer-feedback + .analyzer-feedback {
-                        @apply border-t-2 border-borderColor6 pt-16 mt-24;
-                        @apply mt-16 pt-16;
+                        margin-top: 16px;
+                        padding-top: 16px;
+                        border-top: 1px solid var(--borderColor7);
                     }
                 }
             }

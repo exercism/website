@@ -13,13 +13,13 @@ export function SectionHeader({
   icon: string
 }): JSX.Element {
   return (
-    <div className={`flex flex-row items-start ${className}`}>
-      <div className="p-8 me-16">
+    <div className={`dig-deeper-section-header ${className ?? ''}`}>
+      <div className="icon">
         <GraphicalIcon height={32} width={32} icon={icon} />
       </div>
       <div>
-        <h3 className="text-h3 font-bold">{title}</h3>
-        <div className="text-p-base text-textColor6">{description}</div>
+        <h3>{title}</h3>
+        <div className="description">{description}</div>
       </div>
     </div>
   )

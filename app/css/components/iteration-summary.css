@@ -1,4 +1,5 @@
-@import "../styles";
+/* One line about an iteration (track/IterationSummary.tsx): how it was submitted, its
+ * number and labels, and its test and analysis status. Plain CSS, using the theme variables. */
 
 .c-react-wrapper-track-iteration-summary {
     min-height: 48px;
@@ -13,121 +14,192 @@
     width: 100%;
     height: 100%;
 }
+
 .c-iteration-summary {
-    @apply flex items-center flex-grow;
+    display: flex;
+    flex-grow: 1;
+    align-items: center;
 
     &.--slim {
         & > .--info {
             & > .--idx {
                 & > h3 {
-                    @apply text-15;
+                    font-size: 15px;
                 }
                 & > .--latest {
-                    @apply hidden;
+                    display: none;
                 }
             }
             & > .--details {
-                @apply hidden;
+                display: none;
             }
         }
         & > .--time {
-            @apply flex;
-            @apply ms-48;
-            @apply text-textColor6 text-13;
+            display: flex;
+            margin-inline-start: 48px;
+            font-size: 13px;
+            color: var(--textColor6);
         }
     }
 
     & > .--upload-method-icon {
-        height: 24px;
         width: 24px;
-        @apply text-textColor5 me-16;
+        height: 24px;
+        margin-inline-end: 16px;
+        color: var(--textColor5);
         filter: var(--textColor2-filter);
     }
+
     & > .--info {
-        @apply flex-grow;
+        flex-grow: 1;
 
         & > .--idx {
-            @apply flex items-center;
+            display: flex;
+            align-items: center;
 
             & > h3 {
-                @apply font-semibold text-16 leading-170 text-textColor2;
-                @apply me-12;
+                margin-inline-end: 12px;
+                font-size: 16px;
+                font-weight: 600;
+                line-height: 170%;
+                color: var(--textColor2);
             }
+
             & > .--dot {
-                @apply me-16 rounded-circle bg-lightBlue;
-                height: 8px;
                 width: 8px;
+                height: 8px;
+                margin-inline-end: 16px;
+                border-radius: 50%;
+                background: #2e57e8;
             }
+
+            /* Labels are tags: 6px corners, no border */
             & > .--latest,
             & > .--published {
-                @apply text-textColor6 font-medium;
-                @apply border-1 border-borderLight rounded-5 px-8;
+                display: none;
+                align-items: center;
+                gap: 4px;
+                padding: 0 8px;
+                border-radius: 6px;
                 font-size: 12px;
+                font-weight: 600;
                 line-height: 20px;
+                white-space: nowrap;
 
-                @apply hidden md:block;
+                @media (min-width: 768px) {
+                    display: inline-flex;
+                }
             }
+
+            & > .--latest {
+                background: var(--backgroundColorExerciseStatusTagInProgress);
+                color: var(--textColorExerciseStatusTagInProgress);
+            }
+
+            /* Published: purple, with a megaphone */
+            & > .--published {
+                background: var(--backgroundColorTagPurple);
+                color: var(--textColorTagPurple);
+
+                &::before {
+                    content: "";
+                    flex-shrink: 0;
+                    width: 13px;
+                    height: 13px;
+                    background: currentColor;
+                    transform: translateY(1px);
+                    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Cpath fill='%23000' d='M15.1901 47.1136c2.0757 0.5793 4.194 -0.7004 4.715 -2.8066l3.5394 -12.251c0.0771 -0.2667 -0.0629 -0.548 -0.322 -0.6474l-8.7675 -3.3643c-0.2583 -0.0991 -0.5496 0.0152 -0.6714 0.2636L7.832 40.2335c-1.0696 2.1888 0.078 4.8484 2.4122 5.4998l4.9459 1.3803Z'/%3E%3Cpath fill='%23000' d='M35.594 11.9933c-0.3142 -0.0635 -0.6404 0.0175 -0.8885 0.2206 -0.2482 0.203 -0.3921 0.5067 -0.3921 0.8274v17.1056c0 0.3207 0.1439 0.6244 0.3921 0.8274 0.2481 0.203 0.5743 0.2841 0.8885 0.2206 4.0621 -0.8199 8.5457 -2.7875 10.0651 -3.4857 0.5457 -0.2508 1.1219 -0.719 1.3576 -1.4822 0.2413 -0.7813 0.5033 -2.1874 0.5033 -4.6329 0 -2.4455 -0.2621 -3.8516 -0.5033 -4.6329 -0.2357 -0.7632 -0.8119 -1.2314 -1.3576 -1.4822 -1.5194 -0.6982 -6.003 -2.6658 -10.0651 -3.4857Z'/%3E%3Cpath fill='%23000' fill-opacity='.45' d='M0.48 21.0602c0 3.0731 0.2351 5.2348 0.4984 6.6926 0.3634 2.0121 2.0152 3.1838 3.7582 3.4322 5.1993 0.7408 19.1385 3.1153 28.1794 9.211 1.3872 0.9353 3.0298 1.2294 4.4558 0.7522 1.4699 -0.4919 2.5498 -1.7535 2.8082 -3.5625 0.4908 -3.4368 0.926 -8.6912 0.926 -16.5255s-0.4352 -13.0887 -0.926 -16.5254c-0.2584 -1.8091 -1.3384 -3.0707 -2.8082 -3.5625 -1.426 -0.4773 -3.0686 -0.1831 -4.4558 0.7521 -9.0409 6.0957 -22.9801 8.4702 -28.1794 9.2111 -1.743 0.2483 -3.3948 1.42 -3.7582 3.4321C0.7151 15.8255 0.48 17.987 0.48 21.0602Z'/%3E%3Cpath fill='%23000' d='M0.9784 27.7528C0.7151 26.2948 0.48 24.1333 0.48 21.0602c0 -3.0733 0.2351 -5.2348 0.4984 -6.6927 0.3634 -2.0121 2.0152 -3.1838 3.7582 -3.4322 1.0899 -0.1552 2.5639 -0.3824 4.2962 -0.7004v21.6505c-1.7323 -0.318 -3.2063 -0.5451 -4.2962 -0.7005 -1.743 -0.2483 -3.3948 -1.4201 -3.7582 -3.4321Z'/%3E%3C/svg%3E")
+                        center / contain no-repeat;
+                }
+            }
+
             & > .--latest + .--published {
-                @apply ms-8;
+                margin-inline-start: 8px;
             }
         }
+
         & > .--details {
-            @apply text-14 text-textColor6 font-medium leading-160;
+            font-size: 14px;
+            font-weight: 500;
+            line-height: 160%;
+            color: var(--textColor6);
         }
     }
+
     & .--out-of-date {
-        @apply flex items-center;
-        @apply me-24;
-        @apply text-14 font-bold font-mono text-orange;
-        & .c-icon {
-            height: 16px;
-            width: 16px;
-            filter: var(--orange-filter);
-            @apply me-12;
-        }
-    }
-    & > .c-copy-text-to-clipboard {
-        @apply border-borderColor6 shadow-xsZ1 ms-32;
-        @apply w-auto;
-        @apply py-0 px-12;
-        height: 40px;
-        & .c-icon {
-            @apply filter-textColor6;
-            @apply m-0;
-            height: 16px;
-            width: 16px;
-        }
-    }
-    & .--feedback {
-        @apply border-1 border-borderColor5 rounded-5;
-        @apply flex items-center;
-        @apply px-12 py-6 ms-16;
+        display: flex;
+        align-items: center;
+        margin-inline-end: 24px;
+        font-family: "Source Code Pro", monospace;
+        font-size: 14px;
+        font-weight: 700;
+        color: #f69605;
 
         & .c-icon {
-            height: 16px;
             width: 16px;
-            @apply me-12 filter-textColor6;
+            height: 16px;
+            margin-inline-end: 12px;
+            filter: var(--orange-filter);
+        }
+    }
+
+    & > .c-copy-text-to-clipboard {
+        width: auto;
+        height: 40px;
+        margin-inline-start: 32px;
+        padding: 0 12px;
+        border-color: var(--borderColor6);
+        box-shadow: 0px 2px 4px 0px rgba(var(--shadowColorMain), 0.3);
+
+        & .c-icon {
+            width: 16px;
+            height: 16px;
+            margin: 0;
+            filter: var(--textColor6-filter);
+        }
+    }
+
+    & .--feedback {
+        display: flex;
+        align-items: center;
+        margin-inline-start: 16px;
+        padding: 6px 12px;
+        border: 1px solid var(--borderColor5);
+        border-radius: 5px;
+
+        & .c-icon {
+            width: 16px;
+            height: 16px;
+            margin-inline-end: 12px;
+            filter: var(--textColor6-filter);
         }
 
         & .--count {
-            @apply text-textColor3 font-bold font-mono text-15 leading-120;
-            @apply flex items-center;
+            display: flex;
+            align-items: center;
+            font-family: "Source Code Pro", monospace;
+            font-size: 15px;
+            font-weight: 700;
+            line-height: 120%;
+            color: var(--textColor3);
 
             &.--essential {
-                @apply text-darkRed;
+                color: #d03b3b;
             }
 
             &.--actionable {
-                @apply text-orange;
+                color: #f69605;
             }
 
             & + .--count {
-                @apply border-s-1 border-borderColor5;
-                @apply ms-12 ps-12;
+                margin-inline-start: 12px;
+                padding-inline-start: 12px;
+                border-inline-start: 1px solid var(--borderColor5);
             }
         }
     }
+
     & > .--time {
-        @apply hidden;
+        display: none;
     }
 }

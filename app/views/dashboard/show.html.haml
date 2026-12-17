@@ -28,28 +28,27 @@
           = t('.summary_bar.journey_link')
           = graphical_icon("chevron-right")
 
-  %article.lg-container.container.flex
+  %article.lg-container.container
     .lhs
-      .header-intro.mb-16
-        = graphical_icon "logo"
+      .header-intro
         .content
           %h1.flex= t('.header_intro.welcome', user_handle: current_user.handle)
           %p.welcome
             = t('.header_intro.welcome_message')
             %strong= t('.header_intro.exercism_status')
 
-      %h2.where-to-start.text-h3.mb-16= t('.where_to_start')
+      %h2.where-to-start= t('.where_to_start')
       %section.actions-section
-        = link_to tracks_path, class: 'action e-hover-grow' do
+        = link_to tracks_path, class: 'action' do
           = graphical_icon "bookworm", category: 'graphics'
           = t('.actions.continue_learning')
-        = link_to mentoring_inbox_path, class: 'action e-hover-grow' do
+        = link_to mentoring_inbox_path, class: 'action' do
           = graphical_icon "mentoring", category: 'graphics'
           = t('.actions.try_mentoring')
-        = link_to community_path, class: 'action e-hover-grow' do
+        = link_to community_path, class: 'action' do
           = graphical_icon "contributing-header", category: 'graphics'
           = t('.actions.get_involved')
-        = link_to donate_url, class: 'action e-hover-grow' do
+        = link_to donate_url, class: 'action' do
           = graphical_icon "floating-cash", category: 'graphics'
           = t('.actions.donate')
 

@@ -1,177 +1,295 @@
-@import "../styles";
-
+/* A concept page (tracks/concepts/show). Plain CSS: colours come from the
+ * theme variables in ui-kit/colors.css. Two columns from 1200px (mxl). */
 #page-concept-show {
+    padding-bottom: 72px;
+
+    /* A white band with a soft shadow, holding the breadcrumbs and the title */
     & .concept-header {
+        position: relative;
+        z-index: 2;
+        margin-bottom: 28px;
+        background: var(--backgroundColorA);
+        box-shadow: var(--box-shadow-card);
+
+        & .c-track-breadcrumbs {
+            border-bottom-color: var(--borderColorConceptDivider);
+            background: var(--backgroundColorA);
+
+            & .c-icon.--hex {
+                display: grid;
+                place-items: center;
+
+                & img {
+                    width: 16px;
+                    height: 16px;
+                }
+            }
+
+            & .exercise-title {
+                font-weight: 600;
+                color: var(--textColor6);
+            }
+        }
+
         & > .container {
-            @apply flex items-center py-24;
+            display: flex;
+            align-items: center;
+            padding-top: 24px;
+            padding-bottom: 24px;
         }
-        background: linear-gradient(
-            180deg,
-            var(--backgroundColorI) 0%,
-            transparent 100%
-        );
+
         & .c-concept-icon {
-            @apply me-32;
+            flex-shrink: 0;
+            margin-inline-end: 32px;
         }
+
         & .info {
-            @apply flex-grow;
+            flex-grow: 1;
+            min-width: 0;
         }
+
         & h1 {
-            @apply flex items-center text-h1 mb-8;
+            display: flex;
+            align-items: center;
+            margin-bottom: 2px;
+            font-size: 32px;
+            font-weight: 700;
+            line-height: 1.1;
+            letter-spacing: -0.02em;
+            color: var(--textColor1);
+
             & small {
-                @apply text-18 ms-16 me-12 text-textColor5 font-normal;
+                margin-inline: 16px 12px;
+                font-size: 18px;
+                font-weight: 400;
+                letter-spacing: 0;
+                color: var(--textColor6);
             }
             & .c-track-icon {
-                /* TODO: Switch these */
-                /*@mixin track-icon 48px;*/
                 width: 48px;
                 height: 48px;
             }
         }
+
         & .exercises {
-            @apply flex items-center text-18 text-textColor1;
-            & .c-icon {
-                @apply me-8;
-                height: 24px;
-                width: 24px;
-                @apply filter-textColor1;
-            }
-        }
-        & .progress {
-            @apply flex-shrink-0;
-
-            & .progress-text {
-                @apply flex items-center justify-end;
-                @apply text-16 leading-150 text-textColor2 font-semibold;
-                @apply mb-12;
-
-                &.completed {
-                    @apply font-semibold;
-                    color: var(--textColorProgressTextCompleted);
-                    & .c-icon {
-                        @apply block;
-                    }
-                }
-            }
-            & .progress-exercises {
-                @apply flex justify-end items-center;
-                & .c-ed {
-                    @apply ms-16;
-                }
-            }
-        }
-    }
-
-    & section.mastered-heading {
-        @apply flex items-center py-12 px-32 shadow-lg rounded-8 mb-32;
-        @apply border-2 border-darkGreen;
-        background: var(--backgroundColorCompletedHeading);
-
-        .c-prominent-link {
-            color: var(--backgroundColorNotificationsUnreadDot);
-            .c-icon {
-                filter: var(--iconFilterNotificationsProminentLink);
-            }
-        }
-        & .check-mark-icon {
-            height: 32px;
-            width: 32px;
-            @apply me-16;
-        }
-        & .text {
-            @apply text-h5 flex-grow;
-        }
-    }
-
-    & .rhs {
-        @apply flex-shrink-0;
-        @screen xl {
-            width: 520px;
-        }
-    }
-    & section.about {
-        @apply mb-32 bg-backgroundColorA rounded-8 shadow-lg;
-        & .links {
-            @apply mt-32;
-            & h3 {
-                @apply text-h3 mb-16;
-            }
-            & ul {
-                @apply flex flex-wrap gap-12;
-            }
-            & a {
-                @apply flex items-center;
-                @apply shadow-base py-6 px-16 rounded-100;
-                & .c-bg-img {
-                    @apply me-12;
-                    height: 16px;
-                    width: 16px;
-                }
-                & .c-icon {
-                    height: 12px;
-                    width: 12px;
-                    @apply ms-8;
-                    filter: var(--textColor6-filter);
-                }
-            }
-        }
-    }
-    & section.extra-info {
-        @apply flex items-center;
-
-        & a {
-            @apply text-15 text-textColor6 font-medium;
-            @apply flex items-center;
-            @apply ms-auto;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 16px;
+            font-weight: 500;
+            line-height: 1.5;
+            color: var(--textColor6);
 
             & .c-icon {
+                width: 22px;
+                height: 22px;
                 filter: var(--textColor6-filter);
             }
+        }
+    }
 
-            & .github-icon {
-                height: 22px;
-                width: 22px;
-                @apply me-16;
+    & .concept-columns {
+        display: flex;
+        flex-direction: column;
+        gap: 32px;
+
+        & > .main {
+            flex-grow: 1;
+            min-width: 0;
+        }
+        & > .rhs {
+            flex-shrink: 0;
+        }
+    }
+
+    /* The about text, as a card */
+    & section.about {
+        margin-bottom: 32px;
+        padding: 20px;
+        border: 1px solid var(--borderColorCard);
+        border-radius: 14px;
+        background: var(--backgroundColorA);
+        box-shadow: var(--box-shadow-card);
+
+        & .c-textual-content {
+            & h2 {
+                margin-bottom: 8px;
+                font-size: 24px;
+                font-weight: 700;
+                line-height: 1.3;
+                color: var(--textColor1);
             }
-            & .action-icon {
-                height: 12px;
-                width: 12px;
-                @apply ms-12;
+            & h3 {
+                font-size: 18px;
+                font-weight: 700;
+                color: var(--textColor1);
+            }
+            & p,
+            & li {
+                font-size: 16px;
+                line-height: 1.65;
+            }
+            & pre {
+                border-radius: 10px;
+            }
+        }
+
+        /* Learn More: a plain bulleted list of links, each with the external link icon */
+        & .links {
+            margin-top: 32px;
+            padding-top: 20px;
+            border-top: 1px solid var(--borderColorConceptDivider);
+
+            & h3 {
+                margin-bottom: 12px;
+                font-size: 17px;
+                font-weight: 700;
+                line-height: 1.3;
+                color: var(--textColor1);
+            }
+            & ul {
+                padding-inline-start: 20px;
+                list-style: disc;
+            }
+            & li {
+                margin-bottom: 6px;
+                color: var(--colorPurpleToBrightPurple);
+
+                &::marker {
+                    color: var(--colorPurpleToBrightPurple);
+                }
+            }
+            & a {
+                display: inline-flex;
+                align-items: center;
+                gap: 6px;
+                font-size: 15px;
+                font-weight: 600;
+                line-height: 1.55;
+                color: var(--colorPurpleToBrightPurple);
+
+                &:hover span {
+                    text-decoration: underline;
+                }
+
+                & .c-icon {
+                    width: 14px;
+                    height: 14px;
+                    filter: var(--purple-to-bright-purple-filter);
+                }
             }
         }
     }
 
+    /* The mastered message, at the top of the right-hand column */
+    & section.mastered-heading {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 22px;
+        padding: 12px 18px;
+        border: 1px solid var(--borderColorConceptMasteredHeading);
+        border-radius: 14px;
+        background: var(--backgroundColorConceptMasteredHeading);
+        color: var(--textColorConceptMasteredHeading);
+
+        & .check-mark-icon {
+            flex-shrink: 0;
+            width: 24px;
+            height: 24px;
+        }
+        & .text {
+            flex-grow: 1;
+            font-size: 14px;
+            font-weight: 600;
+            line-height: 1.55;
+        }
+        & .c-prominent-link {
+            flex-shrink: 0;
+            font-size: 14px;
+            white-space: nowrap;
+        }
+    }
+
+    /* The learning and practice exercises in the right-hand column */
     & .learn,
     & .practice {
         & h3 {
-            @apply flex items-center text-h4 mb-16;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 16px;
+            font-size: 20px;
+            font-weight: 600;
+            line-height: 1.4;
+            color: var(--textColor1);
+
             & .c-icon {
-                @apply me-16;
-                height: 24px;
-                width: 24px;
-                @apply filter-textColor1;
+                flex-shrink: 0;
+                width: 22px;
+                height: 22px;
+                filter: var(--textColor1-filter);
             }
         }
         & .exercises {
-            @apply flex flex-col;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+
             & .c-react-wrapper-common-exercise-widget {
-                @apply w-100 mb-12;
+                width: 100%;
             }
         }
     }
     & .learn + .practice {
-        @apply mt-16;
+        margin-top: 28px;
     }
+
+    /* Practice is locked until the concept is learnt: a line with a padlock */
     & .practice-locked-bar {
-        @apply mt-36 mb-48 border-t-1 border-borderColor6;
-        @apply relative;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin: 24px 0;
+
+        &::before,
+        &::after {
+            content: "";
+            flex-grow: 1;
+            height: 1px;
+            background: var(--borderColorCard);
+        }
         & .c-icon {
-            @apply absolute;
-            height: 42px;
-            width: 42px;
-            top: -21px;
-            left: 50%;
-            margin-inline-start: -21px;
+            width: 40px;
+            height: 40px;
+        }
+    }
+
+    @media (min-width: 1200px) {
+        & .concept-columns {
+            flex-direction: row;
+            align-items: flex-start;
+            gap: 40px;
+
+            & > .rhs {
+                width: 480px;
+            }
+        }
+
+        & section.about {
+            padding: 24px 32px;
+        }
+    }
+
+    /* The title steps up in size like .text-h1 */
+    @media (min-width: 768px) {
+        & .concept-header h1 {
+            font-size: 34px;
+        }
+    }
+    @media (min-width: 1024px) {
+        & .concept-header h1 {
+            font-size: 39px;
         }
     }
 }

@@ -10,7 +10,7 @@ export function Articles({ articles }: { articles: Article[] }): JSX.Element {
   const { t } = useAppTranslation('components/track/dig-deeper-components')
 
   return (
-    <div className="flex flex-col">
+    <div className="dig-deeper-section articles">
       <SectionHeader
         title={t('sectionHeader.articles')}
         description={
@@ -19,10 +19,9 @@ export function Articles({ articles }: { articles: Article[] }): JSX.Element {
             : t('sectionHeader.noArticles', { exerciseTitle: exercise.title })
         }
         icon="dig-deeper-gradient"
-        className="mb-16"
       />
 
-      <div className="lg:flex lg:flex-col grid grid-cols-1 md:grid-cols-2 gap-x-16 lg:gap-x-[unset]">
+      <div className="snippets">
         {articles.length > 0 &&
           articles.map((i) => {
             return <ArticleSnippet key={i.title} article={i} />

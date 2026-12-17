@@ -37,6 +37,7 @@ function LayoutButton({ currentLayout, layout, setLayout }) {
   return (
     <button
       onClick={() => setLayout(layout)}
+      aria-pressed={selected}
       className={assembleClassNames(
         'p-12',
         selected ? 'bg-purple' : 'bg-backgroundColorA'

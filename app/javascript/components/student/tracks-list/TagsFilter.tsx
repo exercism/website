@@ -1,6 +1,7 @@
 // i18n-key-prefix: tagsFilter
 // i18n-namespace: components/student/tracks-list
 import React, { useState, useEffect, useRef, useCallback } from 'react'
+import { createPortal } from 'react-dom'
 import { TagOptionList } from './TagOptionList'
 import { GraphicalIcon } from '../../common/GraphicalIcon'
 import { TagOption } from '../TracksList'
@@ -11,11 +12,14 @@ export const TagsFilter = ({
   setTags,
   value,
   numTracks,
+  stateContainer,
 }: {
   options: readonly TagOption[]
   setTags: (tags: string[]) => void
   value: string[]
   numTracks: number
+  // Where "Showing all N tracks" goes: above the list, out of the search bar.
+  stateContainer: HTMLElement | null
 }): JSX.Element => {
   const { t } = useAppTranslation('components/student/tracks-list')
   const [expanded, setExpanded] = useState(false)
@@ -99,28 +103,31 @@ export const TagsFilter = ({
         className="--tag-option-list"
         {...(expanded ? {} : { hidden: true })}
       >
-        <div className="lg-container container">
-          <TagOptionList
-            selectedTags={selectedTags}
-            options={options}
-            setSelectedTags={setSelectedTags}
-            onSubmit={() => {
-              setTags(selectedTags)
-              setExpanded(false)
-            }}
-            onClose={() => setExpanded(false)}
-          />
-        </div>
+        <TagOptionList
+          selectedTags={selectedTags}
+          options={options}
+          setSelectedTags={setSelectedTags}
+          onSubmit={() => {
+            setTags(selectedTags)
+            setExpanded(false)
+          }}
+          onClose={() => setExpanded(false)}
+        />
       </div>
-      <div className="--state">
-        <p>{t('tagsFilter.showingAll', { count: numTracks })}</p>
-        {value !== undefined && value.length > 0 ? (
-          <button onClick={handleReset} className="--reset-btn">
-            <GraphicalIcon icon="reset" />
-            {t('tagsFilter.resetFilters')}
-          </button>
-        ) : null}
-      </div>
+      {stateContainer
+        ? createPortal(
+            <div className="--state">
+              <p>{t('tagsFilter.showingAll', { count: numTracks })}</p>
+              {value !== undefined && value.length > 0 ? (
+                <button onClick={handleReset} className="--reset-btn">
+                  <GraphicalIcon icon="reset" />
+                  {t('tagsFilter.resetFilters')}
+                </button>
+              ) : null}
+            </div>,
+            stateContainer
+          )
+        : null}
     </>
   )
 }

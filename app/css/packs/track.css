@@ -26,6 +26,7 @@
 @import "../pages/exercise-generic";
 @import "../pages/exercises-index";
 @import "../pages/iterations-index";
+@import "../pages/dig-deeper";
 @import "../pages/community-solutions-index";
 @import "../pages/community-solution-show";
 @import "../components/exercise-status-tag";

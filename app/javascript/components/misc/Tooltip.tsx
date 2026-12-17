@@ -62,6 +62,11 @@ export type TooltipProps = {
   // sides. It sits over the tooltip's own border, so the tooltip and arrow
   // share one outline.
   arrowBorderColor?: string
+  // The rounded arrow's colours. A stroke outlines the arrow, for a tooltip with
+  // a border, and the arrow then overlaps that border so it joins the tooltip.
+  arrowColors?: { fill: string; stroke?: string }
+  // Called when the tooltip opens or closes.
+  onOpenChange?: (open: boolean) => void
   // Called with the tooltip element when it opens and each time its content
   // changes, such as when fetched HTML arrives.
   onContentChange?: (element: HTMLElement) => void
@@ -122,6 +127,8 @@ export const Tooltip = ({
   arrow = false,
   arrowColor = GENERIC_ARROW_COLORS.fill,
   arrowBorderColor,
+  arrowColors = { fill: arrowColor, stroke: GENERIC_ARROW_COLORS.stroke },
+  onOpenChange,
   onContentChange,
 }: TooltipProps): JSX.Element => {
   const [uncontrolledOpen, setUncontrolledOpen] = useState(false)
@@ -171,6 +178,7 @@ export const Tooltip = ({
   }, [reference, refs])
   useNativeReferenceProps(reference, getReferenceProps)
   useContentObserver(refs.floating, isMounted, onContentChange)
+  useOpenChangeCallback(open, onOpenChange)
 
   const child = isValidElement<Record<string, unknown>>(children)
     ? children
@@ -189,7 +197,9 @@ export const Tooltip = ({
           zIndex: 9999,
           // Clicks pass through a tooltip unless it is interactive and open,
           // so it never covers the element underneath, even while fading out.
-          pointerEvents: interactive && open ? undefined : 'none',
+          // An open interactive tooltip always takes the pointer, even inside
+          // a parent with pointer-events: none (such as the concept map).
+          pointerEvents: interactive && open ? 'auto' : 'none',
         }}
         {...getFloatingProps()}
       >
@@ -210,13 +220,14 @@ export const Tooltip = ({
                 width={16}
                 height={6}
                 d={ARROW_PATH}
-                fill={arrowColor}
-                stroke={GENERIC_ARROW_COLORS.stroke}
-                strokeWidth={1}
-                // Overlaps the tooltip's border, so the arrow joins it.
-                style={{
-                  [context.placement.split('-')[0]]: 'calc(100% - 1px)',
-                }}
+                fill={arrowColors.fill}
+                stroke={arrowColors.stroke}
+                strokeWidth={arrowColors.stroke ? 1 : 0}
+                style={
+                  arrowColors.stroke
+                    ? { [context.placement.split('-')[0]]: 'calc(100% - 1px)' }
+                    : undefined
+                }
               />
             )
           ) : null}
@@ -340,6 +351,22 @@ function asReactEvent(event: Event): Event {
       return typeof value === 'function' ? value.bind(target) : value
     },
   })
+}
+
+function useOpenChangeCallback(
+  open: boolean,
+  onOpenChange: ((open: boolean) => void) | undefined
+) {
+  const callbackRef = useRef(onOpenChange)
+  callbackRef.current = onOpenChange
+  const wasOpen = useRef(open)
+
+  useEffect(() => {
+    if (wasOpen.current === open) return
+
+    wasOpen.current = open
+    callbackRef.current?.(open)
+  }, [open])
 }
 
 function useContentObserver(

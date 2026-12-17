@@ -1,44 +1,83 @@
-.c-tracks-zero-section {
-    .track-icons {
-        @apply relative flex mb-20;
+/* Empty-state cards on the dashboard (no tracks yet, mentoring). Plain CSS, in the
+ * restyled card style: 14px corners, card border and shadow. */
 
-        .c-track-icon {
-            height: 64px;
-            width: 64px;
-            margin-inline-start: -18px;
+.c-tracks-zero-section {
+    & .track-icons {
+        position: relative;
+        display: flex;
+        margin-bottom: 4px;
+
+        & .c-track-icon {
+            width: 40px;
+            height: 40px;
+
+            &:not(:first-child) {
+                margin-inline-start: -10px;
+            }
         }
     }
 }
 
 .c-zero-section {
-    @apply flex flex-col items-center;
-    @apply shadow-base rounded-8 py-28 px-24;
-    @apply text-center;
-    @apply mb-24;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 24px;
+    padding: 32px 40px;
+    border: 1px solid var(--borderColorCard);
+    border-radius: 14px;
+    background: var(--backgroundColorA);
+    box-shadow: var(--box-shadow-card);
+    text-align: center;
 
-    .c-icon {
-        width: 96px;
-        height: 96px;
-        @apply mb-16;
+    & > .c-icon {
+        width: 120px;
+        height: auto;
     }
-    h3 {
-        @apply text-h5 mb-8;
+    & h3 {
+        font-size: 18px;
+        font-weight: 700;
+        line-height: 1.4;
+        color: var(--textColor1);
     }
-    p {
-        @apply text-p-base;
-        @apply text-textColor6;
+    & p {
+        max-width: 34ch;
+        font-size: 14px;
+        line-height: 1.55;
+        color: var(--textColor5);
+        text-wrap: balance;
+
+        & strong {
+            font-weight: 600;
+            color: var(--textColor1);
+        }
     }
-    p + * {
-        @apply mt-20;
+    & p + * {
+        margin-top: 6px;
+    }
+
+    & .buttons {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 10px;
+    }
+
+    @media (max-width: 768px) {
+        padding: 28px 24px;
     }
 }
 
 .mentoring-zero-section {
-    .btn-primary,
-    .btn-default {
-        @apply whitespace-normal flex-shrink;
-        @apply h-auto py-8;
-        min-height: 40px;
+    & .btn-primary,
+    & .btn-default {
+        flex-shrink: 1;
         max-width: 100%;
+        min-height: 40px;
+        height: auto;
+        padding-top: 8px;
+        padding-bottom: 8px;
+        white-space: normal;
     }
 }

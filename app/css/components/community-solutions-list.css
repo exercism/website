@@ -1,37 +1,82 @@
-@import "../styles";
+/* The search, sort and layout tools above a list of community solutions
+ * (ExerciseCommunitySolutionsList, favorites). Plain CSS. */
 
 .c-community-solutions-list {
     & > .c-search-bar {
+        gap: 12px;
+
+        & > div {
+            gap: 12px;
+        }
+
         input.--search {
-            @apply !m-0;
+            margin: 0 !important;
         }
 
         & .c-checkbox-wrapper {
-            @apply me-16;
+            margin-inline-end: 16px;
+
             & .c-checkbox {
-                @apply me-8;
+                margin-inline-end: 8px;
             }
+
             & .row > .c-icon {
                 width: 24px;
                 height: 24px;
                 filter: var(--dark-green-filter);
             }
         }
-        & .c-iteration-processing-status {
-            & .--status {
-                @apply hidden;
-            }
+
+        & .c-iteration-processing-status .--status {
+            display: none;
         }
     }
 
     .c-single-select {
         button {
-            @apply justify-between;
+            justify-content: space-between;
+
             .value {
-                @apply me-0;
+                margin-inline-end: 0;
             }
+
             .c-icon.action-icon {
-                @apply ms-0;
+                margin-inline-start: 0;
+            }
+        }
+    }
+
+    /* Grid or list: a segmented toggle, the pressed one in soft purple */
+    & .layout-select {
+        gap: 4px;
+        padding: 4px;
+        border: 1px solid var(--borderColorCard);
+        border-radius: 10px;
+        background: var(--backgroundColorA);
+
+        & button {
+            display: grid;
+            place-items: center;
+            width: 38px;
+            height: 38px;
+            padding: 0;
+            border-radius: 7px;
+            background: none;
+
+            & .c-icon {
+                width: 20px;
+                height: 20px;
+                filter: var(--textColor6-filter);
+                opacity: 0.55;
+            }
+
+            &[aria-pressed="true"] {
+                background: var(--backgroundColorTagPurple);
+
+                & .c-icon {
+                    filter: var(--purple-to-bright-purple-filter);
+                    opacity: 1;
+                }
             }
         }
     }

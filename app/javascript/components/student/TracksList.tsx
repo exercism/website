@@ -1,12 +1,12 @@
 import React, { useCallback, useState, useEffect } from 'react'
 import { Request, usePaginatedRequestQuery } from '../../hooks/request-query'
 import { TagsFilter } from './tracks-list/TagsFilter'
+import { StatusFilter, type TrackStatus } from './tracks-list/StatusFilter'
 import { List } from './tracks-list/List'
 import { ResultsZone } from '../ResultsZone'
 import { useList } from '../../hooks/use-list'
 import { StudentTrack } from '../types'
 import { useHistory, removeEmpty } from '../../hooks/use-history'
-import { OrderSelect } from './tracks-list/OrderSelect'
 import { useAppTranslation } from '@/i18n/useAppTranslation'
 
 type APIResponse = {
@@ -14,6 +14,7 @@ type APIResponse = {
 }
 
 export type TagOption = {
+  slug: string
   category: string
   options: {
     value: string
@@ -56,13 +57,24 @@ export default ({
     setQuery({ ...request.query, tags: [] })
   }, [request.query, setQuery])
 
-  const sortedTracks = resolvedData?.tracks.sort((a, b) => {
-    if (a.lastTouchedAt === null || b.lastTouchedAt === null) {
-      return 0
-    }
+  // Joined tracks count as in progress. The page filters what it has, so the
+  // status isn't sent to the server.
+  const [status, setStatus] = useState<TrackStatus>('all')
+  const sortedTracks = resolvedData?.tracks
+    .filter((track) =>
+      status === 'all'
+        ? true
+        : status === 'in_progress'
+        ? track.isJoined
+        : !track.isJoined
+    )
+    .sort((a, b) => {
+      if (a.lastTouchedAt === null || b.lastTouchedAt === null) {
+        return 0
+      }
 
-    return a.lastTouchedAt > b.lastTouchedAt ? -1 : 1
-  })
+      return a.lastTouchedAt > b.lastTouchedAt ? -1 : 1
+    })
 
   useHistory({ pushOn: removeEmpty(request.query) })
 
@@ -77,6 +89,8 @@ export default ({
     }
   }, [setRequestCriteria, criteria])
 
+  const [stateContainer, setStateContainer] = useState<HTMLElement | null>(null)
+
   return (
     <div className="tracks-list">
       <section className="c-search-bar">
@@ -88,16 +102,19 @@ export default ({
             onChange={(e) => setCriteria(e.target.value)}
             value={criteria || ''}
           />
+          <StatusFilter value={status} setValue={setStatus} />
           <TagsFilter
             setTags={setTags}
             options={tagOptions}
             value={request.query.tags ?? []}
-            numTracks={resolvedData ? resolvedData.tracks.length : 0}
+            numTracks={sortedTracks ? sortedTracks.length : 0}
+            stateContainer={stateContainer}
           />
-          <OrderSelect value="last_touched_first" setValue={() => null} />
         </div>
       </section>
       <section className="lg-container container">
+        {/* TagsFilter puts "Showing all N tracks" here. */}
+        <div ref={setStateContainer} className="tracks-list-state" />
         {isError && <p>{t('tracksList.somethingWentWrong')}</p>}
         {resolvedData && (
           <ResultsZone isFetching={isFetching}>

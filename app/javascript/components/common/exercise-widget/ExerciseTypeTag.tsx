@@ -1,7 +1,6 @@
 // i18n-key-prefix: exerciseTypeTag
 // i18n-namespace: components/common/exercise-widget
 import React from 'react'
-import { GraphicalIcon } from '../../common'
 import { Size, ExerciseType } from '../../types'
 import { useAppTranslation } from '@/i18n/useAppTranslation'
 
@@ -19,7 +18,6 @@ export const ExerciseTypeTag = ({
     case 'concept':
       return (
         <div className={`c-exercise-type-tag --concept ${sizeClassName}`}>
-          <GraphicalIcon icon="concept-exercise" />{' '}
           {t('exerciseTypeTag.learningExercise')}
         </div>
       )

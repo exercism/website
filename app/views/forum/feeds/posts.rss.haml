@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+%rss{ "xmlns:atom": "http://www.w3.org/2005/Atom", "xmlns:dc": "http://purl.org/dc/elements/1.1/", version: "2.0" }
+  %channel
+    = render "channel", title: @title, link: @link, description: @description
+    - @posts.each do |post|
+      - url = forum_thread_post_url(post.thread.slug, post.thread, post.number)
+      %item
+        %title= post.thread.title_text
+        %link= url
+        %guid{ isPermaLink: "true" }= url
+        = tag.pubDate post.created_at.rfc822
+        %dc:creator= post.user.handle
+        %description= post.content_html

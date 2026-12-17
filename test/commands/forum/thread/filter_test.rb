@@ -135,6 +135,24 @@ class Forum::Thread::FilterTest < ActiveSupport::TestCase
     assert_threads([fresh], user:, filter: "new")
   end
 
+  test "watched lists the threads the user watches and the threads in the lists they watch, apart from muted ones" do
+    user = create :user
+    watched = thread_in(Forum::Category.find(:off_topic))
+    create(:forum_thread_watch, thread: watched, user:)
+    in_area = thread_in(@area)
+    muted = thread_in(@area)
+    create(:forum_thread_watch, thread: muted, user:, watching: false)
+    create(:forum_category_watch, user:, category: @support)
+    programming = Forum::Category.find(:programming)
+    general = thread_in(programming)
+    thread_in(programming, track: create(:track))
+    create(:forum_category_watch, user:, category: programming, general: true)
+    thread_in(Forum::Category.find(:off_topic))
+
+    assert_threads([watched, in_area, general], user:, watched: true)
+    assert_threads([], user: create(:user), watched: true)
+  end
+
   private
   def thread_in(category, **attributes)
     create(:forum_thread, category:, **attributes).tap do |thread|

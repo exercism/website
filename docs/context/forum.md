@@ -130,7 +130,7 @@ The category, area, track and exercise are in the path, so that each track's and
 `Forum::ResolveListPath` reads the path.
 A path that names nothing (an unknown track or exercise, a track in a category not about tracks, a locale outside Translation or one that isn't in `Forum::THREAD_LOCALES`, or too many parts) is a 404.
 So `/forum/support/ruby` and `/forum/support/translation/ruby` are 404s.
-Each word has one meaning where it stands, so `Forum::RESERVED_CATEGORY_SLUGS` (the forum's own route words: `t`, `search` and `new`) can't be a category's slug, and `Forum::RESERVED_TRACK_SLUGS` (`general` and the areas' slugs, old and new) can't be a track's slug. `test/models/forum/reserved_slugs_test.rb` checks the categories and every known track against them, and `Forum::ResolveListPath` reports to Sentry if a request finds a track with a reserved slug. An exercise only ever follows a track, so its slug can't be ambiguous.
+Each word has one meaning where it stands, so `Forum::RESERVED_CATEGORY_SLUGS` (the forum's own route words: `t`, `search`, `new` and `posts`) can't be a category's slug, and `Forum::RESERVED_TRACK_SLUGS` (`general` and the areas' slugs, old and new) can't be a track's slug. `test/models/forum/reserved_slugs_test.rb` checks the categories and every known track against them, and `Forum::ResolveListPath` reports to Sentry if a request finds a track with a reserved slug. An exercise only ever follows a track, so its slug can't be ambiguous.
 
 The other choices are in the query string:
 
@@ -508,6 +508,29 @@ Signed-out page loads of the thread list and the thread pages are cached by Clou
 Because the HTML is cached, `ThreadViewBeacon` tells the server when someone views a thread. The server counts only signed-out visitors there. A signed-in visitor's view is counted when `ReadingTracker` saves how far they have read.
 
 `Forum::Thread::RecordAnonymousView` counts a signed-out visitor once for each thread. It keeps a row in `forum_thread_anonymous_views` for each thread and visitor (a hash of their IP address), and adds to the thread's `views_count` only when it makes a new row. Every night, `DeleteExpiredForumAnonymousViewsJob` deletes the rows that are over 24 hours old, so the table stays small, and a visitor who comes back after a day counts again.
+
+## RSS feeds
+
+Every page that lists threads or posts has an RSS feed at its own URL with `.rss` on the end (`Forum::FeedsController`, with the views in `app/views/forum/feeds/`).
+
+| URL                                          | Lists                                                         |
+| -------------------------------------------- | ------------------------------------------------------------- |
+| `/forum.rss` and `/forum/<category>/....rss` | A list's newest threads, each with its opening post           |
+| `/forum/t/<slug>/<id>.rss`                   | A thread's newest posts                                       |
+| `/forum/posts.rss`                           | The newest posts across the forum (it has no page of its own) |
+
+A list's feed takes the list's path and the same query as its page (`mine`, `status` and `filter`), so `/forum/programming/ruby.rss?status=unresolved` lists the newest unresolved threads about Ruby.
+It lists threads by when they were started, newest first, and ignores `order` and `page`.
+Each feed has the newest 50 items (`Forum::FEED_LENGTH`), found by `Forum::Thread::RetrieveForFeed` and `Forum::Post::RetrieveForFeed`.
+Both go by id, newest first, because imported threads and posts kept Discourse's ids, which it gave out in order, and neither table has an index on `created_at`.
+Each item has the post's HTML in `description`, its author's handle in `dc:creator`, the post's time in `pubDate`, and the URL of the thread (in a list's feed) or the post (in the posts feeds) as both its `link` and its `guid`.
+A thread or post that the reader would see as a placeholder, such as one being checked or a deleted opening post, is left out.
+
+A feed reader has no session, so a feed shows what a signed-out visitor sees, even when the browser is signed in, and these feeds are cached for ten minutes like the pages.
+With `?token=<API token>` (the token on `/settings/api_cli`), a feed shows what that user sees, and allows the personal filters.
+With a token, `watching=true` narrows the feed to the threads the user watches and the threads in the lists they watch, leaving out the threads they muted (`watched` in `Forum::Thread::Filter`).
+An unknown token, or `watching=true` without a token, is a 401.
+A feed with a token is never cached.
 
 ## Props and the API
 

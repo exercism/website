@@ -9,7 +9,9 @@
 # takes any of "started", "involved" and "watching", and lists the threads
 # that match any one of them. A locale lists a Translation language's threads. The status is "resolved" or "unresolved" (the old
 # "solved" and "unsolved" still work). The unread and new filters are the personal lists. The mine, unread and new
-# filters need a user.
+# filters need a user. With watched, only the threads the user watches, and the
+# threads in the lists they watch that they haven't muted, are listed (see
+# Forum::CategoryWatch).
 class Forum::Thread::Filter
   include Mandate
 
@@ -20,7 +22,8 @@ class Forum::Thread::Filter
   STATUS_ALIASES = { "solved" => "resolved", "unsolved" => "unresolved", "answered" => "resolved" }.freeze
   PERSONAL_FILTERS = %w[unread new].freeze
 
-  initialize_with category: nil, track: nil, exercise: nil, locale: nil, user: nil, mine: [], status: nil, filter: nil
+  initialize_with category: nil, track: nil, exercise: nil, locale: nil, user: nil, mine: [], status: nil, filter: nil,
+    watched: false
 
   # The status as the forum names it now, or nil if it isn't one.
   def self.normalize_status(status)
@@ -38,6 +41,7 @@ class Forum::Thread::Filter
     threads = threads.where(locale:) if locale
     threads = filter_by_mine(threads)
     threads = filter_by_status(threads)
+    threads = filter_by_watched(threads)
     filter_by_personal_list(threads)
   end
 
@@ -81,6 +85,23 @@ class Forum::Thread::Filter
     when "unresolved" then threads.unresolved
     else threads
     end
+  end
+
+  def filter_by_watched(threads)
+    return threads if user.nil? || !watched
+
+    muted = Forum::ThreadWatch.where(user:, watching: false).select(:thread_id)
+    in_lists = Forum::CategoryWatch.where(user:).map { |watch| threads_in_list(watch) }.reduce(:or)
+    in_lists = (in_lists || Forum::Thread.none).where.not(id: muted)
+
+    threads.where(id: Forum::ThreadWatch.where(user:, watching: true).select(:thread_id)).
+      or(threads.where(id: in_lists.select(:id)))
+  end
+
+  def threads_in_list(watch)
+    threads = Forum::Thread.where(category: [watch.category, *watch.category.subcategories])
+    threads = threads.where(track_id: nil) if watch.general?
+    threads.where(watch.filter.except(:general))
   end
 
   def filter_by_personal_list(threads)

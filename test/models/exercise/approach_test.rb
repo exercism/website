@@ -17,7 +17,7 @@ class Exercise::ApproachTest < ActiveSupport::TestCase
     create :exercise_approach_authorship, approach:, author: author_1
     create :exercise_approach_authorship, approach:, author: author_2
 
-    assert_equal [author_1, author_2], approach.authors
+    assert_equal_arrays [author_1, author_2], approach.authors
     assert_equal [approach], author_1.authored_approaches
     assert_equal [approach], author_2.authored_approaches
   end
@@ -30,7 +30,7 @@ class Exercise::ApproachTest < ActiveSupport::TestCase
     create :exercise_approach_contributorship, approach:, contributor: contributor_1
     create :exercise_approach_contributorship, approach:, contributor: contributor_2
 
-    assert_equal [contributor_1, contributor_2], approach.contributors
+    assert_equal_arrays [contributor_1, contributor_2], approach.contributors
     assert_equal [approach], contributor_1.contributed_approaches
     assert_equal [approach], contributor_2.contributed_approaches
   end

@@ -21,13 +21,12 @@ class Exercise::Representation::CreateOrUpdate
       rep.num_submissions = 0
     end
 
-    # Do this straight away before anything else
-    representation_is_new = representation.id_previously_changed?
-
     Exercise::Representation::Recache.(representation, last_submitted_at:)
 
-    # Now copy the old feedback and trigger runs if we've created a new representation that's different from the old one
-    if representation_is_new && old_representation && representation != old_representation
+    # Copy the old feedback and trigger runs whenever the representation differs from the old one,
+    # including when another submission created it first. Reruns move submissions off the old
+    # representation, so repeated calls find nothing left to rerun and stop.
+    if old_representation && representation != old_representation
       update_feedback!
       trigger_reruns!
     end

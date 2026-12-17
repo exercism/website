@@ -219,6 +219,61 @@ class Exercise::Representation::CreateOrUpdateTest < ActiveSupport::TestCase
     Exercise::Representation::CreateOrUpdate.(submission, 'def foo', 'hq471b', { 'a' => 'test' }, 2, 1, Time.zone.now, "sha2")
   end
 
+  test "copies feedback to an existing representation that has none" do
+    submission = create :submission
+    old_representation = create :exercise_representation, :with_feedback, exercise: submission.exercise,
+      source_submission: submission, feedback_markdown: "old", representer_version: 1
+    new_representation = create :exercise_representation, exercise: submission.exercise,
+      source_submission: create(:submission, exercise: submission.exercise), representer_version: 2
+
+    Exercise::Representation::CreateOrUpdate.(submission, new_representation.ast, new_representation.ast_digest, {}, 2,
+      new_representation.exercise_version, Time.current, "sha2")
+
+    new_representation.reload
+    assert_equal old_representation.feedback_markdown, new_representation.feedback_markdown
+    assert_equal old_representation.feedback_author, new_representation.feedback_author
+  end
+
+  test "does not overwrite feedback on an existing representation" do
+    submission = create :submission
+    create :exercise_representation, :with_feedback, exercise: submission.exercise,
+      source_submission: submission, feedback_markdown: "old", representer_version: 1
+    new_representation = create :exercise_representation, :with_feedback, exercise: submission.exercise,
+      source_submission: create(:submission, exercise: submission.exercise), feedback_markdown: "new", representer_version: 2
+
+    Exercise::Representation::CreateOrUpdate.(submission, new_representation.ast, new_representation.ast_digest, {}, 2,
+      new_representation.exercise_version, Time.current, "sha2")
+
+    assert_equal "new", new_representation.reload.feedback_markdown
+  end
+
+  test "triggers reruns once when the new representation already existed" do
+    submission = create :submission
+    create :exercise_representation, exercise: submission.exercise, source_submission: submission, representer_version: 1
+    new_representation = create :exercise_representation, exercise: submission.exercise,
+      source_submission: create(:submission, exercise: submission.exercise), representer_version: 2
+
+    Exercise::Representation::TriggerReruns.expects(:defer).once.with(anything, "sha2")
+
+    Exercise::Representation::CreateOrUpdate.(submission, new_representation.ast, new_representation.ast_digest, {}, 2,
+      new_representation.exercise_version, Time.current, "sha2")
+  end
+
+  test "copying feedback to an existing representation sends no notifications" do
+    submission = create :submission
+    create :exercise_representation, :with_feedback, exercise: submission.exercise, source_submission: submission,
+      representer_version: 1
+    new_representation = create :exercise_representation, exercise: submission.exercise,
+      source_submission: create(:submission, exercise: submission.exercise), representer_version: 2
+
+    assert_no_difference "User::Notification.count" do
+      assert_no_enqueued_jobs(only: ActionMailer::MailDeliveryJob) do
+        Exercise::Representation::CreateOrUpdate.(submission, new_representation.ast, new_representation.ast_digest, {}, 2,
+          new_representation.exercise_version, Time.current, "sha2")
+      end
+    end
+  end
+
   # This is a weird edge case where a run for a new exercise_version was created before a run for an old exercise_version
   test "does not triggers reruns if exercise representation already existed" do
     submission = create :submission

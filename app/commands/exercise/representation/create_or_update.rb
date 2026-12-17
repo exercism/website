@@ -10,6 +10,7 @@ class Exercise::Representation::CreateOrUpdate
     @representation = Exercise::Representation.find_create_or_find_by!(
       exercise:, ast_digest:, representer_version:, exercise_version:
     ) do |rep|
+      @created = true
       rep.source_submission = submission
       rep.ast = ast
       rep.mapping = mapping
@@ -23,10 +24,14 @@ class Exercise::Representation::CreateOrUpdate
 
     Exercise::Representation::Recache.(representation, last_submitted_at:)
 
-    # Copy the old feedback and trigger runs whenever the representation differs from the old one,
-    # including when another submission created it first. Reruns move submissions off the old
-    # representation, so repeated calls find nothing left to rerun and stop.
-    if old_representation && representation != old_representation
+    # Representation jobs can finish out of order, so a run for an old exercise_version can
+    # arrive after a run for a new exercise_version created its representation. That late run
+    # must not copy feedback or trigger reruns, so an existing representation only qualifies
+    # when its exercise_version matches the old one. After a representer change that is the
+    # normal case: a new submission can create the new representation before the rerun of
+    # the old representation's source submission reaches it, and the feedback still has to be copied.
+    # Reruns move submissions off the old representation, so repeated calls find nothing left to rerun.
+    if old_representation && representation != old_representation && (created? || same_exercise_version?)
       update_feedback!
       trigger_reruns!
     end
@@ -38,6 +43,10 @@ class Exercise::Representation::CreateOrUpdate
   attr_reader :representation, :old_representation
 
   delegate :exercise, to: :submission
+
+  def created? = @created == true
+
+  def same_exercise_version? = representation.exercise_version == old_representation.exercise_version
 
   def update_feedback!
     return unless old_representation&.has_feedback?

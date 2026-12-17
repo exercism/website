@@ -274,6 +274,21 @@ class Exercise::Representation::CreateOrUpdateTest < ActiveSupport::TestCase
     end
   end
 
+  test "does nothing if an existing representation has a different exercise_version from the old one" do
+    submission = create :submission
+    create :exercise_representation, :with_feedback, exercise: submission.exercise,
+      source_submission: submission, exercise_version: 1, representer_version: 1
+    existing_representation = create :exercise_representation, exercise: submission.exercise,
+      source_submission: create(:submission, exercise: submission.exercise), exercise_version: 2, representer_version: 1
+
+    Exercise::Representation::TriggerReruns.expects(:defer).never
+
+    Exercise::Representation::CreateOrUpdate.(submission, existing_representation.ast, existing_representation.ast_digest, {}, 1,
+      2, Time.zone.now, "sha2")
+
+    refute existing_representation.reload.has_feedback?
+  end
+
   # This is a weird edge case where a run for a new exercise_version was created before a run for an old exercise_version
   test "does not triggers reruns if exercise representation already existed" do
     submission = create :submission

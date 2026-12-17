@@ -14,10 +14,10 @@ class UserTrack::GenerateSummaryData::CompletedExercisesTest < ActiveSupport::Te
       create :practice_solution, user:, exercise: pe_3
 
       summary = summary_for(user_track)
-      assert_equal [
+      assert_equal_arrays [
         (Time.current - 1.week).to_i,
         (Time.current - 2.weeks).to_i
-      ].sort, summary.exercise_completion_dates.sort
+      ], summary.exercise_completion_dates
     end
   end
 

@@ -15,7 +15,7 @@ export default {
   'knowledgeInfo.advancedKnowledge':
     'This task requires <strong>advanced</strong> Exercism knowledge.',
   'knowledgeInfo.solidUnderstandingOfArea':
-    "You'll need to have a solid understanding of{{desc}} to work on this task. If you don't, you'll probably need to pair up with someone more experienced to work on it.",
+    "You'll need to have a solid understanding of {{desc}} to work on this task. If you don't, you'll probably need to pair up with someone more experienced to work on it.",
   'moduleInfo.analyzers':
     "For this task, you'll be working on <strong>Analyzers</strong>..",
   'moduleInfo.analyzersDescription':

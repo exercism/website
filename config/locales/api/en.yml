@@ -28,6 +28,7 @@ en:
       forum_thread_has_replies: "You can't delete this thread, because other people have replied to it."
       forum_thread_not_deletable: "You can only delete your own threads."
       forum_thread_not_found: "This thread could not be found"
+      forum_thread_title_not_editable: "You can only edit the titles of your own threads."
       uploaded_image_missing: "Please attach a file to upload"
       uploaded_image_invalid: "The upload must be a file"
       conversation_not_allowed: "You can't start a conversation with these people."

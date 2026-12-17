@@ -30,7 +30,7 @@ class Forum::Draft::SaveTest < ActiveSupport::TestCase
 
     newest = Forum::Draft::Save.(user, "new-thread", { content_markdown: "Hi" })
 
-    assert_equal [*kept, newest, other].map(&:id).sort, Forum::Draft.pluck(:id).sort
+    assert_equal_arrays [*kept, newest, other].map(&:id), Forum::Draft.pluck(:id)
     refute Forum::Draft.exists?(oldest.id)
   end
 end

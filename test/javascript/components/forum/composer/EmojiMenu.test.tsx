@@ -16,12 +16,7 @@ const suggestions: EmojiSuggestion[] = [
 
 test('shows each emoji or track icon with its shortcode, and marks the active one', () => {
   render(
-    <EmojiMenu
-      suggestions={suggestions}
-      activeIndex={1}
-      position={{ top: 0, left: 0 }}
-      onChoose={jest.fn()}
-    />
+    <EmojiMenu suggestions={suggestions} activeIndex={1} onChoose={jest.fn()} />
   )
 
   expect(screen.getByText(':rocket:')).toBeInTheDocument()
@@ -37,12 +32,7 @@ test('shows each emoji or track icon with its shortcode, and marks the active on
 test('chooses a suggestion with the mouse', () => {
   const onChoose = jest.fn()
   render(
-    <EmojiMenu
-      suggestions={suggestions}
-      activeIndex={0}
-      position={{ top: 0, left: 0 }}
-      onChoose={onChoose}
-    />
+    <EmojiMenu suggestions={suggestions} activeIndex={0} onChoose={onChoose} />
   )
 
   fireEvent.mouseDown(screen.getByText(':lang-ruby:'))
@@ -52,12 +42,7 @@ test('chooses a suggestion with the mouse', () => {
 
 test('shows nothing without suggestions', () => {
   const { container } = render(
-    <EmojiMenu
-      suggestions={[]}
-      activeIndex={0}
-      position={{ top: 0, left: 0 }}
-      onChoose={jest.fn()}
-    />
+    <EmojiMenu suggestions={[]} activeIndex={0} onChoose={jest.fn()} />
   )
 
   expect(container).toBeEmptyDOMElement()

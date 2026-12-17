@@ -40,7 +40,7 @@ class SerializePublicUserTest < ActiveSupport::TestCase
     assert_equal %i[top_oss_contributor insider], serialized[:flairs]
     assert serialized[:has_profile]
     assert_equal user.formatted_reputation, serialized[:reputation][:total]
-    assert_equal %w[ruby javascript].sort, serialized[:reputation][:tracks].keys.sort
+    assert_equal_arrays %w[ruby javascript], serialized[:reputation][:tracks].keys
     assert_equal user.reputation_for_track(ruby), serialized[:reputation][:tracks]['ruby']
     assert_equal user.reputation_for_track(js), serialized[:reputation][:tracks]['javascript']
   end

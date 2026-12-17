@@ -32,8 +32,8 @@ class Forum::DiscourseImport::ImportCategoryUsersTest < ActiveSupport::TestCase
 
     stats = run!
 
-    assert_equal [[@alice.id, "announcements"], [@bob.id, "bootcamp"]].sort,
-      Forum::CategoryWatch.pluck(:user_id, :category).map { |user_id, category| [user_id, category.key] }.sort
+    assert_equal_arrays([[@alice.id, "announcements"], [@bob.id, "bootcamp"]],
+      Forum::CategoryWatch.pluck(:user_id, :category).map { |user_id, category| [user_id, category.key] })
     assert_equal 2, stats[:category_watches_imported]
   end
 
@@ -56,8 +56,8 @@ class Forum::DiscourseImport::ImportCategoryUsersTest < ActiveSupport::TestCase
 
     stats = run!
 
-    assert_equal [[@alice.id, "announcements"], [@bob.id, "bootcamp"]].sort,
-      Forum::CategoryWatch.pluck(:user_id, :category).map { |user_id, category| [user_id, category.key] }.sort
+    assert_equal_arrays([[@alice.id, "announcements"], [@bob.id, "bootcamp"]],
+      Forum::CategoryWatch.pluck(:user_id, :category).map { |user_id, category| [user_id, category.key] })
     assert_equal 2, stats[:category_watches_imported]
   end
 

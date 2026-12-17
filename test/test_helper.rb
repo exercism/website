@@ -383,8 +383,10 @@ class ActiveSupport::TestCase
     assert_equal(JSON.parse(expected.to_json, object_class: OpenStruct), actual)
   end
 
-  def assert_equal_arrays(expected, actual)
-    assert_equal(expected.to_ary.sort, actual.to_ary.sort)
+  def assert_equal_arrays(expected, actual, msg = nil)
+    # Records are sorted by id so that STI subclasses (which can't be compared with each other) work too.
+    sort_key = ->(item) { item.is_a?(ActiveRecord::Base) ? item.id : item }
+    assert_equal(expected.to_ary.sort_by(&sort_key), actual.to_ary.sort_by(&sort_key), msg)
   end
 
   def assert_idempotent_command(&cmd)
@@ -417,6 +419,10 @@ class ActiveSupport::TestCase
   ###################
   # Tooling Helpers #
   ###################
+  def stub_rosetta!(outputs)
+    stub_request(:post, Exercism.config.rosetta_url).to_return(status: 200, body: outputs.to_json)
+  end
+
   def create_test_runner_job!(submission, execution_status: nil, results: nil, git_sha: nil)
     results ? execution_output = { "results.json" => results.to_json } : execution_output = nil
     create_tooling_job!(

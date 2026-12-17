@@ -156,6 +156,7 @@ export function SearchBox({
           aria-activedescendant={
             showList && active >= 0 ? `${listId}-${active}` : undefined
           }
+          data-shortcut="search"
           ref={input}
           value={text}
           onChange={(event) => changeText(event.target.value)}

@@ -1,6 +1,4 @@
 .menu {
-    position: absolute;
-    z-index: 110;
     min-width: 200px;
     max-width: 280px;
     padding: 4px;

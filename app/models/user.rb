@@ -187,10 +187,12 @@ class User < ApplicationRecord
     self.name = self.handle if self.name.blank?
   end
 
-  after_create_commit do
+  after_create do
     create_preferences
     create_communication_preferences
+  end
 
+  after_create_commit do
     after_confirmation if confirmed?
   end
 

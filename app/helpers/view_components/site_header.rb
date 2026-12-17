@@ -28,7 +28,7 @@ module ViewComponents
       return html if user_signed_in?
 
       # Cache the header for signed-out users to improve performance
-      cache_key = "site-header-6/#{TranslationRepo.cache_key}/#{Site::Settings.forum_enabled?}"
+      cache_key = "site-header-7/#{TranslationRepo.cache_key}"
       Rails.cache.fetch(cache_key, expires_in: 1.day) do
         html
       end
@@ -205,15 +205,7 @@ module ViewComponents
       end
     end
 
-    # Until the forum opens, everyone but admins is sent to the old forum on
-    # Discourse.
-    def discover_submenu
-      return DISCOVER_SUBMENU if ::Forum.available_to?(current_user)
-
-      DISCOVER_SUBMENU.map do |item|
-        item[:view] == :forum ? item.merge(path: "https://forum.exercism.org", external: true) : item
-      end
-    end
+    def discover_submenu = DISCOVER_SUBMENU
 
     def docs_nav
       tag.div class: "docs-search" do

@@ -37,17 +37,17 @@ class Mentor::DiscussionTest < ActiveSupport::TestCase
     mentor_timed_out = create :mentor_discussion, :mentor_timed_out
 
     # TODO: See where these are used to decide if we need it
-    assert_equal [awaiting_student, awaiting_mentor, mentor_finished], Mentor::Discussion.in_progress_for_student.sort_by(&:id)
+    assert_equal_arrays [awaiting_student, awaiting_mentor, mentor_finished], Mentor::Discussion.in_progress_for_student
     assert_equal [finished], Mentor::Discussion.finished_for_student
-    assert_equal [mentor_finished, finished, student_timed_out, mentor_timed_out], Mentor::Discussion.finished_for_mentor.sort_by(&:id)
+    assert_equal_arrays [mentor_finished, finished, student_timed_out, mentor_timed_out], Mentor::Discussion.finished_for_mentor
 
     assert_equal [awaiting_student], Mentor::Discussion.awaiting_student
     assert_equal [awaiting_mentor], Mentor::Discussion.awaiting_mentor
     assert_equal [mentor_finished], Mentor::Discussion.mentor_finished
     assert_equal [finished], Mentor::Discussion.finished
 
-    assert_equal [awaiting_student, awaiting_mentor, mentor_finished, student_timed_out, mentor_timed_out],
-      Mentor::Discussion.not_negatively_rated.sort_by(&:id)
+    assert_equal_arrays [awaiting_student, awaiting_mentor, mentor_finished, student_timed_out, mentor_timed_out],
+      Mentor::Discussion.not_negatively_rated
 
     refute awaiting_student.finished_for_student?
     refute awaiting_mentor.finished_for_student?

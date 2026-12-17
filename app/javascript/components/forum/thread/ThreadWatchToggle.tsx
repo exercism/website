@@ -1,4 +1,5 @@
 import React from 'react'
+import toast from 'react-hot-toast'
 import { useWatchThread } from '@/hooks/forum/use-watch-thread'
 import { useAppTranslation } from '@/i18n/useAppTranslation'
 import { WatchButton } from '../common/WatchButton'
@@ -14,12 +15,13 @@ export function ThreadWatchToggle({
   const { t } = useAppTranslation(
     'components/forum/thread/ThreadWatchToggle.tsx'
   )
-  const { busy, toggle } = useWatchThread(threadId, isWatching)
+  const { busy, toggle } = useWatchThread(threadId, isWatching, (watching) =>
+    toast.success(watching ? t('watchingThread') : t('noLongerWatching'))
+  )
 
   return (
     <WatchButton
       label={t('watchThisThread')}
-      watching={t('watchingThread')}
       tip={isWatching ? t('tipWatching') : t('tipNotWatching')}
       isWatching={isWatching}
       busy={busy}

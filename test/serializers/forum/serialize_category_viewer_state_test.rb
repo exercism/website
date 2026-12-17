@@ -10,10 +10,10 @@ class Forum::SerializeCategoryViewerStateTest < ActiveSupport::TestCase
     user = create :user
     category = Forum::Category.find(:programming)
 
-    assert_equal({ is_watching: false, is_watching_parent: false }, Forum::SerializeCategoryViewerState.(category, user))
+    assert_equal({ is_watching: false, watching_within: nil }, Forum::SerializeCategoryViewerState.(category, user))
 
     create(:forum_category_watch, user:, category:)
-    assert_equal({ is_watching: true, is_watching_parent: false }, Forum::SerializeCategoryViewerState.(category, user))
+    assert_equal({ is_watching: true, watching_within: nil }, Forum::SerializeCategoryViewerState.(category, user))
   end
 
   test "an area says whether the user watches its parent" do
@@ -22,6 +22,27 @@ class Forum::SerializeCategoryViewerStateTest < ActiveSupport::TestCase
     area = Forum::Category.find(:support_translation)
     create :forum_category_watch, user:, category: parent
 
-    assert_equal({ is_watching: false, is_watching_parent: true }, Forum::SerializeCategoryViewerState.(area, user))
+    assert_equal({ is_watching: false, watching_within: "Bugs, problems and questions" },
+      Forum::SerializeCategoryViewerState.(area, user))
+  end
+
+  test "a filtered list is covered by a watch on any wider list, and names the widest" do
+    user = create :user
+    track = create :track, title: "Ruby"
+    exercise = create(:practice_exercise, track:, title: "Bob")
+    category = Forum::Category.find(:support_content)
+    filter = Forum::CategoryWatch.filter_for(track:, exercise:)
+    state = -> { Forum::SerializeCategoryViewerState.(category, user, filter:) }
+
+    create(:forum_category_watch, user:, category:, track:, exercise:)
+    create(:forum_category_watch, user:, category:, general: true)
+    create(:forum_category_watch, user:, category:, track: create(:track, slug: "rust"))
+    assert_equal({ is_watching: true, watching_within: nil }, state.())
+
+    create(:forum_category_watch, user:, category:, track:)
+    assert_equal({ is_watching: true, watching_within: "Bugs, problems and questions › #{category.name} › Ruby" }, state.())
+
+    create(:forum_category_watch, user:, category: category.parent)
+    assert_equal({ is_watching: true, watching_within: category.parent.name }, state.())
   end
 end

@@ -30,8 +30,8 @@ class NudgeUsersToRequestMentoringJobTest < ActiveJob::TestCase
 
       NudgeUsersToRequestMentoringJob.perform_now
 
-      assert_equal [oldest_in_window.user.id, newest_in_window.user.id].sort,
-        User::Notifications::NudgeToRequestMentoringNotification.pluck(:user_id).sort
+      assert_equal_arrays [oldest_in_window.user.id, newest_in_window.user.id],
+        User::Notifications::NudgeToRequestMentoringNotification.pluck(:user_id)
     end
   end
 

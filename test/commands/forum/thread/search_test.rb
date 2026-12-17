@@ -113,9 +113,9 @@ class Forum::Thread::SearchTest < ActiveSupport::TestCase
   end
 
   test "reads quotes, or and a minus sign in the query" do
-    assert_equal [@title_match, @post_match].to_set, Forum::Thread::Search.("borrow checker").to_set
+    assert_equal_arrays [@title_match, @post_match], Forum::Thread::Search.("borrow checker")
     assert_equal [@title_match], Forum::Thread::Search.("borrow checker -rejects").to_a
-    assert_equal [@resolved, @post_match].to_set, Forum::Thread::Search.("mutex OR rejects").to_set
+    assert_equal_arrays [@resolved, @post_match], Forum::Thread::Search.("mutex OR rejects")
     assert_equal [@title_match], Forum::Thread::Search.('"borrow checker stops"').to_a
     assert_empty Forum::Thread::Search.('"checker borrow"').to_a
   end
@@ -156,14 +156,14 @@ class Forum::Thread::SearchTest < ActiveSupport::TestCase
   test "matches a last word in quotes or left out only as typed" do
     assert_empty Forum::Thread::Search.('"functio"').to_a
     assert_empty Forum::Thread::Search.('"my functio').to_a
-    assert_equal [@title_match, @post_match].to_set, Forum::Thread::Search.("borrow checker -functio").to_set
-    assert_equal [@title_match, @post_match].to_set, Forum::Thread::Search.("borrow checker - functio").to_set
+    assert_equal_arrays [@title_match, @post_match], Forum::Thread::Search.("borrow checker -functio")
+    assert_equal_arrays [@title_match, @post_match], Forum::Thread::Search.("borrow checker - functio")
     assert_equal [@title_match], Forum::Thread::Search.("borrow checker -function").to_a
   end
 
   test "matches the start of the last word after quotes, or and a minus sign" do
     assert_equal [@post_match], Forum::Thread::Search.('"borrow checker" functio').to_a
-    assert_equal [@resolved, @post_match].to_set, Forum::Thread::Search.("mutex or functio").to_set
+    assert_equal_arrays [@resolved, @post_match], Forum::Thread::Search.("mutex or functio")
     assert_empty Forum::Thread::Search.("-rejects functio").to_a
   end
 
@@ -209,7 +209,7 @@ class Forum::Thread::SearchTest < ActiveSupport::TestCase
     day.(@post_match, Date.new(2026, 12, 3))
 
     both = [@title_match, @post_match]
-    assert_equal both.to_set, Forum::Thread::Search.("borrow checker").to_set
+    assert_equal_arrays both, Forum::Thread::Search.("borrow checker")
     assert_equal [@post_match], Forum::Thread::Search.("borrow checker", after: Date.new(2026, 12, 2)).to_a
     assert_equal [@post_match], Forum::Thread::Search.("borrow checker", after: Date.new(2026, 12, 3)).to_a
     assert_equal [@title_match], Forum::Thread::Search.("borrow checker", before: Date.new(2026, 12, 2)).to_a
@@ -247,7 +247,7 @@ class Forum::Thread::SearchTest < ActiveSupport::TestCase
     assert_equal 3, results.total_count
 
     latest = Forum::Thread::Search.("recursion order:latest")
-    assert_equal [filler, strong, weak, old].to_set, latest.to_set
+    assert_equal_arrays [filler, strong, weak, old], latest
     assert_equal 4, latest.total_count
   end
 

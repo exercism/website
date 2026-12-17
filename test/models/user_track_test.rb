@@ -168,9 +168,9 @@ class UserTrackTest < ActiveSupport::TestCase
     hw_solution = create(:hello_world_solution, :completed, track:, user:)
     hello_world = hw_solution.exercise
 
-    assert_equal [concept_exercise_1, practice_exercise_1, hello_world], user_track.unlocked_exercises.sort_by(&:id)
-    assert_equal [concept_exercise_1], user_track.unlocked_concept_exercises.sort_by(&:id)
-    assert_equal [practice_exercise_1, hello_world], user_track.unlocked_practice_exercises.sort_by(&:id)
+    assert_equal_arrays [concept_exercise_1, practice_exercise_1, hello_world], user_track.unlocked_exercises
+    assert_equal_arrays [concept_exercise_1], user_track.unlocked_concept_exercises
+    assert_equal_arrays [practice_exercise_1, hello_world], user_track.unlocked_practice_exercises
 
     concept_exercise_5 = create(:concept_exercise, slug: 'pr1-ex', track:)
     concept_exercise_5.taught_concepts << prereq_1
@@ -179,17 +179,17 @@ class UserTrackTest < ActiveSupport::TestCase
     # Reload the user track to override memoizing
     user_track.reset_summary!
 
-    assert_equal [
+    assert_equal_arrays [
       concept_exercise_1,
       concept_exercise_2,
       practice_exercise_1,
       practice_exercise_2,
       hello_world,
       concept_exercise_5
-    ], user_track.unlocked_exercises.sort_by(&:id)
+    ], user_track.unlocked_exercises
 
-    assert_equal [concept_exercise_1, concept_exercise_2, concept_exercise_5], user_track.unlocked_concept_exercises.sort_by(&:id)
-    assert_equal [practice_exercise_1, practice_exercise_2, hello_world], user_track.unlocked_practice_exercises.sort_by(&:id)
+    assert_equal_arrays [concept_exercise_1, concept_exercise_2, concept_exercise_5], user_track.unlocked_concept_exercises
+    assert_equal_arrays [practice_exercise_1, practice_exercise_2, hello_world], user_track.unlocked_practice_exercises
 
     concept_exercise_6 = create(:concept_exercise, slug: 'pr2-ex', track:)
     concept_exercise_6.taught_concepts << prereq_2
@@ -198,25 +198,25 @@ class UserTrackTest < ActiveSupport::TestCase
     # Reload the user track to override memoizing
     user_track.reset_summary!
 
-    assert_equal [
+    assert_equal_arrays [
       concept_exercise_1, concept_exercise_2, concept_exercise_3, concept_exercise_4,
       practice_exercise_1, practice_exercise_2, practice_exercise_3, practice_exercise_4,
       hello_world,
       concept_exercise_5, concept_exercise_6
-    ], user_track.unlocked_exercises.sort_by(&:id)
+    ], user_track.unlocked_exercises
 
-    assert_equal [
+    assert_equal_arrays [
       concept_exercise_1, concept_exercise_2, concept_exercise_3, concept_exercise_4,
       concept_exercise_5, concept_exercise_6
-    ], user_track.unlocked_concept_exercises.sort_by(&:id)
+    ], user_track.unlocked_concept_exercises
 
-    assert_equal [
+    assert_equal_arrays [
       practice_exercise_1,
       practice_exercise_2,
       practice_exercise_3,
       practice_exercise_4,
       hello_world
-    ], user_track.unlocked_practice_exercises.sort_by(&:id)
+    ], user_track.unlocked_practice_exercises
   end
 
   test "all exercises are unlocked for maintainer admins" do
@@ -250,23 +250,23 @@ class UserTrackTest < ActiveSupport::TestCase
     user = create :user, roles: [:maintainer_admin]
     user_track = create(:user_track, track:, user:)
 
-    assert_equal [
+    assert_equal_arrays [
       concept_exercise_1, concept_exercise_2, concept_exercise_3, concept_exercise_4,
       practice_exercise_1, practice_exercise_2, practice_exercise_3, practice_exercise_4,
       hello_world
-    ], user_track.unlocked_exercises.sort_by(&:id)
+    ], user_track.unlocked_exercises
 
-    assert_equal [
+    assert_equal_arrays [
       concept_exercise_1, concept_exercise_2, concept_exercise_3, concept_exercise_4
-    ], user_track.unlocked_concept_exercises.sort_by(&:id)
+    ], user_track.unlocked_concept_exercises
 
-    assert_equal [
+    assert_equal_arrays [
       practice_exercise_1,
       practice_exercise_2,
       practice_exercise_3,
       practice_exercise_4,
       hello_world
-    ], user_track.unlocked_practice_exercises.sort_by(&:id)
+    ], user_track.unlocked_practice_exercises
   end
 
   test "in_progress_exercises" do
@@ -565,7 +565,7 @@ class UserTrackTest < ActiveSupport::TestCase
       solution: create(:concept_solution, track: ut.track, user: ut.user)
     disc_3 = create :mentor_discussion, :mentor_finished, solution: create(:concept_solution, track: ut.track, user: ut.user)
     create :mentor_discussion, :student_finished, solution: create(:concept_solution, track: ut.track, user: ut.user)
-    assert_equal [disc_1, disc_2, disc_3], UserTrack.find(ut.id).active_mentoring_discussions.sort_by(&:id)
+    assert_equal_arrays [disc_1, disc_2, disc_3], UserTrack.find(ut.id).active_mentoring_discussions
   end
 
   test "pending_mentoring_requests" do
@@ -594,12 +594,12 @@ class UserTrackTest < ActiveSupport::TestCase
     create :practice_exercise, :random_slug, track:, status: :deprecated, slug: 'pe_deprecated'
 
     # wip exercises and unstarted deprecated exercises are not included
-    assert_equal [
+    assert_equal_arrays [
       beta_concept_exercise,
       active_concept_exercise,
       beta_practice_exercise,
       active_practice_exercise
-    ].map(&:slug).sort, user_track.exercises.map(&:slug).sort
+    ].map(&:slug), user_track.exercises.map(&:slug)
   end
 
   test "exercises includes deprecated exercises that the user started" do
@@ -620,14 +620,14 @@ class UserTrackTest < ActiveSupport::TestCase
     create :concept_solution, user:, exercise: deprecated_concept_exercise
     create :practice_solution, user:, exercise: deprecated_practice_exercise
 
-    assert_equal [
+    assert_equal_arrays [
       beta_concept_exercise,
       active_concept_exercise,
       deprecated_concept_exercise,
       beta_practice_exercise,
       active_practice_exercise,
       deprecated_practice_exercise
-    ].map(&:slug).sort, user_track.exercises.map(&:slug).sort
+    ].map(&:slug), user_track.exercises.map(&:slug)
   end
 
   test "exercises includes wip exercise for maintainers" do
@@ -648,31 +648,31 @@ class UserTrackTest < ActiveSupport::TestCase
     # wip exercises are not included
     # concept exercises are included when track has course
     track.update(course: true)
-    assert_equal [
+    assert_equal_arrays [
       beta_concept_exercise,
       active_concept_exercise,
       beta_practice_exercise,
       active_practice_exercise
-    ].map(&:slug).sort, user_track.reload.exercises.map(&:slug).sort
+    ].map(&:slug), user_track.reload.exercises.map(&:slug)
 
     # concept exercises are not included when track does not have course
     track.update(course: false)
-    assert_equal [
+    assert_equal_arrays [
       beta_practice_exercise,
       active_practice_exercise
-    ].map(&:slug).sort, user_track.reload.exercises.map(&:slug).sort
+    ].map(&:slug), user_track.reload.exercises.map(&:slug)
 
     user.update(roles: [:maintainer])
 
     # wip and concept exercises are included when user is a maintainer
-    assert_equal [
+    assert_equal_arrays [
       wip_concept_exercise,
       beta_concept_exercise,
       active_concept_exercise,
       wip_practice_exercise,
       beta_practice_exercise,
       active_practice_exercise
-    ].map(&:slug).sort, user_track.reload.exercises.map(&:slug).sort
+    ].map(&:slug), user_track.reload.exercises.map(&:slug)
   end
 
   test "exercise_accessible? hides wip exercises" do
@@ -724,10 +724,10 @@ class UserTrackTest < ActiveSupport::TestCase
 
     # wip exercises and unstarted deprecated exercises are not included
     track.update(course: true)
-    assert_equal [
+    assert_equal_arrays [
       beta_concept_exercise,
       active_concept_exercise
-    ].map(&:slug).sort, user_track.reload.concept_exercises.map(&:slug).sort
+    ].map(&:slug), user_track.reload.concept_exercises.map(&:slug)
 
     # Sanity check: concept exercises not included for track without course
     track.update(course: false)
@@ -735,11 +735,11 @@ class UserTrackTest < ActiveSupport::TestCase
 
     # Sanity check: concept exercises are included for track without course but user is track maintainer
     user.update(roles: [:maintainer], uid: '21312312')
-    assert_equal [
+    assert_equal_arrays [
       beta_concept_exercise,
       active_concept_exercise,
       wip_concept_exercise
-    ].map(&:slug).sort, user_track.reload.concept_exercises.map(&:slug).sort
+    ].map(&:slug), user_track.reload.concept_exercises.map(&:slug)
   end
 
   test "concept_exercises includes deprecated concept exercises that the user started" do
@@ -757,11 +757,11 @@ class UserTrackTest < ActiveSupport::TestCase
     # Sanity check: practice exercise should not be included
     create(:practice_exercise, :random_slug, track:)
 
-    assert_equal [
+    assert_equal_arrays [
       beta_concept_exercise,
       active_concept_exercise,
       deprecated_concept_exercise
-    ].map(&:slug).sort, user_track.concept_exercises.map(&:slug).sort
+    ].map(&:slug), user_track.concept_exercises.map(&:slug)
   end
 
   test "practice_exercises" do
@@ -779,17 +779,17 @@ class UserTrackTest < ActiveSupport::TestCase
 
     # wip exercises and unstarted deprecated practice exercises are not included
     track.update(course: true)
-    assert_equal [
+    assert_equal_arrays [
       beta_practice_exercise,
       active_practice_exercise
-    ].map(&:slug).sort, user_track.reload.practice_exercises.map(&:slug).sort
+    ].map(&:slug), user_track.reload.practice_exercises.map(&:slug)
 
     # practice exercises are included when track does not have course
     track.update(course: false)
-    assert_equal [
+    assert_equal_arrays [
       beta_practice_exercise,
       active_practice_exercise
-    ].map(&:slug).sort, user_track.reload.practice_exercises.map(&:slug).sort
+    ].map(&:slug), user_track.reload.practice_exercises.map(&:slug)
   end
 
   test "practice_exercises includes deprecated practice exercises that the user started" do
@@ -807,11 +807,11 @@ class UserTrackTest < ActiveSupport::TestCase
     # Sanity check: concept exercise should not be included
     create(:concept_exercise, :random_slug, track:)
 
-    assert_equal [
+    assert_equal_arrays [
       beta_practice_exercise,
       active_practice_exercise,
       deprecated_practice_exercise
-    ].map(&:slug).sort, user_track.practice_exercises.map(&:slug).sort
+    ].map(&:slug), user_track.practice_exercises.map(&:slug)
   end
 
   test "concept_exercises_for_concept" do
@@ -846,8 +846,8 @@ class UserTrackTest < ActiveSupport::TestCase
     pe_1 = create(:practice_exercise, :random_slug, track:)
     pe_1.practiced_concepts << c_1
 
-    expected = [ce_1, ce_2].map(&:slug).sort
-    assert_equal expected, user_track.concept_exercises_for_concept(c_1).map(&:slug).sort
+    expected = [ce_1, ce_2].map(&:slug)
+    assert_equal_arrays expected, user_track.concept_exercises_for_concept(c_1).map(&:slug)
   end
 
   test "practice_exercises_for_concept" do
@@ -882,8 +882,8 @@ class UserTrackTest < ActiveSupport::TestCase
     ce_1 = create(:concept_exercise, :random_slug, track:)
     ce_1.taught_concepts << c_1
 
-    expected = [pe_1, pe_2].map(&:slug).sort
-    assert_equal expected, user_track.practice_exercises_for_concept(c_1).map(&:slug).sort
+    expected = [pe_1, pe_2].map(&:slug)
+    assert_equal_arrays expected, user_track.practice_exercises_for_concept(c_1).map(&:slug)
   end
 
   test "unlocked_exercises_for_exercise" do
@@ -937,8 +937,8 @@ class UserTrackTest < ActiveSupport::TestCase
     # Reload the user track to override memoizing
     user_track.reset_summary!
 
-    assert_equal [strings_exercise, practice_exercise], user_track.unlocked_exercises_for_exercise(enums_exercise).sort_by(&:id)
-    assert_equal [enums_exercise, strings_exercise], user_track.unlocked_exercises_for_exercise(basics_exercise).sort_by(&:id)
+    assert_equal_arrays [strings_exercise, practice_exercise], user_track.unlocked_exercises_for_exercise(enums_exercise)
+    assert_equal_arrays [enums_exercise, strings_exercise], user_track.unlocked_exercises_for_exercise(basics_exercise)
 
     # Completing the strings exercise should normally unlock the extensions exercise,
     # but it shouldn't because that exercise is deprecated
@@ -948,8 +948,8 @@ class UserTrackTest < ActiveSupport::TestCase
     user_track.reset_summary!
 
     assert_empty user_track.unlocked_exercises_for_exercise(strings_exercise)
-    assert_equal [strings_exercise, practice_exercise], user_track.unlocked_exercises_for_exercise(enums_exercise).sort_by(&:id)
-    assert_equal [enums_exercise, strings_exercise], user_track.unlocked_exercises_for_exercise(basics_exercise).sort_by(&:id)
+    assert_equal_arrays [strings_exercise, practice_exercise], user_track.unlocked_exercises_for_exercise(enums_exercise)
+    assert_equal_arrays [enums_exercise, strings_exercise], user_track.unlocked_exercises_for_exercise(basics_exercise)
   end
 
   test "unlocked_concepts_for_exercise" do
@@ -998,7 +998,7 @@ class UserTrackTest < ActiveSupport::TestCase
     # Reload the user track to override memoizing
     user_track.reset_summary!
 
-    assert_equal [enums, strings], user_track.unlocked_concepts_for_exercise(basics_exercise).sort_by(&:id)
+    assert_equal_arrays [enums, strings], user_track.unlocked_concepts_for_exercise(basics_exercise)
   end
 
   test "maintainer?" do

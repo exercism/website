@@ -34,7 +34,7 @@ class Moderation::SerializeReviewItem
       handle: reporter.handle,
       num_reports: reporter_history&.fetch(:made),
       num_dismissed_reports: reporter_history&.fetch(:dismissed),
-      links: { profile: Exercism::Routes.profile_path(reporter.handle) }
+      links: { profile: reporter.profile? ? Exercism::Routes.profile_path(reporter.handle) : nil }
     }
   end
 

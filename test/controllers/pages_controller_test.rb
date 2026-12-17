@@ -45,13 +45,13 @@ class PagesControllerTest < ActionDispatch::IntegrationTest
 
       get url
       assert_response :ok
-      assert_equal %w[immutable max-age=31536000 public], response.headers["Cache-Control"].split(", ").sort
+      assert_equal_arrays %w[immutable max-age=31536000 public], response.headers["Cache-Control"].split(", ")
       assert_nil response.headers["Set-Cookie"]
 
       sign_in!
       get url
       assert_response :ok
-      assert_equal %w[immutable max-age=31536000 private], response.headers["Cache-Control"].split(", ").sort
+      assert_equal_arrays %w[immutable max-age=31536000 private], response.headers["Cache-Control"].split(", ")
     end
   end
 
@@ -67,7 +67,7 @@ class PagesControllerTest < ActionDispatch::IntegrationTest
       assert_response :ok
       assert_equal old_json, response.body
       assert_equal "application/json", response.media_type
-      assert_equal %w[immutable max-age=31536000 public], response.headers["Cache-Control"].split(", ").sort
+      assert_equal_arrays %w[immutable max-age=31536000 public], response.headers["Cache-Control"].split(", ")
     end
   end
 

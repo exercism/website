@@ -12,6 +12,7 @@ class Moderation::RetrieveUsersInPurgatory
 
   def call
     User.in_purgatory.
+      includes(:profile).
       select("users.*", "#{ENTERED_SQL} AS entered_at").
       order(Arel.sql("entered_at ASC NULLS LAST"), id: :asc).
       limit(limit)

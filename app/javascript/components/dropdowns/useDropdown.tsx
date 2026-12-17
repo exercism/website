@@ -6,6 +6,7 @@ export type DropdownAttributes = {
   panelAttributes: any
   itemAttributes: (index: number) => ItemAttributes
   listAttributes: ListAttributes
+  filterAttributes: FilterAttributes
   open: boolean
   setOpen: (open: false) => void
 }
@@ -32,31 +33,84 @@ type ListAttributes = {
   hidden: boolean
 }
 
+type FilterAttributes = {
+  'aria-controls': string
+  ref: React.RefObject<HTMLInputElement | null>
+  onFocus: () => void
+  onKeyDown: (e: KeyboardEvent) => void
+}
+
 export const useDropdown = (
   itemLength: number,
   onItemSelect?: (index: number) => void,
-  panelOptions?: PanelOptions
+  panelOptions?: PanelOptions,
+  // Whether there is a box above the items that filters them.
+  hasFilter = false
 ): DropdownAttributes => {
   const { open, setOpen, buttonElement, buttonAttributes, panelAttributes } =
     usePanel(panelOptions || {})
   const menuItemElementsRef = useRef<HTMLLIElement[]>([])
-  const [focusIndex, setFocusIndex] = useState<number | null | undefined>()
+  const filterElementRef = useRef<HTMLInputElement>(null)
+  const [focusIndex, setFocusIndex] = useState<
+    number | 'filter' | null | undefined
+  >()
   // useId gives the server render and the browser's first render the same id,
   // so a page rendered on the server hydrates without a mismatch.
   const id = useId()
+
+  const handleButtonClick = () => {
+    setOpen(!open)
+
+    if (hasFilter && !open) {
+      setFocusIndex('filter')
+    }
+  }
 
   const handleButtonKeyDown = (e: React.KeyboardEvent) => {
     switch (e.key) {
       case 'ArrowDown':
         e.preventDefault()
         setOpen(true)
-        setFocusIndex(0)
+        setFocusIndex(hasFilter ? 'filter' : 0)
 
         break
       case 'ArrowUp':
         e.preventDefault()
         setOpen(true)
-        setFocusIndex(itemLength - 1)
+        setFocusIndex(hasFilter ? 'filter' : itemLength - 1)
+
+        break
+    }
+  }
+
+  const handleFilterKeyDown = (e: React.KeyboardEvent) => {
+    switch (e.key) {
+      case 'ArrowDown':
+      case 'ArrowUp':
+        e.preventDefault()
+        if (itemLength > 0) {
+          setFocusIndex(e.key === 'ArrowDown' ? 0 : itemLength - 1)
+        }
+
+        break
+      case 'Enter':
+        // Enter would submit a form around the dropdown.
+        e.preventDefault()
+        if (filterElementRef.current?.value.trim() && itemLength > 0) {
+          onItemSelect?.(0)
+        }
+
+        break
+      case 'Tab':
+        setOpen(false)
+
+        break
+      case 'Escape':
+        e.preventDefault()
+        // Escape closes the list, and leaves a modal around it open.
+        e.stopPropagation()
+        setOpen(false)
+        setFocusIndex(null)
 
         break
     }
@@ -71,7 +125,11 @@ export const useDropdown = (
         break
       case 'ArrowUp':
         e.preventDefault()
-        setFocusIndex((index + itemLength - 1) % itemLength)
+        setFocusIndex(
+          hasFilter && index === 0
+            ? 'filter'
+            : (index + itemLength - 1) % itemLength
+        )
 
         break
       case 'Tab':
@@ -80,6 +138,9 @@ export const useDropdown = (
         break
       case 'Escape':
         e.preventDefault()
+        if (hasFilter) {
+          e.stopPropagation()
+        }
         setOpen(false)
         setFocusIndex(null)
 
@@ -127,6 +188,12 @@ export const useDropdown = (
       return
     }
 
+    if (focusIndex === 'filter') {
+      filterElementRef.current?.focus()
+
+      return
+    }
+
     menuItemElementsRef.current[focusIndex].focus()
   }, [open, focusIndex, buttonElement])
 
@@ -136,7 +203,7 @@ export const useDropdown = (
       'aria-haspopup': true,
       'aria-expanded': open ? true : undefined,
       ...buttonAttributes,
-      onClick: () => setOpen(!open),
+      onClick: handleButtonClick,
       onKeyDown: handleButtonKeyDown,
     },
     panelAttributes: panelAttributes,
@@ -144,6 +211,12 @@ export const useDropdown = (
       id: id,
       role: 'menu',
       hidden: !open,
+    },
+    filterAttributes: {
+      'aria-controls': id,
+      ref: filterElementRef,
+      onFocus: () => setFocusIndex('filter'),
+      onKeyDown: handleFilterKeyDown,
     },
     itemAttributes: (i: number) => {
       return {

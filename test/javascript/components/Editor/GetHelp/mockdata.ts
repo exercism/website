@@ -10,9 +10,9 @@ export const MOCK_DATA = {
   <ul>
   <li>The <a href="https://exercism.org/docs/tracks/ruby">Ruby track's documentation</a>
   </li>
-  <li>The <a href="https://forum.exercism.org/c/programming/ruby" target="_blank" rel="noreferrer">Ruby track's programming category on the forum</a>
+  <li>The <a href="https://exercism.org/forum/search?q=track:ruby" target="_blank" rel="noreferrer">Ruby track's programming category on the forum</a>
   </li>
-  <li><a href="https://forum.exercism.org/c/programming/5" target="_blank" rel="noreferrer">Exercism's programming category on the forum</a></li>
+  <li><a href="https://exercism.org/forum/programming" target="_blank" rel="noreferrer">Exercism's programming category on the forum</a></li>
   <li>The <a href="https://exercism.org/docs/using/faqs">Frequently Asked Questions</a>
   </li>
   </ul>`,

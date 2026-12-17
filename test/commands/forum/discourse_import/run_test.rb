@@ -164,7 +164,7 @@ class Forum::DiscourseImport::RunTest < ActiveSupport::TestCase
     thread = Forum::Thread.find(1)
     first, answer = thread.posts
     assert_equal answer, thread.resolution_post
-    assert_equal [@alice.id, carol.id].sort, answer.likes.pluck(:user_id).sort
+    assert_equal_arrays [@alice.id, carol.id], answer.likes.pluck(:user_id)
     assert_equal 2, answer.likes_count
     assert_equal 2, thread.likes_count
     assert_equal ["First version"], first.revisions.map(&:content_markdown)

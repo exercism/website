@@ -1,6 +1,8 @@
 require_relative "../../base_test_case"
 
 class API::Forum::Posts::ReportsControllerTest < API::BaseTestCase
+  include ActionCable::TestHelper
+
   guard_incorrect_token! :api_forum_post_report_path, args: 1, method: :post
 
   setup do
@@ -18,6 +20,15 @@ class API::Forum::Posts::ReportsControllerTest < API::BaseTestCase
     refute response.parsed_body.dig("post", "is_being_checked")
     item = ModerationItem.last
     assert_equal [post_record, @current_user, "Rude"], [item.record, item.reporter, item.reason]
+  end
+
+  test "tells moderators who have the thread open" do
+    setup_user(create(:user, roles: [:staff]))
+    post_record = create :forum_post, user: create(:user, roles: [:staff])
+
+    assert_broadcasts "inertia:#{post_record.thread.to_gid_param}", 1 do
+      post api_forum_post_report_path(post_record), params: { reason: "Rude" }, headers: @headers, as: :json
+    end
   end
 
   test "a reported post by a maturing author comes back pending moderation" do

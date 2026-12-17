@@ -146,7 +146,9 @@ class Inertia::Page
 
     {
       title:,
-      document_title: helpers.document_title(title),
+      # React sets the tab's title as text, so it must not carry the HTML
+      # escapes that the helper adds (such as &#39; for an apostrophe).
+      document_title: CGI.unescapeHTML(helpers.document_title(title).to_str),
       description: description || helpers.meta_description,
       url: helpers.meta_url,
       image_url: image_url || helpers.meta_image_url,
@@ -186,6 +188,16 @@ class Inertia::Page
   def optional(&block)
     page = self
     InertiaRails.optional { page.instance_exec(&block) }
+  end
+
+  # A computed prop that stays up to date while the page is open. When one of the
+  # streams is broadcast to, as in InertiaRails.broadcast(thread), the browser
+  # asks for the prop again with a partial reload. Write its name in camelCase,
+  # such as viewerState, because the browser looks the name up among the page's
+  # props, and would never find viewer_state.
+  def live(*streams, &block)
+    page = self
+    InertiaRails.live(streams:) { page.instance_exec(&block) }
   end
 
   # Every string under a locale scope, as a hash for props. The English strings

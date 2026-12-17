@@ -15,4 +15,17 @@ class Forum::Category::UnwatchTest < ActiveSupport::TestCase
 
     refute Forum::CategoryWatch.exists?
   end
+
+  test "removes only the watch on the same list" do
+    user = create :user
+    track = create :track
+    whole = create(:forum_category_watch, user:)
+    filtered = create(:forum_category_watch, user:, track:)
+
+    Forum::Category::Unwatch.(whole.category, user)
+    assert_equal [filtered], Forum::CategoryWatch.all.to_a
+
+    Forum::Category::Unwatch.(whole.category, user, filter: filtered.filter)
+    refute Forum::CategoryWatch.exists?
+  end
 end

@@ -6,11 +6,20 @@ require "test_helper"
 require_relative "./support/websockets_helpers"
 require_relative "./support/capybara_helpers"
 require_relative "./support/chrome_storage_reset"
+require_relative "./support/system_test_watchdog"
 
 class ApplicationSystemTestCase < ActionDispatch::SystemTestCase
   include WebsocketsHelpers
   include CapybaraHelpers
   include Devise::Test::IntegrationHelpers
+
+  if ENV["EXERCISM_CI"]
+    prepend SystemTestWatchdog
+
+    # Shows each test's result in the log as it finishes, so a cancelled
+    # job's log shows how far the run got.
+    $stdout.sync = true
+  end
 
   # Temporary fix: https://github.com/titusfortner/webdrivers/issues/247
   # Webdrivers::Chromedriver.required_version = "134.0.6998.166"
@@ -39,9 +48,10 @@ class ApplicationSystemTestCase < ActionDispatch::SystemTestCase
     # Reset logs regardless of status
     errors = page.driver.browser.logs.get(:browser)
 
-    # Reset everything
+    # Reset everything. This keeps the Selenium driver selected, because Rails
+    # selects it only when it creates the test, and minitest-retry runs a
+    # failed test again on the same instance.
     Capybara.reset_sessions!
-    Capybara.use_default_driver
 
     # Don't do anything else if we're deliberately not flunking
     return if ApplicationSystemTestCase.override_should_flunk

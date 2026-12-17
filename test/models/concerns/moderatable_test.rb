@@ -58,7 +58,7 @@ class ModeratableTest < ActiveSupport::TestCase
     comment_by(create(:user, moderation_status: :disabled))
     comment_by(author, :unchecked_presume_unsafe)
 
-    assert_equal shown.map(&:id).sort, Solution::Comment.visible_to(viewer).pluck(:id).sort
+    assert_equal_arrays shown.map(&:id), Solution::Comment.visible_to(viewer).pluck(:id)
     assert_equal Solution::Comment.count, Solution::Comment.visible_to(create(:user, roles: [:moderator])).count
     assert_equal shown.size - 1, Solution::Comment.visible_to(nil).count
   end

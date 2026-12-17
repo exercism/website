@@ -7,14 +7,12 @@ import styles from './MentionMenu.module.css'
 interface MentionMenuProps {
   users: ForumUser[]
   activeIndex: number
-  position: { top: number; left: number }
   onChoose: (user: ForumUser) => void
 }
 
 export function MentionMenu({
   users,
   activeIndex,
-  position,
   onChoose,
 }: MentionMenuProps) {
   const { t } = useAppTranslation('components/forum/composer/MentionMenu.tsx')
@@ -22,12 +20,7 @@ export function MentionMenu({
     return null
   }
   return (
-    <ul
-      className={styles.menu}
-      style={position}
-      role="listbox"
-      aria-label={t('label')}
-    >
+    <ul className={styles.menu} role="listbox" aria-label={t('label')}>
       {users.map((user, index) => (
         <li
           key={user.handle}

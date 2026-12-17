@@ -48,7 +48,7 @@ export const MentoringRequestForm = ({
     <div className="mentoring-request-section">
       <div className="direct">
         <h3>
-          {t('mentoringRequestForm.sendThisLinkFriend')}.{' '}
+          {t('mentoringRequestForm.sendThisLinkFriend')}{' '}
           <a href={links.learnMoreAboutPrivateMentoring}>
             {t('mentoringRequestForm.learnMore')}
           </a>

@@ -10,7 +10,7 @@ class Track::RetrieveForegonePracticeExercisesTest < ActiveSupport::TestCase
 
     foregone_exercise_slugs = Track::RetrieveForegonePracticeExercises.(track).map(&:slug)
 
-    assert_equal %w[alphametics zipper], foregone_exercise_slugs.sort
+    assert_equal_arrays %w[alphametics zipper], foregone_exercise_slugs
   end
 
   test "returns empty when git commit is missing" do

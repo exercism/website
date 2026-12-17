@@ -93,7 +93,7 @@ class Track::Trophies::CompletedFiveHardExercisesTrophyTest < ActiveSupport::Tes
     # Include all tracks that have five hard exercises
     create_list(:practice_exercise, 5, difficulty: 9, track: other_track)
     trophy.reseed!
-    assert_equal [track.slug, other_track.slug].sort, trophy.valid_track_slugs.sort
+    assert_equal_arrays [track.slug, other_track.slug], trophy.valid_track_slugs
   end
 
   test "worth_queuing?" do

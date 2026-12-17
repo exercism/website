@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.2].define(version: 2026_12_12_202128) do
+ActiveRecord::Schema[7.2].define(version: 2026_12_15_222410) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "citext"
   enable_extension "plpgsql"
@@ -592,8 +592,12 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_12_202128) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.string "category", null: false
+    t.bigint "track_id"
+    t.bigint "exercise_id"
+    t.string "locale"
+    t.boolean "general", default: false, null: false
     t.index ["category"], name: "index_forum_category_watches_on_category"
-    t.index ["user_id", "category"], name: "index_forum_category_watches_on_user_id_and_category", unique: true
+    t.index ["user_id", "category", "track_id", "exercise_id", "locale", "general"], name: "index_forum_category_watches_on_user_id_and_list", unique: true, nulls_not_distinct: true
     t.index ["user_id"], name: "index_forum_category_watches_on_user_id"
   end
 
@@ -868,6 +872,7 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_12_202128) do
     t.integer "idx", limit: 2, null: false
     t.string "snippet", limit: 1500
     t.integer "num_loc"
+    t.integer "snippet_version", limit: 2
     t.index ["created_at", "solution_id"], name: "index_iterations_on_created_at_and_solution_id"
     t.index ["solution_id"], name: "fk_rails_5d9f1bf4bd"
     t.index ["submission_id"], name: "index_iterations_on_submission_id", unique: true
@@ -1072,6 +1077,7 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_12_202128) do
     t.datetime "resolved_at"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.text "replaced_text"
     t.index ["reporter_id", "source", "created_at"], name: "index_moderation_items_on_reporter_source_created"
     t.index ["reporter_id"], name: "index_moderation_items_on_reporter_id"
     t.index ["resolved_by_id"], name: "index_moderation_items_on_resolved_by_id"
@@ -1819,6 +1825,7 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_12_202128) do
     t.text "translator_locales"
     t.bigint "sign_up_track_id"
     t.virtual "has_roles", type: :boolean, as: "(COALESCE(\nCASE\n    WHEN (json_typeof(roles) = 'array'::text) THEN json_array_length(roles)\n    ELSE NULL::integer\nEND, 0) > 0)", stored: true
+    t.text "vimrc"
     t.index ["discord_uid"], name: "index_user_data_on_discord_uid", unique: true, where: "(discord_uid IS NOT NULL)"
     t.index ["first_donated_at"], name: "index_user_data_on_first_donated_at", where: "(first_donated_at IS NOT NULL)"
     t.index ["github_username"], name: "index_user_data_on_github_username", unique: true
@@ -2168,6 +2175,8 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_12_202128) do
   add_foreign_key "exercise_taught_concepts", "exercises"
   add_foreign_key "exercise_taught_concepts", "track_concepts"
   add_foreign_key "exercises", "tracks"
+  add_foreign_key "forum_category_watches", "exercises"
+  add_foreign_key "forum_category_watches", "tracks"
   add_foreign_key "forum_category_watches", "users"
   add_foreign_key "forum_drafts", "users"
   add_foreign_key "forum_likes", "forum_posts", column: "post_id"

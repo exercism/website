@@ -222,6 +222,15 @@ resources :perks, only: %i[index]
 #########
 # Forum #
 #########
+# The forum's RSS feeds: each list's URL with .rss on the end, and a feed of
+# every new post (see Forum::FeedsController).
+scope module: :forum, as: :forum, format: false, defaults: { format: :rss } do
+  get "forum.rss" => "feeds#threads", as: :feed
+  get "forum/posts.rss" => "feeds#posts", as: :posts_feed
+  get "forum/t/:slug/:id.rss" => "feeds#thread", as: :thread_feed, constraints: { id: /\d+/ }
+  get "forum/:category(/:first(/:second(/:third))).rss" => "feeds#threads", as: :list_feed
+end
+
 namespace :forum do
   root to: "threads#index"
   get "search" => "search#index", as: :search

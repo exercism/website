@@ -38,6 +38,7 @@ class Moderation::CheckWithJev
     mentoring_request: "a student's request for mentoring on one of their solutions",
     solution_comment: "a comment on someone's published solution",
     forum_thread: "a new thread on the community forum",
+    forum_thread_title: "a new title for an existing thread on the community forum",
     forum_reply: "a reply in a thread on the community forum"
   }.freeze
 

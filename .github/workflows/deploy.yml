@@ -44,6 +44,8 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+  # The scheduled run restarts tasks that have been running for a day or more,
+  # so a process that has grown is replaced. See the check job below.
   schedule:
     - cron: 0 */2 * * *
 
@@ -60,11 +62,40 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  deploy:
+  check:
     # Forks of this repository get the workflow file along with everything
-    # else, and org secrets are not shared with them. This keeps the job to
+    # else, and org secrets are not shared with them. This keeps the jobs to
     # the one repository that is meant to deploy.
     if: github.repository == 'exercism/website'
+
+    name: Decide whether to deploy
+    runs-on: ubuntu-latest
+    outputs:
+      deploy: ${{ steps.decide.outputs.deploy }}
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      # A push to main deploys and restarts every task. If main's newest
+      # commit is less than a day old, the scheduled run skips the deploy,
+      # because every restart costs the processes their warmed-up state.
+      # Once main has been quiet for a day, each scheduled run deploys.
+      - name: Skip the scheduled run if main had a commit in the last day
+        id: decide
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+        run: |
+          deploy=true
+          if [ "$EVENT_NAME" = "schedule" ]; then
+            age=$(( $(date +%s) - $(git log -1 --format=%ct) ))
+            if [ "$age" -lt 86400 ]; then deploy=false; fi
+          fi
+          echo "deploy=$deploy" >> "$GITHUB_OUTPUT"
+
+  deploy:
+    needs: check
+    if: needs.check.outputs.deploy == 'true'
 
     name: Upload images to ECR, assets to S3, and definition to ECS
     runs-on: ubuntu-latest

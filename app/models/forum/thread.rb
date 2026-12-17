@@ -31,17 +31,25 @@ class Forum::Thread < ApplicationRecord
   has_many :watches, class_name: "Forum::ThreadWatch", dependent: :delete_all
   has_many :anonymous_views, class_name: "Forum::ThreadAnonymousView", dependent: :delete_all
 
-  # What the user can open, and the threads in their lists, searches and counts:
-  # the threads in the categories they can see. Others can't open a thread that
-  # is out of lists (see Forum::Thread::UpdateVisibility). Moderators see every
-  # thread, and authors their own.
+  # What the user can open: the threads in the categories they can see. Others
+  # can't open a thread that is out of lists (see Forum::Thread::UpdateVisibility).
+  # Moderators can open every thread, and authors their own.
   scope :visible_to, lambda { |user|
     threads = where(category: Forum::Category.visible_to(user))
     next threads if Forum.moderator?(user)
 
     threads.where(*Forum::Thread.or_own_sql("forum_threads.visible", user))
   }
-  scope :listed_for, ->(user) { visible_to(user) }
+  # The threads in the user's lists, searches and counts. A disabled author's
+  # thread that others can't see has nothing left for a moderator to decide, so
+  # it is in nobody's lists.
+  scope :listed_for, lambda { |user|
+    threads = visible_to(user)
+    next threads unless Forum.moderator?(user)
+
+    threads.where("forum_threads.visible OR forum_threads.user_id NOT IN (?)",
+      User.where(moderation_status: :disabled).select(:id))
+  }
   # The threads in everyone's lists, for the counts that are the same for everyone.
   scope :listed, -> { where(visible: true) }
   scope :started_or_replied_to_by, lambda { |user|
@@ -183,6 +191,26 @@ class Forum::Thread < ApplicationRecord
   # Once a thread is locked, only moderators can edit posts in it or reply to it.
   def accepts_edits_from?(user) = !locked? || Forum.moderator?(user)
   def accepts_replies_from?(user) = accepts_edits_from?(user)
+
+  # Moderators can always rename a thread. Its author can while it is unlocked
+  # and its opening post is neither flagged nor deleted.
+  def title_editable_by?(user)
+    return false if user.nil?
+    return true if Forum.moderator?(user)
+
+    user.id == user_id && !locked? && first_post.present? && !first_post.deleted? && !first_post.moderation_flagged?
+  end
+
+  # Jev checks a new title from the thread's author (Moderation::CheckReplacement).
+  # If it flags the title, moderators decide on it as they do on a post, and
+  # rejecting it puts the old title back.
+  def moderation_type = :forum_thread_title
+  def moderation_text = title
+  def moderation_label = I18n.t("moderation.labels.forum_thread_title")
+  def moderation_context = I18n.t("moderation.contexts.forum_thread_title", title: title_text)
+  def moderation_url = Exercism::Routes.forum_thread_url(slug, self)
+  def moderation_reject_consequence = :title_restored
+  def moderation_restore_text!(text) = Forum::Thread::UpdateTitle.(self, text)
 
   # Moderators can delete any thread. Authors can delete their thread, with
   # their own replies, until someone else replies. After that, deleting the

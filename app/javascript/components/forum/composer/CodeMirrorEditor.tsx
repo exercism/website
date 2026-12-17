@@ -1,4 +1,12 @@
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import React, {
+  useCallback,
+  useEffect,
+  useImperativeHandle,
+  useMemo,
+  useRef,
+  useState,
+  type Ref,
+} from 'react'
 import { Annotation, EditorState, Prec } from '@codemirror/state'
 import {
   drawSelection,
@@ -13,6 +21,14 @@ import {
   syntaxTree,
 } from '@codemirror/language'
 import { markdown } from '@codemirror/lang-markdown'
+import {
+  FloatingPortal,
+  autoUpdate,
+  flip,
+  offset,
+  shift,
+  useFloating,
+} from '@floating-ui/react'
 import {
   autocompleteUsers,
   uploadImage,
@@ -31,6 +47,7 @@ import {
   type EmojiSuggestion,
 } from '@/utils/forum/emoji'
 import {
+  addQuote,
   completeMention,
   countLines,
   findDetailsBlock,
@@ -60,8 +77,13 @@ import { EditorToolbar, type Format } from './EditorToolbar'
 import { LargePasteModal, type PasteChoice } from './LargePasteModal'
 import { markdownHighlight } from './markdown-highlight'
 import styles from './CodeMirrorEditor.module.css'
+import theme from '../layout/ForumTheme.module.css'
 
 const MENTION_DELAY_MS = 300
+
+export interface MarkdownEditorHandle {
+  insertQuote: (quote: { markdown: string; handle: string }) => void
+}
 
 export interface MarkdownEditorProps {
   value: string
@@ -74,6 +96,8 @@ export interface MarkdownEditorProps {
   label?: string
   // Puts the preview in the editor's box.
   preview: EditorPreview
+  // Null until the editor has loaded.
+  handleRef?: Ref<MarkdownEditorHandle>
 }
 
 type Apply = (text: string, start: number, end: number) => EditResult
@@ -129,12 +153,12 @@ export default function CodeMirrorEditor({
   autoFocus,
   label,
   preview,
+  handleRef,
 }: MarkdownEditorProps) {
   const { t } = useAppTranslation(
     'components/forum/composer/CodeMirrorEditor.tsx'
   )
   const hostRef = useRef<HTMLDivElement>(null)
-  const wrapRef = useRef<HTMLDivElement>(null)
   const viewRef = useRef<EditorView | null>(null)
   const fileInputRef = useRef<HTMLInputElement>(null)
 
@@ -144,8 +168,15 @@ export default function CodeMirrorEditor({
   const [activeMention, setActiveMention] = useState(0)
   const [emoji, setEmoji] = useState<EmojiQuery | null>(null)
   const [activeEmoji, setActiveEmoji] = useState(0)
-  // Where the open menu sits: under the "@" or the ":".
-  const [menuPosition, setMenuPosition] = useState({ top: 0, left: 0 })
+  // The open menu sits under the "@" or the ":", or above it when there's no
+  // room below. It renders outside the composer, so it never makes the
+  // composer scroll.
+  const { refs, floatingStyles } = useFloating({
+    strategy: 'fixed',
+    placement: 'bottom-start',
+    middleware: [offset(4), flip({ padding: 8 }), shift({ padding: 8 })],
+    whileElementsMounted: autoUpdate,
+  })
   const tracks = useForumTracks()
   const emojiFound = useMemo(
     () => (emoji ? emojiSuggestions(emoji.query, tracks ?? []) : []),
@@ -200,6 +231,30 @@ export default function CodeMirrorEditor({
     })
     view.focus()
   }, [])
+
+  useImperativeHandle(
+    handleRef,
+    () => ({
+      insertQuote: ({ markdown, handle }) => {
+        const view = viewRef.current
+        if (!view) {
+          return
+        }
+        // The editor keeps its selection while the reader selects text in a
+        // post. Text selected in the editor stays, with the quote after it.
+        const text = view.state.doc.toString()
+        const cursor = view.state.selection.main.to
+        const result = addQuote(text, markdown, handle, cursor)
+        view.dispatch({
+          changes: minimalChange(text, result.text),
+          selection: { anchor: result.selectionEnd },
+          userEvent: 'input.quote',
+        })
+        view.focus()
+      },
+    }),
+    []
+  )
 
   const runFormat = useCallback(
     (format: Format) => {
@@ -501,8 +556,8 @@ export default function CodeMirrorEditor({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
-  // A value from outside, such as a quote added to the reply or a draft that
-  // loaded, replaces the text. Typing never comes back here changed.
+  // A value from outside, such as an @mention moved to another post's author,
+  // replaces the text. Typing never comes back here changed.
   useEffect(() => {
     const view = viewRef.current
     if (!view) {
@@ -578,19 +633,14 @@ export default function CodeMirrorEditor({
   }
 
   const placeMenu = (view: EditorView, start: number) => {
-    view.requestMeasure({
-      read: () => {
-        const coords = view.coordsAtPos(start)
-        const wrap = wrapRef.current?.getBoundingClientRect()
-        return coords && wrap
-          ? { top: coords.bottom - wrap.top + 4, left: coords.left - wrap.left }
-          : null
+    refs.setPositionReference({
+      getBoundingClientRect: () => {
+        const coords = view.coordsAtPos(Math.min(start, view.state.doc.length))
+        return coords
+          ? new DOMRect(coords.left, coords.top, 0, coords.bottom - coords.top)
+          : new DOMRect()
       },
-      write: (position) => {
-        if (position) {
-          setMenuPosition(position)
-        }
-      },
+      contextElement: view.contentDOM,
     })
   }
 
@@ -694,23 +744,31 @@ export default function CodeMirrorEditor({
         onChoose={pasteLarge}
         onClose={cancelLargePaste}
       />
-      <div ref={wrapRef} className={styles.inputWrap}>
+      <div className={styles.inputWrap}>
         <div ref={hostRef} className={styles.host} />
-        {mention && (
-          <MentionMenu
-            users={mentionUsers}
-            activeIndex={activeMention}
-            position={menuPosition}
-            onChoose={chooseMention}
-          />
-        )}
-        {emoji && (
-          <EmojiMenu
-            suggestions={emojiFound}
-            activeIndex={activeEmoji}
-            position={menuPosition}
-            onChoose={chooseEmoji}
-          />
+        {(mention || emoji) && (
+          <FloatingPortal>
+            <div
+              ref={refs.setFloating}
+              style={floatingStyles}
+              className={`${styles.menuLayer} ${theme.theme}`}
+            >
+              {mention && (
+                <MentionMenu
+                  users={mentionUsers}
+                  activeIndex={activeMention}
+                  onChoose={chooseMention}
+                />
+              )}
+              {emoji && (
+                <EmojiMenu
+                  suggestions={emojiFound}
+                  activeIndex={activeEmoji}
+                  onChoose={chooseEmoji}
+                />
+              )}
+            </div>
+          </FloatingPortal>
         )}
       </div>
     </EditorBox>

@@ -1,8 +1,9 @@
 import React from 'react'
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
+import toast from 'react-hot-toast'
 import { ThreadWatchToggle } from '@/components/forum/thread/ThreadWatchToggle'
 import { useViewer } from '@/hooks/forum/use-viewer'
-import { unwatchThread } from '@/utils/forum/api'
+import { unwatchThread, watchThread } from '@/utils/forum/api'
 import { goToSignIn } from '@/utils/forum/sign-in'
 
 const mockPageUpdates = { watchChanged: jest.fn() }
@@ -38,6 +39,22 @@ describe('ThreadWatchToggle', () => {
         isWatching: false,
         watchersCount: 2,
       })
+    )
+    expect(toast.success).toHaveBeenCalledWith('No longer watching')
+  })
+
+  it('says in a toast that the thread is watched', async () => {
+    ;(useViewer as jest.Mock).mockReturnValue({ handle: 'iHiD' })
+    ;(watchThread as jest.Mock).mockResolvedValue({
+      isWatching: true,
+      watchersCount: 3,
+    })
+    render(<ThreadWatchToggle threadId={7} isWatching={false} />)
+
+    fireEvent.click(screen.getByRole('button'))
+
+    await waitFor(() =>
+      expect(toast.success).toHaveBeenCalledWith('Watching thread')
     )
   })
 

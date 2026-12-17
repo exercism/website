@@ -17,7 +17,7 @@ class Forum::Thread::Delete
     thread.with_lock do
       raise Forum::ThreadNotDeletableError if check_deletable && !thread.deletable_by?(actor)
 
-      Moderation::CloseItemsAboutDeletedContent.(posts, actor:)
+      Moderation::CloseItemsAboutDeletedContent.([*posts, thread], actor:)
       thread.update_columns(resolution_post_id: nil, resolution_marked_by_id: nil)
       Forum::Post.where(reply_to_post_id: post_ids).update_all(reply_to_post_id: nil)
       Forum::Draft.where(key: Forum::Draft.reply_key(thread)).destroy_all
@@ -25,6 +25,7 @@ class Forum::Thread::Delete
       thread.destroy!
     end
     Forum::Thread::ForgetReputationLinks.defer(thread.id)
+    Forum::Thread::NotifyReaders.(thread)
   end
 
   private

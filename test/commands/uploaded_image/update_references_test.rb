@@ -27,7 +27,7 @@ class UploadedImage::UpdateReferencesTest < ActiveSupport::TestCase
 
     Forum::Post::Update.(post, post.user, "![](#{second.url})")
 
-    assert_equal [first.id, second.id].sort, post.uploaded_image_references.pluck(:uploaded_image_id).sort
+    assert_equal_arrays [first.id, second.id], post.uploaded_image_references.pluck(:uploaded_image_id)
   end
 
   test "a draft records its images, and a save that takes one out releases it" do
@@ -35,7 +35,7 @@ class UploadedImage::UpdateReferencesTest < ActiveSupport::TestCase
     removed = create :uploaded_image, unreferenced_at: 3.days.ago
     user = create :user
     draft = Forum::Draft::Save.(user, "new-thread", { content_markdown: "![](#{kept.url}) ![](#{removed.url})" })
-    assert_equal [kept.id, removed.id].sort, draft.uploaded_image_references.pluck(:uploaded_image_id).sort
+    assert_equal_arrays [kept.id, removed.id], draft.uploaded_image_references.pluck(:uploaded_image_id)
 
     kept_at = kept.reload.unreferenced_at
 

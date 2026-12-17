@@ -3,7 +3,7 @@ source 'https://rubygems.org'
 ruby '4.0.7'
 
 # Service/framework dependencies
-gem 'rails', '~> 7.2.0'
+gem 'rails', '~> 8.1.0'
 gem 'cssbundling-rails'
 gem 'jsbundling-rails'
 gem 'vite_rails'
@@ -43,7 +43,7 @@ gem 'kaminari'
 gem 'oj', '~> 3.17'
 
 # Setup dependencies
-gem 'exercism-config', '>= 0.140.0'
+gem 'exercism-config', '>= 0.142.0'
 # gem 'exercism-config', path: '../config'
 # exercism-config requires ostruct but doesn't declare it, and Ruby 4 no longer ships it by default.
 gem 'ostruct'
@@ -51,7 +51,7 @@ gem 'ostruct'
 # Model-level dependencies
 gem 'image_processing', '~> 1.2'
 gem 'friendly_id', '~> 5.4.0'
-gem 'sidekiq', '~> 7.2'
+gem 'sidekiq', '~> 8.1'
 gem 'sidekiq-failures'
 gem 'sidekiq-scheduler'
 
@@ -68,7 +68,7 @@ gem 'devise', '~> 5.0'
 
 # Dates, numbers, plural rules and ActiveRecord errors per locale.
 # Which of its locales get loaded is decided in config/initializers/locale.rb
-gem 'rails-i18n', '~> 7.0'
+gem 'rails-i18n', '~> 8.0'
 gem 'doorkeeper', '~> 5.8'
 
 # Omniauth
@@ -119,7 +119,6 @@ end
 
 group :test do
   gem 'capybara', '>= 2.15'
-  gem 'minitest', '< 6' # minitest 6 breaks Rails 7.1's test runner
   gem 'minitest-retry'
   gem 'mocha'
   gem 'selenium-webdriver'
@@ -145,9 +144,3 @@ gem 'rubyzip', '~> 3.4'
 
 gem 'toml', '~> 0.3.0'
 gem 'ruby-openai'
-
-# json 3 drops the quirks_mode option Rails 7.1's encoder passes
-gem 'json', '< 3'
-
-# connection_pool 3 takes keyword arguments only; Rails 7.1's RedisCacheStore passes a hash
-gem 'connection_pool', '< 3'

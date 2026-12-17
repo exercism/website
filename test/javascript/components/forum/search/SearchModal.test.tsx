@@ -60,11 +60,26 @@ describe('SearchModal', () => {
     expect(screen.getByText('2 results')).toBeInTheDocument()
     expect(onClose).not.toHaveBeenCalled()
 
-    fireEvent.click(screen.getByRole('button', { name: 'Show more' }))
-    expect(await screen.findByText('Threads 1, 2')).toBeInTheDocument()
-
-    fireEvent.click(screen.getByText('Threads 1, 2'))
+    fireEvent.click(screen.getByText('Threads 1'))
     expect(onClose).toHaveBeenCalled()
+  })
+
+  it('replaces the results with another page, from its top', async () => {
+    const scrollIntoView = jest.fn()
+    Element.prototype.scrollIntoView = scrollIntoView
+    const onClose = jest.fn()
+    render(<SearchModal initialText="mutex" onClose={onClose} />)
+    await screen.findByText('Threads 1')
+    expect(scrollIntoView).not.toHaveBeenCalled()
+
+    fireEvent.click(screen.getByRole('button', { name: 'Page 2' }))
+
+    expect(await screen.findByText('Threads 2')).toBeInTheDocument()
+    expect(screen.queryByText('Threads 1')).toBeNull()
+    expect(scrollIntoView).toHaveBeenCalledTimes(1)
+    expect(onClose).not.toHaveBeenCalled()
+    // Escape closes the modal only while the focus is inside it.
+    expect(document.body).not.toHaveFocus()
   })
 
   it('offers to try again when the results fail to load', async () => {

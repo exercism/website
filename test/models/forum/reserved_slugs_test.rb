@@ -28,7 +28,7 @@ class Forum::ReservedSlugsTest < ActiveSupport::TestCase
   test "the reserved track words are general and the areas' slugs, old and new" do
     areas = Forum::Category.all.select(&:parent).flat_map { |area| [area.slug, *area.old_slugs] }
 
-    assert_equal ["general", *areas].sort, Forum::RESERVED_TRACK_SLUGS.sort
+    assert_equal_arrays ["general", *areas], Forum::RESERVED_TRACK_SLUGS
   end
 
   test "no track's slug is reserved" do

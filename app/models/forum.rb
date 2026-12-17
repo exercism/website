@@ -14,6 +14,9 @@ module Forum
   # until they first read it.
   NEW_THREAD_PERIOD = 14.days
 
+  # How many threads or posts an RSS feed lists (see Forum::FeedsController).
+  FEED_LENGTH = 50
+
   # Anonymous thread views are counted once per IP address. The address is
   # hashed with this salt, so the raw IP is never stored.
   ANONYMOUS_VIEW_SALT = "forum-thread-anonymous-view-6f1c9a2e".freeze
@@ -47,7 +50,7 @@ module Forum
   # and tracks against them.
   #
   # The forum's own routes, which come where a category's slug would.
-  RESERVED_CATEGORY_SLUGS = %w[t search new].freeze
+  RESERVED_CATEGORY_SLUGS = %w[t search new posts].freeze
 
   # The word that stands for "about no track" where a track's slug would be:
   # in a list's URL (/forum/programming/general) and in a search (track:general).
@@ -57,7 +60,7 @@ module Forum
   # slugs.
   RESERVED_TRACK_SLUGS = [
     GENERAL_SLUG, 'questions', 'translation', 'accessibility', 'exercises-and-content', 'content', 'account', 'other',
-    'maintainer-admins', 'moderators'
+    'forum', 'snippets', 'representations', 'maintainer-admins', 'moderators'
   ].freeze
 
   # The languages a Translation thread can be about: every locale the website

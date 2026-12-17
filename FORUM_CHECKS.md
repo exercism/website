@@ -225,7 +225,7 @@ Don't run the seeds against the import database, because the forum seed deletes 
     State: `bin/forum-check-state <you> member`.
     Open `/forum/t/check-resolved-by-its-author/900010`, which is your thread.
     alice's reply has a green border and "Marked as the resolution".
-    Under the opening post, the resolution box says "Resolved by alice", "Resolution marked by" you and starts with "Use tally on the words", with no code and no spoiler text.
+    Under the opening post, the resolution box says "Resolved by alice", "Jump to post" on the right, and starts with "Use tally on the words", with no code and no spoiler text.
     Its arrow goes to the resolution.
     As the author you can unmark it, and the thread shows as unresolved without a reload.
     Reseed afterwards.
@@ -233,7 +233,7 @@ Don't run the seeds against the import database, because the forum seed deletes 
 14. **Resolution on page 2.**
     State: `bin/forum-check-state <you> member`.
     Open `/forum/t/check-resolved-by-a-moderator-resolution-on-page-2/900011`.
-    Page 1's resolution box says "Resolution marked by check-moderator" and quotes post 24.
+    Page 1's resolution box says "Resolved by check-moderator" for who marked it and quotes post 24.
     Its arrow loads page 2 and scrolls to post 24.
 
 15. **Pinned thread.**
@@ -294,7 +294,8 @@ The seed marks every thread as read by you, apart from three.
     Open `/forum/t/check-thread-you-watch/900018`.
     The eye button after the title is on and the watching number counts you.
     It is in `/forum?mine=watching`.
-    Turn it off and on, and the number follows, and stays right after a reload.
+    Turn it off and on.
+    The number follows, toasts say "No longer watching" and "Watching thread", and the number stays right after a reload.
 
 23. **Thread you muted.**
     State: `bin/forum-check-state <you> member`.
@@ -307,7 +308,7 @@ The seed marks every thread as read by you, apart from three.
     State: `bin/forum-check-state <you> member`.
     Open `/forum/support`.
     The eye button after the title is on.
-    Choose Account from the area dropdown (`/forum/support/account`): its button is on and locked, with the tooltip "You're watching every area of Bugs, problems and questions".
+    Choose Account from the area dropdown (`/forum/support/account`): its button is on and locked, with the tooltip "You're watching all of “Bugs, problems and questions”".
     On `/forum` there is no button.
 
 25. **Filter counts.**

@@ -20,7 +20,7 @@ class User::Notification::RetrieveNotHeldForModerationTest < ActiveSupport::Test
     not_held = notifications.values_at(:approved, :checked) + [unmoderated]
     assert(held.all?(&:held_for_moderation?))
     refute(not_held.any?(&:held_for_moderation?))
-    assert_equal not_held.sort_by(&:id),
+    assert_equal_arrays not_held,
       User::Notification::RetrieveNotHeldForModeration.(user.notifications).order(:id).to_a
   end
 

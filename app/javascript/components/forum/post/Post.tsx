@@ -113,6 +113,8 @@ export function Post({ post, thread, viewerState, replyToHandle }: PostProps) {
       } ${justEdited ? styles.justEdited : ''} ${
         isFlagged ? styles.flagged : ''
       }`}
+      tabIndex={-1}
+      data-shortcut-item
       data-post-number={post.number}
       data-post-id={post.id}
       data-post-handle={author.handle}
@@ -153,7 +155,7 @@ export function Post({ post, thread, viewerState, replyToHandle }: PostProps) {
       <div className={styles.body}>
         <header className={styles.header}>
           <AuthorName author={author} />
-          {post.author && (
+          {post.author && post.author.reputation !== null && (
             <UserCredentials
               reputation={post.author.reputation}
               flairs={post.author.flairs}

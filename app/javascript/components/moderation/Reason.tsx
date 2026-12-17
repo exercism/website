@@ -31,10 +31,18 @@ export function Reason({ item }: { item: ReviewItem }): JSX.Element {
               i18nKey="reporterWithReason"
               ns="components/moderation/Reason.tsx"
               values={{ handle: reporter.handle, reason: item.reason }}
-              components={{ profile: <a href={reporter.links.profile} /> }}
+              components={{
+                profile: reporter.links.profile ? (
+                  <a href={reporter.links.profile} />
+                ) : (
+                  <strong />
+                ),
+              }}
             />
-          ) : (
+          ) : reporter.links.profile ? (
             <a href={reporter.links.profile}>{reporter.handle}</a>
+          ) : (
+            <strong>{reporter.handle}</strong>
           )
         ) : item.source === 'jev' ? (
           <JevVerdict item={item} />

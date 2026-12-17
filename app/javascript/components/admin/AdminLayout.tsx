@@ -1,7 +1,7 @@
 import React from 'react'
 import { usePage } from '@inertiajs/react'
 import { AdminNav, type AdminNavProps } from './AdminNav'
-import { Flash, FlashProvider } from './Flash'
+import { ForumToaster } from '@/components/forum/layout/ForumToaster'
 
 // The admin section's layout for pages rendered with Inertia: the sidebar,
 // with the page beside it. It matches layouts/admin.html.haml. The controller
@@ -14,16 +14,13 @@ export function AdminLayout({
   const { adminNav } = usePage<{ adminNav: AdminNavProps }>().props
 
   return (
-    <FlashProvider>
-      <div className="c-admin-layout">
-        <div className="lg-container">
-          <AdminNav {...adminNav} />
-          <main className="c-admin-content">
-            <Flash />
-            {children}
-          </main>
-        </div>
+    <div className="c-admin-layout">
+      <div className="lg-container">
+        <AdminNav {...adminNav} />
+        <main className="c-admin-content">{children}</main>
       </div>
-    </FlashProvider>
+      {/* What the last action did, as the forum's toasts say it. */}
+      <ForumToaster />
+    </div>
   )
 }

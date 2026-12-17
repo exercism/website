@@ -41,7 +41,7 @@ export function SearchModal({
   // Any change to the search, by typing or with the fields, searches again
   // after a pause. Opening the modal searches straight away.
   const current = query.trim()
-  const { state, showMore, run, waiting } = useSearchAsYouType(
+  const { state, goToPage, run, waiting } = useSearchAsYouType(
     current,
     usePage().version
   )
@@ -60,6 +60,7 @@ export function SearchModal({
       open
       onClose={onClose}
       className={styles.overlay}
+      containerClassName={styles.container}
       ReactModalClassName={`${styles.modal} ${theme.theme}`}
       aria={{ labelledby: 'search-filters-title' }}
     >
@@ -109,7 +110,7 @@ export function SearchModal({
         {(state || !showFilters) && (
           <SearchModalResults
             state={state}
-            onShowMore={showMore}
+            onPageChange={goToPage}
             onRetry={() => run(current)}
             onLeave={onClose}
           />

@@ -15,6 +15,7 @@ class Forum::SerializeThreadViewerState
       deleting_opening_post_deletes_thread: thread.deleted_with_opening_post?,
       # Once the opening post is deleted, the page offers this in its place.
       can_delete_thread: thread.deletable_by?(user),
+      can_edit_title: thread.title_editable_by?(user),
       can_mark_resolution: thread.resolution_markable_by?(user),
       can_reply: thread.accepts_replies_from?(user),
       is_watching: Forum::ThreadWatch.watching.exists?(user:, thread:),

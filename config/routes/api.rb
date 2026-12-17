@@ -51,6 +51,7 @@ namespace :api do
         resource :watch, only: %i[create destroy], controller: "threads/watches"
         resource :unwatch, only: [:update], controller: "threads/unwatches"
         resource :resolution, only: %i[update destroy], controller: "threads/resolutions"
+        resource :title, only: [:update], controller: "threads/titles"
         resource :move, only: [:create], controller: "threads/moves"
         resource :reading, only: [:update], controller: "threads/readings"
         resources :views, only: [:create], controller: "threads/views"

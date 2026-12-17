@@ -9,9 +9,16 @@ interface ThreadListProps {
   states: ThreadStates
   // Shown when there are no threads.
   empty: ReactNode
+  // Rows that light up once, such as the threads that Show just brought in.
+  highlightedIds?: number[]
 }
 
-export function ThreadList({ threads, states, empty }: ThreadListProps) {
+export function ThreadList({
+  threads,
+  states,
+  empty,
+  highlightedIds = [],
+}: ThreadListProps) {
   const { t } = useAppTranslation('components/forum/threads/ThreadList.tsx')
 
   if (threads.length === 0) {
@@ -34,6 +41,7 @@ export function ThreadList({ threads, states, empty }: ThreadListProps) {
             key={thread.id}
             thread={thread}
             state={states[thread.id]}
+            isHighlighted={highlightedIds.includes(thread.id)}
           />
         ))}
       </ul>

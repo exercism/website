@@ -11,7 +11,8 @@ class Moderation::SerializeDisabledUsers
         name: user.name,
         latest_action_at: user[:latest_action_at]&.iso8601,
         links: {
-          profile: Exercism::Routes.profile_path(user.handle),
+          # A user without a public profile has no page to link to.
+          profile: user.profile? ? Exercism::Routes.profile_path(user.handle) : nil,
           enable: Exercism::Routes.reverse_api_moderation_user_path(user.handle)
         }
       }

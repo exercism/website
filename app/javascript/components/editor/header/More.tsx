@@ -26,7 +26,9 @@ export const More = ({
     setOpen,
   } = useDropdown(3, undefined, {
     placement: 'bottom-end',
-    offset: { mainAxis: 8, crossAxis: -8 },
+    // Past the button's end, so the menu's pointer (editor.css) clears its
+    // rounded corner and sits under the button.
+    offset: { mainAxis: 10, crossAxis: 12 },
   })
 
   const handleRevertToLastIteration = useCallback(() => {

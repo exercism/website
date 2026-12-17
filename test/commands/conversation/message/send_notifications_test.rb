@@ -13,7 +13,7 @@ class Conversation::Message::SendNotificationsTest < ActiveSupport::TestCase
     Conversation::Message::SendNotifications.(message)
 
     notifications = User::Notifications::ConversationMessageNotification.all
-    assert_equal [bob, carol].map(&:id).sort, notifications.map(&:user_id).sort
+    assert_equal_arrays [bob, carol].map(&:id), notifications.map(&:user_id)
     assert(notifications.all?(&:email_only?))
     assert_equal "alice", notifications.first.sender_handle
     assert_equal message, notifications.first.message

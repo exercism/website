@@ -244,6 +244,17 @@ table.c-admin-roles {
     & button[type="submit"] {
         height: 48px;
     }
+
+    /* On a phone, the fields and the button fill the box. */
+    @media (max-width: 719px) {
+        & .field,
+        & input[type="text"],
+        & .c-select,
+        & input[type="submit"],
+        & button[type="submit"] {
+            @apply w-100;
+        }
+    }
 }
 
 table.c-admin-restricted-users,
@@ -268,12 +279,6 @@ table.c-admin-blocked-domains {
     & th[aria-sort="descending"] a.sort::after {
         content: " \2193";
     }
-}
-
-/* The links between the pages of a long table. */
-.c-admin-page-links {
-    @apply flex items-center gap-12 mt-16;
-    @apply text-14 text-textColor6;
 }
 
 /* The moderation queues show one user or post at a time. The arrows sit on
@@ -405,6 +410,23 @@ table.c-admin-blocked-domains {
 
     & > .content {
         @apply mx-24 mb-16;
+    }
+
+    /* A renamed thread's old and new titles, each with a small label. The
+       old one is in a dashed box. */
+    & > .titles {
+        @apply mx-24 mt-12 mb-16;
+
+        & .label {
+            @apply text-14 font-semibold text-textColor6 mb-6;
+        }
+        & .content + .label {
+            @apply mt-12;
+        }
+        & .content.replaced {
+            @apply bg-transparent;
+            @apply border-1 border-dashed border-borderColor6;
+        }
     }
 
     /* Why it's here: one line per report or Jev verdict. */

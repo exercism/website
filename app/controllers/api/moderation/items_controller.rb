@@ -4,11 +4,15 @@ class API::Moderation::ItemsController < API::Moderation::BaseController
   before_action :ensure_user_item!, only: :dismiss
 
   def approve
+    return approve_replacement if @item.replacement?
+
     ::Moderation::ApprovePost.(@item.subject, current_user, reason: params[:reason])
     render_message I18n.t("moderation.messages.post_approved")
   end
 
   def reject
+    return reject_replacement if @item.replacement?
+
     ::Moderation::UpdateContentStatus.(@item.subject, :rejected, actor: current_user, reason: params[:reason])
     render_message I18n.t("moderation.messages.post_rejected")
   end
@@ -19,6 +23,16 @@ class API::Moderation::ItemsController < API::Moderation::BaseController
   end
 
   private
+  def approve_replacement
+    ::Moderation::ApproveReplacement.(@item, current_user, reason: params[:reason])
+    render_message I18n.t("moderation.messages.edit_approved")
+  end
+
+  def reject_replacement
+    ::Moderation::RejectReplacement.(@item, current_user, reason: params[:reason])
+    render_message I18n.t("moderation.messages.edit_rejected")
+  end
+
   def use_open_item!
     @item = ModerationItem.readable_by(current_user).find_by(id: params[:id])
 

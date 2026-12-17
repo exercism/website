@@ -74,4 +74,15 @@ class Inertia::EditorTest < ActiveSupport::TestCase
     actual = Inertia::Editor.new(solution).props
     refute actual[:show_deep_dive_video]
   end
+
+  test "passes the user's vimrc" do
+    solution = create(:practice_solution)
+    solution.user.update!(vimrc: "nnoremap - <C-B>")
+    create(:user_track, user: solution.user, track: solution.track)
+
+    actual = Inertia::Editor.new(solution).props
+
+    assert_equal "nnoremap - <C-B>", actual[:vimrc]
+    assert_equal Exercism::Routes.api_settings_url, actual[:links][:update_settings]
+  end
 end

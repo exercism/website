@@ -41,11 +41,10 @@ class Git::ProblemSpecifications::Exercise
   def deprecated? = deprecated_exists?
 
   def description_html
-    I18n.with_locale(docs_translated? ? I18n.locale : I18n.default_locale) do
-      next Markdown::Parse.(description) if description.present?
+    return render_description_html if untranslated_doc_filepaths.empty?
 
-      Markdown::Parse.(introduction.to_s) + Markdown::Parse.(instructions.to_s)
-    end
+    report_missing_translations!
+    I18n.with_locale(I18n.default_locale) { render_description_html }
   end
 
   memoize
@@ -58,10 +57,21 @@ class Git::ProblemSpecifications::Exercise
 
   def absolute_filepath(filepath) = "#{dir}/#{filepath}"
 
-  def docs_translated?
-    return description_translated? if description_exists?
+  def render_description_html
+    return Markdown::Parse.(description) if description.present?
 
-    introduction_translated? && instructions_translated?
+    Markdown::Parse.(introduction.to_s) + Markdown::Parse.(instructions.to_s)
+  end
+
+  def report_missing_translations!
+    untranslated_doc_filepaths.each do |path|
+      TranslationRepo.report_missing_content!(I18n.locale, repo.find_file_oid(commit, path), path)
+    end
+  end
+
+  def untranslated_doc_filepaths
+    fields = description_exists? ? %i[description] : %i[introduction instructions]
+    fields.reject { |field| send("#{field}_translated?") }.map { |field| send("#{field}_absolute_filepath") }
   end
 
   memoize

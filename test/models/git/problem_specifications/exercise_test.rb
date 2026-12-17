@@ -61,17 +61,20 @@ class Git::ProblemSpecifications::ExerciseTest < ActiveSupport::TestCase
     exercise = Git::ProblemSpecifications::Exercise.new("high-scores", repo_url:)
 
     with_published_translations({}) do
+      Sentry.expects(:capture_message).never
       publish_description!(:hu, exercise, "# Leírás\n\nKezeld egy játékos pontszámait.")
 
       I18n.with_locale(:hu) { assert_includes exercise.description_html, "<p>Kezeld egy játékos pontszámait.</p>" }
     end
   end
 
-  test "description_html falls back to english without a translation" do
+  test "description_html falls back to english and reports a missing translation" do
     exercise = Git::ProblemSpecifications::Exercise.new("high-scores", repo_url:)
 
     with_published_translations({}) do
-      Sentry.expects(:capture_message).never
+      Sentry.expects(:capture_message).once.with do |message, tags:, **|
+        message.include?("exercises/high-scores/description.md") && tags == { locale: "hu" }
+      end
 
       I18n.with_locale(:hu) { assert_includes exercise.description_html, "<p>Manage a game player's High Score list.</p>" }
     end

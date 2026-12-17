@@ -35,6 +35,16 @@ class ApplicationSystemTestCase < ActionDispatch::SystemTestCase
     yield
   end
 
+  # The app server handles requests in its own threads, so this switches
+  # Bullet off for the whole process. App code uses Bullet.skip instead,
+  # which only affects its own request.
+  def without_bullet
+    Bullet.enable = false
+    yield
+  ensure
+    Bullet.enable = true
+  end
+
   def teardown
     # Reset logs regardless of status
     errors = page.driver.browser.logs.get(:browser)

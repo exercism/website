@@ -177,7 +177,7 @@ module Pages
           click_on "Continue"
           click_on "In the online editor"
 
-          Exercism.without_bullet do
+          without_bullet do
             click_on "Continue to online editor"
 
             # The editor renders with Inertia, so this is a full page load and

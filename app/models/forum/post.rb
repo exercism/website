@@ -34,47 +34,41 @@ class Forum::Post < ApplicationRecord
   # The posts that count towards the thread's last post. Posts that are waiting for
   # a moderator count as normal. A disabled author's posts show as deleted, so
   # they don't count.
-  scope :shown, lambda {
-    not_deleted.where.not(moderation_status: :rejected).
-      where.not(user_id: User.where(moderation_status: :disabled).select(:id))
-  }
+  scope :shown, -> { not_deleted.where.not(moderation_status: %i[rejected author_disabled]) }
   # The posts everyone sees as normal, so people can like, quote and reply to
   # them, and mark them as the answer (see Forum::Post.shown_to_others_sql).
   scope :shown_to_others, -> { not_deleted.where(shown_to_others_sql) }
   # The posts in a thread's list for this person. A reply waiting for Jev to check
-  # it is missing for everyone but its author and moderators. So is a reply by a
-  # disabled author, as a deleted reply is. Every other post keeps its place, the
-  # opening post always, and Forum::SerializePost turns it into a placeholder if
-  # the person can't read it.
+  # it is missing for everyone but its author and moderators. A reply by a
+  # disabled author is missing for everyone, as a deleted reply is. Every other
+  # post keeps its place, the opening post always, and Forum::SerializePost
+  # turns it into a placeholder if the person can't read it.
   scope :listed_for, ->(user) { where(listed_for_sql(user)) }
   # The posts in the threads the user can see (see Forum::Thread.visible_to),
   # as listed for them. This replaces the scope from Moderatable.
   scope :visible_to, ->(user) { where(thread_id: Forum::Thread.visible_to(user).select(:id)).listed_for(user) }
 
   # The SQL for a post that others see as normal: Jev or a moderator has cleared
-  # it (or it needs no check), and its author is neither in purgatory nor disabled.
+  # it (or it needs no check), and its author isn't in purgatory. A disabled
+  # author's posts have the author_disabled status.
   # A query that names forum_posts differently, such as "replies", passes the name.
   def self.shown_to_others_sql(posts = "forum_posts")
     visible = Moderatable::VISIBLE_STATUSES.map { |status| moderation_statuses[status] }
-    restricted = User.moderation_statuses.values_at("purgatory", "disabled")
-    sanitize_sql_array([<<~SQL.squish, visible, restricted])
+    sanitize_sql_array([<<~SQL.squish, visible, User.moderation_statuses[:purgatory]])
       #{posts}.moderation_status IN (?) AND NOT EXISTS (
-        SELECT 1 FROM users WHERE users.id = #{posts}.user_id AND users.moderation_status IN (?)
+        SELECT 1 FROM users WHERE users.id = #{posts}.user_id AND users.moderation_status = ?
       )
     SQL
   end
 
   # The SQL for Forum::Post.listed_for, for queries that combine it with other conditions.
   def self.listed_for_sql(user)
-    return "TRUE" if Forum.moderator?(user)
+    hidden = Forum.moderator?(user) ? %i[author_disabled] : [*AWAITING_CHECK_STATUSES, :author_disabled]
+    hidden_values = hidden.map { |status| moderation_statuses[status] }
+    listed = sanitize_sql_array(["forum_posts.number = 1 OR forum_posts.moderation_status NOT IN (?)", hidden_values])
+    return "(#{listed})" if user.nil? || Forum.moderator?(user)
 
-    awaiting = AWAITING_CHECK_STATUSES.map { |status| moderation_statuses[status] }
-    listed = sanitize_sql_array([<<~SQL.squish, awaiting, User.moderation_statuses[:disabled]])
-      forum_posts.number = 1 OR (forum_posts.moderation_status NOT IN (?) AND NOT EXISTS (
-        SELECT 1 FROM users WHERE users.id = forum_posts.user_id AND users.moderation_status = ?
-      ))
-    SQL
-    user ? sanitize_sql_array(["((#{listed}) OR forum_posts.user_id = ?)", user.id]) : listed
+    sanitize_sql_array(["((#{listed}) OR forum_posts.user_id = ?)", user.id])
   end
 
   # The thread's posts_count and last_visible_post_number: how many posts
@@ -95,9 +89,9 @@ class Forum::Post < ApplicationRecord
   end
 
   # The SQL for a post whose content this person can read. Moderators read every
-  # post, and authors read their own.
+  # post listed for them, and authors read their own.
   def self.readable_by_sql(user)
-    return "TRUE" if Forum.moderator?(user)
+    return listed_for_sql(user) if Forum.moderator?(user)
     return shown_to_others_sql if user.nil?
 
     sanitize_sql_array(["((#{shown_to_others_sql}) OR forum_posts.user_id = ?)", user.id])
@@ -166,9 +160,11 @@ class Forum::Post < ApplicationRecord
   # Whether the post is in this person's list of the thread's posts, as
   # Forum::Post.listed_for decides.
   def listed_for?(viewer)
-    return true if number == 1 || Forum.moderator?(viewer) || author?(viewer)
+    return true if number == 1 || author?(viewer)
+    return false if moderation_author_disabled?
+    return true if Forum.moderator?(viewer)
 
-    !moderation_status.to_sym.in?(AWAITING_CHECK_STATUSES) && !user.disabled?
+    !moderation_status.to_sym.in?(AWAITING_CHECK_STATUSES)
   end
 
   def resolution? = thread.resolution_post_id == id
@@ -199,13 +195,14 @@ class Forum::Post < ApplicationRecord
     self.class.award_discourser_badge_later(user, context: self)
   end
 
-  # An author in purgatory or disabled holds back their threads, and their
-  # replies stop keeping others' threads listed, so going into or out of either
-  # state changes the threads they started or replied to. Others don't see
-  # their posts as normal, so the threads' People columns leave them out. A
-  # disabled author's posts show as deleted, so their threads' counts are
-  # worked out again, as when a post is deleted, which does the People column
-  # too. Enabling them again brings the counts back.
+  # An author in purgatory holds back their threads, and a disabled author's
+  # posts have the author_disabled status. Either way their replies stop keeping
+  # others' threads listed, so going into or out of either state changes the
+  # threads they started or replied to. Others don't see their posts as normal,
+  # so the threads' People columns leave them out. A disabled author's posts
+  # show as deleted, so their threads' counts are worked out again, as when a
+  # post is deleted, which does the People column too. Enabling them again
+  # brings the counts back.
   def self.moderation_author_status_changed!(user, from:)
     statuses = [from.to_s, user.moderation_status.to_s]
     return unless statuses.intersect?(%w[purgatory disabled])

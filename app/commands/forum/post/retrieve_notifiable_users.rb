@@ -24,7 +24,7 @@ class Forum::Post::RetrieveNotifiableUsers
   initialize_with :post, :user_ids, skip_notified: true
 
   def call
-    return [] if post.deleted? || post.user.disabled?
+    return [] if post.deleted? || post.moderation_author_disabled?
 
     ids = user_ids.uniq - [post.user_id] - muted_ids
     ids -= notified_ids if skip_notified

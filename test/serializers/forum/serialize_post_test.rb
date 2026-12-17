@@ -139,7 +139,7 @@ class Forum::SerializePostTest < ActiveSupport::TestCase
   end
 
   test "a post by a disabled author shows as deleted to everyone but moderators" do
-    post = create :forum_post, user: create(:user, moderation_status: :disabled)
+    post = create :forum_post, moderation_status: :author_disabled
 
     data = Forum::SerializePost.(post, create(:user))
     assert data[:is_deleted]
@@ -159,14 +159,14 @@ class Forum::SerializePostTest < ActiveSupport::TestCase
     assert_equal({ state: "author_disabled", review_item_id: nil }, data[:moderation])
   end
 
-  test "a reply to a disabled author's reply links to it for moderators only, as it isn't on the page for others" do
+  test "a reply to a disabled author's reply doesn't link to it, as it isn't on anyone's page" do
     thread = create :forum_thread
     create(:forum_post, thread:)
-    hidden = create :forum_post, thread:, user: create(:user, moderation_status: :disabled)
+    hidden = create :forum_post, thread:, moderation_status: :author_disabled
     reply = create :forum_post, thread:, reply_to_post: hidden
 
     assert_nil Forum::SerializePost.(reply.reload, nil)[:reply_to_post_number]
-    assert_equal 2, Forum::SerializePost.(reply, create(:user, roles: [:moderator]))[:reply_to_post_number]
+    assert_nil Forum::SerializePost.(reply, create(:user, roles: [:moderator]))[:reply_to_post_number]
   end
 
   test "a reply to a reply waiting for Jev links to it only for those who see it" do

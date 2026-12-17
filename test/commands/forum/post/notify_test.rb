@@ -167,9 +167,10 @@ class Forum::Post::NotifyTest < ActiveSupport::TestCase
     thread = create :forum_thread
     create(:forum_thread_watch, thread:)
     create :user, handle: "alice"
-    author = create :user, moderation_status: :disabled
+    post = create(:forum_post, thread:, number: 2, content_markdown: "Hi @alice")
+    disable_user!(post.user)
 
-    Forum::Post::Notify.(create(:forum_post, thread:, number: 2, user: author, content_markdown: "Hi @alice"))
+    Forum::Post::Notify.(post.reload)
 
     refute User::Notification.exists?
   end

@@ -13,14 +13,16 @@ class Moderation::Moderate
     return if already_decided?
 
     set_provisional_status!
+    hide_if_author_disabled!
     check_later!
   end
 
   private
-  # A moderator is deciding on this record or has rejected it, so we leave it alone.
+  # A moderator is deciding on this record or has rejected it, or its author is
+  # disabled, so we leave it alone.
   # A new record that is already checked or skipped needs nothing more. An edit always needs a new decision.
   def already_decided?
-    return true if record.moderation_flagged? || record.moderation_rejected?
+    return true if record.moderation_flagged? || record.moderation_rejected? || record.moderation_author_disabled?
     return false if edited
 
     record.moderation_checked? || record.moderation_skipped?
@@ -28,6 +30,14 @@ class Moderation::Moderate
 
   def set_provisional_status!
     Moderation::UpdateContentStatus.(record, record.moderation_author.provisional_content_status)
+  end
+
+  # A record saved as its author is disabled is hidden with the rest of what
+  # they wrote.
+  def hide_if_author_disabled!
+    return unless record.moderation_author.disabled?
+
+    Moderation::UpdateContentStatus.(record, :author_disabled)
   end
 
   def check_later!

@@ -65,7 +65,7 @@ class Forum::ThreadTest < ActiveSupport::TestCase
     thread = create :forum_thread
     create(:forum_post, thread:, user: thread.user)
     create(:forum_post, thread:, user: thread.user)
-    create(:forum_post, thread:, user: create(:user, moderation_status: :disabled))
+    create(:forum_post, thread:, moderation_status: :author_disabled)
     create(:forum_post, thread:, moderation_status: :unchecked_presume_unsafe)
     create(:forum_post, thread:, moderation_status: :flagged)
 
@@ -141,9 +141,10 @@ class Forum::ThreadTest < ActiveSupport::TestCase
   end
 
   test "a disabled author's threads are in nobody's lists, and only moderators can open them" do
-    author = create :user, moderation_status: :disabled
+    author = create :user
     thread = create :forum_thread, user: author
     create :forum_post, thread:, user: author
+    disable_user!(author)
     moderator = create :user, roles: [:moderator]
 
     refute thread.reload.visible_to?(create(:user))
@@ -152,10 +153,19 @@ class Forum::ThreadTest < ActiveSupport::TestCase
     assert_empty Forum::Thread.listed_for(moderator)
   end
 
+  test "moderators list a thread held back by an author in purgatory" do
+    thread = create :forum_thread, user: create(:user, moderation_status: :purgatory)
+    create :forum_post, thread:, user: thread.user
+
+    refute thread.reload.visible
+    assert_equal [thread], Forum::Thread.listed_for(create(:user, roles: [:moderator])).to_a
+  end
+
   test "moderators still list a disabled author's thread once others see it" do
-    thread = create :forum_thread, user: create(:user, moderation_status: :disabled)
+    thread = create :forum_thread
     create :forum_post, thread:, user: thread.user
     create(:forum_post, thread:)
+    disable_user!(thread.user)
 
     assert_equal [thread], Forum::Thread.listed_for(create(:user, roles: [:moderator])).to_a
   end
@@ -222,12 +232,13 @@ class Forum::ThreadTest < ActiveSupport::TestCase
 
   test "a disabled author's thread is hidden until someone else has a reply others see" do
     reader = create :user
-    thread = create :forum_thread, user: create(:user, moderation_status: :disabled)
+    thread = create :forum_thread
     create :forum_post, thread:, user: thread.user
     create(:forum_post, thread:, moderation_status: :flagged)
+    disable_user!(thread.user)
 
     refute Forum::Thread.visible_to(reader).exists?(thread.id)
-    refute thread.visible_to?(reader)
+    refute thread.reload.visible_to?(reader)
 
     create(:forum_post, thread:)
 

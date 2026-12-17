@@ -554,7 +554,7 @@ Deleting removes a post or thread for good, for everyone, moderators included, a
 52. **Thread by an author in purgatory with no replies.**
     State: `bin/forum-check-state <you> member`.
     `/forum/t/check-thread-by-an-author-in-purgatory-with-no-replies/900042` is a 404, and isn't in your lists, signed out too.
-    It opens with `bin/forum-check-state <you> moderator`.
+    With `bin/forum-check-state <you> moderator`, it isn't in your lists or search either, and it still opens from its link.
 
 53. **Reply by an author in purgatory.**
     State: `bin/forum-check-state <you> member`.
@@ -582,14 +582,14 @@ Deleting removes a post or thread for good, for everyone, moderators included, a
 56. **Thread by a disabled author with no replies.**
     State: `bin/forum-check-state <you> member`.
     `/forum/t/check-thread-by-a-disabled-author-with-no-replies/900049` is a 404, and isn't in your lists or search, signed out too.
-    It opens with `bin/forum-check-state <you> moderator`.
+    With `bin/forum-check-state <you> moderator`, it isn't in your lists or search either, and it still opens from its link.
 
 57. **Reply by a disabled author.**
     State: `bin/forum-check-state <you> member`.
     Open `/forum/t/check-reply-by-a-disabled-author/900046`.
     Reply 2 doesn't show at all, and alice's reply 3 does.
     The thread's row on `/forum/programming` says 1 reply, with alice as the last poster, and the thread isn't unread.
-    With `bin/forum-check-state <you> moderator`, reply 2 shows with "Its author is disabled, so others see this post as deleted."
+    With `bin/forum-check-state <you> moderator`, reply 2 doesn't show either.
     Signing in as `check-disabled-author` in a private window fails.
 
 58. **Your own posts in purgatory.**

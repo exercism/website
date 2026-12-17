@@ -20,6 +20,8 @@ class Moderation::UpdateUserStatus
       change_status!
       log_action!
       close_user_items!
+      hide_content!
+      restore_content!
       hold_content_items!
       reopen_content_items!
     end
@@ -31,8 +33,8 @@ class Moderation::UpdateUserStatus
   end
 
   private
-  # Disabling hides everything the user wrote, and enabling them brings it back.
-  # Purgatory holds back what they write.
+  # The kinds of content update anything that depends on their author's status,
+  # such as which forum threads are listed.
   def content_author_status_changed!
     Moderation.content_classes.each { |klass| klass.moderation_author_status_changed!(user, from: previous_status) }
   end
@@ -56,6 +58,19 @@ class Moderation::UpdateUserStatus
     ModerationItem.open_items.for_users.where(user:).find_each do |item|
       item.close!(state: :resolved, actor:, resolution: new_status)
     end
+  end
+
+  # Disabling hides everything the user wrote, and enabling them brings it back.
+  def hide_content!
+    return unless disabling?
+
+    Moderation::HideContentByAuthor.(user)
+  end
+
+  def restore_content!
+    return unless enabling?
+
+    Moderation::RestoreContentByAuthor.(user)
   end
 
   # A disabled user's posts are hidden anyway, so their items leave the queue until the user is enabled again.

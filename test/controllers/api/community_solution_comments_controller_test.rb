@@ -429,7 +429,7 @@ class API::CommunitySolutionCommentsControllerTest < API::BaseTestCase
     pending = create :solution_comment, solution:, moderation_status: :flagged
     create :solution_comment, solution:, moderation_status: :unchecked_presume_unsafe
     create :solution_comment, solution:, moderation_status: :rejected
-    create :solution_comment, solution:, author: create(:user, moderation_status: :disabled)
+    disable_user!(create(:solution_comment, solution:).author)
 
     get api_track_exercise_community_solution_comments_path(
       solution.track, solution.exercise, solution.user.handle

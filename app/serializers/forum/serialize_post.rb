@@ -63,7 +63,7 @@ class Forum::SerializePost
   # an opening post can in a thread others have replied to. A deleted post, or
   # one by a disabled author, shows as deleted.
   def shown_as_deleted?
-    return true if post.deleted? || post.user.disabled?
+    return true if post.deleted? || post.moderation_author_disabled?
 
     hidden? && !post.moderation_status.to_sym.in?(Forum::Post::AWAITING_CHECK_STATUSES)
   end
@@ -95,7 +95,7 @@ class Forum::SerializePost
   # author no longer needs checking.
   memoize
   def moderation_state
-    return "author_disabled" if post.user.disabled?
+    return "author_disabled" if post.moderation_author_disabled?
     return "awaiting_check" if post.moderation_status.to_sym.in?(Forum::Post::AWAITING_CHECK_STATUSES)
     return "flagged" if post.moderation_flagged?
     return "author_in_purgatory" if post.user.in_purgatory?

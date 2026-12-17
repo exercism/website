@@ -1,8 +1,6 @@
 # Inside the Forum namespace, Thread means this class. Use ::Thread for Ruby's.
 class Forum::Thread < ApplicationRecord
   PER_PAGE = 30
-  AWAITING_CHECK_STATUS_NAMES = Forum::Post::AWAITING_CHECK_STATUSES.map(&:to_s).freeze
-  private_constant :AWAITING_CHECK_STATUS_NAMES
   REPUTATION_WAIT = 7.days
   # A thread queued for scoring isn't queued again until its job has had time
   # to finish, with Sidekiq's retries, so a thread that keeps failing is tried
@@ -40,15 +38,16 @@ class Forum::Thread < ApplicationRecord
 
     threads.where(*Forum::Thread.or_own_sql("forum_threads.visible", user))
   }
-  # The threads in the user's lists, searches and counts. A disabled author's
-  # thread that others can't see has nothing left for a moderator to decide, so
-  # it is in nobody's lists.
+  # The threads in the user's lists, searches and counts. A thread out of
+  # everyone's lists stays in moderators' lists while its opening post needs a
+  # decision. If its author is disabled, it has nothing left for a moderator to
+  # decide, so it is in nobody's lists.
   scope :listed_for, lambda { |user|
     threads = visible_to(user)
     next threads unless Forum.moderator?(user)
 
-    threads.where("forum_threads.visible OR forum_threads.user_id NOT IN (?)",
-      User.where(moderation_status: :disabled).select(:id))
+    threads.where("forum_threads.visible OR forum_threads.id NOT IN (?)",
+      Forum::Post.where(number: 1, moderation_status: :author_disabled).select(:thread_id))
   }
   # The threads in everyone's lists, for the counts that are the same for everyone.
   scope :listed, -> { where(visible: true) }
@@ -78,10 +77,10 @@ class Forum::Thread < ApplicationRecord
   # The SQL for a thread held back by its author, as held_by_author? decides,
   # where `threads` names the thread in the query.
   def self.held_by_author_sql(threads)
-    sanitize_sql_array([<<~SQL.squish, User.moderation_statuses.values_at(:purgatory, :disabled)])
+    sanitize_sql_array([<<~SQL.squish, User.moderation_statuses[:purgatory]])
       EXISTS (
         SELECT 1 FROM users authors
-        WHERE authors.id = #{threads}.user_id AND authors.moderation_status IN (?)
+        WHERE authors.id = #{threads}.user_id AND authors.moderation_status = ?
       )
     SQL
   end
@@ -107,17 +106,19 @@ class Forum::Thread < ApplicationRecord
   # last one they read. Members compare the reading with the last post everyone
   # sees, so a reply waiting for Jev doesn't leave a thread unread. Their own
   # hidden replies don't count, as writing a post moves its author's reading to
-  # it (Forum::Post::Create). Moderators see every post. The last number given
-  # out can belong to a deleted post, or to a Discourse small action that wasn't
-  # imported, so for them a post must really be there.
+  # it (Forum::Post::Create). Moderators see every post but a disabled
+  # author's. The last number given out can belong to a deleted post, or to a
+  # Discourse small action that wasn't imported, so for them a post must really
+  # be there.
   def self.newer_than_reading_sql(user)
     return "forum_threads.last_visible_post_number > forum_thread_readings.last_read_post_number" unless Forum.moderator?(user)
 
-    <<~SQL.squish
+    sanitize_sql_array([<<~SQL.squish, Forum::Post.moderation_statuses[:author_disabled]])
       forum_threads.last_post_number > forum_thread_readings.last_read_post_number AND EXISTS (
         SELECT 1 FROM forum_posts newer_posts
         WHERE newer_posts.thread_id = forum_threads.id AND newer_posts.deleted_at IS NULL
           AND newer_posts.number > forum_thread_readings.last_read_post_number
+          AND newer_posts.moderation_status <> ?
       )
     SQL
   end
@@ -174,13 +175,13 @@ class Forum::Thread < ApplicationRecord
   # author, so lists show the thread with no author.
   def first_post_pending_moderation?
     status = first_post_status&.moderation_status.to_s
-    status == "flagged" || status.in?(AWAITING_CHECK_STATUS_NAMES) || user.in_purgatory? || user.disabled?
+    status.in?(Forum::Thread::UpdateVisibility::HELD_OPENING_POST_STATUSES) || user.in_purgatory?
   end
 
   # Only new accounts go into purgatory, so all of a purgatory author's
-  # threads are held, as a disabled author's are.
-  # Forum::Thread.held_by_author_sql matches this.
-  def held_by_author?(author = user) = author.in_purgatory? || author.disabled?
+  # threads are held. A disabled author's threads are held by their opening
+  # posts' status. Forum::Thread.held_by_author_sql matches this.
+  def held_by_author?(author = user) = author.in_purgatory?
 
   # These are the replies everyone, the thread's author included, sees as
   # normal. Forum::Thread::UpdateVisibilities matches this.

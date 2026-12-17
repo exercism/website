@@ -29,10 +29,17 @@ class Moderation::UpdateContentStatus
   private
   def change_status!
     return if record.moderation_status == new_status
+    return keep_for_enabling! if record.moderation_author_disabled?
 
     record.moderation_actor = actor
-    record.update_column(:moderation_status, new_status)
+    record.update_columns(moderation_status: new_status, moderation_status_before_author_disabled: status_before_hiding)
     record.moderation_status_changed!
+  end
+
+  # While its author is disabled, the record stays hidden, and enabling the
+  # author gives it the new status.
+  def keep_for_enabling!
+    record.update_column(:moderation_status_before_author_disabled, record.class.moderation_statuses[new_status])
   end
 
   def log_action!
@@ -80,6 +87,7 @@ class Moderation::UpdateContentStatus
   end
 
   def approving? = new_status == "approved"
+  def status_before_hiding = new_status == "author_disabled" ? record.class.moderation_statuses[record.moderation_status] : nil
   def notifications_about_record = Moderation::RetrieveNotificationsAboutContent.(record)
 
   memoize

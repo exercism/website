@@ -107,8 +107,9 @@ class User::Notifications::ActivateTest < ActiveSupport::TestCase
   end
 
   test "skips a notification about a post by a disabled user" do
-    post = create :mentor_discussion_post, author: create(:user, moderation_status: :disabled)
+    post = create :mentor_discussion_post
     notification = create :mentor_replied_to_discussion_notification, params: { discussion_post: post }
+    disable_user!(post.author)
 
     User::Notification::Activate.(notification)
 

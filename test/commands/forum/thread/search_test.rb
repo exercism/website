@@ -55,6 +55,24 @@ class Forum::Thread::SearchTest < ActiveSupport::TestCase
     assert_empty Forum::Thread::Search.("mutex").to_a
   end
 
+  test "leaves out a disabled author's replies for moderators too" do
+    @resolved.posts.find_by(number: 2).update_column(:moderation_status, :author_disabled)
+
+    assert_empty Forum::Thread::Search.("mutex").to_a
+    assert_empty Forum::Thread::Search.("mutex", user: create(:user, roles: [:moderator])).to_a
+  end
+
+  test "leaves out a disabled author's thread that nobody else replied to for moderators too" do
+    moderator = create :user, roles: [:moderator]
+    @title_match.first_post.update_column(:moderation_status, :author_disabled)
+    Forum::Thread::UpdateVisibility.(@title_match)
+
+    refute_includes Forum::Thread::Search.("borrow checker", user: moderator).to_a, @title_match
+  ensure
+    moderator&.avatar&.purge
+    moderator&.destroy!
+  end
+
   test "leaves out posts others can't read, apart from the searcher's own and for moderators" do
     reply = @resolved.posts.find_by(number: 2)
 

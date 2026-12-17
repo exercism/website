@@ -137,11 +137,21 @@ class Forum::Thread::RetrieveTest < ActiveSupport::TestCase
     user = create :user
     thread = create :forum_thread
     create(:forum_post, thread:)
-    create :forum_post, thread:, user: create(:user, moderation_status: :disabled)
+    create :forum_post, thread:, moderation_status: :author_disabled
     create :forum_post, thread:, moderation_status: :unchecked_presume_unsafe
     create :forum_thread_reading, :watched, user:, thread:, last_read_post_number: 1
 
     assert_empty Forum::Thread::Retrieve.(user:, filter: "unread").to_a
+  end
+
+  test "a disabled author's reply doesn't leave a thread unread for moderators" do
+    moderator = create :user, roles: [:moderator]
+    thread = create :forum_thread
+    create(:forum_post, thread:)
+    create :forum_post, thread:, moderation_status: :author_disabled
+    create :forum_thread_reading, :watched, user: moderator, thread:, last_read_post_number: 1
+
+    assert_empty Forum::Thread::Retrieve.(user: moderator, filter: "unread").to_a
   end
 
   test "unread skips the posts that were deleted" do

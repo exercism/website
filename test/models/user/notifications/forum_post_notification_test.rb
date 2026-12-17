@@ -62,7 +62,7 @@ class User::Notifications::ForumPostNotificationTest < ActiveSupport::TestCase
       refute flagged.reload.email_should_send?
 
       disabled = create factory, status: :unread
-      disabled.post.user.update_column(:moderation_status, :disabled)
+      disabled.post.update_column(:moderation_status, :author_disabled)
       refute disabled.reload.email_should_send?
     end
   end

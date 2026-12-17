@@ -42,7 +42,7 @@ class Forum::Thread::RetrievePostNumbersToCheckTest < ActiveSupport::TestCase
     create(:forum_post, thread:)
     post = create :forum_post, thread:, user: create(:user, roles: [:staff])
     Moderation::ReportContent.(post, create(:user, roles: [:staff]), "Rude")
-    post.user.update_column(:moderation_status, User.moderation_statuses[:disabled])
+    post.update_column(:moderation_status, :author_disabled)
 
     assert_empty Forum::Thread::RetrievePostNumbersToCheck.(thread)
   end
@@ -50,7 +50,8 @@ class Forum::Thread::RetrievePostNumbersToCheckTest < ActiveSupport::TestCase
   test "leaves out flagged posts by disabled authors, which show as deleted" do
     thread = create :forum_thread
     create(:forum_post, thread:)
-    create :forum_post, thread:, moderation_status: :flagged, user: create(:user, moderation_status: :disabled)
+    post = create(:forum_post, thread:, moderation_status: :flagged)
+    disable_user!(post.user)
 
     assert_empty Forum::Thread::RetrievePostNumbersToCheck.(thread)
   end

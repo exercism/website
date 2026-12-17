@@ -23,6 +23,8 @@ module Moderatable
   # flagged: shown to others as pending moderation.
   # approved: a moderator cleared it. Visible.
   # rejected: hidden from others. Staff see it.
+  # author_disabled: the author is disabled, so others see it as deleted. Enabling the author
+  #   gives it back the status in moderation_status_before_author_disabled.
   MODERATION_STATUSES = {
     skipped: 0,
     unclassified: 1,
@@ -31,12 +33,13 @@ module Moderatable
     checked: 4,
     flagged: 5,
     approved: 6,
-    rejected: 7
+    rejected: 7,
+    author_disabled: 8
   }.freeze
   UNCHECKED_STATUSES = %i[unchecked_presume_unsafe unchecked_presume_safe].freeze
   VISIBLE_STATUSES = %i[skipped unchecked_presume_safe checked approved].freeze
 
-  HOLDING_NOTIFICATIONS_STATUSES = %i[unclassified unchecked_presume_unsafe flagged rejected].freeze
+  HOLDING_NOTIFICATIONS_STATUSES = %i[unclassified unchecked_presume_unsafe flagged rejected author_disabled].freeze
 
   VISIBLE = :visible
   PENDING = :pending
@@ -59,8 +62,8 @@ module Moderatable
 
     # The records whose notifications wait. Keep this in step with holds_notifications?.
     scope :holding_notifications, lambda {
-      author_restricted = User.in_purgatory_or_disabled.where(User.arel_table[:id].eq(arel_table[moderation_author_column]))
-      where(moderation_status: HOLDING_NOTIFICATIONS_STATUSES).or(where(author_restricted.arel.exists))
+      author_in_purgatory = User.in_purgatory.where(User.arel_table[:id].eq(arel_table[moderation_author_column]))
+      where(moderation_status: HOLDING_NOTIFICATIONS_STATUSES).or(where(author_in_purgatory.arel.exists))
     }
 
     # The records that this person may see. Their own records always show.
@@ -68,10 +71,8 @@ module Moderatable
     scope :visible_to, lambda { |viewer|
       next all if viewer&.moderator?
 
-      column = moderation_author_column
-      shown = where(moderation_status: VISIBLE_STATUSES + %i[flagged]).
-        where.not(column => User.where(moderation_status: :disabled).select(:id))
-      shown = shown.or(where(column => viewer.id)) if viewer
+      shown = where(moderation_status: VISIBLE_STATUSES + %i[flagged])
+      shown = shown.or(where(moderation_author_column => viewer.id)) if viewer
       shown
     }
   end
@@ -137,12 +138,12 @@ module Moderatable
 
   # Notifications about this record wait until it is cleared.
   def holds_notifications?
-    moderation_status.to_sym.in?(HOLDING_NOTIFICATIONS_STATUSES) || moderation_author.in_purgatory? || moderation_author.disabled?
+    moderation_status.to_sym.in?(HOLDING_NOTIFICATIONS_STATUSES) || moderation_author.in_purgatory?
   end
 
   private
   def hidden_from_others?
-    moderation_author.disabled? || moderation_rejected? || moderation_unclassified? || moderation_unchecked_presume_unsafe?
+    moderation_author_disabled? || moderation_rejected? || moderation_unclassified? || moderation_unchecked_presume_unsafe?
   end
 
   def pending_for_others? = moderation_author.in_purgatory? || moderation_flagged?

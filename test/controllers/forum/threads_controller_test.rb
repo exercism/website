@@ -153,11 +153,11 @@ class Forum::ThreadsControllerTest < ActionDispatch::IntegrationTest
     assert_equal 2, inertia.props[:posts][:meta][:currentPage]
   end
 
-  test "a disabled author's reply is left out for others, as a deleted one is, and a flagged one is being checked" do
+  test "a disabled author's reply is left out for everyone, as a deleted one is, and a flagged one is being checked" do
     thread = create :forum_thread
     create(:forum_post, thread:)
     flagged = create :forum_post, thread:, moderation_status: :flagged
-    disabled = create :forum_post, thread:, user: create(:user, moderation_status: :disabled)
+    create :forum_post, thread:, moderation_status: :author_disabled
 
     get forum_thread_path(thread.slug, thread)
     results = inertia.props[:posts][:results]
@@ -166,7 +166,7 @@ class Forum::ThreadsControllerTest < ActionDispatch::IntegrationTest
 
     sign_in! create(:user, roles: [:moderator])
     get forum_thread_path(thread.slug, thread)
-    assert_equal([1, flagged.number, disabled.number], inertia.props[:posts][:results].map { |p| p[:number] })
+    assert_equal([1, flagged.number], inertia.props[:posts][:results].map { |p| p[:number] })
   end
 
   test "an opening post waiting for Jev shows as being checked once someone else has replied" do

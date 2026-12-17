@@ -62,12 +62,11 @@ class Moderation::CheckContent
     raise Moderation::CheckWithJev::Unavailable
   end
 
-  # If a moderator has decided on the record since it was saved, we leave it alone.
-  # If the author is disabled, the record stays unchecked, so it can't become visible if a moderator enables them again.
+  # If a moderator has decided on the record since it was saved, or its author has been disabled, we leave it alone.
   def record_no_longer_waiting?
     return false unless record
 
-    !record.awaiting_check? || author.disabled?
+    !record.awaiting_check?
   end
 
   # If Jev flagged the content, Moderation::Flag says which status the content gets.

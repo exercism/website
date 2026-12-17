@@ -46,7 +46,8 @@ class Moderation::ApproveUserTest < ActiveSupport::TestCase
 
     assert user.reload.disabled?
     assert_equal %w[resolved disabled], [ModerationItem.where(user:).last.state, ModerationItem.where(user:).last.resolution]
-    assert comment.reload.moderation_flagged?
+    assert comment.reload.moderation_author_disabled?
+    assert_equal "flagged", Solution::Comment.moderation_statuses.key(comment.moderation_status_before_author_disabled)
     refute comment.visible_to?(create(:user))
     assert comment.visible_to?(user)
   end

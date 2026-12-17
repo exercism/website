@@ -217,6 +217,38 @@ class Moderation::UpdateUserStatusTest < ActiveSupport::TestCase
     assert_no_broadcasts(ModeratorsChannel::STREAM) { Moderation::UpdateUserStatus.(user, :none, moderator) }
   end
 
+  test "disabling hides everything the user wrote, and enabling them gives each record its status back" do
+    user = create :user
+    other = create :solution_comment, moderation_status: :checked
+    records = {
+      flagged: create(:solution_comment, author: user, moderation_status: :flagged),
+      checked: create(:mentor_discussion_post, author: user, moderation_status: :checked),
+      unchecked_presume_unsafe: create(:mentor_request, student: user, moderation_status: :unchecked_presume_unsafe),
+      skipped: create(:forum_post, user:, moderation_status: :skipped)
+    }
+
+    Moderation::UpdateUserStatus.(user, :disabled, create(:user))
+
+    records.each_value { |record| assert record.reload.moderation_author_disabled? }
+    assert other.reload.moderation_checked?
+
+    Moderation::UpdateUserStatus.(user, :none, create(:user))
+
+    records.each do |status, record|
+      assert_equal [status.to_s, nil], [record.reload.moderation_status, record.moderation_status_before_author_disabled]
+    end
+  end
+
+  test "HideContentByAuthor leaves what is already hidden alone, so it can run again" do
+    user = create :user
+    comment = create :solution_comment, author: user, moderation_status: :flagged
+
+    2.times { Moderation::HideContentByAuthor.(user) }
+
+    assert comment.reload.moderation_author_disabled?
+    assert_equal "flagged", Solution::Comment.moderation_statuses.key(comment.moderation_status_before_author_disabled)
+  end
+
   test "disabling a user works out the counts of the forum threads they posted in again" do
     thread = create :forum_thread
     create :forum_post, thread:, user: thread.user

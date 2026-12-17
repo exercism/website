@@ -38,7 +38,8 @@ class Moderation::SerializeUserToCheck
 
   def links
     {
-      profile: Exercism::Routes.profile_path(user.handle),
+      # A user without a public profile has no page to link to.
+      profile: user.profile? ? Exercism::Routes.profile_path(user.handle) : nil,
       approve: Exercism::Routes.approve_api_moderation_user_path(user.handle),
       disable: Exercism::Routes.disable_api_moderation_user_path(user.handle),
       dismiss: dismiss_link

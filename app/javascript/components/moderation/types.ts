@@ -91,7 +91,8 @@ export type UserToCheck = {
   recentContent: RecentContent[]
   // Only a flagged user's card has a dismiss link.
   links: {
-    profile: string
+    // Null when they have no public profile, so the handle shows as bold text.
+    profile: string | null
     approve: string
     disable: string
     dismiss: string | null
@@ -102,7 +103,8 @@ export type DisabledUser = {
   handle: string
   name: string
   latestActionAt: string | null
-  links: { profile: string; enable: string }
+  // Null when they have no public profile, so the handle shows as bold text.
+  links: { profile: string | null; enable: string }
 }
 
 export type BlockedDomain = {

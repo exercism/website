@@ -6,6 +6,7 @@ class Moderation::SerializeUsersToCheckTest < ActiveSupport::TestCase
   test "serializes a user in purgatory with the record that Jev flagged and their other writing" do
     travel_to Time.utc(2026, 12, 3, 9, 0, 0)
     user = create :user, handle: "bob", roles: [], reputation: 3, created_at: Time.utc(2026, 11, 1)
+    create(:user_profile, user:)
     earlier = create :solution_comment, author: user, content_markdown: "An earlier comment"
     post = create :mentor_discussion_post, author: user, content_markdown: "Buy now"
     Moderation::Flag.(post.content_markdown, user, jev_flagged, record: post)

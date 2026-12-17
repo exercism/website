@@ -1,0 +1,18 @@
+/* In the forum's dialog style (common/PostDialog.module.css), a little wider so
+   that its three buttons fit on one line. This repeats its class to win over
+   that style. */
+.modal.modal.modal.modal {
+    max-width: 560px;
+}
+
+/* The three buttons fill the row, each growing from its own width. On a
+   phone each button has a line of its own. */
+.buttons {
+    button {
+        flex: 1 1 auto;
+    }
+
+    @media (max-width: 559px) {
+        flex-direction: column;
+    }
+}

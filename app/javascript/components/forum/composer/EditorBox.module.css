@@ -142,10 +142,22 @@
 }
 
 /* The tools have nothing to act on while the Preview tab is open, so they are
-   hidden, and keep their space. */
+   hidden. On one row with the tabs they keep their space. On a narrow screen,
+   where they have a row of their own, the row goes, and the tabs' line is the
+   only one under the bar. */
 .previewing {
     .tools {
         visibility: hidden;
+    }
+
+    @media (max-width: 959px) {
+        .bar {
+            border-bottom: 0;
+        }
+
+        .tools {
+            display: none;
+        }
     }
 
     @media (min-width: 960px) {

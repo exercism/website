@@ -5,8 +5,13 @@
     max-width: 560px;
 }
 
-/* On a phone each button has a line of its own. */
+/* The three buttons fill the row, each growing from its own width. On a
+   phone each button has a line of its own. */
 .buttons {
+    button {
+        flex: 1 1 auto;
+    }
+
     @media (max-width: 559px) {
         flex-direction: column;
     }

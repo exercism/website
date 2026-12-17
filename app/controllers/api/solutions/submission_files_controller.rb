@@ -2,7 +2,7 @@ class API::Solutions::SubmissionFilesController < API::BaseController
   skip_before_action :authenticate_user!
 
   def index
-    submission = Submission.find_by(uuid: params[:submission_uuid])
+    submission = Submission.includes(iteration: :solution).find_by(uuid: params[:submission_uuid])
 
     return render_404(:submission_not_found) unless submission
     return render_403(:submission_not_accessible) unless submission.viewable_by?(current_user)

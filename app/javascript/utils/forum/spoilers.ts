@@ -38,6 +38,16 @@ export function labelSpoilers(html: string): string {
   )
 }
 
+// The hidden spoiler that an element is in, if any. MarkdownContent shows the
+// site's "Click to reveal" tooltip on it.
+export function hiddenSpoilerAt(
+  target: EventTarget | null
+): HTMLElement | null {
+  return target instanceof Element
+    ? target.closest<HTMLElement>(HIDDEN_SPOILER)
+    : null
+}
+
 function escapeAttribute(text: string): string {
   return text
     .replace(/&/g, '&amp;')

@@ -2,12 +2,15 @@ import React, { type ReactElement } from 'react'
 import { GenericTooltip } from '@/components/misc/Tooltip'
 import type { Placement } from '@floating-ui/react'
 
-// The site's tooltip, pointing at the middle of an icon button.
+// The site's tooltip, pointing at the middle of an icon button, or of an
+// element outside React.
 export function ActionTip({
   label,
   disabled,
   className,
   placement,
+  reference,
+  open,
   children,
 }: {
   label: string
@@ -16,7 +19,11 @@ export function ActionTip({
   className?: string
   // Where it sits against the button. It sits above unless this says otherwise.
   placement?: Placement
-  children: ReactElement
+  // An element outside React to point at, such as a spoiler in a post, in
+  // place of children. It shows while open is true.
+  reference?: HTMLElement | null
+  open?: boolean
+  children?: ReactElement
 }) {
   return (
     <GenericTooltip
@@ -25,6 +32,8 @@ export function ActionTip({
       followCursor={false}
       disabled={disabled}
       placement={placement}
+      reference={reference}
+      open={open}
     >
       {children}
     </GenericTooltip>

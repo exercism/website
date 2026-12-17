@@ -7,8 +7,7 @@ import {
 
 // Markdown::RenderSpoilersTest covers how the server makes these.
 const ATTRIBUTES = 'class="spoiler" role="button" tabindex="0"'
-const LABELLED =
-  'class="spoiler" role="button" aria-label="Reveal spoiler" tabindex="0"'
+const LABEL = 'class="spoiler" role="button" aria-label="Reveal spoiler"'
 
 describe('addSpoilerSummaries', () => {
   test('gives a spoiler with no summary one', () => {
@@ -29,7 +28,10 @@ describe('labelSpoilers', () => {
       labelSpoilers(
         `<p><span ${ATTRIBUTES}>42</span></p><div ${ATTRIBUTES}><p>x</p></div>`
       )
-    ).toBe(`<p><span ${LABELLED}>42</span></p><div ${LABELLED}><p>x</p></div>`)
+    ).toBe(
+      `<p><span ${LABEL} tabindex="0">42</span></p>` +
+        `<div ${LABEL} tabindex="0"><p>x</p></div>`
+    )
   })
 })
 

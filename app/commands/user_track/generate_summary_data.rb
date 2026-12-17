@@ -34,9 +34,12 @@ class UserTrack::GenerateSummaryData
     end
   end
 
+  # This queries the concepts directly rather than through track.concepts.
+  # If the track was loaded alongside other tracks earlier in the request,
+  # Bullet treats track.concepts as an N+1 query and raises in tests.
   memoize
   def generate_concepts_data!
-    @concepts_hash = track.concepts.each.with_object({}) do |concept, hash|
+    @concepts_hash = ::Concept.where(track_id: track.id).find_each.with_object({}) do |concept, hash|
       concept_exercises_data = exercises_data.select { |_, ex| ex[:type] == :concept }
       concept_exercises = concept_exercises_data.values.
         select { |e| e[:taught_concepts].include?(concept.slug) }.

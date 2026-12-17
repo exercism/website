@@ -6,7 +6,10 @@
 .titleRow {
     font-size: 22px;
     line-height: 1.3;
-    text-wrap: balance;
+    /* Each line is filled before the title wraps, and the browser only
+       avoids leaving one word alone on the last line. (balance split a
+       long title into two half-width lines.) */
+    text-wrap: pretty;
     /* A title can be one long unbroken string, such as a pasted error. */
     overflow-wrap: anywhere;
 

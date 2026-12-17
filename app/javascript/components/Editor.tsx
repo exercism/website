@@ -55,6 +55,8 @@ import { AssistantChatTab, AssistantChatPanel } from './editor/AssistantChat'
 import { EditorSheet, type SheetDetent } from './editor/EditorSheet'
 import { EditorSheetStatus } from './editor/EditorSheetStatus'
 import { useMediaQuery } from '@/hooks/use-media-query'
+import { useVimrc } from './editor/useVimrc'
+import { Keybindings } from './editor/types'
 import { useFitToVisualViewport } from '@/hooks/use-fit-to-visual-viewport'
 import { PHONE_LAYOUT_QUERY, PANELS_MIN_WIDTH } from './editor/layout'
 
@@ -114,6 +116,7 @@ export default ({
   insider,
   defaultFiles,
   defaultSettings,
+  vimrc: defaultVimrc,
   autosave,
   panels,
   help,
@@ -144,6 +147,8 @@ export default ({
   const [tab, setTab] = useState<TabIndex>(initialTab)
   const [task, setTask] = useState<number | null>(null)
   const [settings, setSettings] = useDefaultSettings(defaultSettings)
+  const [vimrc, setVimrc] = useState(defaultVimrc)
+  useVimrc(vimrc, settings.keybindings === Keybindings.VIM)
   const [{ status, error }, dispatch] = useEditorStatus()
   const [submissionFiles, setSubmissionFiles] = useState<File[]>(defaultFiles)
   const [feedbackModalOpen, setFeedbackModalOpen] = useState(false)
@@ -622,6 +627,9 @@ export default ({
               <Header.ActionSettings
                 settings={settings}
                 setSettings={setSettings}
+                vimrc={vimrc}
+                setVimrc={setVimrc}
+                updateVimrcEndpoint={links.updateSettings}
               />
               <Header.ActionMore
                 onRevertToExerciseStart={handleRevertToExerciseStart}

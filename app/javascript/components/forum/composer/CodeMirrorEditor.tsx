@@ -22,6 +22,14 @@ import {
 } from '@codemirror/language'
 import { markdown } from '@codemirror/lang-markdown'
 import {
+  FloatingPortal,
+  autoUpdate,
+  flip,
+  offset,
+  shift,
+  useFloating,
+} from '@floating-ui/react'
+import {
   autocompleteUsers,
   uploadImage,
   UploadRejectedError,
@@ -65,6 +73,7 @@ import { EditorBox, type EditorPreview } from './EditorBox'
 import { EditorToolbar, type Format } from './EditorToolbar'
 import { markdownHighlight } from './markdown-highlight'
 import styles from './CodeMirrorEditor.module.css'
+import theme from '../layout/ForumTheme.module.css'
 
 const MENTION_DELAY_MS = 300
 
@@ -146,7 +155,6 @@ export default function CodeMirrorEditor({
     'components/forum/composer/CodeMirrorEditor.tsx'
   )
   const hostRef = useRef<HTMLDivElement>(null)
-  const wrapRef = useRef<HTMLDivElement>(null)
   const viewRef = useRef<EditorView | null>(null)
   const fileInputRef = useRef<HTMLInputElement>(null)
 
@@ -156,8 +164,15 @@ export default function CodeMirrorEditor({
   const [activeMention, setActiveMention] = useState(0)
   const [emoji, setEmoji] = useState<EmojiQuery | null>(null)
   const [activeEmoji, setActiveEmoji] = useState(0)
-  // Where the open menu sits: under the "@" or the ":".
-  const [menuPosition, setMenuPosition] = useState({ top: 0, left: 0 })
+  // The open menu sits under the "@" or the ":", or above it when there's no
+  // room below. It renders outside the composer, so it never makes the
+  // composer scroll.
+  const { refs, floatingStyles } = useFloating({
+    strategy: 'fixed',
+    placement: 'bottom-start',
+    middleware: [offset(4), flip({ padding: 8 }), shift({ padding: 8 })],
+    whileElementsMounted: autoUpdate,
+  })
   const tracks = useForumTracks()
   const emojiFound = useMemo(
     () => (emoji ? emojiSuggestions(emoji.query, tracks ?? []) : []),
@@ -567,19 +582,14 @@ export default function CodeMirrorEditor({
   }
 
   const placeMenu = (view: EditorView, start: number) => {
-    view.requestMeasure({
-      read: () => {
-        const coords = view.coordsAtPos(start)
-        const wrap = wrapRef.current?.getBoundingClientRect()
-        return coords && wrap
-          ? { top: coords.bottom - wrap.top + 4, left: coords.left - wrap.left }
-          : null
+    refs.setPositionReference({
+      getBoundingClientRect: () => {
+        const coords = view.coordsAtPos(Math.min(start, view.state.doc.length))
+        return coords
+          ? new DOMRect(coords.left, coords.top, 0, coords.bottom - coords.top)
+          : new DOMRect()
       },
-      write: (position) => {
-        if (position) {
-          setMenuPosition(position)
-        }
-      },
+      contextElement: view.contentDOM,
     })
   }
 
@@ -677,23 +687,31 @@ export default function CodeMirrorEditor({
         </EditorToolbar>
       }
     >
-      <div ref={wrapRef} className={styles.inputWrap}>
+      <div className={styles.inputWrap}>
         <div ref={hostRef} className={styles.host} />
-        {mention && (
-          <MentionMenu
-            users={mentionUsers}
-            activeIndex={activeMention}
-            position={menuPosition}
-            onChoose={chooseMention}
-          />
-        )}
-        {emoji && (
-          <EmojiMenu
-            suggestions={emojiFound}
-            activeIndex={activeEmoji}
-            position={menuPosition}
-            onChoose={chooseEmoji}
-          />
+        {(mention || emoji) && (
+          <FloatingPortal>
+            <div
+              ref={refs.setFloating}
+              style={floatingStyles}
+              className={`${styles.menuLayer} ${theme.theme}`}
+            >
+              {mention && (
+                <MentionMenu
+                  users={mentionUsers}
+                  activeIndex={activeMention}
+                  onChoose={chooseMention}
+                />
+              )}
+              {emoji && (
+                <EmojiMenu
+                  suggestions={emojiFound}
+                  activeIndex={activeEmoji}
+                  onChoose={chooseEmoji}
+                />
+              )}
+            </div>
+          </FloatingPortal>
         )}
       </div>
     </EditorBox>

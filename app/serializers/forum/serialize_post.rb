@@ -91,12 +91,14 @@ class Forum::SerializePost
     { state: moderation_state, review_item_id: }
   end
 
+  # Disabling the author settles their posts, so a flagged post by a disabled
+  # author no longer needs checking.
   memoize
   def moderation_state
+    return "author_disabled" if post.user.disabled?
     return "awaiting_check" if post.moderation_status.to_sym.in?(Forum::Post::AWAITING_CHECK_STATUSES)
     return "flagged" if post.moderation_flagged?
     return "author_in_purgatory" if post.user.in_purgatory?
-    return "author_disabled" if post.user.disabled?
 
     "reported" if open_review_item_id
   end

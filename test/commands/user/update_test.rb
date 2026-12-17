@@ -79,4 +79,20 @@ class User::UpdateTest < ActiveSupport::TestCase
     assert_equal [[{ linkedin: ["is invalid"] }]], result.errors
     assert_equal "https://linkedin.com/in/foo", profile.reload.linkedin
   end
+
+  test "updates vimrc" do
+    user = create :user
+    User::Update.(user, ActionController::Parameters.new(user: { vimrc: "map <Space> <C-F>" }))
+    assert_equal "map <Space> <C-F>", user.reload.vimrc
+  end
+
+  test "rejects a vimrc that is too long" do
+    user = create :user
+
+    errors = nil
+    User::Update.(user, user: { vimrc: "a" * 10_001 }).on_failure { |ers| errors = ers }
+
+    refute_nil errors
+    assert_nil user.reload.vimrc
+  end
 end

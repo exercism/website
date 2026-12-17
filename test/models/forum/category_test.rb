@@ -40,6 +40,15 @@ class Forum::CategoryTest < ActiveSupport::TestCase
     assert Forum::Category.find(:announcements).moderators_only_threads?
   end
 
+  test "a subcategory can turn off its parent's track filter" do
+    building = Forum::Category.find(:building)
+
+    assert building.track_specific?
+    assert_equal %w[building_maintainer_admins building_moderators building_representations building_snippets],
+      building.subcategories.select(&:track_specific?).map(&:key).sort
+    refute Forum::Category.find(:building_forum).track_specific?
+  end
+
   test "in Bugs, problems and questions, only Exercises & Content is about tracks, and only Translation about languages" do
     support = Forum::Category.find(:support)
 

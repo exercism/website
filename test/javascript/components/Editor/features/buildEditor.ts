@@ -125,6 +125,7 @@ export const buildEditor = build<Props>({
       },
     },
     defaultSettings: {},
+    vimrc: '',
     autosave: { saveInterval: 500000 },
     help: { html: '' },
     panels: {
@@ -146,6 +147,7 @@ export const buildEditor = build<Props>({
     links: {
       runTests: 'https://exercism.test/submissions',
       back: '',
+      updateSettings: 'https://exercism.test/settings',
     },
     request: {
       endpoint:

@@ -24,6 +24,7 @@ class Inertia::Editor < Inertia::Page
         tab_size: track.indent_size,
         use_soft_tabs: track.indent_style == :space
       },
+      vimrc: solution.user.vimrc.to_s,
       autosave: {
         key: solution.uuid,
         save_interval: 500
@@ -69,7 +70,8 @@ class Inertia::Editor < Inertia::Page
         create_mentor_request: Exercism::Routes.api_solution_mentor_requests_path(solution.uuid),
         discord_redirect_path: Exercism::Routes.discord_redirect_path,
         forum_path: Exercism::Routes.forum_link_url,
-        mark_video_as_seen_endpoint:
+        mark_video_as_seen_endpoint:,
+        update_settings: Exercism::Routes.api_settings_url
       },
       iteration: iteration ? {
         analyzer_feedback: iteration&.analyzer_feedback,

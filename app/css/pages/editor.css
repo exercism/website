@@ -179,17 +179,63 @@ body:has(#page-editor, .c-editor-skeleton) {
             }
         }
 
+        /* The settings panel and the ⋯ menu look as the site's newer
+           dropdowns do, such as the forum's menu, with a pointer up to their
+           button, which is 30px in from the panel's end (Settings.tsx and
+           More.tsx). */
+        & .settings-dialog,
+        & .actions-dialog {
+            @apply border-1 border-borderColor6 rounded-12;
+            box-shadow: 0 12px 32px rgba(79, 72, 160, 0.18);
+
+            &::before {
+                content: "";
+                position: absolute;
+                top: -7px;
+                inset-inline-end: 24px;
+                width: 12px;
+                height: 12px;
+                @apply bg-backgroundColorA;
+                @apply border-t-1 border-s-1 border-borderColor6;
+                border-top-left-radius: 2px;
+                transform: rotate(45deg);
+            }
+        }
+
         & .settings-dialog {
             @apply bg-backgroundColorA;
-            @apply flex flex-col shadow-lg;
+            @apply flex flex-col;
             @apply py-24 px-32 text-start;
             @apply z-dropdown;
 
+            /* The name, with any footer under it, and the options at the end. */
             & .setting {
-                @apply flex items-center justify-between;
+                display: grid;
+                grid-template-columns: 1fr auto;
+                align-items: center;
+                column-gap: 24px;
                 @apply mb-16;
                 &:last-child {
                     @apply mb-0;
+                }
+
+                /* Under the name, beside the options, so the panel is wide
+                   enough for it on one line before them. */
+                & .footer {
+                    grid-column: 1;
+                    @apply mt-8;
+                    @apply text-15 leading-150 text-textColor6;
+
+                    /* Semibold in the site's purple, as in the newer design,
+                       and underlined only on hover. */
+                    & button {
+                        @apply font-semibold;
+                        color: var(--colorPurpleToBrightPurple);
+
+                        &:hover {
+                            @apply underline;
+                        }
+                    }
                 }
 
                 /* The dialog shrinks to its min-content width, so any
@@ -197,22 +243,32 @@ body:has(#page-editor, .c-editor-skeleton) {
                  * be kept on one line or the toggles collapse. */
                 & .name {
                     @apply text-16 font-medium text-darkGray;
-                    @apply me-56 whitespace-nowrap flex-shrink-0;
+                    @apply me-32 whitespace-nowrap;
                     min-width: 110px;
                 }
 
+                /* As the forum's tabs (ThreadListTabs.module.css). */
                 & .options {
-                    @apply bg-borderLight rounded-100;
                     @apply flex items-center flex-grow-0 flex-shrink-0;
-                    box-shadow: 0px 4px 16px rgba(0, 0, 0, 0.2);
+                    gap: 4px;
+                    padding: 3px;
+                    border: 1px solid var(--borderColor7);
+                    border-radius: 10px;
+                    background: var(--backgroundColorA);
 
                     & label {
                         @apply block relative;
                         & .label {
-                            @apply px-12 py-6;
+                            @apply flex items-center;
                             @apply cursor-pointer whitespace-nowrap;
-                            @apply border-1 border-borderLight rounded-100;
-                            @apply text-textColor7 font-mono font-bold leading-140;
+                            height: 32px;
+                            padding: 0 14px;
+                            border-radius: 7px;
+                            @apply font-mono font-bold text-14;
+                            color: var(--textColor6);
+                        }
+                        &:hover .label {
+                            color: var(--textColor1);
                         }
 
                         /* Keep it here so it's discoverable by touch
@@ -223,8 +279,10 @@ body:has(#page-editor, .c-editor-skeleton) {
                             left: 0;
                             opacity: 0;
                             &:checked + .label {
-                                background: var(--c-prominent-link-color);
-                                @apply text-textColor9;
+                                background: var(
+                                    --backgroundColorBtnSecondaryHover
+                                );
+                                color: var(--colorPurpleToBrightPurple);
                             }
 
                             /* It would be nice to DRY this up with application.css
@@ -525,8 +583,10 @@ body:has(#page-editor, .c-editor-skeleton) {
                         @apply mt-0;
                     }
 
-                    h4 {
-                        @apply mt-20;
+                    h4,
+                    h5,
+                    h6 {
+                        @apply text-h6 mt-20 mb-8;
                     }
                 }
                 & .instructions {
@@ -863,6 +923,10 @@ body:has(#page-editor, .c-editor-skeleton) {
             & .setting .name {
                 @apply me-16;
                 min-width: 0;
+            }
+            /* No room beside the options on a phone, so it goes under both. */
+            & .setting .footer {
+                grid-column: 1 / -1;
             }
         }
         & .actions-dialog {

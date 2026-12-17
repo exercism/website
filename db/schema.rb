@@ -1825,6 +1825,7 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_15_222410) do
     t.text "translator_locales"
     t.bigint "sign_up_track_id"
     t.virtual "has_roles", type: :boolean, as: "(COALESCE(\nCASE\n    WHEN (json_typeof(roles) = 'array'::text) THEN json_array_length(roles)\n    ELSE NULL::integer\nEND, 0) > 0)", stored: true
+    t.text "vimrc"
     t.index ["discord_uid"], name: "index_user_data_on_discord_uid", unique: true, where: "(discord_uid IS NOT NULL)"
     t.index ["first_donated_at"], name: "index_user_data_on_first_donated_at", where: "(first_donated_at IS NOT NULL)"
     t.index ["github_username"], name: "index_user_data_on_github_username", unique: true

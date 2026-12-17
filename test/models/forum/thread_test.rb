@@ -140,14 +140,37 @@ class Forum::ThreadTest < ActiveSupport::TestCase
     assert_equal [thread], Forum::Thread.listed_for(moderator).to_a
   end
 
-  test "a disabled author's threads are hidden from everyone but moderators" do
+  test "a disabled author's threads are in nobody's lists, and only moderators can open them" do
     author = create :user, moderation_status: :disabled
     thread = create :forum_thread, user: author
     create :forum_post, thread:, user: author
+    moderator = create :user, roles: [:moderator]
 
     refute thread.reload.visible_to?(create(:user))
-    assert thread.visible_to?(create(:user, roles: [:moderator]))
+    assert thread.visible_to?(moderator)
     assert_empty Forum::Thread.listed_for(create(:user))
+    assert_empty Forum::Thread.listed_for(moderator)
+  end
+
+  test "moderators still list a disabled author's thread once others see it" do
+    thread = create :forum_thread, user: create(:user, moderation_status: :disabled)
+    create :forum_post, thread:, user: thread.user
+    create(:forum_post, thread:)
+
+    assert_equal [thread], Forum::Thread.listed_for(create(:user, roles: [:moderator])).to_a
+  end
+
+  test "disabling the author of a flagged thread takes it out of moderators' lists" do
+    create :user, :system
+    moderator = create :user, roles: [:moderator]
+    thread = create :forum_thread
+    create :forum_post, thread:, user: thread.user, moderation_status: :flagged
+    assert_equal [thread], Forum::Thread.listed_for(moderator).to_a
+
+    Moderation::UpdateUserStatus.(thread.user, :disabled, moderator)
+
+    assert_empty Forum::Thread.listed_for(moderator)
+    assert thread.reload.visible_to?(moderator)
   end
 
   test "going into purgatory holds back every thread the author started unless someone else has replied" do

@@ -30,6 +30,7 @@ type Links = {
   discordRedirectPath: string
   forumPath: string
   markVideoAsSeenEndpoint: string
+  updateSettings: string
 }
 
 type Track = {
@@ -94,6 +95,7 @@ export type Props = {
   assistantChat: AssistantChatConfig
   defaultFiles: File[]
   defaultSettings: Partial<EditorSettings>
+  vimrc: string
   autosave: AutosaveConfig
   panels: EditorPanels
   help: Help

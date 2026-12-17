@@ -119,11 +119,11 @@ class Forum::ThreadsControllerTest < ActionDispatch::IntegrationTest
     refute_includes live_categories, "building_moderators"
 
     get forum_category_path(Forum::Category.find(:building))
-    assert_equal_arrays %w[building], live_categories
+    assert_equal_arrays %w[building building_forum building_snippets building_representations], live_categories
 
     sign_in! create(:user, roles: [:moderator])
     get forum_category_path(Forum::Category.find(:building))
-    assert_equal_arrays %w[building building_moderators], live_categories
+    assert_equal_arrays %w[building building_forum building_snippets building_representations building_moderators], live_categories
   end
 
   test "a deleted opening post is a placeholder for everyone, moderators included" do
@@ -455,10 +455,11 @@ class Forum::ThreadsControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "the list shows each restricted area of Building Exercism to its own audience" do
+    open_areas = %w[building-exercism/forum building-exercism/snippets building-exercism/representations]
     {
-      create(:user) => [],
-      create(:user, roles: [:moderator]) => ["building-exercism/moderators"],
-      create(:user, roles: [:maintainer_admin]) => ["building-exercism/maintainer-admins"]
+      create(:user) => open_areas,
+      create(:user, roles: [:moderator]) => [*open_areas, "building-exercism/moderators"],
+      create(:user, roles: [:maintainer_admin]) => [*open_areas, "building-exercism/maintainer-admins"]
     }.each do |user, paths|
       sign_in! user
       get forum_root_path

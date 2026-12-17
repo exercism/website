@@ -191,13 +191,7 @@ class UserTrack < ApplicationRecord
   end
 
   def respond_to_missing?(meth, include_all)
-    return false if %i[
-      to_ary
-    ].include?(meth)
-
-    summary.respond_to?(meth, include_all)
-  rescue StandardError
-    true # We need this for test-mocking. It's messy.
+    UserTrack::Summary.public_method_defined?(meth) || super
   end
 
   def reset_summary!

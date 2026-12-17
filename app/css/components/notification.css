@@ -9,6 +9,20 @@
     height: 36px;
     border-radius: 10px;
     background: var(--backgroundColorSiteHeaderBell);
+    transition: box-shadow 150ms;
+
+    /* A slight border on hover, drawn inside the square so nothing moves:
+     * a soft orange on the orange fill, grey on the grey one (with no
+     * notifications), and a soft purple in the dark theme. */
+    &:hover {
+        box-shadow: inset 0 0 0 2px #f8dcae;
+    }
+    &.--none:hover {
+        box-shadow: inset 0 0 0 2px var(--borderColor6);
+    }
+    :is(.theme-dark, .theme-accessibility-dark) &:hover {
+        box-shadow: inset 0 0 0 2px rgba(169, 160, 228, 0.35);
+    }
 
     & .c-icon {
         width: 22px;

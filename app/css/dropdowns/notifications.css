@@ -6,19 +6,25 @@
         @apply py-12 px-16;
         @apply relative z-dropdown;
 
+        /* Each row lights up on hover as the profile menu's rows do: 8px
+           corners and the same light fill. */
         & .notification {
             @apply flex items-center;
             @apply py-8 px-16;
+            border-radius: 8px;
 
             &:hover {
-                @apply bg-backgroundColorD;
+                background: var(--backgroundColorSiteHeaderMenuItemHover);
             }
 
             & .c-avatar,
             & .icon {
                 height: 32px;
                 width: 32px;
-                @apply mt-4 me-20;
+                /* Level with the top of the text's first line, whose capital
+                   letters start a little below the top of its line. */
+                margin-top: 6px;
+                @apply me-20;
                 @apply self-start;
             }
             & .content {
@@ -30,8 +36,10 @@
                     }
                 }
 
+                /* A little apart from the notification's text. */
                 & .created-at {
                     @apply text-14 text-textColor6 leading-160;
+                    margin-top: 4px;
                 }
             }
             & .read,

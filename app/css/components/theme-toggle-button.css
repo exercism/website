@@ -53,6 +53,16 @@
         }
     }
 
+    /* On hover the knob nudges towards the other side. */
+    & .switch:hover {
+        & input:not(:checked) + .slider:before {
+            inset-inline-start: 6px;
+        }
+        & input:checked + .slider:before {
+            inset-inline-start: 24px;
+        }
+    }
+
     @media (prefers-reduced-motion: reduce) {
         & .slider,
         & .slider:before {

@@ -158,13 +158,28 @@ body.keyboard-navigation .nav-element:hover .arrow {
         gap: 28px;
         margin-inline-start: auto;
 
+        /* A light purple box behind the icon on hover, as behind the menu
+         * dots. The image, with its red dot, is centred in the box, which
+         * is bigger than the icon by its padding. Its margin takes that
+         * back, so the bar's spacing stays. */
         & .new-testimonial,
         & .new-badge {
             display: none;
+            box-sizing: content-box;
             width: 28px;
             height: 28px;
+            margin: -4px -6px;
+            padding: 4px 6px;
+            border-radius: 8px;
             background-position: center center;
             background-repeat: no-repeat;
+            transition: background-color 150ms;
+
+            &:hover {
+                background-color: var(
+                    --backgroundColorSiteHeaderMenuButtonHover
+                );
+            }
 
             @media (min-width: 640px) {
                 display: block;
@@ -212,6 +227,15 @@ body.keyboard-navigation .nav-element:hover .arrow {
         & .c-avatar {
             width: 36px;
             height: 36px;
+            transition: box-shadow 150ms;
+        }
+
+        /* A thin purple ring round the avatar on hover, with a gap of the
+         * bar's colour inside it. */
+        &:hover .c-avatar,
+        &[aria-expanded="true"] .c-avatar {
+            box-shadow: 0 0 0 2px var(--backgroundColorA),
+                0 0 0 4px var(--colorPurpleToBrightPurple);
         }
 
         & .c-icon {
@@ -722,5 +746,19 @@ body:not(.controller-pages.action-index) {
                 min-width: 0;
             }
         }
+    }
+}
+
+/* The reputation pill glows soft purple on hover. */
+#site-header .c-primary-reputation {
+    transition: box-shadow 150ms;
+
+    &:hover {
+        box-shadow: 0 0 0 4px
+            color-mix(
+                in srgb,
+                var(--colorPurpleToBrightPurple) 22%,
+                transparent
+            );
     }
 }

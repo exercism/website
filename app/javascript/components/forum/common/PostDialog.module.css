@@ -41,6 +41,11 @@
     align-items: center;
     gap: 14px;
     margin-bottom: 12px;
+
+    /* A phone keeps a short title on one line beside a smaller icon. */
+    @media (max-width: 479px) {
+        gap: 12px;
+    }
 }
 
 .red {
@@ -71,6 +76,17 @@
         width: 26px;
         height: 26px;
     }
+
+    @media (max-width: 479px) {
+        width: 44px;
+        height: 44px;
+        border-radius: 12px;
+
+        svg {
+            width: 22px;
+            height: 22px;
+        }
+    }
 }
 
 .titles {
@@ -93,7 +109,7 @@
     color: var(--textColor1);
 
     @media (max-width: 479px) {
-        font-size: 20px;
+        font-size: 18px;
     }
 }
 
@@ -161,6 +177,16 @@
     justify-content: flex-end;
     gap: 12px;
     margin-top: 24px;
+
+    /* On a phone the buttons share the dialog's width. */
+    @media (max-width: 479px) {
+        margin-top: 16px;
+
+        > * {
+            flex: 1 1 auto;
+            justify-content: center;
+        }
+    }
 
     /* Cancel has the focus when the dialog opens. Only the keyboard needs to see
        where it is. */

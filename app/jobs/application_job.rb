@@ -1,4 +1,6 @@
 class ApplicationJob < ActiveJob::Base
+  self.enqueue_after_transaction_commit = true
+
   # Retry deadlocked jobs without reporting to Sentry
   # (excluded via Sentry config's excluded_exceptions)
   retry_on ActiveRecord::Deadlocked

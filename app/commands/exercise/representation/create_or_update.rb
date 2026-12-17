@@ -47,11 +47,11 @@ class Exercise::Representation::CreateOrUpdate
     # this can ever occur but it's just a guard in case of some weirdness)
     return if representation.has_feedback?
 
-    # If either of the two version keys have changed then we only want to
-    # save this as draft feedback, not actual feedback as we can't guarantee
-    # it's definitely appropriate now.
+    # Feedback is given on a solution, not on a representation, so a new
+    # representer version keeps the live feedback. A new exercise version
+    # means the exercise itself changed, so we can't guarantee the feedback
+    # is still appropriate and only save it as a draft.
     return add_draft_feedback! if representation.exercise_version != old_representation.exercise_version
-    return add_draft_feedback! if representation.representer_version != old_representation.representer_version
 
     representation.update!(
       feedback_author: old_representation.feedback_author,

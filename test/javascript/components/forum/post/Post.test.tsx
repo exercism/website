@@ -78,7 +78,7 @@ function postBy(author: Partial<ForumUser>): ForumPost {
 }
 
 describe('Post reply line', () => {
-  it('links to the post replied to on its own line, outside the header', () => {
+  it('links to the post replied to from the header, beside the time', () => {
     const { container } = render(
       <Post
         post={{ ...postBy({}), number: 5, replyToPostNumber: 3 }}
@@ -88,9 +88,9 @@ describe('Post reply line', () => {
       />
     )
 
-    const link = screen.getByRole('link', { name: 'replying to bob' })
+    const link = screen.getByRole('link', { name: 'In response to bob' })
     expect(link).toHaveAttribute('href', expect.stringContaining('/3'))
-    expect(container.querySelector('header')).not.toContainElement(link)
+    expect(container.querySelector('header')).toContainElement(link)
   })
 })
 

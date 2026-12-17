@@ -357,18 +357,59 @@
     font-size: 14px;
 }
 
+/* "In response to IsaacG" in the header, before the time, with an arrow curving up
+   to the post it replies to, and a light purple fill on hover. Its padding
+   is taken back with a margin, so the fill doesn't move the text. A dot sets
+   it apart from the time. On a phone the header has no room for it, so it
+   takes a line of its own under the name. */
 .replyTo {
-    margin-bottom: 6px;
-    font-size: 13px;
-    line-height: 1.4;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    margin: -4px -6px;
+    padding: 4px 6px;
+    border-radius: 6px;
+    font-weight: 400;
+    color: var(--textColor7);
+    transition: background-color 0.15s ease-out, color 0.15s ease-out;
 
-    a {
-        color: var(--textColor6);
-
-        &:hover {
-            color: var(--colorPurpleToBrightPurple);
-        }
+    &:hover {
+        background: color-mix(
+            in srgb,
+            var(--colorPurpleToBrightPurple) 7%,
+            transparent
+        );
+        color: var(--colorPurpleToBrightPurple);
     }
+
+    @media (max-width: 719px) {
+        order: 10;
+    }
+}
+
+/* On a phone, an empty full-width item before "In response to" starts its line,
+   so the label keeps its own width (and its fill fits it). */
+@media (max-width: 719px) {
+    .header:has(.replyTo)::after {
+        content: "";
+        order: 9;
+        flex-basis: 100%;
+        height: 0;
+    }
+}
+
+@media (min-width: 720px) {
+    .replyTo + .timestamp::before {
+        content: "·";
+        margin-inline: 4px 8px;
+        color: var(--textColor7);
+    }
+}
+
+.replyToIcon {
+    flex-shrink: 0;
+    width: 14px;
+    height: 14px;
 }
 
 .spacer {

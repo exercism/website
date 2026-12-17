@@ -1,6 +1,6 @@
 // namespace: components/forum/thread/ThreadView.tsx
 export default {
-  // These stand in for a handle in "replying to …" (see Post.tsx).
+  // These stand in for a handle in "In response to …" (see Post.tsx).
   postBeingChecked: 'a post being checked',
   deletedPost: 'a deleted post',
   posts: 'Posts',

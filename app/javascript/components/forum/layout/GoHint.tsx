@@ -2,11 +2,12 @@ import React from 'react'
 import { useAppTranslation } from '@/i18n/useAppTranslation'
 import styles from './GoHint.module.css'
 
-// In two rows, so a phone can show three keys and then two. A wide screen
+// In rows, so a phone can show three keys, then two, then two. A wide screen
 // shows them all on one line.
 const ROWS = [
   ['h', 'l', 'n'],
   ['u', 't'],
+  ['j', 'k'],
 ] as const
 
 // For the second after g: which key goes where. Screen readers hear it too.

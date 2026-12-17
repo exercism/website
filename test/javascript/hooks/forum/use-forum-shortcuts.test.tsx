@@ -1,5 +1,5 @@
 import React from 'react'
-import { act, fireEvent, render, screen } from '@testing-library/react'
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { router } from '@inertiajs/react'
 import { GoHint } from '@/components/forum/layout/GoHint'
 import { ShortcutsModal } from '@/components/forum/layout/ShortcutsModal'
@@ -7,12 +7,34 @@ import {
   openShortcutsList,
   useForumShortcuts,
 } from '@/hooks/forum/use-forum-shortcuts'
+import { fetchReading } from '@/utils/forum/api'
+import { onEditorFocusRequest } from '@/utils/forum/editor-focus'
 
-let mockPage = { component: 'Forum/Threads/Show', url: '/forum/t/stuck/7' }
+interface MockPage {
+  component: string
+  url: string
+  props: Record<string, unknown>
+}
+
+const threadPage = (
+  id = 7,
+  meta = { currentPage: 1, totalPages: 1 }
+): MockPage => ({
+  component: 'Forum/Threads/Show',
+  url: `/forum/t/stuck/${id}`,
+  props: {
+    viewer: { handle: 'alice' },
+    thread: { id, slug: 'stuck' },
+    posts: { results: [], meta },
+  },
+})
+
+let mockPage = threadPage()
 jest.mock('@inertiajs/react', () => ({
   router: { visit: jest.fn() },
   usePage: () => mockPage,
 }))
+jest.mock('@/utils/forum/api', () => ({ fetchReading: jest.fn() }))
 
 const pressed = jest.fn()
 
@@ -33,9 +55,11 @@ function Posts() {
       {[1, 2, 3].map((number) => (
         <article
           key={number}
+          id={`post-${number}`}
           tabIndex={-1}
           aria-label={`Post ${number}`}
           data-shortcut-item
+          data-post-number={number}
         >
           {number > 1 && (
             <button
@@ -55,6 +79,16 @@ function Posts() {
       />
     </>
   )
+}
+
+function Editor() {
+  const ref = React.useRef<HTMLDivElement>(null)
+  React.useEffect(() => {
+    if (ref.current) {
+      return onEditorFocusRequest(ref.current, () => pressed('focus editor'))
+    }
+  })
+  return <div ref={ref} data-markdown-editor />
 }
 
 const KEY_CODES: Record<string, number> = { '?': 191, '/': 191 }
@@ -79,7 +113,7 @@ describe('useForumShortcuts', () => {
   beforeEach(() => {
     jest.clearAllMocks()
     localStorage.clear()
-    mockPage = { component: 'Forum/Threads/Show', url: '/forum/t/stuck/7' }
+    mockPage = threadPage()
     Element.prototype.scrollIntoView = jest.fn()
   })
 
@@ -205,7 +239,7 @@ describe('useForumShortcuts', () => {
 
     type('g')
     expect(screen.getByRole('status')).toHaveTextContent(
-      'Go to:hHomelLatestnNewuUnreadtTop'
+      'Go to:hHomelLatestnNewuUnreadtTopjNext threadkPrevious thread'
     )
     type('n')
     expect(screen.queryByText('Go to:')).toBeNull()
@@ -215,15 +249,133 @@ describe('useForumShortcuts', () => {
     mockPage = {
       component: 'Forum/Threads/Index',
       url: '/forum/programming/ruby?page=2',
+      props: { threads: { results: [] }, threadStates: {} },
     }
     const { rerender } = render(<Page />)
     type('u')
     expect(router.visit).not.toHaveBeenCalled()
 
-    mockPage = { component: 'Forum/Threads/Show', url: '/forum/t/stuck/7' }
+    mockPage = threadPage()
     rerender(<Page />)
     type('u')
     expect(router.visit).toHaveBeenCalledWith('/forum/programming/ruby?page=2')
+  })
+
+  it('goes to the next and previous threads in the last list', () => {
+    const { rerender } = render(
+      <Page>
+        <Posts />
+      </Page>
+    )
+    // With no list, g j goes nowhere, and j doesn't select a post either.
+    type('g')
+    type('j')
+    expect(router.visit).not.toHaveBeenCalled()
+    expect(post(1)).not.toHaveFocus()
+
+    mockPage = {
+      component: 'Forum/Threads/Index',
+      url: '/forum',
+      props: {
+        threads: {
+          results: [
+            { id: 5, slug: 'loops' },
+            { id: 7, slug: 'stuck' },
+            { id: 9, slug: 'bob' },
+          ],
+        },
+        threadStates: {
+          9: {
+            lastReadPostNumber: 3,
+            hasNewerPosts: true,
+            isNew: false,
+            unreadCount: 2,
+          },
+        },
+      },
+    }
+    rerender(<Page />)
+    type('g')
+    type('k')
+    expect(router.visit).toHaveBeenLastCalledWith('/forum/t/loops/5')
+
+    mockPage = threadPage(7)
+    rerender(<Page />)
+    type('g')
+    type('j')
+    expect(router.visit).toHaveBeenLastCalledWith('/forum/t/bob/9/4')
+    type('g')
+    type('k')
+    expect(router.visit).toHaveBeenLastCalledWith('/forum/t/loops/5')
+
+    mockPage = threadPage(9)
+    rerender(<Page />)
+    type('g')
+    type('j')
+    expect(router.visit).toHaveBeenCalledTimes(3)
+
+    // A thread from somewhere else goes to the list's first thread.
+    mockPage = threadPage(12)
+    rerender(<Page />)
+    type('g')
+    type('j')
+    expect(router.visit).toHaveBeenLastCalledWith('/forum/t/loops/5')
+  })
+
+  it('goes to the first unread post', async () => {
+    jest.mocked(fetchReading).mockResolvedValue(1)
+    render(
+      <Page>
+        <Posts />
+      </Page>
+    )
+
+    type('L')
+    await waitFor(() => expect(post(2)).toHaveFocus())
+    expect(fetchReading).toHaveBeenCalledWith(7)
+    expect(router.visit).not.toHaveBeenCalled()
+  })
+
+  it('goes to the last post once everything is read', async () => {
+    jest.mocked(fetchReading).mockResolvedValue(3)
+    render(
+      <Page>
+        <Posts />
+      </Page>
+    )
+
+    type('L')
+    await waitFor(() => expect(post(3)).toHaveFocus())
+  })
+
+  it('opens the page of the thread that has the first unread post', async () => {
+    jest.mocked(fetchReading).mockResolvedValue(3)
+    mockPage = threadPage(7, { currentPage: 1, totalPages: 2 })
+    render(
+      <Page>
+        <Posts />
+      </Page>
+    )
+
+    type('L')
+    await waitFor(() =>
+      expect(router.visit).toHaveBeenCalledWith('/forum/t/stuck/7/4')
+    )
+  })
+
+  it('goes back to the reply in the dock', () => {
+    render(
+      <Page>
+        <Posts />
+        <section data-reply-dock>
+          <Editor />
+        </section>
+      </Page>
+    )
+
+    type('j')
+    type('C')
+    expect(pressed).toHaveBeenCalledWith('focus editor')
   })
 
   it('ignores keys in a field and in the composer', () => {

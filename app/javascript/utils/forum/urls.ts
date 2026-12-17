@@ -3,6 +3,7 @@ import type {
   MineFilter,
   PersonalThreadFilter,
   ThreadOrder,
+  ThreadState,
   ThreadStatus,
 } from '@/components/forum/types'
 import { pathLocale } from '@/utils/inertia-paths'
@@ -27,6 +28,20 @@ export function threadPath(
 ): string {
   const base = `${forumPath()}/t/${thread.slug}/${thread.id}`
   return postNumber && postNumber > 1 ? `${base}/${postNumber}` : base
+}
+
+// A thread with posts after the reader's reading opens at the first of them,
+// whether or not they watch it.
+export function threadRowPath(
+  thread: { slug: string; id: number },
+  state?: ThreadState
+): string {
+  return threadPath(
+    thread,
+    state && !state.isNew && state.hasNewerPosts
+      ? (state.lastReadPostNumber ?? 0) + 1
+      : undefined
+  )
 }
 
 export function replyPath(

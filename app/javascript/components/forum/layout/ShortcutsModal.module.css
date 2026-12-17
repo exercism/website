@@ -35,7 +35,7 @@
 
             dl {
                 display: grid;
-                grid-template: repeat(3, auto) / 1fr 1fr;
+                grid-template: repeat(4, auto) / 1fr 1fr;
                 grid-auto-flow: column;
                 column-gap: 40px;
             }

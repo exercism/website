@@ -17,6 +17,7 @@ const GROUPS: {
     shortcuts: [
       { key: 'select', keys: ['j', 'k'], join: 'or' },
       { key: 'open', keys: ['Enter', 'o'], join: 'or' },
+      { key: 'firstUnread', keys: ['Shift', 'l'], join: '+' },
       { key: 'back', keys: ['u'] },
       { key: 'search', keys: ['/'] },
       { key: 'help', keys: ['?'] },
@@ -28,6 +29,7 @@ const GROUPS: {
       { key: 'newThread', keys: ['c'] },
       { key: 'reply', keys: ['r'] },
       { key: 'replyToThread', keys: ['Shift', 'r'], join: '+' },
+      { key: 'backToReply', keys: ['Shift', 'c'], join: '+' },
       { key: 'like', keys: ['l'] },
       { key: 'edit', keys: ['e'] },
       { key: 'quote', keys: ['q'] },
@@ -41,6 +43,8 @@ const GROUPS: {
       { key: 'new', keys: ['g', 'n'], join: 'then' },
       { key: 'unread', keys: ['g', 'u'], join: 'then' },
       { key: 'top', keys: ['g', 't'], join: 'then' },
+      { key: 'nextThread', keys: ['g', 'j'], join: 'then' },
+      { key: 'previousThread', keys: ['g', 'k'], join: 'then' },
     ],
   },
 ]

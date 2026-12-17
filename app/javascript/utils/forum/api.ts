@@ -143,6 +143,15 @@ export async function disableUser(handle: string): Promise<void> {
   )
 }
 
+// The number of the last post the user has read, or 0.
+export async function fetchReading(threadId: number): Promise<number> {
+  const { lastReadPostNumber } = await request<{ lastReadPostNumber: number }>(
+    'GET',
+    `/threads/${threadId}/reading`
+  )
+  return lastReadPostNumber
+}
+
 export async function updateReading(
   threadId: number,
   lastReadPostNumber: number

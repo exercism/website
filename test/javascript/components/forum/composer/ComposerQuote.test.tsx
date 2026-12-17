@@ -4,6 +4,7 @@ import { undo } from '@codemirror/commands'
 import { EditorView } from '@codemirror/view'
 import { Composer } from '@/components/forum/composer/Composer'
 import type { DockQuote } from '@/hooks/forum/use-reply-dock'
+import { requestEditorFocus } from '@/utils/forum/editor-focus'
 
 jest.mock('@inertiajs/react', () => ({ router: { visit: jest.fn() } }))
 // The editor itself, without the lazy loading around it.
@@ -153,5 +154,20 @@ describe('quoting into an open reply', () => {
     expect(text(view)).toBe(`One\n\nTwo\n\n${FIRST.markdown}`)
     expect(view.contentDOM).toHaveFocus()
     expect(view.state.selection.main.head).toBe(view.state.doc.length)
+  })
+})
+
+describe('asking the editor for the focus', () => {
+  it('keeps the cursor where it was', () => {
+    const { view } = openReply()
+    act(() => {
+      view.dispatch({ selection: { anchor: 3 } })
+      view.contentDOM.blur()
+    })
+
+    act(() => requestEditorFocus(document.body))
+
+    expect(view.hasFocus).toBe(true)
+    expect(view.state.selection.main.head).toBe(3)
   })
 })

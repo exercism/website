@@ -7,5 +7,7 @@ export default {
     n: 'New',
     u: 'Unread',
     t: 'Top',
+    j: 'Next thread',
+    k: 'Previous thread',
   },
 }

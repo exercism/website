@@ -53,7 +53,7 @@ namespace :api do
         resource :resolution, only: %i[update destroy], controller: "threads/resolutions"
         resource :title, only: [:update], controller: "threads/titles"
         resource :move, only: [:create], controller: "threads/moves"
-        resource :reading, only: [:update], controller: "threads/readings"
+        resource :reading, only: %i[show update], controller: "threads/readings"
         resources :views, only: [:create], controller: "threads/views"
       end
 

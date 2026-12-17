@@ -11,4 +11,14 @@ class Forum::Post::QueueDiscourserBadgeTest < ActiveSupport::TestCase
 
     assert_enqueued_jobs 1, only: AwardBadgeJob
   end
+
+  test "queues nothing for an author in purgatory or disabled" do
+    %i[purgatory disabled].each do |status|
+      user = create(:user, moderation_status: status)
+
+      Forum::Post::QueueDiscourserBadge.(user)
+    end
+
+    assert_no_enqueued_jobs only: AwardBadgeJob
+  end
 end

@@ -37,24 +37,12 @@ class Forum::Post::Create
   def after_create(post)
     thread.update_posters_later
     Moderation::Moderate.(post)
-    copy_remote_images!(post)
-    fetch_link_titles!(post)
+    Forum::Post::CopyRemoteImages.defer(post)
+    LinkTitle::FetchForContent.defer(post)
     Forum::Thread::UpdateReading.(thread, user, post.number)
     Forum::Thread::AutoWatch.(thread, user)
     Forum::Draft.where(user:, key: Forum::Draft.reply_key(thread)).destroy_all
     Forum::Post::Notify.defer(post)
-  end
-
-  def copy_remote_images!(post)
-    return unless post.content_markdown.match?(Forum::Post::CopyRemoteImages::IMAGE_SYNTAX)
-
-    Forum::Post::CopyRemoteImages.defer(post)
-  end
-
-  def fetch_link_titles!(post)
-    return unless post.content_markdown.match?(LinkTitle::FetchForContent::LINK)
-
-    LinkTitle::FetchForContent.defer(post)
   end
 
   def check_reply_to_post!

@@ -8,6 +8,12 @@ class Forum::Post::CopyRemoteImages
 
   initialize_with :post
 
+  def self.defer(post, ...)
+    return unless post.content_markdown.match?(IMAGE_SYNTAX)
+
+    super
+  end
+
   def call
     markdown = post.content_markdown
     copies = copyable_urls(markdown).first(MAX_IMAGES).filter_map { |url| copy(url) }.to_h

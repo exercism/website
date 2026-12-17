@@ -14,6 +14,12 @@ class LinkTitle::FetchForContent
 
   initialize_with :record
 
+  def self.defer(record, ...)
+    return unless record.content_markdown.match?(LINK)
+
+    super
+  end
+
   def call
     return if record.content_markdown.blank?
     return if urls.empty?

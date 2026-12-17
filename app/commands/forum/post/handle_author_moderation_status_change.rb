@@ -9,7 +9,7 @@ class Forum::Post::HandleAuthorModerationStatusChange
     Forum::Thread::UpdateVisibilities.(Forum::Thread.started_or_replied_to_by(user))
     update_counts_later!
     update_posters_later!
-    queue_discourser_badge!
+    Forum::Post::QueueDiscourserBadge.(user)
   end
 
   private
@@ -23,12 +23,6 @@ class Forum::Post::HandleAuthorModerationStatusChange
     return if disabled?
 
     threads.find_each(&:update_posters_later)
-  end
-
-  def queue_discourser_badge!
-    return if user.in_purgatory? || user.disabled?
-
-    Forum::Post::QueueDiscourserBadge.(user)
   end
 
   def purgatory_or_disabled? = statuses.intersect?(%w[purgatory disabled])

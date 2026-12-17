@@ -22,14 +22,8 @@ class Conversation::Message::Create
   def queue_jobs_after_commit!
     ActiveRecord.after_all_transactions_commit do
       Conversation::Message::SendNotifications.defer(message)
-      fetch_link_titles!
+      LinkTitle::FetchForContent.defer(message)
     end
-  end
-
-  def fetch_link_titles!
-    return unless message.content_markdown.match?(LinkTitle::FetchForContent::LINK)
-
-    LinkTitle::FetchForContent.defer(message)
   end
 
   memoize

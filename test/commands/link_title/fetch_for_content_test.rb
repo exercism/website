@@ -44,4 +44,20 @@ class LinkTitle::FetchForContentTest < ActiveSupport::TestCase
 
     LinkTitle::FetchForContent.(post)
   end
+
+  test "defer queues the job for content with a link" do
+    post = create :forum_post, content_markdown: "See https://example.com"
+
+    assert_enqueued_with(job: MandateJob, args: ["LinkTitle::FetchForContent", post]) do
+      LinkTitle::FetchForContent.defer(post)
+    end
+  end
+
+  test "defer queues nothing for content without a link" do
+    post = create :forum_post, content_markdown: "No links here"
+
+    assert_no_enqueued_jobs(only: MandateJob) do
+      assert_nil LinkTitle::FetchForContent.defer(post)
+    end
+  end
 end

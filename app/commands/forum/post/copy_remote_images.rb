@@ -4,6 +4,7 @@ class Forum::Post::CopyRemoteImages
   queue_as :background
 
   MAX_IMAGES = 10
+  IMAGE_SYNTAX = /!\[|<img/i
 
   initialize_with :post
 

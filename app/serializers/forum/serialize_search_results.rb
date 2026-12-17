@@ -6,7 +6,7 @@ class Forum::SerializeSearchResults
   initialize_with :threads, :matches, user: nil
 
   def call
-    authors = Forum::Thread.participants_by_id(threads).transform_values { |user| Forum::SerializeAuthor.(user) }
+    authors = Forum::Thread::RetrieveParticipants.(threads).transform_values { |user| Forum::SerializeAuthor.(user) }
     threads.map do |thread|
       post = matches[thread.id]
       {

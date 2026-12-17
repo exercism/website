@@ -7,8 +7,8 @@ class Forum::Post::Update
     return post unless update_content!
 
     Moderation::Moderate.(post, edited: true)
-    post.copy_remote_images_later
-    post.fetch_link_titles_later
+    copy_remote_images!
+    fetch_link_titles!
     Forum::Post::NotifyMentionedUsers.defer(post)
     Forum::Thread::NotifyReaders.(post.thread, lists: false)
     post
@@ -24,5 +24,17 @@ class Forum::Post::Update
       post.revisions.create!(user:, number: post.revisions_count + 1, content_markdown: post.content_markdown)
       post.update!(content_markdown:, edited_at: Time.current, revisions_count: post.revisions_count + 1)
     end
+  end
+
+  def copy_remote_images!
+    return unless post.content_markdown.match?(Forum::Post::CopyRemoteImages::IMAGE_SYNTAX)
+
+    Forum::Post::CopyRemoteImages.defer(post)
+  end
+
+  def fetch_link_titles!
+    return unless post.content_markdown.match?(LinkTitle::FetchForContent::LINK)
+
+    LinkTitle::FetchForContent.defer(post)
   end
 end

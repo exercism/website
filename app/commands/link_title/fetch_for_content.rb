@@ -10,6 +10,7 @@ class LinkTitle::FetchForContent
 
   # A post with more links than this shows the rest as addresses.
   MAX_LINKS = 10
+  LINK = %r{https?://|www\.}i
 
   initialize_with :record
 

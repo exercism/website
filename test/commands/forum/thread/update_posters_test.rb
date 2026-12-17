@@ -66,12 +66,12 @@ class Forum::Thread::UpdatePostersTest < ActiveSupport::TestCase
     Forum::Thread::UpdatePosters.(thread)
 
     replier.update_column(:moderation_status, :purgatory)
-    Forum::Post.moderation_author_status_changed!(replier, from: :none)
+    Forum::Post::HandleAuthorModerationStatusChange.(replier, from: :none)
     perform_enqueued_jobs
     assert_equal [starter.id], thread.reload.participant_ids
 
     replier.update_column(:moderation_status, :none)
-    Forum::Post.moderation_author_status_changed!(replier, from: :purgatory)
+    Forum::Post::HandleAuthorModerationStatusChange.(replier, from: :purgatory)
     perform_enqueued_jobs
     assert_equal [starter.id, replier.id], thread.reload.participant_ids
   end

@@ -6,7 +6,7 @@ FactoryBot.define do
       users { [create(:user), create(:user)] }
     end
 
-    participants_key { Conversation.participants_key_for(users) }
+    participants_key { Conversation::DetermineParticipantsKey.(users) }
 
     after(:create) do |conversation, evaluator|
       evaluator.users.each { |user| conversation.participants.create!(user:) }

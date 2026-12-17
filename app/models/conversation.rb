@@ -8,12 +8,6 @@ class Conversation < ApplicationRecord
   # destroy, so each message's uploaded image references go too.
   has_many :messages, class_name: "Conversation::Message", dependent: :destroy
 
-  # A digest, so a large group's key still fits in the unique index.
-  def self.participants_key_for(users)
-    ids = users.map { |user| user.is_a?(User) ? user.id : user }.uniq.sort
-    Digest::SHA256.hexdigest(ids.join(","))
-  end
-
   def self.available_to?(user) = Site::Settings.messages_enabled? || !!user&.admin?
 
   def self.super_trusted?(user) = user.maintainer? || user.supermentor? || user.moderator?

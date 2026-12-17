@@ -138,7 +138,7 @@ class Forum::DiscourseImport::ImportTopic
     shown = imported.reject(&:deleted?)
     last = shown.max_by(&:number) || imported.min_by(&:number)
     thread.update_columns(
-      **Forum::Post.everyone_sees_counts(thread.id),
+      **Forum::Thread::CountPostsEveryoneSees.(thread),
       # Discourse numbered deleted posts and small actions too, so none of their numbers is reused.
       last_post_number: [thread.last_post_number, *posts.pluck(:post_number)].max,
       likes_count: shown.sum(&:likes_count),

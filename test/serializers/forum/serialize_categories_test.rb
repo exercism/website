@@ -15,7 +15,7 @@ class Forum::SerializeCategoriesTest < ActiveSupport::TestCase
       description: "Translating Exercism, and problems with translations.",
       parent_id: "support", threads_count: 1, audience: :everyone,
       is_moderators_only_threads: false, is_track_specific: false, is_locale_specific: true,
-      locales: Forum.thread_locales_with_names
+      locales: Forum::RetrieveThreadLocales.()
     }, support[:subcategories].find { |c| c[:id] == "support_translation" })
     assert_includes support[:subcategories].find { |c| c[:id] == "support_translation" }[:locales],
       { code: "pt-BR", name: "português do Brasil (Brazilian Portuguese)" }
@@ -42,7 +42,7 @@ class Forum::SerializeCategoriesTest < ActiveSupport::TestCase
   test "reads the threads counts from the cache once for all the categories" do
     reads = 0
     subscriber = ActiveSupport::Notifications.subscribe("cache_read.active_support") do |event|
-      reads += 1 if event.payload[:key] == Forum::Category::THREADS_COUNTS_CACHE_KEY
+      reads += 1 if event.payload[:key] == Forum::Category::RetrieveThreadsCounts::CACHE_KEY
     end
 
     Forum::SerializeCategories.(Forum::Category.all)

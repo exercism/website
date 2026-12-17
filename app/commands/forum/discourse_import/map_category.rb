@@ -46,7 +46,7 @@ class Forum::DiscourseImport::MapCategory
   def key
     return Forum::DiscourseImport::PRIVATE_MESSAGES_CATEGORY if private_message
 
-    destination = Forum::DiscourseImport.destination_key(discourse_path)
+    destination = Forum::DiscourseImport::DetermineDestinationKey.(discourse_path)
     raise Forum::DiscourseImport::UnmappedCategoriesError, discourse_path if destination == :unmapped
 
     destination

@@ -114,15 +114,6 @@ class Forum::Thread < ApplicationRecord
 
   def resolved? = resolution_post_id.present?
 
-  def self.participants_by_id(threads)
-    ids = threads.flat_map { |thread| [thread.user_id, thread.last_post_user_id, *thread.participant_ids] }
-    users = User.includes(:profile).where(id: ids.compact.uniq).to_a
-    ActiveRecord::Associations::Preloader.new(
-      records: threads.to_a, associations: %i[user last_post_user], available_records: users
-    ).()
-    users.index_by(&:id)
-  end
-
   def pinned? = pinned_at.present?
   def locked? = locked_at.present?
 

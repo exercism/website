@@ -43,7 +43,7 @@ class Conversation::DiscourseImport::RunTest < ActiveSupport::TestCase
     run!
 
     assert_equal 2, Conversation.count
-    group = Conversation.find_by(participants_key: Conversation.participants_key_for([@alice, @bob, @carol]))
+    group = Conversation.find_by(participants_key: Conversation::DetermineParticipantsKey.([@alice, @bob, @carol]))
     assert_equal 3, group.participants.count
   end
 

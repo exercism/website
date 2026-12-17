@@ -8,7 +8,14 @@ class Conversation::Message::Update
 
     message.update!(content_markdown:, edited_at: Time.current)
     Conversation::NotifyParticipants.(message.conversation, change: :message_updated, message:)
-    message.fetch_link_titles_later
+    fetch_link_titles!
     message
+  end
+
+  private
+  def fetch_link_titles!
+    return unless message.content_markdown.match?(LinkTitle::FetchForContent::LINK)
+
+    LinkTitle::FetchForContent.defer(message)
   end
 end

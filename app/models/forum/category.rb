@@ -29,8 +29,6 @@ class Forum::Category
     { key: "bootcamp", slug: "bootcamp", audience: :bootcamp }
   ].freeze
 
-  THREADS_COUNTS_CACHE_KEY = "forum:category-threads-counts".freeze
-
   def self.all = ALL
 
   def self.top_level = all.reject(&:parent)
@@ -48,18 +46,12 @@ class Forum::Category
 
   # Relies on each parent coming before its subcategories in ALL.
   def self.visible_to(user)
-    audiences = Forum.audiences(user)
+    audiences = Forum::DetermineAudiences.(user)
     all.each_with_object([]) do |category, visible|
       next unless audiences.include?(category.audience)
       next if category.parent && visible.exclude?(category.parent)
 
       visible << category
-    end
-  end
-
-  def self.threads_counts
-    Rails.cache.fetch(THREADS_COUNTS_CACHE_KEY, expires_in: 1.minute) do
-      Forum::Thread.listed.group(:category).count.to_h { |category, count| [category&.key, count] }.compact
     end
   end
 
@@ -100,7 +92,7 @@ class Forum::Category
 
   def path_slug = parent ? "#{parent.slug}/#{slug}" : slug
 
-  def threads_count = self.class.threads_counts.fetch(key, 0)
+  def threads_count = Forum::Category::RetrieveThreadsCounts.().fetch(key, 0)
 
   def ==(other) = other.is_a?(Forum::Category) && other.key == key
   alias eql? ==

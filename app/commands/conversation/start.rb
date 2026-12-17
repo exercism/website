@@ -22,7 +22,7 @@ class Conversation::Start
   end
 
   memoize
-  def conversation = Conversation.create_or_find_by!(participants_key: Conversation.participants_key_for(people))
+  def conversation = Conversation.create_or_find_by!(participants_key: Conversation::DetermineParticipantsKey.(people))
 
   memoize
   def others = recipients.uniq.reject { |recipient| recipient.id == user.id }

@@ -59,5 +59,5 @@ class Conversation::DiscourseImport::ImportConversation
   end
 
   memoize
-  def conversation = Conversation.create_or_find_by!(participants_key: Conversation.participants_key_for(user_ids))
+  def conversation = Conversation.create_or_find_by!(participants_key: Conversation::DetermineParticipantsKey.(user_ids))
 end

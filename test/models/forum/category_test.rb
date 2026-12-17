@@ -111,7 +111,7 @@ class Forum::CategoryTest < ActiveSupport::TestCase
 
   test "visible_to works out the user's audiences once" do
     user = create :user
-    Forum.expects(:audiences).with(user).once.returns(%i[everyone moderators])
+    Forum::DetermineAudiences.expects(:call).with(user).once.returns(%i[everyone moderators])
 
     visible = Forum::Category.visible_to(user).map(&:key)
 

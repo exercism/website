@@ -5,10 +5,6 @@ module Flows
   class UserRegistrationTest < ApplicationSystemTestCase
     include CapybaraHelpers
 
-    setup do
-      @__skip_stubbing_rest_client__ = true
-    end
-
     test "user registers successfully" do
       # Always pass the captcha verification
       Exercism.secrets.turnstile_site_key = "1x00000000000000000000AA"

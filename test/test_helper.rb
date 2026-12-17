@@ -230,8 +230,6 @@ class ActiveSupport::TestCase
     # We do it like this (rather than stub/unstub) so that we
     # can have this method globally without disabling mocha's
     # protections against unstubbing unecessary methods.
-    return if @__skip_stubbing_rest_client__
-
     RestClient.define_method(:post) {}
     Bullet.start_request
   end

@@ -21,7 +21,6 @@ import {
 import { LoggedOutError } from '@/utils/forum/errors'
 import { reportError } from '@/utils/forum/report-error'
 import { threadPath } from '@/utils/forum/urls'
-import { userOrDeleted } from '@/utils/forum/users'
 import { pageLocale } from '@/utils/page-locale'
 
 /*
@@ -76,13 +75,11 @@ export function draftKeyFor(target: ComposerTarget): DraftKey | null {
   }
 }
 
-// Who a reply is to: the author of the post it answers, or of the thread.
-// Undefined if their account was deleted.
+// The author of the post a reply answers. A reply to the thread names no one.
 export function replyHandle({
-  thread,
   replyTo,
 }: Extract<ComposerTarget, { kind: 'reply' }>): string | undefined {
-  return replyTo?.handle ?? thread.author?.handle
+  return replyTo?.handle
 }
 
 export function headingFor(target: ComposerTarget): string {
@@ -92,12 +89,13 @@ export function headingFor(target: ComposerTarget): string {
         'components/forum/composer/composer-target.ts:heading.newThread'
       )
     case 'reply':
-      return i18n.t(
-        'components/forum/composer/composer-target.ts:heading.reply',
-        {
-          handle: replyHandle(target) ?? userOrDeleted(null).handle,
-        }
-      )
+      return target.replyTo
+        ? i18n.t('components/forum/composer/composer-target.ts:heading.reply', {
+            handle: target.replyTo.handle,
+          })
+        : i18n.t(
+            'components/forum/composer/composer-target.ts:heading.replyToThread'
+          )
     case 'edit':
       return i18n.t(
         'components/forum/composer/composer-target.ts:heading.edit',
@@ -211,9 +209,9 @@ export function validate(
     }
   }
   // A reply that is only the @mention it started with says nothing.
+  const handle = target.kind === 'reply' ? replyHandle(target) : undefined
   const isOnlyMention =
-    target.kind === 'reply' &&
-    contentMarkdown.trim() === `@${replyHandle(target)}`
+    handle !== undefined && contentMarkdown.trim() === `@${handle}`
   if (contentMarkdown.trim() === '' || isOnlyMention) {
     return {
       message:

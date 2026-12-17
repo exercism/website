@@ -62,6 +62,7 @@ class Exercise::Representation::CreateOrUpdate
 
   def add_draft_feedback!
     representation.update!(
+      draft_feedback_author: old_representation.feedback_author,
       draft_feedback_markdown: old_representation.feedback_markdown,
       draft_feedback_type: old_representation.feedback_type
     )

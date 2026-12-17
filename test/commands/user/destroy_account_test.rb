@@ -78,7 +78,7 @@ class User::DestroyAccountTest < ActiveSupport::TestCase
   test "moves the content the user wrote to the ghost user" do
     ghost = create :user, :ghost
     user = create :user
-    representation = create :exercise_representation, feedback_author: user, feedback_editor: user
+    representation = create :exercise_representation, feedback_author: user, feedback_editor: user, draft_feedback_author: user
     video = create :community_video, submitted_by: user, author: user
     blog_post = create :blog_post, author: user
     story = create :community_story, interviewer: user, interviewee: user
@@ -90,6 +90,7 @@ class User::DestroyAccountTest < ActiveSupport::TestCase
     refute User.exists?(user.id)
     assert_equal ghost.id, representation.reload.feedback_author_id
     assert_equal ghost.id, representation.feedback_editor_id
+    assert_equal ghost.id, representation.draft_feedback_author_id
     assert_equal ghost.id, video.reload.submitted_by_id
     assert_nil video.author_id
     assert_equal ghost.id, blog_post.reload.author_id
@@ -135,6 +136,7 @@ class User::DestroyAccountTest < ActiveSupport::TestCase
       exercise_article_contributorships.user_id
       exercise_authorships.user_id
       exercise_contributorships.user_id
+      exercise_representations.draft_feedback_author_id
       exercise_representations.feedback_author_id
       exercise_representations.feedback_editor_id
       forum_category_watches.user_id

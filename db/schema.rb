@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.2].define(version: 2026_12_15_191516) do
+ActiveRecord::Schema[7.2].define(version: 2026_12_15_222410) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "citext"
   enable_extension "plpgsql"
@@ -1077,6 +1077,7 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_15_191516) do
     t.datetime "resolved_at"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.text "replaced_text"
     t.index ["reporter_id", "source", "created_at"], name: "index_moderation_items_on_reporter_source_created"
     t.index ["reporter_id"], name: "index_moderation_items_on_reporter_id"
     t.index ["resolved_by_id"], name: "index_moderation_items_on_resolved_by_id"

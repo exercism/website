@@ -1,5 +1,6 @@
 class ModerationAction < ApplicationRecord
-  ACTIONS = %w[none purgatory approved disabled content_flagged content_approved content_rejected dismissed].freeze
+  ACTIONS = %w[none purgatory approved disabled content_flagged content_approved content_rejected dismissed edit_approved
+               edit_rejected].freeze
 
   belongs_to :actor, class_name: "User"
   belongs_to :user

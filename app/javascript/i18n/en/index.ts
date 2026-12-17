@@ -109,6 +109,7 @@ import componentsForumSearchSearchModalTsx from './components-forum-search-Searc
 import componentsForumSearchSearchModalResultsTsx from './components-forum-search-SearchModalResults.tsx'
 import componentsForumSearchSearchViewTsx from './components-forum-search-SearchView.tsx'
 import componentsForumThreadDeleteThreadButtonTsx from './components-forum-thread-DeleteThreadButton.tsx'
+import componentsForumThreadEditTitleButtonTsx from './components-forum-thread-EditTitleButton.tsx'
 import componentsForumThreadExerciseLinkTsx from './components-forum-thread-ExerciseLink.tsx'
 import componentsForumThreadModeratorControlsTsx from './components-forum-thread-ModeratorControls.tsx'
 import componentsForumThreadMovePostsBarTsx from './components-forum-thread-MovePostsBar.tsx'
@@ -494,6 +495,8 @@ export default {
   'components/forum/search/SearchView.tsx': componentsForumSearchSearchViewTsx,
   'components/forum/thread/DeleteThreadButton.tsx':
     componentsForumThreadDeleteThreadButtonTsx,
+  'components/forum/thread/EditTitleButton.tsx':
+    componentsForumThreadEditTitleButtonTsx,
   'components/forum/thread/ExerciseLink.tsx':
     componentsForumThreadExerciseLinkTsx,
   'components/forum/thread/ModeratorControls.tsx':

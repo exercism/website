@@ -50,6 +50,20 @@ const search = () =>
     name: 'Search disabled users by handle or name',
   })
 
+test('a user without a public profile is bold text, with no link', () => {
+  renderPage({
+    users: {
+      results: [{ ...user, links: { ...user.links, profile: null } }],
+      meta: { currentPage: 1, totalCount: 1, totalPages: 1 },
+    },
+  })
+
+  expect(screen.getByText('spam-king').tagName).toBe('STRONG')
+  expect(
+    screen.queryByRole('link', { name: 'spam-king' })
+  ).not.toBeInTheDocument()
+})
+
 test('a search goes to the first page and keeps the sort', async () => {
   renderPage()
 

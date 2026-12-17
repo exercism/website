@@ -33,6 +33,10 @@ class ModerationItem < ApplicationRecord
 
   def user_item? = subject_type == "User"
 
+  # An item about an edit, such as a forum thread's new title, keeps the text it
+  # replaced. Moderators decide on the edit, and nothing else changes.
+  def replacement? = !replaced_text.nil?
+
   def close!(state:, actor:, resolution: nil)
     update!(state:, resolution:, resolved_by: actor, resolved_at: Time.current)
   end

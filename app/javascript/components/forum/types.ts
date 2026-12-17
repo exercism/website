@@ -259,6 +259,8 @@ export interface ThreadViewerState {
   // Moderators can delete any thread, and authors can while every reply is
   // their own. The page offers it on a deleted opening post.
   canDeleteThread: boolean
+  // Whoever can edit the opening post: its author and moderators.
+  canEditTitle: boolean
   canMarkResolution: boolean
   // False in a locked thread, except for a moderator.
   canReply: boolean

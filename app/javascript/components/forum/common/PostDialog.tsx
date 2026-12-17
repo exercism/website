@@ -30,6 +30,8 @@ interface PostDialogProps {
   // The small line above the title, such as the handle of a user, for a
   // dialog that isn't about a post.
   eyebrow?: string
+  // Runs once the dialog is open, such as to move the focus from Cancel to a field.
+  onAfterOpen?: () => void
 }
 
 // The site's confirmation dialog, in the forum's style: about one post, for
@@ -51,6 +53,7 @@ export function PostDialog({
   onClose,
   showPost = true,
   eyebrow,
+  onAfterOpen,
 }: PostDialogProps) {
   const { t } = useAppTranslation('components/forum/common/PostDialog.tsx')
   const shown =
@@ -60,6 +63,7 @@ export function PostDialog({
     <Modal
       open={open}
       onClose={onClose}
+      onAfterOpen={onAfterOpen}
       className={styles.overlay}
       ReactModalClassName={`${styles.modal} ${theme.theme}`}
       aria={{

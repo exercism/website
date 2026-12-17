@@ -1,34 +1,19 @@
 import React, { type ReactNode } from 'react'
 import { Link, usePage } from '@inertiajs/react'
-import { Toaster } from 'react-hot-toast'
 import { NewThreadModal } from '../composer/NewThreadModal'
 import { ReplyDock } from '../composer/ReplyDock'
 import { useForumCrumbs } from '@/hooks/forum/use-forum-crumbs'
 import { useForumShortcuts } from '@/hooks/forum/use-forum-shortcuts'
 import { GoHint } from './GoHint'
-import { useToastOffset } from '@/hooks/forum/use-toast-offset'
 import { forumPath } from '@/utils/forum/urls'
 import { useAppTranslation } from '@/i18n/useAppTranslation'
 import { MessagesIcon } from '../icons'
 import { Breadcrumbs } from './Breadcrumbs'
 import { ForumActions } from './ForumActions'
 import { ShortcutsModal } from './ShortcutsModal'
+import { ForumToaster } from './ForumToaster'
 import styles from './ForumLayout.module.css'
 import theme from './ForumTheme.module.css'
-
-// The icons are in the same green and red as the rest of the forum.
-const TOAST_OPTIONS = {
-  duration: 3000,
-  className: styles.toast,
-  success: {
-    className: `${styles.toast} ${styles.toastSuccess}`,
-    iconTheme: { primary: 'var(--successColor)', secondary: '#fff' },
-  },
-  error: {
-    className: `${styles.toast} ${styles.toastError}`,
-    iconTheme: { primary: 'var(--forum-red)', secondary: '#fff' },
-  },
-}
 
 // Every forum page sets `layout = ForumLayout`. Inertia keeps it mounted
 // between those pages, so the reply dock and what is written in it stay open.
@@ -39,7 +24,6 @@ export function ForumLayout({ children }: { children: ReactNode }) {
   const { t } = useAppTranslation('components/forum/layout/ForumLayout.tsx')
   const crumbs = useForumCrumbs()
   const shortcuts = useForumShortcuts()
-  const toastOffset = useToastOffset()
   const { component } = usePage()
   // The thread list's cards show where you are. The new-thread page is only
   // there for a moment, before its modal opens over the list.
@@ -69,12 +53,7 @@ export function ForumLayout({ children }: { children: ReactNode }) {
       <NewThreadModal />
       <ShortcutsModal {...shortcuts} />
       <GoHint isShown={shortcuts.isGoPending} />
-      {/* Above the site footer when it is in view (useToastOffset). */}
-      <Toaster
-        position="bottom-center"
-        toastOptions={TOAST_OPTIONS}
-        containerStyle={{ bottom: toastOffset }}
-      />
+      <ForumToaster />
     </div>
   )
 }

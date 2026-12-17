@@ -15,6 +15,21 @@ class Moderation::SerializePostsToCheckTest < ActiveSupport::TestCase
     assert_equal for_one, num_queries.()
   end
 
+  test "a thread's new title has its own card, with the title it replaced" do
+    create :user, :system
+    author = create :user, roles: []
+    thread = create :forum_thread, user: author, title: "A new title"
+    opening = create :forum_post, thread:, user: author
+    Moderation::CreateReviewItem.(opening, author, report_cause, record: opening)
+    Moderation::CreateReviewItem.(thread, author, jev_flagged, text: "A new title", record: opening, replaced_text: "An old title")
+    items = Moderation::RetrieveOpenItems.(:content, moderator: create(:user, :admin)).to_a
+
+    title_card = Moderation::SerializePostsToCheck.(items).find { |card| card[:reject_consequence] == :title_restored }
+
+    assert_equal ["Forum thread title", "A new title", "An old title"],
+      title_card.values_at(:label, :content, :replaced_text)
+  end
+
   private
   def report_one_of_each!
     thread = create :forum_thread

@@ -4,7 +4,8 @@ export type Reporter = {
   handle: string
   numReports: number | null
   numDismissedReports: number | null
-  links: { profile: string }
+  // Null when they have no public profile, so the handle shows as bold text.
+  links: { profile: string | null }
 }
 
 // One reason a moderator needs to look at a user or a post.
@@ -39,7 +40,15 @@ export type PostToCheck = {
     | 'deleted'
     | 'opening_post_cleared'
     | 'thread_deleted'
-  author: { handle: string; avatarUrl: string; links: { profile: string } }
+    | 'title_restored'
+  // What rejecting an edit puts back, such as a thread's old title.
+  replacedText: string | null
+  author: {
+    handle: string
+    avatarUrl: string
+    // Null when they have no public profile, so the handle shows as bold text.
+    links: { profile: string | null }
+  }
   reasons: ReviewItem[]
   links: {
     context: string | null
@@ -82,7 +91,8 @@ export type UserToCheck = {
   recentContent: RecentContent[]
   // Only a flagged user's card has a dismiss link.
   links: {
-    profile: string
+    // Null when they have no public profile, so the handle shows as bold text.
+    profile: string | null
     approve: string
     disable: string
     dismiss: string | null
@@ -93,7 +103,8 @@ export type DisabledUser = {
   handle: string
   name: string
   latestActionAt: string | null
-  links: { profile: string; enable: string }
+  // Null when they have no public profile, so the handle shows as bold text.
+  links: { profile: string | null; enable: string }
 }
 
 export type BlockedDomain = {

@@ -91,3 +91,18 @@ test('a system item shows its reason', () => {
   expect(screen.getByText('System')).toBeInTheDocument()
   expect(screen.getByText('Joined recently')).toBeInTheDocument()
 })
+
+test('a reporter without a public profile is bold text, with no link', () => {
+  render(
+    <Reason
+      item={buildItem({
+        source: 'report',
+        reason: 'An advert',
+        reporter: { ...buildReporter(null, null), links: { profile: null } },
+      })}
+    />
+  )
+
+  expect(screen.getByText('bob').tagName).toBe('STRONG')
+  expect(screen.queryByRole('link', { name: 'bob' })).not.toBeInTheDocument()
+})

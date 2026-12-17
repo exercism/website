@@ -317,6 +317,14 @@ export function updateThreadKeys(
   return write('PATCH', `/threads/${threadId}`, change)
 }
 
+// The thread's author and moderators rename a thread with this.
+export function updateThreadTitle(
+  threadId: number,
+  title: string
+): Promise<{ thread: ForumThread }> {
+  return write('PATCH', `/threads/${threadId}/title`, { title })
+}
+
 // Both return whether the user is now watching the thread.
 // Whether the user is now watching the thread, and how many people are.
 export interface WatchResult {

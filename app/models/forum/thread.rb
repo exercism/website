@@ -192,6 +192,26 @@ class Forum::Thread < ApplicationRecord
   def accepts_edits_from?(user) = !locked? || Forum.moderator?(user)
   def accepts_replies_from?(user) = accepts_edits_from?(user)
 
+  # Moderators can always rename a thread. Its author can while it is unlocked
+  # and its opening post is neither flagged nor deleted.
+  def title_editable_by?(user)
+    return false if user.nil?
+    return true if Forum.moderator?(user)
+
+    user.id == user_id && !locked? && first_post.present? && !first_post.deleted? && !first_post.moderation_flagged?
+  end
+
+  # Jev checks a new title from the thread's author (Moderation::CheckReplacement).
+  # If it flags the title, moderators decide on it as they do on a post, and
+  # rejecting it puts the old title back.
+  def moderation_type = :forum_thread_title
+  def moderation_text = title
+  def moderation_label = I18n.t("moderation.labels.forum_thread_title")
+  def moderation_context = I18n.t("moderation.contexts.forum_thread_title", title: title_text)
+  def moderation_url = Exercism::Routes.forum_thread_url(slug, self)
+  def moderation_reject_consequence = :title_restored
+  def moderation_restore_text!(text) = Forum::Thread::UpdateTitle.(self, text)
+
   # Moderators can delete any thread. Authors can delete their thread, with
   # their own replies, until someone else replies. After that, deleting the
   # opening post leaves the replies in place.

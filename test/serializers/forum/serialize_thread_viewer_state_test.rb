@@ -17,6 +17,7 @@ class Forum::SerializeThreadViewerStateTest < ActiveSupport::TestCase
       # Someone else has replied, so deleting the opening post keeps the thread.
       deleting_opening_post_deletes_thread: false,
       can_delete_thread: false,
+      can_edit_title: true,
       can_mark_resolution: true,
       can_reply: true,
       is_watching: false,
@@ -46,7 +47,17 @@ class Forum::SerializeThreadViewerStateTest < ActiveSupport::TestCase
     actual = Forum::SerializeThreadViewerState.(thread, [post], moderator)
 
     assert_equal [post.id], actual[:editable_post_ids]
+    assert actual[:can_edit_title]
     assert actual[:can_reply]
+  end
+
+  test "only a moderator can rename a locked thread" do
+    author = create :user
+    thread = create :forum_thread, user: author, locked_at: Time.current
+    post = create(:forum_post, thread:, user: author)
+
+    refute Forum::SerializeThreadViewerState.(thread, [post], author)[:can_edit_title]
+    assert Forum::SerializeThreadViewerState.(thread, [post], create(:user, roles: [:moderator]))[:can_edit_title]
   end
 
   test "nobody else can reply in a locked thread" do

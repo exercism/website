@@ -22,7 +22,14 @@ export function PostCard({ post }: { post: PostToCheck }): JSX.Element {
     deleted: t('rejectConsequence.deleted'),
     opening_post_cleared: t('rejectConsequence.openingPostCleared'),
     thread_deleted: t('rejectConsequence.threadDeleted'),
+    title_restored: t('rejectConsequence.titleRestored', {
+      title: post.replacedText,
+    }),
   }[post.rejectConsequence]
+  // A thread's new title is an edit, so the buttons name the title.
+  const isTitle = post.rejectConsequence === 'title_restored'
+  const approveLabel = isTitle ? t('approveTitle') : t('approve')
+  const rejectLabel = isTitle ? t('rejectEditedTitle') : t('reject')
   const [confirmingReject, setConfirmingReject] = useState(false)
   const [confirmingDisable, setConfirmingDisable] = useState(false)
   const { author } = post
@@ -32,9 +39,13 @@ export function PostCard({ post }: { post: PostToCheck }): JSX.Element {
       <header>
         <UserAvatar handle={author.handle} />
         <div className="who">
-          <a href={author.links.profile} className="handle">
-            {author.handle}
-          </a>
+          {author.links.profile ? (
+            <a href={author.links.profile} className="handle">
+              {author.handle}
+            </a>
+          ) : (
+            <strong className="handle">{author.handle}</strong>
+          )}
           {/* .meta is a flex row, so the sentence goes in one span to keep
               the row's gaps out of it. */}
           <span className="meta">
@@ -55,10 +66,24 @@ export function PostCard({ post }: { post: PostToCheck }): JSX.Element {
         <ContextLink url={post.links.context} />
       </header>
 
-      <div className="what">
-        <span className="context">{post.context}</span>
-      </div>
-      <div className="content">{post.content}</div>
+      {/* A renamed thread's titles say what it is, below. */}
+      {isTitle && post.replacedText ? null : (
+        <div className="what">
+          <span className="context">{post.context}</span>
+        </div>
+      )}
+      {/* A renamed thread shows its old title, which rejecting brings back,
+          above the new one. */}
+      {isTitle && post.replacedText ? (
+        <div className="titles">
+          <p className="label">{t('oldTitle')}</p>
+          <div className="content replaced">{post.replacedText}</div>
+          <p className="label">{t('newTitle')}</p>
+          <div className="content">{post.content}</div>
+        </div>
+      ) : (
+        <div className="content">{post.content}</div>
+      )}
 
       <h3>{t('whyItWasFlagged')}</h3>
 
@@ -70,14 +95,14 @@ export function PostCard({ post }: { post: PostToCheck }): JSX.Element {
 
       <footer>
         <ActionButton
-          label={t('approve')}
+          label={approveLabel}
           icon={<CheckIcon />}
           tone="approve"
           disabled={isRunning}
           onClick={() => run(post.links.approve)}
         />
         <ActionButton
-          label={t('reject')}
+          label={rejectLabel}
           icon={<TrashIcon />}
           tone="danger"
           disabled={isRunning}
@@ -94,7 +119,7 @@ export function PostCard({ post }: { post: PostToCheck }): JSX.Element {
         open={confirmingReject}
         icon={<TrashLinesIcon />}
         tone="red"
-        title={t('rejectTitle')}
+        title={isTitle ? t('rejectEditedTitleQuestion') : t('rejectTitle')}
         description={rejectConsequence}
         cancelLabel={t('cancel')}
         onClose={() => setConfirmingReject(false)}
@@ -107,7 +132,7 @@ export function PostCard({ post }: { post: PostToCheck }): JSX.Element {
               run(post.links.reject)
             }}
           >
-            {t('reject')}
+            {rejectLabel}
           </button>
         }
       />

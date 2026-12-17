@@ -1,0 +1,45 @@
+.edit {
+    display: inline-block;
+    height: 28px;
+}
+
+/* Repeated to win over the site's styles for inputs in a modal. */
+.input.input.input {
+    width: 100%;
+    height: 40px;
+    margin-top: 16px;
+    padding: 0 12px;
+    border: 1px solid var(--borderColor7);
+    border-radius: 10px;
+    box-shadow: none;
+    color: var(--textColor1);
+    /* Safari on a phone zooms in on a field with smaller text than this. */
+    font-size: 16px;
+
+    @media (min-width: 720px) {
+        font-size: 15px;
+    }
+
+    &:focus {
+        border-color: var(--colorPurpleToBrightPurple);
+        box-shadow: 0 0 0 3px var(--c-prominent-link-bg);
+        outline: none;
+    }
+
+    /* Too short to save: red, focused or not. */
+    &[aria-invalid="true"] {
+        border-color: var(--forum-red);
+
+        &:focus {
+            box-shadow: 0 0 0 3px
+                color-mix(in srgb, var(--forum-red) 15%, transparent);
+        }
+    }
+}
+
+.error {
+    margin-top: 8px;
+    font-size: 14px;
+    line-height: 1.5;
+    color: var(--forum-red);
+}

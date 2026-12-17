@@ -34,6 +34,7 @@ class Moderation::ReviewUsersControllerTest < ActionDispatch::IntegrationTest
   test "lists users in purgatory with their history and links" do
     sign_in!(create(:user, roles: [:moderator]))
     purgatory = create :user, handle: "purgatory-one", moderation_status: :purgatory
+    create :user_profile, user: purgatory
     create :user, handle: "approved-one", moderation_status: :approved
     ModerationAction.create!(actor: create(:user, :system), user: purgatory, action: "purgatory", reason: "Casino links")
 
@@ -54,6 +55,21 @@ class Moderation::ReviewUsersControllerTest < ActionDispatch::IntegrationTest
       },
       user[:links].deep_symbolize_keys
     )
+  end
+
+  test "has no profile link for a flagged user or a user in purgatory without a public profile" do
+    create :user, :system
+    sign_in!(create(:user, roles: [:moderator]))
+    purgatory = create :user, handle: "in-purgatory", roles: []
+    Moderation::FlagUser.(purgatory, jev_flagged(:inappropriate), text: "Play now")
+    flagged = maturing_user
+    Moderation::CreateReviewItem.(flagged, flagged, jev_flagged, text: "First reply")
+
+    get moderation_review_users_path
+
+    users = inertia.props[:users]
+    assert_nil users[:inPurgatory].sole.dig(:links, :profile)
+    assert_nil users[:flagged].sole.dig(:links, :profile)
   end
 
   test "lists flagged users with the item to dismiss, and leaves out items about posts" do

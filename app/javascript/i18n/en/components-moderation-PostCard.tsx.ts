@@ -6,6 +6,11 @@ export default {
   approve: 'Approve post',
   reject: 'Reject post',
   rejectTitle: 'Reject this post?',
+  approveTitle: 'Approve title',
+  rejectEditedTitle: 'Reject title',
+  rejectEditedTitleQuestion: 'Reject this title?',
+  oldTitle: 'Old title',
+  newTitle: 'New title',
   cancel: 'Cancel',
   disable: {
     label: 'Disable user',
@@ -20,5 +25,6 @@ export default {
       "This is the opening post. The replies will stay, and it will say “This post has been deleted”. This can't be undone.",
     threadDeleted:
       "Nobody else has replied to this opening post, so the whole thread will be deleted. This can't be undone.",
+    titleRestored: 'The thread will go back to its old title, “{{title}}”.',
   },
 }

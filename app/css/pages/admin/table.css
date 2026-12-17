@@ -412,6 +412,23 @@ table.c-admin-blocked-domains {
         @apply mx-24 mb-16;
     }
 
+    /* A renamed thread's old and new titles, each with a small label. The
+       old one is in a dashed box. */
+    & > .titles {
+        @apply mx-24 mt-12 mb-16;
+
+        & .label {
+            @apply text-14 font-semibold text-textColor6 mb-6;
+        }
+        & .content + .label {
+            @apply mt-12;
+        }
+        & .content.replaced {
+            @apply bg-transparent;
+            @apply border-1 border-dashed border-borderColor6;
+        }
+    }
+
     /* Why it's here: one line per report or Jev verdict. */
     & ul.reasons {
         @apply flex flex-col gap-8 mb-12;

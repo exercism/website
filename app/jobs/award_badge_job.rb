@@ -1,6 +1,5 @@
 class AwardBadgeJob < ApplicationJob
   queue_as :reputation
-  self.enqueue_after_transaction_commit = true
 
   discard_on BadgeCriteriaNotFulfilledError
 

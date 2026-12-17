@@ -134,11 +134,17 @@ export async function approveUser(handle: string): Promise<void> {
 
 // Disables the user through the moderation pages' API. That hides everything
 // they wrote, and they can't sign in.
-export async function disableUser(handle: string): Promise<void> {
+// Disabling a user from one of their posts rejects that post too.
+export async function disableUser(
+  handle: string,
+  postId?: number
+): Promise<void> {
   await write(
     'POST',
     `/users/${encodeURIComponent(handle)}/disable`,
-    {},
+    postId === undefined
+      ? {}
+      : { contentType: 'Forum::Post', contentId: postId },
     '/api/v2/moderation'
   )
 }

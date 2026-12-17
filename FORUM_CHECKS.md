@@ -501,8 +501,9 @@ Deleting removes a post or thread for good, for everyone, moderators included, a
     A dialog names `check-author-to-disable`.
     Cancel, and nothing changes.
     Confirm: they are listed as disabled on `/moderation/users`.
+    Reply 2 has gone from the thread, because disabling a user from a post rejects the post.
     With `bin/forum-check-state <you> member`, the reply doesn't show at all.
-    Back as `moderator`, enable them again on `/moderation/users`, and the reply is back with its buttons.
+    Back as `moderator`, enable them again on `/moderation/users`, and the reply stays gone.
     Reseed afterwards.
 
 46. **Flagged opening post.**

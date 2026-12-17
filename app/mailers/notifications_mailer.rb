@@ -176,7 +176,7 @@ class NotificationsMailer < ApplicationMailer
     @iteration = notification.iteration
     @exercise = @iteration.exercise
     @track = @iteration.track
-    @emphasis = notification.emphasis
+    @body_key = notification.essential_feedback? ? '.essential_body_markdown' : '.body_markdown'
     setup_advert!
 
     @unsubscribe_key = :email_on_automated_feedback_added_notification

@@ -100,6 +100,22 @@ class NotificationsMailerTest < ActionMailer::TestCase
     assert_email(email, user.email, subject, "automated_feedback_added")
   end
 
+  test "automated_feedback_added with essential feedback" do
+    user = create :user, handle: "handle-6b48cf20"
+    track = create :track, title: "Ruby"
+    exercise = create(:concept_exercise, title: "Lasagna", track:)
+    solution = create(:concept_solution, exercise:, user:)
+    iteration = create :iteration, solution:, idx: 1
+    representation = create(:exercise_representation, :with_feedback, feedback_type: :essential, exercise:)
+
+    notification = create :automated_feedback_added_notification,
+      status: :unread, user:, params: { representation:, iteration: }
+
+    email = NotificationsMailer.with(notification:).automated_feedback_added
+    subject = "There's new feedback on your solution to Ruby/Lasagna"
+    assert_email(email, user.email, subject, "automated_feedback_added_essential")
+  end
+
   test "adds one-click unsubscribe headers for the email's preference" do
     user = create :user
     acquired_badge = create(:user_acquired_badge, user:)

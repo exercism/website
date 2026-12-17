@@ -249,7 +249,18 @@ en:
 
         New feedback has been added to iteration (#%{iteration_idx}) of your
         solution to %{exercise_title} on the %{track_title} track. We
-        %{emphasis}recommend taking a look and seeing how you can improve your
+        recommend taking a look and seeing how you can improve your
+        solution!
+
+
+        Go to the iteration: %{iteration_url}
+      essential_body_markdown: >
+        Hi %{user_handle},
+
+
+        New feedback has been added to iteration (#%{iteration_idx}) of your
+        solution to %{exercise_title} on the %{track_title} track. We
+        strongly recommend taking a look and seeing how you can improve your
         solution!
 
 

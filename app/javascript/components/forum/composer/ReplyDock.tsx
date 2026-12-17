@@ -134,6 +134,11 @@ export function ReplyDock() {
         open={pendingDiscard !== null}
         icon={<TrashLinesIcon />}
         tone="red"
+        eyebrow={
+          target?.edit
+            ? t('discardEdit.eyebrow', { number: target.edit.number })
+            : undefined
+        }
         title={t('discardEdit.title')}
         description={t('discardEdit.description')}
         onClose={() => useReplyDock.setState({ pendingDiscard: null })}

@@ -5,7 +5,9 @@ export default {
   resize: 'Resize the composer',
   loadingDraft: 'Loading draft',
   discardEdit: {
-    title: 'Discard your changes to this post?',
+    // As the forum's other dialogs about a post name it.
+    eyebrow: 'Post {{number}} in this thread',
+    title: 'Discard your changes?',
     description: 'Your changes to this post will be lost.',
     button: 'Discard changes',
   },

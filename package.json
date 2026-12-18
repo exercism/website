@@ -82,7 +82,7 @@
     "@exercism/codemirror-lang-shell": "^1.0.1",
     "@exercism/codemirror-lang-sml": "^1.0.2",
     "@exercism/codemirror-lang-swift": "^1.0.2",
-    "@exercism/codemirror-lang-tcl": "^1.0.1",
+    "@exercism/codemirror-lang-tcl": "^1.0.2",
     "@exercism/codemirror-lang-uiua": "^1.0.1",
     "@exercism/codemirror-lang-unison": "^1.0.2",
     "@exercism/codemirror-lang-vbnet": "^1.0.2",

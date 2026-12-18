@@ -1,8 +1,3 @@
-# Reputation earned in a thread stays when the thread is deleted, but the
-# tokens' cached copies link to it, so they are built again without the link.
-# Every token for the thread is found by its uniqueness key, whoever earned it,
-# even someone whose posts went before the thread did. That scans the tokens,
-# so this runs in a job, and makes one pass that also returns the earners.
 class Forum::Thread::ForgetReputationLinks
   include Mandate
 
@@ -15,6 +10,8 @@ class Forum::Thread::ForgetReputationLinks
   end
 
   private
+  # The uniqueness key finds every earner, even those whose posts are gone.
+  # Matching on it scans the tokens, so this runs in a job.
   def user_ids
     sql = User::ReputationToken.sanitize_sql_array([<<~SQL.squish, User::ReputationTokens::ForumHelpToken.name, key_pattern])
       UPDATE user_reputation_tokens SET rendering_data_cache = '{}'

@@ -1,7 +1,3 @@
-# Some of a conversation's messages, oldest first. With before, it gives the
-# messages just before that id, for a reader scrolling up. With after, it
-# gives the messages just after it, for a page catching up. Without either,
-# it gives the latest.
 class Conversation::RetrieveMessages
   include Mandate
 

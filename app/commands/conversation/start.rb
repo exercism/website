@@ -1,6 +1,3 @@
-# Starts a conversation with its first message. If these people already have
-# a conversation, the message goes into that one, because there is one
-# conversation for each set of people.
 class Conversation::Start
   include Mandate
 
@@ -18,7 +15,6 @@ class Conversation::Start
   end
 
   private
-  # A conversation that already existed has its people already.
   def add_participants!
     return unless conversation.previously_new_record?
 

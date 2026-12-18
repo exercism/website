@@ -1,6 +1,3 @@
-# The user's conversations with a message after `since`, oldest message first,
-# so the caller can keep the last one's last_message_at as its next `since`.
-# Without `since`, it starts with the user's oldest conversation.
 class Conversation::RetrieveUpdatedForUser
   include Mandate
 

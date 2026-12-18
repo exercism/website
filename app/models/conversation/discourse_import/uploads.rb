@@ -1,11 +1,3 @@
-# Gives the URL of our copy of a Discourse upload, found by its SHA1 digest,
-# and copies the file into our uploaded images the first time it is asked
-# for. Each message that shows the image records a reference to it (see
-# UsesUploadedImages), so the image stays while any message shows it.
-# Discourse's files are read from a copy of its uploads folder (the folder
-# that holds `default`). If an upload can't come across (see
-# Conversation::DiscourseImport::ImportUpload), it has no URL, the message
-# keeps its name as text, and `left_out` counts it under the reason.
 class Conversation::DiscourseImport::Uploads
   attr_reader :imported_count, :left_out
 
@@ -17,8 +9,7 @@ class Conversation::DiscourseImport::Uploads
     @left_out = Hash.new(0)
   end
 
-  # The author of the message being imported now, who owns any image it
-  # copies first.
+  # Set to the author of each message before it is converted, because they own any image it copies first.
   attr_accessor :user_id
 
   def url_for(digest)

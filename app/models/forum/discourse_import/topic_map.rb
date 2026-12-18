@@ -1,5 +1,3 @@
-# Reads the topic map (see Forum::DiscourseImport::TOPIC_MAP_PATH) and gives
-# the entry for a Discourse topic id, or nil if the topic isn't in it.
 class Forum::DiscourseImport::TopicMap
   Entry = Struct.new(:category_key, :track_slug, :exercise_slug, keyword_init: true)
 

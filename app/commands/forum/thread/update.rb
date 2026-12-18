@@ -1,8 +1,3 @@
-# Moves a thread to another category, sets which track and exercise (or which
-# language) it is about, and locks or pins it. Moderators use it to sort and look after
-# threads. Only the keys that are given change. Changing the track clears the
-# exercise, unless a new one is given, because an exercise belongs to one
-# track. Closing or pinning a thread that already is leaves its time alone.
 class Forum::Thread::Update
   include Mandate
 

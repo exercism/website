@@ -1,11 +1,3 @@
-# Copies one Discourse image into our uploaded images, owned by the author of
-# the message that first shows it. The image keeps its old address as its
-# origin, so a later run, or another message that shows it, finds it and
-# doesn't copy it again (see Conversation::DiscourseImport::Uploads).
-#
-# If the file can't come across (it isn't one of the image types we take, it
-# is missing, or the checks refuse it), this raises UploadLeftOutError, and
-# its message says why, for the import's report.
 class Conversation::DiscourseImport::ImportUpload
   include Mandate
 
@@ -22,9 +14,7 @@ class Conversation::DiscourseImport::ImportUpload
   rescue ActiveRecord::RecordInvalid => e
     raise left_out("files refused by the checks (#{e.record.errors.full_messages.to_sentence})")
   ensure
-    # A conversation is imported in a transaction, and Active Storage reads
-    # the file when that transaction commits, so the file stays open until
-    # then.
+    # Active Storage reads the file when the transaction commits, so it stays open until then.
     if io
       ActiveRecord::Base.current_transaction.after_commit { io.close }
       ActiveRecord::Base.current_transaction.after_rollback { io.close }
@@ -41,9 +31,6 @@ class Conversation::DiscourseImport::ImportUpload
 
   def filename = row[:original_filename].presence || File.basename(row[:url].to_s)
 
-  # Discourse's url is "/uploads/default/original/1X/<sha1>.png" for a file on
-  # its own disk, and the folder we were given holds "default". A url that
-  # would lead outside that folder gives nil.
   memoize
   def path
     relative = row[:url].to_s.delete_prefix("/uploads/")

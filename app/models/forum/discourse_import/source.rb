@@ -1,21 +1,13 @@
-# Reads a copy of Discourse's Postgres database for the import. Discourse's
-# models on GitHub (discourse/discourse, app/models) document the tables.
-# Every method takes ids in batches and returns hashes with symbol keys, with
-# integers, booleans and UTC times already converted.
 class Forum::DiscourseImport::Source
   def initialize(connection, schema: "public")
     @connection = connection
     @schema = connection.quote_ident(schema)
     @types = PG::BasicTypeMapForResults.new(connection).tap do |map|
-      # Discourse stores UTC times without a time zone. Read them as UTC, not
-      # as the machine's local time.
+      # Discourse stores UTC times without a time zone, so read them as UTC.
       map.add_coder(PG::TextDecoder::TimestampUtc.new(name: "timestamp", oid: TIMESTAMP_OID))
     end
   end
 
-  # Every category, with its path ("parent/child"), the id of the topic that
-  # describes it, which isn't imported, and whether only some people could
-  # read it (read_restricted), on its own or through its parent.
   def categories
     query(<<~SQL)
       SELECT c.id, c.topic_id,
@@ -26,8 +18,6 @@ class Forum::DiscourseImport::Source
     SQL
   end
 
-  # The ids of the next topics to import, in order. Private messages are
-  # included only when asked for. Category descriptions are never included.
   def topic_ids_after(id, limit, private_messages:)
     archetypes = private_messages ? %w[regular private_message] : %w[regular]
     query(<<~SQL, [id, array(archetypes), limit]).map { |row| row[:id] }
@@ -39,9 +29,6 @@ class Forum::DiscourseImport::Source
     SQL
   end
 
-  # The topics, each with the time of the latest change to it, its posts,
-  # their likes or their polls' votes, so that a later run can skip the topics
-  # that haven't changed.
   def topics(ids)
     query(<<~SQL, [array(ids)])
       SELECT t.id, t.title, t.slug, t.user_id, t.category_id, t.archetype, t.visible, t.closed, t.archived,
@@ -69,8 +56,7 @@ class Forum::DiscourseImport::Source
     SQL
   end
 
-  # Every post, of every type, in post number order. The importer picks the
-  # ones it keeps, and reads when a topic was closed from the small actions.
+  # Every post type, because ImportTopic reads when a topic was closed from the small actions.
   def posts(topic_ids)
     query(<<~SQL, [array(topic_ids)])
       SELECT id, topic_id, post_number, user_id, raw, post_type, action_code, reply_to_post_number,
@@ -81,8 +67,6 @@ class Forum::DiscourseImport::Source
     SQL
   end
 
-  # Each edit of a post, oldest first, with whether staff hid it. A
-  # revision's modifications are YAML, such as {"raw" => [before, after]}.
   def revisions(post_ids)
     query(<<~SQL, [array(post_ids)])
       SELECT post_id, number, user_id, modifications, hidden, created_at
@@ -92,9 +76,7 @@ class Forum::DiscourseImport::Source
     SQL
   end
 
-  # Whether everyone could see posts' edit history, from Discourse's
-  # edit_history_visible_to_public setting. A setting left at its default
-  # (true) has no row.
+  # A setting left at its default (true) has no row.
   def edit_history_public?
     row = query(<<~SQL, ["edit_history_visible_to_public"]).first
       SELECT value FROM #{table(:site_settings)} WHERE name = $1
@@ -111,10 +93,6 @@ class Forum::DiscourseImport::Source
     SQL
   end
 
-  # The polls in these posts, from Discourse's poll plugin, as
-  # { post id => [{ name:, results:, voters:, options: [{ html:, votes: }] }] }.
-  # Votes include the ones a poll was imported with (anonymous_votes), and
-  # voters counts each person once.
   def polls(post_ids)
     polls = query(<<~SQL, [array(post_ids)])
       SELECT pl.id, pl.post_id, pl.name, pl.results,
@@ -141,18 +119,12 @@ class Forum::DiscourseImport::Source
     end
   end
 
-  # The accepted answer of each topic, from the discourse-solved plugin, as
-  # { topic id => { post_id:, updated_at: } }. The plugin has kept its
-  # answers in three places over the years, so this reads whichever this
-  # copy of the database has, newest first.
+  # The discourse-solved plugin has kept its answers in three places over the years.
   def answers(topic_ids)
     rows = query(answers_sql, [array(topic_ids)])
     rows.each_with_object({}) { |row, answers| answers[row[:topic_id]] = row.slice(:post_id, :updated_at) }
   end
 
-  # The next rows of topic_users after this id, in id order: how far each
-  # user has read each topic, and their notification level for it. It reads
-  # only the rows with a reading, a watch or a mute.
   def topic_users_after(id, limit)
     query(<<~SQL, [id, limit, Forum::DiscourseImport::MUTED_LEVEL, Forum::DiscourseImport::WATCHING_LEVEL])
       SELECT id, user_id, topic_id, last_read_post_number, notification_level, first_visited_at,
@@ -165,8 +137,6 @@ class Forum::DiscourseImport::Source
     SQL
   end
 
-  # The next drafts after this id, in id order, for new topics and replies.
-  # A draft's data is JSON, with the text in "reply".
   def drafts_after(id, limit)
     query(<<~SQL, [id, limit])
       SELECT id, user_id, draft_key, data, created_at, updated_at
@@ -177,8 +147,6 @@ class Forum::DiscourseImport::Source
     SQL
   end
 
-  # The next unread notifications after this id, in id order, of the given
-  # types, about a post in a topic.
   def unread_notifications_after(id, limit, types)
     query(<<~SQL, [id, limit, array(types)])
       SELECT id, notification_type, user_id, topic_id, post_number, created_at
@@ -193,8 +161,6 @@ class Forum::DiscourseImport::Source
   # Older copies of Discourse's database were exported without notifications.
   def notifications? = table_exists?(:notifications)
 
-  # The next rows of category_users after this id, in id order, with a
-  # watch, a "watching first post" or a mute.
   def category_users_after(id, limit)
     levels = [Forum::DiscourseImport::MUTED_LEVEL, Forum::DiscourseImport::WATCHING_LEVEL,
               Forum::DiscourseImport::WATCHING_FIRST_POST_LEVEL]
@@ -207,8 +173,6 @@ class Forum::DiscourseImport::Source
     SQL
   end
 
-  # How many people watch or mute each tag, as rows of name,
-  # notification_level and count.
   def tag_user_counts
     query(<<~SQL)
       SELECT t.name, tu.notification_level, COUNT(*) AS count
@@ -219,24 +183,18 @@ class Forum::DiscourseImport::Source
     SQL
   end
 
-  # Discourse user id => the Exercism user id that Discourse got when the
-  # user signed in with Exercism (the website sent it as the
-  # external_id).
   def exercism_user_ids(user_ids)
     query(<<~SQL, [array(user_ids)]).to_h { |row| [row[:user_id], row[:external_id]] }
       SELECT user_id, external_id FROM #{table(:single_sign_on_records)} WHERE user_id = ANY($1::int[])
     SQL
   end
 
-  # Lowercased Discourse username => Discourse user id, for the usernames that
-  # exist. Discourse usernames are unique whatever their case.
   def user_ids_by_username(usernames)
     query(<<~SQL, [array(usernames.map(&:downcase).uniq)]).to_h { |row| [row[:username_lower], row[:id]] }
       SELECT id, username_lower FROM #{table(:users)} WHERE username_lower = ANY($1::text[])
     SQL
   end
 
-  # The upload with this SHA1.
   def upload(digest)
     query(<<~SQL, [digest]).first
       SELECT id, user_id, sha1, original_filename, extension, url
@@ -246,9 +204,6 @@ class Forum::DiscourseImport::Source
     SQL
   end
 
-  # How many uploads have each extension that isn't one of these, such as
-  # { "pdf" => 2 }. The old forum only allowed images, so this should be
-  # empty, and the report shows it if it isn't.
   def non_image_upload_counts(image_extensions)
     query(<<~SQL, [array(image_extensions)]).to_h { |row| [row[:extension], row[:count]] }
       SELECT LOWER(COALESCE(extension, '')) AS extension, COUNT(*) AS count
@@ -272,7 +227,6 @@ class Forum::DiscourseImport::Source
 
   def array(values) = PG::TextEncoder::Array.new.encode(values)
 
-  # Works out which table holds the answers once, on the first batch.
   def answers_sql = @answers_sql ||= answers_query
 
   def answers_query

@@ -1,23 +1,13 @@
-# Reads a copy of Discourse's Postgres database for the import. Discourse's
-# models on GitHub (discourse/discourse, app/models) document the tables.
-# Every method returns hashes with symbol keys, with integers, arrays and UTC
-# times already converted.
 class Conversation::DiscourseImport::Source
   def initialize(connection, schema: "public")
     @connection = connection
     @schema = connection.quote_ident(schema)
     @types = PG::BasicTypeMapForResults.new(connection).tap do |map|
-      # Discourse stores UTC times without a time zone. Read them as UTC, not
-      # as the machine's local time.
+      # Discourse stores UTC times without a time zone, so read them as UTC.
       map.add_coder(PG::TextDecoder::TimestampUtc.new(name: "timestamp", oid: TIMESTAMP_OID))
     end
   end
 
-  # Every user-to-user private message topic that wasn't deleted, with the
-  # Discourse ids of the people in it (sorted), whether Discourse's tutorial
-  # bot is one of them or wrote in it, and whether it was sent to a group.
-  # Everyone in a group the topic was sent to is in it, as Discourse let the
-  # group's members read it. Discourse keeps only who is in each group now.
   def private_message_topics
     query(<<~SQL, [Conversation::DiscourseImport::DISCOBOT_USERNAME])
       WITH people AS (
@@ -43,7 +33,6 @@ class Conversation::DiscourseImport::Source
     SQL
   end
 
-  # The normal posts in these topics that weren't deleted, oldest first.
   def posts(topic_ids)
     query(<<~SQL, [array(topic_ids), Conversation::DiscourseImport::REGULAR_POST_TYPE])
       SELECT id, topic_id, user_id, raw, created_at, updated_at
@@ -53,24 +42,18 @@ class Conversation::DiscourseImport::Source
     SQL
   end
 
-  # Discourse user id => the Exercism user id that Discourse got when the
-  # user signed in with Exercism (the website sent it as the
-  # external_id).
   def exercism_user_ids(user_ids)
     query(<<~SQL, [array(user_ids)]).to_h { |row| [row[:user_id], row[:external_id]] }
       SELECT user_id, external_id FROM #{table(:single_sign_on_records)} WHERE user_id = ANY($1::int[])
     SQL
   end
 
-  # Lowercased Discourse username => Discourse user id, for the usernames that
-  # exist.
   def user_ids_by_username(usernames)
     query(<<~SQL, [array(usernames.map(&:downcase).uniq)]).to_h { |row| [row[:username_lower], row[:id]] }
       SELECT id, username_lower FROM #{table(:users)} WHERE username_lower = ANY($1::text[])
     SQL
   end
 
-  # The upload with this SHA1.
   def upload(digest)
     query(<<~SQL, [digest]).first
       SELECT id, sha1, original_filename, extension, url

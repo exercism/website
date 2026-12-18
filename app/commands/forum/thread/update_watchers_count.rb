@@ -1,7 +1,4 @@
-# Works out again how many people are watching each of the threads, leaving out
-# those who muted them. Every change to a thread's watches calls this, so that
-# the thread page can show the count without counting the watches. Writes that
-# skip Forum::ThreadWatch's callbacks (delete_all, raw SQL) call it themselves.
+# Writes that skip Forum::ThreadWatch's callbacks must call this themselves.
 class Forum::Thread::UpdateWatchersCount
   include Mandate
 

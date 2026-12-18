@@ -1,16 +1,3 @@
-# Reads the text of a forum search into the words to look for and the filters
-# typed among them (see "Searching" in docs/context/forum.md for the syntax).
-# A filter it doesn't recognise, or that has a value it can't read, stays in
-# the words, like "status:later". The short forms are words too unless they
-# name something, so "#include" and "@Override" can be searched for: "@alice"
-# is a filter only if alice is a user, and "#ruby" only if ruby is a category.
-# The long forms (user:alice, category:ruby) are always filters, and Search
-# finds nothing for a name that doesn't exist.
-#
-# `after` and `before` are dates from elsewhere, such as the API's own
-# parameters, and narrow the dates typed in the text. `after` is included and
-# `before` is not: the search runs from the start of the `after` day up to the
-# start of the `before` day.
 class Forum::Thread::ParseSearchQuery
   include Mandate
 
@@ -24,7 +11,6 @@ class Forum::Thread::ParseSearchQuery
   ORDERS = %w[latest oldest likes views relevance].freeze
   COUNTS = { "min_posts" => :min_posts, "max_posts" => :max_posts, "min_views" => :min_views, "max_views" => :max_views }.freeze
 
-  # A word, or a quoted phrase, or a filter with a quoted value, such as user:"alice".
   TOKEN = /[^\s"]*"[^"]*(?:"|\z)|\S+/
   HANDLE = /\A[\w.-]+\z/
   PATH = %r{\A[a-z0-9-]+(?:[/:][a-z0-9-]+)?\z}i
@@ -93,7 +79,6 @@ class Forum::Thread::ParseSearchQuery
     true
   end
 
-  # "a,b" stands for either. The filter is used only if every value is readable.
   def add_list(list, value, &block)
     values = value.split(",").map(&:strip).reject(&:blank?).map(&block)
     return false if values.empty? || values.any?(&:nil?)
@@ -102,7 +87,6 @@ class Forum::Thread::ParseSearchQuery
     true
   end
 
-  # "pt-br" finds pt-BR, so the case needn't be typed right.
   def thread_locale(value) = Forum::THREAD_LOCALES.find { |locale| locale.casecmp?(value) }
 
   def user?(handle) = handle.casecmp?("me") || User.exists?(handle:)
@@ -111,7 +95,6 @@ class Forum::Thread::ParseSearchQuery
     value.split(",").all? { |path| Forum::Category.from_path(path.strip.downcase.tr(":", "/")) }
   end
 
-  # "#ruby", "#parent:sub" and "category:parent/sub" are category paths.
   def add_categories(value) = add_list(query.categories, value) { |v| PATH.match?(v) ? v.downcase.tr(":", "/") : nil }
 
   def one_of(list, value, allowed)
@@ -120,9 +103,6 @@ class Forum::Thread::ParseSearchQuery
     add(list, value.downcase.to_sym)
   end
 
-  # The first day of a year, a month or a day, or the day a number of days ago.
-  # Both `after` and `before` use the start of the period, as Discourse does:
-  # `after:2026` includes all of 2026, and `before:2026` stops on 1 January 2026.
   def read_date(value)
     case value
     when /\A\d{4}\z/ then Date.new(value.to_i, 1, 1)

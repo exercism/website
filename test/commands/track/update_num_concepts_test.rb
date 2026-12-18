@@ -56,6 +56,9 @@ class Track::UpdateNumConceptsTest < ActiveSupport::TestCase
     Track::UpdateNumConcepts.(track)
     assert_equal 0, track.reload.num_concepts
 
+    concept.update!(status: :beta)
+    assert_equal 1, track.reload.num_concepts
+
     concept.update!(status: :active)
     assert_equal 1, track.reload.num_concepts
   end

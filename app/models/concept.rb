@@ -10,7 +10,8 @@ class Concept < ApplicationRecord
 
   enum :status, {
     wip: 0,
-    active: 1
+    beta: 1,
+    active: 2
   }
 
   belongs_to :track, touch: true

@@ -22,11 +22,11 @@ class Git::SyncConcept < Git::Sync
     # Capture this before the syncs below re-save the concept and reset its
     # dirty tracking.
     content_changed = concept.saved_changes.except(*IGNORED_CHANGES).present?
-    status_changed = concept.saved_change_to_status?
+    left_wip = concept.saved_change_to_status?(from: "wip")
 
     Git::SyncConceptAuthors.(concept)
     Git::SyncConceptContributors.(concept)
-    SiteUpdates::ProcessNewConceptUpdate.(concept) if status_changed
+    SiteUpdates::ProcessNewConceptUpdate.(concept) if left_wip
 
     # Only purge when something a visitor can see actually changed. A
     # force-sync re-saves every concept on every track, and purging all of

@@ -199,6 +199,26 @@ class Git::SyncConceptTest < ActiveSupport::TestCase
     assert_empty SiteUpdate.all
   end
 
+  test "beta concept is announced when it leaves wip, but not when it moves to or from active" do
+    concept = create :concept, uuid: 'dedd9182-66b7-4fbc-bf4b-ba6603edbfca', slug: 'conditionals', status: :active
+
+    stub_config_status!(concept, "beta")
+    Git::SyncConcept.(concept, force_sync: true)
+    assert concept.reload.beta?
+    assert_empty SiteUpdate.all
+
+    stub_config_status!(concept, "active")
+    Git::SyncConcept.(concept, force_sync: true)
+    assert concept.reload.active?
+    assert_empty SiteUpdate.all
+
+    concept.update!(status: :wip)
+    stub_config_status!(concept, "beta")
+    Git::SyncConcept.(concept, force_sync: true)
+    assert concept.reload.beta?
+    assert_equal 1, SiteUpdates::NewConceptUpdate.count
+  end
+
   private
   def stub_config_status!(concept, status)
     config = Git::Track.new("HEAD", repo_url: concept.track.repo_url).config

@@ -1,8 +1,9 @@
 import type { ErrorEvent, Exception, StackFrame } from '@sentry/react'
 
-// Each check below matches one error that comes from browser extensions,
-// automation scripts, old browsers or a library's own code. None of them has
-// a cause we can fix in our code, and the user can carry on in each case.
+// Each check below matches errors that come from browser extensions, automation
+// scripts, old browsers, a library's own code or a student's solution. None of
+// them has a cause we can fix in our code, and the user can carry on in each
+// case.
 //
 // The bundles are minified, so in the browser the stack frames of our code and
 // of our libraries have minified names. The checks match on the message, or on
@@ -31,6 +32,14 @@ const CHECKS: ((ex: Exception, frames: StackFrame[]) => boolean)[] = [
       (frame) =>
         frame.filename === '<anonymous>' &&
         frame.function === 'EventTarget.addEventListener'
+    ),
+
+  // The in-browser JavaScript test runner loads a student's code from blob URLs.
+  // Nothing else on the site runs code from one, so these are errors in the
+  // student's own solution.
+  (_, frames) =>
+    frames.some((frame) =>
+      frame.filename?.startsWith('blob:https://exercism.org/')
     ),
 
   // Firefox's form of "Maximum call stack size exceeded", which sentry.tsx

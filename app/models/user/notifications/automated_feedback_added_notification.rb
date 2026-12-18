@@ -12,12 +12,10 @@ class User::Notifications::AutomatedFeedbackAddedNotification < User::Notificati
     {
       iteration_idx: iteration.idx,
       track_title: track.title,
-      exercise_title: exercise.title,
-      emphasis:
+      exercise_title: exercise.title
     }
   end
 
-  def emphasis = representation.has_essential_feedback? ? 'strongly ' : nil
   def email_should_send? = super && iteration.created_at >= Time.utc(2022, 10, 1)
 
   delegate :track, :exercise, to: :iteration

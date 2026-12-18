@@ -176,7 +176,6 @@ class NotificationsMailer < ApplicationMailer
     @iteration = notification.iteration
     @exercise = @iteration.exercise
     @track = @iteration.track
-    @emphasis = notification.emphasis
     setup_advert!
 
     @unsubscribe_key = :email_on_automated_feedback_added_notification

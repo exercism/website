@@ -254,17 +254,6 @@ en:
 
 
         Go to the iteration: %{iteration_url}
-      essential_body_markdown: >
-        Hi %{user_handle},
-
-
-        New feedback has been added to iteration (#%{iteration_idx}) of your
-        solution to %{exercise_title} on the %{track_title} track. We
-        strongly recommend taking a look and seeing how you can improve your
-        solution!
-
-
-        Go to the iteration: %{iteration_url}
     upgraded_to_lifetime_insiders:
       subject: "You've been upgraded to Exercism Lifetime Insiders"
       body_markdown: |-

@@ -16,8 +16,6 @@ class User::Notifications::AutomatedFeedbackAddedNotification < User::Notificati
     }
   end
 
-  def i18n_key = essential_feedback? ? :automated_essential_feedback_added : :automated_feedback_added
-  def essential_feedback? = representation.has_essential_feedback?
   def email_should_send? = super && iteration.created_at >= Time.utc(2022, 10, 1)
 
   delegate :track, :exercise, to: :iteration

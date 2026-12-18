@@ -437,8 +437,8 @@ importers:
         specifier: ^1.0.2
         version: 1.0.2
       '@exercism/codemirror-lang-tcl':
-        specifier: ^1.0.1
-        version: 1.0.1
+        specifier: ^1.0.2
+        version: 1.0.2
       '@exercism/codemirror-lang-uiua':
         specifier: ^1.0.1
         version: 1.0.1
@@ -2251,8 +2251,8 @@ packages:
   '@exercism/codemirror-lang-swift@1.0.2':
     resolution: {integrity: sha512-HNqXQmj1X1nuFyRa9YWykbNbI4DgzrUwbD0vujZpU7dLMeYbyw1Kpjxp++HAMWLxiWJQY5zG+HfxHORlm2bQJA==}
 
-  '@exercism/codemirror-lang-tcl@1.0.1':
-    resolution: {integrity: sha512-AHzdHr5Vx8eLD0tqseoWuBQwWwNa/sraQN7YII10EfS1CUrfYUHwzjpgUi35q2FnunFwmZ51CwYouUCYXDVtug==}
+  '@exercism/codemirror-lang-tcl@1.0.2':
+    resolution: {integrity: sha512-2hGRhieo+qSlXZIEHvW8QsRsVdJQ7dxfjxOUo8n2S3IvPwHr5NMP1YwxzKu2Z66GLANhKZpWnsfYbPAvDOI4hA==}
 
   '@exercism/codemirror-lang-uiua@1.0.1':
     resolution: {integrity: sha512-W232H2Vw12wdRAsnvgN4gv2itNDkwpfN2vCLi4aLwk/oiNuRvK1/4mCEypl43FSPZ/NCMserhpY5p5syyYRt/Q==}
@@ -9339,7 +9339,7 @@ snapshots:
       '@lezer/highlight': 1.2.5
       '@lezer/lr': '@exercism/lezer-lr@1.4.1301'
 
-  '@exercism/codemirror-lang-tcl@1.0.1':
+  '@exercism/codemirror-lang-tcl@1.0.2':
     dependencies:
       '@codemirror/autocomplete': 6.20.4
       '@codemirror/language': 6.13.1

@@ -77,6 +77,18 @@ class UserTrack::ExternalTest < ActiveSupport::TestCase
     assert_equal 2, ut.num_concepts
   end
 
+  test "wip concepts are hidden" do
+    track = create :track
+    active_concept = create(:concept, track:)
+    wip_concept = create(:concept, track:, status: :wip)
+
+    ut = UserTrack::External.new(track)
+    assert ut.concept_accessible?(active_concept)
+    refute ut.concept_accessible?(wip_concept)
+    assert_equal [active_concept], ut.enabled_concepts(track.concepts)
+    assert_equal [active_concept.slug], ut.concept_slugs
+  end
+
   test "num_exercises_for_concept" do
     track = create :track
     concept_1 = create(:concept, track:)

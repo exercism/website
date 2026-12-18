@@ -46,4 +46,17 @@ class Track::UpdateNumConceptsTest < ActiveSupport::TestCase
     Track::UpdateNumConcepts.(track)
     assert_equal 2, track.reload.num_concepts
   end
+
+  test "ignores wip concepts and is updated when a concept's status changes" do
+    track = create :track
+    concept = create :concept, track:, status: :wip
+    exercise = create(:concept_exercise, track:)
+    exercise.taught_concepts << concept
+
+    Track::UpdateNumConcepts.(track)
+    assert_equal 0, track.reload.num_concepts
+
+    concept.update!(status: :active)
+    assert_equal 1, track.reload.num_concepts
+  end
 end

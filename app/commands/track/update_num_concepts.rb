@@ -14,8 +14,9 @@ class Track::UpdateNumConcepts
   memoize
   def sql
     Arel.sql(
-      Exercise::TaughtConcept.joins(:exercise).
+      Exercise::TaughtConcept.joins(:exercise, :concept).
         where(exercise: { track: track.id, status: %i[beta active] }).
+        merge(Concept.not_wip).
         select("COUNT(DISTINCT(track_concept_id))").
         to_sql
     )

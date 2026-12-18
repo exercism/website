@@ -120,7 +120,7 @@ class SitemapsController < ApplicationController
     pages << [track_exercises_url(track), track.updated_at, :monthly, 0.85]
 
     if track.course?
-      track.concepts.each do |concept|
+      track.concepts.not_wip.each do |concept|
         pages << [track_concept_url(track, concept), concept.updated_at, :monthly, 0.8]
       end
     end

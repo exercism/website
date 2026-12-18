@@ -55,4 +55,15 @@ class Concept::CreateTest < ActiveSupport::TestCase
     assert_equal concept, update.concept
     assert_equal track, update.track
   end
+
+  test "does not create site_update for wip concept" do
+    concept = Concept::Create.(
+      SecureRandom.uuid,
+      create(:track),
+      **build(:concept, status: :wip).attributes.symbolize_keys
+    )
+
+    assert concept.wip?
+    assert_empty SiteUpdate.all
+  end
 end

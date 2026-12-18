@@ -8,6 +8,11 @@ class Concept < ApplicationRecord
 
   friendly_id :slug, use: [:history]
 
+  enum :status, {
+    wip: 0,
+    active: 1
+  }
+
   belongs_to :track, touch: true
 
   has_many :exercise_prerequisites,
@@ -52,6 +57,10 @@ class Concept < ApplicationRecord
   scope :not_taught, lambda {
     where.not(id: Exercise::TaughtConcept.select(:track_concept_id))
   }
+
+  after_update_commit do
+    Track::UpdateNumConcepts.(track) if saved_change_to_status?
+  end
 
   after_destroy do
     SiteUpdates::NewConceptUpdate.where("params ILIKE ?", "%gid://website/Concept/#{id}%").destroy_all

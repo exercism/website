@@ -14,6 +14,7 @@ class Git::SyncConcept < Git::Sync
     concept.update!(
       slug: concept_config[:slug],
       name: concept_config[:name],
+      status: concept_config[:status] || :active,
       blurb: head_git_concept.blurb,
       synced_to_git_sha: head_git_concept.synced_git_sha
     )
@@ -21,9 +22,11 @@ class Git::SyncConcept < Git::Sync
     # Capture this before the syncs below re-save the concept and reset its
     # dirty tracking.
     content_changed = concept.saved_changes.except(*IGNORED_CHANGES).present?
+    status_changed = concept.saved_change_to_status?
 
     Git::SyncConceptAuthors.(concept)
     Git::SyncConceptContributors.(concept)
+    SiteUpdates::ProcessNewConceptUpdate.(concept) if status_changed
 
     # Only purge when something a visitor can see actually changed. A
     # force-sync re-saves every concept on every track, and purging all of
@@ -43,6 +46,7 @@ class Git::SyncConcept < Git::Sync
 
     concept_config[:slug] != concept.slug ||
       concept_config[:name] != concept.name ||
+      (concept_config[:status] || :active).to_s != concept.status ||
       head_git_concept.blurb != concept.blurb
   end
 

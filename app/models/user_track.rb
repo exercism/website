@@ -101,7 +101,7 @@ class UserTrack < ApplicationRecord
   end
 
   def unlockable_concepts_for_exercise(exercise)
-    exercise.unlocked_concepts.to_a
+    enabled_concepts(exercise.unlocked_concepts).to_a
   end
 
   def unlockable_exercises_for_exercise(exercise)
@@ -118,7 +118,7 @@ class UserTrack < ApplicationRecord
 
   def enabled_exercises(exercises)
     status = %i[active beta]
-    status << :wip if maintainer?
+    status << :wip if wip_accessible?
 
     exercises = exercises.where(type: PracticeExercise.to_s) unless track.course? || maintainer?
     exercises.where(status:).or(exercises.where(id: solutions.select(:exercise_id))).
@@ -126,8 +126,12 @@ class UserTrack < ApplicationRecord
   end
 
   def exercise_accessible?(exercise)
-    !exercise.wip? || maintainer? || solutions.where(exercise:).exists?
+    !exercise.wip? || wip_accessible? || solutions.where(exercise:).exists?
   end
+
+  def enabled_concepts(concepts) = wip_accessible? ? concepts : concepts.not_wip
+  def concept_accessible?(concept) = !concept.wip? || wip_accessible?
+  def wip_accessible? = maintainer?
 
   def course? = track.course? || (maintainer? && track.concept_exercises.exists?)
 

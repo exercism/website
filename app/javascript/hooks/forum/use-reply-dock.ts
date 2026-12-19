@@ -33,6 +33,8 @@ interface ReplyDockStore {
   // A thread that was deleted while its page was open. Its replies can't be
   // posted, but what was written stays in the dock to copy.
   goneThreadId: number | null
+  // Only phones show the dock minimised, as a bar.
+  isMinimised: boolean
   close: () => void
 }
 
@@ -48,6 +50,7 @@ export const useReplyDock = create<ReplyDockStore>()((set) => ({
   hasUnsavedEdit: false,
   pendingDiscard: null,
   goneThreadId: null,
+  isMinimised: false,
   close: () =>
     set({
       target: null,
@@ -55,6 +58,7 @@ export const useReplyDock = create<ReplyDockStore>()((set) => ({
       quote: null,
       hasUnsavedEdit: false,
       pendingDiscard: null,
+      isMinimised: false,
     }),
 }))
 
@@ -67,8 +71,9 @@ export function openReplyDock(
   newQuote?: Omit<DockQuote, 'id'>
 ): void {
   const { target: current } = useReplyDock.getState()
-  // Pressing Edit again on the post being edited changes nothing.
+  // Pressing Edit again on the post being edited only brings a minimised dock back.
   if (!newQuote && target.edit && current?.edit?.id === target.edit.id) {
+    useReplyDock.setState({ isMinimised: false })
     return
   }
   // A quote is added to a post that is being edited too.
@@ -94,6 +99,7 @@ function showInDock(
   // A quote into an open dock for the same thread keeps the post being replied to.
   useReplyDock.setState({
     target: quote && isSameThread ? current : target,
+    isMinimised: false,
     ...(quote ? { quote } : {}),
   })
 

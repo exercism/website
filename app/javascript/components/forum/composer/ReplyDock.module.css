@@ -33,6 +33,18 @@
     }
 }
 
+/* On phones the open dock ends above the keyboard, and Safari's controls there
+   are see-through, so this covers the rest of the page. */
+.backdrop {
+    z-index: 50;
+    background: var(--backgroundColorA);
+    animation: slideUp 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+
+    @media (prefers-reduced-motion: reduce) {
+        animation: none;
+    }
+}
+
 @keyframes slideUp {
     from {
         transform: translateY(100%);
@@ -73,4 +85,61 @@
     flex: 1;
     min-height: 0;
     overflow-y: auto;
+}
+
+/* Minimised, on phones. Any wider, the dock shows as usual. */
+
+.bar {
+    display: none;
+}
+
+@media (max-width: 640px) {
+    .minimised {
+        inset-block-start: auto;
+        border-top: 1px solid var(--borderColor7);
+        border-radius: 14px 14px 0 0;
+
+        /* The composer keeps its size, so the text stays scrolled to the same place. */
+        .body {
+            position: fixed;
+            inset: 0;
+            visibility: hidden;
+        }
+    }
+
+    .bar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        width: 100%;
+        padding: 8px 16px calc(8px + env(safe-area-inset-bottom, 0px));
+        border-radius: inherit;
+        color: var(--textColor1);
+
+        &:focus-visible {
+            outline: 2px solid var(--colorPurpleToBrightPurple);
+            outline-offset: -2px;
+        }
+    }
+
+    .barTitle {
+        overflow: hidden;
+        font-size: 17px;
+        font-weight: 600;
+        line-height: 1.5;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .maximise {
+        flex-shrink: 0;
+
+        svg {
+            width: 16px;
+            height: 16px;
+            margin-inline-end: 6px;
+            transform: rotate(180deg);
+        }
+    }
 }

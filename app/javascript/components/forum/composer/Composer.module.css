@@ -67,6 +67,36 @@
     gap: 8px;
 }
 
+/* Only a phone's dock covers the thread, so only a phone has the button. */
+.minimise {
+    display: none;
+
+    @media (max-width: 640px) {
+        display: grid;
+        place-items: center;
+        width: 32px;
+        height: 32px;
+        /* As .headerDraft, so the header's height stays the same, with the icon
+           in line with the editor's edge. */
+        margin-block: -4px;
+        margin-inline-end: -7px;
+        border-radius: 8px;
+        color: var(--textColor6);
+    }
+
+    svg {
+        width: 18px;
+        height: 18px;
+    }
+
+    &:hover,
+    &:focus-visible {
+        background: var(--backgroundColorD);
+        color: var(--textColor1);
+        outline: none;
+    }
+}
+
 /* The footer */
 
 .footer {
@@ -163,13 +193,10 @@
         min-height: 0;
     }
 
-    /* On a phone the dock fills the screen, but the box starts at a normal
-       height and grows as the text does, with the buttons under it. */
+    /* iOS zooms the page in when text smaller than 16px takes the focus. The
+       bottom of the page is then off the screen, with the minimised bar on it. */
     @media (max-width: 640px) {
-        .editorArea {
-            flex: 0 1 auto;
-            min-height: 260px;
-        }
+        --editor-font-size: 16px;
     }
 
     .footer {

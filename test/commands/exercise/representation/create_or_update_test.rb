@@ -247,13 +247,29 @@ class Exercise::Representation::CreateOrUpdateTest < ActiveSupport::TestCase
     assert_equal "new", new_representation.reload.feedback_markdown
   end
 
-  test "triggers reruns once when the new representation already existed" do
+  test "triggers reruns once when the new representation already existed, however often the submission is rerun" do
     submission = create :submission
-    create :exercise_representation, exercise: submission.exercise, source_submission: submission, representer_version: 1
+    create :exercise_representation, :with_feedback, exercise: submission.exercise, source_submission: submission,
+      representer_version: 1
     new_representation = create :exercise_representation, exercise: submission.exercise,
       source_submission: create(:submission, exercise: submission.exercise), representer_version: 2
 
     Exercise::Representation::TriggerReruns.expects(:defer).once.with(anything, "sha2")
+
+    3.times do
+      Exercise::Representation::CreateOrUpdate.(submission, new_representation.ast, new_representation.ast_digest, {}, 2,
+        new_representation.exercise_version, Time.current, "sha2")
+    end
+  end
+
+  test "does not trigger reruns if the existing representation already has feedback" do
+    submission = create :submission
+    create :exercise_representation, :with_feedback, exercise: submission.exercise, source_submission: submission,
+      representer_version: 1
+    new_representation = create :exercise_representation, :with_feedback, exercise: submission.exercise,
+      source_submission: create(:submission, exercise: submission.exercise), representer_version: 2
+
+    Exercise::Representation::TriggerReruns.expects(:defer).never
 
     Exercise::Representation::CreateOrUpdate.(submission, new_representation.ast, new_representation.ast_digest, {}, 2,
       new_representation.exercise_version, Time.current, "sha2")

@@ -32,10 +32,14 @@ class Exercise::Representation::CreateOrUpdate
     # when its exercise_version matches the old one. After a representer change that is the
     # normal case: a new submission can create the new representation before the rerun of
     # the old representation's source submission reaches it, and the feedback still has to be copied.
-    # Reruns move submissions off the old representation, so repeated calls find nothing left to rerun.
     if old_representation && representations_differ? && (representation_is_new? || exercise_unchanged?)
-      update_feedback!
-      trigger_reruns!
+      feedback_copied = update_feedback!
+
+      # A rerun doesn't remove a submission from the old representation, so the next
+      # rerun of the old representation includes it again. For an existing representation,
+      # we only continue if we've just copied feedback to it. That happens at most once,
+      # so the reruns can't keep queueing each other.
+      trigger_reruns! if representation_is_new? || feedback_copied
     end
 
     representation

@@ -21,7 +21,6 @@ module ViewComponents
             li_link(I18n.t("components.about_nav.about_exercism")),
             li_link(I18n.t("components.about_nav.our_impact"), :impact),
             li_link(I18n.t("components.about_nav.team"), :team),
-            # li_link("Jobs", :hiring),
             li_link(I18n.t("components.about_nav.supporters"), :individual_supporters),
             tag.li(link_to(I18n.t("components.about_nav.partners"), Exercism::Routes.about_partners_path),
               class: selected_section == :organisation_supporters ? "selected" : nil, data: scroll_into_view(:organisation_supporters))

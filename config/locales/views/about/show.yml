@@ -1,13 +1,5 @@
 en:
   about:
-    hiring:
-      meta_title: Exercism's Hiring!
-      meta_description:
-        Come and join a passionate team making programming education
-        fun and effective. Here are some of the roles we’re hiring for.
-      header:
-        title: We're not currently hiring.
-        description: Please check back in the future for new roles!
     show:
       meta_title: About Exercism
       meta_description: "Learn about Exercism: our vision, mission, and strategy."

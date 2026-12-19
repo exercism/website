@@ -139,7 +139,97 @@ class Submission::Representation::RerunForTrackTest < ActiveSupport::TestCase
     assert_equal [old], Exercise::Representation.all
   end
 
+  %w[new error].each do |result|
+    [true, false].each do |has_analyzer|
+      test "never makes a submission pending (result: #{result}, analyzer: #{has_analyzer})" do
+        @track.update!(has_analyzer:)
+        statuses = Submission.representation_statuses.keys.product(Submission.analysis_statuses.keys, [nil, "old"])
+        submissions = statuses.to_h do |representation_status, analysis_status, old_ast|
+          submission = create_submission(old_ast, status: representation_status, new_ast: result == "new" ? "new" : :error)
+          submission.update!(analysis_status:)
+          submission.solution.update_iteration_status!
+          [[representation_status, analysis_status, old_ast], submission]
+        end
+        pending_before = submissions.transform_values { |submission| pending?(submission) }
+
+        rerun!
+
+        submissions.each do |statuses, submission|
+          pending = pending?(submission)
+          refute pending, statuses.inspect unless pending_before[statuses]
+
+          # Only an analysis can still hold up a submission that was stuck as queued.
+          assert_equal has_analyzer && statuses.second == "queued", pending, statuses.inspect if statuses.first == "queued"
+        end
+      end
+    end
+  end
+
+  test "shows a submission that has never been analysed as finished, with its group's feedback" do
+    @track.update!(has_analyzer: true)
+    create_old_representation("old", :with_feedback, feedback_type: :essential)
+    create_submission("old", new_ast: "new")
+    submission = create_submission(nil, status: :not_queued, new_ast: "new")
+    submission.solution.update_iteration_status!
+    assert_equal :no_automated_feedback, submission.solution.reload.iteration_status
+
+    rerun!
+    rerun!
+
+    assert_equal representation("new"), submission.reload.exercise_representation
+    assert_equal :essential_automated_feedback, submission.iteration.status.to_sym
+  end
+
+  test "keeps a draft as a draft" do
+    create_old_representation("old", draft_feedback_markdown: "draft", draft_feedback_type: :essential)
+    create_submission("old", new_ast: "new")
+
+    rerun!
+
+    assert_equal "draft", representation("new").draft_feedback_markdown
+    assert_equal :essential, representation("new").draft_feedback_type
+    refute representation("new").has_feedback?
+  end
+
+  test "keeps a draft as a draft when the submission had live feedback on an earlier representation" do
+    create_old_representation("older", :with_feedback)
+    create_old_representation("old", draft_feedback_markdown: "draft", draft_feedback_type: :essential)
+    submission = create_submission("older", new_ast: "new")
+    create(:submission_representation, submission:, ast: "old")
+
+    rerun!
+
+    assert_equal "draft", representation("new").draft_feedback_markdown
+    refute representation("new").has_feedback?
+  end
+
+  %i[itself reverse].each do |order|
+    test "live feedback wins over a draft when two groups merge (order: #{order})" do
+      create_old_representation("old 1", :with_feedback, feedback_markdown: "live")
+      create_old_representation("old 2", draft_feedback_markdown: "draft", draft_feedback_type: :essential)
+      create_submission("old 1", new_ast: "new")
+      create_submission("old 2", new_ast: "new")
+
+      rerun!(order:)
+
+      assert_equal "live", representation("new").feedback_markdown
+    end
+  end
+
+  test "a draft never moves to another exercise version" do
+    use_exercise_version_2!
+    submission = create_submission("old", new_ast: "new", git_sha: V1_SHA)
+    create_old_representation("old", draft_feedback_markdown: "draft", draft_feedback_type: :essential,
+      exercise_version: 2, source_submission: submission)
+
+    rerun!
+
+    refute representation("new", exercise_version: 1).has_draft_feedback?
+    assert representation("new", exercise_version: 2).has_draft_feedback?
+  end
+
   test "represents a submission without a representation, as a normal run would" do
+    @track.update!(has_analyzer: false)
     stuck = create_submission(nil, status: :queued, new_ast: "new")
     exceptioned = create_submission(nil, status: :exceptioned, new_ast: "new")
     create :submission_representation, submission: exceptioned, ast: nil, ops_status: 500
@@ -215,6 +305,37 @@ class Submission::Representation::RerunForTrackTest < ActiveSupport::TestCase
     assert_equal 2, performed_commands["Exercise::Representation::Recache::InBackground"]
   end
 
+  test "a published solution never points at a representation that hasn't been cached" do
+    old = create_old_representation("old")
+    submissions = Array.new(3) { create_submission("old", new_ast: "new", published_as: old) }
+    top_user = submissions.second.solution.user
+    create :user_track, user: top_user, track: @track, reputation: 20
+    create :user_track, user: submissions.third.solution.user, track: @track, reputation: 10
+    submissions.second.solution.update_column(:num_loc, 7)
+    Exercise::Representation::Recache.(old)
+    clear_enqueued_jobs
+
+    fake_representer!
+    Submission::Representation::RerunForTrack.(@track)
+    perform_enqueued_jobs_until_empty
+    columns = %w[oldest_solution_id prestigious_solution_id prestigious_solution_num_loc
+                 prestigious_solution_author_track_reputation num_published_solutions]
+
+    # Nothing recaches the representations while the tooling jobs are processed
+    @tooling_jobs.each.with_index(1) do |job, count|
+      process!(job[:submission], "new", reason: :rerun)
+      cached = representation("new").attributes.slice(*columns)
+
+      assert_equal count, cached["num_published_solutions"]
+      assert_equal 3 - count, old.reload.num_published_solutions
+      Exercise::Representation::Recache.(representation("new"))
+      assert_equal representation("new").attributes.slice(*columns), cached
+    end
+
+    assert_equal submissions.second.solution, representation("new").prestigious_solution
+    assert_equal submissions.first.solution, representation("new").oldest_solution
+  end
+
   test "updates the solution's iteration status when it gets feedback" do
     create_old_representation("old 1", :with_feedback, feedback_type: :essential)
     create_old_representation("old 2")
@@ -279,7 +400,7 @@ class Submission::Representation::RerunForTrackTest < ActiveSupport::TestCase
 
   test "works on a track without its own representer" do
     Submission::File.any_instance.stubs(:content).returns("some code")
-    @track.update!(has_representer: false)
+    @track.update!(has_representer: false, has_analyzer: false)
     old = create_old_representation("old", :with_feedback)
     submission = create_submission("old")
     stuck = create_submission(nil, status: :queued)
@@ -360,6 +481,12 @@ class Submission::Representation::RerunForTrackTest < ActiveSupport::TestCase
     Submission::Representation::Process.(
       create_representer_job!(submission, execution_status: status, ast:, mapping: {}, metadata: { version: 2 }, reason:, git_sha:)
     )
+  end
+
+  def pending?(submission)
+    submission = Submission.find(submission.id)
+    assert_equal submission.iteration.status.to_sym, submission.solution.iteration_status
+    submission.iteration.status.analyzing?
   end
 
   def representation(ast, **attributes)

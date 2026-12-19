@@ -95,14 +95,6 @@ class Submission < ApplicationRecord
     false
   end
 
-  # Whether the result of a run at this git_sha should replace what the
-  # submission has, even if that run failed.
-  def needs_representation?(git_sha)
-    return false unless git_sha == self.git_sha
-
-    !representation_generated? && !submission_representation&.ops_success?
-  end
-
   def has_automated_feedback? = num_automated_comments_by_type.values.sum.positive?
 
   %i[essential actionable non_actionable celebratory].each do |type|

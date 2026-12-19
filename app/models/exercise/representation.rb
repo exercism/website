@@ -55,6 +55,8 @@ class Exercise::Representation < ApplicationRecord
     [feedback_markdown, feedback_author_id, feedback_type].all?(&:present?)
   end
 
+  def has_draft_feedback? = draft_feedback_markdown.present?
+
   def appears_frequently? = num_submissions >= APPEARS_FREQUENTLY_MIN_NUM_SUBMISSIONS
   # The cached oldest solution can have been unpublished or lost its
   # iterations since the last recache. The representation was created when

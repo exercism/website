@@ -1,36 +1,26 @@
 require 'test_helper'
 
 class Tooling::Representer::HandleDeployTest < ActiveSupport::TestCase
-  test "when representer version changed create representer job for each representation with feedback" do
+  test "reruns the whole track when the representer version changed" do
     track = create :track, :random_slug, representer_version: 1
-    other_track = create :track, :random_slug
 
-    representation_1 = create :exercise_representation, :with_feedback, exercise: create(:practice_exercise, track:)
-    representation_2 = create :exercise_representation, :with_feedback, exercise: create(:practice_exercise, track:)
-    representation_3 = create :exercise_representation, :with_feedback, exercise: create(:practice_exercise, track:)
-
-    # Sanity check: don't queue job for representation with same track but without feedback
-    create :exercise_representation, exercise: create(:practice_exercise, track:)
-
-    # Sanity check: don't queue job for representation with feedback but for different track
-    create :exercise_representation, :with_feedback, exercise: create(:practice_exercise, track: other_track)
-
-    Submission::Representation::Init.expects(:call).with(representation_1.source_submission, type: :exercise,
-      git_sha: representation_1.source_submission.exercise.git_sha, run_in_background: true).once
-    Submission::Representation::Init.expects(:call).with(representation_2.source_submission, type: :exercise,
-      git_sha: representation_2.source_submission.exercise.git_sha, run_in_background: true).once
-    Submission::Representation::Init.expects(:call).with(representation_3.source_submission, type: :exercise,
-      git_sha: representation_3.source_submission.exercise.git_sha, run_in_background: true).once
+    Submission::Representation::RerunForTrack.expects(:defer).with(track).once
 
     Tooling::Representer::HandleDeploy.(track)
   end
 
-  test "when representer version does not change no representer jobs are created" do
+  test "doesn't rerun the track when the representer version didn't change" do
     track = create :track, :random_slug, representer_version: 2
 
-    create :exercise_representation, :with_feedback, exercise: create(:practice_exercise, track:)
+    Submission::Representation::RerunForTrack.expects(:defer).never
 
-    Submission::Representation::Init.expects(:call).never
+    Tooling::Representer::HandleDeploy.(track)
+  end
+
+  test "doesn't rerun a track without its own representer" do
+    track = create :track, :random_slug, representer_version: 1, has_representer: false
+
+    Submission::Representation::RerunForTrack.expects(:defer).never
 
     Tooling::Representer::HandleDeploy.(track)
   end

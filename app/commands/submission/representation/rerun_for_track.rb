@@ -1,6 +1,5 @@
 # Represents every iteration of a track again, so that solutions from before and
-# after a representer change are grouped together. Run it from a console, for
-# one track at a time. It is safe to run again.
+# after a representer change are grouped together. It is safe to run again.
 class Submission::Representation::RerunForTrack
   include Mandate
 

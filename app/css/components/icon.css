@@ -207,6 +207,9 @@
     &.--reasonml {
         --track-icon-color: var(--track-color-reasonml);
     }
+    &.--rexx {
+        --track-icon-color: var(--track-color-rexx);
+    }
     &.--rust {
         --track-icon-color: var(--track-color-rust);
     }

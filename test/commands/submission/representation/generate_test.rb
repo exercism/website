@@ -136,6 +136,15 @@ class Submission::Representation::GenerateTest < ActiveSupport::TestCase
     assert_requeues(Submission::Representation::Generate, submission)
   end
 
+  [Errno::ECONNREFUSED, Errno::ECONNRESET, Errno::EHOSTUNREACH, SocketError, EOFError, OpenSSL::SSL::SSLError].each do |error|
+    test "requeues on #{error}" do
+      submission = create_submission
+      stub_request(:post, Exercism.config.rosetta_url).to_raise(error)
+
+      assert_requeues(Submission::Representation::Generate, submission)
+    end
+  end
+
   test "requeues background jobs in the background" do
     submission = create_submission
     stub_request(:post, Exercism.config.rosetta_url).to_return(status: 503)

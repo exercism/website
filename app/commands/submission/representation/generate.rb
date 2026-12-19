@@ -8,12 +8,19 @@ class Submission::Representation::Generate
   MAX_RETRIES = 3
   RosettaTemporarilyUnavailable = Class.new(StandardError)
 
+  TEMPORARY_ERRORS = [
+    RestClient::BadGateway, RestClient::ServiceUnavailable, RestClient::GatewayTimeout,
+    RestClient::Exceptions::Timeout, RestClient::ServerBrokeConnection,
+    Errno::ECONNREFUSED, Errno::ECONNRESET, Errno::EHOSTUNREACH, Errno::ENETUNREACH,
+    Errno::EPIPE, Errno::ETIMEDOUT, SocketError, OpenSSL::SSL::SSLError
+  ].freeze
+  private_constant :TEMPORARY_ERRORS
+
   def call
     return mark_unrepresentable! unless output["representation"]
 
     process_results!(200, output["representation"], output["mapping"].symbolize_keys, output["version"])
-  rescue RestClient::BadGateway, RestClient::ServiceUnavailable, RestClient::GatewayTimeout,
-         RestClient::Exceptions::Timeout
+  rescue *TEMPORARY_ERRORS
     retry_later!
   rescue RestClient::ExceptionWithResponse => e
     # Rosetta rejected the request, so sending it again would fail the same way.
@@ -29,7 +36,8 @@ class Submission::Representation::Generate
 
   private
   def mark_unrepresentable!
-    return if leave_submission_alone?
+    return if update?
+    return Submission::Representation::ProcessFailedRerun.(submission, git_sha, :unrepresentable) if reason == :rerun
 
     submission.representation_unrepresentable!
     submission.broadcast!
@@ -73,13 +81,6 @@ class Submission::Representation::Generate
   # An update reruns an old submission to update the exercise's
   # representation, so it leaves the submission itself alone.
   def update? = reason == :update
-
-  # ProcessResults makes the same check for a failed rerun.
-  def leave_submission_alone?
-    return !submission.reload.needs_representation?(git_sha) if reason == :rerun
-
-    update?
-  end
 
   memoize
   def solution_files = submission.valid_files(exercise_repo).to_h { |file| [file.filename, file.content] }

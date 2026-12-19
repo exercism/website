@@ -6,7 +6,7 @@ class Submission::Representation::RerunForTrackWithRosettaTest < ActiveSupport::
   setup do
     Track.any_instance.stubs(rosetta_representations?: true)
     Submission::File.any_instance.stubs(:content).returns("some code")
-    @track = create :track, has_representer: false
+    @track = create :track, has_representer: false, has_analyzer: false
     @exercise = create :practice_exercise, track: @track
     stub_request(:post, Exercism.config.rosetta_url).to_return { |request| fake_response(JSON.parse(request.body)) }
   end
@@ -52,6 +52,37 @@ class Submission::Representation::RerunForTrackWithRosettaTest < ActiveSupport::
 
     assert unrepresentable.reload.representation_unrepresentable?
     assert rejected.reload.representation_exceptioned?
+  end
+
+  [true, false].each do |has_analyzer|
+    test "never makes a submission that Rosetta can't represent pending (analyzer: #{has_analyzer})" do
+      @track.update!(has_analyzer:)
+      statuses = Submission.representation_statuses.keys.product(Submission.analysis_statuses.keys, [nil, "basic"])
+      submissions = statuses.to_h do |representation_status, analysis_status, old_ast|
+        submission = create_submission(old_ast, file: "unrepresentable.txt", status: representation_status)
+        submission.update!(analysis_status:)
+        [[representation_status, analysis_status, old_ast], submission]
+      end
+      pending_before = submissions.transform_values { |submission| pending?(submission) }
+
+      rerun!
+
+      submissions.each do |statuses, submission|
+        pending = pending?(submission)
+        refute pending, statuses.inspect unless pending_before[statuses]
+        assert_equal has_analyzer && statuses.second == "queued", pending, statuses.inspect if statuses.first == "queued"
+      end
+    end
+  end
+
+  test "keeps trying if it can't connect to Rosetta" do
+    submission = create_submission("basic", file: "new.txt")
+    stub_request(:post, Exercism.config.rosetta_url).to_raise(Errno::ECONNREFUSED).then.
+      to_return { |request| fake_response(JSON.parse(request.body)) }
+
+    rerun!
+
+    assert_equal "new.txt", submission.reload.exercise_representation.ast
   end
 
   test "makes one request for each iteration, and changes nothing the second time" do
@@ -108,6 +139,8 @@ class Submission::Representation::RerunForTrackWithRosettaTest < ActiveSupport::
       clear_enqueued_jobs
     end
   end
+
+  def pending?(submission) = Submission.find(submission.id).iteration.status.analyzing?
 
   def state(submission)
     submission.reload

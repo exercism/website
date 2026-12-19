@@ -1,10 +1,20 @@
 # For tests that need several real database connections at once. The usual test
 # transaction can't be used, because other connections wouldn't see its rows, so
-# this empties the tables afterwards.
+# this commits rows and empties the tables afterwards.
+#
+# These tests live in test/concurrency and only run with
+# `bin/rails test:concurrency`, which gives them their own process and database.
+# Each file starts with `return unless ConcurrencyHelpers.own_database?`, so any
+# other test run defines none of its tests.
 module ConcurrencyHelpers
   extend ActiveSupport::Concern
 
+  # Only the test:concurrency task sets this, next to the name of its database.
+  def self.own_database? = ENV.key?("CONCURRENCY_TESTS")
+
   included do
+    raise "Run these tests with `bin/rails test:concurrency`" unless ConcurrencyHelpers.own_database?
+
     self.use_transactional_tests = false
 
     setup do

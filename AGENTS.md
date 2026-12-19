@@ -106,6 +106,9 @@ rm -rf .built-assets/              # Clear asset cache if needed
   - Suffixed databases stay until you drop them. List them with `psql -l | grep exercism_pg_test_` and drop old ones with `EXERCISM_TEST_SUFFIX=... RAILS_ENV=test bin/rails db:drop` or `DROP DATABASE`. Parallel runs also leave one database per worker (`exercism_pg_test_<suffix>-<worker>`), and `db:drop` doesn't remove those.
   - Each run puts its S3 objects in LocalStack under its own key prefix (`test/support/s3_key_prefix.rb`). DynamoDB and Sidekiq's Redis database are still shared between runs. Tests queue jobs with the ActiveJob test adapter, so they don't write to Sidekiq's Redis.
 - Locally, `bin/rails test` runs the tests in 8 worker processes. Set `PARALLEL_WORKERS` to change the number (`PARALLEL_WORKERS=1` runs everything in one process). Each worker gets its own database, Redis namespace, git cache and S3 key prefix. CI runs each unit test batch in 4 worker processes, and system tests run in one process. If a worker crashes, the run will hang with no CPU use, so stop it and look for the crash in the output.
+- Tests that need several real database connections at once (for example, to check for deadlocks) live in `test/concurrency` and use `ConcurrencyHelpers`.
+  Run them with `bin/rails test:concurrency`, which gives them their own process and database, because they commit rows that other tests would see.
+  Every other test run skips them, and CI runs them in one of its test batches.
 
 **Migrations:**
 

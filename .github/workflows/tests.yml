@@ -140,7 +140,7 @@ jobs:
         env:
           BATCHES: 9
         run: |
-          echo "matrix=$(ruby .github/scripts/split-tests.rb ${{ env.BATCHES }} .github/test-timings.json $(find test -name '*_test.rb' -not -path 'test/system/*' -not -path 'test/visual/*'))" >> $GITHUB_OUTPUT
+          echo "matrix=$(ruby .github/scripts/split-tests.rb ${{ env.BATCHES }} .github/test-timings.json $(find test -name '*_test.rb' -not -path 'test/system/*' -not -path 'test/visual/*' -not -path 'test/concurrency/*'))" >> $GITHUB_OUTPUT
 
   ruby-tests:
     if: github.repository == 'exercism/website'
@@ -203,6 +203,18 @@ jobs:
         run: |
           bundle exec rails test:prepare test:zeitwerk
           bundle exec rails test ${{ matrix.tests }}
+
+      # These tests commit rows, so they have their own process and database.
+      # They take a few seconds, so one batch runs them after its own tests.
+      - name: Run concurrency tests
+        if: ${{ !cancelled() && strategy.job-index == 0 }}
+        env:
+          RAILS_ENV: test
+          EXERCISM_CI: true
+          AWS_PORT: 4566
+          SKIP_JS_BUILD: true
+          SKIP_CSS_BUILD: true
+        run: bundle exec rails test:concurrency
 
       - name: Upload test timings
         if: always()

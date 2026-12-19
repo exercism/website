@@ -1,5 +1,6 @@
 require "test_helper"
-require_relative "../../../support/concurrency_helpers"
+
+return unless ConcurrencyHelpers.own_database?
 
 # Reruns of one track run on many workers at once, next to new submissions.
 class Submission::Representation::RerunConcurrencyTest < ActiveSupport::TestCase

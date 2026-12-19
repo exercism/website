@@ -16,8 +16,9 @@ class Submission::Representation < ApplicationRecord
   has_one :iteration, through: :submission
   has_one :exercise, through: :solution
 
+  # A late run for an older exercise version mustn't hide the newer version's representation.
   has_one :exercise_representation,
-    -> { order('exercise_representations.id desc') },
+    -> { order('exercise_representations.exercise_version desc, exercise_representations.id desc') },
     foreign_key: :exercise_id_and_ast_digest_idx_cache,
     primary_key: :exercise_id_and_ast_digest_idx_cache,
     class_name: "Exercise::Representation",

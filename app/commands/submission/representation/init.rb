@@ -1,8 +1,15 @@
 class Submission::Representation::Init
   include Mandate
 
+  # - submission: represents a submission, which shows as queued until it's done.
+  # - exercise: only updates the exercise's representations.
+  # - rerun: represents a submission again. The submission stays exactly as it is
+  #   until there's a new representation, and if the run fails.
+  TYPES = %i[submission exercise rerun].freeze
+  private_constant :TYPES
+
   def initialize(submission, type: :submission, git_sha: nil, run_in_background: false)
-    raise unless %i[submission exercise].include?(type)
+    raise unless TYPES.include?(type)
 
     @submission = submission
     @type = type.to_sym
@@ -20,7 +27,7 @@ class Submission::Representation::Init
   attr_reader :submission, :type, :git_sha, :run_in_background
 
   def queue_job!
-    return Submission::Representation::GenerateBasic.defer(submission) unless track.has_representer?
+    return generate_basic! unless track.has_representer?
 
     ToolingJob::Create.(
       submission,
@@ -31,15 +38,27 @@ class Submission::Representation::Init
     )
   end
 
+  def generate_basic!
+    # Reruns are already inside a background job, so they run straight away.
+    # Queueing a job for every iteration of a track would use too much memory.
+    return Submission::Representation::GenerateBasic.(submission, git_sha:, reason: :rerun) if type == :rerun
+
+    Submission::Representation::GenerateBasic.defer(submission)
+  end
+
   delegate :track, to: :submission
 
   def update_status!
-    return if type == :exercise
+    return unless type == :submission
 
     submission.representation_queued!
   end
 
   def context
-    type == :exercise ? { reason: :update } : {}
+    case type
+    when :exercise then { reason: :update }
+    when :rerun then { reason: :rerun }
+    else {}
+    end
   end
 end

@@ -38,6 +38,10 @@ class Submission < ApplicationRecord
     class_name: "Submission::Representation", dependent: :destroy
   has_one :exercise_representation, through: :submission_representation
 
+  # The association's own query picks the newest exercise representation that
+  # the submission has ever had. This uses its newest link, as preloading does.
+  def exercise_representation = submission_representation&.exercise_representation
+
   # TODO: It's important that we enforce rules on these to stop things from
   # going from the success states (passed/failed/errored/generated/completed)
   # backwards to the pending states.
@@ -89,6 +93,14 @@ class Submission < ApplicationRecord
     return true if (analysis_queued? || analysis_not_queued?) && track.has_analyzer?
 
     false
+  end
+
+  # Whether the result of a run at this git_sha should replace what the
+  # submission has, even if that run failed.
+  def needs_representation?(git_sha)
+    return false unless git_sha == self.git_sha
+
+    !representation_generated? && !submission_representation&.ops_success?
   end
 
   def has_automated_feedback? = num_automated_comments_by_type.values.sum.positive?

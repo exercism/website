@@ -74,3 +74,57 @@
     min-height: 0;
     overflow-y: auto;
 }
+
+/* Minimised, on phones. Any wider, the dock shows as usual. */
+
+.bar {
+    display: none;
+}
+
+@media (max-width: 640px) {
+    .minimised {
+        inset-block-start: auto;
+        border-top: 1px solid var(--borderColor7);
+        border-radius: 14px 14px 0 0;
+
+        /* The composer keeps its size, so the text stays scrolled to the same place. */
+        .body {
+            position: fixed;
+            inset: 0;
+            visibility: hidden;
+        }
+    }
+
+    .bar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        width: 100%;
+        padding: 12px 16px calc(12px + env(safe-area-inset-bottom, 0px));
+        border-radius: inherit;
+        color: var(--textColor1);
+
+        &:focus-visible {
+            outline: 2px solid var(--colorPurpleToBrightPurple);
+            outline-offset: -2px;
+        }
+    }
+
+    .barTitle {
+        overflow: hidden;
+        font-size: 17px;
+        font-weight: 600;
+        line-height: 1.5;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .barIcon {
+        flex-shrink: 0;
+        width: 18px;
+        height: 18px;
+        color: var(--textColor6);
+        transform: rotate(180deg);
+    }
+}

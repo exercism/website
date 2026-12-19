@@ -778,6 +778,10 @@ Nothing fetches other sites' titles for posts and messages saved before link tit
 Every composer has the same editor. The preview is in the editor's box (`EditorBox`), beside the text or behind Markdown and Preview tabs, and the line between them can be dragged. Both choices are kept in `localStorage`. A screen under 960px always has the tabs.
 
 - **Replies** open in `ReplyDock`, docked to the bottom of the screen, when someone clicks Reply. Every reply starts empty, with no @mention, as on Discourse. A reply to a post is headed "Reply to" its author. "Reply to this thread" and the opening post's Reply are headed "Reply to this thread", and the reply isn't linked to a post. The dock's footer links to the mentoring docs' Markdown guide, and Cancel closes it and keeps the draft. It stays open across forum pages, and its height is kept in `localStorage`. `hooks/forum/use-reply-dock.ts` holds which thread and post it replies to, and loads the draft with a partial reload of the thread page's optional `replyDraft` prop. After a reply, the page adds the post itself (see "Updating the thread page") and scrolls to it.
+  On a phone (640px or under) the dock covers the whole screen, so its header has a Minimise button.
+  It shrinks the dock to a bar at the bottom of the screen with the dock's title, such as "Reply to bob", so the reader can scroll the thread.
+  Tapping the bar, Reply, Edit, Quote or `Shift+c` brings the dock back (`isMinimised` in `useReplyDock`).
+  The composer stays mounted behind the bar, so the text, the cursor and the undo history are kept.
 - **New threads** open in a full-screen modal over the current page, without changing the URL. `hooks/forum/use-new-thread-modal.ts` loads the categories and draft with a partial reload of the optional `newThread` prop, which every forum page has.
 - **Edits** open in the same dock from the post's Edit button, and have no draft. Closing the dock, or opening it for another post, asks before it discards changes.
 - **Track and exercise** pickers show only for a category about tracks, and the **language** picker only for Translation.

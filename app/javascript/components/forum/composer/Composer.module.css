@@ -67,6 +67,36 @@
     gap: 8px;
 }
 
+/* Only a phone's dock covers the thread, so only a phone has the button. */
+.minimise {
+    display: none;
+
+    @media (max-width: 640px) {
+        display: grid;
+        place-items: center;
+        width: 32px;
+        height: 32px;
+        /* As .headerDraft, so the header's height stays the same, with the icon
+           in line with the editor's edge. */
+        margin-block: -4px;
+        margin-inline-end: -7px;
+        border-radius: 8px;
+        color: var(--textColor6);
+    }
+
+    svg {
+        width: 18px;
+        height: 18px;
+    }
+
+    &:hover,
+    &:focus-visible {
+        background: var(--backgroundColorD);
+        color: var(--textColor1);
+        outline: none;
+    }
+}
+
 /* The footer */
 
 .footer {

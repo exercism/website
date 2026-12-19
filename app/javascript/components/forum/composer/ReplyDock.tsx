@@ -1,4 +1,4 @@
-import React, { useEffect, useState, type CSSProperties } from 'react'
+import React, { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { router } from '@inertiajs/react'
 import type { ThreadsShowProps } from '@/components/forum/types'
 import {
@@ -12,13 +12,14 @@ import {
   type ReplyDockTarget,
 } from '@/hooks/forum/use-reply-dock'
 import { useDragResize } from '@/hooks/forum/use-drag-resize'
+import { requestEditorFocus } from '@/utils/forum/editor-focus'
 import { useAppTranslation } from '@/i18n/useAppTranslation'
 import { LoadingSpinner } from '../common/LoadingSpinner'
 import { PostDialog } from '../common/PostDialog'
-import { TrashLinesIcon } from '../icons'
+import { ChevronDownIcon, TrashLinesIcon } from '../icons'
 import deleteStyles from '../post/DeletePostModal.module.css'
 import { Composer } from './Composer'
-import type { ComposerTarget } from './composer-target'
+import { headingFor, type ComposerTarget } from './composer-target'
 import styles from './ReplyDock.module.css'
 
 const KEYBOARD_STEP = 40
@@ -27,7 +28,8 @@ const KEYBOARD_STEP = 40
  * The composer for replies and edits, docked to the bottom of the screen so
  * the reader can keep scrolling the thread while writing. The forum layout
  * renders it, so it stays open across forum pages. Dragging the top edge
- * resizes it. On phones it takes the whole screen. A spacer the same height as
+ * resizes it. On phones it takes the whole screen, and can be minimised to a bar
+ * so the reader can see the thread. A spacer the same height as
  * the dock sits at the end of the page, so the last post can scroll above it.
  */
 export function ReplyDock() {
@@ -38,6 +40,8 @@ export function ReplyDock() {
   const close = useReplyDock((state) => state.close)
   const hasUnsavedEdit = useReplyDock((state) => state.hasUnsavedEdit)
   const pendingDiscard = useReplyDock((state) => state.pendingDiscard)
+  const isMinimised = useReplyDock((state) => state.isMinimised)
+  const dockRef = useRef<HTMLElement>(null)
   const [height, setHeight] = useState<number | null>(null)
   useThreadsComingBack()
 
@@ -68,6 +72,12 @@ export function ReplyDock() {
     return () => window.removeEventListener('beforeunload', ask)
   }, [hasUnsavedEdit])
 
+  useEffect(() => {
+    if (!isMinimised) {
+      requestEditorFocus(dockRef.current)
+    }
+  }, [isMinimised])
+
   const drag = useDragResize({
     size: height ?? 0,
     resize: (next) => {
@@ -95,7 +105,8 @@ export function ReplyDock() {
     <>
       <div className={styles.spacer} style={heightStyle} aria-hidden="true" />
       <section
-        className={styles.dock}
+        ref={dockRef}
+        className={`${styles.dock} ${isMinimised ? styles.minimised : ''}`}
         style={heightStyle}
         data-reply-dock
         aria-label={target.edit ? t('editLabel') : t('replyLabel')}
@@ -111,6 +122,20 @@ export function ReplyDock() {
         >
           <span className={styles.grip} />
         </div>
+        {isMinimised && (
+          <button
+            type="button"
+            className={styles.bar}
+            aria-expanded={false}
+            autoFocus
+            onClick={() => useReplyDock.setState({ isMinimised: false })}
+          >
+            <span className={styles.barTitle}>
+              {headingFor(composerTarget(target))}
+            </span>
+            <ChevronDownIcon className={styles.barIcon} />
+          </button>
+        )}
         <div className={styles.body}>
           {draft === undefined ? (
             <LoadingSpinner label={t('loadingDraft')} />
@@ -126,6 +151,7 @@ export function ReplyDock() {
                 useReplyDock.setState({ hasUnsavedEdit })
               }
               onPublished={close}
+              onMinimise={() => useReplyDock.setState({ isMinimised: true })}
             />
           )}
         </div>

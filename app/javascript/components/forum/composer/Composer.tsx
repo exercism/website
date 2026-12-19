@@ -18,6 +18,7 @@ import {
   type ComposerTarget,
   type Problem,
 } from './composer-target'
+import { ChevronDownIcon } from '../icons'
 import { DraftIndicator } from './DraftIndicator'
 import { MarkdownEditor, type MarkdownEditorHandle } from './MarkdownEditor'
 import { MarkdownPreview } from './MarkdownPreview'
@@ -37,6 +38,7 @@ interface ComposerProps {
   // Closing keeps the draft, so the user can come back to it.
   onClose: () => void
   onPublished?: () => void
+  onMinimise?: () => void
   // Told whether the post being edited has changes.
   onUnsavedEdit?: (hasUnsavedEdit: boolean) => void
 }
@@ -52,6 +54,7 @@ export function Composer({
   variant = 'modal',
   onClose,
   onPublished,
+  onMinimise,
   onUnsavedEdit,
 }: ComposerProps) {
   const { t } = useAppTranslation('components/forum/composer/Composer.tsx')
@@ -180,6 +183,16 @@ export function Composer({
               status={draft.status}
               className={styles.headerDraft}
             />
+          )}
+          {onMinimise && (
+            <button
+              type="button"
+              className={styles.minimise}
+              aria-label={t('minimise')}
+              onClick={onMinimise}
+            >
+              <ChevronDownIcon />
+            </button>
           )}
           {variant === 'standalone' && (
             <>

@@ -8,15 +8,16 @@ class Tooling::Representer::HandleDeploy
   def call
     @old_representer_version = track.representer_version
     Track::UpdateRepresenterVersion.(track)
-    reprocess_exercises!
+    rerun_track!
   end
 
   private
   attr_reader :old_representer_version
 
-  def reprocess_exercises!
+  def rerun_track!
+    return unless track.has_representer?
     return if old_representer_version == track.representer_version
 
-    Exercise::Representation::TriggerRerunsForTrack.(track)
+    Submission::Representation::RerunForTrack.defer(track)
   end
 end

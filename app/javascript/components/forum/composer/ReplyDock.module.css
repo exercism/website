@@ -33,6 +33,18 @@
     }
 }
 
+/* On phones the open dock ends above the keyboard, and Safari's controls there
+   are see-through, so this covers the rest of the page. */
+.backdrop {
+    z-index: 50;
+    background: var(--backgroundColorA);
+    animation: slideUp 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+
+    @media (prefers-reduced-motion: reduce) {
+        animation: none;
+    }
+}
+
 @keyframes slideUp {
     from {
         transform: translateY(100%);
@@ -101,7 +113,7 @@
         justify-content: space-between;
         gap: 12px;
         width: 100%;
-        padding: 12px 16px calc(12px + env(safe-area-inset-bottom, 0px));
+        padding: 8px 16px calc(8px + env(safe-area-inset-bottom, 0px));
         border-radius: inherit;
         color: var(--textColor1);
 
@@ -120,11 +132,14 @@
         white-space: nowrap;
     }
 
-    .barIcon {
+    .maximise {
         flex-shrink: 0;
-        width: 18px;
-        height: 18px;
-        color: var(--textColor6);
-        transform: rotate(180deg);
+
+        svg {
+            width: 16px;
+            height: 16px;
+            margin-inline-end: 6px;
+            transform: rotate(180deg);
+        }
     }
 }

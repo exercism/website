@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState, type CSSProperties } from 'react'
+import { FloatingOverlay } from '@floating-ui/react'
 import { router } from '@inertiajs/react'
 import type { ThreadsShowProps } from '@/components/forum/types'
 import {
@@ -11,6 +12,8 @@ import {
   useReplyDock,
   type ReplyDockTarget,
 } from '@/hooks/forum/use-reply-dock'
+import { useFitToVisualViewport } from '@/hooks/use-fit-to-visual-viewport'
+import { useMediaQuery } from '@/hooks/use-media-query'
 import { useDragResize } from '@/hooks/forum/use-drag-resize'
 import { requestEditorFocus } from '@/utils/forum/editor-focus'
 import { useAppTranslation } from '@/i18n/useAppTranslation'
@@ -78,6 +81,11 @@ export function ReplyDock() {
     }
   }, [isMinimised])
 
+  const isPhone = useMediaQuery('(max-width: 640px)')
+  const isFullScreen =
+    isPhone && target !== null && height !== null && !isMinimised
+  useFitToVisualViewport(dockRef, isFullScreen)
+
   const drag = useDragResize({
     size: height ?? 0,
     resize: (next) => {
@@ -104,6 +112,9 @@ export function ReplyDock() {
   return (
     <>
       <div className={styles.spacer} style={heightStyle} aria-hidden="true" />
+      {isFullScreen && (
+        <FloatingOverlay lockScroll className={styles.backdrop} />
+      )}
       <section
         ref={dockRef}
         className={`${styles.dock} ${isMinimised ? styles.minimised : ''}`}
@@ -133,7 +144,10 @@ export function ReplyDock() {
             <span className={styles.barTitle}>
               {headingFor(composerTarget(target))}
             </span>
-            <ChevronDownIcon className={styles.barIcon} />
+            <span className={`btn-default btn-xs ${styles.maximise}`}>
+              <ChevronDownIcon />
+              {t('maximise')}
+            </span>
           </button>
         )}
         <div className={styles.body}>

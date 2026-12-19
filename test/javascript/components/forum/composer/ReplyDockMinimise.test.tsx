@@ -38,7 +38,10 @@ const editor = () =>
 const text = () => editor().state.doc.toString()
 const minimise = () =>
   fireEvent.click(screen.getByRole('button', { name: 'Minimise' }))
-const bar = (name: string) => screen.getByRole('button', { name })
+const bar = (title: string) =>
+  screen.getByRole('button', { name: `${title} Maximise` })
+const isMinimised = () =>
+  screen.queryByRole('button', { name: /Maximise/ }) !== null
 
 function type(insert: string) {
   act(() =>
@@ -50,6 +53,93 @@ function type(insert: string) {
 }
 
 afterEach(() => act(() => useReplyDock.getState().close()))
+
+// Answers the media query for phones, and returns a way to change the answer.
+function onPhone() {
+  let matches = true
+  const listeners = new Set<() => void>()
+  jest.spyOn(window, 'matchMedia').mockImplementation(
+    (media) =>
+      ({
+        media,
+        get matches() {
+          return matches && media === '(max-width: 640px)'
+        },
+        addEventListener: (_: string, listener: () => void) =>
+          media === '(max-width: 640px)' && listeners.add(listener),
+        removeEventListener: (_: string, listener: () => void) =>
+          listeners.delete(listener),
+      } as unknown as MediaQueryList)
+  )
+  return {
+    widen: () =>
+      act(() => {
+        matches = false
+        listeners.forEach((listener) => listener())
+      }),
+  }
+}
+
+describe('the page behind the dock on a phone', () => {
+  const isLocked = () => document.body.style.overflow === 'hidden'
+  const open = () =>
+    act(() => {
+      openReplyDock(toBob)
+      useReplyDock.setState({ draft: null })
+    })
+
+  afterEach(() => jest.restoreAllMocks())
+
+  it('is locked while the dock is open, and scrolls while it is minimised', () => {
+    onPhone()
+    render(<ReplyDock />)
+    expect(isLocked()).toBe(false)
+
+    open()
+    expect(isLocked()).toBe(true)
+    minimise()
+    expect(isLocked()).toBe(false)
+    fireEvent.click(bar('Reply to bob'))
+    expect(isLocked()).toBe(true)
+  })
+
+  it('scrolls again once the dock closes', () => {
+    onPhone()
+    render(<ReplyDock />)
+    open()
+
+    act(() => useReplyDock.getState().close())
+
+    expect(isLocked()).toBe(false)
+  })
+
+  it('scrolls again if the forum goes away with the dock open', () => {
+    onPhone()
+    const { unmount } = render(<ReplyDock />)
+    open()
+
+    unmount()
+
+    expect(isLocked()).toBe(false)
+  })
+
+  it('scrolls again if the window gets wider', () => {
+    const { widen } = onPhone()
+    render(<ReplyDock />)
+    open()
+
+    widen()
+
+    expect(isLocked()).toBe(false)
+  })
+
+  it('always scrolls on a wider screen', () => {
+    render(<ReplyDock />)
+    open()
+
+    expect(isLocked()).toBe(false)
+  })
+})
 
 it('keeps the text, the cursor and the undo history', () => {
   render(<ReplyDock />)
@@ -63,7 +153,7 @@ it('keeps the text, the cursor and the undo history', () => {
   expect(bar('Reply to bob')).toHaveFocus()
 
   fireEvent.click(bar('Reply to bob'))
-  expect(screen.queryByRole('button', { name: 'Reply to bob' })).toBeNull()
+  expect(isMinimised()).toBe(false)
   expect(text()).toBe('Half written')
   expect(editor().hasFocus).toBe(true)
   expect(editor().state.selection.main.head).toBe(2)
@@ -82,7 +172,7 @@ it('comes back with a quote added to the reply', () => {
 
   act(() => openReplyDock(toBob, { markdown: '> one\n\n' }))
 
-  expect(screen.queryByRole('button', { name: 'Reply to bob' })).toBeNull()
+  expect(isMinimised()).toBe(false)
   expect(text()).toBe('Half written\n\n> one\n\n')
   expect(editor().hasFocus).toBe(true)
 })

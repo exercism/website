@@ -60,8 +60,7 @@ class Submission::Representation::ProcessResults
   def handle_rerun!
     return process_rerun! if ops_status == 200 && ast_digest.present?
 
-    # A failed rerun leaves a submission that already has a representation as it was.
-    handle_create! if submission.reload.needs_representation?(git_sha)
+    Submission::Representation::ProcessFailedRerun.(submission, git_sha, :exceptioned)
   end
 
   def process_rerun!

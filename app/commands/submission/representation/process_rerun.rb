@@ -19,7 +19,6 @@ class Submission::Representation::ProcessRerun
     update_iteration_status!
     update_published_representation!
     recache!
-    broadcast!
   end
 
   private
@@ -65,8 +64,7 @@ class Submission::Representation::ProcessRerun
     return unless submissions_own_version?
     return if submission.representation_generated?
 
-    submission.representation_generated!
-    @status_changed = true
+    Submission::Representation::SetRerunStatus.(submission, :generated)
   end
 
   def update_iteration_status!
@@ -77,30 +75,15 @@ class Submission::Representation::ProcessRerun
 
   def update_published_representation!
     return unless solution.latest_published_iteration_submission == submission
+    return unless submission.exercise_representation
 
-    old_representation = solution.published_exercise_representation
-    new_representation = submission.exercise_representation
-    return if old_representation == new_representation
-
-    # Solution's callbacks queue a run of its tests, so this skips them.
-    solution.update_column(:published_exercise_representation_id, new_representation&.id)
-
-    [old_representation, new_representation].compact.each do |changed_representation|
-      Exercise::Representation::ScheduleRecache.(changed_representation)
-    end
+    Exercise::Representation::MovePublishedSolution.(solution, submission.exercise_representation)
   end
 
   def recache!
     return unless @needs_recache
 
     Exercise::Representation::ScheduleRecache.(representation)
-  end
-
-  def broadcast!
-    return unless @status_changed
-
-    submission.broadcast!
-    submission.iteration&.broadcast!
   end
 
   memoize

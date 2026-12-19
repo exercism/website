@@ -46,9 +46,9 @@ class Exercise::Representation::CreateOrUpdate
 
     # Don't overriden new feedback if it's been given (I don't think
     # this can ever occur but it's just a guard in case of some weirdness)
-    return if representation.has_feedback?
+    return if representation.has_feedback? || representation.has_draft_feedback?
 
-    # CarryOverFeedback keeps feedback live on the same exercise version.
+    # CarryOverFeedback handles feedback on the same exercise version.
     # A new exercise version means the exercise itself changed, so we can't
     # guarantee the feedback is still appropriate and only save it as a draft.
     return if representation.exercise_version == old_representation.exercise_version

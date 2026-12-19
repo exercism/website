@@ -71,7 +71,7 @@ class Solution::UpdateToLatestExerciseVersion
   # that has never been analysed would show as pending for ever if it got the
   # status of a normal run. A rerun leaves what the student sees as it is.
   def rerun_rosetta_representation!
-    return Submission::Representation::Rerun.defer(submission) unless submission.reload_submission_representation&.ops_success?
+    return Submission::Representation::Rerun.defer(submission) unless submission.reload.exercise_representation
     return if submission.representation_generated?
 
     Submission::Representation::SetRerunStatus.(submission, :generated)

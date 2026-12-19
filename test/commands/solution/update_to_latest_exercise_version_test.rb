@@ -88,6 +88,7 @@ class Solution::UpdateToLatestExerciseVersionTest < ActiveSupport::TestCase
       Track.any_instance.stubs(rosetta_representations?: true)
       Submission::File.any_instance.stubs(:content).returns("some code")
       stub_rosetta!(representation: { representation: "ast", mapping: {}, version: 2 })
+      create(:exercise_representation, exercise:, ast: "ast")
 
       statuses = Submission.representation_statuses.keys.product(Submission.analysis_statuses.keys, [true, false])
       submissions = statuses.to_h do |representation_status, analysis_status, represented|
@@ -111,7 +112,7 @@ class Solution::UpdateToLatestExerciseVersionTest < ActiveSupport::TestCase
         perform_enqueued_jobs(only: ->(job) { job[:args].first.start_with?("Submission::Representation::") })
         submissions.each do |status, submission|
           refute pending.(submission), status.inspect unless pending_before[status]
-          assert Submission.find(submission.id).submission_representation.ops_success?
+          assert_equal "ast", Submission.find(submission.id).exercise_representation.ast
         end
       end
     end

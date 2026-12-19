@@ -54,7 +54,7 @@ class Solution::UpdateToLatestExerciseVersion
   end
 
   def rerun_submission_representation!
-    return unless solution.exercise.has_representer?
+    return unless solution.track.has_representer? || solution.track.rosetta_representations?
 
     # We might have already run this when running the head test run
     # If we do, then sync the status to it

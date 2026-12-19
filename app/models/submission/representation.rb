@@ -24,6 +24,15 @@ class Submission::Representation < ApplicationRecord
     class_name: "Exercise::Representation",
     inverse_of: :submission_representations
 
+  scope :with_exercise_representation, lambda {
+    where(<<~SQL.squish)
+      EXISTS (
+        SELECT 1 FROM exercise_representations
+        WHERE exercise_representations.exercise_id_and_ast_digest_idx_cache = submission_representations.exercise_id_and_ast_digest_idx_cache
+      )
+    SQL
+  }
+
   before_create do
     self.ast_digest = self.class.digest_ast(ast) unless self.ast_digest
     self.exercise_id_and_ast_digest_idx_cache = "#{submission.exercise_id}|#{ast_digest}"

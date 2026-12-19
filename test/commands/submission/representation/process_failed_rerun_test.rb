@@ -8,7 +8,7 @@ class Submission::Representation::ProcessFailedRerunTest < ActiveSupport::TestCa
   Submission.representation_statuses.except("queued").each_key do |status|
     test "leaves a #{status} submission with a representation alone" do
       submission = create(:submission, track: @track, representation_status: status)
-      create(:submission_representation, submission:)
+      represent!(submission)
 
       Submission::Representation::ProcessFailedRerun.(submission, submission.git_sha, :exceptioned)
 
@@ -18,7 +18,7 @@ class Submission::Representation::ProcessFailedRerunTest < ActiveSupport::TestCa
 
   test "frees a queued submission with a representation" do
     submission = create(:submission, track: @track, representation_status: :queued)
-    create(:submission_representation, submission:)
+    represent!(submission)
 
     Submission::Representation::ProcessFailedRerun.(submission, submission.git_sha, :exceptioned)
 
@@ -47,5 +47,11 @@ class Submission::Representation::ProcessFailedRerunTest < ActiveSupport::TestCa
     Submission::Representation::ProcessFailedRerun.(submission, "another sha", :exceptioned)
 
     assert submission.reload.representation_queued?
+  end
+
+  private
+  def represent!(submission)
+    create(:submission_representation, submission:, ast: "ast")
+    create(:exercise_representation, exercise: submission.exercise, ast: "ast")
   end
 end

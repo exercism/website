@@ -16,5 +16,5 @@ class Submission::Representation::ProcessFailedRerun
   end
 
   private
-  def has_representation? = !!submission.submission_representation&.ops_success?
+  def has_representation? = submission.exercise_representation.present?
 end

@@ -3,7 +3,16 @@ class Submission::Representation::Init
 
   # These tracks get their representations from Rosetta. Every other track uses
   # its own representer, or the basic one if it doesn't have one.
-  ROSETTA_TRACK_SLUGS = [].freeze
+  ROSETTA_TRACK_SLUGS = %w[
+    05ab1e 8th abap ada arm32-assembly arm64-assembly arturo awk babashka ballerina bash batch bqn c
+    c3lang cairo ceylon cfml chapel clojurescript cobol coffeescript coq d dart dataweave delphi
+    dyalog-apl emacs-lisp erlang euphoria factor forth fortran free-pascal func futhark gleam
+    gnucobol groovy harbour haskell haxe hlsl idris io j jai jq julia kotlin lean lfe lua mips
+    moonscript nim nix nushell objective-c ocaml odin perl5 pharo-smalltalk phix plsql pony
+    powershell prolog purescript pyret qsharp r racket reasonml red rescript rexx risc-v roc sather
+    scala scheme sed seed7 shen sml snobol4 solidity sqlite squirrel swift system-verilog tact tasm
+    tcl uiua unison vbnet vimscript vlang x86-64-assembly yamlscript z3 zig
+  ].freeze
 
   # - submission: represents a submission, which shows as queued until it's done.
   # - exercise: only updates the exercise's representations.

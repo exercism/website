@@ -1,39 +1,50 @@
-# Moves a published solution to another representation, and updates the cached
-# columns of both without reading their other solutions. Recache works the same
-# columns out from scratch, which takes longer the more solutions there are.
+# Points a published solution at its submission's current representation, and
+# updates the cached columns of the old and new representations without reading
+# their other solutions. Recache works the same columns out from scratch, which
+# takes longer the more solutions there are.
+#
+# The locks are always taken in the same order, so that concurrent moves can't
+# deadlock: the solution, then the representations by id. The solution is read
+# again once it's locked, so a repeated or concurrent move counts it once.
 class Exercise::Representation::MovePublishedSolution
   include Mandate
 
-  initialize_with :solution, :new_representation
+  initialize_with :solution
 
   def call
-    return if old_representation == new_representation
+    solution.with_no_key_lock do
+      next unless needs_moving?
 
-    ActiveRecord::Base.transaction do
-      move_solution!
+      lock_representations!
+      remove_from_old_representation!
+      add_to_new_representation!
 
-      # Always locking in the same order stops concurrent moves from deadlocking.
-      [old_representation, new_representation].compact.sort_by(&:id).each do |representation|
-        representation.with_lock { update_cache!(representation) }
-      end
+      # Solution's callbacks queue a run of its tests, so this skips them.
+      solution.update_column(:published_exercise_representation_id, new_representation.id)
+      @moved = true
     end
 
-    # The featured solutions of the old representation can have moved.
-    Exercise::Representation::ScheduleRecache.(old_representation) if old_representation
-    Exercise::Representation::ScheduleRecache.(new_representation)
+    schedule_recaches!
   end
 
   private
-  # Solution's callbacks queue a run of its tests, so this skips them.
-  def move_solution! = solution.update_column(:published_exercise_representation_id, new_representation.id)
+  def needs_moving? = new_representation && new_representation != old_representation
 
-  def update_cache!(representation)
-    return add_to!(representation) if representation == new_representation
-
-    representation.update!(num_published_solutions: [representation.num_published_solutions - 1, 0].max)
+  def lock_representations!
+    @representations = Exercise::Representation.where(id: [old_representation&.id, new_representation.id]).
+      order(:id).lock("FOR NO KEY UPDATE").index_by(&:id)
   end
 
-  def add_to!(representation)
+  def remove_from_old_representation!
+    return unless old_representation
+
+    locked(old_representation).then do |representation|
+      representation.update!(num_published_solutions: [representation.num_published_solutions - 1, 0].max)
+    end
+  end
+
+  def add_to_new_representation!
+    representation = locked(new_representation)
     representation.num_published_solutions += 1
     feature_solution!(representation) unless solution.user_id == User::GHOST_USER_ID
     representation.save!
@@ -53,8 +64,20 @@ class Exercise::Representation::MovePublishedSolution
     representation.prestigious_solution_author_track_reputation = reputation
   end
 
+  # The old representation's featured solutions can have moved.
+  def schedule_recaches!
+    return unless @moved
+
+    @representations.each_value { |representation| Exercise::Representation::ScheduleRecache.(representation) }
+  end
+
+  def locked(representation) = @representations.fetch(representation.id)
+
   memoize
   def old_representation = solution.published_exercise_representation
+
+  memoize
+  def new_representation = solution.published_iterations.last&.submission&.exercise_representation
 
   memoize
   def reputation

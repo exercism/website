@@ -290,6 +290,25 @@ class Submission::Representation::RerunForTrackTest < ActiveSupport::TestCase
     assert_equal 2, @tooling_jobs.size
   end
 
+  [ActiveRecord::Deadlocked, ActiveRecord::LockWaitTimeout].each do |error|
+    test "reruns a submission in its own job after #{error}" do
+      submission = create_submission("old", new_ast: "new")
+      original = Submission::Representation::Init.method(:call)
+      failures = [error]
+      Submission::Representation::Init.stubs(:call).with do |*args, **kwargs|
+        raise failures.pop, "lock" if failures.any?
+
+        original.unbind.bind_call(Submission::Representation::Init, *args, **kwargs)
+        true
+      end
+
+      rerun!
+
+      assert_equal [submission], @tooling_jobs.pluck(:submission)
+      assert_equal 1, performed_commands["Submission::Representation::Rerun"]
+    end
+  end
+
   test "moves the published solution, and recaches each representation once" do
     old = create_old_representation("old")
     submissions = Array.new(5) { create_submission("old", new_ast: "new", published_as: old) }

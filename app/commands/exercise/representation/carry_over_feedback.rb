@@ -11,7 +11,7 @@ class Exercise::Representation::CarryOverFeedback
     return unless feedback_source
 
     # Another job or a mentor can have added feedback since the check above.
-    representation.with_lock do
+    representation.with_no_key_lock do
       copy_feedback!
       copy_draft_feedback!
     end

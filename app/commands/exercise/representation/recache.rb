@@ -29,7 +29,8 @@ class Exercise::Representation::Recache
       # This has to come first, so that a change made during the recache schedules another one.
       Rails.cache.delete(Exercise::Representation::ScheduleRecache.cache_key(representation))
 
-      update_model!
+      # The lock stops this overwriting the count while MovePublishedSolution changes it.
+      representation.with_no_key_lock { update_model! }
       Exercise::Representation::UpdateNumSubmissions.(representation)
     end
   end

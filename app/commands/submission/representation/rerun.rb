@@ -1,6 +1,8 @@
 class Submission::Representation::Rerun
   include Mandate
 
+  queue_as :background
+
   initialize_with :submission
 
   def call

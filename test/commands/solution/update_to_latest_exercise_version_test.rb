@@ -69,6 +69,55 @@ class Solution::UpdateToLatestExerciseVersionTest < ActiveSupport::TestCase
     Solution::UpdateToLatestExerciseVersion.(solution)
   end
 
+  test "reruns representation if the track uses Rosetta" do
+    track = create :track, has_representer: false
+    Track.any_instance.stubs(rosetta_representations?: true)
+    solution = create(:concept_solution, exercise: create(:concept_exercise, track:))
+    submission = create(:iteration, solution:).submission
+
+    Submission::Representation::Init.expects(:call).never
+    Submission::Representation::Rerun.expects(:defer).with(submission)
+
+    Solution::UpdateToLatestExerciseVersion.(solution)
+  end
+
+  [true, false].each do |has_analyzer|
+    test "never makes a solution pending if the track uses Rosetta (analyzer: #{has_analyzer})" do
+      track = create(:track, has_representer: false, has_analyzer:)
+      exercise = create(:concept_exercise, track:)
+      Track.any_instance.stubs(rosetta_representations?: true)
+      Submission::File.any_instance.stubs(:content).returns("some code")
+      stub_rosetta!(representation: { representation: "ast", mapping: {}, version: 2 })
+      create(:exercise_representation, exercise:, ast: "ast")
+
+      statuses = Submission.representation_statuses.keys.product(Submission.analysis_statuses.keys, [true, false])
+      submissions = statuses.to_h do |representation_status, analysis_status, represented|
+        submission = create(:submission, solution: create(:concept_solution, exercise:), tests_status: :passed,
+          representation_status:, analysis_status:)
+        create(:submission_file, submission:, content: nil)
+        create(:submission_test_run, submission:)
+        create(:submission_representation, submission:, ast: "ast") if represented
+        create(:iteration, submission:)
+        [[representation_status, analysis_status, represented], submission]
+      end
+      pending = ->(submission) { Submission.find(submission.id).iteration.status.analyzing? }
+      pending_before = submissions.transform_values(&pending)
+      clear_enqueued_jobs
+
+      # The second time, every submission has a representation
+      2.times do
+        submissions.each_value { |submission| Solution::UpdateToLatestExerciseVersion.(Solution.find(submission.solution_id)) }
+        submissions.each { |status, submission| refute pending.(submission), status.inspect unless pending_before[status] }
+
+        perform_enqueued_jobs(only: ->(job) { job[:args].first.start_with?("Submission::Representation::") })
+        submissions.each do |status, submission|
+          refute pending.(submission), status.inspect unless pending_before[status]
+          assert_equal "ast", Submission.find(submission.id).exercise_representation.ast
+        end
+      end
+    end
+  end
+
   test "updates solution's published exercise representation" do
     solution = create :concept_solution
 

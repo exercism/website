@@ -1,6 +1,10 @@
 class Submission::Representation::Init
   include Mandate
 
+  # These tracks get their representations from Rosetta. Every other track uses
+  # its own representer, or the basic one if it doesn't have one.
+  ROSETTA_TRACK_SLUGS = [].freeze
+
   # - submission: represents a submission, which shows as queued until it's done.
   # - exercise: only updates the exercise's representations.
   # - rerun: represents a submission again. The submission stays exactly as it is
@@ -18,6 +22,8 @@ class Submission::Representation::Init
   end
 
   def call
+    return generate_with_rosetta! if track.rosetta_representations?
+
     queue_job!.tap do
       update_status!
     end
@@ -39,12 +45,25 @@ class Submission::Representation::Init
   end
 
   def generate_basic!
-    # Reruns are already inside a background job, so they run straight away.
-    # Queueing a job for every iteration of a track would use too much memory.
-    return Submission::Representation::GenerateBasic.(submission, git_sha:, reason: :rerun) if type == :rerun
+    return Submission::Representation::GenerateBasic.(submission, git_sha:, reason: :rerun) if rerun?
 
     Submission::Representation::GenerateBasic.defer(submission)
   end
+
+  def generate_with_rosetta!
+    job = run_in_background ? Submission::Representation::Generate::InBackground : Submission::Representation::Generate
+    return job.(submission, git_sha, reason: :rerun) if rerun?
+
+    # The job sets the status too, so it has to be queued after this.
+    update_status!
+
+    job.defer(submission, git_sha, reason: context[:reason])
+  end
+
+  # Reruns are already inside a background job, so unless the track has its own
+  # representer, they run straight away. Queueing a job for every iteration of
+  # a track would use too much memory.
+  def rerun? = type == :rerun
 
   delegate :track, to: :submission
 

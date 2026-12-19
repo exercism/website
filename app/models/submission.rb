@@ -36,7 +36,26 @@ class Submission < ApplicationRecord
   has_one :submission_representation, # rubocop:disable Rails/InverseOf
     ->(s) { where(exercise_representer_version: s.exercise_representer_version).order(id: :desc) },
     class_name: "Submission::Representation", dependent: :destroy
-  has_one :exercise_representation, through: :submission_representation
+
+  # The newest link that leads to a representation. A failed run adds a link that
+  # doesn't, and the submission keeps the representation it had before.
+  has_one :representation_link, # rubocop:disable Rails/InverseOf
+    lambda { |s|
+      where(exercise_representer_version: s.exercise_representer_version).
+        with_exercise_representation.
+        order(id: :desc)
+    },
+    class_name: "Submission::Representation", dependent: nil
+  has_one :exercise_representation, through: :representation_link
+
+  # The association's own query would pick the newest exercise representation from
+  # any of the submission's links. This uses the newest link, as preloading does.
+  def exercise_representation
+    association = association(:exercise_representation)
+    association.target = find_exercise_representation unless association.loaded?
+
+    super
+  end
 
   # TODO: It's important that we enforce rules on these to stop things from
   # going from the success states (passed/failed/errored/generated/completed)
@@ -212,6 +231,16 @@ class Submission < ApplicationRecord
   end
 
   private
+  def find_exercise_representation
+    Exercise::Representation.joins(:submission_representations).
+      where(submission_representations: { submission_id: id, exercise_representer_version: }).
+      order(
+        'submission_representations.id DESC',
+        'exercise_representations.exercise_version DESC',
+        'exercise_representations.id DESC'
+      ).first
+  end
+
   memoize
   def num_automated_comments_by_type
     {

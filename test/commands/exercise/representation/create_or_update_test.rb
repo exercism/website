@@ -160,6 +160,19 @@ class Exercise::Representation::CreateOrUpdateTest < ActiveSupport::TestCase
     assert_nil new_representation.draft_feedback_markdown
   end
 
+  test "a new submission with the same representation keeps the feedback live on the new representer version" do
+    submission = create :submission
+    old_representation = create(:exercise_representation, :with_feedback, exercise: submission.exercise, ast: "same")
+
+    new_representation = Exercise::Representation::CreateOrUpdate.(
+      submission, "same", old_representation.ast_digest, {}, 2, 1, Time.current, "some_git_sha"
+    )
+
+    refute_equal old_representation, new_representation
+    assert_equal old_representation.feedback_author, new_representation.feedback_author
+    assert_equal old_representation.feedback_markdown, new_representation.feedback_markdown
+  end
+
   test "copying feedback when representer version has changed sends no notifications" do
     submission = create :submission
     create :exercise_representation, :with_feedback, exercise: submission.exercise,

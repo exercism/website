@@ -20,6 +20,21 @@ class Exercise::Representation::Recache
   # rubocop:enable Style/IfUnlessModifier
   # rubocop:enable Style/GuardClause
 
+  # Keeps the recaches from a rerun of a whole track off the queue that new
+  # submissions use. Queue it with ScheduleRecache.
+  class InBackground < self
+    queue_as :background
+
+    def call
+      # This has to come first, so that a change made during the recache schedules another one.
+      Rails.cache.delete(Exercise::Representation::ScheduleRecache.cache_key(representation))
+
+      # The lock stops this overwriting the count while MovePublishedSolution changes it.
+      representation.with_no_key_lock { update_model! }
+      Exercise::Representation::UpdateNumSubmissions.(representation)
+    end
+  end
+
   private
   delegate :exercise, to: :representation
 

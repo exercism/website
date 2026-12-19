@@ -536,8 +536,8 @@ importers:
         specifier: ^1.0.1
         version: 1.0.1(@typescript/typescript6@6.0.2)
       '@exercism/javascript-browser-test-runner':
-        specifier: ^3.0.0
-        version: 3.0.0
+        specifier: ^4.0.0
+        version: 4.0.0
       '@exercism/twine2-story-format':
         specifier: https://github.com/exercism/twine2-story-format.git
         version: https://codeload.github.com/exercism/twine2-story-format/tar.gz/32d6be1cb5a271ec4b61c3fe55b27e2f7df36255
@@ -2394,8 +2394,8 @@ packages:
     peerDependencies:
       typescript: ^5.4.5
 
-  '@exercism/javascript-browser-test-runner@3.0.0':
-    resolution: {integrity: sha512-c7+ixtrp8Iq6bOf7rYPfa2024KR7CI447fKVBL9+AWFn/J5cge/DrlOY5TGixuJf5rV92u//ePSlY/zoCmHHGQ==}
+  '@exercism/javascript-browser-test-runner@4.0.0':
+    resolution: {integrity: sha512-uF9KCPHN8jhPaxMdgpUCFQkEMD+5tuQSAbsgTitKNk/b7HshKknc44YFdm9+iytLzXk7y3OG3fEqpfpmohKqGA==}
 
   '@exercism/lezer-cpp@1.0.1':
     resolution: {integrity: sha512-zYaJIuWzQhAH6E9pBai3LMiUkJBeH/Faob7Xb6hpe25IGQ0BQVJ60EPQ5x2Fbc+JSlQtunPFzSAu/arwh3QOjw==}
@@ -9516,7 +9516,7 @@ snapshots:
     dependencies:
       typescript: '@typescript/typescript6@6.0.2'
 
-  '@exercism/javascript-browser-test-runner@3.0.0': {}
+  '@exercism/javascript-browser-test-runner@4.0.0': {}
 
   '@exercism/lezer-cpp@1.0.1':
     dependencies:

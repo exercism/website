@@ -27,7 +27,6 @@ class SerializeIterations
       solution: :latest_iteration,
       submission: %i[
         analysis
-        submission_representation
         exercise_representation
         solution
       ]

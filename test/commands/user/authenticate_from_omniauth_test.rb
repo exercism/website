@@ -71,6 +71,31 @@ class User::AuthenticateFromOmniauthTest < ActiveSupport::TestCase
     assert_equal "user22", user.github_username
   end
 
+  test "keeps the noreply email if another account uses the GitHub email" do
+    create :user, email: "user@exercism.org"
+    user = create :user, provider: "github", uid: "111", email: "user@users.noreply.github.com"
+    auth = stub(provider: "github", uid: "111", info: stub(email: "user@exercism.org", nickname: "user22", image: nil))
+
+    assert_equal user, User::AuthenticateFromOmniauth.(auth)
+
+    user.reload
+    assert_equal "user@users.noreply.github.com", user.email
+    assert_equal "user22", user.github_username
+  end
+
+  test "signs in a uid match whose GitHub username another account holds" do
+    create :user, github_username: "user22"
+    user = create :user, provider: "github", uid: "111", github_username: "old-name"
+    auth = stub(provider: "github", uid: "111", info: stub(nickname: "user22", image: nil))
+
+    result = User::AuthenticateFromOmniauth.(auth)
+
+    assert_equal user, result
+    refute result.data.changed?
+    result.remember_me!
+    assert_equal "old-name", user.reload.github_username
+  end
+
   test "updates avatar if missing" do
     user = create :user, provider: "github", uid: "111", avatar_url: nil, avatar: nil
     auth = stub(provider: "github", uid: "111", info: stub(image: "http://some.image/avatar.jpg", nickname: "foobar"))

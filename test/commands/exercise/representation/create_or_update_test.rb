@@ -222,12 +222,22 @@ class Exercise::Representation::CreateOrUpdateTest < ActiveSupport::TestCase
     assert_nil new_representation.feedback_type
   end
 
-  test "triggers reruns" do
+  test "triggers reruns when the exercise version changes" do
     submission = create :submission
 
     Exercise::Representation::CreateOrUpdate.(submission, 'def foo', 'hq471b', { 'a' => 'test' }, 1, 1, Time.zone.now, "sha1")
 
     Exercise::Representation::TriggerReruns.expects(:defer).once.with(anything, "sha2")
+
+    Exercise::Representation::CreateOrUpdate.(submission, 'def foo', 'hq471b', { 'a' => 'test' }, 1, 2, Time.zone.now, "sha2")
+  end
+
+  test "does not trigger reruns when only the representer version changes" do
+    submission = create :submission
+
+    Exercise::Representation::CreateOrUpdate.(submission, 'def foo', 'hq471b', { 'a' => 'test' }, 1, 1, Time.zone.now, "sha1")
+
+    Exercise::Representation::TriggerReruns.expects(:defer).never
 
     Exercise::Representation::CreateOrUpdate.(submission, 'def foo', 'hq471b', { 'a' => 'test' }, 2, 1, Time.zone.now, "sha2")
   end

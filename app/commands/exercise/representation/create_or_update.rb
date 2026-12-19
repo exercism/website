@@ -60,6 +60,15 @@ class Exercise::Representation::CreateOrUpdate
   end
 
   def trigger_reruns!
+    return if only_representer_version_changed?
+
     Exercise::Representation::TriggerReruns.defer(old_representation, git_sha)
+  end
+
+  # Submission::Representation::RerunForTrack reruns every submission after a
+  # representer change, so they mustn't trigger reruns of each other as well.
+  def only_representer_version_changed?
+    representation.exercise_version == old_representation.exercise_version &&
+      representation.representer_version != old_representation.representer_version
   end
 end

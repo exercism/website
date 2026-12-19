@@ -399,7 +399,11 @@ class API::SolutionsControllerTest < API::BaseTestCase
         ]
       }.to_json
 
-      assert_equal expected, response.body
+      # The unlocked exercises are returned in no particular order
+      expected_body = JSON.parse(expected)
+      actual_body = JSON.parse(response.body)
+      [expected_body, actual_body].each { |body| body["unlocked_exercises"].sort_by! { |exercise| exercise["slug"] } }
+      assert_equal expected_body, actual_body
     end
   end
 

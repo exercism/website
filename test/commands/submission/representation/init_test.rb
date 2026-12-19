@@ -172,7 +172,7 @@ class Submission::Representation::InitTest < ActiveSupport::TestCase
   end
 
   test "a rerun represents a submission that was left queued" do
-    track = create :track, slug: "bash", has_representer: false
+    track = create :track, slug: "bash", has_representer: false, has_analyzer: false
     exercise = create(:practice_exercise, track:)
     submission = create :submission, solution: create(:practice_solution, exercise:), representation_status: :queued
     create(:submission_file, submission:)

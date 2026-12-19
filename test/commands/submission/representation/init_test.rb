@@ -161,6 +161,31 @@ class Submission::Representation::InitTest < ActiveSupport::TestCase
     Submission::Representation::Init.(submission)
   end
 
+  test "only tracks without a working representer use Rosetta" do
+    own_representer_slugs = %w[
+      clojure common-lisp cpp crystal csharp elixir elm fsharp gdscript go
+      java javascript php python raku ruby rust typescript wasm wren
+    ]
+
+    assert_empty Submission::Representation::Init::ROSETTA_TRACK_SLUGS & own_representer_slugs
+    assert create(:track, slug: "bash").rosetta_representations?
+  end
+
+  test "a rerun represents a submission that was left queued" do
+    track = create :track, slug: "bash", has_representer: false, has_analyzer: false
+    exercise = create(:practice_exercise, track:)
+    submission = create :submission, solution: create(:practice_solution, exercise:), representation_status: :queued
+    create(:submission_file, submission:)
+    create(:iteration, submission:)
+    stub_rosetta!(representation: { representation: "ast", mapping: {}, version: 2 })
+
+    Submission::Representation::RerunForTrack.(track)
+    perform_enqueued_jobs_until_empty
+
+    assert submission.reload.representation_generated?
+    assert_equal "ast", submission.exercise_representation.ast
+  end
+
   test "honours arguments when using Rosetta" do
     submission = create_rosetta_submission
 

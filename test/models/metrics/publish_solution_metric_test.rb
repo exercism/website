@@ -4,7 +4,7 @@ class Metrics::PublishSolutionTest < ActiveSupport::TestCase
   test "create metric" do
     freeze_time do
       track = create :track, id: 2
-      user = create :user, id: 3
+      user = create :user
       solution = create :concept_solution, id: 4
       occurred_at = Time.current - 5.seconds
       request_context = { country_code: 'US' }

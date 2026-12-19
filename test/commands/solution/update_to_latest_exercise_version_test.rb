@@ -69,6 +69,17 @@ class Solution::UpdateToLatestExerciseVersionTest < ActiveSupport::TestCase
     Solution::UpdateToLatestExerciseVersion.(solution)
   end
 
+  test "reruns representation if the track uses Rosetta" do
+    track = create :track, has_representer: false
+    Track.any_instance.stubs(rosetta_representations?: true)
+    solution = create(:concept_solution, exercise: create(:concept_exercise, track:))
+    submission = create(:iteration, solution:).submission
+
+    Submission::Representation::Init.expects(:call).with(submission, run_in_background: true)
+
+    Solution::UpdateToLatestExerciseVersion.(solution)
+  end
+
   test "updates solution's published exercise representation" do
     solution = create :concept_solution
 

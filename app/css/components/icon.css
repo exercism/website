@@ -222,6 +222,9 @@
     &.--sml {
         --track-icon-color: var(--track-color-sml);
     }
+    &.--snobol4 {
+        --track-icon-color: var(--track-color-snobol4);
+    }
     &.--swift {
         --track-icon-color: var(--track-color-swift);
     }

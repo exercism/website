@@ -45,7 +45,7 @@ export type TestRun = {
 export type Test = {
   name: string
   status: TestStatus
-  testCode: string
+  testCode: string | null
   message: string
   messageHtml: string
   output: string

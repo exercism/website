@@ -115,7 +115,7 @@
     "@exercism/highlightjs-unison": "^1.0.1",
     "@exercism/highlightjs-v": "^1.0.1",
     "@exercism/highlightjs-yamlscript": "^1.0.1",
-    "@exercism/javascript-browser-test-runner": "^3.0.0",
+    "@exercism/javascript-browser-test-runner": "^4.0.0",
     "@exercism/twine2-story-format": "https://github.com/exercism/twine2-story-format.git",
     "@floating-ui/react": "^0.27.20",
     "@floating-ui/react-dom": "^2.1.9",

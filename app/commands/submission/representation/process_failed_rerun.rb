@@ -4,7 +4,7 @@ class Submission::Representation::ProcessFailedRerun
   initialize_with :submission, :git_sha, :result
 
   def call
-    submission.with_lock do
+    submission.with_no_key_lock do
       # The run was for a newer exercise version (see Rerun), or the submission
       # has moved to another version since.
       next unless git_sha == submission.git_sha

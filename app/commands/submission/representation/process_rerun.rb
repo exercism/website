@@ -9,16 +9,18 @@ class Submission::Representation::ProcessRerun
     :representer_version, :exercise_version
 
   def call
-    submission.with_lock do
+    # This locks the submission and then the new representation. The move below
+    # has its own transaction, so it never holds these locks.
+    submission.with_no_key_lock do
       create_exercise_representation!
       update_last_submitted_at!
       link_submission!
       update_status!
     end
 
-    update_iteration_status!
-    update_published_representation!
     recache!
+    update_iteration_status!
+    move_published_solution!
   end
 
   private
@@ -36,9 +38,8 @@ class Submission::Representation::ProcessRerun
   end
 
   def update_last_submitted_at!
-    return if representation.last_submitted_at >= submission.created_at
-
-    representation.update!(last_submitted_at: submission.created_at)
+    Exercise::Representation.where(id: representation.id, last_submitted_at: ...submission.created_at).
+      update_all(last_submitted_at: submission.created_at)
   end
 
   # This makes a new link even if an older one has the same digest, because the
@@ -73,11 +74,10 @@ class Submission::Representation::ProcessRerun
     solution.update_iteration_status!
   end
 
-  def update_published_representation!
+  def move_published_solution!
     return unless solution.latest_published_iteration_submission == submission
-    return unless submission.exercise_representation
 
-    Exercise::Representation::MovePublishedSolution.(solution, submission.exercise_representation)
+    Exercise::Representation::MovePublishedSolution.(solution)
   end
 
   def recache!

@@ -15,6 +15,15 @@ class Submission::Representation::ProcessResults
     end
   end
 
+  # A rerun that hits a deadlock or a lock timeout is processed again in its own
+  # job, which the job system retries if it happens again.
+  class InBackground < self
+    queue_as :background
+
+    private
+    def process_rerun_again!(error) = raise(error)
+  end
+
   private
   attr_reader :exercise_representation, :submission_representation
 
@@ -61,6 +70,18 @@ class Submission::Representation::ProcessResults
     return process_rerun! if ops_status == 200 && ast_digest.present?
 
     Submission::Representation::ProcessFailedRerun.(submission, git_sha, :exceptioned)
+  rescue ActiveRecord::TransactionRollbackError, ActiveRecord::LockWaitTimeout => e
+    process_rerun_again!(e)
+  end
+
+  def process_rerun_again!(_error)
+    Submission::Representation::ProcessResults::InBackground.defer(
+      submission, git_sha,
+      reason,
+      tooling_job_id, ops_status,
+      ast, ast_digest, mapping,
+      representer_version, exercise_version
+    )
   end
 
   def process_rerun!
@@ -69,6 +90,8 @@ class Submission::Representation::ProcessResults
       ast, ast_digest, mapping,
       representer_version, exercise_version
     )
+  rescue ActiveRecord::TransactionRollbackError, ActiveRecord::LockWaitTimeout
+    raise
   rescue StandardError => e
     raise unless Rails.env.production?
 

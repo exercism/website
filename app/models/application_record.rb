@@ -7,6 +7,11 @@ class ApplicationRecord < ActiveRecord::Base
 
   def just_created? = id_previously_changed?
 
+  # Like with_lock, but other transactions can still insert and update rows that
+  # reference this one. A foreign key check waits for with_lock's FOR UPDATE,
+  # so two transactions that each lock a row and reference the other's deadlock.
+  def with_no_key_lock(&) = with_lock("FOR NO KEY UPDATE", &)
+
   # The approximate number of rows, from Postgres's statistics. A table that
   # has never been analysed has no estimate (reltuples is -1), and the estimate
   # for a small table can be stale, so below this size we count the rows.

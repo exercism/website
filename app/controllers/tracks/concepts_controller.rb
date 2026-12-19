@@ -41,7 +41,7 @@ class Tracks::ConceptsController < ApplicationController
     @mastered = @user_track.concept_mastered?(@concept)
 
     # TODO: This needs a test (this whole thing does!)
-    @prerequisite_names = Concept.joins(:unlocked_exercises).
+    @prerequisite_names = @user_track.enabled_concepts(Concept.joins(:unlocked_exercises)).
       where('exercise_prerequisites.exercise_id': @user_track.concept_exercises_for_concept(@concept)).
       pluck(:slug, :name).
       reject { |slug, _name| @user_track.concept_learnt?(slug) }.
@@ -78,6 +78,7 @@ class Tracks::ConceptsController < ApplicationController
 
   def use_concept
     @concept = @track.concepts.find(params[:id])
+    render_404 unless @user_track.concept_accessible?(@concept)
   rescue ActiveRecord::RecordNotFound
     render_404
   end

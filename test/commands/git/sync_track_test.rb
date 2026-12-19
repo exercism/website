@@ -263,6 +263,23 @@ class Git::SyncTrackTest < ActiveSupport::TestCase
     end
   end
 
+  test "syncs concept status" do
+    track = create :track, synced_to_git_sha: 'ae1a56deb0941ac53da22084af8eb6107d4b5c3a'
+    git_track = Git::Track.new("HEAD", repo_url: track.repo_url)
+    config = git_track.config
+    config[:concepts].find { |concept| concept[:slug] == 'basics' }[:status] = "wip"
+
+    Mocha::Configuration.override(stubbing_non_public_method: :allow) do
+      Git::Track.any_instance.stubs(:config).returns(config)
+    end
+
+    Git::SyncTrack.(track)
+
+    assert_equal ['basics'], track.concepts.wip.map(&:slug)
+    refute_includes SiteUpdates::NewConceptUpdate.all.map { |update| update.concept.slug }, 'basics'
+    assert_equal 9, SiteUpdates::NewConceptUpdate.count
+  end
+
   test "syncs with nil concepts" do
     track = create :track, synced_to_git_sha: 'ae1a56deb0941ac53da22084af8eb6107d4b5c3a'
     git_track = Git::Track.new("HEAD", repo_url: track.repo_url)

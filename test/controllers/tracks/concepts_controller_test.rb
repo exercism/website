@@ -224,4 +224,48 @@ class Tracks::ConceptsControllerTest < ActionDispatch::IntegrationTest
     assert_includes response.body, Markdown::Parse.(concept.about)
     refute_includes response.body, Markdown::Parse.(concept.introduction)
   end
+
+  %w[show tooltip].each do |action|
+    test "#{action}: 404s silently for wip concept" do
+      concept = create :concept, :with_git_data, status: :wip
+      url = action == "show" ? track_concept_url(concept.track, concept) : tooltip_track_concept_url(concept.track, concept)
+
+      get url
+      assert_rendered_404
+
+      user = create :user
+      create(:user_track, track: concept.track, user:)
+      sign_in!(user)
+
+      get url
+      assert_rendered_404
+    end
+
+    test "#{action}: renders wip concept for maintainers who joined the track" do
+      concept = create :concept, :with_git_data, status: :wip
+      user = create :user, :maintainer
+      create(:user_track, track: concept.track, user:)
+      sign_in!(user)
+
+      get action == "show" ? track_concept_url(concept.track, concept) : tooltip_track_concept_url(concept.track, concept)
+
+      assert_response :ok
+      assert_template "tracks/concepts/#{action}"
+    end
+  end
+
+  test "tooltip: renders for a locked concept with a wip prerequisite" do
+    track = create :track
+    concept = create(:concept, track:)
+    exercise = create(:concept_exercise, track:)
+    exercise.taught_concepts << concept
+    exercise.prerequisites << create(:concept, track:, status: :wip)
+    user = create :user
+    create(:user_track, track:, user:)
+    sign_in!(user)
+
+    get tooltip_track_concept_url(track, concept)
+
+    assert_response :ok
+  end
 end

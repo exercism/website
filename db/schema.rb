@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.2].define(version: 2026_12_17_130556) do
+ActiveRecord::Schema[7.2].define(version: 2026_12_18_225345) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "citext"
   enable_extension "plpgsql"
@@ -1604,6 +1604,7 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_17_130556) do
     t.string "synced_to_git_sha", limit: 255, null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.integer "status", limit: 2, default: 2, null: false
     t.index ["track_id"], name: "index_track_concepts_on_track_id"
     t.index ["uuid"], name: "index_track_concepts_on_uuid", unique: true
   end

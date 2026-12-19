@@ -93,6 +93,18 @@ class Track::UpdateBuildStatusTest < ActiveSupport::TestCase
     assert_equal expected_active, track.build_status.syllabus.concepts.active
   end
 
+  test "syllabus: concepts: ignores wip concepts" do
+    track = create :track
+    active_concept = create(:concept, track:)
+    exercise = create(:concept_exercise, track:)
+    exercise.taught_concepts << active_concept
+    exercise.taught_concepts << create(:concept, track:, status: :wip)
+
+    Track::UpdateBuildStatus.(track)
+
+    assert_equal [active_concept.slug], track.build_status.syllabus.concepts.active.map(&:slug)
+  end
+
   test "syllabus: concepts: num_active_target" do
     track = create :track
     Track::UpdateBuildStatus.(track)

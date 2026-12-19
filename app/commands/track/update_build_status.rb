@@ -223,6 +223,7 @@ class Track::UpdateBuildStatus
     Exercise::TaughtConcept.
       joins(:exercise, :concept).
       where(exercise: active_concept_exercises).
+      merge(Concept.not_wip).
       order(:position, 'track_concepts.name').
       pluck(:track_concept_id, :exercise_id).
       to_h

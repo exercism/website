@@ -54,7 +54,8 @@ class Solution::UpdateToLatestExerciseVersion
   end
 
   def rerun_submission_representation!
-    return unless solution.track.has_representer? || solution.track.rosetta_representations?
+    return rerun_rosetta_representation! if solution.track.rosetta_representations?
+    return unless solution.exercise.has_representer?
 
     # We might have already run this when running the head test run
     # If we do, then sync the status to it
@@ -64,6 +65,16 @@ class Solution::UpdateToLatestExerciseVersion
     else
       Submission::Representation::Init.(submission, run_in_background: true)
     end
+  end
+
+  # This never queues an analysis, so on a track with an analyzer, a submission
+  # that has never been analysed would show as pending for ever if it got the
+  # status of a normal run. A rerun leaves what the student sees as it is.
+  def rerun_rosetta_representation!
+    return Submission::Representation::Rerun.defer(submission) unless submission.reload_submission_representation&.ops_success?
+    return if submission.representation_generated?
+
+    Submission::Representation::SetRerunStatus.(submission, :generated)
   end
 
   memoize

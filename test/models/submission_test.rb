@@ -1,6 +1,17 @@
 require 'test_helper'
 
 class SubmissionTest < ActiveSupport::TestCase
+  test "exercise_representation follows the newest link" do
+    submission = create :submission
+    older = create(:exercise_representation, exercise: submission.exercise, ast: "older")
+    create(:exercise_representation, exercise: submission.exercise, ast: "newer")
+    create(:submission_representation, submission:, ast: "newer")
+    create(:submission_representation, submission:, ast: "older")
+
+    assert_equal older, submission.reload.exercise_representation
+    assert_equal older, Submission.includes(:exercise_representation).find(submission.id).exercise_representation
+  end
+
   test "statuses start at pending" do
     submission = create :submission
     assert submission.tests_not_queued?

@@ -308,6 +308,10 @@ const importLanguage = async (language: string): Promise<Extension> => {
       const { rescript } = await import('@exercism/codemirror-lang-rescript')
       return rescript()
     }
+    case 'rexx': {
+      const { rexx } = await import('@exercism/codemirror-lang-rexx')
+      return rexx()
+    }
     case 'roc': {
       const { roc } = await import('@exercism/codemirror-lang-roc')
       return roc()

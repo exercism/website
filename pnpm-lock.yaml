@@ -412,6 +412,9 @@ importers:
       '@exercism/codemirror-lang-rescript':
         specifier: ^1.0.2
         version: 1.0.2
+      '@exercism/codemirror-lang-rexx':
+        specifier: ^1.0.1
+        version: 1.0.1
       '@exercism/codemirror-lang-roc':
         specifier: ^1.0.1
         version: 1.0.1
@@ -515,6 +518,9 @@ importers:
         specifier: ^1.0.1
         version: 1.0.1(@typescript/typescript6@6.0.2)
       '@exercism/highlightjs-raku':
+        specifier: ^1.0.1
+        version: 1.0.1(@typescript/typescript6@6.0.2)
+      '@exercism/highlightjs-rexx':
         specifier: ^1.0.1
         version: 1.0.1(@typescript/typescript6@6.0.2)
       '@exercism/highlightjs-roc':
@@ -2227,6 +2233,9 @@ packages:
   '@exercism/codemirror-lang-rescript@1.0.2':
     resolution: {integrity: sha512-07eWe78stmAZ9dDUmKdbdn2JACnBeFNUJVXb8Qdi/TUlvXEtaZPHzsVeItzIkvMOtgwR8qD+e5Qlq+Sh5DUDCQ==}
 
+  '@exercism/codemirror-lang-rexx@1.0.1':
+    resolution: {integrity: sha512-SJ06CQotqy8rmv+cu+FQ/edorhQFTfv5aDtLbcMAIRYYihwHUjfQk+AJYzgn7zoYp/bn80Br+78qc/e1cRlF0g==}
+
   '@exercism/codemirror-lang-roc@1.0.1':
     resolution: {integrity: sha512-ZTX6vqKRSr9nvhNe6lHfrdU2slE+06HDPklplC2QvK03LZvKDcIbMsXhqGAooNeFHmhCuTnuO+aS9SyDUzU0ug==}
 
@@ -2361,6 +2370,11 @@ packages:
 
   '@exercism/highlightjs-raku@1.0.1':
     resolution: {integrity: sha512-fLGbYEJJ6nHkZssMgH2/gcyYMYg0LZErexkkkjVvSbezyRCA7kGEGyy650Ww6fA3px9dZZbcpX0hiO7TP4cSeA==}
+    peerDependencies:
+      typescript: ^5.4.5
+
+  '@exercism/highlightjs-rexx@1.0.1':
+    resolution: {integrity: sha512-qNM7WDLxBfdWusUX3Y3gq6fwMWR0tiHUwprRgxcYgbwpwVYIoZ5+BXZju9u+ltIy2rFvKLbxys6WLfFqy1opEQ==}
     peerDependencies:
       typescript: ^5.4.5
 
@@ -9269,6 +9283,15 @@ snapshots:
       '@lezer/highlight': 1.2.5
       '@lezer/lr': '@exercism/lezer-lr@1.4.1301'
 
+  '@exercism/codemirror-lang-rexx@1.0.1':
+    dependencies:
+      '@codemirror/autocomplete': 6.20.4
+      '@codemirror/language': 6.13.1
+      '@codemirror/state': 6.7.5
+      '@lezer/common': 1.5.7
+      '@lezer/highlight': 1.2.5
+      '@lezer/lr': '@exercism/lezer-lr@1.4.1301'
+
   '@exercism/codemirror-lang-roc@1.0.1':
     dependencies:
       '@codemirror/autocomplete': 6.20.4
@@ -9489,6 +9512,10 @@ snapshots:
       typescript: '@typescript/typescript6@6.0.2'
 
   '@exercism/highlightjs-raku@1.0.1(@typescript/typescript6@6.0.2)':
+    dependencies:
+      typescript: '@typescript/typescript6@6.0.2'
+
+  '@exercism/highlightjs-rexx@1.0.1(@typescript/typescript6@6.0.2)':
     dependencies:
       typescript: '@typescript/typescript6@6.0.2'
 

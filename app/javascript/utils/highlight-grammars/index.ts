@@ -360,6 +360,7 @@ export const grammars: Record<string, Grammar> = {
   },
   j: { load: () => import('@exercism/highlightjs-j') },
   'dyalog-apl': { load: () => import('@exercism/highlightjs-dyalog-apl') },
+  rexx: { load: () => import('@exercism/highlightjs-rexx') },
 }
 
 export const aliases: Record<string, string> = {
@@ -580,4 +581,5 @@ export const aliases: Record<string, string> = {
   ijs: 'j',
   dyalog: 'dyalog-apl',
   apl: 'dyalog-apl',
+  regina: 'rexx',
 }

@@ -1,9 +1,16 @@
 // i18n-key-prefix: assistantChatPanel
 // i18n-namespace: components/editor/AssistantChat
-import React, { useContext, useEffect, useRef, useState } from 'react'
+import React, {
+  useContext,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from 'react'
 import { Tab, GraphicalIcon } from '@/components/common'
 import { TabsContext } from '@/components/Editor'
 import { highlightAll } from '@/utils/highlight'
+import { drawMath, type MathClasses } from '@/utils/forum/math'
 import type { File } from '../../types'
 import type { AssistantChatConfig, ChatMessage } from './types'
 import { MAX_CHAT_MESSAGE_LENGTH } from './types'
@@ -280,6 +287,16 @@ function MessageItem({ message }: { message: ChatMessage }): JSX.Element {
     }
   }, [html])
 
+  // Before the browser paints, so a streaming response doesn't flash the TeX
+  // each time it grows.
+  useLayoutEffect(
+    () =>
+      contentRef.current
+        ? drawMath(contentRef.current, MATH_CLASSES)
+        : undefined,
+    [html]
+  )
+
   return (
     <div className={`message ${isUser ? 'user' : 'assistant'}`}>
       {/* The learner's own messages sit on the right and need no face */}
@@ -295,6 +312,13 @@ function MessageItem({ message }: { message: ChatMessage }): JSX.Element {
       />
     </div>
   )
+}
+
+const MATH_CLASSES: MathClasses = {
+  mathDisplay: 'math-display',
+  mathInline: 'math-inline',
+  mathInvalid: 'math-invalid',
+  mathError: 'math-error',
 }
 
 const INSIDER_BENEFITS: { icon: string; key: string }[] = [

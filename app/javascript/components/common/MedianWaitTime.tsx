@@ -23,7 +23,7 @@ export function MedianWaitTime({ seconds }: MedianWaitTimeProps) {
       {t('medianWaitTime.avgWaitTime')}
       <time
         dateTime={durationTimeElementFromSeconds(seconds)}
-        title={`Median wait time: ${medianWaitTime}`}
+        title={t('medianWaitTime.title', { duration: medianWaitTime })}
       >
         {medianWaitTime}
       </time>

@@ -154,6 +154,24 @@
         color: inherit;
     }
 
+    /* Math drawn by KaTeX. A long equation scrolls on its own. */
+    & .content .math-display {
+        overflow-x: auto;
+        overflow-y: hidden;
+
+        & .katex-display {
+            margin: 0;
+            padding: 4px 0;
+        }
+    }
+    & .content .math-invalid {
+        text-decoration: var(--textColorCAlert) wavy underline;
+    }
+    & .content .math-error {
+        @apply text-13;
+        color: var(--textColorCAlert);
+    }
+
     /* --- Thinking indicator ------------------------------------------ */
     & .thinking {
         @apply flex items-center gap-8 text-15;

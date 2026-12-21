@@ -52,6 +52,48 @@ class Git::ProblemSpecifications::ExerciseTest < ActiveSupport::TestCase
     assert_equal expected, exercise.description
   end
 
+  test "description_html" do
+    exercise = Git::ProblemSpecifications::Exercise.new("high-scores", repo_url:)
+    assert_includes exercise.description_html, "<p>Manage a game player's High Score list.</p>"
+  end
+
+  test "description_html is translated" do
+    exercise = Git::ProblemSpecifications::Exercise.new("high-scores", repo_url:)
+
+    with_published_translations({}) do
+      Sentry.expects(:capture_message).never
+      publish_description!(:hu, exercise, "# Leírás\n\nKezeld egy játékos pontszámait.")
+
+      I18n.with_locale(:hu) { assert_includes exercise.description_html, "<p>Kezeld egy játékos pontszámait.</p>" }
+    end
+  end
+
+  test "description_html falls back to english and reports a missing translation" do
+    exercise = Git::ProblemSpecifications::Exercise.new("high-scores", repo_url:)
+
+    with_published_translations({}) do
+      Sentry.expects(:capture_message).once.with do |message, tags:, **|
+        message.include?("exercises/high-scores/description.md") && tags == { locale: "hu" }
+      end
+
+      I18n.with_locale(:hu) { assert_includes exercise.description_html, "<p>Manage a game player's High Score list.</p>" }
+    end
+  end
+
+  test "description_html is per locale" do
+    exercise = Git::ProblemSpecifications::Exercise.new("high-scores", repo_url:)
+
+    with_published_translations({}) do
+      publish_description!(:hu, exercise, "Kezeld egy játékos pontszámait.")
+      publish_description!(:de, exercise, "Verwalte die Punktzahlen eines Spielers.")
+
+      assert_includes exercise.description_html, "Manage a game player's High Score list."
+      I18n.with_locale(:hu) { assert_includes exercise.description_html, "Kezeld egy játékos pontszámait." }
+      I18n.with_locale(:de) { assert_includes exercise.description_html, "Verwalte die Punktzahlen eines Spielers." }
+      assert_includes exercise.description_html, "Manage a game player's High Score list."
+    end
+  end
+
   test "metadata file path" do
     exercise = Git::ProblemSpecifications::Exercise.new("anagram", repo_url:)
     assert_equal "metadata.toml", exercise.metadata_filepath
@@ -102,6 +144,10 @@ class Git::ProblemSpecifications::ExerciseTest < ActiveSupport::TestCase
 
   private
   def repo_url = TestHelpers.git_repo_url("problem-specifications")
+
+  def publish_description!(locale, exercise, text)
+    publish_translated_content!(locale, exercise.send(:repo), exercise.send(:commit), exercise.description_absolute_filepath, text)
+  end
 
   # test "content file path" do
   #   approach = Git::Exercise::Approach.new("readability", "hamming", "practice", "HEAD",

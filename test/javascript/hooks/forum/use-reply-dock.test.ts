@@ -81,6 +81,25 @@ describe('openReplyDock', () => {
     expect(useReplyDock.getState().draft).toBeUndefined()
   })
 
+  it('brings a minimised dock back for another post or a quote', () => {
+    openReplyDock(toAlice)
+    useReplyDock.setState({ isMinimised: true })
+    openReplyDock(toBob)
+    expect(useReplyDock.getState().isMinimised).toBe(false)
+
+    useReplyDock.setState({ isMinimised: true })
+    openReplyDock(toBob, { markdown: '> one' })
+    expect(useReplyDock.getState().isMinimised).toBe(false)
+  })
+
+  it('opens in full after it was closed while minimised', () => {
+    openReplyDock(toAlice)
+    useReplyDock.setState({ isMinimised: true })
+    useReplyDock.getState().close()
+
+    expect(useReplyDock.getState().isMinimised).toBe(false)
+  })
+
   describe('with a post being edited', () => {
     const edit = { id: 9, number: 6, initialMarkdown: 'Hello' }
 
@@ -118,6 +137,26 @@ describe('openReplyDock', () => {
 
       expect(useReplyDock.getState().pendingDiscard).toBeNull()
       expect(useReplyDock.getState().hasUnsavedEdit).toBe(true)
+    })
+
+    it('comes back when it is minimised and Edit is pressed on it again', () => {
+      openReplyDock({ thread, edit })
+      useReplyDock.setState({ hasUnsavedEdit: true, isMinimised: true })
+
+      openReplyDock({ thread, edit })
+
+      expect(useReplyDock.getState().isMinimised).toBe(false)
+      expect(useReplyDock.getState().hasUnsavedEdit).toBe(true)
+    })
+
+    it('stays minimised while it asks about unsaved changes', () => {
+      openReplyDock({ thread, edit })
+      useReplyDock.setState({ hasUnsavedEdit: true, isMinimised: true })
+
+      openReplyDock(toBob)
+
+      expect(useReplyDock.getState().pendingDiscard).not.toBeNull()
+      expect(useReplyDock.getState().isMinimised).toBe(true)
     })
 
     it('adds a quote to it without asking', () => {

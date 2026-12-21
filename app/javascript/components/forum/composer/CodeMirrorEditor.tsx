@@ -36,7 +36,9 @@ import {
   flip,
   offset,
   shift,
+  size,
   useFloating,
+  type MiddlewareState,
 } from '@floating-ui/react'
 import {
   autocompleteUsers,
@@ -88,6 +90,12 @@ import { LargePasteModal, type PasteChoice } from './LargePasteModal'
 import { markdownHighlight } from './markdown-highlight'
 import styles from './CodeMirrorEditor.module.css'
 import theme from '../layout/ForumTheme.module.css'
+
+// The open menu's shortest: three options and its frame. Its frame is its
+// padding and border, and its gap is the offset and padding around it.
+const MENU_FRAME = 10
+const MENU_MIN_HEIGHT = 3 * 34 + MENU_FRAME
+const MENU_GAP = 12
 
 const MENTION_DELAY_MS = 300
 
@@ -220,12 +228,52 @@ export default function CodeMirrorEditor({
   const [emoji, setEmoji] = useState<EmojiQuery | null>(null)
   const [activeEmoji, setActiveEmoji] = useState(0)
   // The open menu sits under the "@" or the ":", or above it when there's no
-  // room below. It renders outside the composer, so it never makes the
-  // composer scroll.
+  // room below inside the editor, so it doesn't hang over the dock's footer.
+  // A long list is only as tall as the room inside the editor, and scrolls.
+  // An editor too short for three options lets the menu use the window.
+  // It renders outside the composer, so it never makes the composer scroll.
+  const menuBoundary = ({ rects }: MiddlewareState) => {
+    const host = hostRef.current
+    if (!host) return 'clippingAncestors'
+    const box = host.getBoundingClientRect()
+    const caret = rects.reference
+    const room = Math.max(
+      box.bottom - (caret.y + caret.height),
+      caret.y - box.top
+    )
+    return room - MENU_GAP >= MENU_MIN_HEIGHT ? host : 'clippingAncestors'
+  }
   const { refs, floatingStyles } = useFloating({
     strategy: 'fixed',
     placement: 'bottom-start',
-    middleware: [offset(4), flip({ padding: 8 }), shift({ padding: 8 })],
+    middleware: [
+      offset(4),
+      flip((state) => ({ padding: 8, boundary: menuBoundary(state) })),
+      size((state) => {
+        const boundary = menuBoundary(state)
+        // Over the page, it covers no more than five options' worth.
+        const mostRows = boundary === 'clippingAncestors' ? 5 : Infinity
+        return {
+          padding: 8,
+          boundary,
+          apply({ availableHeight, elements }) {
+            // Whole options only, so none shows cut in half.
+            const row =
+              elements.floating.querySelector('li')?.getBoundingClientRect()
+                .height || 34
+            const rows = Math.min(
+              mostRows,
+              Math.max(3, Math.floor((availableHeight - MENU_FRAME) / row))
+            )
+            elements.floating.style.setProperty(
+              '--menu-max-height',
+              `${rows * row + MENU_FRAME}px`
+            )
+          },
+        }
+      }),
+      shift({ padding: 8 }),
+    ],
     whileElementsMounted: autoUpdate,
   })
   const tracks = useForumTracks()

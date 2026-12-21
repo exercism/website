@@ -6,6 +6,9 @@
     border: 1px solid var(--borderColor7);
     border-radius: 10px;
     box-shadow: 0 12px 32px rgba(79, 72, 160, 0.18);
+    /* Set by the editor to the room inside it (CodeMirrorEditor). */
+    max-height: var(--menu-max-height, none);
+    overflow-y: auto;
 }
 
 .option {

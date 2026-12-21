@@ -27,6 +27,8 @@ export function EmojiMenu({
           key={suggestion.shortcode}
           role="option"
           aria-selected={index === activeIndex}
+          // The arrow keys keep the chosen option in view in a long list.
+          ref={index === activeIndex ? keepInView : undefined}
         >
           <button
             type="button"
@@ -57,4 +59,8 @@ export function EmojiMenu({
       ))}
     </ul>
   )
+}
+
+function keepInView(element: HTMLLIElement | null) {
+  element?.scrollIntoView?.({ block: 'nearest' })
 }

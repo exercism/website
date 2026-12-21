@@ -44,15 +44,15 @@ class Github::PullRequest::SyncChangedTest < ActiveSupport::TestCase
   end
 
   test "starts from the last full sync, then from the last successful sync" do
-    Github::PullRequest::RetrieveChanged.expects(:call).with(Time.utc(2026, 12, 21, 0)).returns([])
+    Github::PullRequest::RetrieveChanged.expects(:call).with(Time.utc(2026, 12, 14, 1)).returns([])
     Github::PullRequest::SyncChanged.(Time.utc(2026, 12, 23, 1))
 
-    Github::PullRequest::RetrieveChanged.expects(:call).with(Time.utc(2026, 12, 23, 0)).returns([])
+    Github::PullRequest::RetrieveChanged.expects(:call).with(Time.utc(2026, 12, 16, 1)).returns([])
     Github::PullRequest::SyncChanged.(Time.utc(2026, 12, 24, 1))
   end
 
   test "starts from the same time again if retrieving fails" do
-    Github::PullRequest::RetrieveChanged.expects(:call).with(Time.utc(2026, 12, 21, 0)).raises(RuntimeError).twice
+    Github::PullRequest::RetrieveChanged.expects(:call).with(Time.utc(2026, 12, 14, 1)).raises(RuntimeError).twice
 
     2.times do
       assert_raises(RuntimeError) { Github::PullRequest::SyncChanged.(Time.current) }
@@ -60,7 +60,7 @@ class Github::PullRequest::SyncChangedTest < ActiveSupport::TestCase
   end
 
   test "syncs the other pull requests if one fails, then starts from the same time again" do
-    Github::PullRequest::RetrieveChanged.expects(:call).with(Time.utc(2026, 12, 21, 0)).
+    Github::PullRequest::RetrieveChanged.expects(:call).with(Time.utc(2026, 12, 14, 1)).
       returns([pull_request_data(1, number: nil), pull_request_data(2)]).twice
     Sentry.expects(:capture_exception).twice
 

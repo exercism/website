@@ -7,8 +7,8 @@ class Github::PullRequest::SyncChanged
   # here if Redis has lost the time of the last successful sync.
   LAST_FULL_SYNC_AT = Time.utc(2026, 12, 21, 1)
 
-  # GitHub's search can take a while to include the latest updates
-  OVERLAP = 1.hour
+  # During an outage, GitHub's search can keep working while missing recent updates
+  OVERLAP = 7.days
 
   initialize_with :started_at
 

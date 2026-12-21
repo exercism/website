@@ -3,7 +3,6 @@ require "test_helper"
 class Github::OrganizationMember::SyncMembersTest < ActiveSupport::TestCase
   test "adds new members" do
     Github::Organization.any_instance.stubs(:member_usernames).returns(['ErikSchierboom'])
-    Github::Organization.any_instance.stubs(:team_member_usernames).returns(['ErikSchierboom'])
 
     Github::OrganizationMember::SyncMembers.()
 
@@ -13,7 +12,6 @@ class Github::OrganizationMember::SyncMembersTest < ActiveSupport::TestCase
 
   test "keeps existing members" do
     Github::Organization.any_instance.stubs(:member_usernames).returns(['ErikSchierboom'])
-    Github::Organization.any_instance.stubs(:team_member_usernames).returns(['ErikSchierboom'])
 
     member = create :github_organization_member, username: 'ErikSchierboom'
 
@@ -24,7 +22,6 @@ class Github::OrganizationMember::SyncMembersTest < ActiveSupport::TestCase
 
   test "set alumnus to false for existing members" do
     Github::Organization.any_instance.stubs(:member_usernames).returns(['ErikSchierboom'])
-    Github::Organization.any_instance.stubs(:team_member_usernames).returns(['ErikSchierboom'])
 
     member = create :github_organization_member, username: 'ErikSchierboom', alumnus: true
 
@@ -40,8 +37,6 @@ class Github::OrganizationMember::SyncMembersTest < ActiveSupport::TestCase
     refute member.alumnus
 
     Github::Organization.any_instance.stubs(:member_usernames).returns(['ErikSchierboom'])
-    Github::Organization.any_instance.stubs(:team_member_usernames).returns(['ErikSchierboom'])
-    Github::Organization.any_instance.stubs(:remove_member)
 
     Github::OrganizationMember::SyncMembers.()
 
@@ -50,7 +45,6 @@ class Github::OrganizationMember::SyncMembersTest < ActiveSupport::TestCase
 
   test "imports all members" do
     Github::Organization.any_instance.stubs(:member_usernames).returns(%w[ErikSchierboom DJ iHiD])
-    Github::Organization.any_instance.stubs(:team_member_usernames).returns(%w[ErikSchierboom DJ iHiD])
 
     Github::OrganizationMember::SyncMembers.()
 
@@ -61,27 +55,22 @@ class Github::OrganizationMember::SyncMembersTest < ActiveSupport::TestCase
     assert_equal 'iHiD', members.third.username
   end
 
-  test "removes members without team membership from organization" do
-    create :github_organization_member, username: 'DJ'
-    create :github_organization_member, username: 'ErikSchierboom'
-    create :github_organization_member, username: 'iHiD'
+  test "awards reputation to new members for their past reviews" do
+    user = create :user, github_username: 'ErikSchierboom'
+    create :github_pull_request_review, :random, reviewer_username: 'ErikSchierboom'
+    Github::Organization.any_instance.stubs(:member_usernames).returns(['ErikSchierboom'])
 
-    Github::Organization.any_instance.stubs(:member_usernames).returns(%w[ErikSchierboom DJ iHiD])
-    Github::Organization.any_instance.stubs(:team_member_usernames).returns(['ErikSchierboom'])
+    perform_enqueued_jobs { Github::OrganizationMember::SyncMembers.() }
 
-    Github::Organization.any_instance.expects(:remove_member).with('DJ')
-    Github::Organization.any_instance.expects(:remove_member).with('iHiD')
-
-    Github::OrganizationMember::SyncMembers.()
+    assert_equal 1, User::ReputationTokens::CodeReviewToken.where(user:).size
   end
 
-  test "does not remove members with team membership from organization" do
+  test "does not award reputation again to existing members" do
+    create :user, github_username: 'ErikSchierboom'
     create :github_organization_member, username: 'ErikSchierboom'
-
     Github::Organization.any_instance.stubs(:member_usernames).returns(['ErikSchierboom'])
-    Github::Organization.any_instance.stubs(:team_member_usernames).returns(['ErikSchierboom'])
 
-    Github::Organization.any_instance.expects(:remove_member).with('ErikSchierboom').never
+    User::ReputationToken::AwardForPullRequestsForUser.expects(:defer).never
 
     Github::OrganizationMember::SyncMembers.()
   end

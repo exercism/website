@@ -1,4 +1,3 @@
-# The users with these handles who can be mentioned in a post.
 class Forum::Post::RetrieveMentionableUsers
   include Mandate
 

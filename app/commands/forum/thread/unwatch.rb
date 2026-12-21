@@ -1,4 +1,3 @@
-# Mutes the thread for the user. The row stays, with watching false.
 class Forum::Thread::Unwatch
   include Mandate
 

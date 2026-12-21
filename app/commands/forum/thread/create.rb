@@ -7,8 +7,7 @@ class Forum::Thread::Create
     raise Forum::CategoryModeratorsOnlyError unless category.accepts_threads_from?(user)
 
     ActiveRecord::Base.transaction do
-      # The opening post waits for moderation until Moderation::Moderate gives
-      # it a status, which lists the thread if the post needs no check.
+      # The thread stays unlisted until moderation clears its opening post.
       thread = Forum::Thread.create!(
         category:, user:, title:, track:, exercise:, locale:, last_posted_at: Time.current, last_post_user: user, visible: false
       )

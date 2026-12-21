@@ -1,6 +1,3 @@
-# Asks Jev who helped the thread's opener, and returns the level of reputation
-# token each helper earns, keyed by user. People who didn't help are left out.
-# Jev's answers are kept in a Forum::ThreadReputationCheck, so we can explain the result.
 class Forum::Thread::DetermineHelpLevels
   include Mandate
 
@@ -14,9 +11,6 @@ class Forum::Thread::DetermineHelpLevels
   # A whole thread takes Jev longer to read than a single post does.
   TIMEOUT_SECONDS = 30
 
-  # Caps what Jev reads of a long thread: the first posts, as the help usually
-  # comes early, and the answer. Only people with a post among these can earn
-  # a token.
   MAX_POSTS = 50
   MAX_POST_LENGTH = 3_000
 
@@ -76,7 +70,6 @@ class Forum::Thread::DetermineHelpLevels
     }
   end
 
-  # Jev's choice of solver only counts if Jev also scored their contribution above 0.
   memoize
   def solver
     helper = helpers.find { |candidate| candidate.handle == scores[:solver] }
@@ -114,14 +107,11 @@ class Forum::Thread::DetermineHelpLevels
     )
   end
 
-  # Everyone who posted, apart from the opener and the system and ghost users.
   memoize
   def helpers
     posts.map(&:user).uniq.reject { |user| user.id == opener.id || user.system? || user.ghost? }
   end
 
-  # Only the posts everyone can read, so deleted posts and posts waiting for moderation are left out.
-  # The answer always goes in, even in a thread too long to send whole.
   memoize
   def posts
     shown = thread.posts.shown_to_others.includes(:user)

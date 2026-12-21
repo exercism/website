@@ -1,9 +1,3 @@
-# Tells the people who watch the post's thread about the post
-# (User::Notifications::ForumPostNotification).
-#
-# To stop a busy thread sending an email for every reply, someone who already
-# has an unread notification about the thread hears nothing more until they
-# have read it (see Forum::Thread::UpdateReading).
 class Forum::Post::NotifyThreadWatchers
   include Mandate
 

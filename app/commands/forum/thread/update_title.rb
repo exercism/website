@@ -1,6 +1,3 @@
-# Renames a thread. A new title from the thread's author goes to Jev, which
-# never hides anything (see Moderation::CheckReplacement). A moderator's rename
-# isn't checked, and nor is putting an old title back.
 class Forum::Thread::UpdateTitle
   include Mandate
 
@@ -15,7 +12,6 @@ class Forum::Thread::UpdateTitle
   end
 
   private
-  # Returns whether the title changed.
   def update_title!
     thread.with_lock do
       next false if title == thread.title

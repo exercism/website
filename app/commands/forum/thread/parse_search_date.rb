@@ -1,5 +1,3 @@
-# Reads the date in a search's `after` or `before`, written YYYY-MM-DD.
-# It returns nil for a blank or invalid date.
 class Forum::Thread::ParseSearchDate
   include Mandate
 

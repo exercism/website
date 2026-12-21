@@ -1,5 +1,3 @@
-# Records how far through a thread the user has read. The number only moves
-# forwards, so reading an old post again does not mark later posts unread.
 class Forum::Thread::UpdateReading
   include Mandate
 
@@ -8,7 +6,6 @@ class Forum::Thread::UpdateReading
   def call
     mark_notifications_read!
     reading = Forum::ThreadReading.create_or_find_by!(user:, thread:) { |r| r.last_read_post_number = number }
-    # A thread's views are the number of signed-in people who have opened it.
     Forum::Thread.where(id: thread.id).update_all("views_count = views_count + 1") if reading.previously_new_record?
     return reading if reading.last_read_post_number >= number
 
@@ -19,9 +16,7 @@ class Forum::Thread::UpdateReading
   end
 
   private
-  # Someone reading the thread has seen what its notifications are about, so
-  # the next post in it can notify them again (see Forum::Post::NotifyThreadWatchers).
-  # Pending notifications are marked too, so their emails don't go.
+  # This lets the next post notify them again, and stops pending emails going.
   def mark_notifications_read!
     User::Notification::MarkRelevantAsRead.(user, User::Notifications::AboutForum.path_for(thread))
   end

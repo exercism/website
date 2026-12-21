@@ -1,9 +1,3 @@
-# Gives the URL of our copy of a Discourse upload, found by its SHA1 digest,
-# and copies the file across the first time it is asked for. Discourse's files
-# are read from a copy of its uploads folder (the folder that holds
-# `default`). If an upload can't come across (see
-# Forum::DiscourseImport::ImportUpload), it has no URL, the post keeps its
-# name as text, and `left_out` counts it under the reason.
 class Forum::DiscourseImport::Uploads
   attr_reader :imported_count, :left_out
 

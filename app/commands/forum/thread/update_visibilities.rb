@@ -1,8 +1,3 @@
-# Works out forum_threads.visible for many threads in one query, with the
-# rule in Forum::Thread::UpdateVisibility. A user going into or out of
-# purgatory, or being disabled or enabled again, can change every thread they
-# started or replied to, and a reset account's posts all move to the ghost
-# user. Only the threads whose answer changes are written.
 class Forum::Thread::UpdateVisibilities
   include Mandate
 
@@ -13,6 +8,7 @@ class Forum::Thread::UpdateVisibilities
   end
 
   private
+  # Must match the rule in Forum::Thread::UpdateVisibility.
   def visible_sql
     Forum::Thread.sanitize_sql_array([<<~SQL.squish, sql_values])
       NOT ((

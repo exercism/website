@@ -1,5 +1,3 @@
-# Finds users for @mention autocomplete. It matches the start of the handle,
-# ignoring case, and shows the people with the most reputation first.
 class Forum::SearchUsers
   include Mandate
 

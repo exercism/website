@@ -1,18 +1,10 @@
-# Deletes a thread with all its posts, and everything that depends on them, as
-# Forum::Post::Delete does for one reply. Posts in other threads that replied
-# to one of its posts stay, without their reply link. Review items about its
-# posts keep what they said, as the moderators' record.
-#
-# A thread can have thousands of posts, so the rows go in a few statements,
-# with no callbacks for each post.
 class Forum::Thread::Delete
   include Mandate
 
   initialize_with :thread, actor: nil, check_deletable: false
 
-  # The lock makes a reply or an answer that arrives meanwhile wait, and then
-  # find the thread gone. With check_deletable, the actor's right to delete it
-  # is checked under the lock, so a reply that arrived just before still counts.
+  # Replies that arrive meanwhile wait for the lock and then find the thread gone.
+  # check_deletable runs under the lock, so a reply that arrived just before still counts.
   def call
     thread.with_lock do
       raise Forum::ThreadNotDeletableError if check_deletable && !thread.deletable_by?(actor)
@@ -29,6 +21,7 @@ class Forum::Thread::Delete
   end
 
   private
+  # A thread can have thousands of posts, so this skips the callbacks for each one.
   def delete_posts!
     Forum::PostRevision.where(post_id: post_ids).delete_all
     Forum::Like.where(post_id: post_ids).delete_all

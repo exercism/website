@@ -1,7 +1,3 @@
-# One of the forum's thread sitemaps: the threads a signed-out visitor can find
-# in the lists, in id order, PER_SITEMAP at a time. Each is
-# [thread, number of pages], from the posts a signed-out visitor sees
-# (posts_count), so the sitemap can list every page of the thread.
 class Forum::Thread::RetrieveForSitemap
   include Mandate
 

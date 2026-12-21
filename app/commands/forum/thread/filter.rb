@@ -1,31 +1,16 @@
-# The threads that match the forum's filters, as one query. It lists only the
-# threads in `user`'s lists (Forum::Thread.listed_for), so a bootcamp
-# member's lists include the Bootcamp category, and a moderator's include the
-# Moderators category. A signed-out visitor sees only the public categories, so
-# their lists are the same for everyone and can be cached.
-#
-# The filters combine. A track is a Track, or GENERAL for threads about no
-# track, and an exercise is one of the track's exercises. The mine filter
-# takes any of "started", "involved" and "watching", and lists the threads
-# that match any one of them. A locale lists a Translation language's threads. The status is "resolved" or "unresolved" (the old
-# "solved" and "unsolved" still work). The unread and new filters are the personal lists. The mine, unread and new
-# filters need a user. With watched, only the threads the user watches, and the
-# threads in the lists they watch that they haven't muted, are listed (see
-# Forum::CategoryWatch).
 class Forum::Thread::Filter
   include Mandate
 
   GENERAL = :general
   MINE = %w[started involved watching].freeze
   STATUSES = %w[resolved unresolved].freeze
-  # What the forum called these statuses before it said "resolved". Old links use them.
+  # Old links use these names.
   STATUS_ALIASES = { "solved" => "resolved", "unsolved" => "unresolved", "answered" => "resolved" }.freeze
   PERSONAL_FILTERS = %w[unread new].freeze
 
   initialize_with category: nil, track: nil, exercise: nil, locale: nil, user: nil, mine: [], status: nil, filter: nil,
     watched: false
 
-  # The status as the forum names it now, or nil if it isn't one.
   def self.normalize_status(status)
     status = status.to_s
     status = STATUS_ALIASES.fetch(status, status)
@@ -34,7 +19,6 @@ class Forum::Thread::Filter
 
   def call
     threads = Forum::Thread.listed_for(user)
-    # A parent category's list includes its subcategories' threads.
     threads = threads.where(category: [category, *category.subcategories]) if category
     threads = filter_by_track(threads)
     threads = threads.where(exercise_id: exercise.id) if exercise

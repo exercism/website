@@ -1,8 +1,3 @@
-# Emails everyone in the conversation about a new message, apart from its
-# author and anyone who muted the conversation. Each email waits as long as a
-# bell notification's does, and goes only if the person still hasn't read the
-# message by then (see User::Notifications::ConversationMessageNotification).
-# User::SendEmail checks each person's communication preferences.
 class Conversation::Message::SendNotifications
   include Mandate
 

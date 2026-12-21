@@ -1,9 +1,3 @@
-# The thread lists a signed-out visitor can see that have threads in them,
-# each with when a thread in it last had a post, for the forum's sitemap.
-# Each is [category, track, exercise, locale, last_posted_at], where a nil
-# category is the list of all threads, and a track of Forum::GENERAL_SLUG is
-# the list of threads about no track. A thread in an area is in its parent's
-# list too, such as /forum/support for a Translation thread.
 class Forum::RetrieveSitemapLists
   include Mandate
 

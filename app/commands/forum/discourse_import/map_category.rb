@@ -1,25 +1,3 @@
-# Works out where a Discourse topic goes: our category, and the track and
-# exercise it is about. Returns nil for a topic that stays out of the import.
-#
-# A topic in the topic map (see Forum::DiscourseImport::TopicMap) takes its
-# category, track and exercise from the map, in any category. If no track or
-# exercise has the map's slug, the thread has none, and the destination lists
-# the slug in slugs_not_found for the import's report.
-#
-# Every other topic goes by its Discourse category
-# (Forum::DiscourseImport::CATEGORIES). A topic in programming/<track slug> is
-# about that track. Tags fill in the rest: a tag that is a track's slug sets
-# the track if the category didn't, and a tag that is one of that track's
-# exercises sets the exercise. Other tags are dropped, because our forum has
-# no tags.
-#
-# A topic that lands in a category about languages (Translation) is about the
-# language of its Discourse category, if that category's slug is i18n-<locale>,
-# such as i18n-pt-br for pt-BR. This applies to topics in the topic map too.
-#
-# The rules for Discourse categories that stay out (such as staff) and for
-# categories only some people see (such as Bootcamp) apply even to topics in
-# the map, so that a topic moved there after the map was made stays private.
 class Forum::DiscourseImport::MapCategory
   include Mandate
 

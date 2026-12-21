@@ -1,21 +1,3 @@
-# Brings across the notifications people had waiting on Discourse, so they
-# find them here as unread. Only unread notifications about a post in an
-# imported topic come across (see Forum::DiscourseImport::NOTIFICATION_TYPES):
-# mentions and quotes become mentions, replies and new posts in a watched
-# topic become new posts, and a new topic in a watched category becomes a new
-# thread.
-#
-# Our rules about who hears about a post apply (see
-# Forum::Post::RetrieveNotifiableUsers): nobody hears about a post they can't
-# see, their own post or a thread they muted, and each person hears about a
-# post once. Someone who has an unread notification about a thread gets no
-# more new-post notifications about it, as in Forum::Post::NotifyThreadWatchers.
-# A notification about a post held for moderation waits with it, as any other.
-#
-# Nothing is emailed. The notifications are saved as they are, with their
-# emails marked as skipped, so no User::Notification::Activate or SendEmail
-# job is queued. It can run again: a notification already brought across, or
-# one read here since, isn't made again.
 class Forum::DiscourseImport::ImportNotifications
   include Mandate
 
@@ -62,8 +44,7 @@ class Forum::DiscourseImport::ImportNotifications
     stats[:notifications_imported][kind] += 1
   end
 
-  # Discourse sends "posted" about an opening post to the people who watch
-  # the topic's category.
+  # Discourse sends "posted" about an opening post to the people who watch its category.
   def kind(row)
     kind = Forum::DiscourseImport::NOTIFICATION_TYPES.fetch(row[:notification_type])
     kind == :forum_post && row[:post_number] == 1 ? :forum_thread : kind
@@ -85,9 +66,7 @@ class Forum::DiscourseImport::ImportNotifications
       exists?
   end
 
-  # The category the user watches here, the area's parent winning as in
-  # Forum::Thread::NotifyCategoryWatchers. Someone who watched the topic's
-  # category or tag on Discourse may watch nothing here.
+  # The parent wins, as in Forum::Thread::NotifyCategoryWatchers. The user may watch neither.
   def watched_category_key(user, thread)
     category = thread.category
     watched = Forum::CategoryWatch.where(user:, category: [category.parent, category].compact).map(&:category)

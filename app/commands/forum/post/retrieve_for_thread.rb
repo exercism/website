@@ -1,6 +1,3 @@
-# One page of a thread's posts, in order, as listed for the user (see
-# Forum::Post.listed_for). With post_number, it returns the page that holds that post,
-# or the last page if the number is past the thread's last post.
 class Forum::Post::RetrieveForThread
   include Mandate
 
@@ -25,9 +22,7 @@ class Forum::Post::RetrieveForThread
 
   def last_page = [(total_count.to_f / per).ceil, 1].max
 
-  # A viewer who sees what everyone sees can use the thread's posts_count, so
-  # the posts aren't counted. Moderators, and the authors of replies that
-  # others don't see, see more.
+  # A viewer who sees what everyone sees can use posts_count, which saves counting the posts.
   memoize
   def total_count
     return posts.count if Forum.moderator?(user)

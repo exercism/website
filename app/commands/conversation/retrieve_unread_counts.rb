@@ -1,6 +1,3 @@
-# How many unread messages each of the user's conversations has, as
-# { conversation id => count }. Conversations with none are left out, and so
-# are muted ones, which never count as unread.
 class Conversation::RetrieveUnreadCounts
   include Mandate
 

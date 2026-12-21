@@ -1,5 +1,3 @@
-# Deletes a message for everyone. The conversation stays, and its list entry
-# moves to the time of the message before it.
 class Conversation::Message::Delete
   include Mandate
 

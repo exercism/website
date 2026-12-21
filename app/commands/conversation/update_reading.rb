@@ -1,6 +1,3 @@
-# Records the latest message the user has seen in the conversation. Every
-# message from someone else with a higher id is unread. The mark only moves
-# forwards, so seeing an old message again doesn't mark later ones unread.
 class Conversation::UpdateReading
   include Mandate
 

@@ -3,7 +3,7 @@ class Forum::Post::Unlike
 
   initialize_with :post, :user
 
-  # The thread is locked first, as in Forum::Post::Like.
+  # The thread is locked first, as deletes do, so an unlike and a delete never wait on each other's locks.
   def call
     post.thread.with_lock do
       deleted = Forum::Like.where(post:, user:).delete_all

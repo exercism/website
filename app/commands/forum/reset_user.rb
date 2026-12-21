@@ -1,9 +1,3 @@
-# Clears a user's forum data when their account is reset or deleted
-# (User::ResetAccount). As with mentoring, their threads, posts and edits stay
-# in the forum under the ghost user, so the conversations still make sense.
-# If the user is in purgatory or disabled, their posts are deleted instead.
-# Their likes, readings, watches and drafts are deleted. UploadedImage::ResetUser
-# deals with their uploaded images afterwards.
 class Forum::ResetUser
   include Mandate
 
@@ -20,11 +14,7 @@ class Forum::ResetUser
   end
 
   private
-  # Others see an author in purgatory's posts as being checked, and a disabled
-  # author's posts as deleted. The ghost user is neither, so its posts show to
-  # everyone. No moderator cleared these posts, so they go. Replies go first,
-  # and a post is looked up again each time, because deleting a post can take
-  # its thread, and the user's other posts in it, with it.
+  # Replies go first, and each post is looked up again, because deleting a post can delete its thread.
   def delete_held_posts!
     return unless user.in_purgatory? || user.disabled?
 
@@ -53,13 +43,10 @@ class Forum::ResetUser
     Forum::PostRevision.where(user_id: user.id).update_all(user_id: User::GHOST_USER_ID)
   end
 
-  # A thread and a reply that are both the ghost user's now have the same
-  # author, so the reply stops keeping the thread listed.
   def update_visibility!(thread_ids)
     Forum::Thread::UpdateVisibilities.(Forum::Thread.where(id: thread_ids))
   end
 
-  # Their posts are now the ghost user's, so the People columns change.
   def update_participants!
     Forum::Thread.where("? = ANY(participant_ids)", user.id).find_each(&:update_posters_later)
   end
@@ -70,7 +57,7 @@ class Forum::ResetUser
     Forum::ThreadWatch.where(user_id: user.id).delete_all
     Forum::Thread::UpdateWatchersCount.(watched_thread_ids)
     Forum::CategoryWatch.where(user_id: user.id).delete_all
-    # Destroying each draft destroys its references to uploaded images.
+    # Destroying each draft also destroys its references to uploaded images.
     Forum::Draft.where(user_id: user.id).destroy_all
   end
 

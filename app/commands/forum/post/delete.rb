@@ -1,21 +1,9 @@
-# Deletes a post, with its edit history, likes and notifications. A deleted
-# reply is removed. Posts that replied to it stay, without their reply link.
-#
-# Deleting the opening post deletes the whole thread, unless someone else has
-# replied. Then the thread stays, so the replies still make sense, and the post
-# keeps its place with its content gone. This is the same for its author and
-# for moderators, and for rejecting it. A thread whose opening post was deleted
-# goes once the last reply from someone else goes.
-#
-# It returns what it did: :reply_removed, :opening_post_cleared or :thread_deleted.
 class Forum::Post::Delete
   include Mandate
 
   initialize_with :post, actor: nil
 
-  # Every check happens under the thread's lock, so a reply that arrives
-  # meanwhile either waits or is counted, and never goes with the thread. A
-  # post deleted meanwhile raises ActiveRecord::RecordNotFound.
+  # Every check runs under the thread's lock, so a reply that arrives meanwhile never goes with the thread.
   def call
     thread.with_lock do
       post.reload
@@ -45,8 +33,7 @@ class Forum::Post::Delete
     !opening_post? && Forum::Post.where(thread_id: thread.id, number: 1).not_deleted.none? && !thread.replied_to_by_others?
   end
 
-  # An opening post is cleared, and its thread kept, only when someone else
-  # has a reply that everyone sees, so the thread is listed.
+  # An opening post is only cleared when someone else has a reply everyone sees.
   def update_visibility!
     return Forum::Thread::UpdateVisibility.(thread, visibility: true) if opening_post?
 
@@ -62,8 +49,7 @@ class Forum::Post::Delete
     post.destroy!
   end
 
-  # The search reads content_markdown, so the post drops out of it. Nothing is
-  # left to check, so a flagged post stops keeping the thread out of lists.
+  # Nothing is left to check, so a flagged post stops keeping the thread out of lists.
   def clear_opening_post!
     post.revisions.destroy_all
     post.likes.destroy_all

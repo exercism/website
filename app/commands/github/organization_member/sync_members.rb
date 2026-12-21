@@ -7,10 +7,6 @@ class Github::OrganizationMember::SyncMembers
     end
 
     ::Github::OrganizationMember.where.not(username: organization_member_usernames).update_all(alumnus: true)
-
-    ::Github::OrganizationMember.where.not(username: organization.team_member_usernames).find_each do |member|
-      organization.remove_member(member.username)
-    end
   end
 
   private

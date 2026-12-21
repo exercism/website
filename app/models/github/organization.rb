@@ -10,13 +10,6 @@ class Github::Organization
   memoize
   def active? = name.present?
 
-  def remove_member(github_username)
-    # TODO: remove below line and enable commented line below that
-    # once organization functionality has been tested properly
-    Github::Issue::OpenForOrganizationMemberRemove.(name, github_username)
-    # Exercism.octokit_graphql_client.remove_organization_member(name, github_username)
-  end
-
   def team_membership_count_for_user(github_username)
     query = <<~QUERY.strip
       {
@@ -69,24 +62,6 @@ class Github::Organization
     QUERY
 
     Exercism.octokit_graphql_client.post("https://api.github.com/graphql", { query: }.to_json).to_h
-  end
-
-  def team_member_usernames
-    cursor = nil
-    users = Set.new
-
-    loop do
-      response = fetch_team_members(cursor)
-
-      response.dig(:data, :organization, :teams, :nodes).each do |team|
-        users.merge(team.dig(:members, :nodes).pluck(:login))
-      end
-
-      break users unless response.dig(:data, :organization, :teams, :pageInfo, :hasNextPage)
-
-      cursor = response.dig(:data, :organization, :teams, :pageInfo, :endCursor)
-      handle_rate_limit(response.dig(:data, :rateLimit))
-    end
   end
 
   def team_members

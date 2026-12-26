@@ -4,6 +4,7 @@ import '@testing-library/jest-dom/extend-expect'
 import { TestRunOutput } from '../../../../app/javascript/components/editor/testComponents/TestRunOutput'
 import {
   TestRun,
+  TestRunFeature,
   TestRunStatus,
   TestStatus,
 } from '../../../../app/javascript/components/editor/types'
@@ -59,3 +60,40 @@ test('shows tests for a test runner with results per test', async () => {
 
   expect(screen.getByText('equal to 1')).toBeInTheDocument()
 })
+
+test.each([
+  [['results_per_test']],
+  [['results_per_test', 'stdout']],
+] as TestRunFeature[][][])(
+  "shows a test's output with features %j",
+  async (features) => {
+    const testRun: TestRun = {
+      uuid: null,
+      highlightjsLanguage: 'javascript',
+      tasks: [],
+      links: { self: '' },
+      submissionUuid: '123',
+      status: TestRunStatus.FAIL,
+      message: '',
+      tests: [
+        {
+          name: 'equal to 1',
+          status: TestStatus.FAIL,
+          testCode: '212',
+          message: 'Failed test',
+          messageHtml: 'Failed test',
+          output: 'printed by the student',
+          outputHtml: 'printed by the student',
+        },
+      ],
+      features,
+      output: '',
+      messageHtml: '',
+      outputHtml: '',
+    }
+
+    render(<TestRunOutput testRun={testRun} />)
+
+    expect(screen.getByText('printed by the student')).toBeInTheDocument()
+  }
+)

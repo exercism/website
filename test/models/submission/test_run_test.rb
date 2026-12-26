@@ -256,8 +256,8 @@ class Submission::TestRunTest < ActiveSupport::TestCase
   end
 
   test "features: read from the results" do
-    tr = create(:submission_test_run, raw_results: { features: %w[task_ids results_per_test], status: :pass })
-    assert_equal %i[task_ids results_per_test], tr.features
+    tr = create(:submission_test_run, raw_results: { features: %w[task_ids results_per_test stdout], status: :pass })
+    assert_equal %i[task_ids results_per_test stdout], tr.features
   end
 
   test "features: an empty list is kept" do

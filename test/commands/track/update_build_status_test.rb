@@ -488,9 +488,9 @@ class Track::UpdateBuildStatusTest < ActiveSupport::TestCase
     assert_empty track.reload.build_status.test_runner.features
 
     create :submission_test_run, submission: (create :submission, track:),
-      raw_results: { features: %w[results_per_test task_ids], status: 'pass' }
+      raw_results: { features: %w[results_per_test task_ids stdout], status: 'pass' }
     Track::UpdateBuildStatus.(track)
-    assert_equal %w[results_per_test task_ids], track.reload.build_status.test_runner.features
+    assert_equal %w[results_per_test task_ids stdout], track.reload.build_status.test_runner.features
 
     create :submission_test_run, submission: (create :submission, track:), raw_results: { version: 2, status: 'pass' }
     Track::UpdateBuildStatus.(track)

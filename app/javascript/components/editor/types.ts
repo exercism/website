@@ -25,7 +25,7 @@ export type TestRunner = {
   status?: TestRunnerStatus
 }
 
-export type TestRunFeature = 'results_per_test' | 'task_ids'
+export type TestRunFeature = 'results_per_test' | 'task_ids' | 'stdout'
 
 export type TestRun = {
   uuid: number | null

@@ -63,7 +63,7 @@ test('shows tests for a test runner with results per test', async () => {
 
 test.each([
   [['results_per_test']],
-  [['results_per_test', 'stdout']],
+  [['results_per_test', 'stdout_per_test']],
 ] as TestRunFeature[][][])(
   "shows a test's output with features %j",
   async (features) => {

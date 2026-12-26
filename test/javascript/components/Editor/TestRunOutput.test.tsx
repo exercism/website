@@ -4,7 +4,7 @@ import '@testing-library/jest-dom/extend-expect'
 import { TestRunOutput } from '../../../../app/javascript/components/editor/testComponents/TestRunOutput'
 import {
   TestRun,
-  TestRunFeature,
+  TestsFeature,
   TestRunStatus,
   TestStatus,
 } from '../../../../app/javascript/components/editor/types'
@@ -18,7 +18,7 @@ test('shows test run output for a test runner without results per test', async (
     submissionUuid: '123',
     status: TestRunStatus.FAIL,
     tests: [],
-    features: [],
+    features: { tests: [], programs: [] },
     message: 'Unable to run tests',
     messageHtml: 'Unable to run tests',
     output: '',
@@ -50,7 +50,7 @@ test('shows tests for a test runner with results per test', async () => {
         outputHtml: '',
       },
     ],
-    features: ['results_per_test'],
+    features: { tests: ['results_per_test'], programs: [] },
     output: '',
     messageHtml: '',
     outputHtml: 'Unable to run tests',
@@ -64,7 +64,7 @@ test('shows tests for a test runner with results per test', async () => {
 test.each([
   [['results_per_test']],
   [['results_per_test', 'stdout_per_test']],
-] as TestRunFeature[][][])(
+] as TestsFeature[][][])(
   "shows a test's output with features %j",
   async (features) => {
     const testRun: TestRun = {
@@ -86,7 +86,7 @@ test.each([
           outputHtml: 'printed by the student',
         },
       ],
-      features,
+      features: { tests: features, programs: [] },
       output: '',
       messageHtml: '',
       outputHtml: '',

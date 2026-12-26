@@ -17,7 +17,7 @@ class SerializeSubmissionTestRunTest < ActiveSupport::TestCase
     expected = {
       uuid: test_run.uuid,
       submission_uuid: test_run.submission.uuid,
-      features: %i[results_per_test task_ids],
+      features: { tests: %i[results_per_test task_ids], programs: [] },
       status: :pass,
       message: nil,
       message_html: nil,
@@ -66,7 +66,7 @@ class SerializeSubmissionTestRunTest < ActiveSupport::TestCase
     expected = {
       uuid: test_run.uuid,
       submission_uuid: test_run.submission.uuid,
-      features: %i[results_per_test],
+      features: { tests: %i[results_per_test], programs: [] },
       status: :pass,
       message: nil,
       message_html: nil,
@@ -199,7 +199,7 @@ class SerializeSubmissionTestRunTest < ActiveSupport::TestCase
 
     serialized = SerializeSubmissionTestRun.(test_run)
 
-    assert_empty serialized[:features]
+    assert_equal({ tests: [], programs: [] }, serialized[:features])
     assert_equal output, serialized[:output]
     assert_equal "<span style='color:#A00;'>Hello</span><span style='color:#00A;'>World</span>", serialized[:output_html]
     assert_empty serialized[:tests]
@@ -231,11 +231,11 @@ class SerializeSubmissionTestRunTest < ActiveSupport::TestCase
     test_run = create :submission_test_run,
       ops_status: 200,
       status: "pass",
-      raw_results: { features: %w[results_per_test task_ids], tests: [], status: "pass" }
+      raw_results: { features: { tests: %w[results_per_test task_ids], programs: ["stdout"] }, tests: [], status: "pass" }
 
     actual = SerializeSubmissionTestRun.(test_run)
 
-    assert_equal %i[results_per_test task_ids], actual[:features]
+    assert_equal({ tests: %i[results_per_test task_ids], programs: %i[stdout] }, actual[:features])
     assert_equal 3, actual[:tasks].size
   end
 
@@ -243,11 +243,11 @@ class SerializeSubmissionTestRunTest < ActiveSupport::TestCase
     test_run = create :submission_test_run,
       ops_status: 200,
       status: "pass",
-      raw_results: { features: %w[results_per_test], tests: [], status: "pass" }
+      raw_results: { features: { tests: %w[results_per_test] }, tests: [], status: "pass" }
 
     actual = SerializeSubmissionTestRun.(test_run)
 
-    assert_equal %i[results_per_test], actual[:features]
+    assert_equal({ tests: %i[results_per_test], programs: [] }, actual[:features])
     assert_empty actual[:tasks]
   end
 

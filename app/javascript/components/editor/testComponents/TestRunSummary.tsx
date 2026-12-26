@@ -106,7 +106,7 @@ const TestRunSummaryHeader = ({ testRun }: { testRun: TestRun }) => {
   const { t } = useAppTranslation('components/editor/testComponents')
 
   const hasTasks =
-    testRun.features.includes('task_ids') &&
+    testRun.features.tests.includes('task_ids') &&
     testRun.tasks.length > 0 &&
     testRun.tests.every((t) => t.taskId !== null && t.taskId !== undefined)
 
@@ -149,7 +149,7 @@ const TestRunSummaryHeader = ({ testRun }: { testRun: TestRun }) => {
           }
         >
           <TestRunSummaryByStatusHeaderMessage
-            resultsPerTest={testRun.features.includes('results_per_test')}
+            resultsPerTest={testRun.features.tests.includes('results_per_test')}
             numFailedTests={failed.length}
           />
         </TestRunSummaryStatus>
@@ -225,7 +225,7 @@ const TestRunSummaryContent = ({
               </div>
             </div>
           ) : null}
-          {testRun.features.includes('results_per_test') ? (
+          {testRun.features.tests.includes('results_per_test') ? (
             <TestRunOutput testRun={testRun} />
           ) : null}
         </>

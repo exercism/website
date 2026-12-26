@@ -104,14 +104,16 @@ class Track::UpdateBuildStatus
   def test_runner_health
     # TODO: use error status to determine health (unhealthy if everything fails)
     return :missing unless track.has_test_runner?
-    return :needs_attention if track.course? && !test_runner_features.include?(:results_per_test)
-    return :healthy if track.course? && !test_runner_features.include?(:task_ids)
+    return :needs_attention if track.course? && !test_runner_features[:tests].include?(:results_per_test)
+    return :healthy if track.course? && !test_runner_features[:tests].include?(:task_ids)
 
     :exemplar
   end
 
   memoize
-  def test_runner_features = Submission::TestRun.ops_successful.where(track:).order(id: :desc).first&.features.to_a
+  def test_runner_features
+    Submission::TestRun.ops_successful.where(track:).order(id: :desc).first&.features || { tests: [], programs: [] }
+  end
 
   def representer
     {

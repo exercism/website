@@ -18,7 +18,7 @@ class Submission::TestRun::ProcessTest < ActiveSupport::TestCase
     status = "foobar"
     message = "some barfoo message"
     tests = [{ 'foo' => 'bar' }]
-    results = { 'features' => ['results_per_test'], 'status' => status, 'message' => message, 'tests' => tests }
+    results = { 'features' => { 'tests' => ['results_per_test'] }, 'status' => status, 'message' => message, 'tests' => tests }
     job = create_test_runner_job!(submission, execution_status: ops_status, results:)
 
     Submission::TestRun::Process.(job)
@@ -28,7 +28,7 @@ class Submission::TestRun::ProcessTest < ActiveSupport::TestCase
     assert_equal ops_status, tr.ops_status
     assert_equal status.to_sym, tr.status
     assert_equal message, tr.message
-    assert_equal %i[results_per_test], tr.features
+    assert_equal({ tests: %i[results_per_test], programs: [] }, tr.features)
     assert_equal results, tr.send(:raw_results)
   end
 

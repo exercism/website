@@ -18,8 +18,11 @@
       %span.italic= t('.deploy_time_notice')
     - unless status.test_runner.features.nil?
       %p.text-16.mt-8
-        = t('.features_label')
-        %strong= status.test_runner.features.presence&.join(", ") || t('.no_features')
+        = t('.test_features_label')
+        %strong= status.test_runner.features.tests.presence&.join(", ") || t('.no_features')
+      %p.text-16.mt-8
+        = t('.program_features_label')
+        %strong= status.test_runner.features.programs.presence&.join(", ") || t('.no_features')
 
   - unless status.test_runner.health == "missing"
     .border-t-1.border-borderColor6.mt-20.mb-16

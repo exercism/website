@@ -40,7 +40,7 @@ class Submission::TestRunTest < ActiveSupport::TestCase
     tr = create(:submission_test_run, raw_results:)
     assert_equal status.to_sym, tr.status
     assert_equal message, tr.message
-    assert_equal %i[results_per_test task_ids], tr.features
+    assert_equal({ tests: %i[results_per_test task_ids], programs: [] }, tr.features)
     assert_equal 1, tr.test_results.size
   end
 
@@ -70,7 +70,7 @@ class Submission::TestRunTest < ActiveSupport::TestCase
       status: 'fail',
       message: 'Test 2 failed'
     }
-    assert_empty tr.features
+    assert_equal({ tests: [], programs: [] }, tr.features)
     assert_equal :fail, tr.status
     assert_equal 'Test 2 failed', tr.message
     assert_empty tr.test_results
@@ -98,7 +98,7 @@ class Submission::TestRunTest < ActiveSupport::TestCase
       status: 'pass',
       tests:
     }
-    assert_equal %i[results_per_test], tr.features
+    assert_equal({ tests: %i[results_per_test], programs: [] }, tr.features)
     assert_equal :pass, tr.status
     assert_equal 1, tr.test_results.size
     result = tr.test_results.first
@@ -157,7 +157,7 @@ class Submission::TestRunTest < ActiveSupport::TestCase
       status: 'pass',
       tests:
     }
-    assert_equal %i[results_per_test task_ids], tr.features
+    assert_equal({ tests: %i[results_per_test task_ids], programs: [] }, tr.features)
     assert_equal :pass, tr.status
     assert_equal 1, tr.test_results.size
     result = tr.test_results.first
@@ -256,32 +256,44 @@ class Submission::TestRunTest < ActiveSupport::TestCase
   end
 
   test "features: read from the results" do
-    tr = create(:submission_test_run, raw_results: { features: %w[task_ids results_per_test stdout_per_test stdout], status: :pass })
-    assert_equal %i[task_ids results_per_test stdout_per_test stdout], tr.features
+    features = { tests: %w[task_ids results_per_test stdout_per_test], programs: %w[stdout executed_lines] }
+    tr = create(:submission_test_run, raw_results: { features:, status: :pass })
+    assert_equal({ tests: %i[task_ids results_per_test stdout_per_test], programs: %i[stdout executed_lines] }, tr.features)
   end
 
-  test "features: an empty list is kept" do
-    tr = create(:submission_test_run, raw_results: { features: [], version: 3, status: :pass })
-    assert_empty tr.features
+  test "features: a missing group is empty" do
+    tr = create(:submission_test_run, raw_results: { features: { tests: ['results_per_test'] }, version: 3, status: :pass })
+    assert_equal({ tests: %i[results_per_test], programs: [] }, tr.features)
+  end
+
+  test "features: a value that is not an object gives no features" do
+    [[], ['results_per_test'], 'results_per_test', nil].each do |features|
+      tr = create(:submission_test_run, raw_results: { features:, version: 3, status: :pass })
+      assert_equal({ tests: [], programs: [] }, tr.features)
+    end
   end
 
   test "features: entries that are not strings are ignored" do
-    tr = create(:submission_test_run, raw_results: { features: ['task_ids', 7, { 'a' => 'b' }], status: :pass })
-    assert_equal %i[task_ids], tr.features
+    features = { tests: ['task_ids', 7, { 'a' => 'b' }], programs: { 'a' => 'b' }, other: ['stdout'] }
+    tr = create(:submission_test_run, raw_results: { features:, status: :pass })
+    assert_equal({ tests: %i[task_ids], programs: [] }, tr.features)
   end
 
   test "features: mapped from the version" do
-    assert_empty create(:submission_test_run, raw_results: { status: :pass }).features
-    assert_empty create(:submission_test_run, raw_results: { version: 0, status: :pass }).features
-    assert_empty create(:submission_test_run, raw_results: { version: 1, status: :pass }).features
-    assert_equal %i[results_per_test], create(:submission_test_run, raw_results: { version: 2, status: :pass }).features
-    assert_equal %i[results_per_test task_ids], create(:submission_test_run, raw_results: { version: 3, status: :pass }).features
-    assert_equal %i[results_per_test task_ids], create(:submission_test_run, raw_results: { version: 4, status: :pass }).features
+    assert_equal({ tests: [], programs: [] }, create(:submission_test_run, raw_results: { status: :pass }).features)
+    assert_equal({ tests: [], programs: [] }, create(:submission_test_run, raw_results: { version: 0, status: :pass }).features)
+    assert_equal({ tests: [], programs: [] }, create(:submission_test_run, raw_results: { version: 1, status: :pass }).features)
+    assert_equal({ tests: %i[results_per_test], programs: [] },
+      create(:submission_test_run, raw_results: { version: 2, status: :pass }).features)
+    assert_equal({ tests: %i[results_per_test task_ids], programs: [] },
+      create(:submission_test_run, raw_results: { version: 3, status: :pass }).features)
+    assert_equal({ tests: %i[results_per_test task_ids], programs: [] },
+      create(:submission_test_run, raw_results: { version: 4, status: :pass }).features)
   end
 
   test "features: handles version as array" do
     tr = create(:submission_test_run, raw_results: { version: [3], status: :pass })
-    assert_equal %i[results_per_test task_ids], tr.features
+    assert_equal({ tests: %i[results_per_test task_ids], programs: [] }, tr.features)
   end
 
   test "handles test result status as array" do

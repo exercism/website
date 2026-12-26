@@ -255,7 +255,8 @@ en:
         find_out_more_button: Find out more.
         current_version_label: "Current version:"
         deploy_time_notice_short: (Takes up to 10 mins to deploy)
-        features_label: "Features:"
+        test_features_label: "Test features:"
+        program_features_label: "Program features:"
         no_features: None
         total_test_runner_runs_label: Total Test Runner Runs
         test_run_pass_rate_label: Test Run Pass Rate
@@ -272,7 +273,8 @@ en:
         find_out_more_button: Find out more.
         current_version_label: "Current version:"
         deploy_time_notice: (It may take a few mins to deploy new versions across all servers).
-        features_label: "Features:"
+        test_features_label: "Test features:"
+        program_features_label: "Program features:"
         no_features: None
         total_test_runner_runs_label: Total Test Runner Runs
         test_run_pass_rate_label: Test Run Pass Rate

@@ -9,7 +9,7 @@ export const TestRunOutput = ({
   testRun: TestRun
 }): JSX.Element => {
   const hasTasks =
-    testRun.features.includes('task_ids') &&
+    testRun.features.tests.includes('task_ids') &&
     testRun.tasks.length > 0 &&
     testRun.tests.every((t) => t.taskId !== null && t.taskId !== undefined)
 
@@ -24,7 +24,7 @@ export const TestRunOutput = ({
   }
 
   if (
-    testRun.features.includes('results_per_test') &&
+    testRun.features.tests.includes('results_per_test') &&
     testRun.tests.length > 0
   ) {
     return (

@@ -20,7 +20,7 @@ test('hides cancel button if test run has resolved', async () => {
     <TestRunSummaryContainer
       onUpdate={jest.fn()}
       testRun={{
-        features: [],
+        features: { tests: [], programs: [] },
         id: null,
         submissionUuid: '123',
         status: TestRunStatus.PASS,
@@ -41,7 +41,7 @@ test('show header when all tests pass', async () => {
     <TestRunSummaryContainer
       onUpdate={jest.fn()}
       testRun={{
-        features: [],
+        features: { tests: [], programs: [] },
         id: null,
         submissionUuid: '123',
         status: TestRunStatus.PASS,
@@ -62,7 +62,7 @@ test('show header when test run fails', async () => {
     <TestRunSummaryContainer
       onUpdate={jest.fn()}
       testRun={{
-        features: [],
+        features: { tests: [], programs: [] },
         id: null,
         submissionUuid: '123',
         status: TestRunStatus.FAIL,
@@ -93,7 +93,7 @@ test('shows test failures', async () => {
     <TestRunSummaryContainer
       onUpdate={jest.fn()}
       testRun={{
-        features: [],
+        features: { tests: [], programs: [] },
         id: null,
         submissionUuid: '123',
         status: TestRunStatus.FAIL,
@@ -117,7 +117,7 @@ test('subscribes to the test run of a real submission', async () => {
       timeout={60000}
       testRunner={{ averageTestDuration: 3 }}
       testRun={{
-        features: [],
+        features: { tests: [], programs: [] },
         id: null,
         submissionUuid: '123',
         status: TestRunStatus.QUEUED,
@@ -140,7 +140,7 @@ test('does not subscribe for the faux submission', async () => {
       timeout={60000}
       testRunner={{ averageTestDuration: 3 }}
       testRun={{
-        features: [],
+        features: { tests: [], programs: [] },
         id: null,
         submissionUuid: 'faux-submission',
         status: TestRunStatus.QUEUED,

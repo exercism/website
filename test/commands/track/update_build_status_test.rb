@@ -485,27 +485,31 @@ class Track::UpdateBuildStatusTest < ActiveSupport::TestCase
     other_track = create :track, :random_slug
 
     Track::UpdateBuildStatus.(track)
-    assert_empty track.reload.build_status.test_runner.features
+    assert_empty track.reload.build_status.test_runner.features.tests
+    assert_empty track.reload.build_status.test_runner.features.programs
 
     create :submission_test_run, submission: (create :submission, track:),
-      raw_results: { features: %w[results_per_test task_ids stdout_per_test], status: 'pass' }
+      raw_results: { features: { tests: %w[results_per_test stdout_per_test], programs: %w[stdout] }, status: 'pass' }
     Track::UpdateBuildStatus.(track)
-    assert_equal %w[results_per_test task_ids stdout_per_test], track.reload.build_status.test_runner.features
+    assert_equal %w[results_per_test stdout_per_test], track.reload.build_status.test_runner.features.tests
+    assert_equal %w[stdout], track.reload.build_status.test_runner.features.programs
 
     create :submission_test_run, submission: (create :submission, track:), raw_results: { version: 2, status: 'pass' }
     Track::UpdateBuildStatus.(track)
-    assert_equal %w[results_per_test], track.reload.build_status.test_runner.features
+    assert_equal %w[results_per_test], track.reload.build_status.test_runner.features.tests
+    assert_empty track.reload.build_status.test_runner.features.programs
 
     # Ignore submissions from other track
-    create :submission_test_run, submission: (create :submission, track: other_track), raw_results: { features: [], status: 'pass' }
+    create :submission_test_run, submission: (create :submission, track: other_track),
+      raw_results: { features: { tests: [] }, status: 'pass' }
     Track::UpdateBuildStatus.(track)
-    assert_equal %w[results_per_test], track.reload.build_status.test_runner.features
+    assert_equal %w[results_per_test], track.reload.build_status.test_runner.features.tests
 
     # Sanity check: ignore errored and timed-out test runs
     create :submission_test_run, submission: (create :submission, track:), raw_results: {}
     create :submission_test_run, :timed_out, submission: (create :submission, track:)
     Track::UpdateBuildStatus.(track)
-    assert_equal %w[results_per_test], track.reload.build_status.test_runner.features
+    assert_equal %w[results_per_test], track.reload.build_status.test_runner.features.tests
   end
 
   test "test_runner: health" do
@@ -530,17 +534,18 @@ class Track::UpdateBuildStatusTest < ActiveSupport::TestCase
     Track::UpdateBuildStatus.(track)
     assert_equal "exemplar", track.reload.build_status.test_runner.health
 
-    create :submission_test_run, submission: (create :submission, track:), raw_results: { features: ['task_ids'], status: 'pass' }
+    create :submission_test_run, submission: (create :submission, track:),
+      raw_results: { features: { tests: ['task_ids'] }, status: 'pass' }
     Track::UpdateBuildStatus.(track)
     assert_equal "needs_attention", track.reload.build_status.test_runner.health
 
     create :submission_test_run, submission: (create :submission, track:),
-      raw_results: { features: ['results_per_test'], status: 'pass' }
+      raw_results: { features: { tests: ['results_per_test'] }, status: 'pass' }
     Track::UpdateBuildStatus.(track)
     assert_equal "healthy", track.reload.build_status.test_runner.health
 
     create :submission_test_run, submission: (create :submission, track:),
-      raw_results: { features: %w[task_ids results_per_test], status: 'pass' }
+      raw_results: { features: { tests: %w[task_ids results_per_test], programs: %w[stdout] }, status: 'pass' }
     Track::UpdateBuildStatus.(track)
     assert_equal "exemplar", track.reload.build_status.test_runner.health
   end

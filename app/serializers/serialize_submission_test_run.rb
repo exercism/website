@@ -41,7 +41,7 @@ class SerializeSubmissionTestRun
   end
 
   def tasks
-    return [] unless test_run.features.include?(:task_ids)
+    return [] unless test_run.features[:tests].include?(:task_ids)
 
     SerializeExerciseAssignment.(test_run.solution)[:tasks].to_a.map { |task| task.slice(:id, :title) }
   end

@@ -18,7 +18,7 @@ const server = setupServer(
     return res(
       ctx.json({
         test_run: {
-          features: [],
+          features: { tests: [], programs: [] },
           id: null,
           submission_uuid: '123',
           status: 'queued',

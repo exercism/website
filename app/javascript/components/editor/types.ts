@@ -25,16 +25,32 @@ export type TestRunner = {
   status?: TestRunnerStatus
 }
 
-export type TestRunFeature =
+export type TestsFeature =
   | 'results_per_test'
   | 'task_ids'
   | 'stdout'
   | 'stdout_per_test'
+  | 'structured_errors'
+  | 'warnings'
+  | 'lints'
+
+export type ProgramsFeature =
+  | 'stdout'
+  | 'stdout_per_line'
+  | 'structured_errors'
+  | 'executed_lines'
+  | 'warnings'
+  | 'lints'
+
+export type TestRunFeatures = {
+  tests: TestsFeature[]
+  programs: ProgramsFeature[]
+}
 
 export type TestRun = {
   uuid: number | null
   submissionUuid: string
-  features: TestRunFeature[]
+  features: TestRunFeatures
   status: TestRunStatus
   message: string
   messageHtml: string

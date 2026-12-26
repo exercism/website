@@ -508,6 +508,28 @@ class Track::UpdateBuildStatusTest < ActiveSupport::TestCase
     assert_equal 3, track.reload.build_status.test_runner.version
   end
 
+  test "test_runner: version from features" do
+    track = create :track
+
+    create :submission_test_run, submission: (create :submission, track:), raw_results: { features: [], status: 'pass' }
+    Track::UpdateBuildStatus.(track)
+    assert_equal 1, track.reload.build_status.test_runner.version
+
+    create :submission_test_run, submission: (create :submission, track:), raw_results: { features: ['task_ids'], status: 'pass' }
+    Track::UpdateBuildStatus.(track)
+    assert_equal 1, track.reload.build_status.test_runner.version
+
+    create :submission_test_run, submission: (create :submission, track:),
+      raw_results: { features: ['results_per_test'], status: 'pass' }
+    Track::UpdateBuildStatus.(track)
+    assert_equal 2, track.reload.build_status.test_runner.version
+
+    create :submission_test_run, submission: (create :submission, track:),
+      raw_results: { features: %w[task_ids results_per_test line_errors], status: 'pass' }
+    Track::UpdateBuildStatus.(track)
+    assert_equal 3, track.reload.build_status.test_runner.version
+  end
+
   test "test_runner: version_target" do
     track = create :track
     other_track = create :track, :random_slug

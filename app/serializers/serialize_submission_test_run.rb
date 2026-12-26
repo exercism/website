@@ -9,7 +9,7 @@ class SerializeSubmissionTestRun
     {
       uuid: test_run.uuid,
       submission_uuid: test_run.submission.uuid,
-      version: test_run.version,
+      features: test_run.features,
       status:,
       message:,
       message_html: Ansi::RenderHTML.(message),
@@ -41,7 +41,7 @@ class SerializeSubmissionTestRun
   end
 
   def tasks
-    return [] unless test_run.version >= 3
+    return [] unless test_run.features.include?(:task_ids)
 
     SerializeExerciseAssignment.(test_run.solution)[:tasks].to_a.map { |task| task.slice(:id, :title) }
   end

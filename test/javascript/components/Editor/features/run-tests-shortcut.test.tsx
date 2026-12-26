@@ -35,6 +35,7 @@ const server = setupServer(
     return res(
       ctx.json({
         test_run: {
+          features: [],
           submission_uuid: '123',
           status: 'queued',
           message: '',
@@ -103,6 +104,7 @@ test('the shortcut does nothing when the code has not changed', async () => {
         {
           uuid: '123',
           testRun: {
+            features: [],
             status: 'fail',
             tests: [],
             links: {

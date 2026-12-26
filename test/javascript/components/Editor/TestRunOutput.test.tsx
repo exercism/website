@@ -8,7 +8,7 @@ import {
   TestStatus,
 } from '../../../../app/javascript/components/editor/types'
 
-test('shows test run output for version 1 test runner', async () => {
+test('shows test run output for a test runner without results per test', async () => {
   const testRun: TestRun = {
     uuid: null,
     highlightjsLanguage: 'javascript',
@@ -17,7 +17,7 @@ test('shows test run output for version 1 test runner', async () => {
     submissionUuid: '123',
     status: TestRunStatus.FAIL,
     tests: [],
-    version: 1,
+    features: [],
     message: 'Unable to run tests',
     messageHtml: 'Unable to run tests',
     output: '',
@@ -29,7 +29,7 @@ test('shows test run output for version 1 test runner', async () => {
   expect(screen.getByText('Unable to run tests')).toBeInTheDocument()
 })
 
-test('shows tests for version 2 test runner', async () => {
+test('shows tests for a test runner with results per test', async () => {
   const testRun: TestRun = {
     uuid: null,
     highlightjsLanguage: 'javascript',
@@ -49,7 +49,7 @@ test('shows tests for version 2 test runner', async () => {
         outputHtml: '',
       },
     ],
-    version: 2,
+    features: ['results_per_test'],
     output: '',
     messageHtml: '',
     outputHtml: 'Unable to run tests',

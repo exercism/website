@@ -25,10 +25,12 @@ export type TestRunner = {
   status?: TestRunnerStatus
 }
 
+export type TestRunFeature = 'results_per_test' | 'task_ids'
+
 export type TestRun = {
   uuid: number | null
   submissionUuid: string
-  version: number
+  features: TestRunFeature[]
   status: TestRunStatus
   message: string
   messageHtml: string

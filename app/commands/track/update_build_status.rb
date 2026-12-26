@@ -112,10 +112,11 @@ class Track::UpdateBuildStatus
   end
 
   memoize
-  def test_runner_version = [
-    1,
-    Submission::TestRun.ops_successful.where(track:).order(id: :desc).pick(:version).to_i
-  ].max
+  def test_runner_version
+    features = Submission::TestRun.ops_successful.where(track:).order(id: :desc).first&.features.to_a
+
+    Submission::TestRun::FEATURES_BY_VERSION.select { |_, required| (required - features).empty? }.keys.max
+  end
 
   def test_runner_version_target
     return 1 unless track.has_test_runner?

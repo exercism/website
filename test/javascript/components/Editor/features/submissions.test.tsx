@@ -35,6 +35,7 @@ const server = setupServer(
     return res(
       ctx.json({
         test_run: {
+          features: [],
           submission_uuid: '123',
           status: 'queued',
           message: '',
@@ -69,6 +70,7 @@ test('shows message when test times out', async () => {
         res(
           ctx.json({
             test_run: {
+              features: [],
               submission_uuid: '123',
               status: 'queued',
               message: '',
@@ -143,6 +145,7 @@ test('disables submit button when files changed', async () => {
       return res(
         ctx.json({
           test_run: {
+            features: [],
             uuid: null,
             submission_uuid: '123',
             status: 'pass',
@@ -163,6 +166,7 @@ test('disables submit button when files changed', async () => {
         {
           uuid: '123',
           testRun: {
+            features: [],
             status: 'pass',
             links: {
               self: 'https://exercism.test/test_run',

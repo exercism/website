@@ -96,8 +96,7 @@ class Track::UpdateBuildStatus
       num_failed_percentage: percentage(num_failed, num_runs),
       num_errored_percentage: percentage(num_errored, num_runs),
       health: test_runner_health,
-      version: test_runner_version,
-      version_target: test_runner_version_target
+      features: test_runner_features
     }
   end
 
@@ -105,25 +104,14 @@ class Track::UpdateBuildStatus
   def test_runner_health
     # TODO: use error status to determine health (unhealthy if everything fails)
     return :missing unless track.has_test_runner?
-    return :needs_attention if test_runner_version < 2 && track.course?
-    return :healthy if test_runner_version < 3 && track.course?
+    return :needs_attention if track.course? && !test_runner_features.include?(:results_per_test)
+    return :healthy if track.course? && !test_runner_features.include?(:task_ids)
 
     :exemplar
   end
 
   memoize
-  def test_runner_version
-    features = Submission::TestRun.ops_successful.where(track:).order(id: :desc).first&.features.to_a
-
-    Submission::TestRun::FEATURES_BY_VERSION.select { |_, required| (required - features).empty? }.keys.max
-  end
-
-  def test_runner_version_target
-    return 1 unless track.has_test_runner?
-    return 2 if test_runner_version < 2
-
-    3 if test_runner_version < 3 && track.course?
-  end
+  def test_runner_features = Submission::TestRun.ops_successful.where(track:).order(id: :desc).first&.features.to_a
 
   def representer
     {

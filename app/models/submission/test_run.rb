@@ -117,5 +117,5 @@ class Submission::TestRun < ApplicationRecord
   }.freeze
 
   MESSAGE_MAX_LEN = 65_536
-  private_constant :TestResult, :MESSAGE_MAX_LEN
+  private_constant :TestResult, :FEATURES_BY_VERSION, :MESSAGE_MAX_LEN
 end

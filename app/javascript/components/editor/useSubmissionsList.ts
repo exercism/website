@@ -60,7 +60,7 @@ export const useSubmissionsList = (
           testRun: {
             uuid: null,
             submissionUuid: submission.uuid,
-            version: 0,
+            features: { tests: [], programs: [] },
             status: TestRunStatus.QUEUED,
             tests: [],
             message: '',
@@ -122,7 +122,7 @@ export const useSubmissionsList = (
           testRun: {
             uuid: null,
             submissionUuid: fauxSubmission.uuid,
-            version: 0,
+            features: { tests: [], programs: [] },
             status: TestRunStatus.QUEUED,
             tests: [],
             message: '',

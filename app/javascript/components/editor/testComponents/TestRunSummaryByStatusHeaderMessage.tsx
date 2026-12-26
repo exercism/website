@@ -3,15 +3,15 @@ import React from 'react'
 import { useAppTranslation } from '@/i18n/useAppTranslation'
 
 export const TestRunSummaryByStatusHeaderMessage = ({
-  version,
+  resultsPerTest,
   numFailedTests,
 }: {
-  version: number
+  resultsPerTest: boolean
   numFailedTests: number
 }): JSX.Element => {
   const { t } = useAppTranslation('components/editor/testComponents')
 
-  return version === 2 || version === 3 ? (
+  return resultsPerTest ? (
     <span>
       {t('testRunSummaryByStatusHeaderMessage.testFailure', {
         count: numFailedTests,

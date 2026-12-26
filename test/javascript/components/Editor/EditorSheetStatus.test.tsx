@@ -12,7 +12,7 @@ import {
 const testRun = (status: TestRunStatus, failing = 0, total = 0): TestRun =>
   ({
     status,
-    version: 3,
+    features: { tests: ['results_per_test', 'task_ids'], programs: [] },
     tests: Array.from({ length: total }, (_, i) => ({
       name: `test ${i}`,
       status: i < failing ? TestStatus.FAIL : TestStatus.PASS,

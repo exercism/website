@@ -11,9 +11,9 @@
         - when :exemplar
           = t('.health_exemplar')
         - when :healthy
-          = t('.health_healthy', current_version: @status.test_runner.version, target_version: @status.test_runner.version_target)
+          = t('.health_healthy')
         - when :needs_attention
-          = t('.health_needs_attention', current_version: @status.test_runner.version, target_version: @status.test_runner.version_target)
+          = t('.health_needs_attention')
         - when :missing
           = t('.health_missing')
 

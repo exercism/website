@@ -480,77 +480,36 @@ class Track::UpdateBuildStatusTest < ActiveSupport::TestCase
     assert_equal 66.7, track.build_status.test_runner.num_errored_percentage
   end
 
-  test "test_runner: version" do
-    track = create :track
-
-    Track::UpdateBuildStatus.(track)
-    assert_equal 1, track.reload.build_status.test_runner.version
-
-    create :submission_test_run, submission: (create :submission, track:), raw_results: {}
-    Track::UpdateBuildStatus.(track)
-    assert_equal 1, track.reload.build_status.test_runner.version
-
-    create :submission_test_run, submission: (create :submission, track:), raw_results: { version: 1, status: 'pass' }
-    Track::UpdateBuildStatus.(track)
-    assert_equal 1, track.reload.build_status.test_runner.version
-
-    create :submission_test_run, submission: (create :submission, track:), raw_results: { version: 2, status: 'pass' }
-    Track::UpdateBuildStatus.(track)
-    assert_equal 2, track.reload.build_status.test_runner.version
-
-    create :submission_test_run, submission: (create :submission, track:), raw_results: { version: 3, status: 'pass' }
-    Track::UpdateBuildStatus.(track)
-    assert_equal 3, track.reload.build_status.test_runner.version
-
-    # Sanity check: ignore timed-out test runs
-    create :submission_test_run, :timed_out, submission: (create :submission, track:)
-    Track::UpdateBuildStatus.(track)
-    assert_equal 3, track.reload.build_status.test_runner.version
-  end
-
-  test "test_runner: version_target" do
+  test "test_runner: features" do
     track = create :track
     other_track = create :track, :random_slug
 
-    track.update(has_test_runner: false)
     Track::UpdateBuildStatus.(track)
-    assert_equal 1, track.reload.build_status.test_runner.version_target
+    assert_empty track.reload.build_status.test_runner.features.tests
+    assert_empty track.reload.build_status.test_runner.features.programs
 
-    track.update(has_test_runner: true)
+    create :submission_test_run, submission: (create :submission, track:),
+      raw_results: { features: { tests: %w[results_per_test stdout_per_test], programs: %w[stdout] }, status: 'pass' }
     Track::UpdateBuildStatus.(track)
-    assert_equal 2, track.reload.build_status.test_runner.version_target
+    assert_equal %w[results_per_test stdout_per_test], track.reload.build_status.test_runner.features.tests
+    assert_equal %w[stdout], track.reload.build_status.test_runner.features.programs
 
-    create :submission_test_run, submission: (create :submission, track:), raw_results: {}
-    Track::UpdateBuildStatus.(track)
-    assert_equal 2, track.reload.build_status.test_runner.version_target
-
-    create :submission_test_run, submission: (create :submission, track:), raw_results: { version: 1, status: 'pass' }
-    Track::UpdateBuildStatus.(track)
-    assert_equal 2, track.reload.build_status.test_runner.version_target
-
-    track.update(course: false)
     create :submission_test_run, submission: (create :submission, track:), raw_results: { version: 2, status: 'pass' }
     Track::UpdateBuildStatus.(track)
-    assert_nil track.reload.build_status.test_runner.version_target
-
-    track.update(course: true)
-    create :submission_test_run, submission: (create :submission, track:), raw_results: { version: 2, status: 'pass' }
-    Track::UpdateBuildStatus.(track)
-    assert_equal 3, track.reload.build_status.test_runner.version_target
+    assert_equal %w[results_per_test], track.reload.build_status.test_runner.features.tests
+    assert_empty track.reload.build_status.test_runner.features.programs
 
     # Ignore submissions from other track
-    create :submission_test_run, submission: (create :submission, track: other_track), raw_results: { version: 1, status: 'pass' }
+    create :submission_test_run, submission: (create :submission, track: other_track),
+      raw_results: { features: { tests: [] }, status: 'pass' }
     Track::UpdateBuildStatus.(track)
-    assert_equal 3, track.reload.build_status.test_runner.version_target
+    assert_equal %w[results_per_test], track.reload.build_status.test_runner.features.tests
 
-    # Sanity check: ignore timed-out test runs
+    # Sanity check: ignore errored and timed-out test runs
+    create :submission_test_run, submission: (create :submission, track:), raw_results: {}
     create :submission_test_run, :timed_out, submission: (create :submission, track:)
     Track::UpdateBuildStatus.(track)
-    assert_equal 3, track.reload.build_status.test_runner.version_target
-
-    create :submission_test_run, submission: (create :submission, track:), raw_results: { version: 3, status: 'pass' }
-    Track::UpdateBuildStatus.(track)
-    assert_nil track.reload.build_status.test_runner.version_target
+    assert_equal %w[results_per_test], track.reload.build_status.test_runner.features.tests
   end
 
   test "test_runner: health" do
@@ -572,6 +531,21 @@ class Track::UpdateBuildStatusTest < ActiveSupport::TestCase
     assert_equal "healthy", track.reload.build_status.test_runner.health
 
     create :submission_test_run, submission: (create :submission, track:), raw_results: { version: 3, status: 'pass' }
+    Track::UpdateBuildStatus.(track)
+    assert_equal "exemplar", track.reload.build_status.test_runner.health
+
+    create :submission_test_run, submission: (create :submission, track:),
+      raw_results: { features: { tests: ['task_ids'] }, status: 'pass' }
+    Track::UpdateBuildStatus.(track)
+    assert_equal "needs_attention", track.reload.build_status.test_runner.health
+
+    create :submission_test_run, submission: (create :submission, track:),
+      raw_results: { features: { tests: ['results_per_test'] }, status: 'pass' }
+    Track::UpdateBuildStatus.(track)
+    assert_equal "healthy", track.reload.build_status.test_runner.health
+
+    create :submission_test_run, submission: (create :submission, track:),
+      raw_results: { features: { tests: %w[task_ids results_per_test], programs: %w[stdout] }, status: 'pass' }
     Track::UpdateBuildStatus.(track)
     assert_equal "exemplar", track.reload.build_status.test_runner.health
   end

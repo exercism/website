@@ -817,7 +817,7 @@ DEPENDENCIES
   webmock
 
 RUBY VERSION
-  ruby 4.0.7p0
+  ruby 4.1.0
 
 BUNDLED WITH
-  4.0.20
+  4.1.4

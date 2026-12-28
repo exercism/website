@@ -8,7 +8,7 @@ When you learn something new about working in this repo, record it here if it is
 
 ## Big Picture
 
-Exercism Website is a Ruby on Rails app (Ruby 4.0.7) with a React/TypeScript frontend. The two halves meet through server-rendered HAML views that mount React components and pass props as JSON:
+Exercism Website is a Ruby on Rails app (Ruby 4.1.0) with a React/TypeScript frontend. The two halves meet through server-rendered HAML views that mount React components and pass props as JSON:
 
 - **Backend**: Rails controllers stay thin and delegate business logic to Mandate **commands** in `app/commands/`. Data leaving the app is shaped by **serializers** (`docs/context/serializers.md`). **Assemblers** (`docs/context/assemblers.md`) are only for data that a page and an API endpoint both use.
 - **View layer**: HAML templates in `app/views/` render **ViewComponents** (server-side, encapsulated logic, see `docs/context/view-components.md`) and mount **React components** (`app/javascript/components/`, `docs/context/react-components.md`).
@@ -235,7 +235,7 @@ The site is moving from Turbo, HAML and React islands to Inertia.js, one page at
 
 **Version requirements (exact):**
 
-- Ruby 4.0.7 (will fail with other versions)
+- Ruby 4.1.0 (will fail with other versions)
 - Node.js 20+
 - pnpm 12+ (`package.json` pins the exact version)
 - PostgreSQL 18

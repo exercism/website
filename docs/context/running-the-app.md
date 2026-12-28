@@ -2,7 +2,7 @@
 
 ## Prerequisites and Environment Setup
 
-- Install Ruby 4.0.7 (REQUIRED - other versions will cause dependency conflicts)
+- Install Ruby 4.1.0 (REQUIRED - other versions will cause dependency conflicts)
 - Install Node.js (validated with v20.19.4) and pnpm 12 or later (`package.json` pins the exact version)
 - Install PostgreSQL 18, Redis, and Docker
 - macOS: `brew install libgit2 cmake pkg-config anycable-go hivemind node pnpm postgresql@18 redis docker librsvg`
@@ -12,7 +12,7 @@
 
 - Install Ruby dependencies: `bundle config set --local path 'vendor/bundle' && bundle install`
   - **TIMING: Takes 15-20 minutes due to native extensions (grpc, skylight, etc.). NEVER CANCEL.**
-  - **WARNING: Requires Ruby 4.0.7 exactly - will fail with version mismatch**
+  - **WARNING: Requires Ruby 4.1.0 exactly - will fail with version mismatch**
 - Install JavaScript dependencies: `pnpm install`
   - **LIMITATION: Requires NPM_TOKEN for private packages (@juliangarnierorg/anime-beta)**
   - **WORKAROUND: In CI, the token is provided via secrets.NPM_TOKEN**

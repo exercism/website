@@ -1,6 +1,6 @@
 source 'https://rubygems.org'
 
-ruby '4.0.7'
+ruby '4.1.0'
 
 # Service/framework dependencies
 gem 'rails', '~> 8.1.0'

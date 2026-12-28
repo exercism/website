@@ -11,12 +11,9 @@ import {
 import { DEFAULT_LOCALE } from '@/utils/page-locale'
 import { setServerRenderState } from '@/inertia/server-render-state'
 
-// Every page's i18n prop names its locale and the version of the locale's
-// frontend catalog, which the browser loads before it hydrates (see
-// Inertia::Page#i18n). Rails writes each version to its own file under the
-// Rails root, where Puma starts the SSR server, so the server reads the same
-// version. If the file is missing, the render fails and the page renders in
-// the browser.
+// Rails writes each catalog version to its own file under the Rails root,
+// where Puma starts this server, so the server reads the version the browser
+// loads (see Inertia::Page#ssr_props).
 type I18nProp = { locale: string; catalogHash: string | null }
 
 const instances = new Map<string, { hash: string | null; i18n: I18n }>()
@@ -58,7 +55,6 @@ export function withServerRender(
   )
 }
 
-// Sets what the server is rendering as the render starts
 function ServerRender({
   locale,
   i18n,

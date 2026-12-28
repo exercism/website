@@ -162,11 +162,8 @@ class Inertia::Page
     end
   end
 
-  # The locale and its frontend catalog's version, which the SSR server renders
-  # with (see app/javascript/inertia/server-render.tsx). The browser reads the
-  # same values from the exercism-locale and exercism-i18n-catalog meta tags.
-  # Only a full page load renders on the server, so an Inertia visit leaves
-  # them out.
+  # The SSR server renders full page loads with these (see
+  # app/javascript/inertia/server-render.tsx), so Inertia visits leave them out.
   def ssr_props
     return {} if helpers.request.inertia?
 

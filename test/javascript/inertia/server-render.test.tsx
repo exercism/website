@@ -17,7 +17,7 @@ jest.mock('@/i18n/en', () => ({
   default: { 'test/ns': { hello: 'Hello', farewell: 'Goodbye' } },
 }))
 
-// Rails writes each catalog version here (TranslationRepo.ssr_frontend_catalog_path)
+// The same path as TranslationRepo.ssr_frontend_catalog_path
 const CATALOGS = join(process.cwd(), 'tmp/i18n/frontend/hu')
 const RUN = `${process.pid}${Date.now()}`
 
@@ -33,9 +33,7 @@ afterAll(() => {
   )
 })
 
-// Translates with the hook and with the module's i18n (as composer-target.ts
-// does), formats a number in the page's locale, and builds a link that keeps
-// the page's locale prefix
+// Each part reads the locale in a different way
 function Greeting(): JSX.Element {
   const { t } = useAppTranslation('test/ns')
 
@@ -64,8 +62,8 @@ test('a page that uses useAppTranslation renders on the server in each request l
     'test/ns': { hello: 'Szia', farewell: 'Viszlát' },
   })
 
-  // An English page built before a Hungarian page renders still renders in
-  // English
+  // If an English page is built before a Hungarian page renders, it still
+  // renders in English.
   const view = withServerRender(<Greeting />, page('/forum', 'en'))
 
   expect(render(page('/hu/forum?page=2', 'hu', hash))).toBe(HUNGARIAN)

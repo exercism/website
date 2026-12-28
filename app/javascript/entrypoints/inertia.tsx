@@ -22,8 +22,6 @@ if (typeof window !== 'undefined') {
   }
 }
 
-// The server renders each page for its own request, such as in its locale.
-// The browser never loads this.
 const serverRender = import.meta.env.SSR
   ? await import('@/inertia/server-render')
   : null

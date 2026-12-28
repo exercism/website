@@ -783,8 +783,7 @@ class Forum::ThreadsControllerTest < ActionDispatch::IntegrationTest
     source = Rails.root.join("app", "javascript", "utils", "forum", "partial-reloads.ts").read
     reloaded = source[/THREAD_LIST_PROPS = \[(.*?)\]/m, 1].scan(/'(\w+)'/).flatten
     # These are the same on every list, so a choice keeps them. Inertia adds
-    # errors to every response, and the SSR server's i18n is only on a full
-    # page load.
+    # errors to every response, and i18n goes out on full page loads.
     shared = %w[viewer categories errors i18n]
 
     get forum_root_path

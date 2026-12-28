@@ -29,7 +29,7 @@ function servedOffSite(): boolean {
 }
 
 function report(locale: string, key: string): void {
-  // The browser reports the same keys when it renders the page
+  // The server has no window, and the browser reports the same keys
   if (typeof window === 'undefined') return
   if (servedOffSite()) return
 
@@ -114,10 +114,8 @@ export function whenLocaleReady(callback: () => void): void {
   ensureLocale().then(callback)
 }
 
-// On the server, each locale has its own instance, so two renders never share
-// a locale. English uses this module's instance. Code that imports this
-// module's i18n (as composer-target.ts does) gets the instance of the render in
-// progress.
+// On the server, code that calls i18n.t outside a component (as
+// composer-target.ts does) gets the instance of the render in progress.
 export function createServerInstance(locale: string, catalog?: Catalog): I18n {
   const instance = i18n.createInstance()
   instance.init({

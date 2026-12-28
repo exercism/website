@@ -54,9 +54,8 @@ module TranslationRepo
 
     def catalog_hash(bytes) = Digest::SHA256.hexdigest(bytes)[0, 12]
 
-    # The SSR server reads the catalog version named in a page's i18n prop from
-    # here (see app/javascript/inertia/server-render.tsx), so it renders with the
-    # same version as the browser.
+    # The SSR server reads a page's catalog version from here, so it renders
+    # with the same version as the browser.
     def ssr_frontend_catalog_path(locale, hash) = Rails.root / "tmp" / "i18n" / "frontend" / locale.to_s / "#{hash}.json"
 
     # Every version of a locale's frontend catalog is kept in the S3 cache bucket,
@@ -93,9 +92,7 @@ module TranslationRepo
     end
 
     private
-    # Each version gets its own file, holding the bytes that were hashed, and
-    # replaces the locale's older ones. A failed write only means that pages in
-    # the locale render in the browser.
+    # If the write fails, pages in the locale render in the browser.
     def write_ssr_frontend_catalog!(locale, hash, bytes)
       path = ssr_frontend_catalog_path(locale, hash)
       return if path.exist?

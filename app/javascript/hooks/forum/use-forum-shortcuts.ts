@@ -113,6 +113,7 @@ export function useForumShortcuts(): ForumShortcuts {
       bind('k', () => goTo('k') || selectItem(-1), { repeats: true })
       bind('o', () => selectedItem()?.closest('a')?.click())
       bind('/', focusSearch)
+      bind('.', () => press('show-new'))
       bind('c', () => press('new-thread'))
       bind('r', () => press('reply', selectedItem()))
       bind('shift+r', () => press('reply-to-thread'))

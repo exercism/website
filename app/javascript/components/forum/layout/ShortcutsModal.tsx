@@ -19,6 +19,7 @@ const GROUPS: {
       { key: 'open', keys: ['Enter', 'o'], join: 'or' },
       { key: 'firstUnread', keys: ['Shift', 'l'], join: '+' },
       { key: 'back', keys: ['u'] },
+      { key: 'showNew', keys: ['.'] },
       { key: 'search', keys: ['/'] },
       { key: 'help', keys: ['?'] },
     ],

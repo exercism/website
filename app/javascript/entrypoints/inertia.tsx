@@ -1,9 +1,11 @@
-import React from 'react'
+import React, { StrictMode } from 'react'
+import { createRoot, hydrateRoot } from 'react-dom/client'
 import { createInertiaApp } from '@inertiajs/react'
 import { initSentry } from '@/utils/sentry'
 import { liveTransport } from '@/inertia/live-transport'
 import { PageProvider } from '@/inertia/PageProvider'
 import { initPageLoadFallback } from '@/inertia/page-load-fallback'
+import { reportHydrationError } from '@/inertia/report-hydration-error'
 import { DEFAULT_LOCALE, pageLocale } from '@/utils/page-locale'
 
 if (typeof window !== 'undefined') {
@@ -39,13 +41,34 @@ const serverRender = import.meta.env.SSR
 //
 // The Inertia Vite plugin turns `pages` into a resolver, so a controller's
 // `render inertia: "About/Show"` loads pages/About/Show.tsx.
+//
+// Mount the app in setup, which Inertia calls on the server with no element,
+// so hydration mismatches in the browser go to reportHydrationError.
 createInertiaApp({
   pages: '../pages',
-  strictMode: true,
   live: liveTransport,
-  withApp: (app, { page }) => (
-    <PageProvider>
-      {serverRender ? serverRender.withServerRender(app, page) : app}
-    </PageProvider>
-  ),
+  setup: ({ el, App, props }) => {
+    const app = (
+      <StrictMode>
+        <App {...props} />
+      </StrictMode>
+    )
+    const root = (
+      <PageProvider>
+        {serverRender
+          ? serverRender.withServerRender(app, props.initialPage)
+          : app}
+      </PageProvider>
+    )
+    if (!el) return root
+
+    if (el.hasAttribute('data-server-rendered')) {
+      hydrateRoot(el, root, {
+        onRecoverableError: (error, info) =>
+          reportHydrationError(error, info, props.initialPage.component),
+      })
+    } else {
+      createRoot(el).render(root)
+    }
+  },
 })

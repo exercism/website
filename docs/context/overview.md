@@ -63,7 +63,7 @@ bundle exec rails test:zeitwerk
 
 ### Version Dependencies (CRITICAL)
 
-- **Ruby 4.0.7**: Exact version required - Gemfile.lock specifies this
+- **Ruby 4.1.0**: Exact version required - Gemfile.lock specifies this
 - **Node.js 20+**: Required for esbuild and modern JS features
 - **PostgreSQL 18**: Production runs Aurora PostgreSQL 18, and `db/schema.rb` is dumped from it
 - **Bundler 2.6.9**: Locked version in Gemfile.lock
@@ -159,7 +159,7 @@ Regular Rails routes for user-facing web pages, authentication flows, webhooks, 
 
 ### Common Error Patterns
 
-- "Ruby version mismatch": Install Ruby 4.0.7 exactly
+- "Ruby version mismatch": Install Ruby 4.1.0 exactly
 - "NPM authentication failed": Need NPM_TOKEN for private packages
 - "Database connection failed": Check the PostgreSQL service and credentials
 - "Asset compilation failed": Ensure Node.js and pnpm versions are compatible

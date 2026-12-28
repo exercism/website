@@ -1,4 +1,4 @@
-FROM ruby:4.0.7-bookworm AS build
+FROM ruby:4.1.0-bookworm AS build
 
 ARG BUNDLER_VERSION
 ENV RAILS_ENV=production
@@ -12,7 +12,15 @@ RUN apt-get update && \
     curl -fsSL https://deb.nodesource.com/gpgkey/nodesource-repo.gpg.key | gpg --dearmor -o /etc/apt/keyrings/nodesource.gpg && \
     echo "deb [signed-by=/etc/apt/keyrings/nodesource.gpg] https://deb.nodesource.com/node_$NODE_MAJOR.x nodistro main" | tee /etc/apt/sources.list.d/nodesource.list && \
     apt-get update && \
-    apt-get install -y cmake make nodejs graphicsmagick libvips42
+    apt-get install -y cmake make nodejs graphicsmagick libvips42 libclang-dev
+
+# commonmarker has no precompiled gem for Ruby 4.1 yet, so it is compiled here,
+# which needs Rust and libclang.
+ENV RUSTUP_HOME=/usr/local/rustup
+ENV CARGO_HOME=/usr/local/cargo
+ENV PATH=$CARGO_HOME/bin:$PATH
+COPY --from=rust:1.100.1-slim-bookworm $RUSTUP_HOME $RUSTUP_HOME
+COPY --from=rust:1.100.1-slim-bookworm $CARGO_HOME $CARGO_HOME
 
 WORKDIR /opt/exercism/website
 
@@ -29,8 +37,8 @@ RUN bundle config set frozen 'true' && \
 RUN gem install propshaft -v 1.3.2 --no-document --install-dir=$BUNDLE_PATH
 RUN gem install nokogiri -v 1.18.8 --no-document --install-dir=$BUNDLE_PATH
 RUN gem install anycable -v 1.6.0 --no-document --install-dir=$BUNDLE_PATH
-RUN gem install oj -v 3.14.3 --no-document --install-dir=$BUNDLE_PATH
-RUN gem install rugged -v 1.9.0 --no-document --install-dir=$BUNDLE_PATH
+RUN gem install oj -v 3.17.8 --no-document --install-dir=$BUNDLE_PATH
+RUN gem install rugged -v 1.9.6 --no-document --install-dir=$BUNDLE_PATH
 RUN gem install commonmarker -v 3.0.0 --no-document --install-dir=$BUNDLE_PATH
 RUN gem install grpc -v 1.73.0 --no-document --install-dir=$BUNDLE_PATH
 RUN gem install devise -v 4.9.4 --no-document --install-dir=$BUNDLE_PATH
@@ -83,7 +91,7 @@ RUN bin/cleanup-css
 FROM scratch AS assets
 COPY --from=build /opt/exercism/website/public/assets /
 
-FROM ruby:4.0.7-bookworm AS runtime
+FROM ruby:4.1.0-bookworm AS runtime
 
 ENV RAILS_ENV=production
 ENV NODE_ENV=production

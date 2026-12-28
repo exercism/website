@@ -14,14 +14,19 @@ if (typeof window !== 'undefined') {
   // itself. On a page in another language, the browser loads i18n and that
   // language's catalog before the first render or hydration, so components
   // that call useAppTranslation never show the keys. An English page needs
-  // neither, so i18n stays out of the bundle every page loads. The server
-  // renders without it, and the Vite plugin needs createInertiaApp as a
-  // top-level statement, so this waits here.
+  // neither, so i18n stays out of the bundle every page loads. The Vite plugin
+  // needs createInertiaApp as a top-level statement, so this waits here.
   if (pageLocale() !== DEFAULT_LOCALE) {
     const { ensureLocale } = await import('@/i18n/i18n')
     await ensureLocale()
   }
 }
+
+// The server renders each page for its own request, such as in its locale.
+// The browser never loads this.
+const serverRender = import.meta.env.SSR
+  ? await import('@/inertia/server-render')
+  : null
 
 // Writes always go to the API. Inertia is only for GET page visits, so every
 // post, patch, put or delete is a call to /api/v2 from React, never router.post
@@ -42,5 +47,9 @@ createInertiaApp({
   pages: '../pages',
   strictMode: true,
   live: liveTransport,
-  withApp: (app) => <PageProvider>{app}</PageProvider>,
+  withApp: (app, { page }) => (
+    <PageProvider>
+      {serverRender ? serverRender.withServerRender(app, page) : app}
+    </PageProvider>
+  ),
 })

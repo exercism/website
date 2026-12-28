@@ -37,16 +37,15 @@ module TranslationRepo
       "/i18n/#{locale}/frontend-#{hash}.json"
     end
 
-    def frontend_catalog_hash(locale)
-      hashes = frontend_catalog_hashes
-      return hashes[locale.to_sym] if hashes.key?(locale.to_sym)
+    def frontend_catalog_hash(locale) = frontend_catalog(locale)&.fetch(:hash)
 
-      bytes = File.binread(frontend_catalog_path(locale))
-      hashes[locale.to_sym] = catalog_hash(bytes).tap { |hash| TranslationRepo::SaveFrontendCatalog.defer(locale.to_s, hash) }
-    rescue Errno::ENOENT
-      # A missing catalog is not remembered, so one that appears later is served
-      # without waiting for the checkout's head to move.
-      nil
+    # The catalog's JSON, as the SSR server needs it to render a page in the
+    # locale. It is kept with its hash, so it is always the version that
+    # frontend_catalog_url names for the browser.
+    def frontend_catalog_json(locale)
+      return if locale.to_sym == I18n.default_locale
+
+      frontend_catalog(locale)&.fetch(:json)
     end
 
     def catalog_hash(bytes) = Digest::SHA256.hexdigest(bytes)[0, 12]
@@ -79,16 +78,30 @@ module TranslationRepo
 
     def expire!
       @version_read_at = nil
-      @frontend_catalog_hashes = nil
+      @frontend_catalogs = nil
       @metadata_catalogs = nil
       @locale_tree_shas = nil
     end
 
     private
-    def frontend_catalog_hashes
+    def frontend_catalog(locale)
+      catalogs = frontend_catalogs
+      return catalogs[locale.to_sym] if catalogs.key?(locale.to_sym)
+
+      json = File.read(frontend_catalog_path(locale), mode: "rb", encoding: Encoding::UTF_8)
+      hash = catalog_hash(json)
+      TranslationRepo::SaveFrontendCatalog.defer(locale.to_s, hash)
+      catalogs[locale.to_sym] = { hash:, json: }
+    rescue Errno::ENOENT
+      # A missing catalog is not remembered, so one that appears later is served
+      # without waiting for the checkout's head to move.
+      nil
+    end
+
+    def frontend_catalogs
       version = self.version
-      @frontend_catalog_hashes = [version, {}] unless @frontend_catalog_hashes && @frontend_catalog_hashes.first == version
-      @frontend_catalog_hashes.last
+      @frontend_catalogs = [version, {}] unless @frontend_catalogs && @frontend_catalogs.first == version
+      @frontend_catalogs.last
     end
 
     def locale_tree_sha(locale)

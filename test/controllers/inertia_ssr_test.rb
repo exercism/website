@@ -184,6 +184,24 @@ class InertiaAboutSsrTest < ActionDispatch::IntegrationTest
     assert_select "head meta[name=description]", count: 1
   end
 
+  test "the SSR server gets the request's locale and its frontend catalog, and the HTML doesn't" do
+    stub_request(:post, SSR_URL).to_return(status: 500)
+    Sentry.stubs(:capture_exception)
+
+    with_published_translations(hu: { frontend: { "test/ns": { hello: "Szia" } } }) do
+      get "/hu/about"
+
+      assert_requested(:post, SSR_URL) do |request|
+        JSON.parse(request.body)["i18n"] == { "locale" => "hu", "catalog" => { "test/ns" => { "hello" => "Szia" } } }
+      end
+      refute_includes response.body, "Szia"
+
+      get about_path
+
+      assert_requested(:post, SSR_URL) { |request| JSON.parse(request.body)["i18n"] == { "locale" => "en" } }
+    end
+  end
+
   private
   def stub_ssr(head: [])
     stub_request(:post, SSR_URL).to_return(

@@ -22,8 +22,8 @@ function build(html: string): HTMLElement {
 function clickHeading(body: HTMLElement, name: string) {
   const button = Array.from(body.querySelectorAll('th button')).find(
     (b) => b.textContent === name
-  )
-  handleTableSortClick(button!)
+  ) as Element
+  handleTableSortClick(button)
 }
 
 function column(body: HTMLElement, index: number): string[] {
@@ -48,7 +48,7 @@ describe('addTableSorting', () => {
       '<table><thead><tr><th align="right">n</th></tr></thead></table>'
     )
 
-    expect(body.querySelector('th')!.getAttribute('align')).toBe('right')
+    expect(body.querySelector('th')?.getAttribute('align')).toBe('right')
   })
 
   it('leaves a heading with a link in it alone', () => {

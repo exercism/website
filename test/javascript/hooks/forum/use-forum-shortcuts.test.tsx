@@ -7,6 +7,7 @@ import {
   openShortcutsList,
   useForumShortcuts,
 } from '@/hooks/forum/use-forum-shortcuts'
+import { useReplyDock } from '@/hooks/forum/use-reply-dock'
 import { fetchReading } from '@/utils/forum/api'
 import { onEditorFocusRequest } from '@/utils/forum/editor-focus'
 
@@ -376,6 +377,15 @@ describe('useForumShortcuts', () => {
     type('j')
     type('C')
     expect(pressed).toHaveBeenCalledWith('focus editor')
+  })
+
+  it('brings the dock back if it is minimised', () => {
+    useReplyDock.setState({ isMinimised: true })
+    render(<Page />)
+
+    type('C')
+
+    expect(useReplyDock.getState().isMinimised).toBe(false)
   })
 
   it('ignores keys in a field and in the composer', () => {

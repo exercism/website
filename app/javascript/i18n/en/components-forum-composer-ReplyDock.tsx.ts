@@ -4,6 +4,7 @@ export default {
   replyLabel: 'Reply composer',
   resize: 'Resize the composer',
   loadingDraft: 'Loading draft',
+  maximise: 'Maximise',
   discardEdit: {
     // As the forum's other dialogs about a post name it.
     eyebrow: 'Post {{number}} in this thread',

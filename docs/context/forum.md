@@ -717,6 +717,16 @@ The renderer's ↩ back link gets a text variation selector (U+FE0E), because wi
 
 The strict scrub also removes `<audio>`, `<video>`, `<source>` and `<track>`, and keeps `src` only on `<img>`, so a post or message can't make the reader's browser load anything from another site (images from other sites are links until they are copied, see "Images from other sites"). Links written as HTML get `rel="nofollow"`, as markdown links do.
 
+## Sorting tables
+
+Readers can sort a table in a post or a message by clicking a heading in its header row, as on Discourse.
+`addTableSorting` in `utils/forum/sortable-tables.ts` makes each heading a button, working on the HTML, so the server renders the buttons too.
+A heading with a link in it stays as it is, because a link can't go inside a button.
+The first click sorts the column A to Z and the next Z to A, comparing each cell's text with `Intl.Collator` so that numbers sort by value.
+The sort is stable, so rows that tie keep their order: to sort by two columns, click the second one first.
+Each click moves the rows in the page, and `aria-sort` on the heading says which way it is sorted.
+Nothing is saved, so a reload, or a change to the post, shows the table in its written order again.
+
 ## Spoilers
 
 Posts and messages have two kinds of spoiler. A `<details>` block is a collapsed card, and `MarkdownContent` gives one with no summary of its own a "Spoiler" summary (`addSpoilerSummaries`). The other kind hides text behind `[spoiler]` and `[/spoiler]`, the syntax Discourse used, so imported posts keep their spoilers, and shows it blurred until the reader clicks it.

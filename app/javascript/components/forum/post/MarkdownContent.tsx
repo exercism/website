@@ -41,6 +41,11 @@ import {
   hiddenSpoilerAt,
   labelSpoilers,
 } from '@/utils/forum/spoilers'
+import {
+  addTableSorting,
+  handleTableSortClick,
+  type SortableTableClasses,
+} from '@/utils/forum/sortable-tables'
 import styles from './MarkdownContent.module.css'
 
 interface MarkdownContentProps {
@@ -58,6 +63,7 @@ interface MarkdownContentProps {
 // paints, so once KaTeX has loaded, the composer's preview doesn't flash the
 // TeX on each keystroke. Mermaid diagrams are drawn the same way, as they need
 // a browser to measure their text. A spoiler stays blurred until it is clicked.
+// Clicking a table's heading sorts the table by that column.
 export function MarkdownContent({ html, answerNumber }: MarkdownContentProps) {
   const ref = useHighlighting<HTMLDivElement>(html)
 
@@ -105,7 +111,10 @@ export function MarkdownContent({ html, answerNumber }: MarkdownContentProps) {
   const content = useMemo(
     () =>
       labelSpoilers(
-        addCodeHeads(addSpoilerSummaries(html), styles as CodeBlockClasses)
+        addTableSorting(
+          addCodeHeads(addSpoilerSummaries(html), styles as CodeBlockClasses),
+          styles as SortableTableClasses
+        )
       ),
     [html]
   )
@@ -125,6 +134,7 @@ export function MarkdownContent({ html, answerNumber }: MarkdownContentProps) {
     }
     handleCodeCopyClick(event.target, styles as CodeBlockClasses)
     handleDiagramToggleClick(event.target)
+    handleTableSortClick(event.target)
     handleQuoteClick(event)
     if (ref.current) {
       handleFootnoteClick(event, ref.current, styles as FootnoteClasses)
@@ -134,8 +144,8 @@ export function MarkdownContent({ html, answerNumber }: MarkdownContentProps) {
   const handleKeyDown = (event: KeyboardEvent) => handleSpoilerKey(event)
 
   return (
-    // The keyboard uses the buttons in the quotes and code blocks, and the
-    // spoilers, which are buttons until they are revealed.
+    // The keyboard uses the buttons in the quotes, code blocks and table
+    // headings, and the spoilers, which are buttons until they are revealed.
     <>
       <div
         ref={ref}

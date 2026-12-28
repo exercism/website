@@ -353,3 +353,58 @@ test('shows generic error when marking notifications as read', async () => {
     ).toBeInTheDocument()
   })
 })
+
+test('loads the chosen tab from the API', async () => {
+  const categories: (string | null)[] = []
+  server.use(
+    rest.get('https://exercism.test/notifications', (req, res, ctx) => {
+      const category = req.url.searchParams.get('category')
+      categories.push(category)
+
+      return res(
+        ctx.status(200),
+        ctx.json({
+          results: [
+            {
+              uuid: `notification-${category}`,
+              url: 'https://exercism.test/notifications/notification',
+              text: `A ${category || 'any'} notification`,
+              created_at: new Date().toISOString(),
+              image_type: 'avatar',
+              image_url: 'https://exercism.test/students/1/avatar.png',
+            },
+          ],
+          meta: {
+            currentPage: 1,
+            totalCount: 1,
+            totalPages: 1,
+            links: { all: 'https://exercism.test/notifications' },
+            unreadCount: 0,
+          },
+        })
+      )
+    })
+  )
+
+  render(
+    <NotificationsList
+      request={{ endpoint: 'https://exercism.test/notifications', options: {} }}
+      links={{ markAsRead: '', markAllAsRead: '', markAsUnread: '' }}
+    />
+  )
+
+  expect(await screen.findByText('A any notification')).toBeInTheDocument()
+  expect(screen.getByRole('tab', { name: 'All' })).toHaveAttribute(
+    'aria-selected',
+    'true'
+  )
+
+  userEvent.click(screen.getByRole('tab', { name: 'Forum' }))
+
+  expect(await screen.findByText('A forum notification')).toBeInTheDocument()
+  expect(screen.getByRole('tab', { name: 'Forum' })).toHaveAttribute(
+    'aria-selected',
+    'true'
+  )
+  expect(categories).toEqual([null, 'forum'])
+})

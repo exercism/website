@@ -14,6 +14,17 @@ class User::Notification < ApplicationRecord
   belongs_to :track, optional: true
   belongs_to :exercise, optional: true
 
+  # The notifications a mentor gets about the discussions they mentor. The
+  # notifications page lists them under Mentoring.
+  MENTOR_TYPES = %w[
+    User::Notifications::StudentAddedIterationNotification
+    User::Notifications::StudentRepliedToDiscussionNotification
+    User::Notifications::StudentFinishedDiscussionNotification
+    User::Notifications::StudentTimedOutDiscussionMentorNotification
+    User::Notifications::MentorTimedOutDiscussionMentorNotification
+    User::Notifications::NudgeMentorToReplyInDiscussionNotification
+  ].freeze
+
   enum :status, { pending: 0, unread: 1, read: 2, email_only: 3 }
 
   scope :pending_or_unread, -> { where(status: %i[pending unread]) }

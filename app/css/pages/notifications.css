@@ -11,6 +11,15 @@
             }
         }
     }
+    & .tabs {
+        @apply flex overflow-x-auto;
+        @apply mb-20;
+
+        & .c-tab {
+            height: 40px;
+            @apply cursor-pointer;
+        }
+    }
     & .notifications {
         & .notification-row {
             @apply flex items-center mb-8;

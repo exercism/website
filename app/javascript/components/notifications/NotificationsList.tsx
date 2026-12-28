@@ -24,6 +24,11 @@ const MARK_AS_UNREAD_DEFAULT_ERROR = new Error(
   'Unable to mark notifications as unread'
 )
 
+// Each tab is a category of notification (see User::Notification::Retrieve).
+// All sends no category.
+const CATEGORIES = ['all', 'forum', 'mentoring', 'general'] as const
+type Category = (typeof CATEGORIES)[number]
+
 export type Links = {
   markAsRead: string
   markAllAsRead: string
@@ -54,7 +59,18 @@ export default function NotificationsList({
   const queryClient = useQueryClient()
 
   const [currentData, setCurrentData] = useState<APIResponse | undefined>()
-  const { request, setPage } = useList(initialRequest)
+  const { request, setPage, setQuery } = useList(initialRequest)
+  const category: Category = request.query.category || 'all'
+  const handleCategoryChange = useCallback(
+    (category: Category) => {
+      setQuery({
+        ...request.query,
+        category: category === 'all' ? undefined : category,
+        page: 1,
+      })
+    },
+    [request.query, setQuery]
+  )
   const cacheKey = useMemo(
     () => ['notifications-list', removeEmpty(request.query)],
     [request.query]
@@ -171,6 +187,24 @@ export default function NotificationsList({
             </button>
           </div>
         </header>
+        <div className="tabs" role="tablist">
+          {CATEGORIES.map((id) => {
+            const title = t(`notificationsList.tabs.${id}`)
+
+            return (
+              <button
+                key={id}
+                type="button"
+                role="tab"
+                aria-selected={id === category}
+                className={`c-tab ${id === category ? 'selected' : ''}`}
+                onClick={() => handleCategoryChange(id)}
+              >
+                <span data-text={title}>{title}</span>
+              </button>
+            )
+          })}
+        </div>
         <FetchingBoundary
           error={error}
           status={status}

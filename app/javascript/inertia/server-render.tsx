@@ -11,9 +11,6 @@ import {
 import { DEFAULT_LOCALE } from '@/utils/page-locale'
 import { setServerRenderState } from '@/inertia/server-render-state'
 
-// Rails writes each catalog version to its own file under the Rails root,
-// where Puma starts this server, so the server reads the version the browser
-// loads (see Inertia::Page#ssr_props).
 type I18nProp = { locale: string; catalogHash: string | null }
 
 const instances = new Map<string, { hash: string | null; i18n: I18n }>()
@@ -32,6 +29,9 @@ function instanceFor({ locale, catalogHash }: I18nProp): I18n {
   return i18n
 }
 
+// Read the catalog from the file named by its hash, so the server renders the
+// same version the browser loads. Rails writes it under the Rails root, where
+// Puma starts this server (see TranslationRepo.ssr_frontend_catalog_path).
 function readCatalog(locale: string, hash: string): Catalog {
   const path = join(process.cwd(), 'tmp/i18n/frontend', locale, `${hash}.json`)
 

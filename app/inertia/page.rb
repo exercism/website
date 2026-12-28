@@ -162,8 +162,9 @@ class Inertia::Page
     end
   end
 
-  # The SSR server renders full page loads with these (see
-  # app/javascript/inertia/server-render.tsx), so Inertia visits leave them out.
+  # Give the SSR server the locale and catalog version of a full page load (see
+  # app/javascript/inertia/server-render.tsx). Inertia visits render in the
+  # browser, so leave these out of them.
   def ssr_props
     return {} if helpers.request.inertia?
 

@@ -30,7 +30,7 @@ function instanceFor({ locale, catalogHash }: I18nProp): I18n {
 }
 
 // Read the catalog from the file named by its hash, so the server renders the
-// same version the browser loads. Rails writes it under the Rails root, where
+// same version as the browser loads. Rails writes it under the Rails root, where
 // Puma starts this server (see TranslationRepo.ssr_frontend_catalog_path).
 function readCatalog(locale: string, hash: string): Catalog {
   const path = join(process.cwd(), 'tmp/i18n/frontend', locale, `${hash}.json`)

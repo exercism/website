@@ -1,9 +1,9 @@
 export type SortableTableClasses = Record<'sortButton', string>
 
-const icon = (path: string) =>
-  `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${path}"/></svg>`
-// The second one, a single arrow, only shows once the table is sorted.
-const ARROWS = icon('m7 9 5-5 5 5M7 15l5 5 5-5') + icon('m6 15 6-6 6 6')
+// The up and down arrows are separate paths, so a sorted column can
+// highlight the one that shows its direction.
+const ARROWS =
+  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path data-arrow="up" d="m7 9 5-5 5 5"/><path data-arrow="down" d="m7 15 5 5 5-5"/></svg>'
 
 const collator = new Intl.Collator(undefined, { numeric: true })
 

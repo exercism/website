@@ -395,7 +395,7 @@
 
     /* A table's heading sorts the table by its column
        (utils/forum/sortable-tables.ts). Faint arrows show that it can, and
-       once it has, one arrow shows which way. */
+       once it has, the arrow for its direction is dark. */
     .sortButton {
         display: inline-flex;
         align-items: center;
@@ -409,13 +409,16 @@
             flex-shrink: 0;
             width: 14px;
             height: 14px;
+        }
+
+        path {
             opacity: 0.35;
         }
 
         &:hover {
             color: var(--colorPurpleToBrightPurple);
 
-            svg {
+            path {
                 opacity: 1;
             }
         }
@@ -431,21 +434,9 @@
         }
     }
 
-    .sortButton svg + svg {
-        display: none;
-    }
-
-    th[aria-sort] .sortButton svg {
-        display: none;
-    }
-
-    th[aria-sort] .sortButton svg + svg {
-        display: block;
+    th[aria-sort="ascending"] .sortButton path[data-arrow="up"],
+    th[aria-sort="descending"] .sortButton path[data-arrow="down"] {
         opacity: 1;
-    }
-
-    th[aria-sort="descending"] .sortButton svg + svg {
-        rotate: 180deg;
     }
 }
 

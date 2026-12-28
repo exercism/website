@@ -724,7 +724,7 @@ Readers can sort a table in a post or a message by clicking a heading in its hea
 A heading with a link in it stays as it is, because a link can't go inside a button.
 The first click sorts the column A to Z and the next Z to A, comparing each cell's text with `Intl.Collator` so that numbers sort by value.
 The sort is stable, so rows that tie keep their order: to sort by two columns, click the second one first.
-Each click moves the rows in the page, and `aria-sort` on the heading says which way it is sorted.
+Each click moves the rows in the page, and `aria-sort` on the heading says which way it is sorted. The heading keeps its up-and-down arrows, and the one for the direction turns dark.
 Nothing is saved, so a reload, or a change to the post, shows the table in its written order again.
 
 ## Spoilers

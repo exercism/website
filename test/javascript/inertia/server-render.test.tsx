@@ -62,8 +62,8 @@ test('a page that uses useAppTranslation renders on the server in each request l
     'test/ns': { hello: 'Szia', farewell: 'Viszlát' },
   })
 
-  // Build an English page before a Hungarian page renders, and check that it
-  // still renders in English.
+  // Build an English page before a Hungarian page renders, and check that
+  // the English page still renders in English.
   const view = withServerRender(<Greeting />, page('/forum', 'en'))
 
   expect(render(page('/hu/forum?page=2', 'hu', hash))).toBe(HUNGARIAN)

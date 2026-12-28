@@ -29,8 +29,8 @@ function servedOffSite(): boolean {
 }
 
 function report(locale: string, key: string): void {
-  // Skip reporting on the server, which has no window. The browser reports the
-  // same keys.
+  // Skip reporting on the server, which has no window. The browser
+  // reports the same keys when it renders the page.
   if (typeof window === 'undefined') return
   if (servedOffSite()) return
 
@@ -115,9 +115,9 @@ export function whenLocaleReady(callback: () => void): void {
   ensureLocale().then(callback)
 }
 
-// On the server, forward each call to the instance of the render in progress,
-// so code that calls i18n.t outside a component (as composer-target.ts does)
-// gets the request's locale.
+// On the server, forward each call to the instance of the render in
+// progress, so code that calls i18n.t outside a component (as
+// composer-target.ts does) gets the request's locale.
 export function createServerInstance(locale: string, catalog?: Catalog): I18n {
   const instance = i18n.createInstance()
   instance.init({

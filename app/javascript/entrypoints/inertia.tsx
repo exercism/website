@@ -11,10 +11,9 @@ if (typeof window !== 'undefined') {
   initPageLoadFallback()
 
   // On a page in another language, load i18n and the language's catalog
-  // before the first render, so components never show the keys. Leave i18n out
-  // on English pages, so it stays out of the bundle every page loads. Wait
-  // here, because the Vite plugin needs createInertiaApp as a top-level
-  // statement.
+  // before the first render, so components never show the keys. Leave i18n
+  // out on English pages, so it stays out of the bundle every page loads.
+  // Wait here, because the Vite plugin needs createInertiaApp at the top level.
   if (pageLocale() !== DEFAULT_LOCALE) {
     const { ensureLocale } = await import('@/i18n/i18n')
     await ensureLocale()

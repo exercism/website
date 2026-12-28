@@ -10,12 +10,11 @@ if (typeof window !== 'undefined') {
   initSentry()
   initPageLoadFallback()
 
-  // This bundle has its own copy of i18n, which a page that translates imports
-  // itself. On a page in another language, the browser loads i18n and that
-  // language's catalog before the first render or hydration, so components
-  // that call useAppTranslation never show the keys. An English page needs
-  // neither, so i18n stays out of the bundle every page loads. The Vite plugin
-  // needs createInertiaApp as a top-level statement, so this waits here.
+  // On a page in another language, load i18n and the language's catalog
+  // before the first render, so components never show the keys. Leave i18n out
+  // on English pages, so it stays out of the bundle every page loads. Wait
+  // here, because the Vite plugin needs createInertiaApp as a top-level
+  // statement.
   if (pageLocale() !== DEFAULT_LOCALE) {
     const { ensureLocale } = await import('@/i18n/i18n')
     await ensureLocale()

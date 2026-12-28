@@ -1,4 +1,6 @@
 import React from 'react'
+import { mkdirSync, rmSync, writeFileSync } from 'node:fs'
+import { join } from 'node:path'
 import { renderToString } from 'react-dom/server'
 import { withServerRender } from '@/inertia/server-render'
 import { forumPath } from '@/utils/forum/urls'
@@ -15,7 +17,21 @@ jest.mock('@/i18n/en', () => ({
   default: { 'test/ns': { hello: 'Hello', farewell: 'Goodbye' } },
 }))
 
-const HUNGARIAN = { 'test/ns': { hello: 'Szia', farewell: 'Viszlát' } }
+// Rails writes each catalog version here (TranslationRepo.ssr_frontend_catalog_path)
+const CATALOGS = join(process.cwd(), 'tmp/i18n/frontend/hu')
+const RUN = `${process.pid}${Date.now()}`
+
+function publish(hash: string, catalog: Record<string, unknown>): string {
+  mkdirSync(CATALOGS, { recursive: true })
+  writeFileSync(join(CATALOGS, `${RUN}${hash}.json`), JSON.stringify(catalog))
+  return `${RUN}${hash}`
+}
+
+afterAll(() => {
+  ;['a', 'b', 'c'].forEach((hash) =>
+    rmSync(join(CATALOGS, `${RUN}${hash}.json`), { force: true })
+  )
+})
 
 // Translates with the hook and with the module's i18n (as composer-target.ts
 // does), formats a number in the page's locale, and builds a link that keeps
@@ -30,52 +46,47 @@ function Greeting(): JSX.Element {
   )
 }
 
-function page(url: string, locale?: string, catalog?: Record<string, unknown>) {
-  return {
-    component: 'Test/Greeting',
-    url,
-    ...(locale ? { i18n: { locale, catalog } } : {}),
-  }
+function page(url: string, locale: string, catalogHash: string | null = null) {
+  return { url, props: { i18n: { locale, catalogHash } } }
 }
 
-function render(serverPage: { url: string }): string {
+function render(serverPage: ReturnType<typeof page>): string {
   return renderToString(withServerRender(<Greeting />, serverPage))
 }
 
+const ENGLISH =
+  '<a href="/forum" title="5.9K">Hello<!-- --> <!-- -->Goodbye</a>'
+const HUNGARIAN =
+  '<a href="/hu/forum" title="5,9\u00a0E">Szia<!-- --> <!-- -->Viszlát</a>'
+
 test('a page that uses useAppTranslation renders on the server in each request locale', () => {
-  // An English page built before a Hungarian page renders still renders for
-  // its own request
+  const hash = publish('a', {
+    'test/ns': { hello: 'Szia', farewell: 'Viszlát' },
+  })
+
+  // An English page built before a Hungarian page renders still renders in
+  // English
   const view = withServerRender(<Greeting />, page('/forum', 'en'))
 
-  expect(render(page('/hu/forum?page=2', 'hu', HUNGARIAN))).toBe(
-    '<a href="/hu/forum" title="5,9\u00a0E">Szia<!-- --> <!-- -->Viszlát</a>'
-  )
-  expect(renderToString(view)).toBe(
-    '<a href="/forum" title="5.9K">Hello<!-- --> <!-- -->Goodbye</a>'
-  )
-  expect(render(page('/hu/forum', 'hu', HUNGARIAN))).toBe(
-    '<a href="/hu/forum" title="5,9\u00a0E">Szia<!-- --> <!-- -->Viszlát</a>'
+  expect(render(page('/hu/forum?page=2', 'hu', hash))).toBe(HUNGARIAN)
+  expect(renderToString(view)).toBe(ENGLISH)
+  expect(render(page('/hu/forum', 'hu', hash))).toBe(HUNGARIAN)
+})
+
+test('a page renders with the catalog version its props name', () => {
+  const first = publish('b', {
+    'test/ns': { hello: 'Szia', farewell: 'Viszlát' },
+  })
+  const second = publish('c', { 'test/ns': { hello: 'Helló' } })
+
+  expect(render(page('/hu/forum', 'hu', first))).toBe(HUNGARIAN)
+  expect(render(page('/hu/forum', 'hu', second))).toBe(
+    '<a href="/hu/forum" title="5,9\u00a0E">Helló<!-- --> <!-- -->farewell</a>'
   )
 })
 
-test('a page with no locale renders in English', () => {
-  expect(render(page('/forum'))).toBe(
-    '<a href="/forum" title="5.9K">Hello<!-- --> <!-- -->Goodbye</a>'
+test('a page fails to render on the server if its catalog version is missing', () => {
+  expect(() => render(page('/hu/forum', 'hu', `${RUN}missing`))).toThrow(
+    /ENOENT/
   )
-})
-
-test('a key missing from the catalog renders as its key, as it does in the browser', () => {
-  expect(
-    render(page('/hu/forum', 'hu', { 'test/ns': { hello: 'Szia' } }))
-  ).toBe(
-    '<a href="/hu/forum" title="5,9\u00a0E">Szia<!-- --> <!-- -->farewell</a>'
-  )
-})
-
-test('the locale and catalog come off the page, so they stay out of the HTML', () => {
-  const serverPage = page('/hu/forum', 'hu', HUNGARIAN)
-
-  render(serverPage)
-
-  expect(serverPage).toEqual({ component: 'Test/Greeting', url: '/hu/forum' })
 })

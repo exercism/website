@@ -69,20 +69,3 @@ end
 ActiveSupport.on_load(:action_controller_base) do
   ActionController::Renderers.add(:inertia_page) { |page, _options| render_inertia_page(page) }
 end
-
-# The SSR server renders each page in the request's locale, so it needs the
-# locale and its frontend catalog, as the browser does (see
-# app/javascript/inertia/server-render.tsx). They go only to the SSR server,
-# which takes them off the page before it writes the page into the HTML. The
-# catalog is large, and the browser fetches its own copy from
-# frontend_catalog_url.
-module InertiaSsrLocale
-  def initialize(configuration, page:, cache: nil)
-    i18n = { locale: I18n.locale }
-    catalog = TranslationRepo.frontend_catalog_json(I18n.locale)
-    i18n[:catalog] = InertiaRails::RawJson.new(catalog) if catalog
-
-    super(configuration, page: page.merge(i18n:), cache:)
-  end
-end
-InertiaRails::SSRRenderer.prepend(InertiaSsrLocale)

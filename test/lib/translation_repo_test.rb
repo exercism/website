@@ -150,6 +150,21 @@ class TranslationRepoTest < ActiveSupport::TestCase
     end
   end
 
+  test "each frontend catalog version is written to its own file for the SSR server, replacing the older ones" do
+    with_published_translations(hu: { frontend: { ns: { a: "b" } } }) do
+      old_hash = TranslationRepo.frontend_catalog_hash(:hu)
+      old_path = TranslationRepo.ssr_frontend_catalog_path(:hu, old_hash)
+      assert_equal({ ns: { a: "b" } }.to_json, File.read(old_path))
+
+      File.write(TranslationRepo.frontend_catalog_path(:hu), { ns: { a: "c" } }.to_json)
+      commit_translations!
+      new_hash = TranslationRepo.frontend_catalog_hash(:hu)
+
+      assert_equal({ ns: { a: "c" } }.to_json, File.read(TranslationRepo.ssr_frontend_catalog_path(:hu, new_hash)))
+      refute old_path.exist?
+    end
+  end
+
   test "a frontend catalog that was missing is served once it appears, without a new version" do
     with_published_translations(hu: { frontend: { ns: { a: "b" } } }) do
       assert_nil TranslationRepo.frontend_catalog_url(:uk)

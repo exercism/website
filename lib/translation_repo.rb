@@ -37,18 +37,27 @@ module TranslationRepo
       "/i18n/#{locale}/frontend-#{hash}.json"
     end
 
-    def frontend_catalog_hash(locale) = frontend_catalog(locale)&.fetch(:hash)
+    def frontend_catalog_hash(locale)
+      hashes = frontend_catalog_hashes
+      return hashes[locale.to_sym] if hashes.key?(locale.to_sym)
 
-    # The catalog's JSON, as the SSR server needs it to render a page in the
-    # locale. It is kept with its hash, so it is always the version that
-    # frontend_catalog_url names for the browser.
-    def frontend_catalog_json(locale)
-      return if locale.to_sym == I18n.default_locale
-
-      frontend_catalog(locale)&.fetch(:json)
+      bytes = File.binread(frontend_catalog_path(locale))
+      hashes[locale.to_sym] = catalog_hash(bytes).tap do |hash|
+        TranslationRepo::SaveFrontendCatalog.defer(locale.to_s, hash)
+        write_ssr_frontend_catalog!(locale, hash, bytes)
+      end
+    rescue Errno::ENOENT
+      # A missing catalog is not remembered, so one that appears later is served
+      # without waiting for the checkout's head to move.
+      nil
     end
 
     def catalog_hash(bytes) = Digest::SHA256.hexdigest(bytes)[0, 12]
+
+    # The SSR server reads the catalog version named in a page's i18n prop from
+    # here (see app/javascript/inertia/server-render.tsx), so it renders with the
+    # same version as the browser.
+    def ssr_frontend_catalog_path(locale, hash) = Rails.root / "tmp" / "i18n" / "frontend" / locale.to_s / "#{hash}.json"
 
     # Every version of a locale's frontend catalog is kept in the S3 cache bucket,
     # because pages rendered against an old version keep asking for it. The route
@@ -78,30 +87,32 @@ module TranslationRepo
 
     def expire!
       @version_read_at = nil
-      @frontend_catalogs = nil
+      @frontend_catalog_hashes = nil
       @metadata_catalogs = nil
       @locale_tree_shas = nil
     end
 
     private
-    def frontend_catalog(locale)
-      catalogs = frontend_catalogs
-      return catalogs[locale.to_sym] if catalogs.key?(locale.to_sym)
+    # Each version gets its own file, holding the bytes that were hashed, and
+    # replaces the locale's older ones. A failed write only means that pages in
+    # the locale render in the browser.
+    def write_ssr_frontend_catalog!(locale, hash, bytes)
+      path = ssr_frontend_catalog_path(locale, hash)
+      return if path.exist?
 
-      json = File.read(frontend_catalog_path(locale), mode: "rb", encoding: Encoding::UTF_8)
-      hash = catalog_hash(json)
-      TranslationRepo::SaveFrontendCatalog.defer(locale.to_s, hash)
-      catalogs[locale.to_sym] = { hash:, json: }
-    rescue Errno::ENOENT
-      # A missing catalog is not remembered, so one that appears later is served
-      # without waiting for the checkout's head to move.
+      path.dirname.mkpath
+      partial = path.sub_ext(".#{Process.pid}.partial")
+      File.binwrite(partial, bytes)
+      File.rename(partial, path)
+      path.dirname.glob("*.json").each { |old| old.delete unless old == path }
+    rescue SystemCallError
       nil
     end
 
-    def frontend_catalogs
+    def frontend_catalog_hashes
       version = self.version
-      @frontend_catalogs = [version, {}] unless @frontend_catalogs && @frontend_catalogs.first == version
-      @frontend_catalogs.last
+      @frontend_catalog_hashes = [version, {}] unless @frontend_catalog_hashes && @frontend_catalog_hashes.first == version
+      @frontend_catalog_hashes.last
     end
 
     def locale_tree_sha(locale)

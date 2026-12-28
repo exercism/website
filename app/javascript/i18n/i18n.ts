@@ -4,6 +4,7 @@ import * as Sentry from '@sentry/react'
 
 import en from './en'
 import { DEFAULT_LOCALE, metaContent, pageLocale } from '@/utils/page-locale'
+import { serverRenderState } from '@/inertia/server-render-state'
 
 const CATALOG_META = 'exercism-i18n-catalog'
 
@@ -113,16 +114,10 @@ export function whenLocaleReady(callback: () => void): void {
   ensureLocale().then(callback)
 }
 
-// On the server, each render gets its own instance in the request's locale,
-// so two renders never share a locale. Code that imports this module's i18n
-// (as composer-target.ts does) gets the instance of the render in progress,
-// which ServerRender (inertia/server-render.tsx) sets as the render starts.
-let serverInstance: I18n | null = null
-
-export function setServerInstance(instance: I18n): void {
-  serverInstance = instance
-}
-
+// On the server, each locale has its own instance, so two renders never share
+// a locale. English uses this module's instance. Code that imports this
+// module's i18n (as composer-target.ts does) gets the instance of the render in
+// progress.
 export function createServerInstance(locale: string, catalog?: Catalog): I18n {
   const instance = i18n.createInstance()
   instance.init({
@@ -137,9 +132,11 @@ export function createServerInstance(locale: string, catalog?: Catalog): I18n {
   return instance
 }
 
+export { i18n as englishInstance }
+
 export default new Proxy(i18n, {
   get(browserInstance, property) {
-    const instance = serverInstance || browserInstance
+    const instance = serverRenderState()?.i18n || browserInstance
     const value = Reflect.get(instance, property, instance)
     return typeof value === 'function' ? value.bind(instance) : value
   },

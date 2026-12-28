@@ -74,6 +74,6 @@ class Forum::LocalisationTest < ActionDispatch::IntegrationTest
 
     get "/de/forum"
     assert_includes response.body, SSR_BODY
-    assert_requested(:post, SSR_URL) { |request| JSON.parse(request.body).dig("i18n", "locale") == "de" }
+    assert_requested(:post, SSR_URL) { |request| JSON.parse(request.body).dig("props", "i18n", "locale") == "de" }
   end
 end

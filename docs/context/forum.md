@@ -642,6 +642,7 @@ They do nothing while the reader is in a field or the composer, or while a modal
 `j` and `k` move the browser's focus through the elements marked `data-shortcut-item` (the thread rows, search results and posts), and the selected one is the one with the focus.
 The keys that act on a thread or post click the button or link marked with `data-shortcut`, such as `data-shortcut="like"`, so they follow its rules about who can use it.
 If the button isn't on the page, the key does nothing.
+`.` presses Show on the bar that says a thread list has new or updated threads (see "Live updates").
 To add a shortcut, bind it in `useForumShortcuts` and list it in `ShortcutsModal`.
 
 `g` then `j` or `k` opens the next or previous thread in the last thread list the reader had open, at the post its row links to, as on Discourse.

@@ -91,7 +91,7 @@ function Editor() {
   return <div ref={ref} data-markdown-editor />
 }
 
-const KEY_CODES: Record<string, number> = { '?': 191, '/': 191 }
+const KEY_CODES: Record<string, number> = { '?': 191, '/': 191, '.': 190 }
 
 function type(
   key: string,
@@ -361,6 +361,20 @@ describe('useForumShortcuts', () => {
     await waitFor(() =>
       expect(router.visit).toHaveBeenCalledWith('/forum/t/stuck/7/4')
     )
+  })
+
+  it('shows the new and updated threads', () => {
+    const { rerender } = render(<Page />)
+    type('.')
+
+    rerender(
+      <Page>
+        <button data-shortcut="show-new" onClick={() => pressed('show')} />
+      </Page>
+    )
+    type('.')
+    expect(pressed).toHaveBeenCalledTimes(1)
+    expect(pressed).toHaveBeenCalledWith('show')
   })
 
   it('goes back to the reply in the dock', () => {

@@ -41,12 +41,22 @@ const serverRender = import.meta.env.SSR
 //
 // The Inertia Vite plugin turns `pages` into a resolver, so a controller's
 // `render inertia: "About/Show"` loads pages/About/Show.tsx.
-//
-// Mount the app in setup, which Inertia calls on the server with no element,
-// so hydration mismatches in the browser go to reportHydrationError.
 createInertiaApp({
   pages: '../pages',
   live: liveTransport,
+  // Build the page's React tree, then hand it to the server or start it in the
+  // browser. Inertia calls this in both places:
+  //
+  // - On the server, el is null. Return the tree, and the SSR server
+  //   turns it into the page's HTML.
+  // - In the browser, el is the element the page goes in. If the server sent
+  //   HTML for the page, hydrate it, which attaches React to the HTML already
+  //   there. Otherwise, render the page from scratch.
+  //
+  // Without a setup, Inertia calls hydrateRoot with no options. Write it out
+  // here so hydrateRoot gets onRecoverableError, which React calls when the
+  // server's HTML doesn't match the browser's first render.
+  // reportHydrationError sends those mismatches to Sentry.
   setup: ({ el, App, props }) => {
     const app = (
       <StrictMode>

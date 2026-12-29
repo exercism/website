@@ -7,13 +7,13 @@ import type {
   ThreadStatus,
 } from '@/components/forum/types'
 import { pathLocale } from '@/utils/inertia-paths'
+import { serverRenderState } from '@/inertia/server-render-state'
 
-// The forum's links keep the locale prefix of the page they're on, such as
-// "/de", so a visitor on /de/forum stays in German. The server renders only
-// English pages (see Forum::BaseController), which have no prefix.
+// Keep the page's locale prefix, so a visitor on /de/forum stays in German.
 export function localePrefix(): string {
-  const locale =
-    typeof window === 'undefined' ? null : pathLocale(window.location.pathname)
+  const locale = pathLocale(
+    serverRenderState()?.pathname ?? window.location.pathname
+  )
 
   return locale ? `/${locale}` : ''
 }

@@ -12,6 +12,7 @@ class Inertia::PageTest < ActiveSupport::TestCase
     def canonical_url_for(url) = url
     def hreflang_alternates_for(_url) = {}
     def test_pages_url = "https://exercism.org/test-pages"
+    def request = Struct.new(:inertia?).new(false)
   end
 
   setup do

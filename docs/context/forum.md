@@ -501,7 +501,7 @@ The forum's interface is translated like the rest of the site, and the posts are
 
 Every page has a locale-prefixed URL, such as `/de/forum/t/<slug>/<id>`. The route helpers add the prefix from `Current.url_locale`, as they do everywhere. React builds the forum's links in `utils/forum/urls.ts`, which keeps the prefix of the page the visitor is on.
 
-`useAppTranslation` can only render English on the server until https://github.com/exercism/website/issues/13260 is fixed. So `Forum::BaseController` renders a page on the server only in English, and a page in another locale renders in the browser.
+Every page renders on the server in its own locale, with the locale prefix on its links (see the Inertia section of `AGENTS.md`).
 
 The forum's validation errors come with `full_messages`, whole sentences in the user's locale, which the forum shows as they are.
 

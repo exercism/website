@@ -42,7 +42,10 @@ module TranslationRepo
       return hashes[locale.to_sym] if hashes.key?(locale.to_sym)
 
       bytes = File.binread(frontend_catalog_path(locale))
-      hashes[locale.to_sym] = catalog_hash(bytes).tap { |hash| TranslationRepo::SaveFrontendCatalog.defer(locale.to_s, hash) }
+      hashes[locale.to_sym] = catalog_hash(bytes).tap do |hash|
+        TranslationRepo::SaveFrontendCatalog.defer(locale.to_s, hash)
+        write_ssr_frontend_catalog!(locale, hash, bytes)
+      end
     rescue Errno::ENOENT
       # A missing catalog is not remembered, so one that appears later is served
       # without waiting for the checkout's head to move.
@@ -50,6 +53,9 @@ module TranslationRepo
     end
 
     def catalog_hash(bytes) = Digest::SHA256.hexdigest(bytes)[0, 12]
+
+    # Name each version's file by its hash, so the SSR server reads the same version as the browser.
+    def ssr_frontend_catalog_path(locale, hash) = Rails.root / "tmp" / "i18n" / "frontend" / locale.to_s / "#{hash}.json"
 
     # Every version of a locale's frontend catalog is kept in the S3 cache bucket,
     # because pages rendered against an old version keep asking for it. The route
@@ -85,6 +91,20 @@ module TranslationRepo
     end
 
     private
+    # If the write fails, carry on, and let pages in the locale render in the browser.
+    def write_ssr_frontend_catalog!(locale, hash, bytes)
+      path = ssr_frontend_catalog_path(locale, hash)
+      return if path.exist?
+
+      path.dirname.mkpath
+      partial = path.sub_ext(".#{Process.pid}.partial")
+      File.binwrite(partial, bytes)
+      File.rename(partial, path)
+      path.dirname.glob("*.json").each { |old| old.delete unless old == path }
+    rescue SystemCallError
+      nil
+    end
+
     def frontend_catalog_hashes
       version = self.version
       @frontend_catalog_hashes = [version, {}] unless @frontend_catalog_hashes && @frontend_catalog_hashes.first == version

@@ -1,27 +1,30 @@
-import React from 'react'
+import React, { StrictMode } from 'react'
+import { createRoot, hydrateRoot } from 'react-dom/client'
 import { createInertiaApp } from '@inertiajs/react'
 import { initSentry } from '@/utils/sentry'
 import { liveTransport } from '@/inertia/live-transport'
 import { PageProvider } from '@/inertia/PageProvider'
 import { initPageLoadFallback } from '@/inertia/page-load-fallback'
+import { reportHydrationError } from '@/inertia/report-hydration-error'
 import { DEFAULT_LOCALE, pageLocale } from '@/utils/page-locale'
 
 if (typeof window !== 'undefined') {
   initSentry()
   initPageLoadFallback()
 
-  // This bundle has its own copy of i18n, which a page that translates imports
-  // itself. On a page in another language, the browser loads i18n and that
-  // language's catalog before the first render or hydration, so components
-  // that call useAppTranslation never show the keys. An English page needs
-  // neither, so i18n stays out of the bundle every page loads. The server
-  // renders without it, and the Vite plugin needs createInertiaApp as a
-  // top-level statement, so this waits here.
+  // On a page in another language, load i18n and the language's catalog
+  // before the first render, so components never show the keys. Leave i18n
+  // out on English pages, so it stays out of the bundle every page loads.
+  // Wait here, because the Vite plugin needs createInertiaApp at the top level.
   if (pageLocale() !== DEFAULT_LOCALE) {
     const { ensureLocale } = await import('@/i18n/i18n')
     await ensureLocale()
   }
 }
+
+const serverRender = import.meta.env.SSR
+  ? await import('@/inertia/server-render')
+  : null
 
 // Writes always go to the API. Inertia is only for GET page visits, so every
 // post, patch, put or delete is a call to /api/v2 from React, never router.post
@@ -40,7 +43,42 @@ if (typeof window !== 'undefined') {
 // `render inertia: "About/Show"` loads pages/About/Show.tsx.
 createInertiaApp({
   pages: '../pages',
-  strictMode: true,
   live: liveTransport,
-  withApp: (app) => <PageProvider>{app}</PageProvider>,
+  // Build the page's React tree, then hand it to the server or start it in the
+  // browser. Inertia calls this in both places:
+  //
+  // - On the server, el is null. Return the tree, and the SSR server
+  //   turns it into the page's HTML.
+  // - In the browser, el is the element the page goes in. If the server sent
+  //   HTML for the page, hydrate it, which attaches React to the HTML already
+  //   there. Otherwise, render the page from scratch.
+  //
+  // Without a setup, Inertia calls hydrateRoot with no options. Write it out
+  // here so hydrateRoot gets onRecoverableError, which React calls when the
+  // server's HTML doesn't match the browser's first render.
+  // reportHydrationError sends those mismatches to Sentry.
+  setup: ({ el, App, props }) => {
+    const app = (
+      <StrictMode>
+        <App {...props} />
+      </StrictMode>
+    )
+    const root = (
+      <PageProvider>
+        {serverRender
+          ? serverRender.withServerRender(app, props.initialPage)
+          : app}
+      </PageProvider>
+    )
+    if (!el) return root
+
+    if (el.hasAttribute('data-server-rendered')) {
+      hydrateRoot(el, root, {
+        onRecoverableError: (error, info) =>
+          reportHydrationError(error, info, props.initialPage.component),
+      })
+    } else {
+      createRoot(el).render(root)
+    }
+  },
 })

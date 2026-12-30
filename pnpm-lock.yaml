@@ -6435,8 +6435,8 @@ packages:
     peerDependencies:
       postcss: 8.x
 
-  postcss-selector-parser@6.1.5:
-    resolution: {integrity: sha512-TEHFzb5KRDKaOgJ4TYE+0jyJtFbjLvkdVOu0fZ2b6MTWzoqZd4Le+61aEppWkvTlYePgOX4ATL1wsAIPMLTw6Q==}
+  postcss-selector-parser@6.1.6:
+    resolution: {integrity: sha512-BK87/Qgti3DIcgS2PaCVoteFIkjIFvCJBizZDIVSjdlFNg4Jv+SRqbN2JONb/qQUH4ZFqfXYF+izg15W2HVRvA==}
     engines: {node: '>=4'}
 
   postcss-svgo@5.1.0:
@@ -13848,7 +13848,7 @@ snapshots:
   postcss-calc@8.2.4(postcss@8.5.34):
     dependencies:
       postcss: 8.5.34
-      postcss-selector-parser: 6.1.5
+      postcss-selector-parser: 6.1.6
       postcss-value-parser: 4.2.0
 
   postcss-cli@9.1.0(postcss@8.5.34):
@@ -13954,7 +13954,7 @@ snapshots:
       caniuse-api: 3.0.0
       cssnano-utils: 3.1.0(postcss@8.5.34)
       postcss: 8.5.34
-      postcss-selector-parser: 6.1.5
+      postcss-selector-parser: 6.1.6
 
   postcss-minify-font-values@5.1.0(postcss@8.5.34):
     dependencies:
@@ -13978,12 +13978,12 @@ snapshots:
   postcss-minify-selectors@5.2.1(postcss@8.5.34):
     dependencies:
       postcss: 8.5.34
-      postcss-selector-parser: 6.1.5
+      postcss-selector-parser: 6.1.6
 
   postcss-nested@6.2.0(postcss@8.5.34):
     dependencies:
       postcss: 8.5.34
-      postcss-selector-parser: 6.1.5
+      postcss-selector-parser: 6.1.6
 
   postcss-normalize-charset@5.1.0(postcss@8.5.34):
     dependencies:
@@ -14059,9 +14059,8 @@ snapshots:
       css-selector-tokenizer: 0.8.0
       postcss: 8.5.34
 
-  postcss-selector-parser@6.1.5:
+  postcss-selector-parser@6.1.6:
     dependencies:
-      cssesc: 3.0.0
       util-deprecate: 1.0.2
 
   postcss-svgo@5.1.0(postcss@8.5.34):
@@ -14073,7 +14072,7 @@ snapshots:
   postcss-unique-selectors@5.1.1(postcss@8.5.34):
     dependencies:
       postcss: 8.5.34
-      postcss-selector-parser: 6.1.5
+      postcss-selector-parser: 6.1.6
 
   postcss-value-parser@4.2.0: {}
 
@@ -14706,7 +14705,7 @@ snapshots:
     dependencies:
       browserslist: 4.29.0
       postcss: 8.5.34
-      postcss-selector-parser: 6.1.5
+      postcss-selector-parser: 6.1.6
 
   stylis@4.2.0: {}
 
@@ -14784,7 +14783,7 @@ snapshots:
       postcss-js: 4.1.0(postcss@8.5.34)
       postcss-load-config: 6.0.1(jiti@1.21.7)(postcss@8.5.34)(yaml@2.9.1)
       postcss-nested: 6.2.0(postcss@8.5.34)
-      postcss-selector-parser: 6.1.5
+      postcss-selector-parser: 6.1.6
       resolve: 1.22.12
       sucrase: 3.35.1
     transitivePeerDependencies:

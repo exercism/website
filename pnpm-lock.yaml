@@ -836,8 +836,8 @@ importers:
         specifier: ^2.9.1
         version: 2.9.1
       ua-parser-js:
-        specifier: ^1.0.41
-        version: 1.0.41
+        specifier: ^1.0.42
+        version: 1.0.42
       use-is-mounted:
         specifier: ^1.0.0
         version: 1.0.0(react@19.3.1)
@@ -7206,8 +7206,8 @@ packages:
   typo-js@1.3.2:
     resolution: {integrity: sha512-Z1YkJ7IIYNrFeOxAlHUercY4Q2I+PhYD/3VkWpJGy/Oqudy3bFpNcQxnv6Oa9fTSXCHPGz1eDoX1bZYm2Z891A==}
 
-  ua-parser-js@1.0.41:
-    resolution: {integrity: sha512-LbBDqdIC5s8iROCUjMbW1f5dJQTEFB1+KO9ogbvlb3nm9n4YHa5p4KTvFPWvh2Hs8gZMBuiB1/8+pdfe/tDPug==}
+  ua-parser-js@1.0.42:
+    resolution: {integrity: sha512-aJEnHmvqbgJ9BB5LNNApWxdALWqKVLqCJI5hYeDTO63gGhcHbS9dPcn77WoaFE6vkXTX/5P21yuM/G39p3r4Pg==}
     hasBin: true
 
   unbox-primitive@1.1.0:
@@ -14950,7 +14950,7 @@ snapshots:
 
   typo-js@1.3.2: {}
 
-  ua-parser-js@1.0.41: {}
+  ua-parser-js@1.0.42: {}
 
   unbox-primitive@1.1.0:
     dependencies:

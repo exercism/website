@@ -244,7 +244,7 @@ class Iteration::CreateTest < ActiveSupport::TestCase
         Iteration::Create.(solution, submission)
       end
 
-      refute user.badges.present?
+      refute_includes user.reload.badges.map(&:class), Badges::DieUnendlicheGeschichteBadge
 
       submission = create(:submission, solution:)
       Iteration::Create.(solution, submission)

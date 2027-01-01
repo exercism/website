@@ -153,7 +153,9 @@ class Submission::Representation::RerunConcurrencyTest < ActiveSupport::TestCase
     solution = Solution.find(submission.solution_id)
     assert_nil solution.published_iteration_id
 
-    # The student's new iteration is stored while the solution is locked, as Iteration::Create does
+    # Another transaction holds the solution's lock while the student's new
+    # iteration and its representation are stored. UpdatePublishedExerciseRepresentation
+    # takes the same lock when it works out the solution's representation.
     added = Queue.new
     finish_waiting = Queue.new
     adding = in_thread do

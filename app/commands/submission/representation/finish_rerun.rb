@@ -6,10 +6,10 @@
 #
 # Students can submit and publish while this runs. Solutions are moved in
 # batches, and each batch locks its solutions before it works out where they
-# belong, so a student's change either lands first and is read here, or waits
-# until the batch is done. If a representation is recached by someone else
-# after the recache has read it, the recache leaves it alone, and runs again to
-# work from what was stored.
+# belong. Solution::UpdatePublishedExerciseRepresentation takes the same lock,
+# so whichever runs second works from what the other stored. If a
+# representation is recached by someone else after the recache has read it, the
+# recache leaves it alone, and runs again to work from what was stored.
 class Submission::Representation::FinishRerun
   include Mandate
 
@@ -43,19 +43,20 @@ class Submission::Representation::FinishRerun
   end
 
   def move_published_solutions!
-    after_id = 0
-    after_id = move_batch!(after_id) while after_id
+    published_solution_ids.each_slice(MOVE_BATCH_SIZE) { |ids| move_batch!(ids) }
   end
 
-  # Returns the id to start the next batch after, or nil once there are no more.
-  def move_batch!(after_id)
+  def move_batch!(ids)
     ActiveRecord::Base.transaction do
-      ids = connection.exec_query(sanitize(LOCK_SOLUTIONS, after_id:, batch_size: MOVE_BATCH_SIZE)).rows.flatten
-      next if ids.empty?
-
-      connection.exec_query(sanitize(MOVE_PUBLISHED_SOLUTIONS, ids:))
-      ids.last
+      locked_ids = connection.exec_query(sanitize(LOCK_SOLUTIONS, ids:)).rows.flatten
+      connection.exec_query(sanitize(MOVE_PUBLISHED_SOLUTIONS, ids: locked_ids)) if locked_ids.any?
     end
+  end
+
+  # The index on the exercise and status has the ids, so this doesn't read
+  # other exercises' solutions.
+  def published_solution_ids
+    connection.exec_query(sanitize(PUBLISHED_SOLUTION_IDS)).rows.flatten
   end
 
   # The statement returns the number of rows it meant to change and the number
@@ -87,12 +88,18 @@ class Submission::Representation::FinishRerun
   MAX_PASSES = 5
   MOVE_BATCH_SIZE = 1000
 
+  PUBLISHED_SOLUTION_IDS = <<~SQL.freeze
+    SELECT id
+    FROM solutions
+    WHERE exercise_id = :exercise_id AND status = :published
+    ORDER BY id
+  SQL
+
   LOCK_SOLUTIONS = <<~SQL.freeze
     SELECT id
     FROM solutions
-    WHERE exercise_id = :exercise_id AND published_at IS NOT NULL AND id > :after_id
+    WHERE id IN (:ids) AND published_at IS NOT NULL
     ORDER BY id
-    LIMIT :batch_size
     FOR NO KEY UPDATE
   SQL
 
@@ -128,7 +135,7 @@ class Submission::Representation::FinishRerun
       AND solutions.id = locked.id
       AND solutions.published_exercise_representation_id IS DISTINCT FROM representation.id
   SQL
-  private_constant :MAX_PASSES, :MOVE_BATCH_SIZE, :LOCK_SOLUTIONS, :MOVE_PUBLISHED_SOLUTIONS
+  private_constant :MAX_PASSES, :MOVE_BATCH_SIZE, :PUBLISHED_SOLUTION_IDS, :LOCK_SOLUTIONS, :MOVE_PUBLISHED_SOLUTIONS
 
   # Works out the same columns as Exercise::Representation::Recache and
   # UpdateNumSubmissions. Of the authors with the same reputation, the one with

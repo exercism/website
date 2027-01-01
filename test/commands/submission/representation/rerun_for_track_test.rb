@@ -737,7 +737,8 @@ class Submission::Representation::RerunForTrackTest < ActiveSupport::TestCase
   # Copies a published solution, with its submission, iteration and links, as
   # fast as the database can.
   def clone_published_solutions!(template, num)
-    offset = Solution.maximum(:id) + 1000
+    # Every copy's id is above the ids already in each table
+    offset = [Solution, Submission, Iteration, Submission::Representation].map { |model| model.maximum(:id).to_i }.max
     solution = template.solution
     clone_rows!("solutions", solution.id, num, "'id', #{offset} + g, 'uuid', md5('s' || g), " \
       "'public_uuid', md5('p' || g), 'unique_key', md5('k' || g), 'user_id', #{solution.user_id}")
@@ -746,7 +747,7 @@ class Submission::Representation::RerunForTrackTest < ActiveSupport::TestCase
       "'id', #{offset} + g, 'uuid', md5('i' || g), 'solution_id', #{offset} + g, 'submission_id', #{offset} + g")
     Submission::Representation.where(submission: template).each_with_index do |link, idx|
       clone_rows!("submission_representations", link.id, num,
-        "'id', #{offset * (idx + 2)} + g, 'submission_id', #{offset} + g, 'tooling_job_id', md5('#{idx}' || g)")
+        "'id', #{offset + (idx * num)} + g, 'submission_id', #{offset} + g, 'tooling_job_id', md5('#{idx}' || g)")
     end
   end
 

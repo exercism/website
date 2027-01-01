@@ -86,6 +86,33 @@ class Mailshot::SendToAudienceBatchTest < ActiveSupport::TestCase
     assert_equal users.reverse, sent
   end
 
+  { admins: nil, insiders: nil, recent: 30 }.each do |audience, slug|
+    test "#{audience} batches also start user_data after after_id" do
+      users = Array.new(3) { create :user, :admin, :insider, last_visited_on: 1.day.ago }
+      users.each { |user| 2.times { create :iteration, user: } }
+      mailshot = create :mailshot
+
+      sent = []
+      User::Mailshot::Send.stubs(:call).with { |user, _| sent << user }
+
+      assert_queries_match(/"user_data"."user_id" > #{users.first.id}/, count: 1) do
+        Mailshot::SendToAudienceBatch.(mailshot, audience, slug, 10, users.first.id)
+      end
+      assert_equal users.last(2), sent
+    end
+  end
+
+  test "batches of audiences without user_data don't filter on user_data" do
+    user = create :user, :donor
+    mailshot = create :mailshot
+    User::Mailshot::Send.stubs(:call)
+
+    assert_no_queries_match(/"user_data"."user_id" >/) do
+      Mailshot::SendToAudienceBatch.(mailshot, :reputation, 0, 10, user.id - 1)
+      Mailshot::SendToAudienceBatch.(mailshot, :donors, nil, 10, user.data.id - 1)
+    end
+  end
+
   test "doesn't schedule if there weren't enough records" do
     Array.new(2) { create :user, :admin }
     mailshot = create :mailshot

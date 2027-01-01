@@ -55,13 +55,18 @@ class Mailshot
     # select from tables other than users (such as user_data), so the id is the
     # relation's own. Postgres can then start from that id in the primary key,
     # so a late batch of a big audience is as fast as the first one.
+    #
+    # Postgres doesn't carry users.id > after_id across the join to user_data,
+    # so without the same condition on user_data.user_id, every batch of an
+    # audience that joins user_data read user_data from the start.
     memoize
     def records
-      ar_relation.
-        where(ar_relation.arel_table[:id].gt(after_id)).
-        order(:id).
-        limit(limit).
-        to_a
+      relation = ar_relation.where(ar_relation.arel_table[:id].gt(after_id))
+      relation = relation.where(User::Data.arel_table[:user_id].gt(after_id)) if joins_user_data?
+
+      relation.order(:id).limit(limit).to_a
     end
+
+    def joins_user_data? = ar_relation.model == User && ar_relation.joins_values.include?(:data)
   end
 end

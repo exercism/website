@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.2].define(version: 2026_12_18_225345) do
+ActiveRecord::Schema[7.2].define(version: 2027_01_01_202943) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "citext"
   enable_extension "plpgsql"
@@ -1384,6 +1384,7 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_18_225345) do
     t.bigint "published_exercise_representation_id"
     t.index ["exercise_id", "approved_by_id", "completed_at", "mentoring_requested_at", "id"], name: "mentor_selection_idx_3"
     t.index ["exercise_id", "git_important_files_hash"], name: "index_solutions_on_exercise_id_and_git_important_files_hash"
+    t.index ["exercise_id", "status", "id"], name: "index_solutions_on_exercise_id_and_status_and_id"
     t.index ["exercise_id", "status", "num_stars", "updated_at"], name: "solutions_ex_stat_stars_upat"
     t.index ["exercise_id", "status", "published_iteration_head_tests_status", "id"], name: "index_other_comm_solutions"
     t.index ["exercise_id", "user_id"], name: "index_solutions_published_on_exercise_and_user", where: "((status = 3) AND (published_exercise_representation_id IS NOT NULL))", include: ["id", "published_exercise_representation_id"]
@@ -1703,7 +1704,7 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_18_225345) do
     t.index ["solution_id"], name: "index_user_activities_on_solution_id"
     t.index ["track_id"], name: "index_user_activities_on_track_id"
     t.index ["uniqueness_key"], name: "index_user_activities_on_uniqueness_key", unique: true
-    t.index ["user_id", "track_id", "solution_id"], name: "index_user_activities_on_user_id_and_track_id_and_solution_id"
+    t.index ["user_id", "track_id", "solution_id", "id"], name: "index_user_activities_on_user_track_solution_and_id"
     t.index ["user_id", "track_id"], name: "index_user_activities_on_user_id_and_track_id"
     t.index ["user_id"], name: "index_user_activities_on_user_id"
   end
@@ -1907,9 +1908,9 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_18_225345) do
     t.index ["track_id"], name: "index_user_notifications_on_track_id"
     t.index ["type", "user_id"], name: "index_user_notifications_on_type_and_user_id"
     t.index ["uniqueness_key"], name: "index_user_notifications_on_uniqueness_key", unique: true
+    t.index ["user_id", "id"], name: "index_user_notifications_on_user_id_and_id"
     t.index ["user_id", "status", "id"], name: "index_user_notifications_on_user_id_and_status_and_id"
     t.index ["user_id", "status"], name: "index_user_notifications_on_user_id_and_status"
-    t.index ["user_id"], name: "index_user_notifications_on_user_id"
     t.index ["uuid"], name: "index_user_notifications_on_uuid", unique: true
   end
 
@@ -2071,6 +2072,7 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_18_225345) do
     t.boolean "practice_mode", default: false, null: false
     t.text "objectives"
     t.integer "reputation", default: 0, null: false
+    t.index ["track_id", "id"], name: "index_user_tracks_on_track_id_and_id"
     t.index ["track_id", "reputation", "user_id"], name: "index_user_tracks_track_reputation_user"
     t.index ["track_id", "user_id"], name: "index_user_tracks_on_track_id_and_user_id", unique: true
     t.index ["track_id", "user_id"], name: "index_user_tracks_with_reputation", where: "(reputation > 0)", include: ["reputation"]

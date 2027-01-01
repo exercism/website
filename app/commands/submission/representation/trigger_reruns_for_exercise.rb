@@ -6,8 +6,11 @@ class Submission::Representation::TriggerRerunsForExercise
   initialize_with :exercise
 
   def call
-    exercise.iterations.includes(:submission).find_each do |iteration|
-      Submission::Representation::Init.(iteration.submission, type: :exercise, git_sha:, run_in_background: true)
+    # Reading the submissions through index_submissions_on_exercise_id_and_id lets
+    # each batch start from the last id of the batch before it. Iterations have no
+    # exercise_id, so exercise.iterations walked every iteration in id order.
+    Submission.where(exercise:).has_iteration.find_each do |submission|
+      Submission::Representation::Init.(submission, type: :exercise, git_sha:, run_in_background: true)
     end
   end
 

@@ -5,7 +5,7 @@ module Conversation::DiscourseImport
 
   REGULAR_POST_TYPE = 1
 
-  # SVGs stay out, because an SVG served from our own domain could run script.
+  # Leave out SVGs, because an SVG served from our own domain could run script.
   IMAGE_TYPES = {
     "png" => "image/png",
     "jpg" => "image/jpeg",

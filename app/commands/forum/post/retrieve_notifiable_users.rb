@@ -19,7 +19,7 @@ class Forum::Post::RetrieveNotifiableUsers
   private
   delegate :thread, to: :post
 
-  # A held post may be what keeps its thread hidden, so only the category's audience counts.
+  # Check only the category's audience for a held post, because the held post may be what keeps its thread hidden.
   def can_see_thread?(user)
     post.holds_notifications? ? thread.category.visible_to?(user) : thread.visible_to?(user)
   end

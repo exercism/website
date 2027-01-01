@@ -10,7 +10,7 @@ class Forum::Post::NotifyMentionedUsers
   def call
     return if post.user.untrusted?
 
-    # The lock stops two edits that run together from going over the limit.
+    # Lock the post, so two edits that run at the same time can't notify more than MAX_NOTIFIED people between them.
     post.with_lock do
       recipients.first([MAX_NOTIFIED - notified_count, 0].max).each do |user|
         User::Notification::Create.(user, :forum_mention, post:)

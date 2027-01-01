@@ -7,7 +7,7 @@ class Forum::DiscourseImport::ImportUpload
     raise left_out(".#{extension.presence || '(none)'} files") unless content_type
     raise left_out("missing files") if path.nil? || !File.file?(path)
 
-    # UploadedImage::Create takes a file as a browser sends it.
+    # Wrap the file as a browser upload, because UploadedImage::Create takes one.
     tempfile = Tempfile.new(["discourse-upload", ".#{extension}"], binmode: true)
     IO.copy_stream(path, tempfile)
     tempfile.rewind
@@ -16,7 +16,7 @@ class Forum::DiscourseImport::ImportUpload
   rescue ActiveRecord::RecordInvalid => e
     raise left_out("files refused by the checks (#{e.record.errors.full_messages.to_sentence})")
   ensure
-    # Active Storage uploads the file when the topic's transaction commits, so the Tempfile stays until then.
+    # Keep the Tempfile until the topic's transaction commits, because Active Storage uploads the file then.
     if tempfile
       ActiveRecord::Base.current_transaction.after_commit { tempfile.close! }
       ActiveRecord::Base.current_transaction.after_rollback { tempfile.close! }

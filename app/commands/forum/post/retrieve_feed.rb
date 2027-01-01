@@ -2,7 +2,8 @@ class Forum::Post::RetrieveFeed
   include Mandate
 
   MAX_LIMIT = 100
-  # Posts can commit out of id order, so recent ones are held back until any lower ids have committed.
+  # Hold back the newest posts for this long, because posts can commit out of id order,
+  # and the cursor would otherwise pass a post before it had committed.
   SETTLE_TIME = 1.minute
 
   initialize_with :user, since: 0, edited_since: nil, limit: MAX_LIMIT

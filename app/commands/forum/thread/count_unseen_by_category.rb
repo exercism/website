@@ -15,7 +15,6 @@ class Forum::Thread::CountUnseenByCategory
   private
   def count_in(category) = [category, *category.subcategories].sum { |c| counts.fetch(c.key, 0) }
 
-  # A thread is never both unread and new, so adding them up counts it once.
   memoize
   def counts
     (per_category || Forum::Thread::CountUnseenPerCategory.(user)).values.

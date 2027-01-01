@@ -8,7 +8,7 @@ class Conversation::RemoveUser
   end
 
   private
-  # Imported conversations can hold messages from people who later left them.
+  # Include the conversations with the user's messages, because imported ones can hold messages from people who left.
   memoize
   def conversations
     Conversation.where(id: user.conversation_participants.select(:conversation_id)).
@@ -17,7 +17,7 @@ class Conversation::RemoveUser
   end
 
   def remove_from!(conversation)
-    # Destroying each message also destroys its references to uploaded images.
+    # Destroy each message, so its uploaded image references are destroyed too.
     conversation.messages.where(user:).destroy_all
     conversation.participants.where(user:).delete_all
 
@@ -34,7 +34,7 @@ class Conversation::RemoveUser
     key = Conversation::DetermineParticipantsKey.(conversation.participants.pluck(:user_id))
     return key unless Conversation.where(participants_key: key).where.not(id: conversation.id).exists?
 
-    # The key can't be the digest of any set of people.
+    # Add the conversation's id, so the key can't be the digest of any set of people.
     "#{key}-#{conversation.id}"
   end
 end

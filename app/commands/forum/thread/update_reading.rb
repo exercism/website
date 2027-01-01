@@ -16,7 +16,6 @@ class Forum::Thread::UpdateReading
   end
 
   private
-  # This lets the next post notify them again, and stops pending emails going.
   def mark_notifications_read!
     User::Notification::MarkRelevantAsRead.(user, User::Notifications::AboutForum.path_for(thread))
   end

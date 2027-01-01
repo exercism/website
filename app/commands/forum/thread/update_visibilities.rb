@@ -8,7 +8,7 @@ class Forum::Thread::UpdateVisibilities
   end
 
   private
-  # Must match the rule in Forum::Thread::UpdateVisibility.
+  # Keep this rule the same as the Ruby in Forum::Thread::UpdateVisibility.
   def visible_sql
     Forum::Thread.sanitize_sql_array([<<~SQL.squish, sql_values])
       NOT ((

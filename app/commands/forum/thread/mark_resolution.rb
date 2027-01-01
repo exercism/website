@@ -7,7 +7,7 @@ class Forum::Thread::MarkResolution
     raise Forum::PostNotInThreadError unless post.thread_id == thread.id
     raise Forum::PostNotInThreadError if post.number == 1
 
-    # The lock waits for any delete under way, then the post is checked again.
+    # Lock the thread, so a delete under way finishes first, then check the post again.
     thread.with_lock do
       raise Forum::PostNotInThreadError unless Forum::Post.exists?(id: post.id, thread_id: thread.id)
 

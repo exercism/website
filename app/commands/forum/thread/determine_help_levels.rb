@@ -8,7 +8,7 @@ class Forum::Thread::DetermineHelpLevels
   NOBODY = "nobody".freeze
   CONTRIBUTION_LEVELS = { "1" => :positive, "3" => :significant }.freeze
 
-  # A whole thread takes Jev longer to read than a single post does.
+  # Give Jev longer than usual, because a whole thread takes longer to read than a single post.
   TIMEOUT_SECONDS = 30
 
   MAX_POSTS = 50
@@ -98,7 +98,7 @@ class Forum::Thread::DetermineHelpLevels
     )
   end
 
-  # Handles can change, and shouldn't be kept once an account is deleted.
+  # Store user ids in place of handles, because handles can change and shouldn't be kept once an account is deleted.
   def with_user_ids(answer)
     ids = helpers.to_h { |helper| [helper.handle, helper.id] }
     answer.merge(

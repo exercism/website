@@ -28,7 +28,7 @@ class Forum::DiscourseImport::ImportTopicUsers
     stats[:watches_imported] += import_watches(rows)
   end
 
-  # Discourse numbers small actions and deleted posts too, so a reading can be past our last post.
+  # Cap each reading at the thread's last post, because Discourse numbers small actions and deleted posts too.
   def import_readings(rows)
     rows = rows.select { |row| row[:last_read_post_number].to_i.positive? }.
       group_by { |row| row.values_at(:user_id, :topic_id) }.

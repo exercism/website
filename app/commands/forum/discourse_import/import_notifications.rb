@@ -44,7 +44,7 @@ class Forum::DiscourseImport::ImportNotifications
     stats[:notifications_imported][kind] += 1
   end
 
-  # Discourse sends "posted" about an opening post to the people who watch its category.
+  # Treat "posted" about an opening post as a new thread, because Discourse sends it to the people who watch the category.
   def kind(row)
     kind = Forum::DiscourseImport::NOTIFICATION_TYPES.fetch(row[:notification_type])
     kind == :forum_post && row[:post_number] == 1 ? :forum_thread : kind
@@ -66,7 +66,7 @@ class Forum::DiscourseImport::ImportNotifications
       exists?
   end
 
-  # The parent wins, as in Forum::Thread::NotifyCategoryWatchers. The user may watch neither.
+  # Prefer the parent category, and fall back to the thread's own, because someone who watched on Discourse may watch neither here.
   def watched_category_key(user, thread)
     category = thread.category
     watched = Forum::CategoryWatch.where(user:, category: [category.parent, category].compact).map(&:category)

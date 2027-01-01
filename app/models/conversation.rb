@@ -5,7 +5,7 @@ class Conversation < ApplicationRecord
 
   has_many :participants, class_name: "Conversation::Participant", dependent: :delete_all
   has_many :users, through: :participants
-  # destroy, so each message's uploaded image references go too.
+  # Destroy each message, so its uploaded image references are destroyed too.
   has_many :messages, class_name: "Conversation::Message", dependent: :destroy
 
   def self.available_to?(user) = Site::Settings.messages_enabled? || !!user&.admin?

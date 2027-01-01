@@ -22,7 +22,6 @@ class Forum::Post::RetrieveForThread
 
   def last_page = [(total_count.to_f / per).ceil, 1].max
 
-  # A viewer who sees what everyone sees can use posts_count, which saves counting the posts.
   memoize
   def total_count
     return posts.count if Forum.moderator?(user)

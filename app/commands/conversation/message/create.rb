@@ -18,7 +18,6 @@ class Conversation::Message::Create
   private
   def create_message! = message
 
-  # Inside Conversation::Start's transaction, the jobs must wait for the commit to find the message.
   def queue_jobs_after_commit!
     ActiveRecord.after_all_transactions_commit do
       Conversation::Message::SendNotifications.defer(message)

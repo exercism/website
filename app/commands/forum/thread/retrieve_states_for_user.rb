@@ -30,8 +30,7 @@ class Forum::Thread::RetrieveStatesForUser
     Forum::ThreadWatch.watching.where(user_id: user.id, thread_id: readings.keys).pluck(:thread_id).to_set
   end
 
-  # Post numbers have gaps, so the posts are counted.
-  # This must match Forum::Thread.newer_than_reading_sql.
+  # Count the posts, because post numbers have gaps. Keep this rule the same as the SQL in Forum::Thread.newer_than_reading_sql.
   memoize
   def newer_post_counts
     Forum::Post.not_deleted.listed_for(Forum.moderator?(user) ? user : nil).

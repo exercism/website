@@ -35,12 +35,12 @@ class Forum::DiscourseImport::ImportTopic
       pinned_at: nil,
       locked_at:,
       last_posted_at: topic[:created_at],
-      # ImportReputation scores old topics, so the hourly job must never score them.
+      # Mark the thread as awarded, so the hourly job never scores it, because ImportReputation scores old topics.
       reputation_awarded: true,
       created_at: topic[:created_at],
       updated_at: topic[:updated_at]
     )
-    # Discourse checked the topic when it was written, so our newer rules mustn't keep it out.
+    # Save without validating, because Discourse checked the topic when it was written and our newer rules mustn't keep it out.
     thread.save!(validate: false)
     thread
   end
@@ -73,14 +73,14 @@ class Forum::DiscourseImport::ImportTopic
     post.save!(validate: false)
 
     replace_revisions!(post, history)
-    # The post's image references count its revisions, so this runs after they are written.
+    # Update the image references after the revisions are written, because the references count the revisions.
     post.update_uploaded_image_references
     replace_likes!(post, deleted ? [] : likes.fetch(source[:id], []))
     post
   end
 
-  # Our revision N holds the text the Nth edit replaced, the "before" side of Discourse's revision N + 1.
-  # A hidden revision's text is also the next revision's "before", so neither comes across.
+  # Store the text each edit replaced, which is the "before" side of Discourse's next revision.
+  # A hidden revision's text is also the next revision's "before", so leave out both of them.
   def revision_rows(source)
     post_revisions = revisions.fetch(source[:id], [])
     hidden = post_revisions.select { |revision| revision[:hidden] }.pluck(:number)
@@ -110,7 +110,7 @@ class Forum::DiscourseImport::ImportTopic
       row.merge(post_id: post.id, number: index + 1, updated_at: row[:created_at])
     end
     Forum::PostRevision.insert_all!(rows)
-    # delete_all leaves the association loaded and empty, and insert_all doesn't add to it.
+    # Reset the association, because delete_all leaves it loaded and empty and insert_all doesn't add to it.
     post.revisions.reset
   end
 
@@ -133,13 +133,13 @@ class Forum::DiscourseImport::ImportTopic
     end
   end
 
-  # Works out the counts as Forum::Thread::UpdateCounts does. Keep the two in step.
+  # Keep these counts the same as Forum::Thread::UpdateCounts works them out.
   def finish_thread!(thread, imported)
     shown = imported.reject(&:deleted?)
     last = shown.max_by(&:number) || imported.min_by(&:number)
     thread.update_columns(
       **Forum::Thread::CountPostsEveryoneSees.(thread),
-      # Discourse numbered deleted posts and small actions too, so none of their numbers is reused.
+      # Include every Discourse post number, because Discourse numbered deleted posts and small actions too.
       last_post_number: [thread.last_post_number, *posts.pluck(:post_number)].max,
       likes_count: shown.sum(&:likes_count),
       last_posted_at: last.created_at,
@@ -149,7 +149,6 @@ class Forum::DiscourseImport::ImportTopic
     )
   end
 
-  # The opening post can't be the answer, as with Forum::Thread::MarkResolution.
   def resolution(imported)
     return if answer.nil?
 
@@ -159,7 +158,7 @@ class Forum::DiscourseImport::ImportTopic
 
   def convert(raw, post_polls = []) = Forum::DiscourseImport::ConvertMarkdown.(raw, uploads, polls: post_polls, users:)
 
-  # Discourse records when a topic was closed only as a small action post.
+  # Read when the topic was closed from its small action posts, because Discourse records it nowhere else.
   def locked_at
     return unless topic[:closed] || topic[:archived]
 

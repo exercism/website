@@ -3,7 +3,7 @@ class Forum::Thread::RetrievePostNumbersToCheck
 
   initialize_with :thread
 
-  # Must match the posts Forum::SerializePost marks for moderators, so the count matches the amber bands.
+  # Keep this the same as the posts Forum::SerializePost marks for moderators, so the count matches the amber bands.
   def call
     flagged.or(by_author_in_purgatory).or(reported).pluck(:number)
   end
@@ -16,7 +16,7 @@ class Forum::Thread::RetrievePostNumbersToCheck
 
   def flagged = posts.where(moderation_status: :flagged)
 
-  # Joining users would make Postgres hash the whole users table.
+  # Use a subquery, because joining users makes Postgres hash the whole users table.
   def by_author_in_purgatory = posts.where(user_id: User.in_purgatory.select(:id))
 
   def reported

@@ -9,10 +9,10 @@ class Forum::Post < ApplicationRecord
 
   AWAITING_CHECK_STATUSES = %i[unclassified unchecked_presume_unsafe].freeze
 
-  # Postgres maintains search_vector, and it is as large as the post, so no query should load it.
+  # Keep search_vector out of every query, because Postgres updates it itself and it is as large as the post.
   self.ignored_columns += %w[search_vector]
 
-  # No counter cache: posts_count counts only the posts everyone sees (Forum::Thread::UpdateCounts).
+  # Leave out counter_cache, because posts_count counts only the posts everyone sees, and Forum::Thread::UpdateCounts sets it.
   belongs_to :thread, class_name: "Forum::Thread"
   belongs_to :user
   belongs_to :reply_to_post, class_name: "Forum::Post", optional: true
@@ -64,10 +64,10 @@ class Forum::Post < ApplicationRecord
   before_save :render_content_html, if: :content_markdown_changed?
   uploaded_images_in :content_markdown
 
-  # update_column leaves updated_at alone, so the post doesn't look edited.
+  # Use update_column, so updated_at stays the same and the post doesn't look edited.
   def render_content_html! = update_column(:content_html, Markdown::ParseForForum.(content_markdown))
 
-  # An image edited out of a post still shows in its edit history.
+  # Include the revisions, because an image edited out of a post still shows in its edit history.
   def uploaded_images_markdown = [content_markdown, *revisions.pluck(:content_markdown)].join("\n")
 
   def deleted? = deleted_at.present?
@@ -88,7 +88,7 @@ class Forum::Post < ApplicationRecord
 
   def settle_moderation_items! = Moderation::CloseItemsAboutDeletedContent.([self])
 
-  # Must match Forum::Post.listed_for_sql.
+  # Keep this rule the same as the SQL in Forum::Post.listed_for_sql.
   def listed_for?(viewer)
     return true if number == 1 || author?(viewer)
     return false if moderation_author_disabled?
@@ -117,7 +117,7 @@ class Forum::Post < ApplicationRecord
   def self.moderation_author_status_changed!(user, from:) = Forum::Post::HandleAuthorModerationStatusChange.(user, from:)
 
   private
-  # Forum::Post::Create renders the HTML before it locks the thread, so keep HTML set with the markdown.
+  # Keep HTML that was set with the markdown, because Forum::Post::Create renders it before it locks the thread.
   def render_content_html
     return if content_html_changed?
 

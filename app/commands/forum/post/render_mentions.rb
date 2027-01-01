@@ -47,7 +47,7 @@ class Forum::Post::RenderMentions
   memoize
   def fragment = Loofah.fragment(html)
 
-  # The lookbehind skips email addresses (bob@example.com) and handles glued to other text.
+  # Skip an @ in an email address (bob@example.com) or straight after other text, such as a@bob.
   MENTION = /(?<![\w@.-])@([a-zA-Z0-9-]+)(?![a-zA-Z0-9-])/
   SKIPPED_ELEMENTS = %w[a code pre].freeze
   private_constant :MENTION, :SKIPPED_ELEMENTS

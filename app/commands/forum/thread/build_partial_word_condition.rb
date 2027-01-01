@@ -3,7 +3,7 @@ class Forum::Thread::BuildPartialWordCondition
 
   initialize_with :terms, :table
 
-  # Postgres uses each GIN index only if the expression here matches it exactly.
+  # Keep these expressions the same as the GIN indexes, because Postgres uses an index only when they match exactly.
   VECTORS = {
     "forum_threads" => "to_tsvector('#{Forum::SEARCH_PARTIAL_CONFIG}', forum_threads.title)",
     "forum_posts" => "to_tsvector('#{Forum::SEARCH_PARTIAL_CONFIG}', forum_posts.content_markdown)"
@@ -22,13 +22,13 @@ class Forum::Thread::BuildPartialWordCondition
   end
 
   private
-  # Filler words on their own make an empty query, which matches nothing.
+  # Match every row when the other words are all filler words, because their query is empty and matches nothing.
   def other_words_condition
     query = Forum.search_query_sql(other_words)
     "(numnode(#{query}) = 0 OR #{table}.search_vector @@ #{query})"
   end
 
-  # Inside quotes in a tsquery, only ' and \ are special.
+  # Double ' and \, because they are the only special characters inside quotes in a tsquery.
   def prefix_query
     escaped = last_word.gsub(/['\\]/) { |char| char * 2 }
     ApplicationRecord.sanitize_sql_array(["to_tsquery('#{Forum::SEARCH_PARTIAL_CONFIG}', ?)", "'#{escaped}':*"])
@@ -36,10 +36,10 @@ class Forum::Thread::BuildPartialWordCondition
 
   def quoted? = other_words.count('"').odd?
 
-  # Postgres also reads "- word", with a space, as leaving the word out.
+  # Match "- word" with a space too, because Postgres also reads it as leaving the word out.
   def left_out? = other_words.match?(/-[^[:alnum:]]*\z/)
 
-  # In "loop or functio", a row needs only one of the two words.
+  # Spot a trailing "or", as in "loop or functio", where a row needs only one of the two words.
   def either_word? = other_words.match?(/(?:\A|\s)or\z/i)
 
   memoize

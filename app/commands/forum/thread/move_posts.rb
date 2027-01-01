@@ -13,7 +13,7 @@ class Forum::Thread::MovePosts
       drop_reply_links!
       clear_answer!
     end
-    # These run after the transaction, so the threads are locked only while the posts move.
+    # Update the counts and visibility after the transaction, so the threads stay locked only while the posts move.
     update_counts!
     update_visibility!
     delete_emptied_from_thread!
@@ -21,7 +21,7 @@ class Forum::Thread::MovePosts
   end
 
   private
-  # Locking in id order stops two moves between the same threads deadlocking.
+  # Lock the threads in id order, so two moves between the same threads can't deadlock.
   def lock_threads! = [from_thread, to_thread].select(&:persisted?).sort_by(&:id).each(&:lock!)
 
   def check_threads!
@@ -68,8 +68,8 @@ class Forum::Thread::MovePosts
 
   def update_counts! = [from_thread, to_thread].each { |changed| Forum::Thread::UpdateCounts.(changed) }
 
-  # Every moved post is shown to others, so a new thread, or a moved reply by
-  # someone other than the author, lists the thread.
+  # Pass visibility: true when the moved posts list the destination.
+  # Every moved post is shown to others, so a new thread, or a moved reply by someone other than its author, lists it.
   def update_visibility!
     Forum::Thread::UpdateVisibility.(from_thread)
     return Forum::Thread::UpdateVisibility.(to_thread, visibility: true) if listed_by_moved_posts?

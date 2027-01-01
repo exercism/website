@@ -3,7 +3,6 @@ class Conversation::CountUnreadConversations
 
   initialize_with :user
 
-  # Every signed-in page runs this, so each conversation stops at its first unread message.
   def call
     Conversation::Participant.
       where(user_id: user.id, muted: false).

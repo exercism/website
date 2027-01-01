@@ -4,7 +4,7 @@ class Conversation::DiscourseImport::ImportConversation
   initialize_with :user_ids, :posts, :users, :uploads
 
   def call
-    # A savepoint, so a failed conversation leaves nothing behind and the run carries on.
+    # Use a savepoint, so a failed conversation leaves nothing behind and the run carries on.
     Conversation.transaction(requires_new: true) do
       created = conversation.previously_new_record?
       add_participants!

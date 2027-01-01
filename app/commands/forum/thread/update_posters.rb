@@ -14,7 +14,7 @@ class Forum::Thread::UpdatePosters
   end
 
   private
-  # Every reader sees the same column, so it must not reveal a reply waiting for Jev.
+  # Use only the posts everyone sees, because every reader sees the same column and it mustn't reveal a reply waiting for Jev.
   memoize
   def posts_shown_to_others = thread.posts.shown_to_others
 

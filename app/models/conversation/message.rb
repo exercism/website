@@ -13,7 +13,7 @@ class Conversation::Message < ApplicationRecord
 
   def edited? = edited_at.present?
 
-  # update_column leaves updated_at alone, so the message doesn't look edited.
+  # Use update_column, so updated_at stays the same and the message doesn't look edited.
   def render_content_html! = update_column(:content_html, Markdown::ParseForConversations.(content_markdown))
 
   private

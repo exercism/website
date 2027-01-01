@@ -14,7 +14,7 @@ class Conversation::DiscourseImport::ImportUpload
   rescue ActiveRecord::RecordInvalid => e
     raise left_out("files refused by the checks (#{e.record.errors.full_messages.to_sentence})")
   ensure
-    # Active Storage reads the file when the transaction commits, so it stays open until then.
+    # Keep the file open until the transaction commits, because Active Storage reads it then.
     if io
       ActiveRecord::Base.current_transaction.after_commit { io.close }
       ActiveRecord::Base.current_transaction.after_rollback { io.close }

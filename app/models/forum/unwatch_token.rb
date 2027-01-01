@@ -28,7 +28,7 @@ class Forum::UnwatchToken
     new(
       user:, thread:,
       category: data["category_key"] && Forum::Category.find_by(key: data["category_key"]),
-      # Tokens in older emails have no filter.
+      # Treat a missing filter as none, because tokens in older emails have no filter.
       filter: data["filter"].to_h.symbolize_keys
     )
   end

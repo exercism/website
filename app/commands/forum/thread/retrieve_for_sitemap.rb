@@ -1,7 +1,7 @@
 class Forum::Thread::RetrieveForSitemap
   include Mandate
 
-  # A sitemap can hold 50,000 URLs, and a long thread has several pages.
+  # Keep each sitemap well under the 50,000 URL limit, because a long thread has several pages.
   PER_SITEMAP = 10_000
 
   initialize_with :page

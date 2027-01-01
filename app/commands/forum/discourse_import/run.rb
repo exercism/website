@@ -17,7 +17,7 @@ class Forum::DiscourseImport::Run
 
       import_batch(ids)
       last_id = ids.last
-      # New threads must not take the ids of imported topics.
+      # Move the id sequence past the imported topics, so new threads never take their ids.
       Forum::Thread.connection.reset_pk_sequence!(Forum::Thread.table_name)
       log "Topics up to #{last_id}: #{summary}"
     end
@@ -27,7 +27,7 @@ class Forum::DiscourseImport::Run
     topic_users = Forum::DiscourseImport::ImportTopicUsers.(source, users, output:)
     category_users = Forum::DiscourseImport::ImportCategoryUsers.(source, users, categories, output:)
     drafts = Forum::DiscourseImport::ImportDrafts.(source, users, uploads, categories, output:)
-    # After the watches and mutes, so that a muted thread brings no notifications.
+    # Import the notifications after the watches and mutes, so a muted thread brings no notifications.
     notifications = Forum::DiscourseImport::ImportNotifications.(source, users, output:)
     stats.merge(reputation, topic_users, category_users, drafts, notifications, tag_users: Forum::DiscourseImport::CountTagUsers.(source),
       uploads_imported: uploads.imported_count, uploads_left_out: uploads.left_out,
@@ -59,7 +59,7 @@ class Forum::DiscourseImport::Run
       "#{made_public.sort.join(', ').presence || 'none'}."
   end
 
-  # Notifications are read last, so check for them before anything is imported.
+  # Check for the notifications before importing anything, because they are imported last.
   def check_notifications!
     return if source.notifications?
 
@@ -74,7 +74,7 @@ class Forum::DiscourseImport::Run
     !!Forum::Category.find_by(key:)&.visible_to?(nil)
   end
 
-  # Reads the scores now, so a mistake in the file stops the import before it starts.
+  # Read the scores now, so a mistake in the file stops the import before it starts.
   def read_reputation_scores! = reputation_scores
 
   def import_batch(ids)
@@ -119,9 +119,9 @@ class Forum::DiscourseImport::Run
     kept_topic_ids << topic[:id]
     count(:imported)
   rescue StandardError => e
-    # The rollback removed the uploads this topic copied, so forget their URLs.
+    # Forget the URLs of the uploads this topic copied, because the rollback removed them.
     uploads.forget!
-    # A thread imported before stays until a run imports its topic.
+    # Keep a thread imported by an earlier run until a run imports its topic.
     kept_topic_ids << topic[:id]
     count(:failed)
     failures << { topic_id: topic[:id], error: "#{e.class}: #{e.message}" }

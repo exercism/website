@@ -10,8 +10,8 @@ class Forum::Post::Create
   end
 
   private
-  # Rendering is slow, so it happens before the lock. The lock reloads the thread,
-  # so a thread locked or deleted a moment ago refuses the reply.
+  # Render the HTML before taking the lock, because rendering is slow.
+  # The lock reloads the thread, so a thread that was locked or deleted a moment ago refuses the reply.
   def create_post!
     content_html = Markdown::ParseForForum.(content_markdown)
 
@@ -23,7 +23,7 @@ class Forum::Post::Create
       number = thread.last_post_number + 1
       post = thread.posts.create!(user:, content_markdown:, content_html:, reply_to_post:, number:)
 
-      # A new post can change who helped, so the thread is scored for reputation again.
+      # Set reputation_awarded back to false, because a new post can change who helped.
       thread.update_columns(
         reputation_awarded: false,
         last_post_number: number,

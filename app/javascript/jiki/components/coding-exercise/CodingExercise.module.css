@@ -1,0 +1,1527 @@
+.exerciseContainer {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: min(342px, 50vh) 1fr;
+    flex: 1;
+    /* Constrain to the flex allocation (100vh) so a large editor row + the
+       bottom panel's 300px min-height can't grow this past the viewport and
+       scroll the page. Pairs with overflow: hidden to clip the grid. */
+    min-height: 0;
+    background: var(--color-gray-50);
+    overflow: hidden;
+    position: relative;
+    gap: 8px;
+}
+
+/* The exercise's LHS/RHS split does NOT mirror with text direction: RTL reviewers
+   asked for the editor to stay physically left and the RHS (instructions, chat,
+   ...) physically right, matching LTR. Pinning `direction: ltr` on the grid
+   container keeps the columns, the absolutely positioned dividers and the resize
+   JS (which writes physical `left`) all on physical left/right, while every child
+   re-asserts the reader's direction below so its prose still reads RTL.
+
+   The re-assertion targets `> *` rather than the individual pane classes because
+   the middle slot swaps between panes from different stylesheets (TestResultsView
+   vs Syntax/UnhandledErrorView), which a class list here could not reach. The two
+   dividers are matched too, but harmlessly: they have no content, and their
+   position comes from physical insets that ignore `direction` entirely. */
+:global([dir="rtl"]) .exerciseContainer {
+    direction: ltr;
+}
+
+:global([dir="rtl"]) .exerciseContainer > * {
+    direction: rtl;
+}
+
+/* The dividers are positioned with PHYSICAL insets (matched by the resize JS,
+   which writes `style.left`). Logical insets would resolve against whatever
+   direction ends up on the element, and Lightning CSS (via Turbopack) lowers
+   them to a `:is(:lang(ar), ...)` list that tracks `lang` rather than the pinned
+   `direction` — neither is what this always-physical split wants. Hence the
+   scoped disable: do not "modernise" these back to logical properties. */
+/* stylelint-disable property-disallowed-list */
+.verticalDivider {
+    position: absolute;
+    left: 50%;
+    top: 0;
+    bottom: 0;
+    width: 8px;
+    background: var(--color-gray-50);
+    cursor: col-resize;
+    z-index: var(--z-index-resizer);
+    transform: translateX(-50%);
+    transition: background 0.2s;
+}
+/* stylelint-enable property-disallowed-list */
+
+.verticalDivider:hover {
+    background: var(--color-gray-200);
+}
+
+/* stylelint-disable property-disallowed-list */
+.verticalDivider::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 2px;
+    height: 40px;
+    background: var(--color-gray-300);
+    border-radius: 1px;
+}
+/* stylelint-enable property-disallowed-list */
+
+/* .verticalDivider::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    right: -2px;
+    bottom: 0;
+    width: 1px;
+    background: var(--color-gray-200);
+} */
+
+/* Code Editor */
+.codeEditor {
+    grid-row: 1;
+    grid-column: 1;
+    background: var(--color-background-primary);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    z-index: var(--z-index-dropdown);
+    border-radius: 8px;
+    border: 1px solid var(--color-gray-200);
+    margin: 8px 4px 4px 8px;
+}
+
+/* stylelint-disable property-disallowed-list */
+.horizontalDivider {
+    position: absolute;
+    left: 0;
+    width: var(--lhs-width, 50%);
+    top: min(342px, 50vh);
+    height: 8px;
+    background: var(--color-gray-50);
+    cursor: row-resize;
+    z-index: var(--z-index-resizer);
+    transition: background 0.2s;
+}
+/* stylelint-enable property-disallowed-list */
+
+.horizontalDivider:hover {
+    background: var(--color-gray-200);
+}
+
+/* stylelint-disable property-disallowed-list */
+.horizontalDivider::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 40px;
+    height: 2px;
+    background: var(--color-gray-300);
+    border-radius: 1px;
+}
+/* stylelint-enable property-disallowed-list */
+
+.runButtonBlock {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    z-index: var(--z-index-fixed);
+}
+
+.pillBtnReset,
+.pillBtnRun {
+    padding: 8px 16px;
+    border-radius: 9px;
+    border: none;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    white-space: nowrap;
+    transition: all 0.15s ease;
+}
+
+.pillBtnRun {
+    background: linear-gradient(180deg, var(--color-blue-500) 0%, var(--color-blue-600) 100%);
+    color: white;
+
+    & svg {
+        flex-shrink: 0;
+    }
+
+    &:hover:not(:disabled) {
+        background: linear-gradient(180deg, var(--color-blue-400) 0%, var(--color-blue-500) 100%);
+    }
+
+    &:disabled {
+        opacity: 0.7;
+        cursor: default;
+    }
+}
+
+.pillBtnReset {
+    background: var(--color-gray-50);
+    border: 1px solid var(--color-gray-200);
+    box-shadow: 0 0 2px 2px var(--color-gray-50);
+    color: var(--color-gray-500);
+    padding: 9px;
+    flex-shrink: 0;
+    margin-inline-start: 10px;
+
+    &:hover {
+        background: var(--color-gray-100);
+        color: var(--color-gray-700);
+    }
+}
+
+.pillDivider {
+    width: 1px;
+    height: 24px;
+    background: var(--color-gray-200);
+}
+
+/* Test Results Area */
+.testResultsArea {
+    grid-row: 2;
+    grid-column: 1;
+    background: var(--color-background-primary);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    border-radius: 8px 8px 0 8px;
+    border: 1px solid var(--color-gray-200);
+    min-height: 300px;
+    margin: 4px 4px 8px 8px;
+}
+
+/*  Dot Indicators */
+.DotsSection {
+    background: var(--color-background-primary);
+    padding: 12px 15px 0 15px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 10px;
+}
+
+.StatusLine {
+    width: calc(100% + 30px);
+    margin-inline-start: -15px;
+    margin-inline-end: -15px;
+    height: 3px;
+    background: var(--color-green-500);
+    transition: background 0.2s ease;
+}
+
+.StatusLine.fail {
+    background: var(--color-red-500);
+}
+
+.StatusLine.lint_warning {
+    background: var(--color-orange-500);
+}
+
+.StatusLine.incomplete {
+    background: var(--color-gray-200);
+}
+
+@keyframes flash {
+    0%,
+    100% {
+        opacity: 1;
+    }
+    50% {
+        opacity: 0.3;
+    }
+}
+
+.StatusLine.flash {
+    animation: flash 0.4s ease-in-out;
+}
+
+.Dots {
+    display: flex;
+    gap: 8px;
+    justify-content: center;
+    align-items: center;
+    padding: 0;
+    margin: 0;
+    height: 24px;
+}
+
+.Dot {
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: var(--color-gray-200);
+    cursor: pointer;
+    transition: all 0.2s ease;
+    border: none;
+}
+
+.Dot:hover {
+    width: 24px;
+    height: 24px;
+    margin-inline-start: -2px;
+    margin-inline-end: -2px;
+}
+
+.Dot.active:hover {
+    width: 20px;
+    height: 20px;
+    margin-inline-start: 0;
+    margin-inline-end: 0;
+}
+
+.Dot.pass {
+    background: var(--color-green-500);
+}
+
+.Dot.fail {
+    background: var(--color-red-500);
+}
+
+.Dot.lint_warning {
+    background: var(--color-orange-500);
+}
+
+.Dot.active {
+    transform: scale(1.2);
+    box-shadow: 0 0 0 3px var(--color-gray-300);
+    position: relative;
+}
+
+.Dot.active::after {
+    content: "";
+    position: absolute;
+    bottom: -12px;
+    inset-inline-start: 50%;
+    transform: translateX(-50%);
+    width: 0;
+    height: 0;
+    border-inline-start: 5px solid transparent;
+    border-inline-end: 5px solid transparent;
+    border-top: 6px solid var(--color-gray-200);
+}
+
+.Dot.pass.active {
+    box-shadow: 0 0 0 3px var(--color-green-300);
+}
+
+.Dot.pass.active::after {
+    border-top-color: var(--color-green-500);
+}
+
+.Dot.fail.active {
+    box-shadow: 0 0 0 3px var(--color-red-200);
+}
+
+.Dot.fail.active::after {
+    border-top-color: var(--color-red-500);
+}
+
+.Dot.lint_warning.active {
+    box-shadow: 0 0 0 3px var(--color-orange-300);
+}
+
+.Dot.lint_warning.active::after {
+    border-top-color: var(--color-orange-500);
+}
+
+/* Bonus scenario dots: purple when not-yet-run, emerald/pink for right/wrong,
+   with a white (or darker-purple) star centred in the dot. */
+.Dot.bonus {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--color-purple-200);
+    color: var(--color-purple-400);
+    border: 1.5px solid var(--color-purple-400);
+    box-sizing: border-box;
+}
+
+.Dot.bonus.pass {
+    background: var(--color-green-600);
+    color: #fff;
+    border: none;
+}
+
+.Dot.bonus.fail {
+    background: var(--color-pink-600);
+    color: #fff;
+    border: none;
+}
+
+.DotStar {
+    width: 14px;
+    height: 14px;
+    pointer-events: none;
+}
+
+.Dot.bonus.active {
+    box-shadow: 0 0 0 2px var(--color-purple-100);
+}
+
+.Dot.bonus.active::after {
+    border-top-color: var(--color-purple-200);
+}
+
+.Dot.bonus.pass.active {
+    box-shadow: 0 0 0 3px var(--color-green-300);
+}
+
+.Dot.bonus.pass.active::after {
+    border-top-color: var(--color-green-600);
+}
+
+.Dot.bonus.fail.active {
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-pink-600) 35%, white);
+}
+
+.Dot.bonus.fail.active::after {
+    border-top-color: var(--color-pink-600);
+}
+
+.Counter {
+    text-align: center;
+    font-size: 13px;
+    color: var(--color-gray-500);
+    margin-bottom: 10px;
+}
+
+.actionButtons {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+}
+
+.resetButton {
+    padding: 8px 16px;
+    background: var(--color-gray-200);
+    border: 1px solid var(--color-gray-300);
+    border-radius: 6px;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--color-gray-400);
+    cursor: pointer;
+    transition: all 0.2s;
+    white-space: nowrap;
+}
+
+.resetButton:hover {
+    background: var(--color-gray-400);
+    color: var(--color-gray-900);
+    border-color: var(--color-gray-600);
+}
+
+.scenarioButton {
+    width: 24px;
+    height: 24px;
+    border: none;
+    background: var(--color-gray-200);
+    cursor: pointer;
+    transition: all 0.2s ease;
+    border-radius: 50%;
+    flex-shrink: 0;
+}
+
+.scenarioButton:hover {
+    opacity: 0.8;
+}
+
+.scenarioButton.pass {
+    background: var(--color-green-500);
+}
+
+.scenarioButton.fail {
+    background: var(--color-red-500);
+}
+
+.scenarioButton.lint_warning {
+    background: var(--color-orange-500);
+}
+
+.scenarioButton.inactive {
+    background: var(--color-gray-200);
+    cursor: not-allowed;
+    opacity: 0.5;
+    pointer-events: none;
+}
+
+.scenarioButton.active {
+    transform: scale(1.5);
+    box-shadow: 0 0 0 3px var(--color-gray-300);
+}
+
+.scenarioButton.pass.active {
+    box-shadow: 0 0 0 3px var(--color-green-300);
+}
+
+.scenarioButton.fail.active {
+    box-shadow: 0 0 0 3px var(--color-red-200);
+}
+
+.scenarioButton.lint_warning.active {
+    box-shadow: 0 0 0 3px var(--color-orange-300);
+}
+
+.keyboardShortcut {
+    font-family: "Source Code Pro", monospace;
+    background: var(--color-gray-200);
+    margin-inline-start: 8px;
+    padding: 5px;
+    border-radius: 8px;
+    font-size: 12px;
+
+    /* Not a <kbd> element, so it misses the global bidi isolation in
+       app/styles/base.css; keep LTR shortcut tokens intact in RTL prose. */
+    unicode-bidi: plaintext;
+}
+
+/* Visual Player */
+.visualPlayer {
+    flex: 1;
+    background: var(--color-background-primary);
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: 1fr auto;
+    overflow: hidden;
+}
+
+.playerCanvas {
+    grid-column: 1 / 3;
+    grid-row: 1 / 3;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    overflow: hidden;
+    padding: 0;
+}
+
+.playerContentRow {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    gap: 0;
+}
+
+.contentBelowTabs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0;
+    align-items: stretch;
+    flex: 1;
+    overflow: hidden;
+}
+
+.leftColumnContent {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    padding: 0;
+    position: relative;
+    min-width: 310px;
+    height: 100%;
+    overflow-y: auto;
+    overscroll-behavior: none;
+    min-height: 120px;
+}
+
+.testDescription {
+    position: relative;
+    padding: 16px 16px 4px 16px;
+    background: transparent;
+    border: none;
+    border-radius: 8px;
+    flex: 1;
+    overflow-y: scroll;
+}
+
+.testStatusIcon {
+    width: 24px;
+    height: 24px;
+    flex-shrink: 0;
+}
+
+.testDescription.statePassed .testStatusIcon {
+    color: var(--color-green-600);
+    opacity: 0.5;
+}
+
+.testDescription.stateFailed .testStatusIcon {
+    color: var(--color-red-600);
+    opacity: 0.5;
+}
+
+.testDescription.stateLintWarning .testStatusIcon {
+    color: var(--color-orange-600);
+    opacity: 0.5;
+}
+
+.testDescription::-webkit-scrollbar {
+    width: 8px;
+}
+
+.testDescription::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+.testDescription::-webkit-scrollbar-thumb {
+    background: var(--color-gray-300);
+    border-radius: 4px;
+}
+
+.testDescription::-webkit-scrollbar-thumb:hover {
+    background: var(--color-gray-400);
+}
+
+.testDescription p {
+    font-size: 15px;
+    color: var(--color-gray-700);
+    margin: 0 0 12px 0;
+    font-weight: 400;
+    line-height: 1.6;
+}
+
+.instructionLabel {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    font-size: 17px;
+    font-weight: 600;
+    margin-bottom: 6px;
+    color: var(--color-gray-700);
+}
+
+.instructionLabel > span:first-child {
+    margin-inline-end: 20px;
+}
+
+.instructionLabel .testStatusIcon {
+    margin-inline-start: auto;
+}
+
+/* Active State (Blue) */
+.testDescription {
+    border-color: var(--color-blue-500);
+}
+
+.testDescription .instructionLabel {
+    color: var(--color-gray-700);
+}
+
+/* Passed State (Green) */
+.testDescription.statePassed {
+    border-color: var(--color-green-500);
+    background: var(--color-green-30);
+}
+
+.testDescription.statePassed .instructionLabel {
+    color: var(--color-gray-700);
+}
+
+/* Failed State (Red) */
+.testDescription.stateFailed {
+    border-color: var(--color-red-500);
+    background: var(--color-red-30);
+}
+
+.testDescription.stateFailed .instructionLabel {
+    color: var(--color-gray-700);
+}
+
+.testDescription.stateFailed .testFeedback {
+    color: var(--color-red-500);
+}
+
+/* Incomplete State (Gray) */
+.testDescription.stateIncomplete {
+    border-color: var(--color-gray-200);
+}
+
+.testDescription.stateIncomplete .instructionLabel {
+    color: var(--color-gray-400);
+}
+
+.testDescription.stateIncomplete .testFeedback {
+    display: none;
+}
+
+.testDescription.stateIncomplete p {
+    color: var(--color-gray-500);
+}
+
+/* Pending State (Gray) */
+.testDescription.statePending {
+    border-color: var(--color-gray-200);
+}
+
+.testDescription.statePending .instructionLabel {
+    color: var(--color-gray-700);
+}
+
+.testDescription.statePending .testFeedback {
+    background: var(--color-gray-50);
+}
+
+.testDescription.statePending .testFeedback .badge {
+    background: var(--color-gray-400);
+}
+
+.testDescription.statePending .testFeedback .message {
+    color: var(--color-gray-600);
+}
+
+.testFeedback {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    background: var(--color-green-50);
+    border-radius: 5px;
+    margin: 0;
+    padding: 12px;
+}
+
+.testFeedback .badge {
+    background: var(--color-green-500);
+    color: white;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 4px 8px;
+    border-radius: 4px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    display: inline-flex;
+    align-self: flex-start;
+}
+
+.testFeedback .message {
+    font-size: 15px;
+    color: var(--color-green-700);
+    font-weight: 400;
+    line-height: 1.4;
+}
+
+.testFeedback .message code {
+    white-space: nowrap;
+}
+
+.testFeedback .message strong {
+    font-weight: 600;
+}
+
+.testDescription.stateFailed .testFeedback {
+    background: var(--color-red-50);
+}
+
+.testDescription.stateFailed .testFeedback .badge {
+    background: var(--color-red-500);
+}
+
+.testDescription.stateFailed .testFeedback .message {
+    color: var(--color-red-800);
+}
+
+.testDescription.stateLintWarning {
+    background: var(--color-orange-30);
+}
+
+.testDescription.stateLintWarning .testFeedback {
+    background: var(--color-orange-50);
+}
+
+.testDescription.stateLintWarning .testFeedback .badge {
+    background: var(--color-orange-500);
+}
+
+.testDescription.stateLintWarning .testFeedback .message {
+    color: var(--color-orange-800);
+}
+
+.testDescription.stateLintWarning .instructionLabel {
+    color: var(--color-gray-700);
+}
+
+.testFeedbackIcon {
+    width: 32px;
+    height: 32px;
+    background: var(--color-green-500);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--color-background-primary);
+    font-size: 16px;
+    font-weight: 600;
+    flex-shrink: 0;
+}
+
+.testDescription.stateFailed .testFeedbackIcon {
+    background: var(--color-red-500);
+}
+
+.rightVideoContainer {
+    background: var(--color-purple-50);
+    display: flex;
+    align-items: center;
+    justify-content: safe center;
+    padding: 8px;
+    border-inline-start: 1px solid var(--color-gray-200);
+    position: relative;
+    overflow: hidden;
+    container-type: inline-size;
+}
+
+/* Stabilize Safari compositor during panel resize, but only when no spotlight
+   is active — these properties create a stacking context that would trap
+   the inner .spotlight box below the body::after backdrop. Dropping them
+   while spotlight is active lets the inner box's own z-index escape so only
+   it (not the surrounding container) lights up. */
+.rightVideoContainer:not(:has(:global(.spotlight))) {
+    contain: layout paint;
+    transform: translateZ(0);
+}
+
+/* Playback Controls */
+.disabledTooltip {
+    background: var(--color-gray-800);
+    color: white;
+    font-size: 14px;
+    font-weight: 500;
+    padding: 10px 14px;
+    border-radius: 8px;
+    white-space: nowrap;
+    z-index: 99999;
+    position: relative;
+}
+
+.controlBar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 16px;
+    background: var(--color-background-primary);
+    border-top: 1px solid var(--color-gray-200);
+}
+
+.scrubberControlsWrapper {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex: 1;
+}
+
+.playBtn {
+    width: 24px;
+    height: 24px;
+    background: var(--color-blue-500);
+    border: 2px solid transparent;
+    border-radius: 6px;
+    color: var(--color-background-primary);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    transition: all 0.2s;
+    padding: 4px;
+}
+
+.playBtn svg {
+    width: 100%;
+    height: 100%;
+}
+
+.playBtn:hover {
+    background: var(--color-blue-600);
+    box-shadow: 0 0 0 3px var(--color-blue-500-30);
+}
+
+.playBtn:disabled {
+    opacity: 0.6;
+    cursor: default;
+}
+
+.scrubber {
+    flex: 1;
+    height: 8px;
+    margin-inline-end: 8px;
+    margin-inline-start: 8px;
+    background: var(--color-gray-200);
+    border-radius: 4px;
+    position: relative;
+    cursor: pointer;
+    overflow: visible;
+    outline: none;
+}
+
+.scrubberProgress {
+    height: 100%;
+    background: linear-gradient(90deg, var(--color-blue-500) 0%, var(--color-blue-600) 100%);
+    border-radius: 4px;
+    position: relative;
+    overflow: visible;
+}
+
+.scrubberProgress::after {
+    content: "";
+    position: absolute;
+    /* Ride the fill's leading (growing) edge, centered on it. The fill grows from
+       the inline start, so its tip is the physical right edge under LTR and the
+       physical left edge under RTL. RTL is handled by the [dir="rtl"] overrides
+       below rather than logical props / :dir(), which Lightning CSS (via
+       Turbopack) lowers to a :lang() list (tracking `lang`, not the `dir` the
+       scrubber JS reads). */
+    right: 0; /* stylelint-disable-line property-disallowed-list */
+    top: 50%;
+    transform: translate(50%, -50%);
+    width: 20px;
+    height: 20px;
+    background: var(--color-blue-500);
+    border: 3px solid var(--color-background-primary);
+    border-radius: 50%;
+    box-shadow: 0 2px 6px var(--color-blue-500-40);
+    cursor: pointer;
+    transition:
+        transform 0.15s ease,
+        box-shadow 0.15s ease;
+}
+
+/* stylelint-disable property-disallowed-list */
+:global([dir="rtl"]) .scrubberProgress::after {
+    right: auto;
+    left: 0;
+    transform: translate(-50%, -50%);
+}
+/* stylelint-enable property-disallowed-list */
+
+.scrubber:hover .scrubberProgress::after {
+    transform: translate(50%, -50%) scale(1.15);
+    box-shadow: 0 3px 10px var(--color-blue-500-40);
+}
+
+:global([dir="rtl"]) .scrubber:hover .scrubberProgress::after {
+    transform: translate(-50%, -50%) scale(1.15);
+}
+
+.scrubber.disabled {
+    opacity: 0.6;
+    cursor: default;
+}
+
+.navBtn {
+    width: 24px;
+    height: 24px;
+    background: var(--color-background-primary);
+    border: 2px solid var(--color-blue-500);
+    border-radius: 6px;
+    color: var(--color-blue-500);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+    line-height: 1;
+    padding: 0;
+    padding-bottom: 2px;
+    transition: all 0.2s;
+}
+
+.navBtn:hover {
+    background: var(--color-blue-500);
+    color: var(--color-background-primary);
+}
+
+.navBtn:disabled {
+    opacity: 0.6;
+    cursor: default;
+}
+
+.navBtn + .navBtn {
+    margin-inline-start: -4px;
+}
+
+.codeNavBtn {
+    width: 24px;
+    height: 24px;
+    background: var(--color-amber-500);
+    border: 2px solid var(--color-amber-500);
+    border-radius: 6px;
+    color: var(--color-background-primary);
+    cursor: pointer;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+    line-height: 1;
+    padding: 0;
+    padding-bottom: 2px;
+    transition: all 0.2s;
+}
+
+.codeNavBtn.visible {
+    display: flex;
+}
+
+.codeNavBtn:hover {
+    background: var(--color-amber-600);
+    border-color: var(--color-amber-600);
+}
+
+.codeNavBtn:disabled {
+    opacity: 0.6;
+    cursor: default;
+}
+
+.codeNavBtn + .codeNavBtn {
+    margin-inline-start: -4px;
+}
+
+.toggleBtn {
+    width: 42px;
+    height: 24px;
+    background: var(--color-gray-200);
+    border-radius: 12px;
+    border: 2px solid var(--color-gray-300);
+    position: relative;
+    cursor: pointer;
+}
+
+.toggleBtn::after {
+    content: "";
+    position: absolute;
+    width: 16px;
+    height: 16px;
+    background: var(--color-gray-400);
+    border-radius: 50%;
+    top: 50%;
+    inset-inline-start: 2px;
+    transform: translateY(-50%);
+    transition: left 0.2s ease;
+}
+
+.toggleBtn.on {
+    background: linear-gradient(135deg, var(--color-blue-500) 0%, var(--color-blue-600) 100%);
+    border-color: var(--color-blue-500);
+}
+
+.toggleBtn.on::after {
+    inset-inline-start: calc(100% - 18px);
+    background: white;
+}
+
+.toggleBtn:hover {
+    border-color: var(--color-blue-500);
+}
+
+.toggleBtn:hover::after {
+    background: var(--color-blue-500);
+}
+
+.toggleBtn.on:hover {
+    background: linear-gradient(135deg, var(--color-blue-600) 0%, var(--color-blue-700) 100%);
+    border-color: var(--color-blue-600);
+}
+
+.toggleBtn.on:hover::after {
+    background: white;
+}
+
+.toggleBtn:disabled {
+    opacity: 0.6;
+    cursor: default;
+}
+
+/* Right Column */
+.rightColumn {
+    grid-row: 1 / 3;
+    grid-column: 2;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    /* On very short windows the LHS min heights can force the grid tracks
+       taller than the viewport; without this cap the RHS sizes to that
+       phantom height and its bottom becomes unreachable. */
+    max-height: 100vh;
+    background: var(--color-gray-50);
+    position: relative;
+    border-inline-start: 1px solid var(--color-gray-200);
+    margin-inline-start: 4px;
+}
+
+/* The panes keep the reader's direction (so their prose reads RTL), but they sit
+   in a container pinned to LTR, so their own outer edges must be pinned too: the
+   RHS divider border belongs to the physical side facing the split, not the
+   inline-start side. Physical props by necessity — see the divider note above.
+   The LHS panes need no such override: their base margins are already physical. */
+/* stylelint-disable property-disallowed-list */
+:global([dir="rtl"]) .rightColumn {
+    border-right: none;
+    border-left: 1px solid var(--color-gray-200);
+    margin-right: 0;
+    margin-left: 4px;
+}
+/* stylelint-enable property-disallowed-list */
+
+.tabsOuter {
+    position: relative;
+    flex: 1;
+    min-width: 0;
+}
+
+.tabsScroll {
+    overflow-x: auto;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+}
+
+.tabsScroll::-webkit-scrollbar {
+    display: none;
+}
+
+.tabsFade {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.15s ease;
+    color: var(--color-gray-500);
+}
+
+.tabsFade svg {
+    width: 20px;
+    height: 20px;
+    color: var(--color-gray-500);
+}
+
+.tabsFadeStart {
+    inset-inline-start: 0;
+    background: linear-gradient(to right, white 60%, rgba(255, 255, 255, 0));
+    justify-content: flex-start;
+    padding-inline-start: 4px;
+}
+
+.tabsFadeEnd {
+    inset-inline-end: 0;
+    background: linear-gradient(to left, white 60%, rgba(255, 255, 255, 0));
+    justify-content: flex-end;
+    padding-inline-end: 4px;
+}
+
+.tabsOuter.canScrollStart .tabsFadeStart,
+.tabsOuter.canScrollEnd .tabsFadeEnd {
+    opacity: 1;
+}
+
+.instructionsContent {
+    padding: 0;
+
+    h1 {
+        color: var(--color-gray-800);
+        font-size: 30px;
+        font-weight: 700;
+        margin-bottom: 24px;
+        line-height: 1.2;
+    }
+
+    h2 {
+        color: var(--color-gray-800);
+        font-size: 30px;
+        font-weight: 700;
+        margin-bottom: 24px;
+        line-height: 1.2;
+    }
+
+    h3 {
+        color: var(--color-gray-800);
+        font-size: 18px;
+        font-weight: 600;
+        margin-bottom: 10px;
+        margin-top: 34px;
+        line-height: 1.6;
+
+        &:first-of-type {
+            margin-top: 10px;
+        }
+    }
+
+    p {
+        color: var(--color-gray-700);
+        font-size: 16px;
+        line-height: 1.6;
+        margin-bottom: 18px;
+    }
+
+    code {
+        background: var(--color-purple-100);
+        color: var(--color-purple-700);
+        padding: 2px 8px;
+        border-radius: 4px;
+        font-family: "Source Code Pro", monospace;
+        font-size: 14px;
+        font-weight: 500;
+    }
+}
+
+.instructionsSubhead {
+    color: var(--color-gray-400);
+    font-size: 14px;
+    margin-top: 15px;
+    margin-bottom: 5px;
+    font-weight: 400;
+    line-height: 1.6;
+}
+
+.instructionsHeader {
+    display: block;
+}
+
+.instructionsHeader.hidden {
+    display: none;
+}
+
+/* Tasks Tab */
+.tasksList {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    counter-reset: task-counter;
+}
+
+.taskItem {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px;
+    margin-bottom: 8px;
+    background: var(--color-background-primary);
+    border-radius: 8px;
+    border: 2px solid var(--color-gray-200);
+    counter-increment: task-counter;
+    position: relative;
+}
+
+.taskItem::before {
+    content: counter(task-counter);
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: var(--color-gray-200);
+    color: var(--color-gray-500);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    font-weight: 600;
+    flex-shrink: 0;
+}
+
+.taskItem.complete {
+    background: var(--color-green-50);
+    border-color: var(--color-green-500);
+}
+
+.taskItem.complete::before {
+    background: var(--color-green-500);
+    color: white;
+}
+
+.taskCheckbox {
+    width: 20px;
+    height: 20px;
+    border: 2px solid var(--color-gray-300);
+    border-radius: 50%;
+    flex-shrink: 0;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    margin-inline-start: auto;
+    order: 10;
+}
+
+.taskItem.complete .taskCheckbox {
+    display: flex;
+    background: var(--color-green-500);
+    border-color: var(--color-green-500);
+    color: white;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.taskText {
+    color: var(--color-gray-700);
+    font-size: 15px;
+    line-height: 1.6;
+    flex: 1;
+}
+
+.taskItem.complete .taskText {
+    color: var(--color-gray-700);
+}
+
+.testSelectorButtons {
+    display: flex;
+    column-gap: 4px;
+
+    .testButton {
+        flex-shrink: 0;
+    }
+
+    &.bonus {
+        &:before {
+            content: "⋮";
+            vertical-align: middle;
+            text-align: center;
+            font-size: 30px;
+            color: rgba(112, 41, 245, 0.3);
+            line-height: 40px;
+            margin-inline-end: 2px;
+        }
+
+        .testButton {
+            letter-spacing: 2px;
+        }
+    }
+}
+
+.testButton {
+    position: relative;
+    padding: 4px;
+    width: 40px;
+    height: 40px;
+    display: grid;
+    place-content: center;
+    transition: background-color 0.3s ease-out;
+    font-weight: 500;
+    border-width: 2px;
+    border-radius: 3px;
+    background-repeat: no-repeat;
+
+    &.idle {
+        border-color: var(--color-border-primary);
+        background-color: var(--color-background-primary);
+        &.selected {
+            border-color: var(--color-purple-600);
+        }
+        &:after {
+            border-top-width: 6px;
+            border-top-color: var(--color-purple-600);
+        }
+    }
+
+    &.pass {
+        border-color: var(--color-green-200);
+        background-color: var(--color-green-50);
+        color: var(--color-green-500);
+        background-image: url("/static/icons/bootcamp-tick-green.svg");
+        background-size: 12px;
+        background-position: 24px 0px;
+        &.selected {
+            border-color: var(--color-green-500);
+        }
+        &:after {
+            border-top-width: 6px;
+            border-top-color: var(--color-green-500);
+        }
+    }
+
+    &.fail {
+        border-color: var(--color-error-border);
+        background-color: var(--color-error-bg);
+        color: var(--color-red-400);
+        background-image: url("/static/icons/bootcamp-cross-red.svg");
+        background-size: 9px;
+        background-position: 25px 2px;
+        &.selected {
+            border-color: var(--color-red-400);
+        }
+        &:after {
+            border-top-width: 6px;
+            border-top-color: var(--color-red-400);
+        }
+    }
+
+    &.selected {
+        position: relative;
+        font-weight: 600;
+
+        &:after {
+            content: "";
+
+            position: absolute;
+            bottom: -10px;
+            inset-inline-start: 50%;
+            transform: translateX(-50%);
+            z-index: var(--z-index-fixed);
+
+            width: 0;
+            height: 0;
+            border-inline-start: 6px solid transparent;
+            border-inline-end: 6px solid transparent;
+        }
+    }
+}
+
+.editorWrapper {
+    width: 100%;
+    overflow: hidden;
+    height: 100%;
+    flex-grow: 0;
+    border-radius: 5px;
+}
+
+.editor {
+    width: 100%;
+    height: 100%;
+    background: var(--color-background-primary);
+    overflow-y: auto;
+    display: flex;
+    flex-grow: 1;
+    transition: background-color 0.3s ease;
+}
+
+.declarationArrow {
+    position: absolute;
+}
+
+.customTooltip {
+    font-size: 14px;
+    padding: 4px;
+    color: var(--color-text-primary);
+    line-height: 160%;
+    background: var(--color-warning-bg);
+    border-radius: 8px;
+}
+
+/* TestResultsButtons dots row */
+.dotsRow {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+}
+
+/* VisualTestCanvas layout */
+.canvasFrame {
+    height: 100%;
+    aspect-ratio: 1 / 1;
+    max-height: 100cqi;
+}
+
+.canvasInner {
+    width: 100%;
+    height: 100%;
+    aspect-ratio: 1 / 1;
+    container-type: inline-size;
+    position: relative;
+}
+
+/* Applied imperatively to the runtime view element (view.classList.add). */
+.canvasView {
+    aspect-ratio: 1 / 1;
+    max-width: 100cqi;
+    background: white;
+    position: relative;
+}
+
+/* ScenarioHeader description spacing */
+.scenarioDescription {
+    margin-block: 8px;
+}
+
+/* RHS root wrapper */
+.rhsRoot {
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    background: var(--color-gray-50);
+}
+
+/* RHS toolbar row */
+.rhsToolbar {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+    padding-inline: 32px;
+    padding-block: 8px;
+    background: white;
+    flex-shrink: 0;
+}
+
+/* RHS tab content area */
+.rhsContent {
+    flex: 1;
+    overflow: auto;
+    background: white;
+}
+
+/* Tab icon spacing */
+.tabIcon {
+    margin-inline-end: 2px;
+}
+
+/* Nav (back to dashboard/challenges) button */
+.navButton {
+    flex-direction: row-reverse;
+    flex-shrink: 0;
+}
+
+.navButtonCompleted {
+    color: var(--color-green-600) !important;
+    font-weight: 600;
+    background: var(--color-green-50) !important;
+    border-color: var(--color-green-600) !important;
+    gap: 4px;
+}
+
+/* Scrollable tabs inner PageTabs */
+.tabsPageTabs {
+    flex-shrink: 0;
+    white-space: nowrap;
+}
+
+/* Error / loading full-screen states */
+.stateScreen {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 100vh;
+    background: var(--color-gray-50);
+}
+
+.errorText {
+    font-size: 18px;
+    color: var(--color-red-600);
+}
+
+/* Root exercise wrapper (was: flex flex-col h-screen bg-gray-50) */
+.rootWrapper {
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    background: var(--color-gray-50);
+}
+
+/* Resizer cursors */
+.cursorColResize {
+    cursor: col-resize;
+}
+
+.cursorRowResize {
+    cursor: row-resize;
+}

@@ -1,0 +1,255 @@
+/**
+ * Color Tokens
+ * Theme colors and semantic color tokens
+ */
+
+:root {
+    /* UI Kit Color Palette */
+    /* Blue Scale (Azure Radiance) */
+    --color-blue-50: #eff5ff;
+    --color-blue-100: #dbe8fe;
+    --color-blue-200: #bfd7fe;
+    --color-blue-300: #93bbfd;
+    --color-blue-400: #609afa;
+    --color-blue-500: #3b82f6;
+    --color-blue-600: #2570eb;
+    --color-blue-700: #1d64d8;
+    --color-blue-800: #1e55af;
+    --color-blue-900: #1e478a;
+    --color-blue-950: #172e54;
+
+    /* Purple Scale (Amethyst) */
+    --color-purple-30: #fdfaff;
+    --color-purple-50: #faf5ff;
+    --color-purple-100: #f4e8ff;
+    --color-purple-200: #ebd5ff;
+    --color-purple-300: #dab4fe;
+    --color-purple-400: #c184fc;
+    --color-purple-500: #a855f7;
+    --color-purple-600: #9133ea;
+    --color-purple-700: #7a22ce;
+    --color-purple-800: #6621a8;
+    --color-purple-900: #531c87;
+    --color-purple-950: #370764;
+
+    /* Pink Scale */
+    --color-pink-600: #e30076;
+
+    /* Green Scale (emerald) */
+    --color-green-30: #f5fefa;
+    --color-green-50: #ecfdf5;
+    --color-green-100: #d1fae5;
+    --color-green-200: #a7f3d0;
+    --color-green-300: #6ee7b7;
+    --color-green-400: #34d399;
+    --color-green-500: #10b981;
+    --color-green-600: #059669;
+    --color-green-700: #047857;
+    --color-green-800: #065f46;
+    --color-green-900: #064e3b;
+    --color-green-950: #022c22;
+
+    /* Gray Scale (slate) */
+    --color-gray-50: #f8fafc;
+    --color-gray-100: #f1f5f9;
+    --color-gray-200: #e2e8f0;
+    --color-gray-300: #cbd5e1;
+    --color-gray-400: #94a3b8;
+    --color-gray-500: #64748b;
+    --color-gray-600: #475569;
+    --color-gray-700: #334155;
+    --color-gray-800: #1e293b;
+    --color-gray-900: #0f172a;
+    --color-gray-950: #020617;
+
+    /* Red Scale (Coral Red) */
+    --color-red-30: #fff8f8;
+    --color-red-50: #fef2f2;
+    --color-red-100: #fee2e2;
+    --color-red-200: #fecaca;
+    --color-red-300: #fca5a5;
+    --color-red-400: #f87171;
+    --color-red-500: #ef4444;
+    --color-red-600: #dc2626;
+    --color-red-700: #b91c1c;
+    --color-red-800: #991b1b;
+    --color-red-900: #7f1d1d;
+    --color-red-950: #450a0a;
+
+    /* Orange Scale */
+    --color-orange-30: #fffaf3;
+    --color-orange-50: #fff7ed;
+    --color-orange-100: #ffedd5;
+    --color-orange-200: #fed7aa;
+    --color-orange-300: #fdba74;
+    --color-orange-400: #fb923c;
+    --color-orange-500: #f97316;
+    --color-orange-600: #ea580c;
+    --color-orange-700: #c2410c;
+    --color-orange-800: #9a3412;
+    --color-orange-900: #7c2d12;
+    --color-orange-950: #431407;
+
+    /* Amber/Yellow Scale */
+    --color-amber-50: #fffbeb;
+    --color-amber-100: #fef3c7;
+    --color-amber-200: #fde68a;
+    --color-amber-300: #fcd34d;
+    --color-amber-400: #fbbf24;
+    --color-amber-500: #f59e0b;
+    --color-amber-600: #d97706;
+    --color-amber-700: #b45309;
+    --color-amber-800: #92400e;
+    --color-amber-900: #78350f;
+    --color-amber-950: #451a03;
+
+    /* Yellow Scale */
+    --color-yellow-30: #fffef5;
+    --color-yellow-50: #fefce8;
+    --color-yellow-100: #fef9c3;
+    --color-yellow-200: #fef08a;
+    --color-yellow-300: #fde047;
+    --color-yellow-400: #facc15;
+    --color-yellow-500: #eab308;
+    --color-yellow-600: #ca8a04;
+    --color-yellow-700: #a16207;
+    --color-yellow-800: #854d0e;
+    --color-yellow-900: #713f12;
+    --color-yellow-950: #422006;
+
+    /* Shadow Colors - Blue */
+    --color-blue-500-4: color-mix(in srgb, var(--color-blue-500) 4%, transparent);
+    --color-blue-500-5: color-mix(in srgb, var(--color-blue-500) 5%, transparent);
+    --color-blue-500-6: color-mix(in srgb, var(--color-blue-500) 6%, transparent);
+    --color-blue-500-10: color-mix(in srgb, var(--color-blue-500) 10%, transparent);
+    --color-blue-500-15: color-mix(in srgb, var(--color-blue-500) 15%, transparent);
+    --color-blue-500-20: color-mix(in srgb, var(--color-blue-500) 20%, transparent);
+    --color-blue-500-30: color-mix(in srgb, var(--color-blue-500) 30%, transparent);
+    --color-blue-500-40: color-mix(in srgb, var(--color-blue-500) 40%, transparent);
+    --color-blue-600-6: color-mix(in srgb, var(--color-blue-600) 6%, transparent);
+
+    /* Shadow Colors - Red */
+    --color-red-500-20: color-mix(in srgb, var(--color-red-500) 20%, transparent);
+    --color-red-500-30: color-mix(in srgb, var(--color-red-500) 30%, transparent);
+    --color-red-500-40: color-mix(in srgb, var(--color-red-500) 40%, transparent);
+
+    /* Shadow Colors - Purple */
+    --color-purple-400-15: color-mix(in srgb, var(--color-purple-400) 15%, transparent);
+    --color-purple-500-6: color-mix(in srgb, var(--color-purple-500) 6%, transparent);
+    --color-purple-500-15: color-mix(in srgb, var(--color-purple-500) 15%, transparent);
+    --color-purple-500-20: color-mix(in srgb, var(--color-purple-500) 20%, transparent);
+    --color-purple-500-30: color-mix(in srgb, var(--color-purple-500) 30%, transparent);
+    --color-purple-500-40: color-mix(in srgb, var(--color-purple-500) 40%, transparent);
+
+    /* Shadow Colors - Green */
+    --color-green-500-10: color-mix(in srgb, var(--color-green-500) 10%, transparent);
+    --color-green-500-20: color-mix(in srgb, var(--color-green-500) 20%, transparent);
+    --color-green-500-30: color-mix(in srgb, var(--color-green-500) 30%, transparent);
+    --color-green-500-40: color-mix(in srgb, var(--color-green-500) 40%, transparent);
+    --color-green-500-50: color-mix(in srgb, var(--color-green-500) 50%, transparent);
+    --color-green-500-80: color-mix(in srgb, var(--color-green-500) 80%, transparent);
+
+    /* Shadow Colors - Gray */
+    --color-gray-400-30: color-mix(in srgb, var(--color-gray-400) 30%, transparent);
+    --color-gray-500-10: color-mix(in srgb, var(--color-gray-500) 10%, transparent);
+    --color-gray-500-20: color-mix(in srgb, var(--color-gray-500) 20%, transparent);
+    --color-gray-900-30: color-mix(in srgb, var(--color-gray-900) 30%, transparent);
+    --color-gray-900-75: color-mix(in srgb, var(--color-gray-900) 75%, transparent);
+    --color-gray-200-50: color-mix(in srgb, var(--color-gray-200) 50%, transparent);
+
+    /* Error Colors */
+    --color-error-500: var(--color-red-500);
+
+    /* Shadow Colors */
+    --color-blue-shadow: rgba(59, 130, 246, 0.3);
+    --color-blue-shadow-hover: rgba(59, 130, 246, 0.2);
+    --color-shadow-subtle: rgb(from black r g b / 0.06);
+}
+
+:root {
+    /* Semantic color tokens for light theme */
+    --color-background-primary: white;
+    --color-background-secondary: var(--color-gray-50);
+    --color-background-tertiary: var(--color-gray-200);
+    /* bg-* semantic aliases */
+    --color-bg-primary: var(--color-background-primary);
+    --color-bg-secondary: var(--color-background-secondary);
+    --color-bg-tertiary: var(--color-background-tertiary);
+    --color-text-primary: var(--color-gray-900);
+    --color-text-secondary: var(--color-gray-500);
+    --color-text-tertiary: var(--color-gray-400);
+    --color-text-muted: var(--color-gray-300);
+    --color-border-primary: var(--color-gray-200);
+    --color-border-secondary: var(--color-gray-300);
+    --color-surface-elevated: white;
+    --color-surface-overlay: rgb(from black r g b / 0.05);
+
+    /* Interactive elements - light theme */
+    --color-button-primary-bg: #8b5cf6;
+    --color-button-primary-text: white;
+    --color-button-secondary-bg: var(--color-gray-100);
+    --color-button-secondary-bg-hover: var(--color-gray-200);
+    --color-button-secondary-text: var(--color-gray-700);
+    --color-button-secondary-border: var(--color-gray-300);
+    --color-link-primary: var(--color-blue-600);
+    --color-link-hover: var(--color-blue-700);
+
+    /* Status colors - light theme */
+    --color-success-bg: var(--color-green-50);
+    --color-success-text: var(--color-green-800);
+    --color-success-border: var(--color-green-500);
+    --color-error-bg: var(--color-red-50);
+    --color-error-text: var(--color-red-800);
+    --color-error-border: var(--color-red-500);
+    --color-warning-bg: var(--color-amber-50);
+    --color-warning-text: var(--color-amber-800);
+    --color-warning-border: var(--color-amber-500);
+    --color-info-bg: var(--color-blue-50);
+    --color-info-text: #1e40af;
+    --color-info-border: var(--color-blue-500);
+}
+
+/* Semantic tokens (bg-*, text-*, ...) are the plain :root custom properties
+   above; reference them directly as var(--color-*) in CSS Modules. */
+
+[data-theme="dark"] {
+    --background: #0a0a0a;
+    --foreground: #ededed;
+
+    /* Semantic color tokens for dark theme */
+    --color-background-primary: #0a0a0a;
+    --color-background-secondary: #1a1a1a;
+    --color-background-tertiary: #262626;
+    --color-text-primary: #ededed;
+    --color-text-secondary: #a3a3a3;
+    --color-text-tertiary: #737373;
+    --color-text-muted: #525252;
+    --color-border-primary: #404040;
+    --color-border-secondary: #525252;
+    --color-surface-elevated: #1f1f1f;
+    --color-surface-overlay: rgb(from white r g b / 0.05);
+
+    /* Interactive elements - adjusted for dark theme */
+    --color-button-primary-bg: #8b5cf6;
+    --color-button-primary-text: white;
+    --color-button-secondary-bg: #374151;
+    --color-button-secondary-bg-hover: #4b5563;
+    --color-button-secondary-text: var(--color-gray-300);
+    --color-button-secondary-border: var(--color-gray-600);
+    --color-link-primary: var(--color-blue-400);
+    --color-link-hover: var(--color-blue-300);
+
+    /* Status colors - dark theme variants */
+    --color-success-bg: var(--color-green-900);
+    --color-success-text: var(--color-green-300);
+    --color-success-border: var(--color-green-500);
+    --color-error-bg: var(--color-red-900);
+    --color-error-text: var(--color-red-300);
+    --color-error-border: var(--color-red-500);
+    --color-warning-bg: var(--color-amber-900);
+    --color-warning-text: var(--color-amber-300);
+    --color-warning-border: var(--color-amber-500);
+    --color-info-bg: #1e3a8a;
+    --color-info-text: var(--color-blue-300);
+    --color-info-border: var(--color-blue-500);
+}

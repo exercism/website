@@ -1,0 +1,228 @@
+.refElement {
+    position: absolute;
+    inset-inline-end: 0;
+    font-weight: bold;
+    color: var(--color-gray-900);
+}
+
+.informationTooltip {
+    position: absolute;
+    pointer-events: auto;
+    z-index: 81; /* z-tooltip-content */
+    max-width: 600px;
+    max-height: min(90vh, 800px);
+    transition: opacity 0.3s ease;
+    font-size: 16px;
+    line-height: 1.5;
+    overflow: visible;
+}
+
+.tooltipInner {
+    display: flex;
+    flex-direction: column;
+    max-height: min(90vh, 800px);
+    position: relative; /* For absolute positioning of arrow */
+}
+
+.tooltipClip {
+    border-radius: 6px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    position: relative; /* For absolute positioning of close button */
+}
+
+.closeButton {
+    position: absolute !important;
+    top: 16px;
+    inset-inline-end: 10px;
+    z-index: 10;
+}
+
+/* inset-inline-end is :lang()-gated by our PostCSS, so it stays on the right under a
+   dir-only RTL. Pin it to the physical left via [dir] to match the rest of the widget. */
+/* stylelint-disable property-disallowed-list */
+:global([dir="rtl"]) .closeButton {
+    inset-inline-end: auto;
+    right: auto;
+    left: 10px;
+}
+/* stylelint-enable property-disallowed-list */
+
+.content {
+    padding: 20px;
+    overflow: auto;
+    flex: 1;
+}
+
+.informationTooltip code {
+    overflow-wrap: break-word;
+}
+
+.informationTooltip code[data-hl-from] {
+    cursor: help;
+}
+
+.informationTooltip :not(pre) > code {
+    padding: 1px 6px;
+    border-radius: 5px;
+    /* `pre` rather than `nowrap`: both keep the pill on one line, but `pre`
+       also preserves runs of spaces, which `nowrap` collapses. */
+    white-space: pre;
+}
+
+/* Code styling for description/normal tooltips */
+.description :not(pre) > code {
+    background-color: var(--color-blue-50);
+    color: var(--color-blue-600);
+}
+
+/* Code styling for error tooltips */
+.error :not(pre) > code {
+    background-color: var(--color-red-50);
+    color: var(--color-red-600);
+    font-size: 15px;
+}
+
+.informationTooltip pre + p {
+    margin-top: 24px; /* mt-6 = 6 * 4px */
+}
+
+.informationTooltip pre {
+    margin-top: 8px; /* mt-2 = 2 * 4px */
+}
+
+.informationTooltip pre code {
+    /* Block code wraps rather than running off the side. */
+    white-space: pre-wrap;
+}
+
+.informationTooltip p:not(:last-child) {
+    margin-bottom: 10px;
+}
+
+.informationTooltip ul {
+    list-style: disc;
+    margin-inline-start: 20px;
+}
+
+.content li {
+    margin-bottom: 4px;
+}
+
+/* The tooltip is always placed to the RIGHT of its anchor, in every locale: the
+   exercise's LHS/RHS split is pinned physical (see the `direction: ltr` note in
+   CodingExercise.module.css), so the editor is always the left pane. The arrow
+   therefore always sits on the tooltip's physical left edge, pointing left at the
+   anchor — a square showing its left+bottom borders, rotated 45°.
+
+   Physical props by necessity: logical ones would flip the arrow to the right edge
+   under RTL, and Lightning CSS (via Turbopack) lowers them to a `:is(:lang(ar), ...)`
+   list that tracks `lang` rather than `dir` anyway. Do not "modernise" these. */
+/* stylelint-disable property-disallowed-list */
+.tooltipArrow {
+    width: 12px;
+    height: 12px;
+    background-color: var(--color-surface-elevated);
+    border-left: 2px solid;
+    border-bottom: 2px solid;
+    position: absolute;
+    left: -8px;
+    transform: rotate(45deg);
+    z-index: 1; /* sit on top of the tooltip border/background */
+    /* top is set dynamically via JS */
+}
+/* stylelint-enable property-disallowed-list */
+
+.description .tooltipInner {
+    border: 2px solid var(--color-info-border);
+    border-radius: 8px;
+    filter: drop-shadow(0px 4px 8px rgba(79, 114, 205, 0.5));
+}
+
+.description .tooltipClip {
+    background-color: var(--color-surface-elevated);
+    color: var(--color-text-primary);
+}
+
+.description .tooltipArrow {
+    border-color: var(--color-info-border);
+}
+
+.description hr {
+    margin: 16px 0;
+    color: var(--color-gray-200);
+}
+
+.description h3 {
+    font-weight: 500;
+    margin-bottom: 10px;
+}
+
+.error .tooltipInner {
+    border: 2px solid var(--color-red-500);
+    border-radius: 8px;
+    box-shadow: 0 8px 24px rgba(239, 68, 68, 0.15);
+    min-width: 400px; /* Ensure enough width for "Oops" text */
+}
+
+.error .tooltipClip {
+    background-color: var(--color-surface-elevated);
+}
+
+.error h2 {
+    color: var(--color-red-500);
+    font-weight: 600;
+    margin: 0;
+    background-color: var(--color-error-bg);
+    border-bottom: 1px solid var(--color-red-500);
+}
+
+.error .content {
+    color: var(--color-text-primary);
+    background-color: var(--color-surface-elevated);
+    overflow: auto;
+    flex: 1;
+    border-radius: 6px;
+}
+
+.error .content > *:first-child {
+    margin-top: 0;
+}
+
+.error .content > *:last-child {
+    margin-bottom: 0;
+}
+
+.error .tooltipArrow {
+    border-color: var(--color-red-500);
+}
+
+/* Tooltip section title styling - targets first div in content */
+.informationTooltip .content > div:first-child {
+    font-size: 17px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 600;
+    margin-bottom: 12px;
+    color: var(--color-blue-600);
+}
+
+.informationTooltip .content > div:first-child svg {
+    width: 20px;
+    height: 20px;
+    flex-shrink: 0;
+}
+
+/* Error tooltip title styling - override color for errors */
+.error .content > div:first-child {
+    color: var(--color-red-500);
+    border-bottom: 1px solid #e2e8f0;
+    padding-bottom: 12px;
+}
+
+.error .content > div:first-child svg {
+    color: var(--color-red-500);
+}

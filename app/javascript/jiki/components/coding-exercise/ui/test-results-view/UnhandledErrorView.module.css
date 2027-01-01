@@ -1,0 +1,15 @@
+.headingStrong {
+    font-weight: 700;
+    text-decoration: underline;
+    text-decoration-style: double;
+}
+
+.bodyStrong {
+    font-weight: 500;
+    color: var(--color-gray-600);
+}
+
+.copyButton {
+    max-width: 500px;
+    margin: 16px auto 0;
+}

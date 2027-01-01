@@ -1,0 +1,136 @@
+/**
+ * Page Tabs Component
+ * Horizontal tab navigation for filtering or switching page views
+ */
+
+.ui-page-tabs {
+    display: flex;
+    gap: 24px;
+    flex-wrap: nowrap;
+
+    /* Tab Button */
+    button {
+        padding: 8px 0;
+        background: transparent;
+        border: none;
+        font-size: 15px;
+        font-weight: 450;
+        color: var(--color-gray-500);
+        cursor: pointer;
+        transition: all 0.2s ease;
+        position: relative;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+
+        /* Tab Icon */
+        svg {
+            width: 16px;
+            height: 16px;
+            flex-shrink: 0;
+        }
+
+        /* Default hover (fallback for unknown colors) */
+        &:hover {
+            color: var(--color-gray-600);
+        }
+
+        /* Active state - creates underline */
+        &.active {
+            color: var(--color-blue-500); /* Default active text color */
+
+            &::after {
+                content: "";
+                position: absolute;
+                bottom: 0;
+                inset-inline-start: 0;
+                inset-inline-end: 0;
+                height: 2px;
+                border-radius: 2px;
+                background: var(--color-blue-500); /* Default underline color */
+            }
+        }
+
+        /* ===========================================
+           COLOR VARIANTS - Hover & Active States
+           =========================================== */
+
+        /* Blue variant (default/All) */
+        &[data-color="blue"]:hover {
+            color: var(--color-blue-400);
+        }
+
+        &[data-color="blue"].active {
+            color: var(--color-blue-500);
+
+            &::after {
+                background: var(--color-blue-500);
+            }
+        }
+
+        /* Purple variant (In Progress) */
+        &[data-color="purple"]:hover {
+            color: var(--color-purple-400);
+        }
+
+        &[data-color="purple"].active {
+            color: var(--color-purple-500);
+
+            &::after {
+                background: var(--color-purple-500);
+            }
+        }
+
+        /* Green variant (Complete) */
+        &[data-color="green"]:hover {
+            color: var(--color-green-400);
+        }
+
+        &[data-color="green"].active {
+            color: var(--color-green-500);
+
+            &::after {
+                background: var(--color-green-500);
+            }
+        }
+
+        /* Gray variant (Locked) */
+        &[data-color="gray"]:hover {
+            color: var(--color-gray-300);
+        }
+
+        &[data-color="gray"].active {
+            color: var(--color-gray-400);
+
+            &::after {
+                background: var(--color-gray-400);
+            }
+        }
+
+        /* Red variant (Danger Zone) */
+        &[data-color="red"]:hover {
+            color: var(--color-red-400);
+        }
+
+        &[data-color="red"].active {
+            color: var(--color-red-500);
+
+            &::after {
+                background: var(--color-red-500);
+            }
+        }
+
+        /* Amber variant (if needed in future) */
+        &[data-color="amber"]:hover {
+            color: var(--color-amber-400);
+        }
+
+        &[data-color="amber"].active {
+            color: var(--color-amber-500);
+
+            &::after {
+                background: var(--color-amber-500);
+            }
+        }
+    }
+}

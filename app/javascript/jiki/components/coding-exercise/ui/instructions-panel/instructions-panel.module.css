@@ -1,0 +1,512 @@
+/* InstructionsPanel styles */
+.container {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+}
+
+.scrollableContent {
+    flex: 1;
+    overflow: auto;
+    padding: 20px 32px;
+    background-color: white;
+    scroll-behavior: smooth;
+    position: relative; /* offsetParent for sections, so their offsetTop matches scrollTop */
+}
+
+/* DynamicHeader styles */
+.dynamicHeader,
+.panelHeader {
+    flex-shrink: 0;
+    transition: all 0.3s;
+    position: relative;
+    margin: 16px 32px 8px;
+    padding: 16px 20px;
+    border-radius: 12px;
+}
+.dynamicHeader {
+    background: var(--color-gray-50);
+}
+
+.panelHeader {
+    background: var(--color-gray-50);
+    border: 1px solid var(--color-gray-100);
+    h2 {
+        font-size: 21px;
+        font-weight: 600;
+        line-height: 110%;
+        color: var(--color-gray-950);
+        margin-bottom: 4px;
+    }
+    p {
+        font-size: 15px;
+        font-weight: 500;
+        line-height: 160%;
+        color: var(--color-gray-500);
+        code {
+            font-size: 14px;
+            color: var(--color-blue-500);
+            background: white;
+            padding: 2px 4px;
+            font-weight: 500;
+            font-family: "Source Code Pro";
+            border-radius: 2px;
+        }
+    }
+}
+
+.expandedHeader {
+}
+
+.collapsedHeader {
+    padding: 12px 20px;
+}
+
+.expandedGrid {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    column-gap: 16px;
+    row-gap: 4px;
+    align-items: center;
+}
+
+.exerciseIcon {
+    grid-row: span 2;
+}
+
+.exerciseInfo {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.exerciseInfoText {
+    font-size: 15px;
+    font-weight: 500;
+    color: var(--color-gray-500);
+}
+
+.navigationButtonsExpanded {
+    grid-row: span 2;
+}
+
+.exerciseTitle {
+    font-size: 26px;
+    font-weight: 800;
+    color: var(--color-gray-950);
+    line-height: 1.1;
+}
+
+.collapsedGrid {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.sectionTitle {
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--color-gray-900);
+}
+
+/* NavigationButtons styles */
+.navigationButtons {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.navigationButtonActive {
+    border: 2px solid rgb(196, 181, 253);
+    color: rgb(124, 58, 237);
+    border-radius: 8px;
+}
+
+.collapsedHeader .navigationButton {
+    padding: 8px;
+    width: 32px;
+    height: 32px;
+    padding: 4px;
+    border-radius: 8px;
+    cursor: pointer;
+    svg {
+        width: 16px;
+        height: 16px;
+    }
+}
+
+.navigationButton {
+    padding: 5px;
+    border-radius: 8px;
+    cursor: pointer;
+    background: white;
+    transition: 0.2s;
+    width: 40px;
+    height: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.navigationButtonInactive {
+    color: var(--color-gray-400);
+    border: 2px solid rgb(226, 232, 240);
+}
+
+.navigationButtonInactive:hover {
+    color: var(--color-gray-600);
+    background-color: var(--color-gray-100);
+}
+
+/* InstructionsContent styles */
+.instructionsContainer {
+    margin-bottom: 2rem;
+}
+
+.instructionsContent {
+    max-width: none;
+    color: var(--color-gray-700);
+    padding: 0;
+
+    strong {
+        font-weight: 600;
+    }
+
+    a {
+        font-weight: 500;
+        color: var(--color-blue-600);
+        text-decoration: underline;
+    }
+
+    h1 {
+        color: #0f172a;
+        font-size: 30px;
+        font-weight: 600;
+        margin-bottom: 24px;
+        line-height: 1.2;
+    }
+
+    h2 {
+        color: #0f172a;
+        font-size: 24px;
+        font-weight: 600;
+        margin-bottom: 12px;
+        margin-top: 12px;
+    }
+
+    h3 {
+        color: #0f172a;
+        font-size: 20px;
+        font-weight: 600;
+        margin-bottom: 8px;
+        margin-top: 20px;
+    }
+
+    h4 {
+        color: #334155;
+        margin-top: 16px;
+        margin-bottom: 8px;
+        font-size: 17px;
+        font-weight: 600;
+        text-decoration: underline;
+        text-decoration-thickness: 1px;
+        text-decoration-color: #334155;
+        text-underline-offset: 3px;
+    }
+
+    p {
+        font-size: 16px;
+        line-height: 1.6;
+        margin-bottom: 16px;
+    }
+
+    ul,
+    ol {
+        margin-top: 16px;
+        margin-bottom: 16px;
+        padding-inline-start: 24px;
+    }
+
+    ul {
+        list-style: disc;
+    }
+
+    ol {
+        list-style: decimal;
+    }
+
+    p + ul,
+    p + ol {
+        margin-top: -8px;
+    }
+
+    ul ul {
+        margin-top: 6px;
+
+        li {
+            margin-bottom: 4px;
+        }
+    }
+
+    & > :last-child {
+        margin-bottom: 0;
+    }
+
+    code {
+        background-color: var(--color-purple-100);
+        color: var(--color-purple-700);
+        padding: 2px 8px;
+        border-radius: 4px;
+        font-family: "Source Code Pro", monospace;
+        font-size: 16px;
+        font-weight: 500;
+    }
+
+    :not(pre) > code {
+        /* Preserve significant whitespace inside inline code (e.g. run-length-encoding
+           examples where multiple spaces are meaningful). Inline <code> collapses
+           whitespace by default, and `nowrap` collapses it too; `pre` keeps it. */
+        white-space: pre;
+    }
+
+    pre {
+        background-color: var(--color-gray-100);
+        padding: 16px;
+        border-radius: 8px;
+        overflow-x: auto;
+        margin: 16px 0;
+
+        code {
+            background: none;
+            padding: 0;
+            color: var(--color-gray-800);
+            font-size: 16px;
+            /* Block code wraps rather than running off the side. */
+            white-space: pre-wrap;
+        }
+    }
+
+    li {
+        font-size: 16px;
+        line-height: 1.6;
+        margin-bottom: 8px;
+    }
+
+    blockquote {
+        border-inline-start: 4px solid var(--color-blue-500);
+        padding-inline-start: 16px;
+        margin: 16px 0;
+        color: var(--color-gray-600);
+        font-style: italic;
+    }
+
+    table {
+        border-collapse: collapse;
+        margin: 16px 0;
+    }
+
+    td,
+    th {
+        padding: 8px;
+        border: 1px solid var(--color-gray-200);
+        font-size: 16px;
+        line-height: 1.6;
+        text-align: start;
+    }
+
+    th {
+        background: var(--color-gray-100);
+    }
+}
+
+/* FunctionsGrid styles */
+.functionsContainer {
+    margin-bottom: 2rem;
+}
+
+.instructionsContainer,
+.functionsContainer,
+.conceptsContainer {
+    h2 {
+        color: #0f172a;
+        font-size: 24px;
+        font-weight: 600;
+        margin-bottom: 8px;
+    }
+}
+
+.functionsContainer,
+.conceptsContainer {
+    & > p {
+        font-size: 15px;
+        color: var(--color-gray-500);
+        margin-top: 0;
+        margin-bottom: 20px;
+    }
+}
+
+.functionsContainer,
+.conceptsContainer {
+    .sectionInfo {
+        color: var(--color-gray-500);
+        font-size: 15px;
+        margin-bottom: 20px;
+        margin-top: 0;
+    }
+}
+
+.functionsList {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+.functionCard {
+    color: #2d3748;
+    padding: 16px;
+    background: white;
+    border-radius: 8px;
+    border: 2px solid var(--color-gray-200);
+}
+
+.functionHeader {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 8px;
+}
+
+.functionSignature {
+    font-family: "Source Code Pro", monospace;
+    font-size: 15px;
+    font-weight: 500;
+    color: #4338ca;
+    margin-bottom: 8px;
+    background: #e0e7ff;
+    padding: 4px 8px;
+    border-radius: 4px;
+    display: inline-block;
+
+    /* Not a <code> element, so it misses the global bidi isolation in
+       app/styles/base.css. Without this, `move()` renders as `()move` in RTL. */
+    unicode-bidi: plaintext;
+}
+
+.functionDescription {
+    font-size: 16px;
+
+    strong {
+        font-weight: 600;
+    }
+}
+
+.functionExamples {
+    border-top: 1px solid var(--color-gray-100);
+    margin-top: 12px;
+    padding-top: 12px;
+}
+
+.functionExamplesLabel {
+    font-size: 14px;
+    font-weight: 600;
+    margin-bottom: 8px;
+}
+
+.functionExamplesList {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.functionExample {
+    font-family: "Source Code Pro", monospace;
+    font-size: 14px;
+    background-color: var(--color-gray-100);
+    padding: 8px;
+    border-radius: 4px;
+
+    /* Not a <code> element, so it misses the global bidi isolation in
+       app/styles/base.css. Without this, `move()` renders as `()move` in RTL. */
+    unicode-bidi: plaintext;
+}
+
+/* ConceptLibrary styles */
+
+.conceptsTitle {
+    font-size: 15px;
+    font-weight: 600;
+    margin-bottom: 2px;
+}
+
+.conceptsList {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    margin-bottom: 16px;
+}
+
+/* Library section description text */
+.libraryDescription {
+    color: var(--color-gray-500);
+    font-size: 15px;
+    margin-top: 0;
+    margin-bottom: 20px;
+}
+
+/* Library empty/challenges state box */
+.libraryPlaceholderBox {
+    text-align: center;
+    padding: 20px;
+    color: var(--color-gray-500);
+    font-size: 15px;
+    line-height: 1.6;
+    background: var(--color-gray-50);
+    border-radius: 12px;
+    border: 2px dashed var(--color-gray-200);
+    margin-bottom: 20px;
+}
+
+.expandedHeaderRow {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.headerTitleGroup {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+}
+
+.headerTitleText {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.fullWidthButton {
+    width: 100%;
+}
+
+.introVideoSection {
+    margin-top: 24px;
+}
+
+.introVideoSection h3 {
+    margin-bottom: 8px;
+}
+
+.introVideoWrapper {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    border-radius: 8px;
+    overflow: hidden;
+}
+
+.introVideoPlayer {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+}

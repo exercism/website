@@ -1,0 +1,44 @@
+/**
+ * Jiki UI Kit - Global stylesheet
+ *
+ * Loaded by the root layout, so it ships to every route: the design tokens
+ * + hand-written ui-kit below.
+ */
+
+/* Declare the cascade-layer order up front so the base reset sits below the
+   utilities layer, letting page-level utilities override the reset. */
+@layer theme, base, components, utilities;
+
+/* ============================================
+   BASE - reset
+   ============================================ */
+@import "./styles/base.css";
+
+/* ============================================
+   THEME (design tokens → :root custom properties)
+   ============================================ */
+@import "./styles/theme/colors.css";
+@import "./styles/theme/typography.css";
+@import "./styles/theme/spacing.css";
+
+/* ============================================
+   UTILITIES
+   ============================================ */
+@import "./styles/utilities/animations.css";
+@import "./styles/utilities/transitions.css";
+@import "./styles/utilities/accessibility.css";
+@import "./styles/utilities/body.css";
+
+/* ============================================
+   COMPONENTS (hand-written ui-kit)
+   ============================================ */
+@import "./styles/components/ui-components.css";
+@import "./styles/components/buttons.css";
+@import "./styles/components/navigation.css";
+@import "./styles/components/textual-content.css";
+@import "./styles/components/toggle-switch.css";
+@import "./styles/components/page-tabs.css";
+@import "./styles/components/codemirror.css";
+
+/* Exercise styles are imported by the curriculum package — see
+   curriculum/src/exercise-categories/<category>/exercise.css. */

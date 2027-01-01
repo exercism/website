@@ -1,0 +1,63 @@
+/**
+ * Accessibility
+ * Focus states, screen reader utilities, high contrast, and reduced motion support
+ */
+
+/* Accessibility and focus states */
+.focus-ring:focus-visible {
+    outline: 2px solid var(--color-link-primary);
+    outline-offset: 2px;
+}
+
+.focus-ring-inset:focus-visible {
+    outline: 2px solid var(--color-link-primary);
+    outline-offset: -2px;
+}
+
+.sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+}
+
+/* High contrast mode support */
+@media (prefers-contrast: high) {
+    :root {
+        --color-border-primary: black;
+        --color-border-secondary: black;
+        --color-text-secondary: var(--color-text-primary);
+    }
+
+    [data-theme="dark"] {
+        --color-border-primary: white;
+        --color-border-secondary: white;
+        --color-text-secondary: var(--color-text-primary);
+    }
+}
+
+/* Reduced motion support */
+@media (prefers-reduced-motion: reduce) {
+    .theme-transition,
+    .theme-transition-fast,
+    .theme-transition-slow {
+        transition: none;
+    }
+
+    body {
+        transition: none;
+    }
+
+    .editor {
+        transition: none;
+    }
+
+    .cm-gutters {
+        transition: none;
+    }
+}

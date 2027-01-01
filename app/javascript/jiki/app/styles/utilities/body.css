@@ -1,0 +1,60 @@
+/**
+ * Body & HTML Base Styles
+ * Base styling for html and body elements
+ */
+
+.ui-html {
+    overscroll-behavior: none;
+}
+
+.ui-body,
+.ui-body * {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+    font-family:
+        var(--font-poppins),
+        -apple-system,
+        BlinkMacSystemFont,
+        "Segoe UI",
+        Roboto,
+        sans-serif;
+
+    &::after {
+        content: "";
+        position: fixed;
+        top: 0;
+        inset-inline-start: 0;
+        width: 100vw;
+        height: 100vh;
+        background: rgba(0, 0, 0, 0);
+        pointer-events: none;
+        z-index: var(--z-index-spotlight-backdrop);
+        transition: background-color 2.5s ease-in-out;
+    }
+
+    &:has(.spotlight)::after {
+        background: rgba(0, 0, 0, 0.9);
+    }
+
+    .spotlight {
+        position: relative;
+        z-index: var(--z-index-spotlight);
+    }
+}
+
+.container-size {
+    container-type: size;
+}
+
+/* Modal scroll lock - prevents body scroll when modal is open */
+.ReactModal__Body--open {
+    overflow: hidden;
+}
+
+/* Coding exercise specific styles */
+.coding-exercise-container {
+    overflow: hidden;
+}

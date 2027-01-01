@@ -1,0 +1,190 @@
+/**
+ * UI Components
+ * Forms, links, and toggle switches
+ */
+
+/* ========================================
+   FORM FIELD COMPONENTS
+   ======================================== */
+
+.ui-form-field-large {
+    position: relative;
+
+    /* Label - Large */
+    > label {
+        display: block;
+        font-size: 15px;
+        font-weight: 600;
+        color: var(--color-gray-700);
+        margin-bottom: 8px;
+        transition: color 0.3s ease;
+    }
+
+    &:focus-within > label {
+        color: var(--color-blue-500);
+    }
+
+    /* Input Wrapper - Large */
+    > div {
+        position: relative;
+
+        /* Input with icon has extra left padding */
+        &:has(svg) input {
+            padding-inline-start: 48px;
+        }
+
+        &:focus-within svg {
+            color: var(--color-blue-500);
+        }
+    }
+
+    /* Input - Large */
+    input {
+        width: 100%;
+        padding: 14px 16px;
+        border: 2px solid var(--color-gray-200);
+        border-radius: 12px;
+        font-size: 16px;
+        background: white;
+        transition: all 0.3s ease;
+        color: var(--color-gray-900);
+
+        &:hover {
+            border-color: var(--color-blue-500);
+            box-shadow: 0 0 0 2px var(--color-blue-500-10);
+        }
+
+        &:focus {
+            outline: none;
+            border-color: var(--color-blue-500);
+            box-shadow: 0 0 0 4px var(--color-blue-500-15);
+        }
+    }
+
+    /* Icons - Large (Optional) */
+    svg {
+        position: absolute;
+        inset-inline-start: 16px;
+        top: 50%;
+        transform: translateY(-50%);
+        width: 18px;
+        height: 18px;
+        pointer-events: none;
+        color: var(--color-gray-400);
+        transition: color 0.3s ease;
+    }
+
+    /* Error Message */
+    .ui-form-field-error-message {
+        font-size: 14px;
+        font-weight: 500;
+        color: var(--color-red-500);
+        margin-top: 4px;
+    }
+
+    /* Error state */
+    &.ui-form-field-error > div {
+        animation: ui-shake 0.5s;
+    }
+
+    &.ui-form-field-error input {
+        border-color: var(--color-red-500);
+
+        &:focus {
+            border-color: var(--color-blue-500);
+            box-shadow: 0 0 0 4px var(--color-blue-500-15);
+        }
+    }
+
+    &.ui-form-field-error svg {
+        color: var(--color-red-500);
+    }
+}
+
+/* ========================================
+   SEARCH INPUT COMPONENTS
+   ======================================== */
+
+.ui-search-input {
+    position: relative;
+    margin-top: 2px;
+    margin-bottom: 32px;
+
+    /* Search Icon */
+    > svg:first-child {
+        position: absolute;
+        inset-inline-start: 16px;
+        top: 50%;
+        transform: translateY(-50%);
+        width: 18px;
+        height: 18px;
+        pointer-events: none;
+        transition: color 0.3s ease;
+        color: var(--color-gray-400);
+    }
+
+    /* Input Field */
+    input {
+        width: 100%;
+        padding: 14px 16px 14px 48px;
+        font-size: 16px;
+        font-family: var(--font-sans);
+        border: 2px solid var(--color-gray-200);
+        border-radius: 12px;
+        background: white;
+        transition: all 0.3s ease;
+        color: var(--color-gray-900);
+
+        &::placeholder {
+            color: var(--color-gray-400);
+        }
+
+        &:hover {
+            border-color: var(--color-blue-500);
+            box-shadow: 0 0 0 2px var(--color-blue-500-10);
+        }
+
+        &:focus {
+            outline: none;
+            border-color: var(--color-blue-500);
+            box-shadow: 0 0 0 4px var(--color-blue-500-15);
+        }
+    }
+
+    /* Icon changes color on focus */
+    &:focus-within > svg:first-child {
+        color: var(--color-blue-500);
+    }
+
+    /* Clear Button - Styles moved to ConceptsSearch.module.css */
+}
+
+/* ========================================
+   LINK COMPONENTS
+   ======================================== */
+
+.ui-link {
+    color: var(--color-blue-500);
+    text-decoration: none;
+    font-weight: 500;
+}
+
+.ui-link:hover {
+    text-decoration: underline;
+}
+
+/* ========================================
+   EMOJI
+   ======================================== */
+
+/* Wraps emoji characters in a font-family chain that excludes Poppins.
+   Compound emojis like 🧑‍🔬 contain ZWJ (U+200D), which sits in Poppins's
+   Devanagari unicode-range subset. When Poppins is in the cascade for an
+   element containing a compound emoji, Chrome speculatively fetches the
+   Poppins Devanagari woff2 (~40KB per weight) on the critical path to
+   try to render the ZWJ — even though the emoji glyph ultimately comes
+   from the system emoji font. Removing Poppins from the cascade for the
+   emoji span avoids the fetch entirely. */
+.ui-emoji {
+    font-family: "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji", sans-serif;
+}

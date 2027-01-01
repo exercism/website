@@ -1,0 +1,80 @@
+/**
+ * Spacing Tokens
+ * Border widths, border radius, z-index, and spacing values
+ */
+
+:root {
+    /* Border widths */
+    --border-width-1: 1px;
+    --border-width-2: 2px;
+
+    /* Border radius */
+    --radius-none: 0;
+    --radius-3: 3px;
+    --radius-4: 4px;
+    --radius-5: 5px;
+    --radius-6: 6px;
+    --radius-8: 8px;
+    --radius-12: 12px;
+    --radius-16: 16px;
+    --radius-24: 24px;
+    --radius-32: 32px;
+    --radius-100: 100px;
+    --radius-circle: 100%;
+
+    /* Z-index System - Layered from bottom to top */
+    --z-index-base: 1;
+    --z-index-dropdown: 10;
+    --z-index-sticky: 20;
+    --z-index-fixed: 30;
+    --z-index-overlay-backdrop: 40;
+    --z-index-resizer: 50;
+    --z-index-popover: 60;
+    --z-index-tooltip: 10100;
+    --z-index-tooltip-content: 10101;
+    --z-index-nav: 100;
+    --z-index-nav-popover: 110;
+    --z-index-beta-tag: 1001;
+    --z-index-modal-backdrop: 1000;
+    --z-index-modal: 1001;
+    --z-index-modal-nested: 1050;
+    --z-index-spotlight-backdrop: 1100;
+    --z-index-spotlight: 1200;
+    --z-index-error-modal-backdrop: 1299;
+    --z-index-notification: 1300;
+
+    /* Layout tokens */
+    --header-height: 74px;
+    --sticky-offset: 24px;
+
+    /* Spacing tokens */
+    --spacing-auto: auto;
+    --spacing-0: 0px;
+    --spacing-2: 2px;
+    --spacing-4: 4px;
+    --spacing-6: 6px;
+    --spacing-8: 8px;
+    --spacing-10: 10px;
+    --spacing-12: 12px;
+    --spacing-16: 16px;
+    --spacing-20: 20px;
+    --spacing-24: 24px;
+    --spacing-28: 28px;
+    --spacing-32: 32px;
+    --spacing-36: 36px;
+    --spacing-40: 40px;
+    --spacing-44: 44px;
+    --spacing-48: 48px;
+    --spacing-52: 52px;
+    --spacing-56: 56px;
+    --spacing-60: 60px;
+    --spacing-64: 64px;
+    --spacing-72: 72px;
+    --spacing-80: 80px;
+    --spacing-84: 84px;
+    --spacing-88: 88px;
+    --spacing-96: 96px;
+    --spacing-128: 128px;
+    --spacing-140: 140px;
+    --spacing-fill: 100%;
+}

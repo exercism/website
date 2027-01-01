@@ -152,7 +152,7 @@ module IsParamaterisedSTI
   def text
     I18n.t(
       "#{i18n_category}.#{i18n_key}.#{version}",
-      **i18n_params.transform_values { |v| sanitize(v.to_s) }
+      **i18n_params.transform_values { |v| ERB::Util.html_escape(v.to_s) }
     ).strip
   end
 

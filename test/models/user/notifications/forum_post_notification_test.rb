@@ -17,6 +17,18 @@ class User::Notifications::ForumPostNotificationTest < ActiveSupport::TestCase
     assert_equal "/forum/t/#{thread.slug}/#{thread.id}", notification.path
   end
 
+  test "keeps angle brackets in a thread title as text" do
+    user = create :user
+    author = create :user, handle: "alice"
+    thread = create :forum_thread, title: "Where is <exercise> & <b>more</b>?"
+    post = create(:forum_post, thread:, user: author, number: 3)
+
+    notification = User::Notifications::ForumPostNotification.create!(user:, params: { post: })
+
+    assert_equal "<strong>alice</strong> posted in “<strong>Where is &lt;exercise&gt; &amp; &lt;b&gt;more&lt;/b&gt;?</strong>”",
+      notification.text
+  end
+
   test "a new thread says who started it, its title and its category" do
     user = create :user
     author = create :user, handle: "alice"

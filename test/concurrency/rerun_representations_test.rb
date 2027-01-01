@@ -2,7 +2,9 @@ require "test_helper"
 
 return unless ConcurrencyHelpers.own_database?
 
-# Reruns of one track run on many workers at once, next to new submissions.
+# A rerun's results can arrive at the same time as each other (for example from a
+# track's own representer), next to new submissions, other exercises' reruns and
+# the exercise's finish.
 class Submission::Representation::RerunConcurrencyTest < ActiveSupport::TestCase
   include ConcurrencyHelpers
 
@@ -16,6 +18,7 @@ class Submission::Representation::RerunConcurrencyTest < ActiveSupport::TestCase
     submissions = create_submissions(24, old)
 
     process_concurrently(submissions.map { |submission| [submission, "new", :rerun] })
+    finish!
 
     assert_moved submissions, "new"
     assert_cached_columns_correct
@@ -29,17 +32,19 @@ class Submission::Representation::RerunConcurrencyTest < ActiveSupport::TestCase
     to_one = create_submissions(16, two)
 
     process_concurrently(to_two.zip(to_one).flat_map { |a, b| [[a, "two", :rerun], [b, "one", :rerun]] })
+    finish!
 
     assert_moved to_two, "two"
     assert_moved to_one, "one"
     assert_cached_columns_correct
   end
 
-  test "the same solution is moved twice at once" do
+  test "the same solution is rerun twice at once" do
     old = create_representation("old", 1)
     submissions = create_submissions(12, old)
 
     process_concurrently(submissions.flat_map { |submission| [[submission, "new", :rerun]] * 2 }, threads: 2)
+    finish!
 
     assert_moved submissions, "new"
     assert_cached_columns_correct
@@ -57,6 +62,7 @@ class Submission::Representation::RerunConcurrencyTest < ActiveSupport::TestCase
       from_draft.zip(from_live).flatten.map { |submission| [submission, "new #{idx}", :rerun] }
     end
     process_concurrently(runs)
+    finish!
 
     submissions.each.with_index do |group, idx|
       assert_moved group.flatten, "new #{idx}"
@@ -65,52 +71,78 @@ class Submission::Representation::RerunConcurrencyTest < ActiveSupport::TestCase
     assert_cached_columns_correct
   end
 
-  test "a rerun at the same time as new submissions" do
+  test "a rerun at the same time as new submissions and the exercise's finish" do
     old = create_representation("old", 1, :with_feedback)
     submissions = create_submissions(16, old)
     new_submissions = create_submissions(16, nil)
 
     # Some of the old submissions have a normal run at the same time too
     runs = submissions.zip(new_submissions).flat_map do |submission, new_submission|
-      [[submission, "new", :rerun], [submission, "new", nil], [new_submission, "new", nil]]
+      [[submission, "new", :rerun], [submission, "new", nil], [new_submission, "new", nil], [:finish, @exercise]]
     end
     process_concurrently(runs) do |submission|
       Solution::UpdatePublishedExerciseRepresentation.(Solution.find(submission.solution_id))
     end
 
+    # The jobs that the normal runs and the results queued
+    perform_enqueued_jobs(only: ->(job) { command_name(job).match?(/Recache|FinishRerun/) })
     assert_moved submissions + new_submissions, "new"
     assert_equal old.feedback_author, representation("new").feedback_author
-
-    # A normal run leaves the count to the recache that it queues
-    perform_enqueued_jobs(only: ->(job) { command_name(job).include?("Recache") })
     assert_cached_columns_correct
     assert_equal 32, representation("new").num_published_solutions
   end
 
-  test "publishing a solution during its rerun doesn't put the old representation back" do
+  test "several exercises at once" do
+    exercises = [@exercise, create(:practice_exercise, slug: "leap")]
+    submissions = exercises.map do |exercise|
+      @exercise = exercise
+      create_submissions(12, create_representation("old", 1))
+    end
+
+    runs = submissions.map { |group| group.map { |submission| [submission, "new", :rerun] } }.
+      then { |first, second| first.zip(second).flatten(1) }
+    runs += exercises.map { |exercise| [:finish, exercise] } * 4
+    process_concurrently(runs.shuffle(random: Random.new(1)))
+    perform_enqueued_jobs(only: ->(job) { command_name(job) == "Submission::Representation::FinishRerun" })
+
+    exercises.zip(submissions).each do |exercise, group|
+      new = Exercise::Representation.find_by!(exercise:, ast: "new", representer_version: 2)
+      group.each { |submission| assert_equal new, Solution.find(submission.solution_id).published_exercise_representation }
+      assert_equal 12, new.num_published_solutions
+    end
+    assert_cached_columns_correct
+  end
+
+  test "publishing a solution while the exercise finishes doesn't put the old representation back" do
     old = create_representation("old", 1)
     submission = create_submissions(1, old).first
     submission.solution.update_column(:published_exercise_representation_id, nil)
 
-    # This pauses after it has read the old representation, so that the rerun
-    # can overtake it, unless the rerun has to wait for its lock.
+    # This pauses after it has read the old representation, holding its lock on
+    # the solution, so that the finish has to wait for it.
     solution = Solution.find(submission.solution_id)
     reading = Queue.new
-    rerun_finished = Queue.new
+    finish_waiting = Queue.new
     solution.define_singleton_method(:update!) do |**attributes|
       reading << true
-      rerun_finished.pop(timeout: 0.5)
+      finish_waiting.pop(timeout: 5)
       super(**attributes)
     end
-    publishing = ::Thread.new do
-      ActiveRecord::Base.connection_pool.with_connection { Solution::UpdatePublishedExerciseRepresentation.(solution) }
-    end
+    publishing = in_thread { Solution::UpdatePublishedExerciseRepresentation.(solution) }
     reading.pop
+
     process!(submission, "new", :rerun)
-    rerun_finished << true
-    publishing.join
+    # Jobs run with the query cache on
+    finishing = in_thread { ActiveRecord::Base.cache { Submission::Representation::FinishRerun.(@exercise) } }
+    wait_for_locks(1)
+    finish_waiting << true
+    [publishing, finishing].each(&:join)
+
+    # This thread read the solution before the others changed it
+    ActiveRecord::Base.connection.clear_query_cache
 
     assert_moved [submission], "new"
+    assert_cached_columns_correct
   end
 
   test "a locked representation can still be referenced by another transaction" do
@@ -127,22 +159,6 @@ class Submission::Representation::RerunConcurrencyTest < ActiveSupport::TestCase
     end
 
     assert_empty errors
-  end
-
-  test "processes a rerun again after a deadlock" do
-    old = create_representation("old", 1)
-    submission = create_submissions(1, old).first
-    Solution.any_instance.stubs(:update_column).raises(ActiveRecord::Deadlocked, "deadlock detected").then.
-      raises(ActiveRecord::LockWaitTimeout, "lock timeout")
-
-    process!(submission, "new", :rerun)
-
-    Solution.any_instance.unstub(:update_column)
-    assert_enqueued_jobs(1, only: ->(job) { command_name(job) == "Submission::Representation::ProcessResults::InBackground" })
-    perform_enqueued_jobs
-
-    assert_moved [submission], "new"
-    assert_cached_columns_correct
   end
 
   private
@@ -168,13 +184,13 @@ class Submission::Representation::RerunConcurrencyTest < ActiveSupport::TestCase
 
   def process_concurrently(runs, threads: 4)
     errors = each_concurrently(runs, threads:) do |submission, ast, reason|
+      next Submission::Representation::FinishRerun.(ast) if submission == :finish
+
       process!(submission, ast, reason)
       yield submission if block_given?
     end
 
     assert_empty(errors.map(&:message))
-    # The locks are taken in an order that never needs this
-    assert_no_enqueued_jobs(only: ->(job) { command_name(job).end_with?("ProcessResults::InBackground") })
   end
 
   def process!(submission, ast, reason)
@@ -182,6 +198,23 @@ class Submission::Representation::RerunConcurrencyTest < ActiveSupport::TestCase
       Submission.find(submission.id), submission.git_sha, reason,
       SecureRandom.uuid, 200, ast, digest(ast), {}, 2, 1
     )
+  end
+
+  def finish! = Submission::Representation::FinishRerun.(@exercise)
+
+  WAITING_FOR_LOCKS = "SELECT COUNT(*) FROM pg_locks WHERE NOT granted".freeze
+  private_constant :WAITING_FOR_LOCKS
+
+  def in_thread(&block) = ::Thread.new { ActiveRecord::Base.connection_pool.with_connection(&block) }
+
+  def wait_for_locks(num)
+    100.times do
+      return if ActiveRecord::Base.uncached { ActiveRecord::Base.connection.select_value(WAITING_FOR_LOCKS) } >= num
+
+      sleep 0.05
+    end
+
+    flunk "#{num} queries didn't wait for locks"
   end
 
   def assert_moved(submissions, ast)
@@ -193,23 +226,23 @@ class Submission::Representation::RerunConcurrencyTest < ActiveSupport::TestCase
     end
   end
 
+  # The columns are the same as a full recache gives
   def assert_cached_columns_correct
-    assert_published_counts_correct
-
-    perform_enqueued_jobs(only: ->(job) { command_name(job).include?("Recache") })
-    assert_published_counts_correct
+    cached = cached_columns
     Exercise::Representation.find_each do |representation|
-      assert_equal [representation.published_solutions.minimum(:id)], [representation.oldest_solution_id]
+      Exercise::Representation::Recache.(representation, force: true)
+      Exercise::Representation::UpdateNumSubmissions.(representation)
     end
+
+    assert_equal cached_columns, cached
   end
 
-  def assert_published_counts_correct
-    Exercise::Representation.find_each do |representation|
-      assert_equal representation.published_solutions.count, representation.num_published_solutions
-    end
+  def cached_columns
+    Exercise::Representation.order(:id).pluck(:id, :num_published_solutions, :oldest_solution_id, :prestigious_solution_id,
+      :prestigious_solution_num_loc, :prestigious_solution_author_track_reputation, :num_submissions)
   end
 
-  def representation(ast) = Exercise::Representation.find_by!(ast:, representer_version: 2)
+  def representation(ast) = Exercise::Representation.find_by!(exercise: @exercise, ast:, representer_version: 2)
   def digest(ast) = Submission::Representation.digest_ast(ast)
   def command_name(job) = (job["arguments"] || job[:args]).first.to_s
 end

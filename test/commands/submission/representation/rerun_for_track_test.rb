@@ -279,37 +279,36 @@ class Submission::Representation::RerunForTrackTest < ActiveSupport::TestCase
     assert_equal [submission], @tooling_jobs.pluck(:submission)
   end
 
-  test "carries on with the rest of the batch when one submission raises" do
-    create_submission("old", new_ast: "new")
-    create_submission("old", new_ast: :raise)
-    create_submission("old", new_ast: "new")
-    Sentry.expects(:capture_exception).once
+  test "reruns the whole chunk again when a submission raises" do
+    create_old_representation("old", :with_feedback)
+    submissions = Array.new(3) { create_submission("old", new_ast: "new") }
+    fake_representer!
+    original = Submission::Representation::Rerun.method(:call)
+    failures = [ActiveRecord::LockWaitTimeout]
+    Submission::Representation::Rerun.stubs(:call).with do |submission|
+      raise failures.pop, "lock" if failures.any? && submission == submissions.second
 
-    rerun!
-
-    assert_equal 2, @tooling_jobs.size
-  end
-
-  [ActiveRecord::Deadlocked, ActiveRecord::LockWaitTimeout].each do |error|
-    test "reruns a submission in its own job after #{error}" do
-      submission = create_submission("old", new_ast: "new")
-      original = Submission::Representation::Init.method(:call)
-      failures = [error]
-      Submission::Representation::Init.stubs(:call).with do |*args, **kwargs|
-        raise failures.pop, "lock" if failures.any?
-
-        original.unbind.bind_call(Submission::Representation::Init, *args, **kwargs)
-        true
-      end
-
-      rerun!
-
-      assert_equal [submission], @tooling_jobs.pluck(:submission)
-      assert_equal 1, performed_commands["Submission::Representation::Rerun"]
+      original.unbind.bind_call(Submission::Representation::Rerun, submission)
+      true
     end
+    Sentry.expects(:capture_exception).once
+    clear_enqueued_jobs
+
+    assert_raises(ActiveRecord::LockWaitTimeout) { Submission::Representation::RerunBatch.(@exercise) }
+    assert_no_enqueued_jobs
+
+    # The job system retries the job
+    Submission::Representation::RerunBatch.(@exercise)
+    perform_enqueued_jobs_until_empty
+    process_tooling_jobs!
+    perform_enqueued_jobs_until_empty
+
+    submissions.each { |submission| assert_equal representation("new"), submission.reload.exercise_representation }
+    assert representation("new").has_feedback?
+    assert_equal 3, Submission::Representation.where(ast_digest: Submission::Representation.digest_ast("new")).count
   end
 
-  test "moves the published solution, and recaches each representation once" do
+  test "moves the published solutions once the results are in" do
     old = create_old_representation("old")
     submissions = Array.new(5) { create_submission("old", new_ast: "new", published_as: old) }
     Exercise::Representation::Recache.(old)
@@ -321,38 +320,145 @@ class Submission::Representation::RerunForTrackTest < ActiveSupport::TestCase
     assert_equal 0, old.reload.num_published_solutions
     assert_equal 5, representation("new").num_published_solutions
     assert_equal 5, representation("new").num_submissions
-    assert_equal 2, performed_commands["Exercise::Representation::Recache::InBackground"]
   end
 
-  test "a published solution never points at a representation that hasn't been cached" do
+  test "leaves published solutions and cached columns alone until the exercise finishes" do
     old = create_old_representation("old")
     submissions = Array.new(3) { create_submission("old", new_ast: "new", published_as: old) }
-    top_user = submissions.second.solution.user
-    create :user_track, user: top_user, track: @track, reputation: 20
-    create :user_track, user: submissions.third.solution.user, track: @track, reputation: 10
-    submissions.second.solution.update_column(:num_loc, 7)
     Exercise::Representation::Recache.(old)
     clear_enqueued_jobs
-
     fake_representer!
     Submission::Representation::RerunForTrack.(@track)
     perform_enqueued_jobs_until_empty
-    columns = %w[oldest_solution_id prestigious_solution_id prestigious_solution_num_loc
-                 prestigious_solution_author_track_reputation num_published_solutions]
+    clear_enqueued_jobs
 
-    # Nothing recaches the representations while the tooling jobs are processed
-    @tooling_jobs.each.with_index(1) do |job, count|
-      process!(job[:submission], "new", reason: :rerun)
-      cached = representation("new").attributes.slice(*columns)
+    process_tooling_jobs!
 
-      assert_equal count, cached["num_published_solutions"]
-      assert_equal 3 - count, old.reload.num_published_solutions
-      Exercise::Representation::Recache.(representation("new"))
-      assert_equal representation("new").attributes.slice(*columns), cached
+    submissions.each { |submission| assert_equal old, submission.solution.reload.published_exercise_representation }
+    assert_equal 3, old.reload.num_published_solutions
+    assert_equal 0, representation("new").num_published_solutions
+    assert_enqueued_jobs 1, only: ->(job) { command_name(job) == "Submission::Representation::FinishRerun" }
+  end
+
+  test "the cached columns are the same as a full recache gives" do
+    old = create_old_representation("old")
+    other = create_old_representation("other")
+    submissions = Array.new(4) { create_submission("old", new_ast: "new", published_as: old) }
+    staying = create_submission("other", new_ast: "other", published_as: other)
+    splitting = create_submission("other", new_ast: "new", published_as: other)
+    create_submission("old", new_ast: "new").solution.update!(published_at: nil, published_exercise_representation: old)
+    submissions.first.solution.update_column(:user_id, create(:user, :ghost).id)
+    create :user_track, user: submissions.second.solution.user, track: @track, reputation: 5
+    create :user_track, user: submissions.third.solution.user, track: @track, reputation: 20
+    create :user_track, user: splitting.solution.user, track: @track, reputation: 3
+    submissions.third.solution.update_column(:num_loc, 7)
+    staying.solution.update_column(:num_loc, 4)
+    create(:submission, solution: staying.solution).tap { |submission| submission.update!(tests_status: :failed) }
+
+    rerun!
+    cached = cached_columns
+
+    Exercise::Representation.find_each do |representation|
+      Exercise::Representation::Recache.(representation, force: true)
+      Exercise::Representation::UpdateNumSubmissions.(representation)
+    end
+    assert_equal cached_columns, cached
+    assert_equal submissions.third.solution, representation("new").prestigious_solution
+    assert_equal submissions.second.solution, representation("new").oldest_solution
+    assert_equal 5, representation("new").num_published_solutions
+  end
+
+  test "the finish job's queries don't grow with the exercise" do
+    old = create_old_representation("old")
+    create_submission("old", new_ast: "new", published_as: old)
+    rerun!
+    queries_for_one = finish_queries
+
+    Array.new(6) { create_submission("old", new_ast: "new", published_as: old) }
+    rerun!
+
+    assert_equal queries_for_one, finish_queries
+    assert_equal 7, representation("new").num_published_solutions
+  end
+
+  test "reads every submission once across chunks" do
+    submissions = Array.new(120) { create_submission(nil, status: :queued, new_ast: "new") }
+
+    rerun!
+
+    assert_equal submissions.map(&:id).sort, @tooling_jobs.map { |job| job[:submission].id }.sort
+    assert_equal 4, performed_commands["Submission::Representation::RerunBatch"]
+  end
+
+  test "finishes each exercise once" do
+    Submission::File.any_instance.stubs(:content).returns("some code")
+    @track.update!(has_representer: false, has_analyzer: false)
+    other_exercise = create :practice_exercise, track: @track, slug: "bob"
+    [@exercise, @exercise, other_exercise, other_exercise].each do |exercise|
+      submission = create_submission("old", exercise:)
+      create :submission_file, submission:, filename: "#{exercise.slug.underscore}.rb", content: nil
     end
 
-    assert_equal submissions.second.solution, representation("new").prestigious_solution
-    assert_equal submissions.first.solution, representation("new").oldest_solution
+    rerun!
+
+    finishes = queue_adapter.performed_jobs.select { |job| job["arguments"].first == "Submission::Representation::FinishRerun" }
+    assert_equal 2, finishes.size
+    assert_equal [@exercise, other_exercise].map(&:to_global_id).map(&:to_s).sort,
+      finishes.map { |job| job["arguments"].second["_aj_globalid"] }.sort
+  end
+
+  test "a restart half way through the finish gives the same result" do
+    old = create_old_representation("old")
+    submissions = Array.new(3) { create_submission("old", new_ast: "new", published_as: old) }
+    clear_enqueued_jobs
+    fake_representer!
+    Submission::Representation::RerunForTrack.(@track)
+    perform_enqueued_jobs_until_empty
+    process_tooling_jobs!
+    clear_enqueued_jobs
+
+    finish = Submission::Representation::FinishRerun.new(@exercise)
+    finish.singleton_class.prepend(Module.new do
+      def update_until_done!(sql)
+        super
+        raise "restarted" if sql.include?("moved AS")
+      end
+    end)
+    Sentry.expects(:capture_exception).once
+    assert_raises(RuntimeError) { finish.() }
+    submissions.each { |submission| assert_equal representation("new"), submission.solution.reload.published_exercise_representation }
+    assert_equal 3, old.reload.num_published_solutions
+
+    Submission::Representation::FinishRerun.(@exercise)
+
+    assert_equal 0, old.reload.num_published_solutions
+    assert_equal 3, representation("new").num_published_solutions
+  end
+
+  test "uses what students stored in the meantime" do
+    old = create_old_representation("old")
+    resubmitted = create_submission("old", new_ast: "new", published_as: old)
+    clear_enqueued_jobs
+    fake_representer!
+    Submission::Representation::RerunForTrack.(@track)
+    perform_enqueued_jobs_until_empty
+    process_tooling_jobs!
+    clear_enqueued_jobs
+
+    # A student submits a new iteration, and it's represented normally, before the exercise finishes
+    newer = create(:submission, solution: resubmitted.solution, git_sha: @exercise.git_sha, tests_status: :passed)
+    create(:iteration, submission: newer, solution: resubmitted.solution)
+    process!(newer, "newer", reason: nil)
+
+    Submission::Representation::FinishRerun.(@exercise)
+    cached = cached_columns
+    assert_equal representation("newer"), resubmitted.solution.reload.published_exercise_representation
+
+    # The normal run's own jobs change nothing more
+    2.times { perform_enqueued_jobs(only: ->(job) { command_name(job).match?(/Representation|Recache|NumSubmissions/) }) }
+    assert_equal representation("newer"), resubmitted.solution.reload.published_exercise_representation
+    assert_equal cached, cached_columns
+    assert_equal 1, representation("newer").num_published_solutions
   end
 
   test "updates the solution's iteration status when it gets feedback" do
@@ -388,10 +494,10 @@ class Submission::Representation::RerunForTrackTest < ActiveSupport::TestCase
     end
 
     assert_equal 60, @tooling_jobs.size
+    # The first finish comes at the end of the chain, and the second once the results are in
     assert_equal({
-      "Submission::Representation::RerunForExercise" => 1,
-      "Submission::Representation::RerunBatch" => 2,
-      "Exercise::Representation::Recache::InBackground" => 1
+      "Submission::Representation::RerunBatch" => 3,
+      "Submission::Representation::FinishRerun" => 2
     }, performed_commands)
     assert_equal [:background], performed_queues
   end
@@ -414,7 +520,8 @@ class Submission::Representation::RerunForTrackTest < ActiveSupport::TestCase
 
     assert_equal before, everything
     assert_equal 6, @tooling_jobs.size
-    assert_equal %w[Submission::Representation::RerunBatch Submission::Representation::RerunForExercise], performed_commands.keys.sort
+    assert_equal %w[Submission::Representation::FinishRerun Submission::Representation::RerunBatch], performed_commands.keys.sort
+    assert_equal 1, performed_commands["Submission::Representation::FinishRerun"]
   end
 
   test "works on a track without its own representer" do
@@ -448,9 +555,9 @@ class Submission::Representation::RerunForTrackTest < ActiveSupport::TestCase
 
   def create_source_submission = create(:submission, solution: create(:practice_solution, exercise: @exercise))
 
-  def create_submission(old_ast, new_ast: nil, status: :generated, git_sha: @exercise.git_sha, published_as: nil)
+  def create_submission(old_ast, new_ast: nil, status: :generated, git_sha: @exercise.git_sha, published_as: nil, exercise: @exercise)
     version = git_sha == V2_SHA ? 2 : 1
-    solution = create(:practice_solution, (published_as ? :published : :completed), exercise: @exercise,
+    solution = create(:practice_solution, (published_as ? :published : :completed), exercise:,
       published_exercise_representation: published_as)
     submission = create(:submission, solution:, git_sha:, tests_status: :passed, representation_status: status,
       exercise_representer_version: version)
@@ -523,6 +630,31 @@ class Submission::Representation::RerunForTrackTest < ActiveSupport::TestCase
     end
   end
 
+  CACHED_COLUMNS = %w[id num_published_solutions oldest_solution_id prestigious_solution_id prestigious_solution_num_loc
+                      prestigious_solution_author_track_reputation num_submissions last_submitted_at].freeze
+  private_constant :CACHED_COLUMNS
+
+  def cached_columns = Exercise::Representation.order(:id).map { |representation| representation.attributes.slice(*CACHED_COLUMNS) }
+
+  # The queries that FinishRerun runs, with any numbers taken out
+  def finish_queries
+    exercise = Exercise.find(@exercise.id)
+    queries = []
+    instantiated = 0
+    count_queries = ->(*, payload) { queries << payload[:sql].gsub(/\d+/, "N") unless payload[:name] == "SCHEMA" }
+    count_records = ->(*, payload) { instantiated += payload[:record_count] }
+
+    ActiveSupport::Notifications.subscribed(count_queries, "sql.active_record") do
+      ActiveSupport::Notifications.subscribed(count_records, "instantiation.active_record") do
+        Submission::Representation::FinishRerun.(exercise)
+      end
+    end
+
+    assert_equal 0, instantiated
+    queries
+  end
+
+  def command_name(job) = (job["arguments"] || job[:args]).first.to_s
   def performed_commands = queue_adapter.performed_jobs.map { |job| job["arguments"].first }.tally
   def performed_queues = queue_adapter.performed_jobs.map { |job| job["queue_name"].to_sym }.uniq
 end

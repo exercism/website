@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.2].define(version: 2026_12_18_225345) do
+ActiveRecord::Schema[7.2].define(version: 2027_01_01_190623) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "citext"
   enable_extension "plpgsql"
@@ -1517,6 +1517,7 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_18_225345) do
     t.json "tags"
     t.index ["approach_id", "solution_id"], name: "index_submissions_with_approach", where: "(approach_id IS NOT NULL)"
     t.index ["exercise_id", "git_important_files_hash"], name: "index_submissions_on_exercise_id_and_git_important_files_hash"
+    t.index ["exercise_id", "id"], name: "index_submissions_on_exercise_id_and_id"
     t.index ["solution_id"], name: "index_submissions_on_solution_id"
     t.index ["track_id", "exercise_id"], name: "index_submissions_on_track_id_and_exercise_id"
     t.index ["track_id", "tests_status"], name: "index_submissions_on_track_id_and_tests_status"

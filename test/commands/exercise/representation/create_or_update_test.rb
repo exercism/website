@@ -141,7 +141,7 @@ class Exercise::Representation::CreateOrUpdateTest < ActiveSupport::TestCase
     assert_equal old_representation.feedback_markdown, new_representation.feedback_markdown
   end
 
-  test "feedback is saved as draft if representation version has changed" do
+  test "feedback stays live if representer version has changed" do
     submission = create :submission
     old_representation = create :exercise_representation, :with_feedback, exercise: submission.exercise,
       source_submission: submission, feedback_markdown: "old"
@@ -154,9 +154,22 @@ class Exercise::Representation::CreateOrUpdateTest < ActiveSupport::TestCase
     assert old_representation.feedback_markdown
     refute_equal old_representation, new_representation
 
-    # Assert that the feedback has been copied from the newer reprsentation as a draft
-    assert_nil new_representation.feedback_markdown
-    assert_equal old_representation.feedback_markdown, new_representation.draft_feedback_markdown
+    assert_equal old_representation.feedback_author, new_representation.feedback_author
+    assert_equal old_representation.feedback_markdown, new_representation.feedback_markdown
+    assert_equal old_representation.feedback_type, new_representation.feedback_type
+    assert_nil new_representation.draft_feedback_markdown
+  end
+
+  test "copying feedback when representer version has changed sends no notifications" do
+    submission = create :submission
+    create :exercise_representation, :with_feedback, exercise: submission.exercise,
+      source_submission: submission, feedback_markdown: "old"
+
+    assert_no_difference "User::Notification.count" do
+      assert_no_enqueued_jobs(only: ActionMailer::MailDeliveryJob) do
+        Exercise::Representation::CreateOrUpdate.(submission, 'new', 'new', {}, 2, 1, Time.current, "some_git_sha")
+      end
+    end
   end
 
   test "feedback is saved as draft if exercise version has changed" do

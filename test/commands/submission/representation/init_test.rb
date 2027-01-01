@@ -168,11 +168,11 @@ class Submission::Representation::InitTest < ActiveSupport::TestCase
     ]
 
     assert_empty Submission::Representation::Init::ROSETTA_TRACK_SLUGS & own_representer_slugs
-    assert create(:track, slug: "bash").rosetta_representations?
+    assert create(:track, slug: "zig").rosetta_representations?
   end
 
   test "a rerun represents a submission that was left queued" do
-    track = create :track, slug: "bash", has_representer: false, has_analyzer: false
+    track = create :track, slug: "zig", has_representer: false, has_analyzer: false
     exercise = create(:practice_exercise, track:)
     submission = create :submission, solution: create(:practice_solution, exercise:), representation_status: :queued
     create(:submission_file, submission:)

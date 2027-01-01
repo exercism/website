@@ -121,7 +121,7 @@ class Forum::DiscourseImport::Run
   rescue StandardError => e
     # Forget the URLs of the uploads this topic copied, because the rollback removed them.
     uploads.forget!
-    # Keep a thread imported by an earlier run until a run imports its topic.
+    # Add the topic to kept_topic_ids, so a failed import doesn't remove the thread an earlier run imported.
     kept_topic_ids << topic[:id]
     count(:failed)
     failures << { topic_id: topic[:id], error: "#{e.class}: #{e.message}" }

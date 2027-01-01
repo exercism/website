@@ -9,7 +9,7 @@ class Conversation::DiscourseImport::Uploads
     @left_out = Hash.new(0)
   end
 
-  # Set this to each message's author before converting it, because they own any image it copies first.
+  # Set this to each message's author before converting it, because the first message that copies an image makes its author the owner.
   attr_accessor :user_id
 
   def url_for(digest)

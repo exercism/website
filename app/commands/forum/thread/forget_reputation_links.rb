@@ -11,7 +11,7 @@ class Forum::Thread::ForgetReputationLinks
 
   private
   # Find the earners by the tokens' uniqueness key, which still names people after their posts are gone.
-  # Matching on the key scans the tokens table, so this command runs in a job.
+  # Run this in a job, because matching on the key scans the tokens table.
   def user_ids
     sql = User::ReputationToken.sanitize_sql_array([<<~SQL.squish, User::ReputationTokens::ForumHelpToken.name, key_pattern])
       UPDATE user_reputation_tokens SET rendering_data_cache = '{}'

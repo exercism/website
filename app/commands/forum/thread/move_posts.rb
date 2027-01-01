@@ -68,8 +68,8 @@ class Forum::Thread::MovePosts
 
   def update_counts! = [from_thread, to_thread].each { |changed| Forum::Thread::UpdateCounts.(changed) }
 
-  # Pass visibility: true when the moved posts list the destination.
-  # Every moved post is shown to others, so a new thread, or a moved reply by someone other than its author, lists it.
+  # List the destination without checking when it is a new thread, or when a moved post is by someone other than its author,
+  # because every moved post is shown to others.
   def update_visibility!
     Forum::Thread::UpdateVisibility.(from_thread)
     return Forum::Thread::UpdateVisibility.(to_thread, visibility: true) if listed_by_moved_posts?

@@ -55,7 +55,6 @@ class Forum::ResolveListPath
 
   def exercise = track.exercises.find_by(slug: track_parts.second)
 
-  # Report a track with an area's slug or "general" as its slug, because its list can never be reached.
   def report_if_track(word)
     return unless Track.exists?(slug: word)
 

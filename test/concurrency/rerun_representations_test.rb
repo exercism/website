@@ -145,6 +145,38 @@ class Submission::Representation::RerunConcurrencyTest < ActiveSupport::TestCase
     assert_cached_columns_correct
   end
 
+  test "an iteration added while the exercise finishes decides where its solution goes" do
+    old = create_representation("old", 1)
+    submission = create_submissions(1, old).first
+    process!(submission, "new", :rerun)
+    newer = create_representation("newer", 2)
+    solution = Solution.find(submission.solution_id)
+    assert_nil solution.published_iteration_id
+
+    # The student's new iteration is stored while the solution is locked, as Iteration::Create does
+    added = Queue.new
+    finish_waiting = Queue.new
+    adding = in_thread do
+      Solution.transaction do
+        Solution.lock("FOR NO KEY UPDATE").find(solution.id)
+        new_submission = create(:submission, solution:, tests_status: :passed)
+        create(:submission_representation, submission: new_submission, ast: newer.ast)
+        create(:iteration, submission: new_submission, solution:)
+        added << true
+        finish_waiting.pop(timeout: 5)
+      end
+    end
+    added.pop
+    finishing = in_thread { ActiveRecord::Base.cache { Submission::Representation::FinishRerun.(@exercise) } }
+    wait_for_locks(1)
+    finish_waiting << true
+    [adding, finishing].each(&:join)
+    ActiveRecord::Base.connection.clear_query_cache
+
+    assert_equal newer, solution.reload.published_exercise_representation
+    assert_cached_columns_correct
+  end
+
   test "a locked representation can still be referenced by another transaction" do
     representation = create_representation("new", 2)
     solution = create(:practice_solution, exercise: @exercise)

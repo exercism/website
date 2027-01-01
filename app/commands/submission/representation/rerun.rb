@@ -5,6 +5,15 @@ class Submission::Representation::Rerun
 
   initialize_with :submission
 
+  # These errors aren't about one submission, so a rerun that hits one fails
+  # its whole job, and the job system tries it again. Any other error only
+  # skips the submission.
+  SYSTEM_ERRORS = [
+    ActiveRecord::ConnectionNotEstablished, ActiveRecord::QueryAborted,
+    ActiveRecord::TransactionRollbackError, ActiveRecord::LockWaitTimeout,
+    Redis::BaseConnectionError, RedisClient::ConnectionError
+  ].freeze
+
   def call
     git_shas.each do |git_sha|
       Submission::Representation::Init.(submission, type: :rerun, git_sha:, run_in_background: true)

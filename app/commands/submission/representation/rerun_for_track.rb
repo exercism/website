@@ -15,7 +15,12 @@ class Submission::Representation::RerunForTrack
 
   def call
     track.exercises.find_each do |exercise|
-      Submission::Representation::RerunBatch.defer(exercise)
+      # A chain that's already running for the exercise stops at its next chunk.
+      chain_id = SecureRandom.compact_uuid
+      Rails.cache.write(Submission::Representation::RerunBatch.chain_key(exercise), chain_id,
+        expires_in: Submission::Representation::RerunBatch::CHAIN_EXPIRY)
+
+      Submission::Representation::RerunBatch.defer(exercise, chain_id)
     end
   end
 end

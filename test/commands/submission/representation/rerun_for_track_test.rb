@@ -279,6 +279,79 @@ class Submission::Representation::RerunForTrackTest < ActiveSupport::TestCase
     assert_equal [submission], @tooling_jobs.pluck(:submission)
   end
 
+  test "skips a submission that always raises, and finishes the exercise" do
+    submissions = Array.new(60) { create_submission("old", new_ast: "new") }
+    broken = submissions[-10]
+    fake_representer!
+    original = Submission::Representation::Init.method(:call)
+    Submission::Representation::Init.stubs(:call).with do |submission, **kwargs|
+      raise Git::MissingCommitError, submission.git_sha if submission == broken
+
+      original.unbind.bind_call(Submission::Representation::Init, submission, **kwargs)
+      true
+    end
+    Sentry.expects(:capture_exception).with(instance_of(Git::MissingCommitError), extra: { submission_id: broken.id }).once
+
+    rerun!
+
+    assert_equal (submissions - [broken]).map(&:id).sort, @tooling_jobs.map { |job| job[:submission].id }.sort
+    (submissions - [broken]).each { |submission| assert_equal representation("new"), submission.reload.exercise_representation }
+    assert performed_commands["Submission::Representation::FinishRerun"].positive?
+  end
+
+  test "starting the rerun again stops the chain that's already running" do
+    submissions = Array.new(60) { create_submission(nil, status: :queued, new_ast: "new") }
+    fake_representer!
+    run_first_chunk!
+    assert_equal 50, @tooling_jobs.size
+    first_chain = enqueued_jobs.dup
+    clear_enqueued_jobs
+
+    Submission::Representation::RerunForTrack.(@track)
+    perform_enqueued_jobs_until_empty
+    enqueued_jobs.concat(first_chain)
+    perform_enqueued_jobs_until_empty
+
+    assert_equal 50 + 60, @tooling_jobs.size
+    assert_equal submissions.map(&:id).sort, @tooling_jobs.drop(50).map { |job| job[:submission].id }.sort
+    assert_equal 1, performed_commands["Submission::Representation::FinishRerun"]
+  end
+
+  test "a chain that was lost can be started again" do
+    submissions = Array.new(60) { create_submission(nil, status: :queued, new_ast: "new") }
+    fake_representer!
+    run_first_chunk!
+
+    # The worker running the next chunk was killed, and the job was lost
+    clear_enqueued_jobs
+    @tooling_jobs.clear
+    Submission::Representation::RerunForTrack.(@track)
+    perform_enqueued_jobs_until_empty
+
+    assert_equal submissions.map(&:id).sort, @tooling_jobs.map { |job| job[:submission].id }.sort
+  end
+
+  test "moves published solutions in batches" do
+    old = create_old_representation("old")
+    template = create_submission("old", new_ast: "new", published_as: old)
+    rerun!
+    new = representation("new")
+    clone_published_solutions!(template, 2_499)
+    Exercise::Representation::Recache.(old)
+    clear_enqueued_jobs
+
+    updates = []
+    count_updates = ->(*, payload) { updates << payload[:sql] if payload[:sql].start_with?("UPDATE solutions") }
+    ActiveSupport::Notifications.subscribed(count_updates, "sql.active_record") do
+      Submission::Representation::FinishRerun.(@exercise)
+    end
+
+    assert_equal 3, updates.size
+    assert_equal 2_500, Solution.where(published_exercise_representation_id: new.id).count
+    assert_equal 2_500, new.reload.num_published_solutions
+    assert_equal 0, old.reload.num_published_solutions
+  end
+
   test "reruns the whole chunk again when a submission raises" do
     create_old_representation("old", :with_feedback)
     submissions = Array.new(3) { create_submission("old", new_ast: "new") }
@@ -294,11 +367,11 @@ class Submission::Representation::RerunForTrackTest < ActiveSupport::TestCase
     Sentry.expects(:capture_exception).once
     clear_enqueued_jobs
 
-    assert_raises(ActiveRecord::LockWaitTimeout) { Submission::Representation::RerunBatch.(@exercise) }
+    assert_raises(ActiveRecord::LockWaitTimeout) { Submission::Representation::RerunBatch.(@exercise, "chain") }
     assert_no_enqueued_jobs
 
     # The job system retries the job
-    Submission::Representation::RerunBatch.(@exercise)
+    Submission::Representation::RerunBatch.(@exercise, "chain")
     perform_enqueued_jobs_until_empty
     process_tooling_jobs!
     perform_enqueued_jobs_until_empty
@@ -419,9 +492,9 @@ class Submission::Representation::RerunForTrackTest < ActiveSupport::TestCase
 
     finish = Submission::Representation::FinishRerun.new(@exercise)
     finish.singleton_class.prepend(Module.new do
-      def update_until_done!(sql)
+      def move_published_solutions!
         super
-        raise "restarted" if sql.include?("moved AS")
+        raise "restarted"
       end
     end)
     Sentry.expects(:capture_exception).once
@@ -636,12 +709,12 @@ class Submission::Representation::RerunForTrackTest < ActiveSupport::TestCase
 
   def cached_columns = Exercise::Representation.order(:id).map { |representation| representation.attributes.slice(*CACHED_COLUMNS) }
 
-  # The queries that FinishRerun runs, with any numbers taken out
+  # The queries that FinishRerun runs, with any numbers and lists of numbers taken out
   def finish_queries
     exercise = Exercise.find(@exercise.id)
     queries = []
     instantiated = 0
-    count_queries = ->(*, payload) { queries << payload[:sql].gsub(/\d+/, "N") unless payload[:name] == "SCHEMA" }
+    count_queries = ->(*, payload) { queries << payload[:sql].gsub(/\d+(,\s*\d+)*/, "N") unless payload[:name] == "SCHEMA" }
     count_records = ->(*, payload) { instantiated += payload[:record_count] }
 
     ActiveSupport::Notifications.subscribed(count_queries, "sql.active_record") do
@@ -652,6 +725,38 @@ class Submission::Representation::RerunForTrackTest < ActiveSupport::TestCase
 
     assert_equal 0, instantiated
     queries
+  end
+
+  def run_first_chunk!
+    clear_enqueued_jobs
+    Submission::Representation::RerunForTrack.(@track)
+    clear_enqueued_jobs
+    Submission::Representation::RerunBatch.(@exercise, Rails.cache.read(Submission::Representation::RerunBatch.chain_key(@exercise)))
+  end
+
+  # Copies a published solution, with its submission, iteration and links, as
+  # fast as the database can.
+  def clone_published_solutions!(template, num)
+    offset = Solution.maximum(:id) + 1000
+    solution = template.solution
+    clone_rows!("solutions", solution.id, num, "'id', #{offset} + g, 'uuid', md5('s' || g), " \
+      "'public_uuid', md5('p' || g), 'unique_key', md5('k' || g), 'user_id', #{solution.user_id}")
+    clone_rows!("submissions", template.id, num, "'id', #{offset} + g, 'uuid', md5('b' || g), 'solution_id', #{offset} + g")
+    clone_rows!("iterations", template.iteration.id, num,
+      "'id', #{offset} + g, 'uuid', md5('i' || g), 'solution_id', #{offset} + g, 'submission_id', #{offset} + g")
+    Submission::Representation.where(submission: template).each_with_index do |link, idx|
+      clone_rows!("submission_representations", link.id, num,
+        "'id', #{offset * (idx + 2)} + g, 'submission_id', #{offset} + g, 'tooling_job_id', md5('#{idx}' || g)")
+    end
+  end
+
+  def clone_rows!(table, id, num, changes)
+    ActiveRecord::Base.connection.execute(<<~SQL)
+      INSERT INTO #{table}
+      SELECT (jsonb_populate_record(NULL::#{table}, to_jsonb(t) || jsonb_build_object(#{changes}))).*
+      FROM #{table} t, generate_series(1, #{num}) g
+      WHERE t.id = #{id}
+    SQL
   end
 
   def command_name(job) = (job["arguments"] || job[:args]).first.to_s

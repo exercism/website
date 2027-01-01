@@ -4,9 +4,12 @@
 # few statements over the whole exercise, so it never loads solutions one by one
 # and it's safe to run again at any time.
 #
-# Students can submit and publish while this runs. If one of them changes a row
-# after a statement has read it, the statement leaves that row alone, and runs
-# again to work from what the student's change stored.
+# Students can submit and publish while this runs. Solutions are moved in
+# batches, and each batch locks its solutions before it works out where they
+# belong, so a student's change either lands first and is read here, or waits
+# until the batch is done. If a representation is recached by someone else
+# after the recache has read it, the recache leaves it alone, and runs again to
+# work from what was stored.
 class Submission::Representation::FinishRerun
   include Mandate
 
@@ -19,8 +22,8 @@ class Submission::Representation::FinishRerun
     Rails.cache.delete(Submission::Representation::ScheduleFinishRerun.cache_key(exercise))
 
     with_exercise_lock do
-      update_until_done!(MOVE_PUBLISHED_SOLUTIONS)
-      update_until_done!(RECACHE_REPRESENTATIONS)
+      move_published_solutions!
+      recache_representations!
     end
   rescue StandardError => e
     Sentry.capture_exception(e)
@@ -39,18 +42,34 @@ class Submission::Representation::FinishRerun
     connection.execute(sanitize("SELECT pg_advisory_unlock(hashtext('finish_rerun'), :exercise_id)"))
   end
 
-  # Each statement returns the number of rows it meant to change and the number
-  # it changed. They differ if a student changed one of the rows in between.
-  def update_until_done!(sql)
+  def move_published_solutions!
+    after_id = 0
+    after_id = move_batch!(after_id) while after_id
+  end
+
+  # Returns the id to start the next batch after, or nil once there are no more.
+  def move_batch!(after_id)
+    ActiveRecord::Base.transaction do
+      ids = connection.exec_query(sanitize(LOCK_SOLUTIONS, after_id:, batch_size: MOVE_BATCH_SIZE)).rows.flatten
+      next if ids.empty?
+
+      connection.exec_query(sanitize(MOVE_PUBLISHED_SOLUTIONS, ids:))
+      ids.last
+    end
+  end
+
+  # The statement returns the number of rows it meant to change and the number
+  # it changed. They differ if someone recached one of the rows in between.
+  def recache_representations!
     MAX_PASSES.times do
-      num_changes, num_updated = connection.exec_query(sanitize(sql)).rows.first
+      num_changes, num_updated = connection.exec_query(sanitize(RECACHE_REPRESENTATIONS)).rows.first
       return if num_changes == num_updated
     end
 
     raise StillChanging, "Exercise #{exercise.id} kept changing while its rerun finished"
   end
 
-  def sanitize(sql) = ActiveRecord::Base.sanitize_sql_array([sql, params])
+  def sanitize(sql, **extra) = ActiveRecord::Base.sanitize_sql_array([sql, params.merge(extra)])
   def connection = ActiveRecord::Base.connection
 
   memoize
@@ -66,55 +85,50 @@ class Submission::Representation::FinishRerun
   end
 
   MAX_PASSES = 5
+  MOVE_BATCH_SIZE = 1000
+
+  LOCK_SOLUTIONS = <<~SQL.freeze
+    SELECT id
+    FROM solutions
+    WHERE exercise_id = :exercise_id AND published_at IS NOT NULL AND id > :after_id
+    ORDER BY id
+    LIMIT :batch_size
+    FOR NO KEY UPDATE
+  SQL
 
   # A published solution belongs with the representation of its latest published
   # iteration, as Solution#published_iterations and Submission#exercise_representation
   # work it out. A solution with no representation to move to stays where it is.
   MOVE_PUBLISHED_SOLUTIONS = <<~SQL.freeze
-    WITH targets AS MATERIALIZED (
-      SELECT solutions.id,
-        solutions.published_iteration_id,
-        solutions.published_exercise_representation_id AS old_representation_id,
-        representation.id AS new_representation_id
-      FROM solutions
-      CROSS JOIN LATERAL (
-        SELECT iterations.submission_id
-        FROM iterations
-        WHERE iterations.solution_id = solutions.id AND iterations.deleted_at IS NULL
-        ORDER BY iterations.id = solutions.published_iteration_id DESC, iterations.idx DESC, iterations.id DESC
-        LIMIT 1
-      ) iteration
-      CROSS JOIN LATERAL (
-        SELECT exercise_representations.id
-        FROM submissions
-        JOIN submission_representations
-          ON submission_representations.submission_id = submissions.id
-          AND submission_representations.exercise_representer_version = submissions.exercise_representer_version
-        JOIN exercise_representations
-          ON exercise_representations.exercise_id_and_ast_digest_idx_cache = submission_representations.exercise_id_and_ast_digest_idx_cache
-        WHERE submissions.id = iteration.submission_id
-        ORDER BY submission_representations.id DESC,
-          exercise_representations.exercise_version DESC,
-          exercise_representations.id DESC
-        LIMIT 1
-      ) representation
-      WHERE solutions.exercise_id = :exercise_id
-        AND solutions.published_at IS NOT NULL
-        AND solutions.published_exercise_representation_id IS DISTINCT FROM representation.id
-    ),
-    moved AS (
-      UPDATE solutions
-      SET published_exercise_representation_id = targets.new_representation_id
-      FROM targets
-      WHERE solutions.id = targets.id
-        AND solutions.published_at IS NOT NULL
-        AND solutions.published_iteration_id IS NOT DISTINCT FROM targets.published_iteration_id
-        AND solutions.published_exercise_representation_id IS NOT DISTINCT FROM targets.old_representation_id
-      RETURNING 1
-    )
-    SELECT (SELECT COUNT(*) FROM targets), (SELECT COUNT(*) FROM moved)
+    UPDATE solutions
+    SET published_exercise_representation_id = representation.id
+    FROM solutions locked
+    CROSS JOIN LATERAL (
+      SELECT iterations.submission_id
+      FROM iterations
+      WHERE iterations.solution_id = locked.id AND iterations.deleted_at IS NULL
+      ORDER BY iterations.id = locked.published_iteration_id DESC, iterations.idx DESC, iterations.id DESC
+      LIMIT 1
+    ) iteration
+    CROSS JOIN LATERAL (
+      SELECT exercise_representations.id
+      FROM submissions
+      JOIN submission_representations
+        ON submission_representations.submission_id = submissions.id
+        AND submission_representations.exercise_representer_version = submissions.exercise_representer_version
+      JOIN exercise_representations
+        ON exercise_representations.exercise_id_and_ast_digest_idx_cache = submission_representations.exercise_id_and_ast_digest_idx_cache
+      WHERE submissions.id = iteration.submission_id
+      ORDER BY submission_representations.id DESC,
+        exercise_representations.exercise_version DESC,
+        exercise_representations.id DESC
+      LIMIT 1
+    ) representation
+    WHERE locked.id IN (:ids)
+      AND solutions.id = locked.id
+      AND solutions.published_exercise_representation_id IS DISTINCT FROM representation.id
   SQL
-  private_constant :MAX_PASSES, :MOVE_PUBLISHED_SOLUTIONS
+  private_constant :MAX_PASSES, :MOVE_BATCH_SIZE, :LOCK_SOLUTIONS, :MOVE_PUBLISHED_SOLUTIONS
 
   # Works out the same columns as Exercise::Representation::Recache and
   # UpdateNumSubmissions. Of the authors with the same reputation, the one with

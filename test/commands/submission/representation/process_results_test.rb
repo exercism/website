@@ -64,10 +64,25 @@ class Submission::Representation::ProcessResultsTest < ActiveSupport::TestCase
     assert_equal 2, Submission::Representation.count
   end
 
+  test "a rerun's result that raises is reported, and the request still succeeds" do
+    Rails.env.stubs(:production?).returns(true)
+    Submission::Representation::ProcessRerun.stubs(:call).raises(RuntimeError, "broken")
+    Sentry.expects(:capture_exception).once
+
+    process!("a", reason: :rerun)
+  end
+
+  test "a rerun's result that hits a database problem fails the request, so that it's sent again" do
+    Submission::Representation::ProcessRerun.stubs(:call).raises(ActiveRecord::LockWaitTimeout, "lock")
+    Sentry.expects(:capture_exception).never
+
+    assert_raises(ActiveRecord::LockWaitTimeout) { process!("a", reason: :rerun) }
+  end
+
   private
-  def process!(ast, ops_status: 200, representer_version: 1, tooling_job_id: SecureRandom.uuid)
+  def process!(ast, ops_status: 200, representer_version: 1, tooling_job_id: SecureRandom.uuid, reason: nil)
     Submission::Representation::ProcessResults.(
-      Submission.find(@submission.id), @submission.git_sha, nil, tooling_job_id, ops_status,
+      Submission.find(@submission.id), @submission.git_sha, reason, tooling_job_id, ops_status,
       ast, Submission::Representation.digest_ast(ast), {}, representer_version, 1
     )
   end

@@ -42,6 +42,29 @@ class ApplicationJobTest < ActiveJob::TestCase
     end
   end
 
+  class TestAfterCommitJob < ApplicationJob
+    def perform; end
+  end
+
+  test "a job queued inside a transaction is queued once it commits" do
+    ActiveRecord::Base.transaction do
+      TestAfterCommitJob.perform_later
+
+      assert_no_enqueued_jobs only: TestAfterCommitJob
+    end
+
+    assert_enqueued_jobs 1, only: TestAfterCommitJob
+  end
+
+  test "a job queued inside a transaction that rolls back is never queued" do
+    ActiveRecord::Base.transaction do
+      TestAfterCommitJob.perform_later
+      raise ActiveRecord::Rollback
+    end
+
+    assert_no_enqueued_jobs only: TestAfterCommitJob
+  end
+
   test "deadlock retries the job" do
     assert_enqueued_with(job: TestDeadlockedJob) do
       TestDeadlockedJob.perform_now

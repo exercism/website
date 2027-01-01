@@ -14,8 +14,7 @@ class User::Notification < ApplicationRecord
   belongs_to :track, optional: true
   belongs_to :exercise, optional: true
 
-  # The notifications a mentor gets about the discussions they mentor. The
-  # notifications page lists them under Mentoring.
+  # Show these under Mentoring on the notifications page (see User::Notification::Retrieve).
   MENTOR_TYPES = %w[
     User::Notifications::StudentAddedIterationNotification
     User::Notifications::StudentRepliedToDiscussionNotification

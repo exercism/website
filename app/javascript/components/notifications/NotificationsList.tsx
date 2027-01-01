@@ -24,8 +24,7 @@ const MARK_AS_UNREAD_DEFAULT_ERROR = new Error(
   'Unable to mark notifications as unread'
 )
 
-// Each tab is a category of notification (see User::Notification::Retrieve).
-// All sends no category.
+// Send no category for All, so the API returns every notification (see User::Notification::Retrieve).
 const CATEGORIES = ['all', 'forum', 'mentoring', 'general'] as const
 type Category = (typeof CATEGORIES)[number]
 
@@ -58,7 +57,6 @@ export default function NotificationsList({
   const { t } = useAppTranslation('components/notifications/')
   const queryClient = useQueryClient()
 
-  const [currentData, setCurrentData] = useState<APIResponse | undefined>()
   const { request, setPage, setQuery } = useList(initialRequest)
   const category: Category = request.query.category || 'all'
   const handleCategoryChange = useCallback(
@@ -81,6 +79,8 @@ export default function NotificationsList({
     error,
     isFetching,
   } = usePaginatedRequestQuery<APIResponse, Error | Response>(cacheKey, request)
+  // Start from the initial data, so the server renders the list.
+  const [currentData, setCurrentData] = useState(resolvedData)
 
   useEffect(() => {
     if (!isFetching) setCurrentData(resolvedData)

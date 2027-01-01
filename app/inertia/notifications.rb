@@ -1,6 +1,5 @@
-# The user's notifications, at /notifications (pages/Notifications/Index.tsx).
-# The page loads each tab and page of the list from API::NotificationsController,
-# so the props hold only the list the URL asks for.
+# Render the user's notifications at /notifications (pages/Notifications/Index.tsx). Pass only the list
+# the URL asks for, because the page loads every other tab and page from API::NotificationsController.
 class Inertia::Notifications < Inertia::Page
   component "Notifications/Index"
   access :private

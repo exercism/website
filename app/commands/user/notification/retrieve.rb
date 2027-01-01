@@ -38,8 +38,7 @@ class User::Notification::Retrieve
     @notifications = user.notifications.visible.includes(:track, :exercise)
   end
 
-  # The tabs on the notifications page. General has every notification that
-  # the other two don't. Any other category lists them all.
+  # Filter to the notifications page's tab, and leave the list whole for All or an unknown category.
   def filter!
     forum_types = User::Notifications::AboutForum::TYPES
     mentor_types = User::Notification::MENTOR_TYPES

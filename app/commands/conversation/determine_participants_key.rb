@@ -3,7 +3,7 @@ class Conversation::DetermineParticipantsKey
 
   initialize_with :people
 
-  # A digest, so a large group's key still fits in the unique index.
+  # Hash the ids, so a large group's key still fits in the unique index.
   def call = Digest::SHA256.hexdigest(ids.join(","))
 
   private

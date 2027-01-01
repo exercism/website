@@ -54,6 +54,9 @@ class Solution::UpdateToLatestExerciseVersion
   end
 
   def rerun_submission_representation!
+    # Like the basic representation, Rosetta's depends only on the student's code and the exercise's
+    # version, and a rerun of the whole track picks up any change.
+    return if solution.track.rosetta_representations?
     return unless solution.exercise.has_representer?
 
     # We might have already run this when running the head test run

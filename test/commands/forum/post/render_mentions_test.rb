@@ -15,7 +15,7 @@ class Forum::Post::RenderMentionsTest < ActiveSupport::TestCase
 
     html = Markdown::ParseForForum.("Thanks @bob")
 
-    assert_equal %(<p>Thanks #{unlinked_mention("bob")}</p>\n), html
+    assert_equal %(<p>Thanks <strong class="mention">@bob</strong></p>\n), html
   end
 
   test "leaves unknown handles as text" do
@@ -27,7 +27,7 @@ class Forum::Post::RenderMentionsTest < ActiveSupport::TestCase
 
     html = Markdown::ParseForForum.("Hi @erikschierboom")
 
-    assert_equal %(<p>Hi #{unlinked_mention("ErikSchierboom")}</p>\n), html
+    assert_equal %(<p>Hi <strong class="mention">@ErikSchierboom</strong></p>\n), html
   end
 
   test "skips mentions in inline code and code blocks" do
@@ -68,7 +68,7 @@ class Forum::Post::RenderMentionsTest < ActiveSupport::TestCase
 
     html = Markdown::ParseForForum.("@bob 1 &lt; 2")
 
-    assert_equal %(<p>#{unlinked_mention("bob")} 1 &lt; 2</p>\n), html
+    assert_equal %(<p><strong class="mention">@bob</strong> 1 &lt; 2</p>\n), html
   end
 
   test "looks users up in one query" do
@@ -77,11 +77,5 @@ class Forum::Post::RenderMentionsTest < ActiveSupport::TestCase
     html = Markdown::Parse.("@alice @bob @alice @carol", strip_h1: false)
 
     assert_queries_count(2) { Forum::Post::RenderMentions.(html) }
-  end
-
-  private
-  def unlinked_mention(handle)
-    title = "@#{handle} doesn't have a public profile, but they've been notified of this mention."
-    %(<strong class="mention" title="#{title}">@#{handle}</strong>)
   end
 end

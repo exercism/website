@@ -19,6 +19,7 @@ import {
   highlightFootnoteInUrl,
   type FootnoteClasses,
 } from '@/utils/forum/footnotes'
+import { unlinkedMentionAt } from '@/utils/forum/mentions'
 import { localizeTimes } from '@/utils/forum/local-time'
 import { drawMath, type MathClasses } from '@/utils/forum/math'
 import { pageLocale } from '@/utils/page-locale'
@@ -48,6 +49,14 @@ import {
 } from '@/utils/forum/sortable-tables'
 import styles from './MarkdownContent.module.css'
 
+interface HoveredTip {
+  element: HTMLElement
+  label: string
+  // A spoiler can be large, so its tooltip sits just above the pointer.
+  followCursor?: boolean
+  className?: string
+}
+
 interface MarkdownContentProps {
   html: string
   // The thread's answer. Quotes of it are marked, so they are redrawn when it
@@ -63,7 +72,8 @@ interface MarkdownContentProps {
 // paints, so once KaTeX has loaded, the composer's preview doesn't flash the
 // TeX on each keystroke. Mermaid diagrams are drawn the same way, as they need
 // a browser to measure their text. A spoiler stays blurred until it is clicked.
-// Clicking a table's heading sorts the table by that column.
+// Clicking a table's heading sorts the table by that column. Hovering over an
+// @mention with no link says that the user was still notified.
 export function MarkdownContent({ html, answerNumber }: MarkdownContentProps) {
   const ref = useHighlighting<HTMLDivElement>(html)
 
@@ -119,9 +129,43 @@ export function MarkdownContent({ html, answerNumber }: MarkdownContentProps) {
     [html]
   )
 
-  // The hidden spoiler under the pointer, which the site's tooltip points at.
-  const { t } = useAppTranslation('utils/forum/spoilers.ts')
-  const [hoveredSpoiler, setHoveredSpoiler] = useState<HTMLElement | null>(null)
+  // The hidden spoiler or unlinked mention under the pointer, which the site's
+  // tooltip points at.
+  const { t } = useAppTranslation([
+    'utils/forum/spoilers.ts',
+    'utils/forum/mentions.ts',
+  ])
+  const [hoveredTip, setHoveredTip] = useState<HoveredTip | null>(null)
+
+  const tipAt = (target: EventTarget | null): HoveredTip | null => {
+    const spoiler = hiddenSpoilerAt(target)
+    if (spoiler) {
+      return {
+        element: spoiler,
+        label: t('utils/forum/spoilers.ts:clickToReveal'),
+        followCursor: true,
+      }
+    }
+    const mention = unlinkedMentionAt(target)
+    if (mention) {
+      return {
+        element: mention.element,
+        label: t('utils/forum/mentions.ts:unlinkedMention', {
+          handle: mention.handle,
+        }),
+        className: styles.mentionTip,
+      }
+    }
+    return null
+  }
+
+  // Keep the same tooltip while the pointer moves within its element.
+  const handleMouseOver = (event: MouseEvent) => {
+    const tip = tipAt(event.target)
+    setHoveredTip((current) =>
+      current && tip && current.element === tip.element ? current : tip
+    )
+  }
 
   const handleClick = (event: MouseEvent) => {
     // The first click on a spoiler only reveals it, so a link or a quote
@@ -129,7 +173,7 @@ export function MarkdownContent({ html, answerNumber }: MarkdownContentProps) {
     if (handleSpoilerClick(event.target)) {
       event.preventDefault()
       event.stopPropagation()
-      setHoveredSpoiler(null)
+      setHoveredTip(null)
       return
     }
     handleCodeCopyClick(event.target, styles as CodeBlockClasses)
@@ -152,18 +196,17 @@ export function MarkdownContent({ html, answerNumber }: MarkdownContentProps) {
         className={`c-textual-content --base ${styles.content}`}
         onClick={handleClick}
         onKeyDown={handleKeyDown}
-        onMouseOver={(event) =>
-          setHoveredSpoiler(hiddenSpoilerAt(event.target))
-        }
-        onMouseLeave={() => setHoveredSpoiler(null)}
+        onMouseOver={handleMouseOver}
+        onMouseLeave={() => setHoveredTip(null)}
         dangerouslySetInnerHTML={{ __html: content }}
       />
-      {hoveredSpoiler ? (
+      {hoveredTip ? (
         <ActionTip
-          label={t('clickToReveal')}
-          reference={hoveredSpoiler}
+          label={hoveredTip.label}
+          reference={hoveredTip.element}
+          className={hoveredTip.className}
           open
-          followCursor
+          followCursor={hoveredTip.followCursor}
         />
       ) : null}
     </>

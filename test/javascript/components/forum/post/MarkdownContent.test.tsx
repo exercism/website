@@ -24,6 +24,24 @@ describe('MarkdownContent', () => {
     expect(screen.queryByText('Click to reveal')).toBeNull()
   })
 
+  it("shows the site's tooltip on a mention of a user with no public profile", async () => {
+    const { container } = render(
+      <MarkdownContent html='<p>Thanks <strong class="mention">@bob</strong></p>' />
+    )
+
+    fireEvent.mouseOver(screen.getByText('@bob'))
+    expect(
+      await screen.findByText(
+        "@bob doesn't have a public profile, but they've been notified of this mention."
+      )
+    ).toBeInTheDocument()
+
+    fireEvent.mouseLeave(container.firstElementChild as Element)
+    expect(
+      screen.queryByText(/doesn't have a public profile/)
+    ).not.toBeInTheDocument()
+  })
+
   it('links each footnote to its note and back, and handles the click itself so the browser makes no jump', () => {
     render(<MarkdownContent html={FOOTNOTE_HTML} />)
 

@@ -24,6 +24,10 @@ const MARK_AS_UNREAD_DEFAULT_ERROR = new Error(
   'Unable to mark notifications as unread'
 )
 
+// Send no category for All, so the API returns every notification (see User::Notification::Retrieve).
+const CATEGORIES = ['all', 'forum', 'mentoring', 'general'] as const
+type Category = (typeof CATEGORIES)[number]
+
 export type Links = {
   markAsRead: string
   markAllAsRead: string
@@ -53,8 +57,18 @@ export default function NotificationsList({
   const { t } = useAppTranslation('components/notifications/')
   const queryClient = useQueryClient()
 
-  const [currentData, setCurrentData] = useState<APIResponse | undefined>()
-  const { request, setPage } = useList(initialRequest)
+  const { request, setPage, setQuery } = useList(initialRequest)
+  const category: Category = request.query.category || 'all'
+  const handleCategoryChange = useCallback(
+    (category: Category) => {
+      setQuery({
+        ...request.query,
+        category: category === 'all' ? undefined : category,
+        page: 1,
+      })
+    },
+    [request.query, setQuery]
+  )
   const cacheKey = useMemo(
     () => ['notifications-list', removeEmpty(request.query)],
     [request.query]
@@ -65,6 +79,8 @@ export default function NotificationsList({
     error,
     isFetching,
   } = usePaginatedRequestQuery<APIResponse, Error | Response>(cacheKey, request)
+  // Start from the initial data, so the server renders the list.
+  const [currentData, setCurrentData] = useState(resolvedData)
 
   useEffect(() => {
     if (!isFetching) setCurrentData(resolvedData)
@@ -171,6 +187,24 @@ export default function NotificationsList({
             </button>
           </div>
         </header>
+        <div className="tabs" role="tablist">
+          {CATEGORIES.map((id) => {
+            const title = t(`notificationsList.tabs.${id}`)
+
+            return (
+              <button
+                key={id}
+                type="button"
+                role="tab"
+                aria-selected={id === category}
+                className={`c-tab ${id === category ? 'selected' : ''}`}
+                onClick={() => handleCategoryChange(id)}
+              >
+                <span data-text={title}>{title}</span>
+              </button>
+            )
+          })}
+        </div>
         <FetchingBoundary
           error={error}
           status={status}

@@ -45,7 +45,6 @@ import type { Track as MentoringTestimonialsListTrack } from '@/components/mento
 import type { Category as JourneyPageCategory } from '@/components/journey/JourneyPage'
 import type { Links as TrackMenuLinks } from '@/components/dropdowns/TrackMenu'
 import { type IterationsListProps } from '@/components/student/IterationsList'
-import type { Links as NotificationsListLinks } from '@/components/notifications/NotificationsList'
 import type { Request } from '@/hooks/request-query'
 import type { Request as MentoringInboxRequest } from '@/components/mentoring/Inbox'
 import type { AutomationProps } from '@/components/mentoring/automation/Representation'
@@ -173,9 +172,6 @@ const IterationSummaryWithWebsockets = lazy(
   () => import('@/components/track/IterationSummary')
 )
 
-const NotificationsList = lazy(
-  () => import('@/components/notifications/NotificationsList')
-)
 const WelcomeModal = lazy(
   () => import('@/components/modals/welcome-modal/WelcomeModal')
 )
@@ -579,14 +575,6 @@ initReact({
       <TrackMenuDropdown
         track={data.track}
         links={camelizeKeysAs<TrackMenuLinks>(data.links)}
-      />
-    </Suspense>
-  ),
-  'notifications-notifications-list': (data: any) => (
-    <Suspense fallback={RenderLoader()}>
-      <NotificationsList
-        request={camelizeKeysAs<Request>(data.request)}
-        links={camelizeKeysAs<NotificationsListLinks>(data.links)}
       />
     </Suspense>
   ),

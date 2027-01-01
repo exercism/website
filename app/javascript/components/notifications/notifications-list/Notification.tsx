@@ -1,6 +1,6 @@
 import React from 'react'
 import { Notification as NotificationType } from '../../types'
-import { fromNow } from '../../../utils/time'
+import { LocalTime } from '@/inertia/BrowserOnly'
 import { GraphicalIcon } from '../../common'
 
 const NotificationImage = ({
@@ -36,7 +36,9 @@ const NotificationContent = ({
   return (
     <div className="content">
       <div className="text" dangerouslySetInnerHTML={{ __html: text }} />
-      <div className="created-at">{fromNow(createdAt)}</div>
+      <div className="created-at">
+        <LocalTime dateTime={createdAt} format="fromNow" />
+      </div>
     </div>
   )
 }

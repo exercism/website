@@ -4,7 +4,7 @@ class AssembleNotificationsList
   initialize_with :user, :params
 
   def self.keys
-    %i[page per_page order for_header]
+    %i[page per_page order category for_header]
   end
 
   def call
@@ -51,7 +51,8 @@ class AssembleNotificationsList
       user,
       page: params[:page],
       per_page: params[:per_page],
-      order: params[:order]
+      order: params[:order],
+      category: params[:category]
     )
   end
 end

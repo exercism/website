@@ -53,4 +53,18 @@ class User::Notification::RetrieveTest < ActiveSupport::TestCase
     assert notifications.is_a?(ActiveRecord::Relation)
     refute_respond_to notifications, :current_page
   end
+
+  test "filters by category" do
+    user = create :user
+    forum = create(:forum_post_notification, user:, status: :unread)
+    mentoring = create(:student_replied_to_discussion_notification, user:, status: :unread)
+    student = create(:mentor_started_discussion_notification, user:, status: :unread)
+    badge = create(:acquired_badge_notification, user:, status: :unread)
+
+    assert_equal [forum], User::Notification::Retrieve.(user, category: "forum").to_a
+    assert_equal [mentoring], User::Notification::Retrieve.(user, category: :mentoring).to_a
+    assert_equal [badge, student], User::Notification::Retrieve.(user, category: "general").to_a
+    assert_equal [badge, student, mentoring, forum], User::Notification::Retrieve.(user).to_a
+    assert_equal [badge, student, mentoring, forum], User::Notification::Retrieve.(user, category: "foobar").to_a
+  end
 end

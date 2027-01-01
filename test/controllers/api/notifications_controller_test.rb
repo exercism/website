@@ -49,6 +49,21 @@ class API::NotificationsControllerTest < API::BaseTestCase
     assert_equal expected, JSON.parse(response.body)
   end
 
+  test "index filters by category" do
+    user = create :user
+    setup_user(user)
+
+    forum = create(:forum_post_notification, user:, status: :unread)
+    create(:mentor_started_discussion_notification, user:, status: :unread)
+
+    get api_notifications_path(category: :forum), headers: @headers, as: :json
+    assert_response :ok
+
+    response_json = JSON.parse(response.body)
+    assert_equal [forum.uuid], response_json["results"].pluck("uuid")
+    assert_equal 2, response_json["meta"]["unread_count"]
+  end
+
   ###
   # Marking as read/unread
   ###

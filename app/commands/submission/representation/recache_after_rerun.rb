@@ -8,7 +8,7 @@ class Submission::Representation::RecacheAfterRerun
   initialize_with :exercise, after_id: 0
 
   def call
-    Exercise::Representation.where(id: representation_ids).order(:id).each { |representation| recache!(representation) }
+    Exercise::Representation.where(id: representation_ids).includes(:exercise).order(:id).each { |representation| recache!(representation) }
     queue_next_batch!
   rescue StandardError => e
     Sentry.capture_exception(e)

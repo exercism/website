@@ -3,7 +3,7 @@ class Submission::Representation::Init
 
   # These tracks get their representations from Rosetta. Every other track uses
   # its own representer, or the basic one if it doesn't have one.
-  ROSETTA_TRACK_SLUGS = %w[zig].freeze
+  ROSETTA_TRACK_SLUGS = %w[haskell zig].freeze
 
   # - submission: represents a submission, which shows as queued until it's done.
   # - exercise: only updates the exercise's representations.

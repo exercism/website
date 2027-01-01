@@ -2,6 +2,7 @@ class API::Concepts::MakersController < API::BaseController
   skip_before_action :authenticate_user!
   before_action :authenticate_user
   before_action :use_concept
+  before_action :guard_concept_accessible!
 
   # TODO: (Optional) This needs test coverage
   def index
@@ -32,5 +33,9 @@ class API::Concepts::MakersController < API::BaseController
   def use_concept
     @track = Track.find(params[:track_slug])
     @concept = @track.concepts.find(params[:concept_slug])
+  end
+
+  def guard_concept_accessible!
+    render_404 unless UserTrack.for(current_user, @track).concept_accessible?(@concept)
   end
 end

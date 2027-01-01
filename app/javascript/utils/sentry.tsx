@@ -5,6 +5,7 @@ import {
   safeReloadForChunkError,
 } from './chunk-load-error-handler'
 import { isIgnoredEvent } from './sentry-ignored-events'
+import { describeResponse } from './sentry-response'
 
 // Both the esbuild packs and the Inertia (Vite) bundle call this. Copies of
 // the same Sentry version share one global client, so when both bundles are on
@@ -18,7 +19,9 @@ export function initSentry(): void {
     environment: process.env.NODE_ENV,
     enabled: process.env.NODE_ENV === 'production',
     sendDefaultPii: false,
-    beforeSend: (event) => {
+    beforeSend: (original, hint) => {
+      const event = describeResponse(original, hint)
+
       // Drop non-actionable dynamic import failures (network issues, stale chunks).
       // Error messages vary by browser:
       //   Chrome/Edge: "Failed to fetch dynamically imported module: <url>"

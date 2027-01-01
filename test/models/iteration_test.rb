@@ -21,20 +21,20 @@ class IterationTest < ActiveSupport::TestCase
     solution_1 = create :practice_solution
     iteration_1_1 = create :iteration, deleted_at: nil, idx: 1, solution: solution_1
 
-    assert_equal [iteration_1_1], Iteration.latest.all
+    assert_equal_arrays [iteration_1_1], Iteration.latest.all
 
     # Solution with one deleted iteration
     solution_2 = create :practice_solution
     create :iteration, deleted_at: Time.current, idx: 1, solution: solution_2
 
-    assert_equal [iteration_1_1], Iteration.latest.all
+    assert_equal_arrays [iteration_1_1], Iteration.latest.all
 
     # Solution with one active and one deleted iteration
     solution_3 = create :practice_solution
     create :iteration, deleted_at: Time.current, idx: 1, solution: solution_3
     iteration_3_2 = create :iteration, deleted_at: nil, idx: 2, solution: solution_3
 
-    assert_equal [iteration_1_1, iteration_3_2], Iteration.latest.all
+    assert_equal_arrays [iteration_1_1, iteration_3_2], Iteration.latest.all
 
     # Solution with multiple deleted iterations
     solution_4 = create :practice_solution
@@ -42,14 +42,14 @@ class IterationTest < ActiveSupport::TestCase
     create :iteration, deleted_at: Time.current, idx: 2, solution: solution_4
     create :iteration, deleted_at: Time.current, idx: 3, solution: solution_4
 
-    assert_equal [iteration_1_1, iteration_3_2], Iteration.latest.all
+    assert_equal_arrays [iteration_1_1, iteration_3_2], Iteration.latest.all
 
     # Solution with multiple active iterations
     solution_5 = create :practice_solution
     create :iteration, deleted_at: nil, idx: 1, solution: solution_5
     iteration_5_2 = create :iteration, deleted_at: nil, idx: 2, solution: solution_5
 
-    assert_equal [iteration_1_1, iteration_3_2, iteration_5_2], Iteration.latest.all
+    assert_equal_arrays [iteration_1_1, iteration_3_2, iteration_5_2], Iteration.latest.all
 
     # Solution with multiple deleted iterations
     solution_6 = create :practice_solution
@@ -59,7 +59,7 @@ class IterationTest < ActiveSupport::TestCase
     create :iteration, deleted_at: Time.current, idx: 4, solution: solution_6
     create :iteration, deleted_at: Time.current, idx: 5, solution: solution_6
 
-    assert_equal [iteration_1_1, iteration_3_2, iteration_5_2, iteration_6_2], Iteration.latest.all
+    assert_equal_arrays [iteration_1_1, iteration_3_2, iteration_5_2, iteration_6_2], Iteration.latest.all
   end
 
   test "published?" do

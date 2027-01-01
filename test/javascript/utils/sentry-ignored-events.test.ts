@@ -52,6 +52,31 @@ describe('isIgnoredEvent', () => {
       ),
     ],
     [
+      "an error in a student's code in the test runner",
+      eventWith('ReferenceError', 'MAX is not defined', [
+        {
+          filename:
+            'blob:https://exercism.org/f620bbbf-49ef-433a-960b-c98c976f24c1',
+          function: 'queueTest',
+        },
+        {
+          filename:
+            'blob:https://exercism.org/354d01ca-d201-4683-9b6a-8d465a5f4b53',
+          function: 'new Robot',
+        },
+      ]),
+    ],
+    [
+      "an error in a timer set by a student's code",
+      eventWith('ReferenceError', 'resolve is not defined', [
+        ourFrame,
+        {
+          filename:
+            'blob:https://exercism.org/3955ee1a-a712-4744-ae09-da6e61c2d90e',
+        },
+      ]),
+    ],
+    [
       "Firefox's too much recursion",
       eventWith('InternalError', 'too much recursion', [ourFrame]),
     ],

@@ -259,11 +259,6 @@ resource :about, controller: 'about', only: [:show] do
   get :impact
   get :testimonials
   get :team
-  get :hiring
-  get :hiring_content, path: "hiring/content-2", as: :hiring_2
-  get :hiring_community, path: "hiring/community-3", as: :hiring_3
-  get :hiring_front_end_developer, path: "hiring/front-end-developer-4", as: :hiring_4
-  get :hiring_rails_developer, path: "hiring/rails-developer-5", as: :hiring_5
   get :individual_supporters, path: "supporters/individuals", as: :individual_supporters
   # get :organisation_supporters, path: "supporters/organisations", as: :organisation_supporters
 

@@ -117,4 +117,108 @@ class Submission::Representation::InitTest < ActiveSupport::TestCase
     Submission::Representation::Init.(submission)
     assert_equal 'queued', submission.representation_status
   end
+
+  test "a rerun doesn't change the submission's status" do
+    submission = create :submission, representation_status: :generated
+
+    ToolingJob::Create.expects(:call).with(
+      submission, :representer, git_sha: "foobar", run_in_background: true, context: { reason: :rerun }
+    )
+
+    Submission::Representation::Init.(submission, type: :rerun, git_sha: "foobar", run_in_background: true)
+    assert submission.reload.representation_generated?
+  end
+
+  test "a rerun on a track without its own representer runs straight away" do
+    submission = create :submission
+    submission.track.stubs(has_representer?: false)
+
+    Submission::Representation::GenerateBasic.expects(:call).with(submission, git_sha: "foobar", reason: :rerun)
+
+    Submission::Representation::Init.(submission, type: :rerun, git_sha: "foobar")
+    assert submission.reload.representation_not_queued?
+  end
+
+  test "uses Rosetta if the track is on the list" do
+    submission = create_rosetta_submission
+
+    ToolingJob::Create.expects(:call).never
+    Submission::Representation::GenerateBasic.expects(:defer).never
+    Submission::Representation::Generate.expects(:defer).with(submission, submission.git_sha, reason: nil)
+
+    Submission::Representation::Init.(submission)
+    assert_equal 'queued', submission.representation_status
+  end
+
+  test "doesn't use Rosetta if the track isn't on the list" do
+    submission = create :submission, solution: create(:practice_solution, track: create(:track, slug: "ruby"))
+
+    Submission::Representation::Generate.expects(:defer).never
+    ToolingJob::Create.expects(:call).with(
+      submission, :representer, git_sha: submission.git_sha, run_in_background: false, context: {}
+    )
+
+    Submission::Representation::Init.(submission)
+  end
+
+  test "only tracks without a working representer use Rosetta" do
+    own_representer_slugs = %w[
+      clojure common-lisp cpp crystal csharp elixir elm fsharp gdscript go
+      java javascript php python raku ruby rust typescript wasm wren
+    ]
+
+    assert_empty Submission::Representation::Init::ROSETTA_TRACK_SLUGS & own_representer_slugs
+    assert create(:track, slug: "zig").rosetta_representations?
+  end
+
+  test "a rerun represents a submission that was left queued" do
+    track = create :track, slug: "zig", has_representer: false, has_analyzer: false
+    exercise = create(:practice_exercise, track:)
+    submission = create :submission, solution: create(:practice_solution, exercise:), representation_status: :queued
+    create(:submission_file, submission:)
+    create(:iteration, submission:)
+    stub_rosetta!(representation: { representation: "ast", mapping: {}, version: 2 })
+
+    Submission::Representation::RerunForTrack.(track)
+    perform_enqueued_jobs_until_empty
+
+    assert submission.reload.representation_generated?
+    assert_equal "ast", submission.exercise_representation.ast
+  end
+
+  test "honours arguments when using Rosetta" do
+    submission = create_rosetta_submission
+
+    Submission::Representation::Generate::InBackground.expects(:defer).with(submission, "foobar", reason: :update)
+
+    Submission::Representation::Init.(submission, type: :exercise, git_sha: "foobar", run_in_background: true)
+    assert_equal 'not_queued', submission.representation_status
+  end
+
+  test "a rerun with Rosetta runs straight away" do
+    submission = create_rosetta_submission
+
+    Submission::Representation::Generate::InBackground.expects(:call).with(submission, "foobar", reason: :rerun)
+
+    Submission::Representation::Init.(submission, type: :rerun, git_sha: "foobar", run_in_background: true)
+    assert_equal 'not_queued', submission.representation_status
+  end
+
+  test "keeps the result of a Rosetta job that runs straight away" do
+    submission = create_rosetta_submission
+    create(:submission_file, submission:)
+    stub_rosetta!(representation: { representation: "ast", mapping: {}, version: 2 })
+
+    perform_enqueued_jobs do
+      Submission::Representation::Init.(submission)
+    end
+
+    assert submission.reload.representation_generated?
+  end
+
+  private
+  def create_rosetta_submission
+    Track.any_instance.stubs(rosetta_representations?: true)
+    create :submission, solution: create(:practice_solution, track: create(:track, slug: "bash"))
+  end
 end

@@ -6,8 +6,7 @@ class FetchAndSyncAllPullRequestsReputationJob < ApplicationJob
   queue_as :dribble
 
   def perform
-    Github::PullRequest::SyncRepos.()
-    Github::OrganizationMember::SyncMembers.()
-    User::ReputationToken::AwardForPullRequests.()
+    # Skylight keeps a span for every query until the job ends
+    Skylight.mute { Github::PullRequest::SyncChanged.(Time.current) }
   end
 end

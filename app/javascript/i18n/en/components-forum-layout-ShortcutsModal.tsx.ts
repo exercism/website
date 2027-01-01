@@ -20,6 +20,7 @@ export default {
     open: 'Open the selected thread',
     firstUnread: 'Go to the first unread post',
     back: 'Go back to the thread list',
+    showNew: 'Show new and updated threads',
     search: 'Search',
     help: 'Show this list',
     home: 'Forum home',

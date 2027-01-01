@@ -511,7 +511,7 @@ The forum's interface is translated like the rest of the site, and the posts are
 
 Every page has a locale-prefixed URL, such as `/de/forum/t/<slug>/<id>`. The route helpers add the prefix from `Current.url_locale`, as they do everywhere. React builds the forum's links in `utils/forum/urls.ts`, which keeps the prefix of the page the visitor is on.
 
-`useAppTranslation` can only render English on the server until https://github.com/exercism/website/issues/13260 is fixed. So `Forum::BaseController` renders a page on the server only in English, and a page in another locale renders in the browser.
+Every page renders on the server in its own locale, with the locale prefix on its links (see the Inertia section of `AGENTS.md`).
 
 The forum's validation errors come with `full_messages`, whole sentences in the user's locale, which the forum shows as they are.
 
@@ -654,6 +654,7 @@ They do nothing while the reader is in a field or the composer, or while a modal
 `j` and `k` move the browser's focus through the elements marked `data-shortcut-item` (the thread rows, search results and posts), and the selected one is the one with the focus.
 The keys that act on a thread or post click the button or link marked with `data-shortcut`, such as `data-shortcut="like"`, so they follow its rules about who can use it.
 If the button isn't on the page, the key does nothing.
+`.` presses Show on the bar that says a thread list has new or updated threads (see "Live updates").
 To add a shortcut, bind it in `useForumShortcuts` and list it in `ShortcutsModal`.
 
 `g` then `j` or `k` opens the next or previous thread in the last thread list the reader had open, at the post its row links to, as on Discourse.
@@ -729,6 +730,16 @@ The renderer's ↩ back link gets a text variation selector (U+FE0E), because wi
 
 The strict scrub also removes `<audio>`, `<video>`, `<source>` and `<track>`, and keeps `src` only on `<img>`, so a post or message can't make the reader's browser load anything from another site (images from other sites are links until they are copied, see "Images from other sites"). Links written as HTML get `rel="nofollow"`, as markdown links do.
 
+## Sorting tables
+
+Readers can sort a table in a post or a message by clicking a heading in its header row, as on Discourse.
+`addTableSorting` in `utils/forum/sortable-tables.ts` makes each heading a button, working on the HTML, so the server renders the buttons too.
+A heading with a link in it stays as it is, because a link can't go inside a button.
+The first click sorts the column A to Z and the next Z to A, comparing each cell's text with `Intl.Collator` so that numbers sort by value.
+The sort is stable, so rows that tie keep their order: to sort by two columns, click the second one first.
+Each click moves the rows in the page, and `aria-sort` on the heading says which way it is sorted. The heading keeps its up-and-down arrows, and the one for the direction turns dark.
+Nothing is saved, so a reload, or a change to the post, shows the table in its written order again.
+
 ## Spoilers
 
 Posts and messages have two kinds of spoiler. A `<details>` block is a collapsed card, and `MarkdownContent` gives one with no summary of its own a "Spoiler" summary (`addSpoilerSummaries`). The other kind hides text behind `[spoiler]` and `[/spoiler]`, the syntax Discourse used, so imported posts keep their spoilers, and shows it blurred until the reader clicks it.
@@ -790,6 +801,12 @@ Nothing fetches other sites' titles for posts and messages saved before link tit
 Every composer has the same editor. The preview is in the editor's box (`EditorBox`), beside the text or behind Markdown and Preview tabs, and the line between them can be dragged. Both choices are kept in `localStorage`. A screen under 960px always has the tabs.
 
 - **Replies** open in `ReplyDock`, docked to the bottom of the screen, when someone clicks Reply. Every reply starts empty, with no @mention, as on Discourse. A reply to a post is headed "Reply to" its author. "Reply to this thread" and the opening post's Reply are headed "Reply to this thread", and the reply isn't linked to a post. The dock's footer links to the mentoring docs' Markdown guide, and Cancel closes it and keeps the draft. It stays open across forum pages, and its height is kept in `localStorage`. `hooks/forum/use-reply-dock.ts` holds which thread and post it replies to, and loads the draft with a partial reload of the thread page's optional `replyDraft` prop. After a reply, the page adds the post itself (see "Updating the thread page") and scrolls to it.
+  On a phone (640px or under) the dock fills the part of the screen above the keyboard (`useFitToVisualViewport`), and the page behind it doesn't scroll.
+  `FloatingOverlay` locks the page, and puts it back where it was afterwards.
+  The editor's text is 16px there, because iOS zooms the page in when smaller text takes the focus.
+  The dock's header has a Minimise button, which shrinks it to a bar at the bottom of the screen with the dock's title and Maximise, so the reader can scroll the thread.
+  Tapping the bar, Reply, Edit, Quote or `Shift+c` brings the dock back (`isMinimised` in `useReplyDock`).
+  The composer stays mounted behind the bar, so the text, the cursor and the undo history are kept.
 - **New threads** open in a full-screen modal over the current page, without changing the URL. `hooks/forum/use-new-thread-modal.ts` loads the categories and draft with a partial reload of the optional `newThread` prop, which every forum page has.
 - **Edits** open in the same dock from the post's Edit button, and have no draft. Closing the dock, or opening it for another post, asks before it discards changes.
 - **Track and exercise** pickers show only for a category about tracks, and the **language** picker only for Translation.

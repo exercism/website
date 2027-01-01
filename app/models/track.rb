@@ -31,6 +31,7 @@ class Track < ApplicationRecord
   # JavaScript runs its tests in the student's browser, with its own runner
   # (@exercism/javascript-browser-test-runner) in a web worker.
   def runs_tests_in_browser? = slug == "javascript"
+  def rosetta_representations? = Submission::Representation::Init::ROSETTA_TRACK_SLUGS.include?(slug)
 
   delegate :about, :snippet, :sign_up_snippet,
     :indent_style, :indent_size, :foregone_exercises,

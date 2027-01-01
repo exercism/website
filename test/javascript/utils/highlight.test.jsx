@@ -171,6 +171,7 @@ test.each([
   ['rescript', 'let x = 1'],
   ['j', 'mean=: +/ % #  NB. average'],
   ['dyalog-apl', 'Square←{⍵×⍵}'],
+  ['rexx', "say 'Hi'"],
 ])('loads and highlights %s', async (language, code) => {
   const { element, code: block } = codeBlock(language, code)
   await highlightAll(element)

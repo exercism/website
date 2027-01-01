@@ -73,7 +73,6 @@ class SitemapsController < ApplicationController
 
       [about_url, Date.new(2022, 3, 1), :monthly, 0.95],
       [team_about_url, Date.new(2022, 3, 1), :monthly, 0.9],
-      [hiring_about_url, Date.new(2022, 3, 1), :monthly, 0.7],
       [about_partners_url, Date.new(2022, 3, 1), :monthly, 0.9],
       [individual_supporters_about_url, Date.new(2022, 3, 1), :monthly, 0.9],
 
@@ -120,7 +119,7 @@ class SitemapsController < ApplicationController
     pages << [track_exercises_url(track), track.updated_at, :monthly, 0.85]
 
     if track.course?
-      track.concepts.each do |concept|
+      track.concepts.not_wip.each do |concept|
         pages << [track_concept_url(track, concept), concept.updated_at, :monthly, 0.8]
       end
     end

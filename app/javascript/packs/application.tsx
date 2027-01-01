@@ -239,8 +239,9 @@ if (typeof window !== 'undefined') {
   // use this path to register the worker for the exercism browser test runner
   globalThis.__exercism ||= {}
   globalThis.__exercism.workers ||= {}
-  globalThis.__exercism.workers.javascript =
-    '/javascript-browser-test-runner-worker.mjs'
+  // It needs the full URL, because the runner imports it, and the browser would
+  // resolve a path against the origin that serves our JavaScript.
+  globalThis.__exercism.workers.javascript = `${window.location.origin}/javascript-browser-test-runner-worker.mjs`
 
   persistQueryClient({
     queryClient: window.queryClient,

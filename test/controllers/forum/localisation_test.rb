@@ -65,7 +65,7 @@ class Forum::LocalisationTest < ActionDispatch::IntegrationTest
     assert_redirected_to "/de/forum/t/#{thread.slug}/#{thread.id}"
   end
 
-  test "English pages render on the server, and other locales in the browser" do
+  test "every locale's pages render on the server" do
     InertiaRails::Configuration.any_instance.stubs(:ssr_bundle).returns(nil)
     stub_request(:post, SSR_URL).to_return(body: { head: [], body: SSR_BODY }.to_json)
 
@@ -73,7 +73,7 @@ class Forum::LocalisationTest < ActionDispatch::IntegrationTest
     assert_includes response.body, SSR_BODY
 
     get "/de/forum"
-    assert_response :ok
-    refute_includes response.body, SSR_BODY
+    assert_includes response.body, SSR_BODY
+    assert_requested(:post, SSR_URL) { |request| JSON.parse(request.body).dig("props", "i18n", "locale") == "de" }
   end
 end

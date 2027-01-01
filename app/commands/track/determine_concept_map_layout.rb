@@ -129,7 +129,7 @@ class Track::DetermineConceptMapLayout
 
     def determine_nodes
       nodes = user_track.concept_exercises.sorted.includes(:taught_concepts, :prerequisites).flat_map do |exercise|
-        exercise.taught_concepts.map do |concept|
+        exercise.taught_concepts.select { |concept| user_track.concept_accessible?(concept) }.map do |concept|
           Node.new(
             index: nil,
             slug: concept.slug,

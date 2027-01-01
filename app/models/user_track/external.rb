@@ -60,6 +60,9 @@ class UserTrack
 
     def exercise_accessible?(exercise) = !exercise.wip?
 
+    def enabled_concepts(concepts) = concepts.not_wip
+    def concept_accessible?(concept) = !concept.wip?
+
     #######################
     # Non-summary methods #
     #######################
@@ -69,7 +72,7 @@ class UserTrack
 
     memoize
     def concept_slugs
-      concepts.map(&:slug)
+      enabled_concepts(concepts).map(&:slug)
     end
 
     def learnt_concepts

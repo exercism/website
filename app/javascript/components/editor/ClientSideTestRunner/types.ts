@@ -17,7 +17,7 @@ export interface OutputTestInterface {
   name: string
   status: 'pass' | 'fail' | 'error'
   message?: string
-  output?: string
-  test_code: string
+  output?: string | null
+  test_code: string | null
   task_id?: string
 }

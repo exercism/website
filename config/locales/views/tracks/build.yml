@@ -115,10 +115,8 @@ en:
       test_runner_tooltip:
         test_runner_heading: The %{track_title} test runner
         health_exemplar: Implements the latest version of the spec.
-        health_healthy: Could be upgraded from version %{current_version} to %{target_version}.
-        health_needs_attention:
-          Should be upgraded from version %{current_version} to
-          %{target_version}.
+        health_healthy: Could be upgraded to add the task_ids feature.
+        health_needs_attention: Should be upgraded to add the results_per_test feature.
         health_missing: The test runner has not yet been implemented.
         iterations_tested:
           one: 1 iteration has been tested.
@@ -257,9 +255,9 @@ en:
         find_out_more_button: Find out more.
         current_version_label: "Current version:"
         deploy_time_notice_short: (Takes up to 10 mins to deploy)
-        next_goal_get_test_runners: "Next goal: Get Test Runners to Version
-          %{version_target}. %{track_title} is currently utilising a Version
-          %{version} Test Runner."
+        test_features_label: "Test features:"
+        program_features_label: "Program features:"
+        no_features: None
         total_test_runner_runs_label: Total Test Runner Runs
         test_run_pass_rate_label: Test Run Pass Rate
         test_run_fail_rate_label: Test Run Fail Rate
@@ -275,9 +273,9 @@ en:
         find_out_more_button: Find out more.
         current_version_label: "Current version:"
         deploy_time_notice: (It may take a few mins to deploy new versions across all servers).
-        next_goal_get_test_runners: "Next goal: Get Test Runners to Version
-          %{version_target}. %{track_title} is currently utilising a Version
-          %{version} Test Runner."
+        test_features_label: "Test features:"
+        program_features_label: "Program features:"
+        no_features: None
         total_test_runner_runs_label: Total Test Runner Runs
         test_run_pass_rate_label: Test Run Pass Rate
         test_run_fail_rate_label: Test Run Fail Rate

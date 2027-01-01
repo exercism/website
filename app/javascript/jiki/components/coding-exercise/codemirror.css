@@ -1,0 +1,189 @@
+.cm-breakpoint-gutter .cm-gutterElement {
+    display: flex;
+}
+.cm-idle-marker,
+.cm-breakpoint-marker {
+    width: 20px;
+    cursor: pointer;
+    display: grid;
+    place-content: center;
+
+    &:after {
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        content: "";
+    }
+}
+
+.cm-breakpoint-marker {
+    &:after {
+        background: var(--color-amber-500);
+    }
+}
+
+.cm-idle-marker {
+    &:after {
+        opacity: 0;
+        background: var(--color-amber-500);
+    }
+
+    &:hover,
+    &.hovered-idle-marker {
+        &:after {
+            opacity: 0.7;
+        }
+    }
+}
+
+.cm-editor {
+    font-family: "Source Code Pro", "Courier New", Courier, monospace;
+    text-align: start;
+    width: 100%;
+    color: var(--color-text-secondary);
+    font-size: 16px;
+
+    .cm-cursor {
+        border-color: var(--color-text-primary);
+    }
+
+    .cm-scroller {
+        font-family: "Source Code Pro", "Courier New", Courier, monospace;
+    }
+    .cm-foldGutter .cm-foldGutter span {
+        display: none;
+    }
+
+    .cm-gutters {
+        background: var(--color-background-primary);
+        transition: background-color 0.3s ease;
+    }
+    .cm-lineNumbers .cm-gutterElement,
+    .cm-foldGutter,
+    .cm-icon-container-gutter .cm-gutterElement {
+        display: grid;
+        align-items: center;
+    }
+
+    .cm-lockedGutter {
+        .cm-lock-marker {
+            background-image: url("/static/icons/readonly-lock.svg");
+            background-size: 80%;
+            background-repeat: no-repeat;
+            background-position: center;
+            opacity: 0.4;
+        }
+        .cm-partial-lock-marker {
+            background-image: url("/static/icons/readonly-lock-partial.svg");
+            background-size: 80%;
+            background-repeat: no-repeat;
+            background-position: center;
+            opacity: 0.4;
+        }
+    }
+
+    .cm-foldGutter {
+        .cm-gutterElement {
+            display: grid;
+            place-items: center;
+            width: 16px;
+        }
+        span {
+            display: block;
+            font-size: 20px;
+            line-height: 100%;
+            margin-bottom: 4px;
+            color: rgba(0, 128, 255, 0.7);
+            &:hover {
+                color: rgba(0, 128, 255, 1);
+            }
+        }
+    }
+    .cm-foldPlaceholder {
+        padding-inline: 6px;
+        margin-inline: 10px;
+        border-width: 1px;
+        border-color: #0080ff;
+        color: #0080ff;
+        background: rgba(0, 128, 255, 0.05);
+        font-size: 16px;
+    }
+    .cm-line {
+        padding: 2px 2px 2px 4px;
+    }
+    .cm-lockedLine,
+    .cm-lockedGutter {
+        background: var(--color-background-secondary);
+        opacity: 0.6;
+        filter: grayscale(0.6);
+    }
+    .cm-partialLockedLine {
+        background: var(--color-background-secondary);
+        opacity: 0.6;
+        filter: grayscale(0.6);
+    }
+    .cm-underline {
+        background: var(--color-red-100);
+        text-decoration: underline 2px red;
+        text-decoration-skip-ink: none;
+        text-underline-offset: 3px;
+    }
+}
+
+.cm-lineNumbers {
+    text-align: end;
+}
+
+.cm-content {
+    outline: none !important;
+}
+
+.cm-line {
+    /* display: flex;
+      align-items: center; */
+}
+
+.cm-tooltip {
+    border: none !important;
+}
+
+.cm-highlightedLine {
+    position: relative;
+    outline: 1.5px solid var(--color-blue-300);
+    background: var(--color-blue-50);
+    border-radius: 2px;
+    margin-inline: 2px;
+}
+
+/* Selector matches the specificity of the base .cm-line padding so the -2px cancels the
+   +2px margin without !important (which Turbopack strips when lowering the logical prop). */
+.cm-editor .cm-line.cm-highlightedLine {
+    padding-inline-start: 2px;
+}
+
+/* Light theme highlighted line colors */
+.cm-theme-light .cm-highlightedLine {
+    background-color: #f9f9ff;
+    &.cm-activeLine {
+        background-color: #d6ecfa80;
+    }
+}
+
+/* Dark theme highlighted line colors */
+.cm-theme-dark .cm-highlightedLine {
+    background-color: #1a272788;
+    &.cm-activeLine {
+        background-color: #374151;
+    }
+}
+
+/* Error-highlighted line. Kept top-level rather than nested under .cm-theme-*,
+   which is never applied to the editor DOM, so these styles actually match. The
+   two-class selector outranks the base .cm-highlightedLine outline above. */
+.cm-highlightedLine.cm-highlightedLine--error {
+    outline: 1.5px solid var(--color-red-300);
+    background: var(--color-red-50);
+    &.cm-activeLine {
+        background: var(--color-red-50);
+    }
+}

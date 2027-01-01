@@ -1,0 +1,50 @@
+/**
+ * Toggle Switch Component
+ * A sliding toggle switch for boolean settings
+ */
+
+.ui-toggle-switch {
+    position: relative;
+    width: 44px;
+    height: 24px;
+    border: none;
+    border-radius: 12px;
+    cursor: pointer;
+    flex-shrink: 0;
+
+    /* Use pseudo-element for background to enable gradient transition */
+    background: var(--color-gray-300);
+    overflow: hidden;
+}
+
+/* Gradient overlay that fades in/out */
+.ui-toggle-switch::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, var(--color-blue-500) 0%, var(--color-blue-600) 100%);
+    opacity: 0;
+    transition: opacity 0.3s ease;
+}
+
+.ui-toggle-switch.active::before {
+    opacity: 1;
+}
+
+/* The toggle knob */
+.ui-toggle-switch::after {
+    content: "";
+    position: absolute;
+    top: 2px;
+    inset-inline-start: 2px;
+    width: 20px;
+    height: 20px;
+    background: white;
+    border-radius: 50%;
+    transition: transform 0.3s ease;
+    z-index: 1;
+}
+
+.ui-toggle-switch.active::after {
+    transform: translateX(20px);
+}

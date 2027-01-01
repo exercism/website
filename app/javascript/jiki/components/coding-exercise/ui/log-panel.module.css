@@ -1,0 +1,151 @@
+.consoleOutput {
+    background: white;
+    padding: 0;
+}
+
+.consoleLogEntry {
+    display: flex;
+    gap: 20px;
+    padding: 8px 0px 8px 0px;
+    font-size: 13px;
+    cursor: pointer;
+    border: 1px solid transparent;
+    border-bottom: 1px solid var(--color-blue-100);
+    margin: 0;
+    transition: none;
+}
+
+.consoleLogEntry:hover {
+    background: var(--color-blue-50);
+    padding-inline-start: 8px;
+    padding-inline-end: 8px;
+    margin-inline-start: -8px;
+    margin-inline-end: -8px;
+    border-radius: 4px;
+    transition: none;
+}
+
+.consoleLogEntry.highlighted {
+    border: 1px solid var(--color-blue-500);
+    border-radius: 4px;
+    background: var(--color-blue-50);
+    padding-inline-start: 8px;
+    padding-inline-end: 8px;
+    margin-inline-start: -8px;
+    margin-inline-end: -8px;
+}
+
+.consoleLogTimestamp {
+    color: var(--color-gray-400);
+    font-size: 14px;
+    font-family: "Source Code Pro", monospace;
+    flex-shrink: 0;
+    min-width: 30px;
+    display: flex;
+    align-items: center;
+    padding-inline-start: 0;
+}
+
+.consoleLogLineWrapper {
+    display: flex;
+    min-width: 50px;
+    justify-content: center;
+}
+
+.consoleLogLine {
+    color: var(--color-blue-800);
+    font-size: 11px;
+    font-family: "Source Code Pro", monospace;
+    font-weight: 600;
+    flex-shrink: 0;
+    background: var(--color-blue-100);
+    padding: 2px 6px;
+    border-radius: 4px;
+    min-width: 36px;
+    text-align: center;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid transparent;
+}
+
+.consoleLogEntry:hover .consoleLogLine {
+    color: var(--color-blue-500);
+    background: white;
+    border: 1px solid var(--color-blue-500);
+}
+
+.consoleLogEntry.highlighted .consoleLogLine {
+    color: white;
+    background: var(--color-blue-500);
+    border: 1px solid var(--color-blue-500);
+}
+
+.consoleLogContent {
+    font-family: "Source Code Pro", monospace;
+    font-size: 14px;
+    color: var(--color-gray-700);
+    line-height: 1.6;
+    flex: 1;
+    word-break: break-word;
+
+    /* Not a <code> element, so it misses the global bidi isolation in
+       app/styles/base.css. Without this, `move()` renders as `()move` in RTL. */
+    unicode-bidi: plaintext;
+}
+
+.consoleLogString {
+    color: #a78bfa;
+}
+
+.consoleLogNumber {
+    color: #f472b6;
+}
+
+.consoleLogBoolean {
+    color: var(--color-red-600);
+}
+
+.consoleLogObject {
+    color: #2563eb;
+}
+
+.scenarioName {
+    padding: 2px 6px;
+    border-radius: 8px;
+    font-weight: 600;
+}
+
+.scenarioPass {
+    background: var(--color-green-100);
+    color: var(--color-green-800);
+}
+
+.scenarioFail {
+    background: var(--color-red-100);
+    color: var(--color-red-800);
+}
+
+.emptyState {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    margin-top: 40px;
+}
+
+.emptyStateIcon {
+    width: 210px;
+    height: 210px;
+}
+
+.emptyStateText {
+    color: var(--color-gray-400);
+    font-size: 16px;
+    font-weight: 500;
+    text-align: center;
+}
+
+.body {
+    padding-block: 24px;
+    padding-inline: 32px;
+}

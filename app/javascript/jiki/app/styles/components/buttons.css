@@ -1,0 +1,319 @@
+/**
+ * Button Components
+ * All button-related styles extracted from ui-components.css
+ */
+
+/* ========================================
+   BUTTON COMPONENTS
+   ======================================== */
+
+/* Button Base Styles */
+.ui-btn {
+    /* Default color scheme (blue) */
+    --primary-color: var(--color-blue-500);
+    --primary-color-dark: var(--color-blue-600);
+    --primary-color-light: var(--color-blue-300);
+    --primary-shadow: var(--color-blue-500-30);
+    --primary-shadow-light: var(--color-blue-500-20);
+    --primary-shadow-lighter: var(--color-blue-500-10);
+    --primary-shadow-dark: var(--color-blue-500-40);
+
+    border: 2px solid;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    text-align: center;
+    text-decoration: none;
+}
+
+/* Button Size Variants */
+.ui-btn-xs {
+    padding: 6px 12px;
+    border-radius: 8px;
+    font-size: 14px;
+}
+
+.ui-btn-small {
+    padding: 8px 16px;
+    border-radius: 8px;
+    font-size: 15px;
+}
+
+.ui-btn-default {
+    padding: 12px 18px;
+    border-radius: 10px;
+    font-size: 16px;
+}
+
+.ui-btn-large {
+    padding: 16px 20px;
+    border-radius: 12px;
+    font-size: 17px;
+}
+
+.ui-btn-xlarge {
+    padding: 18px 40px;
+    border-radius: 12px;
+    font-size: 20px;
+}
+
+/* Primary Button */
+.ui-btn-primary {
+    border-color: var(--primary-color);
+    color: white;
+    background: linear-gradient(135deg, var(--primary-color) 0%, var(--primary-color-dark) 100%);
+    box-shadow: 0 2px 8px var(--primary-shadow);
+}
+
+.ui-btn-primary:hover {
+    border-color: var(--primary-color-dark);
+    box-shadow:
+        0 0 0 4px var(--primary-shadow-light),
+        0 4px 16px var(--primary-shadow-dark);
+}
+
+/* Secondary Button */
+.ui-btn-secondary {
+    background: white;
+    color: var(--primary-color);
+    border-color: var(--primary-color-light);
+    box-shadow: 0 2px 8px var(--primary-shadow);
+}
+
+.ui-btn-secondary:hover {
+    background: white;
+    border-color: var(--primary-color);
+    box-shadow:
+        0 0 0 4px var(--primary-shadow-light),
+        0 4px 16px var(--primary-shadow-dark);
+}
+
+/* Tertiary Button - white background with slate border */
+.ui-btn-tertiary {
+    background: white;
+    color: var(--color-gray-600);
+    border-color: var(--color-gray-300);
+    box-shadow: 0 2px 8px var(--color-gray-400-30);
+}
+
+.ui-btn-tertiary:hover {
+    background: white;
+    border-color: var(--color-gray-400);
+    box-shadow:
+        0 0 0 4px var(--color-gray-500-10),
+        0 4px 16px var(--color-gray-500-20);
+}
+
+/* Subtle Button - tinted slate background */
+.ui-btn-subtle {
+    background: var(--color-gray-500-20);
+    color: var(--color-gray-600);
+    border-color: var(--color-gray-300);
+    box-shadow: 0 2px 8px var(--color-gray-500-10);
+}
+
+.ui-btn-subtle:hover {
+    background: var(--color-gray-400-30);
+    border-color: var(--color-gray-400);
+    box-shadow:
+        0 0 0 4px var(--color-gray-500-10),
+        0 4px 16px var(--color-gray-500-20);
+}
+
+/* Danger Button */
+.ui-btn-danger {
+    --primary-color: var(--color-red-500);
+    --primary-color-dark: var(--color-red-600);
+    --primary-color-light: var(--color-red-300);
+    --primary-shadow: var(--color-red-500-30);
+    --primary-shadow-light: var(--color-red-500-20);
+    --primary-shadow-dark: var(--color-red-500-40);
+
+    background: white;
+    color: var(--primary-color);
+    border-color: var(--primary-color-light);
+    box-shadow: 0 2px 8px var(--primary-shadow);
+}
+
+.ui-btn-danger:hover {
+    background: white;
+    border-color: var(--primary-color);
+    box-shadow:
+        0 0 0 4px var(--primary-shadow-light),
+        0 4px 16px var(--primary-shadow-dark);
+}
+
+/* Loading Button State */
+.ui-btn-loading {
+    pointer-events: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    opacity: 0.8;
+}
+
+.ui-btn-loading::before {
+    content: "";
+    width: 18px;
+    height: 18px;
+    border: 2px solid rgba(255, 255, 255, 0.3);
+    border-top-color: white;
+    border-radius: 50%;
+    animation: ui-spin 0.6s linear infinite;
+}
+
+/* Secondary button loading state has different spinner colors */
+.ui-btn-secondary.ui-btn-loading::before,
+.ui-btn-danger.ui-btn-loading::before {
+    border-color: var(--primary-shadow);
+    border-top-color: var(--primary-color);
+}
+
+/* Tertiary and Subtle button loading states use slate spinner */
+.ui-btn-tertiary.ui-btn-loading::before,
+.ui-btn-subtle.ui-btn-loading::before {
+    border-color: var(--color-gray-400-30);
+    border-top-color: var(--color-gray-600);
+}
+
+/* Disabled Button State */
+.ui-btn:disabled,
+.ui-btn-disabled {
+    pointer-events: none;
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+/* White button — for use on colorful backgrounds where a neutral CTA is wanted */
+.ui-btn-white {
+    background: white;
+    color: var(--color-gray-800);
+    border-color: white;
+    box-shadow: 0 2px 8px var(--color-shadow-subtle);
+}
+
+.ui-btn-white:hover {
+    background: white;
+    border-color: white;
+    box-shadow:
+        0 0 0 4px rgba(255, 255, 255, 0.25),
+        0 4px 16px rgba(0, 0, 0, 0.15);
+}
+
+/* UI button on colorful bg */
+.ui-btn-for-colorful-background {
+    background: white;
+    color: #7c3aed;
+    border: 2px solid #c4b5fd;
+    font-weight: 600;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+    &:hover {
+        border-color: #7c3aed;
+        box-shadow:
+            0 0 0 4px rgba(124, 58, 237, 0.2),
+            0 4px 20px rgba(0, 0, 0, 0.15);
+    }
+}
+
+/* ========================================
+   COLOR MODIFIERS
+   ======================================== */
+
+/* Purple Color Modifier */
+.ui-btn-purple {
+    --primary-color: var(--color-purple-500);
+    --primary-color-dark: var(--color-purple-600);
+    --primary-color-light: var(--color-purple-300);
+    --primary-shadow: var(--color-purple-500-30);
+    --primary-shadow-light: var(--color-purple-500-20);
+    --primary-shadow-lighter: var(--color-purple-500-15);
+    --primary-shadow-dark: var(--color-purple-500-40);
+}
+
+/* Green Color Modifier */
+.ui-btn-green {
+    --primary-color: var(--color-green-500);
+    --primary-color-dark: var(--color-green-600);
+    --primary-color-light: var(--color-green-300);
+    --primary-shadow: var(--color-green-500-30);
+    --primary-shadow-light: color-mix(in srgb, var(--color-green-500) 20%, transparent);
+    --primary-shadow-lighter: color-mix(in srgb, var(--color-green-500) 10%, transparent);
+    --primary-shadow-dark: var(--color-green-500-40);
+}
+
+/* Amber Color Modifier */
+.ui-btn-amber {
+    --primary-color: var(--color-amber-500);
+    --primary-color-dark: var(--color-amber-600);
+    --primary-color-light: var(--color-amber-300);
+    --primary-shadow: color-mix(in srgb, var(--color-amber-500) 30%, transparent);
+    --primary-shadow-light: color-mix(in srgb, var(--color-amber-500) 20%, transparent);
+    --primary-shadow-lighter: color-mix(in srgb, var(--color-amber-500) 10%, transparent);
+    --primary-shadow-dark: color-mix(in srgb, var(--color-amber-500) 40%, transparent);
+}
+
+/* Red Color Modifier */
+.ui-btn-red {
+    --primary-color: var(--color-red-500);
+    --primary-color-dark: var(--color-red-600);
+    --primary-color-light: var(--color-red-300);
+    --primary-shadow: var(--color-red-500-30);
+    --primary-shadow-light: var(--color-red-500-20);
+    --primary-shadow-lighter: color-mix(in srgb, var(--color-red-500) 10%, transparent);
+    --primary-shadow-dark: var(--color-red-500-40);
+}
+
+/* Gray Color Modifier */
+.ui-btn-gray {
+    --primary-color: var(--color-gray-500);
+    --primary-color-dark: var(--color-gray-600);
+    --primary-color-light: var(--color-gray-300);
+    --primary-shadow: var(--color-gray-400-30);
+    --primary-shadow-light: color-mix(in srgb, var(--color-gray-500) 20%, transparent);
+    --primary-shadow-lighter: color-mix(in srgb, var(--color-gray-500) 10%, transparent);
+    --primary-shadow-dark: color-mix(in srgb, var(--color-gray-500) 40%, transparent);
+}
+
+/* For amber secondary buttons, use darker text for better readability */
+.ui-btn-secondary.ui-btn-amber {
+    color: var(--color-amber-600);
+}
+
+/* For gray secondary buttons, use darker text */
+.ui-btn-secondary.ui-btn-gray {
+    color: var(--color-gray-600);
+}
+
+/* Flat Button - solid feel, no shadow, no gradient */
+.ui-btn-flat {
+    background: white;
+    color: var(--color-gray-500);
+    border-color: var(--color-gray-200);
+    box-shadow: none;
+}
+
+.ui-btn-flat:hover {
+    color: var(--color-gray-700);
+    border-color: var(--color-gray-400);
+    box-shadow: none;
+}
+
+/* Ghost Button - hollow design for dark backgrounds */
+.ui-btn-ghost {
+    background: transparent;
+    color: var(--primary-color-light);
+    border-color: var(--primary-color-light);
+    box-shadow: none;
+}
+
+.ui-btn-ghost:hover {
+    background: var(--primary-shadow-light);
+    border-color: var(--primary-color-light);
+    box-shadow: none;
+}

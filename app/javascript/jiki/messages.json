@@ -1,0 +1,2036 @@
+{
+  "layout": {
+    "footer": {
+      "about": {
+        "heading": "About",
+        "aboutJiki": "About Jiki",
+        "testimonials": "Testimonials",
+        "ourTeam": "Our team",
+        "premium": "Jiki Premium"
+      },
+      "legal": {
+        "heading": "Legal",
+        "termsOfUsage": "Terms of usage",
+        "privacyPolicy": "Privacy policy",
+        "cookiePolicy": "Cookie policy",
+        "codeOfConduct": "Code of conduct",
+        "accessibility": "Accessibility"
+      },
+      "keepInTouch": {
+        "heading": "Keep in Touch",
+        "blog": "Jiki's blog",
+        "youtube": "Jiki's YouTube Channel",
+        "reportAbuse": "Report abuse",
+        "sitemap": "Sitemap"
+      },
+      "freeContent": {
+        "heading": "Free Content",
+        "codingConcepts": "Coding Concepts",
+        "agenticGuides": "Coding Guides in the era of Agentic Coding"
+      },
+      "getHelp": {
+        "heading": "Get Help",
+        "helpCenter": "Help Center",
+        "faqs": "FAQs",
+        "contactUs": "Contact us",
+        "siteStatus": "Site Status"
+      },
+      "copyright": "© {year} Jiki Ltd"
+    },
+    "externalHeader": {
+      "homeAriaLabel": "Jiki home",
+      "logoAlt": "Jiki",
+      "aboutJiki": "About Jiki",
+      "premium": "Premium",
+      "testimonials": "Testimonials",
+      "login": "Login",
+      "signUp": "Sign Up For Free",
+      "menuAriaLabel": "Open menu",
+      "closeMenuAriaLabel": "Close menu",
+      "languageAriaLabel": "Change language",
+      "languageComingSoon": "Coming soon",
+      "languageComingSoonBadge": "Soon"
+    },
+    "internalHeader": {
+      "homeAriaLabel": "Jiki home",
+      "logoAlt": "Jiki",
+      "backToJiki": "Back to Jiki →"
+    },
+    "sidebar": {
+      "groups": {
+        "learnToCode": "Learn to Code",
+        "community": "Community",
+        "more": "More"
+      },
+      "nav": {
+        "learn": "Coding Fundamentals",
+        "challenges": "Challenges",
+        "concepts": "Coding Concepts",
+        "achievements": "Achievements",
+        "guides": "Guides",
+        "videos": "Videos",
+        "blog": "Blog",
+        "forum": "Forum",
+        "settings": "Settings",
+        "help": "Help",
+        "upgrade": "Upgrade to Premium",
+        "logOut": "Log Out"
+      },
+      "premiumPill": "Premium"
+    },
+    "loading": {
+      "title": "Waking up Jiki",
+      "subtitle": "Preparing your learning experience"
+    },
+    "localeBanner": {
+      "message": "You are viewing the {current} version of this page. <link>Change to {offered}</link> or <dismiss>close this notice</dismiss>."
+    }
+  },
+  "common": {
+    "continue": "Continue",
+    "close": "Close",
+    "cancel": "Cancel",
+    "confirm": "Confirm",
+    "processing": "Processing...",
+    "reloadPage": "Reload Page",
+    "loading": "Loading...",
+    "verifying": "Verifying...",
+    "sending": "Sending...",
+    "validation": {
+      "emailInvalid": "Please enter a valid email address",
+      "passwordRequired": "Password is required",
+      "passwordMinLength": "Password must be at least 6 characters",
+      "currentPasswordRequired": "Current password is required",
+      "newPasswordRequired": "New password is required",
+      "passwordsNoMatch": "Passwords do not match"
+    },
+    "pagination": {
+      "label": "Pagination",
+      "previousPage": "Previous page",
+      "nextPage": "Next page"
+    },
+    "loadingJiki": {
+      "alt": "Jiki character waking up"
+    },
+    "otpInput": {
+      "label": "One-time password",
+      "digitLabel": "Digit {number} of 6"
+    },
+    "closeButton": {
+      "label": "Close modal"
+    },
+    "copyButton": {
+      "label": "Copy to clipboard",
+      "copied": "Copied"
+    },
+    "soundToggle": {
+      "mute": "Mute sounds",
+      "unmute": "Unmute sounds"
+    },
+    "themeToggle": {
+      "switchToDark": "Switch to dark theme",
+      "switchToSystem": "Switch to system theme",
+      "switchToLight": "Switch to light theme",
+      "toggle": "Toggle theme",
+      "description": "Current theme: {theme}. Click to cycle between light, dark, and system themes."
+    },
+    "badgeNewLabel": {
+      "label": "NEW"
+    },
+    "saving": "Saving...",
+    "retry": "Retry",
+    "tryAgain": "Try Again",
+    "betaTag": {
+      "label": "Beta Version"
+    },
+    "userAvatar": {
+      "alt": "User avatar"
+    },
+    "signupCta": {
+      "title": "Ready to Start Your Coding Journey?",
+      "subtitle": "Join thousands of learners on Jiki. Practice coding exercises, get feedback from mentors, and level up your skills. It's free!",
+      "button": "Sign Up For Free"
+    },
+    "upgradeCard": {
+      "logoAlt": "Jiki",
+      "heading": "Start your <highlight>coding journey</highlight> today!",
+      "text": "Sign up to Jiki and learn to code with interactive exercises, real projects, and personalised support. Best of all, <free>it's free!</free>",
+      "button": "Sign Up For Free"
+    },
+    "shareLinks": {
+      "heading": "Share this",
+      "description": {
+        "blogPost": "Help others in your network discover this blog post and the magic of Jiki.",
+        "article": "Help others in your network discover this article and the magic of Jiki.",
+        "concept": "Help others in your network discover this explanation and the magic of Jiki."
+      },
+      "shareOn": "Share on {network}",
+      "copyLink": "Copy link",
+      "copied": "Link copied"
+    }
+  },
+  "auth": {
+    "oauth": {
+      "useGoogle": "Use Google",
+      "useExercism": "Use Exercism",
+      "divider": "OR"
+    },
+    "fields": {
+      "emailLabel": "Email",
+      "emailPlaceholder": "Enter your email address",
+      "passwordLabel": "Password",
+      "passwordPlaceholder": "Enter your password",
+      "emailRequired": "Email is required"
+    },
+    "captchaError": {
+      "signup": "Our systems tried to determine whether you were a bot or a human, but couldn't. Please try signing up again using the button below.",
+      "login": "Our systems tried to determine whether you were a bot or a human, but couldn't. Please try logging in again using the button below.",
+      "generic": "Our systems tried to determine whether you were a bot or a human, but couldn't. Please try again using the button below."
+    },
+    "login": {
+      "title": "Log In",
+      "invalidCredentials": "Invalid email or password",
+      "forgotPassword": "Forgot your password?",
+      "submit": "Log In",
+      "submitting": "Logging in...",
+      "unconfirmed": "Please confirm your email before logging in. <link>Resend confirmation</link>",
+      "resend": "Didn't receive your confirmation email? <link>Resend it.</link>",
+      "noAccount": "Don't have an account? <link>Sign up for free.</link>"
+    },
+    "signup": {
+      "title": "Sign Up",
+      "emailAlreadyRegistered": "This email is already registered",
+      "submit": "Sign Up",
+      "submitting": "Signing up...",
+      "haveAccount": "Already got an account? <link>Log in</link>.",
+      "resend": "Didn't receive your confirmation email? <link>Resend it.</link>"
+    },
+    "forgotPassword": {
+      "title": "Forgot your password?",
+      "subtitle": "If you've forgotten your password, use the form below to request a link to change it.",
+      "successMessage": "If an account with that email exists, you'll receive reset instructions shortly.",
+      "submit": "Send Reset Link",
+      "remembered": "Remembered your password? <link>Log in</link>"
+    },
+    "resetPassword": {
+      "invalidTitle": "Invalid Reset Link",
+      "invalidMessage": "This password reset link is invalid or has expired. Please request a new one.",
+      "requestNewLink": "Request a new password reset",
+      "title": "Reset your password",
+      "subtitle": "Enter your new password below.",
+      "tokenMissing": "Reset token is missing or invalid",
+      "confirmationRequired": "Password confirmation is required",
+      "successMessage": "Password reset successfully! Redirecting to login...",
+      "newPasswordLabel": "New Password",
+      "newPasswordPlaceholder": "Enter your new password",
+      "confirmPasswordLabel": "Confirm New Password",
+      "confirmPasswordPlaceholder": "Confirm your new password",
+      "submit": "Reset password",
+      "submitting": "Resetting...",
+      "remembered": "Remember your password? <link>Sign in</link>"
+    },
+    "resendConfirmation": {
+      "title": "Resend confirmation instructions",
+      "subtitle": "Not received a confirmation email? Use the form below and we'll send you another.",
+      "successMessage": "If an account with that email exists, you'll receive confirmation instructions shortly.",
+      "submit": "Resend confirmation instructions",
+      "confirmed": "Already confirmed? <link>Log in</link>"
+    },
+    "checkInbox": {
+      "heading": "Check your inbox",
+      "sentTo": "We've sent a confirmation email to",
+      "hint": "Click the link in the email to activate your account. Didn't receive it? <link>Resend email</link>"
+    },
+    "emailConfirmed": {
+      "heading": "Email Confirmed!",
+      "message": "Your email has been confirmed successfully. Redirecting to dashboard..."
+    },
+    "confirmEmail": {
+      "pendingTitle": "Confirming your email...",
+      "pendingDescription": "Please wait while we confirm your email address.",
+      "errorTitle": "Link expired",
+      "errorMessage": "This confirmation link is no longer valid. Request a new one to continue.",
+      "errorCta": "Resend confirmation email"
+    },
+    "exercismCallback": {
+      "errorTitle": "Sign in failed",
+      "errorCta": "Back to log in",
+      "pendingTitle": "Signing you in...",
+      "pendingDescription": "Please wait while we sign you in with Exercism.",
+      "authFailed": "Exercism authentication failed"
+    },
+    "errorCard": {
+      "needHelp": "Need help? <link>Contact support</link>"
+    },
+    "twoFactorVerify": {
+      "title": "Two-Factor Authentication",
+      "subtitle": "Enter the 6-digit code from your authenticator app.",
+      "codeLabel": "Verification code"
+    },
+    "twoFactorSetup": {
+      "instructionsHeading": "Scan the QR code with your authenticator app to secure your account.",
+      "appsHint": "Use Google Authenticator, 1Password, Authy, or a similar app to scan the code above.",
+      "codeLabel": "Enter the 6-digit code from your app"
+    },
+    "unsubscribe": {
+      "noToken": "No unsubscribe token provided.",
+      "linkInvalid": "This unsubscribe link is invalid or has expired.",
+      "tooManyRequests": "Too many requests. Please wait a moment and try again.",
+      "serviceUnavailable": "Service temporarily unavailable. Please try again later.",
+      "unableToProcess": "Unable to process your request. Please contact support if this continues.",
+      "networkError": "Network error. Please check your connection and try again.",
+      "processingTitle": "Unsubscribing...",
+      "processingDescription": "Please wait while we process your request.",
+      "successTitle": "Successfully Unsubscribed",
+      "successDescription": "You have been unsubscribed from our mailing list.",
+      "errorTitle": "Unsubscribe Failed"
+    },
+    "twoFactor": {
+      "cancel": "Cancel and sign in again",
+      "invalidCode": "Invalid verification code",
+      "verificationFailed": "Verification failed. Please try again."
+    },
+    "layout": {
+      "asideLabel": "About Jiki",
+      "logoAlt": "Jiki, by the team at Exercism",
+      "tagline": "Master the <emphasis>fundamentals first</emphasis>, then fly!",
+      "description": "Start with the very basics and build up to writing complex programs. Get expert teaching, hands-on projects and instant feedback.",
+      "stepsLabel": "How it works",
+      "stepJiki": "Start with <strong>Jiki</strong>",
+      "stepJikiDetail": "Master the fundamentals",
+      "stepExercism": "Continue with <strong>Exercism</strong>",
+      "stepExercismDetail": "Practise in 85 languages",
+      "free": "Best of all, it's free!",
+      "testimonialsLabel": "What learners say about Jiki",
+      "testimonialStars": "5 out of 5 stars"
+    }
+  },
+  "settings": {
+    "page": {
+      "title": "Settings",
+      "description": "Manage your account and preferences.",
+      "tabAccount": "Account",
+      "tabSubscription": "Billing",
+      "tabNotifications": "Notifications",
+      "tabLearning": "Learning",
+      "tabDanger": "Danger Zone"
+    },
+    "avatarEdit": {
+      "adjustTitle": "Adjust Photo",
+      "adjustSubtitle": "Zoom and position your photo.",
+      "back": "Back",
+      "save": "Save",
+      "changeTitle": "Change Profile Photo",
+      "changeSubtitlePart1": "Upload a new profile image.",
+      "changeSubtitlePart2": "This will only be visible to you.",
+      "uploadText": "Click to upload a new photo",
+      "uploadHint": "JPG, PNG or GIF. Max 5MB."
+    },
+    "avatarUpload": {
+      "label": "Profile Photo"
+    },
+    "avatarPreview": {
+      "alt": "Your avatar"
+    },
+    "cancelConfirm": {
+      "title": "Cancel your subscription?",
+      "message": "We'd hate to see you go! If you cancel, you'll lose access to Premium at the end of your current billing period.",
+      "benefitsTitle": "You're currently enjoying:",
+      "keep": "Keep my subscription",
+      "cancel": "Cancel subscription",
+      "defaultBillingPeriodEnd": "your billing period end"
+    },
+    "cancelSuccess": {
+      "title": "Subscription cancelled",
+      "message": "Your Premium subscription has been cancelled. You can continue enjoying all Premium features until your current billing period ends.",
+      "accessUntil": "Premium access until",
+      "resubscribeNote": "Changed your mind? You can resubscribe anytime.",
+      "gotIt": "Got it"
+    },
+    "changeEmail": {
+      "title": "Change Email Address",
+      "importantLabel": "Important:",
+      "importantText": "A confirmation email will be sent to your new email address. You'll need to confirm it before the change takes effect.",
+      "currentEmailLabel": "Current Email",
+      "newEmailLabel": "New Email Address",
+      "newEmailPlaceholder": "Enter your new email address",
+      "passwordLabel": "Confirm with Current Password",
+      "passwordPlaceholder": "Enter your current password",
+      "passwordHint": "Required for security verification",
+      "newEmailRequired": "New email is required",
+      "emailSame": "New email must be different from current email",
+      "updateFailed": "Failed to update email",
+      "submit": "Update Email"
+    },
+    "deleteAccount": {
+      "sendFailed": "Failed to send confirmation email. Please try again.",
+      "confirmTitle": "Are you sure?",
+      "confirmMessage": "Do you really want to delete your account? You will lose all your work. This is irreversible.",
+      "submit": "Delete Account",
+      "securityTitle": "Security Check",
+      "securityMessage": "We've sent you an email to confirm this is really you. Please click the button in that email to delete your account.",
+      "understand": "I understand"
+    },
+    "paymentHistory": {
+      "title": "Payment History",
+      "subtitle": "View and download receipts for your past payments.",
+      "loading": "Loading payment history...",
+      "error": "Unable to load payment history. Please try again later.",
+      "empty": "No payment history available.",
+      "columnDate": "Date",
+      "columnAmount": "Amount",
+      "columnType": "Type",
+      "columnMethod": "Method",
+      "downloadReceipt": "Download Receipt",
+      "typeRecurring": "Recurring",
+      "typePremiumUpgrade": "Premium Upgrade",
+      "refunded": "Refunded",
+      "disputed": "Disputed",
+      "dateUnavailable": "Date unavailable"
+    },
+    "profile": {
+      "nameLabel": "Name",
+      "namePlaceholder": "Enter your name",
+      "updateName": "Update Name",
+      "nameEmpty": "Name cannot be empty",
+      "nameTooLong": "Name must be less than 100 characters",
+      "handleLabel": "Handle",
+      "handlePlaceholder": "Enter your handle",
+      "updateHandle": "Update Handle",
+      "handleEmpty": "Handle cannot be empty",
+      "handleInvalid": "Handle can only contain letters, numbers, underscores, and hyphens",
+      "handleTooShort": "Handle must be at least 3 characters",
+      "handleTooLong": "Handle must be less than 30 characters",
+      "emailLabel": "Email",
+      "emailPlaceholder": "Enter your email",
+      "updateEmail": "Update Email",
+      "emailEmpty": "Email cannot be empty",
+      "confirmationPendingHint": "Please check your email to confirm the change.",
+      "emailNotConfirmed": "Your email address is not confirmed.",
+      "confirmationPending": "Confirmation pending for: <strong>{email}</strong>"
+    },
+    "language": {
+      "label": "Language",
+      "comingSoon": "Coming soon",
+      "comingSoonBadge": "Soon",
+      "saveFailed": "We couldn't change your language. Please try again.",
+      "done": "Done",
+      "searchLabel": "Search languages",
+      "searchPlaceholder": "Search languages",
+      "noMatches": "No language matches \"{query}\".",
+      "noMatchesHint": "Try its English name, or its language code.",
+      "selected": "Selected",
+      "saving": "Changing language",
+      "communityNote": "Translations are community-made.",
+      "helpTranslate": "Help translate Jiki"
+    },
+    "subscriptionSection": {
+      "loadingCardTitle": "Billing",
+      "loadingCardDescription": "Manage your Premium membership and payments",
+      "loadingData": "Loading your billing details..."
+    },
+    "benefits": {
+      "activeSubtitle": "Here's what you're unlocking every day",
+      "cancellingSubtitle": "Here's what you'll miss when your access ends",
+      "resubscribeTitle": "Keep learning without limits",
+      "resubscribeButton": "Resubscribe to Premium",
+      "activeHeading": "You're enjoying <highlight>Premium</highlight> benefits",
+      "cancellingHeading": "Don't lose your <highlight>Premium</highlight> benefits",
+      "footer": "Got a question? Learn more about <includedLink>what's included</includedLink> or <supportLink>contact support</supportLink>.",
+      "resubscribeAtPrice": "Resubscribe now for just <strong>{price}</strong> and continue your coding journey with Jiki's support.",
+      "resubscribeWithoutPrice": "Resubscribe now and continue your coding journey with Jiki's support."
+    },
+    "cancelSectionPanel": {
+      "title": "Cancel Subscription",
+      "description": "If you cancel, you'll lose access to Premium features at the end of your billing period. You can always resubscribe later.",
+      "cancel": "Cancel"
+    },
+    "premiumUpsell": {
+      "subtitle": "You're currently on the Free plan. Upgrade to Premium to unlock:",
+      "planName": "Jiki Premium",
+      "upgrade": "Upgrade to Premium",
+      "headline": "Unlock a <highlight>better</highlight> way to learn",
+      "lifetimeNote": "One-off payment. Yours for life."
+    },
+    "purchasePending": {
+      "title": "Your payment is on its way",
+      "description": "We're waiting for your payment provider to confirm your Premium purchase. Bank payments can take a few days. We'll unlock Premium and email you as soon as it clears."
+    },
+    "errorBoundary": {
+      "title": "Billing Details Error",
+      "messagePart1": "We're having trouble loading your billing details. This might be a temporary problem with our payment system.",
+      "messagePart2": "Please try refreshing the page, or contact support if the issue persists.",
+      "refresh": "Refresh Page",
+      "detailsSummary": "Error Details (Development)"
+    },
+    "danger": {
+      "sessionLabel": "Session Management",
+      "sessionDescription": "Manage your active sessions across all devices.",
+      "logout": "Log out",
+      "deleteLabel": "Delete Account",
+      "deleteDescription": "Permanently delete your account and all associated data. This action cannot be undone.",
+      "deleteButton": "Delete Account"
+    },
+    "learning": {
+      "streaksLabel": "Study Streaks",
+      "streaksDescription": "Enable streaks on my account.",
+      "toggleAriaLabel": "Toggle study streaks",
+      "learnMore": "Learn more"
+    },
+    "notifications": {
+      "toggleAriaLabel": "Toggle {title}",
+      "essentialTitle": "Essential Service/Account messages",
+      "essentialDescription": "Important updates about your account, security, and service changes.",
+      "featuresTitle": "Emails about new features or content",
+      "featuresDescription": "Stay updated with the latest features and content added to Jiki.",
+      "livestreamsTitle": "Emails about livestreams",
+      "livestreamsDescription": "Get notified about upcoming livestreams and events.",
+      "milestonesTitle": "Emails when you reach new milestones",
+      "milestonesDescription": "Celebrate your achievements and progress on Jiki.",
+      "activityTitle": "Other emails in response to things that you do on Jiki",
+      "activityDescription": "Activity-based notifications like unlocking badges and completing challenges.",
+      "onboardingTitle": "Emails to help you get the most from Jiki",
+      "onboardingDescription": "Tips and guidance on how to get the most from Jiki."
+    },
+    "editableField": {
+      "update": "Update",
+      "edit": "Edit",
+      "saveFailed": "Failed to save"
+    },
+    "passwordField": {
+      "updateFailed": "Failed to update password",
+      "currentLabel": "Current password",
+      "currentPlaceholder": "Enter current password",
+      "newLabel": "New password",
+      "newPlaceholder": "Enter new password",
+      "confirmLabel": "Confirm new password",
+      "confirmPlaceholder": "Confirm new password",
+      "submit": "Update Password",
+      "label": "Password",
+      "change": "Change"
+    },
+    "subscriptionStatus": {
+      "statusActive": "Active",
+      "statusCanceled": "Canceled",
+      "statusPaymentFailed": "Payment Failed",
+      "statusCancelling": "Cancelling",
+      "statusIncomplete": "Incomplete",
+      "statusSessionExpired": "Session Expired",
+      "statusNotSubscribed": "Not Subscribed",
+      "currentPlan": "Current Plan",
+      "lifetimeHeading": "You have Jiki Premium",
+      "lifetime": "You have <plan>Jiki Premium</plan> for life. Thanks for supporting our mission!",
+      "premiumIncluded": "You have <plan>Jiki Premium</plan>.",
+      "subscribedWithPrice": "You are on the <plan>Jiki {tier}</plan> plan at <strong>{price}</strong>.",
+      "subscribed": "You are on the <plan>Jiki {tier}</plan> plan.",
+      "nextBillingDate": "Your next billing date is <strong>{date}</strong>.",
+      "pricePerMonth": "{price}/month",
+      "pricePerYear": "{price}/year",
+      "cancellingMessage": "Your Jiki Premium subscription has been cancelled.",
+      "currentPlanAriaLabel": "Current plan: {plan} Plan",
+      "statusAriaLabel": "Subscription status: {status}",
+      "messagePaymentFailed": "Payment failed - please update payment method",
+      "messageIncomplete": "Payment setup incomplete - please complete setup",
+      "cancellingRemaining": "You have <strong>{count, plural, one {# day} other {# days}}</strong> remaining to enjoy all Premium features.",
+      "cancellingEnds": "Your Premium plan will end on <strong>{date}</strong>.",
+      "free": "You are on the <strong>Free</strong> plan. This gives you all the content plus Ask Jiki to help you out on one exercise.",
+      "planLabel": "{tier} Plan"
+    }
+  },
+  "landing": {
+    "hero": {
+      "tagline": "Tutorials you'll actually watch. Exercises you'll actually enjoy. <strong>Zero to competent in 3 months.</strong> And it's free!",
+      "loadingVideo": "Loading video",
+      "playVideo": "Play video",
+      "watchPrompt": "Reading not your thing? <strong>Hit play</strong> and I'll tell you everything you need to know!",
+      "headline": "The fun way to <highlight>learn to code!</highlight>",
+      "audienceAbsoluteBeginners": "<name>Absolute Beginners</name> who want to <u>get started fast</u>.",
+      "audienceRepeatBeginners": "<name>Repeat Starters</name> who wish it would <u>just make sense</u>.",
+      "audienceJuniors": "<name>Junior Devs</name> who want to <u>reinforce the fundamentals</u>."
+    },
+    "learnToCode": {
+      "heading": "Master Coding Fundamentals",
+      "intro": "Learning should feel like <highlight>play, not work</highlight>. At Jiki, you'll solve puzzles, make games, and learn through practice.",
+      "demo": {
+        "stageDescription": "An animation of the Jiki app: a learner runs a space-invaders exercise, the code moves the laser cannon off the edge of the grid, they ask Jiki for help, correct the boundary from 20 to 11, and the exercise passes.",
+        "run": "Run Code",
+        "tabInstructions": "Instructions",
+        "tabJiki": "Ask Jiki",
+        "tabLog": "Log",
+        "tabHints": "Hints",
+        "instrHeading": "Alien Detector",
+        "instr1": "The aliens are scattered across three rows, and some columns have more than one.",
+        "instr2": "You have three functions to work with:",
+        "fnRight": "moves your laser cannon one column to the right",
+        "fnLeft": "moves it one column to the left",
+        "fnShoot": "fires the laser upwards",
+        "instr3": "There are 11 columns. Move off either edge and you lose, so keep track of where you are.",
+        "scenarioTitle": "Three rows: aliens spread across all three rows",
+        "badgePending": "Pending",
+        "badgeFail": "Fail",
+        "badgePass": "Pass",
+        "verdictPending": "Run your code to see whether this scenario passes.",
+        "verdictFail": "Your code hit an error while it was running. Fix the error message above.",
+        "verdictPass": "All six aliens destroyed. Nice work!",
+        "errorTitle": "Oh no, you've gone too far!",
+        "errorBody": "Your laser cannon moved off the right edge of the screen. Remember to track your position and reverse direction at the end.",
+        "chat1": "Hey there! What's up?",
+        "chat2": "My cannon keeps going off the edge of the screen.",
+        "chat3": "Let's look at the line you just wrote. You turn around once <code>position</code> reaches 20 — but how many columns does the grid actually have?",
+        "chat4": "Eleven.",
+        "chat5": "That's it. <code>position</code> never reaches 20, so <code>move_left()</code> never runs. Change that boundary to 11 and the cannon will turn at the last column.",
+        "chatPlaceholder": "Respond to Jiki...",
+        "jikiAvatarAlt": "Jiki",
+        "successTitle": "Congratulations!",
+        "successBody": "All tests passed! You've successfully completed this exercise.",
+        "successBtn": "Continue"
+      },
+      "callouts": {
+        "tested": {
+          "title": "Every exercise is a real program",
+          "body": "Loops, conditionals, variables, all the <hl>techniques you'll use in every program</hl> you ever make."
+        },
+        "see": {
+          "title": "Solve interesting, fun exercises",
+          "body": "No boring text-based exercises here. <hl>Build games. solve puzzles. Have fun!</hl>"
+        },
+        "rewind": {
+          "title": "Rewind your own code",
+          "body": "Step back through every instruction and <hl>watch exactly what happened</hl>, one line at a time."
+        },
+        "errors": {
+          "title": "Errors in plain English",
+          "body": "When something breaks, we'll tell you what went wrong <hl>in normal language, not technical jargon.</hl>"
+        },
+        "help": {
+          "title": "Get help, not answers",
+          "body": "Work with Jiki to get unstuck. <hl>Learn how to think</hl>, not just how to pass the exercise.."
+        },
+        "next": {
+          "title": "Always one step up",
+          "body": "Each exercise pushes you just a little further than the last. The <hl>next step is always within reach</hl>."
+        }
+      }
+    },
+    "funPrints": {
+      "eyebrow": "Look what you'll make",
+      "heading": "Make Games. Build Animations. Solve Puzzles.",
+      "sub": "Every one of these is built from the same handful of core concepts, and you'll have made <strong>hundreds</strong> like them by the end.",
+      "spaceInvaders": "Space invaders",
+      "ticTacToe": "Tic tac toe",
+      "breakout": "Breakout",
+      "mazeSolver": "Maze solver",
+      "flowerFlipbook": "Flower flipbook",
+      "footnote": "…and that's just the first few weeks!"
+    },
+    "outcomes": {
+      "bubble": "At the end of the course",
+      "heading": "What you'll walk away with",
+      "sub": "Most courses leave you with a video-watching habit. Jiki leaves you with skills, proof, and a portfolio of real projects.",
+      "certificateTitle": "A verified certificate",
+      "certificateBody": "You'll receive a verifiable certificate you can add to your resume and the Certifications section of your LinkedIn profile. And you'll know you've earned it!",
+      "certificateAlt": "Jiki course completion certificate",
+      "shareOnLinkedIn": "Share on LinkedIn",
+      "thinkingTitle": "Improved critical thinking skills",
+      "thinkingBody": "This is a hands-on course that forces you to wrestle with problems. It will improve your problem solving & critical thinking skills. Useful across all of life.",
+      "habitTracker": "Personal Habit Tracker",
+      "homepage": "Digital homebase",
+      "recipeBox": "Recipe Planner",
+      "dashboard": "Data Dashboard",
+      "understandingTitle": "Rock-solid coding fundamentals",
+      "understandingBody": "Jiki will give you real, solid foundations to build a career on. Read unfamiliar code, reason about how it works, and be able to spot bugs fast.",
+      "codeNote": "You'll know how to build games like Wordle from scratch"
+    },
+    "meetJeremy": {
+      "portraitAlt": "Jeremy Walker",
+      "intro": "Hi there! 👋 I'm Jeremy, and I've helped over <strong>millions of people</strong> level up their coding skills, all around the world.",
+      "badgeDeveloper": "Senior Developer",
+      "badgeTeacher": "Passionate teacher",
+      "badgeMission": "Mission Driven",
+      "developerTitle": "Senior Developer",
+      "developerDetail": "Full stack • 35 years experience • Codes in 20+ languages (including my own!) • AI Degree (from 2005) • Patented Heart Surgery AI system",
+      "teacherTitle": "Passionate Teacher",
+      "teacherDetail": "20 years experience • 3M+ people taught • Founded four education companies",
+      "entrepreneurTitle": "Mission Driven Entrepreneur",
+      "entrepreneurDetail": "Founder of multiple for-good orgs including Exercism, Kaido, Thalamus, and more • Runs one of the world's largest OSS projects",
+      "story": "Coding has been at the center of my life since I was 8. It's taught me <strong>creativity</strong>, <strong>problem solving</strong>, and <strong>critical thinking</strong>. And it's allowed me to have a career that I've loved, building companies across education, medicine and artificial intelligence.",
+      "why": "I've built Jiki because <strong>I want to share that with you</strong>. I want you to be able to access the same joy and benefits that coding has given to me. And I believe that <strong>learning to code should be fun</strong>. The software development industry is changing fast. Agentic coding is becoming the norm. I'm dedicated to <strong>taking you on that journey</strong> and making sure that whether you want a career in tech or just want to know what's going on, you can. I hope you'll come and join me!",
+      "signature": "— Jeremy",
+      "quote": "You learn to write code by writing code to solve problems that match, and push, your abilities. <strong>Jeremy is a master teacher.</strong>",
+      "quoteName": "Thom Chittom",
+      "quoteRole": "Beginner"
+    },
+    "printRow": {
+      "joinNote": "Get in on the action!",
+      "spaceInvaders": "Space invaders",
+      "breakout": "Breakout",
+      "maze": "Maze",
+      "heading": "Ready to make your first one?",
+      "body": "Learn to code and build real projects from day one, with Jeremy guiding you every step of the way.",
+      "free": "100+ Hours of Free Content",
+      "projects": "Build Real projects",
+      "unstuck": "Never get stuck",
+      "cta": "Get started"
+    },
+    "exercism": {
+      "eyebrow": "From the makers of Exercism",
+      "heading": "The leading education platform for <highlight>coding practice</highlight>",
+      "support": "Jiki is built by <strong>the team behind Exercism</strong>. We've built on all we've learned from helping millions of students upskill.",
+      "taughtValue": "2.9M+",
+      "taughtLabel": "people taught",
+      "testimonialsValue": "85,000+",
+      "testimonialsLabel": "testimonials",
+      "submittedValue": "69M+",
+      "submittedLabel": "exercises submitted"
+    },
+    "signupButton": {
+      "label": "Sign Up <free>(it's free!)</free>"
+    },
+    "faqs": {
+      "heading": "Frequently Asked Questions",
+      "q1": "How much does it cost?",
+      "q1a1": "The <strong>Learn to Code</strong> exercises — the core learn-to-code curriculum — are <strong>completely free</strong>. No card, no trial, no catch.",
+      "q1Item2": "Unlock Premium <strong>Challenges</strong>",
+      "q1Item3": "Unlimited <strong>Ask Jiki</strong> AI support",
+      "q1Item4": "Regular <strong>Q&A livestreams</strong> you can join",
+      "q1Item5": "Earn <strong>certificates</strong> for courses",
+      "q1Item6": "An <strong>ad-free</strong> learning experience",
+      "q1Item7": "<strong>Early access</strong> to new features",
+      "q2": "How much time will I need to spend each week on the course?",
+      "q2a": "You can spend as long or as little as you like. Most people get through <strong>Learn to Code</strong> in around 3 months at 5–10 hours a week.",
+      "q3": "How hard is the course? How smart do I need to be?",
+      "q3a1": "The course is designed to be accessible to everyone, regardless of your background. We don't believe you need to be \"smart\" to learn to code. But you do need to put in the effort and be willing to be challenged.",
+      "q3a2": "But if you put in the effort, ask for help when you get stuck, and embrace the challenge, you'll be amazed at how far you can go in a short time.",
+      "q4": "Is Jiki available now?",
+      "q4a1": "Yes — you can sign up and start the free Learn to Code curriculum today.",
+      "q5": "I already signed up to the Bootcamp - is this different?",
+      "q5a1": "Thanks for being part of the Bootcamp! Jiki is the next stage in the evolution of our Bootcamp. Most of the exercises you solved will appear in Jiki along with lots more. We've also broken down the 3 hour videos into smaller, 5-10 minute chunks to make watching easier!",
+      "q5a2": "As a member of the Bootcamp, you'll automatically get Jiki Premium for Life. This applies to both the initial Learn to Code course and future courses.",
+      "intro": "These are the questions we get asked the most. Your question not answered here? <link>Ping us an email!</link>",
+      "q1a2": "<strong>Jiki Premium</strong> is a one-off payment of <price></price> (priced by country) and unlocks:"
+    },
+    "latestNews": {
+      "heading": "Our latest news",
+      "byAuthor": "by {name}",
+      "subheading": "Keep up to date with what's happening at Jiki in <link>our blog</link>."
+    }
+  },
+  "premium": {
+    "page": {
+      "heading": "Jiki Premium",
+      "subheading": "Accelerate your road to job-ready. Unlock every course, every project, unlimited AI support, and everything else Jiki has to offer."
+    },
+    "planPrice": {
+      "basic": "Basic",
+      "premium": "Premium",
+      "free": "Free",
+      "oneTime": "one-off payment"
+    },
+    "planBadge": {
+      "free": "Free",
+      "premium": "Premium"
+    },
+    "table": {
+      "comparePlans": "Compare plans",
+      "comparePlansDesc": "Here's what's included in each plan, so you can choose with confidence.",
+      "checkNo": "✕"
+    },
+    "values": {
+      "oneConversation": "1 conversation",
+      "unlimited": "Unlimited",
+      "fullAccess": "Full access"
+    },
+    "categories": {
+      "codingFundamentals": "Learn to Code",
+      "support": "Support",
+      "certificates": "Certificates",
+      "experience": "Experience"
+    },
+    "features": {
+      "codingExercisesTitle": "Coding Exercises",
+      "codingExercisesDesc": "Learn by doing with our growing library of interactive exercises.",
+      "conceptLibraryTitle": "Full Concept Library",
+      "conceptLibraryDesc": "Bite-sized lessons covering every coding concept you need to know.",
+      "jikiChallengesTitle": "Challenges",
+      "jikiChallengesDesc": "Take on harder challenges that push your skills further.",
+      "askJikiTitle": "Ask Jiki",
+      "askJikiDesc": "Get unstuck with AI-powered hints and explanations from Jiki.",
+      "earlyAccessTitle": "Early access to new features",
+      "earlyAccessDesc": "Try out new features before everyone else.",
+      "communityForumsTitle": "Community forums",
+      "communityForumsDesc": "Ask questions and learn alongside other Jiki students.",
+      "livestreamsTitle": "Q&A livestreams with Jeremy",
+      "livestreamsDesc": "Join live Q&A sessions where Jeremy answers your coding questions.",
+      "certificatesTitle": "Earn certificates for courses",
+      "certificatesDesc": "Show off what you've learned with shareable certificates.",
+      "adFreeTitle": "Ad-free learning",
+      "adFreeDesc": "Focus on learning without distractions."
+    },
+    "faq": {
+      "title": "Frequently asked questions",
+      "q1": "Can I try Jiki for free?",
+      "a1": "Yes! You can sign up for free and use the Basic plan for as long as you like. Upgrade to Premium whenever you need full access — there's no obligation.",
+      "q2": "Is Premium a subscription?",
+      "a2": "No. Premium is a one-off payment. You pay once and keep Premium for life, with no renewals and nothing to cancel.",
+      "q3": "What does lifetime access mean?",
+      "a3": "Your Premium access never expires and you won't be charged again. You keep every Premium feature, including the ones we add later.",
+      "q4": "Do you offer discounts for students or those who can't afford Premium?",
+      "q5": "Can I upgrade later?",
+      "a5": "Absolutely. You can upgrade to Premium at any time from your account.",
+      "a4": "We want Jiki to be accessible to everyone. If cost is a barrier, please <link>get in touch</link> and we'll do what we can to help."
+    },
+    "cta": {
+      "alreadyPremiumTitle": "You're already a Premium member",
+      "alreadyPremiumDesc": "Thanks for supporting Jiki — enjoy full access to everything!",
+      "pendingTitle": "Your payment is on its way",
+      "pendingDesc": "We'll unlock Premium as soon as your payment clears.",
+      "upgradeTitle": "Ready to accelerate your learning?",
+      "upgradeDesc": "Upgrade to Premium and unlock everything Jiki has to offer.",
+      "upgradeButton": "Upgrade to Premium",
+      "freeTitle": "Get started for free",
+      "freeDesc": "Get started today for free and access hundreds of hours of free content. Upgrade to Premium when you want to go even deeper.",
+      "freeButton": "Sign up for free"
+    },
+    "publicPrice": {
+      "unavailable": "—"
+    }
+  },
+  "misc": {
+    "chooseLanguage": {
+      "selectLanguage": "Select Language",
+      "backToVideo": "Back to video",
+      "tooltip": "Select one of the options to proceed.",
+      "saving": "Saving...",
+      "confirmChoice": "Confirm Choice",
+      "questionTitle": "Choose which language you want to learn?",
+      "javascript": "JavaScript",
+      "python": "Python",
+      "chooseForMe": "Choose for me",
+      "cantChange": "You can't change once selected.",
+      "noVideo": "No video available",
+      "videoInstruction": "Watch the video then choose your language. Already know? <skip>Skip the video</skip>"
+    },
+    "deleteAccount": {
+      "deletedTitle": "Your account has been deleted",
+      "deletedSubtitle": "We're sorry to see you go. We hope you've enjoyed Jiki. Good luck with your coding journey!",
+      "deletingTitle": "Deleting your account",
+      "deletingSubtitle": "Please wait",
+      "errorTitle": "There's been an error",
+      "errorSubtitle": "There has been an error deleting your account. We have been notified and will delete it manually for you.",
+      "expiredTitle": "Link expired or invalid",
+      "expiredSubtitle": "This deletion link is no longer valid. It may have already been used or has expired.",
+      "expiredSecondary": "If you still want to delete your account, please log in and request a new deletion link from your settings.",
+      "goHome": "Go to homepage"
+    },
+    "errorPage": {
+      "serverErrorTitle": "Something went wrong",
+      "serverErrorMessage": "We encountered an unexpected error. Sorry about that!",
+      "serverErrorAction": "Try again",
+      "notFoundTitle": "Page not found",
+      "notFoundMessage": "Looks like we can't find that page. Sorry!",
+      "notFoundAction": "Take me home"
+    },
+    "testimonialsPage": {
+      "title": "Testimonials",
+      "subtitle": "We asked our students if they'd enjoyed the course. Here's what they said...",
+      "quoteOpenAlt": "“",
+      "quoteCloseAlt": "”"
+    }
+  },
+  "concepts": {
+    "breadcrumb": {
+      "root": "Coding Concepts"
+    },
+    "list": {
+      "heading": "Concept Library",
+      "intro": "Here you can review and revisit the concepts you've learned.",
+      "searchPlaceholder": "Search concepts...",
+      "emptyTitle": "No concepts yet",
+      "emptyBody": "Complete lessons to unlock new Concepts. Each concept you master in your lessons becomes available for you to review here.",
+      "noResultsTitle": "0 results for \"<query></query>\"",
+      "noResultsMessage": "Try a different search term or browse the library."
+    },
+    "card": {
+      "locked": "Locked",
+      "subConcepts": "{count, plural, one {# sub-concept} other {# sub-concepts}}"
+    },
+    "error": {
+      "notFound": "Concept not found.",
+      "back": "Back to Concepts",
+      "loadFailed": "Failed to load concept. Please try again later."
+    },
+    "relatedConcepts": {
+      "heading": "Related Concepts",
+      "description": "Check out these other related concepts:",
+      "locked": "This concept is locked"
+    },
+    "relatedExercises": {
+      "heading": "Related Exercises",
+      "description": "These exercises are great ways for you to practice this concept!",
+      "locked": "This exercise is locked"
+    },
+    "relatedChallenges": {
+      "heading": "Related Challenges",
+      "description": "These challenges let you put this concept into practice.",
+      "locked": "This challenge is locked"
+    },
+    "videoRecap": {
+      "loggedInHeader": "Rewatch the Lesson",
+      "loggedInDescription": "Remind yourself of when you learned this concept by watching back the teaching session",
+      "loggedOutHeader": "Watch the Lesson",
+      "loggedOutDescription": "Learn this concept with Jeremy and Jiki!",
+      "playAriaLabel": "Play lesson recap video",
+      "thumbnailAlt": "Lesson recap thumbnail"
+    }
+  },
+  "seo": {
+    "concepts": {
+      "title": "Concepts - Jiki",
+      "description": "Browse programming concepts and fundamentals to strengthen your understanding of computer science and software development.",
+      "notFound": "Concept Not Found"
+    },
+    "achievements": {
+      "title": "Achievements - Jiki",
+      "description": "Track your progress and unlock achievements as you learn to code."
+    },
+    "dashboard": {
+      "title": "Dashboard - Jiki",
+      "description": "Track your learning progress, continue coding exercises, and view your achievements."
+    },
+    "challenges": {
+      "title": "Challenges - Jiki",
+      "description": "Harder coding challenges to push your skills further as you progress."
+    },
+    "settings": {
+      "title": "Settings - Jiki",
+      "description": "Manage your account settings, Premium membership, and preferences."
+    },
+    "checkEmail": {
+      "title": "Check your email - Jiki",
+      "description": "We've sent you a confirmation email. Check your inbox to verify your address and finish signing up."
+    },
+    "confirmEmail": {
+      "title": "Confirm Email - Jiki",
+      "description": "Confirm your email address"
+    },
+    "exercismCallback": {
+      "title": "Signing in with Exercism - Jiki",
+      "description": "Completing your Exercism sign in"
+    },
+    "forgotPassword": {
+      "title": "Forgot Password - Jiki",
+      "description": "Reset your password"
+    },
+    "login": {
+      "title": "Log In - Jiki",
+      "description": "Sign in to your Jiki account"
+    },
+    "resendConfirmation": {
+      "title": "Resend Confirmation - Jiki",
+      "description": "Resend confirmation instructions"
+    },
+    "resetPassword": {
+      "title": "Reset Password - Jiki",
+      "description": "Set your new password"
+    },
+    "signup": {
+      "title": "Sign Up - Jiki",
+      "description": "Create your Jiki account"
+    },
+    "home": {
+      "title": "Jiki - Learn to Code the Fun Way",
+      "description": "The best way to learn to code in the LLM-era! By the team behind Exercism"
+    },
+    "premium": {
+      "title": "Premium - Jiki",
+      "description": "Accelerate your road to job-ready with Jiki Premium. Full access to courses, projects, AI support, and more."
+    },
+    "testimonials": {
+      "title": "Testimonials - Jiki",
+      "description": "We asked our students if they'd enjoyed the course. Here's what they said."
+    },
+    "deleteAccount": {
+      "title": "Delete Account - Jiki",
+      "description": "Confirm account deletion"
+    },
+    "unsubscribePreferences": {
+      "title": "Email Preferences - Jiki",
+      "description": "Manage your email preferences and unsubscribe from Jiki emails."
+    },
+    "unsubscribe": {
+      "title": "Unsubscribe - Jiki",
+      "description": "Unsubscribe from Jiki emails"
+    },
+    "blog": {
+      "title": "Blog - Jiki",
+      "description": "Read the latest articles about programming, coding challenges, and learning tips from the Jiki community.",
+      "notFound": "Post Not Found"
+    },
+    "help": {
+      "title": "Help Center - Jiki",
+      "description": "Answers, how-tos, and policies to help you get the most out of Jiki.",
+      "notFound": "Article Not Found"
+    },
+    "guides": {
+      "title": "Guides - Jiki",
+      "description": "Step by step guides to help you set up your tools and get the most out of Jiki."
+    },
+    "exercises": {
+      "notFound": "Exercise Not Found"
+    }
+  },
+  "apiErrors": {
+    "unknown": "Something went wrong. Please try again.",
+    "unauthenticated": "You need to log in before continuing.",
+    "invalid_credentials": "Invalid email or password",
+    "unconfirmed": "Please confirm your email address",
+    "forbidden": "You don't have access to this",
+    "access_denied": "Access denied",
+    "premium_required": "This is only available to premium members",
+    "invalid_signature": "Invalid signature",
+    "invalid_captcha": "We couldn't check whether you're a human. Please try again.",
+    "invalid_token": "That link is invalid or has expired",
+    "token_expired": "That link has expired",
+    "session_expired": "Your session has expired. Please log in again.",
+    "invalid_otp": "Invalid verification code",
+    "invalid_unsubscribe_token": "That unsubscribe link is invalid or has expired",
+    "not_found": "We couldn't find what you were looking for",
+    "lesson_not_found": "We couldn't find that lesson",
+    "level_not_found": "We couldn't find that level",
+    "course_not_found": "We couldn't find that course",
+    "user_not_found": "We couldn't find that user",
+    "challenge_not_found": "We couldn't find that challenge",
+    "concept_not_found": "We couldn't find that concept",
+    "badge_not_found": "We couldn't find that badge",
+    "user_challenge_not_found": "We couldn't find your progress on that challenge",
+    "user_video_not_found": "We couldn't find your progress on that video",
+    "user_lesson_not_found": "We couldn't find your progress on that lesson",
+    "user_level_not_found": "We couldn't find your progress on that level",
+    "validation_error": "Please check what you entered and try again.",
+    "duplicate_filename": "You've used the same filename more than once: {filenames}",
+    "file_too_large": "{filename} is too large. Files can be up to {maxBytes} bytes.",
+    "too_many_files": "You've added {count} files. You can submit up to {max}.",
+    "invalid_submission": "We couldn't accept that submission.",
+    "lesson_in_progress": "Finish the lesson you're on before starting a new one",
+    "lesson_not_unlocked": "Complete the earlier lessons in this level first",
+    "level_not_completed": "Complete the level you're on first",
+    "challenge_locked": "Complete the lesson that unlocks this challenge first",
+    "lesson_incomplete": "Complete your current lessons first",
+    "concept_locked": "This concept is still locked",
+    "language_already_chosen": "You've already chosen your language",
+    "invalid_language": "That isn't a language you can choose",
+    "missing_course": "We couldn't tell which course you meant",
+    "invalid_password": "Your current password is incorrect",
+    "locale_update_failed": "We couldn't change your language",
+    "name_update_failed": "We couldn't change your name",
+    "email_update_failed": "We couldn't change your email address",
+    "password_update_failed": "We couldn't change your password",
+    "handle_update_failed": "We couldn't change your handle",
+    "notification_update_failed": "We couldn't change your notification setting",
+    "streaks_update_failed": "We couldn't change your streaks setting",
+    "flag_invalid": "That isn't a setting you can change",
+    "no_image_provided": "Choose an image first",
+    "invalid_image_type": "Please choose a JPEG, PNG, GIF, or WebP image",
+    "invalid_avatar": "We couldn't use that image as your avatar",
+    "avatar_too_large": "That image is too large to use as your avatar",
+    "translation_error": "We couldn't translate that",
+    "stripe_error": "Something went wrong taking your payment. Please try again.",
+    "exercism_unavailable": "We couldn't reach Exercism. Please try again shortly.",
+    "no_exercism_link": "This account isn't linked to Exercism",
+    "invalid_product": "That isn't a plan you can buy",
+    "existing_subscription": "You've already got an active subscription",
+    "already_premium": "You've already got Premium",
+    "purchase_pending": "Your earlier payment is still being processed. We'll unlock Premium as soon as it clears.",
+    "invalid_return_url": "We couldn't send you back to the right page",
+    "checkout_failed": "We couldn't start your checkout. Please try again.",
+    "no_customer": "We couldn't find your billing details",
+    "portal_failed": "We couldn't open your billing portal. Please try again.",
+    "missing_session_id": "We couldn't find your checkout session",
+    "invalid_session": "That checkout session isn't valid",
+    "verification_failed": "We couldn't verify your payment",
+    "no_subscription": "You haven't got an active subscription",
+    "same_interval": "You're already billed this way",
+    "invalid_interval": "That isn't a billing period you can choose",
+    "update_failed": "We couldn't update your subscription. Please try again.",
+    "invalid_request": "We couldn't handle that request",
+    "cancel_failed": "We couldn't cancel your subscription. Please try again.",
+    "not_cancelling": "Your subscription isn't scheduled to be cancelled",
+    "reactivate_failed": "We couldn't reactivate your subscription. Please try again.",
+    "checkout_payment_incomplete": "Your payment wasn't completed. Please try again.",
+    "unauthorized": "You don't have access to this",
+    "fields": {
+      "email": "Email address",
+      "password": "Password",
+      "password_confirmation": "Password confirmation",
+      "current_password": "Current password",
+      "name": "Name",
+      "handle": "Handle",
+      "locale": "Language",
+      "enabled": "That setting"
+    },
+    "validation": {
+      "blank": "{field} can't be blank.",
+      "invalid": "{field} isn't valid.",
+      "taken": "{field} is already taken.",
+      "confirmation": "{field} doesn't match.",
+      "too_short": "{field} must be at least {count, plural, one {# character} other {# characters}}.",
+      "too_long": "{field} must be at most {count, plural, one {# character} other {# characters}}.",
+      "wrong_length": "{field} must be exactly {count, plural, one {# character} other {# characters}}.",
+      "inclusion": "{field} isn't one of the options you can choose.",
+      "exclusion": "{field} isn't available.",
+      "not_a_number": "{field} must be a number.",
+      "accepted": "{field} must be accepted.",
+      "present": "{field} must be blank.",
+      "boolean_required": "{field} can only be on or off."
+    },
+    "reasons": {
+      "invalid_submission": {
+        "no_files": "Add at least one file before submitting.",
+        "filename_required": "Every file needs a name.",
+        "code_required": "Add some code before submitting."
+      }
+    },
+    "subscriptions": {
+      "unauthorized": "That checkout session belongs to a different account"
+    },
+    "accountDeletion": {
+      "invalid_token": "This account deletion link is invalid or has expired",
+      "token_expired": "This account deletion link has expired",
+      "stripe_error": "We couldn't cancel your subscription, so we haven't deleted your account. Please try again or contact support."
+    }
+  },
+  "toasts": {
+    "subscription": {
+      "loginRequired": "Please log in to upgrade your account",
+      "alreadyPremium": "Already on Premium tier",
+      "checkoutSessionFailed": "Failed to create checkout session",
+      "portalFailed": "Failed to open customer portal",
+      "canceled": "Subscription canceled. You'll keep access until {date}",
+      "cancelFailed": "Failed to cancel subscription",
+      "reactivated": "Subscription reactivated!",
+      "reactivateFailed": "Failed to reactivate subscription",
+      "paymentPortalFailed": "Failed to open payment portal"
+    },
+    "auth": {
+      "sessionExpired": "Your session has expired. Please sign in again."
+    },
+    "logout": {
+      "loading": "Logging out...",
+      "success": "Logged out successfully",
+      "failed": "Logout failed - couldn't reach server"
+    },
+    "avatar": {
+      "updated": "Avatar updated",
+      "uploadFailed": "Failed to upload avatar",
+      "networkError": "Network error. Please try again.",
+      "invalidImageType": "Please select a JPEG, PNG, GIF, or WebP image",
+      "imageTooLarge": "Image must be less than 5MB"
+    },
+    "settings": {
+      "fetchFailed": "Failed to fetch settings",
+      "settingUpdated": "{field, select, name {Name} email {Email} password {Password} locale {Language preference} handle {Handle} other {{field}}} updated successfully",
+      "updateFailed": "Update failed",
+      "notificationUpdateFailed": "Failed to update notification preference",
+      "streaksUpdateFailed": "Failed to update streaks setting"
+    },
+    "exercise": {
+      "submissionFailed": "Couldn't save your submission. Please try again.",
+      "chatSaveFailed": "Couldn't save this message. It won't be here when you come back.",
+      "chatSaveCaptchaFailed": "Verification failed while saving. This message won't be here when you come back.",
+      "lessonSaveError": "Sorry, the lesson could not be completed. Please try again. If this continues, please report on <link>https://forum.jiki.io</link>"
+    },
+    "lesson": {
+      "loadFailed": "Sorry, we couldn't open that lesson. Please try again."
+    }
+  },
+  "modals": {
+    "welcomeToPremium": {
+      "badge": "Premium Member",
+      "description": "Thanks for upgrading! You now have access to all Premium benefits, including unlimited chats with Jiki and every Challenge.",
+      "title": "Welcome to <highlight>Premium!</highlight>"
+    },
+    "confirmation": {
+      "defaultTitle": "Confirm Action",
+      "defaultMessage": "Are you sure you want to proceed?"
+    },
+    "info": {
+      "defaultTitle": "Information",
+      "defaultButton": "Got it!"
+    },
+    "connectionError": {
+      "title": "Whoops! Lost connection",
+      "subtitle": "Jiki got a little tangled up and dropped the connection. Don't worry though - we're working on getting things plugged back in!",
+      "reconnecting": "Reconnecting",
+      "helpText": "Just sit tight - this usually fixes itself in a few moments.<br></br>If the problem persists, <link>check our status page</link>."
+    },
+    "sessionExpired": {
+      "title": "Session Expired",
+      "description": "Your session has expired. Please log in again."
+    },
+    "paymentVerificationFailed": {
+      "title": "We couldn't confirm your payment",
+      "description": "Something went wrong while checking with Stripe. Try refreshing the page in a moment — if Premium still isn't active, contact support."
+    },
+    "levelMilestone": {
+      "title": "🎉 Level Complete!",
+      "message": "Congratulations! You've successfully completed <strong>{levelTitle}</strong> and mastered all its concepts.",
+      "lessonsCompleted": "Lessons Completed",
+      "xpEarned": "XP Earned",
+      "readyNext": "You're now ready to unlock the next level and continue your learning journey!",
+      "goToDashboard": "Go to Dashboard",
+      "continueNextLevel": "Continue to Next Level"
+    },
+    "badge": {
+      "funFact": "Fun Fact",
+      "keepGoing": "Keep Going!"
+    },
+    "authError": {
+      "title": "You've been Logged out.",
+      "subtitle": "For some reason you've been logged out (maybe a security check, maybe you logged out on a different device?). Please reload the page to continue.",
+      "helpText": "If this keeps happening, try <cookiesLink>clearing your cookies</cookiesLink> or <supportLink>contact support</supportLink>."
+    },
+    "rateLimit": {
+      "title": "You've moved too fast.",
+      "subtitle": "You've sent too many requests to our servers and so we're putting you on pause for a few seconds. Please wait and you'll be automatically reconnected.",
+      "autoRefresh": "This page will automatically refresh",
+      "noteLabel": "Note:",
+      "noteText": "Opening new tabs or making additional requests will extend your wait time.",
+      "reconnecting": "Reconnecting in <timer>{count}</timer> {count, plural, one {second} other {seconds}}",
+      "manualSubtitle": "We waited, and our servers are still asking you to slow down. Give it a few moments, then reload the page yourself.",
+      "manualRefresh": "We've already refreshed once for you"
+    },
+    "exerciseSuccess": {
+      "defaultTitle": "Congratulations!",
+      "defaultMessage": "All tests passed! You've successfully completed this exercise."
+    },
+    "walkthroughConfirm": {
+      "title": "Try solving it yourself first?",
+      "intro": "Before watching the Deep Dive, you might want use these resources to help you pass the tests yourself:",
+      "tryFirst": "I'll try first",
+      "watchDeepDive": "Watch the Deep Dive",
+      "conceptPages": "<strong>Concept Pages</strong> — review the concepts used in this exercise",
+      "askJiki": "<strong>Ask Jiki</strong> — get personalised help from Jiki without spoilers",
+      "whatHappened": "<strong>“What happened?” tips</strong> — step through your code line by line to see what went wrong",
+      "revealHints": "<strong>Reveal all the Hints</strong> — read through all the hints above for guidance"
+    },
+    "codeSyncChoice": {
+      "title": "Which version of your code do you want to use?",
+      "intro": "A newer version of your code was saved from another device. Choose the version to continue with — the other one isn't overwritten until you next run your code.",
+      "localLabel": "On this device",
+      "serverLabel": "Latest saved version",
+      "useLocal": "Use this device's code",
+      "useServer": "Use latest version"
+    },
+    "paymentConfirming": {
+      "title": "Confirming your payment…",
+      "description": "Hang tight while we confirm your payment with Stripe. This usually only takes a moment."
+    },
+    "example": {
+      "defaultTitle": "Example Modal",
+      "defaultMessage": "This is an example modal!"
+    },
+    "paymentProcessing": {
+      "title": "Payment Processing",
+      "description": "Thank you. We're waiting for your payment provider to send us the funds. Once they do we'll upgrade your plan to Premium and send you an email.",
+      "continue": "Continue using Jiki"
+    },
+    "exerciseCompletion": {
+      "success": {
+        "title": "All Scenarios Passed",
+        "titleBonus": "All Core Scenarios Passed",
+        "messageExercise": "Great work! You're ready to complete this exercise and move on to the next challenge.",
+        "messageChallenge": "Great work! You're ready to complete this challenge and move on.",
+        "completeExercise": "Complete Exercise",
+        "completeChallenge": "Complete Challenge"
+      },
+      "conceptUnlocked": {
+        "title": "Concept unlocked!",
+        "messageGeneric": "You've unlocked a new concept to explore.",
+        "messageNamed": "You've unlocked a new concept: <strong>{title}</strong>"
+      },
+      "completed": {
+        "titleExercise": "Exercise completed!",
+        "titleChallenge": "Challenge completed!",
+        "greatWork": "Great work completing {title}!",
+        "messageExercise": "Great work completing {title}! Ready to continue to the next exercise?",
+        "messageChallenge": "Great work completing {title}! Ready to continue to the next challenge?",
+        "bonusPrompt": "{count, plural, one {This exercise has <strong>a bonus scenario</strong>. Would you like to solve it before moving on?} other {This exercise has <strong>bonus scenarios</strong>. Would you like to solve them before moving on?}}",
+        "tidyCode": "Tidy code",
+        "solveBonuses": "{count, plural, one {Solve Bonus} other {Solve Bonuses}}",
+        "moveOn": "Move on"
+      },
+      "difficultyRating": {
+        "title": "Rate your experience",
+        "message": "Help us improve {title} by rating it.",
+        "rateDifficulty": "Rate the difficulty",
+        "rateFun": "Rate the fun factor",
+        "difficultyTooEasy": "Too easy",
+        "difficultyEasy": "Easy",
+        "difficultyJustRight": "Just right",
+        "difficultyHard": "Hard",
+        "difficultyTooHard": "Too hard",
+        "funFrustrating": "Frustrating",
+        "funPrettyGood": "Pretty good",
+        "funAmazing": "Amazing!",
+        "rateDifficultyAriaLabel": "Rate difficulty as {label}",
+        "rateFunAriaLabel": "Rate fun as {label}",
+        "funOptionFallback": "option {number}"
+      },
+      "challengeUnlocked": {
+        "title": "Challenge unlocked!",
+        "message": "Congratulations! All that practice means you're ready to take on a tougher challenge.",
+        "newLabel": "New",
+        "premiumInfo": "<strong>Exclusively for Premium members.</strong> <link>Upgrade your account</link> to access Challenges as you unlock them."
+      },
+      "askJikiUpsell": {
+        "heading": "Never get stuck with unlimited <highlight>Ask Jiki</highlight> support!",
+        "body": "You've now used your free Ask Jiki session. Upgrade to Premium to unlock <strong>unlimited Ask Jiki</strong> and never get stuck!",
+        "plus": "<strong>Premium also unlocks:</strong> Premium Challenges, Unlimited Deep Dives, an Official Certificate, Ad-free learning, Regular livestreams, early access to features, and more!",
+        "price": "Only {price}. One-off payment. No subscription.",
+        "pendingNote": "Your payment is still being processed. We'll unlock Premium and email you as soon as it clears.",
+        "noThanks": "No thanks",
+        "upgrade": "Upgrade to Premium"
+      }
+    },
+    "premiumUpgrade": {
+      "skipLink": "Not now, maybe later",
+      "userAvatarAlt": "User",
+      "upgrade": "Upgrade to Premium",
+      "planName": "Upgrade to <premium>Premium</premium>",
+      "lifetimeNote": "One-off payment. No subscription.",
+      "pendingNote": "Your payment is still being processed. We'll unlock Premium and email you as soon as it clears.",
+      "featureChallenges": "<strong>Push yourself further</strong> with Premium challenges",
+      "featureAi": "<strong>Never get stuck</strong> with unlimited Ask Jiki support",
+      "featureLivestreams": "<strong>Be part of the community</strong> with regular livestreams",
+      "featureCertificates": "<strong>Showcase your skills</strong> with an official certificate",
+      "featureDeepDives": "<strong>Dig deeper</strong> with our full walkthroughs catalog",
+      "featureAdFree": "<strong>Stay focussed</strong> with an ad-free learning experience",
+      "featureEarlyAccess": "<strong>Get early access</strong> to new features",
+      "basic": {
+        "subheading": "Premium users are <strong>26 times more likely to finish</strong>. Never get stuck again!",
+        "planName": "Your basic account",
+        "planPrice": "Free forever",
+        "feature1": "Over 80 Coding Exercises",
+        "feature2": "Full Concept Library",
+        "feature3": "Ask Jiki on one exercise",
+        "note": "+ Access to public YouTube videos and community forums for additional learning resources.",
+        "headline": "<highlight>Accelerate</highlight><br></br>your learning!"
+      },
+      "testimonialsLabel": "What learners say",
+      "testimonialStars": "5 out of 5 stars",
+      "testimonials": {
+        "challenge": "Perfect mixture of challenge and fun",
+        "master": "An opportunity to learn from a bonafide master",
+        "community": "Fantastic community",
+        "supportive": "Very supportive community!",
+        "confidence": "It's massively increased my confidence and motivation",
+        "value": "Amazing value",
+        "investment": "The best investment I made in myself this year"
+      }
+    },
+    "premiumUpsells": {
+      "subheading": "Premium users are <strong>26 times more likely to complete the course</strong>.",
+      "neverGetStuck": {
+        "heading": "<highlight>Never</highlight> get stuck again",
+        "text": "Everyone gets stuck. What matters is getting unstuck. With Premium, Jiki is there on every exercise to nudge you in the right direction, so you keep moving.",
+        "plus": "<strong>Plus:</strong> Premium Challenges, Unlimited Deep Dives, an Official Certificate, Ad-free learning, Regular livestreams, early access to new features, and more!",
+        "price": "Only <strong><price></price></strong> (one-off, no subscription)",
+        "pendingNote": "Your payment is still being processed. We'll unlock Premium and email you as soon as it clears.",
+        "upgrade": "Upgrade to Premium"
+      },
+      "premiumChallenges": {
+        "heading": "Ready for a <highlight>challenge</highlight>?",
+        "text": "You've just shown you can do this. Premium Challenges take what you've learned and <strong>push it further</strong>, with harder problems that make it really stick.",
+        "plus": "<strong>Plus:</strong> Unlimited AI support, Unlimited Deep Dives, an Official Certificate, Ad-free learning, Regular livestreams, early access to new features, and more!",
+        "price": "Only <strong><price></price></strong> (one-off, no subscription)",
+        "pendingNote": "Your payment is still being processed. We'll unlock Premium and email you as soon as it clears.",
+        "upgrade": "Upgrade to Premium"
+      },
+      "deepDives": {
+        "heading": "Unlimited <highlight>Deep Dives</highlight>",
+        "text": "Ever wondered how Jeremy would have solved it? Deep Dives walk you through every exercise step by step, so you see <strong>the thinking behind the code</strong> as well as the answer.",
+        "plus": "<strong>Plus:</strong> Unlimited AI support, Premium Challenges, an Official Certificate, Ad-free learning, Regular livestreams, early access to new features, and more!",
+        "price": "Only <strong><price></price></strong> (one-off, no subscription)",
+        "pendingNote": "Your payment is still being processed. We'll unlock Premium and email you as soon as it clears.",
+        "upgrade": "Upgrade to Premium"
+      }
+    },
+    "subscriptionCheckout": {
+      "connectingToStripe": "Connecting to Stripe",
+      "connectionFailedTitle": "Couldn't connect to Stripe",
+      "connectionFailedMessage": "Check your internet connection and try again.",
+      "paymentFailed": "Payment failed",
+      "unexpectedError": "An unexpected error occurred. Please try again.",
+      "paymentFailedTitle": "Payment failed",
+      "notCompletedTitle": "Payment not completed",
+      "notCompletedMessage": "Choose a payment method and try again.",
+      "paymentInfoAriaLabel": "Payment information",
+      "pay": "Pay",
+      "orderTitle": "Upgrade to {tier}",
+      "orderBilling": "One-off payment. No subscription.",
+      "securedBy": "Secured by <stripe>stripe</stripe>"
+    },
+    "exerciseIntroVideo": {
+      "title": "Welcome to your First Drawing Exercise",
+      "intro": "Watch this quick introduction to how drawing exercises work and how to solve them. You can also see this at the bottom of the instructions.",
+      "close": "Let's get started",
+      "watchAlt": "Watch the introduction"
+    }
+  },
+  "challenge": {
+    "backToChallenges": "Back to Challenges",
+    "error": {
+      "message": "Error: {error}"
+    },
+    "loadError": "Failed to load challenge",
+    "documentTitle": "{title} - Challenge - Jiki",
+    "locked": {
+      "title": "Challenge Locked",
+      "description": "This challenge is currently locked. Complete previous lessons to unlock it."
+    },
+    "premiumRequired": {
+      "title": "Premium Required",
+      "description": "Challenges are a premium feature. Upgrade your plan to start building."
+    }
+  },
+  "dashboard": {
+    "exercisePath": {
+      "comingSoon": {
+        "title": "More Lessons Coming Soon",
+        "description": "We're busy finalising the next lessons. Check back soon to continue your journey!"
+      },
+      "walkthrough": {
+        "label": "Deep Dive",
+        "watch": "Watch"
+      },
+      "start": {
+        "title": "The Start of your Journey"
+      },
+      "completionCert": {
+        "title": "Completion Certificate",
+        "description": "Complete all the exercises to get your completion certificate and showcase your new skills!",
+        "progress": "{percentage}% complete"
+      },
+      "lessonNode": {
+        "status": {
+          "complete": "Complete",
+          "locked": "Locked",
+          "inProgress": "In Progress"
+        },
+        "type": {
+          "video": "Video",
+          "quiz": "Quiz",
+          "choice": "Choice",
+          "exercise": "Exercise"
+        }
+      },
+      "scrollToActive": {
+        "up": "Scroll up to active lesson",
+        "down": "Scroll down to active lesson"
+      },
+      "milestone": {
+        "label": "Milestone {index}"
+      }
+    },
+    "challengesSidebar": {
+      "empty": {
+        "title": "Challenges await!",
+        "description": "Complete exercises to unlock real coding challenges. Build games, apps, and tools that bring your skills to life."
+      },
+      "premiumUpsell": {
+        "label": "Jiki Premium",
+        "completionStat": "Premium users are <strong>26 times more likely to complete the course</strong>.",
+        "price": "Only <price></price>. <muted>One-off, no subscription.</muted>",
+        "upgrade": "Upgrade to Premium",
+        "pendingNote": "Your payment is still being processed. We'll unlock Premium and email you as soon as it clears.",
+        "accelerate": {
+          "heading": "<highlight>Accelerate</highlight> your learning!",
+          "benefits": "<strong>Get:</strong> Premium Challenges, Unlimited Ask Jiki, Unlimited Deep Dives, an Official Certificate, No Ads, and more!"
+        },
+        "testimonials": {
+          "heading": "Join the <highlight>Premium team</highlight>",
+          "show": "Show testimonial {number}",
+          "quotes": {
+            "veronika": "The affordability was unbelievable, and now, halfway through, I can proudly say I've been almost three months ChatGPT-free! 🙂",
+            "abhinav": "The purchasing power parity discount made it even more affordable. Thank you for making it accessible.",
+            "laura": "The community, exercises, mentors, and Jeremy have all been great to interact with.",
+            "kazzybits": "How I think about thinking, and about problem solving in general, has changed dramatically.",
+            "nilophars": "The visual representation, creating mental models, mentor feedback, and the interactive exercises have been incredibly valuable.",
+            "jj": "From the fun and sleek interface, to the live classes and labs or the discord discussions, it all comes together to make a superb learning experience."
+          },
+          "roles": {
+            "veronika": "Junior Developer",
+            "abhinav": "Beginner",
+            "laura": "Was in Tutorial Hell",
+            "kazzybits": "Beginner",
+            "jj": "Junior Developer"
+          }
+        },
+        "neverGetStuck": {
+          "heading": "<highlight>Never</highlight> get stuck again",
+          "text": "With Premium, Jiki is there on every exercise to nudge you in the right direction.",
+          "statNumber": "26x"
+        }
+      },
+      "userProfile": {
+        "premiumMember": "Premium Member"
+      },
+      "challengeCard": {
+        "status": {
+          "locked": "Locked",
+          "notStarted": "Not started",
+          "inProgress": "In progress",
+          "completed": "Completed",
+          "available": "Available"
+        }
+      },
+      "streak": {
+        "activeDays": "{count, plural, one {You studied for # day in total.} other {You studied for # days in total.}}",
+        "noStreak": "Practice today to kick off your streak!",
+        "oneDayStreak": "Practice daily to build a streak!",
+        "multiDayStreak": "{count, plural, one {You have a # day streak!} other {You have a # day streak!}}"
+      },
+      "badges": {
+        "title": "Badges"
+      },
+      "recent": {
+        "title": "Recent Challenges",
+        "unlockedCount": "{count} unlocked",
+        "viewAll": "View All Challenges"
+      }
+    }
+  },
+  "codingExercise": {
+    "loadError": "Error loading exercise: {error}",
+    "unknownError": "Unknown error",
+    "exerciseNotFound": "Exercise \"{slug}\" not found in curriculum. Available exercises: {available}",
+    "runButton": {
+      "run": "Run Code",
+      "running": "Running...",
+      "resetAriaLabel": "Reset exercise",
+      "resetTooltip": "Click to Reset the exercise",
+      "resetConfirmTitle": "Reset your code?",
+      "resetConfirmMessage": "This will reset your code back to the start. Don't worry — this won't lose your conversations with Jiki.",
+      "resetConfirmButton": "Yes, reset"
+    },
+    "hintsPanel": {
+      "title": "Hints",
+      "description": "If you're stuck on this exercise, these hints can help guide you in the right direction. Click on a hint to reveal helpful tips.",
+      "empty": "No hints available for this exercise.",
+      "reveal": "Reveal",
+      "hide": "Hide",
+      "confirmReveal": "Are you sure you want to reveal this hint?",
+      "confirmNo": "Not for now",
+      "confirmYes": "Yes",
+      "deepDiveHeading": "Watch Jeremy solve the Exercise",
+      "deepDiveDescription": "Still stuck? Work along with Jeremy <strong>until you get unstuck</strong> then solve the rest of the exercise by yourself.",
+      "walkthroughThumbnailAlt": "Deep Dive video thumbnail"
+    },
+    "chatHeader": {
+      "title": "Ask Jiki",
+      "description": "Ask questions and get help from your AI coding assistant"
+    },
+    "chatStatus": {
+      "errorLabel": "Error:"
+    },
+    "chatPanel": {
+      "unavailable": "Chat unavailable"
+    },
+    "chatMessages": {
+      "greeting": "Hey there! What can I help you with on this exercise?"
+    },
+    "chatInput": {
+      "placeholder": "Type your question here...",
+      "limitReachedPlaceholder": "You've reached your message limit",
+      "respondPlaceholder": "Respond to Jiki..."
+    },
+    "conversation": {
+      "loadError": "Failed to load conversation history: {error}"
+    },
+    "typeItAssistant": {
+      "thinking": "Jiki is thinking"
+    },
+    "functionsView": {
+      "empty": "No functions available for this exercise.",
+      "examples": "Examples"
+    },
+    "tasksView": {
+      "empty": "No tasks available for this exercise.",
+      "bonus": "Bonus"
+    },
+    "logPanel": {
+      "title": "Scenario Log",
+      "emptyDescription": "This is the output from your code execution. Here you can analyse the changes you've made. Use <code>console.log()</code> to log values.",
+      "description": "This is the output from your code execution for <scenario>{name}</scenario> scenario. Here you can analyse the changes you've made. Use <code>console.log()</code> to log values.",
+      "emptyState": "You've not logged anything out yet"
+    },
+    "instructionsPanel": {
+      "instructionsTitle": "Instructions",
+      "functionsTitle": "Functions & Methods",
+      "conceptLibraryTitle": "Concept Library",
+      "functionsIntro": "These are the functions and methods you can use in this exercise.",
+      "functionsExamplesLabel": "Examples:",
+      "loadingConcepts": "Loading concepts...",
+      "premiumChallenge": "Premium Challenge",
+      "exerciseLevel": "Exercise • {level}",
+      "libraryEmpty": "This is where you will see Concepts as you progress through the exercises. These will be references you can use to refresh your memory on what you've learned.",
+      "libraryChallenges": "You can use any concepts you've learned so far in this exercise. Refer back to your Concept Library when you want to remind yourself of what you've learned.",
+      "libraryWithConcepts": "These are the key concepts used in this exercise. Use them to refresh yourself on what you've learned so far.",
+      "openConceptLibrary": "Open Concept Library",
+      "introVideoTitle": "Video Introduction"
+    },
+    "scrubber": {
+      "previousFrame": "Previous frame",
+      "nextFrame": "Next frame",
+      "previousBreakpoint": "Previous breakpoint",
+      "nextBreakpoint": "Next breakpoint",
+      "toggleInfoOn": "Toggle the information panel on",
+      "toggleInfoOff": "Toggle the information panel off",
+      "showInfoWidget": "Show information widget",
+      "hideInfoWidget": "Hide information widget",
+      "disabledCodeEdited": "The code has been edited so we've disabled the scrubber. Press \"Run code\" to re-enable it.",
+      "disabledSpotlight": "Scrubber disabled: Spotlight mode is active.",
+      "disabledNotEnoughFrames": "Scrubber disabled: Not enough frames to scrub through."
+    },
+    "avatars": {
+      "jikiAlt": "Jiki",
+      "userAlt": "You"
+    },
+    "rhs": {
+      "tabInstructions": "Instructions",
+      "tabAskJiki": "Ask Jiki",
+      "tabLog": "Log",
+      "tabHints": "Hints",
+      "navChallenges": "Challenges",
+      "navDashboard": "Dashboard"
+    },
+    "canStart": {
+      "placeholder": "Type your question here...",
+      "askAbout": "Ask about...",
+      "askJiki": "Ask Jiki",
+      "freeIncluded": "First conversation included in your Free plan",
+      "premiumIncluded": "Included in your <premium>Premium</premium> plan",
+      "phraseWhyNotWorking": "why your code isn't working",
+      "phraseHowToFixBug": "how to fix a bug",
+      "phraseWhatErrorMeans": "what this error means",
+      "phraseHowToApproach": "how to approach this exercise",
+      "phraseHowToGetUnstuck": "how to get unstuck"
+    },
+    "freeUserLimitReached": {
+      "description": "You've used your free conversation. Continue learning with Jiki's help with concepts, debugging, and moving forward on exercises.",
+      "upgradeButton": "Upgrade to Jiki Premium",
+      "oneTimePrice": "Just <price></price> for lifetime access!"
+    },
+    "lockedFooter": {
+      "freeLimitText": "You're no longer on the Premium Plan. <upgrade>Upgrade</upgrade> to continue the conversation.",
+      "premiumBlockedText": "You've hit our fair use limits. Please try again tomorrow.",
+      "learnMoreFairUse": "Learn more about fair use limits"
+    },
+    "chatUsageNotice": {
+      "warning": {
+        "daily": "You're getting close to your daily limit ({used}/{limit} messages today).",
+        "monthly": "You're getting close to your monthly limit ({used}/{limit} messages this month)."
+      },
+      "limitReached": {
+        "daily": "You've used all {limit} of today's messages. They reset at midnight UTC.",
+        "monthly": "You've used all {limit} messages this month. They reset on the 1st."
+      },
+      "learnMore": "Learn More"
+    },
+    "chatError": {
+      "sessionExpired": "Session expired. Please try again.",
+      "verificationFailed": "Verification failed. Please try again.",
+      "authFailed": "Authentication failed. Please sign in again.",
+      "tokenServerError": "Server error while initializing chat. Please try again.",
+      "tokenInitFailed": "Failed to initialize chat. Please try again.",
+      "exerciseMismatch": "Exercise mismatch. Please refresh and try again.",
+      "authExpired": "Authentication expired. Please refresh the page.",
+      "tooManyRequests": "Too many requests. Please wait a moment and try again.",
+      "serviceUnavailable": "Chat service is temporarily unavailable. Please try again later.",
+      "serverError": "Server error. Please try again in a few moments.",
+      "networkError": "Network error. Please check your connection and try again.",
+      "timeout": "Request timed out. Please try again.",
+      "unexpected": "An unexpected error occurred. Please try again.",
+      "noResponseBody": "Something went wrong receiving the response. Please try again.",
+      "streamProcessing": "Something went wrong reading the response. Please try again.",
+      "unknown": "An unexpected error occurred. Please try again.",
+      "requestFailed": "The request failed. Please try again."
+    },
+    "stuckHeader": {
+      "title": "Feeling Stuck? Ask Jiki!"
+    },
+    "testResults": {
+      "passBadge": "Pass",
+      "failBadge": "Fail",
+      "pendingBadge": "Pending",
+      "pendingMessage": "Run your code to see whether this scenario passes or fails.",
+      "codeRun": "Code run",
+      "expected": "Expected",
+      "actual": "Actual",
+      "noReturn": "[Your function didn't return anything]",
+      "clickRunCode": "Click “Run Code” to see what your code does.",
+      "lintWarning": "<strong>Nearly there...</strong> Your code worked correctly, but you need to fix your formatting. Look for orange underlines in your code.",
+      "lintWarningPlain": "Your code worked correctly, but you need to fix your formatting. Look for orange underlines in your code.",
+      "genericError": "Uh Oh. Your code has an error in it.",
+      "runtimeError": "Your code hit an error while it was running. Fix the error message above to continue.",
+      "isolatedCheckError": "Your code threw an error while running.",
+      "isolatedCheckErrorDetail": "Your code threw an error while running. ({message})",
+      "congratsWellDone": "Well done!",
+      "congratsNiceWork": "Nice work!",
+      "congratsFantasticJob": "Fantastic job!",
+      "congratsAmazingEffort": "Amazing effort!",
+      "congratsGreatAchievement": "Great achievement!",
+      "congratsCongratulations": "Congratulations!",
+      "congratsCongrats": "Congrats!",
+      "ioError": "<p>Error: {message}</p>",
+      "codeCheckError": "Code check error: {message}"
+    },
+    "informationTooltip": {
+      "errorHeading": "Oops, something went wrong!",
+      "closeAriaLabel": "Close tooltip"
+    },
+    "breakpointGutter": {
+      "addBreakpoint": "Add breakpoint",
+      "removeBreakpoint": "Remove breakpoint"
+    },
+    "syntaxError": {
+      "heading": "Jiki couldn't understand your code.",
+      "message": "No need to panic. Read and fix the error in the message above, and then run the code again."
+    },
+    "unhandledError": {
+      "heading": "Oops! Something went <strong>very</strong> wrong.",
+      "message": "<strong>This is our error, not yours!</strong> Please tell us about this error so we can fix it. Copy the mysterious text below and share it with us on <link>the forum</link>. Thank you! 💙"
+    }
+  },
+  "lesson": {
+    "documentTitle": "{title} - Exercise - Jiki",
+    "loadError": "Failed to load lesson",
+    "backToDashboard": "Back to Dashboard",
+    "error": {
+      "message": "Error: {error}"
+    },
+    "quizNotImplemented": "Quiz lessons are not yet implemented",
+    "quitButton": {
+      "title": "Quit Lesson",
+      "message": "Are you sure you want to quit this lesson? Your progress won't be saved.",
+      "confirm": "Quit",
+      "cancel": "Continue Learning",
+      "ariaLabel": "Quit lesson"
+    },
+    "loadingPage": {
+      "loading": "Loading",
+      "message": {
+        "video": "Preparing video lesson",
+        "chooseLanguage": "Loading language options",
+        "exercise": "Setting up code editor"
+      },
+      "tip": {
+        "video": "💡 Tip: You can adjust video playback speed using the controls",
+        "chooseLanguage": "💡 Tip: Choose the language you want to learn with",
+        "exercise": "💡 Tip: Use Cmd/Ctrl + Enter to quickly run your code"
+      }
+    },
+    "loadingModal": {
+      "title": "Personalising your lesson",
+      "subtitle": "Crafting something based on your preferences and progress"
+    }
+  },
+  "quizCard": {
+    "submit": "Submit",
+    "nextQuestion": "Next Question",
+    "codeInputPlaceholder": "// Type your code here...",
+    "feedback": {
+      "correct": "Correct!",
+      "incorrect": "Not quite right!"
+    },
+    "fillIn": {
+      "successTitle": "Perfect!",
+      "successMessage": "All blanks filled correctly!",
+      "incorrectTitle": "{count, plural, one {# blank incorrect} other {# blanks incorrect}}",
+      "errorMessage": "Review your answers and try again."
+    },
+    "coding": {
+      "successTitle": "Excellent!",
+      "successMessage": "Your code is correct!",
+      "errorTitle": "Not quite right",
+      "errorMessage": "Check your syntax and try again."
+    }
+  },
+  "videoExercise": {
+    "noVideoSource": "No video source available",
+    "provider": "Provider: {provider}",
+    "skipHint": "You can’t skip ahead on your first watch, but you can rewind anytime.",
+    "pill": {
+      "complete": "Lesson Complete",
+      "progress": "Lesson Progress",
+      "watching": "Watching <title>{name}</title>",
+      "finished": "Finished <title>{name}</title>",
+      "finishTooltip": "Finish watching to continue"
+    }
+  },
+  "guides": {
+    "guidesContent": {
+      "pageHeading": "Guides and how-tos",
+      "searchPlaceholder": "Search guides...",
+      "filterAll": "All",
+      "noResultsTitle": "0 results for “{query}”",
+      "noResultsMessage": "Try a different search term or browse the guides."
+    },
+    "guideCard": {
+      "premium": "Premium"
+    },
+    "tags": {
+      "editors": "Editors",
+      "installation": "Installation",
+      "agentic-coding": "Agentic Coding",
+      "front-end-basics": "Front-End Basics"
+    },
+    "guideBreadcrumb": {
+      "guides": "Guides"
+    },
+    "premiumGate": {
+      "lockedTitle": "This guide is for Premium members",
+      "lockedSubtitle": "Unlock this guide, and everything else Jiki Premium has to offer, to keep reading.",
+      "unlockButton": "Unlock with Premium"
+    },
+    "relatedGuides": {
+      "heading": "Related Guides"
+    },
+    "metadata": {
+      "notFoundTitle": "Guide Not Found"
+    }
+  },
+  "unsubscribe": {
+    "title": "Email Preferences",
+    "subtitle": "Manage how and when we communicate with you.",
+    "updateError": "Failed to update your preferences. Please try again.",
+    "toggleAria": "Toggle {name}",
+    "manage": {
+      "title": "Manage Your Notifications",
+      "description": "Fine-tune which emails you receive by toggling individual notification types on or off.",
+      "updated": "Your email preferences have been updated.",
+      "save": "Change Preferences"
+    },
+    "all": {
+      "title": "Unsubscribe from All Emails",
+      "description": "Want to stop all email communications from Jiki? This will unsubscribe you from all marketing, notification, and reminder emails.",
+      "success": "You've been unsubscribed from all Jiki emails.",
+      "button": "Unsubscribe from All Emails"
+    },
+    "email": {
+      "alreadyTitle": "Already Unsubscribed",
+      "alreadyDescription": "You are not currently subscribed to <highlight>{emailType}</highlight> emails.",
+      "title": "Unsubscribe from This Email",
+      "description": "No longer want to receive this type of email? Click below to unsubscribe from <highlight>{emailType}</highlight> emails.",
+      "success": "You've been unsubscribed from {emailType}.",
+      "button": "Unsubscribe from {emailType}",
+      "fallbackType": "these"
+    },
+    "types": {
+      "newsletters": {
+        "title": "Product Updates",
+        "description": "Stay informed about new features and improvements.",
+        "shortLabel": "product updates"
+      },
+      "event_emails": {
+        "title": "Event Notifications",
+        "description": "Get notified about upcoming livestreams and events.",
+        "shortLabel": "event notifications"
+      },
+      "milestone_emails": {
+        "title": "Achievement Notifications",
+        "description": "Receive notifications when you unlock new skills or achievements.",
+        "shortLabel": "achievement notifications"
+      },
+      "activity_emails": {
+        "title": "Activity Emails",
+        "description": "Activity-based notifications like unlocking badges and completing challenges.",
+        "shortLabel": "activity emails"
+      },
+      "onboarding_emails": {
+        "title": "Getting-Started Emails",
+        "description": "Tips and guidance on how to get the most from Jiki.",
+        "shortLabel": "getting-started emails"
+      }
+    }
+  },
+  "achievements": {
+    "title": "Achievements",
+    "description": "Every badge tells a story of your coding journey.",
+    "tabBadges": "Badges",
+    "tabCertificates": "Certificates",
+    "loading": "Loading achievements...",
+    "error": "Error: {error}",
+    "certificatesEmptyTitle": "No certificates yet",
+    "certificatesEmptyBody": "Complete courses to earn certificates that showcase your skills. Your certificates will appear here once you've finished a course.",
+    "badge": {
+      "locked": "Locked",
+      "earnedToday": "Earned today",
+      "earnedRelative": "Earned {distance}"
+    },
+    "loadError": "Failed to load badges"
+  },
+  "challenges": {
+    "title": "Challenges",
+    "description": "Build real applications and games to practice your coding skills.",
+    "tabAll": "All",
+    "tabInProgress": "In Progress",
+    "tabNotStarted": "Not Started",
+    "tabComplete": "Complete",
+    "tabLocked": "Locked",
+    "error": "Error: {error}",
+    "codingChallenge": "Coding Challenge",
+    "premiumOnly": "Premium Only",
+    "status": {
+      "locked": "Locked",
+      "unlocked": "Not started",
+      "started": "In Progress",
+      "completed": "Completed"
+    },
+    "empty": {
+      "noneAvailable": "No challenges available yet.",
+      "noneFound": "No challenges found.",
+      "inProgressTitle": "No challenges in progress",
+      "inProgressDescription": "You haven't started any challenges yet. Browse available challenges and click \"Get started\" to begin your first challenge.",
+      "allStartedTitle": "All challenges have been started",
+      "allStartedDescription": "Great progress! You've started working on all available challenges. Keep going to complete them.",
+      "noneToStartTitle": "No challenges to start yet",
+      "noneToStartDescription": "Challenges will appear here as you unlock them.",
+      "completedTitle": "No completed challenges yet",
+      "completedDescription": "Complete your first challenge to see it here. Keep working on your in-progress challenges to reach this milestone."
+    },
+    "loadError": "Failed to load challenges"
+  },
+  "subscription": {
+    "tiers": {
+      "standard": {
+        "name": "Free",
+        "description": "Perfect for getting started",
+        "features": {
+          "freeCourses": "Access to free courses",
+          "basicExercises": "Basic coding exercises",
+          "communitySupport": "Community support",
+          "aiHelpPerMonth": "1 AI help per month"
+        }
+      },
+      "premium": {
+        "name": "Premium",
+        "description": "Unlock advanced features",
+        "features": {
+          "allFreeFeatures": "All Free features",
+          "unlimitedAi": "Unlimited AI help",
+          "allExercises": "Access to all exercises",
+          "certificates": "Certificates",
+          "adFree": "Ad-free experience"
+        }
+      }
+    }
+  },
+  "blog": {
+    "header": {
+      "label": "Blog",
+      "title": "News, insights and witterings",
+      "subtitle": "Deep dives into programming languages, coding challenges, and the art of learning to code."
+    },
+    "postHeader": {
+      "writtenBy": "Written by {name}",
+      "readingTime": "{count, plural, one {# minute read} other {# minute read}}"
+    },
+    "featuredLatest": {
+      "label": "Latest Post",
+      "byAuthor": "by {name}",
+      "readFullArticle": "Read full article →"
+    },
+    "relatedPosts": {
+      "heading": "Related Posts"
+    }
+  },
+  "articles": {
+    "header": {
+      "label": "Articles",
+      "title": "Help and resources",
+      "subtitle": "Guides, tutorials, and answers to help you get the most out of Jiki.",
+      "writtenBy": "Written by {name}",
+      "readingTime": "{count, plural, one {# minute read} other {# minute read}}"
+    },
+    "relatedArticles": {
+      "heading": "Related Articles"
+    },
+    "search": {
+      "placeholder": "Search articles...",
+      "noResultsTitle": "0 results for “{query}”",
+      "noResultsMessage": "Try a different search term or browse the articles."
+    },
+    "filterSidebar": {
+      "filterBy": "Filter by",
+      "all": "All",
+      "help": "Can't find what you're looking for? Try our <blogs>Blogs</blogs>, <faqs>FAQs</faqs>, <support>Contact support</support>, or ask in our <community>Community</community>"
+    },
+    "tags": {
+      "legal": "Legal",
+      "premium": "Premium",
+      "exercises": "Exercises",
+      "videos": "Videos"
+    }
+  },
+  "checkout": {
+    "declineDefault": "Your last payment didn't go through. Please try again with a different card.",
+    "declineCodes": {
+      "approve_with_id": "Your payment couldn't be authorised. Please try again, and if it still doesn't go through, contact your card issuer.",
+      "call_issuer": "Your card was declined. Please contact your card issuer to find out why.",
+      "card_not_supported": "Your card doesn't support this kind of payment. Please try a different card.",
+      "card_velocity_exceeded": "Your card has gone over its limit. Please try a different card, or contact your card issuer.",
+      "currency_not_supported": "Your card doesn't support this currency. Please try a different card.",
+      "do_not_honor": "Your card was declined. Please contact your card issuer to find out why.",
+      "do_not_try_again": "Your card was declined. Please try a different card, or contact your card issuer.",
+      "duplicate_transaction": "This looks like a payment you've just made. Please check your statement before trying again.",
+      "expired_card": "Your card has expired. Please try a different card.",
+      "generic_decline": "Your card was declined. Please contact your card issuer to find out why.",
+      "incorrect_number": "That card number doesn't look right. Please check it and try again.",
+      "incorrect_cvc": "That security code doesn't look right. Please check it and try again.",
+      "incorrect_pin": "That PIN wasn't right. Please check it and try again.",
+      "incorrect_zip": "That postcode didn't match your card. Please check it and try again.",
+      "insufficient_funds": "Your card hasn't got enough funds. Please try a different card.",
+      "invalid_account": "Your card issuer can't accept this payment. Please try a different card.",
+      "invalid_amount": "Your card issuer wouldn't accept this amount. Please contact them to find out why.",
+      "invalid_cvc": "That security code isn't valid. Please check it and try again.",
+      "invalid_expiry_year": "That expiry date isn't valid. Please check it and try again.",
+      "invalid_number": "That card number isn't valid. Please check it and try again.",
+      "invalid_pin": "That PIN isn't valid. Please check it and try again.",
+      "issuer_not_available": "We couldn't reach your card issuer. Please try again in a moment.",
+      "new_account_information_available": "Your card details have changed. Please try again with your current card.",
+      "no_action_taken": "Your card was declined. Please contact your card issuer to find out why.",
+      "not_permitted": "Your card issuer doesn't allow this payment. Please contact them to find out why.",
+      "pin_try_exceeded": "You've tried your PIN too many times. Please try a different card.",
+      "processing_error": "Something went wrong processing your card. Please try again in a moment.",
+      "reenter_transaction": "Your payment couldn't be processed. Please try again.",
+      "restricted_card": "Your card can't be used for this payment. Please try a different card.",
+      "revocation_of_all_authorizations": "Your card issuer has stopped payments on this card. Please try a different card.",
+      "revocation_of_authorization": "Your card issuer has stopped this payment. Please try a different card.",
+      "service_not_allowed": "Your card issuer doesn't allow this payment. Please contact them to find out why.",
+      "stop_payment_order": "Your card issuer has stopped this payment. Please try a different card.",
+      "testmode_decline": "This was a test card. Please use a real card to pay.",
+      "transaction_not_allowed": "Your card issuer doesn't allow this payment. Please contact them to find out why.",
+      "try_again_later": "Your card was declined. Please try again in a few minutes.",
+      "withdrawal_count_limit_exceeded": "Your card has hit its limit. Please try a different card, or contact your card issuer."
+    }
+  },
+  "exercises": {
+    "public": {
+      "eyebrow": "Coding Exercise",
+      "ctaTitle": "Want to solve this exercise?",
+      "ctaSubtitle": "Create a free Jiki account to write the code, run it, and watch it come to life.",
+      "ctaButton": "Sign Up For Free",
+      "ctaFootnote": "Already have an account? <login>Log in</login>.",
+      "video": {
+        "header": "Watch the Deep Dive",
+        "description": "Jeremy walks through this exercise, step by step.",
+        "playAriaLabel": "Play the exercise deep dive video"
+      },
+      "functions": {
+        "heading": "Functions You'll Use",
+        "description": "The building blocks this exercise gives you to work with."
+      }
+    }
+  }
+}

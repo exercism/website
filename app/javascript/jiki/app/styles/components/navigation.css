@@ -1,0 +1,225 @@
+/**
+ * Navigation Components
+ * Left-hand side navigation menu
+ */
+
+.ui-lhs-menu {
+    width: 275px;
+    background: white;
+    height: 100vh;
+    position: sticky;
+    inset-inline-start: 0;
+    top: 0;
+    padding: 20px 20px 32px 20px;
+    border-inline-end: 2px solid var(--color-gray-100);
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 0;
+    overflow-y: auto;
+    overflow-x: hidden;
+    z-index: var(--z-index-nav);
+
+    /* Navigation sections */
+    .nav-section {
+        margin-bottom: 20px;
+    }
+
+    .nav-label {
+        font-size: 11px;
+        font-weight: 700;
+        color: var(--color-gray-400);
+        text-transform: uppercase;
+        letter-spacing: 0.4px;
+        margin-bottom: 4px;
+        padding-inline-start: 12px;
+    }
+
+    .nav-list {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+    }
+
+    /* Navigation items */
+    .nav-item {
+        display: flex;
+        align-items: center;
+        justify-content: flex-start;
+        gap: 12px;
+        padding: 7px 12px;
+        border-radius: 12px;
+        color: var(--color-gray-500);
+        text-decoration: none;
+        font-size: 14.5px;
+        font-weight: 500;
+        transition: all 0.2s ease;
+
+        /* Reset native button styles so <button> items match <a> items */
+        &:is(button) {
+            width: 100%;
+            background: none;
+            border: none;
+            font-family: inherit;
+            cursor: pointer;
+            text-align: start;
+        }
+
+        &:hover {
+            background: #f7fafc;
+            color: #2d3748;
+        }
+
+        &.active {
+            background: linear-gradient(135deg, var(--color-blue-500-6) 0%, var(--color-blue-600-6) 100%);
+            color: var(--color-blue-500);
+            font-weight: 600;
+        }
+
+        &[data-nav-id="upgrade"] {
+            color: var(--color-purple-600);
+            font-weight: 500;
+
+            .nav-icon {
+                filter: brightness(1.6);
+            }
+        }
+
+        span {
+            white-space: nowrap;
+        }
+    }
+
+    /* Premium Pill (always visible) */
+    .premium-pill {
+        font-size: 11px;
+        font-weight: 600;
+        color: var(--color-purple-700);
+        background: linear-gradient(135deg, var(--color-purple-500-15) 0%, var(--color-purple-500-20) 100%);
+        padding: 3px 10px;
+        border-radius: 20px;
+        white-space: nowrap;
+        opacity: 1;
+        pointer-events: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+    }
+
+    .premium-pill-tick {
+        width: 10px;
+        height: 10px;
+        stroke-width: 3;
+    }
+
+    .premium-pill-star {
+        width: 12px;
+        height: 12px;
+    }
+
+    .nav-icon {
+        width: 24px;
+        height: 24px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+
+        svg {
+            width: 22px;
+            height: 22px;
+        }
+    }
+
+    /* Premium Upgrade Button */
+    .premium-upgrade-btn {
+        margin-top: auto;
+        padding: 14px;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        border: none;
+        border-radius: 12px;
+        color: white;
+        font-size: 14px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        /* TODO: When we properly style this button, use colors from our palette instead of custom purple */
+        box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+        text-decoration: none;
+        position: relative;
+
+        &::before {
+            content: "";
+            position: absolute;
+            top: -10px;
+            inset-inline-start: 0;
+            inset-inline-end: 0;
+            height: 1px;
+            background: var(--color-gray-100);
+            display: none;
+        }
+
+        &:hover {
+            background: linear-gradient(135deg, #764ba2 0%, #667eea 100%);
+            /* TODO: When we properly style this button, use colors from our palette instead of custom purple */
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .icon {
+            font-size: 20px;
+            width: 24px;
+            height: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+    }
+}
+
+@media (max-width: 1400px) {
+    .ui-lhs-menu {
+        width: 250px;
+        padding: 16px 14px 24px 14px;
+
+        .nav-item {
+            font-size: 14px;
+            padding: 10px;
+            gap: 10px;
+        }
+
+        .nav-icon svg {
+            width: 20px;
+            height: 20px;
+        }
+    }
+}
+
+@media (max-width: 1100px) {
+    .ui-lhs-menu {
+        width: 220px;
+        padding: 14px 10px 20px 10px;
+
+        .nav-item {
+            font-size: 13px;
+            padding: 9px 8px;
+            gap: 8px;
+        }
+
+        .nav-icon {
+            width: 20px;
+            height: 20px;
+
+            svg {
+                width: 18px;
+                height: 18px;
+            }
+        }
+
+        .premium-pill {
+            display: none;
+        }
+    }
+}

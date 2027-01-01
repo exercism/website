@@ -1,0 +1,202 @@
+/**
+ * Base reset
+ *
+ * Hand-written reset for the global (ui-kit) stylesheet. Mirrors the reset
+ * used by the sibling giki app. Body/font styles live in body.css.
+ *
+ * Lives in @layer base so that page-level utilities (@layer utilities) and
+ * CSS-module styles (unlayered) override it. globals.css declares the layer
+ * order so `base` sits below `utilities` regardless of load order.
+ */
+
+@layer base {
+    /* Zero-width solid borders everywhere, so a rule can set just
+       border-width/border-color and get a visible border. */
+    *,
+    *::before,
+    *::after {
+        box-sizing: border-box;
+        border: 0 solid;
+    }
+
+    * {
+        margin: 0;
+        padding: 0;
+    }
+
+    html {
+        -webkit-text-size-adjust: 100%;
+        tab-size: 4;
+        -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+        min-height: 100vh;
+        line-height: 1.5;
+    }
+
+    h1,
+    h2,
+    h3,
+    h4,
+    h5,
+    h6 {
+        margin: 0;
+        font-size: inherit;
+        font-weight: inherit;
+    }
+
+    /* Emphasis renders semibold (not the browser-default bold) everywhere.
+       In @layer base, so page-level utilities and CSS modules still override it. */
+    strong,
+    b {
+        font-weight: 600;
+    }
+
+    p,
+    figure,
+    blockquote,
+    dl,
+    dd {
+        margin: 0;
+    }
+
+    ul,
+    ol,
+    menu {
+        margin: 0;
+        padding: 0;
+        list-style: none;
+    }
+
+    a {
+        color: inherit;
+        text-decoration: none;
+    }
+
+    button,
+    input,
+    select,
+    textarea {
+        font: inherit;
+        letter-spacing: inherit;
+        color: inherit;
+        border-radius: 0;
+        background-color: transparent;
+        opacity: 1;
+    }
+
+    button,
+    input:where([type="button"], [type="reset"], [type="submit"]) {
+        appearance: button;
+    }
+
+    ::placeholder {
+        opacity: 1;
+        color: color-mix(in oklab, currentColor 50%, transparent);
+    }
+
+    textarea {
+        resize: vertical;
+    }
+
+    button {
+        padding: 0;
+        background: none;
+        border: none;
+        cursor: pointer;
+    }
+
+    img,
+    picture,
+    video,
+    canvas,
+    svg,
+    audio,
+    iframe,
+    embed,
+    object {
+        display: block;
+        vertical-align: middle;
+        max-width: 100%;
+    }
+
+    /* Preserve intrinsic aspect ratio when width is overridden (e.g. a CSS
+       module sets width but the element still carries width/height attrs, as
+       Next.js <Image> does). Scoped to img/video so SVG/canvas that rely on
+       attribute height are unaffected. */
+    img,
+    video {
+        height: auto;
+    }
+
+    table {
+        border-collapse: collapse;
+        border-color: inherit;
+        text-indent: 0;
+    }
+
+    code,
+    kbd,
+    samp,
+    pre {
+        font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+        font-size: 1em;
+
+        /* Code is a directional island. Inside RTL prose (fa, ar, he, ur) the
+           Unicode Bidi Algorithm would otherwise resolve the trailing neutral
+           characters of a token like `move()` against the RTL paragraph
+           direction and render it as `()move`. `plaintext` derives each line's
+           base direction from its own first strong character, so LTR code reads
+           correctly in RTL prose without hard-coding `direction: ltr` (which
+           would break genuinely RTL content). Direction-agnostic, so it needs
+           no [dir="rtl"] conditional. */
+        unicode-bidi: plaintext;
+    }
+
+    small {
+        font-size: 80%;
+    }
+
+    sub,
+    sup {
+        font-size: 75%;
+        line-height: 0;
+        position: relative;
+        vertical-align: baseline;
+    }
+
+    sub {
+        bottom: -0.25em;
+    }
+
+    sup {
+        top: -0.25em;
+    }
+
+    abbr:where([title]) {
+        text-decoration: underline dotted;
+    }
+
+    summary {
+        display: list-item;
+    }
+
+    progress {
+        vertical-align: baseline;
+    }
+
+    :-moz-focusring {
+        outline: auto;
+    }
+
+    [hidden]:where(:not([hidden="until-found"])) {
+        display: none !important;
+    }
+
+    hr {
+        border: 0;
+        border-top: 1px solid;
+        color: inherit;
+    }
+}

@@ -1,0 +1,635 @@
+/**
+ * Textual Content Styling
+ * Wrapper class for markdown-rendered content with typography and callout boxes
+ */
+
+.ui-textual-content {
+    background: white;
+    color: var(--color-gray-700);
+    line-height: var(--leading-180);
+
+    *:first-child {
+        margin-top: 0;
+    }
+
+    /* Typography */
+    h2 {
+        font-weight: 700;
+        color: var(--color-gray-900);
+        margin: 48px 0 12px 0;
+        line-height: var(--leading-120);
+
+        &:first-child {
+            margin-top: 0;
+        }
+    }
+
+    h3 {
+        font-weight: 600;
+        color: var(--color-gray-900);
+        margin: 40px 0 20px 0;
+        line-height: var(--leading-130);
+    }
+
+    p {
+        margin-bottom: 20px;
+
+        &:last-child {
+            margin-bottom: 0;
+        }
+
+        & > ol,
+        & > ul {
+            margin-top: -12px;
+        }
+    }
+
+    strong {
+        color: var(--color-gray-800);
+        font-weight: 600;
+    }
+
+    a {
+        color: var(--color-blue-600);
+        text-decoration: underline;
+        font-weight: 600;
+        text-underline-offset: 1px;
+
+        &:hover {
+            color: var(--color-blue-700);
+        }
+    }
+
+    /* Lists */
+    ul {
+        list-style: disc;
+        margin-inline-start: 20px;
+        margin-bottom: 20px;
+    }
+
+    ol {
+        list-style: decimal;
+        margin-inline-start: 20px;
+        margin-bottom: 20px;
+    }
+
+    li {
+        margin-bottom: 4px;
+    }
+
+    /* Blockquotes */
+    blockquote {
+        border-inline-start: 8px solid var(--color-blue-200);
+        padding-inline-start: 12px;
+        margin-bottom: 16px;
+    }
+
+    /* Footnotes (marked-footnote generated section) */
+    .footnotes {
+        font-size: 0.85em;
+        line-height: 1.5;
+    }
+
+    /* Concept Illustrations */
+    .concept-image {
+        display: block;
+        /* Each image carries its displayed width/height (pre-scaled to fit within
+           500x400 at build time), so the browser reserves exact space and there's
+           no layout shift. height:auto + max-width:100% just scales it down
+           proportionally on narrow screens. Do not add width:auto or size caps. */
+        max-width: 100%;
+        height: auto;
+        margin: 24px auto;
+    }
+
+    /* Inline Code */
+    code {
+        background: var(--color-purple-100);
+        padding: 2px 6px;
+        border-radius: var(--radius-4);
+        font-family: var(--font-mono);
+        color: var(--color-purple-700);
+    }
+
+    /* Code Blocks */
+    pre {
+        border: 1px solid var(--color-gray-500);
+        box-shadow: 0 0 3px var(--color-gray-400);
+        border-radius: 8px;
+        padding: 50px 21px 20px;
+        margin: 20px 0;
+        background: var(--color-gray-50);
+        position: relative;
+        overflow-x: auto;
+        line-height: 1.1;
+
+        &::before {
+            content: "● ● ●";
+            position: absolute;
+            top: 0;
+            inset-inline-start: 0;
+            inset-inline-end: 0;
+            padding: 6px 20px 8px;
+            text-align: end;
+            background: var(--color-gray-600);
+            border-radius: 6px 6px 0 0;
+            color: var(--color-gray-300);
+            font-weight: 700;
+            font-size: 16px;
+        }
+
+        code {
+            font-family: var(--font-mono);
+            font-weight: 400;
+            color: #4d4d4c;
+            line-height: var(--leading-170);
+            background: none;
+            padding: 0;
+        }
+    }
+
+    /* Syntax Highlighting */
+    .code-keyword {
+        color: var(--color-purple-700);
+        font-weight: 600;
+    }
+
+    .code-string {
+        color: var(--color-green-600);
+    }
+
+    .code-comment {
+        color: var(--color-gray-500);
+        font-style: italic;
+    }
+
+    /* Admonition Base */
+    .admonition {
+        border-radius: var(--radius-12);
+        padding: 24px 28px;
+        margin: 20px 0;
+    }
+
+    .admonition-title {
+        font-weight: 700;
+        margin-bottom: 12px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .admonition-content {
+        color: var(--color-gray-700);
+        line-height: var(--leading-170);
+    }
+
+    /* Purple Info Box */
+    .admonition-info {
+        background: linear-gradient(135deg, var(--color-purple-50) 0%, var(--color-purple-100) 100%);
+        border: 2px solid var(--color-purple-300);
+
+        .admonition-title {
+            color: var(--color-purple-700);
+        }
+
+        .admonition-content strong {
+            color: var(--color-purple-700);
+            font-weight: 600;
+        }
+    }
+
+    /* Key Point Box (Blue) */
+    .admonition-key-point {
+        background: white;
+        border: 2px solid var(--color-blue-500);
+        box-shadow: 0 4px 16px var(--color-blue-500-15);
+
+        .admonition-title {
+            color: var(--color-blue-500);
+        }
+    }
+
+    /* Warning Box (Yellow/Amber) */
+    .admonition-warning {
+        background: var(--color-amber-100);
+        border-inline-start: 4px solid var(--color-amber-500);
+        border-radius: 0 var(--radius-12) var(--radius-12) 0;
+        padding: 20px 24px;
+
+        .admonition-title {
+            color: var(--color-amber-800);
+        }
+
+        .admonition-content {
+            color: var(--color-amber-900);
+            line-height: var(--leading-160);
+        }
+    }
+
+    /* Try It Box (Dashed Border) */
+    .admonition-try-it {
+        background: linear-gradient(135deg, var(--color-blue-500-5) 0%, var(--color-purple-500-6) 100%);
+        border: 3px dashed var(--color-blue-500);
+        padding: 28px 32px;
+
+        .admonition-title {
+            color: var(--color-blue-500);
+        }
+
+        .admonition-content {
+            margin-bottom: 0;
+        }
+    }
+
+    /* Generic Tables (from markdown pipe syntax) */
+    table {
+        width: 100%;
+        border-collapse: separate;
+        border-spacing: 0;
+        border: 2px solid var(--color-gray-200);
+        border-radius: var(--radius-12);
+        margin: 24px 0;
+        overflow: hidden;
+    }
+
+    thead th {
+        text-align: start;
+        font-size: 16px;
+        font-weight: 600;
+        color: var(--color-gray-700);
+        padding: 16px 24px;
+        background: var(--color-gray-50);
+        border-bottom: 2px solid var(--color-gray-200);
+    }
+
+    thead th:not(:last-child) {
+        border-inline-end: 2px solid var(--color-gray-200);
+    }
+
+    tbody td {
+        padding: 16px 24px;
+        vertical-align: top;
+        font-size: 17px;
+        color: var(--color-gray-700);
+        line-height: var(--leading-160);
+        border-bottom: 2px solid var(--color-gray-200);
+        background: white;
+    }
+
+    tbody td:not(:last-child) {
+        border-inline-end: 2px solid var(--color-gray-200);
+    }
+
+    tbody tr:last-child td {
+        border-bottom: none;
+    }
+
+    /* Table Section */
+    .article-table-section {
+        margin: 32px 0;
+    }
+
+    /* Table */
+    .article-table {
+        width: 100%;
+        border-collapse: separate;
+        border-spacing: 0;
+        border: 2px solid var(--color-gray-200);
+        border-radius: var(--radius-12);
+
+        th {
+            text-align: start;
+            font-size: 16px;
+            font-weight: 500;
+            color: var(--color-gray-600);
+            padding: 16px 20px;
+            background: var(--color-gray-50);
+            border-bottom: 2px solid var(--color-gray-200);
+
+            &:first-child {
+                border-inline-end: 2px solid var(--color-gray-200);
+                border-top-left-radius: 10px;
+            }
+
+            &:last-child {
+                border-top-right-radius: 10px;
+            }
+        }
+
+        td {
+            padding: 16px 20px;
+            vertical-align: top;
+            border-bottom: 2px solid var(--color-gray-200);
+            font-size: 17px;
+            color: var(--color-gray-700);
+            line-height: var(--leading-160);
+            background: white;
+
+            &:first-child {
+                border-inline-end: 2px solid var(--color-gray-200);
+            }
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+
+            &:first-child {
+                border-bottom-left-radius: 10px;
+            }
+
+            &:last-child {
+                border-bottom-right-radius: 10px;
+            }
+        }
+
+        .feature-cell {
+            width: 220px;
+        }
+
+        .code-tag {
+            display: inline-block;
+            background: linear-gradient(135deg, var(--color-purple-50) 0%, var(--color-purple-100) 100%);
+            color: var(--color-purple-500);
+            padding: 4px 10px;
+            border-radius: var(--radius-6);
+            font-family: var(--font-mono);
+            font-size: 15px;
+            font-weight: 500;
+            margin-inline-end: 4px;
+            margin-bottom: 4px;
+        }
+    }
+
+    /* Blog post figures: image + caption framed together with a slate-500 (gray-500) border */
+    &.blog-post-content {
+        figure.post-figure {
+            display: table;
+            margin: 24px 0;
+            border: 2px solid var(--color-gray-300);
+            box-sizing: border-box;
+            max-width: 50%;
+            max-height: 350px;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        figure.post-figure img {
+            display: block;
+            max-width: 100%;
+            padding: 2px;
+            width: auto;
+            height: auto;
+        }
+
+        figure.post-figure figcaption {
+            border-top: 2px solid var(--color-gray-300);
+            padding: 8px 12px;
+            font-size: 14px;
+            font-style: italic;
+            color: var(--color-gray-500);
+            text-align: center;
+            line-height: 1.4;
+            background: var(--color-gray-100);
+        }
+    }
+}
+
+/* Typography - Compact Variant (for panels, sidebars) */
+.ui-textual-content-compact {
+    font-size: 14px;
+    padding: 0;
+    max-width: none;
+    margin: 0;
+    background: none;
+
+    p {
+        margin-bottom: 12px;
+
+        &:last-child {
+            padding-bottom: 0;
+        }
+    }
+
+    h2 {
+        font-size: 16px;
+        margin: 16px 0 8px 0;
+    }
+
+    h3 {
+        font-size: 14px;
+        margin: 12px 0 6px 0;
+    }
+
+    pre {
+        border-radius: var(--radius-8);
+        padding: 12px 16px;
+        margin: 12px 0;
+    }
+
+    code {
+        font-size: 13px;
+    }
+
+    pre code {
+        font-size: 13px;
+    }
+}
+
+/* Typography - Large Variant */
+.ui-textual-content-large {
+    font-size: 19px;
+
+    h2 {
+        font-size: 36px;
+    }
+
+    h3 {
+        font-size: 28px;
+    }
+
+    code {
+        font-size: 18px;
+    }
+
+    pre code {
+        font-size: 14px;
+    }
+
+    .admonition-title {
+        font-size: 18px;
+    }
+
+    .admonition-icon {
+        font-size: 20px;
+    }
+
+    .admonition-content {
+        font-size: 18px;
+    }
+
+    .admonition-warning {
+        .admonition-title {
+            font-size: 17px;
+        }
+
+        .admonition-content {
+            font-size: 17px;
+        }
+    }
+
+    .admonition-try-it .admonition-title {
+        font-size: 20px;
+    }
+}
+
+/* Typography - Base Variant */
+.ui-textual-content-base {
+    font-size: 18px;
+
+    h2 {
+        font-size: 32px;
+    }
+
+    h3 {
+        font-size: 24px;
+    }
+
+    code {
+        font-size: 16px;
+    }
+
+    pre code {
+        font-size: 16px;
+    }
+
+    .admonition-title {
+        font-size: 16px;
+    }
+
+    .admonition-content {
+        font-size: 18px;
+    }
+}
+
+/* Syntax highlighting — matches CodeMirror light theme (theme-adapter.ts lightStyles) */
+pre .hljs-comment,
+pre .hljs-quote {
+    color: #818b94;
+    font-style: italic;
+}
+pre .hljs-string,
+pre .hljs-template-variable,
+pre .hljs-addition {
+    color: #3e8a00;
+}
+pre .hljs-keyword,
+pre .hljs-selector-tag,
+pre .hljs-built_in,
+pre .hljs-name,
+pre .hljs-tag {
+    color: #0080ff;
+    font-weight: 500;
+}
+pre .hljs-variable,
+pre .hljs-params {
+    color: #7a009f;
+}
+pre .hljs-title,
+pre .hljs-title.class_,
+pre .hljs-title.function_ {
+    color: rgb(184, 0, 255);
+    font-weight: 600;
+}
+.hljs-title {
+    font-weight: 600;
+}
+pre .hljs-attr,
+pre .hljs-attribute,
+pre .hljs-property {
+    color: #0d47a1;
+}
+pre .hljs-type {
+    color: #005cc5;
+}
+pre .hljs-number,
+pre .hljs-literal {
+    color: #f33636;
+}
+pre .hljs-operator,
+pre .hljs-punctuation {
+    color: #888;
+}
+pre .hljs-regexp {
+    color: #e91e63;
+}
+pre .hljs-meta {
+    color: #607d8b;
+    font-style: italic;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .ui-textual-content {
+        padding: 32px 20px 0 20px;
+    }
+
+    .ui-textual-content-large {
+        font-size: 17px;
+
+        h2 {
+            font-size: 28px;
+        }
+
+        h3 {
+            font-size: 22px;
+        }
+    }
+
+    .ui-textual-content-base {
+        font-size: 16px;
+
+        h2 {
+            font-size: 24px;
+        }
+
+        h3 {
+            font-size: 20px;
+        }
+    }
+
+    .ui-textual-content {
+        table {
+            display: block;
+            overflow-x: auto;
+            border-radius: var(--radius-8);
+        }
+
+        thead th {
+            font-size: 14px;
+            padding: 12px 16px;
+        }
+
+        tbody td {
+            font-size: 15px;
+            padding: 12px 16px;
+        }
+    }
+}
+
+/* Horizontal Rule (decorative chevron divider).
+   Applies to hrs inside textual content, and anywhere via .ui-chevron-divider */
+.ui-textual-content hr,
+hr.ui-chevron-divider {
+    border: none;
+    width: 70px;
+    height: 12px;
+    margin: 24px 0;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='70' height='12' viewBox='0 0 240 40' fill='none'%3E%3Cpolyline points='0,32 30,8 60,32 90,8 120,32 150,8 180,32 210,8 240,32' stroke='%23dab4fe' stroke-width='12' stroke-linecap='round' stroke-linejoin='round' /%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: left center;
+    background-size: 70px 12px;
+}
+
+hr.ui-chevron-divider {
+    margin: 40px 0 24px;
+}

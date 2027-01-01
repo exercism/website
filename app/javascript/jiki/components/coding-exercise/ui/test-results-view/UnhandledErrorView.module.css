@@ -1,0 +1,24 @@
+.headingStrong {
+    font-weight: 700;
+    text-decoration: underline;
+    text-decoration-style: double;
+}
+
+.bodyStrong {
+    font-weight: 500;
+    color: var(--color-gray-600);
+}
+
+.details {
+    max-width: 640px;
+    max-height: 180px;
+    overflow: auto;
+    margin: 16px auto 0;
+    padding: 12px;
+    border-radius: 8px;
+    background: var(--color-gray-100);
+    font-family: var(--font-mono);
+    font-size: 13px;
+    text-align: start;
+    white-space: pre-wrap;
+}

@@ -10,7 +10,7 @@ class Submission::Representation::ProcessFailedRerunTest < ActiveSupport::TestCa
       submission = create(:submission, track: @track, representation_status: status)
       represent!(submission)
 
-      Submission::Representation::ProcessFailedRerun.(submission, submission.git_sha, :exceptioned)
+      Submission::Representation::ProcessFailedRerun.(submission, :exceptioned)
 
       assert_equal status, submission.reload.representation_status
     end
@@ -20,7 +20,7 @@ class Submission::Representation::ProcessFailedRerunTest < ActiveSupport::TestCa
     submission = create(:submission, track: @track, representation_status: :queued)
     represent!(submission)
 
-    Submission::Representation::ProcessFailedRerun.(submission, submission.git_sha, :exceptioned)
+    Submission::Representation::ProcessFailedRerun.(submission, :exceptioned)
 
     assert submission.reload.representation_generated?
   end
@@ -28,7 +28,7 @@ class Submission::Representation::ProcessFailedRerunTest < ActiveSupport::TestCa
   test "sets the result on a submission without a representation" do
     submission = create(:submission, track: @track, representation_status: :queued)
 
-    Submission::Representation::ProcessFailedRerun.(submission, submission.git_sha, :exceptioned)
+    Submission::Representation::ProcessFailedRerun.(submission, :exceptioned)
 
     assert submission.reload.representation_exceptioned?
   end
@@ -36,17 +36,9 @@ class Submission::Representation::ProcessFailedRerunTest < ActiveSupport::TestCa
   test "leaves a generated submission alone, even if its representation can't be found" do
     submission = create(:submission, track: @track, representation_status: :generated)
 
-    Submission::Representation::ProcessFailedRerun.(submission, submission.git_sha, :exceptioned)
+    Submission::Representation::ProcessFailedRerun.(submission, :exceptioned)
 
     assert submission.reload.representation_generated?
-  end
-
-  test "leaves the submission alone if the run was for another exercise version" do
-    submission = create(:submission, track: @track, representation_status: :queued)
-
-    Submission::Representation::ProcessFailedRerun.(submission, "another sha", :exceptioned)
-
-    assert submission.reload.representation_queued?
   end
 
   private

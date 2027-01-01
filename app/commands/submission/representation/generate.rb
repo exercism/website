@@ -21,6 +21,9 @@ class Submission::Representation::Generate
 
     process_results!(200, output["representation"], output["mapping"].symbolize_keys, output["version"])
   rescue *TEMPORARY_ERRORS
+    # A rerun's whole chunk is tried again (see RerunBatch).
+    raise RosettaTemporarilyUnavailable if rerun?
+
     retry_later!
   rescue RestClient::ExceptionWithResponse => e
     # Rosetta rejected the request, so sending it again would fail the same way.
@@ -37,7 +40,7 @@ class Submission::Representation::Generate
   private
   def mark_unrepresentable!
     return if update?
-    return Submission::Representation::ProcessFailedRerun.(submission, git_sha, :unrepresentable) if reason == :rerun
+    return Submission::Representation::ProcessFailedRerun.(submission, :unrepresentable) if rerun?
 
     submission.representation_unrepresentable!
     submission.broadcast!
@@ -81,6 +84,7 @@ class Submission::Representation::Generate
   # An update reruns an old submission to update the exercise's
   # representation, so it leaves the submission itself alone.
   def update? = reason == :update
+  def rerun? = reason == :rerun
 
   memoize
   def solution_files = submission.valid_files(exercise_repo).to_h { |file| [file.filename, file.content] }

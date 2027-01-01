@@ -3,12 +3,15 @@ class Exercise::Representation::Recache
 
   queue_as :solution_processing
 
-  initialize_with :representation, last_submitted_at: nil, force: false
+  # A rerun recaches every representation of an exercise one after another, so
+  # it counts the submissions straight away (count_submissions_now).
+  initialize_with :representation, last_submitted_at: nil, force: false, count_submissions_now: false
 
   # rubocop:disable Style/IfUnlessModifier
   # rubocop:disable Style/GuardClause
   def call
     update_model!
+    return Exercise::Representation::UpdateNumSubmissions.(representation) if count_submissions_now
 
     # If the representation has changed, or we're actively specifying a new
     # last_submitted_at (even if it's the same as previous), then we should

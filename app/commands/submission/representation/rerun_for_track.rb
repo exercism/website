@@ -1,11 +1,13 @@
-# Represents every iteration of a track again, so that solutions from before and
-# after a representer change are grouped together. Run it from a console, for
-# one track at a time. It is safe to run again.
+# Represents every iteration of a track again with Rosetta, so that solutions
+# from before and after a change to its representations are grouped together.
+# Run it from a console, for one track at a time, and don't run it for a track
+# whose rerun is still going. Running it again once it has finished changes
+# nothing.
 #
-# Each exercise is rerun by its own chain of jobs, which run one at a time and
-# work through its submissions in chunks (see RerunBatch). Once the chain has
-# been through every submission, FinishRerun moves the exercise's published
-# solutions and recaches its representations.
+# Each exercise is rerun by its own chain of jobs, one job at a time: RerunBatch
+# for its submissions, then FinishRerun for its published solutions, then
+# RecacheAfterRerun for its representations. That way only one job writes to an
+# exercise's representations at a time.
 class Submission::Representation::RerunForTrack
   include Mandate
 
@@ -14,13 +16,10 @@ class Submission::Representation::RerunForTrack
   initialize_with :track
 
   def call
-    track.exercises.find_each do |exercise|
-      # A chain that's already running for the exercise stops at its next chunk.
-      chain_id = SecureRandom.compact_uuid
-      Rails.cache.write(Submission::Representation::RerunBatch.chain_key(exercise), chain_id,
-        expires_in: Submission::Representation::RerunBatch::CHAIN_EXPIRY)
+    raise "#{track.slug} doesn't get its representations from Rosetta" unless track.rosetta_representations?
 
-      Submission::Representation::RerunBatch.defer(exercise, chain_id)
+    track.exercises.find_each do |exercise|
+      Submission::Representation::RerunBatch.defer(exercise)
     end
   end
 end

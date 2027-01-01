@@ -118,27 +118,6 @@ class Submission::Representation::InitTest < ActiveSupport::TestCase
     assert_equal 'queued', submission.representation_status
   end
 
-  test "a rerun doesn't change the submission's status" do
-    submission = create :submission, representation_status: :generated
-
-    ToolingJob::Create.expects(:call).with(
-      submission, :representer, git_sha: "foobar", run_in_background: true, context: { reason: :rerun }
-    )
-
-    Submission::Representation::Init.(submission, type: :rerun, git_sha: "foobar", run_in_background: true)
-    assert submission.reload.representation_generated?
-  end
-
-  test "a rerun on a track without its own representer runs straight away" do
-    submission = create :submission
-    submission.track.stubs(has_representer?: false)
-
-    Submission::Representation::GenerateBasic.expects(:call).with(submission, git_sha: "foobar", reason: :rerun)
-
-    Submission::Representation::Init.(submission, type: :rerun, git_sha: "foobar")
-    assert submission.reload.representation_not_queued?
-  end
-
   test "uses Rosetta if the track is on the list" do
     submission = create_rosetta_submission
 
@@ -192,15 +171,6 @@ class Submission::Representation::InitTest < ActiveSupport::TestCase
     Submission::Representation::Generate::InBackground.expects(:defer).with(submission, "foobar", reason: :update)
 
     Submission::Representation::Init.(submission, type: :exercise, git_sha: "foobar", run_in_background: true)
-    assert_equal 'not_queued', submission.representation_status
-  end
-
-  test "a rerun with Rosetta runs straight away" do
-    submission = create_rosetta_submission
-
-    Submission::Representation::Generate::InBackground.expects(:call).with(submission, "foobar", reason: :rerun)
-
-    Submission::Representation::Init.(submission, type: :rerun, git_sha: "foobar", run_in_background: true)
     assert_equal 'not_queued', submission.representation_status
   end
 

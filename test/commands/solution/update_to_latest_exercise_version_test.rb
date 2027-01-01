@@ -77,7 +77,6 @@ class Solution::UpdateToLatestExerciseVersionTest < ActiveSupport::TestCase
     submission.update!(representation_status: :not_queued, analysis_status: :not_queued)
 
     Submission::Representation::Init.expects(:call).never
-    Submission::Representation::Rerun.expects(:defer).never
 
     Solution::UpdateToLatestExerciseVersion.(solution)
 

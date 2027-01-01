@@ -57,23 +57,15 @@ class Submission::Representation::ProcessResults
     create_exercise_representation!
   end
 
-  # A rerun's result can arrive from a track's own representer. An error that
-  # isn't about this submission fails the request, so that it's sent again.
   def handle_rerun!
     return process_rerun! if ops_status == 200 && ast_digest.present?
 
-    Submission::Representation::ProcessFailedRerun.(submission, git_sha, :exceptioned)
-  rescue *Submission::Representation::Rerun::SYSTEM_ERRORS
-    raise
-  rescue StandardError => e
-    raise unless Rails.env.production?
-
-    Sentry.capture_exception(e)
+    Submission::Representation::ProcessFailedRerun.(submission, :exceptioned)
   end
 
   def process_rerun!
     Submission::Representation::ProcessRerun.(
-      submission, git_sha, tooling_job_id,
+      submission, tooling_job_id,
       ast, ast_digest, mapping,
       representer_version, exercise_version
     )

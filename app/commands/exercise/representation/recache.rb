@@ -3,12 +3,15 @@ class Exercise::Representation::Recache
 
   queue_as :solution_processing
 
-  initialize_with :representation, last_submitted_at: nil, force: false
+  # A rerun recaches every representation of an exercise one after another, so
+  # it counts the submissions straight away (count_submissions_now).
+  initialize_with :representation, last_submitted_at: nil, force: false, count_submissions_now: false
 
   # rubocop:disable Style/IfUnlessModifier
   # rubocop:disable Style/GuardClause
   def call
     update_model!
+    return Exercise::Representation::UpdateNumSubmissions.(representation) if count_submissions_now
 
     # If the representation has changed, or we're actively specifying a new
     # last_submitted_at (even if it's the same as previous), then we should
@@ -19,21 +22,6 @@ class Exercise::Representation::Recache
   end
   # rubocop:enable Style/IfUnlessModifier
   # rubocop:enable Style/GuardClause
-
-  # Keeps the recaches from a rerun of a whole track off the queue that new
-  # submissions use. Queue it with ScheduleRecache.
-  class InBackground < self
-    queue_as :background
-
-    def call
-      # This has to come first, so that a change made during the recache schedules another one.
-      Rails.cache.delete(Exercise::Representation::ScheduleRecache.cache_key(representation))
-
-      # The lock stops this overwriting the count while MovePublishedSolution changes it.
-      representation.with_no_key_lock { update_model! }
-      Exercise::Representation::UpdateNumSubmissions.(representation)
-    end
-  end
 
   private
   delegate :exercise, to: :representation

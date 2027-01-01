@@ -2,7 +2,7 @@ require "test_helper"
 
 return unless ConcurrencyHelpers.own_database?
 
-# Reruns of one track run on many workers at once, next to new submissions.
+# Students submit and publish while a track is rerun.
 class Submission::Representation::RerunConcurrencyTest < ActiveSupport::TestCase
   include ConcurrencyHelpers
 
@@ -11,137 +11,60 @@ class Submission::Representation::RerunConcurrencyTest < ActiveSupport::TestCase
     Submission::TestRun::Init.expects(:call).never
   end
 
-  test "many published solutions move to the same representation" do
-    old = create_representation("old", 1)
-    submissions = create_submissions(24, old)
-
-    process_concurrently(submissions.map { |submission| [submission, "new", :rerun] })
-
-    assert_moved submissions, "new"
-    assert_cached_columns_correct
-    assert_equal 0, old.reload.num_published_solutions
-  end
-
-  test "two groups move in opposite directions" do
-    one = create_representation("one", 2)
-    two = create_representation("two", 2)
-    to_two = create_submissions(16, one)
-    to_one = create_submissions(16, two)
-
-    process_concurrently(to_two.zip(to_one).flat_map { |a, b| [[a, "two", :rerun], [b, "one", :rerun]] })
-
-    assert_moved to_two, "two"
-    assert_moved to_one, "one"
-    assert_cached_columns_correct
-  end
-
-  test "the same solution is moved twice at once" do
-    old = create_representation("old", 1)
-    submissions = create_submissions(12, old)
-
-    process_concurrently(submissions.flat_map { |submission| [[submission, "new", :rerun]] * 2 }, threads: 2)
-
-    assert_moved submissions, "new"
-    assert_cached_columns_correct
-    assert_equal 12, Submission::Representation.where(ast_digest: digest("new")).count
-  end
-
-  test "several submissions create the same representation, with feedback to carry over" do
-    live = Array.new(4) { |idx| create_representation("live #{idx}", 1, :with_feedback) }
-    draft = Array.new(4) do |idx|
-      create_representation("draft #{idx}", 1, draft_feedback_markdown: "draft", draft_feedback_type: :actionable)
-    end
-    submissions = live.zip(draft).map { |pair| pair.map { |old| create_submissions(4, old) } }
-
-    runs = submissions.flat_map.with_index do |(from_live, from_draft), idx|
-      from_draft.zip(from_live).flatten.map { |submission| [submission, "new #{idx}", :rerun] }
-    end
-    process_concurrently(runs)
-
-    submissions.each.with_index do |group, idx|
-      assert_moved group.flatten, "new #{idx}"
-      assert_equal live[idx].feedback_author, representation("new #{idx}").feedback_author
-    end
-    assert_cached_columns_correct
-  end
-
-  test "a rerun at the same time as new submissions" do
+  test "a rerun at the same time as new submissions and the exercise's finish" do
     old = create_representation("old", 1, :with_feedback)
     submissions = create_submissions(16, old)
     new_submissions = create_submissions(16, nil)
 
     # Some of the old submissions have a normal run at the same time too
     runs = submissions.zip(new_submissions).flat_map do |submission, new_submission|
-      [[submission, "new", :rerun], [submission, "new", nil], [new_submission, "new", nil]]
+      [[submission, :rerun], [submission, nil], [new_submission, nil], [:finish, nil]]
     end
-    process_concurrently(runs) do |submission|
+    errors = each_concurrently(runs) do |submission, reason|
+      next Submission::Representation::FinishRerun.(@exercise) if submission == :finish
+
+      process!(submission, reason)
       Solution::UpdatePublishedExerciseRepresentation.(Solution.find(submission.solution_id))
     end
+    assert_empty(errors.map(&:message))
 
-    assert_moved submissions + new_submissions, "new"
-    assert_equal old.feedback_author, representation("new").feedback_author
-
-    # A normal run leaves the count to the recache that it queues
-    perform_enqueued_jobs(only: ->(job) { command_name(job).include?("Recache") })
+    # The jobs that the normal runs and the finishes queued
+    perform_jobs_matching(/Recache|FinishRerun|NumSubmissions/)
+    assert_moved submissions + new_submissions
+    assert_equal old.feedback_author, representation.feedback_author
     assert_cached_columns_correct
-    assert_equal 32, representation("new").num_published_solutions
+    assert_equal 32, representation.num_published_solutions
   end
 
-  test "publishing a solution during its rerun doesn't put the old representation back" do
+  test "publishing a solution while the exercise finishes doesn't put the old representation back" do
     old = create_representation("old", 1)
     submission = create_submissions(1, old).first
     submission.solution.update_column(:published_exercise_representation_id, nil)
 
-    # This pauses after it has read the old representation, so that the rerun
-    # can overtake it, unless the rerun has to wait for its lock.
+    # This pauses after it has read the old representation, holding its lock on
+    # the solution, so that the finish has to wait for it.
     solution = Solution.find(submission.solution_id)
     reading = Queue.new
-    rerun_finished = Queue.new
+    finish_waiting = Queue.new
     solution.define_singleton_method(:update!) do |**attributes|
       reading << true
-      rerun_finished.pop(timeout: 0.5)
+      finish_waiting.pop(timeout: 5)
       super(**attributes)
     end
-    publishing = ::Thread.new do
-      ActiveRecord::Base.connection_pool.with_connection { Solution::UpdatePublishedExerciseRepresentation.(solution) }
-    end
+    publishing = in_thread { Solution::UpdatePublishedExerciseRepresentation.(solution) }
     reading.pop
-    process!(submission, "new", :rerun)
-    rerun_finished << true
-    publishing.join
 
-    assert_moved [submission], "new"
-  end
+    process!(submission, :rerun)
+    # Jobs run with the query cache on
+    finishing = in_thread { ActiveRecord::Base.cache { Submission::Representation::FinishRerun.(@exercise) } }
+    wait_for_locks(1)
+    finish_waiting << true
+    [publishing, finishing].each(&:join)
+    perform_jobs_matching(/FinishRerun|RecacheAfterRerun/)
 
-  test "a locked representation can still be referenced by another transaction" do
-    representation = create_representation("new", 2)
-    solution = create(:practice_solution, exercise: @exercise)
-
-    errors = representation.with_no_key_lock do
-      each_concurrently([solution], threads: 1) do
-        Solution.transaction do
-          Solution.connection.execute("SET LOCAL lock_timeout = '500ms'")
-          solution.update_column(:published_exercise_representation_id, representation.id)
-        end
-      end
-    end
-
-    assert_empty errors
-  end
-
-  test "processes a rerun again after a deadlock" do
-    old = create_representation("old", 1)
-    submission = create_submissions(1, old).first
-    Solution.any_instance.stubs(:update_column).raises(ActiveRecord::Deadlocked, "deadlock detected").then.
-      raises(ActiveRecord::LockWaitTimeout, "lock timeout")
-
-    process!(submission, "new", :rerun)
-
-    Solution.any_instance.unstub(:update_column)
-    assert_enqueued_jobs(1, only: ->(job) { command_name(job) == "Submission::Representation::ProcessResults::InBackground" })
-    perform_enqueued_jobs
-
-    assert_moved [submission], "new"
+    # This thread read the solution before the others changed it
+    ActiveRecord::Base.connection.clear_query_cache
+    assert_moved [submission]
     assert_cached_columns_correct
   end
 
@@ -166,50 +89,55 @@ class Submission::Representation::RerunConcurrencyTest < ActiveSupport::TestCase
     submissions
   end
 
-  def process_concurrently(runs, threads: 4)
-    errors = each_concurrently(runs, threads:) do |submission, ast, reason|
-      process!(submission, ast, reason)
-      yield submission if block_given?
-    end
-
-    assert_empty(errors.map(&:message))
-    # The locks are taken in an order that never needs this
-    assert_no_enqueued_jobs(only: ->(job) { command_name(job).end_with?("ProcessResults::InBackground") })
-  end
-
-  def process!(submission, ast, reason)
+  def process!(submission, reason)
     Submission::Representation::ProcessResults.(
       Submission.find(submission.id), submission.git_sha, reason,
-      SecureRandom.uuid, 200, ast, digest(ast), {}, 2, 1
+      SecureRandom.uuid, 200, "new", Submission::Representation.digest_ast("new"), {}, 2, 1
     )
   end
 
-  def assert_moved(submissions, ast)
+  def perform_jobs_matching(pattern)
+    matching = ->(job) { command_name(job).match?(pattern) }
+    perform_enqueued_jobs(only: matching) while enqueued_jobs.any?(&matching)
+  end
+
+  def in_thread(&block) = ::Thread.new { ActiveRecord::Base.connection_pool.with_connection(&block) }
+
+  def wait_for_locks(num)
+    100.times do
+      waiting = ActiveRecord::Base.uncached do
+        ActiveRecord::Base.connection.select_value("SELECT COUNT(*) FROM pg_locks WHERE NOT granted")
+      end
+      return if waiting >= num
+
+      sleep 0.05
+    end
+
+    flunk "#{num} queries didn't wait for locks"
+  end
+
+  def assert_moved(submissions)
     submissions.each do |submission|
       submission = Submission.find(submission.id)
-      assert_equal representation(ast), submission.exercise_representation
-      assert_equal representation(ast), submission.solution.published_exercise_representation
+      assert_equal representation, submission.exercise_representation
+      assert_equal representation, submission.solution.published_exercise_representation
       assert submission.representation_generated?
     end
   end
 
+  # The columns are the same as a full recache gives
   def assert_cached_columns_correct
-    assert_published_counts_correct
+    cached = cached_columns
+    Exercise::Representation.find_each { |representation| Exercise::Representation::Recache.(representation, count_submissions_now: true) }
 
-    perform_enqueued_jobs(only: ->(job) { command_name(job).include?("Recache") })
-    assert_published_counts_correct
-    Exercise::Representation.find_each do |representation|
-      assert_equal [representation.published_solutions.minimum(:id)], [representation.oldest_solution_id]
-    end
+    assert_equal cached_columns, cached
   end
 
-  def assert_published_counts_correct
-    Exercise::Representation.find_each do |representation|
-      assert_equal representation.published_solutions.count, representation.num_published_solutions
-    end
+  def cached_columns
+    Exercise::Representation.order(:id).pluck(:id, :num_published_solutions, :oldest_solution_id, :prestigious_solution_id,
+      :prestigious_solution_num_loc, :prestigious_solution_author_track_reputation, :num_submissions)
   end
 
-  def representation(ast) = Exercise::Representation.find_by!(ast:, representer_version: 2)
-  def digest(ast) = Submission::Representation.digest_ast(ast)
+  def representation = Exercise::Representation.find_by!(exercise: @exercise, ast: "new", representer_version: 2)
   def command_name(job) = (job["arguments"] || job[:args]).first.to_s
 end

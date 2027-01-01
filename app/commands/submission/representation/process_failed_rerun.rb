@@ -1,18 +1,13 @@
 class Submission::Representation::ProcessFailedRerun
   include Mandate
 
-  initialize_with :submission, :git_sha, :result
+  initialize_with :submission, :result
 
   def call
-    submission.with_no_key_lock do
-      # The run was for a newer exercise version (see Rerun), or the submission
-      # has moved to another version since.
-      next unless git_sha == submission.git_sha
-      next if submission.representation_generated?
-      next if has_representation? && !submission.representation_queued?
+    return if submission.representation_generated?
+    return if has_representation? && !submission.representation_queued?
 
-      Submission::Representation::SetRerunStatus.(submission, has_representation? ? :generated : result)
-    end
+    Submission::Representation::SetRerunStatus.(submission, has_representation? ? :generated : result)
   end
 
   private

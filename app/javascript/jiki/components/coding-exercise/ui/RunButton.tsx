@@ -1,14 +1,12 @@
-import { useTranslations } from "next-intl";
-import { showConfirmation } from "@/lib/modal";
-import UndoArrowIcon from "@/icons/undo-arrow.svg";
-import Tooltip from "@/components/ui/Tooltip";
+import { useTranslations } from "@/jiki/worlds/i18n";
+import UndoArrowIcon from "@/jiki/icons/undo-arrow.svg";
+import Tooltip from "@/jiki/components/ui/Tooltip";
 import { useOrchestratorStore } from "../lib/Orchestrator";
 import { useOrchestrator } from "../lib/OrchestratorContext";
 import styles from "../CodingExercise.module.css";
 
 export default function RunButton() {
   const t = useTranslations("codingExercise.runButton");
-  const tCommon = useTranslations("common");
   const orchestrator = useOrchestrator();
   const { status } = useOrchestratorStore(orchestrator);
 
@@ -16,14 +14,11 @@ export default function RunButton() {
     void orchestrator.runCode();
   };
 
+  // The website has no confirmation modal like Jiki's, so ask with the browser's.
   const handleReset = () => {
-    showConfirmation({
-      title: t("resetConfirmTitle"),
-      message: t("resetConfirmMessage"),
-      confirmText: t("resetConfirmButton"),
-      cancelText: tCommon("cancel"),
-      onConfirm: () => orchestrator.resetExercise()
-    });
+    if (window.confirm(t("resetConfirmTitle"))) {
+      orchestrator.resetExercise();
+    }
   };
 
   return (

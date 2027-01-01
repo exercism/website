@@ -1,7 +1,7 @@
-import { useTranslations } from "next-intl";
-import InstructionsIcon from "@/icons/instructions.svg";
-import FolderIcon from "@/icons/folder.svg";
-import FunctionsIcon from "@/icons/functions.svg";
+import { useTranslations } from "@/jiki/worlds/i18n";
+import InstructionsIcon from "@/jiki/icons/instructions.svg";
+import FolderIcon from "@/jiki/icons/folder.svg";
+import FunctionsIcon from "@/jiki/icons/functions.svg";
 import styles from "./instructions-panel.module.css";
 
 interface NavigationButtonsProps {
@@ -9,7 +9,7 @@ interface NavigationButtonsProps {
   hasFunctions: boolean;
   onNavigateToInstructions: () => void;
   onNavigateToFunctions: () => void;
-  onNavigateToConceptLibrary: () => void;
+  onNavigateToConceptLibrary?: () => void;
   className?: string;
 }
 
@@ -44,15 +44,17 @@ export default function NavigationButtons({
           <FunctionsIcon width={20} height={20} />
         </button>
       )}
-      <button
-        onClick={onNavigateToConceptLibrary}
-        className={`${styles.navigationButton} ${
-          activeSection === "concept-library" ? styles.navigationButtonActive : styles.navigationButtonInactive
-        }`}
-        title={t("conceptLibraryTitle")}
-      >
-        <FolderIcon width={20} height={20} />
-      </button>
+      {onNavigateToConceptLibrary && (
+        <button
+          onClick={onNavigateToConceptLibrary}
+          className={`${styles.navigationButton} ${
+            activeSection === "concept-library" ? styles.navigationButtonActive : styles.navigationButtonInactive
+          }`}
+          title={t("conceptLibraryTitle")}
+        >
+          <FolderIcon width={20} height={20} />
+        </button>
+      )}
     </div>
   );
 }

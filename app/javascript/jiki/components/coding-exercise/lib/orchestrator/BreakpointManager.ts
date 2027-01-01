@@ -1,4 +1,4 @@
-import type { Frame } from "@jiki/interpreters/shared";
+import type { Frame } from "@/jiki/worlds/jiki-interpreters";
 
 /**
  * Static helpers for locating breakpoint frames. Navigation itself lives on the

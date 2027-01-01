@@ -9,7 +9,16 @@
     color: var(--color-gray-600);
 }
 
-.copyButton {
-    max-width: 500px;
+.details {
+    max-width: 640px;
+    max-height: 180px;
+    overflow: auto;
     margin: 16px auto 0;
+    padding: 12px;
+    border-radius: 8px;
+    background: var(--color-gray-100);
+    font-family: var(--font-mono);
+    font-size: 13px;
+    text-align: start;
+    white-space: pre-wrap;
 }

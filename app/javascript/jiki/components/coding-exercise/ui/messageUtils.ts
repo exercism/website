@@ -1,6 +1,6 @@
 import { marked } from "marked";
 import hljs from "highlight.js/lib/core";
-import setupJavascript from "@jiki/highlightjs-javascript";
+import setupJavascript from "highlight.js/lib/languages/javascript";
 
 hljs.registerLanguage("javascript", setupJavascript);
 

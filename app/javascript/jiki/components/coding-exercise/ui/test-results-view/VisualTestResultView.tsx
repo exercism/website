@@ -1,5 +1,5 @@
 import { marked } from "marked";
-import { useTranslations } from "next-intl";
+import { useTranslations } from "@/jiki/worlds/i18n";
 import styles from "../../CodingExercise.module.css";
 import { PassMessage } from "./PassMessage";
 

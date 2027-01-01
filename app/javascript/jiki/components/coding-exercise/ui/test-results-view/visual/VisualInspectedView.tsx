@@ -1,6 +1,6 @@
-import { assembleClassNames } from "@/lib/assemble-classnames";
+import { assembleClassNames } from "@/jiki/lib/assemble-classnames";
 import { useMemo } from "react";
-import { useTranslations } from "next-intl";
+import { useTranslations } from "@/jiki/worlds/i18n";
 import styles from "../../../CodingExercise.module.css";
 import { useOrchestratorStore } from "../../../lib/Orchestrator";
 import { useOrchestrator } from "../../../lib/OrchestratorContext";
@@ -9,7 +9,8 @@ import Scrubber from "../../scrubber/Scrubber";
 import { VisualTestCanvas } from "../VisualTestCanvas";
 import { VisualTestResultView } from "../VisualTestResultView";
 import { VisualTestLHS } from "./VisualTestLHS";
-import type { VisualExerciseDefinition } from "@jiki/curriculum";
+import type { VisualExerciseDefinition } from "@/jiki/worlds/jiki-curriculum";
+import { createStage } from "@/jiki/worlds/stage";
 import { useEffect, useState } from "react";
 
 export function VisualInspectedView() {
@@ -32,20 +33,18 @@ function VisualInspectedPreviewView() {
 
   const [view, setView] = useState<HTMLElement | null>(null);
 
-  // Initialize view from exercise instance - view is created inside effect and must be stored in state
+  // Draw the scenario's starting state - view is created inside effect and must be stored in state
   useEffect(() => {
-    const exerciseInstance = new exercise.ExerciseClass();
-    scenario.setup?.(exerciseInstance);
-    setView(exerciseInstance.getView());
+    const { view: v } = createStage(exercise.worldsProject.world, scenario.initial);
+    setView(v);
 
     return () => {
-      const v = exerciseInstance.getView();
       v.style.display = "none";
       // document.body can be null when this cleanup runs during page teardown
       // (typed non-null but seen null in production - JIKI-FRONT-END-3E/3K).
       (document.body as HTMLElement | null)?.appendChild(v);
     };
-  }, [currentTestIdx, exercise.ExerciseClass, scenario]);
+  }, [currentTestIdx, exercise.worldsProject.world, scenario]);
 
   if (!view) {
     return null;

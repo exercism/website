@@ -3,6 +3,7 @@ import { defineConfig } from "vite";
 import RubyPlugin from "vite-plugin-ruby";
 import react from "@vitejs/plugin-react";
 import inertia from "@inertiajs/vite";
+import svgr from "vite-plugin-svgr";
 
 // bin/monitor-manifest writes this file. esbuild.js reads the same file, so
 // both builds put the same values into the code.
@@ -18,6 +19,8 @@ export default defineConfig(({ command }) => ({
     RubyPlugin(),
     react(),
     inertia({ ssr: { entry: "entrypoints/inertia.tsx" } }),
+    // Jiki's editor imports its icons as React components, as Jiki's own build does.
+    svgr({ include: "**/app/javascript/jiki/icons/*.svg" }),
   ],
   // The SSR bundle runs in Node inside the web container. Bundling every
   // dependency into it means it needs no node_modules there. The dev server

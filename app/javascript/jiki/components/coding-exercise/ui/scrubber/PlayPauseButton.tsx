@@ -1,8 +1,8 @@
 import { useOrchestratorStore } from "../../lib/Orchestrator";
 import { useOrchestrator } from "../../lib/OrchestratorContext";
 import styles from "../../CodingExercise.module.css";
-import PlayIcon from "@/icons/play.svg";
-import PauseIcon from "@/icons/pause.svg";
+import PlayIcon from "@/jiki/icons/play.svg";
+import PauseIcon from "@/jiki/icons/pause.svg";
 
 interface PlayPauseButtonProps {
   disabled: boolean;

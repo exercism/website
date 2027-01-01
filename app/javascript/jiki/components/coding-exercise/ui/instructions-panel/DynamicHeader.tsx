@@ -1,6 +1,4 @@
-import { useTranslations } from "next-intl";
-import { ChallengeIcon } from "@/components/icons/ChallengeIcon";
-import { LessonIcon } from "@/components/icons/LessonIcon";
+import { useTranslations } from "@/jiki/worlds/i18n";
 import NavigationButtons from "./NavigationButtons";
 import styles from "./instructions-panel.module.css";
 
@@ -18,7 +16,7 @@ interface DynamicHeaderProps {
   hasFunctions: boolean;
   onNavigateToInstructions: () => void;
   onNavigateToFunctions: () => void;
-  onNavigateToConceptLibrary: () => void;
+  onNavigateToConceptLibrary?: () => void;
   getSectionTitle: () => string;
 }
 
@@ -39,12 +37,6 @@ export default function DynamicHeader({
         /* Expanded Header */
         <div className={styles.expandedHeaderRow}>
           <div className={styles.headerTitleGroup}>
-            {exerciseData.isChallenge ? (
-              <ChallengeIcon slug={exerciseData.exerciseSlug} width={54} height={54} />
-            ) : (
-              <LessonIcon slug={exerciseData.exerciseSlug} width={54} height={54} />
-            )}
-
             <div className={styles.headerTitleText}>
               <h1 className={styles.exerciseTitle}>{exerciseData.title}</h1>
               {/* The level title is fetched per locale, so render nothing until it resolves

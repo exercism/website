@@ -1,5 +1,5 @@
 import React, { forwardRef, useRef, useCallback, useEffect } from "react";
-import type { Frame } from "@jiki/interpreters/shared";
+import type { Frame } from "@/jiki/worlds/jiki-interpreters";
 import type { AnimationTimeline } from "../../lib/AnimationTimeline";
 import type { Orchestrator } from "../../lib/Orchestrator";
 import { useOrchestratorStore } from "../../lib/Orchestrator";

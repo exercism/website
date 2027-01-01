@@ -9,6 +9,7 @@
     "resolveJsonModule": true,
     "strict": true,
     "noImplicitAny": false,
+    "allowUmdGlobalAccess": true,
     "noEmit": true,
     "skipLibCheck": true,
     "types": ["jest", "testing-library__jest-dom"],

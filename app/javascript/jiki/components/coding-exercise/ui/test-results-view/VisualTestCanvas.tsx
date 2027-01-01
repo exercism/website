@@ -1,5 +1,5 @@
 import { useEffect, useRef } from "react";
-import { assembleClassNames } from "@/lib/assemble-classnames";
+import { assembleClassNames } from "@/jiki/lib/assemble-classnames";
 import styles from "../../CodingExercise.module.css";
 
 interface VisualTestCanvasProps {

@@ -1,8 +1,8 @@
 import { useRef } from "react";
-import { useTranslations } from "next-intl";
+import { useTranslations } from "@/jiki/worlds/i18n";
 import { useOrchestratorStore } from "../../lib/Orchestrator";
 import { useOrchestrator } from "../../lib/OrchestratorContext";
-import Tooltip from "@/components/ui/Tooltip";
+import Tooltip from "@/jiki/components/ui/Tooltip";
 import BreakpointStepperButtons from "./BreakpointStepperButtons";
 import FrameStepperButtons from "./FrameStepperButtons";
 import InformationWidgetToggleButton from "./InformationWidgetToggleButton";

@@ -1,6 +1,6 @@
 import { marked } from "marked";
-import { useTranslations } from "next-intl";
-import type { FunctionInfo } from "@jiki/curriculum";
+import { useTranslations } from "@/jiki/worlds/i18n";
+import type { FunctionInfo } from "@/jiki/worlds/jiki-curriculum";
 import styles from "./instructions-panel.module.css";
 
 interface FunctionsGridProps {

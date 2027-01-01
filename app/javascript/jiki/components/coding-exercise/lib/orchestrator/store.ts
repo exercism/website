@@ -1,21 +1,12 @@
-import { markChallengeComplete } from "@/lib/api/challenges";
-import { markLessonComplete } from "@/lib/api/lessons";
-import { showModal } from "@/lib/modal";
-import { showLessonSaveErrorToast } from "@/lib/toasts/lessonSaveError";
-import type { ExerciseDefinition, Language, ReadonlyRange } from "@jiki/curriculum";
-import { TIME_SCALE_FACTOR } from "@jiki/interpreters/shared";
+import type { ExerciseDefinition, Language, ReadonlyRange } from "@/jiki/worlds/jiki-curriculum";
+import { TIME_SCALE_FACTOR } from "@/jiki/worlds/jiki-interpreters";
 import { useStore } from "zustand";
 import { subscribeWithSelector } from "zustand/middleware";
 import { useShallow } from "zustand/react/shallow";
 import { createStore, type StoreApi } from "zustand/vanilla";
 import { ERROR_HIGHLIGHT_COLOR, INFO_HIGHLIGHT_COLOR } from "../../ui/codemirror/extensions/lineHighlighter";
 import { processMessageContent } from "../../ui/messageUtils";
-import {
-  bonusScenarioSlugs,
-  countOutstandingBonusTasks,
-  firstFailingBonusScenario,
-  firstOutstandingBonusTaskId
-} from "../bonusScenarios";
+import { bonusScenarioSlugs } from "../bonusScenarios";
 import { loadCodeMirrorContent } from "../localStorage";
 import type { TestResult, TestSuiteResult } from "../test-results-types";
 import type { ExerciseContext, OrchestratorState, OrchestratorStore } from "../types";
@@ -91,7 +82,6 @@ export interface OrchestratorStoreInit {
   exercise: ExerciseDefinition;
   language: Language;
   context: ExerciseContext;
-  onGoToDashboard?: () => void;
   // Seeded rather than set a tick later. Defaulted here (unlike OrchestratorInit,
   // which requires them) so store-level tests can build a store without caring.
   levelTitle?: string;
@@ -102,7 +92,6 @@ export function createOrchestratorStore({
   exercise,
   language,
   context,
-  onGoToDashboard,
   levelTitle = "",
   isCompleted = false
 }: OrchestratorStoreInit): StoreApi<OrchestratorStore> {
@@ -126,48 +115,7 @@ export function createOrchestratorStore({
           return;
         }
 
-        // Bonus tasks are optional, so completion can be reached with them still
-        // outstanding. Surface how many remain so the modal can nudge toward them.
-        const result = state.testSuiteResult;
-        const outstandingBonusCount = countOutstandingBonusTasks(exercise, result);
-        const firstBonusTaskId = firstOutstandingBonusTaskId(exercise, result);
-        const firstFailingBonusTest = firstFailingBonusScenario(exercise, result);
-
-        showModal("exercise-completion-modal", {
-          exerciseTitle: state.exerciseTitle,
-          exerciseSlug: state.exerciseSlug,
-          isChallenge: state.context.type === "challenge",
-          initialStep: "success",
-          outstandingBonusCount,
-          onSolveBonuses: () => {
-            // The modal is closed by the modal hook; here we focus the first
-            // outstanding bonus task and shift the scenario view to its first
-            // failing scenario so the student lands on the bonus to tackle.
-            if (firstBonusTaskId) {
-              get().setCurrentTaskId(firstBonusTaskId);
-            }
-            if (firstFailingBonusTest) {
-              get().setCurrentTest(firstFailingBonusTest);
-            }
-          },
-          onGoToDashboard,
-          onCompleteExercise: async () => {
-            try {
-              const response =
-                state.context.type === "challenge"
-                  ? await markChallengeComplete(state.context.slug)
-                  : await markLessonComplete(state.context.slug);
-              const events = response?.meta?.events || [];
-              get().setCompletionResponse(events);
-              get().setIsExerciseCompleted(true);
-              return events;
-            } catch (error) {
-              console.error("Failed to mark exercise as complete:", error);
-              showLessonSaveErrorToast();
-              return [];
-            }
-          }
-        });
+        // Jiki shows its completion modal here. This page records nothing, so it only clears the spotlight.
         hasShownCompletionModal = true;
         clearCompletionFallback();
         state.setIsSpotlightActive(false);

@@ -1,7 +1,7 @@
 import type { EditorView } from "@codemirror/view";
 import type { SyntaxNode } from "@lezer/common";
 import { syntaxTree } from "@codemirror/language";
-import { staticAsset } from "@/lib/static-asset";
+import { staticAsset } from "@/jiki/lib/static-asset";
 import { FAUX_RANGE_INPUT_ID } from ".";
 import { formatNumber, getSensitivity } from "./utils";
 export function appendNumberScrubber({

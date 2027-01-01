@@ -1,4 +1,4 @@
-import type { ExerciseDefinition, TaskProgress, Scenario } from "@jiki/curriculum";
+import type { ExerciseDefinition, TaskProgress, Scenario } from "@/jiki/worlds/jiki-curriculum";
 import type { StoreApi } from "zustand/vanilla";
 import type { TestSuiteResult } from "../test-results-types";
 import type { OrchestratorStore } from "../types";

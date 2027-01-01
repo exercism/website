@@ -1,5 +1,5 @@
-import { assembleClassNames } from "@/lib/assemble-classnames";
-import type { VisualExerciseDefinition } from "@jiki/curriculum";
+import { assembleClassNames } from "@/jiki/lib/assemble-classnames";
+import type { VisualExerciseDefinition } from "@/jiki/worlds/jiki-curriculum";
 import styles from "../../../CodingExercise.module.css";
 import { useOrchestratorStore } from "../../../lib/Orchestrator";
 import { useOrchestrator } from "../../../lib/OrchestratorContext";

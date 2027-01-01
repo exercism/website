@@ -1,6 +1,6 @@
 /* eslint-disable no-console */
 import { foldEffect, unfoldEffect } from "@codemirror/language";
-import type { Extension, StateEffectType, TransactionSpec } from "@codemirror/state";
+import type { Extension, StateEffect, StateEffectType, TransactionSpec } from "@codemirror/state";
 import { EditorState } from "@codemirror/state";
 import type { ViewUpdate } from "@codemirror/view";
 import { EditorView } from "@codemirror/view";
@@ -33,7 +33,7 @@ import { getCodeMirrorFieldValue } from "../../ui/codemirror/utils/getCodeMirror
 import { getFoldedLines as getCodeMirrorFoldedLines } from "../../ui/codemirror/utils/getFoldedLines";
 import { scrollToLine } from "../../ui/codemirror/utils/scrollToLine";
 import { updateUnfoldableFunctions } from "../../ui/codemirror/utils/unfoldableFunctionNames";
-import type { ReadonlyRange } from "@jiki/curriculum";
+import type { Language, ReadonlyRange } from "@/jiki/worlds/jiki-curriculum";
 import { saveCodeMirrorContent } from "../localStorage";
 import type { InformationWidgetData, OrchestratorStore, UnderlineRange } from "../types";
 
@@ -253,7 +253,7 @@ export class EditorManager {
         effects: changeMultiLineHighlightEffect.of([])
       });
     } else {
-      const lines = [];
+      const lines: number[] = [];
       for (let i = fromLine; i <= toLine; i++) {
         lines.push(i);
       }
@@ -310,7 +310,7 @@ export class EditorManager {
 
   applyBreakpoints(breakpoints: number[]) {
     const currentBreakpoints = getBreakpointLines(this.editorView);
-    const effects = [];
+    const effects: StateEffect<{ pos: number; on: boolean }>[] = [];
 
     for (const line of currentBreakpoints) {
       if (!breakpoints.includes(line)) {
@@ -370,7 +370,7 @@ export class EditorManager {
     });
   }
 
-  applyLanguage(language: "javascript" | "python" | "jikiscript") {
+  applyLanguage(language: Language) {
     this.editorView.dispatch({
       effects: languageCompartment.reconfigure(getLanguageExtension(language))
     });

@@ -1,7 +1,6 @@
-import type { Frame, LintError } from "@jiki/interpreters/shared";
-import type { TaskProgress, Language, ReadonlyRange, ExerciseLessonSlug, ChallengeSlug } from "@jiki/curriculum";
+import type { Frame, LintError } from "@/jiki/worlds/jiki-interpreters";
+import type { TaskProgress, Language, ReadonlyRange } from "@/jiki/worlds/jiki-curriculum";
 import type { TestResult, TestSuiteResult } from "./test-results-types";
-import type { VideoSource } from "@/types/lesson";
 
 // Completion response types
 export interface UnlockedConcept {
@@ -29,9 +28,7 @@ export interface CompletionResponseData {
 // Exercise context types
 // The slug identifies both the thing the student opened (routes, progress) and
 // the curriculum exercise it runs — they're the same slug.
-export type ExerciseContext =
-  | { type: "lesson"; slug: ExerciseLessonSlug; deepDiveVideo?: VideoSource; introVideo?: VideoSource }
-  | { type: "challenge"; slug: ChallengeSlug };
+export type ExerciseContext = { type: "lesson"; slug: string } | { type: "challenge"; slug: string };
 
 // CodeMirror editor types
 export interface UnderlineRange {

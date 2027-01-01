@@ -1,8 +1,5 @@
 import { defaultKeymap, historyKeymap, indentWithTab } from "@codemirror/commands";
 import { bracketMatching, foldKeymap, indentOnInput } from "@codemirror/language";
-import { javascript } from "@codemirror/lang-javascript";
-import { python } from "@codemirror/lang-python";
-import { jikiscript } from "@exercism/codemirror-lang-jikiscript";
 import { lintKeymap } from "@codemirror/lint";
 import { searchKeymap } from "@codemirror/search";
 import { EditorState } from "@codemirror/state";
@@ -16,26 +13,18 @@ import {
   rectangularSelection
 } from "@codemirror/view";
 import { minimalSetup } from "codemirror";
+import { loadedLanguage } from "@/components/misc/CodeMirror/languages";
 
 import * as Ext from "../extensions";
 import { unfoldableFunctionsField } from "../utils/unfoldableFunctionNames";
 import { readonlyCompartment, languageCompartment } from "./editorCompartments";
 
 import type { Extension } from "@codemirror/state";
-import type { Language } from "@jiki/curriculum";
+import type { Language } from "@/jiki/worlds/jiki-curriculum";
 
-// Get language extension based on language string
+// Get the language extension that the website's editor loaded for this language
 export function getLanguageExtension(language: Language): Extension {
-  switch (language) {
-    case "javascript":
-      return javascript();
-    case "python":
-      return python();
-    case "jikiscript":
-      return jikiscript();
-    default:
-      throw new Error(`Unknown language: ${language}`);
-  }
+  return loadedLanguage(language) ?? [];
 }
 
 export interface EditorExtensionsConfig {

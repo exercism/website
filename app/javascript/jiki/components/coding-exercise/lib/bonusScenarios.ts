@@ -1,4 +1,4 @@
-import type { ExerciseDefinition, Task } from "@jiki/curriculum";
+import type { ExerciseDefinition, Task } from "@/jiki/worlds/jiki-curriculum";
 import type { TestResult, TestSuiteResult } from "./test-results-types";
 
 /**

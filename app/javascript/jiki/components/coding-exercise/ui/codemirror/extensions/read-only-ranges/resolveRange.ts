@@ -1,4 +1,4 @@
-import type { ReadonlyRange } from "@jiki/curriculum";
+import type { ReadonlyRange } from "@/jiki/worlds/jiki-curriculum";
 
 // A ReadonlyRange is authored against one version of the document but can be
 // applied against another — locked lines persisted from previously-edited

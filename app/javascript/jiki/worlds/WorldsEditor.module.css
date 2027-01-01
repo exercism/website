@@ -1,0 +1,59 @@
+/* Jiki's layout sets these font variables on the body with next/font. The website already loads both fonts. */
+:global(body) {
+    --font-poppins: "Poppins";
+    --font-source-code-pro: "Source Code Pro";
+}
+
+.page {
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    background: var(--color-gray-50);
+    font-family: var(--font-sans);
+}
+
+.toolbar {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 16px;
+    border-block-end: 1px solid var(--color-gray-200);
+    background: white;
+}
+
+.select {
+    padding: 6px 10px;
+    border: 1px solid var(--color-gray-300);
+    border-radius: 8px;
+    background: white;
+    color: var(--color-gray-800);
+    font-size: 14px;
+}
+
+.modes {
+    display: flex;
+    gap: 6px;
+}
+
+.note {
+    color: var(--color-gray-600);
+    font-size: 14px;
+}
+
+/* Jiki's editor fills the window. Here it fills the space under the toolbar. */
+.editor {
+    flex: 1;
+    min-height: 0;
+}
+
+.editor > :global(.c-coding-exercise) {
+    height: 100%;
+}
+
+.problem {
+    max-width: 640px;
+    margin: 80px auto;
+    color: var(--color-red-600);
+    font-size: 16px;
+    line-height: 1.5;
+}

@@ -1,49 +1,36 @@
 "use client";
 
 import { useState, useRef, useEffect } from "react";
-import { useLocale, useTranslations } from "next-intl";
+import { useTranslations } from "@/jiki/worlds/i18n";
 import DynamicHeader, { type ExerciseData } from "./DynamicHeader";
 import InstructionsContent from "./InstructionsContent";
 import FunctionsGrid from "./FunctionsGrid";
-import LibrarySection from "./LibrarySection";
-import { getConceptsBySlugs } from "@/lib/api/concepts";
-import type { ConceptCardData } from "@/components/concepts/ConceptCard";
-import type { FunctionInfo } from "@jiki/curriculum";
-import type { VideoSource } from "@/types/lesson";
+import type { FunctionInfo } from "@/jiki/worlds/jiki-curriculum";
 import styles from "./instructions-panel.module.css";
 
 interface InstructionsPanelProps {
   instructions: string;
   functions: FunctionInfo[];
-  conceptSlugs?: string[];
   exerciseTitle: string;
   exerciseSlug: string;
   // Resolved during the exercise load, so it is never empty while a fetch runs.
   levelTitle: string;
   isChallenge?: boolean;
-  // Plays at the foot of the instructions, and in a modal the first time the
-  // exercise is opened. Absent for exercises that name no intro.
-  introVideo?: VideoSource;
   className?: string;
 }
 
 export default function InstructionsPanel({
   instructions,
   functions,
-  conceptSlugs,
   exerciseTitle,
   exerciseSlug,
   levelTitle,
   isChallenge = false,
-  introVideo,
   className = ""
 }: InstructionsPanelProps) {
   const t = useTranslations("codingExercise.instructionsPanel");
-  const locale = useLocale();
   const [activeSection, setActiveSection] = useState("instructions");
   const [isExpanded, setIsExpanded] = useState(true);
-  const [concepts, setConcepts] = useState<ConceptCardData[]>([]);
-  const [isLoadingConcepts, setIsLoadingConcepts] = useState(false);
   const scrollContainerRef = useRef<HTMLDivElement>(null);
   const instructionsRef = useRef<HTMLDivElement>(null);
   const functionsRef = useRef<HTMLDivElement>(null);
@@ -59,37 +46,6 @@ export default function InstructionsPanel({
     exerciseSlug,
     isChallenge
   };
-
-  // Fetch concepts on mount - conceptSlugs are static for a given exercise
-  useEffect(() => {
-    async function loadConcepts() {
-      if (!conceptSlugs || conceptSlugs.length === 0) {
-        setConcepts([]);
-        return;
-      }
-
-      setIsLoadingConcepts(true);
-      try {
-        const conceptData = await getConceptsBySlugs(conceptSlugs, locale);
-
-        const transformedConcepts: ConceptCardData[] = conceptData.map((concept) => ({
-          slug: concept.slug,
-          title: concept.title,
-          description: concept.description
-        }));
-
-        setConcepts(transformedConcepts);
-      } catch (error) {
-        console.error("Failed to fetch concepts:", error);
-        setConcepts([]);
-      } finally {
-        setIsLoadingConcepts(false);
-      }
-    }
-
-    void loadConcepts();
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- conceptSlugs are static for the lifetime of the exercise
-  }, [locale]);
 
   // Handle scroll to update active section
   useEffect(() => {
@@ -188,14 +144,13 @@ export default function InstructionsPanel({
         hasFunctions={functions.length > 0}
         onNavigateToInstructions={() => scrollToSection(instructionsRef)}
         onNavigateToFunctions={() => scrollToSection(functionsRef)}
-        onNavigateToConceptLibrary={() => scrollToSection(conceptLibraryRef)}
         getSectionTitle={getSectionTitle}
       />
 
       {/* Scrollable Content */}
       <div ref={scrollContainerRef} className={styles.scrollableContent}>
         {/* Instructions Section */}
-        <InstructionsContent ref={instructionsRef} instructions={instructions} introVideo={introVideo} />
+        <InstructionsContent ref={instructionsRef} instructions={instructions} />
 
         {/* Functions Section */}
         {functions.length > 0 && (
@@ -204,13 +159,8 @@ export default function InstructionsPanel({
           </div>
         )}
 
-        {/* Concept Library Section */}
-        <LibrarySection
-          ref={conceptLibraryRef}
-          concepts={concepts}
-          isLoading={isLoadingConcepts}
-          isChallenge={isChallenge}
-        />
+        {/* The worlds have no concept library. This marks the end of the content for the scroll tracking above. */}
+        <div ref={conceptLibraryRef} />
       </div>
     </div>
   );

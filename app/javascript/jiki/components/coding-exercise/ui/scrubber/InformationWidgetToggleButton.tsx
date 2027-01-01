@@ -1,5 +1,5 @@
-import { useTranslations } from "next-intl";
-import Tooltip from "@/components/ui/Tooltip";
+import { useTranslations } from "@/jiki/worlds/i18n";
+import Tooltip from "@/jiki/components/ui/Tooltip";
 import { useOrchestratorStore } from "../../lib/Orchestrator";
 import { useOrchestrator } from "../../lib/OrchestratorContext";
 import styles from "../../CodingExercise.module.css";

@@ -1,5 +1,5 @@
-import { Compartment, RangeSet, RangeSetBuilder, type Extension } from "@codemirror/state";
-import type { ReadonlyRange } from "@jiki/curriculum";
+import { Compartment, RangeSet, RangeSetBuilder, type Extension, type Range } from "@codemirror/state";
+import type { ReadonlyRange } from "@/jiki/worlds/jiki-curriculum";
 import type { ViewUpdate } from "@codemirror/view";
 import { Decoration, GutterMarker, ViewPlugin, gutter, gutterLineClass, type DecorationSet } from "@codemirror/view";
 import { EditorView } from "codemirror";
@@ -112,7 +112,7 @@ const lockedLineGutterMarker = new (class extends GutterMarker {
 })();
 
 const lockedLineGutterHighlighter = gutterLineClass.compute([readOnlyRangesStateField, "doc"], (state) => {
-  const marks = [];
+  const marks: Range<GutterMarker>[] = [];
   for (const range of clampRangeLinesToDoc(state.field(readOnlyRangesStateField), state.doc)) {
     for (let line = range.fromLine; line <= range.toLine; line++) {
       const linePos = state.doc.line(line).from;

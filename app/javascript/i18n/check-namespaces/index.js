@@ -30,8 +30,12 @@ const ALLOWLIST = require('./allowlist.json')
 
 const SKIP_DIRS = new Set(['node_modules'])
 // The interpreter ships its own i18next instance and its own JSON catalogs, so
-// its keys are not app namespaces.
-const SKIP_PATHS = ['app/javascript/interpreter', 'app/javascript/i18n/en']
+// its keys are not app namespaces. Jiki's editor reads Jiki's own messages.
+const SKIP_PATHS = [
+  'app/javascript/interpreter',
+  'app/javascript/i18n/en',
+  'app/javascript/jiki',
+]
 
 const PLURAL_SUFFIXES = ['_zero', '_one', '_two', '_few', '_many', '_other']
 const HOOK_NAMES = new Set(['useAppTranslation', 'useTranslation'])

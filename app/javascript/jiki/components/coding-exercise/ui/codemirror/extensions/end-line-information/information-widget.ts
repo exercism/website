@@ -1,15 +1,14 @@
 /* eslint-disable @typescript-eslint/no-unnecessary-condition */
 import type { EditorView } from "@codemirror/view";
 import { WidgetType } from "@codemirror/view";
-import setupJikiscript from "@exercism/highlightjs-jikiscript";
-import setupJavascript from "@jiki/highlightjs-javascript";
+import setupJavascript from "highlight.js/lib/languages/javascript";
 import type { Boundary } from "@floating-ui/dom";
 import { arrow, autoUpdate, computePosition, offset, shift } from "@floating-ui/dom";
 import hljs from "highlight.js/lib/core";
 import "highlight.js/styles/default.min.css";
 import { addHighlight, removeAllHighlightEffect } from "../edit-editor/highlightRange";
 import { cleanupAllInformationTooltips } from "./cleanup";
-import closeButtonStyles from "@/components/ui-kit/CloseButton/CloseButton.module.css";
+import closeButtonStyles from "@/jiki/components/ui-kit/CloseButton/CloseButton.module.css";
 import exerciseStyles from "../../../../CodingExercise.module.css";
 import tooltipStyles from "./informationTooltip.module.css";
 import { editorMessage } from "../../../../lib/i18n/editorMessages";
@@ -158,7 +157,6 @@ export class InformationWidget extends WidgetType {
   }
 
   private applyHighlighting(element: HTMLElement) {
-    hljs.registerLanguage("jikiscript", setupJikiscript);
     hljs.registerLanguage("javascript", setupJavascript);
     const codeBlocks = element.querySelectorAll("pre code");
     codeBlocks.forEach((block) => {

@@ -1,6 +1,4 @@
-import { useTranslations } from "next-intl";
-import { CopyToClipboardButton } from "@/components/ui-kit/CopyToClipboardButton";
-import { useForumUrl } from "@/lib/i18n/externalLinks";
+import { useTranslations } from "@/jiki/worlds/i18n";
 import { useOrchestratorStore } from "../../lib/Orchestrator";
 import { useOrchestrator } from "../../lib/OrchestratorContext";
 import RunButton from "../RunButton";
@@ -10,8 +8,7 @@ import unhandledStyles from "./UnhandledErrorView.module.css";
 export function UnhandledErrorView() {
   const t = useTranslations("codingExercise.unhandledError");
   const orchestrator = useOrchestrator();
-  const { unhandledErrorBase64 } = useOrchestratorStore(orchestrator);
-  const forumUrl = useForumUrl();
+  const { error } = useOrchestratorStore(orchestrator);
 
   return (
     <div className={styles.container}>
@@ -30,17 +27,8 @@ export function UnhandledErrorView() {
             strong: (chunks) => <strong className={unhandledStyles.headingStrong}>{chunks}</strong>
           })}
         </h3>
-        <p className={styles.message}>
-          {t.rich("message", {
-            strong: (chunks) => <strong className={unhandledStyles.bodyStrong}>{chunks}</strong>,
-            link: (chunks) => (
-              <a href={forumUrl} target="_blank" rel="noopener noreferrer">
-                {chunks}
-              </a>
-            )
-          })}
-        </p>
-        <CopyToClipboardButton textToCopy={unhandledErrorBase64} className={unhandledStyles.copyButton} />
+        {/* Show why the code didn't run, such as a test runner that isn't cloned yet. */}
+        <pre className={unhandledStyles.details}>{error}</pre>
         <div className={styles.runButtonRow}>
           <RunButton />
         </div>

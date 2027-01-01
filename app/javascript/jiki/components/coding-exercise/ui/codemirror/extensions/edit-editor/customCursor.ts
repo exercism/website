@@ -1,7 +1,7 @@
 import type { EditorState } from "@codemirror/state";
 import { StateEffect, StateField } from "@codemirror/state";
 import { EditorView, type Tooltip, showTooltip } from "@codemirror/view";
-import { staticAsset } from "@/lib/static-asset";
+import { staticAsset } from "@/jiki/lib/static-asset";
 
 export const showTutorTooltip = StateEffect.define<boolean>();
 interface TooltipState {

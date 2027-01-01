@@ -3,8 +3,4 @@ export type { ExerciseData } from "./DynamicHeader";
 export { default as FunctionsGrid } from "./FunctionsGrid";
 export { default as InstructionsContent } from "./InstructionsContent";
 export { default as InstructionsPanel } from "./InstructionsPanel";
-export { default as LibraryChallengesState } from "./LibraryChallengesState";
-export { default as LibraryEmptyState } from "./LibraryEmptyState";
-export { default as LibrarySection } from "./LibrarySection";
-export { default as LibraryWithConcepts } from "./LibraryWithConcepts";
 export { default as NavigationButtons } from "./NavigationButtons";

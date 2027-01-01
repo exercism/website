@@ -3,10 +3,9 @@
 // passed around, controls the state, etc.
 
 import type { EditorView } from "@codemirror/view";
-import type { Frame } from "@jiki/interpreters/shared";
-import type { Messages as InterpreterMessages } from "@jiki/interpreters";
-import type { ExerciseDefinition, Language, ReadonlyRange, Messages as CurriculumMessages } from "@jiki/curriculum";
-import { debounce } from "lodash";
+import type { Frame } from "@/jiki/worlds/jiki-interpreters";
+import type { ExerciseDefinition, Language, ReadonlyRange } from "@/jiki/worlds/jiki-curriculum";
+import type { WorldsRunner } from "@/jiki/worlds/run";
 import type { StoreApi } from "zustand/vanilla";
 import { EditorManager } from "./orchestrator/EditorManager";
 import { loadCodeMirrorContent } from "./localStorage";
@@ -14,8 +13,6 @@ import { createOrchestratorStore } from "./orchestrator/store";
 import { TaskManager } from "./orchestrator/TaskManager";
 import { TestSuiteManager } from "./orchestrator/TestSuiteManager";
 import { TimelineManager } from "./orchestrator/TimelineManager";
-import { buildLanguageFeatures, getAvailableFunctions } from "./test-runner/executeStudentCode";
-import { getInterpreter } from "./test-runner/getInterpreter";
 import type { TestExpect, TestResult } from "./test-results-types";
 import type { ExerciseContext, InformationWidgetData, OrchestratorStore, UnderlineRange } from "./types";
 
@@ -23,11 +20,7 @@ export interface OrchestratorInit {
   exercise: ExerciseDefinition;
   language: Language;
   context: ExerciseContext;
-  interpreterLocaleMessages: InterpreterMessages;
-  exerciseLocaleMessages: CurriculumMessages;
-  proseHash: string;
-  codeHash: string;
-  onGoToDashboard: () => void;
+  runner: WorldsRunner;
   // Optional because a student may genuinely have no prior submission.
   serverData?: { code: string; createdAt?: string };
   // Required: both are known before construction, so they seed the store rather
@@ -47,52 +40,18 @@ class Orchestrator {
   private editorRefCallback: ((element: HTMLDivElement | null) => void) | null = null;
   exercise: ExerciseDefinition;
   private readonly language: Language;
-  readonly proseHash: string;
-  readonly codeHash: string;
-  // The active locale's interpreter message catalog, injected into every interpreter
-  // run so diagnostics resolve in the student's locale. Supplied by useExerciseLoader
-  // for the real page (any language); tests pass an empty dict, which resolves to
-  // each interpreter's `system` default.
-  private readonly interpreterLocaleMessages: InterpreterMessages;
-  // The active locale's curriculum message dict (logicError/errorHtml/code-check
-  // strings), injected into each exercise instance before it runs. Supplied by
-  // useExerciseLoader (fetched in the blocking load); tests default to an empty
-  // dict, which resolves keys as-is.
-  private readonly exerciseLocaleMessages: CurriculumMessages;
 
-  constructor({
-    exercise,
-    language,
-    context,
-    interpreterLocaleMessages,
-    exerciseLocaleMessages,
-    proseHash,
-    codeHash,
-    onGoToDashboard,
-    serverData,
-    levelTitle,
-    isCompleted
-  }: OrchestratorInit) {
+  constructor({ exercise, language, context, runner, serverData, levelTitle, isCompleted }: OrchestratorInit) {
     this.exercise = exercise;
     this.language = language;
-    this.proseHash = proseHash;
-    this.codeHash = codeHash;
-    this.interpreterLocaleMessages = interpreterLocaleMessages;
-    this.exerciseLocaleMessages = exerciseLocaleMessages;
 
     // Create instance-specific store with exercise, language, and context
-    this.store = createOrchestratorStore({ exercise, language, context, onGoToDashboard, levelTitle, isCompleted });
+    this.store = createOrchestratorStore({ exercise, language, context, levelTitle, isCompleted });
 
     // Initialize managers
     this.timelineManager = new TimelineManager(this.store);
     this.taskManager = new TaskManager(this.store);
-    this.testSuiteManager = new TestSuiteManager(
-      this.store,
-      this.interpreterLocaleMessages,
-      this.exerciseLocaleMessages,
-      this.taskManager,
-      context
-    );
+    this.testSuiteManager = new TestSuiteManager(this.store, runner, this.taskManager);
     // EditorManager will be created lazily when setupEditor is called
 
     // Initialize exercise data — merges the server's last submission (if any)
@@ -128,8 +87,7 @@ class Orchestrator {
             this.exercise.slug,
             this.store.getState().code,
             this.getStoredOrDefaultReadonlyRanges(),
-            this.runCode.bind(this),
-            (code: string) => this.lintCodeDebounced(code)
+            this.runCode.bind(this)
           );
         }
       };
@@ -324,27 +282,6 @@ class Orchestrator {
     this.showInformationWidget();
   }
 
-  private readonly lintCodeDebounced = debounce((code: string) => {
-    void this.lintCode(code);
-  }, 500);
-
-  async lintCode(code: string) {
-    try {
-      const interpreter = await getInterpreter(this.language);
-      const languageFeatures = buildLanguageFeatures(this.exercise, this.language);
-      const availableFunctions = getAvailableFunctions(this.exercise, this.language);
-
-      const result = interpreter.compile(code, {
-        externalFunctions: availableFunctions,
-        languageFeatures,
-        localeMessages: this.interpreterLocaleMessages
-      });
-      this.store.getState().setLintErrors(result.lintErrors);
-    } catch {
-      // Silently ignore lint errors (e.g. if interpreter fails to load)
-    }
-  }
-
   async runCode() {
     // Get the current code from the editor
     const currentCode = this.getCurrentEditorValue() || this.store.getState().code || "";
@@ -426,9 +363,6 @@ class Orchestrator {
 
   // Clean up method to destroy the orchestrator and its managers
   destroy(): void {
-    // Cancel any pending debounced lint
-    this.lintCodeDebounced.cancel();
-
     // Clean up the editor manager if it exists
     if (this.editorManager) {
       this.editorManager.cleanup();

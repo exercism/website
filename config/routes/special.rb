@@ -196,6 +196,7 @@ unless Rails.env.production?
   # TODO: Remove these before launching
   namespace :temp do
     resources :tracks, only: [:create]
+    resource :worlds, only: [:show]
     resource :user_deletion, only: [:show]
     resource :user_reset, only: [:show]
 

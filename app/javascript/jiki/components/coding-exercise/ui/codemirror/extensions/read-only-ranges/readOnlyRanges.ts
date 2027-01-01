@@ -1,5 +1,5 @@
 import { StateEffect, StateField } from "@codemirror/state";
-import type { ReadonlyRange } from "@jiki/curriculum";
+import type { ReadonlyRange } from "@/jiki/worlds/jiki-curriculum";
 import readOnlyRangesExtension from "./readOnlyRangesExtension";
 import { resolveRangePositions } from "./resolveRange";
 

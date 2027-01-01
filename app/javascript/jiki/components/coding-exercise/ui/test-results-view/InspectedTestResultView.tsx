@@ -1,14 +1,6 @@
-import { useOrchestrator } from "../../lib/OrchestratorContext";
-import { IOInspectedView } from "./io/IOInspectedView";
 import { VisualInspectedView } from "./visual/VisualInspectedView";
 
+// Every worlds project is a visual exercise.
 export function InspectedTestResultView() {
-  const orchestrator = useOrchestrator();
-  const exercise = orchestrator.getExercise();
-
-  if (exercise.type === "visual") {
-    return <VisualInspectedView />;
-  }
-
-  return <IOInspectedView />;
+  return <VisualInspectedView />;
 }

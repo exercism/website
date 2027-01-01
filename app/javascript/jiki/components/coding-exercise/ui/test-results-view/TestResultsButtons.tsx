@@ -1,7 +1,7 @@
 "use client";
 
-import { assembleClassNames } from "@/lib/assemble-classnames";
-import StarIcon from "@/icons/star.svg";
+import { assembleClassNames } from "@/jiki/lib/assemble-classnames";
+import StarIcon from "@/jiki/icons/star.svg";
 import { processMessageContent } from "../messageUtils";
 import styles from "../../CodingExercise.module.css";
 import { useOrchestratorStore } from "../../lib/Orchestrator";

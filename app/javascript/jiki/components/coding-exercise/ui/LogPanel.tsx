@@ -1,11 +1,11 @@
 "use client";
 
-import { useTranslations } from "next-intl";
+import { useTranslations } from "@/jiki/worlds/i18n";
 import { useOrchestratorStore } from "../lib/Orchestrator";
 import { useOrchestrator } from "../lib/OrchestratorContext";
 import { PanelHeader } from "./PanelHeader";
 import style from "./log-panel.module.css";
-import EmptyClipboardIcon from "@/icons/empty-clipboard.svg";
+import EmptyClipboardIcon from "@/jiki/icons/empty-clipboard.svg";
 
 interface LogLineProps {
   log: { time: number; output: string };

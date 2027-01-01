@@ -1,8 +1,8 @@
 "use client";
 
-import { useTranslations } from "next-intl";
-import type { Task, TaskProgress } from "@jiki/curriculum";
-import { assembleClassNames } from "@/lib/assemble-classnames";
+import { useTranslations } from "@/jiki/worlds/i18n";
+import type { Task, TaskProgress } from "@/jiki/worlds/jiki-curriculum";
+import { assembleClassNames } from "@/jiki/lib/assemble-classnames";
 import type { Orchestrator } from "../lib/Orchestrator";
 import { useOrchestratorStore } from "../lib/orchestrator/store";
 import styles from "./TasksView.module.css";

@@ -1,8 +1,8 @@
 "use client";
 
 import { marked } from "marked";
-import { useTranslations } from "next-intl";
-import type { FunctionInfo } from "@jiki/curriculum";
+import { useTranslations } from "@/jiki/worlds/i18n";
+import type { FunctionInfo } from "@/jiki/worlds/jiki-curriculum";
 import styles from "./FunctionsView.module.css";
 
 interface FunctionsViewProps {

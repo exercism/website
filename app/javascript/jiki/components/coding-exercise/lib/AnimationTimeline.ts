@@ -1,42 +1,37 @@
-import type { Animation as CurriculumAnimation } from "@jiki/curriculum";
-import { TIME_SCALE_FACTOR, type Frame } from "@jiki/interpreters/shared";
-import {
-  createTimeline,
-  type AnimationParams,
-  type DefaultsParams,
-  type TargetsParam,
-  type Timeline,
-  type TimelinePosition
-} from "animejs";
+import type { Animation as WorldAnimation } from "@exercism/worlds";
+import { TIME_SCALE_FACTOR, type Frame } from "@/jiki/worlds/jiki-interpreters";
 
+// A world's animation, and when it starts, in milliseconds from the start of the run.
+export interface ScheduledAnimation {
+  animation: WorldAnimation;
+  offset: number;
+}
+
+// What the update and complete callbacks get, as anime.js's timeline gave them.
+interface Timeline {
+  currentTime: number;
+}
+
+// Play a world's animations on one clock that can be paused and moved to any
+// time. Each animation is a Web Animation created paused, and the timeline sets
+// the same time on all of them, so moving backwards works.
 export class AnimationTimeline {
   // Null after destroy(): callers can outlive the timeline (e.g. a document-level
   // drag listener still firing while the exercise tears down), so playback
   // methods no-op once destroyed instead of dereferencing null.
-  private animationTimeline: Timeline | null;
+  private animations: globalThis.Animation[] | null = [];
   private updateCallbacks: ((anim: Timeline) => void)[] = [];
   private completeCallbacks: ((anim: Timeline) => void)[] = [];
   public hasPlayedOrScrubbed = false;
-
-  constructor(initialOptions: DefaultsParams) {
-    this.animationTimeline = createTimeline({
-      defaults: {
-        ease: "linear",
-        ...initialOptions
-      },
-      autoplay: false,
-      onUpdate: (anim: Timeline) => {
-        this.updateCallbacks.forEach((cb) => cb(anim));
-      },
-      onComplete: (anim: Timeline) => {
-        this.completeCallbacks.forEach((cb) => cb(anim));
-      }
-    });
-  }
+  private currentTimeInMs = 0;
+  private durationInMs = 0;
+  private playing = false;
+  private frameRequest = 0;
 
   public destroy() {
-    this.animationTimeline?.pause();
-    this.animationTimeline = null;
+    this.pause();
+    this.animations?.forEach((animation) => animation.cancel());
+    this.animations = null;
   }
 
   public onUpdate(callback: (anim: Timeline) => void) {
@@ -55,86 +50,97 @@ export class AnimationTimeline {
     this.completeCallbacks = [];
   }
 
-  public populateTimeline(animations: CurriculumAnimation[], frames: Frame[] = []): this {
-    if (!this.animationTimeline) {
+  public populateTimeline(scheduled: ScheduledAnimation[], frames: Frame[] = []): this {
+    if (!this.animations) {
       return this;
     }
-    const timeline = this.animationTimeline;
-    animations.forEach((animation) => {
-      const { targets, offset, transformations, duration, easing, modifier } = animation;
 
-      // Combine duration/easing with transformations to create AnimationParams
-      const params: AnimationParams = {
-        ...transformations,
-        ...(duration !== undefined && { duration }),
-        ...(easing !== undefined && { easing }),
-        ...(modifier !== undefined && { modifier })
-      };
+    let end = 0;
+    for (const { animation, offset } of scheduled) {
+      const duration = Math.max(animation.duration, 1);
+      const handle = animation.target.animate(animation.keyframes, {
+        delay: offset,
+        duration,
+        easing: animation.easing ?? "ease-in-out",
+        fill: "forwards"
+      });
+      handle.pause();
+      this.animations.push(handle);
+      end = Math.max(end, offset + duration);
+    }
 
-      timeline.add(targets as TargetsParam, params, offset as TimelinePosition);
-    });
-
-    /*
-     Ensure the last frame is included in the timeline duration, even if it's not an animation.
-     anime timeline only cares about animations when calculating duration
-     and if the last frame is not an animation, it will not be included in the duration.
-
-     For example:
-     - the total animation duration is 60ms
-     - a new frame is added after the animation, incrementing time by 1ms (see Executor.addFrame - executor.ts#L868).
-     - the last frame is now at time 61ms, but the timeline duration remains 60ms because the last frame is not animated.
-     - this discrepancy prevents seeking to the last frame (time 61ms) as the timeline caps at 60ms.
-
-     On the other hand ensure the full duration of the last animation is present. hence the max function.
-    */
-
-    const animationDurationAfterAnimations = timeline.duration;
-    const lastFrame = frames[frames.length - 1];
-
-    // ESLint doesn't realize lastFrame can be undefined when frames array is empty
-    // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
-    const lastFrameTime = lastFrame ? lastFrame.timeInMs : 0;
-    timeline.duration = Math.max(animationDurationAfterAnimations, lastFrameTime);
+    // Include the last frame, so the scrubber can reach it when it comes after the last animation.
+    const lastFrameTime = frames.at(-1)?.timeInMs ?? 0;
+    this.durationInMs = Math.max(end, lastFrameTime);
+    this.moveTo(0, true);
     return this;
   }
 
   public get duration() {
     // Translate this back to microseconds
-    return (this.animationTimeline?.duration ?? 0) * TIME_SCALE_FACTOR;
+    return this.durationInMs * TIME_SCALE_FACTOR;
   }
 
-  // public seekEndOfTimeline() {
-  //   this.animationTimeline.seek(this.animationTimeline.duration);
-  // }
-
   public seek(time: number, muteCallbacks = false) {
-    // Convert microseconds to milliseconds for AnimeJS. Pass the fractional
-    // value through — anime.js accepts non-integer ms. Rounding here would
-    // collapse sub-millisecond frame times to 0 and skip past animations
-    // whose offsets fall inside that range (e.g. exercises like digital-clock
-    // that operate at microsecond granularity).
-    this.animationTimeline?.seek(time / TIME_SCALE_FACTOR, muteCallbacks);
+    this.moveTo(time / TIME_SCALE_FACTOR, muteCallbacks);
   }
 
   public play(cb?: () => void) {
     if (cb) {
       cb();
     }
-    this.animationTimeline?.play();
+    if (!this.animations || this.playing) {
+      return;
+    }
+    this.playing = true;
+    let last = performance.now();
+    const step = (now: number) => {
+      if (!this.playing) {
+        return;
+      }
+      this.moveTo(this.currentTimeInMs + (now - last), false);
+      last = now;
+      if (this.playing) {
+        this.frameRequest = requestAnimationFrame(step);
+      }
+    };
+    this.frameRequest = requestAnimationFrame(step);
   }
 
   public pause(cb?: () => void) {
-    this.animationTimeline?.pause();
+    this.playing = false;
+    cancelAnimationFrame(this.frameRequest);
     if (cb) {
       cb();
     }
   }
 
   public get paused(): boolean {
-    return this.animationTimeline?.paused ?? true;
+    return !this.playing;
   }
 
   public get completed(): boolean {
-    return this.animationTimeline?.completed ?? false;
+    return this.durationInMs > 0 && this.currentTimeInMs >= this.durationInMs;
+  }
+
+  private moveTo(timeInMs: number, muteCallbacks: boolean) {
+    if (!this.animations) {
+      return;
+    }
+    this.currentTimeInMs = Math.min(Math.max(timeInMs, 0), this.durationInMs);
+    for (const animation of this.animations) {
+      animation.currentTime = this.currentTimeInMs;
+    }
+    if (this.completed) {
+      this.playing = false;
+    }
+    if (muteCallbacks) {
+      return;
+    }
+    const timeline = { currentTime: this.currentTimeInMs };
+    this.updateCallbacks.forEach((cb) => cb(timeline));
+    if (this.completed) {
+      this.completeCallbacks.forEach((cb) => cb(timeline));
+    }
   }
 }

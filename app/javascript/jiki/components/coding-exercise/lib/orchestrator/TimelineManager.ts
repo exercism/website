@@ -1,4 +1,4 @@
-import type { Frame } from "@jiki/interpreters/shared";
+import type { Frame } from "@/jiki/worlds/jiki-interpreters";
 import type { StoreApi } from "zustand/vanilla";
 import type { OrchestratorState } from "../types";
 

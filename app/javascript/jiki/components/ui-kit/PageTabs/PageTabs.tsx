@@ -5,7 +5,7 @@
  * Uses CSS classes from global styles for consistent styling.
  */
 
-import { assembleClassNames } from "@/lib/assemble-classnames";
+import { assembleClassNames } from "@/jiki/lib/assemble-classnames";
 import type { PageTabsProps } from "./types";
 
 export function PageTabs({ tabs, activeTabId, onTabChange, className = "", ...props }: PageTabsProps) {

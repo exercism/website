@@ -1,4 +1,4 @@
-import { useTranslations } from "next-intl";
+import { useTranslations } from "@/jiki/worlds/i18n";
 import RunButton from "../RunButton";
 import styles from "./SyntaxErrorView.module.css";
 

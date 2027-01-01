@@ -1,4 +1,4 @@
-import { assembleClassNames } from "@/lib/assemble-classnames";
+import { assembleClassNames } from "@/jiki/lib/assemble-classnames";
 import React, { useEffect, useRef } from "react";
 import styles from "./CodingExercise.module.css";
 

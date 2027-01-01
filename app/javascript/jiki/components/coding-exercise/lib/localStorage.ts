@@ -3,7 +3,7 @@
  * Handles exercise-specific storage with error handling and fallbacks
  */
 
-import type { ReadonlyRange } from "@jiki/curriculum";
+import type { ReadonlyRange } from "@/jiki/worlds/jiki-curriculum";
 
 export interface CodeMirrorLocalStorageData {
   code: string;

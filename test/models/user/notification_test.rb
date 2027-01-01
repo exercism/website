@@ -33,7 +33,7 @@ class NotificationTest < ActiveSupport::TestCase
     end
   end
 
-  test "text is sanitized" do
+  test "text is escaped" do
     notification = User::Notification.new
     notification.define_singleton_method(:i18n_params) do
       { user: "<foo>d</foo>angerous" }
@@ -41,7 +41,7 @@ class NotificationTest < ActiveSupport::TestCase
 
     I18n.expects(:t).with(
       "notifications.notification.",
-      user: "dangerous"
+      user: "&lt;foo&gt;d&lt;/foo&gt;angerous"
     ).returns("")
 
     notification.text

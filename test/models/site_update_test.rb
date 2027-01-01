@@ -1,7 +1,7 @@
 require 'test_helper'
 
 class SiteUpdateTest < ActiveSupport::TestCase
-  test "text is sanitized" do
+  test "text is escaped" do
     update = SiteUpdates::NewExerciseUpdate.new
     update.define_singleton_method(:i18n_params) do
       { user: "<foo>d</foo>angerous" }
@@ -9,7 +9,7 @@ class SiteUpdateTest < ActiveSupport::TestCase
 
     I18n.expects(:t).with(
       "site_updates.new_exercise.",
-      user: "dangerous"
+      user: "&lt;foo&gt;d&lt;/foo&gt;angerous"
     ).returns("")
 
     update.text

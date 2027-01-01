@@ -1,7 +1,7 @@
 require 'test_helper'
 
 class User::ReputationTokenTest < ActiveSupport::TestCase
-  test "text is sanitized" do
+  test "text is escaped" do
     token = User::ReputationToken.new
     token.define_singleton_method(:i18n_params) do
       { user: "<foo>d</foo>angerous" }
@@ -9,7 +9,7 @@ class User::ReputationTokenTest < ActiveSupport::TestCase
 
     I18n.expects(:t).with(
       "user_reputation_tokens.reputation.",
-      user: "dangerous"
+      user: "&lt;foo&gt;d&lt;/foo&gt;angerous"
     ).returns("")
 
     token.text

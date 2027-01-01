@@ -333,6 +333,7 @@ import utilsForumApiTs from './utils-forum-api.ts'
 import utilsForumCodeBlocksTs from './utils-forum-code-blocks.ts'
 import utilsForumErrorsTs from './utils-forum-errors.ts'
 import utilsForumMathTs from './utils-forum-math.ts'
+import utilsForumMentionsTs from './utils-forum-mentions.ts'
 import utilsForumMermaidDiagramsTs from './utils-forum-mermaid-diagrams.ts'
 import utilsForumPostQuotesTs from './utils-forum-post-quotes.ts'
 import utilsForumSpoilersTs from './utils-forum-spoilers.ts'
@@ -855,6 +856,7 @@ export default {
   'utils/forum/code-blocks.ts': utilsForumCodeBlocksTs,
   'utils/forum/errors.ts': utilsForumErrorsTs,
   'utils/forum/math.ts': utilsForumMathTs,
+  'utils/forum/mentions.ts': utilsForumMentionsTs,
   'utils/forum/mermaid-diagrams.ts': utilsForumMermaidDiagramsTs,
   'utils/forum/post-quotes.ts': utilsForumPostQuotesTs,
   'utils/forum/spoilers.ts': utilsForumSpoilersTs,

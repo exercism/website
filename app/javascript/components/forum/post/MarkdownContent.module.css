@@ -795,3 +795,11 @@
         }
     }
 }
+
+/* The tooltip on an @mention with no link is a sentence, so it wraps into
+   balanced lines. */
+.mentionTip.mentionTip {
+    max-width: 300px;
+    text-wrap: balance;
+    text-align: center;
+}

@@ -117,4 +117,25 @@ class Submission::Representation::InitTest < ActiveSupport::TestCase
     Submission::Representation::Init.(submission)
     assert_equal 'queued', submission.representation_status
   end
+
+  test "a rerun doesn't change the submission's status" do
+    submission = create :submission, representation_status: :generated
+
+    ToolingJob::Create.expects(:call).with(
+      submission, :representer, git_sha: "foobar", run_in_background: true, context: { reason: :rerun }
+    )
+
+    Submission::Representation::Init.(submission, type: :rerun, git_sha: "foobar", run_in_background: true)
+    assert submission.reload.representation_generated?
+  end
+
+  test "a rerun on a track without its own representer runs straight away" do
+    submission = create :submission
+    submission.track.stubs(has_representer?: false)
+
+    Submission::Representation::GenerateBasic.expects(:call).with(submission, git_sha: "foobar", reason: :rerun)
+
+    Submission::Representation::Init.(submission, type: :rerun, git_sha: "foobar")
+    assert submission.reload.representation_not_queued?
+  end
 end

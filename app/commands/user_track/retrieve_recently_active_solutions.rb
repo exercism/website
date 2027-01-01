@@ -25,7 +25,7 @@ class UserTrack::RetrieveRecentlyActiveSolutions
         latest_iteration: [
           :exercise, :track,
           { submission: %i[
-            analysis solution submission_representation
+            analysis solution exercise_representation
           ] }
         ]
       ).sort_by { |s| solution_ids.index(s.id) }

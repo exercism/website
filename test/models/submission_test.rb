@@ -1,6 +1,55 @@
 require 'test_helper'
 
 class SubmissionTest < ActiveSupport::TestCase
+  test "exercise_representation is the same preloaded or not" do
+    exercise = create :practice_exercise
+    keys = [["a", 1, 1], ["b", 1, 1], ["a", 1, 2], ["a", 2, 1], ["c", 1, 2], ["c", 2, 1]]
+    representations = keys.index_with do |ast, representer_version, exercise_version|
+      create(:exercise_representation, exercise:, ast:, representer_version:, exercise_version:)
+    end
+    link = ->(ast, exercise_version = 1) { [ast, 200, exercise_version] }
+    failed = [nil, 500, 1]
+
+    {
+      [link.("b")] => ["b", 1, 1],
+      [link.("b"), link.("a")] => ["a", 1, 2],
+      [link.("a"), link.("b")] => ["b", 1, 1],
+      [link.("b"), failed] => ["b", 1, 1],
+      [link.("b"), failed, failed] => ["b", 1, 1],
+      [link.("a"), link.("b"), failed] => ["b", 1, 1],
+      [link.("b"), link.("without an exercise representation")] => ["b", 1, 1],
+      [link.("b"), link.("c", 2)] => ["b", 1, 1],
+      [link.("c", 2), link.("c")] => ["c", 1, 2],
+      [failed] => nil,
+      [] => nil
+    }.each do |links, expected|
+      submission = create(:submission, solution: create(:practice_solution, exercise:))
+      links.each do |ast, ops_status, exercise_representer_version|
+        create(:submission_representation, submission:, ast:, ops_status:, exercise_representer_version:)
+      end
+
+      results = [
+        Submission.find(submission.id),
+        Submission.includes(:exercise_representation).find(submission.id),
+        Submission.where(id: submission.id).preload(:exercise_representation, :submission_representation).first
+      ].map(&:exercise_representation)
+
+      assert_equal [representations[expected]], results.uniq, links.inspect
+    end
+  end
+
+  test "exercise_representation takes one query, and none when preloaded" do
+    submission = create :submission
+    create(:exercise_representation, exercise: submission.exercise, ast: "a")
+    create(:submission_representation, submission:, ast: "a")
+
+    submission = Submission.find(submission.id)
+    assert_queries_count(1) { 2.times { submission.exercise_representation } }
+
+    submission = Submission.includes(:exercise_representation).find(submission.id)
+    assert_no_queries { submission.exercise_representation }
+  end
+
   test "statuses start at pending" do
     submission = create :submission
     assert submission.tests_not_queued?

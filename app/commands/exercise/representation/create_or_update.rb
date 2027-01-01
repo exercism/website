@@ -7,28 +7,14 @@ class Exercise::Representation::CreateOrUpdate
     # First cache the old representation
     @old_representation = Exercise::Representation.where(source_submission: submission).last
 
-    @representation = Exercise::Representation.find_create_or_find_by!(
-      exercise:, ast_digest:, representer_version:, exercise_version:
-    ) do |rep|
-      rep.source_submission = submission
-      rep.ast = ast
-      rep.mapping = mapping
-      rep.last_submitted_at = last_submitted_at
-
-      # The column defaults to 1. UpdateNumSubmissions treats a positive
-      # count as proof that a submission has passed, so a new representation
-      # has to start at 0 until it has one.
-      rep.num_submissions = 0
-    end
-
-    # Do this straight away before anything else
-    representation_is_new = representation.id_previously_changed?
+    create_representation!
 
     Exercise::Representation::Recache.(representation, last_submitted_at:)
 
-    # Now copy the old feedback and trigger runs if we've created a new representation that's different from the old one
-    if representation_is_new && old_representation && representation != old_representation
-      update_feedback!
+    # Now save the old feedback as a draft if needed, and trigger runs if we've
+    # created a new representation that's different from the old one
+    if representation_is_new? && old_representation && representation != old_representation
+      update_draft_feedback!
       trigger_reruns!
     end
 
@@ -38,29 +24,35 @@ class Exercise::Representation::CreateOrUpdate
   private
   attr_reader :representation, :old_representation
 
-  delegate :exercise, to: :submission
+  def representation_is_new? = @representation_is_new
 
-  def update_feedback!
+  # Students with an older representation of the same code see the new one as
+  # soon as it exists, so its feedback has to arrive at the same moment.
+  def create_representation!
+    ActiveRecord::Base.transaction do
+      @representation = Exercise::Representation::FindOrCreate.(
+        submission, ast, ast_digest, mapping, representer_version, exercise_version, last_submitted_at
+      )
+
+      # Do this straight away, as saving the representation again resets it
+      @representation_is_new = representation.id_previously_changed?
+
+      Exercise::Representation::CarryOverFeedback.(representation, submission) if representation_is_new?
+    end
+  end
+
+  def update_draft_feedback!
     return unless old_representation&.has_feedback?
 
     # Don't overriden new feedback if it's been given (I don't think
     # this can ever occur but it's just a guard in case of some weirdness)
-    return if representation.has_feedback?
+    return if representation.has_feedback? || representation.has_draft_feedback?
 
-    # Feedback is given on a solution, not on a representation, so a new
-    # representer version keeps the live feedback. A new exercise version
-    # means the exercise itself changed, so we can't guarantee the feedback
-    # is still appropriate and only save it as a draft.
-    return add_draft_feedback! if representation.exercise_version != old_representation.exercise_version
+    # CarryOverFeedback handles feedback on the same exercise version.
+    # A new exercise version means the exercise itself changed, so we can't
+    # guarantee the feedback is still appropriate and only save it as a draft.
+    return if representation.exercise_version == old_representation.exercise_version
 
-    representation.update!(
-      feedback_author: old_representation.feedback_author,
-      feedback_markdown: old_representation.feedback_markdown,
-      feedback_type: old_representation.feedback_type
-    )
-  end
-
-  def add_draft_feedback!
     representation.update!(
       draft_feedback_markdown: old_representation.feedback_markdown,
       draft_feedback_type: old_representation.feedback_type

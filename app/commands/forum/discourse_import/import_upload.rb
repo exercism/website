@@ -7,7 +7,6 @@ class Forum::DiscourseImport::ImportUpload
     raise left_out(".#{extension.presence || '(none)'} files") unless content_type
     raise left_out("missing files") if path.nil? || !File.file?(path)
 
-    # Wrap the file as a browser upload, because UploadedImage::Create takes one.
     tempfile = Tempfile.new(["discourse-upload", ".#{extension}"], binmode: true)
     IO.copy_stream(path, tempfile)
     tempfile.rewind

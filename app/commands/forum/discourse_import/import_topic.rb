@@ -79,8 +79,8 @@ class Forum::DiscourseImport::ImportTopic
     post
   end
 
-  # Store the text each edit replaced, which is the "before" side of Discourse's next revision.
-  # A hidden revision's text is also the next revision's "before", so leave out both of them.
+  # Store the text from before each edit, which Discourse keeps as the "before" side of the edit's revision.
+  # Skip a hidden revision and the one after it, because the next revision's "before" is the hidden revision's text.
   def revision_rows(source)
     post_revisions = revisions.fetch(source[:id], [])
     hidden = post_revisions.select { |revision| revision[:hidden] }.pluck(:number)

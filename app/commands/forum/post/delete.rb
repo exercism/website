@@ -33,7 +33,8 @@ class Forum::Post::Delete
     !opening_post? && Forum::Post.where(thread_id: thread.id, number: 1).not_deleted.none? && !thread.replied_to_by_others?
   end
 
-  # Pass visibility: true for a cleared opening post, because its thread stays only when someone else has a reply everyone sees.
+  # List the thread without checking when its opening post is cleared,
+  # because the thread is kept only when someone else has a reply that everyone sees.
   def update_visibility!
     return Forum::Thread::UpdateVisibility.(thread, visibility: true) if opening_post?
 

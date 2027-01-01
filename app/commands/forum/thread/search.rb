@@ -103,7 +103,6 @@ class Forum::Thread::Search
     threads
   end
 
-  # Leave in:likes and in:posted to the post conditions, because they are about posts.
   def filter_by_personal_list(threads)
     personal = search.personal
     threads = threads.where(user_id: user.id) if personal.include?(:started)

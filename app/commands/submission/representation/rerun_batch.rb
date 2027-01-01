@@ -2,37 +2,21 @@
 # next 50. Once there are none left, FinishRerun takes over.
 class Submission::Representation::RerunBatch
   include Mandate
+  include Submission::Representation::SkipsBrokenItems
 
   queue_as :background
 
   initialize_with :exercise, before_id: nil
 
-  # These errors aren't about one submission, so the whole batch fails, and the
-  # job system tries it again. Any other error only skips the submission.
-  SYSTEM_ERRORS = [
-    ActiveRecord::ConnectionNotEstablished, ActiveRecord::QueryAborted,
-    ActiveRecord::TransactionRollbackError, ActiveRecord::LockWaitTimeout,
-    RedisClient::ConnectionError, Submission::Representation::Generate::RosettaTemporarilyUnavailable
-  ].freeze
-
   def call
-    submissions.each { |submission| rerun!(submission) }
-    queue_next_step!
-  rescue StandardError => e
-    Sentry.capture_exception(e)
+    submissions.each do |submission|
+      skipping_if_broken(submission) { Submission::Representation::Generate.(submission, submission.git_sha, reason: :rerun) }
+    end
 
-    raise
+    queue_next_step!
   end
 
   private
-  def rerun!(submission)
-    Submission::Representation::Generate.(submission, submission.git_sha, reason: :rerun)
-  rescue *SYSTEM_ERRORS
-    raise
-  rescue StandardError => e
-    Sentry.capture_exception(e, extra: { submission_id: submission.id })
-  end
-
   def queue_next_step!
     return Submission::Representation::FinishRerun.defer(exercise) if submissions.empty?
 

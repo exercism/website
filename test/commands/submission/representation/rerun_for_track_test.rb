@@ -231,7 +231,7 @@ class Submission::Representation::RerunForTrackTest < ActiveSupport::TestCase
     submissions = Array.new(3) { create_submission("old", new_ast: "new") }
     stub_request(:post, Exercism.config.rosetta_url).to_raise(Errno::ECONNREFUSED).then.
       to_return { |request| fake_rosetta(JSON.parse(request.body)) }
-    Sentry.expects(:capture_exception).with(instance_of(Submission::Representation::Generate::RosettaTemporarilyUnavailable)).once
+    Sentry.expects(:capture_exception).never
     clear_enqueued_jobs
 
     assert_raises(Submission::Representation::Generate::RosettaTemporarilyUnavailable) do
@@ -273,6 +273,30 @@ class Submission::Representation::RerunForTrackTest < ActiveSupport::TestCase
     assert_equal 1, representation("other").num_published_solutions
     assert_equal staying.solution, representation("other").prestigious_solution
     assert_equal 0, old.reload.num_published_solutions
+  end
+
+  test "fills the new groups before it empties the old ones" do
+    olds = Array.new(3) { |idx| create_old_representation("old-#{idx}") }
+    olds.each_with_index { |old, idx| create_submission(old.ast, new_ast: "new-#{idx}", published_as: old) }
+    olds.each { |old| Exercise::Representation::Recache.(old) }
+    clear_enqueued_jobs
+    Submission::Representation::RerunForTrack.(@track)
+    moving = ->(job) { command_name(job).match?(/RerunBatch|FinishRerun/) }
+    perform_enqueued_jobs(only: moving) while enqueued_jobs.any?(&moving)
+    clear_enqueued_jobs
+
+    # One representation for each job
+    with_recache_batch_size(1) do
+      before_id = nil
+      6.times do
+        Submission::Representation::RecacheAfterRerun.(@exercise, before_id:)
+        before_id = enqueued_jobs.last[:args].last["before_id"]
+        clear_enqueued_jobs
+
+        assert_operator Exercise::Representation.where(exercise: @exercise).sum(:num_published_solutions), :>=, 3
+      end
+    end
+    assert_equal 3, Exercise::Representation.where(exercise: @exercise).sum(:num_published_solutions)
   end
 
   test "moves published solutions in batches" do
@@ -456,6 +480,17 @@ class Submission::Representation::RerunForTrackTest < ActiveSupport::TestCase
     [Exercise::Representation, Submission::Representation, Submission, Solution, Iteration].map do |model|
       model.order(:id).map(&:attributes)
     end
+  end
+
+  def with_recache_batch_size(size)
+    klass = Submission::Representation::RecacheAfterRerun
+    original = klass.const_get(:BATCH_SIZE)
+    klass.send(:remove_const, :BATCH_SIZE)
+    klass.const_set(:BATCH_SIZE, size)
+    yield
+  ensure
+    klass.send(:remove_const, :BATCH_SIZE)
+    klass.const_set(:BATCH_SIZE, original)
   end
 
   # Copies a published solution, with its submission, iteration and links, as

@@ -3,41 +3,33 @@
 # none left, RecacheAfterRerun takes over.
 class Submission::Representation::FinishRerun
   include Mandate
+  include Submission::Representation::SkipsBrokenItems
 
   queue_as :background
 
   initialize_with :exercise, after_id: 0
 
   def call
-    Solution.where(id: solution_ids).order(:id).each { |solution| move!(solution) }
-    queue_next_step!
-  rescue StandardError => e
-    Sentry.capture_exception(e)
+    Solution.where(id: solution_ids).order(:id).each do |solution|
+      skipping_if_broken(solution) { Solution::UpdatePublishedExerciseRepresentation.(solution, rerun: true) }
+    end
 
-    raise
+    queue_next_step!
   end
 
   private
-  def move!(solution)
-    Solution::UpdatePublishedExerciseRepresentation.(solution, rerun: true)
-  rescue *Submission::Representation::RerunBatch::SYSTEM_ERRORS
-    raise
-  rescue StandardError => e
-    Sentry.capture_exception(e, extra: { solution_id: solution.id })
-  end
-
   def queue_next_step!
     return Submission::Representation::RecacheAfterRerun.defer(exercise) if solution_ids.empty?
 
     self.class.defer(exercise, after_id: solution_ids.last)
   end
 
-  # This reads the index on the exercise and status, so it doesn't read other
-  # exercises' solutions.
+  # This reads all of the exercise's ids through its index, because a query
+  # that starts from the last id would read other exercises' solutions.
   memoize
   def solution_ids
-    Solution.where(exercise_id: exercise.id, status: :published).where("id > ?", after_id).
-      order(:id).limit(BATCH_SIZE).pluck(:id)
+    Solution.where(exercise_id: exercise.id, status: :published).pluck(:id).
+      select { |id| id > after_id }.sort.first(BATCH_SIZE)
   end
 
   BATCH_SIZE = 500

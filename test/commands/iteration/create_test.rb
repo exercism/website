@@ -235,6 +235,9 @@ class Iteration::CreateTest < ActiveSupport::TestCase
   end
 
   test "awards die unendliche geschichte badge when submitting 10th iteration" do
+    # Avoid the days on which the New Year's resolution badge is awarded
+    travel_to Time.utc(2024, 6, 15)
+
     user = create :user
     solution = create(:concept_solution, user:)
 

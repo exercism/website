@@ -782,9 +782,9 @@ class Forum::ThreadsControllerTest < ActionDispatch::IntegrationTest
   test "a choice on the list reloads every prop that differs between lists" do
     source = Rails.root.join("app", "javascript", "utils", "forum", "partial-reloads.ts").read
     reloaded = source[/THREAD_LIST_PROPS = \[(.*?)\]/m, 1].scan(/'(\w+)'/).flatten
-    # These are the same on every list, so a choice keeps them. Inertia adds
-    # errors to every response.
-    shared = %w[viewer categories errors]
+    # Leave out the props that stay the same on every list, because a choice keeps them.
+    # Inertia adds errors to every response, and i18n goes out on full page loads.
+    shared = %w[viewer categories errors i18n]
 
     get forum_root_path
 

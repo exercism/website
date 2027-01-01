@@ -8,13 +8,6 @@ class Forum::BaseController < ApplicationController
   skip_before_action :ensure_onboarded!
   before_action :ensure_forum_available!
 
-  # The forum's React components translate their text with useAppTranslation,
-  # which can only render English on the server until
-  # https://github.com/exercism/website/issues/13260 is fixed. A page in
-  # another locale renders in the browser, so the server never sends English
-  # text that the browser would then replace.
-  inertia_config(ssr_enabled: -> { ENV["DISABLE_INERTIA_SSR"] != "true" && I18n.locale == I18n.default_locale })
-
   private
   def ensure_forum_available!
     render_404 unless ::Forum.available_to?(current_user)

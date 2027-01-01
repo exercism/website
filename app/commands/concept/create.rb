@@ -9,12 +9,7 @@ class Concept::Create
       track:,
       **attributes
     ).tap do |concept|
-      SiteUpdates::NewConceptUpdate.create!(
-        track:,
-        params: {
-          concept:
-        }
-      )
+      SiteUpdates::ProcessNewConceptUpdate.(concept)
     end
   rescue ActiveRecord::RecordNotUnique
     Concept.find_by!(uuid:, track:)

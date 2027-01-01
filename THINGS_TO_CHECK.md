@@ -643,3 +643,11 @@ The forum's PRs are merged into this branch. Each one adds what needs checking b
 - With a screen reader, a diagram should read as an image named by its type, or by its `accTitle` if it has one.
 - Check that the page doesn't jump badly when a code block becomes a diagram, on a phone and on a desktop.
 - On a phone, a wide diagram should scroll sideways in its box, with text that is big enough to read.
+
+## Sorting tables
+
+- Reply to any thread with a table of a dozen rows that has a checkbox column, such as `| Drafted? | Exercise |` with rows like `| [] | change |` and `| [x] | acronym |`. Each heading in the post shows faint up-and-down arrows (`components/forum/post/MarkdownContent.tsx`, `utils/forum/sortable-tables.ts`). Hovering a heading turns it and its arrows purple.
+- Click Exercise: the rows sort A to Z and the heading keeps its up-and-down arrows, with the up arrow dark and the down arrow faint. Click it again: Z to A, with the down arrow dark and the up arrow faint. Then click Drafted?: the `[]` rows come first, still in alphabetical order, and the Exercise heading's arrows go back to both faint.
+- Press Tab to reach a heading: it gets a purple focus ring, and Enter sorts by it.
+- Check the headings at phone width, and in the light, sepia, dark and accessibility dark themes.
+- Check that a table in the composer's preview (`composer/MarkdownPreview.tsx`) and in a private message (`components/conversations/MessageItem.tsx`) sorts in the same way.

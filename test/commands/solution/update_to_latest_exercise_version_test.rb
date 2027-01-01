@@ -69,6 +69,21 @@ class Solution::UpdateToLatestExerciseVersionTest < ActiveSupport::TestCase
     Solution::UpdateToLatestExerciseVersion.(solution)
   end
 
+  test "leaves the representation alone if the track uses Rosetta" do
+    track = create :track, has_representer: true, has_analyzer: true
+    Track.any_instance.stubs(rosetta_representations?: true)
+    solution = create(:concept_solution, exercise: create(:concept_exercise, track:))
+    submission = create(:iteration, solution:).submission
+    submission.update!(representation_status: :not_queued, analysis_status: :not_queued)
+
+    Submission::Representation::Init.expects(:call).never
+    Submission::Representation::Rerun.expects(:defer).never
+
+    Solution::UpdateToLatestExerciseVersion.(solution)
+
+    assert submission.reload.representation_not_queued?
+  end
+
   test "updates solution's published exercise representation" do
     solution = create :concept_solution
 

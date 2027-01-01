@@ -10,6 +10,15 @@ class Webhooks::ProcessOrganizationMemberUpdateTest < ActiveSupport::TestCase
     refute member.alumnus
   end
 
+  test "awards reputation for past reviews if member is new" do
+    user = create :user, github_username: 'user22'
+    Github::Organization.any_instance.stubs(:name).returns('exercism')
+
+    User::ReputationToken::AwardForPullRequestsForUser.expects(:defer).with(user)
+
+    Webhooks::ProcessOrganizationMemberUpdate.('member_added', 'user22', 'exercism')
+  end
+
   test "sets alumnus to false for member if member already exists and action is 'member_added' and organization is exercism" do
     Github::Organization.any_instance.stubs(:name).returns('exercism')
 

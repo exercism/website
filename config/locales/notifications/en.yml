@@ -23,7 +23,7 @@ en:
     automated_feedback_added:
       1: >
         New feedback has been added to iteration (#%{iteration_idx}) of your solution to <strong>%{exercise_title}</strong> in <strong>%{track_title}</strong>.
-        We %{emphasis}recommend taking a look.
+        We recommend taking a look.
 
     onboarding_community:
       1: >

@@ -184,6 +184,33 @@ class InertiaAboutSsrTest < ActionDispatch::IntegrationTest
     assert_select "head meta[name=description]", count: 1
   end
 
+  test "every page names its locale and catalog version, which the SSR server reads from its own file" do
+    stub_ssr
+
+    with_published_translations(hu: { frontend: { "test/ns": { hello: "Szia" } } }) do
+      hash = TranslationRepo.frontend_catalog_hash(:hu)
+
+      get "/hu/about"
+
+      assert_requested(:post, SSR_URL) do |request|
+        JSON.parse(request.body).dig("props", "i18n") == { "locale" => "hu", "catalogHash" => hash }
+      end
+      assert_select "meta[name='exercism-i18n-catalog'][content='/i18n/hu/frontend-#{hash}.json']"
+      assert_equal File.binread(TranslationRepo.frontend_catalog_path(:hu)),
+        File.binread(TranslationRepo.ssr_frontend_catalog_path(:hu, hash))
+
+      get about_path
+
+      assert_requested(:post, SSR_URL) do |request|
+        JSON.parse(request.body).dig("props", "i18n") == { "locale" => "en", "catalogHash" => nil }
+      end
+
+      get "/hu/about", headers: { "X-Inertia" => "true", "X-Inertia-Version" => InertiaRails.configuration.version }
+
+      refute response.parsed_body["props"].key?("i18n")
+    end
+  end
+
   private
   def stub_ssr(head: [])
     stub_request(:post, SSR_URL).to_return(

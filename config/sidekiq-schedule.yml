@@ -41,6 +41,17 @@ mark_outdated_reputation_year_periods:
   queue: reputation
   args: ["year"]
 
+# 1am every day
+fetch_and_sync_all_pull_requests_reputation:
+  cron: "0 1 * * *"
+  class: "FetchAndSyncAllPullRequestsReputationJob"
+  queue: dribble
+
+sync_organization_members:
+  cron: "0 1 * * *"
+  class: "SyncOrganizationMembersJob"
+  queue: dribble
+
 # 3:15am every day
 delete_abandoned_uploaded_images:
   cron: "15 3 * * *"
@@ -74,11 +85,6 @@ update_automator_roles:
   queue: dribble
 
 # 1am Monday
-fetch_and_sync_all_pull_requests_reputation:
-  cron: "0 1 * * 1"
-  class: "FetchAndSyncAllPullRequestsReputationJob"
-  queue: dribble
-
 analyze_tables:
   cron: "0 1 * * 1"
   class: "AnalyzeTablesJob"

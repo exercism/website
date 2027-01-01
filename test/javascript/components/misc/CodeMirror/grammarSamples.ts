@@ -1188,6 +1188,21 @@ let greet = name => {
 `,
   },
   {
+    slug: 'rexx',
+    language: 'rexx',
+    keyword: ['sel', 'select'],
+    afterWord: ['do whi', 'while'],
+    declared: ['gree', 'greeting'],
+    code: `/* Greets someone */
+Greet : procedure
+  parse arg name
+  greeting = 'Hello,' name
+  ‸
+  if LENGTH(name) > 10 then ; return greeting
+return 'Hi'
+`,
+  },
+  {
     slug: 'roc',
     language: 'roc',
     keyword: ['whi', 'while'],

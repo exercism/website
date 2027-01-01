@@ -7,6 +7,7 @@ import {
   openShortcutsList,
   useForumShortcuts,
 } from '@/hooks/forum/use-forum-shortcuts'
+import { useReplyDock } from '@/hooks/forum/use-reply-dock'
 import { fetchReading } from '@/utils/forum/api'
 import { onEditorFocusRequest } from '@/utils/forum/editor-focus'
 
@@ -91,7 +92,7 @@ function Editor() {
   return <div ref={ref} data-markdown-editor />
 }
 
-const KEY_CODES: Record<string, number> = { '?': 191, '/': 191 }
+const KEY_CODES: Record<string, number> = { '?': 191, '/': 191, '.': 190 }
 
 function type(
   key: string,
@@ -363,6 +364,20 @@ describe('useForumShortcuts', () => {
     )
   })
 
+  it('shows the new and updated threads', () => {
+    const { rerender } = render(<Page />)
+    type('.')
+
+    rerender(
+      <Page>
+        <button data-shortcut="show-new" onClick={() => pressed('show')} />
+      </Page>
+    )
+    type('.')
+    expect(pressed).toHaveBeenCalledTimes(1)
+    expect(pressed).toHaveBeenCalledWith('show')
+  })
+
   it('goes back to the reply in the dock', () => {
     render(
       <Page>
@@ -376,6 +391,15 @@ describe('useForumShortcuts', () => {
     type('j')
     type('C')
     expect(pressed).toHaveBeenCalledWith('focus editor')
+  })
+
+  it('brings the dock back if it is minimised', () => {
+    useReplyDock.setState({ isMinimised: true })
+    render(<Page />)
+
+    type('C')
+
+    expect(useReplyDock.getState().isMinimised).toBe(false)
   })
 
   it('ignores keys in a field and in the composer', () => {

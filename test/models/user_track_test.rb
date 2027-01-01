@@ -1010,6 +1010,40 @@ class UserTrackTest < ActiveSupport::TestCase
     assert_equal_arrays [enums, strings], user_track.unlocked_concepts_for_exercise(basics_exercise)
   end
 
+  test "unlocked and unlockable concepts for exercise only include wip concepts for maintainers" do
+    track = create :track
+    basics = create(:concept, track:)
+    wip_concept = create(:concept, track:, status: :wip)
+    basics_exercise = create(:concept_exercise, :random_slug, track:)
+    basics_exercise.taught_concepts << basics
+    other_exercise = create(:concept_exercise, :random_slug, track:)
+    other_exercise.prerequisites << basics
+    other_exercise.taught_concepts << wip_concept
+
+    user_track = create(:user_track, track:)
+    assert_empty user_track.unlockable_concepts_for_exercise(basics_exercise)
+    assert_empty user_track.unlocked_concepts_for_exercise(basics_exercise)
+
+    maintainer_track = create(:user_track, track:, user: create(:user, :maintainer))
+    assert_equal [wip_concept], maintainer_track.unlockable_concepts_for_exercise(basics_exercise)
+  end
+
+  test "concept_accessible? only shows wip concepts to maintainers" do
+    track = create :track
+    active_concept = create(:concept, track:)
+    wip_concept = create(:concept, track:, status: :wip)
+
+    user_track = create(:user_track, track:)
+    assert user_track.concept_accessible?(active_concept)
+    refute user_track.concept_accessible?(wip_concept)
+    assert_equal [active_concept], user_track.enabled_concepts(track.concepts)
+
+    maintainer_track = create(:user_track, track:, user: create(:user, :maintainer))
+    assert maintainer_track.concept_accessible?(active_concept)
+    assert maintainer_track.concept_accessible?(wip_concept)
+    assert_equal_arrays [active_concept, wip_concept], maintainer_track.enabled_concepts(track.concepts)
+  end
+
   test "maintainer?" do
     track = create :track
     user = create :user, uid: '12389123'

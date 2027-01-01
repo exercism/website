@@ -1,13 +1,14 @@
-import i18n from 'i18next'
+import i18n, { type i18n as I18n } from 'i18next'
 import { initReactI18next } from 'react-i18next'
 import * as Sentry from '@sentry/react'
 
 import en from './en'
 import { DEFAULT_LOCALE, metaContent, pageLocale } from '@/utils/page-locale'
+import { serverRenderState } from '@/inertia/server-render-state'
 
 const CATALOG_META = 'exercism-i18n-catalog'
 
-type Catalog = Record<string, Record<string, unknown>>
+export type Catalog = Record<string, Record<string, unknown>>
 
 const loadedCatalogs = new Map<string, string>()
 const reported = new Set<string>()
@@ -28,6 +29,9 @@ function servedOffSite(): boolean {
 }
 
 function report(locale: string, key: string): void {
+  // Skip reporting on the server, which has no window. The browser
+  // reports the same keys when it renders the page.
+  if (typeof window === 'undefined') return
   if (servedOffSite()) return
 
   // If the locale's catalog failed to load, every key will look missing, and
@@ -111,4 +115,29 @@ export function whenLocaleReady(callback: () => void): void {
   ensureLocale().then(callback)
 }
 
-export default i18n
+// On the server, forward each call to the instance of the render in
+// progress, so code that calls i18n.t outside a component (as
+// composer-target.ts does) gets the request's locale.
+export function createServerInstance(locale: string, catalog?: Catalog): I18n {
+  const instance = i18n.createInstance()
+  instance.init({
+    fallbackLng: false,
+    lng: locale,
+    initAsync: false,
+    interpolation: {
+      escapeValue: false,
+    },
+    resources: catalog ? { en, [locale]: catalog } : { en },
+  })
+  return instance
+}
+
+export { i18n as englishInstance }
+
+export default new Proxy(i18n, {
+  get(browserInstance, property) {
+    const instance = serverRenderState()?.i18n || browserInstance
+    const value = Reflect.get(instance, property, instance)
+    return typeof value === 'function' ? value.bind(instance) : value
+  },
+})

@@ -392,6 +392,52 @@
             color: var(--forum-code-comment);
         }
     }
+
+    /* A table's heading sorts the table by its column
+       (utils/forum/sortable-tables.ts). Faint arrows show that it can, and
+       once it has, the arrow for its direction is dark. */
+    .sortButton {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        font: inherit;
+        color: inherit;
+        text-align: inherit;
+        cursor: pointer;
+
+        svg {
+            flex-shrink: 0;
+            width: 14px;
+            height: 14px;
+        }
+
+        path {
+            opacity: 0.35;
+        }
+
+        &:hover {
+            color: var(--colorPurpleToBrightPurple);
+
+            path {
+                opacity: 1;
+            }
+        }
+
+        &:focus {
+            outline: none;
+        }
+
+        &:focus-visible {
+            border-radius: 4px;
+            outline: 2px solid var(--colorPurpleToBrightPurple);
+            outline-offset: 2px;
+        }
+    }
+
+    th[aria-sort="ascending"] .sortButton path[data-arrow="up"],
+    th[aria-sort="descending"] .sortButton path[data-arrow="down"] {
+        opacity: 1;
+    }
 }
 
 /* A mention is an @handle: a link for a user with a public profile, and bold
@@ -748,4 +794,12 @@
             outline: 2px solid var(--colorPurpleToBrightPurple);
         }
     }
+}
+
+/* The tooltip on an @mention with no link is a sentence, so it wraps into
+   balanced lines. */
+.mentionTip.mentionTip {
+    max-width: 300px;
+    text-wrap: balance;
+    text-align: center;
 }

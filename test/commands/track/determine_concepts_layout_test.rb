@@ -42,6 +42,24 @@ class Track
       )
     end
 
+    def test_layout_only_includes_wip_concepts_for_maintainers
+      track = create :track
+      basics = create(:concept, slug: 'basics', track:)
+      booleans = create(:concept, slug: 'booleans', track:, status: :wip)
+      lasagna = create(:concept_exercise, track:)
+      lasagna.taught_concepts << basics
+      pacman = create(:concept_exercise, :random_slug, track:)
+      pacman.prerequisites << basics
+      pacman.taught_concepts << booleans
+
+      user_track = create(:user_track, track:)
+      assert_equal [['basics']], Track::DetermineConceptMapLayout.(user_track)[:levels]
+      assert_equal [['basics']], Track::DetermineConceptMapLayout.(UserTrack::External.new(track))[:levels]
+
+      maintainer_track = create(:user_track, track:, user: create(:user, :maintainer))
+      assert_equal [['basics'], ['booleans']], Track::DetermineConceptMapLayout.(maintainer_track)[:levels]
+    end
+
     def test_layout_with_two_levels
       track = create :track
       user_track = create(:user_track, track:)

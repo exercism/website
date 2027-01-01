@@ -164,4 +164,68 @@ class Git::SyncConceptTest < ActiveSupport::TestCase
 
     assert_equal 1, existing_contributor.reputation_tokens.where(category: "authoring").count
   end
+
+  test "status is updated when there are changes in config.json" do
+    concept = create :concept, uuid: 'dedd9182-66b7-4fbc-bf4b-ba6603edbfca', slug: 'conditionals', name: 'Conditionals', blurb: 'With if and unless you can conditionally execute code', synced_to_git_sha: '45c3bad984cced8a2546a204470ed9b4d80fe4ec' # rubocop:disable Layout/LineLength
+    stub_config_status!(concept, "wip")
+
+    Git::SyncConcept.(concept)
+
+    assert concept.reload.wip?
+    assert_empty SiteUpdate.all
+  end
+
+  test "creates site_update once when concept leaves wip" do
+    concept = create :concept, uuid: 'dedd9182-66b7-4fbc-bf4b-ba6603edbfca', slug: 'conditionals', name: 'Conditionals', blurb: 'With if and unless you can conditionally execute code', status: :wip, synced_to_git_sha: '45c3bad984cced8a2546a204470ed9b4d80fe4ec' # rubocop:disable Layout/LineLength
+
+    Git::SyncConcept.(concept)
+
+    assert concept.reload.active?
+    assert_equal [concept], SiteUpdates::NewConceptUpdate.all.map(&:concept)
+
+    concept.update!(status: :wip)
+    Git::SyncConcept.(concept, force_sync: true)
+
+    assert concept.reload.active?
+    assert_equal 1, SiteUpdate.count
+  end
+
+  test "does not create site_update for concept that was already active" do
+    concept = create :concept, uuid: 'dedd9182-66b7-4fbc-bf4b-ba6603edbfca', slug: 'conditionals', name: 'Conditional logic', synced_to_git_sha: '45c3bad984cced8a2546a204470ed9b4d80fe4ec' # rubocop:disable Layout/LineLength
+
+    Git::SyncConcept.(concept, force_sync: true)
+
+    assert_equal 'Conditionals', concept.name
+    assert_empty SiteUpdate.all
+  end
+
+  test "beta concept is announced when it leaves wip, but not when it moves to or from active" do
+    concept = create :concept, uuid: 'dedd9182-66b7-4fbc-bf4b-ba6603edbfca', slug: 'conditionals', status: :active
+
+    stub_config_status!(concept, "beta")
+    Git::SyncConcept.(concept, force_sync: true)
+    assert concept.reload.beta?
+    assert_empty SiteUpdate.all
+
+    stub_config_status!(concept, "active")
+    Git::SyncConcept.(concept, force_sync: true)
+    assert concept.reload.active?
+    assert_empty SiteUpdate.all
+
+    concept.update!(status: :wip)
+    stub_config_status!(concept, "beta")
+    Git::SyncConcept.(concept, force_sync: true)
+    assert concept.reload.beta?
+    assert_equal 1, SiteUpdates::NewConceptUpdate.count
+  end
+
+  private
+  def stub_config_status!(concept, status)
+    config = Git::Track.new("HEAD", repo_url: concept.track.repo_url).config
+    config[:concepts].find { |c| c[:uuid] == concept.uuid }[:status] = status
+
+    Mocha::Configuration.override(stubbing_non_public_method: :allow) do
+      Git::Track.any_instance.stubs(:config).returns(config)
+    end
+  end
 end

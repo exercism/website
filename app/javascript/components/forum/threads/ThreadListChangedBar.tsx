@@ -26,7 +26,12 @@ export function ThreadListChangedBar({
               formattedCount: formatCount(count),
             })}
       </p>
-      <button type="button" className="btn-primary btn-s" onClick={onShow}>
+      <button
+        type="button"
+        className="btn-primary btn-s"
+        data-shortcut="show-new"
+        onClick={onShow}
+      >
         {t('show')}
       </button>
     </div>

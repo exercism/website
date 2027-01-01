@@ -138,4 +138,23 @@ class UserTrack::GenerateSummaryData::ConceptTest < ActiveSupport::TestCase
     )
     assert_equal expected, summary.concept(concept.slug)
   end
+
+  test "only includes wip concepts for maintainers" do
+    track = create :track
+    user = create :user
+    concept = create(:concept, track:, status: :wip)
+    exercise = create(:practice_exercise, :random_slug, track:)
+    exercise.practiced_concepts << concept
+    create(:practice_solution, :completed, user:, exercise:)
+    ut = create(:user_track, track:, user:)
+
+    assert_empty ut.concept_slugs
+    assert_equal 0, ut.num_concepts_mastered
+
+    user.update!(roles: [:maintainer])
+    ut.reset_summary!
+
+    assert_equal [concept.slug], ut.concept_slugs
+    assert_equal 1, ut.num_concepts_mastered
+  end
 end

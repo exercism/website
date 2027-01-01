@@ -13,7 +13,6 @@ class Submission::TestRun < ApplicationRecord
   delegate :solution, to: :submission
 
   before_create do
-    self.version = Array(raw_results[:version]).first.to_i
     self.message = raw_results[:message] unless self.message
     self.output = raw_results[:output] unless self.output
     self.status = raw_results.fetch(:status, :error) unless self.status
@@ -51,6 +50,16 @@ class Submission::TestRun < ApplicationRecord
   def passed? = status == :pass
   def errored? = status == :error
   def failed? = status == :fail
+
+  memoize
+  def features
+    unless raw_results.key?(:features)
+      return { tests: FEATURES_BY_VERSION[Array(raw_results[:version]).first.to_i.clamp(1, 3)], programs: [] }
+    end
+
+    groups = raw_results[:features].is_a?(Hash) ? raw_results[:features] : {}
+    FEATURE_GROUPS.index_with { |group| Array(groups[group]).grep(String).map(&:to_sym) }
+  end
 
   memoize
   def test_results
@@ -104,6 +113,14 @@ class Submission::TestRun < ApplicationRecord
     def as_json(*_args) = to_h
   end
 
+  FEATURES_BY_VERSION = {
+    1 => [],
+    2 => %i[results_per_test],
+    3 => %i[results_per_test task_ids]
+  }.freeze
+
+  FEATURE_GROUPS = %i[tests programs].freeze
+
   MESSAGE_MAX_LEN = 65_536
-  private_constant :TestResult, :MESSAGE_MAX_LEN
+  private_constant :TestResult, :FEATURES_BY_VERSION, :FEATURE_GROUPS, :MESSAGE_MAX_LEN
 end

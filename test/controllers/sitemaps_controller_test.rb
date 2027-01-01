@@ -35,6 +35,17 @@ class SitemapsControllerTest < ActionDispatch::IntegrationTest
     assert_empty doc.xpath("//link")
   end
 
+  test "track sitemap leaves out wip concepts" do
+    track = create :track, slug: "ruby"
+    active_concept = create(:concept, track:)
+    wip_concept = create(:concept, track:, status: :wip)
+
+    get "/sitemap-tracks-#{track.slug}.xml"
+
+    assert_includes response.body, track_concept_url(track, active_concept)
+    refute_includes response.body, track_concept_url(track, wip_concept)
+  end
+
   test "sitemap index lists the general, profiles and track sitemaps" do
     track = create :track, slug: "ruby"
 

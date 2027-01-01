@@ -85,6 +85,7 @@ class Git::SyncTrack < Git::Sync
         track,
         slug: concept_config[:slug],
         name: concept_config[:name],
+        status: concept_config[:status] || :active,
         blurb: git_concept.blurb,
         synced_to_git_sha: head_git_track.commit.oid
       ).tap do |concept|

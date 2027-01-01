@@ -107,7 +107,7 @@ class Inertia::Page
 
     {
       inertia: component,
-      props: props.merge(meta:),
+      props: props.merge(meta:, **ssr_props),
       layout: "inertia",
       view_data: { stylesheets:, site_chrome: site_chrome? }
     }
@@ -160,6 +160,15 @@ class Inertia::Page
       # ending the tag.
       meta[:structured_data] = ERB::Util.json_escape(structured_data.to_json) if structured_data
     end
+  end
+
+  # Give the SSR server the locale and catalog version of a full page load (see app/javascript/inertia/server-render.tsx).
+  # Inertia visits render in the browser, so leave these out of them.
+  def ssr_props
+    return {} if helpers.request.inertia?
+
+    catalog_hash = TranslationRepo.frontend_catalog_hash(I18n.locale) unless I18n.locale == I18n.default_locale
+    { i18n: { locale: I18n.locale, catalog_hash: } }
   end
 
   # Wraps a prop whose keys are data, such as a hash keyed by file path, so the

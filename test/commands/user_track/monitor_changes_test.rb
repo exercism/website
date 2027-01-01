@@ -34,7 +34,7 @@ class Solution::CompleteWithSummaryTest < ActiveSupport::TestCase
         Solution::Complete.(solution, user_track)
       end
 
-      assert_equal [concept_exercise_2, practice_exercise_1, practice_exercise_2], summary[:unlocked_exercises]
+      assert_equal_arrays [concept_exercise_2, practice_exercise_1, practice_exercise_2], summary[:unlocked_exercises]
       assert_equal [concept_2], summary[:unlocked_concepts]
 
       expected = [{

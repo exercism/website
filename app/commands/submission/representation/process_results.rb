@@ -8,11 +8,20 @@ class Submission::Representation::ProcessResults
     :representer_version, :exercise_version
 
   def call
-    if reason == :update
-      handle_update!
-    else
-      handle_create!
+    case reason
+    when :update then handle_update!
+    when :rerun then handle_rerun!
+    else handle_create!
     end
+  end
+
+  # A rerun that hits a deadlock or a lock timeout is processed again in its own
+  # job, which the job system retries if it happens again.
+  class InBackground < self
+    queue_as :background
+
+    private
+    def process_rerun_again!(error) = raise(error)
   end
 
   private
@@ -55,6 +64,38 @@ class Submission::Representation::ProcessResults
 
   def handle_update!
     create_exercise_representation!
+  end
+
+  def handle_rerun!
+    return process_rerun! if ops_status == 200 && ast_digest.present?
+
+    Submission::Representation::ProcessFailedRerun.(submission, git_sha, :exceptioned)
+  rescue ActiveRecord::TransactionRollbackError, ActiveRecord::LockWaitTimeout => e
+    process_rerun_again!(e)
+  end
+
+  def process_rerun_again!(_error)
+    Submission::Representation::ProcessResults::InBackground.defer(
+      submission, git_sha,
+      reason,
+      tooling_job_id, ops_status,
+      ast, ast_digest, mapping,
+      representer_version, exercise_version
+    )
+  end
+
+  def process_rerun!
+    Submission::Representation::ProcessRerun.(
+      submission, git_sha, tooling_job_id,
+      ast, ast_digest, mapping,
+      representer_version, exercise_version
+    )
+  rescue ActiveRecord::TransactionRollbackError, ActiveRecord::LockWaitTimeout
+    raise
+  rescue StandardError => e
+    raise unless Rails.env.production?
+
+    Sentry.capture_exception(e)
   end
 
   def create_submission_representation!

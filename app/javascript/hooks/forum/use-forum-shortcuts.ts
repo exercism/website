@@ -7,6 +7,7 @@ import type {
   ThreadsIndexProps,
   ThreadsShowProps,
 } from '@/components/forum/types'
+import { useReplyDock } from '@/hooks/forum/use-reply-dock'
 import { fetchReading } from '@/utils/forum/api'
 import { requestEditorFocus } from '@/utils/forum/editor-focus'
 import { jumpToPost } from '@/utils/forum/jump-to-post'
@@ -112,6 +113,7 @@ export function useForumShortcuts(): ForumShortcuts {
       bind('k', () => goTo('k') || selectItem(-1), { repeats: true })
       bind('o', () => selectedItem()?.closest('a')?.click())
       bind('/', focusSearch)
+      bind('.', () => press('show-new'))
       bind('c', () => press('new-thread'))
       bind('r', () => press('reply', selectedItem()))
       bind('shift+r', () => press('reply-to-thread'))
@@ -298,6 +300,7 @@ function showFirstUnread({ thread, meta }: ThreadPage, lastRead: number): void {
 
 // Shift+c, as on Discourse, goes back to a reply that is open in the dock.
 function focusReplyDock(): void {
+  useReplyDock.setState({ isMinimised: false })
   requestEditorFocus(document.querySelector('[data-reply-dock]'))
 }
 

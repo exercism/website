@@ -88,21 +88,9 @@ module Forum::DiscourseImport
     "svg" => "image/svg+xml"
   }.freeze
 
-  def self.left_out_topic?(topic)
-    topic[:deleted_at].present? || (!topic[:visible] && LEAVE_OUT_UNLISTED) || LEFT_OUT_TOPIC_IDS.include?(topic[:id])
+  def self.translation_category?(discourse_path)
+    Forum::DiscourseImport::DetermineDestinationKey.(discourse_path) == "support_translation"
   end
-
-  def self.destination_key(discourse_path)
-    return CATEGORIES[discourse_path] if CATEGORIES.key?(discourse_path)
-    return TRACK_CATEGORY_DESTINATION if track_category?(discourse_path)
-
-    wildcard = "#{discourse_path.split('/').first}/*"
-    return CATEGORIES[wildcard] if discourse_path.include?("/") && CATEGORIES.key?(wildcard)
-
-    :unmapped
-  end
-
-  def self.translation_category?(discourse_path) = destination_key(discourse_path) == "support_translation"
 
   def self.track_category?(discourse_path)
     parent, child = discourse_path.split("/", 2)

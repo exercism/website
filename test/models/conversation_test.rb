@@ -1,30 +1,13 @@
 require "test_helper"
 
 class ConversationTest < ActiveSupport::TestCase
-  test "participants_key_for sorts the ids and drops repeats" do
-    alice = create :user
-    bob = create :user
-
-    expected = Digest::SHA256.hexdigest([alice.id, bob.id].sort.join(","))
-    assert_equal expected, Conversation.participants_key_for([bob, alice, bob])
-    assert_equal expected, Conversation.participants_key_for([alice.id, bob.id])
-  end
-
-  test "a large group's key fits in the index" do
-    ids = Array.new(1000) { |i| 1_000_000_000 + i }
-
-    assert_nothing_raised do
-      Conversation.create!(participants_key: Conversation.participants_key_for(ids))
-    end
-  end
-
   test "there is one conversation for each set of people" do
     alice = create :user
     bob = create :user
     create :conversation, users: [alice, bob]
 
     assert_raises ActiveRecord::RecordNotUnique do
-      Conversation.create!(participants_key: Conversation.participants_key_for([bob, alice]))
+      Conversation.create!(participants_key: Conversation::DetermineParticipantsKey.([bob, alice]))
     end
   end
 

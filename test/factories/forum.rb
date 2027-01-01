@@ -22,7 +22,7 @@ FactoryBot.define do
       thread = post.thread
       thread.update_columns(
         last_post_number: [thread.last_post_number, post.number].max,
-        **Forum::Post.everyone_sees_counts(thread.id)
+        **Forum::Thread::CountPostsEveryoneSees.(thread)
       )
       Forum::Thread::UpdateVisibility.(thread)
     end

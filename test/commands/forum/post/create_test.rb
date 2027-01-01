@@ -88,8 +88,8 @@ class Forum::Post::CreateTest < ActiveSupport::TestCase
     assert_enqueued_with(job: MandateJob, args: ->(args) { args.first == "LinkTitle::FetchForContent" }) do
       Forum::Post::Create.(thread, create(:user), "See https://example.com")
     end
-    LinkTitle::FetchForContent.expects(:defer).never
     Forum::Post::Create.(thread, create(:user), "No links")
+    assert_equal(1, enqueued_jobs.count { |job| job["arguments"].first == "LinkTitle::FetchForContent" })
   end
 
   test "records the post it replies to" do

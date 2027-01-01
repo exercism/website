@@ -37,8 +37,8 @@ class Forum::Post::Create
   def after_create(post)
     thread.update_posters_later
     Moderation::Moderate.(post)
-    post.copy_remote_images_later
-    post.fetch_link_titles_later
+    Forum::Post::CopyRemoteImages.defer(post)
+    LinkTitle::FetchForContent.defer(post)
     Forum::Thread::UpdateReading.(thread, user, post.number)
     Forum::Thread::AutoWatch.(thread, user)
     Forum::Draft.where(user:, key: Forum::Draft.reply_key(thread)).destroy_all

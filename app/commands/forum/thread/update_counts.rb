@@ -7,7 +7,7 @@ class Forum::Thread::UpdateCounts
 
   def call
     thread.with_lock do
-      thread.update_columns(**Forum::Post.everyone_sees_counts(thread.id), likes_count: shown_posts.sum(:likes_count))
+      thread.update_columns(**Forum::Thread::CountPostsEveryoneSees.(thread), likes_count: shown_posts.sum(:likes_count))
       Forum::Thread::UpdateLastPost.(thread)
     end
     thread.update_posters_later

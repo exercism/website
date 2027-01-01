@@ -4,7 +4,7 @@ namespace :moderation do
   task hide_disabled_users_content: :environment do
     User.where(moderation_status: :disabled).find_each do |user|
       Moderation::HideContentByAuthor.(user)
-      Forum::Post.moderation_author_status_changed!(user, from: :disabled)
+      Forum::Post::HandleAuthorModerationStatusChange.(user, from: :disabled)
     end
     puts "Hid the content of #{User.where(moderation_status: :disabled).count} disabled users."
   end

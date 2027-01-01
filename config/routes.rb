@@ -31,7 +31,7 @@ Rails.application.routes.draw do
   # inside it, so its URLs carry the locale.
   direct :forum_category do |category, options = {}|
     options = options.symbolize_keys
-    segments = Forum.list_path_segments(
+    segments = Forum::BuildListPathSegments.(
       category, track: options.delete(:track), exercise: options.delete(:exercise), locale: options.delete(:language)
     )
     route = segments.any? ? "forum_list" : "forum_root"

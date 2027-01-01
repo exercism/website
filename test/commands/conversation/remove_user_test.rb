@@ -14,7 +14,7 @@ class Conversation::RemoveUserTest < ActiveSupport::TestCase
     conversation.reload
     assert_equal [bobs], conversation.messages.to_a
     assert_equal_arrays [bob, carol], conversation.users.to_a
-    assert_equal Conversation.participants_key_for([bob, carol]), conversation.participants_key
+    assert_equal Conversation::DetermineParticipantsKey.([bob, carol]), conversation.participants_key
     assert_in_delta bobs.created_at, conversation.last_message_at, 1.second
   end
 

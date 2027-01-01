@@ -53,7 +53,7 @@ class Forum::DiscourseImport::ImportCategoryUsers
     return if path.nil? || Forum::DiscourseImport::CATEGORY_WATCHES_LEFT_OUT.include?(path)
     return if Forum::DiscourseImport.track_category?(path)
 
-    destination = Forum::DiscourseImport.destination_key(path)
+    destination = Forum::DiscourseImport::DetermineDestinationKey.(path)
     Forum::Category.find_by(key: destination) if destination.is_a?(String)
   end
 

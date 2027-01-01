@@ -4,8 +4,15 @@ class Forum::Post::CopyRemoteImages
   queue_as :background
 
   MAX_IMAGES = 10
+  IMAGE_SYNTAX = /!\[|<img/i
 
   initialize_with :post
+
+  def self.defer(post, ...)
+    return unless post.content_markdown.match?(IMAGE_SYNTAX)
+
+    super
+  end
 
   def call
     markdown = post.content_markdown

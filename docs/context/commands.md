@@ -125,6 +125,25 @@ cmd.on_success { render json: {} }
 cmd.on_failure { |errors| render_400(:failed_validations, errors: errors) }
 ```
 
+## Skipping a deferred command early
+
+If a cheap check can show that a deferred command has nothing to do, the command overrides `self.defer`, returns early there, and otherwise calls `super`.
+No job is queued for nothing, and callers call `.defer(...)` inline without repeating the check.
+
+```ruby
+class LinkTitle::FetchForContent
+  include Mandate
+
+  def self.defer(record, ...)
+    return unless record.content_markdown.match?(LINK)
+
+    super
+  end
+end
+```
+
+`defer` then returns `nil` when it queues nothing, so a caller that passes the job on in `prereq_jobs` has to allow for that.
+
 ## Key Patterns
 
 - **`initialize_with`**: Defines constructor parameters

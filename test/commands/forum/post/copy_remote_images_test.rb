@@ -217,17 +217,34 @@ class Forum::Post::CopyRemoteImagesTest < ActiveSupport::TestCase
 
   test "a new post and an edit queue the job" do
     thread = create :forum_thread
-    Forum::Post::CopyRemoteImages.expects(:defer).twice
 
     post = Forum::Post::Create.(thread, create(:user), "![](https://img.example.com/cat.png)")
     Forum::Post::Update.(post, post.user, "![](https://img.example.com/dog.png)")
+
+    assert_equal(2, enqueued_jobs.count { |job| job["arguments"].first == "Forum::Post::CopyRemoteImages" })
   end
 
   test "a post without images doesn't queue the job" do
-    Forum::Post::CopyRemoteImages.expects(:defer).never
-
     post = Forum::Post::Create.(create(:forum_thread), create(:user), "Just words")
     Forum::Post::Update.(post, post.user, "More words")
+
+    refute(enqueued_jobs.any? { |job| job["arguments"].first == "Forum::Post::CopyRemoteImages" })
+  end
+
+  test "defer queues nothing for a post without image syntax" do
+    post = create :forum_post, content_markdown: "Just words"
+
+    assert_no_enqueued_jobs(only: MandateJob) do
+      assert_nil Forum::Post::CopyRemoteImages.defer(post)
+    end
+  end
+
+  test "defer queues the job for a post with image syntax" do
+    post = create :forum_post, content_markdown: "![](https://img.example.com/cat.png)"
+
+    assert_enqueued_with(job: MandateJob, args: ["Forum::Post::CopyRemoteImages", post]) do
+      Forum::Post::CopyRemoteImages.defer(post)
+    end
   end
 
   private

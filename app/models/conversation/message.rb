@@ -13,12 +13,6 @@ class Conversation::Message < ApplicationRecord
 
   def edited? = edited_at.present?
 
-  def fetch_link_titles_later
-    return unless content_markdown.match?(Forum::Post::LINK)
-
-    LinkTitle::FetchForContent.defer(self)
-  end
-
   # Use update_column, so updated_at stays the same and the message doesn't look edited.
   def render_content_html! = update_column(:content_html, Markdown::ParseForConversations.(content_markdown))
 

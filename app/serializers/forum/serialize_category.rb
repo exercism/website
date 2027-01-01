@@ -18,12 +18,12 @@ class Forum::SerializeCategory
       is_track_specific: category.track_specific?,
       is_locale_specific: category.locale_specific?
     }.tap do |data|
-      data[:locales] = Forum.thread_locales_with_names if category.locale_specific?
+      data[:locales] = Forum::RetrieveThreadLocales.() if category.locale_specific?
       data[:subcategories] = subcategories.map { |c| Forum::SerializeCategory.(c, threads_counts: counts) } unless subcategories.nil?
     end
   end
 
   private
   memoize
-  def counts = threads_counts || Forum::Category.threads_counts
+  def counts = threads_counts || Forum::Category::RetrieveThreadsCounts.()
 end

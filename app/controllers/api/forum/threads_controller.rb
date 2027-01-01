@@ -41,7 +41,7 @@ class API::Forum::ThreadsController < API::Forum::BaseController
       includes(:track, :exercise, :first_post_status, :resolution_marked_by, resolution_post: { user: :profile }).
       order(last_posted_at: index_direction, id: index_direction).
       page(number_param(:page)).per(per_page)
-    authors = ::Forum::Thread.participants_by_id(threads).transform_values { |user| ::Forum::SerializeAuthor.(user) }
+    authors = ::Forum::Thread::RetrieveParticipants.(threads).transform_values { |user| ::Forum::SerializeAuthor.(user) }
 
     render json: SerializePaginatedCollection.(
       threads, data: threads.map { |thread| ::Forum::SerializeThread.(thread, authors:) }

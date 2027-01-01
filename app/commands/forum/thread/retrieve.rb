@@ -5,7 +5,6 @@ class Forum::Thread::Retrieve
     user: nil, mine: [], status: nil, filter: nil
 
   def call
-    # Forum::SerializeThreads loads the users in one query, so they aren't included here.
     threads = Forum::Thread::Filter.(category:, track:, exercise:, locale:, user:, mine:, status:, filter:).
       includes(:track, :exercise, :first_post_status)
     sorted(threads).page(page).per(per)

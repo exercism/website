@@ -3,7 +3,7 @@ class Forum::Post::Delete
 
   initialize_with :post, actor: nil
 
-  # Every check runs under the thread's lock, so a reply that arrives meanwhile never goes with the thread.
+  # Check everything under the thread's lock, so a reply that arrives meanwhile isn't deleted with the thread.
   def call
     thread.with_lock do
       post.reload
@@ -33,7 +33,7 @@ class Forum::Post::Delete
     !opening_post? && Forum::Post.where(thread_id: thread.id, number: 1).not_deleted.none? && !thread.replied_to_by_others?
   end
 
-  # An opening post is only cleared when someone else has a reply everyone sees.
+  # Pass visibility: true for a cleared opening post, because its thread stays only when someone else has a reply everyone sees.
   def update_visibility!
     return Forum::Thread::UpdateVisibility.(thread, visibility: true) if opening_post?
 
@@ -49,7 +49,7 @@ class Forum::Post::Delete
     post.destroy!
   end
 
-  # Nothing is left to check, so a flagged post stops keeping the thread out of lists.
+  # Set the status to skipped, because nothing is left to check, so a flagged post stops keeping its thread out of lists.
   def clear_opening_post!
     post.revisions.destroy_all
     post.likes.destroy_all
@@ -61,7 +61,7 @@ class Forum::Post::Delete
     )
   end
 
-  # Kept from before post.reload, which would load the thread again.
+  # Memoize the thread before post.reload, because the reload would load a second copy that isn't the locked one.
   memoize
   def thread = post.thread
 end

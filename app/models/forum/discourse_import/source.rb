@@ -3,7 +3,7 @@ class Forum::DiscourseImport::Source
     @connection = connection
     @schema = connection.quote_ident(schema)
     @types = PG::BasicTypeMapForResults.new(connection).tap do |map|
-      # Discourse stores UTC times without a time zone, so read them as UTC.
+      # Read Discourse's timestamps as UTC, because it stores UTC times without a time zone.
       map.add_coder(PG::TextDecoder::TimestampUtc.new(name: "timestamp", oid: TIMESTAMP_OID))
     end
   end
@@ -56,7 +56,7 @@ class Forum::DiscourseImport::Source
     SQL
   end
 
-  # Every post type, because ImportTopic reads when a topic was closed from the small actions.
+  # Return every post type, because ImportTopic reads when a topic was closed from its small actions.
   def posts(topic_ids)
     query(<<~SQL, [array(topic_ids)])
       SELECT id, topic_id, post_number, user_id, raw, post_type, action_code, reply_to_post_number,
@@ -76,7 +76,7 @@ class Forum::DiscourseImport::Source
     SQL
   end
 
-  # A setting left at its default (true) has no row.
+  # Treat a missing row as true, because Discourse keeps no row for a setting left at its default.
   def edit_history_public?
     row = query(<<~SQL, ["edit_history_visible_to_public"]).first
       SELECT value FROM #{table(:site_settings)} WHERE name = $1
@@ -119,7 +119,7 @@ class Forum::DiscourseImport::Source
     end
   end
 
-  # The discourse-solved plugin has kept its answers in three places over the years.
+  # Read the answers from whichever of the three places the discourse-solved plugin has used over the years.
   def answers(topic_ids)
     rows = query(answers_sql, [array(topic_ids)])
     rows.each_with_object({}) { |row, answers| answers[row[:topic_id]] = row.slice(:post_id, :updated_at) }
@@ -158,7 +158,7 @@ class Forum::DiscourseImport::Source
     SQL
   end
 
-  # Older copies of Discourse's database were exported without notifications.
+  # Check for the table, because older copies of Discourse's database were exported without notifications.
   def notifications? = table_exists?(:notifications)
 
   def category_users_after(id, limit)
@@ -231,7 +231,7 @@ class Forum::DiscourseImport::Source
 
   def answers_query
     if table_exists?(:discourse_solved_topic_answers)
-      # A topic can have several answers here. The ORDER BY makes the newest win.
+      # Order the answers oldest first, so the newest of a topic's answers is read last and wins.
       <<~SQL
         SELECT st.topic_id, a.answer_post_id AS post_id, a.updated_at
         FROM #{table(:discourse_solved_topic_answers)} a

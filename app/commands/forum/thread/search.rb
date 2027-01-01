@@ -11,7 +11,7 @@ class Forum::Thread::Search
     relevance: "search_score DESC NULLS LAST, forum_search_hits.partial_score DESC NULLS LAST, forum_threads.last_posted_at DESC"
   }.freeze
 
-  # ts_rank reads each match's whole search_vector, so relevance scores only this many newest matches.
+  # Score only this many of the newest matches, because ts_rank reads each match's whole search_vector.
   MAX_SCORED_MATCHES = 100
 
   def call
@@ -103,7 +103,7 @@ class Forum::Thread::Search
     threads
   end
 
-  # "in:likes" and "in:posted" are about posts, so they are in the post conditions.
+  # Leave in:likes and in:posted to the post conditions, because they are about posts.
   def filter_by_personal_list(threads)
     personal = search.personal
     threads = threads.where(user_id: user.id) if personal.include?(:started)
@@ -153,8 +153,7 @@ class Forum::Thread::Search
     hits
   end
 
-  # OFFSET 0 makes Postgres use the GIN index first. Without it, Postgres often
-  # parses the text of every row, which is slow.
+  # Keep OFFSET 0, so Postgres uses the GIN index first. Without it, Postgres often parses the text of every row.
   def partial_matches_sql(table)
     partial_word = Forum::Thread::BuildPartialWordCondition.(search.terms, table)
     "(SELECT * FROM #{table} WHERE #{partial_word} OFFSET 0) #{table}" if partial_word
@@ -175,7 +174,7 @@ class Forum::Thread::Search
     "SELECT thread_id, NULL::real AS score, #{weight} AS partial_score FROM (#{newest}) forum_search_newest_partial"
   end
 
-  # Going by id lets Postgres read back through the primary key and stop early.
+  # Order by id, so Postgres can read back through the primary key and stop early.
   def newest_sql(columns, from, thread_id, conditions)
     conditions += ["#{thread_id} IN (#{filtered_threads.select(:id).to_sql})"]
     "SELECT #{columns} FROM #{from} WHERE #{conditions.join(' AND ')} ORDER BY id DESC LIMIT #{MAX_SCORED_MATCHES}"

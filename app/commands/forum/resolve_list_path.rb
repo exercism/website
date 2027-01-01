@@ -1,4 +1,4 @@
-# The caller must check that the user can see the category.
+# Check that the user can see the category before using the result, because this resolves the path for anyone.
 class Forum::ResolveListPath
   include Mandate
 
@@ -55,7 +55,7 @@ class Forum::ResolveListPath
 
   def exercise = track.exercises.find_by(slug: track_parts.second)
 
-  # A track with an area's slug or "general" as its slug would have no list of its own.
+  # Report a track with an area's slug or "general" as its slug, because its list can never be reached.
   def report_if_track(word)
     return unless Track.exists?(slug: word)
 

@@ -18,7 +18,7 @@ class Forum::DiscourseImport::ImportDrafts
   end
 
   private
-  # A newer new topic draft in a later batch still replaces this one when it is saved.
+  # Keep only the newest new topic draft in each batch. A newer one in a later batch replaces it when that batch is saved.
   def newest_only(rows)
     new_topics, others = rows.partition { |row| Forum::DiscourseImport::NEW_TOPIC_DRAFT_KEY.match?(row[:draft_key]) }
     newest = new_topics.group_by { |row| row[:user_id] }.values.map { |same| same.max_by { |row| row[:updated_at] } }
@@ -94,7 +94,7 @@ class Forum::DiscourseImport::ImportDrafts
 
   def log(message) = output&.puts(message)
 
-  # Older Discourse drafts have no action.
+  # Include nil, because older Discourse drafts have no action.
   NEW_TOPIC_ACTIONS = [nil, "createTopic"].freeze
   REPLY_ACTIONS = [nil, "reply"].freeze
   SKIPPED_USER_IDS = [User::GHOST_USER_ID, User::SYSTEM_USER_ID].freeze

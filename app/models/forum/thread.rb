@@ -1,11 +1,10 @@
-# Inside the Forum namespace, Thread means this class. Use ::Thread for Ruby's.
 class Forum::Thread < ApplicationRecord
   PER_PAGE = 30
   REPUTATION_WAIT = 7.days
-  # Long enough for a queued job and its retries to finish.
+  # Wait this long before queuing a thread again, so its last job and Sidekiq's retries have finished.
   REPUTATION_REQUEUE_AFTER = 1.day
 
-  # Postgres maintains search_vector, so no query should load it.
+  # Keep search_vector out of every query, because Postgres updates it itself.
   self.ignored_columns += %w[search_vector]
 
   attribute :category, Forum::Category::Type.new
@@ -18,7 +17,6 @@ class Forum::Thread < ApplicationRecord
 
   has_many :posts, -> { order(:number) }, class_name: "Forum::Post", inverse_of: :thread, dependent: :destroy
   has_one :first_post, -> { where(number: 1) }, class_name: "Forum::Post", inverse_of: :thread, dependent: nil
-  # Lets lists preload the opening post without its content.
   has_one :first_post_status, -> { where(number: 1).select(:id, :thread_id, :number, :moderation_status, :created_at) },
     class_name: "Forum::Post", inverse_of: false, dependent: nil
   has_many :readings, class_name: "Forum::ThreadReading", dependent: :delete_all
@@ -82,8 +80,8 @@ class Forum::Thread < ApplicationRecord
   def self.newer_than_reading_sql(user)
     return "forum_threads.last_visible_post_number > forum_thread_readings.last_read_post_number" unless Forum.moderator?(user)
 
-    # The last number given out can belong to a deleted post, or to a Discourse small action
-    # that wasn't imported, so check that a post is there.
+    # Check that a newer post exists, because the last number given out can belong to a deleted post
+    # or to a Discourse small action that wasn't imported.
     sanitize_sql_array([<<~SQL.squish, Forum::Post.moderation_statuses[:author_disabled]])
       forum_threads.last_post_number > forum_thread_readings.last_read_post_number AND EXISTS (
         SELECT 1 FROM forum_posts newer_posts
@@ -105,7 +103,7 @@ class Forum::Thread < ApplicationRecord
     self.locale = nil if category && !category.locale_specific?
   end
 
-  # Not before_validation, because the Discourse import saves without validating.
+  # Render the title before save, because the Discourse import saves threads without validating them.
   before_save do
     self.title_html = Markdown::ParseForumTitle.(title) if title_changed? || title_html.nil?
   end
@@ -126,14 +124,13 @@ class Forum::Thread < ApplicationRecord
   def pinned? = pinned_at.present?
   def locked? = locked_at.present?
 
-  # Must match Forum::Thread.visible_to.
+  # Keep this rule the same as the Forum::Thread.visible_to scope.
   def visible_to?(user)
     return false unless category.visible_to?(user)
 
     visible? || Forum.moderator?(user) || user&.id == user_id
   end
 
-  # Every reply is posted after the opening post.
   def last_post_reply? = first_post_status.present? && last_posted_at > first_post_status.created_at
 
   def first_post_pending_moderation?
@@ -141,10 +138,10 @@ class Forum::Thread < ApplicationRecord
     status.in?(Forum::Thread::UpdateVisibility::HELD_OPENING_POST_STATUSES) || user.in_purgatory?
   end
 
-  # Must match Forum::Thread.held_by_author_sql.
+  # Keep this rule the same as the SQL in Forum::Thread.held_by_author_sql.
   def held_by_author?(author = user) = author.in_purgatory?
 
-  # Must match the SQL in Forum::Thread::UpdateVisibilities.
+  # Keep this rule the same as the SQL in Forum::Thread::UpdateVisibilities.
   def shown_replies_by_others?
     Forum::Post.shown_to_others.where(thread_id: id).where.not(number: 1).where.not(user_id:).exists?
   end

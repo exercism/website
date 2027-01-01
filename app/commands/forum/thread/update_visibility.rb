@@ -13,7 +13,7 @@ class Forum::Thread::UpdateVisibility
   end
 
   private
-  # Forum::Thread::UpdateVisibilities has the same rule in SQL.
+  # Keep this rule the same as the SQL in Forum::Thread::UpdateVisibilities.
   def determine_visibility
     return true unless opening_post_held? || author_held?
 
@@ -24,6 +24,6 @@ class Forum::Thread::UpdateVisibility
     Forum::Post.where(thread_id: thread.id, number: 1).pick(:moderation_status).in?(HELD_OPENING_POST_STATUSES)
   end
 
-  # The thread's copy of the author may be from before their status changed.
+  # Load the author again, because the thread's copy may be from before their status changed.
   def author_held? = thread.held_by_author?(User.find(thread.user_id))
 end

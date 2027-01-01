@@ -5,10 +5,10 @@ class Conversation < ApplicationRecord
 
   has_many :participants, class_name: "Conversation::Participant", dependent: :delete_all
   has_many :users, through: :participants
-  # destroy, so each message's uploaded image references go too.
+  # Destroy each message, so its uploaded image references are destroyed too.
   has_many :messages, class_name: "Conversation::Message", dependent: :destroy
 
-  # A digest, so a large group's key still fits in the unique index.
+  # Hash the ids, so a large group's key still fits in the unique index.
   def self.participants_key_for(users)
     ids = users.map { |user| user.is_a?(User) ? user.id : user }.uniq.sort
     Digest::SHA256.hexdigest(ids.join(","))

@@ -14,7 +14,7 @@ class Forum::DiscourseImport::ConvertMarkdown
     text = convert_track_emoji(text)
     text = convert_mentions(text)
     text = convert_math(text)
-    # The blocks above add blank lines around themselves.
+    # Collapse runs of blank lines, because the converted blocks add blank lines around themselves.
     restore_code(text.gsub(/\n{3,}/, "\n\n").strip, code)
   end
 
@@ -27,7 +27,7 @@ class Forum::DiscourseImport::ConvertMarkdown
     [text, code]
   end
 
-  # Indented lines after a paragraph or a list item carry it on, so they aren't code.
+  # Protect only indented code, because indented lines after a paragraph or a list item carry it on.
   def protect_indented_code(text, code)
     output = []
     block = nil
@@ -63,7 +63,7 @@ class Forum::DiscourseImport::ConvertMarkdown
 
   def restore_code(text, code) = text.gsub(/\u{E000}(\d+)\u{E001}/) { code[::Regexp.last_match(1).to_i] }
 
-  # Converts the innermost quote first, so nested quotes nest as blockquotes.
+  # Convert the innermost quote first, so nested quotes become nested blockquotes.
   def convert_quotes(text)
     loop do
       converted = text.sub(QUOTE) { |_| quote(*::Regexp.last_match.captures) }
@@ -166,7 +166,7 @@ class Forum::DiscourseImport::ConvertMarkdown
     digest_from_base_62(match[:short] || match[:short_path])
   end
 
-  # Mirrors Upload.sha1_from_base62_encoded in Discourse.
+  # Decode the digest as Upload.sha1_from_base62_encoded does in Discourse.
   def digest_from_base_62(encoded)
     number = encoded.each_char.reduce(0) { |sum, char| (sum * 62) + BASE_62_DIGITS.index(char) }
     hex = number.to_s(16)

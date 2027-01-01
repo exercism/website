@@ -15,7 +15,7 @@ class Forum::Thread::NotifyCategoryWatchers
     Forum::Post::RetrieveNotifiableUsers.(thread.first_post, watches.keys, skip_notified: false)
   end
 
-  # index_by keeps the last watch, so each person's narrowest list wins.
+  # Sort by specificity before index_by, which keeps the last watch, so each person's narrowest list wins.
   memoize
   def watches
     Forum::CategoryWatch.covering(

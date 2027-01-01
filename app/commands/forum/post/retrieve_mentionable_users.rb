@@ -3,7 +3,6 @@ class Forum::Post::RetrieveMentionableUsers
 
   initialize_with :handles
 
-  # users.handle is a citext column, which compares without case.
   def call
     User.where(handle: handles.uniq).
       where.not(moderation_status: :disabled).

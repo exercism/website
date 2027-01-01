@@ -1,4 +1,4 @@
-# Writes that skip Forum::ThreadWatch's callbacks must call this themselves.
+# Call this after any write that skips Forum::ThreadWatch's callbacks, such as a bulk delete.
 class Forum::Thread::UpdateWatchersCount
   include Mandate
 

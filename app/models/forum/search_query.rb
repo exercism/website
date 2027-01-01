@@ -32,6 +32,6 @@ class Forum::SearchQuery
     users.any? || images || scopes.include?(:replies) || (personal & %i[likes posted]).any?
   end
 
-  # in:first counts, because the title belongs to the opening post.
+  # Count in:first as a post filter, because a thread's title belongs to its opening post.
   def post_filters? = about_posts? || scopes.include?(:first)
 end

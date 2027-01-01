@@ -44,7 +44,7 @@ module Forum::DiscourseImport
   POST_MODERATION_STATUS = :skipped
   LEAVE_OUT_UNLISTED = true
 
-  # Discourse's announcement that the forum was moving here.
+  # Leave out Discourse's announcement that the forum was moving here.
   LEFT_OUT_TOPIC_IDS = [107_614].freeze
 
   DISCOURSE_SYSTEM_USER_ID = -1

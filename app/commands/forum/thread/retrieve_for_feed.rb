@@ -7,7 +7,7 @@ class Forum::Thread::RetrieveForFeed
     Forum::Thread::Filter.(user:, **filters).
       where(id: readable_opening_posts.select(:thread_id)).
       includes(first_post: :user).
-      # Imported threads kept Discourse's ids, so id order is creation order.
+      # Order by id, because imported threads kept Discourse's ids, so id order is creation order.
       order(id: :desc).limit(Forum::FEED_LENGTH)
   end
 

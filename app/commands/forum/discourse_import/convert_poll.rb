@@ -35,7 +35,7 @@ class Forum::DiscourseImport::ConvertPoll
 
   def body_lines = body.to_s.lines.map(&:strip)
 
-  # Discourse stores emoji in options as images with the shortcode as their alt text.
+  # Replace each emoji image with its alt text, because Discourse stores emoji in options as images of the shortcode.
   def option_text(html)
     text = html.to_s.gsub(EMOJI_IMAGE) { ::Regexp.last_match(1) }.gsub(/<[^>]*>/, "")
     CGI.unescapeHTML(text).squish

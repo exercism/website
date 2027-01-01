@@ -4,7 +4,7 @@ class Forum::Thread::Filter
   GENERAL = :general
   MINE = %w[started involved watching].freeze
   STATUSES = %w[resolved unresolved].freeze
-  # Old links use these names.
+  # Accept the old status names, because old links still use them.
   STATUS_ALIASES = { "solved" => "resolved", "unsolved" => "unresolved", "answered" => "resolved" }.freeze
   PERSONAL_FILTERS = %w[unread new].freeze
 

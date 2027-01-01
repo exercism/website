@@ -14,7 +14,7 @@ class Forum::ResetUser
   end
 
   private
-  # Replies go first, and each post is looked up again, because deleting a post can delete its thread.
+  # Delete the replies first and look each post up again, because deleting a post can delete its thread.
   def delete_held_posts!
     return unless user.in_purgatory? || user.disabled?
 
@@ -57,7 +57,7 @@ class Forum::ResetUser
     Forum::ThreadWatch.where(user_id: user.id).delete_all
     Forum::Thread::UpdateWatchersCount.(watched_thread_ids)
     Forum::CategoryWatch.where(user_id: user.id).delete_all
-    # Destroying each draft also destroys its references to uploaded images.
+    # Destroy each draft, so its uploaded image references are destroyed too.
     Forum::Draft.where(user_id: user.id).destroy_all
   end
 

@@ -14,23 +14,23 @@ class Forum::Post::CopyRemoteImages
 
     rewritten = rewrite(markdown, copies)
     post.with_lock do
-      # An edit since this job started has queued a job of its own.
+      # Skip the rewrite if the post was edited since this job started, because the edit queued a job of its own.
       next unless post.content_markdown == markdown
 
-      # The rewrite isn't an edit, so it makes no revision and leaves edited_at alone.
+      # Use update_columns, because the rewrite isn't an edit and must make no revision or change edited_at.
       post.update_columns(content_markdown: rewritten, content_html: Markdown::ParseForForum.(rewritten))
       post.update_uploaded_image_references
     end
   end
 
   private
-  # Reads the rendered HTML, so an address inside a code block isn't taken for an image.
+  # Find the images in the rendered HTML, so an address inside a code block isn't taken for an image.
   def remote_urls(markdown)
     html = Markdown::Parse.(markdown.to_s, **Markdown::ParseForForum::PARSE_OPTIONS)
     Loofah.fragment(html).css("img").filter_map { |image| UploadedImage.remote_url_for(image["src"]) }.uniq
   end
 
-  # An address we can't find in the markdown would be copied and never shown.
+  # Leave out any address that can't be found in the markdown, because its copy would never be shown.
   def copyable_urls(markdown)
     remote_urls(markdown).reject { |url| replace_address(markdown, url, "") == markdown }
   end
@@ -59,8 +59,8 @@ class Forum::Post::CopyRemoteImages
       gsub(/^( {0,3}\[[^\]]+\]:\s*<?)#{address}(?=[\s>]|\z)/) { "#{Regexp.last_match(1)}#{copy_url}" }
   end
 
-  # The markdown can spell the rendered URL in other ways: HTTPS://Host:443/a%20b.png?x=1&amp;y=2
-  # can be //host/a b.png?x=1&y=2, and a\(1\).png is a(1).png.
+  # Match the other ways the markdown can spell the rendered URL. For example,
+  # HTTPS://Host:443/a%20b.png?x=1&amp;y=2 and //host/a b.png?x=1&y=2 are one address, as are a\(1\).png and a(1).png.
   def address_pattern(url)
     uri = URI.parse(url)
     rest = url.sub(%r{\A[a-z]+://[^/?#]*}i, "")

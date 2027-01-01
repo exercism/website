@@ -3,7 +3,7 @@ class Conversation::DiscourseImport::Source
     @connection = connection
     @schema = connection.quote_ident(schema)
     @types = PG::BasicTypeMapForResults.new(connection).tap do |map|
-      # Discourse stores UTC times without a time zone, so read them as UTC.
+      # Read Discourse's timestamps as UTC, because it stores UTC times without a time zone.
       map.add_coder(PG::TextDecoder::TimestampUtc.new(name: "timestamp", oid: TIMESTAMP_OID))
     end
   end

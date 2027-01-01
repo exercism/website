@@ -46,7 +46,7 @@ class Forum::Category
     parent&.subcategories&.find { |category| category.slug?(slug) }
   end
 
-  # Relies on each parent coming before its subcategories in ALL.
+  # Check each parent before its subcategories, which relies on ALL listing every parent first.
   def self.visible_to(user)
     audiences = Forum.audiences(user)
     all.each_with_object([]) do |category, visible|

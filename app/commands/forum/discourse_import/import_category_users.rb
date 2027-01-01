@@ -57,7 +57,7 @@ class Forum::DiscourseImport::ImportCategoryUsers
     Forum::Category.find_by(key: destination) if destination.is_a?(String)
   end
 
-  # Returns nil, so that filter_map leaves the row out.
+  # Return nil, so filter_map leaves the row out.
   def count(key)
     stats[key] += 1
     nil

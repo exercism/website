@@ -15,7 +15,7 @@ class Forum::Post::Update
   end
 
   private
-  # The lock reloads the post, so two edits that arrive together each keep the version they replace.
+  # Lock the post, which reloads it, so two edits that arrive together each save the version they replace.
   def update_content!
     post.with_lock do
       raise Forum::PostDeletedError if post.deleted?

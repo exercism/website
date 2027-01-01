@@ -32,7 +32,7 @@ class Markdown::ParseForForumTest < ActiveSupport::TestCase
   test "keeps mentions" do
     create :user, handle: "someone"
 
-    assert_includes Markdown::ParseForForum.("Hi @someone"), %(class="mention">@someone</strong>)
+    assert_match %r{<strong class="mention" title="[^"]+">@someone</strong>}, Markdown::ParseForForum.("Hi @someone")
   end
 
   {

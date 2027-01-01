@@ -21,7 +21,7 @@ class API::Forum::MarkdownControllerTest < API::BaseTestCase
     post api_forum_markdown_preview_path, params: { content_markdown: "Hi @mentioned" }, headers: @headers, as: :json
 
     assert_response :ok
-    assert_includes response.parsed_body["html"], '<strong class="mention">@mentioned</strong>'
+    assert_match %r{<strong class="mention" title="[^"]+">@mentioned</strong>}, response.parsed_body["html"]
   end
 
   test "refuses text longer than a post can be" do

@@ -43,7 +43,7 @@ class Forum::PostTest < ActiveSupport::TestCase
     create :user, handle: "mentioned"
     post = create :forum_post, content_markdown: "Hi @mentioned"
 
-    assert_includes post.content_html, '<strong class="mention">@mentioned</strong>'
+    assert_match %r{<strong class="mention" title="[^"]+">@mentioned</strong>}, post.content_html
   end
 
   test "render_content_html! re-renders from the markdown" do
@@ -52,7 +52,7 @@ class Forum::PostTest < ActiveSupport::TestCase
 
     post.render_content_html!
 
-    assert_includes post.reload.content_html, '<strong class="mention">@later</strong>'
+    assert_match %r{<strong class="mention" title="[^"]+">@later</strong>}, post.reload.content_html
   end
 
   test "editable_by? the author and moderators" do

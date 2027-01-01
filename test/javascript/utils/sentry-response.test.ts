@@ -29,7 +29,7 @@ describe('describeResponse', () => {
 
     const described = describeResponse(event(), { originalException: original })
 
-    expect(described.exception!.values![0]).toEqual({
+    expect(described.exception?.values?.[0]).toEqual({
       type: 'Error',
       value: '403 for /api/v2/forum/posts/123/revisions',
       mechanism: { type: 'generic', handled: true },

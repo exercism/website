@@ -1,5 +1,3 @@
-# The ids of the users that a search's handles name. "me" is the person
-# searching. A handle that nobody has gives no id, so a search for it finds nothing.
 class Forum::Thread::ResolveSearchUsers
   include Mandate
 

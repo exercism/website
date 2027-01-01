@@ -1,31 +1,3 @@
-# Imports every Discourse topic, in batches in id order, and then how far
-# each person has read each topic, and the topics they watched or muted (see
-# ImportTopicUsers), the categories they watched (ImportCategoryUsers) and
-# their unfinished drafts (ImportDrafts) and their unread notifications
-# (ImportNotifications), which send no emails. It gives the people who helped in
-# each topic their reputation, from the scores file (ImportReputation). It
-# counts the tag watches and mutes, which our forum has no place for
-# (CountTagUsers), and the uploads that aren't images, which the old forum
-# only allowed (see Forum::DiscourseImport::IMAGE_TYPES).
-#
-# The import runs before the forum opens, and its code goes after that. It
-# refuses to run once anyone has written a thread or a post here, because it
-# would write over what happened here. Until then it can run again: a thread
-# that is up to date with its topic is skipped, so a run that stops part way
-# picks up where it stopped, and a later run imports only what changed on
-# Discourse since. `force` imports every topic again, which is what to do
-# after changing a setting in Forum::DiscourseImport. At the end of a run, it
-# removes each thread imported before whose topic it didn't import this time
-# (Discourse deleted it, unlisted it, made it a private message or moved it
-# to a category that stays out).
-#
-# Each topic goes where the topic map says, or where its Discourse category
-# goes (see MapCategory). Before it starts, it checks that every Discourse
-# category has a place in Forum::DiscourseImport::CATEGORIES, that every
-# category key in the settings and the map is one of ours, and that no
-# category only some people could read on Discourse goes into a category
-# everyone sees. A topic that fails is reported and left for the next run,
-# and the others carry on.
 class Forum::DiscourseImport::Run
   include Mandate
 
@@ -45,7 +17,7 @@ class Forum::DiscourseImport::Run
 
       import_batch(ids)
       last_id = ids.last
-      # New threads must not take the ids of imported topics.
+      # Move the id sequence past the imported topics, so new threads never take their ids.
       Forum::Thread.connection.reset_pk_sequence!(Forum::Thread.table_name)
       log "Topics up to #{last_id}: #{summary}"
     end
@@ -55,7 +27,7 @@ class Forum::DiscourseImport::Run
     topic_users = Forum::DiscourseImport::ImportTopicUsers.(source, users, output:)
     category_users = Forum::DiscourseImport::ImportCategoryUsers.(source, users, categories, output:)
     drafts = Forum::DiscourseImport::ImportDrafts.(source, users, uploads, categories, output:)
-    # After the watches and mutes, so that a muted thread brings no notifications.
+    # Import the notifications after the watches and mutes, so a muted thread brings no notifications.
     notifications = Forum::DiscourseImport::ImportNotifications.(source, users, output:)
     stats.merge(reputation, topic_users, category_users, drafts, notifications, tag_users: Forum::DiscourseImport::CountTagUsers.(source),
       uploads_imported: uploads.imported_count, uploads_left_out: uploads.left_out,
@@ -87,8 +59,7 @@ class Forum::DiscourseImport::Run
       "#{made_public.sort.join(', ').presence || 'none'}."
   end
 
-  # The notifications are read at the end, so a copy of the database without
-  # them stops the import before it starts.
+  # Check for the notifications before importing anything, because they are imported last.
   def check_notifications!
     return if source.notifications?
 
@@ -100,11 +71,10 @@ class Forum::DiscourseImport::Run
     key = Forum::DiscourseImport.destination_key(path)
     return false if key.nil? || key == :unmapped
 
-    # Signed-out visitors see what everyone sees.
     !!Forum::Category.find_by(key:)&.visible_to?(nil)
   end
 
-  # A mistake in the scores file stops the import before it starts.
+  # Read the scores now, so a mistake in the file stops the import before it starts.
   def read_reputation_scores! = reputation_scores
 
   def import_batch(ids)
@@ -149,10 +119,9 @@ class Forum::DiscourseImport::Run
     kept_topic_ids << topic[:id]
     count(:imported)
   rescue StandardError => e
-    # The topic's transaction rolled back the uploads it copied, so the
-    # URLs that were remembered for them no longer lead anywhere.
+    # Forget the URLs of the uploads this topic copied, because the rollback removed them.
     uploads.forget!
-    # A thread imported before stays until a run imports its topic.
+    # Add the topic to kept_topic_ids, so a failed import doesn't remove the thread an earlier run imported.
     kept_topic_ids << topic[:id]
     count(:failed)
     failures << { topic_id: topic[:id], error: "#{e.class}: #{e.message}" }

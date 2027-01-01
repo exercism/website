@@ -1,11 +1,3 @@
-# Reads the reputation scores for the old Discourse topics, which were worked
-# out outside the website, one JSON object per line:
-#
-#   {"topic_id":123,"points":{"some-username":5,"another-username":1}, ...}
-#
-# Each point value is a level of User::ReputationTokens::ForumHelpToken. The
-# file's other keys record how the points were reached, and are ignored. A
-# topic with no line gets no tokens. Without a file, no topic gets any.
 class Forum::DiscourseImport::ReputationScores
   class InvalidPointsError < RuntimeError; end
 
@@ -17,7 +9,6 @@ class Forum::DiscourseImport::ReputationScores
 
   def topic_ids = levels.keys
 
-  # Discourse username => level, for one topic.
   def [](topic_id) = levels.fetch(topic_id, {})
 
   def usernames(topic_ids) = topic_ids.flat_map { |topic_id| self[topic_id].keys }.uniq

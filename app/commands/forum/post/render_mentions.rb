@@ -1,8 +1,3 @@
-# Turns each @handle of a real user in rendered post HTML into a mention.
-# "@iHiD" becomes <a href="https://exercism.org/profiles/iHiD" class="mention">@iHiD</a>
-# if iHiD has a public profile, or <strong class="mention">@iHiD</strong> if not.
-# Unknown handles stay as plain text. Mentions in code, in links and in email
-# addresses are left alone.
 class Forum::Post::RenderMentions
   include Mandate
 
@@ -52,7 +47,7 @@ class Forum::Post::RenderMentions
   memoize
   def fragment = Loofah.fragment(html)
 
-  # The lookbehind skips email addresses (bob@example.com) and handles glued to other text.
+  # Skip an @ in an email address (bob@example.com) or straight after other text, such as a@bob.
   MENTION = /(?<![\w@.-])@([a-zA-Z0-9-]+)(?![a-zA-Z0-9-])/
   SKIPPED_ELEMENTS = %w[a code pre].freeze
   private_constant :MENTION, :SKIPPED_ELEMENTS

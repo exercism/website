@@ -1,16 +1,8 @@
-# The SQL conditions a post must meet to count in a search, for use on
-# forum_posts: it isn't deleted, the person searching can read it (see
-# Forum::Post.readable_by_sql), it was written by the people asked for, it is
-# an opening post or a reply if the search says so, it has images if the search
-# says so, and it was written in the period asked for. The caller adds the
-# condition for the words. `user` is the person searching, for "@me",
-# "in:likes" and "in:posted".
 class Forum::Thread::BuildSearchPostConditions
   include Mandate
 
   initialize_with :search, user: nil
 
-  # Markdown image syntax, or an <img> tag written in the post.
   IMAGE = '!\[[^]]*\]\(|<img[ />]'.freeze
 
   def call

@@ -1,4 +1,3 @@
-# The user's conversations, newest message first.
 class Conversation::RetrieveForUser
   include Mandate
 

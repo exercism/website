@@ -1,5 +1,3 @@
-# Starts the user watching a thread they have just written in. A user who has
-# already watched or muted the thread keeps that choice.
 class Forum::Thread::AutoWatch
   include Mandate
 

@@ -92,6 +92,15 @@ rm -rf .built-assets/              # Clear asset cache if needed
 - Name each command with a leading verb for its operation (`Determine`, `Retrieve`, `Calculate`, `Update`, `Sync`), for example `User::InsidersStatus::DetermineEligibilityStatus` or `User::SetDiscordRoles`.
 - Give each command one distinct operation. If a controller needs two things, it calls two commands and composes the results itself. Don't bundle unrelated queries into one command returning a hash.
 
+**Models and commands:**
+
+- A model holds associations, enums, scopes, validations, small callbacks and short predicates, including permission checks such as `editable_by?`.
+- Anything with several steps or side effects goes in a command, and so do queries that build lists or lookups.
+  When other code calls a method on a model (as moderation calls `moderation_status_changed!`), the method hands over to a command in one line.
+- Code has almost no comments.
+  Write one only to give a reason the code can't show, such as why something runs under a lock, or that a SQL and a Ruby version of one rule must stay in step.
+  Behaviour rules belong in `docs/context/`.
+
 **Testing Patterns:**
 
 - Use FactoryBot: `create :user` for persisted, `build :user` for unsaved

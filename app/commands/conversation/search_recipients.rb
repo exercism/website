@@ -1,6 +1,3 @@
-# Finds the people a user can start a conversation with, for the search on
-# the messages page. It matches the start of the handle, ignoring case.
-# Admins can find anyone, and super-trusted people can find each other.
 class Conversation::SearchRecipients
   include Mandate
 

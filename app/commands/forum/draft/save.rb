@@ -19,8 +19,6 @@ class Forum::Draft::Save
   end
 
   private
-  # Every thread can have a reply draft, so without a cap one account could
-  # store any number of them, and keep the images they show forever.
   def destroy_oldest_drafts!
     Forum::Draft.where(user:).order(updated_at: :desc, id: :desc).offset(Forum::Draft::MAX_PER_USER).destroy_all
   end

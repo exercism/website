@@ -1,17 +1,3 @@
-# Tells each person mentioned in the post (User::Notifications::ForumMentionNotification).
-# A mention reaches people who don't watch the thread, and it isn't held back
-# by an unread notification about the thread, but someone who muted the thread
-# hears nothing. After an edit, this runs again, and only people mentioned for
-# the first time hear about it, because nobody hears about a post twice.
-#
-# As in Discourse, only the first MAX_NOTIFIED people mentioned in a version can
-# hear about it, and a post notifies at most MAX_NOTIFIED people through mentions
-# across all its versions. Later mentions still show as links.
-#
-# If the author is untrusted, their mentions notify nobody. Their post is held
-# until Jev clears it, and clearing it sends no mention notifications, because
-# none were made. An edit made after the author has become maturing or trusted
-# notifies the people it mentions.
 class Forum::Post::NotifyMentionedUsers
   include Mandate
 
@@ -24,7 +10,7 @@ class Forum::Post::NotifyMentionedUsers
   def call
     return if post.user.untrusted?
 
-    # The lock stops two edits that run together from going over the limit.
+    # Lock the post, so two edits that run at the same time can't notify more than MAX_NOTIFIED people between them.
     post.with_lock do
       recipients.first([MAX_NOTIFIED - notified_count, 0].max).each do |user|
         User::Notification::Create.(user, :forum_mention, post:)

@@ -1,7 +1,3 @@
-# The quick search's autocomplete. If the last word of the text starts a filter
-# ("#ruby", "@ali" or "track:py"), this lists the values that fit it, each
-# with the text that replaces the word. For any other text it lists nothing.
-# A category that the user can't see is never offered.
 class Forum::Thread::SuggestSearchFilters
   include Mandate
 
@@ -19,7 +15,6 @@ class Forum::Thread::SuggestSearchFilters
   end
 
   private
-  # Nothing is offered once the person has typed a space after the word.
   def last_word = text.to_s.match?(/\s\z/) ? "" : text.to_s.split(/\s+/).last.to_s
 
   def categories(typed)

@@ -1,4 +1,3 @@
-# Starts the user watching the thread, or watching it again after they muted it.
 class Forum::Thread::Watch
   include Mandate
 

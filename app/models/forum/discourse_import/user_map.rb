@@ -1,9 +1,3 @@
-# Finds the Exercism user for each Discourse user. Discourse signs people in
-# with Exercism, so each Discourse user who signed in has their Exercism user
-# id as the external id of their single sign-on record. Discourse's system
-# user becomes ours. Everyone else becomes the ghost user, as when a user
-# deletes their account: Discourse's bot, users from before single sign-on,
-# users deleted on Discourse, and Exercism accounts that have been deleted.
 class Forum::DiscourseImport::UserMap
   def initialize(source)
     @source = source
@@ -11,7 +5,6 @@ class Forum::DiscourseImport::UserMap
     @handles = {}
   end
 
-  # Looks up many users at once, so that a batch of topics costs two queries.
   def load(discourse_user_ids)
     missing = discourse_user_ids.compact.uniq - user_ids.keys
     return if missing.empty?
@@ -23,8 +16,6 @@ class Forum::DiscourseImport::UserMap
     end
   end
 
-  # The Exercism user id for a Discourse user id. A post whose Discourse
-  # user was deleted has no user id, and goes to the ghost user.
   def [](discourse_user_id)
     return User::GHOST_USER_ID if discourse_user_id.nil?
 
@@ -34,10 +25,6 @@ class Forum::DiscourseImport::UserMap
 
   def ghost?(discourse_user_id) = self[discourse_user_id] == User::GHOST_USER_ID
 
-  # The handle today of each Discourse username's Exercism user, as
-  # { "alice" => "alice-new" }, with lowercased usernames as keys. A username
-  # that isn't a Discourse user, or whose user became the ghost or the system
-  # user, isn't in it.
   def handles(usernames)
     wanted = usernames.map(&:downcase).uniq
     missing = wanted - @handles.keys

@@ -1,9 +1,3 @@
-# The number shown next to Messages in the profile menu: the conversations
-# with messages from other people that the user hasn't read. Muted
-# conversations never count as unread.
-#
-# Every signed-in page shows the menu, so each conversation stops at its first
-# unread message, found through the (conversation_id, id) index.
 class Conversation::CountUnreadConversations
   include Mandate
 

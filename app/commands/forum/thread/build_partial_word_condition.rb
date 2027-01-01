@@ -1,26 +1,14 @@
-# The SQL condition that finds the word someone is still typing: a row of
-# `table` (forum_threads or forum_posts) has every other word of the search,
-# and a word that starts with the last one. "recursive functio" finds
-# "recursive functions". Callers combine it with the search for the words as
-# typed, which also finds other forms of the last word.
-#
-# Returns nil if the last word only counts as typed: it has fewer than three
-# letters in a row, it is in quotes, or it is left out (-word). Nothing matches
-# if the last word is one that Postgres treats as filler, such as "the".
 class Forum::Thread::BuildPartialWordCondition
   include Mandate
 
   initialize_with :terms, :table
 
-  # Each expression has its own GIN index, and Postgres uses the index only if
-  # the expression here is the same.
+  # Keep these expressions the same as the GIN indexes, because Postgres uses an index only when they match exactly.
   VECTORS = {
     "forum_threads" => "to_tsvector('#{Forum::SEARCH_PARTIAL_CONFIG}', forum_threads.title)",
     "forum_posts" => "to_tsvector('#{Forum::SEARCH_PARTIAL_CONFIG}', forum_posts.content_markdown)"
   }.freeze
 
-  # Letters and digits, joined by single characters as in "Enum.map", "don't"
-  # and "two-fer".
   LAST_WORD = /(?:\A|\s)([[:alnum:]]+(?:[^\s"[:alnum:]][[:alnum:]]+)*)[^\s"[:alnum:]]*\z/
   MIN_LETTERS = /[[:alnum:]]{3}/
 
@@ -34,13 +22,13 @@ class Forum::Thread::BuildPartialWordCondition
   end
 
   private
-  # Filler words on their own make an empty query, which matches nothing.
+  # Match every row when the other words are all filler words, because their query is empty and matches nothing.
   def other_words_condition
     query = Forum.search_query_sql(other_words)
     "(numnode(#{query}) = 0 OR #{table}.search_vector @@ #{query})"
   end
 
-  # The word goes inside quotes in the query, where only ' and \ are special.
+  # Double ' and \, because they are the only special characters inside quotes in a tsquery.
   def prefix_query
     escaped = last_word.gsub(/['\\]/) { |char| char * 2 }
     ApplicationRecord.sanitize_sql_array(["to_tsquery('#{Forum::SEARCH_PARTIAL_CONFIG}', ?)", "'#{escaped}':*"])
@@ -48,10 +36,10 @@ class Forum::Thread::BuildPartialWordCondition
 
   def quoted? = other_words.count('"').odd?
 
-  # Postgres also reads "- word", with a space, as leaving the word out.
+  # Match "- word" with a space too, because Postgres also reads it as leaving the word out.
   def left_out? = other_words.match?(/-[^[:alnum:]]*\z/)
 
-  # In "loop or functio", a row needs only one of the two.
+  # Spot a trailing "or", as in "loop or functio", where a row needs only one of the two words.
   def either_word? = other_words.match?(/(?:\A|\s)or\z/i)
 
   memoize

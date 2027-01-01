@@ -1,12 +1,3 @@
-# Gives the people who helped in the old Discourse topics their forum help
-# reputation, from the scores worked out outside the website (see
-# Forum::DiscourseImport::ReputationScores). Each token belongs to the
-# imported thread, so it links to the thread's page here, and it was earned
-# on the day of the thread's last post.
-#
-# It can run again at any time: someone already holding a token for a thread
-# keeps it as it is. A person whose Discourse username isn't found, or who
-# became the ghost or system user, gets nothing and is counted in the report.
 class Forum::DiscourseImport::ImportReputation
   include Mandate
 
